@@ -11,6 +11,8 @@ export function proxy(request: NextRequest) {
   if (route.kind === "rewrite") {
     const url = request.nextUrl.clone();
     url.pathname = route.path;
+    // Behind our own Caddy the request says https, but Next listens on plain http: an https rewrite would be fetched as an outside URL and fail.
+    if (process.env.SELF_HOSTED === "1") url.protocol = "http:";
     return NextResponse.rewrite(url);
   }
   return NextResponse.next();
