@@ -1817,6 +1817,9 @@ export const ar: Dict = {
     cancel: "إلغاء",
     pickHint: "اختر صفحة واحدة أو أكثر.",
     connectSelected: "ربط الصفحات المختارة",
+    connecting: "جارٍ الربط…",
+    done: "تم ربط صفحتك على فيسبوك.",
+    continue: "متابعة",
   },
 
   welcome: {

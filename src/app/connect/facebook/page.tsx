@@ -4,10 +4,30 @@ import { redirect } from "next/navigation";
 import "@/app/app/app.css";
 import "@/app/newsroom/newsroom.css";
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
 import { gmFontVars } from "@/app/app/fonts";
 import { dict, dirOf, getLang } from "@/lib/i18n";
 import { loadPageChoice } from "@/lib/oauth/flow";
 import { cancelPageChoiceAction, choosePageAction } from "./actions";
+import { ConnectButton } from "./submit-button";
+
+/** How recent a Facebook connect counts as "this one just worked" when the choice is already used up. */
+const JUST_CONNECTED_MS = 15 * 60_000;
+
+/** True when a Facebook Page was connected in the last minutes in a workspace this person owns or belongs to. */
+async function justConnected(userId: string): Promise<boolean> {
+  const since = new Date(Date.now() - JUST_CONNECTED_MS);
+  const n = await db.oAuthCredential
+    .count({
+      where: {
+        provider: "META_FACEBOOK",
+        updatedAt: { gte: since },
+        tenant: { OR: [{ ownerId: userId }, { memberships: { some: { userId } } }] },
+      },
+    })
+    .catch(() => 0);
+  return n > 0;
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = dict(await getLang());
@@ -22,6 +42,8 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
   const session = await auth();
   if (!session?.user?.id) redirect(`/login?next=${encodeURIComponent(`/connect/facebook?c=${c}`)}`);
   const choice = await loadPageChoice(c, session.user.id);
+  // The choice is used up by a successful connect: a second press or a reload then lands here.
+  const done = !choice && (await justConnected(session.user.id));
   const newsroom = !!choice?.redirectTo.startsWith("/newsroom");
   const lang = await getLang();
   const t = dict(lang);
@@ -33,7 +55,12 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
         <p className="gm-brand kufi">{newsroom ? t.nr.shell.name : t.brand}</p>
         {!choice ? (
           <div className="gm-card" style={{ marginTop: 18 }}>
-            <p style={{ margin: 0 }}>{cf.expired}</p>
+            <p style={{ margin: 0 }}>{done ? cf.done : cf.expired}</p>
+            {done && (
+              <a href="/" className="gm-btn block" style={{ marginTop: 14 }}>
+                {cf.continue}
+              </a>
+            )}
           </div>
         ) : (
           <>
@@ -55,9 +82,7 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
                   </label>
                 ))}
               </div>
-              <button type="submit" className="gm-btn block">
-                {cf.connectSelected}
-              </button>
+              <ConnectButton label={cf.connectSelected} busyLabel={cf.connecting} />
             </form>
             <form action={cancelPageChoiceAction} style={{ marginTop: 16, textAlign: "center" }}>
               <input type="hidden" name="c" value={c} />

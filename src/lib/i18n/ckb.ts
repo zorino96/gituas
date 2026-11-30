@@ -1864,6 +1864,9 @@ export const ckb = {
     cancel: "پاشگەزبوونەوە",
     pickHint: "یەک یان چەند پەیجێک هەڵبژێرە.",
     connectSelected: "بەستنەوەی پەیجە هەڵبژێردراوەکان",
+    connecting: "پەیوەست دەکرێت…",
+    done: "پەیجی فەیسبووکەکەت پەیوەست کرا.",
+    continue: "بەردەوام بە",
   },
 
   // gituas.com for visitors who are not signed in: what Gituas is, and the way in.

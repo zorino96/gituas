@@ -1827,6 +1827,9 @@ export const en: Dict = {
     cancel: "Cancel",
     pickHint: "Choose one or more pages.",
     connectSelected: "Connect the selected pages",
+    connecting: "Connecting…",
+    done: "Your Facebook page is connected.",
+    continue: "Continue",
   },
 
   welcome: {
