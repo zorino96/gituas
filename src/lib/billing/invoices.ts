@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
-import { checkoutPrice, nextPaidUntil, PLAN_LABEL, type BillingProduct } from "./prices";
+import { checkoutPrice, nextPaidUntil, PLAN_LABEL, usdPriceFor, type BillingProduct } from "./prices";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
 
@@ -39,6 +39,7 @@ export async function startCheckout(i: {
     currentPlan = store.plan;
   }
   const amount = checkoutPrice(i.product, i.plan, currentPlan);
+  const usd = usdPriceFor(i.product, i.plan);
   if (!amount) return { ok: false, error: "پلانەکە دروست نییە." };
   const secret = randomBytes(24).toString("hex");
   const inv = await db.invoice.create({
@@ -48,7 +49,8 @@ export async function startCheckout(i: {
   const r = await createLink({
     referenceId: inv.id,
     total: amount,
-    label: `Gituas — ${PLAN_LABEL[i.plan] ?? i.plan}`,
+    // Plans are priced in dollars and charged in dinar at the server's rate: the line shows both.
+    label: `Gituas — ${PLAN_LABEL[i.plan] ?? i.plan}${usd != null ? ` ($${usd})` : ""}`,
     webhookUrl: `${SHOP_ORIGIN}/api/billing/wayl`,
     webhookSecret: secret,
     redirectionUrl: `${i.origin}${i.returnPath}?invoice=${inv.id}`,

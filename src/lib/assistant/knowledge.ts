@@ -6,7 +6,7 @@
 
 import { DAILY_ANALYSES } from "@/lib/boost/cache";
 import { OPTIONAL_SHARE } from "@/lib/ai/meter";
-import { PERIOD_DAYS, SHOP_PRICES } from "@/lib/billing/prices";
+import { PERIOD_DAYS, SHOP_USD } from "@/lib/billing/prices";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { profileEnabled } from "@/lib/shop/profile-shared";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
@@ -25,16 +25,16 @@ export interface KnowledgeFeatures {
 
 const LABEL: Record<StorePlan, string> = { FREE: "Free", MERCHANT: "Merchant", PRO: "Pro", MAX: "Max", UNLIMITED: "Test (no limits)" };
 
-const iqd = (n: number) => `${n.toLocaleString("en-US")} IQD`;
+const usd = (n: number) => `${n} US dollars`;
 
 /** One line per plan: price per shop per month, and what it includes. */
 export function planFacts(f: KnowledgeFeatures = { max: true, video: true, pictures: true }): string {
   return STORE_PLANS.filter((plan) => plan !== "MAX" || f.max)
     .map((plan) => {
       const l = SHOP_LIMITS[plan];
-      const price = SHOP_PRICES[plan];
+      const price = SHOP_USD[plan];
       const parts = [
-        price ? `${iqd(price)} per shop per month` : "free",
+        price ? `${usd(price)} per shop per month (paid in Iraqi dinar, converted at checkout)` : "free",
         l.posts === null ? "automatic replies on all posts" : `automatic replies on the newest ${l.posts} posts`,
         `up to ${l.repliesPerDay.toLocaleString("en-US")} automatic replies a day`,
         l.smartPerMonth > 0 ? `${l.smartPerMonth.toLocaleString("en-US")} AI-written replies a month` : "no AI-written replies",

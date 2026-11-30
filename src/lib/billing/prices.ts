@@ -5,10 +5,31 @@ export type BillingProduct = "SHOP" | "NEWS" | "STUDIO";
 export const PERIOD_DAYS = 30;
 const DAY = 86_400_000;
 
-/** IQD per month. Shop plans are per store, and one store covers the whole business (Facebook, Instagram, TikTok, YouTube); newsroom plans per workspace. */
-export const SHOP_PRICES: Record<string, number> = { MERCHANT: 15000, PRO: 25000, MAX: 59000 };
-export const NEWS_PRICES: Record<string, number> = { LITE: 25000, MANUAL: 155000, AUTO: 390000, ENTERPRISE: 940000 };
-/** Studio top-ups: the IQD a shop adds to its prepaid Studio balance (one payment, no period). */
+/**
+ * US dollars per month: what every page shows. Shop plans are per store, and one store covers the whole
+ * business (Facebook, Instagram, TikTok, YouTube); newsroom plans per workspace. Wayl takes dinar only,
+ * so a checkout charges `usdToIqd(price)` at the rate set on the server (USD_IQD_RATE).
+ */
+export const SHOP_USD: Record<string, number> = { MERCHANT: 10, PRO: 16, MAX: 39 };
+export const NEWS_USD: Record<string, number> = { LITE: 16, MANUAL: 101, AUTO: 255, ENTERPRISE: 614 };
+
+/** Dinar for one dollar when the server sets none (USD_IQD_RATE). */
+export const DEFAULT_USD_IQD_RATE = 1530;
+/** Wayl refuses a link below this many dinar. */
+export const WAYL_MIN_IQD = 1000;
+
+/** The dinar-per-dollar rate checkouts use: USD_IQD_RATE on the server, within sane bounds, else the default. */
+export function usdIqdRate(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.USD_IQD_RATE);
+  return Number.isFinite(n) && n >= 500 && n <= 5000 ? n : DEFAULT_USD_IQD_RATE;
+}
+
+/** A dollar price in dinar, rounded to the nearest 250 (the smallest note in use), never below Wayl's minimum. */
+export function usdToIqd(usd: number, rate = usdIqdRate()): number {
+  return Math.max(WAYL_MIN_IQD, Math.round((usd * rate) / 250) * 250);
+}
+
+/** Studio top-ups: the IQD a shop adds to its prepaid Studio balance (one payment, no period). The balance itself is kept in dinar. */
 export const STUDIO_PACKS: Record<string, number> = { STUDIO_5K: 5000, STUDIO_10K: 10000, STUDIO_25K: 25000, STUDIO_50K: 50000 };
 
 export const PLAN_LABEL: Record<string, string> = {
@@ -82,10 +103,18 @@ export function checkoutPrice(product: BillingProduct, plan: string, currentPlan
   return priceFor(product, plan);
 }
 
-/** The price of a plan that is for sale, or null. */
-export function priceFor(product: BillingProduct, plan: string): number | null {
-  const table = product === "SHOP" ? SHOP_PRICES : product === "STUDIO" ? STUDIO_PACKS : NEWS_PRICES;
+/** The dollar price shown for a plan that is for sale, or null. Studio packs are dinar amounts and have none. */
+export function usdPriceFor(product: BillingProduct, plan: string): number | null {
+  if (product === "STUDIO") return null;
+  const table = product === "SHOP" ? SHOP_USD : NEWS_USD;
   return Object.hasOwn(table, plan) ? table[plan] : null;
+}
+
+/** What a plan that is for sale is charged, in dinar (the dollar price at the server's rate; a Studio pack is its own amount), or null. */
+export function priceFor(product: BillingProduct, plan: string, rate = usdIqdRate()): number | null {
+  if (product === "STUDIO") return Object.hasOwn(STUDIO_PACKS, plan) ? STUDIO_PACKS[plan] : null;
+  const usd = usdPriceFor(product, plan);
+  return usd == null ? null : usdToIqd(usd, rate);
 }
 
 /** A payment adds one period after whatever is still running, or from now. */
@@ -102,8 +131,8 @@ export function extendPaidUntil(current: Date | null, now: Date, days = PERIOD_D
 export function nextPaidUntil(product: BillingProduct, current: { plan: string; paidUntil: Date | null }, newPlan: string, now: Date, days = PERIOD_DAYS): Date {
   const remaining = current.paidUntil && current.paidUntil.getTime() > now.getTime() ? current.paidUntil.getTime() - now.getTime() : 0;
   if (!remaining || current.plan === newPlan) return extendPaidUntil(current.paidUntil, now, days);
-  const oldPrice = priceFor(product, current.plan) ?? 0;
-  const newPrice = priceFor(product, newPlan) ?? 0;
+  const oldPrice = usdPriceFor(product, current.plan) ?? 0;
+  const newPrice = usdPriceFor(product, newPlan) ?? 0;
   const credit = newPrice > 0 ? Math.floor((remaining * oldPrice) / newPrice) : 0;
   return new Date(now.getTime() + credit + days * DAY);
 }

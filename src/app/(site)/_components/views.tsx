@@ -46,7 +46,7 @@ export function PlanCards({ lang, plans, compact }: { lang: SiteLang; plans: Pla
         <article key={p.plan} className="site-plan" data-plan={p.plan}>
           <h3>{c.plans[p.plan].name}</h3>
           <p className="site-plan-price">
-            <strong>{fmt(lang, p.price)}</strong> <span>{lang === "en" ? "IQD" : lang === "ku" ? "دینار" : "دينار"}</span>
+            <strong>{fmt(lang, p.price)}</strong> <span>{lang === "en" ? "USD" : lang === "ku" ? "دۆلار" : "دولار"}</span>
           </p>
           <p className="site-plan-per">{p.price === 0 ? `${c.free} · ${c.forShop}` : c.perMonth}</p>
           <p className="site-plan-blurb">{c.plans[p.plan].blurb}</p>
@@ -277,7 +277,7 @@ export function PricingView({ lang, plans }: { lang: SiteLang; plans: PlanRow[] 
   const n = (v: number) => fmt(lang, v);
   const cell = (v: number, unit: string) => (v > 0 ? `${n(v)} ${unit}` : c.rows.none);
   const rows: { label: string; cells: string[] }[] = [
-    { label: c.rows.price, cells: plans.map((p) => (p.price === 0 ? c.free : `${n(p.price)} ${lang === "en" ? "IQD" : lang === "ku" ? "دینار" : "دينار"}`)) },
+    { label: c.rows.price, cells: plans.map((p) => (p.price === 0 ? c.free : `${n(p.price)} ${lang === "en" ? "USD" : lang === "ku" ? "دۆلار" : "دولار"}`)) },
     { label: c.rows.posts, cells: plans.map((p) => (p.posts === null ? c.rows.allPosts : lang === "en" ? u.newest(p.posts) : kuDigits(u.newest(p.posts)))) },
     { label: c.rows.replies, cells: plans.map((p) => n(p.repliesPerDay)) },
     { label: c.rows.ai, cells: plans.map((p) => n(p.aiRepliesPerMonth)) },

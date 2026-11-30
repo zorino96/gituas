@@ -11,7 +11,7 @@
 // tiers: see src/lib/ai/models.ts), written down in one place so they can be corrected in one place.
 // The working, with the reasoning, is in gituas-private/2026-10-13-ai-economics.md.
 
-import { SHOP_PRICES } from "./prices";
+import { SHOP_USD } from "./prices";
 import { SHOP_LIMITS, type StorePlan } from "@/lib/shop/plans";
 
 export const ASSUMPTIONS = {
@@ -61,7 +61,7 @@ export interface CostBreakdown {
 export function worstCaseCostUsd(plan: StorePlan): CostBreakdown {
   const a = ASSUMPTIONS;
   const l = SHOP_LIMITS[plan];
-  const paid = (SHOP_PRICES[plan] ?? 0) > 0;
+  const paid = (SHOP_USD[plan] ?? 0) > 0;
   const ai = l.aiUsd;
   const videos = l.videosPerMonth * ((a.ttsUsdPer1kChars * a.charsPerVideo) / 1000 + a.storageUsdPerVideo);
   const notes = l.voiceNotesPerDay * 30 * a.asrUsdPerNote;
@@ -78,7 +78,8 @@ export function worstCaseStraddleUsd(plan: StorePlan): number {
 
 /** What the plan brings in a month after the payment fee, in USD. */
 export function netRevenueUsd(plan: StorePlan): number {
-  return ((SHOP_PRICES[plan] ?? 0) / ASSUMPTIONS.iqdPerUsd) * (1 - ASSUMPTIONS.paymentFee);
+  // Plans are priced in dollars; the dinar charged follows the rate, so the dollar price is what comes in.
+  return (SHOP_USD[plan] ?? 0) * (1 - ASSUMPTIONS.paymentFee);
 }
 
 /** The share of the net price the worst case uses; Infinity for a plan that pays nothing. */

@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { planFeatures, type PlanFeature } from "@/lib/billing/features";
-import { planLabel, priceFor, type BillingProduct } from "@/lib/billing/prices";
+import { DEFAULT_USD_IQD_RATE, planLabel, priceFor, usdPriceFor, type BillingProduct } from "@/lib/billing/prices";
 import { useLang, useT } from "@/lib/i18n/client";
 import type { Dict } from "@/lib/i18n";
 import { formatMoney } from "@/lib/shop/money";
@@ -53,6 +53,8 @@ export interface BillingProps {
   invoices: InvoiceRow[];
   /** Plan codes that are not for sale yet (the Opus plan, until it is switched on). */
   hiddenPlans?: string[];
+  /** Dinar per dollar on the server (USD_IQD_RATE): prices are shown in dollars, Wayl charges the dinar. */
+  iqdRate?: number;
 }
 
 /** One feature row's value in the reader's language: a count, a refresh interval, or one of the fixed phrases. */
@@ -75,7 +77,7 @@ function StatusBadge({ status }: { status: InvoiceRow["status"] }) {
   return <span className="gm-badge ghost">{status === "EXPIRED" ? s.EXPIRED : s.CANCELLED}</span>;
 }
 
-export function BillingClient({ product, configured, env, result, targets, invoices, hiddenPlans = [] }: BillingProps) {
+export function BillingClient({ product, configured, env, result, targets, invoices, hiddenPlans = [], iqdRate = DEFAULT_USD_IQD_RATE }: BillingProps) {
   const tr = useT();
   const b = tr.billing;
   const lang = useLang();
@@ -140,10 +142,11 @@ export function BillingClient({ product, configured, env, result, targets, invoi
 
             <div className="gm-grid lg">
               {PLANS[product].map((plan) => {
-                const price = priceFor(product, plan);
-                if (price == null || hiddenPlans.includes(plan) || t.plan === "UNLIMITED") return null;
+                const usd = usdPriceFor(product, plan);
+                const iqd = priceFor(product, plan, iqdRate);
+                if (usd == null || iqd == null || hiddenPlans.includes(plan) || t.plan === "UNLIMITED") return null;
                 const name = planLabel(plan, lang);
-                const amount = formatMoney(price, "IQD", lang);
+                const amount = formatMoney(usd * 100, "USD", lang);
                 const current = t.plan === plan;
                 const renewing = current && !!t.paidUntil;
                 return (
@@ -153,6 +156,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                       {current && <span className="gm-badge">{b.current}</span>}
                     </div>
                     <p className="gm-plan-price">{b.perMonth(amount)}</p>
+                    <p className="gm-hint">{b.paidInIqd(formatMoney(iqd, "IQD", lang), new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-IQ", { numberingSystem: lang === "en" ? "latn" : "arab" }).format(iqdRate))}</p>
                     <ul className="gm-feats">
                       {planFeatures(product, plan).map((f) => (
                         <li key={f.key}>

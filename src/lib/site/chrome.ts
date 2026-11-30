@@ -71,7 +71,7 @@ const en: Chrome = {
     title: "About Gituas",
     paragraphs: [
       "Gituas (Kurdish: گیتواس) is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
-      "It is built for how selling works in Kurdistan and Iraq: a comment under a post, a direct message, then cash on delivery. The interface is in Kurdish (Sorani), Arabic and English, and plans are priced in Iraqi dinar and paid through Wayl.",
+      "It is built for how selling works in Kurdistan and Iraq: a comment under a post, a direct message, then cash on delivery. The interface is in Kurdish (Sorani), Arabic and English, and plans are priced in US dollars and paid in Iraqi dinar through Wayl.",
       "The same team makes Hawalnoos (هەواڵنووس) at hawalnoos.com, a newsroom tool for news agencies and news pages.",
       "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google. Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners.",
     ],
@@ -79,11 +79,11 @@ const en: Chrome = {
     contact: "Email hello@gituas.com, or write to support on WhatsApp at +964 771 010 6009, in Kurdish, Arabic or English.",
   },
   pricing: {
-    metaTitle: "Gituas pricing in Iraqi dinar: Free, Merchant and Pro plans",
-    metaDescription: "Gituas costs 0 IQD on the Free plan, 15,000 IQD a month for Merchant and 25,000 IQD for Pro, per shop. Pay with FIB, ZainCash, QiCard, FastPay or card.",
-    title: "Gituas pricing in Iraqi dinar",
+    metaTitle: "Gituas pricing: Free, Merchant and Pro plans",
+    metaDescription: "Gituas costs $0 on the Free plan, $10 a month for Merchant and $16 for Pro, per shop, paid in Iraqi dinar with FIB, ZainCash, QiCard, FastPay or card.",
+    title: "Gituas pricing",
     intro:
-      "Gituas, an AI assistant for shops that sell on Facebook and Instagram in Kurdistan and Iraq, costs 0 IQD on the Free plan, 15,000 IQD a month on Merchant and 25,000 IQD a month on Pro, per shop, paid in Iraqi dinar through Wayl. A shop is one connected Facebook Page or Instagram account. The Free plan has no time limit.",
+      "Gituas, an AI assistant for shops that sell on Facebook and Instagram in Kurdistan and Iraq, costs $0 on the Free plan, $10 a month on Merchant and $16 a month on Pro, per shop, paid in Iraqi dinar through Wayl, converted at checkout. A shop is one connected Facebook Page or Instagram account. The Free plan has no time limit.",
     perMonth: "per shop per month",
     free: "Free",
     forShop: "per shop",
@@ -120,14 +120,14 @@ const en: Chrome = {
     faq: (maxOpen) => [
       {
         q: "How much does Gituas cost?",
-        a: `The Free plan costs nothing and has no time limit. Merchant is 15,000 Iraqi dinar a month and Pro is 25,000 Iraqi dinar a month, per shop.${maxOpen ? " Max is 59,000 Iraqi dinar a month." : ""}`,
+        a: `The Free plan costs nothing and has no time limit. Merchant is $10 a month and Pro is $16 a month, per shop.${maxOpen ? " Max is $39 a month." : ""} You pay it in Iraqi dinar; checkout shows the exact amount.`,
       },
       { q: "What counts as a shop?", a: "One connected Facebook Page or Instagram account is one shop. A plan is bought per shop and also covers publishing to TikTok and YouTube for it." },
-      { q: "How do I pay?", a: "In Iraqi dinar through Wayl: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days." },
+      { q: "How do I pay?", a: "Prices are in dollars and you pay the same amount in Iraqi dinar through Wayl: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days." },
       { q: "What happens if I do not renew?", a: "The shop goes back to the Free plan: automatic replies on the newest 3 posts and up to 100 replies a day." },
     ],
     payTitle: "Paying in Iraq",
-    payBody: "Payment is in Iraqi dinar through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. There is nothing to pay to start on the Free plan.",
+    payBody: "Prices are in US dollars; payment is in Iraqi dinar (checkout shows the exact amount) through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. There is nothing to pay to start on the Free plan.",
   },
   cta: { start: "Start free", startFree: "Start free, no card needed", read: "Read more" },
   footer: {
@@ -165,7 +165,7 @@ const ku: Chrome = {
     title: "دەربارەی گیتواس",
     paragraphs: [
       "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو دوکان و کارەکانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکاری کۆدەکاتەوە، و بە AI ڤیدیۆ و وێنەی ڕیکلام دروست دەکات.",
-      "بۆ شێوازی فرۆشتنی کوردستان و عێراق دروست کراوە: کۆمێنتێک لە ژێر پۆستێک، نامەیەکی تایبەت، دواتر پارە لە کاتی گەیاندن. ڕووکارەکەی بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە، و نرخی پلانەکان بە دیناری عێراقییە و لە ڕێگای Wayl دەدرێن.",
+      "بۆ شێوازی فرۆشتنی کوردستان و عێراق دروست کراوە: کۆمێنتێک لە ژێر پۆستێک، نامەیەکی تایبەت، دواتر پارە لە کاتی گەیاندن. ڕووکارەکەی بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە، و نرخی پلانەکان بە دۆلارە و بە دیناری عێراقی لە ڕێگای Wayl دەدرێن.",
       "هەمان تیم هەواڵنووس (Hawalnoos) دروست دەکات لە hawalnoos.com، ئامرازی ژووری هەواڵ بۆ ئاژانس و پەیجە هەواڵییەکان.",
       "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب نیشانەی بازرگانی خاوەنەکانیانن.",
     ],
@@ -173,11 +173,11 @@ const ku: Chrome = {
     contact: "ئیمەیڵ بنێرە بۆ hello@gituas.com، یان لە واتساپ بنووسە بۆ پشتگیری لە +964 771 010 6009، بە کوردی، عەرەبی یان ئینگلیزی.",
   },
   pricing: {
-    metaTitle: "نرخی گیتواس بە دینار: پلانی بەخۆڕایی، بازرگان و پرۆ",
-    metaDescription: "گیتواس لە پلانی بەخۆڕایی ٠ دینارە، بازرگان مانگانە ١٥٬٠٠٠ دینار و پرۆ ٢٥٬٠٠٠ دینار بۆ هەر دوکانێک. پارەدان بە FIB، زەین کاش، کی کارد، فاست پەی یان کارت.",
-    title: "نرخی گیتواس بە دیناری عێراقی",
+    metaTitle: "نرخی گیتواس: پلانی بەخۆڕایی، بازرگان و پرۆ",
+    metaDescription: "گیتواس لە پلانی بەخۆڕایی ٠ دۆلارە، بازرگان مانگانە ١٠ دۆلار و پرۆ ١٦ دۆلار بۆ هەر دوکانێک. پارەدان بە دینار لە ڕێگای FIB، زەین کاش، کی کارد، فاست پەی یان کارت.",
+    title: "نرخی گیتواس",
     intro:
-      "گیتواس، یاریدەدەری AI بۆ ئەو دوکانانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن، لە پلانی بەخۆڕایی ٠ دینارە، لە بازرگان مانگانە ١٥٬٠٠٠ دینار و لە پرۆ مانگانە ٢٥٬٠٠٠ دینار، بۆ هەر دوکانێک، بە دیناری عێراقی و لە ڕێگای Wayl. دوکان یانی یەک پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو. پلانی بەخۆڕایی کاتی دیاریکراوی نییە.",
+      "گیتواس، یاریدەدەری AI بۆ ئەو دوکانانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن، لە پلانی بەخۆڕایی ٠ دۆلارە، لە بازرگان مانگانە ١٠ دۆلار و لە پرۆ مانگانە ١٦ دۆلار، بۆ هەر دوکانێک، و بە دیناری عێراقی لە ڕێگای Wayl دەدرێت؛ بڕە دینارییەکە لە کاتی پارەداندا دیار دەبێت. دوکان یانی یەک پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو. پلانی بەخۆڕایی کاتی دیاریکراوی نییە.",
     perMonth: "بۆ هەر دوکانێک مانگانە",
     free: "بەخۆڕایی",
     forShop: "بۆ هەر دوکانێک",
@@ -214,14 +214,14 @@ const ku: Chrome = {
     faq: (maxOpen) => [
       {
         q: "گیتواس بە چەند دەبێت؟",
-        a: `پلانی بەخۆڕایی هیچ نرخێکی نییە و کاتی دیاریکراوی نییە. بازرگان مانگانە ١٥٬٠٠٠ دیناری عێراقییە و پرۆ مانگانە ٢٥٬٠٠٠ دیناری عێراقییە، بۆ هەر دوکانێک.${maxOpen ? " ماکس مانگانە ٥٩٬٠٠٠ دیناری عێراقییە." : ""}`,
+        a: `پلانی بەخۆڕایی هیچ نرخێکی نییە و کاتی دیاریکراوی نییە. بازرگان مانگانە ١٠ دۆلارە و پرۆ مانگانە ١٦ دۆلارە، بۆ هەر دوکانێک.${maxOpen ? " ماکس مانگانە ٣٩ دۆلارە." : ""} بە دیناری عێراقی دەیدەیت و بڕە وردەکەی لە کاتی پارەداندا دیار دەبێت.`,
       },
       { q: "دوکان بە چی دەژمێردرێت؟", a: "یەک پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو یەک دوکانە. پلان بۆ هەر دوکانێک دەکڕدرێت و بڵاوکردنەوە بۆ تیکتۆک و یوتیوبیشی بۆ دەگرێتەوە." },
-      { q: "چۆن پارە دەدەم؟", a: "بە دیناری عێراقی لە ڕێگای Wayl: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
+      { q: "چۆن پارە دەدەم؟", a: "نرخەکان بە دۆلارن و هەمان بڕ بە دیناری عێراقی لە ڕێگای Wayl دەدەیت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
       { q: "ئەگەر نوێی نەکەمەوە چی ڕوودەدات؟", a: "دوکانەکە دەگەڕێتەوە بۆ پلانی بەخۆڕایی: وەڵامی خۆکار لەسەر نوێترین ٣ پۆست و تا ١٠٠ وەڵام لە ڕۆژێکدا." },
     ],
     payTitle: "پارەدان لە عێراق",
-    payBody: "پارەدان بە دیناری عێراقییە لە ڕێگای Wayl، کە FIB، زەین کاش، کی کارد، فاست پەی و کارت وەردەگرێت. بۆ دەستپێکردن لەسەر پلانی بەخۆڕایی هیچ پارەیەک نادرێت.",
+    payBody: "نرخەکان بە دۆلارن و پارەدان بە دیناری عێراقییە (بڕە وردەکەی لە کاتی پارەداندا دیار دەبێت) لە ڕێگای Wayl، کە FIB، زەین کاش، کی کارد، فاست پەی و کارت وەردەگرێت. بۆ دەستپێکردن لەسەر پلانی بەخۆڕایی هیچ پارەیەک نادرێت.",
   },
   cta: { start: "بەخۆڕایی دەست پێبکە", startFree: "بەخۆڕایی دەست پێبکە، بێ کارت", read: "زیاتر بخوێنەوە" },
   footer: {
@@ -259,7 +259,7 @@ const ar: Chrome = {
     title: "حول Gituas",
     paragraphs: [
       "Gituas (بالكردية: گیتواس) مساعد بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
-      "صُمم لطريقة البيع في كردستان والعراق: تعليق تحت منشور، ثم رسالة خاصة، ثم الدفع عند الاستلام. الواجهة بالكردية (السورانية) والعربية والإنجليزية، والخطط مسعّرة بالدينار العراقي وتُدفع عبر Wayl.",
+      "صُمم لطريقة البيع في كردستان والعراق: تعليق تحت منشور، ثم رسالة خاصة، ثم الدفع عند الاستلام. الواجهة بالكردية (السورانية) والعربية والإنجليزية، والخطط مسعّرة بالدولار وتُدفع بالدينار العراقي عبر Wayl.",
       "الفريق نفسه يصنع Hawalnoos (هەواڵنووس) على hawalnoos.com، وهو أداة غرفة أخبار لوكالات الأنباء وصفحات الأخبار.",
       "Gituas منتج مستقل. لا تصنعه Meta أو TikTok أو Google ولا ترعاه ولا تؤيده. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية لأصحابها.",
     ],
@@ -267,11 +267,11 @@ const ar: Chrome = {
     contact: "راسل hello@gituas.com، أو اكتب إلى الدعم على واتساب على الرقم +964 771 010 6009 بالكردية أو العربية أو الإنجليزية.",
   },
   pricing: {
-    metaTitle: "أسعار Gituas بالدينار العراقي: الخطط المجانية والتاجر والاحترافية",
-    metaDescription: "Gituas مجاني في الخطة المجانية، و١٥٬٠٠٠ دينار شهرياً لخطة التاجر و٢٥٬٠٠٠ دينار للاحترافية لكل متجر. الدفع عبر FIB وزين كاش وكي كارد وفاست باي أو البطاقة.",
-    title: "أسعار Gituas بالدينار العراقي",
+    metaTitle: "أسعار Gituas: الخطط المجانية والتاجر والاحترافية",
+    metaDescription: "Gituas مجاني في الخطة المجانية، و١٠ دولارات شهرياً لخطة التاجر و١٦ دولاراً للاحترافية لكل متجر. الدفع بالدينار عبر FIB وزين كاش وكي كارد وفاست باي أو البطاقة.",
+    title: "أسعار Gituas",
     intro:
-      "Gituas، مساعد بالذكاء الاصطناعي للمتاجر التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق، يكلّف ٠ دينار في الخطة المجانية، و١٥٬٠٠٠ دينار شهرياً في خطة التاجر، و٢٥٬٠٠٠ دينار شهرياً في الاحترافية، لكل متجر، بالدينار العراقي عبر Wayl. المتجر هو صفحة فيسبوك أو حساب إنستغرام مربوط واحد. والخطة المجانية بلا مدة محددة.",
+      "Gituas، مساعد بالذكاء الاصطناعي للمتاجر التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق، يكلّف ٠ دولار في الخطة المجانية، و١٠ دولارات شهرياً في خطة التاجر، و١٦ دولاراً شهرياً في الاحترافية، لكل متجر، ويُدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق عند الدفع. المتجر هو صفحة فيسبوك أو حساب إنستغرام مربوط واحد. والخطة المجانية بلا مدة محددة.",
     perMonth: "لكل متجر شهرياً",
     free: "مجاني",
     forShop: "لكل متجر",
@@ -308,14 +308,14 @@ const ar: Chrome = {
     faq: (maxOpen) => [
       {
         q: "كم تبلغ تكلفة Gituas؟",
-        a: `الخطة المجانية بلا مقابل وبلا مدة محددة. خطة التاجر ١٥٬٠٠٠ دينار عراقي شهرياً والاحترافية ٢٥٬٠٠٠ دينار شهرياً لكل متجر.${maxOpen ? " وخطة ماكس ٥٩٬٠٠٠ دينار شهرياً." : ""}`,
+        a: `الخطة المجانية بلا مقابل وبلا مدة محددة. خطة التاجر ١٠ دولارات شهرياً والاحترافية ١٦ دولاراً شهرياً لكل متجر.${maxOpen ? " وخطة ماكس ٣٩ دولاراً شهرياً." : ""} وتدفعه بالدينار العراقي، ويظهر المبلغ الدقيق عند الدفع.`,
       },
       { q: "ما الذي يُعدّ متجراً؟", a: "صفحة فيسبوك أو حساب إنستغرام مربوط واحد يُعدّ متجراً واحداً. تُشترى الخطة لكل متجر وتشمل النشر على تيك توك ويوتيوب له." },
-      { q: "كيف أدفع؟", a: "بالدينار العراقي عبر Wayl: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. كل خطة مدفوعة تدوم ٣٠ يوماً." },
+      { q: "كيف أدفع؟", a: "الأسعار بالدولار وتدفع المبلغ نفسه بالدينار العراقي عبر Wayl: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. كل خطة مدفوعة تدوم ٣٠ يوماً." },
       { q: "ماذا يحدث إن لم أجدّد؟", a: "يعود المتجر إلى الخطة المجانية: ردود تلقائية على أحدث ٣ منشورات وحتى ١٠٠ رد يومياً." },
     ],
     payTitle: "الدفع في العراق",
-    payBody: "الدفع بالدينار العراقي عبر Wayl الذي يقبل FIB وزين كاش وكي كارد وفاست باي والبطاقات. لا شيء يُدفع للبدء بالخطة المجانية.",
+    payBody: "الأسعار بالدولار والدفع بالدينار العراقي (يظهر المبلغ الدقيق عند الدفع) عبر Wayl الذي يقبل FIB وزين كاش وكي كارد وفاست باي والبطاقات. لا شيء يُدفع للبدء بالخطة المجانية.",
   },
   cta: { start: "ابدأ مجاناً", startFree: "ابدأ مجاناً بلا بطاقة", read: "اقرأ المزيد" },
   footer: {

@@ -96,8 +96,8 @@
    ]
   },
   "pricing": {
-   "title": "Gituas pricing: free, then from 15,000 IQD per shop a month",
-   "intro": "The Free plan costs 0 IQD and has no time limit. Paid plans are priced per shop per month (30 days) in Iraqi dinar: Merchant 15,000 IQD, Pro 25,000 IQD and Max 59,000 IQD. A shop is one connected Facebook Page or Instagram account.",
+   "title": "Gituas pricing: free, then from $10 per shop a month",
+   "intro": "The Free plan costs $0 and has no time limit. Paid plans are priced per shop per month (30 days) in US dollars: Merchant $10, Pro $16 and Max $39. You pay in Iraqi dinar through Wayl, and the exact dinar amount is shown at checkout. A shop is one connected Facebook Page or Instagram account.",
    "note": "Free covers the newest 3 posts and up to 100 automatic replies a day, with no AI video ads, no AI pictures and no voice-note reading. Merchant covers the newest 25 posts, up to 16 AI video ads and up to 6 AI pictures a month. Pro covers all posts, up to 24 AI video ads and up to 12 AI pictures a month. Max adds more room and the strongest AI model, Claude Opus, used within a monthly share of the allowance and then the fast model. Automatic replies are the answers Gituas sends by itself from your product data, templates and rules, with a daily cap by plan. AI-written replies are the ones the AI composes in your own words and are counted separately: up to 10 a month on Free, 400 on Merchant, 800 on Pro and 1,500 on Max. The AI features of a workspace share one monthly AI allowance, so these counts are ceilings: when the allowance is used up, AI features pause until next month while fixed replies and rules keep answering. A paid plan that is not renewed falls back to Free."
   },
   "faq": [
@@ -111,7 +111,7 @@
    },
    {
     "q": "How much does Gituas cost?",
-    "a": "Free is 0 IQD with no time limit. Merchant is 15,000 IQD, Pro 25,000 IQD and Max 59,000 IQD, per shop per month. Pay in IQD through Wayl with FIB, ZainCash, QiCard, FastPay or card."
+    "a": "Free is $0 with no time limit. Merchant is $10, Pro $16 and Max $39, per shop per month. Pay in IQD through Wayl with FIB, ZainCash, QiCard, FastPay or card; the exact dinar amount is shown at checkout."
    },
    {
     "q": "What if Gituas cannot understand a message?",
@@ -252,8 +252,8 @@
    ]
   },
   "pricing": {
-   "title": "نرخی گیتواس: بەخۆڕایی، پاشان لە ١٥٬٠٠٠ دینار بۆ هەر دوکانێک مانگانە",
-   "intro": "پلانی بەخۆڕایی ٠ دینارە و سنووری کاتی نییە. پلانە پارەدارەکان بۆ هەر دوکانێک، مانگانە (٣٠ ڕۆژ) بە دیناری عێراقی نرخیان دیاریکراوە: بازرگان ١٥٬٠٠٠ دینار، پرۆ ٢٥٬٠٠٠ دینار و ماکس ٥٩٬٠٠٠ دینار. دوکان واتە یەک پەیجی فەیسبووکی بەستراو یان یەک ئەکاونتی ئینستاگرامی بەستراو.",
+   "title": "نرخی گیتواس: بەخۆڕایی، پاشان لە ١٠ دۆلار بۆ هەر دوکانێک مانگانە",
+   "intro": "پلانی بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. پلانە پارەدارەکان بۆ هەر دوکانێک، مانگانە (٣٠ ڕۆژ) بە دۆلاری ئەمریکی نرخیان دیاریکراوە: بازرگان ١٠ دۆلار، پرۆ ١٦ دۆلار و ماکس ٣٩ دۆلار. پارەدان بە دینارە لە ڕێگەی Wayl، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت. دوکان واتە یەک پەیجی فەیسبووکی بەستراو یان یەک ئەکاونتی ئینستاگرامی بەستراو.",
    "note": "پلانی بەخۆڕایی نوێترین ٣ پۆست و تا ١٠٠ وەڵامی خۆکار لە ڕۆژێکدا دەگرێتەوە، و ڤیدیۆی ڕیکلام، وێنەی ڕیکلام و خوێندنەوەی نامەی دەنگی تێدا نییە. بازرگان نوێترین ٢٥ پۆست، تا ١٦ ڤیدیۆی ڕیکلام و تا ٦ وێنەی ڕیکلام لە مانگێکدا دەگرێتەوە. پرۆ هەموو پۆستەکان، تا ٢٤ ڤیدیۆی ڕیکلام و تا ١٢ وێنەی ڕیکلام لە مانگێکدا دەگرێتەوە. ماکس سنووری فراوانتر و بەهێزترین مۆدێلی زیرەکیی دەستکرد (Claude Opus) هەیە، کە لە چوارچێوەی بەشێکی بڕی مانگانەی زیرەکیی دەستکردەکەدا بەکاردێت و دوای ئەوە مۆدێلی خێرا. وەڵامی خۆکار ئەو وەڵامانەیە کە گیتواس خۆی لە زانیاری بەرهەم و قاڵب و ڕێساکانتەوە دەینێرێت، بە سنووری ڕۆژانە بەپێی پلان. وەڵامی بە AI نووسراو ئەو وەڵامانەیە کە زیرەکیی دەستکرد بە وشەکانی خۆت دەیاننووسێت و بە جیا دەژمێردرێن: تا ١٠ لە مانگێکدا لە بەخۆڕایی، ٤٠٠ لە بازرگان، ٨٠٠ لە پرۆ و ١٬٥٠٠ لە ماکس. تایبەتمەندییەکانی زیرەکیی دەستکردی یەک شوێنی کار یەک بڕی مانگانەی زیرەکیی دەستکرد هاوبەش دەکەن، بۆیە ئەم ژمارانە سنوورن: کاتێک بەکارهات، تایبەتمەندییەکانی زیرەکیی دەستکرد هەتا مانگی داهاتوو دەوەستن و وەڵامە نەگۆڕەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە. ئەگەر پلانێکی پارەدار نوێ نەکرێتەوە، دەگەڕێتەوە بۆ بەخۆڕایی."
   },
   "faq": [
@@ -267,7 +267,7 @@
    },
    {
     "q": "گیتواس بە چەندە؟",
-    "a": "بەخۆڕایی ٠ دینارە و سنووری کاتی نییە. بازرگان ١٥٬٠٠٠ دینار، پرۆ ٢٥٬٠٠٠ دینار و ماکس ٥٩٬٠٠٠ دینارە، بۆ هەر دوکانێک مانگانە. پارەدان بە دینارە لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت."
+    "a": "بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. بازرگان ١٠ دۆلار، پرۆ ١٦ دۆلار و ماکس ٣٩ دۆلارە، بۆ هەر دوکانێک مانگانە. پارەدان بە دینارە لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت."
    },
    {
     "q": "ئەگەر گیتواس لە نامەیەک تێنەگات چی دەکات؟",
@@ -408,8 +408,8 @@
    ]
   },
   "pricing": {
-   "title": "أسعار Gituas: مجاني، ثم من ١٥٬٠٠٠ دينار لكل متجر شهرياً",
-   "intro": "تكلفة الخطة المجانية ٠ دينار وليس لها حد زمني. الخطط المدفوعة تُسعَّر لكل متجر شهرياً (٣٠ يوماً) بالدينار العراقي: التاجر بسعر ١٥٬٠٠٠ دينار، والاحترافية بسعر ٢٥٬٠٠٠ دينار، وماكس بسعر ٥٩٬٠٠٠ دينار. المتجر هو صفحة فيسبوك واحدة مرتبطة أو حساب إنستغرام واحد مرتبط.",
+   "title": "أسعار Gituas: مجاني، ثم من ١٠ دولارات لكل متجر شهرياً",
+   "intro": "تكلفة الخطة المجانية ٠ دولار وليس لها حد زمني. الخطط المدفوعة تُسعَّر لكل متجر شهرياً (٣٠ يوماً) بالدولار الأمريكي: التاجر بسعر ١٠ دولارات، والاحترافية بسعر ١٦ دولاراً، وماكس بسعر ٣٩ دولاراً. الدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق بالدينار عند الدفع. المتجر هو صفحة فيسبوك واحدة مرتبطة أو حساب إنستغرام واحد مرتبط.",
    "note": "تشمل الخطة المجانية أحدث ٣ منشورات وحتى ١٠٠ ردّ تلقائي في اليوم، ولا تشمل إعلانات الفيديو ولا الصور الإعلانية ولا قراءة الرسائل الصوتية. تشمل خطة التاجر أحدث ٢٥ منشوراً وحتى ١٦ إعلان فيديو وحتى ٦ صور إعلانية في الشهر. تشمل الخطة الاحترافية كل المنشورات وحتى ٢٤ إعلان فيديو وحتى ١٢ صورة إعلانية في الشهر. تضيف خطة ماكس مساحة أكبر وأقوى نموذج ذكاء اصطناعي (Claude Opus)، ويُستخدم ضمن جزء من الحصة الشهرية ثم يحلّ محله النموذج السريع. الردود التلقائية هي الإجابات التي يرسلها Gituas من تلقاء نفسه اعتماداً على بيانات منتجاتك وقوالبك وقواعدك، بحدّ يومي بحسب الخطة. أما الردود المكتوبة بالذكاء الاصطناعي فهي التي يصوغها الذكاء الاصطناعي بكلماتك، وتُحسب بشكل منفصل: حتى ١٠ في الشهر في الخطة المجانية، و٤٠٠ في التاجر، و٨٠٠ في الاحترافية، و١٬٥٠٠ في ماكس. وتتشارك ميزات الذكاء الاصطناعي في مساحة العمل حصة شهرية واحدة للذكاء الاصطناعي، لذلك فهذه الأعداد سقوف: عند استنفاد الحصة تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي بينما تستمر الردود الثابتة والقواعد في الإجابة. الخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
   },
   "faq": [
@@ -423,7 +423,7 @@
    },
    {
     "q": "كم تكلفة Gituas؟",
-    "a": "الخطة المجانية ٠ دينار وبلا مدة محددة. التاجر بسعر ١٥٬٠٠٠ دينار والاحترافية بسعر ٢٥٬٠٠٠ دينار وماكس بسعر ٥٩٬٠٠٠ دينار، لكل متجر شهرياً. الدفع بالدينار عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة."
+    "a": "الخطة المجانية ٠ دولار وبلا مدة محددة. التاجر بسعر ١٠ دولارات والاحترافية بسعر ١٦ دولاراً وماكس بسعر ٣٩ دولاراً، لكل متجر شهرياً. الدفع بالدينار عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
    },
    {
     "q": "ماذا لو لم يفهم Gituas رسالة؟",

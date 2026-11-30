@@ -6,14 +6,14 @@ import { CONTENT_UPDATED, guidesFor, landingFor } from "./content";
 import { SITE_LANG_NAMES, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLang } from "./langs";
 import { planRows } from "./pricing";
 
-const iqd = (n: number) => `${n.toLocaleString("en-US")} IQD`;
+const usd = (n: number) => `${n} US dollars`;
 
 /** One line per plan with every number of the pricing table (they are ceilings: see the notes). */
 function planLines(): string[] {
   const p = CHROME.en.pricing;
   return planRows().map((r) => {
     const parts = [
-      r.price === 0 ? "free, no time limit" : `${iqd(r.price)} per shop per month`,
+      r.price === 0 ? "free, no time limit" : `${usd(r.price)} per shop per month (paid in Iraqi dinar, converted at checkout)`,
       r.posts === null ? "automatic replies on all posts" : `automatic replies on the newest ${r.posts} posts`,
       `up to ${r.repliesPerDay.toLocaleString("en-US")} automatic replies a day`,
       `up to ${r.aiRepliesPerMonth.toLocaleString("en-US")} AI-written replies a month`,
@@ -42,7 +42,7 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. A "shop" is one connected Facebook Page or Instagram account; plans are priced per shop per month in Iraqi dinar (IQD) and paid through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
+    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. A "shop" is one connected Facebook Page or Instagram account; plans are priced per shop per month in US dollars and paid in Iraqi dinar (IQD, converted at checkout) through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     `- [Home](${siteUrl("en")}): ${l.metaDescription}`,

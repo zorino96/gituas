@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ASSUMPTIONS, costShare, netRevenueUsd, worstCaseCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
-import { checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_PRICES } from "@/lib/billing/prices";
+import { checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
 import { SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY, planUsesOpus, tenantLimits } from "@/lib/shop/plans";
 
 describe("a store that uses every limit of its plan", () => {
   it("leaves a margin on every paid plan", () => {
     for (const plan of STORE_PLANS) {
-      if (!SHOP_PRICES[plan]) continue;
+      if (!SHOP_USD[plan]) continue;
       const share = costShare(plan);
       expect(share, `${plan}: ${(share * 100).toFixed(0)}% of the net price`).toBeLessThanOrEqual(ASSUMPTIONS.maxCostShare);
     }
@@ -71,9 +71,9 @@ describe("what a workspace gets from several stores", () => {
 });
 
 describe("the Opus plan's price", () => {
-  it("is 59,000 dinars a month and is named Max", () => {
-    expect(SHOP_PRICES.MAX).toBe(59_000);
-    expect(priceFor("SHOP", "MAX")).toBe(59_000);
+  it("is $39 a month (59,750 dinars at 1,530) and is named Max", () => {
+    expect(SHOP_USD.MAX).toBe(39);
+    expect(priceFor("SHOP", "MAX", 1530)).toBe(59_750);
     expect(planLabel("MAX", "en")).toBe("Max");
     expect(planLabel("MAX", "ckb")).toBe("ماکس");
   });
@@ -82,16 +82,16 @@ describe("the Opus plan's price", () => {
     vi.stubEnv("MAX_PLAN_ENABLED", "");
     expect(maxPlanOpen()).toBe(false);
     expect(checkoutPrice("SHOP", "MAX")).toBeNull();
-    expect(checkoutPrice("SHOP", "PRO")).toBe(25_000);
+    expect(checkoutPrice("SHOP", "PRO")).toBe(24_500);
     vi.stubEnv("MAX_PLAN_ENABLED", "1");
     expect(maxPlanOpen()).toBe(true);
-    expect(checkoutPrice("SHOP", "MAX")).toBe(59_000);
+    expect(checkoutPrice("SHOP", "MAX")).toBe(59_750);
     vi.unstubAllEnvs();
   });
 
   it("can still be renewed by a store that is on it, before and after the switch", () => {
     vi.stubEnv("MAX_PLAN_ENABLED", "");
-    expect(checkoutPrice("SHOP", "MAX", "MAX")).toBe(59_000);
+    expect(checkoutPrice("SHOP", "MAX", "MAX")).toBe(59_750);
     expect(checkoutPrice("SHOP", "MAX", "PRO")).toBeNull();
     vi.unstubAllEnvs();
   });

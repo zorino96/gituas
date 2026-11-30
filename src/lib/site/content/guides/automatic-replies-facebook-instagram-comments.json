@@ -10,7 +10,7 @@
    "A «نرخی چەندە؟» comment gets a public reply plus a private price message, usually within about half a minute.",
    "Replies use the product linked to the post; every number in a reply is checked against your product data and instructions.",
    "Complaints, haggling, abuse and unclear messages go to the owner.",
-   "Free plan: 0 IQD, newest 3 posts, up to 100 automatic replies a day."
+   "Free plan: $0, newest 3 posts, up to 100 automatic replies a day."
   ],
   "sections": [
    {
@@ -92,9 +92,9 @@
    {
     "h2": "What does the Free plan cover?",
     "paragraphs": [
-     "The Free plan costs 0 IQD and has no time limit. It covers automatic replies, the answers Gituas sends by itself from your product data, templates and rules: on the newest 3 posts, up to 100 a day. AI-written replies, the ones the AI composes in your own words, are counted separately: up to 10 a month on Free. It also includes up to 1 Boost analysis a day.",
+     "The Free plan costs $0 and has no time limit. It covers automatic replies, the answers Gituas sends by itself from your product data, templates and rules: on the newest 3 posts, up to 100 a day. AI-written replies, the ones the AI composes in your own words, are counted separately: up to 10 a month on Free. It also includes up to 1 Boost analysis a day.",
      "It has no AI video ads, no AI pictures and no voice-note reading. The AI features of a workspace share one monthly AI allowance, so the AI counts are ceilings: when the allowance is used up, AI features pause until next month, while fixed replies and rules keep answering.",
-     "Merchant, at 15,000 IQD per shop per month, extends replies to the newest 25 posts and up to 1,000 a day, with up to 400 AI-written replies a month. Pro, at 25,000 IQD, covers all posts and up to 5,000 a day, with up to 800 AI-written replies a month. A paid plan that is not renewed falls back to Free. You pay in Iraqi dinar through Wayl with FIB, ZainCash, QiCard, FastPay or card."
+     "Merchant, at $10 per shop per month, extends replies to the newest 25 posts and up to 1,000 a day, with up to 400 AI-written replies a month. Pro, at $16, covers all posts and up to 5,000 a day, with up to 800 AI-written replies a month. A paid plan that is not renewed falls back to Free. Plans are priced in US dollars; you pay in Iraqi dinar through Wayl with FIB, ZainCash, QiCard, FastPay or card, and checkout shows the exact dinar amount."
     ]
    }
   ],
@@ -145,7 +145,7 @@
    "بۆ کۆمێنتی «نرخی چەندە؟»، بە زۆری لە ماوەی نیو خولەکێکدا وەڵامێکی گشتی دەنووسرێت و نرخیش بە نامەی تایبەت دەنێردرێت.",
    "وەڵامەکان ئەو بەرهەمە بەکار دەهێنن کە بە پۆستەکەوە بەستراوە؛ هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاریی بەرهەم و ڕێنماییەکانتدا دەپشکنرێت.",
    "سکاڵا، چەنەبازی لەسەر نرخ، جنێو و نامە ناڕوونەکان دەدرێنە دەست خاوەنەکە.",
-   "پلانی بەخۆڕایی: ٠ دینار، نوێترین ٣ پۆست، تا ١٠٠ وەڵامی خۆکار لە ڕۆژێکدا."
+   "پلانی بەخۆڕایی: ٠ دۆلار، نوێترین ٣ پۆست، تا ١٠٠ وەڵامی خۆکار لە ڕۆژێکدا."
   ],
   "sections": [
    {
@@ -227,9 +227,9 @@
    {
     "h2": "پلانی بەخۆڕایی چی دەگرێتەوە؟",
     "paragraphs": [
-     "پلانی بەخۆڕایی ٠ دینارە و سنووری کاتی نییە. وەڵامی خۆکار، واتە ئەو وەڵامانەی گیتواس خۆی لە زانیاریی بەرهەم، قاڵب و یاساکانی تۆوە دەینێرێت، بۆ نوێترین ٣ پۆست دەگرێتەوە، تا ١٠٠ وەڵام لە ڕۆژێکدا. وەڵامی بە AI نووسراو، واتە ئەوەی AI بە وشەکانی خۆت دەینووسێت، بە جیا دەژمێردرێت: تا ١٠ وەڵام لە مانگێکدا. هەروەها تا ١ شیکاریی بووست لە ڕۆژێکدا.",
+     "پلانی بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. وەڵامی خۆکار، واتە ئەو وەڵامانەی گیتواس خۆی لە زانیاریی بەرهەم، قاڵب و یاساکانی تۆوە دەینێرێت، بۆ نوێترین ٣ پۆست دەگرێتەوە، تا ١٠٠ وەڵام لە ڕۆژێکدا. وەڵامی بە AI نووسراو، واتە ئەوەی AI بە وشەکانی خۆت دەینووسێت، بە جیا دەژمێردرێت: تا ١٠ وەڵام لە مانگێکدا. هەروەها تا ١ شیکاریی بووست لە ڕۆژێکدا.",
      "ڤیدیۆی ڕیکلامی AI، وێنەی AI و خوێندنەوەی نامەی دەنگی تێدا نییە. تایبەتمەندییەکانی AIـی هەر شوێنی کارێک یەک بڕی مانگانەی AI بەکار دەهێنن، بۆیە ژمارەکانی AI بەرزترین سنوورن: کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو دەوەستن، و وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن لە وەڵامدانەوە.",
-     "پلانی بازرگان، بە ١٥٬٠٠٠ دینار مانگانە بۆ هەر دوکانێک، وەڵامەکان بۆ نوێترین ٢٥ پۆست و تا ١٬٠٠٠ وەڵام لە ڕۆژێکدا فراوان دەکات، لەگەڵ تا ٤٠٠ وەڵامی بە AI نووسراو لە مانگێکدا. پلانی پرۆ، بە ٢٥٬٠٠٠ دینار، هەموو پۆستەکان دەگرێتەوە، لەگەڵ تا ٥٬٠٠٠ وەڵام لە ڕۆژێکدا و تا ٨٠٠ وەڵامی بە AI نووسراو لە مانگێکدا. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە بۆ پلانی بەخۆڕایی. بە دیناری عێراقی لە ڕێگەی Wayl پارە دەدەیت، بە FIB، ZainCash، QiCard، FastPay یان کارت."
+     "پلانی بازرگان، بە ١٠ دۆلار مانگانە بۆ هەر دوکانێک، وەڵامەکان بۆ نوێترین ٢٥ پۆست و تا ١٬٠٠٠ وەڵام لە ڕۆژێکدا فراوان دەکات، لەگەڵ تا ٤٠٠ وەڵامی بە AI نووسراو لە مانگێکدا. پلانی پرۆ، بە ١٦ دۆلار، هەموو پۆستەکان دەگرێتەوە، لەگەڵ تا ٥٬٠٠٠ وەڵام لە ڕۆژێکدا و تا ٨٠٠ وەڵامی بە AI نووسراو لە مانگێکدا. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە بۆ پلانی بەخۆڕایی. نرخی پلانەکان بە دۆلاری ئەمریکییە؛ بە دیناری عێراقی لە ڕێگەی Wayl پارە دەدەیت، بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی وردی دینارەکە لە کاتی پارەدان پیشان دەدرێت."
     ]
    }
   ],
@@ -280,7 +280,7 @@
    "تعليق «بكم؟» يحصل على رد علني ورسالة خاصة بالسعر عادةً خلال نحو نصف دقيقة.",
    "الردود تعتمد على المنتج المربوط بالمنشور؛ ويُفحص كل رقم في الرد مقابل بيانات منتجاتك وتعليماتك.",
    "الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحوَّل إلى صاحب المتجر.",
-   "الخطة المجانية: ٠ دينار، أحدث ٣ منشورات، حتى ١٠٠ رد تلقائي في اليوم."
+   "الخطة المجانية: ٠ دولار، أحدث ٣ منشورات، حتى ١٠٠ رد تلقائي في اليوم."
   ],
   "sections": [
    {
@@ -362,9 +362,9 @@
    {
     "h2": "ماذا تشمل الخطة المجانية؟",
     "paragraphs": [
-     "تكلّف الخطة المجانية ٠ دينار، وليس لها حد زمني. تشمل ردوداً تلقائية، وهي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجك وقوالبك وقواعدك، على أحدث ٣ منشورات وحتى ١٠٠ رد في اليوم. أما الردود التي يكتبها الذكاء الاصطناعي بكلماتك فتُحسب بشكل منفصل: حتى ١٠ ردود في الشهر. وتشمل أيضاً حتى تحليل ترويج (Boost) واحد في اليوم.",
+     "تكلّف الخطة المجانية ٠ دولار، وليس لها حد زمني. تشمل ردوداً تلقائية، وهي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجك وقوالبك وقواعدك، على أحدث ٣ منشورات وحتى ١٠٠ رد في اليوم. أما الردود التي يكتبها الذكاء الاصطناعي بكلماتك فتُحسب بشكل منفصل: حتى ١٠ ردود في الشهر. وتشمل أيضاً حتى تحليل ترويج (Boost) واحد في اليوم.",
      "لا تشمل إعلانات فيديو بالذكاء الاصطناعي ولا صوراً بالذكاء الاصطناعي ولا قراءة الرسائل الصوتية. وتشترك ميزات الذكاء الاصطناعي في مساحة العمل في حصة شهرية واحدة، فأعداد الذكاء الاصطناعي حدود قصوى: عند استهلاك الحصة تتوقف هذه الميزات حتى الشهر التالي، بينما تواصل الردود الثابتة والقواعد الإجابة.",
-     "خطة التاجر، بـ ١٥٬٠٠٠ دينار لكل متجر شهرياً، توسّع الردود إلى أحدث ٢٥ منشوراً وحتى ١٬٠٠٠ رد في اليوم، مع حتى ٤٠٠ رد يكتبها الذكاء الاصطناعي في الشهر. والخطة الاحترافية، بـ ٢٥٬٠٠٠ دينار، تغطي كل المنشورات وحتى ٥٬٠٠٠ رد في اليوم، مع حتى ٨٠٠ رد يكتبها الذكاء الاصطناعي في الشهر. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. وتدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة."
+     "خطة التاجر، بـ ١٠ دولارات لكل متجر شهرياً، توسّع الردود إلى أحدث ٢٥ منشوراً وحتى ١٬٠٠٠ رد في اليوم، مع حتى ٤٠٠ رد يكتبها الذكاء الاصطناعي في الشهر. والخطة الاحترافية، بـ ١٦ دولاراً، تغطي كل المنشورات وحتى ٥٬٠٠٠ رد في اليوم، مع حتى ٨٠٠ رد يكتبها الذكاء الاصطناعي في الشهر. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. أسعار الخطط بالدولار الأمريكي، وتدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
     ]
    }
   ],

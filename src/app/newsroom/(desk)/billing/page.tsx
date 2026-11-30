@@ -5,6 +5,7 @@ import { BillingClient } from "@/app/app/billing/billing-client";
 import { workspaceChips } from "@/app/app/billing/chips";
 import { loadAccounts, loadInvoices, settleReturn } from "@/app/app/billing/load";
 import { newsroomAccess } from "@/lib/billing/trial";
+import { usdIqdRate } from "@/lib/billing/prices";
 import { waylConfigured, waylEnv } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
@@ -32,6 +33,7 @@ export default async function NewsroomBillingPage({ searchParams }: { searchPara
     <BillingClient
       product="NEWS"
       configured={waylConfigured()}
+      iqdRate={usdIqdRate()}
       env={waylEnv()}
       result={result}
       targets={[

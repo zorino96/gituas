@@ -1,5 +1,5 @@
 import { storeLabelMap } from "@/lib/shop/store-labels";
-import { maxPlanOpen } from "@/lib/billing/prices";
+import { maxPlanOpen, usdIqdRate } from "@/lib/billing/prices";
 import { waylConfigured, waylEnv } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
@@ -29,6 +29,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     <BillingClient
       product="SHOP"
       configured={waylConfigured()}
+      iqdRate={usdIqdRate()}
       env={waylEnv()}
       result={result}
       targets={stores.map((s) => ({

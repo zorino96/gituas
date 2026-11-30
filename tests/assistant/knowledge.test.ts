@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SHOP_PRICES } from "@/lib/billing/prices";
+import { SHOP_USD } from "@/lib/billing/prices";
 import { buildKnowledge, planFacts } from "@/lib/assistant/knowledge";
 import { IMAGES_PER_DAY, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY } from "@/lib/shop/plans";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
@@ -12,8 +12,8 @@ describe("the knowledge sheet", () => {
   it("states each plan's price and numbers from the tables the product runs on", () => {
     const facts = planFacts(ALL);
     for (const plan of STORE_PLANS) {
-      const price = SHOP_PRICES[plan];
-      if (price) expect(facts).toContain(price.toLocaleString("en-US"));
+      const price = SHOP_USD[plan];
+      if (price) expect(facts).toContain(`${price} US dollars per shop per month`);
       const l = SHOP_LIMITS[plan];
       if (l.videosPerMonth > 0) expect(facts).toContain(`up to ${l.videosPerMonth} AI video ads`);
       if (l.imagesPerMonth > 0) expect(facts).toContain(`${l.imagesPerMonth} AI pictures a month (at most ${IMAGES_PER_DAY} a day)`);

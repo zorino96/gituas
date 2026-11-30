@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({ db: {} }));
 
-import { SHOP_PRICES } from "@/lib/billing/prices";
+import { SHOP_USD } from "@/lib/billing/prices";
 import { HREFLANG, isSiteLang, SITE_LANGS, SITE_TO_LANG, LANG_TO_SITE, siteUrl } from "@/lib/site/langs";
 import { planRows } from "@/lib/site/pricing";
 import { alternatesFor, breadcrumbs, faqPage, graph, howTo, pageMetadata } from "@/lib/site/seo";
@@ -57,8 +57,8 @@ describe("pricing rows", () => {
     vi.stubEnv("MAX_PLAN_ENABLED", "0");
     const rows = planRows();
     expect(rows.map((r) => r.plan)).toEqual(["FREE", "MERCHANT", "PRO"]);
-    expect(rows.find((r) => r.plan === "MERCHANT")).toMatchObject({ price: SHOP_PRICES.MERCHANT, posts: 25, repliesPerDay: 1000 });
-    expect(rows.find((r) => r.plan === "PRO")).toMatchObject({ price: SHOP_PRICES.PRO, posts: null });
+    expect(rows.find((r) => r.plan === "MERCHANT")).toMatchObject({ price: SHOP_USD.MERCHANT, posts: 25, repliesPerDay: 1000 });
+    expect(rows.find((r) => r.plan === "PRO")).toMatchObject({ price: SHOP_USD.PRO, posts: null });
     expect(rows.find((r) => r.plan === "FREE")).toMatchObject({ price: 0, videosPerMonth: 0, picturesPerMonth: 0 });
   });
 

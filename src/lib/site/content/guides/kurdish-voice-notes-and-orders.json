@@ -37,10 +37,10 @@
      "A shop is one connected Facebook Page or Instagram account, and a plan is bought per shop per month. A paid plan that is not renewed falls back to Free."
     ],
     "bullets": [
-     "Free, 0 IQD: no voice-note reading, and no time limit on the plan.",
-     "Merchant, 15,000 IQD a month: up to 4 voice notes a day.",
-     "Pro, 25,000 IQD a month: up to 8 a day.",
-     "Max, 59,000 IQD a month: up to 12 a day."
+     "Free, $0: no voice-note reading, and no time limit on the plan.",
+     "Merchant, $10 a month: up to 4 voice notes a day.",
+     "Pro, $16 a month: up to 8 a day.",
+     "Max, $39 a month: up to 12 a day."
     ]
    },
    {
@@ -83,7 +83,7 @@
    {
     "h2": "Why does cash on delivery fit this flow?",
     "paragraphs": [
-     "Cash on delivery fits because the chat only needs the buyer's details, not a payment. The buyer pays when the parcel arrives, so the five steps above are enough. Payment for the Gituas plan is separate: it is paid in Iraqi dinar through Wayl, with FIB, ZainCash, QiCard, FastPay or card.",
+     "Cash on delivery fits because the chat only needs the buyer's details, not a payment. The buyer pays when the parcel arrives, so the five steps above are enough. Payment for the Gituas plan is separate: the plan is priced in US dollars and paid in Iraqi dinar through Wayl, with FIB, ZainCash, QiCard, FastPay or card. The exact dinar amount is shown at checkout.",
      "Selling here mostly runs from social posts to comments and DMs, then WhatsApp or DM, then cash on delivery. A 2020 survey of 150 online shoppers in Erbil (Polytechnic Journal) found that 67.3% paid cash on delivery; card and e-payment were far behind. Industry estimates put the social-led share of Iraqi e-commerce at roughly 80 to 90 percent; these are estimates, not measured figures."
     ]
    },
@@ -186,10 +186,10 @@
      "دوکان بریتییە لە یەک پەڕەی فەیسبووکی بەستراو یان یەک ئەکاونتی ئینستاگرام، و پلان بۆ هەر دوکانێک مانگانە دەکڕدرێت. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە سەر پلانی بەخۆڕایی."
     ],
     "bullets": [
-     "بەخۆڕایی، ٠ دینار: نامەی دەنگی ناخوێنرێتەوە، و پلانەکە سنووری کاتی نییە.",
-     "بازرگان، ١٥٬٠٠٠ دینار مانگانە: تا ٤ نامەی دەنگی لە ڕۆژێکدا.",
-     "پرۆ، ٢٥٬٠٠٠ دینار مانگانە: تا ٨ لە ڕۆژێکدا.",
-     "ماکس، ٥٩٬٠٠٠ دینار مانگانە: تا ١٢ لە ڕۆژێکدا."
+     "بەخۆڕایی، ٠ دۆلار: نامەی دەنگی ناخوێنرێتەوە، و پلانەکە سنووری کاتی نییە.",
+     "بازرگان، ١٠ دۆلار مانگانە: تا ٤ نامەی دەنگی لە ڕۆژێکدا.",
+     "پرۆ، ١٦ دۆلار مانگانە: تا ٨ لە ڕۆژێکدا.",
+     "ماکس، ٣٩ دۆلار مانگانە: تا ١٢ لە ڕۆژێکدا."
     ]
    },
    {
@@ -232,7 +232,7 @@
    {
     "h2": "بۆچی پارەدان لە کاتی گەیاندن لەگەڵ ئەم شێوازە دەگونجێت؟",
     "paragraphs": [
-     "پارەدان لە کاتی گەیاندن دەگونجێت، چونکە چاتەکە تەنها پێویستی بە زانیارییەکانی کڕیار هەیە، نەک بە پارەدان. کڕیار کاتێک کاڵاکە دەگات پارە دەدات، بۆیە ئەو پێنج هەنگاوەی سەرەوە بەسن. پارەدانی پلانی گیتواس جیایە: بە دیناری عێراقی لە ڕێگەی Wayl دەدرێت، بە FIB، ZainCash، QiCard، FastPay یان کارت.",
+     "پارەدان لە کاتی گەیاندن دەگونجێت، چونکە چاتەکە تەنها پێویستی بە زانیارییەکانی کڕیار هەیە، نەک بە پارەدان. کڕیار کاتێک کاڵاکە دەگات پارە دەدات، بۆیە ئەو پێنج هەنگاوەی سەرەوە بەسن. پارەدانی پلانی گیتواس جیایە: نرخی پلانەکە بە دۆلاری ئەمریکییە و بە دیناری عێراقی لە ڕێگەی Wayl دەدرێت، بە FIB، ZainCash، QiCard، FastPay یان کارت. بڕی وردی دینارەکە لە کاتی پارەداندا پیشان دەدرێت.",
      "فرۆشتن لێرە زۆربەی جار لە پۆستی سۆشیاڵەوە دەچێتە کۆمێنت و نامەی تایبەت، پاشان واتساپ یان نامەی تایبەت، پاشان پارەدان لە کاتی گەیاندن. ڕاپرسییەکی ساڵی ٢٠٢٠ لەسەر ١٥٠ کڕیاری ئۆنلاین لە هەولێر (Polytechnic Journal) دۆزییەوە کە ٦٧٫٣٪یان پارەکەیان لە کاتی گەیاندندا داوە؛ کارت و پارەدانی ئەلیکترۆنی زۆر لە دواوە بوون. خەمڵاندنەکانی کەرتەکە بەشی سۆشیاڵ لە بازرگانیی ئەلیکترۆنیی عێراقدا بە نزیکەی ٨٠ بۆ ٩٠ لەسەد دەخەمڵێنن؛ ئەمانە خەمڵاندنن، نەک ژمارەی پێوراو."
     ]
    },
@@ -335,10 +335,10 @@
      "المتجر هو صفحة فيسبوك (Facebook) واحدة متصلة أو حساب إنستغرام واحد، وتُشترى الخطة لكل متجر شهرياً. والخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية."
     ],
     "bullets": [
-     "المجانية، ٠ دينار: لا قراءة للرسائل الصوتية، ولا مدّة زمنية تنتهي بها الخطة.",
-     "التاجر، ١٥٬٠٠٠ دينار شهرياً: حتى ٤ رسائل صوتية يومياً.",
-     "الاحترافية، ٢٥٬٠٠٠ دينار شهرياً: حتى ٨ رسائل يومياً.",
-     "ماكس، ٥٩٬٠٠٠ دينار شهرياً: حتى ١٢ رسالة يومياً."
+     "المجانية، ٠ دولار: لا قراءة للرسائل الصوتية، ولا مدّة زمنية تنتهي بها الخطة.",
+     "التاجر، ١٠ دولارات شهرياً: حتى ٤ رسائل صوتية يومياً.",
+     "الاحترافية، ١٦ دولاراً شهرياً: حتى ٨ رسائل يومياً.",
+     "ماكس، ٣٩ دولاراً شهرياً: حتى ١٢ رسالة يومياً."
     ]
    },
    {
@@ -381,7 +381,7 @@
    {
     "h2": "لماذا يناسب الدفع عند الاستلام هذا المسار؟",
     "paragraphs": [
-     "يناسب الدفع عند الاستلام هذا المسار لأن المحادثة تحتاج إلى بيانات المشتري فقط، لا إلى دفعة مالية. يدفع المشتري عند وصول الطلب، ولذلك تكفي الخطوات الخمس أعلاه. أما الدفع مقابل خطة Gituas فمنفصل: يُدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة.",
+     "يناسب الدفع عند الاستلام هذا المسار لأن المحادثة تحتاج إلى بيانات المشتري فقط، لا إلى دفعة مالية. يدفع المشتري عند وصول الطلب، ولذلك تكفي الخطوات الخمس أعلاه. أما الدفع مقابل خطة Gituas فمنفصل: سعر الخطة بالدولار الأمريكي، ويُدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة. ويظهر المبلغ الدقيق بالدينار عند الدفع.",
      "يجري البيع هنا في الغالب من المنشورات على وسائل التواصل إلى التعليقات والرسائل الخاصة، ثم واتساب أو الرسائل الخاصة، ثم الدفع عند الاستلام. وجد استطلاع أُجري عام ٢٠٢٠ على ١٥٠ مشترياً عبر الإنترنت في أربيل (Polytechnic Journal) أن ٦٧٫٣٪ منهم دفعوا عند الاستلام، وأن البطاقة والدفع الإلكتروني جاءا بعيداً خلفه. وتضع تقديرات القطاع حصة التجارة الإلكترونية العراقية التي تقودها وسائل التواصل بنحو ٨٠ إلى ٩٠ بالمئة؛ وهذه تقديرات لا أرقام مُقاسة."
     ]
    },

@@ -1,12 +1,13 @@
 // The plans table of the pricing page, read from the same constants the product runs on, so it cannot drift.
 
 import { DAILY_ANALYSES } from "@/lib/boost/cache";
-import { maxPlanOpen, SHOP_PRICES } from "@/lib/billing/prices";
+import { maxPlanOpen, SHOP_USD } from "@/lib/billing/prices";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { SHOP_LIMITS, type SoldPlan } from "@/lib/shop/plans";
 
 export interface PlanRow {
   plan: SoldPlan;
+  /** US dollars a month (0 = free); checkouts charge it in dinar at the day's rate. */
   price: number;
   /** null = every post. */
   posts: number | null;
@@ -27,7 +28,7 @@ export function planRows(): PlanRow[] {
     const l = SHOP_LIMITS[plan];
     return {
       plan,
-      price: SHOP_PRICES[plan] ?? 0,
+      price: SHOP_USD[plan] ?? 0,
       posts: l.posts,
       repliesPerDay: l.repliesPerDay,
       aiRepliesPerMonth: l.smartPerMonth,

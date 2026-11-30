@@ -1,15 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { extendPaidUntil, nextPaidUntil, PLAN_LABEL, PLAN_LABEL_AR, planLabel, priceFor } from "@/lib/billing/prices";
+import { DEFAULT_USD_IQD_RATE, extendPaidUntil, nextPaidUntil, PLAN_LABEL, PLAN_LABEL_AR, planLabel, priceFor, usdIqdRate, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
 
 describe("priceFor", () => {
-  it("prices shop and newsroom plans in IQD", () => {
-    expect(priceFor("SHOP", "MERCHANT")).toBe(15000);
-    expect(priceFor("SHOP", "PRO")).toBe(25000);
-    expect(priceFor("SHOP", "MAX")).toBe(59000);
-    expect(priceFor("NEWS", "LITE")).toBe(25000);
-    expect(priceFor("NEWS", "MANUAL")).toBe(155000);
-    expect(priceFor("NEWS", "AUTO")).toBe(390000);
-    expect(priceFor("NEWS", "ENTERPRISE")).toBe(940000);
+  it("prices shop and newsroom plans in dollars", () => {
+    expect(usdPriceFor("SHOP", "MERCHANT")).toBe(10);
+    expect(usdPriceFor("SHOP", "PRO")).toBe(16);
+    expect(usdPriceFor("SHOP", "MAX")).toBe(39);
+    expect(usdPriceFor("NEWS", "LITE")).toBe(16);
+    expect(usdPriceFor("NEWS", "MANUAL")).toBe(101);
+    expect(usdPriceFor("NEWS", "AUTO")).toBe(255);
+    expect(usdPriceFor("NEWS", "ENTERPRISE")).toBe(614);
+    expect(usdPriceFor("STUDIO", "STUDIO_5K")).toBeNull();
+  });
+  it("charges the dollar price in dinar at the rate, rounded to 250", () => {
+    expect(priceFor("SHOP", "MERCHANT", 1530)).toBe(15_250);
+    expect(priceFor("SHOP", "PRO", 1530)).toBe(24_500);
+    expect(priceFor("SHOP", "MAX", 1530)).toBe(59_750);
+    expect(priceFor("NEWS", "LITE", 1530)).toBe(24_500);
+    expect(priceFor("NEWS", "MANUAL", 1530)).toBe(154_500);
+    expect(priceFor("NEWS", "AUTO", 1530)).toBe(390_250);
+    expect(priceFor("NEWS", "ENTERPRISE", 1530)).toBe(939_500);
+    expect(priceFor("SHOP", "MERCHANT", 1600)).toBe(16_000);
+    // Studio packs are dinar amounts already.
+    expect(priceFor("STUDIO", "STUDIO_5K", 1600)).toBe(5000);
+  });
+  it("never charges below Wayl's 1,000 dinar minimum", () => {
+    expect(usdToIqd(0.1, 1530)).toBe(1000);
+    expect(usdToIqd(10, 1530) % 250).toBe(0);
+  });
+  it("reads the rate from USD_IQD_RATE and ignores a missing or absurd one", () => {
+    expect(usdIqdRate({ USD_IQD_RATE: "1530" })).toBe(1530);
+    expect(usdIqdRate({ USD_IQD_RATE: "1600.5" })).toBe(1600.5);
+    expect(usdIqdRate({})).toBe(DEFAULT_USD_IQD_RATE);
+    expect(usdIqdRate({ USD_IQD_RATE: "abc" })).toBe(DEFAULT_USD_IQD_RATE);
+    expect(usdIqdRate({ USD_IQD_RATE: "15" })).toBe(DEFAULT_USD_IQD_RATE);
+    expect(usdIqdRate({ USD_IQD_RATE: "153000" })).toBe(DEFAULT_USD_IQD_RATE);
+    expect(DEFAULT_USD_IQD_RATE).toBe(1530);
   });
   it("refuses plans that are not for sale", () => {
     expect(priceFor("SHOP", "FREE")).toBeNull();
@@ -61,13 +87,13 @@ describe("nextPaidUntil", () => {
   it("converts cheap stacked months into a few days of an expensive plan", () => {
     const remaining = 300 * DAY;
     const current = { plan: "LITE", paidUntil: new Date(now.getTime() + remaining) };
-    const credit = Math.floor((remaining * 25000) / 940000);
+    const credit = Math.floor((remaining * 16) / 614);
     expect(nextPaidUntil("NEWS", current, "ENTERPRISE", now).toISOString()).toBe(after(credit + 30 * DAY));
   });
   it("lets a downgrade keep its value", () => {
     const remaining = 20 * DAY;
     const current = { plan: "AUTO", paidUntil: new Date(now.getTime() + remaining) };
-    const credit = Math.floor((remaining * 390000) / 155000);
+    const credit = Math.floor((remaining * 255) / 101);
     expect(nextPaidUntil("NEWS", current, "MANUAL", now).toISOString()).toBe(after(credit + 30 * DAY));
   });
   it("gives no credit for a plan that has no price", () => {

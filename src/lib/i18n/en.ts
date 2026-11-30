@@ -15,7 +15,7 @@ const count = (n: number, one: string, many: string = `${one}s`): string => `${n
 /**
  * The English dictionary: plain product English for small-business owners, laid out left to right.
  * Same keys as ckb.ts — the `Dict` type makes a missing key a compile error. Platform names are
- * Facebook, Instagram, TikTok and YouTube; prices stay in IQD.
+ * Facebook, Instagram, TikTok and YouTube; Gituas's plans are priced in US dollars and paid in IQD.
  */
 export const en: Dict = {
   brand: "Gituas",
@@ -1466,6 +1466,7 @@ export const en: Dict = {
     buy: (plan: string, price: string) => `Buy ${plan} — ${price} per month`,
     current: "Current plan",
     perMonth: (price: string) => `${price} per month`,
+    paidInIqd: (iqd: string, rate: string) => `Paid in dinar: ${iqd} ($1 = ${rate} IQD)`,
     features: {
       label: {
         refresh: "News refresh",

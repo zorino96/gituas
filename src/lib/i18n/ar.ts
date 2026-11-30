@@ -1458,6 +1458,7 @@ export const ar: Dict = {
     buy: (plan: string, price: string) => `شراء باقة ${plan} — ${price} شهرياً`,
     current: "الباقة الحالية",
     perMonth: (price: string) => `${price} شهرياً`,
+    paidInIqd: (iqd: string, rate: string) => `يُدفع بالدينار: ${iqd} (١ دولار = ${rate} دينار)`,
     features: {
       label: {
         refresh: "تحديث الأخبار",
