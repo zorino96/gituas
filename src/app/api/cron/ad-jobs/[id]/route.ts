@@ -5,6 +5,7 @@ import { isVideoTier, refundVideo } from "@/lib/advideo/limits";
 import { AD_MAX_TRIES } from "@/lib/advideo/prepare";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { publishAdVideo } from "@/lib/advideo/publish";
+import { isWaitNote } from "@/lib/advideo/wait-note";
 import { MEDIA_HOST } from "@/lib/storage-host";
 
 export const runtime = "nodejs";
@@ -35,16 +36,18 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   } catch {
     ok = false;
   }
+  // A story that was to post itself but is held for its owner says why in `error`: the render must not wipe that note.
+  const waits = isWaitNote(job.error) ? job.error : null;
   if (!ok) {
-    const error = (typeof body?.error === "string" ? body.error : "bad upload").slice(0, 300);
     const last = job.tries >= AD_MAX_TRIES;
+    const error = !last && waits ? waits : (typeof body?.error === "string" ? body.error : "bad upload").slice(0, 300);
     // Only while the job is still being rendered: the sweeper may have returned or failed it (and given the
     // video back) already, and a second report must not move it again or refund it twice.
     const moved = await db.adVideo.updateMany({ where: { id, status: "RENDERING" }, data: { error, status: last ? "FAILED" : "READY", claimedAt: null } });
     if (moved.count === 1 && last && isVideoTier(job.tier)) await refundVideo(job.tenantId, job.tier, job.createdAt, { keepDay: true });
     return NextResponse.json({ ok: false });
   }
-  const done = await db.adVideo.updateMany({ where: { id, status: "RENDERING" }, data: { status: "RENDERED", videoUrl: url, videoPath: pathname, error: null } });
+  const done = await db.adVideo.updateMany({ where: { id, status: "RENDERING" }, data: { status: "RENDERED", videoUrl: url, videoPath: pathname, error: waits } });
   if (done.count !== 1) return NextResponse.json({ error: "not rendering" }, { status: 409 });
   // The switch is checked again inside publishAdVideo: closed, the video waits as RENDERED.
   if (job.autoPost && adVideoEnabled()) after(() => publishAdVideo(id).then(() => undefined));
