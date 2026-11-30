@@ -60,6 +60,24 @@ export function routeFor(hostHeader: string, path: string, search: string): Rout
   return NEXT;
 }
 
+/**
+ * The address the visitor actually used. Self-hosted `next start` puts its own listen address
+ * (http://localhost:3000) in `req.url`; the Host header our Caddy forwards says which of our
+ * domains it was. Only our own domains are trusted, so a forged Host can never steer a redirect
+ * elsewhere, and on any other host (vercel.app, previews, localhost) the URL is left as it is.
+ */
+export function publicUrl(req: { url: string; headers: Headers }): URL {
+  const url = new URL(req.url);
+  const raw = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "";
+  const host = raw.split(",")[0].trim().toLowerCase().split(":")[0];
+  if ((SHOP_HOSTS.has(host) || NEWS_HOSTS.has(host)) && url.host !== host) {
+    url.protocol = "https:";
+    url.host = host;
+    url.port = "";
+  }
+  return url;
+}
+
 /** Origins our own pages may send people back to after a platform connect. */
 export function isAppOrigin(origin: string): boolean {
   const allowed = new Set([

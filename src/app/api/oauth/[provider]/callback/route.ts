@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 import { auth } from "@/auth";
-import { isAppOrigin } from "@/lib/hosts";
+import { isAppOrigin, publicUrl } from "@/lib/hosts";
 import { completeOAuth } from "@/lib/oauth/flow";
 import { AccountLimitError } from "@/lib/oauth/account-limit";
 import type { OAuthProvider } from "@/generated/prisma/client";
@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request, ctx: { params: Promise<{ provider: string }> }) {
   const { provider } = await ctx.params;
   const upper = provider.toUpperCase() as OAuthProvider;
-  const url = new URL(req.url);
+  // The address the person used (self-hosted, req.url is the local listen address).
+  const url = publicUrl(req);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
@@ -26,12 +27,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   };
 
   if (oauthError) {
-    const back = new URL(await errorHome(), req.url);
+    const back = new URL(await errorHome(), url);
     back.searchParams.set("error", oauthError);
     return NextResponse.redirect(back);
   }
   if (!code || !state) {
-    const back = new URL(await errorHome(), req.url);
+    const back = new URL(await errorHome(), url);
     back.searchParams.set("error", "missing code or state");
     return NextResponse.redirect(back);
   }
@@ -46,7 +47,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   try {
     const session = await auth();
     const { redirectTo } = await completeOAuth(upper, code, state, session?.user?.id ?? null);
-    const back = new URL(redirectTo, req.url);
+    const back = new URL(redirectTo, url);
     back.searchParams.set("connected", upper.toLowerCase());
     return NextResponse.redirect(back);
   } catch (err) {
@@ -66,7 +67,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
         : /mismatch/i.test(msg)
           ? "provider_mismatch"
           : "oauth_failed";
-    const back = new URL(home, req.url);
+    const back = new URL(home, url);
     back.searchParams.set("error", code);
     return NextResponse.redirect(back);
   }

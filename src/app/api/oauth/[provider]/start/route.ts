@@ -7,21 +7,23 @@ import type { OAuthProvider } from "@/generated/prisma/client";
 import { currentWorkspace } from "@/app/app/data";
 import { can } from "@/lib/newsroom/roles";
 import { safeNext } from "@/lib/safe-next";
-import { isAppOrigin } from "@/lib/hosts";
+import { isAppOrigin, publicUrl } from "@/lib/hosts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request, ctx: { params: Promise<{ provider: string }> }) {
+  // The address the person used (self-hosted, req.url is the local listen address).
+  const here = publicUrl(req);
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.redirect(new URL("/login", req.url));
+  if (!session?.user?.id) return NextResponse.redirect(new URL("/login", here));
 
   const { provider } = await ctx.params;
   const upper = provider.toUpperCase() as OAuthProvider;
 
   // Where to land after the provider sends the user back. Only our own
   // surfaces are allowed, so this can never become an open redirect.
-  const next = new URL(req.url).searchParams.get("next");
+  const next = here.searchParams.get("next");
   // The parsed, normalised path is what's checked and stored, so encoded
   // dot-segments can't smuggle in another host.
   const cleaned = safeNext(next, "");
@@ -32,9 +34,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   let tenantId: string;
   if (/^\/(app|newsroom)(\/|$)/.test(returnTo)) {
     const ws = await currentWorkspace();
-    if (!ws) return NextResponse.redirect(new URL("/login", req.url));
+    if (!ws) return NextResponse.redirect(new URL("/login", here));
     if (!can(ws.role, "configure")) {
-      const back = new URL(returnTo, req.url);
+      const back = new URL(returnTo, here);
       back.searchParams.set("error", "not_allowed");
       return NextResponse.redirect(back);
     }
@@ -48,12 +50,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   // The provider always calls back on the app's registered address; remember
   // which of our domains this started on (gituas.com or hawalnoos.com), so the
   // person lands back where their session is.
-  const origin = new URL(req.url).origin;
+  const origin = here.origin;
   const backTo = isAppOrigin(origin) ? `${origin}${returnTo}` : returnTo;
 
   // The Settings screen asks the person to confirm they own the account or are authorized to manage
   // it, and sends ack=1 when they did; it is kept in the audit log. Other entry points just proceed.
-  if (new URL(req.url).searchParams.get("ack") === "1") {
+  if (here.searchParams.get("ack") === "1") {
     await db.auditLog
       .create({
         data: {
@@ -72,7 +74,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
     return NextResponse.redirect(url);
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed";
-    const back = new URL(returnTo, req.url);
+    const back = new URL(returnTo, here);
     back.searchParams.set("error", msg);
     return NextResponse.redirect(back);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAppOrigin, NEWSROOM_ORIGIN, routeFor, SHOP_ORIGIN } from "@/lib/hosts";
+import { isAppOrigin, NEWSROOM_ORIGIN, publicUrl, routeFor, SHOP_ORIGIN } from "@/lib/hosts";
 
 describe("routeFor on the newsroom domain", () => {
   const r = (path: string, search = "") => routeFor("hawalnoos.com", path, search);
@@ -89,5 +89,22 @@ describe("isAppOrigin", () => {
     expect(isAppOrigin("http://localhost:3001")).toBe(true);
     expect(isAppOrigin("https://evil.com")).toBe(false);
     expect(isAppOrigin("https://hawalnoos.com.evil.com")).toBe(false);
+  });
+});
+
+describe("publicUrl (self-hosted behind Caddy)", () => {
+  const req = (url: string, h: Record<string, string>) => ({ url, headers: new Headers(h) });
+  it("swaps the local listen address for the domain the person used", () => {
+    expect(publicUrl(req("http://localhost:3000/api/auth/callback/google?code=1", { host: "gituas.com" })).href)
+      .toBe("https://gituas.com/api/auth/callback/google?code=1");
+    expect(publicUrl(req("http://127.0.0.1:3000/x", { host: "localhost:3000", "x-forwarded-host": "hawalnoos.com" })).origin)
+      .toBe("https://hawalnoos.com");
+  });
+  it("never trusts a Host that is not ours", () => {
+    expect(publicUrl(req("http://localhost:3000/x", { host: "evil.com" })).origin).toBe("http://localhost:3000");
+    expect(publicUrl(req("https://gituas.vercel.app/x", { host: "gituas.vercel.app" })).origin).toBe("https://gituas.vercel.app");
+  });
+  it("leaves an already-correct URL alone", () => {
+    expect(publicUrl(req("https://gituas.com/a?b=1", { host: "gituas.com" })).href).toBe("https://gituas.com/a?b=1");
   });
 });
