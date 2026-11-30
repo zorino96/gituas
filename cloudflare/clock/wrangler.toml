@@ -5,4 +5,5 @@ main = "worker.js"
 compatibility_date = "2026-10-01"
 
 [triggers]
-crons = ["* * * * *"]
+# Every minute: the beat below. 04:30 UTC daily: billing (expire old invoices, renewal notices).
+crons = ["* * * * *", "30 4 * * *"]

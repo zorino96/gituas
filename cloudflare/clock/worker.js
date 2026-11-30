@@ -42,8 +42,13 @@ async function renderIfWaiting(env) {
 }
 
 export default {
-  async scheduled(_event, env, ctx) {
+  async scheduled(event, env, ctx) {
     if (!env.CRON_SECRET) return console.log("CRON_SECRET not set");
+    // The once-a-day trigger only runs billing (it used to be a server cron job).
+    if (event.cron === "30 4 * * *") {
+      ctx.waitUntil(call("/api/cron/billing", env.CRON_SECRET).then((r) => console.log(r)));
+      return;
+    }
     ctx.waitUntil(
       (async () => {
         const results = await Promise.all([...ROUTES.map((p) => call(p, env.CRON_SECRET)), renderIfWaiting(env).catch((e) => `reel failed: ${e?.message ?? e}`)]);
