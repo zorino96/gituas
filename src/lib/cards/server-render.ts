@@ -34,8 +34,8 @@ function localChrome(): string {
 }
 
 async function launch(size: Size): Promise<Browser> {
-  if (process.env.VERCEL) {
-    // Vercel has no Chrome: @sparticuz/chromium unpacks one built for serverless.
+  if (process.env.VERCEL || process.env.PACKED_CHROMIUM === "1") {
+    // Vercel (and our own server, PACKED_CHROMIUM=1) has no Chrome: @sparticuz/chromium unpacks one built for serverless.
     const { default: chromium } = await import("@sparticuz/chromium");
     return puppeteer.launch({
       args: await puppeteer.defaultArgs({ args: chromium.args, headless: "shell" }),

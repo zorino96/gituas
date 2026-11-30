@@ -56,7 +56,7 @@ export async function getLang(opts: { publicSite?: boolean } = {}): Promise<Lang
   if (isLang(v)) return v;
   try {
     const h = await headers();
-    return detectLang({ acceptLanguage: h.get("accept-language"), country: h.get("x-vercel-ip-country"), arabicInIraq: opts.publicSite });
+    return detectLang({ acceptLanguage: h.get("accept-language"), country: h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry"), arabicInIraq: opts.publicSite });
   } catch {
     return DEFAULT_LANG;
   }
