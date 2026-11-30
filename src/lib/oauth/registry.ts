@@ -141,8 +141,11 @@ export const PROVIDERS: ProviderConfig[] = [
     scopes: ["user.info.basic", "video.publish"],
     authorizationUrl: "https://www.tiktok.com/v2/auth/authorize/",
     tokenUrl: "https://open.tiktokapis.com/v2/oauth/token/",
-    envClientIdKey: "TIKTOK_CLIENT_KEY", // TikTok calls it client_key, not client_id
-    envClientSecretKey: "TIKTOK_CLIENT_SECRET",
+    // TikTok calls it client_key, not client_id. TIKTOK_SANDBOX=1 (set only while recording a review
+    // video) sends new connections through the sandbox app, whose redirect is already gituas.com; token
+    // refresh for existing accounts keeps the production key (src/lib/publishers/tiktok.ts).
+    envClientIdKey: process.env.TIKTOK_SANDBOX === "1" ? "TIKTOK_SANDBOX_CLIENT_KEY" : "TIKTOK_CLIENT_KEY",
+    envClientSecretKey: process.env.TIKTOK_SANDBOX === "1" ? "TIKTOK_SANDBOX_CLIENT_SECRET" : "TIKTOK_CLIENT_SECRET",
     category: "social",
     docs: "https://developers.tiktok.com/doc/content-posting-api-get-started/",
   },
