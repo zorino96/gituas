@@ -57,7 +57,7 @@ export interface ToolCtx {
 
 /** What the person sees of a tool's result. Every string is already in the person's language. */
 export type ViewBlock =
-  | { kind: "stats"; title?: string; items: { label: string; value: string }[]; href?: string }
+  | { kind: "stats"; title?: string; items: { label: string; value: string }[]; href?: string; /** A visible button next to the numbers (opens a page; never runs anything). */ cta?: { label: string; href: string } }
   | { kind: "table"; title?: string; columns: string[]; rows: string[][]; more?: number; href?: string }
   | { kind: "list"; title?: string; items: { title: string; sub?: string; badge?: string; href?: string }[]; more?: number; href?: string }
   | { kind: "note"; text: string; tone?: "info" | "warn" }

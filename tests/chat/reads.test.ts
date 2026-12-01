@@ -879,6 +879,9 @@ describe("settings and plan", () => {
     expect(d.shops[0].smartRepliesThisMonth.used).toBe(7);
     expect(d.workspace.aiAllowancePercentUsed).toBe(31);
     expect(db.postAutomation.count.mock.calls[0][0].where.storeId).toBe("s1");
+    // An Upgrade button to the billing page sits on the last card (the account numbers are skipped here: the mocked db has none).
+    const last = r.view![r.view!.length - 1] as { cta?: { href: string } };
+    expect(last.cta?.href).toBe("/app/billing");
   });
 });
 

@@ -66,6 +66,18 @@ function BlockLink({ href }: { href?: string }) {
   );
 }
 
+/** A visible button that opens a page of the app (Upgrade / Top up). It changes nothing by itself. */
+function BlockCta({ cta }: { cta?: { label: string; href: string } }) {
+  const { kind } = useChatShell();
+  const safe = safeHrefFor(kind, cta?.href);
+  if (!cta || !safe) return null;
+  return (
+    <Link className="gm-btn ch-block-cta" href={safe.href} prefetch={false}>
+      {cta.label}
+    </Link>
+  );
+}
+
 function BlockView({ block }: { block: ViewBlock }) {
   const t = useT().chat.views;
   const { kind, workspaceId, accounts } = useChatShell();
@@ -94,6 +106,7 @@ function BlockView({ block }: { block: ViewBlock }) {
           ))}
         </dl>
         <BlockLink href={block.href} />
+        <BlockCta cta={block.cta} />
       </section>
     );
   }

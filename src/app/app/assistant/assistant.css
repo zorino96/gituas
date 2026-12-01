@@ -95,3 +95,4 @@
 /* CHAT_ONLY foot: legal links stay in reach (A6). */
 .ch-legal { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 12px; font-size: 12px; }
 .ch-legal a { color: inherit; opacity: 0.7; text-decoration: underline; }
+.ch-block-cta { display: inline-flex; margin-top: 10px; text-decoration: none; }

@@ -46,3 +46,17 @@ export async function accountRoom(tenantId: string, provider: OAuthProvider, acc
   if (!fresh.length) return { ok: true };
   return have.size + fresh.length <= cap ? { ok: true } : { ok: false, cap, have: have.size };
 }
+
+/** Accounts connected per counted platform, and the plan's cap per platform (null: no cap). For the chat's plan card; reads only. */
+export async function accountUsage(tenantId: string): Promise<{ cap: number | null; have: Record<string, number> } | null> {
+  const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { kind: true, plan: true } });
+  if (!tenant) return null;
+  const plans = tenant.kind === "MERCHANT" ? (await db.store.findMany({ where: { tenantId }, select: { plan: true } })).map((s) => s.plan as string) : [tenant.plan as string];
+  const rows = await db.oAuthCredential.findMany({ where: { tenantId, provider: { in: COUNTED as OAuthProvider[] } }, select: { provider: true, providerAccountId: true } });
+  const have: Record<string, Set<string>> = {};
+  for (const r of rows) {
+    if (r.providerAccountId === "unknown" || r.providerAccountId.startsWith("act_")) continue;
+    (have[r.provider] ??= new Set()).add(r.providerAccountId);
+  }
+  return { cap: accountCap(tenant.kind, plans), have: Object.fromEntries(COUNTED.map((p) => [p, have[p]?.size ?? 0])) };
+}

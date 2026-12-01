@@ -101,6 +101,8 @@ export interface Words {
   videosToday: string;
   picturesLeft: string;
   planUsageTitle: string;
+  upgradeCta: string;
+  accountsTitle: string;
 }
 
 const ckb: Words = {
@@ -190,6 +192,8 @@ const ckb: Words = {
   videosToday: "ڤیدیۆی ئەمڕۆ",
   picturesLeft: "وێنەی AI ی ماوە (مانگ / ئەمڕۆ)",
   planUsageTitle: "بەکارهێنانی پلان",
+  upgradeCta: "پلان بەرز بکەرەوە یان باڵانس زیاد بکە",
+  accountsTitle: "هەژمارە پەیوەستکراوەکان",
 };
 
 const ar: Words = {
@@ -279,6 +283,8 @@ const ar: Words = {
   videosToday: "فيديوهات اليوم",
   picturesLeft: "صور الذكاء الاصطناعي المتبقية (الشهر / اليوم)",
   planUsageTitle: "استخدام الباقة",
+  upgradeCta: "ترقية الباقة أو شحن الرصيد",
+  accountsTitle: "الحسابات المربوطة",
 };
 
 const en: Words = {
@@ -368,6 +374,8 @@ const en: Words = {
   videosToday: "Videos today",
   picturesLeft: "AI pictures left (month / today)",
   planUsageTitle: "Plan usage",
+  upgradeCta: "Upgrade or top up",
+  accountsTitle: "Connected accounts",
 };
 
 /** The words for a language. */

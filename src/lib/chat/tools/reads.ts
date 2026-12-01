@@ -17,6 +17,8 @@ import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { loadAssistantState } from "@/lib/assistant/state";
 import { planLabel } from "@/lib/billing/prices";
 import { db } from "@/lib/db";
+import { accountUsage } from "@/lib/oauth/account-limit";
+import { can } from "@/lib/newsroom/roles";
 import { dict } from "@/lib/i18n";
 import { ordersByCity } from "@/lib/orders/stats";
 import { aiVaryUsed, smartUsed } from "@/lib/shop/quota";
@@ -682,7 +684,7 @@ const get_plan_usage = defineRead({
       select: { id: true, name: true, igUsername: true, plan: true, planPaidUntil: true, dailyCap: true },
     });
     const dayStart = new Date(startOfBaghdadDay(now));
-    const [allowance, videos, pictures, perShop, limits] = await Promise.all([
+    const [allowance, videos, pictures, perShop, limits, accts] = await Promise.all([
       allowanceOf({ scope: ctx.tenantId }).catch(() => null),
       adVideoEnabled() ? workspaceVideos(ctx.tenantId).catch(() => null) : null,
       imagesLeft(ctx.tenantId).catch(() => null),
@@ -698,6 +700,7 @@ const get_plan_usage = defineRead({
         }),
       ),
       limitsOf(ctx.tenantId),
+      accountUsage(ctx.tenantId).catch(() => null),
     ]);
     const shops = stores.map((s, i) => {
       const plan = livePlan(s, now);
@@ -731,7 +734,15 @@ const get_plan_usage = defineRead({
       ...(videos ? [{ label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }, { label: w.videosToday, value: t.fmt.digits(t.video.dailyHint(videos.today.used, videos.today.max)) }] : []),
       ...(pictures ? [{ label: w.picturesLeft, value: `${t.fmt.num(pictures.month)} / ${t.fmt.num(pictures.day)}` }] : []),
     ];
+    const names: [string, string][] = [["META_FACEBOOK", "Facebook"], ["META_INSTAGRAM", "Instagram"], ["TIKTOK", "TikTok"], ["YOUTUBE", "YouTube"]];
+    const cap = accts?.cap ?? null;
+    if (accts) view.push({ kind: "stats", title: w.accountsTitle, items: names.map(([k, n]) => ({ label: n, value: cap == null ? t.fmt.num(accts.have[k] ?? 0) : `${t.fmt.num(accts.have[k] ?? 0)} / ${t.fmt.num(cap)}` })), href: "/app/billing" });
     if (wide.length) view.push({ kind: "stats", title: w.planUsageTitle, items: wide, href: "/app/billing" });
+    // The Upgrade / Top up button: a link to the billing page (checkout stays there), only for roles that may manage the plan.
+    if (can(ctx.role, "configure") && view.length) {
+      const last = view[view.length - 1];
+      if (last.kind === "stats") last.cta = { label: w.upgradeCta, href: "/app/billing" };
+    }
     return {
       data: compact({
         shops,
@@ -743,6 +754,7 @@ const get_plan_usage = defineRead({
           aiVideosPerDay: videos?.today.max,
           aiPicturesLeft: pictures ? { thisMonth: pictures.month, today: pictures.day } : undefined,
           aiPicturesPerMonth: limits.images || undefined,
+          accountsPerPlatform: accts ? { allowed: accts.cap ?? undefined, connected: accts.have } : undefined,
         }),
       }),
       view,
