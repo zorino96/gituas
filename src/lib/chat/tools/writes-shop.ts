@@ -495,7 +495,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
   }),
   defineWrite({
     name: "set_whatsapp_number",
-    description: "Save the shop's WhatsApp number, used in the order links, for example \"07701234567\" or \"+9647701234567\".",
+    description: "Save the shop's order-link WhatsApp number (the number buyers are sent to from order links, NOT the WhatsApp inbox: connecting or disconnecting the inbox is done with show_accounts), for example \"07701234567\" or \"+9647701234567\".",
     schema: SCHEMAS.set_whatsapp_number,
     kinds: ["shop"],
     permission: "configure",

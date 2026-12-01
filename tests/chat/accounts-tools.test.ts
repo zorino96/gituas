@@ -815,7 +815,7 @@ describe("the system prompt", () => {
     expect(p).toMatch(/never send them to Settings/);
     expect(p).not.toContain("Connect and Choose buttons");
     // the rest of the prompt is the same
-    expect(p).toMatch(/Disconnecting an account is not possible from the chat/);
+    expect(p).toMatch(/disconnect_accounts/);
   });
 
   it("no longer claims the chat cannot connect, move or regroup accounts, or that support has to join them", () => {
@@ -823,7 +823,7 @@ describe("the system prompt", () => {
     expect(p).not.toMatch(/cannot connect, move or regroup/);
     expect(p).not.toMatch(/support has to join/);
     expect(p).not.toMatch(/connected accounts or the deletion/);
-    // disconnecting is still not possible from the chat, and the prompt says so
-    expect(p).toMatch(/Disconnecting an account is not possible from the chat/);
+    // disconnecting is now a confirmed card in the chat
+    expect(p).toMatch(/disconnect_accounts/);
   });
 });
