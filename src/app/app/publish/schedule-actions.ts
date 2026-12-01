@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
+import { currentActor } from "@/lib/mcp/actor";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { assertWithin, LimitReached, limitMessage, newsroomFrozenError } from "@/lib/billing/limits";
@@ -35,7 +36,7 @@ export async function schedulePublishAction(
   const m = t.actions.publish;
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   if (!can(ws.role, "publish")) return { ok: false, error: t.nr.team.roles.notAllowed };
-  const userId = (await auth())?.user?.id;
+  const userId = currentActor()?.userId ?? (await auth())?.user?.id;
   if (!userId) return { ok: false, error: t.actions.common.signIn };
 
   const targets = [...new Set(input.targets)];

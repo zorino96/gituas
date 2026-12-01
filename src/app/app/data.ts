@@ -5,6 +5,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { accountWhere, type AccountChoice } from "@/lib/oauth/account-scope";
+import { currentActor } from "@/lib/mcp/actor";
 import { auth, ensureWorkspace } from "@/auth";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
@@ -52,6 +53,8 @@ async function membershipsOf(userId: string) {
 
 /** Every workspace the signed-in person belongs to, oldest membership first. */
 export async function listWorkspaces(): Promise<Workspace[]> {
+  const actor = currentActor();
+  if (actor) return (await membershipsOf(actor.userId)).map((m) => ({ ...m.tenant, role: m.role }));
   const session = await auth();
   if (!session?.user?.id) return [];
   return (await membershipsOf(session.user.id)).map((m) => ({ ...m.tenant, role: m.role }));
@@ -68,6 +71,12 @@ export async function requireWorkspace(next?: string): Promise<Workspace> {
 }
 
 export async function currentWorkspace(): Promise<Workspace | null> {
+  // An MCP call acts as the token's person in the token's workspace; the role comes from Membership, the cookie is ignored.
+  const actor = currentActor();
+  if (actor) {
+    const row = (await membershipsOf(actor.userId)).find((m) => m.tenant.id === actor.tenantId);
+    return row ? { ...row.tenant, role: row.role } : null;
+  }
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return null;
