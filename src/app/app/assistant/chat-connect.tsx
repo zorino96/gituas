@@ -8,13 +8,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useT } from "@/lib/i18n/client";
+import { connectHref } from "./chat-accounts";
 import { connectErrorNotice } from "./chat-connect-error";
 
 /**
  * `setupFirst`: the shop has no store yet and the setup interview is on, so the FIRST Facebook or Instagram connection goes on to the
  * interview (/app/setup), like the Connect buttons in Settings do. Without it the person lands back in the chat.
  */
-export function ConnectCard({ connections, justConnected }: { connections: { facebook: boolean; instagram: boolean; setupFirst?: boolean }; justConnected: boolean }) {
+export function ConnectCard({ connections, justConnected }: { connections: { facebook: boolean; instagram: boolean; tiktok?: boolean; youtube?: boolean; setupFirst?: boolean }; justConnected: boolean }) {
   const all = useT();
   const t = all.assistant.connect;
   const [ack, setAck] = useState(false);
@@ -28,8 +29,10 @@ export function ConnectCard({ connections, justConnected }: { connections: { fac
   }, []);
 
   const missing = [
-    ...(connections.facebook ? [] : [{ provider: "meta_facebook", label: t.facebook }]),
-    ...(connections.instagram ? [] : [{ provider: "meta_instagram", label: t.instagram }]),
+    ...(connections.facebook ? [] : [{ provider: "FB" as const, label: t.facebook }]),
+    ...(connections.instagram ? [] : [{ provider: "IG" as const, label: t.instagram }]),
+    ...(connections.tiktok ? [] : [{ provider: "TT" as const, label: t.tiktok }]),
+    ...(connections.youtube ? [] : [{ provider: "YT" as const, label: t.youtube }]),
   ];
 
   return (
@@ -69,7 +72,7 @@ export function ConnectCard({ connections, justConnected }: { connections: { fac
               <a
                 key={m.provider}
                 className="gm-btn small"
-                href={`/api/oauth/${m.provider}/start?next=${connections.setupFirst ? "/app/setup" : "/app/assistant"}&ack=1`}
+                href={connections.setupFirst && (m.provider === "FB" || m.provider === "IG") ? connectHref(m.provider, "shop", true).replace("=/app/assistant", "=/app/setup") : connectHref(m.provider, "shop", true)}
                 onClick={(e) => {
                   if (!ack) {
                     e.preventDefault();

@@ -408,9 +408,11 @@ export const en: Dict = {
     },
     connect: {
       title: "Connect your accounts",
-      help: "To post from here, connect your Facebook Page and Instagram account first. Nothing is connected until you press the button.",
+      help: "To post from here, connect your Facebook Page, Instagram, TikTok or YouTube account first. Nothing is connected until you press the button.",
       facebook: "Connect Facebook",
       instagram: "Connect Instagram",
+      tiktok: "Connect TikTok",
+      youtube: "Connect YouTube",
       connected: "Connected. You can post now.",
       dismiss: "Dismiss",
     },

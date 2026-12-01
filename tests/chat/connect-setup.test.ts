@@ -31,21 +31,21 @@ const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) =>
 describe("the Connect buttons in the chat", () => {
   it("go back to the chat after connecting, by default", () => {
     const html = renderToStaticMarkup(createElement(ConnectCard, { connections: { facebook: false, instagram: false }, justConnected: false }));
-    expect(hrefs(html)).toEqual(["/api/oauth/meta_facebook/start?next=/app/assistant&ack=1", "/api/oauth/meta_instagram/start?next=/app/assistant&ack=1"]);
+    expect(hrefs(html)).toEqual(["/api/oauth/meta_facebook/start?next=/app/assistant&ack=1", "/api/oauth/meta_instagram/start?next=/app/assistant&ack=1", "/api/oauth/tiktok/start?next=/app/assistant&ack=1", "/api/oauth/youtube/start?next=/app/assistant&ack=1"]);
   });
 
   it("go on to the setup interview for the first connection of a shop with no store yet", () => {
     const html = renderToStaticMarkup(createElement(ConnectCard, { connections: { facebook: false, instagram: false, setupFirst: true }, justConnected: false }));
-    expect(hrefs(html)).toEqual(["/api/oauth/meta_facebook/start?next=/app/setup&ack=1", "/api/oauth/meta_instagram/start?next=/app/setup&ack=1"]);
+    expect(hrefs(html)).toEqual(["/api/oauth/meta_facebook/start?next=/app/setup&ack=1", "/api/oauth/meta_instagram/start?next=/app/setup&ack=1", "/api/oauth/tiktok/start?next=/app/assistant&ack=1", "/api/oauth/youtube/start?next=/app/assistant&ack=1"]);
   });
 
   it("show only the account that is still missing, with the same landing place", () => {
     const html = renderToStaticMarkup(createElement(ConnectCard, { connections: { facebook: true, instagram: false, setupFirst: true }, justConnected: false }));
-    expect(hrefs(html)).toEqual(["/api/oauth/meta_instagram/start?next=/app/setup&ack=1"]);
+    expect(hrefs(html)).toEqual(["/api/oauth/meta_instagram/start?next=/app/setup&ack=1", "/api/oauth/tiktok/start?next=/app/assistant&ack=1", "/api/oauth/youtube/start?next=/app/assistant&ack=1"]);
   });
 
-  it("show nothing but the 'connected' note when both accounts are connected", () => {
-    const html = renderToStaticMarkup(createElement(ConnectCard, { connections: { facebook: true, instagram: true, setupFirst: true }, justConnected: true }));
+  it("show nothing but the 'connected' note when all four accounts are connected", () => {
+    const html = renderToStaticMarkup(createElement(ConnectCard, { connections: { facebook: true, instagram: true, tiktok: true, youtube: true, setupFirst: true }, justConnected: true }));
     expect(hrefs(html)).toEqual([]);
     expect(html).toContain("ch-ok");
   });
@@ -70,7 +70,7 @@ describe("the assistant page decides where the first connection goes", () => {
   it("sends the first connection of a shop with no store to the setup interview", async () => {
     const el = await page();
     expect(el.type).toBe(ChatScreen);
-    expect(el.props.connections).toEqual({ facebook: false, instagram: false, setupFirst: true });
+    expect(el.props.connections).toEqual({ facebook: false, instagram: false, tiktok: false, youtube: false, setupFirst: true });
     expect(db.store.count).toHaveBeenCalledWith({ where: { tenantId: "t1" } });
   });
 
@@ -95,5 +95,13 @@ describe("the assistant page decides where the first connection goes", () => {
     const el = (await page()) as unknown as { type: unknown; props: { children: { type: unknown; props: { connections: Record<string, boolean> } }[] } };
     const client = el.props.children.find((c) => c.type === AssistantClient);
     expect(client?.props.connections.setupFirst).toBe(true);
+  });
+});
+
+describe("the one connect card", () => {
+  it("offers all four platforms in an empty shop chat, each link carrying ack=1", () => {
+    const html = renderToStaticMarkup(createElement(ConnectCard, { connections: { facebook: false, instagram: false, tiktok: false, youtube: false }, justConnected: false }));
+    expect(hrefs(html)).toHaveLength(4);
+    expect(hrefs(html).every((h) => h.endsWith("&ack=1"))).toBe(true);
   });
 });
