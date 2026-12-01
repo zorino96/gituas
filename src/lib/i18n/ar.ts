@@ -520,6 +520,7 @@ export const ar: Dict = {
   },
 
   layout: {
+    backToChat: "العودة إلى المحادثة",
     metaDescription: "الرد والنشر لمتجرك",
     settings: "الإعدادات",
     newsOnly: "استُخدم هذا الحساب حتى الآن لـ Hawalnoos فقط. أنشئ متجراً لنفس الحساب أيضاً:",

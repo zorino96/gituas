@@ -744,7 +744,7 @@ function Sidebar({
           <nav id="ch-classic" className="ch-classic" aria-label={s.classic}>
             {sections.map(({ href, label: text, Icon }) => (
               // "/app" alone would open the chat again when the chat is the face the person last used: Today carries ?ui=classic (face.ts).
-              <Link key={href} href={classicHref(href)} className="gm-navlink">
+              <Link key={href} href={classicHref(href, slim)} className="gm-navlink">
                 <Icon aria-hidden="true" strokeWidth={1.8} />
                 {text}
                 <Pending />

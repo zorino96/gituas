@@ -8,8 +8,9 @@ export const FACE_COOKIE = "gm_ui";
 /** Where the classic "Today" goes: the query tells /app not to send the person back to the chat. */
 export const CLASSIC_HOME = "/app?ui=classic";
 
-/** The address a classic section link should use: Today carries the query, every other section is its own address. */
-export const classicHref = (href: string): string => (href === "/app" ? CLASSIC_HOME : href);
+/** The address a classic section link should use: Today carries the query, every other section is its own address.
+ * With chatOnly, Today is plain /app, which opens the chat (the cookie and the query are ignored there). */
+export const classicHref = (href: string, chatOnly = false): string => (href === "/app" && !chatOnly ? CLASSIC_HOME : href);
 
 /** Remembers the face for a year. Browser only; a browser that blocks cookies simply forgets it after this visit. */
 export function rememberFace(face: "chat" | "classic"): void {

@@ -36,6 +36,11 @@ describe("the classic Today link", () => {
     expect(CLASSIC_HOME).toBe("/app?ui=classic");
   });
 
+  it("under CHAT_ONLY keeps Today as plain /app, which opens the chat", () => {
+    expect(classicHref("/app", true)).toBe("/app");
+    expect(classicHref("/app/comments", true)).toBe("/app/comments");
+  });
+
   it("leaves every other section's address alone, the chat's own entry included", () => {
     for (const href of ["/app/assistant", "/app/comments", "/app/orders", "/newsroom", "/app/settings"]) expect(classicHref(href)).toBe(href);
   });

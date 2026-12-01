@@ -94,7 +94,7 @@ export function useSections(kind: Kind, studio: boolean, video: boolean, chat = 
  * used every day, then "More" with everything else. Eleven tabs on a phone were unreadable.
  * `studio`: show the Studio only once it can make pictures (src/lib/studio/ready.ts).
  */
-export function Tabs({ kind, studio = false, video = false, chat = false }: { kind: Kind; studio?: boolean; video?: boolean; chat?: boolean }) {
+export function Tabs({ kind, studio = false, video = false, chat = false, chatOnly = false }: { kind: Kind; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean }) {
   const t = useT();
   const path = usePathname();
   const sections = useSections(kind, studio, video, chat);
@@ -113,7 +113,7 @@ export function Tabs({ kind, studio = false, video = false, chat = false }: { ki
       <div className="gm-tabs">
         <nav aria-label={t.nav.label}>
           {primary.map(({ href, label, Icon, active }) => (
-            <Link key={href} href={classicHref(href)} className="gm-tab" aria-current={active ? "page" : undefined}>
+            <Link key={href} href={classicHref(href, chatOnly)} className="gm-tab" aria-current={active ? "page" : undefined}>
               <Icon aria-hidden="true" strokeWidth={active ? 2.2 : 1.8} />
               {label}
               <Pending />
@@ -151,7 +151,7 @@ export function Tabs({ kind, studio = false, video = false, chat = false }: { ki
 }
 
 /** Desktop sidebar (hidden under 960px by CSS): brand and shop name, the sections in groups, settings at the bottom. */
-export function SideNav({ kind, workspace, studio = false, video = false, chat = false }: { kind: Kind; workspace: string; studio?: boolean; video?: boolean; chat?: boolean }) {
+export function SideNav({ kind, workspace, studio = false, video = false, chat = false, chatOnly = false }: { kind: Kind; workspace: string; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean }) {
   const t = useT();
   const path = usePathname();
   const sections = useSections(kind, studio, video, chat);
@@ -182,7 +182,7 @@ export function SideNav({ kind, workspace, studio = false, video = false, chat =
             <div key={group} className="gm-navgroup">
               {label && kind === "MERCHANT" && <p className="gm-navlabel">{label}</p>}
               {items.map(({ href, label: text, Icon, active }) => (
-                <Link key={href} href={classicHref(href)} className="gm-navlink" aria-current={active ? "page" : undefined}>
+                <Link key={href} href={classicHref(href, chatOnly)} className="gm-navlink" aria-current={active ? "page" : undefined}>
                   <Icon aria-hidden="true" strokeWidth={active ? 2.2 : 1.8} />
                   {text}
                   <Pending />

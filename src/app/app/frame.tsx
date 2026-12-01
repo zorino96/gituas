@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Settings } from "lucide-react";
+import { MessageSquare, Settings } from "lucide-react";
 
 import { useT } from "@/lib/i18n/client";
 import { isChatPathFor } from "./assistant/chat-frame-model";
@@ -55,7 +55,7 @@ export function AppFrame({
 
   return (
     <>
-      <SideNav kind={kind} workspace={workspace} studio={studio} video={video} chat={!!chat} />
+      <SideNav kind={kind} workspace={workspace} studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
       <div className="gm-shell">
         <header className="gm-head">
           <div>
@@ -63,7 +63,13 @@ export function AppFrame({
             <small>{t.brand}</small>
           </div>
           <div className="gm-row" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-            <ModeSwitch />
+            {chat?.slim && kind === "MERCHANT" && (
+              <Link href="/app/assistant" className="gm-btn quiet small">
+                <MessageSquare size={15} aria-hidden="true" />
+                {t.layout.backToChat}
+              </Link>
+            )}
+            {!chat?.slim && <ModeSwitch />}
             <Link href="/app/settings" className="gm-btn quiet small">
               <Settings size={15} aria-hidden="true" />
               {t.layout.settings}
@@ -72,7 +78,7 @@ export function AppFrame({
         </header>
         <main className="gm-main">{children}</main>
       </div>
-      <Tabs kind={kind} studio={studio} video={video} chat={!!chat} />
+      <Tabs kind={kind} studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
     </>
   );
 }

@@ -517,6 +517,7 @@ export const en: Dict = {
   },
 
   layout: {
+    backToChat: "Back to chat",
     metaDescription: "Replies and publishing for your shop",
     settings: "Settings",
     newsOnly: "So far this account has only been used for Hawalnoos. You can also create a shop for the same account:",
