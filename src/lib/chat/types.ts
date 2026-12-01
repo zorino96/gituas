@@ -62,7 +62,9 @@ export type ViewBlock =
   | { kind: "list"; title?: string; items: { title: string; sub?: string; badge?: string; href?: string }[]; more?: number; href?: string }
   | { kind: "note"; text: string; tone?: "info" | "warn" }
   /** The person's connected accounts, drawn by the screen as live controls: choose which one the chat uses, and connect another. No data inside: the screen asks the server. */
-  | { kind: "accounts" };
+  | { kind: "accounts" }
+  /** Three buttons (Kurdish, Arabic, English). Only a tap switches the language; the model never does. */
+  | { kind: "language" };
 
 export interface CardLine {
   label: string;

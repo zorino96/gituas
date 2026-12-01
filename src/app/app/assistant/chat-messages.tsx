@@ -3,12 +3,15 @@
 // How a message is drawn: the person's words and files, the assistant's text, the compact cards for what a tool looked up
 // (stats, table, list, note), and the run card for a change that waits for Confirm (or ran by itself).
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ExternalLink, LoaderCircle, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 
 import type { ChatAttachment, MessageDto, RunDto, VerifyReport, ViewBlock } from "@/lib/chat/types";
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { LANGS } from "@/lib/i18n/lang";
+import { useRouter } from "next/navigation";
+import { setLangAction } from "../lang-actions";
 import { videoJobStatusAction } from "../video/actions";
 import type { StoryStatusView } from "../video/story-form";
 import { minutesLeft, shownStatus, splitLinks, valueDir, waitingToConfirm } from "./chat-model";
@@ -78,6 +81,38 @@ function BlockCta({ cta }: { cta?: { label: string; href: string } }) {
   );
 }
 
+/** Kurdish / Arabic / English buttons inside the answer. A tap sets the language cookie and refreshes; the conversation stays. */
+function LangCard() {
+  const t = useT().chat;
+  const current = useLang();
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <section className="ch-block">
+      <div className="ch-langs" role="group" aria-label={t.sidebar.language}>
+        {LANGS.map((o) => (
+          <button
+            key={o.lang}
+            type="button"
+            className="gm-chip"
+            aria-pressed={current === o.lang}
+            disabled={pending}
+            onClick={() => {
+              if (o.lang === current) return;
+              start(async () => {
+                await setLangAction(o.lang);
+                router.refresh();
+              });
+            }}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function BlockView({ block }: { block: ViewBlock }) {
   const t = useT().chat.views;
   const { kind, workspaceId, accounts } = useChatShell();
@@ -91,6 +126,7 @@ function BlockView({ block }: { block: ViewBlock }) {
   }
   // The person's connected accounts: live controls (choose the one the chat works with, connect another), the same as the header's Accounts sheet.
   if (block.kind === "accounts") return <ChatAccounts inline api={accounts} workspaceId={workspaceId} />;
+  if (block.kind === "language") return <LangCard />;
   const heading = block.title ? <h3 className="ch-block-title">{block.title}</h3> : null;
 
   if (block.kind === "stats") {
