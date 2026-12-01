@@ -415,6 +415,7 @@ export const ar: Dict = {
       facebook: "ربط فيسبوك",
       instagram: "ربط إنستغرام",
       connected: "تم الربط. يمكنك النشر الآن.",
+      dismiss: "إغلاق",
     },
     quick: [
       { label: "أنشئ صورة", text: "أنشئ صورة لأفضل منتج عندي" },

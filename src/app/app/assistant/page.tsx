@@ -15,7 +15,7 @@ import { ChatScreen } from "./chat-screen";
 export const dynamic = "force-dynamic";
 
 /** A new chat. (A stored chat is /app/assistant/[id].) With CHAT_ENABLED=0 this is the older assistant screen, as it was. */
-export default async function AssistantPage({ searchParams }: { searchParams: Promise<{ connected?: string }> }) {
+export default async function AssistantPage({ searchParams }: { searchParams: Promise<{ connected?: string; error?: string }> }) {
   const ws = await requireWorkspace();
   // A news desk has its own screens: the assistant knows the shop for now.
   if (ws.kind !== "MERCHANT") redirect("/newsroom");
@@ -52,6 +52,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
       support={support}
       connections={connections}
       justConnected={!!sp.connected}
+      connectError={typeof sp.error === "string" ? sp.error : undefined}
       getThread={getThreadAction}
     />
   );

@@ -412,6 +412,7 @@ export const en: Dict = {
       facebook: "Connect Facebook",
       instagram: "Connect Instagram",
       connected: "Connected. You can post now.",
+      dismiss: "Dismiss",
     },
     quick: [
       { label: "Make a picture", text: "Make a picture for my best product" },

@@ -27,7 +27,7 @@ import { readEvents } from "./chat-stream";
 import { httpTransport, type ChatTransport } from "./chat-transport";
 import { Composer, MAX_CHARS } from "./chat-composer";
 import { visibleQuickIds, workspaceMismatch } from "./chat-frame-model";
-import { ConnectCard } from "./chat-connect";
+import { ConnectCard, ConnectErrorNotice } from "./chat-connect";
 import { MessageView } from "./chat-messages";
 import { useOwnerType } from "../owner-type-context";
 import { ReloadNote, useChatShell } from "./chat-shell";
@@ -47,6 +47,8 @@ export interface ChatScreenProps {
   /** A new chat in a shop with nothing connected offers the connect buttons. */
   connections?: { facebook: boolean; instagram: boolean };
   justConnected?: boolean;
+  /** The ?error= code an OAuth callback came back with (shown as one safe sentence). */
+  connectError?: string;
   /** Reads the chat again from the server: after a Stop, a lost connection, or a page that was closed while a card ran. */
   getThread?: GetThread;
   /** The chat was opened while a turn of it was still running on the server (a reload mid-answer): the screen waits for the answer. */
@@ -96,6 +98,7 @@ export function ChatScreen({
   support,
   connections,
   justConnected = false,
+  connectError,
   getThread,
   busy: openedBusy = false,
   transport = httpTransport,
@@ -512,6 +515,7 @@ export function ChatScreen({
     <div className="ch-screen" {...dragProps}>
       <div className={`ch-scroll${placed ? " placed" : ""}`} ref={scroller} onScroll={onScroll}>
         <div className="ch-col" ref={column}>
+          {connectError && <ConnectErrorNotice code={connectError} />}
           {empty ? (
             <div className="ch-empty">
               {connections && <ConnectCard connections={connections} justConnected={justConnected} />}
