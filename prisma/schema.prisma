@@ -1622,3 +1622,99 @@ model RuleRun {
   @@index([storeId, createdAt])
 }
 
+
+// ---------------------------------------------------------------------------
+// MCP server (Area E). Additive tables only; no relations to existing models.
+// Only SHA-256 hex of codes, tokens, keys and links is stored, never the raw value.
+// ---------------------------------------------------------------------------
+
+/// An AI app registered through OAuth Dynamic Client Registration (RFC 7591).
+model McpClient {
+  id           String    @id @default(cuid())
+  clientId     String    @unique
+  name         String
+  redirectUris String[]
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+}
+
+/// One-time authorization code (60 s), bound to client, redirect, PKCE challenge, user and workspace.
+model McpAuthCode {
+  id          String    @id @default(cuid())
+  codeHash    String    @unique
+  clientId    String
+  userId      String
+  tenantId    String
+  redirectUri String
+  challenge   String
+  scopes      String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
+/// A signed-in AI app: access (1 h) and refresh (30 d, rotated) token hashes.
+model McpGrant {
+  id               String    @id @default(cuid())
+  clientId         String
+  userId           String
+  tenantId         String
+  scopes           String
+  accessHash       String    @unique
+  refreshHash      String    @unique
+  accessExpiresAt  DateTime
+  refreshExpiresAt DateTime
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([userId, tenantId])
+  @@index([clientId])
+}
+
+/// Personal API key (gk_...), shown once, bound to one workspace.
+model McpApiKey {
+  id         String    @id @default(cuid())
+  tenantId   String
+  userId     String
+  name       String
+  keyHash    String    @unique
+  prefix     String
+  scopes     String
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([tenantId])
+}
+
+/// Personal one-time link (connect a platform, upload media), 15 min, single use.
+model McpLink {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  purpose   String
+  userId    String
+  tenantId  String
+  payload   Json?
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
+/// A media file uploaded through an MCP upload link; the media id is what tools accept.
+model McpMedia {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  url       String
+  pathname  String
+  kind      String
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
