@@ -6,7 +6,7 @@
 // Settings. `ChatAccounts` asks the server; `AccountsView` only draws what it is given (the tests and the dev preview use it as it is).
 // This file imports nothing from the chat frame (the frame imports this one).
 
-import { useCallback, useEffect, useId, useReducer, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 
@@ -17,13 +17,20 @@ import type { AccountItem, AccountPlatform, ChatAccountsResult, ChatAccountsStat
 export interface AccountsApi {
   list(input?: { workspaceId?: string }): Promise<ChatAccountsResult>;
   choose(input: { platform: AccountPlatform; id: string; workspaceId?: string }): Promise<ChatAccountsResult>;
+  /** Stops the shop's WhatsApp number answering (after the person confirmed it on the card). Without it the card offers no disconnect. */
+  disconnectWhatsApp?(input?: { workspaceId?: string }): Promise<ChatAccountsResult>;
 }
 
 // The real server actions, loaded on first use: a screen that is only drawn (a test, the dev preview) never pulls the server in.
 export const lazyAccountsApi: AccountsApi = {
   list: async (input) => (await import("./account-actions")).listChatAccountsAction(input),
   choose: async (input) => (await import("./account-actions")).chooseChatAccountAction(input),
+  disconnectWhatsApp: async (input) => (await import("./account-actions")).disconnectChatWhatsAppAction(input),
 };
+
+// The WhatsApp page's own connect buttons (Embedded Signup, and the access-token form), loaded only when a card offers them.
+const WaConnect = lazy(() => import("../whatsapp/whatsapp-client").then((m) => ({ default: m.Connect })));
+const WaManualConnect = lazy(() => import("../whatsapp/whatsapp-client").then((m) => ({ default: m.ManualConnect })));
 
 const PLATFORMS: readonly AccountPlatform[] = ["FB", "IG", "TT", "YT"];
 const PROVIDER_PATH: Record<AccountPlatform, string> = { FB: "meta_facebook", IG: "meta_instagram", TT: "tiktok", YT: "youtube" };
@@ -180,6 +187,128 @@ function Face({ item }: { item: AccountItem }) {
 }
 
 /**
+ * The shop's WhatsApp number: connected (phone and name) or not. Someone who may configure connects it here with the WhatsApp page's own
+ * buttons, and disconnects it only after a second, confirming tap. Templates and the full inbox stay on the WhatsApp page.
+ */
+function WhatsAppGroup({
+  state,
+  onConnected,
+  onDisconnect,
+}: {
+  state: ChatAccountsState;
+  onConnected?: () => void;
+  onDisconnect?: () => Promise<boolean>;
+}) {
+  const all = useT();
+  const t = all.chat.accounts;
+  const headId = useId();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const wa = state.whatsapp;
+  // Undefined: the number could not be read (or this is a dev preview); the card then only links to the WhatsApp page.
+  const known = wa !== undefined;
+  const connected = () => {
+    setNote({ ok: true, text: all.wa.connectOk });
+    onConnected?.();
+  };
+
+  return (
+    <div className="ca-group" role="group" aria-labelledby={headId}>
+      <b id={headId} className="ca-head">
+        {all.wa.nav}
+      </b>
+      {wa ? (
+        <ul className="ca-opts">
+          <li className="ca-opt static">
+            <span className="ca-name">
+              <bdi dir="ltr">{wa.phone}</bdi>
+              {wa.name ? (
+                <>
+                  {" · "}
+                  <bdi dir="auto">{wa.name}</bdi>
+                </>
+              ) : null}
+            </span>
+            <span className="ch-pill ca-pill">{all.wa.connected}</span>
+          </li>
+        </ul>
+      ) : known ? (
+        <p className="ca-empty">{t.waNone}</p>
+      ) : null}
+      {known && (
+        <p className="ch-ok ca-live" role="status" aria-live="polite">
+          {note?.ok ? note.text : ""}
+        </p>
+      )}
+      {note && !note.ok && (
+        <p className="ch-err" role="alert">
+          {note.text}
+        </p>
+      )}
+      {known && !state.canConfigure && <p className="ca-empty">{t.waViewOnly}</p>}
+      {known && state.canConfigure && wa && onDisconnect && (
+        <div className="ca-actions">
+          {confirming ? (
+            <div role="group" aria-labelledby={`${headId}-confirm`}>
+              <p id={`${headId}-confirm`} className="ca-empty">
+                {t.waConfirm}
+              </p>
+              <button
+                type="button"
+                className="gm-btn small"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  const ok = await onDisconnect().catch(() => false);
+                  setBusy(false);
+                  setConfirming(false);
+                  setNote(ok ? { ok: true, text: t.waDisconnected } : { ok: false, text: t.waFailed });
+                }}
+              >
+                {t.waConfirmYes}
+              </button>{" "}
+              <button type="button" className="gm-btn small quiet" disabled={busy} onClick={() => setConfirming(false)}>
+                {t.waCancel}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="gm-btn small quiet"
+              onClick={() => {
+                setNote(null);
+                setConfirming(true);
+              }}
+            >
+              {all.wa.disconnect}
+            </button>
+          )}
+        </div>
+      )}
+      {known && state.canConfigure && !wa && (
+        <Suspense
+          fallback={
+            <p className="ca-loading" role="status">
+              {t.loading}
+            </p>
+          }
+        >
+          <WaConnect sdk={state.waSdk ?? null} onDone={connected} />
+          <WaManualConnect onDone={connected} />
+        </Suspense>
+      )}
+      <p className="ca-empty">{t.whatsappHelp}</p>
+      <div className="ca-actions">
+        <Link className="gm-btn small quiet" href="/app/whatsapp" prefetch={false}>
+          {t.whatsappOpen}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Draws the accounts it is given. Choosing is offered only when `onChoose` is given, the workspace is a shop, and only between Facebook
  * Pages and between Instagram accounts (the chat has no TikTok or YouTube tool); a news desk connects only.
  */
@@ -189,6 +318,8 @@ export function AccountsView({
   notice,
   error,
   compact = false,
+  onWhatsAppConnected,
+  onWhatsAppDisconnect,
 }: {
   state: ChatAccountsState;
   onChoose?: (platform: AccountPlatform, id: string) => void;
@@ -198,6 +329,10 @@ export function AccountsView({
   error?: Mark | null;
   /** Without the sentence above the list (the inline card has its own title and the message before it). */
   compact?: boolean;
+  /** After a WhatsApp number was connected from the card: read the accounts again. */
+  onWhatsAppConnected?: () => void;
+  /** Disconnects the WhatsApp number (already confirmed on the card); true when it worked. */
+  onWhatsAppDisconnect?: () => Promise<boolean>;
 }) {
   const all = useT();
   const t = all.chat.accounts;
@@ -325,17 +460,7 @@ export function AccountsView({
         );
       })}
 
-      {shop && (
-        <div className="ca-group">
-          <b>{all.wa.nav}</b>
-          <p className="ca-empty">{t.whatsappHelp}</p>
-          <div className="ca-actions">
-            <Link className="gm-btn small quiet" href="/app/whatsapp" prefetch={false}>
-              {t.whatsappOpen}
-            </Link>
-          </div>
-        </div>
-      )}
+      {shop && <WhatsAppGroup state={state} onConnected={onWhatsAppConnected} onDisconnect={onWhatsAppDisconnect} />}
     </div>
   );
 }
@@ -365,8 +490,9 @@ export function ChatAccounts({ api = lazyAccountsApi, workspaceId, inline = fals
   }, []);
 
   const load = useCallback(
-    async (fresh: boolean) => {
-      setPhase("loading");
+    async (fresh: boolean, quiet = false) => {
+      // A quiet read keeps the card on the page (and the line it just said) while the new list comes.
+      if (!quiet) setPhase("loading");
       let r: ChatAccountsResult | null = null;
       try {
         r = await readList(api, ws, fresh);
@@ -405,9 +531,35 @@ export function ChatAccounts({ api = lazyAccountsApi, workspaceId, inline = fals
       id,
     );
 
+  const disconnectApi = api.disconnectWhatsApp;
+  const disconnectWhatsApp = disconnectApi
+    ? async (): Promise<boolean> => {
+        let r: ChatAccountsResult | null = null;
+        try {
+          r = await disconnectApi({ workspaceId: ws });
+        } catch {
+          r = null;
+        }
+        reads.delete(api);
+        if (r?.ok && alive.current) dispatch({ type: "loaded", state: r });
+        return !!r?.ok;
+      }
+    : undefined;
+
   const body =
     phase === "ready" && state ? (
-      <AccountsView state={state} onChoose={choose} notice={notice} error={error} compact={inline} />
+      <AccountsView
+        state={state}
+        onChoose={choose}
+        notice={notice}
+        error={error}
+        compact={inline}
+        onWhatsAppConnected={() => {
+          reads.delete(api);
+          void load(true, true);
+        }}
+        onWhatsAppDisconnect={disconnectWhatsApp}
+      />
     ) : phase === "error" ? (
       <div className="ch-error" role="alert">
         <p>{failure}</p>

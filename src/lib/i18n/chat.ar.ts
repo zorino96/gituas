@@ -195,8 +195,15 @@ export const chatAr: typeof chatCkb = {
     chooseFailed: "تعذّر التبديل. حاول مرة أخرى.",
     connect: "اربط",
     connectAnother: "اربط حسابًا آخر",
-    whatsappHelp: "لواتساب صفحته الخاصة.",
+    whatsappHelp: "قوالب الرسائل وصندوق الوارد الكامل في صفحة واتساب.",
     whatsappOpen: "فتح واتساب",
+    waNone: "لم يُربط أي رقم واتساب بعد.",
+    waConfirm: "فصل واتساب؟ يبقى الرقم يعمل، لكن البوت يتوقف عن الرد وتُحذف محادثات واتساب المحفوظة هنا.",
+    waConfirmYes: "نعم، افصل",
+    waCancel: "إلغاء",
+    waDisconnected: "تم فصل واتساب.",
+    waFailed: "لم يتم الفصل. حاول مرة أخرى.",
+    waViewOnly: "دورك هنا للعرض فقط. المالك هو من يربط واتساب أو يفصله.",
   },
 
   settings: {

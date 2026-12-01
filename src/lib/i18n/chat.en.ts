@@ -187,8 +187,15 @@ export const chatEn: typeof chatCkb = {
     chooseFailed: "It did not switch. Try again.",
     connect: "Connect",
     connectAnother: "Connect another",
-    whatsappHelp: "WhatsApp has its own page.",
+    whatsappHelp: "Message templates and the full inbox are on the WhatsApp page.",
     whatsappOpen: "Open WhatsApp",
+    waNone: "No WhatsApp number connected yet.",
+    waConfirm: "Disconnect WhatsApp? The number keeps working, but the bot stops answering, and the WhatsApp chats kept here are removed.",
+    waConfirmYes: "Yes, disconnect",
+    waCancel: "Cancel",
+    waDisconnected: "WhatsApp is disconnected.",
+    waFailed: "It did not disconnect. Try again.",
+    waViewOnly: "Your role can only look here. The owner connects or disconnects WhatsApp.",
   },
 
   settings: {

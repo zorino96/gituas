@@ -15,6 +15,7 @@ import type { ChatErrorCode, ChatKind } from "@/lib/chat/types";
 import { db } from "@/lib/db";
 import { can } from "@/lib/newsroom/roles";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
+import { WA_APP_ID, WA_CONFIG_ID, WA_GRAPH } from "@/lib/whatsapp/cloud";
 
 export type AccountPlatform = "FB" | "IG" | "TT" | "YT";
 
@@ -32,6 +33,13 @@ export interface ChatAccountsState {
   /** The account the chat works with, per platform (null: none connected, or a desk, which names its accounts in its tools). */
   selected: Record<AccountPlatform, string | null>;
   canConfigure: boolean;
+  /**
+   * A shop's WhatsApp number: its display phone and verified name, or null when none is connected. Absent for a desk (no WhatsApp there)
+   * and when it could not be read (the card then only links to the WhatsApp page).
+   */
+  whatsapp?: { phone: string; name: string } | null;
+  /** The Embedded Signup settings (public app and configuration ids), or null while signup is not open. Only with `whatsapp`. */
+  waSdk?: { appId: string; configId: string; version: string } | null;
 }
 
 export type ChatAccountsResult = ChatAccountsState | { ok: false; code: ChatErrorCode };
@@ -82,7 +90,26 @@ async function stateOf(actor: Actor, choice?: AccountChoice): Promise<ChatAccoun
       selected[p] = id && lists[PROVIDER[p]].some((a) => a.id === id) ? id : null;
     }
   }
-  return { ok: true, kind: actor.kind, lists: view, selected, canConfigure: can(actor.role, "configure") };
+  const state: ChatAccountsState = { ok: true, kind: actor.kind, lists: view, selected, canConfigure: can(actor.role, "configure") };
+  if (actor.kind === "shop") {
+    const wa = await whatsappOf(actor.tenantId).catch(() => undefined);
+    if (wa !== undefined) {
+      state.whatsapp = wa;
+      state.waSdk = WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null;
+    }
+  }
+  return state;
+}
+
+/** The shop's WhatsApp number as the WhatsApp page shows it: display phone and verified name. No token, no ids. */
+async function whatsappOf(tenantId: string): Promise<{ phone: string; name: string } | null> {
+  const store = await db.store.findFirst({ where: { tenantId, waPhoneNumberId: { not: null } }, select: { waPhoneNumberId: true, waDisplayPhone: true } });
+  if (!store?.waPhoneNumberId) return null;
+  const cred = await db.oAuthCredential.findFirst({
+    where: { tenantId, provider: "META_WHATSAPP", providerAccountId: store.waPhoneNumberId },
+    select: { providerAccountName: true },
+  });
+  return { phone: store.waDisplayPhone ?? "", name: nameOf(cred?.providerAccountName ?? "") };
 }
 
 export async function listChatAccountsAction(input?: { /** The workspace the screen was opened for. */ workspaceId?: string }): Promise<ChatAccountsResult> {
@@ -122,6 +149,25 @@ export async function chooseChatAccountAction(input: { platform: AccountPlatform
       })
       .catch(() => undefined);
     return state;
+  } catch {
+    return { ok: false, code: "internal" };
+  }
+}
+
+/**
+ * Stops the shop's WhatsApp number answering, from the chat's Accounts card after the person confirmed it there. The work is the WhatsApp
+ * page's own disconnectWhatsAppAction (same checks, same audit line); this only adds the chat's gate, so a tab left on another workspace
+ * cannot disconnect the number of the workspace the session is on now.
+ */
+export async function disconnectChatWhatsAppAction(input?: { workspaceId?: string }): Promise<ChatAccountsResult> {
+  const g = await gate(input?.workspaceId);
+  if (!g.ok) return g;
+  if (g.actor.kind !== "shop") return { ok: false, code: "forbidden" };
+  try {
+    const { disconnectWhatsAppAction } = await import("@/app/app/whatsapp/actions");
+    const r = await disconnectWhatsAppAction();
+    if (!r.ok) return { ok: false, code: "internal" };
+    return await stateOf(g.actor);
   } catch {
     return { ok: false, code: "internal" };
   }

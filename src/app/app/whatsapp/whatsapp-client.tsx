@@ -65,7 +65,8 @@ function Note({ r }: { r: { ok: boolean; text: string } | null }) {
   return r ? <p className={r.ok ? "gm-ok" : "gm-err"}>{r.text}</p> : null;
 }
 
-function Connect({ sdk }: { sdk: { appId: string; configId: string; version: string } | null }) {
+/** The Embedded Signup button. Also drawn by the chat's Accounts card; `onDone` runs once the number is connected. */
+export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: string; version: string } | null; onDone?: () => void }) {
   const t = useT().wa;
   const [coexist, setCoexist] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -104,6 +105,7 @@ function Connect({ sdk }: { sdk: { appId: string; configId: string; version: str
     const r = await connectWhatsAppAction({ code, wabaId: s.wabaId, phoneNumberId: s.phoneNumberId, coexist });
     setBusy(false);
     setNote(r.ok ? { ok: true, text: t.connectOk } : { ok: false, text: r.error });
+    if (r.ok) onDone?.();
   }
 
   function start() {
@@ -149,7 +151,7 @@ function Connect({ sdk }: { sdk: { appId: string; configId: string; version: str
 }
 
 /** Connect a number already set up in Meta (its test number, or WhatsApp Manager) with an access token. */
-function ManualConnect() {
+export function ManualConnect({ onDone }: { onDone?: () => void } = {}) {
   const t = useT().wa;
   const [f, setF] = useState({ phoneNumberId: "", wabaId: "", token: "" });
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -178,7 +180,10 @@ function ManualConnect() {
           start(async () => {
             const r = await connectWhatsAppTokenAction(f);
             setNote(r.ok ? { ok: true, text: t.connectOk } : { ok: false, text: r.error });
-            if (r.ok) setF({ phoneNumberId: "", wabaId: "", token: "" });
+            if (r.ok) {
+              setF({ phoneNumberId: "", wabaId: "", token: "" });
+              onDone?.();
+            }
           })
         }
       >

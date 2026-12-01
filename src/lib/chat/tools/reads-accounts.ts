@@ -140,6 +140,8 @@ export function accountsForModel(i: {
   active: { facebook?: string; instagram?: string; tiktok?: string; youtube?: string };
   groups: readonly GroupRow[];
   mayChange: boolean;
+  /** Whether the shop has a WhatsApp number connected (undefined: it could not be read, and the model is told nothing about it). */
+  whatsapp?: boolean;
 }): Record<string, unknown> {
   const groupOf = (slot: Slot, id: string): string | null => {
     const g = i.groups.find((x) => (slot === "facebook" ? x.fbPageId : x.igUserId) === id);
@@ -164,6 +166,8 @@ export function accountsForModel(i: {
       facebook: held(i.lists.META_FACEBOOK, g.fbPageId, null),
       instagram: held(i.lists.META_INSTAGRAM, g.igUserId, g.igUsername),
     })),
+    // Only yes or no: never the number, its ids or its token.
+    ...(i.whatsapp === undefined ? {} : { whatsapp: { connected: i.whatsapp } }),
     youMayChange: i.mayChange,
     notes: [
       i.mayChange
@@ -172,15 +176,27 @@ export function accountsForModel(i: {
       "usedByChat marks the account every tool of this chat acts as right now, per platform. When a platform has several accounts, say which one that is.",
       "A group is one Facebook Page plus one Instagram account that the daily video, automatic posts and replies run for together. group: null means the account is not in any group yet. Never call it a shop; name the accounts themselves and use the group's name only to tell two groups apart.",
       "To put a Page and an Instagram account that sit in different groups together, call group_accounts (it shows a card).",
+      ...(i.whatsapp === undefined
+        ? []
+        : [
+            i.mayChange
+              ? "whatsapp.connected says whether the shop's WhatsApp number (the inbox buyers write to) is connected. The same buttons connect it (a Facebook window opens) or disconnect it after the person confirms; never disconnect or offer to on your own. Message templates stay on the WhatsApp page. This is not set_whatsapp_number, which only sets the number put on order links."
+              : "whatsapp.connected says whether the shop's WhatsApp number is connected; only the owner or an admin connects or disconnects it.",
+          ]),
     ],
   };
+}
+
+/** Whether the workspace has a WhatsApp number connected (the store row that holds it). */
+async function hasWhatsApp(tenantId: string): Promise<boolean> {
+  return !!(await db.store.findFirst({ where: { tenantId, waPhoneNumberId: { not: null } }, select: { id: true } }));
 }
 
 const show_accounts = defineRead({
   name: "show_accounts",
   description:
-    "The person's connected accounts in one look: Facebook Pages, Instagram accounts, TikTok and YouTube channels, which one the chat works on now (usedByChat), and which group each Page and Instagram account sits in (a group is one Page plus one Instagram account that run together). " +
-    "The person also gets live buttons in the chat to connect another account and to choose which one the chat uses. Call it whenever the owner wants to connect, add, switch or choose an account, asks which accounts are connected, or asks which Page or Instagram account you are working on; never send them to Settings for that. " +
+    "The person's connected accounts in one look: Facebook Pages, Instagram accounts, TikTok and YouTube channels, whether the shop's WhatsApp number is connected, which one the chat works on now (usedByChat), and which group each Page and Instagram account sits in (a group is one Page plus one Instagram account that run together). " +
+    "The person also gets live buttons in the chat to connect another account and to choose which one the chat uses. Call it whenever the owner wants to connect, add, switch or choose an account (WhatsApp too), asks which accounts are connected, or asks which Page or Instagram account you are working on; never send them to Settings for that. " +
     "After they choose, their next message acts as the chosen account. It takes no arguments.",
   schema: z.object({}).strict(),
   kinds: ["shop"] as const,
@@ -189,7 +205,12 @@ const show_accounts = defineRead({
   label: (lang) => W.working[lang],
   async run(ctx): Promise<ReadResult> {
     // loadConnections is narrowed to the person's choice (the whole chat turn runs as the chosen accounts); the lists are not.
-    const [lists, conns, groups] = await Promise.all([loadAccountLists(ctx.tenantId), loadConnections(ctx.tenantId), loadGroups(db, ctx.tenantId)]);
+    const [lists, conns, groups, whatsapp] = await Promise.all([
+      loadAccountLists(ctx.tenantId),
+      loadConnections(ctx.tenantId),
+      loadGroups(db, ctx.tenantId),
+      hasWhatsApp(ctx.tenantId).catch(() => undefined),
+    ]);
     const change = mayChange(ctx.role);
     const view: ViewBlock[] = change ? [{ kind: "accounts" }] : [{ kind: "note", text: W.readOnly[ctx.lang], tone: "info" }];
     return {
@@ -203,6 +224,7 @@ const show_accounts = defineRead({
         },
         groups,
         mayChange: change,
+        whatsapp,
       }),
       view,
     };

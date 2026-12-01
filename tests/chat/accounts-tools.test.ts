@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // workspace is touched, and every sentence exists in the person's three languages.
 
 const db = vi.hoisted(() => ({
-  store: { findMany: vi.fn(), updateMany: vi.fn() },
+  store: { findMany: vi.fn(), updateMany: vi.fn(), findFirst: vi.fn() },
   auditLog: { create: vi.fn() },
   $transaction: vi.fn(),
 }));
@@ -176,6 +176,20 @@ describe("show_accounts", () => {
     expect(d.platforms.instagram.map((a) => a.usedByChat)).toEqual([false, true]);
     expect(d.platforms.tiktok.map((a) => a.usedByChat)).toEqual([false]);
     expect(d.platforms.youtube.map((a) => a.usedByChat)).toEqual([true]);
+  });
+
+  it("tells the model whether WhatsApp is connected, as yes or no only (no number, id or token)", async () => {
+    db.store.findFirst.mockResolvedValue({ id: "store-wa" });
+    const d = (await show.run(ctx(), {})).data as { whatsapp: { connected: boolean }; notes: string[] };
+    expect(d.whatsapp).toEqual({ connected: true });
+    expect(JSON.stringify(d)).not.toContain("store-wa");
+    expect(d.notes.join(" ")).toContain("never disconnect or offer to on your own");
+    expect(db.store.findFirst.mock.calls[0][0].where).toMatchObject({ tenantId: "t1" });
+    db.store.findFirst.mockResolvedValue(null);
+    expect(((await show.run(ctx(), {})).data as { whatsapp: unknown }).whatsapp).toEqual({ connected: false });
+    // could not be read: the model is told nothing about WhatsApp rather than something wrong
+    db.store.findFirst.mockRejectedValue(new Error("db down"));
+    expect("whatsapp" in ((await show.run(ctx(), {})).data as object)).toBe(false);
   });
 
   it("gives the model no id at all, only names", async () => {
