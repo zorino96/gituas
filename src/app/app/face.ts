@@ -26,9 +26,11 @@ export function rememberFace(face: "chat" | "classic"): void {
  *   - the chat is switched on (a cookie left from before a switch-off must not trap anyone on the older assistant);
  *   - the last face was the chat;
  *   - the person did not ask for the classic screen with ?ui=classic.
+ * With chatOnly (CHAT_ONLY=1) the cookie and the query are ignored.
  * The chat never sends anyone back to /app, so there is no loop.
  */
-export function opensOnChat(i: { merchant: boolean; canConfigure: boolean; chatOn: boolean; cookie: string | undefined; ui: string | string[] | undefined }): boolean {
+export function opensOnChat(i: { merchant: boolean; canConfigure: boolean; chatOn: boolean; cookie: string | undefined; ui: string | string[] | undefined; chatOnly?: boolean }): boolean {
+  if (i.chatOnly) return i.merchant && i.canConfigure && i.chatOn; // CHAT_ONLY: cookie and ?ui=classic are ignored
   const asked = Array.isArray(i.ui) ? i.ui[0] : i.ui;
   return i.merchant && i.canConfigure && i.chatOn && i.cookie === "chat" && asked !== "classic";
 }
