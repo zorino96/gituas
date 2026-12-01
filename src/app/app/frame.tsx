@@ -17,6 +17,8 @@ import { SideNav, Tabs } from "./nav";
 export interface ChatFrameConfig {
   api: ChatApi;
   support: { url: string; display: string };
+  /** CHAT_ONLY: slim sidebar with plan and sign out. */
+  slim?: boolean;
 }
 
 // The news desk has the same switch in src/app/newsroom/desk-frame.tsx, under /newsroom.
@@ -45,7 +47,7 @@ export function AppFrame({
 
   if (chat && isChatPath(path)) {
     return (
-      <ChatFrame api={chat.api} kind={kind} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support}>
+      <ChatFrame api={chat.api} kind={kind} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support} slim={chat.slim}>
         {children}
       </ChatFrame>
     );

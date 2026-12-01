@@ -18,7 +18,8 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, LifeBuoy, Menu, MessageCircle, Pencil, Pin, PinOff, Search, Settings, SquarePen, Trash2, UsersRound, X, Ellipsis, type LucideIcon } from "lucide-react";
+import { signOut } from "next-auth/react";
+import { Check, ChevronDown, CreditCard, LifeBuoy, LogOut, Menu, MessageCircle, Pencil, Pin, PinOff, Search, Settings, SquarePen, Trash2, UsersRound, X, Ellipsis, type LucideIcon } from "lucide-react";
 
 import type { ChatErrorCode, ChatKind, ThreadSummary } from "@/lib/chat/types";
 import { useLang, useT } from "@/lib/i18n/client";
@@ -171,6 +172,7 @@ export function ChatFrame({
   studio,
   video,
   support,
+  slim = false,
   onLang,
   hrefs = APP_HREFS,
   brand,
@@ -189,6 +191,8 @@ export function ChatFrame({
   studio: boolean;
   video: boolean;
   support: { url: string; display: string };
+  /** CHAT_ONLY: the foot also holds Plan & billing and Sign out (the classic frame is not at hand). */
+  slim?: boolean;
   /** The language switch; the app's own sets the cookie and refreshes, the dev preview changes its address. */
   onLang?: (lang: Lang) => void;
   hrefs?: ChatHrefs;
@@ -403,6 +407,7 @@ export function ChatFrame({
           studio={studio}
           video={video}
           support={support}
+          slim={slim}
           onLang={onLang}
           brand={brand}
           sections={sections}
@@ -488,6 +493,7 @@ function Sidebar({
   studio,
   video,
   support,
+  slim,
   onLang,
   brand,
   sections: ownSections,
@@ -515,6 +521,7 @@ function Sidebar({
   studio: boolean;
   video: boolean;
   support: { url: string; display: string };
+  slim?: boolean;
   onLang?: (lang: Lang) => void;
   brand?: ReactNode;
   sections?: ChatSection[];
@@ -750,6 +757,13 @@ function Sidebar({
           {settings?.label ?? t.layout.settings}
           <Pending />
         </Link>
+        {slim && (
+          <Link href="/app/billing" className="gm-navlink">
+            <CreditCard aria-hidden="true" strokeWidth={1.8} />
+            {t.settings.billingLink}
+            <Pending />
+          </Link>
+        )}
         <a href={support.url} target="_blank" rel="noreferrer" className="gm-navlink">
           <MessageCircle aria-hidden="true" strokeWidth={1.8} />
           <span>
@@ -777,6 +791,12 @@ function Sidebar({
             </button>
           ))}
         </div>
+        {slim && (
+          <button type="button" className="gm-navlink" onClick={() => signOut({ callbackUrl: "/login?next=/app" })}>
+            <LogOut aria-hidden="true" strokeWidth={1.8} />
+            {t.settings.signOut}
+          </button>
+        )}
       </div>
     </aside>
   );

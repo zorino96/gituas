@@ -14,7 +14,7 @@ import { NEWSROOM_ORIGIN } from "@/lib/hosts";
 import { createShopAction } from "./shop-actions";
 import { dict, dirOf, getLang, type Lang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
-import { chatEnabled } from "@/lib/chat/enabled";
+import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
 import { can } from "@/lib/newsroom/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { loadOwnerType } from "@/lib/shop/owner-type";
@@ -94,6 +94,7 @@ async function Shell({ lang, children }: { lang: Lang; children: React.ReactNode
       ? {
           api: { list: listThreadsAction, rename: renameThreadAction, pin: pinThreadAction, remove: deleteThreadAction },
           support: { url: supportWhatsAppUrl(), display: SUPPORT_WHATSAPP_DISPLAY },
+          slim: chatOnly(),
         }
       : null;
 
