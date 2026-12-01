@@ -8,6 +8,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useId, useReducer, useRef, useState } from "react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 
 import { useT } from "@/lib/i18n/client";
@@ -19,6 +20,8 @@ export interface AccountsApi {
   choose(input: { platform: AccountPlatform; id: string; workspaceId?: string }): Promise<ChatAccountsResult>;
   /** Stops the shop's WhatsApp number answering (after the person confirmed it on the card). Without it the card offers no disconnect. */
   disconnectWhatsApp?(input?: { workspaceId?: string }): Promise<ChatAccountsResult>;
+  /** Disconnects one account (after the person confirmed it on the card). Without it the card offers no per-account disconnect. */
+  disconnectAccount?(input: { platform: AccountPlatform; id: string; workspaceId?: string }): Promise<ChatAccountsResult>;
 }
 
 // The real server actions, loaded on first use: a screen that is only drawn (a test, the dev preview) never pulls the server in.
@@ -26,6 +29,7 @@ export const lazyAccountsApi: AccountsApi = {
   list: async (input) => (await import("./account-actions")).listChatAccountsAction(input),
   choose: async (input) => (await import("./account-actions")).chooseChatAccountAction(input),
   disconnectWhatsApp: async (input) => (await import("./account-actions")).disconnectChatWhatsAppAction(input),
+  disconnectAccount: async (input) => (await import("./account-actions")).disconnectChatAccountAction(input),
 };
 
 // The WhatsApp page's own connect buttons (Embedded Signup, and the access-token form), loaded only when a card offers them.
@@ -187,6 +191,80 @@ function Face({ item }: { item: AccountItem }) {
 }
 
 /**
+ * One account with its Disconnect button: the first tap only asks, the second (on the warning) disconnects. An account whose token has
+ * run out also gets Reconnect (the same connect link, with the ownership box ticked).
+ */
+function ManageRow({
+  item,
+  expired,
+  reconnect,
+  onDisconnect,
+}: {
+  item: AccountItem;
+  expired: boolean;
+  reconnect?: ReactNode;
+  onDisconnect: () => Promise<boolean>;
+}) {
+  const t = useT().chat.accounts;
+  const id = useId();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <li className="ca-opt static ca-manage">
+      <span className="ca-name" dir="auto">
+        {item.name}
+      </span>
+      {expired && <span className="ch-pill ca-pill">{t.expired}</span>}
+      {confirming ? (
+        <div role="group" aria-labelledby={id}>
+          <p id={id} className="ca-empty">
+            {t.accConfirm}
+          </p>
+          <button
+            type="button"
+            className="gm-btn small"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              const ok = await onDisconnect().catch(() => false);
+              setBusy(false);
+              setConfirming(false);
+              setFailed(!ok);
+            }}
+          >
+            {t.accConfirmYes}
+          </button>{" "}
+          <button type="button" className="gm-btn small quiet" disabled={busy} onClick={() => setConfirming(false)}>
+            {t.waCancel}
+          </button>
+        </div>
+      ) : (
+        <span className="ca-actions">
+          {reconnect}
+          <button
+            type="button"
+            className="gm-btn small quiet"
+            aria-label={`${t.accDisconnect}: ${item.name}`}
+            onClick={() => {
+              setFailed(false);
+              setConfirming(true);
+            }}
+          >
+            {t.accDisconnect}
+          </button>
+        </span>
+      )}
+      {failed && (
+        <p className="ch-err" role="alert">
+          {t.accFailed}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/**
  * The shop's WhatsApp number: connected (phone and name) or not. Someone who may configure connects it here with the WhatsApp page's own
  * buttons, and disconnects it only after a second, confirming tap. Templates and the full inbox stay on the WhatsApp page.
  */
@@ -320,6 +398,7 @@ export function AccountsView({
   compact = false,
   onWhatsAppConnected,
   onWhatsAppDisconnect,
+  onDisconnectAccount,
 }: {
   state: ChatAccountsState;
   onChoose?: (platform: AccountPlatform, id: string) => void;
@@ -333,6 +412,8 @@ export function AccountsView({
   onWhatsAppConnected?: () => void;
   /** Disconnects the WhatsApp number (already confirmed on the card); true when it worked. */
   onWhatsAppDisconnect?: () => Promise<boolean>;
+  /** Disconnects one account (already confirmed on the card); true when it worked. Without it no account has a Disconnect button. */
+  onDisconnectAccount?: (platform: AccountPlatform, id: string) => Promise<boolean>;
 }) {
   const all = useT();
   const t = all.chat.accounts;
@@ -405,6 +486,8 @@ export function AccountsView({
         const list = state.lists[p];
         const picked = state.selected[p];
         const headId = `${uid}-h-${p}`;
+        const expiredList = state.expired?.[p] ?? [];
+        const manageable = shop && state.canConfigure && !!onDisconnectAccount;
         // Only a Page and an Instagram account are ones the chat works as: TikTok and YouTube are listed and connected, never "in use".
         const used = canChoose(p);
         return (
@@ -454,6 +537,16 @@ export function AccountsView({
               <p className="ch-err" role="alert">
                 {error.text}
               </p>
+            )}
+            {manageable && (expiredList.length > 0 || list.length > 0) && (
+              <ul className="ca-opts ca-manage-list">
+                {expiredList.map((a) => (
+                  <ManageRow key={`x-${a.id}`} item={a} expired reconnect={connectLink(p, t.reconnect, false)} onDisconnect={() => onDisconnectAccount!(p, a.id)} />
+                ))}
+                {list.map((a) => (
+                  <ManageRow key={a.id} item={a} expired={false} onDisconnect={() => onDisconnectAccount!(p, a.id)} />
+                ))}
+              </ul>
             )}
             {state.canConfigure && <div className="ca-actions">{connectLink(p, list.length ? t.connectAnother : t.connect, list.length > 0)}</div>}
           </div>
@@ -546,6 +639,21 @@ export function ChatAccounts({ api = lazyAccountsApi, workspaceId, inline = fals
       }
     : undefined;
 
+  const disconnectOne = api.disconnectAccount;
+  const disconnectAccount = disconnectOne
+    ? async (platform: AccountPlatform, id: string): Promise<boolean> => {
+        let r: ChatAccountsResult | null = null;
+        try {
+          r = await disconnectOne({ platform, id, workspaceId: ws });
+        } catch {
+          r = null;
+        }
+        reads.delete(api);
+        if (r?.ok && alive.current) dispatch({ type: "loaded", state: r });
+        return !!r?.ok;
+      }
+    : undefined;
+
   const body =
     phase === "ready" && state ? (
       <AccountsView
@@ -559,6 +667,7 @@ export function ChatAccounts({ api = lazyAccountsApi, workspaceId, inline = fals
           void load(true, true);
         }}
         onWhatsAppDisconnect={disconnectWhatsApp}
+        onDisconnectAccount={disconnectAccount}
       />
     ) : phase === "error" ? (
       <div className="ch-error" role="alert">

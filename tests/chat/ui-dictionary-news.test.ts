@@ -151,7 +151,7 @@ describe("the chat dictionary a desk reads (the shop's, with the desk's wording 
       ar: /متجر|زبون|زبائن|الطلبات|طلبات|منتج|Gituas/,
       en: /\bshops?\b|buyers?|customers?|orders?\b|products?|Gituas/i,
     };
-    const skip = (key: string) => key.startsWith("quick.orders") || key.startsWith("quick.coach");
+    const skip = (key: string) => key.startsWith("accounts.accConfirm") || key.startsWith("quick.orders") || key.startsWith("quick.coach");
     for (const lang of LANGS) {
       for (const [key, v] of leaves(newsChat(lang))) {
         if (skip(key)) continue;

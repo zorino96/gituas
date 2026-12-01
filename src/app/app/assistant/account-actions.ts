@@ -33,6 +33,8 @@ export interface ChatAccountsState {
   /** The account the chat works with, per platform (null: none connected, or a desk, which names its accounts in its tools). */
   selected: Record<AccountPlatform, string | null>;
   canConfigure: boolean;
+  /** Facebook Pages and Instagram accounts whose token has run out: still connected, but they must be connected again (never in `lists`). */
+  expired?: Partial<Record<AccountPlatform, AccountItem[]>>;
   /**
    * A shop's WhatsApp number: its display phone and verified name, or null when none is connected. Absent for a desk (no WhatsApp there)
    * and when it could not be read (the card then only links to the WhatsApp page).
@@ -92,6 +94,8 @@ async function stateOf(actor: Actor, choice?: AccountChoice): Promise<ChatAccoun
   }
   const state: ChatAccountsState = { ok: true, kind: actor.kind, lists: view, selected, canConfigure: can(actor.role, "configure") };
   if (actor.kind === "shop") {
+    const expired = await expiredOf(actor.tenantId, view).catch(() => ({}));
+    if (Object.keys(expired).length) state.expired = expired;
     const wa = await whatsappOf(actor.tenantId).catch(() => undefined);
     if (wa !== undefined) {
       state.whatsapp = wa;
@@ -99,6 +103,24 @@ async function stateOf(actor: Actor, choice?: AccountChoice): Promise<ChatAccoun
     }
   }
   return state;
+}
+
+/** Meta tokens cannot refresh: a Page or Instagram account past its expiry is hidden from the lists and has to be connected again. */
+async function expiredOf(tenantId: string, live: Record<AccountPlatform, AccountItem[]>): Promise<Partial<Record<AccountPlatform, AccountItem[]>>> {
+  const rows = await db.oAuthCredential.findMany({
+    where: { tenantId, provider: { in: ["META_FACEBOOK", "META_INSTAGRAM"] }, expiresAt: { lt: new Date() } },
+    orderBy: { createdAt: "asc" },
+    select: { provider: true, providerAccountId: true, providerAccountName: true },
+    take: 40,
+  });
+  const out: Partial<Record<AccountPlatform, AccountItem[]>> = {};
+  for (const r of rows) {
+    if (r.providerAccountId.startsWith("act_")) continue;
+    const p: AccountPlatform = r.provider === "META_FACEBOOK" ? "FB" : "IG";
+    if (live[p].some((a) => a.id === r.providerAccountId)) continue;
+    (out[p] ??= []).push({ id: r.providerAccountId, name: nameOf(r.providerAccountName ?? r.providerAccountId) });
+  }
+  return out;
 }
 
 /** The shop's WhatsApp number as the WhatsApp page shows it: display phone and verified name. No token, no ids. */
@@ -168,6 +190,33 @@ export async function disconnectChatWhatsAppAction(input?: { workspaceId?: strin
     const r = await disconnectWhatsAppAction();
     if (!r.ok) return { ok: false, code: "internal" };
     return await stateOf(g.actor);
+  } catch {
+    return { ok: false, code: "internal" };
+  }
+}
+
+const DisconnectInput = z.object({ platform: z.enum(["FB", "IG", "TT", "YT"]), id: z.string().min(1).max(120), workspaceId: z.string().max(80).optional() }).strict();
+
+/**
+ * Disconnects one Page, Instagram account, TikTok or YouTube account, from the chat's Accounts card after the person confirmed it there.
+ * The work is the app's own disconnectAccountAction (same checks, same audit line, same clean-up); this adds the chat's gate and drops the
+ * account from the person's saved choice, so the chat never keeps acting as an account that is gone.
+ */
+export async function disconnectChatAccountAction(input: { platform: AccountPlatform; id: string; workspaceId?: string }): Promise<ChatAccountsResult> {
+  const g = await gate((input as { workspaceId?: unknown } | null)?.workspaceId);
+  if (!g.ok) return g;
+  const parsed = DisconnectInput.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "badrequest" };
+  if (g.actor.kind !== "shop") return { ok: false, code: "forbidden" };
+  const { platform, id } = parsed.data;
+  try {
+    const wasChosen = (await readChatAccounts(g.actor.tenantId).catch(() => ({}) as AccountChoice))[PROVIDER[platform]] === id;
+    const { disconnectAccountAction } = await import("@/app/app/actions");
+    const r = await disconnectAccountAction(PROVIDER[platform] as Parameters<typeof disconnectAccountAction>[0], id);
+    if (!r.ok) return { ok: false, code: "internal" };
+    // The chat's saved choice forgets it when it was the one in use.
+    const saved = wasChosen ? await writeChatAccounts(g.actor.tenantId, { [PROVIDER[platform]]: null }).catch(() => null) : null;
+    return await stateOf(g.actor, saved?.ok ? saved.choice : undefined);
   } catch {
     return { ok: false, code: "internal" };
   }

@@ -10,14 +10,15 @@ import { db } from "@/lib/db";
 import { defineWrite, type Card, type ToolCtx, type WriteResult, type WriteTool } from "../types";
 import { clip, refuse, say, words } from "./writes-common";
 
-type Provider = "META_FACEBOOK" | "META_INSTAGRAM" | "TIKTOK" | "YOUTUBE";
-const PROVIDERS: readonly Provider[] = ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE"];
+type Provider = "META_FACEBOOK" | "META_INSTAGRAM" | "TIKTOK" | "YOUTUBE" | "META_WHATSAPP";
+const PROVIDERS: readonly Provider[] = ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE", "META_WHATSAPP"];
 const WHICH: Record<string, readonly Provider[]> = {
   all: PROVIDERS,
   facebook: ["META_FACEBOOK"],
   instagram: ["META_INSTAGRAM"],
   tiktok: ["TIKTOK"],
   youtube: ["YOUTUBE"],
+  whatsapp: ["META_WHATSAPP"],
 };
 
 const PLATFORM = {
@@ -25,6 +26,7 @@ const PLATFORM = {
   META_INSTAGRAM: words("ئینستاگرام", "إنستغرام", "Instagram"),
   TIKTOK: words("تیکتۆک", "تيك توك", "TikTok"),
   YOUTUBE: words("یوتیوب", "يوتيوب", "YouTube"),
+  META_WHATSAPP: words("واتسئەپ", "واتساب", "WhatsApp"),
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -55,7 +57,7 @@ const D = {
 
 const disconnectSchema = z
   .object({
-    which: z.enum(["all", "facebook", "instagram", "tiktok", "youtube"]).describe('"all" or one platform'),
+    which: z.enum(["all", "facebook", "instagram", "tiktok", "youtube", "whatsapp"]).describe('"all" or one platform'),
     accounts: z.array(z.string().max(160)).max(40).optional().describe("Never set this: the card fills it with the accounts it showed"),
   })
   .strict();
@@ -91,7 +93,7 @@ async function targetsOf(ctx: ToolCtx, args: z.output<typeof disconnectSchema>):
 const disconnect_accounts = defineWrite({
   name: "disconnect_accounts",
   description:
-    "Disconnect connected accounts (Facebook Pages, Instagram accounts, TikTok, YouTube) from Gituas. which: \"all\" or one of facebook, instagram, tiktok, youtube. " +
+    "Disconnect connected accounts (Facebook Pages, Instagram accounts, TikTok, YouTube, the shop's WhatsApp number) from Gituas. which: \"all\" or one of facebook, instagram, tiktok, youtube, whatsapp. " +
     "Use it ONLY when the owner clearly asks to disconnect or remove their accounts (for example to start again from nothing); never offer it on your own. " +
     "The owner always confirms on a card that lists every account that will go. Comments and messages saved from those accounts are removed from Gituas; products, orders and billing are not. They can connect the accounts again.",
   schema: disconnectSchema,
@@ -115,7 +117,11 @@ const disconnect_accounts = defineWrite({
     let done = 0;
     for (const t of targets) {
       // The app's own action: it checks the session and the role again, removes the credential and what came in through it.
-      const r = await disconnectAccountAction(t.provider, t.id).catch(() => ({ ok: false as const }));
+      // WhatsApp is the shop's one number: the WhatsApp page's own action removes it (and its chats) the same way.
+      const r =
+        t.provider === "META_WHATSAPP"
+          ? await import("@/app/app/whatsapp/actions").then((m) => m.disconnectWhatsAppAction()).catch(() => ({ ok: false as const }))
+          : await disconnectAccountAction(t.provider, t.id).catch(() => ({ ok: false as const }));
       if (r.ok) done++;
     }
     const failed = targets.length - done;

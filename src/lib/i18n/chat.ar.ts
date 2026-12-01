@@ -204,6 +204,13 @@ export const chatAr: typeof chatCkb = {
     waDisconnected: "تم فصل واتساب.",
     waFailed: "لم يتم الفصل. حاول مرة أخرى.",
     waViewOnly: "دورك هنا للعرض فقط. المالك هو من يربط واتساب أو يفصله.",
+    expired: "يحتاج إلى إعادة الربط",
+    reconnect: "أعد الربط",
+    accDisconnect: "فصل",
+    accConfirm: "فصل هذا الحساب؟ تتوقف المنشورات والردود التلقائية له، وتُحذف التعليقات والرسائل المحفوظة منه في Gituas. المنتجات والطلبات لا تُحذف. يمكنك ربطه من جديد في أي وقت.",
+    accConfirmYes: "نعم، افصل",
+    accDisconnected: "تم فصل الحساب.",
+    accFailed: "لم يتم الفصل. حاول مرة أخرى.",
   },
 
   settings: {

@@ -313,6 +313,7 @@ label.ca-opt:hover { background: var(--raised); }
 .ca-live { min-width: 0; }
 .ca-live:empty { margin-block-start: -8px; }
 .ca-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ca-manage { flex-wrap: wrap; } .ca-manage .ca-name { flex: 1 1 auto; min-width: 0; } .ca-manage-list { margin-top: 6px; }
 .ca .gm-btn { min-height: 44px; padding-inline: 18px; }
 .ca-ackbox { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--raised); }
 .ca-ackbox .ch-ack { min-height: 44px; align-items: center; }

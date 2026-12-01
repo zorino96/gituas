@@ -7,8 +7,10 @@ const db = vi.hoisted(() => ({
   product: { count: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
 }));
 const disconnect = vi.hoisted(() => vi.fn());
+const disconnectWa = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/app/app/actions", () => ({ disconnectAccountAction: disconnect }));
+vi.mock("@/app/app/whatsapp/actions", () => ({ disconnectWhatsAppAction: disconnectWa }));
 vi.mock("@/app/app/assistant/run-shop-tool", () => ({ cleanAttachments: () => [], runShopToolNamed: vi.fn(), resolveShop: vi.fn() }));
 vi.mock("@/app/app/data", () => ({ loadConnections: vi.fn(), loadAccountLists: vi.fn() }));
 
@@ -31,6 +33,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   db.oAuthCredential.findMany.mockResolvedValue(ACCOUNTS);
   disconnect.mockResolvedValue({ ok: true });
+  disconnectWa.mockResolvedValue({ ok: true });
 });
 
 describe("the two tools", () => {
@@ -61,6 +64,18 @@ describe("disconnect_accounts", () => {
   it("can be limited to one platform", async () => {
     const card = await t().card(ctx(), { which: "instagram" });
     expect(card.pin).toEqual({ accounts: ["META_INSTAGRAM:ig1"] });
+  });
+
+  it("can disconnect the shop's WhatsApp number, through the WhatsApp page's own action", async () => {
+    db.oAuthCredential.findMany.mockResolvedValue([...ACCOUNTS, { provider: "META_WHATSAPP", providerAccountId: "pn1", providerAccountName: "Shop Line" }]);
+    const card = await t().card(ctx(), { which: "whatsapp" });
+    expect(card.lines.map((l) => l.label)).toEqual(["WhatsApp", "Heads up"]);
+    expect(JSON.stringify(card.lines)).toContain("Shop Line");
+    expect(card.pin).toEqual({ accounts: ["META_WHATSAPP:pn1"] });
+    const r = await t().execute(ctx(), { which: "whatsapp", accounts: ["META_WHATSAPP:pn1"] });
+    expect(r).toMatchObject({ ok: true, text: "1 account was disconnected." });
+    expect(disconnectWa).toHaveBeenCalledTimes(1);
+    expect(disconnect).not.toHaveBeenCalled();
   });
 
   it("refuses when nothing of that kind is connected", async () => {

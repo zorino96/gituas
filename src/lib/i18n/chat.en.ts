@@ -196,6 +196,13 @@ export const chatEn: typeof chatCkb = {
     waDisconnected: "WhatsApp is disconnected.",
     waFailed: "It did not disconnect. Try again.",
     waViewOnly: "Your role can only look here. The owner connects or disconnects WhatsApp.",
+    expired: "Needs reconnecting",
+    reconnect: "Reconnect",
+    accDisconnect: "Disconnect",
+    accConfirm: "Disconnect this account? Its automatic posts and replies stop, and the comments and messages saved from it are removed from Gituas. Products and orders are not removed. You can connect it again any time.",
+    accConfirmYes: "Yes, disconnect",
+    accDisconnected: "The account is disconnected.",
+    accFailed: "It did not disconnect. Try again.",
   },
 
   settings: {

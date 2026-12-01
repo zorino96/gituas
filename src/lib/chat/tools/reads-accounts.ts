@@ -142,6 +142,8 @@ export function accountsForModel(i: {
   mayChange: boolean;
   /** Whether the shop has a WhatsApp number connected (undefined: it could not be read, and the model is told nothing about it). */
   whatsapp?: boolean;
+  /** Pages and Instagram accounts whose token has run out (names only). */
+  expired?: { facebook: readonly string[]; instagram: readonly string[] };
 }): Record<string, unknown> {
   const groupOf = (slot: Slot, id: string): string | null => {
     const g = i.groups.find((x) => (slot === "facebook" ? x.fbPageId : x.igUserId) === id);
@@ -166,6 +168,9 @@ export function accountsForModel(i: {
       facebook: held(i.lists.META_FACEBOOK, g.fbPageId, null),
       instagram: held(i.lists.META_INSTAGRAM, g.igUserId, g.igUsername),
     })),
+    ...(i.expired && (i.expired.facebook.length || i.expired.instagram.length)
+      ? { needsReconnect: { facebook: i.expired.facebook.map(clipName), instagram: i.expired.instagram.map(clipName) } }
+      : {}),
     // Only yes or no: never the number, its ids or its token.
     ...(i.whatsapp === undefined ? {} : { whatsapp: { connected: i.whatsapp } }),
     youMayChange: i.mayChange,
@@ -176,6 +181,13 @@ export function accountsForModel(i: {
       "usedByChat marks the account every tool of this chat acts as right now, per platform. When a platform has several accounts, say which one that is.",
       "A group is one Facebook Page plus one Instagram account that the daily video, automatic posts and replies run for together. group: null means the account is not in any group yet. Never call it a shop; name the accounts themselves and use the group's name only to tell two groups apart.",
       "To put a Page and an Instagram account that sit in different groups together, call group_accounts (it shows a card).",
+      ...(i.expired && (i.expired.facebook.length || i.expired.instagram.length)
+        ? [
+            i.mayChange
+              ? "needsReconnect lists accounts whose connection has expired: they post and reply nothing until connected again. Tell the owner, and the card has a Reconnect button next to each; Disconnect is there too, but never offer it on your own."
+              : "needsReconnect lists accounts whose connection has expired; only the owner or an admin reconnects them.",
+          ]
+        : []),
       ...(i.whatsapp === undefined
         ? []
         : [
@@ -185,6 +197,23 @@ export function accountsForModel(i: {
           ]),
     ],
   };
+}
+
+/** Names of the Pages and Instagram accounts whose token has run out (Meta tokens cannot refresh). */
+async function expiredNames(tenantId: string, lists: AccountLists): Promise<{ facebook: string[]; instagram: string[] }> {
+  const rows = await db.oAuthCredential.findMany({
+    where: { tenantId, provider: { in: ["META_FACEBOOK", "META_INSTAGRAM"] }, expiresAt: { lt: new Date() } },
+    select: { provider: true, providerAccountId: true, providerAccountName: true },
+    take: 40,
+  });
+  const out = { facebook: [] as string[], instagram: [] as string[] };
+  for (const r of rows) {
+    if (r.providerAccountId.startsWith("act_")) continue;
+    const fb = r.provider === "META_FACEBOOK";
+    if ((fb ? lists.META_FACEBOOK : lists.META_INSTAGRAM).some((a) => a.id === r.providerAccountId)) continue;
+    (fb ? out.facebook : out.instagram).push(r.providerAccountName ?? r.providerAccountId);
+  }
+  return out;
 }
 
 /** Whether the workspace has a WhatsApp number connected (the store row that holds it). */
@@ -211,6 +240,7 @@ const show_accounts = defineRead({
       loadGroups(db, ctx.tenantId),
       hasWhatsApp(ctx.tenantId).catch(() => undefined),
     ]);
+    const expired = await expiredNames(ctx.tenantId, lists).catch(() => undefined);
     const change = mayChange(ctx.role);
     const view: ViewBlock[] = change ? [{ kind: "accounts" }] : [{ kind: "note", text: W.readOnly[ctx.lang], tone: "info" }];
     return {
@@ -225,6 +255,7 @@ const show_accounts = defineRead({
         groups,
         mayChange: change,
         whatsapp,
+        expired,
       }),
       view,
     };

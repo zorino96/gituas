@@ -27,7 +27,7 @@ const disconnectAccounts: VerifyFn = async (ctx, args) => {
   const ids = Array.isArray(a.accounts) ? a.accounts.filter((x): x is string => typeof x === "string") : [];
   if (!ids.length) return null;
   const rows = await db.oAuthCredential.findMany({
-    where: { tenantId: ctx.tenantId, provider: { in: ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE"] } },
+    where: { tenantId: ctx.tenantId, provider: { in: ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE", "META_WHATSAPP"] } },
     select: { provider: true, providerAccountId: true },
     take: 80,
   });
