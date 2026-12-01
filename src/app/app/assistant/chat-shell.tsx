@@ -792,6 +792,13 @@ function Sidebar({
           ))}
         </div>
         {slim && (
+          <nav className="ch-legal" aria-label={t.welcome.footer.privacy}>
+            <Link href="/privacy">{t.welcome.footer.privacy}</Link>
+            <Link href="/terms">{t.welcome.footer.terms}</Link>
+            <Link href="/data-deletion">{t.welcome.footer.dataDeletion}</Link>
+          </nav>
+        )}
+        {slim && (
           <button type="button" className="gm-navlink" onClick={() => signOut({ callbackUrl: "/login?next=/app" })}>
             <LogOut aria-hidden="true" strokeWidth={1.8} />
             {t.settings.signOut}
