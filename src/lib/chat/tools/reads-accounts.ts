@@ -179,7 +179,7 @@ export function accountsForModel(i: {
         ? "The person now has live buttons under your answer: Connect (another Facebook Page, Instagram account, TikTok or YouTube channel) and Choose (which Facebook Page or Instagram account the chat works on; TikTok and YouTube can only be connected). Tell them in one sentence to use the buttons; never send them to Settings for this. A choice takes effect from their next message."
         : "This person's role can only look: they get no buttons, and group_accounts is not available to them. Say plainly that the owner or an admin connects, switches and regroups accounts.",
       "usedByChat marks the account every tool of this chat acts as right now, per platform. When a platform has several accounts, say which one that is.",
-      "A group is one Facebook Page plus one Instagram account that the daily video, automatic posts and replies run for together. group: null means the account is not in any group yet. Never call it a shop; name the accounts themselves and use the group's name only to tell two groups apart.",
+      "A group is one Facebook Page plus one Instagram account that the daily video, automatic posts and replies run for together. group: null means the account is not in any group yet. Never call it a shop or store; name the accounts themselves and use the group's name only to tell two groups apart.",
       "To put a Page and an Instagram account that sit in different groups together, call group_accounts (it shows a card).",
       ...(i.expired && (i.expired.facebook.length || i.expired.instagram.length)
         ? [
@@ -192,8 +192,8 @@ export function accountsForModel(i: {
         ? []
         : [
             i.mayChange
-              ? "whatsapp.connected says whether the shop's WhatsApp number (the inbox buyers write to) is connected. The same buttons connect it (a Facebook window opens) or disconnect it after the person confirms; never disconnect or offer to on your own. Message templates stay on the WhatsApp page. This is not set_whatsapp_number, which only sets the number put on order links."
-              : "whatsapp.connected says whether the shop's WhatsApp number is connected; only the owner or an admin connects or disconnects it.",
+              ? "whatsapp.connected says whether the WhatsApp number (the inbox people write to) is connected. The same buttons connect it (a Facebook window opens) or disconnect it after the person confirms; never disconnect or offer to on your own. Message templates stay on the WhatsApp page. This is not set_whatsapp_number, which only sets the number put on order links."
+              : "whatsapp.connected says whether the WhatsApp number is connected; only the owner or an admin connects or disconnects it.",
           ]),
     ],
   };
@@ -224,7 +224,7 @@ async function hasWhatsApp(tenantId: string): Promise<boolean> {
 const show_accounts = defineRead({
   name: "show_accounts",
   description:
-    "The person's connected accounts in one look: Facebook Pages, Instagram accounts, TikTok and YouTube channels, whether the shop's WhatsApp number is connected, which one the chat works on now (usedByChat), and which group each Page and Instagram account sits in (a group is one Page plus one Instagram account that run together). " +
+    "The person's connected accounts in one look: Facebook Pages, Instagram accounts, TikTok and YouTube channels, whether the WhatsApp number is connected, which one the chat works on now (usedByChat), and which group each Page and Instagram account sits in (a group is one Page plus one Instagram account that run together). " +
     "The person also gets live buttons in the chat to connect another account and to choose which one the chat uses. Call it whenever the owner wants to connect, add, switch or choose an account (WhatsApp too), asks which accounts are connected, or asks which Page or Instagram account you are working on; never send them to Settings for that. " +
     "After they choose, their next message acts as the chosen account. It takes no arguments.",
   schema: z.object({}).strict(),

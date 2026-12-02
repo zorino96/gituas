@@ -1,4 +1,4 @@
-// get_coach_note: the latest weekly note on the shop's own numbers (made on Sunday mornings by /api/cron/coach). Not untrusted: the note
+// get_coach_note: the latest weekly note on the account's own numbers (made on Sunday mornings by /api/cron/coach). Not untrusted: the note
 // is built from counts and the owner's own words, never from a buyer's text. The quick chip "coach" runs this tool with no model, so
 // reading the note costs no chat turn.
 
@@ -23,7 +23,7 @@ export function noteForModel(n: ReadNote): Record<string, unknown> {
   const f = n.facts;
   return {
     week: n.week,
-    madeBy: n.source === "ai" ? "AI wording of the shop's own numbers" : "fixed rules, no AI",
+    madeBy: n.source === "ai" ? "AI wording of the account's own numbers" : "fixed rules, no AI",
     preview: n.preview || undefined,
     madeAt: baghdadIso(n.madeAt),
     headline: n.body.headline,
@@ -31,7 +31,7 @@ export function noteForModel(n: ReadNote): Record<string, unknown> {
     tryThis: n.body.tryThis,
     figures: numbersOf(f),
     label: n.label,
-    rules: "These are the shop's own numbers, not market data. Do not predict, promise or judge what the account is for. Quote only these numbers.",
+    rules: "These are the account's own numbers, not market data. Do not predict, promise or judge what the account is for. Quote only these numbers.",
   };
 }
 
@@ -64,7 +64,7 @@ export function noteView(n: ReadNote, lang: Lang): ViewBlock[] {
 const get_coach_note = defineRead({
   name: "get_coach_note",
   description:
-    "The latest weekly note on the shop's own numbers: a headline, the points the numbers show, and up to three things to try. It is made on Sunday mornings from the shop's orders, messages and posts (fixed rules on a Free plan, reworded by AI on a paid one); before the first one exists it is a quick rules-only reading made now. It says nothing about the market or the future. Use it when the owner asks how the week went or for the weekly note. It takes no arguments.",
+    "The latest weekly note on the account's own numbers: a headline, the points the numbers show, and up to three things to try. It is made on Sunday mornings from the account's orders, messages and posts (fixed rules on a Free plan, reworded by AI on a paid one); before the first one exists it is a quick rules-only reading made now. It says nothing about the market or the future. Use it when the owner asks how the week went or for the weekly note. It takes no arguments.",
   schema: z.object({}).strict(),
   kinds: ["shop"] as const,
   permission: "configure",

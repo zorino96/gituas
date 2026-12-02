@@ -129,8 +129,8 @@ const check_everything = defineRead({
   name: "check_everything",
   description:
     "Checks the whole workspace for what is wrong or about to go wrong, from Gituas's own records only (no call to Facebook or Instagram right now). " +
-    "Shop: expired or missing Facebook/Instagram connections, posts that failed or are late, replies stuck or not sent, buyer comments and messages left over a day, " +
-    "orders waiting over 24 hours, products without a price or a photo, no WhatsApp number, automatic replies off, a paid plan that ran out, rules that failed, chat actions that failed. " +
+    "Social accounts: expired or missing Facebook/Instagram connections, posts that failed or are late, replies stuck or not sent, comments and messages left over a day, " +
+    "if used: orders waiting over 24 hours, products without a price or a photo, no WhatsApp number, automatic replies off, a paid plan that ran out, rules that failed, chat actions that failed. " +
     "News desk: expired Page connections, failed or late posts, an autopilot that wrote nothing for a day, news sources that fail, a trial or plan that ended. " +
     "Use it when the owner presses 'check everything' or asks whether anything is wrong or about to go wrong. " +
     "It returns findings, most urgent first, each with a plain sentence and a fix. Offer each fix as a next step (the fix names the tool or screen) and change nothing without the person's card. " +
