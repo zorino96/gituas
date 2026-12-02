@@ -7,16 +7,16 @@ export const mcpEn: typeof mcpCkb = {
 
   consent: {
     title: "Allow this AI app to use Gituas?",
-    appWants: (name: string) => `${name} wants to act on the connected accounts of this shop.`,
-    workspace: "Shop",
-    pickWorkspace: "Choose the shop the app will use",
+    appWants: (name: string) => `${name} wants to act on the connected accounts of this workspace.`,
+    workspace: "Workspace",
+    pickWorkspace: "Choose the workspace the app will use",
     scopesTitle: "It will be able to",
     afterAllow: (host: string) => `After you allow it, you return to ${host}.`,
     allow: "Allow",
     deny: "Deny",
     needSignIn: "Sign in first, then you will come back here.",
     badRequest: "This link is not valid. Go back to your AI app and try again.",
-    noWorkspace: "You have no shop where you can connect an AI app.",
+    noWorkspace: "You have no workspace where you can connect an AI app.",
     denied: "You chose not to allow it. You can close this page.",
   },
 
@@ -28,7 +28,7 @@ export const mcpEn: typeof mcpCkb = {
   },
 
   refuse: {
-    scope: "This AI app is not allowed to do that. The shop owner can allow it in Settings under Connected AI apps.",
+    scope: "This AI app is not allowed to do that. The owner can allow it in Settings under Connected AI apps.",
     internal: "Something went wrong. Nothing was posted. Try again.",
     rate: "Too many requests. Wait a minute and try again.",
     postLeft: (left: number) => `Today's post limit is reached. Posts left today: ${left}.`,
@@ -38,11 +38,11 @@ export const mcpEn: typeof mcpCkb = {
     burst: "Too many replies or messages in the last hour. Try again a little later.",
     whenSoon: "Pick a time at least 5 minutes from now.",
     whenFar: "Pick a time within the next 30 days.",
-    mediaMissing: "That media id was not found in this shop. Ask for a new upload link.",
+    mediaMissing: "That media id was not found in this workspace. Ask for a new upload link.",
     mediaType: "This file type is not allowed. Use JPG, PNG, WEBP, MP4 or MOV.",
     mediaSize: (mb: number) => `This file is too large. The limit on the plan is ${mb} MB.`,
     mediaUrl: "The media link must start with https://.",
-    notConnected: (platform: string) => `${platform} is not connected to this shop. Ask for a connect link.`,
+    notConnected: (platform: string) => `${platform} is not connected to this workspace. Ask for a connect link.`,
     planFull: (limit: number) => `This plan allows ${limit} connected accounts. Upgrade the plan to connect more.`,
     windowClosed: "WhatsApp only allows free replies within 24 hours of the buyer's last message. Use a template instead.",
     tiktokNoMedia: "TikTok needs a picture or a video. Ask for an upload link and pass its media id.",
@@ -61,7 +61,7 @@ export const mcpEn: typeof mcpCkb = {
   },
 
   link: {
-    connectTitle: (platform: string) => `Connect ${platform} to this shop`,
+    connectTitle: (platform: string) => `Connect ${platform} to this workspace`,
     connectHint: "You go to the platform to give permission, then return to your AI app.",
     continue: "Continue",
     uploadImage: "Upload a picture",
@@ -86,7 +86,7 @@ export const mcpEn: typeof mcpCkb = {
 
   settings: {
     connectedApps: "Connected AI apps",
-    connectedHint: "AI apps that can act on this shop's accounts. Disconnect any you no longer use.",
+    connectedHint: "AI apps that can act on this workspace's accounts. Disconnect any you no longer use.",
     none: "No AI apps are connected.",
     lastUsed: (ago: string) => `Last used ${ago}`,
     neverUsed: "Not used yet",

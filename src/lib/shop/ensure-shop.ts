@@ -3,8 +3,8 @@ import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 
 /**
- * The id of the person's own shop, made if they have none (one per person). An unclaimed sign-up
- * placeholder becomes the shop; an existing shop is reused. Used by "create a shop" on /app and by
+ * The id of the person's own workspace (internal Store container), made if they have none (one per person). An unclaimed sign-up
+ * placeholder becomes the workspace; an existing one is reused. Used by the open-Gituas step on /app and by
  * the AI-app consent page, so a brand-new account never ends up with nowhere to connect to.
  */
 export async function ensureShop(userId: string): Promise<string> {
@@ -24,7 +24,7 @@ export async function ensureShop(userId: string): Promise<string> {
         : (
             await tx.tenant.create({
               data: {
-                name: "دووکانەکەم",
+                name: "هەژمارەکانم",
                 slug: `s-${randomBytes(6).toString("hex")}`,
                 ownerId: userId,
                 kind: "MERCHANT",
@@ -35,7 +35,7 @@ export async function ensureShop(userId: string): Promise<string> {
             })
           ).id;
       await tx.auditLog.create({
-        data: { tenantId: id, actor: "USER", action: "shop.created", reasoning: "Created a shop for an account that had only newsroom desks.", metadata: { userId, reusedPlaceholder: !!spare } },
+        data: { tenantId: id, actor: "USER", action: "shop.created", reasoning: "Created a workspace for an account that had none.", metadata: { userId, reusedPlaceholder: !!spare } },
       });
       return id;
     },

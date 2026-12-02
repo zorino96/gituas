@@ -251,7 +251,7 @@ describe("posting", () => {
   });
 
   it("the chat's screen-only advice (show_accounts) is turned into words an AI app can use", () => {
-    expect(mcpSentence("Facebook is not connected. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.")).toBe("Facebook is not connected to this shop. Ask for a connect link.");
+    expect(mcpSentence("Facebook is not connected. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.")).toBe("Facebook is not connected to this workspace. Ask for a connect link.");
     expect(mcpSentence("There are several Facebook Pages ... Call show_accounts: it puts the Choose button")).toMatch(/several/);
     expect(mcpSentence("Nothing is connected yet. ... show_accounts ...")).toMatch(/get_connect_link/);
     expect(mcpSentence("The caption is too long for Instagram.")).toBe("The caption is too long for Instagram.");
