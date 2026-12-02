@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { SHOP_USD } from "@/lib/billing/prices";
-import { buildKnowledge, planFacts } from "@/lib/assistant/knowledge";
-import { IMAGES_PER_DAY, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY } from "@/lib/shop/plans";
+import { AI_USD, MCP_USD, SHOP_USD, TOPUP_USD } from "@/lib/billing/prices";
+import { aiPlanFacts, buildKnowledge, planFacts } from "@/lib/assistant/knowledge";
+import { AI_PLAN_LIMITS, IMAGES_PER_DAY, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY } from "@/lib/shop/plans";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { SUPPORT_WHATSAPP, SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 
@@ -35,6 +35,19 @@ describe("the knowledge sheet", () => {
     expect(on).toContain("- Max:");
     expect(on).toContain("- AI video:");
     expect(on).toContain(`At most ${VIDEOS_PER_DAY} video a day for each paid shop`);
+  });
+
+  it("tells the AI plans, top-ups and MCP a new account can buy, from the billing tables, and calls the shop plans older", () => {
+    const k = buildKnowledge(ALL);
+    const f = aiPlanFacts();
+    for (const p of ["BASIC", "PRO", "MAX"]) {
+      expect(f).toContain(`${AI_USD[p]} US dollars per workspace per month`);
+      expect(f).toContain(`up to ${AI_PLAN_LIMITS[p as "BASIC"].accounts} connected accounts`);
+    }
+    expect(f).toContain(`${MCP_USD.UNLIMITED} US dollars a month`);
+    for (const usd of Object.values(TOPUP_USD)) expect(f).toContain(`${usd} US dollars`);
+    expect(k).toContain("Older per-shop plans (not sold to new accounts");
+    expect(k).toContain("Basic 2, Pro 5, Max 15");
   });
 
   it("carries the support number, the account caps and the allowance rule from the code", () => {

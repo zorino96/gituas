@@ -98,6 +98,20 @@ describe("spending: allowance first, then the balance", () => {
     expect(await chooseTier({ scope: "t1" }, "haiku", { essential: true })).toBeNull();
   });
 
+  it("keeps the essential reserve: a balance does not let optional calls past the optional share", async () => {
+    onPlan("BASIC", 5);
+    const full = AI_PLAN_LIMITS.BASIC.aiUsd * 1e6;
+    st.usage.set(key("ai_micro"), full * 0.7 + 1);
+    expect(await chooseTier({ scope: "t1" }, "haiku")).toBeNull();
+    expect(await chooseTier({ scope: "t1" }, "haiku", { essential: true })).toBe("haiku");
+    // Once the whole allowance is spent the balance pays, for optional and essential calls alike.
+    st.usage.set(key("ai_micro"), full);
+    expect(await chooseTier({ scope: "t1" }, "haiku")).toBe("haiku");
+    expect(await chooseTier({ scope: "t1" }, "haiku", { essential: true })).toBe("haiku");
+    st.tenant.aiCreditUsd = 0;
+    expect(await chooseTier({ scope: "t1" }, "haiku")).toBeNull();
+  });
+
   it("never lets the balance go below zero", async () => {
     st.tenant.aiStarterGrantedAt = new Date();
     st.tenant.aiCreditUsd = 0.001;

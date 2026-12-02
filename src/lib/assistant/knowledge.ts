@@ -6,11 +6,12 @@
 
 import { DAILY_ANALYSES } from "@/lib/boost/cache";
 import { OPTIONAL_SHARE } from "@/lib/ai/meter";
-import { PERIOD_DAYS, SHOP_USD } from "@/lib/billing/prices";
+import { AI_USD, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
+import { FREE_MCP_ACTIONS_PER_MONTH } from "@/lib/mcp/limits";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { profileEnabled } from "@/lib/shop/profile-shared";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
-import { IMAGES_PER_DAY, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY, type StorePlan } from "@/lib/shop/plans";
+import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, IMAGES_PER_DAY, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY, type StorePlan } from "@/lib/shop/plans";
 import { SUPPORT_WHATSAPP_DISPLAY } from "@/lib/support";
 
 /** What is switched on in this deployment, and what this account has. */
@@ -26,6 +27,28 @@ export interface KnowledgeFeatures {
 const LABEL: Record<StorePlan, string> = { FREE: "Free", MERCHANT: "Merchant", PRO: "Pro", MAX: "Max", UNLIMITED: "Test (no limits)" };
 
 const usd = (n: number) => `${n} US dollars`;
+
+const AI_LABEL = { FREE: "Free", BASIC: "Basic", PRO: "Pro", MAX: "Max" } as const;
+
+/** One line per AI plan (what a new account can buy): price per workspace per month, accounts, MCP; then the top-up packs and MCP. */
+export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pictures: true }): string {
+  const lines = AI_PLANS.filter((plan) => plan !== "MAX" || f.max).map((plan) => {
+    const l = AI_PLAN_LIMITS[plan];
+    const price = AI_USD[plan];
+    const parts = [
+      price ? `${usd(price)} per workspace per month (paid in Iraqi dinar, converted at checkout)` : `free, with a one-time starter credit of ${usd(STARTER_CREDIT_USD)} of AI`,
+      price ? "a monthly AI allowance shared by every AI feature" : "no monthly AI allowance",
+      `up to ${l.accounts} connected accounts per platform`,
+      l.mcpUnlimited ? "MCP Unlimited included" : `MCP: ${FREE_MCP_ACTIONS_PER_MONTH} write actions a month`,
+    ];
+    if (aiPlanOpusUsd(plan) > 0) parts.push("part of the allowance may go to the strongest AI model (Claude Opus)");
+    return `- ${AI_LABEL[plan]}: ${parts.join("; ")}.`;
+  });
+  const packs = Object.values(TOPUP_USD).map(usd).join(", ");
+  lines.push(`- Top-up credit: packs of ${packs} of AI, bought any time, never expire, spent only after the monthly allowance and charged at the AI cost plus ${Math.round(TOPUP_MARGIN * 100)} percent; it keeps the fast AI model going when the allowance is used up.`);
+  lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month on its own, no cap on write actions (Pro and Max include it).`);
+  return lines.join("\n");
+}
 
 /** One line per plan: price per shop per month, and what it includes. */
 export function planFacts(f: KnowledgeFeatures = { max: true, video: true, pictures: true }): string {
@@ -99,7 +122,7 @@ Buyers' voice notes (Messenger, Instagram, WhatsApp) are turned into text while 
 
 The AI allowance: all AI features of an account share one monthly allowance that renews each month. At ${Math.round(OPTIONAL_SHARE * 100)} percent the optional ones stop (AI-written replies, caption and hashtag suggestions, ${f.pictures ? "AI pictures, " : ""}${f.video ? "AI video scripts, " : ""}Boost analyses, ${f.pictures || f.video ? '"Gituas review", ' : ""}this assistant); the fixed replies and the reading of buyers' messages go on until 100 percent. At 100 percent only simple price questions and emoji are still answered, and other messages wait under "needs you" with the reason that the AI allowance is used up.
 
-Accounts and billing: how many Facebook Pages and Instagram accounts can be connected per platform depends on the best plan (${Object.entries(SHOP_ACCOUNT_CAP)
+Accounts and billing: how many Facebook Pages and Instagram accounts can be connected per platform depends on the best plan (${AI_PLANS.filter((p) => p !== "MAX" || f.max).map((p) => `${AI_LABEL[p]} ${AI_PLAN_LIMITS[p].accounts}`).join(", ")}; older per-shop plans: ${Object.entries(SHOP_ACCOUNT_CAP)
     .filter(([p]) => p !== "MAX" || f.max)
     .map(([p, n]) => `${LABEL[p as StorePlan] ?? p} ${n}`)
     .join(", ")}). A plan lasts ${PERIOD_DAYS} days and is paid by a payment link (through Wayl, for example FIB, ZainCash, QiCard, FastPay or card); it does not renew by itself. When the days end the shop goes back to Free and nothing is deleted. Upgrading turns the days left into credit.
@@ -111,7 +134,10 @@ Things that are NOT part of Gituas: it does not read links the owner pastes, it 
 export function buildKnowledge(f: KnowledgeFeatures = { max: true, video: true, pictures: true }): string {
   return `${product(f)}
 
-Plans (price is per shop per month):
+Plans (what a new account can buy; price is per workspace per month):
+${aiPlanFacts(f)}
+
+Older per-shop plans (not sold to new accounts; only a workspace that already holds one renews it; price is per shop per month):
 ${planFacts(f)}
 
 Support: when something cannot be answered from this sheet or from the account's data, or something looks broken, say so plainly and give the support WhatsApp number ${SUPPORT_WHATSAPP_DISPLAY}.`;

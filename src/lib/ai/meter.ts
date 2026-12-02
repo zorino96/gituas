@@ -75,10 +75,13 @@ export async function allowanceOf(meter: Meter): Promise<Allowance> {
  */
 export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential?: boolean } = {}): Promise<AiTier | null> {
   const [limit, s] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope)]);
-  const cap = limit.aiUsd * 1e6 * (opts.essential ? 1 : OPTIONAL_SHARE);
+  const full = limit.aiUsd * 1e6;
+  const cap = full * (opts.essential ? 1 : OPTIONAL_SHARE);
   if (s.total >= cap) {
-    // The allowance is spent: a top-up balance, if any, pays for Haiku (never Opus).
-    return (await creditOf(meter.scope)) > 0 ? "haiku" : null;
+    // Only when the whole allowance is spent does a top-up balance, if any, pay for Haiku (never Opus).
+    // Past the optional share but under the whole allowance an optional call stops: that part is kept
+    // for the essential work, whatever the balance.
+    return s.total >= full && (await creditOf(meter.scope)) > 0 ? "haiku" : null;
   }
   if (wanted === "opus" && opusAvailable() && limit.aiOpusUsd > 0 && s.opus < limit.aiOpusUsd * 1e6) return "opus";
   return "haiku";
