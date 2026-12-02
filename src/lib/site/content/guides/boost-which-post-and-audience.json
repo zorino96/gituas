@@ -10,7 +10,7 @@
    "Boost a post that already draws comments, messages and orders.",
    "The cities and interests are learned from the shop's own messages and orders, at group level only; the age range comes from Instagram follower data or a platform default.",
    "Gituas suggests a platform and a daily budget in IQD.",
-   "Boost analyses per day, up to: Free 1, Merchant 4, Pro 8, Max 20.",
+   "Boost analyses are AI features, paid from the workspace's AI credit: Basic, Pro and Max include ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} a month.",
    "The ad is bought in Meta's own tools, and paying for Meta ads in Iraq needs an international card."
   ],
   "sections": [
@@ -49,7 +49,7 @@
     "paragraphs": [
      "The platform the post's comments and messages already come from. The advice names a platform, so the owner does not have to guess.",
      "Keep automatic replies on while the post runs. A boosted post is shown to more people, so it can draw more comments, and each new comment can get a short public reply and the details by DM, usually within about half a minute. Meta's rules still apply, including the 24-hour messaging window for DMs.",
-     "Check that the post is inside the plan's reply coverage: the newest 3 posts on Free, the newest 25 on Merchant, all posts on Pro and Max.",
+     "Check that the post is one your automatic replies cover, and that a product is linked to it.",
      "Orders arrive in the chat step by step (name, phone, city, address, product and size) and land in the Orders list by city and status. That list shows which cities the orders come from."
     ]
    },
@@ -58,7 +58,7 @@
     "paragraphs": [
      "Use the daily budget in IQD that Gituas suggests. It is a suggestion, not a promise of results.",
      "No single figure suits every shop, so this guide gives none. The right amount depends on the post, the audience and what the shop can afford to spend each day.",
-     "The owner sets the amount and decides whether to run the ad at all. Boost analyses are limited per day by plan, up to 1 on Free, 4 on Merchant, 8 on Pro and 20 on Max ($39 a month). They are AI features, and the AI features of a workspace share one monthly AI allowance: when it is used up they pause until next month, while fixed replies and rules keep answering. The Free plan costs $0 and has no time limit."
+     "The owner sets the amount and decides whether to run the ad at all. Boost analyses are AI features, paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance. When the credit is used up they pause until next month or until you top up, while fixed replies and rules keep answering. The Free plan costs $0, has no time limit and includes a one-time starter credit of ${starter}."
     ]
    },
    {
@@ -99,7 +99,7 @@
    },
    {
     "q": "Can a shop on the Free plan use Boost advice?",
-    "a": "Yes. The Free plan costs $0 and includes up to 1 Boost analysis a day."
+    "a": "Yes. The Free plan costs $0 and includes a one-time starter credit of ${starter}, which pays for Boost analyses."
    },
    {
     "q": "What daily budget does Gituas recommend?",
@@ -139,7 +139,7 @@
    "پۆستێک بووست بکە کە پێشتر کۆمێنت و نامە و داواکاری بۆ هاتووە.",
    "شار و حەز و خولیاکان لە نامە و داواکارییەکانی خودی دوکانەکە فێر دەبن، تەنها لەسەر ئاستی گرووپ، نەک کەسێک بە تەنها؛ ڕێژەی تەمەن لە داتای شوێنکەوتووانی ئینستاگرامەوە یان لە ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت.",
    "گیتواس پلاتفۆرمێک و بودجەیەکی ڕۆژانە بە دینار پێشنیار دەکات.",
-   "شیکاریی بووست لە ڕۆژێکدا، تا: بەخۆڕایی ١، بازرگان ٤، پرۆ ٨، ماکس ٢٠.",
+   "شیکاریی بووست تایبەتمەندیی AIیە و لە باڵانسی AIی شوێنی کار دەدرێت: بنەڕەت، پرۆ و ماکس مانگانە {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار لەخۆ دەگرن.",
    "ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕدرێت، و دانی پارەی ڕیکلامی میتا لە عێراق کارتی نێودەوڵەتی دەوێت."
   ],
   "sections": [
@@ -178,7 +178,7 @@
     "paragraphs": [
      "لەسەر ئەو پلاتفۆرمەی کە کۆمێنت و نامەکانی پۆستەکە پێشتر لێیەوە دێن. پێشنیارەکە پلاتفۆرمێک دیاری دەکات، بۆیە خاوەن دوکان پێویست ناکات مەزەندە بکات.",
      "وەڵامی خۆکار لە کاتی بووستکردنی پۆستەکەدا هەر چالاک بهێڵەوە. پۆستێکی بووستکراو بۆ خەڵکی زیاتر نیشان دەدرێت، بۆیە دەکرێت کۆمێنتی زیاتری بۆ بێت، و هەر کۆمێنتێکی نوێ دەتوانێت بە زۆری لە ماوەی نیو خولەکێکدا وەڵامێکی کورتی گشتی و وردەکارییەکان بە نامەی تایبەت وەربگرێت. یاساکانی میتا هەر جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێرەی نامەی تایبەت.",
-     "دڵنیابە پۆستەکە لەناو ئەو پۆستانەدایە کە پلانەکەت وەڵامی خۆکاریان بۆ دەدات: نوێترین ٣ پۆست لە پلانی بەخۆڕایی، نوێترین ٢٥ پۆست لە پلانی بازرگان، و هەموو پۆستەکان لە پلانی پرۆ و ماکس.",
+     "دڵنیابە پۆستەکە ئەو پۆستەیە کە وەڵامی خۆکارەکانت دەیگرنەوە و بەرهەمێکی پێوە بەستراوە.",
      "داواکارییەکان لە چاتدا هەنگاو بە هەنگاو دێن (ناو، ژمارەی مۆبایل، شار، ناونیشان، بەرهەم و قەبارە) و بەپێی شار و دۆخ دەچنە لیستی داواکارییەکانەوە. ئەو لیستە نیشان دەدات داواکارییەکان لە کام شارەوە دێن."
     ]
    },
@@ -187,7 +187,7 @@
     "paragraphs": [
      "ئەو بودجە ڕۆژانەیە بەکار بێنە کە گیتواس بە دینار پێشنیاری دەکات. ئەمە پێشنیارە، نەک بەڵێنی ئەنجام.",
      "یەک ژمارە بۆ هەموو دوکانێک ناگونجێت، بۆیە ئەم ڕێبەرە هیچ ژمارەیەک نادات. بڕی دروست بەندە بە پۆستەکە و بینەرەکە و ئەوەی دوکانەکە هەر ڕۆژێک دەتوانێت خەرجی بکات.",
-     "خاوەن دوکان بڕەکە دیاری دەکات و خۆی بڕیار دەدات ڕیکلامەکە بەڕێوە ببات یان نا. شیکاریی بووست لە ڕۆژێکدا بەپێی پلان سنووردارە، تا ١ لە پلانی بەخۆڕایی، ٤ لە بازرگان، ٨ لە پرۆ و ٢٠ لە ماکس (٣٩ دۆلار مانگانە). ئەم شیکاریانە بە زیرەکی دەستکرد ئەنجام دەدرێن. هەموو کارەکانی زیرەکی دەستکردی یەک شوێنی کار بڕێکی مانگانەی هاوبەش بەکار دەهێنن؛ کاتێک ئەو بڕە تەواو دەبێت، ئەو کارانە تا مانگی داهاتوو دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و ڕێساکان هەر وەڵام دەدەنەوە. پلانی بەخۆڕایی ٠ دۆلارە و هیچ سنووری کاتی نییە."
+     "خاوەن دوکان بڕەکە دیاری دەکات و خۆی بڕیار دەدات ڕیکلامەکە بەڕێوە ببات یان نا. شیکاریی بووست تایبەتمەندیی AIیە و لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو. کاتێک باڵانسەکە تەواو دەبێت، ئەو کارانە تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و ڕێساکان هەر وەڵام دەدەنەوە. پلانی بەخۆڕایی ٠ دۆلارە، سنووری کاتی نییە، و یەک جار {starter} دۆلار باڵانسی دەستپێکی تێدایە."
     ]
    },
    {
@@ -228,7 +228,7 @@
    },
    {
     "q": "ئایا دوکانێک لەسەر پلانی بەخۆڕایی دەتوانێت پێشنیاری بووست بەکار بێنێت؟",
-    "a": "بەڵێ. پلانی بەخۆڕایی ٠ دۆلارە و تا ١ شیکاریی بووست لە ڕۆژێکدا لەخۆ دەگرێت."
+    "a": "بەڵێ. پلانی بەخۆڕایی ٠ دۆلارە و یەک جار {starter} دۆلار باڵانسی دەستپێکی تێدایە، کە بۆ شیکاریی بووست بەکار دێت."
    },
    {
     "q": "گیتواس چ بودجەیەکی ڕۆژانە پێشنیار دەکات؟",
@@ -268,7 +268,7 @@
    "روّج لمنشور يجذب أصلاً تعليقات ورسائل وطلبات.",
    "يتعرّف Gituas على المدن والاهتمامات من رسائل المتجر وطلباته، وعلى مستوى المجموعات فقط؛ وتأتي الفئة العمرية من بيانات متابعي إنستغرام أو من نطاق شائع للمنصة.",
    "يقترح Gituas منصة وميزانية يومية بالدينار العراقي.",
-   "تحليلات الترويج في اليوم، بحد أقصى: المجانية ١، التاجر ٤، الاحترافية ٨، ماكس ٢٠.",
+   "تحليلات الترويج ميزة ذكاء اصطناعي تُدفع من رصيد مساحة العمل: تشمل الأساسية والاحترافية وماكس {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار شهرياً.",
    "يُشترى الإعلان من أدوات Meta نفسها، ويحتاج دفع إعلانات Meta في العراق إلى بطاقة دولية."
   ],
   "sections": [
@@ -307,7 +307,7 @@
     "paragraphs": [
      "على المنصة التي تأتي منها تعليقات المنشور ورسائله أصلاً. يسمّي الاقتراح منصة، فلا يحتاج صاحب المتجر إلى التخمين.",
      "أبقِ الردود التلقائية تعمل ما دام المنشور مروَّجاً. المنشور المروَّج يُعرض على أشخاص أكثر، فقد يجذب تعليقات أكثر، ويمكن أن يحصل كل تعليق جديد على رد عام قصير وعلى التفاصيل في رسالة خاصة عادةً خلال نحو نصف دقيقة. وتبقى قواعد Meta سارية، ومنها نافذة الـ٢٤ ساعة للرسائل الخاصة.",
-     "تأكد من أن المنشور ضمن تغطية الردود في الخطة: أحدث ٣ منشورات في الخطة المجانية، وأحدث ٢٥ منشوراً في خطة التاجر، وكل المنشورات في الخطة الاحترافية وخطة ماكس.",
+     "تأكد من أن المنشور ضمن ما تغطيه ردودك التلقائية وأن منتجاً مربوط به.",
      "تصل الطلبات في المحادثة خطوة بخطوة (الاسم والهاتف والمدينة والعنوان والمنتج والمقاس) وتُحفظ في قائمة الطلبات حسب المدينة والحالة. وتُظهر هذه القائمة من أي المدن تأتي الطلبات."
     ]
    },
@@ -316,7 +316,7 @@
     "paragraphs": [
      "استخدم الميزانية اليومية بالدينار التي يقترحها Gituas. هي اقتراح وليست وعداً بنتائج.",
      "لا يناسب رقم واحد كل المتاجر، لذلك لا يذكر هذا الدليل رقماً. يعتمد المبلغ المناسب على المنشور والجمهور وما يستطيع المتجر إنفاقه كل يوم.",
-     "صاحب المتجر هو من يحدد المبلغ ويقرر ما إذا كان سيشغّل الإعلان أصلاً. وتحليلات الترويج محدودة يومياً بحسب الخطة، بحد أقصى ١ في المجانية، و٤ في التاجر، و٨ في الاحترافية، و٢٠ في ماكس (٣٩ دولاراً شهرياً). وهذه التحليلات تعمل بالذكاء الاصطناعي، وتتشارك ميزات الذكاء الاصطناعي في مساحة العمل رصيداً شهرياً واحداً؛ وعند نفاده تتوقف حتى الشهر القادم، بينما تواصل الردود الثابتة والقواعد الإجابة. الخطة المجانية تكلفتها ٠ دولار وليس لها مدة محددة."
+     "صاحب المتجر هو من يحدد المبلغ ويقرر ما إذا كان سيشغّل الإعلان أصلاً. وتحليلات الترويج ميزة ذكاء اصطناعي تُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن. وعند نفاده تتوقف حتى الشهر القادم أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة. الخطة المجانية تكلفتها ٠ دولار، بلا مدة محددة، وفيها رصيد ابتدائي {starter} دولار مرة واحدة."
     ]
    },
    {
@@ -357,7 +357,7 @@
    },
    {
     "q": "هل يمكن لمتجر في الخطة المجانية استخدام اقتراحات الترويج؟",
-    "a": "نعم. الخطة المجانية تكلفتها ٠ دولار وتشمل حتى تحليل ترويج واحد في اليوم."
+    "a": "نعم. الخطة المجانية تكلفتها ٠ دولار وفيها رصيد ابتدائي {starter} دولار مرة واحدة يغطي تحليلات الترويج."
    },
    {
     "q": "ما الميزانية اليومية التي يوصي بها Gituas؟",

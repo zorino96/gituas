@@ -32,6 +32,11 @@ export const landingFor = (lang: SiteLang): Landing => (filled[lang] ??= fillDee
 
 export const guideSlugs = (): string[] => guides.map((g) => g.slug);
 
-export const guideFor = (lang: SiteLang, slug: string): Guide | null => guides.find((g) => g.slug === slug)?.[lang] ?? null;
+// The guides carry the same {tokens} as the landing copy, so no price or limit is typed into a sentence.
+const filledGuides: Partial<Record<SiteLang, Guide[]>> = {};
+export const guidesFor = (lang: SiteLang): Guide[] => (filledGuides[lang] ??= guides.map((g) => fillDeep(g[lang], lang)));
 
-export const guidesFor = (lang: SiteLang): Guide[] => guides.map((g) => g[lang]);
+export const guideFor = (lang: SiteLang, slug: string): Guide | null => {
+  const i = guides.findIndex((g) => g.slug === slug);
+  return i < 0 ? null : (guidesFor(lang)[i] ?? null);
+};

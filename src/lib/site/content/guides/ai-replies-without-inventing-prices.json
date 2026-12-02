@@ -10,7 +10,7 @@
    "Every number in a reply is checked against the shop's product data and the owner's instructions; a reply with any other number is dropped and handed to the owner.",
    "The owner writes how the assistant talks, including how it speaks about price.",
    "Complaints, abuse, haggling and unclear messages are handed to the owner instead of being answered.",
-   "Automatic replies are capped per day by plan: up to 100 on Free, 1,000 on Merchant and 5,000 on Pro and Max. AI-written replies are counted separately, per month.",
+   "Automatic replies from your data, templates and rules do not use AI credit. AI-written replies are paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance.",
    "The in-app assistant acts only after Confirm and cannot touch payments, plans, passwords or connected accounts."
   ],
   "sections": [
@@ -42,14 +42,14 @@
    {
     "h2": "What limits how many replies it sends?",
     "paragraphs": [
-     "The plan sets two separate limits. Automatic replies are the answers Gituas sends by itself from the shop's product data, templates and rules, and they have a daily cap. AI-written replies are the ones the AI composes in the owner's own words, and they are counted separately each month. Both are ceilings, not promised amounts. The figures are listed below.",
+     "Two things are counted separately. Automatic replies are the answers Gituas sends by itself from the shop's product data, templates and rules, and they have a daily cap. AI-written replies are the ones the AI composes in the owner's own words, and they are paid from the AI credit. Neither is a promised amount. The figures are listed below.",
      "The AI features in one Gituas account (workspace) share one monthly AI allowance. When it is used up, the AI features pause until next month, while fixed replies and rules keep answering.",
      "Meta's own rules apply in addition to the plan, including the 24-hour messaging window for DMs. Automatic replies need the shop's Facebook Page or Instagram account to be connected. Gituas does not currently reply automatically on WhatsApp, where the shop's number works as an order link."
     ],
     "bullets": [
-     "Automatic replies a day: Free up to 100, Merchant up to 1,000, Pro and Max up to 5,000.",
-     "AI-written replies a month, up to: Free 10, Merchant 400, Pro 800, Max ($39 a month) 1,500.",
-     "Posts covered: Free the newest 3 posts, Merchant the newest 25, Pro all posts."
+     "Automatic replies: fixed answers from your data, templates and rules. They have a daily cap and use no AI credit.",
+     "AI-written replies are paid from the credit: Free has a one-time starter credit of ${starter}; Basic includes ${ai:BASIC} a month, Pro ${ai:PRO} and Max ${ai:MAX}.",
+     "Plans: Basic ${usd:BASIC} a month, Pro ${usd:PRO}, Max ${usd:MAX}. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire."
     ]
    },
    {
@@ -72,7 +72,7 @@
      "The instructions say how to talk about price and include every number you want quoted, such as a delivery fee.",
      "The connected Facebook Page or Instagram account is the one you mean.",
      "You know where the \"needs you\" and \"unclear\" lists are, who will read them, and how often.",
-     "You know your plan's caps and how many posts it covers."
+     "You know your plan's AI credit and how much is left."
     ]
    },
    {
@@ -86,7 +86,7 @@
     "h2": "What is Gituas?",
     "paragraphs": [
      "Gituas (Kurdish: گیتواس) is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
-     "The Free plan costs $0 and has no time limit. More at https://gituas.com."
+     "The Free plan has no time limit and includes a one-time starter credit of ${starter}. More at https://gituas.com."
     ]
    }
   ],
@@ -127,7 +127,7 @@
    "هەموو ژمارەیەکی ناو وەڵامێک لەگەڵ زانیاری بەرهەمەکانی دوکانەکە و ڕێنماییەکانی خاوەنەکەدا دەپشکنرێت؛ ئەو وەڵامەی ژمارەیەکی دیکەی تێدابێت دەسڕدرێتەوە و دەدرێتە دەست خاوەنەکە.",
    "خاوەنەکە خۆی دەنووسێت یاریدەدەرەکە چۆن قسە بکات، لەوانەش چۆن باسی نرخ بکات.",
    "گلەیی، جنێو، نرخ شکاندن و نامە ڕوون نەبووەکان دەدرێنە دەست خاوەنەکە، نەک وەڵام بدرێنەوە.",
-   "وەڵامی خۆکار بەپێی پلان لە ڕۆژێکدا سنووردارە: تا ١٠٠ لە پلانی بەخۆڕایی، تا ١٬٠٠٠ لە پلانی بازرگان و تا ٥٬٠٠٠ لە پلانی پرۆ و ماکس. وەڵامی بە AI نووسراو بە جیا و مانگانە هەژمار دەکرێت.",
+   "وەڵامی خۆکار لە زانیاری، قاڵب و یاساکانی خۆتەوە باڵانسی AI بەکار ناهێنێت. وەڵامی بە AI نووسراو لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو.",
    "یاریدەدەری ناو ئەپەکە تەنها دوای «پەسەندکردن» کار دەکات و ناتوانێت دەستکاری پارەدان، پلان، وشەی نهێنی یان ئەکاونتە بەستراوەکان بکات."
   ],
   "sections": [
@@ -159,14 +159,14 @@
    {
     "h2": "چی ژمارەی وەڵامەکان سنووردار دەکات؟",
     "paragraphs": [
-     "پلانەکە دوو سنووری جیاواز دادەنێت. وەڵامی خۆکار ئەو وەڵامانەن کە گیتواس خۆی لە زانیاری بەرهەمەکان، قاڵب و یاساکانی دوکانەکەوە دەینێرێت، و سنوورێکی ڕۆژانەیان هەیە. وەڵامی بە AI نووسراو ئەوانەن کە AI بە وشەکانی خودی خاوەنەکە دایاندەڕێژێت، و بە جیا هەموو مانگێک هەژمار دەکرێن. هەردووکیان بەرزترین سنوورن، نەک بڕی بەڵێندراو. ژمارەکان لە خوارەوەن.",
+     "دوو شت بە جیا هەژمار دەکرێن. وەڵامی خۆکار ئەو وەڵامانەن کە گیتواس خۆی لە زانیاری بەرهەمەکان، قاڵب و یاساکانی دوکانەکەوە دەینێرێت، و سنوورێکی ڕۆژانەیان هەیە. وەڵامی بە AI نووسراو ئەوانەن کە AI بە وشەکانی خودی خاوەنەکە دایاندەڕێژێت، و لە باڵانسی AI دەدرێن. هیچیان بڕی بەڵێندراو نین. ژمارەکان لە خوارەوەن.",
      "تایبەتمەندییەکانی AI لە یەک ئەکاونتی گیتواس (workspace) هاوبەشی یەک بڕی مانگانەی AI دەکەن. کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو ڕادەوەستن، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.",
      "سەرەڕای پلانەکە، یاساکانی خودی میتا جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێری نامەناردن بۆ نامە تایبەتەکان. وەڵامی خۆکار پێویستی بە بەستنەوەی پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی دوکانەکەیە. گیتواس ئێستا وەڵامی خۆکار لە واتساپ نادات، کە لەوێ ژمارەی دوکانەکە وەک لینکی داواکاری کار دەکات."
     ],
     "bullets": [
-     "وەڵامی خۆکار لە ڕۆژێکدا: بەخۆڕایی تا ١٠٠، بازرگان تا ١٬٠٠٠، پرۆ و ماکس تا ٥٬٠٠٠.",
-     "وەڵامی بە AI نووسراو لە مانگێکدا، تا: بەخۆڕایی ١٠، بازرگان ٤٠٠، پرۆ ٨٠٠، ماکس (٣٩ دۆلار مانگانە) ١٬٥٠٠.",
-     "ئەو پۆستانەی وەڵامی خۆکار دەیانگرێتەوە: بەخۆڕایی نوێترین ٣ پۆست، بازرگان نوێترین ٢٥، پرۆ هەموو پۆستەکان."
+     "وەڵامی خۆکار: وەڵامی جێگیر لە زانیاری، قاڵب و یاساکانتەوە. سنوورێکی ڕۆژانەیان هەیە و باڵانسی AI بەکار ناهێنن.",
+     "وەڵامی بە AI نووسراو لە باڵانس دەدرێن: بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە؛ بنەڕەت مانگانە {ai:BASIC} دۆلار، پرۆ {ai:PRO} و ماکس {ai:MAX} لەخۆ دەگرن.",
+     "پلانەکان: بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} و ماکس {usd:MAX}. پاکێجی زیادکردنی باڵانس، لە {topup:MIN} بۆ {topup:MAX} دۆلار، کۆتایی نایەت."
     ]
    },
    {
@@ -189,7 +189,7 @@
      "ڕێنماییەکان دەڵێن چۆن باسی نرخ بکات و هەموو ئەو ژمارانەیان تێدایە کە دەتەوێت بگوترێن، وەک کرێی گەیاندن.",
      "پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو ئەوەیە کە مەبەستتە.",
      "دەزانیت لیستەکانی «چاوەڕێی تۆن» و «ڕوون نییە» لە کوێن، و کێ و هەر چەند جارێک دەیانخوێنێتەوە.",
-     "دەزانیت سنوورەکانی پلانەکەت چین و چەند پۆست دەگرێتەوە."
+     "دەزانیت باڵانسی AIی پلانەکەت چەندە و چەندی ماوە."
     ]
    },
    {
@@ -203,7 +203,7 @@
     "h2": "گیتواس چییە؟",
     "paragraphs": [
      "گیتواس (Gituas) بریتییە لە یاریدەدەرێکی AI بۆ ئەو دوکان و کاروبارانەی کە لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی دەداتەوە، داواکاری کۆدەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات.",
-     "پلانی بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. زانیاری زیاتر لە https://gituas.com."
+     "پلانی بەخۆڕایی سنووری کاتی نییە و یەک جار {starter} دۆلار باڵانسی دەستپێکی تێدایە. زانیاری زیاتر لە https://gituas.com."
     ]
    }
   ],
@@ -244,7 +244,7 @@
    "يُفحص كل رقم في الرد مقابل بيانات منتجات المتجر وتعليمات صاحبه؛ والرد الذي يحتوي على أي رقم آخر يُسقَط ويُحوَّل إلى صاحب المتجر.",
    "صاحب المتجر هو من يكتب كيف يتحدث المساعد، بما في ذلك طريقة الحديث عن السعر.",
    "الشكاوى والإساءة والمساومة والرسائل غير الواضحة تُسلَّم إلى صاحب المتجر ولا يُردّ عليها.",
-   "الردود التلقائية محدودة يومياً حسب الخطة: حتى ١٠٠ في الخطة المجانية و١٬٠٠٠ في خطة التاجر و٥٬٠٠٠ في الخطتين الاحترافية وماكس. أما الردود المكتوبة بالذكاء الاصطناعي فتُحسب منفصلة كل شهر.",
+   "الردود التلقائية من بياناتك وقوالبك وقواعدك لا تستهلك رصيد الذكاء الاصطناعي. أما الردود المكتوبة بالذكاء الاصطناعي فتُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن.",
    "المساعد داخل التطبيق لا ينفّذ إلا بعد «تأكيد»، ولا يستطيع المساس بالمدفوعات أو الخطط أو كلمات المرور أو الحسابات المربوطة."
   ],
   "sections": [
@@ -276,14 +276,14 @@
    {
     "h2": "ما الذي يحدّ من عدد الردود التي يرسلها؟",
     "paragraphs": [
-     "تضع الخطة حدّين منفصلين. الردود التلقائية هي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجات المتجر وقوالبه وقواعده، ولها حدّ يومي. أما الردود المكتوبة بالذكاء الاصطناعي فهي التي يصوغها الذكاء الاصطناعي بكلمات صاحب المتجر نفسه، وتُحسب منفصلة كل شهر. وكلا الحدّين سقف وليس كمية مضمونة. الأرقام مذكورة أدناه.",
+     "يُحسب أمران منفصلان. الردود التلقائية هي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجات المتجر وقوالبه وقواعده، ولها حدّ يومي. أما الردود المكتوبة بالذكاء الاصطناعي فهي التي يصوغها الذكاء الاصطناعي بكلمات صاحب المتجر نفسه، وتُدفع من رصيد الذكاء الاصطناعي. وليس أي منهما كمية مضمونة. الأرقام مذكورة أدناه.",
      "تشترك ميزات الذكاء الاصطناعي في حساب Gituas الواحد (مساحة العمل) في حصة شهرية واحدة للذكاء الاصطناعي. وعند استنفادها تتوقف ميزات الذكاء الاصطناعي مؤقتاً حتى الشهر التالي، بينما تستمر الردود الثابتة والقواعد في الإجابة.",
      "وتسري قواعد Meta إضافة إلى الخطة، ومنها نافذة المراسلة البالغة ٢٤ ساعة للرسائل الخاصة. وتحتاج الردود التلقائية إلى ربط صفحة فيسبوك أو حساب إنستغرام الخاص بالمتجر. ولا يرد Gituas حالياً تلقائياً على واتساب، حيث يعمل رقم المتجر كرابط طلب."
     ],
     "bullets": [
-     "الردود التلقائية في اليوم: المجانية حتى ١٠٠، التاجر حتى ١٬٠٠٠، الاحترافية وماكس حتى ٥٬٠٠٠.",
-     "الردود المكتوبة بالذكاء الاصطناعي في الشهر، حتى: المجانية ١٠، التاجر ٤٠٠، الاحترافية ٨٠٠، ماكس (٣٩ دولاراً شهرياً) ١٬٥٠٠.",
-     "المنشورات المشمولة: المجانية أحدث ٣ منشورات، التاجر أحدث ٢٥، الاحترافية كل المنشورات."
+     "الردود التلقائية: إجابات ثابتة من بياناتك وقوالبك وقواعدك. لها حدّ يومي ولا تستهلك رصيد الذكاء الاصطناعي.",
+     "الردود المكتوبة بالذكاء الاصطناعي تُدفع من الرصيد: للمجانية رصيد ابتدائي {starter} دولار مرة واحدة، وتشمل الأساسية {ai:BASIC} دولار شهرياً، والاحترافية {ai:PRO}، وماكس {ai:MAX}.",
+     "الخطط: الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}. باقات الشحن من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها."
     ]
    },
    {
@@ -306,7 +306,7 @@
      "التعليمات تقول كيف يتحدث عن السعر وتتضمن كل رقم تريد ذكره، مثل أجرة التوصيل.",
      "صفحة فيسبوك أو حساب إنستغرام المربوط هو الذي تقصده.",
      "تعرف أين توجد قائمتا «بانتظارك» و«غير واضحة»، ومن سيقرأهما وكم مرة.",
-     "تعرف حدود خطتك وعدد المنشورات التي تشملها."
+     "تعرف رصيد الذكاء الاصطناعي في خطتك وكم بقي منه."
     ]
    },
    {
@@ -320,7 +320,7 @@
     "h2": "ما هو Gituas؟",
     "paragraphs": [
      "Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التجارية التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، ويصنع إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
-     "تبلغ تكلفة الخطة المجانية ٠ دولار، ولا حدّ زمنياً لها. المزيد على https://gituas.com."
+     "الخطة المجانية بلا مدة محددة وفيها رصيد ابتدائي {starter} دولار مرة واحدة. المزيد على https://gituas.com."
     ]
    }
   ],

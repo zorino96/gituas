@@ -5,10 +5,10 @@
   "title": "How Gituas handles Kurdish voice notes and collects orders in chat",
   "metaTitle": "Kurdish Voice Notes and Orders in Chat | Gituas",
   "metaDescription": "How Gituas reads Kurdish voice notes, collects orders step by step in chat, keeps them by city and status, and gives a copyable courier text.",
-  "answer": "On the paid plans, Gituas (Kurdish: گیتواس) turns a buyer's Kurdish voice note, sent on Instagram or Messenger, into text with speech recognition and answers it like a typed message. It then collects the order step by step: name, phone, city, address, product or size. Orders sit in an Orders list by city and status, with a courier handoff text that can be copied.",
+  "answer": "Gituas (Kurdish: گیتواس) turns a buyer's Kurdish voice note, sent on Instagram or Messenger, into text with speech recognition and answers it like a typed message. It then collects the order step by step: name, phone, city, address, product or size. Orders sit in an Orders list by city and status, with a courier handoff text that can be copied.",
   "keyPoints": [
-   "Gituas reads Kurdish voice notes on Instagram and Messenger with speech recognition, on the paid plans.",
-   "Voice notes read per day, up to: Merchant 4, Pro 8, Max 12; Free none.",
+   "Gituas reads Kurdish voice notes on Instagram and Messenger with speech recognition, paid from the AI credit.",
+   "Voice-note reading is an AI feature, paid from the AI credit. Free has a one-time starter credit of ${starter}.",
    "Order details collected in chat: name, phone, city, address, product or size.",
    "Orders are kept by city and status; unclear voice notes are flagged for the owner."
   ],
@@ -30,17 +30,17 @@
     ]
    },
    {
-    "h2": "How many voice notes does each plan read?",
+    "h2": "How are voice notes paid for?",
     "paragraphs": [
-     "Merchant reads up to 4 voice notes a day, Pro up to 8 and Max up to 12; the Free plan reads none. The limit is per day and depends on the plan.",
+     "Reading a voice note is an AI feature, so it is paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance. Basic includes ${ai:BASIC} a month, Pro ${ai:PRO} and Max ${ai:MAX}; Free has a one-time starter credit of ${starter}.",
      "Voice-note reading shares one monthly AI allowance with the other AI features of the workspace. When the allowance is used up, AI features pause until next month, while fixed replies and rules keep answering.",
-     "A shop is one connected Facebook Page or Instagram account, and a plan is bought per shop per month. A paid plan that is not renewed falls back to Free."
+     "Accounts per platform: {cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max. A paid plan that is not renewed falls back to Free."
     ],
     "bullets": [
-     "Free, $0: no voice-note reading, and no time limit on the plan.",
-     "Merchant, $10 a month: up to 4 voice notes a day.",
-     "Pro, $16 a month: up to 8 a day.",
-     "Max, $39 a month: up to 12 a day."
+     "Free, $0: no time limit and a one-time starter credit of ${starter}.",
+     "Basic, ${usd:BASIC} a month: ${ai:BASIC} of AI credit a month.",
+     "Pro, ${usd:PRO} a month: ${ai:PRO} of AI credit a month, and MCP Unlimited included.",
+     "Max, ${usd:MAX} a month: ${ai:MAX} of AI credit a month, and MCP Unlimited included."
     ]
    },
    {
@@ -54,7 +54,7 @@
    {
     "h2": "How does Gituas collect an order in chat?",
     "paragraphs": [
-     "Gituas collects the order step by step inside the conversation. The product comes from the shop's own product data, which the owner links to a post with its name, photos, prices and sizes. A buyer who answers by voice note is read the same way, within the plan's daily limit.",
+     "Gituas collects the order step by step inside the conversation. The product comes from the shop's own product data, which the owner links to a post with its name, photos, prices and sizes. A buyer who answers by voice note is read the same way, within the AI credit.",
      "Each answer moves the order one step forward until all five details are in. The five details:"
     ],
     "bullets": [
@@ -111,11 +111,11 @@
   "faq": [
    {
     "q": "Can Gituas understand Kurdish voice notes?",
-    "a": "Yes, on the paid plans, on Instagram and Messenger, with speech recognition. It may mishear, and unclear voice notes are flagged for the owner. The audio is sent to a speech-recognition service and only the text is kept."
+    "a": "Yes, on Instagram and Messenger, with speech recognition. It may mishear, and unclear voice notes are flagged for the owner. The audio is sent to a speech-recognition service and only the text is kept."
    },
    {
-    "q": "How many voice notes can Gituas read a day?",
-    "a": "Merchant reads up to 4 a day, Pro up to 8 and Max up to 12. The Free plan reads none. These counts are ceilings: voice-note reading shares the workspace's monthly AI allowance with the other AI features, and when it is used up, AI features pause until next month."
+    "q": "What limits voice-note reading?",
+    "a": "The AI credit. Voice-note reading shares the workspace's AI credit with the other AI features, and when it is used up, AI features pause until next month or until you top up."
    },
    {
     "q": "Does Gituas collect orders for cash on delivery?",
@@ -140,8 +140,8 @@
     "text": "Describe your tone and how to speak about price, in your own words."
    },
    {
-    "name": "Choose a plan that reads voice notes",
-    "text": "Merchant reads up to 4 a day, Pro up to 8, Max up to 12. Free reads none."
+    "name": "Make sure there is AI credit",
+    "text": "Voice-note reading is paid from the AI credit. Free has a one-time starter credit of ${starter}; Basic, Pro and Max include ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} a month."
    },
    {
     "name": "Check orders and copy the courier text",
@@ -154,10 +154,10 @@
   "title": "گیتواس چۆن مامەڵە لەگەڵ نامەی دەنگیی کوردی دەکات و داواکاری لە چاتدا وەردەگرێت",
   "metaTitle": "نامەی دەنگیی کوردی و داواکاری لە چاتدا | گیتواس",
   "metaDescription": "گیتواس نامەی دەنگیی کوردی دەخوێنێتەوە، لە چاتدا هەنگاو بە هەنگاو داواکاری کۆدەکاتەوە، بەپێی شار و دۆخ دەیپارێزێت و دەقی گەیەنەر دەدات کە کۆپی دەکرێت.",
-  "answer": "لە پلانە بە پارەکاندا، گیتواس (Gituas) نامەی دەنگیی کوردیی کڕیار، کە لە ئینستاگرام یان مەسێنجەر دێت، بە ناسینەوەی دەنگ دەکات بە دەق و وەک نامەیەکی نووسراو وەڵامی دەداتەوە. دواتر داواکارییەکە هەنگاو بە هەنگاو کۆدەکاتەوە: ناو، ژمارەی تەلەفۆن، شار، ناونیشان، کاڵا یان قیاس. داواکارییەکان لە لیستی داواکارییەکان بەپێی شار و دۆخ دەمێننەوە، لەگەڵ دەقێکی ڕادەستکردن بە گەیەنەر کە دەکرێت کۆپی بکرێت.",
+  "answer": "گیتواس (Gituas) نامەی دەنگیی کوردیی کڕیار، کە لە ئینستاگرام یان مەسێنجەر دێت، بە ناسینەوەی دەنگ دەکات بە دەق و وەک نامەیەکی نووسراو وەڵامی دەداتەوە. دواتر داواکارییەکە هەنگاو بە هەنگاو کۆدەکاتەوە: ناو، ژمارەی تەلەفۆن، شار، ناونیشان، کاڵا یان قیاس. داواکارییەکان لە لیستی داواکارییەکان بەپێی شار و دۆخ دەمێننەوە، لەگەڵ دەقێکی ڕادەستکردن بە گەیەنەر کە دەکرێت کۆپی بکرێت.",
   "keyPoints": [
-   "لە پلانە بە پارەکاندا گیتواس نامەی دەنگیی کوردی لە ئینستاگرام و مەسێنجەر بە ناسینەوەی دەنگ دەخوێنێتەوە.",
-   "ژمارەی نامەی دەنگی کە ڕۆژانە دەخوێنرێتەوە، تا: بازرگان ٤، پرۆ ٨، ماکس ١٢؛ پلانی بەخۆڕایی: هیچ.",
+   "گیتواس نامەی دەنگیی کوردی لە ئینستاگرام و مەسێنجەر بە ناسینەوەی دەنگ دەخوێنێتەوە، و لە باڵانسی AI دەدرێت.",
+   "خوێندنەوەی نامەی دەنگی تایبەتمەندیی AIیە و لە باڵانسی AI دەدرێت. پلانی بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
    "زانیارییەکانی داواکاری کە لە چاتدا کۆدەکرێنەوە: ناو، ژمارەی تەلەفۆن، شار، ناونیشان، کاڵا یان قیاس.",
    "داواکارییەکان بەپێی شار و دۆخ دەپارێزرێن؛ نامە دەنگییە نادیارەکان بۆ خاوەنی دوکان نیشانە دەکرێن."
   ],
@@ -179,17 +179,17 @@
     ]
    },
    {
-    "h2": "هەر پلانێک چەند نامەی دەنگی دەخوێنێتەوە؟",
+    "h2": "نامەی دەنگی چۆن پارەی بۆ دەدرێت؟",
     "paragraphs": [
-     "بازرگان ڕۆژانە تا ٤ نامەی دەنگی دەخوێنێتەوە، پرۆ تا ٨ و ماکس تا ١٢؛ پلانی بەخۆڕایی هیچ ناخوێنێتەوە. سنوورەکە ڕۆژانەیە و بەپێی پلان دەگۆڕێت.",
+     "خوێندنەوەی نامەی دەنگی تایبەتمەندیی AIیە، بۆیە لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو. بنەڕەت مانگانە {ai:BASIC} دۆلار، پرۆ {ai:PRO} و ماکس {ai:MAX} لەخۆ دەگرن؛ پلانی بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
      "خوێندنەوەی نامەی دەنگی لەگەڵ تایبەتمەندییەکانی تری AIی شوێنی کار یەک بڕی مانگانەی AI بەکار دێنێت. کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو دەوەستن، و وەڵامە جێگیرەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە.",
-     "دوکان بریتییە لە یەک پەڕەی فەیسبووکی بەستراو یان یەک ئەکاونتی ئینستاگرام، و پلان بۆ هەر دوکانێک مانگانە دەکڕدرێت. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە سەر پلانی بەخۆڕایی."
+     "ئەکاونت بۆ هەر پلاتفۆرمێک: {cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە سەر پلانی بەخۆڕایی."
     ],
     "bullets": [
-     "بەخۆڕایی، ٠ دۆلار: نامەی دەنگی ناخوێنرێتەوە، و پلانەکە سنووری کاتی نییە.",
-     "بازرگان، ١٠ دۆلار مانگانە: تا ٤ نامەی دەنگی لە ڕۆژێکدا.",
-     "پرۆ، ١٦ دۆلار مانگانە: تا ٨ لە ڕۆژێکدا.",
-     "ماکس، ٣٩ دۆلار مانگانە: تا ١٢ لە ڕۆژێکدا."
+     "بەخۆڕایی، ٠ دۆلار: سنووری کاتی نییە و یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
+     "بنەڕەت، {usd:BASIC} دۆلار مانگانە: {ai:BASIC} دۆلار باڵانسی AI لە مانگێکدا.",
+     "پرۆ، {usd:PRO} دۆلار مانگانە: {ai:PRO} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە.",
+     "ماکس، {usd:MAX} دۆلار مانگانە: {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە."
     ]
    },
    {
@@ -203,7 +203,7 @@
    {
     "h2": "گیتواس چۆن داواکاری لە چاتدا کۆدەکاتەوە؟",
     "paragraphs": [
-     "گیتواس داواکارییەکە هەنگاو بە هەنگاو لەناو گفتوگۆکەدا کۆدەکاتەوە. کاڵاکە لە زانیاری کاڵای خودی دوکانەکەوە دێت، کە خاوەنی دوکان بە پۆستێکەوە دەیبەستێتەوە لەگەڵ ناو، وێنە، نرخ و قیاسەکانی. ئەگەر کڕیار بە نامەی دەنگی وەڵام بداتەوە، نامەکەی بە هەمان شێوە دەخوێنرێتەوە، لە چوارچێوەی سنووری ڕۆژانەی پلانەکەدا.",
+     "گیتواس داواکارییەکە هەنگاو بە هەنگاو لەناو گفتوگۆکەدا کۆدەکاتەوە. کاڵاکە لە زانیاری کاڵای خودی دوکانەکەوە دێت، کە خاوەنی دوکان بە پۆستێکەوە دەیبەستێتەوە لەگەڵ ناو، وێنە، نرخ و قیاسەکانی. ئەگەر کڕیار بە نامەی دەنگی وەڵام بداتەوە، نامەکەی بە هەمان شێوە دەخوێنرێتەوە، لە چوارچێوەی باڵانسی AIدا.",
      "هەر وەڵامێک داواکارییەکە هەنگاوێک بەرەو پێش دەبات، تا هەموو پێنج زانیارییەکە تەواو بن. پێنج زانیارییەکە:"
     ],
     "bullets": [
@@ -260,11 +260,11 @@
   "faq": [
    {
     "q": "ئایا گیتواس نامەی دەنگیی کوردی تێدەگات؟",
-    "a": "بەڵێ، لە پلانە بە پارەکاندا و لە ئینستاگرام و مەسێنجەر، بە ناسینەوەی دەنگ. ڕەنگە هەڵە ببیستێت، و نامە دەنگییە نادیارەکان بۆ خاوەنی دوکان نیشانە دەکرێن. دەنگەکە بۆ خزمەتگوزارییەکی ناسینەوەی دەنگ دەنێردرێت و تەنها دەقەکە دەپارێزرێت."
+    "a": "بەڵێ، لە ئینستاگرام و مەسێنجەر، بە ناسینەوەی دەنگ. ڕەنگە هەڵە ببیستێت، و نامە دەنگییە نادیارەکان بۆ خاوەنی دوکان نیشانە دەکرێن. دەنگەکە بۆ خزمەتگوزارییەکی ناسینەوەی دەنگ دەنێردرێت و تەنها دەقەکە دەپارێزرێت."
    },
    {
-    "q": "گیتواس ڕۆژانە چەند نامەی دەنگی دەخوێنێتەوە؟",
-    "a": "بازرگان ڕۆژانە تا ٤، پرۆ تا ٨ و ماکس تا ١٢. پلانی بەخۆڕایی هیچ ناخوێنێتەوە. ئەم ژمارانە سنوورن: خوێندنەوەی نامەی دەنگی لەگەڵ تایبەتمەندییەکانی تری AI یەک بڕی مانگانەی AI بەکار دێنێت، و کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو دەوەستن."
+    "q": "چی خوێندنەوەی نامەی دەنگی سنووردار دەکات؟",
+    "a": "باڵانسی AI. خوێندنەوەی نامەی دەنگی لەگەڵ تایبەتمەندییەکانی تری AI یەک باڵانس بەکار دێنێت، و کاتێک تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن."
    },
    {
     "q": "ئایا گیتواس داواکاری بۆ پارەدان لە کاتی گەیاندن کۆدەکاتەوە؟",
@@ -289,8 +289,8 @@
     "text": "بە وشەی خۆت شێوازی قسەکردن و چۆنیەتی باسکردنی نرخ ڕوون بکەرەوە."
    },
    {
-    "name": "پلانێک هەڵبژێرە کە نامەی دەنگی دەخوێنێتەوە",
-    "text": "بازرگان ڕۆژانە تا ٤ دەخوێنێتەوە، پرۆ تا ٨، ماکس تا ١٢. پلانی بەخۆڕایی هیچ ناخوێنێتەوە."
+    "name": "دڵنیابە باڵانسی AI هەیە",
+    "text": "خوێندنەوەی نامەی دەنگی لە باڵانسی AI دەدرێت. پلانی بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە؛ بنەڕەت، پرۆ و ماکس مانگانە {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار لەخۆ دەگرن."
    },
    {
     "name": "داواکارییەکان بپشکنە و دەقی گەیەنەر کۆپی بکە",
@@ -303,10 +303,10 @@
   "title": "كيف يتعامل Gituas مع الرسائل الصوتية الكردية ويجمع الطلبات داخل المحادثة",
   "metaTitle": "الرسائل الصوتية الكردية والطلبات في المحادثة | Gituas",
   "metaDescription": "كيف يقرأ Gituas الرسائل الصوتية الكردية، ويجمع الطلبات خطوة بخطوة، ويرتبها حسب المدينة والحالة، ويوفّر نص تسليم للمندوب قابلاً للنسخ.",
-  "answer": "في الخطط المدفوعة، يحوّل Gituas الرسالة الصوتية الكردية التي يرسلها المشتري على إنستغرام (Instagram) أو ماسنجر (Messenger) إلى نص بالتعرّف على الكلام، ثم يردّ عليها كما يردّ على الرسالة المكتوبة. بعد ذلك يجمع الطلب خطوة بخطوة: الاسم، رقم الهاتف، المدينة، العنوان، المنتج أو القياس. تُحفظ الطلبات في قائمة الطلبات حسب المدينة والحالة، مع نص تسليم لمندوب التوصيل يمكن نسخه.",
+  "answer": "يحوّل Gituas الرسالة الصوتية الكردية التي يرسلها المشتري على إنستغرام (Instagram) أو ماسنجر (Messenger) إلى نص بالتعرّف على الكلام، ثم يردّ عليها كما يردّ على الرسالة المكتوبة. بعد ذلك يجمع الطلب خطوة بخطوة: الاسم، رقم الهاتف، المدينة، العنوان، المنتج أو القياس. تُحفظ الطلبات في قائمة الطلبات حسب المدينة والحالة، مع نص تسليم لمندوب التوصيل يمكن نسخه.",
   "keyPoints": [
-   "يقرأ Gituas الرسائل الصوتية الكردية على إنستغرام وماسنجر بالتعرّف على الكلام، في الخطط المدفوعة.",
-   "عدد الرسائل الصوتية المقروءة يومياً، حتى: التاجر ٤، الاحترافية ٨، ماكس ١٢؛ والخطة المجانية لا تقرأ أيّاً منها.",
+   "يقرأ Gituas الرسائل الصوتية الكردية على إنستغرام وماسنجر بالتعرّف على الكلام، ويُدفع ذلك من رصيد الذكاء الاصطناعي.",
+   "قراءة الرسائل الصوتية ميزة ذكاء اصطناعي تُدفع من رصيد الذكاء الاصطناعي. وللمجانية رصيد ابتدائي {starter} دولار مرة واحدة.",
    "تفاصيل الطلب التي تُجمع في المحادثة: الاسم، رقم الهاتف، المدينة، العنوان، المنتج أو القياس.",
    "تُحفظ الطلبات حسب المدينة والحالة، وتُعلَّم الرسائل الصوتية غير الواضحة لمراجعة صاحب المتجر."
   ],
@@ -328,17 +328,17 @@
     ]
    },
    {
-    "h2": "كم رسالة صوتية تقرأ كل خطة؟",
+    "h2": "كيف تُدفع قراءة الرسائل الصوتية؟",
     "paragraphs": [
-     "تقرأ خطة التاجر حتى ٤ رسائل صوتية يومياً، والخطة الاحترافية حتى ٨، وخطة ماكس حتى ١٢؛ أما الخطة المجانية فلا تقرأ أيّاً منها. الحدّ يومي ويختلف بحسب الخطة.",
+     "قراءة الرسالة الصوتية ميزة ذكاء اصطناعي، فتُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن. تشمل الأساسية {ai:BASIC} دولار شهرياً، والاحترافية {ai:PRO}، وماكس {ai:MAX}؛ وللمجانية رصيد ابتدائي {starter} دولار مرة واحدة.",
      "تتشارك قراءة الرسائل الصوتية مع ميزات الذكاء الاصطناعي الأخرى في مساحة العمل حصة شهرية واحدة من الذكاء الاصطناعي. وعند استهلاك هذه الحصة تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي، بينما تواصل الردود الثابتة والقواعد الإجابة.",
-     "المتجر هو صفحة فيسبوك (Facebook) واحدة متصلة أو حساب إنستغرام واحد، وتُشترى الخطة لكل متجر شهرياً. والخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية."
+     "الحسابات لكل منصة: {cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
     ],
     "bullets": [
-     "المجانية، ٠ دولار: لا قراءة للرسائل الصوتية، ولا مدّة زمنية تنتهي بها الخطة.",
-     "التاجر، ١٠ دولارات شهرياً: حتى ٤ رسائل صوتية يومياً.",
-     "الاحترافية، ١٦ دولاراً شهرياً: حتى ٨ رسائل يومياً.",
-     "ماكس، ٣٩ دولاراً شهرياً: حتى ١٢ رسالة يومياً."
+     "المجانية، ٠ دولار: بلا مدة محددة ورصيد ابتدائي {starter} دولار مرة واحدة.",
+     "الأساسية، {usd:BASIC} دولار شهرياً: رصيد ذكاء اصطناعي {ai:BASIC} دولار في الشهر.",
+     "الاحترافية، {usd:PRO} دولار شهرياً: رصيد {ai:PRO} دولار في الشهر، مع MCP غير محدود.",
+     "ماكس، {usd:MAX} دولار شهرياً: رصيد {ai:MAX} دولار في الشهر، مع MCP غير محدود."
     ]
    },
    {
@@ -352,7 +352,7 @@
    {
     "h2": "كيف يجمع Gituas الطلب داخل المحادثة؟",
     "paragraphs": [
-     "يجمع Gituas الطلب خطوة بخطوة داخل المحادثة. يأتي المنتج من بيانات منتجات المتجر نفسه، التي يربطها صاحب المتجر بمنشور مع اسمه وصوره وأسعاره وقياساته. وإذا أجاب المشتري برسالة صوتية فتُقرأ بالطريقة نفسها، ضمن الحدّ اليومي للخطة.",
+     "يجمع Gituas الطلب خطوة بخطوة داخل المحادثة. يأتي المنتج من بيانات منتجات المتجر نفسه، التي يربطها صاحب المتجر بمنشور مع اسمه وصوره وأسعاره وقياساته. وإذا أجاب المشتري برسالة صوتية فتُقرأ بالطريقة نفسها، ضمن رصيد الذكاء الاصطناعي.",
      "كل إجابة تنقل الطلب خطوة إلى الأمام حتى تكتمل التفاصيل الخمس. التفاصيل الخمس:"
     ],
     "bullets": [
@@ -409,11 +409,11 @@
   "faq": [
    {
     "q": "هل يفهم Gituas الرسائل الصوتية الكردية؟",
-    "a": "نعم، في الخطط المدفوعة وعلى إنستغرام وماسنجر، بالتعرّف على الكلام. وقد يخطئ في السماع، وتُعلَّم الرسائل الصوتية غير الواضحة لمراجعة صاحب المتجر. يُرسَل الصوت إلى خدمة للتعرّف على الكلام ولا يُحتفظ إلا بالنص."
+    "a": "نعم، على إنستغرام وماسنجر، بالتعرّف على الكلام. وقد يخطئ في السماع، وتُعلَّم الرسائل الصوتية غير الواضحة لمراجعة صاحب المتجر. يُرسَل الصوت إلى خدمة للتعرّف على الكلام ولا يُحتفظ إلا بالنص."
    },
    {
-    "q": "كم رسالة صوتية يقرأ Gituas في اليوم؟",
-    "a": "تقرأ خطة التاجر حتى ٤ يومياً، والخطة الاحترافية حتى ٨، وخطة ماكس حتى ١٢. أما الخطة المجانية فلا تقرأ أيّاً منها. هذه الأعداد حدود قصوى: تتشارك قراءة الرسائل الصوتية مع ميزات الذكاء الاصطناعي الأخرى حصة شهرية واحدة، وعند استهلاكها تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي."
+    "q": "ما الذي يحدّ قراءة الرسائل الصوتية؟",
+    "a": "رصيد الذكاء الاصطناعي. تتشارك قراءة الرسائل الصوتية رصيد مساحة العمل مع ميزات الذكاء الاصطناعي الأخرى، وعند نفاده تتوقف حتى الشهر التالي أو حتى تشحن رصيدك."
    },
    {
     "q": "هل يجمع Gituas الطلبات للدفع عند الاستلام؟",
@@ -438,8 +438,8 @@
     "text": "صِف أسلوبك وكيفية الحديث عن السعر، بكلماتك أنت."
    },
    {
-    "name": "اختر خطة تقرأ الرسائل الصوتية",
-    "text": "تقرأ خطة التاجر حتى ٤ يومياً، والخطة الاحترافية حتى ٨، وخطة ماكس حتى ١٢. والخطة المجانية لا تقرأ أيّاً منها."
+    "name": "تأكد من وجود رصيد ذكاء اصطناعي",
+    "text": "تُدفع قراءة الرسائل الصوتية من رصيد الذكاء الاصطناعي. للمجانية رصيد ابتدائي {starter} دولار مرة واحدة؛ وتشمل الأساسية والاحترافية وماكس {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار شهرياً."
    },
    {
     "name": "راجع الطلبات وانسخ نص التسليم",

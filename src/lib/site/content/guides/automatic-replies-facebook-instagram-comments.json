@@ -5,12 +5,12 @@
   "title": "How to reply automatically to Facebook and Instagram comments in Kurdish and Arabic",
   "metaTitle": "Automatic Facebook and Instagram Comment Replies in Kurdish",
   "metaDescription": "How to reply to 'how much?' comments on Facebook and Instagram in Kurdish and Arabic, with a public reply, a private price message and set-up steps.",
-  "answer": "Gituas (Kurdish: گیتواس) replies to Facebook and Instagram comments automatically, in Kurdish (Sorani) and Arabic. A comment such as «نرخی چەندە؟» (“how much?”) gets a short public reply, and the price and details reach the buyer privately in a direct message, usually within about half a minute. You link a product with its prices to a post once; the Free plan covers the newest 3 posts.",
+  "answer": "Gituas (Kurdish: گیتواس) replies to Facebook and Instagram comments automatically, in Kurdish (Sorani) and Arabic. A comment such as «نرخی چەندە؟» (“how much?”) gets a short public reply, and the price and details reach the buyer privately in a direct message, usually within about half a minute. You link a product with its prices to a post once.",
   "keyPoints": [
    "A «نرخی چەندە؟» comment gets a public reply plus a private price message, usually within about half a minute.",
    "Replies use the product linked to the post; every number in a reply is checked against your product data and instructions.",
    "Complaints, haggling, abuse and unclear messages go to the owner.",
-   "Free plan: $0, newest 3 posts, up to 100 automatic replies a day."
+   "Free plan: $0, no time limit, with a one-time starter credit of ${starter} for AI-written replies."
   ],
   "sections": [
    {
@@ -47,7 +47,7 @@
     "paragraphs": [
      "You link a product to the post it is advertised in, so the reply knows what the comment is about. The product holds a name, photos, prices and sizes.",
      "When someone comments under that post, the reply takes its numbers from that product and from your instructions. A reply with a number found in neither is dropped and handed to you.",
-     "On the Free plan only the newest 3 posts get automatic replies, so link a product to a recent post."
+     "Link a product to a recent post, so the comments on it get an answer."
     ]
    },
    {
@@ -74,7 +74,7 @@
     "h2": "How do you set it up in Gituas?",
     "paragraphs": [
      "Setup takes four steps: connect the shop, add the product with its prices, link the product to a post and switch on automatic replies. Have your prices and product photos ready first.",
-     "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A shop in Gituas is one connected Facebook Page or Instagram account, and a plan is bought per shop per month."
+     "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A workspace connects up to {cap:FREE} accounts per platform on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
     ]
    },
    {
@@ -92,9 +92,9 @@
    {
     "h2": "What does the Free plan cover?",
     "paragraphs": [
-     "The Free plan costs $0 and has no time limit. It covers automatic replies, the answers Gituas sends by itself from your product data, templates and rules: on the newest 3 posts, up to 100 a day. AI-written replies, the ones the AI composes in your own words, are counted separately: up to 10 a month on Free. It also includes up to 1 Boost analysis a day.",
-     "It has no AI video ads, no AI pictures and no voice-note reading. The AI features of a workspace share one monthly AI allowance, so the AI counts are ceilings: when the allowance is used up, AI features pause until next month, while fixed replies and rules keep answering.",
-     "Merchant, at $10 per shop per month, extends replies to the newest 25 posts and up to 1,000 a day, with up to 400 AI-written replies a month. Pro, at $16, covers all posts and up to 5,000 a day, with up to 800 AI-written replies a month. A paid plan that is not renewed falls back to Free. Plans are priced in US dollars; you pay in Iraqi dinar through Wayl with FIB, ZainCash, QiCard, FastPay or card, and checkout shows the exact dinar amount."
+     "The Free plan costs $0, has no time limit and includes a one-time starter credit of ${starter}. It covers automatic replies, the answers Gituas sends by itself from your product data, templates and rules, which use no AI credit. AI-written replies, the ones the AI composes in your own words, are paid from the credit.",
+     "AI video ads, AI pictures and voice-note reading are AI features too, and are paid from the same credit. When the credit is used up, AI features pause until next month or until you top up, while fixed replies and rules keep answering.",
+     "Basic costs ${usd:BASIC} a month with ${ai:BASIC} of AI credit, Pro ${usd:PRO} with ${ai:PRO} and Max ${usd:MAX} with ${ai:MAX}. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. A paid plan that is not renewed falls back to Free. Plans are priced in US dollars; you pay in Iraqi dinar through Wayl with FIB, ZainCash, QiCard, FastPay or card, and checkout shows the exact dinar amount."
     ]
    }
   ],
@@ -140,12 +140,12 @@
   "title": "چۆن وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام بە شێوەی خۆکار بدەیتەوە، بە کوردی و عەرەبی",
   "metaTitle": "وەڵامی خۆکار بۆ کۆمێنتەکانی فەیسبووک و ئینستاگرام بە کوردی",
   "metaDescription": "چۆن وەڵامی کۆمێنتی «نرخی چەندە؟» لەسەر فەیسبووک و ئینستاگرام بە کوردی و عەرەبی بدەیتەوە: وەڵامی گشتی، نرخ بە نامەی تایبەت و هەنگاوەکانی ڕێکخستن.",
-  "answer": "گیتواس (Gituas) بە شێوەی خۆکار وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام دەداتەوە، بە کوردی (سۆرانی) و عەرەبی. بۆ کۆمێنتێکی وەک «نرخی چەندە؟» وەڵامێکی گشتیی کورت دەنووسرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت بۆ کڕیار دەنێردرێن. تۆ تەنها یەک جار بەرهەمێک لەگەڵ نرخەکانی بە پۆستێکەوە دەبەستیتەوە؛ پلانی بەخۆڕایی نوێترین ٣ پۆست دەگرێتەوە.",
+  "answer": "گیتواس (Gituas) بە شێوەی خۆکار وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام دەداتەوە، بە کوردی (سۆرانی) و عەرەبی. بۆ کۆمێنتێکی وەک «نرخی چەندە؟» وەڵامێکی گشتیی کورت دەنووسرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت بۆ کڕیار دەنێردرێن. تۆ تەنها یەک جار بەرهەمێک لەگەڵ نرخەکانی بە پۆستێکەوە دەبەستیتەوە.",
   "keyPoints": [
    "بۆ کۆمێنتی «نرخی چەندە؟»، بە زۆری لە ماوەی نیو خولەکێکدا وەڵامێکی گشتی دەنووسرێت و نرخیش بە نامەی تایبەت دەنێردرێت.",
    "وەڵامەکان ئەو بەرهەمە بەکار دەهێنن کە بە پۆستەکەوە بەستراوە؛ هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاریی بەرهەم و ڕێنماییەکانتدا دەپشکنرێت.",
    "سکاڵا، چەنەبازی لەسەر نرخ، جنێو و نامە ناڕوونەکان دەدرێنە دەست خاوەنەکە.",
-   "پلانی بەخۆڕایی: ٠ دۆلار، نوێترین ٣ پۆست، تا ١٠٠ وەڵامی خۆکار لە ڕۆژێکدا."
+   "پلانی بەخۆڕایی: ٠ دۆلار، بێ سنووری کات، لەگەڵ یەک جار {starter} دۆلار باڵانس بۆ وەڵامی بە AI نووسراو."
   ],
   "sections": [
    {
@@ -182,7 +182,7 @@
     "paragraphs": [
      "بەرهەمێک دەبەستیتەوە بەو پۆستەی کە ڕیکلامی بۆ دەکات، بۆ ئەوەی وەڵامەکە بزانێت کۆمێنتەکە دەربارەی چییە. بەرهەمەکە ناو، وێنە، نرخ و قیاسەکانی تێدایە.",
      "کاتێک کەسێک لە ژێر ئەو پۆستە کۆمێنت دەنووسێت، وەڵامەکە ژمارەکانی لەو بەرهەمە و لە ڕێنماییەکانی تۆ وەردەگرێت. ئەو وەڵامەی ژمارەیەکی تێدایە کە لە هیچیاندا نییە دەسڕدرێتەوە و دەدرێتە دەست تۆ.",
-     "لە پلانی بەخۆڕایی تەنها نوێترین ٣ پۆست وەڵامی خۆکاریان هەیە، بۆیە بەرهەمەکە بە پۆستێکی نوێوە ببەستەرەوە."
+     "بەرهەمەکە بە پۆستێکی نوێوە ببەستەرەوە، بۆ ئەوەی کۆمێنتەکانی وەڵام بدرێنەوە."
     ]
    },
    {
@@ -209,7 +209,7 @@
     "h2": "چۆن لە گیتواس ڕێکی دەخەیت؟",
     "paragraphs": [
      "ڕێکخستنەکە چوار هەنگاوە: دوکانەکە ببەستەرەوە، بەرهەمەکە لەگەڵ نرخەکانی زیاد بکە، بەرهەمەکە بە پۆستێکەوە ببەستەرەوە، و وەڵامی خۆکار بکەرەوە. با پێشتر نرخەکان و وێنەی بەرهەمەکانت ئامادە بن.",
-     "گیتواس یاریدەدەرێکی ژیریی دەستکردە (AI) بۆ ئەو دوکان و بزنسانەی لە کوردستان و عێراق لەسەر فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی دەداتەوە، داواکاری کۆ دەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات. دوکان لە گیتواس بریتییە لە یەک پەیجی فەیسبووک یان یەک ئەکاونتی ئینستاگرامی بەستراو، و پلان بۆ هەر دوکانێک مانگانە دەکڕدرێت."
+     "گیتواس یاریدەدەرێکی ژیریی دەستکردە (AI) بۆ ئەو دوکان و بزنسانەی لە کوردستان و عێراق لەسەر فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی دەداتەوە، داواکاری کۆ دەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات. هەر شوێنی کارێک بۆ هەر پلاتفۆرمێک دەتوانێت تا {cap:FREE} ئەکاونت ببەستێتەوە لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
     ]
    },
    {
@@ -227,9 +227,9 @@
    {
     "h2": "پلانی بەخۆڕایی چی دەگرێتەوە؟",
     "paragraphs": [
-     "پلانی بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. وەڵامی خۆکار، واتە ئەو وەڵامانەی گیتواس خۆی لە زانیاریی بەرهەم، قاڵب و یاساکانی تۆوە دەینێرێت، بۆ نوێترین ٣ پۆست دەگرێتەوە، تا ١٠٠ وەڵام لە ڕۆژێکدا. وەڵامی بە AI نووسراو، واتە ئەوەی AI بە وشەکانی خۆت دەینووسێت، بە جیا دەژمێردرێت: تا ١٠ وەڵام لە مانگێکدا. هەروەها تا ١ شیکاریی بووست لە ڕۆژێکدا.",
-     "ڤیدیۆی ڕیکلامی AI، وێنەی AI و خوێندنەوەی نامەی دەنگی تێدا نییە. تایبەتمەندییەکانی AIـی هەر شوێنی کارێک یەک بڕی مانگانەی AI بەکار دەهێنن، بۆیە ژمارەکانی AI بەرزترین سنوورن: کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو دەوەستن، و وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن لە وەڵامدانەوە.",
-     "پلانی بازرگان، بە ١٠ دۆلار مانگانە بۆ هەر دوکانێک، وەڵامەکان بۆ نوێترین ٢٥ پۆست و تا ١٬٠٠٠ وەڵام لە ڕۆژێکدا فراوان دەکات، لەگەڵ تا ٤٠٠ وەڵامی بە AI نووسراو لە مانگێکدا. پلانی پرۆ، بە ١٦ دۆلار، هەموو پۆستەکان دەگرێتەوە، لەگەڵ تا ٥٬٠٠٠ وەڵام لە ڕۆژێکدا و تا ٨٠٠ وەڵامی بە AI نووسراو لە مانگێکدا. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە بۆ پلانی بەخۆڕایی. نرخی پلانەکان بە دۆلاری ئەمریکییە؛ بە دیناری عێراقی لە ڕێگەی Wayl پارە دەدەیت، بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی وردی دینارەکە لە کاتی پارەدان پیشان دەدرێت."
+     "پلانی بەخۆڕایی ٠ دۆلارە، سنووری کاتی نییە، و یەک جار {starter} دۆلار باڵانسی دەستپێکی تێدایە. وەڵامی خۆکار دەگرێتەوە، واتە ئەو وەڵامانەی گیتواس خۆی لە زانیاریی بەرهەم، قاڵب و یاساکانی تۆوە دەینێرێت، و باڵانسی AI بەکار ناهێنن. وەڵامی بە AI نووسراو، واتە ئەوەی AI بە وشەکانی خۆت دەینووسێت، لە باڵانس دەدرێت.",
+     "ڤیدیۆی ڕیکلامی AI، وێنەی AI و خوێندنەوەی نامەی دەنگیش تایبەتمەندیی AIن و لە هەمان باڵانس دەدرێن. کاتێک باڵانسەکە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، و وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن لە وەڵامدانەوە.",
+     "بنەڕەت مانگانە {usd:BASIC} دۆلارە و {ai:BASIC} دۆلار باڵانسی AI لەخۆ دەگرێت، پرۆ {usd:PRO} دۆلار لەگەڵ {ai:PRO} و ماکس {usd:MAX} دۆلار لەگەڵ {ai:MAX}. پاکێجی زیادکردنی باڵانس، لە {topup:MIN} بۆ {topup:MAX} دۆلار، کۆتایی نایەت. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە بۆ پلانی بەخۆڕایی. نرخی پلانەکان بە دۆلاری ئەمریکییە؛ بە دیناری عێراقی لە ڕێگەی Wayl پارە دەدەیت، بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی وردی دینارەکە لە کاتی پارەدان پیشان دەدرێت."
     ]
    }
   ],
@@ -275,12 +275,12 @@
   "title": "كيف ترد تلقائياً على تعليقات فيسبوك وإنستغرام بالكردية والعربية",
   "metaTitle": "الردود التلقائية على تعليقات فيسبوك وإنستغرام بالكردية",
   "metaDescription": "كيف ترد تلقائياً على تعليقات «بكم؟» في فيسبوك وإنستغرام بالكردية والعربية: رد علني، ورسالة خاصة بالسعر، وخطوات الإعداد.",
-  "answer": "يرد Gituas تلقائياً على تعليقات فيسبوك (Facebook) وإنستغرام (Instagram) بالكردية (السورانية) والعربية. التعليق مثل «بكم؟» (بالكردية «نرخی چەندە؟») يحصل على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة عادةً خلال نحو نصف دقيقة. تربط منتجاً وأسعاره بمنشور مرة واحدة؛ والخطة المجانية تشمل أحدث ٣ منشورات.",
+  "answer": "يرد Gituas تلقائياً على تعليقات فيسبوك (Facebook) وإنستغرام (Instagram) بالكردية (السورانية) والعربية. التعليق مثل «بكم؟» (بالكردية «نرخی چەندە؟») يحصل على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة عادةً خلال نحو نصف دقيقة. تربط منتجاً وأسعاره بمنشور مرة واحدة.",
   "keyPoints": [
    "تعليق «بكم؟» يحصل على رد علني ورسالة خاصة بالسعر عادةً خلال نحو نصف دقيقة.",
    "الردود تعتمد على المنتج المربوط بالمنشور؛ ويُفحص كل رقم في الرد مقابل بيانات منتجاتك وتعليماتك.",
    "الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحوَّل إلى صاحب المتجر.",
-   "الخطة المجانية: ٠ دولار، أحدث ٣ منشورات، حتى ١٠٠ رد تلقائي في اليوم."
+   "الخطة المجانية: ٠ دولار، بلا مدة محددة، مع رصيد ابتدائي {starter} دولار مرة واحدة للردود المكتوبة بالذكاء الاصطناعي."
   ],
   "sections": [
    {
@@ -317,7 +317,7 @@
     "paragraphs": [
      "تربط المنتج بالمنشور الذي يُعلَن فيه، حتى يعرف الرد عمّ يتحدث التعليق. يتضمن المنتج الاسم والصور والأسعار والمقاسات.",
      "عندما يعلّق أحد تحت ذلك المنشور، يأخذ الرد أرقامه من ذلك المنتج ومن تعليماتك. ويُسقَط الرد الذي يحوي رقماً غير موجود في أيٍّ منهما ويُحوَّل إليك.",
-     "في الخطة المجانية تحصل أحدث ٣ منشورات فقط على ردود تلقائية، فاربط المنتج بمنشور حديث."
+     "اربط المنتج بمنشور حديث ليُردّ على تعليقاته."
     ]
    },
    {
@@ -344,7 +344,7 @@
     "h2": "كيف تُعدّ الردود التلقائية في Gituas؟",
     "paragraphs": [
      "الإعداد في أربع خطوات: اربط المتجر، وأضف المنتج بأسعاره، واربط المنتج بمنشور، وفعّل الردود التلقائية. جهّز أسعارك وصور المنتجات أولاً.",
-     "Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي. المتجر في Gituas هو صفحة فيسبوك واحدة أو حساب إنستغرام واحد مربوط، وتُشترى الخطة لكل متجر شهرياً."
+     "Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي. تربط مساحة العمل حتى {cap:FREE} حساب لكل منصة في المجانية والأساسية، وحتى {cap:PRO} في الاحترافية، وحتى {cap:MAX} في ماكس."
     ]
    },
    {
@@ -362,9 +362,9 @@
    {
     "h2": "ماذا تشمل الخطة المجانية؟",
     "paragraphs": [
-     "تكلّف الخطة المجانية ٠ دولار، وليس لها حد زمني. تشمل ردوداً تلقائية، وهي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجك وقوالبك وقواعدك، على أحدث ٣ منشورات وحتى ١٠٠ رد في اليوم. أما الردود التي يكتبها الذكاء الاصطناعي بكلماتك فتُحسب بشكل منفصل: حتى ١٠ ردود في الشهر. وتشمل أيضاً حتى تحليل ترويج (Boost) واحد في اليوم.",
-     "لا تشمل إعلانات فيديو بالذكاء الاصطناعي ولا صوراً بالذكاء الاصطناعي ولا قراءة الرسائل الصوتية. وتشترك ميزات الذكاء الاصطناعي في مساحة العمل في حصة شهرية واحدة، فأعداد الذكاء الاصطناعي حدود قصوى: عند استهلاك الحصة تتوقف هذه الميزات حتى الشهر التالي، بينما تواصل الردود الثابتة والقواعد الإجابة.",
-     "خطة التاجر، بـ ١٠ دولارات لكل متجر شهرياً، توسّع الردود إلى أحدث ٢٥ منشوراً وحتى ١٬٠٠٠ رد في اليوم، مع حتى ٤٠٠ رد يكتبها الذكاء الاصطناعي في الشهر. والخطة الاحترافية، بـ ١٦ دولاراً، تغطي كل المنشورات وحتى ٥٬٠٠٠ رد في اليوم، مع حتى ٨٠٠ رد يكتبها الذكاء الاصطناعي في الشهر. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. أسعار الخطط بالدولار الأمريكي، وتدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
+     "تكلّف الخطة المجانية ٠ دولار، وليس لها حد زمني، وفيها رصيد ابتدائي {starter} دولار مرة واحدة. تشمل ردوداً تلقائية، وهي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجك وقوالبك وقواعدك، ولا تستهلك رصيد الذكاء الاصطناعي. أما الردود التي يكتبها الذكاء الاصطناعي بكلماتك فتُدفع من الرصيد.",
+     "إعلانات الفيديو بالذكاء الاصطناعي والصور وقراءة الرسائل الصوتية هي أيضاً ميزات ذكاء اصطناعي، وتُدفع من الرصيد نفسه. وعند نفاد الرصيد تتوقف هذه الميزات حتى الشهر التالي أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة.",
+     "الأساسية {usd:BASIC} دولار شهرياً وفيها رصيد ذكاء اصطناعي {ai:BASIC} دولار، والاحترافية {usd:PRO} دولار برصيد {ai:PRO}، وماكس {usd:MAX} دولار برصيد {ai:MAX}. باقات الشحن من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. أسعار الخطط بالدولار الأمريكي، وتدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
     ]
    }
   ],
