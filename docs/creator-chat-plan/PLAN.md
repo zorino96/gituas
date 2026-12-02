@@ -574,3 +574,11 @@ Global must-not-change for all F tasks: existing paid users keep their plan and 
 7. Account caps (SHOP_ACCOUNT_CAP 2/5/15): keep as account safeguards, or tie to the new plans?
 8. Currency: keep IQD checkout via Wayl at USD_IQD_RATE for everyone (including international users), or add a card provider later?
 9. Go-ahead to make CHAT_ONLY the default, and whether the word "shop" may remain anywhere (e.g. a use-case page on the website).
+
+## Owner decisions for F-7..F-13 (approved 2026-12-02)
+- AI plans (monthly, USD, charged in IQD via Wayl at USD_IQD_RATE): FREE = one-time starter credit $0.25; BASIC $9 = $4 AI credit/month; PRO $19 = $10/month; MAX $39 = $25/month. Opus part follows AI_OPUS_ENABLED.
+- Top-up packs $5 / $10 / $25, never expire; spent only after the monthly allowance. AI cost is billed to the user at cost +30 %.
+- MCP: FREE = 30 write actions per calendar month (reads free, not counted); UNLIMITED $4/month. PRO and MAX include MCP Unlimited. Daily fences (15 posts/day, 40/10 outbound, 60 calls/min) stay for everyone.
+- AI and MCP plans are separate products. Existing shop-plan holders keep their plan until it ends (grandfathered, renewable); new accounts never see shop plans.
+- Connected-account caps 2 / 5 / 15 (FREE+BASIC / PRO / MAX).
+- Payment: Wayl IQD now; a card provider later (out of scope).
