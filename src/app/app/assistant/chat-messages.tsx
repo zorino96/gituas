@@ -392,7 +392,7 @@ export function RunCard({
       )}
 
       {status === "PROPOSED" && (
-        <div className="ch-run-actions">
+        <div className="ch-run-actions ch-run-decide">
           <button type="button" className="gm-btn small" disabled={!!deciding} onClick={() => onDecide(run, "confirm")}>
             {t.confirm}
           </button>

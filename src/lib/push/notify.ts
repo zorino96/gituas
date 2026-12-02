@@ -2,7 +2,10 @@
 // person's language. It carries the thread's own title only: never a message, a tool result, a customer's text or a secret.
 
 import type { Lang } from "@/lib/i18n/lang";
-import { sendPush, type PushPayload } from "./send";
+import { db } from "@/lib/db";
+import { hasButtons } from "./decide";
+import { sendPush, type DecideInfo, type PushPayload } from "./send";
+import { signDecideToken } from "./token";
 
 export type NotifyKind = "done" | "approval" | "job";
 
@@ -10,6 +13,23 @@ const TEXT: Record<NotifyKind, Record<Lang, string>> = {
   done: { ckb: "وەڵامەکە تەواو بوو", ar: "اكتمل الرد", en: "The answer is ready" },
   approval: { ckb: "پێویستی بە پەسەندکردنی تۆیە", ar: "يحتاج إلى موافقتك", en: "Needs your approval" },
   job: { ckb: "کارەکەت تەواو بوو", ar: "انتهى عملك", en: "Your job has finished" },
+};
+const BUTTONS: Record<Lang, DecideInfo["labels"]> = {
+  ckb: {
+    confirm: "پەسەندکردن",
+    cancel: "ڕەتکردنەوە",
+    approved: "پەسەندکرا",
+    declined: "ڕەتکرایەوە",
+    failed: "ئەپەکە بکەرەوە بۆ بینینی ئەنجامەکە",
+  },
+  ar: {
+    confirm: "موافقة",
+    cancel: "رفض",
+    approved: "تمت الموافقة",
+    declined: "تم الرفض",
+    failed: "افتح التطبيق لمعرفة ما حدث",
+  },
+  en: { confirm: "Approve", cancel: "Decline", approved: "Approved", declined: "Declined", failed: "Open the app to see what happened" },
 };
 const FALLBACK_TITLE: Record<Lang, string> = { ckb: "گیتواس", ar: "Gituas", en: "Gituas" };
 
@@ -19,9 +39,47 @@ export const PUSH_GAP_MS = 60_000;
 export interface NotifyDeps {
   send: (userId: string, payload: PushPayload, opts: { tenantId: string }) => Promise<number>;
   now: () => number;
+  /**
+   * The Approve / Decline buttons for this thread: only when exactly ONE card waits for this person and it is not a high-risk one
+   * (a message to someone, a standing order, a deletion open the app instead). Returns nothing when buttons are not possible.
+   */
+  decide?: (who: { userId: string; tenantId: string; lang: Lang }, thread: { id: string }) => Promise<DecideInfo | undefined>;
 }
 
-const realDeps: NotifyDeps = { send: (u, p, o) => sendPush(u, p, o), now: Date.now };
+/** The buttons of the one waiting card of a thread (the pure part, so a test can call it with rows). */
+export function decideInfoFor(
+  rows: { id: string; risk: string; expiresAt: Date }[],
+  who: { userId: string; tenantId: string; lang: Lang },
+  nowMs: number,
+): DecideInfo | undefined {
+  const open = rows.filter((r) => r.expiresAt.getTime() > nowMs);
+  if (open.length !== 1 || !hasButtons(open[0].risk)) return undefined;
+  const r = open[0];
+  const s = { runId: r.id, userId: who.userId, tenantId: who.tenantId };
+  try {
+    return {
+      runId: r.id,
+      confirm: signDecideToken({ ...s, action: "confirm" }, r.expiresAt.getTime(), nowMs),
+      cancel: signDecideToken({ ...s, action: "cancel" }, r.expiresAt.getTime(), nowMs),
+      labels: BUTTONS[who.lang],
+    };
+  } catch {
+    return undefined; // no AUTH_SECRET: no buttons, the notification still opens the thread
+  }
+}
+
+const realDeps: NotifyDeps = {
+  send: (u, p, o) => sendPush(u, p, o),
+  now: Date.now,
+  decide: async (who, thread) => {
+    const rows = await db.chatRun.findMany({
+      where: { threadId: thread.id, tenantId: who.tenantId, userId: who.userId, status: "PROPOSED", expiresAt: { gt: new Date() } },
+      select: { id: true, risk: true, expiresAt: true },
+      take: 3,
+    });
+    return decideInfoFor(rows, who, Date.now());
+  },
+};
 const lastSent = new Map<string, number>();
 
 /** For tests: forget what was sent. */
@@ -50,7 +108,12 @@ export async function notifyTurn(
     if (last !== undefined && now - last < PUSH_GAP_MS) return false;
     lastSent.set(key, now);
     if (lastSent.size > 500) for (const [k, t] of lastSent) if (now - t >= PUSH_GAP_MS) lastSent.delete(k);
-    await deps.send(who.userId, notifyPayload(kind, thread, who.lang), { tenantId: who.tenantId });
+    const payload = notifyPayload(kind, thread, who.lang);
+    if (kind === "approval" && deps.decide) {
+      const decide = await deps.decide(who, thread).catch(() => undefined);
+      if (decide) payload.decide = decide;
+    }
+    await deps.send(who.userId, payload, { tenantId: who.tenantId });
     return true;
   } catch {
     return false;

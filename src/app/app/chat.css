@@ -184,6 +184,11 @@ a.ch-item:hover { background: var(--raised); }
 .ch-lines dd { margin: 0; font-size: 14px; text-align: start; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ch-run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ch-run-actions .gm-btn { min-height: 40px; }
+/* On a phone the two answers to a waiting card are big, side by side, and the time left sits under them. */
+@media (max-width: 639px) {
+  .ch-run-decide .gm-btn { flex: 1 1 0; min-height: 48px; font-size: 15px; }
+  .ch-run-decide .ch-expiry { flex-basis: 100%; }
+}
 .ch-expiry { font-size: 12px; color: var(--faint); }
 .ch-working { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
 .ch-spin { flex: none; animation: ch-rot 0.9s linear infinite; }

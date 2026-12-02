@@ -33,7 +33,23 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// The server sends {title, body, url, tag}: short and generic, never message content.
+// The server sends {title, body, url, tag} and, for ONE waiting low-risk card, decide: {runId, confirm, cancel, labels}. The two
+// tokens are bound to that run, its person and workspace; they are only ever posted to /api/push/decide. Never message content.
+const str = (v) => (typeof v === "string" ? v : "");
+const appPath = (v) => (typeof v === "string" && v.startsWith("/app") ? v : "/app/assistant");
+
+function decideOf(d) {
+  const x = d && d.decide;
+  const l = x && x.labels;
+  if (!x || !l || !str(x.runId) || !str(x.confirm) || !str(x.cancel) || !str(l.confirm) || !str(l.cancel)) return null;
+  return {
+    runId: x.runId,
+    confirm: x.confirm,
+    cancel: x.cancel,
+    labels: { confirm: l.confirm, cancel: l.cancel, approved: str(l.approved), declined: str(l.declined), failed: str(l.failed) },
+  };
+}
+
 self.addEventListener("push", (event) => {
   let d = {};
   try {
@@ -41,32 +57,72 @@ self.addEventListener("push", (event) => {
   } catch {
     d = {};
   }
-  const title = typeof d.title === "string" && d.title ? d.title : "Gituas";
-  const url = typeof d.url === "string" && d.url.startsWith("/app") ? d.url : "/app/assistant";
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body: typeof d.body === "string" ? d.body : "",
-      tag: typeof d.tag === "string" ? d.tag : undefined,
-      icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
-      data: { url },
-    }),
-  );
+  const title = str(d.title) || "Gituas";
+  const decide = decideOf(d);
+  const opts = {
+    body: str(d.body),
+    tag: str(d.tag) || undefined,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    data: { url: appPath(d.url), decide },
+  };
+  if (decide) {
+    opts.actions = [
+      { action: "confirm", title: decide.labels.confirm },
+      { action: "cancel", title: decide.labels.cancel },
+    ];
+  }
+  event.waitUntil(self.registration.showNotification(title, opts));
 });
 
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  const raw = event.notification.data && event.notification.data.url;
-  const path = typeof raw === "string" && raw.startsWith("/app") ? raw : "/app/assistant";
+function openApp(path) {
   const target = new URL(path, self.location.origin).href;
-  event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      for (const c of list) {
-        if (c.url.startsWith(self.location.origin + "/app") && "focus" in c) {
-          return c.focus().then((w) => (w && "navigate" in w ? w.navigate(target) : w));
-        }
+  return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) {
+      if (c.url.startsWith(self.location.origin + "/app") && "focus" in c) {
+        return c.focus().then((w) => (w && "navigate" in w ? w.navigate(target) : w));
       }
-      return self.clients.openWindow(target);
-    }),
-  );
+    }
+    return self.clients.openWindow(target);
+  });
+}
+
+// Approve / Decline pressed on the notification: post the run's own token (no cookie, JSON only), then replace the notification
+// with the result. The server runs every check; a replay or an old card only reports where the card ended.
+function decideFromNotification(n, decide, action) {
+  const url = appPath(n.data && n.data.url);
+  const say = (body) =>
+    self.registration.showNotification(n.title || "Gituas", {
+      body,
+      tag: n.tag || undefined,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url, decide: null },
+    });
+  return fetch("/api/push/decide", {
+    method: "POST",
+    credentials: "omit",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ runId: decide.runId, action, token: action === "confirm" ? decide.confirm : decide.cancel }),
+  })
+    .then((r) => r.json().catch(() => null))
+    .then((j) => {
+      const status = j && j.ok ? j.status : "";
+      if (status === "DONE") return say(decide.labels.approved || decide.labels.confirm);
+      if (status === "CANCELLED") return say(decide.labels.declined || decide.labels.cancel);
+      return say(decide.labels.failed || "");
+    })
+    .catch(() => say(decide.labels.failed || ""));
+}
+
+self.addEventListener("notificationclick", (event) => {
+  const n = event.notification;
+  n.close();
+  const data = n.data || {};
+  const decide = decideOf({ decide: data.decide });
+  if ((event.action === "confirm" || event.action === "cancel") && decide) {
+    event.waitUntil(decideFromNotification(n, decide, event.action));
+    return;
+  }
+  event.waitUntil(openApp(appPath(data.url)));
 });

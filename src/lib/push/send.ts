@@ -12,6 +12,16 @@ export interface PushPayload {
   url: string;
   /** A notification with the same tag replaces the earlier one. */
   tag?: string;
+  /** A waiting card the notification can approve or decline: one token per action, bound to that run (token.ts). */
+  decide?: DecideInfo;
+}
+
+export interface DecideInfo {
+  runId: string;
+  confirm: string;
+  cancel: string;
+  /** Button names and the words for the result, in the person's language (the service worker has no dictionary). */
+  labels: { confirm: string; cancel: string; approved: string; declined: string; failed: string };
 }
 
 export interface StoredSub {
@@ -73,7 +83,7 @@ export async function sendPush(userId: string, payload: PushPayload, opts: { ten
     const cfg = deps.config();
     if (!cfg) return 0;
     const subs = await deps.list(userId, opts.tenantId);
-    const body = JSON.stringify({ title: payload.title, body: payload.body, url: payload.url, tag: payload.tag });
+    const body = JSON.stringify({ title: payload.title, body: payload.body, url: payload.url, tag: payload.tag, decide: payload.decide });
     let sent = 0;
     await Promise.all(
       subs.map(async (sub) => {
