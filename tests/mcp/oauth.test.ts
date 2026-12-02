@@ -67,6 +67,7 @@ const form = (o: Record<string, string>) => new Request("https://gituas.com/x", 
 const code = async (p: Promise<unknown>) => { try { await p; return "ok"; } catch (e) { return e instanceof OAuthError ? e.code : "crash"; } };
 
 beforeEach(() => {
+  process.env.MCP_ENABLED = "1";
   vi.useRealTimers();
   h.clients.length = h.codes.length = h.grants.length = h.memberships.length = 0;
   h.regCount.clear();
@@ -261,5 +262,13 @@ describe("no secrets in responses", () => {
     }
     expect(Object.keys(t).sort()).toEqual(["access_token", "expires_in", "refresh_token", "scope", "token_type"]);
     expect(createHash("sha256").update(VERIFIER).digest("base64url")).toBe(CHALLENGE);
+  });
+});
+
+describe("OAuth POST routes are off without MCP_ENABLED", () => {
+  it("answers 404 for register, token and revoke", async () => {
+    delete process.env.MCP_ENABLED;
+    const mk = () => new Request("https://gituas.com/x", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    for (const f of [registerPost, tokenPost, revokePost]) expect((await f(mk())).status).toBe(404);
   });
 });

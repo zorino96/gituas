@@ -1,4 +1,5 @@
 import { callerKey, json, oauthError, preflight, readBody, str } from "@/lib/mcp/http";
+import { mcpEnabled } from "@/lib/mcp/flags";
 import { OAuthError, exchangeCode, refresh } from "@/lib/mcp/oauth";
 import { takeDaily } from "@/lib/ai/slots";
 import { sha256hex } from "@/lib/mcp/tokens";
@@ -10,6 +11,7 @@ export const OPTIONS = preflight;
 const TOKEN_CALLS_PER_DAY = 2000;
 
 export async function POST(req: Request) {
+  if (!mcpEnabled()) return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
   try {
     // Public clients: client_id in the body; a client_secret, if one is sent, is ignored (none is ever issued).
     const b = await readBody(req);
