@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = dict(await getLang());
   return { title: t.brand, description: t.layout.metaDescription };
 }
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#070a14" };
 export const dynamic = "force-dynamic";
 
 export default async function MerchantLayout({ children }: { children: React.ReactNode }) {

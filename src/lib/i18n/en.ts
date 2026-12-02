@@ -405,6 +405,8 @@ export const en: Dict = {
       failed: "The file could not be uploaded. Try again.",
       uploading: "Uploading…",
       full: "At most 6 files in one chat.",
+      heic: "This iPhone picture format could not be read. Take the photo again or choose a JPEG.",
+      sheet: { photo: "Take photo", video: "Take video", gallery: "Gallery", files: "Files" },
     },
     connect: {
       title: "Connect your accounts",
@@ -520,6 +522,7 @@ export const en: Dict = {
   },
 
   layout: {
+    offline: { title: "You are offline", body: "Check your connection and try again.", retry: "Try again" },
     backToChat: "Back to chat",
     metaDescription: "Replies and publishing for your accounts",
     settings: "Settings",

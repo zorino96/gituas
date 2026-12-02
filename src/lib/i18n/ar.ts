@@ -408,6 +408,8 @@ export const ar: Dict = {
       failed: "تعذّر رفع الملف. حاول مجدداً.",
       uploading: "جارٍ الرفع…",
       full: "6 ملفات كحد أقصى في المحادثة.",
+      heic: "تعذّرت قراءة صيغة صورة الآيفون هذه. التقطها من جديد أو اختر JPEG.",
+      sheet: { photo: "التقاط صورة", video: "تسجيل فيديو", gallery: "المعرض", files: "الملفات" },
     },
     connect: {
       title: "اربط حساباتك",
@@ -523,6 +525,7 @@ export const ar: Dict = {
   },
 
   layout: {
+    offline: { title: "لا يوجد اتصال بالإنترنت", body: "عند عودة الاتصال، أعد المحاولة.", retry: "إعادة المحاولة" },
     backToChat: "العودة إلى المحادثة",
     metaDescription: "الرد والنشر لحساباتك",
     settings: "الإعدادات",
