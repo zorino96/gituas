@@ -1,0 +1,93 @@
+// What a render costs, taken out of the AI credit of a workspace on a paid Gituas AI plan: an AI video (voice and
+// storage), an AI picture and a buyer voice note read. It follows the AI plan's normal order (src/lib/ai/meter.ts):
+// the monthly allowance first, then the top-up balance at cost plus the top-up margin (credit.ts), never below zero.
+//
+// Only a workspace with a paid AI plan spends credit on renders. A workspace on a legacy store plan, a lapsed or Free
+// plan, or a test account (UNLIMITED) is left exactly as it was: its renders are limited by counts only, and its
+// economics are the store plan's (src/lib/billing/economics.ts).
+//
+// Never throws: any failure to read the plan reads as "not an AI-plan workspace", so no render is ever blocked by it.
+
+import { db } from "@/lib/db";
+import { monthKey } from "@/lib/billing/limits";
+import { RENDER_USD } from "@/lib/billing/economics";
+import { aiPlanOf, limitsOf, plansOf } from "@/lib/shop/tenant-plans";
+import { addCredit, creditCharge, creditOf, spendCredit } from "./credit";
+import { OPTIONAL_SHARE, spentOf, TOTAL } from "./meter";
+
+export type RenderKind = keyof typeof RENDER_USD;
+
+const micro = (usd: number): number => Math.round(usd * 1e6);
+
+/** Whether this workspace's renders are paid out of its AI credit: a paid AI plan, and not a test account. */
+export async function rendersSpendCredit(scope: string): Promise<boolean> {
+  try {
+    if (!(await aiPlanOf(scope))) return false;
+    return !(await plansOf(scope)).includes("UNLIMITED");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a render of `costUsd` fits, and how much of it the top-up balance would pay (in USD, with the margin).
+ * Pure, so the rule is tested without a database. Like an optional text call (chooseTier) a render stops at
+ * OPTIONAL_SHARE of the monthly allowance, which keeps the rest for the work that must go on; only when the whole
+ * allowance is spent does the top-up balance pay, and a balance that cannot cover the whole render refuses it.
+ */
+export function decideRenderCharge(i: { allowanceUsd: number; spentMicro: number; creditUsd: number; costUsd: number }): { ok: true; creditUsd: number } | { ok: false } {
+  const full = i.allowanceUsd * 1e6;
+  const cost = micro(i.costUsd);
+  let fromAllowance = 0;
+  if (i.spentMicro < full) {
+    if (i.spentMicro >= full * OPTIONAL_SHARE) return { ok: false };
+    fromAllowance = Math.min(cost, full - i.spentMicro);
+  }
+  const overflow = cost - fromAllowance;
+  const creditUsd = overflow > 0 ? creditCharge(overflow / 1e6) : 0;
+  return creditUsd > i.creditUsd + 1e-9 ? { ok: false } : { ok: true, creditUsd };
+}
+
+export type RenderCharge = { ok: true; charged: boolean } | { ok: false };
+
+/**
+ * Takes one render's cost out of the workspace's credit, when the workspace is on a paid AI plan. `charged` says whether
+ * anything was taken (false for every other workspace: nothing to give back later). `ok: false` means the credit cannot
+ * cover it: the caller refuses with its existing limit message. Two renders at once can both pass the check; the balance
+ * still stops at zero.
+ */
+export async function chargeRender(scope: string, kind: RenderKind): Promise<RenderCharge> {
+  if (!(await rendersSpendCredit(scope))) return { ok: true, charged: false };
+  const costUsd = RENDER_USD[kind];
+  const [limit, spent, credit] = await Promise.all([limitsOf(scope), spentOf(scope), creditOf(scope)]);
+  const d = decideRenderCharge({ allowanceUsd: limit.aiUsd, spentMicro: spent.total, creditUsd: credit, costUsd });
+  if (!d.ok) return { ok: false };
+  const cost = micro(costUsd);
+  await db.usage.upsert({
+    where: { tenantId_month_metric: { tenantId: scope, month: monthKey(), metric: TOTAL } },
+    create: { tenantId: scope, month: monthKey(), metric: TOTAL, count: cost },
+    update: { count: { increment: cost } },
+  });
+  if (d.creditUsd > 0) await spendCredit(scope, d.creditUsd);
+  return { ok: true, charged: true };
+}
+
+/**
+ * Gives a render's cost back (it never came out and nothing was billed to us), to the month it was charged in.
+ * What went past the monthly allowance is given back to the top-up balance first, at what it was charged.
+ */
+export async function refundRender(scope: string, kind: RenderKind, at: Date = new Date()): Promise<void> {
+  try {
+    if (!(await rendersSpendCredit(scope))) return;
+    const month = monthKey(at);
+    const [limit, spent] = await Promise.all([limitsOf(scope), spentOf(scope, month)]);
+    const back = Math.min(micro(RENDER_USD[kind]), spent.total);
+    if (back <= 0) return;
+    const overflow = Math.max(0, spent.total - limit.aiUsd * 1e6);
+    await db.usage.updateMany({ where: { tenantId: scope, month, metric: TOTAL, count: { gt: 0 } }, data: { count: { decrement: back } } });
+    const toBalance = Math.min(back, overflow);
+    if (toBalance > 0) await addCredit(scope, creditCharge(toBalance / 1e6));
+  } catch {
+    /* a refund that cannot be written is a few cents the customer keeps spent; never break the caller */
+  }
+}

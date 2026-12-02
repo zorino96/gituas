@@ -19,7 +19,7 @@ export interface Meter {
   scope: string;
 }
 
-const TOTAL = "ai_micro";
+export const TOTAL = "ai_micro";
 const OPUS = "ai_micro_opus";
 
 /**

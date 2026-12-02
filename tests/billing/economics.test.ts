@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { aiPlanCostShare, aiPlanNetUsd, aiPlanWorstCase, ASSUMPTIONS, costShare, netRevenueUsd, worstCaseCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
+import { aiPlanCostShare, aiPlanNetUsd, aiPlanWorstCase, ASSUMPTIONS, costShare, netRevenueUsd, RENDER_USD, worstCaseCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
 import { AI_USD, checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
 import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
 
@@ -107,14 +107,39 @@ describe("an AI plan at full use, with the videos, pictures and voice notes it u
     }
   });
 
-  it("counts the renders and the notes on top of the credit", () => {
+  it("is the credit plus infrastructure: the renders are paid out of the credit, not on top of it", () => {
     for (const p of ["BASIC", "PRO", "MAX"] as const) {
       const c = aiPlanWorstCase(p);
       expect(c.ai).toBe(AI_PLAN_LIMITS[p].aiUsd);
-      expect(c.videos).toBeGreaterThan(0);
-      expect(c.images).toBeGreaterThan(0);
-      expect(c.notes).toBeGreaterThan(0);
-      expect(c.total).toBeCloseTo(c.ai + c.videos + c.images + c.notes + c.infra);
+      expect(c.videos + c.images + c.notes).toBe(0);
+      expect(c.total).toBeCloseTo(c.ai + c.infra);
+    }
+  });
+
+  it("leaves at least 30 % of the net price on every paid AI plan", () => {
+    expect(aiPlanCostShare("BASIC")).toBeLessThan(0.5);
+    expect(aiPlanCostShare("PRO")).toBeLessThan(0.6);
+    expect(aiPlanCostShare("MAX")).toBeLessThanOrEqual(0.7);
+  });
+
+  it("gives every AI tier exactly the counts of its store twin (they are fences, the credit is the limit)", () => {
+    for (const [ai, twin] of [["BASIC", "MERCHANT"], ["PRO", "PRO"], ["MAX", "MAX"]] as const) {
+      expect(AI_TIER_CAPS[ai]).toEqual({
+        store: twin,
+        voiceNotesPerDay: SHOP_LIMITS[twin].voiceNotesPerDay,
+        videosPerMonth: SHOP_LIMITS[twin].videosPerMonth,
+        imagesPerMonth: SHOP_LIMITS[twin].imagesPerMonth,
+      });
+    }
+    expect(AI_TIER_CAPS.FREE).toMatchObject({ voiceNotesPerDay: 0, videosPerMonth: 0, imagesPerMonth: 0 });
+  });
+
+  it("keeps a plan's own price above a full month of every render at the pessimistic unit costs plus its credit (the fences cannot out-spend the credit)", () => {
+    // Even if every render were paid by the shop alone (no credit), a full month of the twin's counts stays below the whole price.
+    for (const p of ["BASIC", "PRO", "MAX"] as const) {
+      const t = AI_TIER_CAPS[p];
+      const renders = t.videosPerMonth * RENDER_USD.video + t.imagesPerMonth * RENDER_USD.image + t.voiceNotesPerDay * 30 * RENDER_USD.note;
+      expect(renders + aiPlanWorstCase(p).infra, p).toBeLessThan(AI_USD[p]);
     }
   });
 

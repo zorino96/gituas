@@ -43,12 +43,15 @@ describe("tenantLimits with only store plans", () => {
 });
 
 describe("tenantLimits with an AI plan", () => {
-  it("adds the plan's credit on top of the store plans, and brings no videos or pictures", () => {
+  it("adds the plan's credit on top of the store plans, and brings the higher of the two for videos and pictures", () => {
     const base = tenantLimits(["MERCHANT"]);
     const withPro = tenantLimits(["MERCHANT"], "PRO");
     expect(withPro.aiUsd).toBeCloseTo(base.aiUsd + AI_PLAN_LIMITS.PRO.aiUsd);
-    expect(withPro.videos).toEqual(base.videos);
-    expect(withPro.images).toBe(base.images);
+    expect(withPro.videos.LITE + withPro.videos.PRO).toBe(SHOP_LIMITS.PRO.videosPerMonth);
+    expect(withPro.images).toBe(SHOP_LIMITS.PRO.imagesPerMonth);
+    const withBasic = tenantLimits(["MERCHANT"], "BASIC");
+    expect(withBasic.videos).toEqual(base.videos);
+    expect(withBasic.images).toBe(base.images);
     expect(tenantLimits([], "BASIC").aiUsd).toBe(AI_PLAN_LIMITS.BASIC.aiUsd);
   });
 

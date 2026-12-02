@@ -9,6 +9,7 @@ import { accountFor } from "./meta-client";
 import { startOfShopDay } from "./pipeline";
 import { isStorePlan, storeCaps, type AiPlan } from "./plans";
 import { aiPlanOf } from "./tenant-plans";
+import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 
 export type VoiceSource =
   /** Instagram / Messenger: the attachment's CDN url (no token needed). */
@@ -103,8 +104,15 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
     if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: store.pausedReason, plan: store.plan, todayCount, aiPlan: await aiPlanOf(store.tenantId) })) return null;
     const got = await download(store, src);
     if (!got) return null;
+    // On a paid AI plan the note comes out of the AI credit (allowance first, then the top-up balance); a credit that cannot
+    // cover it leaves the message as "[audio]". Other workspaces are not charged.
+    const charge = await chargeRender(store.tenantId, "note");
+    if (!charge.ok) return null;
     const t = await transcribe(got.audio, got.mime);
-    if (!t) return null;
+    if (!t) {
+      if (charge.charged) await refundRender(store.tenantId, "note");
+      return null;
+    }
     await db.conversationMessage.update({ where: { id: messageId }, data: { content: voiceContent(t.text) } });
     return t.text;
   };

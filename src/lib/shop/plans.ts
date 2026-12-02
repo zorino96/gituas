@@ -103,10 +103,10 @@ export function aiPlanOpusUsd(plan: AiPlan): number {
 
 /**
  * What a paid Gituas AI plan unlocks besides its credit: the feature caps of an equivalent store tier.
- * `store` is the tier whose posts covered, replies a day and AI variation / smart reply counts the plan brings;
- * the three numbers below it are set for the AI plan itself, because here a video's voice, a picture and a voice
- * note are paid on top of the credit, so each tier's counts are the largest that still leave the margin
- * (src/lib/billing/economics.ts, tests/billing/economics.test.ts). A holder of both a store plan and an AI plan
+ * `store` is the tier whose posts covered, replies a day and AI variation / smart reply counts the plan brings.
+ * The three counts below are the same as that store tier's, and on an AI plan they are only fences: a video's voice,
+ * a picture and a voice note read are paid out of the plan's AI credit (src/lib/ai/render-spend.ts), so the credit
+ * is the real limit and these only cap the number a day or a month. A holder of both a store plan and an AI plan
  * gets the higher of the two for every cap, never the sum. FREE brings nothing.
  */
 export interface AiTierCaps {
@@ -116,11 +116,18 @@ export interface AiTierCaps {
   imagesPerMonth: number;
 }
 
+const twin = (store: StorePlan): AiTierCaps => ({
+  store,
+  voiceNotesPerDay: SHOP_LIMITS[store].voiceNotesPerDay,
+  videosPerMonth: SHOP_LIMITS[store].videosPerMonth,
+  imagesPerMonth: SHOP_LIMITS[store].imagesPerMonth,
+});
+
 export const AI_TIER_CAPS: Record<AiPlan, AiTierCaps> = {
   FREE: { store: "FREE", voiceNotesPerDay: 0, videosPerMonth: 0, imagesPerMonth: 0 },
-  BASIC: { store: "MERCHANT", voiceNotesPerDay: 4, videosPerMonth: 6, imagesPerMonth: 3 },
-  PRO: { store: "PRO", voiceNotesPerDay: 8, videosPerMonth: 8, imagesPerMonth: 4 },
-  MAX: { store: "MAX", voiceNotesPerDay: 4, videosPerMonth: 2, imagesPerMonth: 2 },
+  BASIC: twin("MERCHANT"),
+  PRO: twin("PRO"),
+  MAX: twin("MAX"),
 };
 
 /** `posts` null means all, which is the highest. */

@@ -17,6 +17,7 @@ import { chooseTier } from "@/lib/ai/meter";
 import { loadProfile } from "@/lib/shop/profile";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { providersFor } from "@/lib/voice/tts";
+import { chargeRender } from "@/lib/ai/render-spend";
 import { claimVideoSlot, isVideoTier, refundVideo, workspaceVideos, type Allowance, type VideoTier } from "./limits";
 import { refImagesForModel, listRefs } from "./refs";
 import { PLAIN_VIDEO_NOTE, StorySubjectMissing } from "./job-error";
@@ -151,6 +152,13 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
   if (lang !== "ckb" && providersFor(lang).length === 0) return { ok: false, error: "voice" };
   const slot = await claimVideoSlot(input.tenantId, input.tier, { month: limits.videos[input.tier], day: limits.videosPerDay });
   if (!slot.ok) return { ok: false, error: slot.error };
+  // On a paid AI plan the video's voice and storage come out of the AI credit (allowance first, then the top-up balance);
+  // other workspaces are not charged. A credit that cannot cover it gives the place back and refuses like a used-up allowance.
+  const paid = await chargeRender(input.tenantId, "video").catch(() => ({ ok: true, charged: false }) as const);
+  if (!paid.ok) {
+    await refundVideo(input.tenantId, input.tier, new Date(), { credit: false }).catch(() => undefined);
+    return { ok: false, error: "ai" };
+  }
   try {
     const topic = input.topic?.trim() ? Array.from(input.topic.trim()).slice(0, TOPIC_MAX[kind]).join("") : null;
     // The language and kind are kept in the spec until the script is written (a Sorani ad stores nothing); so is the owner's

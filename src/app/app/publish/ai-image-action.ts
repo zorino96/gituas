@@ -6,6 +6,7 @@ import sharp from "sharp";
 
 import { createImage, ImageError, imageEnabled, type ReferencePicture } from "@/lib/ai/image";
 import { reviewIdea, ReviewFailed } from "@/lib/ai/review-idea";
+import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 import { claimSlot, IMAGE_SLOTS, refundSlot, slotsUsed } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
@@ -136,6 +137,12 @@ export async function generateAiImageAction(input: {
   // A place in the day and the month, taken before the money is spent.
   const slot = await claimSlot(ws.id, IMAGE_SLOTS, { month: limits.images, day: limits.imagesPerDay });
   if (!slot.ok) return { ok: false, error: slot.error === "daily" ? e.daily : e.limit };
+  // On a paid AI plan the picture comes out of the AI credit (allowance first, then the top-up balance); other workspaces are not charged.
+  const charge = await chargeRender(ws.id, "image").catch(() => ({ ok: true, charged: false }) as const);
+  if (!charge.ok) {
+    await refundSlot(ws.id, IMAGE_SLOTS, slot).catch(() => undefined);
+    return { ok: false, error: e.limit };
+  }
 
   // Once the request has gone to OpenAI the picture may be paid for even when it never reaches us (a
   // timeout, a failure after the answer), so the place only goes back when nothing can have been billed:
@@ -161,7 +168,10 @@ export async function generateAiImageAction(input: {
     return { ok: true, media: { url: blob.url, pathname: blob.pathname, type: "IMAGE" }, prompt, reviewed, summary };
   } catch (err) {
     const unbilled = !sent || (err instanceof ImageError && (err.kind === "busy" || err.kind === "refused" || err.kind === "config"));
-    if (unbilled) await refundSlot(ws.id, IMAGE_SLOTS, slot).catch(() => undefined);
+    if (unbilled) {
+      await refundSlot(ws.id, IMAGE_SLOTS, slot).catch(() => undefined);
+      if (charge.charged) await refundRender(ws.id, "image").catch(() => undefined);
+    }
     if (err instanceof ImageError) {
       const byKind = { busy: e.busy, refused: e.refused, config: e.off, failed: e.failed, timeout: e.timeout } as const;
       return { ok: false, error: byKind[err.kind] };

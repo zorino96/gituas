@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/limits";
 import { limitsOf } from "@/lib/shop/tenant-plans";
+import { refundRender } from "@/lib/ai/render-spend";
 import { SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY, planUsesOpus, type StorePlan } from "@/lib/shop/plans";
 
 /** LITE: the script is written by Claude Haiku. PRO: Claude Opus art-directs it (only a plan that includes Opus makes PRO videos). */
@@ -80,11 +81,14 @@ export async function claimVideoSlot(scope: string, tier: VideoTier, limits: { m
 /**
  * Gives back the place of a video that never came out (by the day and month it was counted in).
  * `keepDay`: the voice was already paid for, so the day's try stays spent (the month's place still goes back):
- * a video that fails every time can cost its voice once a day, not once a click.
+ * a video that fails every time can cost its voice once a day, not once a click. The same goes for the AI credit of a workspace on
+ * a paid AI plan, which pays for the render (render-spend.ts): it goes back with the day, and stays spent with `keepDay`.
+ * `credit: false` leaves the credit alone (the video was refused before any was taken).
  */
-export async function refundVideo(scope: string, tier: VideoTier, createdAt: Date = new Date(), opts: { keepDay?: boolean } = {}): Promise<void> {
+export async function refundVideo(scope: string, tier: VideoTier, createdAt: Date = new Date(), opts: { keepDay?: boolean; credit?: boolean } = {}): Promise<void> {
   await db.usage.updateMany({ where: { tenantId: scope, month: monthKey(createdAt), metric: metric(tier), count: { gt: 0 } }, data: { count: { decrement: 1 } } });
   if (opts.keepDay) return;
+  if (opts.credit !== false) await refundRender(scope, "video", createdAt);
   await db.usage.updateMany({ where: { tenantId: scope, month: dayKey(createdAt.getTime()), metric: DAY_METRIC, count: { gt: 0 } }, data: { count: { decrement: 1 } } });
 }
 

@@ -12,7 +12,7 @@
 // The working, with the reasoning, is in gituas-private/2026-10-13-ai-economics.md.
 
 import { AI_USD, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN } from "./prices";
-import { AI_PLAN_LIMITS, AI_TIER_CAPS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
+import { AI_PLAN_LIMITS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
 
 export const ASSUMPTIONS = {
   /** IQD for one US dollar at the Erbil market (the official rate is lower: this is the safer side). */
@@ -52,6 +52,19 @@ export const ASSUMPTIONS = {
    * pessimistic list prices, and a customer rarely spends the whole credit).
    */
   maxAiPlanCostShare: 0.7,
+} as const;
+
+/**
+ * What one render costs us, in USD, at the pessimistic figures above. On a workspace with a paid Gituas AI plan this is
+ * what is taken out of its AI credit (src/lib/ai/render-spend.ts); on every other workspace it is only an estimate.
+ */
+export const RENDER_USD = {
+  /** One AI video: the voice for the longest ad, and keeping it on storage. */
+  video: (ASSUMPTIONS.ttsUsdPer1kChars * ASSUMPTIONS.charsPerVideo) / 1000 + ASSUMPTIONS.storageUsdPerVideo,
+  /** One AI picture. */
+  image: ASSUMPTIONS.imageUsd,
+  /** One buyer voice note read. */
+  note: ASSUMPTIONS.asrUsdPerNote,
 } as const;
 
 export interface CostBreakdown {
@@ -95,20 +108,17 @@ export function costShare(plan: StorePlan): number {
 }
 
 /**
- * USD a month for one Gituas AI plan at full use: the monthly credit, plus what its tier's videos (voice and storage),
- * pictures and voice notes cost on top of the credit (the credit pays the model calls; the voice, the picture model and
- * the speech-to-text are separate bills), plus infrastructure as for a paid shop.
+ * USD a month for one Gituas AI plan at full use: the monthly credit plus infrastructure as for a paid shop.
+ * The renders (a video's voice and storage, a picture, a voice note read) are paid OUT OF the credit on these plans
+ * (src/lib/ai/render-spend.ts), so they add nothing on top: `videos`, `images` and `notes` are zero here. The tier caps
+ * (AI_TIER_CAPS) are only fences, and a top-up dollar spent on them is charged at cost plus the top-up margin.
  */
 export function aiPlanWorstCase(plan: AiPlan): CostBreakdown {
   const a = ASSUMPTIONS;
   const paid = (AI_USD[plan] ?? 0) > 0;
-  const caps = AI_TIER_CAPS[plan];
   const ai = AI_PLAN_LIMITS[plan].aiUsd;
-  const videos = caps.videosPerMonth * ((a.ttsUsdPer1kChars * a.charsPerVideo) / 1000 + a.storageUsdPerVideo);
-  const images = caps.imagesPerMonth * a.imageUsd;
-  const notes = caps.voiceNotesPerDay * 30 * a.asrUsdPerNote;
   const infra = !paid ? 0 : AI_PLAN_LIMITS[plan].aiOpusUsd > 0 ? a.infraUsdOpus : a.infraUsdPaid;
-  return { ai, videos, images, notes, infra, total: ai + videos + images + notes + infra };
+  return { ai, videos: 0, images: 0, notes: 0, infra, total: ai + infra };
 }
 
 export const aiPlanWorstCaseUsd = (plan: AiPlan): number => aiPlanWorstCase(plan).total;
