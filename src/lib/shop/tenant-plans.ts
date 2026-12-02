@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { isAiPlan, isStorePlan, tenantLimits, type AiPlan, type StorePlan, type TenantLimits } from "./plans";
+import { isAiPlan, isStorePlan, storeCaps, tenantLimits, type AiPlan, type ShopLimits, type StorePlan, type TenantLimits } from "./plans";
 
 /** The plans of a workspace's stores (an unknown value counts as FREE). */
 export async function plansOf(tenantId: string): Promise<StorePlan[]> {
@@ -31,4 +31,14 @@ export async function aiPlanOf(tenantId: string): Promise<AiPlan | null> {
 export async function limitsOf(tenantId: string): Promise<TenantLimits> {
   const [plans, aiPlan] = await Promise.all([plansOf(tenantId), aiPlanOf(tenantId)]);
   return tenantLimits(plans, aiPlan);
+}
+
+/**
+ * The feature caps of one store: the higher of its own plan and the workspace's paid AI plan (storeCaps).
+ * An unknown plan value counts as FREE; a missing or lapsed AI plan adds nothing.
+ */
+export async function capsOfStore(store: { plan: string; tenantId: string }): Promise<ShopLimits> {
+  const plan: StorePlan = isStorePlan(store.plan) ? store.plan : "FREE";
+  // A test account keeps its limits: no need to ask for the AI plan.
+  return storeCaps(plan, plan === "UNLIMITED" ? null : await aiPlanOf(store.tenantId));
 }

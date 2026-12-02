@@ -7,7 +7,8 @@ import { WA_GRAPH } from "@/lib/whatsapp/cloud";
 import { STT_MAX_BYTES, transcribe } from "@/lib/voice/stt";
 import { accountFor } from "./meta-client";
 import { startOfShopDay } from "./pipeline";
-import { SHOP_LIMITS, type StorePlan } from "./plans";
+import { isStorePlan, storeCaps, type AiPlan } from "./plans";
+import { aiPlanOf } from "./tenant-plans";
 
 export type VoiceSource =
   /** Instagram / Messenger: the attachment's CDN url (no token needed). */
@@ -58,9 +59,9 @@ export function voiceContent(transcript: string): string {
  * voice note to a shop's page, so: only while the shop's automation is on and not paused, and only
  * up to the plan's daily number (`todayCount` already includes this note: it is stored first).
  */
-export function voiceNoteAllowed(i: { automationEnabled: boolean; pausedReason: string | null; plan: string; todayCount: number }): boolean {
+export function voiceNoteAllowed(i: { automationEnabled: boolean; pausedReason: string | null; plan: string; todayCount: number; aiPlan?: AiPlan | null }): boolean {
   if (!i.automationEnabled || i.pausedReason) return false;
-  const limits = SHOP_LIMITS[i.plan as StorePlan] ?? SHOP_LIMITS.FREE;
+  const limits = storeCaps(isStorePlan(i.plan) ? i.plan : "FREE", i.aiPlan ?? null);
   return i.todayCount <= limits.voiceNotesPerDay;
 }
 
@@ -99,7 +100,7 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
     const todayCount = await db.conversationMessage.count({
       where: { storeId, direction: "INBOUND", content: { startsWith: "[audio]" }, createdAt: { gte: startOfShopDay(new Date()) } },
     });
-    if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: store.pausedReason, plan: store.plan, todayCount })) return null;
+    if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: store.pausedReason, plan: store.plan, todayCount, aiPlan: await aiPlanOf(store.tenantId) })) return null;
     const got = await download(store, src);
     if (!got) return null;
     const t = await transcribe(got.audio, got.mime);

@@ -12,7 +12,7 @@
 // The working, with the reasoning, is in gituas-private/2026-10-13-ai-economics.md.
 
 import { AI_USD, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN } from "./prices";
-import { AI_PLAN_LIMITS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
+import { AI_PLAN_LIMITS, AI_TIER_CAPS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
 
 export const ASSUMPTIONS = {
   /** IQD for one US dollar at the Erbil market (the official rate is lower: this is the safer side). */
@@ -94,12 +94,24 @@ export function costShare(plan: StorePlan): number {
   return net > 0 ? worstCaseCostUsd(plan).total / net : Infinity;
 }
 
-/** USD a month for one Gituas AI plan whose monthly credit is used to the end (infrastructure as for a paid shop). */
-export function aiPlanWorstCaseUsd(plan: AiPlan): number {
+/**
+ * USD a month for one Gituas AI plan at full use: the monthly credit, plus what its tier's videos (voice and storage),
+ * pictures and voice notes cost on top of the credit (the credit pays the model calls; the voice, the picture model and
+ * the speech-to-text are separate bills), plus infrastructure as for a paid shop.
+ */
+export function aiPlanWorstCase(plan: AiPlan): CostBreakdown {
   const a = ASSUMPTIONS;
   const paid = (AI_USD[plan] ?? 0) > 0;
-  return AI_PLAN_LIMITS[plan].aiUsd + (paid ? (AI_PLAN_LIMITS[plan].aiOpusUsd > 0 ? a.infraUsdOpus : a.infraUsdPaid) : 0);
+  const caps = AI_TIER_CAPS[plan];
+  const ai = AI_PLAN_LIMITS[plan].aiUsd;
+  const videos = caps.videosPerMonth * ((a.ttsUsdPer1kChars * a.charsPerVideo) / 1000 + a.storageUsdPerVideo);
+  const images = caps.imagesPerMonth * a.imageUsd;
+  const notes = caps.voiceNotesPerDay * 30 * a.asrUsdPerNote;
+  const infra = !paid ? 0 : AI_PLAN_LIMITS[plan].aiOpusUsd > 0 ? a.infraUsdOpus : a.infraUsdPaid;
+  return { ai, videos, images, notes, infra, total: ai + videos + images + notes + infra };
 }
+
+export const aiPlanWorstCaseUsd = (plan: AiPlan): number => aiPlanWorstCase(plan).total;
 
 /** What a Gituas AI plan brings in a month after the payment fee, in USD. */
 export function aiPlanNetUsd(plan: AiPlan): number {

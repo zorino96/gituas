@@ -2,7 +2,8 @@ import { db } from "@/lib/db";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
 import type { MetaPlatform } from "./meta-client";
 import { startOfShopDay } from "./pipeline";
-import { dailyCap, SHOP_LIMITS, type StorePlan } from "./plans";
+import { dailyCap, storeCaps, type StorePlan } from "./plans";
+import { aiPlanOf } from "./tenant-plans";
 import { aiVaryUsed, smartUsed } from "./quota";
 
 const DAY = 86_400_000;
@@ -25,13 +26,15 @@ export async function loadShopState(tenantId: string, storeId?: string, preferAc
     smartUsed(store.id),
   ]);
   const plan = store.plan as StorePlan;
+  const aiPlan = await aiPlanOf(store.tenantId);
+  const caps = storeCaps(plan, aiPlan);
   return {
     stores,
     store,
     templates,
     products,
     posts,
-    usage: { plan, activePosts, postSlots: SHOP_LIMITS[plan].posts, sentToday, cap: dailyCap(plan, store.dailyCap), aiUsed, aiLimit: SHOP_LIMITS[plan].aiVaryPerMonth, smartUsed: smartCount, smartLimit: SHOP_LIMITS[plan].smartPerMonth },
+    usage: { plan, activePosts, postSlots: caps.posts, sentToday, cap: dailyCap(plan, store.dailyCap, aiPlan), aiUsed, aiLimit: caps.aiVaryPerMonth, smartUsed: smartCount, smartLimit: caps.smartPerMonth },
   } as const;
 }
 

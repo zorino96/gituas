@@ -2,6 +2,7 @@
 // per-minute clock (src/app/api/cron/scheduled): never throws, one failing store never stops the rest.
 
 import { db } from "@/lib/db";
+import type { Prisma } from "@/generated/prisma/client";
 import { adVideoEnabled } from "./enabled";
 import { startOfShopDay } from "@/lib/shop/pipeline";
 import type { StorePlan } from "@/lib/shop/plans";
@@ -102,13 +103,20 @@ export function isVideoDue(store: { videoAutoHour: number; videoAutoLastAt: Date
  * or about a very recent case still waits as a draft (prepare.ts decides that when the script is written). Mode DRAFT keeps it for reading.
  */
 export async function runVideoAutomation(now = Date.now()): Promise<Record<string, number>> {
-  const stores = await db.store.findMany({
-    // A store on the free plan has no video allowance: it must not sit at the front of the queue forever.
-    where: { videoAutoMode: { in: ["DRAFT", "PUBLISH"] }, pausedReason: null, plan: { not: "FREE" } },
-    orderBy: { videoAutoLastAt: { sort: "asc", nulls: "first" } },
-    select: { id: true, tenantId: true, plan: true, videoAutoMode: true, videoAutoTier: true, videoAutoHour: true, videoAutoLastAt: true, videoLang: true, videoAutoPlan: true, fbPageId: true, igUserId: true, tenant: { select: { ownerId: true } } },
-    take: 50,
-  });
+  const where = { videoAutoMode: { in: ["DRAFT", "PUBLISH"] }, pausedReason: null } satisfies Prisma.StoreWhereInput;
+  const select = { id: true, tenantId: true, plan: true, videoAutoMode: true, videoAutoTier: true, videoAutoHour: true, videoAutoLastAt: true, videoLang: true, videoAutoPlan: true, fbPageId: true, igUserId: true, tenant: { select: { ownerId: true } } } satisfies Prisma.StoreSelect;
+  const orderBy = { videoAutoLastAt: { sort: "asc", nulls: "first" } } satisfies Prisma.StoreOrderByWithRelationInput;
+  // A store on the free plan has no video allowance of its own: it must not sit at the front of the queue forever. The exception is a
+  // workspace with a paid Gituas AI plan, which brings videos (limitsOf decides, and a lapsed plan brings none). The columns may not
+  // be in the database yet: then the older query alone runs.
+  const stores = await db.store
+    .findMany({
+      where: { ...where, OR: [{ plan: { not: "FREE" } }, { tenant: { gituasPlan: { in: ["BASIC", "PRO", "MAX"] }, gituasPaidUntil: { gt: new Date(now) } } }] },
+      orderBy,
+      select,
+      take: 50,
+    })
+    .catch(() => db.store.findMany({ where: { ...where, plan: { not: "FREE" } }, orderBy, select, take: 50 }));
   // Only the stores whose video is due have their profile read (most minutes of the day none is): their goal decides the kind
   // of video, and a story follows what the page is about. (loadProfiles never throws: a failed read is no profile, so an ad.)
   const due = stores.filter((s) => isVideoDue(s, now));
@@ -132,7 +140,7 @@ export async function runVideoAutomation(now = Date.now()): Promise<Record<strin
       // The tier follows the workspace's plans: Opus videos if it has the Opus plan, else Haiku.
       const lim = await limitsOf(s.tenantId);
       const wanted: VideoTier = isVideoTier(s.videoAutoTier) ? s.videoAutoTier : "LITE";
-      const tier: VideoTier = lim.videos[wanted] > 0 ? wanted : defaultTierFor(s.plan as StorePlan);
+      const tier: VideoTier = lim.videos[wanted] > 0 ? wanted : lim.videos.PRO + lim.videos.LITE > 0 ? (lim.videos.PRO > 0 ? "PRO" : "LITE") : defaultTierFor(s.plan as StorePlan);
       if ((await videosUsed(s.tenantId, tier)) >= lim.videos[tier]) {
         bump("no_allowance");
         continue;

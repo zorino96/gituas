@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ASSUMPTIONS, costShare, netRevenueUsd, worstCaseCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
-import { checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
-import { SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY, planUsesOpus, tenantLimits } from "@/lib/shop/plans";
+import { aiPlanCostShare, aiPlanNetUsd, aiPlanWorstCase, ASSUMPTIONS, costShare, netRevenueUsd, worstCaseCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
+import { AI_USD, checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
+import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
 
 describe("a store that uses every limit of its plan", () => {
   it("leaves a margin on every paid plan", () => {
@@ -94,5 +94,82 @@ describe("the Opus plan's price", () => {
     expect(checkoutPrice("SHOP", "MAX", "MAX")).toBe(59_750);
     expect(checkoutPrice("SHOP", "MAX", "PRO")).toBeNull();
     vi.unstubAllEnvs();
+  });
+});
+
+describe("an AI plan at full use, with the videos, pictures and voice notes it unlocks", () => {
+  it("stays inside the ceiling after the payment fee on every paid AI plan", () => {
+    for (const p of AI_PLANS) {
+      if (!AI_USD[p]) continue;
+      const c = aiPlanWorstCase(p);
+      const share = aiPlanCostShare(p);
+      expect(share, `${p}: ${(share * 100).toFixed(1)}% of the net price (cost ${c.total.toFixed(2)} of ${aiPlanNetUsd(p).toFixed(2)})`).toBeLessThanOrEqual(ASSUMPTIONS.maxAiPlanCostShare);
+    }
+  });
+
+  it("counts the renders and the notes on top of the credit", () => {
+    for (const p of ["BASIC", "PRO", "MAX"] as const) {
+      const c = aiPlanWorstCase(p);
+      expect(c.ai).toBe(AI_PLAN_LIMITS[p].aiUsd);
+      expect(c.videos).toBeGreaterThan(0);
+      expect(c.images).toBeGreaterThan(0);
+      expect(c.notes).toBeGreaterThan(0);
+      expect(c.total).toBeCloseTo(c.ai + c.videos + c.images + c.notes + c.infra);
+    }
+  });
+
+  it("never gives an AI tier more of a feature than the store plan it stands for", () => {
+    for (const p of ["BASIC", "PRO", "MAX"] as const) {
+      const t = AI_TIER_CAPS[p];
+      const s = SHOP_LIMITS[t.store];
+      expect(t.videosPerMonth).toBeLessThanOrEqual(s.videosPerMonth);
+      expect(t.imagesPerMonth).toBeLessThanOrEqual(s.imagesPerMonth);
+      expect(t.voiceNotesPerDay).toBeLessThanOrEqual(s.voiceNotesPerDay);
+      expect(t.videosPerMonth).toBeLessThanOrEqual(VIDEOS_PER_DAY * 30);
+    }
+  });
+});
+
+describe("what a paid AI plan unlocks", () => {
+  it("brings the equivalent tier's caps to a Free store", () => {
+    expect(storeCaps("FREE", "BASIC")).toMatchObject({ posts: 25, repliesPerDay: 1000, aiVaryPerMonth: 150, smartPerMonth: 400, voiceNotesPerDay: AI_TIER_CAPS.BASIC.voiceNotesPerDay });
+    expect(storeCaps("FREE", "PRO")).toMatchObject({ posts: null, repliesPerDay: 5000, aiVaryPerMonth: 300, smartPerMonth: 800, voiceNotesPerDay: AI_TIER_CAPS.PRO.voiceNotesPerDay });
+    expect(storeCaps("FREE", "MAX").aiVaryPerMonth).toBe(1000);
+    expect(storeCaps("FREE", null)).toEqual(SHOP_LIMITS.FREE);
+  });
+
+  it("takes the higher of the store plan and the AI tier, never the sum", () => {
+    expect(storeCaps("PRO", "BASIC").repliesPerDay).toBe(5000);
+    expect(storeCaps("PRO", "BASIC").posts).toBeNull();
+    expect(storeCaps("MERCHANT", "PRO").smartPerMonth).toBe(800);
+    expect(storeCaps("MAX", "MAX").voiceNotesPerDay).toBe(SHOP_LIMITS.MAX.voiceNotesPerDay);
+    const both = tenantLimits(["MAX"], "MAX");
+    const alone = tenantLimits(["MAX"]);
+    expect(both.videos).toEqual(alone.videos);
+    expect(both.images).toBe(alone.images);
+  });
+
+  it("leaves a test account exactly as it was", () => {
+    expect(storeCaps("UNLIMITED", "BASIC")).toBe(SHOP_LIMITS.UNLIMITED);
+    const a = tenantLimits(["UNLIMITED"]);
+    const b = tenantLimits(["UNLIMITED"], "MAX");
+    expect({ ...b, aiUsd: 0, aiOpusUsd: 0 }).toEqual({ ...a, aiUsd: 0, aiOpusUsd: 0 });
+  });
+
+  it("gives a Free workspace its tier's videos and pictures (a lapsed plan is null and brings none)", () => {
+    const l = tenantLimits(["FREE"], "PRO");
+    expect(l.videos.LITE + l.videos.PRO).toBe(AI_TIER_CAPS.PRO.videosPerMonth);
+    expect(l.images).toBe(AI_TIER_CAPS.PRO.imagesPerMonth);
+    expect(l.videosPerDay).toBe(VIDEOS_PER_DAY);
+    expect(l.imagesPerDay).toBeGreaterThan(0);
+    const free = tenantLimits(["FREE"], null);
+    expect(free.videos).toEqual({ LITE: 0, PRO: 0 });
+    expect(free.images).toBe(0);
+  });
+
+  it("keeps the larger of two when a store plan has more than the AI tier", () => {
+    const l = tenantLimits(["PRO"], "BASIC");
+    expect(l.videos.LITE).toBe(SHOP_LIMITS.PRO.videosPerMonth);
+    expect(l.images).toBe(SHOP_LIMITS.PRO.imagesPerMonth);
   });
 });

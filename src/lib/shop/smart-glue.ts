@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { cityLabel } from "@/lib/orders/cities";
 import { cityFees, COPY, deliveryLine, type CardProduct, type CardStore } from "./compose";
 import { formatMoney, type Lang } from "./money";
-import { SHOP_LIMITS, type StorePlan } from "./plans";
+import { capsOfStore } from "./tenant-plans";
 import { countSmart, smartUsed } from "./quota";
 import { loadProfile, profileLines } from "./profile";
 import { smartReply, type SmartFacts, type SmartKind, type SmartOutput, type SmartProduct } from "./smart";
@@ -108,8 +108,7 @@ async function history(storeId: string, senderId: string, exceptId: string | und
 export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
   const { store } = ctx;
   if (!store.aiReplies) return null;
-  const plan = store.plan as StorePlan;
-  if ((await smartUsed(store.id)) >= SHOP_LIMITS[plan].smartPerMonth) return null;
+  if ((await smartUsed(store.id)) >= (await capsOfStore(store)).smartPerMonth) return null;
   try {
     const kit = await db.brandKit.findUnique({ where: { tenantId: store.tenantId }, select: { tagline: true, deliveryNote: true } });
     // What the owner told Gituas about the work, once they have finished the interview (the lines are empty before). A public

@@ -24,8 +24,8 @@ import { can } from "@/lib/newsroom/roles";
 import { dict } from "@/lib/i18n";
 import { ordersByCity } from "@/lib/orders/stats";
 import { aiVaryUsed, smartUsed } from "@/lib/shop/quota";
-import { dailyCap, isStorePlan, SHOP_LIMITS, type StorePlan } from "@/lib/shop/plans";
-import { limitsOf } from "@/lib/shop/tenant-plans";
+import { dailyCap, isStorePlan, storeCaps, type StorePlan } from "@/lib/shop/plans";
+import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
 import { readComments, readConversations, readInsights, type Unreadable } from "./reads-live";
 import { isWaRef, readWhatsApp, readWhatsAppChat, type WaUnreadable } from "./reads-wa-live";
@@ -686,7 +686,7 @@ const get_plan_usage = defineRead({
       select: { id: true, name: true, igUsername: true, plan: true, planPaidUntil: true, dailyCap: true },
     });
     const dayStart = new Date(startOfBaghdadDay(now));
-    const [allowance, videos, pictures, perShop, limits, accts, aiBilling] = await Promise.all([
+    const [allowance, videos, pictures, perShop, limits, accts, aiBilling, aiPlan] = await Promise.all([
       allowanceOf({ scope: ctx.tenantId }).catch(() => null),
       adVideoEnabled() ? workspaceVideos(ctx.tenantId).catch(() => null) : null,
       imagesLeft(ctx.tenantId).catch(() => null),
@@ -704,18 +704,19 @@ const get_plan_usage = defineRead({
       limitsOf(ctx.tenantId),
       accountUsage(ctx.tenantId).catch(() => null),
       loadAiBilling(ctx.tenantId),
+      aiPlanOf(ctx.tenantId),
     ]);
     const shops = stores.map((s, i) => {
       const plan = livePlan(s, now);
       const key: StorePlan = isStorePlan(plan) ? plan : "FREE";
-      const lim = SHOP_LIMITS[key];
+      const lim = storeCaps(key, aiPlan);
       const use = perShop[i];
       return {
         name: s.name || (s.igUsername ? `@${s.igUsername}` : "—"),
         plan: key,
         paidUntil: s.planPaidUntil ? (baghdadIso(s.planPaidUntil)?.slice(0, 10) ?? null) : null,
         planDaysRanOut: key !== s.plan,
-        repliesToday: { used: use.sentToday, limit: dailyCap(key, s.dailyCap) },
+        repliesToday: { used: use.sentToday, limit: dailyCap(key, s.dailyCap, aiPlan) },
         smartRepliesThisMonth: { used: use.smart, limit: lim.smartPerMonth },
         aiVariationsThisMonth: { used: use.aiVaried, limit: lim.aiVaryPerMonth },
         automatedPosts: { active: use.activePosts, limit: lim.posts ?? "all" },

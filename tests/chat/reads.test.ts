@@ -41,7 +41,7 @@ vi.mock("@/lib/advideo/limits", () => ({
 vi.mock("@/lib/ai/image-left", () => ({ imagesLeft: vi.fn(async () => ({ month: 5, day: 2 })) }));
 vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 31 })), OPTIONAL_SHARE: 0.7 }));
 vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 3), smartUsed: vi.fn(async () => 7) }));
-vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ aiUsd: 1.25, images: 6 })) }));
+vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ aiUsd: 1.25, images: 6 })), aiPlanOf: vi.fn(async () => null) }));
 vi.mock("@/lib/shop/state", () => ({ loadCommentOutcomes: vi.fn(async () => ({})) }));
 
 import { loadAssistantState } from "@/lib/assistant/state";

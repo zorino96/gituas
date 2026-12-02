@@ -64,9 +64,9 @@ export function planUsesOpus(plan: StorePlan): boolean {
   return opusAvailable() && SHOP_LIMITS[plan].aiOpusUsd > 0;
 }
 
-/** The store's own cap applies when it is lower than the plan's. */
-export function dailyCap(plan: StorePlan, storeCap: number | null): number {
-  const planCap = SHOP_LIMITS[plan].repliesPerDay;
+/** The store's own cap applies when it is lower than the plan's (the plan being the higher of the store plan and the workspace's AI plan). */
+export function dailyCap(plan: StorePlan, storeCap: number | null, aiPlan: AiPlan | null = null): number {
+  const planCap = storeCaps(plan, aiPlan).repliesPerDay;
   return storeCap != null && storeCap < planCap ? storeCap : planCap;
 }
 
@@ -101,6 +101,51 @@ export function aiPlanOpusUsd(plan: AiPlan): number {
   return opusAvailable() ? AI_PLAN_LIMITS[plan].aiOpusUsd : 0;
 }
 
+/**
+ * What a paid Gituas AI plan unlocks besides its credit: the feature caps of an equivalent store tier.
+ * `store` is the tier whose posts covered, replies a day and AI variation / smart reply counts the plan brings;
+ * the three numbers below it are set for the AI plan itself, because here a video's voice, a picture and a voice
+ * note are paid on top of the credit, so each tier's counts are the largest that still leave the margin
+ * (src/lib/billing/economics.ts, tests/billing/economics.test.ts). A holder of both a store plan and an AI plan
+ * gets the higher of the two for every cap, never the sum. FREE brings nothing.
+ */
+export interface AiTierCaps {
+  store: StorePlan;
+  voiceNotesPerDay: number;
+  videosPerMonth: number;
+  imagesPerMonth: number;
+}
+
+export const AI_TIER_CAPS: Record<AiPlan, AiTierCaps> = {
+  FREE: { store: "FREE", voiceNotesPerDay: 0, videosPerMonth: 0, imagesPerMonth: 0 },
+  BASIC: { store: "MERCHANT", voiceNotesPerDay: 4, videosPerMonth: 6, imagesPerMonth: 3 },
+  PRO: { store: "PRO", voiceNotesPerDay: 8, videosPerMonth: 8, imagesPerMonth: 4 },
+  MAX: { store: "MAX", voiceNotesPerDay: 4, videosPerMonth: 2, imagesPerMonth: 2 },
+};
+
+/** `posts` null means all, which is the highest. */
+const higherPosts = (a: number | null, b: number | null): number | null => (a === null || b === null ? null : Math.max(a, b));
+
+/**
+ * The per-store feature caps of a store on `plan` in a workspace with `aiPlan` (null = Free or lapsed): the higher of the
+ * store plan and the AI tier for each cap. A test account (UNLIMITED) keeps its limits as they are. Only the caps that
+ * belong to a store are merged here; videos and pictures are the workspace's (tenantLimits) and the AI dollars are added there.
+ */
+export function storeCaps(plan: StorePlan, aiPlan: AiPlan | null): ShopLimits {
+  const own = SHOP_LIMITS[plan];
+  if (!aiPlan || aiPlan === "FREE" || plan === "UNLIMITED") return own;
+  const tier = AI_TIER_CAPS[aiPlan];
+  const t = SHOP_LIMITS[tier.store];
+  return {
+    ...own,
+    posts: higherPosts(own.posts, t.posts),
+    repliesPerDay: Math.max(own.repliesPerDay, t.repliesPerDay),
+    aiVaryPerMonth: Math.max(own.aiVaryPerMonth, t.aiVaryPerMonth),
+    smartPerMonth: Math.max(own.smartPerMonth, t.smartPerMonth),
+    voiceNotesPerDay: Math.max(own.voiceNotesPerDay, tier.voiceNotesPerDay),
+  };
+}
+
 export interface TenantLimits {
   aiUsd: number;
   aiOpusUsd: number;
@@ -117,7 +162,8 @@ export interface TenantLimits {
  * What a workspace may use in all: the AI and the videos belong to the workspace, not to each
  * connected account, so another Facebook Page or Instagram account does not bring another free
  * allowance. Every paid store brings its plan's allowance; free stores bring one allowance in all,
- * and only when there is no paid store. A paid Gituas AI plan adds its monthly credit on top.
+ * and only when there is no paid store. A paid Gituas AI plan adds its monthly credit on top, and unlocks its tier's videos
+ * and pictures (the higher of the two, not the sum).
  */
 export function tenantLimits(plans: readonly StorePlan[], aiPlan: AiPlan | null = null): TenantLimits {
   const paid = plans.filter((p) => p !== "FREE");
@@ -141,10 +187,20 @@ export function tenantLimits(plans: readonly StorePlan[], aiPlan: AiPlan | null 
     out.images += l.imagesPerMonth;
     out.imagesPerDay += imagesPerDayOf(p, l.imagesPerMonth);
   }
-  // The Gituas AI plan is added on top of the store plans (null = Free: nothing monthly). No videos or pictures come with it.
   if (aiPlan) {
+    // The AI plan's credit is added on top of the store plans (null = Free: nothing monthly).
     out.aiUsd += AI_PLAN_LIMITS[aiPlan].aiUsd;
     out.aiOpusUsd += aiPlanOpusUsd(aiPlan);
+    // Its videos and pictures are the higher of the store plans' and the AI tier's, never the sum. A test workspace keeps its own.
+    const tier = AI_TIER_CAPS[aiPlan];
+    if (!testSeen) {
+      if (tier.videosPerMonth > out.videos.LITE + out.videos.PRO) {
+        out.videos = aiPlanOpusUsd(aiPlan) > 0 ? { LITE: 0, PRO: tier.videosPerMonth } : { LITE: tier.videosPerMonth, PRO: 0 };
+      }
+      if (tier.videosPerMonth > 0) out.videosPerDay = Math.max(out.videosPerDay, VIDEOS_PER_DAY);
+      if (tier.imagesPerMonth > out.images) out.images = tier.imagesPerMonth;
+      if (tier.imagesPerMonth > 0) out.imagesPerDay = Math.max(out.imagesPerDay, IMAGES_PER_DAY);
+    }
   }
   return out;
 }

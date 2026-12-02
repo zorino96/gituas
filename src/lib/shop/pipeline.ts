@@ -14,7 +14,8 @@ import { buildCommentJobs, buildDmJobs, type JobSpec } from "./jobs";
 import { productNamedIn, typedText } from "@/lib/whatsapp/webhook";
 import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } from "./meta-client";
 import type { Lang } from "./money";
-import { dailyCap, SHOP_LIMITS, type StorePlan } from "./plans";
+import { dailyCap, storeCaps, type StorePlan } from "./plans";
+import { aiPlanOf, capsOfStore } from "./tenant-plans";
 import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE } from "./policy";
 import { runJob } from "./outbox";
 import { aiVaryUsed, countAiVary } from "./quota";
@@ -119,7 +120,7 @@ function waUrl(tenant: Store["tenant"], text: string): string | null {
 }
 
 async function vary(store: Store, sample: string, lang: Lang): Promise<string> {
-  if ((await aiVaryUsed(store.id)) >= SHOP_LIMITS[store.plan as StorePlan].aiVaryPerMonth) return sample;
+  if ((await aiVaryUsed(store.id)) >= (await capsOfStore(store)).aiVaryPerMonth) return sample;
   const r = await varySample(sample, lang, undefined, aiFor(store));
   if (r.ai) await countAiVary(store.id);
   return r.text;
@@ -192,6 +193,7 @@ async function planComment(msg: Msg, classify: Classify, carry: RuleCarry): Prom
     sentToday(store.id, now),
   ]);
   const plan = store.plan as StorePlan;
+  const aiPlan = await aiPlanOf(store.tenantId);
   const g = gate({
     now,
     store,
@@ -199,11 +201,11 @@ async function planComment(msg: Msg, classify: Classify, carry: RuleCarry): Prom
     author: { id: msg.authorId, name: msg.authorHandle },
     post,
     newerAutomatedPosts: newer,
-    postSlots: SHOP_LIMITS[plan].posts,
+    postSlots: storeCaps(plan, aiPlan).posts,
     repliedToAuthorOnPostToday: repliedBefore > 0,
     threadPaused: paused > 0,
     sentToday: sent,
-    dailyCap: dailyCap(plan, store.dailyCap),
+    dailyCap: dailyCap(plan, store.dailyCap, aiPlan),
   });
   if (!g.ok && g.reason !== "author_limit") {
     await finish(msg.id, "SKIPPED", g.reason);
@@ -347,7 +349,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry): Promise<s
     db.threadPause.count({ where: { tenantId: store.tenantId, platform, threadKey: senderId } }),
     sentToday(store.id, now),
   ]);
-  const g = gateDm({ store, threadPaused: paused > 0, sentToday: sent, dailyCap: dailyCap(store.plan as StorePlan, store.dailyCap) });
+  const g = gateDm({ store, threadPaused: paused > 0, sentToday: sent, dailyCap: dailyCap(store.plan as StorePlan, store.dailyCap, await aiPlanOf(store.tenantId)) });
   if (!g.ok) {
     await finish(msg.id, "SKIPPED", g.reason);
     return [];
