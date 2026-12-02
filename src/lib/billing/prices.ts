@@ -1,6 +1,8 @@
 import { opusAvailable } from "@/lib/ai/models";
 
 export type BillingProduct = "SHOP" | "NEWS" | "STUDIO";
+/** Everything an invoice can be for: the three above plus the Gituas AI plan, the MCP plan and a credit top-up pack. */
+export type InvoiceProduct = BillingProduct | "AI" | "MCP" | "CREDITS";
 
 export const PERIOD_DAYS = 30;
 const DAY = 86_400_000;
@@ -127,21 +129,21 @@ export function maxPlanOpen(): boolean {
 }
 
 /** What a checkout may charge: the price of a plan that is for sale right now, or null. */
-export function checkoutPrice(product: BillingProduct, plan: string, currentPlan?: string): number | null {
+export function checkoutPrice(product: InvoiceProduct, plan: string, currentPlan?: string): number | null {
   // A store already on the Max plan may renew it whatever the switch says; nobody new may buy it before the switch (the database must know the plan first).
   if (product === "SHOP" && plan === "MAX" && !maxPlanOpen() && currentPlan !== "MAX") return null;
   return priceFor(product, plan);
 }
 
 /** The dollar price shown for a plan that is for sale, or null. Studio packs are dinar amounts and have none. */
-export function usdPriceFor(product: BillingProduct, plan: string): number | null {
+export function usdPriceFor(product: InvoiceProduct, plan: string): number | null {
   if (product === "STUDIO") return null;
-  const table = product === "SHOP" ? SHOP_USD : NEWS_USD;
+  const table = product === "SHOP" ? SHOP_USD : product === "AI" ? AI_USD : product === "MCP" ? MCP_USD : product === "CREDITS" ? TOPUP_USD : NEWS_USD;
   return Object.hasOwn(table, plan) ? table[plan] : null;
 }
 
 /** What a plan that is for sale is charged, in dinar (the dollar price at the server's rate; a Studio pack is its own amount), or null. */
-export function priceFor(product: BillingProduct, plan: string, rate = usdIqdRate()): number | null {
+export function priceFor(product: InvoiceProduct, plan: string, rate = usdIqdRate()): number | null {
   if (product === "STUDIO") return Object.hasOwn(STUDIO_PACKS, plan) ? STUDIO_PACKS[plan] : null;
   const usd = usdPriceFor(product, plan);
   return usd == null ? null : usdToIqd(usd, rate);
@@ -158,7 +160,7 @@ export function extendPaidUntil(current: Date | null, now: Date, days = PERIOD_D
  * while a period is still running: the remaining time is converted at the price ratio (cheap
  * months become a few expensive days, and a downgrade keeps its value), then one period is added.
  */
-export function nextPaidUntil(product: BillingProduct, current: { plan: string; paidUntil: Date | null }, newPlan: string, now: Date, days = PERIOD_DAYS): Date {
+export function nextPaidUntil(product: InvoiceProduct, current: { plan: string; paidUntil: Date | null }, newPlan: string, now: Date, days = PERIOD_DAYS): Date {
   const remaining = current.paidUntil && current.paidUntil.getTime() > now.getTime() ? current.paidUntil.getTime() - now.getTime() : 0;
   if (!remaining || current.plan === newPlan) return extendPaidUntil(current.paidUntil, now, days);
   const oldPrice = usdPriceFor(product, current.plan) ?? 0;

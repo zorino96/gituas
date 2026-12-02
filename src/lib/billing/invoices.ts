@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
-import { checkoutPrice, nextPaidUntil, PLAN_LABEL, usdPriceFor, type BillingProduct } from "./prices";
+import { checkoutPrice, nextPaidUntil, PLAN_LABEL, TOPUP_USD, usdPriceFor, type InvoiceProduct } from "./prices";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
 
@@ -18,7 +18,7 @@ export type CheckoutResult = { ok: true; url: string } | { ok: false; error: str
  */
 export async function startCheckout(i: {
   tenantId: string;
-  product: BillingProduct;
+  product: InvoiceProduct;
   plan: string;
   storeId: string | null;
   origin: string;
@@ -50,7 +50,7 @@ export async function startCheckout(i: {
     referenceId: inv.id,
     total: amount,
     // Plans are priced in dollars and charged in dinar at the server's rate: the line shows both.
-    label: `Gituas — ${PLAN_LABEL[i.plan] ?? i.plan}${usd != null ? ` ($${usd})` : ""}`,
+    label: invoiceLabel(i.product, i.plan, usd),
     webhookUrl: `${SHOP_ORIGIN}/api/billing/wayl`,
     webhookSecret: secret,
     redirectionUrl: `${i.origin}${i.returnPath}?invoice=${inv.id}`,
@@ -62,6 +62,14 @@ export async function startCheckout(i: {
   }
   await db.invoice.update({ where: { id: inv.id }, data: { waylLinkId: r.link.id, url: r.link.url } });
   return { ok: true, url: r.link.url! };
+}
+
+/** The line Wayl shows. The new products have their own names: a plan code like PRO or UNLIMITED means something else there. */
+function invoiceLabel(product: InvoiceProduct, plan: string, usd: number | null): string {
+  if (product === "AI") return `Gituas AI — ${plan} ($${usd})`;
+  if (product === "MCP") return `Gituas MCP — ${plan} ($${usd})`;
+  if (product === "CREDITS") return `Gituas AI credit ($${usd})`;
+  return `Gituas — ${PLAN_LABEL[plan] ?? plan}${usd != null ? ` ($${usd})` : ""}`;
 }
 
 /** Tenants allowed to get a real plan from a test-mode payment (comma-separated ids in WAYL_TEST_TENANTS); empty by default. */
@@ -103,7 +111,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         if (s && s.plan !== "UNLIMITED") {
           await tx.store.update({
             where: { id: inv.storeId },
-            data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: nextPaidUntil(inv.product as BillingProduct, { plan: s.plan, paidUntil: s.planPaidUntil }, inv.plan, now) },
+            data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: s.plan, paidUntil: s.planPaidUntil }, inv.plan, now) },
           });
           applied = true;
         }
@@ -117,9 +125,27 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         if (t) {
           await tx.tenant.update({
             where: { id: inv.tenantId },
-            data: { plan: inv.plan as "LITE" | "MANUAL" | "AUTO" | "ENTERPRISE", planPaidUntil: nextPaidUntil(inv.product as BillingProduct, { plan: t.plan, paidUntil: t.planPaidUntil }, inv.plan, now) },
+            data: { plan: inv.plan as "LITE" | "MANUAL" | "AUTO" | "ENTERPRISE", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: t.plan, paidUntil: t.planPaidUntil }, inv.plan, now) },
           });
           applied = true;
+        }
+      } else if (inv.product === "AI" || inv.product === "MCP") {
+        // The workspace-level AI or MCP plan: its own columns, never Tenant.plan or a store plan.
+        await tx.$queryRaw`SELECT 1 FROM "Tenant" WHERE "id" = ${inv.tenantId} FOR UPDATE`;
+        const ai = inv.product === "AI";
+        const t = await tx.tenant.findUnique({ where: { id: inv.tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, mcpPlan: true, mcpPaidUntil: true } });
+        if (t) {
+          const cur = ai ? { plan: t.gituasPlan ?? "", paidUntil: t.gituasPaidUntil } : { plan: t.mcpPlan ?? "", paidUntil: t.mcpPaidUntil };
+          const until = nextPaidUntil(inv.product as InvoiceProduct, cur, inv.plan, now);
+          await tx.tenant.update({ where: { id: inv.tenantId }, data: ai ? { gituasPlan: inv.plan, gituasPaidUntil: until } : { mcpPlan: inv.plan, mcpPaidUntil: until } });
+          applied = true;
+        }
+      } else if (inv.product === "CREDITS") {
+        // A top-up pack: the USD paid is the USD added to the balance, once (the claim above). It never expires.
+        const usd = Object.hasOwn(TOPUP_USD, inv.plan) ? TOPUP_USD[inv.plan] : 0;
+        if (usd > 0) {
+          const n = await tx.$executeRaw`UPDATE "Tenant" SET "aiCreditUsd" = COALESCE("aiCreditUsd", 0) + ${usd}::double precision WHERE "id" = ${inv.tenantId}`;
+          applied = n > 0;
         }
       }
     }
@@ -142,9 +168,13 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
  * settles), and only a still-unpaid one is invalidated at Wayl and expired. If Wayl cannot be
  * reached the invoice is left alone and retried tomorrow.
  */
-export async function expireOverdue(now = new Date()): Promise<{ stores: number; invoices: number }> {
+export async function expireOverdue(now = new Date()): Promise<{ stores: number; invoices: number; aiPlans: number; mcpPlans: number }> {
   // A lapsed newsroom plan is not downgraded here: freezing is computed from its dates (newsroomAccess).
   const stores = await db.store.updateMany({ where: { planPaidUntil: { lt: now }, NOT: { plan: "FREE" } }, data: { plan: "FREE" } });
+  // A lapsed AI or MCP plan drops to Free (null). Store plans, the top-up balance and Tenant.plan are not touched.
+  // A failure (for example the columns are not in the database yet) must not stop the rest of the day's work.
+  const aiPlans = await db.tenant.updateMany({ where: { gituasPaidUntil: { lt: now }, NOT: { gituasPlan: null } }, data: { gituasPlan: null } }).catch(() => ({ count: 0 }));
+  const mcpPlans = await db.tenant.updateMany({ where: { mcpPaidUntil: { lt: now }, NOT: { mcpPlan: null } }, data: { mcpPlan: null } }).catch(() => ({ count: 0 }));
   const stale = await db.invoice.findMany({
     where: { status: "PENDING", createdAt: { lt: new Date(now.getTime() - INVOICE_TTL_MS) } },
     select: { id: true },
@@ -162,5 +192,5 @@ export async function expireOverdue(now = new Date()): Promise<{ stores: number;
     const expired = await db.invoice.updateMany({ where: { id, status: "PENDING" }, data: { status: "EXPIRED" } });
     invoices += expired.count;
   }
-  return { stores: stores.count, invoices };
+  return { stores: stores.count, invoices, aiPlans: aiPlans.count, mcpPlans: mcpPlans.count };
 }
