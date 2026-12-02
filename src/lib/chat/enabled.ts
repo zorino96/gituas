@@ -14,7 +14,7 @@ export const newsChatEnabled = (tenantId?: string): boolean => {
 };
 
 /**
- * Chat-only shell. CHAT_ONLY=1 makes the chat the whole app (classic pages sit behind "More"). It only has effect while the chat is on:
- * CHAT_ENABLED=0 always wins. Unset, it is off and the app keeps its current shape.
+ * Chat-only shell. The chat is the whole app (classic pages sit behind "More"). On unless CHAT_ONLY=0, which is the kill switch.
+ * It only has effect while the chat is on: CHAT_ENABLED=0 always wins.
  */
-export const chatOnly = (): boolean => process.env.CHAT_ONLY?.trim() === "1" && chatEnabled();
+export const chatOnly = (): boolean => process.env.CHAT_ONLY?.trim() !== "0" && chatEnabled();

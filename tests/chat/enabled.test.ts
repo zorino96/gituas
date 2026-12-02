@@ -24,20 +24,27 @@ const set = (chat: string | undefined, only: string | undefined) => {
 };
 
 describe("chatOnly", () => {
-  it("is on only when CHAT_ONLY=1 and the chat is on", () => {
+  it("is on by default when CHAT_ONLY is unset", () => {
+    set(undefined, undefined);
+    expect(chatOnly()).toBe(true);
+    expect(chatEnabled()).toBe(true);
+  });
+
+  it("is on when CHAT_ONLY=1", () => {
     set(undefined, "1");
     expect(chatOnly()).toBe(true);
   });
 
-  it("CHAT_ENABLED=0 always wins over CHAT_ONLY=1", () => {
-    set("0", "1");
-    expect(chatEnabled()).toBe(false);
+  it("CHAT_ONLY=0 is the kill switch", () => {
+    set(undefined, "0");
     expect(chatOnly()).toBe(false);
   });
 
-  it("is off when CHAT_ONLY is unset, so behaviour is unchanged", () => {
-    set(undefined, undefined);
+  it("CHAT_ENABLED=0 always wins", () => {
+    set("0", "1");
+    expect(chatEnabled()).toBe(false);
     expect(chatOnly()).toBe(false);
-    expect(chatEnabled()).toBe(true);
+    set("0", undefined);
+    expect(chatOnly()).toBe(false);
   });
 });
