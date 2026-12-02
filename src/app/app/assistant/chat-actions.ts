@@ -10,10 +10,12 @@ import { actorFromSession } from "@/lib/chat/session";
 import {
   deleteAllThreads,
   deleteThread,
+  effectiveStatus,
   getAutonomy,
   getOwnThread,
   listThreads,
   loadMessages,
+  markThreadSeen,
   messageToDto,
   pinThread,
   renameThread,
@@ -51,7 +53,11 @@ export async function getThreadAction(
   const messages = rows
     .map((m) => messageToDto(m, runMap, now))
     .filter((m): m is MessageDto => !!m && (m.role === "user" || !!m.text || m.blocks.length > 0 || m.runs.length > 0));
-  return { ok: true, thread: toSummary(thread), messages, remaining, busy: !!thread.busyUntil && thread.busyUntil.getTime() > now };
+  // Opening the thread is seeing it; the summary already says so.
+  await markThreadSeen(thread.id, { tenantId: who.actor.tenantId, userId: who.actor.userId }, now).catch(() => undefined);
+  const busy = !!thread.busyUntil && thread.busyUntil.getTime() > now;
+  const status = busy ? "RUNNING" : runs.some((r) => effectiveStatus(r, now) === "PROPOSED") ? "NEEDS_APPROVAL" : "IDLE";
+  return { ok: true, thread: toSummary(thread, status), messages, remaining, busy };
 }
 
 export async function renameThreadAction(input: { id: string; title: string }): Promise<{ ok: boolean }> {

@@ -233,11 +233,16 @@ export interface MessageDto {
   createdAt: string;
 }
 
+/** What the sessions list shows for a thread, worked out on the server: a turn or a card is running, a card waits for Confirm, an answer is finished but not opened yet, or nothing. */
+export type ThreadStatus = "RUNNING" | "NEEDS_APPROVAL" | "DONE_UNSEEN" | "IDLE";
+
 export interface ThreadSummary {
   id: string;
   title: string;
   pinned: boolean;
   lastMessageAt: string;
+  /** Missing where the list was not asked for it (treated as IDLE). */
+  status?: ThreadStatus;
 }
 
 export type ChatErrorCode =

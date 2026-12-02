@@ -1493,6 +1493,8 @@ model ChatThread {
   lastMessageAt DateTime      @default(now())
   /// A turn is running until this time: a second turn of the same thread is refused meanwhile (cleared when the turn ends).
   busyUntil     DateTime?
+  /// When the person last opened the thread: an assistant message newer than this is "finished, not seen yet" (null = nothing to catch up on).
+  lastSeenAt    DateTime?
   createdAt     DateTime      @default(now())
   tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -11,7 +11,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { LIMITS } from "./budget";
 import { say } from "./text";
 import { parseVerify } from "./verify/report";
-import { isAutonomy, type Autonomy, type Card, type ChatAttachment, type ChatKind, type MessageDto, type Risk, type RunDto, type RunStatus, type ThreadSummary, type ViewBlock } from "./types";
+import { isAutonomy, type Autonomy, type Card, type ChatAttachment, type ChatKind, type MessageDto, type Risk, type RunDto, type RunStatus, type ThreadStatus, type ThreadSummary, type ViewBlock } from "./types";
 
 export type { ChatMessage, ChatRun, ChatThread };
 
@@ -49,14 +49,38 @@ export async function setTitle(id: string, title: string): Promise<void> {
   await db.chatThread.updateMany({ where: { id }, data: { title: title.slice(0, 80) } });
 }
 
-export const toSummary = (t: Pick<ChatThread, "id" | "title" | "pinned" | "lastMessageAt">): ThreadSummary => ({
+export const toSummary = (t: Pick<ChatThread, "id" | "title" | "pinned" | "lastMessageAt">, status?: ThreadStatus): ThreadSummary => ({
   id: t.id,
   title: t.title,
   pinned: t.pinned,
   lastMessageAt: t.lastMessageAt.toISOString(),
+  ...(status ? { status } : {}),
 });
 
-/** The person's threads, pinned first and then newest first; `q` searches titles and what was said. */
+/** A card still RUNNING this long after it was confirmed is a cut-off function, not a job (the same limit settleStaleRuns uses). */
+const STALE_RUN_MS = 3 * 60_000;
+
+/**
+ * The status of one thread, from server data only. Order: a turn or a card running, then a card waiting for Confirm, then an
+ * answer finished since the person last opened the thread, then nothing. `lastRole` is only needed when something is newer than lastSeenAt.
+ */
+export function threadStatus(
+  i: { busyUntil: Date | null; lastMessageAt: Date; lastSeenAt: Date | null; running: boolean; proposed: boolean; lastRole?: string | null },
+  now = Date.now(),
+): ThreadStatus {
+  if ((i.busyUntil && i.busyUntil.getTime() > now) || i.running) return "RUNNING";
+  if (i.proposed) return "NEEDS_APPROVAL";
+  // A thread never opened since the column existed (null) has nothing to catch up on.
+  if (i.lastSeenAt && i.lastMessageAt.getTime() > i.lastSeenAt.getTime() && i.lastRole === "assistant") return "DONE_UNSEEN";
+  return "IDLE";
+}
+
+/** The person opened the thread: whatever the assistant finished before now is seen. */
+export async function markThreadSeen(id: string, who: { tenantId: string; userId: string }, now = Date.now()): Promise<boolean> {
+  return (await db.chatThread.updateMany({ where: { id, tenantId: who.tenantId, userId: who.userId }, data: { lastSeenAt: new Date(now) } })).count === 1;
+}
+
+/** The person's threads, pinned first and then newest first, each with its status; `q` searches titles and what was said. */
 export async function listThreads(who: { tenantId: string; userId: string }, o: { q?: string; limit?: number } = {}): Promise<ThreadSummary[]> {
   const q = o.q?.trim().slice(0, 80);
   const where: Prisma.ChatThreadWhereInput = {
@@ -71,8 +95,34 @@ export async function listThreads(who: { tenantId: string; userId: string }, o: 
         }
       : {}),
   };
-  const rows = await db.chatThread.findMany({ where, orderBy: [{ pinned: "desc" }, { lastMessageAt: "desc" }], take: Math.min(o.limit ?? 100, 200), select: { id: true, title: true, pinned: true, lastMessageAt: true } });
-  return rows.map(toSummary);
+  const rows = await db.chatThread.findMany({
+    where,
+    orderBy: [{ pinned: "desc" }, { lastMessageAt: "desc" }],
+    take: Math.min(o.limit ?? 100, 200),
+    select: { id: true, title: true, pinned: true, lastMessageAt: true, busyUntil: true, lastSeenAt: true },
+  });
+  if (!rows.length) return [];
+  const now = Date.now();
+  // One read for every open card of these threads (the ids are already this person's in this workspace).
+  const open = await db.chatRun.findMany({
+    where: { threadId: { in: rows.map((r) => r.id) }, OR: [{ status: "PROPOSED", expiresAt: { gt: new Date(now) } }, { status: "RUNNING", decidedAt: { gte: new Date(now - STALE_RUN_MS) } }] },
+    select: { threadId: true, status: true },
+  });
+  const proposed = new Set(open.filter((r) => r.status === "PROPOSED").map((r) => r.threadId));
+  const running = new Set(open.filter((r) => r.status === "RUNNING").map((r) => r.threadId));
+  // Who spoke last is only read for the few threads that have something newer than the person's last visit.
+  const lastRoles = new Map<string, string>();
+  await Promise.all(
+    rows
+      .filter((r) => r.lastSeenAt && r.lastMessageAt.getTime() > r.lastSeenAt.getTime() && !proposed.has(r.id) && !running.has(r.id))
+      .map(async (r) => {
+        const m = await db.chatMessage.findFirst({ where: { threadId: r.id, role: { in: ["user", "assistant"] } }, orderBy: { seq: "desc" }, select: { role: true } });
+        if (m) lastRoles.set(r.id, m.role);
+      }),
+  );
+  return rows.map((r) =>
+    toSummary(r, threadStatus({ busyUntil: r.busyUntil, lastMessageAt: r.lastMessageAt, lastSeenAt: r.lastSeenAt, running: running.has(r.id), proposed: proposed.has(r.id), lastRole: lastRoles.get(r.id) }, now)),
+  );
 }
 
 export async function renameThread(id: string, who: { tenantId: string; userId: string }, title: string): Promise<boolean> {
