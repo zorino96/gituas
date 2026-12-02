@@ -28,6 +28,7 @@ export const chatAr: typeof chatCkb = {
   },
 
   sidebar: {
+    approvals: { title: "بانتظار موافقتك", approve: "موافقة", decline: "رفض", open: "افتح المحادثة", done: "تمت الموافقة", declined: "تم الرفض", expired: "انتهت الصلاحية", failed: "لم ينجح ذلك. افتح المحادثة وتحقق." },
     search: "بحث",
     searchPlaceholder: "ابحث في المحادثات…",
     clearSearch: "مسح البحث",

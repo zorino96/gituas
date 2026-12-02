@@ -20,6 +20,7 @@ export const chatEn: typeof chatCkb = {
   },
 
   sidebar: {
+    approvals: { title: "Waiting for your approval", approve: "Approve", decline: "Decline", open: "Open the chat", done: "Approved", declined: "Declined", expired: "Expired", failed: "That did not work. Open the chat to check." },
     search: "Search",
     searchPlaceholder: "Search chats…",
     clearSearch: "Clear search",

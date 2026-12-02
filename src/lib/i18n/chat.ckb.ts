@@ -20,6 +20,7 @@ export const chatCkb = {
   },
 
   sidebar: {
+    approvals: { title: "چاوەڕێی پەسەندکردنی تۆن", approve: "پەسەند بکە", decline: "ڕەت بکەرەوە", open: "چاتەکە بکەرەوە", done: "پەسەند کرا", declined: "ڕەتکرایەوە", expired: "بەسەرچوو", failed: "نەچووەسەر. چاتەکە بکەرەوە و بپشکنە." },
     search: "گەڕان",
     searchPlaceholder: "بگەڕێ لە چاتەکان…",
     clearSearch: "پاککردنەوەی گەڕان",

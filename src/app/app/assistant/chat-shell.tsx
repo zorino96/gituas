@@ -27,6 +27,7 @@ import { LANGS, type Lang } from "@/lib/i18n/lang";
 import { classicHref, rememberFace } from "../face";
 import { setLangAction } from "../lang-actions";
 import { Pending, useSections } from "../nav";
+import { ApprovalsInbox } from "./chat-approvals";
 import { ChatAccounts, lazyAccountsApi, type AccountsApi } from "./chat-accounts";
 import { groupThreads, menuTarget, upsertThread, type GroupKey } from "./chat-model";
 import { activeThreadId, chatKindOf, headerTitleAfterRefresh, listForWorkspace, TITLE_REFRESH_MS } from "./chat-frame-model";
@@ -347,6 +348,7 @@ export function ChatFrame({
   // While any chat runs the list is read again every 6 s (only with the tab visible); idle lists never poll.
   const anyRunning = threads.some((x) => x.status === "RUNNING");
   useEffect(() => {
+  const waiting = threads.filter((x) => x.status === "NEEDS_APPROVAL").length;
     if (!anyRunning) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") void refresh();
@@ -403,6 +405,8 @@ export function ChatFrame({
           api={frameApi}
           threads={threads}
           load={load}
+          workspaceId={workspaceId}
+          refreshList={() => void refresh()}
           retry={() => {
             setLoad("loading");
             void refresh();
@@ -438,6 +442,11 @@ export function ChatFrame({
             >
               <Menu size={20} aria-hidden="true" />
             </button>
+              {waiting > 0 && (
+                <span className="ch-badge" aria-label={c.sidebar.approvals.title}>
+                  {waiting}
+                </span>
+              )}
             <h1 className="ch-head-title" dir="auto">
               {title === null ? "" : title || c.newChat}
             </h1>
@@ -492,6 +501,8 @@ function Sidebar({
   api,
   threads,
   load,
+  workspaceId,
+  refreshList,
   retry,
   activeId,
   setThreads,
@@ -520,6 +531,8 @@ function Sidebar({
   api: ChatApi;
   threads: ThreadSummary[];
   load: "loading" | "ready" | "error";
+  workspaceId: string;
+  refreshList: () => void;
   retry: () => void;
   activeId: string | null;
   setThreads: (next: (list: ThreadSummary[]) => ThreadSummary[]) => void;
@@ -669,6 +682,12 @@ function Sidebar({
           {c.newChat}
         </Link>
         <div className="ch-search">
+        <ApprovalsInbox
+          workspaceId={workspaceId}
+          signature={threads.filter((x) => x.status === "NEEDS_APPROVAL").map((x) => x.id).join(",")}
+          threadHref={hrefs.thread}
+          onChanged={refreshList}
+        />
           <Search size={16} aria-hidden="true" />
           <input
             type="search"

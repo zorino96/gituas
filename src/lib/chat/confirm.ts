@@ -232,3 +232,47 @@ export async function decideRun(i: {
   });
   return { ok: true, run: runToDto(executed.run) };
 }
+
+/** One waiting card as the approvals inbox shows it. */
+export interface PendingRunItem {
+  runId: string;
+  threadId: string;
+  threadTitle: string;
+  title: string;
+  risk: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+/** The person's cards that still wait for Confirm, newest first. Cards past their time are left out (they read EXPIRED in the chat). */
+export function pendingRunItems(
+  rows: { id: string; threadId: string; risk: string; tool: string; card: unknown; status: string; createdAt: Date; expiresAt: Date; thread: { title: string } }[],
+  now = Date.now(),
+): PendingRunItem[] {
+  return rows
+    .filter((r) => r.status === "PROPOSED" && r.expiresAt.getTime() > now)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .map((r) => {
+      const card = r.card && typeof r.card === "object" && !Array.isArray(r.card) ? (r.card as Record<string, unknown>) : {};
+      return {
+        runId: r.id,
+        threadId: r.threadId,
+        threadTitle: r.thread.title,
+        title: typeof card.title === "string" ? card.title : r.tool,
+        risk: r.risk,
+        createdAt: r.createdAt.toISOString(),
+        expiresAt: r.expiresAt.toISOString(),
+      };
+    });
+}
+
+/** Every open card of this person in this workspace, from the session's own tenant and user only. */
+export async function listPendingRuns(who: { tenantId: string; userId: string }, now = Date.now()): Promise<PendingRunItem[]> {
+  const rows = await db.chatRun.findMany({
+    where: { tenantId: who.tenantId, userId: who.userId, status: "PROPOSED", expiresAt: { gt: new Date(now) } },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: { id: true, threadId: true, risk: true, tool: true, card: true, status: true, createdAt: true, expiresAt: true, thread: { select: { title: true } } },
+  });
+  return pendingRunItems(rows, now);
+}
