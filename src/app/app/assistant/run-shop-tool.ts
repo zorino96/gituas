@@ -35,6 +35,8 @@ export type ToolResult =
       media?: { url: string; pathname: string; kind: "image" | "video"; name: string };
       /** A video being made: the screen asks after it. */
       jobId?: string;
+      /** A post scheduled: the chat links it to its thread so the result comes back into it (src/lib/chat/jobs.ts). */
+      scheduled?: { id: string; runAt: string };
     }
   | { ok: false; error: string };
 
@@ -307,7 +309,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       };
       if (tool === "schedule_post") {
         const r = await schedulePublishAction(post, String(args.when));
-        return r.ok ? { ok: true, text: a.done.scheduled(String(args.when).replace("T", " ")) } : { ok: false, error: r.error };
+        return r.ok ? { ok: true, text: a.done.scheduled(String(args.when).replace("T", " ")), scheduled: { id: r.id, runAt: r.runAt } } : { ok: false, error: r.error };
       }
       const r = await publishAction(input.igDeadlineMs && targets.includes("IG") ? { ...post, igDeadlineMs: input.igDeadlineMs } : post);
       if (!r.ok) return { ok: false, error: r.error };

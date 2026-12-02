@@ -4,11 +4,12 @@
 import type { Lang } from "@/lib/i18n/lang";
 import { sendPush, type PushPayload } from "./send";
 
-export type NotifyKind = "done" | "approval";
+export type NotifyKind = "done" | "approval" | "job";
 
 const TEXT: Record<NotifyKind, Record<Lang, string>> = {
   done: { ckb: "وەڵامەکە تەواو بوو", ar: "اكتمل الرد", en: "The answer is ready" },
   approval: { ckb: "پێویستی بە پەسەندکردنی تۆیە", ar: "يحتاج إلى موافقتك", en: "Needs your approval" },
+  job: { ckb: "کارەکەت تەواو بوو", ar: "انتهى عملك", en: "Your job has finished" },
 };
 const FALLBACK_TITLE: Record<Lang, string> = { ckb: "گیتواس", ar: "Gituas", en: "Gituas" };
 

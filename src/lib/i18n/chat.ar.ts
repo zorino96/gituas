@@ -200,6 +200,16 @@ export const chatAr: typeof chatCkb = {
     open: "فتح",
   },
 
+  // A long job (a video, a scheduled post) that ended while the person was away: one message in the chat that started it.
+  jobs: {
+    videoReady: "فيديوك جاهز.",
+    videoFailed: "تعذّر إنشاء الفيديو. لم يُحتسب من فيديوهاتك؛ اطلبه مني مرة أخرى لإعادة المحاولة.",
+    postDone: "تم نشر منشورك المجدول.",
+    postFailed: "تعذّر نشر المنشور المجدول ولن تتم إعادة المحاولة تلقائياً. تحقق من الصفحة ثم اطلب مني جدولته مرة أخرى.",
+    openVideo: "فتح الفيديو",
+    openPosts: "فتح النشر",
+  },
+
   // The Accounts sheet and card: which connected account the chat works with, and connecting another.
   accounts: {
     open: "الحسابات",

@@ -194,6 +194,16 @@ export const chatCkb = {
     open: "کردنەوە",
   },
 
+  // A long job (a video, a scheduled post) that ended while the person was away: one message in the chat that started it.
+  jobs: {
+    videoReady: "ڤیدیۆکەت ئامادەیە.",
+    videoFailed: "ڤیدیۆکە دروست نەبوو. لە ڤیدیۆکانت هەژمار نەکرا؛ دووبارە داوای بکە.",
+    postDone: "پۆستە خشتەکراوەکەت بڵاوکرایەوە.",
+    postFailed: "پۆستە خشتەکراوەکە بڵاو نەبووەوە و خۆکار دووبارە ناکرێتەوە. پەڕەکە بپشکنە و ئینجا داوا بکە دیسان خشتەی بکەم.",
+    openVideo: "کردنەوەی ڤیدیۆکە",
+    openPosts: "کردنەوەی بڵاوکردنەوە",
+  },
+
   // The Accounts sheet and card: which connected account the chat works with, and connecting another (a Page, an Instagram account,
   // a TikTok account, a YouTube channel are named for what they are; nothing here says "shop").
   accounts: {

@@ -80,6 +80,30 @@ export function threadStatus(
   return "IDLE";
 }
 
+/**
+ * The threads (of those given, already this person's) that have a long job the chat started still going: a video not finished or given up on,
+ * or a scheduled post that is due about now (a post due in two days does not make its thread "running"). Never throws: before the ChatJob table
+ * exists there are none.
+ */
+async function threadsWithOpenJobs(ids: string[], now: number): Promise<Set<string>> {
+  try {
+    const rows = await db.chatJob.findMany({
+      where: {
+        threadId: { in: ids },
+        doneAt: null,
+        OR: [
+          { dueAt: null, createdAt: { gt: new Date(now - 3 * 60 * 60_000) } },
+          { dueAt: { lte: new Date(now + 10 * 60_000), gt: new Date(now - 60 * 60_000) } },
+        ],
+      },
+      select: { threadId: true },
+    });
+    return new Set(rows.map((x) => x.threadId));
+  } catch {
+    return new Set();
+  }
+}
+
 /** The person opened the thread: whatever the assistant finished before now is seen. */
 export async function markThreadSeen(id: string, who: { tenantId: string; userId: string }, now = Date.now()): Promise<boolean> {
   return (await db.chatThread.updateMany({ where: { id, tenantId: who.tenantId, userId: who.userId }, data: { lastSeenAt: new Date(now) } })).count === 1;
@@ -115,6 +139,7 @@ export async function listThreads(who: { tenantId: string; userId: string }, o: 
   });
   const proposed = new Set(open.filter((r) => r.status === "PROPOSED").map((r) => r.threadId));
   const running = new Set(open.filter((r) => r.status === "RUNNING").map((r) => r.threadId));
+  for (const id of await threadsWithOpenJobs(rows.map((r) => r.id), now)) running.add(id);
   // Who spoke last is only read for the few threads that have something newer than the person's last visit.
   const lastRoles = new Map<string, string>();
   await Promise.all(

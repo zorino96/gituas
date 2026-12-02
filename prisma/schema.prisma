@@ -1502,6 +1502,7 @@ model ChatThread {
   user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   messages      ChatMessage[]
   runs          ChatRun[]
+  jobs          ChatJob[]
 
   @@index([tenantId, userId, lastMessageAt])
 }
@@ -1525,6 +1526,30 @@ model ChatMessage {
   thread     ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
 
   @@unique([threadId, seq])
+}
+
+/// A long job the chat started (an AI video, a scheduled post), linked to its thread: when it ends the cron writes one message into the thread and pushes. One row per job.
+model ChatJob {
+  id        String     @id @default(cuid())
+  tenantId  String
+  userId    String
+  threadId  String
+  /// advideo | scheduled
+  kind      String
+  /// The AdVideo or ScheduledPost id.
+  jobId     String
+  /// The person's language when the job was started (the cron has no cookie): ckb | ar | en.
+  lang      String     @default("ckb")
+  /// A scheduled post: when it is due (the thread counts as running only near this time). Null = running now.
+  dueAt     DateTime?
+  createdAt DateTime   @default(now())
+  /// Set once, by the one cron call that wrote the message (or closed the row silently).
+  doneAt    DateTime?
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@unique([kind, jobId])
+  @@index([doneAt, createdAt])
+  @@index([threadId, doneAt])
 }
 
 /// A browser or phone that asked to be told when a chat run finishes or needs approval (Web Push). One row per browser endpoint.

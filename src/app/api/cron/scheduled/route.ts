@@ -8,6 +8,7 @@ import { finishPendingInstagram } from "@/lib/publishers/instagram-finish";
 import { pollStudio } from "@/lib/studio/jobs";
 import { SCHEDULE_NO_TIKTOK } from "@/lib/merchant/schedule";
 import { isStaggered } from "@/lib/news/stagger";
+import { settleChatJobs } from "@/lib/chat/jobs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -94,5 +95,9 @@ export async function GET(req: Request) {
     }),
   );
 
-  return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos: await videos });
+  // Jobs the chat started (a video, a scheduled post) that have ended since the last call: one message into their thread and one push each.
+  // Last, so the posts above have their final status; it never throws.
+  const chatJobs = await settleChatJobs();
+
+  return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos: await videos, chatJobs });
 }

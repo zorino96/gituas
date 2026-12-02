@@ -192,6 +192,16 @@ export const chatEn: typeof chatCkb = {
     open: "Open",
   },
 
+  // A long job (a video, a scheduled post) that ended while the person was away: one message in the chat that started it.
+  jobs: {
+    videoReady: "Your video is ready.",
+    videoFailed: "The video could not be made. It was not counted against your videos; ask me again to retry.",
+    postDone: "Your scheduled post went out.",
+    postFailed: "The scheduled post could not be published and will not be tried again by itself. Check the page, then ask me to schedule it again.",
+    openVideo: "Open the video",
+    openPosts: "Open Publish",
+  },
+
   // The Accounts sheet and card: which connected account the chat works with, and connecting another.
   accounts: {
     open: "Accounts",

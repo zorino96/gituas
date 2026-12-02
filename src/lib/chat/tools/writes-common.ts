@@ -2,6 +2,7 @@
 // confirmed-tool runner. Nothing here changes anything.
 
 import { cleanAttachments, resolveShop, runShopToolNamed } from "@/app/app/assistant/run-shop-tool";
+import { linkChatJob } from "../jobs";
 import { loadConnections } from "@/app/app/data";
 import type { ToolName } from "@/lib/assistant/tools";
 import { ToolRefusal, type Card, type ChatAttachment, type ToolCtx, type WriteResult } from "@/lib/chat/types";
@@ -102,6 +103,9 @@ export async function runShop(ctx: ToolCtx, tool: ToolName, args: object): Promi
   });
   if (!r.result.ok) return { ok: false, text: r.result.error };
   const done = r.result;
+  // A video or a scheduled post is a long job: it is linked to this thread, which then waits for it and gets the result as a message.
+  if (done.jobId) await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "advideo", jobId: done.jobId, lang: ctx.lang });
+  if (done.scheduled) await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "scheduled", jobId: done.scheduled.id, lang: ctx.lang, dueAt: new Date(done.scheduled.runAt) });
   const text = WORKSPACE_WIDE.includes(tool) ? done.text : inShop(ctx.lang, done.text, r);
   return { ok: true, text, ...(done.media ? { media: done.media } : {}), ...(done.jobId ? { jobId: done.jobId } : {}) };
 }
