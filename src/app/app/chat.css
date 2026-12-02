@@ -334,3 +334,16 @@ label.ca-opt:hover { background: var(--raised); }
 .ca-skel { display: flex; flex-direction: column; gap: 10px; min-height: 180px; }
 .ca-skel i { display: block; height: 56px; border-radius: var(--radius); background: var(--sunken); animation: ch-shimmer 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ch-sheet, .ca-skel i { animation: none; } }
+
+/* D11 mobile polish: tap targets, safe-area sides, no sideways scroll, long titles wrap. Phone only; from 960 px nothing changes. */
+@media (max-width: 959px) {
+  .ch-frame, .ch-main { max-width: 100%; overflow-x: hidden; }
+  .ch-head { padding-inline: max(10px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+  .ch-dock { padding-inline: max(0px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+  .ch-head-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-size: 14.5px; }
+  .ch-row-link > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .ch-iconbtn, .ch-iconbtn.small, .ch-send, .ch-row-menu, .ch-accbtn { min-width: 44px; min-height: 44px; }
+  .ch-iconbtn, .ch-iconbtn.small, .ch-send, .ch-row-menu { width: 44px; height: 44px; }
+  .ch-accbtn { height: 44px; }
+  .ch-chip, .ch-menu button, .ch-rename, .ch-search input { min-height: 44px; }
+}

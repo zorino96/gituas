@@ -268,6 +268,31 @@ export function ChatFrame({
     if (desktop) setOpen(false);
   }, [desktop]);
   useEffect(() => setOpen(false), [path]);
+  // Swipe from the screen edge opens the drawer, swipe back closes it (phone only; the buttons still work).
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || desktop) return;
+    let x0 = 0, y0 = 0, edge = false, live = false;
+    const rtl = () => getComputedStyle(el).direction === "rtl";
+    const down = (e: TouchEvent) => {
+      const t = e.touches[0];
+      x0 = t.clientX; y0 = t.clientY; live = e.touches.length === 1;
+      const fromStart = rtl() ? window.innerWidth - t.clientX : t.clientX;
+      edge = fromStart <= 24;
+    };
+    const up = (e: TouchEvent) => {
+      if (!live) return;
+      live = false;
+      const t = e.changedTouches[0];
+      const dx = (t.clientX - x0) * (rtl() ? -1 : 1);
+      if (Math.abs(dx) < 60 || Math.abs(t.clientY - y0) > Math.abs(dx) * 0.6) return;
+      if (dx > 0 && edge && !open) setOpen(true);
+      else if (dx < 0 && open) setOpen(false);
+    };
+    el.addEventListener("touchstart", down, { passive: true });
+    el.addEventListener("touchend", up, { passive: true });
+    return () => { el.removeEventListener("touchstart", down); el.removeEventListener("touchend", up); };
+  }, [desktop, open]);
   useEffect(() => {
     if (!open) return;
     closeButton.current?.focus();
