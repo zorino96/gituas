@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { expireOverdue } from "@/lib/billing/invoices";
 import { pruneChats } from "@/lib/chat/store";
 import { pruneNewsItems } from "@/lib/news/cleanup";
+import { pruneMcp } from "@/lib/mcp/cleanup";
 import { refreshStaleAudiences } from "@/lib/orders/ai-audience";
 import { youtubeUpkeep } from "@/lib/publishers/youtube-upkeep";
 import { pruneRuleRuns } from "@/lib/shop/rules/db";
@@ -24,5 +25,7 @@ export async function GET(req: Request) {
   const chats = await pruneChats().catch(() => null);
   // The owner rules' log keeps 90 days (a deleted rule's log included).
   const ruleRunsPruned = await pruneRuleRuns().catch(() => -1);
-  return NextResponse.json({ billing, youtube, newsItemsPruned, audiences, chats, ruleRunsPruned });
+  // Expired one-time codes and links of the MCP server.
+  const mcp = await pruneMcp().catch(() => null);
+  return NextResponse.json({ billing, youtube, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp });
 }

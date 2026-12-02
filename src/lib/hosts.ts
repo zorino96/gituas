@@ -18,6 +18,8 @@ const SHOP_ONLY = /^\/(app|dashboard|mobile|w)(\/|$)/;
 /** The public website's pages (landing, guides, pricing in /en /ku /ar) belong to the shop domain. */
 const SITE_PAGES = /^\/(en|ku|ar)(\/|$)/;
 const NEWSROOM = /^\/newsroom(\/|$)/;
+/** The Gituas MCP server (shop only): its endpoint, consent page, personal-link pages and OAuth/MCP discovery documents. */
+const MCP_PATHS = /^\/(mcp|mcp-oauth|mcp-link|\.well-known)(\/|$)/;
 
 /** Where a request belongs, by host and path. Pure, so the proxy stays thin and testable. */
 export function routeFor(hostHeader: string, path: string, search: string): Route {
@@ -30,6 +32,8 @@ export function routeFor(hostHeader: string, path: string, search: string): Rout
   const next = params.get("next") ?? "";
 
   if (NEWS_HOSTS.has(host)) {
+    // MCP belongs to the shop domain only (307: the method and body of a POST survive).
+    if (MCP_PATHS.test(path)) return { kind: "redirect", url: `${SHOP_ORIGIN}${path}${search}` };
     if (host !== "hawalnoos.com") return { kind: "redirect", url: `${NEWSROOM_ORIGIN}${path}${search}`, permanent: true };
     if (path === "/") return { kind: "rewrite", path: "/newsroom" };
     if (SITE_PAGES.test(path)) return { kind: "redirect", url: `${SHOP_ORIGIN}${path}${search}`, permanent: true };
@@ -48,6 +52,8 @@ export function routeFor(hostHeader: string, path: string, search: string): Rout
   if (host !== "gituas.com") return { kind: "redirect", url: `${SHOP_ORIGIN}${path}${search}`, permanent: true };
   // Its root is the public welcome page; that page sends signed-in people on to /app.
   if (path === "/") return { kind: "rewrite", path: "/welcome" };
+  // MCP clients and their discovery requests pass through untouched (no sign-in rewrite, no language rule).
+  if (MCP_PATHS.test(path)) return NEXT;
   if (NEWSROOM.test(path)) return { kind: "redirect", url: `${NEWSROOM_ORIGIN}${path}${search}` };
   if (AUTH_PAGES.has(path)) {
     if (next.startsWith("/newsroom")) return { kind: "redirect", url: `${NEWSROOM_ORIGIN}${path}${search}` };
