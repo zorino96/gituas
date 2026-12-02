@@ -443,6 +443,17 @@ model Tenant {
   chatThreads           ChatThread[]
   coachNotes            CoachNote[]
   shopRules             ShopRule[]
+  /// Gituas AI plan code (BASIC, PRO, MAX); null = Free. Separate from Tenant.plan and every Store.plan.
+  gituasPlan            String?
+  /// When the paid AI plan lapses; null = never paid. Past = back on Free.
+  gituasPaidUntil       DateTime?
+  /// MCP plan code (UNLIMITED); null = Free (30 write actions a month).
+  mcpPlan               String?
+  mcpPaidUntil          DateTime?
+  /// Top-up balance in USD, spent only after the monthly allowance. Never negative, never expires. Null = 0.
+  aiCreditUsd           Float?
+  /// When the one-time Free starter credit was granted; null = not yet.
+  aiStarterGrantedAt    DateTime?
 }
 
 model User {
