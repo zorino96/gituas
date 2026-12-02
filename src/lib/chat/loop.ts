@@ -71,6 +71,8 @@ export interface TurnOutcome {
   costMicro: number;
   steps: number;
   tainted: boolean;
+  /** How many cards of this turn still wait for the person's Confirm. */
+  pending?: number;
 }
 
 const asBaghdad = (now: number) => new Date(now + 3 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
@@ -311,8 +313,9 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   const closing = await appendMessage(thread.id, { role: "assistant", content: cleanAnswer(text), tainted: readUntrusted, meta: { model, costMicro, ...(guardCut ? { guardCut: true } : {}) } });
   await setTaintedSeq(thread.id, readUntrusted ? closing.seq : 0);
   emit({ t: "message", message: messageToDto(closing, new Map(), deps.now())! });
-  if (stop === "error" || stop === "allowance") return { answered: true, error: stop === "allowance" ? "allowance" : "unavailable", costMicro, steps, tainted };
-  return { answered: true, costMicro, steps, tainted };
+  const pending = proposed.filter((p) => p.status === "PROPOSED").length;
+  if (stop === "error" || stop === "allowance") return { answered: true, error: stop === "allowance" ? "allowance" : "unavailable", costMicro, steps, tainted, pending };
+  return { answered: true, costMicro, steps, tainted, pending };
 }
 
 /**

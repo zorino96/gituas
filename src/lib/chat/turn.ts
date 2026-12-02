@@ -16,6 +16,7 @@ import type { Actor } from "./confirm";
 import { titleFrom } from "./guard";
 import { quickTitle, runQuick, runTurn, type TurnDeps } from "./loop";
 import { quickPlanOf } from "./quick";
+import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { toolsFor } from "./registry";
 import { snapshotFor } from "./snapshot";
 import {
@@ -95,6 +96,10 @@ async function ownerFactsOf(actor: Actor): Promise<string[]> {
 export interface ServiceDeps extends Pick<TurnDeps, "step" | "now"> {
   tools: ChatTool[];
   snapshot: TurnDeps["snapshot"];
+  /** Is a screen still listening to this turn? Unset = yes. When it is gone, a finished run or a waiting card is pushed to the person. */
+  attached?: () => boolean;
+  /** Sends that push (tests bring a fake). */
+  notify?: (who: { userId: string; tenantId: string; lang: Actor["lang"] }, thread: { id: string; title: string }, kind: NotifyKind) => Promise<unknown>;
 }
 
 export function defaultDeps(actor: Actor): ServiceDeps {
@@ -123,6 +128,8 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
   let locked: ChatThread | null = null;
   // Work that follows the `done` event (the screen is already free): a better title for a new thread.
   let afterDone: (() => Promise<void>) | null = null;
+  // What to tell the person if nobody is listening when the turn ends.
+  let pushKind: NotifyKind | null = null;
   // Nothing usable was made: the place goes back, once. A failure that may have been paid for gives it back a few times a day only
   // (so it cannot loop for free); a refusal before any work (busy, no such thread) costs nothing and always gives it back.
   let refunded = false;
@@ -181,6 +188,7 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
         { step: deps.step, tools: deps.tools, snapshot: deps.snapshot, meter: noShop ? undefined : ai.meter, now: deps.now },
       );
       if (!outcome.answered) await giveBackSlot();
+      if (outcome.answered && !outcome.error) pushKind = (outcome.pending ?? 0) > 0 ? "approval" : "done";
       if (outcome.error) fail(outcome.error, outcome.error === "unavailable");
       if (isNew && outcome.answered && !outcome.error) {
         const id = thread.id;
@@ -191,6 +199,15 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
       }
     }
     emit({ t: "done", remaining: await remainingOf(actor.tenantId, actor.kind), ms: deps.now() - started });
+    // The screen is gone (tab closed, phone locked): tell the person. A failed push never fails the turn.
+    if (pushKind && deps.attached && !deps.attached()) {
+      const t = thread;
+      try {
+        await (deps.notify ?? notifyTurn)({ userId: actor.userId, tenantId: actor.tenantId, lang: actor.lang }, { id: t.id, title: t.title }, pushKind);
+      } catch {
+        // a push never fails the turn
+      }
+    }
     if (afterDone) await afterDone().catch(() => undefined);
   } catch (e) {
     console.error("[chat] turn failed:", e instanceof Error ? e.name : "unknown");

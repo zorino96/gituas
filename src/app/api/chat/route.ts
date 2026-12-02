@@ -1,7 +1,7 @@
 import { withChatAccounts } from "@/lib/chat/accounts";
 import { errorText } from "@/lib/chat/text";
 import { actorFromSession } from "@/lib/chat/session";
-import { executeChatRequest } from "@/lib/chat/turn";
+import { defaultDeps, executeChatRequest } from "@/lib/chat/turn";
 import type { ChatErrorCode, ChatEvent } from "@/lib/chat/types";
 
 export const runtime = "nodejs";
@@ -29,19 +29,20 @@ export async function POST(req: Request): Promise<Response> {
   } catch {
     return once("badrequest");
   }
+  let gone = false;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      // If the person's screen goes away the turn still finishes and is saved: only the sending stops.
+      // If the person's screen goes away the turn still finishes and is saved: only the sending stops. Then a push tells them.
       const emit = (e: ChatEvent) => {
         try {
           controller.enqueue(line(e));
         } catch {
-          /* the reader is gone */
+          gone = true; // the reader is gone
         }
       };
       try {
         // Every tool of the turn acts as the Page / Instagram account / channel the person chose in the chat.
-        await withChatAccounts(who.actor.tenantId, who.actor.kind, () => executeChatRequest(who.actor, body, emit));
+        await withChatAccounts(who.actor.tenantId, who.actor.kind, () => executeChatRequest(who.actor, body, emit, { ...defaultDeps(who.actor), attached: () => !gone }));
       } finally {
         try {
           controller.close();
@@ -49,6 +50,9 @@ export async function POST(req: Request): Promise<Response> {
           /* already closed */
         }
       }
+    },
+    cancel() {
+      gone = true;
     },
   });
   return new Response(stream, { headers: HEADERS });
