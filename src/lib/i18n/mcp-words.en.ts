@@ -45,6 +45,9 @@ export const mcpEn: typeof mcpCkb = {
     notConnected: (platform: string) => `${platform} is not connected to this shop. Ask for a connect link.`,
     planFull: (limit: number) => `This plan allows ${limit} connected accounts. Upgrade the plan to connect more.`,
     windowClosed: "WhatsApp only allows free replies within 24 hours of the buyer's last message. Use a template instead.",
+    tiktokNoMedia: "TikTok needs a picture or a video. Ask for an upload link and pass its media id.",
+    tiktokJpeg: "TikTok picture posts need a JPEG picture. Ask for an upload link for a JPG file, or use a video.",
+    tiktokLong: (max: number) => `The TikTok caption is too long. The limit is ${max} characters.`,
   },
 
   back: {
@@ -71,6 +74,14 @@ export const mcpEn: typeof mcpCkb = {
     copy: "Copy",
     connectFailed: "Connecting failed. Ask your AI app for a new link.",
     copied: "Copied",
+    tiktokTitle: "Post to TikTok",
+    tiktokHint: "Check the details, choose who can see it, then press Post yourself. Nothing is posted until you do.",
+    tiktokCaption: "Caption",
+    tiktokPlanned: (when: string) => `Your AI app planned this for ${when}. TikTok posts go out when you press Post.`,
+    tiktokPost: "Post to TikTok",
+    tiktokPosting: "Posting…",
+    tiktokFailed: "It was not posted. Ask your AI app for a new link.",
+    tiktokSent: "Sent to TikTok. Return to your AI app and say done.",
   },
 
   settings: {

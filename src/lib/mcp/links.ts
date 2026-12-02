@@ -8,12 +8,12 @@ import { db } from "@/lib/db";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { randomToken, safeEqual, sha256hex } from "@/lib/mcp/tokens";
 
-export type McpLinkPurpose = "connect" | "upload";
+export type McpLinkPurpose = "connect" | "upload" | "tiktok";
 export const LINK_TTL_MS = 15 * 60 * 1000;
 /** Links one workspace may ask for in an hour, per purpose (a brake on a runaway AI app). */
 export const LINKS_PER_HOUR = 10;
 
-const PATHS: Record<McpLinkPurpose, string> = { connect: "/mcp-link/connect", upload: "/mcp-link/upload" };
+const PATHS: Record<McpLinkPurpose, string> = { connect: "/mcp-link/connect", upload: "/mcp-link/upload", tiktok: "/mcp-link/tiktok" };
 
 function mac(purpose: McpLinkPurpose, rand: string, secret: string): string {
   const key = createHmac("sha256", secret).update("gituas-mcp-link-key").digest();

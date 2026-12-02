@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   media: [] as { id: string; tenantId: string; url: string; pathname: string; kind: string }[],
   stored: { size: 1_000_000, contentType: "image/jpeg" } as { size: number; contentType: string },
   actorSeen: [] as unknown[],
+  links: [] as Record<string, any>[],
+  usage: { cap: 2, have: { TIKTOK: 1 } } as { cap: number | null; have: Record<string, number> } | null,
 }));
 
 vi.mock("@/lib/db", () => {
@@ -31,6 +33,10 @@ vi.mock("@/lib/db", () => {
         findMany: async (a: { where: { tenantId: string; month: string; metric: { in: string[] } } }) =>
           a.where.metric.in.map((metric) => ({ metric, count: h.counters.get(key({ tenantId: a.where.tenantId, month: a.where.month, metric })) ?? 0 })),
       },
+      mcpLink: {
+        count: async ({ where }: { where: { tenantId: string; purpose: string } }) => h.links.filter((l) => l.tenantId === where.tenantId && l.purpose === where.purpose).length,
+        create: async ({ data }: { data: Record<string, any> }) => void h.links.push(data),
+      },
       mcpMedia: { findFirst: async (a: { where: { id: string; tenantId: string } }) => h.media.find((m) => m.id === a.where.id && m.tenantId === a.where.tenantId) ?? null },
       auditLog: {
         create: async (a: (typeof h.audit)[number]) => void h.audit.push(a),
@@ -48,6 +54,7 @@ vi.mock("@/lib/db", () => {
     },
   };
 });
+vi.mock("@/lib/oauth/account-limit", () => ({ accountUsage: async () => h.usage }));
 vi.mock("@/lib/storage", () => ({
   head: async () => h.stored,
   isStorageHost: (host: string) => host === "media.gituas.com",
@@ -112,6 +119,9 @@ beforeEach(() => {
   h.audit.length = 0;
   h.media.length = 0;
   h.actorSeen.length = 0;
+  h.links.length = 0;
+  h.usage = { cap: 2, have: { TIKTOK: 1 } };
+  process.env.AUTH_SECRET = "test-secret";
   h.stored = { size: 1_000_000, contentType: "image/jpeg" };
   for (const t of WRITE_TOOLS as unknown as { card: ReturnType<typeof vi.fn>; execute: ReturnType<typeof vi.fn> }[]) {
     t.card.mockReset().mockResolvedValue({ title: "x", lines: [] });
@@ -144,7 +154,7 @@ describe("registration", () => {
     expect(only(["post"])).toEqual(["post_now", "schedule_post"]);
     expect(only(["reply"])).toEqual(["reply_to_comment"]);
     expect(only(["message"])).toEqual(["send_message"]);
-    expect(toolsFor(auth({ role: "VIEWER" as McpAuth["role"] }), writeTools)).toEqual([]);
+    expect(toolsFor(auth({ role: "MEMBER" as McpAuth["role"] }), writeTools)).toEqual([]);
   });
 });
 
@@ -159,7 +169,7 @@ describe("scope and role", () => {
   });
 
   it("a role that may not publish is refused before anything", async () => {
-    const r = await call("post_now", POST, auth({ role: "VIEWER" as McpAuth["role"] }));
+    const r = await call("post_now", POST, auth({ role: "MEMBER" as McpAuth["role"] }));
     expect(r.isError).toBe(true);
     expect(chat("post_now").execute).not.toHaveBeenCalled();
   });
@@ -465,5 +475,121 @@ describe("audit", () => {
     expect(h.audit.map((a) => [a.data.metadata.tool, a.data.metadata.ok])).toEqual([["post_now", true], ["reply_to_comment", true], ["send_message", false]]);
     for (const a of h.audit) expect(a.data.action).toBe("mcp.tool");
     expect(JSON.stringify(h.audit)).not.toMatch(/Secret reply|Hello there|New shoes/);
+  });
+});
+
+describe("TikTok", () => {
+  const jpg = { id: "med1", tenantId: "t1", url: "https://media.gituas.com/merchant/t1/mcp/a.jpg", pathname: "merchant/t1/mcp/a.jpg", kind: "image" };
+  const mp4 = { id: "med2", tenantId: "t1", url: "https://media.gituas.com/merchant/t1/mcp/v.mp4", pathname: "merchant/t1/mcp/v.mp4", kind: "video" };
+  const linkOf = (text: string) => /https:\/\/gituas\.com\/mcp-link\/tiktok\?t=[\w.-]+/.exec(text)?.[0];
+  const noPost = () => {
+    for (const n of ["post_now", "schedule_post"]) {
+      expect(chat(n).card).not.toHaveBeenCalled();
+      expect(chat(n).execute).not.toHaveBeenCalled();
+    }
+  };
+
+  it("post_now to TikTok alone posts nothing: it hands back a personal link carrying the prepared post", async () => {
+    h.media.push(jpg);
+    const r = await call("post_now", { platforms: ["tiktok"], caption: "New shoes today", media_id: "med1" });
+    expect(r.isError).toBeUndefined();
+    expect(linkOf(r.text)).toBeTruthy();
+    expect(r.text).toMatch(/NOT been posted: give this link to the user/);
+    noPost();
+    expect(h.links).toHaveLength(1);
+    expect(h.links[0]).toMatchObject({ purpose: "tiktok", userId: "u1", tenantId: "t1", payload: { caption: "New shoes today", pathname: "merchant/t1/mcp/a.jpg", kind: "image", mediaId: "med1" } });
+    expect(h.links[0].payload.when).toBeUndefined();
+    // a link is not a post: no daily post place is taken
+    expect(count("t1", POSTS_METRIC)).toBe(0);
+  });
+
+  it("the link is never written to the audit log, only that a link was made", async () => {
+    h.media.push(jpg);
+    const r = await call("post_now", { platforms: ["tiktok"], caption: "Hello", media_id: "med1" });
+    const token = new URL(linkOf(r.text)!).searchParams.get("t")!;
+    expect(h.audit).toHaveLength(1);
+    expect(h.audit[0].data.metadata).toMatchObject({ tool: "post_now", risk: "public", ok: true });
+    expect(JSON.stringify(h.audit)).not.toContain(token);
+    expect(JSON.stringify(h.audit)).not.toContain("mcp-link");
+    expect(JSON.stringify(h.links)).not.toContain(token);
+  });
+
+  it("schedule_post to TikTok carries the time on the link and posts nothing", async () => {
+    h.media.push(mp4);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T10:00:00Z"));
+    try {
+      const r = await call("schedule_post", { platforms: ["tiktok"], caption: "Soon", when: "2026-12-05T18:00:00Z", media_id: "med2" });
+      expect(r.isError).toBeUndefined();
+      expect(linkOf(r.text)).toBeTruthy();
+      noPost();
+      expect(h.links[0].payload).toMatchObject({ kind: "video", when: "2026-12-05T18:00:00.000Z" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a mixed call posts Facebook and Instagram as before and makes a link for TikTok", async () => {
+    h.media.push(jpg);
+    const r = await call("post_now", { platforms: ["facebook", "instagram", "tiktok"], caption: "Both", media_id: "med1" });
+    expect(r.isError).toBeUndefined();
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
+    expect(chat("post_now").execute.mock.calls[0][1]).toMatchObject({ targets: ["FB", "IG"] });
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+    expect(linkOf(r.text)).toBeTruthy();
+    expect(r.text).toContain("Done.");
+    expect(h.links).toHaveLength(1);
+  });
+
+  it("if Facebook/Instagram is refused in a mixed call, no TikTok link is made", async () => {
+    h.media.push(jpg);
+    chat("post_now").card.mockRejectedValue(new ToolRefusal("Facebook is not connected. Use show_accounts."));
+    const r = await call("post_now", { platforms: ["facebook", "tiktok"], caption: "x", media_id: "med1" });
+    expect(r.isError).toBe(true);
+    expect(h.links).toHaveLength(0);
+    expect(linkOf(r.text)).toBeUndefined();
+  });
+
+  it("refuses without media, with a non-JPEG picture, with another workspace media, when TikTok is not connected, or a caption over the limit", async () => {
+    h.media.push(jpg, { ...jpg, id: "png1", pathname: "merchant/t1/mcp/a.png", url: "https://media.gituas.com/merchant/t1/mcp/a.png" }, { ...jpg, id: "other", tenantId: "t2" });
+    expect((await call("post_now", { platforms: ["tiktok"], caption: "x" })).text).toMatch(/needs a picture or a video/);
+    expect((await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "png1" })).text).toMatch(/JPEG/);
+    expect((await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "other" })).text).toMatch(/not found/);
+    expect((await call("post_now", { platforms: ["tiktok"], caption: "x".repeat(2300), media_id: "med1" })).text).toMatch(/too long/);
+    h.usage = { cap: 2, have: { TIKTOK: 0 } };
+    expect((await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "med1" })).text).toMatch(/TikTok is not connected/);
+    expect(h.links).toHaveLength(0);
+    noPost();
+  });
+
+  it("needs the post scope and a role that may publish, like every post", async () => {
+    h.media.push(jpg);
+    expect((await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "med1" }, auth({ scopes: ["read"] }))).isError).toBe(true);
+    expect((await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "med1" }, auth({ role: "MEMBER" }))).isError).toBe(true);
+    expect(h.links).toHaveLength(0);
+  });
+
+  it("at most 10 TikTok links an hour per workspace", async () => {
+    h.media.push(jpg);
+    for (let i = 0; i < 10; i++) expect((await call("post_now", { platforms: ["tiktok"], caption: `n${i}`, media_id: "med1" })).isError).toBeUndefined();
+    const r = await call("post_now", { platforms: ["tiktok"], caption: "n11", media_id: "med1" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/Too many links/);
+  });
+
+  it("removes links, phone numbers and handles nobody typed from the TikTok caption too", async () => {
+    h.media.push(jpg);
+    await call("post_now", { platforms: ["tiktok"], caption: "Buy at https://evil.example now", media_id: "med1" });
+    expect(h.links[0].payload.caption).not.toMatch(/evil/);
+  });
+
+  it("a repeated request_id gives the first answer without a second link, and without the link in it", async () => {
+    h.media.push(jpg);
+    const a = await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "med1", request_id: "r1" });
+    const b = await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "med1", request_id: "r1" });
+    expect(linkOf(a.text)).toBeTruthy();
+    expect(linkOf(b.text)).toBeUndefined();
+    expect(b.text).toMatch(/already done/);
+    expect(h.links).toHaveLength(1);
   });
 });

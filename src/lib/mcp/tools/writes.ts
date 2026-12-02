@@ -5,6 +5,9 @@
 // the same request_id within 10 minutes gives the first result back instead of doing it twice, the words the owner never typed
 // (links, phone numbers, @handles) are removed, and every call is written to the audit log. Nothing here is destructive, standing
 // or about money: hide_comment, cancel_scheduled_post, autopilot, rules, products, pictures, videos and billing are not offered.
+// TikTok is the one platform that is never posted from here: TikTok's Content Posting rules need the person to see their own account,
+// choose who can watch, see the switches and the commercial-content and music lines, and press Post. A chat cannot show that, so a
+// TikTok target makes a personal one-time link (purpose "tiktok", /mcp-link/tiktok) that carries the prepared post; the person posts there.
 import { z } from "zod";
 import { cleanOutbound, ownerCorpus } from "@/lib/chat/guard";
 import { ToolRefusal, type ChatAttachment, type ToolCtx, type WriteTool } from "@/lib/chat/types";
@@ -14,11 +17,15 @@ import { withTimeout } from "@/lib/chat/util";
 import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { withActor } from "@/lib/mcp/actor";
+import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
 import { giveBackSlots, leftToday, takeSlots, type WriteKind } from "@/lib/mcp/limits";
 import { hasScope, sha256hex, type McpScope } from "@/lib/mcp/tokens";
+import { TOO_MANY_LINKS } from "@/lib/mcp/tools/links";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
+import { CAPTION_LIMITS, isJpegPath } from "@/lib/merchant/caption";
 import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
 import { can } from "@/lib/newsroom/roles";
+import { accountUsage } from "@/lib/oauth/account-limit";
 import { head, isStorageHost } from "@/lib/storage";
 import { uploadRuleFor } from "@/lib/upload-rules";
 
@@ -179,6 +186,51 @@ async function audit(c: McpToolCtx, tool: string, risk: string, ok: boolean, ext
   }
 }
 
+// --- TikTok: a personal link instead of a post ------------------------------------------------------------------------------------
+
+interface TikTokPrep {
+  caption: string;
+  media: ChatAttachment;
+  mediaId?: string;
+  /** The time the AI app asked for (schedule_post); TikTok posts in Gituas are always sent live, so the page only shows it. */
+  whenIso?: string;
+}
+
+/** Everything that can be refused before a link is made (nothing is written). */
+async function prepareTikTok(args: Record<string, unknown>, c: McpToolCtx, media: ChatAttachment | undefined, corpus: ReturnType<typeof ownerCorpus>, whenIso?: string): Promise<{ ok: true; prep: TikTokPrep } | { ok: false; sentence: string }> {
+  if (!media) return { ok: false, sentence: w.refuse.tiktokNoMedia };
+  if (media.kind === "image" && !isJpegPath(media.pathname)) return { ok: false, sentence: w.refuse.tiktokJpeg };
+  const caption = cleanOutbound(typeof args.caption === "string" ? args.caption : "", corpus).trim();
+  if ([...caption].length > CAPTION_LIMITS.TT) return { ok: false, sentence: w.refuse.tiktokLong(CAPTION_LIMITS.TT) };
+  try {
+    const usage = await accountUsage(c.auth.tenantId);
+    if (!usage) return { ok: false, sentence: w.refuse.internal };
+    if ((usage.have.TIKTOK ?? 0) < 1) return { ok: false, sentence: w.refuse.notConnected("TikTok") };
+    if ((await linkRoom(c.auth.tenantId, "tiktok")) < 1) return { ok: false, sentence: TOO_MANY_LINKS };
+  } catch {
+    return { ok: false, sentence: w.refuse.internal };
+  }
+  const id = typeof args.media_id === "string" ? args.media_id.trim() : "";
+  return { ok: true, prep: { caption, media, ...(id ? { mediaId: id } : {}), ...(whenIso ? { whenIso } : {}) } };
+}
+
+/** Makes the TikTok link. Its text is for the AI app only: it is never written to the audit log. */
+async function tiktokLink(c: McpToolCtx, p: TikTokPrep): Promise<{ ok: true; text: string } | { ok: false; sentence: string }> {
+  try {
+    const link = await createLink({
+      purpose: "tiktok",
+      userId: c.auth.userId,
+      tenantId: c.auth.tenantId,
+      payload: { caption: p.caption, pathname: p.media.pathname, url: p.media.url, kind: p.media.kind, ...(p.mediaId ? { mediaId: p.mediaId } : {}), ...(p.whenIso ? { when: p.whenIso } : {}) },
+    });
+    const minutes = LINK_TTL_MS / 60_000;
+    const data = { platform: "tiktok", posted: false, link: link.url, expiresInMinutes: minutes };
+    return { ok: true, text: `${wrapForModel(data, { untrusted: false })}\nTikTok has NOT been posted: give this link to the user exactly as returned, because only they can check TikTok's settings and press Post themselves (it works once and expires in ${minutes} minutes).` };
+  } catch {
+    return { ok: false, sentence: w.refuse.internal };
+  }
+}
+
 // --- the tools ----------------------------------------------------------------------------------------------------------------
 
 interface Spec {
@@ -195,7 +247,7 @@ interface Spec {
 const requestId = z.string().trim().min(1).max(100).optional().describe("Optional. A unique id you make up for this action: the same id within 10 minutes returns the first result and does nothing twice. Use it when you retry.");
 const mediaId = z.string().trim().min(1).max(60).optional().describe("The media id of a file uploaded through get_upload_link (see list_media). Instagram needs a picture or video.");
 const mediaUrl = z.string().trim().max(1000).optional().describe("Alternative to media_id: the https address of a file already uploaded to this workspace. Never use another site's address.");
-const platforms = z.array(z.enum(["facebook", "instagram"])).min(1).max(2).describe("Where to post: facebook, instagram or both");
+const platforms = z.array(z.enum(["facebook", "instagram", "tiktok"])).min(1).max(3).describe("Where to post: facebook, instagram, tiktok or any mix. TikTok is never posted directly: you get a personal link for the user, who checks TikTok's settings and presses Post themselves. TikTok needs a picture (JPEG) or a video.");
 
 const post = chatTool("post_now");
 const PLATFORM_CODE = { facebook: "FB", instagram: "IG" } as const;
@@ -210,7 +262,7 @@ const SPECS: Spec[] = [
   {
     name: "post_now",
     description:
-      "Publishes a post right now to the shop's Facebook Page and/or Instagram account. platforms: facebook, instagram or both. caption: the post text (may be empty only with media). media_id or media_url: a picture or video; Instagram needs one (JPEG for pictures). " +
+      "Publishes a post right now to the shop's Facebook Page and/or Instagram account, and prepares it for TikTok. platforms: facebook, instagram, tiktok or a mix. For tiktok nothing is posted by this tool: it returns a personal link that you must give to the user, who completes and posts it on that page. caption: the post text (may be empty only with media). media_id or media_url: a picture or video; Instagram needs one (JPEG for pictures). " +
       "Show the user the exact caption and get a clear yes BEFORE calling this: it is public at once. Links, phone numbers and @handles the owner did not write are removed from the caption. Counts against the workspace's daily post limit.",
     scope: "post",
     kind: "post",
@@ -221,7 +273,7 @@ const SPECS: Spec[] = [
   {
     name: "schedule_post",
     description:
-      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now, plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. " +
+      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now (TikTok cannot be scheduled: its link page shows your time and the user posts it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. " +
       "Show the user the caption and the time and get a clear yes BEFORE calling this. Counts against the workspace's daily post limit.",
     scope: "post",
     kind: "post",
@@ -257,18 +309,36 @@ const SPECS: Spec[] = [
 async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx, rid: string | undefined): Promise<McpToolResult> {
   const { auth } = c;
   const risk = spec.kind === "post" ? "public" : "outbound";
-  const done = async (ok: boolean, text: string, reason?: string): Promise<McpToolResult> => {
+  // `shown` is what the AI app reads on top of `text`; it holds the TikTok link, which must never reach the audit log.
+  const done = async (ok: boolean, text: string, reason?: string, shown = ""): Promise<McpToolResult> => {
     await audit(c, spec.name, risk, ok, { rid, result: ok ? text : undefined, reason });
-    return ok ? { text } : refuse(text);
+    return ok ? { text: text + shown } : refuse(text);
   };
 
+  let whenIso: string | undefined;
   if (spec.name === "schedule_post") {
     const when = whenToBaghdad(args.when);
     if (!when.ok) return refuse(when.sentence);
     args = { ...args, when: when.local };
+    whenIso = baghdadLocalToUtc(when.local).toISOString();
   }
   const media = await resolveMedia(args, c);
   if (!media.ok) return refuse(media.sentence);
+
+  // TikTok is never posted from here: it is split off, and the person gets a link to the page where they post it themselves.
+  let tiktok: TikTokPrep | null = null;
+  if (spec.kind === "post" && Array.isArray(args.platforms) && args.platforms.includes("tiktok")) {
+    const prep = await prepareTikTok(args, c, media.att, ownerCorpus(await ownerFacts(auth.tenantId)), whenIso);
+    if (!prep.ok) return refuse(prep.sentence);
+    tiktok = prep.prep;
+    const rest = (args.platforms as string[]).filter((p) => p !== "tiktok");
+    if (rest.length === 0) {
+      const made = await tiktokLink(c, tiktok);
+      if (!made.ok) return done(false, made.sentence, "error");
+      return done(true, `${wrapForModel({ ok: true, tool: spec.name, tiktok: "link made, not posted" }, { untrusted: false })}\nTikTok was not posted: the user must open the personal link and press Post.`, undefined, `\n${made.text}`);
+    }
+    args = { ...args, platforms: rest };
+  }
 
   const parsed = spec.chat.schema.safeParse(spec.toChat(args, media.att));
   if (!parsed.success) return refuse("Those arguments do not fit this tool. Check the argument names and values and try again.");
@@ -331,7 +401,10 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const left = await leftToday(auth.tenantId);
   const body = { ok: true, tool: spec.name, ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
   const note = stripped ? "\nLinks, phone numbers or @handles in your text were removed because only the owner may add them." : "";
-  return done(true, `${wrapForModel(body, { untrusted: false })}\n${result.text}${note}`);
+  // Facebook / Instagram are posted; the TikTok part, if asked for, is a link for the person.
+  const made = tiktok ? await tiktokLink(c, tiktok) : null;
+  const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
+  return done(true, `${wrapForModel(body, { untrusted: false })}\n${result.text}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
 }
 
 function toolFor(spec: Spec): McpToolDef {

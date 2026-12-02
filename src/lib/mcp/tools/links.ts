@@ -22,7 +22,7 @@ const PROVIDERS: Record<string, OAuthProvider> = {
 };
 
 const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
-const TOO_MANY = "Too many links were asked for in the last hour. Use one you already have, or try again a little later.";
+export const TOO_MANY_LINKS = "Too many links were asked for in the last hour. Use one you already have, or try again a little later.";
 
 const get_connect_link: McpToolDef = {
   name: "get_connect_link",
@@ -43,7 +43,7 @@ const get_connect_link: McpToolDef = {
         const data = { platform, limit: usage.cap, connected: usage.have[provider] ?? 0, upgrade: `${SITE_ORIGIN}/app/billing` };
         return { text: `${wrapForModel(data, { untrusted: false })}\n${w.refuse.planFull(usage.cap)}` };
       }
-      if ((await linkRoom(c.auth.tenantId, "connect")) < 1) return refuse(TOO_MANY);
+      if ((await linkRoom(c.auth.tenantId, "connect")) < 1) return refuse(TOO_MANY_LINKS);
       const link = await createLink({ purpose: "connect", userId: c.auth.userId, tenantId: c.auth.tenantId, payload: { platform, provider } });
       const data = { platform, link: link.url, expiresInMinutes: MINUTES };
       return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.` };
@@ -65,7 +65,7 @@ const get_upload_link: McpToolDef = {
     const kind = args.kind === "video" ? "video" : args.kind === "image" ? "image" : "";
     if (!kind) return refuse("Kind must be image or video.");
     try {
-      if ((await linkRoom(c.auth.tenantId, "upload")) < 1) return refuse(TOO_MANY);
+      if ((await linkRoom(c.auth.tenantId, "upload")) < 1) return refuse(TOO_MANY_LINKS);
       const link = await createLink({ purpose: "upload", userId: c.auth.userId, tenantId: c.auth.tenantId, payload: { kind } });
       const data = { kind, link: link.url, expiresInMinutes: MINUTES };
       return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.` };

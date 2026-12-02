@@ -23,6 +23,7 @@ import { MAX_ACCOUNTS_PER_POST } from "@/lib/merchant/accounts-policy";
 import { formatMoney } from "@/lib/shop/money";
 import { imageToJpeg } from "./to-jpeg";
 import { AiMediaPanel, type AiMediaConfig } from "./ai-media-panel";
+import { TikTokFields, useTikTokForm } from "./tiktok-section";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 const MAX_BYTES = 250 * 1024 * 1024;
@@ -132,13 +133,8 @@ export function PublishClient({
     });
   const [tt, setTt] = useState<TikTokContext | null>(null);
   const [ttError, setTtError] = useState<string | null>(null);
-  const [privacy, setPrivacy] = useState<string | null>(null);
-  const [allowComment, setAllowComment] = useState(false);
-  const [allowDuet, setAllowDuet] = useState(false);
-  const [allowStitch, setAllowStitch] = useState(false);
-  const [commercial, setCommercial] = useState(false);
-  const [yourBrand, setYourBrand] = useState(false);
-  const [branded, setBranded] = useState(false);
+  const ttForm = useTikTokForm();
+  const { privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, branded } = ttForm.form;
   // youtube — title and description follow the caption until the person edits them; privacy has no default
   const [ytTitle, setYtTitle] = useState<string | null>(null);
   const [ytDescription, setYtDescription] = useState<string | null>(null);
@@ -428,13 +424,7 @@ export function PublishClient({
     setCaption("");
     setResults(null);
     setTtStatus(null);
-    setPrivacy(null);
-    setAllowComment(false);
-    setAllowDuet(false);
-    setAllowStitch(false);
-    setCommercial(false);
-    setYourBrand(false);
-    setBranded(false);
+    ttForm.reset();
     setProductId("");
     setYtTitle(null);
     setYtDescription(null);
@@ -790,141 +780,7 @@ export function PublishClient({
       )}
 
       {/* tiktok — the audited elements, all of them */}
-      {on.TT && (
-        <div className="gm-tt">
-          {ttError && <p className="gm-err" style={{ marginTop: 0 }}>{ttError}</p>}
-          {!tt && !ttError && <p className="gm-sub" style={{ margin: 0 }}>{t.publish.ttLoading}</p>}
-          {tt && (
-            <>
-              <div className="gm-row">
-                {tt.avatarUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={tt.avatarUrl} alt="" className="gm-avatar" />
-                )}
-                <div>
-                  <div className="gm-time">{t.publish.ttPostingTo}</div>
-                  <div className="gm-who">{tt.nickname ?? t.publish.ttAccount}</div>
-                </div>
-              </div>
-
-              <p className="gm-sec">{isVideo ? t.publish.ttWhoVideo : t.publish.ttWhoPost}</p>
-              <div role="radiogroup" aria-label={isVideo ? t.publish.ttWhoVideo : t.publish.ttWhoPost}>
-                {tt.privacyOptions.map((opt) => {
-                  // TikTok: branded content cannot be private, so "Only me" is greyed out while it is ticked.
-                  const off = branded && opt === "SELF_ONLY";
-                  return (
-                    <label key={opt} className="gm-radio" title={off ? t.publish.blockTtBranded : undefined} style={off ? { opacity: 0.5 } : undefined}>
-                      <input type="radio" name="tt-privacy" value={opt} checked={privacy === opt} disabled={off} onChange={() => setPrivacy(opt)} />
-                      {(t.privacy as Record<string, string>)[opt] ?? opt}
-                    </label>
-                  );
-                })}
-              </div>
-              {!privacy && <p className="gm-hint">{t.publish.ttPickOne}</p>}
-
-              <p className="gm-sec">{t.publish.ttAllow}</p>
-              {(
-                [
-                  [t.publish.ttComment, allowComment, setAllowComment, tt.commentDisabled],
-                  ["Duet", allowDuet, setAllowDuet, tt.duetDisabled],
-                  ["Stitch", allowStitch, setAllowStitch, tt.stitchDisabled],
-                ] as const
-              )
-                // Duet and Stitch exist only for videos; a photo post offers comments alone.
-                .filter(([, , set]) => isVideo || set === setAllowComment)
-                .map(([label, value, set, lockedOff]) => (
-                <div key={label} className="gm-target">
-                  <div>
-                    <p>{label}</p>
-                    {lockedOff && <small>{t.publish.ttDisabled}</small>}
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    className="gm-knob"
-                    aria-checked={value && !lockedOff}
-                    aria-label={label}
-                    disabled={lockedOff}
-                    onClick={() => set(!value)}
-                  >
-                    <i />
-                  </button>
-                </div>
-              ))}
-
-              <p className="gm-sec">{t.publish.ttCommercialSec}</p>
-              <div className="gm-target">
-                <div>
-                  <p>{isVideo ? t.publish.ttAdVideo : t.publish.ttAdPost}</p>
-                  <small>{t.publish.ttAdHint}</small>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  className="gm-knob"
-                  aria-checked={commercial}
-                  aria-label={t.publish.ttCommercialSec}
-                  onClick={() => {
-                    const v = !commercial;
-                    setCommercial(v);
-                    if (!v) {
-                      setYourBrand(false);
-                      setBranded(false);
-                    }
-                  }}
-                >
-                  <i />
-                </button>
-              </div>
-              {commercial && (
-                <div style={{ paddingInlineStart: 4 }}>
-                  <label className="gm-radio" style={{ alignItems: "flex-start" }}>
-                    <input type="checkbox" checked={yourBrand} onChange={(e) => setYourBrand(e.target.checked)} />
-                    <span>
-                      <b>{t.publish.ttYourBrand}</b>
-                      {/* With both ticked TikTok shows only "Paid partnership", so only that label is promised. */}
-                      {!branded && (
-                        <>
-                          <br />
-                          <small className="gm-time">{t.publish.ttYourBrandHint}</small>
-                        </>
-                      )}
-                    </span>
-                  </label>
-                  <label
-                    className="gm-radio"
-                    style={{ alignItems: "flex-start", ...(privacy === "SELF_ONLY" ? { opacity: 0.5 } : {}) }}
-                    title={privacy === "SELF_ONLY" ? t.publish.blockTtBranded : undefined}
-                  >
-                    <input type="checkbox" checked={branded} disabled={privacy === "SELF_ONLY" && !branded} onChange={(e) => setBranded(e.target.checked)} />
-                    <span>
-                      <b>{t.publish.ttBranded}</b>
-                      <br />
-                      <small className="gm-time">{t.publish.ttBrandedHint}</small>
-                    </span>
-                  </label>
-                </div>
-              )}
-
-              <p className="gm-hint" style={{ marginTop: 12 }}>
-                {t.publish.ttConsentPre}{" "}
-                {branded && (
-                  <>
-                    <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer" className="gm-link">
-                      Branded Content Policy
-                    </a>{" "}
-                    {t.publish.ttAnd}{" "}
-                  </>
-                )}
-                <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer" className="gm-link">
-                  Music Usage Confirmation
-                </a>
-                {t.publish.ttConsentPost}
-              </p>
-            </>
-          )}
-        </div>
-      )}
+      {on.TT && <TikTokFields t={t} tt={tt} error={ttError} isVideo={isVideo} form={ttForm.form} set={ttForm.set} />}
 
       {/* when */}
       <div className="gm-card" style={{ marginTop: 14 }}>

@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useMemo, useState, useTransition } from "react";
+
+import type { TikTokContext } from "@/app/app/actions";
+import { friendlyError, kuDateTime } from "@/app/app/format";
+import { TikTokFields, useTikTokForm } from "@/app/app/publish/tiktok-section";
+import { useLang, useT } from "@/lib/i18n/client";
+import { mcpWords } from "@/lib/i18n/mcp-words";
+import { CAPTION_LIMITS } from "@/lib/merchant/caption";
+import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
+import { tiktokLinkContextAction, tiktokLinkPostAction, tiktokLinkStatusAction } from "./actions";
+
+/**
+ * The same TikTok section as the publish screen (creator, privacy with no default, switches, commercial content, music line),
+ * then the person's own Post button. Nothing is posted until they press it.
+ */
+export function TikTokLinkClient({ token, caption: prepared, mediaUrl, isVideo, when }: { token: string; caption: string; mediaUrl: string; isVideo: boolean; when: string | null }) {
+  const t = useT();
+  const words = mcpWords(useLang());
+  const { form, set } = useTikTokForm();
+  const [caption, setCaption] = useState(prepared);
+  const [tt, setTt] = useState<TikTokContext | null>(null);
+  const [ttError, setTtError] = useState<string | null>(null);
+  const [durationSec, setDurationSec] = useState<number | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [used, setUsed] = useState(false);
+  const [posting, startPost] = useTransition();
+
+  useEffect(() => {
+    let cancelled = false;
+    tiktokLinkContextAction(token).then((r) => {
+      if (cancelled) return;
+      if (r.ok) setTt(r.ctx);
+      else setTtError(r.error === "invalid" ? words.back.invalid : friendlyError(r.error, t));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
+  // A video's length is checked against what the creator may post.
+  useEffect(() => {
+    if (!isVideo) return;
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.onloadedmetadata = () => setDurationSec(Number.isFinite(v.duration) ? v.duration : undefined);
+    v.src = mediaUrl;
+  }, [isVideo, mediaUrl]);
+
+  const issues = useMemo(
+    () => (tt ? tiktokProblems({ ...form, durationSec }, { privacyOptions: tt.privacyOptions, maxDurationSec: tt.maxDurationSec }) : []),
+    [tt, form, durationSec],
+  );
+  const blockers: string[] = [];
+  if (!tt) blockers.push(t.publish.blockTtInfo);
+  if (issues.includes("privacy")) blockers.push(isVideo ? t.publish.blockTtPrivacyVideo : t.publish.blockTtPrivacyPost);
+  if (issues.includes("commercial")) blockers.push(t.publish.blockTtCommercial);
+  if (issues.includes("branded-private")) blockers.push(t.publish.blockTtBranded);
+  if (issues.includes("duration")) blockers.push(t.publish.blockTtDuration);
+  if ([...caption].length > CAPTION_LIMITS.TT) blockers.push(t.publish.blockCaptionLong);
+
+  function pollStatus(tenantId: string, publishId: string, accountId?: string, attempt = 0) {
+    setStatus("PROCESSING");
+    tiktokLinkStatusAction(tenantId, publishId, accountId).then((s) => {
+      if (!s.ok) return setStatus(`ERROR:${s.error}`);
+      if (s.status === "PUBLISH_COMPLETE") return setStatus("PUBLISH_COMPLETE");
+      if (s.status === "FAILED") return setStatus(`ERROR:${s.failReason ?? "failed"}`);
+      if (attempt < 24) setTimeout(() => pollStatus(tenantId, publishId, accountId, attempt + 1), 5000);
+      else setStatus("SLOW");
+    });
+  }
+
+  function post() {
+    setError(null);
+    startPost(async () => {
+      const r = await tiktokLinkPostAction(token, { caption, durationSec, tiktok: form });
+      if (r.ok) {
+        // The link is used up: its token leaves the address bar.
+        window.history.replaceState(null, "", window.location.pathname);
+        setUsed(true);
+        if (r.publishId) pollStatus(r.tenantId, r.publishId, r.accountId);
+        else setStatus("SLOW");
+        return;
+      }
+      if (r.used) {
+        window.history.replaceState(null, "", window.location.pathname);
+        setUsed(true);
+      }
+      setError(r.error === "invalid" ? words.back.invalid : friendlyError(r.error, t));
+    });
+  }
+
+  if (used) {
+    const failed = status?.startsWith("ERROR:") || error;
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {failed ? (
+          <>
+            <p className="gm-err" style={{ margin: 0 }}>{error ?? t.publish.ttRejected(friendlyError(status!.slice(6), t))}</p>
+            <p style={{ margin: 0 }}>{words.link.tiktokFailed}</p>
+          </>
+        ) : (
+          <>
+            <p className="gm-ok" style={{ margin: 0 }}>
+              {status === "PUBLISH_COMPLETE"
+                ? t.publish.ttPosted
+                : status === "SLOW"
+                  ? isVideo
+                    ? t.publish.ttSlowVideo
+                    : t.publish.ttSlowPost
+                  : isVideo
+                    ? t.publish.ttBusyVideo
+                    : t.publish.ttBusyPost}
+            </p>
+            <p style={{ margin: 0 }}>{words.link.tiktokSent}</p>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      {isVideo ? (
+        // eslint-disable-next-line jsx-a11y/media-has-caption
+        <video src={mediaUrl} controls playsInline preload="metadata" style={{ width: "100%", maxHeight: 320, borderRadius: 12, background: "#000" }} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={mediaUrl} alt="" style={{ width: "100%", maxHeight: 320, objectFit: "contain", borderRadius: 12 }} />
+      )}
+
+      <div className="gm-field">
+        <label htmlFor="tt-caption">{words.link.tiktokCaption}</label>
+        <textarea id="tt-caption" className="gm-input" dir="auto" rows={4} value={caption} onChange={(e) => setCaption(e.target.value)} />
+      </div>
+
+      {when && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokPlanned(kuDateTime(when, t))}</p>}
+
+      <TikTokFields t={t} tt={tt} error={ttError} isVideo={isVideo} form={form} set={set} />
+
+      {blockers.length > 0 && tt && (
+        <ul className="gm-hint" style={{ margin: 0, paddingInlineStart: 18 }}>
+          {blockers.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="gm-err" style={{ margin: 0 }}>{error}</p>}
+      <button type="button" className="gm-btn block" onClick={post} disabled={blockers.length > 0 || posting}>
+        {posting ? words.link.tiktokPosting : words.link.tiktokPost}
+      </button>
+    </div>
+  );
+}
