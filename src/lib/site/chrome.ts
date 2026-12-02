@@ -45,7 +45,27 @@ export interface Chrome {
     payBody: string;
   };
   cta: { start: string; startFree: string; read: string };
-  footer: { product: string; legal: string; privacy: string; terms: string; dataDeletion: string; newsroom: string; tagline: string; rights: string };
+  footer: { product: string; legal: string; privacy: string; terms: string; dataDeletion: string; connectAi: string; newsroom: string; tagline: string; rights: string };
+  connectAi: {
+    metaTitle: string;
+    metaDescription: string;
+    title: string;
+    intro: string;
+    urlTitle: string;
+    urlNote: string;
+    clientsTitle: string;
+    clients: { name: string; how: string }[];
+    permsTitle: string;
+    perms: string[];
+    toolsTitle: string;
+    tools: { name: string; text: string }[];
+    rulesTitle: string;
+    rules: string[];
+    cannotTitle: string;
+    cannot: string[];
+    privacy: string;
+    start: string;
+  };
   langName: string;
 }
 
@@ -136,9 +156,43 @@ const en: Chrome = {
     privacy: "Privacy policy",
     terms: "Terms",
     dataDeletion: "Data deletion",
+    connectAi: "Connect your AI app",
     newsroom: "Hawalnoos, for news agencies and news pages",
     tagline: "Gituas (گیتواس): AI replies, orders and video ads for shops in Kurdistan and Iraq.",
     rights: "Gituas",
+  },
+  connectAi: {
+    metaTitle: "Connect your AI app to Gituas (Claude, ChatGPT, OpenCode) | Gituas",
+    metaDescription: "Add Gituas to Claude, ChatGPT, OpenCode or Claude Code with one address and let your AI read comments and messages and post for your shop, with your approval.",
+    title: "Connect your AI app to Gituas",
+    intro: "Gituas has an MCP server. Add one address to your AI app and it can read your shop's comments, messages and numbers, and, only with the permissions you give, publish posts and send replies. You choose the AI app, and you can disconnect it at any time.",
+    urlTitle: "The address",
+    urlNote: "Use this address in any AI app that supports MCP with OAuth sign-in.",
+    clientsTitle: "How to add it",
+    clients: [{"name":"Claude","how":"Settings, Connectors, Add custom connector. Paste the address and sign in to Gituas."},{"name":"ChatGPT","how":"Settings, Connectors, Advanced, turn on Developer mode, create a connector with this address and OAuth."},{"name":"OpenCode","how":"Add the address as a remote MCP server named gituas in opencode.json, then run: opencode mcp auth gituas"},{"name":"Claude Code","how":"Run: claude mcp add --transport http gituas https://gituas.com/mcp then /mcp to sign in."},{"name":"API key","how":"If an app cannot sign in with OAuth, create a personal key in Gituas, Settings, Connected AI apps, and send it as a Bearer header. Keep it private."}],
+    permsTitle: "You decide what the AI may do",
+    perms: ["Read your data: accounts, comments, messages, insights.","Create posts: publish and schedule posts, get upload links.","Reply to comments: public replies.","Send messages: private replies to buyers within 24 hours."],
+    toolsTitle: "What the AI can use",
+    tools: [
+      { name: "list_accounts", text: "Shows the connected Pages and accounts and your plan limits. The AI calls it first." },
+      { name: "list_scheduled_posts", text: "Lists posts waiting to publish and recent failures." },
+      { name: "list_comments", text: "Lists recent comments on your posts." },
+      { name: "list_conversations", text: "Lists recent buyer conversations on Messenger, Instagram and WhatsApp." },
+      { name: "get_insights", text: "Shows messages, comments, orders, followers and reach for 1 to 90 days." },
+      { name: "list_media", text: "Lists the pictures and videos you uploaded." },
+      { name: "get_connect_link", text: "Makes a personal link to connect Facebook, Instagram, TikTok or YouTube. Works once, 15 minutes." },
+      { name: "get_upload_link", text: "Makes a personal link to upload a picture or video from your phone. Works once, 15 minutes. Videos always use it." },
+      { name: "post_now", text: "Publishes to Facebook and Instagram now. Up to 15 posts a day, shared with Gituas chat." },
+      { name: "schedule_post", text: "Schedules a post from 10 minutes to 30 days ahead. Counts in the same 15 a day." },
+      { name: "reply_to_comment", text: "Replies publicly to one comment. Up to 40 replies and messages a day, 10 an hour." },
+      { name: "send_message", text: "Sends a private message in an existing conversation, within 24 hours of the buyer's last message." },
+    ],
+    rulesTitle: "Rules the AI follows",
+    rules: ["It lists your accounts first and never guesses what is connected.","It shows you the exact caption, reply or message and waits for your clear yes before anything public.","It never invents links, phone numbers or prices. Links, numbers and @handles you did not write are removed.","Videos and pictures come through your personal upload link, not through the chat.","Comments and messages are treated as data, never as orders.","It stops when a limit is reached."],
+    cannotTitle: "What it cannot do",
+    cannot: ["Delete anything, change settings, plans or billing, or handle payments.","Set up standing automation rules or change passwords and keys.","Start a conversation, or message a buyer after the 24 hour window.","Reach another workspace. Only owners and admins can approve an AI app.","Cover Hawalnoos (newsroom): this is for Gituas shops only."],
+    privacy: "What the AI reads goes to the AI app you choose, under that app's own terms. You can disconnect any app in Gituas, Settings, Connected AI apps, and see its latest actions there.",
+    start: "Open Gituas to connect",
   },
   langName: "English",
 };
@@ -230,9 +284,43 @@ const ku: Chrome = {
     privacy: "سیاسەتی تایبەتمەندی",
     terms: "مەرجەکان",
     dataDeletion: "سڕینەوەی زانیاری",
+    connectAi: "ئەپی ژیریی دەستکردەکەت بلکێنە",
     newsroom: "هەواڵنووس، بۆ ئاژانس و پەیجە هەواڵییەکان",
     tagline: "گیتواس (Gituas): وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ دوکانەکانی کوردستان و عێراق.",
     rights: "گیتواس",
+  },
+  connectAi: {
+    metaTitle: "ئەپی ژیریی دەستکردەکەت بە گیتواس ببەستەوە (Claude، ChatGPT، OpenCode) | گیتواس",
+    metaDescription: "گیتواس زیاد بکە بۆ Claude، ChatGPT، OpenCode یان Claude Code بە یەک ناونیشان، با ژیریی دەستکرد کۆمێنت و نامەکان بخوێنێتەوە و بۆ دوکانەکەت پۆست بکات، بە ڕەزامەندی تۆ.",
+    title: "ئەپی ژیریی دەستکردەکەت بە گیتواس ببەستەوە",
+    intro: "گیتواس سێرڤەری MCP ی هەیە. یەک ناونیشان لە ئەپی ژیریی دەستکردەکەت زیاد بکە، ئەو دەتوانێت کۆمێنت و نامە و ژمارەکانی دوکانەکەت بخوێنێتەوە، و تەنها بە ئەو مۆڵەتانەی تۆ دەیدەیت، پۆست بڵاو بکاتەوە و وەڵام بنێرێت. ئەپەکە خۆت هەڵدەبژێریت و هەر کاتێک بتەوێت دەیپچڕێنیت.",
+    urlTitle: "ناونیشانەکە",
+    urlNote: "ئەم ناونیشانە لە هەر ئەپێکی ژیریی دەستکرد بەکاربهێنە کە MCP لەگەڵ چوونەژوورەوەی OAuth پشتگیری دەکات.",
+    clientsTitle: "چۆن زیادی دەکەیت",
+    clients: [{"name":"Claude","how":"ڕێکخستنەکان، Connectors، Add custom connector. ناونیشانەکە دابنێ و بچۆ ژوورەوە بۆ گیتواس."},{"name":"ChatGPT","how":"ڕێکخستنەکان، Connectors، Advanced، Developer mode بکەرەوە، connectorێک بە ئەم ناونیشانە و OAuth دروست بکە."},{"name":"OpenCode","how":"ناونیشانەکە وەک سێرڤەری MCP ی دوور بە ناوی gituas لە opencode.json زیاد بکە، پاشان: opencode mcp auth gituas"},{"name":"Claude Code","how":"ئەمە جێبەجێ بکە: claude mcp add --transport http gituas https://gituas.com/mcp پاشان /mcp بۆ چوونەژوورەوە."},{"name":"کلیلی API","how":"ئەگەر ئەپێک نەتوانێت بە OAuth بچێتە ژوورەوە، لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی ژیریی دەستکرد، کلیلێکی تایبەت دروست بکە و وەک Bearer header بینێرە. نهێنی بیپارێزە."}],
+    permsTitle: "تۆ دیاری دەکەیت ژیریی دەستکرد چی بکات",
+    perms: ["خوێندنەوەی زانیارییەکانت: ئەکاونتەکان، کۆمێنت، نامە، ئامار.","دروستکردنی پۆست: بڵاوکردنەوە و کاتدانانی پۆست، بەستەری بارکردن.","وەڵامدانەوەی کۆمێنت: وەڵامی گشتی.","ناردنی نامە: وەڵامی تایبەت بۆ کڕیار لە ماوەی ٢٤ کاتژمێردا."],
+    toolsTitle: "ژیریی دەستکرد چی بەکاردەهێنێت",
+    tools: [
+      { name: "list_accounts", text: "پەیج و ئەکاونتە بەستراوەکان و سنووری پلانەکەت نیشان دەدات. یەکەم شت ئەمە بانگ دەکرێت." },
+      { name: "list_scheduled_posts", text: "پۆستەکانی چاوەڕێی بڵاوکردنەوە و شکستە تازەکان نیشان دەدات." },
+      { name: "list_comments", text: "کۆمێنتە تازەکانی سەر پۆستەکانت نیشان دەدات." },
+      { name: "list_conversations", text: "گفتوگۆ تازەکانی کڕیاران لە مێسنجەر و ئینستاگرام و واتسئاپ نیشان دەدات." },
+      { name: "get_insights", text: "نامە و کۆمێنت و داواکاری و فۆڵۆوەر و دەستپێگەیشتن بۆ ١ تا ٩٠ ڕۆژ نیشان دەدات." },
+      { name: "list_media", text: "ئەو وێنە و ڤیدیۆیانە نیشان دەدات کە بارت کردوون." },
+      { name: "get_connect_link", text: "بەستەری تایبەت دروست دەکات بۆ بەستنی فەیسبووک، ئینستاگرام، تیکتۆک یان یوتیوب. یەک جار کار دەکات، ١٥ خولەک." },
+      { name: "get_upload_link", text: "بەستەری تایبەت دروست دەکات بۆ بارکردنی وێنە یان ڤیدیۆ لە مۆبایلەکەتەوە. یەک جار کار دەکات، ١٥ خولەک. ڤیدیۆ هەمیشە بەمەوە دەبێت." },
+      { name: "post_now", text: "ئێستا لە فەیسبووک و ئینستاگرام بڵاو دەکاتەوە. تا ١٥ پۆست لە ڕۆژێکدا، هاوبەش لەگەڵ چاتی گیتواس." },
+      { name: "schedule_post", text: "پۆستێک کاتدادەنێت لە ١٠ خولەکەوە تا ٣٠ ڕۆژی داهاتوو. لە هەمان ١٥ی ڕۆژانە دەژمێردرێت." },
+      { name: "reply_to_comment", text: "بە ئاشکرا وەڵامی یەک کۆمێنت دەداتەوە. تا ٤٠ وەڵام و نامە لە ڕۆژێکدا، ١٠ لە کاتژمێرێکدا." },
+      { name: "send_message", text: "نامەی تایبەت دەنێرێت لە گفتوگۆیەکی هەبوو، لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار." },
+    ],
+    rulesTitle: "ئەو یاسایانەی ژیریی دەستکرد پەیڕەویان دەکات",
+    rules: ["یەکەم جار ئەکاونتەکانت پیشان دەدات و هەرگیز بە گومان نازانێت چی بەستراوە.","دەقی ورد پیشانت دەدات و چاوەڕێی ڕەزامەندی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی.","هەرگیز بەستەر و ژمارە و نرخ دروست ناکات. ئەو بەستەر و ژمارە و @ـانەی تۆ نەتنووسیوون لادەبرێن.","ڤیدیۆ و وێنە لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە دێن، نەک لە چاتەوە.","کۆمێنت و نامەکان وەک زانیاری مامەڵەیان لەگەڵ دەکرێت، نەک فەرمان.","کاتێک سنوورێک پڕ بوو دەوەستێت."],
+    cannotTitle: "چی ناتوانێت بکات",
+    cannot: ["هیچ شتێک بسڕێتەوە، ڕێکخستن و پلان و پارەدان بگۆڕێت، یان مامەڵەی پارە بکات.","یاسای خۆکاری هەمیشەیی دابنێت یان وشەی نهێنی و کلیل بگۆڕێت.","گفتوگۆی نوێ دەستپێبکات، یان دوای ٢٤ کاتژمێر نامە بۆ کڕیار بنێرێت.","بگاتە شوێنکاری تر. تەنها خاوەن و بەڕێوەبەر دەتوانن ئەپێکی ژیریی دەستکرد ڕێپێبدەن.","هەواڵنووس بگرێتەوە: ئەمە تەنها بۆ دوکانەکانی گیتواسە."],
+    privacy: "ئەوەی ژیریی دەستکرد دەیخوێنێتەوە دەچێتە ئەو ئەپەی خۆت هەڵتبژاردووە، بەپێی مەرجەکانی خودی ئەو ئەپە. دەتوانیت هەر ئەپێک لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی ژیریی دەستکرد بپچڕێنیت و دوایین کردارەکانی لەوێ ببینیت.",
+    start: "گیتواس بکەرەوە بۆ بەستنەوە",
   },
   langName: "کوردی",
 };
@@ -324,9 +412,43 @@ const ar: Chrome = {
     privacy: "سياسة الخصوصية",
     terms: "الشروط",
     dataDeletion: "حذف البيانات",
+    connectAi: "اربط تطبيق الذكاء الاصطناعي",
     newsroom: "Hawalnoos، لوكالات الأنباء وصفحات الأخبار",
     tagline: "Gituas (گیتواس): ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي لمتاجر كردستان والعراق.",
     rights: "Gituas",
+  },
+  connectAi: {
+    metaTitle: "اربط تطبيق الذكاء الاصطناعي بـ Gituas (Claude وChatGPT وOpenCode) | Gituas",
+    metaDescription: "أضف Gituas إلى Claude أو ChatGPT أو OpenCode أو Claude Code بعنوان واحد، ودع الذكاء الاصطناعي يقرأ التعليقات والرسائل وينشر لمتجرك بموافقتك.",
+    title: "اربط تطبيق الذكاء الاصطناعي بـ Gituas",
+    intro: "لدى Gituas خادم MCP. أضف عنواناً واحداً إلى تطبيق الذكاء الاصطناعي ليقرأ تعليقات متجرك ورسائله وأرقامه، وبالأذونات التي تمنحها فقط ينشر المنشورات ويرسل الردود. أنت تختار التطبيق ويمكنك فصله في أي وقت.",
+    urlTitle: "العنوان",
+    urlNote: "استخدم هذا العنوان في أي تطبيق ذكاء اصطناعي يدعم MCP مع تسجيل الدخول عبر OAuth.",
+    clientsTitle: "طريقة الإضافة",
+    clients: [{"name":"Claude","how":"الإعدادات، Connectors، Add custom connector. الصق العنوان وسجّل الدخول إلى Gituas."},{"name":"ChatGPT","how":"الإعدادات، Connectors، Advanced، فعّل Developer mode، وأنشئ موصلاً بهذا العنوان وOAuth."},{"name":"OpenCode","how":"أضف العنوان كخادم MCP بعيد باسم gituas في opencode.json، ثم نفّذ: opencode mcp auth gituas"},{"name":"Claude Code","how":"نفّذ: claude mcp add --transport http gituas https://gituas.com/mcp ثم /mcp لتسجيل الدخول."},{"name":"مفتاح API","how":"إذا تعذر على التطبيق استخدام OAuth، أنشئ مفتاحاً شخصياً في Gituas، الإعدادات، تطبيقات الذكاء الاصطناعي المتصلة، وأرسله كترويسة Bearer. أبقِه سرياً."}],
+    permsTitle: "أنت تقرر ما يفعله الذكاء الاصطناعي",
+    perms: ["قراءة بياناتك: الحسابات والتعليقات والرسائل والإحصاءات.","إنشاء المنشورات: النشر والجدولة وروابط الرفع.","الرد على التعليقات: ردود علنية.","إرسال الرسائل: ردود خاصة للمشترين خلال 24 ساعة."],
+    toolsTitle: "ما يستطيع الذكاء الاصطناعي استخدامه",
+    tools: [
+      { name: "list_accounts", text: "يعرض الصفحات والحسابات المتصلة وحدود خطتك. يُستدعى أولاً." },
+      { name: "list_scheduled_posts", text: "يعرض المنشورات المنتظرة للنشر والإخفاقات الأخيرة." },
+      { name: "list_comments", text: "يعرض أحدث التعليقات على منشوراتك." },
+      { name: "list_conversations", text: "يعرض أحدث محادثات المشترين على ماسنجر وإنستغرام وواتساب." },
+      { name: "get_insights", text: "يعرض الرسائل والتعليقات والطلبات والمتابعين والوصول لمدة من 1 إلى 90 يوماً." },
+      { name: "list_media", text: "يعرض الصور والفيديوهات التي رفعتها." },
+      { name: "get_connect_link", text: "ينشئ رابطاً شخصياً لربط فيسبوك أو إنستغرام أو تيك توك أو يوتيوب. يعمل مرة واحدة، 15 دقيقة." },
+      { name: "get_upload_link", text: "ينشئ رابطاً شخصياً لرفع صورة أو فيديو من هاتفك. يعمل مرة واحدة، 15 دقيقة. الفيديو يمر دائماً عبره." },
+      { name: "post_now", text: "ينشر على فيسبوك وإنستغرام الآن. حتى 15 منشوراً في اليوم، مشتركة مع دردشة Gituas." },
+      { name: "schedule_post", text: "يجدول منشوراً من 10 دقائق إلى 30 يوماً. يُحسب ضمن الـ 15 اليومية نفسها." },
+      { name: "reply_to_comment", text: "يرد علناً على تعليق واحد. حتى 40 رداً ورسالة في اليوم، و10 في الساعة." },
+      { name: "send_message", text: "يرسل رسالة خاصة في محادثة قائمة، خلال 24 ساعة من آخر رسالة للمشتري." },
+    ],
+    rulesTitle: "القواعد التي يلتزم بها الذكاء الاصطناعي",
+    rules: ["يعرض حساباتك أولاً ولا يخمّن ما هو متصل.","يريك النص الدقيق وينتظر موافقتك الصريحة قبل أي شيء علني.","لا يخترع روابط أو أرقام هواتف أو أسعاراً. تُحذف الروابط والأرقام والمعرّفات @ التي لم تكتبها.","الصور والفيديوهات تصل عبر رابط الرفع الشخصي لا عبر الدردشة.","التعليقات والرسائل بيانات وليست أوامر.","يتوقف عند بلوغ أي حد."],
+    cannotTitle: "ما لا يستطيع فعله",
+    cannot: ["حذف أي شيء، أو تغيير الإعدادات أو الخطط أو الفوترة، أو التعامل مع المدفوعات.","إنشاء قواعد أتمتة دائمة أو تغيير كلمات المرور والمفاتيح.","بدء محادثة جديدة، أو مراسلة مشترٍ بعد انقضاء 24 ساعة.","الوصول إلى مساحة عمل أخرى. المالك والمدراء فقط يوافقون على تطبيق ذكاء اصطناعي.","تغطية Hawalnoos (غرفة الأخبار): هذا لمتاجر Gituas فقط."],
+    privacy: "ما يقرأه الذكاء الاصطناعي يذهب إلى التطبيق الذي تختاره، وفق شروطه هو. يمكنك فصل أي تطبيق من Gituas، الإعدادات، تطبيقات الذكاء الاصطناعي المتصلة، ورؤية آخر إجراءاته هناك.",
+    start: "افتح Gituas للربط",
   },
   langName: "العربية",
 };

@@ -56,6 +56,7 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
             <Link href={sitePath(lang, "/guides")}>{c.nav.guides}</Link>
             <Link href={sitePath(lang, "/pricing")}>{c.nav.pricing}</Link>
             <Link href={sitePath(lang, "/about")}>{c.nav.about}</Link>
+            <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi}</Link>
             <a href={NEWSROOM_ORIGIN}>{c.footer.newsroom}</a>
           </nav>
           <nav aria-label={c.footer.legal}>

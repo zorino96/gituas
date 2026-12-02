@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/pricing", priority: 0.9, freq: "monthly" },
     { path: "/guides", priority: 0.8, freq: "weekly" },
     { path: "/about", priority: 0.5, freq: "monthly" },
+    { path: "/connect-ai", priority: 0.5, freq: "monthly" },
     ...guideSlugs().map((slug) => ({ path: `/guides/${slug}` as SitePath, priority: 0.7, freq: "monthly" as const })),
   ];
   return paths.flatMap(({ path, priority, freq }) =>
