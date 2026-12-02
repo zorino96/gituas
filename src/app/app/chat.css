@@ -73,6 +73,7 @@
 
 .ch-side-foot { flex: 0 1 auto; max-height: 56%; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
 .ch-side-foot > * { flex: none; }
+.ch-push-note { margin: 0; padding: 6px 12px 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted, #71717a); }
 .ch-side .gm-navlink:hover { background: var(--sunken); }
 .ch-chev { margin-inline-start: auto; transition: transform 0.15s; }
 .ch-chev.up { transform: rotate(180deg); }

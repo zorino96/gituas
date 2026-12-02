@@ -53,6 +53,14 @@ export const chatEn: typeof chatCkb = {
     classic: "Gituas sections",
     support: "Help on WhatsApp",
     language: "Language",
+    push: {
+      enable: "Notify me",
+      disable: "Turn off notifications",
+      on: "Notifications are on",
+      denied: "Notifications are blocked in your browser settings. Allow them there and try again.",
+      failed: "Could not turn notifications on. Please try again.",
+      iosHint: "On iPhone, notifications only work once this app is added to your Home Screen: in Safari tap Share, then Add to Home Screen (iOS 16.4 or newer).",
+    },
   },
 
   screen: {

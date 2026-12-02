@@ -441,6 +441,7 @@ model Tenant {
   scheduledPosts        ScheduledPost[]
   orders                Order[]
   chatThreads           ChatThread[]
+  pushSubscriptions     PushSubscription[]
   coachNotes            CoachNote[]
   shopRules             ShopRule[]
   /// Gituas AI plan code (BASIC, PRO, MAX); null = Free. Separate from Tenant.plan and every Store.plan.
@@ -474,6 +475,7 @@ model User {
   sessions       Session[]
   tenants        Tenant[]
   chatThreads ChatThread[]
+  pushSubscriptions PushSubscription[]
 }
 
 model VerificationToken {
@@ -1523,6 +1525,25 @@ model ChatMessage {
   thread     ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
 
   @@unique([threadId, seq])
+}
+
+/// A browser or phone that asked to be told when a chat run finishes or needs approval (Web Push). One row per browser endpoint.
+model PushSubscription {
+  id        String    @id @default(cuid())
+  tenantId  String
+  userId    String
+  /// The push service's address for this browser; unique, so a second subscribe from the same browser updates the row.
+  endpoint  String    @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime  @default(now())
+  lastOkAt  DateTime?
+  failCount Int       @default(0)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
 }
 
 /// A change the model wants to make, held HERE (not in the browser): what was proposed, what the card showed, who decided and how.

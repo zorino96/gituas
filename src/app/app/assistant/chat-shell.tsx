@@ -27,6 +27,7 @@ import { LANGS, type Lang } from "@/lib/i18n/lang";
 import { classicHref, rememberFace } from "../face";
 import { setLangAction } from "../lang-actions";
 import { Pending, useSections } from "../nav";
+import { PushToggle } from "./push-toggle";
 import { ApprovalsInbox } from "./chat-approvals";
 import { ChatAccounts, lazyAccountsApi, type AccountsApi } from "./chat-accounts";
 import { groupThreads, menuTarget, upsertThread, type GroupKey } from "./chat-model";
@@ -347,8 +348,8 @@ export function ChatFrame({
 
   // While any chat runs the list is read again every 6 s (only with the tab visible); idle lists never poll.
   const anyRunning = threads.some((x) => x.status === "RUNNING");
-  useEffect(() => {
   const waiting = threads.filter((x) => x.status === "NEEDS_APPROVAL").length;
+  useEffect(() => {
     if (!anyRunning) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") void refresh();
@@ -404,9 +405,9 @@ export function ChatFrame({
           closeRef={closeButton}
           api={frameApi}
           threads={threads}
-          load={load}
           workspaceId={workspaceId}
           refreshList={() => void refresh()}
+          load={load}
           retry={() => {
             setLoad("loading");
             void refresh();
@@ -441,12 +442,12 @@ export function ChatFrame({
               onClick={() => setOpen(true)}
             >
               <Menu size={20} aria-hidden="true" />
-            </button>
               {waiting > 0 && (
                 <span className="ch-badge" aria-label={c.sidebar.approvals.title}>
                   {waiting}
                 </span>
               )}
+            </button>
             <h1 className="ch-head-title" dir="auto">
               {title === null ? "" : title || c.newChat}
             </h1>
@@ -500,9 +501,9 @@ function Sidebar({
   closeRef,
   api,
   threads,
-  load,
   workspaceId,
   refreshList,
+  load,
   retry,
   activeId,
   setThreads,
@@ -530,9 +531,9 @@ function Sidebar({
   closeRef: RefObject<HTMLButtonElement | null>;
   api: ChatApi;
   threads: ThreadSummary[];
-  load: "loading" | "ready" | "error";
   workspaceId: string;
   refreshList: () => void;
+  load: "loading" | "ready" | "error";
   retry: () => void;
   activeId: string | null;
   setThreads: (next: (list: ThreadSummary[]) => ThreadSummary[]) => void;
@@ -681,13 +682,13 @@ function Sidebar({
           <SquarePen size={18} aria-hidden="true" />
           {c.newChat}
         </Link>
-        <div className="ch-search">
         <ApprovalsInbox
           workspaceId={workspaceId}
           signature={threads.filter((x) => x.status === "NEEDS_APPROVAL").map((x) => x.id).join(",")}
           threadHref={hrefs.thread}
           onChanged={refreshList}
         />
+        <div className="ch-search">
           <Search size={16} aria-hidden="true" />
           <input
             type="search"
@@ -781,6 +782,7 @@ function Sidebar({
             ))}
           </nav>
         )}
+        <PushToggle />
         <Link href={settings?.href ?? "/app/settings"} className="gm-navlink">
           <Settings aria-hidden="true" strokeWidth={1.8} />
           {settings?.label ?? t.layout.settings}
