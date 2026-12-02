@@ -485,3 +485,92 @@ Must not change: other host rules, newsroom behaviour.
 5. Decide limits: outbound 40/day and 10/hour proposed, shared post cap 15/day, API keys max 5 per workspace, tokens 1 h access / 30 d refresh.
 6. Confirm only roles with can(role,'configure') may authorize an AI app, and that the MVP covers shop workspaces only (newsroom hawalnoos.com excluded).
 7. After deploy, real-client test: add https://gituas.com/mcp in Claude, ChatGPT (developer-mode connector; confirm Dynamic Client Registration is accepted) and OpenCode.
+
+
+## Area F — No shops: an open AI world + new plans
+
+Owner direction (2026-12-02): Gituas is no longer a "shop" product. A person signs up, connects Facebook Pages, Instagram, TikTok, YouTube, WhatsApp, and the AI (Gituas chat, or the user's own AI over MCP) does whatever they ask. No "create your shop" step, no shop wording. Products, orders and auto-replies stay as optional AI abilities. Revenue: (1) Gituas chat on our AI (later OpenRouter, user may switch model) sold as monthly plans with AI credits plus top-ups; (2) MCP users pay a small monthly price (their AI cost is not ours). Scope: Gituas only; newsroom (hawalnoos.com) gets no work and must not regress.
+
+### F findings (Step 0, read-only)
+
+1. Shop wording today (counts are lines matching shop/store/دووکان/متجر; rough, include some code identifiers):
+   - i18n main dictionaries: en.ts 49, ckb.ts 46, ar.ts 48. Per-area files: chat.{en,ar}.ts 8 each, chat.ckb.ts 2, studio.* 4-5, wa.* 5-6, mcp-words.{en,ar,ckb}.ts 9 each (consent: "Shop", "Choose the shop", "You have no shop...", "connect X to this shop", "AI apps that can act on this shop's accounts"). chat-news.* is newsroom (leave).
+   - Chat prompt: src/lib/chat/system.ts 11 hits. Line ~64 introduces "owners of shops, brands and creators"; line ~68 already tells the model to avoid the word "shop" for brand groups; a CREATOR branch (line ~28) already forbids orders/products talk. system-news.ts is newsroom (leave).
+   - Public site: src/lib/site/chrome.ts 20, content/landing.json 12, pricing.ts 6 (SHOP_USD, SHOP_LIMITS, SHOP_ACCOUNT_CAP feed the public pricing table), llms.ts 4, seo.ts 4; guides/ has 0 literal hits (still check by meaning). Also src/app/llms.txt and llms-full.txt, welcome page, signup (product "shop" prop, t.auth.signup.subtitleShop / nameShop).
+   - Billing: PLAN_LABEL (ckb/ar/en) MERCHANT "Merchant/بازرگان", PRO, MAX; billing page (src/app/app/billing/*) is per store; Invoice.product "SHOP" | "NEWS" | studio packs.
+   - Flows: src/app/app/layout.tsx already silently claims a MERCHANT workspace for any account with no kind (claimKind(ws,"MERCHANT"), line ~43), so a normal sign-up never sees a kind choice. The only visible "create a shop" step is layout.tsx lines ~44-60 for a NEWS-only account (t.layout.createShop, createShopAction in src/app/app/shop-actions.ts -> ensureShop). ensureShop also runs from src/lib/mcp/consent.ts (AI-app consent for a new account); it names the workspace with a hard-coded Kurdish "My shop" and writes audit "shop.created". Other kindChosen users: src/app/app/data.ts, src/lib/workspace/pick.ts, src/lib/chat/probe.ts.
+2. Internal model. Tenant = workspace/owner/members/limits owner (plan field is the NEWS TenantPlan; also chatAutonomy, unlimited, aiDailyCap, whatsappNumber, kind MERCHANT|NEWS, kindChosen). Store = one connected brand/page group: fbPageId, igUserId (unique), plan StorePlan + planPaidUntil, automation/reply caps, delivery, aiReplies/aiBrief, autopilot, video automation, WhatsApp number fields, relations to Product, PostAutomation, ConversationMessage, Invoice, OutboxJob, ShopRule, templates. 31 storeId references in the schema. OAuth tokens are OAuthCredential rows. AI metering is already per TENANT (Usage table: tenantId + month + metric, micro-USD; src/lib/ai/meter.ts; tenantLimits() sums the allowances of the tenant's stores). 47 files call currentWorkspace.
+   - Verdict: deleting or renaming Store is not realistic (31 relations, webhooks keyed by page id, billing per store, Wayl invoices, generated Prisma client). Keep Store as an internal container, auto-created, never named "shop" in UI; keep kind MERCHANT in the DB (internal word only). Safest: hide, do not migrate.
+   - Gap: the PLAN lives on Store, but the new plans are per person/workspace. The new "Gituas AI" and "MCP" plans must live on the Tenant (additive nullable columns), not on Store. tenantLimits() then adds the new plan's allowance next to existing store plans, so existing buyers keep exactly what they have.
+3. Plans and billing today.
+   - SHOP plans per store: MERCHANT $10, PRO $16, MAX $39 (SHOP_USD in src/lib/billing/prices.ts), charged in IQD via usdToIqd(price, USD_IQD_RATE default 1530, rounded to 250, Wayl min 1000). NEWS_USD LITE 16, MANUAL 101, AUTO 255, ENTERPRISE 614 (leave). UNLIMITED is a test-code plan, never sold.
+   - SHOP_LIMITS (src/lib/shop/plans.ts): FREE aiUsd 0.08 (3 posts, 100 replies/day, 10 varies, no video/image); MERCHANT 1.25; PRO 2; MAX 7.5 with 5 of it Opus; videos/images per month per plan. The allowance is USD of model cost per workspace per month; chooseTier() (meter.ts) picks Opus or Haiku or null (rules fallback); OPTIONAL_SHARE 0.7 keeps 30 % for essential work; recordSpend() adds micro-USD after each call.
+   - Checkout: src/app/api/billing/wayl/route.ts + startCheckout/confirmInvoice/expireOverdue (src/lib/billing/invoices.ts), Invoice(product string, plan string, amountIqd, storeId nullable). Product strings are free text, so "AI", "MCP", "CREDITS" need no enum change. A prepaid top-up precedent exists: STUDIO_PACKS (5k/10k/25k/50k IQD) and StudioWallet.
+   - MCP counters: src/lib/mcp/limits.ts has only DAILY fences (shared with chat: 40 actions/day, 15 posts/day; outbound 40/day, 10/hour; MCP_CALLS_PER_MINUTE 60 in rate.ts; MCP_MAX_KEYS 5). There is NO monthly MCP action counter. A monthly one fits the existing Usage table (metric "mcp_action_month", month = monthKey()), incremented where a tool call is dispatched (src/lib/mcp/server.ts / tools/index.ts).
+   - What changes: (a) "Gituas AI" plan line = tenant-level plan with included monthly AI USD (reuses the aiUsd/aiOpusUsd shape) + credit top-ups in a non-resetting balance (new Usage metric or small additive model), billed through new Invoice products; (b) "MCP" plan line = MCP Free (30 actions a month, owner proposal) and MCP Unlimited ($3-5/month), enforced as a monthly counter before the daily fences. MCP calls do not consume AI credits (the user's own AI pays for itself).
+4. Chat-only shell. CHAT_ONLY (src/lib/chat/enabled.ts) already exists and is read in layout.tsx, face.ts, frame.tsx, nav.tsx, page.tsx, chat-shell.tsx (so A1 is done in code; the Phase 1 table still says missing, refresh it). To make it the default: flip the helper to on-unless CHAT_ONLY=0 (one line + tests), finish A2-A6 (entry lands in chat, classic only behind More, billing/plan/connect/legal/sign-out always reachable), keep CHAT_ONLY=0 as the kill switch for a deploy or two. Newsroom has its own shell and is not affected.
+
+### Recommended approach
+Keep Store and Tenant.kind internal; stop surfacing them. (1) Copy first: replace "shop/store" wording in UI, chat prompt, MCP consent, site, billing labels with neutral words (account, workspace, "your connected accounts", "Gituas AI"). (2) Auto-create the internal container silently (already so for new sign-ups via claimKind; make MCP consent and the newsroom-only branch do the same, no "create your shop" button, no hard-coded "My shop" name). (3) Add the new plan lines at Tenant level, additive schema only; existing Store plans untouched and still honoured. (4) Make the chat-only shell the default. (5) Reposition public pricing: a Gituas AI table + an MCP table; legacy shop plans shown only to people who already hold one.
+
+### F task table
+
+| id | title | status | tier | depends | phase |
+|----|-------|--------|------|---------|-------|
+| F-1 | Neutral wording in app UI dictionaries (en/ckb/ar main + chat/wa/studio): no shop/store in user-facing text | todo | haiku | - | F |
+| F-2 | Chat system prompt + tool descriptions: open-world identity, products/orders as optional abilities | todo | sonnet | - | F |
+| F-3 | MCP words + consent wording, ensureShop neutral (silent auto-create, neutral default name) | todo | sonnet | F-1 | F |
+| F-4 | Entry flow: remove "create your shop" screen for newsroom-only accounts; sign-up copy "connect your accounts" | todo | sonnet | F-1 | F |
+| F-5 | Public site copy: landing.json, chrome.ts, seo, llms.ts, llms*.txt, guides, welcome (en/ckb/ar) | todo | haiku | - | F |
+| F-6 | CHAT_ONLY on by default (CHAT_ONLY=0 = kill switch), after A2-A6 | todo | sonnet | A2, A3, A4, A6 | F |
+| F-7 | Schema (additive, nullable): Tenant gituasPlan/gituasPaidUntil, mcpPlan/mcpPaidUntil, credit balance (Usage metric or small AiCredit model) | todo | sonnet | owner prices | F |
+| F-8 | Plan model + limits: AI plan table, tenantLimits() adds the tenant plan to store plans, meter spends allowance then top-up balance | todo | sonnet | F-7 | F |
+| F-9 | Billing: Wayl checkout for products AI, MCP, CREDITS (invoice, confirm, expiry), top-up packs, FREE starter allowance | todo | sonnet | F-7, F-8 | F |
+| F-10 | MCP monthly action counter and plan gate (Free 30/month, Unlimited), refusal sentence + upgrade link | todo | sonnet | F-7 | F |
+| F-11 | Billing page + chat plan card: AI plans, credits left, top-up, MCP plan; legacy shop plans only for current holders | todo | sonnet | F-8, F-9, F-10, B5 | F |
+| F-12 | Public pricing page + pricing.ts: AI and MCP tables, legacy plans hidden from new visitors | todo | sonnet | F-8, F-10 | F |
+| F-13 | Copy for plan/credit/MCP-limit texts (ckb/ar/en) | todo | haiku | F-8, F-10 | F |
+| F-14 | Regression pass: legacy holders unchanged, newsroom untouched, tests + build, grep for leftover shop words | todo | sonnet | all | F |
+
+### F task briefs
+
+F-1 Neutral wording in app dictionaries. Goal: no user-visible "shop/store/دووکان/متجر" in app UI; use "account", "workspace", "your accounts". Files: src/lib/i18n/{en,ckb,ar}.ts, chat.{en,ckb,ar}.ts, wa.*, studio.*. Checks: 1) tests/i18n parity passes; 2) grep of the three main files shows no shop words in values; 3) keys unchanged (only values) so no call site breaks; 4) Sorani and Arabic read naturally in RTL; 5) tsc clean. Must not change: chat-news.*, newsroom strings, key names, plan names on invoices already issued.
+
+F-2 Chat prompt. Goal: src/lib/chat/system.ts describes Gituas as one AI that works on the user's connected social accounts; products, orders, buyer replies are "if the user uses them"; the creator-only branch is generalized (no assumption of selling). Files: system.ts, tool descriptions in src/lib/chat/tools/reads-accounts.ts, reads-coach.ts, reads-health.ts. Checks: 1) prompt has no "shop/store"; 2) tests/chat pass; 3) connect/plan/WhatsApp routing (B7) still works; 4) payments/passwords/deletion guard text intact. Must not change: system-news.ts, guard.ts, confirm flow.
+
+F-3 MCP words and ensureShop. Goal: mcp-words.{en,ckb,ar}.ts say workspace/accounts, not shop; src/lib/shop/ensure-shop.ts keeps behaviour and DB values (kind MERCHANT, kindChosen true) but gets a neutral default name and audit text; consent.ts logic unchanged. Checks: 1) tests/mcp pass; 2) a brand-new account approving an AI app still gets a workspace; 3) mcp-words parity; 4) existing workspace names never renamed. Must not change: OAuth/consent security, scopes, newsroom desks.
+
+F-4 Entry flow. Goal: layout.tsx NEWS-only branch no longer shows "create shop"; it silently ensures a workspace or shows a neutral "Open Gituas" button using the same action; signup labels neutral; no kind-choice UI anywhere. Files: src/app/app/layout.tsx, shop-actions.ts, src/app/signup/*, t.layout and t.auth.signup keys. Checks: 1) email sign-up lands in /app chat with no extra step; 2) a newsroom-only account reaches Gituas in one click; 3) users with both keep their switcher; 4) manual path sign-up -> connect card; 5) tests/lint pass. Must not change: newsroom sign-up, claimKind for NEWS, host rules.
+
+F-5 Public site copy. Goal: landing, SEO, llms and guides describe an AI that runs your social accounts (and works with your own AI via MCP); shop at most as an example. Files: src/lib/site/chrome.ts, content/landing.json, guides, pricing.ts text, seo.ts, llms.ts, src/app/llms.txt, llms-full.txt, welcome page. Checks: 1) ckb/ar/en all updated; 2) site tests/lint pass; 3) no claim without a live feature; 4) legal pages untouched; 5) metadata and sitemap valid. Must not change: legal pages, hawalnoos content.
+
+F-6 Chat-only default. Goal: chatOnly() true unless CHAT_ONLY=0. Files: src/lib/chat/enabled.ts + tests. Checks: 1) unit test for unset/1/0 and CHAT_ENABLED=0; 2) /app lands in chat; 3) billing, plan, connect, legal, sign-out reachable (A6); 4) classic pages open from More; 5) newsroom shell unchanged. Must not change: classic routes and OAuth return paths; role gate.
+
+F-7 Schema. Goal: additive nullable columns or one new model. Files: prisma/schema.prisma. Checks: 1) all new fields nullable or defaulted; 2) prisma validate + generate ok; 3) no existing column touched; 4) owner runs db push. Must not change: Store.plan, Tenant.plan, Invoice shape (product stays a string).
+
+F-8 Plan model and limits. Goal: AI plan table (code, monthly aiUsd, opus part, USD price) in src/lib/billing/prices.ts + src/lib/shop/plans.ts; tenantLimits() adds the tenant plan on top of store plans; meter.ts spends the monthly allowance first, then the top-up balance; essential/optional split kept. Checks: 1) a tenant with only legacy store plans gets identical limits to today (snapshot test); 2) economics test (src/lib/billing/economics.ts) extended so every AI plan keeps margin at full use; 3) top-up balance never negative; 4) FREE starter allowance applies once; 5) Opus part obeys AI_OPUS_ENABLED. Must not change: UNLIMITED code accounts, newsroom ai-budget.
+
+F-9 Billing. Goal: checkout for products AI (monthly), MCP (monthly), CREDITS (pack). Files: src/app/api/billing/wayl/route.ts, src/lib/billing/invoices.ts, prices (usdToIqd). Checks: 1) paid webhook sets tenant plan and paid-until (PERIOD_DAYS) or adds credits exactly once (idempotent on re-delivery); 2) expiry returns the tenant to Free without touching store plans; 3) tests/billing per product; 4) test vs live env respected. Must not change: SHOP/NEWS/STUDIO flows, signature check, existing invoices.
+
+F-10 MCP monthly counter. Goal: before each MCP tool call take one from Usage metric mcp_action_month; Free = 30/month, Unlimited = no monthly cap (daily fences stay); refusal sentence says what happened and links to the plan page. Files: src/lib/mcp/limits.ts, server.ts or tools/index.ts, mcp-words.*. Checks: 1) the 31st call in a month is refused with the sentence; 2) failed calls give the place back (like giveBackSlots); 3) Unlimited tenant not capped monthly; 4) which calls count (all or writes only) follows the owner decision; 5) tests/mcp pass. Must not change: OAuth, scopes, daily fences, existing grants.
+
+F-11 Billing page and chat plan card. Goal: one plan screen: AI plans, credits used/left, top-up buttons, MCP plan; legacy shop plans listed only for tenants that hold one. Files: src/app/app/billing/*, chat plan card (B5), t.billing keys. Checks: 1) a legacy payer still sees and can renew their plan; 2) a new account sees only the new lines; 3) credit numbers match allowanceOf(); 4) mobile and RTL; 5) chat never takes payment, only links. Must not change: payment handling in chat, Wayl return URLs.
+
+F-12 Public pricing. Goal: pricing page and src/lib/site/pricing.ts show AI and MCP tables from the same constants as billing. Checks: 1) no hard-coded price in copy; 2) three languages; 3) legacy plans not shown to anonymous visitors; 4) seo/llms prices consistent; 5) site tests pass. Must not change: newsroom pricing.
+
+F-13 Plan copy. Goal: names, descriptions, "credits left", "top up", "MCP limit reached" in ckb/ar/en. Checks: parity tests; no shop word; short sentences; PLAN_LABEL/_AR/_EN extended for new codes. Must not change: existing label keys.
+
+F-14 Regression pass. Goal: prove nothing legacy broke. Checks: 1) vitest, tsc and npm run build clean; 2) a legacy MERCHANT/PRO/MAX store gets the same limitsOf output; 3) newsroom smoke (sign-in, desk, billing) unchanged; 4) grep finds no shop/store in user-facing strings; 5) no data deleted, no column dropped. Must not change: anything outside the fixes found.
+
+Global must-not-change for all F tasks: existing paid users keep their plan and expiry; no data deletion or column drop; newsroom/hawalnoos untouched; legal pages untouched; schema additive and nullable; the agent does not run db push, git push or deploy.
+
+### Owner decisions for Area F
+1. Exact Gituas AI plans: names, USD price, included AI USD per plan. Starting point from today's numbers: $10 -> $1.25 AI, $16 -> $2, $39 -> $7.5 (Opus part $5). Keep these three prices or a new ladder? Which plan, if any, includes Opus?
+2. Credit top-up pack sizes and prices (e.g. $5, $10, $25), the margin (OPENROUTER_MARGIN is already planned in C4), and whether top-up credit expires (recommend: never, or 12 months).
+3. FREE allowance for a new account (today 0.08 USD of AI per workspace): keep, raise, or trial-only?
+4. MCP: confirm Free = 30 actions/month; which calls count (reads too, or only writes/posts); Unlimited price ($3, $4 or $5); keep the daily safety fences (40 actions, 15 posts) on Unlimited.
+5. Existing shop plan buyers (MERCHANT $10, PRO $16, MAX $39): recommend they keep plan and expiry untouched and renew as today; hidden from new buyers; optionally migrate to the nearest AI plan at renewal. Decide: grandfather forever, or migrate at renewal?
+6. Do legacy features (automation, autopilot, video, studio) become part of the AI plans, or stay behind the old plans only?
+7. Account caps (SHOP_ACCOUNT_CAP 2/5/15): keep as account safeguards, or tie to the new plans?
+8. Currency: keep IQD checkout via Wayl at USD_IQD_RATE for everyone (including international users), or add a card provider later?
+9. Go-ahead to make CHAT_ONLY the default, and whether the word "shop" may remain anywhere (e.g. a use-case page on the website).
