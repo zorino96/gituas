@@ -5,10 +5,10 @@
   "title": "How AI Video Ads in Kurdish Work for a Small Shop",
   "metaTitle": "Kurdish AI Video Ads for a Small Shop: How It Works",
   "metaDescription": "How Gituas makes a 9:16 video ad in Kurdish for your shop: script, Kurdish voice, posting, the daily video, AI credit and honest limits.",
-  "answer": "Gituas makes a short vertical 9:16 video ad in four stages: an AI writes the script, a Kurdish voice reads it, the video is built from your product photos and logo, and it is posted. It can also make one video a day automatically, as long as the AI credit lasts. The voice is AI-generated, every video should be checked by you, and results are not guaranteed.",
+  "answer": "Gituas makes a short vertical 9:16 video ad in four stages: an AI writes the script, a Kurdish voice reads it, the video is built from your product photos and logo, and it is posted. It can also make one video a day automatically, as long as the AI credit lasts, on the paid plans. The voice is AI-generated, every video should be checked by you, and results are not guaranteed.",
   "keyPoints": [
    "An AI writes the script, a Kurdish voice reads it, and the 9:16 video is built from the shop's own product photos and logo.",
-   "AI video ads are paid from the AI credit, and at most one is made a day. Free has a one-time starter credit of ${starter}; Basic, Pro and Max include ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} a month, and top-ups never expire.",
+   "AI video ads are on the paid plans (Basic, Pro and Max), paid from the AI credit, and at most one is made a day; Free has none. Basic, Pro and Max include ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} of credit a month, and top-ups never expire.",
    "One AI video ad a day can be made automatically, until the AI credit is used up.",
    "The voice is AI-generated, every video should be checked by the owner, and results are not guaranteed."
   ],
@@ -36,9 +36,9 @@
    {
     "h2": "What does the shop need to provide?",
     "paragraphs": [
-     "The shop needs product photos, a logo, a connected Facebook Page or Instagram account and AI credit.",
+     "The shop needs product photos, a logo, a connected Facebook Page or Instagram account and AI credit and a paid plan.",
      "The photos and the logo are the raw material of the video. Clear photos of the real product give the AI something true to show.",
-     "AI video ads are paid from the AI credit. Free has a one-time starter credit of ${starter}; a paid plan or a top-up adds more.",
+     "The Free plan has no AI video ads, so a paid plan (Basic, Pro or Max) is needed. The videos are paid from the AI credit, and a top-up adds more.",
      "If a price appears in the video, it must be the price you really charge. Check it yourself."
     ]
    },
@@ -52,13 +52,13 @@
     ]
    },
    {
-    "h2": "How are AI video ads paid for?",
+    "h2": "Which plans include AI video ads?",
     "paragraphs": [
-     "Every plan can make AI video ads while there is AI credit. At most one is made a day, and all AI features share the same credit; when it is used up they pause until next month or until you top up, while fixed replies and rules keep answering.",
+     "Basic, Pro and Max include AI video ads; Free does not. At most one is made a day, and all AI features share the same credit; when it is used up they pause until next month or until you top up, while fixed replies and rules keep answering.",
      "Plans are priced in US dollars. You pay in Iraqi dinar through Wayl with FIB, ZainCash, QiCard, FastPay or card, and the exact dinar amount is shown at checkout. A paid plan that is not renewed falls back to Free. The plans:"
     ],
     "bullets": [
-     "Free, $0: no time limit and a one-time starter credit of ${starter}.",
+     "Free, $0: no AI video ads. It has no time limit and a one-time starter credit of ${starter}.",
      "Basic, ${usd:BASIC} a month: ${ai:BASIC} of AI credit a month.",
      "Pro, ${usd:PRO} a month: ${ai:PRO} of AI credit a month, and MCP Unlimited included.",
      "Max, ${usd:MAX} a month: ${ai:MAX} of AI credit a month, and MCP Unlimited included. Claude Opus, the strongest AI model, writes the video scripts within a part of the credit, and the fast model after that."
@@ -104,7 +104,7 @@
   "steps": [
    {
     "name": "Connect the shop",
-    "text": "Connect the shop's Facebook Page or Instagram account and make sure there is AI credit."
+    "text": "Connect the shop's Facebook Page or Instagram account and choose a paid plan (Basic, Pro or Max)."
    },
    {
     "name": "Add photos and logo",
@@ -130,7 +130,7 @@
    },
    {
     "q": "Can I make AI video ads on the Free plan?",
-    "a": "Yes, while there is AI credit: Free has a one-time starter credit of ${starter}, and a paid plan or a top-up adds more."
+    "a": "No. AI video ads start at the Basic plan, ${usd:BASIC} a month."
    },
    {
     "q": "How many AI video ads can I make a month?",
@@ -138,7 +138,7 @@
    },
    {
     "q": "Can Gituas make a video every day?",
-    "a": "Up to one a day, but not every day: Gituas can make one AI video ad automatically each day while the AI credit lasts. The real number can be lower if the credit runs out first."
+    "a": "Up to one a day, but not every day: on the paid plans Gituas can make one AI video ad automatically each day while the AI credit lasts. The real number can be lower if the credit runs out first."
    },
    {
     "q": "Will a video ad bring sales?",
@@ -155,10 +155,10 @@
   "title": "ڤیدیۆی ڕیکلامی کوردی بە زیرەکی دەستکرد چۆن کار دەکات بۆ دوکانێکی بچووک",
   "metaTitle": "ڤیدیۆی ڕیکلامی کوردی بە زیرەکی دەستکرد بۆ دوکانی بچووک",
   "metaDescription": "گیتواس چۆن ڤیدیۆی ڕیکلامی ٩:١٦ بە کوردی بۆ دوکانەکەت دروست دەکات: سکریپت، دەنگی کوردی، بڵاوکردنەوە، ڤیدیۆی ڕۆژانە، باڵانسی AI و سنوورەکان بە ڕاستگۆیی.",
-  "answer": "گیتواس ڤیدیۆیەکی ڕیکلامی کورتی ئەستوونی بە ڕێژەی ٩:١٦ لە چوار قۆناغدا دروست دەکات: زیرەکی دەستکرد سکریپتەکە دەنووسێت، دەنگێکی کوردی دەیخوێنێتەوە، ڤیدیۆکە لە وێنەی بەرهەم و لۆگۆی دوکانەکەتەوە دروست دەکرێت، دواتر بڵاو دەکرێتەوە. دەتوانێت ڕۆژانە یەک ڤیدیۆش بە خۆکاری دروست بکات، هەتا باڵانسی AI بەسە. دەنگەکە بە زیرەکی دەستکرد دروستکراوە، پێویستە خۆت هەموو ڤیدیۆیەک بپشکنیت، و ئەنجامەکان گەرەنتی ناکرێن.",
+  "answer": "گیتواس ڤیدیۆیەکی ڕیکلامی کورتی ئەستوونی بە ڕێژەی ٩:١٦ لە چوار قۆناغدا دروست دەکات: زیرەکی دەستکرد سکریپتەکە دەنووسێت، دەنگێکی کوردی دەیخوێنێتەوە، ڤیدیۆکە لە وێنەی بەرهەم و لۆگۆی دوکانەکەتەوە دروست دەکرێت، دواتر بڵاو دەکرێتەوە. دەتوانێت ڕۆژانە یەک ڤیدیۆش بە خۆکاری دروست بکات، هەتا باڵانسی AI بەسە، لە پلانە پارەدارەکان. دەنگەکە بە زیرەکی دەستکرد دروستکراوە، پێویستە خۆت هەموو ڤیدیۆیەک بپشکنیت، و ئەنجامەکان گەرەنتی ناکرێن.",
   "keyPoints": [
    "زیرەکی دەستکرد سکریپتەکە دەنووسێت، دەنگێکی کوردی دەیخوێنێتەوە، و ڤیدیۆی ٩:١٦ لە وێنەی بەرهەم و لۆگۆی خودی دوکانەکەوە دروست دەکرێت.",
-   "ڤیدیۆی ڕیکلامی AI لە باڵانسی AI دەدرێت، و لە ڕۆژێکدا زیاتر لە یەک دروست ناکرێت. بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە؛ بنەڕەت، پرۆ و ماکس مانگانە {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار لەخۆ دەگرن، و باڵانسی زیادکراو کۆتایی نایەت.",
+   "ڤیدیۆی ڕیکلامی AI لە پلانە پارەدارەکانە (بنەڕەت، پرۆ و ماکس)، لە باڵانسی AI دەدرێت، و لە ڕۆژێکدا زیاتر لە یەک دروست ناکرێت؛ پلانی بەخۆڕایی هیچی نییە. بنەڕەت، پرۆ و ماکس مانگانە {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار باڵانس لەخۆ دەگرن، و باڵانسی زیادکراو کۆتایی نایەت.",
    "ڕۆژانە دەکرێت یەک ڤیدیۆ بە خۆکاری دروست بکرێت، هەتا باڵانسی AI تەواو دەبێت.",
    "دەنگەکە بە زیرەکی دەستکرد دروستکراوە، خاوەن دوکان دەبێت هەموو ڤیدیۆیەک بپشکنێت، و ئەنجامەکان گەرەنتی ناکرێن."
   ],
@@ -186,9 +186,9 @@
    {
     "h2": "دوکان پێویستە چی دابین بکات؟",
     "paragraphs": [
-     "دوکانەکە پێویستی بە وێنەی بەرهەم، لۆگۆ، پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو و باڵانسی AI هەیە.",
+     "دوکانەکە پێویستی بە وێنەی بەرهەم، لۆگۆ، پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو و باڵانسی AI و پلانێکی پارەدار هەیە.",
      "وێنەکان و لۆگۆکە بنەمای ڤیدیۆکەن. وێنەی ڕوونی بەرهەمە ڕاستەقینەکە شتێکی ڕاست دەدات بە زیرەکی دەستکرد بۆ پیشاندان.",
-     "ڤیدیۆی ڕیکلامی AI لە باڵانسی AI دەدرێت. پلانی بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە؛ پلانی پارەدار یان زیادکردنی باڵانس زیاتری دەکات.",
+     "پلانی بەخۆڕایی ڤیدیۆی ڕیکلامی AIی تێدا نییە، بۆیە پلانێکی پارەدار (بنەڕەت، پرۆ یان ماکس) پێویستە. ڤیدیۆکان لە باڵانسی AI دەدرێن، و زیادکردنی باڵانس زیاتری دەکات.",
      "ئەگەر نرخ لە ڤیدیۆکەدا دەرکەوت، دەبێت ئەو نرخە بێت کە بە ڕاستی وەریدەگریت. خۆت بیپشکنە."
     ]
    },
@@ -202,13 +202,13 @@
     ]
    },
    {
-    "h2": "ڤیدیۆی ڕیکلامی AI چۆن پارەی بۆ دەدرێت؟",
+    "h2": "کام پلانەکان ڤیدیۆی ڕیکلامی AIیان تێدایە؟",
     "paragraphs": [
-     "هەموو پلانەکان دەتوانن ڤیدیۆی ڕیکلامی AI دروست بکەن، ئەگەر باڵانسی AI هەبێت. لە ڕۆژێکدا زیاتر لە یەک دروست ناکرێت، و هەموو بەشەکانی AI یەک باڵانس بەکار دەهێنن؛ کاتێک تەواو دەبێت تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن لە وەڵامدانەوە.",
+     "بنەڕەت، پرۆ و ماکس ڤیدیۆی ڕیکلامی AIیان تێدایە؛ پلانی بەخۆڕایی نایانگرێتەوە. لە ڕۆژێکدا زیاتر لە یەک دروست ناکرێت، و هەموو بەشەکانی AI یەک باڵانس بەکار دەهێنن؛ کاتێک تەواو دەبێت تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن.",
      "نرخی پلانەکان بە دۆلاری ئەمریکییە. پارە بە دیناری عێراقی دەدەیت لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی دینارەکە بە وردی لە کاتی پارەدان پیشان دەدرێت. پلانێکی پارەدار کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ پلانی بەخۆڕایی. پلانەکان:"
     ],
     "bullets": [
-     "بەخۆڕایی، ٠ دۆلار: سنووری کاتی نییە و یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
+     "بەخۆڕایی، ٠ دۆلار: ڤیدیۆی ڕیکلامی AI نییە. سنووری کاتی نییە و یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
      "بنەڕەت، {usd:BASIC} دۆلار مانگانە: {ai:BASIC} دۆلار باڵانسی AI لە مانگێکدا.",
      "پرۆ، {usd:PRO} دۆلار مانگانە: {ai:PRO} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە.",
      "ماکس، {usd:MAX} دۆلار مانگانە: {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە. Claude Opus، بەهێزترین مۆدێلی زیرەکی دەستکرد، سکریپتی ڤیدیۆکان دەنووسێت لە چوارچێوەی بەشێک لە باڵانسەکەدا، دواتر مۆدێلە خێراکە جێگەی دەگرێتەوە."
@@ -254,7 +254,7 @@
   "steps": [
    {
     "name": "دوکانەکە ببەستەرەوە",
-    "text": "پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی دوکانەکەت ببەستەرەوە و دڵنیابە باڵانسی AI هەیە."
+    "text": "پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی دوکانەکەت ببەستەرەوە و پلانێکی پارەدار (بنەڕەت، پرۆ یان ماکس) هەڵبژێرە."
    },
    {
     "name": "وێنە و لۆگۆ زیاد بکە",
@@ -280,7 +280,7 @@
    },
    {
     "q": "ئایا لە پلانی بەخۆڕایی دەتوانم ڤیدیۆی ڕیکلامی زیرەکی دەستکرد دروست بکەم؟",
-    "a": "بەڵێ، ئەگەر باڵانسی AI هەبێت: پلانی بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە، و پلانی پارەدار یان زیادکردنی باڵانس زیاتری دەکات."
+    "a": "نەخێر. ڤیدیۆی ڕیکلامی AI لە پلانی بنەڕەت دەست پێدەکات، {usd:BASIC} دۆلار مانگانە."
    },
    {
     "q": "لە مانگێکدا چەند ڤیدیۆی ڕیکلامی زیرەکی دەستکرد دروست دەکرێت؟",
@@ -288,7 +288,7 @@
    },
    {
     "q": "ئایا گیتواس ڕۆژانە ڤیدیۆ دروست دەکات؟",
-    "a": "تا یەک ڤیدیۆ لە ڕۆژێکدا، بەڵام نەک هەموو ڕۆژێک: گیتواس دەتوانێت ڕۆژانە یەک ڤیدیۆی ڕیکلامی زیرەکی دەستکرد بە خۆکاری دروست بکات هەتا باڵانسی AI بەسە. ژمارەی ڕاستەقینە دەکرێت کەمتر بێت ئەگەر باڵانسەکە پێشتر تەواو ببێت."
+    "a": "تا یەک ڤیدیۆ لە ڕۆژێکدا، بەڵام نەک هەموو ڕۆژێک: لە پلانە پارەدارەکان گیتواس دەتوانێت ڕۆژانە یەک ڤیدیۆی ڕیکلامی AI بە خۆکاری دروست بکات هەتا باڵانسی AI بەسە. ژمارەی ڕاستەقینە دەکرێت کەمتر بێت ئەگەر باڵانسەکە پێشتر تەواو ببێت."
    },
    {
     "q": "ئایا ڤیدیۆی ڕیکلام فرۆشتن دەهێنێت؟",
@@ -305,10 +305,10 @@
   "title": "كيف تعمل إعلانات الفيديو بالذكاء الاصطناعي بالكردية لمتجر صغير",
   "metaTitle": "إعلانات فيديو كردية بالذكاء الاصطناعي لمتجر صغير: كيف تعمل",
   "metaDescription": "كيف يصنع Gituas إعلان فيديو ٩:١٦ بالكردية لمتجرك: النص، الصوت الكردي، النشر، الفيديو اليومي، رصيد الذكاء الاصطناعي وحدود الخدمة بصراحة.",
-  "answer": "يصنع Gituas إعلان فيديو عمودياً قصيراً بنسبة ٩:١٦ في أربع مراحل: يكتب الذكاء الاصطناعي النص، ويقرؤه صوت كردي، ويُبنى الفيديو من صور منتجاتك وشعارك، ثم يُنشر. ويمكنه أيضاً صنع فيديو واحد يومياً بشكل تلقائي، ما دام رصيد الذكاء الاصطناعي يكفي. الصوت مولَّد بالذكاء الاصطناعي، ويجب أن تراجع كل فيديو بنفسك، والنتائج غير مضمونة.",
+  "answer": "يصنع Gituas إعلان فيديو عمودياً قصيراً بنسبة ٩:١٦ في أربع مراحل: يكتب الذكاء الاصطناعي النص، ويقرؤه صوت كردي، ويُبنى الفيديو من صور منتجاتك وشعارك، ثم يُنشر. ويمكنه أيضاً صنع فيديو واحد يومياً بشكل تلقائي، ما دام رصيد الذكاء الاصطناعي يكفي، في الخطط المدفوعة. الصوت مولَّد بالذكاء الاصطناعي، ويجب أن تراجع كل فيديو بنفسك، والنتائج غير مضمونة.",
   "keyPoints": [
    "يكتب الذكاء الاصطناعي النص، ويقرؤه صوت كردي، ويُصنع الفيديو بنسبة ٩:١٦ من صور منتجات المتجر وشعاره.",
-   "تُدفع إعلانات الفيديو بالذكاء الاصطناعي من رصيد الذكاء الاصطناعي، وبحد أقصى فيديو واحد في اليوم. للمجانية رصيد ابتدائي {starter} دولار مرة واحدة؛ وتشمل الأساسية والاحترافية وماكس {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار شهرياً، ورصيد الشحن لا ينتهي.",
+   "إعلانات الفيديو بالذكاء الاصطناعي في الخطط المدفوعة (الأساسية والاحترافية وماكس)، وتُدفع من رصيد الذكاء الاصطناعي، وبحد أقصى فيديو واحد في اليوم؛ والخطة المجانية لا تتضمنها. تشمل الخطط الثلاث {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار رصيداً شهرياً، ورصيد الشحن لا ينتهي.",
    "يمكن صنع فيديو واحد تلقائياً في اليوم، إلى أن ينتهي رصيد الذكاء الاصطناعي.",
    "الصوت مولَّد بالذكاء الاصطناعي، ويجب أن يراجع صاحب المتجر كل فيديو، والنتائج غير مضمونة."
   ],
@@ -336,9 +336,9 @@
    {
     "h2": "ماذا يجب أن يقدم المتجر؟",
     "paragraphs": [
-     "يحتاج المتجر إلى صور المنتجات وشعار وصفحة فيسبوك أو حساب إنستغرام مربوط ورصيد ذكاء اصطناعي.",
+     "يحتاج المتجر إلى صور المنتجات وشعار وصفحة فيسبوك أو حساب إنستغرام مربوط ورصيد ذكاء اصطناعي وخطة مدفوعة.",
      "الصور والشعار هما المادة الخام للفيديو. الصور الواضحة للمنتج الحقيقي تعطي الذكاء الاصطناعي شيئاً حقيقياً ليعرضه.",
-     "تُدفع إعلانات الفيديو من رصيد الذكاء الاصطناعي. للمجانية رصيد ابتدائي {starter} دولار مرة واحدة؛ وتضيف الخطة المدفوعة أو الشحن المزيد.",
+     "الخطة المجانية لا تتضمن إعلانات الفيديو بالذكاء الاصطناعي، لذلك تلزم خطة مدفوعة (الأساسية أو الاحترافية أو ماكس). وتُدفع الفيديوهات من رصيد الذكاء الاصطناعي، ويضيف الشحن المزيد.",
      "إذا ظهر سعر في الفيديو، فيجب أن يكون السعر الذي تطلبه فعلاً. راجعه بنفسك."
     ]
    },
@@ -352,13 +352,13 @@
     ]
    },
    {
-    "h2": "كيف تُدفع إعلانات الفيديو بالذكاء الاصطناعي؟",
+    "h2": "أي الخطط تتضمن إعلانات الفيديو بالذكاء الاصطناعي؟",
     "paragraphs": [
-     "تستطيع كل الخطط صنع إعلانات فيديو بالذكاء الاصطناعي ما دام هناك رصيد. يُصنع فيديو واحد كحد أقصى في اليوم، وتتشارك كل ميزات الذكاء الاصطناعي الرصيد نفسه؛ وعند نفاده تتوقف حتى الشهر التالي أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة.",
+     "تتضمنها الأساسية والاحترافية وماكس، ولا تتضمنها الخطة المجانية. يُصنع فيديو واحد كحد أقصى في اليوم، وتتشارك كل ميزات الذكاء الاصطناعي الرصيد نفسه؛ وعند نفاده تتوقف حتى الشهر التالي أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة.",
      "أسعار الخطط بالدولار الأمريكي. تدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ بالدينار بدقة عند الدفع. الخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية. الخطط:"
     ],
     "bullets": [
-     "المجانية، ٠ دولار: بلا مدة محددة ورصيد ابتدائي {starter} دولار مرة واحدة.",
+     "المجانية، ٠ دولار: لا إعلانات فيديو بالذكاء الاصطناعي. بلا مدة محددة ولها رصيد ابتدائي {starter} دولار مرة واحدة.",
      "الأساسية، {usd:BASIC} دولار شهرياً: رصيد ذكاء اصطناعي {ai:BASIC} دولار في الشهر.",
      "الاحترافية، {usd:PRO} دولار شهرياً: رصيد {ai:PRO} دولار في الشهر، مع MCP غير محدود.",
      "ماكس، {usd:MAX} دولار شهرياً: رصيد {ai:MAX} دولار في الشهر، مع MCP غير محدود. يكتب Claude Opus، أقوى نموذج ذكاء اصطناعي، نصوص الفيديو ضمن جزء من الرصيد، ثم يتولى النموذج السريع ذلك."
@@ -404,7 +404,7 @@
   "steps": [
    {
     "name": "اربط المتجر",
-    "text": "اربط صفحة فيسبوك أو حساب إنستغرام الخاص بالمتجر وتأكد من وجود رصيد ذكاء اصطناعي."
+    "text": "اربط صفحة فيسبوك أو حساب إنستغرام الخاص بالمتجر واختر خطة مدفوعة (الأساسية أو الاحترافية أو ماكس)."
    },
    {
     "name": "أضف الصور والشعار",
@@ -430,7 +430,7 @@
    },
    {
     "q": "هل أستطيع صنع إعلانات فيديو بالذكاء الاصطناعي في الخطة المجانية؟",
-    "a": "نعم، ما دام هناك رصيد: للمجانية رصيد ابتدائي {starter} دولار مرة واحدة، وتضيف الخطة المدفوعة أو الشحن المزيد."
+    "a": "لا. تبدأ إعلانات الفيديو بالذكاء الاصطناعي من الخطة الأساسية، {usd:BASIC} دولار شهرياً."
    },
    {
     "q": "كم إعلان فيديو بالذكاء الاصطناعي أستطيع صنعه في الشهر؟",
@@ -438,7 +438,7 @@
    },
    {
     "q": "هل يستطيع Gituas صنع فيديو كل يوم؟",
-    "a": "حتى فيديو واحد في اليوم، وليس كل يوم: يستطيع Gituas صنع إعلان فيديو واحد بالذكاء الاصطناعي تلقائياً كل يوم ما دام رصيد الذكاء الاصطناعي يكفي. وقد يكون العدد الفعلي أقل إذا نفد الرصيد أولاً."
+    "a": "حتى فيديو واحد في اليوم، وليس كل يوم: في الخطط المدفوعة يستطيع Gituas صنع إعلان فيديو واحد تلقائياً كل يوم ما دام رصيد الذكاء الاصطناعي يكفي. وقد يكون العدد الفعلي أقل إذا نفد الرصيد أولاً."
    },
    {
     "q": "هل سيجلب إعلان الفيديو مبيعات؟",

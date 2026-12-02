@@ -49,7 +49,7 @@
     "paragraphs": [
      "The platform the post's comments and messages already come from. The advice names a platform, so the owner does not have to guess.",
      "Keep automatic replies on while the post runs. A boosted post is shown to more people, so it can draw more comments, and each new comment can get a short public reply and the details by DM, usually within about half a minute. Meta's rules still apply, including the 24-hour messaging window for DMs.",
-     "Check that the post is one your automatic replies cover, and that a product is linked to it.",
+     "Check that the post is one your automatic replies cover: on Free only the newest 3 posts, on the paid plans more. Also check that a product is linked to it.",
      "Orders arrive in the chat step by step (name, phone, city, address, product and size) and land in the Orders list by city and status. That list shows which cities the orders come from."
     ]
    },
@@ -178,7 +178,7 @@
     "paragraphs": [
      "لەسەر ئەو پلاتفۆرمەی کە کۆمێنت و نامەکانی پۆستەکە پێشتر لێیەوە دێن. پێشنیارەکە پلاتفۆرمێک دیاری دەکات، بۆیە خاوەن دوکان پێویست ناکات مەزەندە بکات.",
      "وەڵامی خۆکار لە کاتی بووستکردنی پۆستەکەدا هەر چالاک بهێڵەوە. پۆستێکی بووستکراو بۆ خەڵکی زیاتر نیشان دەدرێت، بۆیە دەکرێت کۆمێنتی زیاتری بۆ بێت، و هەر کۆمێنتێکی نوێ دەتوانێت بە زۆری لە ماوەی نیو خولەکێکدا وەڵامێکی کورتی گشتی و وردەکارییەکان بە نامەی تایبەت وەربگرێت. یاساکانی میتا هەر جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێرەی نامەی تایبەت.",
-     "دڵنیابە پۆستەکە ئەو پۆستەیە کە وەڵامی خۆکارەکانت دەیگرنەوە و بەرهەمێکی پێوە بەستراوە.",
+     "دڵنیابە پۆستەکە ئەو پۆستەیە کە وەڵامی خۆکارەکانت دەیگرنەوە: لە بەخۆڕایی تەنها نوێترین ٣ پۆست، لە پلانە پارەدارەکان زیاتر. دڵنیابە بەرهەمێکی پێوە بەستراوە.",
      "داواکارییەکان لە چاتدا هەنگاو بە هەنگاو دێن (ناو، ژمارەی مۆبایل، شار، ناونیشان، بەرهەم و قەبارە) و بەپێی شار و دۆخ دەچنە لیستی داواکارییەکانەوە. ئەو لیستە نیشان دەدات داواکارییەکان لە کام شارەوە دێن."
     ]
    },
@@ -307,7 +307,7 @@
     "paragraphs": [
      "على المنصة التي تأتي منها تعليقات المنشور ورسائله أصلاً. يسمّي الاقتراح منصة، فلا يحتاج صاحب المتجر إلى التخمين.",
      "أبقِ الردود التلقائية تعمل ما دام المنشور مروَّجاً. المنشور المروَّج يُعرض على أشخاص أكثر، فقد يجذب تعليقات أكثر، ويمكن أن يحصل كل تعليق جديد على رد عام قصير وعلى التفاصيل في رسالة خاصة عادةً خلال نحو نصف دقيقة. وتبقى قواعد Meta سارية، ومنها نافذة الـ٢٤ ساعة للرسائل الخاصة.",
-     "تأكد من أن المنشور ضمن ما تغطيه ردودك التلقائية وأن منتجاً مربوط به.",
+     "تأكد من أن المنشور ضمن ما تغطيه ردودك التلقائية: في المجانية أحدث ٣ منشورات فقط، وفي الخطط المدفوعة أكثر. وتأكد أن منتجاً مربوط به.",
      "تصل الطلبات في المحادثة خطوة بخطوة (الاسم والهاتف والمدينة والعنوان والمنتج والمقاس) وتُحفظ في قائمة الطلبات حسب المدينة والحالة. وتُظهر هذه القائمة من أي المدن تأتي الطلبات."
     ]
    },

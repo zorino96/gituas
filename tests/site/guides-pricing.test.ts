@@ -22,7 +22,7 @@ describe("guides follow the AI/MCP pricing", () => {
   it("never names the old store plans or their prices and limits", () => {
     for (const { f, text } of raw) {
       expect(text, f).not.toMatch(/Merchant|خطة التاجر|پلانی بازرگان|بازرگان ١|بازرگان تا/);
-      expect(text, f).not.toMatch(/per shop per month|newest (3|25) posts/i);
+      expect(text, f).not.toMatch(/per shop per month|newest 25 posts/i);
     }
   });
 

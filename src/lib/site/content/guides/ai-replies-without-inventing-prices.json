@@ -47,7 +47,7 @@
      "Meta's own rules apply in addition to the plan, including the 24-hour messaging window for DMs. Automatic replies need the shop's Facebook Page or Instagram account to be connected. Gituas does not currently reply automatically on WhatsApp, where the shop's number works as an order link."
     ],
     "bullets": [
-     "Automatic replies: fixed answers from your data, templates and rules. They have a daily cap and use no AI credit.",
+     "Automatic replies: fixed answers from your data, templates and rules. Free covers the newest 3 posts, up to 100 a day; they use no AI credit.",
      "AI-written replies are paid from the credit: Free has a one-time starter credit of ${starter}; Basic includes ${ai:BASIC} a month, Pro ${ai:PRO} and Max ${ai:MAX}.",
      "Plans: Basic ${usd:BASIC} a month, Pro ${usd:PRO}, Max ${usd:MAX}. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire."
     ]
@@ -164,7 +164,7 @@
      "سەرەڕای پلانەکە، یاساکانی خودی میتا جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێری نامەناردن بۆ نامە تایبەتەکان. وەڵامی خۆکار پێویستی بە بەستنەوەی پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی دوکانەکەیە. گیتواس ئێستا وەڵامی خۆکار لە واتساپ نادات، کە لەوێ ژمارەی دوکانەکە وەک لینکی داواکاری کار دەکات."
     ],
     "bullets": [
-     "وەڵامی خۆکار: وەڵامی جێگیر لە زانیاری، قاڵب و یاساکانتەوە. سنوورێکی ڕۆژانەیان هەیە و باڵانسی AI بەکار ناهێنن.",
+     "وەڵامی خۆکار: وەڵامی جێگیر لە زانیاری، قاڵب و یاساکانتەوە. بەخۆڕایی نوێترین ٣ پۆست و تا ١٠٠ لە ڕۆژێکدا؛ باڵانسی AI بەکار ناهێنن.",
      "وەڵامی بە AI نووسراو لە باڵانس دەدرێن: بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە؛ بنەڕەت مانگانە {ai:BASIC} دۆلار، پرۆ {ai:PRO} و ماکس {ai:MAX} لەخۆ دەگرن.",
      "پلانەکان: بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} و ماکس {usd:MAX}. پاکێجی زیادکردنی باڵانس، لە {topup:MIN} بۆ {topup:MAX} دۆلار، کۆتایی نایەت."
     ]
@@ -281,7 +281,7 @@
      "وتسري قواعد Meta إضافة إلى الخطة، ومنها نافذة المراسلة البالغة ٢٤ ساعة للرسائل الخاصة. وتحتاج الردود التلقائية إلى ربط صفحة فيسبوك أو حساب إنستغرام الخاص بالمتجر. ولا يرد Gituas حالياً تلقائياً على واتساب، حيث يعمل رقم المتجر كرابط طلب."
     ],
     "bullets": [
-     "الردود التلقائية: إجابات ثابتة من بياناتك وقوالبك وقواعدك. لها حدّ يومي ولا تستهلك رصيد الذكاء الاصطناعي.",
+     "الردود التلقائية: إجابات ثابتة من بياناتك وقوالبك وقواعدك. تغطي المجانية أحدث ٣ منشورات وحتى ١٠٠ في اليوم؛ ولا تستهلك رصيد الذكاء الاصطناعي.",
      "الردود المكتوبة بالذكاء الاصطناعي تُدفع من الرصيد: للمجانية رصيد ابتدائي {starter} دولار مرة واحدة، وتشمل الأساسية {ai:BASIC} دولار شهرياً، والاحترافية {ai:PRO}، وماكس {ai:MAX}.",
      "الخطط: الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}. باقات الشحن من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها."
     ]
