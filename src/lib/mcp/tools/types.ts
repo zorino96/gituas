@@ -1,0 +1,27 @@
+// What an MCP tool is. E6-E8 add tools to the list in ./index.ts; server.ts registers the ones the caller's scopes and role allow.
+import type { z } from "zod";
+import type { McpAuth } from "@/lib/mcp/auth";
+import type { McpScope } from "@/lib/mcp/tokens";
+
+export interface McpToolCtx {
+  auth: McpAuth;
+}
+
+export interface McpToolResult {
+  /** Compact JSON plus one plain sentence. */
+  text: string;
+  isError?: boolean;
+}
+
+export interface McpToolDef {
+  /** snake_case. */
+  name: string;
+  description: string;
+  /** The scope a token needs to see and call this tool. */
+  scope: McpScope;
+  /** Zod raw shape (object of field schemas), reused from the chat tool where one exists. */
+  inputSchema: z.ZodRawShape;
+  annotations: { readOnlyHint: boolean; destructiveHint: boolean; openWorldHint: boolean };
+  /** Runs inside withActor, so currentWorkspace() and the chat tools act as the token's person. */
+  run(args: Record<string, unknown>, ctx: McpToolCtx): Promise<McpToolResult>;
+}

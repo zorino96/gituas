@@ -1,0 +1,40 @@
+// POST /mcp: the Gituas MCP server (Streamable HTTP, stateless, JSON responses). Bearer token or gk_ key only; cookies are ignored.
+import { NextResponse } from "next/server";
+import { authenticate } from "@/lib/mcp/auth";
+import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
+import { SITE_ORIGIN } from "@/lib/site/langs";
+import { takeCall } from "@/lib/mcp/rate";
+import { handleMcp } from "@/lib/mcp/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const NO_STORE = { "cache-control": "no-store" };
+const rpcError = (status: number, code: number, message: string, extra: Record<string, string> = {}) =>
+  NextResponse.json({ jsonrpc: "2.0", error: { code, message }, id: null }, { status, headers: { ...NO_STORE, ...extra } });
+const off = () => new NextResponse("Not found", { status: 404, headers: NO_STORE });
+
+export async function POST(req: Request): Promise<Response> {
+  if (!mcpEnabled()) return off();
+  const auth = await authenticate(req);
+  if (!auth) {
+    return rpcError(401, -32001, "Sign in again to use Gituas.", {
+      "www-authenticate": `Bearer resource_metadata="${SITE_ORIGIN}/.well-known/oauth-protected-resource"`,
+    });
+  }
+  if (!mcpTenantAllowed(auth.tenantId)) return off();
+  const wait = takeCall(auth.id);
+  if (wait > 0) return rpcError(429, -32002, "Too many calls. Try again in a minute.", { "retry-after": String(wait) });
+  return handleMcp(req, auth);
+}
+
+// Stateless server: there is no event stream to open and no session to close.
+export async function GET(): Promise<Response> {
+  if (!mcpEnabled()) return off();
+  return new NextResponse(null, { status: 405, headers: { ...NO_STORE, allow: "POST" } });
+}
+
+export async function DELETE(): Promise<Response> {
+  if (!mcpEnabled()) return off();
+  return new NextResponse(null, { status: 200, headers: NO_STORE });
+}

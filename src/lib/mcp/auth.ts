@@ -1,0 +1,55 @@
+// Bearer authentication for /mcp: an OAuth access token (gat_...) or a personal API key (gk_...) becomes
+// { userId, tenantId, role, scopes }. Cookies are never read. Only SHA-256 digests are looked up; the role is re-read from
+// Membership on every request, so a removed or demoted member loses access at once.
+import { db } from "@/lib/db";
+import { can, type Role } from "@/lib/newsroom/roles";
+import { parseScopes, sha256hex, type McpScope } from "@/lib/mcp/tokens";
+
+export interface McpAuth {
+  kind: "oauth" | "key";
+  /** McpGrant.id or McpApiKey.id (never the token). */
+  id: string;
+  userId: string;
+  tenantId: string;
+  role: Role;
+  scopes: McpScope[];
+}
+
+export function bearerOf(req: Request): string | null {
+  const h = req.headers.get("authorization") ?? "";
+  const m = /^Bearer\s+(\S{8,512})$/i.exec(h.trim());
+  return m ? m[1] : null;
+}
+
+/** Returns the caller, or null for any reason a token cannot be used (unknown, expired, revoked, wrong kind, no longer allowed). */
+export async function authenticate(req: Request): Promise<McpAuth | null> {
+  const raw = bearerOf(req);
+  if (!raw) return null;
+  const hash = sha256hex(raw);
+  const now = new Date();
+
+  let found: { kind: McpAuth["kind"]; id: string; userId: string; tenantId: string; scopes: string } | null = null;
+  if (raw.startsWith("gk_")) {
+    const k = await db.mcpApiKey.findUnique({ where: { keyHash: hash } });
+    if (k && !k.revokedAt && (!k.expiresAt || k.expiresAt > now)) found = { kind: "key", id: k.id, userId: k.userId, tenantId: k.tenantId, scopes: k.scopes };
+  } else if (raw.startsWith("gat_")) {
+    const g = await db.mcpGrant.findUnique({ where: { accessHash: hash } });
+    if (g && !g.revokedAt && g.accessExpiresAt > now) found = { kind: "oauth", id: g.id, userId: g.userId, tenantId: g.tenantId, scopes: g.scopes };
+  }
+  if (!found) return null;
+
+  const m = await db.membership.findFirst({
+    where: { userId: found.userId, tenantId: found.tenantId },
+    select: { role: true, tenant: { select: { kind: true } } },
+  });
+  // Gituas shops only: news desks never get an MCP caller. Same bar as the chat: roles that may configure.
+  if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return null;
+
+  const touch = { lastUsedAt: now };
+  void (found.kind === "key"
+    ? db.mcpApiKey.update({ where: { id: found.id }, data: touch })
+    : db.mcpGrant.update({ where: { id: found.id }, data: touch })
+  ).catch(() => undefined);
+
+  return { kind: found.kind, id: found.id, userId: found.userId, tenantId: found.tenantId, role: m.role, scopes: parseScopes(found.scopes) };
+}
