@@ -1,0 +1,73 @@
+"use client";
+
+import { useState } from "react";
+
+import type { Lang } from "@/lib/i18n/lang";
+import { mcpWords } from "@/lib/i18n/mcp-words";
+import { claudeCodeCommand, cursorLink, jsonSnippet, jsonSnippetWithKey, MCP_URL, vscodeLink } from "@/lib/mcp/connect-links";
+
+type Item = { id: string; name: string; steps: string; value?: string; open?: string; note?: string };
+
+/** "Connect your AI" block: one row per app with a copy or one-click open button. Shared by the public guide and Settings. */
+export function McpConnect({ lang, btn = "site-btn quiet", headingTag = "h2" }: { lang: Lang; btn?: string; headingTag?: "h2" | "p" }) {
+  const w = mcpWords(lang).connect;
+  const [done, setDone] = useState<string | null>(null);
+  const Heading = headingTag;
+
+  const items: Item[] = [
+    { id: "claude", ...w.claude, value: MCP_URL },
+    { id: "chatgpt", ...w.chatgpt, value: MCP_URL },
+    { id: "claudeCode", ...w.claudeCode, value: claudeCodeCommand() },
+    { id: "cursor", ...w.cursor, open: cursorLink() },
+    { id: "vscode", ...w.vscode, open: vscodeLink() },
+    { id: "other", ...w.other, value: jsonSnippet(), note: w.keyNote },
+  ];
+
+  async function copy(id: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setDone(id);
+      setTimeout(() => setDone((d) => (d === id ? null : d)), 2000);
+    } catch {
+      /* clipboard blocked: the text is selectable on screen */
+    }
+  }
+
+  return (
+    <div>
+      <Heading>{w.title}</Heading>
+      <p>{w.hint}</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {items.map((it) => (
+          <div key={it.id} style={{ border: "1px solid currentColor", borderColor: "rgba(128,128,128,0.35)", borderRadius: 10, padding: 12 }}>
+            <strong>
+              <bdi>{it.name}</bdi>
+            </strong>
+            <p style={{ margin: "4px 0 8px" }}>{it.steps}</p>
+            {it.value && (
+              <pre dir="ltr" style={{ textAlign: "left", margin: "0 0 8px", padding: 8, overflowX: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: "0.85rem" }}>
+                <code>{it.value}</code>
+              </pre>
+            )}
+            {it.note && <p style={{ margin: "0 0 8px", fontSize: "0.85rem" }}>{it.note}</p>}
+            {it.value && (
+              <button type="button" className={btn} onClick={() => copy(it.id, it.value!)}>
+                {done === it.id ? w.copied : w.copy}
+              </button>
+            )}
+            {it.open && (
+              <a className={btn} href={it.open}>
+                {w.open}
+              </a>
+            )}
+            {it.id === "other" && (
+              <button type="button" className={btn} style={{ marginInlineStart: 8 }} onClick={() => copy("otherKey", jsonSnippetWithKey())}>
+                {done === "otherKey" ? w.copied : `${w.copy} (gk_)`}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -11,6 +11,7 @@ import { useLang, useT } from "@/lib/i18n/client";
 import { ChatCard, type ChatCardState } from "./chat-card";
 import { LanguageCard } from "./language-card";
 import { PasswordCard } from "./password-card";
+import { McpConnect } from "@/components/mcp-connect";
 import { McpCard, type McpCardState } from "./mcp-card";
 import { RedeemCard } from "./redeem-card";
 import { mcpWords } from "@/lib/i18n/mcp-words";
@@ -135,6 +136,9 @@ export function SettingsClient({
       {mcp && (
         <>
           <p className="gm-sec">{mcpWords(lang).settings.connectedApps}</p>
+          <div className="gm-card" style={{ marginBottom: 12 }}>
+            <McpConnect lang={lang} btn="gm-btn quiet small" headingTag="p" />
+          </div>
           <McpCard initial={mcp} />
         </>
       )}

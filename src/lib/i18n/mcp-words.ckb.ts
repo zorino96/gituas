@@ -109,4 +109,19 @@ export const mcpCkb = {
     actionOk: "سەرکەوتوو",
     actionFailed: "شکستی هێنا",
   },
+
+  connect: {
+    title: "ئەپی AI ـەکەت بلکێنە",
+    hint: "ئەپەکەت هەڵبژێرە. ناونیشانەکە بۆ هەموویان یەکە.",
+    copy: "کۆپی",
+    copied: "کۆپی کرا",
+    open: "بیکەرەوە",
+    claude: { name: "Claude (وێب، دێسکتۆپ، مۆبایل)", steps: "Settings، Connectors، Add custom connector. ناونیشانەکە دابنێ و پاشان بچۆ ژوورەوە بۆ Gituas." },
+    chatgpt: { name: "ChatGPT", steps: "Settings، Connectors (Apps)، Advanced، Developer mode بکەرەوە، کۆنێکتەرێک دروست بکە بەم ناونیشانە و OAuth." },
+    claudeCode: { name: "Claude Code", steps: "ئەم فەرمانە جێبەجێ بکە و پاشان /mcp بنووسە بۆ چوونەژوورەوە." },
+    cursor: { name: "Cursor", steps: "بە یەک کلیک Gituas دەخرێتە Cursor. کاتێک داوا دەکات بچۆ ژوورەوە." },
+    vscode: { name: "VS Code", steps: "بە یەک کلیک Gituas دەخرێتە VS Code. کاتێک داوا دەکات بچۆ ژوورەوە." },
+    other: { name: "OpenCode و ئەوانی تر", steps: "ئەمە لە ڕێکخستنی MCP ی ئەپەکە دابنێ. ئەگەر ئەپەکە نەیتوانی بە OAuth بچێتە ژوورەوە، کلیلی کەسی (لە خوارەوە، لە ڕێکخستنەکان) بەکاربهێنە و لە سەرپەڕی Authorization بە شێوەی Bearer gk_... دایبنێ." },
+    keyNote: "gk_YOUR_KEY بگۆڕە بە کلیلەکەی خۆت. نهێنی بیپارێزە.",
+  },
 };

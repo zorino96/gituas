@@ -105,4 +105,19 @@ export const mcpAr: typeof mcpCkb = {
     actionOk: "نجح",
     actionFailed: "فشل",
   },
+
+  connect: {
+    title: "اربط تطبيق الذكاء الاصطناعي",
+    hint: "اختر تطبيقك. العنوان واحد للجميع.",
+    copy: "نسخ",
+    copied: "تم النسخ",
+    open: "فتح",
+    claude: { name: "Claude (الويب وسطح المكتب والجوال)", steps: "الإعدادات، الموصلات، إضافة موصل مخصص. الصق العنوان ثم سجّل الدخول إلى Gituas." },
+    chatgpt: { name: "ChatGPT", steps: "الإعدادات، الموصلات (التطبيقات)، متقدم، فعّل وضع المطور، أنشئ موصلاً بهذا العنوان وOAuth." },
+    claudeCode: { name: "Claude Code", steps: "نفّذ هذا الأمر ثم اكتب /mcp لتسجيل الدخول." },
+    cursor: { name: "Cursor", steps: "نقرة واحدة تضيف Gituas إلى Cursor. ثم سجّل الدخول عندما يطلب." },
+    vscode: { name: "VS Code", steps: "نقرة واحدة تضيف Gituas إلى VS Code. ثم سجّل الدخول عندما يطلب." },
+    other: { name: "OpenCode وغيره", steps: "أضف هذا في إعدادات MCP للتطبيق. إذا لم يدعم التطبيق تسجيل الدخول عبر OAuth فاستخدم مفتاحاً شخصياً (أدناه في الإعدادات) وضعه في ترويسة Authorization بصيغة Bearer gk_..." },
+    keyNote: "استبدل gk_YOUR_KEY بمفتاحك. أبقِه سرياً.",
+  },
 };

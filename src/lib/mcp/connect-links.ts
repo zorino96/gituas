@@ -1,0 +1,41 @@
+// One place that builds every "connect your AI app" value: the server URL, the one-click deeplinks and the copy-ready snippets.
+// Pure functions, no Node-only APIs, so the public guide (server) and the Settings card (client) can both import it.
+
+export const MCP_URL = "https://gituas.com/mcp";
+export const MCP_NAME = "gituas";
+
+function b64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+/** Cursor one-click install: config is the base64 of {"url": ...}. */
+export function cursorLink(url: string = MCP_URL): string {
+  return `cursor://anysphere.cursor-deeplink/mcp/install?name=${MCP_NAME}&config=${encodeURIComponent(b64(JSON.stringify({ url })))}`;
+}
+
+/** VS Code one-click install: the URL-encoded JSON of the server entry. */
+export function vscodeLink(url: string = MCP_URL): string {
+  return `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: MCP_NAME, type: "http", url }))}`;
+}
+
+/** Claude Code command. */
+export function claudeCodeCommand(url: string = MCP_URL): string {
+  return `claude mcp add --transport http ${MCP_NAME} ${url}`;
+}
+
+/** Generic JSON snippet for OpenCode and other clients (OAuth sign-in; keys go in an Authorization header). */
+export function jsonSnippet(url: string = MCP_URL): string {
+  return JSON.stringify({ mcp: { [MCP_NAME]: { type: "remote", url, enabled: true } } }, null, 2);
+}
+
+/** Same snippet for a client without OAuth: the gk_ key is sent as a Bearer header (the user pastes their own key over the placeholder). */
+export function jsonSnippetWithKey(url: string = MCP_URL): string {
+  return JSON.stringify(
+    { mcp: { [MCP_NAME]: { type: "remote", url, enabled: true, headers: { Authorization: "Bearer gk_YOUR_KEY" } } } },
+    null,
+    2,
+  );
+}

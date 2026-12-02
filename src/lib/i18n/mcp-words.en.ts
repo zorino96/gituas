@@ -105,4 +105,19 @@ export const mcpEn: typeof mcpCkb = {
     actionOk: "Done",
     actionFailed: "Failed",
   },
+
+  connect: {
+    title: "Connect your AI",
+    hint: "Pick your AI app. The address is the same for all of them.",
+    copy: "Copy",
+    copied: "Copied",
+    open: "Open",
+    claude: { name: "Claude (web, desktop, mobile)", steps: "Settings, Connectors, Add custom connector. Paste the address, then sign in to Gituas." },
+    chatgpt: { name: "ChatGPT", steps: "Settings, Connectors (Apps), Advanced, turn on Developer mode, create a connector with this address and OAuth." },
+    claudeCode: { name: "Claude Code", steps: "Run this command, then type /mcp to sign in." },
+    cursor: { name: "Cursor", steps: "One click adds Gituas to Cursor. Then sign in when it asks." },
+    vscode: { name: "VS Code", steps: "One click adds Gituas to VS Code. Then sign in when it asks." },
+    other: { name: "OpenCode and others", steps: "Add this to the app's MCP settings. If the app cannot sign in with OAuth, use a personal key (below, in Settings) and put it in the Authorization header as Bearer gk_..." },
+    keyNote: "Replace gk_YOUR_KEY with your own key. Keep it private.",
+  },
 };

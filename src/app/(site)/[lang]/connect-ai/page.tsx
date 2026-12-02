@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { McpConnect } from "@/components/mcp-connect";
 import { CHROME } from "@/lib/site/chrome";
 import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
 import { breadcrumbs, graph, organization, pageMetadata } from "@/lib/site/seo";
@@ -46,6 +47,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
           <code>{MCP_URL}</code>
         </p>
         <p>{c.urlNote}</p>
+        <McpConnect lang={lang === "ku" ? "ckb" : lang} />
         <h2>{c.clientsTitle}</h2>
         <ul>
           {c.clients.map((x) => (
