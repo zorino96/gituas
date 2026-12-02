@@ -1,0 +1,257 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Personal links (E8): one use, 15 minutes, bound to person + workspace + purpose; the connect and upload tools; the upload route.
+// The database and storage are replaced by small in-memory fakes; the link code, the shared upload rules and the route are real.
+
+type Row = Record<string, any>;
+const h = vi.hoisted(() => ({
+  links: [] as Row[],
+  media: [] as Row[],
+  members: [] as Row[],
+  usage: { cap: 2 as number | null, have: { META_FACEBOOK: 0, META_INSTAGRAM: 0, TIKTOK: 0, YOUTUBE: 0 } as Record<string, number> },
+  ai: 0.08,
+  daily: 1,
+  stored: null as null | { size: number; contentType: string },
+  presigned: [] as string[],
+  seq: 0,
+}));
+
+vi.mock("@/lib/db", () => ({
+  db: {
+    mcpLink: {
+      count: async ({ where }: { where: Row }) => h.links.filter((l) => l.tenantId === where.tenantId && l.purpose === where.purpose && l.createdAt > where.createdAt.gt).length,
+      create: async ({ data }: { data: Row }) => {
+        h.links.push({ id: `l${++h.seq}`, usedAt: null, createdAt: new Date(), ...data });
+      },
+      findUnique: async ({ where }: { where: Row }) => h.links.find((l) => l.tokenHash === where.tokenHash) ?? null,
+      updateMany: async ({ where, data }: { where: Row; data: Row }) => {
+        const hit = h.links.filter((l) => l.id === where.id && !l.usedAt && (!where.expiresAt || l.expiresAt > where.expiresAt.gt));
+        for (const l of hit) Object.assign(l, data);
+        return { count: hit.length };
+      },
+    },
+    mcpMedia: {
+      create: async ({ data }: { data: Row }) => {
+        const r = { id: `m${++h.seq}`, ...data };
+        h.media.push(r);
+        return r;
+      },
+    },
+    membership: { findFirst: async ({ where }: { where: Row }) => h.members.find((m) => m.userId === where.userId && m.tenantId === where.tenantId) ?? null },
+    store: { findFirst: vi.fn() },
+    tenant: { findUnique: vi.fn() },
+  },
+}));
+vi.mock("@/app/app/data", () => ({ loadAccountLists: vi.fn(), loadConnections: vi.fn(), loadPosts: vi.fn(), loadConversations: vi.fn(), loadInsights: vi.fn(), loadYouTube: vi.fn() }));
+vi.mock("@/lib/i18n", async () => {
+  const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
+  return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };
+});
+vi.mock("@/lib/ai/slots", () => ({ takeDaily: async () => h.daily }));
+vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: async () => ({ aiUsd: h.ai }) }));
+vi.mock("@/lib/oauth/account-limit", () => ({ accountUsage: async () => h.usage }));
+vi.mock("@/lib/storage", () => ({
+  withRandomSuffix: (p: string) => p.replace(/(\.\w+)$/, "-rand$1"),
+  presignPut: async (key: string) => {
+    h.presigned.push(key);
+    return `https://r2.example/put/${key}`;
+  },
+  publicUrl: (p: string) => `https://media.example/${p}`,
+  head: async () => {
+    if (!h.stored) throw new Error("nf");
+    return h.stored;
+  },
+}));
+
+import { POST as uploadRoute } from "@/app/api/mcp/upload/route";
+import type { McpAuth } from "@/lib/mcp/auth";
+import { consumeLink, createLink, LINK_TTL_MS, LINKS_PER_HOUR, linkTokenWellFormed, peekLink } from "@/lib/mcp/links";
+import { linkTools } from "@/lib/mcp/tools/links";
+import { mcpTools } from "@/lib/mcp/tools";
+import { toolsFor } from "@/lib/mcp/server";
+
+const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read", "post"], ...o });
+const tool = (n: string) => linkTools.find((t) => t.name === n)!;
+const tokenOf = (url: string) => new URL(url).searchParams.get("t")!;
+const linkIn = (text: string) => /https:\/\/gituas\.com\/mcp-link\/\w+\?t=[\w.-]+/.exec(text)![0];
+const post = (body: unknown) =>
+  uploadRoute(new Request("http://x/api/mcp/upload", { method: "POST", body: JSON.stringify(body) })) as unknown as Promise<{ status: number; json: () => Promise<any> }>;
+
+beforeEach(() => {
+  process.env.AUTH_SECRET = "test-secret";
+  process.env.MCP_ENABLED = "1";
+  delete process.env.MCP_TENANTS;
+  h.links.length = 0;
+  h.media.length = 0;
+  h.presigned.length = 0;
+  h.members.length = 0;
+  h.members.push({ userId: "u1", tenantId: "t1", role: "OWNER", tenant: { kind: "MERCHANT" } });
+  h.usage = { cap: 2, have: { META_FACEBOOK: 0, META_INSTAGRAM: 0, TIKTOK: 0, YOUTUBE: 0 } };
+  h.ai = 0.08;
+  h.daily = 1;
+  h.stored = null;
+});
+
+describe("links", () => {
+  it("works once, then says used", async () => {
+    const { url } = await createLink({ purpose: "upload", userId: "u1", tenantId: "t1" });
+    const t = tokenOf(url);
+    expect((await consumeLink(t, "upload")).ok).toBe(true);
+    expect(await consumeLink(t, "upload")).toEqual({ ok: false, reason: "used" });
+  });
+
+  it("only one of two parallel uses wins", async () => {
+    const { url } = await createLink({ purpose: "upload", userId: "u1", tenantId: "t1" });
+    const t = tokenOf(url);
+    const r = await Promise.all([consumeLink(t, "upload"), consumeLink(t, "upload")]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+  });
+
+  it("expires after 15 minutes", async () => {
+    const now = new Date();
+    const { url } = await createLink({ purpose: "connect", userId: "u1", tenantId: "t1" }, now);
+    const t = tokenOf(url);
+    expect((await peekLink(t, "connect", {}, new Date(now.getTime() + LINK_TTL_MS - 1000))).ok).toBe(true);
+    expect(await peekLink(t, "connect", {}, new Date(now.getTime() + LINK_TTL_MS + 1000))).toEqual({ ok: false, reason: "expired" });
+  });
+
+  it("refuses another person, another workspace and another purpose", async () => {
+    const { url } = await createLink({ purpose: "connect", userId: "u1", tenantId: "t1" });
+    const t = tokenOf(url);
+    expect(await peekLink(t, "connect", { userId: "u2" })).toEqual({ ok: false, reason: "wrong_user" });
+    expect(await peekLink(t, "connect", { tenantId: "t2" })).toEqual({ ok: false, reason: "wrong_user" });
+    expect(await peekLink(t, "upload")).toEqual({ ok: false, reason: "invalid" });
+    expect((await peekLink(t, "connect", { userId: "u1", tenantId: "t1" })).ok).toBe(true);
+  });
+
+  it("refuses a made-up or tampered token without a lookup, and stores only a digest", async () => {
+    const { url } = await createLink({ purpose: "connect", userId: "u1", tenantId: "t1" });
+    const t = tokenOf(url);
+    expect(linkTokenWellFormed(t, "connect")).toBe(true);
+    expect(linkTokenWellFormed(t.slice(0, -1) + (t.endsWith("a") ? "b" : "a"), "connect")).toBe(false);
+    expect(linkTokenWellFormed("x".repeat(43) + "." + "y".repeat(32), "connect")).toBe(false);
+    expect(await peekLink(undefined, "connect")).toEqual({ ok: false, reason: "invalid" });
+    expect(h.links[0].tokenHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(h.links)).not.toContain(t);
+  });
+
+  it("fails closed without AUTH_SECRET", async () => {
+    delete process.env.AUTH_SECRET;
+    await expect(createLink({ purpose: "connect", userId: "u1", tenantId: "t1" })).rejects.toThrow();
+  });
+});
+
+describe("get_connect_link", () => {
+  it("gives a link for this person and workspace", async () => {
+    const r = await tool("get_connect_link").run({ platform: "instagram" }, { auth: auth() });
+    expect(r.isError).toBeFalsy();
+    const url = linkIn(r.text);
+    expect(h.links[0]).toMatchObject({ purpose: "connect", userId: "u1", tenantId: "t1", payload: { platform: "instagram", provider: "META_INSTAGRAM" } });
+    expect((await peekLink(tokenOf(url), "connect", { userId: "u1", tenantId: "t1" })).ok).toBe(true);
+    expect(JSON.stringify(h.links)).not.toContain(tokenOf(url));
+  });
+
+  it("with a full plan gives the limit and an upgrade address, and no link", async () => {
+    h.usage.have.TIKTOK = 2;
+    const r = await tool("get_connect_link").run({ platform: "tiktok" }, { auth: auth() });
+    expect(r.text).toContain("allows 2 connected accounts");
+    expect(r.text).not.toContain("mcp-link");
+    expect(r.text).toContain("/app/billing");
+    expect(h.links).toHaveLength(0);
+  });
+
+  it("is limited to a few links an hour", async () => {
+    for (let i = 0; i < LINKS_PER_HOUR; i++) expect((await tool("get_connect_link").run({ platform: "youtube" }, { auth: auth() })).isError).toBeFalsy();
+    expect((await tool("get_connect_link").run({ platform: "youtube" }, { auth: auth() })).isError).toBe(true);
+  });
+
+  it("refuses a role that may not configure and an unknown platform", async () => {
+    expect((await tool("get_connect_link").run({ platform: "tiktok" }, { auth: auth({ role: "VIEWER" as never }) })).isError).toBe(true);
+    expect((await tool("get_connect_link").run({ platform: "myspace" }, { auth: auth() })).isError).toBe(true);
+    expect(h.links).toHaveLength(0);
+  });
+});
+
+describe("registration", () => {
+  it("lists both link tools with the right scopes", () => {
+    expect(linkTools.map((t) => [t.name, t.scope])).toEqual([
+      ["get_connect_link", "read"],
+      ["get_upload_link", "post"],
+    ]);
+    expect(mcpTools.map((t) => t.name)).toEqual(expect.arrayContaining(["get_connect_link", "get_upload_link"]));
+    expect(toolsFor(auth({ scopes: ["read"] })).map((t) => t.name)).not.toContain("get_upload_link");
+    expect(toolsFor(auth({ scopes: ["read", "post"] })).map((t) => t.name)).toContain("get_upload_link");
+  });
+});
+
+describe("upload link and /api/mcp/upload", () => {
+  const mk = async (kind = "image") => tokenOf(linkIn((await tool("get_upload_link").run({ kind }, { auth: auth() })).text));
+
+  it("get_upload_link makes a post-scope upload link", async () => {
+    const r = await tool("get_upload_link").run({ kind: "video" }, { auth: auth() });
+    expect(r.isError).toBeFalsy();
+    expect(h.links[0]).toMatchObject({ purpose: "upload", tenantId: "t1", payload: { kind: "video" } });
+  });
+
+  it("presign then complete gives a media id once, for this workspace", async () => {
+    const t = await mk("image");
+    const p = await post({ t, step: "presign", contentType: "image/jpeg", size: 1000 });
+    expect(p.status).toBe(200);
+    const { pathname, uploadUrl } = await p.json();
+    expect(pathname).toMatch(/^merchant\/t1\/mcp\/image-rand\.jpg$/);
+    expect(uploadUrl).toContain(pathname);
+    h.stored = { size: 1000, contentType: "image/jpeg" };
+    const c = await post({ t, step: "complete" });
+    expect(c.status).toBe(200);
+    const { mediaId } = await c.json();
+    expect(h.media).toEqual([expect.objectContaining({ id: mediaId, tenantId: "t1", userId: "u1", kind: "image", pathname })]);
+    const again = await post({ t, step: "complete" });
+    expect(again.status).toBe(410);
+    expect(h.media).toHaveLength(1);
+  });
+
+  it("applies the app's rules: type for the kind, size by plan, files a day", async () => {
+    const t = await mk("image");
+    expect((await post({ t, step: "presign", contentType: "video/mp4", size: 10 })).status).toBe(400);
+    expect((await post({ t, step: "presign", contentType: "image/png", size: 41 * 1024 * 1024 })).status).toBe(400); // free plan: 40 MB
+    h.ai = 99; // paid
+    expect((await post({ t, step: "presign", contentType: "image/png", size: 41 * 1024 * 1024 })).status).toBe(200);
+    h.daily = 0;
+    const r = await post({ t, step: "presign", contentType: "image/png", size: 10 });
+    expect(r.status).toBe(400);
+    expect((await r.json()).error).toBe("Too many uploads today");
+  });
+
+  it("does not use the link up when the file did not arrive or differs from what was checked", async () => {
+    const t = await mk("video");
+    await post({ t, step: "presign", contentType: "video/mp4", size: 5000 });
+    expect((await post({ t, step: "complete" })).status).toBe(400);
+    h.stored = { size: 9999, contentType: "video/mp4" };
+    expect((await post({ t, step: "complete" })).status).toBe(400);
+    h.stored = { size: 5000, contentType: "video/mp4" };
+    expect((await post({ t, step: "complete" })).status).toBe(200);
+  });
+
+  it("complete without a presign, a bad token, a demoted member, a news desk and the kill switch all refuse", async () => {
+    const t = await mk("image");
+    expect((await post({ t, step: "complete" })).status).toBe(400);
+    expect((await post({ t: "nope", step: "presign", contentType: "image/png", size: 1 })).status).toBe(400);
+    h.members[0].role = "EDITOR";
+    expect((await post({ t, step: "presign", contentType: "image/png", size: 1 })).status).toBe(403);
+    h.members[0].role = "OWNER";
+    h.members[0].tenant.kind = "NEWS";
+    expect((await post({ t, step: "presign", contentType: "image/png", size: 1 })).status).toBe(403);
+    h.members[0].tenant.kind = "MERCHANT";
+    process.env.MCP_TENANTS = "other";
+    expect((await post({ t, step: "presign", contentType: "image/png", size: 1 })).status).toBe(404);
+    delete process.env.MCP_TENANTS;
+    delete process.env.MCP_ENABLED;
+    expect((await post({ t, step: "presign", contentType: "image/png", size: 1 })).status).toBe(404);
+  });
+
+  it("only ever writes under this workspace's own folder", async () => {
+    const t = await mk("image");
+    await post({ t, step: "presign", contentType: "image/png", size: 10 });
+    expect(h.presigned.every((k) => k.startsWith("merchant/t1/mcp/"))).toBe(true);
+  });
+});

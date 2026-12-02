@@ -32,7 +32,6 @@ import { ToolRefusal } from "@/lib/chat/types";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { toolsFor } from "@/lib/mcp/server";
 import { MCP_RESULT_CHARS, readTools } from "@/lib/mcp/tools/reads";
-import { mcpTools } from "@/lib/mcp/tools";
 
 const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read"], ...o });
 const tool = (name: string) => {
@@ -50,8 +49,8 @@ beforeEach(() => {
 
 describe("registration", () => {
   it("offers exactly the six read tools, all read-only, scope read", () => {
-    expect(mcpTools.map((t) => t.name)).toEqual(["list_accounts", "list_scheduled_posts", "list_comments", "list_conversations", "get_insights", "list_media"]);
-    for (const t of mcpTools) {
+    expect(readTools.map((t) => t.name)).toEqual(["list_accounts", "list_scheduled_posts", "list_comments", "list_conversations", "get_insights", "list_media"]);
+    for (const t of readTools) {
       expect(t.scope).toBe("read");
       expect(t.annotations.readOnlyHint).toBe(true);
       expect(t.annotations.destructiveHint).toBe(false);
@@ -59,9 +58,9 @@ describe("registration", () => {
   });
 
   it("a read-scoped caller sees them, a post-only caller or a role that may not configure sees none", () => {
-    expect(toolsFor(auth()).length).toBe(6);
-    expect(toolsFor(auth({ scopes: ["post"] })).length).toBe(0);
-    expect(toolsFor(auth({ role: "VIEWER" as McpAuth["role"] })).length).toBe(0);
+    expect(toolsFor(auth(), readTools).length).toBe(6);
+    expect(toolsFor(auth({ scopes: ["post"] }), readTools).length).toBe(0);
+    expect(toolsFor(auth({ role: "VIEWER" as McpAuth["role"] }), readTools).length).toBe(0);
   });
 
   it("reuses the chat tools' schemas: the very same field objects", () => {
