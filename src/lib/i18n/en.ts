@@ -1785,14 +1785,14 @@ export const en: Dict = {
 
     signup: {
       pageTitle: "Create account",
-      subtitleShop: "Create a new account — comments, messages and posting in one place.",
+      subtitleShop: "Create your account, then connect your social accounts — comments, messages and posting in one place.",
       subtitleNewsroom: "Create an account for your channel — news, cards and publishing in one place.",
       codeSentBefore: "We sent a 6-digit code to",
       codeSentAfter: ". Enter it to finish creating your account.",
       verify: "Verify",
       verifying: "Verifying…",
       google: "Continue with Google",
-      nameShop: "Business name or your name",
+      nameShop: "Your name or brand name",
       nameNewsroom: "Channel name",
       passwordLabel: "Password (at least 8 characters)",
       submit: "Create account",

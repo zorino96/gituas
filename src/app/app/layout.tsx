@@ -11,7 +11,7 @@ import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { studioReadyFor } from "@/lib/studio/ready";
 import { switchWorkspaceAction } from "@/app/newsroom/desk-actions";
 import { NEWSROOM_ORIGIN } from "@/lib/hosts";
-import { createShopAction } from "./shop-actions";
+import { openGituasAction } from "./open-actions";
 import { dict, dirOf, getLang, type Lang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
@@ -44,7 +44,7 @@ async function Shell({ lang, children }: { lang: Lang; children: React.ReactNode
   if (ws.kind === "NEWS") {
     const shops = (await listWorkspaces()).filter((w) => w.kind === "MERCHANT" && w.kindChosen);
     if (shops.length === 0) {
-      // A newsroom account opening the shop: offer it a shop of its own instead of bouncing to the newsroom.
+      // A newsroom account opening Gituas: offer it a Gituas workspace of its own instead of bouncing to the newsroom.
       return (
         <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
           <div className="gm-auth">
@@ -52,7 +52,7 @@ async function Shell({ lang, children }: { lang: Lang; children: React.ReactNode
             <div className="gm-card" style={{ marginTop: 18 }}>
               <p style={{ margin: 0 }}>{t.layout.newsOnly}</p>
             </div>
-            <form action={createShopAction}>
+            <form action={openGituasAction}>
               <button type="submit" className="gm-btn block" style={{ marginTop: 12 }}>
                 {t.layout.createShop}
               </button>

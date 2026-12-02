@@ -1818,7 +1818,7 @@ export const ckb = {
     signup: {
       /** The tab title is this, a dash, then the product name. */
       pageTitle: "خۆتۆمارکردن",
-      subtitleShop: "هەژمارێکی نوێ دروست بکە — کۆمێنت، نامە و بڵاوکردنەوە لە یەک شوێن.",
+      subtitleShop: "هەژمارێک دروست بکە، پاشان هەژمارەکانی سۆشیاڵ میدیات ببەستەوە — کۆمێنت، نامە و بڵاوکردنەوە لە یەک شوێن.",
       subtitleNewsroom: "هەژمارێک بۆ کەناڵەکەت دروست بکە — هەواڵ، کارت و بڵاوکردنەوە لە یەک شوێن.",
       /** The two halves of one sentence around the address; the second half starts with its own punctuation or space. */
       codeSentBefore: "کۆدێکی ٦ ژمارەییمان نارد بۆ",
@@ -1826,7 +1826,7 @@ export const ckb = {
       verify: "دڵنیاکردنەوە",
       verifying: "دەپشکنرێت…",
       google: "بە گووگڵ خۆت تۆمار بکە",
-      nameShop: "ناوی بزنس یان ناوی خۆت",
+      nameShop: "ناوی خۆت یان ناوی براندەکەت",
       nameNewsroom: "ناوی کەناڵ",
       passwordLabel: "وشەی نهێنی (لانیکەم ٨ پیت)",
       submit: "هەژمار دروست بکە",
