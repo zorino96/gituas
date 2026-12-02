@@ -5,3 +5,6 @@ export const mcpTenantAllowed = (tenantId: string): boolean => {
   const only = (process.env.MCP_TENANTS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   return only.length === 0 || only.includes(tenantId);
 };
+
+/** Personal API keys a workspace may hold at once. */
+export const MCP_MAX_KEYS = 5;

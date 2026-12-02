@@ -7,11 +7,13 @@ import { signOut } from "next-auth/react";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { useBase } from "../use-base";
 import { disconnectAccountAction, saveWhatsAppAction } from "../actions";
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
 import { ChatCard, type ChatCardState } from "./chat-card";
 import { LanguageCard } from "./language-card";
 import { PasswordCard } from "./password-card";
+import { McpCard, type McpCardState } from "./mcp-card";
 import { RedeemCard } from "./redeem-card";
+import { mcpWords } from "@/lib/i18n/mcp-words";
 import { SetupTabs } from "./setup-tabs";
 
 interface Conn {
@@ -45,6 +47,7 @@ export function SettingsClient({
   setupStores = [],
   redeem = null,
   chat = null,
+  mcp = null,
 }: {
   account: { email: string | null; hasPassword: boolean };
   slug: string;
@@ -62,9 +65,12 @@ export function SettingsClient({
   redeem?: { unlimited: boolean } | null;
   /** The Chat card (null = not shown: the chat switched off for this kind of workspace, or a role that may not use it). */
   chat?: ChatCardState | null;
+  /** Connected AI apps card (null = not shown: MCP off for this workspace, or a role that may not configure). */
+  mcp?: McpCardState | null;
 }) {
   const base = useBase();
   const t = useT();
+  const lang = useLang();
   const s = t.settings;
   // not_allowed is worded with the team roles, not with the connect errors.
   const connectErrors: Record<string, string> = { ...s.connectErrors, not_allowed: t.nr.team.roles.notAllowed };
@@ -123,6 +129,13 @@ export function SettingsClient({
         <>
           <p className="gm-sec">{t.chat.settings.sec}</p>
           <ChatCard initial={chat} />
+        </>
+      )}
+
+      {mcp && (
+        <>
+          <p className="gm-sec">{mcpWords(lang).settings.connectedApps}</p>
+          <McpCard initial={mcp} />
         </>
       )}
 
