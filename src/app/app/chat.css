@@ -22,7 +22,7 @@
 .ch-side-top { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px 12px 8px; }
 .ch-brand { padding: 2px 4px 6px; }
 .ch-close { margin-inline-start: auto; }
-.ch-new { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface);
+.ch-new { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface);
   color: var(--ink); font-size: 14.5px; font-weight: 600; line-height: 1.4; text-decoration: none; transition: background-color 0.15s; }
 .ch-new:hover { background: var(--ground); }
 .ch-new svg { flex: none; }
@@ -39,10 +39,16 @@
 .ch-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
 .ch-row { position: relative; display: flex; align-items: center; border-radius: 10px; transition: background-color 0.12s; }
 .ch-row:hover, .ch-row.active { background: var(--sunken); }
-.ch-row-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 9px 10px; border-radius: 10px; color: var(--ink); font-size: 14px; line-height: 1.45; text-decoration: none; }
+.ch-row-link { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 9px 10px; border-radius: 10px; color: var(--ink); font-size: 14px; line-height: 1.45; text-decoration: none; }
 .ch-row.active .ch-row-link { font-weight: 600; }
 .ch-row-link > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ch-pinned { flex: none; color: var(--faint); }
+.ch-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; margin-inline-start: auto; background: var(--faint); }
+.ch-dot.run { background: var(--accent, #2f7d5b); animation: ch-pulse 1.4s ease-in-out infinite; }
+.ch-dot.ask { background: #d98a1a; }
+.ch-dot.done { background: var(--accent, #2f7d5b); }
+@keyframes ch-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .ch-dot.run { animation: none; } }
 .ch-row-menu { flex: none; width: 32px; height: 32px; margin-inline-end: 4px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; opacity: 0; }
 .ch-row:hover .ch-row-menu, .ch-row:focus-within .ch-row-menu, .ch-row.active .ch-row-menu, .ch-row-menu[aria-expanded="true"] { opacity: 1; }
 .ch-row-menu:hover { background: var(--line-strong); color: var(--ink); }

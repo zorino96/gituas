@@ -34,6 +34,10 @@ export function ChatHistoryView({ threads, base, d, now }: { threads: ThreadSumm
                       <span className="ch-hist-title" dir="auto">
                         {t.pinned && <Pin size={13} aria-hidden="true" />}
                         {t.title || c.newChat}
+                        {(() => {
+                          const l = t.status === "RUNNING" ? [c.sidebar.status.running, "run"] : t.status === "NEEDS_APPROVAL" ? [c.sidebar.status.needsApproval, "ask"] : t.status === "DONE_UNSEEN" ? [c.sidebar.status.done, "done"] : null;
+                          return l ? <span className={`ch-dot ${l[1]}`} role="img" aria-label={l[0]} title={l[0]} /> : null;
+                        })()}
                       </span>
                       <small>{kuDateTime(t.lastMessageAt, d)}</small>
                     </Link>

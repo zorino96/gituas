@@ -344,6 +344,16 @@ export function ChatFrame({
     [workspaceId],
   );
 
+  // While any chat runs the list is read again every 6 s (only with the tab visible); idle lists never poll.
+  const anyRunning = threads.some((x) => x.status === "RUNNING");
+  useEffect(() => {
+    if (!anyRunning) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 6_000);
+    return () => window.clearInterval(id);
+  }, [anyRunning, refresh]);
+
   // Once, a few seconds after a new chat's first answer: the better title the server wrote is drawn in the history and, when that chat
   // is still the one open, in the header (a list read that fails changes nothing; the list is also read again when the window is focused).
   const refreshLater = useCallback(
@@ -959,11 +969,17 @@ function Row({
     );
   }
 
+  // The open chat is already seen, so only running and waiting-for-approval show on it.
+  const st = thread.status;
+  const dot =
+    st === "RUNNING" ? { cls: "run", label: s.status.running } : st === "NEEDS_APPROVAL" ? { cls: "ask", label: s.status.needsApproval } : st === "DONE_UNSEEN" && !active ? { cls: "done", label: s.status.done } : null;
+
   return (
     <li ref={root} className={`ch-row${active ? " active" : ""}`}>
       <Link href={href} prefetch={false} className="ch-row-link" aria-current={active ? "page" : undefined} dir="auto">
         {thread.pinned && <Pin size={13} aria-hidden="true" className="ch-pinned" />}
         <span>{thread.title}</span>
+        {dot && <span className={`ch-dot ${dot.cls}`} role="img" aria-label={dot.label} title={dot.label} />}
       </Link>
       <button
         ref={trigger}
