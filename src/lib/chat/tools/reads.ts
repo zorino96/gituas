@@ -15,6 +15,8 @@ import { workspaceVideos } from "@/lib/advideo/limits";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { loadAssistantState } from "@/lib/assistant/state";
+import { loadAiBilling } from "@/lib/billing/ai-state";
+import { formatMoney } from "@/lib/shop/money";
 import { planLabel } from "@/lib/billing/prices";
 import { db } from "@/lib/db";
 import { accountUsage } from "@/lib/oauth/account-limit";
@@ -667,7 +669,7 @@ const get_settings = defineRead({
 const get_plan_usage = defineRead({
   name: "get_plan_usage",
   description:
-    "Reads the plan and how much of it is used: each shop's plan and end date, replies sent today, smart replies and AI variations used this month, automatic posts, the AI allowance used (optional features stop at 70%), and the AI videos and pictures left. Use it when asked what the plan includes, or why something stopped. It takes no arguments.",
+    "Reads the plan and how much of it is used: each shop's plan and end date, replies sent today, smart replies and AI variations used this month, automatic posts, the AI allowance used (optional features stop at 70%), the Gituas AI plan with its top-up credit left, the MCP plan (30 write actions a month on Free), and the AI videos and pictures left. Use it when asked what the plan includes, or why something stopped. It takes no arguments.",
   schema: noArgs,
   kinds: SHOP,
   permission: "configure",
@@ -684,7 +686,7 @@ const get_plan_usage = defineRead({
       select: { id: true, name: true, igUsername: true, plan: true, planPaidUntil: true, dailyCap: true },
     });
     const dayStart = new Date(startOfBaghdadDay(now));
-    const [allowance, videos, pictures, perShop, limits, accts] = await Promise.all([
+    const [allowance, videos, pictures, perShop, limits, accts, aiBilling] = await Promise.all([
       allowanceOf({ scope: ctx.tenantId }).catch(() => null),
       adVideoEnabled() ? workspaceVideos(ctx.tenantId).catch(() => null) : null,
       imagesLeft(ctx.tenantId).catch(() => null),
@@ -701,6 +703,7 @@ const get_plan_usage = defineRead({
       ),
       limitsOf(ctx.tenantId),
       accountUsage(ctx.tenantId).catch(() => null),
+      loadAiBilling(ctx.tenantId),
     ]);
     const shops = stores.map((s, i) => {
       const plan = livePlan(s, now);
@@ -737,6 +740,21 @@ const get_plan_usage = defineRead({
     const names: [string, string][] = [["META_FACEBOOK", "Facebook"], ["META_INSTAGRAM", "Instagram"], ["TIKTOK", "TikTok"], ["YOUTUBE", "YouTube"]];
     const cap = accts?.cap ?? null;
     if (accts) view.push({ kind: "stats", title: w.accountsTitle, items: names.map(([k, n]) => ({ label: n, value: cap == null ? t.fmt.num(accts.have[k] ?? 0) : `${t.fmt.num(accts.have[k] ?? 0)} / ${t.fmt.num(cap)}` })), href: "/app/billing" });
+    // The Gituas AI plan, the balance and MCP: the same numbers as the billing page (loadAiBilling). Money is never taken here.
+    const usd = (n: number) => formatMoney(Math.round(n * 100), "USD", ctx.lang);
+    const al = aiBilling.allowance;
+    const mcpLeft = Math.max(0, aiBilling.mcpFreeLimit - aiBilling.mcpUsedThisMonth);
+    view.push({
+      kind: "stats",
+      title: t.aiPlan.title,
+      items: [
+        { label: t.aiPlan.planRow, value: planLabel(aiBilling.aiPlan ?? "FREE", ctx.lang) },
+        ...(al && al.totalUsd > 0 ? [{ label: t.aiPlan.usedRow, value: `${usd(al.usedUsd)} / ${usd(al.totalUsd)}` }] : []),
+        ...(al ? [{ label: t.aiPlan.creditRow, value: usd(al.creditUsd) }] : []),
+        { label: t.aiPlan.mcpRow, value: aiBilling.mcpUnlimited ? t.aiPlan.mcpUnlimited : t.aiPlan.mcpLeft(mcpLeft) },
+      ],
+      href: "/app/billing",
+    });
     if (wide.length) view.push({ kind: "stats", title: w.planUsageTitle, items: wide, href: "/app/billing" });
     // The Upgrade / Top up button: a link to the billing page (checkout stays there), only for roles that may manage the plan.
     if (can(ctx.role, "configure") && view.length) {
@@ -754,6 +772,11 @@ const get_plan_usage = defineRead({
           aiVideosPerDay: videos?.today.max,
           aiPicturesLeft: pictures ? { thisMonth: pictures.month, today: pictures.day } : undefined,
           aiPicturesPerMonth: limits.images || undefined,
+          gituasAiPlan: aiBilling.aiPlan ?? "FREE",
+          aiMonthlyCreditUsd: al ? al.totalUsd : undefined,
+          aiMonthlyCreditUsedUsd: al ? Math.round(al.usedUsd * 100) / 100 : undefined,
+          aiTopUpBalanceUsd: al ? Math.round(al.creditUsd * 100) / 100 : undefined,
+          mcp: aiBilling.mcpUnlimited ? "unlimited" : { writeActionsLeftThisMonth: mcpLeft, freeLimit: aiBilling.mcpFreeLimit },
           accountsPerPlatform: accts ? { allowed: accts.cap ?? undefined, connected: accts.have } : undefined,
         }),
       }),

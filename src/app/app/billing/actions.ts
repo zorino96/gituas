@@ -29,3 +29,13 @@ export async function startNewsCheckoutAction(plan: string): Promise<CheckoutRes
   if (ws.kind !== "NEWS" || !can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
   return startCheckout({ tenantId: ws.id, product: "NEWS", plan, storeId: null, origin: await origin(NEWSROOM_ORIGIN), returnPath: "/newsroom/billing" });
 }
+
+/** The Gituas AI plan, the MCP plan and a credit top-up pack: workspace products with no store. The price comes from prices.ts, never from the caller. */
+export async function startAiCheckoutAction(product: "AI" | "MCP" | "CREDITS", plan: string): Promise<CheckoutResult> {
+  const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  if (!ws) return { ok: false, error: t.actions.common.signIn };
+  // The newsroom has its own plans and AI budget.
+  if (ws.kind === "NEWS" || !can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (product !== "AI" && product !== "MCP" && product !== "CREDITS") return { ok: false, error: t.nr.team.roles.notAllowed };
+  return startCheckout({ tenantId: ws.id, product, plan, storeId: null, origin: await origin(SHOP_ORIGIN), returnPath: "/app/billing" });
+}

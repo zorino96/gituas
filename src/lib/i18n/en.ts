@@ -1463,6 +1463,16 @@ export const en: Dict = {
     mcpLimitReached: (limit: number) => `You have used this month's ${limit} actions. Nothing was sent. Upgrade your plan for more.`,
     mcpLeft: (n: number) => `${n} actions left this month`,
     mcpUnlimited: "Unlimited",
+    planRow: "Plan",
+    usedRow: "Used this month",
+    creditRow: "Top-up balance",
+    mcpRow: "MCP",
+    mcpTitle: "MCP plan",
+    mcpIncluded: "Included in your AI plan",
+    mcpFreeLine: (limit: string) => `Free: ${limit} write actions a month. Reading is free.`,
+    accountsEach: (n: string) => `${n} accounts per platform`,
+    opusPart: (usd: string) => `${usd} of it can use Claude Opus`,
+    legacyTitle: "Your earlier plans",
   },
 
   billing: {

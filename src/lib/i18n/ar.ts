@@ -1455,6 +1455,16 @@ export const ar: Dict = {
     mcpLimitReached: (limit: number) => `انتهى الحد الشهري البالغ ${limit} إجراءً. لم يُرسل شيء. لمتابعة الإجراءات رقِّ خطتك.`,
     mcpLeft: (n: number) => `تبقّى لك ${n} إجراء هذا الشهر`,
     mcpUnlimited: "بلا حدود",
+    planRow: "الباقة",
+    usedRow: "المستخدم هذا الشهر",
+    creditRow: "الرصيد المضاف",
+    mcpRow: "MCP",
+    mcpTitle: "باقة MCP",
+    mcpIncluded: "مشمولة في باقة الذكاء الاصطناعي لديك",
+    mcpFreeLine: (limit: string) => `مجاناً: ${limit} إجراء كتابة في الشهر. القراءة مجانية.`,
+    accountsEach: (n: string) => `${n} حسابات لكل منصة`,
+    opusPart: (usd: string) => `يمكن استخدام ${usd} منها مع Claude Opus`,
+    legacyTitle: "باقاتك السابقة",
   },
 
   billing: {

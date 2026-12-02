@@ -1485,6 +1485,16 @@ export const ckb = {
     mcpLimitReached: (limit: number) => `سنووری مانگانەی ${limit} کردار تەواو بووە. هیچ شتێک نەنێردرا. بۆ کردارى زیاتر پلانەکەت بەرز بکەرەوە.`,
     mcpLeft: (n: number) => `ئەم مانگە ${n} کردارت ماوە`,
     mcpUnlimited: "بێ سنوور",
+    planRow: "پلان",
+    usedRow: "بەکارهاتوو ئەم مانگە",
+    creditRow: "باڵانسی زیادکراو",
+    mcpRow: "MCP",
+    mcpTitle: "پلانی MCP",
+    mcpIncluded: "لە پلانی AIـەکەتدا هەیە",
+    mcpFreeLine: (limit: string) => `بەخۆڕایی: ${limit} کرداری نووسین لە مانگێکدا. خوێندنەوە بەخۆڕایی یە.`,
+    accountsEach: (n: string) => `${n} هەژمار بۆ هەر پلاتفۆرمێک`,
+    opusPart: (usd: string) => `${usd} لێی دەتوانێت Claude Opus بەکاربهێنێت`,
+    legacyTitle: "پلانە پێشووەکانت",
   },
 
   billing: {

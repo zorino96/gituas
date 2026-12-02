@@ -35,6 +35,8 @@ export interface BillingTarget {
 
 export interface InvoiceRow {
   id: string;
+  /** SHOP, NEWS, STUDIO, AI, MCP or CREDITS: AI and MCP use plan codes (PRO, UNLIMITED) that mean something else for a shop. */
+  product?: string;
   plan: string;
   amountIqd: number;
   status: "PENDING" | "PAID" | "EXPIRED" | "CANCELLED";
@@ -55,6 +57,8 @@ export interface BillingProps {
   hiddenPlans?: string[];
   /** Dinar per dollar on the server (USD_IQD_RATE): prices are shown in dollars, Wayl charges the dinar. */
   iqdRate?: number;
+  /** Rendered under the AI plan screen: no page title, notes or empty-state of its own, only the earlier shop plans. */
+  embedded?: boolean;
 }
 
 /** One feature row's value in the reader's language: a count, a refresh interval, or one of the fixed phrases. */
@@ -70,6 +74,13 @@ function featureValue(t: Dict, feature: PlanFeature): string {
   return feature.key === "refresh" ? f.refresh(v) : t.fmt.num(v);
 }
 
+/** An invoice's name: the AI and MCP products reuse plan codes, so they are told apart by the product. */
+function invoiceName(inv: InvoiceRow, lang: "ckb" | "ar" | "en"): string {
+  if (inv.product === "AI") return `AI · ${planLabel(inv.plan, lang)}`;
+  if (inv.product === "MCP") return planLabel(`MCP_${inv.plan}`, lang);
+  return planLabel(inv.plan, lang);
+}
+
 function StatusBadge({ status }: { status: InvoiceRow["status"] }) {
   const s = useT().billing.status;
   if (status === "PAID") return <span className="gm-badge">{s.PAID}</span>;
@@ -77,7 +88,7 @@ function StatusBadge({ status }: { status: InvoiceRow["status"] }) {
   return <span className="gm-badge ghost">{status === "EXPIRED" ? s.EXPIRED : s.CANCELLED}</span>;
 }
 
-export function BillingClient({ product, configured, env, result, targets, invoices, hiddenPlans = [], iqdRate = DEFAULT_USD_IQD_RATE }: BillingProps) {
+export function BillingClient({ product, configured, env, result, targets, invoices, hiddenPlans = [], iqdRate = DEFAULT_USD_IQD_RATE, embedded = false }: BillingProps) {
   const tr = useT();
   const b = tr.billing;
   const lang = useLang();
@@ -104,19 +115,25 @@ export function BillingClient({ product, configured, env, result, targets, invoi
 
   return (
     <div>
-      <h2 className="gm-title kufi">{b.title}</h2>
-      <p className="gm-sub">{b.sub}</p>
+      {embedded ? (
+        targets.length > 0 && <p className="gm-sec">{tr.aiPlan.legacyTitle}</p>
+      ) : (
+        <>
+        <h2 className="gm-title kufi">{b.title}</h2>
+        <p className="gm-sub">{b.sub}</p>
 
-      {env === "test" && <p className="gm-note warn" style={{ marginBottom: 10 }}>{b.testMode}</p>}
-      {!configured && <p className="gm-note warn" style={{ marginBottom: 10 }}>{b.notReady}</p>}
+        {env === "test" && <p className="gm-note warn" style={{ marginBottom: 10 }}>{b.testMode}</p>}
+        {!configured && <p className="gm-note warn" style={{ marginBottom: 10 }}>{b.notReady}</p>}
 
-      {result === "paid" && <p className="gm-ok">{b.result.paid}</p>}
-      {result === "paid_test" && <p className="gm-note">{b.result.paidTest}</p>}
-      {result === "pending" && <p className="gm-hint">{b.result.pending}</p>}
+        {result === "paid" && <p className="gm-ok">{b.result.paid}</p>}
+        {result === "paid_test" && <p className="gm-note">{b.result.paidTest}</p>}
+        {result === "pending" && <p className="gm-hint">{b.result.pending}</p>}
 
-      {targets.length === 0 && <p className="gm-note">{b.noPage}</p>}
+        {targets.length === 0 && <p className="gm-note">{b.noPage}</p>}
+        </>
+      )}
 
-      <div className="gm-stack" style={{ marginTop: 12 }}>
+      <div className="gm-stack" style={{ marginTop: embedded ? 0 : 12 }}>
         {targets.map((t) => (
           <div key={t.id} className="gm-stack">
             <div className="gm-card">
@@ -188,7 +205,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
               return (
                 <div key={inv.id} className="gm-target">
                   <div>
-                    <p>{planLabel(inv.plan, lang)}</p>
+                    <p>{invoiceName(inv, lang)}</p>
                     <small>
                       {kuDate(inv.createdAt, tr)}
                       {store ? ` · ${store}` : ""}

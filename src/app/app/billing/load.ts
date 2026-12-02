@@ -24,10 +24,11 @@ export async function loadInvoices(tenantId: string): Promise<InvoiceRow[]> {
     where: { tenantId },
     orderBy: { createdAt: "desc" },
     take: 10,
-    select: { id: true, plan: true, amountIqd: true, status: true, createdAt: true, paidAt: true, storeId: true },
+    select: { id: true, product: true, plan: true, amountIqd: true, status: true, createdAt: true, paidAt: true, storeId: true },
   });
   return rows.map((r) => ({
     id: r.id,
+    product: r.product,
     plan: r.plan,
     amountIqd: r.amountIqd,
     status: r.status,

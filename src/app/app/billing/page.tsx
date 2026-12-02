@@ -5,6 +5,9 @@ import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
 import { currentWorkspace, requireWorkspace } from "../data";
+import { loadAiBilling } from "@/lib/billing/ai-state";
+import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
+import { AiBilling } from "./ai-billing";
 import { BillingClient } from "./billing-client";
 import { storeChips } from "./chips";
 import { loadAccounts, loadInvoices, settleReturn } from "./load";
@@ -25,23 +28,63 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   ]);
 
   const labels = await storeLabelMap(ws.id, stores);
+  const shopTargets = stores.map((s) => ({
+    id: s.id,
+    name: labels.get(s.id) ?? (s.name || (s.igUsername ? `@${s.igUsername}` : "—")),
+    plan: s.plan,
+    paidUntil: s.planPaidUntil ? s.planPaidUntil.toISOString() : null,
+    chips: storeChips(s, accounts),
+  }));
+  // A store already on Max keeps the card, so it can renew while sales of Max are closed.
+  const hiddenPlans = maxPlanOpen() || stores.some((s) => s.plan === "MAX") ? [] : ["MAX"];
+
+  // The newsroom keeps its own screen (the classic one); everyone else gets the AI plan screen.
+  if (ws.kind === "NEWS") {
+    return <BillingClient product="SHOP" configured={waylConfigured()} iqdRate={usdIqdRate()} env={waylEnv()} result={result} targets={shopTargets} invoices={invoices} hiddenPlans={hiddenPlans} />;
+  }
+
+  // Shop plans are listed only for a workspace that holds one now or has paid for one before (so a lapsed payer can renew).
+  const paidShopBefore = stores.some((s) => s.plan !== "FREE") || (await db.invoice.count({ where: { tenantId: ws.id, product: "SHOP", status: "PAID" } }).catch(() => 0)) > 0;
+  const ai = await loadAiBilling(ws.id);
+  const plans = (["BASIC", "PRO", "MAX"] as const satisfies readonly AiPlan[]).map((code) => ({
+    code,
+    aiUsd: AI_PLAN_LIMITS[code].aiUsd,
+    opusUsd: aiPlanOpusUsd(code),
+    accounts: AI_PLAN_LIMITS[code].accounts,
+    mcp: AI_PLAN_LIMITS[code].mcpUnlimited,
+  }));
   return (
-    <BillingClient
-      product="SHOP"
-      configured={waylConfigured()}
-      iqdRate={usdIqdRate()}
-      env={waylEnv()}
-      result={result}
-      targets={stores.map((s) => ({
-        id: s.id,
-        name: labels.get(s.id) ?? (s.name || (s.igUsername ? `@${s.igUsername}` : "—")),
-        plan: s.plan,
-        paidUntil: s.planPaidUntil ? s.planPaidUntil.toISOString() : null,
-        chips: storeChips(s, accounts),
-      }))}
-      invoices={invoices}
-      // A store already on Max keeps the card, so it can renew while sales of Max are closed.
-      hiddenPlans={maxPlanOpen() || stores.some((s) => s.plan === "MAX") ? [] : ["MAX"]}
-    />
+    <div className="gm-stack">
+      <AiBilling
+        view={{
+          configured: waylConfigured(),
+          env: waylEnv(),
+          result,
+          iqdRate: usdIqdRate(),
+          aiPlan: ai.aiPlan,
+          aiPaidUntil: ai.aiPaidUntil ? ai.aiPaidUntil.toISOString() : null,
+          mcpPlan: ai.mcpPlan,
+          mcpPaidUntil: ai.mcpPaidUntil ? ai.mcpPaidUntil.toISOString() : null,
+          mcpUnlimited: ai.mcpUnlimited,
+          mcpFromAiPlan: ai.mcpFromAiPlan,
+          mcpUsedThisMonth: ai.mcpUsedThisMonth,
+          mcpFreeLimit: ai.mcpFreeLimit,
+          allowance: ai.allowance,
+          plans,
+        }}
+      />
+      {/* Earlier shop plans (only for a payer) and the invoice history of every product. */}
+      <BillingClient
+        embedded
+        product="SHOP"
+        configured={waylConfigured()}
+        iqdRate={usdIqdRate()}
+        env={waylEnv()}
+        result={null}
+        targets={paidShopBefore ? shopTargets : []}
+        invoices={invoices}
+        hiddenPlans={hiddenPlans}
+      />
+    </div>
   );
 }
