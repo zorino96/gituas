@@ -6,7 +6,7 @@ import { ckb } from "@/lib/i18n/ckb";
 import { en } from "@/lib/i18n/en";
 
 const ERROR_CODES: ChatErrorCode[] = [
-  "signin", "forbidden", "workspace", "badrequest", "limit_day", "limit_month", "allowance", "busy", "unavailable", "not_found", "expired", "internal",
+  "signin", "forbidden", "workspace", "badrequest", "limit_day", "limit_month", "allowance", "busy", "busy_workspace", "unavailable", "not_found", "expired", "internal",
 ];
 // Every risk a card can show a label for (a card of "read" or "low" risk shows none).
 const LABELLED_RISKS: Exclude<Risk, "read" | "low">[] = ["money", "public", "outbound", "standing", "destructive"];

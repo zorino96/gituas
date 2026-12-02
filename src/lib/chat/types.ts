@@ -254,6 +254,7 @@ export type ChatErrorCode =
   | "limit_month"
   | "allowance" // the AI allowance of the month is used up
   | "busy" // another turn of this thread is still running
+  | "busy_workspace" // the workspace already has the most turns it may run at once
   | "unavailable" // no AI provider answered
   | "not_found"
   | "expired" // a card is too old

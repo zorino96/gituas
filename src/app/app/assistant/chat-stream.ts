@@ -5,7 +5,7 @@ import type { ChatErrorCode, ChatEvent, MessageDto, RunDto } from "@/lib/chat/ty
 import { parseVerify } from "@/lib/chat/verify/report";
 
 const CODES = [
-  "signin", "forbidden", "workspace", "badrequest", "limit_day", "limit_month", "allowance", "busy", "unavailable", "not_found", "expired", "frozen", "internal",
+  "signin", "forbidden", "workspace", "badrequest", "limit_day", "limit_month", "allowance", "busy", "busy_workspace", "unavailable", "not_found", "expired", "frozen", "internal",
 ] as const satisfies readonly ChatErrorCode[];
 // Compile-time check: a code added to ChatErrorCode and not listed above is a type error here, so a code the server sends can never
 // again be turned into "internal" by this parser (a desk whose trial ended read "Something went wrong" and was offered a useless Retry).

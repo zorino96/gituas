@@ -508,7 +508,7 @@ export function ChatScreen({
   const quickLabels: Record<string, { label: string } | undefined> = t.quick;
   const waiting = state.streaming || (needSync && !stopped);
   // While the screen is still waiting for a turn the server may be finishing, only the words in the box can be sent again.
-  const retryable = !!error && ["network", "unavailable", "internal", "busy"].includes(error.code) && !!retryPlan(input, needSync ? null : lastSent.current);
+  const retryable = !!error && ["network", "unavailable", "internal", "busy", "busy_workspace"].includes(error.code) && !!retryPlan(input, needSync ? null : lastSent.current);
   const wantsContact = !!error && (error.contact || offersContact(error.code));
 
   return (

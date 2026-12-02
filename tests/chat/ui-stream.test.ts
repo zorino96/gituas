@@ -136,7 +136,7 @@ describe("readEvents", () => {
 describe("the error codes the parser knows", () => {
   // A Record over the union: a code added to ChatErrorCode and not here is a type error (tsc), and one not in the parser fails below.
   const ALL: Record<ChatErrorCode, true> = {
-    signin: true, forbidden: true, workspace: true, badrequest: true, limit_day: true, limit_month: true, allowance: true, busy: true,
+    signin: true, forbidden: true, workspace: true, badrequest: true, limit_day: true, limit_month: true, allowance: true, busy: true, busy_workspace: true,
     unavailable: true, not_found: true, expired: true, frozen: true, internal: true,
   };
 

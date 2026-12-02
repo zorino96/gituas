@@ -37,6 +37,11 @@ export async function lockThread(id: string, now = Date.now()): Promise<boolean>
   return r.count === 1;
 }
 
+/** Threads of the workspace whose turn holds the lock right now (a crashed turn stops counting when its lock runs out). */
+export async function countRunningThreads(tenantId: string, now = Date.now()): Promise<number> {
+  return db.chatThread.count({ where: { tenantId, busyUntil: { gt: new Date(now) } } });
+}
+
 export async function unlockThread(id: string): Promise<void> {
   await db.chatThread.updateMany({ where: { id }, data: { busyUntil: null } });
 }

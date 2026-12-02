@@ -11,7 +11,7 @@ import { db } from "@/lib/db";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { OPTIONAL_SHARE, spentOf } from "@/lib/ai/meter";
 import { newsroomAccess } from "@/lib/billing/trial";
-import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS, newsChatCaps, NEWS_QUICK_PER_DAY, NO_SHOP_CHAT_CAPS, NO_SHOP_QUICK_PER_DAY, TURN_COST_MICRO } from "./budget";
+import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS, maxParallel, newsChatCaps, NEWS_QUICK_PER_DAY, NO_SHOP_CHAT_CAPS, NO_SHOP_QUICK_PER_DAY, TURN_COST_MICRO } from "./budget";
 import type { Actor } from "./confirm";
 import { titleFrom } from "./guard";
 import { quickTitle, runQuick, runTurn, type TurnDeps } from "./loop";
@@ -20,6 +20,7 @@ import { toolsFor } from "./registry";
 import { snapshotFor } from "./snapshot";
 import {
   attachmentsOf,
+  countRunningThreads,
   createThread,
   getAutonomy,
   getOwnThread,
@@ -162,6 +163,12 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
       return fail("busy");
     }
     locked = thread;
+    // The workspace may run only so many typed turns at once (this one holds a lock already, so it is counted): the next is refused and
+    // its place given back. The turn itself is detached from the screen: it ends and is saved whether or not the browser stays.
+    if (!quick && (await countRunningThreads(actor.tenantId, deps.now())) > maxParallel()) {
+      await giveBackSlot(true);
+      return fail("busy_workspace");
+    }
 
     if (quick) {
       await runQuick({ actor, thread, emit }, quick, quickPlanOf(actor.kind, quick), { tools: deps.tools, now: deps.now });

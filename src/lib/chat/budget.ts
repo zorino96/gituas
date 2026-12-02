@@ -78,6 +78,8 @@ export const LIMITS = {
   runTtlMs: 30 * 60_000,
   /** The thread lock: a turn that crashed frees its thread after this. */
   lockMs: 70_000,
+  /** Typed turns one workspace may run at the same time (env CHAT_MAX_PARALLEL overrides; see maxParallel). */
+  maxParallel: 3,
   /** Messages of history the model sees, and the characters they may take together. */
   historyMessages: 40,
   historyChars: 14_000,
@@ -86,3 +88,9 @@ export const LIMITS = {
   /** The person's message. */
   userTextChars: 4_000,
 } as const;
+
+/** How many typed turns a workspace may run at once: CHAT_MAX_PARALLEL (1 to 10) or the default. */
+export function maxParallel(env: string | undefined = process.env.CHAT_MAX_PARALLEL): number {
+  const n = Number.parseInt(env ?? "", 10);
+  return Number.isFinite(n) && n >= 1 && n <= 10 ? n : LIMITS.maxParallel;
+}

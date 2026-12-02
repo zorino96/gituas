@@ -14,6 +14,7 @@ const ERRORS: Record<ChatErrorCode, Table> = {
   limit_month: { ckb: "ژمارەی چاتی ئەم مانگەت تەواو بوو.", ar: "انتهت محادثات هذا الشهر.", en: "This month's chat turns are used up." },
   allowance: { ckb: "بڕی AI ی ئەم مانگە تەواو بووە.", ar: "نفدت حصة الذكاء الاصطناعي لهذا الشهر.", en: "This month's AI allowance is used up." },
   busy: { ckb: "وەڵامی پێشوو هێشتا تەواو نەبووە. کەمێک چاوەڕێ بکە.", ar: "الرد السابق لم ينتهِ بعد. انتظر قليلاً.", en: "The last answer is still running. Wait a moment." },
+  busy_workspace: { ckb: "چەند چاتێکی تر هێشتا کاردەکەن. کەمێک چاوەڕێ بکە تا یەکێکیان تەواو بێت.", ar: "هناك عدة محادثات قيد العمل الآن. انتظر حتى تنتهي إحداها.", en: "Several chats are still working. Wait until one of them finishes." },
   unavailable: { ckb: "AI ئێستا وەڵام نادات. دووبارە هەوڵبدەرەوە.", ar: "الذكاء الاصطناعي لا يرد الآن. حاول مجدداً.", en: "The AI is not answering now. Try again." },
   not_found: { ckb: "نەدۆزرایەوە.", ar: "غير موجود.", en: "Not found." },
   expired: { ckb: "ئەم کارتە کۆن بووە. لە چات داوای نوێ بکە.", ar: "انتهت صلاحية هذه البطاقة. اطلبها من جديد.", en: "This card has expired. Ask again in the chat." },
