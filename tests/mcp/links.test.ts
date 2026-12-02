@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   seq: 0,
 }));
 
+// The write tools (E7) have their own test file and pull in the whole app; the server only needs their list here.
+vi.mock("@/lib/mcp/tools/writes", () => ({ writeTools: [] }));
 vi.mock("@/lib/db", () => ({
   db: {
     mcpLink: {

@@ -20,6 +20,8 @@ const data = vi.hoisted(() => ({
   loadYouTube: vi.fn(),
 }));
 
+// The write tools (E7) have their own test file and pull in the whole app; the server only needs their list here.
+vi.mock("@/lib/mcp/tools/writes", () => ({ writeTools: [] }));
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/app/app/data", () => data);
 vi.mock("@/lib/i18n", async () => {

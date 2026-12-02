@@ -52,6 +52,9 @@ export const CHAT_REFUNDS_PER_DAY = 5;
 /** Confirmed changes a workspace may make in a day, and posts among them (shared with the older assistant's counters). */
 export const ACTIONS_PER_DAY = 40;
 export const POSTS_PER_DAY = 15;
+/** What AI apps connected through /mcp may send in a day (public replies and private messages together) and in one hour; every one also counts in ACTIONS_PER_DAY. */
+export const MCP_OUTBOUND_PER_DAY = 40;
+export const MCP_OUTBOUND_PER_HOUR = 10;
 /** A news desk publishes many more stories than a shop posts: its fences are higher (the autopilot is not counted by either). */
 export const NEWS_ACTIONS_PER_DAY = 120;
 export const NEWS_POSTS_PER_DAY = 60;

@@ -1,0 +1,469 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// The MCP write tools over the chat's own write tools. The database, storage and the chat tools' bodies (card and execute) are
+// replaced; what is tested is ours: scopes, the day's fences and their give-back, request_id idempotency, the removal of links and
+// phone numbers nobody typed, media resolution (own workspace only), the audit row of every call, and what is never offered.
+
+const h = vi.hoisted(() => ({
+  counters: new Map<string, number>(),
+  audit: [] as { data: { tenantId: string; actor: string; action: string; metadata: Record<string, unknown> } }[],
+  media: [] as { id: string; tenantId: string; url: string; pathname: string; kind: string }[],
+  stored: { size: 1_000_000, contentType: "image/jpeg" } as { size: number; contentType: string },
+  actorSeen: [] as unknown[],
+}));
+
+vi.mock("@/lib/db", () => {
+  const key = (w: { tenantId: string; month: string; metric: string }) => `${w.tenantId}|${w.month}|${w.metric}`;
+  return {
+    db: {
+      usage: {
+        upsert: async (a: { where: { tenantId_month_metric: { tenantId: string; month: string; metric: string } }; create: { count: number }; update: { count: { increment: number } } }) => {
+          const k = key(a.where.tenantId_month_metric);
+          const next = (h.counters.get(k) ?? 0) + a.update.count.increment;
+          h.counters.set(k, next);
+          return { count: next };
+        },
+        updateMany: async (a: { where: { tenantId: string; month: string; metric: string }; data: { count: { decrement: number } } }) => {
+          const k = key(a.where);
+          if ((h.counters.get(k) ?? 0) > 0) h.counters.set(k, (h.counters.get(k) ?? 0) - a.data.count.decrement);
+          return { count: 1 };
+        },
+        findMany: async (a: { where: { tenantId: string; month: string; metric: { in: string[] } } }) =>
+          a.where.metric.in.map((metric) => ({ metric, count: h.counters.get(key({ tenantId: a.where.tenantId, month: a.where.month, metric })) ?? 0 })),
+      },
+      mcpMedia: { findFirst: async (a: { where: { id: string; tenantId: string } }) => h.media.find((m) => m.id === a.where.id && m.tenantId === a.where.tenantId) ?? null },
+      auditLog: {
+        create: async (a: (typeof h.audit)[number]) => void h.audit.push(a),
+        findFirst: async (a: { where: { tenantId: string; AND: { metadata: { path: string[]; equals: unknown } }[] } }) => {
+          const rid = a.where.AND[0].metadata.equals;
+          const row = h.audit.find((x) => x.data.tenantId === a.where.tenantId && x.data.metadata.rid === rid && x.data.metadata.ok === true);
+          return row ? { metadata: row.data.metadata } : null;
+        },
+      },
+      tenant: { findUnique: async () => ({ whatsappNumber: "07701112233" }) },
+      store: { findMany: async () => [{ igUsername: "myshop", name: "My Shop" }] },
+      mcpApiKey: { findUnique: async () => ({ name: "Test key" }) },
+      mcpGrant: { findUnique: async () => ({ clientId: "c1" }) },
+      mcpClient: { findUnique: async () => ({ name: "Claude" }) },
+    },
+  };
+});
+vi.mock("@/lib/storage", () => ({
+  head: async () => h.stored,
+  isStorageHost: (host: string) => host === "media.gituas.com",
+}));
+vi.mock("@/lib/upload-rules", () => ({ uploadRuleFor: async () => ({ types: ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"], max: 40 * 1024 * 1024 }) }));
+vi.mock("@/app/app/data", () => ({ loadAccountLists: vi.fn(), loadConnections: vi.fn(), loadPosts: vi.fn(), loadConversations: vi.fn(), loadInsights: vi.fn(), loadYouTube: vi.fn() }));
+vi.mock("@/lib/i18n", async () => {
+  const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
+  return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };
+});
+vi.mock("@/lib/chat/tools/writes", async () => {
+  const { z } = await import("zod");
+  const fake = (name: string, schema: unknown, textFields: string[], permission: string, risk: string) => ({
+    name,
+    description: name,
+    schema,
+    kinds: ["shop"],
+    permission,
+    risk,
+    textFields,
+    label: () => name,
+    card: vi.fn(async () => ({ title: name, lines: [] })),
+    execute: vi.fn(async () => ({ ok: true, text: "Done." })),
+  });
+  const post = z.object({ caption: z.string().trim().max(2000).default(""), targets: z.array(z.enum(["FB", "IG"])).min(1).max(2), media: z.string().regex(/^a\d{1,2}$/).optional(), product: z.string().optional() });
+  return {
+    WRITE_TOOLS: [
+      fake("post_now", post, ["caption"], "publish", "public"),
+      fake("schedule_post", post.extend({ when: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/) }), ["caption"], "publish", "public"),
+      fake("reply_to_comment", z.object({ platform: z.enum(["FB", "IG"]), comment: z.string().trim().min(1).max(120), text: z.string().trim().min(1).max(8000) }), ["text"], "engage", "outbound"),
+      fake("send_message", z.object({ platform: z.enum(["FB", "IG", "WA"]), conversation: z.string().trim().min(1).max(200), text: z.string().trim().min(1).max(1000) }), ["text"], "engage", "outbound"),
+      // The chat has more write tools than the MCP may offer: they must never be picked up.
+      fake("hide_comment", z.object({}), [], "engage", "low"),
+      fake("set_autopilot", z.object({}), [], "configure", "standing"),
+      fake("archive_product", z.object({}), [], "configure", "destructive"),
+      fake("make_picture", z.object({}), [], "publish", "money"),
+    ],
+  };
+});
+
+import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
+import { ToolRefusal } from "@/lib/chat/types";
+import { currentActor } from "@/lib/mcp/actor";
+import type { McpAuth } from "@/lib/mcp/auth";
+import { OUTBOUND_METRIC, POSTS_METRIC, ACTIONS_METRIC } from "@/lib/mcp/limits";
+import { toolsFor } from "@/lib/mcp/server";
+import { mcpTools } from "@/lib/mcp/tools";
+import { IDEMPOTENCY_MS, mcpSentence, whenToBaghdad, writeTools } from "@/lib/mcp/tools/writes";
+import { baghdadDay } from "@/lib/ai/slots";
+
+const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read", "post", "reply", "message"], ...o });
+const tool = (name: string) => writeTools.find((x) => x.name === name)!;
+const chat = (name: string) => WRITE_TOOLS.find((x) => x.name === name) as unknown as { card: ReturnType<typeof vi.fn>; execute: ReturnType<typeof vi.fn> };
+const call = (name: string, args: Record<string, unknown>, a: McpAuth = auth()) => tool(name).run(args, { auth: a });
+const count = (tenant: string, metric: string) => h.counters.get(`${tenant}|${baghdadDay()}|${metric}`) ?? 0;
+const setCount = (tenant: string, metric: string, n: number) => h.counters.set(`${tenant}|${baghdadDay()}|${metric}`, n);
+const POST = { platforms: ["facebook"], caption: "New shoes today" };
+const HOUR = (now = Date.now()) => `mcp_outbound_h_${new Date(now + 3 * 3_600_000).toISOString().slice(0, 13)}`;
+
+beforeEach(() => {
+  h.counters.clear();
+  h.audit.length = 0;
+  h.media.length = 0;
+  h.actorSeen.length = 0;
+  h.stored = { size: 1_000_000, contentType: "image/jpeg" };
+  for (const t of WRITE_TOOLS as unknown as { card: ReturnType<typeof vi.fn>; execute: ReturnType<typeof vi.fn> }[]) {
+    t.card.mockReset().mockResolvedValue({ title: "x", lines: [] });
+    t.execute.mockReset().mockResolvedValue({ ok: true, text: "Done." });
+  }
+});
+
+describe("registration", () => {
+  it("offers exactly four write tools, with the right scopes, none read-only or destructive", () => {
+    expect(writeTools.map((t) => t.name)).toEqual(["post_now", "schedule_post", "reply_to_comment", "send_message"]);
+    expect(writeTools.map((t) => t.scope)).toEqual(["post", "post", "reply", "message"]);
+    for (const t of writeTools) {
+      expect(t.annotations.readOnlyHint).toBe(false);
+      expect(t.annotations.destructiveHint).toBe(false);
+    }
+  });
+
+  it("no destructive, standing or money tool is registered anywhere in the server's list", () => {
+    const names = mcpTools.map((t) => t.name);
+    for (const banned of ["hide_comment", "cancel_scheduled_post", "set_autopilot", "set_auto_replies", "set_daily_video", "archive_product", "add_product", "update_product", "make_picture", "make_video", "disconnect_accounts", "set_order_status", "set_shop_options", "set_whatsapp_number"]) {
+      expect(names).not.toContain(banned);
+    }
+    expect(names.filter((n) => !/^(list_|get_)/.test(n)).sort()).toEqual(["post_now", "reply_to_comment", "schedule_post", "send_message"]);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("a caller sees only the tools its scopes allow, and none when the role may not configure", () => {
+    const only = (scopes: McpAuth["scopes"]) => toolsFor(auth({ scopes }), writeTools).map((t) => t.name);
+    expect(only(["read"])).toEqual([]);
+    expect(only(["post"])).toEqual(["post_now", "schedule_post"]);
+    expect(only(["reply"])).toEqual(["reply_to_comment"]);
+    expect(only(["message"])).toEqual(["send_message"]);
+    expect(toolsFor(auth({ role: "VIEWER" as McpAuth["role"] }), writeTools)).toEqual([]);
+  });
+});
+
+describe("scope and role", () => {
+  it("a missing scope refuses with no write, no card, no fence taken, no audit row", async () => {
+    const r = await call("post_now", POST, auth({ scopes: ["read"] }));
+    expect(r.isError).toBe(true);
+    expect(chat("post_now").card).not.toHaveBeenCalled();
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+    expect(h.counters.size).toBe(0);
+    expect(h.audit.length).toBe(0);
+  });
+
+  it("a role that may not publish is refused before anything", async () => {
+    const r = await call("post_now", POST, auth({ role: "VIEWER" as McpAuth["role"] }));
+    expect(r.isError).toBe(true);
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+  });
+});
+
+describe("posting", () => {
+  it("posts as the token's person in the token's workspace, counts it, tells what is left, and writes an audit row", async () => {
+    chat("post_now").execute.mockImplementation(async (ctx: { tenantId: string }) => {
+      h.actorSeen.push(currentActor(), ctx.tenantId);
+      return { ok: true, text: "Posted.\nFacebook: ok" };
+    });
+    const r = await call("post_now", POST);
+    expect(r.isError).toBeUndefined();
+    expect(r.text).toContain("Posted.");
+    expect(h.actorSeen).toEqual([{ userId: "u1", tenantId: "t1" }, "t1"]);
+    expect(chat("post_now").execute.mock.calls[0][1]).toEqual({ caption: "New shoes today", targets: ["FB"] });
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+    expect(count("t1", ACTIONS_METRIC)).toBe(1);
+    expect(r.text).toContain('"posts":14');
+    expect(h.audit).toHaveLength(1);
+    const a = h.audit[0].data;
+    expect(a).toMatchObject({ tenantId: "t1", actor: "AI_CLAUDE", action: "mcp.tool", metadata: { tool: "post_now", risk: "public", ok: true, clientName: "Claude", tokenId: "g1" } });
+    expect(JSON.stringify(a)).not.toMatch(/New shoes/);
+  });
+
+  it("the 16th post of the day is refused with the count left and nothing is posted", async () => {
+    setCount("t1", POSTS_METRIC, 15);
+    setCount("t1", ACTIONS_METRIC, 15);
+    const r = await call("post_now", POST);
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/Posts left today: 0/);
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+    // The place taken in the action fence is given back.
+    expect(count("t1", ACTIONS_METRIC)).toBe(15);
+    expect(count("t1", POSTS_METRIC)).toBe(15);
+    expect(h.audit[0].data.metadata).toMatchObject({ ok: false, reason: "limit" });
+  });
+
+  it("the day's change fence refuses too (40 a day, shared with the chat)", async () => {
+    setCount("t1", ACTIONS_METRIC, 40);
+    const r = await call("post_now", POST);
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/Actions left today: 0/);
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+  });
+
+  it("another workspace's fences are its own", async () => {
+    setCount("t2", POSTS_METRIC, 15);
+    const r = await call("post_now", POST);
+    expect(r.isError).toBeUndefined();
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+  });
+
+  it("a failed publish gives every place back, and says why in plain words", async () => {
+    chat("post_now").execute.mockResolvedValue({ ok: false, text: "Instagram refused the picture." });
+    const r = await call("post_now", POST);
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("Instagram refused the picture.");
+    expect(count("t1", POSTS_METRIC)).toBe(0);
+    expect(count("t1", ACTIONS_METRIC)).toBe(0);
+    expect(h.audit[0].data.metadata).toMatchObject({ ok: false, reason: "failed" });
+  });
+
+  it("a crash inside the action gives the places back and shows no internals", async () => {
+    chat("post_now").execute.mockRejectedValue(new Error("secret db password in message"));
+    const r = await call("post_now", POST);
+    expect(r.isError).toBe(true);
+    expect(r.text).not.toMatch(/secret/);
+    expect(count("t1", POSTS_METRIC)).toBe(0);
+  });
+
+  it("the card's refusal is a plain tool error, takes no place and nothing is posted", async () => {
+    chat("post_now").card.mockRejectedValue(new ToolRefusal("Instagram posts need an attached picture or video."));
+    const r = await call("post_now", { platforms: ["instagram"], caption: "x" });
+    expect(r.isError).toBe(true);
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+    expect(h.counters.size).toBe(0);
+    expect(h.audit).toHaveLength(1);
+  });
+
+  it("the chat's screen-only advice (show_accounts) is turned into words an AI app can use", () => {
+    expect(mcpSentence("Facebook is not connected. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.")).toBe("Facebook is not connected to this shop. Ask for a connect link.");
+    expect(mcpSentence("There are several Facebook Pages ... Call show_accounts: it puts the Choose button")).toMatch(/several/);
+    expect(mcpSentence("Nothing is connected yet. ... show_accounts ...")).toMatch(/get_connect_link/);
+    expect(mcpSentence("The caption is too long for Instagram.")).toBe("The caption is too long for Instagram.");
+  });
+
+  it("a timeout keeps the places taken and says it may still have gone through", async () => {
+    vi.useFakeTimers();
+    try {
+      chat("post_now").execute.mockImplementation(() => new Promise(() => undefined));
+      const p = call("post_now", POST);
+      await vi.advanceTimersByTimeAsync(60_000);
+      const r = await p;
+      expect(r.isError).toBe(true);
+      expect(r.text).toMatch(/may still have gone through/);
+      expect(count("t1", POSTS_METRIC)).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("request_id", () => {
+  it("the same request_id twice posts once and gives the first result back", async () => {
+    chat("post_now").execute.mockResolvedValue({ ok: true, text: "Posted once." });
+    const a = await call("post_now", { ...POST, request_id: "req-12345" });
+    const b = await call("post_now", { ...POST, request_id: "req-12345" });
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+    expect(b.isError).toBeUndefined();
+    expect(b.text).toContain("Posted once.");
+    expect(b.text).toContain("nothing was done again");
+    expect(a.text).toContain("Posted once.");
+  });
+
+  it("two calls at the same moment with one request_id also post once", async () => {
+    let release: () => void = () => undefined;
+    chat("post_now").execute.mockImplementation(() => new Promise((res) => (release = () => res({ ok: true, text: "Posted." }))));
+    const first = call("post_now", { ...POST, request_id: "req-race-1" });
+    await new Promise((r) => setTimeout(r, 5));
+    const second = call("post_now", { ...POST, request_id: "req-race-1" });
+    await new Promise((r) => setTimeout(r, 5));
+    release();
+    await Promise.all([first, second]);
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
+  });
+
+  it("another request_id, another tool or another workspace is a new request", async () => {
+    await call("post_now", { ...POST, request_id: "req-aaaa" });
+    await call("post_now", { ...POST, request_id: "req-bbbb" });
+    await call("post_now", { ...POST, request_id: "req-aaaa" }, auth({ tenantId: "t2" }));
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(3);
+  });
+
+  it("a failed call is not remembered: the retry runs", async () => {
+    chat("post_now").execute.mockResolvedValueOnce({ ok: false, text: "No." }).mockResolvedValueOnce({ ok: true, text: "Yes." });
+    await call("post_now", { ...POST, request_id: "req-retry" });
+    const r = await call("post_now", { ...POST, request_id: "req-retry" });
+    expect(r.text).toContain("Yes.");
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(2);
+  });
+
+  it("the id is hashed in the audit row, never stored as given", async () => {
+    await call("post_now", { ...POST, request_id: "my-secret-request-id" });
+    expect(JSON.stringify(h.audit)).not.toContain("my-secret-request-id");
+    expect(IDEMPOTENCY_MS).toBe(600_000);
+  });
+});
+
+describe("words the owner never typed", () => {
+  it("strips links, phone numbers and handles from a caption, tells the AI, and posts the cleaned text", async () => {
+    const r = await call("post_now", { platforms: ["facebook"], caption: "Sale today! Call 07501234567 or visit https://evil.example/x and @someone" });
+    const sent = chat("post_now").execute.mock.calls[0][1] as { caption: string };
+    expect(sent.caption).not.toMatch(/0750|evil|@someone/);
+    expect(sent.caption).toContain("Sale today!");
+    expect(r.text).toMatch(/were removed/);
+  });
+
+  it("keeps the shop's own number and handle (they are the owner's)", async () => {
+    await call("post_now", { platforms: ["facebook"], caption: "Order on 07701112233 or @myshop" });
+    expect((chat("post_now").execute.mock.calls[0][1] as { caption: string }).caption).toBe("Order on 07701112233 or @myshop");
+  });
+
+  it("cleans replies and messages too", async () => {
+    await call("reply_to_comment", { platform: "FB", comment: "c1", text: "Thanks! Message 07501234567 now" });
+    expect((chat("reply_to_comment").execute.mock.calls[0][1] as { text: string }).text).not.toMatch(/0750/);
+    await call("send_message", { platform: "FB", conversation: "cv1", text: "Visit www.evil.example today" });
+    expect((chat("send_message").execute.mock.calls[0][1] as { text: string }).text).not.toMatch(/evil/);
+  });
+
+  it("a reply that is nothing but a link is refused, nothing is sent", async () => {
+    const r = await call("reply_to_comment", { platform: "FB", comment: "c1", text: "https://evil.example/x" });
+    expect(r.isError).toBe(true);
+    expect(chat("reply_to_comment").execute).not.toHaveBeenCalled();
+    expect(h.counters.size).toBe(0);
+  });
+});
+
+describe("replies and messages", () => {
+  it("a reply uses the reply scope and counts in the outbound fences", async () => {
+    const r = await call("reply_to_comment", { platform: "IG", comment: "c1", text: "Thank you!" });
+    expect(r.isError).toBeUndefined();
+    expect(count("t1", OUTBOUND_METRIC)).toBe(1);
+    expect(count("t1", HOUR())).toBe(1);
+    expect(count("t1", ACTIONS_METRIC)).toBe(1);
+    expect(count("t1", POSTS_METRIC)).toBe(0);
+    expect((await call("reply_to_comment", { platform: "IG", comment: "c1", text: "Hi" }, auth({ scopes: ["read", "post"] }))).isError).toBe(true);
+  });
+
+  it("the 11th outbound in an hour is refused, the 41st in a day too", async () => {
+    setCount("t1", HOUR(), 10);
+    let r = await call("send_message", { platform: "FB", conversation: "cv1", text: "Hello" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/last hour/);
+    expect(chat("send_message").execute).not.toHaveBeenCalled();
+    h.counters.clear();
+    setCount("t1", OUTBOUND_METRIC, 40);
+    r = await call("send_message", { platform: "FB", conversation: "cv1", text: "Hello" });
+    expect(r.text).toMatch(/Messages left today: 0/);
+    r = await call("reply_to_comment", { platform: "FB", comment: "c1", text: "Hello" });
+    expect(r.text).toMatch(/Replies left today: 0/);
+    expect(count("t1", HOUR())).toBe(0);
+  });
+
+  it("a failed send gives the outbound places back", async () => {
+    chat("send_message").execute.mockResolvedValue({ ok: false, text: "The 24-hour window is closed." });
+    const r = await call("send_message", { platform: "FB", conversation: "cv1", text: "Hello" });
+    expect(r.isError).toBe(true);
+    expect(count("t1", OUTBOUND_METRIC)).toBe(0);
+    expect(count("t1", HOUR())).toBe(0);
+    expect(count("t1", ACTIONS_METRIC)).toBe(0);
+  });
+
+  it("an unknown platform or empty text never reaches the chat tool", async () => {
+    expect((await call("send_message", { platform: "TT", conversation: "x", text: "hi" })).isError).toBe(true);
+    expect((await call("reply_to_comment", { platform: "FB", comment: "c1", text: "   " })).isError).toBe(true);
+    expect(chat("send_message").execute).not.toHaveBeenCalled();
+  });
+});
+
+describe("media", () => {
+  const own = { id: "med1", tenantId: "t1", url: "https://media.gituas.com/merchant/t1/mcp/a.jpg", pathname: "merchant/t1/mcp/a.jpg", kind: "image" };
+
+  it("media_id of this workspace becomes the attachment the chat tool posts", async () => {
+    h.media.push(own);
+    const r = await call("post_now", { ...POST, platforms: ["instagram"], media_id: "med1" });
+    expect(r.isError).toBeUndefined();
+    const [ctx, args] = chat("post_now").execute.mock.calls[0] as [{ attachments: { id: string; pathname: string }[] }, { media: string; targets: string[] }];
+    expect(ctx.attachments).toEqual([expect.objectContaining({ id: "a1", pathname: "merchant/t1/mcp/a.jpg", kind: "image" })]);
+    expect(args).toMatchObject({ media: "a1", targets: ["IG"] });
+  });
+
+  it("another workspace's media id is not found", async () => {
+    h.media.push({ ...own, tenantId: "t2" });
+    const r = await call("post_now", { ...POST, media_id: "med1" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/not found/);
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+  });
+
+  it("media_url must be https, on Gituas storage, in this workspace, an allowed type and size", async () => {
+    const url = (u: string) => call("post_now", { ...POST, media_url: u });
+    expect((await url("http://media.gituas.com/merchant/t1/mcp/a.jpg")).isError).toBe(true);
+    expect((await url("https://evil.example/merchant/t1/mcp/a.jpg")).isError).toBe(true);
+    expect((await url("https://media.gituas.com/merchant/t2/mcp/a.jpg")).isError).toBe(true);
+    expect((await url("https://media.gituas.com/merchant/t1/../t2/a.jpg")).isError).toBe(true);
+    expect((await url("https://user:pw@media.gituas.com/merchant/t1/mcp/a.jpg")).isError).toBe(true);
+    expect((await url("https://media.gituas.com/merchant/t1/mcp/a.exe")).isError).toBe(true);
+    h.stored = { size: 1000, contentType: "image/png" };
+    expect((await url("https://media.gituas.com/merchant/t1/mcp/a.jpg")).text).toMatch(/file type/i);
+    h.stored = { size: 50 * 1024 * 1024, contentType: "image/jpeg" };
+    expect((await url("https://media.gituas.com/merchant/t1/mcp/a.jpg")).text).toMatch(/too large/);
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+    h.stored = { size: 1000, contentType: "image/jpeg" };
+    expect((await url("https://media.gituas.com/merchant/t1/mcp/a.jpg")).isError).toBeUndefined();
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
+  });
+
+  it("media_id and media_url together are refused", async () => {
+    h.media.push(own);
+    expect((await call("post_now", { ...POST, media_id: "med1", media_url: "https://media.gituas.com/merchant/t1/mcp/a.jpg" })).isError).toBe(true);
+  });
+});
+
+describe("schedule_post", () => {
+  const NOW = Date.parse("2026-12-02T10:00:00Z");
+
+  it("reads a time without an offset as Baghdad time and one with an offset as that instant", () => {
+    expect(whenToBaghdad("2026-12-05T18:00", NOW)).toEqual({ ok: true, local: "2026-12-05T18:00" });
+    expect(whenToBaghdad("2026-12-05T18:00:00Z", NOW)).toEqual({ ok: true, local: "2026-12-05T21:00" });
+    expect(whenToBaghdad("2026-12-05T18:00:00+03:00", NOW)).toEqual({ ok: true, local: "2026-12-05T18:00" });
+  });
+
+  it("refuses a time too soon, too far, or not a time", () => {
+    expect(whenToBaghdad("2026-12-02T13:05", NOW).ok).toBe(false);
+    expect(whenToBaghdad("2027-02-01T10:00", NOW).ok).toBe(false);
+    expect(whenToBaghdad("tomorrow", NOW).ok).toBe(false);
+    expect(whenToBaghdad("2026-02-30T10:00", NOW).ok).toBe(false);
+  });
+
+  it("passes the Baghdad wall clock to the chat tool and counts it as a post", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    try {
+      const r = await call("schedule_post", { ...POST, when: "2026-12-05T18:00:00Z" });
+      expect(r.isError).toBeUndefined();
+      expect(chat("schedule_post").execute.mock.calls[0][1]).toMatchObject({ when: "2026-12-05T21:00", targets: ["FB"] });
+      expect(count("t1", POSTS_METRIC)).toBe(1);
+      expect((await call("schedule_post", { ...POST, when: "2026-12-02T13:02" })).isError).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("audit", () => {
+  it("every write call that reaches the chat tool writes one row, with no token, link or caption in it", async () => {
+    await call("post_now", POST);
+    await call("reply_to_comment", { platform: "FB", comment: "c1", text: "Secret reply words" });
+    chat("send_message").execute.mockResolvedValue({ ok: false, text: "No." });
+    await call("send_message", { platform: "FB", conversation: "cv1", text: "Hello there" });
+    expect(h.audit.map((a) => [a.data.metadata.tool, a.data.metadata.ok])).toEqual([["post_now", true], ["reply_to_comment", true], ["send_message", false]]);
+    for (const a of h.audit) expect(a.data.action).toBe("mcp.tool");
+    expect(JSON.stringify(h.audit)).not.toMatch(/Secret reply|Hello there|New shoes/);
+  });
+});
