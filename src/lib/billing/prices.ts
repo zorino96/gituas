@@ -13,6 +13,21 @@ const DAY = 86_400_000;
 export const SHOP_USD: Record<string, number> = { MERCHANT: 10, PRO: 16, MAX: 39 };
 export const NEWS_USD: Record<string, number> = { LITE: 16, MANUAL: 101, AUTO: 255, ENTERPRISE: 614 };
 
+/**
+ * Gituas AI plans (per workspace, monthly, USD). What each one includes (AI credit, Opus part, account cap,
+ * MCP) is in AI_PLAN_LIMITS (src/lib/shop/plans.ts). Separate from SHOP_USD: shop plans are only renewed by
+ * the workspaces that already hold one.
+ */
+export const AI_USD: Record<string, number> = { BASIC: 9, PRO: 19, MAX: 39 };
+/** MCP plan (monthly, USD). Free MCP is 30 write actions a month; PRO and MAX include Unlimited. */
+export const MCP_USD: Record<string, number> = { UNLIMITED: 4 };
+/** Top-up packs: the USD paid is the USD added to the balance. The balance never expires. */
+export const TOPUP_USD: Record<string, number> = { CREDITS_5: 5, CREDITS_10: 10, CREDITS_25: 25 };
+/** AI spent from the top-up balance is charged at cost plus this share. */
+export const TOPUP_MARGIN = 0.3;
+/** The Free plan's one-time starter credit, granted once per workspace. */
+export const STARTER_CREDIT_USD = 0.25;
+
 /** Dinar for one dollar when the server sets none (USD_IQD_RATE). */
 export const DEFAULT_USD_IQD_RATE = 1530;
 /** Wayl refuses a link below this many dinar. */

@@ -11,8 +11,8 @@
 // tiers: see src/lib/ai/models.ts), written down in one place so they can be corrected in one place.
 // The working, with the reasoning, is in gituas-private/2026-10-13-ai-economics.md.
 
-import { SHOP_USD } from "./prices";
-import { SHOP_LIMITS, type StorePlan } from "@/lib/shop/plans";
+import { AI_USD, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN } from "./prices";
+import { AI_PLAN_LIMITS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
 
 export const ASSUMPTIONS = {
   /** IQD for one US dollar at the Erbil market (the official rate is lower: this is the safer side). */
@@ -46,6 +46,12 @@ export const ASSUMPTIONS = {
   maxCostShare: 0.5,
   /** A free store is the cost of finding customers: it may cost at most this much a month. */
   maxFreeUsd: 0.2,
+  /**
+   * Gituas AI plans sell the AI itself, so more of the price goes to it than on a shop plan. At full use of the
+   * monthly credit, AI + infrastructure may use at most this share of the net price (the AI prices are the
+   * pessimistic list prices, and a customer rarely spends the whole credit).
+   */
+  maxAiPlanCostShare: 0.7,
 } as const;
 
 export interface CostBreakdown {
@@ -86,4 +92,30 @@ export function netRevenueUsd(plan: StorePlan): number {
 export function costShare(plan: StorePlan): number {
   const net = netRevenueUsd(plan);
   return net > 0 ? worstCaseCostUsd(plan).total / net : Infinity;
+}
+
+/** USD a month for one Gituas AI plan whose monthly credit is used to the end (infrastructure as for a paid shop). */
+export function aiPlanWorstCaseUsd(plan: AiPlan): number {
+  const a = ASSUMPTIONS;
+  const paid = (AI_USD[plan] ?? 0) > 0;
+  return AI_PLAN_LIMITS[plan].aiUsd + (paid ? (AI_PLAN_LIMITS[plan].aiOpusUsd > 0 ? a.infraUsdOpus : a.infraUsdPaid) : 0);
+}
+
+/** What a Gituas AI plan brings in a month after the payment fee, in USD. */
+export function aiPlanNetUsd(plan: AiPlan): number {
+  return (AI_USD[plan] ?? 0) * (1 - ASSUMPTIONS.paymentFee);
+}
+
+/** The share of the net price an AI plan's worst case uses; Infinity for the Free plan. */
+export function aiPlanCostShare(plan: AiPlan): number {
+  const net = aiPlanNetUsd(plan);
+  return net > 0 ? aiPlanWorstCaseUsd(plan) / net : Infinity;
+}
+
+/** The one-time Free starter credit is the whole cost of a free workspace's AI. */
+export const freeAiWorstCaseUsd = (): number => STARTER_CREDIT_USD + AI_PLAN_LIMITS.FREE.aiUsd;
+
+/** What a top-up pack costs us per USD of balance spent: the AI cost is charged at cost plus the margin, so the margin is what is left after the payment fee. */
+export function topupMarginPerUsd(): number {
+  return (1 - ASSUMPTIONS.paymentFee) - 1 / (1 + TOPUP_MARGIN);
 }

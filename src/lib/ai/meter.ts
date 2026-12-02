@@ -3,11 +3,15 @@
 // part lasts, else Haiku, else nothing), and after it the cost is added. Kept in the `Usage` table,
 // keyed by the workspace id, in micro-dollars at the assumed list prices.
 //
+// When the monthly allowance is used up, a top-up balance (credit.ts) keeps Haiku calls going; it is
+// charged at cost plus the top-up margin and never goes below zero.
+//
 // The allowance is the workspace's, not each connected account's: see tenantLimits (plans.ts).
 
 import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/limits";
 import { limitsOf } from "@/lib/shop/tenant-plans";
+import { creditCharge, creditOf, spendCredit } from "./credit";
 import { microUsd, opusAvailable, type AiTier } from "./models";
 
 export interface Meter {
@@ -45,10 +49,12 @@ export interface Allowance {
   percent: number;
   /** 0 to 100, of the part the optional features may use. */
   optionalPercent: number;
+  /** The top-up balance in USD (spent only after the monthly allowance). */
+  creditUsd: number;
 }
 
 export async function allowanceOf(meter: Meter): Promise<Allowance> {
-  const [limit, s] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope)]);
+  const [limit, s, creditUsd] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope), creditOf(meter.scope)]);
   const usedUsd = s.total / 1e6;
   const pct = (used: number, cap: number) => (cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 100);
   return {
@@ -58,6 +64,7 @@ export async function allowanceOf(meter: Meter): Promise<Allowance> {
     opusUsd: limit.aiOpusUsd,
     percent: pct(usedUsd, limit.aiUsd),
     optionalPercent: pct(usedUsd, limit.aiUsd * OPTIONAL_SHARE),
+    creditUsd,
   };
 }
 
@@ -69,7 +76,10 @@ export async function allowanceOf(meter: Meter): Promise<Allowance> {
 export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential?: boolean } = {}): Promise<AiTier | null> {
   const [limit, s] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope)]);
   const cap = limit.aiUsd * 1e6 * (opts.essential ? 1 : OPTIONAL_SHARE);
-  if (s.total >= cap) return null;
+  if (s.total >= cap) {
+    // The allowance is spent: a top-up balance, if any, pays for Haiku (never Opus).
+    return (await creditOf(meter.scope)) > 0 ? "haiku" : null;
+  }
   if (wanted === "opus" && opusAvailable() && limit.aiOpusUsd > 0 && s.opus < limit.aiOpusUsd * 1e6) return "opus";
   return "haiku";
 }
@@ -78,12 +88,15 @@ export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential
 export async function recordSpend(meter: Meter, tier: AiTier, tokensIn: number, tokensOut: number): Promise<number> {
   const cost = microUsd(tier, tokensIn, tokensOut);
   const month = monthKey();
+  // The allowance is spent first; only what goes past it is charged to the top-up balance.
+  const [limit, before] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope, month)]);
+  const overflow = cost - Math.min(cost, Math.max(0, limit.aiUsd * 1e6 - before.total));
   const bump = (metric: string) =>
     db.usage.upsert({
       where: { tenantId_month_metric: { tenantId: meter.scope, month, metric } },
       create: { tenantId: meter.scope, month, metric, count: cost },
       update: { count: { increment: cost } },
     });
-  await Promise.all([bump(TOTAL), ...(tier === "opus" ? [bump(OPUS)] : [])]);
+  await Promise.all([bump(TOTAL), ...(tier === "opus" ? [bump(OPUS)] : []), ...(overflow > 0 ? [spendCredit(meter.scope, creditCharge(overflow / 1e6))] : [])]);
   return cost;
 }

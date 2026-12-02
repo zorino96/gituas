@@ -70,6 +70,37 @@ export function dailyCap(plan: StorePlan, storeCap: number | null): number {
   return storeCap != null && storeCap < planCap ? storeCap : planCap;
 }
 
+/** The Gituas AI plans. FREE is the unpaid state: no monthly allowance, only the one-time starter credit (prices.ts). */
+export type AiPlan = "FREE" | "BASIC" | "PRO" | "MAX";
+export const AI_PLANS: readonly AiPlan[] = ["FREE", "BASIC", "PRO", "MAX"];
+
+export interface AiPlanLimits {
+  /** AI credit a month in USD at the assumed list prices (src/lib/ai/models.ts). */
+  aiUsd: number;
+  /** The part of aiUsd that may go to Claude Opus (0 = Haiku only). Only counts while AI_OPUS_ENABLED allows Opus. */
+  aiOpusUsd: number;
+  /** Connected accounts per platform (owner decision: 2 / 5 / 15). */
+  accounts: number;
+  /** Whether the plan includes MCP Unlimited. */
+  mcpUnlimited: boolean;
+}
+
+export const AI_PLAN_LIMITS: Record<AiPlan, AiPlanLimits> = {
+  FREE: { aiUsd: 0, aiOpusUsd: 0, accounts: 2, mcpUnlimited: false },
+  BASIC: { aiUsd: 4, aiOpusUsd: 0, accounts: 2, mcpUnlimited: false },
+  PRO: { aiUsd: 10, aiOpusUsd: 4, accounts: 5, mcpUnlimited: true },
+  MAX: { aiUsd: 25, aiOpusUsd: 10, accounts: 15, mcpUnlimited: true },
+};
+
+export function isAiPlan(v: unknown): v is AiPlan {
+  return typeof v === "string" && Object.hasOwn(AI_PLAN_LIMITS, v);
+}
+
+/** A plan's Opus part right now: zero while Opus is switched off (AI_OPUS_ENABLED=0). */
+export function aiPlanOpusUsd(plan: AiPlan): number {
+  return opusAvailable() ? AI_PLAN_LIMITS[plan].aiOpusUsd : 0;
+}
+
 export interface TenantLimits {
   aiUsd: number;
   aiOpusUsd: number;
@@ -86,9 +117,9 @@ export interface TenantLimits {
  * What a workspace may use in all: the AI and the videos belong to the workspace, not to each
  * connected account, so another Facebook Page or Instagram account does not bring another free
  * allowance. Every paid store brings its plan's allowance; free stores bring one allowance in all,
- * and only when there is no paid store.
+ * and only when there is no paid store. A paid Gituas AI plan adds its monthly credit on top.
  */
-export function tenantLimits(plans: readonly StorePlan[]): TenantLimits {
+export function tenantLimits(plans: readonly StorePlan[], aiPlan: AiPlan | null = null): TenantLimits {
   const paid = plans.filter((p) => p !== "FREE");
   // A workspace with no shop has nothing to spend the free allowance on.
   const counted: StorePlan[] = paid.length ? paid : plans.length ? ["FREE"] : [];
@@ -109,6 +140,11 @@ export function tenantLimits(plans: readonly StorePlan[]): TenantLimits {
     out.videosPerDay += videosPerDayOf(p);
     out.images += l.imagesPerMonth;
     out.imagesPerDay += imagesPerDayOf(p, l.imagesPerMonth);
+  }
+  // The Gituas AI plan is added on top of the store plans (null = Free: nothing monthly). No videos or pictures come with it.
+  if (aiPlan) {
+    out.aiUsd += AI_PLAN_LIMITS[aiPlan].aiUsd;
+    out.aiOpusUsd += aiPlanOpusUsd(aiPlan);
   }
   return out;
 }
