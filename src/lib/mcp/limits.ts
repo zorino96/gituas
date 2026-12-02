@@ -1,6 +1,7 @@
 // The daily fences of the MCP write tools. They share the chat's own counters (a post counts in the same 15 a day, a change in the
 // same 40 a day), so the chat and an AI app can not together do more than the workspace allows; outbound words (a public reply or a
 // private message) have their own day and hour fences on top. A call that did not happen gives its places back.
+// On top of the fences, a Free workspace has a calendar-month allowance of write actions (F-10); reads are free and never counted.
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { ACTIONS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
 import { db } from "@/lib/db";
@@ -12,10 +13,46 @@ export const POSTS_METRIC = "chat_post_day";
 export const OUTBOUND_METRIC = "mcp_outbound_day";
 export const outboundHourMetric = (now = Date.now()): string => `mcp_outbound_h_${new Date(now + 3 * 3_600_000).toISOString().slice(0, 13)}`;
 
+/** Write actions a month on the Free MCP plan (post_now, schedule_post, reply_to_comment, send_message; reads are not counted). */
+export const FREE_MCP_ACTIONS_PER_MONTH = 30;
+export const MCP_MONTH_METRIC = "mcp_action_month";
+/** The Gituas AI plans that include MCP Unlimited. */
+const AI_PLANS_WITH_MCP = new Set(["PRO", "MAX"]);
+export const MCP_PLAN_PAGE = "https://gituas.com/app/billing";
+
+/** The month a monthly place is counted in (Baghdad calendar, like the day fences), YYYY-MM. */
+export const mcpMonth = (now = Date.now()): string => baghdadDay(now).slice(0, 7);
+
+export interface McpPlanFields {
+  mcpPlan?: string | null;
+  mcpPaidUntil?: Date | null;
+  gituasPlan?: string | null;
+  gituasPaidUntil?: Date | null;
+}
+
+/** True when the workspace has no monthly cap: a paid MCP Unlimited plan, or a paid Gituas PRO / MAX AI plan (both must not have lapsed). */
+export function mcpUnlimited(t: McpPlanFields | null | undefined, now = Date.now()): boolean {
+  if (!t) return false;
+  const live = (d: Date | null | undefined) => !!d && d.getTime() > now;
+  if (t.mcpPlan === "UNLIMITED" && live(t.mcpPaidUntil)) return true;
+  return !!t.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && live(t.gituasPaidUntil);
+}
+
+async function isUnlimited(tenantId: string, now: number): Promise<boolean> {
+  try {
+    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true } });
+    return mcpUnlimited(t, now);
+  } catch {
+    return false; // unreadable: counted like Free
+  }
+}
+
 export type WriteKind = "post" | "reply" | "message";
 
 export interface Taken {
   metric: string;
+  /** Set for a monthly place: the month it was counted in (the day fences use today's day). */
+  month?: string;
 }
 
 export type TakeResult = { ok: true; taken: Taken[] } | { ok: false; sentence: string };
@@ -23,7 +60,7 @@ export type TakeResult = { ok: true; taken: Taken[] } | { ok: false; sentence: s
 /** Places given back for a call that did not happen. */
 export async function giveBackSlots(tenantId: string, taken: readonly Taken[]): Promise<void> {
   for (const t of taken) {
-    await db.usage.updateMany({ where: { tenantId, month: baghdadDay(), metric: t.metric, count: { gt: 0 } }, data: { count: { decrement: 1 } } }).catch(() => undefined);
+    await db.usage.updateMany({ where: { tenantId, month: t.month ?? baghdadDay(), metric: t.metric, count: { gt: 0 } }, data: { count: { decrement: 1 } } }).catch(() => undefined);
   }
 }
 
@@ -45,6 +82,16 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
           { metric: ACTIONS_METRIC, cap: ACTIONS_PER_DAY, sentence: w.actionLeft(0) },
         ];
   const taken: Taken[] = [];
+  // The month's allowance is taken first, so a call that is over it does not use up any of today's places.
+  if (!(await isUnlimited(tenantId, now))) {
+    const month = mcpMonth(now);
+    const used = (await db.usage.upsert({ where: { tenantId_month_metric: { tenantId, month, metric: MCP_MONTH_METRIC } }, create: { tenantId, month, metric: MCP_MONTH_METRIC, count: 1 }, update: { count: { increment: 1 } }, select: { count: true } })).count;
+    if (used > FREE_MCP_ACTIONS_PER_MONTH) {
+      await giveBackSlots(tenantId, [{ metric: MCP_MONTH_METRIC, month }]);
+      return { ok: false, sentence: w.monthFull(FREE_MCP_ACTIONS_PER_MONTH, MCP_PLAN_PAGE) };
+    }
+    taken.push({ metric: MCP_MONTH_METRIC, month });
+  }
   for (const s of steps) {
     if ((await takeDaily(tenantId, s.metric, 1, s.cap)) < 1) {
       await giveBackSlots(tenantId, taken);

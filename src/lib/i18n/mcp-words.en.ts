@@ -36,6 +36,7 @@ export const mcpEn: typeof mcpCkb = {
     messageLeft: (left: number) => `Today's message limit is reached. Messages left today: ${left}.`,
     actionLeft: (left: number) => `Today's action limit is reached. Actions left today: ${left}.`,
     burst: "Too many replies or messages in the last hour. Try again a little later.",
+    monthFull: (limit: number, url: string) => `The free plan allows ${limit} posts, replies and messages a month, and this month's are used. Nothing was sent. Reading is still free. For no monthly limit, the user can upgrade here: ${url}`,
     whenSoon: "Pick a time at least 5 minutes from now.",
     whenFar: "Pick a time within the next 30 days.",
     mediaMissing: "That media id was not found in this workspace. Ask for a new upload link.",
