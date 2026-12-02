@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ChatAttachment } from "@/lib/chat/types";
-import { addToTray, hasRoom, isUploadable, MAX_FILES, pastedFiles } from "@/app/app/assistant/chat-files";
+import { addToTray, hasRoom, isHeic, isUploadable, SOURCES, MAX_FILES, pastedFiles } from "@/app/app/assistant/chat-files";
 
 const file = (n: number): ChatAttachment => ({ id: `a${n}`, url: `https://x/${n}.jpg`, pathname: `merchant/w/chat/${n}.jpg`, kind: "image", name: `${n}.jpg` });
 const picked = (type: string) => ({ type }) as File;
@@ -46,5 +46,20 @@ describe("pasting into the box", () => {
     expect(pastedFiles([picked("application/pdf"), picked("text/plain")], "")).toEqual([]);
     expect(isUploadable(picked("video/mp4"))).toBe(true);
     expect(isUploadable(picked("image/gif"))).toBe(false);
+  });
+});
+
+describe("the phone's attach sheet", () => {
+  it("asks the camera for a photo and a video, and the gallery for both without a camera", () => {
+    expect(SOURCES.photo).toEqual({ accept: "image/*", capture: "environment" });
+    expect(SOURCES.video).toEqual({ accept: "video/*", capture: "environment" });
+    expect(SOURCES.gallery.accept).toBe("image/*,video/*");
+    expect(SOURCES.gallery.capture).toBeUndefined();
+  });
+
+  it("recognises iPhone HEIC pictures by type or by name, and no other file", () => {
+    expect(isHeic({ type: "image/heic", name: "a.heic" })).toBe(true);
+    expect(isHeic({ type: "", name: "IMG_1.HEIF" })).toBe(true);
+    expect(isHeic({ type: "image/jpeg", name: "a.jpg" })).toBe(false);
   });
 });

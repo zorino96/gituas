@@ -9,7 +9,7 @@ import { upload } from "@/lib/upload-client";
 import type { ChatAttachment } from "@/lib/chat/types";
 import { useT } from "@/lib/i18n/client";
 import { imageToJpeg } from "../publish/to-jpeg";
-import { addToTray, hasRoom, IMAGES, MAX_BYTES, MAX_FILES, MB, VIDEOS } from "./chat-files";
+import { addToTray, hasRoom, IMAGES, isHeic, MAX_BYTES, MAX_FILES, MB, VIDEOS } from "./chat-files";
 
 export { ACCEPT, isUploadable, MAX_FILES, pastedFiles } from "./chat-files";
 
@@ -46,7 +46,17 @@ export function useChatUploads(workspaceId: string, put: PutFile = putToBlob) {
       calls.current++;
       setUploading(true);
       try {
-        for (const raw of picked) {
+        for (const original of picked) {
+          let raw = original;
+          if (isHeic(raw)) {
+            // An iPhone picture: redrawn as JPEG here, or refused with a clear message when this browser cannot read it.
+            try {
+              raw = await imageToJpeg(raw, all.publish);
+            } catch {
+              setError(u.heic);
+              continue;
+            }
+          }
           if (!hasRoom(tray.current.length, onTheWay.current)) {
             setError(u.full);
             break;

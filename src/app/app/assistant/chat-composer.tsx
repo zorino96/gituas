@@ -3,12 +3,12 @@
 // The box at the bottom: quick buttons (they run without AI), the files waiting to be sent, the text, and Send or Stop.
 // Enter sends, Shift+Enter breaks the line; pictures can be pasted or dropped (the screen handles drops).
 
-import { useLayoutEffect, useRef, type RefObject } from "react";
-import { ArrowUp, Paperclip, Square, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type RefObject } from "react";
+import { ArrowUp, Camera, FolderOpen, Image as ImageIcon, Paperclip, Square, Video, X } from "lucide-react";
 
 import { QUICK_IDS } from "@/lib/chat/types";
 import { useT } from "@/lib/i18n/client";
-import { ACCEPT, MAX_FILES, pastedFiles } from "./chat-files";
+import { ACCEPT, MAX_FILES, pastedFiles, SOURCES, type Source } from "./chat-files";
 import type { ChatUploads } from "./use-chat-uploads";
 
 export const MAX_CHARS = 4_000;
@@ -53,6 +53,20 @@ export function Composer({
   // Read by id: the desk's shortcuts (stories, ready) are not in the shop's typed list.
   const q: Record<string, { label: string } | undefined> = all.chat.quick;
   const picker = useRef<HTMLInputElement>(null);
+  const sheetInputs = useRef<Partial<Record<Source, HTMLInputElement | null>>>({});
+  const [sheet, setSheet] = useState(false);
+  const takeFiles = (e: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    setSheet(false);
+    if (picked.length) void uploads.add(picked);
+  };
+  const sources: { id: Source; label: string; Icon: typeof Camera }[] = [
+    { id: "photo", label: all.assistant.upload.sheet.photo, Icon: Camera },
+    { id: "video", label: all.assistant.upload.sheet.video, Icon: Video },
+    { id: "gallery", label: all.assistant.upload.sheet.gallery, Icon: ImageIcon },
+    { id: "files", label: all.assistant.upload.sheet.files, Icon: FolderOpen },
+  ];
   const busy = streaming || uploads.uploading;
   const canSend = !busy && !textBlocked && value.trim().length > 0;
 
@@ -136,7 +150,13 @@ export function Composer({
             aria-label={uploads.uploading ? all.assistant.upload.uploading : all.assistant.attach}
             title={all.assistant.attach}
             disabled={busy || uploads.files.length >= MAX_FILES}
-            onClick={() => picker.current?.click()}
+            aria-expanded={sheet}
+            onClick={() => {
+              // A phone gets the small sheet (camera, gallery, files); a desktop keeps the one plain picker.
+              const phone = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+              if (phone) setSheet((v) => !v);
+              else picker.current?.click();
+            }}
           >
             <Paperclip size={19} aria-hidden="true" />
           </button>
@@ -152,6 +172,30 @@ export function Composer({
               if (picked.length) void uploads.add(picked);
             }}
           />
+          {sources.map(({ id }) => (
+            <input
+              key={id}
+              ref={(el) => {
+                sheetInputs.current[id] = el;
+              }}
+              type="file"
+              hidden
+              multiple={id === "gallery" || id === "files"}
+              accept={SOURCES[id].accept}
+              capture={SOURCES[id].capture}
+              onChange={takeFiles}
+            />
+          ))}
+          {sheet && (
+            <div className="ch-attach-sheet" role="menu">
+              {sources.map(({ id, label, Icon }) => (
+                <button key={id} type="button" role="menuitem" className="ch-attach-item" onClick={() => sheetInputs.current[id]?.click()}>
+                  <Icon size={20} aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {showReview && (
             <label className="ch-review" title={all.publish.ai.reviewHelp}>
               <input type="checkbox" checked={review} disabled={streaming} onChange={(e) => onReview(e.target.checked)} />
