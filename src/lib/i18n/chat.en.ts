@@ -75,6 +75,18 @@ export const chatEn: typeof chatCkb = {
     quickHint: "These buttons use no AI and do not count against your chats.",
     left: (day: number, month: number) => `Chats left: ${nf.format(day)} today · ${nf.format(month)} this month`,
     lastOnes: "Today's chats are used up. The quick buttons still work.",
+    voice: {
+      start: "Speak your message",
+      stop: "Stop recording",
+      recording: (s: number) => `Recording ${s}s of 60s. Tap to stop.`,
+      reading: "Reading your voice…",
+      denied: "The microphone is blocked. Allow it in your browser settings and try again.",
+      unsupported: "This browser cannot record voice.",
+      empty: "I could not hear anything. Please try again.",
+      tooBig: "That recording is too long. Keep it under a minute.",
+      limit: "Voice messages are used up for today. Please type instead.",
+      failed: "I could not read the recording. Please try again.",
+    },
   },
 
   empty: {

@@ -4,12 +4,13 @@
 // Enter sends, Shift+Enter breaks the line; pictures can be pasted or dropped (the screen handles drops).
 
 import { useLayoutEffect, useRef, useState, type ChangeEvent, type RefObject } from "react";
-import { ArrowUp, Camera, FolderOpen, Image as ImageIcon, Paperclip, Square, Video, X } from "lucide-react";
+import { ArrowUp, Camera, FolderOpen, Image as ImageIcon, Mic, Paperclip, Square, Video, X } from "lucide-react";
 
 import { QUICK_IDS } from "@/lib/chat/types";
 import { useT } from "@/lib/i18n/client";
 import { ACCEPT, MAX_FILES, pastedFiles, SOURCES, type Source } from "./chat-files";
 import type { ChatUploads } from "./use-chat-uploads";
+import { useVoiceInput } from "./use-voice-input";
 
 export const MAX_CHARS = 4_000;
 
@@ -67,6 +68,13 @@ export function Composer({
     { id: "gallery", label: all.assistant.upload.sheet.gallery, Icon: ImageIcon },
     { id: "files", label: all.assistant.upload.sheet.files, Icon: FolderOpen },
   ];
+  // The words come into the box for editing; they are never sent by themselves.
+  const heard = (text: string) => {
+    onChange(value.trim() ? `${value.trim()} ${text}`.slice(0, MAX_CHARS) : text.slice(0, MAX_CHARS));
+    fieldRef.current?.focus();
+  };
+  const voice = useVoiceInput(heard);
+  const recording = voice.state === "recording";
   const busy = streaming || uploads.uploading;
   const canSend = !busy && !textBlocked && value.trim().length > 0;
 
@@ -196,6 +204,17 @@ export function Composer({
               ))}
             </div>
           )}
+          <button
+            type="button"
+            className={`ch-iconbtn${recording ? " ch-rec" : ""}`}
+            aria-label={recording ? c.voice.stop : c.voice.start}
+            title={recording ? c.voice.stop : c.voice.start}
+            aria-pressed={recording}
+            disabled={streaming || voice.state === "sending"}
+            onClick={() => (recording ? voice.stop() : void voice.start())}
+          >
+            {recording ? <Square size={16} fill="currentColor" aria-hidden="true" /> : <Mic size={19} aria-hidden="true" />}
+          </button>
           {showReview && (
             <label className="ch-review" title={all.publish.ai.reviewHelp}>
               <input type="checkbox" checked={review} disabled={streaming} onChange={(e) => onReview(e.target.checked)} />
@@ -217,6 +236,21 @@ export function Composer({
       {uploads.uploading && (
         <p className="ch-foot" role="status">
           {all.assistant.upload.uploading}
+        </p>
+      )}
+      {recording && (
+        <p className="ch-foot" role="status">
+          {c.voice.recording(voice.seconds)}
+        </p>
+      )}
+      {voice.state === "sending" && (
+        <p className="ch-foot" role="status">
+          {c.voice.reading}
+        </p>
+      )}
+      {voice.error && (
+        <p className="ch-foot err" role="alert">
+          {c.voice[voice.error]}
         </p>
       )}
       {uploads.error && (
