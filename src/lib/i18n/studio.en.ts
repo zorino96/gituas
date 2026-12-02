@@ -5,7 +5,7 @@ export const studioEn: typeof studioCkb = {
   nav: "Studio",
   title: "Brand Studio",
   intro: "Make polished ad pictures of your products: your own photo becomes a studio or seasonal shot, with your logo, Kurdish text, price and delivery line on top.",
-  shopOnly: "The Studio is for shops only.",
+  shopOnly: "The Studio is not available for this account.",
   notReady: "The Studio is not switched on yet. It will be ready soon.",
 
   walletSec: "Studio balance",
@@ -28,10 +28,10 @@ export const studioEn: typeof studioCkb = {
   fontKufi: "Kufi",
   fontSans: "Plain",
   tagline: "Tagline",
-  taglineHint: "A short line under your shop name, for example: European women's clothing",
+  taglineHint: "A short line under your brand name, for example: European women's clothing",
   deliveryNote: "Delivery",
   deliveryHint: "For example: Delivery to every city · Pay on delivery",
-  whatsappFrom: "Your WhatsApp number comes from the shop settings.",
+  whatsappFrom: "Your WhatsApp number comes from your account settings.",
   saveBrand: "Save brand",
   saved: "Saved.",
 

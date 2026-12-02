@@ -4,8 +4,8 @@ import type { waCkb } from "./wa.ckb";
 export const waEn: typeof waCkb = {
   nav: "WhatsApp",
   title: "WhatsApp",
-  intro: "Connect your shop's WhatsApp number: the bot answers buyers there like on Messenger and Instagram, and you send messages and templates from here.",
-  shopOnly: "WhatsApp is for shops only.",
+  intro: "Connect your WhatsApp number: the bot answers buyers there like on Messenger and Instagram, and you send messages and templates from here.",
+  shopOnly: "WhatsApp is not available for this account.",
 
   connectSec: "WhatsApp number",
   connect: "Connect WhatsApp",
@@ -13,7 +13,7 @@ export const waEn: typeof waCkb = {
   coexist: "This number is on the WhatsApp Business app on my phone and I want to keep using it",
   coexistHint: "Messages then show both on your phone and here. Once you answer a buyer from your phone, the bot stays out of that chat.",
   connected: "Connected",
-  connectedHint: "The bot answers this number while automation is on for the shop.",
+  connectedHint: "The bot answers this number while automation is on for your account.",
   connectOk: "WhatsApp connected.",
   disconnect: "Disconnect",
   disconnectConfirm: "Disconnect WhatsApp from Gituas? The number keeps working, but the bot stops answering.",
@@ -40,7 +40,7 @@ export const waEn: typeof waCkb = {
   media: { image: "📷 Photo", video: "🎬 Video", audio: "🎤 Voice", document: "📄 File", sticker: "Sticker", location: "📍 Location", contacts: "👤 Contact" },
 
   templatesSec: "Templates",
-  templatesHint: "Templates only go to buyers who messaged the shop first (for example after 24 hours), and never after they wrote STOP. Meta reviews each one before it can be used.",
+  templatesHint: "Templates only go to people who messaged you first (for example after 24 hours), and never after they wrote STOP. Meta reviews each one before it can be used.",
   noTemplates: "No templates.",
   templatesFailed: "Could not load the templates.",
   newTemplate: "New template",
@@ -75,7 +75,7 @@ export const waEn: typeof waCkb = {
     badTemplateName: "The name may only use lowercase letters, digits and _.",
     outsideWindow: "More than 24 hours: send a template.",
     manualBad: "The IDs or the token are not valid, or this token has no access to that number.",
-    notOptedIn: "Templates only go to people who messaged the shop first.",
+    notOptedIn: "Templates only go to people who messaged you first.",
     optedOut: "This buyer asked not to be messaged (STOP).",
   },
 };

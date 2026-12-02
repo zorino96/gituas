@@ -86,7 +86,7 @@ export const chatEn: typeof chatCkb = {
       "Make a picture of my best product",
       "Schedule a post for tonight at 9",
       "Turn on auto replies",
-      "How did my shop do this week?",
+      "How did my business do this week?",
     ],
     // For someone who earns from content (a creator), not from selling: no orders, no products.
     creatorExamples: [
@@ -100,19 +100,19 @@ export const chatEn: typeof chatCkb = {
   },
 
   quick: {
-    today: { label: "Today", lead: "Here is your shop today:" },
+    today: { label: "Today", lead: "Here is your account today:" },
     orders: { label: "Orders", lead: "Here are your latest orders:" },
     comments: { label: "Comments", lead: "These comments have no reply yet:" },
     messages: { label: "Messages", lead: "These messages are waiting for a reply:" },
     scheduled: { label: "Scheduled", lead: "These posts are scheduled:" },
-    check: { label: "Check everything", lead: "Here is what I checked in your shop:" },
-    coach: { label: "Weekly note", lead: "Here is your weekly note on your shop's numbers:" },
+    check: { label: "Check everything", lead: "Here is what I checked in your account:" },
+    coach: { label: "Weekly note", lead: "Here is your weekly note on your numbers:" },
   },
 
   errors: {
     signin: "Sign in again, then try once more.",
-    forbidden: "Your role may not use the chat. Ask the shop's owner or admin.",
-    workspace: "This screen belongs to another shop you were in. Reload the page.",
+    forbidden: "Your role may not use the chat. Ask the account owner or admin.",
+    workspace: "This screen belongs to another account you were in. Reload the page.",
     badrequest: "That message was not sent. Shorten it and try again.",
     limit_day: "Today's chats are used up. Try again tomorrow; the quick buttons still work.",
     limit_month: "This month's chats are used up. To get more, upgrade your plan or message us on WhatsApp.",
@@ -228,7 +228,7 @@ export const chatEn: typeof chatCkb = {
     saved: "Saved.",
     saveFailed: "It was not saved. Try again.",
     deleteTitle: "Delete all my chats",
-    deleteHelp: "Deletes all your chats in this shop and cannot be undone. Other people's chats are not deleted.",
+    deleteHelp: "Deletes all your chats in this account and cannot be undone. Other people's chats are not deleted.",
     deleteButton: "Delete all chats",
     deleteAsk: "Are you sure? All your chats will be deleted for good.",
     deleteYes: "Yes, delete everything",

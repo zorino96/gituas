@@ -56,7 +56,7 @@ const texts = (n: NoteBody): string[] => [n.headline, ...n.points.map((p) => p.t
 
 describe("the label line", () => {
   it("says what the plan wants in each language, from the dictionary", () => {
-    expect(LABEL.en).toBe("AI reading of your own shop numbers. Not live market prices. No prediction.");
+    expect(LABEL.en).toBe("AI reading of your own numbers. Not live market prices. No prediction.");
     expect(LABEL).toEqual({ ckb: ckb.coach.label, ar: ar.coach.label, en: en.coach.label });
     expect(LABEL_RULES).toEqual({ ckb: ckb.coach.labelRules, ar: ar.coach.labelRules, en: en.coach.labelRules });
   });

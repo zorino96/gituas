@@ -503,7 +503,7 @@ describe("set_shop_options: a text that is cleared", () => {
       { label: "Default private message", value: CARD.cleared.en },
       { label: "Delivery fee (IQD)", value: CARD.cleared.en },
       { label: "Delivery time", value: CARD.cleared.en },
-      { label: "About the shop, for the AI", value: CARD.cleared.en },
+      { label: "About your account, for the AI", value: CARD.cleared.en },
       { label: "Accounts", value: "Shop two" },
     ]);
     expect(CARD.cleared.en).toBe("Empty (cleared)");
