@@ -6,5 +6,8 @@ export const mcpTenantAllowed = (tenantId: string): boolean => {
   return only.length === 0 || only.includes(tenantId);
 };
 
+/** True while MCP_TENANTS limits the feature to named workspaces (a first test). */
+export const mcpAllowlistActive = (): boolean => (process.env.MCP_TENANTS ?? "").split(",").some((x) => x.trim());
+
 /** Personal API keys a workspace may hold at once. */
 export const MCP_MAX_KEYS = 5;

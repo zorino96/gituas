@@ -1,6 +1,9 @@
 // Validation of an OAuth authorize request for the consent page. Pure apart from one client lookup; used by the page and by its action.
 import { db } from "@/lib/db";
+import { mcpAllowlistActive, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { MCP_RESOURCE } from "@/lib/mcp/oauth";
+import { can } from "@/lib/newsroom/roles";
+import { ensureShop } from "@/lib/shop/ensure-shop";
 import { allScopesKnown, isValidChallenge, parseScopes, redirectUriRegistered, MCP_SCOPES, type McpScope } from "@/lib/mcp/tokens";
 
 export interface AuthorizeRequest {
@@ -41,4 +44,42 @@ export function returnUrl(redirectUri: string, params: Record<string, string>): 
   const u = new URL(redirectUri);
   for (const [k, v] of Object.entries(params)) if (v) u.searchParams.set(k, v);
   return u.toString();
+}
+
+const AUTHORIZE_KEYS = ["client_id", "redirect_uri", "code_challenge", "scope", "state", "resource", "response_type", "code_challenge_method"];
+
+/**
+ * Where a signed-out visitor goes: the shop sign-in, which also offers sign-up and carries the same
+ * ?next on to it. The next address is this very authorize request, so after signing in or up (by
+ * password, by emailed code or by Google) they land back here with every parameter intact.
+ */
+export function authorizeLoginUrl(p: Raw): string {
+  const q = new URLSearchParams();
+  for (const k of AUTHORIZE_KEYS) {
+    const v = one(p[k]);
+    if (v) q.set(k, v);
+  }
+  return `/login?next=${encodeURIComponent(`/mcp-oauth/authorize?${q.toString()}`)}`;
+}
+
+/**
+ * The shops this person may connect an AI app to. A person with no shop of their own (a brand-new
+ * sign-up, or a newsroom-only account) gets one made here with the same logic as "create a shop" on
+ * /app, so the consent screen is never a dead end. Skipped while MCP_TENANTS limits the test to
+ * named workspaces, since a new shop could not be in that list anyway. Several shops: all are returned
+ * and the page shows its picker.
+ */
+export async function consentWorkspaces(userId: string): Promise<{ id: string; name: string }[]> {
+  const load = () =>
+    db.membership.findMany({
+      where: { userId, tenant: { kind: "MERCHANT" } },
+      select: { tenantId: true, role: true, tenant: { select: { name: true, kindChosen: true } } },
+      take: 50,
+    });
+  let rows = await load();
+  if (!rows.some((m) => m.tenant.kindChosen && can(m.role, "configure")) && !mcpAllowlistActive()) {
+    await ensureShop(userId);
+    rows = await load();
+  }
+  return rows.filter((m) => can(m.role, "configure") && mcpTenantAllowed(m.tenantId)).map((m) => ({ id: m.tenantId, name: m.tenant.name }));
 }
