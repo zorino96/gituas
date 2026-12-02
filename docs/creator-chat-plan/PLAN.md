@@ -1,5 +1,7 @@
 # PLAN: Gituas = one chat for creators
 
+> **Scope (owner, 2026-12-02): Gituas only.** Hawalnoos (newsroom, hawalnoos.com) is OUT of scope for every area (A-E). Do not build, extend or adapt anything for news desks. Keep their existing behaviour working exactly as it is (no regressions), but add no newsroom variants, tools, flags or UI.
+
 Goal: a creator opens Gituas and lands in ONE chat that does everything (post, reply, orders, connect accounts, plan, language, WhatsApp). Classic pages stay only behind "More". The chat can use models chosen through OpenRouter, and the model can actually see uploaded images, PDFs and text files.
 
 Owner question answered: WhatsApp WAS in the menu (nav.tsx, shops, under More). It was only missing from the brief's list. Chat already reads and sends WhatsApp messages. Connect, disconnect, templates and closed-window replies are NOT in chat yet: B3/B4 add connect and disconnect to the chat, templates keep the /app/whatsapp screen (listed in A0, A4, A5, A6, B3, C10).
