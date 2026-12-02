@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { landingFor } from "@/lib/site/content";
 import { isSiteLang, SITE_LANGS } from "@/lib/site/langs";
-import { planRows } from "@/lib/site/pricing";
+import { pricingFacts } from "@/lib/site/pricing";
 import { faqPage, graph, organization, pageMetadata, softwareApplication, website } from "@/lib/site/seo";
 import { LandingView } from "../_components/views";
 
@@ -22,11 +22,11 @@ export default async function SiteHome({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isSiteLang(lang)) notFound();
   const landing = landingFor(lang);
-  const plans = planRows();
+  const facts = pricingFacts();
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(organization(), website(), softwareApplication(lang, landing, plans), faqPage(landing.faq)) }} />
-      <LandingView lang={lang} landing={landing} plans={plans} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(organization(), website(), softwareApplication(lang, landing, facts), faqPage(landing.faq)) }} />
+      <LandingView lang={lang} landing={landing} facts={facts} />
     </>
   );
 }

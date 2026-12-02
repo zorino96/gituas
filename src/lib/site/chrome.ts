@@ -1,7 +1,20 @@
 // The words around the website's content: navigation, buttons, labels, the pricing and About pages' own text.
 // Hand-written in the three languages; the long-form copy is in content/*.json.
 
+import type { AiPlan } from "@/lib/shop/plans";
+
 import type { SiteLang } from "./langs";
+import { numberIn, type McpRow, type PlanRow, type PricingFacts } from "./pricing";
+
+// Price words. Every number in the pricing copy comes from PricingFacts (src/lib/site/pricing.ts), never from the text.
+const price = (f: PricingFacts, plan: AiPlan, field: "price" | "aiUsd" | "accounts" = "price"): number => f.plans.find((r) => r.plan === plan)?.[field] ?? 0;
+const enUsd = (n: number) => `$${numberIn("en", n)}`;
+const kuUsd = (n: number) => `${numberIn("ku", n)} دۆلار`;
+const arUsd = (n: number) => `${numberIn("ar", n)} ${Number.isInteger(n) ? (n >= 3 && n <= 10 ? "دولارات" : "دولاراً") : "دولار"}`;
+const joinList = (items: string[], and: string, comma: string) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(comma)}${and}${items[items.length - 1]}`);
+const enList = (items: string[]) => joinList(items, " and ", ", ");
+const kuList = (items: string[]) => joinList(items, " و ", "، ");
+const arList = (items: string[]) => joinList(items, " و", "، ");
 
 export interface Chrome {
   brand: string;
@@ -12,35 +25,39 @@ export interface Chrome {
   about: { metaTitle: string; metaDescription: string; title: string; paragraphs: string[]; contactTitle: string; contact: string };
   pricing: {
     metaTitle: string;
-    metaDescription: string;
+    metaDescription: (f: PricingFacts) => string;
     title: string;
-    intro: string;
+    intro: (f: PricingFacts) => string;
     perMonth: string;
     free: string;
-    forShop: string;
+    /** A dollar amount as the page's language writes it (a dollar sign and the number in English, the number and the word for dollars in Sorani and Arabic). */
+    usd: (n: number) => string;
     compare: string;
     checked: (date: string) => string;
     rows: {
       price: string;
-      posts: string;
-      allPosts: string;
-      replies: string;
       ai: string;
-      voice: string;
-      boost: string;
-      video: string;
-      pictures: string;
-      accounts: string;
       model: string;
+      accounts: string;
+      mcp: string;
+      /** The AI credit cell of a paid plan (the amount and "a month") and of Free (a one-time starter credit). */
+      perMonthCredit: (usd: string) => string;
+      starterOnce: (usd: string) => string;
       fast: string;
-      opus: string;
-      none: string;
+      opus: (usd: string) => string;
+      mcpFree: (n: number) => string;
+      mcpUnlimited: string;
     };
-    units: { perDay: string; perMonth: string; newest: (n: number) => string; ads: string; pics: string };
-    plans: Record<"FREE" | "MERCHANT" | "PRO" | "MAX", { name: string; blurb: string }>;
-    /** What the numbers in the table are: ceilings on one shared allowance. */
-    notes: string[];
-    faq: (maxOpen: boolean) => { q: string; a: string }[];
+    plans: Record<AiPlan, { name: string; blurb: (r: PlanRow) => string }>;
+    mcp: {
+      title: string;
+      intro: (f: PricingFacts) => string;
+      plans: Record<"FREE" | "UNLIMITED", { name: string; blurb: (r: McpRow) => string }>;
+    };
+    topup: { title: string; intro: (f: PricingFacts) => string; pack: (usd: string) => string };
+    /** What the numbers in the tables are. */
+    notes: (f: PricingFacts) => string[];
+    faq: (f: PricingFacts) => { q: string; a: string }[];
     payTitle: string;
     payBody: string;
   };
@@ -99,52 +116,65 @@ const en: Chrome = {
     contact: "Email hello@gituas.com, or write to support on WhatsApp at +964 771 010 6009, in Kurdish, Arabic or English.",
   },
   pricing: {
-    metaTitle: "Gituas pricing: Free, Merchant and Pro plans",
-    metaDescription: "Gituas costs $0 on the Free plan, $10 a month for Merchant and $16 for Pro, per connected account, paid in Iraqi dinar with FIB, ZainCash, QiCard, FastPay or card.",
+    metaTitle: "Gituas pricing: AI plans, credit top-ups and MCP",
+    metaDescription: (f) => `Gituas starts free. Basic is ${enUsd(price(f, "BASIC"))} a month, Pro ${enUsd(price(f, "PRO"))} and Max ${enUsd(price(f, "MAX"))}. Pay in Iraqi dinar with FIB, ZainCash, QiCard, FastPay or card.`,
     title: "Gituas pricing",
-    intro:
-      "Gituas, an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq, costs $0 on the Free plan, $10 a month on Merchant and $16 a month on Pro, per connected account, paid in Iraqi dinar through Wayl, converted at checkout. One connected Facebook Page or Instagram account is one account on a plan. The Free plan has no time limit.",
-    perMonth: "per connected account per month",
+    intro: (f) =>
+      `Gituas, an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq, has four plans. Free has a one-time starter credit of ${enUsd(f.plans[0].starterUsd)} and no time limit. Basic costs ${enUsd(price(f, "BASIC"))} a month, Pro ${enUsd(price(f, "PRO"))} and Max ${enUsd(price(f, "MAX"))}, and each one includes a monthly AI credit. When it is spent, your top-up balance takes over. MCP, for connecting your own AI app, is a separate plan. You pay in Iraqi dinar through Wayl, converted at checkout.`,
+    perMonth: "per month",
     free: "Free",
-    forShop: "per connected account",
+    usd: enUsd,
     compare: "Compare the plans",
     checked: (d) => `Prices and limits checked on ${d}.`,
     rows: {
       price: "Price",
-      posts: "Automatic replies on",
-      allPosts: "all posts",
-      replies: "Automatic replies per day, up to",
-      ai: "AI-written replies per month, up to",
-      voice: "Buyer voice notes read per day, up to",
-      boost: "Boost analyses per day, up to",
-      video: "AI video ads per month, up to",
-      pictures: "AI pictures per month, up to",
-      accounts: "Accounts you can connect, per platform",
+      ai: "AI credit",
       model: "AI model",
+      accounts: "Accounts you can connect, per platform",
+      mcp: "MCP (your own AI app)",
+      perMonthCredit: (u) => `${u} a month`,
+      starterOnce: (u) => `${u} once, as a starter`,
       fast: "Standard AI model",
-      opus: "Strongest model (Claude Opus), within a monthly share",
-      none: "Not included",
+      opus: (u) => `Standard model, and Claude Opus for up to ${u} of the monthly credit`,
+      mcpFree: (n) => `Free: ${n} write actions a month`,
+      mcpUnlimited: "Unlimited, included",
     },
-    units: { perDay: "a day", perMonth: "a month", newest: (n) => `the newest ${n} posts`, ads: "videos", pics: "pictures" },
     plans: {
-      FREE: { name: "Free", blurb: "Try automatic replies on your newest posts." },
-      MERCHANT: { name: "Merchant", blurb: "Replies on 25 posts, voice notes, AI videos and pictures." },
-      PRO: { name: "Pro", blurb: "Replies on every post, with more room for videos and pictures." },
-      MAX: { name: "Max", blurb: "The most room, and the strongest AI model for replies and scripts." },
+      FREE: { name: "Free", blurb: (r) => `A one-time starter credit of ${enUsd(r.starterUsd)} to try the AI. No time limit.` },
+      BASIC: { name: "Basic", blurb: (r) => `${enUsd(r.aiUsd)} of AI credit every month.` },
+      PRO: { name: "Pro", blurb: (r) => `${enUsd(r.aiUsd)} of AI credit a month${r.opusUsd > 0 ? ", with Claude Opus for part of it" : ""}, more accounts, and MCP Unlimited.` },
+      MAX: { name: "Max", blurb: (r) => `${enUsd(r.aiUsd)} of AI credit a month${r.opusUsd > 0 ? ", with Claude Opus for more of it" : ""}, the most accounts, and MCP Unlimited.` },
     },
-    notes: [
-      "Automatic replies are the answers Gituas sends by itself from your product data, templates and rules; the daily number is their cap. AI-written replies are the ones the AI composes in your own words and are counted separately each month.",
-      "AI features of a workspace share one monthly AI allowance, and every paid account adds its plan's share. The numbers above are ceilings: when the allowance is used up, AI features pause until next month while fixed replies and rules keep answering.",
-      "Plans are bought per connected account. The number of accounts you may connect is per platform (Facebook, Instagram, TikTok, YouTube) and follows the best plan in the workspace.",
+    mcp: {
+      title: "MCP: connect your own AI app",
+      intro: (f) => `MCP lets Claude, ChatGPT or another AI app work with your Gituas accounts. It is a separate plan from the AI plans. Free allows ${f.mcp[0].writesPerMonth} write actions a month; reading your data is free and never counted. Unlimited has no monthly cap, and Pro and Max include it.`,
+      plans: {
+        FREE: { name: "MCP Free", blurb: (r) => `${r.writesPerMonth} write actions a month: posts, scheduled posts, replies and messages. Reading is free.` },
+        UNLIMITED: { name: "MCP Unlimited", blurb: () => "No monthly cap on write actions. Included in Pro and Max." },
+      },
+    },
+    topup: {
+      title: "Top up your AI credit",
+      intro: (f) => `Top-up packs of ${enList(f.topups.map((t) => enUsd(t.usd)))} never expire. The balance is used only after the plan's monthly credit is spent, and AI used from it is charged at its cost plus ${f.marginPct} percent.`,
+      pack: (u) => `${u} credit`,
+    },
+    notes: (f) => [
+      `The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The plan's monthly credit is spent first, then your top-up balance. When both are spent, AI features pause until next month or until you top up, while fixed replies and rules keep answering.`,
+      `Claude Opus is used only for the part shown for each plan, and only while it is switched on. The rest of the AI work uses the standard model.`,
+      `Accounts are counted per platform (Facebook, Instagram, TikTok, YouTube). Free and Basic allow ${f.plans[0].accounts}, Pro ${price(f, "PRO", "accounts")} and Max ${price(f, "MAX", "accounts")}.`,
+      `MCP counts only actions that write. Daily safety limits stay on for everyone.`,
     ],
-    faq: (maxOpen) => [
+    faq: (f) => [
       {
         q: "How much does Gituas cost?",
-        a: `The Free plan costs nothing and has no time limit. Merchant is $10 a month and Pro is $16 a month, per connected account.${maxOpen ? " Max is $39 a month." : ""} You pay it in Iraqi dinar; checkout shows the exact amount.`,
+        a: `Free costs nothing and has no time limit. Basic is ${enUsd(price(f, "BASIC"))} a month, Pro ${enUsd(price(f, "PRO"))} and Max ${enUsd(price(f, "MAX"))}. MCP Unlimited is ${enUsd(f.mcp[1].price)} a month and is included in Pro and Max. You pay in Iraqi dinar; checkout shows the exact amount.`,
       },
-      { q: "What counts as an account?", a: "One connected Facebook Page or Instagram account is one account. A plan is bought per account and also covers publishing to TikTok and YouTube for it." },
+      { q: "What is the AI credit?", a: `It is the value of the AI work done for you. Basic includes ${enUsd(price(f, "BASIC", "aiUsd"))} a month, Pro ${enUsd(price(f, "PRO", "aiUsd"))} and Max ${enUsd(price(f, "MAX", "aiUsd"))}. Free has a one-time starter credit of ${enUsd(f.plans[0].starterUsd)}.` },
+      { q: "What happens when the credit is used up?", a: `Your top-up balance is used next. With none left, AI features pause until next month or until you top up. Fixed replies and rules keep answering.` },
+      { q: "What does a top-up cost?", a: `Packs are ${enList(f.topups.map((t) => enUsd(t.usd)))}. The balance never expires, and AI used from it is charged at its cost plus ${f.marginPct} percent.` },
+      { q: "What does MCP cost?", a: `Free allows ${f.mcp[0].writesPerMonth} write actions a month, and reading is free. MCP Unlimited is ${enUsd(f.mcp[1].price)} a month, and Pro and Max include it.` },
       { q: "How do I pay?", a: "Prices are in dollars and you pay the same amount in Iraqi dinar through Wayl: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days." },
-      { q: "What happens if I do not renew?", a: "The account goes back to the Free plan: automatic replies on the newest 3 posts and up to 100 replies a day." },
+      { q: "What happens if I do not renew?", a: "The workspace goes back to the Free plan. Your top-up balance stays." },
     ],
     payTitle: "Paying in Iraq",
     payBody: "Prices are in US dollars; payment is in Iraqi dinar (checkout shows the exact amount) through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. There is nothing to pay to start on the Free plan.",
@@ -227,52 +257,65 @@ const ku: Chrome = {
     contact: "ئیمەیڵ بنێرە بۆ hello@gituas.com، یان لە واتساپ بنووسە بۆ پشتگیری لە +964 771 010 6009، بە کوردی، عەرەبی یان ئینگلیزی.",
   },
   pricing: {
-    metaTitle: "نرخی گیتواس: پلانی بەخۆڕایی، بازرگان و پرۆ",
-    metaDescription: "گیتواس لە پلانی بەخۆڕایی ٠ دۆلارە، بازرگان مانگانە ١٠ دۆلار و پرۆ ١٦ دۆلار بۆ هەر ئەکاونتێک. پارەدان بە دینار لە ڕێگای FIB، زەین کاش، کی کارد، فاست پەی یان کارت.",
+    metaTitle: "نرخی گیتواس: پلانەکانی AI، زیادکردنی باڵانس و MCP",
+    metaDescription: (f) => `گیتواس بە بەخۆڕایی دەست پێدەکات. بنەڕەت مانگانە ${kuUsd(price(f, "BASIC"))}، پرۆ ${kuUsd(price(f, "PRO"))} و ماکس ${kuUsd(price(f, "MAX"))}. پارەدان بە دینار لە ڕێگای FIB، زەین کاش، کی کارد، فاست پەی یان کارت.`,
     title: "نرخی گیتواس",
-    intro:
-      "گیتواس، یاریدەدەری AI بۆ ئەو ئەکاونتانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن، لە پلانی بەخۆڕایی ٠ دۆلارە، لە بازرگان مانگانە ١٠ دۆلار و لە پرۆ مانگانە ١٦ دۆلار، بۆ هەر ئەکاونتێک، و بە دیناری عێراقی لە ڕێگای Wayl دەدرێت؛ بڕە دینارییەکە لە کاتی پارەداندا دیار دەبێت. ئەکاونت یانی یەک پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو. پلانی بەخۆڕایی کاتی دیاریکراوی نییە.",
-    perMonth: "بۆ هەر ئەکاونتێک مانگانە",
+    intro: (f) =>
+      `گیتواس، یاریدەدەری AI بۆ ئەو ئەکاونتانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن، چوار پلانی هەیە. بەخۆڕایی یەک جار باڵانسی دەستپێکی ${kuUsd(f.plans[0].starterUsd)}ی تێدایە و کاتی دیاریکراوی نییە. بنەڕەت مانگانە ${kuUsd(price(f, "BASIC"))}ە، پرۆ ${kuUsd(price(f, "PRO"))} و ماکس ${kuUsd(price(f, "MAX"))}، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. کاتێک تەواو دەبێت، باڵانسی زیادکراوت دەست پێدەکات. MCP، بۆ بەستنی ئەپی AI ی خۆت، پلانێکی جیایە. بە دیناری عێراقی لە ڕێگای Wayl دەدرێت و بڕە وردەکەی لە کاتی پارەداندا دیار دەبێت.`,
+    perMonth: "مانگانە",
     free: "بەخۆڕایی",
-    forShop: "بۆ هەر ئەکاونتێک",
+    usd: kuUsd,
     compare: "پلانەکان بەراورد بکە",
     checked: (d) => `نرخ و سنوورەکان لە ${d} پشکنراون.`,
     rows: {
       price: "نرخ",
-      posts: "وەڵامی خۆکار لەسەر",
-      allPosts: "هەموو پۆستەکان",
-      replies: "وەڵامی خۆکار لە ڕۆژێکدا، تا",
-      ai: "وەڵامی بە AI نووسراو لە مانگێکدا، تا",
-      voice: "نامەی دەنگی کڕیار کە لە ڕۆژێکدا دەخوێندرێتەوە، تا",
-      boost: "شیکردنەوەی بووست لە ڕۆژێکدا، تا",
-      video: "ڤیدیۆی ڕیکلامی AI لە مانگێکدا، تا",
-      pictures: "وێنەی AI لە مانگێکدا، تا",
-      accounts: "ئەکاونتی بەستراو بۆ هەر پلاتفۆرمێک",
+      ai: "باڵانسی AI",
       model: "مۆدێلی AI",
+      accounts: "ئەکاونتی بەستراو بۆ هەر پلاتفۆرمێک",
+      mcp: "MCP (ئەپی AI ی خۆت)",
+      perMonthCredit: (u) => `${u} مانگانە`,
+      starterOnce: (u) => `${u} یەک جار، وەک دەستپێک`,
       fast: "مۆدێلی ئاسایی AI",
-      opus: "بەهێزترین مۆدێل (Claude Opus)، لەناو بەشێکی مانگانەدا",
-      none: "تێیدا نییە",
+      opus: (u) => `مۆدێلی ئاسایی، و Claude Opus تا ${u} لە باڵانسی مانگانە`,
+      mcpFree: (n) => `بەخۆڕایی: ${numberIn("ku", n)} کاری نووسین لە مانگێکدا`,
+      mcpUnlimited: "بێ سنوور، تێیدایە",
     },
-    units: { perDay: "لە ڕۆژێکدا", perMonth: "لە مانگێکدا", newest: (n) => `نوێترین ${n} پۆست`, ads: "ڤیدیۆ", pics: "وێنە" },
     plans: {
-      FREE: { name: "بەخۆڕایی", blurb: "وەڵامی خۆکار لەسەر نوێترین پۆستەکانت تاقی بکەرەوە." },
-      MERCHANT: { name: "بازرگان", blurb: "وەڵام لەسەر ٢٥ پۆست، نامەی دەنگی، ڤیدیۆ و وێنەی AI." },
-      PRO: { name: "پرۆ", blurb: "وەڵام لەسەر هەموو پۆستەکان، و جێگای زیاتر بۆ ڤیدیۆ و وێنە." },
-      MAX: { name: "ماکس", blurb: "زۆرترین جێگا، و بەهێزترین مۆدێلی AI بۆ وەڵام و سکریپت." },
+      FREE: { name: "بەخۆڕایی", blurb: (r) => `یەک جار باڵانسی دەستپێکی ${kuUsd(r.starterUsd)} بۆ تاقیکردنەوەی AI. کاتی دیاریکراوی نییە.` },
+      BASIC: { name: "بنەڕەت", blurb: (r) => `هەر مانگ ${kuUsd(r.aiUsd)} باڵانسی AI.` },
+      PRO: { name: "پرۆ", blurb: (r) => `مانگانە ${kuUsd(r.aiUsd)} باڵانسی AI${r.opusUsd > 0 ? "، بەشێکی بۆ Claude Opus" : ""}، ئەکاونتی زیاتر، و MCP بێ سنوور.` },
+      MAX: { name: "ماکس", blurb: (r) => `مانگانە ${kuUsd(r.aiUsd)} باڵانسی AI${r.opusUsd > 0 ? "، بەشێکی زیاتر بۆ Claude Opus" : ""}، زۆرترین ئەکاونت، و MCP بێ سنوور.` },
     },
-    notes: [
-      "وەڵامی خۆکار ئەو وەڵامانەیە کە گیتواس خۆی لە زانیاری بەرهەم و نموونە و یاساکانتەوە دەینێرێت؛ ژمارەی ڕۆژانە سنووری ئەوانە. وەڵامی بە AI نووسراو ئەوانەیە کە AI بە وشەی خۆت دەینووسێت و جیا لە مانگێکدا دەژمێردرێن.",
-      "تایبەتمەندییەکانی AI لە یەک شوێنی کار یەک بڕی مانگانەی AI هاوبەش دەکەن، و هەر ئەکاونتێکی پارەدراو بەشی پلانەکەی زیاد دەکات. ژمارەکانی سەرەوە سنوورن: کاتێک بڕەکە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو ڕادەوەستن و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.",
-      "پلان بۆ هەر ئەکاونتێک دەکڕدرێت. ژمارەی ئەو ئەکاونتانەی دەتوانیت ببەستیتەوە بۆ هەر پلاتفۆرمێکە (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب) و بەپێی باشترین پلانی شوێنی کارەکەتە.",
+    mcp: {
+      title: "MCP: ئەپی AI ی خۆت ببەستەوە",
+      intro: (f) => `MCP وا دەکات Claude، ChatGPT یان ئەپێکی تری AI لەگەڵ ئەکاونتەکانی گیتواسدا کار بکات. پلانێکی جیایە لە پلانەکانی AI. بەخۆڕایی ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} کاری نووسین لە مانگێکدا ڕێگە پێدراوە؛ خوێندنەوەی زانیارییەکانت بەخۆڕاییە و ناژمێردرێت. بێ سنوور سنووری مانگانەی نییە، و پرۆ و ماکس لەخۆی دەگرن.`,
+      plans: {
+        FREE: { name: "MCP بەخۆڕایی", blurb: (r) => `${numberIn("ku", r.writesPerMonth ?? 0)} کاری نووسین لە مانگێکدا: پۆست، پۆستی کاتدار، وەڵامی کۆمێنت و نامە. خوێندنەوە بەخۆڕاییە.` },
+        UNLIMITED: { name: "MCP بێ سنوور", blurb: () => "کاری نووسین سنووری مانگانەی نییە. لە پرۆ و ماکسدا تێدایە." },
+      },
+    },
+    topup: {
+      title: "باڵانسی AI زیاد بکە",
+      intro: (f) => `پاکێجی زیادکردن ${kuList(f.topups.map((t) => kuUsd(t.usd)))} هەرگیز بەسەر ناچێت. باڵانسەکە تەنها دوای تەواوبوونی باڵانسی مانگانەی پلانەکەت بەکاردێت، و AI ی لەسەری بەکاردێت بە نرخی خۆی زائید ${numberIn("ku", f.marginPct)} لەسەد دەژمێردرێت.`,
+      pack: (u) => `باڵانسی ${u}`,
+    },
+    notes: (f) => [
+      `باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. سەرەتا باڵانسی مانگانەی پلانەکەت بەکاردێت، پاشان باڵانسی زیادکراو. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس ڕادەوەستن، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.`,
+      `Claude Opus تەنها بۆ ئەو بەشە بەکاردێت کە بۆ هەر پلانێک نیشان دراوە، و تەنها کاتێک کراوەیە. بەشەکەی تری کاری AI مۆدێلی ئاسایی بەکاردەهێنێت.`,
+      `ئەکاونتەکان بۆ هەر پلاتفۆرمێک دەژمێردرێن (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب). بەخۆڕایی و بنەڕەت ${numberIn("ku", f.plans[0].accounts)} ڕێگە دەدەن، پرۆ ${numberIn("ku", price(f, "PRO", "accounts"))} و ماکس ${numberIn("ku", price(f, "MAX", "accounts"))}.`,
+      `MCP تەنها ئەو کارانە دەژمێرێت کە دەنووسن. سنووری ڕۆژانەی پاراستن بۆ هەمووان دەمێنێتەوە.`,
     ],
-    faq: (maxOpen) => [
+    faq: (f) => [
       {
         q: "گیتواس بە چەند دەبێت؟",
-        a: `پلانی بەخۆڕایی هیچ نرخێکی نییە و کاتی دیاریکراوی نییە. بازرگان مانگانە ١٠ دۆلارە و پرۆ مانگانە ١٦ دۆلارە، بۆ هەر ئەکاونتێک.${maxOpen ? " ماکس مانگانە ٣٩ دۆلارە." : ""} بە دیناری عێراقی دەیدەیت و بڕە وردەکەی لە کاتی پارەداندا دیار دەبێت.`,
+        a: `بەخۆڕایی هیچ نرخێکی نییە و کاتی دیاریکراوی نییە. بنەڕەت مانگانە ${kuUsd(price(f, "BASIC"))}ە، پرۆ ${kuUsd(price(f, "PRO"))} و ماکس ${kuUsd(price(f, "MAX"))}. MCP بێ سنوور مانگانە ${kuUsd(f.mcp[1].price)}ە و لە پرۆ و ماکسدا تێدایە. بە دیناری عێراقی دەیدەیت و بڕە وردەکەی لە کاتی پارەداندا دیار دەبێت.`,
       },
-      { q: "ئەکاونت بە چی دەژمێردرێت؟", a: "یەک پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو یەک ئەکاونتە. پلان بۆ هەر ئەکاونتێک دەکڕدرێت و بڵاوکردنەوە بۆ تیکتۆک و یوتیوبیشی بۆ دەگرێتەوە." },
+      { q: "باڵانسی AI چییە؟", a: `بەهای ئەو کارانەی AI ە کە بۆت دەکرێن. بنەڕەت مانگانە ${kuUsd(price(f, "BASIC", "aiUsd"))}ی تێدایە، پرۆ ${kuUsd(price(f, "PRO", "aiUsd"))} و ماکس ${kuUsd(price(f, "MAX", "aiUsd"))}. بەخۆڕایی یەک جار باڵانسی دەستپێکی ${kuUsd(f.plans[0].starterUsd)}ی هەیە.` },
+      { q: "کاتێک باڵانسەکە تەواو دەبێت چی ڕوودەدات؟", a: `باڵانسی زیادکراوت دوای ئەوە بەکاردێت. ئەگەر نەمابوو، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس ڕادەوەستن. وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.` },
+      { q: "زیادکردنی باڵانس بە چەندە؟", a: `پاکێجەکان ${kuList(f.topups.map((t) => kuUsd(t.usd)))}ن. باڵانسەکە هەرگیز بەسەر ناچێت، و AI ی لەسەری بەکاردێت بە نرخی خۆی زائید ${numberIn("ku", f.marginPct)} لەسەد دەژمێردرێت.` },
+      { q: "MCP بە چەندە؟", a: `بەخۆڕایی ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} کاری نووسین لە مانگێکدا ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە. MCP بێ سنوور مانگانە ${kuUsd(f.mcp[1].price)}ە، و پرۆ و ماکس لەخۆی دەگرن.` },
       { q: "چۆن پارە دەدەم؟", a: "نرخەکان بە دۆلارن و هەمان بڕ بە دیناری عێراقی لە ڕێگای Wayl دەدەیت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
-      { q: "ئەگەر نوێی نەکەمەوە چی ڕوودەدات؟", a: "ئەکاونتەکە دەگەڕێتەوە بۆ پلانی بەخۆڕایی: وەڵامی خۆکار لەسەر نوێترین ٣ پۆست و تا ١٠٠ وەڵام لە ڕۆژێکدا." },
+      { q: "ئەگەر نوێی نەکەمەوە چی ڕوودەدات؟", a: "شوێنی کارەکەت دەگەڕێتەوە بۆ پلانی بەخۆڕایی. باڵانسی زیادکراوت دەمێنێتەوە." },
     ],
     payTitle: "پارەدان لە عێراق",
     payBody: "نرخەکان بە دۆلارن و پارەدان بە دیناری عێراقییە (بڕە وردەکەی لە کاتی پارەداندا دیار دەبێت) لە ڕێگای Wayl، کە FIB، زەین کاش، کی کارد، فاست پەی و کارت وەردەگرێت. بۆ دەستپێکردن لەسەر پلانی بەخۆڕایی هیچ پارەیەک نادرێت.",
@@ -355,52 +398,65 @@ const ar: Chrome = {
     contact: "راسل hello@gituas.com، أو اكتب إلى الدعم على واتساب على الرقم +964 771 010 6009 بالكردية أو العربية أو الإنجليزية.",
   },
   pricing: {
-    metaTitle: "أسعار Gituas: الخطط المجانية والتاجر والاحترافية",
-    metaDescription: "Gituas مجاني في الخطة المجانية، و١٠ دولارات شهرياً لخطة التاجر و١٦ دولاراً للاحترافية لكل حساب. الدفع بالدينار عبر FIB وزين كاش وكي كارد وفاست باي أو البطاقة.",
+    metaTitle: "أسعار Gituas: خطط الذكاء الاصطناعي وشحن الرصيد وMCP",
+    metaDescription: (f) => `يبدأ Gituas مجاناً. الأساسية ${arUsd(price(f, "BASIC"))} شهرياً والاحترافية ${arUsd(price(f, "PRO"))} وماكس ${arUsd(price(f, "MAX"))}. الدفع بالدينار عبر FIB وزين كاش وكي كارد وفاست باي أو البطاقة.`,
     title: "أسعار Gituas",
-    intro:
-      "Gituas، مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق، يكلّف ٠ دولار في الخطة المجانية، و١٠ دولارات شهرياً في خطة التاجر، و١٦ دولاراً شهرياً في الاحترافية، لكل حساب، ويُدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق عند الدفع. الحساب هو صفحة فيسبوك أو حساب إنستغرام مربوط واحد. والخطة المجانية بلا مدة محددة.",
-    perMonth: "لكل حساب شهرياً",
+    intro: (f) =>
+      `Gituas، مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق، له أربع خطط. المجانية فيها رصيد ابتدائي لمرة واحدة قدره ${arUsd(f.plans[0].starterUsd)} وبلا مدة محددة. الأساسية ${arUsd(price(f, "BASIC"))} شهرياً والاحترافية ${arUsd(price(f, "PRO"))} وماكس ${arUsd(price(f, "MAX"))}، وكل منها تشمل رصيداً شهرياً للذكاء الاصطناعي. وعندما ينفد يبدأ رصيد الشحن لديك. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة. الدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق عند الدفع.`,
+    perMonth: "شهرياً",
     free: "مجاني",
-    forShop: "لكل حساب",
+    usd: arUsd,
     compare: "قارن الخطط",
     checked: (d) => `روجعت الأسعار والحدود بتاريخ ${d}.`,
     rows: {
       price: "السعر",
-      posts: "الردود التلقائية على",
-      allPosts: "كل المنشورات",
-      replies: "الردود التلقائية يومياً، حتى",
-      ai: "ردود مكتوبة بالذكاء الاصطناعي شهرياً، حتى",
-      voice: "رسائل صوتية للمشترين تُقرأ يومياً، حتى",
-      boost: "تحليلات الترويج يومياً، حتى",
-      video: "إعلانات فيديو بالذكاء الاصطناعي شهرياً، حتى",
-      pictures: "صور بالذكاء الاصطناعي شهرياً، حتى",
-      accounts: "الحسابات التي يمكن ربطها لكل منصة",
+      ai: "رصيد الذكاء الاصطناعي",
       model: "نموذج الذكاء الاصطناعي",
+      accounts: "الحسابات التي يمكن ربطها لكل منصة",
+      mcp: "MCP (تطبيق الذكاء الاصطناعي الخاص بك)",
+      perMonthCredit: (u) => `${u} شهرياً`,
+      starterOnce: (u) => `${u} مرة واحدة كرصيد ابتدائي`,
       fast: "النموذج القياسي",
-      opus: "أقوى نموذج (Claude Opus) ضمن حصة شهرية",
-      none: "غير مشمول",
+      opus: (u) => `النموذج القياسي، وClaude Opus حتى ${u} من الرصيد الشهري`,
+      mcpFree: (n) => `مجاني: ${numberIn("ar", n)} إجراء كتابة شهرياً`,
+      mcpUnlimited: "بلا حدود، مشمول",
     },
-    units: { perDay: "يومياً", perMonth: "شهرياً", newest: (n) => (n <= 10 ? `أحدث ${n} منشورات` : `أحدث ${n} منشوراً`), ads: "فيديو", pics: "صورة" },
     plans: {
-      FREE: { name: "المجانية", blurb: "جرّب الردود التلقائية على أحدث منشوراتك." },
-      MERCHANT: { name: "التاجر", blurb: "ردود على ٢٥ منشوراً، ورسائل صوتية، وفيديو وصور بالذكاء الاصطناعي." },
-      PRO: { name: "الاحترافية", blurb: "ردود على كل المنشورات، ومساحة أكبر للفيديو والصور." },
-      MAX: { name: "ماكس", blurb: "أكبر مساحة وأقوى نموذج ذكاء اصطناعي للردود والنصوص." },
+      FREE: { name: "المجانية", blurb: (r) => `رصيد ابتدائي لمرة واحدة قدره ${arUsd(r.starterUsd)} لتجربة الذكاء الاصطناعي. بلا مدة محددة.` },
+      BASIC: { name: "الأساسية", blurb: (r) => `${arUsd(r.aiUsd)} رصيداً للذكاء الاصطناعي كل شهر.` },
+      PRO: { name: "الاحترافية", blurb: (r) => `${arUsd(r.aiUsd)} رصيداً شهرياً${r.opusUsd > 0 ? "، وجزء منه لـ Claude Opus" : ""}، وحسابات أكثر، وMCP بلا حدود.` },
+      MAX: { name: "ماكس", blurb: (r) => `${arUsd(r.aiUsd)} رصيداً شهرياً${r.opusUsd > 0 ? "، وجزء أكبر منه لـ Claude Opus" : ""}، وأكبر عدد من الحسابات، وMCP بلا حدود.` },
     },
-    notes: [
-      "الردود التلقائية هي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجاتك وقوالبك وقواعدك؛ والرقم اليومي هو سقفها. أما الردود المكتوبة بالذكاء الاصطناعي فهي التي يؤلفها بكلماتك أنت، وتُحتسب منفصلة كل شهر.",
-      "تتشارك ميزات الذكاء الاصطناعي في مساحة العمل رصيداً شهرياً واحداً، ويضيف كل حساب مدفوع حصة خطته. الأرقام أعلاه سقوف: عندما ينفد الرصيد تتوقف ميزات الذكاء الاصطناعي حتى الشهر القادم بينما تواصل الردود الثابتة والقواعد الإجابة.",
-      "تُشترى الخطط لكل حساب. وعدد الحسابات التي يمكن ربطها هو لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب) ويتبع أفضل خطة في مساحة العمل.",
+    mcp: {
+      title: "MCP: اربط تطبيق الذكاء الاصطناعي الخاص بك",
+      intro: (f) => `يتيح MCP لـ Claude أو ChatGPT أو أي تطبيق ذكاء اصطناعي آخر العمل مع حسابات Gituas الخاصة بك. وهو خطة منفصلة عن خطط الذكاء الاصطناعي. المجانية تسمح بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} إجراء كتابة شهرياً؛ وقراءة بياناتك مجانية ولا تُحتسب. وخطة بلا حدود لا سقف شهرياً لها، والاحترافية وماكس تشملانها.`,
+      plans: {
+        FREE: { name: "MCP مجاني", blurb: (r) => `${numberIn("ar", r.writesPerMonth ?? 0)} إجراء كتابة شهرياً: منشورات ومنشورات مجدولة وردود ورسائل. القراءة مجانية.` },
+        UNLIMITED: { name: "MCP بلا حدود", blurb: () => "لا سقف شهرياً لإجراءات الكتابة. مشمولة في الاحترافية وماكس." },
+      },
+    },
+    topup: {
+      title: "اشحن رصيد الذكاء الاصطناعي",
+      intro: (f) => `باقات الشحن ${arList(f.topups.map((t) => arUsd(t.usd)))} لا تنتهي صلاحيتها. يُستخدم الرصيد بعد نفاد الرصيد الشهري للخطة فقط، ويُحتسب الذكاء الاصطناعي المستهلك منه بتكلفته مضافاً إليها ${numberIn("ar", f.marginPct)} بالمئة.`,
+      pack: (u) => `رصيد ${u}`,
+    },
+    notes: (f) => [
+      `رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن. وعندما ينفدان تتوقف ميزات الذكاء الاصطناعي حتى الشهر القادم أو حتى تشحن، بينما تواصل الردود الثابتة والقواعد الإجابة.`,
+      `يُستخدم Claude Opus للجزء المبيّن لكل خطة فقط، وما دام مفعّلاً. وبقية أعمال الذكاء الاصطناعي تستخدم النموذج القياسي.`,
+      `تُحتسب الحسابات لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب). المجانية والأساسية تسمحان بـ ${numberIn("ar", f.plans[0].accounts)} والاحترافية بـ ${numberIn("ar", price(f, "PRO", "accounts"))} وماكس بـ ${numberIn("ar", price(f, "MAX", "accounts"))}.`,
+      `يحتسب MCP الإجراءات التي تكتب فقط. وتبقى حدود الأمان اليومية مفعّلة للجميع.`,
     ],
-    faq: (maxOpen) => [
+    faq: (f) => [
       {
         q: "كم تبلغ تكلفة Gituas؟",
-        a: `الخطة المجانية بلا مقابل وبلا مدة محددة. خطة التاجر ١٠ دولارات شهرياً والاحترافية ١٦ دولاراً شهرياً لكل حساب.${maxOpen ? " وخطة ماكس ٣٩ دولاراً شهرياً." : ""} وتدفعه بالدينار العراقي، ويظهر المبلغ الدقيق عند الدفع.`,
+        a: `الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية ${arUsd(price(f, "BASIC"))} شهرياً والاحترافية ${arUsd(price(f, "PRO"))} وماكس ${arUsd(price(f, "MAX"))}. أما MCP بلا حدود فبسعر ${arUsd(f.mcp[1].price)} شهرياً وهو مشمول في الاحترافية وماكس. وتدفع بالدينار العراقي، ويظهر المبلغ الدقيق عند الدفع.`,
       },
-      { q: "ما الذي يُعدّ حساباً؟", a: "صفحة فيسبوك أو حساب إنستغرام مربوط واحد يُعدّ حساباً واحداً. تُشترى الخطة لكل حساب وتشمل النشر على تيك توك ويوتيوب له." },
+      { q: "ما رصيد الذكاء الاصطناعي؟", a: `هو قيمة أعمال الذكاء الاصطناعي التي تُنجز لك. الأساسية تشمل ${arUsd(price(f, "BASIC", "aiUsd"))} شهرياً والاحترافية ${arUsd(price(f, "PRO", "aiUsd"))} وماكس ${arUsd(price(f, "MAX", "aiUsd"))}. وللخطة المجانية رصيد ابتدائي لمرة واحدة قدره ${arUsd(f.plans[0].starterUsd)}.` },
+      { q: "ماذا يحدث عندما ينفد الرصيد؟", a: `يُستخدم رصيد الشحن بعده. وإن لم يبق شيء تتوقف ميزات الذكاء الاصطناعي حتى الشهر القادم أو حتى تشحن. وتواصل الردود الثابتة والقواعد الإجابة.` },
+      { q: "كم يكلّف شحن الرصيد؟", a: `الباقات ${arList(f.topups.map((t) => arUsd(t.usd)))}. الرصيد لا تنتهي صلاحيته، ويُحتسب الذكاء الاصطناعي المستهلك منه بتكلفته مضافاً إليها ${numberIn("ar", f.marginPct)} بالمئة.` },
+      { q: "كم يكلّف MCP؟", a: `المجانية تسمح بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} إجراء كتابة شهرياً، والقراءة مجانية. أما MCP بلا حدود فبسعر ${arUsd(f.mcp[1].price)} شهرياً، والاحترافية وماكس تشملانه.` },
       { q: "كيف أدفع؟", a: "الأسعار بالدولار وتدفع المبلغ نفسه بالدينار العراقي عبر Wayl: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. كل خطة مدفوعة تدوم ٣٠ يوماً." },
-      { q: "ماذا يحدث إن لم أجدّد؟", a: "يعود الحساب إلى الخطة المجانية: ردود تلقائية على أحدث ٣ منشورات وحتى ١٠٠ رد يومياً." },
+      { q: "ماذا يحدث إن لم أجدّد؟", a: "تعود مساحة العمل إلى الخطة المجانية. ويبقى رصيد الشحن لديك." },
     ],
     payTitle: "الدفع في العراق",
     payBody: "الأسعار بالدولار والدفع بالدينار العراقي (يظهر المبلغ الدقيق عند الدفع) عبر Wayl الذي يقبل FIB وزين كاش وكي كارد وفاست باي والبطاقات. لا شيء يُدفع للبدء بالخطة المجانية.",

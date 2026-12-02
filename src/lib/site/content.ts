@@ -9,17 +9,26 @@ import g5 from "./content/guides/kurdish-voice-notes-and-orders.json";
 import g6 from "./content/guides/ai-replies-without-inventing-prices.json";
 import landingJson from "./content/landing.json";
 import type { SiteLang } from "./langs";
+import { fillFacts } from "./pricing";
 import type { Guide, Landing } from "./types";
 
 const landing = landingJson as unknown as Record<SiteLang, Landing>;
 const guides = [g1, g2, g3, g4, g5, g6] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
 
 /** The date the content was last reviewed (ISO), shown on guides and given to search engines. */
-export const CONTENT_UPDATED = "2026-10-14";
+export const CONTENT_UPDATED = "2026-12-03";
 /** The date the first version went live (kept when the content is reviewed again). */
 export const CONTENT_PUBLISHED = "2026-10-14";
 
-export const landingFor = (lang: SiteLang): Landing => landing[lang];
+// The landing copy carries {tokens} for every price and limit (see fillFacts), filled once per language from the product's own constants.
+const fillDeep = <T,>(v: T, lang: SiteLang): T => {
+  if (typeof v === "string") return fillFacts(v, lang) as T;
+  if (Array.isArray(v)) return v.map((x) => fillDeep(x, lang)) as T;
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fillDeep(x, lang)])) as T;
+  return v;
+};
+const filled: Partial<Record<SiteLang, Landing>> = {};
+export const landingFor = (lang: SiteLang): Landing => (filled[lang] ??= fillDeep(landing[lang], lang));
 
 export const guideSlugs = (): string[] => guides.map((g) => g.slug);
 

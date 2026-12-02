@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { CHROME } from "./chrome";
 import { CONTENT_PUBLISHED, CONTENT_UPDATED } from "./content";
 import { DOC_LANG, HREFLANG, OG_LOCALE, SITE_LANGS, SITE_ORIGIN, siteUrl, type SitePath, type SiteLang } from "./langs";
-import type { PlanRow } from "./pricing";
+import type { PricingFacts } from "./pricing";
 import type { Guide, Landing, Qa } from "./types";
 
 export const SITE_NAME = "Gituas";
@@ -84,7 +84,18 @@ export const website = (): Json => ({
   inLanguage: SITE_LANGS.map((l) => DOC_LANG[l]),
 });
 
-export function softwareApplication(lang: SiteLang, landing: Landing, plans: PlanRow[]): Json {
+const offer = (lang: SiteLang, name: string, description: string, price: number): Json => ({
+  "@type": "Offer",
+  name,
+  description,
+  price: String(price),
+  priceCurrency: "USD",
+  priceSpecification: { "@type": "UnitPriceSpecification", price: String(price), priceCurrency: "USD", unitText: "workspace", ...(price > 0 ? { billingDuration: "P30D" } : {}) },
+  availability: "https://schema.org/InStock",
+  url: siteUrl(lang, "/pricing"),
+});
+
+export function softwareApplication(lang: SiteLang, landing: Landing, facts: PricingFacts): Json {
   return {
     "@type": "SoftwareApplication",
     "@id": `${SITE_ORIGIN}/#software`,
@@ -96,17 +107,11 @@ export function softwareApplication(lang: SiteLang, landing: Landing, plans: Pla
     inLanguage: SITE_LANGS.map((l) => DOC_LANG[l]),
     featureList: landing.features.map((f) => f.title),
     publisher: { "@id": `${SITE_ORIGIN}/#organization` },
-    offers: plans.map((p) => ({
-      "@type": "Offer",
-      name: CHROME[lang].pricing.plans[p.plan].name,
-      description: CHROME[lang].pricing.plans[p.plan].blurb,
-      price: String(p.price),
-      priceCurrency: "IQD",
-      // A paid plan lasts 30 days per shop; the Free plan has no time limit.
-      priceSpecification: { "@type": "UnitPriceSpecification", price: String(p.price), priceCurrency: "IQD", unitText: "account", ...(p.price > 0 ? { billingDuration: "P30D" } : {}) },
-      availability: "https://schema.org/InStock",
-      url: siteUrl(lang, "/pricing"),
-    })),
+    // Prices are in US dollars, as everywhere on the site; a paid plan lasts 30 days, the Free plan has no time limit.
+    offers: [
+      ...facts.plans.map((p) => offer(lang, CHROME[lang].pricing.plans[p.plan].name, CHROME[lang].pricing.plans[p.plan].blurb(p), p.price)),
+      ...facts.mcp.filter((m) => m.price > 0).map((m) => offer(lang, CHROME[lang].pricing.mcp.plans[m.plan].name, CHROME[lang].pricing.mcp.plans[m.plan].blurb(m), m.price)),
+    ],
   };
 }
 

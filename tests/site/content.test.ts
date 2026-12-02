@@ -78,7 +78,8 @@ describe("website content", () => {
   it("makes no claims the product cannot back", () => {
     const banned = /\b(best|number one|#1|world.?class|revolutionary|game.?chang|guarantee[sd]?|unlimited|100%|risk.?free|testimonial|award|thousands of (shops|customers|users)|first (in|ever)|only (tool|app|platform))\b/i;
     for (const { where, lang, text } of everything.filter((e) => e.lang === "en")) {
-      expect(affirmed(text), where).not.toMatch(banned);
+      // "MCP Unlimited" is the name of a plan (a monthly cap that does not exist), not a claim about the product.
+      expect(affirmed(text).replace(/MCP Unlimited/g, ""), where).not.toMatch(banned);
     }
   });
 

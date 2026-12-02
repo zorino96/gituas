@@ -84,7 +84,7 @@
    },
    {
     "title": "Owners of several accounts",
-    "body": "Per platform (Facebook, Instagram, TikTok, YouTube), a workspace can connect up to 2 accounts on Free, 5 on Merchant, 15 on Pro and 30 on Max, set by the highest plan in the workspace. Plans are still bought per connected account."
+    "body": "Per platform (Facebook, Instagram, TikTok, YouTube), a workspace can connect up to {cap:FREE} accounts on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max, set by the plan the workspace holds."
    }
   ],
   "market": {
@@ -96,9 +96,9 @@
    ]
   },
   "pricing": {
-   "title": "Gituas pricing: free, then from $10 a month per account",
-   "intro": "The Free plan costs $0 and has no time limit. Paid plans are priced per connected account per month (30 days) in US dollars: Merchant $10, Pro $16 and Max $39. You pay in Iraqi dinar through Wayl, and the exact dinar amount is shown at checkout. One connected Facebook Page or Instagram account is one account on a plan.",
-   "note": "Free covers the newest 3 posts and up to 100 automatic replies a day, with no AI video ads, no AI pictures and no voice-note reading. Merchant covers the newest 25 posts, up to 16 AI video ads and up to 6 AI pictures a month. Pro covers all posts, up to 24 AI video ads and up to 12 AI pictures a month. Max adds more room and the strongest AI model, Claude Opus, used within a monthly share of the allowance and then the fast model. Automatic replies are the answers Gituas sends by itself from your product data, templates and rules, with a daily cap by plan. AI-written replies are the ones the AI composes in your own words and are counted separately: up to 10 a month on Free, 400 on Merchant, 800 on Pro and 1,500 on Max. The AI features of a workspace share one monthly AI allowance, so these counts are ceilings: when the allowance is used up, AI features pause until next month while fixed replies and rules keep answering. A paid plan that is not renewed falls back to Free."
+   "title": "Gituas pricing: start free, then from ${usd:BASIC} a month",
+   "intro": "The Free plan has no time limit and includes a one-time starter credit of ${starter}. Basic costs ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, and each one includes a monthly AI credit of ${ai:BASIC}, ${ai:PRO} and ${ai:MAX}. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. MCP, for your own AI app, is separate: Free allows {mcpFree} write actions a month and MCP Unlimited costs ${usd:MCP} a month. You pay in Iraqi dinar through Wayl, and the exact dinar amount is shown at checkout.",
+   "note": "The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The plan's monthly credit is spent first, then your top-up balance, and AI paid from the top-up balance is charged at its cost plus {margin} percent. When both are spent, AI features pause until next month or until you top up, while fixed replies and rules keep answering. Claude Opus is used only for the part of a plan that includes it, and only while it is switched on. A paid plan that is not renewed falls back to Free. Accounts per platform: {cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
   },
   "faq": [
    {
@@ -111,7 +111,7 @@
    },
    {
     "q": "How much does Gituas cost?",
-    "a": "Free is $0 with no time limit. Merchant is $10, Pro $16 and Max $39, per connected account per month. Pay in IQD through Wayl with FIB, ZainCash, QiCard, FastPay or card; the exact dinar amount is shown at checkout."
+    "a": "Free costs nothing and has no time limit. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, each with a monthly AI credit included. MCP Unlimited is ${usd:MCP} a month and is included in Pro and Max. Pay in IQD through Wayl with FIB, ZainCash, QiCard, FastPay or card; the exact dinar amount is shown at checkout."
    },
    {
     "q": "What if Gituas cannot understand a message?",
@@ -131,7 +131,7 @@
    },
    {
     "q": "Can Gituas make video ads?",
-    "a": "Yes, on paid plans: up to 16 a month on Merchant, up to 24 on Pro and up to 30 on Max. The Free plan has none. These are ceilings that share the workspace's monthly AI allowance."
+    "a": "Yes. A short vertical video ad is made from your product photos and logo, with an AI-written script and a Kurdish voice. What you can make depends on your workspace's plan, and the limits are shown in the app."
    },
    {
     "q": "Does Gituas follow Meta's messaging rules?",
@@ -240,7 +240,7 @@
    },
    {
     "title": "خاوەنی چەند ئەکاونتێک",
-    "body": "بۆ هەر پلاتفۆڕمێک (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب) شوێنی کار دەتوانێت لە پلانی بەخۆڕایی ٢ ئەکاونت ببەستێتەوە، لە بازرگان ٥، لە پرۆ ١٥ و لە ماکس ٣٠، بەپێی بەرزترین پلانی ناو شوێنی کارەکە. پلانەکان هێشتا بۆ هەر ئەکاونتێک جیا دەکڕدرێن."
+    "body": "بۆ هەر پلاتفۆڕمێک (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب) شوێنی کار دەتوانێت لە پلانی بەخۆڕایی و بنەڕەت {cap:FREE} ئەکاونت ببەستێتەوە، لە پرۆ {cap:PRO} و لە ماکس {cap:MAX}، بەپێی ئەو پلانەی شوێنی کارەکە هەیەتی."
    }
   ],
   "market": {
@@ -252,9 +252,9 @@
    ]
   },
   "pricing": {
-   "title": "نرخی گیتواس: بەخۆڕایی، پاشان لە ١٠ دۆلار بۆ هەر ئەکاونتێک مانگانە",
-   "intro": "پلانی بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. پلانە پارەدارەکان بۆ هەر ئەکاونتێک، مانگانە (٣٠ ڕۆژ) بە دۆلاری ئەمریکی نرخیان دیاریکراوە: بازرگان ١٠ دۆلار، پرۆ ١٦ دۆلار و ماکس ٣٩ دۆلار. پارەدان بە دینارە لە ڕێگەی Wayl، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت. ئەکاونت واتە یەک پەیجی فەیسبووکی بەستراو یان یەک ئەکاونتی ئینستاگرامی بەستراو.",
-   "note": "پلانی بەخۆڕایی نوێترین ٣ پۆست و تا ١٠٠ وەڵامی خۆکار لە ڕۆژێکدا دەگرێتەوە، و ڤیدیۆی ڕیکلام، وێنەی ڕیکلام و خوێندنەوەی نامەی دەنگی تێدا نییە. بازرگان نوێترین ٢٥ پۆست، تا ١٦ ڤیدیۆی ڕیکلام و تا ٦ وێنەی ڕیکلام لە مانگێکدا دەگرێتەوە. پرۆ هەموو پۆستەکان، تا ٢٤ ڤیدیۆی ڕیکلام و تا ١٢ وێنەی ڕیکلام لە مانگێکدا دەگرێتەوە. ماکس سنووری فراوانتر و بەهێزترین مۆدێلی زیرەکیی دەستکرد (Claude Opus) هەیە، کە لە چوارچێوەی بەشێکی بڕی مانگانەی زیرەکیی دەستکردەکەدا بەکاردێت و دوای ئەوە مۆدێلی خێرا. وەڵامی خۆکار ئەو وەڵامانەیە کە گیتواس خۆی لە زانیاری بەرهەم و قاڵب و ڕێساکانتەوە دەینێرێت، بە سنووری ڕۆژانە بەپێی پلان. وەڵامی بە AI نووسراو ئەو وەڵامانەیە کە زیرەکیی دەستکرد بە وشەکانی خۆت دەیاننووسێت و بە جیا دەژمێردرێن: تا ١٠ لە مانگێکدا لە بەخۆڕایی، ٤٠٠ لە بازرگان، ٨٠٠ لە پرۆ و ١٬٥٠٠ لە ماکس. تایبەتمەندییەکانی زیرەکیی دەستکردی یەک شوێنی کار یەک بڕی مانگانەی زیرەکیی دەستکرد هاوبەش دەکەن، بۆیە ئەم ژمارانە سنوورن: کاتێک بەکارهات، تایبەتمەندییەکانی زیرەکیی دەستکرد هەتا مانگی داهاتوو دەوەستن و وەڵامە نەگۆڕەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە. ئەگەر پلانێکی پارەدار نوێ نەکرێتەوە، دەگەڕێتەوە بۆ بەخۆڕایی."
+   "title": "نرخی گیتواس: بەخۆڕایی دەست پێبکە، پاشان مانگانە لە {usd:BASIC} دۆلار",
+   "intro": "پلانی بەخۆڕایی سنووری کاتی نییە و یەک جار باڵانسی دەستپێکی {starter} دۆلاری تێدایە. بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلارە، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە: {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار. پاکێجی زیادکردنی باڵانس لە {topup:MIN} بۆ {topup:MAX} دۆلار هەرگیز بەسەر ناچێت. MCP، بۆ ئەپی AI ی خۆت، جیایە: بەخۆڕایی {mcpFree} کاری نووسین لە مانگێکدا ڕێگە پێدراوە و بێ سنوور مانگانە {usd:MCP} دۆلارە. پارەدان بە دینارە لە ڕێگەی Wayl، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت.",
+   "note": "باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. سەرەتا باڵانسی مانگانەی پلانەکە بەکاردێت، پاشان باڵانسی زیادکراو، و AI ی لە باڵانسی زیادکراو بەکاردێت بە نرخی خۆی زائید {margin} لەسەد دەژمێردرێت. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI هەتا مانگی داهاتوو یان هەتا زیادکردنی باڵانس دەوەستن و وەڵامە نەگۆڕەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە. Claude Opus تەنها بۆ ئەو بەشەی پلانەکە بەکاردێت کە تێیدایە، و تەنها کاتێک کراوەیە. ئەگەر پلانێکی پارەدار نوێ نەکرێتەوە، دەگەڕێتەوە بۆ بەخۆڕایی. ئەکاونت بۆ هەر پلاتفۆڕمێک: {cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
   },
   "faq": [
    {
@@ -267,7 +267,7 @@
    },
    {
     "q": "گیتواس بە چەندە؟",
-    "a": "بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. بازرگان ١٠ دۆلار، پرۆ ١٦ دۆلار و ماکس ٣٩ دۆلارە، بۆ هەر ئەکاونتێک مانگانە. پارەدان بە دینارە لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت."
+    "a": "بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلارە، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. MCP بێ سنوور مانگانە {usd:MCP} دۆلارە و لە پرۆ و ماکسدا تێدایە. پارەدان بە دینارە لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت."
    },
    {
     "q": "ئەگەر گیتواس لە نامەیەک تێنەگات چی دەکات؟",
@@ -287,7 +287,7 @@
    },
    {
     "q": "ئایا گیتواس دەتوانێت ڤیدیۆی ڕیکلام دروست بکات؟",
-    "a": "بەڵێ، لە پلانە پارەدارەکاندا: لە بازرگان تا ١٦ لە مانگێکدا، لە پرۆ تا ٢٤ و لە ماکس تا ٣٠. پلانی بەخۆڕایی ڤیدیۆی ڕیکلامی تێدا نییە. ئەم ژمارانە سنوورن و لەگەڵ بڕی مانگانەی زیرەکیی دەستکردی شوێنی کارەکەتدا هاوبەشن."
+    "a": "بەڵێ. ڤیدیۆیەکی ڕیکلامی کورتی ستوونی لە وێنەکانی بەرهەم و لۆگۆکەتەوە دروست دەکرێت، بە سکریپتی نووسراوی AI و دەنگی کوردی. ئەوەی دەتوانیت دروستی بکەیت بەپێی پلانی شوێنی کارەکەتە، و سنوورەکان لە ئەپەکەدا پیشان دەدرێن."
    },
    {
     "q": "ئایا گیتواس ڕێساکانی نامەناردنی میتا جێبەجێ دەکات؟",
@@ -396,7 +396,7 @@
    },
    {
     "title": "أصحاب حسابات متعددة",
-    "body": "لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب) تربط مساحة العمل حتى حسابين في الخطة المجانية، و٥ حسابات في خطة التاجر، و١٥ حساباً في الخطة الاحترافية، و٣٠ حساباً في خطة ماكس، بحسب أعلى خطة لدى مساحة العمل. وتبقى الخطط تُشترى لكل حساب."
+    "body": "لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب) تربط مساحة العمل حتى {cap:FREE} حساب في الخطة المجانية والأساسية، وحتى {cap:PRO} في الاحترافية، وحتى {cap:MAX} في ماكس، بحسب الخطة التي تملكها مساحة العمل."
    }
   ],
   "market": {
@@ -408,9 +408,9 @@
    ]
   },
   "pricing": {
-   "title": "أسعار Gituas: مجاني، ثم من ١٠ دولارات لكل حساب شهرياً",
-   "intro": "تكلفة الخطة المجانية ٠ دولار وليس لها حد زمني. الخطط المدفوعة تُسعَّر لكل حساب شهرياً (٣٠ يوماً) بالدولار الأمريكي: التاجر بسعر ١٠ دولارات، والاحترافية بسعر ١٦ دولاراً، وماكس بسعر ٣٩ دولاراً. الدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق بالدينار عند الدفع. الحساب هو صفحة فيسبوك واحدة مرتبطة أو حساب إنستغرام واحد مرتبط.",
-   "note": "تشمل الخطة المجانية أحدث ٣ منشورات وحتى ١٠٠ ردّ تلقائي في اليوم، ولا تشمل إعلانات الفيديو ولا الصور الإعلانية ولا قراءة الرسائل الصوتية. تشمل خطة التاجر أحدث ٢٥ منشوراً وحتى ١٦ إعلان فيديو وحتى ٦ صور إعلانية في الشهر. تشمل الخطة الاحترافية كل المنشورات وحتى ٢٤ إعلان فيديو وحتى ١٢ صورة إعلانية في الشهر. تضيف خطة ماكس مساحة أكبر وأقوى نموذج ذكاء اصطناعي (Claude Opus)، ويُستخدم ضمن جزء من الحصة الشهرية ثم يحلّ محله النموذج السريع. الردود التلقائية هي الإجابات التي يرسلها Gituas من تلقاء نفسه اعتماداً على بيانات منتجاتك وقوالبك وقواعدك، بحدّ يومي بحسب الخطة. أما الردود المكتوبة بالذكاء الاصطناعي فهي التي يصوغها الذكاء الاصطناعي بكلماتك، وتُحسب بشكل منفصل: حتى ١٠ في الشهر في الخطة المجانية، و٤٠٠ في التاجر، و٨٠٠ في الاحترافية، و١٬٥٠٠ في ماكس. وتتشارك ميزات الذكاء الاصطناعي في مساحة العمل حصة شهرية واحدة للذكاء الاصطناعي، لذلك فهذه الأعداد سقوف: عند استنفاد الحصة تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي بينما تستمر الردود الثابتة والقواعد في الإجابة. الخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
+   "title": "أسعار Gituas: ابدأ مجاناً، ثم من {usd:BASIC} دولار شهرياً",
+   "intro": "الخطة المجانية بلا مدة محددة وفيها رصيد ابتدائي لمرة واحدة قدره {starter} دولار. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي: {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار. وباقات شحن الرصيد من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. أما MCP، لتطبيق الذكاء الاصطناعي الخاص بك، فمنفصل: المجاني يسمح بـ {mcpFree} إجراء كتابة شهرياً، وبلا حدود بسعر {usd:MCP} دولار شهرياً. الدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق بالدينار عند الدفع.",
+   "note": "رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن، ويُحتسب الذكاء الاصطناعي المستهلك من رصيد الشحن بتكلفته مضافاً إليها {margin} بالمئة. وعندما ينفد الاثنان تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي أو حتى تشحن، بينما تستمر الردود الثابتة والقواعد في الإجابة. يُستخدم Claude Opus للجزء الذي تتضمنه الخطة فقط، وما دام مفعّلاً. الخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. الحسابات لكل منصة: {cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس."
   },
   "faq": [
    {
@@ -423,7 +423,7 @@
    },
    {
     "q": "كم تكلفة Gituas؟",
-    "a": "الخطة المجانية ٠ دولار وبلا مدة محددة. التاجر بسعر ١٠ دولارات والاحترافية بسعر ١٦ دولاراً وماكس بسعر ٣٩ دولاراً، لكل حساب شهرياً. الدفع بالدينار عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
+    "a": "الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي. وMCP بلا حدود بسعر {usd:MCP} دولار شهرياً ومشمول في الاحترافية وماكس. الدفع بالدينار عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
    },
    {
     "q": "ماذا لو لم يفهم Gituas رسالة؟",
@@ -443,7 +443,7 @@
    },
    {
     "q": "هل يستطيع Gituas إنتاج إعلانات فيديو؟",
-    "a": "نعم، في الخطط المدفوعة: حتى ١٦ في الشهر في خطة التاجر، وحتى ٢٤ في الخطة الاحترافية، وحتى ٣٠ في خطة ماكس. الخطة المجانية لا تتضمنها. هذه الأعداد سقوف تتشارك فيها مساحة العمل حصة شهرية واحدة للذكاء الاصطناعي."
+    "a": "نعم. يُنتَج إعلان فيديو عمودي قصير من صور منتجك وشعارك، بنص يكتبه الذكاء الاصطناعي وصوت كردي. ما يمكنك إنتاجه يعتمد على خطة مساحة العمل، وتظهر الحدود داخل التطبيق."
    },
    {
     "q": "هل يلتزم Gituas بقواعد المراسلة في Meta؟",

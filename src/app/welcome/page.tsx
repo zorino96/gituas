@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { getLang } from "@/lib/i18n";
 import { landingFor } from "@/lib/site/content";
 import { LANG_TO_SITE } from "@/lib/site/langs";
-import { planRows } from "@/lib/site/pricing";
+import { pricingFacts } from "@/lib/site/pricing";
 import { faqPage, graph, organization, pageMetadata, softwareApplication, website } from "@/lib/site/seo";
 import { LandingView } from "@/app/(site)/_components/views";
 import { SiteFrame } from "@/app/(site)/_components/site-frame";
@@ -35,11 +35,11 @@ export default async function WelcomePage() {
   if (await auth()) redirect("/app");
   const lang = await siteLang();
   const landing = landingFor(lang);
-  const plans = planRows();
+  const facts = pricingFacts();
   return (
     <SiteFrame lang={lang}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(organization(), website(), softwareApplication(lang, landing, plans), faqPage(landing.faq)) }} />
-      <LandingView lang={lang} landing={landing} plans={plans} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(organization(), website(), softwareApplication(lang, landing, facts), faqPage(landing.faq)) }} />
+      <LandingView lang={lang} landing={landing} facts={facts} />
     </SiteFrame>
   );
 }

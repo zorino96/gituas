@@ -4,28 +4,26 @@
 import { CHROME } from "./chrome";
 import { CONTENT_UPDATED, guidesFor, landingFor } from "./content";
 import { SITE_LANG_NAMES, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLang } from "./langs";
-import { planRows } from "./pricing";
+import { pricingFacts } from "./pricing";
 
 const usd = (n: number) => `${n} US dollars`;
 
-/** One line per plan with every number of the pricing table (they are ceilings: see the notes). */
+/** One line per AI plan, then the MCP plans and the top-up packs: every number comes from pricingFacts(). */
 function planLines(): string[] {
+  const f = pricingFacts();
   const p = CHROME.en.pricing;
-  return planRows().map((r) => {
+  const plans = f.plans.map((r) => {
     const parts = [
-      r.price === 0 ? "free, no time limit" : `${usd(r.price)} per connected account per month (paid in Iraqi dinar, converted at checkout)`,
-      r.posts === null ? "automatic replies on all posts" : `automatic replies on the newest ${r.posts} posts`,
-      `up to ${r.repliesPerDay.toLocaleString("en-US")} automatic replies a day`,
-      `up to ${r.aiRepliesPerMonth.toLocaleString("en-US")} AI-written replies a month`,
-      r.voiceNotesPerDay ? `up to ${r.voiceNotesPerDay} buyer voice notes read a day` : "no voice-note reading",
-      `up to ${r.boostPerDay} Boost ${r.boostPerDay === 1 ? "analysis" : "analyses"} a day`,
-      r.videosPerMonth ? `up to ${r.videosPerMonth} AI video ads a month` : "no AI video ads",
-      r.picturesPerMonth ? `up to ${r.picturesPerMonth} AI pictures a month` : "no AI pictures",
+      r.price === 0 ? `free, no time limit, with a one-time starter credit of ${usd(r.starterUsd)}` : `${usd(r.price)} per month (paid in Iraqi dinar, converted at checkout), including ${usd(r.aiUsd)} of AI credit every month`,
+      r.opusUsd > 0 ? `Claude Opus for up to ${usd(r.opusUsd)} of the monthly credit, the standard model for the rest` : "standard AI model",
       `up to ${r.accounts} connected accounts per platform`,
-      r.opus ? "strongest AI model (Claude Opus) within a monthly share" : "standard AI model",
+      r.mcpUnlimited ? "MCP Unlimited included" : `MCP Free (${f.mcp[0].writesPerMonth} write actions a month)`,
     ];
     return `- ${p.plans[r.plan].name}: ${parts.join("; ")}.`;
   });
+  const mcp = f.mcp.map((m) => `- ${p.mcp.plans[m.plan].name}: ${m.price === 0 ? "free" : `${usd(m.price)} per month`}. ${p.mcp.plans[m.plan].blurb(m)}`);
+  const top = f.topups.map((t) => `- Top-up pack: ${usd(t.usd)} of AI credit, never expires.`);
+  return [...plans, ``, `MCP plans:`, ...mcp, ``, `Top-ups (used after the monthly credit; AI used from them is charged at cost plus ${f.marginPct} percent):`, ...top];
 }
 
 const date = () => new Date(`${CONTENT_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -42,11 +40,11 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. One connected Facebook Page or Instagram account is one account on a plan; plans are priced per account per month in US dollars and paid in Iraqi dinar (IQD, converted at checkout) through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
+    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars and paid in Iraqi dinar (IQD, converted at checkout) through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     `- [Home](${siteUrl("en")}): ${l.metaDescription}`,
-    `- [Pricing](${siteUrl("en", "/pricing")}): ${c.pricing.metaDescription}`,
+    `- [Pricing](${siteUrl("en", "/pricing")}): ${c.pricing.metaDescription(pricingFacts())}`,
     `- [About and contact](${siteUrl("en", "/about")}): ${c.about.metaDescription}`,
     `- [Connect your AI app](${siteUrl("en", "/connect-ai")}): ${c.connectAi.metaDescription}`,
     `- [Guides](${siteUrl("en", "/guides")}): ${c.guides.intro}`,
@@ -54,7 +52,7 @@ export function llmsTxt(): string {
     `## Guides (English)`,
     ...guideLinks("en"),
     ``,
-    `## Plans (per connected account per month; the numbers are ceilings on one shared monthly AI allowance)`,
+    `## Plans (per workspace per month; each paid plan includes a monthly AI credit)`,
     ...planLines(),
     ``,
     ...(["ku", "ar"] as const).flatMap((x) => [
@@ -86,9 +84,9 @@ export function llmsFullTxt(): string {
   out.push(`### ${l.market.title}`, ``, ...l.market.paragraphs.flatMap((p) => [p, ``]));
   out.push(`### Frequently asked questions`, ``, ...l.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
 
-  out.push(`---`, ``, `## ${c.pricing.title}`, ``, `Source: ${siteUrl("en", "/pricing")}`, ``, c.pricing.intro, ``, c.pricing.checked(date()), ``, ...planLines(), ``);
-  out.push(...c.pricing.notes.flatMap((n) => [n, ``]));
-  out.push(`### Questions`, ``, ...c.pricing.faq(planRows().some((r) => r.plan === "MAX")).flatMap((f) => [`**${f.q}**`, f.a, ``]));
+  out.push(`---`, ``, `## ${c.pricing.title}`, ``, `Source: ${siteUrl("en", "/pricing")}`, ``, c.pricing.intro(pricingFacts()), ``, c.pricing.checked(date()), ``, ...planLines(), ``);
+  out.push(...c.pricing.notes(pricingFacts()).flatMap((n) => [n, ``]));
+  out.push(`### Questions`, ``, ...c.pricing.faq(pricingFacts()).flatMap((f) => [`**${f.q}**`, f.a, ``]));
 
   out.push(`---`, ``, `## ${c.about.title}`, ``, `Source: ${siteUrl("en", "/about")}`, ``, ...c.about.paragraphs.flatMap((p) => [p, ``]), c.about.contact, ``);
 

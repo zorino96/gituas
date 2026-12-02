@@ -108,7 +108,7 @@
 /* plans */
 .site-plans { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 22px 0 8px; }
 .site-plan { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
-.site-plan[data-plan="MERCHANT"] { border-color: rgba(227, 178, 60, 0.55); box-shadow: 0 0 0 1px rgba(227, 178, 60, 0.12) inset; }
+.site-plan[data-plan="PRO"] { border-color: rgba(227, 178, 60, 0.55); box-shadow: 0 0 0 1px rgba(227, 178, 60, 0.12) inset; }
 .site-plan h3 { margin-bottom: 4px; }
 .site-plan-price { margin: 0; font-size: 1.1rem; }
 .site-plan-price strong { font-size: 1.9rem; font-family: var(--display); color: var(--gold); }
