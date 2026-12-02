@@ -1473,6 +1473,20 @@ export const ckb = {
     cancel: "پاشگەزبوونەوە",
   },
 
+  /** The Gituas AI plans, top-up credit and the MCP plan. No prices here: the numbers come from src/lib/billing/prices.ts. */
+  aiPlan: {
+    title: "پلانی AI و باڵانس",
+    sub: "AI بۆ هەژمارەکانت: کرێدیتی مانگانە بەپێی پلانەکەت، پاشان باڵانسی زیادکراو.",
+    free: "ئەم پلانە بەخۆڕایی یە. تەنها یەک جار کرێدیتی دەستپێکردنی هەیە.",
+    allowance: (usd: string) => `مانگانە ${usd} کرێدیتی AI`,
+    creditsLeft: (usd: string) => `${usd} کرێدیت ماوە`,
+    topUp: "زیادکردنی باڵانس",
+    topUpHint: "باڵانسی زیادکراو بەسەر ناچێت. تەنها دوای تەواوبوونی کرێدیتی ئەم مانگە بەکاردێت.",
+    mcpLimitReached: (limit: number) => `سنووری مانگانەی ${limit} کردار تەواو بووە. هیچ شتێک نەنێردرا. بۆ کردارى زیاتر پلانەکەت بەرز بکەرەوە.`,
+    mcpLeft: (n: number) => `ئەم مانگە ${n} کردارت ماوە`,
+    mcpUnlimited: "بێ سنوور",
+  },
+
   billing: {
     title: "پلان و پارەدان",
     sub: "بە FIB، ZainCash، QiCard، FastPay یان کارت — لە ڕێگەی Wayl",

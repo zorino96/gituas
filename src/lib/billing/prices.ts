@@ -61,6 +61,11 @@ export const PLAN_LABEL: Record<string, string> = {
   STUDIO_10K: "باڵانسی ستۆدیۆ ١٠٬٠٠٠",
   STUDIO_25K: "باڵانسی ستۆدیۆ ٢٥٬٠٠٠",
   STUDIO_50K: "باڵانسی ستۆدیۆ ٥٠٬٠٠٠",
+  BASIC: "بنەڕەت",
+  CREDITS_5: "باڵانسی ٥ دۆلار",
+  CREDITS_10: "باڵانسی ١٠ دۆلار",
+  CREDITS_25: "باڵانسی ٢٥ دۆلار",
+  MCP_UNLIMITED: "MCP بێ سنوور",
 };
 
 /** The same names in Arabic, for the Arabic UI (they read after "باقة": "شراء باقة تاجر"). */
@@ -78,6 +83,11 @@ export const PLAN_LABEL_AR: Record<string, string> = {
   STUDIO_10K: "رصيد الاستوديو 10,000",
   STUDIO_25K: "رصيد الاستوديو 25,000",
   STUDIO_50K: "رصيد الاستوديو 50,000",
+  BASIC: "أساسية",
+  CREDITS_5: "رصيد 5 دولارات",
+  CREDITS_10: "رصيد 10 دولارات",
+  CREDITS_25: "رصيد 25 دولاراً",
+  MCP_UNLIMITED: "MCP بلا حدود",
 };
 
 /** A plan's display name in `lang`; an unknown plan code is shown as it is. */
@@ -96,6 +106,11 @@ export const PLAN_LABEL_EN: Record<string, string> = {
   STUDIO_10K: "Studio balance 10,000",
   STUDIO_25K: "Studio balance 25,000",
   STUDIO_50K: "Studio balance 50,000",
+  BASIC: "Basic",
+  CREDITS_5: "Credit $5",
+  CREDITS_10: "Credit $10",
+  CREDITS_25: "Credit $25",
+  MCP_UNLIMITED: "MCP Unlimited",
 };
 
 export function planLabel(plan: string, lang: "ckb" | "ar" | "en" = "ckb"): string {

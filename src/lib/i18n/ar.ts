@@ -1443,6 +1443,20 @@ export const ar: Dict = {
     cancel: "إلغاء",
   },
 
+  /** The Gituas AI plans, top-up credit and the MCP plan. No prices here: the numbers come from src/lib/billing/prices.ts. */
+  aiPlan: {
+    title: "خطة الذكاء الاصطناعي والرصيد",
+    sub: "الذكاء الاصطناعي لحساباتك: رصيد شهري حسب خطتك، ثم الرصيد المشحون.",
+    free: "هذه الخطة مجانية. لها رصيد بداية واحد فقط.",
+    allowance: (usd: string) => `${usd} من رصيد الذكاء الاصطناعي شهرياً`,
+    creditsLeft: (usd: string) => `متبقٍّ ${usd} من الرصيد`,
+    topUp: "شحن الرصيد",
+    topUpHint: "الرصيد المشحون لا ينتهي. يُستخدم بعد استنفاد رصيد هذا الشهر فقط.",
+    mcpLimitReached: (limit: number) => `انتهى الحد الشهري البالغ ${limit} إجراءً. لم يُرسل شيء. لمتابعة الإجراءات رقِّ خطتك.`,
+    mcpLeft: (n: number) => `تبقّى لك ${n} إجراء هذا الشهر`,
+    mcpUnlimited: "بلا حدود",
+  },
+
   billing: {
     title: "الباقة والدفع",
     sub: "عبر FIB وZainCash وQiCard وFastPay أو البطاقة — من خلال Wayl",

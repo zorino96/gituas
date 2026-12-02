@@ -1451,6 +1451,20 @@ export const en: Dict = {
     cancel: "Cancel",
   },
 
+  /** The Gituas AI plans, top-up credit and the MCP plan. No prices here: the numbers come from src/lib/billing/prices.ts. */
+  aiPlan: {
+    title: "AI plan and balance",
+    sub: "AI for your accounts: a monthly allowance for your plan, then your top-up balance.",
+    free: "This plan is free. It includes a one-time starter credit.",
+    allowance: (usd: string) => `${usd} of AI credit a month`,
+    creditsLeft: (usd: string) => `${usd} credit left`,
+    topUp: "Top up",
+    topUpHint: "Top-up credit never expires. It is used only after this month's allowance is spent.",
+    mcpLimitReached: (limit: number) => `You have used this month's ${limit} actions. Nothing was sent. Upgrade your plan for more.`,
+    mcpLeft: (n: number) => `${n} actions left this month`,
+    mcpUnlimited: "Unlimited",
+  },
+
   billing: {
     title: "Plan & billing",
     sub: "With FIB, ZainCash, QiCard, FastPay or card — through Wayl",
