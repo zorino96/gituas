@@ -57,6 +57,22 @@ export const mcpEn: typeof mcpCkb = {
     invalid: "This link is not valid.",
   },
 
+  link: {
+    connectTitle: (platform: string) => `Connect ${platform} to this shop`,
+    connectHint: "You go to the platform to give permission, then return to your AI app.",
+    continue: "Continue",
+    uploadImage: "Upload a picture",
+    uploadVideo: "Upload a video",
+    pickImage: "Choose or take a photo",
+    pickVideo: "Choose or record a video",
+    uploading: (pct: number) => `Uploading ${pct}%`,
+    uploadFailed: "The upload failed. Try again.",
+    again: "Try again",
+    copy: "Copy",
+    connectFailed: "Connecting failed. Ask your AI app for a new link.",
+    copied: "Copied",
+  },
+
   settings: {
     connectedApps: "Connected AI apps",
     connectedHint: "AI apps that can act on this shop's accounts. Disconnect any you no longer use.",

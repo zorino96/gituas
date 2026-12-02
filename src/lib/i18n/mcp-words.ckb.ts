@@ -61,6 +61,22 @@ export const mcpCkb = {
     invalid: "ئەم بەستەرە دروست نییە.",
   },
 
+  link: {
+    connectTitle: (platform: string) => `${platform} بەستەوە بە ئەم فرۆشگایە`,
+    connectHint: "دەچیتە ناو پلاتفۆرمەکە و ڕێگە دەدەیت. پاشان دەگەڕێیتەوە بۆ ئەپی AI.",
+    continue: "بەردەوام بە",
+    uploadImage: "وێنەیەک بار بکە",
+    uploadVideo: "ڤیدیۆیەک بار بکە",
+    pickImage: "وێنە هەڵبژێرە یان بیگرە",
+    pickVideo: "ڤیدیۆ هەڵبژێرە یان تۆماری بکە",
+    uploading: (pct: number) => `بارکردن ${pct}%`,
+    uploadFailed: "بارکردن سەرنەکەوت. دووبارە هەوڵ بدەرەوە.",
+    again: "دووبارە هەوڵ بدەرەوە",
+    copy: "لەبەرگرتنەوە",
+    connectFailed: "بەستنەوە سەرنەکەوت. لە ئەپی AI بەستەرێکی نوێ بخوازە.",
+    copied: "لەبەرگیرایەوە",
+  },
+
   settings: {
     connectedApps: "ئەپە AI بەستراوەکان",
     connectedHint: "ئەپە AIیەکان کە دەتوانن لە هەژمارەکانی ئەم دوکانەوە کار بکەن. ئەوانەی بەکارناهێنیت ببڕەوە.",

@@ -57,6 +57,22 @@ export const mcpAr: typeof mcpCkb = {
     invalid: "هذا الرابط غير صالح.",
   },
 
+  link: {
+    connectTitle: (platform: string) => `ربط ${platform} بهذا المتجر`,
+    connectHint: "ستنتقل إلى المنصة لتمنح الإذن، ثم تعود إلى تطبيق الذكاء الاصطناعي.",
+    continue: "متابعة",
+    uploadImage: "رفع صورة",
+    uploadVideo: "رفع فيديو",
+    pickImage: "اختر صورة أو التقطها",
+    pickVideo: "اختر فيديو أو سجّله",
+    uploading: (pct: number) => `جارٍ الرفع ${pct}%`,
+    uploadFailed: "فشل الرفع. حاول مرة أخرى.",
+    again: "حاول مرة أخرى",
+    copy: "نسخ",
+    connectFailed: "فشل الربط. اطلب رابطاً جديداً من تطبيق الذكاء الاصطناعي.",
+    copied: "تم النسخ",
+  },
+
   settings: {
     connectedApps: "تطبيقات الذكاء الاصطناعي المربوطة",
     connectedHint: "تطبيقات الذكاء الاصطناعي التي تستطيع العمل على حسابات هذا المتجر. اقطع الربط عن التطبيقات التي لم تعد تستخدمها.",
