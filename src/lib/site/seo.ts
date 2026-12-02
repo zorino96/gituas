@@ -12,8 +12,8 @@ import type { Guide, Landing, Qa } from "./types";
 export const SITE_NAME = "Gituas";
 export const LOGO_URL = `${SITE_ORIGIN}/brand/gituas-mark-512.png`;
 const OG_ALT: Record<SiteLang, string> = {
-  en: "Gituas: AI replies, orders and video ads for shops in Kurdistan and Iraq",
-  ku: "گیتواس: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ دوکانەکانی کوردستان و عێراق",
+  en: "Gituas: AI replies, orders and video ads for creators and businesses in Kurdistan and Iraq",
+  ku: "گیتواس: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانی کوردستان و عێراق",
   ar: "Gituas: ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي لمتاجر كردستان والعراق",
 };
 export const ogImage = (lang: SiteLang) => ({ url: `${SITE_ORIGIN}/og/gituas-1200x630.png`, width: 1200, height: 630, alt: OG_ALT[lang] });
@@ -59,7 +59,7 @@ export const organization = (): Json => ({
   url: SITE_ORIGIN,
   logo: LOGO_URL,
   alternateName: "گیتواس",
-  description: "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq.",
+  description: "Gituas is an AI assistant for creators, shops and businesses on Facebook and Instagram in Kurdistan and Iraq.",
   email: "hello@gituas.com",
   contactPoint: {
     "@type": "ContactPoint",
@@ -103,7 +103,7 @@ export function softwareApplication(lang: SiteLang, landing: Landing, plans: Pla
       price: String(p.price),
       priceCurrency: "IQD",
       // A paid plan lasts 30 days per shop; the Free plan has no time limit.
-      priceSpecification: { "@type": "UnitPriceSpecification", price: String(p.price), priceCurrency: "IQD", unitText: "shop", ...(p.price > 0 ? { billingDuration: "P30D" } : {}) },
+      priceSpecification: { "@type": "UnitPriceSpecification", price: String(p.price), priceCurrency: "IQD", unitText: "account", ...(p.price > 0 ? { billingDuration: "P30D" } : {}) },
       availability: "https://schema.org/InStock",
       url: siteUrl(lang, "/pricing"),
     })),

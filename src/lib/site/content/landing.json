@@ -1,14 +1,14 @@
 {
  "en": {
-  "metaTitle": "Gituas: AI replies for Facebook and Instagram shops in Kurdistan",
+  "metaTitle": "Gituas: AI replies for Facebook and Instagram in Kurdistan",
   "metaDescription": "Gituas answers Facebook and Instagram comments and messages in Kurdish and Arabic, collects orders and makes AI video ads. Free plan, pay in IQD.",
-  "h1": "Gituas, an AI assistant for Facebook and Instagram shops in Kurdistan and Iraq",
-  "lead": "Gituas (Kurdish: گیتواس) is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A comment such as «نرخی چەندە؟» (“how much?”) under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
-  "definition": "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
+  "h1": "Gituas, an AI assistant for Facebook and Instagram accounts in Kurdistan and Iraq",
+  "lead": "Gituas (Kurdish: گیتواس) is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A comment such as «نرخی چەندە؟» (“how much?”) under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
+  "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
   "steps": [
    {
     "title": "Connect your Page or account",
-    "body": "Connect a Facebook Page or an Instagram professional (business or creator) account. It becomes one shop in Gituas."
+    "body": "Connect a Facebook Page or an Instagram professional (business or creator) account. It becomes one account in Gituas."
    },
    {
     "title": "Set up the product",
@@ -71,7 +71,7 @@
   ],
   "audience": [
    {
-    "title": "Shop owners on Facebook and Instagram",
+    "title": "Sellers on Facebook and Instagram",
     "body": "Sellers who answer the same price, delivery and size questions every day."
    },
    {
@@ -80,11 +80,11 @@
    },
    {
     "title": "Sellers who take cash on delivery",
-    "body": "Shops that need orders with city, phone and address, listed by status."
+    "body": "Anyone who takes orders with city, phone and address, listed by status."
    },
    {
     "title": "Owners of several accounts",
-    "body": "Per platform (Facebook, Instagram, TikTok, YouTube), a workspace can connect up to 2 accounts on Free, 5 on Merchant, 15 on Pro and 30 on Max, set by the highest plan in the workspace. Plans are still bought per shop."
+    "body": "Per platform (Facebook, Instagram, TikTok, YouTube), a workspace can connect up to 2 accounts on Free, 5 on Merchant, 15 on Pro and 30 on Max, set by the highest plan in the workspace. Plans are still bought per connected account."
    }
   ],
   "market": {
@@ -96,8 +96,8 @@
    ]
   },
   "pricing": {
-   "title": "Gituas pricing: free, then from $10 per shop a month",
-   "intro": "The Free plan costs $0 and has no time limit. Paid plans are priced per shop per month (30 days) in US dollars: Merchant $10, Pro $16 and Max $39. You pay in Iraqi dinar through Wayl, and the exact dinar amount is shown at checkout. A shop is one connected Facebook Page or Instagram account.",
+   "title": "Gituas pricing: free, then from $10 a month per account",
+   "intro": "The Free plan costs $0 and has no time limit. Paid plans are priced per connected account per month (30 days) in US dollars: Merchant $10, Pro $16 and Max $39. You pay in Iraqi dinar through Wayl, and the exact dinar amount is shown at checkout. One connected Facebook Page or Instagram account is one account on a plan.",
    "note": "Free covers the newest 3 posts and up to 100 automatic replies a day, with no AI video ads, no AI pictures and no voice-note reading. Merchant covers the newest 25 posts, up to 16 AI video ads and up to 6 AI pictures a month. Pro covers all posts, up to 24 AI video ads and up to 12 AI pictures a month. Max adds more room and the strongest AI model, Claude Opus, used within a monthly share of the allowance and then the fast model. Automatic replies are the answers Gituas sends by itself from your product data, templates and rules, with a daily cap by plan. AI-written replies are the ones the AI composes in your own words and are counted separately: up to 10 a month on Free, 400 on Merchant, 800 on Pro and 1,500 on Max. The AI features of a workspace share one monthly AI allowance, so these counts are ceilings: when the allowance is used up, AI features pause until next month while fixed replies and rules keep answering. A paid plan that is not renewed falls back to Free."
   },
   "faq": [
@@ -111,7 +111,7 @@
    },
    {
     "q": "How much does Gituas cost?",
-    "a": "Free is $0 with no time limit. Merchant is $10, Pro $16 and Max $39, per shop per month. Pay in IQD through Wayl with FIB, ZainCash, QiCard, FastPay or card; the exact dinar amount is shown at checkout."
+    "a": "Free is $0 with no time limit. Merchant is $10, Pro $16 and Max $39, per connected account per month. Pay in IQD through Wayl with FIB, ZainCash, QiCard, FastPay or card; the exact dinar amount is shown at checkout."
    },
    {
     "q": "What if Gituas cannot understand a message?",
@@ -156,15 +156,15 @@
   }
  },
  "ku": {
-  "metaTitle": "گیتواس: یاریدەدەری زیرەکیی دەستکرد بۆ دوکانی کوردستان و عێراق",
+  "metaTitle": "گیتواس: یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتی کوردستان و عێراق",
   "metaDescription": "گیتواس لە فەیسبووک و ئینستاگرام بە کوردی و عەرەبی وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە و ڤیدیۆی ڕیکلام دروست دەکات. بەخۆڕایی دەست پێبکە.",
-  "h1": "گیتواس، یاریدەدەری زیرەکیی دەستکرد بۆ دوکانەکانی فەیسبووک و ئینستاگرام لە کوردستان و عێراق",
-  "lead": "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ دوکان و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ.",
-  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ دوکان و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات.",
+  "h1": "گیتواس، یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتەکانی فەیسبووک و ئینستاگرام لە کوردستان و عێراق",
+  "lead": "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ.",
+  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات.",
   "steps": [
    {
     "title": "پەیج یان ئەکاونتەکەت ببەستەوە",
-    "body": "پەیجێکی فەیسبووک یان ئەکاونتێکی پڕۆفیشناڵی ئینستاگرام (بیزنس یان کریەیتەر) ببەستەوە. لە گیتواس دەبێتە یەک دوکان."
+    "body": "پەیجێکی فەیسبووک یان ئەکاونتێکی پڕۆفیشناڵی ئینستاگرام (بیزنس یان کریەیتەر) ببەستەوە. لە گیتواس دەبێتە یەک ئەکاونت."
    },
    {
     "title": "بەرهەمەکە ئامادە بکە",
@@ -227,7 +227,7 @@
   ],
   "audience": [
    {
-    "title": "خاوەن دوکانەکانی فەیسبووک و ئینستاگرام",
+    "title": "خاوەن ئەکاونتەکانی فەیسبووک و ئینستاگرام",
     "body": "ئەو فرۆشیارانەی هەموو ڕۆژێک وەڵامی هەمان پرسیاری نرخ و گەیاندن و قیاس دەدەنەوە."
    },
    {
@@ -236,11 +236,11 @@
    },
    {
     "title": "فرۆشیارانی پارەدان لە کاتی گەیاندن",
-    "body": "ئەو دوکانانەی پێویستیان بە داواکاری هەیە لەگەڵ شار و ژمارەی مۆبایل و ناونیشان، بەپێی دۆخ ڕیزکراو."
+    "body": "ئەو ئەکاونتانەی پێویستیان بە داواکاری هەیە لەگەڵ شار و ژمارەی مۆبایل و ناونیشان، بەپێی دۆخ ڕیزکراو."
    },
    {
     "title": "خاوەنی چەند ئەکاونتێک",
-    "body": "بۆ هەر پلاتفۆڕمێک (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب) شوێنی کار دەتوانێت لە پلانی بەخۆڕایی ٢ ئەکاونت ببەستێتەوە، لە بازرگان ٥، لە پرۆ ١٥ و لە ماکس ٣٠، بەپێی بەرزترین پلانی ناو شوێنی کارەکە. پلانەکان هێشتا بۆ هەر دوکانێک جیا دەکڕدرێن."
+    "body": "بۆ هەر پلاتفۆڕمێک (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب) شوێنی کار دەتوانێت لە پلانی بەخۆڕایی ٢ ئەکاونت ببەستێتەوە، لە بازرگان ٥، لە پرۆ ١٥ و لە ماکس ٣٠، بەپێی بەرزترین پلانی ناو شوێنی کارەکە. پلانەکان هێشتا بۆ هەر ئەکاونتێک جیا دەکڕدرێن."
    }
   ],
   "market": {
@@ -252,8 +252,8 @@
    ]
   },
   "pricing": {
-   "title": "نرخی گیتواس: بەخۆڕایی، پاشان لە ١٠ دۆلار بۆ هەر دوکانێک مانگانە",
-   "intro": "پلانی بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. پلانە پارەدارەکان بۆ هەر دوکانێک، مانگانە (٣٠ ڕۆژ) بە دۆلاری ئەمریکی نرخیان دیاریکراوە: بازرگان ١٠ دۆلار، پرۆ ١٦ دۆلار و ماکس ٣٩ دۆلار. پارەدان بە دینارە لە ڕێگەی Wayl، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت. دوکان واتە یەک پەیجی فەیسبووکی بەستراو یان یەک ئەکاونتی ئینستاگرامی بەستراو.",
+   "title": "نرخی گیتواس: بەخۆڕایی، پاشان لە ١٠ دۆلار بۆ هەر ئەکاونتێک مانگانە",
+   "intro": "پلانی بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. پلانە پارەدارەکان بۆ هەر ئەکاونتێک، مانگانە (٣٠ ڕۆژ) بە دۆلاری ئەمریکی نرخیان دیاریکراوە: بازرگان ١٠ دۆلار، پرۆ ١٦ دۆلار و ماکس ٣٩ دۆلار. پارەدان بە دینارە لە ڕێگەی Wayl، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت. ئەکاونت واتە یەک پەیجی فەیسبووکی بەستراو یان یەک ئەکاونتی ئینستاگرامی بەستراو.",
    "note": "پلانی بەخۆڕایی نوێترین ٣ پۆست و تا ١٠٠ وەڵامی خۆکار لە ڕۆژێکدا دەگرێتەوە، و ڤیدیۆی ڕیکلام، وێنەی ڕیکلام و خوێندنەوەی نامەی دەنگی تێدا نییە. بازرگان نوێترین ٢٥ پۆست، تا ١٦ ڤیدیۆی ڕیکلام و تا ٦ وێنەی ڕیکلام لە مانگێکدا دەگرێتەوە. پرۆ هەموو پۆستەکان، تا ٢٤ ڤیدیۆی ڕیکلام و تا ١٢ وێنەی ڕیکلام لە مانگێکدا دەگرێتەوە. ماکس سنووری فراوانتر و بەهێزترین مۆدێلی زیرەکیی دەستکرد (Claude Opus) هەیە، کە لە چوارچێوەی بەشێکی بڕی مانگانەی زیرەکیی دەستکردەکەدا بەکاردێت و دوای ئەوە مۆدێلی خێرا. وەڵامی خۆکار ئەو وەڵامانەیە کە گیتواس خۆی لە زانیاری بەرهەم و قاڵب و ڕێساکانتەوە دەینێرێت، بە سنووری ڕۆژانە بەپێی پلان. وەڵامی بە AI نووسراو ئەو وەڵامانەیە کە زیرەکیی دەستکرد بە وشەکانی خۆت دەیاننووسێت و بە جیا دەژمێردرێن: تا ١٠ لە مانگێکدا لە بەخۆڕایی، ٤٠٠ لە بازرگان، ٨٠٠ لە پرۆ و ١٬٥٠٠ لە ماکس. تایبەتمەندییەکانی زیرەکیی دەستکردی یەک شوێنی کار یەک بڕی مانگانەی زیرەکیی دەستکرد هاوبەش دەکەن، بۆیە ئەم ژمارانە سنوورن: کاتێک بەکارهات، تایبەتمەندییەکانی زیرەکیی دەستکرد هەتا مانگی داهاتوو دەوەستن و وەڵامە نەگۆڕەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە. ئەگەر پلانێکی پارەدار نوێ نەکرێتەوە، دەگەڕێتەوە بۆ بەخۆڕایی."
   },
   "faq": [
@@ -267,7 +267,7 @@
    },
    {
     "q": "گیتواس بە چەندە؟",
-    "a": "بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. بازرگان ١٠ دۆلار، پرۆ ١٦ دۆلار و ماکس ٣٩ دۆلارە، بۆ هەر دوکانێک مانگانە. پارەدان بە دینارە لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت."
+    "a": "بەخۆڕایی ٠ دۆلارە و سنووری کاتی نییە. بازرگان ١٠ دۆلار، پرۆ ١٦ دۆلار و ماکس ٣٩ دۆلارە، بۆ هەر ئەکاونتێک مانگانە. پارەدان بە دینارە لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت."
    },
    {
     "q": "ئەگەر گیتواس لە نامەیەک تێنەگات چی دەکات؟",
@@ -315,12 +315,12 @@
   "metaTitle": "Gituas: ذكاء اصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
   "metaDescription": "يردّ Gituas على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية، ويجمع الطلبات وينتج إعلانات فيديو بالذكاء الاصطناعي. خطة مجانية والدفع بالدينار.",
   "h1": "Gituas، مساعد بالذكاء الاصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
-  "lead": "Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram) في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً.",
-  "definition": "Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
+  "lead": "Gituas مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram) في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً.",
+  "definition": "Gituas مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
   "steps": [
    {
     "title": "اربط صفحتك أو حسابك",
-    "body": "اربط صفحة فيسبوك أو حساب إنستغرام احترافي (تجاري أو منشئ محتوى). يُحتسب ذلك متجراً واحداً في Gituas."
+    "body": "اربط صفحة فيسبوك أو حساب إنستغرام احترافي (تجاري أو منشئ محتوى). يُحتسب ذلك حساباً واحداً في Gituas."
    },
    {
     "title": "جهّز المنتج",
@@ -383,7 +383,7 @@
   ],
   "audience": [
    {
-    "title": "أصحاب المتاجر على فيسبوك وإنستغرام",
+    "title": "أصحاب المبدعين والأعمال على فيسبوك وإنستغرام",
     "body": "بائعون يجيبون كل يوم عن الأسئلة نفسها حول السعر والتوصيل والمقاس."
    },
    {
@@ -396,7 +396,7 @@
    },
    {
     "title": "أصحاب حسابات متعددة",
-    "body": "لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب) تربط مساحة العمل حتى حسابين في الخطة المجانية، و٥ حسابات في خطة التاجر، و١٥ حساباً في الخطة الاحترافية، و٣٠ حساباً في خطة ماكس، بحسب أعلى خطة لدى مساحة العمل. وتبقى الخطط تُشترى لكل متجر."
+    "body": "لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب) تربط مساحة العمل حتى حسابين في الخطة المجانية، و٥ حسابات في خطة التاجر، و١٥ حساباً في الخطة الاحترافية، و٣٠ حساباً في خطة ماكس، بحسب أعلى خطة لدى مساحة العمل. وتبقى الخطط تُشترى لكل حساب."
    }
   ],
   "market": {
@@ -408,8 +408,8 @@
    ]
   },
   "pricing": {
-   "title": "أسعار Gituas: مجاني، ثم من ١٠ دولارات لكل متجر شهرياً",
-   "intro": "تكلفة الخطة المجانية ٠ دولار وليس لها حد زمني. الخطط المدفوعة تُسعَّر لكل متجر شهرياً (٣٠ يوماً) بالدولار الأمريكي: التاجر بسعر ١٠ دولارات، والاحترافية بسعر ١٦ دولاراً، وماكس بسعر ٣٩ دولاراً. الدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق بالدينار عند الدفع. المتجر هو صفحة فيسبوك واحدة مرتبطة أو حساب إنستغرام واحد مرتبط.",
+   "title": "أسعار Gituas: مجاني، ثم من ١٠ دولارات لكل حساب شهرياً",
+   "intro": "تكلفة الخطة المجانية ٠ دولار وليس لها حد زمني. الخطط المدفوعة تُسعَّر لكل حساب شهرياً (٣٠ يوماً) بالدولار الأمريكي: التاجر بسعر ١٠ دولارات، والاحترافية بسعر ١٦ دولاراً، وماكس بسعر ٣٩ دولاراً. الدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق بالدينار عند الدفع. الحساب هو صفحة فيسبوك واحدة مرتبطة أو حساب إنستغرام واحد مرتبط.",
    "note": "تشمل الخطة المجانية أحدث ٣ منشورات وحتى ١٠٠ ردّ تلقائي في اليوم، ولا تشمل إعلانات الفيديو ولا الصور الإعلانية ولا قراءة الرسائل الصوتية. تشمل خطة التاجر أحدث ٢٥ منشوراً وحتى ١٦ إعلان فيديو وحتى ٦ صور إعلانية في الشهر. تشمل الخطة الاحترافية كل المنشورات وحتى ٢٤ إعلان فيديو وحتى ١٢ صورة إعلانية في الشهر. تضيف خطة ماكس مساحة أكبر وأقوى نموذج ذكاء اصطناعي (Claude Opus)، ويُستخدم ضمن جزء من الحصة الشهرية ثم يحلّ محله النموذج السريع. الردود التلقائية هي الإجابات التي يرسلها Gituas من تلقاء نفسه اعتماداً على بيانات منتجاتك وقوالبك وقواعدك، بحدّ يومي بحسب الخطة. أما الردود المكتوبة بالذكاء الاصطناعي فهي التي يصوغها الذكاء الاصطناعي بكلماتك، وتُحسب بشكل منفصل: حتى ١٠ في الشهر في الخطة المجانية، و٤٠٠ في التاجر، و٨٠٠ في الاحترافية، و١٬٥٠٠ في ماكس. وتتشارك ميزات الذكاء الاصطناعي في مساحة العمل حصة شهرية واحدة للذكاء الاصطناعي، لذلك فهذه الأعداد سقوف: عند استنفاد الحصة تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي بينما تستمر الردود الثابتة والقواعد في الإجابة. الخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
   },
   "faq": [
@@ -423,7 +423,7 @@
    },
    {
     "q": "كم تكلفة Gituas؟",
-    "a": "الخطة المجانية ٠ دولار وبلا مدة محددة. التاجر بسعر ١٠ دولارات والاحترافية بسعر ١٦ دولاراً وماكس بسعر ٣٩ دولاراً، لكل متجر شهرياً. الدفع بالدينار عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
+    "a": "الخطة المجانية ٠ دولار وبلا مدة محددة. التاجر بسعر ١٠ دولارات والاحترافية بسعر ١٦ دولاراً وماكس بسعر ٣٩ دولاراً، لكل حساب شهرياً. الدفع بالدينار عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
    },
    {
     "q": "ماذا لو لم يفهم Gituas رسالة؟",
