@@ -8,6 +8,18 @@ Sources read (re-check before submitting, both change often):
 - Claude: <https://claude.com/docs/connectors/building/submission>, <https://claude.com/docs/connectors/building/review-criteria>, <https://claude.com/docs/connectors/building/authentication>, <https://claude.com/docs/connectors/building/testing>, <https://claude.com/docs/directory/publish>, <https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy>
 - OpenAI: <https://developers.openai.com/apps-sdk/deploy/submission>, <https://developers.openai.com/apps-sdk/app-submission-guidelines>, <https://developers.openai.com/codex/submit-plugins>
 
+
+## Publisher details (owner decision 2026-12-04)
+
+| Field | Value |
+|---|---|
+| Publisher / developer | Bangasha |
+| Country, city | Iraq, Erbil |
+| Support email | `hello@gituas.com` (Cloudflare Email Routing on gituas.com) |
+| Phone / WhatsApp | `+964 771 010 6009` |
+| Website | `https://gituas.com` |
+| Privacy / Terms | `https://gituas.com/privacy`, `https://gituas.com/terms` |
+
 ## 0. What was checked and fixed in the server (commit "DIR-PACK")
 
 | Requirement (source) | State before | State now |
@@ -96,7 +108,7 @@ You need a Gituas account whose role is owner or admin, and at least one connect
 - Reads, writes or both: both.
 
 ### 1.5 Step 5, Company
-Owner-only: company legal name, company website (`https://gituas.com`), primary contact name and email for review updates (see section 4).
+Company legal name: **Bangasha** (the verified business that owns the Gituas Meta app). Website `https://gituas.com`. Location: Erbil, Iraq. Contact email for review updates: `hello@gituas.com`. Phone / WhatsApp: `+964 771 010 6009`. Primary contact name: owner types it in the portal.
 
 ### 1.6 Step 6, Authentication
 - Authentication requirement: **Always required**.
@@ -145,7 +157,7 @@ OpenAI's current flow submits a plugin package (ZIP) that contains exactly one r
 | --- | --- | --- |
 | `displayName` | 30 | `Gituas` |
 | `shortDescription` | 30 | `Shop posts, comments, messages` (30 chars) |
-| `developerName` | 80 | the verified developer identity; owner fills the legal name |
+| `developerName` | 80 | `Bangasha` (must match the identity verified in the OpenAI dashboard) |
 | `category` | portal list | closest of Marketing / Social / Productivity (choose in portal) |
 | `websiteURL` | HTTPS | `https://gituas.com` |
 | `supportURL` | HTTPS | `https://gituas.com/en/about` (shows hello@gituas.com and WhatsApp support) |
@@ -156,7 +168,7 @@ OpenAI's current flow submits a plugin package (ZIP) that contains exactly one r
 | `composerIcon` | square | `public/brand/gituas-mark-512.png` |
 | `brandColor` | optional `#RRGGBB`, 2:1 against white | owner picks from the logo |
 | `defaultPrompt` | up to 3, 128 chars each | see below |
-| Countries (`publication.countries`) | uppercase codes | owner decides; Gituas is built for Iraq (`IQ`); omit for all |
+| Countries (`publication.countries`) | uppercase codes | omit (all countries); Gituas serves the world with en/ku/ar |
 
 `longDescription` (max 4,000, about 1,800 chars; PASTE):
 
@@ -202,7 +214,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "displayName": "Gituas",
         "shortDescription": "Shop posts, comments, messages",
         "longDescription": "<the longDescription text above>",
-        "developerName": "<verified developer identity>",
+        "developerName": "Bangasha",
         "category": "<portal category>",
         "websiteURL": "https://gituas.com",
         "supportURL": "https://gituas.com/en/about",
