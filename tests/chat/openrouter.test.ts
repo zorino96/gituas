@@ -198,6 +198,42 @@ describe("chatStep through OpenRouter", () => {
   });
 });
 
+describe("C-fix: calls that did not answer", () => {
+  it("books a timed-out OpenRouter call at the chosen model's list price, not the Haiku price", async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.startsWith("https://openrouter.ai")) throw Object.assign(new Error("timed out"), { name: "TimeoutError" });
+      return ok({ usage: { prompt_tokens: 100, completion_tokens: 10 }, choices: [{ message: { content: "from main" } }] });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await ask({ model: "openai/gpt-6.2-sol" }); // $2 in / $10 out per million tokens
+    expect(r.text).toBe("from main");
+    // 800 guessed output tokens x $10 per million alone is 8,000 micro-USD (Haiku's $5 would be 4,000), plus the fallback's own 150
+    expect(spent()).toBeGreaterThanOrEqual(8_000 + 150);
+    expect(spent()).toBeLessThan(9_000 + 150);
+  });
+
+  it("books nothing for an empty reply that carried no usage and no cost (a failure the provider did not bill)", async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      url.startsWith("https://openrouter.ai") ? ok({ choices: [{ message: { content: "" } }] }) : ok({ usage: { prompt_tokens: 100, completion_tokens: 10 }, choices: [{ message: { content: "from main" } }] }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await ask();
+    expect(r.text).toBe("from main");
+    expect(spent()).toBe(150);
+  });
+
+  it("still books an empty reply that did report its cost", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.startsWith("https://openrouter.ai") ? ok({ usage: { prompt_tokens: 50, completion_tokens: 0, cost: 0.002 }, choices: [{ message: { content: "" } }] }) : ok({ usage: { prompt_tokens: 100, completion_tokens: 10 }, choices: [{ message: { content: "from main" } }] }),
+      ),
+    );
+    await ask();
+    expect(spent()).toBe(2_000 + 150);
+  });
+});
+
 describe("turn cost cap uses the recorded cost", () => {
   it("counts a billed reply at its usage.cost, a billed reply without one at a non-zero list estimate, others at Haiku list price", () => {
     expect(stepCostMicro({ usage: { in: 10, out: 10 }, costUsd: 0.05 })).toBe(50_000);

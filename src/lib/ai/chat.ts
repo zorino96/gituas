@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { altConfigured, altModels } from "./alt";
 import { deepseekConfigured, deepseekModel } from "./deepseek";
 import { kurdggConfigured, kurdggHeaders, partsText } from "./kurdgg";
+import { catalogModel } from "./catalog";
 import { chooseTier, recordCostUsd, recordSpend, type Meter } from "./meter";
 import { estimateTokens, microUsd, modelFor } from "./models";
 import { cleanModel, isFreeOpenrouterModel, mayUseOpenrouter, openrouterConfigured, openrouterExtra, openrouterHeaders, OPENROUTER_URL, readCostUsd } from "./openrouter";
@@ -65,7 +66,8 @@ export class AllowanceExhausted extends Error {
 
 /** A reply that arrived (and was paid for) but had neither text nor a tool call. */
 class EmptyChatReply extends Error {
-  constructor(readonly usage: { in: number; out: number }, readonly costUsd?: number | null) {
+  /** `unbilled`: a billed provider's reply that carried no usage and no cost at all (a failure it did not bill): nothing is booked. */
+  constructor(readonly usage: { in: number; out: number }, readonly costUsd?: number | null, readonly unbilled = false) {
     super("empty reply");
     this.name = "EmptyChatReply";
   }
@@ -304,12 +306,21 @@ async function request(t: Target, messages: ChatMsg[], tools: ChatToolSpec[], ma
   const r = parseChatReply(raw);
   const usage = r.usage ?? { in: messagesTokens(messages) + estimateTokens(JSON.stringify(tools)), out: estimateTokens(r.text + r.toolCalls.map((c) => c.args).join("")) };
   const costUsd = t.billed ? r.costUsd : undefined;
-  if (!r.text && !r.toolCalls.length) throw new EmptyChatReply(usage, costUsd);
+  if (!r.text && !r.toolCalls.length) throw new EmptyChatReply(usage, costUsd, !!t.billed && !r.usage && r.costUsd == null);
   return { text: r.text, toolCalls: r.toolCalls, model: `${t.key}/${r.model ?? t.model}`, usage, finish: r.finish, ...(t.billed ? { costUsd } : {}) };
 }
 
 /** What a billed provider's call cost in USD: its own usage.cost, else the dearest list price we know (Opus), never 0. */
 export const billedCostUsd = (usage: { in: number; out: number }, costUsd?: number | null): number => costUsd ?? Math.max(1, microUsd("opus", usage.in, usage.out)) / 1e6;
+
+/**
+ * A cautious guess of what a call that timed out cost on a billed provider: the catalog's list price of the chosen model (the dearest
+ * we know, Opus, when it is not listed), never the Haiku price an OpenRouter model may be several times dearer than.
+ */
+export function timeoutGuessUsd(model: string, usage: { in: number; out: number }): number {
+  const m = catalogModel(model);
+  return m ? Math.max(1e-6, (usage.in * m.priceInUsd + usage.out * m.priceOutUsd) / 1e6) : billedCostUsd(usage, null);
+}
 
 /** What one reply cost in micro-USD for the turn cost cap: the recorded cost of a billed provider, else the Haiku list price. */
 export function stepCostMicro(r: Pick<ChatStepResult, "usage" | "costUsd">): number {
@@ -386,13 +397,14 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
         return r;
       } catch (e) {
         if (e instanceof EmptyChatReply) {
-          await spend(e.usage, t.billed ? e : undefined); // paid for all the same
+          if (!e.unbilled) await spend(e.usage, t.billed ? e : undefined); // paid for all the same
           errors.push(`${t.key}: empty reply`);
           break;
         }
         if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
           // A call that timed out may still have been generated and billed: a cautious guess is counted.
-          await spend({ in: messagesTokens(opts.messages), out: 800 });
+          const guess = { in: messagesTokens(opts.messages), out: 800 };
+          await spend(guess, t.billed ? { costUsd: timeoutGuessUsd(t.model, guess) } : undefined);
           errors.push(`${t.key}: timeout`);
           if (!cutByDeadline) coolStep(t.key, now());
           break;
