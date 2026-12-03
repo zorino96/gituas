@@ -32,7 +32,7 @@ vi.mock("@/lib/db", () => ({
 
 import { chatStep, chatTargets, isFreeModel, parseChatReply, stepCostMicro } from "@/lib/ai/chat";
 import { TOTAL } from "@/lib/ai/meter";
-import { cleanModel, mayUseOpenrouter, openrouterUser } from "@/lib/ai/openrouter";
+import { cleanModel, mayUseOpenrouter, openrouterConfigured, openrouterDefaultModel, openrouterExtra, openrouterHeaders, openrouterUser } from "@/lib/ai/openrouter";
 import { resetAiCooling } from "@/lib/ai/provider";
 import { monthKey } from "@/lib/billing/limits";
 import { TOPUP_MARGIN } from "@/lib/billing/prices";
@@ -205,5 +205,41 @@ describe("turn cost cap uses the recorded cost", () => {
     const haiku = stepCostMicro({ usage: { in: 9000, out: 500 } });
     expect(haiku).toBeGreaterThan(0);
     expect(stepCostMicro({ usage: { in: 9000, out: 500 }, costUsd: null })).toBeGreaterThan(haiku);
+  });
+});
+
+describe("OpenRouter configuration (C9)", () => {
+  it("is off without a key, off when OPENROUTER_ENABLED=0, and on with a key", () => {
+    delete process.env.OPENROUTER_API_KEY;
+    expect(openrouterConfigured()).toBe(false);
+    process.env.OPENROUTER_API_KEY = "sk-or-secret";
+    expect(openrouterConfigured()).toBe(true);
+    process.env.OPENROUTER_ENABLED = "0";
+    expect(openrouterConfigured()).toBe(false);
+  });
+
+  it("with no key, a chosen model falls back to the default chain and nothing is sent to OpenRouter", async () => {
+    delete process.env.OPENROUTER_API_KEY;
+    const fetchMock = vi.fn(async () => ok({ usage: { prompt_tokens: 1, completion_tokens: 1 }, choices: [{ message: { content: "main" } }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    st.tenant.gituasPlan = "BASIC";
+    const r = await ask();
+    expect(r.model.startsWith("main/")).toBe(true);
+    expect(fetchMock.mock.calls.some((c) => (c as unknown as [string])[0].startsWith("https://openrouter.ai"))).toBe(false);
+  });
+
+  it("reads the default model from OPENROUTER_DEFAULT_MODEL and ignores a malformed value", () => {
+    process.env.OPENROUTER_DEFAULT_MODEL = MODEL;
+    expect(openrouterDefaultModel()).toBe(MODEL);
+    process.env.OPENROUTER_DEFAULT_MODEL = "../../bad";
+    expect(openrouterDefaultModel()).toBe("");
+    delete process.env.OPENROUTER_DEFAULT_MODEL;
+    expect(openrouterDefaultModel()).toBe("");
+  });
+
+  it("never puts the key into the extra body, and the headers carry it only as a Bearer token", () => {
+    expect(JSON.stringify(openrouterExtra("t1"))).not.toContain("sk-or-secret");
+    expect(openrouterHeaders().Authorization).toBe("Bearer sk-or-secret");
+    expect(openrouterHeaders()["HTTP-Referer"]).toBe("https://gituas.com");
   });
 });
