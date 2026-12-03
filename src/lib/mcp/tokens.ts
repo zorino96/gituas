@@ -56,10 +56,22 @@ export function formatScopes(scopes: readonly string[]): string {
   return parseScopes([...scopes]).join(" ");
 }
 
-/** True when every requested scope is known (no silent dropping of typos). */
+/**
+ * Standard OpenID Connect scopes some clients (ChatGPT, OpenCode) add to every authorization request. Gituas is not an
+ * identity provider, so they grant nothing and are ignored rather than refused; every other unknown scope is still an error.
+ */
+const IGNORED_SCOPES: readonly string[] = ["openid", "email", "profile", "offline_access"];
+
+/** True when every requested scope is known or an ignorable OpenID one (no silent dropping of typos). */
 export function allScopesKnown(input: string | null | undefined): boolean {
   const parts = (input ?? "").split(/[\s,]+/).filter(Boolean);
-  return parts.every((p) => (MCP_SCOPES as readonly string[]).includes(p));
+  return parts.every((p) => (MCP_SCOPES as readonly string[]).includes(p) || IGNORED_SCOPES.includes(p));
+}
+
+/** The scopes a request asks for: the known ones it names, or all of them when it names none (an empty or OpenID-only scope). */
+export function requestedScopes(input: string | null | undefined): McpScope[] {
+  const asked = parseScopes(input);
+  return asked.length > 0 ? asked : [...MCP_SCOPES];
 }
 
 export function hasScope(granted: readonly string[], needed: McpScope): boolean {

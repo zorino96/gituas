@@ -5,7 +5,7 @@ import { can } from "@/lib/newsroom/roles";
 import { takeDaily } from "@/lib/ai/slots";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import {
-  MCP_SCOPES, allScopesKnown, formatScopes, isValidChallenge, isValidRedirectUri, parseScopes,
+  MCP_SCOPES, allScopesKnown, formatScopes, isValidChallenge, isValidRedirectUri, requestedScopes,
   pkceS256Verify, randomToken, redirectUriRegistered, sha256hex,
 } from "@/lib/mcp/tokens";
 
@@ -41,6 +41,7 @@ export function authorizationServerMetadata() {
     response_types_supported: ["code"],
     grant_types_supported: ["authorization_code", "refresh_token"],
     code_challenge_methods_supported: ["S256"],
+    authorization_response_iss_parameter_supported: true,
     token_endpoint_auth_methods_supported: ["none", "client_secret_post"],
     scopes_supported: [...MCP_SCOPES],
   };
@@ -81,8 +82,7 @@ export async function issueCode(input: {
   if (!redirectUriRegistered(input.redirectUri, client.redirectUris)) throw new OAuthError("invalid_request", "Redirect URI is not registered.");
   if (!isValidChallenge(input.challenge)) throw new OAuthError("invalid_request", "A PKCE S256 code_challenge is required.");
   if (input.scope && !allScopesKnown(input.scope)) throw new OAuthError("invalid_scope", "Unknown scope.");
-  const scopes = parseScopes(input.scope && input.scope.trim() ? input.scope : [...MCP_SCOPES]);
-  if (scopes.length === 0) throw new OAuthError("invalid_scope", "No valid scope.");
+  const scopes = requestedScopes(input.scope);
   const m = await db.membership.findFirst({ where: { userId: input.userId, tenantId: input.tenantId }, select: { role: true } });
   if (!m || !can(m.role, "configure")) throw new OAuthError("access_denied", "This account cannot connect an AI app to that workspace.");
   const code = randomToken();

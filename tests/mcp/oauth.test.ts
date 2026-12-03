@@ -88,6 +88,13 @@ describe("metadata", () => {
     expect(m.token_endpoint_auth_methods_supported).toEqual(["none", "client_secret_post"]);
     expect(authorizationServerMetadata().scopes_supported).toEqual(["read", "post", "reply", "message"]);
   });
+  it("names the issuer in authorization responses (RFC 9207) and serves the /mcp path form", async () => {
+    const m = await (await asMeta()).json();
+    expect(m.authorization_response_iss_parameter_supported).toBe(true);
+    const { GET: asMetaMcp, OPTIONS } = await import("@/app/.well-known/oauth-authorization-server/mcp/route");
+    expect(await (await asMetaMcp()).json()).toEqual(m);
+    expect((await OPTIONS()).headers.get("access-control-allow-origin")).toBe("*");
+  });
   it("describes the protected resource on both paths", async () => {
     for (const get of [prMeta, prMetaMcp]) {
       const r = await get();
@@ -109,6 +116,16 @@ describe("register", () => {
     expect(b.token_endpoint_auth_method).toBe("none");
     expect(b.client_name).toBe("bClaude/b");
     expect(b.client_secret).toBeUndefined();
+  });
+  it("registers the redirect addresses ChatGPT and OpenCode use", async () => {
+    for (const uris of [
+      ["https://chatgpt.com/connector_platform_oauth_redirect", "https://chatgpt.com/connector/oauth/abc123", "https://platform.openai.com/apps-manage/oauth"],
+      ["http://127.0.0.1:19876/mcp/oauth/callback", "http://localhost:8123/mcp/oauth/callback"],
+    ]) {
+      const r = await registerPost(new Request("https://gituas.com/x", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ client_name: "App", redirect_uris: uris, token_endpoint_auth_method: "none", application_type: "web", scope: "read" }) }));
+      expect(r.status).toBe(201);
+      expect((await r.json()).redirect_uris).toEqual(uris);
+    }
   });
   it("rejects bad redirect URIs with an OAuth error and no internals", async () => {
     for (const bad of [["javascript:alert(1)"], ["http://evil.com/cb"], ["https://a.com/cb#x"], [], "x", ["https://ok.com/cb", "data:text/html,1"]]) {
@@ -145,6 +162,12 @@ describe("authorization code", () => {
     expect(await code(codeFor(c, { userId: "nobody" }))).toBe("access_denied");
     expect(await code(codeFor("gc_nope"))).toBe("invalid_client");
     expect(h.codes).toHaveLength(0);
+  });
+  it("ignores the OpenID scopes some apps add and defaults to every scope when only those are asked", async () => {
+    const c = await newClient();
+    await codeFor(c, { scope: "openid email profile offline_access read" });
+    await codeFor(c, { scope: "openid" });
+    expect(h.codes.map((x) => x.scopes)).toEqual(["read", "read post reply message"]);
   });
   it("defaults to every scope when none is asked", async () => {
     const c = await newClient();

@@ -5,7 +5,7 @@ import { OAuthError } from "@/lib/mcp/oauth";
 const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, OPTIONS",
-  "access-control-allow-headers": "content-type, authorization, mcp-protocol-version",
+  "access-control-allow-headers": "content-type, authorization, mcp-protocol-version, accept",
   "access-control-max-age": "86400",
 };
 

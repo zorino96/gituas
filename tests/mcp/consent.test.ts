@@ -57,6 +57,18 @@ describe("authorize request", () => {
     expect(await parseAuthorize({ ...base, scope: "read billing" })).toBeNull();
     expect(await parseAuthorize({ ...base, resource: "https://other.example/mcp" })).toBeNull();
   });
+  it("accepts the resource as the server address or the bare site address, and OpenID scopes next to ours", async () => {
+    for (const resource of ["https://gituas.com/mcp", "https://gituas.com/mcp/", "https://gituas.com"]) {
+      expect(await parseAuthorize({ ...base, resource }), resource).not.toBeNull();
+    }
+    expect((await parseAuthorize({ ...base, scope: "openid profile read" }))?.scopes).toEqual(["read"]);
+    expect((await parseAuthorize({ ...base, scope: "openid" }))?.scopes).toEqual(["read", "post", "reply", "message"]);
+    expect(await parseAuthorize({ ...base, resource: "https://gituas.com.evil.example/mcp" })).toBeNull();
+  });
+  it("names the issuer on every return address (RFC 9207)", () => {
+    expect(new URL(returnUrl("https://chatgpt.com/connector_platform_oauth_redirect", { code: "c", state: "s" })).searchParams.get("iss")).toBe("https://gituas.com");
+    expect(new URL(returnUrl("myapp://cb", { error: "access_denied" })).searchParams.get("iss")).toBe("https://gituas.com");
+  });
   it("encodes state when building the return address", () => {
     const u = new URL(returnUrl("myapp://cb", { code: "abc", state: "s t&1" }));
     expect(u.searchParams.get("state")).toBe("s t&1");

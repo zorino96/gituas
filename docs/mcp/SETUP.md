@@ -21,25 +21,31 @@ Then run `/mcp` inside Claude Code, choose gituas and authenticate in the browse
 
 ## ChatGPT
 
-1. Settings, then Connectors (Apps), then Advanced, and turn on Developer mode.
-2. Create a connector. URL: `https://gituas.com/mcp`. Authentication: OAuth.
-3. Allow in the Gituas page, then enable the connector in a chat.
+1. Settings, then Apps (Connectors), then Advanced, and turn on Developer mode. Custom MCP servers are only offered on plans that include it; the menu names change between ChatGPT versions (some show "Plugins" and "Add custom MCP server").
+2. Create a new connector (Add custom MCP server). Name: Gituas. Server URL: `https://gituas.com/mcp` (Streamable HTTP). Authentication: OAuth. Leave the client ID and secret empty: ChatGPT registers itself.
+3. Accept the risk notice and create it. ChatGPT opens the Gituas page: sign in, choose the workspace and permissions, press Allow.
+4. In a new chat, open the + menu, More, choose Gituas (developer mode), and ask: "List my Gituas accounts." ChatGPT asks you to confirm each write action (posting, replying, messaging); read tools run without asking.
 
-Availability depends on your ChatGPT plan and region.
+ChatGPT redirects back to `https://chatgpt.com/connector_platform_oauth_redirect` (or a per-connector `https://chatgpt.com/connector/oauth/...` address); both are accepted at registration. If the connector says "invalid_client" after you delete and re-create it, remove it in ChatGPT and add it again so it registers a fresh client. Availability depends on your ChatGPT plan, workspace admin settings and region.
 
 ## OpenCode
 
 Add to `opencode.json`:
 
+Current OpenCode versions put servers under `mcp.servers` (older versions put the name straight under `mcp`):
+
 ```json
 {
+  "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "gituas": { "type": "remote", "url": "https://gituas.com/mcp", "enabled": true }
+    "servers": {
+      "gituas": { "type": "remote", "url": "https://gituas.com/mcp" }
+    }
   }
 }
 ```
 
-Then run `opencode mcp auth gituas` and finish in the browser.
+Remote servers use OAuth by default, so do not set `"oauth": false` and do not add a client ID. Then run `opencode mcp auth gituas` (or `/mcps` inside OpenCode), sign in to Gituas in the browser that opens, choose the workspace and permissions, and press Allow. OpenCode registers itself and listens on a local `http://127.0.0.1:<port>/mcp/oauth/callback` address, which Gituas accepts. To sign in again or switch workspace, run `opencode mcp logout gituas` first. Over SSH or in a container, copy the address of the failed browser page into the prompt OpenCode shows.
 
 ## API key fallback
 

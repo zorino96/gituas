@@ -2,9 +2,10 @@
 import { db } from "@/lib/db";
 import { mcpAllowlistActive, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { MCP_RESOURCE } from "@/lib/mcp/oauth";
+import { SITE_ORIGIN } from "@/lib/site/langs";
 import { can } from "@/lib/newsroom/roles";
 import { ensureShop } from "@/lib/shop/ensure-shop";
-import { allScopesKnown, isValidChallenge, parseScopes, redirectUriRegistered, MCP_SCOPES, type McpScope } from "@/lib/mcp/tokens";
+import { allScopesKnown, isValidChallenge, redirectUriRegistered, requestedScopes, type McpScope } from "@/lib/mcp/tokens";
 
 export interface AuthorizeRequest {
   clientId: string;
@@ -30,19 +31,21 @@ export async function parseAuthorize(p: Raw): Promise<AuthorizeRequest | null> {
   const resource = one(p.resource);
   if (!clientId || !redirectUri) return null;
   if (one(p.response_type) !== "code" || one(p.code_challenge_method) !== "S256" || !isValidChallenge(challenge)) return null;
-  if (resource && resource.replace(/\/$/, "") !== MCP_RESOURCE) return null;
+  // RFC 8707: the server URL the app was given, or the bare site origin some apps send instead.
+  const asked = resource.replace(/\/$/, "");
+  if (asked && asked !== MCP_RESOURCE && asked !== SITE_ORIGIN) return null;
   if (scope.trim() && !allScopesKnown(scope)) return null;
   const client = await db.mcpClient.findUnique({ where: { clientId }, select: { name: true, redirectUris: true } }).catch(() => null);
   if (!client || !redirectUriRegistered(redirectUri, client.redirectUris)) return null;
-  const scopes = parseScopes(scope.trim() ? scope : [...MCP_SCOPES]);
-  if (scopes.length === 0) return null;
+  const scopes = requestedScopes(scope);
   return { clientId, clientName: client.name, redirectUri, challenge, scope, scopes, state };
 }
 
 /** The address the person returns to, with the result added. Built with URL so state and code are encoded. */
 export function returnUrl(redirectUri: string, params: Record<string, string>): string {
   const u = new URL(redirectUri);
-  for (const [k, v] of Object.entries(params)) if (v) u.searchParams.set(k, v);
+  // RFC 9207: every authorization response (code or error) names the issuer, so a client can tell which server answered.
+  for (const [k, v] of Object.entries({ ...params, iss: SITE_ORIGIN })) if (v) u.searchParams.set(k, v);
   return u.toString();
 }
 
