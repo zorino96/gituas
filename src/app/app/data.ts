@@ -126,7 +126,7 @@ export function baseFor(kind: Kind): "/app" | "/newsroom" {
   return kind === "NEWS" ? "/newsroom" : "/app";
 }
 
-const DEFAULT_SHOP_NAME = "دووکانەکەم";
+const DEFAULT_SHOP_NAME = "هەژمارەکانم";
 const DEFAULT_NEWS_NAME = "کەناڵەکەم";
 
 /**

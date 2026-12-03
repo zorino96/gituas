@@ -151,7 +151,7 @@ export async function ensureWorkspace(userId: string, name?: string | null) {
   try {
     return await db.tenant.create({
       data: {
-        name: name?.trim() || "دووکانەکەم",
+        name: name?.trim() || "هەژمارەکانم",
         slug: `t-${userId.slice(0, 8)}${userId.slice(-4)}`,
         ownerId: userId,
         memberships: { create: { userId, role: "OWNER" } },
