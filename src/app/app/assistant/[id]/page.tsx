@@ -6,7 +6,7 @@ import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { requireWorkspace } from "../../data";
-import { getThreadAction } from "../chat-actions";
+import { chatModelsAction, getThreadAction, setThreadModelAction } from "../chat-actions";
 import { ChatScreen } from "../chat-screen";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +38,7 @@ export default async function ChatThreadPage({ params }: { params: Promise<{ id:
       remaining={r.remaining}
       support={{ url: supportWhatsAppUrl(), display: SUPPORT_WHATSAPP_DISPLAY }}
       getThread={getThreadAction}
+      models={{ load: chatModelsAction, save: setThreadModelAction }}
       // A turn of this chat still running (the page was reloaded mid-answer): the screen waits for the answer.
       busy={r.busy}
     />

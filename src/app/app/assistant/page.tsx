@@ -9,7 +9,7 @@ import { profileEnabled } from "@/lib/shop/profile-shared";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { loadConnections, requireWorkspace } from "../data";
 import { AssistantClient } from "./assistant-client";
-import { getChatStateAction, getThreadAction } from "./chat-actions";
+import { chatModelsAction, getChatStateAction, getThreadAction, setThreadModelAction } from "./chat-actions";
 import { ChatScreen } from "./chat-screen";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +54,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
       justConnected={!!sp.connected}
       connectError={typeof sp.error === "string" ? sp.error : undefined}
       getThread={getThreadAction}
+      models={{ load: chatModelsAction, save: setThreadModelAction }}
     />
   );
 }

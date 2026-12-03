@@ -85,6 +85,16 @@ export const chatEn: typeof chatCkb = {
     quickHint: "These buttons use no AI and do not count against your chats.",
     left: (day: number, month: number) => `Chats left: ${nf.format(day)} today · ${nf.format(month)} this month`,
     lastOnes: "Today's chats are used up. The quick buttons still work.",
+    model: {
+      label: "AI model",
+      standard: "Standard",
+      afterFirst: "Send your first message, then you can choose the model.",
+      cost: { low: "cheap", mid: "medium", high: "pricey" },
+      image: "pictures",
+      pdf: "PDF",
+      cannotRead: "cannot read your files",
+      cannotReadFiles: "This model cannot read the files you attached. Choose another model or remove them.",
+    },
     voice: {
       start: "Speak your message",
       stop: "Stop recording",

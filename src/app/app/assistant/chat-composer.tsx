@@ -8,6 +8,7 @@ import { ArrowUp, Camera, FolderOpen, Image as ImageIcon, Mic, Paperclip, Square
 
 import { QUICK_IDS } from "@/lib/chat/types";
 import { useT } from "@/lib/i18n/client";
+import { modelBlocks, type PickerModel } from "./chat-model";
 import { ACCEPT, MAX_FILES, pastedFiles, SOURCES, type Source } from "./chat-files";
 import type { ChatUploads } from "./use-chat-uploads";
 import { useVoiceInput } from "./use-voice-input";
@@ -29,6 +30,7 @@ export function Composer({
   onReview,
   remaining,
   fieldRef,
+  modelPicker,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -48,6 +50,8 @@ export function Composer({
   onReview: (v: boolean) => void;
   remaining: { day: number; month: number } | null;
   fieldRef: RefObject<HTMLTextAreaElement | null>;
+  /** The model choice for this chat. Left out: nothing is drawn (no OpenRouter key, a news desk, the dev preview). `locked` = no chat yet. */
+  modelPicker?: { models: PickerModel[]; value: string | null; locked: boolean; onPick: (id: string | null) => void };
 }) {
   const all = useT();
   const c = all.chat.composer;
@@ -217,6 +221,27 @@ export function Composer({
           >
             {recording ? <Square size={16} fill="currentColor" aria-hidden="true" /> : <Mic size={19} aria-hidden="true" />}
           </button>
+          {modelPicker && (
+            <select
+              className="ch-model"
+              aria-label={c.model.label}
+              title={modelPicker.locked ? c.model.afterFirst : c.model.label}
+              value={modelPicker.value ?? ""}
+              disabled={streaming || modelPicker.locked}
+              onChange={(e) => modelPicker.onPick(e.target.value || null)}
+            >
+              <option value="">{c.model.standard}</option>
+              {modelPicker.models.map((m) => {
+                const blocked = modelBlocks(m, uploads.files);
+                const badges = [c.model.cost[m.cost], m.image ? c.model.image : "", m.file ? c.model.pdf : ""].filter(Boolean).join(" · ");
+                return (
+                  <option key={m.id} value={m.id} disabled={blocked && m.id !== modelPicker.value}>
+                    {`${m.label} · ${badges}${blocked ? ` · ${c.model.cannotRead}` : ""}`}
+                  </option>
+                );
+              })}
+            </select>
+          )}
           {showReview && (
             <label className="ch-review" title={all.publish.ai.reviewHelp}>
               <input type="checkbox" checked={review} disabled={streaming} onChange={(e) => onReview(e.target.checked)} />
@@ -260,6 +285,14 @@ export function Composer({
           {uploads.error}
         </p>
       )}
+      {modelPicker && !modelPicker.locked && uploads.files.length > 0 && (() => {
+        const cur = modelPicker.models.find((m) => m.id === modelPicker.value);
+        return cur && modelBlocks(cur, uploads.files) ? (
+          <p className="ch-foot warn" role="status">
+            {c.model.cannotReadFiles}
+          </p>
+        ) : null;
+      })()}
       {textBlocked ? (
         <p className="ch-foot warn" role="status">
           {textBlocked}

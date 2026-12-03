@@ -367,3 +367,31 @@ export function safeHref(href: string | undefined): { href: string; external: bo
   if (/^https:\/\/[^\s]+$/.test(href)) return { href, external: true };
   return null;
 }
+
+/** One model the picker offers (from the catalog, already filtered by the workspace's plan and credit). */
+export interface PickerModel {
+  id: string;
+  label: string;
+  cost: "low" | "mid" | "high";
+  image: boolean;
+  file: boolean;
+  video: boolean;
+}
+
+/** What the picker needs: off (no key, or not a shop) or the allowed models and the thread's current choice. */
+export interface ChatModelsDto {
+  enabled: boolean;
+  current: string | null;
+  models: PickerModel[];
+}
+
+/** The picker's server side, passed in by the page (the dev preview leaves it out: no picker). */
+export interface ModelPicker {
+  load: (input: { id: string | null }) => Promise<ChatModelsDto>;
+  save: (input: { id: string; model: string | null }) => Promise<{ ok: boolean }>;
+}
+
+/** Whether a model cannot read a file in the tray: a picture, a PDF/TXT or a video it does not take. Pure. */
+export function modelBlocks(m: PickerModel, files: readonly { kind: string }[]): boolean {
+  return files.some((f) => (f.kind === "image" && !m.image) || (f.kind === "document" && !m.file) || (f.kind === "video" && !m.video));
+}

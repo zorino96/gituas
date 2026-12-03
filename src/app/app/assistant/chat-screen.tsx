@@ -20,6 +20,8 @@ import {
   offersContact,
   retryPlan,
   TMP_PREFIX,
+  type ChatModelsDto,
+  type ModelPicker,
   type ScreenErrorCode,
   type SentTurn,
 } from "./chat-model";
@@ -51,6 +53,8 @@ export interface ChatScreenProps {
   connectError?: string;
   /** Reads the chat again from the server: after a Stop, a lost connection, or a page that was closed while a card ran. */
   getThread?: GetThread;
+  /** The model picker's server side (shop only). Left out, or off on the server (no OpenRouter key): no picker is drawn. */
+  models?: ModelPicker;
   /** The chat was opened while a turn of it was still running on the server (a reload mid-answer): the screen waits for the answer. */
   busy?: boolean;
   transport?: ChatTransport;
@@ -100,6 +104,7 @@ export function ChatScreen({
   justConnected = false,
   connectError,
   getThread,
+  models,
   busy: openedBusy = false,
   transport = httpTransport,
   put,
@@ -120,6 +125,16 @@ export function ChatScreen({
   const showReview = ownShowReview ?? shell.kind === "shop";
   const [state, dispatch] = useReducer(chatReducer, undefined, () => initialChatState({ threadId: thread?.id ?? null, title: thread?.title ?? "", messages: initialMessages, remaining }));
   const [input, setInput] = useState("");
+  const [modelsDto, setModelsDto] = useState<ChatModelsDto | null>(null);
+  const threadIdForModels = state.threadId;
+  useEffect(() => {
+    if (!models) return;
+    let live = true;
+    models.load({ id: threadIdForModels }).then((d) => live && setModelsDto(d)).catch(() => live && setModelsDto(null));
+    return () => {
+      live = false;
+    };
+  }, [models, threadIdForModels]);
   const [review, setReview] = useState(true);
   const [deciding, setDeciding] = useState<Record<string, "confirm" | "cancel">>({});
   const [decideErrors, setDecideErrors] = useState<Record<string, string>>({});
@@ -625,6 +640,22 @@ export function ChatScreen({
               }}
               remaining={state.remaining}
               fieldRef={field}
+              modelPicker={
+                modelsDto?.enabled && models
+                  ? {
+                      models: modelsDto.models,
+                      value: modelsDto.current,
+                      locked: !state.threadId,
+                      onPick: (id) => {
+                        const tid = state.threadId;
+                        if (!tid) return;
+                        const before = modelsDto;
+                        setModelsDto({ ...modelsDto, current: id });
+                        void models.save({ id: tid, model: id }).then((r) => r.ok || setModelsDto(before)).catch(() => setModelsDto(before));
+                      },
+                    }
+                  : undefined
+              }
             />
           )}
         </div>

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({ store: { count: vi.fn() } }));
 const data = vi.hoisted(() => ({ loadConnections: vi.fn(), requireWorkspace: vi.fn() }));
-const chatActions = vi.hoisted(() => ({ getChatStateAction: vi.fn(), getThreadAction: vi.fn() }));
+const chatActions = vi.hoisted(() => ({ getChatStateAction: vi.fn(), getThreadAction: vi.fn(), chatModelsAction: vi.fn(), setThreadModelAction: vi.fn() }));
 const chatOn = vi.hoisted(() => ({ chatEnabled: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/app/app/data", () => data);

@@ -5,7 +5,10 @@
 
 import { allowanceOf } from "@/lib/ai/meter";
 import { db } from "@/lib/db";
-import { setThreadModel } from "@/lib/chat/model-choice";
+import { openrouterConfigured } from "@/lib/ai/openrouter";
+import { pickerModels, resolveCatalogModel } from "@/lib/ai/catalog";
+import { modelAccessOf, setThreadModel } from "@/lib/chat/model-choice";
+import type { ChatModelsDto } from "./chat-model";
 import { remainingOf } from "@/lib/chat/turn";
 import { actorFromSession } from "@/lib/chat/session";
 import {
@@ -79,6 +82,23 @@ export async function setThreadModelAction(input: { id: string; model: string | 
   if (!who.ok) return { ok: false };
   const model = typeof input?.model === "string" && input.model.length <= 80 ? input.model : null;
   return { ok: await setThreadModel(String(input?.id ?? ""), { tenantId: who.actor.tenantId, userId: who.actor.userId }, model) };
+}
+
+/** The models the picker lists for this chat. Off (nothing shown) without the OpenRouter key or outside a shop. Never throws, never returns the key. */
+export async function chatModelsAction(input: { id: string | null }): Promise<ChatModelsDto> {
+  const off: ChatModelsDto = { enabled: false, current: null, models: [] };
+  try {
+    if (!openrouterConfigured()) return off;
+    const who = await actorFromSession();
+    if (!who.ok || who.actor.kind !== "shop") return off;
+    const access = await modelAccessOf(who.actor.tenantId);
+    const models = pickerModels(access).map((m) => ({ id: m.id, label: m.label, cost: m.cost, image: m.inputs.includes("image"), file: m.inputs.includes("file"), video: m.inputs.includes("video") }));
+    const id = typeof input?.id === "string" ? input.id : "";
+    const row = id ? await db.chatThread.findFirst({ where: { id, tenantId: who.actor.tenantId, userId: who.actor.userId }, select: { model: true } }) : null;
+    return { enabled: models.length > 0, current: resolveCatalogModel(row?.model, access), models };
+  } catch {
+    return off;
+  }
 }
 
 export async function deleteThreadAction(input: { id: string }): Promise<{ ok: boolean }> {
