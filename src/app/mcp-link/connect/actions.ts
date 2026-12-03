@@ -10,6 +10,9 @@ import { can } from "@/lib/newsroom/roles";
 
 const PROVIDERS = new Set(["facebook", "instagram", "tiktok", "youtube"]);
 
+/** The connect start route takes the OAuthProvider name in lower case (META_FACEBOOK -> meta_facebook). */
+const START_NAME: Record<string, string> = { facebook: "meta_facebook", instagram: "meta_instagram", tiktok: "tiktok", youtube: "youtube" };
+
 /** Uses the link up (it works once), then hands over to the normal connect start for that workspace. Returns only on failure. */
 export async function continueConnectAction(token: string, hubPlatform?: string): Promise<{ ok: false }> {
   const userId = (await auth())?.user?.id;
@@ -22,7 +25,7 @@ export async function continueConnectAction(token: string, hubPlatform?: string)
   const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
   if (!PROVIDERS.has(provider) || !m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
   await rememberWorkspace(tenantId);
-  redirect(`/api/oauth/${provider}/start?next=${encodeURIComponent("/app/mcp-done")}`);
+  redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent("/app/mcp-done")}`);
 }
 
 /**
@@ -36,5 +39,5 @@ async function hubConnect(token: string, provider: string, userId: string): Prom
   const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
   if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
   await rememberWorkspace(tenantId);
-  redirect(`/api/oauth/${provider}/start?next=${encodeURIComponent(`/mcp-link/connect?t=${token}`)}`);
+  redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent(`/mcp-link/connect?t=${token}`)}`);
 }
