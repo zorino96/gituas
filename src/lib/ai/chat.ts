@@ -277,6 +277,14 @@ async function request(t: Target, messages: ChatMsg[], tools: ChatToolSpec[], ma
   return { text: r.text, toolCalls: r.toolCalls, model: `${t.key}/${r.model ?? t.model}`, usage, finish: r.finish, ...(t.billed ? { costUsd } : {}) };
 }
 
+/** What a billed provider's call cost in USD: its own usage.cost, else the dearest list price we know (Opus), never 0. */
+export const billedCostUsd = (usage: { in: number; out: number }, costUsd?: number | null): number => costUsd ?? Math.max(1, microUsd("opus", usage.in, usage.out)) / 1e6;
+
+/** What one reply cost in micro-USD for the turn cost cap: the recorded cost of a billed provider, else the Haiku list price. */
+export function stepCostMicro(r: Pick<ChatStepResult, "usage" | "costUsd">): number {
+  return r.costUsd === undefined ? microUsd("haiku", r.usage.in, r.usage.out) : Math.ceil(billedCostUsd(r.usage, r.costUsd) * 1e6);
+}
+
 export interface ChatStepOptions {
   messages: ChatMsg[];
   tools: ChatToolSpec[];
@@ -327,7 +335,7 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
   const spend = async (usage: { in: number; out: number }, billed?: { costUsd?: number | null }) => {
     if (!opts.meter) return;
     try {
-      if (billed) await recordCostUsd(opts.meter, billed.costUsd ?? microUsd("opus", usage.in, usage.out) / 1e6);
+      if (billed) await recordCostUsd(opts.meter, billedCostUsd(usage, billed.costUsd));
       else await recordSpend(opts.meter, "haiku", usage.in, usage.out);
     } catch {
       /* the answer is kept; the month's count is one call short */

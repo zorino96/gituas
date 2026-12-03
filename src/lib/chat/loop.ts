@@ -2,9 +2,8 @@
 // The model never changes anything by itself (see docs/chat-first/DESIGN.md): reads run, writes become held proposals that run
 // only when the person confirms or when the autonomy setting and the guard rules allow it.
 
-import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCall, chatStep as realChatStep } from "@/lib/ai/chat";
+import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCall, chatStep as realChatStep, stepCostMicro } from "@/lib/ai/chat";
 import type { Meter } from "@/lib/ai/meter";
-import { microUsd } from "@/lib/ai/models";
 import type { KnowledgeFeatures } from "@/lib/assistant/knowledge";
 import { dict } from "@/lib/i18n";
 import { LIMITS } from "./budget";
@@ -48,6 +47,8 @@ export interface TurnDeps {
   tools: ChatTool[];
   snapshot: () => Promise<Snapshot>;
   meter?: Meter;
+  /** An OpenRouter model chosen for this turn (already checked against the catalog and the plan); unset = the default chain. */
+  model?: string;
   now: () => number;
 }
 
@@ -257,7 +258,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     emit({ t: "status", text: say(step === 0 ? "thinking" : "working", actor.lang) });
     let r: ChatStepResult;
     try {
-      r = await deps.step({ messages, tools: specs, meter: deps.meter, deadlineAt: deadline, allowFree: !tainted, kurdish: actor.lang === "ckb", now: deps.now });
+      r = await deps.step({ messages, tools: specs, meter: deps.meter, deadlineAt: deadline, allowFree: !tainted, kurdish: actor.lang === "ckb", model: deps.model, now: deps.now });
     } catch (e) {
       stop = e instanceof AllowanceExhausted ? "allowance" : "error";
       break;
@@ -265,7 +266,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     steps++;
     const calls = r.toolCalls.map((c, i) => ({ ...c, id: `t${userRow.seq}s${step}c${i}` }));
     model = r.model;
-    costMicro += microUsd("haiku", r.usage.in, r.usage.out);
+    costMicro += stepCostMicro(r);
     if (!calls.length) {
       finalText = r.text;
       finished = true;

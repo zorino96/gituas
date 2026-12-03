@@ -30,7 +30,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-import { chatStep, chatTargets, isFreeModel, parseChatReply } from "@/lib/ai/chat";
+import { chatStep, chatTargets, isFreeModel, parseChatReply, stepCostMicro } from "@/lib/ai/chat";
 import { TOTAL } from "@/lib/ai/meter";
 import { cleanModel, mayUseOpenrouter, openrouterUser } from "@/lib/ai/openrouter";
 import { resetAiCooling } from "@/lib/ai/provider";
@@ -182,5 +182,15 @@ describe("chatStep through OpenRouter", () => {
     expect(fetchMock.mock.calls.every((c) => !(c as unknown as [string])[0].startsWith("https://openrouter.ai"))).toBe(true);
     st.tenant.aiCreditUsd = 0.5;
     expect(await mayUseOpenrouter("t1")).toBe(true);
+  });
+});
+
+describe("turn cost cap uses the recorded cost", () => {
+  it("counts a billed reply at its usage.cost, a billed reply without one at a non-zero list estimate, others at Haiku list price", () => {
+    expect(stepCostMicro({ usage: { in: 10, out: 10 }, costUsd: 0.05 })).toBe(50_000);
+    expect(stepCostMicro({ usage: { in: 1000, out: 100 }, costUsd: null })).toBeGreaterThan(0);
+    const haiku = stepCostMicro({ usage: { in: 9000, out: 500 } });
+    expect(haiku).toBeGreaterThan(0);
+    expect(stepCostMicro({ usage: { in: 9000, out: 500 }, costUsd: null })).toBeGreaterThan(haiku);
   });
 });
