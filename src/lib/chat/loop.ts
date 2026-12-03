@@ -2,6 +2,7 @@
 // The model never changes anything by itself (see docs/chat-first/DESIGN.md): reads run, writes become held proposals that run
 // only when the person confirms or when the autonomy setting and the guard rules allow it.
 
+import { turnContent } from "@/lib/ai/attachments";
 import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCall, chatStep as realChatStep, stepCostMicro } from "@/lib/ai/chat";
 import type { Meter } from "@/lib/ai/meter";
 import type { KnowledgeFeatures } from "@/lib/assistant/knowledge";
@@ -124,10 +125,15 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   const advisorOn = actor.kind === "shop" && hasProfileState(snap.state);
   const snapshotText = JSON.stringify(snap.state);
   const fileNote = input.attachments.length ? `\n[attached: ${input.attachments.map((a) => `${a.id} (${a.kind})`).join(", ")}]` : "";
+  // What the model sees of THIS turn's files (pictures and PDFs for a chosen model that takes them, text files as labelled data).
+  // Built for this call only: the saved message and the history stay plain text.
+  const seen = await turnContent(input.text + fileNote, input.attachments, { tenantId: actor.tenantId, model: deps.model });
+  if (seen.untrusted) tainted = readUntrusted = true;
+  if (seen.unseen.length) emit({ t: "status", text: say("attachNotSeen", actor.lang) });
   const messages: ChatMsg[] = [
     { role: "system", content: (actor.kind === "news" ? systemPromptNews : systemPrompt)({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, advisor: advisorOn, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
     ...buildHistory(priorRows, runMap),
-    { role: "user", content: input.text + fileNote },
+    { role: "user", content: seen.content },
   ];
   const ctx: ToolCtx = { ...toolCtx(actor, { threadId: thread.id, attachments: everyAttachment, review: input.review, deadline }), latestAttachments: input.attachments.map((a) => a.id) };
 

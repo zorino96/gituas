@@ -29,6 +29,12 @@ const ERRORS: Record<ChatErrorCode, Table> = {
 export const errorText = (code: ChatErrorCode, lang: Lang): string => ERRORS[code][lang];
 
 const SAY = {
+  /** The chosen model could not read a file the person attached (a picture, PDF or video it cannot take). */
+  attachNotSeen: {
+    ckb: "ئەم مۆدێلە ناتوانێت ئەو فایلە ببینێت؛ تەنها ناوەکەی دەزانێت.",
+    ar: "هذا النموذج لا يستطيع رؤية الملف المرفق؛ يعرف اسمه فقط.",
+    en: "This model cannot see the attached file; it only knows its name.",
+  },
   /** The turn ran out of steps or time before the model finished. */
   turnCut: {
     ckb: "لێرەدا وەستام تا زۆر نەخایەنێت. بڵێ «بەردەوامبە» تا تەواوی بکەم.",

@@ -17,8 +17,15 @@ import { estimateTokens, microUsd, modelFor } from "./models";
 import { cleanModel, isFreeOpenrouterModel, mayUseOpenrouter, openrouterConfigured, openrouterExtra, openrouterHeaders, OPENROUTER_URL, readCostUsd } from "./openrouter";
 import { AiUnavailable, coolStep, kurdishOrder, mainOrder, stepCooling } from "./provider";
 
+/** A part of a user message that carries more than text (OpenAI format; OpenRouter reads "file" parts with its file parser). */
+export type ContentPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } }
+  | { type: "file"; file: { filename: string; file_data: string } };
+
 export type ChatMsg =
-  | { role: "system" | "user"; content: string }
+  | { role: "system"; content: string }
+  | { role: "user"; content: string | ContentPart[] }
   | { role: "assistant"; content: string | null; tool_calls?: { id: string; type: "function"; function: { name: string; arguments: string } }[] }
   | { role: "tool"; tool_call_id: string; content: string };
 
@@ -249,9 +256,33 @@ export function flattenToolHistory(messages: ChatMsg[]): ChatMsg[] {
   return out;
 }
 
+/** Tokens of one image part (vision.ts: about 800) and the most a file part is counted as. */
+const IMAGE_TOKENS = 800;
+const FILE_TOKENS_MAX = 100_000;
+
+/** A token estimate of a conversation that does not count base64 as text: a picture is about 800 tokens, a file by its size. */
+export function messagesTokens(messages: ChatMsg[]): number {
+  let n = 0;
+  for (const m of messages) {
+    if (m.role === "user" && Array.isArray(m.content)) {
+      for (const p of m.content) n += p.type === "text" ? estimateTokens(p.text) : p.type === "image_url" ? IMAGE_TOKENS : Math.min(FILE_TOKENS_MAX, Math.ceil(p.file.file_data.length / 8));
+    } else {
+      n += estimateTokens(JSON.stringify(m));
+    }
+  }
+  return n;
+}
+
+/** The same conversation with every picture and file part dropped (the text part stays): for a provider that was not asked to read them. */
+export function textOnlyMessages(messages: ChatMsg[]): ChatMsg[] {
+  return messages.map((m) => (m.role === "user" && Array.isArray(m.content) ? { role: "user" as const, content: m.content.map((p) => (p.type === "text" ? p.text : "")).join("") } : m));
+}
+
 const hasToolTraffic = (messages: ChatMsg[]) => messages.some((m) => m.role === "tool");
 
 async function request(t: Target, messages: ChatMsg[], tools: ChatToolSpec[], maxTokens: number, timeoutMs: number): Promise<ChatStepResult> {
+  // Pictures and files go only to the OpenRouter model the user chose; every other provider (also after a fall-back) reads the text.
+  if (!t.billed) messages = textOnlyMessages(messages);
   const res = await fetch(t.url, {
     method: "POST",
     headers: t.headers,
@@ -271,7 +302,7 @@ async function request(t: Target, messages: ChatMsg[], tools: ChatToolSpec[], ma
     throw new Error(`HTTP ${res.status} ${typeof code === "string" ? code.slice(0, 40) : "unknown"}`);
   }
   const r = parseChatReply(raw);
-  const usage = r.usage ?? { in: estimateTokens(JSON.stringify(messages) + JSON.stringify(tools)), out: estimateTokens(r.text + r.toolCalls.map((c) => c.args).join("")) };
+  const usage = r.usage ?? { in: messagesTokens(messages) + estimateTokens(JSON.stringify(tools)), out: estimateTokens(r.text + r.toolCalls.map((c) => c.args).join("")) };
   const costUsd = t.billed ? r.costUsd : undefined;
   if (!r.text && !r.toolCalls.length) throw new EmptyChatReply(usage, costUsd);
   return { text: r.text, toolCalls: r.toolCalls, model: `${t.key}/${r.model ?? t.model}`, usage, finish: r.finish, ...(t.billed ? { costUsd } : {}) };
@@ -361,7 +392,7 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
         }
         if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
           // A call that timed out may still have been generated and billed: a cautious guess is counted.
-          await spend({ in: estimateTokens(JSON.stringify(opts.messages)), out: 800 });
+          await spend({ in: messagesTokens(opts.messages), out: 800 });
           errors.push(`${t.key}: timeout`);
           if (!cutByDeadline) coolStep(t.key, now());
           break;

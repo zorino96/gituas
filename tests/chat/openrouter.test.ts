@@ -103,6 +103,19 @@ describe("OpenRouter target", () => {
   });
 });
 
+describe("chatStep with attachment parts", () => {
+  const withImage = [{ role: "user" as const, content: [{ type: "text" as const, text: "look" }, { type: "image_url" as const, image_url: { url: "data:image/jpeg;base64,AAAA" } }] }];
+  it("sends the parts to the chosen OpenRouter model and only the text to the default chain", async () => {
+    const fetchMock = vi.fn(async () => ok({ model: MODEL, usage: { prompt_tokens: 10, completion_tokens: 5, cost: 0.01 }, choices: [{ message: { content: "ok" } }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await ask({ messages: withImage });
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).messages[0].content).toEqual(withImage[0].content);
+    fetchMock.mockClear();
+    await ask({ messages: withImage, model: undefined });
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).messages[0].content).toBe("look");
+  });
+});
+
 describe("chatStep through OpenRouter", () => {
   it("posts the right body and headers, parses text and tool calls, and books usage.cost", async () => {
     const fetchMock = vi.fn(async () => ok({ model: MODEL, usage: { prompt_tokens: 10, completion_tokens: 5, cost: 0.01 }, choices: [{ finish_reason: "tool_calls", message: { tool_calls: [{ id: "c1", function: { name: "get_orders_count", arguments: "{}" } }] } }] }));
