@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 
 import "@/app/app/app.css";
 import { auth, googleEnabled } from "@/auth";
+import { currentWorkspace } from "@/app/app/data";
 import { gmFontVars } from "@/app/app/fonts";
 import { LangSwitch } from "@/app/app/lang-switch";
 import { dirOf, getLang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { authorizeCallbackUrl, authorizeLoginUrl, authorizeSignupUrl, consentWorkspaces, parseAuthorize } from "@/lib/mcp/consent";
+import { consentConnections } from "@/lib/mcp/consent-connections";
 import { mcpEnabled } from "@/lib/mcp/flags";
+import { WA_APP_ID, WA_CONFIG_ID, WA_GRAPH } from "@/lib/whatsapp/cloud";
 import { ConsentForm } from "./consent-form";
 import { SignInStep } from "./sign-in-step";
 
@@ -47,6 +50,13 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
       const fields: Record<string, string> = {
         client_id: req.clientId, redirect_uri: req.redirectUri, code_challenge: req.challenge, scope: req.scope, state: req.state,
       };
+      // Sent only if the app sent it, so a platform round trip returns to the same request.
+      const resource = Array.isArray(sp.resource) ? sp.resource[0] : sp.resource;
+      if (resource) fields.resource = resource;
+      // After a platform sends the person back, the workspace they were working in is the one shown.
+      const active = (await currentWorkspace().catch(() => null))?.id ?? "";
+      const initial = workspaces.some((x) => x.id === active) ? active : workspaces[0].id;
+      const connections = await consentConnections(workspaces.map((x) => x.id));
       let host = req.redirectUri;
       try {
         const u = new URL(req.redirectUri);
@@ -54,7 +64,20 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
       } catch {
         /* shown as typed */
       }
-      body = <ConsentForm fields={fields} clientName={req.clientName} host={host} scopes={req.scopes} workspaces={workspaces} />;
+      body = (
+        <ConsentForm
+          fields={fields}
+          clientName={req.clientName}
+          host={host}
+          scopes={req.scopes}
+          workspaces={workspaces}
+          initialTenantId={initial}
+          activeId={active}
+          connections={connections}
+          wa={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
+          connectFailed={!!sp.error}
+        />
+      );
     }
   }
 

@@ -23,6 +23,12 @@ export const mcpEn: typeof mcpCkb = {
     badRequest: "This link is not valid. Go back to your AI app and try again.",
     noWorkspace: "You have no workspace where you can connect an AI app.",
     denied: "You chose not to allow it. You can close this page.",
+    connectTitle: "Connect your accounts",
+    connectHint: "Optional: you can also connect later from the chat.",
+    connectedAs: (name: string) => `Connected: ${name}`,
+    connectAgain: "Add another account",
+    connectWhatsapp: "A WhatsApp number is connected here in a small window.",
+    connectFailed: "Connecting did not work. Try again, or connect later from the chat.",
   },
 
   scopes: {

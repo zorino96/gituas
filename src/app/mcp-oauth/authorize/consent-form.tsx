@@ -4,23 +4,32 @@ import { useState, useTransition } from "react";
 
 import { useLang } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
+import type { ConsentConnections } from "@/lib/mcp/consent-connections";
 import type { McpScope } from "@/lib/mcp/tokens";
 import { decideAction } from "./actions";
+import { ConnectStep } from "./connect-step";
 
 /** Allow / Deny. On success the browser goes to the app's own address (it may be an app scheme, so not a server redirect). */
 export function ConsentForm({
-  fields, clientName, host, scopes, workspaces,
+  fields, clientName, host, scopes, workspaces, initialTenantId, activeId, connections, wa, connectFailed,
 }: {
   fields: Record<string, string>;
   clientName: string;
   host: string;
   scopes: McpScope[];
   workspaces: { id: string; name: string }[];
+  /** The workspace to start on: the one the person was working in, e.g. after a platform sent them back here. */
+  initialTenantId?: string;
+  activeId?: string;
+  /** Connected accounts per workspace; absent hides the "Connect your accounts" step. */
+  connections?: ConsentConnections;
+  wa?: { appId: string; configId: string; version: string } | null;
+  connectFailed?: boolean;
 }) {
   const words = mcpWords(useLang());
   const w = words.consent;
   const sc = words.scopes;
-  const [tenantId, setTenantId] = useState(workspaces[0]?.id ?? "");
+  const [tenantId, setTenantId] = useState(initialTenantId ?? workspaces[0]?.id ?? "");
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState<"denied" | "allowed" | null>(null);
@@ -71,6 +80,17 @@ export function ConsentForm({
           ))}
         </ul>
       </div>
+
+      {connections && (
+        <ConnectStep
+          fields={fields}
+          tenantId={tenantId}
+          activeId={activeId ?? tenantId}
+          connections={connections}
+          wa={wa ?? null}
+          failed={connectFailed === true}
+        />
+      )}
 
       <p className="gm-hint" style={{ margin: 0 }}>{w.afterAllow(host)}</p>
       <p className="gm-hint" style={{ margin: 0 }}>{words.privacy}</p>

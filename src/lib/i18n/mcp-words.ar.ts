@@ -23,6 +23,12 @@ export const mcpAr: typeof mcpCkb = {
     badRequest: "هذا الرابط غير صالح. عُد إلى تطبيق الذكاء الاصطناعي وحاول مرة أخرى.",
     noWorkspace: "ليس لديك مساحة عمل يمكنك ربط تطبيق ذكاء اصطناعي بها.",
     denied: "لقد رفضت. يمكنك إغلاق هذه الصفحة.",
+    connectTitle: "اربط حساباتك",
+    connectHint: "اختياري: يمكنك أيضاً الربط لاحقاً من المحادثة.",
+    connectedAs: (name: string) => `مرتبط: ${name}`,
+    connectAgain: "أضف حساباً آخر",
+    connectWhatsapp: "يُربط رقم واتساب هنا في نافذة صغيرة.",
+    connectFailed: "تعذّر الربط. حاول مرة أخرى، أو اربط لاحقاً من المحادثة.",
   },
 
   scopes: {

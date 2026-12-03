@@ -6,7 +6,7 @@ import { buildAuthorizeUrl } from "@/lib/oauth/flow";
 import type { OAuthProvider } from "@/generated/prisma/client";
 import { currentWorkspace } from "@/app/app/data";
 import { can } from "@/lib/newsroom/roles";
-import { safeNext } from "@/lib/safe-next";
+import { oauthReturnTo, returnsToWorkspace } from "@/lib/oauth/return-to";
 import { isAppOrigin, publicUrl } from "@/lib/hosts";
 
 export const runtime = "nodejs";
@@ -26,13 +26,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   const next = here.searchParams.get("next");
   // The parsed, normalised path is what's checked and stored, so encoded
   // dot-segments can't smuggle in another host.
-  const cleaned = safeNext(next, "");
-  const returnTo = /^\/(app|newsroom|dashboard)(\/|\?|$)/.test(cleaned) ? cleaned : "/app/settings";
+  const returnTo = oauthReturnTo(next);
 
   // The shop and the newsroom connect pages to the workspace being worked in,
   // and only owners and editors may. The operator dashboard keeps its own tenant.
   let tenantId: string;
-  if (/^\/(app|newsroom)(\/|$)/.test(returnTo)) {
+  if (returnsToWorkspace(returnTo)) {
     const ws = await currentWorkspace();
     if (!ws) return NextResponse.redirect(new URL("/login", here));
     if (!can(ws.role, "configure")) {

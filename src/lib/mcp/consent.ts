@@ -74,6 +74,30 @@ export function authorizeCallbackUrl(p: Raw): string | null {
   return safeNext(path, "") === path ? path : null;
 }
 
+/** The platforms the consent page can start a connect for (WhatsApp signs up in a pop-up on the page instead). */
+export const CONNECT_PLATFORMS = ["facebook", "instagram", "tiktok", "youtube"] as const;
+export type ConnectPlatform = (typeof CONNECT_PLATFORMS)[number];
+
+/** The provider name the shop's connect start route takes, per platform. */
+const START_PROVIDER: Record<ConnectPlatform, string> = { facebook: "meta_facebook", instagram: "meta_instagram", tiktok: "tiktok", youtube: "youtube" };
+
+export function isConnectPlatform(v: unknown): v is ConnectPlatform {
+  return typeof v === "string" && (CONNECT_PLATFORMS as readonly string[]).includes(v);
+}
+
+/**
+ * The existing platform connect, started with a return address that is this very authorize request (client_id, redirect_uri,
+ * state, code_challenge and the rest exactly as sent), so the person comes back to the same consent page. Null when the
+ * platform is unknown or the return address does not survive the same-site check. ack=1 is added only when the person ticked
+ * the box that says they own the account (as Settings does).
+ */
+export function connectStartHref(platform: string, p: Raw, ack = false): string | null {
+  if (!isConnectPlatform(platform)) return null;
+  const back = authorizeCallbackUrl(p);
+  if (!back) return null;
+  return `/api/oauth/${START_PROVIDER[platform]}/start?next=${encodeURIComponent(back)}${ack ? "&ack=1" : ""}`;
+}
+
 /**
  * The shop sign-in and sign-up, which carry the same ?next on to Google, the emailed code or a password. The next
  * address is this very authorize request, so after signing in or up they land back here with every parameter intact.
