@@ -4,13 +4,14 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { isAppOrigin } from "@/lib/hosts";
+import { isOwnReturnPath } from "@/lib/oauth/return-to";
 import { cancelFacebookPageChoice, completeFacebookPageChoice } from "@/lib/oauth/flow";
 
 /** Back to where the connect started — only ever one of our own surfaces, on one of our own domains. */
 function withParam(path: string, key: string, value: string): string {
   const url = new URL(path, "https://x");
   const ownOrigin = url.origin === "https://x" || isAppOrigin(url.origin);
-  if (!ownOrigin || !/^\/(app|newsroom|dashboard)(\/|$)/.test(url.pathname)) {
+  if (!ownOrigin || !isOwnReturnPath(url.pathname)) {
     return `/app/settings?${key}=${encodeURIComponent(value)}`;
   }
   url.searchParams.set(key, value);

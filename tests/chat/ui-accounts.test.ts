@@ -222,7 +222,7 @@ describe("where connecting comes back to", () => {
   });
 
   it("is an address the OAuth start route accepts", () => {
-    const route = read("src/app/api/oauth/[provider]/start/route.ts");
+    const route = read("src/lib/oauth/return-to.ts");
     expect(route).toContain("(app|newsroom|dashboard)");
     for (const kind of ["shop", "news"] as const) expect(chatPathOf(kind)).toMatch(/^\/(app|newsroom|dashboard)(\/|\?|$)/);
   });
