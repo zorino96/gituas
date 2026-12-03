@@ -70,6 +70,8 @@ export const mcpEn: typeof mcpCkb = {
     connectTitle: (platform: string) => `Connect ${platform} to this workspace`,
     connectHint: "You go to the platform to give permission, then return to your AI app.",
     continue: "Continue",
+    hubTitle: "Connect your accounts to this workspace",
+    hubHint: "Press a platform, give permission, and come back to this page to add the next one. When you are done, return to your AI app.",
     uploadImage: "Upload a picture",
     uploadVideo: "Upload a video",
     pickImage: "Choose or take a photo",

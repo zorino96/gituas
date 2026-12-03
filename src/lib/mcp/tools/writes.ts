@@ -20,7 +20,7 @@ import { withActor } from "@/lib/mcp/actor";
 import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
 import { giveBackSlots, leftToday, takeSlots, type WriteKind } from "@/lib/mcp/limits";
 import { hasScope, sha256hex, type McpScope } from "@/lib/mcp/tokens";
-import { TOO_MANY_LINKS } from "@/lib/mcp/tools/links";
+import { noAccountText, TOO_MANY_LINKS } from "@/lib/mcp/tools/links";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 import { CAPTION_LIMITS, isJpegPath } from "@/lib/merchant/caption";
 import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
@@ -66,7 +66,7 @@ export function mcpSentence(message: string): string {
     const not = /^(\w+) is not connected/.exec(message);
     if (not) return w.refuse.notConnected(not[1]);
     if (/several/i.test(message)) return "This workspace has several Facebook Pages or Instagram accounts and no default is chosen, so Gituas will not guess. Ask the user to choose the account in the Gituas chat, then try again.";
-    return "No account is connected yet. Use get_connect_link to connect one.";
+    return "No account is connected yet. Use get_connect_link with no platform: it gives ONE link to a page that lists every platform.";
   }
   return message.replace(/\s*(?:attached|attachment)\b[^.]*\./gi, " ").trim() || w.refuse.internal;
 }
@@ -328,6 +328,14 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     return ok ? { text: text + shown } : refuse(text);
   };
 
+  /** A refusal from the chat tool's card, in the AI app's words; "nothing / not connected" also carries the single hub link. */
+  const refusedSentence = async (message: string): Promise<string> => {
+    const base = mcpSentence(message);
+    if (!/show_accounts/.test(message) || /several/i.test(message)) return base;
+    const not = /^(\w+) is not connected/.exec(message);
+    return noAccountText({ tenantId: auth.tenantId, userId: auth.userId }, not?.[1]);
+  };
+
   let whenIso: string | undefined;
   if (spec.name === "schedule_post") {
     const when = whenToBaghdad(args.when);
@@ -386,7 +394,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   try {
     await withActor(actor, () => spec.chat.card(ctx, clean.data));
   } catch (e) {
-    if (e instanceof ToolRefusal) return done(false, mcpSentence(e.message), "refused");
+    if (e instanceof ToolRefusal) return done(false, await refusedSentence(e.message), "refused");
     return done(false, w.refuse.internal, "error");
   }
 
@@ -399,7 +407,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   } catch (e) {
     if (e instanceof ToolRefusal) {
       await giveBackSlots(auth.tenantId, slots.taken);
-      return done(false, mcpSentence(e.message), "refused");
+      return done(false, await refusedSentence(e.message), "refused");
     }
     // The wait ended while the work may still go on (a post being published): the places stay taken and nobody should repeat it blindly.
     if (e instanceof Error && e.name === "TimeoutError") return done(false, "It took too long and may still have gone through. Check Facebook or Instagram before trying again.", "unknown");
@@ -409,7 +417,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   }
   if (!result.ok) {
     await giveBackSlots(auth.tenantId, slots.taken);
-    return done(false, mcpSentence(result.text), "failed");
+    return done(false, await refusedSentence(result.text), "failed");
   }
   const left = await leftToday(auth.tenantId);
   const body = { ok: true, tool: spec.name, ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };

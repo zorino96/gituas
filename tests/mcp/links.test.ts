@@ -68,8 +68,10 @@ vi.mock("@/lib/storage", () => ({
 import { POST as uploadRoute } from "@/app/api/mcp/upload/route";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { consumeLink, createLink, LINK_TTL_MS, LINKS_PER_HOUR, linkTokenWellFormed, peekLink } from "@/lib/mcp/links";
+import { db } from "@/lib/db";
 import { linkTools } from "@/lib/mcp/tools/links";
 import { mcpTools } from "@/lib/mcp/tools";
+import { readTools } from "@/lib/mcp/tools/reads";
 import { toolsFor } from "@/lib/mcp/server";
 
 const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read", "post"], ...o });
@@ -151,6 +153,30 @@ describe("get_connect_link", () => {
     expect(h.links[0]).toMatchObject({ purpose: "connect", userId: "u1", tenantId: "t1", payload: { platform: "instagram", provider: "META_INSTAGRAM" } });
     expect((await peekLink(tokenOf(url), "connect", { userId: "u1", tenantId: "t1" })).ok).toBe(true);
     expect(JSON.stringify(h.links)).not.toContain(tokenOf(url));
+  });
+
+  it("with no platform gives ONE hub link (no platform inside it) and says it lists every platform", async () => {
+    const r = await tool("get_connect_link").run({}, { auth: auth() });
+    expect(r.isError).toBeFalsy();
+    const url = linkIn(r.text);
+    expect(url).toContain("/mcp-link/connect?t=");
+    expect(h.links).toHaveLength(1);
+    expect(h.links[0]).toMatchObject({ purpose: "connect", userId: "u1", tenantId: "t1", payload: {} });
+    expect((await peekLink(tokenOf(url), "connect", { userId: "u1", tenantId: "t1" })).ok).toBe(true);
+    expect(tool("get_connect_link").description).toMatch(/ONE personal link/);
+    expect(tool("get_connect_link").description).toMatch(/never one link per platform/);
+  });
+
+  it("list_accounts with no account returns the one hub link", async () => {
+    const data = await import("@/app/app/data");
+    (data.loadAccountLists as any).mockResolvedValue({ META_FACEBOOK: [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] });
+    (db.store.findFirst as any).mockResolvedValue(null);
+    const r = await readTools.find((t) => t.name === "list_accounts")!.run({}, { auth: auth() });
+    expect(r.isError).toBeFalsy();
+    expect(r.text).toMatch(/No account is connected/);
+    expect(linkIn(r.text)).toContain("/mcp-link/connect?t=");
+    expect(h.links).toHaveLength(1);
+    expect(h.links[0].payload).toEqual({});
   });
 
   it("with a full plan gives the limit and a plans page address, and no link", async () => {

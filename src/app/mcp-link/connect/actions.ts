@@ -5,15 +5,16 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { rememberWorkspace } from "@/app/app/data";
 import { db } from "@/lib/db";
-import { consumeLink } from "@/lib/mcp/links";
+import { consumeLink, peekLink } from "@/lib/mcp/links";
 import { can } from "@/lib/newsroom/roles";
 
 const PROVIDERS = new Set(["facebook", "instagram", "tiktok", "youtube"]);
 
 /** Uses the link up (it works once), then hands over to the normal connect start for that workspace. Returns only on failure. */
-export async function continueConnectAction(token: string): Promise<{ ok: false }> {
+export async function continueConnectAction(token: string, hubPlatform?: string): Promise<{ ok: false }> {
   const userId = (await auth())?.user?.id;
   if (!userId) return { ok: false };
+  if (hubPlatform !== undefined) return hubConnect(token, hubPlatform, userId);
   const used = await consumeLink(token, "connect", { userId });
   if (!used.ok) return { ok: false };
   const { tenantId, payload } = used.link;
@@ -22,4 +23,18 @@ export async function continueConnectAction(token: string): Promise<{ ok: false 
   if (!PROVIDERS.has(provider) || !m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
   await rememberWorkspace(tenantId);
   redirect(`/api/oauth/${provider}/start?next=${encodeURIComponent("/app/mcp-done")}`);
+}
+
+/**
+ * Hub link (no platform in the link): the person may connect several platforms from one page, so the link is looked at, not used up.
+ * It stays bound to this person and workspace and still ends 15 minutes after it was made.
+ */
+async function hubConnect(token: string, provider: string, userId: string): Promise<{ ok: false }> {
+  const seen = await peekLink(token, "connect", { userId });
+  if (!seen.ok || typeof seen.link.payload.platform === "string" || !PROVIDERS.has(provider)) return { ok: false };
+  const { tenantId } = seen.link;
+  const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
+  if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
+  await rememberWorkspace(tenantId);
+  redirect(`/api/oauth/${provider}/start?next=${encodeURIComponent(`/mcp-link/connect?t=${token}`)}`);
 }

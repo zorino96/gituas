@@ -30,8 +30,23 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
     const seen = await peekLink(t, "connect", { userId });
     if (!seen.ok || !mcpTenantAllowed(seen.link.tenantId)) return linkProblem(lang, seen.ok ? "invalid" : seen.reason);
     const platform = typeof seen.link.payload.platform === "string" ? seen.link.payload.platform : "";
-    if (!NAMES[platform]) return linkProblem(lang, "invalid");
     const tenant = await db.tenant.findUnique({ where: { id: seen.link.tenantId }, select: { name: true } });
+    if (!platform) {
+      // The hub: every platform on one page, one button each.
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <h1 className="gm-title kufi" style={{ margin: 0 }}>{w.link.hubTitle}</h1>
+          <p className="gm-hint" style={{ margin: 0 }}>
+            {w.consent.workspace}: <bdi>{tenant?.name ?? ""}</bdi>
+          </p>
+          <p style={{ margin: 0 }}>{w.link.hubHint}</p>
+          {Object.entries(NAMES).map(([key, name]) => (
+            <ConnectButton key={key} token={t} platform={key} label={name} />
+          ))}
+        </div>
+      );
+    }
+    if (!NAMES[platform]) return linkProblem(lang, "invalid");
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <h1 className="gm-title kufi" style={{ margin: 0 }}>{w.link.connectTitle(NAMES[platform])}</h1>

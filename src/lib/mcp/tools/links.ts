@@ -24,16 +24,44 @@ const PROVIDERS: Record<string, OAuthProvider> = {
 const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
 export const TOO_MANY_LINKS = "Too many links were asked for in the last hour. Use one you already have, or try again a little later.";
 
+/** One personal link to the hub page that lists every platform. Used by get_connect_link (no platform) and by tools that find no account. */
+export async function hubLink(a: { tenantId: string; userId: string }): Promise<{ ok: true; text: string; url: string } | { ok: false; sentence: string }> {
+  if ((await linkRoom(a.tenantId, "connect")) < 1) return { ok: false, sentence: TOO_MANY_LINKS };
+  const link = await createLink({ purpose: "connect", userId: a.userId, tenantId: a.tenantId, payload: {} });
+  const data = { platform: "all", link: link.url, expiresInMinutes: MINUTES };
+  return { ok: true, url: link.url, text: `${wrapForModel(data, { untrusted: false })}\nGive this ONE link to the user: it lists every platform with a connect button. It expires in ${MINUTES} minutes.` };
+}
+
+/** The sentence a tool returns when no account (or not the asked platform) is connected: one line plus the single hub link. */
+export async function noAccountText(a: { tenantId: string; userId: string }, platform?: string): Promise<string> {
+  const lead = platform ? `${platform} is not connected to this workspace.` : "No account is connected to this workspace yet.";
+  try {
+    const made = await hubLink(a);
+    if (made.ok) return `${lead} Give the user this one link to connect their accounts, then try again.\n${made.text}`;
+  } catch {
+    /* fall through to the plain sentence */
+  }
+  return `${lead} Use get_connect_link (no platform) to get one link for connecting accounts.`;
+}
+
 const get_connect_link: McpToolDef = {
   name: "get_connect_link",
   title: "Get account connect link",
   description:
-    "Gives the user a personal link (valid 15 minutes, works once) to connect one platform to THIS Gituas workspace: facebook, instagram, tiktok or youtube. The user opens it, signs in to the platform and returns here. The link is single-use and is meant to be shown to the user unchanged. If the plan's account limit is full, no link is made and the limit is told instead.",
+    "Gives the user ONE personal link (valid 15 minutes) to a page that lists every platform (facebook, instagram, tiktok, youtube) with a connect button each, for THIS Gituas workspace. Call it with no platform and offer that single link, never one link per platform. The user opens it (signing up or in first if needed), connects what they want and returns here. Optional platform makes a single-use link for just that one platform. Show the link to the user unchanged. If the plan's account limit is full for a given platform, no link is made and the limit is told instead.",
   scope: "read",
-  inputSchema: { platform: z.enum(["facebook", "instagram", "tiktok", "youtube"]) },
+  inputSchema: { platform: z.enum(["facebook", "instagram", "tiktok", "youtube"]).optional() },
   annotations: NOT_READ_ONLY,
   async run(args, c) {
     if (!can(c.auth.role, "configure")) return refuse("This workspace role may not use this tool.");
+    if (args.platform === undefined || args.platform === null || args.platform === "") {
+      try {
+        const made = await hubLink(c.auth);
+        return made.ok ? { text: made.text } : refuse(made.sentence);
+      } catch {
+        return refuse("Could not make the link right now. Try again in a moment.");
+      }
+    }
     const platform = typeof args.platform === "string" ? args.platform : "";
     const provider = PROVIDERS[platform];
     if (!provider) return refuse("Platform must be facebook, instagram, tiktok or youtube.");

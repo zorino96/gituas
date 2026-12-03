@@ -10,6 +10,7 @@ import { ToolRefusal, type ReadTool, type ToolCtx } from "@/lib/chat/types";
 import { wrapForModel } from "@/lib/chat/wrap";
 import { db } from "@/lib/db";
 import { accountUsage } from "@/lib/oauth/account-limit";
+import { noAccountText } from "@/lib/mcp/tools/links";
 import { can } from "@/lib/newsroom/roles";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 
@@ -88,7 +89,7 @@ const list_accounts: McpToolDef = {
   name: "list_accounts",
   title: "List connected accounts",
   description:
-    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (name per platform), whether WhatsApp is connected, and how many accounts per platform the plan allows against how many are connected. It shows where a post or reply can go. It takes no arguments.",
+    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (name per platform), whether WhatsApp is connected, and how many accounts per platform the plan allows against how many are connected. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
   scope: "read",
   inputSchema: {},
   annotations: READ_ONLY,
@@ -109,7 +110,11 @@ const list_accounts: McpToolDef = {
       }
       // Only yes or no for WhatsApp: never the number, its ids or its token.
       const data = { platforms, whatsapp: { connected: !!wa } };
-      return out(data, total || wa ? `${plural(total, "account")} connected.` : "No account is connected yet. Use get_connect_link to connect one.", false);
+      if (!total && !wa) {
+        // Nothing connected: say so and hand over the ONE link to the page that lists every platform.
+        return out(data, await noAccountText({ tenantId: c.auth.tenantId, userId: c.auth.userId }), false);
+      }
+      return out(data, `${plural(total, "account")} connected.`, false);
     } catch {
       return refuse("Could not read that right now. Try again in a moment.");
     }

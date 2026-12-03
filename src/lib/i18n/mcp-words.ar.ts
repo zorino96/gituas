@@ -70,6 +70,8 @@ export const mcpAr: typeof mcpCkb = {
     connectTitle: (platform: string) => `ربط ${platform} بمساحة العمل هذه`,
     connectHint: "ستنتقل إلى المنصة لتمنح الإذن، ثم تعود إلى تطبيق الذكاء الاصطناعي.",
     continue: "متابعة",
+    hubTitle: "ربط حساباتك بمساحة العمل هذه",
+    hubHint: "اضغط على منصة، وامنح الإذن، ثم عد إلى هذه الصفحة لإضافة المنصة التالية. عند الانتهاء، ارجع إلى تطبيق الذكاء الاصطناعي.",
     uploadImage: "رفع صورة",
     uploadVideo: "رفع فيديو",
     pickImage: "اختر صورة أو التقطها",

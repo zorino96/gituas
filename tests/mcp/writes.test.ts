@@ -254,7 +254,7 @@ describe("posting", () => {
   it("the chat's screen-only advice (show_accounts) is turned into words an AI app can use", () => {
     expect(mcpSentence("Facebook is not connected. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.")).toBe("Facebook is not connected to this workspace. Ask for a connect link.");
     expect(mcpSentence("There are several Facebook Pages ... Call show_accounts: it puts the Choose button")).toMatch(/several/);
-    expect(mcpSentence("Nothing is connected yet. ... show_accounts ...")).toMatch(/get_connect_link/);
+    expect(mcpSentence("Nothing is connected yet. ... show_accounts ...")).toMatch(/get_connect_link with no platform/);
     expect(mcpSentence("The caption is too long for Instagram.")).toBe("The caption is too long for Instagram.");
   });
 
@@ -547,8 +547,13 @@ describe("TikTok", () => {
     chat("post_now").card.mockRejectedValue(new ToolRefusal("Facebook is not connected. Use show_accounts."));
     const r = await call("post_now", { platforms: ["facebook", "tiktok"], caption: "x", media_id: "med1" });
     expect(r.isError).toBe(true);
-    expect(h.links).toHaveLength(0);
+    // No TikTok link; the only link is the ONE connect hub link (no platform in it), since Facebook is not connected.
+    expect(h.links.filter((l) => l.purpose === "tiktok")).toHaveLength(0);
+    expect(h.links).toHaveLength(1);
+    expect(h.links[0]).toMatchObject({ purpose: "connect", payload: {} });
     expect(linkOf(r.text)).toBeUndefined();
+    expect(r.text).toContain("https://gituas.com/mcp-link/connect?t=");
+    expect(r.text).toMatch(/Facebook is not connected/);
   });
 
   it("refuses without media, with a non-JPEG picture, with another workspace media, when TikTok is not connected, or a caption over the limit", async () => {
