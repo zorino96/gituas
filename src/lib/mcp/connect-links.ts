@@ -26,6 +26,12 @@ export function claudeCodeCommand(url: string = MCP_URL): string {
   return `claude mcp add --transport http ${MCP_NAME} ${url}`;
 }
 
+/** OpenCode: add the server for every project, then start the OAuth sign-in. Two lines, one copy; a pasted block runs both in order. */
+export function opencodeCommand(url: string = MCP_URL): string {
+  return `opencode mcp add ${MCP_NAME} --global --url ${url}
+opencode mcp auth ${MCP_NAME}`;
+}
+
 /** Generic JSON snippet for OpenCode and other clients (OAuth sign-in; keys go in an Authorization header). */
 export function jsonSnippet(url: string = MCP_URL): string {
   return JSON.stringify({ mcp: { [MCP_NAME]: { type: "remote", url, enabled: true } } }, null, 2);

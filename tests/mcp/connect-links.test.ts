@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { claudeCodeCommand, cursorLink, jsonSnippet, jsonSnippetWithKey, MCP_URL, vscodeLink } from "@/lib/mcp/connect-links";
+import { claudeCodeCommand, cursorLink, jsonSnippet, opencodeCommand, jsonSnippetWithKey, MCP_URL, vscodeLink } from "@/lib/mcp/connect-links";
 
 describe("connect links", () => {
   it("builds the Cursor deeplink with base64 of {url}", () => {
@@ -23,6 +23,7 @@ describe("connect links", () => {
 
   it("gives the Claude Code command and JSON snippets", () => {
     expect(claudeCodeCommand()).toBe("claude mcp add --transport http gituas https://gituas.com/mcp");
+    expect(opencodeCommand().split(String.fromCharCode(10))).toEqual(["opencode mcp add gituas --global --url https://gituas.com/mcp", "opencode mcp auth gituas"]);
     expect(JSON.parse(jsonSnippet()).mcp.gituas.url).toBe(MCP_URL);
     expect(JSON.parse(jsonSnippetWithKey()).mcp.gituas.headers.Authorization).toMatch(/^Bearer gk_/);
   });

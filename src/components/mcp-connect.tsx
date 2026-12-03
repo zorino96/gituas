@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import type { Lang } from "@/lib/i18n/lang";
 import { mcpWords } from "@/lib/i18n/mcp-words";
-import { claudeCodeCommand, cursorLink, jsonSnippet, jsonSnippetWithKey, MCP_URL, vscodeLink } from "@/lib/mcp/connect-links";
+import { claudeCodeCommand, cursorLink, opencodeCommand, jsonSnippet, jsonSnippetWithKey, MCP_URL, vscodeLink } from "@/lib/mcp/connect-links";
 
 type Item = { id: string; name: string; steps: string; value?: string; open?: string; note?: string };
 
@@ -20,6 +20,7 @@ export function McpConnect({ lang, btn = "site-btn quiet", headingTag = "h2" }: 
     { id: "claudeCode", ...w.claudeCode, value: claudeCodeCommand() },
     { id: "cursor", ...w.cursor, open: cursorLink() },
     { id: "vscode", ...w.vscode, open: vscodeLink() },
+    { id: "opencode", ...w.opencode, value: opencodeCommand() },
     { id: "other", ...w.other, value: jsonSnippet(), note: w.keyNote },
   ];
 
