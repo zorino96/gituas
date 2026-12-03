@@ -12,8 +12,9 @@ import { randomUUID } from "node:crypto";
 import { altConfigured, altModels } from "./alt";
 import { deepseekConfigured, deepseekModel } from "./deepseek";
 import { kurdggConfigured, kurdggHeaders, partsText } from "./kurdgg";
-import { chooseTier, recordSpend, type Meter } from "./meter";
-import { estimateTokens, modelFor } from "./models";
+import { chooseTier, recordCostUsd, recordSpend, type Meter } from "./meter";
+import { estimateTokens, microUsd, modelFor } from "./models";
+import { cleanModel, isFreeOpenrouterModel, mayUseOpenrouter, openrouterConfigured, openrouterExtra, openrouterHeaders, OPENROUTER_URL, readCostUsd } from "./openrouter";
 import { AiUnavailable, coolStep, kurdishOrder, mainOrder, stepCooling } from "./provider";
 
 export type ChatMsg =
@@ -40,6 +41,11 @@ export interface ChatStepResult {
   model: string;
   usage: { in: number; out: number };
   finish: string | null;
+  /**
+   * What the provider billed for this reply, in USD (OpenRouter's usage.cost). Only set for a provider that bills per call:
+   * null when it did not say (the step then books a cautious list-price estimate), undefined for every other provider.
+   */
+  costUsd?: number | null;
 }
 
 /** The allowance of the month is used up (chat stops at the optional share of it). */
@@ -52,7 +58,7 @@ export class AllowanceExhausted extends Error {
 
 /** A reply that arrived (and was paid for) but had neither text nor a tool call. */
 class EmptyChatReply extends Error {
-  constructor(readonly usage: { in: number; out: number }) {
+  constructor(readonly usage: { in: number; out: number }, readonly costUsd?: number | null) {
     super("empty reply");
     this.name = "EmptyChatReply";
   }
@@ -74,6 +80,8 @@ interface Target {
   headers: Record<string, string>;
   model: string;
   extra: Record<string, unknown>;
+  /** The provider reports what each call cost (usage.cost, USD): the call is booked at that, not at list prices. */
+  billed?: boolean;
 }
 
 function mainTarget(): Target | null {
@@ -101,15 +109,29 @@ function altTarget(model: string): Target | null {
   return { key: `alt:${model}`, url: `${base}/chat/completions`, headers: { Authorization: `Bearer ${process.env.ALT_AI_API_KEY!.trim()}`, "Content-Type": "application/json" }, model, extra: {} };
 }
 
-/** The free open models of the gateway ("oc/..."): a free gateway can keep what it is sent, so a buyer's words never go to them. */
-export const isFreeModel = (model: string): boolean => model.startsWith("oc/");
+/** An OpenRouter model the user chose for this chat. Only built when OpenRouter is switched on (a key is set). */
+function openrouterTarget(model: string | undefined, scope: string | undefined): Target | null {
+  const m = cleanModel(model);
+  if (!m || !openrouterConfigured()) return null;
+  return { key: `or:${m}`, url: OPENROUTER_URL, headers: openrouterHeaders(), model: m, extra: openrouterExtra(scope), billed: true };
+}
 
-/** The providers to try, in the owner's order (AI_ORDER); whatever the order leaves out still follows it. */
-export function chatTargets(order: string[] = mainOrder(), allowFree = true): Target[] {
+/**
+ * The free open models of the gateway ("oc/...") and OpenRouter's ":free" variants: a free endpoint can keep what it is sent,
+ * so a buyer's words never go to them.
+ */
+export const isFreeModel = (model: string): boolean => model.startsWith("oc/") || isFreeOpenrouterModel(model);
+
+/**
+ * The providers to try, in the owner's order (AI_ORDER); whatever the order leaves out still follows it. A chosen OpenRouter model
+ * (with OpenRouter switched on) goes first; without one the list is exactly what it was.
+ */
+export function chatTargets(order: string[] = mainOrder(), allowFree = true, chosen?: { model?: string; scope?: string }): Target[] {
   const out: Target[] = [];
   const add = (t: Target | null) => {
     if (t && (allowFree || !isFreeModel(t.model)) && !out.some((x) => x.key === t.key)) out.push(t);
   };
+  if (chosen?.model) add(openrouterTarget(chosen.model, chosen.scope));
   for (const step of order) {
     if (step === "main") add(mainTarget());
     else if (step === "deepseek") add(deepseekTarget());
@@ -124,7 +146,7 @@ export function chatTargets(order: string[] = mainOrder(), allowFree = true): Ta
 
 interface ReplyChunk {
   model?: string;
-  usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
+  usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; cost?: unknown };
   choices?: {
     finish_reason?: unknown;
     message?: { content?: unknown; tool_calls?: { id?: string; function?: { name?: string; arguments?: unknown } }[] };
@@ -138,6 +160,8 @@ export interface ParsedReply {
   finish: string | null;
   model: string | null;
   usage: { in: number; out: number } | null;
+  /** usage.cost (USD) when the provider billed it in the reply (OpenRouter), else null. */
+  costUsd: number | null;
 }
 
 const argText = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : JSON.stringify(v));
@@ -151,11 +175,13 @@ export function parseChatReply(raw: string): ParsedReply {
   let finish: string | null = null;
   let model: string | null = null;
   let usage: ParsedReply["usage"] = null;
+  let costUsd: number | null = null;
   const calls = new Map<number, { id?: string; name?: string; args: string }>();
   const readUsage = (u: ReplyChunk["usage"]) => {
     const a = Number(u?.prompt_tokens);
     const b = Number(u?.completion_tokens);
     if (Number.isFinite(a) && Number.isFinite(b) && a + b > 0) usage = { in: a, out: b };
+    costUsd = readCostUsd(u?.cost) ?? costUsd;
   };
   const take = (c: ReplyChunk) => {
     model = c.model ?? model;
@@ -176,7 +202,8 @@ export function parseChatReply(raw: string): ParsedReply {
       calls.set(1000 + i, { id: d.id, name: d.function?.name, args: argText(d.function?.arguments) });
     }
   };
-  if (raw.trimStart().startsWith("data:")) {
+  // OpenRouter opens a stream with a comment line (": OPENROUTER PROCESSING"), so a leading ":" counts as a stream too.
+  if (/^\s*(data:|:)/.test(raw)) {
     for (const line of raw.split(/\r?\n/)) {
       const t = line.trim();
       if (!t.startsWith("data:")) continue;
@@ -200,7 +227,7 @@ export function parseChatReply(raw: string): ParsedReply {
     // A provider that sends no id gets a random one: a position ("call_1") repeats in every step and turn.
     .map(([, c]) => ({ id: c.id || `call_${randomUUID().replace(/-/g, "")}`, name: c.name ?? "", args: c.args }))
     .filter((c) => c.name);
-  return { text: text.trim(), toolCalls, finish, model, usage };
+  return { text: text.trim(), toolCalls, finish, model, usage, costUsd };
 }
 
 /**
@@ -245,8 +272,9 @@ async function request(t: Target, messages: ChatMsg[], tools: ChatToolSpec[], ma
   }
   const r = parseChatReply(raw);
   const usage = r.usage ?? { in: estimateTokens(JSON.stringify(messages) + JSON.stringify(tools)), out: estimateTokens(r.text + r.toolCalls.map((c) => c.args).join("")) };
-  if (!r.text && !r.toolCalls.length) throw new EmptyChatReply(usage);
-  return { text: r.text, toolCalls: r.toolCalls, model: `${t.key}/${r.model ?? t.model}`, usage, finish: r.finish };
+  const costUsd = t.billed ? r.costUsd : undefined;
+  if (!r.text && !r.toolCalls.length) throw new EmptyChatReply(usage, costUsd);
+  return { text: r.text, toolCalls: r.toolCalls, model: `${t.key}/${r.model ?? t.model}`, usage, finish: r.finish, ...(t.billed ? { costUsd } : {}) };
 }
 
 export interface ChatStepOptions {
@@ -264,6 +292,11 @@ export interface ChatStepOptions {
    * Off until the gateway's Gemini has been seen to take tool calls (the probe {altTools:true, model} of /api/cron/ai-models).
    */
   kurdish?: boolean;
+  /**
+   * An OpenRouter model the user chose for this chat (its slug, "vendor/model"). Used first only when OPENROUTER_API_KEY is set, the
+   * call has a meter and the workspace may pay for it (mayUseOpenrouter); any failure falls through to the ordinary providers.
+   */
+  model?: string;
   /** For tests. */
   order?: string[];
   now?: () => number;
@@ -282,16 +315,20 @@ export function chatOrderFor(opts: Pick<ChatStepOptions, "order" | "kurdish">): 
  */
 export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
   const now = opts.now ?? Date.now;
-  const targets = chatTargets(chatOrderFor(opts), opts.allowFree ?? true);
+  // An OpenRouter call is always metered from its reply, so one without a meter, or from a workspace that may not pay, is not made.
+  const orModel = opts.model && opts.meter && openrouterConfigured() && (await mayUseOpenrouter(opts.meter.scope)) ? opts.model : undefined;
+  const targets = chatTargets(chatOrderFor(opts), opts.allowFree ?? true, { model: orModel, scope: opts.meter?.scope });
   if (!targets.length) throw new AiUnavailable("no AI provider is configured");
   if (opts.meter) {
     const allowed = await chooseTier(opts.meter, "haiku", { essential: false }).catch((): "haiku" => "haiku");
     if (!allowed) throw new AllowanceExhausted();
   }
-  const spend = async (usage: { in: number; out: number }) => {
+  // A billed provider is booked at the cost it reported; when it did not, at Opus list prices (the dearest we know), never at 0.
+  const spend = async (usage: { in: number; out: number }, billed?: { costUsd?: number | null }) => {
     if (!opts.meter) return;
     try {
-      await recordSpend(opts.meter, "haiku", usage.in, usage.out);
+      if (billed) await recordCostUsd(opts.meter, billed.costUsd ?? microUsd("opus", usage.in, usage.out) / 1e6);
+      else await recordSpend(opts.meter, "haiku", usage.in, usage.out);
     } catch {
       /* the answer is kept; the month's count is one call short */
     }
@@ -306,11 +343,11 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
       const cutByDeadline = timeout < STEP_TIMEOUT_MS;
       try {
         const r = await request(t, flat ? flattenToolHistory(opts.messages) : opts.messages, opts.tools, opts.maxTokens ?? MAX_TOKENS, timeout);
-        await spend(r.usage);
+        await spend(r.usage, t.billed ? r : undefined);
         return r;
       } catch (e) {
         if (e instanceof EmptyChatReply) {
-          await spend(e.usage); // paid for all the same
+          await spend(e.usage, t.billed ? e : undefined); // paid for all the same
           errors.push(`${t.key}: empty reply`);
           break;
         }

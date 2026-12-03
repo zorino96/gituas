@@ -18,6 +18,7 @@ describe("parseChatReply", () => {
       finish: "tool_calls",
       model: "claude-haiku-5-5",
       usage: { in: 100, out: 20 },
+      costUsd: null,
     });
   });
 

@@ -1,0 +1,186 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const st = vi.hoisted(() => ({
+  usage: new Map<string, number>(),
+  tenant: { kind: "MERCHANT", aiCreditUsd: 0 as number | null, aiStarterGrantedAt: new Date() as Date | null, gituasPlan: null as string | null, gituasPaidUntil: null as Date | null },
+}));
+
+vi.mock("@/lib/db", () => ({
+  db: {
+    usage: {
+      findMany: vi.fn(async ({ where }: { where: { tenantId: string; month: string; metric: { in: string[] } } }) =>
+        where.metric.in.filter((m) => st.usage.has(`${where.tenantId}|${where.month}|${m}`)).map((metric) => ({ metric, count: st.usage.get(`${where.tenantId}|${where.month}|${metric}`)! })),
+      ),
+      upsert: vi.fn(async ({ where, create, update }: { where: { tenantId_month_metric: { tenantId: string; month: string; metric: string } }; create: { count: number }; update: { count: { increment: number } } }) => {
+        const w = where.tenantId_month_metric;
+        const k = `${w.tenantId}|${w.month}|${w.metric}`;
+        st.usage.set(k, st.usage.has(k) ? st.usage.get(k)! + update.count.increment : create.count);
+      }),
+    },
+    store: { findMany: vi.fn(async () => []) },
+    tenant: { findUnique: vi.fn(async () => ({ ...st.tenant })) },
+    $executeRaw: vi.fn(async (strings: TemplateStringsArray, ...v: unknown[]) => {
+      const q = strings.join("?");
+      if (q.includes("GREATEST")) {
+        st.tenant.aiCreditUsd = Math.max(0, (st.tenant.aiCreditUsd ?? 0) - (v[0] as number));
+        return 1;
+      }
+      return 0;
+    }),
+  },
+}));
+
+import { chatStep, chatTargets, isFreeModel, parseChatReply } from "@/lib/ai/chat";
+import { TOTAL } from "@/lib/ai/meter";
+import { cleanModel, mayUseOpenrouter, openrouterUser } from "@/lib/ai/openrouter";
+import { resetAiCooling } from "@/lib/ai/provider";
+import { monthKey } from "@/lib/billing/limits";
+import { TOPUP_MARGIN } from "@/lib/billing/prices";
+
+const TOOL = [{ type: "function" as const, function: { name: "get_orders_count", description: "x", parameters: { type: "object", properties: {} } } }];
+const MODEL = "openai/gpt-5-mini";
+const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+const spent = () => st.usage.get(`t1|${monthKey()}|${TOTAL}`) ?? 0;
+const ask = (extra: Record<string, unknown> = {}) =>
+  chatStep({ messages: [{ role: "user", content: "hi" }], tools: TOOL, deadlineAt: Date.now() + 30_000, meter: { scope: "t1" }, model: MODEL, ...extra });
+
+const env = { ...process.env };
+beforeEach(() => {
+  resetAiCooling();
+  st.usage.clear();
+  st.tenant = { kind: "MERCHANT", aiCreditUsd: 0, aiStarterGrantedAt: new Date(), gituasPlan: "BASIC", gituasPaidUntil: new Date(Date.now() + 86_400_000) };
+  process.env.KURDGG_API_KEY = "k";
+  process.env.KURDGG_BASE_URL = "https://gw.example/v1";
+  process.env.OPENROUTER_API_KEY = "sk-or-secret";
+  delete process.env.OPENROUTER_ENABLED;
+  delete process.env.DEEPSEEK_API_KEY;
+  delete process.env.ALT_AI_BASE_URL;
+  delete process.env.ALT_AI_API_KEY;
+  delete process.env.ALT_AI_MODELS;
+  process.env.AI_ORDER = "main";
+});
+afterEach(() => {
+  process.env = { ...env };
+  vi.unstubAllGlobals();
+});
+
+describe("parseChatReply cost", () => {
+  it("reads usage.cost from a JSON body and from the last streamed chunk, else null", () => {
+    expect(parseChatReply(JSON.stringify({ usage: { prompt_tokens: 5, completion_tokens: 2, cost: 0.0123 }, choices: [{ message: { content: "a" } }] })).costUsd).toBe(0.0123);
+    const sse = [": OPENROUTER PROCESSING", 'data: {"choices":[{"delta":{"content":"a"}}]}', 'data: {"choices":[],"usage":{"prompt_tokens":5,"completion_tokens":2,"cost":0.5}}', "data: [DONE]"].join("\n");
+    expect(parseChatReply(sse)).toMatchObject({ text: "a", costUsd: 0.5 });
+    expect(parseChatReply(JSON.stringify({ usage: { prompt_tokens: 1, completion_tokens: 1 }, choices: [{ message: { content: "a" } }] })).costUsd).toBeNull();
+    expect(parseChatReply(JSON.stringify({ usage: { cost: 0 }, choices: [{ message: { content: "a" } }] })).costUsd).toBeNull();
+  });
+});
+
+describe("OpenRouter target", () => {
+  it("is absent without a key or a chosen model, so the list is unchanged", () => {
+    const base = chatTargets().map((t) => t.key);
+    expect(chatTargets(undefined, true, { model: MODEL, scope: "t1" }).map((t) => t.key)).toEqual([`or:${MODEL}`, ...base]);
+    expect(chatTargets(undefined, true, { scope: "t1" }).map((t) => t.key)).toEqual(base);
+    delete process.env.OPENROUTER_API_KEY;
+    expect(chatTargets(undefined, true, { model: MODEL, scope: "t1" }).map((t) => t.key)).toEqual(base);
+    process.env.OPENROUTER_API_KEY = "k";
+    process.env.OPENROUTER_ENABLED = "0";
+    expect(chatTargets(undefined, true, { model: MODEL, scope: "t1" }).map((t) => t.key)).toEqual(base);
+  });
+
+  it("treats :free models as free and refuses odd model names", () => {
+    expect(isFreeModel("meta-llama/llama-3.3-70b-instruct:free")).toBe(true);
+    expect(isFreeModel(MODEL)).toBe(false);
+    expect(chatTargets(undefined, false, { model: "meta-llama/x:free", scope: "t1" }).some((t) => t.key.startsWith("or:"))).toBe(false);
+    expect(cleanModel("../etc")).toBeNull();
+    expect(cleanModel("a/b c")).toBeNull();
+    expect(cleanModel(MODEL)).toBe(MODEL);
+  });
+
+  it("sends a hash, never the workspace id", () => {
+    const u = openrouterUser("t1")!;
+    expect(u).toMatch(/^gt_[0-9a-f]{24}$/);
+    expect(u).not.toContain("t1");
+    expect(openrouterUser(undefined)).toBeUndefined();
+  });
+});
+
+describe("chatStep through OpenRouter", () => {
+  it("posts the right body and headers, parses text and tool calls, and books usage.cost", async () => {
+    const fetchMock = vi.fn(async () => ok({ model: MODEL, usage: { prompt_tokens: 10, completion_tokens: 5, cost: 0.01 }, choices: [{ finish_reason: "tool_calls", message: { tool_calls: [{ id: "c1", function: { name: "get_orders_count", arguments: "{}" } }] } }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await ask();
+    expect(r.toolCalls).toEqual([{ id: "c1", name: "get_orders_count", args: "{}" }]);
+    expect(r.costUsd).toBe(0.01);
+    expect(r.model.startsWith(`or:${MODEL}/`)).toBe(true);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer sk-or-secret");
+    const body = JSON.parse(init.body as string);
+    expect(body).toMatchObject({ model: MODEL, usage: { include: true }, tool_choice: "auto", stream: false });
+    expect(body.user).toBe(openrouterUser("t1"));
+    expect(body.tools).toEqual(TOOL);
+    expect(spent()).toBe(10_000);
+  });
+
+  it("spends the allowance first, then top-up credit at cost +30 %, never below zero", async () => {
+    st.tenant.aiCreditUsd = 1;
+    st.usage.set(`t1|${monthKey()}|${TOTAL}`, 2_790_000); // just under the 70 % optional share of the $4 allowance
+    vi.stubGlobal("fetch", vi.fn(async () => ok({ usage: { prompt_tokens: 1, completion_tokens: 1, cost: 1.3 }, choices: [{ message: { content: "x" } }] })));
+    await ask();
+    // 1,300,000 micro: 1,210,000 from the allowance, 90,000 micro (0.09 USD) from credit at +30 %
+    expect(spent()).toBe(2_790_000 + 1_300_000);
+    expect(st.tenant.aiCreditUsd).toBeCloseTo(1 - 0.09 * (1 + TOPUP_MARGIN), 6);
+    // the whole allowance is spent: credit pays, and stops at zero
+    st.usage.set(`t1|${monthKey()}|${TOTAL}`, 4_000_000);
+    st.tenant.aiCreditUsd = 0.001;
+    vi.stubGlobal("fetch", vi.fn(async () => ok({ usage: { prompt_tokens: 1, completion_tokens: 1, cost: 5 }, choices: [{ message: { content: "x" } }] })));
+    await ask();
+    expect(st.tenant.aiCreditUsd).toBe(0);
+  });
+
+  it("books a cautious non-zero estimate when the reply carries no cost", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ok({ usage: { prompt_tokens: 1000, completion_tokens: 100 }, choices: [{ message: { content: "x" } }] })));
+    await ask();
+    expect(spent()).toBeGreaterThan(0);
+  });
+
+  it("keeps the 70 % reserve: an optional call stops at the optional share", async () => {
+    st.usage.set(`t1|${monthKey()}|${TOTAL}`, 3_000_000); // 75 % of $4
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(ask()).rejects.toThrow(/allowance/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the default chain on a failure, books the fallback's list price and cools only OpenRouter", async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.startsWith("https://openrouter.ai") ? new Response('{"error":{"code":503,"message":"secret echo"}}', { status: 503 }) : ok({ usage: { prompt_tokens: 100, completion_tokens: 10 }, choices: [{ message: { content: "from main" } }] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await ask();
+    expect(r.text).toBe("from main");
+    expect(r.model.startsWith("main/")).toBe(true);
+    expect(r.costUsd).toBeUndefined();
+    expect(spent()).toBe(150); // 100 x $1 + 10 x $5 per million tokens, in micro-dollars
+    await ask();
+    expect(fetchMock.mock.calls.filter((c) => (c as unknown as [string])[0].startsWith("https://openrouter.ai"))).toHaveLength(1);
+  });
+
+  it("never echoes the provider's error text or the key", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":{"message":"bad key sk-or-secret"}}', { status: 401 })));
+    delete process.env.KURDGG_API_KEY;
+    const err = await ask().catch((e: Error) => e);
+    expect(String((err as Error).message)).not.toContain("sk-or-secret");
+    expect(String((err as Error).message)).not.toContain("bad key");
+  });
+
+  it("uses only the default chain when no model is chosen, there is no meter, or the workspace has no plan and no credit", async () => {
+    const fetchMock = vi.fn(async () => ok({ choices: [{ message: { content: "x" } }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await ask({ model: undefined });
+    await ask({ meter: undefined });
+    st.tenant.gituasPlan = null;
+    expect(await mayUseOpenrouter("t1")).toBe(false);
+    await expect(ask()).rejects.toThrow(/allowance/); // no plan, no credit: nothing at all
+    expect(fetchMock.mock.calls.every((c) => !(c as unknown as [string])[0].startsWith("https://openrouter.ai"))).toBe(true);
+    st.tenant.aiCreditUsd = 0.5;
+    expect(await mayUseOpenrouter("t1")).toBe(true);
+  });
+});

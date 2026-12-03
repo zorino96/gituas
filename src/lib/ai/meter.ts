@@ -89,7 +89,18 @@ export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential
 
 /** Adds one call's cost. Two calls at once can both pass the check; one call over is accepted. */
 export async function recordSpend(meter: Meter, tier: AiTier, tokensIn: number, tokensOut: number): Promise<number> {
-  const cost = microUsd(tier, tokensIn, tokensOut);
+  return book(meter, microUsd(tier, tokensIn, tokensOut), tier === "opus");
+}
+
+/**
+ * Adds the real cost (USD, as the provider billed it: OpenRouter's usage.cost) of one call. Counted in micro-dollars, rounded
+ * up and never 0; the allowance is spent first and what goes past it comes off the top-up balance at cost plus the margin.
+ */
+export async function recordCostUsd(meter: Meter, costUsd: number): Promise<number> {
+  return book(meter, Math.max(1, Math.ceil((Number.isFinite(costUsd) ? Math.max(0, costUsd) : 0) * 1e6)), false);
+}
+
+async function book(meter: Meter, cost: number, opus: boolean): Promise<number> {
   const month = monthKey();
   // The allowance is spent first; only what goes past it is charged to the top-up balance.
   const [limit, before] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope, month)]);
@@ -100,6 +111,6 @@ export async function recordSpend(meter: Meter, tier: AiTier, tokensIn: number, 
       create: { tenantId: meter.scope, month, metric, count: cost },
       update: { count: { increment: cost } },
     });
-  await Promise.all([bump(TOTAL), ...(tier === "opus" ? [bump(OPUS)] : []), ...(overflow > 0 ? [spendCredit(meter.scope, creditCharge(overflow / 1e6))] : [])]);
+  await Promise.all([bump(TOTAL), ...(opus ? [bump(OPUS)] : []), ...(overflow > 0 ? [spendCredit(meter.scope, creditCharge(overflow / 1e6))] : [])]);
   return cost;
 }
