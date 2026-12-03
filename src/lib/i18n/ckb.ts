@@ -407,7 +407,7 @@ export const ckb = {
     attach: "وێنە یان ڤیدیۆ هاوپێچ بکە",
     removeFile: "لابردن",
     upload: {
-      badType: "تەنها وێنە (JPEG، PNG، WebP) و ڤیدیۆ (MP4، MOV).",
+      badType: "تەنها وێنە (JPEG، PNG، WebP)، ڤیدیۆ (MP4، MOV)، PDF یان TXT.",
       tooBig: (mb: number) => `فایلەکە لە ${mb} MB گەورەترە.`,
       failed: "فایلەکە بار نەکرا. دووبارە هەوڵ بدەرەوە.",
       uploading: "بار دەکرێت…",

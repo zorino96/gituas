@@ -9,7 +9,7 @@ import { upload } from "@/lib/upload-client";
 import type { ChatAttachment } from "@/lib/chat/types";
 import { useT } from "@/lib/i18n/client";
 import { imageToJpeg } from "../publish/to-jpeg";
-import { addToTray, hasRoom, IMAGES, isHeic, MAX_BYTES, MAX_FILES, MB, VIDEOS } from "./chat-files";
+import { addToTray, DOC_MAX_BYTES, DOCS, docType, hasRoom, IMAGES, isHeic, looksLikeDoc, MAX_BYTES, MAX_FILES, MB, VIDEOS } from "./chat-files";
 
 export { ACCEPT, isUploadable, MAX_FILES, pastedFiles } from "./chat-files";
 
@@ -60,6 +60,29 @@ export function useChatUploads(workspaceId: string, put: PutFile = putToBlob) {
           if (!hasRoom(tray.current.length, onTheWay.current)) {
             setError(u.full);
             break;
+          }
+          const doc = docType(raw);
+          if (doc) {
+            if (raw.size > DOC_MAX_BYTES) {
+              setError(u.tooBig(DOC_MAX_BYTES / MB));
+              continue;
+            }
+            const head = new Uint8Array(await raw.slice(0, 64).arrayBuffer());
+            if (!looksLikeDoc(doc, head)) {
+              setError(u.badType);
+              continue;
+            }
+            onTheWay.current++;
+            try {
+              const file = raw.type === doc ? raw : new File([raw], raw.name, { type: doc });
+              const blob = await put(`merchant/${workspaceId}/chat-doc/${Date.now()}-${++named.current}.${DOCS[doc]}`, file);
+              const id = takeId();
+              if (!id) break;
+              change((list) => addToTray(list, { id, url: blob.url, pathname: blob.pathname, kind: "document", name: raw.name.slice(0, 80) || `file.${DOCS[doc]}` }));
+            } finally {
+              onTheWay.current--;
+            }
+            continue;
           }
           const isImage = !!IMAGES[raw.type];
           if (!isImage && !VIDEOS[raw.type]) {

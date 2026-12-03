@@ -107,7 +107,9 @@ export function Composer({
           <div className="ch-tray">
             {uploads.files.map((f) => (
               <span key={f.id} className="ch-tray-file">
-                {f.kind === "image" ? (
+                {f.kind === "document" ? (
+                  <span className="ch-doc">{f.name}</span>
+                ) : f.kind === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={f.url} alt={f.name} />
                 ) : (

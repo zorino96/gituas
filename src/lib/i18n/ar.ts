@@ -403,7 +403,7 @@ export const ar: Dict = {
     attach: "أرفق صورة أو فيديو",
     removeFile: "إزالة",
     upload: {
-      badType: "صور (JPEG وPNG وWebP) وفيديو (MP4 وMOV) فقط.",
+      badType: "صور (JPEG وPNG وWebP) وفيديو (MP4 وMOV) وملفات PDF أو TXT فقط.",
       tooBig: (mb: number) => `الملف أكبر من ${mb} ميغابايت.`,
       failed: "تعذّر رفع الملف. حاول مجدداً.",
       uploading: "جارٍ الرفع…",

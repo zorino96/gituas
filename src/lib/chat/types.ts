@@ -30,7 +30,8 @@ export interface ChatAttachment {
   id: string;
   url: string;
   pathname: string;
-  kind: "image" | "video";
+  /** "document" (PDF/TXT) is only ever read by the model; no publish or post tool can select it. */
+  kind: "image" | "video" | "document";
   name: string;
 }
 

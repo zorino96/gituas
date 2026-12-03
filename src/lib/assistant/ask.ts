@@ -25,7 +25,7 @@ export interface Answer {
 /** A file the owner attached in the chat; the model sees its id, kind and name only. */
 export interface AttachmentInfo {
   id: string;
-  kind: "image" | "video";
+  kind: "image" | "video" | "document";
   name: string;
 }
 

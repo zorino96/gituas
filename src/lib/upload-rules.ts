@@ -8,6 +8,8 @@ import { REF_LIMITS, refKind, refStoreOf } from "@/lib/advideo/ref-paths";
 import { can, type Role } from "@/lib/newsroom/roles";
 
 export const UPLOAD_ALLOWED = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"];
+export const DOC_TYPES = ["application/pdf", "text/plain"];
+export const DOC_MAX_BYTES = 12 * 1024 * 1024;
 const MAX_BYTES = 250 * 1024 * 1024;
 /** What a workspace that pays nothing may put on our storage: fewer, smaller files (it only needs them for its own posts). */
 const FREE_MAX_BYTES = 40 * 1024 * 1024;
@@ -51,5 +53,8 @@ export async function uploadRuleFor(
       ? { types: ["image/jpeg", "image/png", "image/webp"], max: REF_LIMITS.imageBytes }
       : { types: ["video/mp4", "video/quicktime"], max: REF_LIMITS.videoBytes };
   }
+  // Documents the chat reads (PDF, plain text): their own folder, small, never mixed with media a post could use.
+  if (pathname.startsWith(`merchant/${ws.id}/chat-doc/`)) return { types: DOC_TYPES, max: DOC_MAX_BYTES };
+  if (pathname.startsWith(`merchant/${ws.id}/chat-doc`)) throw new Error("Invalid path");
   return { types: UPLOAD_ALLOWED, max: paid ? MAX_BYTES : FREE_MAX_BYTES };
 }

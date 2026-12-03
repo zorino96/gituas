@@ -229,7 +229,11 @@ export function Files({ files, large = false }: { files: Pick<ChatAttachment, "u
   return (
     <div className={`ch-files${large ? " large" : ""}`}>
       {files.map((f, i) =>
-        f.kind === "image" ? (
+        f.kind === "document" ? (
+          <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="ch-file ch-doc">
+            {f.name || label}
+          </a>
+        ) : f.kind === "image" ? (
           <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="ch-file">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={f.url} alt={f.name || label} loading="lazy" />

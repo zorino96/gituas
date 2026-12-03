@@ -347,3 +347,7 @@ label.ca-opt:hover { background: var(--raised); }
   .ch-accbtn { height: 44px; }
   .ch-chip, .ch-menu button, .ch-rename, .ch-search input { min-height: 44px; }
 }
+
+/* A PDF or text file: a name chip instead of a picture. */
+.ch-doc { display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px; font-size: 12px; line-height: 1.3; text-align: center; overflow-wrap: anywhere; color: var(--text, inherit); background: var(--media); border: 1px solid var(--line); border-radius: 12px; min-height: 44px; max-width: 160px; overflow: hidden; }
+.ch-file.ch-doc { width: auto; height: auto; min-width: 84px; }

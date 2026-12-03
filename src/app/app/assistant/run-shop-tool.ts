@@ -108,6 +108,7 @@ export function cleanAttachments(raw: unknown, tenantId: string, max = 10): Chat
   for (const x of raw.slice(0, max)) {
     const a = x as Partial<ChatAttachment> | null;
     if (!a || typeof a.id !== "string" || !ID.test(a.id) || typeof a.url !== "string" || typeof a.pathname !== "string") continue;
+    // Documents (PDF/TXT) are for the model to read only: never a file a post, story or video can use.
     if (a.kind !== "image" && a.kind !== "video") continue;
     if (!isOwnBlobUrl(a.url, tenantId) || !a.pathname.startsWith(`merchant/${tenantId}/`) || a.pathname.includes("..")) continue;
     out.push({ id: a.id, url: a.url, pathname: a.pathname, kind: a.kind, name: String(a.name ?? "").slice(0, 80) });

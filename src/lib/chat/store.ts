@@ -407,7 +407,7 @@ export function isOwnAttachment(a: Partial<ChatAttachment> | null | undefined, t
     ATTACHMENT_ID.test(a.id) &&
     typeof a.url === "string" &&
     typeof a.pathname === "string" &&
-    (a.kind === "image" || a.kind === "video") &&
+    (a.kind === "image" || a.kind === "video" || (a.kind === "document" && a.pathname.startsWith(`merchant/${tenantId}/chat-doc/`))) &&
     isOwnBlobUrl(a.url, tenantId) &&
     a.pathname.startsWith(`merchant/${tenantId}/`) &&
     !a.pathname.includes("..")

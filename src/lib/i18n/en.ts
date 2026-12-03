@@ -400,7 +400,7 @@ export const en: Dict = {
     attach: "Attach a picture or video",
     removeFile: "Remove",
     upload: {
-      badType: "Pictures (JPEG, PNG, WebP) and videos (MP4, MOV) only.",
+      badType: "Pictures (JPEG, PNG, WebP), videos (MP4, MOV), PDF or TXT files only.",
       tooBig: (mb: number) => `The file is bigger than ${mb} MB.`,
       failed: "The file could not be uploaded. Try again.",
       uploading: "Uploading…",

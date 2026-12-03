@@ -492,7 +492,9 @@ export function AssistantClient({
           <div className="cg-files">
             {files.map((f) => (
               <span key={f.id} className="cg-file">
-                {f.kind === "image" ? (
+                {f.kind === "document" ? (
+                  <span className="gm-thumb">{f.name}</span>
+                ) : f.kind === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className="gm-thumb" src={f.url} alt={f.name} />
                 ) : (

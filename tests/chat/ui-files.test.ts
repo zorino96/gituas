@@ -63,3 +63,26 @@ describe("the phone's attach sheet", () => {
     expect(isHeic({ type: "image/jpeg", name: "a.jpg" })).toBe(false);
   });
 });
+
+import { docType, looksLikeDoc } from "@/app/app/assistant/chat-files";
+import { isOwnAttachment } from "@/lib/chat/store";
+
+describe("PDF and text files", () => {
+  const bytes = (s: string) => new TextEncoder().encode(s);
+  it("takes PDF and TXT, rejects exe, html and svg", () => {
+    expect(docType({ type: "application/pdf", name: "a.pdf" })).toBe("application/pdf");
+    expect(docType({ type: "", name: "a.txt" })).toBe("text/plain");
+    for (const [type, name] of [["application/x-msdownload", "a.exe"], ["text/html", "a.html"], ["image/svg+xml", "a.svg"]]) expect(docType({ type, name })).toBeNull();
+  });
+  it("checks the first bytes", () => {
+    expect(looksLikeDoc("application/pdf", bytes("%PDF-1.7"))).toBe(true);
+    expect(looksLikeDoc("application/pdf", bytes("<html>"))).toBe(false);
+    expect(looksLikeDoc("text/plain", bytes("hello"))).toBe(true);
+    expect(looksLikeDoc("text/plain", bytes("<svg xmlns"))).toBe(false);
+    expect(looksLikeDoc("text/plain", bytes("MZ\u0000\u0000"))).toBe(false);
+  });
+  it("keeps documents in chat-doc/ and away from every tool", () => {
+    const doc = { id: "a1", url: "https://x/merchant/w1/chat-doc/1.pdf", pathname: "merchant/w1/chat-doc/1.pdf", kind: "document" as const, name: "a.pdf" };
+    expect(isOwnAttachment({ ...doc, pathname: "merchant/w1/chat/1.pdf" }, "w1")).toBe(false);
+  });
+});
