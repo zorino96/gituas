@@ -152,29 +152,31 @@ export async function consentWorkspaces(userId: string): Promise<{ id: string; n
 
 /**
  * Remembered consent: the workspace this person already allowed this exact app for, so the consent page can be skipped.
- * Matches only by exact client_id (never the app's name), a grant that is not revoked (whatever the state of its tokens),
- * exactly the same scopes as now asked, and a workspace this person may still connect to. The redirect address was already
- * checked against the client's registered ones by parseAuthorize, and issueConsentCode checks it again. Several workspaces:
- * the one with the most recent grant. Revoking in Settings revokes the grant, so the page then shows again.
+ * Matches only by exact client_id (never the app's name), a grant that is neither revoked nor past its refresh expiry (Settings
+ * lists only such grants, so only those can be seen and revoked there), exactly the same scopes as now asked, and a workspace
+ * this person may still connect to. Only when that is the person's one eligible workspace: with several, the picker is shown
+ * (as for one click), so the app is never silently attached to a workspace they did not choose this time. The redirect address
+ * was already checked against the client's registered ones by parseAuthorize, and issueConsentCode checks it again.
+ * Revoking in Settings revokes the grant, so the page then shows again.
  */
 export async function rememberedWorkspaceId(
   req: AuthorizeRequest,
   userId: string,
   workspaces: readonly { id: string }[],
 ): Promise<string | null> {
-  if (!userId || !req.clientId || workspaces.length === 0) return null;
+  if (!userId || !req.clientId || workspaces.length !== 1) return null;
   const want = formatScopes(req.scopes);
   const grants = await db.mcpGrant
     .findMany({
-      where: { userId, clientId: req.clientId, revokedAt: null },
+      where: { userId, clientId: req.clientId, revokedAt: null, refreshExpiresAt: { gt: new Date() } },
       orderBy: { createdAt: "desc" },
-      select: { tenantId: true, scopes: true, clientId: true, revokedAt: true, createdAt: true },
+      select: { tenantId: true, scopes: true, clientId: true, revokedAt: true, createdAt: true, refreshExpiresAt: true },
       take: 50,
     })
     .catch(() => []);
   const allowed = new Set(workspaces.map((w) => w.id));
   const recent = grants
-    .filter((g) => g.clientId === req.clientId && !g.revokedAt && allowed.has(g.tenantId) && formatScopes(g.scopes.split(/[\s,]+/)) === want)
+    .filter((g) => g.clientId === req.clientId && !g.revokedAt && g.refreshExpiresAt.getTime() > Date.now() && allowed.has(g.tenantId) && formatScopes(g.scopes.split(/[\s,]+/)) === want)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   return recent[0]?.tenantId ?? null;
 }

@@ -35,7 +35,7 @@ export function AutoConsent({
   }, [fields, remembered]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 14, overflowWrap: "anywhere" }}>
       <h1 className="gm-title kufi" style={{ margin: 0 }}>{remembered ? w.rememberedTitle(clientName) : w.autoTitle(clientName)}</h1>
       <p className="gm-hint" style={{ margin: 0 }} role="status">{remembered ? w.rememberedReturn(host) : w.autoReturn(host)}</p>
       {state.kind === "done" && (

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Remembered consent: a signed-in person who already allowed this exact app (client_id) with the same scopes, and has not revoked
 // it, is not asked again; the code is issued by the same function the Allow button uses.
 
-type Grant = { userId: string; clientId: string; tenantId: string; scopes: string; revokedAt: Date | null; createdAt: Date };
+type Grant = { userId: string; clientId: string; tenantId: string; scopes: string; revokedAt: Date | null; createdAt: Date; refreshExpiresAt: Date };
 const h = vi.hoisted(() => ({
   userId: "u1" as string | null,
   rows: [] as { tenantId: string; role: string; tenant: { name: string; kindChosen: boolean } }[],
@@ -43,9 +43,10 @@ vi.mock("@/lib/db", () => ({
       },
     },
     mcpGrant: {
-      findMany: async ({ where }: { where: { userId: string; clientId: string; revokedAt: null } }) =>
+      findMany: async ({ where }: { where: { userId: string; clientId: string; revokedAt: null; refreshExpiresAt?: { gt: Date } } }) =>
         h.grants
           .filter((g) => g.userId === where.userId && g.clientId === where.clientId && g.revokedAt === where.revokedAt)
+          .filter((g) => !where.refreshExpiresAt || g.refreshExpiresAt.getTime() > where.refreshExpiresAt.gt.getTime())
           .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
     },
     mcpAuthCode: { create: async ({ data }: { data: Record<string, unknown> }) => { h.issued.push(data); return data; } },
@@ -63,7 +64,8 @@ const base: Record<string, string> = {
 };
 const row = (id: string) => ({ tenantId: id, role: "OWNER", tenant: { name: id, kindChosen: true } });
 const grant = (o: Partial<Grant> = {}): Grant => ({
-  userId: "u1", clientId: "gc_x", tenantId: "t1", scopes: "read post", revokedAt: null, createdAt: new Date("2026-12-01T10:00:00Z"), ...o,
+  userId: "u1", clientId: "gc_x", tenantId: "t1", scopes: "read post", revokedAt: null, createdAt: new Date("2026-12-01T10:00:00Z"),
+  refreshExpiresAt: new Date(Date.now() + 20 * 24 * 3_600_000), ...o,
 });
 
 beforeEach(() => {
@@ -93,9 +95,15 @@ describe("rememberedConsentAction", () => {
     expect(h.remembered).toEqual(["t1"]);
   });
 
-  it("still matches when the refresh token has long expired (only revocation ends it) and spacing/order of scope differs", async () => {
-    h.grants = [grant({ createdAt: new Date("2025-01-01T00:00:00Z") })];
+  it("matches when spacing/order of scope differs", async () => {
+    h.grants = [grant()];
     expect((await rememberedConsentAction({ ...base, scope: "  post   read " })).ok).toBe(true);
+  });
+
+  it("asks again once the grant's refresh token has run out (Settings no longer lists it, so it could not be revoked there)", async () => {
+    h.grants = [grant({ createdAt: new Date("2025-01-01T00:00:00Z"), refreshExpiresAt: new Date(Date.now() - 1000) })];
+    expect(await rememberedConsentAction(base)).toEqual({ ok: false });
+    expect(h.issued).toHaveLength(0);
   });
 
   it("asks again after the person revoked it in Settings", async () => {
@@ -142,19 +150,18 @@ describe("rememberedConsentAction", () => {
     expect(h.issued).toHaveLength(0);
   });
 
-  it("with grants in several workspaces uses the one granted most recently", async () => {
+  it("with several eligible workspaces never picks one silently (the picker is shown, as for one click)", async () => {
     h.rows = [row("t1"), row("t2"), row("t3")];
     h.grants = [
       grant({ tenantId: "t1", createdAt: new Date("2026-11-01T00:00:00Z") }),
       grant({ tenantId: "t3", createdAt: new Date("2026-12-02T00:00:00Z") }),
-      grant({ tenantId: "t2", createdAt: new Date("2026-11-20T00:00:00Z") }),
     ];
-    const r = await rememberedConsentAction(base);
-    expect(r.ok).toBe(true);
-    expect(h.issued[0]).toMatchObject({ tenantId: "t3" });
+    expect(await rememberedConsentAction(base)).toEqual({ ok: false });
+    expect(h.issued).toHaveLength(0);
+    expect(h.remembered).toEqual([]);
   });
 
-  it("skips a workspace the person can no longer connect to and falls back to the next remembered one", async () => {
+  it("ignores a workspace the person can no longer connect to", async () => {
     h.rows = [row("t1"), { tenantId: "t2", role: "VIEWER", tenant: { name: "t2", kindChosen: true } }];
     h.grants = [grant({ tenantId: "t2", createdAt: new Date("2026-12-03T00:00:00Z") }), grant({ tenantId: "t1" })];
     expect((await rememberedConsentAction(base)).ok).toBe(true);
@@ -180,6 +187,7 @@ describe("rememberedWorkspaceId (what the page asks before showing Allow)", () =
     expect(await rememberedWorkspaceId(req!, "u1", [{ id: "t1" }])).toBe("t1");
     expect(await rememberedWorkspaceId(req!, "u1", [{ id: "t9" }])).toBeNull();
     expect(await rememberedWorkspaceId(req!, "u1", [])).toBeNull();
+    expect(await rememberedWorkspaceId(req!, "u1", [{ id: "t1" }, { id: "t2" }])).toBeNull();
     h.grants = [grant({ revokedAt: new Date() })];
     expect(await rememberedWorkspaceId(req!, "u1", [{ id: "t1" }])).toBeNull();
   });

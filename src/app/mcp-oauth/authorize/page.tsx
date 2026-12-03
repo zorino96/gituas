@@ -49,6 +49,8 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
     } catch {
       /* shown as typed */
     }
+    // Isolated as left-to-right text so the address and the sentence's full stop keep their places inside Arabic and Kurdish text.
+    host = `${String.fromCodePoint(0x2066)}${host}${String.fromCodePoint(0x2069)}`;
     // No session: sign in is part of this page (Google here, or email), and the person comes straight back to this request.
     const workspaces = userId ? await consentWorkspaces(userId) : null;
     if (!workspaces) {

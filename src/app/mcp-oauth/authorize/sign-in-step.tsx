@@ -53,7 +53,7 @@ export function SignInStep({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 14, overflowWrap: "anywhere" }}>
       <h1 className="gm-title kufi" style={{ margin: 0 }}>{w.signInTitle(clientName)}</h1>
       <p className="gm-hint" style={{ margin: 0 }}>{w.afterAllow(host)}</p>
       <div>
