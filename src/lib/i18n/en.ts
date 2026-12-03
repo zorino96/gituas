@@ -1498,6 +1498,19 @@ export const en: Dict = {
     current: "Current plan",
     perMonth: (price: string) => `${price} per month`,
     paidInIqd: (iqd: string, rate: string) => `Paid in dinar: ${iqd} ($1 = ${rate} IQD)`,
+    confirm: {
+      secure: "Secure payment",
+      monthly: "Monthly, 30 days",
+      oneTime: "One-time top-up",
+      chargedIqd: (iqd: string, rate: string) => `Charged in dinar: ${iqd} · 1 USD = ${rate} IQD`,
+      cont: "Continue to payment",
+      methods: "Visa · Mastercard · ZainCash · FIB · Qi",
+      goesToWayl: "You go to Wayl's page after this button",
+      back: "Back to plans",
+      invalid: "This plan or pack is not available.",
+      mcpFact: "Unlimited MCP write actions",
+      shopFact: "One plan covers all the platforms of this business.",
+    },
     features: {
       label: {
         refresh: "News refresh",

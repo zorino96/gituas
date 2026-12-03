@@ -54,6 +54,8 @@ export async function startCheckout(i: {
     webhookUrl: `${SHOP_ORIGIN}/api/billing/wayl`,
     webhookSecret: secret,
     redirectionUrl: `${i.origin}${i.returnPath}?invoice=${inv.id}`,
+    // Gituas products show the dollar price on Wayl's page; NEWS (hawalnoos) and Studio stay as they were.
+    showUsd: i.product === "AI" || i.product === "MCP" || i.product === "CREDITS" || i.product === "SHOP",
   });
   if (!r.ok) {
     await db.invoice.update({ where: { id: inv.id }, data: { status: "CANCELLED", lastError: r.error } });

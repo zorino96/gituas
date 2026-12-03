@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { planFeatures, type PlanFeature } from "@/lib/billing/features";
@@ -10,7 +11,7 @@ import type { Dict } from "@/lib/i18n";
 import { formatMoney, type Lang } from "@/lib/shop/money";
 import { kuDate } from "../format";
 import type { PlatformChip } from "./chips";
-import { startNewsCheckoutAction, startShopCheckoutAction } from "./actions";
+import { startNewsCheckoutAction } from "./actions";
 
 /** What can be bought for each product, in the order the buttons appear. */
 const PLANS: Record<BillingProduct, readonly string[]> = {
@@ -107,7 +108,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
   function buy(target: BillingTarget, plan: string) {
     setError(null);
     start(async () => {
-      const r = product === "SHOP" ? await startShopCheckoutAction(target.id, plan) : await startNewsCheckoutAction(plan);
+      const r = await startNewsCheckoutAction(plan);
       if (r.ok) {
         setLeaving(true);
         window.location.href = r.url;
@@ -190,9 +191,21 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                         </li>
                       ))}
                     </ul>
-                    <button type="button" className="gm-btn block" disabled={!configured || busy} onClick={() => buy(t, plan)}>
-                      {renewing ? b.renew(name, amount) : b.buy(name, amount)}
-                    </button>
+                    {product === "SHOP" ? (
+                      configured && !busy ? (
+                        <Link className="gm-btn block" href={`/app/billing/confirm?product=SHOP&plan=${encodeURIComponent(plan)}&store=${encodeURIComponent(t.id)}`}>
+                          {renewing ? b.renew(name, amount) : b.buy(name, amount)}
+                        </Link>
+                      ) : (
+                        <button type="button" className="gm-btn block" disabled>
+                          {renewing ? b.renew(name, amount) : b.buy(name, amount)}
+                        </button>
+                      )
+                    ) : (
+                      <button type="button" className="gm-btn block" disabled={!configured || busy} onClick={() => buy(t, plan)}>
+                        {renewing ? b.renew(name, amount) : b.buy(name, amount)}
+                      </button>
+                    )}
                   </div>
                 );
               })}

@@ -1,12 +1,12 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useState, useTransition, type ReactNode } from "react";
+import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { AI_USD, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import { useLang, useT } from "@/lib/i18n/client";
 import { kuDate } from "../format";
-import { startAiCheckoutAction } from "./actions";
 
 /** Everything the plan screen needs, as plain values (dates are ISO strings). Numbers come from loadAiBilling(). */
 export interface AiBillingView {
@@ -44,25 +44,20 @@ export function AiBilling({ view }: { view: AiBillingView }) {
   const b = tr.billing;
   const a = tr.aiPlan;
   const lang = useLang();
-  const [pending, start] = useTransition();
-  // Stays true after a successful checkout so the buttons stay off while the browser leaves for Wayl.
-  const [leaving, setLeaving] = useState(false);
-  const [error, setError] = useState<{ key: string; text: string } | null>(null);
-  const busy = pending || leaving;
   const usd = (n: number) => formatUsd(n);
 
-  function buy(product: Product, code: string) {
-    setError(null);
-    start(async () => {
-      const r = await startAiCheckoutAction(product, code);
-      if (r.ok) {
-        setLeaving(true);
-        window.location.href = r.url;
-      } else {
-        setError({ key: `${product}:${code}`, text: r.error });
-      }
-    });
-  }
+  const confirmHref = (product: Product, code: string) => `/app/billing/confirm?product=${product}&plan=${encodeURIComponent(code)}`;
+  /** A button-looking link to the confirm page; a plain disabled button when payments are off. */
+  const BuyLink = ({ product, code, className, children }: { product: Product; code: string; className: string; children: ReactNode }) =>
+    view.configured ? (
+      <Link className={className} href={confirmHref(product, code)}>
+        {children}
+      </Link>
+    ) : (
+      <button type="button" className={className} disabled>
+        {children}
+      </button>
+    );
 
   const al = view.allowance;
   const mcpLeft = Math.max(0, view.mcpFreeLimit - view.mcpUsedThisMonth);
@@ -129,10 +124,9 @@ export function AiBilling({ view }: { view: AiBillingView }) {
                   </Feature>
                 )}
               </ul>
-              <button type="button" className="gm-btn block" disabled={!view.configured || busy} onClick={() => buy("AI", p.code)}>
+              <BuyLink product="AI" code={p.code} className="gm-btn block">
                 {renewing ? b.renew(name, amount) : b.buy(name, amount)}
-              </button>
-              {error?.key === `AI:${p.code}` && <p className="gm-err">{error.text}</p>}
+              </BuyLink>
             </div>
           );
         })}
@@ -143,12 +137,11 @@ export function AiBilling({ view }: { view: AiBillingView }) {
         <p className="gm-hint">{a.topUpHint}</p>
         <div className="gm-chips" style={{ marginTop: 8 }}>
           {Object.keys(TOPUP_USD).map((code) => (
-            <button key={code} type="button" className="gm-btn" disabled={!view.configured || busy} onClick={() => buy("CREDITS", code)}>
+            <BuyLink key={code} product="CREDITS" code={code} className="gm-btn">
               {a.topUp} · {formatUsd(TOPUP_USD[code])}
-            </button>
+            </BuyLink>
           ))}
         </div>
-        {error?.key.startsWith("CREDITS:") && <p className="gm-err">{error.text}</p>}
       </div>
 
       <p className="gm-sec">{a.mcpTitle}</p>
@@ -165,10 +158,9 @@ export function AiBilling({ view }: { view: AiBillingView }) {
         {!view.mcpFromAiPlan && mcpCode && mcpUsdPrice != null && (
           <>
             <p className="gm-plan-price">{b.perMonth(mcpAmount)}</p>
-            <button type="button" className="gm-btn block" disabled={!view.configured || busy} onClick={() => buy("MCP", mcpCode)}>
+            <BuyLink product="MCP" code={mcpCode} className="gm-btn block">
               {view.mcpPlan ? b.renew(mcpName, mcpAmount) : b.buy(mcpName, mcpAmount)}
-            </button>
-            {error?.key === `MCP:${mcpCode}` && <p className="gm-err">{error.text}</p>}
+            </BuyLink>
           </>
         )}
       </div>

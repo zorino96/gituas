@@ -99,6 +99,17 @@ describe("startCheckout for the Gituas products", () => {
     expect(row).toMatchObject({ product: "AI", plan: "PRO", storeId: null, amountIqd: usdToIqd(19) });
     expect(vi.mocked(createLink).mock.calls[0][0]).toMatchObject({ total: usdToIqd(19), label: "Gituas AI Pro — $19.00" });
   });
+  it("asks Wayl to show USD for Gituas products, and not for NEWS or Studio", async () => {
+    const mk = (product: "AI" | "MCP" | "CREDITS" | "NEWS" | "STUDIO", plan: string) =>
+      startCheckout({ tenantId: "t1", product, plan, storeId: null, origin: "https://gituas.com", returnPath: "/app/billing" });
+    await mk("AI", "PRO");
+    await mk("MCP", "UNLIMITED");
+    await mk("CREDITS", "CREDITS_5");
+    await mk("NEWS", "LITE");
+    await mk("STUDIO", "STUDIO_5K");
+    const flags = vi.mocked(createLink).mock.calls.map((c) => !!c[0].showUsd);
+    expect(flags).toEqual([true, true, true, false, false]);
+  });
   it("prices MCP Unlimited at $4 and a credit pack at its dollars", async () => {
     await startCheckout({ tenantId: "t1", product: "MCP", plan: "UNLIMITED", storeId: null, origin: "https://gituas.com", returnPath: "/app/billing" });
     await startCheckout({ tenantId: "t1", product: "CREDITS", plan: "CREDITS_10", storeId: null, origin: "https://gituas.com", returnPath: "/app/billing" });

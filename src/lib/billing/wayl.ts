@@ -43,6 +43,17 @@ async function call(path: string, init: RequestInit = {}): Promise<{ ok: boolean
   }
 }
 
+/** The hosted checkout page shows the price in USD when the link carries currency=usd (confirmed by Wayl support). The purchase and settlement stay in IQD. */
+export function withUsdDisplay(raw: string): string {
+  try {
+    const u = new URL(raw);
+    u.searchParams.set("currency", "usd");
+    return u.toString();
+  } catch {
+    return raw;
+  }
+}
+
 export async function createLink(i: {
   referenceId: string;
   total: number;
@@ -50,6 +61,8 @@ export async function createLink(i: {
   webhookUrl: string;
   webhookSecret: string;
   redirectionUrl: string;
+  /** Show the price in USD on Wayl's page (Gituas products only). */
+  showUsd?: boolean;
 }): Promise<{ ok: true; link: WaylLink } | { ok: false; error: string }> {
   const r = await call("/api/v1/links", {
     method: "POST",
@@ -67,6 +80,7 @@ export async function createLink(i: {
   });
   if (!r.ok) return { ok: false, error: `Wayl ${r.status}: ${JSON.stringify((r.body as { message?: unknown })?.message ?? r.body).slice(0, 200)}` };
   const link = toLink(r.body);
+  if (link.url && i.showUsd) link.url = withUsdDisplay(link.url);
   return link.url ? { ok: true, link } : { ok: false, error: "Wayl returned no link" };
 }
 

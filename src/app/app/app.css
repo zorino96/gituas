@@ -441,3 +441,11 @@ button.gm-tab { background: none; border: 0; font-family: inherit; cursor: point
 }
 
 @media (prefers-reduced-motion: reduce) { .gm *, .gm *::before, .gm *::after { transition: none !important; } }
+
+/* Confirm page before Wayl (/app/billing/confirm) */
+.gm-pay { max-width: 460px; margin: 0 auto; }
+.gm-pay-head { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; margin: 0 0 12px; }
+.gm-pay-secure { font-weight: 500; color: var(--muted); }
+.gm-pay-price { font-size: 48px; line-height: 1.1; font-weight: 800; margin: 14px 0 6px; text-align: start; }
+.gm-pay-go { margin-top: 16px; min-height: 48px; font-size: 16px; }
+.gm-pay-note { text-align: center; margin-top: 8px; }

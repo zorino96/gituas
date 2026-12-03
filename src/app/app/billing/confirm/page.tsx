@@ -1,0 +1,98 @@
+import { Lock } from "lucide-react";
+import Link from "next/link";
+
+import { maxPlanOpen, formatUsdFixed, planLabel, TOPUP_USD, usdIqdRate, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
+import { waylConfigured } from "@/lib/billing/wayl";
+import { db } from "@/lib/db";
+import { dict, getLang } from "@/lib/i18n";
+import { can } from "@/lib/newsroom/roles";
+import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
+import { formatMoney } from "@/lib/shop/money";
+import { requireWorkspace } from "../../data";
+import { ConfirmButton } from "./confirm-button";
+
+export const dynamic = "force-dynamic";
+
+const PRODUCTS = ["AI", "MCP", "CREDITS", "SHOP"] as const;
+type Product = (typeof PRODUCTS)[number];
+
+/** Product, plan and store come from the query only as keys: the price, the name and the facts are rebuilt here from server constants. */
+export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ product?: string; plan?: string; store?: string }> }) {
+  const ws = await requireWorkspace();
+  const [lang, sp] = await Promise.all([getLang(), searchParams]);
+  const tr = dict(lang);
+  const b = tr.billing;
+  const c = b.confirm;
+  const a = tr.aiPlan;
+  if (!can(ws.role, "configure")) return <p className="gm-note warn">{tr.nr.team.roles.notAllowed}</p>;
+
+  const back = (
+    <p style={{ marginTop: 12 }}>
+      <Link href="/app/billing" className="gm-link">{c.back}</Link>
+    </p>
+  );
+  const bad = (
+    <div className="gm-pay">
+      <p className="gm-note warn">{c.invalid}</p>
+      {back}
+    </div>
+  );
+
+  const product = PRODUCTS.find((p) => p === sp.product);
+  const plan = typeof sp.plan === "string" ? sp.plan : "";
+  // The newsroom has its own plans; the roles and plan rules match the checkout actions.
+  if (!product || ws.kind === "NEWS") return bad;
+  const usd = usdPriceFor(product, plan);
+  if (usd == null) return bad;
+
+  let storeId: string | null = null;
+  if (product === "SHOP") {
+    const store = typeof sp.store === "string" && sp.store ? await db.store.findFirst({ where: { id: sp.store, tenantId: ws.id }, select: { id: true, plan: true } }).catch(() => null) : null;
+    if (!store || store.plan === "UNLIMITED") return bad;
+    if (plan === "MAX" && !maxPlanOpen() && store.plan !== "MAX") return bad;
+    storeId = store.id;
+  }
+
+  const rate = usdIqdRate();
+  const iqd = usdToIqd(usd, rate);
+  const num = new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-IQ", { numberingSystem: lang === "en" ? "latn" : "arab" });
+  const money = (n: number) => formatMoney(n, "IQD", lang);
+
+  const isPlan = product !== "CREDITS";
+  const name = product === "MCP" ? planLabel(`MCP_${plan}`, lang) : product === "CREDITS" ? `${a.topUp} · ${formatUsdFixed(TOPUP_USD[plan])}` : planLabel(plan, lang);
+  const facts: string[] = [];
+  if (product === "AI" && Object.hasOwn(AI_PLAN_LIMITS, plan)) {
+    const lim = AI_PLAN_LIMITS[plan as AiPlan];
+    facts.push(a.allowance(formatUsdFixed(lim.aiUsd).replace(".00", "")), a.accountsEach(tr.fmt.num(lim.accounts)));
+    if (aiPlanOpusUsd(plan as AiPlan) > 0) facts.push(a.opusPart(formatUsdFixed(aiPlanOpusUsd(plan as AiPlan)).replace(".00", "")));
+  } else if (product === "MCP") facts.push(c.mcpFact);
+  else if (product === "CREDITS") facts.push(a.topUpHint);
+  else facts.push(b.coversAll);
+
+  return (
+    <div className="gm-pay">
+      <p className="gm-pay-head">
+        <Lock size={15} strokeWidth={2.4} aria-hidden="true" />
+        <span className="kufi">Gituas</span>
+        <span className="gm-pay-secure">· {c.secure}</span>
+      </p>
+      <div className="gm-card">
+        <p className="gm-plan-name kufi">{name}</p>
+        <p className="gm-hint" style={{ marginTop: 2 }}>{isPlan ? c.monthly : c.oneTime}</p>
+        <p className="gm-pay-price gm-ltr" dir="ltr">{formatUsdFixed(usd)}</p>
+        <p className="gm-hint">{c.chargedIqd(money(iqd), num.format(rate))}</p>
+        <ul className="gm-feats" style={{ marginTop: 14 }}>
+          {facts.map((f) => (
+            <li key={f}>
+              <span>{f}</span>
+            </li>
+          ))}
+        </ul>
+        <ConfirmButton product={product as Product} plan={plan} storeId={storeId} disabled={!waylConfigured()} label={c.cont} notReady={b.notReady} />
+        <p className="gm-hint gm-pay-note">{c.methods}</p>
+        <p className="gm-hint gm-pay-note">{c.goesToWayl}</p>
+      </div>
+      {back}
+    </div>
+  );
+}

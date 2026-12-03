@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createLink, getLink, invalidateIfPending, signatureValid } from "@/lib/billing/wayl";
+import { createLink, getLink, invalidateIfPending, signatureValid, withUsdDisplay } from "@/lib/billing/wayl";
 
 describe("signatureValid", () => {
   const raw = '{"referenceId":"inv1","paymentStatus":"Complete"}';
@@ -35,6 +35,18 @@ describe("Wayl requests", () => {
       lineItem: [{ label: "Gituas — بازرگان", amount: 8000, type: "increase" }],
       webhookUrl: "https://gituas.com/api/billing/wayl", webhookSecret: "s".repeat(32), redirectionUrl: "https://gituas.com/app/billing?invoice=inv1",
     });
+  });
+
+  it("adds currency=usd to the returned link only when asked", async () => {
+    const base = { referenceId: "inv1", total: 6250, label: "x", webhookUrl: "https://a", webhookSecret: "s".repeat(32), redirectionUrl: "https://b" };
+    respond({ data: { id: "L1", url: "https://checkout.thewayl.com/payment/action?id=abc&lang=en", status: "Created" } }, 201);
+    const usd = await createLink({ ...base, showUsd: true });
+    expect(usd.ok && new URL(usd.link.url!).searchParams.get("currency")).toBe("usd");
+    expect(usd.ok && new URL(usd.link.url!).searchParams.get("id")).toBe("abc");
+    expect(usd.ok && new URL(usd.link.url!).searchParams.get("lang")).toBe("en");
+    const plain = await createLink(base);
+    expect(plain.ok && plain.link.url).toBe("https://checkout.thewayl.com/payment/action?id=abc&lang=en");
+    expect(withUsdDisplay("https://x.test/p?currency=iqd")).toBe("https://x.test/p?currency=usd");
   });
 
   it("reads a link's status and total", async () => {

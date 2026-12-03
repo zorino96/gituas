@@ -1490,6 +1490,19 @@ export const ar: Dict = {
     current: "الباقة الحالية",
     perMonth: (price: string) => `${price} شهرياً`,
     paidInIqd: (iqd: string, rate: string) => `يُدفع بالدينار: ${iqd} (١ دولار = ${rate} دينار)`,
+    confirm: {
+      secure: "دفع آمن",
+      monthly: "شهرياً، ٣٠ يوماً",
+      oneTime: "شحن لمرة واحدة",
+      chargedIqd: (iqd: string, rate: string) => `يُحتسب بالدينار: ${iqd} · ١ دولار = ${rate} دينار`,
+      cont: "المتابعة إلى الدفع",
+      methods: "Visa · Mastercard · ZainCash · FIB · Qi",
+      goesToWayl: "ستنتقل إلى صفحة Wayl بعد هذا الزر",
+      back: "العودة إلى الباقات",
+      invalid: "هذه الباقة أو الحزمة غير متاحة.",
+      mcpFact: "عمليات كتابة MCP غير محدودة",
+      shopFact: "باقة واحدة تغطي كل منصات هذا النشاط.",
+    },
     features: {
       label: {
         refresh: "تحديث الأخبار",

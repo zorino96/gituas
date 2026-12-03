@@ -1521,6 +1521,19 @@ export const ckb = {
     current: "پلانی ئێستا",
     perMonth: (price: string) => `${price} بۆ مانگێک`,
     paidInIqd: (iqd: string, rate: string) => `پارەدان بە دینارە: ${iqd} (١ دۆلار = ${rate} دینار)`,
+    confirm: {
+      secure: "پارەدانی پارێزراو",
+      monthly: "مانگانە، ٣٠ ڕۆژ",
+      oneTime: "زیادکردنی یەک جار",
+      chargedIqd: (iqd: string, rate: string) => `بە دینار وەردەگیرێت: ${iqd} · ١ دۆلار = ${rate} دینار`,
+      cont: "بەردەوامبوون بۆ پارەدان",
+      methods: "Visa · Mastercard · ZainCash · FIB · Qi",
+      goesToWayl: "دوای ئەم دوگمەیە دەچیتە پەڕەی Wayl",
+      back: "گەڕانەوە بۆ پلانەکان",
+      invalid: "ئەم پلان یان پاکێجە بەردەست نییە.",
+      mcpFact: "کارەکانی نووسینی MCP بێ سنوور",
+      shopFact: "یەک پلان هەموو پلاتفۆرمەکانی ئەم بزنسە دەگرێتەوە.",
+    },
     /** What a plan includes (src/lib/billing/features.ts). */
     features: {
       label: {
