@@ -22,7 +22,7 @@ describe("connect links", () => {
   });
 
   it("gives the Claude Code command and JSON snippets", () => {
-    expect(claudeCodeCommand()).toBe("claude mcp add --transport http gituas https://gituas.com/mcp");
+    expect(claudeCodeCommand()).toBe("claude mcp add --scope user --transport http gituas https://gituas.com/mcp");
     expect(opencodeCommand().split(String.fromCharCode(10))).toEqual(["opencode mcp add gituas --global --url https://gituas.com/mcp", "opencode mcp auth gituas"]);
     expect(JSON.parse(jsonSnippet()).mcp.gituas.url).toBe(MCP_URL);
     expect(JSON.parse(jsonSnippetWithKey()).mcp.gituas.headers.Authorization).toMatch(/^Bearer gk_/);

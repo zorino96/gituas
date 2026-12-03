@@ -23,7 +23,7 @@ export function vscodeLink(url: string = MCP_URL): string {
 
 /** Claude Code command. */
 export function claudeCodeCommand(url: string = MCP_URL): string {
-  return `claude mcp add --transport http ${MCP_NAME} ${url}`;
+  return `claude mcp add --scope user --transport http ${MCP_NAME} ${url}`;
 }
 
 /** OpenCode: add the server for every project, then start the OAuth sign-in. Two lines, one copy; a pasted block runs both in order. */

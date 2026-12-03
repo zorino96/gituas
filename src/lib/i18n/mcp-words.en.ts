@@ -128,7 +128,7 @@ export const mcpEn: typeof mcpCkb = {
     open: "Open",
     claude: { name: "Claude (web, desktop, mobile)", steps: "1. Settings, Connectors, Add custom connector. 2. Paste the address. 3. In the browser sign in, connect your accounts, press Allow." },
     chatgpt: { name: "ChatGPT", steps: "1. Settings, Apps, Advanced, Developer mode on. 2. Add an MCP server with this address, OAuth, client fields empty. 3. In the browser sign in, connect your accounts, press Allow." },
-    claudeCode: { name: "Claude Code", steps: "Run this command, then type /mcp to sign in." },
+    claudeCode: { name: "Claude Code", steps: "1. Run this command. 2. Then type /mcp in Claude Code and choose gituas > Authenticate." },
     cursor: { name: "Cursor", steps: "One click adds Gituas to Cursor. Then sign in when it asks." },
     vscode: { name: "VS Code", steps: "One click adds Gituas to VS Code. Then sign in when it asks." },
     opencode: { name: "OpenCode", steps: "Paste this in your terminal. It adds Gituas and opens the browser once: sign in, connect your accounts, press Allow." },

@@ -132,7 +132,7 @@ export const mcpCkb = {
     open: "بیکەرەوە",
     claude: { name: "Claude (وێب، دێسکتۆپ، مۆبایل)", steps: "١. Settings، Connectors، Add custom connector. ٢. ناونیشانەکە دابنێ. ٣. لە وێبگەڕ بچۆ ژوورەوە، ئەکاونتەکانت ببەستەوە، ڕێگەپێدان بکە." },
     chatgpt: { name: "ChatGPT", steps: "١. Settings، Apps، Advanced، Developer mode بکەرەوە. ٢. سێرڤەری MCP زیاد بکە بەم ناونیشانە، OAuth، خانەکانی client بەتاڵ. ٣. لە وێبگەڕ بچۆ ژوورەوە، ئەکاونتەکانت ببەستەوە، ڕێگەپێدان بکە." },
-    claudeCode: { name: "Claude Code", steps: "ئەم فەرمانە جێبەجێ بکە و پاشان /mcp بنووسە بۆ چوونەژوورەوە." },
+    claudeCode: { name: "Claude Code", steps: "١. ئەم فەرمانە جێبەجێ بکە. ٢. پاشان لە Claude Code دا /mcp بنووسە و gituas > Authenticate هەڵبژێرە." },
     cursor: { name: "Cursor", steps: "بە یەک کلیک Gituas دەخرێتە Cursor. کاتێک داوا دەکات بچۆ ژوورەوە." },
     vscode: { name: "VS Code", steps: "بە یەک کلیک Gituas دەخرێتە VS Code. کاتێک داوا دەکات بچۆ ژوورەوە." },
     opencode: { name: "OpenCode", steps: "ئەمە لە تێرمیناڵ دابنێ. Gituas زیاد دەکات و یەکجار وێبگەڕ دەکاتەوە: بچۆ ژوورەوە، ئەکاونتەکانت ببەستەوە، ڕێگەپێدان بکە." },

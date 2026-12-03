@@ -128,7 +128,7 @@ export const mcpAr: typeof mcpCkb = {
     open: "فتح",
     claude: { name: "Claude (الويب وسطح المكتب والجوال)", steps: "1. الإعدادات، الموصلات، إضافة موصل مخصص. 2. الصق العنوان. 3. في المتصفح سجّل الدخول، اربط حساباتك، اضغط سماح." },
     chatgpt: { name: "ChatGPT", steps: "1. الإعدادات، التطبيقات، متقدم، فعّل وضع المطور. 2. أضف خادم MCP بهذا العنوان وOAuth وحقول client فارغة. 3. في المتصفح سجّل الدخول، اربط حساباتك، اضغط سماح." },
-    claudeCode: { name: "Claude Code", steps: "نفّذ هذا الأمر ثم اكتب /mcp لتسجيل الدخول." },
+    claudeCode: { name: "Claude Code", steps: "١. نفّذ هذا الأمر. ٢. ثم اكتب /mcp في Claude Code واختر gituas > Authenticate." },
     cursor: { name: "Cursor", steps: "نقرة واحدة تضيف Gituas إلى Cursor. ثم سجّل الدخول عندما يطلب." },
     vscode: { name: "VS Code", steps: "نقرة واحدة تضيف Gituas إلى VS Code. ثم سجّل الدخول عندما يطلب." },
     opencode: { name: "OpenCode", steps: "الصق هذا في الطرفية. يضيف Gituas ويفتح المتصفح مرة واحدة: سجّل الدخول، اربط حساباتك، اضغط سماح." },

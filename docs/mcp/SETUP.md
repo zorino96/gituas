@@ -14,10 +14,10 @@ You need a Gituas account whose role may configure the workspace (owner or admin
 ## Claude Code
 
 ```
-claude mcp add --transport http gituas https://gituas.com/mcp
+claude mcp add --scope user --transport http gituas https://gituas.com/mcp
 ```
 
-Then run `/mcp` inside Claude Code, choose gituas and authenticate in the browser.
+Then type `/mcp` in Claude Code, choose gituas > Authenticate, and sign in in the browser.
 
 ## ChatGPT
 
