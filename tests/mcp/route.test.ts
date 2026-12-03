@@ -27,12 +27,12 @@ vi.mock("@/lib/mcp/tools", async () => {
   return {
     mcpTools: [
       {
-        name: "echo_read", description: "Reads.", scope: "read", inputSchema: { text: z.string() },
+        name: "echo_read", title: "Echo", description: "Reads.", scope: "read", inputSchema: { text: z.string() },
         annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
         run: async (a: Record<string, unknown>) => { h.seenActors.push(currentActor()); return { text: `echo ${String(a.text)}` }; },
       },
       {
-        name: "echo_post", description: "Posts.", scope: "post", inputSchema: {},
+        name: "echo_post", title: "Echo post", description: "Posts.", scope: "post", inputSchema: {},
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
         run: async () => ({ text: "posted" }),
       },

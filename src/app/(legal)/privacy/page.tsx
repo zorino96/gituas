@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
-      <Updated date="October 19, 2026" />
+      <Updated date="December 4, 2026" />
 
       <Lead>
         This policy covers Gituas (gituas.com), a tool for shops and creators to publish to their own
@@ -198,6 +198,23 @@ export default function PrivacyPage() {
         <ExtLink href="https://www.whatsapp.com/legal/business-terms">WhatsApp Business Terms of Service</ExtLink>{" "}
         and the{" "}
         <ExtLink href="https://business.whatsapp.com/policy">WhatsApp Business Messaging Policy</ExtLink>.
+      </P>
+
+      <H2>4d. AI apps you connect (Claude, ChatGPT and others)</H2>
+      <P>
+        If you choose to connect an AI app such as Claude or ChatGPT to Gituas through our MCP server
+        (gituas.com/mcp), you decide which workspace it can reach and which of four permissions it gets:
+        read your data, create posts, reply to comments, and send messages. Only a workspace owner or
+        administrator can allow it. We store the app&rsquo;s name, the permissions you granted and when it
+        was last used, and an access token and a refresh token, kept only as one-way hashes. Access
+        tokens last one hour and refresh tokens 30 days. When the app asks, we send it the data that
+        permission allows: your connected account names, scheduled posts, comments, direct-message
+        conversations and numbers from your own accounts, never passwords or account tokens. From that moment that data is handled by the AI app under its own terms and privacy
+        policy, not ours. When the app publishes a post, replies or sends a message for you, we keep a
+        record of the action (the app, the tool, the time and the result) in your workspace&rsquo;s activity
+        log, without the account tokens. Each app is limited to a set number of write actions a day.
+        You can disconnect any app, or revoke an API key, at any time in Settings, Connected AI apps; its
+        tokens stop working at once.
       </P>
 
       <H2>5. Who processes your information</H2>

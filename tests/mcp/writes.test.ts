@@ -130,12 +130,13 @@ beforeEach(() => {
 });
 
 describe("registration", () => {
-  it("offers exactly four write tools, with the right scopes, none read-only or destructive", () => {
+  it("offers exactly four write tools, with the right scopes, none read-only; the immediate sends are destructive, the scheduled post is not", () => {
     expect(writeTools.map((t) => t.name)).toEqual(["post_now", "schedule_post", "reply_to_comment", "send_message"]);
     expect(writeTools.map((t) => t.scope)).toEqual(["post", "post", "reply", "message"]);
+    expect(writeTools.map((t) => t.title)).toEqual(["Publish a post now", "Schedule a post", "Reply to a comment", "Send a private message"]);
     for (const t of writeTools) {
       expect(t.annotations.readOnlyHint).toBe(false);
-      expect(t.annotations.destructiveHint).toBe(false);
+      expect(t.annotations.destructiveHint).toBe(t.name !== "schedule_post");
     }
   });
 

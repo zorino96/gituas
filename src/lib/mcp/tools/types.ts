@@ -16,11 +16,14 @@ export interface McpToolResult {
 export interface McpToolDef {
   /** snake_case. */
   name: string;
+  /** Short human title (Claude and ChatGPT directories require one per tool). */
+  title: string;
   description: string;
   /** The scope a token needs to see and call this tool. */
   scope: McpScope;
   /** Zod raw shape (object of field schemas), reused from the chat tool where one exists. */
   inputSchema: z.ZodRawShape;
+  /** All three hints are always explicit true/false (ChatGPT directory). The title is added when the tool is registered. */
   annotations: { readOnlyHint: boolean; destructiveHint: boolean; openWorldHint: boolean };
   /** Runs inside withActor, so currentWorkspace() and the chat tools act as the token's person. */
   run(args: Record<string, unknown>, ctx: McpToolCtx): Promise<McpToolResult>;

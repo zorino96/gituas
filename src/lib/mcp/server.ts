@@ -26,7 +26,7 @@ export function buildServer(auth: McpAuth, tools: McpToolDef[] = mcpTools): McpS
   for (const tool of toolsFor(auth, tools)) {
     server.registerTool(
       tool.name,
-      { description: tool.description, inputSchema: tool.inputSchema, annotations: tool.annotations },
+      { title: tool.title, description: tool.description, inputSchema: tool.inputSchema, annotations: { title: tool.title, ...tool.annotations } },
       async (args: Record<string, unknown>) => {
         // The only way into a tool: as the token's person, in the token's workspace.
         const r = await withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth }));

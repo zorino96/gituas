@@ -26,8 +26,9 @@ export const TOO_MANY_LINKS = "Too many links were asked for in the last hour. U
 
 const get_connect_link: McpToolDef = {
   name: "get_connect_link",
+  title: "Get account connect link",
   description:
-    "Gives the user a personal link (valid 15 minutes, works once) to connect one platform to THIS Gituas workspace: facebook, instagram, tiktok or youtube. The user opens it, signs in to the platform and returns here. Give the link to the user exactly as returned and never change it. If the plan's account limit is full, no link is made and the limit is told instead.",
+    "Gives the user a personal link (valid 15 minutes, works once) to connect one platform to THIS Gituas workspace: facebook, instagram, tiktok or youtube. The user opens it, signs in to the platform and returns here. The link is single-use and is meant to be shown to the user unchanged. If the plan's account limit is full, no link is made and the limit is told instead.",
   scope: "read",
   inputSchema: { platform: z.enum(["facebook", "instagram", "tiktok", "youtube"]) },
   annotations: NOT_READ_ONLY,
@@ -40,7 +41,7 @@ const get_connect_link: McpToolDef = {
       const usage = await accountUsage(c.auth.tenantId);
       if (!usage) return refuse("Could not do that right now. Try again in a moment.");
       if (usage.cap != null && (usage.have[provider] ?? 0) >= usage.cap) {
-        const data = { platform, limit: usage.cap, connected: usage.have[provider] ?? 0, upgrade: `${SITE_ORIGIN}/app/billing` };
+        const data = { platform, limit: usage.cap, connected: usage.have[provider] ?? 0, plans: `${SITE_ORIGIN}/en/pricing` };
         return { text: `${wrapForModel(data, { untrusted: false })}\n${w.refuse.planFull(usage.cap)}` };
       }
       if ((await linkRoom(c.auth.tenantId, "connect")) < 1) return refuse(TOO_MANY_LINKS);
@@ -55,8 +56,9 @@ const get_connect_link: McpToolDef = {
 
 const get_upload_link: McpToolDef = {
   name: "get_upload_link",
+  title: "Get media upload link",
   description:
-    "Gives the user a personal link (valid 15 minutes, works once) to a page where they pick or take ONE picture or video from their phone or computer. The file never passes through this chat. When they are done the page shows a media id; call list_media to see it, then pass it as media_id to post_now or schedule_post. Always use this for videos. Give the link to the user exactly as returned.",
+    "Gives the user a personal link (valid 15 minutes, works once) to a page where they pick or take ONE picture or video from their phone or computer. The file never passes through this chat. When they are done the page shows a media id; call list_media to see it, then pass it as media_id to post_now or schedule_post. Videos are uploaded only this way. The link is single-use and is meant to be shown to the user unchanged.",
   scope: "post",
   inputSchema: { kind: z.enum(["image", "video"]) },
   annotations: NOT_READ_ONLY,

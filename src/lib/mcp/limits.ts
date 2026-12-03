@@ -18,7 +18,7 @@ export const FREE_MCP_ACTIONS_PER_MONTH = 30;
 export const MCP_MONTH_METRIC = "mcp_action_month";
 /** The Gituas AI plans that include MCP Unlimited. */
 const AI_PLANS_WITH_MCP = new Set(["PRO", "MAX"]);
-export const MCP_PLAN_PAGE = "https://gituas.com/app/billing";
+export const MCP_PLAN_PAGE = "https://gituas.com/en/pricing";
 
 /** The month a monthly place is counted in (Baghdad calendar, like the day fences), YYYY-MM. */
 export const mcpMonth = (now = Date.now()): string => baghdadDay(now).slice(0, 7);

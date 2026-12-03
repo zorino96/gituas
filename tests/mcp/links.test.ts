@@ -153,12 +153,13 @@ describe("get_connect_link", () => {
     expect(JSON.stringify(h.links)).not.toContain(tokenOf(url));
   });
 
-  it("with a full plan gives the limit and an upgrade address, and no link", async () => {
+  it("with a full plan gives the limit and a plans page address, and no link", async () => {
     h.usage.have.TIKTOK = 2;
     const r = await tool("get_connect_link").run({ platform: "tiktok" }, { auth: auth() });
     expect(r.text).toContain("allows 2 connected accounts");
     expect(r.text).not.toContain("mcp-link");
-    expect(r.text).toContain("/app/billing");
+    expect(r.text).toContain("/en/pricing");
+    expect(r.text).not.toContain("/app/billing");
     expect(h.links).toHaveLength(0);
   });
 

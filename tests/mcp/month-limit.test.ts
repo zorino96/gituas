@@ -72,7 +72,7 @@ describe("the monthly allowance", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.sentence).toMatch(/30/);
-      expect(r.sentence).toMatch(/https:\/\/gituas\.com\/app\/billing/);
+      expect(r.sentence).toMatch(/https:\/\/gituas\.com\/en\/pricing/);
       expect(r.sentence).not.toMatch(/shop|store/i);
     }
     expect(monthCount()).toBe(30); // the refused call did not keep its place
