@@ -3,9 +3,8 @@
 import { Check } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
 
-import { AI_USD, DEFAULT_USD_IQD_RATE, MCP_USD, planLabel, priceFor, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
+import { AI_USD, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import { useLang, useT } from "@/lib/i18n/client";
-import { formatMoney } from "@/lib/shop/money";
 import { kuDate } from "../format";
 import { startAiCheckoutAction } from "./actions";
 
@@ -45,18 +44,12 @@ export function AiBilling({ view }: { view: AiBillingView }) {
   const b = tr.billing;
   const a = tr.aiPlan;
   const lang = useLang();
-  const rate = view.iqdRate ?? DEFAULT_USD_IQD_RATE;
   const [pending, start] = useTransition();
   // Stays true after a successful checkout so the buttons stay off while the browser leaves for Wayl.
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<{ key: string; text: string } | null>(null);
   const busy = pending || leaving;
-  const usd = (n: number) => formatMoney(Math.round(n * 100), "USD", lang);
-  const rateText = new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-IQ", { numberingSystem: lang === "en" ? "latn" : "arab" }).format(rate);
-  const iqdNote = (product: Product, code: string) => {
-    const iqd = priceFor(product, code, rate);
-    return iqd == null ? null : b.paidInIqd(formatMoney(iqd, "IQD", lang), rateText);
-  };
+  const usd = (n: number) => formatUsd(n);
 
   function buy(product: Product, code: string) {
     setError(null);
@@ -76,8 +69,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
   const mcpCode = Object.keys(MCP_USD)[0];
   const mcpUsdPrice = mcpCode ? usdPriceFor("MCP", mcpCode) : null;
   const mcpName = mcpCode ? planLabel(`MCP_${mcpCode}`, lang) : "";
-  const mcpAmount = mcpUsdPrice != null ? formatMoney(mcpUsdPrice * 100, "USD", lang) : "";
-  const mcpNote = mcpCode ? iqdNote("MCP", mcpCode) : null;
+  const mcpAmount = mcpUsdPrice != null ? formatUsd(mcpUsdPrice) : "";
 
   return (
     <div>
@@ -117,10 +109,9 @@ export function AiBilling({ view }: { view: AiBillingView }) {
           const price = Object.hasOwn(AI_USD, p.code) ? usdPriceFor("AI", p.code) : null;
           if (price == null) return null;
           const name = planLabel(p.code, lang);
-          const amount = formatMoney(price * 100, "USD", lang);
+          const amount = formatUsd(price);
           const current = view.aiPlan === p.code;
           const renewing = current && !!view.aiPaidUntil;
-          const note = iqdNote("AI", p.code);
           return (
             <div key={p.code} className={current ? "gm-card gm-plan current" : "gm-card gm-plan"}>
               <div className="gm-plan-head">
@@ -128,7 +119,6 @@ export function AiBilling({ view }: { view: AiBillingView }) {
                 {current && <span className="gm-badge">{b.current}</span>}
               </div>
               <p className="gm-plan-price">{b.perMonth(amount)}</p>
-              {note && <p className="gm-hint">{note}</p>}
               <ul className="gm-feats">
                 <Feature>{a.allowance(usd(p.aiUsd))}</Feature>
                 {p.opusUsd > 0 && <Feature>{a.opusPart(usd(p.opusUsd))}</Feature>}
@@ -154,7 +144,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
         <div className="gm-chips" style={{ marginTop: 8 }}>
           {Object.keys(TOPUP_USD).map((code) => (
             <button key={code} type="button" className="gm-btn" disabled={!view.configured || busy} onClick={() => buy("CREDITS", code)}>
-              {a.topUp} · {formatMoney(TOPUP_USD[code] * 100, "USD", lang)}
+              {a.topUp} · {formatUsd(TOPUP_USD[code])}
             </button>
           ))}
         </div>
@@ -175,7 +165,6 @@ export function AiBilling({ view }: { view: AiBillingView }) {
         {!view.mcpFromAiPlan && mcpCode && mcpUsdPrice != null && (
           <>
             <p className="gm-plan-price">{b.perMonth(mcpAmount)}</p>
-            {mcpNote && <p className="gm-hint">{mcpNote}</p>}
             <button type="button" className="gm-btn block" disabled={!view.configured || busy} onClick={() => buy("MCP", mcpCode)}>
               {view.mcpPlan ? b.renew(mcpName, mcpAmount) : b.buy(mcpName, mcpAmount)}
             </button>

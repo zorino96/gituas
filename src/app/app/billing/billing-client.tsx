@@ -4,10 +4,10 @@ import { Check } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { planFeatures, type PlanFeature } from "@/lib/billing/features";
-import { DEFAULT_USD_IQD_RATE, planLabel, priceFor, usdPriceFor, type BillingProduct } from "@/lib/billing/prices";
+import { DEFAULT_USD_IQD_RATE, formatUsd, planLabel, priceFor, usdPriceFor, type BillingProduct, type InvoiceProduct } from "@/lib/billing/prices";
 import { useLang, useT } from "@/lib/i18n/client";
 import type { Dict } from "@/lib/i18n";
-import { formatMoney } from "@/lib/shop/money";
+import { formatMoney, type Lang } from "@/lib/shop/money";
 import { kuDate } from "../format";
 import type { PlatformChip } from "./chips";
 import { startNewsCheckoutAction, startShopCheckoutAction } from "./actions";
@@ -43,6 +43,12 @@ export interface InvoiceRow {
   createdAt: string;
   paidAt: string | null;
   storeId: string | null;
+}
+
+/** What an invoice row shows: the dollar price for Gituas products, the dinar amount on the newsroom page and for dinar-only packs. */
+function invoiceAmount(inv: InvoiceRow, page: BillingProduct, lang: Lang): string {
+  const usd = page === "NEWS" ? null : usdPriceFor((inv.product ?? page) as InvoiceProduct, inv.plan);
+  return usd != null ? formatUsd(usd) : formatMoney(inv.amountIqd, "IQD", lang);
 }
 
 export interface BillingProps {
@@ -163,7 +169,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                 const iqd = priceFor(product, plan, iqdRate);
                 if (usd == null || iqd == null || hiddenPlans.includes(plan) || t.plan === "UNLIMITED") return null;
                 const name = planLabel(plan, lang);
-                const amount = formatMoney(usd * 100, "USD", lang);
+                const amount = formatUsd(usd);
                 const current = t.plan === plan;
                 const renewing = current && !!t.paidUntil;
                 return (
@@ -173,7 +179,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                       {current && <span className="gm-badge">{b.current}</span>}
                     </div>
                     <p className="gm-plan-price">{b.perMonth(amount)}</p>
-                    <p className="gm-hint">{b.paidInIqd(formatMoney(iqd, "IQD", lang), new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-IQ", { numberingSystem: lang === "en" ? "latn" : "arab" }).format(iqdRate))}</p>
+                    {product === "NEWS" && <p className="gm-hint">{b.paidInIqd(formatMoney(iqd, "IQD", lang), new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-IQ", { numberingSystem: lang === "en" ? "latn" : "arab" }).format(iqdRate))}</p>}
                     <ul className="gm-feats">
                       {planFeatures(product, plan).map((f) => (
                         <li key={f.key}>
@@ -212,7 +218,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                     </small>
                   </div>
                   <div style={{ textAlign: "end" }}>
-                    <p>{formatMoney(inv.amountIqd, "IQD", lang)}</p>
+                    <p>{invoiceAmount(inv, product, lang)}</p>
                     <StatusBadge status={inv.status} />
                   </div>
                 </div>

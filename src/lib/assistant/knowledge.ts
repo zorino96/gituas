@@ -36,7 +36,7 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
     const l = AI_PLAN_LIMITS[plan];
     const price = AI_USD[plan];
     const parts = [
-      price ? `${usd(price)} per workspace per month (paid in Iraqi dinar, converted at checkout)` : `free, with a one-time starter credit of ${usd(STARTER_CREDIT_USD)} of AI`,
+      price ? `${usd(price)} per workspace per month` : `free, with a one-time starter credit of ${usd(STARTER_CREDIT_USD)} of AI`,
       price ? "a monthly AI allowance shared by every AI feature" : "no monthly AI allowance",
       `up to ${l.accounts} connected accounts per platform`,
       l.mcpUnlimited ? "MCP Unlimited included" : `MCP: ${FREE_MCP_ACTIONS_PER_MONTH} write actions a month`,
@@ -57,7 +57,7 @@ export function planFacts(f: KnowledgeFeatures = { max: true, video: true, pictu
       const l = SHOP_LIMITS[plan];
       const price = SHOP_USD[plan];
       const parts = [
-        price ? `${usd(price)} per shop per month (paid in Iraqi dinar, converted at checkout)` : "free",
+        price ? `${usd(price)} per shop per month` : "free",
         l.posts === null ? "automatic replies on all posts" : `automatic replies on the newest ${l.posts} posts`,
         `up to ${l.repliesPerDay.toLocaleString("en-US")} automatic replies a day`,
         l.smartPerMonth > 0 ? `${l.smartPerMonth.toLocaleString("en-US")} AI-written replies a month` : "no AI-written replies",

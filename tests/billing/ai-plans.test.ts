@@ -14,7 +14,7 @@ describe("the approved AI plan table", () => {
     expect(STARTER_CREDIT_USD).toBe(0.25);
     expect(Object.values(TOPUP_USD)).toEqual([5, 10, 25]);
     expect(MCP_USD).toEqual({ UNLIMITED: 4 });
-    expect(usdToIqd(9, 1530)).toBe(13_750);
+    expect(usdToIqd(9, 1530)).toBe(14_000);
   });
 
   it("grows with the plan and never gives more Opus than the whole credit", () => {

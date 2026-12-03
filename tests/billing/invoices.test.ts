@@ -97,7 +97,7 @@ describe("startCheckout for the Gituas products", () => {
     expect(r).toEqual({ ok: true, url: "https://pay/x" });
     const row = [...inv().values()][0];
     expect(row).toMatchObject({ product: "AI", plan: "PRO", storeId: null, amountIqd: usdToIqd(19) });
-    expect(vi.mocked(createLink).mock.calls[0][0]).toMatchObject({ total: usdToIqd(19), label: "Gituas AI — PRO ($19)" });
+    expect(vi.mocked(createLink).mock.calls[0][0]).toMatchObject({ total: usdToIqd(19), label: "Gituas AI Pro — $19.00" });
   });
   it("prices MCP Unlimited at $4 and a credit pack at its dollars", async () => {
     await startCheckout({ tenantId: "t1", product: "MCP", plan: "UNLIMITED", storeId: null, origin: "https://gituas.com", returnPath: "/app/billing" });

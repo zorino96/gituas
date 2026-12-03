@@ -1,7 +1,7 @@
 {
  "en": {
   "metaTitle": "Gituas: AI replies for Facebook and Instagram in Kurdistan",
-  "metaDescription": "Gituas answers Facebook and Instagram comments and messages in Kurdish and Arabic, collects orders and makes AI video ads. Free plan, pay in IQD.",
+  "metaDescription": "Gituas answers Facebook and Instagram comments and messages in Kurdish and Arabic, collects orders and makes AI video ads. Free plan, priced in US dollars.",
   "h1": "Gituas, an AI assistant for Facebook and Instagram accounts in Kurdistan and Iraq",
   "lead": "Gituas (Kurdish: گیتواس) is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A comment such as «نرخی چەندە؟» (“how much?”) under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
   "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
@@ -66,7 +66,7 @@
    },
    {
     "title": "Languages, WhatsApp order link and payment",
-    "body": "The interface is in Kurdish (Sorani), Arabic and English. A WhatsApp order link with your number and a ready order message goes into replies and posts. Pay in IQD through Wayl with FIB, ZainCash, QiCard, FastPay or card."
+    "body": "The interface is in Kurdish (Sorani), Arabic and English. A WhatsApp order link with your number and a ready order message goes into replies and posts. Pay through Wayl with FIB, ZainCash, QiCard, FastPay or card."
    }
   ],
   "audience": [
@@ -97,7 +97,7 @@
   },
   "pricing": {
    "title": "Gituas pricing: start free, then from ${usd:BASIC} a month",
-   "intro": "The Free plan has no time limit and includes a one-time starter credit of ${starter}. Basic costs ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, and each one includes a monthly AI credit of ${ai:BASIC}, ${ai:PRO} and ${ai:MAX}. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. MCP, for your own AI app, is separate: Free allows {mcpFree} write actions a month and MCP Unlimited costs ${usd:MCP} a month. You pay in Iraqi dinar through Wayl, and the exact dinar amount is shown at checkout.",
+   "intro": "The Free plan has no time limit and includes a one-time starter credit of ${starter}. Basic costs ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, and each one includes a monthly AI credit of ${ai:BASIC}, ${ai:PRO} and ${ai:MAX}. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. MCP, for your own AI app, is separate: Free allows {mcpFree} write actions a month and MCP Unlimited costs ${usd:MCP} a month. You pay through Wayl.",
    "note": "The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The plan's monthly credit is spent first, then your top-up balance, and AI paid from the top-up balance is charged at its cost plus {margin} percent. When both are spent, AI features pause until next month or until you top up, while fixed replies and rules keep answering. Claude Opus is used only for the part of a plan that includes it, and only while it is switched on. A paid plan that is not renewed falls back to Free. Accounts per platform: {cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
   },
   "faq": [
@@ -111,7 +111,7 @@
    },
    {
     "q": "How much does Gituas cost?",
-    "a": "Free costs nothing and has no time limit. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, each with a monthly AI credit included. MCP Unlimited is ${usd:MCP} a month and is included in Pro and Max. Pay in IQD through Wayl with FIB, ZainCash, QiCard, FastPay or card; the exact dinar amount is shown at checkout."
+    "a": "Free costs nothing and has no time limit. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, each with a monthly AI credit included. MCP Unlimited is ${usd:MCP} a month and is included in Pro and Max. Pay through Wayl with FIB, ZainCash, QiCard, FastPay or card."
    },
    {
     "q": "What if Gituas cannot understand a message?",
@@ -222,7 +222,7 @@
    },
    {
     "title": "زمانەکان، لینکی داواکاریی واتساپ و پارەدان",
-    "body": "ڕووکاری ئەپەکە بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە. لینکی داواکاریی واتساپ لەگەڵ ژمارەکەت و نامەیەکی داواکاریی ئامادە دەخرێتە ناو وەڵام و پۆستەکان. پارەدان بە دینارە لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت."
+    "body": "ڕووکاری ئەپەکە بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە. لینکی داواکاریی واتساپ لەگەڵ ژمارەکەت و نامەیەکی داواکاریی ئامادە دەخرێتە ناو وەڵام و پۆستەکان. پارەدان لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت."
    }
   ],
   "audience": [
@@ -253,7 +253,7 @@
   },
   "pricing": {
    "title": "نرخی گیتواس: بەخۆڕایی دەست پێبکە، پاشان مانگانە لە {usd:BASIC} دۆلار",
-   "intro": "پلانی بەخۆڕایی سنووری کاتی نییە و یەک جار باڵانسی دەستپێکی {starter} دۆلاری تێدایە. بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلارە، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە: {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار. پاکێجی زیادکردنی باڵانس لە {topup:MIN} بۆ {topup:MAX} دۆلار هەرگیز بەسەر ناچێت. MCP، بۆ ئەپی AI ی خۆت، جیایە: بەخۆڕایی {mcpFree} کاری نووسین لە مانگێکدا ڕێگە پێدراوە و بێ سنوور مانگانە {usd:MCP} دۆلارە. پارەدان بە دینارە لە ڕێگەی Wayl، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت.",
+   "intro": "پلانی بەخۆڕایی سنووری کاتی نییە و یەک جار باڵانسی دەستپێکی {starter} دۆلاری تێدایە. بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلارە، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە: {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار. پاکێجی زیادکردنی باڵانس لە {topup:MIN} بۆ {topup:MAX} دۆلار هەرگیز بەسەر ناچێت. MCP، بۆ ئەپی AI ی خۆت، جیایە: بەخۆڕایی {mcpFree} کاری نووسین لە مانگێکدا ڕێگە پێدراوە و بێ سنوور مانگانە {usd:MCP} دۆلارە. پارەدان لە ڕێگەی Wayl دەبێت.",
    "note": "باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. سەرەتا باڵانسی مانگانەی پلانەکە بەکاردێت، پاشان باڵانسی زیادکراو، و AI ی لە باڵانسی زیادکراو بەکاردێت بە نرخی خۆی زائید {margin} لەسەد دەژمێردرێت. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI هەتا مانگی داهاتوو یان هەتا زیادکردنی باڵانس دەوەستن و وەڵامە نەگۆڕەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە. Claude Opus تەنها بۆ ئەو بەشەی پلانەکە بەکاردێت کە تێیدایە، و تەنها کاتێک کراوەیە. ئەگەر پلانێکی پارەدار نوێ نەکرێتەوە، دەگەڕێتەوە بۆ بەخۆڕایی. ئەکاونت بۆ هەر پلاتفۆڕمێک: {cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
   },
   "faq": [
@@ -267,7 +267,7 @@
    },
    {
     "q": "گیتواس بە چەندە؟",
-    "a": "بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلارە، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. MCP بێ سنوور مانگانە {usd:MCP} دۆلارە و لە پرۆ و ماکسدا تێدایە. پارەدان بە دینارە لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی دیناری ورد لە کاتی پارەداندا پیشان دەدرێت."
+    "a": "بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلارە، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. MCP بێ سنوور مانگانە {usd:MCP} دۆلارە و لە پرۆ و ماکسدا تێدایە. پارەدان لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت."
    },
    {
     "q": "ئەگەر گیتواس لە نامەیەک تێنەگات چی دەکات؟",
@@ -313,7 +313,7 @@
  },
  "ar": {
   "metaTitle": "Gituas: ذكاء اصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
-  "metaDescription": "يردّ Gituas على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية، ويجمع الطلبات وينتج إعلانات فيديو بالذكاء الاصطناعي. خطة مجانية والدفع بالدينار.",
+  "metaDescription": "يردّ Gituas على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية، ويجمع الطلبات وينتج إعلانات فيديو بالذكاء الاصطناعي. خطة مجانية وأسعار بالدولار.",
   "h1": "Gituas، مساعد بالذكاء الاصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
   "lead": "Gituas مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram) في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً.",
   "definition": "Gituas مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
@@ -378,7 +378,7 @@
    },
    {
     "title": "اللغات ورابط طلب واتساب والدفع",
-    "body": "الواجهة بالكردية (السورانية) والعربية والإنجليزية. يوضع في الردود والمنشورات رابط طلب واتساب (WhatsApp) برقمك مع رسالة طلب جاهزة. الدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة."
+    "body": "الواجهة بالكردية (السورانية) والعربية والإنجليزية. يوضع في الردود والمنشورات رابط طلب واتساب (WhatsApp) برقمك مع رسالة طلب جاهزة. الدفع عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة."
    }
   ],
   "audience": [
@@ -409,7 +409,7 @@
   },
   "pricing": {
    "title": "أسعار Gituas: ابدأ مجاناً، ثم من {usd:BASIC} دولار شهرياً",
-   "intro": "الخطة المجانية بلا مدة محددة وفيها رصيد ابتدائي لمرة واحدة قدره {starter} دولار. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي: {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار. وباقات شحن الرصيد من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. أما MCP، لتطبيق الذكاء الاصطناعي الخاص بك، فمنفصل: المجاني يسمح بـ {mcpFree} إجراء كتابة شهرياً، وبلا حدود بسعر {usd:MCP} دولار شهرياً. الدفع بالدينار العراقي عبر Wayl، ويظهر المبلغ الدقيق بالدينار عند الدفع.",
+   "intro": "الخطة المجانية بلا مدة محددة وفيها رصيد ابتدائي لمرة واحدة قدره {starter} دولار. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي: {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار. وباقات شحن الرصيد من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. أما MCP، لتطبيق الذكاء الاصطناعي الخاص بك، فمنفصل: المجاني يسمح بـ {mcpFree} إجراء كتابة شهرياً، وبلا حدود بسعر {usd:MCP} دولار شهرياً. الدفع عبر Wayl.",
    "note": "رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن، ويُحتسب الذكاء الاصطناعي المستهلك من رصيد الشحن بتكلفته مضافاً إليها {margin} بالمئة. وعندما ينفد الاثنان تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي أو حتى تشحن، بينما تستمر الردود الثابتة والقواعد في الإجابة. يُستخدم Claude Opus للجزء الذي تتضمنه الخطة فقط، وما دام مفعّلاً. الخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. الحسابات لكل منصة: {cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس."
   },
   "faq": [
@@ -423,7 +423,7 @@
    },
    {
     "q": "كم تكلفة Gituas؟",
-    "a": "الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي. وMCP بلا حدود بسعر {usd:MCP} دولار شهرياً ومشمول في الاحترافية وماكس. الدفع بالدينار عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ الدقيق بالدينار عند الدفع."
+    "a": "الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي. وMCP بلا حدود بسعر {usd:MCP} دولار شهرياً ومشمول في الاحترافية وماكس. الدفع عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة."
    },
    {
     "q": "ماذا لو لم يفهم Gituas رسالة؟",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_USD_IQD_RATE, extendPaidUntil, nextPaidUntil, PLAN_LABEL, PLAN_LABEL_AR, planLabel, priceFor, usdIqdRate, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
+import { DEFAULT_USD_IQD_RATE, extendPaidUntil, formatUsd, formatUsdFixed, nextPaidUntil, PLAN_LABEL, PLAN_LABEL_AR, planLabel, priceFor, usdIqdRate, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
 
 describe("priceFor", () => {
   it("prices shop and newsroom plans in dollars", () => {
@@ -12,17 +12,27 @@ describe("priceFor", () => {
     expect(usdPriceFor("NEWS", "ENTERPRISE")).toBe(614);
     expect(usdPriceFor("STUDIO", "STUDIO_5K")).toBeNull();
   });
-  it("charges the dollar price in dinar at the rate, rounded to 250", () => {
-    expect(priceFor("SHOP", "MERCHANT", 1530)).toBe(15_250);
+  it("charges the dollar price in dinar at the rate, rounded UP to the next 250", () => {
+    expect(priceFor("SHOP", "MERCHANT", 1530)).toBe(15_500);
     expect(priceFor("SHOP", "PRO", 1530)).toBe(24_500);
     expect(priceFor("SHOP", "MAX", 1530)).toBe(59_750);
     expect(priceFor("NEWS", "LITE", 1530)).toBe(24_500);
-    expect(priceFor("NEWS", "MANUAL", 1530)).toBe(154_500);
+    expect(priceFor("NEWS", "MANUAL", 1530)).toBe(154_750);
     expect(priceFor("NEWS", "AUTO", 1530)).toBe(390_250);
     expect(priceFor("NEWS", "ENTERPRISE", 1530)).toBe(939_500);
     expect(priceFor("SHOP", "MERCHANT", 1600)).toBe(16_000);
     // Studio packs are dinar amounts already.
     expect(priceFor("STUDIO", "STUDIO_5K", 1600)).toBe(5000);
+  });
+  it("rounds up to the next 250, never below the dollar price", () => {
+    expect([4, 9, 19, 39, 5].map((u) => usdToIqd(u, 1530))).toEqual([6250, 14_000, 29_250, 59_750, 7750]);
+    for (const u of [4, 5, 9, 10, 16, 19, 39, 101]) expect(usdToIqd(u, 1530)).toBeGreaterThanOrEqual(u * 1530);
+    expect(usdToIqd(2, 1500)).toBe(3000);
+  });
+  it("formats dollars", () => {
+    expect(formatUsd(4)).toBe("$4");
+    expect(formatUsd(4.5)).toBe("$4.50");
+    expect(formatUsdFixed(4)).toBe("$4.00");
   });
   it("never charges below Wayl's 1,000 dinar minimum", () => {
     expect(usdToIqd(0.1, 1530)).toBe(1000);

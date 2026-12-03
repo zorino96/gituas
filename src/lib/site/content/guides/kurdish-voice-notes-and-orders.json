@@ -83,7 +83,7 @@
    {
     "h2": "Why does cash on delivery fit this flow?",
     "paragraphs": [
-     "Cash on delivery fits because the chat only needs the buyer's details, not a payment. The buyer pays when the parcel arrives, so the five steps above are enough. Payment for the Gituas plan is separate: the plan is priced in US dollars and paid in Iraqi dinar through Wayl, with FIB, ZainCash, QiCard, FastPay or card. The exact dinar amount is shown at checkout.",
+     "Cash on delivery fits because the chat only needs the buyer's details, not a payment. The buyer pays when the parcel arrives, so the five steps above are enough. Payment for the Gituas plan is separate: the plan is priced in US dollars and paid through Wayl, with FIB, ZainCash, QiCard, FastPay or card.",
      "Selling here mostly runs from social posts to comments and DMs, then WhatsApp or DM, then cash on delivery. A 2020 survey of 150 online shoppers in Erbil (Polytechnic Journal) found that 67.3% paid cash on delivery; card and e-payment were far behind. Industry estimates put the social-led share of Iraqi e-commerce at roughly 80 to 90 percent; these are estimates, not measured figures."
     ]
    },
@@ -232,7 +232,7 @@
    {
     "h2": "بۆچی پارەدان لە کاتی گەیاندن لەگەڵ ئەم شێوازە دەگونجێت؟",
     "paragraphs": [
-     "پارەدان لە کاتی گەیاندن دەگونجێت، چونکە چاتەکە تەنها پێویستی بە زانیارییەکانی کڕیار هەیە، نەک بە پارەدان. کڕیار کاتێک کاڵاکە دەگات پارە دەدات، بۆیە ئەو پێنج هەنگاوەی سەرەوە بەسن. پارەدانی پلانی گیتواس جیایە: نرخی پلانەکە بە دۆلاری ئەمریکییە و بە دیناری عێراقی لە ڕێگەی Wayl دەدرێت، بە FIB، ZainCash، QiCard، FastPay یان کارت. بڕی وردی دینارەکە لە کاتی پارەداندا پیشان دەدرێت.",
+     "پارەدان لە کاتی گەیاندن دەگونجێت، چونکە چاتەکە تەنها پێویستی بە زانیارییەکانی کڕیار هەیە، نەک بە پارەدان. کڕیار کاتێک کاڵاکە دەگات پارە دەدات، بۆیە ئەو پێنج هەنگاوەی سەرەوە بەسن. پارەدانی پلانی گیتواس جیایە: نرخی پلانەکە بە دۆلاری ئەمریکییە و لە ڕێگەی Wayl دەدرێت، بە FIB، ZainCash، QiCard، FastPay یان کارت.",
      "فرۆشتن لێرە زۆربەی جار لە پۆستی سۆشیاڵەوە دەچێتە کۆمێنت و نامەی تایبەت، پاشان واتساپ یان نامەی تایبەت، پاشان پارەدان لە کاتی گەیاندن. ڕاپرسییەکی ساڵی ٢٠٢٠ لەسەر ١٥٠ کڕیاری ئۆنلاین لە هەولێر (Polytechnic Journal) دۆزییەوە کە ٦٧٫٣٪یان پارەکەیان لە کاتی گەیاندندا داوە؛ کارت و پارەدانی ئەلیکترۆنی زۆر لە دواوە بوون. خەمڵاندنەکانی کەرتەکە بەشی سۆشیاڵ لە بازرگانیی ئەلیکترۆنیی عێراقدا بە نزیکەی ٨٠ بۆ ٩٠ لەسەد دەخەمڵێنن؛ ئەمانە خەمڵاندنن، نەک ژمارەی پێوراو."
     ]
    },
@@ -381,7 +381,7 @@
    {
     "h2": "لماذا يناسب الدفع عند الاستلام هذا المسار؟",
     "paragraphs": [
-     "يناسب الدفع عند الاستلام هذا المسار لأن المحادثة تحتاج إلى بيانات المشتري فقط، لا إلى دفعة مالية. يدفع المشتري عند وصول الطلب، ولذلك تكفي الخطوات الخمس أعلاه. أما الدفع مقابل خطة Gituas فمنفصل: سعر الخطة بالدولار الأمريكي، ويُدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة. ويظهر المبلغ الدقيق بالدينار عند الدفع.",
+     "يناسب الدفع عند الاستلام هذا المسار لأن المحادثة تحتاج إلى بيانات المشتري فقط، لا إلى دفعة مالية. يدفع المشتري عند وصول الطلب، ولذلك تكفي الخطوات الخمس أعلاه. أما الدفع مقابل خطة Gituas فمنفصل: سعر الخطة بالدولار الأمريكي، ويُدفع عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة.",
      "يجري البيع هنا في الغالب من المنشورات على وسائل التواصل إلى التعليقات والرسائل الخاصة، ثم واتساب أو الرسائل الخاصة، ثم الدفع عند الاستلام. وجد استطلاع أُجري عام ٢٠٢٠ على ١٥٠ مشترياً عبر الإنترنت في أربيل (Polytechnic Journal) أن ٦٧٫٣٪ منهم دفعوا عند الاستلام، وأن البطاقة والدفع الإلكتروني جاءا بعيداً خلفه. وتضع تقديرات القطاع حصة التجارة الإلكترونية العراقية التي تقودها وسائل التواصل بنحو ٨٠ إلى ٩٠ بالمئة؛ وهذه تقديرات لا أرقام مُقاسة."
     ]
    },

@@ -41,9 +41,24 @@ export function usdIqdRate(env: Record<string, string | undefined> = process.env
   return Number.isFinite(n) && n >= 500 && n <= 5000 ? n : DEFAULT_USD_IQD_RATE;
 }
 
-/** A dollar price in dinar, rounded to the nearest 250 (the smallest note in use), never below Wayl's minimum. */
+/** Dinar are charged in steps of this many (the smallest note in use). */
+export const IQD_STEP = 250;
+
+/** A dollar price in dinar, rounded UP to the next 250 so a charge is never below the dollar price, never below Wayl's minimum. */
 export function usdToIqd(usd: number, rate = usdIqdRate()): number {
-  return Math.max(WAYL_MIN_IQD, Math.round((usd * rate) / 250) * 250);
+  // The tiny subtraction keeps float noise (e.g. 3000.0000000000005) from costing a whole extra step.
+  return Math.max(WAYL_MIN_IQD, Math.ceil((usd * rate - 1e-9) / IQD_STEP) * IQD_STEP);
+}
+
+/** A dollar amount as customers see it: "$4" or "$4.50" (two decimals only when there are cents). */
+export function formatUsd(n: number): string {
+  const cents = Math.round(n * 100);
+  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
+}
+
+/** The same with two decimals always, for a payment line: "$4.00". */
+export function formatUsdFixed(n: number): string {
+  return `$${n.toFixed(2)}`;
 }
 
 /** Studio top-ups: the IQD a shop adds to its prepaid Studio balance (one payment, no period). The balance itself is kept in dinar. */

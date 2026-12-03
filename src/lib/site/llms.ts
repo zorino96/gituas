@@ -14,7 +14,7 @@ function planLines(): string[] {
   const p = CHROME.en.pricing;
   const plans = f.plans.map((r) => {
     const parts = [
-      r.price === 0 ? `free, no time limit, with a one-time starter credit of ${usd(r.starterUsd)}` : `${usd(r.price)} per month (paid in Iraqi dinar, converted at checkout), including ${usd(r.aiUsd)} of AI credit every month`,
+      r.price === 0 ? `free, no time limit, with a one-time starter credit of ${usd(r.starterUsd)}` : `${usd(r.price)} per month, including ${usd(r.aiUsd)} of AI credit every month`,
       r.opusUsd > 0 ? `Claude Opus for up to ${usd(r.opusUsd)} of the monthly credit, the standard model for the rest` : "standard AI model",
       `up to ${r.accounts} connected accounts per platform`,
       r.mcpUnlimited ? "MCP Unlimited included" : `MCP Free (${f.mcp[0].writesPerMonth} write actions a month)`,
@@ -40,7 +40,7 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars and paid in Iraqi dinar (IQD, converted at checkout) through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
+    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars and paid through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     `- [Home](${siteUrl("en")}): ${l.metaDescription}`,

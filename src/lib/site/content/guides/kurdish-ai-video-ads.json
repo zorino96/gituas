@@ -55,7 +55,7 @@
     "h2": "Which plans include AI video ads?",
     "paragraphs": [
      "Basic, Pro and Max include AI video ads; Free does not. At most one is made a day, and all AI features share the same credit; when it is used up they pause until next month or until you top up, while fixed replies and rules keep answering.",
-     "Plans are priced in US dollars. You pay in Iraqi dinar through Wayl with FIB, ZainCash, QiCard, FastPay or card, and the exact dinar amount is shown at checkout. A paid plan that is not renewed falls back to Free. The plans:"
+     "Plans are priced in US dollars. You pay through Wayl with FIB, ZainCash, QiCard, FastPay or card. A paid plan that is not renewed falls back to Free. The plans:"
     ],
     "bullets": [
      "Free, $0: no AI video ads. It has no time limit and a one-time starter credit of ${starter}.",
@@ -205,7 +205,7 @@
     "h2": "کام پلانەکان ڤیدیۆی ڕیکلامی AIیان تێدایە؟",
     "paragraphs": [
      "بنەڕەت، پرۆ و ماکس ڤیدیۆی ڕیکلامی AIیان تێدایە؛ پلانی بەخۆڕایی نایانگرێتەوە. لە ڕۆژێکدا زیاتر لە یەک دروست ناکرێت، و هەموو بەشەکانی AI یەک باڵانس بەکار دەهێنن؛ کاتێک تەواو دەبێت تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن.",
-     "نرخی پلانەکان بە دۆلاری ئەمریکییە. پارە بە دیناری عێراقی دەدەیت لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت، و بڕی دینارەکە بە وردی لە کاتی پارەدان پیشان دەدرێت. پلانێکی پارەدار کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ پلانی بەخۆڕایی. پلانەکان:"
+     "نرخی پلانەکان بە دۆلاری ئەمریکییە. پارە لە ڕێگەی Wayl دەدەیت بە FIB، ZainCash، QiCard، FastPay یان کارت. پلانێکی پارەدار کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ پلانی بەخۆڕایی. پلانەکان:"
     ],
     "bullets": [
      "بەخۆڕایی، ٠ دۆلار: ڤیدیۆی ڕیکلامی AI نییە. سنووری کاتی نییە و یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
@@ -355,7 +355,7 @@
     "h2": "أي الخطط تتضمن إعلانات الفيديو بالذكاء الاصطناعي؟",
     "paragraphs": [
      "تتضمنها الأساسية والاحترافية وماكس، ولا تتضمنها الخطة المجانية. يُصنع فيديو واحد كحد أقصى في اليوم، وتتشارك كل ميزات الذكاء الاصطناعي الرصيد نفسه؛ وعند نفاده تتوقف حتى الشهر التالي أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة.",
-     "أسعار الخطط بالدولار الأمريكي. تدفع بالدينار العراقي عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة، ويظهر المبلغ بالدينار بدقة عند الدفع. الخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية. الخطط:"
+     "أسعار الخطط بالدولار الأمريكي. تدفع عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة. الخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية. الخطط:"
     ],
     "bullets": [
      "المجانية، ٠ دولار: لا إعلانات فيديو بالذكاء الاصطناعي. بلا مدة محددة ولها رصيد ابتدائي {starter} دولار مرة واحدة.",

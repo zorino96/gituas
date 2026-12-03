@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
-import { checkoutPrice, nextPaidUntil, PLAN_LABEL, TOPUP_USD, usdPriceFor, type InvoiceProduct } from "./prices";
+import { checkoutPrice, formatUsdFixed, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, type InvoiceProduct } from "./prices";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
 
@@ -66,10 +66,11 @@ export async function startCheckout(i: {
 
 /** The line Wayl shows. The new products have their own names: a plan code like PRO or UNLIMITED means something else there. */
 function invoiceLabel(product: InvoiceProduct, plan: string, usd: number | null): string {
-  if (product === "AI") return `Gituas AI — ${plan} ($${usd})`;
-  if (product === "MCP") return `Gituas MCP — ${plan} ($${usd})`;
-  if (product === "CREDITS") return `Gituas AI credit ($${usd})`;
-  return `Gituas — ${PLAN_LABEL[plan] ?? plan}${usd != null ? ` ($${usd})` : ""}`;
+  const price = usd != null ? ` — ${formatUsdFixed(usd)}` : "";
+  if (product === "AI") return `Gituas AI ${planLabel(plan, "en")}${price}`;
+  if (product === "MCP") return `Gituas MCP ${planLabel(`MCP_${plan}`, "en").replace(/^MCP /, "")}${price}`;
+  if (product === "CREDITS") return `Gituas AI credit${price}`;
+  return `Gituas ${planLabel(plan, "en")}${price}`;
 }
 
 /** Tenants allowed to get a real plan from a test-mode payment (comma-separated ids in WAYL_TEST_TENANTS); empty by default. */
