@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import "@/app/app/app.css";
-import { auth } from "@/auth";
+import { auth, googleEnabled } from "@/auth";
 import { gmFontVars } from "@/app/app/fonts";
 import { LangSwitch } from "@/app/app/lang-switch";
 import { dirOf, getLang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
-import { authorizeLoginUrl, consentWorkspaces, parseAuthorize } from "@/lib/mcp/consent";
+import { authorizeCallbackUrl, authorizeLoginUrl, authorizeSignupUrl, consentWorkspaces, parseAuthorize } from "@/lib/mcp/consent";
 import { mcpEnabled } from "@/lib/mcp/flags";
 import { ConsentForm } from "./consent-form";
+import { SignInStep } from "./sign-in-step";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -29,11 +29,19 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
     body = <p className="gm-err">{w.badRequest}</p>;
   } else {
     const userId = (await auth())?.user?.id;
-    if (!userId) {
-      redirect(authorizeLoginUrl(sp));
-    }
-    const workspaces = await consentWorkspaces(userId);
-    if (workspaces.length === 0) {
+    // No session: sign in is part of this page (Google here, or email), and the person comes straight back to this request.
+    const workspaces = userId ? await consentWorkspaces(userId) : null;
+    if (!workspaces) {
+      body = (
+        <SignInStep
+          clientName={req.clientName}
+          callbackUrl={authorizeCallbackUrl(sp)}
+          loginHref={authorizeLoginUrl(sp)}
+          signupHref={authorizeSignupUrl(sp)}
+          googleEnabled={googleEnabled}
+        />
+      );
+    } else if (workspaces.length === 0) {
       body = <p className="gm-hint">{w.noWorkspace}</p>;
     } else {
       const fields: Record<string, string> = {

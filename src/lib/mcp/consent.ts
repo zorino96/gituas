@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { mcpAllowlistActive, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { MCP_RESOURCE } from "@/lib/mcp/oauth";
 import { SITE_ORIGIN } from "@/lib/site/langs";
+import { safeNext } from "@/lib/safe-next";
 import { can } from "@/lib/newsroom/roles";
 import { ensureShop } from "@/lib/shop/ensure-shop";
 import { allScopesKnown, isValidChallenge, redirectUriRegistered, requestedScopes, type McpScope } from "@/lib/mcp/tokens";
@@ -52,17 +53,37 @@ export function returnUrl(redirectUri: string, params: Record<string, string>): 
 const AUTHORIZE_KEYS = ["client_id", "redirect_uri", "code_challenge", "scope", "state", "resource", "response_type", "code_challenge_method"];
 
 /**
- * Where a signed-out visitor goes: the shop sign-in, which also offers sign-up and carries the same
- * ?next on to it. The next address is this very authorize request, so after signing in or up (by
- * password, by emailed code or by Google) they land back here with every parameter intact.
+ * This very authorize request as a same-site path (parameters kept as sent). Dots are written %2E only where two
+ * would touch, so a state or address containing ".." is not mistaken for a path trick by safeNext; decoded it is identical.
  */
-export function authorizeLoginUrl(p: Raw): string {
+export function authorizeReturnPath(p: Raw): string {
   const q = new URLSearchParams();
   for (const k of AUTHORIZE_KEYS) {
     const v = one(p[k]);
     if (v) q.set(k, v);
   }
-  return `/login?next=${encodeURIComponent(`/mcp-oauth/authorize?${q.toString()}`)}`;
+  return `/mcp-oauth/authorize?${q.toString().replace(/\.(?=\.)/g, "%2E")}`;
+}
+
+/**
+ * The only address Google sign-in may return to from the consent page: this authorize request, on this site.
+ * Anything that does not survive safeNext unchanged (another host, a protocol-relative path, a dot-segment trick) gives null.
+ */
+export function authorizeCallbackUrl(p: Raw): string | null {
+  const path = authorizeReturnPath(p);
+  return safeNext(path, "") === path ? path : null;
+}
+
+/**
+ * The shop sign-in and sign-up, which carry the same ?next on to Google, the emailed code or a password. The next
+ * address is this very authorize request, so after signing in or up they land back here with every parameter intact.
+ */
+export function authorizeLoginUrl(p: Raw): string {
+  return `/login?next=${encodeURIComponent(authorizeReturnPath(p))}`;
+}
+
+export function authorizeSignupUrl(p: Raw): string {
+  return `/signup?next=${encodeURIComponent(authorizeReturnPath(p))}`;
 }
 
 /**
