@@ -15,6 +15,7 @@ import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS,
 import type { Actor } from "./confirm";
 import { titleFrom } from "./guard";
 import { quickTitle, runQuick, runTurn, type TurnDeps } from "./loop";
+import { chatModelFor } from "./model-choice";
 import { quickPlanOf } from "./quick";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { toolsFor } from "./registry";
@@ -183,9 +184,11 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
       const [messages, runs] = await Promise.all([loadMessages(thread.id), runsOfThread(thread.id)]);
       const attachments = cleanIncoming(body.attachments, actor.tenantId, attachmentsOf(messages, runs, actor.tenantId));
       const [autonomy, ownerFacts, ai] = await Promise.all([getAutonomy(actor.tenantId), ownerFactsOf(actor), aiForTenant(actor.tenantId)]);
+      // An OpenRouter model only for a metered shop; every other turn takes the default chain.
+      const model = noShop || actor.kind !== "shop" ? undefined : await chatModelFor({ tenantId: actor.tenantId, userId: actor.userId, threadModel: thread.model, customerText: thread.taintedSeq > 0 });
       const outcome = await runTurn(
         { actor, thread, text, attachments, review: body.review !== false, autonomy, ownerFacts, emit },
-        { step: deps.step, tools: deps.tools, snapshot: deps.snapshot, meter: noShop ? undefined : ai.meter, now: deps.now },
+        { step: deps.step, tools: deps.tools, snapshot: deps.snapshot, meter: noShop ? undefined : ai.meter, model, now: deps.now },
       );
       if (!outcome.answered) await giveBackSlot();
       if (outcome.answered && !outcome.error) pushKind = (outcome.pending ?? 0) > 0 ? "approval" : "done";

@@ -455,6 +455,8 @@ model Tenant {
   aiCreditUsd           Float?
   /// When the one-time Free starter credit was granted; null = not yet.
   aiStarterGrantedAt    DateTime?
+  /// The workspace's default OpenRouter model (catalog id); null = the default chain.
+  aiModel               String?
 }
 
 model User {
@@ -470,6 +472,8 @@ model User {
   sessionVersion Int          @default(0)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
+  /// The person's default OpenRouter model for chat (catalog id); null = none chosen.
+  aiModel        String?
   accounts       Account[]
   memberships    Membership[]
   sessions       Session[]
@@ -1497,6 +1501,8 @@ model ChatThread {
   busyUntil     DateTime?
   /// When the person last opened the thread: an assistant message newer than this is "finished, not seen yet" (null = nothing to catch up on).
   lastSeenAt    DateTime?
+  /// The OpenRouter model chosen for this thread (catalog id); null = the person's, then the workspace's, then the default chain.
+  model         String?
   createdAt     DateTime      @default(now())
   tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)

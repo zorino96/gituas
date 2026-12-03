@@ -5,6 +5,7 @@
 
 import { allowanceOf } from "@/lib/ai/meter";
 import { db } from "@/lib/db";
+import { setThreadModel } from "@/lib/chat/model-choice";
 import { remainingOf } from "@/lib/chat/turn";
 import { actorFromSession } from "@/lib/chat/session";
 import {
@@ -70,6 +71,14 @@ export async function pinThreadAction(input: { id: string; pinned: boolean }): P
   const who = await actorFromSession();
   if (!who.ok) return { ok: false };
   return { ok: await pinThread(String(input?.id ?? ""), { tenantId: who.actor.tenantId, userId: who.actor.userId }, input?.pinned === true) };
+}
+
+/** Saves the model chosen for a thread (null = the default). Refused when it is not in the catalog or the plan does not allow it. */
+export async function setThreadModelAction(input: { id: string; model: string | null }): Promise<{ ok: boolean }> {
+  const who = await actorFromSession();
+  if (!who.ok) return { ok: false };
+  const model = typeof input?.model === "string" && input.model.length <= 80 ? input.model : null;
+  return { ok: await setThreadModel(String(input?.id ?? ""), { tenantId: who.actor.tenantId, userId: who.actor.userId }, model) };
 }
 
 export async function deleteThreadAction(input: { id: string }): Promise<{ ok: boolean }> {
