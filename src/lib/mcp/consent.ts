@@ -6,7 +6,7 @@ import { SITE_ORIGIN } from "@/lib/site/langs";
 import { safeNext } from "@/lib/safe-next";
 import { can } from "@/lib/newsroom/roles";
 import { ensureShop } from "@/lib/shop/ensure-shop";
-import { allScopesKnown, isValidChallenge, redirectUriRegistered, requestedScopes, type McpScope } from "@/lib/mcp/tokens";
+import { allScopesKnown, formatScopes, isValidChallenge, redirectUriRegistered, requestedScopes, type McpScope } from "@/lib/mcp/tokens";
 
 export interface AuthorizeRequest {
   clientId: string;
@@ -148,4 +148,33 @@ export async function consentWorkspaces(userId: string): Promise<{ id: string; n
     rows = await load();
   }
   return rows.filter((m) => can(m.role, "configure") && mcpTenantAllowed(m.tenantId)).map((m) => ({ id: m.tenantId, name: m.tenant.name }));
+}
+
+/**
+ * Remembered consent: the workspace this person already allowed this exact app for, so the consent page can be skipped.
+ * Matches only by exact client_id (never the app's name), a grant that is not revoked (whatever the state of its tokens),
+ * exactly the same scopes as now asked, and a workspace this person may still connect to. The redirect address was already
+ * checked against the client's registered ones by parseAuthorize, and issueConsentCode checks it again. Several workspaces:
+ * the one with the most recent grant. Revoking in Settings revokes the grant, so the page then shows again.
+ */
+export async function rememberedWorkspaceId(
+  req: AuthorizeRequest,
+  userId: string,
+  workspaces: readonly { id: string }[],
+): Promise<string | null> {
+  if (!userId || !req.clientId || workspaces.length === 0) return null;
+  const want = formatScopes(req.scopes);
+  const grants = await db.mcpGrant
+    .findMany({
+      where: { userId, clientId: req.clientId, revokedAt: null },
+      orderBy: { createdAt: "desc" },
+      select: { tenantId: true, scopes: true, clientId: true, revokedAt: true, createdAt: true },
+      take: 50,
+    })
+    .catch(() => []);
+  const allowed = new Set(workspaces.map((w) => w.id));
+  const recent = grants
+    .filter((g) => g.clientId === req.clientId && !g.revokedAt && allowed.has(g.tenantId) && formatScopes(g.scopes.split(/[\s,]+/)) === want)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return recent[0]?.tenantId ?? null;
 }

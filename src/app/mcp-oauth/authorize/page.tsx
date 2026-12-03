@@ -9,7 +9,7 @@ import { LangSwitch } from "@/app/app/lang-switch";
 import { dirOf, getLang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
-import { authorizeCallbackUrl, authorizeSignupUrl, consentWorkspaces, parseAuthorize } from "@/lib/mcp/consent";
+import { authorizeCallbackUrl, authorizeSignupUrl, consentWorkspaces, parseAuthorize, rememberedWorkspaceId } from "@/lib/mcp/consent";
 import { consentConnections } from "@/lib/mcp/consent-connections";
 import { mcpEnabled } from "@/lib/mcp/flags";
 import { consentRequestHash, PENDING_COOKIE, pendingIsValid } from "@/lib/mcp/pending-consent";
@@ -22,6 +22,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 type Sp = Record<string, string | string[] | undefined>;
+const one = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[0] ?? "" : v ?? "");
 
 /** Consent page of the MCP OAuth flow. A bad client or redirect shows an error and never redirects. */
 export default async function AuthorizePage({ searchParams }: { searchParams: Promise<Sp> }) {
@@ -64,6 +65,14 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
       );
     } else if (workspaces.length === 0) {
       body = <p className="gm-hint">{w.noWorkspace}</p>;
+    } else if (
+      // Remembered: this person already allowed this exact app (same client_id and scopes) and has not revoked it. Asking again
+      // is skipped unless a platform round trip is coming back (error) or the app itself asked to be asked (prompt=consent).
+      !sp.error &&
+      one(sp.prompt) !== "consent" &&
+      (await rememberedWorkspaceId(req, userId!, workspaces))
+    ) {
+      body = <AutoConsent fields={fields} clientName={req.clientName} host={host} remembered />;
     } else if (
       // One click: this person pressed "continue and allow" for exactly this request a moment ago and has one workspace.
       // Several workspaces, a platform round trip coming back, or no (valid) cookie all show the normal Allow page.

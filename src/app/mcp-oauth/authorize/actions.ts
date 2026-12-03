@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { rememberWorkspace } from "@/app/app/data";
 import { db } from "@/lib/db";
-import { authorizeCallbackUrl, authorizeLoginUrl, connectStartHref, consentWorkspaces, issueConsentCode, parseAuthorize, returnUrl } from "@/lib/mcp/consent";
+import { authorizeCallbackUrl, authorizeLoginUrl, connectStartHref, consentWorkspaces, issueConsentCode, parseAuthorize, rememberedWorkspaceId, returnUrl } from "@/lib/mcp/consent";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { consentRequestHash, consumePending, PENDING_COOKIE, PENDING_COOKIE_PATH, PENDING_TTL_SEC, signPending } from "@/lib/mcp/pending-consent";
 import { can } from "@/lib/newsroom/roles";
@@ -126,4 +126,23 @@ export async function autoConsentAction(fields: Record<string, string>): Promise
   jar.delete({ name: PENDING_COOKIE, path: PENDING_COOKIE_PATH });
   await rememberWorkspace(workspaces[0].id);
   return issueConsentCode(c.req, userId, workspaces[0].id);
+}
+
+/**
+ * Remembered consent: this signed-in person already allowed this exact app (same client_id, same scopes) in one of their
+ * workspaces and has not revoked it, so the page does not ask again. The request is checked like a fresh one (client, exact
+ * registered redirect address, PKCE S256, scope, resource) and the code is issued by the same function the Allow button uses.
+ * Any doubt (no match, revoked, other scopes, an unregistered address) gives ok:false and the normal Allow page is shown.
+ */
+export async function rememberedConsentAction(fields: Record<string, string>): Promise<{ ok: true; url: string } | { ok: false }> {
+  const c = await checkedRequest(fields);
+  const userId = (await auth())?.user?.id;
+  if (!c || !userId || !mcpEnabled()) return { ok: false };
+  const workspaces = await consentWorkspaces(userId);
+  const tenantId = await rememberedWorkspaceId(c.req, userId, workspaces);
+  if (!tenantId) return { ok: false };
+  const jar = await cookies();
+  if (jar.get(PENDING_COOKIE)) jar.delete({ name: PENDING_COOKIE, path: PENDING_COOKIE_PATH });
+  await rememberWorkspace(tenantId);
+  return issueConsentCode(c.req, userId, tenantId);
 }

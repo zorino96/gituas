@@ -24,6 +24,8 @@ export const mcpCkb = {
     autoTitle: (name: string) => `${name} بە Gituas دەبەسترێتەوە...`,
     autoReturn: (host: string) => `دەگەڕێیتەوە بۆ ${host}.`,
     autoOpen: (host: string) => `نەگەڕایتەوە؟ لێرە دابگرە بۆ ${host}`,
+    rememberedTitle: (name: string) => `${name} پێشتر ڕێگەپێدراوە، دووبارە دەبەسترێتەوە...`,
+    rememberedReturn: (host: string) => `پێشتر ڕێگەت پێدا. دەگەڕێیتەوە بۆ ${host}. هەر کاتێک لە ڕێکخستنەکان دەتوانیت بیبڕیتەوە.`,
     autoFailed: "نەتوانرا خۆکارانە تەواو بکرێت. ڕێگەپێدانەکە بە دەستی تەواو بکە.",
     autoReview: "بینین و ڕێگەپێدان",
     createAccount: "نوێیت؟ بە ئیمەیڵ هەژمار دروست بکە",

@@ -22,6 +22,8 @@ export const mcpAr: typeof mcpCkb = {
     autoTitle: (name: string) => `جارٍ ربط ${name} بـ Gituas...`,
     autoReturn: (host: string) => `ستعود إلى ${host}.`,
     autoOpen: (host: string) => `لم تعد تلقائياً؟ اضغط هنا للعودة إلى ${host}`,
+    rememberedTitle: (name: string) => `سبق أن سمحت لـ ${name}، جارٍ إعادة الربط...`,
+    rememberedReturn: (host: string) => `سمحت له من قبل. ستعود إلى ${host}. يمكنك إزالته في أي وقت من الإعدادات.`,
     autoFailed: "تعذّر الإكمال تلقائياً. أكمل السماح بنفسك.",
     autoReview: "مراجعة والسماح",
     createAccount: "جديد هنا؟ أنشئ حساباً بالبريد الإلكتروني",

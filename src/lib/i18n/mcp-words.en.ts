@@ -22,6 +22,8 @@ export const mcpEn: typeof mcpCkb = {
     autoTitle: (name: string) => `Connecting ${name} to Gituas...`,
     autoReturn: (host: string) => `You will return to ${host}.`,
     autoOpen: (host: string) => `Not sent back? Press here to return to ${host}`,
+    rememberedTitle: (name: string) => `${name} was allowed before, reconnecting...`,
+    rememberedReturn: (host: string) => `You allowed it before. You will return to ${host}. You can remove it any time in Settings.`,
     autoFailed: "It could not finish automatically. Finish allowing it yourself.",
     autoReview: "Review and allow",
     createAccount: "New here? Create an account with email",
