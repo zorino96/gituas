@@ -1,7 +1,7 @@
 // Validation of an OAuth authorize request for the consent page. Pure apart from one client lookup; used by the page and by its action.
 import { db } from "@/lib/db";
-import { mcpAllowlistActive, mcpTenantAllowed } from "@/lib/mcp/flags";
-import { MCP_RESOURCE } from "@/lib/mcp/oauth";
+import { mcpAllowlistActive, mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
+import { issueCode, MCP_RESOURCE, OAuthError } from "@/lib/mcp/oauth";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { safeNext } from "@/lib/safe-next";
 import { can } from "@/lib/newsroom/roles";
@@ -48,6 +48,24 @@ export function returnUrl(redirectUri: string, params: Record<string, string>): 
   // RFC 9207: every authorization response (code or error) names the issuer, so a client can tell which server answered.
   for (const [k, v] of Object.entries({ ...params, iss: SITE_ORIGIN })) if (v) u.searchParams.set(k, v);
   return u.toString();
+}
+
+/**
+ * Allow, for a request that already passed parseAuthorize: issues the authorization code for this person and workspace and
+ * returns the address to send them to (code, state and iss added). The one function behind both the Allow button and the
+ * one-click path, so a code is never issued any other way. Membership and the configure role are checked again inside issueCode.
+ */
+export async function issueConsentCode(req: AuthorizeRequest, userId: string, tenantId: string): Promise<{ ok: true; url: string } | { ok: false }> {
+  if (!userId || !mcpEnabled() || !tenantId || !mcpTenantAllowed(tenantId)) return { ok: false };
+  try {
+    const code = await issueCode({
+      clientId: req.clientId, redirectUri: req.redirectUri, challenge: req.challenge, scope: req.scope, userId, tenantId,
+    });
+    return { ok: true, url: returnUrl(req.redirectUri, { code, state: req.state }) };
+  } catch (e) {
+    if (e instanceof OAuthError) return { ok: false };
+    throw e;
+  }
 }
 
 const AUTHORIZE_KEYS = ["client_id", "redirect_uri", "code_challenge", "scope", "state", "resource", "response_type", "code_challenge_method"];

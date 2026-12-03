@@ -6,12 +6,14 @@ import { describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ signIn: vi.fn() }));
 vi.mock("next-auth/react", () => ({ signIn: h.signIn }));
+vi.mock("@/app/mcp-oauth/authorize/actions", () => ({ beginConsentAction: vi.fn() }));
 vi.mock("next/link", () => ({ default: ({ href, children, className }: { href: string; children?: unknown; className?: string }) => createElement("a", { href, className }, children as never) }));
 vi.mock("@/lib/db", () => ({ db: {} }));
 vi.mock("@/lib/shop/ensure-shop", () => ({ ensureShop: async () => "x" }));
 
 import { SignInStep } from "@/app/mcp-oauth/authorize/sign-in-step";
 import { authorizeCallbackUrl, authorizeLoginUrl, authorizeReturnPath, authorizeSignupUrl } from "@/lib/mcp/consent";
+import type { McpScope } from "@/lib/mcp/tokens";
 import { LangProvider } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { Lang } from "@/lib/i18n/lang";
@@ -24,7 +26,8 @@ const sp = {
 function render(lang: Lang, googleEnabled: boolean, p: Record<string, string> = sp) {
   return renderToStaticMarkup(
     createElement(LangProvider, { lang, children: createElement(SignInStep, {
-      clientName: "OpenCode", callbackUrl: authorizeCallbackUrl(p), loginHref: authorizeLoginUrl(p), signupHref: authorizeSignupUrl(p), googleEnabled,
+      fields: { client_id: p.client_id }, clientName: "OpenCode", host: "claude.ai", scopes: ["read", "post"] as McpScope[],
+      callbackUrl: authorizeCallbackUrl(p), signupHref: authorizeSignupUrl(p), googleEnabled,
     }) }),
   );
 }
@@ -57,23 +60,27 @@ describe("callbackUrl for Google", () => {
 
 describe("the sign-in step for an unsigned visitor", () => {
   for (const lang of ["ckb", "ar", "en"] as const) {
-    it(`${lang}: names the app and offers Google and email`, () => {
+    it(`${lang}: names the app, where they return to, the permissions, and the two allow buttons`, () => {
       const w = mcpWords(lang).consent;
       const html = render(lang, true);
       expect(html).toContain("OpenCode");
-      expect(html).toContain(w.google);
-      expect(html).toContain(w.useEmail);
-      expect(html).toContain(`href="${authorizeLoginUrl(sp).replace(/&/g, "&amp;")}"`);
+      expect(html).toContain("claude.ai");
+      expect(html).toContain(w.afterAllow("claude.ai"));
+      expect(html).toContain(w.googleAllow("OpenCode"));
+      expect(html).toContain(w.emailAllow);
+      expect(html).toContain(mcpWords(lang).scopes.read.title);
+      expect(html).toContain(mcpWords(lang).scopes.post.title);
+      expect(html).not.toContain(mcpWords(lang).scopes.message.title);
       expect(html).toContain(`href="${authorizeSignupUrl(sp).replace(/&/g, "&amp;")}"`);
     });
   }
-  it("without Google configured only email is offered", () => {
+  it("without Google configured only the email button is offered", () => {
     const w = mcpWords("en").consent;
     const html = render("en", false);
-    expect(html).not.toContain(w.google);
-    expect(html).toContain(w.useEmail);
+    expect(html).not.toContain(w.googleAllow("OpenCode"));
+    expect(html).toContain(w.emailAllow);
   });
-  it("email links carry the authorize request as ?next", () => {
+  it("the sign-up link carries the authorize request as ?next", () => {
     const next = new URL(authorizeLoginUrl(sp), "https://gituas.com").searchParams.get("next");
     expect(next).toBe(authorizeReturnPath(sp));
     expect(new URL(authorizeSignupUrl(sp), "https://gituas.com").searchParams.get("next")).toBe(next);
