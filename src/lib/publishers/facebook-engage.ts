@@ -287,15 +287,16 @@ export interface FbMetric {
 // the version/period, and Meta prunes the Page metric catalogue between
 // versions without notice. As of v25.0 the entire page_impressions family and
 // page_fans are gone — they return "(#100) The value must be a valid insights
-// metric". The list below was verified against a live Page on 2026-08-26.
+// metric". The list below was verified against a live Page on 2026-08-26 and
+// must be re-checked in Graph API Explorer before the review video is filmed.
 //
-// This list WILL rot again. What must not rot with it is the follower count:
-// fetchPageProfile() reads that from the Page node itself, so the panel keeps
-// its headline number even when every metric here dies. Metrics are decoration.
-const PAGE_METRIC_GROUPS: { metrics: string[]; period: string }[] = [
-  { metrics: ["page_post_engagements", "page_follows"], period: "day" },
-  { metrics: ["page_views_total", "page_total_actions"], period: "day" },
-];
+// So each metric is asked for on its own: one that Meta prunes drops out and the others still
+// arrive. The follower count is not here at all: fetchPageProfile() reads it from the Page node.
+export const PAGE_METRICS = ["page_post_engagements", "page_views_total", "page_total_actions"] as const;
+
+const DAY_S = 86_400;
+/** Graph answers at most 93 days of insights in one request. */
+const MAX_INSIGHT_DAYS = 90;
 
 function readMetricValue(last: unknown): number {
   if (typeof last === "number") return last;
@@ -303,6 +304,21 @@ function readMetricValue(last: unknown): number {
     return Object.values(last as Record<string, number>).reduce((a, b) => a + (typeof b === "number" ? b : 0), 0);
   }
   return 0;
+}
+
+/** A period=day series added up: the total over the window, the figure Meta Business Suite shows. */
+export function sumSeries(values: ReadonlyArray<{ value?: unknown }> | undefined): number {
+  return (values ?? []).reduce((a, v) => a + readMetricValue(v?.value), 0);
+}
+
+/**
+ * The window Graph is asked for: the `days` COMPLETE days before today (UTC). The day in progress is left out, as
+ * Business Suite does, so the totals agree with it.
+ */
+export function insightsWindow(days: number, now = Date.now()): { since: number; until: number; days: number } {
+  const n = Math.max(1, Math.min(MAX_INSIGHT_DAYS, Math.floor(days) || 1));
+  const until = Math.floor(now / 1000 / DAY_S) * DAY_S;
+  return { since: until - n * DAY_S, until, days: n };
 }
 
 export interface FbProfile {
@@ -340,30 +356,59 @@ export async function fetchPageProfile(tenantId: string): Promise<FbResult<FbPro
   });
 }
 
-/** Page-level insights. Best-effort: returns whatever metric groups resolve;
- *  only fails if every group errors (e.g. token/permission problem). */
-export async function fetchPageInsights(tenantId: string): Promise<FbResult<FbMetric[]>> {
-  return withCred(tenantId, async (cred) => {
-    const out: FbMetric[] = [];
-    let anyOk = false;
-    let lastErr: string | undefined;
-    for (const g of PAGE_METRIC_GROUPS) {
-      const r = await fetch(
-        `${FB_V}/${cred.pageId}/insights?metric=${g.metrics.join(",")}&period=${g.period}&access_token=${encodeURIComponent(cred.token)}`,
-      );
-      const j = await r.json();
-      if (!r.ok) {
-        lastErr = fail("FB page insights", r.status, j).error;
-        continue;
+/**
+ * Page-level insights, each metric summed over the last `days` complete days (period=day series added up).
+ * Best-effort per metric: one that Meta rejects is left out and the others stay; it only fails when every
+ * metric errors (e.g. a token or permission problem). Needs read_insights: see fetchPageStats for the gate.
+ */
+export async function fetchPageInsights(tenantId: string, days = 7, now = Date.now()): Promise<FbResult<FbMetric[]>> {
+  return withCred(tenantId, (cred) => pageInsightsFor(cred, days, now));
+}
+
+async function pageInsightsFor(cred: FbCred, days: number, now: number): Promise<FbResult<FbMetric[]>> {
+  const w = insightsWindow(days, now);
+  const results = await Promise.all(
+    PAGE_METRICS.map(async (metric): Promise<{ metric: string; value?: number; error?: string }> => {
+      try {
+        const r = await fetch(
+          `${FB_V}/${cred.pageId}/insights?metric=${metric}&period=day&since=${w.since}&until=${w.until}&access_token=${encodeURIComponent(cred.token)}`,
+          { signal: AbortSignal.timeout(15_000) },
+        );
+        const j = await r.json().catch(() => null);
+        if (!r.ok) return { metric, error: fail("FB page insights", r.status, j).error };
+        const series = (j?.data as Array<{ name?: string; values?: Array<{ value?: unknown }> }> | undefined)?.find((m) => m.name === metric);
+        if (!series) return { metric, error: `FB page insights: no ${metric} in the answer` };
+        return { metric, value: sumSeries(series.values) };
+      } catch (err) {
+        return { metric, error: err instanceof Error ? err.message : "FB page insights failed" };
       }
-      anyOk = true;
-      for (const m of (j?.data ?? []) as Array<{ name: string; values?: Array<{ value: unknown }> }>) {
-        out.push({ name: m.name, value: readMetricValue(m.values?.[m.values.length - 1]?.value) });
-      }
-    }
-    if (!anyOk) return { ok: false, error: lastErr ?? "insights unavailable" };
-    return { ok: true, data: out };
-  });
+    }),
+  );
+  const out: FbMetric[] = results.flatMap((x) => (x.value === undefined ? [] : [{ name: x.metric, value: x.value }]));
+  if (!out.length) return { ok: false, error: results.find((x) => x.error)?.error ?? "insights unavailable" };
+  return { ok: true, data: out };
+}
+
+export type FbPageStats =
+  | { status: "ok"; days: number; metrics: FbMetric[] }
+  /** The Page was connected without read_insights: Meta has not approved it for everybody yet. */
+  | { status: "coming_soon" }
+  | { status: "error"; error?: string };
+
+/**
+ * The Page statistics for the screens and the assistant. The Graph call is only made when the stored credential
+ * holds read_insights; any other Page gets "coming_soon" without a request that Meta would answer with a permission error.
+ */
+export async function fetchPageStats(tenantId: string, days = 7, now = Date.now()): Promise<FbPageStats> {
+  const cred = await loadFbCred(tenantId);
+  if (!cred) return { status: "error", error: "Facebook Page not connected (or token expired — reconnect)" };
+  if (!cred.scopes.includes("read_insights")) return { status: "coming_soon" };
+  try {
+    const r = await pageInsightsFor(cred, days, now);
+    return r.ok && r.data ? { status: "ok", days: insightsWindow(days, now).days, metrics: r.data } : { status: "error", error: r.error };
+  } catch (err) {
+    return { status: "error", error: err instanceof Error ? err.message : "Facebook request failed" };
+  }
 }
 
 /** One of the Page's own posts (the Boost section): caption, picture, likes and comments. */

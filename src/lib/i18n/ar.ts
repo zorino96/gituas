@@ -955,6 +955,9 @@ export const ar: Dict = {
       rivalsOpen: "إعلانات المنافسين",
     },
     topPublish: "انشر منشوراً",
+    /** Facebook Page statistics: no read_insights grant yet / the call failed. */
+    fbSoon: "إحصائيات صفحة فيسبوك ستتوفر قريباً.",
+    fbFailed: "لم تصل إحصائيات صفحة فيسبوك.",
     notes: "بعض الإحصائيات لم تصل: لا تقدّم ميتا الإحصائيات دائماً للصفحات الجديدة أو الصغيرة. ما ظهر أعلاه هو ما وصل.",
   },
 

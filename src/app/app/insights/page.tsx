@@ -7,6 +7,7 @@ import { AccountSwitcher } from "../account-switcher";
 import { accountChoiceFrom, baseFor, currentWorkspace, loadConnections, loadInsights, loadPosts, loadYouTube, requireWorkspace } from "../data";
 import { rankPosts } from "@/lib/merchant/state";
 import { dict, getLang } from "@/lib/i18n";
+import { words } from "@/lib/chat/tools/reads-words";
 import { ago } from "../format";
 
 export const maxDuration = 60;
@@ -45,14 +46,17 @@ async function loadMarket(tenantId: string) {
 // What a merchant calls them comes from the dictionary (t.insights.ig / t.insights.fb).
 const IG_KEYS = ["followers", "reach_7d", "reach_28d", "posts"];
 const FB_KEYS = ["page_post_engagements", "page_views_total", "page_total_actions"];
+/** The length of the Facebook Page statistics, the same window Meta Business Suite shows by default. */
+const FB_PAGE_DAYS = 7;
 
 export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ fb?: string; ig?: string; yt?: string }> }) {
-  const t = dict(await getLang());
+  const lang = await getLang();
+  const t = dict(lang);
   const ws = await requireWorkspace();
   const { choice, lists } = await accountChoiceFrom(ws.id, await searchParams);
   const { conns, insights, posts, youtube } = await withAccounts(choice, async () => {
     const conns = await loadConnections(ws.id);
-    const [insights, { posts }, youtube] = await Promise.all([loadInsights(ws.id, conns), loadPosts(ws.id, conns), loadYouTube(ws.id, conns)]);
+    const [insights, { posts }, youtube] = await Promise.all([loadInsights(ws.id, conns, FB_PAGE_DAYS), loadPosts(ws.id, conns), loadYouTube(ws.id, conns)]);
     return { conns, insights, posts, youtube };
   });
   const top = rankPosts(posts, 5).filter((p) => p.commentCount > 0);
@@ -66,7 +70,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   const tiles = [
     ...(conns.META_FACEBOOK.connected ? [{ key: "fb-followers", label: t.insights.fbFollowers, value: insights.fbFollowers }] : []),
     ...pick(insights.igMetrics, IG_KEYS, t.insights.ig),
-    ...pick(insights.fbMetrics, FB_KEYS, t.insights.fb),
+    ...pick(insights.fbMetrics, FB_KEYS, Object.fromEntries(FB_KEYS.map((k) => [k, `${(t.insights.fb as Record<string, string>)[k]} · ${words(lang).days(insights.fbPage?.status === "ok" ? insights.fbPage.days : FB_PAGE_DAYS)}`]))),
     ...(ws.kind === "MERCHANT" ? [{ key: "wa", label: t.insights.whatsapp7d, value: insights.waTaps7d }] : []),
     ...(own
       ? [
@@ -96,6 +100,10 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
           </div>
         ))}
       </div>
+
+      {insights.fbPage && insights.fbPage.status !== "ok" && (
+        <p className="gm-note">{insights.fbPage.status === "coming_soon" ? t.insights.fbSoon : t.insights.fbFailed}</p>
+      )}
 
       {youtube && (
         <>

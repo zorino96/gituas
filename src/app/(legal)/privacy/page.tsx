@@ -123,8 +123,10 @@ export default function PrivacyPage() {
         <code className="text-fg">pages_manage_posts</code>,{" "}
         <code className="text-fg">pages_manage_engagement</code>,{" "}
         <code className="text-fg">pages_manage_metadata</code>,{" "}
-        <code className="text-fg">pages_messaging</code> and{" "}
-        <code className="text-fg">read_insights</code>; for Instagram,{" "}
+        <code className="text-fg">pages_messaging</code>, and{" "}
+        <code className="text-fg">read_insights</code> only when Page statistics are enabled for your
+        workspace (it is then requested on the Facebook consent screen, and used only to show you your
+        own Page&rsquo;s statistics, such as post engagements and page views, inside Gituas); for Instagram,{" "}
         <code className="text-fg">instagram_business_basic</code>,{" "}
         <code className="text-fg">instagram_business_content_publish</code>,{" "}
         <code className="text-fg">instagram_business_manage_comments</code>,{" "}

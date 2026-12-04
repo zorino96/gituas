@@ -5,6 +5,7 @@ import { accountRoom, AccountLimitError } from "@/lib/oauth/account-limit";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { can } from "@/lib/newsroom/roles";
 import { findProvider, type ProviderConfig } from "@/lib/oauth/registry";
+import { facebookLoginChoice, insightsConfigPossible } from "@/lib/oauth/facebook-config";
 import { connectStore } from "@/lib/shop/store";
 import type { OAuthProvider } from "@/generated/prisma/client";
 
@@ -53,13 +54,24 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
   const commaScopes = isTikTok || provider === "META_INSTAGRAM" || provider === "META_FACEBOOK";
   // Facebook Login for Business drives permissions from the login config; the
   // scope param is kept as a fallback for classic Login.
-  const configId = cfg.configIdEnvKey ? process.env[cfg.configIdEnvKey] : undefined;
+  let configId = cfg.configIdEnvKey ? process.env[cfg.configIdEnvKey] : undefined;
+  let scopes = cfg.scopes;
+  if (provider === "META_FACEBOOK") {
+    // Review and allowlisted workspaces connect through a second login config that also asks for read_insights;
+    // everybody else keeps today's one (so nobody sees "Feature unavailable").
+    const facts = insightsConfigPossible(tenantId)
+      ? await db.tenant.findUnique({ where: { id: tenantId }, select: { unlimited: true, kind: true } }).catch(() => null)
+      : null;
+    const pick = facebookLoginChoice({ tenantId, unlimited: !!facts?.unlimited, kind: facts?.kind });
+    configId = pick.configId;
+    if (pick.extraScopes.length) scopes = [...(cfg.scopes ?? []), ...pick.extraScopes];
+  }
   const params = new URLSearchParams({
     [isTikTok ? "client_key" : "client_id"]: clientId,
     redirect_uri: redirectUriFor(provider),
     response_type: "code",
     state,
-    ...(cfg.scopes ? { scope: cfg.scopes.join(commaScopes ? "," : " ") } : {}),
+    ...(scopes ? { scope: scopes.join(commaScopes ? "," : " ") } : {}),
     ...(configId ? { config_id: configId } : {}),
     ...(codeChallenge ? { code_challenge: codeChallenge, code_challenge_method: "S256" } : {}),
     ...(provider === "REDDIT" ? { duration: "permanent" } : {}),
@@ -107,6 +119,28 @@ async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookP
       )
     : [];
   return { pages, raw };
+}
+
+/**
+ * What the person really granted on the Facebook consent screen (GET /me/permissions), as the scope list we store.
+ * The scopes on the connect URL are only what we asked for: with Login for Business the dashboard configuration decides.
+ * Null when Facebook does not answer; the caller then keeps the scopes of the registry, as before.
+ */
+export async function fetchGrantedPermissions(userToken: string): Promise<string[] | null> {
+  try {
+    const res = await fetch(`https://graph.facebook.com/v25.0/me/permissions?access_token=${encodeURIComponent(userToken)}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    const j: unknown = await res.json().catch(() => null);
+    const data = (j as { data?: unknown } | null)?.data;
+    if (!res.ok || !Array.isArray(data)) return null;
+    const granted = data.flatMap((p: { permission?: unknown; status?: unknown }) =>
+      typeof p?.permission === "string" && p.status === "granted" ? [p.permission] : [],
+    );
+    return granted.length ? granted : null;
+  } catch {
+    return null;
+  }
 }
 
 async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: string): Promise<TokenResult> {
@@ -192,13 +226,15 @@ async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: str
         `Facebook: no page token returned — grant pages_show_list and ensure the user has a Page role. (${JSON.stringify(raw).slice(0, 160)})`,
       );
     }
+    // The stored scopes say what was granted (read_insights is only there when the person was shown it).
+    const granted = (await fetchGrantedPermissions(userToken))?.join(",") ?? cfg.scopes?.join(",");
     // Someone who runs several Pages chooses one on our side; with one Page
     // there is nothing to ask. (Never pick for them — the first Page is just
     // whichever Facebook lists first.)
     if (pages.length > 1) {
       return {
         access_token: "",
-        scope: cfg.scopes?.join(","),
+        scope: granted,
         pageChoice: { userToken, pages: pages.map(({ id, name }) => ({ id, name })) },
       };
     }
@@ -206,7 +242,7 @@ async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: str
     return {
       access_token: pages[0].access_token,
       // Page tokens (from a long-lived user token) are non-expiring.
-      scope: cfg.scopes?.join(","),
+      scope: granted,
       providerUserId: pages[0].id,
     };
   }

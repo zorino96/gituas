@@ -33,6 +33,8 @@ export interface FbCred {
   /** The Facebook Page id (stored in OAuthCredential.providerAccountId). */
   pageId: string;
   token: string;
+  /** The permissions stored when the Page was connected (empty on rows saved before they were recorded). */
+  scopes: string[];
 }
 
 /** Load a usable Facebook Page credential (the row whose account id is a page). */
@@ -51,7 +53,7 @@ export async function loadFbCred(tenantId: string): Promise<FbCred | null> {
   });
   if (!cred) return null;
   try {
-    return { id: cred.id, pageId: cred.providerAccountId, token: vaultDecrypt(cred.tokenEncrypted) };
+    return { id: cred.id, pageId: cred.providerAccountId, token: vaultDecrypt(cred.tokenEncrypted), scopes: cred.scopes ?? [] };
   } catch {
     return null;
   }

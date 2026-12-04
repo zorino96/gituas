@@ -957,6 +957,79 @@ describe("account, insights and videos", () => {
     expect(r.view?.some((b) => b.kind === "note" && b.tone === "warn")).toBe(true);
   });
 
+  describe("Facebook Page statistics", () => {
+    const connected = () =>
+      data.loadConnections.mockResolvedValue({
+        META_FACEBOOK: { connected: true, name: "Page", accountId: "fb1" },
+        META_INSTAGRAM: { connected: false },
+        TIKTOK: { connected: false },
+        YOUTUBE: { connected: false },
+      });
+    const result = (fbPage: unknown, fbMetrics: { name: string; value: number }[] = []) => ({ fbFollowers: 900, fbMetrics, igMetrics: [], fbPage, waTaps7d: 0, notes: [] });
+
+    it("gives the summed numbers as a facebook block and as tiles, and asks loadInsights for the same days", async () => {
+      quiet();
+      connected();
+      const metrics = [
+        { name: "page_post_engagements", value: 80 },
+        { name: "page_views_total", value: 7 },
+        { name: "page_total_actions", value: 5 },
+      ];
+      data.loadInsights.mockResolvedValue(result({ status: "ok", days: 7, metrics }, metrics));
+      const r = await call("get_insights", { days: 7 });
+      expect(data.loadInsights.mock.calls[0][2]).toBe(7);
+      const d = r.data as { facebook: Record<string, number>; facebook_page_stats?: string; notAvailable?: string[] };
+      expect(d.facebook).toEqual({ days: 7, page_engagements: 80, page_views: 7, page_actions: 5, followers: 900 });
+      expect(d.facebook_page_stats).toBeUndefined();
+      expect(d.notAvailable).toBeUndefined();
+      const stats = r.view?.[0];
+      if (stats?.kind !== "stats") throw new Error("no stats");
+      expect(stats.items.map((i) => i.value)).toEqual(expect.arrayContaining(["80", "7", "5"]));
+    });
+
+    it("keeps the metrics that came when one was dropped", async () => {
+      quiet();
+      connected();
+      const metrics = [{ name: "page_post_engagements", value: 12 }];
+      data.loadInsights.mockResolvedValue(result({ status: "ok", days: 28, metrics }, metrics));
+      const d = (await call("get_insights", { days: 28 })).data as { facebook: Record<string, number> };
+      expect(d.facebook).toEqual({ days: 28, page_engagements: 12, followers: 900 });
+    });
+
+    it("marks the numbers coming_soon when the Page has no read_insights grant", async () => {
+      quiet();
+      connected();
+      data.loadInsights.mockResolvedValue(result({ status: "coming_soon" }));
+      const r = await call("get_insights");
+      const d = r.data as { facebook?: unknown; facebook_page_stats: string; facebookFollowers: number; notAvailable?: string[] };
+      expect(d.facebook_page_stats).toBe("coming_soon");
+      expect(d.facebook).toBeUndefined();
+      expect(d.facebookFollowers).toBe(900);
+      expect(d.notAvailable).toBeUndefined();
+      expect(r.view?.some((b) => b.kind === "note" && b.tone === "info")).toBe(true);
+    });
+
+    it("marks the numbers error, and lists them as not available, when the call failed", async () => {
+      quiet();
+      connected();
+      data.loadInsights.mockResolvedValue(result({ status: "error", error: "FB page insights 400" }));
+      const r = await call("get_insights");
+      const d = r.data as { facebook?: unknown; facebook_page_stats: string; notAvailable: string[] };
+      expect(d.facebook_page_stats).toBe("error");
+      expect(d.facebook).toBeUndefined();
+      expect(d.notAvailable).toContain("facebook_page_stats");
+      expect(JSON.stringify(r.data)).not.toContain("FB page insights 400");
+    });
+
+    it("carries no marker when Facebook is not connected", async () => {
+      quiet();
+      data.loadInsights.mockResolvedValue(result(undefined));
+      const d = (await call("get_insights")).data as { facebook?: unknown; facebook_page_stats?: string };
+      expect(d.facebook).toBeUndefined();
+      expect(d.facebook_page_stats).toBeUndefined();
+    });
+  });
+
   it("does not call Meta for insights when the time is almost out", async () => {
     quiet();
     const r = await call("get_insights", {}, ctx({ deadline: Date.now() + 500 }));

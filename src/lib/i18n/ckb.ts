@@ -971,6 +971,9 @@ export const ckb = {
       rivalsOpen: "ڕیکلامەکانی ڕکابەران",
     },
     topPublish: "پۆستێک بڵاو بکەرەوە",
+    /** Facebook Page statistics: no read_insights grant yet / the call failed. */
+    fbSoon: "ئاماری پەیجی فەیسبووک بەمزووانە بەردەست دەبێت.",
+    fbFailed: "ئاماری پەیجی فەیسبووک نەهات.",
     notes: "هەندێک ئامار نەهات: مێتا ئامار بۆ پەیجی نوێ یان بچووک هەمیشە نادات. ئەوانەی سەرەوە ئەوەن کە هاتن.",
   },
 

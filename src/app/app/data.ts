@@ -19,6 +19,8 @@ import {
   fetchPageConversations,
   fetchPagePosts,
   fetchPageProfile,
+  fetchPageStats,
+  type FbPageStats,
 } from "@/lib/publishers/facebook-engage";
 import { fetchChannelStats, fetchRecentVideos } from "@/lib/publishers/youtube-engage";
 import { fromFb, fromIg } from "@/lib/merchant/normalize";
@@ -384,26 +386,33 @@ export interface InsightsResult {
   fbFollowers?: number;
   fbMetrics: { name: string; value: number }[];
   igMetrics: { name: string; value: number }[];
+  /** Facebook Page statistics: set only when they were asked for (pageDays) and a Page is connected. */
+  fbPage?: FbPageStats;
   waTaps7d: number;
   notes: string[];
 }
 
-export async function loadInsights(tenantId: string, conns: Connections): Promise<InsightsResult> {
+/**
+ * `pageDays`: also read the Facebook Page statistics, each summed over that many days (needs read_insights, which
+ * only some Pages hold: the others get fbPage "coming_soon" and no Graph call). Left out, the Page statistics are not read.
+ */
+export async function loadInsights(tenantId: string, conns: Connections, pageDays?: number): Promise<InsightsResult> {
   const notes: string[] = [];
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  // Facebook Page statistics need read_insights, which Meta never approved and Gituas no longer asks
-  // for: they are not fetched. The shop's own numbers (messages, comments, orders) stand in for them.
-  const [profile, igMetrics, waTaps7d] = await Promise.all([
+  const [profile, igMetrics, waTaps7d, fbPage] = await Promise.all([
     conns.META_FACEBOOK.connected ? fetchPageProfile(tenantId) : Promise.resolve(null),
     conns.META_INSTAGRAM.connected ? fetchUserInsights(tenantId) : Promise.resolve(null),
     db.auditLog.count({ where: { tenantId, action: "wa.tap", createdAt: { gte: since } } }),
+    conns.META_FACEBOOK.connected && pageDays ? fetchPageStats(tenantId, pageDays) : Promise.resolve(undefined),
   ]);
   if (profile && !profile.ok) notes.push(`FB: ${profile.error}`);
   if (igMetrics && !igMetrics.ok) notes.push(`IG: ${igMetrics.error}`);
+  if (fbPage?.status === "error") notes.push(`FB insights: ${fbPage.error ?? "failed"}`);
   return {
     fbFollowers: profile?.ok ? profile.data?.followers : undefined,
-    fbMetrics: [],
+    fbMetrics: fbPage?.status === "ok" ? fbPage.metrics : [],
     igMetrics: igMetrics?.ok ? (igMetrics.data ?? []) : [],
+    fbPage,
     waTaps7d,
     notes,
   };

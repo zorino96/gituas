@@ -960,6 +960,9 @@ export const en: Dict = {
       rivalsOpen: "Competitor ads",
     },
     topPublish: "Publish a post",
+    /** Facebook Page statistics: no read_insights grant yet / the call failed. */
+    fbSoon: "Facebook page statistics are coming soon.",
+    fbFailed: "Facebook page statistics didn't load.",
     notes: "Some insights didn't load: Meta doesn't always provide insights for new or small pages. The ones above are the ones that came through.",
   },
 

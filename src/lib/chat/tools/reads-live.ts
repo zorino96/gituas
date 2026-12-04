@@ -139,7 +139,7 @@ export async function readInsights(tenantId: string, deadline: number, days: num
     }),
     db.order.findMany({ where: { tenantId, createdAt: { gt: since } }, select: { productId: true, status: true } }),
     // Meta and Google answer in their own time: each part is held to the deadline on its own.
-    metaConnected(conns) ? withinDeadline(deadline, () => loadInsights(tenantId, conns)) : Promise.resolve<Live<InsightsResult>>({ ok: false, reason: "failed" }),
+    metaConnected(conns) ? withinDeadline(deadline, () => loadInsights(tenantId, conns, Math.min(days, 90))) : Promise.resolve<Live<InsightsResult>>({ ok: false, reason: "failed" }),
     conns.YOUTUBE.connected ? withinDeadline(deadline, () => loadYouTube(tenantId, conns)) : Promise.resolve<Live<YouTubeBlock | null>>({ ok: true, value: null }),
     metaConnected(conns) ? withinDeadline(deadline, async () => (await loadPosts(tenantId, conns)).posts) : Promise.resolve<Live<MPost[]>>({ ok: true, value: [] }),
   ]);
