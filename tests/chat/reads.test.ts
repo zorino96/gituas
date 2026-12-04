@@ -120,7 +120,7 @@ beforeEach(() => {
 });
 
 describe("the catalogue", () => {
-  it("has the thirteen tools, all read tools for the shop with the right permission and trust", () => {
+  it("has the fourteen tools, all read tools for the shop with the right permission and trust", () => {
     expect(READ_TOOLS.map((t) => t.name).sort()).toEqual(
       [
         "get_account_state",
@@ -129,6 +129,7 @@ describe("the catalogue", () => {
         "get_order",
         "get_plan_usage",
         "get_settings",
+        "get_tiktok_boost_brief",
         "list_comments",
         "list_conversations",
         "list_orders",
@@ -142,7 +143,8 @@ describe("the catalogue", () => {
       expect(t.risk).toBe("read");
       // The reads that need nothing of a shop (comments, messages, scheduled posts) serve the news desk as well.
       expect(t.kinds).toEqual(["list_comments", "list_conversations", "get_conversation", "list_scheduled_posts"].includes(t.name) ? ["shop", "news"] : ["shop"]);
-      expect(t.permission).toBe(["get_settings", "get_plan_usage"].includes(t.name) ? "configure" : "read");
+      // The TikTok boost plan spends the day's analyses, like the Boost page: it needs the right to engage.
+      expect(t.permission).toBe(["get_settings", "get_plan_usage"].includes(t.name) ? "configure" : t.name === "get_tiktok_boost_brief" ? "engage" : "read");
       // Only what carries customers' (or visitors') words is untrusted: get_insights shows post captions, and a Page's feed holds
       // posts that visitors write on it.
       // (list_scheduled_posts is untrusted only on a news desk, whose captions are written from feeds: a function of the context.)

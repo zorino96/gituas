@@ -215,6 +215,21 @@ export async function loadAccountLists(tenantId: string): Promise<AccountLists> 
   return out;
 }
 
+/**
+ * The TikTok advertiser account(s) connected through the Marketing API (a workspace holds at most one: src/lib/oauth/account-limit.ts).
+ * Kept apart from `Provider` on purpose: ads are not a publishing or reading target, so the pickers and switchers never see it.
+ * The token never expires, so a row that exists is a live connection.
+ */
+export async function loadTikTokAds(tenantId: string): Promise<AccountRef[]> {
+  const rows = await db.oAuthCredential.findMany({
+    where: { tenantId, provider: "TIKTOK_ADS", NOT: { providerAccountId: "unknown" } },
+    orderBy: { createdAt: "asc" },
+    take: 5,
+    select: { providerAccountId: true, providerAccountName: true, avatarUrl: true },
+  });
+  return rows.map((r) => ({ id: r.providerAccountId, name: r.providerAccountName ?? r.providerAccountId, avatarUrl: r.avatarUrl ?? null }));
+}
+
 export async function loadConnections(tenantId: string): Promise<Connections> {
   const pick = { providerAccountId: true, providerAccountName: true, avatarUrl: true } as const;
   const [fb, ig, tt, yt] = await Promise.all([

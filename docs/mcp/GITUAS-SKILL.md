@@ -28,6 +28,7 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 | `list_comments` | Read | Recent comments on the shop's posts, with ids for replying. |
 | `list_conversations` | Read | Recent buyer conversations (Messenger, Instagram DM, WhatsApp), with ids. |
 | `get_insights` | Read | Messages, comments, orders, followers and reach for 1 to 90 days. |
+| `get_tiktok_boost_brief` | Read | A boost plan for one TikTok post (goal, places, ages, budget, ad text) that the user enters in TikTok Ads Manager. Creates no ad and spends no money; uses one of the workspace's daily analyses. |
 | `list_media` | Read | Pictures and videos uploaded through an upload link, with media ids. |
 | `get_plan` | Read | Plan, paid until, free actions left this month, and the $4 MCP Unlimited pay link on Free. Use when the user asks about plan, limits or payment; show the link unchanged. |
 | `get_connect_link` | Read | Personal link to connect one platform to this workspace. |

@@ -1,5 +1,5 @@
 // The read tools of /mcp (Gituas shops only): list_accounts, list_scheduled_posts, list_comments, list_conversations (+ id),
-// get_insights, list_media, get_plan. Five wrap the chat's own read tools, so the arguments and the shaping of what the model reads are the
+// get_insights, get_tiktok_boost_brief, list_media, get_plan. Six wrap the chat's own read tools, so the arguments and the shaping of what the model reads are the
 // chat's, not a copy: the input schema is the chat tool's own, the result is the chat tool's `data` (names, no tokens, no ids the
 // chat hides) wrapped by wrapForModel (strangers' words marked as data, cut to about 20 KB). They run inside withActor (server.ts),
 // so they read the token's workspace and nothing else. Nothing here changes anything.
@@ -179,6 +179,18 @@ const get_insights: McpToolDef = {
   run: (args, c) => runChat(insights, args, c, () => "Insights read."),
 };
 
+const tiktokBrief = chatTool("get_tiktok_boost_brief");
+const get_tiktok_boost_brief: McpToolDef = {
+  name: "get_tiktok_boost_brief",
+  title: "TikTok boost plan",
+  description:
+    "Writes a boost plan for one TikTok post that the user enters in TikTok Ads Manager: goal (Reach, Traffic, Video views or Community interaction), places, ages, gender and interests from TikTok's own lists, a daily budget in Iraqi dinar with the number of days, a short ad text and hashtags; it creates no ad and spends no money, and TikTok bills the user directly. Pass `post` (a publish id from the list this tool returns when called with no arguments) or `link` (a TikTok post link from the user), and optionally `about` (what the video is about, in the user's words); with neither it lists the TikTok posts published through Gituas. A new plan uses one of the workspace's analyses for the day (shared with the Boost page) and a recent plan for the same post is returned free unless `refresh` is true. Use it when the user asks to boost, promote or advertise a TikTok post.",
+  scope: "read",
+  inputSchema: shapeOf(tiktokBrief),
+  annotations: READ_ONLY,
+  run: (args, c) => runChat(tiktokBrief, args, c, (d) => (d && typeof d === "object" && "goal" in d ? "TikTok boost plan ready. Nothing was created at TikTok." : `${plural(countOf(d, "posts"), "TikTok post")}.`)),
+};
+
 const list_media: McpToolDef = {
   name: "list_media",
   title: "List uploaded media",
@@ -228,4 +240,4 @@ const get_plan: McpToolDef = {
   },
 };
 
-export const readTools: McpToolDef[] = [list_accounts, list_scheduled_posts, list_comments, list_conversations, get_insights, list_media, get_plan];
+export const readTools: McpToolDef[] = [list_accounts, list_scheduled_posts, list_comments, list_conversations, get_insights, get_tiktok_boost_brief, list_media, get_plan];

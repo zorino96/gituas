@@ -10,8 +10,10 @@ import { cityFees } from "@/lib/shop/compose";
 import { fetchIgAudience, fetchIgPosts } from "@/lib/publishers/instagram-audience";
 import { loadBoostPosts } from "@/lib/boost/posts";
 import { dailyAllowance, postKey, readBoostCache } from "@/lib/boost/cache";
+import { listPublishedTikTok } from "@/lib/ads/tiktok-boost";
+import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
 import { AccountSwitcher } from "../account-switcher";
-import { accountChoiceFrom, loadConnections, requireWorkspace } from "../data";
+import { accountChoiceFrom, loadConnections, loadTikTokAds, requireWorkspace } from "../data";
 import { BoostClient } from "./boost-client";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +60,7 @@ export default async function BoostPage({ searchParams }: { searchParams: Promis
       : null;
     return { conns, list, ig, igPosts, store, igElsewhere };
   });
+  const [tiktokPosts, tiktokAds] = await Promise.all([listPublishedTikTok(ws.id).catch(() => []), tiktokAdsConfigured() ? loadTikTokAds(ws.id).catch(() => []) : Promise.resolve([])]);
   const [audience, insight, cache, allowance] = await Promise.all([
     loadBuyerProfile(ws.id, store?.id),
     db.audienceInsight.findUnique({ where: { tenantId: ws.id }, select: { data: true, basedOn: true, updatedAt: true } }),
@@ -88,6 +91,7 @@ export default async function BoostPage({ searchParams }: { searchParams: Promis
         errors={list.errors}
         saved={saved}
         left={Math.max(0, allowance - cache.used)}
+        tiktok={{ posts: tiktokPosts, saved: cache.tiktok ?? {}, adsHint: tiktokAdsConfigured() && tiktokAds.length === 0 }}
         accounts={{ fb: conns.META_FACEBOOK.accountId ?? undefined, ig: conns.META_INSTAGRAM.accountId ?? undefined }}
       />
     </>

@@ -18,7 +18,7 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { SetupTabs } from "./setup-tabs";
 
 interface Conn {
-  provider: "META_FACEBOOK" | "META_INSTAGRAM" | "TIKTOK" | "YOUTUBE";
+  provider: "META_FACEBOOK" | "META_INSTAGRAM" | "TIKTOK" | "YOUTUBE" | "TIKTOK_ADS";
   label: string;
   note: string;
   connected: boolean;
@@ -191,18 +191,21 @@ export function SettingsClient({
                 </p>
                 {!c.accounts.length && <small>{c.note}</small>}
               </div>
-              <a
-                href={connectHref(c.provider)}
-                className={`gm-btn small ${c.accounts.length ? "quiet" : ""}`}
-                onClick={(e) => {
-                  if (!ack) {
-                    e.preventDefault();
-                    setNeedAck(true);
-                  }
-                }}
-              >
-                {c.accounts.length ? s.addAnother : s.connect}
-              </a>
+              {/* One TikTok advertiser account per workspace: once it is connected, only Reconnect and Disconnect below. */}
+              {!(c.provider === "TIKTOK_ADS" && c.accounts.length) && (
+                <a
+                  href={connectHref(c.provider)}
+                  className={`gm-btn small ${c.accounts.length ? "quiet" : ""}`}
+                  onClick={(e) => {
+                    if (!ack) {
+                      e.preventDefault();
+                      setNeedAck(true);
+                    }
+                  }}
+                >
+                  {c.accounts.length ? s.addAnother : s.connect}
+                </a>
+              )}
             </div>
             {c.accounts.map((a) => (
               <div key={a.id} className="gm-target" style={{ paddingInlineStart: 18 }}>

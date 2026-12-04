@@ -11,6 +11,7 @@ import { AdviceCard } from "../advice-card";
 import { kuDateTime } from "../format";
 import { analyzePostAction, moveInstagramAction } from "./actions";
 import { AudienceCard, BoostCard, type BoostView } from "./boost-cards";
+import { TikTokSection, type TikTokSectionProps } from "./tiktok-section";
 
 const key = (p: BoostPost) => `${p.platform}:${p.id}`;
 
@@ -23,6 +24,7 @@ export function BoostClient({
   errors,
   saved,
   left: initialLeft,
+  tiktok,
   accounts,
 }: {
   /** The business (store) being shown, when the workspace has several. */
@@ -35,6 +37,8 @@ export function BoostClient({
   errors: { platform: "FB" | "IG"; message: string }[];
   saved: Record<string, SavedAnalysis>;
   left: number;
+  /** The TikTok section: the posts Gituas published, the saved plans, and whether to hint at connecting TikTok Ads. */
+  tiktok?: Omit<TikTokSectionProps, "left" | "onLeft">;
   accounts: { fb?: string; ig?: string };
 }) {
   const t = useT();
@@ -91,6 +95,8 @@ export function BoostClient({
           />
         ))}
       </div>
+
+      {tiktok && <TikTokSection {...tiktok} left={left} onLeft={setLeft} />}
     </div>
   );
 }

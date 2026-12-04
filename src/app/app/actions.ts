@@ -264,7 +264,7 @@ export async function saveWhatsAppAction(raw: string): Promise<{ ok: true; digit
   return { ok: true, digits: n.digits };
 }
 
-const DISCONNECTABLE = ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE"] as const;
+const DISCONNECTABLE = ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE", "TIKTOK_ADS"] as const;
 
 /**
  * Disconnect one account. Its token goes at once. A Facebook Page or Instagram account also

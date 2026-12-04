@@ -151,6 +151,25 @@ export const PROVIDERS: ProviderConfig[] = [
     docs: "https://developers.tiktok.com/doc/content-posting-api-get-started/",
   },
   {
+    provider: "TIKTOK_ADS",
+    label: "tiktok ads",
+    mode: "oauth2",
+    // The Marketing API is a different portal, app and OAuth dialect from the organic TIKTOK entry above, so it is its own provider:
+    //   - the identifier param is `app_id`, not client_key
+    //   - the authorize URL takes ONLY app_id + state + redirect_uri; response_type or scope is rejected
+    //   - the callback carries `auth_code`, not `code`
+    //   - the token exchange is a JSON POST, the reply is wrapped in `data`, and a failure is still HTTP 200 (`code: 0` is success)
+    //   - the access token never expires, so there is no refresh
+    // These scopes are for display only: the real grant is whatever the app was approved for in the portal.
+    scopes: ["ad_account_management", "ads_management", "reporting", "creative_management", "ad_comments"],
+    authorizationUrl: "https://business-api.tiktok.com/portal/auth",
+    tokenUrl: "https://business-api.tiktok.com/open_api/v1.3/oauth2/access_token/",
+    envClientIdKey: "TIKTOK_ADS_APP_ID",
+    envClientSecretKey: "TIKTOK_ADS_SECRET",
+    category: "ads",
+    docs: "https://business-api.tiktok.com/portal/docs?id=1738373141733378",
+  },
+  {
     provider: "YOUTUBE",
     label: "youtube",
     mode: "oauth2",

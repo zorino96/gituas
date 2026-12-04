@@ -15,7 +15,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   const upper = provider.toUpperCase() as OAuthProvider;
   // The address the person used (self-hosted, req.url is the local listen address).
   const url = publicUrl(req);
-  const code = url.searchParams.get("code");
+  // TikTok's Marketing API names the grant `auth_code`; everyone else says `code`.
+  const code = url.searchParams.get("code") ?? url.searchParams.get("auth_code");
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
 

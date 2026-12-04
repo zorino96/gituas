@@ -2,10 +2,12 @@
 
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
+import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { can } from "@/lib/newsroom/roles";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { analyzePost } from "@/lib/boost/analyze";
-import { dailyAllowance, postKey, readBoostCache, REANALYSE_MS, withAnalysis, writeBoostCache, type SavedAnalysis } from "@/lib/boost/cache";
+import { runTikTokBrief } from "@/lib/ads/tiktok-boost";
+import { dailyAllowance, postKey, readBoostCache, REANALYSE_MS, withAnalysis, writeBoostCache, type SavedAnalysis, type SavedTikTokBrief } from "@/lib/boost/cache";
 import { accountChoiceFrom, currentWorkspace } from "../data";
 
 /**
@@ -69,4 +71,29 @@ export async function moveInstagramAction(input: { storeId: string; igUserId: st
     data: { tenantId: ws.id, actor: "USER", action: "store.instagram_moved", reasoning: `Moved Instagram ${cred.providerAccountName ?? igUserId} to another business.`, metadata: { igUserId, storeId: target.id } },
   });
   return { ok: true };
+}
+
+/**
+ * A TikTok boost plan for one post: one the shop published through Gituas (`post` = its publish id) or a pasted link. Nothing is
+ * created at TikTok: the person enters the plan in TikTok Ads Manager. A new plan counts against the day's allowance (shared with
+ * the post analyses above); one made in the last hours for the same post comes back free.
+ */
+export async function tiktokBriefAction(input: { post?: string; link?: string; about?: string; force?: boolean }): Promise<
+  { ok: true; key: string; saved: SavedTikTokBrief; left: number; cached: boolean } | { ok: false; error: string }
+> {
+  const lang = await getLang();
+  const [ws, t] = await Promise.all([currentWorkspace(), Promise.resolve(dict(lang))]);
+  const e = tiktokAdsWords(lang).boost.errors;
+  if (!ws) return { ok: false, error: t.actions.common.signIn };
+  if (ws.kind !== "MERCHANT") return { ok: false, error: e.shopOnly };
+  if (!can(ws.role, "engage")) return { ok: false, error: e.forbidden };
+  const r = await runTikTokBrief({
+    tenantId: ws.id,
+    lang,
+    post: typeof input?.post === "string" && input.post ? input.post : undefined,
+    link: typeof input?.link === "string" && input.link.trim() ? input.link : undefined,
+    about: typeof input?.about === "string" ? input.about : undefined,
+    force: input?.force === true,
+  });
+  return r.ok ? r : { ok: false, error: e[r.error] };
 }

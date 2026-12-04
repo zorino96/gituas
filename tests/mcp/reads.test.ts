@@ -51,8 +51,8 @@ beforeEach(() => {
 });
 
 describe("registration", () => {
-  it("offers exactly the seven read tools, all read-only, scope read", () => {
-    expect(readTools.map((t) => t.name)).toEqual(["list_accounts", "list_scheduled_posts", "list_comments", "list_conversations", "get_insights", "list_media", "get_plan"]);
+  it("offers exactly the eight read tools, all read-only, scope read", () => {
+    expect(readTools.map((t) => t.name)).toEqual(["list_accounts", "list_scheduled_posts", "list_comments", "list_conversations", "get_insights", "get_tiktok_boost_brief", "list_media", "get_plan"]);
     for (const t of readTools) {
       expect(t.scope).toBe("read");
       expect(t.annotations.readOnlyHint).toBe(true);
@@ -61,7 +61,7 @@ describe("registration", () => {
   });
 
   it("a read-scoped caller sees them, a post-only caller or a role that may not configure sees none", () => {
-    expect(toolsFor(auth(), readTools).length).toBe(7);
+    expect(toolsFor(auth(), readTools).length).toBe(8);
     expect(toolsFor(auth({ scopes: ["post"] }), readTools).length).toBe(0);
     expect(toolsFor(auth({ role: "VIEWER" as McpAuth["role"] }), readTools).length).toBe(0);
   });

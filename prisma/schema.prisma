@@ -626,6 +626,9 @@ enum OAuthProvider {
   /// WhatsApp Cloud API (Gituas Chat app): providerAccountId is the phone number id.
   META_WHATSAPP
   TIKTOK
+  /// TikTok Marketing API (business-api.tiktok.com): a second provider, not a scope of TIKTOK (other portal, app and
+  /// credentials; the token never expires). providerAccountId is the advertiser id. Not in `Platform`: ads are not a publishing target.
+  TIKTOK_ADS
   YOUTUBE
   X_TWITTER
   LINKEDIN

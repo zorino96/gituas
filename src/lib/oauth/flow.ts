@@ -48,6 +48,12 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
   const clientId = process.env[cfg.envClientIdKey ?? ""];
   if (!clientId) throw new Error(`${cfg.envClientIdKey} not set`);
 
+  // TikTok's Marketing API portal accepts only these three params. Adding response_type or scope makes it reject the
+  // request, and the granted scopes are fixed by what the app was approved for: they are not chosen per connect.
+  if (provider === "TIKTOK_ADS") {
+    return `${cfg.authorizationUrl}?${new URLSearchParams({ app_id: clientId, state, redirect_uri: redirectUriFor(provider) }).toString()}`;
+  }
+
   // TikTok deviates from the OAuth norm: the identifier param is `client_key`.
   // TikTok and Instagram both want comma-separated scopes.
   const isTikTok = provider === "TIKTOK";
@@ -141,6 +147,26 @@ export async function fetchGrantedPermissions(userToken: string): Promise<string
   } catch {
     return null;
   }
+}
+
+/**
+ * Marketing API: a JSON POST (not a form body) whose reply is wrapped in `data`. A failure still returns HTTP 200, so `code: 0`
+ * is the only success signal: checking `res.ok` alone would store an empty token. No expires_in and no refresh_token: the token
+ * is permanent until the advertiser revokes it. The error text carries the code and a cut message, never the token or the secret.
+ */
+export async function exchangeTikTokAdsCode(tokenUrl: string, appId: string, secret: string, authCode: string): Promise<TokenResult> {
+  const res = await fetch(tokenUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ app_id: appId, secret, auth_code: authCode }),
+  });
+  const j = (await res.json().catch(() => null)) as { code?: unknown; message?: unknown; data?: { access_token?: unknown; advertiser_ids?: unknown } } | null;
+  const token = j?.data?.access_token;
+  if (!res.ok || j?.code !== 0 || typeof token !== "string" || !token) {
+    throw new Error(`TikTok Ads token exchange failed (http ${res.status}, code ${String(j?.code)}): ${String(j?.message ?? "").slice(0, 200)}`);
+  }
+  const ids = j?.data?.advertiser_ids;
+  return { access_token: token, providerUserId: Array.isArray(ids) && ids.length ? String(ids[0]) : undefined };
 }
 
 async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: string): Promise<TokenResult> {
@@ -247,6 +273,8 @@ async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: str
     };
   }
 
+  if (cfg.provider === "TIKTOK_ADS") return exchangeTikTokAdsCode(cfg.tokenUrl, clientId, clientSecret, code);
+
   const isTikTok = cfg.provider === "TIKTOK";
   const params = new URLSearchParams({
     grant_type: "authorization_code",
@@ -322,6 +350,21 @@ async function fetchProviderAccount(cfg: ProviderConfig, accessToken: string): P
         id: u?.open_id ?? "unknown",
         name: u?.display_name ? `@${u.display_name}` : "tiktok",
         avatarUrl: u?.avatar_url ?? undefined,
+      };
+    }
+    if (cfg.provider === "TIKTOK_ADS") {
+      // The Marketing API authenticates with an `Access-Token` header, not a Bearer, and advertiser/get also wants app_id and secret
+      // in the query string. It lists every ad account the token reaches; the credential is named after the first one.
+      const r = await fetch(
+        "https://business-api.tiktok.com/open_api/v1.3/oauth2/advertiser/get/?" +
+          new URLSearchParams({ app_id: process.env.TIKTOK_ADS_APP_ID ?? "", secret: process.env.TIKTOK_ADS_SECRET ?? "" }).toString(),
+        { headers: { "Access-Token": accessToken } },
+      );
+      const j = await r.json();
+      const first = j?.data?.list?.[0];
+      return {
+        id: first?.advertiser_id != null ? String(first.advertiser_id) : "unknown",
+        name: first?.advertiser_name ?? "tiktok ads",
       };
     }
     if (cfg.provider === "X_TWITTER") {

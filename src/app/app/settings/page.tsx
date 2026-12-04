@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { currentWorkspace, loadAccountLists, loadConnections, requireWorkspace } from "../data";
+import { currentWorkspace, loadAccountLists, loadConnections, loadTikTokAds, requireWorkspace } from "../data";
 import { can } from "@/lib/newsroom/roles";
 import { profileEnabled } from "@/lib/shop/profile";
 import { isUnlimited } from "@/lib/shop/redeem";
@@ -9,6 +9,8 @@ import { chatEnabled, newsChatEnabled } from "@/lib/chat/enabled";
 import { loadDeskAccess } from "@/app/newsroom/desk-access";
 import { getChatStateAction } from "../assistant/chat-actions";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
+import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
+import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { SettingsClient } from "./settings-client";
 import type { McpCardState } from "./mcp-card";
 
@@ -21,10 +23,14 @@ export default async function SettingsPage({
   const t = dict(await getLang());
   const ws = await requireWorkspace();
   const session = await auth();
-  const [conns, lists, me] = await Promise.all([
+  // TikTok Ads (the Marketing API) is offered to shops, and only where the app's id and secret are set: otherwise the option is hidden.
+  const lang = await getLang();
+  const adsOn = ws.kind === "MERCHANT" && tiktokAdsConfigured();
+  const [conns, lists, me, tiktokAds] = await Promise.all([
     loadConnections(ws.id),
     loadAccountLists(ws.id),
     db.user.findUnique({ where: { id: session!.user!.id! }, select: { email: true, passwordHash: true } }),
+    adsOn ? loadTikTokAds(ws.id) : Promise.resolve([]),
   ]);
 
   // The setup interview (only while it is switched on): the FIRST Facebook or Instagram connection of a shop workspace goes on to it,
@@ -82,6 +88,9 @@ export default async function SettingsPage({
         { provider: "META_INSTAGRAM", label: t.platform.IG, note: t.settings.connNote.META_INSTAGRAM, ...conns.META_INSTAGRAM, accounts: lists.META_INSTAGRAM },
         { provider: "TIKTOK", label: t.platform.TT, note: t.settings.connNote.TIKTOK, ...conns.TIKTOK, accounts: lists.TIKTOK },
         { provider: "YOUTUBE", label: t.platform.YT, note: t.settings.connNote.YOUTUBE, ...conns.YOUTUBE, accounts: lists.YOUTUBE },
+        ...(adsOn
+          ? [{ provider: "TIKTOK_ADS" as const, label: tiktokAdsWords(lang).connect.label, note: tiktokAdsWords(lang).connect.note, connected: tiktokAds.length > 0, name: tiktokAds[0]?.name, accounts: tiktokAds }]
+          : []),
       ]}
     />
   );

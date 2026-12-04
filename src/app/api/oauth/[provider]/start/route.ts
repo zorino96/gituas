@@ -8,6 +8,7 @@ import { currentWorkspace } from "@/app/app/data";
 import { can } from "@/lib/newsroom/roles";
 import { oauthReturnTo, returnsToWorkspace } from "@/lib/oauth/return-to";
 import { isAppOrigin, publicUrl } from "@/lib/hosts";
+import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,6 +67,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
         },
       })
       .catch(() => undefined);
+  }
+
+  // TikTok Ads is hidden where its app is not set up; a typed-in address gets the same answer as any failed connect.
+  if (upper === "TIKTOK_ADS" && !tiktokAdsConfigured()) {
+    const back = new URL(returnTo, here);
+    back.searchParams.set("error", "oauth_failed");
+    return NextResponse.redirect(back);
   }
 
   try {

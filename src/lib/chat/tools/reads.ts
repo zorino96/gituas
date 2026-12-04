@@ -70,6 +70,7 @@ import {
   type SettingsArea,
   type StoreRow,
 } from "./reads-shape";
+import { get_tiktok_boost_brief } from "./reads-tiktok-ads";
 import { words } from "./reads-words";
 
 const DAY = 86_400_000;
@@ -818,6 +819,7 @@ export const READ_TOOLS: ReadTool[] = [
   get_conversation,
   list_scheduled_posts,
   get_insights,
+  get_tiktok_boost_brief,
   list_videos,
   get_settings,
   get_plan_usage,

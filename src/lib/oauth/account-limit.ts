@@ -33,8 +33,20 @@ export class AccountLimitError extends Error {
   }
 }
 
+/** A workspace holds one TikTok advertiser account, whatever its plan (ad spend is paid in TikTok, not here). Reconnecting that one is fine. */
+export const TIKTOK_ADS_CAP = 1;
+
+async function adsRoom(tenantId: string, accountIds: string[]): Promise<{ ok: true } | { ok: false; cap: number; have: number }> {
+  const rows = await db.oAuthCredential.findMany({ where: { tenantId, provider: "TIKTOK_ADS" }, select: { providerAccountId: true } });
+  const have = new Set(rows.map((r) => r.providerAccountId));
+  const fresh = [...new Set(accountIds)].filter((id) => !have.has(id));
+  if (!fresh.length) return { ok: true };
+  return have.size + fresh.length <= TIKTOK_ADS_CAP ? { ok: true } : { ok: false, cap: TIKTOK_ADS_CAP, have: have.size };
+}
+
 /** Whether these account ids fit under the cap, counting only the ones not connected yet. */
 export async function accountRoom(tenantId: string, provider: OAuthProvider, accountIds: string[]): Promise<{ ok: true } | { ok: false; cap: number; have: number }> {
+  if (provider === "TIKTOK_ADS") return adsRoom(tenantId, accountIds);
   if (!COUNTED.includes(provider)) return { ok: true };
   const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { kind: true, plan: true } });
   if (!tenant) return { ok: true };
