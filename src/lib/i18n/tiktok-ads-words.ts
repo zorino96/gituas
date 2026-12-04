@@ -13,6 +13,7 @@ const ckb = {
   boost: {
     sec: "بوستکردنی پۆستی تیکتۆک",
     hint: "پۆستێکی تیکتۆک هەڵبژێرە کە گیتواس بڵاوی کردووەتەوە، یان بەستەری پۆستێک بنووسە. ژیری دەستکرد پلانی ڕیکلامەکە دەنووسێت و تۆ لە تیکتۆک ئەدز مانەجەر دایدەنێیت. لێرەوە هیچ ڕیکلامێک دروست ناکرێت و هیچ پارەیەک نادرێت.",
+    hintCreate: "پۆستێکی تیکتۆک هەڵبژێرە کە گیتواس بڵاوی کردووەتەوە، یان بەستەری پۆستێک بنووسە. ژیری دەستکرد پلانی ڕیکلامەکە دەنووسێت، ئینجا دەتوانیت لێرەوە کەمپەینەکە بە ڕاگیراوی دروست بکەیت. پارە تەنها کاتێک دەڕوات کە خۆت لە تیکتۆک ئەدز مانەجەر دایبگیرسێنیت.",
     pickTitle: "پۆستەکانی تیکتۆکی تۆ کە گیتواس بڵاوی کردەوە",
     noPosts: "هێشتا هیچ پۆستێکی تیکتۆکت لە گیتواسەوە بڵاو نەکردووەتەوە. بەستەری پۆستێک لە خوارەوە بنووسە.",
     published: (when: string) => `بڵاوکراوەتەوە ${when}`,
@@ -166,6 +167,7 @@ const ar: TikTokAdsWords = {
   boost: {
     sec: "ترويج منشور تيك توك",
     hint: "اختر منشور تيك توك نشرته غيتواس، أو الصق رابط منشور. يكتب الذكاء الاصطناعي خطة الإعلان وتضعها أنت في مدير إعلانات تيك توك. لا يُنشأ أي إعلان من هنا ولا يُدفع أي مبلغ.",
+    hintCreate: "اختر منشور تيك توك نشرته غيتواس، أو الصق رابط منشور. يكتب الذكاء الاصطناعي خطة الإعلان، ثم يمكنك إنشاء الحملة من هنا وهي متوقفة. لا يُدفع أي مبلغ إلا عندما تشغّلها أنت في مدير إعلانات تيك توك.",
     pickTitle: "منشورات تيك توك التي نشرتها غيتواس لك",
     noPosts: "لم تنشر أي منشور تيك توك عبر غيتواس بعد. الصق رابط منشور أدناه.",
     published: (when: string) => `نُشر ${when}`,
@@ -317,6 +319,7 @@ const en: TikTokAdsWords = {
   boost: {
     sec: "Boost a TikTok post",
     hint: "Pick a TikTok post Gituas published, or paste a post link. The AI writes the ad plan and you enter it in TikTok Ads Manager. Nothing is created at TikTok from here and no money is paid.",
+    hintCreate: "Pick a TikTok post Gituas published, or paste a post link. The AI writes the ad plan, then you can create the campaign from here, paused. No money is spent until you switch it on in TikTok Ads Manager.",
     pickTitle: "Your TikTok posts published through Gituas",
     noPosts: "You have not published a TikTok post through Gituas yet. Paste a post link below.",
     published: (when: string) => `Published ${when}`,

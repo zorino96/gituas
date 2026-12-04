@@ -71,7 +71,7 @@ export function TikTokSection({ posts, saved, adsHint, left, onLeft, createEnabl
   return (
     <section aria-labelledby="gm-tt-boost">
       <p className="gm-sec" id="gm-tt-boost">{w.sec}</p>
-      <p className="gm-hint">{w.hint}</p>
+      <p className="gm-hint">{canCreate ? w.hintCreate : w.hint}</p>
       <p className="gm-hint" style={{ fontWeight: 600 }}>{w.left(left)}</p>
       {adsHint && <p className="gm-hint">{w.adsNotConnected}</p>}
 
