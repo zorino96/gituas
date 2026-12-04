@@ -102,7 +102,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
       </div>
 
       {insights.fbPage && insights.fbPage.status !== "ok" && (
-        <p className="gm-note">{insights.fbPage.status === "coming_soon" ? t.insights.fbSoon : t.insights.fbFailed}</p>
+        <p className="gm-note">{insights.fbPage.status === "coming_soon" ? t.insights.fbSoon : insights.fbPage.status === "reconnect" ? t.insights.fbReconnect : t.insights.fbFailed}</p>
       )}
 
       {youtube && (

@@ -963,6 +963,7 @@ export const en: Dict = {
     /** Facebook Page statistics: no read_insights grant yet / the call failed. */
     fbSoon: "Facebook page statistics are coming soon.",
     fbFailed: "Facebook page statistics didn't load.",
+    fbReconnect: "Reconnect your Facebook Page in Settings to see its statistics.",
     notes: "Some insights didn't load: Meta doesn't always provide insights for new or small pages. The ones above are the ones that came through.",
   },
 

@@ -113,6 +113,15 @@ describe("accountRoom", () => {
     expect(await accountRoom("t1", "YOUTUBE" as OAuthProvider, ["act_99"])).toEqual({ ok: true });
   });
 
+  it("TikTok Ads: one advertiser per workspace, and an unreadable \"unknown\" row does not use up that place", async () => {
+    have("111");
+    expect(await accountRoom("t1", "TIKTOK_ADS" as OAuthProvider, ["111"])).toEqual({ ok: true });
+    expect(await accountRoom("t1", "TIKTOK_ADS" as OAuthProvider, ["222"])).toEqual({ ok: false, cap: 1, have: 1 });
+    have("unknown");
+    expect(await accountRoom("t1", "TIKTOK_ADS" as OAuthProvider, ["222"])).toEqual({ ok: true });
+    expect(await accountRoom("t1", "TIKTOK_ADS" as OAuthProvider, ["unknown"])).toEqual({ ok: true });
+  });
+
   it("reads a shop's cap from its best store", async () => {
     shop("FREE", "PRO");
     have("p1", "p2", "p3", "p4");

@@ -110,6 +110,14 @@ export default function PrivacyPage() {
         </ExtLink>{" "}
         and applicable platform policies.
       </P>
+      <P>
+        <Strong>TikTok Ads.</Strong> A shop may also connect its TikTok advertiser account (through the
+        TikTok Marketing API, a separate sign-in). We store the advertiser account&rsquo;s id and name and an
+        encrypted access token. Today Gituas uses it for nothing beyond showing which account is connected:
+        the boost plans it writes are only suggestions you enter in TikTok Ads Manager yourself, and Gituas
+        creates no ad and spends no ad money. You can disconnect it in Settings at any time, which deletes
+        the stored token.
+      </P>
 
       <H2>4a. Facebook, Instagram and Meta</H2>
       <P>

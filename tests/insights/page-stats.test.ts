@@ -36,6 +36,11 @@ describe("summing the daily series", () => {
     expect(sumSeries(undefined)).toBe(0);
   });
 
+  it("never adds more days than the window, even if Graph answers one bucket too many", () => {
+    expect(sumSeries([{ value: 100 }, { value: 1 }, { value: 2 }], 2)).toBe(3);
+    expect(sumSeries([{ value: 1 }, { value: 2 }], 7)).toBe(3);
+  });
+
   it("asks for the last N complete UTC days, the day in progress left out, capped at 90", () => {
     const w = insightsWindow(7, NOW);
     expect(w.until).toBe(Date.UTC(2026, 11, 4) / 1000);
@@ -116,6 +121,23 @@ describe("fetchPageStats: the read_insights gate", () => {
     answer({ page_post_engagements: () => ok(series("page_post_engagements", [1, 2, 3])) });
     const r = await fetchPageStats("t1", 28, NOW);
     expect(r).toEqual({ status: "ok", days: 28, metrics: [{ name: "page_post_engagements", value: 6 }] });
+  });
+
+  it("asks to reconnect (not coming_soon) for an old connection once INSIGHTS_FOR_ALL is on", async () => {
+    fb.loadFbCred.mockResolvedValue(cred(["pages_show_list"]));
+    answer({});
+    process.env.INSIGHTS_FOR_ALL = "1";
+    try {
+      expect(await fetchPageStats("t1", 7, NOW)).toEqual({ status: "reconnect" });
+    } finally {
+      delete process.env.INSIGHTS_FOR_ALL;
+    }
+    expect(urls).toHaveLength(0);
+  });
+
+  it("is an error, not a crash, when the credential lookup throws", async () => {
+    fb.loadFbCred.mockRejectedValue(new Error("db down"));
+    expect((await fetchPageStats("t1", 7, NOW)).status).toBe("error");
   });
 
   it("is an error (not coming_soon) when a granted Page's metrics all fail, or there is no Page", async () => {

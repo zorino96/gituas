@@ -958,6 +958,7 @@ export const ar: Dict = {
     /** Facebook Page statistics: no read_insights grant yet / the call failed. */
     fbSoon: "إحصائيات صفحة فيسبوك ستتوفر قريباً.",
     fbFailed: "لم تصل إحصائيات صفحة فيسبوك.",
+    fbReconnect: "أعد ربط صفحة فيسبوك من الإعدادات لعرض إحصائياتها.",
     notes: "بعض الإحصائيات لم تصل: لا تقدّم ميتا الإحصائيات دائماً للصفحات الجديدة أو الصغيرة. ما ظهر أعلاه هو ما وصل.",
   },
 

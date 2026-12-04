@@ -38,7 +38,8 @@ export const TIKTOK_ADS_CAP = 1;
 
 async function adsRoom(tenantId: string, accountIds: string[]): Promise<{ ok: true } | { ok: false; cap: number; have: number }> {
   const rows = await db.oAuthCredential.findMany({ where: { tenantId, provider: "TIKTOK_ADS" }, select: { providerAccountId: true } });
-  const have = new Set(rows.map((r) => r.providerAccountId));
+  // A row saved as "unknown" (the advertiser lookup failed) is invisible in Settings and cannot be disconnected: it must not use up the one place.
+  const have = new Set(rows.map((r) => r.providerAccountId).filter((id) => id !== "unknown"));
   const fresh = [...new Set(accountIds)].filter((id) => !have.has(id));
   if (!fresh.length) return { ok: true };
   return have.size + fresh.length <= TIKTOK_ADS_CAP ? { ok: true } : { ok: false, cap: TIKTOK_ADS_CAP, have: have.size };

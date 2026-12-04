@@ -307,8 +307,10 @@ function readMetricValue(last: unknown): number {
 }
 
 /** A period=day series added up: the total over the window, the figure Meta Business Suite shows. */
-export function sumSeries(values: ReadonlyArray<{ value?: unknown }> | undefined): number {
-  return (values ?? []).reduce((a, v) => a + readMetricValue(v?.value), 0);
+export function sumSeries(values: ReadonlyArray<{ value?: unknown }> | undefined, days?: number): number {
+  // Graph may answer one bucket more than the days asked for (the bucket that ends on `since`): never add more than the window.
+  const list = days && values && values.length > days ? values.slice(-days) : (values ?? []);
+  return list.reduce((a, v) => a + readMetricValue(v?.value), 0);
 }
 
 /**
@@ -378,7 +380,7 @@ async function pageInsightsFor(cred: FbCred, days: number, now: number): Promise
         if (!r.ok) return { metric, error: fail("FB page insights", r.status, j).error };
         const series = (j?.data as Array<{ name?: string; values?: Array<{ value?: unknown }> }> | undefined)?.find((m) => m.name === metric);
         if (!series) return { metric, error: `FB page insights: no ${metric} in the answer` };
-        return { metric, value: sumSeries(series.values) };
+        return { metric, value: sumSeries(series.values, w.days) };
       } catch (err) {
         return { metric, error: err instanceof Error ? err.message : "FB page insights failed" };
       }
@@ -393,6 +395,8 @@ export type FbPageStats =
   | { status: "ok"; days: number; metrics: FbMetric[] }
   /** The Page was connected without read_insights: Meta has not approved it for everybody yet. */
   | { status: "coming_soon" }
+  /** Same, but Meta has approved read_insights for everybody (INSIGHTS_FOR_ALL=1): this Page was connected before and has to be connected again. */
+  | { status: "reconnect" }
   | { status: "error"; error?: string };
 
 /**
@@ -400,10 +404,10 @@ export type FbPageStats =
  * holds read_insights; any other Page gets "coming_soon" without a request that Meta would answer with a permission error.
  */
 export async function fetchPageStats(tenantId: string, days = 7, now = Date.now()): Promise<FbPageStats> {
-  const cred = await loadFbCred(tenantId);
-  if (!cred) return { status: "error", error: "Facebook Page not connected (or token expired — reconnect)" };
-  if (!cred.scopes.includes("read_insights")) return { status: "coming_soon" };
   try {
+    const cred = await loadFbCred(tenantId);
+    if (!cred) return { status: "error", error: "Facebook Page not connected (or token expired — reconnect)" };
+    if (!cred.scopes.includes("read_insights")) return { status: process.env.INSIGHTS_FOR_ALL === "1" ? "reconnect" : "coming_soon" };
     const r = await pageInsightsFor(cred, days, now);
     return r.ok && r.data ? { status: "ok", days: insightsWindow(days, now).days, metrics: r.data } : { status: "error", error: r.error };
   } catch (err) {
