@@ -73,6 +73,8 @@ export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: strin
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const fb = useRef<FbSdk | null>(null);
   const signup = useRef<{ wabaId: string; phoneNumberId: string } | null>(null);
+  const metaStop = useRef<string | null>(null);
+  const stopText = () => (metaStop.current ? `${t.cancelled} (Meta: ${metaStop.current})` : t.cancelled);
 
   useEffect(() => {
     if (!sdk) return;
@@ -85,6 +87,13 @@ export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: strin
         if (d?.type !== "WA_EMBEDDED_SIGNUP") return;
         if (String(d.event).startsWith("FINISH") && d.data?.waba_id && d.data?.phone_number_id) {
           signup.current = { wabaId: String(d.data.waba_id), phoneNumberId: String(d.data.phone_number_id) };
+        }
+        // Meta reports a stop or an error with the step it happened on; keep it so the note can say why, not only "not finished".
+        if (d.event === "CANCEL" || d.event === "ERROR") {
+          const msg = String(d.data?.error_message ?? "").trim().slice(0, 300);
+          const step = String(d.data?.current_step ?? "").trim().slice(0, 60);
+          const id = String(d.data?.error_id ?? d.data?.session_id ?? "").trim().slice(0, 60);
+          metaStop.current = [msg, step && `step: ${step}`, id && `ref: ${id}`].filter(Boolean).join(" · ") || null;
         }
       } catch {
         // other Facebook frames post non-JSON messages
@@ -100,7 +109,7 @@ export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: strin
     const s = signup.current;
     if (!s) {
       setBusy(false);
-      return setNote({ ok: false, text: t.cancelled });
+      return setNote({ ok: false, text: stopText() });
     }
     const r = await connectWhatsAppAction({ code, wabaId: s.wabaId, phoneNumberId: s.phoneNumberId, coexist });
     setBusy(false);
@@ -112,6 +121,7 @@ export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: strin
     if (!sdk) return;
     if (!fb.current) return setNote({ ok: false, text: t.sdkFailed });
     signup.current = null;
+    metaStop.current = null;
     setNote(null);
     setBusy(true);
     // The SDK rejects async callbacks, so this one only hands off.
@@ -120,7 +130,9 @@ export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: strin
         const code = resp.authResponse?.code;
         if (!code) {
           setBusy(false);
-          setNote({ ok: false, text: t.cancelled });
+          setNote({ ok: false, text: stopText() });
+          // Meta's stop message can land just after this callback.
+          setTimeout(() => setNote({ ok: false, text: stopText() }), 800);
           return;
         }
         void finish(code);
