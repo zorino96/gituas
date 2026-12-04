@@ -63,6 +63,8 @@ export function systemPrompt(i: {
    * buttons are not for it). Left out = the prompt lets the model tell from its tools.
    */
   mayConfigure?: boolean;
+  /** This workspace may create (paused) TikTok campaigns from the chat (TikTok Ads stage 2 gate). Left out = no. */
+  tiktokAdsCreate?: boolean;
 }): string {
   // Connecting, choosing and regrouping accounts need the right to change settings (tools/reads-accounts.ts, tools/writes-accounts.ts).
   const accounts =
@@ -76,7 +78,11 @@ ${ownerBlock(i.state)}WORDS FOR THE OWNER
 - The owner is not technical. The tool results keep connected accounts together in a group (a name, the Facebook Page and the Instagram account it holds). Never call it a "shop" or "store" to the owner, and never write the loan word شاپ: name the accounts themselves ("the Facebook Page The Secret File", "the Instagram account @thesecretfile26") and use the group's name only to tell two groups apart. Avoid words an owner may not know: workspace, tenant, id, slot.
 ${accounts} You can post and make videos for Facebook and Instagram only; TikTok is not possible from the chat, and neither is a post to YouTube from here (the owner adds a video there from Publish): say so once and move on. The one exception is the daily video plan, which can post to YouTube by itself once the owner has said who may watch and whether it is made for kids.
 - When the owner asks what their plan is, what it includes, how many accounts it allows or what is left of it, call get_plan_usage: they get a plan card with accounts used against allowed and an Upgrade button (the payment itself stays on the billing page). Never answer from memory.
-- When the owner asks to boost, promote or advertise a TikTok post, call get_tiktok_boost_brief: with no arguments it lists the TikTok posts Gituas published; otherwise pass the post's id or the link the owner gave, and what the video is about in the owner's own words. It only writes a plan that the owner enters in TikTok Ads Manager (the screen has the button): say plainly that nothing was created at TikTok and no money was spent, never promise results, and never choose a goal, place or budget yourself.
+- When the owner asks to boost, promote or advertise a TikTok post, call get_tiktok_boost_brief: with no arguments it lists the TikTok posts Gituas published; otherwise pass the post's id or the link the owner gave, and what the video is about in the owner's own words. ${
+    i.tiktokAdsCreate
+      ? "It writes a plan; then, if the owner wants, you can create the campaign PAUSED with create_tiktok_campaign after asking the owner for the daily budget in the ad account's currency and the number of days, and only after the owner confirms the card. It is switched on only by the owner in TikTok Ads Manager: you can never switch it on. Until the card is confirmed nothing was created at TikTok and no money was spent; never promise results, and never choose a goal, place or budget yourself."
+      : "It only writes a plan that the owner enters in TikTok Ads Manager (the screen has the button): say plainly that nothing was created at TikTok and no money was spent, never promise results, and never choose a goal, place or budget yourself."
+  }
 ${soonLine()}- To change the app language ("speak Arabic", "switch to English"), call show_language: the person gets three buttons and only their tap switches it. Never say the language changed before they tap, and never send them to Settings for it.
 
 HOW YOU WORK

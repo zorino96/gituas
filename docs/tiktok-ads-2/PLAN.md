@@ -1,8 +1,8 @@
 # TikTok Ads stage 2: Gituas creates the campaign (paused)
 
-Status: plan only. Stage 1 (430ffeb) shipped the connection, the AI plan and the read tool. This document is the design for stage 2.
-Nothing here is built yet. Any line marked **VERIFY** must be checked in the official docs or on the sandbox advertiser before
-the code that depends on it is merged.
+Status: **built behind the gate** (commit "TIKTOK-ADS-2"). Stage 1 (430ffeb) shipped the connection, the AI plan and the read
+tool. Section 14 lists where the code differs from this plan and why. Any line marked **VERIFY** must still be checked on the
+sandbox advertiser before `TIKTOK_ADS_CREATE_TENANTS` gets a real workspace.
 
 ## 0. Summary
 
@@ -377,8 +377,8 @@ Short, plain, same tone as stage 1.
 
 ## 10. Chat and MCP
 
-**Chat**: new `src/lib/chat/tools/writes-tiktok-ads.ts` exporting `TIKTOK_ADS_WRITE_TOOLS = [create_tiktok_campaign]`, added to
-`WRITE_TOOLS` in `src/lib/chat/tools/writes.ts` (and `index.ts` if it lists arrays).
+**Chat**: new `src/lib/chat/tools/writes-tiktok-ads.ts` exporting `TIKTOK_ADS_WRITE_TOOLS = [create_tiktok_campaign]`, joined in
+`ALL_TOOLS` (`src/lib/chat/tools/index.ts`), not in `WRITE_TOOLS` (see section 14).
 
 - `kinds: ["shop"]`, `risk: "standing"` (always waits for Confirm in `decide()`, and `NO_BUTTON_RISKS` in `push/decide.ts`
   keeps it off push notifications), `long: true` (runs from its own card request), not `countsAsPost`, no `textFields` (no free
@@ -468,3 +468,36 @@ delete them. Every **VERIFY** item above is ticked in this file when checked.
 3. Set `TIKTOK_ADS_CREATE_TENANTS=<owner's test workspace>`; owner links the shop's TikTok account to the ad account; create one
    paused campaign; check in Ads Manager.
 4. Only then `TIKTOK_ADS_CREATE=1` (also ends the coming-soon entry for everyone).
+
+## 14. As built (corrections to the plan above)
+
+- **Registry**: the chat tool is joined in `ALL_TOOLS` (`tools/index.ts`) like the rule and goal tools, not in `WRITE_TOOLS`:
+  `tests/chat/writes.test.ts` pins that every tool in `WRITE_TOOLS` is offered to OWNER and ADMIN alike, and this one is OWNER only
+  (`permission: "team"`).
+- **Card pin**: the card pins `plan` (the resolved `TT:` key) and `terms_hash`, not the whole terms object (the schema stays small and
+  the model cannot hand-craft ids). `execute()` recomputes the terms and creates only if the hash is the same; otherwise it says the
+  terms changed and the model proposes a new card. The UI does the same with `nonce` + `hash`.
+- **ad/create has no `request_id`** in the official SDK spec (`AdCreateBody`: advertiser_id, adgroup_id, creatives only), so none is
+  sent and the ad step is not retried on a timeout (a failure deletes the campaign as in 3.3). Campaign and ad group keep theirs.
+- **call_to_action is not sent** on the Spark ad (no landing page; omitting it is the safer default). VERIFY on the sandbox.
+- **request_id** is 16 digits (`reqId` in `tiktok-api.ts`), not 15. VERIFY the accepted length.
+- **Places abroad are never sent**: a name matches only a region whose parent is Iraq (the same name can exist in another country);
+  anything else is listed as "not available at TikTok".
+- **Ad code (way B)** is authorised (`tt_video/authorize/`) while preparing, i.e. when the confirm screen or the chat card is built.
+  It creates nothing that can spend. A code authorised before fails that call; the following `tt_video/info/` decides.
+- **Prepare time**: the chat card has a 10 s limit, so the card's prepare uses 4 s per TikTok call (UI 8 s, create 10 s).
+- **MCP**: the chat read tool's data carries `plan_key` and `create_in_app` (`<NEXT_PUBLIC_APP_URL>/app/boost`) when the gate is
+  open; the MCP wrapper's summary points there. Still no MCP write tool.
+- **System prompt**: `systemPrompt()` takes `tiktokAdsCreate` (gate open for the workspace AND the person is the owner); the loop
+  passes it.
+- Checked in the official SDK (java_sdk/docs): `identity/video/info/` takes identity_type, identity_id, item_id and
+  identity_authorized_bc_id (BC_AUTH_TT); `campaign/status/update/` takes campaign_ids + operation_status; ad creatives take
+  identity_type, identity_id, identity_authorized_bc_id, tiktok_item_id, ad_format, operation_status; `tool/region/` takes
+  placements, objective_type, level_range; `advertiser/info/` takes advertiser_ids + fields; adgroup/create has budget_mode,
+  budget, schedule_*, age_groups, gender, location_ids, interest_category_ids, identity_*, operation_status, request_id.
+  Still **VERIFY**: `tt_video/authorize/` and `tt_video/info/` (not in the SDK) and the response field names parsed defensively in
+  `tiktok-identity.ts` / `tiktok-targeting.ts`, the optimisation/billing pairs, `BUDGET_MODE_TOTAL` for each goal, UTC schedule,
+  `aadvid` in the Ads Manager link, the return-code numbers in `classify()`.
+- `npm run lint` does not run on this repo today (`next lint` was removed in Next 16 and there is no ESLint config); typecheck and
+  tests are the checks.
+

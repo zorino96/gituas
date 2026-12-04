@@ -1,39 +1,43 @@
 // The values TikTok's Promote flow actually offers. The model may only choose
 // from these lists, so it cannot invent an interest the owner will never find in
 // the app. `label` is what the owner reads in TikTok's own UI; `apiId` is unused
-// in stage 1 and exists for the Marketing API in stage 2 (real ids come from tool/region and tool/interest_category).
+// in stage 1 and exists for the Marketing API in stage 2: the enum for objectives, ages and genders; places and interests have no
+// fixed id (their ids come from tool/region and tool/interest_category for each ad account, tiktok-targeting.ts), so places carry
+// the other spellings TikTok may use for them (`aliases`) instead.
 
 export interface CatalogueItem {
   label: string;
   apiId?: string;
+  /** Other names the Marketing API may list the same place under (matched case-insensitively, in English). */
+  aliases?: string[];
 }
 
 export const LOCATIONS: CatalogueItem[] = [
   { label: "Iraq" },
-  { label: "Erbil" },
-  { label: "Sulaymaniyah" },
-  { label: "Duhok" },
-  { label: "Halabja" },
-  { label: "Kirkuk" },
-  { label: "Baghdad" },
-  { label: "Basra" },
-  { label: "Mosul" },
-  { label: "Najaf" },
-  { label: "Karbala" },
+  { label: "Erbil", aliases: ["Arbil", "Hawler", "Erbil Governorate", "Arbil Governorate"] },
+  { label: "Sulaymaniyah", aliases: ["Sulaimaniyah", "Sulaymaniya", "Sulaimani", "Slemani", "As Sulaymaniyah", "Sulaymaniyah Governorate"] },
+  { label: "Duhok", aliases: ["Dohuk", "Dahuk", "Duhok Governorate", "Dohuk Governorate"] },
+  { label: "Halabja", aliases: ["Halabja Governorate"] },
+  { label: "Kirkuk", aliases: ["Kirkuk Governorate", "At Ta'mim", "Tamim"] },
+  { label: "Baghdad", aliases: ["Baghdad Governorate"] },
+  { label: "Basra", aliases: ["Basrah", "Al Basrah", "Basra Governorate"] },
+  { label: "Mosul", aliases: ["Nineveh", "Ninawa", "Nineveh Governorate", "Ninawa Governorate"] },
+  { label: "Najaf", aliases: ["An Najaf", "Najaf Governorate"] },
+  { label: "Karbala", aliases: ["Karbala'", "Kerbala", "Karbala Governorate"] },
 ];
 
 export const AGE_BANDS: CatalogueItem[] = [
-  { label: "18-24" },
-  { label: "25-34" },
-  { label: "35-44" },
-  { label: "45-54" },
-  { label: "55+" },
+  { label: "18-24", apiId: "AGE_18_24" },
+  { label: "25-34", apiId: "AGE_25_34" },
+  { label: "35-44", apiId: "AGE_35_44" },
+  { label: "45-54", apiId: "AGE_45_54" },
+  { label: "55+", apiId: "AGE_55_100" },
 ];
 
 export const GENDERS: CatalogueItem[] = [
-  { label: "All" },
-  { label: "Female" },
-  { label: "Male" },
+  { label: "All", apiId: "GENDER_UNLIMITED" },
+  { label: "Female", apiId: "GENDER_FEMALE" },
+  { label: "Male", apiId: "GENDER_MALE" },
 ];
 
 // Only labels seen with our own eyes in the ad group's "Interests & behaviors"
@@ -71,10 +75,11 @@ export const SPENDING_POWER: CatalogueItem[] = [
 // generation, Sales) are deliberately absent: they need a pixel, an app, a lead
 // form or a shop, and Gituas' merchants sell by direct message.
 export const OBJECTIVES: CatalogueItem[] = [
-  { label: "Reach" },
-  { label: "Traffic" },
-  { label: "Video views" },
-  { label: "Community interaction" },
+  { label: "Reach", apiId: "REACH" },
+  // TRAFFIC exists but needs a landing page: Gituas does not create it (stage 2 offers the other three), see tiktok-terms.ts.
+  { label: "Traffic", apiId: "TRAFFIC" },
+  { label: "Video views", apiId: "VIDEO_VIEWS" },
+  { label: "Community interaction", apiId: "ENGAGEMENT" },
 ];
 
 export const DEFAULTS = {
@@ -82,3 +87,6 @@ export const DEFAULTS = {
 } as const;
 
 export const labelsOf = (items: CatalogueItem[]): string[] => items.map((i) => i.label);
+
+/** The catalogue entry with this label (case-insensitive). */
+export const itemOf = (items: CatalogueItem[], label: string): CatalogueItem | undefined => items.find((i) => i.label.toLowerCase() === label.trim().toLowerCase());

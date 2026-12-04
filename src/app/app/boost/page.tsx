@@ -11,7 +11,8 @@ import { fetchIgAudience, fetchIgPosts } from "@/lib/publishers/instagram-audien
 import { loadBoostPosts } from "@/lib/boost/posts";
 import { dailyAllowance, postKey, readBoostCache } from "@/lib/boost/cache";
 import { listPublishedTikTok } from "@/lib/ads/tiktok-boost";
-import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
+import { tiktokAdsConfigured, tiktokAdsCreateAllowed } from "@/lib/ads/tiktok-config";
+import { listTikTokCampaigns } from "@/lib/ads/tiktok-create";
 import { AccountSwitcher } from "../account-switcher";
 import { accountChoiceFrom, loadConnections, loadTikTokAds, requireWorkspace } from "../data";
 import { BoostClient } from "./boost-client";
@@ -61,6 +62,9 @@ export default async function BoostPage({ searchParams }: { searchParams: Promis
     return { conns, list, ig, igPosts, store, igElsewhere };
   });
   const [tiktokPosts, tiktokAds] = await Promise.all([listPublishedTikTok(ws.id).catch(() => []), tiktokAdsConfigured() ? loadTikTokAds(ws.id).catch(() => []) : Promise.resolve([])]);
+  // Stage 2 (create the campaign at TikTok, paused): only with the gate open for this workspace, for the owner, with an ad account.
+  const createEnabled = tiktokAdsCreateAllowed(ws.id) && can(ws.role, "team") && tiktokAds.length > 0;
+  const tiktokCampaigns = createEnabled ? await listTikTokCampaigns(ws.id).catch(() => []) : [];
   const [audience, insight, cache, allowance] = await Promise.all([
     loadBuyerProfile(ws.id, store?.id),
     db.audienceInsight.findUnique({ where: { tenantId: ws.id }, select: { data: true, basedOn: true, updatedAt: true } }),
@@ -91,7 +95,12 @@ export default async function BoostPage({ searchParams }: { searchParams: Promis
         errors={list.errors}
         saved={saved}
         left={Math.max(0, allowance - cache.used)}
-        tiktok={{ posts: tiktokPosts, saved: cache.tiktok ?? {}, adsHint: tiktokAdsConfigured() && tiktokAds.length === 0 }}
+        tiktok={{
+          posts: tiktokPosts,
+          saved: cache.tiktok ?? {},
+          adsHint: tiktokAdsConfigured() && tiktokAds.length === 0,
+          ...(createEnabled ? { createEnabled, adAccount: { id: tiktokAds[0].id, name: tiktokAds[0].name }, campaigns: tiktokCampaigns } : {}),
+        }}
         accounts={{ fb: conns.META_FACEBOOK.accountId ?? undefined, ig: conns.META_INSTAGRAM.accountId ?? undefined }}
       />
     </>

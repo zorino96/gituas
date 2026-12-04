@@ -188,11 +188,16 @@ const get_tiktok_boost_brief: McpToolDef = {
   name: "get_tiktok_boost_brief",
   title: "TikTok boost plan",
   description:
-    "Writes a boost plan for one TikTok post that the user enters in TikTok Ads Manager: goal (Reach, Traffic, Video views or Community interaction), places, ages, gender and interests from TikTok's own lists, a daily budget in Iraqi dinar with the number of days, a short ad text and hashtags; it creates no ad and spends no money, and TikTok bills the user directly. This tool never creates the campaign itself: if the user asks for that, check get_coming_soon and, while it is listed, tell them it is coming soon to Gituas and that this plan is what works now. Pass `post` (a publish id from the list this tool returns when called with no arguments) or `link` (a TikTok post link from the user), and optionally `about` (what the video is about, in the user's words); with neither it lists the TikTok posts published through Gituas. A new plan uses one of the workspace's analyses for the day (shared with the Boost page) and a recent plan for the same post is returned free unless `refresh` is true. Use it when the user asks to boost, promote or advertise a TikTok post.",
+    "Writes a boost plan for one TikTok post that the user enters in TikTok Ads Manager: goal (Reach, Traffic, Video views or Community interaction), places, ages, gender and interests from TikTok's own lists, a daily budget in Iraqi dinar with the number of days, a short ad text and hashtags; it creates no ad and spends no money, and TikTok bills the user directly. This tool never creates the campaign itself, and no MCP tool can create or switch on a campaign: when the result has create_in_app, tell the user the workspace owner can have it created PAUSED inside Gituas at that link (they confirm the exact budget there and switch it on themselves in TikTok Ads Manager); otherwise check get_coming_soon and, while it is listed, tell them it is coming soon to Gituas and that this plan is what works now. Pass `post` (a publish id from the list this tool returns when called with no arguments) or `link` (a TikTok post link from the user), and optionally `about` (what the video is about, in the user's words); with neither it lists the TikTok posts published through Gituas. A new plan uses one of the workspace's analyses for the day (shared with the Boost page) and a recent plan for the same post is returned free unless `refresh` is true. Use it when the user asks to boost, promote or advertise a TikTok post.",
   scope: "read",
   inputSchema: shapeOf(tiktokBrief),
   annotations: READ_ONLY,
-  run: (args, c) => runChat(tiktokBrief, args, c, (d) => (d && typeof d === "object" && "goal" in d ? `TikTok boost plan ready. Nothing was created at TikTok. ${soonNote("tiktok_ads_create")}`.trim() : `${plural(countOf(d, "posts"), "TikTok post")}.`)),
+  run: (args, c) => runChat(tiktokBrief, args, c, (d) =>
+      d && typeof d === "object" && "goal" in d
+        ? "create_in_app" in d
+          ? `TikTok boost plan ready. Nothing was created at TikTok. The owner can create it paused in Gituas: ${String((d as { create_in_app: unknown }).create_in_app)}`
+          : `TikTok boost plan ready. Nothing was created at TikTok. ${soonNote("tiktok_ads_create")}`.trim()
+        : `${plural(countOf(d, "posts"), "TikTok post")}.`),
 };
 
 const list_media: McpToolDef = {

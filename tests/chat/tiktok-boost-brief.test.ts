@@ -61,4 +61,23 @@ describe("get_tiktok_boost_brief", () => {
       await expect(get_tiktok_boost_brief.run(ctx(), parse({ link: "x" }))).rejects.toBeInstanceOf(ToolRefusal);
     }
   });
+
+  it("says the campaign can be created paused where this workspace's gate is open, and keeps coming soon elsewhere", async () => {
+    m.runTikTokBrief.mockResolvedValue({ ok: true, key: "TT:1", saved, left: 2, cached: false });
+    vi.stubEnv("TIKTOK_ADS_APP_ID", "app");
+    vi.stubEnv("TIKTOK_ADS_SECRET", "sec");
+    vi.stubEnv("TIKTOK_ADS_CREATE", "");
+    vi.stubEnv("TIKTOK_ADS_CREATE_TENANTS", "t1");
+    try {
+      const open = (await get_tiktok_boost_brief.run(ctx(), parse({ link: "https://www.tiktok.com/@a/video/1" }))).data as Record<string, unknown>;
+      expect(open).toMatchObject({ plan_key: "TT:1", coming_soon: undefined });
+      expect(String(open.create_in_app)).toMatch(/\/app\/boost$/);
+      expect(String(open.next)).toMatch(/PAUSED/);
+      const shut = (await get_tiktok_boost_brief.run(ctx({ tenantId: "t2" }), parse({ link: "https://www.tiktok.com/@a/video/1" }))).data as Record<string, unknown>;
+      expect(shut.create_in_app).toBeUndefined();
+      expect(shut.coming_soon).toMatchObject({ id: "tiktok_ads_create" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

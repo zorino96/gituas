@@ -431,6 +431,7 @@ model Tenant {
   owner                 User              @relation(fields: [ownerId], references: [id])
   aiUsages              AiUsage[]
   auditLogs             AuditLog[]
+  tiktokAdCampaigns     TikTokAdCampaign[]
   memberships           Membership[]
   invites               Invite[]
   oauthCredentials      OAuthCredential[]
@@ -1784,5 +1785,40 @@ model McpMedia {
   kind      String
   createdAt DateTime @default(now())
 
+  @@index([tenantId, createdAt])
+}
+
+/// One attempt to create a TikTok campaign (stage 2 of TikTok Ads): campaign, ad group and ad, all created PAUSED. The row is
+/// written before the first TikTok call, so a second click with the same key finds it instead of creating a second campaign.
+/// Prod table: scripts/apply-tiktok-ads-campaign.sql (applied by hand; never prisma db push).
+model TikTokAdCampaign {
+  id               String   @id @default(cuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// "ui:<nonce from the confirm screen>" or "chat:<sha256(threadId + confirmed args)>"
+  idemKey          String
+  advertiserId     String
+  briefKey         String
+  /// PENDING | CREATED | PARTIAL | FAILED
+  status           String
+  objective        String
+  currency         String
+  dailyMinor       Int
+  days             Int
+  totalMinor       Int
+  identityType     String?
+  itemId           String?
+  tiktokCampaignId String?
+  tiktokAdgroupId  String?
+  tiktokAdId       String?
+  /// The terms exactly as confirmed (TikTokCampaignTerms) and termsHash.
+  snapshot         Json
+  /// "<kind>: <TikTok's message>" (never a token), at most 500 characters.
+  error            String?
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([tenantId, idemKey])
   @@index([tenantId, createdAt])
 }

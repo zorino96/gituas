@@ -18,6 +18,8 @@ export interface SoonFacts {
   facebookReadInsights?: boolean;
   /** This workspace may connect TikTok through the sandbox (its id is in TIKTOK_SANDBOX_TENANTS). */
   tiktokSandboxAllowed?: boolean;
+  /** This workspace may create TikTok campaigns before everyone (its id is in TIKTOK_ADS_CREATE_TENANTS). */
+  tiktokAdsCreateAllowed?: boolean;
 }
 
 export interface SoonText {
@@ -29,7 +31,7 @@ export interface SoonText {
   now: string;
 }
 
-/** The switch (an environment variable set to 1) that ends each "coming soon". Facebook statistics and the TikTok connect have a second rule below. */
+/** The switch (an environment variable set to 1) that ends each "coming soon". Facebook statistics, TikTok campaigns and the TikTok connect have a second rule below. */
 export const SOON_SWITCH: Record<SoonId, string> = {
   facebook_insights: "INSIGHTS_FOR_ALL",
   youtube_public: "YOUTUBE_PUBLIC",
@@ -52,6 +54,9 @@ export function isSoon(id: SoonId, env: Env = process.env, facts: SoonFacts = {}
   switch (id) {
     case "facebook_insights":
       return !on(env, "INSIGHTS_FOR_ALL") && !facts.facebookReadInsights;
+    case "tiktok_ads_create":
+      // On for everyone with TIKTOK_ADS_CREATE=1; a workspace on TIKTOK_ADS_CREATE_TENANTS has it already.
+      return !on(env, "TIKTOK_ADS_CREATE") && !facts.tiktokAdsCreateAllowed;
     case "tiktok_connect":
       // Only while the sandbox app takes new connections; a workspace on the sandbox list can still connect.
       return on(env, "TIKTOK_SANDBOX") && !facts.tiktokSandboxAllowed;

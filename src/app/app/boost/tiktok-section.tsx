@@ -6,11 +6,13 @@ import { TIKTOK_ADS_MANAGER_URL } from "@/lib/ads/tiktok-config";
 import { parseTikTokPostUrl } from "@/lib/ads/tiktok-brief";
 import { briefRows } from "@/lib/ads/tiktok-view";
 import type { PublishedTikTok } from "@/lib/ads/tiktok-boost";
+import type { CampaignView } from "@/lib/ads/tiktok-create";
 import type { SavedTikTokBrief } from "@/lib/boost/cache";
 import { useLang, useT } from "@/lib/i18n/client";
 import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { kuDateTime } from "../format";
 import { tiktokBriefAction } from "./actions";
+import { TikTokCampaignList, TikTokCreate } from "./tiktok-create";
 
 export interface TikTokSectionProps {
   /** The TikTok posts Gituas published (TikTok gives an id, not a link, for those). */
@@ -22,10 +24,16 @@ export interface TikTokSectionProps {
   /** Analyses left today (shared with the post analyses above) and the way to tell the page when it changes. */
   left: number;
   onLeft: (n: number) => void;
+  /** Stage 2: this workspace may create (paused) campaigns at TikTok (gate open, owner, ad account connected). Decided on the server. */
+  createEnabled?: boolean;
+  /** The connected TikTok ad account, when there is one. */
+  adAccount?: { id: string; name: string } | null;
+  /** The last campaigns Gituas created for this workspace (stage 2). */
+  campaigns?: CampaignView[];
 }
 
 /** Boost a TikTok post: pick one Gituas published or paste a link; the AI writes the plan the person enters in TikTok Ads Manager. */
-export function TikTokSection({ posts, saved, adsHint, left, onLeft }: TikTokSectionProps) {
+export function TikTokSection({ posts, saved, adsHint, left, onLeft, createEnabled = false, adAccount = null, campaigns = [] }: TikTokSectionProps) {
   const t = useT();
   const lang = useLang();
   const w = tiktokAdsWords(lang).boost;
@@ -36,6 +44,8 @@ export function TikTokSection({ posts, saved, adsHint, left, onLeft }: TikTokSec
   const [error, setError] = useState<string | null>(null);
   const [plans, setPlans] = useState(saved);
   const [shown, setShown] = useState<string | null>(null);
+  const [made, setMade] = useState<CampaignView[]>(campaigns);
+  const canCreate = createEnabled && !!adAccount;
 
   const ready = picked !== null || link.trim() !== "";
   const current = shown ? plans[shown] : null;
@@ -130,12 +140,18 @@ export function TikTokSection({ posts, saved, adsHint, left, onLeft }: TikTokSec
         {error && <p className="gm-err" role="alert">{error}</p>}
       </div>
 
-      {current && <PlanCard saved={current} />}
+      {current && shown && (
+        <PlanCard
+          saved={current}
+          create={canCreate && adAccount ? { briefKey: shown, advertiserId: adAccount.id, onCreated: (row) => setMade((m) => [row, ...m.filter((x) => x.id !== row.id)].slice(0, 10)) } : null}
+        />
+      )}
+      {canCreate && <TikTokCampaignList campaigns={made} advertiserId={adAccount?.id ?? null} />}
     </section>
   );
 }
 
-function PlanCard({ saved }: { saved: SavedTikTokBrief }) {
+function PlanCard({ saved, create }: { saved: SavedTikTokBrief; create: { briefKey: string; advertiserId: string; onCreated: (row: CampaignView) => void } | null }) {
   const t = useT();
   const lang = useLang();
   const w = tiktokAdsWords(lang).boost;
@@ -171,6 +187,7 @@ function PlanCard({ saved }: { saved: SavedTikTokBrief }) {
       <a className="gm-btn small" href={TIKTOK_ADS_MANAGER_URL} target="_blank" rel="noopener noreferrer">
         {w.openAds}
       </a>
+      {create && <TikTokCreate key={create.briefKey} briefKey={create.briefKey} advertiserId={create.advertiserId} onCreated={create.onCreated} />}
     </div>
   );
 }

@@ -33,6 +33,7 @@ import { NEWS_QUICK, say } from "./text";
 import { isWriteTool, ToolRefusal, type Autonomy, type Card, type ChatAttachment, type ChatErrorCode, type ChatEvent, type ChatTool, type AnyQuickId, type ChatKind, type ToolCtx, type ViewBlock } from "./types";
 import { withTimeout } from "./util";
 import { can } from "@/lib/newsroom/roles";
+import { tiktokAdsCreateAllowed } from "@/lib/ads/tiktok-config";
 import { verifyForModel } from "./verify";
 import { noteOf, wrapForModel } from "./wrap";
 
@@ -131,7 +132,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   if (seen.untrusted) tainted = readUntrusted = true;
   if (seen.unseen.length) emit({ t: "status", text: say("attachNotSeen", actor.lang) });
   const messages: ChatMsg[] = [
-    { role: "system", content: (actor.kind === "news" ? systemPromptNews : systemPrompt)({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, advisor: advisorOn, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
+    { role: "system", content: (actor.kind === "news" ? systemPromptNews : systemPrompt)({ mayConfigure: can(actor.role, "configure"), tiktokAdsCreate: actor.kind === "shop" && actor.role === "OWNER" && tiktokAdsCreateAllowed(actor.tenantId), lang: actor.lang, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, advisor: advisorOn, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
     ...buildHistory(priorRows, runMap),
     { role: "user", content: seen.content },
   ];
