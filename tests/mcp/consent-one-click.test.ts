@@ -219,7 +219,11 @@ describe("autoConsentAction (back from sign-in)", () => {
     h.jar.set(PENDING_COOKIE, signPending(consentRequestHash(base), Date.now() - (PENDING_TTL_SEC + 5) * 1000));
     expect((await autoConsentAction(fields)).ok).toBe(false);
     await click();
-    h.jar.set(PENDING_COOKIE, h.jar.get(PENDING_COOKIE)!.slice(0, -1) + "0");
+    const cur = h.jar.get(PENDING_COOKIE)!;
+    // Flip the signature's first character (changing the last base64 char can leave the decoded bytes the same).
+    const parts = cur.split(".");
+    parts[3] = parts[3].replace(/^./, (c) => (c === "0" ? "1" : "0"));
+    h.jar.set(PENDING_COOKIE, parts.join("."));
     expect((await autoConsentAction(fields)).ok).toBe(false);
     expect(h.issued).toHaveLength(0);
   });
