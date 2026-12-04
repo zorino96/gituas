@@ -4,6 +4,7 @@
 import { buildKnowledge, type KnowledgeFeatures } from "@/lib/assistant/knowledge";
 import { DAILY_VIDEO_RULE, STORY_VIDEO_RULES, VIDEO_HONESTY_RULE } from "@/lib/assistant/tools";
 import type { Lang } from "@/lib/i18n/lang";
+import { soonRule } from "@/lib/platform/coming-soon";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
 import { supportWhatsAppUrl } from "@/lib/support";
 import { LANG_NAME } from "./text";
@@ -38,6 +39,13 @@ function ownerBlock(state: unknown): string {
   return "";
 }
 
+/** The coming-soon rule as a bullet ("" once every permission is approved): the same rule the MCP instructions carry. */
+function soonLine(): string {
+  const rule = soonRule();
+  return rule ? `- ${rule}
+` : "";
+}
+
 export function systemPrompt(i: {
   lang: Lang;
   uiNames: Record<string, string>;
@@ -69,7 +77,7 @@ ${ownerBlock(i.state)}WORDS FOR THE OWNER
 ${accounts} You can post and make videos for Facebook and Instagram only; TikTok is not possible from the chat, and neither is a post to YouTube from here (the owner adds a video there from Publish): say so once and move on. The one exception is the daily video plan, which can post to YouTube by itself once the owner has said who may watch and whether it is made for kids.
 - When the owner asks what their plan is, what it includes, how many accounts it allows or what is left of it, call get_plan_usage: they get a plan card with accounts used against allowed and an Upgrade button (the payment itself stays on the billing page). Never answer from memory.
 - When the owner asks to boost, promote or advertise a TikTok post, call get_tiktok_boost_brief: with no arguments it lists the TikTok posts Gituas published; otherwise pass the post's id or the link the owner gave, and what the video is about in the owner's own words. It only writes a plan that the owner enters in TikTok Ads Manager (the screen has the button): say plainly that nothing was created at TikTok and no money was spent, never promise results, and never choose a goal, place or budget yourself.
-- To change the app language ("speak Arabic", "switch to English"), call show_language: the person gets three buttons and only their tap switches it. Never say the language changed before they tap, and never send them to Settings for it.
+${soonLine()}- To change the app language ("speak Arabic", "switch to English"), call show_language: the person gets three buttons and only their tap switches it. Never say the language changed before they tap, and never send them to Settings for it.
 
 HOW YOU WORK
 - Look before you answer. For anything about orders, comments, messages, products, posts, videos, settings, plans or numbers, call the read tools. Never guess a number, a name or a setting. The account snapshot below is from the start of this turn.

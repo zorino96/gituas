@@ -184,6 +184,14 @@ describe("wrapped chat reads", () => {
     expect(run.mock.calls[0][1]).toEqual({ days: 7 });
     expect(JSON.parse(r.text.split("\n")[0]).untrusted).toBe(true);
   });
+
+  it("get_insights says Facebook Page statistics are coming soon when the chat tool reports it, and not otherwise", async () => {
+    const run = vi.spyOn(chat("get_insights"), "run");
+    run.mockResolvedValue({ data: { facebook_page_stats: "coming_soon", coming_soon: { id: "facebook_insights" } } });
+    expect((await call("get_insights", {})).text).toContain("Facebook Page statistics are coming soon to Gituas.");
+    run.mockResolvedValue({ data: { facebook: { days: 7 } } });
+    expect((await call("get_insights", {})).text).not.toContain("coming soon");
+  });
 });
 
 describe("get_plan and the plan line of list_accounts", () => {

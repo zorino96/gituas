@@ -7,6 +7,8 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
 import { accountUsage } from "@/lib/oauth/account-limit";
 import { can } from "@/lib/newsroom/roles";
+import { soonEntry, soonNote } from "@/lib/platform/coming-soon";
+import { loadSoonFacts } from "@/lib/platform/coming-soon-facts";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import type { McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 
@@ -21,6 +23,7 @@ const PROVIDERS: Record<string, OAuthProvider> = {
   youtube: "YOUTUBE",
 };
 
+const NL = String.fromCharCode(10);
 const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
 export const TOO_MANY_LINKS = "Too many links were asked for in the last hour. Use one you already have, or try again a little later.";
 
@@ -48,7 +51,7 @@ const get_connect_link: McpToolDef = {
   name: "get_connect_link",
   title: "Get account connect link",
   description:
-    "Gives the user ONE personal link (valid 15 minutes) to a page that lists every platform (facebook, instagram, tiktok, youtube) with a connect button each, for THIS Gituas workspace. Call it with no platform and offer that single link, never one link per platform. The user opens it (signing up or in first if needed), connects what they want and returns here. Optional platform makes a single-use link for just that one platform. Show the link to the user unchanged. If the plan's account limit is full for a given platform, no link is made and the limit is told instead.",
+    "Gives the user ONE personal link (valid 15 minutes) to a page that lists every platform (facebook, instagram, tiktok, youtube) with a connect button each, for THIS Gituas workspace. Call it with no platform and offer that single link, never one link per platform. The user opens it (signing up or in first if needed), connects what they want and returns here. Optional platform makes a single-use link for just that one platform. Show the link to the user unchanged. If the plan's account limit is full for a given platform, no link is made and the limit is told instead. While TikTok is still reviewing Gituas' login, a new TikTok connection is coming soon: for platform tiktok the tool then says so (with a coming_soon field) instead of giving a link.",
   scope: "read",
   inputSchema: { platform: z.enum(["facebook", "instagram", "tiktok", "youtube"]).optional() },
   annotations: NOT_READ_ONLY,
@@ -66,6 +69,11 @@ const get_connect_link: McpToolDef = {
     const provider = PROVIDERS[platform];
     if (!provider) return refuse("Platform must be facebook, instagram, tiktok or youtube.");
     try {
+      // A new TikTok connection only goes through the sandbox app while TikTok reviews the login: say it is coming soon instead of a link that cannot finish.
+      if (platform === "tiktok") {
+        const soon = soonNote("tiktok_connect", "en", process.env, await loadSoonFacts(c.auth.tenantId));
+        if (soon) return { text: wrapForModel({ platform, link: null, coming_soon: soonEntry("tiktok_connect") }, { untrusted: false }) + NL + soon };
+      }
       const usage = await accountUsage(c.auth.tenantId);
       if (!usage) return refuse("Could not do that right now. Try again in a moment.");
       if (usage.cap != null && (usage.have[provider] ?? 0) >= usage.cap) {
@@ -74,8 +82,9 @@ const get_connect_link: McpToolDef = {
       }
       if ((await linkRoom(c.auth.tenantId, "connect")) < 1) return refuse(TOO_MANY_LINKS);
       const link = await createLink({ purpose: "connect", userId: c.auth.userId, tenantId: c.auth.tenantId, payload: { platform, provider } });
-      const data = { platform, link: link.url, expiresInMinutes: MINUTES };
-      return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.` };
+      const ytSoon = platform === "youtube" ? soonNote("youtube_public") : "";
+      const data = { platform, link: link.url, expiresInMinutes: MINUTES, ...(ytSoon ? { coming_soon: soonEntry("youtube_public") } : {}) };
+      return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.${ytSoon ? " " + ytSoon : ""}` };
     } catch {
       return refuse("Could not make the link right now. Try again in a moment.");
     }

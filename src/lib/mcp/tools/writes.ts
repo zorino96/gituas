@@ -25,6 +25,7 @@ import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/type
 import { CAPTION_LIMITS, isJpegPath } from "@/lib/merchant/caption";
 import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
 import { can } from "@/lib/newsroom/roles";
+import { soonEntry, soonNote } from "@/lib/platform/coming-soon";
 import { accountUsage } from "@/lib/oauth/account-limit";
 import { head, isStorageHost } from "@/lib/storage";
 import { uploadRuleFor } from "@/lib/upload-rules";
@@ -227,8 +228,10 @@ async function tiktokLink(c: McpToolCtx, p: TikTokPrep): Promise<{ ok: true; tex
       payload: { caption: p.caption, pathname: p.media.pathname, url: p.media.url, kind: p.media.kind, ...(p.mediaId ? { mediaId: p.mediaId } : {}), ...(p.whenIso ? { when: p.whenIso } : {}) },
     });
     const minutes = LINK_TTL_MS / 60_000;
-    const data = { platform: "tiktok", posted: false, link: link.url, expiresInMinutes: minutes };
-    return { ok: true, text: `${wrapForModel(data, { untrusted: false })}\nTikTok has NOT been posted: give this link to the user exactly as returned, because only they can check TikTok's settings and press Post themselves (it works once and expires in ${minutes} minutes).` };
+    // Asked for a later time: TikTok cannot be scheduled through its API yet, so say it is coming soon and what works now.
+    const soon = p.whenIso ? soonNote("tiktok_schedule") : "";
+    const data = { platform: "tiktok", posted: false, link: link.url, expiresInMinutes: minutes, ...(soon ? { coming_soon: soonEntry("tiktok_schedule") } : {}) };
+    return { ok: true, text: `${wrapForModel(data, { untrusted: false })}\nTikTok has NOT been posted: give this link to the user exactly as returned, because only they can check TikTok's settings and press Post themselves (it works once and expires in ${minutes} minutes).${soon ? ` ${soon}` : ""}` };
   } catch {
     return { ok: false, sentence: w.refuse.internal };
   }
@@ -282,7 +285,7 @@ const SPECS: Spec[] = [
     title: "Schedule a post",
     annotations: WRITE,
     description:
-      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now (TikTok cannot be scheduled: its link page shows your time and the user posts it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. " +
+      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now (TikTok cannot be scheduled yet: scheduling a TikTok post is coming soon to Gituas, so tell the user that; for now the TikTok link page shows their time and they post it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. " +
       "The user should confirm the caption and the time first; the post can be cancelled in the Gituas app. Counts against the workspace's daily post limit.",
     scope: "post",
     kind: "post",

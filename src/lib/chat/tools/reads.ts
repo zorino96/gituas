@@ -23,6 +23,7 @@ import { accountUsage } from "@/lib/oauth/account-limit";
 import { can } from "@/lib/newsroom/roles";
 import { dict } from "@/lib/i18n";
 import { ordersByCity } from "@/lib/orders/stats";
+import { soonEntry } from "@/lib/platform/coming-soon";
 import { aiVaryUsed, smartUsed } from "@/lib/shop/quota";
 import { dailyCap, isStorePlan, storeCaps, type StorePlan } from "@/lib/shop/plans";
 import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
@@ -547,6 +548,7 @@ const get_insights = defineRead({
             })
           : undefined,
         facebook_page_stats: fbPage?.status === "coming_soon" ? "coming_soon" : fbPage?.status === "error" ? "error" : undefined,
+        coming_soon: fbPage?.status === "coming_soon" ? soonEntry("facebook_insights", ctx.lang) : undefined,
         instagram: r.account.ok && r.account.value.igMetrics.length ? Object.fromEntries(r.account.value.igMetrics.map((m) => [m.name, m.value])) : undefined,
         youtube: yt && !yt.error ? { ...Object.fromEntries(yt.tiles.filter((x) => (YT_KEYS as readonly string[]).includes(x.key)).map((x) => [x.key, x.value])), topVideos: yt.top.map((v) => ({ title: clip(v.title, 80), views: v.views })) } : undefined,
         topPostsByComments: topPosts.map((p) => ({ platform: p.platform, caption: clip(p.caption, 60), comments: p.commentCount, at: baghdadIso(p.createdAt) })),

@@ -10,6 +10,7 @@ import { briefRows } from "@/lib/ads/tiktok-view";
 import { TIKTOK_ADS_MANAGER_URL } from "@/lib/ads/tiktok-config";
 import { loadTikTokBoost, runTikTokBrief, type BriefError } from "@/lib/ads/tiktok-boost";
 import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
+import { isSoon, soonEntry } from "@/lib/platform/coming-soon";
 import { defineRead, ToolRefusal, type ViewBlock } from "../types";
 
 /** For the model, in English: why no brief was made. */
@@ -25,7 +26,7 @@ const REFUSAL: Record<BriefError, string> = {
 export const get_tiktok_boost_brief = defineRead({
   name: "get_tiktok_boost_brief",
   description:
-    "Writes a boost plan for ONE TikTok post that the person enters in TikTok Ads Manager: goal (Reach, Traffic, Video views or Community interaction), places, ages, gender and interests from TikTok's own lists, a daily budget in Iraqi dinar with the number of days, a short ad text in the person's language and hashtags; it creates nothing at TikTok and spends no ad money. Pass `post` (a publish id from the list this tool returns when called with no arguments) or `link` (a TikTok post link the person gave), and optionally `about` (what the video is about, in the person's own words); with neither it lists the TikTok posts Gituas published and the plans already saved. A new plan uses one of the day's analyses (shared with the Boost page) and a plan made in the last hours for the same post comes back free unless `refresh` is true. Use it when the person asks to boost, promote or advertise a TikTok post.",
+    "Writes a boost plan for ONE TikTok post that the person enters in TikTok Ads Manager: goal (Reach, Traffic, Video views or Community interaction), places, ages, gender and interests from TikTok's own lists, a daily budget in Iraqi dinar with the number of days, a short ad text in the person's language and hashtags; it creates nothing at TikTok and spends no ad money (creating the campaign itself is coming soon: say so when asked). Pass `post` (a publish id from the list this tool returns when called with no arguments) or `link` (a TikTok post link the person gave), and optionally `about` (what the video is about, in the person's own words); with neither it lists the TikTok posts Gituas published and the plans already saved. A new plan uses one of the day's analyses (shared with the Boost page) and a plan made in the last hours for the same post comes back free unless `refresh` is true. Use it when the person asks to boost, promote or advertise a TikTok post.",
   schema: z
     .object({
       post: z.string().trim().min(1).max(120).optional(),
@@ -83,6 +84,7 @@ export const get_tiktok_boost_brief = defineRead({
         hashtags: b.hashtags,
         reasons: b.reasons,
         removed_not_in_tiktok: r.saved.dropped,
+        coming_soon: isSoon("tiktok_ads_create") ? soonEntry("tiktok_ads_create", ctx.lang) : undefined,
         next: "The person copies this plan into TikTok Ads Manager (the button is on the screen). Gituas created nothing at TikTok and no ad money was spent; TikTok enforces its own minimum budget.",
       },
       view,
