@@ -58,7 +58,7 @@ export const mcpCkb = {
     actionLeft: (left: number) => `سنووری کردارەکانی ئەمڕۆ تەواو بووە. ئەمڕۆ ${left} کردارت ماوە.`,
     burst: "لە کاتژمێرێکی ڕابردوودا زۆر وەڵام یان نامە نێردراوە. کەمێک دواتر هەوڵ بدەوە.",
     // An instruction to the AI app: it tells the user in the user's own language and shows the pay link unchanged.
-    monthFull: (limit: number, resetsOn: string, url: string) => `بە بەکارهێنەرەکە بڵێ بە زمانی خۆی: ${limit} پۆست و وەڵام و نامەی پلانی بێبەرامبەری ئەم مانگە بەکارهاتوون؛ هیچ شتێک نەنێردرا؛ خوێندنەوە هێشتا بێبەرامبەرە؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی PRO و MAX تێیدایە.`,
+    monthFull: (limit: number, resetsOn: string, url: string) => `بە بەکارهێنەرەکە بڵێ بە زمانی خۆی: ${limit} پۆست و وەڵام و نامەی پلانی بێبەرامبەری ئەم مانگە بەکارهاتوون؛ هیچ شتێک نەنێردرا؛ خوێندنەوە هێشتا بێبەرامبەرە؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی Gituas AI PRO و MAX تێیدایە.`,
     // Added to a successful write on the Free plan when 5 or fewer of the month's actions are left.
     monthLow: (left: number, limit: number, resetsOn: string, url: string) => `${left} لە ${limit} کاری بێبەرامبەر ئەم مانگە ماوە (لە ${resetsOn} دووبارە دەست پێدەکاتەوە). بێ سنوور مانگی ٤ دۆلارە: ${url}`,
     whenSoon: "کاتێک هەڵبژێرە کە لانی کەم ٥ خولەک لە ئێستا دوور بێت.",
@@ -77,7 +77,7 @@ export const mcpCkb = {
 
   // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.
   plan: {
-    free: (left: number, limit: number, resetsOn: string, url: string) => `پلان: بێبەرامبەر. ${left} لە ${limit} کار (پۆست، وەڵام، نامە) ئەم مانگە ماوە؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ خوێندنەوە بێبەرامبەرە و نادرێتە ژمارە. MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی PRO و MAX تێیدایە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
+    free: (left: number, limit: number, resetsOn: string, url: string) => `پلان: بێبەرامبەر. ${left} لە ${limit} کار (پۆست، وەڵام، نامە) ئەم مانگە ماوە؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ خوێندنەوە بێبەرامبەرە و نادرێتە ژمارە. MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی Gituas AI PRO و MAX تێیدایە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
     unlimited: (name: string, until: string) => `پلان: ${name}، پارەدراوە تا ${until}. هیچ سنوورێکی مانگانە نییە بۆ پۆست و وەڵام و نامە؛ خوێندنەوە بێبەرامبەرە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
     lapsed: (name: string, on: string) => `${name} لە ${on} تەواو بوو، بۆیە ئەم شوێنی کارە گەڕایەوە بۆ پلانی بێبەرامبەر.`,
     lineFree: (left: number, limit: number) => `پلان: بێبەرامبەر، ${left} لە ${limit} کار ئەم مانگە ماوە.`,

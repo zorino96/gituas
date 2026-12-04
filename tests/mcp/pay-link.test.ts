@@ -28,7 +28,7 @@ vi.mock("@/lib/db", () => {
 });
 
 import { productFor } from "@/app/login/product";
-import { confirmNext, mcpPayLink, pickPayWorkspace } from "@/lib/billing/pay-link";
+import { confirmNext, mcpPayLink, pickPayWorkspace, resolvePayWorkspace } from "@/lib/billing/pay-link";
 import { FREE_MCP_ACTIONS_PER_MONTH, MCP_MONTH_METRIC, mcpMonth, monthResetsOn, monthWarning, takeSlots } from "@/lib/mcp/limits";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 
@@ -138,5 +138,33 @@ describe("signed out", () => {
   });
   it("drops unknown keys and non-string values", () => {
     expect(confirmNext({ product: "MCP", plan: ["x"], evil: "1" } as never)).toBe("/app/billing/confirm?product=MCP");
+  });
+});
+
+describe("a named workspace is never swapped for the current one", () => {
+  const mine = { id: "t1", kind: "MERCHANT", role: "OWNER" as const };
+  const other = { id: "t2", kind: "MERCHANT", role: "ADMIN" as const };
+  const viewer = { id: "t3", kind: "MERCHANT", role: "MEMBER" as const };
+  const news = { id: "t4", kind: "NEWS", role: "OWNER" as const };
+  const all = [mine, other, viewer, news];
+
+  it("returns the named workspace when allowed, the current one when nothing is named", () => {
+    expect(resolvePayWorkspace(all, mine, "t2")).toBe(other);
+    expect(resolvePayWorkspace(all, mine, "t1")).toBe(mine);
+    expect(resolvePayWorkspace(all, mine, undefined)).toBe(mine);
+    expect(resolvePayWorkspace(all, mine, "")).toBe(mine);
+  });
+  it("is null for a stranger's workspace, a role that may not pay, a desk, a missing id and a repeated key", () => {
+    for (const w of ["someone-elses", "t3", "t4", ["t2"], ["t1", "t2"], 5]) expect(resolvePayWorkspace(all, mine, w)).toBeNull();
+  });
+});
+
+describe("the words say which plans include Unlimited", () => {
+  it("names the Gituas AI PRO and MAX plans (a shop PRO does not include it) in all three languages", () => {
+    for (const l of ["en", "ckb", "ar"] as const) {
+      const m = mcpWords(l);
+      expect(m.refuse.monthFull(30, "2027-01-01", LINK)).toContain("Gituas AI PRO");
+      expect(m.plan.free(3, 30, "2027-01-01", LINK)).toContain("Gituas AI PRO");
+    }
   });
 });

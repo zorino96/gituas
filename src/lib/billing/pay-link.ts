@@ -40,3 +40,17 @@ export function pickPayWorkspace<W extends { id: string; kind: string; role: Rol
   const w = members.find((m) => m.id === wanted);
   return w && w.kind !== "NEWS" && can(w.role, "configure") ? w : current;
 }
+
+/**
+ * Same rule, for a request that NAMED a workspace: the named workspace, or null when it cannot be honoured (not a member, may not pay
+ * there, a desk, junk, or the key given twice). A named workspace is never swapped for the current one: a person who opens a link for
+ * workspace A with workspace B signed in would otherwise pay for B. The caller shows the same plain "invalid" for every null, so it
+ * does not tell a stranger whether the id exists. Nothing named (undefined or empty) means the current workspace.
+ */
+export function resolvePayWorkspace<W extends { id: string; kind: string; role: Role }>(members: readonly W[], current: W, wanted: unknown): W | null {
+  if (wanted === undefined || wanted === "") return current;
+  if (typeof wanted !== "string") return null;
+  if (wanted === current.id) return current;
+  const w = pickPayWorkspace(members, current, wanted);
+  return w.id === wanted ? w : null;
+}

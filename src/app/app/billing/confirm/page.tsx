@@ -8,7 +8,7 @@ import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 import { formatMoney } from "@/lib/shop/money";
-import { confirmNext, pickPayWorkspace } from "@/lib/billing/pay-link";
+import { confirmNext, resolvePayWorkspace } from "@/lib/billing/pay-link";
 import { listWorkspaces, requireWorkspace } from "../../data";
 import { ConfirmButton } from "./confirm-button";
 
@@ -21,15 +21,16 @@ type Product = (typeof PRODUCTS)[number];
 export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ product?: string; plan?: string; store?: string; ws?: string }> }) {
   const sp = await searchParams;
   // A signed-out visitor signs in and comes back to this same page (the sign-in is the shop's, /app).
-  let ws = await requireWorkspace(confirmNext(sp));
+  const current = await requireWorkspace(confirmNext(sp));
   const lang = await getLang();
-  // A pay link may name the workspace it pays for (ws); it is used only when this person is a member who may pay there, else ignored.
-  if (sp.product !== "SHOP" && typeof sp.ws === "string" && sp.ws && sp.ws !== ws.id) ws = pickPayWorkspace(await listWorkspaces(), ws, sp.ws);
+  // A pay link may name the workspace it pays for (ws); it is used only when this person is a member who may pay there, otherwise the
+  // page says "invalid" (it never quietly pays for the current workspace instead, and says the same for every reason).
+  const named = sp.product === "SHOP" ? current : sp.ws === undefined || sp.ws === current.id ? current : resolvePayWorkspace(await listWorkspaces(), current, sp.ws);
+  const ws = named ?? current;
   const tr = dict(lang);
   const b = tr.billing;
   const c = b.confirm;
   const a = tr.aiPlan;
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{tr.nr.team.roles.notAllowed}</p>;
 
   const back = (
     <p style={{ marginTop: 12 }}>
@@ -42,6 +43,9 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       {back}
     </div>
   );
+
+  if (!named) return bad;
+  if (!can(ws.role, "configure")) return <p className="gm-note warn">{tr.nr.team.roles.notAllowed}</p>;
 
   const product = PRODUCTS.find((p) => p === sp.product);
   const plan = typeof sp.plan === "string" ? sp.plan : "";
