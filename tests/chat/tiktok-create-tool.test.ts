@@ -135,7 +135,9 @@ describe("coming soon for TikTok campaigns", () => {
   it("ends for an allowlisted workspace through its facts, and for everyone with the switch", () => {
     expect(isSoon("tiktok_ads_create", {}, {})).toBe(true);
     expect(isSoon("tiktok_ads_create", {}, { tiktokAdsCreateAllowed: true })).toBe(false);
-    expect(isSoon("tiktok_ads_create", { TIKTOK_ADS_CREATE: "1" }, {})).toBe(false);
+    expect(isSoon("tiktok_ads_create", { TIKTOK_ADS_APP_ID: "app", TIKTOK_ADS_SECRET: "sec", TIKTOK_ADS_CREATE: "1" }, {})).toBe(false);
+    // The switch without the Ads app set up is still "coming soon" (every entry point refuses with "gate" then).
+    expect(isSoon("tiktok_ads_create", { TIKTOK_ADS_CREATE: "1" }, {})).toBe(true);
     expect(activeSoon({}, { tiktokAdsCreateAllowed: true })).not.toContain("tiktok_ads_create");
   });
 });

@@ -19,7 +19,7 @@ import { tiktokAdsCreateAllowed } from "./tiktok-config";
 import { cleanCode, loadIdentities, loadPostOf, pickIdentity, useCode, type LinkedIdentity } from "./tiktok-identity";
 import { ATTEMPTS_PER_DAY, checkBudget, startDailyUsd } from "./tiktok-limits";
 import { loadInterests, loadRegions, matchInterests, matchPlaces } from "./tiktok-targeting";
-import { CREATE_OBJECTIVES, adBody, adgroupBody, campaignBody, schedule, termsHash, type CreateObjective, type TikTokCampaignTerms } from "./tiktok-terms";
+import { CREATE_OBJECTIVES, DEFAULT_ZONE, adBody, adgroupBody, campaignBody, schedule, termsHash, validZone, type CreateObjective, type TikTokCampaignTerms } from "./tiktok-terms";
 
 export type CreateError =
   | "gate"
@@ -43,6 +43,7 @@ export type CreateError =
   | "attempts"
   | "changed"
   | "unsure"
+  | "still_on"
   | ApiErrorKind;
 
 export interface ErrorInfo {
@@ -117,7 +118,8 @@ function formOf(brief: SavedTikTokBrief["brief"], edits: Edits, currency: string
   const inCatalogue = (list: string[] | undefined, items: typeof LOCATIONS) =>
     list ? [...new Set(list.map((l) => itemOf(items, l)?.label).filter((l): l is string => !!l))] : undefined;
   return {
-    daily: typeof edits.daily === "number" && Number.isFinite(edits.daily) ? edits.daily : startDailyUsd(dailyIqd(brief)),
+    // Only a daily the owner left out takes the plan's; a cleared or unreadable one (NaN) goes on to checkBudget and is refused.
+    daily: edits.daily === undefined ? startDailyUsd(dailyIqd(brief)) : edits.daily,
     days: typeof edits.days === "number" ? edits.days : brief.days,
     places: inCatalogue(edits.places, LOCATIONS) ?? brief.locations,
     ages: inCatalogue(edits.ages, AGE_BANDS) ?? brief.ageBands,
@@ -143,6 +145,8 @@ async function itemIdOf(tenantId: string, source: SavedTikTokBrief["source"]): P
 interface AdvertiserInfo {
   currency: string;
   timezone: string;
+  /** The account's time zone as an IANA name this runtime knows, or null. */
+  zone: string | null;
   status: string;
   name: string;
 }
@@ -157,7 +161,17 @@ async function advertiserInfo(cred: AdsCred, timeoutMs: number): Promise<ApiResu
   if (!r.ok) return r;
   const a = Array.isArray(r.data.list) ? r.data.list[0] : undefined;
   if (!a) return { ok: true, data: null };
-  return { ok: true, data: { currency: String(a.currency ?? "").toUpperCase(), timezone: String(a.display_timezone ?? a.timezone ?? ""), status: String(a.status ?? ""), name: String(a.name ?? cred.name) } };
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  return {
+    ok: true,
+    data: {
+      currency: text(a.currency).trim().toUpperCase(),
+      timezone: text(a.display_timezone) || text(a.timezone),
+      zone: validZone(text(a.display_timezone)) ?? validZone(text(a.timezone)),
+      status: text(a.status).trim(),
+      name: text(a.name) || cred.name,
+    },
+  };
 }
 
 /**
@@ -194,9 +208,11 @@ export async function prepareTikTokCampaign(i: { tenantId: string; briefKey: str
 
   if (!info.ok) return apiFail(info);
   if (!info.data) return { ok: false, error: "account_inactive" };
-  const currency = info.data.currency || "USD";
+  // Never assume: an answer without the currency or the status is refused (a bare number would be sent in an unknown currency).
+  const currency = info.data.currency;
+  if (!currency) return { ok: false, error: "currency", form };
   const withCur = { ...form, currency };
-  if (info.data.status && info.data.status !== "STATUS_ENABLE") return { ok: false, error: "account_inactive", form: withCur };
+  if (info.data.status !== "STATUS_ENABLE") return { ok: false, error: "account_inactive", form: withCur };
   const budget = checkBudget({ currency, daily: form.daily, days: form.days });
   if (!budget.ok) return { ok: false, error: budget.error, info: { min: budget.min, max: budget.max, currency }, form: withCur };
 
@@ -209,7 +225,8 @@ export async function prepareTikTokCampaign(i: { tenantId: string; briefKey: str
   if (!interests.ok) return { ...apiFail(interests), form: withCur } as PrepareResult;
   const likes = matchInterests(interests.data, brief.interests);
 
-  const sched = schedule(i.now ?? Date.now(), budget.days);
+  const zone = info.data.zone ?? DEFAULT_ZONE;
+  const sched = schedule(i.now ?? Date.now(), budget.days, zone);
   let identity: TikTokCampaignTerms["identity"];
   let post: TikTokCampaignTerms["post"];
   let item: string;
@@ -249,6 +266,7 @@ export async function prepareTikTokCampaign(i: { tenantId: string; briefKey: str
     advertiserName: info.data.name || cred.name,
     currency,
     timezone: info.data.timezone,
+    zone,
     briefKey: i.briefKey,
     objective,
     objectiveLabel: objectiveItem!.label,
@@ -293,7 +311,7 @@ type Row = {
   createdAt: Date;
 };
 
-const ERROR_KINDS: readonly string[] = ["token", "permission", "budget", "targeting", "identity", "rate", "server", "other", "unsure"];
+const ERROR_KINDS: readonly string[] = ["token", "permission", "budget", "targeting", "identity", "rate", "server", "other", "unsure", "still_on"];
 
 export function viewOf(r: Row, now = Date.now()): CampaignView {
   const snap = (r.snapshot ?? {}) as { terms?: Partial<TikTokCampaignTerms> };
@@ -368,20 +386,26 @@ async function audit(tenantId: string, action: string, reasoning: string, metada
   }
 }
 
-/** Every level must still be paused. Anything switched on (never expected) is switched off at the campaign at once. */
-async function readBack(cred: AdsCred, ids: { campaign: string; adgroup: string; ad: string | null }): Promise<{ forcedOff: boolean }> {
-  const statusOf = (r: ApiResult<{ list?: { operation_status?: string }[] }>) => (r.ok && Array.isArray(r.data.list) ? r.data.list.map((x) => x.operation_status ?? "") : []);
-  const [c, g, a] = await Promise.all([
-    ttGet<{ list?: { operation_status?: string }[] }>(cred.token, "campaign/get/", { advertiser_id: cred.advertiserId, filtering: { campaign_ids: [ids.campaign] } }, CREATE_TIMEOUT_MS),
-    ttGet<{ list?: { operation_status?: string }[] }>(cred.token, "adgroup/get/", { advertiser_id: cred.advertiserId, filtering: { adgroup_ids: [ids.adgroup] } }, CREATE_TIMEOUT_MS),
-    ids.ad
-      ? ttGet<{ list?: { operation_status?: string }[] }>(cred.token, "ad/get/", { advertiser_id: cred.advertiserId, filtering: { ad_ids: [ids.ad] } }, CREATE_TIMEOUT_MS)
-      : Promise.resolve({ ok: true as const, data: { list: [] } }),
+type ReadBack = { forcedOff: boolean; stillOn: boolean; unverified: boolean };
+
+/**
+ * Every level must still be paused. Anything switched on (never expected) is switched off at the campaign at once: `forcedOff` when
+ * TikTok took the switch-off, `stillOn` when it did not (the owner must pause it in Ads Manager). `unverified`: a read did not answer.
+ */
+async function readBack(cred: AdsCred, ids: { campaign: string; adgroup: string; ad: string }): Promise<ReadBack> {
+  type Listed = { list?: { operation_status?: string }[] };
+  const read = (path: string, filtering: Record<string, string[]>) => ttGet<Listed>(cred.token, path, { advertiser_id: cred.advertiserId, filtering }, CREATE_TIMEOUT_MS);
+  const reads = await Promise.all([
+    read("campaign/get/", { campaign_ids: [ids.campaign] }),
+    read("adgroup/get/", { adgroup_ids: [ids.adgroup] }),
+    read("ad/get/", { ad_ids: [ids.ad] }),
   ]);
-  const on = [...statusOf(c), ...statusOf(g), ...statusOf(a)].some((s) => s === "ENABLE");
-  if (!on) return { forcedOff: false };
-  await ttPost(cred.token, "campaign/status/update/", { advertiser_id: cred.advertiserId, campaign_ids: [ids.campaign], operation_status: "DISABLE" }, CREATE_TIMEOUT_MS);
-  return { forcedOff: true };
+  const lists = reads.map((r) => (r.ok && Array.isArray(r.data.list) && r.data.list.length ? r.data.list : null));
+  const unverified = lists.some((l) => l === null);
+  const on = lists.some((l) => (l ?? []).some((x) => x.operation_status === "ENABLE"));
+  if (!on) return { forcedOff: false, stillOn: false, unverified };
+  const off = await ttPost(cred.token, "campaign/status/update/", { advertiser_id: cred.advertiserId, campaign_ids: [ids.campaign], operation_status: "DISABLE" }, CREATE_TIMEOUT_MS);
+  return off.ok ? { forcedOff: true, stillOn: false, unverified } : { forcedOff: false, stillOn: true, unverified };
 }
 
 /**
@@ -393,7 +417,10 @@ export async function createTikTokCampaign(i: { tenantId: string; userId: string
   if (!tiktokAdsCreateAllowed(i.tenantId)) return { ok: false, error: "gate" };
   const key = i.idemKey.slice(0, 200);
   const before = await db.tikTokAdCampaign.findUnique({ where: { tenantId_idemKey: { tenantId: i.tenantId, idemKey: key } }, select: SELECT });
-  if (before) return replayOf(before);
+  // A FAILED attempt left nothing at TikTok: the same key (the chat's same terms in the same thread) starts a fresh attempt instead of
+  // replaying a passing failure (rate, server, a token since reconnected) for the rest of the day. The old row keeps counting.
+  if (before && before.status === "FAILED") await db.tikTokAdCampaign.update({ where: { id: before.id }, data: { idemKey: `retired:${before.id}` } });
+  else if (before) return replayOf(before);
 
   const since = new Date(`${baghdadDay(i.now ?? Date.now())}T00:00:00+03:00`);
   const today = await db.tikTokAdCampaign.count({ where: { tenantId: i.tenantId, createdAt: { gte: since } } });
@@ -406,26 +433,33 @@ export async function createTikTokCampaign(i: { tenantId: string; userId: string
   const cred = await loadAdsCred(i.tenantId);
   if (!cred || cred.advertiserId !== t.advertiserId) return { ok: false, error: "changed", fresh: prep };
 
-  let row: Row;
+  let row: Row | null;
   try {
-    row = await db.tikTokAdCampaign.create({
-      data: {
-        tenantId: i.tenantId,
-        idemKey: key,
-        advertiserId: t.advertiserId,
-        briefKey: t.briefKey.slice(0, 200),
-        status: "PENDING",
-        objective: t.objective,
-        currency: t.currency,
-        dailyMinor: t.dailyMinor,
-        days: t.days,
-        totalMinor: t.totalMinor,
-        identityType: t.identity.type,
-        itemId: t.itemId,
-        snapshot: { terms: t, termsHash: prep.hash } as object,
-        createdBy: i.userId,
-      },
-      select: SELECT,
+    // The day's cap, atomically: a per-workspace lock serialises the count and the insert, so creates running at once (two tabs, the
+    // page and the chat) cannot all pass the count above.
+    row = await db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`tiktok-create:${i.tenantId}`}))`;
+      const n = await tx.tikTokAdCampaign.count({ where: { tenantId: i.tenantId, createdAt: { gte: since } } });
+      if (n >= ATTEMPTS_PER_DAY) return null;
+      return tx.tikTokAdCampaign.create({
+        data: {
+          tenantId: i.tenantId,
+          idemKey: key,
+          advertiserId: t.advertiserId,
+          briefKey: t.briefKey.slice(0, 200),
+          status: "PENDING",
+          objective: t.objective,
+          currency: t.currency,
+          dailyMinor: t.dailyMinor,
+          days: t.days,
+          totalMinor: t.totalMinor,
+          identityType: t.identity.type,
+          itemId: t.itemId,
+          snapshot: { terms: t, termsHash: prep.hash } as object,
+          createdBy: i.userId,
+        },
+        select: SELECT,
+      });
     });
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") {
@@ -434,11 +468,13 @@ export async function createTikTokCampaign(i: { tenantId: string; userId: string
     }
     throw e;
   }
+  if (!row) return { ok: false, error: "attempts", info: { max: ATTEMPTS_PER_DAY } };
+  const rowId = row.id;
 
-  const meta = { rowId: row.id, advertiserId: t.advertiserId, currency: t.currency, dailyMinor: t.dailyMinor, days: t.days, totalMinor: t.totalMinor, objective: t.objective, identityType: t.identity.type };
+  const meta = { rowId, advertiserId: t.advertiserId, currency: t.currency, dailyMinor: t.dailyMinor, days: t.days, totalMinor: t.totalMinor, objective: t.objective, identityType: t.identity.type };
   const finish = async (status: CampaignStatus, data: { campaign?: string | null; adgroup?: string | null; ad?: string | null; error?: string | null }) => {
     const done = await db.tikTokAdCampaign.update({
-      where: { id: row.id },
+      where: { id: rowId },
       data: { status, tiktokCampaignId: data.campaign ?? null, tiktokAdgroupId: data.adgroup ?? null, tiktokAdId: data.ad ?? null, error: data.error ?? null },
       select: SELECT,
     });
@@ -446,7 +482,7 @@ export async function createTikTokCampaign(i: { tenantId: string; userId: string
   };
 
   // a. Campaign.
-  const c = await step(() => ttPost<unknown>(cred.token, "campaign/create/", campaignBody(t, reqId(row.id, "campaign")), CREATE_TIMEOUT_MS));
+  const c = await step(() => ttPost<unknown>(cred.token, "campaign/create/", campaignBody(t, reqId(rowId, "campaign")), CREATE_TIMEOUT_MS));
   if (!c.ok) {
     const status: CampaignStatus = c.unsure ? "PARTIAL" : "FAILED";
     const kind: CreateError = c.unsure ? "unsure" : c.kind;
@@ -460,14 +496,15 @@ export async function createTikTokCampaign(i: { tenantId: string; userId: string
     await audit(i.tenantId, "ads.tiktok_campaign_partial", "TikTok answered without a campaign id.", { ...meta, step: "campaign" });
     return { ok: false, error: "unsure", row: v };
   }
-  await db.tikTokAdCampaign.update({ where: { id: row.id }, data: { tiktokCampaignId: campaignId } });
+  await db.tikTokAdCampaign.update({ where: { id: rowId }, data: { tiktokCampaignId: campaignId } });
 
   // A later step failed: delete the empty paused campaign (it takes its children with it). If even that fails it is PARTIAL: it
   // stays paused in Ads Manager and cannot spend.
   const cleanUp = async (stepName: string, r: { kind: ApiErrorKind; message: string; code: number; unsure?: boolean }, ids: { adgroup?: string | null }) => {
     const del = await ttPost(cred.token, "campaign/status/update/", { advertiser_id: t.advertiserId, campaign_ids: [campaignId], operation_status: "DELETE" }, CREATE_TIMEOUT_MS);
+    // Deleting the campaign takes whatever an unsure step may have made with it, so the delete alone decides FAILED or PARTIAL.
     const kind: CreateError = r.unsure ? "unsure" : r.kind;
-    const deleted = del.ok && !r.unsure;
+    const deleted = del.ok;
     const v = await finish(deleted ? "FAILED" : "PARTIAL", { campaign: campaignId, adgroup: ids.adgroup ?? null, error: failText(kind, r.message) });
     await audit(i.tenantId, deleted ? "ads.tiktok_campaign_failed" : "ads.tiktok_campaign_partial", deleted ? `TikTok ${stepName} failed (${kind}); the empty campaign was deleted.` : `TikTok ${stepName} failed (${kind}); a paused campaign is left in Ads Manager.`, {
       ...meta,
@@ -480,26 +517,33 @@ export async function createTikTokCampaign(i: { tenantId: string; userId: string
   };
 
   // b. Ad group.
-  const g = await step(() => ttPost<unknown>(cred.token, "adgroup/create/", adgroupBody(t, campaignId, reqId(row.id, "adgroup")), CREATE_TIMEOUT_MS));
+  const g = await step(() => ttPost<unknown>(cred.token, "adgroup/create/", adgroupBody(t, campaignId, reqId(rowId, "adgroup")), CREATE_TIMEOUT_MS));
   if (!g.ok) return cleanUp("adgroup", g, {});
   const adgroupId = idOf(g.data, "adgroup_id");
   if (!adgroupId) return cleanUp("adgroup", { kind: "server", code: 0, message: "adgroup/create returned no adgroup_id", unsure: true }, {});
-  await db.tikTokAdCampaign.update({ where: { id: row.id }, data: { tiktokAdgroupId: adgroupId } });
+  await db.tikTokAdCampaign.update({ where: { id: rowId }, data: { tiktokAdgroupId: adgroupId } });
 
   // c. Ad (no request_id in ad/create's spec: it is sent once).
   const a = await ttPost<unknown>(cred.token, "ad/create/", adBody(t, adgroupId), CREATE_TIMEOUT_MS);
   if (!a.ok) return cleanUp("ad", a, { adgroup: adgroupId });
   const adId = idOf(a.data, "ad_id");
+  if (!adId) return cleanUp("ad", { kind: "server", code: 0, message: "ad/create returned no ad_id", unsure: true }, { adgroup: adgroupId });
 
   // d. Read back: everything must be paused.
-  let forcedOff = false;
+  let back: ReadBack = { forcedOff: false, stillOn: false, unverified: true };
   try {
-    forcedOff = (await readBack(cred, { campaign: campaignId, adgroup: adgroupId, ad: adId })).forcedOff;
+    back = await readBack(cred, { campaign: campaignId, adgroup: adgroupId, ad: adId });
   } catch {
-    /* the reads are a safety net; everything was created DISABLE */
+    /* the reads are a safety net; everything was created DISABLE. Recorded as unverified. */
   }
-  const v = await finish("CREATED", { campaign: campaignId, adgroup: adgroupId, ad: adId });
-  await audit(i.tenantId, "ads.tiktok_campaign_created", `Created a paused TikTok campaign (${t.objective}, ${t.days} days).`, { ...meta, campaignId, adgroupId, adId });
-  if (forcedOff) await audit(i.tenantId, "ads.tiktok_campaign_forced_off", "A level read back as switched on; the campaign was switched off at once.", { ...meta, campaignId });
-  return { ok: true, row: v, replay: false, ...(forcedOff ? { forcedOff: true } : {}) };
+  const ids = { campaign: campaignId, adgroup: adgroupId, ad: adId };
+  if (back.stillOn) {
+    const v = await finish("PARTIAL", { ...ids, error: failText("still_on", "a level read back as switched on and the switch-off failed") });
+    await audit(i.tenantId, "ads.tiktok_campaign_still_on", "A level read back as switched on and switching it off failed; the owner must pause it in Ads Manager.", { ...meta, campaignId, adgroupId, adId, readBack: back.unverified ? "unverified" : "checked" });
+    return { ok: false, error: "still_on", row: v };
+  }
+  const v = await finish("CREATED", ids);
+  await audit(i.tenantId, "ads.tiktok_campaign_created", `Created a paused TikTok campaign (${t.objective}, ${t.days} days).`, { ...meta, campaignId, adgroupId, adId, readBack: back.unverified ? "unverified" : "checked" });
+  if (back.forcedOff) await audit(i.tenantId, "ads.tiktok_campaign_forced_off", "A level read back as switched on; the campaign was switched off at once.", { ...meta, campaignId });
+  return { ok: true, row: v, replay: false, ...(back.forcedOff ? { forcedOff: true } : {}) };
 }

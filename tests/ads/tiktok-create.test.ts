@@ -14,8 +14,9 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => {
   const pick = (where: { tenantId_idemKey: { tenantId: string; idemKey: string } }) =>
     m.rows.find((r) => r.tenantId === where.tenantId_idemKey.tenantId && r.idemKey === where.tenantId_idemKey.idemKey) ?? null;
-  return {
-    db: {
+  const db: Record<string, unknown> = {
+      $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(db)),
+      $executeRaw: vi.fn(async () => 1),
       oAuthCredential: {
         findFirst: vi.fn(async ({ where }: { where: { provider: string } }) =>
           where.provider === "TIKTOK_ADS" ? { providerAccountId: "7001", providerAccountName: "Shop Ads", tokenEncrypted: "enc" } : { providerAccountName: "myshop" },
@@ -39,8 +40,8 @@ vi.mock("@/lib/db", () => {
         findMany: vi.fn(async () => m.rows),
       },
       auditLog: { create: vi.fn(async ({ data }: { data: { action: string; metadata: unknown } }) => m.audits.push({ action: data.action, metadata: data.metadata })) },
-    },
   };
+  return { db };
 });
 vi.mock("@/lib/vault", () => ({ vaultDecrypt: () => TOKEN }));
 vi.mock("@/lib/boost/cache", () => ({
@@ -248,6 +249,70 @@ describe("TikTok campaign create (stage 2)", () => {
     expect(r.ok ? null : r.fresh?.terms.places).toEqual([{ label: "Erbil", id: "1001" }]);
     expect(creates()).toHaveLength(0);
     expect(m.rows).toHaveLength(0);
+  });
+
+  it("refuses an ad account whose currency or status TikTok left out, instead of assuming USD", async () => {
+    answers["advertiser/info/"] = ok({ list: [{ status: "STATUS_ENABLE", name: "x" }] });
+    expect(await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", edits: { daily: 25 }, now: NOW })).toMatchObject({ ok: false, error: "currency" });
+    answers["advertiser/info/"] = ok({ list: [{ currency: "USD", name: "x" }] });
+    expect(await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", edits: { daily: 25 }, now: NOW })).toMatchObject({ ok: false, error: "account_inactive" });
+    expect(creates()).toHaveLength(0);
+  });
+
+  it("refuses a cleared daily budget instead of putting the plan's back", async () => {
+    expect(await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", edits: { daily: Number.NaN }, now: NOW })).toMatchObject({ ok: false, error: "invalid" });
+  });
+
+  it("counts the dates in the ad account's own time zone", async () => {
+    answers["advertiser/info/"] = ok({ list: [{ currency: "USD", timezone: "Etc/GMT", display_timezone: "Asia/Dubai", status: "STATUS_ENABLE", name: "x" }] });
+    const p = await prep();
+    expect(p.terms).toMatchObject({ zone: "Asia/Dubai", startUtc: "2026-12-04 20:00:00", endUtc: "2026-12-11 20:00:00", startDay: "2026-12-05", endDay: "2026-12-11" });
+  });
+
+  it("deletes the campaign (FAILED) when an unsure ad group step is followed by a good delete", async () => {
+    answers["adgroup/create/"] = ["timeout", "timeout"];
+    const p = await prep();
+    expect(await create(p.hash)).toMatchObject({ ok: false, error: "unsure", row: { status: "FAILED", campaignId: "c1" } });
+    expect(m.audits.map((a) => a.action)).toEqual(["ads.tiktok_campaign_failed"]);
+  });
+
+  it("treats an ad answer without an ad id as a failed ad step, never CREATED", async () => {
+    answers["ad/create/"] = ok({ ad_ids: [] });
+    const p = await prep();
+    expect(await create(p.hash)).toMatchObject({ ok: false, row: { status: "FAILED", campaignId: "c1" } });
+    expect(calls.some((c) => c.path === "campaign/status/update/" && c.body?.operation_status === "DELETE")).toBe(true);
+  });
+
+  it("marks the row PARTIAL (still on) when switching a read-back level off fails", async () => {
+    answers["ad/get/"] = ok({ list: [{ operation_status: "ENABLE" }] });
+    answers["campaign/status/update/"] = { code: 50000, message: "System error" };
+    const p = await prep();
+    expect(await create(p.hash)).toMatchObject({ ok: false, error: "still_on", row: { status: "PARTIAL", campaignId: "c1", adId: "a1" } });
+    expect(m.audits.map((a) => a.action)).toEqual(["ads.tiktok_campaign_still_on"]);
+  });
+
+  it("records a read-back that could not run as unverified", async () => {
+    answers["campaign/get/"] = { code: 50000, message: "System error" };
+    const p = await prep();
+    expect(await create(p.hash)).toMatchObject({ ok: true, row: { status: "CREATED" } });
+    expect(m.audits[0]).toMatchObject({ action: "ads.tiktok_campaign_created", metadata: { readBack: "unverified" } });
+  });
+
+  it("starts a fresh attempt for a key whose earlier attempt FAILED, and still replays a CREATED one", async () => {
+    answers["campaign/create/"] = [{ code: 40100, message: "Too many requests" }, ok({ campaign_id: "c1" })];
+    const p = await prep();
+    expect(await create(p.hash, { idemKey: "chat:k" })).toMatchObject({ ok: false, row: { status: "FAILED" } });
+    expect(await create(p.hash, { idemKey: "chat:k" })).toMatchObject({ ok: true, replay: false, row: { status: "CREATED" } });
+    expect(await create(p.hash, { idemKey: "chat:k" })).toMatchObject({ ok: true, replay: true });
+    expect(m.rows.map((r) => r.idemKey)).toEqual(["retired:row1", "chat:k"]);
+  });
+
+  it("checks the day's cap again inside the locked insert", async () => {
+    vi.mocked(db.tikTokAdCampaign.count).mockResolvedValueOnce(4).mockResolvedValueOnce(5);
+    const p = await prep();
+    expect(await create(p.hash)).toMatchObject({ ok: false, error: "attempts", info: { max: 5 } });
+    expect(m.rows).toHaveLength(0);
+    expect(creates()).toHaveLength(0);
   });
 
   it("refuses the sixth attempt of the day", async () => {

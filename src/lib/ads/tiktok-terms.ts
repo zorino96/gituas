@@ -5,6 +5,9 @@
 import { createHash } from "node:crypto";
 
 import { fromMinor } from "./minor";
+import { DEFAULT_ZONE, validZone, zoneOffsetMs } from "./tiktok-zone";
+
+export { DEFAULT_ZONE, validZone, zoneOffsetMs };
 
 /** The goals Gituas creates. TRAFFIC needs a landing page (shops sell by message), so it is not offered. */
 export const CREATE_OBJECTIVES = ["REACH", "VIDEO_VIEWS", "ENGAGEMENT"] as const;
@@ -17,8 +20,10 @@ export interface TikTokCampaignTerms {
   advertiserName: string;
   /** The ad account's own currency (only USD for now). */
   currency: string;
-  /** The ad account's time zone, as TikTok reports it (shown only). */
+  /** The ad account's time zone, as TikTok reports it (shown). */
   timezone: string;
+  /** The time zone the dates are counted in (the ad account's, else Baghdad). Missing: Baghdad. */
+  zone?: string;
   briefKey: string;
   objective: CreateObjective;
   /** The catalogue label of the goal ("Video views"). */
@@ -31,7 +36,7 @@ export interface TikTokCampaignTerms {
   /** "YYYY-MM-DD HH:MM:SS" in UTC, as the API takes it. */
   startUtc: string;
   endUtc: string;
-  /** The same dates as the owner reads them (Baghdad), YYYY-MM-DD. */
+  /** The same dates as the owner reads them (in `zone`), YYYY-MM-DD. */
   startDay: string;
   endDay: string;
   places: { label: string; id: string }[];
@@ -77,25 +82,36 @@ export function termsHash(t: TikTokCampaignTerms): string {
   return createHash("sha256").update(JSON.stringify(core)).digest("hex");
 }
 
-const BAGHDAD_MS = 3 * 3_600_000;
 const DAY_MS = 86_400_000;
 const utc = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
 
+const dayIn = (ms: number, zone: string) => new Date(ms + zoneOffsetMs(zone, ms)).toISOString().slice(0, 10);
+const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+/** The UTC instant of midnight starting `day` (YYYY-MM-DD) in `zone`. */
+function midnightUtc(day: string, zone: string): number {
+  const asUtc = Date.parse(`${day}T00:00:00Z`);
+  const first = asUtc - zoneOffsetMs(zone, asUtc);
+  return asUtc - zoneOffsetMs(zone, first);
+}
+
 /**
- * Start: the next midnight in Baghdad at least one hour from now; end: `days` later. Sent in UTC ("YYYY-MM-DD HH:MM:SS", the API
- * takes UTC+0, VERIFY). A switched-on campaign still ends on the end date, so the total is a hard ceiling.
+ * Start: the next midnight at least one hour from now; end: `days` midnights later. Both midnights are in the AD ACCOUNT's time zone
+ * (`zone`), because TikTok counts a lifetime budget's days there: a window from Baghdad midnight on an account in another zone touches
+ * days + 1 of its calendar days, and the minimum (20 x days touched) would then be above the 20 x days budget. Sent in UTC
+ * ("YYYY-MM-DD HH:MM:SS", the API takes UTC+0, VERIFY). A switched-on campaign still ends on the end date, so the total is a hard
+ * ceiling. An unknown zone falls back to Baghdad.
  */
-export function schedule(now: number, days: number): { startUtc: string; endUtc: string; startDay: string; endDay: string } {
-  const localSoon = now + 3_600_000 + BAGHDAD_MS;
-  const localStart = Math.ceil(localSoon / DAY_MS) * DAY_MS;
-  const start = localStart - BAGHDAD_MS;
-  const end = start + days * DAY_MS;
+export function schedule(now: number, days: number, zone: string = DEFAULT_ZONE): { startUtc: string; endUtc: string; startDay: string; endDay: string } {
+  const z = validZone(zone) ?? DEFAULT_ZONE;
+  const soon = now + 3_600_000;
+  const today = dayIn(soon, z);
+  const startDay = midnightUtc(today, z) >= soon ? today : addDays(today, 1);
   return {
-    startUtc: utc(start),
-    endUtc: utc(end),
-    startDay: new Date(localStart).toISOString().slice(0, 10),
-    // The last day the ads run, in Baghdad: the end is midnight, so the day before it.
-    endDay: new Date(localStart + days * DAY_MS - 1).toISOString().slice(0, 10),
+    startUtc: utc(midnightUtc(startDay, z)),
+    endUtc: utc(midnightUtc(addDays(startDay, days), z)),
+    startDay,
+    // The last day the ads run, in the account's zone: the end is midnight, so the day before it.
+    endDay: addDays(startDay, days - 1),
   };
 }
 

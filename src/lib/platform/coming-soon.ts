@@ -5,6 +5,7 @@
 // never silence. Every status is computed from the environment (and, for Facebook Page statistics, the connected Page's own scopes),
 // so an entry disappears by itself the day the permission is approved and its switch is set. Pure: no database, no network.
 
+import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
 import type { Lang } from "@/lib/i18n/lang";
 
 export const SOON_IDS = ["facebook_insights", "youtube_public", "tiktok_ads_create", "meta_ads", "tiktok_schedule", "tiktok_connect"] as const;
@@ -55,8 +56,9 @@ export function isSoon(id: SoonId, env: Env = process.env, facts: SoonFacts = {}
     case "facebook_insights":
       return !on(env, "INSIGHTS_FOR_ALL") && !facts.facebookReadInsights;
     case "tiktok_ads_create":
-      // On for everyone with TIKTOK_ADS_CREATE=1; a workspace on TIKTOK_ADS_CREATE_TENANTS has it already.
-      return !on(env, "TIKTOK_ADS_CREATE") && !facts.tiktokAdsCreateAllowed;
+      // On for everyone with TIKTOK_ADS_CREATE=1 once the Ads app is set up (the same rule as tiktokAdsCreateAllowed); a workspace on
+      // TIKTOK_ADS_CREATE_TENANTS has it already.
+      return !((on(env, "TIKTOK_ADS_CREATE") && tiktokAdsConfigured(env)) || facts.tiktokAdsCreateAllowed);
     case "tiktok_connect":
       // Only while the sandbox app takes new connections; a workspace on the sandbox list can still connect.
       return on(env, "TIKTOK_SANDBOX") && !facts.tiktokSandboxAllowed;

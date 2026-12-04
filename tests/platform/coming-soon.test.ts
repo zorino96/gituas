@@ -26,7 +26,7 @@ describe("coming soon: statuses are computed from env and scopes", () => {
     for (const [id, key] of [["tiktok_ads_create", "TIKTOK_ADS_CREATE"], ["meta_ads", "META_ADS_ADVANCED"], ["tiktok_schedule", "TIKTOK_SCHEDULING"]] as const) {
       expect(SOON_SWITCH[id]).toBe(key);
       expect(isSoon(id, {}), id).toBe(true);
-      expect(isSoon(id, { [key]: "1" }), id).toBe(false);
+      expect(isSoon(id, { TIKTOK_ADS_APP_ID: "app", TIKTOK_ADS_SECRET: "sec", [key]: "1" }), id).toBe(false);
       expect(isSoon(id, { [key]: "" }), id).toBe(true);
     }
   });
@@ -39,7 +39,7 @@ describe("coming soon: statuses are computed from env and scopes", () => {
   });
 
   it("everything approved: nothing is listed, the rule is empty and no note is written", () => {
-    const all = { INSIGHTS_FOR_ALL: "1", YOUTUBE_PUBLIC: "1", TIKTOK_ADS_CREATE: "1", META_ADS_ADVANCED: "1", TIKTOK_SCHEDULING: "1" };
+    const all = { INSIGHTS_FOR_ALL: "1", YOUTUBE_PUBLIC: "1", TIKTOK_ADS_APP_ID: "app", TIKTOK_ADS_SECRET: "sec", TIKTOK_ADS_CREATE: "1", META_ADS_ADVANCED: "1", TIKTOK_SCHEDULING: "1" };
     expect(activeSoon(all)).toEqual([]);
     expect(soonRule(all)).toBe("");
     expect(soonNote("tiktok_schedule", "en", all)).toBe("");

@@ -112,7 +112,13 @@ export function TikTokCreate({ briefKey, advertiserId, onCreated }: { briefKey: 
       <div className="gm-card" style={{ marginTop: 10 }} role="status">
         <p style={{ margin: "0 0 6px", fontWeight: 700 }} dir="auto">{done.ok ? c.resultTitle : c.confirmTitle}</p>
         <p dir="auto" style={{ margin: "0 0 8px", overflowWrap: "anywhere" }} className={done.ok ? undefined : "gm-err"}>{done.text}</p>
-        <a className="gm-btn small" href={adsManagerUrl(advertiserId)} target="_blank" rel="noopener noreferrer">{c.openManager}</a>
+        <div className="gm-row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <a className="gm-btn small" href={adsManagerUrl(advertiserId)} target="_blank" rel="noopener noreferrer">{c.openManager}</a>
+          {!done.ok && (
+            // Back to the form: the next Review gets a new nonce, so a retry is a new attempt (never a replay of this one).
+            <button type="button" className="gm-btn small quiet" onClick={() => { setPrepared(null); setDone(null); setError(null); setStep("edit"); }}>{c.back}</button>
+          )}
+        </div>
       </div>
     );
   }

@@ -1,11 +1,12 @@
 // A TikTok campaign's terms, results and errors as the person reads them, in their language: shared by the Boost page's confirm
-// screen and the chat's card, so both show exactly the same lines. Pure (types only from tiktok-create.ts).
+// screen and the chat's card, so both show exactly the same lines. Pure (types only from tiktok-create.ts and tiktok-terms.ts).
 
 import type { Lang } from "@/lib/i18n/lang";
 import { shownName, tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { formatMoney } from "@/lib/shop/money";
 import type { CampaignView, CreateError, ErrorInfo } from "./tiktok-create";
 import type { TikTokCampaignTerms } from "./tiktok-terms";
+import { DEFAULT_ZONE, validZone, zoneOffsetMs } from "./tiktok-zone";
 
 const money = (major: number | undefined, currency: string | undefined, lang: Lang) =>
   formatMoney(Math.round((major ?? 0) * 100), (currency || "USD").toUpperCase(), lang);
@@ -43,13 +44,17 @@ export function termsLines(t: TikTokCampaignTerms, lang: Lang): { label: string;
     shownName(w.names.gender, t.gender, lang),
     ...(t.interests.length ? [t.interests.map((i) => i.label).join(sep)] : []),
   ].join(" · ");
-  const dropped = [...t.droppedPlaces, ...t.droppedInterests];
+  const dropped = [...t.droppedPlaces.map((p) => shownName(w.names.location, p, lang)), ...t.droppedInterests];
+  // Dates in Baghdad time read as before; an ad account in another zone names its zone (TikTok counts the days there).
+  const zone = validZone(t.zone) ?? DEFAULT_ZONE;
+  const startMs = Date.parse(`${t.startUtc.replace(" ", "T")}Z`);
+  const baghdad = zone === DEFAULT_ZONE || (Number.isFinite(startMs) && zoneOffsetMs(zone, startMs) === zoneOffsetMs(DEFAULT_ZONE, startMs));
   return [
     { label: c.adAccount, value: `${t.advertiserName} (${t.currency})` },
     { label: c.goal, value: shownName(w.names.objective, t.objectiveLabel, lang) },
     { label: c.budgetLabel, value: c.budgetLine(daily, t.days) },
     { label: c.most, value: formatMoney(t.totalMinor, t.currency, lang) },
-    { label: c.dates, value: c.datesLine(t.startDay, t.endDay) },
+    { label: c.dates, value: c.datesLine(t.startDay, t.endDay, baghdad ? undefined : t.timezone || zone) },
     { label: c.who, value: who },
     ...(dropped.length ? [{ label: c.notAvailable, value: dropped.join(sep) }] : []),
     { label: c.post, value: `${t.post.caption || c.noCaption} (${t.via === "code" ? c.postCode : c.postLinked}: ${t.identity.name})` },
@@ -62,6 +67,8 @@ export function resultText(lang: Lang, row: CampaignView, error?: CreateError | 
   const c = tiktokAdsWords(lang).create;
   if (row.status === "CREATED") return `${c.resultTitle} ${c.idsLine(row.campaignId ?? "-", row.adgroupId ?? "-", row.adId ?? "-")}. ${c.switchOn}`;
   const why = createErrorText(lang, error ?? row.error ?? "server", info);
-  if (row.status === "PARTIAL") return row.campaignId && (error ?? row.error) !== "unsure" ? `${why} ${c.partial(row.campaignId)}` : c.errors.unsure;
+  const kind = error ?? row.error;
+  if (row.status === "PARTIAL" && kind === "still_on") return row.campaignId ? `${why} (${row.campaignId})` : why;
+  if (row.status === "PARTIAL") return row.campaignId && kind !== "unsure" ? `${why} ${c.partial(row.campaignId)}` : c.errors.unsure;
   return why;
 }

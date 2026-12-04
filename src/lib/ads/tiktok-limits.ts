@@ -1,7 +1,8 @@
 // The money limits of a TikTok campaign Gituas creates (stage 2). Pure: no network, no database.
 //
 // TikTok's own minimums (help centre "budget", VERIFY on the sandbox): an ad group needs more than 20 USD a day, and a lifetime
-// budget of at least days x 20 USD. Gituas adds a maximum per day (TIKTOK_ADS_MAX_DAILY, default 50) so a typo (500 for 50) is
+// budget of at least days x 20 USD. VERIFY on the sandbox that exactly 20.00 a day (lifetime 20 x days) is accepted: the help centre
+// says "exceed"; if TikTok refuses the boundary, raise MIN_DAILY.USD to 21. Gituas adds a maximum per day (TIKTOK_ADS_MAX_DAILY, default 50) so a typo (500 for 50) is
 // refused, and it can never be raised above HARD_MAX_DAILY in code. Only USD ad accounts are supported for now (Iraq accounts bill in
 // USD); another currency means adding its row to MIN_DAILY.
 

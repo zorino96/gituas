@@ -4,6 +4,7 @@ import { checkBudget, maxDaily, startDailyUsd, HARD_MAX_DAILY } from "@/lib/ads/
 import { schedule, termsHash, adgroupBody, campaignBody, adBody, type TikTokCampaignTerms } from "@/lib/ads/tiktok-terms";
 import { classify, cleanMessage, reqId, buildGetUrl } from "@/lib/ads/tiktok-api";
 import { adsManagerUrl, tiktokAdsCreateAllowed, tiktokAdsCreateTenants } from "@/lib/ads/tiktok-config";
+import { termsLines } from "@/lib/ads/tiktok-create-view";
 
 describe("tiktok money limits", () => {
   it("refuses below TikTok's 20 USD a day and above the maximum, and takes what is between", () => {
@@ -118,6 +119,18 @@ describe("tiktok terms", () => {
     expect(schedule(Date.UTC(2026, 11, 4, 10, 0, 0), 7)).toEqual({ startUtc: "2026-12-04 21:00:00", endUtc: "2026-12-11 21:00:00", startDay: "2026-12-05", endDay: "2026-12-11" });
     // 23:30 Baghdad: the next midnight is only 30 minutes away, so the one after.
     expect(schedule(Date.UTC(2026, 11, 4, 20, 30, 0), 1).startUtc).toBe("2026-12-05 21:00:00");
+    // Midnight to midnight in the ad account's zone, so the window touches exactly `days` of its calendar days.
+    expect(schedule(Date.UTC(2026, 11, 4, 10, 0, 0), 7, "UTC")).toEqual({ startUtc: "2026-12-05 00:00:00", endUtc: "2026-12-12 00:00:00", startDay: "2026-12-05", endDay: "2026-12-11" });
+    expect(schedule(Date.UTC(2026, 2, 5, 12, 0, 0), 10, "America/New_York")).toMatchObject({ startUtc: "2026-03-06 05:00:00", endUtc: "2026-03-16 04:00:00" });
+    expect(schedule(Date.UTC(2026, 11, 4, 10, 0, 0), 7, "Not/AZone").startUtc).toBe("2026-12-04 21:00:00");
+  });
+
+  it("shows dropped places in the reader's language, and names the ad account's zone when it is not Baghdad time", () => {
+    const ckb = termsLines(terms({ droppedPlaces: ["Halabja"], droppedInterests: ["Music"] }), "ckb");
+    expect(ckb.find((l) => l.value.includes("Music"))?.value).toBe("هەڵەبجە (Halabja)، Music");
+    expect(termsLines(terms(), "en").find((l) => l.value.includes("Baghdad time"))).toBeTruthy();
+    const dubai = terms({ zone: "Asia/Dubai", timezone: "Asia/Dubai", ...schedule(Date.UTC(2026, 11, 4, 10, 0, 0), 7, "Asia/Dubai") });
+    expect(termsLines(dubai, "en").find((l) => l.value.includes("ad account time: Asia/Dubai"))).toBeTruthy();
   });
 
   it("hashes the money, dates, audience, account and post, not the cover or caption", () => {

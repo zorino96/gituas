@@ -61,7 +61,7 @@ const editsOf = (a: Args): Edits => ({
   ...(a.account ? { identityId: a.account } : {}),
 });
 
-/** The same arguments in a fixed order: confirming the same terms twice in one thread finds the first campaign. */
+/** The same arguments in a fixed order: confirming the same terms twice in one thread finds the first campaign (a FAILED one is retried). */
 function idemKey(ctx: ToolCtx, a: Args): string {
   const canonical = JSON.stringify(Object.keys(a).sort().map((k) => [k, (a as Record<string, unknown>)[k]]));
   return `chat:${createHash("sha256").update(`${ctx.threadId}\n${canonical}`).digest("hex")}`;
