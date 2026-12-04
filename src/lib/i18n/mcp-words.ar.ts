@@ -72,6 +72,16 @@ export const mcpAr: typeof mcpCkb = {
     tiktokLong: (max: number) => `نص تيك توك طويل جداً. الحد ${max} حرفاً.`,
   },
 
+  // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.
+  plan: {
+    free: (left: number, limit: number, resetsOn: string, url: string) => `الخطة: مجانية. تبقى ${left} من ${limit} إجراءً (منشورات وردود ورسائل) هذا الشهر؛ تبدأ الحصة من جديد في ${resetsOn}؛ القراءة مجانية ولا تُحسب. MCP غير محدود بـ 4 دولارات شهرياً دون حد شهري، ادفع من هنا: ${url} (اعرض الرابط كما هو). خطتا PRO وMAX تشملانه. أخبر المستخدم بلغته.`,
+    unlimited: (name: string, until: string) => `الخطة: ${name}، مدفوعة حتى ${until}. لا حد شهرياً للمنشورات والردود والرسائل؛ القراءة مجانية. أخبر المستخدم بلغته.`,
+    lapsed: (name: string, on: string) => `انتهت ${name} في ${on}، لذلك عادت مساحة العمل إلى الخطة المجانية.`,
+    lineFree: (left: number, limit: number) => `الخطة: مجانية، تبقى ${left} من ${limit} إجراءً هذا الشهر.`,
+    lineFreeLow: (left: number, limit: number, url: string) => `الخطة: مجانية، تبقى ${left} فقط من ${limit} إجراءً هذا الشهر. غير المحدود بـ 4 دولارات شهرياً: ${url} (اعرض الرابط كما هو)`,
+    lineUnlimited: (name: string) => `الخطة: ${name}، بلا حد شهري.`,
+  },
+
   back: {
     returnToApp: "عُد إلى تطبيق الذكاء الاصطناعي واكتب «تم».",
     connected: "تم الربط. عُد إلى تطبيق الذكاء الاصطناعي واكتب «تم».",

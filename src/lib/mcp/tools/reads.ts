@@ -1,5 +1,5 @@
 // The read tools of /mcp (Gituas shops only): list_accounts, list_scheduled_posts, list_comments, list_conversations (+ id),
-// get_insights, list_media. Five wrap the chat's own read tools, so the arguments and the shaping of what the model reads are the
+// get_insights, list_media, get_plan. Five wrap the chat's own read tools, so the arguments and the shaping of what the model reads are the
 // chat's, not a copy: the input schema is the chat tool's own, the result is the chat tool's `data` (names, no tokens, no ids the
 // chat hides) wrapped by wrapForModel (strangers' words marked as data, cut to about 20 KB). They run inside withActor (server.ts),
 // so they read the token's workspace and nothing else. Nothing here changes anything.
@@ -10,6 +10,7 @@ import { ToolRefusal, type ReadTool, type ToolCtx } from "@/lib/chat/types";
 import { wrapForModel } from "@/lib/chat/wrap";
 import { db } from "@/lib/db";
 import { accountUsage } from "@/lib/oauth/account-limit";
+import { planLine, planSentence, readPlan } from "@/lib/mcp/limits";
 import { noAccountText } from "@/lib/mcp/tools/links";
 import { can } from "@/lib/newsroom/roles";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
@@ -89,7 +90,7 @@ const list_accounts: McpToolDef = {
   name: "list_accounts",
   title: "List connected accounts",
   description:
-    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (name per platform), whether WhatsApp is connected, and how many accounts per platform the plan allows against how many are connected. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
+    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (name per platform), whether WhatsApp is connected, how many accounts per platform the plan allows against how many are connected, and one line with the workspace's plan and how many free actions are left this month. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
   scope: "read",
   inputSchema: {},
   annotations: READ_ONLY,
@@ -110,11 +111,15 @@ const list_accounts: McpToolDef = {
       }
       // Only yes or no for WhatsApp: never the number, its ids or its token.
       const data = { platforms, whatsapp: { connected: !!wa } };
+      // One line about the plan so the AI app knows early; if it cannot be read the line is left out (it never fails this tool).
+      const plan = await readPlan(c.auth.tenantId);
+      const planText = plan ? `
+${planLine(plan)}` : "";
       if (!total && !wa) {
         // Nothing connected: say so and hand over the ONE link to the page that lists every platform.
-        return out(data, await noAccountText({ tenantId: c.auth.tenantId, userId: c.auth.userId }), false);
+        return out(data, `${await noAccountText({ tenantId: c.auth.tenantId, userId: c.auth.userId })}${planText}`, false);
       }
-      return out(data, `${plural(total, "account")} connected.`, false);
+      return out(data, `${plural(total, "account")} connected.${planText}`, false);
     } catch {
       return refuse("Could not read that right now. Try again in a moment.");
     }
@@ -199,4 +204,28 @@ const list_media: McpToolDef = {
   },
 };
 
-export const readTools: McpToolDef[] = [list_accounts, list_scheduled_posts, list_comments, list_conversations, get_insights, list_media];
+const get_plan: McpToolDef = {
+  name: "get_plan",
+  title: "Plan and usage",
+  description:
+    "Shows this Gituas workspace's plan and usage: the plan name (Free, MCP Unlimited, PRO or MAX), the date it is paid until, whether posts, replies and messages are unlimited, how many of the 30 free actions this month are used and left, the day the allowance restarts, and, on the Free plan, the payment link for MCP Unlimited ($4 a month). Call it whenever the user asks about their plan, limits, payment, price or how many actions are left. Reading never counts against the allowance and this tool is free. Show the payment link to the user exactly as returned, unchanged, and tell the user in their own language. It takes no arguments.",
+  scope: "read",
+  inputSchema: {},
+  annotations: READ_ONLY,
+  async run(_args, c) {
+    if (!can(c.auth.role, "read")) return refuse("This workspace role may not use this tool.");
+    const p = await readPlan(c.auth.tenantId);
+    if (!p) return refuse("Could not read that right now. Try again in a moment.");
+    const data = {
+      plan: p.plan,
+      unlimited: p.unlimited,
+      paid_until: p.paidUntil,
+      ...(p.lapsed ? { lapsed: { plan: p.lapsed.plan, ended_on: p.lapsed.on } } : {}),
+      month: p.month,
+      ...(p.unlimited ? {} : { free_limit: p.limit, used_this_month: p.used, left_this_month: p.left, restarts_on: p.restartsOn, pay_url: p.payUrl, price: p.price }),
+    };
+    return out(data, planSentence(p), false);
+  },
+};
+
+export const readTools: McpToolDef[] = [list_accounts, list_scheduled_posts, list_comments, list_conversations, get_insights, list_media, get_plan];

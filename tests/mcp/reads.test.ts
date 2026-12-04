@@ -9,6 +9,7 @@ const db = vi.hoisted(() => ({
   scheduledPost: { findMany: vi.fn() },
   mcpMedia: { findMany: vi.fn() },
   tenant: { findUnique: vi.fn() },
+  usage: { findUnique: vi.fn() },
   oAuthCredential: { findMany: vi.fn() },
 }));
 const data = vi.hoisted(() => ({
@@ -46,12 +47,12 @@ const call = (name: string, args: Record<string, unknown> = {}, a: McpAuth = aut
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  for (const g of [db.store, db.scheduledPost, db.mcpMedia, db.tenant, db.oAuthCredential, data]) for (const f of Object.values(g)) (f as ReturnType<typeof vi.fn>).mockReset();
+  for (const g of [db.store, db.scheduledPost, db.mcpMedia, db.tenant, db.usage, db.oAuthCredential, data]) for (const f of Object.values(g)) (f as ReturnType<typeof vi.fn>).mockReset();
 });
 
 describe("registration", () => {
-  it("offers exactly the six read tools, all read-only, scope read", () => {
-    expect(readTools.map((t) => t.name)).toEqual(["list_accounts", "list_scheduled_posts", "list_comments", "list_conversations", "get_insights", "list_media"]);
+  it("offers exactly the seven read tools, all read-only, scope read", () => {
+    expect(readTools.map((t) => t.name)).toEqual(["list_accounts", "list_scheduled_posts", "list_comments", "list_conversations", "get_insights", "list_media", "get_plan"]);
     for (const t of readTools) {
       expect(t.scope).toBe("read");
       expect(t.annotations.readOnlyHint).toBe(true);
@@ -60,7 +61,7 @@ describe("registration", () => {
   });
 
   it("a read-scoped caller sees them, a post-only caller or a role that may not configure sees none", () => {
-    expect(toolsFor(auth(), readTools).length).toBe(6);
+    expect(toolsFor(auth(), readTools).length).toBe(7);
     expect(toolsFor(auth({ scopes: ["post"] }), readTools).length).toBe(0);
     expect(toolsFor(auth({ role: "VIEWER" as McpAuth["role"] }), readTools).length).toBe(0);
   });
@@ -182,5 +183,115 @@ describe("wrapped chat reads", () => {
     const r = await call("get_insights", { days: 7 });
     expect(run.mock.calls[0][1]).toEqual({ days: 7 });
     expect(JSON.parse(r.text.split("\n")[0]).untrusted).toBe(true);
+  });
+});
+
+describe("get_plan and the plan line of list_accounts", () => {
+  const DAY = 86_400_000;
+  const future = new Date(Date.now() + 10 * DAY);
+  const past = new Date(Date.now() - 3 * DAY);
+  const json = (text: string) => JSON.parse(text.split("\n")[0]);
+  const LINK = "https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1";
+
+  it("is a read-only tool that never counts: it reads and writes no counter", async () => {
+    const t = tool("get_plan");
+    expect(t.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+    expect(t.title).toBe("Plan and usage");
+    expect(t.description).toMatch(/plan, limits, payment/);
+    expect(t.description).toMatch(/unchanged/);
+    db.tenant.findUnique.mockResolvedValue({});
+    db.usage.findUnique.mockResolvedValue(null);
+    await call("get_plan");
+    expect(Object.keys(db.usage)).toEqual(["findUnique"]);
+  });
+
+  it("Free: used and left of 30, the day it restarts, the $4 pay link for this workspace", async () => {
+    db.tenant.findUnique.mockResolvedValue({ mcpPlan: null, mcpPaidUntil: null, gituasPlan: null, gituasPaidUntil: null });
+    db.usage.findUnique.mockResolvedValue({ count: 12 });
+    const r = await call("get_plan");
+    const j = json(r.text);
+    expect(r.isError).toBeUndefined();
+    expect(j).toMatchObject({ plan: "Free", unlimited: false, paid_until: null, free_limit: 30, used_this_month: 12, left_this_month: 18, pay_url: LINK, price: "$4/month" });
+    expect(j.restarts_on).toMatch(/^\d{4}-\d{2}-01$/);
+    expect(db.usage.findUnique.mock.calls[0][0].where.tenantId_month_metric.tenantId).toBe("t1");
+    expect(r.text).toContain("18 of 30 actions");
+    expect(r.text).toContain(`${LINK} (show the link unchanged)`);
+  });
+
+  it("Free with nothing counted yet has all 30 left", async () => {
+    db.tenant.findUnique.mockResolvedValue(null);
+    db.usage.findUnique.mockResolvedValue(null);
+    expect(json((await call("get_plan")).text)).toMatchObject({ used_this_month: 0, left_this_month: 30 });
+  });
+
+  it("MCP Unlimited paid: unlimited, paid until, no counters and no pay link", async () => {
+    db.tenant.findUnique.mockResolvedValue({ mcpPlan: "UNLIMITED", mcpPaidUntil: future });
+    const r = await call("get_plan");
+    const j = json(r.text);
+    expect(j).toMatchObject({ plan: "MCP Unlimited", unlimited: true, paid_until: future.toISOString().slice(0, 10) });
+    expect(j).not.toHaveProperty("pay_url");
+    expect(j).not.toHaveProperty("left_this_month");
+    expect(db.usage.findUnique).not.toHaveBeenCalled();
+    expect(r.text).not.toContain("billing/confirm");
+  });
+
+  it("MCP Unlimited lapsed: back to Free, and it says which plan ended and when", async () => {
+    db.tenant.findUnique.mockResolvedValue({ mcpPlan: "UNLIMITED", mcpPaidUntil: past });
+    db.usage.findUnique.mockResolvedValue({ count: 30 });
+    const r = await call("get_plan");
+    const j = json(r.text);
+    expect(j).toMatchObject({ plan: "Free", unlimited: false, left_this_month: 0, pay_url: LINK, lapsed: { plan: "MCP Unlimited", ended_on: past.toISOString().slice(0, 10) } });
+    expect(r.text).toContain(`MCP Unlimited ended on ${past.toISOString().slice(0, 10)}`);
+    expect(r.text).toContain(LINK);
+  });
+
+  it("PRO and MAX: unlimited and named by the AI plan; BASIC stays Free", async () => {
+    db.tenant.findUnique.mockResolvedValue({ gituasPlan: "PRO", gituasPaidUntil: future });
+    expect(json((await call("get_plan")).text)).toMatchObject({ plan: "PRO", unlimited: true });
+    db.tenant.findUnique.mockResolvedValue({ gituasPlan: "MAX", gituasPaidUntil: future, mcpPlan: "UNLIMITED", mcpPaidUntil: future });
+    expect(json((await call("get_plan")).text)).toMatchObject({ plan: "MAX", unlimited: true });
+    db.tenant.findUnique.mockResolvedValue({ gituasPlan: "BASIC", gituasPaidUntil: future });
+    db.usage.findUnique.mockResolvedValue({ count: 1 });
+    expect(json((await call("get_plan")).text)).toMatchObject({ plan: "Free", unlimited: false });
+    db.tenant.findUnique.mockResolvedValue({ gituasPlan: "PRO", gituasPaidUntil: past });
+    expect(json((await call("get_plan")).text)).toMatchObject({ plan: "Free", lapsed: { plan: "PRO" } });
+  });
+
+  it("a read failure gives a plain sentence with no internals", async () => {
+    db.tenant.findUnique.mockRejectedValue(new Error("connect ECONNREFUSED 10.0.0.5 password=hunter2"));
+    const r = await call("get_plan");
+    expect(r.isError).toBe(true);
+    expect(r.text).not.toContain("hunter2");
+  });
+
+  it("list_accounts adds a one-line plan summary, with the pay link only when 5 or fewer are left", async () => {
+    data.loadAccountLists.mockResolvedValue({ META_FACEBOOK: [{ id: "p", name: "My Shop" }], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] });
+    db.store.findMany.mockResolvedValue([{ plan: "FREE" }]);
+    db.oAuthCredential.findMany.mockResolvedValue([]);
+    db.store.findFirst.mockResolvedValue(null);
+    db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE" });
+    db.usage.findUnique.mockResolvedValue({ count: 12 });
+    let r = await call("list_accounts");
+    expect(r.text).toContain("1 account connected.\nPlan: Free, 18 of 30 actions left this month.");
+    expect(r.text).not.toContain("billing/confirm");
+    db.usage.findUnique.mockResolvedValue({ count: 27 });
+    r = await call("list_accounts");
+    expect(r.text).toContain(`Plan: Free, only 3 of 30 actions left this month. Unlimited is $4 a month: ${LINK}`);
+    db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE", mcpPlan: "UNLIMITED", mcpPaidUntil: future });
+    r = await call("list_accounts");
+    expect(r.text).toContain("Plan: MCP Unlimited, no monthly limit.");
+  });
+
+  it("list_accounts still works when the plan cannot be read", async () => {
+    data.loadAccountLists.mockResolvedValue({ META_FACEBOOK: [{ id: "p", name: "My Shop" }], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] });
+    db.store.findMany.mockResolvedValue([{ plan: "FREE" }]);
+    db.oAuthCredential.findMany.mockResolvedValue([]);
+    db.store.findFirst.mockResolvedValue(null);
+    db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE" });
+    db.usage.findUnique.mockRejectedValue(new Error("db down"));
+    const r = await call("list_accounts");
+    expect(r.isError).toBeUndefined();
+    expect(r.text).toContain("1 account connected.");
+    expect(r.text).not.toContain("Plan:");
   });
 });

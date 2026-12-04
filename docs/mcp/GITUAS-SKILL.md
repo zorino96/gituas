@@ -29,6 +29,7 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 | `list_conversations` | Read | Recent buyer conversations (Messenger, Instagram DM, WhatsApp), with ids. |
 | `get_insights` | Read | Messages, comments, orders, followers and reach for 1 to 90 days. |
 | `list_media` | Read | Pictures and videos uploaded through an upload link, with media ids. |
+| `get_plan` | Read | Plan, paid until, free actions left this month, and the $4 MCP Unlimited pay link on Free. Use when the user asks about plan, limits or payment; show the link unchanged. |
 | `get_connect_link` | Read | Personal link to connect one platform to this workspace. |
 | `get_upload_link` | Create posts | Personal link to upload one picture or video. |
 | `post_now` | Create posts | Publish to Facebook and/or Instagram now. |

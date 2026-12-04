@@ -9,7 +9,7 @@ const toolNames = (): string[] =>
 describe("Connect your AI page and docs", () => {
   it("lists every MCP tool in the page (3 languages) and in the skill doc", () => {
     const skill = readFileSync("docs/mcp/GITUAS-SKILL.md", "utf8");
-    expect(toolNames()).toHaveLength(12);
+    expect(toolNames()).toHaveLength(13);
     for (const name of toolNames()) {
       expect(skill).toContain(`\`${name}\``);
       for (const l of ["en", "ku", "ar"] as const) expect(CHROME[l].connectAi.tools.map((x) => x.name)).toContain(name);

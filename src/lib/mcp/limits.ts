@@ -156,3 +156,82 @@ export async function leftToday(tenantId: string): Promise<Left | null> {
     return null;
   }
 }
+
+export type PlanName = "Free" | "MCP Unlimited" | "PRO" | "MAX";
+
+/** What get_plan and list_accounts tell the AI app about the workspace's plan and this month's allowance (dates are Baghdad calendar days). */
+export interface PlanInfo {
+  plan: PlanName;
+  unlimited: boolean;
+  /** The day the paid plan ends (null on Free). */
+  paidUntil: string | null;
+  /** Free only, and only when a paid plan ran out: which one and the day it ended. */
+  lapsed: { plan: PlanName; on: string } | null;
+  month: string;
+  /** Free only (null on an unlimited plan, which counts nothing). */
+  limit: number | null;
+  used: number | null;
+  left: number | null;
+  restartsOn: string | null;
+  payUrl: string | null;
+  price: string | null;
+}
+
+const day = (d: Date): string => baghdadDay(d.getTime());
+
+/**
+ * The workspace's plan for MCP, from the same rule the write fences use (mcpUnlimited): a live PRO / MAX AI plan or a live MCP Unlimited
+ * plan has no monthly cap; anything else, a lapsed plan included, is Free with FREE_MCP_ACTIONS_PER_MONTH. Reading counts nothing.
+ * Null when it cannot be read.
+ */
+export async function readPlan(tenantId: string, now = Date.now()): Promise<PlanInfo | null> {
+  try {
+    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true } });
+    const month = mcpMonth(now);
+    if (mcpUnlimited(t, now)) {
+      const live = (d: Date | null | undefined) => !!d && d.getTime() > now;
+      const ai = !!t?.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && live(t.gituasPaidUntil);
+      const plan: PlanName = ai ? (t!.gituasPlan as "PRO" | "MAX") : "MCP Unlimited";
+      const until = ai ? t!.gituasPaidUntil! : t!.mcpPaidUntil!;
+      return { plan, unlimited: true, paidUntil: day(until), lapsed: null, month, limit: null, used: null, left: null, restartsOn: null, payUrl: null, price: null };
+    }
+    // Free. A plan that ran out is named, so the AI can say "it ended on ...".
+    const ended: { plan: PlanName; at: Date }[] = [];
+    if (t?.mcpPlan === "UNLIMITED" && t.mcpPaidUntil) ended.push({ plan: "MCP Unlimited", at: t.mcpPaidUntil });
+    if (t?.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && t.gituasPaidUntil) ended.push({ plan: t.gituasPlan as "PRO" | "MAX", at: t.gituasPaidUntil });
+    ended.sort((a, b) => b.at.getTime() - a.at.getTime());
+    const row = await db.usage.findUnique({ where: { tenantId_month_metric: { tenantId, month, metric: MCP_MONTH_METRIC } }, select: { count: true } });
+    const used = Math.min(FREE_MCP_ACTIONS_PER_MONTH, Math.max(0, row?.count ?? 0));
+    return {
+      plan: "Free",
+      unlimited: false,
+      paidUntil: null,
+      lapsed: ended[0] ? { plan: ended[0].plan, on: day(ended[0].at) } : null,
+      month,
+      limit: FREE_MCP_ACTIONS_PER_MONTH,
+      used,
+      left: FREE_MCP_ACTIONS_PER_MONTH - used,
+      restartsOn: monthResetsOn(now),
+      payUrl: mcpPayLink(tenantId),
+      price: MCP_PRICE_LABEL,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The sentence get_plan ends with: an instruction to the AI app to tell the user in the user's language and show the pay link unchanged. */
+export function planSentence(p: PlanInfo): string {
+  const w = mcpWords("en").plan;
+  if (p.unlimited) return w.unlimited(p.plan, p.paidUntil ?? "");
+  const free = w.free(p.left ?? 0, p.limit ?? FREE_MCP_ACTIONS_PER_MONTH, p.restartsOn ?? "", p.payUrl ?? "");
+  return p.lapsed ? `${w.lapsed(p.lapsed.plan, p.lapsed.on)} ${free}` : free;
+}
+
+/** The one line list_accounts adds so the AI app knows the plan early; the pay link only appears when the allowance is low or used up. */
+export function planLine(p: PlanInfo): string {
+  const w = mcpWords("en").plan;
+  if (p.unlimited) return w.lineUnlimited(p.plan);
+  const left = p.left ?? 0;
+  return left <= FREE_WARN_AT ? w.lineFreeLow(left, p.limit ?? FREE_MCP_ACTIONS_PER_MONTH, p.payUrl ?? "") : w.lineFree(left, p.limit ?? FREE_MCP_ACTIONS_PER_MONTH);
+}

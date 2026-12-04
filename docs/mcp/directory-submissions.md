@@ -24,7 +24,7 @@ Sources read (re-check before submitting, both change often):
 
 | Requirement (source) | State before | State now |
 | --- | --- | --- |
-| Every tool has a `title` (Claude review criteria, policy 5E) | missing on all 12 tools | every tool has a title, sent as the tool `title` and as `annotations.title` (tests/mcp/directory.test.ts) |
+| Every tool has a `title` (Claude review criteria, policy 5E) | missing on all 12 tools at the time | every tool has a title, sent as the tool `title` and as `annotations.title` (tests/mcp/directory.test.ts) |
 | Explicit `readOnlyHint`, `destructiveHint`, `openWorldHint` booleans (OpenAI) | present | unchanged, test added |
 | Irreversible sends are `destructiveHint: true` (OpenAI: "irreversible sends"; "reversibility alone doesn't justify false") | all writes said false | `post_now`, `reply_to_comment`, `send_message` are true; `schedule_post` stays false (additive, cancellable in the Gituas app) |
 | `openWorldHint` false for a bounded private account even if externally hosted (OpenAI) | the three live reads said true | live reads (`list_comments`, `list_conversations`, `get_insights`) now false; writes stay true (public posts, messages to other people) |
@@ -48,7 +48,7 @@ Portal: <https://claude.ai/directory/manage> then **Submit new** then **MCP conn
 - Before this step, add the URL once as a custom connector in Claude (Settings, Connectors, Add custom connector) and run every tool; the portal asks you to confirm that.
 
 ### 1.2 Step 2, Tools
-Synced from the server. The portal flags missing titles or annotations; there should be none. Expected list (12 tools):
+Synced from the server. The portal flags missing titles or annotations; there should be none. Expected list (13 tools):
 
 | Tool | Title | Group | readOnly | destructive | openWorld |
 | --- | --- | --- | --- | --- | --- |
@@ -58,6 +58,7 @@ Synced from the server. The portal flags missing titles or annotations; there sh
 | `list_conversations` | Read conversations | read | true | false | false |
 | `get_insights` | Get shop insights | read | true | false | false |
 | `list_media` | List uploaded media | read | true | false | false |
+| `get_plan` | Plan and usage | read | true | false | false |
 | `get_connect_link` | Get account connect link | write (makes a one-time link) | false | false | false |
 | `get_upload_link` | Get media upload link | write (makes a one-time link) | false | false | false |
 | `post_now` | Publish a post now | write | false | true | true |
@@ -283,7 +284,7 @@ Negative (should not trigger the app or its write tools):
 In the portal, MCPs, select the server, Connect: check **MCP Server URL** `https://gituas.com/mcp` and **Authentication** OAuth. Then domain verification:
 1. The portal shows a token. Set it on Railway: `OPENAI_APPS_CHALLENGE=<token>` and redeploy (owner step; this task did not deploy).
 2. Check: `https://gituas.com/.well-known/openai-apps-challenge` returns only the token as plain text.
-3. Click verify, connect, sign in as the reviewer user, authorize. The tool scan runs: it must list 12 tools with no issues. Use **Rescan** after any fix.
+3. Click verify, connect, sign in as the reviewer user, authorize. The tool scan runs: it must list 13 tools with no issues. Use **Rescan** after any fix.
 Tool metadata is rescanned daily after publishing; new tools stay unavailable until approved.
 
 ### 2.7 Demo video

@@ -75,6 +75,16 @@ export const mcpCkb = {
     tiktokLong: (max: number) => `نووسینی پۆستی تیکتۆک زۆر درێژە. سنووری ${max} پیتە.`,
   },
 
+  // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.
+  plan: {
+    free: (left: number, limit: number, resetsOn: string, url: string) => `پلان: بێبەرامبەر. ${left} لە ${limit} کار (پۆست، وەڵام، نامە) ئەم مانگە ماوە؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ خوێندنەوە بێبەرامبەرە و نادرێتە ژمارە. MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی PRO و MAX تێیدایە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
+    unlimited: (name: string, until: string) => `پلان: ${name}، پارەدراوە تا ${until}. هیچ سنوورێکی مانگانە نییە بۆ پۆست و وەڵام و نامە؛ خوێندنەوە بێبەرامبەرە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
+    lapsed: (name: string, on: string) => `${name} لە ${on} تەواو بوو، بۆیە ئەم شوێنی کارە گەڕایەوە بۆ پلانی بێبەرامبەر.`,
+    lineFree: (left: number, limit: number) => `پلان: بێبەرامبەر، ${left} لە ${limit} کار ئەم مانگە ماوە.`,
+    lineFreeLow: (left: number, limit: number, url: string) => `پلان: بێبەرامبەر، تەنها ${left} لە ${limit} کار ئەم مانگە ماوە. بێ سنوور مانگی ٤ دۆلارە: ${url} (لینکەکە وەک خۆی نیشان بدە)`,
+    lineUnlimited: (name: string) => `پلان: ${name}، بێ سنووری مانگانە.`,
+  },
+
   // Pages a personal link opens and the lines an AI app shows after the person finishes.
   back: {
     returnToApp: "دەگەڕێیتەوە بۆ ئەپی AI و بنووسە «تەواو بوو».",
