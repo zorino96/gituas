@@ -97,6 +97,16 @@ export async function wabaPhoneId(wabaId: string, token: string): Promise<string
   return ids.length === 1 ? ids[0] : null;
 }
 
+/**
+ * A number that stays on the WhatsApp Business app (coexistence) must ask Meta to sync its contacts and its chat history within
+ * 24 hours of onboarding, or the business has to be offboarded and sign up again. Contacts first, then history (Meta's order).
+ */
+export async function syncBusinessApp(phoneNumberId: string, token: string): Promise<{ contacts: GraphResult; history: GraphResult }> {
+  const contacts = await graph(`${phoneNumberId}/smb_app_data`, token, { method: "POST", body: { messaging_product: "whatsapp", sync_type: "smb_app_state_sync" } });
+  const history = await graph(`${phoneNumberId}/smb_app_data`, token, { method: "POST", body: { messaging_product: "whatsapp", sync_type: "history" } });
+  return { contacts, history };
+}
+
 /** Put the number on the Cloud API with a two-step PIN. Not for numbers that stay on the WhatsApp Business app. */
 export function registerNumber(phoneNumberId: string, token: string, pin: string): Promise<GraphResult> {
   return graph(`${phoneNumberId}/register`, token, { method: "POST", body: { messaging_product: "whatsapp", pin } });

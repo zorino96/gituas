@@ -21,6 +21,7 @@ import {
   sendWa,
   sendWaTemplate,
   subscribeApp,
+  syncBusinessApp,
   wabaPhoneId,
   templateName,
   TEMPLATE_CATEGORIES,
@@ -155,7 +156,14 @@ export async function connectWhatsAppAction(input: { code: string; wabaId: strin
   if (!(await subscribeApp(input.wabaId, token)).ok) return { ok: false, error: e.subscribe };
 
   await attachNumber(ws, { phoneNumberId: input.phoneNumberId, wabaId: input.wabaId, token, info, pin: input.coexist ? null : pin });
-  await audit(ws.id, "app.whatsapp_connect", `Connected WhatsApp ${info.display}.`, { phoneNumberId: input.phoneNumberId, wabaId: input.wabaId, coexist: input.coexist });
+  // Coexistence: Meta needs the contacts + history sync request within 24 hours. A failure does not undo the connect; it is audited.
+  const sync = input.coexist ? await syncBusinessApp(input.phoneNumberId, token) : null;
+  await audit(ws.id, "app.whatsapp_connect", `Connected WhatsApp ${info.display}.`, {
+    phoneNumberId: input.phoneNumberId,
+    wabaId: input.wabaId,
+    coexist: input.coexist,
+    ...(sync ? { syncContacts: sync.contacts.ok ? "ok" : sync.contacts.error, syncHistory: sync.history.ok ? "ok" : sync.history.error } : {}),
+  });
   revalidatePath(PATH);
   return { ok: true };
 }
