@@ -8,7 +8,8 @@ import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 import { formatMoney } from "@/lib/shop/money";
-import { requireWorkspace } from "../../data";
+import { confirmNext, pickPayWorkspace } from "@/lib/billing/pay-link";
+import { listWorkspaces, requireWorkspace } from "../../data";
 import { ConfirmButton } from "./confirm-button";
 
 export const dynamic = "force-dynamic";
@@ -17,9 +18,13 @@ const PRODUCTS = ["AI", "MCP", "CREDITS", "SHOP"] as const;
 type Product = (typeof PRODUCTS)[number];
 
 /** Product, plan and store come from the query only as keys: the price, the name and the facts are rebuilt here from server constants. */
-export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ product?: string; plan?: string; store?: string }> }) {
-  const ws = await requireWorkspace();
-  const [lang, sp] = await Promise.all([getLang(), searchParams]);
+export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ product?: string; plan?: string; store?: string; ws?: string }> }) {
+  const sp = await searchParams;
+  // A signed-out visitor signs in and comes back to this same page (the sign-in is the shop's, /app).
+  let ws = await requireWorkspace(confirmNext(sp));
+  const lang = await getLang();
+  // A pay link may name the workspace it pays for (ws); it is used only when this person is a member who may pay there, else ignored.
+  if (sp.product !== "SHOP" && typeof sp.ws === "string" && sp.ws && sp.ws !== ws.id) ws = pickPayWorkspace(await listWorkspaces(), ws, sp.ws);
   const tr = dict(lang);
   const b = tr.billing;
   const c = b.confirm;
@@ -88,7 +93,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
             </li>
           ))}
         </ul>
-        <ConfirmButton product={product as Product} plan={plan} storeId={storeId} disabled={!waylConfigured()} label={c.cont} notReady={b.notReady} />
+        <ConfirmButton product={product as Product} plan={plan} storeId={storeId} tenantId={ws.id} disabled={!waylConfigured()} label={c.cont} notReady={b.notReady} />
         <p className="gm-hint gm-pay-note">{c.methods}</p>
         <p className="gm-hint gm-pay-note">{c.goesToWayl}</p>
       </div>

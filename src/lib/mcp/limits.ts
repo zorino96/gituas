@@ -4,6 +4,7 @@
 // On top of the fences, a Free workspace has a calendar-month allowance of write actions (F-10); reads are free and never counted.
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { ACTIONS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
+import { mcpPayLink, MCP_PRICE_LABEL } from "@/lib/billing/pay-link";
 import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 
@@ -18,7 +19,8 @@ export const FREE_MCP_ACTIONS_PER_MONTH = 30;
 export const MCP_MONTH_METRIC = "mcp_action_month";
 /** The Gituas AI plans that include MCP Unlimited. */
 const AI_PLANS_WITH_MCP = new Set(["PRO", "MAX"]);
-export const MCP_PLAN_PAGE = "https://gituas.com/en/pricing";
+/** A Free workspace is warned when this many or fewer of its monthly actions are left. */
+export const FREE_WARN_AT = 5;
 
 /** The month a monthly place is counted in (Baghdad calendar, like the day fences), YYYY-MM. */
 export const mcpMonth = (now = Date.now()): string => baghdadDay(now).slice(0, 7);
@@ -49,13 +51,40 @@ async function isUnlimited(tenantId: string, now: number): Promise<boolean> {
 
 export type WriteKind = "post" | "reply" | "message";
 
+/** The first day of the month after the one `now` is in (Baghdad calendar), YYYY-MM-DD: when the monthly allowance starts again. */
+export function monthResetsOn(now = Date.now()): string {
+  const [y, m] = mcpMonth(now).split("-").map(Number);
+  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+}
+
 export interface Taken {
   metric: string;
   /** Set for a monthly place: the month it was counted in (the day fences use today's day). */
   month?: string;
 }
 
-export type TakeResult = { ok: true; taken: Taken[] } | { ok: false; sentence: string };
+/** The facts of a refusal for the monthly allowance, for the models that read JSON (the sentence says the same in words). */
+export interface MonthFullData {
+  limit: number;
+  used: number;
+  resetsOn: string;
+  payUrl: string;
+  price: string;
+}
+
+export type TakeResult =
+  // `used` (Free only): this month's count after this call, so the caller can warn when little is left.
+  | { ok: true; taken: Taken[]; used?: number }
+  // `monthFull` is set when the monthly allowance refused.
+  | { ok: false; sentence: string; monthFull?: MonthFullData };
+
+/** The soft warning after a successful Free write that leaves FREE_WARN_AT or fewer of the month's allowance; null when there is nothing to say. */
+export function monthWarning(tenantId: string, used: number | undefined, now = Date.now()): { free_left: number; sentence: string } | null {
+  if (used == null) return null; // an unlimited plan counts nothing
+  const left = Math.max(0, FREE_MCP_ACTIONS_PER_MONTH - used);
+  if (left > FREE_WARN_AT) return null;
+  return { free_left: left, sentence: mcpWords("en").refuse.monthLow(left, FREE_MCP_ACTIONS_PER_MONTH, monthResetsOn(now), mcpPayLink(tenantId)) };
+}
 
 /** Places given back for a call that did not happen. */
 export async function giveBackSlots(tenantId: string, taken: readonly Taken[]): Promise<void> {
@@ -82,14 +111,22 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
           { metric: ACTIONS_METRIC, cap: ACTIONS_PER_DAY, sentence: w.actionLeft(0) },
         ];
   const taken: Taken[] = [];
+  let monthUsed: number | undefined;
   // The month's allowance is taken first, so a call that is over it does not use up any of today's places.
   if (!(await isUnlimited(tenantId, now))) {
     const month = mcpMonth(now);
     const used = (await db.usage.upsert({ where: { tenantId_month_metric: { tenantId, month, metric: MCP_MONTH_METRIC } }, create: { tenantId, month, metric: MCP_MONTH_METRIC, count: 1 }, update: { count: { increment: 1 } }, select: { count: true } })).count;
     if (used > FREE_MCP_ACTIONS_PER_MONTH) {
       await giveBackSlots(tenantId, [{ metric: MCP_MONTH_METRIC, month }]);
-      return { ok: false, sentence: w.monthFull(FREE_MCP_ACTIONS_PER_MONTH, MCP_PLAN_PAGE) };
+      const payUrl = mcpPayLink(tenantId);
+      const resetsOn = monthResetsOn(now);
+      return {
+        ok: false,
+        sentence: w.monthFull(FREE_MCP_ACTIONS_PER_MONTH, resetsOn, payUrl),
+        monthFull: { limit: FREE_MCP_ACTIONS_PER_MONTH, used: FREE_MCP_ACTIONS_PER_MONTH, resetsOn, payUrl, price: MCP_PRICE_LABEL },
+      };
     }
+    monthUsed = used;
     taken.push({ metric: MCP_MONTH_METRIC, month });
   }
   for (const s of steps) {
@@ -99,7 +136,7 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
     }
     taken.push({ metric: s.metric });
   }
-  return { ok: true, taken };
+  return { ok: true, taken, ...(monthUsed != null ? { used: monthUsed } : {}) };
 }
 
 export interface Left {

@@ -15,6 +15,12 @@ export function proxy(request: NextRequest) {
     if (process.env.SELF_HOSTED === "1") url.protocol = "http:";
     return NextResponse.rewrite(url);
   }
+  // The shop layout reads this to send a signed-out visitor to the sign-in with the page they asked for (see src/lib/billing/pay-link.ts).
+  if (pathname.startsWith("/app/")) {
+    const headers = new Headers(request.headers);
+    headers.set("x-gituas-next", pathname + search);
+    return NextResponse.next({ request: { headers } });
+  }
   return NextResponse.next();
 }
 

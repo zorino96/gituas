@@ -54,7 +54,10 @@ export const mcpEn: typeof mcpCkb = {
     messageLeft: (left: number) => `Today's message limit is reached. Messages left today: ${left}.`,
     actionLeft: (left: number) => `Today's action limit is reached. Actions left today: ${left}.`,
     burst: "Too many replies or messages in the last hour. Try again a little later.",
-    monthFull: (limit: number, url: string) => `The free plan allows ${limit} posts, replies and messages a month, and this month's are used. Nothing was sent. Reading is still free. For no monthly limit, the user can upgrade here: ${url}`,
+    // An instruction to the AI app: it tells the user in the user's own language and shows the pay link unchanged.
+    monthFull: (limit: number, resetsOn: string, url: string) => `Tell the user in their language: the free plan's ${limit} posts, replies and messages for this month are used; nothing was sent; reading stays free; the allowance restarts on ${resetsOn}; MCP Unlimited is $4 a month with no monthly limit, pay here: ${url} (show the link unchanged). PRO and MAX plans include it.`,
+    // Added to a successful write on the Free plan when 5 or fewer of the month's actions are left.
+    monthLow: (left: number, limit: number, resetsOn: string, url: string) => `${left} of ${limit} free actions left this month (restarts ${resetsOn}). Unlimited is $4 a month: ${url}`,
     whenSoon: "Pick a time at least 5 minutes from now.",
     whenFar: "Pick a time within the next 30 days.",
     mediaMissing: "That media id was not found in this workspace. Ask for a new upload link.",

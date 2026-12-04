@@ -18,7 +18,7 @@ import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { withActor } from "@/lib/mcp/actor";
 import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
-import { giveBackSlots, leftToday, takeSlots, type WriteKind } from "@/lib/mcp/limits";
+import { giveBackSlots, leftToday, monthWarning, takeSlots, type WriteKind } from "@/lib/mcp/limits";
 import { hasScope, sha256hex, type McpScope } from "@/lib/mcp/tokens";
 import { noAccountText, TOO_MANY_LINKS } from "@/lib/mcp/tools/links";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
@@ -399,7 +399,11 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   }
 
   const slots = await takeSlots(auth.tenantId, spec.kind);
-  if (!slots.ok) return done(false, slots.sentence, "limit");
+  if (!slots.ok) {
+    // The monthly allowance also gives the facts as JSON (limit, used, resetsOn, payUrl, price) for the models that read it.
+    const facts = slots.monthFull ? `${wrapForModel({ ok: false, tool: spec.name, error: "monthly_limit", ...slots.monthFull }, { untrusted: false })}\n` : "";
+    return done(false, facts + slots.sentence, "limit");
+  }
 
   let result;
   try {
@@ -420,12 +424,15 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     return done(false, await refusedSentence(result.text), "failed");
   }
   const left = await leftToday(auth.tenantId);
-  const body = { ok: true, tool: spec.name, ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
+  // A Free workspace with 5 or fewer of the month's actions left hears it now, with the pay link; unlimited plans never do.
+  const warn = monthWarning(auth.tenantId, slots.used);
+  const body = { ok: true, tool: spec.name, ...(warn ? { free_left: warn.free_left } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
+  const warnNote = warn ? `\n${warn.sentence}` : "";
   const note = stripped ? "\nLinks, phone numbers or @handles in your text were removed because only the owner may add them." : "";
   // Facebook / Instagram are posted; the TikTok part, if asked for, is a link for the person.
   const made = tiktok ? await tiktokLink(c, tiktok) : null;
   const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
-  return done(true, `${wrapForModel(body, { untrusted: false })}\n${result.text}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
+  return done(true, `${wrapForModel(body, { untrusted: false })}\n${result.text}${warnNote}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
 }
 
 function toolFor(spec: Spec): McpToolDef {

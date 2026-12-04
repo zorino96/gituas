@@ -54,7 +54,10 @@ export const mcpAr: typeof mcpCkb = {
     messageLeft: (left: number) => `تم بلوغ حد الرسائل لهذا اليوم. يتبقى لك اليوم ${left} رسالة.`,
     actionLeft: (left: number) => `تم بلوغ حد الإجراءات لهذا اليوم. يتبقى لك اليوم ${left} إجراء.`,
     burst: "أُرسلت ردود أو رسائل كثيرة خلال الساعة الأخيرة. حاول بعد قليل.",
-    monthFull: (limit: number, url: string) => `تتيح الباقة المجانية ${limit} إجراء نشر أو رد أو رسالة في الشهر، وقد استُنفدت إجراءات هذا الشهر. لم يُرسل أي شيء. القراءة ما تزال مجانية. لإزالة الحد الشهري يمكن للمستخدم الترقية من هنا: ${url}`,
+    // An instruction to the AI app: it tells the user in the user's own language and shows the pay link unchanged.
+    monthFull: (limit: number, resetsOn: string, url: string) => `قل للمستخدم بلغته: استُنفدت إجراءات الباقة المجانية لهذا الشهر (${limit} منشورا وردا ورسالة)؛ لم يُرسل أي شيء؛ القراءة تبقى مجانية؛ يتجدد الحد في ${resetsOn}؛ MCP غير المحدود بـ 4 دولارات شهريا ودون حد شهري، ادفع من هنا: ${url} (اعرض الرابط كما هو). باقتا PRO وMAX تشملانه.`,
+    // Added to a successful write on the Free plan when 5 or fewer of the month's actions are left.
+    monthLow: (left: number, limit: number, resetsOn: string, url: string) => `بقي ${left} من ${limit} إجراء مجاني هذا الشهر (يتجدد في ${resetsOn}). غير المحدود بـ 4 دولارات شهريا: ${url}`,
     whenSoon: "اختر وقتاً يبعد خمس دقائق على الأقل عن الآن.",
     whenFar: "اختر وقتاً خلال 30 يوماً فقط.",
     mediaMissing: "لم نجد معرّف هذه الوسيطة في مساحة العمل هذه. اطلب رابط رفع جديداً.",

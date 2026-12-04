@@ -57,7 +57,10 @@ export const mcpCkb = {
     messageLeft: (left: number) => `سنووری نامەی ئەمڕۆ تەواو بووە. ئەمڕۆ ${left} نامەت ماوە.`,
     actionLeft: (left: number) => `سنووری کردارەکانی ئەمڕۆ تەواو بووە. ئەمڕۆ ${left} کردارت ماوە.`,
     burst: "لە کاتژمێرێکی ڕابردوودا زۆر وەڵام یان نامە نێردراوە. کەمێک دواتر هەوڵ بدەوە.",
-    monthFull: (limit: number, url: string) => `پلانی بێبەرامبەر مانگانە ${limit} پۆست، وەڵام و نامەی ڕێگە دەدات، و ئەم مانگە هەموویان بەکارهاتوون. هیچ شتێک نەنێردرا. خوێندنەوە هێشتا بێبەرامبەرە. بۆ لابردنی سنووری مانگانە بەکارهێنەر دەتوانێت لێرە پلانەکەی بەرز بکاتەوە: ${url}`,
+    // An instruction to the AI app: it tells the user in the user's own language and shows the pay link unchanged.
+    monthFull: (limit: number, resetsOn: string, url: string) => `بە بەکارهێنەرەکە بڵێ بە زمانی خۆی: ${limit} پۆست و وەڵام و نامەی پلانی بێبەرامبەری ئەم مانگە بەکارهاتوون؛ هیچ شتێک نەنێردرا؛ خوێندنەوە هێشتا بێبەرامبەرە؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی PRO و MAX تێیدایە.`,
+    // Added to a successful write on the Free plan when 5 or fewer of the month's actions are left.
+    monthLow: (left: number, limit: number, resetsOn: string, url: string) => `${left} لە ${limit} کاری بێبەرامبەر ئەم مانگە ماوە (لە ${resetsOn} دووبارە دەست پێدەکاتەوە). بێ سنوور مانگی ٤ دۆلارە: ${url}`,
     whenSoon: "کاتێک هەڵبژێرە کە لانی کەم ٥ خولەک لە ئێستا دوور بێت.",
     whenFar: "کاتێک هەڵبژێرە کە لە ٣٠ ڕۆژ تێنەپەڕێت.",
     mediaMissing: "ئەم ناسنامەی میدیایە لەم شوێنی کارەدا نەدۆزرایەوە. بەستەرێکی بارکردنی نوێ بخوازە.",

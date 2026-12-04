@@ -2,7 +2,8 @@
 
 import { headers } from "next/headers";
 
-import { currentWorkspace } from "@/app/app/data";
+import { currentWorkspace, listWorkspaces } from "@/app/app/data";
+import { pickPayWorkspace } from "@/lib/billing/pay-link";
 import { startCheckout, type CheckoutResult } from "@/lib/billing/invoices";
 import { isAppOrigin, NEWSROOM_ORIGIN, SHOP_ORIGIN } from "@/lib/hosts";
 import { dict, getLang } from "@/lib/i18n";
@@ -31,9 +32,11 @@ export async function startNewsCheckoutAction(plan: string): Promise<CheckoutRes
 }
 
 /** The Gituas AI plan, the MCP plan and a credit top-up pack: workspace products with no store. The price comes from prices.ts, never from the caller. */
-export async function startAiCheckoutAction(product: "AI" | "MCP" | "CREDITS", plan: string): Promise<CheckoutResult> {
-  const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
-  if (!ws) return { ok: false, error: t.actions.common.signIn };
+export async function startAiCheckoutAction(product: "AI" | "MCP" | "CREDITS", plan: string, tenantId?: string): Promise<CheckoutResult> {
+  const [current, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  if (!current) return { ok: false, error: t.actions.common.signIn };
+  // A pay link may name the workspace it pays for: honoured only for a member who may pay there, otherwise the current workspace.
+  const ws = tenantId && tenantId !== current.id ? pickPayWorkspace(await listWorkspaces(), current, tenantId) : current;
   // The newsroom has its own plans and AI budget.
   if (ws.kind === "NEWS" || !can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
   if (product !== "AI" && product !== "MCP" && product !== "CREDITS") return { ok: false, error: t.nr.team.roles.notAllowed };

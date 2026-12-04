@@ -60,7 +60,7 @@ describe("mcpUnlimited", () => {
 });
 
 describe("the monthly allowance", () => {
-  it("refuses the 31st write of a month with the sentence and the plan link", async () => {
+  it("refuses the 31st write of a month with the sentence and the pay link", async () => {
     // Each call is a reply (outbound fences are 40/day and per hour caps), so spread over metrics is not needed: clear the day fences between calls.
     for (let i = 0; i < FREE_MCP_ACTIONS_PER_MONTH; i++) {
       const r = await takeSlots(T, "post");
@@ -72,7 +72,7 @@ describe("the monthly allowance", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.sentence).toMatch(/30/);
-      expect(r.sentence).toMatch(/https:\/\/gituas\.com\/en\/pricing/);
+      expect(r.sentence).toContain("https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
       expect(r.sentence).not.toMatch(/shop|store/i);
     }
     expect(monthCount()).toBe(30); // the refused call did not keep its place

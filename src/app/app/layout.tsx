@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import "./app.css";
@@ -15,6 +16,8 @@ import { openGituasAction } from "./open-actions";
 import { dict, dirOf, getLang, type Lang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
+import { CONFIRM_PATH } from "@/lib/billing/pay-link";
+import { safeNext } from "@/lib/safe-next";
 import { can } from "@/lib/newsroom/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { loadOwnerType } from "@/lib/shop/owner-type";
@@ -36,10 +39,16 @@ export default async function MerchantLayout({ children }: { children: React.Rea
   );
 }
 
+/** Where a signed-out visitor returns after signing in: the payment page they were sent to, otherwise the app's start. */
+async function signInNext(): Promise<string> {
+  const asked = safeNext((await headers()).get("x-gituas-next"), "/app");
+  return asked === CONFIRM_PATH || asked.startsWith(`${CONFIRM_PATH}?`) ? asked : "/app";
+}
+
 async function Shell({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   const t = dict(lang);
   let ws = await currentWorkspace();
-  if (!ws) redirect("/login?next=/app");
+  if (!ws) redirect(`/login?next=${encodeURIComponent(await signInNext())}`);
   if (!ws.kindChosen) ws = await claimKind(ws, "MERCHANT");
   if (ws.kind === "NEWS") {
     const shops = (await listWorkspaces()).filter((w) => w.kind === "MERCHANT" && w.kindChosen);

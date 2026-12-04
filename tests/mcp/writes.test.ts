@@ -99,7 +99,7 @@ import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
 import { ToolRefusal } from "@/lib/chat/types";
 import { currentActor } from "@/lib/mcp/actor";
 import type { McpAuth } from "@/lib/mcp/auth";
-import { OUTBOUND_METRIC, POSTS_METRIC, ACTIONS_METRIC } from "@/lib/mcp/limits";
+import { OUTBOUND_METRIC, POSTS_METRIC, ACTIONS_METRIC, MCP_MONTH_METRIC, mcpMonth } from "@/lib/mcp/limits";
 import { toolsFor } from "@/lib/mcp/server";
 import { mcpTools } from "@/lib/mcp/tools";
 import { IDEMPOTENCY_MS, mcpSentence, whenToBaghdad, writeTools } from "@/lib/mcp/tools/writes";
@@ -207,6 +207,30 @@ describe("posting", () => {
     expect(count("t1", ACTIONS_METRIC)).toBe(15);
     expect(count("t1", POSTS_METRIC)).toBe(15);
     expect(h.audit[0].data.metadata).toMatchObject({ ok: false, reason: "limit" });
+  });
+
+  it("the 31st action of a Free month tells the AI to tell the user, with the pay link for this workspace and the facts as JSON", async () => {
+    h.counters.set(`t1|${mcpMonth()}|${MCP_MONTH_METRIC}`, 30);
+    const r = await call("post_now", POST);
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
+    expect(r.text).toContain("Tell the user in their language");
+    expect(r.text).toContain('"error":"monthly_limit"');
+    expect(r.text).toContain('"price":"$4/month"');
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+  });
+
+  it("a Free write that leaves 5 or fewer of the month adds the warning and free_left; with more left it adds nothing", async () => {
+    h.counters.set(`t1|${mcpMonth()}|${MCP_MONTH_METRIC}`, 23);
+    const quiet = await call("post_now", POST); // the 24th
+    expect(quiet.isError).toBeUndefined();
+    expect(quiet.text).not.toMatch(/free_left|free actions left/);
+    setCount("t1", POSTS_METRIC, 0);
+    setCount("t1", ACTIONS_METRIC, 0);
+    const warned = await call("post_now", POST); // the 25th: 5 left
+    expect(warned.text).toContain('"free_left":5');
+    expect(warned.text).toContain("5 of 30 free actions left this month");
+    expect(warned.text).toContain("https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
   });
 
   it("the day's change fence refuses too (40 a day, shared with the chat)", async () => {

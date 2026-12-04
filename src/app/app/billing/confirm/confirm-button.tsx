@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { startAiCheckoutAction, startShopCheckoutAction } from "../actions";
 
 /** Starts the existing checkout action (which checks the role and rebuilds the price on the server) and leaves for Wayl. */
-export function ConfirmButton({ product, plan, storeId, disabled, label, notReady }: { product: "AI" | "MCP" | "CREDITS" | "SHOP"; plan: string; storeId: string | null; disabled: boolean; label: string; notReady: string }) {
+export function ConfirmButton({ product, plan, storeId, tenantId, disabled, label, notReady }: { product: "AI" | "MCP" | "CREDITS" | "SHOP"; plan: string; storeId: string | null; tenantId: string; disabled: boolean; label: string; notReady: string }) {
   const [pending, start] = useTransition();
   // Stays true after a successful checkout so the button stays off while the browser leaves for Wayl.
   const [leaving, setLeaving] = useState(false);
@@ -14,7 +14,7 @@ export function ConfirmButton({ product, plan, storeId, disabled, label, notRead
   function go() {
     setError(null);
     start(async () => {
-      const r = product === "SHOP" ? await startShopCheckoutAction(storeId ?? "", plan) : await startAiCheckoutAction(product, plan);
+      const r = product === "SHOP" ? await startShopCheckoutAction(storeId ?? "", plan) : await startAiCheckoutAction(product, plan, tenantId);
       if (r.ok) {
         setLeaving(true);
         window.location.href = r.url;
