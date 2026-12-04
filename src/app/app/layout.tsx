@@ -16,7 +16,6 @@ import { openGituasAction } from "./open-actions";
 import { dict, dirOf, getLang, type Lang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
-import { CONFIRM_PATH } from "@/lib/billing/pay-link";
 import { safeNext } from "@/lib/safe-next";
 import { can } from "@/lib/newsroom/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
@@ -39,10 +38,10 @@ export default async function MerchantLayout({ children }: { children: React.Rea
   );
 }
 
-/** Where a signed-out visitor returns after signing in: the payment page they were sent to, otherwise the app's start. */
+/** Where a signed-out visitor returns after signing in: the shop page they asked for (kept on this site by safeNext), otherwise the app's start. */
 async function signInNext(): Promise<string> {
   const asked = safeNext((await headers()).get("x-gituas-next"), "/app");
-  return asked === CONFIRM_PATH || asked.startsWith(`${CONFIRM_PATH}?`) ? asked : "/app";
+  return asked.startsWith("/app/") ? asked : "/app";
 }
 
 async function Shell({ lang, children }: { lang: Lang; children: React.ReactNode }) {
