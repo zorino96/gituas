@@ -5,8 +5,9 @@ export type Product = "newsroom" | "shop" | "operator";
 
 export function productFor(next: string): Product {
   if (next.startsWith("/newsroom")) return "newsroom";
-  // The MCP consent page is a shop sign-in (gituas.com), not the operator dashboard.
-  if (next.startsWith("/app") || next.startsWith("/mcp-oauth/")) return "shop";
+  // The MCP consent page, the in-chat connect hub link and the platform connect pages are shop
+  // sign-ins (gituas.com), not the operator dashboard.
+  if (["/app", "/mcp-oauth/", "/mcp-link/", "/connect/"].some((p) => next.startsWith(p))) return "shop";
   return "operator";
 }
 

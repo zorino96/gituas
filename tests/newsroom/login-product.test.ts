@@ -12,6 +12,11 @@ describe("productFor", () => {
     expect(productFor("/app")).toBe("shop");
     expect(productFor("/app/publish")).toBe("shop");
   });
+  it("maps the MCP hub link and connect pages to the shop, not the operator GitHub card", () => {
+    expect(productFor("/mcp-link/connect?t=abc")).toBe("shop");
+    expect(productFor("/mcp-oauth/authorize?client_id=x")).toBe("shop");
+    expect(productFor("/connect/facebook")).toBe("shop");
+  });
   it("maps anything else to the operator dashboard", () => {
     expect(productFor("/dashboard")).toBe("operator");
     expect(productFor("/")).toBe("operator");
