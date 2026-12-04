@@ -21,6 +21,7 @@ import {
   sendWa,
   sendWaTemplate,
   subscribeApp,
+  wabaPhoneId,
   templateName,
   TEMPLATE_CATEGORIES,
   TEMPLATE_LANGUAGES,
@@ -130,12 +131,18 @@ export async function connectWhatsAppAction(input: { code: string; wabaId: strin
   if (!s.ok) return s;
   const { ws, t } = s;
   const e = t.wa.errors;
-  if (!/^\d+$/.test(input.wabaId) || !/^\d+$/.test(input.phoneNumberId) || !input.code) return { ok: false, error: e.exchange };
+  if (!/^\d+$/.test(input.wabaId) || (input.phoneNumberId !== "" && !/^\d+$/.test(input.phoneNumberId)) || !input.code) return { ok: false, error: e.exchange };
   if (!process.env.WHATSAPP_APP_SECRET) return { ok: false, error: e.secretMissing };
 
   const x = await exchangeCode(input.code);
   if (!x.ok) return { ok: false, error: e.exchange };
   const token = x.token;
+  // A WhatsApp Business app sign-up can finish with only the account id; its single number is then read from the account.
+  if (!input.phoneNumberId) {
+    const found = await wabaPhoneId(input.wabaId, token);
+    if (!found) return { ok: false, error: e.exchange };
+    input = { ...input, phoneNumberId: found };
+  }
 
   const info = await phoneInfo(input.phoneNumberId, token);
   if (!info) return { ok: false, error: e.exchange };

@@ -89,6 +89,14 @@ export async function phoneInfo(phoneNumberId: string, token: string): Promise<{
   return { display: b.display_phone_number ?? "", name: b.verified_name ?? "" };
 }
 
+/** The one phone number on a WhatsApp Business Account. Business-app (coexistence) sign-ups can report only the account id. */
+export async function wabaPhoneId(wabaId: string, token: string): Promise<string | null> {
+  const r = await graph(`${wabaId}/phone_numbers?fields=id&limit=5`, token);
+  if (!r.ok) return null;
+  const ids = ((r.body as { data?: { id?: string }[] }).data ?? []).map((x) => String(x.id ?? "")).filter((x) => /^\d+$/.test(x));
+  return ids.length === 1 ? ids[0] : null;
+}
+
 /** Put the number on the Cloud API with a two-step PIN. Not for numbers that stay on the WhatsApp Business app. */
 export function registerNumber(phoneNumberId: string, token: string, pin: string): Promise<GraphResult> {
   return graph(`${phoneNumberId}/register`, token, { method: "POST", body: { messaging_product: "whatsapp", pin } });

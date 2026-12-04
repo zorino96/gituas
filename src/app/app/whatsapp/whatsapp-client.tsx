@@ -85,15 +85,17 @@ export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: strin
       try {
         const d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
         if (d?.type !== "WA_EMBEDDED_SIGNUP") return;
-        if (String(d.event).startsWith("FINISH") && d.data?.waba_id && d.data?.phone_number_id) {
-          signup.current = { wabaId: String(d.data.waba_id), phoneNumberId: String(d.data.phone_number_id) };
+        // FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING may carry only waba_id; the server then reads the number from the account.
+        if (String(d.event).startsWith("FINISH") && d.data?.waba_id) {
+          signup.current = { wabaId: String(d.data.waba_id), phoneNumberId: d.data.phone_number_id ? String(d.data.phone_number_id) : "" };
         }
         // Meta reports a stop or an error with the step it happened on; keep it so the note can say why, not only "not finished".
         if (d.event === "CANCEL" || d.event === "ERROR") {
           const msg = String(d.data?.error_message ?? "").trim().slice(0, 300);
           const step = String(d.data?.current_step ?? "").trim().slice(0, 60);
-          const id = String(d.data?.error_id ?? d.data?.session_id ?? "").trim().slice(0, 60);
-          metaStop.current = [msg, step && `step: ${step}`, id && `ref: ${id}`].filter(Boolean).join(" · ") || null;
+          const code = String(d.data?.error_code ?? "").trim().slice(0, 20);
+          const id = String(d.data?.session_id ?? "").trim().slice(0, 60);
+          metaStop.current = [msg, code && `code ${code}`, step && `step: ${step}`, id && `ref: ${id}`].filter(Boolean).join(" · ") || null;
         }
       } catch {
         // other Facebook frames post non-JSON messages
