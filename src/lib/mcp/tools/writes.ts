@@ -27,6 +27,8 @@ import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
 import { can } from "@/lib/newsroom/roles";
 import { soonEntry, soonNote } from "@/lib/platform/coming-soon";
 import { accountUsage } from "@/lib/oauth/account-limit";
+import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
+import { loadAccountLists } from "@/app/app/data";
 import { head, isStorageHost } from "@/lib/storage";
 import { uploadRuleFor } from "@/lib/upload-rules";
 
@@ -61,12 +63,15 @@ function shapeOf(tool: WriteTool): z.ZodRawShape {
 
 const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
 
+export const SEVERAL =
+  "This workspace has several Facebook Pages or Instagram accounts, so Gituas will not guess which one to post as. Pass facebook_account and/or instagram_account with an id from list_accounts, then try again (to post on two Pages, call this tool once per Page).";
+
 /** The chat's refusals talk to its own screen ("the Connect button that show_accounts puts in the chat"); here the AI app has other ways. */
 export function mcpSentence(message: string): string {
   if (/show_accounts/.test(message)) {
     const not = /^(\w+) is not connected/.exec(message);
     if (not) return w.refuse.notConnected(not[1]);
-    if (/several/i.test(message)) return "This workspace has several Facebook Pages or Instagram accounts and no default is chosen, so Gituas will not guess. Ask the user to choose the account in the Gituas chat, then try again.";
+    if (/several/i.test(message)) return SEVERAL;
     return "No account is connected yet. Use get_connect_link with no platform: it gives ONE link to a page that lists every platform.";
   }
   return message.replace(/\s*(?:attached|attachment)\b[^.]*\./gi, " ").trim() || w.refuse.internal;
@@ -258,6 +263,31 @@ const mediaUrl = z.string().trim().max(1000).optional().describe("Alternative to
 const platforms = z.array(z.enum(["facebook", "instagram", "tiktok"])).min(1).max(3).describe("Where to post: facebook, instagram, tiktok or any mix. TikTok is never posted directly: you get a personal link for the user, who checks TikTok's settings and presses Post themselves. TikTok needs a picture (JPEG) or a video.");
 
 const post = chatTool("post_now");
+const facebookAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The Facebook Page to post as: its id exactly as list_accounts gives it. Needed when several Pages are connected.");
+const instagramAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The Instagram account to post as: its id exactly as list_accounts gives it. Needed when several Instagram accounts are connected.");
+const ACCOUNT_ARGS = [
+  ["facebook_account", "META_FACEBOOK", "Facebook Page"],
+  ["instagram_account", "META_INSTAGRAM", "Instagram account"],
+] as const;
+
+/** The accounts the AI app named (facebook_account / instagram_account), each checked against this workspace's connected ones. */
+export async function chosenAccounts(args: Record<string, unknown>, tenantId: string): Promise<{ ok: true; choice: AccountChoice } | { ok: false; sentence: string }> {
+  const asked = ACCOUNT_ARGS.filter(([arg]) => typeof args[arg] === "string" && (args[arg] as string).trim());
+  if (!asked.length) return { ok: true, choice: {} };
+  const lists = await loadAccountLists(tenantId);
+  const choice: AccountChoice = {};
+  for (const [arg, provider, what] of asked) {
+    const id = (args[arg] as string).trim();
+    const have = lists[provider];
+    if (!have.some((a) => a.id === id)) {
+      const valid = have.slice(0, 25).map((a) => `${a.id} (${a.name})`).join(", ");
+      return { ok: false, sentence: `${arg} "${id.slice(0, 120)}" is not ${provider === "META_INSTAGRAM" ? "an" : "a"} ${what} connected to this workspace. ${valid ? `Use one of these ids from list_accounts: ${valid}.` : `No ${what} is connected.`}` };
+    }
+    choice[provider] = id;
+  }
+  return { ok: true, choice };
+}
+
 const PLATFORM_CODE = { facebook: "FB", instagram: "IG" } as const;
 const postArgs = (a: Record<string, unknown>, m: ChatAttachment | undefined): Record<string, unknown> => ({
   caption: a.caption ?? "",
@@ -273,11 +303,12 @@ const SPECS: Spec[] = [
     annotations: SEND,
     description:
       "Publishes a post right now to the shop's Facebook Page and/or Instagram account, and prepares it for TikTok. platforms: facebook, instagram, tiktok or a mix. For tiktok nothing is posted by this tool: it returns a personal link that you must give to the user, who completes and posts it on that page. caption: the post text (may be empty only with media). media_id or media_url: a picture or video; Instagram needs one (JPEG for pictures). " +
+      "facebook_account / instagram_account: optional ids from list_accounts choosing which Page or Instagram account to post as; required when several are connected (one Page per call). " +
       "It is public at once and cannot be undone through this connector, so the user should confirm the exact caption first. Links, phone numbers and @handles the owner did not write are removed from the caption. Counts against the workspace's daily post limit.",
     scope: "post",
     kind: "post",
     chat: post,
-    inputSchema: { platforms, ...postShape, media_id: mediaId, media_url: mediaUrl, request_id: requestId },
+    inputSchema: { platforms, ...postShape, media_id: mediaId, media_url: mediaUrl, facebook_account: facebookAccount, instagram_account: instagramAccount, request_id: requestId },
     toChat: postArgs,
   },
   {
@@ -285,12 +316,12 @@ const SPECS: Spec[] = [
     title: "Schedule a post",
     annotations: WRITE,
     description:
-      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now (TikTok cannot be scheduled yet: scheduling a TikTok post is coming soon to Gituas, so tell the user that; for now the TikTok link page shows their time and they post it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. " +
+      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now (TikTok cannot be scheduled yet: scheduling a TikTok post is coming soon to Gituas, so tell the user that; for now the TikTok link page shows their time and they post it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. facebook_account / instagram_account work as in post_now. " +
       "The user should confirm the caption and the time first; the post can be cancelled in the Gituas app. Counts against the workspace's daily post limit.",
     scope: "post",
     kind: "post",
     chat: chatTool("schedule_post"),
-    inputSchema: { platforms, ...postShape, when: z.string().trim().min(10).max(40).describe("ISO 8601 time, for example 2026-12-05T18:00"), media_id: mediaId, media_url: mediaUrl, request_id: requestId },
+    inputSchema: { platforms, ...postShape, when: z.string().trim().min(10).max(40).describe("ISO 8601 time, for example 2026-12-05T18:00"), media_id: mediaId, media_url: mediaUrl, facebook_account: facebookAccount, instagram_account: instagramAccount, request_id: requestId },
     toChat: (a, m) => ({ ...postArgs(a, m), when: a.when }),
   },
   {
@@ -450,6 +481,14 @@ function toolFor(spec: Spec): McpToolDef {
       // The scope and the role are checked here too, not only when the tool is listed.
       if (!hasScope(c.auth.scopes, spec.scope)) return refuse(w.refuse.scope);
       if (!can(c.auth.role, spec.chat.permission) || !can(c.auth.role, "configure")) return refuse("This workspace role may not use this tool.");
+      // facebook_account / instagram_account: the whole call acts as those accounts (the chat's checks and the publishing honour it).
+      let choice: AccountChoice = {};
+      if (spec.kind === "post") {
+        const chosen = await chosenAccounts(args, c.auth.tenantId).catch(() => null);
+        if (!chosen) return refuse(w.refuse.internal);
+        if (!chosen.ok) return refuse(chosen.sentence);
+        choice = chosen.choice;
+      }
       const given = typeof args.request_id === "string" ? args.request_id.trim() : "";
       const rid = given ? sha256hex(`${c.auth.tenantId}:${spec.name}:${given}`) : undefined;
       if (rid) {
@@ -458,7 +497,7 @@ function toolFor(spec: Spec): McpToolDef {
         const running = inFlight.get(rid);
         if (running) return running;
       }
-      const job = perform(spec, args, c, rid).catch((): McpToolResult => refuse(w.refuse.internal));
+      const job = withAccounts(choice, () => perform(spec, args, c, rid)).catch((): McpToolResult => refuse(w.refuse.internal));
       if (!rid) return job;
       inFlight.set(rid, job);
       try {

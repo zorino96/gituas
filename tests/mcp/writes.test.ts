@@ -102,7 +102,9 @@ import type { McpAuth } from "@/lib/mcp/auth";
 import { OUTBOUND_METRIC, POSTS_METRIC, ACTIONS_METRIC, MCP_MONTH_METRIC, mcpMonth } from "@/lib/mcp/limits";
 import { toolsFor } from "@/lib/mcp/server";
 import { mcpTools } from "@/lib/mcp/tools";
-import { IDEMPOTENCY_MS, mcpSentence, whenToBaghdad, writeTools } from "@/lib/mcp/tools/writes";
+import { IDEMPOTENCY_MS, mcpSentence, SEVERAL, whenToBaghdad, writeTools } from "@/lib/mcp/tools/writes";
+import { loadAccountLists } from "@/app/app/data";
+import { scopedAccount } from "@/lib/oauth/account-scope";
 import { baghdadDay } from "@/lib/ai/slots";
 
 const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read", "post", "reply", "message"], ...o });
@@ -621,5 +623,73 @@ describe("TikTok", () => {
     expect(linkOf(b.text)).toBeUndefined();
     expect(b.text).toMatch(/already done/);
     expect(h.links).toHaveLength(1);
+  });
+});
+
+describe("facebook_account / instagram_account", () => {
+  const lists = {
+    META_FACEBOOK: [{ id: "111", name: "Shop One", avatarUrl: null }, { id: "222", name: "Shop Two", avatarUrl: null }],
+    META_INSTAGRAM: [{ id: "ig1", name: "shop_one", avatarUrl: null }, { id: "ig2", name: "shop_two", avatarUrl: null }],
+    TIKTOK: [],
+    YOUTUBE: [],
+  };
+  const lal = loadAccountLists as unknown as ReturnType<typeof vi.fn>;
+  beforeEach(() => lal.mockReset().mockResolvedValue(lists));
+
+  it("both tools offer the two optional arguments", () => {
+    for (const n of ["post_now", "schedule_post"]) {
+      expect(tool(n).inputSchema.facebook_account).toBeDefined();
+      expect(tool(n).inputSchema.instagram_account).toBeDefined();
+      expect(tool(n).description).toMatch(/facebook_account/);
+    }
+  });
+
+  it("a connected id runs the whole call as that account (the chat's check and the publishing see it)", async () => {
+    const seen: unknown[] = [];
+    chat("post_now").card.mockImplementation(async () => (seen.push(["card", scopedAccount("META_FACEBOOK"), scopedAccount("META_INSTAGRAM")]), { title: "x", lines: [] }));
+    chat("post_now").execute.mockImplementation(async () => (seen.push(["execute", scopedAccount("META_FACEBOOK"), scopedAccount("META_INSTAGRAM")]), { ok: true, text: "Done." }));
+    const r = await call("post_now", { platforms: ["facebook", "instagram"], caption: "Hi", facebook_account: "222", instagram_account: "ig1" });
+    expect(r.isError).toBeUndefined();
+    expect(lal).toHaveBeenCalledWith("t1");
+    expect(seen).toEqual([
+      ["card", "222", "ig1"],
+      ["execute", "222", "ig1"],
+    ]);
+    expect(scopedAccount("META_FACEBOOK")).toBeUndefined();
+  });
+
+  it("schedule_post honours it too", async () => {
+    let fb: string | undefined;
+    chat("schedule_post").execute.mockImplementation(async () => ((fb = scopedAccount("META_FACEBOOK")), { ok: true, text: "Done." }));
+    const when = new Date(Date.now() + 3 * 3_600_000).toISOString();
+    const r = await call("schedule_post", { platforms: ["facebook"], caption: "Hi", when, facebook_account: "111" });
+    expect(r.isError).toBeUndefined();
+    expect(fb).toBe("111");
+  });
+
+  it("an id that is not connected to this workspace is refused, listing the valid ids and names, and nothing runs", async () => {
+    const r = await call("post_now", { platforms: ["facebook"], caption: "Hi", facebook_account: "999" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/facebook_account "999" is not a Facebook Page connected/);
+    expect(r.text).toContain("111 (Shop One)");
+    expect(r.text).toContain("222 (Shop Two)");
+    expect(chat("post_now").card).not.toHaveBeenCalled();
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+    expect(h.counters.size).toBe(0);
+    const ig = await call("post_now", { platforms: ["instagram"], caption: "Hi", instagram_account: "111" });
+    expect(ig.isError).toBe(true);
+    expect(ig.text).toMatch(/not an Instagram account connected/);
+    expect(ig.text).toContain("ig2 (shop_two)");
+  });
+
+  it("several accounts and no argument: the refusal names the arguments and never sends the AI app to the Gituas chat", async () => {
+    chat("post_now").card.mockRejectedValue(new ToolRefusal("There are several Facebook Pages or Instagram accounts connected, and the person has not chosen which one the chat posts as, so it would have to guess. Call show_accounts: it puts the Choose button in the chat."));
+    const r = await call("post_now", POST);
+    expect(r.isError).toBe(true);
+    expect(r.text).toBe(SEVERAL);
+    expect(r.text).toMatch(/facebook_account/);
+    expect(r.text).toMatch(/list_accounts/);
+    expect(r.text).not.toMatch(/Gituas chat/);
+    expect(lal).not.toHaveBeenCalled();
   });
 });

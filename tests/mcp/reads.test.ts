@@ -76,7 +76,7 @@ describe("registration", () => {
 });
 
 describe("list_accounts", () => {
-  it("reads the token's workspace, shows names and counts, no ids, WhatsApp only yes or no", async () => {
+  it("reads the token's workspace, shows ids and names and counts, no pictures, WhatsApp only yes or no", async () => {
     data.loadAccountLists.mockResolvedValue({
       META_FACEBOOK: [{ id: "page-secret-123", name: "My Shop", avatarUrl: "https://x/y.png" }],
       META_INSTAGRAM: [],
@@ -92,10 +92,9 @@ describe("list_accounts", () => {
     expect(db.store.findFirst.mock.calls[0][0].where.tenantId).toBe("tenant-A");
     expect(r.isError).toBeUndefined();
     expect(r.text).toContain("My Shop");
-    expect(r.text).not.toContain("page-secret-123");
     expect(r.text).not.toContain("https://x/y.png");
     const json = JSON.parse(r.text.split("\n")[0]);
-    expect(json.platforms.facebook).toEqual({ connected: 1, allowed: 2, accounts: ["My Shop"] });
+    expect(json.platforms.facebook).toEqual({ connected: 1, allowed: 2, accounts: [{ id: "page-secret-123", name: "My Shop" }] });
     expect(json.whatsapp).toEqual({ connected: true });
   });
 

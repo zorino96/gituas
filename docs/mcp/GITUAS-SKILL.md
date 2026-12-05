@@ -23,7 +23,7 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 
 | Tool | Permission | What it does |
 | --- | --- | --- |
-| `list_accounts` | Read | Connected Pages and accounts, plan, limits. Call first. |
+| `list_accounts` | Read | Connected Pages and accounts (id and name), plan, limits. Call first. |
 | `list_scheduled_posts` | Read | Posts waiting to publish and failures from the last two weeks. |
 | `list_comments` | Read | Recent comments on the shop's posts, with ids for replying. |
 | `list_conversations` | Read | Recent buyer conversations (Messenger, Instagram DM, WhatsApp), with ids. |
@@ -33,8 +33,8 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 | `get_plan` | Read | Plan, paid until, free actions left this month, and the $4 MCP Unlimited pay link on Free. Use when the user asks about plan, limits or payment; show the link unchanged. |
 | `get_connect_link` | Read | Personal link to connect Facebook, Instagram, TikTok, YouTube or WhatsApp to this workspace. |
 | `get_upload_link` | Create posts | Personal link to upload one picture or video. |
-| `post_now` | Create posts | Publish to Facebook and/or Instagram now. |
-| `schedule_post` | Create posts | Schedule a post from 10 minutes to 30 days ahead. |
+| `post_now` | Create posts | Publish to Facebook and/or Instagram now. With several Pages or Instagram accounts, pass `facebook_account` / `instagram_account` (an id from `list_accounts`), one Page per call. |
+| `schedule_post` | Create posts | Schedule a post from 10 minutes to 30 days ahead. Takes `facebook_account` / `instagram_account` like `post_now`. |
 | `reply_to_comment` | Reply to comments | Public reply to one comment. |
 | `send_message` | Send messages | Private message in an existing conversation, within 24 hours of the buyer's last message. |
 

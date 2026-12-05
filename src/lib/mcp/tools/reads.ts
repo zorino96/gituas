@@ -91,7 +91,7 @@ const list_accounts: McpToolDef = {
   name: "list_accounts",
   title: "List connected accounts",
   description:
-    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (name per platform), whether WhatsApp is connected, how many accounts per platform the plan allows against how many are connected, and one line with the workspace's plan and how many free actions are left this month. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
+    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (id and name per platform; pass a Facebook Page or Instagram id to post_now / schedule_post as facebook_account / instagram_account), whether WhatsApp is connected, how many accounts per platform the plan allows against how many are connected, and one line with the workspace's plan and how many free actions are left this month. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
   scope: "read",
   inputSchema: {},
   annotations: READ_ONLY,
@@ -106,7 +106,8 @@ const list_accounts: McpToolDef = {
       const platforms: Record<string, unknown> = {};
       let total = 0;
       for (const [provider, key] of PLATFORMS) {
-        const names = lists[provider].slice(0, 25).map((a) => a.name);
+        // The id (the platform's own public account id, never a token) is what post_now / schedule_post take as facebook_account / instagram_account.
+        const names = lists[provider].slice(0, 25).map((a) => ({ id: a.id, name: a.name }));
         total += lists[provider].length;
         platforms[key] = { connected: usage?.have[provider] ?? lists[provider].length, allowed: usage?.cap ?? null, accounts: names };
       }
