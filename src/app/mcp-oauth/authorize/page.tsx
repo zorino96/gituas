@@ -10,6 +10,7 @@ import { dirOf, getLang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { authorizeCallbackUrl, authorizeSignupUrl, consentWorkspaces, parseAuthorize, rememberedWorkspaceId } from "@/lib/mcp/consent";
+import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { consentConnections } from "@/lib/mcp/consent-connections";
 import { mcpEnabled } from "@/lib/mcp/flags";
 import { consentRequestHash, PENDING_COOKIE, pendingIsValid } from "@/lib/mcp/pending-consent";
@@ -88,6 +89,9 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
       const active = (await currentWorkspace().catch(() => null))?.id ?? "";
       const initial = workspaces.some((x) => x.id === active) ? active : workspaces[0].id;
       const connections = await consentConnections(workspaces.map((x) => x.id));
+      const tiktokSoon: Record<string, boolean> = Object.fromEntries(
+        await Promise.all(workspaces.map(async (x) => [x.id, await tiktokConnectSoon(x.id).catch(() => true)] as const)),
+      );
       body = (
         <ConsentForm
           fields={fields}
@@ -98,6 +102,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
           initialTenantId={initial}
           activeId={active}
           connections={connections}
+          tiktokSoon={tiktokSoon}
           wa={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
           connectFailed={!!sp.error}
         />

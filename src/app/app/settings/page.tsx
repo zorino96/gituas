@@ -9,6 +9,7 @@ import { chatEnabled, newsChatEnabled } from "@/lib/chat/enabled";
 import { loadDeskAccess } from "@/app/newsroom/desk-access";
 import { getChatStateAction } from "../assistant/chat-actions";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
+import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
 import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { SettingsClient } from "./settings-client";
@@ -26,7 +27,8 @@ export default async function SettingsPage({
   // TikTok Ads (the Marketing API) is offered to shops, and only where the app's id and secret are set: otherwise the option is hidden.
   const lang = await getLang();
   const adsOn = ws.kind === "MERCHANT" && tiktokAdsConfigured();
-  const [conns, lists, me, tiktokAds] = await Promise.all([
+  const [tiktokSoon, conns, lists, me, tiktokAds] = await Promise.all([
+    tiktokConnectSoon(ws.id).catch(() => true),
     loadConnections(ws.id),
     loadAccountLists(ws.id),
     db.user.findUnique({ where: { id: session!.user!.id! }, select: { email: true, passwordHash: true } }),
@@ -86,7 +88,7 @@ export default async function SettingsPage({
       connections={[
         { provider: "META_FACEBOOK", label: t.platform.FB, note: t.settings.connNote.META_FACEBOOK, ...conns.META_FACEBOOK, accounts: lists.META_FACEBOOK },
         { provider: "META_INSTAGRAM", label: t.platform.IG, note: t.settings.connNote.META_INSTAGRAM, ...conns.META_INSTAGRAM, accounts: lists.META_INSTAGRAM },
-        { provider: "TIKTOK", label: t.platform.TT, note: t.settings.connNote.TIKTOK, ...conns.TIKTOK, accounts: lists.TIKTOK },
+        { provider: "TIKTOK", label: t.platform.TT, note: t.settings.connNote.TIKTOK, ...conns.TIKTOK, accounts: lists.TIKTOK, soon: tiktokSoon },
         { provider: "YOUTUBE", label: t.platform.YT, note: t.settings.connNote.YOUTUBE, ...conns.YOUTUBE, accounts: lists.YOUTUBE },
         ...(adsOn
           ? [{ provider: "TIKTOK_ADS" as const, label: tiktokAdsWords(lang).connect.label, note: tiktokAdsWords(lang).connect.note, connected: tiktokAds.length > 0, name: tiktokAds[0]?.name, accounts: tiktokAds }]

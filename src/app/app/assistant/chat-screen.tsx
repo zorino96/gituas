@@ -47,7 +47,7 @@ export interface ChatScreenProps {
   remaining: { day: number; month: number } | null;
   support: { url: string; display: string };
   /** A new chat in a shop with nothing connected offers the connect buttons. */
-  connections?: { facebook: boolean; instagram: boolean; tiktok?: boolean; youtube?: boolean; setupFirst?: boolean };
+  connections?: { facebook: boolean; instagram: boolean; tiktok?: boolean; youtube?: boolean; setupFirst?: boolean; tiktokSoon?: boolean };
   justConnected?: boolean;
   /** The ?error= code an OAuth callback came back with (shown as one safe sentence). */
   connectError?: string;

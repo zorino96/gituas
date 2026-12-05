@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { rememberWorkspace } from "@/app/app/data";
 import { db } from "@/lib/db";
 import { consumeLink, peekLink } from "@/lib/mcp/links";
+import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { can } from "@/lib/newsroom/roles";
 
 const PROVIDERS = new Set(["facebook", "instagram", "tiktok", "youtube", "whatsapp"]);
@@ -21,10 +22,13 @@ const WHATSAPP_PAGE = "/app/whatsapp?from=mcp";
 const START_NAME: Record<string, string> = { facebook: "meta_facebook", instagram: "meta_instagram", tiktok: "tiktok", youtube: "youtube" };
 
 /** Uses the link up (it works once), then hands over to the normal connect start for that workspace. Returns only on failure. */
-export async function continueConnectAction(token: string, hubPlatform?: string): Promise<{ ok: false }> {
+export async function continueConnectAction(token: string, hubPlatform?: string): Promise<{ ok: false; soon?: true }> {
   const userId = (await auth())?.user?.id;
   if (!userId) return { ok: false };
   if (hubPlatform !== undefined) return hubConnect(token, hubPlatform, userId);
+  // A TikTok link is looked at first, so a still-coming-soon TikTok does not use it up.
+  const peeked = await peekLink(token, "connect", { userId });
+  if (peeked.ok && peeked.link.payload.platform === "tiktok" && (await tiktokConnectSoon(peeked.link.tenantId).catch(() => true))) return { ok: false, soon: true };
   const used = await consumeLink(token, "connect", { userId });
   if (!used.ok) return { ok: false };
   const { tenantId, payload } = used.link;
@@ -40,12 +44,13 @@ export async function continueConnectAction(token: string, hubPlatform?: string)
  * Hub link (no platform in the link): the person may connect several platforms from one page, so the link is looked at, not used up.
  * It stays bound to this person and workspace and still ends 15 minutes after it was made.
  */
-async function hubConnect(token: string, provider: string, userId: string): Promise<{ ok: false }> {
+async function hubConnect(token: string, provider: string, userId: string): Promise<{ ok: false; soon?: true }> {
   const seen = await peekLink(token, "connect", { userId });
   if (!seen.ok || typeof seen.link.payload.platform === "string" || !PROVIDERS.has(provider)) return { ok: false };
   const { tenantId } = seen.link;
   const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
   if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
+  if (provider === "tiktok" && (await tiktokConnectSoon(tenantId).catch(() => true))) return { ok: false, soon: true };
   await rememberWorkspace(tenantId);
   const hub = `/mcp-link/connect?t=${token}`;
   // WhatsApp connects on its own page, so hand it the way back to this list (the page shows it only for a hub address).

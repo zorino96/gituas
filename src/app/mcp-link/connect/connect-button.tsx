@@ -4,12 +4,14 @@ import { useState, useTransition } from "react";
 
 import { useLang } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
+import { TikTokSoonChip } from "@/components/soon-chip";
 import { continueConnectAction } from "./actions";
 
-export function ConnectButton({ token, platform, label }: { token: string; platform?: string; label?: string }) {
+export function ConnectButton({ token, platform, label, soon = false }: { token: string; platform?: string; label?: string; soon?: boolean }) {
   const words = mcpWords(useLang());
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
+  if (soon) return <TikTokSoonChip block />;
   return (
     <>
       <button

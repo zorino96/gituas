@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { authorizeCallbackUrl, authorizeLoginUrl, connectStartHref, consentWorkspaces, issueConsentCode, parseAuthorize, rememberedWorkspaceId, returnUrl } from "@/lib/mcp/consent";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { consentRequestHash, consumePending, PENDING_COOKIE, PENDING_COOKIE_PATH, PENDING_TTL_SEC, signPending } from "@/lib/mcp/pending-consent";
+import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { can } from "@/lib/newsroom/roles";
 
 /** Allow or Deny. Everything is checked again from the posted fields; the result is the address to send the person to. */
@@ -70,7 +71,8 @@ export async function startConnectAction(
   tenantId: string,
   platform: string,
   ack: boolean,
-): Promise<{ ok: false }> {
+): Promise<{ ok: false; soon?: true }> {
+  if (platform === "tiktok" && (await tiktokConnectSoon(tenantId).catch(() => true))) return { ok: false, soon: true };
   const raw = await requestFrom(fields);
   const userId = (await auth())?.user?.id;
   if (!raw || !userId || !mcpEnabled()) return { ok: false };

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { peekLink } from "@/lib/mcp/links";
+import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { can } from "@/lib/newsroom/roles";
 import { ConnectButton } from "./connect-button";
 
@@ -36,6 +37,7 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
     const m = await db.membership.findFirst({ where: { userId, tenantId: seen.link.tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
     if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return linkProblem(lang, "not_allowed");
     const tenant = await db.tenant.findUnique({ where: { id: seen.link.tenantId }, select: { name: true } });
+    const tiktokSoon = await tiktokConnectSoon(seen.link.tenantId).catch(() => true);
     if (!platform) {
       // The hub: every platform on one page, one button each.
       return (
@@ -46,7 +48,7 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
           </p>
           <p style={{ margin: 0 }}>{w.link.hubHint}</p>
           {Object.entries(NAMES).map(([key, name]) => (
-            <ConnectButton key={key} token={t} platform={key} label={name} />
+            <ConnectButton key={key} token={t} platform={key} label={name} soon={key === "tiktok" && tiktokSoon} />
           ))}
           <p className="gm-hint" style={{ margin: 0 }}>{w.link.whatsappHint}</p>
         </div>
@@ -60,7 +62,7 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
           {w.consent.workspace}: <bdi>{tenant?.name ?? ""}</bdi>
         </p>
         <p style={{ margin: 0 }}>{platform === "whatsapp" ? w.link.whatsappHint : w.link.connectHint}</p>
-        <ConnectButton token={t} />
+        <ConnectButton token={t} soon={platform === "tiktok" && tiktokSoon} />
       </div>
     );
   });

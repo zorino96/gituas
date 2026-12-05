@@ -16,6 +16,7 @@ import { McpCard, type McpCardState } from "./mcp-card";
 import { RedeemCard } from "./redeem-card";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { SetupTabs } from "./setup-tabs";
+import { TikTokSoonChip } from "@/components/soon-chip";
 
 interface Conn {
   provider: "META_FACEBOOK" | "META_INSTAGRAM" | "TIKTOK" | "YOUTUBE" | "TIKTOK_ADS";
@@ -25,6 +26,8 @@ interface Conn {
   name?: string;
   /** Every account connected for this platform (a workspace may have several). */
   accounts: { id: string; name: string; avatarUrl: string | null }[];
+  /** TikTok only: connecting is still coming soon for this workspace, so the connect and reconnect buttons are replaced by a note. */
+  soon?: boolean;
 }
 
 /** Iraqi numbers are shown back the way people read them: 0750 123 4567. */
@@ -192,7 +195,9 @@ export function SettingsClient({
                 {!c.accounts.length && <small>{c.note}</small>}
               </div>
               {/* One TikTok advertiser account per workspace: once it is connected, only Reconnect and Disconnect below. */}
-              {!(c.provider === "TIKTOK_ADS" && c.accounts.length) && (
+              {c.soon ? (
+                <TikTokSoonChip />
+              ) : !(c.provider === "TIKTOK_ADS" && c.accounts.length) && (
                 <a
                   href={connectHref(c.provider)}
                   className={`gm-btn small ${c.accounts.length ? "quiet" : ""}`}
@@ -217,9 +222,11 @@ export function SettingsClient({
                   <small dir="auto">{a.name}</small>
                 </div>
                 <div className="gm-row" style={{ gap: 6 }}>
-                  <a href={connectHref(c.provider)} className="gm-btn small quiet">
-                    {s.reconnect}
-                  </a>
+                  {!c.soon && (
+                    <a href={connectHref(c.provider)} className="gm-btn small quiet">
+                      {s.reconnect}
+                    </a>
+                  )}
                   <button
                     type="button"
                     className="gm-btn small quiet"

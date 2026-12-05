@@ -70,7 +70,7 @@ describe("the assistant page decides where the first connection goes", () => {
   it("sends the first connection of a shop with no store to the setup interview", async () => {
     const el = await page();
     expect(el.type).toBe(ChatScreen);
-    expect(el.props.connections).toEqual({ facebook: false, instagram: false, tiktok: false, youtube: false, setupFirst: true });
+    expect(el.props.connections).toEqual({ facebook: false, instagram: false, tiktok: false, youtube: false, setupFirst: true, tiktokSoon: false });
     expect(db.store.count).toHaveBeenCalledWith({ where: { tenantId: "t1" } });
   });
 

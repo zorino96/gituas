@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { useLang, useT } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { ConnectedKey, ConsentConnections } from "@/lib/mcp/consent-connections";
+import { TikTokSoonChip } from "@/components/soon-chip";
 import { chooseWorkspaceAction, startConnectAction } from "./actions";
 
 // The WhatsApp pop-up (Embedded Signup) is only loaded once the person asks for it.
@@ -26,13 +27,15 @@ const PLATFORMS: { key: ConnectedKey; label: string }[] = [
  * rebuilds it from the checked fields). Optional: Allow works with none.
  */
 export function ConnectStep({
-  fields, tenantId, activeId, connections, wa, failed,
+  fields, tenantId, activeId, connections, tiktokSoon, wa, failed,
 }: {
   fields: Record<string, string>;
   tenantId: string;
   /** The workspace the server already treats as the current one (cookie). */
   activeId: string;
   connections: ConsentConnections;
+  /** Per workspace id: connecting a new TikTok account is still coming soon there (the button becomes a note). */
+  tiktokSoon?: Record<string, boolean>;
   wa: { appId: string; configId: string; version: string } | null;
   failed: boolean;
 }) {
@@ -131,6 +134,7 @@ export function ConnectStep({
             </div>
           );
         }
+        if (key === "tiktok" && tiktokSoon?.[tenantId]) return <TikTokSoonChip key={key} block />;
         return (
           <button
             key={key}
