@@ -771,36 +771,18 @@ describe("YouTube", () => {
     expect(count("t1", POSTS_METRIC)).toBe(1);
   });
 
-  it("without youtube_made_for_kids it is refused, telling the AI app to decide it itself, and nothing runs", async () => {
-    const args: Record<string, unknown> = { ...YT };
-    delete args.youtube_made_for_kids;
-    const r = await call("post_now", args);
-    expect(r.isError).toBe(true);
-    expect(r.text).toContain("youtube_made_for_kids");
-    expect(r.text).toMatch(/Decide these yourself/);
-    expect(pub).not.toHaveBeenCalled();
-    expect(h.counters.size).toBe(0);
-  });
-
-  it("without youtube_title and youtube_privacy the app is not stopped: title from the caption, privacy private", async () => {
-    const args: Record<string, unknown> = { ...YT };
-    delete args.youtube_title;
-    delete args.youtube_privacy;
-    const r = await call("post_now", args);
-    expect(r.isError).toBeFalsy();
-    expect(pub).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(pub.mock.calls[0])).toContain("Our new shoes");
-    expect(r.text).toContain("YouTube: uploaded as private");
-  });
-
-  it("no title and no caption: the app is asked to write a title", async () => {
-    const args: Record<string, unknown> = { ...YT, caption: "" };
-    delete args.youtube_title;
-    const r = await call("post_now", args);
-    expect(r.isError).toBe(true);
-    expect(r.text).toContain("youtube_title");
-    expect(pub).not.toHaveBeenCalled();
-  });
+  for (const missing of ["youtube_title", "youtube_privacy", "youtube_made_for_kids"]) {
+    it(`without ${missing} it is refused (Gituas fills in no YouTube default), telling the AI app to decide it, and nothing runs`, async () => {
+      const args: Record<string, unknown> = { ...YT };
+      delete args[missing];
+      const r = await call("post_now", args);
+      expect(r.isError).toBe(true);
+      expect(r.text).toContain(missing);
+      expect(r.text).toMatch(/Decide these yourself/);
+      expect(pub).not.toHaveBeenCalled();
+      expect(h.counters.size).toBe(0);
+    });
+  }
 
   it("a picture is refused", async () => {
     const r = await call("post_now", { ...YT, media_id: "pic1" });
