@@ -356,7 +356,12 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         ok: !!(o.ok || o.pending),
         ...(o.url && (o.ok || o.pending) ? { url: o.url } : {}),
       }));
-      const lines = posts.map((x) => `${x.account ? `${x.platform} (${x.account})` : x.platform}: ${x.ok ? a.done.okMark : a.done.failMark}${x.url ? ` ${x.url}` : ""}`);
+      // Still processing (Instagram video) is not "done": the line says so in the publisher's own words, so nobody reports it as live.
+      const lines = posts.map((x, i) => {
+        const o = r.results[i];
+        const mark = o && o.pending && !o.ok ? (o.error || a.done.okMark) : x.ok ? a.done.okMark : a.done.failMark;
+        return `${x.account ? `${x.platform} (${x.account})` : x.platform}: ${mark}${x.url ? ` ${x.url}` : ""}`;
+      });
       return went ? { ok: true, text: `${a.done.posted}\n${lines.join("\n")}`, posts } : { ok: false, error: `${a.done.postFailed}\n${lines.join("\n")}` };
     }
     case "set_auto_replies": {
