@@ -669,6 +669,20 @@ describe("facebook_account / instagram_account", () => {
     expect(fb).toBe("111");
   });
 
+  it("the result names the Page posted as and its link, as text and as data, and no account that was not posted to", async () => {
+    const url = "https://www.facebook.com/reel/123";
+    chat("post_now").execute.mockResolvedValue({
+      ok: true,
+      text: `Posted:\nFacebook (Shop Two): done ${url}`,
+      data: { posts: [{ platform: "Facebook", account: "Shop Two", ok: true, url }] },
+    });
+    const r = await call("post_now", { platforms: ["facebook"], caption: "Hi", facebook_account: "222" });
+    expect(r.isError).toBeUndefined();
+    expect(r.text).toContain(`Facebook (Shop Two): done ${url}`);
+    expect(r.text).toContain('"posts":[{"platform":"Facebook","account":"Shop Two","ok":true,"url":"https://www.facebook.com/reel/123"}]');
+    expect(r.text).not.toMatch(/Instagram|shop_one|Shop One/);
+  });
+
   it("an id that is not connected to this workspace is refused, listing the valid ids and names, and nothing runs", async () => {
     const r = await call("post_now", { platforms: ["facebook"], caption: "Hi", facebook_account: "999" });
     expect(r.isError).toBe(true);

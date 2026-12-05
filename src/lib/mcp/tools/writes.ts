@@ -556,6 +556,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   }
 
   let resultText = "";
+  // Each Facebook / Instagram target with the account it went (or goes) to and the post's link: the same facts as the text, as data.
+  let posts: unknown;
   if (chatRun) {
     const run = chatRun;
     let result;
@@ -577,6 +579,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
       return done(false, await refusedSentence(result.text), "failed");
     }
     resultText = result.text;
+    posts = (result.data as { posts?: unknown } | undefined)?.posts;
   }
   // YouTube, in the same one action: on its own a failure gives the places back (unless it may still go through); after a Facebook /
   // Instagram post that went out, the call stays a success and the YouTube line says what happened.
@@ -593,7 +596,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const left = await leftToday(auth.tenantId);
   // A Free workspace with 5 or fewer of the month's actions left hears it now, with the pay link; unlimited plans never do.
   const warn = monthWarning(auth.tenantId, slots.used);
-  const body = { ok: true, tool: spec.name, ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
+  const body = { ok: true, tool: spec.name, ...(Array.isArray(posts) ? { posts } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
   const warnNote = warn ? `\n${warn.sentence}` : "";
   const note = stripped ? "\nLinks, phone numbers or @handles in your text were removed because only the owner may add them." : "";
   // Facebook / Instagram are posted; the TikTok part, if asked for, is a link for the person.

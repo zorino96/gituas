@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 const ws = vi.hoisted(() => ({ current: { id: "t1", role: "OWNER", kind: "MERCHANT" } as { id: string; role: string; kind: string } | null }));
 const db = vi.hoisted(() => ({
@@ -97,6 +97,28 @@ describe("runToolAction", () => {
       media: { url: OWN, pathname: att.pathname, type: "IMAGE" },
       productId: "p2",
     });
+  });
+
+  it("a post's result names the Page it really went to and its link, never the shop's other accounts", async () => {
+    const { loadAccountLists } = await import("@/app/app/data");
+    const { withAccounts } = await import("@/lib/oauth/account-scope");
+    // The other tests keep their one-Page list.
+    const before = vi.mocked(loadAccountLists).getMockImplementation()!;
+    onTestFinished(() => void vi.mocked(loadAccountLists).mockImplementation(before));
+    vi.mocked(loadAccountLists).mockResolvedValue({
+      META_FACEBOOK: [{ id: "fb1", name: "The Secret File", avatarUrl: null }, { id: "fb2", name: "Hawalnoos", avatarUrl: null }],
+      META_INSTAGRAM: [{ id: "ig1", name: "thesecretfile26", avatarUrl: null }],
+      TIKTOK: [],
+      YOUTUBE: [],
+    });
+    const url = "https://www.facebook.com/reel/42";
+    vi.mocked(publishAction).mockResolvedValue({ ok: true, results: [{ target: "FB", accountId: "fb2", ok: true, url }] });
+    const r = await withAccounts({ META_FACEBOOK: "fb2" }, () => runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "post_now", args: { caption: "Hello", targets: ["FB"] } }));
+    expect(r.ok).toBe(true);
+    const text = (r as { text: string }).text;
+    expect(text).toContain(`Facebook (Hawalnoos): done ${url}`);
+    expect(text).not.toMatch(/Instagram|thesecretfile26|The Secret File/);
+    expect(vi.mocked(publishAction).mock.calls[0][0]).toMatchObject({ accounts: { FB: ["fb2"] } });
   });
 
   it("refuses a platform that is not connected, without publishing", async () => {

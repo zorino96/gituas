@@ -454,7 +454,7 @@ describe("the older tools' runs", () => {
   it("schedule with the Baghdad time as given", async () => {
     vi.mocked(schedulePublishAction).mockResolvedValue({ ok: true, id: "x", runAt: "2026-10-20T16:30:00.000Z" });
     const r = await run("schedule_post", { caption: "Later", targets: ["FB"], when: "2026-10-20T19:30" });
-    expect(r).toMatchObject({ ok: true, text: "Scheduled for 2026-10-20 19:30 (Baghdad time).\nAccounts: Shop two" });
+    expect(r).toMatchObject({ ok: true, text: "Scheduled for 2026-10-20 19:30 (Baghdad time).\nFacebook (Page)" });
     expect(vi.mocked(schedulePublishAction).mock.calls[0][1]).toBe("2026-10-20T19:30");
   });
 

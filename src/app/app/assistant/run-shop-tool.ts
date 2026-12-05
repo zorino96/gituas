@@ -25,7 +25,7 @@ import { videoChoice } from "../video/choice";
 import { createVideoAction, saveVideoAutoAction } from "../video/actions";
 import { hasPlanArgs, ideaLength, mergeDailyPlan, PLAN_IDEA_MAX, type DailyArgs } from "../video/daily-plan";
 import type { VideoFacts } from "../video/story-form";
-import { loadAccountLists, loadConnections, type Connections } from "../data";
+import { loadAccountLists, loadConnections, type AccountLists, type Connections } from "../data";
 
 export type ToolResult =
   | {
@@ -37,8 +37,20 @@ export type ToolResult =
       jobId?: string;
       /** A post scheduled: the chat links it to its thread so the result comes back into it (src/lib/chat/jobs.ts). */
       scheduled?: { id: string; runAt: string };
+      /** post_now / schedule_post: each target with the account it went (or will go) to and, once posted, the post's link. */
+      posts?: PostLine[];
     }
   | { ok: false; error: string };
+
+/** One target of a post as the result tells it. `account` is "" when its name is not known. */
+export interface PostLine {
+  platform: string;
+  account: string;
+  ok?: boolean;
+  url?: string;
+}
+
+const platformOf = (tg: string) => (tg === "FB" ? "Facebook" : tg === "IG" ? "Instagram" : tg);
 
 const ID = /^a\d{1,2}$/;
 
@@ -190,6 +202,23 @@ export function chosenPostAccounts(targets: readonly ("FB" | "IG")[]): NonNullab
   return Object.keys(out).length ? out : undefined;
 }
 
+/**
+ * The name of the account a post goes to: the publisher's own name for it, else the name of that id in the workspace's list, else the
+ * platform's only account (a post with no choice goes there). "" when none is known: then nothing is named rather than a guess.
+ */
+export function postAccountName(tg: "FB" | "IG", lists: AccountLists, accountId?: string, accountName?: string, conns?: Connections): string {
+  if (accountName) return accountName;
+  const list = lists[POST_PROVIDER[tg]] ?? [];
+  const id = accountId ?? scopedAccount(POST_PROVIDER[tg]);
+  const named = id ? list.find((x) => x.id === id)?.name : list.length === 1 ? list[0].name : undefined;
+  if (named) return named;
+  // The connection's own name, only when it is that same account (or the platform's one account).
+  const conn = conns?.[POST_PROVIDER[tg]];
+  if (!conn?.name) return "";
+  if (id) return id === conn.accountId ? conn.name : "";
+  return list.length <= 1 ? conn.name : "";
+}
+
 export async function postProblem(tenantId: string, args: Record<string, unknown>, atts: ChatAttachment[], conns: Connections): Promise<PostProblem | null> {
   const targets = args.targets as ("FB" | "IG")[];
   const connected = { FB: !!conns.META_FACEBOOK.connected, IG: !!conns.META_INSTAGRAM.connected };
@@ -301,6 +330,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       const m = args.media ? att(args.media) : undefined;
       // The accounts the person chose in the chat (a scheduled post keeps them: the job that publishes it later has no chat to ask).
       const accounts = chosenPostAccounts(targets);
+      const lists = await loadAccountLists(tenantId);
       const post = {
         caption: String(args.caption ?? ""),
         targets,
@@ -310,13 +340,24 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       };
       if (tool === "schedule_post") {
         const r = await schedulePublishAction(post, String(args.when));
-        return r.ok ? { ok: true, text: a.done.scheduled(String(args.when).replace("T", " ")), scheduled: { id: r.id, runAt: r.runAt } } : { ok: false, error: r.error };
+        if (!r.ok) return { ok: false, error: r.error };
+        // The accounts it will post as, by name: never the shop's other accounts.
+        const later = targets.map((tg) => ({ platform: platformOf(tg), account: postAccountName(tg, lists, accounts?.[tg]?.[0], undefined, conns) }));
+        const names = later.map((x) => (x.account ? `${x.platform} (${x.account})` : x.platform));
+        return { ok: true, text: `${a.done.scheduled(String(args.when).replace("T", " "))}\n${names.join("\n")}`, scheduled: { id: r.id, runAt: r.runAt }, posts: later };
       }
       const r = await publishAction(input.igDeadlineMs && targets.includes("IG") ? { ...post, igDeadlineMs: input.igDeadlineMs } : post);
       if (!r.ok) return { ok: false, error: r.error };
       const went = r.results.some((o) => o.ok || o.pending);
-      const lines = r.results.map((o) => `${o.target === "FB" ? "Facebook" : o.target === "IG" ? "Instagram" : o.target}: ${o.ok || o.pending ? a.done.okMark : a.done.failMark}`);
-      return went ? { ok: true, text: `${a.done.posted}\n${lines.join("\n")}` } : { ok: false, error: `${a.done.postFailed}\n${lines.join("\n")}` };
+      // Each target says the account it really went to and the post's link: the person (and an AI app) must never read an account that was not posted to.
+      const posts: PostLine[] = r.results.map((o) => ({
+        platform: platformOf(o.target),
+        account: o.target === "FB" || o.target === "IG" ? postAccountName(o.target, lists, o.accountId ?? accounts?.[o.target]?.[0], o.accountName, conns) : o.accountName ?? "",
+        ok: !!(o.ok || o.pending),
+        ...(o.url && (o.ok || o.pending) ? { url: o.url } : {}),
+      }));
+      const lines = posts.map((x) => `${x.account ? `${x.platform} (${x.account})` : x.platform}: ${x.ok ? a.done.okMark : a.done.failMark}${x.url ? ` ${x.url}` : ""}`);
+      return went ? { ok: true, text: `${a.done.posted}\n${lines.join("\n")}`, posts } : { ok: false, error: `${a.done.postFailed}\n${lines.join("\n")}` };
     }
     case "set_auto_replies": {
       const r = await saveStoreSettingsAction(store.id, { automationEnabled: !!args.on });

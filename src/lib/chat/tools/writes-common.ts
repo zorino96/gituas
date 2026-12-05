@@ -106,8 +106,9 @@ export async function runShop(ctx: ToolCtx, tool: ToolName, args: object): Promi
   // A video or a scheduled post is a long job: it is linked to this thread, which then waits for it and gets the result as a message.
   if (done.jobId) await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "advideo", jobId: done.jobId, lang: ctx.lang });
   if (done.scheduled) await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "scheduled", jobId: done.scheduled.id, lang: ctx.lang, dueAt: new Date(done.scheduled.runAt) });
-  const text = WORKSPACE_WIDE.includes(tool) ? done.text : inShop(ctx.lang, done.text, r);
-  return { ok: true, text, ...(done.media ? { media: done.media } : {}), ...(done.jobId ? { jobId: done.jobId } : {}) };
+  // A post already names, per platform, the account it went (or goes) to: a shop line would name the shop's other accounts too.
+  const text = WORKSPACE_WIDE.includes(tool) || done.posts ? done.text : inShop(ctx.lang, done.text, r);
+  return { ok: true, text, ...(done.media ? { media: done.media } : {}), ...(done.jobId ? { jobId: done.jobId } : {}), ...(done.posts ? { data: { posts: done.posts } } : {}) };
 }
 
 /** The platform as the model reads it in a refusal. */
