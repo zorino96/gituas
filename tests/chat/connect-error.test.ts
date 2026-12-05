@@ -20,5 +20,14 @@ describe("connectErrorNotice", () => {
       expect(connectErrorNotice("constructor", d)!.text).toBe(d.settings.connectFailed);
       expect(connectErrorNotice(undefined, d)).toBeNull();
     });
+    it(`maps the TikTok connect codes to their own sentences in ${lang}`, () => {
+      for (const code of ["tiktok_soon", "session_mismatch", "oauth_failed", "scope_not_authorized"] as const) {
+        const notice = connectErrorNotice(code, d)!;
+        expect(notice.text).toBe(d.settings.connectErrors[code]);
+        expect(notice.text.trim().length).toBeGreaterThan(10);
+        expect(notice.text).not.toBe(d.settings.connectFailed);
+        expect(notice.upgrade).toBe(false);
+      }
+    });
   }
 });
