@@ -5,6 +5,7 @@
 
 import { ckb, type Dict } from "@/lib/i18n/ckb";
 import { num } from "@/lib/i18n/num";
+import { tiktokTranslate } from "@/lib/publishers/tiktok-errors";
 
 export { num };
 
@@ -52,6 +53,8 @@ export const PRIVACY_LABEL: Record<string, string> = ckb.privacy;
 /** Turn a raw platform error into one line a merchant can act on. */
 export function friendlyError(raw: string | undefined, t: Dict = ckb): string {
   if (!raw) return t.errors.generic;
+  const tt = tiktokTranslate(raw, t.errors.tiktok as never);
+  if (tt) return tt;
   if (/not connected|expired|reconnect|190/i.test(raw)) return t.errors.expired;
   if (/rate|limit|613|\(#4\)/i.test(raw)) return t.errors.rateLimit;
   if (/outside|24.?h|window|2018278|10\b/i.test(raw)) return t.errors.window24h;
