@@ -8,7 +8,8 @@ export const maxDuration = 60;
  * Serves merchant media from our own domain.
  *
  * TikTok's Direct Post pulls the video from a URL, and only from a URL prefix
- * verified in the TikTok portal — `https://gituas.vercel.app/`. Files live in
+ * verified in the TikTok portal (the origin is the one publish-core.ts builds
+ * media URLs on). Files live in
  * Vercel Blob on another host, so TikTok is given `/m/<blob path>` and this
  * route streams the bytes through. Only paths under `merchant/` are served;
  * anything else is a 404, so the route cannot be used to read other blobs.

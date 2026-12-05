@@ -10,7 +10,8 @@
 //       video from our domain-verified URL (PULL_FROM_URL).
 //
 //  The video URL must live on a URL prefix verified in the TikTok app's
-//  "URL properties" (we verified https://gituas.vercel.app/).
+//  "URL properties". The video origin comes from publish-core.ts, and the
+//  verified prefix in the TikTok portal must cover that origin.
 
 import { db } from "@/lib/db";
 import { accountWhere } from "@/lib/oauth/account-scope";
