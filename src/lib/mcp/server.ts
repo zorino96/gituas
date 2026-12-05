@@ -13,7 +13,7 @@ import type { McpToolDef } from "@/lib/mcp/tools/types";
 export const SERVER_INFO = { name: "gituas", version: "1.0.0" } as const;
 
 const BASE_INSTRUCTIONS =
-  "Gituas lets you act on the user's connected Facebook, Instagram, TikTok, YouTube and WhatsApp accounts. " +
+  "Gituas (gituas.com) is a social media tool for shops and news pages; it is not GitHub. It lets you act on the user's connected Facebook, Instagram, TikTok, YouTube and WhatsApp accounts. " +
   "Call list_accounts first. Show the user the caption before posting. Never invent links. Never post without a clear ask.";
 
 /** The server instructions, with the "coming soon" rule while any platform permission is still waiting (computed from the environment on each request, so it ends with the last approval). */
