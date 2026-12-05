@@ -104,7 +104,7 @@ const get_upload_link: McpToolDef = {
   name: "get_upload_link",
   title: "Get media upload link",
   description:
-    "Gives the user a personal link (valid 15 minutes, works once) to a page where they pick or take ONE picture or video from their phone or computer. The file never passes through this chat. When they are done the page shows a media id; call list_media to see it, then pass it as media_id to post_now or schedule_post. Videos are uploaded only this way. The link is single-use and is meant to be shown to the user unchanged.",
+    "Gives the user a personal link (valid 15 minutes, works once) to a page where they pick or take ONE picture or video from their phone or computer. The file never passes through this chat. When they are done the page shows a media id; call list_media to see it, then pass it as media_id to post_now or schedule_post. Videos are uploaded only this way. The link is single-use and is meant to be shown to the user unchanged. An app that can run code and already has the file on the user's computer may upload it itself with the token t from the link (no browser needed): 1) POST https://gituas.com/api/mcp/upload with JSON {\"t\": t, \"step\": \"presign\", \"contentType\": \"video/mp4\" (or image/jpeg, image/png, image/webp, video/quicktime), \"size\": bytes} returns uploadUrl; 2) PUT the file bytes to uploadUrl with that same Content-Type header; 3) POST {\"t\": t, \"step\": \"complete\"} returns mediaId.",
   scope: "post",
   inputSchema: { kind: z.enum(["image", "video"]) },
   annotations: NOT_READ_ONLY,
