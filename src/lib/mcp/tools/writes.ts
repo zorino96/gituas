@@ -263,11 +263,14 @@ interface YouTubePrep {
 
 /** Everything that can be refused before the upload (nothing is written). The privacy and the audience are the owner's answers, never the AI app's. */
 async function prepareYouTube(args: Record<string, unknown>, c: McpToolCtx, media: ChatAttachment | undefined, corpus: ReturnType<typeof ownerCorpus>): Promise<{ ok: true; prep: YouTubePrep } | { ok: false; sentence: string }> {
-  const rawTitle = typeof args.youtube_title === "string" ? args.youtube_title.trim() : "";
-  const asked = typeof args.youtube_privacy === "string" && (YT_PRIVACY as readonly string[]).includes(args.youtube_privacy) ? (args.youtube_privacy as YtPrivacy) : null;
+  // The AI app made or chose the video, so it answers these itself (owner rule 2026-12-05: the user is not there to ask). Title: from the
+  // caption's first line when left out; privacy: private when left out; made-for-kids: the app must declare it from what the video is.
+  const captionLine = typeof args.caption === "string" ? (args.caption.trim().split(String.fromCharCode(10))[0] ?? "").trim() : "";
+  const rawTitle = typeof args.youtube_title === "string" && args.youtube_title.trim() ? args.youtube_title.trim() : [...captionLine].slice(0, 100).join("").trim();
+  const asked: YtPrivacy = typeof args.youtube_privacy === "string" && (YT_PRIVACY as readonly string[]).includes(args.youtube_privacy) ? (args.youtube_privacy as YtPrivacy) : "private";
   const kids = typeof args.youtube_made_for_kids === "boolean" ? args.youtube_made_for_kids : null;
-  const missing = [!rawTitle && "youtube_title (the video's title)", !asked && "youtube_privacy (public, unlisted or private: who may watch)", kids === null && "youtube_made_for_kids (true or false)"].filter((x): x is string => !!x);
-  if (missing.length) return { ok: false, sentence: `YouTube needs answers that only the user can give: ${missing.join(", ")}. Nothing was posted. Ask the user in one short question, then call again with their answers. Never choose them yourself.` };
+  const missing = [!rawTitle && "youtube_title (write a title for the video, at most 100 characters)", kids === null && "youtube_made_for_kids (decide it from what the video is: true only if it is made for children)"].filter((x): x is string => !!x);
+  if (missing.length) return { ok: false, sentence: `YouTube still needs: ${missing.join("; ")}. Nothing was posted. Decide these yourself from the video you are posting and call again; ask the user only if you truly cannot tell.` };
   if (!media) return { ok: false, sentence: "YouTube needs a video: give media_id (a video uploaded through get_upload_link, see list_media). Nothing was posted." };
   if (media.kind !== "video") return { ok: false, sentence: "YouTube takes only videos and this media is a picture. Leave youtube out or give a video. Nothing was posted." };
   const title = cleanOutbound(rawTitle, corpus).trim();
@@ -313,7 +316,7 @@ async function uploadYouTube(c: McpToolCtx, p: YouTubePrep): Promise<{ ok: true;
     if (!o?.ok) return { ok: false, sentence: `YouTube: the upload failed${o?.error ? `: ${o.error.slice(0, 300)}` : "."}`, reason: "failed" };
     const soon = p.privacy !== p.asked ? soonNote("youtube_public") : "";
     const data = { platform: "youtube", ok: true, videoId: o.externalId ?? null, url: o.url ?? null, privacy: p.privacy, ...(soon ? { askedPrivacy: p.asked, coming_soon: soonEntry("youtube_public") } : {}) };
-    const text = `YouTube: uploaded as ${p.privacy}${o.url ? ` (${o.url})` : ""}.${soon ? ` The user asked for ${p.asked}, but it was uploaded as private: ${soon} ${soonEntry("youtube_public").works_now}` : ""}`;
+    const text = `YouTube: uploaded as ${p.privacy}${o.url ? ` (${o.url})` : ""}.${soon ? ` ${p.asked} was asked for, but it was uploaded as private: ${soon} ${soonEntry("youtube_public").works_now}` : ""}`;
     return { ok: true, text, data };
   } catch (e) {
     if (e instanceof Error && e.name === "TimeoutError") return { ok: false, sentence: "The YouTube upload took too long and may still have gone through. Check YouTube Studio before trying again.", reason: "unknown" };
@@ -341,9 +344,9 @@ const mediaId = z.string().trim().min(1).max(60).optional().describe("The media 
 const mediaUrl = z.string().trim().max(1000).optional().describe("Alternative to media_id: the https address of a file already uploaded to this workspace. Never use another site's address.");
 const platforms = z.array(z.enum(["facebook", "instagram", "tiktok"])).min(1).max(3).describe("Where to post: facebook, instagram, tiktok or any mix. TikTok is never posted directly: you get a personal link for the user, who checks TikTok's settings and presses Post themselves. TikTok needs a picture (JPEG) or a video.");
 const postPlatforms = z.array(z.enum(["facebook", "instagram", "tiktok", "youtube"])).min(1).max(4).describe("Where to post: facebook, instagram, tiktok, youtube or any mix. TikTok is never posted directly: you get a personal link for the user, who checks TikTok's settings and presses Post themselves. TikTok needs a picture (JPEG) or a video. YouTube needs a video and youtube_title, youtube_privacy and youtube_made_for_kids.");
-const youtubeTitle = z.string().trim().min(1).max(100).optional().describe("Required for youtube: the video's title, at most 100 characters, as the user wants it. The caption becomes the description.");
-const youtubePrivacy = z.enum(YT_PRIVACY).optional().describe("Required for youtube: who may watch, public, unlisted or private. Only the user decides it: ask them, never choose it yourself.");
-const youtubeMadeForKids = z.boolean().optional().describe("Required for youtube: whether the video is made for kids (true or false). Only the user decides it: ask them, never choose it yourself.");
+const youtubeTitle = z.string().trim().min(1).max(100).optional().describe("For youtube: the video's title, at most 100 characters; write it yourself (the user's wording if they gave one). Left out, the caption's first line is used. The caption becomes the description.");
+const youtubePrivacy = z.enum(YT_PRIVACY).optional().describe("For youtube: who may watch, public, unlisted or private. Choose it yourself unless the user said; left out, private.");
+const youtubeMadeForKids = z.boolean().optional().describe("Required for youtube: whether the video is made for kids. Decide it yourself from what the video is (true only for content made for children); ask the user only if you truly cannot tell.");
 const youtubeAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The YouTube channel to upload to: its id exactly as list_accounts gives it. Needed when several channels are connected.");
 
 const post = chatTool("post_now");
@@ -388,7 +391,7 @@ const SPECS: Spec[] = [
     annotations: SEND,
     description:
       "Publishes a post right now to the shop's Facebook Page and/or Instagram account, uploads a video to the workspace's YouTube channel, and prepares it for TikTok. platforms: facebook, instagram, tiktok, youtube or a mix. For tiktok nothing is posted by this tool: it returns a personal link that you must give to the user, who completes and posts it on that page. caption: the post text (may be empty only with media). media_id or media_url: a picture or video; Instagram needs one (JPEG for pictures). " +
-      "youtube needs a video (never a picture) and three answers: youtube_title (at most 100 characters), youtube_privacy (public, unlisted or private) and youtube_made_for_kids (true or false); the caption becomes the description. The privacy and made-for-kids answers are the user's alone: when they have not said them, ask; never choose them. While public YouTube uploads are coming soon, every upload stays private whatever was asked, and the result says so. " +
+      "youtube needs a video (never a picture) and three answers: youtube_title (at most 100 characters), youtube_privacy (public, unlisted or private) and youtube_made_for_kids (true or false); the caption becomes the description. You decide these yourself from the video you are posting (the user may not be there): youtube_title defaults to the caption's first line, youtube_privacy defaults to private, and youtube_made_for_kids must be declared by you (true only for content made for children); follow the user's wishes when they gave any. While public YouTube uploads are coming soon, every upload stays private whatever was asked, and the result says so. " +
       "facebook_account / instagram_account / youtube_account: optional ids from list_accounts choosing which Page, Instagram account or YouTube channel to post as; required when several are connected (one Page per call). " +
       "It is public at once and cannot be undone through this connector, so the user should confirm the exact caption first. Links, phone numbers and @handles the owner did not write are removed from the caption. Counts against the workspace's daily post limit.",
     scope: "post",

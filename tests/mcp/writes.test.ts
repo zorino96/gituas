@@ -727,7 +727,7 @@ describe("YouTube", () => {
     expect(input).toMatchObject({ targets: ["YT"], caption: "Our new shoes", media: { url: "https://media.gituas.com/merchant/t1/v.mp4", type: "VIDEO" }, youtube: { title: "New shoes", description: "Our new shoes", privacy: "private", madeForKids: false } });
     expect(r.text).toContain("https://youtu.be/abc123");
     expect(r.text).toMatch(/coming soon/);
-    expect(r.text).toMatch(/asked for public/);
+    expect(r.text).toMatch(/public was asked for/);
     expect(chat("post_now").card).not.toHaveBeenCalled();
     expect(chat("post_now").execute).not.toHaveBeenCalled();
     expect(count("t1", POSTS_METRIC)).toBe(1);
@@ -757,19 +757,36 @@ describe("YouTube", () => {
     expect(count("t1", POSTS_METRIC)).toBe(1);
   });
 
-  for (const missing of ["youtube_title", "youtube_privacy", "youtube_made_for_kids"]) {
-    it(`without ${missing} it is refused, telling the AI app to ask the user, and nothing runs`, async () => {
-      const args: Record<string, unknown> = { ...YT };
-      delete args[missing];
-      const r = await call("post_now", args);
-      expect(r.isError).toBe(true);
-      expect(r.text).toContain(missing);
-      expect(r.text).toMatch(/Ask the user/);
-      expect(r.text).toMatch(/Never choose/);
-      expect(pub).not.toHaveBeenCalled();
-      expect(h.counters.size).toBe(0);
-    });
-  }
+  it("without youtube_made_for_kids it is refused, telling the AI app to decide it itself, and nothing runs", async () => {
+    const args: Record<string, unknown> = { ...YT };
+    delete args.youtube_made_for_kids;
+    const r = await call("post_now", args);
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("youtube_made_for_kids");
+    expect(r.text).toMatch(/Decide these yourself/);
+    expect(pub).not.toHaveBeenCalled();
+    expect(h.counters.size).toBe(0);
+  });
+
+  it("without youtube_title and youtube_privacy the app is not stopped: title from the caption, privacy private", async () => {
+    const args: Record<string, unknown> = { ...YT };
+    delete args.youtube_title;
+    delete args.youtube_privacy;
+    const r = await call("post_now", args);
+    expect(r.isError).toBeFalsy();
+    expect(pub).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(pub.mock.calls[0])).toContain("Our new shoes");
+    expect(r.text).toContain("YouTube: uploaded as private");
+  });
+
+  it("no title and no caption: the app is asked to write a title", async () => {
+    const args: Record<string, unknown> = { ...YT, caption: "" };
+    delete args.youtube_title;
+    const r = await call("post_now", args);
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("youtube_title");
+    expect(pub).not.toHaveBeenCalled();
+  });
 
   it("a picture is refused", async () => {
     const r = await call("post_now", { ...YT, media_id: "pic1" });
