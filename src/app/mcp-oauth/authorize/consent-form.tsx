@@ -11,7 +11,7 @@ import { ConnectStep } from "./connect-step";
 
 /** Allow / Deny. On success the browser goes to the app's own address (it may be an app scheme, so not a server redirect). */
 export function ConsentForm({
-  fields, clientName, host, scopes, workspaces, initialTenantId, activeId, connections, tiktokSoon, wa, connectFailed,
+  fields, clientName, host, scopes, workspaces, initialTenantId, activeId, connections, tiktokSoon, wa, connectFailed, connectError,
 }: {
   fields: Record<string, string>;
   clientName: string;
@@ -27,6 +27,8 @@ export function ConsentForm({
   tiktokSoon?: Record<string, boolean>;
   wa?: { appId: string; configId: string; version: string } | null;
   connectFailed?: boolean;
+  /** The opaque ?error= code a platform round trip came back with (shown as its own sentence). */
+  connectError?: string;
 }) {
   const words = mcpWords(useLang());
   const w = words.consent;
@@ -92,6 +94,7 @@ export function ConsentForm({
           tiktokSoon={tiktokSoon}
           wa={wa ?? null}
           failed={connectFailed === true}
+          errorCode={connectError}
         />
       )}
 

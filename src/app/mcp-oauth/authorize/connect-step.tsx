@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { useLang, useT } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { ConnectedKey, ConsentConnections } from "@/lib/mcp/consent-connections";
+import { connectErrorNotice } from "@/app/app/assistant/chat-connect-error";
 import { TikTokSoonChip } from "@/components/soon-chip";
 import { chooseWorkspaceAction, startConnectAction } from "./actions";
 
@@ -27,7 +28,7 @@ const PLATFORMS: { key: ConnectedKey; label: string }[] = [
  * rebuilds it from the checked fields). Optional: Allow works with none.
  */
 export function ConnectStep({
-  fields, tenantId, activeId, connections, tiktokSoon, wa, failed,
+  fields, tenantId, activeId, connections, tiktokSoon, wa, failed, errorCode,
 }: {
   fields: Record<string, string>;
   tenantId: string;
@@ -38,6 +39,8 @@ export function ConnectStep({
   tiktokSoon?: Record<string, boolean>;
   wa: { appId: string; configId: string; version: string } | null;
   failed: boolean;
+  /** The code the platform round trip came back with: a known one gets its own sentence. */
+  errorCode?: string;
 }) {
   const w = mcpWords(useLang()).consent;
   const all = useT();
@@ -66,6 +69,10 @@ export function ConnectStep({
   }, [tenantId]);
 
   const mine = connections[tenantId] ?? {};
+  // Only the error that came back with the page (not a refusal from a button pressed since) has a code.
+  const [pressed, setPressed] = useState(false);
+  const notice = errorCode ? connectErrorNotice(errorCode, all) : null;
+  const failedByCode = !pressed;
 
   function go(platform: string) {
     if (!ack) {
@@ -74,6 +81,7 @@ export function ConnectStep({
       return;
     }
     setErr(false);
+    setPressed(true);
     start(async () => {
       // A started connect leaves this page; it only returns here when something was refused.
       await startConnectAction(fields, tenantId, platform, true);
@@ -150,7 +158,7 @@ export function ConnectStep({
           </button>
         );
       })}
-      {err && <p className="gm-err" role="alert" style={{ margin: 0 }}>{w.connectFailed}</p>}
+      {err && <p className="gm-err" role="alert" style={{ margin: 0 }}>{(failedByCode && notice?.text) || w.connectFailed}</p>}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { linkProblem, linkShell } from "../shell";
 import { db } from "@/lib/db";
+import { dict } from "@/lib/i18n";
+import { connectErrorNotice } from "@/app/app/assistant/chat-connect-error";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { peekLink } from "@/lib/mcp/links";
@@ -37,6 +39,9 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
     const m = await db.membership.findFirst({ where: { userId, tenantId: seen.link.tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
     if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return linkProblem(lang, "not_allowed");
     const tenant = await db.tenant.findUnique({ where: { id: seen.link.tenantId }, select: { name: true } });
+    // A platform that sent the person back with a problem: one safe sentence (unknown codes get the generic one).
+    const notice = typeof sp.error === "string" && sp.error ? connectErrorNotice(sp.error, dict(lang))?.text : undefined;
+    const noticeEl = notice ? <p className="gm-err" role="alert" style={{ margin: 0 }}>{notice}</p> : null;
     const tiktokSoon = await tiktokConnectSoon(seen.link.tenantId).catch(() => true);
     if (!platform) {
       // The hub: every platform on one page, one button each.
@@ -47,6 +52,7 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
             {w.consent.workspace}: <bdi>{tenant?.name ?? ""}</bdi>
           </p>
           <p style={{ margin: 0 }}>{w.link.hubHint}</p>
+          {noticeEl}
           {Object.entries(NAMES).map(([key, name]) => (
             <ConnectButton key={key} token={t} platform={key} label={name} soon={key === "tiktok" && tiktokSoon} />
           ))}
@@ -62,6 +68,7 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
           {w.consent.workspace}: <bdi>{tenant?.name ?? ""}</bdi>
         </p>
         <p style={{ margin: 0 }}>{platform === "whatsapp" ? w.link.whatsappHint : w.link.connectHint}</p>
+        {noticeEl}
         <ConnectButton token={t} soon={platform === "tiktok" && tiktokSoon} />
       </div>
     );

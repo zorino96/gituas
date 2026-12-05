@@ -105,6 +105,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
           tiktokSoon={tiktokSoon}
           wa={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
           connectFailed={!!sp.error}
+          connectError={typeof sp.error === "string" ? sp.error : undefined}
         />
       );
     }

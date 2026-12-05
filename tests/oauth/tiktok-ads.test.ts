@@ -130,4 +130,13 @@ describe("the callback", () => {
     expect(flow.completeOAuth).not.toHaveBeenCalled();
     expect(res.headers.get("location")).toContain("error=");
   });
+  it("never puts a provider error text in the address", async () => {
+    db.oAuthState.findUnique.mockResolvedValue({ redirectTo: "/app/settings" });
+    const { GET } = await import("@/app/api/oauth/[provider]/callback/route");
+    const a = await GET(new Request("https://gituas.com/api/oauth/tiktok/callback?error=access_denied&state=S4"), { params: Promise.resolve({ provider: "tiktok" }) });
+    expect(a.headers.get("location")).toContain("error=access_denied");
+    const b = await GET(new Request("https://gituas.com/api/oauth/tiktok/callback?error=Secret%20body&state=S4"), { params: Promise.resolve({ provider: "tiktok" }) });
+    expect(b.headers.get("location")).toContain("error=oauth_failed");
+    expect(b.headers.get("location")).not.toContain("Secret");
+  });
 });

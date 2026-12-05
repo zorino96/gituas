@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { auth } from "@/auth";
 import { isAppOrigin, publicUrl } from "@/lib/hosts";
 import { completeOAuth } from "@/lib/oauth/flow";
+import { providerErrorCode } from "@/lib/oauth/callback-error";
 import { AccountLimitError } from "@/lib/oauth/account-limit";
 import type { OAuthProvider } from "@/generated/prisma/client";
 
@@ -29,12 +30,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
 
   if (oauthError) {
     const back = new URL(await errorHome(), url);
-    back.searchParams.set("error", oauthError);
+    back.searchParams.set("error", providerErrorCode(provider, oauthError));
     return NextResponse.redirect(back);
   }
   if (!code || !state) {
     const back = new URL(await errorHome(), url);
-    back.searchParams.set("error", "missing code or state");
+    back.searchParams.set("error", "oauth_failed");
     return NextResponse.redirect(back);
   }
 
