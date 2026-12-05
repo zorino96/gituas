@@ -13,6 +13,7 @@ import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, isOwnPathname
 import { clampAccounts } from "@/lib/merchant/accounts-policy";
 import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
 import { SHOP_ORIGIN } from "@/lib/hosts";
+import { tiktokMediaOrigin } from "@/lib/oauth/redirect-uri";
 import { recordNewsPublish } from "@/lib/news/publish-record";
 import { checkDraft } from "@/lib/news/rules";
 import type { Role } from "@/lib/newsroom/roles";
@@ -229,7 +230,7 @@ export async function publishForWorkspace(
       { privacyOptions: info.privacy_level_options ?? [], maxDurationSec: info.max_video_post_duration_sec },
     );
     if (problems.length) return { target, ok: false, error: m.ttIncomplete(problems.join(", ")) };
-    const mediaUrl = `${APP_ORIGIN}/m/${input.media!.pathname}`;
+    const mediaUrl = `${tiktokMediaOrigin(APP_ORIGIN)}/m/${input.media!.pathname}`;
     if (input.media!.type === "IMAGE") {
       const r = await publishPhotoToTikTok(
         ws.id,

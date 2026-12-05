@@ -6,17 +6,10 @@ import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { can } from "@/lib/newsroom/roles";
 import { findProvider, type ProviderConfig } from "@/lib/oauth/registry";
 import { activeTikTokApp, withTikTokAppMarker } from "@/lib/oauth/tiktok-app";
+import { redirectUriFor } from "@/lib/oauth/redirect-uri";
 import { facebookLoginChoice, insightsConfigPossible } from "@/lib/oauth/facebook-config";
 import { connectStore } from "@/lib/shop/store";
 import type { OAuthProvider } from "@/generated/prisma/client";
-
-function appUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3001";
-}
-
-function redirectUriFor(provider: OAuthProvider): string {
-  return `${appUrl()}/api/oauth/${provider.toLowerCase()}/callback`;
-}
 
 function base64url(buf: Buffer): string {
   return buf.toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
