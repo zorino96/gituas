@@ -9,6 +9,8 @@ import { can } from "@/lib/newsroom/roles";
 import { oauthReturnTo, returnsToWorkspace } from "@/lib/oauth/return-to";
 import { isAppOrigin, publicUrl } from "@/lib/hosts";
 import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
+import { isSoon } from "@/lib/platform/coming-soon";
+import { loadSoonFacts } from "@/lib/platform/coming-soon-facts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,6 +49,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
     tenantId = tenant.id;
   }
 
+  // While only the sandbox TikTok app takes new connections, anyone not on the sandbox list would land on TikTok's own developer-mode
+  // page. Say "coming soon" here instead, whatever button or typed-in address got them to this route.
+  if (upper === "TIKTOK" && isSoon("tiktok_connect", process.env, await loadSoonFacts(tenantId))) {
+    const back = new URL(returnTo, here);
+    back.searchParams.set("error", "tiktok_soon");
+    return NextResponse.redirect(back);
+  }
+
   // The provider always calls back on the app's registered address; remember
   // which of our domains this started on (gituas.com or hawalnoos.com), so the
   // person lands back where their session is.
@@ -79,10 +89,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   try {
     const url = await buildAuthorizeUrl(upper, tenantId, backTo, session.user.id);
     return NextResponse.redirect(url);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Failed";
+  } catch {
+    // An opaque code only: the Error text can carry env names or provider details and must never reach the address bar.
     const back = new URL(returnTo, here);
-    back.searchParams.set("error", msg);
+    back.searchParams.set("error", "oauth_failed");
     return NextResponse.redirect(back);
   }
 }
