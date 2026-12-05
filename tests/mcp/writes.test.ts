@@ -61,6 +61,7 @@ vi.mock("@/lib/storage", () => ({
 }));
 vi.mock("@/lib/upload-rules", () => ({ uploadRuleFor: async () => ({ types: ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"], max: 40 * 1024 * 1024 }) }));
 vi.mock("@/app/app/data", () => ({ loadAccountLists: vi.fn(), loadConnections: vi.fn(), loadPosts: vi.fn(), loadConversations: vi.fn(), loadInsights: vi.fn(), loadYouTube: vi.fn() }));
+vi.mock("@/lib/merchant/publish-core", () => ({ publishForWorkspace: vi.fn() }));
 vi.mock("@/lib/i18n", async () => {
   const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
   return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };
@@ -106,6 +107,7 @@ import { IDEMPOTENCY_MS, mcpSentence, SEVERAL, whenToBaghdad, writeTools } from 
 import { loadAccountLists } from "@/app/app/data";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { baghdadDay } from "@/lib/ai/slots";
+import { publishForWorkspace } from "@/lib/merchant/publish-core";
 
 const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read", "post", "reply", "message"], ...o });
 const tool = (name: string) => writeTools.find((x) => x.name === name)!;
@@ -691,5 +693,108 @@ describe("facebook_account / instagram_account", () => {
     expect(r.text).toMatch(/list_accounts/);
     expect(r.text).not.toMatch(/Gituas chat/);
     expect(lal).not.toHaveBeenCalled();
+  });
+});
+
+describe("YouTube", () => {
+  const lists = { META_FACEBOOK: [{ id: "111", name: "Shop One", avatarUrl: null }], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [{ id: "UC1", name: "My Channel", avatarUrl: null }] };
+  const lal = loadAccountLists as unknown as ReturnType<typeof vi.fn>;
+  const pub = publishForWorkspace as unknown as ReturnType<typeof vi.fn>;
+  const YT = { platforms: ["youtube"], caption: "Our new shoes", media_id: "vid1", youtube_title: "New shoes", youtube_privacy: "public", youtube_made_for_kids: false };
+  beforeEach(() => {
+    delete process.env.YOUTUBE_PUBLIC;
+    lal.mockReset().mockResolvedValue(lists);
+    pub.mockReset().mockResolvedValue([{ target: "YT", ok: true, externalId: "abc123", url: "https://youtu.be/abc123" }]);
+    h.media.push({ id: "vid1", tenantId: "t1", url: "https://media.gituas.com/merchant/t1/v.mp4", pathname: "merchant/t1/v.mp4", kind: "video" });
+    h.media.push({ id: "pic1", tenantId: "t1", url: "https://media.gituas.com/merchant/t1/p.jpg", pathname: "merchant/t1/p.jpg", kind: "image" });
+  });
+
+  it("post_now offers youtube and its arguments; schedule_post does not and says so", () => {
+    expect(tool("post_now").inputSchema.youtube_title).toBeDefined();
+    expect(tool("post_now").inputSchema.youtube_privacy).toBeDefined();
+    expect(tool("post_now").inputSchema.youtube_made_for_kids).toBeDefined();
+    expect(tool("post_now").inputSchema.youtube_account).toBeDefined();
+    expect(tool("schedule_post").inputSchema.youtube_title).toBeUndefined();
+    expect(tool("schedule_post").description).toMatch(/YouTube cannot be scheduled/);
+  });
+
+  it("uploads through the Publish path as private while public uploads are coming soon, as one action, and reports the video", async () => {
+    const r = await call("post_now", YT);
+    expect(r.isError).toBeUndefined();
+    expect(pub).toHaveBeenCalledTimes(1);
+    const [ws, input] = pub.mock.calls[0];
+    expect(ws).toMatchObject({ id: "t1", kind: "MERCHANT" });
+    expect(input).toMatchObject({ targets: ["YT"], caption: "Our new shoes", media: { url: "https://media.gituas.com/merchant/t1/v.mp4", type: "VIDEO" }, youtube: { title: "New shoes", description: "Our new shoes", privacy: "private", madeForKids: false } });
+    expect(r.text).toContain("https://youtu.be/abc123");
+    expect(r.text).toMatch(/coming soon/);
+    expect(r.text).toMatch(/asked for public/);
+    expect(chat("post_now").card).not.toHaveBeenCalled();
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+    expect(h.audit.at(-1)?.data.metadata).toMatchObject({ tool: "post_now", ok: true });
+  });
+
+  it("with YOUTUBE_PUBLIC=1 the asked privacy is sent", async () => {
+    process.env.YOUTUBE_PUBLIC = "1";
+    try {
+      const r = await call("post_now", { ...YT, youtube_privacy: "unlisted" });
+      expect(r.isError).toBeUndefined();
+      expect(pub.mock.calls[0][1].youtube.privacy).toBe("unlisted");
+      expect(r.text).not.toMatch(/coming soon/);
+    } finally {
+      delete process.env.YOUTUBE_PUBLIC;
+    }
+  });
+
+  it("with Facebook too: Facebook goes through the chat tool, YouTube after it, still one action", async () => {
+    const r = await call("post_now", { ...YT, platforms: ["facebook", "youtube"] });
+    expect(r.isError).toBeUndefined();
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
+    expect(chat("post_now").execute.mock.calls[0][1]).toMatchObject({ targets: ["FB"] });
+    expect(pub).toHaveBeenCalledTimes(1);
+    expect(r.text).toContain("Done.");
+    expect(r.text).toContain("YouTube: uploaded as private");
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+  });
+
+  for (const missing of ["youtube_title", "youtube_privacy", "youtube_made_for_kids"]) {
+    it(`without ${missing} it is refused, telling the AI app to ask the user, and nothing runs`, async () => {
+      const args: Record<string, unknown> = { ...YT };
+      delete args[missing];
+      const r = await call("post_now", args);
+      expect(r.isError).toBe(true);
+      expect(r.text).toContain(missing);
+      expect(r.text).toMatch(/Ask the user/);
+      expect(r.text).toMatch(/Never choose/);
+      expect(pub).not.toHaveBeenCalled();
+      expect(h.counters.size).toBe(0);
+    });
+  }
+
+  it("a picture is refused", async () => {
+    const r = await call("post_now", { ...YT, media_id: "pic1" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/only videos/);
+    expect(pub).not.toHaveBeenCalled();
+    expect(h.counters.size).toBe(0);
+  });
+
+  it("an unknown youtube_account is refused with the valid ids; a known one is passed on", async () => {
+    const bad = await call("post_now", { ...YT, youtube_account: "UC9" });
+    expect(bad.isError).toBe(true);
+    expect(bad.text).toMatch(/youtube_account "UC9" is not a YouTube channel connected/);
+    expect(bad.text).toContain("UC1 (My Channel)");
+    expect(pub).not.toHaveBeenCalled();
+    const ok = await call("post_now", { ...YT, youtube_account: "UC1" });
+    expect(ok.isError).toBeUndefined();
+    expect(pub.mock.calls[0][1].accounts).toEqual({ YT: ["UC1"] });
+  });
+
+  it("a failed upload is an error and gives the action back", async () => {
+    pub.mockResolvedValue([{ target: "YT", ok: false, error: "quota exceeded" }]);
+    const r = await call("post_now", YT);
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/quota exceeded/);
+    expect(count("t1", POSTS_METRIC)).toBe(0);
   });
 });

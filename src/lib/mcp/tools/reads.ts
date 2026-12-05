@@ -91,7 +91,7 @@ const list_accounts: McpToolDef = {
   name: "list_accounts",
   title: "List connected accounts",
   description:
-    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (id and name per platform; pass a Facebook Page or Instagram id to post_now / schedule_post as facebook_account / instagram_account), whether WhatsApp is connected, how many accounts per platform the plan allows against how many are connected, and one line with the workspace's plan and how many free actions are left this month. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
+    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (id and name per platform; pass a Facebook Page or Instagram id to post_now / schedule_post as facebook_account / instagram_account, and a YouTube channel id to post_now as youtube_account), whether WhatsApp is connected, how many accounts per platform the plan allows against how many are connected, and one line with the workspace's plan and how many free actions are left this month. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
   scope: "read",
   inputSchema: {},
   annotations: READ_ONLY,
