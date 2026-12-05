@@ -5,6 +5,7 @@ import { accountRoom, AccountLimitError } from "@/lib/oauth/account-limit";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { can } from "@/lib/newsroom/roles";
 import { findProvider, type ProviderConfig } from "@/lib/oauth/registry";
+import { activeTikTokApp, withTikTokAppMarker } from "@/lib/oauth/tiktok-app";
 import { facebookLoginChoice, insightsConfigPossible } from "@/lib/oauth/facebook-config";
 import { connectStore } from "@/lib/shop/store";
 import type { OAuthProvider } from "@/generated/prisma/client";
@@ -474,7 +475,7 @@ async function saveCredential(
   const fields = {
     providerAccountName: account.name,
     avatarUrl: account.avatarUrl ?? null,
-    scopes: scopeList(token, cfg),
+    scopes: provider === "TIKTOK" ? withTikTokAppMarker(scopeList(token, cfg), activeTikTokApp()) : scopeList(token, cfg),
     tokenEncrypted: vaultEncrypt(token.access_token),
     refreshTokenEncrypted: token.refresh_token ? vaultEncrypt(token.refresh_token) : null,
     expiresAt,
