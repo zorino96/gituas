@@ -90,6 +90,7 @@ export const mcpEn: typeof mcpCkb = {
     expired: "This link has expired. Ask your AI app for a new one.",
     used: "This link was already used. Ask your AI app for a new one.",
     invalid: "This link is not valid.",
+    notAllowed: "Your role in this workspace may not connect accounts. Ask the owner.",
   },
 
   link: {
@@ -98,6 +99,7 @@ export const mcpEn: typeof mcpCkb = {
     continue: "Continue",
     hubTitle: "Connect your accounts to this workspace",
     hubHint: "Press a platform, give permission, and come back to this page to add the next one. When you are done, return to your AI app.",
+    whatsappHint: "WhatsApp needs your phone: scan the QR code with the WhatsApp Business app, or use a new number and type the SMS code.",
     uploadImage: "Upload a picture",
     uploadVideo: "Upload a video",
     pickImage: "Choose or take a photo",

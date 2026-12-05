@@ -8,7 +8,14 @@ import { db } from "@/lib/db";
 import { consumeLink, peekLink } from "@/lib/mcp/links";
 import { can } from "@/lib/newsroom/roles";
 
-const PROVIDERS = new Set(["facebook", "instagram", "tiktok", "youtube"]);
+const PROVIDERS = new Set(["facebook", "instagram", "tiktok", "youtube", "whatsapp"]);
+
+/**
+ * WhatsApp is not OAuth: it connects with Meta Embedded Signup in the browser (FB.login popup, then a QR scan or an SMS code on the phone)
+ * on the /app/whatsapp page, whose connectWhatsAppAction works on the signed-in person's ACTIVE workspace (the WS_COOKIE that
+ * rememberWorkspace sets). So for WhatsApp the link's workspace is made the active one and the person is sent to that page.
+ */
+const WHATSAPP_PAGE = "/app/whatsapp?from=mcp";
 
 /** The connect start route takes the OAuthProvider name in lower case (META_FACEBOOK -> meta_facebook). */
 const START_NAME: Record<string, string> = { facebook: "meta_facebook", instagram: "meta_instagram", tiktok: "tiktok", youtube: "youtube" };
@@ -25,6 +32,7 @@ export async function continueConnectAction(token: string, hubPlatform?: string)
   const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
   if (!PROVIDERS.has(provider) || !m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
   await rememberWorkspace(tenantId);
+  if (provider === "whatsapp") redirect(WHATSAPP_PAGE);
   redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent("/app/mcp-done")}`);
 }
 
@@ -39,5 +47,6 @@ async function hubConnect(token: string, provider: string, userId: string): Prom
   const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
   if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
   await rememberWorkspace(tenantId);
+  if (provider === "whatsapp") redirect(WHATSAPP_PAGE);
   redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent(`/mcp-link/connect?t=${token}`)}`);
 }

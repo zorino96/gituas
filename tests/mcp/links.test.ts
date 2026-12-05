@@ -194,6 +194,32 @@ describe("get_connect_link", () => {
     expect((await tool("get_connect_link").run({ platform: "youtube" }, { auth: auth() })).isError).toBe(true);
   });
 
+  it("gives a WhatsApp link that says the phone is needed, and the description names WhatsApp", async () => {
+    const r = await tool("get_connect_link").run({ platform: "whatsapp" }, { auth: auth() });
+    expect(r.isError).toBeFalsy();
+    const url = linkIn(r.text);
+    expect(url).toContain("/mcp-link/connect?t=");
+    expect(h.links[0]).toMatchObject({ purpose: "connect", userId: "u1", tenantId: "t1", payload: { platform: "whatsapp", provider: "META_WHATSAPP" } });
+    expect(r.text).toMatch(/phone/);
+    expect(r.text).toMatch(/QR code/);
+    expect(r.text).toMatch(/SMS code/);
+    expect(tool("get_connect_link").description).toMatch(/whatsapp/);
+    expect(tool("get_connect_link").description).toMatch(/QR code/);
+  });
+
+  it("does not hold WhatsApp to the plan's account limit (one number per shop, not counted)", async () => {
+    h.usage = { cap: 2, have: { META_FACEBOOK: 2, META_INSTAGRAM: 2, TIKTOK: 2, YOUTUBE: 2, META_WHATSAPP: 2 } };
+    const r = await tool("get_connect_link").run({ platform: "whatsapp" }, { auth: auth() });
+    expect(r.isError).toBeFalsy();
+    expect(r.text).not.toContain("allows 2 connected accounts");
+    expect(h.links).toHaveLength(1);
+  });
+
+  it("refuses a role that may not configure WhatsApp", async () => {
+    expect((await tool("get_connect_link").run({ platform: "whatsapp" }, { auth: auth({ role: "EDITOR" as never }) })).isError).toBe(true);
+    expect(h.links).toHaveLength(0);
+  });
+
   it("refuses a role that may not configure and an unknown platform", async () => {
     expect((await tool("get_connect_link").run({ platform: "tiktok" }, { auth: auth({ role: "VIEWER" as never }) })).isError).toBe(true);
     expect((await tool("get_connect_link").run({ platform: "myspace" }, { auth: auth() })).isError).toBe(true);

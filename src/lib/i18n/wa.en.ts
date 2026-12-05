@@ -6,6 +6,7 @@ export const waEn: typeof waCkb = {
   title: "WhatsApp",
   intro: "Connect your WhatsApp number: the bot answers buyers there like on Messenger and Instagram, and you send messages and templates from here.",
   shopOnly: "WhatsApp is not available for this account.",
+  fromMcp: "When WhatsApp is connected, return to your AI app.",
 
   connectSec: "WhatsApp number",
   connect: "Connect WhatsApp",

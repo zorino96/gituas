@@ -22,7 +22,7 @@ export async function linkShell(render: (lang: Lang) => Promise<React.ReactNode>
 }
 
 /** A friendly page for a link that cannot be used. It says why and shows no data. */
-export function linkProblem(lang: Lang, reason: "invalid" | "expired" | "used" | "wrong_user"): React.ReactElement {
+export function linkProblem(lang: Lang, reason: "invalid" | "expired" | "used" | "wrong_user" | "not_allowed"): React.ReactElement {
   const b = mcpWords(lang).back;
-  return <p className="gm-hint">{reason === "expired" ? b.expired : reason === "used" ? b.used : b.invalid}</p>;
+  return <p className="gm-hint">{reason === "expired" ? b.expired : reason === "used" ? b.used : reason === "not_allowed" ? b.notAllowed : b.invalid}</p>;
 }

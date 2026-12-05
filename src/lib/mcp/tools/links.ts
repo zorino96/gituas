@@ -21,10 +21,18 @@ const PROVIDERS: Record<string, OAuthProvider> = {
   instagram: "META_INSTAGRAM",
   tiktok: "TIKTOK",
   youtube: "YOUTUBE",
+  whatsapp: "META_WHATSAPP",
 };
+
+/**
+ * WhatsApp has no plan account limit: account-limit.ts counts only Facebook, Instagram, TikTok and YouTube, because a shop holds
+ * ONE WhatsApp number on its store and connecting another replaces it (attachNumber in app/whatsapp/actions.ts). So no cap check.
+ */
+const UNCAPPED = new Set(["whatsapp"]);
 
 const NL = String.fromCharCode(10);
 const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
+const WA_PHONE_NOTE = "Tell the user WhatsApp needs their phone: scan the QR code with the WhatsApp Business app, or use a new number and type the SMS code.";
 export const TOO_MANY_LINKS = "Too many links were asked for in the last hour. Use one you already have, or try again a little later.";
 
 /** One personal link to the hub page that lists every platform. Used by get_connect_link (no platform) and by tools that find no account. */
@@ -51,9 +59,9 @@ const get_connect_link: McpToolDef = {
   name: "get_connect_link",
   title: "Get account connect link",
   description:
-    "Gives the user ONE personal link (valid 15 minutes) to a page that lists every platform (facebook, instagram, tiktok, youtube) with a connect button each, for THIS Gituas workspace. Call it with no platform and offer that single link, never one link per platform. The user opens it (signing up or in first if needed), connects what they want and returns here. Optional platform makes a single-use link for just that one platform. Show the link to the user unchanged. If the plan's account limit is full for a given platform, no link is made and the limit is told instead. While TikTok is still reviewing Gituas' login, a new TikTok connection is coming soon: for platform tiktok the tool then says so (with a coming_soon field) instead of giving a link.",
+    "Gives the user ONE personal link (valid 15 minutes) to a page that lists every platform (facebook, instagram, tiktok, youtube, whatsapp) with a connect button each, for THIS Gituas workspace. Call it with no platform and offer that single link, never one link per platform. The user opens it (signing up or in first if needed), connects what they want and returns here. Optional platform makes a single-use link for just that one platform. Show the link to the user unchanged. If the plan's account limit is full for a given platform, no link is made and the limit is told instead. While TikTok is still reviewing Gituas' login, a new TikTok connection is coming soon: for platform tiktok the tool then says so (with a coming_soon field) instead of giving a link. WhatsApp is connected in the browser with Meta and needs the user's phone: they scan a QR code with the WhatsApp Business app (the number keeps working there), or use a new number and type the SMS code Meta sends; the shop holds one WhatsApp number, so connecting another replaces it.",
   scope: "read",
-  inputSchema: { platform: z.enum(["facebook", "instagram", "tiktok", "youtube"]).optional() },
+  inputSchema: { platform: z.enum(["facebook", "instagram", "tiktok", "youtube", "whatsapp"]).optional() },
   annotations: NOT_READ_ONLY,
   async run(args, c) {
     if (!can(c.auth.role, "configure")) return refuse("This workspace role may not use this tool.");
@@ -67,14 +75,14 @@ const get_connect_link: McpToolDef = {
     }
     const platform = typeof args.platform === "string" ? args.platform : "";
     const provider = PROVIDERS[platform];
-    if (!provider) return refuse("Platform must be facebook, instagram, tiktok or youtube.");
+    if (!provider) return refuse("Platform must be facebook, instagram, tiktok, youtube or whatsapp.");
     try {
       // A new TikTok connection only goes through the sandbox app while TikTok reviews the login: say it is coming soon instead of a link that cannot finish.
       if (platform === "tiktok") {
         const soon = soonNote("tiktok_connect", "en", process.env, await loadSoonFacts(c.auth.tenantId));
         if (soon) return { text: wrapForModel({ platform, link: null, coming_soon: soonEntry("tiktok_connect") }, { untrusted: false }) + NL + soon };
       }
-      const usage = await accountUsage(c.auth.tenantId);
+      const usage = UNCAPPED.has(platform) ? { cap: null, have: {} as Record<string, number> } : await accountUsage(c.auth.tenantId);
       if (!usage) return refuse("Could not do that right now. Try again in a moment.");
       if (usage.cap != null && (usage.have[provider] ?? 0) >= usage.cap) {
         const data = { platform, limit: usage.cap, connected: usage.have[provider] ?? 0, plans: `${SITE_ORIGIN}/en/pricing` };
@@ -83,8 +91,9 @@ const get_connect_link: McpToolDef = {
       if ((await linkRoom(c.auth.tenantId, "connect")) < 1) return refuse(TOO_MANY_LINKS);
       const link = await createLink({ purpose: "connect", userId: c.auth.userId, tenantId: c.auth.tenantId, payload: { platform, provider } });
       const ytSoon = platform === "youtube" ? soonNote("youtube_public") : "";
+      const waNote = platform === "whatsapp" ? " " + WA_PHONE_NOTE : "";
       const data = { platform, link: link.url, expiresInMinutes: MINUTES, ...(ytSoon ? { coming_soon: soonEntry("youtube_public") } : {}) };
-      return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.${ytSoon ? " " + ytSoon : ""}` };
+      return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.${ytSoon ? " " + ytSoon : ""}${waNote}` };
     } catch {
       return refuse("Could not make the link right now. Try again in a moment.");
     }

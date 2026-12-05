@@ -7,12 +7,13 @@ import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { peekLink } from "@/lib/mcp/links";
+import { can } from "@/lib/newsroom/roles";
 import { ConnectButton } from "./connect-button";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
-const NAMES: Record<string, string> = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" };
+const NAMES: Record<string, string> = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", whatsapp: "WhatsApp" };
 
 /** Personal connect link: shows the shop and the platform, then goes on through the normal connect start. Viewing does not use the link up. */
 export default async function ConnectLinkPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -30,6 +31,10 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
     const seen = await peekLink(t, "connect", { userId });
     if (!seen.ok || !mcpTenantAllowed(seen.link.tenantId)) return linkProblem(lang, seen.ok ? "invalid" : seen.reason);
     const platform = typeof seen.link.payload.platform === "string" ? seen.link.payload.platform : "";
+    // Same rule as the connect step (and WhatsApp's session("configure")): a shop member whose role may configure. Said here, before a button
+    // that would only fail (and a single-platform link would be used up for nothing).
+    const m = await db.membership.findFirst({ where: { userId, tenantId: seen.link.tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
+    if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return linkProblem(lang, "not_allowed");
     const tenant = await db.tenant.findUnique({ where: { id: seen.link.tenantId }, select: { name: true } });
     if (!platform) {
       // The hub: every platform on one page, one button each.
@@ -43,6 +48,7 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
           {Object.entries(NAMES).map(([key, name]) => (
             <ConnectButton key={key} token={t} platform={key} label={name} />
           ))}
+          <p className="gm-hint" style={{ margin: 0 }}>{w.link.whatsappHint}</p>
         </div>
       );
     }
@@ -53,7 +59,7 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
         <p className="gm-hint" style={{ margin: 0 }}>
           {w.consent.workspace}: <bdi>{tenant?.name ?? ""}</bdi>
         </p>
-        <p style={{ margin: 0 }}>{w.link.connectHint}</p>
+        <p style={{ margin: 0 }}>{platform === "whatsapp" ? w.link.whatsappHint : w.link.connectHint}</p>
         <ConnectButton token={t} />
       </div>
     );

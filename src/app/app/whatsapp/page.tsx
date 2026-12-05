@@ -13,9 +13,11 @@ const DAY = 86_400_000;
 /** Chats shown: the last 30 days of WhatsApp messages. */
 const SINCE_DAYS = 30;
 
-export default async function WhatsAppPage() {
+export default async function WhatsAppPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
   const ws = await requireWorkspace();
   const t = dict(await getLang());
+  // Sent here by an MCP connect link (the AI app's get_connect_link): one line telling the person to go back when done.
+  const fromMcp = (await searchParams).from === "mcp";
   if (ws.kind !== "MERCHANT") return <p className="gm-note warn">{t.wa.shopOnly}</p>;
   if (!can(ws.role, "engage")) return <p className="gm-note warn">{t.nr.team.roles.notAllowed}</p>;
 
@@ -87,12 +89,15 @@ export default async function WhatsAppPage() {
   }
 
   return (
-    <WhatsAppClient
-      connected={store ? { phone: store.waDisplayPhone ?? "", name: verifiedName } : null}
-      canConfigure={can(ws.role, "configure")}
-      sdk={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
-      chats={chats}
-      templates={templates}
-    />
+    <>
+      {fromMcp ? <div className="gm-narrow"><p className="gm-note">{t.wa.fromMcp}</p></div> : null}
+      <WhatsAppClient
+        connected={store ? { phone: store.waDisplayPhone ?? "", name: verifiedName } : null}
+        canConfigure={can(ws.role, "configure")}
+        sdk={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
+        chats={chats}
+        templates={templates}
+      />
+    </>
   );
 }
