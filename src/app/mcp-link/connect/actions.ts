@@ -47,6 +47,8 @@ async function hubConnect(token: string, provider: string, userId: string): Prom
   const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
   if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
   await rememberWorkspace(tenantId);
-  if (provider === "whatsapp") redirect(WHATSAPP_PAGE);
-  redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent(`/mcp-link/connect?t=${token}`)}`);
+  const hub = `/mcp-link/connect?t=${token}`;
+  // WhatsApp connects on its own page, so hand it the way back to this list (the page shows it only for a hub address).
+  if (provider === "whatsapp") redirect(`${WHATSAPP_PAGE}&back=${encodeURIComponent(hub)}`);
+  redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent(hub)}`);
 }

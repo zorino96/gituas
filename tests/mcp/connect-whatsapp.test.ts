@@ -95,7 +95,7 @@ describe("WhatsApp connect link", () => {
     const t = await hub("t2");
     expect(await press(t, "whatsapp")).toBe("redirected");
     expect(h.remembered).toEqual(["t2"]);
-    expect(h.redirected).toEqual(["/app/whatsapp?from=mcp"]);
+    expect(h.redirected).toEqual([`/app/whatsapp?from=mcp&back=${encodeURIComponent(`/mcp-link/connect?t=${t}`)}`]);
     expect(h.links[0].usedAt).toBeNull();
   });
 

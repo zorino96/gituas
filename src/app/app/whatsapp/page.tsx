@@ -13,11 +13,14 @@ const DAY = 86_400_000;
 /** Chats shown: the last 30 days of WhatsApp messages. */
 const SINCE_DAYS = 30;
 
-export default async function WhatsAppPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
+export default async function WhatsAppPage({ searchParams }: { searchParams: Promise<{ from?: string | string[]; back?: string | string[] }> }) {
   const ws = await requireWorkspace();
   const t = dict(await getLang());
   // Sent here by an MCP connect link (the AI app's get_connect_link): one line telling the person to go back when done.
-  const fromMcp = (await searchParams).from === "mcp";
+  const sp = await searchParams;
+  const fromMcp = sp.from === "mcp";
+  // From an MCP hub link: a way back to the list of platforms. Only our own hub address is accepted (no open redirect).
+  const backToHub = fromMcp && typeof sp.back === "string" && /^\/mcp-link\/connect\?t=[A-Za-z0-9._-]+$/.test(sp.back) ? sp.back : null;
   if (ws.kind !== "MERCHANT") return <p className="gm-note warn">{t.wa.shopOnly}</p>;
   if (!can(ws.role, "engage")) return <p className="gm-note warn">{t.nr.team.roles.notAllowed}</p>;
 
@@ -90,7 +93,14 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      {fromMcp ? <div className="gm-narrow"><p className="gm-note">{t.wa.fromMcp}</p></div> : null}
+      {fromMcp ? (
+        <div className="gm-narrow">
+          <p className="gm-note">
+            {backToHub ? t.wa.fromMcpHub : t.wa.fromMcp}
+            {backToHub ? <> <a href={backToHub}>{t.wa.backToHub}</a></> : null}
+          </p>
+        </div>
+      ) : null}
       <WhatsAppClient
         connected={store ? { phone: store.waDisplayPhone ?? "", name: verifiedName } : null}
         canConfigure={can(ws.role, "configure")}
