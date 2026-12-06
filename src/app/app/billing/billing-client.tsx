@@ -181,7 +181,6 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                       {current && <span className="gm-badge">{b.current}</span>}
                     </div>
                     <p className="gm-plan-price">{b.perMonth(amount)}</p>
-                    {product === "NEWS" && <p className="gm-hint">{b.paidInIqd(formatMoney(iqd, "IQD", lang), new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-IQ", { numberingSystem: lang === "en" ? "latn" : "arab" }).format(iqdRate))}</p>}
                     <ul className="gm-feats">
                       {planFeatures(product, plan).map((f) => (
                         <li key={f.key}>

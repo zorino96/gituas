@@ -1604,7 +1604,6 @@ export const en: Dict = {
     buy: (plan: string, price: string) => `Buy ${plan} — ${price} per month`,
     current: "Current plan",
     perMonth: (price: string) => `${price} per month`,
-    paidInIqd: (iqd: string, rate: string) => `Paid in dinar: ${iqd} ($1 = ${rate} IQD)`,
     confirm: {
       secure: "Secure payment",
       monthly: "Monthly, 30 days",

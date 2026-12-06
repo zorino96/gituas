@@ -1628,7 +1628,6 @@ export const ckb = {
     buy: (plan: string, price: string) => `کڕین ${plan} — ${price} بۆ مانگێک`,
     current: "پلانی ئێستا",
     perMonth: (price: string) => `${price} بۆ مانگێک`,
-    paidInIqd: (iqd: string, rate: string) => `پارەدان بە دینارە: ${iqd} (١ دۆلار = ${rate} دینار)`,
     confirm: {
       secure: "پارەدانی پارێزراو",
       monthly: "مانگانە، ٣٠ ڕۆژ",
