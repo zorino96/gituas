@@ -23,6 +23,9 @@ import type { PublishResult } from "./index";
 
 const BASE = "https://open.tiktokapis.com/v2";
 
+/** A photo post takes 1 to 35 photos (Content Posting API); Gituas keeps its own, lower limit of 10 (src/lib/merchant/carousel.ts). */
+const PHOTO_MAX = 35;
+
 interface CreatorInfo {
   privacy_level_options: string[];
   comment_disabled: boolean;
@@ -263,21 +266,29 @@ export async function publishToTikTok(
 }
 
 /**
- * Direct Post of one photo, pulled from our verified domain. Same scope
+ * Direct Post of one photo, or of several (a photo carousel; the first is the cover), pulled from our verified domain. Same scope
  * (video.publish) and the same creator_info checks as a video; duet and
  * stitch do not exist for photos. The caption's first line is the title
  * (TikTok allows 90 characters); the whole caption is the description.
  */
 export async function publishPhotoToTikTok(
   tenantId: string,
-  content: { caption: string; imageUrl: string },
+  content: {
+    caption: string;
+    imageUrl?: string;
+    /** Several photos, in order (the first is the cover): a photo carousel. TikTok takes 1 to 35; the publish core allows 10. */
+    imageUrls?: string[];
+  },
   options: Pick<TikTokPostOptions, "privacyLevel" | "disableComment" | "brandOrganicToggle" | "brandContentToggle">,
 ): Promise<PublishResult> {
-  const token = await tiktokToken(tenantId);
-  if (!token) return { ok: false, error: "TikTok not connected (or token expired)" };
-  if (!/^https:\/\//i.test(content.imageUrl)) {
+  const images = content.imageUrls?.length ? content.imageUrls : content.imageUrl ? [content.imageUrl] : [];
+  if (!images.length) return { ok: false, error: "TikTok needs at least one photo." };
+  if (images.length > PHOTO_MAX) return { ok: false, error: `TikTok takes at most ${PHOTO_MAX} photos in one post.` };
+  if (images.some((u) => !/^https:\/\//i.test(u))) {
     return { ok: false, error: "TikTok needs an https image URL hosted on a verified domain" };
   }
+  const token = await tiktokToken(tenantId);
+  if (!token) return { ok: false, error: "TikTok not connected (or token expired)" };
   const info = await queryCreatorInfo(token);
   if ("error" in info) return { ok: false, error: info.error };
   if (!info.privacy_level_options?.includes(options.privacyLevel)) {
@@ -304,7 +315,7 @@ export async function publishPhotoToTikTok(
         brand_content_toggle: options.brandContentToggle,
         brand_organic_toggle: options.brandOrganicToggle,
       },
-      source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: [content.imageUrl] },
+      source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: images },
       post_mode: "DIRECT_POST",
       media_type: "PHOTO",
     }),

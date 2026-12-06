@@ -94,3 +94,35 @@ describe("cron/scheduled", () => {
     });
   });
 });
+
+describe("cron/scheduled: carousel rows", () => {
+  const photo = (n: number) => ({ url: `https://media.gituas.com/merchant/t1/p${n}.jpg`, pathname: `merchant/t1/p${n}.jpg`, type: "IMAGE" });
+
+  beforeEach(() => {
+    m.videos.mockResolvedValue({});
+    m.ig.mockResolvedValue({ published: 0, failed: 0, waiting: 0 });
+    m.studio.mockResolvedValue({ checked: 0 });
+    m.chat.mockResolvedValue({ checked: 0, wrote: 0, closed: 0 });
+    m.update.mockClear();
+    m.publish.mockReset();
+    m.publish.mockResolvedValue([{ target: "IG", ok: true }]);
+    m.updateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it("a due row keeps its whole media list all the way to publishForWorkspace", async () => {
+    const input = { caption: "later", targets: ["FB", "IG"], media: photo(1), mediaList: [photo(1), photo(2), photo(3)] };
+    m.findMany.mockResolvedValue([{ id: "s1", tenantId: "t1", input, surface: "FEED" }]);
+    await GET(new Request("http://x/api/cron/scheduled"));
+    expect(m.publish.mock.calls[0][1]).toEqual(input);
+    expect((m.update.mock.calls[0][0] as { data: { status: string } }).data.status).toBe("DONE");
+  });
+
+  it("a story row that somehow holds a list fails inside the core and is never published as a normal post", async () => {
+    const input = { caption: "", targets: ["FB"], media: photo(1), mediaList: [photo(1), photo(2)], surface: "STORY" };
+    m.findMany.mockResolvedValue([{ id: "s1", tenantId: "t1", input, surface: "STORY" }]);
+    m.publish.mockResolvedValue({ error: "A story takes exactly one photo or one video." });
+    await GET(new Request("http://x/api/cron/scheduled"));
+    expect(m.publish.mock.calls[0][1]).toMatchObject({ surface: "STORY", mediaList: input.mediaList });
+    expect((m.update.mock.calls[0][0] as { data: { status: string } }).data.status).toBe("FAILED");
+  });
+});

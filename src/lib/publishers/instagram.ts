@@ -4,7 +4,10 @@
 //
 //  Flow (https://developers.facebook.com/docs/instagram-platform/content-publishing/):
 //    1. POST /{IG_USER_ID}/media            — create a container (REELS/IMAGE/
-//       STORIES); Meta pulls the asset from any public https URL
+//       STORIES); Meta pulls the asset from any public https URL.
+//       A carousel (2-10 items): one child container per item (is_carousel_item=true;
+//       video children are polled until FINISHED), then a CAROUSEL container with
+//       children=<ids> and the caption; that container is polled and published below.
 //    2. GET  /{container}?fields=status_code — poll until FINISHED (video only;
 //       image containers are ready immediately)
 //    3. POST /{IG_USER_ID}/media_publish     — go live
@@ -20,6 +23,7 @@ import { db } from "@/lib/db";
 import { accountWhere } from "@/lib/oauth/account-scope";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
+import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
 import type { PublishResult } from "./index";
 
 export const HOST = "https://graph.instagram.com";
@@ -106,10 +110,19 @@ export interface IgPublishInput {
   mediaType: "IMAGE" | "VIDEO";
   /** FEED (default): a Reel for video / single photo for image. STORY: a Story. */
   surface?: "FEED" | "STORY";
+  /**
+   * A carousel (2 to 10 items, pictures and videos mixed), in order; the first item is also mediaUrl / mediaType.
+   * Each item becomes a carousel child, then one CAROUSEL container (with the caption) is polled and published like a Reel.
+   * Never combined with a story.
+   */
+  items?: { mediaUrl: string; mediaType: "IMAGE" | "VIDEO" }[];
 }
 
+/** A carousel step that failed and says what failed (the text is already for the person). */
+class CarouselStepError extends Error {}
+
 /**
- * Publish one photo, Reel or Story. Every Graph call times out after 15 s.
+ * Publish one photo, Reel, Story or carousel. Every Graph call times out after 15 s.
  *
  * `deadlineMs` is how long the whole publish may take, for a caller with a hard limit of its
  * own (the newsroom autopilot gives 30 s). Under it the container is polled only while there
@@ -150,10 +163,19 @@ export async function publishToInstagram(
     /* quota check is best-effort */
   }
 
+  // A carousel is its own list of items; a list of one is the single post it always was (publish-core sends none).
+  const carousel = content.items && content.items.length >= 2 ? content.items : null;
+  if (carousel) {
+    if (content.surface === "STORY") return { ok: false, error: "An Instagram story takes exactly one photo or one video." };
+    if (carousel.length > CAROUSEL_MAX) return { ok: false, error: `An Instagram carousel takes at most ${CAROUSEL_MAX} items.` };
+    if (carousel.some((i) => !/^https:\/\//i.test(i.mediaUrl))) return { ok: false, error: "Instagram needs a public https media URL for every item" };
+  }
+
   // 1. Create the container. The media_type + url field depend on the asset:
   //    video → REELS (or STORIES); image → omit media_type for a feed photo,
   //    STORIES for a story. Stories take no caption / share_to_feed.
-  const isVideo = content.mediaType === "VIDEO";
+  //    A carousel: every item is a child container, then one CAROUSEL container holds them.
+  const isVideo = !carousel && content.mediaType === "VIDEO";
   const isStory = content.surface === "STORY";
   const mediaType = isStory ? "STORIES" : isVideo ? "REELS" : undefined;
   const params: Record<string, string> = {
@@ -166,23 +188,84 @@ export async function publishToInstagram(
     if (isVideo) params.share_to_feed = "true";
   }
 
-  let containerId: string;
-  try {
-    const containerRes = await fetch(`${V}/${cred.igUserId}/media`, {
+  /** The polls used so far, children of a carousel included: the whole publish stays inside one budget. */
+  let polls = 0;
+  const post = (path: string, form: Record<string, string>) =>
+    fetch(`${V}/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(params).toString(),
+      body: new URLSearchParams(form).toString(),
       signal: timeout(),
     });
-    const containerJson = await containerRes.json();
-    if (!containerRes.ok || !containerJson?.id) {
-      return {
-        ok: false,
-        error: `Instagram container ${containerRes.status}: ${JSON.stringify(containerJson?.error ?? containerJson).slice(0, 250)}`,
-      };
+  const statusOf = async (id: string, token: string): Promise<string | null> => {
+    try {
+      const s = await fetch(`${V}/${id}?fields=status_code&access_token=${encodeURIComponent(token)}`, { signal: timeout() }).then((r) => r.json());
+      return typeof s?.status_code === "string" ? s.status_code : null;
+    } catch {
+      return null; // transient — keep polling
     }
-    containerId = String(containerJson.id);
-  } catch {
+  };
+
+  let containerId: string;
+  try {
+    if (carousel) {
+      const token = cred.token;
+      // The children, all at once; each is one call of its own.
+      const childIds = await Promise.all(
+        carousel.map(async (item, n) => {
+          const video = item.mediaType === "VIDEO";
+          const res = await post(`${cred.igUserId}/media`, {
+            is_carousel_item: "true",
+            [video ? "video_url" : "image_url"]: item.mediaUrl,
+            ...(video ? { media_type: "VIDEO" } : {}),
+            access_token: token,
+          });
+          const j = await res.json();
+          if (!res.ok || !j?.id) throw new CarouselStepError(`Instagram carousel item ${n + 1} ${res.status}: ${JSON.stringify(j?.error ?? j).slice(0, 250)}`);
+          return String(j.id);
+        }),
+      );
+      // A video child must be FINISHED before the carousel is made (a picture child is ready at once). Polled together, like a Reel.
+      const waiting = new Map(carousel.flatMap((item, n) => (item.mediaType === "VIDEO" ? [[childIds[n], n + 1] as const] : [])));
+      while (waiting.size && polls < MAX_POLLS && left() >= POLL_EVERY_MS + PUBLISH_RESERVE_MS) {
+        await new Promise((r) => setTimeout(r, POLL_EVERY_MS));
+        polls++;
+        await Promise.all(
+          [...waiting].map(async ([id, n]) => {
+            const s = await statusOf(id, token);
+            if (s === "FINISHED") waiting.delete(id);
+            else if (s && s !== "IN_PROGRESS") throw new CarouselStepError(`Instagram carousel item ${n} status: ${s}`);
+          }),
+        );
+      }
+      // Videos still processing are not an error: the carousel container is made all the same and waits for them (parked below).
+      const made = await post(`${cred.igUserId}/media`, {
+        media_type: "CAROUSEL",
+        children: childIds.join(","),
+        caption: content.caption.slice(0, 2200),
+        access_token: token,
+      });
+      const madeJson = await made.json();
+      if (!made.ok || !madeJson?.id) {
+        return {
+          ok: false,
+          error: `Instagram carousel container ${made.status}: ${JSON.stringify(madeJson?.error ?? madeJson).slice(0, 250)}${waiting.size ? " (a video was still processing)" : ""}`,
+        };
+      }
+      containerId = String(madeJson.id);
+    } else {
+      const containerRes = await post(`${cred.igUserId}/media`, params);
+      const containerJson = await containerRes.json();
+      if (!containerRes.ok || !containerJson?.id) {
+        return {
+          ok: false,
+          error: `Instagram container ${containerRes.status}: ${JSON.stringify(containerJson?.error ?? containerJson).slice(0, 250)}`,
+        };
+      }
+      containerId = String(containerJson.id);
+    }
+  } catch (err) {
+    if (err instanceof CarouselStepError) return { ok: false, error: err.message };
     // Nothing is live yet: a container that was never published is simply dropped by Meta.
     return { ok: false, error: "Instagram did not answer while preparing the post — retry shortly" };
   }
@@ -191,7 +274,7 @@ export async function publishToInstagram(
   //    take longer. Bounded (~45s) to stay inside serverless limits, and under a
   //    deadline only for as long as there is still time left to publish.
   let status = "IN_PROGRESS";
-  for (let i = 0; i < MAX_POLLS && status === "IN_PROGRESS"; i++) {
+  for (let i = 0; polls < MAX_POLLS && status === "IN_PROGRESS"; i++, polls++) {
     const pause = i > 0 || isVideo ? POLL_EVERY_MS : 0;
     if (left() < pause + PUBLISH_RESERVE_MS) break;
     if (pause) await new Promise((r) => setTimeout(r, pause));

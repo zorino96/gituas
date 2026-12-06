@@ -82,6 +82,8 @@ export async function tiktokLinkPostAction(token: string, input: { caption: stri
       caption,
       targets: ["TT"],
       media: { ...media, ...(durationSec ? { durationSec } : {}) },
+      // Several photos: the list from the link row (never from the page), sent as one TikTok photo post.
+      ...(prepared.mediaList ? { mediaList: prepared.mediaList } : {}),
       tiktok: {
         privacy: tt.privacy,
         allowComment: !!tt.allowComment,

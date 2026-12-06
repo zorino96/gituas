@@ -11,6 +11,7 @@ import { assertWithin, LimitReached, limitMessage, newsroomFrozenError } from "@
 import { ckb, type Dict } from "@/lib/i18n/ckb";
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, isOwnPathname, youtubeOptionProblems, youtubeProblem, type Target, type YouTubeOptions } from "@/lib/merchant/caption";
 import { clampAccounts } from "@/lib/merchant/accounts-policy";
+import { carouselProblem, mediaOfPost, type PublishMedia } from "@/lib/merchant/carousel";
 import { storyProblem, surfaceOf, type Surface } from "@/lib/merchant/story";
 import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
 import { SHOP_ORIGIN } from "@/lib/hosts";
@@ -33,7 +34,14 @@ const TARGET_PROVIDER = { FB: "META_FACEBOOK", IG: "META_INSTAGRAM", TT: "TIKTOK
 export interface PublishInput {
   caption: string;
   targets: Target[];
-  media?: { url: string; pathname: string; type: "IMAGE" | "VIDEO"; durationSec?: number };
+  media?: PublishMedia;
+  /**
+   * A carousel / multi-media post: 2 to 10 pictures and/or videos, in order (Instagram carousel, Facebook post with several photos,
+   * TikTok photo post). A list of one is the single post; a missing or empty list means the single `media` above, so every older caller
+   * and stored post is unchanged. When both are sent the list wins. Facebook and TikTok take pictures only, YouTube one video,
+   * and a story exactly one file: anything else is refused in words, never dropped.
+   */
+  mediaList?: PublishMedia[];
   /** Set when the post comes from the news desk; its result is recorded on the draft. */
   newsDraftId?: string;
   /** A shop product card: the published Facebook/Instagram post is tagged with it, so price questions get its card. */
@@ -98,7 +106,7 @@ async function audit(tenantId: string, action: string, reasoning: string, metada
  */
 export async function publishForWorkspace(
   ws: { id: string; kind: "MERCHANT" | "NEWS"; role: Role },
-  input: PublishInput,
+  rawInput: PublishInput,
   t: Dict = ckb,
   /**
    * Server-side only (never from a request): `continuation` marks the later half of an autopilot story
@@ -107,18 +115,30 @@ export async function publishForWorkspace(
   opts: { continuation?: boolean } = {},
 ): Promise<PublishOutcome[] | { error: string }> {
   const m = t.actions.publish;
-  const targets = [...new Set(input.targets)];
+  const targets = [...new Set(rawInput.targets)];
   if (!targets.length) return { error: t.publish.blockPickTarget };
   // The surface comes from a browser or a stored post: anything but FEED / STORY is refused, never guessed.
-  const surface = surfaceOf(input.surface);
+  const surface = surfaceOf(rawInput.surface);
   if (!surface) return { error: m.unknownTarget };
   const story = surface === "STORY";
   // A Story on TikTok, YouTube or WhatsApp is refused with its own sentence, before the generic "unknown target" check.
   if (story) {
-    const problem = storyProblem(targets, input.media, input.newsDraftId, m);
+    // A list of several files is "more than one file" to the story rules; a list of one is that one file.
+    const list = Array.isArray(rawInput.mediaList) ? rawInput.mediaList : [];
+    const storyMedia = list.length > 1 ? list : list.length === 1 ? list[0] : rawInput.media;
+    const problem = storyProblem(targets, storyMedia, rawInput.newsDraftId, m);
     if (problem) return { error: problem };
   }
   if (!targets.every(isKnownTarget)) return { error: m.unknownTarget };
+  // The files of the post: the list when there is one, else the single media. From here `input.media` is the first file (so every
+  // "is there a file" check below is unchanged) and `carousel` is the whole list when it holds two or more.
+  const files = mediaOfPost(rawInput.media, rawInput.mediaList);
+  if (!files.ok) return { error: files.problem === "tooMany" ? m.carouselTooMany : m.badFile };
+  const items = files.items;
+  const carousel = items.length >= 2 ? items : null;
+  const carouselIssue = carouselProblem(targets, items, rawInput.newsDraftId, m);
+  if (carouselIssue) return { error: carouselIssue };
+  const input: PublishInput = { ...rawInput, media: items[0], mediaList: carousel ?? undefined };
   // A frozen newsroom may not post at all — not only drafts from the news desk.
   if (ws.kind === "NEWS") {
     const frozen = await newsroomFrozenError(ws.id, t.nr.news.actions);
@@ -142,15 +162,16 @@ export async function publishForWorkspace(
   if (youtubeProblem(targets, input.media)) return { error: t.publish.ytVideoOnly };
   // Every YouTube upload carries the person's own title, description, privacy and audience (YouTube API policy III.E.3.f, III.J.2.b).
   if (targets.includes("YT") && (!input.youtube || youtubeOptionProblems(input.youtube).length)) return { error: t.publish.blockYtOptions };
-  if (input.media) {
-    if (!isOwnPathname(input.media.pathname, ws.id) || !/^https:\/\//.test(input.media.url)) {
+  // Every file of the post is one of this workspace's own (a list is checked item by item).
+  for (const file of items) {
+    if (!isOwnPathname(file.pathname, ws.id) || !/^https:\/\//.test(file.url)) {
       return { error: m.badFile };
     }
     // Our server downloads the YouTube video from this URL, so it must be one of this workspace's own Blob files.
-    if (targets.includes("YT") && !isOwnBlobUrl(input.media.url, ws.id)) {
+    if (targets.includes("YT") && !isOwnBlobUrl(file.url, ws.id)) {
       return { error: m.badFile };
     }
-    if (input.media.type === "IMAGE" && (targets.includes("IG") || targets.includes("TT")) && !isJpegPath(input.media.pathname)) {
+    if (file.type === "IMAGE" && (targets.includes("IG") || targets.includes("TT")) && !isJpegPath(file.pathname)) {
       return { error: m.jpgOnly };
     }
   }
@@ -217,11 +238,22 @@ export async function publishForWorkspace(
         mediaUrl: input.media?.url,
         mediaType: input.media?.type,
         ...(story ? { surface } : {}),
+        ...(carousel ? { items: carousel.map((f) => ({ mediaUrl: f.url, mediaType: f.type })) } : {}),
       });
       return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error };
     }
     if (target === "IG") {
-      const r = await publishToInstagram(ws.id, { caption, mediaUrl: input.media!.url, mediaType: input.media!.type, ...(story ? { surface } : {}) }, input.igDeadlineMs);
+      const r = await publishToInstagram(
+        ws.id,
+        {
+          caption,
+          mediaUrl: input.media!.url,
+          mediaType: input.media!.type,
+          ...(story ? { surface } : {}),
+          ...(carousel ? { items: carousel.map((f) => ({ mediaUrl: f.url, mediaType: f.type })) } : {}),
+        },
+        input.igDeadlineMs,
+      );
       if (!r.ok && r.pending && (await parkInstagramContainer({ tenantId: ws.id, igUserId: r.pending.accountId, containerId: r.pending.containerId, draftId: input.newsDraftId }))) {
         return { target, ok: false, pending: true, error: m.igProcessing };
       }
@@ -245,15 +277,16 @@ export async function publishForWorkspace(
     const info = await getTikTokPostContext(ws.id);
     if ("error" in info) return { target, ok: false, error: info.error };
     const problems = tiktokProblems(
-      { privacy: tt.privacy, commercial: tt.commercial, yourBrand: tt.yourBrand, branded: tt.branded, durationSec: input.media!.durationSec },
+      { privacy: tt.privacy, commercial: tt.commercial, yourBrand: tt.yourBrand, branded: tt.branded, durationSec: carousel ? undefined : input.media!.durationSec },
       { privacyOptions: info.privacy_level_options ?? [], maxDurationSec: info.max_video_post_duration_sec },
     );
     if (problems.length) return { target, ok: false, error: m.ttIncomplete(problems.join(", ")) };
     const mediaUrl = `${tiktokMediaOrigin(APP_ORIGIN)}/m/${input.media!.pathname}`;
-    if (input.media!.type === "IMAGE") {
+    // Several photos are one TikTok photo post, each pulled from our verified media origin; the first is the cover.
+    if (carousel || input.media!.type === "IMAGE") {
       const r = await publishPhotoToTikTok(
         ws.id,
-        { caption, imageUrl: mediaUrl },
+        carousel ? { caption, imageUrls: carousel.map((f) => `${tiktokMediaOrigin(APP_ORIGIN)}/m/${f.pathname}`) } : { caption, imageUrl: mediaUrl },
         {
           privacyLevel: tt.privacy!,
           disableComment: !tt.allowComment,
@@ -298,6 +331,7 @@ export async function publishForWorkspace(
       ...(r.url ? { url: r.url } : {}),
       ...(r.publishId ? { publishId: r.publishId } : {}),
       ...(story ? { surface: "STORY" } : {}),
+      ...(carousel ? { items: carousel.length } : {}),
       ...(r.error ? { error: r.error.slice(0, 500) } : {}),
     };
     // An Instagram video still being prepared is parked, not failed: it must not count as a failed post.

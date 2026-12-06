@@ -8,6 +8,7 @@ import { assertWithin, LimitReached, limitMessage, newsroomFrozenError } from "@
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, type Target, youtubeOptionProblems, youtubeProblem } from "@/lib/merchant/caption";
 import type { PublishInput } from "@/lib/merchant/publish-core";
 import { baghdadLocalToUtc, scheduleProblem } from "@/lib/merchant/schedule";
+import { carouselProblem, mediaOfPost } from "@/lib/merchant/carousel";
 import { storyProblem, surfaceOf } from "@/lib/merchant/story";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
@@ -49,10 +50,21 @@ export async function schedulePublishAction(
   if (!surface) return { ok: false, error: m.unknownTarget };
   const story = surface === "STORY";
   if (story) {
-    const storyIssue = storyProblem(targets, input.media, input.newsDraftId, m);
+    // A list of several files is "more than one file" to the story rules; a list of one is that one file.
+    const list = Array.isArray(input.mediaList) ? input.mediaList : [];
+    const storyMedia = list.length > 1 ? list : list.length === 1 ? list[0] : input.media;
+    const storyIssue = storyProblem(targets, storyMedia, input.newsDraftId, m);
     if (storyIssue) return { ok: false, error: storyIssue };
   }
   if (!targets.every(isKnownTarget)) return { ok: false, error: m.unknownTarget };
+  // The files of the post: the list when there is one, else the single media (a list of one is the single post).
+  const files = mediaOfPost(input.media, input.mediaList);
+  if (!files.ok) return { ok: false, error: files.problem === "tooMany" ? m.carouselTooMany : m.badFile };
+  const items = files.items;
+  const carousel = items.length >= 2 ? items : null;
+  const carouselIssue = carouselProblem(targets, items, input.newsDraftId, m);
+  if (carouselIssue) return { ok: false, error: carouselIssue };
+  const firstMedia = items[0];
   // A frozen newsroom may not schedule anything, not only drafts from the news desk.
   if (ws.kind === "NEWS") {
     const frozen = await newsroomFrozenError(ws.id, t.nr.news.actions);
@@ -72,18 +84,19 @@ export async function schedulePublishAction(
   }
 
   const caption = input.caption.trim();
-  if (!caption && !input.media) return { ok: false, error: t.publish.blockNeedContent };
-  if (targets.includes("IG") && !input.media) return { ok: false, error: m.igNeedsMedia };
-  if (youtubeProblem(targets, input.media)) return { ok: false, error: t.publish.ytVideoOnly };
-  if (input.media) {
+  if (!caption && !firstMedia) return { ok: false, error: t.publish.blockNeedContent };
+  if (targets.includes("IG") && !firstMedia) return { ok: false, error: m.igNeedsMedia };
+  if (youtubeProblem(targets, firstMedia)) return { ok: false, error: t.publish.ytVideoOnly };
+  // Every file of the post is one of this workspace's own (a list is checked item by item).
+  for (const file of items) {
     const expected = `merchant/${ws.id}/`;
-    if (!input.media.pathname.startsWith(expected) || !/^https:\/\//.test(input.media.url)) {
+    if (!file.pathname.startsWith(expected) || !/^https:\/\//.test(file.url)) {
       return { ok: false, error: m.badFile };
     }
-    if (targets.includes("YT") && !isOwnBlobUrl(input.media.url, ws.id)) {
+    if (targets.includes("YT") && !isOwnBlobUrl(file.url, ws.id)) {
       return { ok: false, error: m.badFile };
     }
-    if (input.media.type === "IMAGE" && targets.includes("IG") && !isJpegPath(input.media.pathname)) {
+    if (file.type === "IMAGE" && targets.includes("IG") && !isJpegPath(file.pathname)) {
       return { ok: false, error: m.igJpgOnly };
     }
   }
@@ -94,7 +107,9 @@ export async function schedulePublishAction(
   const stored: PublishInput = {
     caption,
     targets,
-    ...(input.media ? { media: input.media } : {}),
+    // The first file stays in `media` too, so everything that reads a scheduled post for "has a file" is unchanged by a list.
+    ...(firstMedia ? { media: firstMedia } : {}),
+    ...(carousel ? { mediaList: carousel } : {}),
     ...(input.newsDraftId ? { newsDraftId: input.newsDraftId } : {}),
     ...(input.productId ? { productId: input.productId } : {}),
     ...(input.youtube && targets.includes("YT") ? { youtube: input.youtube } : {}),

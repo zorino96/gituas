@@ -15,7 +15,22 @@ import { tiktokLinkContextAction, tiktokLinkPostAction, tiktokLinkStatusAction }
  * The same TikTok section as the publish screen (creator, privacy with no default, switches, commercial content, music line),
  * then the person's own Post button. Nothing is posted until they press it.
  */
-export function TikTokLinkClient({ token, caption: prepared, mediaUrl, isVideo, when }: { token: string; caption: string; mediaUrl: string; isVideo: boolean; when: string | null }) {
+export function TikTokLinkClient({
+  token,
+  caption: prepared,
+  mediaUrl,
+  mediaUrls,
+  isVideo,
+  when,
+}: {
+  token: string;
+  caption: string;
+  mediaUrl: string;
+  /** Two or more photos, in order: a TikTok photo post (then `isVideo` is false). Missing for a single picture or video. */
+  mediaUrls?: string[];
+  isVideo: boolean;
+  when: string | null;
+}) {
   const t = useT();
   const words = mcpWords(useLang());
   const { form, set } = useTikTokForm();
@@ -124,7 +139,14 @@ export function TikTokLinkClient({ token, caption: prepared, mediaUrl, isVideo, 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      {isVideo ? (
+      {mediaUrls && mediaUrls.length > 1 ? (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(88px, 1fr))", gap: 6 }}>
+          {mediaUrls.map((u, n) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={`${n}-${u}`} src={u} alt="" style={{ width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 8 }} />
+          ))}
+        </div>
+      ) : isVideo ? (
         // eslint-disable-next-line jsx-a11y/media-has-caption
         <video src={mediaUrl} controls playsInline preload="metadata" style={{ width: "100%", maxHeight: 320, borderRadius: 12, background: "#000" }} />
       ) : (

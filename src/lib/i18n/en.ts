@@ -1804,6 +1804,12 @@ export const en: Dict = {
       storyNeedsMedia: "A story needs one photo or one video.",
       storyOneMedia: "A story takes exactly one photo or one video.",
       storyNoNews: "A news card is posted as a normal post, not as a story.",
+      // Carousel / multi-media posts (src/lib/merchant/carousel.ts): 2 to 10 files.
+      carouselTooMany: "A carousel takes 2 to 10 photos or videos.",
+      carouselNoYoutube: "YouTube takes one video at a time; post a single video instead?",
+      carouselFbPhotosOnly: "A Facebook post with several files takes photos only; post the video on its own instead?",
+      carouselTtPhotosOnly: "A TikTok photo post takes photos only; post the video on its own instead?",
+      carouselNoNews: "A news card is posted as a normal post, not as a carousel.",
     },
     automation: {
       storeNotFound: "Account not found.",

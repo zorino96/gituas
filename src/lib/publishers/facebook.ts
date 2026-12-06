@@ -10,6 +10,8 @@
 //    photo        → POST /{page-id}/photos (url, caption)
 //    video        → POST /{page-id}/videos (file_url, description)
 //
+//    several photos → POST /{page-id}/photos (url, published=false) for each, then POST /{page-id}/feed (message, attached_media)
+//
 //  A Page Story (surface "STORY") is a different set of calls, and takes no caption or link:
 //    photo story  → POST /{page-id}/photos (url, published=false) → {id}, then POST /{page-id}/photo_stories (photo_id)
 //    video story  → POST /{page-id}/video_stories (upload_phase=start) → {video_id, upload_url}; POST upload_url
@@ -25,6 +27,7 @@ import { accountWhere } from "@/lib/oauth/account-scope";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { vaultDecrypt } from "@/lib/vault";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
+import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
 import type { PublishResult } from "./index";
 
 export const FB_V = "https://graph.facebook.com/v25.0";
@@ -33,6 +36,8 @@ export const FB_V = "https://graph.facebook.com/v25.0";
 const CALL_TIMEOUT_MS = 15_000;
 /** A video is answered only after Facebook has pulled the whole file, so that one call gets longer. */
 const VIDEO_TIMEOUT_MS = 45_000;
+/** Each photo of a multi-photo post is pulled by Facebook from our URL (all of them in parallel, so this is also about the whole step). */
+const PHOTO_TIMEOUT_MS = 25_000;
 
 /**
  * A publish call that was cut off (timeout or abort) may still have gone through on Facebook's side. The caller that must not repeat
@@ -84,6 +89,11 @@ export interface FbPublishInput {
   mediaType?: "IMAGE" | "VIDEO";
   /** FEED (default): a normal Page post. STORY: a 24-hour Page Story (needs one photo or video; the message is not sent). */
   surface?: "FEED" | "STORY";
+  /**
+   * A post with several photos (2 to 10), in order; the first item is also mediaUrl. Pictures only: Facebook cannot combine a video
+   * with photos in a Page post, so a list with a video is refused here as well as in publish-core.
+   */
+  items?: { mediaUrl: string; mediaType: "IMAGE" | "VIDEO" }[];
 }
 
 /** The Page's permalink for a post, when Facebook gives one (best effort: a failure here never turns a live post into a failure). */
@@ -106,11 +116,11 @@ const FORM = { "Content-Type": "application/x-www-form-urlencoded" } as const;
 class StoryStepError extends Error {}
 
 /** One Graph call of a Story. Throws StoryStepError on a Graph error; a timeout/abort passes through untouched. */
-async function storyCall(label: string, url: string, init: RequestInit, timeoutMs: number): Promise<Record<string, unknown>> {
+async function storyCall(label: string, url: string, init: RequestInit, timeoutMs: number, what = "story"): Promise<Record<string, unknown>> {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   const j = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok || (j as { error?: unknown }).error) {
-    throw new StoryStepError(`Facebook story ${label} ${res.status}: ${JSON.stringify((j as { error?: unknown }).error ?? j).slice(0, 250)}`);
+    throw new StoryStepError(`Facebook ${what} ${label} ${res.status}: ${JSON.stringify((j as { error?: unknown }).error ?? j).slice(0, 250)}`);
   }
   return j;
 }
@@ -192,12 +202,81 @@ async function publishFacebookStory(cred: FbCred, content: FbPublishInput): Prom
   }
 }
 
+/**
+ * Post several photos as one Page post: every photo is uploaded unpublished (in parallel), then one /feed call attaches them in order.
+ * Nothing is live until that last call, so a timeout or failure while uploading is a plain failure (Facebook drops unpublished photos);
+ * only a cut-off /feed call may have gone through, and that one sets the doubt box.
+ */
+async function publishFacebookPhotos(cred: FbCred, content: FbPublishInput, items: NonNullable<FbPublishInput["items"]>): Promise<PublishResult> {
+  if (items.some((i) => i.mediaType !== "IMAGE")) {
+    return { ok: false, error: "A Facebook post with several files takes photos only; a video cannot be combined with photos." };
+  }
+  if (items.length > CAROUSEL_MAX) return { ok: false, error: `A Facebook post takes at most ${CAROUSEL_MAX} photos.` };
+  if (items.some((i) => !/^https:\/\//i.test(i.mediaUrl))) return { ok: false, error: "Facebook needs a public https URL for every photo." };
+  const base = `${FB_V}/${cred.pageId}`;
+  let posting = false;
+  try {
+    const ids = await Promise.all(
+      items.map(async (item, n) => {
+        const photo = await storyCall(
+          `photo ${n + 1}`,
+          `${base}/photos`,
+          { method: "POST", headers: FORM, body: new URLSearchParams({ url: item.mediaUrl, published: "false", access_token: cred.token }).toString() },
+          PHOTO_TIMEOUT_MS,
+          "post",
+        );
+        const id = photo.id ? String(photo.id) : "";
+        if (!id) throw new StoryStepError(`Facebook photo ${n + 1}: no photo id came back: ${JSON.stringify(photo).slice(0, 200)}`);
+        return id;
+      }),
+    );
+    posting = true;
+    const j = await storyCall(
+      "feed",
+      `${base}/feed`,
+      {
+        method: "POST",
+        headers: FORM,
+        body: new URLSearchParams({
+          message: content.message.slice(0, 5000),
+          attached_media: JSON.stringify(ids.map((id) => ({ media_fbid: id }))),
+          access_token: cred.token,
+        }).toString(),
+      },
+      CALL_TIMEOUT_MS,
+      "post",
+    );
+    const externalId = j.id ? String(j.id) : j.post_id ? String(j.post_id) : "";
+    if (!externalId) return { ok: false, error: `Facebook publish: not confirmed: ${JSON.stringify(j).slice(0, 200)}` };
+
+    // The post is live from here on: nothing below may turn that into a reported failure.
+    await db.oAuthCredential.update({ where: { id: cred.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
+    return { ok: true, externalId, permalinkUrl: await permalinkOf(externalId, cred.token) };
+  } catch (err) {
+    if (isTimeout(err)) {
+      if (posting) {
+        const box = doubtStore.getStore();
+        if (box) box.inDoubt = true;
+        return { ok: false, error: "Facebook did not answer in time; the post may still have gone through." };
+      }
+      return { ok: false, error: "Facebook did not answer in time while uploading the photos — retry shortly." };
+    }
+    return { ok: false, error: err instanceof Error ? err.message : "Facebook call failed" };
+  }
+}
+
 export async function publishToFacebookPage(
   tenantId: string,
   content: FbPublishInput,
 ): Promise<PublishResult> {
   const cred = await loadFbCred(tenantId);
   if (!cred) return { ok: false, error: "Facebook Page not connected (or token expired — reconnect)" };
+
+  // Several photos: one post with all of them. A story is always one file, so a list never reaches the story path.
+  if (content.items && content.items.length >= 2) {
+    if (content.surface === "STORY") return { ok: false, error: "A Facebook story takes exactly one photo or one video." };
+    return publishFacebookPhotos(cred, content, content.items);
+  }
 
   // A story has no caption and no link, and no text-only form: it is one photo or one video.
   if (content.surface === "STORY") return publishFacebookStory(cred, content);

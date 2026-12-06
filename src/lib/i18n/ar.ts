@@ -1794,6 +1794,12 @@ export const ar: Dict = {
       storyNeedsMedia: "الستوري يحتاج إلى صورة واحدة أو فيديو واحد.",
       storyOneMedia: "الستوري يقبل صورة واحدة أو فيديو واحداً فقط.",
       storyNoNews: "بطاقة الخبر تُنشر كمنشور عادي وليس كستوري.",
+      // Carousel / multi-media posts (src/lib/merchant/carousel.ts): 2 to 10 files.
+      carouselTooMany: "الكاروسيل يقبل من ٢ إلى ١٠ صور أو مقاطع فيديو.",
+      carouselNoYoutube: "يوتيوب يقبل فيديو واحداً في كل مرة؛ هل أنشر فيديو واحداً بدلاً من ذلك؟",
+      carouselFbPhotosOnly: "منشور فيسبوك متعدد الملفات يقبل الصور فقط؛ هل أنشر الفيديو وحده؟",
+      carouselTtPhotosOnly: "منشور الصور في تيك توك يقبل الصور فقط؛ هل أنشر الفيديو وحده؟",
+      carouselNoNews: "بطاقة الخبر تُنشر كمنشور عادي وليس ككاروسيل.",
     },
     automation: {
       storeNotFound: "لم يُعثر على الحساب.",

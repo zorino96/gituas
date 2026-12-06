@@ -42,7 +42,14 @@ export default async function TikTokLinkPage({ searchParams }: { searchParams: P
           {w.consent.workspace}: <bdi>{m.tenant.name}</bdi>
         </p>
         <p style={{ margin: 0 }}>{w.link.tiktokHint}</p>
-        <TikTokLinkClient token={t} caption={prepared.caption} mediaUrl={prepared.media.url} isVideo={prepared.media.type === "VIDEO"} when={prepared.when ?? null} />
+        <TikTokLinkClient
+          token={t}
+          caption={prepared.caption}
+          mediaUrl={prepared.media.url}
+          mediaUrls={prepared.mediaList?.map((f) => f.url)}
+          isVideo={prepared.media.type === "VIDEO"}
+          when={prepared.when ?? null}
+        />
       </div>
     );
   });

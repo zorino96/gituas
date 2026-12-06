@@ -102,6 +102,28 @@ describe("the tiktok link", () => {
     expect(readTikTokLink(info({ ...PAYLOAD, when: "nonsense" }))?.when).toBeUndefined();
     expect(readTikTokLink(info({ ...PAYLOAD, when: "2026-12-05T18:00:00.000Z" }))?.when).toBe("2026-12-05T18:00:00.000Z");
   });
+
+  it("reads several photos (items) in order, only when every one is this workspace's own picture", () => {
+    const info = (payload: Row, tenantId = "t1") => ({ id: "l", userId: "u1", tenantId, purpose: "tiktok" as const, payload });
+    const item = (n: number, over: Row = {}) => ({ url: `https://media.gituas.com/merchant/t1/mcp/p${n}.jpg`, pathname: `merchant/t1/mcp/p${n}.jpg`, kind: "image", ...over });
+    const read = readTikTokLink(info({ caption: "Look", items: [item(1), item(2), item(3)] }));
+    expect(read?.media.pathname).toBe("merchant/t1/mcp/p1.jpg");
+    expect(read?.mediaList?.map((f) => f.pathname)).toEqual(["merchant/t1/mcp/p1.jpg", "merchant/t1/mcp/p2.jpg", "merchant/t1/mcp/p3.jpg"]);
+    expect(readTikTokLink(info({ items: [item(1), item(2, { kind: "video" })] }))).toBeNull();
+    expect(readTikTokLink(info({ items: [item(1), item(2, { pathname: "merchant/t2/x.jpg" })] }))).toBeNull();
+    expect(readTikTokLink(info({ items: [item(1), item(2)] }, "t2"))).toBeNull();
+    expect(readTikTokLink(info({ items: Array.from({ length: 11 }, (_, n) => item(n)) }))).toBeNull();
+    // One item (or none) is the old single-file link.
+    expect(readTikTokLink(info({ ...PAYLOAD, items: [item(1)] }))?.mediaList).toBeUndefined();
+  });
+
+  it("the page posts a link's whole photo list as one TikTok post, from the link row only", async () => {
+    const items = [1, 2].map((n) => ({ url: `https://media.gituas.com/merchant/t1/mcp/p${n}.jpg`, pathname: `merchant/t1/mcp/p${n}.jpg`, kind: "image" }));
+    const t = await make({ payload: { caption: "Look", items } });
+    const r = await tiktokLinkPostAction(t, { caption: "Look", tiktok: FORM });
+    expect(r).toMatchObject({ ok: true, publishId: "pub1" });
+    expect(h.published[0]).toMatchObject({ targets: ["TT"], media: { pathname: "merchant/t1/mcp/p1.jpg", type: "IMAGE" }, mediaList: [{ pathname: "merchant/t1/mcp/p1.jpg" }, { pathname: "merchant/t1/mcp/p2.jpg" }] });
+  });
 });
 
 describe("the page's actions", () => {

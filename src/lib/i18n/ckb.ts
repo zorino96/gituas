@@ -1829,6 +1829,12 @@ export const ckb = {
       storyNeedsMedia: "ستۆری یەک وێنە یان یەک ڤیدیۆی دەوێت.",
       storyOneMedia: "ستۆری تەنها یەک وێنە یان یەک ڤیدیۆ وەردەگرێت.",
       storyNoNews: "کارتی هەواڵ وەک پۆستی ئاسایی بڵاو دەکرێتەوە، نەک ستۆری.",
+      // Carousel / multi-media posts (src/lib/merchant/carousel.ts): 2 to 10 files.
+      carouselTooMany: "کارۆسێڵ لە ٢ بۆ ١٠ وێنە یان ڤیدیۆ وەردەگرێت.",
+      carouselNoYoutube: "یوتیوب هەر جارێک تەنها یەک ڤیدیۆ وەردەگرێت؛ تەنها یەک ڤیدیۆ بڵاو بکەمەوە؟",
+      carouselFbPhotosOnly: "پۆستی فەیسبووک بە چەند فایل تەنها وێنە وەردەگرێت؛ ڤیدیۆکە بە تەنیا بڵاو بکەمەوە؟",
+      carouselTtPhotosOnly: "پۆستی وێنەی تیکتۆک تەنها وێنە وەردەگرێت؛ ڤیدیۆکە بە تەنیا بڵاو بکەمەوە؟",
+      carouselNoNews: "کارتی هەواڵ وەک پۆستی ئاسایی بڵاو دەکرێتەوە، نەک کارۆسێڵ.",
     },
     automation: {
       storeNotFound: "هەژمارەکە نەدۆزرایەوە.",
