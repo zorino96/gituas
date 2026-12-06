@@ -57,3 +57,18 @@ export function InLink({ href, children }: { href: string; children: ReactNode }
     </Link>
   );
 }
+
+/** Language row under the English page title: the Kurdish and Arabic translations (the English text stays binding). */
+export function Translations({ page }: { page: "privacy" | "terms" | "data-deletion" }) {
+  return (
+    <p className="text-sm text-fg-dim mb-4">
+      <Link href={`/ku/${page}`} hrefLang="ku" lang="ckb" className="text-money underline underline-offset-2 hover:text-fg transition-colors">
+        کوردی
+      </Link>
+      <span aria-hidden> · </span>
+      <Link href={`/ar/${page}`} hrefLang="ar" lang="ar" className="text-money underline underline-offset-2 hover:text-fg transition-colors">
+        العربية
+      </Link>
+    </p>
+  );
+}

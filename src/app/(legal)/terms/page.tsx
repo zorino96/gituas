@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { studioEnabled } from "@/lib/studio/ready";
-import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink } from "../prose";
+import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink, Translations } from "../prose";
 
 export const metadata: Metadata = {
   title: "Terms of Service · Gituas",
@@ -11,6 +11,7 @@ export default function TermsPage() {
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Terms of Service</h1>
+      <Translations page="terms" />
       <Updated date="October 12, 2026" />
 
       <Lead>

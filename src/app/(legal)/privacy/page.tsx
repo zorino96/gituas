@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { studioEnabled } from "@/lib/studio/ready";
-import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink } from "../prose";
+import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink, Translations } from "../prose";
 
 export const metadata: Metadata = {
   title: "Privacy Policy · Gituas",
@@ -11,6 +11,7 @@ export default function PrivacyPage() {
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
+      <Translations page="privacy" />
       <Updated date="December 4, 2026" />
 
       <Lead>

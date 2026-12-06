@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { NEWSROOM_ORIGIN } from "@/lib/hosts";
 import { CONTENT_UPDATED, guideSlugs } from "@/lib/site/content";
 import { HREFLANG, SITE_LANGS, siteUrl, type SitePath } from "@/lib/site/langs";
+import { LEGAL_KEYS, LEGAL_LANGS, legalEnglishUrl, legalUrl } from "@/lib/site/legal-i18n";
 
 /** Every public page in every language, each listing its translations (hreflang). Hawalnoos has its own short map. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -18,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/connect-ai", priority: 0.5, freq: "monthly" },
     ...guideSlugs().map((slug) => ({ path: `/guides/${slug}` as SitePath, priority: 0.7, freq: "monthly" as const })),
   ];
-  return paths.flatMap(({ path, priority, freq }) =>
+  const pages = paths.flatMap(({ path, priority, freq }) =>
     SITE_LANGS.map((lang) => ({
       url: siteUrl(lang, path),
       lastModified: CONTENT_UPDATED,
@@ -27,4 +28,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages: { ...Object.fromEntries(SITE_LANGS.map((l) => [HREFLANG[l], siteUrl(l, path)])), "x-default": siteUrl("en", path) } },
     })),
   );
+  // The Kurdish and Arabic translations of the legal pages; the English originals stay at /privacy etc. (not under /en/).
+  const legal = LEGAL_KEYS.flatMap((key) =>
+    LEGAL_LANGS.map((lang) => ({
+      url: legalUrl(lang, key),
+      lastModified: CONTENT_UPDATED,
+      changeFrequency: "monthly" as const,
+      priority: 0.3,
+      alternates: { languages: { en: legalEnglishUrl(key), ku: legalUrl("ku", key), ar: legalUrl("ar", key), "x-default": legalEnglishUrl(key) } },
+    })),
+  );
+  return [...pages, ...legal];
 }

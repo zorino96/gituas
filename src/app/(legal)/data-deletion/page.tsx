@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink } from "../prose";
+import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink, Translations } from "../prose";
 
 export const metadata: Metadata = {
   title: "Data Deletion · Gituas",
@@ -26,6 +26,7 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Data Deletion</h1>
+      <Translations page="data-deletion" />
       <Updated date="October 10, 2026" />
 
       {code && (

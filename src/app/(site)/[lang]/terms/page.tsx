@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import BodyAr from "@/app/(legal)/i18n/terms.ar";
+import BodyKu from "@/app/(legal)/i18n/terms.ku";
+import { isLegalLang, LEGAL_LANGS, legalMetadata } from "@/lib/site/legal-i18n";
+
+// Kurdish and Arabic only: the English original stays at /terms (registered with the platforms) and is binding.
+export const revalidate = 3600;
+export const dynamicParams = false;
+export const generateStaticParams = () => LEGAL_LANGS.map((lang) => ({ lang }));
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLegalLang(lang)) return {};
+  return legalMetadata(lang, "terms");
+}
+
+export default async function TermsPage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isLegalLang(lang)) notFound();
+  const Body = lang === "ku" ? BodyKu : BodyAr;
+  return (
+    <section className="site-section site-wrap site-article">
+      <Body />
+    </section>
+  );
+}

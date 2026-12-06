@@ -63,9 +63,9 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
           </nav>
           <nav aria-label={c.footer.legal}>
             <p className="site-foot-h">{c.footer.legal}</p>
-            <Link href="/privacy">{c.footer.privacy}</Link>
-            <Link href="/terms">{c.footer.terms}</Link>
-            <Link href="/data-deletion">{c.footer.dataDeletion}</Link>
+            <Link href={lang === "en" ? "/privacy" : sitePath(lang, "/privacy")}>{c.footer.privacy}</Link>
+            <Link href={lang === "en" ? "/terms" : sitePath(lang, "/terms")}>{c.footer.terms}</Link>
+            <Link href={lang === "en" ? "/data-deletion" : sitePath(lang, "/data-deletion")}>{c.footer.dataDeletion}</Link>
           </nav>
         </div>
         <p className="site-wrap site-copy">© 2026 {c.footer.rights}</p>
