@@ -1,13 +1,29 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { routeFor } from "@/lib/hosts";
+import { isLang, LANG_COOKIE } from "@/lib/i18n/lang";
 
 /** Keeps the shop on gituas.com and the newsroom on hawalnoos.com (rules in src/lib/hosts.ts). */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  // ?lang= arrives from the other domain's redirect (cookies do not cross domains): set the cookie when the value is one of ours, then strip it. Unknown values are dropped unread.
+  if (request.nextUrl.searchParams.has("lang") && (request.method === "GET" || request.method === "HEAD") && !pathname.startsWith("/api/")) {
+    const lang = request.nextUrl.searchParams.get("lang");
+    const clean = request.nextUrl.clone();
+    clean.searchParams.delete("lang");
+    const res = NextResponse.redirect(clean, 307);
+    if (isLang(lang)) res.cookies.set(LANG_COOKIE, lang, { sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
+    return res;
+  }
   const route = routeFor(request.headers.get("host") ?? "", pathname, search);
   // 308 for the permanent address changes (www to the bare domain, the website's pages on the newsroom host), 307 otherwise.
-  if (route.kind === "redirect") return NextResponse.redirect(route.url, route.permanent ? 308 : 307);
+  if (route.kind === "redirect") {
+    const target = new URL(route.url);
+    const chosen = request.cookies.get(LANG_COOKIE)?.value;
+    // Carry the visitor's language over to the other domain (the newsroom pages the shop domain hands off).
+    if (isLang(chosen) && target.host !== request.nextUrl.host && target.pathname.startsWith("/newsroom")) target.searchParams.set("lang", chosen);
+    return NextResponse.redirect(target, route.permanent ? 308 : 307);
+  }
   if (route.kind === "rewrite") {
     const url = request.nextUrl.clone();
     url.pathname = route.path;

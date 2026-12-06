@@ -30,17 +30,12 @@ import { ar } from "./ar";
 import { ckb, type Dict } from "./ckb";
 import { detectLang } from "./detect";
 import { en } from "./en";
-import type { Lang } from "./lang";
+import { isLang, LANG_COOKIE, type Lang } from "./lang";
 
-export { dirOf, LANGS, type Lang } from "./lang";
+export { dirOf, isLang, LANG_COOKIE, LANGS, type Lang } from "./lang";
 export type { Dict };
 
-export const LANG_COOKIE = "gm_lang";
 export const DEFAULT_LANG: Lang = "ckb";
-
-export function isLang(v: unknown): v is Lang {
-  return v === "ckb" || v === "ar" || v === "en";
-}
 
 /** The dictionary for a language. */
 export function dict(lang: Lang): Dict {

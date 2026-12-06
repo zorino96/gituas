@@ -13,3 +13,9 @@ export const LANGS: readonly { lang: Lang; label: string }[] = [
 export function dirOf(lang: Lang): "ltr" | "rtl" {
   return lang === "en" ? "ltr" : "rtl";
 }
+
+export const LANG_COOKIE = "gm_lang";
+
+export function isLang(v: unknown): v is Lang {
+  return v === "ckb" || v === "ar" || v === "en";
+}
