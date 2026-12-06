@@ -1026,6 +1026,22 @@ export const en: Dict = {
     fbFailed: "Facebook page statistics didn't load.",
     fbReconnect: "Reconnect your Facebook Page in Settings to see its statistics.",
     notes: "Some insights didn't load: Meta doesn't always provide insights for new or small pages. The ones above are the ones that came through.",
+    audience: {
+      sec: "Who follows and who engages",
+      followers: "Followers",
+      engaged: "Engaged this month",
+      ages: "Age",
+      gender: "Women and men",
+      women: "Women",
+      men: "Men",
+      cities: "Cities",
+      countries: "Countries",
+      percent: (n: number) => `${num(n)}%`,
+      top45: "Meta shows only the top 45 values of each group.",
+      fewFollowers: (min: number, have: number) => `Meta shows who follows the account once it has ${num(min)} followers. You have ${num(have)} now.`,
+      engagedFew: "Meta shows who engaged once there are 100 interactions this month, or this didn't load.",
+      failed: "This didn't load. Try again later.",
+    },
   },
 
   settings: {
