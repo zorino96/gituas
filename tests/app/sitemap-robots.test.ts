@@ -11,8 +11,8 @@ beforeEach(() => {
 });
 
 describe("sitemap and robots by host", () => {
-  it("gituas.com keeps 33 sitemap URLs and plain robots", async () => {
-    expect((await sitemap()).length).toBe(33);
+  it("gituas.com keeps 39 sitemap URLs (33 + 6 translated legal pages) and plain robots", async () => {
+    expect((await sitemap()).length).toBe(39);
     const r = await robots();
     expect((r.rules as { allow: unknown }[])[0].allow).toBe("/");
   });
