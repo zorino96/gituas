@@ -9,6 +9,8 @@
 // and never leaves the server: the model is handed `ref`, an opaque reference, and send_message turns it back into `buyerId` itself.
 
 import { db } from "@/lib/db";
+import { inboxMedia } from "@/lib/whatsapp/media";
+import { adOfThread, type WaThreadAd } from "@/lib/whatsapp/referral";
 import { withinDeadline } from "./reads-shared";
 
 const DAY = 86_400_000;
@@ -42,6 +44,8 @@ export interface WaLine {
   at: string;
   /** A bot's photos: how many were sent. */
   photos?: number;
+  /** A buyer's photo, video, file or sticker that Gituas kept (G-23): its type and the public address of our stored copy. */
+  media?: { type: string; url: string };
 }
 
 export interface WaChat {
@@ -64,6 +68,8 @@ export interface WaChat {
    * is stored nowhere as a message: the webhook only pauses the bot, so this is the one trace of it (see answeredOnPhone).
    */
   pausedAt?: string;
+  /** The Click-to-WhatsApp ad that started the chat (G-24): its headline and Meta's ad id. Never the picture or the click id. */
+  ad?: WaThreadAd;
 }
 
 export interface WaStore {
@@ -87,6 +93,8 @@ interface Acc {
   lastInboundText: string;
   reason: string | null;
   newestRow: string | null;
+  /** The stored `referral` columns of the chat's rows, oldest first (the first one is the ad that started it). */
+  referrals: { referral: unknown }[];
 }
 
 /**
@@ -101,7 +109,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
       where: { storeId: store.id, platform: "WHATSAPP", createdAt: { gt: since }, ...(opts.authorId ? { authorId: opts.authorId } : {}) },
       orderBy: { createdAt: "desc" },
       take: WA_ROWS_MAX,
-      select: { id: true, direction: true, content: true, authorId: true, authorName: true, createdAt: true, outcomeReason: true },
+      select: { id: true, direction: true, content: true, authorId: true, authorName: true, createdAt: true, outcomeReason: true, audioUrl: true, referral: true },
     }),
     db.outboxJob.findMany({
       where: {
@@ -119,7 +127,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
   const byChat = new Map<string, Acc>();
   const chat = (id: string): Acc => {
     let c = byChat.get(id);
-    if (!c) byChat.set(id, (c = { buyerId: id, name: null, lines: [], lastInboundAt: null, lastInboundText: "", reason: null, newestRow: null }));
+    if (!c) byChat.set(id, (c = { buyerId: id, name: null, lines: [], lastInboundAt: null, lastInboundText: "", reason: null, newestRow: null, referrals: [] }));
     return c;
   };
   for (const r of [...rows].reverse()) {
@@ -133,7 +141,9 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
       // Only the buyer's newest message counts: once a later one was answered, the chat is out of the pile.
       c.reason = now - r.createdAt.getTime() <= FLAG_DAYS * DAY ? r.outcomeReason : null;
     }
-    c.lines.push({ id: r.id, from: inbound ? "them" : "you", text: r.content ?? "", at: r.createdAt.toISOString() });
+    const media = inbound ? inboxMedia(r.content, r.audioUrl) : null;
+    c.lines.push({ id: r.id, from: inbound ? "them" : "you", text: r.content ?? "", at: r.createdAt.toISOString(), ...(media ? { media } : {}) });
+    if (r.referral) c.referrals.push({ referral: r.referral });
     c.newestRow = r.id;
   }
   for (const j of jobs) {
@@ -156,6 +166,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
       lastInboundAt: c.lastInboundAt,
       lastInboundText: c.lastInboundText,
       ...(c.reason === "needs_you" || c.reason === "unclear" ? { flag: c.reason } : {}),
+      ...(adOfThread(c.referrals) ? { ad: adOfThread(c.referrals)! } : {}),
     }))
     .sort((a, b) => b.lines[b.lines.length - 1].at.localeCompare(a.lines[a.lines.length - 1].at))
     .slice(0, WA_CHATS_MAX);

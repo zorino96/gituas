@@ -50,6 +50,8 @@ export interface PostLine {
   /** Still processing on the platform (Instagram video): not live yet, `ok` is false until it finishes by itself. */
   pending?: boolean;
   url?: string;
+  /** Facebook: the video went out as a Reel. */
+  reel?: boolean;
 }
 
 const platformOf = (tg: string) => (tg === "FB" ? "Facebook" : tg === "IG" ? "Instagram" : tg);
@@ -372,6 +374,9 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         ...(productId && !story ? { productId } : {}),
         ...(accounts ? { accounts } : {}),
         ...(story ? { surface: "STORY" as const } : {}),
+        // One Facebook video: Reel or normal video, and the AI label (G-13). AUTO is the core's own default, so it is not sent.
+        ...(!story && targets.includes("FB") && (args.fbVideo === "REEL" || args.fbVideo === "VIDEO") ? { fbVideo: args.fbVideo as "REEL" | "VIDEO" } : {}),
+        ...(!story && targets.includes("FB") && args.aiGenerated === true ? { aiGenerated: true } : {}),
       };
       if (tool === "schedule_post") {
         const r = await schedulePublishAction(post, String(args.when));
@@ -392,6 +397,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         ok: !!o.ok,
         ...(o.pending && !o.ok ? { pending: true } : {}),
         ...(o.url && (o.ok || o.pending) ? { url: o.url } : {}),
+        ...(o.reel ? { reel: true } : {}),
       }));
       // Still processing (Instagram video) is not "done": the line says so in the publisher's own words, so nobody reports it as live.
       const lines = posts.map((x, i) => {

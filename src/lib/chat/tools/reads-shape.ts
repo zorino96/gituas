@@ -515,6 +515,10 @@ export interface ConversationItem {
   phone?: string;
   /** Why the assistant left the chat for the person: "needs_you" or "unclear". */
   flag?: string;
+  /** WhatsApp only: the buyer hides their number (a business-scoped id); the chat works but no number can be shown or asked for in free text. */
+  numberHidden?: boolean;
+  /** WhatsApp only: the Click-to-WhatsApp ad that started the chat (headline and Meta's ad id). */
+  source?: { headline: string | null; sourceId: string | null };
   /** The buyer has an open order. */
   orderOpen: boolean;
   /** The last message is the buyer's: nobody answered yet. */
@@ -557,6 +561,8 @@ export function conversationForModel(c: ConversationItem, kind: ChatKind = "shop
     windowClosesAt: c.windowEndsAt,
     needsYou: c.flag,
     openOrder: c.orderOpen || undefined,
+    numberHidden: c.numberHidden,
+    source: c.source ? compact({ headline: c.source.headline ? modelText(c.source.headline, 120) : undefined, adId: c.source.sourceId ?? undefined }) : undefined,
   });
 }
 

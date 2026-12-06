@@ -146,12 +146,19 @@ describe("registration", () => {
     }
   });
 
-  it("no destructive, standing or money tool is registered anywhere in the server's list", () => {
+  it("no autopilot, product, order-status, disconnect or money tool is registered anywhere in the server's list; the only other tools are the Batch 1 ones", () => {
     const names = mcpTools.map((t) => t.name);
     for (const banned of ["hide_comment", "cancel_scheduled_post", "set_autopilot", "set_auto_replies", "set_daily_video", "archive_product", "add_product", "update_product", "make_picture", "make_video", "disconnect_accounts", "set_order_status", "set_shop_options", "set_whatsapp_number"]) {
       expect(names).not.toContain(banned);
     }
-    expect(names.filter((n) => !/^(list_|get_)/.test(n)).sort()).toEqual(["post_now", "reply_to_comment", "schedule_post", "send_message"]);
+    // The four core writes, then the Batch 1 tools (G-33): every one acts on ONE customer who wrote first, or changes a setting the app's own screens change. No broadcast, no bulk send.
+    expect(names.filter((n) => !/^(list_|get_)/.test(n)).sort()).toEqual(
+      [
+        "create_whatsapp_template", "delete_whatsapp_template", "edit_whatsapp_template", "post_now", "private_reply", "reply_to_comment", "request_whatsapp_phone", "schedule_post", "send_message", "send_order_notice", "send_shop_location",
+        "send_whatsapp_template", "set_ice_breakers", "set_order_notices", "set_persistent_menu", "set_shop_location", "set_whatsapp_ice_breakers",
+      ].sort(),
+    );
+    for (const never of ["broadcast", "send_to_all", "bulk", "mass"]) expect(names.filter((n) => n.includes(never))).toEqual([]);
     expect(new Set(names).size).toBe(names.length);
   });
 
@@ -1272,5 +1279,51 @@ describe("carousels (media_ids)", () => {
     expect(r.isError).toBeUndefined();
     expect(chat("post_now").execute.mock.calls[0][1]).toEqual({ caption: "One", targets: ["IG"], media: "a1" });
     expect(r.text).not.toMatch(/carousel/);
+  });
+});
+
+describe("Batch 1 extensions of the core writes (G-33)", () => {
+  it("post_now and schedule_post take facebook_video and ai_generated, and say a vertical video becomes a Reel by itself", () => {
+    for (const name of ["post_now", "schedule_post"]) {
+      expect(tool(name).inputSchema.facebook_video).toBeDefined();
+      expect(tool(name).inputSchema.ai_generated).toBeDefined();
+      expect(tool(name).description).toMatch(/Reel/);
+    }
+    expect(tool("post_now").description).toMatch(/Short/);
+  });
+
+  it("send_message takes quick replies, a picture or video (media_id, media_url) and an Instagram post card (ig_post), and text is optional with them", () => {
+    const shape = tool("send_message").inputSchema as Record<string, { isOptional: () => boolean }>;
+    for (const k of ["media_id", "media_url", "ig_post", "text", "request_id"]) expect(shape[k]).toBeDefined();
+    expect(shape.text.isOptional()).toBe(true);
+    expect(tool("send_message").description).toMatch(/quick_replies/);
+    expect(tool("send_message").description).toMatch(/send_whatsapp_template/);
+  });
+
+  it("send_message without text and without media is refused before anything is sent", async () => {
+    const r = await call("send_message", { platform: "IG", conversation: "c1" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/text is required/);
+    expect(chat("send_message").execute).not.toHaveBeenCalled();
+  });
+
+  it("send_message with an Instagram post card on Messenger or WhatsApp is refused by the tool itself, never sent", async () => {
+    const r = await call("send_message", { platform: "WA", conversation: "c1", ig_post: "p1" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/Instagram only/);
+    expect(chat("send_message").execute).not.toHaveBeenCalled();
+  });
+});
+
+describe("YouTube Shorts (G-19)", () => {
+  const pub = publishForWorkspace as unknown as ReturnType<typeof vi.fn>;
+  it("a Short is said to be a Short, with the flag in the data", async () => {
+    (loadAccountLists as unknown as ReturnType<typeof vi.fn>).mockReset().mockResolvedValue({ META_FACEBOOK: [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [{ id: "UC1", name: "My Channel", avatarUrl: null }] });
+    pub.mockReset().mockResolvedValue([{ target: "YT", ok: true, externalId: "abc123", url: "https://youtu.be/abc123", short: true }]);
+    h.media.push({ id: "vid1", tenantId: "t1", url: "https://media.gituas.com/merchant/t1/v.mp4", pathname: "merchant/t1/v.mp4", kind: "video" });
+    const r = await call("post_now", { platforms: ["youtube"], caption: "Our new shoes", media_id: "vid1", youtube_title: "New shoes", youtube_privacy: "public", youtube_made_for_kids: false });
+    expect(r.isError).toBeUndefined();
+    expect(r.text).toMatch(/YouTube Short/);
+    expect(r.text).toContain('"short":true');
   });
 });

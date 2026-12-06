@@ -7,7 +7,7 @@ const ARABIC_SCRIPT = /[\u0600-\u06FF]/;
 
 describe("coming soon: statuses are computed from env and scopes", () => {
   it("lists everything that is waiting on an empty environment, except the TikTok sandbox one", () => {
-    expect(activeSoon({})).toEqual(["facebook_insights", "youtube_public", "tiktok_ads_create", "meta_ads", "tiktok_schedule"]);
+    expect(activeSoon({})).toEqual(["facebook_insights", "youtube_public", "tiktok_ads_create", "meta_ads", "tiktok_schedule", "whatsapp_broadcast"]);
   });
 
   it("Facebook Page statistics end with INSIGHTS_FOR_ALL=1 or when a connected Page holds read_insights", () => {
@@ -39,7 +39,7 @@ describe("coming soon: statuses are computed from env and scopes", () => {
   });
 
   it("everything approved: nothing is listed, the rule is empty and no note is written", () => {
-    const all = { INSIGHTS_FOR_ALL: "1", YOUTUBE_PUBLIC: "1", TIKTOK_ADS_APP_ID: "app", TIKTOK_ADS_SECRET: "sec", TIKTOK_ADS_CREATE: "1", META_ADS_ADVANCED: "1", TIKTOK_SCHEDULING: "1" };
+    const all = { INSIGHTS_FOR_ALL: "1", YOUTUBE_PUBLIC: "1", TIKTOK_ADS_APP_ID: "app", TIKTOK_ADS_SECRET: "sec", TIKTOK_ADS_CREATE: "1", META_ADS_ADVANCED: "1", TIKTOK_SCHEDULING: "1", WHATSAPP_BROADCAST: "1" };
     expect(activeSoon(all)).toEqual([]);
     expect(soonRule(all)).toBe("");
     expect(soonNote("tiktok_schedule", "en", all)).toBe("");

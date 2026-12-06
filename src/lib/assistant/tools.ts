@@ -43,6 +43,10 @@ const product = z.string().trim().max(120).optional();
 const targets = z.array(z.enum(["FB", "IG"])).min(1).max(2);
 /** FEED (a normal post, the default) or STORY (a 24-hour Facebook / Instagram Story: one picture or video, no caption). Left out = FEED. */
 const surface = z.enum(["FEED", "STORY"]).optional();
+/** One Facebook video: AUTO (default, a vertical 3-90 s video becomes a Reel), REEL (insist, or an error in words) or VIDEO (always a normal video). */
+const fbVideo = z.enum(["AUTO", "REEL", "VIDEO"]).optional();
+/** The video was made with AI: Facebook shows its AI label on a Reel. */
+const aiGenerated = z.boolean().optional();
 /**
  * A carousel: 2 to 10 attached files, in order (the first is the cover). `media` stays the single file of a normal post; when both are
  * sent the list wins. Facebook takes pictures only; a Story takes exactly one file (both are refused in words by the tools, never dropped).
@@ -81,7 +85,7 @@ export const SCHEMAS = {
     review: z.boolean().optional(),
     format: videoFormat.optional(),
   }),
-  post_now: z.object({ caption, targets, media: attId.optional(), medias, product, surface }),
+  post_now: z.object({ caption, targets, media: attId.optional(), medias, product, surface, fbVideo, aiGenerated }),
   schedule_post: z.object({
     caption,
     targets,
@@ -89,6 +93,8 @@ export const SCHEMAS = {
     medias,
     product,
     surface,
+    fbVideo,
+    aiGenerated,
     /** Baghdad wall-clock time, YYYY-MM-DDTHH:mm. */
     when: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
   }),

@@ -22,7 +22,7 @@ import { soonTools } from "@/lib/mcp/tools/soon";
 
 const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read"], ...o });
 const soon = soonTools[0];
-const OFF = ["INSIGHTS_FOR_ALL", "YOUTUBE_PUBLIC", "TIKTOK_ADS_CREATE", "META_ADS_ADVANCED", "TIKTOK_SCHEDULING", "TIKTOK_SANDBOX", "TIKTOK_SANDBOX_TENANTS"];
+const OFF = ["INSIGHTS_FOR_ALL", "YOUTUBE_PUBLIC", "TIKTOK_ADS_CREATE", "META_ADS_ADVANCED", "TIKTOK_SCHEDULING", "TIKTOK_SANDBOX", "TIKTOK_SANDBOX_TENANTS", "WHATSAPP_BROADCAST"];
 
 beforeEach(() => {
   for (const k of OFF) vi.stubEnv(k, "");
@@ -36,7 +36,7 @@ describe("server instructions", () => {
     expect(text).toMatch(/coming soon/i);
     expect(text).toContain("Call list_accounts first.");
     expect(text).toContain("get_coming_soon");
-    const all = { INSIGHTS_FOR_ALL: "1", YOUTUBE_PUBLIC: "1", TIKTOK_ADS_APP_ID: "app", TIKTOK_ADS_SECRET: "sec", TIKTOK_ADS_CREATE: "1", META_ADS_ADVANCED: "1", TIKTOK_SCHEDULING: "1" };
+    const all = { INSIGHTS_FOR_ALL: "1", YOUTUBE_PUBLIC: "1", TIKTOK_ADS_APP_ID: "app", TIKTOK_ADS_SECRET: "sec", TIKTOK_ADS_CREATE: "1", META_ADS_ADVANCED: "1", TIKTOK_SCHEDULING: "1", WHATSAPP_BROADCAST: "1" };
     expect(instructionsNow(all)).not.toMatch(/coming soon/i);
   });
 });
@@ -63,7 +63,7 @@ describe("get_coming_soon", () => {
   });
 
   it("says nothing is waiting once every switch is on, and a failed lookup never grants anything", async () => {
-    for (const k of ["INSIGHTS_FOR_ALL", "YOUTUBE_PUBLIC", "TIKTOK_ADS_CREATE", "META_ADS_ADVANCED", "TIKTOK_SCHEDULING"]) vi.stubEnv(k, "1");
+    for (const k of ["INSIGHTS_FOR_ALL", "YOUTUBE_PUBLIC", "TIKTOK_ADS_CREATE", "META_ADS_ADVANCED", "TIKTOK_SCHEDULING", "WHATSAPP_BROADCAST"]) vi.stubEnv(k, "1");
     vi.stubEnv("TIKTOK_ADS_APP_ID", "app");
     vi.stubEnv("TIKTOK_ADS_SECRET", "sec");
     expect((await soon.run({}, { auth: auth() })).text).toContain("Nothing is waiting");

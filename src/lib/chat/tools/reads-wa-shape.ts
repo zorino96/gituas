@@ -5,6 +5,7 @@
 import { ago } from "@/app/app/format";
 import type { Dict } from "@/lib/i18n/ckb";
 import type { Lang } from "@/lib/i18n/lang";
+import { isBsuid } from "@/lib/whatsapp/ids";
 import { isStopWord, mediaToken } from "@/lib/whatsapp/webhook";
 import { baseOf } from "../kinds";
 import type { ViewBlock } from "../types";
@@ -78,6 +79,10 @@ export function waItems(chats: readonly WaChat[], orderBuyers: ReadonlySet<strin
       unanswered: last.from === "them" && !byPhone,
       answeredOnPhone: byPhone || undefined,
       phone: c.buyerId,
+      // A buyer who hides their number (a business-scoped id, G-31): the chat works, there is just no number to show or ask for.
+      numberHidden: isBsuid(c.buyerId) || undefined,
+      // The Click-to-WhatsApp ad the chat came from (G-24): headline and Meta's ad id only.
+      source: c.ad ?? undefined,
     };
   });
 }
@@ -85,7 +90,7 @@ export function waItems(chats: readonly WaChat[], orderBuyers: ReadonlySet<strin
 /** The last messages of one WhatsApp chat for the model: who said it, what, when. The owner's own and Gituas' automatic ones are both "shop". */
 export function waMessagesForModel(chat: Pick<WaChat, "lines">, max = 12): Record<string, unknown>[] {
   return chat.lines.slice(-max).map((l) =>
-    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), at: baghdadIso(l.at) }),
+    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), media: l.media, at: baghdadIso(l.at) }),
   );
 }
 

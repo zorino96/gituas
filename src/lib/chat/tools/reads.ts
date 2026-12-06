@@ -28,6 +28,7 @@ import { aiVaryUsed, smartUsed } from "@/lib/shop/quota";
 import { dailyCap, isStorePlan, storeCaps, type StorePlan } from "@/lib/shop/plans";
 import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
+import { AUDIENCE_MIN_FOLLOWERS, fetchIgDemographics, type IgBreakdown } from "@/lib/publishers/instagram-audience";
 import { readComments, readConversations, readInsights, type Unreadable } from "./reads-live";
 import { isWaRef, readWhatsApp, readWhatsAppChat, type WaUnreadable } from "./reads-wa-live";
 import { waConversationView, waItems, waMessagesForModel } from "./reads-wa-shape";
@@ -39,6 +40,7 @@ import {
   counts,
   parseSince,
   startOfBaghdadDay,
+  withinDeadline,
 } from "./reads-shared";
 import {
   accountNotes,
@@ -452,6 +454,33 @@ const YT_KEYS = ["subscribers", "views", "videos"] as const;
 /** The Facebook Page statistics the model and the tiles get, under the names the model reads. */
 const FB_PAGE_KEYS = { page_post_engagements: "page_engagements", page_views_total: "page_views", page_total_actions: "page_actions" } as const;
 
+/** An audience as the model reads it: shares as fractions 0 to 1, parts Meta left out are not there (missing, never zero). */
+function breakdownForModel(b: IgBreakdown): Record<string, unknown> {
+  return compact({
+    ages: b.ages.length ? b.ages : undefined,
+    women: b.women ?? undefined,
+    men: b.men ?? undefined,
+    cities: b.cities.length ? b.cities : undefined,
+    countries: b.countries.length ? b.countries : undefined,
+  });
+}
+
+/** The `audience` key of get_insights: undefined when Meta gave nothing and there is nothing to explain (so existing results do not change). */
+export function audienceForModel(d: { followers: IgBreakdown | null; engaged: IgBreakdown | null }, followersNow: number | undefined): Record<string, unknown> | undefined {
+  const notes: string[] = [];
+  if (!d.followers && followersNow !== undefined && followersNow < AUDIENCE_MIN_FOLLOWERS) notes.push(`Instagram shows who follows the account once it has ${AUDIENCE_MIN_FOLLOWERS} followers (now ${followersNow}).`);
+  if (!d.engaged && (followersNow === undefined || followersNow >= AUDIENCE_MIN_FOLLOWERS)) notes.push("Instagram shows who engaged once there are 100 interactions this month, or it did not load.");
+  if (!d.followers && !d.engaged && !notes.length) return undefined;
+  return compact({
+    followers: d.followers ? breakdownForModel(d.followers) : undefined,
+    engaged: d.engaged ? breakdownForModel(d.engaged) : undefined,
+    followersMinimum: AUDIENCE_MIN_FOLLOWERS,
+    followersNow,
+    shares: d.followers || d.engaged ? "fractions from 0 to 1 (say percent when reporting); Instagram keeps only its top 45 values per group" : undefined,
+    note: notes.length ? notes.join(" ") : undefined,
+  });
+}
+
 const get_insights = defineRead({
   name: "get_insights",
   description:
@@ -469,6 +498,9 @@ const get_insights = defineRead({
     const days = w.days(args.days);
     const r = await readInsights(ctx.tenantId, ctx.deadline, args.days);
     const igMetric = (name: string) => (r.account.ok ? r.account.value.igMetrics.find((m) => m.name === name)?.value : undefined);
+    // Who follows the Instagram account and who engaged this month (G-11). Only when Instagram is connected; a miss never fails the tool.
+    const demo = r.connections.IG ? await withinDeadline(ctx.deadline, () => fetchIgDemographics(ctx.tenantId)) : null;
+    const audience = demo?.ok ? audienceForModel(demo.value, igMetric("followers")) : undefined;
     const yt = r.youtube.ok ? r.youtube.value : null;
     // Facebook Page statistics: numbers, or an explicit marker for why there are none.
     const fbPage = r.account.ok ? r.account.value.fbPage : undefined;
@@ -551,6 +583,7 @@ const get_insights = defineRead({
         facebook_page_stats: fbPage?.status === "coming_soon" ? "coming_soon" : fbPage?.status === "reconnect" ? "reconnect_facebook_page" : fbPage?.status === "error" ? "error" : undefined,
         coming_soon: fbPage?.status === "coming_soon" ? soonEntry("facebook_insights", ctx.lang) : undefined,
         instagram: r.account.ok && r.account.value.igMetrics.length ? Object.fromEntries(r.account.value.igMetrics.map((m) => [m.name, m.value])) : undefined,
+        audience,
         youtube: yt && !yt.error ? { ...Object.fromEntries(yt.tiles.filter((x) => (YT_KEYS as readonly string[]).includes(x.key)).map((x) => [x.key, x.value])), topVideos: yt.top.map((v) => ({ title: clip(v.title, 80), views: v.views })) } : undefined,
         topPostsByComments: topPosts.map((p) => ({ platform: p.platform, caption: clip(p.caption, 60), comments: p.commentCount, at: baghdadIso(p.createdAt) })),
         productInterest: r.market.products.slice(0, 5).map((p) => ({ product: clip(p.name, 60), asks: p.asks, orders: p.orders, haggles: p.haggles })),

@@ -49,7 +49,11 @@ async function isUnlimited(tenantId: string, now: number): Promise<boolean> {
   }
 }
 
-export type WriteKind = "post" | "reply" | "message";
+/**
+ * "change" is a setting of the shop's own account (a template, quick questions, a menu, a map pin, order notices): it sends nothing to
+ * anyone, so it is held only by the day's change fence (40 a day, shared with the chat) and never uses the Free plan's monthly allowance.
+ */
+export type WriteKind = "post" | "reply" | "message" | "change";
 
 /** The first day of the month after the one `now` is in (Baghdad calendar), YYYY-MM-DD: when the monthly allowance starts again. */
 export function monthResetsOn(now = Date.now()): string {
@@ -100,7 +104,9 @@ export async function giveBackSlots(tenantId: string, taken: readonly Taken[]): 
 export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.now()): Promise<TakeResult> {
   const w = mcpWords("en").refuse;
   const steps: { metric: string; cap: number; sentence: string }[] =
-    kind === "post"
+    kind === "change"
+      ? [{ metric: ACTIONS_METRIC, cap: ACTIONS_PER_DAY, sentence: w.actionLeft(0) }]
+      : kind === "post"
       ? [
           { metric: ACTIONS_METRIC, cap: ACTIONS_PER_DAY, sentence: w.actionLeft(0) },
           { metric: POSTS_METRIC, cap: POSTS_PER_DAY, sentence: w.postLeft(0) },
@@ -113,7 +119,7 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
   const taken: Taken[] = [];
   let monthUsed: number | undefined;
   // The month's allowance is taken first, so a call that is over it does not use up any of today's places.
-  if (!(await isUnlimited(tenantId, now))) {
+  if (kind !== "change" && !(await isUnlimited(tenantId, now))) {
     const month = mcpMonth(now);
     const used = (await db.usage.upsert({ where: { tenantId_month_metric: { tenantId, month, metric: MCP_MONTH_METRIC } }, create: { tenantId, month, metric: MCP_MONTH_METRIC, count: 1 }, update: { count: { increment: 1 } }, select: { count: true } })).count;
     if (used > FREE_MCP_ACTIONS_PER_MONTH) {

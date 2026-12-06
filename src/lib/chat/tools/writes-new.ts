@@ -50,6 +50,16 @@ const SCHEMA = {
     platform: messagePlatform,
     conversation: z.string().trim().min(1).max(200).describe("The conversation's id exactly as list_conversations or get_conversation gives it (with that item's platform)"),
     text: z.string().trim().min(1).max(1000),
+    quick_replies: z
+      .array(
+        z.object({
+          title: z.string().trim().min(1).max(40).describe("Button text; Instagram and Messenger show 20 characters at most"),
+          payload: z.string().trim().max(1000).optional().describe("What comes back when the buyer taps it; the title when left out"),
+        }),
+      )
+      .max(13)
+      .optional()
+      .describe("Optional tap-to-answer buttons under the message: Messenger and Instagram up to 13, WhatsApp up to 3 (reply buttons)"),
   }),
   cancel_scheduled_post: z.object({
     post: z.string().trim().min(1).max(60).describe("The scheduled post's id exactly as list_scheduled_posts gives it"),
@@ -122,7 +132,7 @@ async function findComment(ctx: ToolCtx, p: "FB" | "IG", id: string) {
 }
 
 /** A conversation the shop may still write to: Meta allows a free message only within 24 hours of the customer's last one. */
-async function findConversation(ctx: ToolCtx, p: "FB" | "IG", id: string) {
+export async function findConversation(ctx: ToolCtx, p: "FB" | "IG", id: string) {
   const { scoped, accountId, accountName } = await onePlatform(ctx, p);
   const { conversations } = await loadConversations(ctx.tenantId, scoped);
   const conv = conversations.find((c) => c.platform === p && c.id === id);
@@ -280,7 +290,8 @@ const sendMessage = defineWrite({
     "Send a private message in an existing conversation, as the shop or the news desk. platform: FB (Messenger), IG (Instagram DM) or WA (WhatsApp, shops only). conversation: the conversation's id exactly as list_conversations or get_conversation gives it, with that item's platform. " +
     "text: up to 1000 characters. Any run of ten or more digits is taken for a phone number and removed from the text unless the person typed it themselves: write a big amount with a word (1.5 billion IQD). " +
     "Meta and WhatsApp allow this only within 24 hours of the customer's last message; outside that window the tool is refused. On WhatsApp this is free text only: message templates are not part of the chat, " +
-    "a customer who wrote STOP is never written to, and once it is sent the shop's automatic replies stay out of that chat for good (nothing in the app switches them back on).",
+    "a customer who wrote STOP is never written to, and once it is sent the shop's automatic replies stay out of that chat for good (nothing in the app switches them back on). " +
+    "quick_replies (optional): tap-to-answer buttons shown under the message (Messenger and Instagram up to 13, WhatsApp up to 3); a tap reaches the shop as a message from the buyer carrying the button's title.",
   schema: SCHEMA.send_message,
   kinds: ["shop", "news"],
   permission: "engage",
@@ -289,7 +300,7 @@ const sendMessage = defineWrite({
   label: (lang) => LABEL.conversation[lang],
   async card(ctx, args) {
     await deskCard(ctx);
-    if (args.platform === "WA") return whatsappCard(ctx, args);
+    if (args.platform === "WA") return whatsappCard(ctx, { ...args, buttons: args.quick_replies });
     const { conv, accountName } = await findConversation(ctx, args.platform, args.conversation);
     const last = [...conv.messages].reverse().find((m) => !m.fromUs);
     const lines = [
@@ -298,15 +309,16 @@ const sendMessage = defineWrite({
     ];
     if (last?.text) lines.push({ label: NEW.field.lastMessage[ctx.lang], value: clip(last.text, 200) });
     lines.push({ label: NEW.field.message[ctx.lang], value: args.text });
+    if (args.quick_replies?.length) lines.push({ label: NEW.field.buttons[ctx.lang], value: clip(args.quick_replies.map((b) => b.title).join(" | "), 200) });
     return { title: NEW.title.sendMessage[ctx.lang], lines };
   },
   // The window is checked again: a card can wait for its Confirm.
   execute: async (ctx, args) =>
     (await deskRun(ctx)) ??
     guarded(ctx, async () => {
-      if (args.platform === "WA") return whatsappSend(ctx, args);
+      if (args.platform === "WA") return whatsappSend(ctx, { ...args, buttons: args.quick_replies });
       const { recipient, accountId } = await findConversation(ctx, args.platform, args.conversation);
-      const r = await sendMessageAction(args.platform, recipient, args.text, accountId);
+      const r = await (args.quick_replies?.length ? sendMessageAction(args.platform, recipient, args.text, accountId, args.quick_replies) : sendMessageAction(args.platform, recipient, args.text, accountId));
       return fromAction(r, NEW.done.sent[ctx.lang]);
     }),
 });

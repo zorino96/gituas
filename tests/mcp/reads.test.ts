@@ -23,6 +23,8 @@ const data = vi.hoisted(() => ({
 
 // The write tools (E7) have their own test file and pull in the whole app; the server only needs their list here.
 vi.mock("@/lib/mcp/tools/writes", () => ({ writeTools: [] }));
+const billing = vi.hoisted(() => ({ paymentStatusOf: vi.fn() }));
+vi.mock("@/lib/whatsapp/billing-core", () => billing);
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/app/app/data", () => data);
 vi.mock("@/lib/i18n", async () => {
@@ -76,6 +78,39 @@ describe("registration", () => {
   });
 });
 
+describe("list_accounts: WhatsApp payment method (G-32)", () => {
+  const prime = () => {
+    data.loadAccountLists.mockResolvedValue({ META_FACEBOOK: [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] });
+    db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE" });
+    db.store.findMany.mockResolvedValue([{ plan: "FREE" }]);
+    db.oAuthCredential.findMany.mockResolvedValue([]);
+    db.store.findFirst.mockResolvedValue({ id: "s1" });
+  };
+  const wa = async () => JSON.parse((await call("list_accounts")).text.split(String.fromCharCode(10))[0]).whatsapp;
+
+  it("says missing only when WhatsApp says so, present when one is attached, and unknown for every other answer", async () => {
+    prime();
+    billing.paymentStatusOf.mockResolvedValue({ ok: true, missing: true });
+    expect(await wa()).toEqual({ connected: true, payment_method: "missing" });
+    billing.paymentStatusOf.mockResolvedValue({ ok: true, missing: false });
+    expect((await wa()).payment_method).toBe("present");
+    billing.paymentStatusOf.mockResolvedValue({ ok: true, missing: null });
+    expect((await wa()).payment_method).toBe("unknown");
+    billing.paymentStatusOf.mockResolvedValue({ ok: false, reason: "failed" });
+    expect((await wa()).payment_method).toBe("unknown");
+    billing.paymentStatusOf.mockRejectedValue(new Error("boom"));
+    expect((await wa()).payment_method).toBe("unknown");
+  });
+
+  it("asks nothing and shows no payment field when WhatsApp is not connected", async () => {
+    prime();
+    db.store.findFirst.mockResolvedValue(null);
+    billing.paymentStatusOf.mockClear();
+    expect(await wa()).toEqual({ connected: false });
+    expect(billing.paymentStatusOf).not.toHaveBeenCalled();
+  });
+});
+
 describe("list_accounts", () => {
   it("reads the token's workspace, shows ids and names and counts, no pictures, WhatsApp only yes or no", async () => {
     data.loadAccountLists.mockResolvedValue({
@@ -96,7 +131,7 @@ describe("list_accounts", () => {
     expect(r.text).not.toContain("https://x/y.png");
     const json = JSON.parse(r.text.split("\n")[0]);
     expect(json.platforms.facebook).toEqual({ connected: 1, allowed: 2, accounts: [{ id: "page-secret-123", name: "My Shop" }] });
-    expect(json.whatsapp).toEqual({ connected: true });
+    expect(json.whatsapp).toEqual({ connected: true, payment_method: "unknown" });
   });
 
   it("a failure gives a plain sentence with no internals", async () => {

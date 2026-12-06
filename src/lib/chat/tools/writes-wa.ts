@@ -7,7 +7,7 @@
 // refused as well (the screen's template action refuses them; the chat does not write to them either). STOP is looked at first:
 // a buyer who opted out and whose window is closed too must never be pointed at a template, which would only be a way round the STOP.
 
-import { sendWhatsAppAction } from "@/app/app/whatsapp/actions";
+import { sendWhatsAppAction, sendWhatsAppButtonsAction } from "@/app/app/whatsapp/actions";
 import type { Card, ToolCtx, WriteResult } from "@/lib/chat/types";
 import { dict } from "@/lib/i18n";
 import { readWaChat, type WaChat } from "./reads-wa-live";
@@ -23,7 +23,12 @@ import { waTemplateCopy, waTemplateError } from "@/lib/i18n/wa-template";
 interface WaSend {
   conversation: string;
   text: string;
+  /** Up to 3 reply buttons under the message (WhatsApp interactive "button"); the title is cut to 20 characters and the payload is the button id. */
+  buttons?: { title: string; payload?: string }[];
 }
+
+/** Meta's limit for reply buttons on one WhatsApp message. */
+const WA_MAX_BUTTONS = 3;
 
 const NO_WA_FOR_NEWS = "WhatsApp belongs to a shop. The news desk has no WhatsApp: use platform FB or IG.";
 
@@ -68,6 +73,7 @@ export async function whatsappCard(ctx: ToolCtx, args: WaSend): Promise<Card> {
   const said = last ? clip(waLabel(last, t), 200) : "";
   if (said) lines.push({ label: NEW.field.lastMessage[ctx.lang], value: said });
   lines.push({ label: NEW.field.message[ctx.lang], value: args.text });
+  if (args.buttons?.length) lines.push({ label: NEW.field.buttons[ctx.lang], value: clip(args.buttons.slice(0, WA_MAX_BUTTONS).map((b) => b.title).join(" | "), 200) });
   // sendWhatsAppAction pauses the thread after a manual reply: the person should know before pressing Confirm.
   lines.push({ label: NEW.field.note[ctx.lang], value: NEW.waBotPaused[ctx.lang] });
   return { title: NEW.title.sendMessage[ctx.lang], lines };
@@ -76,7 +82,8 @@ export async function whatsappCard(ctx: ToolCtx, args: WaSend): Promise<Card> {
 /** Looked at again (a card can wait for its Confirm), then sent by the screen's action to the number the chat was found by. */
 export async function whatsappSend(ctx: ToolCtx, args: WaSend): Promise<WriteResult> {
   const chat = await findWhatsAppChat(ctx, args.conversation);
-  const r = await sendWhatsAppAction(chat.buyerId, args.text);
+  const buttons = (args.buttons ?? []).slice(0, WA_MAX_BUTTONS);
+  const r = buttons.length ? await sendWhatsAppButtonsAction(chat.buyerId, args.text, buttons.map((b) => ({ title: b.title, id: b.payload }))) : await sendWhatsAppAction(chat.buyerId, args.text);
   return r.ok ? { ok: true, text: NEW.done.sent[ctx.lang] } : { ok: false, text: r.error };
 }
 

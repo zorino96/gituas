@@ -37,6 +37,7 @@ export const NEW = {
     to: words("بۆ", "إلى", "To"),
     lastMessage: words("دوایین نامەی ئەوان", "آخر رسالة منهم", "Their last message"),
     message: words("نامە", "الرسالة", "Message"),
+    buttons: words("دوگمەکان", "الأزرار", "Buttons"),
   },
   /** "Sent (was New)": the new value first, so the line reads the same way in both text directions. */
   was: say(

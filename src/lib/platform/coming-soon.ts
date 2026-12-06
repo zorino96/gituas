@@ -8,7 +8,7 @@
 import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
 import type { Lang } from "@/lib/i18n/lang";
 
-export const SOON_IDS = ["facebook_insights", "youtube_public", "tiktok_ads_create", "meta_ads", "tiktok_schedule", "tiktok_connect"] as const;
+export const SOON_IDS = ["facebook_insights", "youtube_public", "tiktok_ads_create", "meta_ads", "tiktok_schedule", "tiktok_connect", "whatsapp_broadcast"] as const;
 export type SoonId = (typeof SOON_IDS)[number];
 
 type Env = Record<string, string | undefined>;
@@ -41,6 +41,8 @@ export const SOON_SWITCH: Record<SoonId, string> = {
   tiktok_schedule: "TIKTOK_SCHEDULING",
   // Not a switch that ends it: TIKTOK_SANDBOX=1 is what starts it (see isSoon).
   tiktok_connect: "TIKTOK_SANDBOX",
+  // Marketing messages to a list of opted-in customers: not built yet. The switch ends the notice the day it is offered.
+  whatsapp_broadcast: "WHATSAPP_BROADCAST",
 };
 
 const on = (env: Env, key: string): boolean => env[key]?.trim() === "1";
@@ -173,6 +175,23 @@ export const SOON_TEXT: Record<SoonId, Record<Lang, SoonText>> = {
       name: "بەستنەوەی هەژماری نوێی تیکتۆک",
       soon: "بەستنەوەی هەژمارێکی نوێی تیکتۆک بەم زووانە لە Gituas بەردەست دەبێت: تیکتۆک هێشتا پێداچوونەوە بۆ چوونەژوورەوەی Gituas دەکات.",
       now: "ئەو هەژمارە تیکتۆکانەی پێشتر بەستراون کار دەکەن، و فەیسبووک و ئینستاگرام و یوتیوب ئێستا دەتوانرێت ببەسترێنەوە.",
+    },
+  },
+  whatsapp_broadcast: {
+    en: {
+      name: "WhatsApp marketing broadcasts",
+      soon: "Sending a WhatsApp marketing message to a list of customers is coming soon to Gituas.",
+      now: "For now a message or an approved template goes to one customer at a time, only to people who wrote to the shop first and never after STOP.",
+    },
+    ar: {
+      name: "الرسائل التسويقية الجماعية في واتساب",
+      soon: "إرسال رسالة تسويقية في واتساب إلى قائمة من العملاء سيتوفر قريباً في Gituas.",
+      now: "حالياً تُرسل الرسالة أو القالب المعتمد إلى عميل واحد في كل مرة، ولمن راسل المتجر أولاً فقط، وبعد كلمة STOP لا يُرسل شيء.",
+    },
+    ckb: {
+      name: "ناردنی نامەی بازاڕگەری بە کۆمەڵ لە واتسئەپ",
+      soon: "ناردنی نامەی بازاڕگەری واتسئەپ بۆ لیستی کڕیاران بەم زووانە لە Gituas بەردەست دەبێت.",
+      now: "لە ئێستادا نامەکە یان تێمپلەیتی پەسەندکراو بۆ یەک کڕیار دەنێردرێت جارێک، تەنها بۆ ئەوانەی سەرەتا نامەیان بۆ دوکان نووسیوە، و دوای STOP هیچ نانێردرێت.",
     },
   },
 };

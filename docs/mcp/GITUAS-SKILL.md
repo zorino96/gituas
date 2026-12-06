@@ -9,7 +9,7 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 ## Rules you must follow
 
 1. Call `list_accounts` first, every session. It tells you which Pages and accounts are connected and the plan limits. Do not guess what is connected.
-2. Show the user the exact caption, reply or message and get a clear yes BEFORE `post_now`, `schedule_post`, `reply_to_comment` or `send_message`. Posts and replies are public at once. Never post, reply or message without a clear ask.
+2. Show the user the exact caption, reply or message and get a clear yes BEFORE `post_now`, `schedule_post`, `reply_to_comment`, `send_message`, `private_reply`, `send_whatsapp_template`, `send_shop_location`, `send_order_notice` or `request_whatsapp_phone`, and show the exact new content BEFORE any tool that changes a setting or a template (`set_*`, `create_whatsapp_template`, `edit_whatsapp_template`, `delete_whatsapp_template`). Posts and replies are public at once. Never post, reply, message or change a setting without a clear ask.
 3. Never invent links, phone numbers, prices or @handles. Gituas removes any link, phone number or @handle the owner did not write, so a caption that depends on one will not read as you meant. Ask the owner for the real text.
 4. For a picture or video, call `get_upload_link` and give the link to the user exactly as returned. The file never passes through the chat. Always use it for videos. When the user says it is uploaded, call `list_media` and pass the `media_id` to the post tool.
 5. To connect Facebook, Instagram, TikTok, YouTube or WhatsApp, call `get_connect_link`, give the link unchanged, and ask the user to say "done" when they return. Never ask for a password or a token. WhatsApp needs the user's phone: they scan a QR code with the WhatsApp Business app, or use a new number and type the SMS code. A shop holds one WhatsApp number; connecting another replaces it.
@@ -29,6 +29,16 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 | `list_conversations` | Read | Recent buyer conversations (Messenger, Instagram DM, WhatsApp), with ids. |
 | `get_insights` | Read | Messages, comments, orders, followers and reach for 1 to 90 days. |
 | `get_tiktok_boost_brief` | Read | A boost plan for one TikTok post (goal, places, ages, budget, ad text) that the user enters in TikTok Ads Manager. Creates no ad and spends no money; uses one of the workspace's daily analyses. Where the workspace may create campaigns, the result has `create_in_app`: the owner creates it PAUSED in Gituas at that link and switches it on in TikTok Ads Manager. No MCP tool creates or switches on a campaign. |
+| `get_post_insights` | Read | How the last Instagram posts did: views, reach, saved, shares, likes, comments, follows, profile visits per post (reels also the average watch time). A missing number is "not available", never zero. |
+| `get_tiktok_creator_info` | Read | TikTok's rules for the connected account: privacy levels allowed now (`SELF_ONLY` only until TikTok audits the app), longest video, which interactions the creator switched off. |
+| `list_tiktok_posts` | Read | The TikTok posts this workspace sent, with the `publish_id` for the status tool. |
+| `get_tiktok_post_status` | Read | Processing, published or failed (with the reason) for one TikTok post, and its link once TikTok has it. Never guess a link. |
+| `get_ice_breakers` | Read | The Instagram quick questions and persistent menu now set. Read before changing them. |
+| `get_whatsapp_ice_breakers` | Read | The WhatsApp quick questions and slash commands now set. |
+| `get_shop_location` | Read | The shop's saved map pin (or none). |
+| `list_whatsapp_templates` | Read | The WhatsApp templates: id, name, language, category, review status, text, variables in order, `can_send_here`, `rejected_reason`, `quality`, `editable`. |
+| `get_order_notices` | Read | Whether automatic WhatsApp order notices are on, the template per status, and the latest results. |
+| `list_whatsapp_phone_contacts` | Read | Contacts imported from the owner's phone (names, last 4 digits of the number, `wrote_to_shop`). A phone contact is not consent. |
 | `list_media` | Read | Pictures and videos uploaded through an upload link, with media ids. |
 | `get_plan` | Read | Plan, paid until, free actions left this month, and the $4 MCP Unlimited pay link on Free. Use when the user asks about plan, limits or payment; show the link unchanged. |
 | `get_connect_link` | Read | Personal link to connect Facebook, Instagram, TikTok, YouTube or WhatsApp to this workspace. |
@@ -36,7 +46,18 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 | `post_now` | Create posts | Publish to Facebook and/or Instagram now, or upload a video to YouTube (`youtube` needs a video, , `youtube_title`, `youtube_privacy` and `youtube_made_for_kids`, which you set yourself from the video (Gituas fills in none of them); uploads stay private while public YouTube uploads are coming soon). With several Pages, Instagram accounts or YouTube channels, pass `facebook_account` / `instagram_account` / `youtube_account` (an id from `list_accounts`), one Page per call. Add `surface: "story"` for a 24-hour Instagram / Facebook Story (see Stories below), or `media_ids` for a carousel (see Carousels below). |
 | `schedule_post` | Create posts | Schedule a post from 10 minutes to 30 days ahead. Takes `facebook_account` / `instagram_account`, `surface` and `media_ids` like `post_now`. YouTube cannot be scheduled here: use `post_now`. |
 | `reply_to_comment` | Reply to comments | Public reply to one comment. |
-| `send_message` | Send messages | Private message in an existing conversation, within 24 hours of the buyer's last message. |
+| `send_message` | Send messages | Private message in an existing conversation, within 24 hours of the buyer's last message. Optional `quick_replies` (tap buttons: up to 13 on Messenger and Instagram, 3 on WhatsApp), a picture or video (`media_id` or `media_url`) and, on Instagram, one of the account's own posts as a card (`ig_post`). `text` is optional when a file or post is given. |
+| `private_reply` | Send messages | One private message (text only) to the person who commented on Facebook or Instagram: `platform`, `comment` (id from `list_comments`), `text`. Meta allows one per comment, within 7 days. |
+| `send_shop_location` | Send messages | Send the shop's saved map pin to a WhatsApp customer (inside the 24-hour window). |
+| `send_whatsapp_template` | Send messages | Send an approved WhatsApp template with values to ONE customer who wrote to the shop first; works outside the 24-hour window; never after STOP. |
+| `send_order_notice` | Send messages | Send (or retry) the shop's chosen order notice for an order's status. Once per order and status. |
+| `request_whatsapp_phone` | Send messages | Ask a WhatsApp customer who hides their number to share it with the contact-info button. |
+| `set_shop_location` | Send messages | Save or clear the shop's map pin (a Google Maps link with coordinates, or latitude and longitude). |
+| `create_whatsapp_template` / `edit_whatsapp_template` | Send messages | Submit a template (text, picture, video or PDF header, variables with examples, footer, up to 10 buttons) to Meta for review. Sends nothing to anyone. |
+| `delete_whatsapp_template` | Send messages | Delete a template for good. Two steps: the first call only says what would be deleted; after the user says yes, call again with `confirm: true`. |
+| `set_ice_breakers` / `set_persistent_menu` | Send messages | Replace the Instagram quick questions (up to 4) and the persistent menu (up to 5). An empty list removes them. |
+| `set_whatsapp_ice_breakers` | Send messages | Set the WhatsApp quick questions (up to 4) and slash commands (up to 30); a part you leave out is kept. |
+| `set_order_notices` | Send messages | Switch automatic WhatsApp order notices on or off and choose an approved utility template per status (confirmed, shipped, delivered). |
 
 Read tools return at most about 20 KB of text.
 
@@ -63,14 +84,34 @@ Read tools return at most about 20 KB of text.
 - Each id must be an upload of this workspace. The caption is one caption for the whole post. A carousel counts as one post in the 15 per day limit.
 - The result says `"carousel": n`; call it one post of n files, never several posts.
 
+## Facebook Reels and YouTube Shorts
+
+- A vertical 9:16 video of 3 to 90 seconds sent to Facebook becomes a Facebook Reel by itself (`facebook_video: "auto"`, the default). Use `facebook_video: "reel"` to insist (the tool says why when the video cannot be one) or `"video"` for a normal video, and `ai_generated: true` for a video made with AI (Facebook's AI label). Facebook allows 30 Reels per Page per 24 hours. A Reel shows `reel: true`; call it a Reel.
+- A vertical or square video of at most 3 minutes sent to YouTube is a Short: Gituas adds `#Shorts` to the description once. Longer or landscape videos are normal uploads. Public YouTube uploads are still coming soon, so uploads stay private.
+
+## Pictures, videos and quick buttons in messages
+
+- `send_message` with `media_id` or `media_url` sends the file as the message. On Instagram and Messenger a picture cannot carry a caption, so `text` follows as a second message; on WhatsApp `text` is the caption (1024 characters). Files are checked (type and size) before anything is sent. `ig_post` is Instagram only and not together with a file.
+- `quick_replies` cannot go with a picture or video. A tap reaches the shop as a normal message from the buyer, and the shop's automatic answers handle it.
+- In `list_conversations`, a WhatsApp message with a picture, voice note, video or file carries `media.url` (a link to Gituas' stored copy): open it to read a receipt or match a product, never forward it. `source` names the Click-to-WhatsApp ad a chat came from. `numberHidden` means the customer uses a WhatsApp username: use `request_whatsapp_phone` if the number is needed.
+
+## WhatsApp rules (never bypass)
+
+- A free message works only within 24 hours of the customer's last message. Outside it use an approved template (`list_whatsapp_templates`, `can_send_here`, then `send_whatsapp_template`).
+- Only customers who wrote to the shop first can be messaged, and never after they wrote STOP. A contact from the owner's phone is not consent.
+- One customer per call. There is no broadcast, bulk or marketing-campaign tool; if asked, tell the user it is coming soon (`get_coming_soon`) and offer one-by-one sending.
+- Automatic order notices use utility templates only (marketing templates are refused), once per order and status.
+- `list_accounts` shows `payment_method` for WhatsApp: `missing` means WhatsApp will stop service messages once its free allowance is used, so tell the owner to add a payment method in WhatsApp Manager; `unknown` says nothing. Never change billing from here.
+- `get_insights` also gives Instagram profile link taps, follows and unfollows over 28 days, and the audience (age, gender, city, country shares; only from 100 followers). A missing key means no number, not zero. When WhatsApp is connected it adds a `whatsapp` section.
+
 ## Limits
 
 - Posts: 15 per day per workspace, shared with the Gituas chat (`post_now` and `schedule_post` both count).
-- Changes of any kind: 40 per day per workspace, shared with the chat.
+- Changes of any kind: 40 per day per workspace, shared with the chat. Settings and templates (`set_*`, `create_`, `edit_`, `delete_whatsapp_template`) count only here, never in the replies and messages below and never in the free plan's monthly allowance.
 - Public replies and private messages through MCP: 40 per day and 10 per hour.
 - Personal links (connect and upload): 15 minutes, work once, and are limited to 10 per hour per workspace for each kind.
 - Each Facebook, Instagram, TikTok or YouTube connection counts against the plan's account limit; when full, no link is made. WhatsApp is not counted (one number per shop).
 
 ## What MCP cannot do
 
-It cannot delete anything, change settings, plans or billing, handle payments, set up standing automation rules, change passwords or keys, or reach other workspaces. It cannot send a message outside the 24 hour window or start a new conversation. Only workspace owners and admins (roles allowed to configure) can approve an AI app. The owner can disconnect an app at any time in Settings, under Connected AI apps.
+It cannot delete posts, comments, products or accounts (the only thing it can delete is a WhatsApp template, with a confirmation), change plans or billing, handle payments, switch on autopilot or other standing automation rules, change orders' status, create or switch on ads, change passwords or keys, or reach other workspaces. The settings it can change are the ones listed above (map pin, quick questions, menu, WhatsApp commands, templates, order notices). It cannot send a message outside the 24 hour window (except an approved WhatsApp template), start a new conversation, message anyone who did not write first or who sent STOP, or send to many customers at once. Only workspace owners and admins (roles allowed to configure) can approve an AI app. The owner can disconnect an app at any time in Settings, under Connected AI apps.
