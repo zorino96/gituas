@@ -26,6 +26,7 @@ import { AiMediaPanel, type AiMediaConfig } from "./ai-media-panel";
 import { TikTokFields, useTikTokForm } from "./tiktok-section";
 import { storyVideoOutOfRange, withoutStoryBlocked } from "./story-ui";
 import { carouselBlock, moveItem, roomFor, withoutCarouselBlocked } from "./carousel-ui";
+import { fbVideoHint } from "./reel-ui";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 const MAX_BYTES = 250 * 1024 * 1024;
@@ -44,22 +45,25 @@ interface Slot {
   type: "IMAGE" | "VIDEO";
   media: Media | null;
   progress: number;
+  /** The video's size as the browser reads it (only to tell the person whether Facebook will make a Reel of it; the server checks the file itself). */
+  size?: { width: number; height: number };
 }
 
 function newKey(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function readDuration(file: File): Promise<number | undefined> {
+function readDuration(file: File): Promise<{ durationSec?: number; width?: number; height?: number }> {
   return new Promise((resolve) => {
     const v = document.createElement("video");
     v.preload = "metadata";
     v.onloadedmetadata = () => {
-      const d = Number.isFinite(v.duration) ? v.duration : undefined;
+      const durationSec = Number.isFinite(v.duration) ? v.duration : undefined;
+      const info = { durationSec, ...(v.videoWidth > 0 && v.videoHeight > 0 ? { width: v.videoWidth, height: v.videoHeight } : {}) };
       URL.revokeObjectURL(v.src);
-      resolve(d);
+      resolve(info);
     };
-    v.onerror = () => resolve(undefined);
+    v.onerror = () => resolve({});
     v.src = URL.createObjectURL(file);
   });
 }
@@ -118,6 +122,9 @@ export function PublishClient({
   // surface: a normal post, or a 24-hour Story (Facebook and Instagram only, one picture or video, no caption)
   const [surface, setSurface] = useState<"FEED" | "STORY">("FEED");
   const story = surface === "STORY";
+  // Facebook video: a Reel when the video is vertical and short (Auto), always a Reel, or always a plain video
+  const [fbVideo, setFbVideo] = useState<"AUTO" | "REEL" | "VIDEO">("AUTO");
+  const [aiMade, setAiMade] = useState(false);
   const storyRef = useRef(false);
   storyRef.current = story;
 
@@ -188,6 +195,10 @@ export function PublishClient({
   const hasVideo = list.some((m) => m.type === "VIDEO");
   // "The post is one video": a carousel is never one video (TikTok shows its photo form, YouTube is off).
   const isVideo = !carousel && media?.type === "VIDEO";
+  // The Facebook video choice is shown for one video going to Facebook as a normal post.
+  const showFbVideo = on.FB && isVideo && !story;
+  const reelSize = slots.length === 1 ? slots[0].size : undefined;
+  const reelHint = fbVideoHint(fbVideo, reelSize, media?.durationSec);
   const uploading = slots.some((x) => !x.media);
   const room = roomFor(slots.length, story);
 
@@ -315,7 +326,8 @@ export function PublishClient({
     const gone = () => !slotsRef.current.some((x) => x.key === slot.key);
     const type = slot.type;
     try {
-      const durationSec = type === "VIDEO" ? await readDuration(file) : undefined;
+      const info = type === "VIDEO" ? await readDuration(file) : undefined;
+      const durationSec = info?.durationSec;
       // Instagram accepts only JPEG, and TikTok's photo posts accept JPEG/WebP — convert everything else.
       const upFile = type === "IMAGE" && file.type !== "image/jpeg" ? await imageToJpeg(file, t.publish) : file;
       const ext = type === "IMAGE" ? "jpg" : (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -327,7 +339,7 @@ export function PublishClient({
       });
       // Removed while it uploaded: nothing to attach it to any more.
       if (gone()) return;
-      patch({ media: { url: blob.url, pathname: blob.pathname, type, durationSec }, progress: 100 });
+      patch({ media: { url: blob.url, pathname: blob.pathname, type, durationSec }, progress: 100, ...(info?.width && info.height ? { size: { width: info.width, height: info.height } } : {}) });
       if (switchOn) setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT && !storyRef.current }));
     } catch (e) {
       if (gone()) return;
@@ -416,6 +428,12 @@ export function PublishClient({
   if (on.TT && ttIssues.includes("duration")) blockers.push(t.publish.blockTtDuration);
   if (later && !runAtLocal) blockers.push(t.publish.blockPickTime);
 
+  /** The Facebook video choice, sent only when it matters: a Facebook post of one video that is not a story. */
+  function fbVideoFields(): { fbVideo?: "REEL" | "VIDEO"; aiGenerated?: true } {
+    if (!showFbVideo) return {};
+    return { ...(fbVideo !== "AUTO" ? { fbVideo } : {}), ...(aiMade && fbVideo !== "VIDEO" ? { aiGenerated: true as const } : {}) };
+  }
+
   function publish() {
     setPublishError(null);
     setResults(null);
@@ -435,6 +453,7 @@ export function PublishClient({
               youtube: on.YT ? youtube : undefined,
               newsDraftId: newsDraftId ?? undefined,
               productId: productId || undefined,
+              ...fbVideoFields(),
             },
       );
       if (!r.ok) {
@@ -456,7 +475,7 @@ export function PublishClient({
       const r = await schedulePublishAction(
         story
           ? { caption: "", targets, media: media ?? undefined, accounts: chosenAccounts(), surface: "STORY" }
-          : { caption, targets, media: media ?? undefined, ...(carousel ? { mediaList: list } : {}), newsDraftId: newsDraftId ?? undefined, productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts() },
+          : { caption, targets, media: media ?? undefined, ...(carousel ? { mediaList: list } : {}), newsDraftId: newsDraftId ?? undefined, productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts(), ...fbVideoFields() },
         runAtLocal,
       );
       if (!r.ok) {
@@ -507,6 +526,8 @@ export function PublishClient({
     clearMedia();
     setCaption("");
     setSurface("FEED");
+    setFbVideo("AUTO");
+    setAiMade(false);
     setResults(null);
     setTtStatus(null);
     ttForm.reset();
@@ -554,7 +575,9 @@ export function PublishClient({
                               : t.publish.ttBusyPost
                       : r.surface === "STORY"
                         ? t.publish.storyPosted
-                        : t.publish.posted}
+                        : r.reel
+                          ? t.publish.reelPosted
+                          : t.publish.posted}
                   </small>
                 ) : (
                   <small className="gm-err" style={{ margin: 0 }}>{friendlyError(r.error, t)}</small>
@@ -614,6 +637,31 @@ export function PublishClient({
               {t.publish.storyNoCaption}
               {isVideo ? ` ${t.publish.storyVideoHint}` : ""}
             </p>
+          )}
+        </div>
+      )}
+
+      {/* Facebook video: Reel or plain video (the server looks at the file itself; this only says what to expect) */}
+      {showFbVideo && (
+        <div className="gm-card" style={{ marginTop: 12 }}>
+          <div className="gm-target">
+            <p>{t.publish.fbVideoSec}</p>
+            <div className="gm-chips" role="group" aria-label={t.publish.fbVideoSec}>
+              {(["AUTO", "REEL", "VIDEO"] as const).map((k) => (
+                <button key={k} type="button" className="gm-chip" aria-pressed={fbVideo === k} onClick={() => setFbVideo(k)}>
+                  {k === "AUTO" ? t.publish.fbVideoAuto : k === "REEL" ? t.publish.fbVideoReel : t.publish.fbVideoPlain}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="gm-hint" style={{ margin: "4px 0 0" }}>
+            {reelHint === "reel" ? t.publish.fbVideoWillReel : reelHint === "plain" ? t.publish.fbVideoWillPlain : reelHint === "bad" ? t.publish.fbVideoNotReel : t.publish.fbVideoUnknown}
+          </p>
+          {fbVideo !== "VIDEO" && (
+            <label className="gm-check" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+              <input type="checkbox" checked={aiMade} onChange={(e) => setAiMade(e.target.checked)} />
+              <span>{t.publish.fbVideoAi}</span>
+            </label>
           )}
         </div>
       )}

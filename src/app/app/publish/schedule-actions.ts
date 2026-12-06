@@ -1,5 +1,6 @@
 "use server";
 
+import { isFbVideoFormat } from "@/lib/publishers/reel-rules";
 import { auth } from "@/auth";
 import { currentActor } from "@/lib/mcp/actor";
 import { db } from "@/lib/db";
@@ -51,6 +52,7 @@ export async function schedulePublishAction(
   const surface = surfaceOf(input.surface);
   if (!surface) return { ok: false, error: m.unknownTarget };
   const story = surface === "STORY";
+  if (input.fbVideo !== undefined && !isFbVideoFormat(input.fbVideo)) return { ok: false, error: m.unknownTarget };
   if (story) {
     // A list of several files is "more than one file" to the story rules; a list of one is that one file.
     const list = Array.isArray(input.mediaList) ? input.mediaList : [];
@@ -117,6 +119,9 @@ export async function schedulePublishAction(
     ...(input.youtube && targets.includes("YT") ? { youtube: input.youtube } : {}),
     ...(input.accounts ? { accounts: input.accounts } : {}),
     ...(story ? { surface } : {}),
+    // The Facebook video choice (a Reel or a plain video) is kept only when it is not the default.
+    ...(!story && targets.includes("FB") && input.fbVideo && input.fbVideo !== "AUTO" ? { fbVideo: input.fbVideo } : {}),
+    ...(!story && targets.includes("FB") && input.aiGenerated === true ? { aiGenerated: true } : {}),
   };
   const row = await db.scheduledPost.create({
     // A normal post leaves the column at its default, so scheduling works the same before and after the column exists.

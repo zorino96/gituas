@@ -20,6 +20,7 @@ import { recordNewsPublish } from "@/lib/news/publish-record";
 import { checkDraft } from "@/lib/news/rules";
 import type { Role } from "@/lib/newsroom/roles";
 import { publishToFacebookPage } from "@/lib/publishers/facebook";
+import { isFbVideoFormat, type FbVideoFormat } from "@/lib/publishers/reel-rules";
 import { publishToInstagram } from "@/lib/publishers/instagram";
 import { parkInstagramContainer } from "@/lib/publishers/instagram-finish";
 import { publishToYouTube } from "@/lib/publishers/youtube";
@@ -63,6 +64,14 @@ export interface PublishInput {
    * Story with exactly one photo or video and no caption. Facebook and Instagram only; any other platform refuses it in words.
    */
   surface?: Surface;
+  /**
+   * What a video becomes on Facebook: AUTO (default; a missing value is AUTO) makes a Reel of a vertical 3-90 s video and a normal video
+   * of anything else; REEL insists on a Reel (an error in words when the file cannot be one); VIDEO is always a normal video post.
+   * Only Facebook feed videos read it; stories, photos, carousels and the other platforms ignore it.
+   */
+  fbVideo?: FbVideoFormat;
+  /** The video was made by AI: Facebook's "AI-generated" label on a Reel. */
+  aiGenerated?: boolean;
   tiktok?: {
     privacy: string | null;
     allowComment: boolean;
@@ -89,6 +98,8 @@ export interface PublishOutcome {
   error?: string;
   /** Set to "STORY" when the result is a Story, so no screen reports it as a normal post. */
   surface?: "STORY";
+  /** Facebook: set (to the Page id) when the video went out as a Reel. */
+  reel?: string;
 }
 
 async function audit(tenantId: string, action: string, reasoning: string, metadata: Prisma.InputJsonObject = {}) {
@@ -121,6 +132,8 @@ export async function publishForWorkspace(
   const surface = surfaceOf(rawInput.surface);
   if (!surface) return { error: m.unknownTarget };
   const story = surface === "STORY";
+  // Like the surface, the Facebook video format comes from a browser or a stored post: an unknown value is refused, never guessed.
+  if (rawInput.fbVideo !== undefined && !isFbVideoFormat(rawInput.fbVideo)) return { error: m.unknownTarget };
   // A Story on TikTok, YouTube or WhatsApp is refused with its own sentence, before the generic "unknown target" check.
   if (story) {
     // A list of several files is "more than one file" to the story rules; a list of one is that one file.
@@ -239,8 +252,10 @@ export async function publishForWorkspace(
         mediaType: input.media?.type,
         ...(story ? { surface } : {}),
         ...(carousel ? { items: carousel.map((f) => ({ mediaUrl: f.url, mediaType: f.type })) } : {}),
+        // A single feed video may become a Reel; the publisher looks at the file and decides (AUTO), or obeys the person's choice.
+        ...(!story && !carousel && input.media?.type === "VIDEO" ? { videoFormat: input.fbVideo ?? "AUTO", aiGenerated: input.aiGenerated === true } : {}),
       });
-      return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error };
+      return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error, ...(r.reel ? { reel: r.reel } : {}) };
     }
     if (target === "IG") {
       const r = await publishToInstagram(
@@ -331,6 +346,8 @@ export async function publishForWorkspace(
       ...(r.url ? { url: r.url } : {}),
       ...(r.publishId ? { publishId: r.publishId } : {}),
       ...(story ? { surface: "STORY" } : {}),
+      // The Page id of a Reel: the 24-hour Reel limit (30 per Page) is counted from these rows.
+      ...(r.reel ? { reel: r.reel } : {}),
       ...(carousel ? { items: carousel.length } : {}),
       ...(r.error ? { error: r.error.slice(0, 500) } : {}),
     };
