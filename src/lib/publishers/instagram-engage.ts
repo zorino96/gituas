@@ -331,11 +331,29 @@ interface InsightGroup {
   totalValue?: boolean;
   /** Rename the API metric so the label can't be misread (e.g. reach → reach_28d). */
   label?: (metric: string) => string;
+  /** total_value breakdown (sent as breakdown=…); each result becomes its own metric named by breakdownLabel. */
+  breakdown?: string;
+  breakdownLabel?: (dimension: string) => string | undefined;
+  /** Meta returns nothing under this many followers, so the call is not made when the count is known to be lower. */
+  minFollowers?: number;
 }
+
+// G-10: profile link taps and follows/unfollows (28-day totals, total_value). Under 100 followers Meta withholds
+// follows_and_unfollows, so that group is skipped, and a metric Meta returns no value for is left out, not shown as 0.
+const FOLLOW_DIMENSIONS: Record<string, string> = { FOLLOW: "follows_28d", UNFOLLOW: "unfollows_28d" };
 
 const USER_INSIGHT_GROUPS: InsightGroup[] = [
   { metrics: ["reach"], period: "days_28", label: () => "reach_28d" },
   { metrics: ["reach"], period: "week", label: () => "reach_7d" },
+  { metrics: ["profile_links_taps"], period: "days_28", totalValue: true, label: () => "profile_links_taps_28d" },
+  {
+    metrics: ["follows_and_unfollows"],
+    period: "days_28",
+    totalValue: true,
+    breakdown: "follow_type",
+    breakdownLabel: (dim) => FOLLOW_DIMENSIONS[dim],
+    minFollowers: 100,
+  },
 ];
 
 // Deliberately NOT in the panel: accounts_engaged, total_interactions,
@@ -345,7 +363,9 @@ const USER_INSIGHT_GROUPS: InsightGroup[] = [
 // account rather than measuring a real zero. Rendering three "0" tiles next to
 // live numbers reads as a broken integration, to an operator and to an App
 // Review reviewer alike. Re-test on an account with recent engagement before
-// putting them back.
+// putting them back (G-10 could not re-test live: the code has no live token in
+// this run; `views` is the replacement for the deprecated impressions metric).
+// profile_links_taps and follows_and_unfollows were added in G-10 (verify live).
 
 /** Account-level insights: lifetime totals from the profile, plus windowed
  *  insight metrics. Best-effort per group — a metric Meta withholds or renames
@@ -356,6 +376,7 @@ export async function fetchUserInsights(tenantId: string): Promise<IgResult<IgMe
     const out: IgMetric[] = [];
     let anyOk = false;
     let lastErr: string | undefined;
+    let followers: number | undefined;
 
     // 1. Lifetime totals — the numbers a business owner actually recognises.
     try {
@@ -365,6 +386,7 @@ export async function fetchUserInsights(tenantId: string): Promise<IgResult<IgMe
       const j = await r.json();
       if (r.ok) {
         anyOk = true;
+        if (typeof j?.followers_count === "number") followers = j.followers_count;
         if (typeof j?.followers_count === "number") out.push({ name: "followers", value: j.followers_count });
         if (typeof j?.media_count === "number") out.push({ name: "posts", value: j.media_count });
       } else {
@@ -376,8 +398,9 @@ export async function fetchUserInsights(tenantId: string): Promise<IgResult<IgMe
 
     // 2. Windowed insights, group by group.
     for (const g of USER_INSIGHT_GROUPS) {
+      if (g.minFollowers !== undefined && followers !== undefined && followers < g.minFollowers) continue;
       try {
-        const q = `metric=${g.metrics.join(",")}&period=${g.period}${g.totalValue ? "&metric_type=total_value" : ""}`;
+        const q = `metric=${g.metrics.join(",")}&period=${g.period}${g.totalValue ? "&metric_type=total_value" : ""}${g.breakdown ? `&breakdown=${g.breakdown}` : ""}`;
         const r = await fetch(`${V}/${cred.igUserId}/insights?${q}&access_token=${token}`);
         const j = await r.json();
         if (!r.ok) {
@@ -388,9 +411,21 @@ export async function fetchUserInsights(tenantId: string): Promise<IgResult<IgMe
         for (const m of (j?.data ?? []) as Array<{
           name: string;
           values?: { value: number }[];
-          total_value?: { value?: number };
+          total_value?: {
+            value?: number;
+            breakdowns?: { results?: { dimension_values?: string[]; value?: number }[] }[];
+          };
         }>) {
+          if (g.breakdown) {
+            for (const res of m.total_value?.breakdowns?.[0]?.results ?? []) {
+              const name = g.breakdownLabel?.(String(res.dimension_values?.[0] ?? ""));
+              if (name) out.push({ name, value: res.value ?? 0 });
+            }
+            continue;
+          }
           const value = g.totalValue ? m.total_value?.value : m.values?.[0]?.value;
+          // A total_value metric Meta sent no number for is left out: a "0" tile would read as a real zero.
+          if (g.totalValue && value === undefined) continue;
           out.push({ name: g.label ? g.label(m.name) : m.name, value: value ?? 0 });
         }
       } catch {

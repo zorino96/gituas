@@ -984,6 +984,9 @@ export const en: Dict = {
       followers: "Instagram followers",
       reach_7d: "Instagram reach · 7 days",
       reach_28d: "Instagram reach · 28 days",
+      profile_links_taps_28d: "Instagram profile link taps · 28 days",
+      follows_28d: "Instagram new follows · 28 days",
+      unfollows_28d: "Instagram unfollows · 28 days",
       posts: "Instagram posts",
     },
     fb: {

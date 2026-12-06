@@ -447,7 +447,7 @@ const list_scheduled_posts = defineRead({
   },
 });
 
-const IG_KEYS = ["followers", "reach_7d", "reach_28d", "posts"] as const;
+const IG_KEYS = ["followers", "reach_7d", "reach_28d", "profile_links_taps_28d", "follows_28d", "unfollows_28d", "posts"] as const;
 const YT_KEYS = ["subscribers", "views", "videos"] as const;
 /** The Facebook Page statistics the model and the tiles get, under the names the model reads. */
 const FB_PAGE_KEYS = { page_post_engagements: "page_engagements", page_views_total: "page_views", page_total_actions: "page_actions" } as const;

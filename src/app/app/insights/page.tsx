@@ -44,7 +44,7 @@ async function loadMarket(tenantId: string) {
 
 // The metric names the engage clients return, in the order the tiles appear in.
 // What a merchant calls them comes from the dictionary (t.insights.ig / t.insights.fb).
-const IG_KEYS = ["followers", "reach_7d", "reach_28d", "posts"];
+const IG_KEYS = ["followers", "reach_7d", "reach_28d", "profile_links_taps_28d", "follows_28d", "unfollows_28d", "posts"];
 const FB_KEYS = ["page_post_engagements", "page_views_total", "page_total_actions"];
 /** The length of the Facebook Page statistics, the same window Meta Business Suite shows by default. */
 const FB_PAGE_DAYS = 7;
