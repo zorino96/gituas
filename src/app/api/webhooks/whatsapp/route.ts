@@ -106,13 +106,14 @@ export async function POST(req: Request) {
     if (id) {
       const audioId = ev.audioId;
       const media = ev.media;
+      const payload = ev.payload ?? null;
       after(async () => {
         // A photo, video, document or sticker is copied to our storage (WhatsApp's media id expires) while the answer is worked out.
         // storeWaMedia never throws.
         const kept = media ? storeWaMedia(id, store.id, media) : null;
         // A voice note is read first, so the AI answers its words.
         if (audioId) await transcribeVoiceNote(id, store.id, { kind: "wa", mediaId: audioId });
-        await processMessage(id).catch((e) => console.error("[shop] whatsapp processing failed:", e instanceof Error ? e.message : "unknown error"));
+        await processMessage(id, { payload }).catch((e) => console.error("[shop] whatsapp processing failed:", e instanceof Error ? e.message : "unknown error"));
         await kept;
       });
     }

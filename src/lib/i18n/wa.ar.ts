@@ -45,6 +45,10 @@ export const waAr: typeof waCkb = {
   askPhone: "اطلب رقم الهاتف",
   askPhoneBody: "يرجى مشاركة رقم هاتفك لنوصل طلبك. اضغط على الزر أدناه.",
   askPhoneSent: "تم إرسال طلب الرقم.",
+  buttonsToggle: "إضافة أزرار (حتى 3)",
+  buttonsHint: "يستطيع المشتري الضغط على زر للرد. كل اسم حتى 20 حرفاً.",
+  buttonPlaceholder: (n: number) => `الزر ${n}`,
+  sendWithButtons: "إرسال مع أزرار",
   sent: "تم الإرسال.",
   media: { image: "📷 صورة", video: "🎬 فيديو", audio: "🎤 رسالة صوتية", document: "📄 ملف", sticker: "ملصق", location: "📍 موقع", contacts: "👤 جهة اتصال" },
   openFile: "فتح الملف",
@@ -87,5 +91,6 @@ export const waAr: typeof waCkb = {
     manualBad: "المعرّفات أو الرمز غير صحيحة، أو لا يملك هذا الرمز صلاحية على ذلك الرقم.",
     notOptedIn: "لا تُرسل القوالب إلا لمن راسلك أولًا.",
     optedOut: "طلب هذا المشتري عدم مراسلته (STOP).",
+    noButtons: "اكتب اسم زر واحد على الأقل.",
   },
 };

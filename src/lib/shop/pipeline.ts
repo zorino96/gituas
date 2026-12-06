@@ -6,11 +6,12 @@ import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
-import { extractDetails, followupText, hasDetails, isYes, nextStep, type CollectOrder, type Details } from "@/lib/orders/collect";
+import { extractDetails, followupText, hasDetails, isYes, nextStep, questionText, type CollectOrder, type Details } from "@/lib/orders/collect";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { alternativeLine, answerText, COPY, DEFAULT_SAMPLES, dmText, fbCardElements, feeFor, waText, type CardProduct } from "./compose";
 import { gate, gateDm } from "./gate";
 import { buildCommentJobs, buildDmJobs, type JobSpec } from "./jobs";
+import { CANCELLED_TEXT, ORDER_WORDS, orderButtons, parseOrderTap } from "@/lib/whatsapp/buttons";
 import { productNamedIn, typedText } from "@/lib/whatsapp/webhook";
 import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } from "./meta-client";
 import type { Lang } from "./money";
@@ -73,7 +74,7 @@ export async function processMessage(messageId: string, opts: { delay?: boolean;
   const classify: Classify = own ? async () => classificationFor(own) : base;
   // What the owner's rules decided travels with the message, so it can be settled after the jobs ran.
   const carry: RuleCarry = {};
-  const jobIds = msg.channelType === "DM" ? await planDm(msg as Msg, classify, carry) : await planComment(msg as Msg, classify, carry);
+  const jobIds = msg.channelType === "DM" ? await planDm(msg as Msg, classify, carry, opts.payload ?? null) : await planComment(msg as Msg, classify, carry);
   if (jobIds.length) {
     if (opts.delay) await sleep(jitterMs());
     for (const id of jobIds) await runJob(id, { immediate: true });
@@ -340,7 +341,7 @@ async function whatsappProduct(storeId: string, senderId: string, text: string, 
   return loadProduct(last?.boundProductId ?? null);
 }
 
-async function planDm(msg: Msg, classify: Classify, carry: RuleCarry): Promise<string[]> {
+async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: string | null = null): Promise<string[]> {
   const store = msg.store;
   const now = new Date();
   const platform = msg.platform as ShopPlatform;
@@ -361,7 +362,22 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry): Promise<s
 
   const whatsapp = platform === "WHATSAPP";
   // typedText: a media token's caption, or a voice note's transcript ("[audio] <words>"), on every platform.
-  const text = typedText(msg.content ?? "").trim();
+  let text = typedText(msg.content ?? "").trim();
+
+  // A tap on our "Confirm / Change address / Cancel order" buttons (WhatsApp) while the order's details are being collected.
+  // Confirm is a plain "yes" turn; the other two are answered here, since their words alone would not tell the order flow what to do.
+  const tap = whatsapp ? parseOrderTap(payload) : null;
+  const tapped = tap ? await collectingOrder(store.id, senderId, now) : null;
+  if (tap && tapped) {
+    if (tap.action === "ok") text = ORDER_WORDS[tap.lang].ok.says;
+    else {
+      const reply = tap.action === "cancel" ? CANCELLED_TEXT[tap.lang] : questionText(["address"], tap.lang);
+      await db.order.update({ where: { id: tapped.id }, data: tap.action === "cancel" ? { status: "CANCELLED", collect: "done" } : { address: null, collect: "ask" } });
+      const ids = await createJobs(store.id, msg.id, [{ kind: "DM_ANSWER", payload: { recipientId: senderId, message: { text: reply } }, recipientId: senderId }]);
+      await finish(msg.id, "AUTO_REPLIED", null, { commentType: "ORDER", language: tap.lang, boundProductId: tapped.productId ?? null });
+      return ids;
+    }
+  }
 
   // A buyer in the middle of giving their order details (or whose order comment we answered privately): this message is the next answer.
   const collecting = text ? ((await collectingOrder(store.id, senderId, now)) ?? (whatsapp ? null : await commentOrder(store.id, senderId, now))) : null;
@@ -371,8 +387,9 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry): Promise<s
     const d = await extractDetails(text, inStock, aiFor(store));
     if (hasDetails(d) || isYes(text)) {
       const lang = await buyerLang(store.id, senderId);
-      const reply = await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock);
-      const ids = await createJobs(store.id, msg.id, [{ kind: "DM_ANSWER", payload: { recipientId: senderId, message: { text: reply } }, recipientId: senderId }]);
+      const { reply, confirm } = await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock);
+      const waButtons = whatsapp && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
+      const ids = await createJobs(store.id, msg.id, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }));
       await finish(msg.id, "AUTO_REPLIED", null, { commentType: "ORDER", language: lang, boundProductId: cp?.id ?? null });
       return ids;
     }
@@ -396,6 +413,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry): Promise<s
   carry.tail = rule.tail;
 
   let answer: string | null = null;
+  let waButtons: ReturnType<typeof orderButtons> | undefined;
   const ans = decision.actions.find((a) => a.kind === "DM_ANSWER");
   if (ans?.kind === "DM_ANSWER" && product && c && ordering && orderId) {
     // An order: ask for the details the order still lacks, in this same chat.
@@ -408,7 +426,9 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry): Promise<s
         const p = normalizePhone(`+${senderId}`);
         if (p.ok) d.phone = p.digits;
       }
-      answer = await collectStep(store, order, d, text, c.language, msg.authorHandle, inStock);
+      const step = await collectStep(store, order, d, text, c.language, msg.authorHandle, inStock);
+      answer = step.reply;
+      if (whatsapp && step.confirm && autoQuickRepliesOn()) waButtons = orderButtons(c.language);
     }
   }
   if (!answer && ans?.kind === "DM_ANSWER" && product && c) {
@@ -451,7 +471,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry): Promise<s
     !whatsapp && answer && product && c && autoQuickRepliesOn()
       ? standardReplies(c.language, REPLY_KINDS.filter((k) => k !== c.intent && !(k === "order" && (ordering || collecting))))
       : undefined;
-  const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer, quickReplies });
+  const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer, quickReplies, waButtons: answer && !rule.reply ? waButtons : undefined });
   let flag = smartFlag !== undefined ? smartFlag : decision.flag ?? (ans && !answer ? "needs_you" : null);
   if (!c && text && flag === "unclear") flag = await unlabelledReason(store);
   // A rule that answered settles the message (unless it also asked for the owner); a rule that flagged puts it on the owner's pile.
@@ -512,8 +532,8 @@ async function buyerLang(storeId: string, authorId: string): Promise<Lang> {
 }
 
 /** Saves what the buyer gave and returns the next message: a question, the summary, or the thank-you. */
-async function collectStep(store: Store, order: CollectRow, d: Details, text: string, lang: Lang, handle: string | null, inStock: ReturnType<typeof inStockOf>): Promise<string> {
-  const { order: next, reply } = nextStep(order, d, text, { handle, inStock, store, lang });
+async function collectStep(store: Store, order: CollectRow, d: Details, text: string, lang: Lang, handle: string | null, inStock: ReturnType<typeof inStockOf>): Promise<{ reply: string; confirm: boolean }> {
+  const { order: next, reply, step } = nextStep(order, d, text, { handle, inStock, store, lang });
   await db.order.update({
     where: { id: order.id },
     data: {
@@ -522,5 +542,5 @@ async function collectStep(store: Store, order: CollectRow, d: Details, text: st
       deliveryFeeMinor: feeFor(store, next.city), collect: next.collect,
     },
   });
-  return reply;
+  return { reply, confirm: step === "confirm" };
 }

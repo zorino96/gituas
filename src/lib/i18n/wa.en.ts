@@ -45,6 +45,10 @@ export const waEn: typeof waCkb = {
   askPhone: "Ask for their phone number",
   askPhoneBody: "Please share your phone number so we can deliver your order. Tap the button below.",
   askPhoneSent: "Number request sent.",
+  buttonsToggle: "Add buttons (up to 3)",
+  buttonsHint: "The buyer can tap a button to answer. Each name is up to 20 characters.",
+  buttonPlaceholder: (n: number) => `Button ${n}`,
+  sendWithButtons: "Send with buttons",
   sent: "Sent.",
   media: { image: "📷 Photo", video: "🎬 Video", audio: "🎤 Voice", document: "📄 File", sticker: "Sticker", location: "📍 Location", contacts: "👤 Contact" },
   openFile: "Open the file",
@@ -87,5 +91,6 @@ export const waEn: typeof waCkb = {
     manualBad: "The IDs or the token are not valid, or this token has no access to that number.",
     notOptedIn: "Templates only go to people who messaged you first.",
     optedOut: "This buyer asked not to be messaged (STOP).",
+    noButtons: "Write the name of at least one button.",
   },
 };

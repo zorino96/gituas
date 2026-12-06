@@ -29,6 +29,7 @@ import {
   TEMPLATE_LANGUAGES,
   type TemplateCategory,
 } from "@/lib/whatsapp/cloud";
+import { cleanWaButtons, MAX_WA_BUTTON_BODY, replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
 import { isBsuid } from "@/lib/whatsapp/ids";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { currentWorkspace } from "../data";
@@ -212,6 +213,42 @@ export async function sendWhatsAppAction(to: string, text: string): Promise<Resu
   });
   await pauseThread(ws.id, "WHATSAPP", to);
   await audit(ws.id, "app.whatsapp_send", "Sent a WhatsApp message.", {});
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
+/**
+ * A reply with up to 3 tap-to-answer buttons ("Confirm / Change address / Cancel"), inside the buyer's 24-hour window only, and never to
+ * a buyer whose newest message is STOP. A tap comes back as a message from the buyer carrying the button's id and title. The bot then stays out of the chat.
+ */
+export async function sendWhatsAppButtonsAction(to: string, text: string, buttons: WaButtonInput[]): Promise<Result> {
+  const s = await session("engage");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const e = t.wa.errors;
+  const body = text.trim();
+  if (!body) return { ok: false, error: e.emptyText };
+  if ([...body].length > MAX_WA_BUTTON_BODY) return { ok: false, error: e.tooLong(MAX_WA_BUTTON_BODY) };
+  const clean = cleanWaButtons(buttons);
+  const wire = replyButtonsBody(body, buttons);
+  if (!clean || !wire) return { ok: false, error: e.noButtons };
+  const c = await connectedAccount(ws.id);
+  if (!c) return { ok: false, error: e.notConnected };
+  const last = await db.conversationMessage.findFirst({
+    where: { storeId: c.storeId, platform: "WHATSAPP", direction: "INBOUND", authorId: to },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, content: true },
+  });
+  if (!last || Date.now() - last.createdAt.getTime() > DAY) return { ok: false, error: e.outsideWindow };
+  if (isStopWord(last.content ?? "")) return { ok: false, error: e.optedOut };
+
+  const r = await sendWa(c.acc.accountId, c.acc.token, to, wire);
+  if (!r.ok) return { ok: false, error: r.failure === "window" ? e.outsideWindow : e.failed(r.error) };
+  await db.conversationMessage.create({
+    data: { storeId: c.storeId, platform: "WHATSAPP", channelType: "DM", direction: "OUTBOUND", status: "SENT", content: body, externalMessageId: r.id, externalThreadId: to, authorId: to },
+  });
+  await pauseThread(ws.id, "WHATSAPP", to);
+  await audit(ws.id, "app.whatsapp_send_buttons", "Sent a WhatsApp message with reply buttons.", { buttons: clean.length });
   revalidatePath(PATH);
   return { ok: true };
 }

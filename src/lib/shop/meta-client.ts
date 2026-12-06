@@ -4,6 +4,7 @@ import { FB_V } from "@/lib/publishers/facebook";
 import { lazyRefresh, V as IG_V } from "@/lib/publishers/instagram";
 import { vaultDecrypt } from "@/lib/vault";
 import type { FbElement } from "./compose";
+import type { WaButton } from "@/lib/whatsapp/buttons";
 import type { QuickReplyWire } from "./quick-replies";
 import { classifyMetaError, type MetaFailure } from "./meta-errors";
 import { sendWaMessage } from "@/lib/whatsapp/cloud";
@@ -19,7 +20,7 @@ export interface StoreAccount {
 }
 
 export type MetaMessage =
-  | { text: string; quick_replies?: QuickReplyWire[] }
+  | { text: string; quick_replies?: QuickReplyWire[]; /** WhatsApp only: up to 3 reply buttons. */ wa_buttons?: WaButton[] }
   | { attachment: { type: "template"; payload: { template_type: "generic"; elements: FbElement[] } } }
   | { attachment: { type: "image"; payload: { url: string; is_reusable?: boolean } } };
 

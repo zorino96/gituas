@@ -1,4 +1,5 @@
 import type { FbElement } from "./compose";
+import type { WaButton } from "@/lib/whatsapp/buttons";
 import type { QuickReplyWire } from "./quick-replies";
 import type { MetaMessage, MetaPlatform } from "./meta-client";
 import type { CommentDecision, DmAction } from "./policy";
@@ -57,14 +58,14 @@ export function buildCommentJobs(i: {
   return out.sort((x, y) => ORDER.indexOf(x.kind) - ORDER.indexOf(y.kind));
 }
 
-/** `quickReplies` ride on the answer text only (Instagram and Messenger); never on photos. */
-export function buildDmJobs(i: { actions: DmAction[]; recipientId: string; photos: string[]; answerText: string | null; quickReplies?: QuickReplyWire[] }): JobSpec[] {
+/** `quickReplies` (Instagram and Messenger) and `waButtons` (WhatsApp) ride on the answer text only; never on photos. */
+export function buildDmJobs(i: { actions: DmAction[]; recipientId: string; photos: string[]; answerText: string | null; quickReplies?: QuickReplyWire[]; waButtons?: WaButton[] }): JobSpec[] {
   const out: JobSpec[] = [];
   for (const a of i.actions) {
     if (a.kind === "DM_PHOTOS" && i.photos.length) {
       out.push({ kind: "DM_PHOTOS", payload: { recipientId: i.recipientId, urls: i.photos.slice(0, 5) }, recipientId: i.recipientId });
     } else if (a.kind === "DM_ANSWER" && i.answerText) {
-      out.push({ kind: "DM_ANSWER", payload: { recipientId: i.recipientId, message: i.quickReplies?.length ? { text: i.answerText, quick_replies: i.quickReplies } : { text: i.answerText } }, recipientId: i.recipientId });
+      out.push({ kind: "DM_ANSWER", payload: { recipientId: i.recipientId, message: i.quickReplies?.length ? { text: i.answerText, quick_replies: i.quickReplies } : i.waButtons?.length ? { text: i.answerText, wa_buttons: i.waButtons } : { text: i.answerText } }, recipientId: i.recipientId });
     }
   }
   return out;

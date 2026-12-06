@@ -15,6 +15,7 @@ import {
   disconnectWhatsAppAction,
   requestContactInfoAction,
   sendWhatsAppAction,
+  sendWhatsAppButtonsAction,
   sendWhatsAppTemplateAction,
   type Result,
 } from "./actions";
@@ -246,8 +247,10 @@ function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
   const all = useT();
   const t = all.wa;
   const [text, setText] = useState("");
+  const [buttons, setButtons] = useState<string[]>(["", "", ""]);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const titles = buttons.map((b) => b.trim()).filter(Boolean);
   const open = !!chat.lastInboundAt && Date.now() - Date.parse(chat.lastInboundAt) < DAY;
   const hidden = isBsuid(chat.id);
 
@@ -278,19 +281,38 @@ function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
       {open ? (
         <div className="gm-card">
           <textarea className="gm-textarea" dir="auto" rows={3} value={text} placeholder={t.replyPlaceholder} onChange={(e) => setText(e.target.value)} />
+          <details style={{ margin: "8px 0" }}>
+            <summary className="gm-hint" style={{ cursor: "pointer" }}>{t.buttonsToggle}</summary>
+            <p className="gm-hint">{t.buttonsHint}</p>
+            {buttons.map((b, i) => (
+              <input
+                key={i}
+                className="gm-input"
+                dir="auto"
+                maxLength={20}
+                value={b}
+                placeholder={t.buttonPlaceholder(i + 1)}
+                style={{ display: "block", width: "100%", marginBottom: 6 }}
+                onChange={(e) => setButtons((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))}
+              />
+            ))}
+          </details>
           <button
             type="button"
             className="gm-btn"
             disabled={pending || !text.trim()}
             onClick={() =>
               start(async () => {
-                const r = await sendWhatsAppAction(chat.id, text);
+                const r = titles.length ? await sendWhatsAppButtonsAction(chat.id, text, titles.map((title) => ({ title }))) : await sendWhatsAppAction(chat.id, text);
                 setNote(r.ok ? { ok: true, text: t.sent } : { ok: false, text: r.error });
-                if (r.ok) setText("");
+                if (r.ok) {
+                  setText("");
+                  setButtons(["", "", ""]);
+                }
               })
             }
           >
-            {pending ? t.sending : t.send}
+            {pending ? t.sending : titles.length ? t.sendWithButtons : t.send}
           </button>
           {hidden ? (
             <button

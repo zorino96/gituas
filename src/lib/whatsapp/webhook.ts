@@ -18,6 +18,8 @@ export type WaEvent =
       text: string;
       /** A voice note's media id, when the message is one (its words are filled in later). */
       audioId: string | null;
+      /** The id of the reply button or list row the buyer tapped (or a template button's payload); absent for a typed message. `text` holds its title. */
+      payload?: string;
       /** An image, video, document or sticker the buyer sent: its media id is fetched and stored when the message arrives (the id expires). Absent for every other message. */
       media?: WaMediaRef;
       /** The Click-to-WhatsApp ad the buyer tapped to start chatting. Absent unless the message came from an ad. */
@@ -72,6 +74,17 @@ export function mediaToken(text: string): { type: (typeof MEDIA)[number]; captio
 export function typedText(text: string): string {
   const m = mediaToken(text);
   return m ? m.caption : text;
+}
+
+/** The id behind a tapped button: an interactive reply's id, or the payload of a template quick-reply button. */
+export function tapPayload(m: Obj): string | null {
+  const type = str(m.type);
+  if (type === "button") return str(obj(m.button).payload);
+  if (type === "interactive") {
+    const i = obj(m.interactive);
+    return str(obj(i.button_reply).id) ?? str(obj(i.list_reply).id);
+  }
+  return null;
 }
 
 function messageText(m: Obj): string | null {
@@ -166,11 +179,12 @@ export function parseWaPayload(body: unknown): WaEvent[] {
           // A message with neither a phone nor a BSUID cannot be answered; one with just a BSUID can.
           if (!messageId || (!from && !userId) || text === null) continue;
           const audioId = m.type === "audio" ? str(obj(m.audio).id) : null;
+          const tapId = tapPayload(m);
           const media = mediaRefOf(m);
           const referral = referralOf(m);
           const known = (from && names.get(from)) || (userId && names.get(userId)) || null;
           const username = (from && usernames.get(from)) || (userId && usernames.get(userId)) || null;
-          out.push({ kind: "message", phoneNumberId, messageId, from, userId, username, name: known, text, audioId, ...(media ? { media } : {}), ...(referral ? { referral } : {}) });
+          out.push({ kind: "message", phoneNumberId, messageId, from, userId, username, name: known, text, audioId, ...(tapId ? { payload: tapId } : {}), ...(media ? { media } : {}), ...(referral ? { referral } : {}) });
         }
       } else if (c.field === "smb_message_echoes") {
         for (const raw of arr(v.message_echoes)) {

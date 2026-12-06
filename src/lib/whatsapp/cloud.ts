@@ -4,6 +4,7 @@
 
 import { classifyMetaError, type MetaFailure } from "@/lib/shop/meta-errors";
 import type { MetaMessage, SendResult } from "@/lib/shop/meta-client";
+import { replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
 import { recipientField } from "@/lib/whatsapp/ids";
 
 /** The Gituas Chat app (public, like any Facebook app id). */
@@ -44,7 +45,8 @@ async function graph(path: string, token: string, init: { method?: "GET" | "POST
 
 /** The Messenger-shaped shop message as a WhatsApp message body, or null when WhatsApp has no equivalent. */
 export function toWaBody(m: MetaMessage): Record<string, unknown> | null {
-  if ("text" in m) return { type: "text", text: { body: m.text, preview_url: true } };
+  // Up to 3 reply buttons under the text (WhatsApp only; free-form, so inside the 24-hour window like any text). No usable button: plain text.
+  if ("text" in m) return (m.wa_buttons?.length ? replyButtonsBody(m.text, m.wa_buttons) : null) ?? { type: "text", text: { body: m.text, preview_url: true } };
   if (m.attachment.type === "image") return { type: "image", image: { link: m.attachment.payload.url } };
   return null;
 }
@@ -69,6 +71,11 @@ export function requestContactInfo(phoneNumberId: string, token: string, to: str
     type: "interactive",
     interactive: { type: "request_contact_info", body: { text: text.slice(0, 1024) }, action: { name: "request_contact_info" } },
   });
+}
+
+/** A message with up to 3 tap-to-answer reply buttons. Inside the 24-hour window only; with no usable button it goes out as plain text. */
+export function sendReplyButtons(phoneNumberId: string, token: string, to: string, text: string, buttons: readonly WaButtonInput[]): Promise<SendResult> {
+  return sendWa(phoneNumberId, token, to, replyButtonsBody(text, buttons) ?? { type: "text", text: { body: text, preview_url: true } });
 }
 
 export function sendWaMessage(phoneNumberId: string, token: string, to: string, m: MetaMessage): Promise<SendResult> {
