@@ -17,6 +17,7 @@ import { opsLog } from "@/lib/ops-log";
 import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
 import { parseEntry, type ShopEvent } from "@/lib/shop/webhook-parse";
+import { parsePageSignals, recordSignals } from "@/lib/shop/webhook-signals";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -101,7 +102,7 @@ async function ingest(input: {
 
 /** The shop store behind a connected Page or Instagram account, if the account belongs to one. */
 async function storeForAccount(platform: "META_INSTAGRAM" | "META_FACEBOOK", accountId: string) {
-  return db.store.findFirst({ where: platform === "META_FACEBOOK" ? { fbPageId: accountId } : { igUserId: accountId }, select: { id: true, automationEnabled: true } });
+  return db.store.findFirst({ where: platform === "META_FACEBOOK" ? { fbPageId: accountId } : { igUserId: accountId }, select: { id: true, tenantId: true, automationEnabled: true } });
 }
 
 /** Store a shop event once; Meta redelivers, and the unique key makes the second copy a no-op. */
@@ -152,6 +153,9 @@ export async function POST(req: Request) {
   for (const entry of body.entry ?? []) {
     const store = entry.id ? await storeForAccount(platform, entry.id) : null;
     if (store) {
+      // Shares, mentions, ratings and message reactions: kept as a short record, never answered (G-51).
+      const signals = parsePageSignals(body.object, entry);
+      if (signals.length) await recordSignals(store.tenantId, signals);
       // Automation off: nothing will answer, so do not grow the table with events.
       if (!store.automationEnabled) continue;
       for (const ev of parseEntry(body.object, entry)) {

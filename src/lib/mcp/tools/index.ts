@@ -1,5 +1,6 @@
 // The tools /mcp offers: reads, the Batch 1 reads (reads-more), the four core writes, the Batch 1 writes (writes-more) and the links. No autopilot, product, order-status, disconnect, money or bulk/broadcast tool is ever listed.
 import { linkTools } from "@/lib/mcp/tools/links";
+import { moreFbTools } from "@/lib/mcp/tools/more-fb";
 import { readTools } from "@/lib/mcp/tools/reads";
 import { moreReadTools } from "@/lib/mcp/tools/reads-more";
 import { soonTools } from "@/lib/mcp/tools/soon";
@@ -7,4 +8,4 @@ import { writeTools } from "@/lib/mcp/tools/writes";
 import { moreWriteTools } from "@/lib/mcp/tools/writes-more";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 
-export const mcpTools: McpToolDef[] = [...readTools, ...moreReadTools, ...writeTools, ...moreWriteTools, ...linkTools, ...soonTools];
+export const mcpTools: McpToolDef[] = [...readTools, ...moreReadTools, ...writeTools, ...moreWriteTools, ...linkTools, ...soonTools, ...moreFbTools];

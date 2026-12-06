@@ -156,6 +156,8 @@ describe("registration", () => {
       [
         "create_whatsapp_template", "delete_whatsapp_template", "edit_whatsapp_template", "post_now", "private_reply", "reply_to_comment", "request_whatsapp_phone", "schedule_post", "send_message", "send_order_notice", "send_shop_location",
         "send_whatsapp_template", "set_ice_breakers", "set_order_notices", "set_persistent_menu", "set_shop_location", "set_whatsapp_ice_breakers",
+        // Batch 2, Facebook (OC-3-FB): typing / seen / reactions, edit and delete one post, Messenger welcome and menu, Page info, block one person, like or edit one comment, one geo post. Nothing in bulk.
+        "react_to_message", "send_typing_or_seen", "edit_facebook_post", "delete_facebook_post", "set_messenger_profile", "update_page_info", "block_page_user", "like_page_comment", "edit_page_comment", "post_facebook_geo",
       ].sort(),
     );
     for (const never of ["broadcast", "send_to_all", "bulk", "mass"]) expect(names.filter((n) => n.includes(never))).toEqual([]);

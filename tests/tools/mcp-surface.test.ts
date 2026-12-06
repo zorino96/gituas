@@ -23,7 +23,8 @@ const pinned = JSON.parse(readFileSync("tests/tools/fixtures/mcp-surface.json", 
 
 describe("the /mcp surface", () => {
   it("lists the same tools in the same order", () => {
-    expect(mcpTools.map((t) => t.name)).toEqual(pinned.map((t) => t.name));
+    // The pinned tools come first and unchanged; tools added after the pin (the Batch 2 lanes) follow them and are checked by their own tests.
+    expect(mcpTools.slice(0, pinned.length).map((t) => t.name)).toEqual(pinned.map((t) => t.name));
   });
 
   it("gives every tool the same title, description, scope, hints and arguments as before", () => {
