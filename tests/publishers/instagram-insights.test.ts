@@ -62,7 +62,9 @@ describe("fetchUserInsights (G-10 account insights)", () => {
     expect(insightCalls(calls, "follows_and_unfollows")).toHaveLength(0);
     const taps = insightCalls(calls, "profile_links_taps");
     expect(taps).toHaveLength(1);
-    expect(taps[0].url.searchParams.get("period")).toBe("days_28");
+    // total_value metrics: period=day with a 28-day since/until window (days_28 is for the older metrics only).
+    expect(taps[0].url.searchParams.get("period")).toBe("day");
+    expect(Number(taps[0].url.searchParams.get("until")) - Number(taps[0].url.searchParams.get("since"))).toBe(28 * 86_400);
     expect(taps[0].url.searchParams.get("metric_type")).toBe("total_value");
     expect(r).toEqual({
       ok: true,

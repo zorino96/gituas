@@ -33,7 +33,9 @@ export async function importHistory(storeId: string, ev: WaHistoryEvent): Promis
   for (const th of ev.threads) {
     const key = await resolveThreadKey(storeId, { phone: th.phone, userId: th.userId });
     if (!key) continue;
-    const rows = th.messages.map((m) => ({
+    // A buyer message with no usable time is left out: stored with "now" as its time it would look like a message from this minute
+    // and open the buyer's 24-hour window (and hide an older STOP).
+    const rows = th.messages.filter((m) => m.fromBusiness || m.at).map((m) => ({
       storeId,
       platform: "WHATSAPP" as const,
       channelType: "DM" as const,

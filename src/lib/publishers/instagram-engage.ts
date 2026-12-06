@@ -338,6 +338,8 @@ interface InsightGroup {
   breakdownLabel?: (dimension: string) => string | undefined;
   /** Meta returns nothing under this many followers, so the call is not made when the count is known to be lower. */
   minFollowers?: number;
+  /** total_value metrics take period=day plus a since/until window (Meta: at most 30 days); days_28 is only for the older metrics. */
+  windowDays?: number;
 }
 
 // G-10: profile link taps and follows/unfollows (28-day totals, total_value). Under 100 followers Meta withholds
@@ -347,10 +349,11 @@ const FOLLOW_DIMENSIONS: Record<string, string> = { FOLLOW: "follows_28d", UNFOL
 const USER_INSIGHT_GROUPS: InsightGroup[] = [
   { metrics: ["reach"], period: "days_28", label: () => "reach_28d" },
   { metrics: ["reach"], period: "week", label: () => "reach_7d" },
-  { metrics: ["profile_links_taps"], period: "days_28", totalValue: true, label: () => "profile_links_taps_28d" },
+  { metrics: ["profile_links_taps"], period: "days_28", windowDays: 28, totalValue: true, label: () => "profile_links_taps_28d" },
   {
     metrics: ["follows_and_unfollows"],
     period: "days_28",
+    windowDays: 28,
     totalValue: true,
     breakdown: "follow_type",
     breakdownLabel: (dim) => FOLLOW_DIMENSIONS[dim],
@@ -402,7 +405,9 @@ export async function fetchUserInsights(tenantId: string): Promise<IgResult<IgMe
     for (const g of USER_INSIGHT_GROUPS) {
       if (g.minFollowers !== undefined && followers !== undefined && followers < g.minFollowers) continue;
       try {
-        const q = `metric=${g.metrics.join(",")}&period=${g.period}${g.totalValue ? "&metric_type=total_value" : ""}${g.breakdown ? `&breakdown=${g.breakdown}` : ""}`;
+        const until = Math.floor(Date.now() / 1000);
+        const window = g.windowDays ? `&since=${until - g.windowDays * 86_400}&until=${until}` : "";
+        const q = `metric=${g.metrics.join(",")}&period=${g.windowDays ? "day" : g.period}${window}${g.totalValue ? "&metric_type=total_value" : ""}${g.breakdown ? `&breakdown=${g.breakdown}` : ""}`;
         const r = await fetch(`${V}/${cred.igUserId}/insights?${q}&access_token=${token}`);
         const j = await r.json();
         if (!r.ok) {
