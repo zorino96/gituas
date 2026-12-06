@@ -112,6 +112,7 @@
 .site-plan h3 { margin-bottom: 4px; }
 .site-plan-price { margin: 0; font-size: 1.1rem; }
 .site-plan-price strong { font-size: 1.9rem; font-family: var(--display); color: var(--gold); }
+.site-plan-price .site-plan-usd { font-size: 0.95rem; color: var(--faint); white-space: nowrap; }
 .site-plan-per { margin: 0 0 10px; color: var(--faint); font-size: 0.88rem; }
 .site-plan-blurb { margin: 0; color: var(--muted); font-size: 0.95rem; }
 .site-plans.compact .site-plan-blurb { display: none; }

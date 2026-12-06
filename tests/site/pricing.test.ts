@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({ db: {} }));
 
-import { AI_USD, MCP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
+import { AI_USD, MCP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD, usdToIqd } from "@/lib/billing/prices";
 import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
 import { SITE_LANGS } from "@/lib/site/langs";
@@ -39,9 +39,9 @@ describe("pricing rows", () => {
   });
 
   it("has the MCP and top-up tables", () => {
-    expect(mcpRows()).toEqual([
-      { plan: "FREE", price: 0, writesPerMonth: FREE_MCP_ACTIONS_PER_MONTH },
-      { plan: "UNLIMITED", price: MCP_USD.UNLIMITED, writesPerMonth: null },
+    expect(mcpRows(1530)).toEqual([
+      { plan: "FREE", price: 0, iqd: 0, writesPerMonth: FREE_MCP_ACTIONS_PER_MONTH },
+      { plan: "UNLIMITED", price: MCP_USD.UNLIMITED, iqd: usdToIqd(MCP_USD.UNLIMITED, 1530), writesPerMonth: null },
     ]);
     expect(topupRows().map((t) => t.usd)).toEqual(Object.values(TOPUP_USD));
     expect(pricingFacts().marginPct).toBe(Math.round(TOPUP_MARGIN * 100));

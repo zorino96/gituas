@@ -1576,6 +1576,12 @@ export const en: Dict = {
     mcpFreeLine: (limit: string) => `Free: ${limit} write actions a month. Reading is free.`,
     accountsEach: (n: string) => `${n} accounts per platform`,
     opusPart: (usd: string) => `${usd} of it can use Claude Opus`,
+    /** What a credit buys, in plain units (rounded down; replies OR videos from one budget). */
+    unitsEither: (replies: string, videos: string) => `about ${replies} AI replies or about ${videos} AI videos`,
+    allowanceUnits: (either: string) => `${either} a month`,
+    allowanceNote: (usd: string) => `One shared ${usd} credit: replies or videos, not both`,
+    leftUnits: (either: string) => `Left this month: ${either}`,
+    perDollar: (either: string) => `Each dollar of top-up credit buys ${either}.`,
     legacyTitle: "Your earlier plans",
   },
 
@@ -1603,7 +1609,7 @@ export const en: Dict = {
       secure: "Secure payment",
       monthly: "Monthly, 30 days",
       oneTime: "One-time top-up",
-      chargedIqd: (iqd: string, rate: string) => `Charged in dinar: ${iqd} · 1 USD = ${rate} IQD`,
+      dollarPrice: (usd: string, rate: string) => `Dollar price ${usd} · 1 USD = ${rate} IQD`,
       cont: "Continue to payment",
       methods: "Visa · Mastercard · ZainCash · FIB · Qi",
       goesToWayl: "You go to Wayl's page after this button",

@@ -7,6 +7,7 @@
 import { DAILY_ANALYSES } from "@/lib/boost/cache";
 import { OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { AI_USD, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
+import { iqdFor, unitsFor } from "@/lib/billing/units";
 import { FREE_MCP_ACTIONS_PER_MONTH } from "@/lib/mcp/limits";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { profileEnabled } from "@/lib/shop/profile-shared";
@@ -27,6 +28,11 @@ export interface KnowledgeFeatures {
 const LABEL: Record<StorePlan, string> = { FREE: "Free", MERCHANT: "Merchant", PRO: "Pro", MAX: "Max", UNLIMITED: "Test (no limits)" };
 
 const usd = (n: number) => `${n} US dollars`;
+const dinar = (n: number) => `${n.toLocaleString("en-US")} Iraqi dinar`;
+const units = (credit: number) => {
+  const u = unitsFor(credit);
+  return `about ${u.replies.toLocaleString("en-US")} AI replies or about ${u.videos.toLocaleString("en-US")} AI videos (one shared budget, so one or the other)`;
+};
 
 const AI_LABEL = { FREE: "Free", BASIC: "Basic", PRO: "Pro", MAX: "Max" } as const;
 
@@ -37,16 +43,17 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
     const price = AI_USD[plan];
     const parts = [
       price ? `${usd(price)} per workspace per month` : `free, with a one-time starter credit of ${usd(STARTER_CREDIT_USD)} of AI`,
-      price ? "a monthly AI allowance shared by every AI feature" : "no monthly AI allowance",
+      price ? `charged in dinar: ${dinar(iqdFor(price))} at the current rate (say the dinar price first, the dollar price beside it)` : "",
+      price ? `a monthly AI allowance shared by every AI feature, worth ${units(l.aiUsd)} a month` : "no monthly AI allowance",
       `up to ${l.accounts} connected accounts per platform`,
       l.mcpUnlimited ? "MCP Unlimited included" : `MCP: ${FREE_MCP_ACTIONS_PER_MONTH} write actions a month`,
     ];
     if (aiPlanOpusUsd(plan) > 0) parts.push("part of the allowance may go to the strongest AI model (Claude Opus)");
-    return `- ${AI_LABEL[plan]}: ${parts.join("; ")}.`;
+    return `- ${AI_LABEL[plan]}: ${parts.filter(Boolean).join("; ")}.`;
   });
-  const packs = Object.values(TOPUP_USD).map(usd).join(", ");
+  const packs = Object.values(TOPUP_USD).map((n) => `${usd(n)} (${dinar(iqdFor(n))})`).join(", ");
   lines.push(`- Top-up credit: packs of ${packs} of AI, bought any time, never expire, spent only after the monthly allowance and charged at the AI cost plus ${Math.round(TOPUP_MARGIN * 100)} percent; it keeps the fast AI model going when the allowance is used up.`);
-  lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month on its own, no cap on write actions (Pro and Max include it).`);
+  lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month (${dinar(iqdFor(MCP_USD.UNLIMITED))}) on its own, no cap on write actions (Pro and Max include it).`);
   return lines.join("\n");
 }
 

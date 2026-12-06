@@ -4,7 +4,9 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { AI_USD, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
+import { priceLabel } from "@/lib/billing/price-label";
+import { AI_USD, DEFAULT_USD_IQD_RATE, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
+import type { Units } from "@/lib/billing/units";
 import { useLang, useT } from "@/lib/i18n/client";
 import { kuDate } from "../format";
 
@@ -25,7 +27,11 @@ export interface AiBillingView {
   /** USD. Null when the numbers could not be read. */
   allowance: { usedUsd: number; totalUsd: number; creditUsd: number } | null;
   /** What each AI plan includes, from AI_PLAN_LIMITS (the Opus part already follows AI_OPUS_ENABLED). */
-  plans: { code: string; aiUsd: number; opusUsd: number; accounts: number; mcp: boolean }[];
+  plans: { code: string; aiUsd: number; units: Units; opusUsd: number; accounts: number; mcp: boolean }[];
+  /** What the allowance still left this month and the top-up balance buy (rounded down), and what one dollar of top-up credit buys. */
+  leftUnits?: Units | null;
+  creditUnits?: Units | null;
+  perDollar?: Units;
 }
 
 type Product = "AI" | "MCP" | "CREDITS";
@@ -45,6 +51,10 @@ export function AiBilling({ view }: { view: AiBillingView }) {
   const a = tr.aiPlan;
   const lang = useLang();
   const usd = (n: number) => formatUsd(n);
+  const rate = view.iqdRate ?? DEFAULT_USD_IQD_RATE;
+  // A price: the dinar first (what a checkout charges), the dollar price beside it.
+  const price$ = (n: number) => priceLabel(n, rate, lang);
+  const either = (u: Units) => a.unitsEither(tr.fmt.num(u.replies), tr.fmt.num(u.videos));
 
   const confirmHref = (product: Product, code: string) => `/app/billing/confirm?product=${product}&plan=${encodeURIComponent(code)}`;
   /** A button-looking link to the confirm page; a plain disabled button when payments are off. */
@@ -64,7 +74,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
   const mcpCode = Object.keys(MCP_USD)[0];
   const mcpUsdPrice = mcpCode ? usdPriceFor("MCP", mcpCode) : null;
   const mcpName = mcpCode ? planLabel(`MCP_${mcpCode}`, lang) : "";
-  const mcpAmount = mcpUsdPrice != null ? formatUsd(mcpUsdPrice) : "";
+  const mcpAmount = mcpUsdPrice != null ? price$(mcpUsdPrice) : "";
 
   return (
     <div>
@@ -92,8 +102,10 @@ export function AiBilling({ view }: { view: AiBillingView }) {
                 {a.usedRow}: <b>{usd(al.usedUsd)} / {usd(al.totalUsd)}</b>
               </p>
             )}
+            {view.leftUnits && al.totalUsd > 0 && <p className="gm-hint">{a.leftUnits(either(view.leftUnits))}</p>}
             <p className="gm-hint">
               {a.creditRow}: <b>{a.creditsLeft(usd(al.creditUsd))}</b>
+              {view.creditUnits && al.creditUsd > 0 ? ` · ${either(view.creditUnits)}` : ""}
             </p>
           </div>
         )}
@@ -104,7 +116,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
           const price = Object.hasOwn(AI_USD, p.code) ? usdPriceFor("AI", p.code) : null;
           if (price == null) return null;
           const name = planLabel(p.code, lang);
-          const amount = formatUsd(price);
+          const amount = price$(price);
           const current = view.aiPlan === p.code;
           const renewing = current && !!view.aiPaidUntil;
           return (
@@ -115,7 +127,8 @@ export function AiBilling({ view }: { view: AiBillingView }) {
               </div>
               <p className="gm-plan-price">{b.perMonth(amount)}</p>
               <ul className="gm-feats">
-                <Feature>{a.allowance(usd(p.aiUsd))}</Feature>
+                <Feature>{a.allowanceUnits(either(p.units))}</Feature>
+                <Feature>{a.allowanceNote(usd(p.aiUsd))}</Feature>
                 {p.opusUsd > 0 && <Feature>{a.opusPart(usd(p.opusUsd))}</Feature>}
                 <Feature>{a.accountsEach(tr.fmt.num(p.accounts))}</Feature>
                 {p.mcp && (
@@ -135,10 +148,11 @@ export function AiBilling({ view }: { view: AiBillingView }) {
       <p className="gm-sec">{a.topUp}</p>
       <div className="gm-card">
         <p className="gm-hint">{a.topUpHint}</p>
+        {view.perDollar && <p className="gm-hint">{a.perDollar(either(view.perDollar))}</p>}
         <div className="gm-chips" style={{ marginTop: 8 }}>
           {Object.keys(TOPUP_USD).map((code) => (
             <BuyLink key={code} product="CREDITS" code={code} className="gm-btn">
-              {a.topUp} · {formatUsd(TOPUP_USD[code])}
+              {a.topUp} · {price$(TOPUP_USD[code])}
             </BuyLink>
           ))}
         </div>

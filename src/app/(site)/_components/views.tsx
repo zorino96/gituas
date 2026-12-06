@@ -7,7 +7,7 @@ import { CHROME } from "@/lib/site/chrome";
 import { CONTENT_UPDATED, guidesFor } from "@/lib/site/content";
 import { FEATURE_GUIDE } from "@/lib/site/feature-guides";
 import { sitePath, type SiteLang } from "@/lib/site/langs";
-import { numberIn, type PricingFacts } from "@/lib/site/pricing";
+import { moneyParts, numberIn, type PricingFacts } from "@/lib/site/pricing";
 import type { Guide, Landing, Qa } from "@/lib/site/types";
 import { ku as kuDigits } from "@/lib/site/digits";
 
@@ -36,6 +36,16 @@ function Faq({ title, items }: { title: string; items: Qa[] }) {
   );
 }
 
+/** A price on a card: the dinar big, the dollar price small beside it. */
+function Price({ lang, facts, usd }: { lang: SiteLang; facts: PricingFacts; usd: number }) {
+  const m = moneyParts(lang, usd, facts.rate);
+  return (
+    <>
+      <strong>{m.iqd}</strong> <span className="site-plan-usd">({m.usd})</span>
+    </>
+  );
+}
+
 export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: PricingFacts; compact?: boolean }) {
   const c = CHROME[lang].pricing;
   return (
@@ -44,7 +54,7 @@ export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: Pri
         <article key={p.plan} className="site-plan" data-plan={p.plan}>
           <h3>{c.plans[p.plan].name}</h3>
           <p className="site-plan-price">
-            <strong>{p.price === 0 ? c.free : c.usd(p.price)}</strong>
+            {p.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} facts={facts} usd={p.price} />}
           </p>
           <p className="site-plan-per">{p.price === 0 ? c.rows.starterOnce(c.usd(p.starterUsd)) : c.perMonth}</p>
           <p className="site-plan-blurb">{c.plans[p.plan].blurb(p)}</p>
@@ -273,9 +283,10 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
   const r = c.rows;
   const plans = facts.plans;
   const usd = c.usd;
+  const money = (n: number) => c.money(facts, n);
   const rows: { label: string; cells: string[] }[] = [
-    { label: r.price, cells: plans.map((p) => (p.price === 0 ? c.free : usd(p.price))) },
-    { label: r.ai, cells: plans.map((p) => (p.price === 0 ? r.starterOnce(usd(p.starterUsd)) : r.perMonthCredit(usd(p.aiUsd)))) },
+    { label: r.price, cells: plans.map((p) => (p.price === 0 ? c.free : money(p.price))) },
+    { label: r.ai, cells: plans.map((p) => (p.price === 0 ? r.starterOnce(usd(p.starterUsd)) : r.perMonthCredit(c.credit(p.units)))) },
     { label: r.model, cells: plans.map((p) => (p.opusUsd > 0 ? r.opus(usd(p.opusUsd)) : r.fast)) },
     { label: r.accounts, cells: plans.map((p) => numberIn(lang, p.accounts)) },
     { label: r.mcp, cells: plans.map((p) => (p.mcpUnlimited ? r.mcpUnlimited : r.mcpFree(facts.mcp[0].writesPerMonth ?? 0))) },
@@ -320,7 +331,7 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
             <article key={m.plan} className="site-plan" data-plan={`MCP_${m.plan}`}>
               <h3>{c.mcp.plans[m.plan].name}</h3>
               <p className="site-plan-price">
-                <strong>{m.price === 0 ? c.free : usd(m.price)}</strong>
+                {m.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} facts={facts} usd={m.price} />}
               </p>
               {m.price > 0 ? <p className="site-plan-per">{c.perMonth}</p> : null}
               <p className="site-plan-blurb">{c.mcp.plans[m.plan].blurb(m)}</p>
@@ -333,9 +344,9 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
           {facts.topups.map((t) => (
             <article key={t.code} className="site-plan" data-plan={t.code}>
               <p className="site-plan-price">
-                <strong>{usd(t.usd)}</strong>
+                <Price lang={lang} facts={facts} usd={t.usd} />
               </p>
-              <p className="site-plan-blurb">{c.topup.pack(usd(t.usd))}</p>
+              <p className="site-plan-blurb">{c.topup.pack(c.credit(t.units))}</p>
             </article>
           ))}
         </div>

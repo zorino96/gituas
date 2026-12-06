@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import Link from "next/link";
 
 import { maxPlanOpen, formatUsdFixed, planLabel, TOPUP_USD, usdIqdRate, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
+import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
@@ -72,10 +73,18 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const facts: string[] = [];
   if (product === "AI" && Object.hasOwn(AI_PLAN_LIMITS, plan)) {
     const lim = AI_PLAN_LIMITS[plan as AiPlan];
-    facts.push(a.allowance(formatUsdFixed(lim.aiUsd).replace(".00", "")), a.accountsEach(tr.fmt.num(lim.accounts)));
+    const units = unitsFor(lim.aiUsd);
+    facts.push(
+      a.allowanceUnits(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos))),
+      a.allowanceNote(formatUsdFixed(lim.aiUsd).replace(".00", "")),
+      a.accountsEach(tr.fmt.num(lim.accounts)),
+    );
     if (aiPlanOpusUsd(plan as AiPlan) > 0) facts.push(a.opusPart(formatUsdFixed(aiPlanOpusUsd(plan as AiPlan)).replace(".00", "")));
   } else if (product === "MCP") facts.push(c.mcpFact);
-  else if (product === "CREDITS") facts.push(a.topUpHint);
+  else if (product === "CREDITS") {
+    const units = unitsFor(usd);
+    facts.push(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos)), a.topUpHint);
+  }
   else facts.push(b.coversAll);
 
   return (
@@ -88,8 +97,8 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       <div className="gm-card">
         <p className="gm-plan-name kufi">{name}</p>
         <p className="gm-hint" style={{ marginTop: 2 }}>{isPlan ? c.monthly : c.oneTime}</p>
-        <p className="gm-pay-price gm-ltr" dir="ltr">{formatUsdFixed(usd)}</p>
-        <p className="gm-hint">{c.chargedIqd(money(iqd), num.format(rate))}</p>
+        <p className="gm-pay-price gm-ltr" dir="ltr">{money(iqd)}</p>
+        <p className="gm-hint">{c.dollarPrice(formatUsdFixed(usd), num.format(rate))}</p>
         <ul className="gm-feats" style={{ marginTop: 14 }}>
           {facts.map((f) => (
             <li key={f}>

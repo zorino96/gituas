@@ -1599,6 +1599,12 @@ export const ckb = {
     mcpFreeLine: (limit: string) => `بەخۆڕایی: ${limit} کرداری نووسین لە مانگێکدا. خوێندنەوە بەخۆڕایی یە.`,
     accountsEach: (n: string) => `${n} هەژمار بۆ هەر پلاتفۆرمێک`,
     opusPart: (usd: string) => `${usd} لێی دەتوانێت Claude Opus بەکاربهێنێت`,
+    /** What a credit buys, in plain units (rounded down; replies OR videos from one budget). */
+    unitsEither: (replies: string, videos: string) => `نزیکەی ${replies} وەڵامی AI یان نزیکەی ${videos} ڤیدیۆی AI`,
+    allowanceUnits: (either: string) => `مانگانە ${either}`,
+    allowanceNote: (usd: string) => `یەک باڵانسی هاوبەشی ${usd}: وەڵام یان ڤیدیۆ، نەک هەردووکیان`,
+    leftUnits: (either: string) => `ماوە لەم مانگەدا: ${either}`,
+    perDollar: (either: string) => `هەر یەک دۆلار باڵانسی زیادکراو دەکاتە ${either}.`,
     legacyTitle: "پلانە پێشووەکانت",
   },
 
@@ -1627,7 +1633,7 @@ export const ckb = {
       secure: "پارەدانی پارێزراو",
       monthly: "مانگانە، ٣٠ ڕۆژ",
       oneTime: "زیادکردنی یەک جار",
-      chargedIqd: (iqd: string, rate: string) => `بە دینار وەردەگیرێت: ${iqd} · ١ دۆلار = ${rate} دینار`,
+      dollarPrice: (usd: string, rate: string) => `نرخی دۆلار ${usd} · ١ دۆلار = ${rate} دینار`,
       cont: "بەردەوامبوون بۆ پارەدان",
       methods: "Visa · Mastercard · ZainCash · FIB · Qi",
       goesToWayl: "دوای ئەم دوگمەیە دەچیتە پەڕەی Wayl",

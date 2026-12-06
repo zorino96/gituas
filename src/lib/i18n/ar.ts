@@ -1568,6 +1568,12 @@ export const ar: Dict = {
     mcpFreeLine: (limit: string) => `مجاناً: ${limit} إجراء كتابة في الشهر. القراءة مجانية.`,
     accountsEach: (n: string) => `${n} حسابات لكل منصة`,
     opusPart: (usd: string) => `يمكن استخدام ${usd} منها مع Claude Opus`,
+    /** What a credit buys, in plain units (rounded down; replies OR videos from one budget). */
+    unitsEither: (replies: string, videos: string) => `حوالي ${replies} رداً بالذكاء الاصطناعي أو حوالي ${videos} فيديو بالذكاء الاصطناعي`,
+    allowanceUnits: (either: string) => `${either} شهرياً`,
+    allowanceNote: (usd: string) => `رصيد واحد مشترك قيمته ${usd}: ردود أو فيديوهات، وليس معاً`,
+    leftUnits: (either: string) => `المتبقي هذا الشهر: ${either}`,
+    perDollar: (either: string) => `كل دولار من رصيد الشحن يكفي لـ ${either}.`,
     legacyTitle: "باقاتك السابقة",
   },
 
@@ -1595,7 +1601,7 @@ export const ar: Dict = {
       secure: "دفع آمن",
       monthly: "شهرياً، ٣٠ يوماً",
       oneTime: "شحن لمرة واحدة",
-      chargedIqd: (iqd: string, rate: string) => `يُحتسب بالدينار: ${iqd} · ١ دولار = ${rate} دينار`,
+      dollarPrice: (usd: string, rate: string) => `السعر بالدولار ${usd} · ١ دولار = ${rate} دينار`,
       cont: "المتابعة إلى الدفع",
       methods: "Visa · Mastercard · ZainCash · FIB · Qi",
       goesToWayl: "ستنتقل إلى صفحة Wayl بعد هذا الزر",

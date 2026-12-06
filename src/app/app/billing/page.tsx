@@ -1,5 +1,6 @@
 import { storeLabelMap } from "@/lib/shop/store-labels";
 import { maxPlanOpen, usdIqdRate } from "@/lib/billing/prices";
+import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured, waylEnv } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
@@ -49,6 +50,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const plans = (["BASIC", "PRO", "MAX"] as const satisfies readonly AiPlan[]).map((code) => ({
     code,
     aiUsd: AI_PLAN_LIMITS[code].aiUsd,
+    units: unitsFor(AI_PLAN_LIMITS[code].aiUsd),
     opusUsd: aiPlanOpusUsd(code),
     accounts: AI_PLAN_LIMITS[code].accounts,
     mcp: AI_PLAN_LIMITS[code].mcpUnlimited,
@@ -70,6 +72,9 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           mcpUsedThisMonth: ai.mcpUsedThisMonth,
           mcpFreeLimit: ai.mcpFreeLimit,
           allowance: ai.allowance,
+          leftUnits: ai.allowance ? unitsFor(Math.max(0, ai.allowance.totalUsd - ai.allowance.usedUsd)) : null,
+          creditUnits: ai.allowance ? unitsFor(ai.allowance.creditUsd) : null,
+          perDollar: unitsFor(1),
           plans,
         }}
       />
