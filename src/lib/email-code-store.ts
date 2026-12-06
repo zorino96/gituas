@@ -13,6 +13,7 @@ import {
   normalizeCode,
 } from "@/lib/email-code";
 import { ckb, type Dict } from "@/lib/i18n/ckb";
+import type { Lang } from "@/lib/i18n/lang";
 import { codeEmail, sendEmail } from "@/lib/mailer";
 
 /** What a code proves: a new account's address, or the right to set a new password. */
@@ -36,13 +37,14 @@ async function clientIp(): Promise<string | null> {
  * Store a new code for this address and email it. Refuses when the address
  * or the connection has asked for too many, so the form can't be used to
  * flood someone's inbox or burn the sending domain's reputation.
- * The refusals are worded in `t`'s language (Sorani when it is left out).
+ * The refusals are worded in `t`'s language and the e-mail in `lang` (Sorani when they are left out).
  */
 export async function issueEmailCode(
   email: string,
   purpose: CodePurpose,
   pending: { name?: string; passwordHash?: string } = {},
   t: Dict = ckb,
+  lang: Lang = "ckb",
 ): Promise<{ ok: true } | Failure> {
   const now = Date.now();
   const ip = await clientIp();
@@ -71,7 +73,7 @@ export async function issueEmailCode(
     },
     select: { id: true },
   });
-  const sent = await sendEmail({ to: email, ...codeEmail(code, purpose) });
+  const sent = await sendEmail({ to: email, ...codeEmail(code, purpose, lang) });
   if (!sent.ok) {
     // An unsent code must not count against their limits or sit waiting.
     await db.emailCode.delete({ where: { id: row.id } });

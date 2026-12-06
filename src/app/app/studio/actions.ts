@@ -170,7 +170,7 @@ export async function startStudioTopUpAction(pack: string): Promise<{ ok: true; 
   if (!studioReadyFor(ws.id)) return { ok: false, error: t.studio.errors.notReady };
   const host = (await headers()).get("host") ?? "";
   const origin = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? `http://${host}` : SHOP_ORIGIN;
-  const r = await startCheckout({ tenantId: ws.id, product: "STUDIO", plan: pack, storeId: null, origin, returnPath: "/app/studio" });
+  const r = await startCheckout({ tenantId: ws.id, product: "STUDIO", plan: pack, storeId: null, origin, returnPath: "/app/studio", lang: await getLang() });
   if (r.ok) await audit(ws.id, "studio.topup_started", `Started a Studio top-up of ${STUDIO_PACKS[pack]} IQD.`, { pack });
   return r;
 }

@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
+import type { Lang } from "@/lib/i18n/lang";
+import { CHECKOUT_WORDS } from "./checkout-words";
 import { checkoutPrice, formatUsdFixed, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, type InvoiceProduct } from "./prices";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
@@ -15,6 +17,8 @@ export type CheckoutResult = { ok: true; url: string } | { ok: false; error: str
 /**
  * Create an invoice and its Wayl link. The amount always comes from priceFor(),
  * never from the caller. `origin` is where the buyer returns (gituas.com or hawalnoos.com).
+ * `lang` is the buyer's language: it words the refusals and the line Wayl's page shows (Wayl has no language
+ * setting we may send). Left out, the refusals are Sorani and the line stays English, as before.
  */
 export async function startCheckout(i: {
   tenantId: string;
@@ -23,24 +27,26 @@ export async function startCheckout(i: {
   storeId: string | null;
   origin: string;
   returnPath: string;
+  lang?: Lang;
 }): Promise<CheckoutResult> {
-  if (!waylConfigured()) return { ok: false, error: "پارەدان هێشتا ئامادە نییە." };
+  const w = CHECKOUT_WORDS[i.lang ?? "ckb"];
+  if (!waylConfigured()) return { ok: false, error: w.notReady };
   let currentPlan: string | undefined;
   if (i.product === "NEWS") {
     // A news desk with a test code is on the top plan already: nothing to buy, and a payment must never lower it.
     const t = await db.tenant.findUnique({ where: { id: i.tenantId }, select: { unlimited: true } }).catch(() => null);
-    if (t?.unlimited) return { ok: false, error: "ئەم دێسکە بێ سنوورە و پێویستی بە پارەدان نییە." };
+    if (t?.unlimited) return { ok: false, error: w.unlimitedDesk };
   }
   if (i.product === "SHOP") {
     const store = i.storeId ? await db.store.findFirst({ where: { id: i.storeId, tenantId: i.tenantId }, select: { id: true, plan: true } }) : null;
-    if (!store) return { ok: false, error: "دووکانەکە نەدۆزرایەوە." };
+    if (!store) return { ok: false, error: w.noStore };
     // A shop with a test code has no limits: nothing to buy, and a payment must never replace that plan.
-    if (store.plan === "UNLIMITED") return { ok: false, error: "ئەم دووکانە بێ سنوورە و پێویستی بە پارەدان نییە." };
+    if (store.plan === "UNLIMITED") return { ok: false, error: w.unlimitedShop };
     currentPlan = store.plan;
   }
   const amount = checkoutPrice(i.product, i.plan, currentPlan);
   const usd = usdPriceFor(i.product, i.plan);
-  if (!amount) return { ok: false, error: "پلانەکە دروست نییە." };
+  if (!amount) return { ok: false, error: w.badPlan };
   const secret = randomBytes(24).toString("hex");
   const inv = await db.invoice.create({
     data: { tenantId: i.tenantId, storeId: i.product === "SHOP" ? i.storeId : null, product: i.product, plan: i.plan, amountIqd: amount, env: waylEnv(), webhookSecret: secret },
@@ -50,7 +56,7 @@ export async function startCheckout(i: {
     referenceId: inv.id,
     total: amount,
     // Plans are priced in dollars and charged in dinar at the server's rate: the line shows both.
-    label: invoiceLabel(i.product, i.plan, usd),
+    label: invoiceLabel(i.product, i.plan, usd, i.lang ?? "en"),
     webhookUrl: `${SHOP_ORIGIN}/api/billing/wayl`,
     webhookSecret: secret,
     redirectionUrl: `${i.origin}${i.returnPath}?invoice=${inv.id}`,
@@ -60,19 +66,19 @@ export async function startCheckout(i: {
   if (!r.ok) {
     await db.invoice.update({ where: { id: inv.id }, data: { status: "CANCELLED", lastError: r.error } });
     console.error("[billing] Wayl link failed:", r.error);
-    return { ok: false, error: "دروستکردنی لینکی پارەدان سەرکەوتوو نەبوو. دواتر هەوڵ بدەرەوە." };
+    return { ok: false, error: w.linkFailed };
   }
   await db.invoice.update({ where: { id: inv.id }, data: { waylLinkId: r.link.id, url: r.link.url } });
   return { ok: true, url: r.link.url! };
 }
 
 /** The line Wayl shows. The new products have their own names: a plan code like PRO or UNLIMITED means something else there. */
-function invoiceLabel(product: InvoiceProduct, plan: string, usd: number | null): string {
+export function invoiceLabel(product: InvoiceProduct, plan: string, usd: number | null, lang: Lang = "en"): string {
   const price = usd != null ? ` — ${formatUsdFixed(usd)}` : "";
-  if (product === "AI") return `Gituas AI ${planLabel(plan, "en")}${price}`;
-  if (product === "MCP") return `Gituas MCP ${planLabel(`MCP_${plan}`, "en").replace(/^MCP /, "")}${price}`;
-  if (product === "CREDITS") return `Gituas AI credit${price}`;
-  return `Gituas ${planLabel(plan, "en")}${price}`;
+  if (product === "AI") return `Gituas AI ${planLabel(plan, lang)}${price}`;
+  if (product === "MCP") return `Gituas MCP ${planLabel(`MCP_${plan}`, lang).replace(/^MCP /, "")}${price}`;
+  if (product === "CREDITS") return `Gituas AI ${CHECKOUT_WORDS[lang].credit}${price}`;
+  return `Gituas ${planLabel(plan, lang)}${price}`;
 }
 
 /** Tenants allowed to get a real plan from a test-mode payment (comma-separated ids in WAYL_TEST_TENANTS); empty by default. */

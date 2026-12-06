@@ -8,6 +8,10 @@
  *   Switch language:             setLangAction("ar")  (src/app/app/lang-actions.ts) — sets the
  *                                gm_lang cookie for a year and refreshes the layout.
  *
+ * First visit: src/proxy.ts sends a person with no gm_lang cookie to /choose-language before the shop's entrances
+ * (rules, exemptions and crawlers in ./gate.ts), so on those pages the cookie is always there; the detect fallback below
+ * serves crawlers, the exempt pages (public website, legal pages, MCP pages) and the chooser's highlighted hint.
+ *
  * The dictionaries are plain objects in ckb.ts and ar.ts with identical keys, grouped by screen
  * (`t.nav.today`, `t.comments.empty`). Text with a variable is a function: `t.time.minutes(5)`.
  * To add text: add the key to ckb.ts AND ar.ts (ar is typed `Dict`, so tsc rejects a missing

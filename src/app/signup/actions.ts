@@ -14,7 +14,7 @@ export type SignupResult =
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 async function sendCode(email: string, pending: { name: string; passwordHash: string }, t: Dict): Promise<SignupResult> {
-  const r = await issueEmailCode(email, "signup", pending, t);
+  const r = await issueEmailCode(email, "signup", pending, t, await getLang());
   return r.ok ? { ok: true, email, verify: true } : r;
 }
 

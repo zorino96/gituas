@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { routeFor } from "@/lib/hosts";
-import { isLang, LANG_COOKIE } from "@/lib/i18n/lang";
+import { chooserUrl, isGateHost, needsLanguageChoice } from "@/lib/i18n/gate";
+import { isLang, LANG_COOKIE, langCookieOptions } from "@/lib/i18n/lang";
 
 /** Keeps the shop on gituas.com and the newsroom on hawalnoos.com (rules in src/lib/hosts.ts). */
 export function proxy(request: NextRequest) {
@@ -12,10 +13,11 @@ export function proxy(request: NextRequest) {
     const clean = request.nextUrl.clone();
     clean.searchParams.delete("ui_lang");
     const res = NextResponse.redirect(clean, 307);
-    if (isLang(lang)) res.cookies.set(LANG_COOKIE, lang, { sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
+    if (isLang(lang)) res.cookies.set(LANG_COOKIE, lang, langCookieOptions());
     return res;
   }
-  const route = routeFor(request.headers.get("host") ?? "", pathname, search);
+  const hostHeader = request.headers.get("host") ?? "";
+  const route = routeFor(hostHeader, pathname, search);
   // 308 for the permanent address changes (www to the bare domain, the website's pages on the newsroom host), 307 otherwise.
   if (route.kind === "redirect") {
     const target = new URL(route.url);
@@ -23,6 +25,28 @@ export function proxy(request: NextRequest) {
     // Carry the visitor's language over to the other domain (the newsroom pages the shop domain hands off).
     if (isLang(chosen) && target.host !== request.nextUrl.host && target.pathname.startsWith("/newsroom")) target.searchParams.set("ui_lang", chosen);
     return NextResponse.redirect(target, route.permanent ? 308 : 307);
+  }
+  // The language gate: a person opening the shop for the first time picks a language before anything else (rules and exemptions in src/lib/i18n/gate.ts).
+  if (
+    isGateHost(hostHeader) &&
+    needsLanguageChoice({
+      method: request.method,
+      accept: request.headers.get("accept"),
+      path: pathname,
+      search,
+      cookie: request.cookies.get(LANG_COOKIE)?.value,
+      userAgent: request.headers.get("user-agent"),
+      internalFetch: request.headers.has("rsc") || request.headers.has("next-router-prefetch") || request.headers.has("next-action"),
+    })
+  ) {
+    const to = request.nextUrl.clone();
+    const [chooserPath, chooserQuery] = chooserUrl(pathname, search).split("?");
+    to.pathname = chooserPath;
+    to.search = `?${chooserQuery}`;
+    const res = NextResponse.redirect(to, 307);
+    // The answer depends on the visitor's cookie: never reuse it for someone else.
+    res.headers.set("Cache-Control", "no-store");
+    return res;
   }
   if (route.kind === "rewrite") {
     const url = request.nextUrl.clone();

@@ -18,10 +18,11 @@ async function origin(fallback: string): Promise<string> {
 }
 
 export async function startShopCheckoutAction(storeId: string, plan: string): Promise<CheckoutResult> {
-  const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  const lang = await getLang();
+  const [ws, t] = await Promise.all([currentWorkspace(), dict(lang)]);
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   if (!can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
-  return startCheckout({ tenantId: ws.id, product: "SHOP", plan, storeId, origin: await origin(SHOP_ORIGIN), returnPath: "/app/billing" });
+  return startCheckout({ tenantId: ws.id, product: "SHOP", plan, storeId, origin: await origin(SHOP_ORIGIN), returnPath: "/app/billing", lang });
 }
 
 export async function startNewsCheckoutAction(plan: string): Promise<CheckoutResult> {
@@ -33,7 +34,8 @@ export async function startNewsCheckoutAction(plan: string): Promise<CheckoutRes
 
 /** The Gituas AI plan, the MCP plan and a credit top-up pack: workspace products with no store. The price comes from prices.ts, never from the caller. */
 export async function startAiCheckoutAction(product: "AI" | "MCP" | "CREDITS", plan: string, tenantId?: string): Promise<CheckoutResult> {
-  const [current, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  const lang = await getLang();
+  const [current, t] = await Promise.all([currentWorkspace(), dict(lang)]);
   if (!current) return { ok: false, error: t.actions.common.signIn };
   // A pay link may name the workspace it pays for: honoured only for a member who may pay there, otherwise refused (never swapped for the current one).
   const ws = tenantId && tenantId !== current.id ? resolvePayWorkspace(await listWorkspaces(), current, tenantId) : current;
@@ -41,5 +43,5 @@ export async function startAiCheckoutAction(product: "AI" | "MCP" | "CREDITS", p
   // The newsroom has its own plans and AI budget.
   if (ws.kind === "NEWS" || !can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
   if (product !== "AI" && product !== "MCP" && product !== "CREDITS") return { ok: false, error: t.nr.team.roles.notAllowed };
-  return startCheckout({ tenantId: ws.id, product, plan, storeId: null, origin: await origin(SHOP_ORIGIN), returnPath: "/app/billing" });
+  return startCheckout({ tenantId: ws.id, product, plan, storeId: null, origin: await origin(SHOP_ORIGIN), returnPath: "/app/billing", lang });
 }

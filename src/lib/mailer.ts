@@ -3,6 +3,8 @@
  * RESEND_API_KEY is set; until then sign-up works without a code, the same
  * way Google sign-in waits for its keys.
  */
+import { dirOf, type Lang } from "@/lib/i18n/lang";
+
 // Local development only: print the email to the server log instead of sending.
 const devLog = process.env.NODE_ENV !== "production" && process.env.EMAIL_DEV_LOG === "1";
 
@@ -31,30 +33,60 @@ export async function sendEmail(msg: { to: string; subject: string; text: string
   }
 }
 
-const CODE_COPY = {
-  signup: {
-    lead: "کۆدی دڵنیاکردنەوەی هەژمارەکەت",
-    ignore: "ئەگەر تۆ خۆت تۆمار نەکردووە، ئەم ئیمەیڵە پشتگوێ بخە.",
-  },
-  reset: {
-    lead: "کۆدی دانانی وشەی نهێنیی نوێ",
-    ignore: "ئەگەر تۆ داوای ئەمەت نەکردووە، ئەم ئیمەیڵە پشتگوێ بخە — وشەی نهێنییەکەت ناگۆڕدرێت.",
-  },
-} as const;
+type CodeCopy = { brand: string; subject: (code: string) => string; lead: Record<keyof typeof CODE_PURPOSES, string>; valid: string; ignore: Record<keyof typeof CODE_PURPOSES, string> };
+const CODE_PURPOSES = { signup: 1, reset: 1 } as const;
 
-/** A code email: Kurdish, right to left, the code large enough to read at a glance. */
-export function codeEmail(code: string, purpose: keyof typeof CODE_COPY): { subject: string; text: string; html: string } {
-  const minutes = "١٠";
-  const { lead, ignore } = CODE_COPY[purpose];
+const CODE_COPY: Record<Lang, CodeCopy> = {
+  ckb: {
+    brand: "گیتواس",
+    subject: (code) => `کۆدی گیتواس: ${code}`,
+    lead: { signup: "کۆدی دڵنیاکردنەوەی هەژمارەکەت", reset: "کۆدی دانانی وشەی نهێنیی نوێ" },
+    valid: "ئەم کۆدە بۆ ١٠ خولەک کار دەکات.",
+    ignore: {
+      signup: "ئەگەر تۆ خۆت تۆمار نەکردووە، ئەم ئیمەیڵە پشتگوێ بخە.",
+      reset: "ئەگەر تۆ داوای ئەمەت نەکردووە، ئەم ئیمەیڵە پشتگوێ بخە — وشەی نهێنییەکەت ناگۆڕدرێت.",
+    },
+  },
+  ar: {
+    brand: "Gituas",
+    subject: (code) => `رمز Gituas: ${code}`,
+    lead: { signup: "رمز تأكيد حسابك", reset: "رمز تعيين كلمة مرور جديدة" },
+    valid: "يعمل هذا الرمز لمدة ١٠ دقائق.",
+    ignore: {
+      signup: "إذا لم تسجّل بنفسك، تجاهل هذه الرسالة.",
+      reset: "إذا لم تطلب ذلك، تجاهل هذه الرسالة — لن تتغير كلمة مرورك.",
+    },
+  },
+  en: {
+    brand: "Gituas",
+    subject: (code) => `Your Gituas code: ${code}`,
+    lead: { signup: "Your code to confirm your account", reset: "Your code to set a new password" },
+    valid: "This code works for 10 minutes.",
+    ignore: {
+      signup: "If you did not sign up yourself, ignore this email.",
+      reset: "If you did not ask for this, ignore this email. Your password will not change.",
+    },
+  },
+};
+
+/** A code email in the reader's language (Sorani when none is given), right to left except English, the code large enough to read at a glance. */
+export function codeEmail(code: string, purpose: keyof typeof CODE_PURPOSES, lang: Lang = "ckb"): { subject: string; text: string; html: string } {
+  const c = CODE_COPY[lang];
+  const lead = c.lead[purpose];
+  const ignore = c.ignore[purpose];
+  const dir = dirOf(lang);
+  const align = dir === "rtl" ? "right" : "left";
   return {
-    subject: `کۆدی گیتواس: ${code}`,
-    text: `${lead} لە گیتواس: ${code}\n\nئەم کۆدە بۆ ${minutes} خولەک کار دەکات. ${ignore}`,
-    html: `<!doctype html><html lang="ckb" dir="rtl"><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Tahoma,Arial,sans-serif;color:#1c1b19">
-<div style="max-width:420px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;text-align:right">
-<p style="margin:0 0 6px;font-size:20px;font-weight:700">گیتواس</p>
+    subject: c.subject(code),
+    text: `${lead} — ${c.brand}: ${code}
+
+${c.valid} ${ignore}`,
+    html: `<!doctype html><html lang="${lang}" dir="${dir}"><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Tahoma,Arial,sans-serif;color:#1c1b19">
+<div style="max-width:420px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;text-align:${align}">
+<p style="margin:0 0 6px;font-size:20px;font-weight:700">${c.brand}</p>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.7">${lead}:</p>
 <p dir="ltr" style="margin:0 0 20px;font-size:34px;font-weight:700;letter-spacing:8px;text-align:center;font-family:Consolas,monospace">${code}</p>
-<p style="margin:0;font-size:13px;line-height:1.7;color:#6b6760">ئەم کۆدە بۆ ${minutes} خولەک کار دەکات. ${ignore}</p>
+<p style="margin:0;font-size:13px;line-height:1.7;color:#6b6760">${c.valid} ${ignore}</p>
 </div></body></html>`,
   };
 }

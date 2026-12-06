@@ -14,14 +14,15 @@ export type ResetResult = { ok: true; email: string } | { ok: false; error: stri
  * used to find out who has one; only an existing account gets an email.
  */
 export async function requestResetAction(input: { email: string }): Promise<ResetResult> {
-  const t = dict(await getLang());
+  const lang = await getLang();
+  const t = dict(lang);
   if (!emailEnabled) return { ok: false, field: "email", error: t.auth.common.unavailable };
   const email = normalizeEmail(input.email);
   if (!email) return { ok: false, field: "email", error: t.auth.common.badEmail };
 
   const user = await db.user.findUnique({ where: { email }, select: { id: true } });
   if (user) {
-    const r = await issueEmailCode(email, "reset", {}, t);
+    const r = await issueEmailCode(email, "reset", {}, t, lang);
     if (!r.ok) return r;
   }
   return { ok: true, email };
