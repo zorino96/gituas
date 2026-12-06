@@ -41,6 +41,7 @@ export interface CloneVoice {
   seconds: number;
   text: string;
 }
+import { ScreenBlocked, screenOrThrow } from "../ai/screen";
 import { cleanSpeed, isPawanVoice, SPEECH_SPEED } from "./voices";
 
 export { cleanSpeed, isPawanVoice, PAWAN_VOICES, SPEECH_SPEED } from "./voices";
@@ -213,10 +214,21 @@ async function geminiOnce(text: string, lang: VoiceLang, gender: VoiceGender, st
  * before the text (an ad is read warmly, a story like a storyteller); without it the news anchor style is used, so the
  * newsroom's reels sound as they always did. Pawan has no style and ignores it.
  */
-export async function speak(input: { text: string; lang: VoiceLang; gender?: VoiceGender; voice?: string; speed?: number; style?: string; clone?: CloneVoice | null; env?: Record<string, string | undefined> }): Promise<Speech> {
+/** The one danger filter (../ai/screen.ts) before a text is sent to a voice provider: a blocked text is "no voice", nothing is sent. */
+async function screenSpeech(text: string, tenantId?: string): Promise<void> {
+  try {
+    await screenOrThrow(text, { surface: "voice", tenantId });
+  } catch (e) {
+    if (e instanceof ScreenBlocked) throw new SpeechUnavailable(["blocked"]);
+    throw e;
+  }
+}
+
+export async function speak(input: { tenantId?: string; text: string; lang: VoiceLang; gender?: VoiceGender; voice?: string; speed?: number; style?: string; clone?: CloneVoice | null; env?: Record<string, string | undefined> }): Promise<Speech> {
   const text = speechText(input.text);
   const gender = input.gender ?? "male";
   if (!text) throw new SpeechUnavailable(["empty text"]);
+  await screenSpeech(text, input.tenantId);
   const reasons: string[] = [];
   // The desk's own voice first; when Pawan will not clone it (no access, no credits), the desk's
   // chosen ready-made voice reads instead, so a video is never lost to the clone.
@@ -242,9 +254,10 @@ export async function speak(input: { text: string; lang: VoiceLang; gender?: Voi
 }
 
 /** Only the desk's own voice (no fallback): for the preview, so the desk hears exactly that voice. */
-export async function speakWithClone(text: string, clone: CloneVoice, speed?: number): Promise<Speech> {
+export async function speakWithClone(text: string, clone: CloneVoice, speed?: number, tenantId?: string): Promise<Speech> {
   if (!process.env.PAWAN_API_KEY) throw new SpeechUnavailable(["no Pawan key"]);
   const t = speechText(text);
   if (!t) throw new SpeechUnavailable(["empty text"]);
+  await screenSpeech(t, tenantId);
   return pawanOneAtATime(() => pawanClone(t, clone, speed));
 }

@@ -9,6 +9,8 @@
 
 import { randomUUID } from "node:crypto";
 
+import type { Lang } from "@/lib/i18n/lang";
+
 import { altConfigured, altModels } from "./alt";
 import { deepseekConfigured, deepseekModel } from "./deepseek";
 import { kurdggConfigured, kurdggHeaders, partsText } from "./kurdgg";
@@ -17,6 +19,8 @@ import { chooseTier, recordCostUsd, recordSpend, type Meter } from "./meter";
 import { estimateTokens, microUsd, modelFor } from "./models";
 import { cleanModel, isFreeOpenrouterModel, mayUseOpenrouter, openrouterConfigured, openrouterExtra, openrouterHeaders, OPENROUTER_URL, readCostUsd } from "./openrouter";
 import { AiUnavailable, coolStep, kurdishOrder, mainOrder, stepCooling } from "./provider";
+import { ScreenBlocked } from "./screen";
+import { screenChatMessages } from "./screen-chat";
 
 /** A part of a user message that carries more than text (OpenAI format; OpenRouter reads "file" parts with its file parser). */
 export type ContentPart =
@@ -347,6 +351,9 @@ export interface ChatStepOptions {
    * call has a meter and the workspace may pay for it (mayUseOpenrouter); any failure falls through to the ordinary providers.
    */
   model?: string;
+  /** The workspace and the person's language, for the danger filter's audit row and its reply (the meter's workspace is the fallback). */
+  tenantId?: string;
+  lang?: Lang;
   /** For tests. */
   order?: string[];
   now?: () => number;
@@ -364,6 +371,15 @@ export function chatOrderFor(opts: Pick<ChatStepOptions, "order" | "kurdish">): 
  * out as text. Throws AllowanceExhausted or AiUnavailable.
  */
 export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
+  // The one danger filter: before any provider, allowance or counter is touched. This turn's words of the person are refused with a
+  // short neutral sentence (no model is called, nothing is counted); older words and what the tools returned (a buyer's message)
+  // are only held back from the provider.
+  try {
+    opts = { ...opts, messages: await screenChatMessages(opts.messages, { tenantId: opts.tenantId ?? opts.meter?.scope, lang: opts.lang }) };
+  } catch (e) {
+    if (e instanceof ScreenBlocked) return { text: e.reply, toolCalls: [], model: "screen", usage: { in: 0, out: 0 }, finish: "screen" };
+    throw e;
+  }
   const now = opts.now ?? Date.now;
   // An OpenRouter call is always metered from its reply, so one without a meter, or from a workspace that may not pay, is not made.
   const orModel = opts.model && opts.meter && openrouterConfigured() && (await mayUseOpenrouter(opts.meter.scope)) ? opts.model : undefined;

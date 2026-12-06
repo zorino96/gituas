@@ -153,7 +153,7 @@ export async function generateAiImageAction(input: {
     const left = DEADLINE_MS - (Date.now() - started);
     if (left < 15_000) throw new ImageError("timeout");
     sent = true;
-    const png = await createImage({ prompt, shape, refs: loaded }, Math.min(45_000, left));
+    const png = await createImage({ prompt, shape, refs: loaded, tenantId: ws.id }, Math.min(45_000, left));
     // Instagram's feed takes 4:5 at the tallest: the tall picture is made 2:3 and cropped from the middle.
     const shaped = input.shape === "portrait" ? sharp(png).resize(1024, 1280, { fit: "cover", position: "centre" }) : sharp(png);
     const jpeg = await shaped.jpeg({ quality: 90 }).toBuffer();

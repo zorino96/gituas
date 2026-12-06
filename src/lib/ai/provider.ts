@@ -6,6 +6,8 @@
 // A call made for a workspace carries a `meter`: its monthly AI allowance is checked before the call
 // and charged after it (./meter.ts). When the allowance is used up the call is refused with
 // AiUnavailable, and the feature's own fallback (fixed templates, plain rules) takes over.
+import { screenOrThrow } from "./screen";
+import { AiUnavailable } from "./unavailable";
 import { altAllows, altJson, altModels, AltReplyError } from "./alt";
 import { deepseekAllows, deepseekJson, DeepseekReplyError } from "./deepseek";
 import { kurdggConfigured, kurdggJson, KurdggReplyError, MIN_MAX_TOKENS } from "./kurdgg";
@@ -132,12 +134,7 @@ export interface JsonResult {
   usage?: { in: number; out: number };
 }
 
-export class AiUnavailable extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "AiUnavailable";
-  }
-}
+export { AiUnavailable };
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -176,6 +173,9 @@ export async function completeJson<T = unknown>(
   call: JsonCall,
   validate: (data: unknown) => T | null = (d) => d as T,
 ): Promise<{ data: T; model: string }> {
+  // The one danger filter (./screen.ts): local, free, before any provider, allowance or counter is touched. A blocked text throws
+  // ScreenBlocked, an AiUnavailable, so the feature's own fallback (a template, the unclear pile) takes over as for any outage.
+  await screenOrThrow(call.user, { surface: "json", tenantId: call.meter?.scope });
   const viaRouter = routerAllows(call);
   if (!kurdggConfigured() && !viaRouter && !deepseekAllows(call) && !altAllows(call)) throw new AiUnavailable("no AI provider is configured");
   const start = Date.now();

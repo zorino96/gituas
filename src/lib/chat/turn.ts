@@ -104,7 +104,7 @@ export interface ServiceDeps extends Pick<TurnDeps, "step" | "now"> {
 }
 
 export function defaultDeps(actor: Actor): ServiceDeps {
-  return { step: chatStep, now: Date.now, tools: toolsFor(ALL_TOOLS, actor.kind, actor.role), snapshot: () => snapshotFor(actor) };
+  return { step: (o) => chatStep({ tenantId: actor.tenantId, lang: actor.lang, ...o }), now: Date.now, tools: toolsFor(ALL_TOOLS, actor.kind, actor.role), snapshot: () => snapshotFor(actor) };
 }
 
 /**

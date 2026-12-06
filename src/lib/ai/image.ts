@@ -10,6 +10,8 @@
 // it); without, the Generations endpoint. Every call costs a few cents, so callers claim a slot first
 // (src/lib/ai/slots.ts) and the plan's monthly and daily numbers bound the spend.
 
+import { ScreenBlocked, screenOrThrow } from "./screen";
+
 export type ImageShape = "square" | "portrait";
 
 const SIZE: Record<ImageShape, string> = { square: "1024x1024", portrait: "1024x1536" };
@@ -35,13 +37,20 @@ export interface ReferencePicture {
 }
 
 /** The picture as PNG bytes. Throws ImageError; never echoes the provider's own message. */
-export async function createImage(input: { prompt: string; shape: ImageShape; refs?: ReferencePicture[] }, timeoutMs = 55_000): Promise<Buffer> {
+export async function createImage(input: { prompt: string; shape: ImageShape; refs?: ReferencePicture[]; /** For the danger filter's audit row. */ tenantId?: string }, timeoutMs = 55_000): Promise<Buffer> {
   const key = process.env.OPENAI_API_KEY?.trim();
   if (!key || process.env.AI_IMAGE_ENABLED?.trim() === "0") throw new ImageError("config");
   const model = process.env.OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2";
   const refs = (input.refs ?? []).slice(0, 4);
   const prompt = input.prompt.trim().slice(0, 3_000);
   if (!prompt) throw new ImageError("failed");
+  // The one danger filter (./screen.ts): a blocked prompt is refused here, before OpenAI is called (the same as a refusal by the provider: not billed).
+  try {
+    await screenOrThrow(prompt, { surface: "image", tenantId: input.tenantId });
+  } catch (e) {
+    if (e instanceof ScreenBlocked) throw new ImageError("refused");
+    throw e;
+  }
 
   let res: Response;
   try {

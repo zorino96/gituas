@@ -291,7 +291,7 @@ export async function prepareVideo(jobId: string, opts: { proofread?: boolean } 
       let seg = original;
       let voice;
       try {
-        voice = await speak({ text: seg.say, lang: "ckb", voice: readyVoice, speed: job.speed, clone });
+        voice = await speak({ tenantId: job.tenantId, text: seg.say, lang: "ckb", voice: readyVoice, speed: job.speed, clone });
       } catch (e) {
         if (!isNotSoraniRefusal(e)) throw e;
         // Pawan did not read the sentence as Sorani: say it once more in plainer Sorani, and leave
@@ -300,7 +300,7 @@ export async function prepareVideo(jobId: string, opts: { proofread?: boolean } 
         try {
           if (!again) throw e;
           seg = { ...seg, say: again };
-          voice = await speak({ text: seg.say, lang: "ckb", voice: readyVoice, speed: job.speed, clone });
+          voice = await speak({ tenantId: job.tenantId, text: seg.say, lang: "ckb", voice: readyVoice, speed: job.speed, clone });
         } catch (e2) {
           if (seg.kind === "stat" || seg.kind === "fact") continue;
           throw e2;
