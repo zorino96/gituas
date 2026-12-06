@@ -161,6 +161,8 @@ model ConversationMessage {
   /// Why it was skipped or flagged; non-null means "needs you" in the inbox.
   outcomeReason     String?
   boundProductId    String?
+  /// WhatsApp only: the Click-to-WhatsApp ad the buyer tapped (headline, source id, click id). Null for every other message.
+  referral          Json?
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
   project           Project?         @relation(fields: [projectId], references: [id], onDelete: Cascade)

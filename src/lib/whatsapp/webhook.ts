@@ -20,6 +20,8 @@ export type WaEvent =
       audioId: string | null;
       /** An image, video, document or sticker the buyer sent: its media id is fetched and stored when the message arrives (the id expires). Absent for every other message. */
       media?: WaMediaRef;
+      /** The Click-to-WhatsApp ad the buyer tapped to start chatting. Absent unless the message came from an ad. */
+      referral?: WaReferral;
     }
   /** The merchant answered from the WhatsApp Business app on their phone (coexistence). */
   | { kind: "echo"; phoneNumberId: string; to: string }
@@ -36,6 +38,20 @@ export interface WaMediaRef {
   mime: string | null;
   /** A document's file name. */
   filename: string | null;
+}
+
+/**
+ * The ad a buyer tapped (Click-to-WhatsApp). Meta sends it on the message itself. The ad's image and video links are left out:
+ * they expire and only show the ad again. `ctwaClid` is the click id Meta uses to match a later sale back to the ad.
+ */
+export interface WaReferral {
+  sourceId: string | null;
+  sourceType: string | null;
+  sourceUrl: string | null;
+  headline: string | null;
+  body: string | null;
+  mediaType: string | null;
+  ctwaClid: string | null;
 }
 
 type Obj = Record<string, unknown>;
@@ -89,6 +105,25 @@ function mediaRefOf(m: Obj): WaMediaRef | null {
   return id ? { type, id, mime: str(body.mime_type), filename: str(body.filename) } : null;
 }
 
+/** The ad referral of an inbound message, or null when the message did not come from an ad. */
+export function referralOf(m: Obj): WaReferral | null {
+  const r = obj(m.referral);
+  const sourceId = str(r.source_id);
+  const headline = str(r.headline);
+  const body = str(r.body);
+  // A referral with neither an ad id nor any words about the ad tells the shop nothing.
+  if (!sourceId && !headline && !body) return null;
+  return {
+    sourceId,
+    sourceType: str(r.source_type),
+    sourceUrl: str(r.source_url),
+    headline,
+    body,
+    mediaType: str(r.media_type),
+    ctwaClid: str(r.ctwa_clid),
+  };
+}
+
 export function parseWaPayload(body: unknown): WaEvent[] {
   const b = obj(body);
   if (b.object !== "whatsapp_business_account") return [];
@@ -132,9 +167,10 @@ export function parseWaPayload(body: unknown): WaEvent[] {
           if (!messageId || (!from && !userId) || text === null) continue;
           const audioId = m.type === "audio" ? str(obj(m.audio).id) : null;
           const media = mediaRefOf(m);
+          const referral = referralOf(m);
           const known = (from && names.get(from)) || (userId && names.get(userId)) || null;
           const username = (from && usernames.get(from)) || (userId && usernames.get(userId)) || null;
-          out.push({ kind: "message", phoneNumberId, messageId, from, userId, username, name: known, text, audioId, ...(media ? { media } : {}) });
+          out.push({ kind: "message", phoneNumberId, messageId, from, userId, username, name: known, text, audioId, ...(media ? { media } : {}), ...(referral ? { referral } : {}) });
         }
       } else if (c.field === "smb_message_echoes") {
         for (const raw of arr(v.message_echoes)) {

@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { WaTemplate } from "@/lib/whatsapp/cloud";
 import { isBsuid } from "@/lib/whatsapp/ids";
+import type { WaThreadAd } from "@/lib/whatsapp/referral";
 import { ago } from "../format";
 import {
   connectWhatsAppAction,
@@ -33,6 +34,17 @@ export interface WaChat {
   name: string | null;
   lines: WaLine[];
   lastInboundAt: string | null;
+  /** The Click-to-WhatsApp ad the chat started from, when the buyer tapped one. */
+  ad?: WaThreadAd | null;
+}
+
+/** "Came from an ad" and the ad's headline, when there is one. */
+function AdChip({ ad, label }: { ad: WaThreadAd; label: string }) {
+  return (
+    <span className="gm-time" dir="auto">
+      {ad.headline ? `${label} · ${ad.headline}` : label}
+    </span>
+  );
 }
 
 type FbLoginResponse = { authResponse?: { code?: string } | null };
@@ -248,6 +260,7 @@ function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
         <div>
           <div className="gm-who" dir="auto">{chat.name ?? (hidden ? t.hiddenNumber : `+${chat.id}`)}</div>
           {hidden ? <span className="gm-time">{t.hiddenNumberHint}</span> : <span className="gm-time gm-ltr" dir="ltr">+{chat.id}</span>}
+          {chat.ad ? <div><AdChip ad={chat.ad} label={t.fromAd} /></div> : null}
         </div>
       </div>
       <div className="gm-card">
@@ -504,6 +517,7 @@ export function WhatsAppClient({
                       <span className="gm-who" dir="auto">{c.name ?? (isBsuid(c.id) ? t.hiddenNumber : `+${c.id}`)}</span>
                       <span className="gm-time">{ago(last.at, all)}</span>
                     </div>
+                    {c.ad ? <AdChip ad={c.ad} label={t.fromAd} /> : null}
                     <p className="gm-text" dir="auto" style={{ color: "var(--muted)", margin: "4px 0 0" }}>
                       {last.from === "them" ? "" : `${last.from === "bot" ? t.bot : t.you}: `}
                       {last.text}

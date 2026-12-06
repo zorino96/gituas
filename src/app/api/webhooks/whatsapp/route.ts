@@ -11,6 +11,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { after, NextResponse } from "next/server";
 
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { opsLog } from "@/lib/ops-log";
 import { pauseThread } from "@/lib/shop/pause";
@@ -61,6 +62,8 @@ async function ingest(storeId: string, ev: Extract<WaEvent, { kind: "message" }>
         authorId: key,
         authorHandle: ev.from ?? ev.username ?? ev.name,
         authorName: ev.name,
+        // The Click-to-WhatsApp ad the buyer tapped, on the message that started the chat (null for every other message).
+        ...(ev.referral ? { referral: ev.referral as unknown as Prisma.InputJsonValue } : {}),
       },
       select: { id: true },
     });
