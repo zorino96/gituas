@@ -76,6 +76,14 @@ export const mcpEn: typeof mcpCkb = {
     storyNeedsMedia: "A story needs exactly one picture or video. Ask for an upload link and pass its media id. Nothing was posted.",
     storyOneMedia: "A story takes exactly one picture or video: give media_id or media_url, not both. Nothing was posted.",
     storyNotApplied: "The story setting did not reach the posting step, so nothing was posted (it would have gone out as a normal post). Tell the user and try again later.",
+    // A carousel (media_ids: 2 to 10 files in one post). Each sentence is for the AI app: it tells the user in the user's own language and offers an alternative.
+    carouselBoth: "Give media_ids for a carousel (several files in one post) or media_id / media_url for a single file, not both. Nothing was posted.",
+    carouselCount: "media_ids takes 2 to 10 media ids from list_media, in the order they should appear. For one file use media_id. Nothing was posted. If the user wants more than 10, tell them in their language that one post holds at most 10 files and offer to split them into two posts.",
+    carouselStory: "A story takes exactly one picture or video, so several files (media_ids) cannot be one story. Nothing was posted. Tell the user in their language and offer a normal carousel post (leave surface out) or a story with just one of the files.",
+    carouselNoYoutube: "YouTube takes one video only, not a post with several files. Nothing was posted. Tell the user in their language: YouTube takes one video at a time; post it to Facebook and Instagram as a carousel and upload one video to YouTube separately? Then wait for their answer.",
+    carouselFbPhotosOnly: "A Facebook Page post with several files can hold pictures only: a video cannot be combined with pictures there. Nothing was posted. Tell the user in their language and offer a choice: a carousel with the video to Instagram only, the pictures only to Facebook, or the video on its own.",
+    carouselTtPhotosOnly: "A TikTok photo post holds pictures only: a video cannot be combined with pictures. Nothing was posted. Tell the user in their language and offer a choice: the pictures only to TikTok, the video alone to TikTok, or the mixed carousel to Instagram only.",
+    carouselNotApplied: "The list of files did not reach the posting step, so nothing was posted (only the first file would have gone out). Tell the user and try again later.",
   },
 
   // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.

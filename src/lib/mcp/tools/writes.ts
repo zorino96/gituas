@@ -48,6 +48,11 @@ const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: true
 /** Public or outbound at once and not undoable through this connector (a post, a public reply, a private message): ChatGPT's "irreversible send". */
 const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
 const MEDIA_ID = "a1";
+/** A carousel (media_ids) holds 2 to 10 files: one simple rule for every platform (src/lib/merchant/carousel.ts). */
+const CAROUSEL_MIN = 2;
+const CAROUSEL_MAX = 10;
+/** The argument of the chat's post tools that carries the list of attachment ids of a carousel ("a1", "a2", ... in order). */
+const CHAT_LIST_ARG = "medias";
 const EXT_TYPE: Record<string, { type: string; kind: "image" | "video" }> = {
   jpg: { type: "image/jpeg", kind: "image" },
   jpeg: { type: "image/jpeg", kind: "image" },
@@ -154,6 +159,24 @@ async function resolveMedia(args: Record<string, unknown>, c: McpToolCtx): Promi
   return { ok: true, att: { id: MEDIA_ID, url: `https://${u.hostname}${u.pathname}`, pathname, kind: kind.kind, name: "" } };
 }
 
+/** media_ids: the uploads of a carousel, in the order given; every id must be an upload of this workspace. */
+async function resolveMediaList(ids: string[], c: McpToolCtx): Promise<{ ok: true; atts: ChatAttachment[] } | { ok: false; sentence: string }> {
+  const rows = await Promise.all(ids.map((id) => db.mcpMedia.findFirst({ where: { id, tenantId: c.auth.tenantId }, select: { url: true, pathname: true, kind: true } })));
+  const atts: ChatAttachment[] = [];
+  for (const [i, row] of rows.entries()) {
+    if (!row) return { ok: false, sentence: w.refuse.mediaMissing };
+    if (row.kind !== "image" && row.kind !== "video") return { ok: false, sentence: w.refuse.mediaType };
+    atts.push({ id: `a${i + 1}`, url: row.url, pathname: row.pathname, kind: row.kind, name: "" });
+  }
+  return { ok: true, atts };
+}
+
+/** The ids of media_ids as given (null when the argument is not there), trimmed; a wrong shape gives an empty list (refused later). */
+function listedIds(args: Record<string, unknown>): string[] | null {
+  if (args.media_ids === undefined || args.media_ids === null) return null;
+  return Array.isArray(args.media_ids) ? args.media_ids.map((x) => (typeof x === "string" ? x.trim() : "")) : [];
+}
+
 /** An ISO time (with an offset, or without one: Baghdad time) as the chat's Baghdad wall clock "YYYY-MM-DDTHH:mm", within the allowed range. */
 export function whenToBaghdad(raw: unknown, now = Date.now()): { ok: true; local: string } | { ok: false; sentence: string } {
   const s = typeof raw === "string" ? raw.trim() : "";
@@ -229,15 +252,18 @@ async function audit(c: McpToolCtx, tool: string, risk: string, ok: boolean, ext
 interface TikTokPrep {
   caption: string;
   media: ChatAttachment;
+  /** Two to ten pictures for a TikTok photo post, in order (media is the first of them). */
+  items?: ChatAttachment[];
   mediaId?: string;
   /** The time the AI app asked for (schedule_post); TikTok posts in Gituas are always sent live, so the page only shows it. */
   whenIso?: string;
 }
 
 /** Everything that can be refused before a link is made (nothing is written). */
-async function prepareTikTok(args: Record<string, unknown>, c: McpToolCtx, media: ChatAttachment | undefined, corpus: ReturnType<typeof ownerCorpus>, whenIso?: string): Promise<{ ok: true; prep: TikTokPrep } | { ok: false; sentence: string }> {
+async function prepareTikTok(args: Record<string, unknown>, c: McpToolCtx, media: ChatAttachment | undefined, corpus: ReturnType<typeof ownerCorpus>, whenIso?: string, items?: ChatAttachment[]): Promise<{ ok: true; prep: TikTokPrep } | { ok: false; sentence: string }> {
   if (!media) return { ok: false, sentence: w.refuse.tiktokNoMedia };
-  if (media.kind === "image" && !isJpegPath(media.pathname)) return { ok: false, sentence: w.refuse.tiktokJpeg };
+  // A carousel for TikTok is pictures only (a video among them was refused earlier); every picture must be JPEG.
+  if ((items ?? [media]).some((f) => f.kind === "image" && !isJpegPath(f.pathname))) return { ok: false, sentence: w.refuse.tiktokJpeg };
   const caption = cleanOutbound(typeof args.caption === "string" ? args.caption : "", corpus).trim();
   if ([...caption].length > CAPTION_LIMITS.TT) return { ok: false, sentence: w.refuse.tiktokLong(CAPTION_LIMITS.TT) };
   try {
@@ -249,7 +275,7 @@ async function prepareTikTok(args: Record<string, unknown>, c: McpToolCtx, media
     return { ok: false, sentence: w.refuse.internal };
   }
   const id = typeof args.media_id === "string" ? args.media_id.trim() : "";
-  return { ok: true, prep: { caption, media, ...(id ? { mediaId: id } : {}), ...(whenIso ? { whenIso } : {}) } };
+  return { ok: true, prep: { caption, media, ...(items ? { items } : {}), ...(id ? { mediaId: id } : {}), ...(whenIso ? { whenIso } : {}) } };
 }
 
 /** Makes the TikTok link. Its text is for the AI app only: it is never written to the audit log. */
@@ -259,12 +285,21 @@ async function tiktokLink(c: McpToolCtx, p: TikTokPrep): Promise<{ ok: true; tex
       purpose: "tiktok",
       userId: c.auth.userId,
       tenantId: c.auth.tenantId,
-      payload: { caption: p.caption, pathname: p.media.pathname, url: p.media.url, kind: p.media.kind, ...(p.mediaId ? { mediaId: p.mediaId } : {}), ...(p.whenIso ? { when: p.whenIso } : {}) },
+      payload: {
+        caption: p.caption,
+        pathname: p.media.pathname,
+        url: p.media.url,
+        kind: p.media.kind,
+        // Several photos: the page reads the whole list from this row (the first file is also url / pathname / kind above).
+        ...(p.items ? { items: p.items.map((f) => ({ url: f.url, pathname: f.pathname, kind: f.kind })) } : {}),
+        ...(p.mediaId ? { mediaId: p.mediaId } : {}),
+        ...(p.whenIso ? { when: p.whenIso } : {}),
+      },
     });
     const minutes = LINK_TTL_MS / 60_000;
     // Asked for a later time: TikTok cannot be scheduled through its API yet, so say it is coming soon and what works now.
     const soon = p.whenIso ? soonNote("tiktok_schedule") : "";
-    const data = { platform: "tiktok", posted: false, link: link.url, expiresInMinutes: minutes, ...(soon ? { coming_soon: soonEntry("tiktok_schedule") } : {}) };
+    const data = { platform: "tiktok", posted: false, ...(p.items ? { photos: p.items.length } : {}), link: link.url, expiresInMinutes: minutes, ...(soon ? { coming_soon: soonEntry("tiktok_schedule") } : {}) };
     return { ok: true, text: `${wrapForModel(data, { untrusted: false })}\nTikTok has NOT been posted: give this link to the user exactly as returned, because only they can check TikTok's settings and press Post themselves (it works once and expires in ${minutes} minutes).${soon ? ` ${soon}` : ""}` };
   } catch {
     return { ok: false, sentence: w.refuse.internal };
@@ -366,6 +401,12 @@ interface Spec {
 
 const requestId = z.string().trim().min(1).max(100).optional().describe("Optional. A unique id you make up for this action: the same id within 10 minutes returns the first result and does nothing twice. Use it when you retry.");
 const mediaId = z.string().trim().min(1).max(60).optional().describe("The media id of a file uploaded through get_upload_link (see list_media). Instagram needs a picture or video.");
+const mediaIds = z
+  .array(z.string().trim().min(1).max(60))
+  .min(CAROUSEL_MIN)
+  .max(CAROUSEL_MAX)
+  .optional()
+  .describe("Optional. A carousel: 2 to 10 media ids from list_media or get_upload_link, in the order they should appear, posted as ONE post. Use it instead of media_id when the user wants several pictures or videos in one post (never together with media_id or media_url). Instagram takes pictures and videos mixed; Facebook and TikTok take pictures only in a multi-picture post; YouTube takes one video; a story takes one file. You decide carousel or single post from the user's request.");
 const mediaUrl = z.string().trim().max(1000).optional().describe("Alternative to media_id: the https address of a file already uploaded to this workspace. Never use another site's address.");
 const platforms = z.array(z.enum(["facebook", "instagram", "tiktok"])).min(1).max(3).describe("Where to post: facebook, instagram, tiktok or any mix. TikTok is never posted directly: you get a personal link for the user, who checks TikTok's settings and presses Post themselves. TikTok needs a picture (JPEG) or a video.");
 const postPlatforms = z.array(z.enum(["facebook", "instagram", "tiktok", "youtube"])).min(1).max(4).describe("Where to post: facebook, instagram, tiktok, youtube or any mix. TikTok is never posted directly: you get a personal link for the user, who checks TikTok's settings and presses Post themselves. TikTok needs a picture (JPEG) or a video. YouTube needs a video and youtube_title, youtube_privacy and youtube_made_for_kids.");
@@ -410,7 +451,8 @@ const postArgs = (a: Record<string, unknown>, m: ChatAttachment | undefined): Re
   caption: isStory(a) ? "" : a.caption ?? "",
   ...(isStory(a) ? { surface: "STORY" } : {}),
   targets: [...new Set(((a.platforms as string[]) ?? []).map((p) => PLATFORM_CODE[p as keyof typeof PLATFORM_CODE]).filter(Boolean))],
-  ...(m ? { media: m.id } : {}),
+  // A carousel passes the whole list (the attachments a1, a2, ... in order) and no single media.
+  ...(listedIds(a) ? { [CHAT_LIST_ARG]: listedIds(a)!.map((_, i) => `a${i + 1}`) } : m ? { media: m.id } : {}),
 });
 const postShape = (shapeOf(post).caption ? { caption: shapeOf(post).caption } : {}) as z.ZodRawShape;
 
@@ -421,6 +463,7 @@ const SPECS: Spec[] = [
     annotations: SEND,
     description:
       "Publishes a post right now to the shop's Facebook Page and/or Instagram account (or a 24-hour Story there, see surface), uploads a video to the workspace's YouTube channel, and prepares it for TikTok. platforms: facebook, instagram, tiktok, youtube or a mix. For tiktok nothing is posted by this tool: it returns a personal link that you must give to the user, who completes and posts it on that page. caption: the post text (may be empty only with media). media_id or media_url: a picture or video; Instagram needs one (JPEG for pictures). " +
+      "media_ids: a carousel, 2 to 10 media ids in order, posted as one post instead of media_id (giving both is refused): Instagram takes pictures and videos mixed; Facebook and TikTok take pictures only in a multi-picture post (a video in the list for them is refused, and you tell the user in their language and offer an alternative); YouTube takes one video (a list is refused); a story takes one file (a list is refused). You decide carousel or single post from the user's request. " +
       "youtube needs a video (never a picture) and three answers: youtube_title (at most 100 characters), youtube_privacy (public, unlisted or private) and youtube_made_for_kids (true or false); the caption becomes the description. You decide these yourself from the video you are posting (the user may not be there): set youtube_title, youtube_privacy and youtube_made_for_kids yourself (Gituas fills in none of them) (true only for content made for children); follow the user's wishes when they gave any. While public YouTube uploads are coming soon, every upload stays private whatever was asked, and the result says so. " +
       "facebook_account / instagram_account / youtube_account: optional ids from list_accounts choosing which Page, Instagram account or YouTube channel to post as; required when several are connected (one Page per call). " +
       "surface: post (default) or story. A story goes to Facebook Pages and Instagram only, takes exactly one picture or video (vertical 9:16 is best, a video up to 60 seconds) and carries no caption (a caption you give is not used); it is public for 24 hours. You decide post or story from the user's request. TikTok, YouTube and WhatsApp cannot take stories: with them the tool refuses and posts nothing, and you tell the user in their language (for example TikTok does not allow apps to post stories) and offer a normal post or video instead. " +
@@ -433,6 +476,7 @@ const SPECS: Spec[] = [
       ...postShape,
       surface,
       media_id: mediaId,
+      media_ids: mediaIds,
       media_url: mediaUrl,
       youtube_title: youtubeTitle,
       youtube_privacy: youtubePrivacy,
@@ -449,12 +493,12 @@ const SPECS: Spec[] = [
     title: "Schedule a post",
     annotations: WRITE,
     description:
-      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now, including surface: story (a 24-hour Story on Facebook and Instagram only, one picture or video, no caption; TikTok and YouTube cannot take stories, so the tool refuses and you offer a normal post instead) (TikTok cannot be scheduled yet: scheduling a TikTok post is coming soon to Gituas, so tell the user that; for now the TikTok link page shows their time and they post it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. facebook_account / instagram_account work as in post_now. YouTube cannot be scheduled through this connector: use post_now for a YouTube upload, or the user schedules it in the Gituas app. " +
+      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now, including media_ids for a carousel (2 to 10 files in one post) and surface: story (a 24-hour Story on Facebook and Instagram only, one picture or video, no caption; TikTok and YouTube cannot take stories, so the tool refuses and you offer a normal post instead) (TikTok cannot be scheduled yet: scheduling a TikTok post is coming soon to Gituas, so tell the user that; for now the TikTok link page shows their time and they post it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. facebook_account / instagram_account work as in post_now. YouTube cannot be scheduled through this connector: use post_now for a YouTube upload, or the user schedules it in the Gituas app. " +
       "The user should confirm the caption and the time first; the post can be cancelled in the Gituas app. Counts against the workspace's daily post limit.",
     scope: "post",
     kind: "post",
     chat: chatTool("schedule_post"),
-    inputSchema: { platforms, ...postShape, surface, when: z.string().trim().min(10).max(40).describe("ISO 8601 time, for example 2026-12-05T18:00"), media_id: mediaId, media_url: mediaUrl, facebook_account: facebookAccount, instagram_account: instagramAccount, request_id: requestId },
+    inputSchema: { platforms, ...postShape, surface, when: z.string().trim().min(10).max(40).describe("ISO 8601 time, for example 2026-12-05T18:00"), media_id: mediaId, media_ids: mediaIds, media_url: mediaUrl, facebook_account: facebookAccount, instagram_account: instagramAccount, request_id: requestId },
     toChat: (a, m) => ({ ...postArgs(a, m), when: a.when }),
   },
   {
@@ -509,6 +553,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     const platformList = Array.isArray(args.platforms) ? (args.platforms as string[]) : [];
     if (platformList.includes("tiktok")) return refuse(w.refuse.storyNoTiktok);
     if (platformList.includes("youtube") || ["youtube_title", "youtube_privacy", "youtube_made_for_kids", "youtube_account"].some((k) => args[k] !== undefined)) return refuse(w.refuse.storyNoYoutube);
+    // Several files (media_ids) are never one story.
+    if (listedIds(args)?.length) return refuse(w.refuse.carouselStory);
     const given = [args.media_id, args.media_url].filter((x) => typeof x === "string" && x.trim());
     if (given.length > 1) return refuse(w.refuse.storyOneMedia);
     if (given.length === 0) return refuse(w.refuse.storyNeedsMedia);
@@ -521,7 +567,23 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     args = { ...args, when: when.local };
     whenIso = baghdadLocalToUtc(when.local).toISOString();
   }
-  const media = await resolveMedia(args, c);
+  // A carousel: media_ids (2 to 10 uploads of this workspace). Refused whole when it cannot go to every platform asked for; nothing is dropped.
+  const listed = spec.kind === "post" ? listedIds(args) : null;
+  let carousel: ChatAttachment[] | null = null;
+  if (listed) {
+    if ([args.media_id, args.media_url].some((x) => typeof x === "string" && x.trim())) return refuse(w.refuse.carouselBoth);
+    if (listed.length < CAROUSEL_MIN || listed.length > CAROUSEL_MAX || listed.some((x) => !x)) return refuse(w.refuse.carouselCount);
+    const platformList = Array.isArray(args.platforms) ? (args.platforms as string[]) : [];
+    if (platformList.includes("youtube")) return refuse(w.refuse.carouselNoYoutube);
+    const got = await resolveMediaList(listed, c);
+    if (!got.ok) return refuse(got.sentence);
+    if (got.atts.some((f) => f.kind === "video")) {
+      if (platformList.includes("facebook")) return refuse(w.refuse.carouselFbPhotosOnly);
+      if (platformList.includes("tiktok")) return refuse(w.refuse.carouselTtPhotosOnly);
+    }
+    carousel = got.atts;
+  }
+  const media: Media = carousel ? { ok: true, att: carousel[0] } : await resolveMedia(args, c);
   if (!media.ok) return refuse(media.sentence);
   if (story && !media.att) return refuse(w.refuse.storyNeedsMedia);
   const storyCaptionDropped = story && typeof args.caption === "string" && args.caption.trim() !== "";
@@ -538,14 +600,14 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   // TikTok is never posted from here: it is split off, and the person gets a link to the page where they post it themselves.
   let tiktok: TikTokPrep | null = null;
   if (spec.kind === "post" && Array.isArray(args.platforms) && args.platforms.includes("tiktok")) {
-    const prep = await prepareTikTok(args, c, media.att, ownerCorpus(await ownerFacts(auth.tenantId)), whenIso);
+    const prep = await prepareTikTok(args, c, media.att, ownerCorpus(await ownerFacts(auth.tenantId)), whenIso, carousel ?? undefined);
     if (!prep.ok) return refuse(prep.sentence);
     tiktok = prep.prep;
     const rest = (args.platforms as string[]).filter((p) => p !== "tiktok");
     if (rest.length === 0 && !youtube) {
       const made = await tiktokLink(c, tiktok);
       if (!made.ok) return done(false, made.sentence, "error");
-      return done(true, `${wrapForModel({ ok: true, tool: spec.name, tiktok: "link made, not posted" }, { untrusted: false })}\nTikTok was not posted: the user must open the personal link and press Post.`, undefined, `\n${made.text}`);
+      return done(true, `${wrapForModel({ ok: true, tool: spec.name, tiktok: "link made, not posted", ...(carousel ? { carousel: carousel.length } : {}) }, { untrusted: false })}\nTikTok was not posted: the user must open the personal link and press Post.`, undefined, `\n${made.text}`);
     }
     args = { ...args, platforms: rest };
   }
@@ -570,6 +632,11 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     }
     const clean = stripped ? spec.chat.schema.safeParse(data) : parsed;
     if (!clean.success) return refuse("Nothing was left of the text after links, phone numbers and @handles were removed. Write it without them.");
+    // Safety net: if the chat tool's schema drops the list, the post must not go out with only the first file.
+    if (carousel) {
+      const kept = (clean.data as Record<string, unknown>)[CHAT_LIST_ARG];
+      if (!Array.isArray(kept) || kept.length !== carousel.length) return refuse(w.refuse.carouselNotApplied);
+    }
     // Safety net: if the chat tool's schema ever drops the story setting, the post must not go out as a normal one.
     if (story && (clean.data as { surface?: unknown }).surface !== "STORY") return refuse(w.refuse.storyNotApplied);
 
@@ -580,7 +647,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
       kind: "shop",
       lang: "en",
       threadId: "mcp",
-      attachments: media.att ? [media.att] : [],
+      attachments: carousel ?? (media.att ? [media.att] : []),
       review: false,
       deadline: Date.now() + WRITE_BUDGET_MS,
     };
@@ -646,15 +713,16 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const left = await leftToday(auth.tenantId);
   // A Free workspace with 5 or fewer of the month's actions left hears it now, with the pay link; unlimited plans never do.
   const warn = monthWarning(auth.tenantId, slots.used);
-  const body = { ok: true, tool: spec.name, ...(story ? { surface: "story" } : {}), ...(Array.isArray(posts) ? { posts } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
+  const body = { ok: true, tool: spec.name, ...(story ? { surface: "story" } : {}), ...(carousel ? { carousel: carousel.length } : {}), ...(Array.isArray(posts) ? { posts } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
   const warnNote = warn ? `\n${warn.sentence}` : "";
   const storyNote = story ? `\nThis is a Story: it is public for 24 hours and has no caption${storyCaptionDropped ? " (the caption you gave was not used)" : ""}. Do not call it a post.` : "";
+  const carouselNote = carousel ? `\nThis is one carousel post of ${carousel.length} files, in the order given. Do not call it several posts.` : "";
   const note = stripped ? "\nLinks, phone numbers or @handles in your text were removed because only the owner may add them." : "";
   // Facebook / Instagram are posted; the TikTok part, if asked for, is a link for the person.
   const made = tiktok ? await tiktokLink(c, tiktok) : null;
   const processingNote = Array.isArray(posts) && posts.some((x) => (x as { pending?: boolean })?.pending) ? "\nA post marked pending is still processing and is not live yet; it finishes by itself, do not post it again." : "";
   const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
-  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${storyNote}${processingNote}${warnNote}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
+  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${storyNote}${carouselNote}${processingNote}${warnNote}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
 }
 
 function toolFor(spec: Spec): McpToolDef {

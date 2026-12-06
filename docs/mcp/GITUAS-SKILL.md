@@ -32,9 +32,9 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 | `list_media` | Read | Pictures and videos uploaded through an upload link, with media ids. |
 | `get_plan` | Read | Plan, paid until, free actions left this month, and the $4 MCP Unlimited pay link on Free. Use when the user asks about plan, limits or payment; show the link unchanged. |
 | `get_connect_link` | Read | Personal link to connect Facebook, Instagram, TikTok, YouTube or WhatsApp to this workspace. |
-| `get_upload_link` | Create posts | Personal link to upload one picture or video. |
-| `post_now` | Create posts | Publish to Facebook and/or Instagram now, or upload a video to YouTube (`youtube` needs a video, , `youtube_title`, `youtube_privacy` and `youtube_made_for_kids`, which you set yourself from the video (Gituas fills in none of them); uploads stay private while public YouTube uploads are coming soon). With several Pages, Instagram accounts or YouTube channels, pass `facebook_account` / `instagram_account` / `youtube_account` (an id from `list_accounts`), one Page per call. Add `surface: "story"` for a 24-hour Instagram / Facebook Story (see Stories below). |
-| `schedule_post` | Create posts | Schedule a post from 10 minutes to 30 days ahead. Takes `facebook_account` / `instagram_account` and `surface` like `post_now`. YouTube cannot be scheduled here: use `post_now`. |
+| `get_upload_link` | Create posts | Personal link to upload one picture or video (for a carousel, one link per file). |
+| `post_now` | Create posts | Publish to Facebook and/or Instagram now, or upload a video to YouTube (`youtube` needs a video, , `youtube_title`, `youtube_privacy` and `youtube_made_for_kids`, which you set yourself from the video (Gituas fills in none of them); uploads stay private while public YouTube uploads are coming soon). With several Pages, Instagram accounts or YouTube channels, pass `facebook_account` / `instagram_account` / `youtube_account` (an id from `list_accounts`), one Page per call. Add `surface: "story"` for a 24-hour Instagram / Facebook Story (see Stories below), or `media_ids` for a carousel (see Carousels below). |
+| `schedule_post` | Create posts | Schedule a post from 10 minutes to 30 days ahead. Takes `facebook_account` / `instagram_account`, `surface` and `media_ids` like `post_now`. YouTube cannot be scheduled here: use `post_now`. |
 | `reply_to_comment` | Reply to comments | Public reply to one comment. |
 | `send_message` | Send messages | Private message in an existing conversation, within 24 hours of the buyer's last message. |
 
@@ -50,6 +50,18 @@ Read tools return at most about 20 KB of text.
 - It is public for 24 hours, like a post, so get the user's clear yes first. It counts as a post in the 15 per day limit. Account arguments (`facebook_account`, `instagram_account`) work as for a post.
 - TikTok, YouTube and WhatsApp cannot take stories (their APIs have none). With `surface: "story"` the tool refuses and posts nothing, not even to Facebook or Instagram in the same call. Tell the user in their language, for example "TikTok does not allow apps to post stories; post it as a normal video instead?", and post normally only if they say yes.
 - The result says `"surface":"story"`; call it a story, never a post.
+
+## Carousels
+
+`post_now` and `schedule_post` take an optional `media_ids`: 2 to 10 media ids (from `list_media` or after `get_upload_link`), in the order they should appear, posted as ONE post. `media_id` stays for a single file; giving `media_ids` together with `media_id` or `media_url` is refused. You decide carousel or single post from the user's request: use `media_ids` only when they want several pictures or videos in one post.
+
+- Instagram: a carousel takes pictures and videos mixed (2 to 10). Pictures must be JPEG. Videos take a while to process, so the result may say a post is pending: it finishes by itself, do not post it again.
+- Facebook: a multi-picture post takes pictures only. A video in the list with Facebook as a target is refused and nothing is posted, not even to Instagram in the same call. Tell the user in their language and offer a choice (the carousel with the video to Instagram only, the pictures only to Facebook, or the video alone).
+- TikTok: a photo post takes pictures only (JPEG). As always, nothing is posted by the tool: you get ONE personal link that shows all the photos, and the user checks TikTok's settings and presses Post. A video in the list with TikTok as a target is refused.
+- YouTube takes one video: a list with `youtube` is refused. A story takes one file: a list with `surface: "story"` is refused. Offer a normal post or one file instead.
+- More than 10 files, or a list of one, is refused: for one file use `media_id`; for more than 10 offer two posts.
+- Each id must be an upload of this workspace. The caption is one caption for the whole post. A carousel counts as one post in the 15 per day limit.
+- The result says `"carousel": n`; call it one post of n files, never several posts.
 
 ## Limits
 
