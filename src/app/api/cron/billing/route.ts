@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
@@ -7,6 +8,7 @@ import { pruneNewsItems } from "@/lib/news/cleanup";
 import { pruneMcp } from "@/lib/mcp/cleanup";
 import { refreshStaleAudiences } from "@/lib/orders/ai-audience";
 import { igUpkeep } from "@/lib/publishers/ig-upkeep";
+import { tiktokUpkeep } from "@/lib/publishers/tiktok-upkeep";
 import { youtubeUpkeep } from "@/lib/publishers/youtube-upkeep";
 import { pruneRuleRuns } from "@/lib/shop/rules/db";
 
@@ -16,13 +18,13 @@ export const maxDuration = 60;
 
 /** The daily housekeeping run: overdue invoices, then the YouTube data rules (III.E.4). */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const billing = await expireOverdue();
   const youtube = await youtubeUpkeep().catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
   const igRefreshed = await igUpkeep().catch(() => null);
+  const tiktok = await tiktokUpkeep().catch(() => null);
   const newsItemsPruned = await pruneNewsItems().catch(() => -1);
   const audiences = await refreshStaleAudiences().catch(() => -1);
   const chats = await pruneChats().catch(() => null);
@@ -35,5 +37,5 @@ export async function GET(req: Request) {
     .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
     .then((r) => r.count)
     .catch(() => -1);
-  return NextResponse.json({ billing, youtube, igRefreshed, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp, statePurged });
+  return NextResponse.json({ billing, youtube, igRefreshed, tiktok, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp, statePurged });
 }
