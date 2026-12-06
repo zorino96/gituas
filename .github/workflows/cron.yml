@@ -1,3 +1,7 @@
+# Backup heartbeat only. The primary scheduler is the Cloudflare Worker
+# "gituas-clock" (cloudflare/clock/worker.js), which calls the same routes every
+# minute. The Vercel crons that used to run here were removed (B3); do not add
+# new schedules in vercel.json.
 name: cron
 on:
   schedule:
