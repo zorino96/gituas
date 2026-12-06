@@ -51,6 +51,8 @@ export interface IgMedia {
   id: string;
   caption?: string;
   media_type?: string;
+  /** FEED, REELS, STORY or AD: Meta's split that decides which insight metrics a post has. */
+  media_product_type?: string;
   media_url?: string;
   thumbnail_url?: string;
   permalink?: string;
@@ -62,7 +64,7 @@ export interface IgMedia {
 /** Recent media on the account (used to surface comments + per-post insights). */
 export async function fetchMedia(tenantId: string, limit = 6): Promise<IgResult<IgMedia[]>> {
   return withCred(tenantId, async (cred) => {
-    const fields = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,comments_count,like_count";
+    const fields = "id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,comments_count,like_count";
     const r = await fetch(
       `${V}/${cred.igUserId}/media?fields=${fields}&limit=${limit}&access_token=${encodeURIComponent(cred.token)}`,
     );

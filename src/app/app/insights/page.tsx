@@ -9,8 +9,10 @@ import { rankPosts } from "@/lib/merchant/state";
 import { dict, getLang } from "@/lib/i18n";
 import { words } from "@/lib/chat/tools/reads-words";
 import { fetchIgDemographics } from "@/lib/publishers/instagram-audience";
+import { fetchPostPerformance } from "@/lib/publishers/instagram-post-insights";
 import { ago } from "../format";
 import { AudienceCard } from "./audience-card";
+import { PostsCard } from "./posts-card";
 
 export const maxDuration = 60;
 
@@ -56,15 +58,16 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   const t = dict(lang);
   const ws = await requireWorkspace();
   const { choice, lists } = await accountChoiceFrom(ws.id, await searchParams);
-  const { conns, insights, posts, youtube, audience } = await withAccounts(choice, async () => {
+  const { conns, insights, posts, youtube, audience, igPosts } = await withAccounts(choice, async () => {
     const conns = await loadConnections(ws.id);
-    const [insights, { posts }, youtube, audience] = await Promise.all([
+    const [insights, { posts }, youtube, audience, igPosts] = await Promise.all([
       loadInsights(ws.id, conns, FB_PAGE_DAYS),
       loadPosts(ws.id, conns),
       loadYouTube(ws.id, conns),
       conns.META_INSTAGRAM.connected ? fetchIgDemographics(ws.id) : Promise.resolve(null),
+      conns.META_INSTAGRAM.connected ? fetchPostPerformance(ws.id) : Promise.resolve(null),
     ]);
-    return { conns, insights, posts, youtube, audience };
+    return { conns, insights, posts, youtube, audience, igPosts };
   });
   const igFollowers = insights.igMetrics.find((m) => m.name === "followers")?.value;
   const top = rankPosts(posts, 5).filter((p) => p.commentCount > 0);
@@ -163,6 +166,8 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
       )}
 
       {conns.META_INSTAGRAM.connected && <AudienceCard data={audience} followers={igFollowers} lang={lang} t={t} />}
+
+      {igPosts && <PostsCard data={igPosts.ok ? (igPosts.data ?? []) : null} t={t} />}
 
       <p className="gm-sec">{t.insights.topSec}</p>
       <div className="gm-card">

@@ -1042,6 +1042,18 @@ export const en: Dict = {
       engagedFew: "Meta shows who engaged once there are 100 interactions this month, or this didn't load.",
       failed: "This didn't load. Try again later.",
     },
+    /** How each recent Instagram post did (G-12). */
+    posts: {
+      sec: "How your latest posts did",
+      empty: "No Instagram posts yet.",
+      failed: "Post numbers didn't load. Try again later.",
+      carousel: "Instagram gives no numbers for posts with several pictures.",
+      unavailable: "Instagram has no numbers for this post.",
+      watch: "Average watch",
+      seconds: (n: number) => `${num(n)} s`,
+      kinds: { feed: "Post", reel: "Reel", carousel: "Several pictures", story: "Story", other: "Post" },
+      labels: { views: "Views", reach: "Reached", saved: "Saved", shares: "Shares", follows: "New followers", profile_visits: "Profile visits" },
+    },
   },
 
   settings: {
