@@ -317,6 +317,17 @@ describe("request_id", () => {
     expect(a.text).toContain("Posted once.");
   });
 
+  it("a replay of a long first answer keeps the first line whole JSON", async () => {
+    const posts = [0, 1, 2].map((i) => ({ platform: "facebook", ok: true, url: `https://www.facebook.com/${"p".repeat(300)}${i}` }));
+    chat("post_now").execute.mockResolvedValue({ ok: true, text: "Posted.", data: { posts } });
+    const a = await call("post_now", { ...POST, request_id: "req-json-1" });
+    const b = await call("post_now", { ...POST, request_id: "req-json-1" });
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
+    expect(a.isError).toBeUndefined();
+    expect(b.text.split("\n")[0].length).toBeGreaterThan(600);
+    expect(JSON.parse(b.text.split("\n")[0]).ok).toBe(true);
+  });
+
   it("two calls at the same moment with one request_id also post once", async () => {
     let release: () => void = () => undefined;
     chat("post_now").execute.mockImplementation(() => new Promise((res) => (release = () => res({ ok: true, text: "Posted." }))));

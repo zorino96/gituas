@@ -194,6 +194,20 @@ async function earlierResult(tenantId: string, rid: string): Promise<{ kind: "do
 
 const IN_DOUBT_SENTENCE = "The first attempt with this request_id may have gone through, so it was not repeated. Check Facebook, Instagram or YouTube before trying again with a new request_id.";
 
+/** How much of a first answer a replay keeps; the first line (the JSON the models read) is always kept whole. */
+const REPLAY_CHARS = 2_000;
+
+/** The first line whole, then as many further lines as fit, cut on a line boundary: a replay never ends inside the JSON. */
+function replayText(text: string): string {
+  const [first, ...rest] = text.split("\n");
+  let out = first;
+  for (const line of rest) {
+    if (out.length + 1 + line.length > REPLAY_CHARS) break;
+    out += `\n${line}`;
+  }
+  return out;
+}
+
 /** One audit row per write call. The metadata never holds a token, a link or the words that were posted. */
 async function audit(c: McpToolCtx, tool: string, risk: string, ok: boolean, extra: { rid?: string; result?: string; reason?: string }): Promise<void> {
   try {
@@ -202,7 +216,7 @@ async function audit(c: McpToolCtx, tool: string, risk: string, ok: boolean, ext
         tenantId: c.auth.tenantId,
         actor: "AI_CLAUDE",
         action: "mcp.tool",
-        metadata: { clientName: await clientNameOf(c.auth), tokenId: c.auth.id, tool, risk, ok, userId: c.auth.userId, ...(extra.rid ? { rid: extra.rid } : {}), ...(extra.result ? { result: extra.result.slice(0, 600) } : {}), ...(extra.reason ? { reason: extra.reason } : {}) },
+        metadata: { clientName: await clientNameOf(c.auth), tokenId: c.auth.id, tool, risk, ok, userId: c.auth.userId, ...(extra.rid ? { rid: extra.rid } : {}), ...(extra.result ? { result: replayText(extra.result) } : {}), ...(extra.reason ? { reason: extra.reason } : {}) },
       },
     });
   } catch {
@@ -274,8 +288,8 @@ interface YouTubePrep {
 
 /** Everything that can be refused before the upload (nothing is written). The privacy and the audience are the owner's answers, never the AI app's. */
 async function prepareYouTube(args: Record<string, unknown>, c: McpToolCtx, media: ChatAttachment | undefined, corpus: ReturnType<typeof ownerCorpus>): Promise<{ ok: true; prep: YouTubePrep } | { ok: false; sentence: string }> {
-  // The AI app made or chose the video, so it answers these itself (owner rule 2026-12-05: the user is not there to ask). Title: from the
-  // caption's first line when left out; privacy: private when left out; made-for-kids: the app must declare it from what the video is.
+  // The AI app made or chose the video, so it answers these itself (owner rule 2026-12-05: the user is not there to ask). All three YouTube
+  // answers are required: youtube_title, youtube_privacy and youtube_made_for_kids; a left-out one is refused, never defaulted.
   // No Gituas default (our YouTube API compliance answer, III.C.1): the AI app sets title, privacy and made-for-kids itself, for the user.
   const rawTitle = typeof args.youtube_title === "string" ? args.youtube_title.trim() : "";
   const asked = typeof args.youtube_privacy === "string" && (YT_PRIVACY as readonly string[]).includes(args.youtube_privacy) ? (args.youtube_privacy as YtPrivacy) : null;
