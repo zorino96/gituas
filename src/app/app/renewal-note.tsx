@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { addDismissed, RENEW_DISMISS_COOKIE } from "@/lib/billing/reminders";
+import { addDismissed, RENEW_DISMISS_COOKIE } from "@/lib/billing/renew-dismiss";
 
 /**
  * One renewal banner (ML-5). A plan that is about to end can be dismissed for this paid period (the key goes into a cookie the server

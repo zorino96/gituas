@@ -33,10 +33,11 @@ export const dynamic = "force-dynamic";
 
 export default async function MerchantLayout({ children }: { children: React.ReactNode }) {
   // The page an AI app's connect ends on (/app/mcp-done) is part of that flow: English by default, whatever language the shop was saved in.
-  const lang = await getLang({ mcpFlow: mcpFlowPath((await headers()).get("x-gituas-next")) });
+  const mcp = mcpFlowPath((await headers()).get("x-gituas-next"));
+  const lang = await getLang({ mcpFlow: mcp });
   return (
     <LangProvider lang={lang}>
-      <Shell lang={lang}>{children}</Shell>
+      <Shell lang={lang} mcp={mcp}>{children}</Shell>
     </LangProvider>
   );
 }
@@ -47,7 +48,7 @@ async function signInNext(): Promise<string> {
   return asked.startsWith("/app/") ? asked : "/app";
 }
 
-async function Shell({ lang, children }: { lang: Lang; children: React.ReactNode }) {
+async function Shell({ lang, mcp, children }: { lang: Lang; mcp: boolean; children: React.ReactNode }) {
   const t = dict(lang);
   let ws = await currentWorkspace();
   if (!ws) redirect(`/login?next=${encodeURIComponent(await signInNext())}`);
@@ -115,7 +116,7 @@ async function Shell({ lang, children }: { lang: Lang; children: React.ReactNode
   return (
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <OwnerTypeProvider value={ownerType}>
-        <AppFrame kind={ws.kind} workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} chat={chat} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} />}>
+        <AppFrame kind={ws.kind} workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} chat={chat} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} remember={!mcp} />}>
           {children}
         </AppFrame>
       </OwnerTypeProvider>

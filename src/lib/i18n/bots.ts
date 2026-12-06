@@ -11,7 +11,7 @@ const CRAWLERS = new RegExp(
     "twitterbot", "linkedinbot", "slackbot", "slack-imgproxy", "discordbot", "whatsapp", "telegrambot", "skypeuripreview", "pinterestbot", "redditbot", "embedly", "vkshare",
     "tiktokspider", "bytespider", "bytedance",
     "gptbot", "oai-searchbot", "chatgpt-user", "claudebot", "claude-user", "claude-searchbot", "anthropic-ai", "perplexitybot", "perplexity-user", "cohere-ai", "ccbot", "amazonbot", "youbot", "mistralai-user",
-    "lighthouse", "chrome-lighthouse", "pagespeed", "gtmetrix", "pingdom", "uptimerobot", "statuscake", "betterstack", "headlesschrome/.*lighthouse",
+    "lighthouse", "chrome-lighthouse", "headlesschrome", "playwright", "puppeteer", "pagespeed", "gtmetrix", "pingdom", "uptimerobot", "statuscake", "betterstack", "headlesschrome/.*lighthouse",
     "ahrefsbot", "semrushbot", "mj12bot", "dotbot", "screaming frog", "curl/", "wget/", "python-requests", "go-http-client",
   ].join("|"),
   "i",

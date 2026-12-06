@@ -18,11 +18,17 @@ const req = (url: string, o: { cookie?: string; ua?: string | null; accept?: str
   });
 
 describe("proxy: the language gate", () => {
-  it("sends a first visit to the shop's front page to the chooser, remembering the page", () => {
-    const r = proxy(req("https://gituas.com/"));
+  it("sends a first visit to the app to the chooser, remembering the page", () => {
+    const r = proxy(req("https://gituas.com/app"));
     expect(r.status).toBe(307);
-    expect(r.headers.get("location")).toBe("https://gituas.com/choose-language?next=%2F");
+    expect(r.headers.get("location")).toBe("https://gituas.com/choose-language?next=%2Fapp");
     expect(r.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("leaves the public front page open with no saved language (it has its own language links; reviewers open it)", () => {
+    const r = proxy(req("https://gituas.com/"));
+    expect(r.headers.get("location")).toBeNull();
+    expect(r.headers.get("x-middleware-rewrite")).toContain("/welcome");
   });
 
   it("keeps the whole path and query of an app page", () => {
@@ -36,7 +42,7 @@ describe("proxy: the language gate", () => {
   });
 
   it("sets nothing itself: the cookie is written only by the person's own choice", () => {
-    expect(proxy(req("https://gituas.com/")).cookies.get("gm_lang")).toBeUndefined();
+    expect(proxy(req("https://gituas.com/app")).cookies.get("gm_lang")).toBeUndefined();
   });
 
   it.each(["ckb", "ar", "en"])("with the saved language %s, the front page opens as before (rewritten to the welcome page)", (lang) => {

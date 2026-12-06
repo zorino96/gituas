@@ -14,9 +14,10 @@ import { RenewalNote } from "./renewal-note";
  * computed from the plan dates (no reminder row is needed, so it shows even when e-mail is off). Only for the people who may pay
  * (owner, admin). A failure only hides the banner. The owner opening the app also keeps their language for the reminder e-mails.
  */
-export async function RenewalBanner({ tenantId, role, lang }: { tenantId: string; role: Role; lang: Lang }) {
+export async function RenewalBanner({ tenantId, role, lang, remember = true }: { tenantId: string; role: Role; lang: Lang; remember?: boolean }) {
   if (!can(role, "configure")) return null;
-  if (role === "OWNER") void syncUiLang(tenantId, lang);
+  // Not on the AI-app connect pages (English by default there): that is not the language the owner chose for the shop.
+  if (role === "OWNER" && remember) void syncUiLang(tenantId, lang);
   const items = await renewalItemsOf(tenantId).catch(() => []);
   if (!items.length) return null;
   const raw = (await cookies()).get(RENEW_DISMISS_COOKIE)?.value ?? "";

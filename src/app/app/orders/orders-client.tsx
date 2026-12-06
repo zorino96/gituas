@@ -13,7 +13,7 @@ import { refreshAudienceAction } from "./audience-action";
 import { formatMoney } from "@/lib/shop/money";
 import { SaveMessage, useSaver } from "../automation/shared";
 import { priceText } from "../products/products-client";
-import { canMarkCod } from "@/lib/orders/bad-cod";
+import { canMarkCod } from "@/lib/orders/bad-cod-rules";
 import { saveOrderAction, setCodOutcomeAction, setOrderStatusAction } from "./actions";
 
 export interface OrderView {

@@ -134,20 +134,7 @@ export function noticesFor(items: readonly RenewItem[], tenantId: string, now: D
   return out.slice(0, max);
 }
 
-/** The dismiss cookie: a short list of keys, written by the banner. */
-export const RENEW_DISMISS_COOKIE = "gm_renew_x";
-const MAX_DISMISSED = 8;
-
-export function parseDismissed(raw: string | undefined | null): Set<string> {
-  if (!raw) return new Set();
-  return new Set(raw.split(",").map((s) => s.trim()).filter((s) => /^(AI|SHOP|MCP)\.[A-Za-z0-9_-]*\.\d{4}-\d{2}-\d{2}$/.test(s)).slice(-MAX_DISMISSED));
-}
-
-export function addDismissed(raw: string | undefined | null, key: string): string {
-  const list = [...parseDismissed(raw)].filter((k) => k !== key);
-  list.push(key);
-  return list.slice(-MAX_DISMISSED).join(",");
-}
+export { addDismissed, parseDismissed, RENEW_DISMISS_COOKIE } from "./renew-dismiss";
 
 /** The plan's name in a sentence, in the reader's language ("AI plan (Pro)", "Pro plan for “Shop”", "MCP Unlimited plan"). */
 export function renewName(item: Pick<RenewItem, "product" | "plan" | "storeName">, lang: Lang): string {

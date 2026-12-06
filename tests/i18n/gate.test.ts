@@ -14,14 +14,14 @@ const ask = (path: string, over: Partial<Parameters<typeof needsLanguageChoice>[
 };
 
 describe("language gate: who is sent to choose", () => {
-  it.each(["/", "/login", "/signup", "/forgot", "/app", "/app/", "/app/billing", "/app/settings", "/connect/facebook", "/offline", "/login?next=/app", "/signup?next=%2Fapp"])("a first visit to %s must choose", (path) => {
+  it.each(["/login", "/signup", "/forgot", "/app", "/app/", "/app/billing", "/app/settings", "/offline", "/login?next=/app", "/signup?next=%2Fapp"])("a first visit to %s must choose", (path) => {
     expect(ask(path)).toBe(true);
   });
 
   it("a saved language of ours lets everything through; an unknown value does not count", () => {
-    for (const c of ["ckb", "ar", "en"]) expect(ask("/", { cookie: c })).toBe(false);
-    expect(ask("/", { cookie: "xx" })).toBe(true);
-    expect(ask("/", { cookie: "" })).toBe(true);
+    for (const c of ["ckb", "ar", "en"]) expect(ask("/app", { cookie: c })).toBe(false);
+    expect(ask("/app", { cookie: "xx" })).toBe(true);
+    expect(ask("/app", { cookie: "" })).toBe(true);
   });
 
   it.each([
@@ -30,7 +30,7 @@ describe("language gate: who is sent to choose", () => {
     "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/manifest.webmanifest", "/icon.png", "/apple-icon.png", "/opengraph-image.png",
     "/api/cron/billing", "/api/billing/wayl", "/_next/static/x.js", "/m/abc.jpg", "/w/my-shop",
     "/mcp", "/mcp-oauth/authorize", "/mcp-link/connect", "/.well-known/oauth-authorization-server", "/app/mcp-done",
-    "/choose-language", "/newsroom/news", "/studio-render/x", "/appendix", "/applications",
+    "/", "/connect/facebook", "/choose-language", "/newsroom/news", "/studio-render/x", "/appendix", "/applications",
   ])("never gates %s", (path) => {
     expect(ask(path)).toBe(false);
   });
@@ -43,7 +43,7 @@ describe("language gate: who is sent to choose", () => {
   });
 
   it("only asks for page navigations: GET/HEAD that accept HTML", () => {
-    expect(ask("/", { method: "HEAD" })).toBe(true);
+    expect(ask("/app", { method: "HEAD" })).toBe(true);
     for (const method of ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"]) expect(ask("/app", { method })).toBe(false);
     expect(ask("/app", { accept: "*/*" })).toBe(false);
     expect(ask("/app", { accept: "application/json" })).toBe(false);
@@ -68,10 +68,11 @@ describe("language gate: who is sent to choose", () => {
       "Slackbot-LinkExpanding 1.0",
     ]) {
       expect(isCrawler(ua), ua).toBe(true);
-      expect(ask("/", { userAgent: ua }), ua).toBe(false);
+      expect(ask("/app", { userAgent: ua }), ua).toBe(false);
     }
-    expect(ask("/", { userAgent: "" })).toBe(false);
-    expect(ask("/", { userAgent: null })).toBe(false);
+    expect(ask("/app", { userAgent: "" })).toBe(false);
+    expect(ask("/app", { userAgent: null })).toBe(false);
+    expect(isCrawler("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0 Safari/537.36")).toBe(true);
   });
 
   it("does not take people for crawlers", () => {

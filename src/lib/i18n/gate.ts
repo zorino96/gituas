@@ -4,7 +4,7 @@
 //
 // The gate is deliberately narrow. It only asks a HUMAN who is NAVIGATING (GET/HEAD for an HTML page) to one of the
 // product's own entrances. It never touches the API, files, webhooks, the MCP endpoints and their pages, the public
-// website (/en /ku /ar) or the legal pages platform reviewers read, and crawlers read the page in the visitor-rule language.
+// website (/en /ku /ar, and its front page) or the legal pages platform reviewers read, and crawlers read the page in the visitor-rule language.
 
 import { safeNext } from "@/lib/safe-next";
 import { isCrawler } from "./bots";
@@ -13,9 +13,13 @@ import { mcpFlowPath, mcpFlowSearch } from "./mcp-default";
 
 export const CHOOSE_PATH = "/choose-language";
 
-/** The entrances that need a language: the welcome page, the sign-in pages, the app, the platform connect pages and the offline page. */
-const GATED_EXACT = new Set(["/", "/login", "/signup", "/forgot", "/offline"]);
-const GATED_PREFIX = ["/app", "/connect"];
+/**
+ * The entrances that need a language: the sign-in pages, the app and the offline page. Not the front page "/" (the public website: it has
+ * its own language links and is what platform reviewers open) and not /connect/* (the page a platform sign-in comes back to, reached only
+ * after a sign-in, and also by AI-app connects that have their own English default).
+ */
+const GATED_EXACT = new Set(["/login", "/signup", "/forgot", "/offline"]);
+const GATED_PREFIX = ["/app"];
 const AUTH_PAGES = new Set(["/login", "/signup", "/forgot"]);
 
 /** Where a request is going, with the trailing slash dropped (except for the root). */
