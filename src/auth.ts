@@ -103,8 +103,34 @@ if (googleEnabled) {
   );
 }
 
+/**
+ * A wrong email or password is normal traffic, so it gets one short line and
+ * no stack trace. Every other error keeps Auth.js's full logging.
+ */
+export function isCredentialsSignin(error: unknown): boolean {
+  const e = error as { type?: unknown; name?: unknown; cause?: { err?: unknown } } | null;
+  const inner = e?.cause?.err as { type?: unknown; name?: unknown } | undefined;
+  return (
+    e?.type === "CredentialsSignin" ||
+    e?.name === "CredentialsSignin" ||
+    inner?.type === "CredentialsSignin" ||
+    inner?.name === "CredentialsSignin"
+  );
+}
+
+export const authLogger = {
+  error(error: Error) {
+    if (isCredentialsSignin(error)) {
+      console.error("[auth] sign-in failed: CredentialsSignin");
+      return;
+    }
+    console.error(error);
+  },
+};
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(db),
+  logger: authLogger,
   providers,
   // JWT sessions: Auth.js only supports email-and-password sign-in with JWT
   // sessions. Accounts and users still live in the database through the adapter.
