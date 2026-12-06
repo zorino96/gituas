@@ -374,6 +374,8 @@ const youtubePrivacy = z.enum(YT_PRIVACY).optional().describe("For youtube: who 
 const youtubeMadeForKids = z.boolean().optional().describe("Required for youtube: whether the video is made for kids. Decide it yourself from what the video is (true only for content made for children); ask the user only if you truly cannot tell.");
 const youtubeAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The YouTube channel to upload to: its id exactly as list_accounts gives it. Needed when several channels are connected.");
 
+const surface = z.enum(["post", "story"]).optional().describe("post (the default) or story. A story is a 24-hour Instagram / Facebook Story (the round-ring story, not a story video and not a news story): it goes to Facebook Pages and Instagram only, takes exactly one picture or video (vertical 9:16 is best; a video up to 60 seconds) and carries no caption. TikTok, YouTube and WhatsApp cannot take stories: the tool refuses, and you tell the user in their language and offer a normal post instead. Choose story only when the user asked for a story; otherwise leave it out.");
+
 const post = chatTool("post_now");
 const facebookAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The Facebook Page to post as: its id exactly as list_accounts gives it. Needed when several Pages are connected.");
 const instagramAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The Instagram account to post as: its id exactly as list_accounts gives it. Needed when several Instagram accounts are connected.");
@@ -402,8 +404,11 @@ export async function chosenAccounts(args: Record<string, unknown>, tenantId: st
 }
 
 const PLATFORM_CODE = { facebook: "FB", instagram: "IG" } as const;
+const isStory = (a: Record<string, unknown>): boolean => a.surface === "story";
 const postArgs = (a: Record<string, unknown>, m: ChatAttachment | undefined): Record<string, unknown> => ({
-  caption: a.caption ?? "",
+  // A story carries no caption: whatever was given is not sent.
+  caption: isStory(a) ? "" : a.caption ?? "",
+  ...(isStory(a) ? { surface: "STORY" } : {}),
   targets: [...new Set(((a.platforms as string[]) ?? []).map((p) => PLATFORM_CODE[p as keyof typeof PLATFORM_CODE]).filter(Boolean))],
   ...(m ? { media: m.id } : {}),
 });
@@ -415,9 +420,10 @@ const SPECS: Spec[] = [
     title: "Publish a post now",
     annotations: SEND,
     description:
-      "Publishes a post right now to the shop's Facebook Page and/or Instagram account, uploads a video to the workspace's YouTube channel, and prepares it for TikTok. platforms: facebook, instagram, tiktok, youtube or a mix. For tiktok nothing is posted by this tool: it returns a personal link that you must give to the user, who completes and posts it on that page. caption: the post text (may be empty only with media). media_id or media_url: a picture or video; Instagram needs one (JPEG for pictures). " +
+      "Publishes a post right now to the shop's Facebook Page and/or Instagram account (or a 24-hour Story there, see surface), uploads a video to the workspace's YouTube channel, and prepares it for TikTok. platforms: facebook, instagram, tiktok, youtube or a mix. For tiktok nothing is posted by this tool: it returns a personal link that you must give to the user, who completes and posts it on that page. caption: the post text (may be empty only with media). media_id or media_url: a picture or video; Instagram needs one (JPEG for pictures). " +
       "youtube needs a video (never a picture) and three answers: youtube_title (at most 100 characters), youtube_privacy (public, unlisted or private) and youtube_made_for_kids (true or false); the caption becomes the description. You decide these yourself from the video you are posting (the user may not be there): set youtube_title, youtube_privacy and youtube_made_for_kids yourself (Gituas fills in none of them) (true only for content made for children); follow the user's wishes when they gave any. While public YouTube uploads are coming soon, every upload stays private whatever was asked, and the result says so. " +
       "facebook_account / instagram_account / youtube_account: optional ids from list_accounts choosing which Page, Instagram account or YouTube channel to post as; required when several are connected (one Page per call). " +
+      "surface: post (default) or story. A story goes to Facebook Pages and Instagram only, takes exactly one picture or video (vertical 9:16 is best, a video up to 60 seconds) and carries no caption (a caption you give is not used); it is public for 24 hours. You decide post or story from the user's request. TikTok, YouTube and WhatsApp cannot take stories: with them the tool refuses and posts nothing, and you tell the user in their language (for example TikTok does not allow apps to post stories) and offer a normal post or video instead. " +
       "It is public at once and cannot be undone through this connector, so the user should confirm the exact caption first. Links, phone numbers and @handles the owner did not write are removed from the caption. Counts against the workspace's daily post limit.",
     scope: "post",
     kind: "post",
@@ -425,6 +431,7 @@ const SPECS: Spec[] = [
     inputSchema: {
       platforms: postPlatforms,
       ...postShape,
+      surface,
       media_id: mediaId,
       media_url: mediaUrl,
       youtube_title: youtubeTitle,
@@ -442,12 +449,12 @@ const SPECS: Spec[] = [
     title: "Schedule a post",
     annotations: WRITE,
     description:
-      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now (TikTok cannot be scheduled yet: scheduling a TikTok post is coming soon to Gituas, so tell the user that; for now the TikTok link page shows their time and they post it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. facebook_account / instagram_account work as in post_now. YouTube cannot be scheduled through this connector: use post_now for a YouTube upload, or the user schedules it in the Gituas app. " +
+      "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now, including surface: story (a 24-hour Story on Facebook and Instagram only, one picture or video, no caption; TikTok and YouTube cannot take stories, so the tool refuses and you offer a normal post instead) (TikTok cannot be scheduled yet: scheduling a TikTok post is coming soon to Gituas, so tell the user that; for now the TikTok link page shows their time and they post it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. facebook_account / instagram_account work as in post_now. YouTube cannot be scheduled through this connector: use post_now for a YouTube upload, or the user schedules it in the Gituas app. " +
       "The user should confirm the caption and the time first; the post can be cancelled in the Gituas app. Counts against the workspace's daily post limit.",
     scope: "post",
     kind: "post",
     chat: chatTool("schedule_post"),
-    inputSchema: { platforms, ...postShape, when: z.string().trim().min(10).max(40).describe("ISO 8601 time, for example 2026-12-05T18:00"), media_id: mediaId, media_url: mediaUrl, facebook_account: facebookAccount, instagram_account: instagramAccount, request_id: requestId },
+    inputSchema: { platforms, ...postShape, surface, when: z.string().trim().min(10).max(40).describe("ISO 8601 time, for example 2026-12-05T18:00"), media_id: mediaId, media_url: mediaUrl, facebook_account: facebookAccount, instagram_account: instagramAccount, request_id: requestId },
     toChat: (a, m) => ({ ...postArgs(a, m), when: a.when }),
   },
   {
@@ -496,6 +503,17 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     return noAccountText({ tenantId: auth.tenantId, userId: auth.userId }, not?.[1]);
   };
 
+  // A Story (Facebook and Instagram only) is refused up front when it cannot be one: never turned into a normal post, never a platform dropped silently.
+  const story = spec.kind === "post" && isStory(args);
+  if (story) {
+    const platformList = Array.isArray(args.platforms) ? (args.platforms as string[]) : [];
+    if (platformList.includes("tiktok")) return refuse(w.refuse.storyNoTiktok);
+    if (platformList.includes("youtube") || ["youtube_title", "youtube_privacy", "youtube_made_for_kids", "youtube_account"].some((k) => args[k] !== undefined)) return refuse(w.refuse.storyNoYoutube);
+    const given = [args.media_id, args.media_url].filter((x) => typeof x === "string" && x.trim());
+    if (given.length > 1) return refuse(w.refuse.storyOneMedia);
+    if (given.length === 0) return refuse(w.refuse.storyNeedsMedia);
+  }
+
   let whenIso: string | undefined;
   if (spec.name === "schedule_post") {
     const when = whenToBaghdad(args.when);
@@ -505,6 +523,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   }
   const media = await resolveMedia(args, c);
   if (!media.ok) return refuse(media.sentence);
+  if (story && !media.att) return refuse(w.refuse.storyNeedsMedia);
+  const storyCaptionDropped = story && typeof args.caption === "string" && args.caption.trim() !== "";
 
   // YouTube is split off too: it is uploaded through the merchant Publish path, after the Facebook / Instagram part, as the same one action.
   let youtube: YouTubePrep | null = null;
@@ -550,6 +570,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     }
     const clean = stripped ? spec.chat.schema.safeParse(data) : parsed;
     if (!clean.success) return refuse("Nothing was left of the text after links, phone numbers and @handles were removed. Write it without them.");
+    // Safety net: if the chat tool's schema ever drops the story setting, the post must not go out as a normal one.
+    if (story && (clean.data as { surface?: unknown }).surface !== "STORY") return refuse(w.refuse.storyNotApplied);
 
     const ctx: ToolCtx = {
       tenantId: auth.tenantId,
@@ -624,14 +646,15 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const left = await leftToday(auth.tenantId);
   // A Free workspace with 5 or fewer of the month's actions left hears it now, with the pay link; unlimited plans never do.
   const warn = monthWarning(auth.tenantId, slots.used);
-  const body = { ok: true, tool: spec.name, ...(Array.isArray(posts) ? { posts } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
+  const body = { ok: true, tool: spec.name, ...(story ? { surface: "story" } : {}), ...(Array.isArray(posts) ? { posts } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
   const warnNote = warn ? `\n${warn.sentence}` : "";
+  const storyNote = story ? `\nThis is a Story: it is public for 24 hours and has no caption${storyCaptionDropped ? " (the caption you gave was not used)" : ""}. Do not call it a post.` : "";
   const note = stripped ? "\nLinks, phone numbers or @handles in your text were removed because only the owner may add them." : "";
   // Facebook / Instagram are posted; the TikTok part, if asked for, is a link for the person.
   const made = tiktok ? await tiktokLink(c, tiktok) : null;
   const processingNote = Array.isArray(posts) && posts.some((x) => (x as { pending?: boolean })?.pending) ? "\nA post marked pending is still processing and is not live yet; it finishes by itself, do not post it again." : "";
   const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
-  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${processingNote}${warnNote}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
+  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${storyNote}${processingNote}${warnNote}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
 }
 
 function toolFor(spec: Spec): McpToolDef {

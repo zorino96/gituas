@@ -82,7 +82,7 @@ vi.mock("@/lib/chat/tools/writes", async () => {
     card: vi.fn(async () => ({ title: name, lines: [] })),
     execute: vi.fn(async () => ({ ok: true, text: "Done." })),
   });
-  const post = z.object({ caption: z.string().trim().max(2000).default(""), targets: z.array(z.enum(["FB", "IG"])).min(1).max(2), media: z.string().regex(/^a\d{1,2}$/).optional(), product: z.string().optional() });
+  const post = z.object({ caption: z.string().trim().max(2000).default(""), targets: z.array(z.enum(["FB", "IG"])).min(1).max(2), media: z.string().regex(/^a\d{1,2}$/).optional(), product: z.string().optional(), surface: z.enum(["FEED", "STORY"]).optional() });
   return {
     WRITE_TOOLS: [
       fake("post_now", post, ["caption"], "publish", "public"),
@@ -882,5 +882,157 @@ describe("YouTube", () => {
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/quota exceeded/);
     expect(count("t1", POSTS_METRIC)).toBe(0);
+  });
+});
+
+describe("stories (surface: story)", () => {
+  const jpg = { id: "med1", tenantId: "t1", url: "https://media.gituas.com/merchant/t1/mcp/a.jpg", pathname: "merchant/t1/mcp/a.jpg", kind: "image" };
+  const mp4 = { id: "med2", tenantId: "t1", url: "https://media.gituas.com/merchant/t1/mcp/v.mp4", pathname: "merchant/t1/mcp/v.mp4", kind: "video" };
+  const ownUrl = "https://media.gituas.com/merchant/t1/mcp/a.jpg";
+  const nothingPosted = () => {
+    for (const n of ["post_now", "schedule_post"]) {
+      expect(chat(n).card).not.toHaveBeenCalled();
+      expect(chat(n).execute).not.toHaveBeenCalled();
+    }
+    expect(count("t1", POSTS_METRIC)).toBe(0);
+    expect(h.links).toHaveLength(0);
+  };
+  beforeEach(() => {
+    h.media.push(jpg, mp4);
+  });
+
+  it("both tools offer surface (post or story), and the description says Facebook and Instagram only, one file, no caption", () => {
+    for (const n of ["post_now", "schedule_post"]) {
+      expect(tool(n).inputSchema.surface).toBeDefined();
+      expect(tool(n).description).toMatch(/story/i);
+    }
+    expect(tool("post_now").description).toMatch(/Facebook Pages and Instagram only/);
+    expect(tool("post_now").description).toMatch(/exactly one picture or video/);
+    expect(tool("post_now").description).toMatch(/no caption/);
+    expect(tool("post_now").description).toMatch(/TikTok, YouTube and WhatsApp cannot take stories/);
+    expect(JSON.stringify(tool("post_now").inputSchema.surface.safeParse("story"))).toContain('"success":true');
+    expect(tool("post_now").inputSchema.surface.safeParse("reel").success).toBe(false);
+  });
+
+  it("a story to Facebook and Instagram reaches the chat tool as STORY with the one file, no caption, and is counted as a post", async () => {
+    chat("post_now").execute.mockResolvedValue({ ok: true, text: "Posted as a story.\nFacebook (Shop One): ok\nInstagram (shop): ok", data: { posts: [{ platform: "Facebook", account: "Shop One", ok: true }, { platform: "Instagram", account: "shop", ok: true, pending: true }] } });
+    const r = await call("post_now", { platforms: ["facebook", "instagram"], surface: "story", media_id: "med1" });
+    expect(r.isError).toBeUndefined();
+    expect(chat("post_now").card).toHaveBeenCalledTimes(1);
+    const [ctx, args] = chat("post_now").execute.mock.calls[0] as [{ attachments: { id: string; kind: string }[] }, Record<string, unknown>];
+    expect(args).toEqual({ caption: "", targets: ["FB", "IG"], media: "a1", surface: "STORY" });
+    expect(ctx.attachments).toEqual([expect.objectContaining({ id: "a1", kind: "image" })]);
+    // the result format is kept: account names, the pending text, and the surface as data
+    expect(r.text).toContain('"surface":"story"');
+    expect(r.text).toContain('"account":"Shop One"');
+    expect(r.text).toMatch(/Facebook \(Shop One\): ok/);
+    expect(r.text).toMatch(/marked pending is still processing/);
+    expect(r.text).toMatch(/This is a Story/);
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+    expect(h.audit).toHaveLength(1);
+    expect(h.audit[0].data.metadata).toMatchObject({ tool: "post_now", ok: true });
+  });
+
+  it("a story video by media_url works, and a caption given with a story is not sent (and the AI app is told)", async () => {
+    const r = await call("post_now", { platforms: ["instagram"], surface: "story", caption: "Look at this", media_url: ownUrl });
+    expect(r.isError).toBeUndefined();
+    expect(chat("post_now").execute.mock.calls[0][1]).toEqual({ caption: "", targets: ["IG"], media: "a1", surface: "STORY" });
+    expect(r.text).toMatch(/the caption you gave was not used/);
+    expect(JSON.stringify(h.audit)).not.toMatch(/Look at this/);
+  });
+
+  it("a story video goes through as a video attachment", async () => {
+    const r = await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med2" });
+    expect(r.isError).toBeUndefined();
+    const [ctx] = chat("post_now").execute.mock.calls[0] as [{ attachments: { kind: string }[] }];
+    expect(ctx.attachments[0].kind).toBe("video");
+  });
+
+  it("schedule_post takes a story too: the Baghdad time and STORY reach the chat tool", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-12-02T10:00:00Z"));
+    try {
+      const r = await call("schedule_post", { platforms: ["facebook", "instagram"], surface: "story", media_id: "med1", when: "2026-12-05T18:00" });
+      expect(r.isError).toBeUndefined();
+      expect(chat("schedule_post").execute.mock.calls[0][1]).toEqual({ caption: "", targets: ["FB", "IG"], media: "a1", surface: "STORY", when: "2026-12-05T18:00" });
+      expect(count("t1", POSTS_METRIC)).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a story for TikTok is refused with the sentence for the user, makes no link and posts nothing, alone or mixed", async () => {
+    for (const platforms of [["tiktok"], ["facebook", "tiktok"], ["instagram", "tiktok"]]) {
+      const r = await call("post_now", { platforms, surface: "story", media_id: "med1" });
+      expect(r.isError).toBe(true);
+      expect(r.text).toMatch(/TikTok does not allow apps to post stories/);
+      expect(r.text).toMatch(/Tell the user in their language/);
+      expect(r.text).toMatch(/as a normal video instead/);
+      expect(r.text).toMatch(/Nothing was posted/);
+    }
+    const s = await call("schedule_post", { platforms: ["facebook", "tiktok"], surface: "story", media_id: "med1", when: "2026-12-05T18:00" });
+    expect(s.isError).toBe(true);
+    expect(s.text).toMatch(/TikTok does not allow apps to post stories/);
+    nothingPosted();
+    expect(h.audit).toHaveLength(0);
+  });
+
+  it("a story for YouTube is refused too, also when only the youtube arguments are there", async () => {
+    const a = await call("post_now", { platforms: ["youtube"], surface: "story", media_id: "med2", youtube_title: "t", youtube_privacy: "public", youtube_made_for_kids: false });
+    expect(a.isError).toBe(true);
+    expect(a.text).toMatch(/YouTube does not allow apps to post stories/);
+    const b = await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med2", youtube_title: "t" });
+    expect(b.isError).toBe(true);
+    expect(b.text).toMatch(/YouTube does not allow apps to post stories/);
+    nothingPosted();
+  });
+
+  it("a story with two media (media_id and media_url) is refused, and one without media is refused", async () => {
+    const two = await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med1", media_url: ownUrl });
+    expect(two.isError).toBe(true);
+    expect(two.text).toMatch(/exactly one picture or video: give media_id or media_url, not both/);
+    const none = await call("post_now", { platforms: ["facebook"], surface: "story", caption: "x" });
+    expect(none.isError).toBe(true);
+    expect(none.text).toMatch(/needs exactly one picture or video/);
+    nothingPosted();
+  });
+
+  it("another workspace's media is still refused for a story", async () => {
+    h.media.push({ ...jpg, id: "med9", tenantId: "t2" });
+    const r = await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med9" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/not found/);
+    nothingPosted();
+  });
+
+  it("if the chat tool's schema ever drops the story setting, nothing is posted (it must never become a normal post)", async () => {
+    const t = chat("post_now") as unknown as { schema: { shape: Record<string, unknown>; omit: (m: Record<string, true>) => unknown } };
+    const original = t.schema;
+    t.schema = original.omit({ surface: true }) as typeof original;
+    try {
+      const r = await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med1" });
+      expect(r.isError).toBe(true);
+      expect(r.text).toMatch(/did not reach the posting step/);
+      nothingPosted();
+    } finally {
+      t.schema = original;
+    }
+  });
+
+  it("without surface, or with surface post, nothing changes: no surface reaches the chat tool, the caption is kept", async () => {
+    await call("post_now", POST);
+    await call("post_now", { ...POST, surface: "post" });
+    for (const i of [0, 1]) expect(chat("post_now").execute.mock.calls[i][1]).toEqual({ caption: "New shoes today", targets: ["FB"] });
+    const r = await call("post_now", POST);
+    expect(r.text).not.toMatch(/surface|Story/);
+    expect(count("t1", POSTS_METRIC)).toBe(3);
+  });
+
+  it("a story still needs the post scope and counts against the day's limit", async () => {
+    expect((await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med1" }, auth({ scopes: ["read"] }))).isError).toBe(true);
+    setCount("t1", POSTS_METRIC, 15);
+    const r = await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med1" });
+    expect(r.isError).toBe(true);
+    expect(chat("post_now").execute).not.toHaveBeenCalled();
   });
 });

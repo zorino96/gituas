@@ -70,6 +70,12 @@ export const mcpEn: typeof mcpCkb = {
     tiktokNoMedia: "TikTok needs a picture or a video. Ask for an upload link and pass its media id.",
     tiktokJpeg: "TikTok picture posts need a JPEG picture. Ask for an upload link for a JPG file, or use a video.",
     tiktokLong: (max: number) => `The TikTok caption is too long. The limit is ${max} characters.`,
+    // A Story (the 24-hour round-ring one) is Facebook and Instagram only. Each sentence is for the AI app: it tells the user in the user's own language and offers a normal post.
+    storyNoTiktok: "TikTok does not allow apps to post stories. Nothing was posted. Tell the user in their language: TikTok does not allow apps to post stories; post it as a normal video instead? Then wait for their answer.",
+    storyNoYoutube: "YouTube does not allow apps to post stories. Nothing was posted. Tell the user in their language: YouTube does not allow apps to post stories; post it as a normal video instead? Then wait for their answer.",
+    storyNeedsMedia: "A story needs exactly one picture or video. Ask for an upload link and pass its media id. Nothing was posted.",
+    storyOneMedia: "A story takes exactly one picture or video: give media_id or media_url, not both. Nothing was posted.",
+    storyNotApplied: "The story setting did not reach the posting step, so nothing was posted (it would have gone out as a normal post). Tell the user and try again later.",
   },
 
   // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.
