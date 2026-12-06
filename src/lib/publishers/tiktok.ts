@@ -13,6 +13,7 @@
 //  "URL properties". The video origin comes from publish-core.ts, and the
 //  verified prefix in the TikTok portal must cover that origin.
 
+import { tiktokTagged } from "@/lib/publishers/tiktok-errors";
 import { db } from "@/lib/db";
 import { accountWhere } from "@/lib/oauth/account-scope";
 import { vaultDecrypt } from "@/lib/vault";
@@ -64,7 +65,7 @@ async function queryCreatorInfo(token: string): Promise<CreatorInfo | { error: s
   });
   const j = await r.json();
   if (!r.ok || j?.error?.code !== "ok") {
-    return { error: `creator_info ${r.status}: ${JSON.stringify(j?.error ?? j).slice(0, 200)}` };
+    return { error: tiktokTagged(j?.error?.code, r.status) };
   }
   return j.data as CreatorInfo;
 }
@@ -108,7 +109,7 @@ export async function fetchTikTokPostStatus(
   });
   const j = await r.json();
   if (!r.ok || j?.error?.code !== "ok") {
-    return { error: `status/fetch ${r.status}: ${JSON.stringify(j?.error ?? j).slice(0, 200)}` };
+    return { error: tiktokTagged(j?.error?.code, r.status) };
   }
   const ids: unknown = j?.data?.publicaly_available_post_id ?? j?.data?.publicly_available_post_id;
   return {
@@ -152,28 +153,8 @@ export interface TikTokPostOptions {
  *  provoke; anything else falls through with the code intact so we are never
  *  hiding a failure we did not anticipate. */
 function explainInitError(status: number, err: unknown): string {
-  const code = (err as { code?: string } | null | undefined)?.code ?? "";
-  switch (code) {
-    case "unaudited_client_can_only_post_to_private_accounts":
-      return 'While the Direct Post audit is pending, TikTok only accepts posts set to "Only me". Choose that, or wait for the audit to pass.';
-    case "spam_risk_too_many_posts":
-      return "TikTok says this account has posted too many times today. Try again tomorrow.";
-    case "spam_risk_user_banned_from_posting":
-      return "TikTok has blocked this account from posting.";
-    case "reached_active_user_cap":
-      return "This app has reached the number of creators TikTok allows it to publish for today.";
-    case "url_ownership_unverified":
-      return "TikTok will not pull the video: the domain hosting it is not verified in the developer portal.";
-    case "privacy_level_option_mismatch":
-      return "That visibility option is not one this account may use — reopen the post screen to refresh the list.";
-    case "access_token_invalid":
-    case "scope_not_authorized":
-      return "TikTok rejected the stored token — reconnect the account on Integrations.";
-    default:
-      return code
-        ? `TikTok refused the post (${code}). See developers.tiktok.com/doc/content-sharing-guidelines.`
-        : `TikTok refused the post (HTTP ${status}).`;
-  }
+  const code = (err as { code?: string } | null | undefined)?.code;
+  return tiktokTagged(code, status);
 }
 
 export async function publishToTikTok(
