@@ -6,7 +6,8 @@
 //          merchant sent from the WhatsApp Business app pauses that thread.
 //
 // Configure in the Gituas Chat app → WhatsApp → Configuration, field `messages`
-// (and `smb_message_echoes` for numbers that stay on the WhatsApp Business app).
+// (and `smb_message_echoes` for numbers that stay on the WhatsApp Business app). Template changes (G-26) come on the fields
+// `message_template_status_update`, `message_template_quality_update` and `template_category_update`.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { after, NextResponse } from "next/server";
@@ -20,6 +21,7 @@ import { transcribeVoiceNote } from "@/lib/shop/voice-note";
 import { WA_VERIFY_TOKEN } from "@/lib/whatsapp/cloud";
 import { applyIdentityChange, resolveThreadKey } from "@/lib/whatsapp/identity";
 import { storeWaMedia } from "@/lib/whatsapp/media";
+import { recordTemplateEvent } from "@/lib/whatsapp/template-events";
 import { parseWaPayload, type WaEvent } from "@/lib/whatsapp/webhook";
 
 export const runtime = "nodejs";
@@ -88,7 +90,15 @@ export async function POST(req: Request) {
   }
 
   const stores = new Map<string, { id: string; tenantId: string } | null>();
+  const wabas = new Map<string, string | null>();
   for (const ev of parseWaPayload(body)) {
+    if (ev.kind === "template") {
+      // A template changed (status, quality, category): it belongs to the account, not to a phone number.
+      if (!wabas.has(ev.wabaId)) wabas.set(ev.wabaId, (await db.store.findFirst({ where: { waBusinessId: ev.wabaId }, select: { tenantId: true } }))?.tenantId ?? null);
+      const tenantId = wabas.get(ev.wabaId);
+      if (tenantId) await recordTemplateEvent(tenantId, ev).catch((e) => console.error("[whatsapp] template event failed:", e instanceof Error ? e.message : "unknown error"));
+      continue;
+    }
     if (!stores.has(ev.phoneNumberId)) {
       stores.set(ev.phoneNumberId, await db.store.findFirst({ where: { waPhoneNumberId: ev.phoneNumberId }, select: { id: true, tenantId: true } }));
     }

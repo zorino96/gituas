@@ -10,7 +10,15 @@ export interface WaTemplateComponent {
   type?: string;
   format?: string;
   text?: string;
-  buttons?: { type?: string; url?: string; text?: string }[];
+  buttons?: { type?: string; url?: string; text?: string; phone_number?: string; example?: string[] }[];
+  /** The sample values Meta keeps with the template (read back by the edit form, G-26). */
+  example?: {
+    header_text?: string[];
+    header_text_named_params?: { param_name?: string; example?: string }[];
+    header_handle?: string[];
+    body_text?: string[][];
+    body_text_named_params?: { param_name?: string; example?: string }[];
+  };
 }
 
 export type UnsupportedWhy = "header_media" | "header_variable" | "button_value" | "component" | "variables";

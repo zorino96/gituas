@@ -9,6 +9,7 @@ import { claimLaunchPromo } from "@/lib/billing/promo";
 import { dict, getLang } from "@/lib/i18n";
 import { waMediaCopy, waMediaError } from "@/lib/i18n/wa-media";
 import { waTemplateCopy, waTemplateError } from "@/lib/i18n/wa-template";
+import { waRichCopy, waRichError } from "@/lib/i18n/wa-template-rich";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { can } from "@/lib/newsroom/roles";
 import { accountFor, type StoreAccount } from "@/lib/shop/meta-client";
@@ -34,6 +35,8 @@ import { cleanWaButtons, MAX_WA_BUTTON_BODY, replyButtonsBody, type WaButtonInpu
 import { isBsuid } from "@/lib/whatsapp/ids";
 import { sendWaMedia } from "@/lib/whatsapp/media-send";
 import { sendWaTemplateMessage } from "@/lib/whatsapp/template-send";
+import { cleanRichInput } from "@/lib/whatsapp/template-create-rules";
+import { createRichTemplate, deleteWaTemplate, editRichTemplate } from "@/lib/whatsapp/template-manage";
 import { sendShopLocation, setShopPin } from "@/lib/whatsapp/shop-location-send";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { currentWorkspace } from "../data";
@@ -375,6 +378,38 @@ export async function createWhatsAppTemplateAction(input: { name: string; langua
   const r = await createTemplate(c.wabaId, c.acc.token, { name, language: input.language, category: input.category as TemplateCategory, body });
   if (!r.ok) return { ok: false, error: e.failed(r.error) };
   await audit(ws.id, "app.whatsapp_template_create", `Submitted the WhatsApp template ${name}.`, { name, language: input.language, category: input.category });
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
+/** A full template (G-26): header, variables with examples, footer, buttons. Sent to Meta for review; nothing goes to any buyer. */
+export async function createRichWhatsAppTemplateAction(input: { name: string; language: string; category: string; form: unknown }): Promise<Result> {
+  const s = await session("configure");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const r = await createRichTemplate({ tenantId: ws.id, name: String(input.name ?? ""), language: String(input.language ?? ""), category: String(input.category ?? ""), input: cleanRichInput(input.form) });
+  if (!r.ok) return { ok: false, error: waRichError(r, waRichCopy(await getLang()), t.wa.errors) };
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
+/** Change a template and send it for review again (APPROVED once a day, REJECTED or PAUSED as often as needed). */
+export async function editWhatsAppTemplateAction(templateId: string, form: unknown): Promise<Result> {
+  const s = await session("configure");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const r = await editRichTemplate({ tenantId: ws.id, templateId: String(templateId ?? ""), input: cleanRichInput(form) });
+  if (!r.ok) return { ok: false, error: waRichError(r, waRichCopy(await getLang()), t.wa.errors) };
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
+export async function deleteWhatsAppTemplateAction(templateId: string): Promise<Result> {
+  const s = await session("configure");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const r = await deleteWaTemplate({ tenantId: ws.id, templateId: String(templateId ?? "") });
+  if (!r.ok) return { ok: false, error: waRichError(r, waRichCopy(await getLang()), t.wa.errors) };
   revalidatePath(PATH);
   return { ok: true };
 }

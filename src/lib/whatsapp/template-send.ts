@@ -40,7 +40,7 @@ export type WaTemplateSend =
   | { ok: true; id: string | null; rendered: string }
   | { ok: false; reason: WaTemplateReason; expected?: number; why?: string; error?: string };
 
-async function connected(tenantId: string) {
+export async function connected(tenantId: string) {
   const store = await db.store.findFirst({
     where: { tenantId, waPhoneNumberId: { not: null } },
     select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, waBusinessId: true },

@@ -28,7 +28,46 @@ export type WaEvent =
   /** The merchant answered from the WhatsApp Business app on their phone (coexistence). */
   | { kind: "echo"; phoneNumberId: string; to: string }
   /** The buyer changed their phone number or their BSUID: their old thread must follow them. */
-  | { kind: "identity"; phoneNumberId: string; userId: string; previousUserId: string | null; waId: string | null };
+  | { kind: "identity"; phoneNumberId: string; userId: string; previousUserId: string | null; waId: string | null }
+  /**
+   * A message template changed (G-26): its review status (APPROVED, REJECTED, PAUSED, DISABLED...), its quality rating or its category.
+   * These come for the whole WhatsApp Business Account (`wabaId`), not for one phone number.
+   */
+  | {
+      kind: "template";
+      wabaId: string;
+      field: "status" | "quality" | "category";
+      templateId: string | null;
+      name: string;
+      language: string;
+      /** status: the new status (event). quality: the new rating. category: the new category. */
+      value: string | null;
+      /** quality / category: what it was before. */
+      previous: string | null;
+      /** status: Meta's reason (null for "NONE"). */
+      reason: string | null;
+    };
+
+const TEMPLATE_FIELDS: Record<string, "status" | "quality" | "category"> = {
+  message_template_status_update: "status",
+  message_template_quality_update: "quality",
+  template_category_update: "category",
+};
+
+/** One template change from a webhook `value`, or null when it names no template. */
+export function templateEventOf(wabaId: string, field: "status" | "quality" | "category", v: Obj): WaEvent | null {
+  const name = str(v.message_template_name);
+  const language = str(v.message_template_language);
+  if (!name || !language) return null;
+  const idRaw = v.message_template_id;
+  const templateId = typeof idRaw === "number" ? String(idRaw) : str(idRaw);
+  const rejection = obj(v.rejection_info);
+  const reasonRaw = str(v.reason) ?? str(rejection.reason);
+  const reason = reasonRaw && reasonRaw !== "NONE" ? reasonRaw : null;
+  if (field === "status") return { kind: "template", wabaId, field, templateId, name, language, value: str(v.event), previous: null, reason };
+  if (field === "quality") return { kind: "template", wabaId, field, templateId, name, language, value: str(v.new_quality_score), previous: str(v.previous_quality_score), reason: null };
+  return { kind: "template", wabaId, field, templateId, name, language, value: str(v.new_category), previous: str(v.previous_category), reason: null };
+}
 
 /** The buyer media Gituas keeps: a copy is stored because WhatsApp's media ids expire (30 days, and the download link in minutes). */
 export const WA_KEPT_MEDIA = ["image", "video", "document", "sticker"] as const;
@@ -145,6 +184,13 @@ export function parseWaPayload(body: unknown): WaEvent[] {
     for (const change of arr(obj(entry).changes)) {
       const c = obj(change);
       const v = obj(c.value);
+      const tplField = typeof c.field === "string" ? TEMPLATE_FIELDS[c.field] : undefined;
+      if (tplField) {
+        const wabaId = str(obj(entry).id);
+        const ev = wabaId ? templateEventOf(wabaId, tplField, v) : null;
+        if (ev) out.push(ev);
+        continue;
+      }
       const phoneNumberId = str(obj(v.metadata).phone_number_id);
       if (!phoneNumberId) continue;
       if (c.field === "messages") {

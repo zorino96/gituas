@@ -27,7 +27,7 @@ export const WA_VERIFY_TOKEN = "gituas-whatsapp-webhook";
 type Body = Record<string, unknown> & { error?: { code?: number; message?: string } };
 type GraphResult = { ok: true; body: Body } | { ok: false; failure: MetaFailure; error: string };
 
-async function graph(path: string, token: string, init: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<GraphResult> {
+async function graph(path: string, token: string, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown } = {}): Promise<GraphResult> {
   try {
     const res = await fetch(`${BASE}/${path}`, {
       method: init.method ?? "GET",
@@ -166,6 +166,8 @@ export interface WaTemplate {
   sendable: boolean;
   /** Set when not sendable: header_media | header_variable | button_value | component | variables. */
   why?: string;
+  /** The components as Meta keeps them (header, body, footer, buttons with their examples): the edit form (G-26) is filled from these. */
+  components?: WaTemplateComponent[];
 }
 
 export async function listTemplates(wabaId: string, token: string): Promise<{ ok: true; templates: WaTemplate[] } | { ok: false; error: string }> {
@@ -187,6 +189,7 @@ export async function listTemplates(wabaId: string, token: string): Promise<{ ok
         named: shape.named,
         sendable: shape.sendable,
         ...(shape.why ? { why: shape.why } : {}),
+        components: t.components ?? [],
       };
     }),
   };
@@ -203,16 +206,59 @@ export function templateName(raw: string): string | null {
   return /^[a-z0-9_]{1,512}$/.test(n) ? n : null;
 }
 
+export type TemplateWrite = { ok: true; id: string; status: string } | { ok: false; error: string; rate?: boolean };
+
 export async function createTemplate(
   wabaId: string,
   token: string,
-  t: { name: string; language: string; category: TemplateCategory; body: string },
-): Promise<{ ok: true; id: string; status: string } | { ok: false; error: string }> {
+  t: { name: string; language: string; category: TemplateCategory; body?: string; components?: Record<string, unknown>[]; parameterFormat?: "POSITIONAL" | "NAMED" },
+): Promise<TemplateWrite> {
+  // A body-only template goes as it always did; a rich one (G-26) brings its own components and says how its variables are written.
+  const components = t.components ?? [{ type: "BODY", text: t.body ?? "" }];
   const r = await graph(`${wabaId}/message_templates`, token, {
     method: "POST",
-    body: { name: t.name, language: t.language, category: t.category, components: [{ type: "BODY", text: t.body }] },
+    body: { name: t.name, language: t.language, category: t.category, ...(t.parameterFormat === "NAMED" ? { parameter_format: "NAMED" } : {}), components },
   });
-  if (!r.ok) return { ok: false, error: r.error };
+  if (!r.ok) return { ok: false, error: r.error, rate: r.failure === "rate" };
   const b = r.body as { id?: string; status?: string };
   return { ok: true, id: b.id ?? "", status: b.status ?? "PENDING" };
+}
+
+/** Replace all the components of an existing template (Meta: only APPROVED, REJECTED or PAUSED ones; the category of an approved one cannot change). */
+export async function editTemplate(templateId: string, token: string, components: Record<string, unknown>[]): Promise<{ ok: true } | { ok: false; error: string }> {
+  const r = await graph(templateId, token, { method: "POST", body: { components } });
+  return r.ok ? { ok: true } : { ok: false, error: r.error };
+}
+
+/** Delete one template (by id, in one language) or, with no id, every language of that name. An approved name cannot be re-used for 30 days. */
+export async function deleteTemplate(wabaId: string, token: string, name: string, hsmId?: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const q = new URLSearchParams({ name, ...(hsmId ? { hsm_id: hsmId } : {}) });
+  const r = await graph(`${wabaId}/message_templates?${q}`, token, { method: "DELETE" });
+  return r.ok ? { ok: true } : { ok: false, error: r.error };
+}
+
+/**
+ * The sample file for a picture, video or file header: Meta's Resumable Upload API gives a handle that goes into the template's
+ * `example.header_handle`. Step 1 opens an upload session on the app, step 2 sends the bytes. Verify live with a real token.
+ * Docs: https://developers.facebook.com/docs/graph-api/guides/upload
+ */
+export async function uploadTemplateSample(token: string, file: { bytes: ArrayBuffer | Uint8Array; mime: string; name: string }): Promise<{ ok: true; handle: string } | { ok: false; error: string }> {
+  try {
+    const size = file.bytes.byteLength;
+    const open = await graph(`${WA_APP_ID}/uploads?${new URLSearchParams({ file_length: String(size), file_type: file.mime, file_name: file.name })}`, token, { method: "POST" });
+    if (!open.ok) return { ok: false, error: open.error };
+    const sessionId = String((open.body as { id?: string }).id ?? "");
+    if (!sessionId) return { ok: false, error: "no upload session" };
+    const res = await fetch(`${BASE}/${sessionId}`, {
+      method: "POST",
+      headers: { Authorization: `OAuth ${token}`, file_offset: "0", "Content-Type": file.mime },
+      body: file.bytes as BodyInit,
+      signal: AbortSignal.timeout(60_000),
+    });
+    const body = (await res.json().catch(() => ({}))) as { h?: string; error?: { message?: string } };
+    if (!res.ok || !body.h) return { ok: false, error: `${res.status} ${body.error?.message ?? "no handle"}`.slice(0, 300) };
+    return { ok: true, handle: body.h };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "upload failed" };
+  }
 }

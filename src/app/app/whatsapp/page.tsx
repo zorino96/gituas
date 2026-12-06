@@ -5,6 +5,7 @@ import { accountFor } from "@/lib/shop/meta-client";
 import { listTemplates, WA_APP_ID, WA_CONFIG_ID, WA_GRAPH, type WaTemplate } from "@/lib/whatsapp/cloud";
 import { inboxMedia } from "@/lib/whatsapp/media";
 import { adOfThread } from "@/lib/whatsapp/referral";
+import { templateNews, type TemplateNews } from "@/lib/whatsapp/template-events";
 import { mediaToken } from "@/lib/whatsapp/webhook";
 import { currentWorkspace, requireWorkspace } from "../data";
 import { WhatsAppClient, type WaChat, type WaLine } from "./whatsapp-client";
@@ -33,6 +34,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
 
   let chats: WaChat[] = [];
   let templates: WaTemplate[] | null = [];
+  let news: Record<string, TemplateNews> = {};
   let verifiedName = "";
   if (store) {
     const since = new Date(Date.now() - SINCE_DAYS * DAY);
@@ -92,6 +94,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
     if (acc && store.waBusinessId) {
       const r = await listTemplates(store.waBusinessId, acc.token);
       templates = r.ok ? r.templates : null;
+      news = await templateNews(ws.id).catch(() => ({}));
     } else {
       templates = null;
     }
@@ -113,6 +116,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         sdk={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
         chats={chats}
         templates={templates}
+        templateNews={news}
         workspaceId={ws.id}
         shopPin={store && store.shopLat != null && store.shopLng != null ? { lat: store.shopLat, lng: store.shopLng, place: store.shopPlace ?? null } : null}
       />

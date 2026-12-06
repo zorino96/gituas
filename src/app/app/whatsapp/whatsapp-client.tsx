@@ -10,12 +10,17 @@ import type { WaThreadAd } from "@/lib/whatsapp/referral";
 import { waMediaCopy } from "@/lib/i18n/wa-media";
 import { waTemplateCopy } from "@/lib/i18n/wa-template";
 import { renderTemplate } from "@/lib/whatsapp/template-rules";
+import { inputFromComponents, richEditable } from "@/lib/whatsapp/template-create-rules";
+import { waRichCopy } from "@/lib/i18n/wa-template-rich";
+import type { TemplateNews } from "@/lib/whatsapp/template-events";
 import { ago } from "../format";
+import { TemplateBuilder } from "./template-builder";
 import { WaMediaBar, type WaAttachment } from "./media-bar";
 import {
   connectWhatsAppAction,
   connectWhatsAppTokenAction,
   createWhatsAppTemplateAction,
+  deleteWhatsAppTemplateAction,
   disconnectWhatsAppAction,
   requestContactInfoAction,
   saveShopLocationAction,
@@ -456,8 +461,11 @@ function Chat({ chat, onBack, hasPin, workspaceId }: { chat: WaChat; onBack: () 
   );
 }
 
-function Templates({ templates, canConfigure }: { templates: WaTemplate[] | null; canConfigure: boolean }) {
+function Templates({ templates, canConfigure, news, workspaceId }: { templates: WaTemplate[] | null; canConfigure: boolean; news: Record<string, TemplateNews>; workspaceId: string }) {
   const t = useT().wa;
+  const rc = waRichCopy(useLang());
+  const [editing, setEditing] = useState<WaTemplate | null>(null);
+  const [rowNote, setRowNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [form, setForm] = useState({ name: "", language: "ar", category: "UTILITY", body: "" });
   const [send, setSend] = useState({ to: "", pick: "" });
   const [values, setValues] = useState<string[]>([]);
@@ -494,11 +502,52 @@ function Templates({ templates, canConfigure }: { templates: WaTemplate[] | null
                 </p>{" "}
                 <span className={`gm-badge ${x.status === "APPROVED" ? "" : x.status === "REJECTED" ? "warn" : "ghost"}`}>{t.status[x.status] ?? x.status}</span>
                 <small style={{ display: "block" }} dir="auto">{x.body}</small>
+                {(() => {
+                  // What Meta reported by webhook (G-26): why it was rejected, its quality, a category change.
+                  const n = news[`${x.name}|${x.language.replace(/-/g, "_").toLowerCase()}`];
+                  const why = x.status === "REJECTED" && n?.status?.reason ? n.status.reason : null;
+                  return (
+                    <>
+                      {why ? <small className="gm-err" style={{ display: "block" }} dir="auto">{rc.rejectedWhy(why)}</small> : null}
+                      {n?.quality ? <small style={{ display: "block" }} dir="auto">{rc.qualityLabel}: {rc.quality[n.quality.value] ?? n.quality.value}</small> : null}
+                      {n?.category?.previous ? <small style={{ display: "block" }} dir="auto">{rc.categoryMoved(n.category.previous, n.category.value)}</small> : null}
+                    </>
+                  );
+                })()}
+                {canConfigure && (
+                  <div className="gm-row" style={{ gap: 8, marginTop: 6, flexWrap: "wrap" }}>
+                    {["APPROVED", "REJECTED", "PAUSED"].includes(x.status) && richEditable(x.components, x.category) ? (
+                      <button type="button" className="gm-btn quiet small" disabled={pending} onClick={() => { setRowNote(null); setEditing(x); }}>
+                        {rc.edit}
+                      </button>
+                    ) : null}
+                    {x.status !== "DISABLED" ? (
+                      <button
+                        type="button"
+                        className="gm-btn quiet small"
+                        disabled={pending}
+                        onClick={() => {
+                          if (window.confirm(rc.removeConfirm(x.name))) run(() => deleteWhatsAppTemplateAction(x.id), rc.removed, setRowNote);
+                        }}
+                      >
+                        {rc.remove}
+                      </button>
+                    ) : null}
+                  </div>
+                )}
               </div>
             </div>
           ))
         )}
       </div>
+
+      <Note r={rowNote} />
+      {canConfigure && editing ? (
+        <>
+          <p className="gm-sec">{rc.edit}</p>
+          <TemplateBuilder key={editing.id} workspaceId={workspaceId} edit={{ id: editing.id, name: editing.name, input: inputFromComponents(editing.components) }} onDone={() => setEditing(null)} />
+        </>
+      ) : null}
 
       <p className="gm-sec">{t.sendTplSec}</p>
       <div className="gm-card">
@@ -604,6 +653,9 @@ function Templates({ templates, canConfigure }: { templates: WaTemplate[] | null
             </button>
             <Note r={note} />
           </div>
+
+          <p className="gm-sec">{rc.richSec}</p>
+          <TemplateBuilder workspaceId={workspaceId} />
         </>
       )}
     </>
@@ -616,6 +668,7 @@ export function WhatsAppClient({
   sdk,
   chats,
   templates,
+  templateNews = {},
   shopPin,
   workspaceId,
 }: {
@@ -624,6 +677,8 @@ export function WhatsAppClient({
   sdk: { appId: string; configId: string; version: string } | null;
   chats: WaChat[];
   templates: WaTemplate[] | null;
+  /** The newest webhook news per template (rejection reason, quality, category change). */
+  templateNews?: Record<string, TemplateNews>;
   shopPin: ShopPinView | null;
   workspaceId: string;
 }) {
@@ -700,7 +755,7 @@ export function WhatsAppClient({
               })}
             </div>
           )}
-          <Templates templates={templates} canConfigure={canConfigure} />
+          <Templates templates={templates} canConfigure={canConfigure} news={templateNews} workspaceId={workspaceId} />
         </>
       )}
     </div>
