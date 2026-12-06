@@ -1782,6 +1782,13 @@ export const en: Dict = {
       tooFar: "The time must be within 60 days.",
       badTime: "The time isn't valid.",
       cantCancel: "This post can't be canceled right now.",
+      // Stories (src/lib/merchant/story.ts): Facebook and Instagram only.
+      storyNoTiktok: "TikTok does not allow apps to post stories; post it as a normal video instead?",
+      storyNoYoutube: "YouTube does not allow apps to post stories; post it as a normal video instead?",
+      storyNoWhatsapp: "WhatsApp status can't be posted from this app; stories are for Facebook and Instagram only.",
+      storyNeedsMedia: "A story needs one photo or one video.",
+      storyOneMedia: "A story takes exactly one photo or one video.",
+      storyNoNews: "A news card is posted as a normal post, not as a story.",
     },
     automation: {
       storeNotFound: "Account not found.",

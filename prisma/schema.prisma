@@ -1390,6 +1390,8 @@ model ScheduledPost {
   createdById String
   /// The composer's PublishInput, as JSON.
   input       Json
+  /// FEED (default) or STORY: a 24-hour Facebook / Instagram Story. Also kept inside `input`; this column is the one the cron trusts first.
+  surface     String         @default("FEED")
   runAt       DateTime
   status      ScheduleStatus @default(PENDING)
   /// The PublishOutcome[] after running.

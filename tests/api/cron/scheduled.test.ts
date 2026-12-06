@@ -7,6 +7,8 @@ const m = vi.hoisted(() => ({
   chat: vi.fn(),
   updateMany: vi.fn(),
   findMany: vi.fn(),
+  update: vi.fn(),
+  publish: vi.fn(),
 }));
 
 vi.mock("@/lib/cron-auth", () => ({ cronAuthorized: () => true }));
@@ -14,12 +16,13 @@ vi.mock("@/lib/advideo/auto", () => ({ tickAdVideos: m.videos }));
 vi.mock("@/lib/publishers/instagram-finish", () => ({ finishPendingInstagram: m.ig }));
 vi.mock("@/lib/studio/jobs", () => ({ pollStudio: m.studio }));
 vi.mock("@/lib/chat/jobs", () => ({ settleChatJobs: m.chat }));
-vi.mock("@/lib/merchant/publish-core", () => ({ publishForWorkspace: vi.fn() }));
+vi.mock("@/lib/merchant/publish-core", () => ({ publishForWorkspace: m.publish }));
 vi.mock("@/lib/db", () => ({
-  db: { scheduledPost: { updateMany: m.updateMany, findMany: m.findMany, update: vi.fn() }, tenant: { findUnique: vi.fn() } },
+  db: { scheduledPost: { updateMany: m.updateMany, findMany: m.findMany, update: m.update }, tenant: { findUnique: vi.fn(async () => ({ id: "t1", kind: "MERCHANT" })) } },
 }));
 
 import { GET } from "@/app/api/cron/scheduled/route";
+import { ckb } from "@/lib/i18n/ckb";
 
 describe("cron/scheduled", () => {
   beforeEach(() => {
@@ -51,5 +54,43 @@ describe("cron/scheduled", () => {
     expect(body.instagram.published).toBe(2);
     expect(body.studio).toEqual({ checked: 0 });
     expect(m.updateMany).toHaveBeenCalled();
+  });
+
+  describe("stories", () => {
+    const media = { url: "https://media.gituas.com/merchant/t1/a.jpg", pathname: "merchant/t1/a.jpg", type: "IMAGE" };
+    const due = (input: unknown, surface?: string) => {
+      m.findMany.mockResolvedValue([{ id: "s1", tenantId: "t1", input, surface }]);
+      m.updateMany.mockResolvedValue({ count: 1 });
+      m.update.mockClear();
+      m.publish.mockReset();
+      m.publish.mockResolvedValue([{ target: "FB", ok: true }]);
+    };
+    const saved = () => (m.update.mock.calls[0][0] as { data: { status: string; lastError: string | null } }).data;
+
+    it("a due row whose column says STORY reaches publishForWorkspace as a story", async () => {
+      due({ caption: "", targets: ["FB", "IG"], media }, "STORY");
+      await GET(new Request("http://x/api/cron/scheduled"));
+      expect(m.publish.mock.calls[0][1]).toMatchObject({ targets: ["FB", "IG"], surface: "STORY" });
+      expect(saved().status).toBe("DONE");
+    });
+
+    it("a row that holds the surface only in its input is still a story", async () => {
+      due({ caption: "", targets: ["FB"], media, surface: "STORY" }, "FEED");
+      await GET(new Request("http://x/api/cron/scheduled"));
+      expect(m.publish.mock.calls[0][1]).toMatchObject({ surface: "STORY" });
+    });
+
+    it("an older row without a surface is published as before", async () => {
+      due({ caption: "hi", targets: ["FB"], media });
+      await GET(new Request("http://x/api/cron/scheduled"));
+      expect(m.publish.mock.calls[0][1]).toEqual({ caption: "hi", targets: ["FB"], media });
+    });
+
+    it("a story row with a YouTube target FAILS with the sentence, and is never published as a normal post", async () => {
+      due({ caption: "", targets: ["FB", "YT"], media }, "STORY");
+      await GET(new Request("http://x/api/cron/scheduled"));
+      expect(m.publish).not.toHaveBeenCalled();
+      expect(saved()).toEqual({ status: "FAILED", lastError: ckb.actions.publish.storyNoYoutube });
+    });
   });
 });

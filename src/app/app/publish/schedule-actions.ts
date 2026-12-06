@@ -8,6 +8,7 @@ import { assertWithin, LimitReached, limitMessage, newsroomFrozenError } from "@
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, type Target, youtubeOptionProblems, youtubeProblem } from "@/lib/merchant/caption";
 import type { PublishInput } from "@/lib/merchant/publish-core";
 import { baghdadLocalToUtc, scheduleProblem } from "@/lib/merchant/schedule";
+import { storyProblem, surfaceOf } from "@/lib/merchant/story";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
 import { currentWorkspace } from "../data";
@@ -41,6 +42,14 @@ export async function schedulePublishAction(
 
   const targets = [...new Set(input.targets)];
   if (!targets.length) return { ok: false, error: t.publish.blockPickTarget };
+  // A missing surface is a normal post; anything but FEED / STORY is refused, never guessed.
+  const surface = surfaceOf(input.surface);
+  if (!surface) return { ok: false, error: m.unknownTarget };
+  const story = surface === "STORY";
+  if (story) {
+    const storyIssue = storyProblem(targets, input.media, input.newsDraftId, m);
+    if (storyIssue) return { ok: false, error: storyIssue };
+  }
   if (!targets.every(isKnownTarget)) return { ok: false, error: m.unknownTarget };
   // A frozen newsroom may not schedule anything, not only drafts from the news desk.
   if (ws.kind === "NEWS") {
@@ -76,7 +85,7 @@ export async function schedulePublishAction(
       return { ok: false, error: m.igJpgOnly };
     }
   }
-  if (captionProblems(caption, targets).length) return { ok: false, error: t.publish.blockCaptionLong };
+  if (!story && captionProblems(caption, targets).length) return { ok: false, error: t.publish.blockCaptionLong };
   if (targets.includes("YT") && input.youtube && youtubeOptionProblems(input.youtube).length) return { ok: false, error: t.publish.blockYtOptions };
 
   // Store only what publishing reads; TikTok's options never belong to a scheduled post.
@@ -88,9 +97,11 @@ export async function schedulePublishAction(
     ...(input.productId ? { productId: input.productId } : {}),
     ...(input.youtube && targets.includes("YT") ? { youtube: input.youtube } : {}),
     ...(input.accounts ? { accounts: input.accounts } : {}),
+    ...(story ? { surface } : {}),
   };
   const row = await db.scheduledPost.create({
-    data: { tenantId: ws.id, createdById: userId, input: stored as unknown as Prisma.InputJsonValue, runAt },
+    // A normal post leaves the column at its default, so scheduling works the same before and after the column exists.
+    data: { tenantId: ws.id, createdById: userId, input: stored as unknown as Prisma.InputJsonValue, runAt, ...(story ? { surface } : {}) },
     select: { id: true },
   });
   return { ok: true, id: row.id, runAt: runAt.toISOString() };

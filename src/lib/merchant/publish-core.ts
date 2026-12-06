@@ -11,6 +11,7 @@ import { assertWithin, LimitReached, limitMessage, newsroomFrozenError } from "@
 import { ckb, type Dict } from "@/lib/i18n/ckb";
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, isOwnPathname, youtubeOptionProblems, youtubeProblem, type Target, type YouTubeOptions } from "@/lib/merchant/caption";
 import { clampAccounts } from "@/lib/merchant/accounts-policy";
+import { storyProblem, surfaceOf, type Surface } from "@/lib/merchant/story";
 import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { tiktokMediaOrigin } from "@/lib/oauth/redirect-uri";
@@ -49,6 +50,11 @@ export interface PublishInput {
    * on the connection). A platform without a list uses its default connection; TikTok takes one.
    */
   accounts?: Partial<Record<Target, string[]>>;
+  /**
+   * FEED (default; a missing value is FEED, so every older caller and stored post is unchanged) or STORY: a 24-hour Facebook / Instagram
+   * Story with exactly one photo or video and no caption. Facebook and Instagram only; any other platform refuses it in words.
+   */
+  surface?: Surface;
   tiktok?: {
     privacy: string | null;
     allowComment: boolean;
@@ -73,6 +79,8 @@ export interface PublishOutcome {
   /** The platform's id for the published post (Facebook, Instagram and YouTube). */
   externalId?: string;
   error?: string;
+  /** Set to "STORY" when the result is a Story, so no screen reports it as a normal post. */
+  surface?: "STORY";
 }
 
 async function audit(tenantId: string, action: string, reasoning: string, metadata: Prisma.InputJsonObject = {}) {
@@ -101,6 +109,15 @@ export async function publishForWorkspace(
   const m = t.actions.publish;
   const targets = [...new Set(input.targets)];
   if (!targets.length) return { error: t.publish.blockPickTarget };
+  // The surface comes from a browser or a stored post: anything but FEED / STORY is refused, never guessed.
+  const surface = surfaceOf(input.surface);
+  if (!surface) return { error: m.unknownTarget };
+  const story = surface === "STORY";
+  // A Story on TikTok, YouTube or WhatsApp is refused with its own sentence, before the generic "unknown target" check.
+  if (story) {
+    const problem = storyProblem(targets, input.media, input.newsDraftId, m);
+    if (problem) return { error: problem };
+  }
   if (!targets.every(isKnownTarget)) return { error: m.unknownTarget };
   // A frozen newsroom may not post at all — not only drafts from the news desk.
   if (ws.kind === "NEWS") {
@@ -158,7 +175,8 @@ export async function publishForWorkspace(
     );
     if (copyProblem) return { error: copyProblem.message };
   }
-  if (captionProblems(caption, targets).length) return { error: t.publish.blockCaptionLong };
+  // A story sends no caption, so a long one is harmless.
+  if (!story && captionProblems(caption, targets).length) return { error: t.publish.blockCaptionLong };
 
   // Which accounts each platform goes to: the chosen ones that are really this workspace's, or the default.
   const jobs: { target: Target; accountId?: string; accountName?: string }[] = [];
@@ -198,11 +216,12 @@ export async function publishForWorkspace(
         message: caption,
         mediaUrl: input.media?.url,
         mediaType: input.media?.type,
+        ...(story ? { surface } : {}),
       });
       return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error };
     }
     if (target === "IG") {
-      const r = await publishToInstagram(ws.id, { caption, mediaUrl: input.media!.url, mediaType: input.media!.type }, input.igDeadlineMs);
+      const r = await publishToInstagram(ws.id, { caption, mediaUrl: input.media!.url, mediaType: input.media!.type, ...(story ? { surface } : {}) }, input.igDeadlineMs);
       if (!r.ok && r.pending && (await parkInstagramContainer({ tenantId: ws.id, igUserId: r.pending.accountId, containerId: r.pending.containerId, draftId: input.newsDraftId }))) {
         return { target, ok: false, pending: true, error: m.igProcessing };
       }
@@ -264,20 +283,21 @@ export async function publishForWorkspace(
     return { ...outcome, ...(job.accountId ? { accountId: job.accountId, accountName: job.accountName } : {}) };
   };
   const settled = await Promise.allSettled(jobs.map(run));
-  const results = [
+  const results: PublishOutcome[] = [
     ...unknownAccount,
     ...settled.map((s, i): PublishOutcome =>
       s.status === "fulfilled"
         ? s.value
         : { target: jobs[i].target, accountId: jobs[i].accountId, accountName: jobs[i].accountName, ok: false, error: s.reason instanceof Error ? s.reason.message : t.common.error },
     ),
-  ];
+  ].map((r): PublishOutcome => (story ? { ...r, surface: "STORY" } : r));
   for (const r of results) {
     const meta: Prisma.InputJsonObject = {
       target: r.target,
       ...(r.accountId ? { accountId: r.accountId } : {}),
       ...(r.url ? { url: r.url } : {}),
       ...(r.publishId ? { publishId: r.publishId } : {}),
+      ...(story ? { surface: "STORY" } : {}),
       ...(r.error ? { error: r.error.slice(0, 500) } : {}),
     };
     // An Instagram video still being prepared is parked, not failed: it must not count as a failed post.
@@ -292,7 +312,8 @@ export async function publishForWorkspace(
       console.error("recordNewsPublish failed:", e instanceof Error ? e.message : "unknown error");
     }
   }
-  if (input.productId) {
+  // A story id is not a post people comment on, so a story is never tagged with a product.
+  if (input.productId && !story) {
     for (const o of results) {
       if (o.ok && o.externalId && (o.target === "FB" || o.target === "IG")) {
         await tagPublishedPost(ws.id, o.target === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", o.externalId, input.productId, o.accountId).catch(() => {});

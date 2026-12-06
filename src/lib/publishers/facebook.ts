@@ -10,6 +10,11 @@
 //    photo        → POST /{page-id}/photos (url, caption)
 //    video        → POST /{page-id}/videos (file_url, description)
 //
+//  A Page Story (surface "STORY") is a different set of calls, and takes no caption or link:
+//    photo story  → POST /{page-id}/photos (url, published=false) → {id}, then POST /{page-id}/photo_stories (photo_id)
+//    video story  → POST /{page-id}/video_stories (upload_phase=start) → {video_id, upload_url}; POST upload_url
+//                   (header file_url = our public video URL); POST /{page-id}/video_stories (upload_phase=finish)
+//
 //  Unlike Instagram there is no container-poll dance for photos and no
 //  lazy-refresh — a page token derived from a long-lived user token doesn't
 //  expire. The credential is shared with the engagement layer (comments, DMs,
@@ -77,6 +82,114 @@ export interface FbPublishInput {
   /** Public https URL of the asset Facebook will pull (optional for text posts). */
   mediaUrl?: string;
   mediaType?: "IMAGE" | "VIDEO";
+  /** FEED (default): a normal Page post. STORY: a 24-hour Page Story (needs one photo or video; the message is not sent). */
+  surface?: "FEED" | "STORY";
+}
+
+/** The Page's permalink for a post, when Facebook gives one (best effort: a failure here never turns a live post into a failure). */
+async function permalinkOf(id: string, token: string): Promise<string | undefined> {
+  try {
+    const p = await fetch(`${FB_V}/${id}?fields=permalink_url&access_token=${encodeURIComponent(token)}`, {
+      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+    }).then((r) => r.json());
+    return p?.permalink_url ? (p.permalink_url.startsWith("http") ? p.permalink_url : `https://www.facebook.com${p.permalink_url}`) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const isTimeout = (err: unknown) => err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+
+const FORM = { "Content-Type": "application/x-www-form-urlencoded" } as const;
+
+/** A step that may fail, and say what failed: the error is already worded for the person. */
+class StoryStepError extends Error {}
+
+/** One Graph call of a Story. Throws StoryStepError on a Graph error; a timeout/abort passes through untouched. */
+async function storyCall(label: string, url: string, init: RequestInit, timeoutMs: number): Promise<Record<string, unknown>> {
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  const j = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok || (j as { error?: unknown }).error) {
+    throw new StoryStepError(`Facebook story ${label} ${res.status}: ${JSON.stringify((j as { error?: unknown }).error ?? j).slice(0, 250)}`);
+  }
+  return j;
+}
+
+/**
+ * Post one photo or video as a Page Story. Nothing is live until the last call (`photo_stories` / the `finish` phase), so a timeout
+ * or failure in an earlier step is a plain failure; only a cut-off last call may have gone through, and that one sets the doubt box.
+ */
+async function publishFacebookStory(cred: FbCred, content: FbPublishInput): Promise<PublishResult> {
+  const mediaUrl = content.mediaUrl;
+  if (!mediaUrl || !/^https:\/\//i.test(mediaUrl)) return { ok: false, error: "A Facebook story needs a photo or video with a public https URL." };
+  const isVideo = content.mediaType === "VIDEO";
+  const base = `${FB_V}/${cred.pageId}`;
+  let finishing = false;
+  try {
+    let j: Record<string, unknown>;
+    if (isVideo) {
+      const start = await storyCall(
+        "start",
+        `${base}/video_stories`,
+        { method: "POST", headers: FORM, body: new URLSearchParams({ upload_phase: "start", access_token: cred.token }).toString() },
+        CALL_TIMEOUT_MS,
+      );
+      const videoId = start.video_id ? String(start.video_id) : "";
+      const uploadUrl = typeof start.upload_url === "string" ? start.upload_url : "";
+      if (!videoId || !/^https:\/\//i.test(uploadUrl)) {
+        return { ok: false, error: `Facebook story start: no upload address came back: ${JSON.stringify(start).slice(0, 200)}` };
+      }
+      // Facebook pulls the file itself from our public URL; the answer comes after it has fetched the whole video.
+      await storyCall(
+        "upload",
+        uploadUrl,
+        { method: "POST", headers: { Authorization: `OAuth ${cred.token}`, file_url: mediaUrl } },
+        VIDEO_TIMEOUT_MS,
+      );
+      finishing = true;
+      j = await storyCall(
+        "finish",
+        `${base}/video_stories`,
+        { method: "POST", headers: FORM, body: new URLSearchParams({ upload_phase: "finish", video_id: videoId, access_token: cred.token }).toString() },
+        CALL_TIMEOUT_MS,
+      );
+    } else {
+      // The picture is uploaded unpublished (it would be a feed post otherwise), then turned into the story.
+      const photo = await storyCall(
+        "photo",
+        `${base}/photos`,
+        { method: "POST", headers: FORM, body: new URLSearchParams({ url: mediaUrl, published: "false", access_token: cred.token }).toString() },
+        CALL_TIMEOUT_MS,
+      );
+      const photoId = photo.id ? String(photo.id) : "";
+      if (!photoId) return { ok: false, error: `Facebook story photo: no photo id came back: ${JSON.stringify(photo).slice(0, 200)}` };
+      finishing = true;
+      j = await storyCall(
+        "photo_stories",
+        `${base}/photo_stories`,
+        { method: "POST", headers: FORM, body: new URLSearchParams({ photo_id: photoId, access_token: cred.token }).toString() },
+        CALL_TIMEOUT_MS,
+      );
+    }
+    if (j.success !== true && !j.post_id) {
+      return { ok: false, error: `Facebook story ${isVideo ? "finish" : "photo_stories"}: not confirmed: ${JSON.stringify(j).slice(0, 200)}` };
+    }
+
+    // The story is live from here on: nothing below may turn that into a reported failure.
+    await db.oAuthCredential.update({ where: { id: cred.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
+    const externalId = j.post_id ? String(j.post_id) : undefined;
+    return { ok: true, externalId, permalinkUrl: externalId ? await permalinkOf(externalId, cred.token) : undefined };
+  } catch (err) {
+    if (isTimeout(err)) {
+      if (finishing) {
+        const box = doubtStore.getStore();
+        if (box) box.inDoubt = true;
+        return { ok: false, error: "Facebook did not answer in time; the story may still have gone through." };
+      }
+      return { ok: false, error: "Facebook did not answer in time while preparing the story — retry shortly." };
+    }
+    return { ok: false, error: err instanceof Error ? err.message : "Facebook call failed" };
+  }
 }
 
 export async function publishToFacebookPage(
@@ -85,6 +198,9 @@ export async function publishToFacebookPage(
 ): Promise<PublishResult> {
   const cred = await loadFbCred(tenantId);
   if (!cred) return { ok: false, error: "Facebook Page not connected (or token expired — reconnect)" };
+
+  // A story has no caption and no link, and no text-only form: it is one photo or one video.
+  if (content.surface === "STORY") return publishFacebookStory(cred, content);
 
   const hasMedia = !!content.mediaUrl && /^https:\/\//i.test(content.mediaUrl);
   const isVideo = content.mediaType === "VIDEO";
@@ -122,22 +238,12 @@ export async function publishToFacebookPage(
     // The post is live from here on: nothing below may turn that into a reported failure.
     await db.oAuthCredential.update({ where: { id: cred.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
 
-    let permalinkUrl: string | undefined;
-    try {
-      const p = await fetch(
-        `${FB_V}/${externalId}?fields=permalink_url&access_token=${encodeURIComponent(cred.token)}`,
-        { signal: AbortSignal.timeout(CALL_TIMEOUT_MS) },
-      ).then((r) => r.json());
-      permalinkUrl = p?.permalink_url
-        ? (p.permalink_url.startsWith("http") ? p.permalink_url : `https://www.facebook.com${p.permalink_url}`)
-        : undefined;
-    } catch {
-      /* permalink is nice-to-have */
-    }
+    // The permalink is nice-to-have.
+    const permalinkUrl = await permalinkOf(String(externalId), cred.token);
 
     return { ok: true, externalId: String(externalId), permalinkUrl };
   } catch (err) {
-    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
+    if (isTimeout(err)) {
       const box = doubtStore.getStore();
       if (box) box.inDoubt = true;
       return { ok: false, error: "Facebook did not answer in time; the post may still have gone through." };

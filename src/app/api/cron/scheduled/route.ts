@@ -8,6 +8,8 @@ import { tickAdVideos } from "@/lib/advideo/auto";
 import { finishPendingInstagram } from "@/lib/publishers/instagram-finish";
 import { pollStudio } from "@/lib/studio/jobs";
 import { SCHEDULE_NO_TIKTOK } from "@/lib/merchant/schedule";
+import { storyProblem } from "@/lib/merchant/story";
+import { ckb } from "@/lib/i18n/ckb";
 import { isStaggered } from "@/lib/news/stagger";
 import { settleChatJobs } from "@/lib/chat/jobs";
 
@@ -23,8 +25,21 @@ const STUCK_ERROR = "کاتی تەواو بوو — پێش دووبارە بڵا
 
 type Outcome = { status: "DONE" | "FAILED"; result?: Prisma.InputJsonValue; lastError: string | null };
 
-async function run(tenantId: string, raw: unknown): Promise<Outcome> {
-  const input = raw as PublishInput;
+/** FEED unless the row's column or its stored input says STORY (the column wins for a row that has one; old rows have neither). */
+function surfaceOfRow(column: unknown, input: PublishInput | undefined): "FEED" | "STORY" {
+  return column === "STORY" || input?.surface === "STORY" ? "STORY" : "FEED";
+}
+
+async function run(tenantId: string, raw: unknown, surfaceColumn?: string | null): Promise<Outcome> {
+  const stored = raw as PublishInput;
+  const surface = surfaceOfRow(surfaceColumn, stored);
+  // The surface is passed through explicitly, so a Story row is published as a Story whichever of the two holds it.
+  const input: PublishInput = surface === "STORY" ? { ...stored, surface } : stored;
+  // A Story that cannot go out as one (TikTok / YouTube target, no media) fails here: it must never become a normal post.
+  if (surface === "STORY" && Array.isArray(input?.targets)) {
+    const problem = storyProblem(input.targets, input.media, input.newsDraftId, ckb.actions.publish);
+    if (problem) return { status: "FAILED", lastError: problem };
+  }
   if (Array.isArray(input?.targets) && input.targets.includes("TT")) return { status: "FAILED", lastError: SCHEDULE_NO_TIKTOK };
   const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { id: true, kind: true } });
   if (!tenant) return { status: "FAILED", lastError: "tenant not found" };
@@ -70,7 +85,7 @@ export async function GET(req: Request) {
     where: { status: "PENDING", runAt: { lte: new Date() } },
     orderBy: { runAt: "asc" },
     take: BATCH,
-    select: { id: true, tenantId: true, input: true },
+    select: { id: true, tenantId: true, input: true, surface: true },
   });
 
   // Claim each one; a concurrent tick that got there first leaves count 0 and we skip it.
@@ -85,7 +100,7 @@ export async function GET(req: Request) {
     claimed.map(async (p) => {
       let o: Outcome;
       try {
-        o = await run(p.tenantId, p.input);
+        o = await run(p.tenantId, p.input, p.surface);
       } catch (e) {
         o = { status: "FAILED", lastError: (e instanceof Error ? e.message : "unknown error").slice(0, 1000) };
       }
