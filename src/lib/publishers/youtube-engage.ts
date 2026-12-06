@@ -6,9 +6,14 @@
 //  scope that connect already grants but nothing was reading, so this needs no
 //  new consent and no new Google approval.
 //
-//  Quota is the thing to watch: the default project allowance is 10,000 units
-//  a day and a video upload alone costs 1,600, so keep these list calls cheap —
-//  channels.list / playlistItems.list / videos.list are 1 unit each.
+//  Quota is the thing to watch. The default project allowance is 10,000 units
+//  a day for the shared pool. videos.insert (uploads) and search.list have
+//  their own buckets, 100 calls a day each by default. Writes in the shared
+//  pool cost 50 (videos.update, comments.insert, thumbnails.set) and captions.
+//  insert costs 400, so keep these list calls cheap: channels.list,
+//  playlistItems.list, videos.list and commentThreads.list are 1 unit each.
+//  Source: https://developers.google.com/youtube/v3/determine_quota_cost
+//  (checked 2026-12-06; the project quota page in Cloud Console is the truth).
 
 import { validYouTubeToken } from "./youtube";
 
