@@ -388,6 +388,56 @@ describe("runToolAction", () => {
     expect(vi.mocked(schedulePublishAction).mock.calls[0][1]).toBe("2026-10-20T19:30");
   });
 
+  it("posts a story through the publish action with surface STORY, no caption and no product tag", async () => {
+    vi.mocked(publishAction).mockResolvedValue({ ok: true, results: [{ target: "FB", ok: true, surface: "STORY" }] });
+    const r = await runToolAction({
+      workspaceId: "t1",
+      nonce: nonce(),
+      tool: "post_now",
+      args: { caption: "never sent", targets: ["FB"], media: "a1", product: "silver ring", surface: "STORY" },
+      attachments: [att],
+    });
+    expect(r.ok).toBe(true);
+    expect((r as { text: string }).text).toContain(en.assistant.done.postedStory);
+    expect((r as { text: string }).text).not.toContain(en.assistant.done.posted);
+    expect(vi.mocked(publishAction).mock.calls[0][0]).toEqual({
+      caption: "",
+      targets: ["FB"],
+      media: { url: OWN, pathname: att.pathname, type: "IMAGE" },
+      surface: "STORY",
+    });
+  });
+
+  it("schedules a story with surface STORY and says Story in the result", async () => {
+    vi.mocked(schedulePublishAction).mockResolvedValue({ ok: true, id: "x", runAt: "2026-10-20T16:30:00.000Z" });
+    const r = await runToolAction({
+      workspaceId: "t1",
+      nonce: nonce(),
+      tool: "schedule_post",
+      args: { caption: "", targets: ["FB"], media: "a1", surface: "STORY", when: "2026-10-20T19:30" },
+      attachments: [att],
+    });
+    expect(r.ok).toBe(true);
+    expect((r as { text: string }).text).toContain(en.assistant.done.scheduledStory("2026-10-20 19:30"));
+    expect(vi.mocked(schedulePublishAction).mock.calls[0][0]).toMatchObject({ caption: "", targets: ["FB"], surface: "STORY" });
+    expect(vi.mocked(schedulePublishAction).mock.calls[0][1]).toBe("2026-10-20T19:30");
+  });
+
+  it("refuses a story with no attached picture or video, in words, without publishing or scheduling", async () => {
+    const now = await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "post_now", args: { caption: "x", targets: ["FB"], surface: "STORY" } });
+    expect(now).toMatchObject({ ok: false, error: en.assistant.errors.needMediaForStory });
+    const later = await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "schedule_post", args: { caption: "", targets: ["FB"], surface: "STORY", when: "2026-10-20T19:30" } });
+    expect(later).toMatchObject({ ok: false, error: en.assistant.errors.needMediaForStory });
+    expect(publishAction).not.toHaveBeenCalled();
+    expect(schedulePublishAction).not.toHaveBeenCalled();
+  });
+
+  it("a normal post never carries a surface (the call is as it was before stories)", async () => {
+    vi.mocked(publishAction).mockResolvedValue({ ok: true, results: [{ target: "FB", ok: true }] });
+    await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "post_now", args: { caption: "Hello", targets: ["FB"], surface: "FEED" } });
+    expect(vi.mocked(publishAction).mock.calls[0][0]).not.toHaveProperty("surface");
+  });
+
   it("is for people who can configure the shop, in a shop, signed in", async () => {
     ws.current = { id: "t1", role: "MEMBER", kind: "MERCHANT" };
     expect(await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "set_auto_replies", args: { on: true } })).toMatchObject({ ok: false });

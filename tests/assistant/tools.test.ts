@@ -8,6 +8,7 @@ const labels: FieldLabels = {
   idea: "Idea", shape: "Shape", square: "Square", portrait: "Tall", targets: "Where", caption: "Caption", media: "Media", references: "Refs",
   product: "Product", shop: "Shop", name: "Name", description: "Description", price: "Price", inStock: "In stock", number: "Number", photos: "Photos", opts: { likeComments: "Like comments", expiryDays: "Days" }, when: "When", mode: "Mode", perDay: "Per day", hour: "Hour", on: "On", yes: "Yes", no: "No",
   modeOff: "Off", modeDraft: "Prepare", modePublish: "Post", attached: (n) => `${n} file(s)`, noMedia: "Text only",
+  surface: "Type", surfaceFeed: "Post", surfaceStory: "Story (24 hours, no caption)",
 };
 
 describe("parseProposal", () => {
@@ -103,6 +104,44 @@ describe("proposalLines", () => {
     const off = proposalLines(parseProposal({ tool: "set_autopilot", args: { mode: "OFF" } }, ids)!, labels);
     expect(off).toEqual([{ label: "Mode", value: "Off" }]);
     expect(proposalLines(parseProposal({ tool: "post_now", args: { caption: "x", targets: ["FB"] } }, ids)!, labels)).toContainEqual({ label: "Media", value: "Text only" });
+  });
+});
+
+describe("a story post (surface STORY)", () => {
+  it("takes surface FEED or STORY on both post tools, left out means a normal post, and anything else is refused", () => {
+    const base = { caption: "", targets: ["FB", "IG"], media: "a1" };
+    expect(parseProposal({ tool: "post_now", args: { ...base, surface: "STORY" } }, ids)?.args).toMatchObject({ surface: "STORY" });
+    expect(parseProposal({ tool: "schedule_post", args: { ...base, surface: "STORY", when: "2026-10-20T19:30" } }, ids)?.args).toMatchObject({ surface: "STORY" });
+    expect(parseProposal({ tool: "post_now", args: { ...base, surface: "FEED" } }, ids)?.args).toMatchObject({ surface: "FEED" });
+    expect(parseProposal({ tool: "post_now", args: base }, ids)?.args).not.toHaveProperty("surface");
+    expect(parseProposal({ tool: "post_now", args: { ...base, surface: "story" } }, ids)).toBeNull();
+    expect(parseProposal({ tool: "post_now", args: { ...base, surface: "REEL" } }, ids)).toBeNull();
+    // A story is Facebook and Instagram only: the schema can never carry TikTok or YouTube.
+    expect(parseProposal({ tool: "post_now", args: { ...base, targets: ["TT"], surface: "STORY" } }, ids)).toBeNull();
+  });
+
+  it("the card says Story, shows no caption and no product, and still shows where, the file and the time", () => {
+    const p = parseProposal({ tool: "schedule_post", args: { caption: "ignored words", targets: ["IG"], media: "a1", product: "ring", surface: "STORY", when: "2026-10-20T19:30" } }, ids)!;
+    const lines = proposalLines(p, labels, { files: { a1: "bag.jpg" }, shop: "My shop" });
+    expect(lines).toContainEqual({ label: "Type", value: "Story (24 hours, no caption)" });
+    expect(lines).toContainEqual({ label: "Where", value: "Instagram" });
+    expect(lines).toContainEqual({ label: "Media", value: "bag.jpg" });
+    expect(lines).toContainEqual({ label: "When", value: "2026-10-20 19:30" });
+    expect(lines.map((l) => l.label)).not.toContain("Caption");
+    expect(lines.map((l) => l.label)).not.toContain("Product");
+  });
+
+  it("a normal post's card has no type row (it is byte-identical to before)", () => {
+    const lines = proposalLines(parseProposal({ tool: "post_now", args: { caption: "x", targets: ["FB"], media: "a1" } }, ids)!, labels);
+    expect(lines.map((l) => l.label)).not.toContain("Type");
+    expect(lines).toContainEqual({ label: "Caption", value: "x" });
+  });
+
+  it("tells the model what a story is and that TikTok, YouTube and WhatsApp have none", async () => {
+    const { TOOL_HELP } = await import("@/lib/assistant/tools");
+    expect(TOOL_HELP).toContain('surface?: "FEED"|"STORY"');
+    expect(TOOL_HELP).toMatch(/not a story video/);
+    expect(TOOL_HELP).toMatch(/TikTok, YouTube or WhatsApp story/);
   });
 });
 

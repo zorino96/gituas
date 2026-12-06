@@ -47,6 +47,17 @@ describe("publish drafts", () => {
     expect(s.data.has(draftKey(WS))).toBe(false);
   });
 
+  it("keeps a story choice, and a draft saved before stories comes back as a normal post", () => {
+    const s = memory();
+    writeDraft(s, WS, draft({ surface: "STORY", targets: ["FB", "IG"] }));
+    expect(readDraft(s, WS, NOW)?.surface).toBe("STORY");
+    writeDraft(s, WS, draft());
+    expect(readDraft(s, WS, NOW)).not.toHaveProperty("surface");
+    // An unknown value is not a story.
+    s.setItem(draftKey(WS), JSON.stringify({ ...draft(), surface: "REEL" }));
+    expect(readDraft(s, WS, NOW)).not.toHaveProperty("surface");
+  });
+
   it("keeps text alone and media alone", () => {
     const s = memory();
     writeDraft(s, WS, draft({ media: null }));

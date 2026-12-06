@@ -397,6 +397,17 @@ describe("the older tools' cards", () => {
     await expect(cardOf("post_now", { caption: "x", targets: ["IG"], media: "a3" })).resolves.toBeTruthy();
   });
 
+  it("take a story: it needs a picture or video, shows Story and no caption, and a long caption does no harm", async () => {
+    expect(await refusal(cardOf("post_now", { caption: "", targets: ["FB"], surface: "STORY" }))).toMatch(/story needs exactly one attached picture or video/i);
+    const c = await cardOf("post_now", { caption: "ignored", targets: ["FB"], media: "a1", surface: "STORY" });
+    expect(c.lines.map((l: { label: string }) => l.label)).not.toContain("Caption");
+    expect(c.lines).toContainEqual({ label: "Type", value: "Story (24 hours, no caption)" });
+    vi.mocked(publishAction).mockResolvedValue({ ok: true, results: [{ target: "FB", ok: true, surface: "STORY" }] });
+    const r = await run("post_now", { caption: "ignored", targets: ["FB"], media: "a1", surface: "STORY" });
+    expect(r.ok).toBe(true);
+    expect(vi.mocked(publishAction).mock.calls[0][0]).toEqual({ caption: "", targets: ["FB"], media: { url: OWN, pathname: img.pathname, type: "IMAGE" }, surface: "STORY" });
+  });
+
   it("refuse a scheduled time that is too soon or too far, and show the Baghdad time of one that is fine", async () => {
     const soon = new Date(Date.now() + 3 * 3_600_000 + 2 * 60_000).toISOString().slice(0, 16);
     expect(await refusal(cardOf("schedule_post", { caption: "x", targets: ["FB"], when: soon }))).toMatch(/Baghdad/);

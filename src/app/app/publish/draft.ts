@@ -12,6 +12,8 @@ export interface PublishDraft {
   productId: string;
   mode: "now" | "later";
   runAtLocal: string;
+  /** A 24-hour Story instead of a normal post. Missing (every draft saved before stories) means a normal post. */
+  surface?: "FEED" | "STORY";
   savedAt: number;
 }
 
@@ -59,7 +61,16 @@ export function readDraft(store: Store | null, workspaceId: string, now: number 
       if (m.type !== "IMAGE" && m.type !== "VIDEO") return null;
       media = { url: m.url, pathname: m.pathname, type: m.type, ...(typeof m.durationSec === "number" ? { durationSec: m.durationSec } : {}) };
     }
-    const draft: PublishDraft = { caption: d.caption, media, targets: d.targets, productId: d.productId, mode: d.mode, runAtLocal: d.runAtLocal, savedAt: d.savedAt };
+    const draft: PublishDraft = {
+      caption: d.caption,
+      media,
+      targets: d.targets,
+      productId: d.productId,
+      mode: d.mode,
+      runAtLocal: d.runAtLocal,
+      ...(d.surface === "STORY" ? { surface: "STORY" as const } : {}),
+      savedAt: d.savedAt,
+    };
     return hasContent(draft) ? draft : null;
   } catch {
     return null;

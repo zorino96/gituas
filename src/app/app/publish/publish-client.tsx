@@ -24,6 +24,7 @@ import { formatMoney } from "@/lib/shop/money";
 import { imageToJpeg } from "./to-jpeg";
 import { AiMediaPanel, type AiMediaConfig } from "./ai-media-panel";
 import { TikTokFields, useTikTokForm } from "./tiktok-section";
+import { storyVideoOutOfRange, withoutStoryBlocked } from "./story-ui";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 const MAX_BYTES = 250 * 1024 * 1024;
@@ -100,6 +101,12 @@ export function PublishClient({
   const [advice, setAdvice] = useState<PostAdvice | null>(null);
   const [adviceError, setAdviceError] = useState<string | null>(null);
   const [advising, startAdvice] = useTransition();
+
+  // surface: a normal post, or a 24-hour Story (Facebook and Instagram only, one picture or video, no caption)
+  const [surface, setSurface] = useState<"FEED" | "STORY">("FEED");
+  const story = surface === "STORY";
+  const storyRef = useRef(false);
+  storyRef.current = story;
 
   // targets
   const [on, setOn] = useState<Record<Target, boolean>>(
@@ -183,6 +190,7 @@ export function PublishClient({
       setProductId(products.some((p) => p.id === d.productId) ? d.productId : "");
       setMode(d.mode);
       setRunAtLocal(d.runAtLocal);
+      setSurface(d.surface === "STORY" ? "STORY" : "FEED");
       setDraftRestored(true);
     }
     setDraftReady(true);
@@ -200,14 +208,20 @@ export function PublishClient({
       productId,
       mode,
       runAtLocal,
+      ...(story ? { surface } : {}),
       savedAt: Date.now(),
     });
-  }, [draftReady, newsDraftId, workspaceId, caption, media, on, productId, mode, runAtLocal]);
+  }, [draftReady, newsDraftId, workspaceId, caption, media, on, productId, mode, runAtLocal, story, surface]);
 
   // Instagram and TikTok need media (photo or video); YouTube needs a video. Switch them off when that stops being true.
   useEffect(() => {
     setOn((o) => ({ ...o, IG: o.IG && !!media, TT: o.TT && !!media, YT: o.YT && isVideo }));
   }, [media, isVideo]);
+
+  // A Story goes to Facebook and Instagram only: TikTok and YouTube are switched off, and a finished upload cannot switch them back on.
+  useEffect(() => {
+    if (story && (on.TT || on.YT)) setOn((o) => withoutStoryBlocked(o));
+  }, [story, on.TT, on.YT]);
 
   // TikTok is never scheduled: scheduled mode switches it off, and a finished upload cannot switch it back on.
   useEffect(() => {
@@ -271,7 +285,7 @@ export function PublishClient({
       if (seq !== mediaSeq.current) return;
       setMedia({ url: blob.url, pathname: blob.pathname, type, durationSec });
       setProgress(100);
-      setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT }));
+      setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT && !storyRef.current }));
     } catch (e) {
       if (seq !== mediaSeq.current) return;
       setProgress(null);
@@ -290,7 +304,7 @@ export function PublishClient({
     setPreview({ src: m.url, type: m.type });
     setMedia(m);
     setProgress(100);
-    setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT }));
+    setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT && !storyRef.current }));
     if (aiCaption && !caption.trim()) setCaption(aiCaption);
   }
 
@@ -330,9 +344,12 @@ export function PublishClient({
   const ytIssues = on.YT ? youtubeOptionProblems(youtube) : [];
   const blockers: string[] = [];
   if (!targets.length) blockers.push(t.publish.blockPickTarget);
-  if (!caption.trim() && !media) blockers.push(t.publish.blockNeedContent);
+  // A story is exactly one picture or video and has no caption, so only the picture or video matters.
+  if (story) {
+    if (!media) blockers.push(t.actions.publish.storyNeedsMedia);
+  } else if (!caption.trim() && !media) blockers.push(t.publish.blockNeedContent);
   if (uploading) blockers.push(t.publish.blockUploading);
-  if (captionIssues.length) blockers.push(t.publish.blockCaptionLong);
+  if (captionIssues.length && !story) blockers.push(t.publish.blockCaptionLong);
   if ((["FB", "IG", "TT", "YT"] as Target[]).some((tg) => on[tg] && multi(tg) && !sel[tg].length)) blockers.push(t.publish.blockPickAccount);
   if (on.YT && !isVideo) blockers.push(t.publish.ytVideoOnly);
   if (ytIssues.includes("title") || ytIssues.includes("description")) blockers.push(t.publish.blockYtTitle);
@@ -351,16 +368,21 @@ export function PublishClient({
     setResults(null);
     setTtStatus(null);
     startPublish(async () => {
-      const r = await publishAction({
-        caption,
-        targets,
-        media: media ?? undefined,
-        tiktok: on.TT ? { privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, branded } : undefined,
-        accounts: chosenAccounts(),
-        youtube: on.YT ? youtube : undefined,
-        newsDraftId: newsDraftId ?? undefined,
-        productId: productId || undefined,
-      });
+      // A Story carries no caption, product tag, TikTok or YouTube options: only the picture or video and the accounts.
+      const r = await publishAction(
+        story
+          ? { caption: "", targets, media: media ?? undefined, accounts: chosenAccounts(), surface: "STORY" }
+          : {
+              caption,
+              targets,
+              media: media ?? undefined,
+              tiktok: on.TT ? { privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, branded } : undefined,
+              accounts: chosenAccounts(),
+              youtube: on.YT ? youtube : undefined,
+              newsDraftId: newsDraftId ?? undefined,
+              productId: productId || undefined,
+            },
+      );
       if (!r.ok) {
         setPublishError(r.error);
         return;
@@ -378,7 +400,9 @@ export function PublishClient({
     setScheduledMsg(null);
     startPublish(async () => {
       const r = await schedulePublishAction(
-        { caption, targets, media: media ?? undefined, newsDraftId: newsDraftId ?? undefined, productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts() },
+        story
+          ? { caption: "", targets, media: media ?? undefined, accounts: chosenAccounts(), surface: "STORY" }
+          : { caption, targets, media: media ?? undefined, newsDraftId: newsDraftId ?? undefined, productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts() },
         runAtLocal,
       );
       if (!r.ok) {
@@ -402,6 +426,12 @@ export function PublishClient({
     });
   }
 
+  function chooseSurface(next: "FEED" | "STORY") {
+    setSurface(next);
+    setPublishError(null);
+    setScheduledMsg(null);
+  }
+
   function chooseMode(m: "now" | "later") {
     setMode(m);
     setPublishError(null);
@@ -422,6 +452,7 @@ export function PublishClient({
   function reset() {
     clearMedia();
     setCaption("");
+    setSurface("FEED");
     setResults(null);
     setTtStatus(null);
     ttForm.reset();
@@ -467,7 +498,9 @@ export function PublishClient({
                             : isVideo
                               ? t.publish.ttBusyVideo
                               : t.publish.ttBusyPost
-                      : t.publish.posted}
+                      : r.surface === "STORY"
+                        ? t.publish.storyPosted
+                        : t.publish.posted}
                   </small>
                 ) : (
                   <small className="gm-err" style={{ margin: 0 }}>{friendlyError(r.error, t)}</small>
@@ -506,6 +539,29 @@ export function PublishClient({
             {t.publish.discardDraft}
           </button>
         </p>
+      )}
+
+      {/* post or story: a story is Facebook and Instagram only, one picture or video, no caption */}
+      {!newsDraftId && (accounts.FB || accounts.IG) && (
+        <div className="gm-card" style={{ marginTop: 12 }}>
+          <div className="gm-target">
+            <p>{t.publish.surfaceSec}</p>
+            <div className="gm-chips" role="group" aria-label={t.publish.surfaceSec}>
+              <button type="button" className="gm-chip" aria-pressed={!story} onClick={() => chooseSurface("FEED")}>
+                {t.publish.surfacePost}
+              </button>
+              <button type="button" className="gm-chip" aria-pressed={story} onClick={() => chooseSurface("STORY")}>
+                {t.publish.surfaceStory}
+              </button>
+            </div>
+          </div>
+          {story && (
+            <p className="gm-hint" style={{ margin: "4px 0 0" }}>
+              {t.publish.storyNoCaption}
+              {isVideo ? ` ${t.publish.storyVideoHint}` : ""}
+            </p>
+          )}
+        </div>
       )}
 
       {/* media */}
@@ -550,6 +606,7 @@ export function PublishClient({
         }}
       />
       {mediaError && <p className="gm-err">{mediaError}</p>}
+      {story && storyVideoOutOfRange(media) && <p className="gm-note warn">{t.publish.storyVideoLength}</p>}
 
       {/* or make it with the AI: a picture, or a video like the ones of the video section */}
       {!isNewsroom && ai && (
@@ -559,7 +616,9 @@ export function PublishClient({
         </div>
       )}
 
-      {/* caption */}
+      {/* caption and product card: a story has neither */}
+      {!story && (
+      <>
       <p className="gm-sec">{t.publish.captionSec}</p>
       <textarea
         id="gm-caption"
@@ -646,6 +705,8 @@ export function PublishClient({
           <p className="gm-hint">{t.publish.productHint}</p>
         </div>
       )}
+      </>
+      )}
 
       {/* targets */}
       <p className="gm-sec">{t.publish.whereSec}</p>
@@ -653,14 +714,18 @@ export function PublishClient({
         {(["FB", "IG", "TT", "YT"] as Target[]).map((tg) => {
           const account = accounts[tg];
           const needsMedia = tg === "YT" ? !isVideo : (tg === "IG" || tg === "TT") && !media;
-          const disabled = !account || needsMedia || (later && tg === "TT");
+          // A story has no TikTok or YouTube form: the switch stays off and says why, in words.
+          const storyBlocked = story && (tg === "TT" || tg === "YT");
+          const disabled = !account || needsMedia || (later && tg === "TT") || storyBlocked;
           return (
             <Fragment key={tg}>
             <div className="gm-target">
               <div>
                 <p>{t.platform[tg]}</p>
                 <small>
-                  {later && tg === "TT" ? (
+                  {storyBlocked ? (
+                    tg === "TT" ? t.actions.publish.storyNoTiktok : t.actions.publish.storyNoYoutube
+                  ) : later && tg === "TT" ? (
                     t.publish.ttLiveOnly
                   ) : !account ? (
                     <Link href={`${base}/settings`} className="gm-link">{t.publish.notConnected}</Link>
@@ -718,7 +783,7 @@ export function PublishClient({
                 )}
               </div>
             )}
-            {tg === "YT" && <p className="gm-hint">{t.publish.ytPrivate}</p>}
+            {tg === "YT" && !story && <p className="gm-hint">{t.publish.ytPrivate}</p>}
             </Fragment>
           );
         })}
@@ -834,7 +899,7 @@ export function PublishClient({
             {scheduled.map((p) => (
               <div key={p.id} className="gm-target" style={{ alignItems: "flex-start" }}>
                 <div>
-                  <p dir="auto">{p.caption || "—"}</p>
+                  <p dir="auto">{p.surface === "STORY" ? <span className="gm-badge">{t.publish.storyBadge}</span> : p.caption || "—"}</p>
                   <small>
                     {kuDateTime(p.runAt, t)} · {p.targets.map((x) => t.platform[x]).join(t.fmt.listSep)}
                   </small>

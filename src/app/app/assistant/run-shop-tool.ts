@@ -185,7 +185,7 @@ async function findProduct(tenantId: string, hint: string): Promise<FoundProduct
 }
 
 /** Why a post cannot go out, as a code that is also the key of the wording in `t.assistant.errors`. The chat's card uses the same check. */
-export type PostProblem = { why: "notConnected"; platform: "Facebook" | "Instagram" } | { why: "severalAccounts" | "badAction" | "needJpeg" };
+export type PostProblem = { why: "notConnected"; platform: "Facebook" | "Instagram" } | { why: "severalAccounts" | "badAction" | "needJpeg" | "needMediaForStory" };
 
 /** The connection provider behind each post target. */
 const POST_PROVIDER = { FB: "META_FACEBOOK", IG: "META_INSTAGRAM" } as const;
@@ -232,6 +232,8 @@ export async function postProblem(tenantId: string, args: Record<string, unknown
   if (unchosen("FB") || unchosen("IG")) return { why: "severalAccounts" };
   const m = args.media ? atts.find((x) => x.id === args.media) : undefined;
   if (args.media && !m) return { why: "badAction" };
+  // A story is exactly one attached picture or video; there is no text-only story.
+  if (args.surface === "STORY" && !m) return { why: "needMediaForStory" };
   if (m && m.kind === "image" && targets.includes("IG") && !isJpegPath(m.pathname)) return { why: "needJpeg" };
   return null;
 }
@@ -333,12 +335,15 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       // The accounts the person chose in the chat (a scheduled post keeps them: the job that publishes it later has no chat to ask).
       const accounts = chosenPostAccounts(targets);
       const lists = await loadAccountLists(tenantId);
+      // A 24-hour Story: no caption and no product tag (a story is not a post people comment on); everything else is as a normal post.
+      const story = args.surface === "STORY";
       const post = {
-        caption: String(args.caption ?? ""),
+        caption: story ? "" : String(args.caption ?? ""),
         targets,
         ...(m ? { media: { url: m.url, pathname: m.pathname, type: m.kind === "image" ? ("IMAGE" as const) : ("VIDEO" as const) } } : {}),
-        ...(productId ? { productId } : {}),
+        ...(productId && !story ? { productId } : {}),
         ...(accounts ? { accounts } : {}),
+        ...(story ? { surface: "STORY" as const } : {}),
       };
       if (tool === "schedule_post") {
         const r = await schedulePublishAction(post, String(args.when));
@@ -346,7 +351,8 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         // The accounts it will post as, by name: never the shop's other accounts.
         const later = targets.map((tg) => ({ platform: platformOf(tg), account: postAccountName(tg, lists, accounts?.[tg]?.[0], undefined, conns) }));
         const names = later.map((x) => (x.account ? `${x.platform} (${x.account})` : x.platform));
-        return { ok: true, text: `${a.done.scheduled(String(args.when).replace("T", " "))}\n${names.join("\n")}`, scheduled: { id: r.id, runAt: r.runAt }, posts: later };
+        const scheduledText = story ? a.done.scheduledStory : a.done.scheduled;
+        return { ok: true, text: `${scheduledText(String(args.when).replace("T", " "))}\n${names.join("\n")}`, scheduled: { id: r.id, runAt: r.runAt }, posts: later };
       }
       const r = await publishAction(input.igDeadlineMs && targets.includes("IG") ? { ...post, igDeadlineMs: input.igDeadlineMs } : post);
       if (!r.ok) return { ok: false, error: r.error };
@@ -365,7 +371,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         const mark = o && o.pending && !o.ok ? (o.error || a.done.okMark) : x.ok ? a.done.okMark : a.done.failMark;
         return `${x.account ? `${x.platform} (${x.account})` : x.platform}: ${mark}${x.url ? ` ${x.url}` : ""}`;
       });
-      return went ? { ok: true, text: `${a.done.posted}\n${lines.join("\n")}`, posts } : { ok: false, error: `${a.done.postFailed}\n${lines.join("\n")}` };
+      return went ? { ok: true, text: `${story ? a.done.postedStory : a.done.posted}\n${lines.join("\n")}`, posts } : { ok: false, error: `${a.done.postFailed}\n${lines.join("\n")}` };
     }
     case "set_auto_replies": {
       const r = await saveStoreSettingsAction(store.id, { automationEnabled: !!args.on });

@@ -14,7 +14,7 @@ import { parseVideoAutoPlan, type VideoAutoPlan } from "@/lib/advideo/plan";
 import { imageEnabled } from "@/lib/ai/image";
 import { addedWords } from "@/lib/assistant/added-words";
 import { plainName } from "@/lib/assistant/ask";
-import { proposalLines, SCHEMAS, STORY_VIDEO_ARGS, type ToolName } from "@/lib/assistant/tools";
+import { proposalLines, SCHEMAS, STORY_POST_ARGS, STORY_VIDEO_ARGS, type ToolName } from "@/lib/assistant/tools";
 import { defineWrite, type Card, type CardLine, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { db } from "@/lib/db";
 import { dict } from "@/lib/i18n";
@@ -128,16 +128,21 @@ const POST_PROBLEM = (p: PostProblem): string => {
       return "The media id is not one of the files attached in this chat. Use an id from the attachment list.";
     case "needJpeg":
       return "Instagram takes only JPEG pictures and the attached picture is not a JPEG. Ask the person for a JPEG file.";
+    case "needMediaForStory":
+      return "A story needs exactly one attached picture or video. Ask the person to attach it first.";
   }
 };
 
 /** What post_now and schedule_post share: the post must be whole, fit the platforms, and be possible with the connected accounts. */
-async function checkPost(ctx: ToolCtx, args: { caption: string; targets: ("FB" | "IG")[]; media?: string; product?: string; when?: string }) {
+async function checkPost(ctx: ToolCtx, args: { caption: string; targets: ("FB" | "IG")[]; media?: string; product?: string; when?: string; surface?: "FEED" | "STORY" }) {
   const targets = [...new Set(args.targets)];
+  const story = args.surface === "STORY";
+  if (story && !args.media) refuse("A story needs exactly one attached picture or video. Ask the person to attach it first.");
   if (!args.caption && !args.media) refuse("A post needs a caption or an attached picture or video.");
   if (targets.includes("IG") && !args.media) refuse("Instagram posts need an attached picture or video.");
   needFiles(ctx, args.media ? [args.media] : [], "the post");
-  const tooLong = captionProblems(args.caption, targets as Target[])[0];
+  // A story sends no caption, so a long one is harmless.
+  const tooLong = story ? undefined : captionProblems(args.caption, targets as Target[])[0];
   if (tooLong) refuse(tooLong.problem === "hashtags" ? "Instagram allows at most 30 hashtags in one caption." : `The caption is too long for ${platformName(tooLong.target as "FB" | "IG")}.`);
   if (args.when !== undefined) {
     const problem = scheduleProblem(targets, baghdadLocalToUtc(args.when), new Date(), dict("en").actions.publish);
@@ -344,7 +349,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     description:
       "Publish a post right now to Facebook and/or Instagram. caption: the post text (it may be empty only when a file is attached). targets: [\"FB\"], [\"IG\"] or both; Instagram needs a picture (JPEG) or a video. " +
       "media: the id of one attached file, for example \"a1\". product: the exact name, or the id from list_products, of the product the post is about. " +
-      "Refused when a platform is not connected, or when there are several Pages or Instagram accounts and the person has not chosen one in the chat (show_accounts lets them choose). It posts as the account they chose, and the card names it.",
+      "Refused when a platform is not connected, or when there are several Pages or Instagram accounts and the person has not chosen one in the chat (show_accounts lets them choose). It posts as the account they chose, and the card names it. " +
+      `surface: ${STORY_POST_ARGS}`,
     schema: SCHEMAS.post_now,
     kinds: ["shop"],
     permission: "publish",
@@ -360,7 +366,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     name: "schedule_post",
     description:
       "Publish a post to Facebook and/or Instagram at a later time. Same arguments as post_now, plus when: Baghdad wall-clock time as YYYY-MM-DDTHH:mm, from 10 minutes to 60 days from now. " +
-      "Work out the date from the current Baghdad time in the account snapshot; never guess it.",
+      "Work out the date from the current Baghdad time in the account snapshot; never guess it. " +
+      `surface: ${STORY_POST_ARGS}`,
     schema: SCHEMAS.schedule_post,
     kinds: ["shop"],
     permission: "publish",

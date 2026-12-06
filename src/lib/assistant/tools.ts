@@ -40,6 +40,8 @@ export const toolsOf = (kind: WorkspaceKind): readonly ToolName[] => (kind === "
 const attId = z.string().regex(/^a\d{1,2}$/);
 const product = z.string().trim().max(120).optional();
 const targets = z.array(z.enum(["FB", "IG"])).min(1).max(2);
+/** FEED (a normal post, the default) or STORY (a 24-hour Facebook / Instagram Story: one picture or video, no caption). Left out = FEED. */
+const surface = z.enum(["FEED", "STORY"]).optional();
 const caption = z.string().trim().max(2000).default("");
 /** A section of the news: "breaking" or an id of the source filter (checked again by the action that runs it). */
 const section = z.enum(FRAME_SECTIONS as unknown as [string, ...string[]]);
@@ -73,12 +75,13 @@ export const SCHEMAS = {
     review: z.boolean().optional(),
     format: videoFormat.optional(),
   }),
-  post_now: z.object({ caption, targets, media: attId.optional(), product }),
+  post_now: z.object({ caption, targets, media: attId.optional(), product, surface }),
   schedule_post: z.object({
     caption,
     targets,
     media: attId.optional(),
     product,
+    surface,
     /** Baghdad wall-clock time, YYYY-MM-DDTHH:mm. */
     when: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
   }),
@@ -177,12 +180,19 @@ export const VIDEO_HONESTY_RULE =
 export const DAILY_VIDEO_RULE =
   'THE OWNER\'S DAILY VIDEO PLAN: when the owner says something like "every day make me a video in this style (and publish it)", that is a standing plan of their own: call set_daily_video ONCE with idea = their prompt copied word for word (never rewritten, shortened or extended), kind (story when their idea is a story for a content channel), publishTo = the platforms they named (Facebook, Instagram, YouTube; when they want it posted and named none: every connected Facebook Page and Instagram account), and mode PUBLISH when they want it posted by itself or DRAFT when they only want it made. Decide everything else yourself and say it in one short line: no questions. The one question you may ask is for YouTube, when it is wanted and the owner has not yet said who may watch (everyone, only people with the link, or only them) and whether the videos are made for kids: ask both in ONE short question and never answer them for the owner. A general idea (a genre or a wish, no case named) gets a different real case every day; a story told from memory or about a very recent case is never posted by itself, it waits as a draft; YouTube keeps every upload Private until Google finishes reviewing Gituas. After the owner confirms, say plainly what runs every day and where it goes.';
 
+/**
+ * What the model must know about a Story post (post_now / schedule_post surface "STORY"). It is the 24-hour round-ring Instagram / Facebook Story,
+ * NOT a story video (make_video kind "story") and NOT a news story. TikTok, YouTube and WhatsApp have no Story in their APIs.
+ */
+export const STORY_POST_ARGS =
+  'surface "STORY" posts a 24-hour Instagram / Facebook Story (the round-ring story: not a story video made by make_video, not a news story): it needs exactly one attached picture or video, takes no caption (the caption is ignored: leave it empty) and no product, and goes to Facebook and Instagram only. Left out, surface is "FEED", a normal post. When the owner asks for a TikTok, YouTube or WhatsApp story, propose nothing: say, in the language of the owner, that TikTok / YouTube do not allow apps to post stories and WhatsApp status cannot be posted from here, and offer to post it as a normal video or as a Facebook / Instagram story instead.';
+
 /** What the model is told about the tools. */
 export const TOOL_HELP = `Tools (you may propose ONE per answer, in "action": {"tool": "...", "args": {...}}; the owner must confirm it):
 - make_picture {idea, shape: "square"|"portrait", references?: ["a1"], product?: "<product name>"}: make an AI picture.
 - make_video {idea, product?, language?: "ckb"|"ar"|"en", kind?: "ad"|"story", photos?: boolean, review?: boolean, format?: "vertical"|"wide"}: make a short AI video (takes a few minutes). The video language is the owner's choice (ckb = Sorani Kurdish, ar = Arabic, en = English); pass language only when the owner explicitly names the video language (the language they write their message or idea in says nothing about it), else the shop's video language is used. kind "story" is a story/content video of about a minute that needs no product; left out, a video of a product you name is an ad, and with no product the page's purpose decides. An ad idea is cut to 300 characters, a story's may be up to 1200. ${STORY_VIDEO_ARGS}
-- post_now {caption, targets: ["FB","IG"], media?: "a1", product?}: publish a post right now. Instagram needs a picture or video.
-- schedule_post {caption, targets, media?, product?, when: "YYYY-MM-DDTHH:mm"}: the same, at that Baghdad time (10 minutes to 60 days ahead; Facebook and Instagram only).
+- post_now {caption, targets: ["FB","IG"], media?: "a1", product?, surface?: "FEED"|"STORY"}: publish a post right now. Instagram needs a picture or video. ${STORY_POST_ARGS}
+- schedule_post {caption, targets, media?, product?, surface?, when: "YYYY-MM-DDTHH:mm"}: the same, at that Baghdad time (10 minutes to 60 days ahead; Facebook and Instagram only).
 - set_auto_replies {on: true|false}: switch the automatic replies on or off.
 - set_autopilot {mode: "OFF"|"DRAFT"|"PUBLISH", perDay?: 1-3}: the automatic posts (DRAFT = prepare only).
 - set_daily_video {mode?: "OFF"|"DRAFT"|"PUBLISH", hour?: 0-23, language?: "ckb"|"ar"|"en", idea?: "<the owner's words, verbatim>", kind?: "ad"|"story", format?: "vertical"|"wide", review?: boolean, photos?: boolean, publishTo?: ["FB"|"IG"|"YT"], youtubePrivacy?: "public"|"unlisted"|"private", youtubeMadeForKids?: boolean}: a video made every day, in the shop's video language, from the owner's own plan. Give at least one field; mode left out keeps the daily video as it is (on or off), so a change of only the language or the hour does not switch it. language saves the shop's video language: pass it only when the owner explicitly names it (the language of their message says nothing about it). idea is the owner's own prompt, copied word for word (at most 600 characters), made again every day: with no case named in it, a different real case is chosen each day. PUBLISH posts every day's video to publishTo by itself (the platforms the owner named; with none named, every connected Facebook Page and Instagram account); DRAFT only makes it and keeps it for the owner to read. YouTube (YT) needs youtubePrivacy and youtubeMadeForKids, which are the owner's own declarations: when YT is wanted and the owner has not said them, ask ONE short question for both; everything else is decided without asking.
@@ -253,6 +263,10 @@ export interface FieldLabels {
   modePublish: string;
   attached: (n: number) => string;
   noMedia: string;
+  // A post's surface row: "Type: Story (24 hours, no caption)" (older callers may not carry it).
+  surface?: string;
+  surfaceFeed?: string;
+  surfaceStory?: string;
   // The video's own rows: its language and kind (the shop's screens carry them; older callers may not).
   language?: string;
   kind?: string;
@@ -353,9 +367,15 @@ export function proposalLines(
     case "post_now":
     case "schedule_post":
       add(f.targets, (a.targets as string[]).map((t) => (t === "FB" ? "Facebook" : "Instagram")).join(" + "));
-      add(f.caption, a.caption);
-      add(f.media, a.media ? fileName(a.media) : f.noMedia);
-      add(f.product, a.product);
+      if (a.surface === "STORY") {
+        // A story has no caption and no product: the card says what it is and never shows a caption that would not be posted.
+        add(f.surface ?? "Type", f.surfaceStory ?? "Story");
+        add(f.media, a.media ? fileName(a.media) : f.noMedia);
+      } else {
+        add(f.caption, a.caption);
+        add(f.media, a.media ? fileName(a.media) : f.noMedia);
+        add(f.product, a.product);
+      }
       add(f.shop, ctx.shop);
       if (p.tool === "schedule_post") add(f.when, String(a.when).replace("T", " "));
       break;

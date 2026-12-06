@@ -22,6 +22,8 @@ export interface ScheduledRow {
   targets: Target[];
   status: "PENDING" | "RUNNING" | "FAILED";
   lastError: string | null;
+  /** "STORY" for a 24-hour Story; a normal post leaves it out. */
+  surface?: "STORY";
 }
 
 /**
@@ -136,6 +138,7 @@ export async function listScheduled(): Promise<ScheduledRow[]> {
       targets: input?.targets ?? [],
       status: r.status as ScheduledRow["status"],
       lastError: r.lastError,
+      ...(input?.surface === "STORY" ? { surface: "STORY" as const } : {}),
     };
   });
 }
