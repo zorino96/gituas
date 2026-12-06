@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { dict, getLang, dirOf } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
+import { HtmlLang } from "../(site)/_components/html-lang";
 
 export const metadata: Metadata = { title: "Gituas", robots: { index: false, follow: false } };
 
@@ -11,6 +12,7 @@ export default async function OfflinePage() {
   const t = dict(lang);
   return (
     <LangProvider lang={lang}>
+      <HtmlLang lang={lang} dir={dirOf(lang)} />
       <main dir={dirOf(lang)} lang={lang} style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", boxSizing: "border-box", background: "#fafafa", color: "#09090b", fontFamily: "system-ui, sans-serif", textAlign: "center" }}>
         <div style={{ maxWidth: 360 }}>
           <p style={{ fontSize: 18, fontWeight: 600, margin: "0 0 8px" }}>{t.layout.offline.title}</p>

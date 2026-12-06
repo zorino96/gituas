@@ -6,6 +6,7 @@ import { dirOf } from "@/lib/i18n/lang";
 import { NEWSROOM_ORIGIN } from "@/lib/hosts";
 import { CHROME } from "@/lib/site/chrome";
 import { DOC_LANG, SITE_TO_LANG, sitePath, type SiteLang } from "@/lib/site/langs";
+import { HtmlLang } from "./html-lang";
 import { LangLinks } from "./lang-links";
 
 /** The frame of every public page: header with the language links, the page, a footer with the legal links. */
@@ -15,6 +16,7 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
 
   return (
     <div className={`site ${gmFontVars}`} dir={dirOf(SITE_TO_LANG[lang])} lang={DOC_LANG[lang]} data-lang={lang}>
+      <HtmlLang lang={DOC_LANG[lang]} dir={dirOf(SITE_TO_LANG[lang])} />
       <a className="site-skip" href="#main">
         {c.nav.skip}
       </a>

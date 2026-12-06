@@ -42,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${fraunces.variable} ${instrument.variable} ${splineMono.variable}`}
     >
       <body className="antialiased">
