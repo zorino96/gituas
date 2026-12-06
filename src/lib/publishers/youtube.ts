@@ -15,6 +15,7 @@ import { accountWhere } from "@/lib/oauth/account-scope";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { newestFirst, usableOrRefreshable } from "@/lib/oauth/pick";
 import type { PublishResult } from "./index";
+import { isShortsFit, videoInfoFromFile, withShortsTag } from "./youtube-shorts";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const UPLOAD_URL =
@@ -83,10 +84,11 @@ async function youTubeCredential(tenantId: string): Promise<{ id: string; token:
   return { id: cred.id, token: j.access_token as string };
 }
 
+/** `short` is set when the upload is a Short (vertical or square, up to 3 minutes): #Shorts went into the description once. */
 export async function publishToYouTube(
   tenantId: string,
   content: { title: string; description: string; videoUrl?: string; privacy: "public" | "unlisted" | "private"; madeForKids: boolean },
-): Promise<PublishResult> {
+): Promise<PublishResult & { short?: boolean }> {
   // The person chose all of these for this upload; nothing is filled in for them.
   if (!content.title.trim()) return { ok: false, error: "YouTube needs a title." };
   if (!content.videoUrl || !/^https:\/\//i.test(content.videoUrl)) {
@@ -102,11 +104,14 @@ export async function publishToYouTube(
     const vidRes = await fetch(content.videoUrl);
     if (!vidRes.ok) return { ok: false, error: `Could not fetch video (${vidRes.status}).` };
     const videoBuf = Buffer.from(await vidRes.arrayBuffer());
+    // The file's own header says whether YouTube will take it as a Short; that is read from the bytes already downloaded.
+    const short = isShortsFit(videoInfoFromFile(videoBuf));
+    const description = short ? withShortsTag(content.description) : content.description;
 
     const metadata = JSON.stringify({
       snippet: {
         title: content.title.trim(),
-        description: content.description,
+        description,
       },
       status: { privacyStatus: content.privacy, selfDeclaredMadeForKids: content.madeForKids },
     });
@@ -135,7 +140,7 @@ export async function publishToYouTube(
     // Only the row that was used: touching every YouTube row gave them all the same updatedAt, and
     // the next pick could then land on an old, broken connection.
     await db.oAuthCredential.update({ where: { id: cred.id }, data: { lastUsedAt: new Date() } });
-    return { ok: true, externalId: String(j.id), permalinkUrl: `https://youtu.be/${j.id}` };
+    return { ok: true, externalId: String(j.id), permalinkUrl: `https://youtu.be/${j.id}`, ...(short ? { short: true } : {}) };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "YouTube call failed" };
   }

@@ -27,6 +27,8 @@ import { TikTokFields, useTikTokForm } from "./tiktok-section";
 import { storyVideoOutOfRange, withoutStoryBlocked } from "./story-ui";
 import { carouselBlock, moveItem, roomFor, withoutCarouselBlocked } from "./carousel-ui";
 import { fbVideoHint } from "./reel-ui";
+import { ytShortHint } from "./short-ui";
+import { youtubeShortCopy } from "@/lib/i18n/youtube-short";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 const MAX_BYTES = 250 * 1024 * 1024;
@@ -91,6 +93,7 @@ export function PublishClient({
   const router = useRouter();
   const base = useBase();
   const t = useT();
+  const shortCopy = youtubeShortCopy(useLang());
   const isNewsroom = base === "/newsroom";
 
   // media: the files of the post, in order. One file is a normal post; two to ten pictures and/or videos are a carousel (the first is the cover).
@@ -199,6 +202,7 @@ export function PublishClient({
   const showFbVideo = on.FB && isVideo && !story;
   const reelSize = slots.length === 1 ? slots[0].size : undefined;
   const reelHint = fbVideoHint(fbVideo, reelSize, media?.durationSec);
+  const shortHint = ytShortHint(reelSize, media?.durationSec);
   const uploading = slots.some((x) => !x.media);
   const room = roomFor(slots.length, story);
 
@@ -577,7 +581,9 @@ export function PublishClient({
                         ? t.publish.storyPosted
                         : r.reel
                           ? t.publish.reelPosted
-                          : t.publish.posted}
+                          : r.short
+                            ? shortCopy.posted
+                            : t.publish.posted}
                   </small>
                 ) : (
                   <small className="gm-err" style={{ margin: 0 }}>{friendlyError(r.error, t)}</small>
@@ -982,6 +988,7 @@ export function PublishClient({
               {ytDescriptionBytes(youtube.description)} / {YT_DESCRIPTION_MAX}
             </small>
           </div>
+          {shortHint !== "unknown" && <small className="gm-hint">{shortHint === "short" ? shortCopy.willBeShort : shortCopy.notShort}</small>}
           <div role="radiogroup" aria-label={t.publish.ytPrivacy}>
             <p className="gm-sub" style={{ margin: "4px 0 0", fontWeight: 600 }}>{t.publish.ytPrivacy}</p>
             {YT_PRIVACY.map((p) => (

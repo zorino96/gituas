@@ -100,6 +100,8 @@ export interface PublishOutcome {
   surface?: "STORY";
   /** Facebook: set (to the Page id) when the video went out as a Reel. */
   reel?: string;
+  /** YouTube: set when the video went out as a Short (vertical or square, up to 3 minutes); #Shorts was added to the description. */
+  short?: boolean;
 }
 
 async function audit(tenantId: string, action: string, reasoning: string, metadata: Prisma.InputJsonObject = {}) {
@@ -284,7 +286,7 @@ export async function publishForWorkspace(
         madeForKids: yt.madeForKids!,
         videoUrl: input.media!.url,
       });
-      return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error };
+      return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error, ...(r.short ? { short: true } : {}) };
     }
     // TikTok pulls the video from our verified domain, through the media proxy.
     const tt = input.tiktok;
@@ -348,6 +350,7 @@ export async function publishForWorkspace(
       ...(story ? { surface: "STORY" } : {}),
       // The Page id of a Reel: the 24-hour Reel limit (30 per Page) is counted from these rows.
       ...(r.reel ? { reel: r.reel } : {}),
+      ...(r.short ? { short: true } : {}),
       ...(carousel ? { items: carousel.length } : {}),
       ...(r.error ? { error: r.error.slice(0, 500) } : {}),
     };
