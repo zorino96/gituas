@@ -32,7 +32,7 @@ export default function LegalLayout({ children }: { children: ReactNode }) {
           <Link href="/privacy" className="hover:text-fg transition-colors">privacy</Link>
           <Link href="/terms" className="hover:text-fg transition-colors">terms</Link>
           <Link href="/data-deletion" className="hover:text-fg transition-colors">data deletion</Link>
-          <span className="ml-auto normal-case tracking-normal text-fg-dim/70">© 2026 Gituas</span>
+          <span className="ms-auto normal-case tracking-normal text-fg-dim/70">© 2026 Gituas</span>
         </div>
       </footer>
     </div>

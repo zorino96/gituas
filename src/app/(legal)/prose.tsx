@@ -23,7 +23,7 @@ export function P({ children }: { children: ReactNode }) {
 
 export function UL({ children }: { children: ReactNode }) {
   return (
-    <ul className="list-disc pl-5 space-y-2 text-[15px] leading-7 text-fg-dim mb-4 marker:text-money">
+    <ul className="list-disc ps-5 space-y-2 text-[15px] leading-7 text-fg-dim mb-4 marker:text-money">
       {children}
     </ul>
   );

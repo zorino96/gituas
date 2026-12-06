@@ -294,7 +294,7 @@ body {
 }
 
 .cursor-blink::after {
-  content: "▍"; margin-left: 2px; color: var(--color-money);
+  content: "▍"; margin-inline-start: 2px; color: var(--color-money);
   animation: blink 1.1s step-end infinite;
 }
 @keyframes blink { 50% { opacity: 0; } }
