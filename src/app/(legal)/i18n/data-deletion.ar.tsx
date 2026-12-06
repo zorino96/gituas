@@ -18,7 +18,7 @@ export default function Body({
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">حذف البيانات</h1>
-      <Updated date="10 تشرين الأول 2026" />
+      <Updated label="آخر تحديث" date="10 تشرين الأول 2026" />
 
       <P>
         هذه الصفحة ترجمة مقدَّمة للتيسير فقط. النسخة الإنجليزية هي النسخة الملزمة قانونًا، وتسود على

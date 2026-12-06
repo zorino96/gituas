@@ -17,7 +17,7 @@ export const isLegalLang = (v: unknown): v is LegalLang => typeof v === "string"
 
 const META: Record<LegalKey, Record<LegalLang, { title: string; description: string }>> = {
   privacy: {
-    ku: { title: "سیاسەتی تایبەتێتی | Gituas", description: "چۆن Gituas و Hawalnoos داتاکانت کۆدەکەنەوە، بەکاری دەهێنن، هەڵیدەگرن و دەیسڕنەوە. وەرگێڕانی کوردی؛ وەشانی ئینگلیزی پابەندکەرە." },
+    ku: { title: "سیاسەتی تایبەتمەندی | Gituas", description: "چۆن Gituas و Hawalnoos داتاکانت کۆدەکەنەوە، بەکاری دەهێنن، هەڵیدەگرن و دەیسڕنەوە. وەرگێڕانی کوردی؛ وەشانی ئینگلیزی پابەندکەرە." },
     ar: { title: "سياسة الخصوصية | Gituas", description: "كيف تجمع Gituas وHawalnoos بياناتك وتستخدمها وتخزنها وتحذفها. ترجمة عربية؛ النسخة الإنجليزية هي الملزمة." },
   },
   terms: {

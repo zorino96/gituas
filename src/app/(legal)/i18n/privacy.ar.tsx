@@ -5,7 +5,7 @@ export default function Body() {
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">سياسة الخصوصية</h1>
-      <Updated date="4 كانون الأول 2026" />
+      <Updated label="آخر تحديث" date="4 كانون الأول 2026" />
 
       <P>
         هذه الصفحة ترجمة مقدَّمة للتسهيل فقط. النسخة الإنكليزية هي النسخة الملزِمة قانونًا، وهي التي

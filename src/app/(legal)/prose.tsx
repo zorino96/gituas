@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function Updated({ date }: { date: string }) {
+/** label: a translated "Last updated"; translated pages drop the letter-spacing, which breaks Arabic-script joining. */
+export function Updated({ date, label }: { date: string; label?: string }) {
+  if (label) return <p className="text-xs text-fg-dim mb-10">{label} · {date}</p>;
   return (
     <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-fg-dim mb-10">
       Last updated · {date}

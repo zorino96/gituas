@@ -4,7 +4,7 @@ import { Lead, H2, P, UL, LI, Strong, InLink, ExtLink } from "../prose";
 export default function Body() {
   return (
     <article>
-      <h1 className="font-display text-4xl md:text-5xl leading-tight">سیاسەتی تایبەتێتی</h1>
+      <h1 className="font-display text-4xl md:text-5xl leading-tight">سیاسەتی تایبەتمەندی</h1>
       {/* Same look as <Updated>, but with a Kurdish label and without letter-spacing (which breaks Arabic-script joining). */}
       <p className="text-xs text-fg-dim mb-10">دوایین نوێکردنەوە · 4ی کانوونی یەکەمی 2026</p>
 

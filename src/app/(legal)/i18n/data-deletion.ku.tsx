@@ -12,7 +12,7 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">سڕینەوەی داتا</h1>
-      <Updated date="10ی تشرینی یەکەمی 2026" />
+      <Updated label="دوایین نوێکردنەوە" date="10ی تشرینی یەکەمی 2026" />
 
       <P>
         ئەمە وەرگێڕانێکە تەنها بۆ ئاسانکاری. وەشانی ئینگلیزی (
@@ -110,7 +110,7 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
       <P>
         کاتێک سڕینەوەکە تەواو بوو، بە ئیمەیڵ پشتڕاستی دەکەینەوە. ئەگەر هەر پرسیارێکت هەبوو،
         پەیوەندی بکە بە <ExtLink href="mailto:hello@gituas.com">hello@gituas.com</ExtLink>. هەروەها
-        سەیری <InLink href="/privacy">سیاسەتی نهێنیەتی (Privacy Policy)</InLink> ی ئێمە بکە.
+        سەیری <InLink href="/privacy">سیاسەتی تایبەتمەندی (Privacy Policy)</InLink>ی ئێمە بکە.
       </P>
     </article>
   );
