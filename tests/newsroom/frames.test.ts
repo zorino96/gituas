@@ -47,6 +47,9 @@ import { brandWithFrame, categoryOfStory, frameFor, FRAME_SECTIONS, isFrameSecti
 import { designFrame as realDesignFrame, fillHeadlineBand, FrameDesignError, framePrompt, hexRgb, keyOutMagenta } from "@/lib/news/frame-design";
 import { brandFrom } from "@/lib/cards/brand";
 
+// The first test pays the cold import of sharp and the frame modules; give it room.
+vi.setConfig({ testTimeout: 30_000 });
+
 const frames = [
   { section: "economy", framePath: "merchant/t1/frame-economy-1.png", frameText: "top" },
   { section: "breaking", framePath: "merchant/t1/frame-breaking-1.png", frameText: "middle" },
