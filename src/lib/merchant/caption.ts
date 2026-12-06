@@ -78,6 +78,50 @@ export interface YouTubeOptions {
   description: string;
   privacy: YtPrivacy | null;
   madeForKids: boolean | null;
+  /** Optional extras (G-57, G-58): never asked of anyone, never defaulted except paidPromotion, which is sent as an explicit false. */
+  tags?: string[];
+  categoryId?: string;
+  defaultLanguage?: string;
+  defaultAudioLanguage?: string;
+  paidPromotion?: boolean;
+}
+
+/** The categories a video may be given (YouTube's assignable ones), by the name an AI app uses. */
+export const YT_CATEGORIES = {
+  film_animation: "1",
+  autos_vehicles: "2",
+  music: "10",
+  pets_animals: "15",
+  sports: "17",
+  travel_events: "19",
+  gaming: "20",
+  people_blogs: "22",
+  comedy: "23",
+  entertainment: "24",
+  news_politics: "25",
+  howto_style: "26",
+  education: "27",
+  science_technology: "28",
+  nonprofits_activism: "29",
+} as const;
+export type YtCategory = keyof typeof YT_CATEGORIES;
+export const YT_TAGS_MAX_CHARS = 500;
+const LANG_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+export const isLanguageTag = (s: string): boolean => LANG_TAG.test(s);
+
+/**
+ * Why YouTube would refuse these tags: more than 500 characters in all (a tag with a space counts its two quotation marks, and every comma
+ * counts), a tag over 100 characters, or an angle bracket. Empty when they fit.
+ */
+export function ytTagsProblem(tags: readonly string[]): "tags" | null {
+  let total = 0;
+  for (const raw of tags) {
+    const t = raw.trim();
+    if (!t || Array.from(t).length > 100 || /[<>,]/.test(t)) return "tags";
+    total += Array.from(t).length + (/\s/.test(t) ? 2 : 0);
+  }
+  total += Math.max(0, tags.length - 1);
+  return total > YT_TAGS_MAX_CHARS ? "tags" : null;
 }
 
 export const YT_TITLE_MAX = 100;
@@ -86,8 +130,8 @@ export const YT_DESCRIPTION_MAX = 5000;
 export const ytDescriptionBytes = (s: string): number => new TextEncoder().encode(s).length;
 
 /** Why YouTube would refuse these options: no title, too long, angle brackets (YouTube rejects them), or no privacy or audience chosen. */
-export function youtubeOptionProblems(o: YouTubeOptions): ("title" | "description" | "brackets" | "privacy" | "audience")[] {
-  const out: ("title" | "description" | "brackets" | "privacy" | "audience")[] = [];
+export function youtubeOptionProblems(o: YouTubeOptions): ("title" | "description" | "brackets" | "privacy" | "audience" | "tags" | "category" | "language")[] {
+  const out: ("title" | "description" | "brackets" | "privacy" | "audience" | "tags" | "category" | "language")[] = [];
   const title = typeof o.title === "string" ? o.title.trim() : "";
   const description = typeof o.description === "string" ? o.description : "";
   if (!title || Array.from(title).length > YT_TITLE_MAX) out.push("title");
@@ -95,6 +139,9 @@ export function youtubeOptionProblems(o: YouTubeOptions): ("title" | "descriptio
   if (/[<>]/.test(title + description)) out.push("brackets");
   if (!o.privacy || !(YT_PRIVACY as readonly string[]).includes(o.privacy)) out.push("privacy");
   if (typeof o.madeForKids !== "boolean") out.push("audience");
+  if (o.tags && ytTagsProblem(o.tags)) out.push("tags");
+  if (o.categoryId !== undefined && !(Object.values(YT_CATEGORIES) as string[]).includes(o.categoryId)) out.push("category");
+  if ((o.defaultLanguage !== undefined && !isLanguageTag(o.defaultLanguage)) || (o.defaultAudioLanguage !== undefined && !isLanguageTag(o.defaultAudioLanguage))) out.push("language");
   return out;
 }
 

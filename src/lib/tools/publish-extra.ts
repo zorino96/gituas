@@ -14,7 +14,7 @@ import { dict } from "@/lib/i18n";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
 import { noAccountText, TOO_MANY_LINKS } from "@/lib/mcp/tools/links";
-import { CAPTION_LIMITS, isJpegPath, YT_PRIVACY, youtubeOptionProblems, type YtPrivacy } from "@/lib/merchant/caption";
+import { CAPTION_LIMITS, isJpegPath, isLanguageTag, YT_CATEGORIES, YT_PRIVACY, youtubeOptionProblems, ytTagsProblem, type YtPrivacy } from "@/lib/merchant/caption";
 import { publishForWorkspace } from "@/lib/merchant/publish-core";
 import type { Role } from "@/lib/newsroom/roles";
 import { accountUsage } from "@/lib/oauth/account-limit";
@@ -40,6 +40,10 @@ export interface TikTokPrep {
   /** Two to ten pictures for a TikTok photo post, in order (media is the first of them). */
   items?: ChatAttachment[];
   mediaId?: string;
+  /** A photo post only: let TikTok add recommended music (G-53). The page shows it; the creator can still change the music in TikTok. */
+  autoAddMusic?: boolean;
+  /** A video only: the frame to use as the cover, in milliseconds (G-54). */
+  coverMs?: number;
   /** The time the AI app asked for (schedule_post); TikTok posts in Gituas are always sent live, so the page only shows it. */
   whenIso?: string;
 }
@@ -60,7 +64,16 @@ export async function prepareTikTok(args: Record<string, unknown>, c: Who, media
     return { ok: false, sentence: w.refuse.internal };
   }
   const id = typeof args.media_id === "string" ? args.media_id.trim() : "";
-  return { ok: true, prep: { caption, media, ...(items ? { items } : {}), ...(id ? { mediaId: id } : {}), ...(whenIso ? { whenIso } : {}) } };
+  // The two optional TikTok settings: each belongs to one kind of post. Said in words, never silently dropped.
+  const isPhoto = media.kind === "image";
+  const music = typeof args.auto_add_music === "boolean" ? args.auto_add_music : undefined;
+  if (music !== undefined && !isPhoto) return { ok: false, sentence: "auto_add_music is only for a TikTok photo post. Leave it out for a video. Nothing was prepared." };
+  const cover = typeof args.cover_ms === "number" ? args.cover_ms : undefined;
+  if (cover !== undefined) {
+    if (isPhoto) return { ok: false, sentence: "cover_ms is only for a TikTok video (the frame used as the cover). Leave it out for pictures. Nothing was prepared." };
+    if (!Number.isInteger(cover) || cover < 0 || cover > 36_000_000) return { ok: false, sentence: "cover_ms must be a whole number of milliseconds from the start of the video (0 or more). Nothing was prepared." };
+  }
+  return { ok: true, prep: { caption, media, ...(items ? { items } : {}), ...(id ? { mediaId: id } : {}), ...(music !== undefined ? { autoAddMusic: music } : {}), ...(cover !== undefined ? { coverMs: cover } : {}), ...(whenIso ? { whenIso } : {}) } };
 }
 
 /** Makes the TikTok link. Its text is for the AI app only: it is never written to the audit log. */
@@ -78,6 +91,8 @@ export async function tiktokLink(c: Who, p: TikTokPrep): Promise<{ ok: true; tex
         // Several photos: the page reads the whole list from this row (the first file is also url / pathname / kind above).
         ...(p.items ? { items: p.items.map((f) => ({ url: f.url, pathname: f.pathname, kind: f.kind })) } : {}),
         ...(p.mediaId ? { mediaId: p.mediaId } : {}),
+        ...(p.autoAddMusic !== undefined ? { autoAddMusic: p.autoAddMusic } : {}),
+        ...(p.coverMs !== undefined ? { coverMs: p.coverMs } : {}),
         ...(p.whenIso ? { when: p.whenIso } : {}),
       },
     });
@@ -104,6 +119,52 @@ export interface YouTubePrep {
   /** The channel named with youtube_account (it is also the call's account scope). */
   account?: string;
   stripped: boolean;
+  /** Optional details the AI app chose (G-57, G-58). Left out = YouTube's own defaults, except paidPromotion, which is sent as an explicit false. */
+  tags?: string[];
+  categoryId?: string;
+  defaultLanguage?: string;
+  defaultAudioLanguage?: string;
+  paidPromotion: boolean;
+}
+
+/** The optional YouTube details of a call, checked: a refusal says which one and how to fix it. Pure apart from the words it removes from tags. */
+export function youtubeExtras(args: Record<string, unknown>, corpus: ReturnType<typeof ownerCorpus>): { ok: true; extras: Pick<YouTubePrep, "tags" | "categoryId" | "defaultLanguage" | "defaultAudioLanguage" | "paidPromotion"> } | { ok: false; sentence: string } {
+  let tags: string[] | undefined;
+  if (args.youtube_tags !== undefined) {
+    if (!Array.isArray(args.youtube_tags) || args.youtube_tags.some((t) => typeof t !== "string")) return { ok: false, sentence: "youtube_tags must be a list of words. Nothing was posted." };
+    const seen = new Set<string>();
+    tags = [];
+    for (const raw of args.youtube_tags as string[]) {
+      const t = cleanOutbound(raw.replace(/^#+/, ""), corpus).replace(/\s+/g, " ").trim();
+      if (t && !seen.has(t.toLowerCase())) {
+        seen.add(t.toLowerCase());
+        tags.push(t);
+      }
+    }
+    if (ytTagsProblem(tags)) return { ok: false, sentence: "youtube_tags do not fit: YouTube takes at most 500 characters in all (commas count, a tag with a space counts two more), each tag up to 100 characters, none with < > or a comma. Shorten the list and try again. Nothing was posted." };
+    if (!tags.length) tags = undefined;
+  }
+  let categoryId: string | undefined;
+  if (args.youtube_category !== undefined) {
+    const c = String(args.youtube_category).trim();
+    const byName = (YT_CATEGORIES as Record<string, string>)[c];
+    if (byName) categoryId = byName;
+    else if ((Object.values(YT_CATEGORIES) as string[]).includes(c)) categoryId = c;
+    else return { ok: false, sentence: `youtube_category must be one of: ${Object.keys(YT_CATEGORIES).join(", ")}. Nothing was posted.` };
+  }
+  const lang = (key: "youtube_language" | "youtube_audio_language"): string | undefined | "bad" => {
+    if (args[key] === undefined) return undefined;
+    const v = String(args[key]).trim();
+    return isLanguageTag(v) ? v : "bad";
+  };
+  const defaultLanguage = lang("youtube_language");
+  const defaultAudioLanguage = lang("youtube_audio_language");
+  if (defaultLanguage === "bad" || defaultAudioLanguage === "bad") return { ok: false, sentence: "youtube_language and youtube_audio_language must be language codes such as ckb, ar or en. Nothing was posted." };
+  if (args.youtube_paid_promotion !== undefined && typeof args.youtube_paid_promotion !== "boolean") return { ok: false, sentence: "youtube_paid_promotion must be true or false. Nothing was posted." };
+  return {
+    ok: true,
+    extras: { ...(tags ? { tags } : {}), ...(categoryId ? { categoryId } : {}), ...(defaultLanguage ? { defaultLanguage } : {}), ...(defaultAudioLanguage ? { defaultAudioLanguage } : {}), paidPromotion: args.youtube_paid_promotion === true },
+  };
 }
 
 /** Everything that can be refused before the upload (nothing is written). The privacy and the audience are the owner's answers, never the AI app's. */
@@ -126,6 +187,8 @@ export async function prepareYouTube(args: Record<string, unknown>, c: Who, medi
   if (problems.includes("title")) return { ok: false, sentence: "youtube_title must be at most 100 characters. Shorten it and try again." };
   if (problems.includes("description")) return { ok: false, sentence: "The caption is too long for a YouTube description (5000 bytes). Shorten it and try again." };
   if (problems.includes("brackets")) return { ok: false, sentence: "YouTube does not accept < or > in the title or the description. Remove them and try again." };
+  const extras = youtubeExtras(args, corpus);
+  if (!extras.ok) return extras;
   const account = scopedAccount("YOUTUBE");
   try {
     const lists = await loadAccountLists(c.tenantId);
@@ -136,7 +199,7 @@ export async function prepareYouTube(args: Record<string, unknown>, c: Who, medi
   }
   // While Google has not approved public uploads, every upload is private whatever was asked (the result says so).
   const privacy: YtPrivacy = isSoon("youtube_public") ? "private" : asked!;
-  return { ok: true, prep: { title, description, asked: asked!, privacy, madeForKids: kids!, media, ...(account ? { account } : {}), stripped: title !== rawTitle || description !== rawDescription } };
+  return { ok: true, prep: { title, description, asked: asked!, privacy, madeForKids: kids!, media, ...(account ? { account } : {}), stripped: title !== rawTitle || description !== rawDescription, ...extras.extras } };
 }
 
 /** The upload itself, through the merchant Publish path (publishForWorkspace, which calls publishToYouTube and writes its own audit row). */
@@ -149,7 +212,7 @@ export async function uploadYouTube(c: Who, p: YouTubePrep): Promise<{ ok: true;
           caption: p.description,
           targets: ["YT"],
           media: { url: p.media.url, pathname: p.media.pathname, type: "VIDEO" },
-          youtube: { title: p.title, description: p.description, privacy: p.privacy, madeForKids: p.madeForKids },
+          youtube: { title: p.title, description: p.description, privacy: p.privacy, madeForKids: p.madeForKids, ...(p.tags ? { tags: p.tags } : {}), ...(p.categoryId ? { categoryId: p.categoryId } : {}), ...(p.defaultLanguage ? { defaultLanguage: p.defaultLanguage } : {}), ...(p.defaultAudioLanguage ? { defaultAudioLanguage: p.defaultAudioLanguage } : {}), paidPromotion: p.paidPromotion },
           ...(p.account ? { accounts: { YT: [p.account] } } : {}),
         },
         dict("en"),

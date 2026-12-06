@@ -74,8 +74,8 @@ export const TOOL_GROUPS = {
     ],
   },
   video_platforms: {
-    about: "Uploading a video to YouTube, preparing a TikTok post (a personal link), and TikTok's rules, recent posts and a post's status.",
-    tools: ["post_youtube", "post_tiktok", "get_tiktok_creator_info", "list_tiktok_posts", "get_tiktok_post_status"],
+    about: "Uploading a video to YouTube (tags, category, languages, paid placement), a YouTube video's thumbnail and its numbers (views, likes, comments), preparing a TikTok post (a personal link; photo music, video cover frame), and TikTok's rules, recent posts and a post's status.",
+    tools: ["post_youtube", "post_tiktok", "get_tiktok_creator_info", "list_tiktok_posts", "get_tiktok_post_status", "set_youtube_thumbnail", "get_youtube_video_stats"],
   },
 } as const satisfies Record<string, ToolGroupInfo>;
 

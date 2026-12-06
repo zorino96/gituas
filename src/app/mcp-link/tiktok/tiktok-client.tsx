@@ -22,6 +22,8 @@ export function TikTokLinkClient({
   mediaUrls,
   isVideo,
   when,
+  autoAddMusic,
+  coverMs,
 }: {
   token: string;
   caption: string;
@@ -30,6 +32,10 @@ export function TikTokLinkClient({
   mediaUrls?: string[];
   isVideo: boolean;
   when: string | null;
+  /** Set by the AI app for a photo post: recommended music is (or is not) added. Shown, so nothing is hidden from the creator. */
+  autoAddMusic?: boolean;
+  /** Set by the AI app for a video: the cover frame, in milliseconds. Shown. */
+  coverMs?: number;
 }) {
   const t = useT();
   const words = mcpWords(useLang());
@@ -160,6 +166,8 @@ export function TikTokLinkClient({
       </div>
 
       {when && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokPlanned(kuDateTime(when, t))}</p>}
+      {!isVideo && autoAddMusic !== undefined && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokMusic(autoAddMusic)}</p>}
+      {isVideo && coverMs !== undefined && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokCover(coverMs / 1000)}</p>}
 
       <TikTokFields t={t} tt={tt} error={ttError} isVideo={isVideo} form={form} set={set} />
 

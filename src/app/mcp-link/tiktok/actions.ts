@@ -92,6 +92,9 @@ export async function tiktokLinkPostAction(token: string, input: { caption: stri
         commercial: !!tt.commercial,
         yourBrand: !!tt.yourBrand,
         branded: !!tt.branded,
+        // What the AI app set and the page showed (from the link row, never from the page): music for photos, the cover frame for a video.
+        ...(prepared.autoAddMusic !== undefined ? { autoAddMusic: prepared.autoAddMusic } : {}),
+        ...(prepared.coverMs !== undefined ? { coverMs: prepared.coverMs } : {}),
       },
     }),
   );

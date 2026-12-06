@@ -128,6 +128,8 @@ export const mcpEn: typeof mcpCkb = {
     tiktokHint: "Check the details, choose who can see it, then press Post yourself. Nothing is posted until you do.",
     tiktokCaption: "Caption",
     tiktokPlanned: (when: string) => `Your AI app planned this for ${when}. TikTok posts go out when you press Post.`,
+    tiktokMusic: (on: boolean): string => (on ? "TikTok will add recommended music to the photos. You can change the music in TikTok afterwards." : "No music will be added to the photos."),
+    tiktokCover: (seconds: number) => `The cover picture is the frame at ${seconds} seconds.`,
     tiktokPost: "Post to TikTok",
     tiktokPosting: "Posting…",
     tiktokFailed: "It was not posted. Ask your AI app for a new link.",

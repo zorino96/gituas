@@ -19,6 +19,7 @@ import { accountWhere } from "@/lib/oauth/account-scope";
 import { vaultDecrypt } from "@/lib/vault";
 import { newestFirst, usableOrRefreshable } from "@/lib/oauth/pick";
 import { refreshTikTokToken } from "./tiktok-token";
+import { isUnverifiedUrl, pushVideoToTikTok } from "./tiktok-upload";
 import {
   ownsTikTokPublish,
   parseJsonQuotingIds,
@@ -200,6 +201,10 @@ export interface TikTokPostOptions {
   brandOrganicToggle: boolean;
   /** "Branded content" — a paid partnership with a third party. */
   brandContentToggle: boolean;
+  /** A video only: the frame used as the cover, in milliseconds from the start (G-54). Sent only when someone chose it. */
+  coverMs?: number;
+  /** A photo post only: TikTok adds recommended music (G-53). Sent only when someone chose it, as an explicit true or false. */
+  autoAddMusic?: boolean;
 }
 
 /** Turn TikTok's init failure into something the account owner can act on.
@@ -271,6 +276,16 @@ export async function publishToTikTok(
   }
 
   // 2. Initialise the Direct Post (pull the video from our verified domain).
+  const postInfo = {
+    title: content.title.slice(0, 2200),
+    privacy_level: options.privacyLevel,
+    disable_comment: options.disableComment,
+    disable_duet: options.disableDuet,
+    disable_stitch: options.disableStitch,
+    brand_content_toggle: options.brandContentToggle,
+    brand_organic_toggle: options.brandOrganicToggle,
+    ...(options.coverMs !== undefined ? { video_cover_timestamp_ms: options.coverMs } : {}),
+  };
   const { r, j } = await tiktokCall(`${BASE}/post/publish/video/init/`, {
     method: "POST",
     headers: {
@@ -278,21 +293,15 @@ export async function publishToTikTok(
       "Content-Type": "application/json; charset=UTF-8",
     },
     body: JSON.stringify({
-      post_info: {
-        title: content.title.slice(0, 2200),
-        privacy_level: options.privacyLevel,
-        disable_comment: options.disableComment,
-        disable_duet: options.disableDuet,
-        disable_stitch: options.disableStitch,
-        brand_content_toggle: options.brandContentToggle,
-        brand_organic_toggle: options.brandOrganicToggle,
-      },
+      post_info: postInfo,
       source_info: {
         source: "PULL_FROM_URL",
         video_url: content.videoUrl,
       },
     }),
   }, 25_000);
+  // TikTok could not verify our video address: send the file itself in chunks instead (FILE_UPLOAD, G-55).
+  if (r && !r.ok && isUnverifiedUrl(j?.error?.code)) return await pushVideoToTikTok(token, content.videoUrl, postInfo);
   if (!r || !r.ok || j?.error?.code !== "ok") {
     return { ok: false, error: explainInitError(r?.status ?? 0, j?.error) };
   }
@@ -317,7 +326,7 @@ export async function publishPhotoToTikTok(
     /** Several photos, in order (the first is the cover): a photo carousel. TikTok takes 1 to 35; the publish core allows 10. */
     imageUrls?: string[];
   },
-  options: Pick<TikTokPostOptions, "privacyLevel" | "disableComment" | "brandOrganicToggle" | "brandContentToggle">,
+  options: Pick<TikTokPostOptions, "privacyLevel" | "disableComment" | "brandOrganicToggle" | "brandContentToggle" | "autoAddMusic">,
 ): Promise<PublishResult> {
   const images = content.imageUrls?.length ? content.imageUrls : content.imageUrl ? [content.imageUrl] : [];
   if (!images.length) return { ok: false, error: "TikTok needs at least one photo." };
@@ -352,6 +361,7 @@ export async function publishPhotoToTikTok(
         disable_comment: options.disableComment,
         brand_content_toggle: options.brandContentToggle,
         brand_organic_toggle: options.brandOrganicToggle,
+        ...(options.autoAddMusic !== undefined ? { auto_add_music: options.autoAddMusic } : {}),
       },
       source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: images },
       post_mode: "DIRECT_POST",

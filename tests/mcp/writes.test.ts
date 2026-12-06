@@ -162,6 +162,8 @@ describe("registration", () => {
         "post_instagram", "comment_on_instagram_post", "set_instagram_comments", "delete_instagram_comment", "reply_to_instagram_mention", "hide_comment",
         // Batch 2, Facebook (OC-3-FB): typing / seen / reactions, edit and delete one post, Messenger welcome and menu, Page info, block one person, like or edit one comment, one geo post. Nothing in bulk.
         "react_to_message", "send_typing_or_seen", "edit_facebook_post", "delete_facebook_post", "set_messenger_profile", "update_page_info", "block_page_user", "like_page_comment", "edit_page_comment", "post_facebook_geo",
+        // Batch 2, YouTube and TikTok (OC-3-YT-TT): a video upload with options, a thumbnail of the own channel's video, a TikTok link the person finishes. No campaign, no budget.
+        "post_youtube", "set_youtube_thumbnail", "post_tiktok",
       ].sort(),
     );
     for (const never of ["broadcast", "send_to_all", "bulk", "mass"]) expect(names.filter((n) => n.includes(never))).toEqual([]);

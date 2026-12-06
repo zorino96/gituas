@@ -15,11 +15,10 @@ import { accountWhere } from "@/lib/oauth/account-scope";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { newestFirst, usableOrRefreshable } from "@/lib/oauth/pick";
 import type { PublishResult } from "./index";
-import { isShortsFit, videoInfoFromFile, withShortsTag } from "./youtube-shorts";
+import { isShortsFit, withShortsTag } from "./youtube-shorts";
+import { openSource, resumableUpload } from "./youtube-resumable";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const UPLOAD_URL =
-  "https://www.googleapis.com/upload/youtube/v3/videos?part=snippet,status&uploadType=multipart";
 
 /** Return a currently-valid access token, refreshing via the refresh_token when
  *  the stored one is (near) expired. Persists the refreshed token.
@@ -84,10 +83,42 @@ async function youTubeCredential(tenantId: string): Promise<{ id: string; token:
   return { id: cred.id, token: j.access_token as string };
 }
 
+/** What the owner or the AI app may set on an upload besides the title, the privacy and the audience (all optional, never forced). */
+export interface YouTubeExtras {
+  /** Search tags (at most 500 characters in all, see ytTagsProblem). */
+  tags?: string[];
+  /** A YouTube category id such as "22" (see YT_CATEGORIES). */
+  categoryId?: string;
+  /** The language of the title and description (BCP-47, for example "ckb" or "ar"). */
+  defaultLanguage?: string;
+  /** The language spoken in the video. */
+  defaultAudioLanguage?: string;
+  /** A paid product placement (a sponsor paid for the mention). A missing value is sent as false: since 2026-11-16 YouTube no longer assumes it. */
+  paidPromotion?: boolean;
+}
+
+/** The metadata of a videos.insert call: the parts it needs and the video resource. Pure, so it is tested without a network. */
+export function youTubeMetadata(content: { title: string; description: string; privacy: string; madeForKids: boolean } & YouTubeExtras): { part: string; resource: Record<string, unknown> } {
+  const snippet: Record<string, unknown> = { title: content.title.trim(), description: content.description };
+  if (content.tags?.length) snippet.tags = content.tags;
+  if (content.categoryId) snippet.categoryId = content.categoryId;
+  if (content.defaultLanguage) snippet.defaultLanguage = content.defaultLanguage;
+  if (content.defaultAudioLanguage) snippet.defaultAudioLanguage = content.defaultAudioLanguage;
+  return {
+    part: "snippet,status,paidProductPlacementDetails",
+    resource: {
+      snippet,
+      status: { privacyStatus: content.privacy, selfDeclaredMadeForKids: content.madeForKids },
+      // Always present, so the declaration is explicit on every upload (G-58).
+      paidProductPlacementDetails: { hasPaidProductPlacement: content.paidPromotion === true },
+    },
+  };
+}
+
 /** `short` is set when the upload is a Short (vertical or square, up to 3 minutes): #Shorts went into the description once. */
 export async function publishToYouTube(
   tenantId: string,
-  content: { title: string; description: string; videoUrl?: string; privacy: "public" | "unlisted" | "private"; madeForKids: boolean },
+  content: { title: string; description: string; videoUrl?: string; privacy: "public" | "unlisted" | "private"; madeForKids: boolean } & YouTubeExtras,
 ): Promise<PublishResult & { short?: boolean }> {
   // The person chose all of these for this upload; nothing is filled in for them.
   if (!content.title.trim()) return { ok: false, error: "YouTube needs a title." };
@@ -99,43 +130,18 @@ export async function publishToYouTube(
   const token = cred.token;
 
   try {
-    // Pull the video bytes. Fine for short clips; large files should move to a
-    // resumable upload (uploadType=resumable) to avoid buffering in memory.
-    const vidRes = await fetch(content.videoUrl);
-    if (!vidRes.ok) return { ok: false, error: `Could not fetch video (${vidRes.status}).` };
-    const videoBuf = Buffer.from(await vidRes.arrayBuffer());
-    // The file's own header says whether YouTube will take it as a Short; that is read from the bytes already downloaded.
-    const short = isShortsFit(videoInfoFromFile(videoBuf));
+    // A resumable upload (G-61): the file is read chunk by chunk when its host answers Range requests, never whole into memory.
+    const opened = await openSource(content.videoUrl);
+    if (!opened.ok) return { ok: false, error: opened.error };
+    const source = opened.source;
+    // The file's own header says whether YouTube will take it as a Short.
+    const short = isShortsFit(await source.info());
     const description = short ? withShortsTag(content.description) : content.description;
+    const { part, resource } = youTubeMetadata({ ...content, description });
 
-    const metadata = JSON.stringify({
-      snippet: {
-        title: content.title.trim(),
-        description,
-      },
-      status: { privacyStatus: content.privacy, selfDeclaredMadeForKids: content.madeForKids },
-    });
-
-    const boundary = "gituasYT" + Math.random().toString(36).slice(2);
-    const body = Buffer.concat([
-      Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`),
-      Buffer.from(`--${boundary}\r\nContent-Type: video/*\r\n\r\n`),
-      videoBuf,
-      Buffer.from(`\r\n--${boundary}--\r\n`),
-    ]);
-
-    const up = await fetch(UPLOAD_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": `multipart/related; boundary=${boundary}`,
-      },
-      body,
-    });
-    const j = await up.json().catch(() => null);
-    if (!up.ok || !j?.id) {
-      return { ok: false, error: `YouTube upload ${up.status}: ${JSON.stringify(j?.error ?? j).slice(0, 250)}` };
-    }
+    const up = await resumableUpload(token, part, resource, source);
+    if (!up.ok) return { ok: false, error: up.error };
+    const j = up.json;
 
     // Only the row that was used: touching every YouTube row gave them all the same updatedAt, and
     // the next pick could then land on an old, broken connection.

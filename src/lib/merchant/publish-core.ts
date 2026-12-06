@@ -83,6 +83,10 @@ export interface PublishInput {
     commercial: boolean;
     yourBrand: boolean;
     branded: boolean;
+    /** A photo post: TikTok adds recommended music (G-53). Left out = TikTok's own default (off). */
+    autoAddMusic?: boolean;
+    /** A video: the frame used as the cover, in milliseconds (G-54). */
+    coverMs?: number;
   };
 }
 
@@ -289,6 +293,12 @@ export async function publishForWorkspace(
         privacy: yt.privacy!,
         madeForKids: yt.madeForKids!,
         videoUrl: input.media!.url,
+        // Optional extras (G-57, G-58): sent only when someone chose them; paidPromotion is always sent (an explicit false by default).
+        ...(yt.tags?.length ? { tags: yt.tags } : {}),
+        ...(yt.categoryId ? { categoryId: yt.categoryId } : {}),
+        ...(yt.defaultLanguage ? { defaultLanguage: yt.defaultLanguage } : {}),
+        ...(yt.defaultAudioLanguage ? { defaultAudioLanguage: yt.defaultAudioLanguage } : {}),
+        paidPromotion: yt.paidPromotion === true,
       });
       return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error, ...(r.short ? { short: true } : {}) };
     }
@@ -313,6 +323,7 @@ export async function publishForWorkspace(
           disableComment: !tt.allowComment,
           brandOrganicToggle: tt.commercial && tt.yourBrand,
           brandContentToggle: tt.commercial && tt.branded,
+          ...(tt.autoAddMusic !== undefined ? { autoAddMusic: tt.autoAddMusic } : {}),
         },
       );
       return { target, ok: r.ok, publishId: r.externalId, error: r.error };
@@ -327,6 +338,7 @@ export async function publishForWorkspace(
         disableStitch: !tt.allowStitch,
         brandOrganicToggle: tt.commercial && tt.yourBrand,
         brandContentToggle: tt.commercial && tt.branded,
+        ...(tt.coverMs !== undefined ? { coverMs: tt.coverMs } : {}),
       },
     );
     return { target, ok: r.ok, publishId: r.externalId, error: r.error };

@@ -10,6 +10,7 @@
 import { z } from "zod";
 import { ownerCorpus } from "@/lib/chat/guard";
 import type { Lang } from "@/lib/i18n/lang";
+import { YT_CATEGORIES } from "@/lib/merchant/caption";
 import { isSoon } from "@/lib/platform/coming-soon";
 import { prepareTikTok, prepareYouTube, tiktokLink, uploadYouTube, type Who } from "@/lib/tools/publish-extra";
 import { defineWrite, ToolRefusal, type Card, type ChatAttachment, type ToolCtx, type WriteTool } from "../types";
@@ -32,6 +33,13 @@ const T = {
   yes: w("بەڵێ", "نعم", "Yes"),
   no: w("نەخێر", "لا", "No"),
   note: w("تێبینی", "ملاحظة", "Note"),
+  tags: w("تاگەکان", "الوسوم", "Tags"),
+  category: w("پۆل", "الفئة", "Category"),
+  language: w("زمانی ناونیشان و وەسف", "لغة العنوان والوصف", "Title and description language"),
+  audioLanguage: w("زمانی دەنگی ڤیدیۆ", "لغة الصوت", "Spoken language"),
+  paid: w("دانانی بەرهەمی پارەدراو", "ترويج مدفوع للمنتج", "Paid product placement"),
+  music: w("مۆسیقای خۆکار", "موسيقى تلقائية", "Automatic music"),
+  cover: w("وێنەی بەرگ (چرکە)", "صورة الغلاف (ثانية)", "Cover frame (seconds)"),
   public: w("هەمووان", "الجميع", "Everyone"),
   unlisted: w("هەرکەسێک لینکەکەی هەبێت", "كل من لديه الرابط", "Anyone with the link"),
   private: w("تەنها خۆم", "أنا فقط", "Only me"),
@@ -69,13 +77,29 @@ const youtubeSchema = z.object({
   description: z.string().trim().max(4000).optional(),
   privacy: z.enum(["public", "unlisted", "private"]),
   madeForKids: z.boolean(),
+  tags: z.array(z.string().trim().min(1).max(100)).max(40).optional(),
+  category: z.enum(Object.keys(YT_CATEGORIES) as [keyof typeof YT_CATEGORIES, ...(keyof typeof YT_CATEGORIES)[]]).optional(),
+  language: z.string().trim().min(2).max(20).optional(),
+  audio_language: z.string().trim().min(2).max(20).optional(),
+  paid_promotion: z.boolean().optional(),
 });
 
 /** The shared preparation for the card and the run (a refusal says what is missing in words for the model). */
 async function youtubePrep(ctx: ToolCtx, args: z.output<typeof youtubeSchema>) {
   const media = attached(ctx, args.video);
   const prep = await prepareYouTube(
-    { caption: args.description ?? "", youtube_title: args.title, youtube_privacy: args.privacy, youtube_made_for_kids: args.madeForKids },
+    {
+      caption: args.description ?? "",
+      youtube_title: args.title,
+      youtube_privacy: args.privacy,
+      youtube_made_for_kids: args.madeForKids,
+      // Optional details (G-57, G-58): only what the model chose is passed on.
+      ...(args.tags ? { youtube_tags: args.tags } : {}),
+      ...(args.category ? { youtube_category: args.category } : {}),
+      ...(args.language ? { youtube_language: args.language } : {}),
+      ...(args.audio_language ? { youtube_audio_language: args.audio_language } : {}),
+      ...(args.paid_promotion !== undefined ? { youtube_paid_promotion: args.paid_promotion } : {}),
+    },
     who(ctx),
     media,
     ownerCorpus([args.title, args.description ?? ""]),
@@ -89,7 +113,8 @@ export const post_youtube: WriteTool = defineWrite({
   description:
     "Upload ONE attached video to the workspace's YouTube channel. video: the id of the attached video, for example \"a1\". title: at most 100 characters; write it yourself in the owner's words and language. description: optional text under the video. " +
     "privacy: public, unlisted or private (follow the owner's wish; while Google has not approved public uploads every upload is private and the card says so). madeForKids: true only if the video is made for children; decide it yourself from what the video is. " +
-    "With several channels the one the owner chose in the chat is used. A vertical or square video of at most 3 minutes becomes a YouTube Short. The owner confirms on a card first.",
+    "Optional details, which you decide from what the video is and leave out when they do not matter: tags (search words, at most 500 characters in all), category (one of " + Object.keys(YT_CATEGORIES).join(", ") + "), language (the language of the title and description, a code such as ckb, ar or en), audio_language (the language spoken in the video), paid_promotion (true only if a sponsor paid for a product mention in the video; it is always sent, false when you leave it out). " +
+    "The upload is resumable: a large video is sent in parts and goes on after a dropped connection. With several channels the one the owner chose in the chat is used. A vertical or square video of at most 3 minutes becomes a YouTube Short. The owner confirms on a card first.",
   schema: youtubeSchema,
   kinds: ["shop"],
   permission: "publish",
@@ -107,6 +132,11 @@ export const post_youtube: WriteTool = defineWrite({
         ...(prep.description ? [{ label: T.description[l], value: Array.from(prep.description).slice(0, 300).join("") }] : []),
         { label: T.watch[l], value: privacyWord(prep.privacy, l) },
         { label: T.kids[l], value: prep.madeForKids ? T.yes[l] : T.no[l] },
+        ...(prep.tags?.length ? [{ label: T.tags[l], value: prep.tags.join(", ") }] : []),
+        ...(prep.categoryId ? [{ label: T.category[l], value: Object.entries(YT_CATEGORIES).find(([, id]) => id === prep.categoryId)?.[0].replace(/_/g, " ") ?? prep.categoryId }] : []),
+        ...(prep.defaultLanguage ? [{ label: T.language[l], value: prep.defaultLanguage }] : []),
+        ...(prep.defaultAudioLanguage ? [{ label: T.audioLanguage[l], value: prep.defaultAudioLanguage }] : []),
+        { label: T.paid[l], value: prep.paidPromotion ? T.yes[l] : T.no[l] },
         { label: T.file[l], value: prep.media.name || prep.media.id },
         ...(isSoon("youtube_public") ? [{ label: T.note[l], value: T.ytPrivate[l] }] : []),
       ],
@@ -126,12 +156,21 @@ export const post_youtube: WriteTool = defineWrite({
 const tiktokSchema = z.object({
   media: z.array(z.string().trim().min(1).max(20)).min(1).max(10),
   caption: z.string().trim().max(2200).optional(),
+  auto_add_music: z.boolean().optional(),
+  cover_ms: z.number().int().min(0).max(36_000_000).optional(),
 });
 
 async function tiktokPrep(ctx: ToolCtx, args: z.output<typeof tiktokSchema>) {
   const files = args.media.map((id) => attached(ctx, id));
   if (files.length > 1 && files.some((f) => f.kind !== "image")) refuse("A TikTok photo post takes pictures only (2 to 10 JPEG pictures). A video goes alone.");
-  const prep = await prepareTikTok({ caption: args.caption ?? "" }, who(ctx), files[0], ownerCorpus([args.caption ?? ""]), undefined, files.length > 1 ? files : undefined);
+  const prep = await prepareTikTok(
+    { caption: args.caption ?? "", ...(args.auto_add_music !== undefined ? { auto_add_music: args.auto_add_music } : {}), ...(args.cover_ms !== undefined ? { cover_ms: args.cover_ms } : {}) },
+    who(ctx),
+    files[0],
+    ownerCorpus([args.caption ?? ""]),
+    undefined,
+    files.length > 1 ? files : undefined,
+  );
   if (!prep.ok) return refuse(prep.sentence);
   return prep.prep;
 }
@@ -140,6 +179,7 @@ export const post_tiktok: WriteTool = defineWrite({
   name: "post_tiktok",
   description:
     "Prepare a TikTok post and give the owner a one-time personal link to finish it. media: the ids of the attached files, for example [\"a1\"]: ONE video, or 2 to 10 JPEG pictures for a photo post. caption: the post text (up to 2200 characters). " +
+    "Optional: auto_add_music (photo posts only; true lets TikTok add recommended music, which the person can change in TikTok; the page shows the choice; left out = no music) and cover_ms (a video only: the frame to use as the cover, in milliseconds from the start). " +
     "Nothing is posted by this tool: TikTok's rules need the owner to check their account's settings and press Post themselves on that page (the link works once and expires in about 15 minutes). Give the owner the link exactly as returned.",
   schema: tiktokSchema,
   kinds: ["shop"],
@@ -157,6 +197,8 @@ export const post_tiktok: WriteTool = defineWrite({
         { label: T.platform[l], value: "TikTok" },
         ...(prep.caption ? [{ label: T.caption[l], value: Array.from(prep.caption).slice(0, 300).join("") }] : []),
         { label: T.files[l], value: String(prep.items?.length ?? 1) },
+        ...(prep.autoAddMusic !== undefined ? [{ label: T.music[l], value: prep.autoAddMusic ? T.yes[l] : T.no[l] }] : []),
+        ...(prep.coverMs !== undefined ? [{ label: T.cover[l], value: String(prep.coverMs / 1000) }] : []),
         { label: T.note[l], value: T.ttNote[l] },
       ],
     };
@@ -168,7 +210,7 @@ export const post_tiktok: WriteTool = defineWrite({
     return {
       ok: true,
       text: `${T.ttNote[ctx.lang]} ${made.link}`,
-      data: { platform: "tiktok", posted: false, link: made.link, expiresInMinutes: made.minutes },
+      data: { platform: "tiktok", posted: false, link: made.link, expiresInMinutes: made.minutes, ...(prep.autoAddMusic !== undefined ? { auto_add_music: prep.autoAddMusic } : {}), ...(prep.coverMs !== undefined ? { cover_ms: prep.coverMs } : {}) },
     };
   },
 });

@@ -49,6 +49,8 @@ export default async function TikTokLinkPage({ searchParams }: { searchParams: P
           mediaUrls={prepared.mediaList?.map((f) => f.url)}
           isVideo={prepared.media.type === "VIDEO"}
           when={prepared.when ?? null}
+          autoAddMusic={prepared.autoAddMusic}
+          coverMs={prepared.coverMs}
         />
       </div>
     );

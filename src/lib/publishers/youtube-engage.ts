@@ -129,3 +129,59 @@ export async function fetchRecentVideos(tenantId: string, limit = 6): Promise<Yt
 
   return { ok: true, data };
 }
+
+export interface YtVideoStats extends YtVideo {
+  /** "public", "unlisted" or "private". */
+  privacy?: string;
+  durationIso?: string;
+  /** The counts are lifetime totals: the Data API has no per-day numbers (those need the Analytics API and another scope). */
+  note?: string;
+}
+
+/** The channel's own id, to be sure a video asked about is on it. 1 unit. */
+async function ownChannelId(token: string): Promise<string | YtResult<never>> {
+  const r = await get(`${API}/channels?part=id&mine=true`, token);
+  if (!r.ok) return fail("YouTube channel", r.status, r.json);
+  const id = r.json?.items?.[0]?.id;
+  return typeof id === "string" ? id : { ok: false, error: "No channel on the connected account" };
+}
+
+/**
+ * One video of the connected channel: views, likes, comments, when it was published. 2 units (the channel check and the video). Counts YouTube hides
+ * are absent, never zero. A video that is not on this channel is "not found" (the same answer as one that does not exist).
+ */
+export async function fetchVideoStats(tenantId: string, videoId: string): Promise<YtResult<YtVideoStats>> {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return { ok: false, error: "That is not a YouTube video id (11 characters)." };
+  const token = await validYouTubeToken(tenantId);
+  if (!token) return { ok: false, error: "YouTube not connected (or token refresh failed — reconnect)" };
+  const mine = await ownChannelId(token);
+  if (typeof mine !== "string") return mine;
+  const r = await get(`${API}/videos?part=snippet,statistics,status,contentDetails&id=${encodeURIComponent(videoId)}`, token);
+  if (!r.ok) return fail("YouTube video", r.status, r.json);
+  const v = r.json?.items?.[0] as
+    | {
+        id: string;
+        snippet?: { channelId?: string; title?: string; publishedAt?: string; thumbnails?: Record<string, { url?: string }> };
+        statistics?: { viewCount?: string; likeCount?: string; commentCount?: string };
+        status?: { privacyStatus?: string };
+        contentDetails?: { duration?: string };
+      }
+    | undefined;
+  if (!v || v.snippet?.channelId !== mine) return { ok: false, error: "That video was not found on the connected channel." };
+  return {
+    ok: true,
+    data: {
+      id: v.id,
+      title: v.snippet?.title,
+      publishedAt: v.snippet?.publishedAt,
+      thumbnailUrl: v.snippet?.thumbnails?.medium?.url ?? v.snippet?.thumbnails?.default?.url,
+      permalinkUrl: `https://youtu.be/${v.id}`,
+      views: num(v.statistics?.viewCount),
+      likes: num(v.statistics?.likeCount),
+      comments: num(v.statistics?.commentCount),
+      privacy: v.status?.privacyStatus,
+      durationIso: v.contentDetails?.duration,
+      note: "Lifetime totals as YouTube reports them now.",
+    },
+  };
+}

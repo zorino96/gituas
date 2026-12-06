@@ -10,15 +10,19 @@ import { mp4Header } from "./mp4-fixture";
 const VIDEO_URL = "https://media.example.test/clip.mp4";
 const UPLOAD = "https://www.googleapis.com/upload/youtube/v3/videos";
 
-/** Serves `video` for the Blob URL and answers the YouTube upload with an id; keeps the upload body as text. */
+/**
+ * Serves `video` for the storage URL (a plain 200: no Range support, so the file is read once) and answers the resumable upload:
+ * the session start (metadata kept as text) and the one PUT that finishes it with an id.
+ */
 function serve(video: Uint8Array) {
   const uploads: string[] = [];
   const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input);
     if (url.startsWith(UPLOAD)) {
-      uploads.push(Buffer.from(init?.body as Uint8Array).toString("utf8"));
-      return new Response(JSON.stringify({ id: "vid123" }), { status: 200, headers: { "content-type": "application/json" } });
+      uploads.push(String(init?.body));
+      return new Response("{}", { status: 200, headers: { location: "https://upload.example.test/session1" } });
     }
+    if (url === "https://upload.example.test/session1") return new Response(JSON.stringify({ id: "vid123" }), { status: 200, headers: { "content-type": "application/json" } });
     if (url === VIDEO_URL) return new Response(video as unknown as BodyInit, { status: 200 });
     return new Response("unexpected", { status: 500 });
   });
