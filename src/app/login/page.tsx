@@ -10,6 +10,7 @@ import { LangSwitch } from "@/app/app/lang-switch";
 import { dict, dirOf, getLang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { emailEnabled } from "@/lib/mailer";
+import { mcpFlowNext } from "@/lib/i18n/mcp-default";
 import { safeNext } from "@/lib/safe-next";
 import { LoginCard } from "./login-card";
 import { MerchantLogin } from "./merchant-login";
@@ -58,7 +59,8 @@ export async function generateMetadata({
 }: {
   searchParams: Promise<LoginParams>;
 }): Promise<Metadata> {
-  const title = loginTitle(productFor(await resolveNext(await searchParams)), dict(await getLang()));
+  const next = await resolveNext(await searchParams);
+  const title = loginTitle(productFor(next), dict(await getLang({ mcpFlow: mcpFlowNext(next) })));
   // Sign-in pages are not for search results.
   return { robots: { index: false, follow: false }, ...(title ? { title } : {}) };
 }
@@ -78,11 +80,12 @@ export default async function LoginPage({
   // dashboard keeps its GitHub card.
   const product = productFor(next);
   if (product !== "operator") {
-    const lang = await getLang();
+    const mcp = mcpFlowNext(next);
+    const lang = await getLang({ mcpFlow: mcp });
     return (
       <div className={`gm ${product === "newsroom" ? "nr " : ""}${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
         <LangProvider lang={lang}>
-          <LangSwitch />
+          <LangSwitch mcp={mcp} />
           <MerchantLogin
             next={next}
             googleEnabled={googleEnabled}

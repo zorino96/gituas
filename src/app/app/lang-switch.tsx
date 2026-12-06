@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 
 import { useLang } from "@/lib/i18n/client";
 import { LANGS } from "@/lib/i18n/lang";
-import { setLangAction } from "./lang-actions";
+import { setLangAction, setMcpLangAction } from "./lang-actions";
 
-/** Kurdish / Arabic / English, for the pages people see before they sign in. */
-export function LangSwitch() {
+/**
+ * Kurdish / Arabic / English, for the pages people see before they sign in.
+ * `mcp` is for the pages an AI app sends a person to: the choice then lasts only for that visit and the saved shop language stays as it was.
+ */
+export function LangSwitch({ mcp = false }: { mcp?: boolean } = {}) {
   const current = useLang();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -25,7 +28,7 @@ export function LangSwitch() {
           onClick={() => {
             if (o.lang === current) return;
             start(async () => {
-              await setLangAction(o.lang);
+              await (mcp ? setMcpLangAction : setLangAction)(o.lang);
               router.refresh();
             });
           }}

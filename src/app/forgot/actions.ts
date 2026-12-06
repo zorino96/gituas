@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { hashPassword, normalizeEmail, passwordProblem } from "@/lib/password";
 import { clearEmailCodes, consumeEmailCode, issueEmailCode } from "@/lib/email-code-store";
 import { emailEnabled } from "@/lib/mailer";
-import { dict, getLang } from "@/lib/i18n";
+import { dict, getLang, inMcpFlowRequest } from "@/lib/i18n";
 
 export type ResetResult = { ok: true; email: string } | { ok: false; error: string; field?: "email" | "code" | "password" };
 
@@ -14,7 +14,7 @@ export type ResetResult = { ok: true; email: string } | { ok: false; error: stri
  * used to find out who has one; only an existing account gets an email.
  */
 export async function requestResetAction(input: { email: string }): Promise<ResetResult> {
-  const lang = await getLang();
+  const lang = await getLang({ mcpFlow: await inMcpFlowRequest() });
   const t = dict(lang);
   if (!emailEnabled) return { ok: false, field: "email", error: t.auth.common.unavailable };
   const email = normalizeEmail(input.email);
@@ -35,7 +35,7 @@ export async function requestResetAction(input: { email: string }): Promise<Rese
  * out by the guesses that sent them here.
  */
 export async function resetPasswordAction(input: { email: string; code: string; password: string }): Promise<ResetResult> {
-  const t = dict(await getLang());
+  const t = dict(await getLang({ mcpFlow: await inMcpFlowRequest() }));
   const email = normalizeEmail(input.email);
   if (!email) return { ok: false, field: "email", error: t.auth.forgot.retry };
 

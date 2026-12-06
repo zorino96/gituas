@@ -28,7 +28,7 @@ const one = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[
 /** Consent page of the MCP OAuth flow. A bad client or redirect shows an error and never redirects. */
 export default async function AuthorizePage({ searchParams }: { searchParams: Promise<Sp> }) {
   const sp = await searchParams;
-  const lang = await getLang();
+  const lang = await getLang({ mcpFlow: true });
   const w = mcpWords(lang).consent;
   const req = mcpEnabled() ? await parseAuthorize(sp) : null;
 
@@ -114,7 +114,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
   return (
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <LangProvider lang={lang}>
-        <LangSwitch />
+        <LangSwitch mcp />
         <div className="gm-auth">
           <div className="gm-card">{body}</div>
         </div>

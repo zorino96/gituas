@@ -35,6 +35,7 @@ import { ckb, type Dict } from "./ckb";
 import { detectLang } from "./detect";
 import { en } from "./en";
 import { isLang, LANG_COOKIE, type Lang } from "./lang";
+import { MCP_LANG_COOKIE, mcpFlowReferer, mcpLangFrom } from "./mcp-default";
 
 export { dirOf, isLang, LANG_COOKIE, LANGS, type Lang } from "./lang";
 export type { Dict };
@@ -49,8 +50,12 @@ export function dict(lang: Lang): Dict {
 /**
  * The language of this request, server only: the gm_lang cookie when the visitor chose one, else the browser's
  * Accept-Language and country (English for the world, Sorani at home in Iraq; rules in ./detect.ts).
+ *
+ * `mcpFlow: true` is for the pages an AI app sends a person to (see ./mcp-default.ts): the flow's own gm_lang_mcp cookie, else English,
+ * and the saved gm_lang is neither read nor written there.
  */
-export async function getLang(opts: { publicSite?: boolean } = {}): Promise<Lang> {
+export async function getLang(opts: { publicSite?: boolean; mcpFlow?: boolean } = {}): Promise<Lang> {
+  if (opts.mcpFlow) return mcpLangFrom((await cookies()).get(MCP_LANG_COOKIE)?.value);
   const v = (await cookies()).get(LANG_COOKIE)?.value;
   if (isLang(v)) return v;
   try {
@@ -58,5 +63,14 @@ export async function getLang(opts: { publicSite?: boolean } = {}): Promise<Lang
     return detectLang({ acceptLanguage: h.get("accept-language"), country: h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry"), arabicInIraq: opts.publicSite });
   } catch {
     return DEFAULT_LANG;
+  }
+}
+
+/** Whether a server action was started from a page of an AI app's connect flow (or a sign-in leading into it), judged by the page's address in the Referer. */
+export async function inMcpFlowRequest(): Promise<boolean> {
+  try {
+    return mcpFlowReferer((await headers()).get("referer"));
+  } catch {
+    return false;
   }
 }

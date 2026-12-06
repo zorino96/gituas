@@ -9,6 +9,7 @@
 import { safeNext } from "@/lib/safe-next";
 import { isCrawler } from "./bots";
 import { isLang, type Lang } from "./lang";
+import { mcpFlowPath, mcpFlowSearch } from "./mcp-default";
 
 export const CHOOSE_PATH = "/choose-language";
 
@@ -16,31 +17,10 @@ export const CHOOSE_PATH = "/choose-language";
 const GATED_EXACT = new Set(["/", "/login", "/signup", "/forgot", "/offline"]);
 const GATED_PREFIX = ["/app", "/connect"];
 const AUTH_PAGES = new Set(["/login", "/signup", "/forgot"]);
-/** Pages of an AI app's connect flow: their language is the MCP flow's own business (English by default), never the gate's. */
-const MCP_FLOW = /^\/(mcp-oauth|mcp-link)(\/|$)/;
-/** The page an MCP connect ends on, inside /app but still part of that flow. */
-const MCP_DONE = /^\/app\/mcp-done(\/|$)/;
 
 /** Where a request is going, with the trailing slash dropped (except for the root). */
 function cleanPath(path: string): string {
   return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
-}
-
-function inMcpFlow(search: string): boolean {
-  const params = new URLSearchParams(search);
-  for (const key of ["next", "callbackUrl"]) {
-    const v = params.get(key);
-    if (!v) continue;
-    // callbackUrl can be a full address; only its path matters.
-    let path = v;
-    try {
-      path = new URL(v, "https://gituas.invalid").pathname;
-    } catch {
-      /* keep the raw value */
-    }
-    if (MCP_FLOW.test(path)) return true;
-  }
-  return false;
 }
 
 /** The gate belongs to the shop's own domain (and a local run); the newsroom, previews and vercel.app forwarder are left alone. */
@@ -72,8 +52,9 @@ export function needsLanguageChoice(i: GateInput): boolean {
   const path = cleanPath(i.path);
   const gated = GATED_EXACT.has(path) || GATED_PREFIX.some((p) => path === p || path.startsWith(`${p}/`));
   if (!gated) return false;
-  if (MCP_DONE.test(path)) return false;
-  if (AUTH_PAGES.has(path) && inMcpFlow(i.search ?? "")) return false;
+  // Pages of an AI app's connect flow (and the sign-in pages leading into it): their language is that flow's own business (English by default), never the gate's.
+  if (mcpFlowPath(path)) return false;
+  if (AUTH_PAGES.has(path) && mcpFlowSearch(i.search ?? "")) return false;
   return true;
 }
 

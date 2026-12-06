@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gmFontVars } from "@/app/app/fonts";
 import { dict, dirOf, getLang } from "@/lib/i18n";
+import { mcpFlowNext } from "@/lib/i18n/mcp-default";
 import { loadPageChoice } from "@/lib/oauth/flow";
 import { cancelPageChoiceAction, choosePageAction } from "./actions";
 import { ConnectButton } from "./submit-button";
@@ -45,7 +46,8 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
   // The choice is used up by a successful connect: a second press or a reload then lands here.
   const done = !choice && (await justConnected(session.user.id));
   const newsroom = !!choice?.redirectTo.startsWith("/newsroom");
-  const lang = await getLang();
+  // A Page choice made while connecting an AI app belongs to that flow: English unless the person switched inside it.
+  const lang = await getLang({ mcpFlow: !!choice && mcpFlowNext(choice.redirectTo) });
   const t = dict(lang);
   const cf = t.connectFacebook;
 

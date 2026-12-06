@@ -15,6 +15,7 @@ import { NEWSROOM_ORIGIN } from "@/lib/hosts";
 import { openGituasAction } from "./open-actions";
 import { dict, dirOf, getLang, type Lang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
+import { mcpFlowPath } from "@/lib/i18n/mcp-default";
 import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
 import { safeNext } from "@/lib/safe-next";
 import { can } from "@/lib/newsroom/roles";
@@ -30,7 +31,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export const dynamic = "force-dynamic";
 
 export default async function MerchantLayout({ children }: { children: React.ReactNode }) {
-  const lang = await getLang();
+  // The page an AI app's connect ends on (/app/mcp-done) is part of that flow: English by default, whatever language the shop was saved in.
+  const lang = await getLang({ mcpFlow: mcpFlowPath((await headers()).get("x-gituas-next")) });
   return (
     <LangProvider lang={lang}>
       <Shell lang={lang}>{children}</Shell>
