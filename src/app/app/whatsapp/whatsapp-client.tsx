@@ -16,6 +16,7 @@ import type { TemplateNews } from "@/lib/whatsapp/template-events";
 import { ago } from "../format";
 import { TemplateBuilder } from "./template-builder";
 import { OrderNotices } from "./order-notices";
+import { IceBreakers } from "./ice-breakers";
 import type { NoticeRow } from "@/lib/orders/notice";
 import type { NoticeSettings } from "@/lib/orders/notice-rules";
 import { WaMediaBar, type WaAttachment } from "./media-bar";
@@ -737,6 +738,8 @@ export function WhatsAppClient({
       </div>
 
       {connected && canConfigure ? <ShopLocation pin={shopPin} /> : null}
+
+      {connected && canConfigure ? <IceBreakers /> : null}
 
       {connected && (
         <>

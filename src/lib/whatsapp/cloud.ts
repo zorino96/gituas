@@ -5,6 +5,7 @@
 import { classifyMetaError, type MetaFailure } from "@/lib/shop/meta-errors";
 import type { MetaMessage, SendResult } from "@/lib/shop/meta-client";
 import { replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
+import { iceBreakersBody, readIceBreakers, type IceBreakers } from "@/lib/whatsapp/ice-breakers";
 import { recipientField } from "@/lib/whatsapp/ids";
 import { shopLocationBody, type ShopPin } from "@/lib/whatsapp/shop-location";
 import { shapeOfTemplate, type WaTemplateComponent } from "@/lib/whatsapp/template-rules";
@@ -149,6 +150,21 @@ export function registerNumber(phoneNumberId: string, token: string, pin: string
 /** Deliver this WhatsApp account's webhooks to the Gituas Chat app. */
 export function subscribeApp(wabaId: string, token: string): Promise<GraphResult> {
   return graph(`${wabaId}/subscribed_apps`, token, { method: "POST" });
+}
+
+// ---- Ice breakers and slash commands (G-28) --------------------------------
+
+/** The ice breakers and commands on the number (GET ?fields=conversational_automation). Meta refusals come back as an error string. */
+export async function getConversationalAutomation(phoneNumberId: string, token: string): Promise<{ ok: true; value: IceBreakers } | { ok: false; error: string }> {
+  const r = await graph(`${phoneNumberId}?fields=conversational_automation`, token);
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, value: readIceBreakers(r.body.conversational_automation) };
+}
+
+/** Replace the ice breakers and commands on the number. An empty list clears that part. */
+export async function setConversationalAutomation(phoneNumberId: string, token: string, value: IceBreakers): Promise<{ ok: true } | { ok: false; error: string }> {
+  const r = await graph(`${phoneNumberId}/conversational_automation`, token, { method: "POST", body: iceBreakersBody(value) });
+  return r.ok ? { ok: true } : { ok: false, error: r.error };
 }
 
 // ---- Message templates -----------------------------------------------------

@@ -41,6 +41,9 @@ import { saveNoticeSettings, sendOrderNotice } from "@/lib/orders/notice";
 import { waOrderNoticeCopy, waOrderNoticeError } from "@/lib/i18n/wa-order-notice";
 import { sendShopLocation, setShopPin } from "@/lib/whatsapp/shop-location-send";
 import { isStopWord } from "@/lib/whatsapp/webhook";
+import { iceBreakersOf, saveIceBreakers } from "@/lib/whatsapp/ice-breaker-core";
+import { waIceBreakerCopy, waIceBreakerError } from "@/lib/whatsapp/ice-breaker-copy";
+import type { IceBreakers } from "@/lib/whatsapp/ice-breakers";
 import { currentWorkspace } from "../data";
 
 export type Result = { ok: true } | { ok: false; error: string };
@@ -441,5 +444,24 @@ export async function sendOrderNoticeAction(orderId: string, status?: string): P
   const r = await sendOrderNotice({ tenantId: ws.id, orderId: String(orderId ?? ""), ...(status ? { status: String(status) } : {}), mode: "manual" });
   if (!r.ok) return { ok: false, error: await noticeError(r, t.wa.errors) };
   revalidatePath(PATH);
+  return { ok: true };
+}
+
+/** The ice breakers and slash commands WhatsApp holds for this number (G-28). Read when the settings card opens. */
+export async function loadIceBreakersAction(): Promise<{ ok: true; value: IceBreakers } | { ok: false; error: string }> {
+  const s = await session("configure");
+  if (!s.ok) return s;
+  const r = await iceBreakersOf(s.ws.id);
+  if (!r.ok) return { ok: false, error: waIceBreakerError(r, waIceBreakerCopy(await getLang())) };
+  return { ok: true, value: r.value };
+}
+
+/** Save the quick questions (up to 4) and the "/" commands (up to 30) on the WhatsApp number (G-28). An empty list clears that part. */
+export async function saveIceBreakersAction(input: unknown): Promise<Result> {
+  const s = await session("configure");
+  if (!s.ok) return s;
+  const v = input && typeof input === "object" ? (input as { prompts?: unknown; commands?: unknown }) : {};
+  const r = await saveIceBreakers(s.ws.id, v);
+  if (!r.ok) return { ok: false, error: waIceBreakerError(r, waIceBreakerCopy(await getLang())) };
   return { ok: true };
 }
