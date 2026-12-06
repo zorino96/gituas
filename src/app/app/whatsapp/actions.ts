@@ -193,6 +193,8 @@ export async function disconnectWhatsAppAction(): Promise<Result> {
     await db.oAuthCredential.deleteMany({ where: { tenantId: ws.id, provider: "META_WHATSAPP", providerAccountId: store.waPhoneNumberId } });
     // The conversations go with the number, as the privacy policy promises.
     await forgetStoredMessages(ws.id, "WHATSAPP", store.waPhoneNumberId);
+    // The phone contacts the business app shared go too (G-30). A table not created yet must not block disconnecting.
+    await db.waContact.deleteMany({ where: { storeId: store.id } }).catch(() => undefined);
     await db.store.update({ where: { id: store.id }, data: { waPhoneNumberId: null, waBusinessId: null, waDisplayPhone: null, waPinEncrypted: null } });
     await audit(ws.id, "app.whatsapp_disconnect", "Disconnected WhatsApp.", {});
   }

@@ -77,9 +77,10 @@ async function catalog(storeId: string, exceptId: string | null, lang: Lang): Pr
 /** The earlier turns of this buyer's chat, oldest first: what they wrote and what the shop sent back. */
 async function history(storeId: string, senderId: string, exceptId: string | undefined): Promise<{ from: "buyer" | "shop"; text: string }[]> {
   const since = new Date(Date.now() - 3 * DAY);
-  const [inbound, outbound] = await Promise.all([
+  const [inbound, outbound, phone] = await Promise.all([
     db.conversationMessage.findMany({
-      where: { storeId, authorId: senderId, direction: "INBOUND", channelType: "DM", createdAt: { gt: since }, ...(exceptId ? { id: { not: exceptId } } : {}) },
+      // reasoning is only ever set on rows the business app shared (G-30); those come from the third query below, so none is counted twice.
+      where: { storeId, authorId: senderId, direction: "INBOUND", channelType: "DM", reasoning: null, createdAt: { gt: since }, ...(exceptId ? { id: { not: exceptId } } : {}) },
       orderBy: { createdAt: "desc" },
       take: 5,
       select: { content: true, createdAt: true },
@@ -90,9 +91,17 @@ async function history(storeId: string, senderId: string, exceptId: string | und
       take: 4,
       select: { payload: true, updatedAt: true },
     }),
+    // Chat history the business app shared, and replies typed on the phone (G-30): what the buyer and the owner said before Gituas was there.
+    db.conversationMessage.findMany({
+      where: { storeId, authorId: senderId, platform: "WHATSAPP", reasoning: { in: ["wa-history", "wa-echo"] }, createdAt: { gt: new Date(Date.now() - 90 * DAY) }, ...(exceptId ? { id: { not: exceptId } } : {}) },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      select: { content: true, createdAt: true, direction: true },
+    }),
   ]);
   const turns: { at: number; from: "buyer" | "shop"; text: string }[] = [];
   for (const m of inbound) if (m.content?.trim()) turns.push({ at: m.createdAt.getTime(), from: "buyer", text: m.content.trim() });
+  for (const m of phone) if (m.content?.trim()) turns.push({ at: m.createdAt.getTime(), from: m.direction === "INBOUND" ? "buyer" : "shop", text: m.content.trim() });
   for (const j of outbound) {
     const p = (j.payload ?? {}) as { message?: { text?: unknown }; fallbackText?: unknown };
     const text = typeof p.message?.text === "string" ? p.message.text : typeof p.fallbackText === "string" ? p.fallbackText : "";

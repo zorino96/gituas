@@ -6,7 +6,7 @@
 //          merchant sent from the WhatsApp Business app pauses that thread.
 //
 // Configure in the Gituas Chat app → WhatsApp → Configuration, field `messages`
-// (and `smb_message_echoes` for numbers that stay on the WhatsApp Business app). Template changes (G-26) come on the fields
+// (and `smb_message_echoes`, `history` and `smb_app_state_sync` for numbers that stay on the WhatsApp Business app: G-30). Template changes (G-26) come on the fields
 // `message_template_status_update`, `message_template_quality_update` and `template_category_update`.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -19,6 +19,7 @@ import { pauseThread } from "@/lib/shop/pause";
 import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
 import { WA_VERIFY_TOKEN } from "@/lib/whatsapp/cloud";
+import { applyContacts, importHistory, recordEcho } from "@/lib/whatsapp/history-import";
 import { applyIdentityChange, resolveThreadKey } from "@/lib/whatsapp/identity";
 import { storeWaMedia } from "@/lib/whatsapp/media";
 import { recordTemplateEvent } from "@/lib/whatsapp/template-events";
@@ -105,7 +106,28 @@ export async function POST(req: Request) {
     const store = stores.get(ev.phoneNumberId);
     if (!store) continue;
     if (ev.kind === "echo") {
-      await pauseThread(store.tenantId, "WHATSAPP", ev.to);
+      // The merchant answered on the phone: the bot stays out of that chat. A buyer shown only by BSUID is found by their thread key.
+      const key = await resolveThreadKey(store.id, { phone: ev.to, userId: ev.toUserId ?? null });
+      if (key) await pauseThread(store.tenantId, "WHATSAPP", key);
+      continue;
+    }
+    if (ev.kind === "echoed") {
+      // What the merchant typed on the phone (or deleted, or edited) shows in the inbox; a picture is copied like a buyer's.
+      const id = await recordEcho(store.id, ev).catch((e) => {
+        console.error("[whatsapp] echo failed:", e instanceof Error ? e.message : "unknown error");
+        return null;
+      });
+      const media = ev.change.op === "add" ? ev.change.media : undefined;
+      if (id && media) after(async () => void (await storeWaMedia(id, store.id, media)));
+      continue;
+    }
+    if (ev.kind === "history") {
+      // The 180 days of chats the business app shares once after onboarding. Stored settled: the bot never answers them.
+      await importHistory(store.id, ev).catch((e) => console.error("[whatsapp] history import failed:", e instanceof Error ? e.message : "unknown error"));
+      continue;
+    }
+    if (ev.kind === "contacts") {
+      await applyContacts(store.id, ev).catch((e) => console.error("[whatsapp] contacts sync failed:", e instanceof Error ? e.message : "unknown error"));
       continue;
     }
     if (ev.kind === "identity") {

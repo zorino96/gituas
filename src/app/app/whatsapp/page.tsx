@@ -5,11 +5,13 @@ import { getNoticeSettings, recentNotices, type NoticeRow } from "@/lib/orders/n
 import { EMPTY_SETTINGS } from "@/lib/orders/notice-rules";
 import { accountFor } from "@/lib/shop/meta-client";
 import { listTemplates, WA_APP_ID, WA_CONFIG_ID, WA_GRAPH, type WaTemplate } from "@/lib/whatsapp/cloud";
+import { importSummary, listWaContacts } from "@/lib/whatsapp/history-import";
 import { inboxMedia } from "@/lib/whatsapp/media";
 import { adOfThread } from "@/lib/whatsapp/referral";
 import { templateNews, type TemplateNews } from "@/lib/whatsapp/template-events";
 import { mediaToken } from "@/lib/whatsapp/webhook";
 import { currentWorkspace, requireWorkspace } from "../data";
+import type { PhoneImportView } from "./phone-import";
 import { WhatsAppClient, type WaChat, type WaLine } from "./whatsapp-client";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +42,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
   let verifiedName = "";
   let notices = EMPTY_SETTINGS;
   let noticeRows: NoticeRow[] = [];
+  let phoneImport: PhoneImportView | null = null;
   if (store) {
     const since = new Date(Date.now() - SINCE_DAYS * DAY);
     const [rows, jobs, acc, cred] = await Promise.all([
@@ -59,6 +62,16 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
     ]);
     verifiedName = cred?.providerAccountName ?? "";
 
+    // G-30: what the WhatsApp Business app shared. A failure here (e.g. the contact table not created yet) only hides this card.
+    const [sum, contactList] = await Promise.all([importSummary(store.id).catch(() => null), listWaContacts(store.id, { limit: 50 }).catch(() => null)]);
+    if (sum && contactList) phoneImport = { chats: sum.chats, contacts: sum.contacts, list: contactList.contacts.map((x) => ({ key: x.key, name: x.name, phone: x.phone, wroteToShop: x.wroteToShop })) };
+    // A buyer WhatsApp gave no name for is shown under the name in the business's phone book.
+    const phoneNames = new Map<string, string>();
+    if (sum && sum.contacts > 0) {
+      const named = await db.waContact.findMany({ where: { storeId: store.id, name: { not: null } }, select: { contactKey: true, name: true }, take: 5000 }).catch(() => []);
+      for (const n of named) if (n.name) phoneNames.set(n.contactKey, n.name);
+    }
+
     const label = (text: string): string => {
       const m = mediaToken(text);
       if (m) return [t.wa.media[m.type], m.caption].filter(Boolean).join(" · ");
@@ -75,7 +88,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
       const c = chat(r.authorId);
       const inbound = r.direction === "INBOUND";
       if (inbound) {
-        c.name = r.authorName ?? c.name;
+        c.name = r.authorName ?? c.name ?? phoneNames.get(r.authorId) ?? null;
         c.lastInboundAt = r.createdAt.toISOString();
         // Rows are in time order here, so the first ad seen is the one that started the chat.
         if (!c.ad) c.ad = adOfThread([r]);
@@ -127,6 +140,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         workspaceId={ws.id}
         orderNotices={notices}
         recentNotices={noticeRows}
+        phoneImport={phoneImport}
         shopPin={store && store.shopLat != null && store.shopLng != null ? { lat: store.shopLat, lng: store.shopLng, place: store.shopPlace ?? null } : null}
       />
     </>

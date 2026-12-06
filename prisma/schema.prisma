@@ -1248,6 +1248,7 @@ model Store {
   @@index([tenantId])
   @@index([waPhoneNumberId])
   shopRules         ShopRule[]
+  waContacts        WaContact[]
 }
 
 model Product {
@@ -1478,6 +1479,25 @@ model OrderNotice {
 
   @@unique([orderId, status])
   @@index([tenantId, createdAt])
+}
+
+/// One person from the business app's phone contacts (G-30), kept when the number runs on the WhatsApp Business app (coexistence).
+/// Being in the phone book is NOT consent: nothing is ever sent because of a row here. A person counts as opted in only by having written to the shop.
+model WaContact {
+  id         String   @id @default(cuid())
+  storeId    String
+  /// The phone digits, or the BSUID when WhatsApp hides the phone.
+  contactKey String
+  phone      String?
+  userId     String?
+  username   String?
+  name       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  store      Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, contactKey])
+  @@index([storeId, name])
 }
 
 /// A brand video ad made by the AI (a script written by Claude, read by Pawan TTS, rendered by the motion engine).

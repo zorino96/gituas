@@ -17,6 +17,7 @@ import { ago } from "../format";
 import { TemplateBuilder } from "./template-builder";
 import { OrderNotices } from "./order-notices";
 import { IceBreakers } from "./ice-breakers";
+import { PhoneImport, type PhoneImportView } from "./phone-import";
 import type { NoticeRow } from "@/lib/orders/notice";
 import type { NoticeSettings } from "@/lib/orders/notice-rules";
 import { WaMediaBar, type WaAttachment } from "./media-bar";
@@ -677,6 +678,7 @@ export function WhatsAppClient({
   workspaceId,
   orderNotices,
   recentNotices = [],
+  phoneImport = null,
 }: {
   connected: { phone: string; name: string } | null;
   canConfigure: boolean;
@@ -690,6 +692,8 @@ export function WhatsAppClient({
   /** G-27: the saved automatic order notice settings and the newest notices. */
   orderNotices?: NoticeSettings;
   recentNotices?: NoticeRow[];
+  /** G-30: what the WhatsApp Business app shared (null when the card cannot be read). */
+  phoneImport?: PhoneImportView | null;
 }) {
   const all = useT();
   const t = all.wa;
@@ -740,6 +744,8 @@ export function WhatsAppClient({
       {connected && canConfigure ? <ShopLocation pin={shopPin} /> : null}
 
       {connected && canConfigure ? <IceBreakers /> : null}
+
+      {connected && phoneImport && phoneImport.chats + phoneImport.contacts > 0 ? <PhoneImport data={phoneImport} /> : null}
 
       {connected && (
         <>

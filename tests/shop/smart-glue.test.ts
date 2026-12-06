@@ -71,7 +71,8 @@ describe("smartTry", () => {
     for (const t of Object.values(m)) for (const f of Object.values(t)) f.mockReset();
     m.brandKit.findUnique.mockResolvedValue({ tagline: "Women's bags", deliveryNote: null });
     m.product.findMany.mockResolvedValue([]);
-    m.conversationMessage.findMany.mockResolvedValue([{ content: "Hello", createdAt: new Date(1_000) }]);
+    // The buyer's recent lines, and (the query with a `reasoning` filter) the chats the business app shared: none here.
+    m.conversationMessage.findMany.mockImplementation(async (a: { where: { reasoning?: unknown } }) => (a.where.reasoning === null ? [{ content: "Hello", createdAt: new Date(1_000) }] : []));
     m.outboxJob.findMany.mockResolvedValue([{ payload: { message: { text: "Welcome!" } }, updatedAt: new Date(2_000) }]);
     vi.mocked(smartUsed).mockResolvedValue(0);
     vi.mocked(smartReply).mockResolvedValue({ text: "It is 25,000 IQD", needsOwner: false, unclear: false, model: "kurdgg/test" });
@@ -99,6 +100,24 @@ describe("smartTry", () => {
     expect(input.facts.tagline).toBe("Women's bags");
     expect(input.facts.asked?.name).toBe("Black bag");
     expect(input.history).toEqual([{ from: "buyer", text: "Hello" }, { from: "shop", text: "Welcome!" }]);
+  });
+
+  it("also gives the AI the chat history and phone replies the business app shared (G-30), oldest first", async () => {
+    m.conversationMessage.findMany.mockImplementation(async (a: { where: { reasoning?: unknown } }) =>
+      a.where.reasoning === null
+        ? [{ content: "Hello", createdAt: new Date(3_000) }]
+        : [
+            { content: "Is it in stock?", createdAt: new Date(500), direction: "INBOUND" },
+            { content: "Yes, 25,000", createdAt: new Date(600), direction: "OUTBOUND" },
+          ],
+    );
+    await smartTry(ctx());
+    expect(vi.mocked(smartReply).mock.calls[0][0].history).toEqual([
+      { from: "buyer", text: "Is it in stock?" },
+      { from: "shop", text: "Yes, 25,000" },
+      { from: "shop", text: "Welcome!" },
+      { from: "buyer", text: "Hello" },
+    ]);
   });
 
   it("does not read the chat for a first message", async () => {

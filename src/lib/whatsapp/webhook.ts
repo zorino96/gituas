@@ -25,8 +25,34 @@ export type WaEvent =
       /** The Click-to-WhatsApp ad the buyer tapped to start chatting. Absent unless the message came from an ad. */
       referral?: WaReferral;
     }
-  /** The merchant answered from the WhatsApp Business app on their phone (coexistence). */
-  | { kind: "echo"; phoneNumberId: string; to: string }
+  /** The merchant answered from the WhatsApp Business app on their phone (coexistence). `to` is null when WhatsApp shows only the buyer's BSUID (`toUserId`). */
+  | { kind: "echo"; phoneNumberId: string; to: string | null; toUserId?: string }
+  /**
+   * What that phone message said (G-30), so the inbox shows it: a new message, one the merchant deleted (revoke) or one they edited.
+   * Sent in addition to the `echo` event of the same message.
+   */
+  | {
+      kind: "echoed";
+      phoneNumberId: string;
+      to: string | null;
+      toUserId: string | null;
+      username: string | null;
+      messageId: string;
+      /** When the merchant sent it (ms), or null when the webhook has no usable time. */
+      at: number | null;
+      change:
+        | { op: "add"; text: string; media?: WaMediaRef }
+        | { op: "revoke"; originalId: string }
+        | { op: "edit"; originalId: string; text: string };
+    }
+  /** One chunk of the 180-day chat history the business app shares once, right after onboarding (G-30). */
+  | WaHistoryEvent
+  /** The business's phone contacts: a batch after the contact sync request, then one per change (G-30). */
+  | {
+      kind: "contacts";
+      phoneNumberId: string;
+      items: { action: "add" | "remove"; name: string | null; phone: string | null; userId: string | null; username: string | null }[];
+    }
   /** The buyer changed their phone number or their BSUID: their old thread must follow them. */
   | { kind: "identity"; phoneNumberId: string; userId: string; previousUserId: string | null; waId: string | null }
   /**
@@ -47,6 +73,35 @@ export type WaEvent =
       /** status: Meta's reason (null for "NONE"). */
       reason: string | null;
     };
+
+/** One message of the shared history. `fromBusiness` is decided from who sent it; a message whose sender cannot be told is left out. */
+export interface WaHistoryMessage {
+  id: string;
+  at: number | null;
+  fromBusiness: boolean;
+  text: string;
+}
+export interface WaHistoryThread {
+  /** The buyer's phone digits, or null when WhatsApp hides it. */
+  phone: string | null;
+  userId: string | null;
+  username: string | null;
+  messages: WaHistoryMessage[];
+}
+export interface WaHistoryEvent {
+  kind: "history";
+  phoneNumberId: string;
+  /** 0, 1 or 2 (Meta sends the most recent days first). */
+  phase: number | null;
+  chunk: number | null;
+  /** 100 = the whole sync is done. */
+  progress: number | null;
+  /** The business said no to sharing its history (error 2593109). */
+  declined: boolean;
+  threads: WaHistoryThread[];
+  /** Messages left out: media placeholders (the file arrives separately and only for two weeks) and ones whose sender is unclear. */
+  skipped: number;
+}
 
 const TEMPLATE_FIELDS: Record<string, "status" | "quality" | "category"> = {
   message_template_status_update: "status",
@@ -176,6 +231,80 @@ export function referralOf(m: Obj): WaReferral | null {
   };
 }
 
+const digits = (v: unknown): string => (typeof v === "string" ? v.replace(/\D/g, "") : "");
+
+/** A webhook timestamp (unix seconds, as text or number) in ms, or null. */
+export function waTimeMs(v: unknown): number | null {
+  const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+  return Number.isFinite(n) && n > 1_000_000_000 && n < 100_000_000_000 ? Math.round(n * 1000) : null;
+}
+
+/** The history one `history` webhook carries. Business messages are those with a `to`, or sent from the business's own number. */
+export function historyEventOf(phoneNumberId: string, v: Obj): WaHistoryEvent | null {
+  const display = digits(obj(v.metadata).display_phone_number);
+  const out: WaHistoryEvent = { kind: "history", phoneNumberId, phase: null, chunk: null, progress: null, declined: false, threads: [], skipped: 0 };
+  const parts = arr(v.history);
+  if (!parts.length) return null;
+  for (const part of parts) {
+    const p = obj(part);
+    if (arr(p.errors).some((e) => Number(obj(e).code) === 2593109)) out.declined = true;
+    const meta = obj(p.metadata);
+    if (typeof meta.phase === "number") out.phase = meta.phase;
+    if (typeof meta.chunk_order === "number") out.chunk = meta.chunk_order;
+    if (typeof meta.progress === "number") out.progress = meta.progress;
+    for (const th of arr(p.threads)) {
+      const t = obj(th);
+      const ctx = obj(t.context);
+      const idRaw = str(t.id);
+      const phone = digits(ctx.wa_id) || (idRaw && /^\d+$/.test(idRaw) ? idRaw : "") || null;
+      const userId = str(ctx.user_id);
+      const messages: WaHistoryMessage[] = [];
+      for (const raw of arr(t.messages)) {
+        const m = obj(raw);
+        const id = str(m.id);
+        const text = messageText(m);
+        if (!id || !text?.trim()) {
+          out.skipped++;
+          continue;
+        }
+        const fromDigits = digits(m.from);
+        let fromBusiness: boolean | null = null;
+        if (str(m.from_user_id)) fromBusiness = false;
+        else if (str(m.to) || str(m.to_user_id)) fromBusiness = true;
+        else if (display && fromDigits === display) fromBusiness = true;
+        else if (phone && fromDigits === phone) fromBusiness = false;
+        // Who wrote it is unclear: a message put on the wrong side would look like the buyer wrote first (an opt-in), so it is not kept.
+        if (fromBusiness === null) {
+          out.skipped++;
+          continue;
+        }
+        messages.push({ id, at: waTimeMs(m.timestamp), fromBusiness, text });
+      }
+      if (messages.length && (phone || userId)) out.threads.push({ phone, userId, username: str(ctx.username), messages });
+    }
+  }
+  return out;
+}
+
+/** What one phone-sent message did: said something new, deleted an earlier one, or edited one. Null when there is nothing to show. */
+function echoChange(e: Obj): Extract<WaEvent, { kind: "echoed" }>["change"] | null {
+  const type = str(e.type);
+  if (type === "revoke") {
+    const originalId = str(obj(e.revoke).original_message_id);
+    return originalId ? { op: "revoke", originalId } : null;
+  }
+  if (type === "edit") {
+    const ed = obj(e.edit);
+    const originalId = str(ed.original_message_id);
+    const text = messageText(obj(ed.message));
+    return originalId && text?.trim() ? { op: "edit", originalId, text } : null;
+  }
+  const text = messageText(e);
+  if (!text?.trim()) return null;
+  const media = mediaRefOf(e);
+  return { op: "add", text, ...(media ? { media } : {}) };
+}
+
 export function parseWaPayload(body: unknown): WaEvent[] {
   const b = obj(body);
   if (b.object !== "whatsapp_business_account") return [];
@@ -233,10 +362,31 @@ export function parseWaPayload(body: unknown): WaEvent[] {
           out.push({ kind: "message", phoneNumberId, messageId, from, userId, username, name: known, text, audioId, ...(tapId ? { payload: tapId } : {}), ...(media ? { media } : {}), ...(referral ? { referral } : {}) });
         }
       } else if (c.field === "smb_message_echoes") {
+        const shown = obj(arr(v.contacts)[0]);
         for (const raw of arr(v.message_echoes)) {
-          const to = str(obj(raw).to);
-          if (to) out.push({ kind: "echo", phoneNumberId, to });
+          const e = obj(raw);
+          const to = str(e.to) ?? str(shown.wa_id);
+          const toUserId = str(e.to_user_id) ?? str(shown.user_id);
+          if (!to && !toUserId) continue;
+          out.push({ kind: "echo", phoneNumberId, to, ...(toUserId ? { toUserId } : {}) });
+          const messageId = str(e.id);
+          const change = echoChange(e);
+          if (messageId && change) out.push({ kind: "echoed", phoneNumberId, to, toUserId, username: str(obj(shown.profile).username), messageId, at: waTimeMs(e.timestamp), change });
         }
+      } else if (c.field === "history") {
+        const h = historyEventOf(phoneNumberId, v);
+        if (h) out.push(h);
+      } else if (c.field === "smb_app_state_sync") {
+        const items: Extract<WaEvent, { kind: "contacts" }>["items"] = [];
+        for (const raw of arr(v.state_sync)) {
+          const s = obj(raw);
+          const ct = obj(s.contact);
+          const phone = digits(ct.phone_number) || null;
+          const userId = str(ct.user_id);
+          if (s.type !== "contact" || (!phone && !userId) || (s.action !== "add" && s.action !== "remove")) continue;
+          items.push({ action: s.action, name: str(ct.full_name) ?? str(ct.first_name), phone, userId, username: str(ct.username) });
+        }
+        if (items.length) out.push({ kind: "contacts", phoneNumberId, items });
       }
     }
   }
