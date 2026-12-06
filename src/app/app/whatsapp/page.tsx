@@ -74,7 +74,8 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         // Rows are in time order here, so the first ad seen is the one that started the chat.
         if (!c.ad) c.ad = adOfThread([r]);
       }
-      const media = inbound ? inboxMedia(r.content, r.audioUrl) : null;
+      // Our own picture or video has the same shape (G-7: "[image] caption" + the stored file address), so it shows the picture too.
+      const media = inboxMedia(r.content, r.audioUrl);
       c.lines.push({ id: r.id, from: inbound ? "them" : "you", text: label(r.content ?? ""), at: r.createdAt.toISOString(), ...(media ? { media } : {}) });
     }
     for (const j of jobs) {
@@ -112,6 +113,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         sdk={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
         chats={chats}
         templates={templates}
+        workspaceId={ws.id}
         shopPin={store && store.shopLat != null && store.shopLng != null ? { lat: store.shopLat, lng: store.shopLng, place: store.shopPlace ?? null } : null}
       />
     </>

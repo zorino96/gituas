@@ -12,6 +12,8 @@ import { readWaChat, type WaChat } from "./reads-wa-live";
 import { askedToStop, waLabel, windowOpen } from "./reads-wa-shape";
 import { clip, refuse } from "./writes-common";
 import { NEW } from "./writes-words";
+import { waMediaCopy, waMediaError } from "@/lib/i18n/wa-media";
+import { sendWaMedia } from "@/lib/whatsapp/media-send";
 import { sendShopLocation, shopPinOf } from "@/lib/whatsapp/shop-location-send";
 
 interface WaSend {
@@ -102,4 +104,43 @@ export async function whatsappLocationSend(ctx: ToolCtx, args: { conversation: s
   const text =
     r.reason === "not_connected" ? e.notConnected : r.reason === "no_pin" ? e.noShopLocation : r.reason === "opted_out" ? e.optedOut : r.reason === "outside_window" ? e.outsideWindow : e.failed(r.error ?? "");
   return { ok: false, text };
+}
+
+interface WaMediaSendArgs {
+  conversation: string;
+  /** A picture or video of this workspace's media library (list_media id), or ... */
+  mediaId?: string;
+  /** ... a Gituas storage address of this workspace. Exactly one of the two. */
+  url?: string;
+  caption?: string;
+}
+
+/**
+ * A picture or video, with an optional caption, to a WhatsApp buyer (G-7). The same refusals as a text apply (connected, 24-hour window,
+ * STOP: findWhatsAppChat) and the file is checked again when it is sent. The card shows what goes out and that the bot will stay out of the chat.
+ */
+export async function whatsappMediaCard(ctx: ToolCtx, args: WaMediaSendArgs): Promise<Card> {
+  const chat = await findWhatsAppChat(ctx, args.conversation);
+  const t = dict(ctx.lang);
+  const copy = waMediaCopy(ctx.lang);
+  const lines = [
+    { label: NEW.field.platform[ctx.lang], value: t.wa.nav },
+    { label: NEW.field.to[ctx.lang], value: clip(chat.name ?? "", 60) || t.messages.customer },
+    { label: NEW.field.message[ctx.lang], value: copy.confirmCard },
+  ];
+  const caption = (args.caption ?? "").trim();
+  if (caption) lines.push({ label: copy.captionLabel, value: clip(caption, 200) });
+  lines.push({ label: NEW.field.note[ctx.lang], value: NEW.waBotPaused[ctx.lang] });
+  return { title: NEW.title.sendMessage[ctx.lang], lines };
+}
+
+/** Looked at again, then sent to the number the chat was found by. The picture is read from storage and checked before WhatsApp is asked. */
+export async function whatsappMediaSend(ctx: ToolCtx, args: WaMediaSendArgs): Promise<WriteResult> {
+  const chat = await findWhatsAppChat(ctx, args.conversation);
+  const t = dict(ctx.lang);
+  const copy = waMediaCopy(ctx.lang);
+  const r = await sendWaMedia({ tenantId: ctx.tenantId, to: chat.buyerId, mediaId: args.mediaId, url: args.url, caption: args.caption });
+  if (r.ok) return { ok: true, text: copy.sent };
+  if (r.reason === "failed") return { ok: false, text: r.error ? t.wa.errors.failed(r.error) : copy.failed };
+  return { ok: false, text: waMediaError(r.reason, copy, t.wa.errors, { maxMb: r.maxMb }) };
 }

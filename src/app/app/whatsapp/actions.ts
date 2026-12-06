@@ -7,6 +7,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { claimLaunchPromo } from "@/lib/billing/promo";
 import { dict, getLang } from "@/lib/i18n";
+import { waMediaCopy, waMediaError } from "@/lib/i18n/wa-media";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { can } from "@/lib/newsroom/roles";
 import { accountFor, type StoreAccount } from "@/lib/shop/meta-client";
@@ -31,6 +32,7 @@ import {
 } from "@/lib/whatsapp/cloud";
 import { cleanWaButtons, MAX_WA_BUTTON_BODY, replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
 import { isBsuid } from "@/lib/whatsapp/ids";
+import { sendWaMedia } from "@/lib/whatsapp/media-send";
 import { sendShopLocation, setShopPin } from "@/lib/whatsapp/shop-location-send";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { currentWorkspace } from "../data";
@@ -314,6 +316,25 @@ export async function sendShopLocationAction(to: string): Promise<Result> {
   const error =
     r.reason === "not_connected" ? e.notConnected : r.reason === "no_pin" ? e.noShopLocation : r.reason === "outside_window" ? e.outsideWindow : r.reason === "opted_out" ? e.optedOut : e.failed(r.error ?? "");
   return { ok: false, error };
+}
+
+/**
+ * A picture or video (our own storage, `url` from the app's upload) with an optional caption, to one buyer. The same rules as a text reply:
+ * inside the 24-hour window only, never to a buyer whose newest message is STOP. The file's type and size are read from storage before
+ * WhatsApp is asked. The bot then stays out of the chat.
+ */
+export async function sendWhatsAppMediaAction(to: string, url: string, caption: string): Promise<Result> {
+  const s = await session("engage");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const copy = waMediaCopy(await getLang());
+  const r = await sendWaMedia({ tenantId: ws.id, to, url, caption });
+  if (!r.ok) {
+    if (r.reason === "failed") return { ok: false, error: r.error ? t.wa.errors.failed(r.error) : copy.failed };
+    return { ok: false, error: waMediaError(r.reason, copy, t.wa.errors, { maxMb: r.maxMb }) };
+  }
+  revalidatePath(PATH);
+  return { ok: true };
 }
 
 /** Send an approved template: a first message, or one after the 24-hour window. */

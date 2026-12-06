@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
 import type { WaTemplate } from "@/lib/whatsapp/cloud";
 import { isBsuid } from "@/lib/whatsapp/ids";
 import type { WaThreadAd } from "@/lib/whatsapp/referral";
+import { waMediaCopy } from "@/lib/i18n/wa-media";
 import { ago } from "../format";
+import { WaMediaBar, type WaAttachment } from "./media-bar";
 import {
   connectWhatsAppAction,
   connectWhatsAppTokenAction,
@@ -18,6 +20,7 @@ import {
   sendShopLocationAction,
   sendWhatsAppAction,
   sendWhatsAppButtonsAction,
+  sendWhatsAppMediaAction,
   sendWhatsAppTemplateAction,
   type Result,
 } from "./actions";
@@ -316,9 +319,11 @@ function ShopLocation({ pin }: { pin: ShopPinView | null }) {
   );
 }
 
-function Chat({ chat, onBack, hasPin }: { chat: WaChat; onBack: () => void; hasPin: boolean }) {
+function Chat({ chat, onBack, hasPin, workspaceId }: { chat: WaChat; onBack: () => void; hasPin: boolean; workspaceId: string }) {
   const all = useT();
   const t = all.wa;
+  const media = waMediaCopy(useLang());
+  const [attached, setAttached] = useState<WaAttachment | null>(null);
   const [text, setText] = useState("");
   const [buttons, setButtons] = useState<string[]>(["", "", ""]);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -370,6 +375,26 @@ function Chat({ chat, onBack, hasPin }: { chat: WaChat; onBack: () => void; hasP
               />
             ))}
           </details>
+          <WaMediaBar workspaceId={workspaceId} value={attached} onChange={setAttached} disabled={pending} />
+          {attached ? (
+            <button
+              type="button"
+              className="gm-btn"
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await sendWhatsAppMediaAction(chat.id, attached.url, text);
+                  setNote(r.ok ? { ok: true, text: media.sent } : { ok: false, text: r.error });
+                  if (r.ok) {
+                    setText("");
+                    setAttached(null);
+                  }
+                })
+              }
+            >
+              {pending ? media.sendingMedia : media.sendMedia}
+            </button>
+          ) : (
           <button
             type="button"
             className="gm-btn"
@@ -387,6 +412,7 @@ function Chat({ chat, onBack, hasPin }: { chat: WaChat; onBack: () => void; hasP
           >
             {pending ? t.sending : titles.length ? t.sendWithButtons : t.send}
           </button>
+          )}
           {hasPin ? (
             <button
               type="button"
@@ -561,6 +587,7 @@ export function WhatsAppClient({
   chats,
   templates,
   shopPin,
+  workspaceId,
 }: {
   connected: { phone: string; name: string } | null;
   canConfigure: boolean;
@@ -568,6 +595,7 @@ export function WhatsAppClient({
   chats: WaChat[];
   templates: WaTemplate[] | null;
   shopPin: ShopPinView | null;
+  workspaceId: string;
 }) {
   const all = useT();
   const t = all.wa;
@@ -575,7 +603,7 @@ export function WhatsAppClient({
   const [pending, start] = useTransition();
   const open = chats.find((c) => c.id === openId) ?? null;
 
-  if (open) return <div className="gm-narrow"><Chat chat={open} hasPin={!!shopPin} onBack={() => setOpenId(null)} /></div>;
+  if (open) return <div className="gm-narrow"><Chat chat={open} hasPin={!!shopPin} workspaceId={workspaceId} onBack={() => setOpenId(null)} /></div>;
 
   return (
     <div className="gm-narrow">
