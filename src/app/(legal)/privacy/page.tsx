@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
       <Translations page="privacy" />
-      <Updated date="December 4, 2026" />
+      <Updated date="December 7, 2026" />
 
       <Lead>
         This policy covers Gituas (gituas.com), a tool for shops and creators to publish to their own
@@ -96,6 +96,13 @@ export default function PrivacyPage() {
         We do <Strong>not</Strong> sell personal information, and we never use platform data or buyer
         messages for advertising, profiling, or any purpose other than operating the features you
         turn on.
+      </P>
+      <P>
+        <Strong>Severe-content filter.</Strong> Before a message in the in-app chat is sent to an AI
+        provider, a filter that runs on our own servers checks it for severe content. It makes no
+        call to any other service, and it keeps no copy of the message text: nothing is stored
+        because of the check, and only the fact that a request was blocked may be counted. AI output
+        can be inaccurate; see our <InLink href="/terms">Terms of Service</InLink>.
       </P>
 
       <H2>4. TikTok</H2>
