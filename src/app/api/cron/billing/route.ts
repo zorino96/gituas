@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { db } from "@/lib/db";
 import { expireOverdue } from "@/lib/billing/invoices";
 import { pruneChats } from "@/lib/chat/store";
 import { pruneNewsItems } from "@/lib/news/cleanup";
@@ -29,5 +30,10 @@ export async function GET(req: Request) {
   const ruleRunsPruned = await pruneRuleRuns().catch(() => -1);
   // Expired one-time codes and links of the MCP server.
   const mcp = await pruneMcp().catch(() => null);
-  return NextResponse.json({ billing, youtube, igRefreshed, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp });
+  // OAuth connect states are used within minutes; a day-old one is a dead link.
+  const statePurged = await db.oAuthState
+    .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
+    .then((r) => r.count)
+    .catch(() => -1);
+  return NextResponse.json({ billing, youtube, igRefreshed, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp, statePurged });
 }
