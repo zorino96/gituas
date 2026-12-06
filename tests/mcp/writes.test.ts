@@ -148,7 +148,7 @@ describe("registration", () => {
 
   it("no autopilot, product, order-status, disconnect or money tool is registered anywhere in the server's list; the only other tools are the Batch 1 ones", () => {
     const names = mcpTools.map((t) => t.name);
-    for (const banned of ["hide_comment", "cancel_scheduled_post", "set_autopilot", "set_auto_replies", "set_daily_video", "archive_product", "add_product", "update_product", "make_picture", "make_video", "disconnect_accounts", "set_order_status", "set_shop_options", "set_whatsapp_number"]) {
+    for (const banned of ["cancel_scheduled_post", "set_autopilot", "set_auto_replies", "set_daily_video", "archive_product", "add_product", "update_product", "make_picture", "make_video", "disconnect_accounts", "set_order_status", "set_shop_options", "set_whatsapp_number"]) {
       expect(names).not.toContain(banned);
     }
     // The four core writes, then the Batch 1 tools (G-33): every one acts on ONE customer who wrote first, or changes a setting the app's own screens change. No broadcast, no bulk send.
@@ -156,6 +156,8 @@ describe("registration", () => {
       [
         "create_whatsapp_template", "delete_whatsapp_template", "edit_whatsapp_template", "post_now", "private_reply", "reply_to_comment", "request_whatsapp_phone", "schedule_post", "send_message", "send_order_notice", "send_shop_location",
         "send_whatsapp_template", "set_ice_breakers", "set_order_notices", "set_persistent_menu", "set_shop_location", "set_whatsapp_ice_breakers",
+        // Batch 2, Instagram (OC-3-IG): own posts with options, own comments, comment moderation. One account's own post or comment each; nothing in bulk.
+        "post_instagram", "comment_on_instagram_post", "set_instagram_comments", "delete_instagram_comment", "reply_to_instagram_mention", "hide_comment",
         // Batch 2, Facebook (OC-3-FB): typing / seen / reactions, edit and delete one post, Messenger welcome and menu, Page info, block one person, like or edit one comment, one geo post. Nothing in bulk.
         "react_to_message", "send_typing_or_seen", "edit_facebook_post", "delete_facebook_post", "set_messenger_profile", "update_page_info", "block_page_user", "like_page_comment", "edit_page_comment", "post_facebook_geo",
       ].sort(),

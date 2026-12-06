@@ -22,6 +22,7 @@ import type { Role } from "@/lib/newsroom/roles";
 import { publishToFacebookPage } from "@/lib/publishers/facebook";
 import { isFbVideoFormat, type FbVideoFormat } from "@/lib/publishers/reel-rules";
 import { publishToInstagram } from "@/lib/publishers/instagram";
+import { sanitizeIgOptions, type IgPostOptions } from "@/lib/publishers/instagram-options";
 import { parkInstagramContainer } from "@/lib/publishers/instagram-finish";
 import { publishToYouTube } from "@/lib/publishers/youtube";
 import { getTikTokPostContext, publishPhotoToTikTok, publishToTikTok } from "@/lib/publishers/tiktok";
@@ -72,6 +73,8 @@ export interface PublishInput {
   fbVideo?: FbVideoFormat;
   /** The video was made by AI: Facebook's "AI-generated" label on a Reel. */
   aiGenerated?: boolean;
+  /** Instagram only, one photo / Reel / Story: cover, collaborators, tags, alt text, AI label, location, trial Reel, audio name (instagram-options.ts). */
+  igOptions?: IgPostOptions;
   tiktok?: {
     privacy: string | null;
     allowComment: boolean;
@@ -268,6 +271,7 @@ export async function publishForWorkspace(
           mediaType: input.media!.type,
           ...(story ? { surface } : {}),
           ...(carousel ? { items: carousel.map((f) => ({ mediaUrl: f.url, mediaType: f.type })) } : {}),
+          ...(!carousel && sanitizeIgOptions(input.igOptions) ? { options: sanitizeIgOptions(input.igOptions) } : {}),
         },
         input.igDeadlineMs,
       );

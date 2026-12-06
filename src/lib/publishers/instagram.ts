@@ -24,6 +24,7 @@ import { accountWhere } from "@/lib/oauth/account-scope";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
 import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
+import { igOptionParams, type IgPostOptions } from "./instagram-options";
 import type { PublishResult } from "./index";
 
 export const HOST = "https://graph.instagram.com";
@@ -116,6 +117,11 @@ export interface IgPublishInput {
    * Never combined with a story.
    */
   items?: { mediaUrl: string; mediaType: "IMAGE" | "VIDEO" }[];
+  /**
+   * The optional settings of ONE photo, Reel or Story (cover, collaborators, tags, alt text, AI label, location, trial Reel, audio name; see
+   * instagram-options.ts). A carousel ignores them. A choice that cannot be sent is refused in words before anything is created.
+   */
+  options?: IgPostOptions;
 }
 
 /** A carousel step that failed and says what failed (the text is already for the person). */
@@ -186,6 +192,12 @@ export async function publishToInstagram(
   if (!isStory) {
     params.caption = content.caption.slice(0, 2200);
     if (isVideo) params.share_to_feed = "true";
+  }
+  // The optional settings of a single post (never of a carousel): a wrong choice stops the post before anything is created.
+  if (content.options && !carousel) {
+    const extra = igOptionParams(content.options, isStory ? "STORY" : isVideo ? "REEL" : "IMAGE");
+    if (extra.problems.length) return { ok: false, error: extra.problems.join(" ") };
+    Object.assign(params, extra.params);
   }
 
   /** The polls used so far, children of a carousel included: the whole publish stays inside one budget. */

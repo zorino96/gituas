@@ -121,7 +121,7 @@ const platformLine = (ctx: ToolCtx, p: "FB" | "IG", accountName?: string) => {
 };
 
 /** A top-level comment on one of the latest posts: the same list the Comments screen shows, so an id from list_comments is found. */
-async function findComment(ctx: ToolCtx, p: "FB" | "IG", id: string) {
+export async function findComment(ctx: ToolCtx, p: "FB" | "IG", id: string) {
   const { scoped, accountId, accountName } = await onePlatform(ctx, p);
   const { posts } = await loadPosts(ctx.tenantId, scoped);
   for (const post of posts) {
