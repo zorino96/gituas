@@ -1,4 +1,4 @@
-import { cityFees } from "@/lib/shop/compose";
+import { cityFees, cityTimes } from "@/lib/shop/compose";
 import type { loadShopState } from "@/lib/shop/state";
 import type { StoreView } from "./shared";
 
@@ -16,6 +16,7 @@ export function storeView(store: Store): StoreView {
     deliveryFee: store.deliveryFeeMinor == null ? "" : String(store.deliveryFeeMinor),
     deliveryTime: store.deliveryTime ?? "",
     cityFees: Object.fromEntries(Object.entries(cityFees(store)).map(([k, v]) => [k, String(v)])),
+    cityTimes: cityTimes(store),
     autoMode: store.autoMode,
     autoPerDay: store.autoPerDay,
     aiReplies: store.aiReplies,

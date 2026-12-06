@@ -1191,6 +1191,8 @@ model Store {
   deliveryTime      String?
   /// Delivery fee per city, { "<city code>": minor units }; a city not listed pays deliveryFeeMinor.
   deliveryCityFees  Json?
+  /// ML-6: delivery time per city, { "<city code>": "1-2 days" }; a city not listed uses deliveryTime.
+  deliveryCityTimes Json?
   /// Automatic WhatsApp order notices (G-27): { enabled, events: { CONFIRMED|SENT|DELIVERED: { name, language, fields[] } } }. Null = off.
   orderNotices      Json?
   defaultDm         String?
@@ -1450,6 +1452,9 @@ model Order {
   /// The bot collecting the buyer's details in DMs: "ask" (fields missing), "confirm" (summary sent), "done"; null = not started.
   collect          String?
   note             String?
+  /// ML-6: the owner's per-shop "bad COD" mark: "REFUSED" | "NOT_COLLECTED"; null = none. Advisory, never shared outside the shop.
+  codOutcome       String?
+  codOutcomeAt     DateTime?
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
   tenant           Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -1459,6 +1464,8 @@ model Order {
   @@index([tenantId, city])
   @@index([tenantId, status])
   @@index([tenantId, buyerKey])
+  @@index([storeId, phone])
+  @@index([tenantId, phone])
 }
 
 /// One automatic WhatsApp notice for one order status (G-27). The unique key is what makes a notice go out once: the row is claimed before sending.

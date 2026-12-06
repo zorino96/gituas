@@ -4,7 +4,7 @@
 import { aiFor } from "@/lib/ai/for-store";
 import { db } from "@/lib/db";
 import { cityLabel } from "@/lib/orders/cities";
-import { cityFees, COPY, deliveryLine, type CardProduct, type CardStore } from "./compose";
+import { COPY, cityTerms, cityTimes, deliveryLine, termCities, type CardProduct, type CardStore } from "./compose";
 import { formatMoney, type Lang } from "./money";
 import { capsOfStore } from "./tenant-plans";
 import { countSmart, smartUsed } from "./quota";
@@ -24,13 +24,16 @@ export function productFacts(p: CardProduct, lang: Lang): SmartProduct {
 
 const cityLang = (lang: Lang) => (lang === "ar" ? "ar" : lang === "en" || lang === "ku_latn" ? "en" : "ckb");
 
-/** The shop's delivery terms as lines: the general fee and time, then each city that has its own fee. */
+/** The shop's delivery terms as lines: the general fee and time, then each city that has its own fee or time. */
 export function deliveryFacts(s: CardStore, lang: Lang): string[] {
   const out: string[] = [];
   const general = deliveryLine(s, lang);
   if (general) out.push(general);
-  for (const [city, minor] of Object.entries(cityFees(s))) {
-    out.push(`${cityLabel(city, cityLang(lang))}: ${minor === 0 ? COPY[lang].freeDelivery : formatMoney(minor, s.deliveryCurrency, lang)}`);
+  const times = cityTimes(s);
+  for (const city of termCities(s)) {
+    // A city with its own fee but no own time keeps the old line: the general time is already in the general line.
+    const text = city in times ? cityTerms(s, lang, city) : cityTerms({ ...s, deliveryTime: null }, lang, city);
+    if (text) out.push(`${cityLabel(city, cityLang(lang))}: ${text}`);
   }
   return out;
 }

@@ -58,6 +58,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
     deliveryTime: store.deliveryTime,
     defaultDm: store.defaultDm,
     cityFees: store.cityFees,
+    cityTimes: store.cityTimes,
     autoMode: store.autoMode,
     autoPerDay: store.autoPerDay,
     aiReplies: store.aiReplies,

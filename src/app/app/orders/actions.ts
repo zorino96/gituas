@@ -8,6 +8,7 @@ import { currentWorkspace } from "@/app/app/data";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
+import { canMarkCod, isCodOutcome, MARKABLE_STATUSES } from "@/lib/orders/bad-cod";
 import { isCityCode } from "@/lib/orders/cities";
 import { noticeOrderStatusChange } from "@/lib/orders/notice";
 import { parsePrice, toWesternDigits } from "@/lib/shop/forms";
@@ -126,4 +127,27 @@ export async function setOrderStatusAction(id: string, status: string): Promise<
   if (!count) return { ok: false, error: r.m.notFound };
   if (before && before.status !== status) fireNotice(r.ws.id, id, before.status, status);
   return done(id);
+}
+
+/**
+ * ML-6: marks an order as refused / not collected (the shop's own bad-COD list), or clears the mark with `outcome` null.
+ * Marking is allowed only once the order was sent, returned or canceled; clearing is always allowed (the owner can undo).
+ * The tenant always comes from the session; the mark never leaves this workspace.
+ */
+export async function setCodOutcomeAction(id: string, outcome: string | null): Promise<ActionResult> {
+  const r = await engagedWorkspace();
+  if (r.error !== undefined) return { ok: false, error: r.error };
+  if (outcome === null) {
+    const { count } = await db.order.updateMany({ where: { id, tenantId: r.ws.id }, data: { codOutcome: null, codOutcomeAt: null } });
+    return count ? done(id) : { ok: false, error: r.m.notFound };
+  }
+  if (!isCodOutcome(outcome)) return { ok: false, error: r.m.badCodOutcome };
+  const order = await db.order.findFirst({ where: { id, tenantId: r.ws.id }, select: { status: true } });
+  if (!order) return { ok: false, error: r.m.notFound };
+  if (!canMarkCod(order.status)) return { ok: false, error: r.m.codStatus };
+  const { count } = await db.order.updateMany({
+    where: { id, tenantId: r.ws.id, status: { in: [...MARKABLE_STATUSES] } },
+    data: { codOutcome: outcome, codOutcomeAt: new Date() },
+  });
+  return count ? done(id) : { ok: false, error: r.m.codStatus };
 }

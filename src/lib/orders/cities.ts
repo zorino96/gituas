@@ -33,6 +33,11 @@ export const CITIES: readonly City[] = [
   { code: "salahaddin", ckb: "سەلاحەدین", ar: "صلاح الدين", en: "Salahaddin" },
 ];
 
+/** The six cities most shops deliver to, shown first in the delivery settings (the Kurdistan Region, Kirkuk and Baghdad). */
+export const MAIN_CITIES: readonly City[] = CITIES.slice(0, 6);
+/** Every other governorate, collapsed by default in the delivery settings. */
+export const OTHER_CITIES: readonly City[] = CITIES.slice(6);
+
 const BY_CODE = new Map(CITIES.map((c) => [c.code, c]));
 
 export function isCityCode(code: string): boolean {

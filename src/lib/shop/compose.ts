@@ -19,6 +19,8 @@ export interface CardStore {
   deliveryTime: string | null;
   /** { "<city code>": minor units }, as stored (JSON, so checked before use). */
   deliveryCityFees?: unknown;
+  /** { "<city code>": "1-2 days" }, as stored (JSON, so checked before use). A city not listed uses deliveryTime. */
+  deliveryCityTimes?: unknown;
 }
 export interface FbElement {
   title: string;
@@ -89,10 +91,39 @@ export function cityFees(s: CardStore): Record<string, number> {
   return Object.fromEntries(Object.entries(f).filter(([k, v]) => isCityCode(k) && Number.isInteger(v) && (v as number) >= 0)) as Record<string, number>;
 }
 
+/** The store's per-city delivery times, keeping only known cities with a non-empty text (at most 60 characters). */
+export function cityTimes(s: CardStore): Record<string, string> {
+  const t = s.deliveryCityTimes;
+  if (!t || typeof t !== "object" || Array.isArray(t)) return {};
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(t)) {
+    if (!isCityCode(k) || typeof v !== "string") continue;
+    const text = Array.from(v.trim()).slice(0, 60).join("");
+    if (text) out[k] = text;
+  }
+  return out;
+}
+
+/** True when the store set a fee or a time for at least one named city. */
+export function hasCityTerms(s: CardStore): boolean {
+  return Object.keys(cityFees(s)).length > 0 || Object.keys(cityTimes(s)).length > 0;
+}
+
+/** The cities that have their own fee or time, fees first (as saved), then the cities that only have a time. */
+export function termCities(s: CardStore): string[] {
+  return [...new Set([...Object.keys(cityFees(s)), ...Object.keys(cityTimes(s))])];
+}
+
 /** What delivery to `city` costs: its own fee, else the store's one fee; null when the store set neither. */
 export function feeFor(s: CardStore, city: string | null | undefined): number | null {
   const fees = cityFees(s);
   return city && city in fees ? fees[city] : s.deliveryFeeMinor;
+}
+
+/** How long delivery to `city` takes: its own time, else the store's one time; null when the store set neither. */
+export function timeFor(s: CardStore, city: string | null | undefined): string | null {
+  const times = cityTimes(s);
+  return (city && city in times ? times[city] : s.deliveryTime) || null;
 }
 
 const cityLang = (lang: Lang) => (lang === "ar" ? "ar" : lang === "en" || lang === "ku_latn" ? "en" : "ckb");
@@ -100,19 +131,31 @@ const cityLang = (lang: Lang) => (lang === "ar" ? "ar" : lang === "en" || lang =
 export function deliveryLine(s: CardStore, lang: Lang, city?: string | null): string | null {
   const c = COPY[lang];
   const minor = feeFor(s, city);
-  const where = city && city in cityFees(s) ? ` (${cityLabel(city, cityLang(lang))})` : "";
-  if (minor == null) return s.deliveryTime ? `${c.delivery}: ${s.deliveryTime}` : null;
+  const time = timeFor(s, city);
+  const where = city && (city in cityFees(s) || city in cityTimes(s)) ? ` (${cityLabel(city, cityLang(lang))})` : "";
+  if (minor == null) return time ? `${c.delivery}${where}: ${time}` : null;
   const fee = minor === 0 ? `${c.freeDelivery}${where}` : `${c.delivery}${where}: ${formatMoney(minor, s.deliveryCurrency, lang)}`;
-  return s.deliveryTime ? `${fee} — ${s.deliveryTime}` : fee;
+  return time ? `${fee} — ${time}` : fee;
+}
+
+/** One city's terms as a short text: "<fee> — <time>", the fee being its own or the store's one fee. */
+export function cityTerms(s: CardStore, lang: Lang, city: string | null): string {
+  const c = COPY[lang];
+  const minor = feeFor(s, city);
+  const time = timeFor(s, city);
+  const fee = minor == null ? null : minor === 0 ? c.freeDelivery : formatMoney(minor, s.deliveryCurrency, lang);
+  return [fee, time].filter(Boolean).join(" — ");
 }
 
 /** Every city's fee, for a buyer who asks about delivery without naming a city. */
 function cityFeeLines(s: CardStore, lang: Lang): string[] {
   const c = COPY[lang];
-  const money = (m: number) => (m === 0 ? c.freeDelivery : formatMoney(m, s.deliveryCurrency, lang));
-  const lines = Object.entries(cityFees(s)).map(([city, m]) => `• ${cityLabel(city, cityLang(lang))}: ${money(m)}`);
-  if (s.deliveryFeeMinor != null) lines.push(`• ${c.otherCities}: ${money(s.deliveryFeeMinor)}`);
-  return [c.delivery, ...lines, ...(s.deliveryTime ? [s.deliveryTime] : [])];
+  const hasTimes = Object.keys(cityTimes(s)).length > 0;
+  // Without per-city times the one general time is not repeated on every city: it closes the list, as before.
+  const base = hasTimes ? s : { ...s, deliveryTime: null };
+  const lines = termCities(s).map((city) => `• ${cityLabel(city, cityLang(lang))}: ${cityTerms(base, lang, city)}`);
+  if (s.deliveryFeeMinor != null || (hasTimes && s.deliveryTime)) lines.push(`• ${c.otherCities}: ${cityTerms(base, lang, null)}`);
+  return [c.delivery, ...lines, ...(!hasTimes && s.deliveryTime ? [s.deliveryTime] : [])];
 }
 
 const lines = (xs: (string | null)[]) => xs.filter((l): l is string => !!l).join("\n");
@@ -128,7 +171,7 @@ export function answerText(intent: Intent, p: CardProduct, s: CardStore, lang: L
   let body: string[] = [];
   if (intent === "price") body = [p.name, ...priceLines(p, lang)];
   else if (intent === "delivery") {
-    body = !city && Object.keys(cityFees(s)).length ? cityFeeLines(s, lang) : [deliveryLine(s, lang, city)].filter((l): l is string => !!l);
+    body = !city && hasCityTerms(s) ? cityFeeLines(s, lang) : [deliveryLine(s, lang, city)].filter((l): l is string => !!l);
   }
   else if (intent === "size_colour" || intent === "availability") {
     const labels = p.variants.filter((v) => v.inStock && v.label.trim()).map((v) => v.label);

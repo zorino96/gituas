@@ -138,6 +138,8 @@ const order = (id: string, name: string, city: string, variant: string, status: 
   source,
   note: null,
   collect,
+  codOutcome: null,
+  priorBadCod: 0,
 });
 export const orders: OrdersProps = {
   orders: [

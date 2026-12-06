@@ -15,6 +15,7 @@ import { profileEnabled } from "@/lib/shop/profile";
 import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
 import { opensOnChat } from "./face";
 import { RememberFace } from "./remember-face";
+import { TodayBadCod } from "./today-bad-cod";
 import { TodayCoach } from "./today-coach";
 
 export const maxDuration = 60;
@@ -80,6 +81,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {ws.kind === "MERCHANT" && can(ws.role, "configure") && (
         <Suspense fallback={null}>
           <TodayCoach tenantId={ws.id} lang={lang} />
+        </Suspense>
+      )}
+
+      {/* ML-6: open orders from a number this shop marked as refused / not collected before (shop owners and admins). */}
+      {ws.kind === "MERCHANT" && can(ws.role, "engage") && (
+        <Suspense fallback={null}>
+          <TodayBadCod tenantId={ws.id} lang={lang} />
         </Suspense>
       )}
 

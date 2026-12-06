@@ -38,7 +38,7 @@ const done = (id?: string): ActionResult => {
 /** Saves only the settings that are present: each screen section sends its own fields, so two quick saves cannot undo each other. */
 export async function saveStoreSettingsAction(
   storeId: string,
-  input: Partial<{ aiReplies: boolean; aiBrief: string; automationEnabled: boolean; expiryDays: number; stopBefore: string; likeComments: boolean; autoHideSpam: boolean; deliveryFee: string; deliveryTime: string; defaultDm: string; cityFees: Record<string, string>; autoMode: string; autoPerDay: number }>,
+  input: Partial<{ aiReplies: boolean; aiBrief: string; automationEnabled: boolean; expiryDays: number; stopBefore: string; likeComments: boolean; autoHideSpam: boolean; deliveryFee: string; deliveryTime: string; defaultDm: string; cityFees: Record<string, string>; cityTimes: Record<string, string>; autoMode: string; autoPerDay: number }>,
 ): Promise<ActionResult> {
   const r = await ownedStore(storeId);
   if (r.error !== undefined) return { ok: false, error: r.error };
@@ -93,6 +93,16 @@ export async function saveStoreSettingsAction(
       fees[city] = minor;
     }
     data.deliveryCityFees = Object.keys(fees).length ? fees : Prisma.DbNull;
+  }
+  if (input.cityTimes !== undefined) {
+    const times: Record<string, string> = {};
+    for (const [city, raw] of Object.entries(input.cityTimes ?? {})) {
+      const text = Array.from(String(raw).trim()).slice(0, 60).join("");
+      if (!text) continue;
+      if (!isCityCode(city)) return { ok: false, error: r.m.badDeliveryFee };
+      times[city] = text;
+    }
+    data.deliveryCityTimes = Object.keys(times).length ? times : Prisma.DbNull;
   }
   if (input.deliveryTime !== undefined) data.deliveryTime = Array.from(input.deliveryTime.trim()).slice(0, 60).join("") || null;
   if (input.defaultDm !== undefined) data.defaultDm = Array.from(input.defaultDm.trim()).slice(0, 1000).join("") || null;

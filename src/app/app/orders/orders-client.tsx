@@ -13,7 +13,8 @@ import { refreshAudienceAction } from "./audience-action";
 import { formatMoney } from "@/lib/shop/money";
 import { SaveMessage, useSaver } from "../automation/shared";
 import { priceText } from "../products/products-client";
-import { saveOrderAction, setOrderStatusAction } from "./actions";
+import { canMarkCod } from "@/lib/orders/bad-cod";
+import { saveOrderAction, setCodOutcomeAction, setOrderStatusAction } from "./actions";
 
 export interface OrderView {
   id: string;
@@ -32,6 +33,10 @@ export interface OrderView {
   source: string;
   note: string | null;
   collect: string | null;
+  /** The shop's own mark: "REFUSED" | "NOT_COLLECTED" | null. */
+  codOutcome: string | null;
+  /** Earlier marked orders of the same number in this shop (advisory only). */
+  priorBadCod: number;
 }
 
 export interface OrderProduct {
@@ -350,6 +355,12 @@ export function OrdersClient({ orders, cityCards, products, week }: { orders: Or
                           +{o.phone}
                         </small>
                       )}
+                      {o.codOutcome && <span className="gm-badge warn">{od.badCod.marked[o.codOutcome as "REFUSED" | "NOT_COLLECTED"] ?? ""}</span>}
+                      {o.priorBadCod > 0 && !o.codOutcome && (
+                        <p className="gm-note warn" role="note">
+                          {od.badCod.warn(o.priorBadCod)} <small>{od.badCod.hint}</small>
+                        </p>
+                      )}
                     </div>
                     <div className="gm-stack" style={{ alignItems: "stretch", gap: 6 }}>
                       <select className="gm-input" aria-label={od.statusAria} value={o.status} disabled={pending} onChange={(e) => run(() => setOrderStatusAction(o.id, e.target.value))}>
@@ -359,6 +370,25 @@ export function OrdersClient({ orders, cityCards, products, week }: { orders: Or
                           </option>
                         ))}
                       </select>
+                      {o.codOutcome ? (
+                        <button type="button" className="gm-btn small quiet" disabled={pending} onClick={() => run(() => setCodOutcomeAction(o.id, null))}>
+                          {od.badCod.clear}
+                        </button>
+                      ) : (
+                        canMarkCod(o.status) && (
+                          <select
+                            className="gm-input"
+                            aria-label={od.badCod.menu}
+                            value=""
+                            disabled={pending}
+                            onChange={(e) => e.target.value && run(() => setCodOutcomeAction(o.id, e.target.value))}
+                          >
+                            <option value="">{od.badCod.menu}</option>
+                            <option value="REFUSED">{od.badCod.refused}</option>
+                            <option value="NOT_COLLECTED">{od.badCod.notCollected}</option>
+                          </select>
+                        )
+                      )}
                       <button type="button" className="gm-btn small quiet" disabled={pending} onClick={() => open(o.id)}>
                         {od.edit}
                       </button>

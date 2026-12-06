@@ -3,12 +3,28 @@
 import { useId, useState } from "react";
 
 import { useLang, useT } from "@/lib/i18n/client";
-import { CITIES } from "@/lib/orders/cities";
+import { MAIN_CITIES, OTHER_CITIES, type City } from "@/lib/orders/cities";
 
 import type { ActionResult } from "./actions";
 import { SaveMessage, SwitchRow, useSaver, type StoreSettings, type Usage } from "./shared";
 
 type Save = (patch: Partial<StoreSettings>) => Promise<ActionResult>;
+
+/** One city's own delivery fee and time, side by side (they stack on a narrow phone through flex-wrap). */
+function CityTerms({ uid, city, fee, time, onFee, onTime }: { uid: string; city: City; fee: string; time: string; onFee: (v: string) => void; onTime: (v: string) => void }) {
+  const a = useT().automation;
+  const lang = useLang();
+  const name = city[lang];
+  return (
+    <div className="gm-field">
+      <label htmlFor={`${uid}-city-${city.code}`}>{name}</label>
+      <div className="gm-row" style={{ gap: 8 }}>
+        <input id={`${uid}-city-${city.code}`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} inputMode="numeric" placeholder={a.cityFeeShort} value={fee} onChange={(e) => onFee(e.target.value)} />
+        <input className="gm-input" style={{ flex: 1, minWidth: 0 }} placeholder={a.cityTimeShort} aria-label={`${name}: ${a.deliveryTime}`} value={time} maxLength={60} onChange={(e) => onTime(e.target.value)} />
+      </div>
+    </div>
+  );
+}
 
 /** Section "نامەی تایبەت و گەیاندن". */
 export function DeliverySection({ settings, save }: { settings: StoreSettings; save: Save }) {
@@ -19,7 +35,7 @@ export function DeliverySection({ settings, save }: { settings: StoreSettings; s
   const [deliveryFee, setDeliveryFee] = useState(settings.deliveryFee);
   const [deliveryTime, setDeliveryTime] = useState(settings.deliveryTime);
   const [cityFees, setCityFees] = useState(settings.cityFees);
-  const lang = useLang();
+  const [cityTimes, setCityTimes] = useState(settings.cityTimes);
 
   return (
     <>
@@ -29,34 +45,31 @@ export function DeliverySection({ settings, save }: { settings: StoreSettings; s
           <label htmlFor={`${uid}-dm`}>{a.defaultDm}</label>
           <textarea id={`${uid}-dm`} className="gm-textarea" value={defaultDm} maxLength={1000} onChange={(e) => setDefaultDm(e.target.value)} />
         </div>
-        <div className="gm-field">
-          <label htmlFor={`${uid}-fee`}>{a.deliveryFee}</label>
-          <input id={`${uid}-fee`} className="gm-input gm-ltr" inputMode="numeric" value={deliveryFee} onChange={(e) => setDeliveryFee(e.target.value)} />
+        <p className="gm-sec" style={{ margin: 0 }}>{a.cityFees}</p>
+        <small>{a.cityFeesHint}</small>
+        <div className="gm-stack">
+          {MAIN_CITIES.map((c) => (
+            <CityTerms key={c.code} uid={uid} city={c} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
+          ))}
+          {/* "Other cities" is the shop's one general fee and time: every city left empty pays it. */}
+          <div className="gm-field">
+            <label htmlFor={`${uid}-fee`}>{a.otherCitiesRow}</label>
+            <div className="gm-row" style={{ gap: 8 }}>
+              <input id={`${uid}-fee`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} inputMode="numeric" placeholder={a.cityFeeShort} aria-label={`${a.otherCitiesRow}: ${a.deliveryFee}`} value={deliveryFee} onChange={(e) => setDeliveryFee(e.target.value)} />
+              <input id={`${uid}-time`} className="gm-input" style={{ flex: 1, minWidth: 0 }} placeholder={a.cityTimeShort} aria-label={`${a.otherCitiesRow}: ${a.deliveryTime}`} value={deliveryTime} maxLength={60} onChange={(e) => setDeliveryTime(e.target.value)} />
+            </div>
+          </div>
         </div>
-        <details open={Object.keys(cityFees).length > 0}>
-          <summary>{a.cityFees}</summary>
-          <small>{a.cityFeesHint}</small>
+        <details open={OTHER_CITIES.some((c) => cityFees[c.code] || cityTimes[c.code])}>
+          <summary>{a.moreCities}</summary>
           <div className="gm-stack" style={{ marginTop: 8 }}>
-            {CITIES.map((c) => (
-              <div className="gm-field" key={c.code}>
-                <label htmlFor={`${uid}-city-${c.code}`}>{c[lang]}</label>
-                <input
-                  id={`${uid}-city-${c.code}`}
-                  className="gm-input gm-ltr"
-                  inputMode="numeric"
-                  value={cityFees[c.code] ?? ""}
-                  onChange={(e) => setCityFees((f) => ({ ...f, [c.code]: e.target.value }))}
-                />
-              </div>
+            {OTHER_CITIES.map((c) => (
+              <CityTerms key={c.code} uid={uid} city={c} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
             ))}
           </div>
         </details>
-        <div className="gm-field">
-          <label htmlFor={`${uid}-time`}>{a.deliveryTime}</label>
-          <input id={`${uid}-time`} className="gm-input" value={deliveryTime} maxLength={60} onChange={(e) => setDeliveryTime(e.target.value)} />
-        </div>
         <div>
-          <button type="button" className="gm-btn" disabled={pending} onClick={() => run(() => save({ defaultDm, deliveryFee, deliveryTime, cityFees }))}>
+          <button type="button" className="gm-btn" disabled={pending} onClick={() => run(() => save({ defaultDm, deliveryFee, deliveryTime, cityFees, cityTimes }))}>
             {a.save}
           </button>
           <SaveMessage message={message} />

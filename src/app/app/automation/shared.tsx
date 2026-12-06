@@ -19,6 +19,8 @@ export interface StoreSettings {
   defaultDm: string;
   /** City code → fee as typed; a city left empty pays deliveryFee. */
   cityFees: Record<string, string>;
+  /** City code → delivery time as typed; a city left empty uses deliveryTime. */
+  cityTimes: Record<string, string>;
   autoMode: string;
   autoPerDay: number;
   /** Smart replies: the assistant writes in the owner's words. */
