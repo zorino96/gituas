@@ -19,6 +19,14 @@ import { accountWhere } from "@/lib/oauth/account-scope";
 import { vaultDecrypt } from "@/lib/vault";
 import { newestFirst, usableOrRefreshable } from "@/lib/oauth/pick";
 import { refreshTikTokToken } from "./tiktok-token";
+import {
+  ownsTikTokPublish,
+  parseJsonQuotingIds,
+  parseTikTokStatus,
+  recordTikTokPostLive,
+  summarizeCreatorInfo,
+  tiktokLivePost,
+} from "./tiktok-status";
 import type { PublishResult } from "./index";
 
 const BASE = "https://open.tiktokapis.com/v2";
@@ -64,6 +72,8 @@ async function tiktokCall(
   url: string,
   init: RequestInit,
   timeoutMs = 15_000,
+  /** Status fetch: keep the 19-digit post id exact (see parseJsonQuotingIds). */
+  quoteIds = false,
 ): Promise<{ r: Response; j: any } | { r: Response | null; j: null }> {
   let r: Response;
   try {
@@ -71,6 +81,7 @@ async function tiktokCall(
   } catch {
     return { r: null, j: null };
   }
+  if (quoteIds) return { r, j: parseJsonQuotingIds(await r.text().catch(() => "")) };
   const j = await r.json().catch(() => null);
   return { r, j };
 }
@@ -118,22 +129,49 @@ export async function fetchTikTokPostStatus(
   const token = await tiktokToken(tenantId);
   if (!token) return { error: "TikTok is not connected." };
 
-  const { r, j } = await tiktokCall(`${BASE}/post/publish/status/fetch/`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json; charset=UTF-8",
+  const { r, j } = await tiktokCall(
+    `${BASE}/post/publish/status/fetch/`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json; charset=UTF-8",
+      },
+      body: JSON.stringify({ publish_id: publishId }),
     },
-    body: JSON.stringify({ publish_id: publishId }),
-  });
+    15_000,
+    true,
+  );
   if (!r || !r.ok || j?.error?.code !== "ok") {
     return { error: tiktokTagged(j?.error?.code, r?.status) };
   }
-  const ids: unknown = j?.data?.publicaly_available_post_id ?? j?.data?.publicly_available_post_id;
+  const s = parseTikTokStatus(j);
+  if (s.publiclyAvailablePostId) {
+    // Keep the public post id once (G-14), so the MCP can link it later. Bookkeeping never fails the status read.
+    await recordTikTokPostLive(tenantId, publishId, s.publiclyAvailablePostId, async () => {
+      const info = await queryCreatorInfo(token);
+      return "error" in info ? null : summarizeCreatorInfo(info).username;
+    }).catch(() => null);
+  }
+  return { status: s.status, failReason: s.failReason, publiclyAvailablePostId: s.publiclyAvailablePostId };
+}
+
+/** What an MCP read says about a publish: its TikTok status, and the public post and its link once TikTok has them.
+ *  Only publish_ids this workspace made (an app.publish row for TT) are asked about. Read only; nothing is posted. */
+export async function getTikTokPublishStatus(
+  tenantId: string,
+  publishId: string,
+): Promise<{ status: string; failReason?: string; postId: string | null; url: string | null } | { error: string }> {
+  if (!publishId || publishId.length > 200) return { error: "invalid publish id" };
+  if (!(await ownsTikTokPublish(tenantId, publishId))) return { error: "unknown publish id" };
+  const s = await fetchTikTokPostStatus(tenantId, publishId);
+  if ("error" in s) return s;
+  const stored = await tiktokLivePost(tenantId, publishId);
   return {
-    status: j?.data?.status ?? "UNKNOWN",
-    failReason: j?.data?.fail_reason || undefined,
-    publiclyAvailablePostId: Array.isArray(ids) ? String(ids[0]) : undefined,
+    status: s.status,
+    failReason: s.failReason,
+    postId: stored?.postId ?? s.publiclyAvailablePostId ?? null,
+    url: stored?.url ?? null,
   };
 }
 
