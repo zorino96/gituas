@@ -25,12 +25,14 @@ const prompt = () =>
 const ctx = (lang: Lang): ToolCtx => ({ tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang, threadId: "th", attachments: [], review: true, deadline: Date.now() + 5000 });
 
 describe("the chat's coming-soon rule", () => {
-  it("is in the system prompt while something is waiting, with the tool to call", () => {
+  it("is not in the system prompt: the wording lives in get_coming_soon, which says what to tell the person", async () => {
     vi.stubEnv("INSIGHTS_FOR_ALL", "");
-    const p = prompt();
-    expect(p).toMatch(/COMING SOON/);
-    expect(p).toContain("get_coming_soon");
-    expect(p).toMatch(/Never answer "not supported"/);
+    expect(prompt()).not.toMatch(/COMING SOON|Never answer "not supported"/);
+    expect(get_coming_soon.description).toMatch(/never say it is not supported|Never say it is not supported|not available yet/i);
+    db.oAuthCredential.findMany.mockResolvedValue([]);
+    const r = await get_coming_soon.run(ctx("en"), {} as never);
+    expect((r.data as { note: string }).note).toMatch(/coming soon/i);
+    expect((r.data as { note: string }).note).toMatch(/Never say it is not supported|not supported/);
     vi.unstubAllEnvs();
   });
 

@@ -31,7 +31,7 @@ function chatTool(name: string): ReadTool {
 }
 
 /** The field shapes of a chat tool's (strict, object) schema, to hand to the MCP SDK unchanged. */
-function shapeOf(tool: ReadTool): z.ZodRawShape {
+export function shapeOf(tool: ReadTool): z.ZodRawShape {
   return (tool.schema as unknown as z.ZodObject<z.ZodRawShape>).shape;
 }
 
@@ -56,7 +56,7 @@ export function out(data: unknown, sentence: string, untrusted: boolean): McpToo
 export const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
 
 /** Runs a chat read tool for the caller. A refusal is told plainly; anything else gives a generic sentence (no internals). */
-async function runChat(tool: ReadTool, args: unknown, c: McpToolCtx, sentence: (data: unknown) => string, extend?: (data: unknown) => Promise<unknown>): Promise<McpToolResult> {
+export async function runChat(tool: ReadTool, args: unknown, c: McpToolCtx, sentence: ((data: unknown) => string) | null, extend?: (data: unknown) => Promise<unknown>): Promise<McpToolResult> {
   if (!can(c.auth.role, tool.permission)) return refuse("This workspace role may not use this tool.");
   const ctx = chatCtx(c);
   try {
@@ -66,7 +66,7 @@ async function runChat(tool: ReadTool, args: unknown, c: McpToolCtx, sentence: (
     const untrusted = typeof tool.untrusted === "function" ? tool.untrusted(ctx) : !!tool.untrusted;
     // A part the MCP adds to the chat's data (the WhatsApp section of get_insights); it never fails the read.
     const data = extend ? await extend(r.data).catch(() => r.data) : r.data;
-    return out(data, sentence(data), untrusted);
+    return out(data, r.note ?? (sentence ? sentence(data) : ""), untrusted);
   } catch (e) {
     if (e instanceof ToolRefusal) return refuse(e.message);
     return refuse("Could not read that right now. Try again in a moment.");

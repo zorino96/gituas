@@ -133,14 +133,19 @@ export function cleanOutbound(text: string, corpus: string, opts: { keepAmounts?
  */
 export const ownerWords = (text: string): string => text.replace(/ش[اۆ]پ/g, "گروپ");
 
-/** The model's words to the person: invisible characters out, every link out except ours, cut to a sane length. */
-export function cleanAnswer(text: string, max = 3_000): string {
-  return ownerWords(stripInvisible(text))
-    .replace(URL_RE, (found) => {
-      const tail = TRAILING.exec(found)?.[0] ?? "";
-      const url = tail ? found.slice(0, -tail.length) : found;
-      return OURS.test(url) ? found : tail;
-    })
+/**
+ * The model's words to the person: invisible characters out, the server's "[tools:" records out, cut to a sane length. A desk's chat (and
+ * the title of a thread) also gets the word swap and loses every link except ours. The owner's own shop chat is free (`free`): no word is
+ * swapped, and links are only stripped when `links` is set (the turn read text written by strangers, so a link in the answer may be theirs).
+ */
+export function cleanAnswer(text: string, max = 3_000, opts: { free?: boolean; links?: boolean } = {}): string {
+  const clean = opts.free ? stripInvisible(text) : ownerWords(stripInvisible(text));
+  const noLinks = opts.free && !opts.links ? clean : clean.replace(URL_RE, (found) => {
+    const tail = TRAILING.exec(found)?.[0] ?? "";
+    const url = tail ? found.slice(0, -tail.length) : found;
+    return OURS.test(url) ? found : tail;
+  });
+  return noLinks
     .replace(/^\[tools:[^\n]*\]\s*$/gim, "")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")

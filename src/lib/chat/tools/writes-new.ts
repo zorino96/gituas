@@ -289,7 +289,7 @@ const sendMessage = defineWrite({
   description:
     "Send a private message in an existing conversation, as the shop or the news desk. platform: FB (Messenger), IG (Instagram DM) or WA (WhatsApp, shops only). conversation: the conversation's id exactly as list_conversations or get_conversation gives it, with that item's platform. " +
     "text: up to 1000 characters. Any run of ten or more digits is taken for a phone number and removed from the text unless the person typed it themselves: write a big amount with a word (1.5 billion IQD). " +
-    "Meta and WhatsApp allow this only within 24 hours of the customer's last message; outside that window the tool is refused. On WhatsApp this is free text only: message templates are not part of the chat, " +
+    "Meta and WhatsApp allow this only within 24 hours of the customer's last message; outside that window the tool is refused. On WhatsApp this is free text only (outside the 24-hour window a customer who did not write STOP can be written to with an approved template: send_whatsapp_template, in the whatsapp group of more_tools), " +
     "a customer who wrote STOP is never written to, and once it is sent the shop's automatic replies stay out of that chat for good (nothing in the app switches them back on). " +
     "quick_replies (optional): tap-to-answer buttons shown under the message (Messenger and Instagram up to 13, WhatsApp up to 3); a tap reaches the shop as a message from the buyer carrying the button's title.",
   schema: SCHEMA.send_message,

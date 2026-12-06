@@ -87,6 +87,10 @@ export interface ReadResult {
   data: unknown;
   /** What the person sees. */
   view?: ViewBlock[];
+  /** One plain sentence that goes with the data (what a missing number means, what to do next). The model reads it after the data; MCP ends its result with it. */
+  note?: string;
+  /** `data` is a document of ours (a help text), not records: its strings are kept up to 12000 characters and the whole to 24000, instead of 300 and 6000. */
+  document?: boolean;
 }
 
 export interface WriteResult {

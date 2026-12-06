@@ -104,7 +104,8 @@ function rulesSentence(): string {
 }
 
 /** The product, section by section. */
-function product(f: KnowledgeFeatures): string {
+/** What Gituas does and where each thing is (the screens), without the plans. */
+export function product(f: KnowledgeFeatures): string {
   const makes = f.video || f.pictures ? ", makes AI " + [f.pictures ? "pictures" : "", f.video ? "video ads" : ""].filter(Boolean).join(" and ") : "";
   return `Gituas is a tool for anyone who runs a Facebook Page or Instagram account in Iraqi Kurdistan and Iraq, whatever the purpose (a shop, a brand, a creator, a service). It answers followers' and buyers' comments and messages automatically, publishes posts${makes} and keeps the orders. One connected Facebook Page or Instagram account is one "shop"; a plan is bought per shop and covers Facebook, Instagram, TikTok and YouTube for it.
 

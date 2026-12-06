@@ -18,23 +18,22 @@ const src = (f: string) => readFileSync(`src/lib/chat/tools/${f}.ts`, "utf8");
 const has = (f: string, n: string) => src(f).includes(`name: "${n}"`);
 
 describe("routing prompt", () => {
-  it("connect TikTok / WhatsApp goes to show_accounts, not Settings", () => {
-    expect(prompt).toContain("call show_accounts");
-    expect(prompt).toContain("WhatsApp too");
+  it("connect TikTok / WhatsApp goes to show_accounts, not Settings: the tool says so, the prompt has no rule", () => {
+    expect(prompt).not.toContain("call show_accounts");
     expect(src("reads-accounts")).toMatch(/\(WhatsApp too\)/);
+    expect(src("reads-accounts")).toMatch(/never send them to Settings for that/);
   });
-  it("disconnect Instagram is a confirmed disconnect_accounts card, no longer 'not possible'", () => {
+  it("disconnect Instagram is a confirmed disconnect_accounts card", () => {
     expect(prompt).not.toContain("Disconnecting an account is not possible");
-    expect(prompt).toContain("disconnect_accounts");
     expect(has("writes-reset", "disconnect_accounts")).toBe(true);
   });
-  it("change language goes to show_language", () => {
-    expect(prompt).toContain("call show_language");
+  it("change language goes to show_language: only the tap changes it, said in the tool's description", () => {
     expect(has("reads-language", "show_language")).toBe(true);
+    expect(src("reads-language")).toMatch(/only their tap does/);
   });
-  it("what is my plan goes to get_plan_usage", () => {
-    expect(prompt).toContain("call get_plan_usage");
+  it("what is my plan goes to get_plan_usage: a plan card with an Upgrade button, said in the tool's description", () => {
     expect(has("reads", "get_plan_usage")).toBe(true);
+    expect(src("reads")).toMatch(/plan card with accounts used against allowed and an Upgrade button/);
   });
   it("set_whatsapp_number is the order-link number, not the inbox", () => {
     const d = src("writes-shop");

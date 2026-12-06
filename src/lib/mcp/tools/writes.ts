@@ -19,23 +19,19 @@ import { withTimeout } from "@/lib/chat/util";
 import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { withActor } from "@/lib/mcp/actor";
-import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
 import { giveBackSlots, leftToday, monthWarning, takeSlots, type WriteKind } from "@/lib/mcp/limits";
 import { hasScope, sha256hex, type McpScope } from "@/lib/mcp/tokens";
 import { mediaSendTool, wantsMedia } from "@/lib/mcp/tools/send-media";
 import { audit, earlierResult, IDEMPOTENCY_MS, IN_DOUBT_SENTENCE, inFlight } from "@/lib/mcp/tools/write-support";
-import { noAccountText, TOO_MANY_LINKS } from "@/lib/mcp/tools/links";
+import { noAccountText } from "@/lib/mcp/tools/links";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
-import { CAPTION_LIMITS, isJpegPath, YT_PRIVACY, youtubeOptionProblems, type YtPrivacy } from "@/lib/merchant/caption";
-import { publishForWorkspace } from "@/lib/merchant/publish-core";
-import { dict } from "@/lib/i18n";
+import { YT_PRIVACY } from "@/lib/merchant/caption";
 import { watchInDoubt, type DoubtBox } from "@/lib/publishers/facebook";
 import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
 import { can } from "@/lib/newsroom/roles";
-import { isSoon, soonEntry, soonNote } from "@/lib/platform/coming-soon";
-import { accountUsage } from "@/lib/oauth/account-limit";
-import { scopedAccount, withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
-import { loadAccountLists } from "@/app/app/data";
+import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
+import { ACCOUNT_ARGS, chosenAccounts } from "@/lib/tools/accounts-arg";
+import { prepareTikTok, prepareYouTube, tiktokLink, uploadYouTube, type TikTokPrep, type Who, type YouTubePrep } from "@/lib/tools/publish-extra";
 import { head, isStorageHost } from "@/lib/storage";
 import { uploadRuleFor } from "@/lib/upload-rules";
 
@@ -185,144 +181,8 @@ export function whenToBaghdad(raw: unknown, now = Date.now()): { ok: true; local
 
 // --- idempotency and audit ----------------------------------------------------------------------------------------------------
 
-// --- TikTok: a personal link instead of a post ------------------------------------------------------------------------------------
-
-interface TikTokPrep {
-  caption: string;
-  media: ChatAttachment;
-  /** Two to ten pictures for a TikTok photo post, in order (media is the first of them). */
-  items?: ChatAttachment[];
-  mediaId?: string;
-  /** The time the AI app asked for (schedule_post); TikTok posts in Gituas are always sent live, so the page only shows it. */
-  whenIso?: string;
-}
-
-/** Everything that can be refused before a link is made (nothing is written). */
-async function prepareTikTok(args: Record<string, unknown>, c: McpToolCtx, media: ChatAttachment | undefined, corpus: ReturnType<typeof ownerCorpus>, whenIso?: string, items?: ChatAttachment[]): Promise<{ ok: true; prep: TikTokPrep } | { ok: false; sentence: string }> {
-  if (!media) return { ok: false, sentence: w.refuse.tiktokNoMedia };
-  // A carousel for TikTok is pictures only (a video among them was refused earlier); every picture must be JPEG.
-  if ((items ?? [media]).some((f) => f.kind === "image" && !isJpegPath(f.pathname))) return { ok: false, sentence: w.refuse.tiktokJpeg };
-  const caption = cleanOutbound(typeof args.caption === "string" ? args.caption : "", corpus).trim();
-  if ([...caption].length > CAPTION_LIMITS.TT) return { ok: false, sentence: w.refuse.tiktokLong(CAPTION_LIMITS.TT) };
-  try {
-    const usage = await accountUsage(c.auth.tenantId);
-    if (!usage) return { ok: false, sentence: w.refuse.internal };
-    if ((usage.have.TIKTOK ?? 0) < 1) return { ok: false, sentence: w.refuse.notConnected("TikTok") };
-    if ((await linkRoom(c.auth.tenantId, "tiktok")) < 1) return { ok: false, sentence: TOO_MANY_LINKS };
-  } catch {
-    return { ok: false, sentence: w.refuse.internal };
-  }
-  const id = typeof args.media_id === "string" ? args.media_id.trim() : "";
-  return { ok: true, prep: { caption, media, ...(items ? { items } : {}), ...(id ? { mediaId: id } : {}), ...(whenIso ? { whenIso } : {}) } };
-}
-
-/** Makes the TikTok link. Its text is for the AI app only: it is never written to the audit log. */
-async function tiktokLink(c: McpToolCtx, p: TikTokPrep): Promise<{ ok: true; text: string } | { ok: false; sentence: string }> {
-  try {
-    const link = await createLink({
-      purpose: "tiktok",
-      userId: c.auth.userId,
-      tenantId: c.auth.tenantId,
-      payload: {
-        caption: p.caption,
-        pathname: p.media.pathname,
-        url: p.media.url,
-        kind: p.media.kind,
-        // Several photos: the page reads the whole list from this row (the first file is also url / pathname / kind above).
-        ...(p.items ? { items: p.items.map((f) => ({ url: f.url, pathname: f.pathname, kind: f.kind })) } : {}),
-        ...(p.mediaId ? { mediaId: p.mediaId } : {}),
-        ...(p.whenIso ? { when: p.whenIso } : {}),
-      },
-    });
-    const minutes = LINK_TTL_MS / 60_000;
-    // Asked for a later time: TikTok cannot be scheduled through its API yet, so say it is coming soon and what works now.
-    const soon = p.whenIso ? soonNote("tiktok_schedule") : "";
-    const data = { platform: "tiktok", posted: false, ...(p.items ? { photos: p.items.length } : {}), link: link.url, expiresInMinutes: minutes, ...(soon ? { coming_soon: soonEntry("tiktok_schedule") } : {}) };
-    return { ok: true, text: `${wrapForModel(data, { untrusted: false })}\nTikTok has NOT been posted: give this link to the user exactly as returned, because only they can check TikTok's settings and press Post themselves (it works once and expires in ${minutes} minutes).${soon ? ` ${soon}` : ""}` };
-  } catch {
-    return { ok: false, sentence: w.refuse.internal };
-  }
-}
-
-// --- YouTube: an upload to the workspace's channel ----------------------------------------------------------------------------
-
-interface YouTubePrep {
-  title: string;
-  description: string;
-  /** What the owner asked for, and what is really sent (private while public uploads are coming soon). */
-  asked: YtPrivacy;
-  privacy: YtPrivacy;
-  madeForKids: boolean;
-  media: ChatAttachment;
-  /** The channel named with youtube_account (it is also the call's account scope). */
-  account?: string;
-  stripped: boolean;
-}
-
-/** Everything that can be refused before the upload (nothing is written). The privacy and the audience are the owner's answers, never the AI app's. */
-async function prepareYouTube(args: Record<string, unknown>, c: McpToolCtx, media: ChatAttachment | undefined, corpus: ReturnType<typeof ownerCorpus>): Promise<{ ok: true; prep: YouTubePrep } | { ok: false; sentence: string }> {
-  // The AI app made or chose the video, so it answers these itself (owner rule 2026-12-05: the user is not there to ask). All three YouTube
-  // answers are required: youtube_title, youtube_privacy and youtube_made_for_kids; a left-out one is refused, never defaulted.
-  // No Gituas default (our YouTube API compliance answer, III.C.1): the AI app sets title, privacy and made-for-kids itself, for the user.
-  const rawTitle = typeof args.youtube_title === "string" ? args.youtube_title.trim() : "";
-  const asked = typeof args.youtube_privacy === "string" && (YT_PRIVACY as readonly string[]).includes(args.youtube_privacy) ? (args.youtube_privacy as YtPrivacy) : null;
-  const kids = typeof args.youtube_made_for_kids === "boolean" ? args.youtube_made_for_kids : null;
-  const missing = [!rawTitle && "youtube_title (write a title for the video, at most 100 characters)", !asked && "youtube_privacy (choose public, unlisted or private, following the user's wishes if they gave any)", kids === null && "youtube_made_for_kids (decide it from what the video is: true only if it is made for children)"].filter((x): x is string => !!x);
-  if (missing.length) return { ok: false, sentence: `YouTube still needs: ${missing.join("; ")}. Nothing was posted. Decide these yourself from the video you are posting and call again; ask the user only if you truly cannot tell.` };
-  if (!media) return { ok: false, sentence: "YouTube needs a video: give media_id (a video uploaded through get_upload_link, see list_media). Nothing was posted." };
-  if (media.kind !== "video") return { ok: false, sentence: "YouTube takes only videos and this media is a picture. Leave youtube out or give a video. Nothing was posted." };
-  const title = cleanOutbound(rawTitle, corpus).trim();
-  const rawDescription = typeof args.caption === "string" ? args.caption.trim() : "";
-  const description = cleanOutbound(rawDescription, corpus).trim();
-  if (!title) return { ok: false, sentence: "Nothing was left of youtube_title after links, phone numbers and @handles were removed. Write it without them." };
-  const problems = youtubeOptionProblems({ title, description, privacy: asked, madeForKids: kids });
-  if (problems.includes("title")) return { ok: false, sentence: "youtube_title must be at most 100 characters. Shorten it and try again." };
-  if (problems.includes("description")) return { ok: false, sentence: "The caption is too long for a YouTube description (5000 bytes). Shorten it and try again." };
-  if (problems.includes("brackets")) return { ok: false, sentence: "YouTube does not accept < or > in the title or the description. Remove them and try again." };
-  const account = scopedAccount("YOUTUBE");
-  try {
-    const lists = await loadAccountLists(c.auth.tenantId);
-    if (!lists.YOUTUBE.length) return { ok: false, sentence: await noAccountText({ tenantId: c.auth.tenantId, userId: c.auth.userId }, "YouTube") };
-    if (lists.YOUTUBE.length > 1 && !account) return { ok: false, sentence: "This workspace has several YouTube channels, so Gituas will not guess which one to upload to. Pass youtube_account with an id from list_accounts, then try again." };
-  } catch {
-    return { ok: false, sentence: w.refuse.internal };
-  }
-  // While Google has not approved public uploads, every upload is private whatever was asked (the result says so).
-  const privacy: YtPrivacy = isSoon("youtube_public") ? "private" : asked!;
-  return { ok: true, prep: { title, description, asked: asked!, privacy, madeForKids: kids!, media, ...(account ? { account } : {}), stripped: title !== rawTitle || description !== rawDescription } };
-}
-
-/** The upload itself, through the merchant Publish path (publishForWorkspace, which calls publishToYouTube and writes its own audit row). */
-async function uploadYouTube(c: McpToolCtx, p: YouTubePrep): Promise<{ ok: true; text: string; data: Record<string, unknown> } | { ok: false; sentence: string; reason: "refused" | "failed" | "unknown" | "error" }> {
-  try {
-    const r = await withTimeout(
-      publishForWorkspace(
-        { id: c.auth.tenantId, kind: "MERCHANT", role: c.auth.role },
-        {
-          caption: p.description,
-          targets: ["YT"],
-          media: { url: p.media.url, pathname: p.media.pathname, type: "VIDEO" },
-          youtube: { title: p.title, description: p.description, privacy: p.privacy, madeForKids: p.madeForKids },
-          ...(p.account ? { accounts: { YT: [p.account] } } : {}),
-        },
-        dict("en"),
-      ),
-      WRITE_BUDGET_MS,
-    );
-    if (!Array.isArray(r)) return { ok: false, sentence: `YouTube refused the upload: ${r.error}`, reason: "refused" };
-    const o = r.find((x) => x.target === "YT");
-    if (!o?.ok) return { ok: false, sentence: `YouTube: the upload failed${o?.error ? `: ${o.error.slice(0, 300)}` : "."}`, reason: "failed" };
-    const soon = p.privacy !== p.asked ? soonNote("youtube_public") : "";
-    // A vertical or square video of at most 3 minutes is a Short: the core added #Shorts to the description (G-19).
-    const short = o.short === true;
-    const data = { platform: "youtube", ok: true, videoId: o.externalId ?? null, url: o.url ?? null, privacy: p.privacy, ...(short ? { short: true } : {}), ...(soon ? { askedPrivacy: p.asked, coming_soon: soonEntry("youtube_public") } : {}) };
-    const text = `YouTube: uploaded as ${p.privacy}${o.url ? ` (${o.url})` : ""}.${short ? " This video will be a YouTube Short: #Shorts was added to the description." : ""}${soon ? ` ${p.asked} was asked for, but it was uploaded as private: ${soon} ${soonEntry("youtube_public").works_now}` : ""}`;
-    return { ok: true, text, data };
-  } catch (e) {
-    if (e instanceof Error && e.name === "TimeoutError") return { ok: false, sentence: "The YouTube upload took too long and may still have gone through. Check YouTube Studio before trying again.", reason: "unknown" };
-    return { ok: false, sentence: w.refuse.internal, reason: "error" };
-  }
-}
+// TikTok (a personal link instead of a post) and YouTube (an upload) are shared with the chat: src/lib/tools/publish-extra.ts.
+const who = (c: McpToolCtx): Who => ({ tenantId: c.auth.tenantId, userId: c.auth.userId, role: c.auth.role });
 
 // --- the tools ----------------------------------------------------------------------------------------------------------------
 
@@ -363,29 +223,7 @@ const aiGenerated = z.boolean().optional().describe("Set true when the video was
 const post = chatTool("post_now");
 const facebookAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The Facebook Page to post as: its id exactly as list_accounts gives it. Needed when several Pages are connected.");
 const instagramAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The Instagram account to post as: its id exactly as list_accounts gives it. Needed when several Instagram accounts are connected.");
-const ACCOUNT_ARGS = [
-  ["facebook_account", "META_FACEBOOK", "Facebook Page"],
-  ["instagram_account", "META_INSTAGRAM", "Instagram account"],
-  ["youtube_account", "YOUTUBE", "YouTube channel"],
-] as const;
-
-/** The accounts the AI app named (facebook_account / instagram_account / youtube_account), each checked against this workspace's connected ones. */
-export async function chosenAccounts(args: Record<string, unknown>, tenantId: string): Promise<{ ok: true; choice: AccountChoice } | { ok: false; sentence: string }> {
-  const asked = ACCOUNT_ARGS.filter(([arg]) => typeof args[arg] === "string" && (args[arg] as string).trim());
-  if (!asked.length) return { ok: true, choice: {} };
-  const lists = await loadAccountLists(tenantId);
-  const choice: AccountChoice = {};
-  for (const [arg, provider, what] of asked) {
-    const id = (args[arg] as string).trim();
-    const have = lists[provider];
-    if (!have.some((a) => a.id === id)) {
-      const valid = have.slice(0, 25).map((a) => `${a.id} (${a.name})`).join(", ");
-      return { ok: false, sentence: `${arg} "${id.slice(0, 120)}" is not ${provider === "META_INSTAGRAM" ? "an" : "a"} ${what} connected to this workspace. ${valid ? `Use one of these ids from list_accounts: ${valid}.` : `No ${what} is connected.`}` };
-    }
-    choice[provider] = id;
-  }
-  return { ok: true, choice };
-}
+export { chosenAccounts };
 
 const PLATFORM_CODE = { facebook: "FB", instagram: "IG" } as const;
 const isStory = (a: Record<string, unknown>): boolean => a.surface === "story";
@@ -565,7 +403,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   // YouTube is split off too: it is uploaded through the merchant Publish path, after the Facebook / Instagram part, as the same one action.
   let youtube: YouTubePrep | null = null;
   if (spec.name === "post_now" && Array.isArray(args.platforms) && args.platforms.includes("youtube")) {
-    const prep = await prepareYouTube(args, c, media.att, ownerCorpus(await ownerFacts(auth.tenantId)));
+    const prep = await prepareYouTube(args, who(c), media.att, ownerCorpus(await ownerFacts(auth.tenantId)));
     if (!prep.ok) return refuse(prep.sentence);
     youtube = prep.prep;
     args = { ...args, platforms: (args.platforms as string[]).filter((p) => p !== "youtube") };
@@ -574,12 +412,12 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   // TikTok is never posted from here: it is split off, and the person gets a link to the page where they post it themselves.
   let tiktok: TikTokPrep | null = null;
   if (spec.kind === "post" && Array.isArray(args.platforms) && args.platforms.includes("tiktok")) {
-    const prep = await prepareTikTok(args, c, media.att, ownerCorpus(await ownerFacts(auth.tenantId)), whenIso, carousel ?? undefined);
+    const prep = await prepareTikTok(args, who(c), media.att, ownerCorpus(await ownerFacts(auth.tenantId)), whenIso, carousel ?? undefined);
     if (!prep.ok) return refuse(prep.sentence);
     tiktok = prep.prep;
     const rest = (args.platforms as string[]).filter((p) => p !== "tiktok");
     if (rest.length === 0 && !youtube) {
-      const made = await tiktokLink(c, tiktok);
+      const made = await tiktokLink(who(c), tiktok);
       if (!made.ok) return done(false, made.sentence, "error");
       return done(true, `${wrapForModel({ ok: true, tool: spec.name, tiktok: "link made, not posted", ...(carousel ? { carousel: carousel.length } : {}) }, { untrusted: false })}\nTikTok was not posted: the user must open the personal link and press Post.`, undefined, `\n${made.text}`);
     }
@@ -683,7 +521,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   // Instagram post that went out, the call stays a success and the YouTube line says what happened.
   let ytData: Record<string, unknown> | null = null;
   if (youtube) {
-    const yt = await uploadYouTube(c, youtube);
+    const yt = await uploadYouTube(who(c), youtube);
     if (!yt.ok && !chatRun) {
       if (yt.reason !== "unknown") await giveBackSlots(auth.tenantId, slots.taken);
       return done(false, yt.sentence, yt.reason);
@@ -700,7 +538,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const carouselNote = carousel ? `\nThis is one carousel post of ${carousel.length} files, in the order given. Do not call it several posts.` : "";
   const note = stripped ? "\nLinks, phone numbers or @handles in your text were removed because only the owner may add them." : "";
   // Facebook / Instagram are posted; the TikTok part, if asked for, is a link for the person.
-  const made = tiktok ? await tiktokLink(c, tiktok) : null;
+  const made = tiktok ? await tiktokLink(who(c), tiktok) : null;
   const processingNote = Array.isArray(posts) && posts.some((x) => (x as { pending?: boolean })?.pending) ? "\nA post marked pending is still processing and is not live yet; it finishes by itself, do not post it again." : "";
   // A Facebook video that went out as a Reel is a Reel: never call it a normal video post (it can still be processing for a minute).
   const reelNote = Array.isArray(posts) && posts.some((x) => (x as { reel?: boolean })?.reel) ? "\nThe Facebook video was published as a Facebook Reel (reel: true). Call it a Reel; it can take a minute to show on the Page." : "";

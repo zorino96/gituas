@@ -777,7 +777,7 @@ describe("group_accounts: the change", () => {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-describe("the system prompt", () => {
+describe("the system prompt and the account tools' own words", () => {
   const prompt = (extra: { mayConfigure?: boolean } = {}) =>
     systemPrompt({
       lang: "en",
@@ -790,40 +790,30 @@ describe("the system prompt", () => {
       ...extra,
     });
 
-  it("sends the owner's account questions to show_accounts and regrouping to group_accounts, never to Settings", () => {
+  it("carries no account rules: how accounts are connected, switched and regrouped is in the tools' descriptions", () => {
     const p = prompt();
-    expect(p).toContain("call show_accounts");
-    expect(p).toContain("call group_accounts");
-    expect(p).toMatch(/never send the owner to Settings/);
-    expect(p).toMatch(/never say an account was connected or switched until the owner has used them/);
+    expect(p).not.toContain("call show_accounts");
+    expect(p).not.toContain("call group_accounts");
+    expect(p).not.toMatch(/Settings/);
+    expect(show.description).toMatch(/never send them to Settings/);
+    expect(show.description).toMatch(/never say an account was connected or switched until they used the buttons/);
+    expect(show.description).toMatch(/Connect|connect another account/);
+    expect(tool().description).toMatch(/Page and an Instagram account/);
+    expect(tool().description).toMatch(/The owner always confirms on a card first/);
   });
 
-  it("for a role that may change settings, asks for group_accounts; if it is not among the tools the owner or an admin does it", () => {
-    for (const p of [prompt(), prompt({ mayConfigure: true })]) {
-      expect(p).toContain("call group_accounts with both names");
-      expect(p).toMatch(/If group_accounts is not among your tools, this person's role cannot do it: say the owner or an admin does it/);
-      expect(p).toContain("Connect and Choose buttons");
+  it("tells a role that may only look so as a fact, and offers it no tool that changes accounts", () => {
+    expect(prompt({ mayConfigure: false })).toMatch(/can only look/);
+    expect(prompt({ mayConfigure: true })).not.toMatch(/can only look/);
+    expect(prompt()).not.toMatch(/can only look/);
+    expect(toolsFor(ACCOUNT_WRITE_TOOLS, "shop", "MEMBER").map((t) => t.name)).not.toContain("group_accounts");
+    expect(toolsFor(ACCOUNT_WRITE_TOOLS, "shop", "OWNER").map((t) => t.name)).toContain("group_accounts");
+  });
+
+  it("does not claim the chat cannot connect, move or regroup accounts, and does not send the owner to support", () => {
+    for (const text of [prompt(), show.description, tool().description]) {
+      expect(text).not.toMatch(/cannot connect, move or regroup/);
+      expect(text).not.toMatch(/support has to join/);
     }
-  });
-
-  it("for a role that may only look, never tells the model to call group_accounts or promises buttons; the owner or an admin does it", () => {
-    const p = prompt({ mayConfigure: false });
-    expect(p).toContain("call show_accounts");
-    expect(p).not.toContain("call group_accounts with both names");
-    expect(p).toMatch(/do not call group_accounts/);
-    expect(p).toMatch(/the owner or an admin does it/);
-    expect(p).toMatch(/never send them to Settings/);
-    expect(p).not.toContain("Connect and Choose buttons");
-    // the rest of the prompt is the same
-    expect(p).toMatch(/disconnect_accounts/);
-  });
-
-  it("no longer claims the chat cannot connect, move or regroup accounts, or that support has to join them", () => {
-    const p = prompt();
-    expect(p).not.toMatch(/cannot connect, move or regroup/);
-    expect(p).not.toMatch(/support has to join/);
-    expect(p).not.toMatch(/connected accounts or the deletion/);
-    // disconnecting is now a confirmed card in the chat
-    expect(p).toMatch(/disconnect_accounts/);
   });
 });

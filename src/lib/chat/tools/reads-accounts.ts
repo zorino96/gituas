@@ -226,7 +226,7 @@ const show_accounts = defineRead({
   description:
     "The person's connected accounts in one look: Facebook Pages, Instagram accounts, TikTok and YouTube channels, whether the WhatsApp number is connected, which one the chat works on now (usedByChat), and which group each Page and Instagram account sits in (a group is one Page plus one Instagram account that run together). " +
     "The person also gets live buttons in the chat to connect another account and to choose which one the chat uses. Call it whenever the owner wants to connect, add, switch or choose an account (WhatsApp too), asks which accounts are connected, or asks which Page or Instagram account you are working on; never send them to Settings for that. " +
-    "After they choose, their next message acts as the chosen account. It takes no arguments.",
+    "After they choose, their next message acts as the chosen account; never say an account was connected or switched until they used the buttons. Each group runs its own automation (the daily video, automatic posts and replies) for the Page and the Instagram account it holds. Connecting, choosing and regrouping accounts need a role that may change settings. It takes no arguments.",
   schema: z.object({}).strict(),
   kinds: ["shop"] as const,
   permission: "read",

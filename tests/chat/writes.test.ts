@@ -1070,7 +1070,7 @@ describe("the video's language and kind", () => {
     expect(Object.keys(props)).toEqual(expect.arrayContaining(["idea", "product", "language", "kind", "photos", "review"]));
   });
 
-  it("tells the model what a story is, once: the options (review, photos, shape) are in the tool, the story rule is in the system prompt and not repeated here", () => {
+  it("tells the model what a story is, once: the options (review, photos, shape) and the story rule are in the tool, and not repeated", () => {
     const d = tool("make_video").description;
     expect(d).toContain(STORY_VIDEO_ARGS);
     expect(d).toMatch(/review: true only when the owner asks Gituas to improve or rewrite the idea first/);
@@ -1086,9 +1086,9 @@ describe("the video's language and kind", () => {
     expect(d).toMatch(/Act first: a generic idea/);
     expect(d).toMatch(/never ask the owner to name a case, a country or an era/);
     expect(d).toMatch(/the result lists the shape, the language and the photographs as they really are: report exactly that/);
-    // The story rule itself (NEVER ask the owner to name a case, the owner's own words...) is the system prompt's, ONCE per prompt.
-    expect(d).not.toContain(STORY_VIDEO_RULES);
-    expect(d).not.toMatch(/NEVER ask the owner to name a case/);
+    // The story rule itself (NEVER ask the owner to name a case, the owner's own words...) travels with this tool, ONCE: the system prompt has none.
+    expect(d.split(STORY_VIDEO_RULES).length - 1).toBe(1);
+    expect(d).toMatch(/NEVER ask the owner to name a case/);
     // The round-1 rules (one named subject, ask one question, offer three cases) and the old claim that the AI invents every story are gone.
     expect(d).not.toMatch(/the idea must name the SPECIFIC subject/);
     expect(d).not.toMatch(/ask ONE short question/);

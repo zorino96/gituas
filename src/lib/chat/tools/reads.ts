@@ -727,7 +727,7 @@ const get_settings = defineRead({
 const get_plan_usage = defineRead({
   name: "get_plan_usage",
   description:
-    "Reads the plan and how much of it is used: each shop's plan and end date, replies sent today, smart replies and AI variations used this month, automatic posts, the AI allowance used (optional features stop at 70%), the Gituas AI plan with its top-up credit left, the MCP plan (30 write actions a month on Free), and the AI videos and pictures left. Use it when asked what the plan includes, or why something stopped. It takes no arguments.",
+    "Reads the plan and how much of it is used: each shop's plan and end date, replies sent today, smart replies and AI variations used this month, automatic posts, the AI allowance used (optional features stop at 70%), the Gituas AI plan with its top-up credit left, the MCP plan (30 write actions a month on Free), and the AI videos and pictures left. Use it when asked what the plan includes, how many accounts it allows, what is left of it, or why something stopped: the person gets a plan card with accounts used against allowed and an Upgrade button (the payment itself stays on the billing page). It takes no arguments.",
   schema: noArgs,
   kinds: SHOP,
   permission: "configure",

@@ -5,6 +5,7 @@ vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 import { completeJson } from "@/lib/ai/provider";
 import { askAssistant } from "@/lib/assistant/ask";
 import { buildKnowledge } from "@/lib/assistant/knowledge";
+import { readFileSync } from "node:fs";
 import { systemPrompt } from "@/lib/chat/system";
 import { DAILY_VIDEO_RULE, STORY_VIDEO_ARGS, STORY_VIDEO_RULES, TOOL_HELP, VIDEO_HONESTY_RULE } from "@/lib/assistant/tools";
 
@@ -13,6 +14,10 @@ import { DAILY_VIDEO_RULE, STORY_VIDEO_ARGS, STORY_VIDEO_RULES, TOOL_HELP, VIDEO
 // (a Kurdish voice only, no story videos) must not be in any of the places that say it.
 
 const FEATURES = { max: true, video: true, pictures: true };
+// The owner's own chat carries no rules in its prompt: what the video tools need to be told is in their descriptions (checked from source, so the
+// tool modules, which pull in the session code, need not be imported).
+const shopTools = readFileSync("src/lib/chat/tools/writes-shop.ts", "utf8");
+const chatPrompt = () => systemPrompt({ lang: "en", uiNames: {}, state: {}, features: FEATURES, attachments: [], buttons: { confirm: "Confirm", cancel: "Cancel" }, nowBaghdad: "2026-10-25 10:00" });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -105,21 +110,12 @@ describe("the assistant's prompts", () => {
     expect(system).not.toMatch(/video of about 35 seconds\)/);
   });
 
-  it("tell the chat the same, and never to write the language into the idea", () => {
-    const system = systemPrompt({
-      lang: "en",
-      uiNames: {},
-      state: {},
-      features: FEATURES,
-      attachments: [],
-      buttons: { confirm: "Confirm", cancel: "Cancel" },
-      nowBaghdad: "2026-10-25 10:00",
-    });
-    expect(system).toMatch(/pass language to make_video or set_daily_video only when the owner explicitly names the video language/);
-    expect(system).toMatch(/the language of their chat message says nothing about it/);
-    expect(system).not.toMatch(/writes the story in another/);
-    expect(system).toMatch(/never write the language into the idea/);
-    expect(system).toMatch(/story of about 60 to 70 seconds/);
+  it("tell the chat's video tools the same, in their descriptions: the language only when the owner names it", () => {
+    expect(shopTools).toMatch(/Pass language only when the owner explicitly names the video language/);
+    expect(shopTools).toMatch(/the language of their chat message or of their idea says nothing about it/);
+    expect(shopTools).toMatch(/story of about 60 to 70 seconds/);
+    // ... and the chat's prompt itself says nothing about videos.
+    expect(chatPrompt()).not.toMatch(/make_video|set_daily_video|story|video/i);
   });
 
   it("list the tool's new arguments for the classic assistant", () => {
@@ -147,26 +143,25 @@ describe("the assistant's prompts", () => {
   ];
   const countOf = (text: string, part: string) => text.split(part).length - 1;
 
-  it("tell the classic assistant, the chat and the creator block the same story rule, ONCE each: a real case Gituas finds or chooses, never a question", async () => {
+  it("tell the classic assistant the story rule ONCE (a real case Gituas finds or chooses, never a question), and the chat through make_video's description", async () => {
     await askAssistant({ tenantId: "t1", lang: "en", uiNames: {}, state: { shops: [] }, features: FEATURES, turns: [{ role: "user", text: "make a story video" }] });
     const classic = vi.mocked(completeJson).mock.calls[0][0].system;
-    const chat = systemPrompt({ lang: "en", uiNames: {}, state: {}, features: FEATURES, attachments: [], buttons: { confirm: "Confirm", cancel: "Cancel" }, nowBaghdad: "2026-10-25 10:00" });
-    const creator = systemPrompt({ lang: "en", uiNames: {}, state: { ownerType: "creator" }, features: FEATURES, attachments: [], buttons: { confirm: "Confirm", cancel: "Cancel" }, nowBaghdad: "2026-10-25 10:00" });
-    for (const [name, text] of [["classic", classic], ["chat", chat], ["creator chat", creator]] as const) {
-      for (const rule of STORY_RULE) expect(text, name).toMatch(rule);
-      // The whole paragraph is there exactly once (it used to be pasted two or three times into one prompt).
-      expect(countOf(text, STORY_VIDEO_RULES), name).toBe(1);
-      // The round-1 rule that asked the owner for one specific subject is gone from every place.
-      // (The only question a prompt may ask the owner is for YouTube's two answers, "ask ONE short question for both".)
-      expect(text, name).not.toMatch(/ask ONE short question(?! for both)/);
-      expect(text, name).not.toMatch(/offer three real documented cases/);
-      expect(text, name).not.toMatch(/ONE specific subject the owner names/);
-      expect(text, name).not.toMatch(/Non-Sorani videos/);
+    for (const rule of STORY_RULE) expect(classic).toMatch(rule);
+    // The whole paragraph is there exactly once (it used to be pasted two or three times into one prompt).
+    expect(countOf(classic, STORY_VIDEO_RULES)).toBe(1);
+    expect(classic).not.toMatch(/ask ONE short question(?! for both)/);
+    expect(classic).not.toMatch(/offer three real documented cases/);
+    expect(classic).not.toMatch(/ONE specific subject the owner names/);
+    expect(classic).not.toMatch(/Non-Sorani videos/);
+    // The owner's chat: the rule travels with the tool that makes a video, once, and the prompt itself carries none of it.
+    expect(countOf(shopTools, "${STORY_VIDEO_RULES}")).toBe(1);
+    for (const creator of [chatPrompt(), systemPrompt({ lang: "en", uiNames: {}, state: { ownerType: "creator" }, features: FEATURES, attachments: [], buttons: { confirm: "Confirm", cancel: "Cancel" }, nowBaghdad: "2026-10-25 10:00" })]) {
+      expect(countOf(creator, STORY_VIDEO_RULES)).toBe(0);
+      expect(creator).not.toMatch(/NEVER ask the owner to name a case/);
+      expect(creator).not.toMatch(/made exactly from the idea they give/);
     }
     // The tool list (the classic assistant's) carries the arguments, not the story rule again.
-    expect(countOf(classic, STORY_VIDEO_RULES)).toBe(1);
     expect(TOOL_HELP).not.toContain(STORY_VIDEO_RULES);
-    expect(creator).not.toMatch(/made exactly from the idea they give/);
     // The rule uses no tool name and no option name: it can sit in the text the model reads about the owner.
     expect(STORY_VIDEO_RULES).not.toMatch(/make_video|review: true|photos: false|format:|kind story|"wide"/);
     // The old promises that were more than the pipeline keeps are gone.
@@ -187,13 +182,12 @@ describe("the assistant's prompts", () => {
     expect(STORY_VIDEO_ARGS).not.toMatch(/cannot be chosen/);
   });
 
-  it("give the chat and the classic assistant ONE honesty rule about what a video request did, once each", async () => {
+  it("give the classic assistant ONE honesty rule about what a video request did, once, and the chat through make_video's description", async () => {
     await askAssistant({ tenantId: "t1", lang: "en", uiNames: {}, state: { shops: [] }, features: FEATURES, turns: [{ role: "user", text: "make a story video" }] });
     const classic = vi.mocked(completeJson).mock.calls[0][0].system;
-    const chat = systemPrompt({ lang: "en", uiNames: {}, state: {}, features: FEATURES, attachments: [], buttons: { confirm: "Confirm", cancel: "Cancel" }, nowBaghdad: "2026-10-25 10:00" });
-    for (const [name, text] of [["classic", classic], ["chat", chat]] as const) {
-      expect(countOf(text, VIDEO_HONESTY_RULE), name).toBe(1);
-    }
+    expect(countOf(classic, VIDEO_HONESTY_RULE)).toBe(1);
+    expect(countOf(shopTools, "${VIDEO_HONESTY_RULE}")).toBe(1);
+    expect(countOf(chatPrompt(), VIDEO_HONESTY_RULE)).toBe(0);
     expect(VIDEO_HONESTY_RULE).toMatch(/SAY ONLY WHAT THE TOOL RESULT SAYS/);
     expect(VIDEO_HONESTY_RULE).toMatch(/Never claim a shape, a length, a language, a platform or the use of an attachment that the result did not confirm/);
     expect(VIDEO_HONESTY_RULE).toMatch(/learn from a video they attached, a video of several minutes, an exact length/);
@@ -213,20 +207,20 @@ describe("the assistant's prompts", () => {
     expect(VIDEO_HONESTY_RULE).toMatch(/Never write a tool name or an option name to the owner/);
   });
 
-  it("give the chat and the classic assistant the daily plan rule ONCE each, act-first with the one YouTube question, and never say YouTube is impossible from the chat", async () => {
+  it("give the classic assistant the daily plan rule ONCE, act-first with the one YouTube question, and the chat through set_daily_video's description", async () => {
     await askAssistant({ tenantId: "t1", lang: "en", uiNames: {}, state: { shops: [] }, features: FEATURES, turns: [{ role: "user", text: "make a video every day" }] });
     const classic = vi.mocked(completeJson).mock.calls[0][0].system;
-    const chat = systemPrompt({ lang: "en", uiNames: {}, state: {}, features: FEATURES, attachments: [], buttons: { confirm: "Confirm", cancel: "Cancel" }, nowBaghdad: "2026-10-25 10:00" });
-    for (const [name, text] of [["classic", classic], ["chat", chat]] as const) expect(countOf(text, DAILY_VIDEO_RULE), name).toBe(1);
+    expect(countOf(classic, DAILY_VIDEO_RULE)).toBe(1);
+    expect(countOf(shopTools, "${DAILY_VIDEO_RULE}")).toBe(1);
+    const chat = chatPrompt();
+    expect(countOf(chat, DAILY_VIDEO_RULE)).toBe(0);
     expect(DAILY_VIDEO_RULE).toMatch(/call set_daily_video ONCE with idea = their prompt copied word for word/);
     expect(DAILY_VIDEO_RULE).toMatch(/Decide everything else yourself and say it in one short line: no questions/);
     expect(DAILY_VIDEO_RULE).toMatch(/The one question you may ask is for YouTube/);
     expect(DAILY_VIDEO_RULE).toMatch(/a different real case every day/);
     expect(DAILY_VIDEO_RULE).toMatch(/waits as a draft/);
-    // The chat's prompt used to say that YouTube is not possible from the chat at all: now it names the one way (the daily plan) and the Publish route.
-    expect(chat).not.toMatch(/TikTok and YouTube are not possible from the chat/);
-    expect(chat).toMatch(/The one exception is the daily video plan, which can post to YouTube by itself once the owner has said who may watch and whether it is made for kids/);
-    expect(chat).not.toMatch(/for example a video of several minutes or an upload to YouTube/);
+    // The chat's prompt no longer says anything about YouTube being possible or impossible.
+    expect(chat).not.toMatch(/not possible|impossible|exception/i);
   });
 
   it("tell the model to pass the video language only when the owner names it, and never that OFF with a language only saves the language", () => {

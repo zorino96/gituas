@@ -319,7 +319,8 @@ describe("the daily video plan: the owner's scenario", () => {
     expect(d).toMatch(/YouTube keeps every upload Private until Google finishes reviewing Gituas/);
     // The old sentence that every story is a draft is gone: the owner's plan can post one that was told from a read article.
     expect(d).not.toMatch(/always kept as a draft/);
-    // The rule the model reads once in the system prompt says the same.
+    // The rule the model reads (in the tool description, once) says the same.
+    expect(d).toContain(DAILY_VIDEO_RULE);
     expect(DAILY_VIDEO_RULE).toMatch(/ask both in ONE short question and never answer them for the owner/);
     expect(DAILY_VIDEO_RULE).toMatch(/no questions/);
     expect(DAILY_VIDEO_RULE).toMatch(/copied word for word/);
@@ -414,10 +415,12 @@ describe("a generic Sorani story request in the chat is act-first: the card come
     expect(line(daily, t.kind)).toEqual({ label: t.kind, value: t.kindStory });
   });
 
-  it("tells the model in the tool and in the system prompt to propose at once and never ask for a case, a country or an era", () => {
+  it("tells the model, in the tool, to propose at once and never ask for a case, a country or an era; the system prompt carries none of it", () => {
     expect(tool("make_video").description).toMatch(/Act first: a generic idea \(a genre, a wish, a style\) is enough for a story, so propose the video at once and never ask the owner to name a case, a country or an era/);
     const system = systemPrompt({ lang: "ckb", uiNames: {}, state: {}, features: { max: true, video: true, pictures: true }, attachments: [], buttons: { confirm: "پەسەندکردن", cancel: "هەڵوەشاندنەوە" }, nowBaghdad: "2026-10-25 10:00" });
-    expect(system).toMatch(/NEVER ask the owner to name a case: propose the video right away/);
-    expect(system).toMatch(/Ask a question only when a wrong guess would publish, spend money or message the wrong thing/);
+    // The rule travels with the tool, not with the prompt: the owner's chat has no behaviour text of ours.
+    expect(tool("make_video").description).toMatch(/NEVER ask the owner to name a case: propose the video right away/);
+    expect(system).not.toMatch(/NEVER ask the owner to name a case/);
+    expect(system).not.toMatch(/Ask a question only when a wrong guess/);
   });
 });

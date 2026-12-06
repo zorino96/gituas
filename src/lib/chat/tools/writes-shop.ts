@@ -14,7 +14,7 @@ import { parseVideoAutoPlan, type VideoAutoPlan } from "@/lib/advideo/plan";
 import { imageEnabled } from "@/lib/ai/image";
 import { addedWords } from "@/lib/assistant/added-words";
 import { plainName } from "@/lib/assistant/ask";
-import { CAROUSEL_POST_ARGS, proposalLines, SCHEMAS, STORY_POST_ARGS, STORY_VIDEO_ARGS, type ToolName } from "@/lib/assistant/tools";
+import { CAROUSEL_POST_ARGS, DAILY_VIDEO_RULE, proposalLines, SCHEMAS, STORY_POST_ARGS, STORY_VIDEO_ARGS, STORY_VIDEO_RULES, VIDEO_HONESTY_RULE, type ToolName } from "@/lib/assistant/tools";
 import { defineWrite, type Card, type CardLine, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { db } from "@/lib/db";
 import { dict } from "@/lib/i18n";
@@ -310,7 +310,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "kind: \"ad\" promotes the brand or a product (product: the exact name, or the id from list_products, of the product it features, if any); \"story\" is a story or content video (for example a mystery or a history story for a story channel): it needs no product, price, delivery line or phone number. " +
       `${STORY_VIDEO_ARGS} ` +
       "Leave kind out and a video of a product you name (product) is an ad; with no product it follows what the page is for (a page that grows or earns from its content gets a story, the others an ad). There is still no multi-minute documentary, and a video made now is not uploaded to YouTube from here (the owner downloads it and adds it in Publish or YouTube Studio; only the daily video can post to YouTube). Act first: a generic idea (a genre, a wish, a style) is enough for a story, so propose the video at once and never ask the owner to name a case, a country or an era. " +
-      "It is made in the background and takes a few minutes; this tool does not post it. The card shows the language and shape it will really use, and what the owner attached that is not used; the result lists the shape, the language and the photographs as they really are: report exactly that.",
+      "It is made in the background and takes a few minutes; this tool does not post it. The card shows the language and shape it will really use, and what the owner attached that is not used; the result lists the shape, the language and the photographs as they really are: report exactly that. " + `${STORY_VIDEO_RULES} ${VIDEO_HONESTY_RULE}`,
     schema: SCHEMAS.make_video,
     kinds: ["shop"],
     permission: "publish",
@@ -430,7 +430,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "kind: \"story\" or \"ad\" (left out: what the page is for). format: \"vertical\" (default) or \"wide\" (16:9; a story only). review: true only when the owner asks Gituas to improve the idea first; left out or false, their words go straight to the video maker exactly as written. photos: false switches the Wikimedia Commons photographs off. " +
       "publishTo: where each day's video is posted by itself, a list of \"FB\", \"IG\", \"YT\" (the platforms the owner names; with none named and mode PUBLISH, every connected Facebook Page and Instagram account); mode PUBLISH needs it, DRAFT only makes the video and keeps it for the owner to read. " +
       "YouTube (YT) needs two answers that only the owner can give: youtubePrivacy (\"public\", \"unlisted\" or \"private\") and youtubeMadeForKids (true or false). When YT is wanted and the owner has not said them, ask ONE short question for both; never choose them. Everything else is act-first: decide it yourself and say it in one line. " +
-      "A story told from memory (its Wikipedia article could not be read) or about a very recent case is never posted by itself: it waits as a draft. YouTube keeps every upload Private until Google finishes reviewing Gituas.",
+      "A story told from memory (its Wikipedia article could not be read) or about a very recent case is never posted by itself: it waits as a draft. YouTube keeps every upload Private until Google finishes reviewing Gituas. " + `${DAILY_VIDEO_RULE}`,
     schema: SCHEMAS.set_daily_video,
     kinds: ["shop"],
     permission: "configure",

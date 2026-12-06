@@ -26,14 +26,13 @@ import {
   type ChatRun,
   type ChatThread,
 } from "./store";
-import { guardAdviceDetailed } from "./numbers";
-import { hasProfileState, systemPrompt } from "./system";
+import { systemPrompt } from "./system";
 import { systemPromptNews } from "./system-news";
 import { NEWS_QUICK, say } from "./text";
 import { isWriteTool, ToolRefusal, type Autonomy, type Card, type ChatAttachment, type ChatErrorCode, type ChatEvent, type ChatTool, type AnyQuickId, type ChatKind, type ToolCtx, type ViewBlock } from "./types";
 import { withTimeout } from "./util";
+import { groupOf, groupsUsed, visibleTools } from "@/lib/tools/groups";
 import { can } from "@/lib/newsroom/roles";
-import { tiktokAdsCreateAllowed } from "@/lib/ads/tiktok-config";
 import { verifyForModel } from "./verify";
 import { noteOf, wrapForModel } from "./wrap";
 
@@ -78,6 +77,8 @@ export interface TurnOutcome {
   pending?: number;
 }
 
+/** The most characters of one answer of the owner's own chat (a long answer is the owner's to ask for). */
+const ANSWER_MAX = 8_000;
 const asBaghdad = (now: number) => new Date(now + 3 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
 const err = (message: string) => ({ content: JSON.stringify({ error: message }), note: `error: ${message.slice(0, 60)}`, blocks: [] as ViewBlock[], runId: undefined as string | undefined });
 
@@ -107,9 +108,11 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   const started = deps.now();
   const deadline = started + LIMITS.deadlineMs;
   const toolMap = indexTools(deps.tools);
-  const specs = toolSpecs(deps.tools);
 
   const [priorRows, priorRuns] = await Promise.all([loadMessages(thread.id, { last: LIMITS.historyMessages * 3 }), runsOfThread(thread.id)]);
+  // The tools of a group (src/lib/tools/groups.ts) are described to the model only once the group is opened; a group an earlier turn of this chat used stays open.
+  const open = new Set<string>(groupsUsed(priorRows.flatMap((r) => (Array.isArray(r.toolCalls) ? (r.toolCalls as { name: string }[]).map((c) => c.name) : []))));
+  let specs = toolSpecs(visibleTools(deps.tools, open));
   const lastAssistant = [...priorRows].reverse().find((r) => r.role === "assistant");
   // The turn after one that read customer text is held to Confirm as well (the model may be carrying a stranger's words).
   let tainted = !!lastAssistant && thread.taintedSeq > 0 && lastAssistant.seq === thread.taintedSeq;
@@ -123,8 +126,6 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   const everyAttachment = attachmentsOf([...priorRows, userRow], priorRuns, actor.tenantId);
   const corpus = ownerCorpus([...priorRows.filter((r) => r.role === "user").map((r) => r.content), input.text], input.ownerFacts);
   const snap = await deps.snapshot();
-  const advisorOn = actor.kind === "shop" && hasProfileState(snap.state);
-  const snapshotText = JSON.stringify(snap.state);
   const fileNote = input.attachments.length ? `\n[attached: ${input.attachments.map((a) => `${a.id} (${a.kind})`).join(", ")}]` : "";
   // What the model sees of THIS turn's files (pictures and PDFs for a chosen model that takes them, text files as labelled data).
   // Built for this call only: the saved message and the history stay plain text.
@@ -132,14 +133,14 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   if (seen.untrusted) tainted = readUntrusted = true;
   if (seen.unseen.length) emit({ t: "status", text: say("attachNotSeen", actor.lang) });
   const messages: ChatMsg[] = [
-    { role: "system", content: (actor.kind === "news" ? systemPromptNews : systemPrompt)({ mayConfigure: can(actor.role, "configure"), tiktokAdsCreate: actor.kind === "shop" && actor.role === "OWNER" && tiktokAdsCreateAllowed(actor.tenantId), lang: actor.lang, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, advisor: advisorOn, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
+    { role: "system", content: (actor.kind === "news" ? systemPromptNews : systemPrompt)({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
     ...buildHistory(priorRows, runMap),
     { role: "user", content: seen.content },
   ];
   const ctx: ToolCtx = { ...toolCtx(actor, { threadId: thread.id, attachments: everyAttachment, review: input.review, deadline }), latestAttachments: input.attachments.map((a) => a.id) };
 
-  /** What an advice answer may take its numbers from: this turn's tool results, the account snapshot and what the owner wrote. */
-  const allowedAdviceText = () => [...messages.filter((m) => m.role === "tool").map((m) => (typeof m.content === "string" ? m.content : "")), snapshotText, corpus].join("\n");
+  /** The model's words to the person. The owner's own shop chat is free (no word swap, no cut at 3000 characters, links stripped only after a turn that read strangers' text); a desk keeps its old cleaning. */
+  const clean = (text: string): string => (actor.kind === "shop" ? cleanAnswer(text, ANSWER_MAX, { free: true, links: tainted }) : cleanAnswer(text));
 
   const proposed: ChatRun[] = [];
   let costMicro = 0;
@@ -162,6 +163,8 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     }
     const parsed = tool.schema.safeParse(raw);
     if (!parsed.success) return err(`invalid arguments: ${parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ")}`);
+    const group = groupOf(tool.name);
+    if (group && !open.has(group)) return err(`"${tool.name}" is in the tool group "${group}": call more_tools with group "${group}" first, then call it again`);
     emit({ t: "status", text: tool.label(actor.lang) });
 
     if (!isWriteTool(tool)) {
@@ -171,7 +174,12 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         const untrusted = typeof tool.untrusted === "function" ? tool.untrusted(ctx) : !!tool.untrusted;
         if (untrusted) tainted = readUntrusted = true;
         didWork = true;
-        return { content: wrapForModel(res.data, { untrusted }), note: noteOf(res.data), blocks: res.view ?? [] };
+        if (tool.name === "more_tools") {
+          open.add((parsed.data as { group: string }).group);
+          specs = toolSpecs(visibleTools(deps.tools, open));
+        }
+        const wrapped = wrapForModel(res.data, { untrusted, ...(res.document ? { maxChars: 24_000, stringMax: 12_000 } : {}) });
+        return { content: res.note ? `${wrapped}\n${res.note}` : wrapped, note: noteOf(res.data), blocks: res.view ?? [] };
       } catch (e) {
         if (e instanceof ToolRefusal) return err(e.message);
         if (e instanceof Error && e.name === "TimeoutError") return err("the lookup took too long; try a narrower request");
@@ -281,8 +289,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     }
     // Every call the model made must get a result back, but only a few are honoured in one step.
     messages.push({ role: "assistant", content: r.text || null, tool_calls: calls.map((c) => ({ id: c.id, type: "function" as const, function: { name: c.name, arguments: c.args } })) });
-    const spoken = advisorOn && r.text ? guardAdviceDetailed(r.text, allowedAdviceText(), say("adviceNumbers", actor.lang)).text : r.text;
-    const asst = await appendMessage(thread.id, { role: "assistant", content: cleanAnswer(spoken), toolCalls: calls, meta: { model: r.model } });
+    const asst = await appendMessage(thread.id, { role: "assistant", content: clean(r.text), toolCalls: calls, meta: { model: r.model } });
     const blocks: ViewBlock[] = [];
     const runIds: string[] = [];
     for (const [i, c] of calls.entries()) {
@@ -307,18 +314,11 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   if ((stop === "error" || stop === "allowance") && !didWork) {
     return { answered: false, error: stop === "allowance" ? "allowance" : "unavailable", costMicro, steps, tainted };
   }
-  // Advice must not name a number that is not in this turn's data, the account data or the owner's own words.
-  let guardCut = false;
-  if (advisorOn && finalText) {
-    const g = guardAdviceDetailed(finalText, allowedAdviceText(), say("adviceNumbers", actor.lang));
-    finalText = g.text;
-    guardCut = g.cut;
-  }
   let text = finalText;
   if (stop === "cut") text = [finalText, say("turnCut", actor.lang)].filter(Boolean).join("\n\n");
   else if (stop === "error" || stop === "allowance") text = say("aiStopped", actor.lang);
   else if (!text) text = say(proposed.some((p) => p.status === "PROPOSED") ? "cardsWaiting" : "noAnswer", actor.lang);
-  const closing = await appendMessage(thread.id, { role: "assistant", content: cleanAnswer(text), tainted: readUntrusted, meta: { model, costMicro, ...(guardCut ? { guardCut: true } : {}) } });
+  const closing = await appendMessage(thread.id, { role: "assistant", content: clean(text), tainted: readUntrusted, meta: { model, costMicro } });
   await setTaintedSeq(thread.id, readUntrusted ? closing.seq : 0);
   emit({ t: "message", message: messageToDto(closing, new Map(), deps.now())! });
   const pending = proposed.filter((p) => p.status === "PROPOSED").length;

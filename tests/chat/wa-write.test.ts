@@ -161,7 +161,8 @@ describe("send_message: the tool", () => {
   it("tells the model what WhatsApp can and cannot do here", () => {
     const spec = toolSpecs([send])[0].function;
     expect(spec.description).toMatch(/WA \(WhatsApp/);
-    expect(spec.description).toMatch(/templates are not part of the chat/i);
+    // Outside the 24 hours a customer is reached with an approved template, a tool of the whatsapp group.
+    expect(spec.description).toMatch(/send_whatsapp_template/);
     expect(spec.description).toMatch(/STOP/);
     expect(spec.description).not.toMatch(/WhatsApp is not supported/);
     expect(JSON.stringify(spec.parameters)).toContain('"WA"');
