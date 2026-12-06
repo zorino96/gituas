@@ -50,13 +50,14 @@ export async function GET(req: Request) {
   if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  // AI video ads: the day's videos, one script and voice, posts of rendered videos. It runs beside the
-  // scheduled posts below (its model call and voice take most of the minute) and never throws.
-  const videos = tickAdVideos({ deadline: Date.now() + 52_000 });
+  // The independent sub-jobs start together so the slowest one sets the time, not the sum; each one's
+  // failure is caught on its own and never stops the others or the scheduled posts below.
+  // AI video ads: the day's videos, one script and voice, posts of rendered videos (takes most of the minute).
+  const videosP = tickAdVideos({ deadline: Date.now() + 52_000 }).catch(() => ({}) as Record<string, number>);
   // Instagram videos that were still processing when they were published: finish the ready ones.
-  const instagram = await finishPendingInstagram();
+  const instagramP = finishPendingInstagram().catch(() => ({ published: 0, failed: 0, waiting: 0 }));
   // Studio pictures whose Higgsfield webhook did not arrive, and renders that were cut.
-  const studio = await pollStudio().catch(() => ({ checked: 0 }));
+  const studioP = pollStudio().catch(() => ({ checked: 0 }));
 
   // A run that never finished may already have posted, so it is failed, never returned to
   // PENDING: the owner checks the platform and reschedules by hand, and nothing posts twice.
@@ -97,7 +98,8 @@ export async function GET(req: Request) {
 
   // Jobs the chat started (a video, a scheduled post) that have ended since the last call: one message into their thread and one push each.
   // Last, so the posts above have their final status; it never throws.
-  const chatJobs = await settleChatJobs();
+  const chatJobs = await settleChatJobs().catch(() => ({ checked: 0, wrote: 0, closed: 0 }));
+  const [videos, instagram, studio] = await Promise.all([videosP, instagramP, studioP]);
 
-  return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos: await videos, chatJobs });
+  return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos, chatJobs });
 }
