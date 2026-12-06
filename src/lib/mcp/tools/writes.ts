@@ -615,8 +615,9 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const note = stripped ? "\nLinks, phone numbers or @handles in your text were removed because only the owner may add them." : "";
   // Facebook / Instagram are posted; the TikTok part, if asked for, is a link for the person.
   const made = tiktok ? await tiktokLink(c, tiktok) : null;
+  const processingNote = Array.isArray(posts) && posts.some((x) => (x as { pending?: boolean })?.pending) ? "\nA post marked pending is still processing and is not live yet; it finishes by itself, do not post it again." : "";
   const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
-  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${warnNote}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
+  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${processingNote}${warnNote}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
 }
 
 function toolFor(spec: Spec): McpToolDef {

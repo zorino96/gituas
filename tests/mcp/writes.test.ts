@@ -733,6 +733,18 @@ describe("facebook_account / instagram_account", () => {
     expect(r.text).not.toMatch(/Instagram|shop_one|Shop One/);
   });
 
+  it("a processing Instagram post is ok:false and pending:true in the data, and the text says it finishes by itself", async () => {
+    chat("post_now").execute.mockResolvedValue({
+      ok: true,
+      text: "Posted: Instagram (Shop): still processing",
+      data: { posts: [{ platform: "Instagram", account: "Shop", ok: false, pending: true }] },
+    });
+    const r = await call("post_now", { platforms: ["instagram"], caption: "Hi" });
+    expect(r.isError).toBeUndefined();
+    expect(r.text).toContain('"ok":false,"pending":true');
+    expect(r.text).toContain("still processing and is not live yet");
+  });
+
   it("an id that is not connected to this workspace is refused, listing the valid ids and names, and nothing runs", async () => {
     const r = await call("post_now", { platforms: ["facebook"], caption: "Hi", facebook_account: "999" });
     expect(r.isError).toBe(true);

@@ -47,6 +47,8 @@ export interface PostLine {
   platform: string;
   account: string;
   ok?: boolean;
+  /** Still processing on the platform (Instagram video): not live yet, `ok` is false until it finishes by itself. */
+  pending?: boolean;
   url?: string;
 }
 
@@ -353,7 +355,8 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       const posts: PostLine[] = r.results.map((o) => ({
         platform: platformOf(o.target),
         account: o.target === "FB" || o.target === "IG" ? postAccountName(o.target, lists, o.accountId ?? accounts?.[o.target]?.[0], o.accountName, conns) : o.accountName ?? "",
-        ok: !!(o.ok || o.pending),
+        ok: !!o.ok,
+        ...(o.pending && !o.ok ? { pending: true } : {}),
         ...(o.url && (o.ok || o.pending) ? { url: o.url } : {}),
       }));
       // Still processing (Instagram video) is not "done": the line says so in the publisher's own words, so nobody reports it as live.
