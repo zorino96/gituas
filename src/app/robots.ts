@@ -8,9 +8,10 @@ const PRIVATE = ["/app/", "/api/", "/m/", "/w/", "/connect/", "/dev/", "/studio-
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const host = ((await headers()).get("host") ?? "").toLowerCase().split(":")[0];
-  const origin = host.endsWith("hawalnoos.com") ? NEWSROOM_ORIGIN : SHOP_ORIGIN;
+  const news = host.endsWith("hawalnoos.com");
+  const origin = news ? NEWSROOM_ORIGIN : SHOP_ORIGIN;
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: PRIVATE }],
+    rules: [{ userAgent: "*", allow: news ? ["/", "/newsroom/guide"] : "/", disallow: PRIVATE }],
     sitemap: `${origin}/sitemap.xml`,
     host: origin,
   };

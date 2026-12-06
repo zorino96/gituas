@@ -5,10 +5,10 @@ import { NEWSROOM_ORIGIN } from "@/lib/hosts";
 import { CONTENT_UPDATED, guideSlugs } from "@/lib/site/content";
 import { HREFLANG, SITE_LANGS, siteUrl, type SitePath } from "@/lib/site/langs";
 
-/** Every public page in every language, each listing its translations (hreflang). Hawalnoos has its own one-page map. */
+/** Every public page in every language, each listing its translations (hreflang). Hawalnoos has its own short map. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const host = ((await headers()).get("host") ?? "").toLowerCase().split(":")[0];
-  if (host.endsWith("hawalnoos.com")) return [{ url: `${NEWSROOM_ORIGIN}/`, lastModified: CONTENT_UPDATED, changeFrequency: "monthly", priority: 1 }];
+  if (host.endsWith("hawalnoos.com")) return ["/", "/welcome", "/newsroom/guide", "/privacy", "/terms"].map((p) => ({ url: `${NEWSROOM_ORIGIN}${p}`, lastModified: CONTENT_UPDATED, changeFrequency: "monthly" as const, priority: p === "/" ? 1 : 0.6 }));
 
   const paths: { path: SitePath; priority: number; freq: "weekly" | "monthly" }[] = [
     { path: "", priority: 1, freq: "weekly" },
