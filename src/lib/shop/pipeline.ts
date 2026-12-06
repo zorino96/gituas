@@ -18,6 +18,7 @@ import { dailyCap, storeCaps, type StorePlan } from "./plans";
 import { aiPlanOf, capsOfStore } from "./tenant-plans";
 import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE } from "./policy";
 import { runJob } from "./outbox";
+import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, standardReplies } from "./quick-replies";
 import { aiVaryUsed, countAiVary } from "./quota";
 import { commentDecisionWithRule, dmActionsWithRule, finishRules, ownerRule, type RuleCarry } from "./rules/pipeline-hook";
 import { smartTry } from "./smart-glue";
@@ -62,11 +63,14 @@ export type Classify = typeof classifyText;
  * outbox → send. Idempotent: a message with an outcome is never processed
  * again, and jobs are unique per (message, kind).
  */
-export async function processMessage(messageId: string, opts: { delay?: boolean; classify?: Classify } = {}): Promise<void> {
+export async function processMessage(messageId: string, opts: { delay?: boolean; classify?: Classify; payload?: string | null } = {}): Promise<void> {
   const msg = await load(messageId);
   // Only what buyers sent: the shop's own manual sends and templates are stored too, and must never be "answered".
   if (!msg?.store || msg.outcome || msg.direction !== "INBOUND") return;
-  const classify = opts.classify ?? classifyText;
+  const base = opts.classify ?? classifyText;
+  // A tap on one of our own buttons ("price?", "delivery", ...) is already labelled: the buyer chose the question, so no model is asked.
+  const own = msg.channelType === "DM" ? parsePayload(opts.payload) : null;
+  const classify: Classify = own ? async () => classificationFor(own) : base;
   // What the owner's rules decided travels with the message, so it can be settled after the jobs ran.
   const carry: RuleCarry = {};
   const jobIds = msg.channelType === "DM" ? await planDm(msg as Msg, classify, carry) : await planComment(msg as Msg, classify, carry);
@@ -442,7 +446,12 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry): Promise<s
       if (!actions.some((a) => a.kind === "DM_ANSWER")) actions = [...actions, { kind: "DM_ANSWER", intent: c.intent, whatsapp: false }];
     }
   }
-  const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer });
+  // Instagram and Messenger only, and only where the deployment switched them on: the buttons for the questions not yet answered.
+  const quickReplies =
+    !whatsapp && answer && product && c && autoQuickRepliesOn()
+      ? standardReplies(c.language, REPLY_KINDS.filter((k) => k !== c.intent && !(k === "order" && (ordering || collecting))))
+      : undefined;
+  const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer, quickReplies });
   let flag = smartFlag !== undefined ? smartFlag : decision.flag ?? (ans && !answer ? "needs_you" : null);
   if (!c && text && flag === "unclear") flag = await unlabelledReason(store);
   // A rule that answered settles the message (unless it also asked for the owner); a rule that flagged puts it on the owner's pile.

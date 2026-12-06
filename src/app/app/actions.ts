@@ -32,6 +32,7 @@ import { normalizePhone } from "@/lib/merchant/phone";
 import { publishForWorkspace, type PublishInput, type PublishOutcome } from "@/lib/merchant/publish-core";
 import type { Platform } from "@/lib/merchant/types";
 import { pauseThread } from "@/lib/shop/pause";
+import type { QuickReplyInput } from "@/lib/shop/quick-replies";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { scrubYouTubeLinks } from "@/lib/publishers/youtube-upkeep";
 
@@ -96,13 +97,14 @@ export async function deleteCommentAction(platform: Platform, commentId: string,
 
 // ---------- messages -------------------------------------------------------
 
-export async function sendMessageAction(platform: Platform, recipientId: string, text: string, accountId?: string): Promise<Result> {
+/** `quickReplies`: tap-to-answer buttons under the message (Instagram and Messenger only; up to 13, titles cut to 20 characters). */
+export async function sendMessageAction(platform: Platform, recipientId: string, text: string, accountId?: string, quickReplies?: QuickReplyInput[]): Promise<Result> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
   const body = cleanText(text, 1000, t.actions.inbox);
   if (!body.ok) return body;
-  const r = await asAccount(platform, accountId, () => (platform === "IG" ? sendInstagramDM(ws.id, recipientId, body.text) : sendMessengerMessage(ws.id, recipientId, body.text)));
+  const r = await asAccount(platform, accountId, () => (platform === "IG" ? sendInstagramDM(ws.id, recipientId, body.text, quickReplies) : sendMessengerMessage(ws.id, recipientId, body.text, quickReplies)));
   if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.sendFailed };
   await pauseThread(ws.id, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", recipientId);
   await audit(ws.id, "app.dm_send", `Sent a ${platform} message to ${recipientId}.`, { platform, recipientId });

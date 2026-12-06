@@ -1,3 +1,5 @@
+import { tapText } from "./quick-replies";
+
 export type MetaPlatform = "META_FACEBOOK" | "META_INSTAGRAM";
 /** Where the shop answers: Meta comments/DMs, plus WhatsApp DMs (src/lib/whatsapp). */
 export type ShopPlatform = MetaPlatform | "WHATSAPP";
@@ -24,6 +26,8 @@ export type ShopEvent =
       text: string;
       /** A voice note's CDN url, when the message is one. */
       audioUrl: string | null;
+      /** The payload of a tapped quick reply or postback button; null for a typed message. */
+      payload: string | null;
     };
 
 type Obj = Record<string, unknown>;
@@ -32,7 +36,7 @@ const text = (v: unknown): string => (typeof v === "string" ? v : "");
 
 /**
  * One webhook entry → the events the shop acts on. Only new comments (Facebook
- * `feed` with verb "add", Instagram `comments`) and inbound DMs; edits,
+ * `feed` with verb "add", Instagram `comments`), inbound DMs and tapped quick replies / postbacks; edits,
  * removals, reactions, echoes and our own messages are dropped here.
  */
 export function parseEntry(object: string | undefined, entry: unknown): ShopEvent[] {
@@ -73,12 +77,27 @@ export function parseEntry(object: string | undefined, entry: unknown): ShopEven
   for (const m of Array.isArray(e.messaging) ? (e.messaging as Obj[]) : []) {
     const msg = (m?.message ?? {}) as Obj;
     const senderId = str(((m?.sender ?? {}) as Obj).id);
+    if (!senderId || senderId === accountId) continue;
+
+    // A tapped postback button (or ice breaker): no `message`, its own mid, the button's title and payload.
+    const pb = m?.postback && typeof m.postback === "object" ? (m.postback as Obj) : null;
+    if (pb && !msg.mid) {
+      const payload = str(pb.payload);
+      const typed = tapText(str(pb.title), payload);
+      if (!payload && !typed) continue;
+      const messageId = str(pb.mid) ?? `pb_${senderId}_${String(m.timestamp ?? "")}_${payload ?? typed}`.slice(0, 200);
+      out.push({ kind: "dm", platform, accountId, messageId, senderId, text: typed, audioUrl: null, payload });
+      continue;
+    }
+
     const messageId = str(msg.mid);
-    if (!messageId || !senderId || msg.is_echo === true || senderId === accountId) continue;
+    if (!messageId || msg.is_echo === true) continue;
     const audio = (Array.isArray(msg.attachments) ? (msg.attachments as Obj[]) : []).find((a) => a?.type === "audio");
     const audioUrl = audio ? str(((audio.payload ?? {}) as Obj).url) : null;
     const typed = text(msg.text);
-    out.push({ kind: "dm", platform, accountId, messageId, senderId, text: typed || (audioUrl ? "[audio]" : ""), audioUrl });
+    // A tapped quick reply arrives as an ordinary message (text = the button's title) that also carries the payload.
+    const payload = str(((msg.quick_reply ?? {}) as Obj).payload);
+    out.push({ kind: "dm", platform, accountId, messageId, senderId, text: typed || (audioUrl ? "[audio]" : ""), audioUrl, payload });
   }
   return out;
 }

@@ -4,6 +4,7 @@ import { FB_V } from "@/lib/publishers/facebook";
 import { lazyRefresh, V as IG_V } from "@/lib/publishers/instagram";
 import { vaultDecrypt } from "@/lib/vault";
 import type { FbElement } from "./compose";
+import type { QuickReplyWire } from "./quick-replies";
 import { classifyMetaError, type MetaFailure } from "./meta-errors";
 import { sendWaMessage } from "@/lib/whatsapp/cloud";
 import type { MetaPlatform, ShopPlatform } from "./webhook-parse";
@@ -18,7 +19,7 @@ export interface StoreAccount {
 }
 
 export type MetaMessage =
-  | { text: string }
+  | { text: string; quick_replies?: QuickReplyWire[] }
   | { attachment: { type: "template"; payload: { template_type: "generic"; elements: FbElement[] } } }
   | { attachment: { type: "image"; payload: { url: string; is_reusable?: boolean } } };
 
@@ -114,6 +115,6 @@ export async function fetchPostCreatedAt(acc: StoreAccount, postId: string): Pro
 /** Without this, Meta sends no comment or message webhooks for the account. */
 export function subscribeWebhooks(acc: StoreAccount): Promise<SendResult> {
   return acc.platform === "META_FACEBOOK"
-    ? post(url(acc, `${acc.accountId}/subscribed_apps`, { subscribed_fields: "feed,messages" }))
-    : post(url(acc, "me/subscribed_apps", { subscribed_fields: "comments,messages" }));
+    ? post(url(acc, `${acc.accountId}/subscribed_apps`, { subscribed_fields: "feed,messages,messaging_postbacks" }))
+    : post(url(acc, "me/subscribed_apps", { subscribed_fields: "comments,messages,messaging_postbacks" }));
 }

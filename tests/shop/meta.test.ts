@@ -74,9 +74,9 @@ describe("meta-client requests", () => {
   it("subscribes the account to comment and message webhooks", async () => {
     reply({ success: true });
     await subscribeWebhooks(fb);
-    expect(calls[0].url).toBe("https://graph.facebook.com/v25.0/PAGE/subscribed_apps?access_token=T&subscribed_fields=feed%2Cmessages");
+    expect(calls[0].url).toBe("https://graph.facebook.com/v25.0/PAGE/subscribed_apps?access_token=T&subscribed_fields=feed%2Cmessages%2Cmessaging_postbacks");
     await subscribeWebhooks(ig);
-    expect(calls[1].url).toBe("https://graph.instagram.com/v25.0/me/subscribed_apps?access_token=T&subscribed_fields=comments%2Cmessages");
+    expect(calls[1].url).toBe("https://graph.instagram.com/v25.0/me/subscribed_apps?access_token=T&subscribed_fields=comments%2Cmessages%2Cmessaging_postbacks");
   });
 
   it("turns a Graph error into a failure kind", async () => {

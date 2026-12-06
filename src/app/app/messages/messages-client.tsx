@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, RefreshCw } from "lucide-react";
 
 import type { MConversation, Platform } from "@/lib/merchant/types";
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
 import { useBase } from "../use-base";
 import { sendMessageAction } from "../actions";
 import { ReplyComposer } from "../reply-composer";
+import { pickedReplies, QuickRepliesBar } from "./quick-replies-bar";
+import type { ReplyKind } from "@/lib/shop/quick-replies";
 import { ago, friendlyError, num } from "../format";
 
 export function MessagesClient({
@@ -39,6 +41,8 @@ export function MessagesClient({
   const t = useT();
   const isNews = base === "/newsroom";
   const who = isNews ? t.messages.viewer : t.messages.customer;
+  const lang = useLang();
+  const [picked, setPicked] = useState<ReplyKind[]>([]);
   const [convs, setConvs] = useState(initial);
   const [openId, setOpenId] = useState<string | null>(null);
   const [refreshing, startRefresh] = useTransition();
@@ -82,6 +86,7 @@ export function MessagesClient({
         </div>
 
         {open.withinWindow && open.participantId ? (
+          <>
           <ReplyComposer
             incoming={last?.text ?? ""}
             kind="dm"
@@ -89,8 +94,9 @@ export function MessagesClient({
             maxLength={1000}
             autoFocus={false}
             onSend={async (text) => {
-              const r = await sendMessageAction(open.platform, open.participantId!, text, accounts?.[open.platform]);
+              const r = await sendMessageAction(open.platform, open.participantId!, text, accounts?.[open.platform], pickedReplies(picked, lang));
               if (r.ok) {
+                setPicked([]);
                 setConvs((prev) =>
                   prev.map((c) =>
                     c.id !== open.id
@@ -102,6 +108,8 @@ export function MessagesClient({
               return r;
             }}
           />
+          <QuickRepliesBar picked={picked} onChange={setPicked} />
+          </>
         ) : (
           <p className="gm-note" style={{ marginTop: 10 }}>
             {t.messages.windowClosed(who)}

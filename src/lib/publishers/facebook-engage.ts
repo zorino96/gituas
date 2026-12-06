@@ -14,6 +14,7 @@
 //  PSID after the user messages the Page first). Mirrors instagram-engage.ts.
 
 import { FB_V, loadFbCred, type FbCred } from "./facebook";
+import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 
 export interface FbResult<T = unknown> {
   ok: boolean;
@@ -252,7 +253,8 @@ export async function fetchPageConversations(tenantId: string, limit = 10): Prom
  * the 24h window since the user's last message; outside it Meta returns an
  * error which we surface as a human message.
  */
-export async function sendMessengerMessage(tenantId: string, psid: string, text: string): Promise<FbResult<{ messageId?: string }>> {
+export async function sendMessengerMessage(tenantId: string, psid: string, text: string, quickReplies?: readonly QuickReplyInput[]): Promise<FbResult<{ messageId?: string }>> {
+  const qr = cleanQuickReplies(quickReplies);
   return withCred(tenantId, async (cred) => {
     const r = await fetch(`${FB_V}/${cred.pageId}/messages`, {
       method: "POST",
@@ -260,7 +262,7 @@ export async function sendMessengerMessage(tenantId: string, psid: string, text:
       body: JSON.stringify({
         recipient: { id: psid },
         messaging_type: "RESPONSE",
-        message: { text: text.slice(0, 2000) },
+        message: { text: text.slice(0, 2000), ...(qr ? { quick_replies: qr } : {}) },
         access_token: cred.token,
       }),
     });

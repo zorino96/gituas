@@ -13,7 +13,7 @@ describe("voice notes", () => {
       messaging: [{ sender: { id: "U1" }, message: { mid: "m1", attachments: [{ type: "audio", payload: { url: "https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=1" } }] } }],
     });
     expect(evs).toEqual([
-      { kind: "dm", platform: "META_INSTAGRAM", accountId: "IG1", messageId: "m1", senderId: "U1", text: "[audio]", audioUrl: "https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=1" },
+      { kind: "dm", platform: "META_INSTAGRAM", accountId: "IG1", messageId: "m1", senderId: "U1", text: "[audio]", audioUrl: "https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=1", payload: null },
     ]);
   });
 

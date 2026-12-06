@@ -17,6 +17,7 @@
 //    https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/
 
 import { getIgCred, V, type IgCred } from "./instagram";
+import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 
 export interface IgResult<T = unknown> {
   ok: boolean;
@@ -222,14 +223,15 @@ export async function fetchConversations(tenantId: string, limit = 10): Promise<
  * the account first and within the 24h standard messaging window; outside it,
  * Meta returns an error rather than delivering.
  */
-export async function sendInstagramDM(tenantId: string, recipientId: string, text: string): Promise<IgResult<{ messageId?: string }>> {
+export async function sendInstagramDM(tenantId: string, recipientId: string, text: string, quickReplies?: readonly QuickReplyInput[]): Promise<IgResult<{ messageId?: string }>> {
+  const qr = cleanQuickReplies(quickReplies);
   return withCred(tenantId, async (cred) => {
     const r = await fetch(`${V}/${cred.igUserId}/messages`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         recipient: { id: recipientId },
-        message: { text: text.slice(0, 1000) },
+        message: { text: text.slice(0, 1000), ...(qr ? { quick_replies: qr } : {}) },
         access_token: cred.token,
       }),
     });

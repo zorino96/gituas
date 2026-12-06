@@ -158,10 +158,11 @@ export async function POST(req: Request) {
         const id = await ingestShop(store.id, ev);
         if (id) {
           const audioUrl = ev.kind === "dm" ? ev.audioUrl : null;
+          const payload = ev.kind === "dm" ? ev.payload : null;
           after(async () => {
             // A voice note is read first, so the AI answers its words.
             if (audioUrl) await transcribeVoiceNote(id, store.id, { kind: "url", url: audioUrl });
-            await processMessage(id, { delay: ev.kind === "comment" }).catch((e) =>
+            await processMessage(id, { delay: ev.kind === "comment", payload }).catch((e) =>
               console.error("[shop] processing failed:", e instanceof Error ? e.message : "unknown error"),
             );
           });
