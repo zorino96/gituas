@@ -42,10 +42,11 @@ vi.mock("@/lib/db", () => {
         create: async (a: (typeof h.audit)[number]) => void h.audit.push(a),
         findFirst: async (a: { where: { tenantId: string; AND: { metadata: { path: string[]; equals: unknown } }[] } }) => {
           const rid = a.where.AND[0].metadata.equals;
-          const row = h.audit.find((x) => x.data.tenantId === a.where.tenantId && x.data.metadata.rid === rid && x.data.metadata.ok === true);
+          const row = h.audit.find((x) => x.data.tenantId === a.where.tenantId && x.data.metadata.rid === rid && (x.data.metadata.ok === true || x.data.metadata.reason === "unknown"));
           return row ? { metadata: row.data.metadata } : null;
         },
       },
+      oAuthCredential: { findFirst: async () => ({ id: "cred1", providerAccountId: "123", tokenEncrypted: "sealed", scopes: [] }), update: async () => ({}) },
       tenant: { findUnique: async () => ({ whatsappNumber: "07701112233" }) },
       store: { findMany: async () => [{ igUsername: "myshop", name: "My Shop" }] },
       mcpApiKey: { findUnique: async () => ({ name: "Test key" }) },
@@ -54,6 +55,7 @@ vi.mock("@/lib/db", () => {
     },
   };
 });
+vi.mock("@/lib/vault", () => ({ vaultDecrypt: () => "token", vaultEncrypt: () => "sealed" }));
 vi.mock("@/lib/oauth/account-limit", () => ({ accountUsage: async () => h.usage }));
 vi.mock("@/lib/storage", () => ({
   head: async () => h.stored,
@@ -340,6 +342,54 @@ describe("request_id", () => {
     const r = await call("post_now", { ...POST, request_id: "req-retry" });
     expect(r.text).toContain("Yes.");
     expect(chat("post_now").execute).toHaveBeenCalledTimes(2);
+  });
+
+  it("after a timeout the same request_id does not run again and says the first attempt may have gone through", async () => {
+    vi.useFakeTimers();
+    try {
+      chat("post_now").execute.mockImplementation(() => new Promise(() => undefined));
+      const p = call("post_now", { ...POST, request_id: "req-doubt-1" });
+      await vi.advanceTimersByTimeAsync(60_000);
+      await p;
+      const r = await call("post_now", { ...POST, request_id: "req-doubt-1" });
+      expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
+      expect(r.isError).toBe(true);
+      expect(r.text).toMatch(/may have gone through/);
+      expect(count("t1", POSTS_METRIC)).toBe(1);
+      expect(JSON.stringify(h.audit)).not.toContain("req-doubt-1");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a Facebook call cut off by its own abort is in doubt: the places stay taken and the retry does not post", async () => {
+    chat("post_now").execute.mockImplementation(async () => {
+      const { publishToFacebookPage } = await import("@/lib/publishers/facebook");
+      vi.stubGlobal("fetch", vi.fn(async () => { throw new DOMException("The operation timed out.", "TimeoutError"); }));
+      try {
+        await publishToFacebookPage("t1", { message: "x" });
+      } finally {
+        vi.unstubAllGlobals();
+      }
+      return { ok: false, text: "Could not post." };
+    });
+    const a = await call("post_now", { ...POST, request_id: "req-abort-1" });
+    expect(a.isError).toBe(true);
+    expect(a.text).toMatch(/may still have gone through/);
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+    expect(h.audit.at(-1)?.data.metadata.reason).toBe("unknown");
+    const b = await call("post_now", { ...POST, request_id: "req-abort-1" });
+    expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
+    expect(b.text).toMatch(/may have gone through/);
+    expect(count("t1", POSTS_METRIC)).toBe(1);
+  });
+
+  it("an ordinary Facebook failure (no abort) is not in doubt: places are given back", async () => {
+    chat("post_now").execute.mockResolvedValue({ ok: false, text: "Could not post." });
+    const a = await call("post_now", { ...POST, request_id: "req-plain-1" });
+    expect(a.isError).toBe(true);
+    expect(h.audit.at(-1)?.data.metadata.reason).toBe("failed");
+    expect(count("t1", POSTS_METRIC)).toBe(0);
   });
 
   it("the id is hashed in the audit row, never stored as given", async () => {

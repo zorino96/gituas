@@ -17,6 +17,7 @@
 
 import { db } from "@/lib/db";
 import { accountWhere } from "@/lib/oauth/account-scope";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { vaultDecrypt } from "@/lib/vault";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
 import type { PublishResult } from "./index";
@@ -26,7 +27,19 @@ export const FB_V = "https://graph.facebook.com/v25.0";
 /** No Graph call in the publish path may hang longer than this. */
 const CALL_TIMEOUT_MS = 15_000;
 /** A video is answered only after Facebook has pulled the whole file, so that one call gets longer. */
-const VIDEO_TIMEOUT_MS = 50_000;
+const VIDEO_TIMEOUT_MS = 45_000;
+
+/**
+ * A publish call that was cut off (timeout or abort) may still have gone through on Facebook's side. The caller that must not repeat
+ * a post (the MCP write tools) runs the work inside `watchInDoubt` and reads the box afterwards: the result alone says only "failed".
+ */
+export interface DoubtBox {
+  inDoubt: boolean;
+}
+const doubtStore = new AsyncLocalStorage<DoubtBox>();
+export function watchInDoubt<T>(box: DoubtBox, fn: () => Promise<T>): Promise<T> {
+  return doubtStore.run(box, fn);
+}
 
 export interface FbCred {
   id: string;
@@ -124,6 +137,11 @@ export async function publishToFacebookPage(
 
     return { ok: true, externalId: String(externalId), permalinkUrl };
   } catch (err) {
+    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
+      const box = doubtStore.getStore();
+      if (box) box.inDoubt = true;
+      return { ok: false, error: "Facebook did not answer in time; the post may still have gone through." };
+    }
     return { ok: false, error: err instanceof Error ? err.message : "Facebook call failed" };
   }
 }

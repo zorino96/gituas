@@ -27,6 +27,7 @@ import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/type
 import { CAPTION_LIMITS, isJpegPath, YT_PRIVACY, youtubeOptionProblems, type YtPrivacy } from "@/lib/merchant/caption";
 import { publishForWorkspace } from "@/lib/merchant/publish-core";
 import { dict } from "@/lib/i18n";
+import { watchInDoubt, type DoubtBox } from "@/lib/publishers/facebook";
 import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
 import { can } from "@/lib/newsroom/roles";
 import { isSoon, soonEntry, soonNote } from "@/lib/platform/coming-soon";
@@ -169,19 +170,29 @@ export function whenToBaghdad(raw: unknown, now = Date.now()): { ok: true; local
 
 const inFlight = new Map<string, Promise<McpToolResult>>();
 
-async function earlierResult(tenantId: string, rid: string): Promise<string | null> {
+/** What an earlier call with this request_id left: its answer, or "unknown" when it ended in doubt (it may have gone through). */
+async function earlierResult(tenantId: string, rid: string): Promise<{ kind: "done"; text: string } | { kind: "unknown" } | null> {
   try {
     const row = await db.auditLog.findFirst({
-      where: { tenantId, action: "mcp.tool", createdAt: { gt: new Date(Date.now() - IDEMPOTENCY_MS) }, AND: [{ metadata: { path: ["rid"], equals: rid } }, { metadata: { path: ["ok"], equals: true } }] },
+      where: {
+        tenantId,
+        action: "mcp.tool",
+        createdAt: { gt: new Date(Date.now() - IDEMPOTENCY_MS) },
+        AND: [{ metadata: { path: ["rid"], equals: rid } }, { OR: [{ metadata: { path: ["ok"], equals: true } }, { metadata: { path: ["reason"], equals: "unknown" } }] }],
+      },
       orderBy: { createdAt: "desc" },
       select: { metadata: true },
     });
-    const r = (row?.metadata as { result?: unknown } | null)?.result;
-    return typeof r === "string" ? r : null;
+    const m = row?.metadata as { ok?: unknown; result?: unknown } | null | undefined;
+    if (!m) return null;
+    if (m.ok === true) return typeof m.result === "string" ? { kind: "done", text: m.result } : null;
+    return { kind: "unknown" };
   } catch {
     return null;
   }
 }
+
+const IN_DOUBT_SENTENCE = "The first attempt with this request_id may have gone through, so it was not repeated. Check Facebook, Instagram or YouTube before trying again with a new request_id.";
 
 /** One audit row per write call. The metadata never holds a token, a link or the words that were posted. */
 async function audit(c: McpToolCtx, tool: string, risk: string, ok: boolean, extra: { rid?: string; result?: string; reason?: string }): Promise<void> {
@@ -556,13 +567,14 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   }
 
   let resultText = "";
+  const doubt: DoubtBox = { inDoubt: false };
   // Each Facebook / Instagram target with the account it went (or goes) to and the post's link: the same facts as the text, as data.
   let posts: unknown;
   if (chatRun) {
     const run = chatRun;
     let result;
     try {
-      result = await withTimeout(withActor(actor, () => spec.chat.execute(run.ctx, run.data)), run.ctx.deadline - Date.now());
+      result = await withTimeout(withActor(actor, () => watchInDoubt(doubt, () => spec.chat.execute(run.ctx, run.data))), run.ctx.deadline - Date.now());
     } catch (e) {
       if (e instanceof ToolRefusal) {
         await giveBackSlots(auth.tenantId, slots.taken);
@@ -575,6 +587,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
       return done(false, w.refuse.internal, "error");
     }
     if (!result.ok) {
+      // A Facebook call that was cut off may still have posted: the places stay taken and the same request_id will not run again.
+      if (doubt.inDoubt) return done(false, "It took too long and may still have gone through. Check Facebook or Instagram before trying again.", "unknown");
       await giveBackSlots(auth.tenantId, slots.taken);
       return done(false, await refusedSentence(result.text), "failed");
     }
@@ -629,7 +643,8 @@ function toolFor(spec: Spec): McpToolDef {
       const rid = given ? sha256hex(`${c.auth.tenantId}:${spec.name}:${given}`) : undefined;
       if (rid) {
         const earlier = await earlierResult(c.auth.tenantId, rid);
-        if (earlier) return { text: `${earlier}\nThis request_id was already done: nothing was done again.` };
+        if (earlier?.kind === "unknown") return refuse(IN_DOUBT_SENTENCE);
+        if (earlier?.kind === "done") return { text: `${earlier.text}\nThis request_id was already done: nothing was done again.` };
         const running = inFlight.get(rid);
         if (running) return running;
       }
