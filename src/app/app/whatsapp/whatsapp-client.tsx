@@ -15,6 +15,9 @@ import { waRichCopy } from "@/lib/i18n/wa-template-rich";
 import type { TemplateNews } from "@/lib/whatsapp/template-events";
 import { ago } from "../format";
 import { TemplateBuilder } from "./template-builder";
+import { OrderNotices } from "./order-notices";
+import type { NoticeRow } from "@/lib/orders/notice";
+import type { NoticeSettings } from "@/lib/orders/notice-rules";
 import { WaMediaBar, type WaAttachment } from "./media-bar";
 import {
   connectWhatsAppAction,
@@ -671,6 +674,8 @@ export function WhatsAppClient({
   templateNews = {},
   shopPin,
   workspaceId,
+  orderNotices,
+  recentNotices = [],
 }: {
   connected: { phone: string; name: string } | null;
   canConfigure: boolean;
@@ -681,6 +686,9 @@ export function WhatsAppClient({
   templateNews?: Record<string, TemplateNews>;
   shopPin: ShopPinView | null;
   workspaceId: string;
+  /** G-27: the saved automatic order notice settings and the newest notices. */
+  orderNotices?: NoticeSettings;
+  recentNotices?: NoticeRow[];
 }) {
   const all = useT();
   const t = all.wa;
@@ -756,6 +764,7 @@ export function WhatsAppClient({
             </div>
           )}
           <Templates templates={templates} canConfigure={canConfigure} news={templateNews} workspaceId={workspaceId} />
+          {orderNotices ? <OrderNotices settings={orderNotices} templates={templates} recent={recentNotices} canConfigure={canConfigure} /> : null}
         </>
       )}
     </div>

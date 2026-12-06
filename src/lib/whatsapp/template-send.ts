@@ -34,6 +34,8 @@ export interface WaTemplateRequest {
   language: string;
   /** Values for the body variables, in order (see `vars` of the listed template). Empty or missing for a template without variables. */
   params?: readonly unknown[];
+  /** An automatic notice (G-27) sent by the system, not a person: the bot is NOT paused in the chat and no "USER" audit line is written. Every other check stays. */
+  automatic?: boolean;
 }
 
 export type WaTemplateSend =
@@ -97,6 +99,7 @@ export async function sendWaTemplateMessage(req: WaTemplateRequest): Promise<WaT
   await db.conversationMessage.create({
     data: { storeId: c.storeId, platform: "WHATSAPP", channelType: "DM", direction: "OUTBOUND", status: "SENT", content: `[template] ${req.name}`, externalMessageId: sent.id, externalThreadId: req.to, authorId: req.to },
   });
+  if (req.automatic) return { ok: true, id: sent.id, rendered };
   // The merchant has started this conversation: the bot stays out of it, as after a manual reply.
   await pauseThread(req.tenantId, "WHATSAPP", req.to);
   await db.auditLog.create({

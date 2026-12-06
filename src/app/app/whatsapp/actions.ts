@@ -37,6 +37,8 @@ import { sendWaMedia } from "@/lib/whatsapp/media-send";
 import { sendWaTemplateMessage } from "@/lib/whatsapp/template-send";
 import { cleanRichInput } from "@/lib/whatsapp/template-create-rules";
 import { createRichTemplate, deleteWaTemplate, editRichTemplate } from "@/lib/whatsapp/template-manage";
+import { saveNoticeSettings, sendOrderNotice } from "@/lib/orders/notice";
+import { waOrderNoticeCopy, waOrderNoticeError } from "@/lib/i18n/wa-order-notice";
 import { sendShopLocation, setShopPin } from "@/lib/whatsapp/shop-location-send";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { currentWorkspace } from "../data";
@@ -410,6 +412,34 @@ export async function deleteWhatsAppTemplateAction(templateId: string): Promise<
   const { ws, t } = s;
   const r = await deleteWaTemplate({ tenantId: ws.id, templateId: String(templateId ?? "") });
   if (!r.ok) return { ok: false, error: waRichError(r, waRichCopy(await getLang()), t.wa.errors) };
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
+/** Words for a refusal of the order-notice core, in the person's language (the opt-in, STOP and not-connected lines are the shared WhatsApp ones). */
+async function noticeError(r: { reason: string; expected?: number; why?: string; error?: string }, e: ReturnType<typeof dict>["wa"]["errors"]): Promise<string> {
+  const lang = await getLang();
+  return waOrderNoticeError(r, waOrderNoticeCopy(lang), e, (x) => waTemplateError(x, waTemplateCopy(lang), e));
+}
+
+/** Save the automatic order notice settings (G-27): the switch and, per status, a UTILITY template and what fills its variables. */
+export async function saveOrderNoticeAction(settings: unknown): Promise<Result> {
+  const s = await session("configure");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const r = await saveNoticeSettings(ws.id, settings);
+  if (!r.ok) return { ok: false, error: await noticeError(r, t.wa.errors) };
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
+/** Send (or try again) the notice for an order's current status, from the WhatsApp screen. Works with the switch off, never re-sends one that went out. */
+export async function sendOrderNoticeAction(orderId: string, status?: string): Promise<Result> {
+  const s = await session("engage");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const r = await sendOrderNotice({ tenantId: ws.id, orderId: String(orderId ?? ""), ...(status ? { status: String(status) } : {}), mode: "manual" });
+  if (!r.ok) return { ok: false, error: await noticeError(r, t.wa.errors) };
   revalidatePath(PATH);
   return { ok: true };
 }

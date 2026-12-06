@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
+import { getNoticeSettings, recentNotices, type NoticeRow } from "@/lib/orders/notice";
+import { EMPTY_SETTINGS } from "@/lib/orders/notice-rules";
 import { accountFor } from "@/lib/shop/meta-client";
 import { listTemplates, WA_APP_ID, WA_CONFIG_ID, WA_GRAPH, type WaTemplate } from "@/lib/whatsapp/cloud";
 import { inboxMedia } from "@/lib/whatsapp/media";
@@ -36,6 +38,8 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
   let templates: WaTemplate[] | null = [];
   let news: Record<string, TemplateNews> = {};
   let verifiedName = "";
+  let notices = EMPTY_SETTINGS;
+  let noticeRows: NoticeRow[] = [];
   if (store) {
     const since = new Date(Date.now() - SINCE_DAYS * DAY);
     const [rows, jobs, acc, cred] = await Promise.all([
@@ -95,6 +99,9 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
       const r = await listTemplates(store.waBusinessId, acc.token);
       templates = r.ok ? r.templates : null;
       news = await templateNews(ws.id).catch(() => ({}));
+      // G-27: a failure here (e.g. the notice table not created yet) only hides this card, never the screen.
+      notices = (await getNoticeSettings(ws.id).catch(() => null))?.settings ?? EMPTY_SETTINGS;
+      noticeRows = await recentNotices(ws.id).catch(() => []);
     } else {
       templates = null;
     }
@@ -118,6 +125,8 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         templates={templates}
         templateNews={news}
         workspaceId={ws.id}
+        orderNotices={notices}
+        recentNotices={noticeRows}
         shopPin={store && store.shopLat != null && store.shopLng != null ? { lat: store.shopLat, lng: store.shopLng, place: store.shopPlace ?? null } : null}
       />
     </>

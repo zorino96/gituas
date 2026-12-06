@@ -9,6 +9,7 @@ import { normalizePhone } from "@/lib/merchant/phone";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
 import { isCityCode } from "@/lib/orders/cities";
+import { noticeOrderStatusChange } from "@/lib/orders/notice";
 import { parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import type { ActionResult } from "../automation/actions";
 
@@ -40,6 +41,11 @@ async function engagedWorkspace() {
   if (!ws) return { error: t.actions.common.signIn } as const;
   if (!can(ws.role, "engage")) return { error: t.nr.team.roles.notAllowed } as const;
   return { ws, m: { ...t.actions.common, ...t.actions.orders } } as const;
+}
+
+/** G-27: the automatic WhatsApp notice for the new status (off unless the shop switched it on). Never awaited, never throws: it cannot slow or undo the change. */
+function fireNotice(tenantId: string, orderId: string, from: string, to: string) {
+  void noticeOrderStatusChange(tenantId, orderId, from, to);
 }
 
 const done = (id?: string): ActionResult => {
@@ -101,9 +107,10 @@ export async function saveOrderAction(id: string | null, input: OrderInput): Pro
   } satisfies Prisma.OrderUncheckedUpdateInput;
 
   if (id) {
-    const owned = await db.order.findFirst({ where: { id, tenantId: ws.id }, select: { id: true } });
+    const owned = await db.order.findFirst({ where: { id, tenantId: ws.id }, select: { id: true, status: true } });
     if (!owned) return { ok: false, error: m.notFound };
     await db.order.update({ where: { id }, data: product ? { ...data, storeId: product.storeId } : data });
+    if (owned.status !== status) fireNotice(ws.id, id, owned.status, status);
     return done(id);
   }
   const created = await db.order.create({ data: { ...data, tenantId: ws.id, storeId: product?.storeId ?? null, source: "MANUAL" }, select: { id: true } });
@@ -114,7 +121,9 @@ export async function setOrderStatusAction(id: string, status: string): Promise<
   const r = await engagedWorkspace();
   if (r.error !== undefined) return { ok: false, error: r.error };
   if (!isStatus(status)) return { ok: false, error: r.m.badStatus };
+  const before = await db.order.findFirst({ where: { id, tenantId: r.ws.id }, select: { status: true } });
   const { count } = await db.order.updateMany({ where: { id, tenantId: r.ws.id }, data: { status } });
   if (!count) return { ok: false, error: r.m.notFound };
+  if (before && before.status !== status) fireNotice(r.ws.id, id, before.status, status);
   return done(id);
 }

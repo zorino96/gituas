@@ -1191,6 +1191,8 @@ model Store {
   deliveryTime      String?
   /// Delivery fee per city, { "<city code>": minor units }; a city not listed pays deliveryFeeMinor.
   deliveryCityFees  Json?
+  /// Automatic WhatsApp order notices (G-27): { enabled, events: { CONFIRMED|SENT|DELIVERED: { name, language, fields[] } } }. Null = off.
+  orderNotices      Json?
   defaultDm         String?
   defaultTemplateId String?
   /// Posts created before this date are never automated ("stop old posts").
@@ -1450,11 +1452,32 @@ model Order {
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
   tenant           Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  notices          OrderNotice[]
 
   @@index([tenantId, createdAt])
   @@index([tenantId, city])
   @@index([tenantId, status])
   @@index([tenantId, buyerKey])
+}
+
+/// One automatic WhatsApp notice for one order status (G-27). The unique key is what makes a notice go out once: the row is claimed before sending.
+model OrderNotice {
+  id        String   @id @default(cuid())
+  orderId   String
+  tenantId  String
+  /// The order status that triggered it: CONFIRMED | SENT | DELIVERED.
+  status    String
+  /// SENDING (claimed) | SENT | SKIPPED (not sent on purpose: no opt-in, STOP, no template...) | FAILED.
+  result    String   @default("SENDING")
+  template  String?
+  /// Why it was skipped or failed (a short code from the send core, never a buyer's text).
+  reason    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, status])
+  @@index([tenantId, createdAt])
 }
 
 /// A brand video ad made by the AI (a script written by Claude, read by Pawan TTS, rendered by the motion engine).

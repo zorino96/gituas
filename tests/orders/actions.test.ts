@@ -8,11 +8,13 @@ const db = {
 
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/orders/notice", () => ({ noticeOrderStatusChange: vi.fn() }));
 vi.mock("@/app/app/data", () => ({ currentWorkspace: async () => ws }));
 const lang = vi.hoisted(() => ({ value: undefined as string | undefined }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: (name: string) => (name === "gm_lang" && lang.value ? { name, value: lang.value } : undefined) }) }));
 
 const { saveOrderAction, setOrderStatusAction } = await import("@/app/app/orders/actions");
+const { noticeOrderStatusChange } = await import("@/lib/orders/notice");
 
 const input = {
   customerName: "ئاری",
@@ -96,6 +98,18 @@ describe("saveOrderAction", () => {
     const data = db.order.update.mock.calls[0][0].data;
     expect(data).not.toHaveProperty("source");
     expect(data).not.toHaveProperty("tenantId");
+  });
+});
+
+describe("setOrderStatusAction notice hook (G-27)", () => {
+  it("fires the automatic notice only for a real status change", async () => {
+    db.order.findFirst.mockResolvedValue({ id: "o1", status: "NEW" });
+    await setOrderStatusAction("o1", "CONFIRMED");
+    expect(noticeOrderStatusChange).toHaveBeenCalledWith("t1", "o1", "NEW", "CONFIRMED");
+    vi.mocked(noticeOrderStatusChange).mockClear();
+    db.order.findFirst.mockResolvedValue({ id: "o1", status: "CONFIRMED" });
+    await setOrderStatusAction("o1", "CONFIRMED");
+    expect(noticeOrderStatusChange).not.toHaveBeenCalled();
   });
 });
 
