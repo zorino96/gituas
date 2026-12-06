@@ -31,6 +31,7 @@ import {
 } from "@/lib/whatsapp/cloud";
 import { cleanWaButtons, MAX_WA_BUTTON_BODY, replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
 import { isBsuid } from "@/lib/whatsapp/ids";
+import { sendShopLocation, setShopPin } from "@/lib/whatsapp/shop-location-send";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { currentWorkspace } from "../data";
 
@@ -281,6 +282,38 @@ export async function requestContactInfoAction(to: string): Promise<Result> {
   await audit(ws.id, "app.whatsapp_request_contact", "Asked a WhatsApp buyer to share their phone number.", {});
   revalidatePath(PATH);
   return { ok: true };
+}
+
+/**
+ * Save the shop pin that buyers get as a map location: coordinates or a Google Maps link. An empty location clears it.
+ * Pasted text that has no coordinates is refused (a short maps link carries none).
+ */
+export async function saveShopLocationAction(input: { location: string; place: string }): Promise<Result> {
+  const s = await session("configure");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const e = t.wa.errors;
+  const r = await setShopPin(ws.id, input.location, input.place);
+  if (!r.ok) return { ok: false, error: r.reason === "not_connected" ? e.notConnected : e.badShopLocation };
+  await audit(ws.id, "app.whatsapp_shop_location", "Saved the shop location for WhatsApp.", {});
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
+/** Send the shop pin to a buyer as a map location: inside the 24-hour window only, never to a buyer whose newest message is STOP. */
+export async function sendShopLocationAction(to: string): Promise<Result> {
+  const s = await session("engage");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const e = t.wa.errors;
+  const r = await sendShopLocation({ tenantId: ws.id, to, logText: t.wa.shopLocationLine });
+  if (r.ok) {
+    revalidatePath(PATH);
+    return { ok: true };
+  }
+  const error =
+    r.reason === "not_connected" ? e.notConnected : r.reason === "no_pin" ? e.noShopLocation : r.reason === "outside_window" ? e.outsideWindow : r.reason === "opted_out" ? e.optedOut : e.failed(r.error ?? "");
+  return { ok: false, error };
 }
 
 /** Send an approved template: a first message, or one after the 24-hour window. */

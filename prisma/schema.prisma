@@ -1206,6 +1206,11 @@ model Store {
   waDisplayPhone    String?
   /// The number's two-step PIN set at registration, vault-encrypted.
   waPinEncrypted    String?
+  /// The shop pin sent to buyers as a WhatsApp location message (G-21). Null = not set.
+  shopLat           Float?
+  shopLng           Float?
+  /// Name shown on the pin (optional).
+  shopPlace         String?
   /// Shop autopilot: "OFF" | "DRAFT" (prepare a post daily) | "PUBLISH" (post it to FB+IG; MERCHANT and PRO only).
   autoMode          String               @default("OFF")
   autoPerDay        Int                  @default(1)

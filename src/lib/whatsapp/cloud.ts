@@ -6,6 +6,7 @@ import { classifyMetaError, type MetaFailure } from "@/lib/shop/meta-errors";
 import type { MetaMessage, SendResult } from "@/lib/shop/meta-client";
 import { replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
 import { recipientField } from "@/lib/whatsapp/ids";
+import { shopLocationBody, type ShopPin } from "@/lib/whatsapp/shop-location";
 
 /** The Gituas Chat app (public, like any Facebook app id). */
 export const WA_APP_ID = "1602806601306973";
@@ -82,6 +83,11 @@ export function sendWaMessage(phoneNumberId: string, token: string, to: string, 
   const body = toWaBody(m);
   if (!body) return Promise.resolve({ ok: false, failure: "other", error: "message type not supported on WhatsApp" });
   return sendWa(phoneNumberId, token, to, body);
+}
+
+/** The shop pin as a map location (free-form, inside the 24-hour window only). See shop-location.ts. */
+export function sendWaLocation(phoneNumberId: string, token: string, to: string, pin: ShopPin): Promise<SendResult> {
+  return sendWa(phoneNumberId, token, to, shopLocationBody(pin));
 }
 
 export function sendWaTemplate(phoneNumberId: string, token: string, to: string, name: string, language: string): Promise<SendResult> {

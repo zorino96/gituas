@@ -12,6 +12,7 @@ import { readWaChat, type WaChat } from "./reads-wa-live";
 import { askedToStop, waLabel, windowOpen } from "./reads-wa-shape";
 import { clip, refuse } from "./writes-common";
 import { NEW } from "./writes-words";
+import { sendShopLocation, shopPinOf } from "@/lib/whatsapp/shop-location-send";
 
 interface WaSend {
   conversation: string;
@@ -71,4 +72,34 @@ export async function whatsappSend(ctx: ToolCtx, args: WaSend): Promise<WriteRes
   const chat = await findWhatsAppChat(ctx, args.conversation);
   const r = await sendWhatsAppAction(chat.buyerId, args.text);
   return r.ok ? { ok: true, text: NEW.done.sent[ctx.lang] } : { ok: false, text: r.error };
+}
+
+/**
+ * The shop pin (map location) to a WhatsApp buyer. The same refusals as a text apply (connected, 24-hour window, STOP), and the shop
+ * must have a pin set on the WhatsApp screen. The card shows what will be sent and that the bot will stay out of the chat.
+ */
+export async function whatsappLocationCard(ctx: ToolCtx, args: { conversation: string }): Promise<Card> {
+  const chat = await findWhatsAppChat(ctx, args.conversation);
+  const t = dict(ctx.lang);
+  const pin = await shopPinOf(ctx.tenantId);
+  if (!pin) return refuse(t.wa.errors.noShopLocation);
+  const lines = [
+    { label: NEW.field.platform[ctx.lang], value: t.wa.nav },
+    { label: NEW.field.to[ctx.lang], value: clip(chat.name ?? "", 60) || t.messages.customer },
+    { label: NEW.field.message[ctx.lang], value: clip(`${t.wa.shopLocationLine}${pin.place ? `: ${pin.place}` : ""}`, 200) },
+    { label: NEW.field.note[ctx.lang], value: NEW.waBotPaused[ctx.lang] },
+  ];
+  return { title: t.wa.sendLocationTitle, lines };
+}
+
+/** Looked at again, then sent as a location message to the number the chat was found by. */
+export async function whatsappLocationSend(ctx: ToolCtx, args: { conversation: string }): Promise<WriteResult> {
+  const chat = await findWhatsAppChat(ctx, args.conversation);
+  const t = dict(ctx.lang);
+  const r = await sendShopLocation({ tenantId: ctx.tenantId, to: chat.buyerId, logText: t.wa.shopLocationLine });
+  if (r.ok) return { ok: true, text: t.wa.sendLocationSent };
+  const e = t.wa.errors;
+  const text =
+    r.reason === "not_connected" ? e.notConnected : r.reason === "no_pin" ? e.noShopLocation : r.reason === "opted_out" ? e.optedOut : r.reason === "outside_window" ? e.outsideWindow : e.failed(r.error ?? "");
+  return { ok: false, text };
 }

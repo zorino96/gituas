@@ -28,7 +28,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
 
   const store = await db.store.findFirst({
     where: { tenantId: ws.id, waPhoneNumberId: { not: null } },
-    select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, waBusinessId: true, waDisplayPhone: true },
+    select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, waBusinessId: true, waDisplayPhone: true, shopLat: true, shopLng: true, shopPlace: true },
   });
 
   let chats: WaChat[] = [];
@@ -112,6 +112,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         sdk={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
         chats={chats}
         templates={templates}
+        shopPin={store && store.shopLat != null && store.shopLng != null ? { lat: store.shopLat, lng: store.shopLng, place: store.shopPlace ?? null } : null}
       />
     </>
   );

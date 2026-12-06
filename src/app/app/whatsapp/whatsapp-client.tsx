@@ -14,6 +14,8 @@ import {
   createWhatsAppTemplateAction,
   disconnectWhatsAppAction,
   requestContactInfoAction,
+  saveShopLocationAction,
+  sendShopLocationAction,
   sendWhatsAppAction,
   sendWhatsAppButtonsAction,
   sendWhatsAppTemplateAction,
@@ -243,7 +245,78 @@ export function ManualConnect({ onDone }: { onDone?: () => void } = {}) {
   );
 }
 
-function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
+/** The shop pin buyers get as a map location (what the WhatsApp screen shows). */
+export interface ShopPinView {
+  lat: number;
+  lng: number;
+  place: string | null;
+}
+
+/** The shop's map pin: paste a Google Maps link or the coordinates. Removing it clears the pin. */
+function ShopLocation({ pin }: { pin: ShopPinView | null }) {
+  const all = useT();
+  const t = all.wa;
+  const [location, setLocation] = useState("");
+  const [place, setPlace] = useState(pin?.place ?? "");
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <p className="gm-sec">{t.shopLocSec}</p>
+      <div className="gm-card">
+        <p className="gm-hint">{t.shopLocHint}</p>
+        <p className="gm-hint" dir="auto">
+          {pin ? (
+            <>
+              {t.shopLocCurrent}: <bdi className="gm-ltr" dir="ltr">{pin.lat.toFixed(6)}, {pin.lng.toFixed(6)}</bdi>
+              {pin.place ? ` · ${pin.place}` : ""}
+            </>
+          ) : (
+            t.shopLocNone
+          )}
+        </p>
+        <label className="gm-hint" htmlFor="wa-shop-loc">{t.shopLocInput}</label>
+        <input id="wa-shop-loc" className="gm-input gm-ltr" dir="ltr" value={location} placeholder="36.19, 44.01" style={{ display: "block", width: "100%", marginBottom: 6 }} onChange={(e) => setLocation(e.target.value)} />
+        <label className="gm-hint" htmlFor="wa-shop-place">{t.shopLocPlace}</label>
+        <input id="wa-shop-place" className="gm-input" dir="auto" maxLength={100} value={place} style={{ display: "block", width: "100%", marginBottom: 6 }} onChange={(e) => setPlace(e.target.value)} />
+        <button
+          type="button"
+          className="gm-btn"
+          disabled={pending || !location.trim()}
+          onClick={() =>
+            start(async () => {
+              const r = await saveShopLocationAction({ location, place });
+              setNote(r.ok ? { ok: true, text: t.shopLocSaved } : { ok: false, text: r.error });
+              if (r.ok) setLocation("");
+            })
+          }
+        >
+          {t.shopLocSave}
+        </button>
+        {pin ? (
+          <button
+            type="button"
+            className="gm-btn quiet"
+            style={{ marginInlineStart: 8 }}
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await saveShopLocationAction({ location: "", place: "" });
+                setNote(r.ok ? { ok: true, text: t.shopLocCleared } : { ok: false, text: r.error });
+                if (r.ok) setPlace("");
+              })
+            }
+          >
+            {t.shopLocClear}
+          </button>
+        ) : null}
+        <Note r={note} />
+      </div>
+    </>
+  );
+}
+
+function Chat({ chat, onBack, hasPin }: { chat: WaChat; onBack: () => void; hasPin: boolean }) {
   const all = useT();
   const t = all.wa;
   const [text, setText] = useState("");
@@ -314,6 +387,22 @@ function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
           >
             {pending ? t.sending : titles.length ? t.sendWithButtons : t.send}
           </button>
+          {hasPin ? (
+            <button
+              type="button"
+              className="gm-btn quiet"
+              style={{ marginInlineStart: 8 }}
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await sendShopLocationAction(chat.id);
+                  setNote(r.ok ? { ok: true, text: t.sendLocationSent } : { ok: false, text: r.error });
+                })
+              }
+            >
+              {t.sendLocation}
+            </button>
+          ) : null}
           {hidden ? (
             <button
               type="button"
@@ -471,12 +560,14 @@ export function WhatsAppClient({
   sdk,
   chats,
   templates,
+  shopPin,
 }: {
   connected: { phone: string; name: string } | null;
   canConfigure: boolean;
   sdk: { appId: string; configId: string; version: string } | null;
   chats: WaChat[];
   templates: WaTemplate[] | null;
+  shopPin: ShopPinView | null;
 }) {
   const all = useT();
   const t = all.wa;
@@ -484,7 +575,7 @@ export function WhatsAppClient({
   const [pending, start] = useTransition();
   const open = chats.find((c) => c.id === openId) ?? null;
 
-  if (open) return <div className="gm-narrow"><Chat chat={open} onBack={() => setOpenId(null)} /></div>;
+  if (open) return <div className="gm-narrow"><Chat chat={open} hasPin={!!shopPin} onBack={() => setOpenId(null)} /></div>;
 
   return (
     <div className="gm-narrow">
@@ -523,6 +614,8 @@ export function WhatsAppClient({
           <p className="gm-sub">{t.errors.notConnected}</p>
         )}
       </div>
+
+      {connected && canConfigure ? <ShopLocation pin={shopPin} /> : null}
 
       {connected && (
         <>
