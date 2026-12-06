@@ -5,12 +5,14 @@ import { ArrowRight } from "lucide-react";
 
 import { useT } from "@/lib/i18n/client";
 import type { WaTemplate } from "@/lib/whatsapp/cloud";
+import { isBsuid } from "@/lib/whatsapp/ids";
 import { ago } from "../format";
 import {
   connectWhatsAppAction,
   connectWhatsAppTokenAction,
   createWhatsAppTemplateAction,
   disconnectWhatsAppAction,
+  requestContactInfoAction,
   sendWhatsAppAction,
   sendWhatsAppTemplateAction,
   type Result,
@@ -24,7 +26,7 @@ export interface WaLine {
 }
 
 export interface WaChat {
-  /** The buyer's WhatsApp id (phone digits). */
+  /** The buyer's WhatsApp id: their phone digits, or their business-scoped user id when WhatsApp hides the number. */
   id: string;
   name: string | null;
   lines: WaLine[];
@@ -215,6 +217,7 @@ function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const open = !!chat.lastInboundAt && Date.now() - Date.parse(chat.lastInboundAt) < DAY;
+  const hidden = isBsuid(chat.id);
 
   return (
     <div>
@@ -223,8 +226,8 @@ function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
           <ArrowRight size={15} aria-hidden="true" />
         </button>
         <div>
-          <div className="gm-who" dir="auto">{chat.name ?? `+${chat.id}`}</div>
-          <span className="gm-time gm-ltr" dir="ltr">+{chat.id}</span>
+          <div className="gm-who" dir="auto">{chat.name ?? (hidden ? t.hiddenNumber : `+${chat.id}`)}</div>
+          {hidden ? <span className="gm-time">{t.hiddenNumberHint}</span> : <span className="gm-time gm-ltr" dir="ltr">+{chat.id}</span>}
         </div>
       </div>
       <div className="gm-card">
@@ -255,6 +258,22 @@ function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
           >
             {pending ? t.sending : t.send}
           </button>
+          {hidden ? (
+            <button
+              type="button"
+              className="gm-btn quiet"
+              style={{ marginInlineStart: 8 }}
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await requestContactInfoAction(chat.id);
+                  setNote(r.ok ? { ok: true, text: t.askPhoneSent } : { ok: false, text: r.error });
+                })
+              }
+            >
+              {t.askPhone}
+            </button>
+          ) : null}
           <Note r={note} />
         </div>
       ) : (
@@ -461,7 +480,7 @@ export function WhatsAppClient({
                 return (
                   <button key={c.id} type="button" className="gm-card gm-conv" onClick={() => setOpenId(c.id)}>
                     <div className="gm-between">
-                      <span className="gm-who" dir="auto">{c.name ?? `+${c.id}`}</span>
+                      <span className="gm-who" dir="auto">{c.name ?? (isBsuid(c.id) ? t.hiddenNumber : `+${c.id}`)}</span>
                       <span className="gm-time">{ago(last.at, all)}</span>
                     </div>
                     <p className="gm-text" dir="auto" style={{ color: "var(--muted)", margin: "4px 0 0" }}>

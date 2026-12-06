@@ -18,6 +18,7 @@ import {
   exchangeCode,
   phoneInfo,
   registerNumber,
+  requestContactInfo,
   sendWa,
   sendWaTemplate,
   subscribeApp,
@@ -28,6 +29,7 @@ import {
   TEMPLATE_LANGUAGES,
   type TemplateCategory,
 } from "@/lib/whatsapp/cloud";
+import { isBsuid } from "@/lib/whatsapp/ids";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { currentWorkspace } from "../data";
 
@@ -214,13 +216,45 @@ export async function sendWhatsAppAction(to: string, text: string): Promise<Resu
   return { ok: true };
 }
 
+/**
+ * Ask a buyer to share their phone number (WhatsApp's own prompt), for a cash-on-delivery order. Free-form, so inside the buyer's
+ * 24-hour window only, like any manual reply; the bot stays out of the chat afterwards.
+ */
+export async function requestContactInfoAction(to: string): Promise<Result> {
+  const s = await session("engage");
+  if (!s.ok) return s;
+  const { ws, t } = s;
+  const e = t.wa.errors;
+  const c = await connectedAccount(ws.id);
+  if (!c) return { ok: false, error: e.notConnected };
+  const last = await db.conversationMessage.findFirst({
+    where: { storeId: c.storeId, platform: "WHATSAPP", direction: "INBOUND", authorId: to },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, content: true },
+  });
+  if (!last || Date.now() - last.createdAt.getTime() > DAY) return { ok: false, error: e.outsideWindow };
+  if (isStopWord(last.content ?? "")) return { ok: false, error: e.optedOut };
+  const text = t.wa.askPhoneBody;
+  const r = await requestContactInfo(c.acc.accountId, c.acc.token, to, text);
+  if (!r.ok) return { ok: false, error: r.failure === "window" ? e.outsideWindow : e.failed(r.error) };
+  await db.conversationMessage.create({
+    data: { storeId: c.storeId, platform: "WHATSAPP", channelType: "DM", direction: "OUTBOUND", status: "SENT", content: text, externalMessageId: r.id, externalThreadId: to, authorId: to },
+  });
+  await pauseThread(ws.id, "WHATSAPP", to);
+  await audit(ws.id, "app.whatsapp_request_contact", "Asked a WhatsApp buyer to share their phone number.", {});
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
 /** Send an approved template: a first message, or one after the 24-hour window. */
 export async function sendWhatsAppTemplateAction(rawTo: string, name: string, language: string): Promise<Result> {
   const s = await session("engage");
   if (!s.ok) return s;
   const { ws, t } = s;
   const e = t.wa.errors;
-  const n = normalizePhone(rawTo);
+  // A buyer WhatsApp shows only by business-scoped user id is addressed by it; anyone else by phone number.
+  const bsuid = isBsuid(rawTo.trim()) ? rawTo.trim() : null;
+  const n = bsuid ? ({ ok: true, digits: bsuid } as const) : normalizePhone(rawTo);
   if (!n.ok) return { ok: false, error: e.badPhone };
   const c = await connectedAccount(ws.id);
   if (!c) return { ok: false, error: e.notConnected };

@@ -39,6 +39,11 @@ export const waEn: typeof waCkb = {
   replyPlaceholder: "Write your reply…",
   send: "Send",
   sending: "Sending…",
+  hiddenNumber: "Number hidden",
+  hiddenNumberHint: "This buyer uses a WhatsApp username, so WhatsApp does not show their number. You can ask them to share it.",
+  askPhone: "Ask for their phone number",
+  askPhoneBody: "Please share your phone number so we can deliver your order. Tap the button below.",
+  askPhoneSent: "Number request sent.",
   sent: "Sent.",
   media: { image: "📷 Photo", video: "🎬 Video", audio: "🎤 Voice", document: "📄 File", sticker: "Sticker", location: "📍 Location", contacts: "👤 Contact" },
 

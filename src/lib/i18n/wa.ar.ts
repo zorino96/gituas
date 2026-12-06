@@ -39,6 +39,11 @@ export const waAr: typeof waCkb = {
   replyPlaceholder: "اكتب ردك…",
   send: "إرسال",
   sending: "جارٍ الإرسال…",
+  hiddenNumber: "الرقم مخفي",
+  hiddenNumberHint: "هذا المشتري يستخدم اسم مستخدم ولا يعرض واتساب رقمه. يمكنك أن تطلب منه رقمه.",
+  askPhone: "اطلب رقم الهاتف",
+  askPhoneBody: "يرجى مشاركة رقم هاتفك لنوصل طلبك. اضغط على الزر أدناه.",
+  askPhoneSent: "تم إرسال طلب الرقم.",
   sent: "تم الإرسال.",
   media: { image: "📷 صورة", video: "🎬 فيديو", audio: "🎤 رسالة صوتية", document: "📄 ملف", sticker: "ملصق", location: "📍 موقع", contacts: "👤 جهة اتصال" },
 

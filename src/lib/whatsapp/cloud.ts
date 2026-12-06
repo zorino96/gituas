@@ -4,6 +4,7 @@
 
 import { classifyMetaError, type MetaFailure } from "@/lib/shop/meta-errors";
 import type { MetaMessage, SendResult } from "@/lib/shop/meta-client";
+import { recipientField } from "@/lib/whatsapp/ids";
 
 /** The Gituas Chat app (public, like any Facebook app id). */
 export const WA_APP_ID = "1602806601306973";
@@ -48,12 +49,26 @@ export function toWaBody(m: MetaMessage): Record<string, unknown> | null {
   return null;
 }
 
-/** Send one message from the shop's number to a buyer (wa_id = their phone digits). */
+/**
+ * Send one message from the shop's number to a buyer. `to` is their phone digits (wa_id), or their business-scoped
+ * user id (BSUID) when WhatsApp gave us no number: that one goes out in the `recipient` field.
+ */
 export async function sendWa(phoneNumberId: string, token: string, to: string, body: Record<string, unknown>): Promise<SendResult> {
-  const r = await graph(`${phoneNumberId}/messages`, token, { method: "POST", body: { messaging_product: "whatsapp", recipient_type: "individual", to, ...body } });
+  const r = await graph(`${phoneNumberId}/messages`, token, { method: "POST", body: { messaging_product: "whatsapp", recipient_type: "individual", ...recipientField(to), ...body } });
   if (!r.ok) return r;
-  const b = r.body as { messages?: { id?: string }[]; contacts?: { wa_id?: string }[] };
-  return { ok: true, id: b.messages?.[0]?.id ?? null, recipientId: b.contacts?.[0]?.wa_id ?? to };
+  const b = r.body as { messages?: { id?: string }[]; contacts?: { wa_id?: string; user_id?: string }[] };
+  return { ok: true, id: b.messages?.[0]?.id ?? null, recipientId: b.contacts?.[0]?.wa_id ?? b.contacts?.[0]?.user_id ?? to };
+}
+
+/**
+ * Ask the buyer to share their phone number (WhatsApp's own "share contact info" prompt). Free-form, so only inside the
+ * 24-hour window. The answer arrives as a `contacts` message with origin `contact_request` (a COD order needs the number).
+ */
+export function requestContactInfo(phoneNumberId: string, token: string, to: string, text: string): Promise<SendResult> {
+  return sendWa(phoneNumberId, token, to, {
+    type: "interactive",
+    interactive: { type: "request_contact_info", body: { text: text.slice(0, 1024) }, action: { name: "request_contact_info" } },
+  });
 }
 
 export function sendWaMessage(phoneNumberId: string, token: string, to: string, m: MetaMessage): Promise<SendResult> {

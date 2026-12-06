@@ -7,8 +7,12 @@ export type WaEvent =
       kind: "message";
       phoneNumberId: string;
       messageId: string;
-      /** The buyer's WhatsApp id (their phone digits). */
-      from: string;
+      /** The buyer's phone digits. Null when WhatsApp hides it (the buyer uses a username): then `userId` is all there is. */
+      from: string | null;
+      /** The buyer's business-scoped user id (BSUID, like "US.1349..."): stable per business, always sent once Meta rolls it out. */
+      userId: string | null;
+      /** The buyer's WhatsApp username, when they have one. */
+      username: string | null;
       name: string | null;
       /** The text, or a media token like "[image]" plus its caption. */
       text: string;
@@ -16,7 +20,9 @@ export type WaEvent =
       audioId: string | null;
     }
   /** The merchant answered from the WhatsApp Business app on their phone (coexistence). */
-  | { kind: "echo"; phoneNumberId: string; to: string };
+  | { kind: "echo"; phoneNumberId: string; to: string }
+  /** The buyer changed their phone number or their BSUID: their old thread must follow them. */
+  | { kind: "identity"; phoneNumberId: string; userId: string; previousUserId: string | null; waId: string | null };
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === "object" ? (v as Obj) : {});
@@ -46,6 +52,13 @@ function messageText(m: Obj): string | null {
     const i = obj(m.interactive);
     return str(obj(i.button_reply).title) ?? str(obj(i.list_reply).title) ?? "";
   }
+  if (type === "contacts") {
+    // The answer to our "share your number" prompt carries the number: keep it in the text so the order flow can read it.
+    const shared = arr(m.contacts).flatMap((c) => arr(obj(c).phones)).map((p) => str(obj(p).wa_id) ?? str(obj(p).phone)?.replace(/\D/g, "") ?? null);
+    const origin = str(obj(arr(m.contacts)[0]).origin);
+    const phone = origin === "contact_request" ? shared.find(Boolean) : null;
+    return phone ? `[contacts] +${phone}` : "[contacts]";
+  }
   if (type && (MEDIA as readonly string[]).includes(type)) {
     const caption = str(obj(m[type]).caption);
     return caption ? `[${type}] ${caption}` : `[${type}]`;
@@ -65,20 +78,40 @@ export function parseWaPayload(body: unknown): WaEvent[] {
       const phoneNumberId = str(obj(v.metadata).phone_number_id);
       if (!phoneNumberId) continue;
       if (c.field === "messages") {
+        // A contact is known by its phone (wa_id) and/or its BSUID (user_id); a message names the sender the same way.
         const names = new Map<string, string>();
+        const usernames = new Map<string, string>();
         for (const ct of arr(v.contacts)) {
-          const id = str(obj(ct).wa_id);
-          const name = str(obj(obj(ct).profile).name);
-          if (id && name) names.set(id, name);
+          const c2 = obj(ct);
+          const name = str(obj(c2.profile).name);
+          const username = str(obj(c2.profile).username);
+          for (const id of [str(c2.wa_id), str(c2.user_id)]) {
+            if (!id) continue;
+            if (name) names.set(id, name);
+            if (username) usernames.set(id, username);
+          }
         }
         for (const raw of arr(v.messages)) {
           const m = obj(raw);
           const messageId = str(m.id);
+          const system = obj(m.system);
+          if (m.type === "system") {
+            const sysType = str(system.type);
+            const userId = str(system.user_id);
+            if ((sysType === "user_changed_number" || sysType === "user_changed_user_id") && userId) {
+              out.push({ kind: "identity", phoneNumberId, userId, previousUserId: str(system.previous_user_id), waId: str(system.wa_id) ?? str(m.from) });
+            }
+            continue;
+          }
           const from = str(m.from);
+          const userId = str(m.from_user_id);
           const text = messageText(m);
-          if (!messageId || !from || text === null) continue;
+          // A message with neither a phone nor a BSUID cannot be answered; one with just a BSUID can.
+          if (!messageId || (!from && !userId) || text === null) continue;
           const audioId = m.type === "audio" ? str(obj(m.audio).id) : null;
-          out.push({ kind: "message", phoneNumberId, messageId, from, name: names.get(from) ?? null, text, audioId });
+          const known = (from && names.get(from)) || (userId && names.get(userId)) || null;
+          const username = (from && usernames.get(from)) || (userId && usernames.get(userId)) || null;
+          out.push({ kind: "message", phoneNumberId, messageId, from, userId, username, name: known, text, audioId });
         }
       } else if (c.field === "smb_message_echoes") {
         for (const raw of arr(v.message_echoes)) {

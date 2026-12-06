@@ -17,6 +17,7 @@ import { pauseThread } from "@/lib/shop/pause";
 import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
 import { WA_VERIFY_TOKEN } from "@/lib/whatsapp/cloud";
+import { applyIdentityChange, resolveThreadKey } from "@/lib/whatsapp/identity";
 import { parseWaPayload, type WaEvent } from "@/lib/whatsapp/webhook";
 
 export const runtime = "nodejs";
@@ -41,6 +42,9 @@ function signatureValid(raw: string, header: string | null): boolean {
 
 /** Store a buyer message once; Meta redelivers, and the unique key makes the second copy a no-op. */
 async function ingest(storeId: string, ev: Extract<WaEvent, { kind: "message" }>): Promise<string | null> {
+  // The thread key is the buyer's phone; a buyer WhatsApp shows only by BSUID is keyed on that (and joins its phone thread later).
+  const key = await resolveThreadKey(storeId, { phone: ev.from, userId: ev.userId });
+  if (!key) return null;
   try {
     const row = await db.conversationMessage.create({
       data: {
@@ -51,9 +55,10 @@ async function ingest(storeId: string, ev: Extract<WaEvent, { kind: "message" }>
         status: "RECEIVED",
         content: ev.text,
         externalMessageId: ev.messageId,
-        externalThreadId: ev.from,
-        authorId: ev.from,
-        authorHandle: ev.from,
+        // The BSUID rides in externalThreadId so a BSUID-only message can find this thread again.
+        externalThreadId: ev.userId ?? key,
+        authorId: key,
+        authorHandle: ev.from ?? ev.username ?? ev.name,
         authorName: ev.name,
       },
       select: { id: true },
@@ -87,6 +92,10 @@ export async function POST(req: Request) {
     if (!store) continue;
     if (ev.kind === "echo") {
       await pauseThread(store.tenantId, "WHATSAPP", ev.to);
+      continue;
+    }
+    if (ev.kind === "identity") {
+      await applyIdentityChange(store.id, ev).catch((e) => console.error("[whatsapp] identity change failed:", e instanceof Error ? e.message : "unknown error"));
       continue;
     }
     const id = await ingest(store.id, ev);
