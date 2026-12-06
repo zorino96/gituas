@@ -15,6 +15,7 @@
 
 import { FB_V, loadFbCred, type FbCred } from "./facebook";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
+import { buildPrivateReply, type PrivateReplyInput } from "./private-reply";
 
 export interface FbResult<T = unknown> {
   ok: boolean;
@@ -174,6 +175,25 @@ export async function replyToPageComment(tenantId: string, commentId: string, me
     const j = await r.json();
     if (!r.ok || !j?.id) return fail("FB comment reply", r.status, j);
     return { ok: true, data: { id: String(j.id) } };
+  });
+}
+
+/**
+ * Private reply to a Page comment: one Messenger message to the person who commented, within
+ * 7 days of it. Text or one image (the Send API image shape; verify live). Owner-pressed only.
+ */
+export async function privateReplyToPageComment(tenantId: string, commentId: string, input: PrivateReplyInput): Promise<FbResult<{ messageId?: string }>> {
+  const built = buildPrivateReply("FB", commentId, input);
+  if (!built.ok) return { ok: false, error: `FB private reply refused: ${built.reason}` };
+  return withCred(tenantId, async (cred) => {
+    const r = await fetch(`${FB_V}/${cred.pageId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${cred.token}` },
+      body: JSON.stringify(built.body),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j?.error) return fail("FB private reply", r.status, j);
+    return { ok: true, data: { messageId: j?.message_id ? String(j.message_id) : undefined } };
   });
 }
 

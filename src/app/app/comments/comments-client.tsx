@@ -3,15 +3,17 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { EyeOff, Eye, RefreshCw, Reply, Trash2, ExternalLink } from "lucide-react";
+import { EyeOff, Eye, RefreshCw, Reply, Trash2, ExternalLink, MessageCircle } from "lucide-react";
 
 import type { CommentState, MComment, MPost, Platform } from "@/lib/merchant/types";
 import { commentState, countStates } from "@/lib/merchant/state";
 import { needsYou } from "@/lib/shop/forms";
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { privateReplyCopy } from "@/lib/i18n/private-reply";
 import type { Dict } from "@/lib/i18n/ckb";
 import { useBase } from "../use-base";
 import { deleteCommentAction, replyToCommentAction, setCommentHiddenAction } from "../actions";
+import { privateReplyAction } from "./private-reply-action";
 import { ReplyComposer } from "../reply-composer";
 import { ago, friendlyError } from "../format";
 
@@ -221,6 +223,9 @@ function CommentItem({
   const state = commentState(c);
   const badge = c.fromUs ? { cls: "ghost", label: t.comments.badgeOwn } : stateBadge(t, state);
   const [replying, setReplying] = useState(false);
+  const [privateOpen, setPrivateOpen] = useState(false);
+  const [privateSent, setPrivateSent] = useState(false);
+  const pr = privateReplyCopy(useLang());
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -285,6 +290,19 @@ function CommentItem({
               <Reply size={14} aria-hidden="true" /> {t.comments.reply}
             </button>
           )}
+          {!privateOpen && !c.fromUs && (
+            <button
+              type="button"
+              className="gm-btn quiet small"
+              onClick={() => {
+                setPrivateSent(false);
+                setPrivateOpen(true);
+              }}
+              disabled={pending}
+            >
+              <MessageCircle size={14} aria-hidden="true" /> {pr.button}
+            </button>
+          )}
           <button type="button" className="gm-btn quiet small" onClick={toggleHidden} disabled={pending}>
             {c.hidden ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
             {c.hidden ? t.comments.show : t.comments.hide}
@@ -312,6 +330,27 @@ function CommentItem({
           }}
         />
       )}
+      {privateOpen && (
+        <div style={{ marginTop: 10 }}>
+          <p className="gm-hint">{c.platform === "IG" ? `${pr.hint} ${pr.igHint}` : pr.hint}</p>
+          <ReplyComposer
+            incoming={c.text}
+            kind="comment"
+            waUrl={waUrl}
+            maxLength={c.platform === "IG" ? 1000 : 2000}
+            onCancel={() => setPrivateOpen(false)}
+            onSend={async (text) => {
+              const r = await privateReplyAction(c.platform, c.id, text, accounts?.[c.platform]);
+              if (r.ok) {
+                setPrivateOpen(false);
+                setPrivateSent(true);
+              }
+              return r;
+            }}
+          />
+        </div>
+      )}
+      {privateSent && !privateOpen && <p className="gm-hint" role="status">{pr.sent}</p>}
       {error && <p className="gm-err">{error}</p>}
     </div>
   );

@@ -18,6 +18,7 @@
 
 import { getIgCred, V, type IgCred } from "./instagram";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
+import { buildPrivateReply } from "./private-reply";
 
 export interface IgResult<T = unknown> {
   ok: boolean;
@@ -110,6 +111,26 @@ export async function replyToComment(tenantId: string, commentId: string, messag
     const j = await r.json();
     if (!r.ok || !j?.id) return fail("IG comment reply", r.status, j);
     return { ok: true, data: { id: String(j.id) } };
+  });
+}
+
+/**
+ * Private reply to a comment: one message to the person who commented, within 7 days of it,
+ * text only. The owner presses the button, so this is never automatic. Meta's own error text
+ * is kept in `error` (the caller turns it into plain words).
+ */
+export async function privateReplyToComment(tenantId: string, commentId: string, text: string): Promise<IgResult<{ messageId?: string }>> {
+  const built = buildPrivateReply("IG", commentId, { text });
+  if (!built.ok) return { ok: false, error: `IG private reply refused: ${built.reason}` };
+  return withCred(tenantId, async (cred) => {
+    const r = await fetch(`${V}/${cred.igUserId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${cred.token}` },
+      body: JSON.stringify(built.body),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j?.error) return fail("IG private reply", r.status, j);
+    return { ok: true, data: { messageId: j?.message_id ? String(j.message_id) : undefined } };
   });
 }
 
