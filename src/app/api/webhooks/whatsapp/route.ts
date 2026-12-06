@@ -12,6 +12,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { after, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
+import { opsLog } from "@/lib/ops-log";
 import { pauseThread } from "@/lib/shop/pause";
 import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
@@ -67,6 +68,7 @@ async function ingest(storeId: string, ev: Extract<WaEvent, { kind: "message" }>
 export async function POST(req: Request) {
   const raw = await req.text();
   if (!signatureValid(raw, req.headers.get("x-hub-signature-256"))) {
+    await opsLog("webhook_bad_signature", "Webhook POST rejected: bad or missing signature.", { source: "whatsapp" });
     return NextResponse.json({ error: "bad signature" }, { status: 401 });
   }
   let body: unknown;

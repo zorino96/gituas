@@ -13,6 +13,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { after, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
+import { opsLog } from "@/lib/ops-log";
 import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
 import { parseEntry, type ShopEvent } from "@/lib/shop/webhook-parse";
@@ -133,6 +134,7 @@ interface IgEntry {
 export async function POST(req: Request) {
   const raw = await req.text();
   if (!signatureValid(raw, req.headers.get("x-hub-signature-256"))) {
+    await opsLog("webhook_bad_signature", "Webhook POST rejected: bad or missing signature.", { source: "meta" });
     return NextResponse.json({ error: "bad signature" }, { status: 401 });
   }
 
