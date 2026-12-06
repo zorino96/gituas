@@ -8,6 +8,7 @@ import { can } from "@/lib/newsroom/roles";
 import { currentWorkspace, requireWorkspace } from "../data";
 import { loadAiBilling } from "@/lib/billing/ai-state";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
+import { TrialNote } from "../trial-note";
 import { AiBilling } from "./ai-billing";
 import { BillingClient } from "./billing-client";
 import { storeChips } from "./chips";
@@ -57,6 +58,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   }));
   return (
     <div className="gm-stack">
+      <TrialNote tenantId={ws.id} lang={await getLang()} />
       <AiBilling
         view={{
           configured: waylConfigured(),

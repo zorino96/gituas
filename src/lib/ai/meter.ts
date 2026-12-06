@@ -12,11 +12,17 @@ import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/limits";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { creditCharge, creditOf, spendCredit } from "./credit";
+import { addTrialSpend, trialSpentMicro, TRIAL_AI_CEILING_MICRO } from "@/lib/billing/free-trial";
 import { microUsd, opusAvailable, type AiTier } from "./models";
 
 export interface Meter {
   /** The workspace (tenant) the call is for. */
   scope: string;
+  /**
+   * A call made inside the Free trial's AI replies (src/lib/billing/free-trial.ts): Haiku only, paid from the trial's own
+   * fence (TRIAL.aiCeilingUsd) and never counted against the monthly allowance or the top-up balance.
+   */
+  trial?: boolean;
 }
 
 export const TOTAL = "ai_micro";
@@ -74,6 +80,8 @@ export async function allowanceOf(meter: Meter): Promise<Allowance> {
  * the whole allowance; an optional one stops at OPTIONAL_SHARE of it.
  */
 export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential?: boolean } = {}): Promise<AiTier | null> {
+  // The Free trial's replies have their own fence and never Opus; the monthly allowance is not looked at.
+  if (meter.trial) return (await trialSpentMicro(meter.scope)) < TRIAL_AI_CEILING_MICRO ? "haiku" : null;
   const [limit, s] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope)]);
   const full = limit.aiUsd * 1e6;
   const cap = full * (opts.essential ? 1 : OPTIONAL_SHARE);
@@ -101,6 +109,10 @@ export async function recordCostUsd(meter: Meter, costUsd: number): Promise<numb
 }
 
 async function book(meter: Meter, cost: number, opus: boolean): Promise<number> {
+  if (meter.trial) {
+    await addTrialSpend(meter.scope, cost);
+    return cost;
+  }
   const month = monthKey();
   // The allowance is spent first; only what goes past it is charged to the top-up balance.
   const [limit, before] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope, month)]);

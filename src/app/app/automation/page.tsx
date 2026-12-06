@@ -7,6 +7,7 @@ import { loadBuyerProfile } from "@/lib/orders/audience";
 import { cityFees } from "@/lib/shop/compose";
 import { loadShopState } from "@/lib/shop/state";
 import { currentWorkspace, loadConnections, loadPosts, requireWorkspace } from "../data";
+import { TrialNote } from "../trial-note";
 import { AutomationClient } from "./automation-client";
 import { storeView } from "./store-view";
 import type { PostAutoView, PostView } from "./shared";
@@ -61,24 +62,27 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
   const audience = await loadBuyerProfile(ws.id);
 
   return (
-    <AutomationClient
-      key={store.id}
-      store={storeView(store)}
-      stores={await storeChoices(ws.id, state.stores, state.store.id)}
-      templates={state.templates.map((t) => ({
-        id: t.id,
-        name: t.name,
-        publicSamples: t.publicSamples,
-        thanksSamples: t.thanksSamples,
-        dmGreeting: t.dmGreeting,
-        whatsappAlways: t.whatsappAlways,
-      }))}
-      products={state.products.map((p) => ({ id: p.id, name: p.name }))}
-      postAutomations={postAutomations}
-      posts={recent}
-      postErrors={errors}
-      usage={state.usage}
-      audience={audience}
-    />
+    <>
+      <TrialNote tenantId={ws.id} lang={await getLang()} />
+      <AutomationClient
+        key={store.id}
+        store={storeView(store)}
+        stores={await storeChoices(ws.id, state.stores, state.store.id)}
+        templates={state.templates.map((t) => ({
+          id: t.id,
+          name: t.name,
+          publicSamples: t.publicSamples,
+          thanksSamples: t.thanksSamples,
+          dmGreeting: t.dmGreeting,
+          whatsappAlways: t.whatsappAlways,
+        }))}
+        products={state.products.map((p) => ({ id: p.id, name: p.name }))}
+        postAutomations={postAutomations}
+        posts={recent}
+        postErrors={errors}
+        usage={state.usage}
+        audience={audience}
+      />
+    </>
   );
 }

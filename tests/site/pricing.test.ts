@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({ db: {} }));
 
-import { AI_USD, MCP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD, usdToIqd } from "@/lib/billing/prices";
+import { TRIAL } from "@/lib/billing/trial-limits";
+import { AI_USD, MCP_USD, TOPUP_MARGIN, TOPUP_USD, usdToIqd } from "@/lib/billing/prices";
 import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
 import { SITE_LANGS } from "@/lib/site/langs";
@@ -19,9 +20,9 @@ describe("pricing rows", () => {
   it("are the AI plans, read from the billing constants", () => {
     const rows = planRows();
     expect(rows.map((r) => r.plan)).toEqual(["FREE", "BASIC", "PRO", "MAX"]);
-    expect(rows.find((r) => r.plan === "FREE")).toMatchObject({ price: 0, aiUsd: 0, starterUsd: STARTER_CREDIT_USD, accounts: 2 });
+    expect(rows.find((r) => r.plan === "FREE")).toMatchObject({ price: 0, aiUsd: 0, trialOrders: TRIAL.orders, trialReplies: TRIAL.replies, accounts: 2 });
     for (const p of ["BASIC", "PRO", "MAX"] as const) {
-      expect(rows.find((r) => r.plan === p)).toMatchObject({ price: AI_USD[p], aiUsd: AI_PLAN_LIMITS[p].aiUsd, accounts: AI_PLAN_LIMITS[p].accounts, starterUsd: 0 });
+      expect(rows.find((r) => r.plan === p)).toMatchObject({ price: AI_USD[p], aiUsd: AI_PLAN_LIMITS[p].aiUsd, accounts: AI_PLAN_LIMITS[p].accounts, trialOrders: 0, trialReplies: 0 });
     }
     expect(rows.map((r) => r.mcpUnlimited)).toEqual([false, false, true, true]);
   });
@@ -56,7 +57,8 @@ describe("copy has no typed price", () => {
       expect(text, lang).not.toMatch(/\{[A-Za-z:]+\}/);
       expect(text, lang).toContain(numberIn(lang, AI_USD.BASIC));
       expect(text, lang).toContain(numberIn(lang, MCP_USD.UNLIMITED));
-      expect(text, lang).toContain(numberIn(lang, STARTER_CREDIT_USD));
+      expect(text, lang).toContain(numberIn(lang, TRIAL.orders));
+      expect(text, lang).toContain(numberIn(lang, TRIAL.replies));
     }
     expect(fillFacts("{usd:PRO}", "en")).toBe(String(AI_USD.PRO));
     expect(fillFacts("{unknown}", "en")).toBe("{unknown}");

@@ -32,12 +32,12 @@
    {
     "h2": "Which plans read voice notes, and how are they paid?",
     "paragraphs": [
-     "The Free plan reads no voice notes; Basic, Pro and Max do. Reading a voice note is an AI feature, so it is paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance. Basic includes ${ai:BASIC} a month, Pro ${ai:PRO} and Max ${ai:MAX}; Free has a one-time starter credit of ${starter}.",
+     "The Free plan reads no voice notes; Basic, Pro and Max do. Reading a voice note is an AI feature, so it is paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance. Basic includes ${ai:BASIC} a month, Pro ${ai:PRO} and Max ${ai:MAX}; Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first).",
      "Voice-note reading shares one monthly AI allowance with the other AI features of the workspace. When the allowance is used up, AI features pause until next month, while fixed replies and rules keep answering.",
      "Accounts per platform: {cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max. A paid plan that is not renewed falls back to Free."
     ],
     "bullets": [
-     "Free, $0: no voice-note reading. It has no time limit and a one-time starter credit of ${starter}.",
+     "Free, $0: no voice-note reading. It has no time limit and a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first).",
      "Basic, ${usd:BASIC} a month: ${ai:BASIC} of AI credit a month.",
      "Pro, ${usd:PRO} a month: ${ai:PRO} of AI credit a month, and MCP Unlimited included.",
      "Max, ${usd:MAX} a month: ${ai:MAX} of AI credit a month, and MCP Unlimited included."
@@ -181,12 +181,12 @@
    {
     "h2": "کام پلان نامەی دەنگی دەخوێنێتەوە و چۆن پارەی بۆ دەدرێت؟",
     "paragraphs": [
-     "پلانی بەخۆڕایی هیچ نامەی دەنگی ناخوێنێتەوە؛ بنەڕەت، پرۆ و ماکس دەیخوێننەوە. خوێندنەوەی نامەی دەنگی تایبەتمەندیی AIیە، بۆیە لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو. بنەڕەت مانگانە {ai:BASIC} دۆلار، پرۆ {ai:PRO} و ماکس {ai:MAX} لەخۆ دەگرن؛ پلانی بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
+     "پلانی بەخۆڕایی هیچ نامەی دەنگی ناخوێنێتەوە؛ بنەڕەت، پرۆ و ماکس دەیخوێننەوە. خوێندنەوەی نامەی دەنگی تایبەتمەندیی AIیە، بۆیە لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو. بنەڕەت مانگانە {ai:BASIC} دۆلار، پرۆ {ai:PRO} و ماکس {ai:MAX} لەخۆ دەگرن؛ پلانی بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە.",
      "خوێندنەوەی نامەی دەنگی لەگەڵ تایبەتمەندییەکانی تری AIی شوێنی کار یەک بڕی مانگانەی AI بەکار دێنێت. کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو دەوەستن، و وەڵامە جێگیرەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە.",
      "ئەکاونت بۆ هەر پلاتفۆرمێک: {cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە سەر پلانی بەخۆڕایی."
     ],
     "bullets": [
-     "بەخۆڕایی، ٠ دۆلار: نامەی دەنگی ناخوێنرێتەوە. سنووری کاتی نییە و یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
+     "بەخۆڕایی، ٠ دۆلار: نامەی دەنگی ناخوێنرێتەوە. سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە.",
      "بنەڕەت، {usd:BASIC} دۆلار مانگانە: {ai:BASIC} دۆلار باڵانسی AI لە مانگێکدا.",
      "پرۆ، {usd:PRO} دۆلار مانگانە: {ai:PRO} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە.",
      "ماکس، {usd:MAX} دۆلار مانگانە: {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە."
@@ -330,12 +330,12 @@
    {
     "h2": "أي الخطط تقرأ الرسائل الصوتية وكيف تُدفع؟",
     "paragraphs": [
-     "الخطة المجانية لا تقرأ رسائل صوتية؛ أما الأساسية والاحترافية وماكس فتقرأها. قراءة الرسالة الصوتية ميزة ذكاء اصطناعي، فتُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن. تشمل الأساسية {ai:BASIC} دولار شهرياً، والاحترافية {ai:PRO}، وماكس {ai:MAX}؛ وللمجانية رصيد ابتدائي {starter} دولار مرة واحدة.",
+     "الخطة المجانية لا تقرأ رسائل صوتية؛ أما الأساسية والاحترافية وماكس فتقرأها. قراءة الرسالة الصوتية ميزة ذكاء اصطناعي، فتُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن. تشمل الأساسية {ai:BASIC} دولار شهرياً، والاحترافية {ai:PRO}، وماكس {ai:MAX}؛ وللمجانية تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق).",
      "تتشارك قراءة الرسائل الصوتية مع ميزات الذكاء الاصطناعي الأخرى في مساحة العمل حصة شهرية واحدة من الذكاء الاصطناعي. وعند استهلاك هذه الحصة تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي، بينما تواصل الردود الثابتة والقواعد الإجابة.",
      "الحسابات لكل منصة: {cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
     ],
     "bullets": [
-     "المجانية، ٠ دولار: لا قراءة للرسائل الصوتية. بلا مدة محددة ولها رصيد ابتدائي {starter} دولار مرة واحدة.",
+     "المجانية، ٠ دولار: لا قراءة للرسائل الصوتية. بلا مدة محددة ولها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق).",
      "الأساسية، {usd:BASIC} دولار شهرياً: رصيد ذكاء اصطناعي {ai:BASIC} دولار في الشهر.",
      "الاحترافية، {usd:PRO} دولار شهرياً: رصيد {ai:PRO} دولار في الشهر، مع MCP غير محدود.",
      "ماكس، {usd:MAX} دولار شهرياً: رصيد {ai:MAX} دولار في الشهر، مع MCP غير محدود."

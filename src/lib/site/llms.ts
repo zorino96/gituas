@@ -16,7 +16,7 @@ function planLines(): string[] {
   const plans = f.plans.map((r) => {
     const parts = [
       r.price === 0
-        ? `free, no time limit, with a one-time starter credit of ${usd(r.starterUsd)}`
+        ? `free, no time limit, with a free trial of the first ${numberIn("en", r.trialOrders)} orders or ${numberIn("en", r.trialReplies)} AI replies (whichever comes first)`
         : `${usd(r.price)} per month (${iqd(r.iqd)} at the current rate), including an AI credit of ${usd(r.aiUsd)} every month (${p.credit(r.units)})`,
       r.opusUsd > 0 ? `Claude Opus for up to ${usd(r.opusUsd)} of the monthly credit, the standard model for the rest` : "standard AI model",
       `up to ${r.accounts} connected accounts per platform`,

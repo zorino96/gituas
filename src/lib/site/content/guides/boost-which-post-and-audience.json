@@ -58,7 +58,7 @@
     "paragraphs": [
      "Use the daily budget in IQD that Gituas suggests. It is a suggestion, not a promise of results.",
      "No single figure suits every shop, so this guide gives none. The right amount depends on the post, the audience and what the shop can afford to spend each day.",
-     "The owner sets the amount and decides whether to run the ad at all. Boost analyses are AI features, paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance. When the credit is used up they pause until next month or until you top up, while fixed replies and rules keep answering. The Free plan costs $0, has no time limit and includes a one-time starter credit of ${starter}."
+     "The owner sets the amount and decides whether to run the ad at all. Boost analyses are AI features, paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance. When the credit is used up they pause until next month or until you top up, while fixed replies and rules keep answering. The Free plan costs $0, has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first)."
     ]
    },
    {
@@ -99,7 +99,7 @@
    },
    {
     "q": "Can a shop on the Free plan use Boost advice?",
-    "a": "Yes. The Free plan costs $0 and includes a one-time starter credit of ${starter}, which pays for Boost analyses."
+    "a": "A little. The Free plan costs $0 and Boost analyses on it use its small monthly AI allowance; a plan or a top-up pays for more. The free trial of the first {trialOrders} orders or {trialReplies} AI replies is for AI replies, not for Boost."
    },
    {
     "q": "What daily budget does Gituas recommend?",
@@ -187,7 +187,7 @@
     "paragraphs": [
      "ئەو بودجە ڕۆژانەیە بەکار بێنە کە گیتواس بە دینار پێشنیاری دەکات. ئەمە پێشنیارە، نەک بەڵێنی ئەنجام.",
      "یەک ژمارە بۆ هەموو دوکانێک ناگونجێت، بۆیە ئەم ڕێبەرە هیچ ژمارەیەک نادات. بڕی دروست بەندە بە پۆستەکە و بینەرەکە و ئەوەی دوکانەکە هەر ڕۆژێک دەتوانێت خەرجی بکات.",
-     "خاوەن دوکان بڕەکە دیاری دەکات و خۆی بڕیار دەدات ڕیکلامەکە بەڕێوە ببات یان نا. شیکاریی بووست تایبەتمەندیی AIیە و لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو. کاتێک باڵانسەکە تەواو دەبێت، ئەو کارانە تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و ڕێساکان هەر وەڵام دەدەنەوە. پلانی بەخۆڕایی ٠ دۆلارە، سنووری کاتی نییە، و یەک جار {starter} دۆلار باڵانسی دەستپێکی تێدایە."
+     "خاوەن دوکان بڕەکە دیاری دەکات و خۆی بڕیار دەدات ڕیکلامەکە بەڕێوە ببات یان نا. شیکاریی بووست تایبەتمەندیی AIیە و لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو. کاتێک باڵانسەکە تەواو دەبێت، ئەو کارانە تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و ڕێساکان هەر وەڵام دەدەنەوە. پلانی بەخۆڕایی ٠ دۆلارە، سنووری کاتی نییە، و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە."
     ]
    },
    {
@@ -228,7 +228,7 @@
    },
    {
     "q": "ئایا دوکانێک لەسەر پلانی بەخۆڕایی دەتوانێت پێشنیاری بووست بەکار بێنێت؟",
-    "a": "بەڵێ. پلانی بەخۆڕایی ٠ دۆلارە و یەک جار {starter} دۆلار باڵانسی دەستپێکی تێدایە، کە بۆ شیکاریی بووست بەکار دێت."
+    "a": "کەمێک. پلانی بەخۆڕایی ٠ دۆلارە و شیکاریی بووست لەسەری لە باڵانسی بچووکی مانگانەی AI بەکار دێت؛ پلان یان زیادکردنی باڵانس زیاتری دابین دەکات. تاقیکردنەوەی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI بۆ وەڵامەکانە، نەک بۆ بووست."
    },
    {
     "q": "گیتواس چ بودجەیەکی ڕۆژانە پێشنیار دەکات؟",
@@ -316,7 +316,7 @@
     "paragraphs": [
      "استخدم الميزانية اليومية بالدينار التي يقترحها Gituas. هي اقتراح وليست وعداً بنتائج.",
      "لا يناسب رقم واحد كل المتاجر، لذلك لا يذكر هذا الدليل رقماً. يعتمد المبلغ المناسب على المنشور والجمهور وما يستطيع المتجر إنفاقه كل يوم.",
-     "صاحب المتجر هو من يحدد المبلغ ويقرر ما إذا كان سيشغّل الإعلان أصلاً. وتحليلات الترويج ميزة ذكاء اصطناعي تُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن. وعند نفاده تتوقف حتى الشهر القادم أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة. الخطة المجانية تكلفتها ٠ دولار، بلا مدة محددة، وفيها رصيد ابتدائي {starter} دولار مرة واحدة."
+     "صاحب المتجر هو من يحدد المبلغ ويقرر ما إذا كان سيشغّل الإعلان أصلاً. وتحليلات الترويج ميزة ذكاء اصطناعي تُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن. وعند نفاده تتوقف حتى الشهر القادم أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة. الخطة المجانية تكلفتها ٠ دولار، بلا مدة محددة، وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق)."
     ]
    },
    {
@@ -357,7 +357,7 @@
    },
    {
     "q": "هل يمكن لمتجر في الخطة المجانية استخدام اقتراحات الترويج؟",
-    "a": "نعم. الخطة المجانية تكلفتها ٠ دولار وفيها رصيد ابتدائي {starter} دولار مرة واحدة يغطي تحليلات الترويج."
+    "a": "قليلاً. الخطة المجانية تكلفتها ٠ دولار، وتحليلات الترويج عليها تستخدم رصيدها الشهري الصغير من الذكاء الاصطناعي؛ وتغطي الخطة أو شحن الرصيد المزيد. أما التجربة المجانية لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي فهي للردود وليست للترويج."
    },
    {
     "q": "ما الميزانية اليومية التي يوصي بها Gituas؟",

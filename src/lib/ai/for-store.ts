@@ -22,3 +22,8 @@ export function aiFor(owner: { tenantId: string }, opts: { opus?: boolean } = {}
 export async function aiForTenant(tenantId: string, opts: { opus?: boolean } = {}): Promise<AiOptions> {
   return aiFor({ tenantId }, opts);
 }
+
+/** Options for an AI reply given inside the workspace's Free trial: Haiku, counted against the trial's own fence (see Meter.trial). */
+export function trialAiFor(owner: { tenantId: string }): AiOptions {
+  return { tier: "haiku", meter: { scope: owner.tenantId, trial: true } };
+}

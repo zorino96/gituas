@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { claimLaunchPromo } from "@/lib/billing/promo";
+import { claimTrial } from "@/lib/billing/free-trial";
 import { dict, getLang } from "@/lib/i18n";
 import { waMediaCopy, waMediaError } from "@/lib/i18n/wa-media";
 import { waTemplateCopy, waTemplateError } from "@/lib/i18n/wa-template";
@@ -97,6 +98,8 @@ async function attachNumber(
   const store = existing ?? (await db.store.create({ data: { tenantId: ws.id, name: n.info.name || ws.name, ...(unlimited ? { plan: "UNLIMITED" as const } : {}) }, select: { id: true } }));
   // A brand-new shop may get the launch offer (the first three new shops: Pro free for a week).
   if (!existing && !unlimited) await claimLaunchPromo(ws.id, store.id);
+  // ML-4: the number goes into the ledger for good, and a new workspace whose accounts nobody claimed before starts its Free trial.
+  await claimTrial(ws.id, [{ platform: "WA_NUMBER", externalId: n.phoneNumberId }]);
   await db.store.update({
     where: { id: store.id },
     data: { waPhoneNumberId: n.phoneNumberId, waBusinessId: n.wabaId, waDisplayPhone: n.info.display, waPinEncrypted: n.pin ? vaultEncrypt(n.pin) : null },

@@ -7,6 +7,7 @@
 import { DAILY_ANALYSES } from "@/lib/boost/cache";
 import { OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { AI_USD, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
+import { TRIAL } from "@/lib/billing/trial-limits";
 import { iqdFor, unitsFor } from "@/lib/billing/units";
 import { FREE_MCP_ACTIONS_PER_MONTH } from "@/lib/mcp/limits";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
@@ -42,7 +43,7 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
     const l = AI_PLAN_LIMITS[plan];
     const price = AI_USD[plan];
     const parts = [
-      price ? `${usd(price)} per workspace per month` : `free, with a one-time starter credit of ${usd(STARTER_CREDIT_USD)} of AI`,
+      price ? `${usd(price)} per workspace per month` : `free; a new workspace gets a free trial of the first ${TRIAL.orders} orders or ${TRIAL.replies} AI replies (whichever comes first), and workspaces from before the trial keep their one-time ${usd(STARTER_CREDIT_USD)} starter credit`,
       price ? `charged in dinar: ${dinar(iqdFor(price))} at the current rate (say the dinar price first, the dollar price beside it)` : "",
       price ? `a monthly AI allowance shared by every AI feature, worth ${units(l.aiUsd)} a month` : "no monthly AI allowance",
       `up to ${l.accounts} connected accounts per platform`,

@@ -2,7 +2,8 @@
 // bills and limits on, so the page, the structured data and llms.txt cannot drift. Store plans (Merchant, Pro,
 // Max per store) are never listed here: they are only renewed, by the workspaces that already hold one.
 
-import { AI_USD, MCP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD, usdIqdRate } from "@/lib/billing/prices";
+import { AI_USD, MCP_USD, TOPUP_MARGIN, TOPUP_USD, usdIqdRate } from "@/lib/billing/prices";
+import { TRIAL } from "@/lib/billing/trial-limits";
 import { iqdFor, unitsFor, type Units } from "@/lib/billing/units";
 import { FREE_MCP_ACTIONS_PER_MONTH } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
@@ -17,8 +18,10 @@ export interface PlanRow {
   aiUsd: number;
   /** What that credit buys, rounded down: smart replies OR videos (alternatives, one budget). */
   units: Units;
-  /** One-time starter credit in US dollars (Free only, 0 on paid plans). */
-  starterUsd: number;
+  /** The Free trial (ML-4): the first this many orders ... (Free only, 0 on paid plans). */
+  trialOrders: number;
+  /** ... or this many AI replies, whichever comes first (Free only, 0 on paid plans). */
+  trialReplies: number;
   /** The part of the monthly credit that may go to Claude Opus; 0 while Opus is switched off. */
   opusUsd: number;
   /** Accounts per platform. */
@@ -65,7 +68,8 @@ export function planRows(rate: number = usdIqdRate()): PlanRow[] {
       iqd: price > 0 ? iqdFor(price, rate) : 0,
       aiUsd: l.aiUsd,
       units: unitsFor(l.aiUsd),
-      starterUsd: plan === "FREE" ? STARTER_CREDIT_USD : 0,
+      trialOrders: plan === "FREE" ? TRIAL.orders : 0,
+      trialReplies: plan === "FREE" ? TRIAL.replies : 0,
       opusUsd: aiPlanOpusUsd(plan),
       accounts: l.accounts,
       mcpUnlimited: l.mcpUnlimited,
@@ -126,12 +130,13 @@ export function moneyParts(lang: "en" | "ku" | "ar", usd: number, rate: number):
  * Fills the {tokens} of the reviewed copy (landing.json) with the numbers above, in the page's language, so
  * no price is typed into a sentence. A token is a number only: the currency word stays in the sentence.
  * {usd:BASIC|PRO|MAX|MCP} price in dollars, {iqd:BASIC|PRO|MAX|MCP} the same in dinar at the server's rate, {ai:BASIC|PRO|MAX} monthly AI credit in dollars,
- * {replies:BASIC|PRO|MAX} / {videos:BASIC|PRO|MAX} what that credit buys (alternatives, rounded down), {starter}, {mcpFree}, {cap:FREE|BASIC|PRO|MAX}, {margin}, {topup:MIN|MAX} (dollars), {topupIqd:MIN|MAX} (dinar).
+ * {replies:BASIC|PRO|MAX} / {videos:BASIC|PRO|MAX} what that credit buys (alternatives, rounded down), {trialOrders} / {trialReplies} (the Free trial), {mcpFree}, {cap:FREE|BASIC|PRO|MAX}, {margin}, {topup:MIN|MAX} (dollars), {topupIqd:MIN|MAX} (dinar).
  */
 export function fillFacts(text: string, lang: "en" | "ku" | "ar", f: PricingFacts = pricingFacts()): string {
   const plan = (p: string) => f.plans.find((r) => r.plan === p);
   const values: Record<string, number | undefined> = {
-    starter: plan("FREE")?.starterUsd,
+    trialOrders: plan("FREE")?.trialOrders,
+    trialReplies: plan("FREE")?.trialReplies,
     mcpFree: f.mcp.find((r) => r.plan === "FREE")?.writesPerMonth ?? undefined,
     margin: f.marginPct,
     "usd:MCP": f.mcp.find((r) => r.plan === "UNLIMITED")?.price,

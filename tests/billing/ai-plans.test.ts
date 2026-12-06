@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { aiPlanCostShare, ASSUMPTIONS, freeAiWorstCaseUsd, topupMarginPerUsd } from "@/lib/billing/economics";
+import { aiPlanCostShare, ASSUMPTIONS, freeAiWorstCaseUsd, topupMarginPerUsd, trialAiWorstCaseUsd } from "@/lib/billing/economics";
+import { TRIAL } from "@/lib/billing/trial-limits";
+import { costPerReply } from "@/lib/billing/units";
 import { AI_USD, STARTER_CREDIT_USD, TOPUP_USD, MCP_USD, usdToIqd } from "@/lib/billing/prices";
 import { accountCap } from "@/lib/oauth/account-limit";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, SHOP_LIMITS, STORE_PLANS, tenantLimits, type StorePlan } from "@/lib/shop/plans";
@@ -77,9 +79,18 @@ describe("economics of the AI plans", () => {
     }
   });
 
-  it("costs a free workspace no more than the starter credit, once", () => {
-    expect(freeAiWorstCaseUsd()).toBe(STARTER_CREDIT_USD);
-    expect(freeAiWorstCaseUsd()).toBeLessThanOrEqual(ASSUMPTIONS.maxFreeUsd + 0.05);
+  // ML-4: a new Free workspace has the result-based trial (first 15 orders or 300 AI replies) instead of the starter credit.
+  // The worst case is deliberately larger than the old $0.25 at these pessimistic list prices (the real Haiku 5.5 price is about
+  // a tenth), so the fence is checked against its own one-time limit, and the old starter stays what an existing workspace costs.
+  it("costs a free workspace no more than the trial's one-time fence (a new one) or the starter credit (an existing one)", () => {
+    expect(trialAiWorstCaseUsd()).toBe(TRIAL.aiCeilingUsd);
+    expect(freeAiWorstCaseUsd()).toBe(Math.max(TRIAL.aiCeilingUsd, STARTER_CREDIT_USD));
+    expect(freeAiWorstCaseUsd()).toBeLessThanOrEqual(ASSUMPTIONS.maxTrialUsd);
+    expect(STARTER_CREDIT_USD).toBeLessThanOrEqual(ASSUMPTIONS.maxFreeUsd + 0.05);
+  });
+
+  it("keeps the trial's 300 replies inside its fence at the assumed price (a price rise must trip this)", () => {
+    expect(TRIAL.replies * costPerReply()).toBeLessThanOrEqual(TRIAL.aiCeilingUsd);
   });
 
   it("earns on every top-up dollar spent (cost +30 % after the payment fee)", () => {

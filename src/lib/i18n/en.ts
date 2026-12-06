@@ -1559,7 +1559,7 @@ export const en: Dict = {
   aiPlan: {
     title: "AI plan and balance",
     sub: "AI for your accounts: a monthly allowance for your plan, then your top-up balance.",
-    free: "This plan is free. It includes a one-time starter credit.",
+    free: "This plan is free. AI replies start with a free trial (workspaces from before it keep their one-time starter credit).",
     allowance: (usd: string) => `${usd} of AI credit a month`,
     creditsLeft: (usd: string) => `${usd} credit left`,
     topUp: "Top up",

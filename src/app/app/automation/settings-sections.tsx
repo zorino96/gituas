@@ -195,7 +195,7 @@ export function SmartRepliesSection({ settings, save, usage }: { settings: Store
           </button>
           <SaveMessage message={message} />
         </div>
-        <p className="gm-hint">{a.smartUsage(usage.smartUsed, usage.smartLimit)}</p>
+        {!usage.smartTrial && <p className="gm-hint">{a.smartUsage(usage.smartUsed, usage.smartLimit)}</p>}
       </div>
     </>
   );

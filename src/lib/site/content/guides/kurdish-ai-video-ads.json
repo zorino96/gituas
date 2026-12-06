@@ -58,7 +58,7 @@
      "Plans are priced in US dollars. You pay through Wayl with FIB, ZainCash, QiCard, FastPay or card. A paid plan that is not renewed falls back to Free. The plans:"
     ],
     "bullets": [
-     "Free, $0: no AI video ads. It has no time limit and a one-time starter credit of ${starter}.",
+     "Free, $0: no AI video ads. It has no time limit and a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first).",
      "Basic, ${usd:BASIC} a month: ${ai:BASIC} of AI credit a month.",
      "Pro, ${usd:PRO} a month: ${ai:PRO} of AI credit a month, and MCP Unlimited included.",
      "Max, ${usd:MAX} a month: ${ai:MAX} of AI credit a month, and MCP Unlimited included. Claude Opus, the strongest AI model, writes the video scripts within a part of the credit, and the fast model after that."
@@ -208,7 +208,7 @@
      "نرخی پلانەکان بە دۆلاری ئەمریکییە. پارە لە ڕێگەی Wayl دەدەیت بە FIB، ZainCash، QiCard، FastPay یان کارت. پلانێکی پارەدار کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ پلانی بەخۆڕایی. پلانەکان:"
     ],
     "bullets": [
-     "بەخۆڕایی، ٠ دۆلار: ڤیدیۆی ڕیکلامی AI نییە. سنووری کاتی نییە و یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە.",
+     "بەخۆڕایی، ٠ دۆلار: ڤیدیۆی ڕیکلامی AI نییە. سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە.",
      "بنەڕەت، {usd:BASIC} دۆلار مانگانە: {ai:BASIC} دۆلار باڵانسی AI لە مانگێکدا.",
      "پرۆ، {usd:PRO} دۆلار مانگانە: {ai:PRO} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە.",
      "ماکس، {usd:MAX} دۆلار مانگانە: {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە. Claude Opus، بەهێزترین مۆدێلی زیرەکی دەستکرد، سکریپتی ڤیدیۆکان دەنووسێت لە چوارچێوەی بەشێک لە باڵانسەکەدا، دواتر مۆدێلە خێراکە جێگەی دەگرێتەوە."
@@ -358,7 +358,7 @@
      "أسعار الخطط بالدولار الأمريكي. تدفع عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة. الخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية. الخطط:"
     ],
     "bullets": [
-     "المجانية، ٠ دولار: لا إعلانات فيديو بالذكاء الاصطناعي. بلا مدة محددة ولها رصيد ابتدائي {starter} دولار مرة واحدة.",
+     "المجانية، ٠ دولار: لا إعلانات فيديو بالذكاء الاصطناعي. بلا مدة محددة ولها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق).",
      "الأساسية، {usd:BASIC} دولار شهرياً: رصيد ذكاء اصطناعي {ai:BASIC} دولار في الشهر.",
      "الاحترافية، {usd:PRO} دولار شهرياً: رصيد {ai:PRO} دولار في الشهر، مع MCP غير محدود.",
      "ماكس، {usd:MAX} دولار شهرياً: رصيد {ai:MAX} دولار في الشهر، مع MCP غير محدود. يكتب Claude Opus، أقوى نموذج ذكاء اصطناعي، نصوص الفيديو ضمن جزء من الرصيد، ثم يتولى النموذج السريع ذلك."

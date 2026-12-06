@@ -10,7 +10,7 @@
    "A «نرخی چەندە؟» comment gets a public reply plus a private price message, usually within about half a minute.",
    "Replies use the product linked to the post; every number in a reply is checked against your product data and instructions.",
    "Complaints, haggling, abuse and unclear messages go to the owner.",
-   "Free plan: $0, no time limit, newest 3 posts, up to 100 automatic replies a day, and a one-time starter credit of ${starter} for AI-written replies."
+   "Free plan: $0, no time limit, newest 3 posts, up to 100 automatic replies a day, and a free trial of the first {trialOrders} orders or {trialReplies} AI-written replies (whichever comes first)."
   ],
   "sections": [
    {
@@ -92,7 +92,7 @@
    {
     "h2": "What does the Free plan cover?",
     "paragraphs": [
-     "The Free plan costs $0, has no time limit and includes a one-time starter credit of ${starter}. It covers automatic replies, the answers Gituas sends by itself from your product data, templates and rules: on the newest 3 posts, up to 100 a day, with no AI credit used. AI-written replies, the ones the AI composes in your own words, are paid from the credit.",
+     "The Free plan costs $0, has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first). It covers automatic replies, the answers Gituas sends by itself from your product data, templates and rules: on the newest 3 posts, up to 100 a day, with no AI credit used. AI-written replies, the ones the AI composes in your own words, are paid from the credit.",
      "The Free plan does not include AI video ads, AI pictures or voice-note reading; the paid plans (Basic, Pro and Max) do. These are AI features, paid from the credit; when it is used up they pause until next month or until you top up, while fixed replies and rules keep answering.",
      "Basic costs ${usd:BASIC} a month with ${ai:BASIC} of AI credit, Pro ${usd:PRO} with ${ai:PRO} and Max ${usd:MAX} with ${ai:MAX}. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. A paid plan that is not renewed falls back to Free. Plans are priced in US dollars; you pay through Wayl with FIB, ZainCash, QiCard, FastPay or card."
     ]
@@ -145,7 +145,7 @@
    "بۆ کۆمێنتی «نرخی چەندە؟»، بە زۆری لە ماوەی نیو خولەکێکدا وەڵامێکی گشتی دەنووسرێت و نرخیش بە نامەی تایبەت دەنێردرێت.",
    "وەڵامەکان ئەو بەرهەمە بەکار دەهێنن کە بە پۆستەکەوە بەستراوە؛ هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاریی بەرهەم و ڕێنماییەکانتدا دەپشکنرێت.",
    "سکاڵا، چەنەبازی لەسەر نرخ، جنێو و نامە ناڕوونەکان دەدرێنە دەست خاوەنەکە.",
-   "پلانی بەخۆڕایی: ٠ دۆلار، بێ سنووری کات، نوێترین ٣ پۆست، تا ١٠٠ وەڵامی خۆکار لە ڕۆژێکدا، و یەک جار {starter} دۆلار باڵانس بۆ وەڵامی بە AI نووسراو."
+   "پلانی بەخۆڕایی: ٠ دۆلار، بێ سنووری کات، نوێترین ٣ پۆست، تا ١٠٠ وەڵامی خۆکار لە ڕۆژێکدا، و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت)."
   ],
   "sections": [
    {
@@ -227,7 +227,7 @@
    {
     "h2": "پلانی بەخۆڕایی چی دەگرێتەوە؟",
     "paragraphs": [
-     "پلانی بەخۆڕایی ٠ دۆلارە، سنووری کاتی نییە، و یەک جار {starter} دۆلار باڵانسی دەستپێکی تێدایە. وەڵامی خۆکار دەگرێتەوە، واتە ئەو وەڵامانەی گیتواس خۆی لە زانیاریی بەرهەم، قاڵب و یاساکانی تۆوە دەینێرێت: بۆ نوێترین ٣ پۆست، تا ١٠٠ وەڵام لە ڕۆژێکدا، بێ ئەوەی باڵانسی AI بەکار بێت. وەڵامی بە AI نووسراو، واتە ئەوەی AI بە وشەکانی خۆت دەینووسێت، لە باڵانس دەدرێت.",
+     "پلانی بەخۆڕایی ٠ دۆلارە، سنووری کاتی نییە، و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە. وەڵامی خۆکار دەگرێتەوە، واتە ئەو وەڵامانەی گیتواس خۆی لە زانیاریی بەرهەم، قاڵب و یاساکانی تۆوە دەینێرێت: بۆ نوێترین ٣ پۆست، تا ١٠٠ وەڵام لە ڕۆژێکدا، بێ ئەوەی باڵانسی AI بەکار بێت. وەڵامی بە AI نووسراو، واتە ئەوەی AI بە وشەکانی خۆت دەینووسێت، لە باڵانس دەدرێت.",
      "پلانی بەخۆڕایی ڤیدیۆی ڕیکلامی AI، وێنەی AI و خوێندنەوەی نامەی دەنگی تێدا نییە؛ پلانە پارەدارەکان (بنەڕەت، پرۆ و ماکس) تێیدان. ئەمانە تایبەتمەندیی AIن و لە باڵانس دەدرێن؛ کاتێک تەواو دەبێت تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، و وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن لە وەڵامدانەوە.",
      "بنەڕەت مانگانە {usd:BASIC} دۆلارە و {ai:BASIC} دۆلار باڵانسی AI لەخۆ دەگرێت، پرۆ {usd:PRO} دۆلار لەگەڵ {ai:PRO} و ماکس {usd:MAX} دۆلار لەگەڵ {ai:MAX}. پاکێجی زیادکردنی باڵانس، لە {topup:MIN} بۆ {topup:MAX} دۆلار، کۆتایی نایەت. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە بۆ پلانی بەخۆڕایی. نرخی پلانەکان بە دۆلاری ئەمریکییە؛ لە ڕێگەی Wayl پارە دەدەیت، بە FIB، ZainCash، QiCard، FastPay یان کارت."
     ]
@@ -280,7 +280,7 @@
    "تعليق «بكم؟» يحصل على رد علني ورسالة خاصة بالسعر عادةً خلال نحو نصف دقيقة.",
    "الردود تعتمد على المنتج المربوط بالمنشور؛ ويُفحص كل رقم في الرد مقابل بيانات منتجاتك وتعليماتك.",
    "الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحوَّل إلى صاحب المتجر.",
-   "الخطة المجانية: ٠ دولار، بلا مدة محددة، أحدث ٣ منشورات، وحتى ١٠٠ رد تلقائي في اليوم، مع رصيد ابتدائي {starter} دولار مرة واحدة للردود المكتوبة بالذكاء الاصطناعي."
+   "الخطة المجانية: ٠ دولار، بلا مدة محددة، أحدث ٣ منشورات، وحتى ١٠٠ رد تلقائي في اليوم، مع تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق) للردود المكتوبة بالذكاء الاصطناعي."
   ],
   "sections": [
    {
@@ -362,7 +362,7 @@
    {
     "h2": "ماذا تشمل الخطة المجانية؟",
     "paragraphs": [
-     "تكلّف الخطة المجانية ٠ دولار، وليس لها حد زمني، وفيها رصيد ابتدائي {starter} دولار مرة واحدة. تشمل ردوداً تلقائية، وهي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجك وقوالبك وقواعدك: على أحدث ٣ منشورات وحتى ١٠٠ رد في اليوم، دون استهلاك رصيد الذكاء الاصطناعي. أما الردود التي يكتبها الذكاء الاصطناعي بكلماتك فتُدفع من الرصيد.",
+     "تكلّف الخطة المجانية ٠ دولار، وليس لها حد زمني، وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق). تشمل ردوداً تلقائية، وهي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجك وقوالبك وقواعدك: على أحدث ٣ منشورات وحتى ١٠٠ رد في اليوم، دون استهلاك رصيد الذكاء الاصطناعي. أما الردود التي يكتبها الذكاء الاصطناعي بكلماتك فتُدفع من الرصيد.",
      "لا تشمل الخطة المجانية إعلانات فيديو بالذكاء الاصطناعي ولا صوراً ولا قراءة الرسائل الصوتية؛ وتشملها الخطط المدفوعة (الأساسية والاحترافية وماكس). وهي ميزات ذكاء اصطناعي تُدفع من الرصيد، وعند نفاده تتوقف حتى الشهر التالي أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة.",
      "الأساسية {usd:BASIC} دولار شهرياً وفيها رصيد ذكاء اصطناعي {ai:BASIC} دولار، والاحترافية {usd:PRO} دولار برصيد {ai:PRO}، وماكس {usd:MAX} دولار برصيد {ai:MAX}. باقات الشحن من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. أسعار الخطط بالدولار الأمريكي، وتدفع عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة."
     ]

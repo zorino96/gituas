@@ -1,7 +1,8 @@
 // The database side of smart replies: what the assistant is told about the shop, the plan's monthly
 // allowance, and the chat so far. The writing and the checking are in ./smart.ts.
 
-import { aiFor } from "@/lib/ai/for-store";
+import { aiFor, trialAiFor } from "@/lib/ai/for-store";
+import { releaseTrialReply, reserveTrialReply } from "@/lib/billing/free-trial";
 import { db } from "@/lib/db";
 import { cityLabel } from "@/lib/orders/cities";
 import { COPY, cityTerms, cityTimes, deliveryLine, termCities, type CardProduct, type CardStore } from "./compose";
@@ -9,6 +10,7 @@ import { formatMoney, type Lang } from "./money";
 import { capsOfStore } from "./tenant-plans";
 import { countSmart, smartUsed } from "./quota";
 import { loadProfile, profileLines } from "./profile";
+import { smartGate } from "./smart-gate";
 import { smartReply, type SmartFacts, type SmartKind, type SmartOutput, type SmartProduct } from "./smart";
 
 const DAY = 86_400_000;
@@ -115,12 +117,20 @@ async function history(storeId: string, senderId: string, exceptId: string | und
 
 /**
  * One smart reply for this situation, or null: smart replies are off, the month's allowance is used,
- * or the model failed the guard. The caller then falls back to the fixed templates.
+ * the Free trial is over (ML-4: see ./smart-gate.ts), or the model failed the guard. The caller then falls back to the fixed templates.
  */
 export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
   const { store } = ctx;
   if (!store.aiReplies) return null;
-  if ((await smartUsed(store.id)) >= (await capsOfStore(store)).smartPerMonth) return null;
+  // If the gate cannot be read the old rules stand: a fault in the trial must never silence a shop.
+  const gate = await smartGate(store).catch(() => ({ kind: "old" as const }));
+  if (gate.kind === "blocked") return null;
+  // The monthly count belongs to the old rules; a top-up balance (credit) pays per call instead, and the trial has its own count.
+  if (gate.kind === "old" && (await smartUsed(store.id)) >= (await capsOfStore(store)).smartPerMonth) return null;
+  // The trial's reply is taken before the call, so two at once can never go past the last one; it is given back when nothing is sent.
+  const trial = gate.kind === "trial";
+  if (trial && !(await reserveTrialReply(store.tenantId))) return null;
+  let sent = false;
   try {
     const kit = await db.brandKit.findUnique({ where: { tenantId: store.tenantId }, select: { tagline: true, deliveryNote: true } });
     // What the owner told Gituas about the work, once they have finished the interview (the lines are empty before). A public
@@ -137,11 +147,17 @@ export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
       profile: profileLines(biz, { lang: ctx.lang, audience: "buyer" }),
     };
     const turns = ctx.kind === "dm_followup" && ctx.senderId ? await history(store.id, ctx.senderId, ctx.messageId) : [];
-    // Opus when the store's plan includes it: the reply is what the buyer reads.
-    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, viaVoice: ctx.viaVoice, ai: aiFor(store, { opus: true }) });
-    if (out) await countSmart(store.id);
+    // Inside the trial: Haiku, paid from the trial's own fence. Otherwise Opus when the store's plan includes it.
+    const ai = trial ? trialAiFor(store) : aiFor(store, { opus: true });
+    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, viaVoice: ctx.viaVoice, ai });
+    if (out) {
+      sent = true;
+      await countSmart(store.id);
+    }
     return out;
   } catch {
     return null;
+  } finally {
+    if (trial && !sent) await releaseTrialReply(store.tenantId);
   }
 }

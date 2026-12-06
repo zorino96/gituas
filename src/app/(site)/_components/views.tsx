@@ -56,7 +56,7 @@ export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: Pri
           <p className="site-plan-price">
             {p.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} facts={facts} usd={p.price} />}
           </p>
-          <p className="site-plan-per">{p.price === 0 ? c.rows.starterOnce(c.usd(p.starterUsd)) : c.perMonth}</p>
+          <p className="site-plan-per">{p.price === 0 ? c.rows.trial(numberIn(lang, p.trialOrders), numberIn(lang, p.trialReplies)) : c.perMonth}</p>
           <p className="site-plan-blurb">{c.plans[p.plan].blurb(p)}</p>
         </article>
       ))}
@@ -286,7 +286,7 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
   const money = (n: number) => c.money(facts, n);
   const rows: { label: string; cells: string[] }[] = [
     { label: r.price, cells: plans.map((p) => (p.price === 0 ? c.free : money(p.price))) },
-    { label: r.ai, cells: plans.map((p) => (p.price === 0 ? r.starterOnce(usd(p.starterUsd)) : r.perMonthCredit(c.credit(p.units)))) },
+    { label: r.ai, cells: plans.map((p) => (p.price === 0 ? r.trial(numberIn(lang, p.trialOrders), numberIn(lang, p.trialReplies)) : r.perMonthCredit(c.credit(p.units)))) },
     { label: r.model, cells: plans.map((p) => (p.opusUsd > 0 ? r.opus(usd(p.opusUsd)) : r.fast)) },
     { label: r.accounts, cells: plans.map((p) => numberIn(lang, p.accounts)) },
     { label: r.mcp, cells: plans.map((p) => (p.mcpUnlimited ? r.mcpUnlimited : r.mcpFree(facts.mcp[0].writesPerMonth ?? 0))) },

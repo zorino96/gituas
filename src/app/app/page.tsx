@@ -17,6 +17,7 @@ import { opensOnChat } from "./face";
 import { RememberFace } from "./remember-face";
 import { TodayBadCod } from "./today-bad-cod";
 import { TodayCoach } from "./today-coach";
+import { TrialNote } from "./trial-note";
 
 export const maxDuration = 60;
 
@@ -67,6 +68,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <p className="gm-note" style={{ marginBottom: 14 }}>
           {t.home.promo(promo.toLocaleDateString(lang === "en" ? "en-GB" : "ar-IQ", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Baghdad" }))}
         </p>
+      )}
+
+      {/* ML-4: the Free trial of a new shop (progress, or what still works once it is over). */}
+      {ws.kind === "MERCHANT" && can(ws.role, "configure") && (
+        <Suspense fallback={null}>
+          <TrialNote tenantId={ws.id} lang={lang} />
+        </Suspense>
       )}
 
       {needsSetup && (

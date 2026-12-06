@@ -48,7 +48,7 @@
     ],
     "bullets": [
      "Automatic replies: fixed answers from your data, templates and rules. Free covers the newest 3 posts, up to 100 a day; they use no AI credit.",
-     "AI-written replies are paid from the credit: Free has a one-time starter credit of ${starter}; Basic includes ${ai:BASIC} a month, Pro ${ai:PRO} and Max ${ai:MAX}.",
+     "AI-written replies are paid from the credit: Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first); Basic includes ${ai:BASIC} a month, Pro ${ai:PRO} and Max ${ai:MAX}.",
      "Plans: Basic ${usd:BASIC} a month, Pro ${usd:PRO}, Max ${usd:MAX}. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire."
     ]
    },
@@ -86,7 +86,7 @@
     "h2": "What is Gituas?",
     "paragraphs": [
      "Gituas (Kurdish: گیتواس) is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
-     "The Free plan has no time limit and includes a one-time starter credit of ${starter}. More at https://gituas.com."
+     "The Free plan has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first). More at https://gituas.com."
     ]
    }
   ],
@@ -165,7 +165,7 @@
     ],
     "bullets": [
      "وەڵامی خۆکار: وەڵامی جێگیر لە زانیاری، قاڵب و یاساکانتەوە. بەخۆڕایی نوێترین ٣ پۆست و تا ١٠٠ لە ڕۆژێکدا؛ باڵانسی AI بەکار ناهێنن.",
-     "وەڵامی بە AI نووسراو لە باڵانس دەدرێن: بەخۆڕایی یەک جار {starter} دۆلار باڵانسی دەستپێکی هەیە؛ بنەڕەت مانگانە {ai:BASIC} دۆلار، پرۆ {ai:PRO} و ماکس {ai:MAX} لەخۆ دەگرن.",
+     "وەڵامی بە AI نووسراو لە باڵانس دەدرێن: بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە؛ بنەڕەت مانگانە {ai:BASIC} دۆلار، پرۆ {ai:PRO} و ماکس {ai:MAX} لەخۆ دەگرن.",
      "پلانەکان: بنەڕەت مانگانە {usd:BASIC} دۆلار، پرۆ {usd:PRO} و ماکس {usd:MAX}. پاکێجی زیادکردنی باڵانس، لە {topup:MIN} بۆ {topup:MAX} دۆلار، کۆتایی نایەت."
     ]
    },
@@ -203,7 +203,7 @@
     "h2": "گیتواس چییە؟",
     "paragraphs": [
      "گیتواس (Gituas) بریتییە لە یاریدەدەرێکی AI بۆ ئەو دوکان و کاروبارانەی کە لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی دەداتەوە، داواکاری کۆدەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات.",
-     "پلانی بەخۆڕایی سنووری کاتی نییە و یەک جار {starter} دۆلار باڵانسی دەستپێکی تێدایە. زانیاری زیاتر لە https://gituas.com."
+     "پلانی بەخۆڕایی سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە. زانیاری زیاتر لە https://gituas.com."
     ]
    }
   ],
@@ -282,7 +282,7 @@
     ],
     "bullets": [
      "الردود التلقائية: إجابات ثابتة من بياناتك وقوالبك وقواعدك. تغطي المجانية أحدث ٣ منشورات وحتى ١٠٠ في اليوم؛ ولا تستهلك رصيد الذكاء الاصطناعي.",
-     "الردود المكتوبة بالذكاء الاصطناعي تُدفع من الرصيد: للمجانية رصيد ابتدائي {starter} دولار مرة واحدة، وتشمل الأساسية {ai:BASIC} دولار شهرياً، والاحترافية {ai:PRO}، وماكس {ai:MAX}.",
+     "الردود المكتوبة بالذكاء الاصطناعي تُدفع من الرصيد: للمجانية تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق)، وتشمل الأساسية {ai:BASIC} دولار شهرياً، والاحترافية {ai:PRO}، وماكس {ai:MAX}.",
      "الخطط: الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}. باقات الشحن من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها."
     ]
    },
@@ -320,7 +320,7 @@
     "h2": "ما هو Gituas؟",
     "paragraphs": [
      "Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التجارية التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، ويصنع إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
-     "الخطة المجانية بلا مدة محددة وفيها رصيد ابتدائي {starter} دولار مرة واحدة. المزيد على https://gituas.com."
+     "الخطة المجانية بلا مدة محددة وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق). المزيد على https://gituas.com."
     ]
    }
   ],

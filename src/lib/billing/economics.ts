@@ -12,6 +12,7 @@
 // The working, with the reasoning, is in gituas-private/2026-10-13-ai-economics.md.
 
 import { AI_USD, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN } from "./prices";
+import { TRIAL } from "./trial-limits";
 import { AI_PLAN_LIMITS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
 
 export const ASSUMPTIONS = {
@@ -46,6 +47,12 @@ export const ASSUMPTIONS = {
   maxCostShare: 0.5,
   /** A free store is the cost of finding customers: it may cost at most this much a month. */
   maxFreeUsd: 0.2,
+  /**
+   * The Free trial of a NEW workspace (the first 15 orders or 300 AI replies, ./trial-limits.ts) is paid once, not every month.
+   * Its AI is fenced at TRIAL.aiCeilingUsd at the pessimistic list prices above (the real Haiku 5.5 price is about a tenth of
+   * them), and it may cost at most this much in all.
+   */
+  maxTrialUsd: 1,
   /**
    * Gituas AI plans sell the AI itself, so more of the price goes to it than on a shop plan. At full use of the
    * monthly credit, AI + infrastructure may use at most this share of the net price (the AI prices are the
@@ -134,8 +141,14 @@ export function aiPlanCostShare(plan: AiPlan): number {
   return net > 0 ? aiPlanWorstCaseUsd(plan) / net : Infinity;
 }
 
-/** The one-time Free starter credit is the whole cost of a free workspace's AI. */
-export const freeAiWorstCaseUsd = (): number => STARTER_CREDIT_USD + AI_PLAN_LIMITS.FREE.aiUsd;
+/**
+ * What the Free trial of a new workspace can cost in AI, once: the fence on its replies (TRIAL.aiCeilingUsd). A workspace
+ * that existed before the trial keeps the old one-time starter credit instead (STARTER_CREDIT_USD), never both.
+ */
+export const trialAiWorstCaseUsd = (): number => TRIAL.aiCeilingUsd;
+
+/** The one-time AI cost of a free workspace: the trial for a new one, the starter credit for an existing one; the larger is the worst case. */
+export const freeAiWorstCaseUsd = (): number => Math.max(trialAiWorstCaseUsd(), STARTER_CREDIT_USD) + AI_PLAN_LIMITS.FREE.aiUsd;
 
 /** What a top-up pack costs us per USD of balance spent: the AI cost is charged at cost plus the margin, so the margin is what is left after the payment fee. */
 export function topupMarginPerUsd(): number {

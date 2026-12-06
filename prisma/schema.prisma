@@ -1881,3 +1881,38 @@ model TikTokAdCampaign {
   @@unique([tenantId, idemKey])
   @@index([tenantId, createdAt])
 }
+
+/// ML-4: the result-based Free trial of a shop workspace (the first 15 orders or 300 AI replies, whichever comes first).
+/// One row per workspace. `legacy` = it existed before the trial (keeps the one-time starter credit and the old Free limits).
+/// A new workspace gets `startedAt` when its first Page / Instagram / WhatsApp number is connected and no other workspace
+/// ever claimed that account (PlatformAccountLedger); `deniedAt` = the account had already been used for a trial.
+/// Orders are not counted here (they are read from the Order table); `replies` is the AI replies given, `aiMicro` the trial's
+/// own AI spend in micro-dollars (a fence, kept apart from the monthly allowance). No relation: rows hold only ids and counters.
+model TenantTrial {
+  tenantId  String    @id
+  legacy    Boolean   @default(false)
+  startedAt DateTime?
+  deniedAt  DateTime?
+  endedAt   DateTime?
+  /// "orders" or "replies": which limit ended it.
+  endedBy   String?
+  replies   Int       @default(0)
+  aiMicro   Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+/// ML-4: every Page / Instagram account / WhatsApp number a workspace ever connected, kept after it is disconnected, so the
+/// same account cannot be used to start a second free trial in a new workspace. Written once per account and never deleted.
+/// platform: FB_PAGE | IG_USER | WA_NUMBER. No relation: the ids may outlive the workspace on purpose.
+model PlatformAccountLedger {
+  id                     String   @id @default(cuid())
+  platform               String
+  externalId             String
+  firstTenantId          String
+  /// The workspace whose trial (or legacy starter) this account belongs to; null until someone claims it.
+  trialClaimedByTenantId String?
+  createdAt              DateTime @default(now())
+
+  @@unique([platform, externalId])
+}

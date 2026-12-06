@@ -70,6 +70,8 @@ export interface Usage {
   aiLimit: number;
   smartUsed: number;
   smartLimit: number;
+  /** A new Free workspace: its AI replies follow the Free trial (the note above), not the plan's monthly count. */
+  smartTrial: boolean;
 }
 
 export type Message = { ok: boolean; text: string } | null;

@@ -30,7 +30,7 @@ describe("guides follow the AI/MCP pricing", () => {
     const f = pricingFacts();
     const allowed = new Set<number>([
       0,
-      ...f.plans.flatMap((p) => [p.price, p.aiUsd, p.starterUsd]),
+      ...f.plans.flatMap((p) => [p.price, p.aiUsd]),
       ...f.mcp.map((m) => m.price),
       ...f.topups.map((t) => t.usd),
     ]);
@@ -51,12 +51,12 @@ describe("guides follow the AI/MCP pricing", () => {
     }
   });
 
-  it("states the starter credit, plan prices and account caps from the tables", () => {
+  it("states the Free trial, plan prices and account caps from the tables", () => {
     const f = pricingFacts();
     const sell = guidesFor("en").find((g) => g.slug.startsWith("sell-on-social-media"))!;
     const text = JSON.stringify(sell);
     for (const p of f.plans.filter((x) => x.price > 0)) expect(text).toContain(`$${numberIn("en", p.price)}`);
-    expect(text).toContain(`$${numberIn("en", f.plans[0].starterUsd)}`);
+    expect(text).toContain(`first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies`);
     expect(text).toContain(`up to ${f.plans[0].accounts} accounts per platform`);
   });
 });
