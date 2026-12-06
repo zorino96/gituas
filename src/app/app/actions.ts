@@ -312,7 +312,12 @@ export interface TikTokContext {
 export async function tiktokContextAction(accountId?: string): Promise<{ ok: true; ctx: TikTokContext } | { ok: false; error: string }> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  const info = await withAccounts({ TIKTOK: accountId }, () => getTikTokPostContext(ws.id));
+  let info;
+  try {
+    info = await withAccounts({ TIKTOK: accountId }, () => getTikTokPostContext(ws.id));
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
   if ("error" in info) return { ok: false, error: info.error };
   return {
     ok: true,
@@ -350,7 +355,12 @@ export async function tiktokStatusAction(publishId: string, accountId?: string):
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   // The status is asked with the token of the account that posted.
-  const s = await withAccounts({ TIKTOK: accountId }, () => fetchTikTokPostStatus(ws.id, publishId));
+  let s;
+  try {
+    s = await withAccounts({ TIKTOK: accountId }, () => fetchTikTokPostStatus(ws.id, publishId));
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
   if ("error" in s) return { ok: false, error: s.error };
   return { ok: true, status: s.status, failReason: s.failReason };
 }

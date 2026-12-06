@@ -55,17 +55,33 @@ async function tiktokToken(tenantId: string): Promise<string | null> {
   }
 }
 
+/** One TikTok call with a timeout and a body that may not be JSON (a 502 HTML page).
+ *  Returns null when the call timed out, failed to connect, or the body is not JSON. */
+async function tiktokCall(
+  url: string,
+  init: RequestInit,
+  timeoutMs = 15_000,
+): Promise<{ r: Response; j: any } | { r: Response | null; j: null }> {
+  let r: Response;
+  try {
+    r = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  } catch {
+    return { r: null, j: null };
+  }
+  const j = await r.json().catch(() => null);
+  return { r, j };
+}
+
 async function queryCreatorInfo(token: string): Promise<CreatorInfo | { error: string }> {
-  const r = await fetch(`${BASE}/post/publish/creator_info/query/`, {
+  const { r, j } = await tiktokCall(`${BASE}/post/publish/creator_info/query/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json; charset=UTF-8",
     },
   });
-  const j = await r.json();
-  if (!r.ok || j?.error?.code !== "ok") {
-    return { error: tiktokTagged(j?.error?.code, r.status) };
+  if (!r || !r.ok || j?.error?.code !== "ok") {
+    return { error: tiktokTagged(j?.error?.code, r?.status) };
   }
   return j.data as CreatorInfo;
 }
@@ -99,7 +115,7 @@ export async function fetchTikTokPostStatus(
   const token = await tiktokToken(tenantId);
   if (!token) return { error: "TikTok is not connected." };
 
-  const r = await fetch(`${BASE}/post/publish/status/fetch/`, {
+  const { r, j } = await tiktokCall(`${BASE}/post/publish/status/fetch/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -107,9 +123,8 @@ export async function fetchTikTokPostStatus(
     },
     body: JSON.stringify({ publish_id: publishId }),
   });
-  const j = await r.json();
-  if (!r.ok || j?.error?.code !== "ok") {
-    return { error: tiktokTagged(j?.error?.code, r.status) };
+  if (!r || !r.ok || j?.error?.code !== "ok") {
+    return { error: tiktokTagged(j?.error?.code, r?.status) };
   }
   const ids: unknown = j?.data?.publicaly_available_post_id ?? j?.data?.publicly_available_post_id;
   return {
@@ -215,7 +230,7 @@ export async function publishToTikTok(
   }
 
   // 2. Initialise the Direct Post (pull the video from our verified domain).
-  const r = await fetch(`${BASE}/post/publish/video/init/`, {
+  const { r, j } = await tiktokCall(`${BASE}/post/publish/video/init/`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -236,10 +251,9 @@ export async function publishToTikTok(
         video_url: content.videoUrl,
       },
     }),
-  });
-  const j = await r.json();
-  if (!r.ok || j?.error?.code !== "ok") {
-    return { ok: false, error: explainInitError(r.status, j?.error) };
+  }, 25_000);
+  if (!r || !r.ok || j?.error?.code !== "ok") {
+    return { ok: false, error: explainInitError(r?.status ?? 0, j?.error) };
   }
 
   // The post is created asynchronously; publish_id can be polled via
@@ -278,7 +292,7 @@ export async function publishPhotoToTikTok(
   const caption = content.caption.trim();
   if (!caption) return { ok: false, error: "Add a caption before posting." };
 
-  const r = await fetch(`${BASE}/post/publish/content/init/`, {
+  const { r, j } = await tiktokCall(`${BASE}/post/publish/content/init/`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=UTF-8" },
     body: JSON.stringify({
@@ -294,8 +308,7 @@ export async function publishPhotoToTikTok(
       post_mode: "DIRECT_POST",
       media_type: "PHOTO",
     }),
-  });
-  const j = await r.json();
-  if (!r.ok || j?.error?.code !== "ok") return { ok: false, error: explainInitError(r.status, j?.error) };
+  }, 25_000);
+  if (!r || !r.ok || j?.error?.code !== "ok") return { ok: false, error: explainInitError(r?.status ?? 0, j?.error) };
   return { ok: true, externalId: j?.data?.publish_id };
 }

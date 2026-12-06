@@ -27,6 +27,7 @@ async function attempt(app: TikTokApp, credId: string, refreshToken: string): Pr
   if (!keys) return { ok: false, wrongKey: false };
   try {
     const r = await fetch(TOKEN_URL, {
+      signal: AbortSignal.timeout(15_000),
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
