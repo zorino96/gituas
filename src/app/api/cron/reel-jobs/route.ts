@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 import { presignPut, publicUrl } from "@/lib/storage";
 
@@ -16,8 +17,7 @@ const PER_CALL = 3;
 const UPLOAD_TOKEN_MS = 30 * 60 * 1000;
 
 function authorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  return !!secret && req.headers.get("authorization") === `Bearer ${secret}`;
+  return cronAuthorized(req);
 }
 
 /**

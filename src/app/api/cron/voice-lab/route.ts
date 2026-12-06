@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 
 import { kurdggConfigured, kurdggJson } from "@/lib/ai/kurdgg";
@@ -15,8 +16,7 @@ export const maxDuration = 60;
  * Keys never leave the server; provider errors are reduced to a status and an error type.
  */
 export async function POST(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const input = (await req.json().catch(() => null)) as

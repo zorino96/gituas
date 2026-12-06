@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { after, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
@@ -14,8 +15,7 @@ export const maxDuration = 60;
  * `{ error }`. A rendered video is posted right away by the desk's autopilot (when it posts by itself).
  */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const { id } = await ctx.params;

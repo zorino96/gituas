@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 
 import { probeArticle, probeCommons } from "@/lib/advideo/commons";
@@ -23,8 +24,7 @@ function cleanTitle(raw: string): string {
  * Nothing is downloaded or stored. After a deploy: /api/cron/story-photos?q=Hinterkaifeck+Hof or ?title=Hinterkaifeck+murders
  */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const params = new URL(req.url).searchParams;

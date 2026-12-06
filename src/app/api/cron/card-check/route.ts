@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 
 import { renderCardServer } from "@/lib/cards/server-render";
@@ -15,8 +16,7 @@ export const maxDuration = 60;
  * `?draft=<id>` renders that draft instead; `?image=1` answers with the JPEG itself, to look at.
  */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const params = new URL(req.url).searchParams;

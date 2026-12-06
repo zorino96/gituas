@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 import { presignPut, publicUrl } from "@/lib/storage";
 import { isStorageHost } from "@/lib/storage-host";
@@ -36,8 +37,7 @@ function ownBlobHost(props: unknown): string | null {
 }
 
 function authorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  return !!secret && req.headers.get("authorization") === `Bearer ${secret}`;
+  return cronAuthorized(req);
 }
 
 /**

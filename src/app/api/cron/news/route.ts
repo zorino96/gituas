@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 
 import { tickNewsrooms } from "@/lib/news/tick";
@@ -16,8 +17,7 @@ export const maxDuration = 60;
  * 60 s / 30 s service. Do not add it on Hobby: a sub-daily cron makes Hobby reject the deployment.
  */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   try {

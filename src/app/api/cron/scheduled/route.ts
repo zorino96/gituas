@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
@@ -46,8 +47,7 @@ async function run(tenantId: string, raw: unknown): Promise<Outcome> {
  * for its workspace directly.
  */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   // AI video ads: the day's videos, one script and voice, posts of rendered videos. It runs beside the

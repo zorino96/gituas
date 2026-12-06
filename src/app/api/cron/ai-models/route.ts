@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { modelFor } from "@/lib/ai/models";
 import { NextResponse } from "next/server";
 
@@ -14,8 +15,7 @@ export const dynamic = "force-dynamic";
 
 /** The model ids kurd.gg offers this key, to choose KURDGG_MODEL. Ids only: the key never leaves the server. */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   // ?test=raw: the shape of kurd.gg's reply, with and without JSON mode (no key, no request echoed).
@@ -179,8 +179,7 @@ export async function GET(req: Request) {
  * answer. It never returns the key, and it is not used by any feature.
  */
 export async function POST(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const body = (await req.json().catch(() => null)) as { model?: string; system?: string; user?: string; list?: boolean; claude?: boolean; alt?: boolean; altDebug?: boolean; altTools?: boolean; video?: boolean; proofread?: boolean; tools?: boolean; chat?: { text?: string; lang?: "en" | "ckb" | "ar"; kind?: "shop" | "news" }; maxTokens?: number; imageUrl?: string } | null;
   // {chat: {text, lang}}: one whole chat turn in a throwaway workspace (real model, real tools; a change it proposes is never run).
   if (body?.chat) {
