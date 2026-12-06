@@ -676,7 +676,7 @@ const postNow: VerifyFn = async (ctx, args) => {
   const targets = targetsOf(a?.targets);
   if (!targets.length) return null;
   const rows = await db.auditLog.findMany({
-    where: { tenantId: ctx.tenantId, action: { in: ["app.publish", "app.publish_failed"] }, createdAt: { gte: since(RECENT_MS) } },
+    where: { tenantId: ctx.tenantId, action: { in: ["app.publish", "app.publish_failed", "app.publish_pending"] }, createdAt: { gte: since(RECENT_MS) } },
     orderBy: { createdAt: "desc" },
     take: 20,
     select: { action: true, metadata: true },
@@ -691,6 +691,8 @@ const postNow: VerifyFn = async (ctx, args) => {
     if (!row) {
       problems.push(POST_NO_RECORD[lang](name));
       fixes.push(`No record of the ${PLATFORM[t].en} post was found. Do not post again blindly: ask the person to look at the ${PLATFORM[t].en} page; if it is not there, offer post_now with targets=["${t}"].`);
+    } else if (row.action === "app.publish_pending") {
+      continue; // still being prepared: neither right nor wrong yet
     } else if (row.action === "app.publish") {
       checked.push(POST_OK[lang](name));
     } else {

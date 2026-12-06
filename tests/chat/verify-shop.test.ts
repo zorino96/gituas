@@ -679,7 +679,7 @@ describe("post_now", () => {
     expect(r?.checked).toEqual(["The post on Facebook is on record as published", "The post on Instagram is on record as published"]);
     const w = whereOf(db.auditLog.findMany) as { tenantId: string; action: { in: string[] }; createdAt: { gte: Date } };
     expect(w.tenantId).toBe("t1");
-    expect(w.action.in).toEqual(["app.publish", "app.publish_failed"]);
+    expect(w.action.in).toEqual(["app.publish", "app.publish_failed", "app.publish_pending"]);
     expect(Date.now() - w.createdAt.gte.getTime()).toBeLessThanOrEqual(10 * MIN);
     expect(queries()).toBe(1);
   });

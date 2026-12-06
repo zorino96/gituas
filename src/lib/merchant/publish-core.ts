@@ -280,7 +280,9 @@ export async function publishForWorkspace(
       ...(r.publishId ? { publishId: r.publishId } : {}),
       ...(r.error ? { error: r.error.slice(0, 500) } : {}),
     };
-    await audit(ws.id, r.ok ? "app.publish" : "app.publish_failed", `${r.ok ? "Published" : "Failed to publish"} to ${r.target}.`, meta);
+    // An Instagram video still being prepared is parked, not failed: it must not count as a failed post.
+    if (!r.ok && r.pending) await audit(ws.id, "app.publish_pending", `Publishing to ${r.target} is still processing.`, meta);
+    else await audit(ws.id, r.ok ? "app.publish" : "app.publish_failed", `${r.ok ? "Published" : "Failed to publish"} to ${r.target}.`, meta);
   }
   if (input.newsDraftId) {
     try {
