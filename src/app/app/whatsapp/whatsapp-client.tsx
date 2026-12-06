@@ -23,6 +23,8 @@ export interface WaLine {
   from: "them" | "bot" | "you";
   text: string;
   at: string;
+  /** The photo, video, file or sticker the buyer sent (our stored copy). */
+  media?: { type: "image" | "video" | "document" | "sticker"; url: string };
 }
 
 export interface WaChat {
@@ -65,6 +67,24 @@ function loadFb(appId: string, version: string): Promise<FbSdk> {
 
 function Note({ r }: { r: { ok: boolean; text: string } | null }) {
   return r ? <p className={r.ok ? "gm-ok" : "gm-err"}>{r.text}</p> : null;
+}
+
+/** What a buyer sent, from our stored copy: the picture, the video, or a link to the file. Sized to fit a phone screen. */
+function LineMedia({ media, openFile }: { media: NonNullable<WaLine["media"]>; openFile: string }) {
+  const box = { display: "block", maxWidth: "100%", maxHeight: 280, borderRadius: 8, marginTop: 6 } as const;
+  if (media.type === "image" || media.type === "sticker") {
+    return (
+      <a href={media.url} target="_blank" rel="noopener noreferrer">
+        <img src={media.url} alt="" loading="lazy" style={media.type === "sticker" ? { ...box, maxHeight: 140 } : box} />
+      </a>
+    );
+  }
+  if (media.type === "video") return <video src={media.url} controls preload="metadata" playsInline style={box} />;
+  return (
+    <a href={media.url} target="_blank" rel="noopener noreferrer" className="gm-btn quiet small" style={{ marginTop: 6 }}>
+      {openFile}
+    </a>
+  );
 }
 
 /** The Embedded Signup button. Also drawn by the chat's Accounts card; `onDone` runs once the number is connected. */
@@ -234,6 +254,7 @@ function Chat({ chat, onBack }: { chat: WaChat; onBack: () => void }) {
         {chat.lines.map((l) => (
           <div key={l.id} className={`gm-bubble ${l.from === "them" ? "them" : "us"}`} dir="auto">
             {l.text}
+            {l.media ? <LineMedia media={l.media} openFile={t.openFile} /> : null}
             <div className="gm-time" style={{ marginTop: 3 }}>
               {l.from === "bot" ? `${t.bot} · ` : l.from === "you" ? `${t.you} · ` : ""}
               {ago(l.at, all)}

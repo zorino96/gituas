@@ -18,6 +18,7 @@ import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
 import { WA_VERIFY_TOKEN } from "@/lib/whatsapp/cloud";
 import { applyIdentityChange, resolveThreadKey } from "@/lib/whatsapp/identity";
+import { storeWaMedia } from "@/lib/whatsapp/media";
 import { parseWaPayload, type WaEvent } from "@/lib/whatsapp/webhook";
 
 export const runtime = "nodejs";
@@ -101,10 +102,15 @@ export async function POST(req: Request) {
     const id = await ingest(store.id, ev);
     if (id) {
       const audioId = ev.audioId;
+      const media = ev.media;
       after(async () => {
+        // A photo, video, document or sticker is copied to our storage (WhatsApp's media id expires) while the answer is worked out.
+        // storeWaMedia never throws.
+        const kept = media ? storeWaMedia(id, store.id, media) : null;
         // A voice note is read first, so the AI answers its words.
         if (audioId) await transcribeVoiceNote(id, store.id, { kind: "wa", mediaId: audioId });
         await processMessage(id).catch((e) => console.error("[shop] whatsapp processing failed:", e instanceof Error ? e.message : "unknown error"));
+        await kept;
       });
     }
   }

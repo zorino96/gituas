@@ -3,6 +3,7 @@ import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
 import { accountFor } from "@/lib/shop/meta-client";
 import { listTemplates, WA_APP_ID, WA_CONFIG_ID, WA_GRAPH, type WaTemplate } from "@/lib/whatsapp/cloud";
+import { inboxMedia } from "@/lib/whatsapp/media";
 import { mediaToken } from "@/lib/whatsapp/webhook";
 import { currentWorkspace, requireWorkspace } from "../data";
 import { WhatsAppClient, type WaChat, type WaLine } from "./whatsapp-client";
@@ -40,7 +41,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         // The newest 3000 (put back in time order below), so a busy shop loses its oldest, not its latest.
         orderBy: { createdAt: "desc" },
         take: 3000,
-        select: { id: true, direction: true, content: true, authorId: true, authorName: true, createdAt: true },
+        select: { id: true, direction: true, content: true, audioUrl: true, authorId: true, authorName: true, createdAt: true },
       }),
       db.outboxJob.findMany({
         where: { storeId: store.id, status: "SENT", kind: { in: ["DM_ANSWER", "DM_PHOTOS"] }, message: { platform: "WHATSAPP" }, updatedAt: { gt: since } },
@@ -70,7 +71,8 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         c.name = r.authorName ?? c.name;
         c.lastInboundAt = r.createdAt.toISOString();
       }
-      c.lines.push({ id: r.id, from: inbound ? "them" : "you", text: label(r.content ?? ""), at: r.createdAt.toISOString() });
+      const media = inbound ? inboxMedia(r.content, r.audioUrl) : null;
+      c.lines.push({ id: r.id, from: inbound ? "them" : "you", text: label(r.content ?? ""), at: r.createdAt.toISOString(), ...(media ? { media } : {}) });
     }
     for (const j of jobs) {
       if (!j.recipientId) continue;

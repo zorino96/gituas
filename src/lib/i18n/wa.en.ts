@@ -46,6 +46,7 @@ export const waEn: typeof waCkb = {
   askPhoneSent: "Number request sent.",
   sent: "Sent.",
   media: { image: "📷 Photo", video: "🎬 Video", audio: "🎤 Voice", document: "📄 File", sticker: "Sticker", location: "📍 Location", contacts: "👤 Contact" },
+  openFile: "Open the file",
 
   templatesSec: "Templates",
   templatesHint: "Templates only go to people who messaged you first (for example after 24 hours), and never after they wrote STOP. Meta reviews each one before it can be used.",

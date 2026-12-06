@@ -46,6 +46,7 @@ export const waAr: typeof waCkb = {
   askPhoneSent: "تم إرسال طلب الرقم.",
   sent: "تم الإرسال.",
   media: { image: "📷 صورة", video: "🎬 فيديو", audio: "🎤 رسالة صوتية", document: "📄 ملف", sticker: "ملصق", location: "📍 موقع", contacts: "👤 جهة اتصال" },
+  openFile: "فتح الملف",
 
   templatesSec: "القوالب",
   templatesHint: "لا تُرسل القوالب إلا لمن راسلك أولًا (مثلًا بعد 24 ساعة)، وأبدًا بعد أن يكتب STOP. تراجع ميتا كل قالب قبل استخدامه.",

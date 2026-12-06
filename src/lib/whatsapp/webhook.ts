@@ -18,11 +18,25 @@ export type WaEvent =
       text: string;
       /** A voice note's media id, when the message is one (its words are filled in later). */
       audioId: string | null;
+      /** An image, video, document or sticker the buyer sent: its media id is fetched and stored when the message arrives (the id expires). Absent for every other message. */
+      media?: WaMediaRef;
     }
   /** The merchant answered from the WhatsApp Business app on their phone (coexistence). */
   | { kind: "echo"; phoneNumberId: string; to: string }
   /** The buyer changed their phone number or their BSUID: their old thread must follow them. */
   | { kind: "identity"; phoneNumberId: string; userId: string; previousUserId: string | null; waId: string | null };
+
+/** The buyer media Gituas keeps: a copy is stored because WhatsApp's media ids expire (30 days, and the download link in minutes). */
+export const WA_KEPT_MEDIA = ["image", "video", "document", "sticker"] as const;
+export type WaKeptMedia = (typeof WA_KEPT_MEDIA)[number];
+export interface WaMediaRef {
+  type: WaKeptMedia;
+  id: string;
+  /** The type the webhook announced (the download lookup says it again). */
+  mime: string | null;
+  /** A document's file name. */
+  filename: string | null;
+}
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === "object" ? (v as Obj) : {});
@@ -67,6 +81,14 @@ function messageText(m: Obj): string | null {
   return null;
 }
 
+function mediaRefOf(m: Obj): WaMediaRef | null {
+  const type = (WA_KEPT_MEDIA as readonly string[]).find((t) => t === m.type) as WaKeptMedia | undefined;
+  if (!type) return null;
+  const body = obj(m[type]);
+  const id = str(body.id);
+  return id ? { type, id, mime: str(body.mime_type), filename: str(body.filename) } : null;
+}
+
 export function parseWaPayload(body: unknown): WaEvent[] {
   const b = obj(body);
   if (b.object !== "whatsapp_business_account") return [];
@@ -109,9 +131,10 @@ export function parseWaPayload(body: unknown): WaEvent[] {
           // A message with neither a phone nor a BSUID cannot be answered; one with just a BSUID can.
           if (!messageId || (!from && !userId) || text === null) continue;
           const audioId = m.type === "audio" ? str(obj(m.audio).id) : null;
+          const media = mediaRefOf(m);
           const known = (from && names.get(from)) || (userId && names.get(userId)) || null;
           const username = (from && usernames.get(from)) || (userId && usernames.get(userId)) || null;
-          out.push({ kind: "message", phoneNumberId, messageId, from, userId, username, name: known, text, audioId });
+          out.push({ kind: "message", phoneNumberId, messageId, from, userId, username, name: known, text, audioId, ...(media ? { media } : {}) });
         }
       } else if (c.field === "smb_message_echoes") {
         for (const raw of arr(v.message_echoes)) {
