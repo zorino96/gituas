@@ -17,6 +17,8 @@ import { RedeemCard } from "./redeem-card";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { SetupTabs } from "./setup-tabs";
 import { TikTokSoonChip } from "@/components/soon-chip";
+import { IceBreakersCard } from "./ice-breakers-card";
+import { iceWords } from "@/lib/i18n/ice-words";
 
 interface Conn {
   provider: "META_FACEBOOK" | "META_INSTAGRAM" | "TIKTOK" | "YOUTUBE" | "TIKTOK_ADS";
@@ -52,6 +54,7 @@ export function SettingsClient({
   redeem = null,
   chat = null,
   mcp = null,
+  igProfile = null,
 }: {
   account: { email: string | null; hasPassword: boolean };
   slug: string;
@@ -71,6 +74,8 @@ export function SettingsClient({
   chat?: ChatCardState | null;
   /** Connected AI apps card (null = not shown: MCP off for this workspace, or a role that may not configure). */
   mcp?: McpCardState | null;
+  /** Instagram quick questions and menu card (null = not shown: Instagram not connected, or a role that may not configure). */
+  igProfile?: { workspaceId: string } | null;
 }) {
   const base = useBase();
   const t = useT();
@@ -143,6 +148,13 @@ export function SettingsClient({
             <McpConnect lang={lang} btn="gm-btn quiet small" headingTag="p" />
           </div>
           <McpCard initial={mcp} />
+        </>
+      )}
+
+      {igProfile && (
+        <>
+          <p className="gm-sec">{iceWords(lang).sec}</p>
+          <IceBreakersCard workspaceId={igProfile.workspaceId} />
         </>
       )}
 

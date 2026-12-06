@@ -72,9 +72,13 @@ export default async function SettingsPage({
   const mcp: McpCardState | null =
     ws.kind === "MERCHANT" && can(ws.role, "configure") && mcpEnabled() && mcpTenantAllowed(ws.id) ? await loadMcpCard(ws.id) : null;
 
+  // The Instagram quick questions and menu (shop owners and admins, only while Instagram is connected).
+  const igProfile = ws.kind === "MERCHANT" && can(ws.role, "configure") && conns.META_INSTAGRAM.connected ? { workspaceId: ws.id } : null;
+
   return (
     <SettingsClient
       mcp={mcp}
+      igProfile={igProfile}
       redeem={redeem}
       chat={chat}
       setupPending={setupPending}
