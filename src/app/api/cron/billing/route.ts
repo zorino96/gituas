@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 import { expireOverdue } from "@/lib/billing/invoices";
+import { runReminders } from "@/lib/billing/reminders-run";
 import { pruneChats } from "@/lib/chat/store";
 import { pruneNewsItems } from "@/lib/news/cleanup";
 import { pruneMcp } from "@/lib/mcp/cleanup";
@@ -16,11 +17,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** The daily housekeeping run: overdue invoices, then the YouTube data rules (III.E.4). */
+/** The daily housekeeping run: renewal reminders (ML-5), overdue invoices, then the YouTube data rules (III.E.4). */
 export async function GET(req: Request) {
   if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  // Renewal reminders go first: a plan that ends tomorrow is still running now, and a failure here never stops the day's work.
+  const reminders = await runReminders().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
   const billing = await expireOverdue();
   const youtube = await youtubeUpkeep().catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
   const igRefreshed = await igUpkeep().catch(() => null);
@@ -37,5 +40,5 @@ export async function GET(req: Request) {
     .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
     .then((r) => r.count)
     .catch(() => -1);
-  return NextResponse.json({ billing, youtube, igRefreshed, tiktok, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp, statePurged });
+  return NextResponse.json({ billing, reminders, youtube, igRefreshed, tiktok, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp, statePurged });
 }

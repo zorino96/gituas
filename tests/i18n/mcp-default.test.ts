@@ -8,6 +8,7 @@ vi.mock("next/headers", () => ({
   headers: async () => ({ get: (n: string) => hdrs.get(n.toLowerCase()) ?? null }),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/i18n/ui-lang", () => ({ rememberUiLang: vi.fn(async () => undefined) }));
 
 import { setLangAction, setMcpLangAction } from "@/app/app/lang-actions";
 import { getLang, inMcpFlowRequest } from "@/lib/i18n";

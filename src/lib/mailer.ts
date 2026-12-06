@@ -4,6 +4,7 @@
  * way Google sign-in waits for its keys.
  */
 import { dirOf, type Lang } from "@/lib/i18n/lang";
+import { RENEW_WORDS } from "@/lib/i18n/renew-words";
 
 // Local development only: print the email to the server log instead of sending.
 const devLog = process.env.NODE_ENV !== "production" && process.env.EMAIL_DEV_LOG === "1";
@@ -93,6 +94,43 @@ ${c.valid} ${ignore}`,
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+/**
+ * A renewal reminder (ML-5) in the owner's language: a paid plan ends soon (D3 / D1) or the AI credit is nearly used (LOW_CREDIT).
+ * `name`, `when` and `endsOn` are already in the language (the plan's name, "tomorrow", the date). The button only opens the confirm
+ * page; the email says so, because nothing is charged until the owner confirms the payment there. Names are user text, so they are escaped.
+ */
+export function reminderEmail(input: { kind: "D3" | "D1" | "LOW_CREDIT"; lang: Lang; name: string; when: string; endsOn: string; payUrl: string }): { subject: string; text: string; html: string } {
+  const { kind, lang, name, when, endsOn, payUrl } = input;
+  const w = RENEW_WORDS[lang];
+  const low = kind === "LOW_CREDIT";
+  const subject = low ? w.subjectLow : w.subjectEnds(name, when);
+  const lead = low ? w.lowLine : w.endsOn(name, endsOn);
+  const hint = low ? w.lowHint : w.renewLine;
+  const button = low ? w.topUp : w.renew;
+  const dir = dirOf(lang);
+  const align = dir === "rtl" ? "right" : "left";
+  return {
+    subject,
+    text: `${lead}
+
+${hint}
+
+${button}: ${payUrl}
+
+${w.safe}
+${w.why}`,
+    html: `<!doctype html><html lang="${lang}" dir="${dir}"><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Tahoma,Arial,sans-serif;color:#1c1b19">
+<div style="max-width:420px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;text-align:${align}">
+<p style="margin:0 0 6px;font-size:20px;font-weight:700">${w.brand}</p>
+<p style="margin:0 0 12px;font-size:15px;line-height:1.7;font-weight:700">${esc(lead)}</p>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.7">${esc(hint)}</p>
+<p style="margin:0 0 20px;text-align:center"><a href="${esc(payUrl)}" style="display:inline-block;background:#1f4fd6;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">${esc(button)}</a></p>
+<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#6b6760">${esc(w.safe)}</p>
+<p style="margin:0;font-size:13px;line-height:1.7;color:#6b6760">${esc(w.why)}</p>
+</div></body></html>`,
+  };
 }
 
 /** An invitation into a newsroom desk. Desk and inviter names are user text, so they are escaped. */

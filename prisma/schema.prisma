@@ -1916,3 +1916,32 @@ model PlatformAccountLedger {
 
   @@unique([platform, externalId])
 }
+
+/// ML-5: a renewal reminder that was sent (or tried): one row per workspace, kind, product, store and paid period, so a
+/// reminder goes out once per period even when the daily run is repeated. The row is written BEFORE the e-mail is sent.
+/// kind: D3 | D1 | LOW_CREDIT. product: AI | SHOP | MCP. refId: the store id for SHOP, else "". periodEnd: the paid-until
+/// the reminder is about (LOW_CREDIT: the end of the usage month). channel: pending | email | failed.
+/// No relation: rows hold only ids, so a deleted workspace never blocks on them.
+model RenewalReminder {
+  id        String    @id @default(cuid())
+  tenantId  String
+  kind      String
+  product   String
+  refId     String    @default("")
+  periodEnd DateTime
+  channel   String    @default("pending")
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([tenantId, kind, product, refId, periodEnd])
+  @@index([createdAt])
+}
+
+/// ML-5: the language the owner of a shop workspace uses in the app (ckb | ar | en), kept for the e-mails that are not sent
+/// from a request (renewal reminders). Written when the owner picks a language and, lazily, when the owner opens the app with
+/// a different language than the stored one. A table of its own (not a Tenant column) so nothing that reads Tenant changes.
+model TenantUiLang {
+  tenantId  String   @id
+  lang      String
+  updatedAt DateTime @updatedAt
+}

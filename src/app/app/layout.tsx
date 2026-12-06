@@ -22,6 +22,7 @@ import { can } from "@/lib/newsroom/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { loadOwnerType } from "@/lib/shop/owner-type";
 import { OwnerTypeProvider } from "./owner-type-context";
+import { RenewalBanner } from "./renewal-banner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = dict(await getLang());
@@ -114,7 +115,7 @@ async function Shell({ lang, children }: { lang: Lang; children: React.ReactNode
   return (
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <OwnerTypeProvider value={ownerType}>
-        <AppFrame kind={ws.kind} workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} chat={chat}>
+        <AppFrame kind={ws.kind} workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} chat={chat} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} />}>
           {children}
         </AppFrame>
       </OwnerTypeProvider>

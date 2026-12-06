@@ -31,6 +31,7 @@ export function AppFrame({
   studio,
   video,
   chat,
+  banner,
   children,
 }: {
   kind: "MERCHANT" | "NEWS";
@@ -40,6 +41,8 @@ export function AppFrame({
   video: boolean;
   /** Null while the chat is switched off: every route then uses the classic frame. */
   chat: ChatFrameConfig | null;
+  /** A notice above every screen (the renewal reminder), shown in the classic frame and in the chat frame. */
+  banner?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const t = useT();
@@ -48,6 +51,7 @@ export function AppFrame({
   if (chat && isChatPath(path)) {
     return (
       <ChatFrame api={chat.api} kind={kind} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support} slim={chat.slim}>
+        {banner && !path.startsWith("/app/billing") && <div style={{ margin: "10px 14px 0" }}>{banner}</div>}
         {children}
       </ChatFrame>
     );
@@ -76,7 +80,10 @@ export function AppFrame({
             </Link>
           </div>
         </header>
-        <main className="gm-main">{children}</main>
+        <main className="gm-main">
+          {!path.startsWith("/app/billing") && banner}
+          {children}
+        </main>
       </div>
       <Tabs kind={kind} studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
     </>

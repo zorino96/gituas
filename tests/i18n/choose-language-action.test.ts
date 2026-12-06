@@ -13,6 +13,9 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+const remember = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("@/lib/i18n/ui-lang", () => ({ rememberUiLang: remember }));
+
 import { chooseLangAction } from "@/app/choose-language/actions";
 
 const form = (lang: string | null, next?: string) => {
@@ -31,12 +34,17 @@ const run = async (f: FormData) => {
   return null;
 };
 
-beforeEach(() => set.mockClear());
+beforeEach(() => {
+  set.mockClear();
+  remember.mockClear();
+});
 
 describe("chooseLangAction", () => {
   it("saves the language for a year and goes to the requested page", async () => {
     expect(await run(form("ar", "/app/billing?invoice=1"))).toBe("/app/billing?invoice=1");
     expect(set).toHaveBeenCalledTimes(1);
+    // The owner's language is remembered for the reminder e-mails too (ML-5).
+    expect(remember).toHaveBeenCalledWith("ar");
     const [name, value, opts] = set.mock.calls[0];
     expect(name).toBe("gm_lang");
     expect(value).toBe("ar");
