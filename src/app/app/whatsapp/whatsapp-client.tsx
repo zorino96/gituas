@@ -17,6 +17,7 @@ import { ago } from "../format";
 import { TemplateBuilder } from "./template-builder";
 import { OrderNotices } from "./order-notices";
 import { IceBreakers } from "./ice-breakers";
+import { PaymentWarning } from "./payment-warning";
 import { PhoneImport, type PhoneImportView } from "./phone-import";
 import type { NoticeRow } from "@/lib/orders/notice";
 import type { NoticeSettings } from "@/lib/orders/notice-rules";
@@ -707,6 +708,7 @@ export function WhatsAppClient({
     <div className="gm-narrow">
       <h2 className="gm-title kufi">{t.title}</h2>
       <p className="gm-hint">{t.intro}</p>
+      {connected && canConfigure ? <PaymentWarning /> : null}
 
       <p className="gm-sec">{t.connectSec}</p>
       <div className="gm-card">

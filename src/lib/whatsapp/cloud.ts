@@ -6,6 +6,7 @@ import { classifyMetaError, type MetaFailure } from "@/lib/shop/meta-errors";
 import type { MetaMessage, SendResult } from "@/lib/shop/meta-client";
 import { replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
 import { iceBreakersBody, readIceBreakers, type IceBreakers } from "@/lib/whatsapp/ice-breakers";
+import { paymentMissing } from "@/lib/whatsapp/billing";
 import { recipientField } from "@/lib/whatsapp/ids";
 import { shopLocationBody, type ShopPin } from "@/lib/whatsapp/shop-location";
 import { shapeOfTemplate, type WaTemplateComponent } from "@/lib/whatsapp/template-rules";
@@ -122,6 +123,16 @@ export async function phoneInfo(phoneNumberId: string, token: string): Promise<{
   if (!r.ok) return null;
   const b = r.body as { display_phone_number?: string; verified_name?: string };
   return { display: b.display_phone_number ?? "", name: b.verified_name ?? "" };
+}
+
+/**
+ * Whether the business account has a payment method attached (G-32): GET /{waba-id}?fields=primary_funding_id. `missing` is null when
+ * the answer does not say. Verify live: the field name is from Meta's WhatsApp Business Account node; the public pages did not show it.
+ */
+export async function paymentFunding(wabaId: string, token: string): Promise<{ ok: true; missing: boolean | null } | { ok: false; error: string }> {
+  const r = await graph(`${wabaId}?fields=primary_funding_id`, token);
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, missing: paymentMissing(r.body) };
 }
 
 /** The one phone number on a WhatsApp Business Account. Business-app (coexistence) sign-ups can report only the account id. */

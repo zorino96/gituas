@@ -44,6 +44,7 @@ import { isStopWord } from "@/lib/whatsapp/webhook";
 import { iceBreakersOf, saveIceBreakers } from "@/lib/whatsapp/ice-breaker-core";
 import { waIceBreakerCopy, waIceBreakerError } from "@/lib/whatsapp/ice-breaker-copy";
 import type { IceBreakers } from "@/lib/whatsapp/ice-breakers";
+import { paymentStatusOf } from "@/lib/whatsapp/billing-core";
 import { currentWorkspace } from "../data";
 
 export type Result = { ok: true } | { ok: false; error: string };
@@ -466,4 +467,12 @@ export async function saveIceBreakersAction(input: unknown): Promise<Result> {
   const r = await saveIceBreakers(s.ws.id, v);
   if (!r.ok) return { ok: false, error: waIceBreakerError(r, waIceBreakerCopy(await getLang())) };
   return { ok: true };
+}
+
+/** Whether WhatsApp reports no payment method on the business account (G-32). Read when the WhatsApp screen opens. */
+export async function loadPaymentStatusAction(): Promise<{ ok: true; missing: boolean | null } | { ok: false; error: string }> {
+  const s = await session("configure");
+  if (!s.ok) return s;
+  const r = await paymentStatusOf(s.ws.id);
+  return r.ok ? { ok: true, missing: r.missing } : { ok: false, error: r.reason };
 }
