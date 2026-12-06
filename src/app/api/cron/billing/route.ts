@@ -5,6 +5,7 @@ import { pruneChats } from "@/lib/chat/store";
 import { pruneNewsItems } from "@/lib/news/cleanup";
 import { pruneMcp } from "@/lib/mcp/cleanup";
 import { refreshStaleAudiences } from "@/lib/orders/ai-audience";
+import { igUpkeep } from "@/lib/publishers/ig-upkeep";
 import { youtubeUpkeep } from "@/lib/publishers/youtube-upkeep";
 import { pruneRuleRuns } from "@/lib/shop/rules/db";
 
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
   }
   const billing = await expireOverdue();
   const youtube = await youtubeUpkeep().catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
+  const igRefreshed = await igUpkeep().catch(() => null);
   const newsItemsPruned = await pruneNewsItems().catch(() => -1);
   const audiences = await refreshStaleAudiences().catch(() => -1);
   const chats = await pruneChats().catch(() => null);
@@ -27,5 +29,5 @@ export async function GET(req: Request) {
   const ruleRunsPruned = await pruneRuleRuns().catch(() => -1);
   // Expired one-time codes and links of the MCP server.
   const mcp = await pruneMcp().catch(() => null);
-  return NextResponse.json({ billing, youtube, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp });
+  return NextResponse.json({ billing, youtube, igRefreshed, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp });
 }

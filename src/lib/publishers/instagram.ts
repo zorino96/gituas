@@ -69,10 +69,8 @@ export async function getIgCred(tenantId: string): Promise<IgCred | null> {
   return cred ? lazyRefresh(cred) : null;
 }
 
-/** Swap in a fresh 60-day token when within 10 days of expiry. */
-export async function lazyRefresh(cred: IgCred): Promise<IgCred> {
-  const TEN_DAYS = 10 * 24 * 60 * 60 * 1000;
-  if (!cred.expiresAt || cred.expiresAt.getTime() - Date.now() > TEN_DAYS) return cred;
+/** Trade the current token for a fresh 60-day one now. Returns null when Instagram refuses or cannot be reached. */
+export async function refreshIgToken(cred: IgCred): Promise<IgCred | null> {
   try {
     const r = await fetch(
       `${HOST}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(cred.token)}`,
@@ -88,9 +86,16 @@ export async function lazyRefresh(cred: IgCred): Promise<IgCred> {
       return { ...cred, token: j.access_token, expiresAt };
     }
   } catch {
-    /* keep the current token — it is still valid */
+    /* the caller keeps the current token */
   }
-  return cred;
+  return null;
+}
+
+/** Swap in a fresh 60-day token when within 10 days of expiry. */
+export async function lazyRefresh(cred: IgCred): Promise<IgCred> {
+  const TEN_DAYS = 10 * 24 * 60 * 60 * 1000;
+  if (!cred.expiresAt || cred.expiresAt.getTime() - Date.now() > TEN_DAYS) return cred;
+  return (await refreshIgToken(cred)) ?? cred; // keep the current token — it is still valid
 }
 
 export interface IgPublishInput {
