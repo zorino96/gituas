@@ -32,7 +32,7 @@ describe("the registry", () => {
   it("gives a chat tool the same arguments in /mcp (its own fields are all there, same names)", () => {
     const chatNameOf = (mcp: string) => Object.entries(MCP_NAME_OF).find(([, v]) => v === mcp)?.[0] ?? mcp;
     // The tools whose /mcp arguments are deliberately wider or shaped differently (media ids, platforms lists, snake_case aliases).
-    const reshaped = new Set(["post_instagram", "post_now", "schedule_post", "send_message", "reply_to_comment", "list_accounts", "get_plan", "get_insights", "list_comments", "list_conversations", "list_scheduled_posts"]);
+    const reshaped = new Set(["send_whatsapp_extra", "post_instagram", "post_now", "schedule_post", "send_message", "reply_to_comment", "list_accounts", "get_plan", "get_insights", "list_comments", "list_conversations", "list_scheduled_posts"]);
     for (const t of mcpTools) {
       if (MCP_ONLY.includes(t.name) || reshaped.has(t.name)) continue;
       const chat = byName.get(chatNameOf(t.name))!;

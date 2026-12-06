@@ -2,6 +2,7 @@
 // in their own files; this is the only place that joins them.
 
 import type { ChatTool } from "../types";
+import { MORE_WA_TOOLS } from "./more-wa";
 import { READ_TOOLS } from "./reads";
 import { MORE_READ_TOOLS } from "./reads-more";
 import { ACCOUNT_READ_TOOLS } from "./reads-accounts";
@@ -27,4 +28,4 @@ import { TIKTOK_ADS_WRITE_TOOLS } from "./writes-tiktok-ads";
 import { MORE_FB_TOOLS } from "./more-fb";
 import { MORE_IG_TOOLS } from "./more-ig";
 
-export const ALL_TOOLS: ChatTool[] = [...READ_TOOLS, ...PICTURE_TOOLS, ...COACH_TOOLS, ...RULE_READ_TOOLS, ...HEALTH_READ_TOOLS, ...ACCOUNT_READ_TOOLS, ...LANGUAGE_READ_TOOLS, ...SOON_READ_TOOLS, ...GROUP_READ_TOOLS, ...HELP_READ_TOOLS, ...WRITE_TOOLS, ...RULE_WRITE_TOOLS, ...ACCOUNT_WRITE_TOOLS, ...RESET_WRITE_TOOLS, ...GOAL_WRITE_TOOLS, ...TIKTOK_ADS_WRITE_TOOLS, ...MORE_READ_TOOLS, ...MORE_WRITE_TOOLS, sendMessageMedia, ...EXTRA_WRITE_TOOLS, ...NEWS_READ_TOOLS, ...NEWS_WRITE_TOOLS, ...MORE_FB_TOOLS, ...MORE_IG_TOOLS];
+export const ALL_TOOLS: ChatTool[] = [...READ_TOOLS, ...PICTURE_TOOLS, ...COACH_TOOLS, ...RULE_READ_TOOLS, ...HEALTH_READ_TOOLS, ...ACCOUNT_READ_TOOLS, ...LANGUAGE_READ_TOOLS, ...SOON_READ_TOOLS, ...GROUP_READ_TOOLS, ...HELP_READ_TOOLS, ...WRITE_TOOLS, ...RULE_WRITE_TOOLS, ...ACCOUNT_WRITE_TOOLS, ...RESET_WRITE_TOOLS, ...GOAL_WRITE_TOOLS, ...TIKTOK_ADS_WRITE_TOOLS, ...MORE_READ_TOOLS, ...MORE_WRITE_TOOLS, sendMessageMedia, ...EXTRA_WRITE_TOOLS, ...NEWS_READ_TOOLS, ...NEWS_WRITE_TOOLS, ...MORE_FB_TOOLS, ...MORE_IG_TOOLS, ...MORE_WA_TOOLS];

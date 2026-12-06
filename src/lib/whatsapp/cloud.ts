@@ -27,9 +27,9 @@ const BASE = `https://graph.facebook.com/${WA_GRAPH}`;
 export const WA_VERIFY_TOKEN = "gituas-whatsapp-webhook";
 
 type Body = Record<string, unknown> & { error?: { code?: number; message?: string } };
-type GraphResult = { ok: true; body: Body } | { ok: false; failure: MetaFailure; error: string };
+export type GraphResult = { ok: true; body: Body } | { ok: false; failure: MetaFailure; error: string };
 
-async function graph(path: string, token: string, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown } = {}): Promise<GraphResult> {
+export async function graph(path: string, token: string, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown } = {}): Promise<GraphResult> {
   try {
     const res = await fetch(`${BASE}/${path}`, {
       method: init.method ?? "GET",

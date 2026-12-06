@@ -36,9 +36,12 @@ describe("parseWaPayload", () => {
     expect(evs.map((e) => (e.kind === "message" ? e.text : null))).toEqual(["[image] ئەمە هەیە؟", "[audio]", "Yes", "Red"]);
   });
 
-  it("drops reactions, statuses and other objects", () => {
+  it("a reaction is never a message, a status is never an answer, and other objects are dropped", () => {
+    // A reaction that names no message says nothing; one that names a message is its own event (OC-3-WA, G-67), never a buyer message.
     expect(parseWaPayload(payload("messages", { messages: [{ from: "1", id: "r", type: "reaction", reaction: { emoji: "👍" } }] }))).toEqual([]);
-    expect(parseWaPayload(payload("messages", { statuses: [{ id: "wamid.1", status: "read" }] }))).toEqual([]);
+    expect(parseWaPayload(payload("messages", { messages: [{ from: "1", id: "r", type: "reaction", reaction: { message_id: "wamid.O", emoji: "👍" } }] })).map((e) => e.kind)).toEqual(["reaction"]);
+    expect(parseWaPayload(payload("messages", { statuses: [{ id: "wamid.1", status: "read" }] })).map((e) => e.kind)).toEqual(["status"]);
+    expect(parseWaPayload(payload("messages", { statuses: [{ id: "wamid.1", status: "mystery" }] }))).toEqual([]);
     expect(parseWaPayload({ object: "page", entry: [] })).toEqual([]);
     expect(parseWaPayload(null)).toEqual([]);
   });

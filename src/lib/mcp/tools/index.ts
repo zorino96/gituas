@@ -2,6 +2,7 @@
 import { linkTools } from "@/lib/mcp/tools/links";
 import { moreFbTools } from "@/lib/mcp/tools/more-fb";
 import { moreIgTools } from "@/lib/mcp/tools/more-ig";
+import { moreWaTools } from "@/lib/mcp/tools/more-wa";
 import { readTools } from "@/lib/mcp/tools/reads";
 import { moreReadTools } from "@/lib/mcp/tools/reads-more";
 import { soonTools } from "@/lib/mcp/tools/soon";
@@ -9,4 +10,4 @@ import { writeTools } from "@/lib/mcp/tools/writes";
 import { moreWriteTools } from "@/lib/mcp/tools/writes-more";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 
-export const mcpTools: McpToolDef[] = [...readTools, ...moreReadTools, ...writeTools, ...moreWriteTools, ...linkTools, ...soonTools, ...moreFbTools, ...moreIgTools];
+export const mcpTools: McpToolDef[] = [...readTools, ...moreReadTools, ...writeTools, ...moreWriteTools, ...linkTools, ...soonTools, ...moreFbTools, ...moreIgTools, ...moreWaTools];

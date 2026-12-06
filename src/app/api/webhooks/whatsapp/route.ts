@@ -7,7 +7,7 @@
 //
 // Configure in the Gituas Chat app → WhatsApp → Configuration, field `messages`
 // (and `smb_message_echoes`, `history` and `smb_app_state_sync` for numbers that stay on the WhatsApp Business app: G-30). Template changes (G-26) come on the fields
-// `message_template_status_update`, `message_template_quality_update` and `template_category_update`.
+// `message_template_status_update`, `message_template_quality_update` and `template_category_update`. Delivery statuses and reactions (G-66, G-67) arrive on `messages` too.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { after, NextResponse } from "next/server";
@@ -22,6 +22,7 @@ import { WA_VERIFY_TOKEN } from "@/lib/whatsapp/cloud";
 import { applyContacts, importHistory, recordEcho } from "@/lib/whatsapp/history-import";
 import { applyIdentityChange, resolveThreadKey } from "@/lib/whatsapp/identity";
 import { storeWaMedia } from "@/lib/whatsapp/media";
+import { recordReaction, recordStatus } from "@/lib/whatsapp/status";
 import { recordTemplateEvent } from "@/lib/whatsapp/template-events";
 import { parseWaPayload, type WaEvent } from "@/lib/whatsapp/webhook";
 
@@ -128,6 +129,16 @@ export async function POST(req: Request) {
     }
     if (ev.kind === "contacts") {
       await applyContacts(store.id, ev).catch((e) => console.error("[whatsapp] contacts sync failed:", e instanceof Error ? e.message : "unknown error"));
+      continue;
+    }
+    if (ev.kind === "status") {
+      // Sent / delivered / read / failed for a message we sent (G-66): recorded, never answered.
+      await recordStatus(store.id, ev);
+      continue;
+    }
+    if (ev.kind === "reaction") {
+      // A buyer's emoji on one of our messages (G-67): not a message, opens no window, is never answered.
+      await recordReaction(store.id, ev);
       continue;
     }
     if (ev.kind === "identity") {

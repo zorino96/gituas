@@ -30,6 +30,22 @@ export const TOOL_GROUPS = {
       "list_whatsapp_phone_contacts",
     ],
   },
+  whatsapp_more: {
+    about: "More WhatsApp: a tap-to-choose list, a link button or a location request to a customer, a contact card, sticker, emoji reaction or quoted reply, a PDF, a spoken voice note, blocking a customer, the public business profile, a chat QR code, the number's health and limits, message and billing statistics, and whether messages were delivered or read.",
+    tools: [
+      "send_whatsapp_interactive",
+      "send_whatsapp_extra",
+      "send_whatsapp_document",
+      "send_voice_note",
+      "block_whatsapp_user",
+      "create_whatsapp_qr",
+      "set_whatsapp_profile",
+      "get_whatsapp_profile",
+      "get_whatsapp_health",
+      "get_whatsapp_analytics",
+      "get_message_status",
+    ],
+  },
   instagram: {
     about: "How each Instagram post did, the Instagram quick questions and the chat menu (read and set).",
     tools: ["get_post_insights", "get_ice_breakers", "set_ice_breakers", "set_persistent_menu"],

@@ -56,6 +56,27 @@ export type WaEvent =
   /** The buyer changed their phone number or their BSUID: their old thread must follow them. */
   | { kind: "identity"; phoneNumberId: string; userId: string; previousUserId: string | null; waId: string | null }
   /**
+   * What WhatsApp reports about a message WE sent (G-66): sent, delivered, read or failed, with the error of a failure and, once billed, the pricing
+   * category. Never an answer to anything: it only updates the record of that message.
+   */
+  | {
+      kind: "status";
+      phoneNumberId: string;
+      messageId: string;
+      status: "sent" | "delivered" | "read" | "failed";
+      /** When WhatsApp says it happened (ms), or null. */
+      at: number | null;
+      errorCode: number | null;
+      errorText: string | null;
+      billable: boolean | null;
+      pricingCategory: string | null;
+    }
+  /**
+   * A buyer reacted to one of our messages with an emoji (G-67), or took the reaction away (`emoji` null). It is NOT a message from the buyer: it opens no
+   * 24-hour window, counts as no opt-in and is never answered.
+   */
+  | { kind: "reaction"; phoneNumberId: string; messageId: string; emoji: string | null; at: number | null }
+  /**
    * A message template changed (G-26): its review status (APPROVED, REJECTED, PAUSED, DISABLED...), its quality rating or its category.
    * These come for the whole WhatsApp Business Account (`wabaId`), not for one phone number.
    */
@@ -195,6 +216,15 @@ function messageText(m: Obj): string | null {
     const origin = str(obj(arr(m.contacts)[0]).origin);
     const phone = origin === "contact_request" ? shared.find(Boolean) : null;
     return phone ? `[contacts] +${phone}` : "[contacts]";
+  }
+  if (type === "location") {
+    // The pin the buyer shared (G-67): its coordinates, then the place's name and address when WhatsApp gave them. The words are the buyer's address.
+    const loc = obj(m.location);
+    const lat = typeof loc.latitude === "number" ? loc.latitude : Number(loc.latitude);
+    const lng = typeof loc.longitude === "number" ? loc.longitude : Number(loc.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return "[location]";
+    const words = [str(loc.name), str(loc.address)].filter(Boolean).join(", ");
+    return `[location] ${lat.toFixed(6)},${lng.toFixed(6)}${words ? ` ${words}` : ""}`.slice(0, 500);
   }
   if (type && (MEDIA as readonly string[]).includes(type)) {
     const caption = str(obj(m[type]).caption);
@@ -336,10 +366,37 @@ export function parseWaPayload(body: unknown): WaEvent[] {
             if (username) usernames.set(id, username);
           }
         }
+        for (const raw of arr(v.statuses)) {
+          const st = obj(raw);
+          const id = str(st.id);
+          const status = str(st.status);
+          if (!id || (status !== "sent" && status !== "delivered" && status !== "read" && status !== "failed")) continue;
+          const err = obj(arr(st.errors)[0]);
+          const pricing = obj(st.pricing);
+          const code = typeof err.code === "number" ? err.code : null;
+          const errorText = str(err.title) ?? str(err.message) ?? str(obj(err.error_data).details);
+          out.push({
+            kind: "status",
+            phoneNumberId,
+            messageId: id,
+            status,
+            at: waTimeMs(st.timestamp),
+            errorCode: code,
+            errorText: errorText ? errorText.slice(0, 300) : null,
+            billable: typeof pricing.billable === "boolean" ? pricing.billable : null,
+            pricingCategory: str(pricing.category),
+          });
+        }
         for (const raw of arr(v.messages)) {
           const m = obj(raw);
           const messageId = str(m.id);
           const system = obj(m.system);
+          if (m.type === "reaction") {
+            const rx = obj(m.reaction);
+            const target = str(rx.message_id);
+            if (target) out.push({ kind: "reaction", phoneNumberId, messageId: target, emoji: str(rx.emoji), at: waTimeMs(m.timestamp) });
+            continue;
+          }
           if (m.type === "system") {
             const sysType = str(system.type);
             const userId = str(system.user_id);

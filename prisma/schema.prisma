@@ -1251,6 +1251,7 @@ model Store {
   @@index([waPhoneNumberId])
   shopRules         ShopRule[]
   waContacts        WaContact[]
+  waMessageStatuses WaMessageStatus[]
 }
 
 model Product {
@@ -1505,6 +1506,31 @@ model WaContact {
 
   @@unique([storeId, contactKey])
   @@index([storeId, name])
+}
+
+/// What WhatsApp reported about one message the shop sent (OC-3-WA, G-66/G-67): sent / delivered / read / failed, the error of a failure, whether it was
+/// billed and under which pricing category, and the emoji a buyer reacted with. One row per message (the newest status wins, a failure is never overwritten
+/// by a later "sent"). Nothing reads this to decide whether a message may be sent: the 24-hour window and STOP come from the stored buyer messages.
+model WaMessageStatus {
+  id              String    @id @default(cuid())
+  storeId         String
+  /// WhatsApp's message id (wamid...), the same as ConversationMessage.externalMessageId.
+  messageId       String
+  /// sent | delivered | read | failed
+  status          String
+  statusAt        DateTime?
+  errorCode       Int?
+  errorText       String?
+  billable        Boolean?
+  pricingCategory String?
+  reaction        String?
+  reactionAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  store           Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, messageId])
+  @@index([storeId, updatedAt])
 }
 
 /// A brand video ad made by the AI (a script written by Claude, read by Pawan TTS, rendered by the motion engine).
