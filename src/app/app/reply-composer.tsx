@@ -20,6 +20,7 @@ export function ReplyComposer({
   onSend,
   onCancel,
   autoFocus = true,
+  canSendEmpty = false,
 }: {
   incoming: string;
   kind: "comment" | "dm";
@@ -28,6 +29,8 @@ export function ReplyComposer({
   onSend: (text: string) => Promise<{ ok: boolean; error?: string }>;
   onCancel?: () => void;
   autoFocus?: boolean;
+  /** A picture is waiting to go: send may be pressed with no text. */
+  canSendEmpty?: boolean;
 }) {
   // The WhatsApp order link is a shop tool; a newsroom has no orders.
   const isShop = useBase() === "/app";
@@ -101,7 +104,7 @@ export function ReplyComposer({
               {t.composer.close}
             </button>
           )}
-          <button type="button" className="gm-btn small" onClick={send} disabled={!text.trim() || tooLong || sending}>
+          <button type="button" className="gm-btn small" onClick={send} disabled={(!text.trim() && !canSendEmpty) || tooLong || sending}>
             <Send size={14} aria-hidden="true" />
             {sending ? t.composer.sending : t.composer.send}
           </button>

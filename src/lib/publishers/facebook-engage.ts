@@ -16,6 +16,7 @@
 import { FB_V, loadFbCred, type FbCred } from "./facebook";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 import { buildPrivateReply, type PrivateReplyInput } from "./private-reply";
+import { dmMediaBody, isWindowError, type DmMediaKind } from "./dm-media";
 
 export interface FbResult<T = unknown> {
   ok: boolean;
@@ -293,6 +294,26 @@ export async function sendMessengerMessage(tenantId: string, psid: string, text:
         return { ok: false, error: "Outside Messenger's 24-hour reply window — you can only reply within 24h of the person's last message." };
       }
       return fail("FB send message", r.status, j);
+    }
+    return { ok: true, data: { messageId: j?.message_id } };
+  });
+}
+
+/** Send one picture, video, audio clip or file to a PSID (G-6). Same 24h window as text; the caller checks type and size first. */
+export async function sendMessengerMedia(tenantId: string, psid: string, kind: DmMediaKind, url: string): Promise<FbResult<{ messageId?: string }>> {
+  return withCred(tenantId, async (cred) => {
+    const r = await fetch(`${FB_V}/${cred.pageId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...dmMediaBody("FB", psid, kind, url), access_token: cred.token }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const err = j?.error ?? {};
+      if (err.code === 10 || isWindowError(String(err.message ?? ""))) {
+        return { ok: false, error: "Outside Messenger's 24-hour reply window — you can only reply within 24h of the person's last message." };
+      }
+      return fail("FB send media", r.status, j);
     }
     return { ok: true, data: { messageId: j?.message_id } };
   });

@@ -19,6 +19,7 @@
 import { getIgCred, V, type IgCred } from "./instagram";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 import { buildPrivateReply } from "./private-reply";
+import { dmMediaBody, igMediaShareBody, isWindowError, type DmMediaKind } from "./dm-media";
 
 export interface IgResult<T = unknown> {
   ok: boolean;
@@ -268,6 +269,38 @@ export async function sendInstagramDM(tenantId: string, recipientId: string, tex
     }
     return { ok: true, data: { messageId: j?.message_id } };
   });
+}
+
+async function postIgDmBody(tenantId: string, label: string, build: (cred: IgCred) => Record<string, unknown>): Promise<IgResult<{ messageId?: string }>> {
+  return withCred(tenantId, async (cred) => {
+    const r = await fetch(`${V}/${cred.igUserId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...build(cred), access_token: cred.token }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const err = j?.error ?? {};
+      if (isWindowError(`${err.error_subcode ?? ""} ${err.message ?? ""}`)) {
+        return { ok: false, error: "Outside Instagram's 24-hour reply window — you can only reply within 24h of the person's last message." };
+      }
+      return fail(label, r.status, j);
+    }
+    return { ok: true, data: { messageId: j?.message_id } };
+  });
+}
+
+/**
+ * Send one picture, video, audio clip or PDF in a DM (G-6). `url` must be a public https address (our storage). Same 24h
+ * window as text. Types and sizes are checked by the caller with checkDmMedia (src/lib/publishers/dm-media.ts).
+ */
+export function sendInstagramDMMedia(tenantId: string, recipientId: string, kind: DmMediaKind, url: string): Promise<IgResult<{ messageId?: string }>> {
+  return postIgDmBody(tenantId, "IG send DM media", () => dmMediaBody("IG", recipientId, kind, url));
+}
+
+/** Send one of the account's own published posts into a DM as a card (MEDIA_SHARE). Same 24h window. */
+export function sendInstagramMediaShare(tenantId: string, recipientId: string, postId: string): Promise<IgResult<{ messageId?: string }>> {
+  return postIgDmBody(tenantId, "IG send DM media share", () => igMediaShareBody(recipientId, postId));
 }
 
 // ---------- insights -------------------------------------------------------

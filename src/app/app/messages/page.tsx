@@ -40,6 +40,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     <>
     <AccountSwitcher lists={{ FB: lists.META_FACEBOOK, IG: lists.META_INSTAGRAM }} selected={{ FB: conns.META_FACEBOOK.accountId, IG: conns.META_INSTAGRAM.accountId }} />
     <MessagesClient
+      workspaceId={ws.id}
       accounts={{ FB: conns.META_FACEBOOK.accountId, IG: conns.META_INSTAGRAM.accountId }}
       initial={conversations}
       orderBuyers={orderBuyers}

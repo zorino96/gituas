@@ -9,6 +9,9 @@ import type { MConversation, Platform } from "@/lib/merchant/types";
 import { useLang, useT } from "@/lib/i18n/client";
 import { useBase } from "../use-base";
 import { sendMessageAction } from "../actions";
+import { sendMessageMediaAction } from "./media-action";
+import { MediaBar, type DmAttachment } from "./media-bar";
+import { dmMediaCopy } from "@/lib/i18n/dm-media";
 import { ReplyComposer } from "../reply-composer";
 import { pickedReplies, QuickRepliesBar } from "./quick-replies-bar";
 import type { ReplyKind } from "@/lib/shop/quick-replies";
@@ -23,8 +26,11 @@ export function MessagesClient({
   accounts,
   orderBuyers,
   flags,
+  workspaceId,
 }: {
   initial: MConversation[];
+  /** The workspace, for uploading a picture or video into a chat. Without it the picture button is not shown. */
+  workspaceId?: string;
   /** Participant id → why the assistant left the chat to the owner ("unclear", "needs_you"). */
   flags?: Record<string, string>;
   /** Shop only: participant ids with an open order, shown under the Orders tab. */
@@ -42,7 +48,9 @@ export function MessagesClient({
   const isNews = base === "/newsroom";
   const who = isNews ? t.messages.viewer : t.messages.customer;
   const lang = useLang();
+  const mediaCopy = dmMediaCopy(lang);
   const [picked, setPicked] = useState<ReplyKind[]>([]);
+  const [attached, setAttached] = useState<DmAttachment | null>(null);
   const [convs, setConvs] = useState(initial);
   const [openId, setOpenId] = useState<string | null>(null);
   const [refreshing, startRefresh] = useTransition();
@@ -66,7 +74,7 @@ export function MessagesClient({
     return (
       <div>
         <div className="gm-row" style={{ marginBottom: 12 }}>
-          <button type="button" className="gm-btn quiet small" onClick={() => setOpenId(null)} aria-label={t.messages.back}>
+          <button type="button" className="gm-btn quiet small" onClick={() => { setOpenId(null); setAttached(null); }} aria-label={t.messages.back}>
             <ArrowRight size={15} aria-hidden="true" />
           </button>
           <div>
@@ -93,21 +101,33 @@ export function MessagesClient({
             waUrl={waUrl}
             maxLength={1000}
             autoFocus={false}
+            canSendEmpty={!!attached}
             onSend={async (text) => {
-              const r = await sendMessageAction(open.platform, open.participantId!, text, accounts?.[open.platform], pickedReplies(picked, lang));
+              const account = accounts?.[open.platform];
+              const now = () => new Date().toISOString();
+              const add = (label: string) => setConvs((prev) => prev.map((c) => (c.id !== open.id ? c : { ...c, messages: [...c.messages, { id: `local-${Date.now()}-${c.messages.length}`, text: label, fromUs: true, createdAt: now() }] })));
+              // A picture or video goes first; a text written with it follows as its own message (neither platform takes a caption).
+              if (attached) {
+                const m = await sendMessageMediaAction(open.platform, open.participantId!, attached.url, account);
+                if (!m.ok) return m;
+                add(mediaCopy.sentLabel);
+                setAttached(null);
+                if (!text.trim()) return m;
+                const r = await sendMessageAction(open.platform, open.participantId!, text, account, pickedReplies(picked, lang));
+                if (!r.ok) return { ok: false, error: `${mediaCopy.textFailed} ${r.error}` };
+                setPicked([]);
+                add(text.trim());
+                return r;
+              }
+              const r = await sendMessageAction(open.platform, open.participantId!, text, account, pickedReplies(picked, lang));
               if (r.ok) {
                 setPicked([]);
-                setConvs((prev) =>
-                  prev.map((c) =>
-                    c.id !== open.id
-                      ? c
-                      : { ...c, messages: [...c.messages, { id: `local-${Date.now()}`, text: text.trim(), fromUs: true, createdAt: new Date().toISOString() }] },
-                  ),
-                );
+                add(text.trim());
               }
               return r;
             }}
           />
+          {workspaceId && <MediaBar workspaceId={workspaceId} platform={open.platform} value={attached} onChange={setAttached} />}
           <QuickRepliesBar picked={picked} onChange={setPicked} />
           </>
         ) : (
