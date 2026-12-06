@@ -394,6 +394,7 @@ export const en: Dict = {
       surface: "Type",
       surfaceFeed: "Post",
       surfaceStory: "Story (24 hours, no caption)",
+      surfaceCarousel: "Carousel (several photos or videos in one post)",
       language: "Video language",
       kind: "Kind",
       kindAd: "Ad",
@@ -869,6 +870,16 @@ export const en: Dict = {
     storyVideoLength: "A story video should be 3 to 60 seconds long; this one is outside that.",
     storyPosted: "Story published.",
     storyBadge: "Story",
+    // carousel (several photos or videos in one post)
+    carouselLabel: (n: number) => `Carousel · ${n} of 10`,
+    carouselHint: "The first one is the cover. Up to 10 photos or videos in one post.",
+    carouselFull: "10 is the most in one post.",
+    carouselBadge: (n: number) => `Carousel · ${n}`,
+    addMore: "Add another photo or video",
+    moveEarlier: "Move earlier",
+    moveLater: "Move later",
+    removeItem: (n: number) => `Remove item ${n}`,
+    itemLabel: (n: number) => `Item ${n}`,
 
     // when
     whenSec: "When",

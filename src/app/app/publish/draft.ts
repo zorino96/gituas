@@ -4,10 +4,16 @@
 // throw (private windows, blocked site data); every call here survives that and simply keeps nothing.
 
 import { isOwnBlobUrl, type Target } from "@/lib/merchant/caption";
+import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
+
+export type DraftMedia = { url: string; pathname: string; type: "IMAGE" | "VIDEO"; durationSec?: number };
 
 export interface PublishDraft {
   caption: string;
-  media: { url: string; pathname: string; type: "IMAGE" | "VIDEO"; durationSec?: number } | null;
+  /** The post's file; with a carousel, the first one (so everything that asks "is there a file" is unchanged). */
+  media: DraftMedia | null;
+  /** A carousel's whole list (2 to 10 files, in order). Missing (every draft saved before carousels, and every single post) means no list. */
+  mediaList?: DraftMedia[];
   targets: Target[];
   productId: string;
   mode: "now" | "later";
@@ -52,18 +58,33 @@ export function readDraft(store: Store | null, workspaceId: string, now: number 
     if (typeof d.caption !== "string" || typeof d.productId !== "string" || typeof d.runAtLocal !== "string") return null;
     if (d.mode !== "now" && d.mode !== "later") return null;
     if (!Array.isArray(d.targets) || !d.targets.every((x) => TARGETS.includes(x))) return null;
+    // Only media this workspace uploaded to our own Blob store, so a stale or tampered entry cannot be published.
+    const clean = (m: DraftMedia | undefined | null): DraftMedia | null | undefined => {
+      if (!m) return null;
+      if (typeof m.url !== "string" || !isOwnBlobUrl(m.url, workspaceId)) return undefined;
+      if (typeof m.pathname !== "string" || !m.pathname.startsWith(`merchant/${workspaceId}/`)) return undefined;
+      if (m.type !== "IMAGE" && m.type !== "VIDEO") return undefined;
+      return { url: m.url, pathname: m.pathname, type: m.type, ...(typeof m.durationSec === "number" ? { durationSec: m.durationSec } : {}) };
+    };
     let media: PublishDraft["media"] = null;
     if (d.media) {
-      const m = d.media;
-      // Only media this workspace uploaded to our own Blob store, so a stale or tampered entry cannot be published.
-      if (typeof m.url !== "string" || !isOwnBlobUrl(m.url, workspaceId)) return null;
-      if (typeof m.pathname !== "string" || !m.pathname.startsWith(`merchant/${workspaceId}/`)) return null;
-      if (m.type !== "IMAGE" && m.type !== "VIDEO") return null;
-      media = { url: m.url, pathname: m.pathname, type: m.type, ...(typeof m.durationSec === "number" ? { durationSec: m.durationSec } : {}) };
+      const c = clean(d.media);
+      if (!c) return null;
+      media = c;
+    }
+    let mediaList: DraftMedia[] | undefined;
+    if (d.mediaList !== undefined) {
+      // A list that is not a whole, valid list of 2 to 10 files makes the draft unusable, like a bad single file does.
+      if (!Array.isArray(d.mediaList) || d.mediaList.length < 2 || d.mediaList.length > CAROUSEL_MAX) return null;
+      const items = d.mediaList.map(clean);
+      if (items.some((x) => !x)) return null;
+      mediaList = items as DraftMedia[];
+      media = mediaList[0];
     }
     const draft: PublishDraft = {
       caption: d.caption,
       media,
+      ...(mediaList ? { mediaList } : {}),
       targets: d.targets,
       productId: d.productId,
       mode: d.mode,

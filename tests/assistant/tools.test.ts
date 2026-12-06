@@ -145,6 +145,49 @@ describe("a story post (surface STORY)", () => {
   });
 });
 
+describe("a carousel post (medias)", () => {
+  const base = { caption: "New arrivals", targets: ["FB", "IG"] };
+  const ids3 = new Set(["a1", "a2", "a3"]);
+
+  it("takes 2 to 10 attached ids on both post tools, in order, and nothing else", () => {
+    expect(parseProposal({ tool: "post_now", args: { ...base, medias: ["a2", "a1"] } }, ids)?.args).toMatchObject({ medias: ["a2", "a1"] });
+    expect(parseProposal({ tool: "schedule_post", args: { ...base, medias: ["a1", "a2"], when: "2026-10-20T19:30" } }, ids)?.args).toMatchObject({ medias: ["a1", "a2"] });
+    // One file is a normal post (media), more than ten is not a carousel.
+    expect(parseProposal({ tool: "post_now", args: { ...base, medias: ["a1"] } }, ids)).toBeNull();
+    const eleven = Array.from({ length: 11 }, (_, i) => `a${i + 1}`);
+    expect(parseProposal({ tool: "post_now", args: { ...base, medias: eleven } }, new Set(eleven))).toBeNull();
+    const ten = eleven.slice(0, 10);
+    expect(parseProposal({ tool: "post_now", args: { ...base, medias: ten } }, new Set(ten))).not.toBeNull();
+    expect(parseProposal({ tool: "post_now", args: { ...base, medias: ["a1", "nope"] } }, ids)).toBeNull();
+    expect(parseProposal({ tool: "post_now", args: { ...base, medias: ["a1", "a9"] } }, ids3)).toBeNull();
+  });
+
+  it("an id that was not attached is refused, like a single media id", () => {
+    expect(parseProposal({ tool: "post_now", args: { ...base, medias: ["a1", "a3"] } }, ids)).toBeNull();
+  });
+
+  it("the card says Carousel and lists every file in order", () => {
+    const p = parseProposal({ tool: "post_now", args: { caption: "x", targets: ["IG"], medias: ["a2", "a1"] } }, ids)!;
+    const lines = proposalLines(p, { ...labels, surfaceCarousel: "Carousel" }, { files: { a1: "bag.jpg", a2: "ring.jpg" }, shop: "My shop" });
+    expect(lines).toContainEqual({ label: "Type", value: "Carousel" });
+    expect(lines).toContainEqual({ label: "Media", value: "ring.jpg, bag.jpg" });
+    expect(lines).toContainEqual({ label: "Caption", value: "x" });
+  });
+
+  it("a single-file post's card is as it was (no type row)", () => {
+    const lines = proposalLines(parseProposal({ tool: "post_now", args: { caption: "x", targets: ["FB"], media: "a1" } }, ids)!, { ...labels, surfaceCarousel: "Carousel" });
+    expect(lines.map((l) => l.label)).not.toContain("Type");
+  });
+
+  it("tells the model how a carousel works and that a story takes one file", async () => {
+    const { TOOL_HELP, CAROUSEL_POST_ARGS } = await import("@/lib/assistant/tools");
+    expect(TOOL_HELP).toContain('medias?: ["a1","a2"]');
+    expect(CAROUSEL_POST_ARGS).toMatch(/2 to 10/);
+    expect(CAROUSEL_POST_ARGS).toMatch(/Facebook takes pictures only/);
+    expect(CAROUSEL_POST_ARGS).toMatch(/a Story takes exactly one file/);
+  });
+});
+
 describe("make_video's photo switch", () => {
   it("is a true or false, kept as given, and left out when the model did not give it", () => {
     expect(parseProposal({ tool: "make_video", args: { idea: "Hinterkaifeck murders 1922", kind: "story", photos: false } }, ids)?.args).toEqual({ idea: "Hinterkaifeck murders 1922", kind: "story", photos: false });

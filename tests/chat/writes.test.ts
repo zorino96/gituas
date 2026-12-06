@@ -408,6 +408,33 @@ describe("the older tools' cards", () => {
     expect(vi.mocked(publishAction).mock.calls[0][0]).toEqual({ caption: "", targets: ["FB"], media: { url: OWN, pathname: img.pathname, type: "IMAGE" }, surface: "STORY" });
   });
 
+  it("take a carousel: the card says so and lists the files, and every refusal is in words", async () => {
+    const c = await cardOf("post_now", { caption: "New", targets: ["FB"], medias: ["a2", "a1"] });
+    expect(c.lines).toContainEqual({ label: "Type", value: dict("en").assistant.fields.surfaceCarousel });
+    expect(c.lines).toContainEqual({ label: dict("en").assistant.fields.media, value: "bag.png, bag.jpg" });
+    // An Instagram carousel can mix pictures and a video; every picture must be a JPEG.
+    shop.ig = { connected: true, accountId: "ig1" };
+    await expect(cardOf("post_now", { caption: "x", targets: ["IG"], medias: ["a1", "a3"] })).resolves.toBeTruthy();
+    expect(await refusal(cardOf("post_now", { caption: "x", targets: ["IG"], medias: ["a1", "a2"] }))).toMatch(/JPEG/);
+    // Facebook takes pictures only: the video is never dropped silently.
+    expect(await refusal(cardOf("post_now", { caption: "x", targets: ["FB"], medias: ["a1", "a3"] }))).toMatch(/pictures only.*video on its own/i);
+    // A story is one file.
+    expect(await refusal(cardOf("post_now", { caption: "", targets: ["FB"], medias: ["a1", "a2"], surface: "STORY" }))).toMatch(/exactly one file/);
+    // An id that is not attached.
+    expect(await refusal(cardOf("post_now", { caption: "x", targets: ["FB"], medias: ["a1", "a9"] }))).toMatch(/not one of the files/);
+    // Instagram needs media: a list counts.
+    await expect(cardOf("post_now", { caption: "", targets: ["IG"], medias: ["a1", "a3"] })).resolves.toBeTruthy();
+  });
+
+  it("run a carousel as one post with the whole list", async () => {
+    vi.mocked(publishAction).mockResolvedValue({ ok: true, results: [{ target: "FB", ok: true }] });
+    const r = await run("post_now", { caption: "New", targets: ["FB"], medias: ["a1", "a2"] });
+    expect(r.ok).toBe(true);
+    const sent = vi.mocked(publishAction).mock.calls.at(-1)![0];
+    expect(sent.mediaList?.map((m: { pathname: string }) => m.pathname)).toEqual([img.pathname, png.pathname]);
+    expect(sent.media).toEqual(sent.mediaList![0]);
+  });
+
   it("refuse a scheduled time that is too soon or too far, and show the Baghdad time of one that is fine", async () => {
     const soon = new Date(Date.now() + 3 * 3_600_000 + 2 * 60_000).toISOString().slice(0, 16);
     expect(await refusal(cardOf("schedule_post", { caption: "x", targets: ["FB"], when: soon }))).toMatch(/Baghdad/);

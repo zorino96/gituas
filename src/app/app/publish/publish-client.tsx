@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "r
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { upload } from "@/lib/upload-client";
-import { ImagePlus, Sparkles, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImagePlus, Plus, Sparkles, X } from "lucide-react";
 
 import { CAPTION_LIMITS, CITY_TAGS, captionProblems, mergeHashtags, YT_DESCRIPTION_MAX, YT_PRIVACY, YT_TITLE_MAX, ytDescriptionBytes, youtubeOptionProblems, youtubeTitle, type Target, type YtPrivacy } from "@/lib/merchant/caption";
 import type { PublishOutcome } from "@/lib/merchant/publish-core";
@@ -25,6 +25,7 @@ import { imageToJpeg } from "./to-jpeg";
 import { AiMediaPanel, type AiMediaConfig } from "./ai-media-panel";
 import { TikTokFields, useTikTokForm } from "./tiktok-section";
 import { storyVideoOutOfRange, withoutStoryBlocked } from "./story-ui";
+import { carouselBlock, moveItem, roomFor, withoutCarouselBlocked } from "./carousel-ui";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 const MAX_BYTES = 250 * 1024 * 1024;
@@ -34,6 +35,19 @@ interface Media {
   pathname: string;
   type: "IMAGE" | "VIDEO";
   durationSec?: number;
+}
+
+/** One file of the post: being uploaded (`media` null) or ready. `src` is what the thumbnail shows (a local copy while it uploads). */
+interface Slot {
+  key: string;
+  src: string;
+  type: "IMAGE" | "VIDEO";
+  media: Media | null;
+  progress: number;
+}
+
+function newKey(): string {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
 function readDuration(file: File): Promise<number | undefined> {
@@ -75,15 +89,14 @@ export function PublishClient({
   const t = useT();
   const isNewsroom = base === "/newsroom";
 
-  // media
+  // media: the files of the post, in order. One file is a normal post; two to ten pictures and/or videos are a carousel (the first is the cover).
   const fileInput = useRef<HTMLInputElement>(null);
-  // Counts every change of the attached media: a slower upload or AI answer from before it cannot overwrite a newer pick.
-  const mediaSeq = useRef(0);
-  const [preview, setPreview] = useState<{ src: string; type: "IMAGE" | "VIDEO" } | null>(
-    initial ? { src: initial.media.url, type: initial.media.type } : null,
+  const [slots, setSlots] = useState<Slot[]>(() =>
+    initial ? [{ key: "initial", src: initial.media.url, type: initial.media.type, media: initial.media, progress: 100 }] : [],
   );
-  const [media, setMedia] = useState<Media | null>(initial?.media ?? null);
-  const [progress, setProgress] = useState<number | null>(null);
+  // The latest list, for the code that runs after an await (an upload that finishes later must not act on an old list).
+  const slotsRef = useRef(slots);
+  slotsRef.current = slots;
   const [mediaError, setMediaError] = useState<string | null>(null);
 
   // news draft — dropped the moment the post stops being that draft's post
@@ -168,24 +181,28 @@ export function PublishClient({
   const [draftRestored, setDraftRestored] = useState(false);
 
   const targets = (Object.keys(on) as Target[]).filter((t) => on[t]);
-  const isVideo = media?.type === "VIDEO";
-  const uploading = progress !== null && !media;
+  // The finished files, the first one (what every "is there a file" check reads), and what kind of post they make.
+  const list = useMemo(() => slots.flatMap((x) => (x.media ? [x.media] : [])), [slots]);
+  const media = list[0] ?? null;
+  const carousel = list.length >= 2;
+  const hasVideo = list.some((m) => m.type === "VIDEO");
+  // "The post is one video": a carousel is never one video (TikTok shows its photo form, YouTube is off).
+  const isVideo = !carousel && media?.type === "VIDEO";
+  const uploading = slots.some((x) => !x.media);
+  const room = roomFor(slots.length, story);
 
   // Bring back this workspace's unpublished draft, unless the page opened with a news draft of its own.
   useEffect(() => {
     const d = initial ? null : readDraft(browserStore(), workspaceId);
     if (d) {
       setCaption(d.caption);
-      if (d.media) {
-        setMedia(d.media);
-        setPreview({ src: d.media.url, type: d.media.type });
-        setProgress(100);
-      }
+      const restored = d.mediaList ?? (d.media ? [d.media] : []);
+      if (restored.length) setSlots(restored.map((m, i) => ({ key: `draft-${i}`, src: m.url, type: m.type, media: m, progress: 100 })));
       setOn({
         FB: d.targets.includes("FB") && !!accounts.FB,
         IG: d.targets.includes("IG") && !!accounts.IG && !!d.media,
         TT: d.targets.includes("TT") && !!accounts.TT && !!d.media && d.mode === "now",
-        YT: d.targets.includes("YT") && !!accounts.YT && d.media?.type === "VIDEO",
+        YT: d.targets.includes("YT") && !!accounts.YT && !d.mediaList && d.media?.type === "VIDEO",
       });
       setProductId(products.some((p) => p.id === d.productId) ? d.productId : "");
       setMode(d.mode);
@@ -204,6 +221,7 @@ export function PublishClient({
     writeDraft(browserStore(), workspaceId, {
       caption,
       media,
+      ...(carousel ? { mediaList: list } : {}),
       targets: (Object.keys(on) as Target[]).filter((k) => on[k]),
       productId,
       mode,
@@ -211,7 +229,7 @@ export function PublishClient({
       ...(story ? { surface } : {}),
       savedAt: Date.now(),
     });
-  }, [draftReady, newsDraftId, workspaceId, caption, media, on, productId, mode, runAtLocal, story, surface]);
+  }, [draftReady, newsDraftId, workspaceId, caption, media, list, carousel, on, productId, mode, runAtLocal, story, surface]);
 
   // Instagram and TikTok need media (photo or video); YouTube needs a video. Switch them off when that stops being true.
   useEffect(() => {
@@ -222,6 +240,12 @@ export function PublishClient({
   useEffect(() => {
     if (story && (on.TT || on.YT)) setOn((o) => withoutStoryBlocked(o));
   }, [story, on.TT, on.YT]);
+
+  // A carousel goes where it fits: Facebook and TikTok take pictures only, YouTube one video. Those switches go off and say why (below).
+  const carouselBlockedOn = (["FB", "TT", "YT"] as Target[]).some((tg) => on[tg] && carouselBlock(tg, list));
+  useEffect(() => {
+    if (carouselBlockedOn) setOn((o) => withoutCarouselBlocked(o, list));
+  }, [carouselBlockedOn, list]);
 
   // TikTok is never scheduled: scheduled mode switches it off, and a finished upload cannot switch it back on.
   useEffect(() => {
@@ -253,24 +277,43 @@ export function PublishClient({
     router.replace(`${base}/publish`);
   }
 
-  async function pickFile(file: File) {
+  /** Add files to the post: each one appears as a thumbnail at once and uploads in turn. A story takes one file, a carousel up to ten. */
+  async function pickFiles(files: File[]) {
     setMediaError(null);
     setResults(null);
-    if (!ACCEPT.split(",").includes(file.type)) {
-      setMediaError(t.publish.badType);
-      return;
+    const asStory = storyRef.current;
+    const room = roomFor(slotsRef.current.length, asStory);
+    const picked: { file: File; slot: Slot }[] = [];
+    let problem: string | null = null;
+    for (const file of files) {
+      if (!ACCEPT.split(",").includes(file.type)) {
+        problem = t.publish.badType;
+        continue;
+      }
+      if (file.size > MAX_BYTES) {
+        problem = t.publish.tooBig;
+        continue;
+      }
+      if (picked.length >= room) {
+        problem = asStory ? t.actions.publish.storyOneMedia : t.publish.carouselFull;
+        break;
+      }
+      const type = file.type.startsWith("video/") ? "VIDEO" : "IMAGE";
+      picked.push({ file, slot: { key: newKey(), src: URL.createObjectURL(file), type, media: null, progress: 0 } });
     }
-    if (file.size > MAX_BYTES) {
-      setMediaError(t.publish.tooBig);
-      return;
-    }
+    if (problem) setMediaError(problem);
+    if (!picked.length) return;
     dropNewsDraft();
-    const seq = ++mediaSeq.current;
-    const type = file.type.startsWith("video/") ? "VIDEO" : "IMAGE";
-    if (preview) URL.revokeObjectURL(preview.src);
-    setPreview({ src: URL.createObjectURL(file), type });
-    setMedia(null);
-    setProgress(0);
+    // The first file of a post switches Instagram (and TikTok) on, as it always did; adding more never switches anything back on.
+    const first = slotsRef.current.length === 0;
+    setSlots((s) => [...s, ...picked.map((x) => x.slot)]);
+    for (const { file, slot } of picked) await uploadSlot(file, slot, first && slot === picked[0].slot);
+  }
+
+  async function uploadSlot(file: File, slot: Slot, switchOn: boolean) {
+    const patch = (change: Partial<Slot>) => setSlots((s) => s.map((x) => (x.key === slot.key ? { ...x, ...change } : x)));
+    const gone = () => !slotsRef.current.some((x) => x.key === slot.key);
+    const type = slot.type;
     try {
       const durationSec = type === "VIDEO" ? await readDuration(file) : undefined;
       // Instagram accepts only JPEG, and TikTok's photo posts accept JPEG/WebP — convert everything else.
@@ -280,42 +323,50 @@ export function PublishClient({
         access: "public",
         handleUploadUrl: "/api/app/upload",
         contentType: upFile.type,
-        onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
+        onUploadProgress: ({ percentage }) => patch({ progress: Math.round(percentage) }),
       });
-      if (seq !== mediaSeq.current) return;
-      setMedia({ url: blob.url, pathname: blob.pathname, type, durationSec });
-      setProgress(100);
-      setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT && !storyRef.current }));
+      // Removed while it uploaded: nothing to attach it to any more.
+      if (gone()) return;
+      patch({ media: { url: blob.url, pathname: blob.pathname, type, durationSec }, progress: 100 });
+      if (switchOn) setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT && !storyRef.current }));
     } catch (e) {
-      if (seq !== mediaSeq.current) return;
-      setProgress(null);
-      setPreview(null);
+      if (gone()) return;
+      setSlots((s) => s.filter((x) => x.key !== slot.key));
+      if (slot.src.startsWith("blob:")) URL.revokeObjectURL(slot.src);
       setMediaError(t.publish.uploadFailed(e instanceof Error ? e.message : t.common.error));
     }
   }
 
   /** A picture or video the AI made becomes the post's media, as if it had been picked and uploaded. */
   function attachAi(m: Media, aiCaption?: string | null) {
-    mediaSeq.current++;
     setMediaError(null);
     setResults(null);
     dropNewsDraft();
-    if (preview) URL.revokeObjectURL(preview.src);
-    setPreview({ src: m.url, type: m.type });
-    setMedia(m);
-    setProgress(100);
+    for (const x of slotsRef.current) if (x.src.startsWith("blob:")) URL.revokeObjectURL(x.src);
+    setSlots([{ key: newKey(), src: m.url, type: m.type, media: m, progress: 100 }]);
     setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT && !storyRef.current }));
     if (aiCaption && !caption.trim()) setCaption(aiCaption);
   }
 
   function clearMedia() {
-    mediaSeq.current++;
-    if (preview) URL.revokeObjectURL(preview.src);
-    setPreview(null);
-    setMedia(null);
-    setProgress(null);
+    for (const x of slotsRef.current) if (x.src.startsWith("blob:")) URL.revokeObjectURL(x.src);
+    setSlots([]);
     if (fileInput.current) fileInput.current.value = "";
     dropNewsDraft();
+  }
+
+  function removeSlot(key: string) {
+    const gone = slotsRef.current.find((x) => x.key === key);
+    if (gone?.src.startsWith("blob:")) URL.revokeObjectURL(gone.src);
+    const left = slotsRef.current.filter((x) => x.key !== key);
+    setSlots(left);
+    setMediaError(null);
+    if (!left.length && fileInput.current) fileInput.current.value = "";
+    dropNewsDraft();
+  }
+
+  function moveSlot(index: number, by: -1 | 1) {
+    setSlots((s) => moveItem(s, index, index + by));
   }
 
   function suggest() {
@@ -333,11 +384,11 @@ export function PublishClient({
     () =>
       on.TT && tt
         ? tiktokProblems(
-            { privacy, commercial, yourBrand, branded, durationSec: media?.durationSec },
+            { privacy, commercial, yourBrand, branded, durationSec: carousel ? undefined : media?.durationSec },
             { privacyOptions: tt.privacyOptions, maxDurationSec: tt.maxDurationSec },
           )
         : [],
-    [on.TT, tt, privacy, commercial, yourBrand, branded, media?.durationSec],
+    [on.TT, tt, privacy, commercial, yourBrand, branded, media?.durationSec, carousel],
   );
 
   const youtube = { title: ytTitle ?? youtubeTitle(caption), description: ytDescription ?? caption, privacy: ytPrivacy, madeForKids: ytKids };
@@ -348,6 +399,8 @@ export function PublishClient({
   if (story) {
     if (!media) blockers.push(t.actions.publish.storyNeedsMedia);
   } else if (!caption.trim() && !media) blockers.push(t.publish.blockNeedContent);
+  // A story is exactly one file: the others have to go (or it is a normal post).
+  if (story && list.length > 1) blockers.push(t.actions.publish.storyOneMedia);
   if (uploading) blockers.push(t.publish.blockUploading);
   if (captionIssues.length && !story) blockers.push(t.publish.blockCaptionLong);
   if ((["FB", "IG", "TT", "YT"] as Target[]).some((tg) => on[tg] && multi(tg) && !sel[tg].length)) blockers.push(t.publish.blockPickAccount);
@@ -376,6 +429,7 @@ export function PublishClient({
               caption,
               targets,
               media: media ?? undefined,
+              ...(carousel ? { mediaList: list } : {}),
               tiktok: on.TT ? { privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, branded } : undefined,
               accounts: chosenAccounts(),
               youtube: on.YT ? youtube : undefined,
@@ -402,7 +456,7 @@ export function PublishClient({
       const r = await schedulePublishAction(
         story
           ? { caption: "", targets, media: media ?? undefined, accounts: chosenAccounts(), surface: "STORY" }
-          : { caption, targets, media: media ?? undefined, newsDraftId: newsDraftId ?? undefined, productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts() },
+          : { caption, targets, media: media ?? undefined, ...(carousel ? { mediaList: list } : {}), newsDraftId: newsDraftId ?? undefined, productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts() },
         runAtLocal,
       );
       if (!r.ok) {
@@ -564,28 +618,79 @@ export function PublishClient({
         </div>
       )}
 
-      {/* media */}
-      {preview ? (
+      {/* media: one file is a normal post; 2 to 10 pictures and/or videos are a carousel (the first is the cover) */}
+      {slots.length === 1 ? (
         <div className="gm-card">
-          {preview.type === "VIDEO" ? (
-            <video src={preview.src} className="gm-preview" controls playsInline muted />
+          {slots[0].type === "VIDEO" ? (
+            <video src={slots[0].src} className="gm-preview" controls playsInline muted />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview.src} alt="" className="gm-preview" />
+            <img src={slots[0].src} alt="" className="gm-preview" />
           )}
-          {progress !== null && progress < 100 && (
+          {!slots[0].media && slots[0].progress < 100 && (
             <div className="gm-progress" aria-label={t.publish.uploadAria}>
-              <i style={{ width: `${progress}%` }} />
+              <i style={{ width: `${slots[0].progress}%` }} />
             </div>
           )}
           <div className="gm-between" style={{ marginTop: 10 }}>
             <span className="gm-time">
-              {media ? (isVideo && media.durationSec ? t.publish.videoSecs(Math.round(media.durationSec)) : t.publish.ready) : t.publish.uploading(progress ?? 0)}
+              {media ? (isVideo && media.durationSec ? t.publish.videoSecs(Math.round(media.durationSec)) : t.publish.ready) : t.publish.uploading(slots[0].progress)}
             </span>
             <button type="button" className="gm-btn quiet small" onClick={clearMedia} disabled={uploading}>
               <X size={14} aria-hidden="true" /> {t.publish.remove}
             </button>
           </div>
+          {room > 0 && (
+            <button type="button" className="gm-btn quiet small" style={{ marginTop: 8 }} onClick={() => fileInput.current?.click()}>
+              <Plus size={14} aria-hidden="true" /> {t.publish.addMore}
+            </button>
+          )}
+        </div>
+      ) : slots.length > 1 ? (
+        <div className="gm-card">
+          <div className="gm-between">
+            <b>{t.publish.carouselLabel(slots.length)}</b>
+            <button type="button" className="gm-btn quiet small" onClick={clearMedia} disabled={uploading}>
+              <X size={14} aria-hidden="true" /> {t.publish.remove}
+            </button>
+          </div>
+          <p className="gm-hint" style={{ margin: "4px 0 0" }}>{t.publish.carouselHint}</p>
+          <div className="gm-slots">
+            {slots.map((x, i) => (
+              <div key={x.key} className="gm-slot">
+                {x.type === "VIDEO" ? (
+                  <video src={x.src} muted playsInline preload="metadata" aria-label={t.publish.itemLabel(i + 1)} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={x.src} alt={t.publish.itemLabel(i + 1)} />
+                )}
+                <span className="gm-slot-n" aria-hidden="true">{t.fmt.num(i + 1)}</span>
+                {!x.media && (
+                  <div className="gm-progress" aria-label={t.publish.uploadAria}>
+                    <i style={{ width: `${x.progress}%` }} />
+                  </div>
+                )}
+                <div className="gm-slot-bar">
+                  <button type="button" className="gm-slot-move" onClick={() => moveSlot(i, -1)} disabled={i === 0} aria-label={t.publish.moveEarlier} title={t.publish.moveEarlier}>
+                    <ChevronLeft size={16} aria-hidden="true" />
+                  </button>
+                  <button type="button" onClick={() => removeSlot(x.key)} aria-label={t.publish.removeItem(i + 1)} title={t.publish.removeItem(i + 1)}>
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="gm-slot-move" onClick={() => moveSlot(i, 1)} disabled={i === slots.length - 1} aria-label={t.publish.moveLater} title={t.publish.moveLater}>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          {room > 0 ? (
+            <button type="button" className="gm-btn quiet small" style={{ marginTop: 10 }} onClick={() => fileInput.current?.click()}>
+              <Plus size={14} aria-hidden="true" /> {t.publish.addMore}
+            </button>
+          ) : (
+            !story && <p className="gm-hint" style={{ margin: "10px 0 0" }}>{t.publish.carouselFull}</p>
+          )}
         </div>
       ) : (
         <label className="gm-drop" htmlFor="gm-media">
@@ -599,10 +704,13 @@ export function PublishClient({
         id="gm-media"
         type="file"
         accept={ACCEPT}
+        multiple={!story}
         hidden
         onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) void pickFile(f);
+          const picked = Array.from(e.target.files ?? []);
+          // Reset so picking the same file again (after removing it) still fires.
+          e.target.value = "";
+          if (picked.length) void pickFiles(picked);
         }}
       />
       {mediaError && <p className="gm-err">{mediaError}</p>}
@@ -611,8 +719,8 @@ export function PublishClient({
       {/* or make it with the AI: a picture, or a video like the ones of the video section */}
       {!isNewsroom && ai && (
         // Kept mounted while a picture is attached (only hidden): the idea and the references are still there if the owner removes it and tries again.
-        <div hidden={!!preview}>
-          <AiMediaPanel workspaceId={workspaceId} config={ai} productId={productId} disabled={uploading} hasMedia={!!preview} onMedia={attachAi} />
+        <div hidden={slots.length > 0}>
+          <AiMediaPanel workspaceId={workspaceId} config={ai} productId={productId} disabled={uploading} hasMedia={slots.length > 0} onMedia={attachAi} />
         </div>
       )}
 
@@ -716,7 +824,9 @@ export function PublishClient({
           const needsMedia = tg === "YT" ? !isVideo : (tg === "IG" || tg === "TT") && !media;
           // A story has no TikTok or YouTube form: the switch stays off and says why, in words.
           const storyBlocked = story && (tg === "TT" || tg === "YT");
-          const disabled = !account || needsMedia || (later && tg === "TT") || storyBlocked;
+          // A carousel some platform cannot take (Facebook and TikTok: pictures only; YouTube: one video): off, with the reason in words.
+          const carouselReason = carouselBlock(tg, list);
+          const disabled = !account || needsMedia || (later && tg === "TT") || storyBlocked || !!carouselReason;
           return (
             <Fragment key={tg}>
             <div className="gm-target">
@@ -729,6 +839,8 @@ export function PublishClient({
                     t.publish.ttLiveOnly
                   ) : !account ? (
                     <Link href={`${base}/settings`} className="gm-link">{t.publish.notConnected}</Link>
+                  ) : carouselReason ? (
+                    <>{account} · {t.actions.publish[carouselReason]}</>
                   ) : needsMedia && tg === "YT" && media ? (
                     // A photo is attached: YouTube will not take it.
                     <>{account} · {t.publish.ytVideoOnly}</>
@@ -889,7 +1001,7 @@ export function PublishClient({
               ? t.publish.publishTo(targets.map((x) => t.platform[x]).join(t.fmt.listSep))
               : t.publish.publishBtn}
       </button>
-      {publishing && !later && on.IG && isVideo && <p className="gm-hint">{t.publish.igVideoWait}</p>}
+      {publishing && !later && on.IG && hasVideo && <p className="gm-hint">{t.publish.igVideoWait}</p>}
 
       {/* scheduled posts */}
       {scheduled.length > 0 && (
@@ -899,7 +1011,10 @@ export function PublishClient({
             {scheduled.map((p) => (
               <div key={p.id} className="gm-target" style={{ alignItems: "flex-start" }}>
                 <div>
-                  <p dir="auto">{p.surface === "STORY" ? <span className="gm-badge">{t.publish.storyBadge}</span> : p.caption || "—"}</p>
+                  <p dir="auto">
+                    {p.surface === "STORY" ? <span className="gm-badge">{t.publish.storyBadge}</span> : p.caption || "—"}
+                    {p.items ? <> <span className="gm-badge">{t.publish.carouselBadge(p.items)}</span></> : null}
+                  </p>
                   <small>
                     {kuDateTime(p.runAt, t)} · {p.targets.map((x) => t.platform[x]).join(t.fmt.listSep)}
                   </small>

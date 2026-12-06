@@ -6,6 +6,7 @@
 // The model only ever proposes; the arguments are parsed here, strictly, and checked again when they run.
 
 import { z } from "zod";
+import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
 
 import { storyFictionAsked } from "@/lib/advideo/lang";
 import { FRAME_SECTIONS } from "@/lib/news/frames-shared";
@@ -42,6 +43,11 @@ const product = z.string().trim().max(120).optional();
 const targets = z.array(z.enum(["FB", "IG"])).min(1).max(2);
 /** FEED (a normal post, the default) or STORY (a 24-hour Facebook / Instagram Story: one picture or video, no caption). Left out = FEED. */
 const surface = z.enum(["FEED", "STORY"]).optional();
+/**
+ * A carousel: 2 to 10 attached files, in order (the first is the cover). `media` stays the single file of a normal post; when both are
+ * sent the list wins. Facebook takes pictures only; a Story takes exactly one file (both are refused in words by the tools, never dropped).
+ */
+const medias = z.array(attId).min(2).max(CAROUSEL_MAX).optional();
 const caption = z.string().trim().max(2000).default("");
 /** A section of the news: "breaking" or an id of the source filter (checked again by the action that runs it). */
 const section = z.enum(FRAME_SECTIONS as unknown as [string, ...string[]]);
@@ -75,11 +81,12 @@ export const SCHEMAS = {
     review: z.boolean().optional(),
     format: videoFormat.optional(),
   }),
-  post_now: z.object({ caption, targets, media: attId.optional(), product, surface }),
+  post_now: z.object({ caption, targets, media: attId.optional(), medias, product, surface }),
   schedule_post: z.object({
     caption,
     targets,
     media: attId.optional(),
+    medias,
     product,
     surface,
     /** Baghdad wall-clock time, YYYY-MM-DDTHH:mm. */
@@ -187,12 +194,18 @@ export const DAILY_VIDEO_RULE =
 export const STORY_POST_ARGS =
   'surface "STORY" posts a 24-hour Instagram / Facebook Story (the round-ring story: not a story video made by make_video, not a news story): it needs exactly one attached picture or video, takes no caption (the caption is ignored: leave it empty) and no product, and goes to Facebook and Instagram only. Left out, surface is "FEED", a normal post. When the owner asks for a TikTok, YouTube or WhatsApp story, propose nothing: say, in the language of the owner, that TikTok / YouTube do not allow apps to post stories and WhatsApp status cannot be posted from here, and offer to post it as a normal video or as a Facebook / Instagram story instead.';
 
+/**
+ * What the model must know about a carousel (post_now / schedule_post medias): one post with 2 to 10 attached pictures and/or videos.
+ */
+export const CAROUSEL_POST_ARGS =
+  'medias: ["a1","a2",...] posts ONE carousel (one post with several files, shown in this order, the first is the cover) when the owner attached 2 to 10 files and wants them together in one post; use it instead of media. Instagram takes pictures and videos mixed; Facebook takes pictures only (a list with a video cannot go to Facebook: offer to post the video on its own, or the pictures as the carousel); a Story takes exactly one file, so a list is never combined with surface "STORY". With one file use media, not medias.';
+
 /** What the model is told about the tools. */
 export const TOOL_HELP = `Tools (you may propose ONE per answer, in "action": {"tool": "...", "args": {...}}; the owner must confirm it):
 - make_picture {idea, shape: "square"|"portrait", references?: ["a1"], product?: "<product name>"}: make an AI picture.
 - make_video {idea, product?, language?: "ckb"|"ar"|"en", kind?: "ad"|"story", photos?: boolean, review?: boolean, format?: "vertical"|"wide"}: make a short AI video (takes a few minutes). The video language is the owner's choice (ckb = Sorani Kurdish, ar = Arabic, en = English); pass language only when the owner explicitly names the video language (the language they write their message or idea in says nothing about it), else the shop's video language is used. kind "story" is a story/content video of about a minute that needs no product; left out, a video of a product you name is an ad, and with no product the page's purpose decides. An ad idea is cut to 300 characters, a story's may be up to 1200. ${STORY_VIDEO_ARGS}
-- post_now {caption, targets: ["FB","IG"], media?: "a1", product?, surface?: "FEED"|"STORY"}: publish a post right now. Instagram needs a picture or video. ${STORY_POST_ARGS}
-- schedule_post {caption, targets, media?, product?, surface?, when: "YYYY-MM-DDTHH:mm"}: the same, at that Baghdad time (10 minutes to 60 days ahead; Facebook and Instagram only).
+- post_now {caption, targets: ["FB","IG"], media?: "a1", medias?: ["a1","a2"], product?, surface?: "FEED"|"STORY"}: publish a post right now. Instagram needs a picture or video. ${CAROUSEL_POST_ARGS} ${STORY_POST_ARGS}
+- schedule_post {caption, targets, media?, medias?, product?, surface?, when: "YYYY-MM-DDTHH:mm"}: the same, at that Baghdad time (10 minutes to 60 days ahead; Facebook and Instagram only).
 - set_auto_replies {on: true|false}: switch the automatic replies on or off.
 - set_autopilot {mode: "OFF"|"DRAFT"|"PUBLISH", perDay?: 1-3}: the automatic posts (DRAFT = prepare only).
 - set_daily_video {mode?: "OFF"|"DRAFT"|"PUBLISH", hour?: 0-23, language?: "ckb"|"ar"|"en", idea?: "<the owner's words, verbatim>", kind?: "ad"|"story", format?: "vertical"|"wide", review?: boolean, photos?: boolean, publishTo?: ["FB"|"IG"|"YT"], youtubePrivacy?: "public"|"unlisted"|"private", youtubeMadeForKids?: boolean}: a video made every day, in the shop's video language, from the owner's own plan. Give at least one field; mode left out keeps the daily video as it is (on or off), so a change of only the language or the hour does not switch it. language saves the shop's video language: pass it only when the owner explicitly names it (the language of their message says nothing about it). idea is the owner's own prompt, copied word for word (at most 600 characters), made again every day: with no case named in it, a different real case is chosen each day. PUBLISH posts every day's video to publishTo by itself (the platforms the owner named; with none named, every connected Facebook Page and Instagram account); DRAFT only makes it and keeps it for the owner to read. YouTube (YT) needs youtubePrivacy and youtubeMadeForKids, which are the owner's own declarations: when YT is wanted and the owner has not said them, ask ONE short question for both; everything else is decided without asking.
@@ -226,6 +239,7 @@ export function parseProposal(raw: unknown, attachmentIds: ReadonlySet<string>, 
     // add_product's photos are attached files; make_video's photos is a true or false (the Wikimedia Commons switch), not a list of files.
     ...(Array.isArray(args.photos) ? (args.photos as string[]) : []),
     ...(typeof args.media === "string" ? [args.media] : []),
+    ...(Array.isArray(args.medias) ? (args.medias as string[]) : []),
     ...(typeof args.reference === "string" ? [args.reference] : []),
   ];
   if (refs.some((id) => !attachmentIds.has(id))) return null;
@@ -267,6 +281,8 @@ export interface FieldLabels {
   surface?: string;
   surfaceFeed?: string;
   surfaceStory?: string;
+  /** "Type: Carousel (several photos or videos in one post)". */
+  surfaceCarousel?: string;
   // The video's own rows: its language and kind (the shop's screens carry them; older callers may not).
   language?: string;
   kind?: string;
@@ -373,7 +389,11 @@ export function proposalLines(
         add(f.media, a.media ? fileName(a.media) : f.noMedia);
       } else {
         add(f.caption, a.caption);
-        add(f.media, a.media ? fileName(a.media) : f.noMedia);
+        if (Array.isArray(a.medias) && a.medias.length >= 2) {
+          // A carousel: one post with these files in this order. The card says so, so nobody confirms it as several posts.
+          if (f.surfaceCarousel) add(f.surface ?? "Type", f.surfaceCarousel);
+          add(f.media, (a.medias as string[]).map(fileName).join(", "));
+        } else add(f.media, a.media ? fileName(a.media) : f.noMedia);
         add(f.product, a.product);
       }
       add(f.shop, ctx.shop);

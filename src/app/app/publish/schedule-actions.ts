@@ -25,6 +25,8 @@ export interface ScheduledRow {
   lastError: string | null;
   /** "STORY" for a 24-hour Story; a normal post leaves it out. */
   surface?: "STORY";
+  /** How many pictures/videos a carousel has (2 to 10); a single post leaves it out. */
+  items?: number;
 }
 
 /**
@@ -154,6 +156,7 @@ export async function listScheduled(): Promise<ScheduledRow[]> {
       status: r.status as ScheduledRow["status"],
       lastError: r.lastError,
       ...(input?.surface === "STORY" ? { surface: "STORY" as const } : {}),
+      ...(Array.isArray(input?.mediaList) && input.mediaList.length >= 2 ? { items: input.mediaList.length } : {}),
     };
   });
 }

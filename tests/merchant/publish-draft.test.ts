@@ -58,6 +58,34 @@ describe("publish drafts", () => {
     expect(readDraft(s, WS, NOW)).not.toHaveProperty("surface");
   });
 
+  it("keeps a carousel's whole list, and a single post's draft comes back with no list", () => {
+    const s = memory();
+    const second = { url: `https://abc.public.blob.vercel-storage.com/merchant/${WS}/2.jpg`, pathname: `merchant/${WS}/2.jpg`, type: "IMAGE" as const };
+    const third = { url: `https://abc.public.blob.vercel-storage.com/merchant/${WS}/3.jpg`, pathname: `merchant/${WS}/3.jpg`, type: "IMAGE" as const };
+    writeDraft(s, WS, draft({ media: second, mediaList: [second, third, MEDIA] }));
+    const back = readDraft(s, WS, NOW)!;
+    expect(back.mediaList).toEqual([second, third, MEDIA]);
+    expect(back.media).toEqual(second);
+    writeDraft(s, WS, draft());
+    expect(readDraft(s, WS, NOW)).not.toHaveProperty("mediaList");
+  });
+
+  it("drops a draft whose list is not a whole, valid list of our own files", () => {
+    const s = memory();
+    const mk = (n: number) => ({ url: `https://abc.public.blob.vercel-storage.com/merchant/${WS}/${n}.jpg`, pathname: `merchant/${WS}/${n}.jpg`, type: "IMAGE" as const });
+    const put = (mediaList: unknown) => s.setItem(draftKey(WS), JSON.stringify({ ...draft(), mediaList }));
+    put([mk(1)]);
+    expect(readDraft(s, WS, NOW)).toBeNull();
+    put(Array.from({ length: 11 }, (_, i) => mk(i)));
+    expect(readDraft(s, WS, NOW)).toBeNull();
+    put([mk(1), { ...mk(2), pathname: "merchant/other/2.jpg" }]);
+    expect(readDraft(s, WS, NOW)).toBeNull();
+    put([mk(1), { ...mk(2), url: "https://evil.example/2.jpg" }]);
+    expect(readDraft(s, WS, NOW)).toBeNull();
+    put("nope");
+    expect(readDraft(s, WS, NOW)).toBeNull();
+  });
+
   it("keeps text alone and media alone", () => {
     const s = memory();
     writeDraft(s, WS, draft({ media: null }));

@@ -185,7 +185,9 @@ async function findProduct(tenantId: string, hint: string): Promise<FoundProduct
 }
 
 /** Why a post cannot go out, as a code that is also the key of the wording in `t.assistant.errors`. The chat's card uses the same check. */
-export type PostProblem = { why: "notConnected"; platform: "Facebook" | "Instagram" } | { why: "severalAccounts" | "badAction" | "needJpeg" | "needMediaForStory" };
+export type PostProblem =
+  | { why: "notConnected"; platform: "Facebook" | "Instagram" }
+  | { why: "severalAccounts" | "badAction" | "needJpeg" | "needMediaForStory" | "storyOneMedia" | "carouselFbPhotosOnly" };
 
 /** The connection provider behind each post target. */
 const POST_PROVIDER = { FB: "META_FACEBOOK", IG: "META_INSTAGRAM" } as const;
@@ -221,6 +223,16 @@ export function postAccountName(tg: "FB" | "IG", lists: AccountLists, accountId?
   return list.length <= 1 ? conn.name : "";
 }
 
+/**
+ * The attached files of a carousel (post_now / schedule_post medias, 2 to 10 ids), in order; null when the post has no list;
+ * "bad" when an id is not one of the files attached in this chat.
+ */
+export function carouselFiles(args: Record<string, unknown>, atts: readonly ChatAttachment[]): ChatAttachment[] | "bad" | null {
+  if (!Array.isArray(args.medias) || args.medias.length < 2) return null;
+  const files = (args.medias as unknown[]).map((id) => atts.find((x) => x.id === id));
+  return files.every((x): x is ChatAttachment => !!x) ? files : "bad";
+}
+
 export async function postProblem(tenantId: string, args: Record<string, unknown>, atts: ChatAttachment[], conns: Connections): Promise<PostProblem | null> {
   const targets = args.targets as ("FB" | "IG")[];
   const connected = { FB: !!conns.META_FACEBOOK.connected, IG: !!conns.META_INSTAGRAM.connected };
@@ -232,6 +244,15 @@ export async function postProblem(tenantId: string, args: Record<string, unknown
   if (unchosen("FB") || unchosen("IG")) return { why: "severalAccounts" };
   const m = args.media ? atts.find((x) => x.id === args.media) : undefined;
   if (args.media && !m) return { why: "badAction" };
+  // A carousel: every id is an attached file, and the list is checked as a whole (nothing is dropped or turned into another post).
+  const listed = carouselFiles(args, atts);
+  if (listed === "bad") return { why: "badAction" };
+  if (listed) {
+    if (args.surface === "STORY") return { why: "storyOneMedia" };
+    if (targets.includes("FB") && listed.some((x) => x.kind === "video")) return { why: "carouselFbPhotosOnly" };
+    if (targets.includes("IG") && listed.some((x) => x.kind === "image" && !isJpegPath(x.pathname))) return { why: "needJpeg" };
+    return null;
+  }
   // A story is exactly one attached picture or video; there is no text-only story.
   if (args.surface === "STORY" && !m) return { why: "needMediaForStory" };
   if (m && m.kind === "image" && targets.includes("IG") && !isJpegPath(m.pathname)) return { why: "needJpeg" };
@@ -329,9 +350,16 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
     case "post_now":
     case "schedule_post": {
       const problem = await postProblem(tenantId, args, atts, conns);
-      if (problem) return { ok: false, error: problem.why === "notConnected" ? a.errors.notConnected(problem.platform) : a.errors[problem.why] };
+      if (problem) {
+        const why = problem.why;
+        // The carousel and story refusals are the publish screen's own sentences (one wording for the screen, the chat and the AI apps).
+        return { ok: false, error: why === "notConnected" ? a.errors.notConnected(problem.platform) : why === "storyOneMedia" || why === "carouselFbPhotosOnly" ? t.actions.publish[why] : a.errors[why] };
+      }
       const targets = args.targets as ("FB" | "IG")[];
       const m = args.media ? att(args.media) : undefined;
+      // A carousel: one post with these files in order (the first also stays in `media`, as the publishing core expects).
+      const carouselList = carouselFiles(args, atts);
+      const asMedia = (x: ChatAttachment) => ({ url: x.url, pathname: x.pathname, type: x.kind === "image" ? ("IMAGE" as const) : ("VIDEO" as const) });
       // The accounts the person chose in the chat (a scheduled post keeps them: the job that publishes it later has no chat to ask).
       const accounts = chosenPostAccounts(targets);
       const lists = await loadAccountLists(tenantId);
@@ -340,7 +368,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       const post = {
         caption: story ? "" : String(args.caption ?? ""),
         targets,
-        ...(m ? { media: { url: m.url, pathname: m.pathname, type: m.kind === "image" ? ("IMAGE" as const) : ("VIDEO" as const) } } : {}),
+        ...(Array.isArray(carouselList) ? { media: asMedia(carouselList[0]), mediaList: carouselList.map(asMedia) } : m ? { media: asMedia(m) } : {}),
         ...(productId && !story ? { productId } : {}),
         ...(accounts ? { accounts } : {}),
         ...(story ? { surface: "STORY" as const } : {}),

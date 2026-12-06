@@ -273,12 +273,14 @@ export interface ScheduledRow {
   lastError: string | null;
 }
 
-function postInput(row: ScheduledRow): { caption: string; targets: string[]; hasMedia: boolean } {
-  const i = (row.input ?? {}) as { caption?: unknown; targets?: unknown; media?: unknown };
+function postInput(row: ScheduledRow): { caption: string; targets: string[]; hasMedia: boolean; items: number } {
+  const i = (row.input ?? {}) as { caption?: unknown; targets?: unknown; media?: unknown; mediaList?: unknown };
   return {
     caption: typeof i.caption === "string" ? i.caption : "",
     targets: Array.isArray(i.targets) ? i.targets.filter((x): x is string => typeof x === "string") : [],
     hasMedia: !!i.media,
+    // A carousel's number of files (2 to 10); 0 for a single post.
+    items: Array.isArray(i.mediaList) && i.mediaList.length >= 2 ? i.mediaList.length : 0,
   };
 }
 
@@ -292,6 +294,8 @@ export function scheduledForModel(row: ScheduledRow): Record<string, unknown> {
     targets: p.targets,
     caption: clip(p.caption, 120),
     hasMedia: p.hasMedia,
+    // Only a carousel carries it: one post with this many pictures or videos.
+    carouselItems: p.items || undefined,
     error: row.lastError ? clip(row.lastError, 160) : undefined,
   });
 }

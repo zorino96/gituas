@@ -14,7 +14,7 @@ import { parseVideoAutoPlan, type VideoAutoPlan } from "@/lib/advideo/plan";
 import { imageEnabled } from "@/lib/ai/image";
 import { addedWords } from "@/lib/assistant/added-words";
 import { plainName } from "@/lib/assistant/ask";
-import { proposalLines, SCHEMAS, STORY_POST_ARGS, STORY_VIDEO_ARGS, type ToolName } from "@/lib/assistant/tools";
+import { CAROUSEL_POST_ARGS, proposalLines, SCHEMAS, STORY_POST_ARGS, STORY_VIDEO_ARGS, type ToolName } from "@/lib/assistant/tools";
 import { defineWrite, type Card, type CardLine, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { db } from "@/lib/db";
 import { dict } from "@/lib/i18n";
@@ -130,17 +130,25 @@ const POST_PROBLEM = (p: PostProblem): string => {
       return "Instagram takes only JPEG pictures and the attached picture is not a JPEG. Ask the person for a JPEG file.";
     case "needMediaForStory":
       return "A story needs exactly one attached picture or video. Ask the person to attach it first.";
+    case "storyOneMedia":
+      return "A story takes exactly one file, so it cannot be a carousel. Post the files together as a normal carousel (surface left out), or choose one file for the story. Ask the person which.";
+    case "carouselFbPhotosOnly":
+      return "A Facebook post with several files takes pictures only; a video cannot be part of it. Offer to post the video on its own, or the pictures as the carousel (Instagram can take pictures and the video together). Do not drop the video yourself.";
   }
 };
 
 /** What post_now and schedule_post share: the post must be whole, fit the platforms, and be possible with the connected accounts. */
-async function checkPost(ctx: ToolCtx, args: { caption: string; targets: ("FB" | "IG")[]; media?: string; product?: string; when?: string; surface?: "FEED" | "STORY" }) {
+async function checkPost(ctx: ToolCtx, args: { caption: string; targets: ("FB" | "IG")[]; media?: string; medias?: string[]; product?: string; when?: string; surface?: "FEED" | "STORY" }) {
   const targets = [...new Set(args.targets)];
   const story = args.surface === "STORY";
+  // A carousel (2 to 10 files): its files count as the post's media; the list wins over a single `media`.
+  const listed = args.medias && args.medias.length >= 2 ? args.medias : null;
+  const hasMedia = !!args.media || !!listed;
+  if (story && listed) refuse(POST_PROBLEM({ why: "storyOneMedia" }));
   if (story && !args.media) refuse("A story needs exactly one attached picture or video. Ask the person to attach it first.");
-  if (!args.caption && !args.media) refuse("A post needs a caption or an attached picture or video.");
-  if (targets.includes("IG") && !args.media) refuse("Instagram posts need an attached picture or video.");
-  needFiles(ctx, args.media ? [args.media] : [], "the post");
+  if (!args.caption && !hasMedia) refuse("A post needs a caption or an attached picture or video.");
+  if (targets.includes("IG") && !hasMedia) refuse("Instagram posts need an attached picture or video.");
+  needFiles(ctx, listed ?? (args.media ? [args.media] : []), "the post");
   // A story sends no caption, so a long one is harmless.
   const tooLong = story ? undefined : captionProblems(args.caption, targets as Target[])[0];
   if (tooLong) refuse(tooLong.problem === "hashtags" ? "Instagram allows at most 30 hashtags in one caption." : `The caption is too long for ${platformName(tooLong.target as "FB" | "IG")}.`);
@@ -350,6 +358,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "Publish a post right now to Facebook and/or Instagram. caption: the post text (it may be empty only when a file is attached). targets: [\"FB\"], [\"IG\"] or both; Instagram needs a picture (JPEG) or a video. " +
       "media: the id of one attached file, for example \"a1\". product: the exact name, or the id from list_products, of the product the post is about. " +
       "Refused when a platform is not connected, or when there are several Pages or Instagram accounts and the person has not chosen one in the chat (show_accounts lets them choose). It posts as the account they chose, and the card names it. " +
+      `${CAROUSEL_POST_ARGS} ` +
       `surface: ${STORY_POST_ARGS}`,
     schema: SCHEMAS.post_now,
     kinds: ["shop"],
@@ -367,6 +376,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     description:
       "Publish a post to Facebook and/or Instagram at a later time. Same arguments as post_now, plus when: Baghdad wall-clock time as YYYY-MM-DDTHH:mm, from 10 minutes to 60 days from now. " +
       "Work out the date from the current Baghdad time in the account snapshot; never guess it. " +
+      `${CAROUSEL_POST_ARGS} ` +
       `surface: ${STORY_POST_ARGS}`,
     schema: SCHEMAS.schedule_post,
     kinds: ["shop"],

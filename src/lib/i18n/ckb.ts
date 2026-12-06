@@ -401,6 +401,7 @@ export const ckb = {
       surface: "جۆر",
       surfaceFeed: "پۆست",
       surfaceStory: "ستۆری (٢٤ کاتژمێر، بێ نووسین)",
+      surfaceCarousel: "کارۆسێڵ (چەند وێنە یان ڤیدیۆ لە یەک پۆستدا)",
       language: "زمانی ڤیدیۆ",
       kind: "جۆر",
       kindAd: "ڕیکلام",
@@ -878,6 +879,16 @@ export const ckb = {
     storyVideoLength: "ڤیدیۆی ستۆری باشترە لە ٣ تا ٦٠ چرکە بێت؛ ئەم ڤیدیۆیە لەو سنوورە دەرەوەیە.",
     storyPosted: "ستۆری بڵاو کرایەوە.",
     storyBadge: "ستۆری",
+    // کارۆسێڵ (چەند وێنە یان ڤیدیۆ لە یەک پۆستدا)
+    carouselLabel: (n: number) => `کارۆسێڵ · ${num(n)} لە ١٠`,
+    carouselHint: "یەکەمیان دەبێتە بەرگ. تا ١٠ وێنە یان ڤیدیۆ لە یەک پۆستدا.",
+    carouselFull: "زیاتر لە ١٠ فایل لە یەک پۆستدا ناکرێت.",
+    carouselBadge: (n: number) => `کارۆسێڵ · ${num(n)}`,
+    addMore: "وێنە یان ڤیدیۆیەکی تر زیاد بکە",
+    moveEarlier: "بیبە پێشتر",
+    moveLater: "بیبە دواتر",
+    removeItem: (n: number) => `لابردنی فایلی ${num(n)}`,
+    itemLabel: (n: number) => `فایلی ${num(n)}`,
 
     // when
     whenSec: "کات",

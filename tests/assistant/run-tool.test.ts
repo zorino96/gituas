@@ -432,6 +432,82 @@ describe("runToolAction", () => {
     expect(schedulePublishAction).not.toHaveBeenCalled();
   });
 
+  describe("a carousel (medias)", () => {
+    const second = { id: "a2", url: OWN.replace("1.jpg", "2.jpg"), pathname: "merchant/t1/chat/2.jpg", kind: "image" as const, name: "ring.jpg" };
+    const video = { id: "a3", url: OWN.replace("1.jpg", "3.mp4"), pathname: "merchant/t1/chat/3.mp4", kind: "video" as const, name: "ad.mp4" };
+
+    it("posts the files as ONE post, in order, with the first also as the single media", async () => {
+      vi.mocked(publishAction).mockResolvedValue({ ok: true, results: [{ target: "FB", ok: true }] });
+      const r = await runToolAction({
+        workspaceId: "t1",
+        nonce: nonce(),
+        tool: "post_now",
+        args: { caption: "New", targets: ["FB"], medias: ["a2", "a1"] },
+        attachments: [att, second],
+      });
+      expect(r.ok).toBe(true);
+      expect(publishAction).toHaveBeenCalledTimes(1);
+      const sent = vi.mocked(publishAction).mock.calls[0][0];
+      expect(sent.mediaList).toEqual([
+        { url: second.url, pathname: second.pathname, type: "IMAGE" },
+        { url: OWN, pathname: att.pathname, type: "IMAGE" },
+      ]);
+      expect(sent.media).toEqual(sent.mediaList![0]);
+      expect(sent).not.toHaveProperty("surface");
+    });
+
+    it("schedules a carousel with the whole list", async () => {
+      vi.mocked(schedulePublishAction).mockResolvedValue({ ok: true, id: "x", runAt: "2026-10-20T16:30:00.000Z" });
+      const r = await runToolAction({
+        workspaceId: "t1",
+        nonce: nonce(),
+        tool: "schedule_post",
+        args: { caption: "New", targets: ["FB"], medias: ["a1", "a2"], when: "2026-10-20T19:30" },
+        attachments: [att, second],
+      });
+      expect(r.ok).toBe(true);
+      expect(vi.mocked(schedulePublishAction).mock.calls[0][0].mediaList).toHaveLength(2);
+    });
+
+    it("refuses a Facebook carousel with a video in words, and posts nothing", async () => {
+      const r = await runToolAction({
+        workspaceId: "t1",
+        nonce: nonce(),
+        tool: "post_now",
+        args: { caption: "New", targets: ["FB"], medias: ["a1", "a3"] },
+        attachments: [att, video],
+      });
+      expect(r).toMatchObject({ ok: false, error: en.actions.publish.carouselFbPhotosOnly });
+      expect(publishAction).not.toHaveBeenCalled();
+    });
+
+    it("refuses a story with several files in words, and a list with an id that was not attached", async () => {
+      const story = await runToolAction({
+        workspaceId: "t1",
+        nonce: nonce(),
+        tool: "post_now",
+        args: { caption: "", targets: ["FB"], medias: ["a1", "a2"], surface: "STORY" },
+        attachments: [att, second],
+      });
+      expect(story).toMatchObject({ ok: false, error: en.actions.publish.storyOneMedia });
+      const stray = await runToolAction({
+        workspaceId: "t1",
+        nonce: nonce(),
+        tool: "post_now",
+        args: { caption: "x", targets: ["FB"], medias: ["a1", "a2"] },
+        attachments: [att],
+      });
+      expect(stray).toMatchObject({ ok: false, error: en.assistant.errors.badAction });
+      expect(publishAction).not.toHaveBeenCalled();
+    });
+
+    it("a single-file post never carries a list (the call is as before carousels)", async () => {
+      vi.mocked(publishAction).mockResolvedValue({ ok: true, results: [{ target: "FB", ok: true }] });
+      await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "post_now", args: { caption: "x", targets: ["FB"], media: "a1" }, attachments: [att] });
+      expect(vi.mocked(publishAction).mock.calls[0][0]).not.toHaveProperty("mediaList");
+    });
+  });
+
   it("a normal post never carries a surface (the call is as it was before stories)", async () => {
     vi.mocked(publishAction).mockResolvedValue({ ok: true, results: [{ target: "FB", ok: true }] });
     await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "post_now", args: { caption: "Hello", targets: ["FB"], surface: "FEED" } });
