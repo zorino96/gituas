@@ -35,6 +35,7 @@ import { ToolRefusal } from "@/lib/chat/types";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { toolsFor } from "@/lib/mcp/server";
 import { MCP_RESULT_CHARS, readTools } from "@/lib/mcp/tools/reads";
+import { baghdadDay } from "@/lib/ai/slots";
 
 const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read"], ...o });
 const tool = (name: string) => {
@@ -235,7 +236,7 @@ describe("get_plan and the plan line of list_accounts", () => {
     db.tenant.findUnique.mockResolvedValue({ mcpPlan: "UNLIMITED", mcpPaidUntil: future });
     const r = await call("get_plan");
     const j = json(r.text);
-    expect(j).toMatchObject({ plan: "MCP Unlimited", unlimited: true, paid_until: future.toISOString().slice(0, 10) });
+    expect(j).toMatchObject({ plan: "MCP Unlimited", unlimited: true, paid_until: baghdadDay(future.getTime()) });
     expect(j).not.toHaveProperty("pay_url");
     expect(j).not.toHaveProperty("left_this_month");
     expect(db.usage.findUnique).not.toHaveBeenCalled();
@@ -247,8 +248,8 @@ describe("get_plan and the plan line of list_accounts", () => {
     db.usage.findUnique.mockResolvedValue({ count: 30 });
     const r = await call("get_plan");
     const j = json(r.text);
-    expect(j).toMatchObject({ plan: "Free", unlimited: false, left_this_month: 0, pay_url: LINK, lapsed: { plan: "MCP Unlimited", ended_on: past.toISOString().slice(0, 10) } });
-    expect(r.text).toContain(`MCP Unlimited ended on ${past.toISOString().slice(0, 10)}`);
+    expect(j).toMatchObject({ plan: "Free", unlimited: false, left_this_month: 0, pay_url: LINK, lapsed: { plan: "MCP Unlimited", ended_on: baghdadDay(past.getTime()) } });
+    expect(r.text).toContain(`MCP Unlimited ended on ${baghdadDay(past.getTime())}`);
     expect(r.text).toContain(LINK);
   });
 
