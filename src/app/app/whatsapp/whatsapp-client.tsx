@@ -8,6 +8,8 @@ import type { WaTemplate } from "@/lib/whatsapp/cloud";
 import { isBsuid } from "@/lib/whatsapp/ids";
 import type { WaThreadAd } from "@/lib/whatsapp/referral";
 import { waMediaCopy } from "@/lib/i18n/wa-media";
+import { waTemplateCopy } from "@/lib/i18n/wa-template";
+import { renderTemplate } from "@/lib/whatsapp/template-rules";
 import { ago } from "../format";
 import { WaMediaBar, type WaAttachment } from "./media-bar";
 import {
@@ -458,10 +460,15 @@ function Templates({ templates, canConfigure }: { templates: WaTemplate[] | null
   const t = useT().wa;
   const [form, setForm] = useState({ name: "", language: "ar", category: "UTILITY", body: "" });
   const [send, setSend] = useState({ to: "", pick: "" });
+  const [values, setValues] = useState<string[]>([]);
+  const tplCopy = waTemplateCopy(useLang());
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [sendNote, setSendNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const approved = (templates ?? []).filter((x) => x.status === "APPROVED");
+  const picked = approved.find((x) => `${x.name}|${x.language}` === send.pick) ?? null;
+  const vars = picked?.vars ?? [];
+  const filled = vars.length === 0 || vars.every((_, i) => (values[i] ?? "").trim() !== "");
   const run = (fn: () => Promise<Result>, ok: string, set: typeof setNote, after?: () => void) =>
     start(async () => {
       const r = await fn();
@@ -505,7 +512,7 @@ function Templates({ templates, canConfigure }: { templates: WaTemplate[] | null
             </div>
             <div className="gm-field">
               <label htmlFor="wa-pick">{t.sendTplPick}</label>
-              <select id="wa-pick" className="gm-input" value={send.pick} onChange={(e) => setSend({ ...send, pick: e.target.value })}>
+              <select id="wa-pick" className="gm-input" value={send.pick} onChange={(e) => { setSend({ ...send, pick: e.target.value }); setValues([]); }}>
                 <option value="">—</option>
                 {approved.map((x) => (
                   <option key={x.id} value={`${x.name}|${x.language}`}>
@@ -514,13 +521,36 @@ function Templates({ templates, canConfigure }: { templates: WaTemplate[] | null
                 ))}
               </select>
             </div>
+            {picked && !picked.sendable ? <p className="gm-note warn">{tplCopy.notSendable[picked.why ?? "component"] ?? tplCopy.errors.unsupported}</p> : null}
+            {picked && picked.sendable && vars.length > 0 ? (
+              <>
+                <p className="gm-sec">{tplCopy.valuesSec}</p>
+                {vars.map((v, i) => (
+                  <div className="gm-field" key={v}>
+                    <label htmlFor={`wa-var-${i}`}>{tplCopy.valueFor(v)}</label>
+                    <input
+                      id={`wa-var-${i}`}
+                      className="gm-input"
+                      dir="auto"
+                      maxLength={512}
+                      value={values[i] ?? ""}
+                      onChange={(e) => setValues(vars.map((_, j) => (j === i ? e.target.value : (values[j] ?? ""))))}
+                    />
+                  </div>
+                ))}
+                <p className="gm-hint">{tplCopy.preview}</p>
+                <p className="gm-note" dir="auto" style={{ whiteSpace: "pre-wrap" }}>
+                  {renderTemplate({ bodyText: picked.body, vars: picked.vars }, vars.map((_, i) => values[i] ?? ""))}
+                </p>
+              </>
+            ) : null}
             <button
               type="button"
               className="gm-btn"
-              disabled={pending || !send.to.trim() || !send.pick}
+              disabled={pending || !send.to.trim() || !send.pick || !picked?.sendable || !filled}
               onClick={() => {
                 const [name, language] = send.pick.split("|");
-                run(() => sendWhatsAppTemplateAction(send.to, name, language), t.sent, setSendNote);
+                run(() => sendWhatsAppTemplateAction(send.to, name, language, vars.map((_, i) => values[i] ?? "")), t.sent, setSendNote, () => setValues([]));
               }}
             >
               {pending ? t.sending : t.send}

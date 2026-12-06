@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { claimLaunchPromo } from "@/lib/billing/promo";
 import { dict, getLang } from "@/lib/i18n";
 import { waMediaCopy, waMediaError } from "@/lib/i18n/wa-media";
+import { waTemplateCopy, waTemplateError } from "@/lib/i18n/wa-template";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { can } from "@/lib/newsroom/roles";
 import { accountFor, type StoreAccount } from "@/lib/shop/meta-client";
@@ -21,7 +22,6 @@ import {
   registerNumber,
   requestContactInfo,
   sendWa,
-  sendWaTemplate,
   subscribeApp,
   syncBusinessApp,
   wabaPhoneId,
@@ -33,6 +33,7 @@ import {
 import { cleanWaButtons, MAX_WA_BUTTON_BODY, replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
 import { isBsuid } from "@/lib/whatsapp/ids";
 import { sendWaMedia } from "@/lib/whatsapp/media-send";
+import { sendWaTemplateMessage } from "@/lib/whatsapp/template-send";
 import { sendShopLocation, setShopPin } from "@/lib/whatsapp/shop-location-send";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { currentWorkspace } from "../data";
@@ -337,8 +338,11 @@ export async function sendWhatsAppMediaAction(to: string, url: string, caption: 
   return { ok: true };
 }
 
-/** Send an approved template: a first message, or one after the 24-hour window. */
-export async function sendWhatsAppTemplateAction(rawTo: string, name: string, language: string): Promise<Result> {
+/**
+ * Send an approved template: a first message, or one after the 24-hour window. `params` are the values for the template's body variables
+ * (G-25), in the order the template lists them. The buyer must have written first and must not have asked to stop: the core checks both.
+ */
+export async function sendWhatsAppTemplateAction(rawTo: string, name: string, language: string, params: string[] = []): Promise<Result> {
   const s = await session("engage");
   if (!s.ok) return s;
   const { ws, t } = s;
@@ -347,25 +351,8 @@ export async function sendWhatsAppTemplateAction(rawTo: string, name: string, la
   const bsuid = isBsuid(rawTo.trim()) ? rawTo.trim() : null;
   const n = bsuid ? ({ ok: true, digits: bsuid } as const) : normalizePhone(rawTo);
   if (!n.ok) return { ok: false, error: e.badPhone };
-  const c = await connectedAccount(ws.id);
-  if (!c) return { ok: false, error: e.notConnected };
-  // WhatsApp Business Messaging Policy: only people who chose to hear from the shop (they wrote to
-  // it first), and not while their latest message asks to stop.
-  const latest = await db.conversationMessage.findFirst({
-    where: { storeId: c.storeId, platform: "WHATSAPP", direction: "INBOUND", authorId: n.digits },
-    orderBy: { createdAt: "desc" },
-    select: { content: true },
-  });
-  if (!latest) return { ok: false, error: e.notOptedIn };
-  if (isStopWord(latest.content ?? "")) return { ok: false, error: e.optedOut };
-  const r = await sendWaTemplate(c.acc.accountId, c.acc.token, n.digits, name, language);
-  if (!r.ok) return { ok: false, error: e.failed(r.error) };
-  await db.conversationMessage.create({
-    data: { storeId: c.storeId, platform: "WHATSAPP", channelType: "DM", direction: "OUTBOUND", status: "SENT", content: `[template] ${name}`, externalMessageId: r.id, externalThreadId: n.digits, authorId: n.digits },
-  });
-  // The merchant has started this conversation: the bot stays out of it, as after a manual reply.
-  await pauseThread(ws.id, "WHATSAPP", n.digits);
-  await audit(ws.id, "app.whatsapp_template_send", `Sent the WhatsApp template ${name}.`, { name, language });
+  const r = await sendWaTemplateMessage({ tenantId: ws.id, to: n.digits, name, language, params });
+  if (!r.ok) return { ok: false, error: waTemplateError(r, waTemplateCopy(await getLang()), e) };
   revalidatePath(PATH);
   return { ok: true };
 }

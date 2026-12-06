@@ -7,6 +7,7 @@ import type { MetaMessage, SendResult } from "@/lib/shop/meta-client";
 import { replyButtonsBody, type WaButtonInput } from "@/lib/whatsapp/buttons";
 import { recipientField } from "@/lib/whatsapp/ids";
 import { shopLocationBody, type ShopPin } from "@/lib/whatsapp/shop-location";
+import { shapeOfTemplate, type WaTemplateComponent } from "@/lib/whatsapp/template-rules";
 
 /** The Gituas Chat app (public, like any Facebook app id). */
 export const WA_APP_ID = "1602806601306973";
@@ -94,6 +95,11 @@ export function sendWaTemplate(phoneNumberId: string, token: string, to: string,
   return sendWa(phoneNumberId, token, to, { type: "template", template: { name, language: { code: language } } });
 }
 
+/** A template message built by buildTemplate (template-rules.ts): the body values are already checked and in place. */
+export function sendWaTemplateObject(phoneNumberId: string, token: string, to: string, template: Record<string, unknown>): Promise<SendResult> {
+  return sendWa(phoneNumberId, token, to, { type: "template", template });
+}
+
 // ---- Embedded Signup -------------------------------------------------------
 
 /** Trade the Embedded Signup code for the business's token (server side; needs the app secret). */
@@ -154,15 +160,35 @@ export interface WaTemplate {
   category: string;
   status: string;
   body: string;
+  /** What the template needs to be sent (G-25): its variables in order, and whether this app can fill and send it. */
+  vars: string[];
+  named: boolean;
+  sendable: boolean;
+  /** Set when not sendable: header_media | header_variable | button_value | component | variables. */
+  why?: string;
 }
 
 export async function listTemplates(wabaId: string, token: string): Promise<{ ok: true; templates: WaTemplate[] } | { ok: false; error: string }> {
-  const r = await graph(`${wabaId}/message_templates?fields=id,name,language,category,status,components&limit=100`, token);
+  const r = await graph(`${wabaId}/message_templates?fields=id,name,language,category,status,parameter_format,components&limit=100`, token);
   if (!r.ok) return { ok: false, error: r.error };
-  const data = (r.body.data ?? []) as { id: string; name: string; language: string; category: string; status: string; components?: { type: string; text?: string }[] }[];
+  const data = (r.body.data ?? []) as { id: string; name: string; language: string; category: string; status: string; parameter_format?: string; components?: WaTemplateComponent[] }[];
   return {
     ok: true,
-    templates: data.map((t) => ({ id: t.id, name: t.name, language: t.language, category: t.category, status: t.status, body: t.components?.find((c) => c.type === "BODY")?.text ?? "" })),
+    templates: data.map((t) => {
+      const shape = shapeOfTemplate(t.components, t.parameter_format);
+      return {
+        id: t.id,
+        name: t.name,
+        language: t.language,
+        category: t.category,
+        status: t.status,
+        body: shape.bodyText,
+        vars: shape.vars,
+        named: shape.named,
+        sendable: shape.sendable,
+        ...(shape.why ? { why: shape.why } : {}),
+      };
+    }),
   };
 }
 

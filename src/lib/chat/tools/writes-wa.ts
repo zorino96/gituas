@@ -1,7 +1,9 @@
 // send_message for WhatsApp: a free-text answer inside the buyer's 24-hour window, sent by the WhatsApp screen's own action
 // (sendWhatsAppAction), which checks the role, the connection and the window again and then keeps the bot out of the chat.
 //
-// Templates are NOT part of this version: a closed window is a refusal that says so. A buyer whose newest message is STOP is
+// Templates (G-25) have their own functions at the bottom of this file (whatsappTemplatesText / whatsappTemplateCard / whatsappTemplateSend),
+// not registered in the chat yet (the chat lane wires them, see docs/full-api-coverage/mcp-todo/G-25.md); a TEXT to a closed window is
+// still a refusal that points at the WhatsApp screen. A buyer whose newest message is STOP is
 // refused as well (the screen's template action refuses them; the chat does not write to them either). STOP is looked at first:
 // a buyer who opted out and whose window is closed too must never be pointed at a template, which would only be a way round the STOP.
 
@@ -15,6 +17,8 @@ import { NEW } from "./writes-words";
 import { waMediaCopy, waMediaError } from "@/lib/i18n/wa-media";
 import { sendWaMedia } from "@/lib/whatsapp/media-send";
 import { sendShopLocation, shopPinOf } from "@/lib/whatsapp/shop-location-send";
+import { listWaTemplatesFor, previewWaTemplate, sendWaTemplateMessage } from "@/lib/whatsapp/template-send";
+import { waTemplateCopy, waTemplateError } from "@/lib/i18n/wa-template";
 
 interface WaSend {
   conversation: string;
@@ -143,4 +147,73 @@ export async function whatsappMediaSend(ctx: ToolCtx, args: WaMediaSendArgs): Pr
   if (r.ok) return { ok: true, text: copy.sent };
   if (r.reason === "failed") return { ok: false, text: r.error ? t.wa.errors.failed(r.error) : copy.failed };
   return { ok: false, text: waMediaError(r.reason, copy, t.wa.errors, { maxMb: r.maxMb }) };
+}
+
+// ---- Message templates with values (G-25) ---------------------------------------------------------------------------------
+// A template may go out inside or outside the 24-hour window, so the window is NOT looked at here. Everything else is: shops only,
+// connected, the chat must exist, a buyer whose newest message is STOP is refused first (nothing is ever pointed at as a way round
+// it), and the core checks opt-in (the buyer wrote first), approval and the values again when it sends.
+
+interface WaTemplateArgs {
+  conversation: string;
+  name: string;
+  language: string;
+  /** Values for the template's body variables, in the order list_whatsapp_templates shows them. */
+  params?: string[];
+}
+
+/** The chat a template would go to. Same lookup and STOP refusal as findWhatsAppChat, without the 24-hour window. */
+export async function findWhatsAppChatForTemplate(ctx: ToolCtx, ref: string): Promise<WaChat> {
+  if (ctx.kind !== "shop") return refuse(NO_WA_FOR_NEWS);
+  const one = await readWaChat(ctx.tenantId, ref);
+  if (!one.connected) return refuse("WhatsApp is not connected for this shop. The person has to connect it on the WhatsApp screen; you cannot do that for them.");
+  if (!one.found) return refuse(`WhatsApp conversation "${ref.slice(0, 80)}" was not found among this shop's chats of the last 30 days. Use an id from list_conversations with platform WA.`);
+  if (askedToStop(one.chat)) {
+    return refuse("This customer's latest message is STOP: they asked not to be messaged. Do not write to them, with a template or in any other way. Tell the person, and wait until the customer writes again.");
+  }
+  return one.chat;
+}
+
+/** The shop's templates, one line each: name, language, status and how many values it needs. A line says when the chat cannot send it yet. */
+export async function whatsappTemplatesText(ctx: ToolCtx): Promise<string> {
+  if (ctx.kind !== "shop") return refuse(NO_WA_FOR_NEWS);
+  const copy = waTemplateCopy(ctx.lang);
+  const r = await listWaTemplatesFor(ctx.tenantId);
+  if (!r.ok) return refuse(r.reason === "not_connected" ? dict(ctx.lang).wa.errors.notConnected : copy.errors.listFailed);
+  if (r.templates.length === 0) return copy.noTemplates;
+  return r.templates
+    .map((x) => {
+      const line = copy.listLine(x.name, x.language, x.status, x.vars.length);
+      const vars = x.vars.length ? ` | values in order: ${x.vars.map((v) => (x.named ? v : `{{${v}}}`)).join(", ")}` : "";
+      const body = x.body ? ` | text: ${clip(x.body, 160)}` : "";
+      const note = !x.sendable ? ` | ${copy.notSendable[x.why ?? "component"] ?? copy.errors.unsupported}` : "";
+      return `${line}${vars}${body}${note}`;
+    })
+    .join(String.fromCharCode(10));
+}
+
+/** The card: to whom, which template, and the exact words the buyer will read once the values are in. Refuses what cannot be sent. */
+export async function whatsappTemplateCard(ctx: ToolCtx, args: WaTemplateArgs): Promise<Card> {
+  const chat = await findWhatsAppChatForTemplate(ctx, args.conversation);
+  const t = dict(ctx.lang);
+  const copy = waTemplateCopy(ctx.lang);
+  const p = await previewWaTemplate({ tenantId: ctx.tenantId, name: args.name, language: args.language, params: args.params });
+  if (!p.ok) return refuse(waTemplateError(p, copy, t.wa.errors));
+  const lines = [
+    { label: NEW.field.platform[ctx.lang], value: t.wa.nav },
+    { label: NEW.field.to[ctx.lang], value: clip(chat.name ?? "", 60) || t.messages.customer },
+    { label: copy.confirmCard, value: `${args.name} (${args.language})` },
+    { label: NEW.field.message[ctx.lang], value: clip(p.rendered, 400) },
+    { label: NEW.field.note[ctx.lang], value: NEW.waBotPaused[ctx.lang] },
+  ];
+  return { title: NEW.title.sendMessage[ctx.lang], lines };
+}
+
+/** Looked at again (a card can wait for its Confirm), then sent to the number the chat was found by. The core re-checks opt-in, STOP, approval and the values. */
+export async function whatsappTemplateSend(ctx: ToolCtx, args: WaTemplateArgs): Promise<WriteResult> {
+  const chat = await findWhatsAppChatForTemplate(ctx, args.conversation);
+  const t = dict(ctx.lang);
+  const copy = waTemplateCopy(ctx.lang);
+  const r = await sendWaTemplateMessage({ tenantId: ctx.tenantId, to: chat.buyerId, name: args.name, language: args.language, params: args.params });
+  return r.ok ? { ok: true, text: copy.sent } : { ok: false, text: waTemplateError(r, copy, t.wa.errors) };
 }
