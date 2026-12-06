@@ -44,13 +44,31 @@ export function buildServer(auth: McpAuth, tools: McpToolDef[] = mcpTools): McpS
   return server;
 }
 
+/** The JSON-RPC method of a request body when it parses, otherwise "none". Never returns the body itself. */
+function methodOf(text: string): string {
+  try {
+    const m = (JSON.parse(text) as { method?: unknown } | null)?.method;
+    return typeof m === "string" && /^[\w/.:-]{1,64}$/.test(m) ? m : "none";
+  } catch {
+    return "none";
+  }
+}
+
 /** Handles one authenticated JSON-RPC request and closes everything afterwards. */
 export async function handleMcp(req: Request, auth: McpAuth, tools: McpToolDef[] = mcpTools): Promise<Response> {
   const server = buildServer(auth, tools);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   try {
     await server.connect(transport);
-    return await transport.handleRequest(req);
+    // The transport consumes the body, so keep a copy to name the method if the request is rejected.
+    const text = await req.clone().text().catch(() => "");
+    const res = await transport.handleRequest(req);
+    if (res.status === 400) {
+      // One line: the SDK's fixed error message and the method. Never the body, headers or tokens.
+      const reason = await res.clone().json().then((j) => String(j?.error?.message ?? "unknown").slice(0, 120), () => "unknown");
+      console.warn(`mcp 400: ${reason} method=${methodOf(text)}`);
+    }
+    return res;
   } finally {
     // In JSON mode the response body is complete before handleRequest returns, so closing here is safe.
     await server.close().catch(() => undefined);
