@@ -1,13 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { RENDER_USD } from "@/lib/billing/economics";
-import { iqdLabel, priceLabel, usdLabel } from "@/lib/billing/price-label";
-import { AI_USD, MCP_USD, priceFor, TOPUP_USD, usdToIqd } from "@/lib/billing/prices";
-import { costPerReply, costPerVideo, iqdFor, REPLY_TOKENS, replyCostMicro, SCRIPT_TOKENS, unitsFor, videoCostMicro } from "@/lib/billing/units";
+import { costPerReply, costPerVideo, REPLY_TOKENS, replyCostMicro, SCRIPT_TOKENS, unitsFor, videoCostMicro } from "@/lib/billing/units";
 import { LIST_PRICE_PER_MTOK } from "@/lib/ai/models";
 import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
-
-const RATES = [1530, 1400, 1480];
 
 describe("what one reply and one video cost", () => {
   it("are the assumed list prices times the tokens, as in the economics note", () => {
@@ -58,40 +54,5 @@ describe("units of credit", () => {
     const max = unitsFor(AI_PLAN_LIMITS.MAX.aiUsd);
     expect(pro.replies).toBeGreaterThan(basic.replies);
     expect(max.videos).toBeGreaterThan(pro.videos);
-  });
-});
-
-describe("the dinar shown is the dinar charged", () => {
-  it("is usdToIqd (rounded UP to the next 250), at every rate", () => {
-    for (const rate of RATES) {
-      for (const usd of [4, 5, 9, 10, 16, 19, 25, 39]) expect(iqdFor(usd, rate)).toBe(usdToIqd(usd, rate));
-    }
-    expect(iqdFor(19, 1530)).toBe(29250);
-    expect(iqdFor(19, 1400)).toBe(26750);
-  });
-
-  it("equals priceFor() for every AI plan, the MCP plan and every top-up pack", () => {
-    for (const rate of RATES) {
-      for (const [code, usd] of Object.entries(AI_USD)) expect(iqdFor(usd, rate), `${code}@${rate}`).toBe(priceFor("AI", code, rate));
-      for (const [code, usd] of Object.entries(TOPUP_USD)) expect(iqdFor(usd, rate), `${code}@${rate}`).toBe(priceFor("CREDITS", code, rate));
-      expect(iqdFor(MCP_USD.UNLIMITED, rate)).toBe(priceFor("MCP", "UNLIMITED", rate));
-    }
-  });
-});
-
-describe("the app's price line", () => {
-  it("is the dinar first with the dollar price beside it", () => {
-    expect(priceLabel(19, 1530, "en")).toBe("29,250 IQD ($19)");
-    expect(iqdLabel(9, 1530, "en")).toBe("14,000 IQD");
-    expect(usdLabel(19, "en")).toBe("$19");
-    expect(usdLabel(0.25, "en")).toBe("$0.25");
-  });
-
-  it("follows the rate and writes the digits of the language", () => {
-    expect(priceLabel(19, 1400, "en")).toBe("26,750 IQD ($19)");
-    const ckb = priceLabel(19, 1530, "ckb");
-    expect(ckb).toContain("٢٩٬٢٥٠");
-    expect(ckb).toContain("١٩");
-    expect(priceLabel(19, 1530, "ar")).toContain("٢٩٬٢٥٠");
   });
 });

@@ -4,8 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { priceLabel } from "@/lib/billing/price-label";
-import { AI_USD, DEFAULT_USD_IQD_RATE, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
+import { AI_USD, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import type { Units } from "@/lib/billing/units";
 import { useLang, useT } from "@/lib/i18n/client";
 import { kuDate } from "../format";
@@ -15,7 +14,6 @@ export interface AiBillingView {
   configured: boolean;
   env: "test" | "live";
   result: "paid" | "paid_test" | "pending" | null;
-  iqdRate?: number;
   aiPlan: string | null;
   aiPaidUntil: string | null;
   mcpPlan: string | null;
@@ -51,9 +49,8 @@ export function AiBilling({ view }: { view: AiBillingView }) {
   const a = tr.aiPlan;
   const lang = useLang();
   const usd = (n: number) => formatUsd(n);
-  const rate = view.iqdRate ?? DEFAULT_USD_IQD_RATE;
-  // A price: the dinar first (what a checkout charges), the dollar price beside it.
-  const price$ = (n: number) => priceLabel(n, rate, lang);
+  // Every price is shown in US dollars only.
+  const price$ = (n: number) => formatUsd(n);
   const either = (u: Units) => a.unitsEither(tr.fmt.num(u.replies), tr.fmt.num(u.videos));
 
   const confirmHref = (product: Product, code: string) => `/app/billing/confirm?product=${product}&plan=${encodeURIComponent(code)}`;

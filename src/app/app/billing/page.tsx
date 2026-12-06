@@ -64,7 +64,6 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           configured: waylConfigured(),
           env: waylEnv(),
           result,
-          iqdRate: usdIqdRate(),
           aiPlan: ai.aiPlan,
           aiPaidUntil: ai.aiPaidUntil ? ai.aiPaidUntil.toISOString() : null,
           mcpPlan: ai.mcpPlan,

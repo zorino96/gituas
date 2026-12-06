@@ -1609,7 +1609,7 @@ export const en: Dict = {
       secure: "Secure payment",
       monthly: "Monthly, 30 days",
       oneTime: "One-time top-up",
-      dollarPrice: (usd: string, rate: string) => `Dollar price ${usd} · 1 USD = ${rate} IQD`,
+      payNote: "Prices are in US dollars. Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or card.",
       cont: "Continue to payment",
       methods: "Visa · Mastercard · ZainCash · FIB · Qi",
       goesToWayl: "You go to Wayl's page after this button",

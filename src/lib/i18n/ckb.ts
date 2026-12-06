@@ -1633,7 +1633,7 @@ export const ckb = {
       secure: "پارەدانی پارێزراو",
       monthly: "مانگانە، ٣٠ ڕۆژ",
       oneTime: "زیادکردنی یەک جار",
-      dollarPrice: (usd: string, rate: string) => `نرخی دۆلار ${usd} · ١ دۆلار = ${rate} دینار`,
+      payNote: "نرخەکان بە دۆلارن. Wayl پارەدانەکە وەردەگرێت: FIB، ZainCash، QiCard، FastPay یان کارت.",
       cont: "بەردەوامبوون بۆ پارەدان",
       methods: "Visa · Mastercard · ZainCash · FIB · Qi",
       goesToWayl: "دوای ئەم دوگمەیە دەچیتە پەڕەی Wayl",

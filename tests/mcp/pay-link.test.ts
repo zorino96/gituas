@@ -65,7 +65,7 @@ describe("the refusal", () => {
     expect(r.sentence).toContain(monthResetsOn());
     expect(r.sentence).toContain("$4 a month");
     expect(r.sentence).not.toMatch(/pricing/);
-    expect(r.monthFull).toEqual({ limit: 30, used: 30, resetsOn: monthResetsOn(), payUrl: LINK, price: "6,250 IQD ($4)/month" });
+    expect(r.monthFull).toEqual({ limit: 30, used: 30, resetsOn: monthResetsOn(), payUrl: LINK, price: "$4/month" });
   });
 
   it("is in all three languages with the link unchanged", () => {

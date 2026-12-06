@@ -7,7 +7,6 @@ import { SITE_LANG_NAMES, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLang } from
 import { numberIn, pricingFacts } from "./pricing";
 
 const usd = (n: number) => `${n} US dollars`;
-const iqd = (n: number) => `${numberIn("en", n)} Iraqi dinar`;
 
 /** One line per AI plan, then the MCP plans and the top-up packs: every number comes from pricingFacts(). */
 function planLines(): string[] {
@@ -17,15 +16,15 @@ function planLines(): string[] {
     const parts = [
       r.price === 0
         ? `free, no time limit, with a free trial of the first ${numberIn("en", r.trialOrders)} orders or ${numberIn("en", r.trialReplies)} AI replies (whichever comes first)`
-        : `${usd(r.price)} per month (${iqd(r.iqd)} at the current rate), including an AI credit of ${usd(r.aiUsd)} every month (${p.credit(r.units)})`,
+        : `${usd(r.price)} per month, including an AI credit of ${usd(r.aiUsd)} every month (${p.credit(r.units)})`,
       r.opusUsd > 0 ? `Claude Opus for up to ${usd(r.opusUsd)} of the monthly credit, the standard model for the rest` : "standard AI model",
       `up to ${r.accounts} connected accounts per platform`,
       r.mcpUnlimited ? "MCP Unlimited included" : `MCP Free (${f.mcp[0].writesPerMonth} write actions a month)`,
     ];
     return `- ${p.plans[r.plan].name}: ${parts.join("; ")}.`;
   });
-  const mcp = f.mcp.map((m) => `- ${p.mcp.plans[m.plan].name}: ${m.price === 0 ? "free" : `${usd(m.price)} per month (${iqd(m.iqd)} at the current rate)`}. ${p.mcp.plans[m.plan].blurb(m)}`);
-  const top = f.topups.map((t) => `- Top-up pack: ${usd(t.usd)} of AI credit (${iqd(t.iqd)} at the current rate; ${p.credit(t.units)}), never expires.`);
+  const mcp = f.mcp.map((m) => `- ${p.mcp.plans[m.plan].name}: ${m.price === 0 ? "free" : `${usd(m.price)} per month`}. ${p.mcp.plans[m.plan].blurb(m)}`);
+  const top = f.topups.map((t) => `- Top-up pack: ${usd(t.usd)} of AI credit (${p.credit(t.units)}), never expires.`);
   return [...plans, ``, `MCP plans:`, ...mcp, ``, `Top-ups (used after the monthly credit; AI used from them is charged at cost plus ${f.marginPct} percent):`, ...top];
 }
 
@@ -43,7 +42,7 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars, charged in Iraqi dinar at the current rate and paid through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
+    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars and paid through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     `- [Home](${siteUrl("en")}): ${l.metaDescription}`,

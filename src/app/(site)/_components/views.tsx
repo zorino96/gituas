@@ -7,7 +7,7 @@ import { CHROME } from "@/lib/site/chrome";
 import { CONTENT_UPDATED, guidesFor } from "@/lib/site/content";
 import { FEATURE_GUIDE } from "@/lib/site/feature-guides";
 import { sitePath, type SiteLang } from "@/lib/site/langs";
-import { moneyParts, numberIn, type PricingFacts } from "@/lib/site/pricing";
+import { numberIn, usdIn, type PricingFacts } from "@/lib/site/pricing";
 import type { Guide, Landing, Qa } from "@/lib/site/types";
 import { ku as kuDigits } from "@/lib/site/digits";
 
@@ -36,14 +36,9 @@ function Faq({ title, items }: { title: string; items: Qa[] }) {
   );
 }
 
-/** A price on a card: the dinar big, the dollar price small beside it. */
-function Price({ lang, facts, usd }: { lang: SiteLang; facts: PricingFacts; usd: number }) {
-  const m = moneyParts(lang, usd, facts.rate);
-  return (
-    <>
-      <strong>{m.iqd}</strong> <span className="site-plan-usd">({m.usd})</span>
-    </>
-  );
+/** A price on a card: US dollars only. */
+function Price({ lang, usd }: { lang: SiteLang; usd: number }) {
+  return <strong>{usdIn(lang, usd)}</strong>;
 }
 
 export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: PricingFacts; compact?: boolean }) {
@@ -54,7 +49,7 @@ export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: Pri
         <article key={p.plan} className="site-plan" data-plan={p.plan}>
           <h3>{c.plans[p.plan].name}</h3>
           <p className="site-plan-price">
-            {p.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} facts={facts} usd={p.price} />}
+            {p.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} usd={p.price} />}
           </p>
           <p className="site-plan-per">{p.price === 0 ? c.rows.trial(numberIn(lang, p.trialOrders), numberIn(lang, p.trialReplies)) : c.perMonth}</p>
           <p className="site-plan-blurb">{c.plans[p.plan].blurb(p)}</p>
@@ -331,7 +326,7 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
             <article key={m.plan} className="site-plan" data-plan={`MCP_${m.plan}`}>
               <h3>{c.mcp.plans[m.plan].name}</h3>
               <p className="site-plan-price">
-                {m.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} facts={facts} usd={m.price} />}
+                {m.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} usd={m.price} />}
               </p>
               {m.price > 0 ? <p className="site-plan-per">{c.perMonth}</p> : null}
               <p className="site-plan-blurb">{c.mcp.plans[m.plan].blurb(m)}</p>
@@ -344,7 +339,7 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
           {facts.topups.map((t) => (
             <article key={t.code} className="site-plan" data-plan={t.code}>
               <p className="site-plan-price">
-                <Price lang={lang} facts={facts} usd={t.usd} />
+                <Price lang={lang} usd={t.usd} />
               </p>
               <p className="site-plan-blurb">{c.topup.pack(c.credit(t.units))}</p>
             </article>

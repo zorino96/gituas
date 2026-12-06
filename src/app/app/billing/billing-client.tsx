@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { planFeatures, type PlanFeature } from "@/lib/billing/features";
-import { priceLabel, usdLabel } from "@/lib/billing/price-label";
 import { DEFAULT_USD_IQD_RATE, formatUsd, planLabel, priceFor, usdPriceFor, type BillingProduct, type InvoiceProduct } from "@/lib/billing/prices";
 import { useLang, useT } from "@/lib/i18n/client";
 import type { Dict } from "@/lib/i18n";
@@ -47,11 +46,10 @@ export interface InvoiceRow {
   storeId: string | null;
 }
 
-/** What an invoice row shows: for Gituas products the dinar charged with the dollar price beside it; the dinar amount alone on the newsroom page and for dinar-only packs. */
+/** What an invoice row shows: the dollar price for Gituas products, the dinar amount on the newsroom page and for dinar-only packs. */
 function invoiceAmount(inv: InvoiceRow, page: BillingProduct, lang: Lang): string {
   const usd = page === "NEWS" ? null : usdPriceFor((inv.product ?? page) as InvoiceProduct, inv.plan);
-  // What was really charged (the dinar of that day's rate) first, the dollar price beside it.
-  return usd != null ? `${formatMoney(inv.amountIqd, "IQD", lang)} (${usdLabel(usd, lang)})` : formatMoney(inv.amountIqd, "IQD", lang);
+  return usd != null ? formatUsd(usd) : formatMoney(inv.amountIqd, "IQD", lang);
 }
 
 export interface BillingProps {
@@ -172,8 +170,8 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                 const iqd = priceFor(product, plan, iqdRate);
                 if (usd == null || iqd == null || hiddenPlans.includes(plan) || t.plan === "UNLIMITED") return null;
                 const name = planLabel(plan, lang);
-                // The newsroom keeps its dollar price and its own dinar line; the shop shows the dinar first.
-                const amount = product === "NEWS" ? formatUsd(usd) : priceLabel(usd, iqdRate, lang);
+                // The newsroom keeps its own dinar line below; every Gituas plan shows the dollar price only.
+                const amount = formatUsd(usd);
                 const current = t.plan === plan;
                 const renewing = current && !!t.paidUntil;
                 return (

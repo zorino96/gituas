@@ -1601,7 +1601,7 @@ export const ar: Dict = {
       secure: "دفع آمن",
       monthly: "شهرياً، ٣٠ يوماً",
       oneTime: "شحن لمرة واحدة",
-      dollarPrice: (usd: string, rate: string) => `السعر بالدولار ${usd} · ١ دولار = ${rate} دينار`,
+      payNote: "الأسعار بالدولار. ويتولى Wayl عملية الدفع: FIB أو ZainCash أو QiCard أو FastPay أو البطاقة.",
       cont: "المتابعة إلى الدفع",
       methods: "Visa · Mastercard · ZainCash · FIB · Qi",
       goesToWayl: "ستنتقل إلى صفحة Wayl بعد هذا الزر",

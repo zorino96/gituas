@@ -55,7 +55,7 @@ export async function startCheckout(i: {
   const r = await createLink({
     referenceId: inv.id,
     total: amount,
-    // Plans are priced in dollars and charged in dinar at the server's rate: the line shows both.
+    // Plans are priced in dollars: the line shows the dollar price only (the dinar is worked out for the charge, never shown).
     label: invoiceLabel(i.product, i.plan, usd, i.lang ?? "en"),
     webhookUrl: `${SHOP_ORIGIN}/api/billing/wayl`,
     webhookSecret: secret,

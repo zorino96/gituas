@@ -1,13 +1,11 @@
-// Prices in dinar and the AI credit in plain units. People pay in dinar and think in "replies" and "videos", not in
-// dollars of AI credit, so the pricing pages show the dinar price first and say what a credit buys.
+// The AI credit in plain units. People think in "replies" and "videos", not in dollars of AI credit, so the pricing
+// pages say what a credit buys. Prices themselves are shown in US dollars only (owner rule 2026-12-06).
 //
-// Nothing here is a new price: the dinar is `usdToIqd` (the one conversion checkouts charge), and a unit is the
-// credit divided by what one reply or one video costs at the ASSUMED list prices (src/lib/ai/models.ts and
+// Nothing here is a new price: a unit is the credit divided by what one reply or one video costs at the ASSUMED list prices (src/lib/ai/models.ts and
 // src/lib/billing/economics.ts). Change a list price or a render cost and every label moves with it.
 
 import { RENDER_USD } from "./economics";
 import { microUsd } from "@/lib/ai/models";
-import { usdIqdRate, usdToIqd } from "./prices";
 
 /**
  * One smart reply (a buyer's question answered by Haiku): about 1,500 tokens in (instructions, catalog, chat so far)
@@ -26,11 +24,6 @@ export const videoCostMicro = (): number => microUsd("haiku", SCRIPT_TOKENS.in, 
 /** USD of one smart reply (about 0.0024) and of one AI video (about 0.122). */
 export const costPerReply = (): number => replyCostMicro() / 1e6;
 export const costPerVideo = (): number => videoCostMicro() / 1e6;
-
-/** A dollar price in dinar: exactly what a checkout charges (rounded up to the next 250, never below Wayl's minimum). */
-export function iqdFor(usd: number, rate: number = usdIqdRate()): number {
-  return usdToIqd(usd, rate);
-}
 
 export interface Units {
   /** Smart replies the credit pays for, rounded DOWN. */

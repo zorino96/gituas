@@ -1,14 +1,13 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 
-import { maxPlanOpen, formatUsdFixed, planLabel, TOPUP_USD, usdIqdRate, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
+import { maxPlanOpen, formatUsdFixed, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
-import { formatMoney } from "@/lib/shop/money";
 import { confirmNext, resolvePayWorkspace } from "@/lib/billing/pay-link";
 import { listWorkspaces, requireWorkspace } from "../../data";
 import { ConfirmButton } from "./confirm-button";
@@ -63,10 +62,6 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     storeId = store.id;
   }
 
-  const rate = usdIqdRate();
-  const iqd = usdToIqd(usd, rate);
-  const num = new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-IQ", { numberingSystem: lang === "en" ? "latn" : "arab" });
-  const money = (n: number) => formatMoney(n, "IQD", lang);
 
   const isPlan = product !== "CREDITS";
   const name = product === "MCP" ? planLabel(`MCP_${plan}`, lang) : product === "CREDITS" ? `${a.topUp} · ${formatUsdFixed(TOPUP_USD[plan])}` : planLabel(plan, lang);
@@ -97,8 +92,8 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       <div className="gm-card">
         <p className="gm-plan-name kufi">{name}</p>
         <p className="gm-hint" style={{ marginTop: 2 }}>{isPlan ? c.monthly : c.oneTime}</p>
-        <p className="gm-pay-price gm-ltr" dir="ltr">{money(iqd)}</p>
-        <p className="gm-hint">{c.dollarPrice(formatUsdFixed(usd), num.format(rate))}</p>
+        <p className="gm-pay-price gm-ltr" dir="ltr">{formatUsdFixed(usd)}</p>
+        <p className="gm-hint">{c.payNote}</p>
         <ul className="gm-feats" style={{ marginTop: 14 }}>
           {facts.map((f) => (
             <li key={f}>

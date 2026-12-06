@@ -1,11 +1,11 @@
 // The direct payment link for MCP Unlimited, and the rule for which workspace a link may pay for. A Free workspace that has used its
 // monthly MCP allowance gets this link in its AI app's chat; the link opens the ordinary confirm page (Wayl stays the only provider).
-import { MCP_USD, usdToIqd } from "@/lib/billing/prices";
+import { MCP_USD } from "@/lib/billing/prices";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { can, type Role } from "@/lib/newsroom/roles";
 
-/** The price the AI app tells the user, from the same table the invoice uses: the dinar a checkout charges first, the dollar price beside it. */
-export const MCP_PRICE_LABEL = `${usdToIqd(MCP_USD.UNLIMITED).toLocaleString("en-US")} IQD ($${MCP_USD.UNLIMITED})/month`;
+/** The price the AI app tells the user, from the same table the invoice uses: US dollars only. */
+export const MCP_PRICE_LABEL = `$${MCP_USD.UNLIMITED}/month`;
 
 export const CONFIRM_PATH = "/app/billing/confirm";
 
