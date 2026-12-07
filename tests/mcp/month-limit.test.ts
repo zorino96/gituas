@@ -50,6 +50,7 @@ describe("mcpUnlimited", () => {
     expect(mcpUnlimited({ gituasPlan: "MAX", gituasPaidUntil: future })).toBe(true);
   });
   it("is false for Free, BASIC, a lapsed plan, or a plan without a paid-until date", () => {
+    expect(mcpUnlimited({ unlimited: true })).toBe(true);
     expect(mcpUnlimited(null)).toBe(false);
     expect(mcpUnlimited({})).toBe(false);
     expect(mcpUnlimited({ gituasPlan: "BASIC", gituasPaidUntil: future })).toBe(false);
