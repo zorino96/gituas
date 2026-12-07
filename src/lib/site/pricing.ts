@@ -5,7 +5,6 @@
 // The dinar a checkout charges is worked out at payment time (usdToIqd in src/lib/billing/prices.ts), never here.
 
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
-import { opusAvailable, tierOfModel } from "@/lib/ai/models";
 import { AI_USD, MCP_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor, type Units } from "@/lib/billing/units";
@@ -29,7 +28,7 @@ export interface PlanRow {
   /** Accounts per platform. */
   accounts: number;
   mcpUnlimited: boolean;
-  /** The chat models this plan opens, short names, read from MODEL_CATALOG (minPlan). Free: the models open with the trial or any credit. Opus only while it is switched on. */
+  /** The chat models this plan opens, short names, read from MODEL_CATALOG (minPlan). Free: the models open with the trial or any credit. */
   chatModels: string[];
 }
 
@@ -74,11 +73,13 @@ const SHORT_MODEL_NAME: Record<string, string> = {
   "openai/gpt-6.2-sol": "GPT-6.2",
   "google/gemini-4-neon": "Gemini 4",
   "anthropic/claude-opus-5.5": "Claude Opus",
+  "anthropic/claude-fable-5.2": "Claude Fable",
+  "openai/gpt-6.2-astra": "GPT-6.2 Astra",
 };
 
 /** The chat models a plan opens beyond the cheaper plans, from MODEL_CATALOG: the same list the chat's model picker uses. */
 export function chatModelsOf(plan: AiPlan): string[] {
-  return MODEL_CATALOG.filter((m) => m.supportsTools && m.minPlan === plan && !(tierOfModel(m.id) === "opus" && !opusAvailable())).map((m) => SHORT_MODEL_NAME[m.id] ?? m.label);
+  return MODEL_CATALOG.filter((m) => m.supportsTools && m.minPlan === plan).map((m) => SHORT_MODEL_NAME[m.id] ?? m.label);
 }
 
 /** Free, Basic, Pro and Max. */

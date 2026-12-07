@@ -1,11 +1,11 @@
 // What a paid AI plan or top-up credit opens in the chat, worked out from the model catalog and the chat caps so the billing text cannot
-// drift from what the picker really allows. Server side only (Opus follows AI_OPUS_ENABLED, read from the environment).
+// drift from what the picker really allows. Server side only (the catalog is no longer gated by AI_OPUS_ENABLED).
 
 import { MODEL_CATALOG, modelAllowed } from "@/lib/ai/catalog";
 import { chatCaps } from "@/lib/chat/budget";
 import { AI_PLAN_LIMITS, type AiPlan } from "@/lib/shop/plans";
 
-/** Labels of the chat models a paid plan opens (the cheap ones included; Opus only while it is switched on). */
+/** Labels of the chat models a paid plan opens (the cheap ones included). */
 export function planChatModelLabels(plan: AiPlan): string[] {
   return MODEL_CATALOG.filter((m) => modelAllowed(m, { plan, hasCredit: false })).map((m) => m.label);
 }

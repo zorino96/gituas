@@ -7,7 +7,6 @@
 import { DAILY_ANALYSES } from "@/lib/boost/cache";
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { OPTIONAL_SHARE } from "@/lib/ai/meter";
-import { opusAvailable, tierOfModel } from "@/lib/ai/models";
 import { AI_USD, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor } from "@/lib/billing/units";
@@ -40,7 +39,7 @@ const AI_LABEL = { FREE: "Free", BASIC: "Basic", PRO: "Pro", MAX: "Max" } as con
 
 /** The chat's model picker, read from MODEL_CATALOG: which paid plan opens which models, and how a reply is charged. */
 export function modelPickerFacts(): string {
-  const open = MODEL_CATALOG.filter((m) => m.supportsTools && !(tierOfModel(m.id) === "opus" && !opusAvailable()));
+  const open = MODEL_CATALOG.filter((m) => m.supportsTools);
   const names = (min: "FREE" | "BASIC" | "PRO" | "MAX") => open.filter((m) => m.minPlan === min).map((m) => m.label).join(", ");
   const steps = [
     ["any workspace with credit left or a paid plan (a Free trial too)", "FREE"],

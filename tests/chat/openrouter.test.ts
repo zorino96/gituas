@@ -242,6 +242,15 @@ describe("turn cost cap uses the recorded cost", () => {
     expect(haiku).toBeGreaterThan(0);
     expect(stepCostMicro({ usage: { in: 9000, out: 500 }, costUsd: null })).toBeGreaterThan(haiku);
   });
+
+  it("without usage.cost, books a catalog model at its own list price (Fable and Astra are dearer than Opus)", () => {
+    const usage = { in: 1_000_000, out: 100_000 };
+    expect(stepCostMicro({ usage, costUsd: null, model: "anthropic/claude-fable-5.2" })).toBe(12_000_000);
+    expect(stepCostMicro({ usage, costUsd: null, model: "openrouter/openai/gpt-6.2-astra" })).toBe(12_000_000);
+    expect(stepCostMicro({ usage, costUsd: null, model: "anthropic/claude-opus-5.5" })).toBe(6_000_000);
+    expect(stepCostMicro({ usage, costUsd: null, model: "unknown/model" })).toBe(7_500_000);
+    expect(stepCostMicro({ usage, costUsd: 0.5, model: "anthropic/claude-fable-5.2" })).toBe(500_000);
+  });
 });
 
 describe("OpenRouter configuration (C9)", () => {

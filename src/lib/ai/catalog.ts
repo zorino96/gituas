@@ -1,12 +1,12 @@
 // Curated OpenRouter models a Gituas user may pick in the chat, besides the default chain (Anthropic Haiku,
 // which stays the default and is NOT listed here). Ids are real OpenRouter slugs; modalities, tools and
 // context were read from OpenRouter /models on 2026-12-03. Prices are rough list USD per million tokens and
-// only a fallback: the real charge is the response usage.cost (see the metering task).
+// only a fallback: the real charge is the response usage.cost (see the metering task). A catalog pick goes through OpenRouter, so it is
+// never gated by AI_OPUS_ENABLED (that switch is for the app's own Opus use through kurd.gg).
 //
 // minPlan: "FREE" = any workspace that has top-up credit or starter credit left; BASIC/PRO/MAX = needs that
 // paid AI plan or better. A workspace with no paid plan and no credit only gets the default model.
 
-import { opusAvailable, tierOfModel } from "@/lib/ai/models";
 import type { AiPlan } from "@/lib/shop/plans";
 
 export type Modality = "text" | "image" | "file" | "video";
@@ -45,6 +45,8 @@ export const MODEL_CATALOG: readonly CatalogModel[] = [
   { id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol", inputs: ["text", "image", "file"], supportsTools: true, maxContext: 1050 * K, minPlan: "PRO", free: false, cost: "high", priceInUsd: 2, priceOutUsd: 10 },
   { id: "google/gemini-4-neon", label: "Gemini 4 Neon", inputs: ["text", "image", "file", "video"], supportsTools: true, maxContext: 1048 * K, minPlan: "PRO", free: false, cost: "high", priceInUsd: 3, priceOutUsd: 15 },
   { id: "anthropic/claude-opus-5.5", label: "Claude Opus 5.5", inputs: ["text", "image", "file"], supportsTools: true, maxContext: M, minPlan: "MAX", free: false, cost: "high", priceInUsd: 4, priceOutUsd: 20 },
+  { id: "anthropic/claude-fable-5.2", label: "Claude Fable 5.2", inputs: ["text", "image", "file"], supportsTools: true, maxContext: M, minPlan: "MAX", free: false, cost: "high", priceInUsd: 8, priceOutUsd: 40 },
+  { id: "openai/gpt-6.2-astra", label: "GPT-6.2 Astra", inputs: ["text", "image", "file"], supportsTools: true, maxContext: M, minPlan: "MAX", free: false, cost: "high", priceInUsd: 8, priceOutUsd: 40 },
 ];
 
 const PLAN_RANK: Record<AiPlan, number> = { FREE: 0, BASIC: 1, PRO: 2, MAX: 3 };
@@ -72,7 +74,6 @@ export type ModelAccess = {
 export function modelAllowed(m: CatalogModel, a: ModelAccess): boolean {
   if (!m.supportsTools) return false;
   if (m.free && a.customerText) return false;
-  if (tierOfModel(m.id) === "opus" && !opusAvailable()) return false;
   const paid = a.plan && a.plan !== "FREE" ? PLAN_RANK[a.plan] : 0;
   if (m.minPlan === "FREE") return paid > 0 || a.hasCredit || a.trial === true;
   return paid >= PLAN_RANK[m.minPlan];
@@ -81,9 +82,9 @@ export function modelAllowed(m: CatalogModel, a: ModelAccess): boolean {
 /** A paid plan that opens a model (what a locked picker entry names). */
 export type NeededPlan = Exclude<AiPlan, "FREE">;
 
-/** Whether the picker may show this model at all: it takes tools, and Opus is switched on, and a free one is not offered for customer text. */
+/** Whether the picker may show this model at all: it takes tools, and a free one is not offered for customer text. */
 function listable(m: CatalogModel, a: ModelAccess): boolean {
-  return m.supportsTools && !(m.free && a.customerText) && !(tierOfModel(m.id) === "opus" && !opusAvailable());
+  return m.supportsTools && !(m.free && a.customerText);
 }
 
 /**

@@ -45,6 +45,8 @@ describe("picker for every user", () => {
     expect(byId["meta-llama/llama-4-maverick"]).toBe("BASIC");
     expect(byId["anthropic/claude-sonnet-5.5"]).toBe("PRO");
     expect(byId["anthropic/claude-opus-5.5"]).toBe("MAX");
+    expect(byId["anthropic/claude-fable-5.2"]).toBe("MAX");
+    expect(byId["openai/gpt-6.2-astra"]).toBe("MAX");
   });
 
   it("a paid plan unlocks what it covers and leaves the rest locked", async () => {
@@ -55,10 +57,10 @@ describe("picker for every user", () => {
     expect(dto.models.find((m) => m.id === "anthropic/claude-opus-5.5")?.needs).toBe("MAX");
   });
 
-  it("hides Opus when it is switched off", async () => {
+  it("still lists Opus when AI_OPUS_ENABLED=0 (a pick goes through OpenRouter)", async () => {
     process.env.AI_OPUS_ENABLED = "0";
     const dto = pickerDtoOf(await modelAccessOf("t1"), null);
-    expect(dto.models.some((m) => m.id === "anthropic/claude-opus-5.5")).toBe(false);
+    expect(dto.models.some((m) => m.id === "anthropic/claude-opus-5.5")).toBe(true);
   });
 
   it("an UNLIMITED (test code) workspace may use every model", async () => {

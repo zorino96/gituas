@@ -14,7 +14,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { altConfigured, altModels } from "./alt";
 import { deepseekConfigured, deepseekModel } from "./deepseek";
 import { kurdggConfigured, kurdggHeaders, partsText } from "./kurdgg";
-import { catalogModel } from "./catalog";
+import { catalogModel, MODEL_CATALOG } from "./catalog";
 import { chooseTier, recordCostUsd, recordSpend, type Meter } from "./meter";
 import { estimateTokens, microUsd, modelFor } from "./models";
 import { cleanModel, isFreeOpenrouterModel, mayUseOpenrouter, openrouterConfigured, openrouterExtra, openrouterHeaders, OPENROUTER_URL, readCostUsd } from "./openrouter";
@@ -314,21 +314,36 @@ async function request(t: Target, messages: ChatMsg[], tools: ChatToolSpec[], ma
   return { text: r.text, toolCalls: r.toolCalls, model: `${t.key}/${r.model ?? t.model}`, usage, finish: r.finish, ...(t.billed ? { costUsd } : {}) };
 }
 
-/** What a billed provider's call cost in USD: its own usage.cost, else the dearest list price we know (Opus), never 0. */
-export const billedCostUsd = (usage: { in: number; out: number }, costUsd?: number | null): number => costUsd ?? Math.max(1, microUsd("opus", usage.in, usage.out)) / 1e6;
+/** The catalog entry a model string names: the bare id, or one carrying a provider prefix or a dated suffix (the longest id wins). */
+function catalogEntryOf(model: string | null | undefined): ReturnType<typeof catalogModel> {
+  if (!model) return null;
+  const exact = catalogModel(model);
+  if (exact) return exact;
+  return [...MODEL_CATALOG].sort((a, b) => b.id.length - a.id.length).find((m) => model.includes(m.id)) ?? null;
+}
+
+/**
+ * What a billed provider's call cost in USD: its own usage.cost, else the catalog list price of that model, else the dearest list price
+ * we know (Opus), never 0.
+ */
+export const billedCostUsd = (usage: { in: number; out: number }, costUsd?: number | null, model?: string | null): number => {
+  if (costUsd != null) return costUsd;
+  const m = catalogEntryOf(model);
+  if (m) return Math.max(1e-6, (usage.in * m.priceInUsd + usage.out * m.priceOutUsd) / 1e6);
+  return Math.max(1, microUsd("opus", usage.in, usage.out)) / 1e6;
+};
 
 /**
  * A cautious guess of what a call that timed out cost on a billed provider: the catalog's list price of the chosen model (the dearest
  * we know, Opus, when it is not listed), never the Haiku price an OpenRouter model may be several times dearer than.
  */
 export function timeoutGuessUsd(model: string, usage: { in: number; out: number }): number {
-  const m = catalogModel(model);
-  return m ? Math.max(1e-6, (usage.in * m.priceInUsd + usage.out * m.priceOutUsd) / 1e6) : billedCostUsd(usage, null);
+  return billedCostUsd(usage, null, model);
 }
 
 /** What one reply cost in micro-USD for the turn cost cap: the recorded cost of a billed provider, else the Haiku list price. */
-export function stepCostMicro(r: Pick<ChatStepResult, "usage" | "costUsd">): number {
-  return r.costUsd === undefined ? microUsd("haiku", r.usage.in, r.usage.out) : Math.ceil(billedCostUsd(r.usage, r.costUsd) * 1e6);
+export function stepCostMicro(r: Pick<ChatStepResult, "usage" | "costUsd"> & { model?: string }): number {
+  return r.costUsd === undefined ? microUsd("haiku", r.usage.in, r.usage.out) : Math.ceil(billedCostUsd(r.usage, r.costUsd, r.model) * 1e6);
 }
 
 export interface ChatStepOptions {
@@ -389,11 +404,11 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
     const allowed = await chooseTier(opts.meter, "haiku", { essential: false }).catch((): "haiku" => "haiku");
     if (!allowed) throw new AllowanceExhausted();
   }
-  // A billed provider is booked at the cost it reported; when it did not, at Opus list prices (the dearest we know), never at 0.
-  const spend = async (usage: { in: number; out: number }, billed?: { costUsd?: number | null }) => {
+  // A billed provider is booked at the cost it reported; when it did not, at that model's catalog list price (Opus when it is not listed), never at 0.
+  const spend = async (usage: { in: number; out: number }, billed?: { costUsd?: number | null }, model?: string) => {
     if (!opts.meter) return;
     try {
-      if (billed) await recordCostUsd(opts.meter, billedCostUsd(usage, billed.costUsd));
+      if (billed) await recordCostUsd(opts.meter, billedCostUsd(usage, billed.costUsd, model));
       else await recordSpend(opts.meter, "haiku", usage.in, usage.out);
     } catch {
       /* the answer is kept; the month's count is one call short */
@@ -409,11 +424,11 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
       const cutByDeadline = timeout < STEP_TIMEOUT_MS;
       try {
         const r = await request(t, flat ? flattenToolHistory(opts.messages) : opts.messages, opts.tools, opts.maxTokens ?? MAX_TOKENS, timeout);
-        await spend(r.usage, t.billed ? r : undefined);
+        await spend(r.usage, t.billed ? r : undefined, t.model);
         return r;
       } catch (e) {
         if (e instanceof EmptyChatReply) {
-          if (!e.unbilled) await spend(e.usage, t.billed ? e : undefined); // paid for all the same
+          if (!e.unbilled) await spend(e.usage, t.billed ? e : undefined, t.model); // paid for all the same
           errors.push(`${t.key}: empty reply`);
           break;
         }

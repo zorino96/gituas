@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MODEL_CATALOG, acceptsModality, catalogModel, modelAllowed, pickerModels, resolveCatalogModel } from "@/lib/ai/catalog";
 
 describe("model catalog", () => {
-  it("has 8-12 well-formed entries with unique ids", () => {
+  it("has 8-16 well-formed entries with unique ids", () => {
     expect(MODEL_CATALOG.length).toBeGreaterThanOrEqual(8);
-    expect(MODEL_CATALOG.length).toBeLessThanOrEqual(12);
+    expect(MODEL_CATALOG.length).toBeLessThanOrEqual(16);
     expect(new Set(MODEL_CATALOG.map((m) => m.id)).size).toBe(MODEL_CATALOG.length);
     for (const m of MODEL_CATALOG) {
       expect(m.id).toMatch(/^[a-z0-9-]+\/[a-z0-9.-]+$/);
@@ -55,12 +55,27 @@ describe("model catalog", () => {
     expect(catalogModel(f.id)?.free).toBe(false);
   });
 
-  describe("Opus switch", () => {
+  it("Opus 5.5, Fable 5.2 and GPT-6.2 Astra are Max-only, high-cost, tool-capable and list-priced", () => {
+    const want = { "anthropic/claude-opus-5.5": [4, 20], "anthropic/claude-fable-5.2": [8, 40], "openai/gpt-6.2-astra": [8, 40] } as const;
+    for (const [id, [pin, pout]] of Object.entries(want)) {
+      const m = catalogModel(id)!;
+      expect(m.minPlan).toBe("MAX");
+      expect(m.cost).toBe("high");
+      expect(m.supportsTools).toBe(true);
+      expect([m.priceInUsd, m.priceOutUsd]).toEqual([pin, pout]);
+      expect(m.inputs).toEqual(["text", "image", "file"]);
+      expect(resolveCatalogModel(id, { plan: "PRO", hasCredit: true })).toBeNull();
+      expect(resolveCatalogModel(id, { plan: "MAX", hasCredit: false })).toBe(id);
+    }
+  });
+
+  describe("AI_OPUS_ENABLED does not gate catalog picks (they go through OpenRouter)", () => {
     const prev = process.env.AI_OPUS_ENABLED;
     afterEach(() => { if (prev === undefined) delete process.env.AI_OPUS_ENABLED; else process.env.AI_OPUS_ENABLED = prev; });
-    it("hides Opus when AI_OPUS_ENABLED=0", () => {
+    it("keeps Opus pickable when AI_OPUS_ENABLED=0", () => {
       process.env.AI_OPUS_ENABLED = "0";
-      expect(resolveCatalogModel("anthropic/claude-opus-5.5", { plan: "MAX", hasCredit: true })).toBeNull();
+      expect(resolveCatalogModel("anthropic/claude-opus-5.5", { plan: "MAX", hasCredit: true })).toBe("anthropic/claude-opus-5.5");
+      expect(pickerModels({ plan: "MAX", hasCredit: true }).map((m) => m.id)).toContain("anthropic/claude-opus-5.5");
     });
   });
 });

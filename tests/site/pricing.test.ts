@@ -40,14 +40,14 @@ describe("pricing rows", () => {
     expect(planRows().every((r) => r.opusUsd === 0)).toBe(true);
   });
 
-  it("reads the chat models of each plan from the model catalog, Opus only while it is on", () => {
+  it("reads the chat models of each plan from the model catalog (Opus included, whatever AI_OPUS_ENABLED says)", () => {
     const rows = planRows();
-    const count = (plan: string) => MODEL_CATALOG.filter((m) => m.minPlan === plan && !/opus/i.test(m.id)).length;
-    for (const p of ["FREE", "BASIC", "PRO"] as const) expect(rows.find((r) => r.plan === p)!.chatModels).toHaveLength(count(p));
+    const count = (plan: string) => MODEL_CATALOG.filter((m) => m.minPlan === plan).length;
+    for (const p of ["FREE", "BASIC", "PRO", "MAX"] as const) expect(rows.find((r) => r.plan === p)!.chatModels).toHaveLength(count(p));
     expect(rows[0].chatModels).toHaveLength(4);
-    expect(rows[3].chatModels).toContain("Claude Opus");
+    expect(rows[3].chatModels).toEqual(["Claude Opus", "Claude Fable", "GPT-6.2 Astra"]);
     vi.stubEnv("AI_OPUS_ENABLED", "0");
-    expect(planRows()[3].chatModels).not.toContain("Claude Opus");
+    expect(planRows()[3].chatModels).toContain("Claude Opus");
     for (const lang of ["en", "ku", "ar"] as const) {
       const c = CHROME[lang].pricing.rows;
       expect(c.models(rows[1], CHROME[lang].pricing.plans.FREE.name)).toContain("Llama");
