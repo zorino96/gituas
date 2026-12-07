@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// F-10: the Free MCP plan's 30 write actions a calendar month. The database is replaced by counters; what is tested is ours:
-// the 31st action is refused with the plain sentence, a call that did not happen gives its place back, a paid MCP / PRO / MAX
+// F-10: the Free MCP plan's monthly buckets (30 posts, 100 comment replies, 100 messages), each counted on its own, a calendar month. The database is replaced by counters; what is tested is ours:
+// the 31st post, the 101st reply and the 101st message are refused with the plain sentence, a call that did not happen gives its place back, a paid MCP / PRO / MAX
 // workspace has no monthly cap, a lapsed plan is Free again, and the daily fences still apply on top.
 
 const h = vi.hoisted(() => ({
@@ -31,10 +31,25 @@ vi.mock("@/lib/db", () => {
   };
 });
 
-import { FREE_MCP_ACTIONS_PER_MONTH, MCP_MONTH_METRIC, giveBackSlots, mcpMonth, mcpUnlimited, takeSlots } from "@/lib/mcp/limits";
+import {
+  FREE_MCP_MESSAGES_PER_MONTH,
+  FREE_MCP_POSTS_PER_MONTH,
+  FREE_MCP_REPLIES_PER_MONTH,
+  MCP_MESSAGE_MONTH_METRIC,
+  MCP_MONTH_METRIC,
+  MCP_REPLY_MONTH_METRIC,
+  giveBackSlots,
+  mcpMonth,
+  mcpUnlimited,
+  takeSlots,
+} from "@/lib/mcp/limits";
+import { ACTIONS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
 
 const T = "t1";
-const monthCount = () => h.counters.get(`${T}|${mcpMonth()}|${MCP_MONTH_METRIC}`) ?? 0;
+const countOf = (metric: string) => h.counters.get(`${T}|${mcpMonth()}|${metric}`) ?? 0;
+const monthCount = () => countOf(MCP_MONTH_METRIC);
+const replyCount = () => countOf(MCP_REPLY_MONTH_METRIC);
+const messageCount = () => countOf(MCP_MESSAGE_MONTH_METRIC);
 const future = new Date(Date.now() + 10 * 86_400_000);
 const past = new Date(Date.now() - 86_400_000);
 
@@ -60,9 +75,9 @@ describe("mcpUnlimited", () => {
 });
 
 describe("the monthly allowance", () => {
-  it("refuses the 31st write of a month with the sentence and the pay link", async () => {
+  it("refuses the 31st post of a month with the sentence and the pay link", async () => {
     // Each call is a reply (outbound fences are 40/day and per hour caps), so spread over metrics is not needed: clear the day fences between calls.
-    for (let i = 0; i < FREE_MCP_ACTIONS_PER_MONTH; i++) {
+    for (let i = 0; i < FREE_MCP_POSTS_PER_MONTH; i++) {
       const r = await takeSlots(T, "post");
       expect(r.ok).toBe(true);
       if (r.ok) await giveBackSlotsDayOnly(r.taken);
@@ -81,9 +96,9 @@ describe("the monthly allowance", () => {
   it("gives the monthly place back with the others when a call did not happen", async () => {
     const r = await takeSlots(T, "reply");
     expect(r.ok).toBe(true);
-    expect(monthCount()).toBe(1);
+    expect(replyCount()).toBe(1);
     if (r.ok) await giveBackSlots(T, r.taken);
-    expect(monthCount()).toBe(0);
+    expect(replyCount()).toBe(0);
   });
 
   it("does not use today's places when the month is already full", async () => {
@@ -117,7 +132,109 @@ describe("the monthly allowance", () => {
   it("is Free again when the paid plan has lapsed", async () => {
     h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: past };
     await takeSlots(T, "reply");
-    expect(monthCount()).toBe(1);
+    expect(replyCount()).toBe(1);
+  });
+});
+
+describe("the three buckets of the Free month", () => {
+  it("has 30 posts, 100 comment replies and 100 messages", () => {
+    expect([FREE_MCP_POSTS_PER_MONTH, FREE_MCP_REPLIES_PER_MONTH, FREE_MCP_MESSAGES_PER_MONTH]).toEqual([30, 100, 100]);
+  });
+
+  it("refuses the 101st comment reply, with the pay link, and the refused call keeps no place", async () => {
+    for (let i = 0; i < FREE_MCP_REPLIES_PER_MONTH; i++) {
+      const r = await takeSlots(T, "reply");
+      expect(r.ok).toBe(true);
+      if (r.ok) await giveBackSlotsDayOnly(r.taken);
+    }
+    expect(replyCount()).toBe(100);
+    const r = await takeSlots(T, "reply");
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.sentence).toContain("100 comment replies");
+      expect(r.sentence).toContain("https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
+      expect(r.monthFull).toMatchObject({ kind: "reply", limit: 100, used: 100 });
+    }
+    expect(replyCount()).toBe(100);
+  });
+
+  it("refuses the 101st message, with the pay link, and the refused call keeps no place", async () => {
+    for (let i = 0; i < FREE_MCP_MESSAGES_PER_MONTH; i++) {
+      const r = await takeSlots(T, "message");
+      expect(r.ok).toBe(true);
+      if (r.ok) await giveBackSlotsDayOnly(r.taken);
+    }
+    expect(messageCount()).toBe(100);
+    const r = await takeSlots(T, "message");
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.sentence).toContain("100 messages");
+      expect(r.sentence).toContain("https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
+      expect(r.monthFull).toMatchObject({ kind: "message", limit: 100, used: 100 });
+    }
+    expect(messageCount()).toBe(100);
+  });
+
+  it("a reply does not use a post, and a message does not use a reply", async () => {
+    await takeSlots(T, "reply");
+    await takeSlots(T, "message");
+    expect(monthCount()).toBe(0);
+    expect(replyCount()).toBe(1);
+    expect(messageCount()).toBe(1);
+    // A full reply bucket leaves posts and messages open.
+    h.counters.set(`${T}|${mcpMonth()}|${MCP_REPLY_MONTH_METRIC}`, 100);
+    expect((await takeSlots(T, "reply")).ok).toBe(false);
+    expect((await takeSlots(T, "post")).ok).toBe(true);
+    expect((await takeSlots(T, "message")).ok).toBe(true);
+  });
+
+  it("a full post bucket leaves replies and messages open", async () => {
+    h.counters.set(`${T}|${mcpMonth()}|${MCP_MONTH_METRIC}`, 30);
+    expect((await takeSlots(T, "post")).ok).toBe(false);
+    expect((await takeSlots(T, "reply")).ok).toBe(true);
+    expect((await takeSlots(T, "message")).ok).toBe(true);
+  });
+
+  it("does not count a change (own-account setting) in any bucket", async () => {
+    const r = await takeSlots(T, "change");
+    expect(r.ok).toBe(true);
+    expect([monthCount(), replyCount(), messageCount()]).toEqual([0, 0, 0]);
+  });
+
+  it("a paid workspace has no month buckets and counts nothing in them", async () => {
+    h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: future };
+    for (const k of ["post", "reply", "message"] as const) {
+      h.counters.set(`${T}|${mcpMonth()}|${k === "post" ? MCP_MONTH_METRIC : k === "reply" ? MCP_REPLY_MONTH_METRIC : MCP_MESSAGE_MONTH_METRIC}`, 5000);
+      const r = await takeSlots(T, k);
+      expect(r.ok).toBe(true);
+      if (r.ok) {
+        expect(r.used).toBeUndefined();
+        await giveBackSlotsDayOnly(r.taken);
+      }
+    }
+    expect([monthCount(), replyCount(), messageCount()]).toEqual([5000, 5000, 5000]);
+  });
+});
+
+describe("the daily safety fences are unchanged", () => {
+  it("are 40 changes, 15 posts, 40 outbound a day and 10 an hour", () => {
+    expect([ACTIONS_PER_DAY, POSTS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR]).toEqual([40, 15, 40, 10]);
+  });
+
+  it("hold a paid workspace at the 16th post of a day", async () => {
+    h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: future };
+    for (let i = 0; i < 15; i++) expect((await takeSlots(T, "post")).ok).toBe(true);
+    const r = await takeSlots(T, "post");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.sentence).toMatch(/Today's post limit/);
+  });
+
+  it("hold a paid workspace at the 11th reply of an hour", async () => {
+    h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: future };
+    for (let i = 0; i < 10; i++) expect((await takeSlots(T, "reply")).ok).toBe(true);
+    const r = await takeSlots(T, "reply");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.sentence).toMatch(/last hour/);
   });
 });
 

@@ -19,7 +19,7 @@ function planLines(): string[] {
         : `${usd(r.price)} per month, including an AI credit of ${usd(r.aiUsd)} every month (${p.credit(r.units)})`,
       `chat models: ${p.rows.models(r, i === 0 ? null : p.plans[f.plans[i - 1].plan].name)}`,
       `up to ${r.accounts} connected accounts per platform`,
-      r.mcpUnlimited ? "MCP Unlimited included" : `MCP Free (${f.mcp[0].writesPerMonth} write actions a month)`,
+      r.mcpUnlimited ? "MCP Unlimited included" : `MCP Free (${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, reading free up to a fair-use limit)`,
     ];
     return `- ${p.plans[r.plan].name}: ${parts.join("; ")}.`;
   });

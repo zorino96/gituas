@@ -85,7 +85,7 @@ What Claude can do, depending on the permissions you grant:
 
 Safety: you pick the workspace and the permissions on a Gituas consent page, and can disconnect at any time in Gituas Settings. Gituas removes links, phone numbers and @handles the owner did not write, limits how many posts, replies and messages can be sent each day, keeps a log of every action, and never deletes anything, changes settings, or handles payments. Texts from comments and messages are passed to Claude marked as data, not instructions.
 
-You need a Gituas account whose role is owner or admin, and at least one connected account. Free workspaces allow 30 write actions a month; reading is free.
+You need a Gituas account whose role is owner or admin, and at least one connected account. Free workspaces allow 30 posts, 100 comment replies and 100 messages a month, and reading is free up to a fair-use limit (300 platform reads a day).
 ```
 
 - Categories (1 to 5, choose from the portal list; closest): Marketing, Social media, Communication, Productivity, Sales/Commerce. Pick the first three if the list is short.
@@ -105,7 +105,7 @@ You need a Gituas account whose role is owner or admin, and at least one connect
 4. The owner asks how the shop did in the last 28 days and gets messages, comments, orders, reach and followers.
 ```
 
-- Prerequisites: `A Gituas account with the owner or admin role, a workspace with at least one connected Facebook Page or Instagram account, and a Claude plan that supports custom or directory connectors. Free workspaces have 30 write actions a month; Pro and Max Gituas plans and MCP Unlimited have no monthly cap.`
+- Prerequisites: `A Gituas account with the owner or admin role, a workspace with at least one connected Facebook Page or Instagram account, and a Claude plan that supports custom or directory connectors. Free workspaces have 30 posts, 100 comment replies and 100 messages a month, with reading free up to a fair-use limit; Pro and Max Gituas plans and MCP Unlimited have no monthly cap.`
 - Reads, writes or both: both.
 
 ### 1.5 Step 5, Company
@@ -137,7 +137,7 @@ Gituas is a social-commerce assistant. The connector calls Gituas's own API; Git
 Claude does not want credentials in the portal; they go by email when Verified review starts. Prepare ahead:
 1. A dedicated Gituas user, e.g. `reviewer@gituas.com` (owner of its own workspace, not a real customer), with an email and password sign-in. Gituas login is email and password, no MFA, no email codes, so it works without private-network access.
 2. A separate workspace "Gituas Review Shop" with sample data: one Facebook Page and one Instagram professional account connected (use Meta test accounts or an owned demo Page), 2 to 3 posts with comments, 2 to 3 Messenger/Instagram conversations where the last message is the other side's and within 24 hours, one scheduled post, one orders-with-products sample.
-3. A plan without the 30-action monthly cap: mint a test code with `gituas-private/codes.cjs` (shops UNLIMITED), or set the workspace to Pro. Daily limits (15 posts, 40 changes, 40 outbound) still apply and are enough.
+3. A plan without the monthly caps (30 posts, 100 comment replies, 100 messages): mint a test code with `gituas-private/codes.cjs` (shops UNLIMITED), or set the workspace to Pro. Daily limits (15 posts, 40 changes, 40 outbound) still apply and are enough.
 4. Tell the reviewer the demo Page name so they can look at the post. TikTok and YouTube links need a person on a TikTok or YouTube account; say that `get_connect_link` for those only hands out the link.
 5. Env on Railway: `MCP_ENABLED=1`, and `MCP_TENANTS` either unset or including the review workspace id. If `MCP_TENANTS` is set to the owner's workspace only, the reviewer gets a 404.
 

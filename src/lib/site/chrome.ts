@@ -59,7 +59,7 @@ export interface Chrome {
       trial: (orders: string, replies: string) => string;
       /** The chat models cell: Free names the trial or credit, a paid plan names what it adds to the plan before it (prev = that plan's name). */
       models: (r: PlanRow, prev: string | null) => string;
-      mcpFree: (n: number) => string;
+      mcpFree: (r: McpRow) => string;
       mcpUnlimited: string;
     };
     plans: Record<AiPlan, { name: string; blurb: (r: PlanRow) => string }>;
@@ -151,7 +151,7 @@ const en: Chrome = {
       perMonthCredit: (u) => `${u} a month`,
       trial: (o, r) => `First ${o} orders or ${r} AI replies, free`,
       models: (r, prev) => (prev === null ? `Claude Haiku, plus ${numberIn("en", r.chatModels.length)} fast models while the free trial or your credit lasts` : `Everything in ${prev}${r.chatModels.length ? `, plus ${enList(r.chatModels)}` : ""}`),
-      mcpFree: (n) => `Free: ${n} write actions a month`,
+      mcpFree: (r) => `Free: ${r.writesPerMonth} posts, ${r.repliesPerMonth} comment replies, ${r.messagesPerMonth} messages a month; reading free (fair use)`,
       mcpUnlimited: "Unlimited, included",
     },
     plans: {
@@ -162,10 +162,10 @@ const en: Chrome = {
     },
     mcp: {
       title: "MCP: connect your own AI app",
-      intro: (f) => `MCP lets Claude, ChatGPT or another AI app work with your Gituas accounts. It is a separate plan from the AI plans. Free allows ${f.mcp[0].writesPerMonth} write actions a month; reading your data is free and never counted. Unlimited has no monthly cap, and Pro and Max include it.`,
+      intro: (f) => `MCP lets Claude, ChatGPT or another AI app work with your Gituas accounts. It is a separate plan from the AI plans. Free allows ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading your data is free up to a fair-use limit of ${f.mcp[0].readsPerDay} platform reads a day; reading your plan, accounts and uploads is never counted. Unlimited has no monthly cap, and Pro and Max include it.`,
       plans: {
-        FREE: { name: "MCP Free", blurb: (r) => `${r.writesPerMonth} write actions a month: posts, scheduled posts, replies and messages. Reading is free.` },
-        UNLIMITED: { name: "MCP Unlimited", blurb: () => "No monthly cap on write actions. Included in Pro and Max." },
+        FREE: { name: "MCP Free", blurb: (r) => `${r.writesPerMonth} posts (scheduled posts included), ${r.repliesPerMonth} comment replies and ${r.messagesPerMonth} messages a month. Reading is free up to a fair-use limit of ${r.readsPerDay} platform reads a day.` },
+        UNLIMITED: { name: "MCP Unlimited", blurb: () => "No monthly cap on posts, comment replies and messages. Included in Pro and Max." },
       },
     },
     topup: {
@@ -177,7 +177,7 @@ const en: Chrome = {
       `The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The numbers of replies and videos are estimates at today's AI prices, rounded down, and they are alternatives: longer replies and longer videos use more. The plan's monthly credit is spent first, then your top-up balance. When both are spent, AI features pause until next month or until you top up, while fixed replies and rules keep answering.`,
       `You pick the chat model in the chat. Claude Haiku is the default. The fast models open with the free trial or any credit, and each higher plan opens more, as listed in the table. Claude Opus is offered only while it is switched on.`,
       `Accounts are counted per platform (Facebook, Instagram, TikTok, YouTube). Free and Basic allow ${f.plans[0].accounts}, Pro ${price(f, "PRO", "accounts")} and Max ${price(f, "MAX", "accounts")}.`,
-      `MCP counts only actions that write. Daily safety limits stay on for everyone.`,
+      `On the Free plan MCP counts posts, comment replies and messages separately each month, and platform reads each day. Daily safety limits stay on for everyone, paid plans included.`,
     ],
     faq: (f) => [
       {
@@ -187,7 +187,7 @@ const en: Chrome = {
       { q: "What is the AI credit?", a: `It is the value of the AI work done for you. Every month, Basic includes ${enEither(units(f, "BASIC"))}, Pro ${enEither(units(f, "PRO"))} and Max ${enEither(units(f, "MAX"))}. It is one budget, so it is replies or videos, not both. Free has a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies instead, whichever comes first.` },
       { q: "What happens when the credit is used up?", a: `Your top-up balance is used next. With none left, AI features pause until next month or until you top up. Fixed replies and rules keep answering.` },
       { q: "What does a top-up cost?", a: `Packs are ${enList(f.topups.map((t) => enMoney(f, t.usd)))}. The balance never expires, and AI used from it is charged at its cost plus ${f.marginPct} percent.` },
-      { q: "What does MCP cost?", a: `Free allows ${f.mcp[0].writesPerMonth} write actions a month, and reading is free. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month, and Pro and Max include it.` },
+      { q: "What does MCP cost?", a: `Free allows ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading is free up to a fair-use limit. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month, and Pro and Max include it.` },
       { q: "How do I pay?", a: "Prices are in US dollars. Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days." },
       { q: "What happens if I do not renew?", a: "The workspace goes back to the Free plan. Your top-up balance stays." },
     ],
@@ -226,7 +226,7 @@ const en: Chrome = {
       { name: "get_insights", text: "Shows messages, comments, orders, followers and reach for 1 to 90 days." },
       { name: "get_tiktok_boost_brief", text: "Writes a boost plan for one TikTok post (goal, places, ages, budget, ad text) to enter in TikTok Ads Manager. Creates no ad and spends no money." },
       { name: "list_media", text: "Lists the pictures and videos you uploaded." },
-      { name: "get_plan", text: "Shows your plan, the free actions left this month and the MCP Unlimited payment link. Free to ask." },
+      { name: "get_plan", text: "Shows your plan, what is left of the free posts, comment replies and messages this month, and the MCP Unlimited payment link. Free to ask." },
       { name: "get_connect_link", text: "Makes a personal link to connect Facebook, Instagram, TikTok, YouTube or WhatsApp. Works once, 15 minutes." },
       { name: "get_upload_link", text: "Makes a personal link to upload a picture or video from your phone. Works once, 15 minutes. Videos always use it." },
       { name: "post_now", text: "Publishes to Facebook and Instagram now. Up to 15 posts a day, shared with Gituas chat." },
@@ -296,7 +296,7 @@ const ku: Chrome = {
       perMonthCredit: (u) => `${u} مانگانە`,
       trial: (o, r) => `یەکەم ${o} داواکاری یان ${r} وەڵامی AI، بەخۆڕایی`,
       models: (r, prev) => (prev === null ? `Claude Haiku، لەگەڵ ${numberIn("ku", r.chatModels.length)} مۆدێلی خێرای تر تا تاقیکردنەوەی بەخۆڕایی یان باڵانسەکەت ماوە` : `هەموو ئەوەی لە ${prev} هەیە${r.chatModels.length ? `، لەگەڵ ${kuList(r.chatModels)}` : ""}`),
-      mcpFree: (n) => `بەخۆڕایی: ${numberIn("ku", n)} کاری نووسین لە مانگێکدا`,
+      mcpFree: (r) => `بەخۆڕایی: ${numberIn("ku", r.writesPerMonth ?? 0)} پۆست، ${numberIn("ku", r.repliesPerMonth ?? 0)} وەڵامی کۆمێنت، ${numberIn("ku", r.messagesPerMonth ?? 0)} نامە لە مانگێکدا؛ خوێندنەوە بەخۆڕایی (بە بەکارهێنانی ئاسایی)`,
       mcpUnlimited: "بێ سنوور، تێیدایە",
     },
     plans: {
@@ -307,10 +307,10 @@ const ku: Chrome = {
     },
     mcp: {
       title: "MCP: ئەپی AI ی خۆت ببەستەوە",
-      intro: (f) => `MCP وا دەکات Claude، ChatGPT یان ئەپێکی تری AI لەگەڵ ئەکاونتەکانی گیتواسدا کار بکات. پلانێکی جیایە لە پلانەکانی AI. بەخۆڕایی ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} کاری نووسین لە مانگێکدا ڕێگە پێدراوە؛ خوێندنەوەی زانیارییەکانت بەخۆڕاییە و ناژمێردرێت. بێ سنوور سنووری مانگانەی نییە، و پرۆ و ماکس لەخۆی دەگرن.`,
+      intro: (f) => `MCP وا دەکات Claude، ChatGPT یان ئەپێکی تری AI لەگەڵ ئەکاونتەکانی گیتواسدا کار بکات. پلانێکی جیایە لە پلانەکانی AI. بەخۆڕایی لە مانگێکدا ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە ڕێگە پێدراوە، و خوێندنەوەی زانیارییەکانت بەخۆڕاییە تا سنووری بەکارهێنانی ئاسایی (${numberIn("ku", f.mcp[0].readsPerDay ?? 0)} خوێندنەوە لە پلاتفۆرمەکان لە ڕۆژێکدا)؛ خوێندنەوەی پلان و ئەکاونتەکان و فایلە بارکراوەکان هەرگیز ناژمێردرێت. بێ سنوور سنووری مانگانەی نییە، و پرۆ و ماکس لەخۆی دەگرن.`,
       plans: {
-        FREE: { name: "MCP بەخۆڕایی", blurb: (r) => `${numberIn("ku", r.writesPerMonth ?? 0)} کاری نووسین لە مانگێکدا: پۆست، پۆستی کاتدار، وەڵامی کۆمێنت و نامە. خوێندنەوە بەخۆڕاییە.` },
-        UNLIMITED: { name: "MCP بێ سنوور", blurb: () => "کاری نووسین سنووری مانگانەی نییە. لە پرۆ و ماکسدا تێدایە." },
+        FREE: { name: "MCP بەخۆڕایی", blurb: (r) => `${numberIn("ku", r.writesPerMonth ?? 0)} پۆست (پۆستی کاتداریش)، ${numberIn("ku", r.repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", r.messagesPerMonth ?? 0)} نامە لە مانگێکدا. خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی ئاسایی، ${numberIn("ku", r.readsPerDay ?? 0)} خوێندنەوە لە پلاتفۆرمەکان لە ڕۆژێکدا.` },
+        UNLIMITED: { name: "MCP بێ سنوور", blurb: () => "پۆست و وەڵامی کۆمێنت و نامە سنووری مانگانەیان نییە. لە پرۆ و ماکسدا تێدایە." },
       },
     },
     topup: {
@@ -322,7 +322,7 @@ const ku: Chrome = {
       `باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. ژمارەی وەڵام و ڤیدیۆکان خەمڵاندنێکن بە نرخی ئێستای AI و بەرەو خوار ڕێک خراون، و جێگرەوەی یەکترن: وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن. سەرەتا باڵانسی مانگانەی پلانەکەت بەکاردێت، پاشان باڵانسی زیادکراو. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس ڕادەوەستن، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.`,
       `مۆدێلی چات لە خودی چاتەکەدا هەڵدەبژێریت. مۆدێلە خێراکان لەگەڵ تاقیکردنەوەی بەخۆڕایی یان هەر باڵانسێک دەکرێنەوە، و هەر پلانێکی بەرزتر مۆدێلی زیاتر دەکاتەوە، وەک لە خشتەکەدا هاتووە. Claude Opus تەنها کاتێک پێشکەش دەکرێت کە کراوەیە.`,
       `ئەکاونتەکان بۆ هەر پلاتفۆرمێک دەژمێردرێن (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب). بەخۆڕایی و بنەڕەت ${numberIn("ku", f.plans[0].accounts)} ڕێگە دەدەن، پرۆ ${numberIn("ku", price(f, "PRO", "accounts"))} و ماکس ${numberIn("ku", price(f, "MAX", "accounts"))}.`,
-      `MCP تەنها ئەو کارانە دەژمێرێت کە دەنووسن. سنووری ڕۆژانەی پاراستن بۆ هەمووان دەمێنێتەوە.`,
+      `لە پلانی بەخۆڕاییدا MCP هەر مانگێک پۆست و وەڵامی کۆمێنت و نامە بە جیا دەژمێرێت، و خوێندنەوەی پلاتفۆرمەکانیش هەر ڕۆژێک. سنووری ڕۆژانەی پاراستن بۆ هەمووان دەمێنێتەوە، پلانی پارەدراویش.`,
     ],
     faq: (f) => [
       {
@@ -332,7 +332,7 @@ const ku: Chrome = {
       { q: "باڵانسی AI چییە؟", a: `بەهای ئەو کارانەی AI ە کە بۆت دەکرێن. هەر مانگ بنەڕەت ${kuEither(units(f, "BASIC"))}ی تێدایە، پرۆ ${kuEither(units(f, "PRO"))} و ماکس ${kuEither(units(f, "MAX"))}. ئەمە یەک باڵانسە، بۆیە وەڵام یان ڤیدیۆ، نەک هەردووکیان. بەخۆڕایی لە جیاتی ئەوە تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم ${numberIn("ku", f.plans[0].trialOrders)} داواکاری یان ${numberIn("ku", f.plans[0].trialReplies)} وەڵامی AI هەیە، هەرکامیان زووتر تەواو بێت.` },
       { q: "کاتێک باڵانسەکە تەواو دەبێت چی ڕوودەدات؟", a: `باڵانسی زیادکراوت دوای ئەوە بەکاردێت. ئەگەر نەمابوو، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس ڕادەوەستن. وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.` },
       { q: "زیادکردنی باڵانس بە چەندە؟", a: `پاکێجەکان ئەمانەن: ${kuList(f.topups.map((t) => kuMoney(f, t.usd)))}. باڵانسەکە هەرگیز بەسەر ناچێت، و AI ی لەسەری بەکاردێت بە نرخی خۆی زائید ${numberIn("ku", f.marginPct)} لەسەد دەژمێردرێت.` },
-      { q: "MCP بە چەندە؟", a: `بەخۆڕایی ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} کاری نووسین لە مانگێکدا ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)}، و پرۆ و ماکس لەخۆی دەگرن.` },
+      { q: "MCP بە چەندە؟", a: `بەخۆڕایی لە مانگێکدا ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی ئاسایی. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)}، و پرۆ و ماکس لەخۆی دەگرن.` },
       { q: "چۆن پارە دەدەم؟", a: "نرخەکان بە دۆلارن. Wayl پارەدانەکە وەردەگرێت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
       { q: "ئەگەر نوێی نەکەمەوە چی ڕوودەدات؟", a: "شوێنی کارەکەت دەگەڕێتەوە بۆ پلانی بەخۆڕایی. باڵانسی زیادکراوت دەمێنێتەوە." },
     ],
@@ -371,7 +371,7 @@ const ku: Chrome = {
       { name: "get_insights", text: "نامە و کۆمێنت و داواکاری و فۆڵۆوەر و دەستپێگەیشتن بۆ ١ تا ٩٠ ڕۆژ نیشان دەدات." },
       { name: "get_tiktok_boost_brief", text: "پلانی بوستکردنی یەک پۆستی تیکتۆک دەنووسێت (ئامانج، شوێن، تەمەن، بودجە، دەقی ڕیکلام) بۆ ئەوەی لە تیکتۆک ئەدز مانەجەر دایبنێیت. ڕیکلام دروست ناکات و پارە ناخەرج دەکات." },
       { name: "list_media", text: "ئەو وێنە و ڤیدیۆیانە نیشان دەدات کە بارت کردوون." },
-      { name: "get_plan", text: "پلانەکەت، کارە بێبەرامبەرەکانی ماوەی ئەم مانگە و لینکی پەیمێنتی MCP بێ سنوور نیشان دەدات. پرسیارکردن بێبەرامبەرە." },
+      { name: "get_plan", text: "پلانەکەت، ئەوەی لە پۆست و وەڵامی کۆمێنت و نامە بێبەرامبەرەکانی ئەم مانگە ماوە و لینکی پەیمێنتی MCP بێ سنوور نیشان دەدات. پرسیارکردن بێبەرامبەرە." },
       { name: "get_connect_link", text: "بەستەری تایبەت دروست دەکات بۆ بەستنی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب یان واتسئەپ. یەک جار کار دەکات، ١٥ خولەک." },
       { name: "get_upload_link", text: "بەستەری تایبەت دروست دەکات بۆ بارکردنی وێنە یان ڤیدیۆ لە مۆبایلەکەتەوە. یەک جار کار دەکات، ١٥ خولەک. ڤیدیۆ هەمیشە بەمەوە دەبێت." },
       { name: "post_now", text: "ئێستا لە فەیسبووک و ئینستاگرام بڵاو دەکاتەوە. تا ١٥ پۆست لە ڕۆژێکدا، هاوبەش لەگەڵ چاتی گیتواس." },
@@ -441,7 +441,7 @@ const ar: Chrome = {
       perMonthCredit: (u) => `${u} شهرياً`,
       trial: (o, r) => `أول ${o} طلباً أو ${r} رداً بالذكاء الاصطناعي، مجاناً`,
       models: (r, prev) => (prev === null ? `Claude Haiku، و${numberIn("ar", r.chatModels.length)} نماذج سريعة أخرى ما دامت التجربة المجانية أو رصيدك قائماً` : `كل ما في ${prev}${r.chatModels.length ? `، مع ${arList(r.chatModels)}` : ""}`),
-      mcpFree: (n) => `مجاني: ${numberIn("ar", n)} إجراء كتابة شهرياً`,
+      mcpFree: (r) => `مجاني: ${numberIn("ar", r.writesPerMonth ?? 0)} منشوراً و${numberIn("ar", r.repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", r.messagesPerMonth ?? 0)} رسالة شهرياً؛ والقراءة مجانية ضمن حد الاستخدام العادل`,
       mcpUnlimited: "بلا حدود، مشمول",
     },
     plans: {
@@ -452,10 +452,10 @@ const ar: Chrome = {
     },
     mcp: {
       title: "MCP: اربط تطبيق الذكاء الاصطناعي الخاص بك",
-      intro: (f) => `يتيح MCP لـ Claude أو ChatGPT أو أي تطبيق ذكاء اصطناعي آخر العمل مع حسابات Gituas الخاصة بك. وهو خطة منفصلة عن خطط الذكاء الاصطناعي. المجانية تسمح بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} إجراء كتابة شهرياً؛ وقراءة بياناتك مجانية ولا تُحتسب. وخطة بلا حدود لا سقف شهرياً لها، والاحترافية وماكس تشملانها.`,
+      intro: (f) => `يتيح MCP لـ Claude أو ChatGPT أو أي تطبيق ذكاء اصطناعي آخر العمل مع حسابات Gituas الخاصة بك. وهو خطة منفصلة عن خطط الذكاء الاصطناعي. المجانية تسمح شهرياً بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة؛ وقراءة بياناتك مجانية ضمن حد الاستخدام العادل (${numberIn("ar", f.mcp[0].readsPerDay ?? 0)} قراءة من المنصات يومياً)، أما قراءة الخطة والحسابات والملفات المرفوعة فلا تُحتسب أبداً. وخطة بلا حدود لا سقف شهرياً لها، والاحترافية وماكس تشملانها.`,
       plans: {
-        FREE: { name: "MCP مجاني", blurb: (r) => `${numberIn("ar", r.writesPerMonth ?? 0)} إجراء كتابة شهرياً: منشورات ومنشورات مجدولة وردود ورسائل. القراءة مجانية.` },
-        UNLIMITED: { name: "MCP بلا حدود", blurb: () => "لا سقف شهرياً لإجراءات الكتابة. مشمولة في الاحترافية وماكس." },
+        FREE: { name: "MCP مجاني", blurb: (r) => `${numberIn("ar", r.writesPerMonth ?? 0)} منشوراً (بما فيها المنشورات المجدولة) و${numberIn("ar", r.repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", r.messagesPerMonth ?? 0)} رسالة شهرياً. القراءة مجانية ضمن حد الاستخدام العادل: ${numberIn("ar", r.readsPerDay ?? 0)} قراءة من المنصات يومياً.` },
+        UNLIMITED: { name: "MCP بلا حدود", blurb: () => "لا سقف شهرياً للمنشورات والردود على التعليقات والرسائل. مشمولة في الاحترافية وماكس." },
       },
     },
     topup: {
@@ -467,7 +467,7 @@ const ar: Chrome = {
       `رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. أعداد الردود والفيديوهات تقديرية بأسعار الذكاء الاصطناعي الحالية وتُقرَّب إلى الأسفل، وهي بدائل لبعضها: فالردود الأطول والفيديوهات الأطول تستهلك أكثر. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن. وعندما ينفدان تتوقف ميزات الذكاء الاصطناعي حتى الشهر القادم أو حتى تشحن، بينما تواصل الردود الثابتة والقواعد الإجابة.`,
       `تختار نموذج الدردشة من الدردشة نفسها. تُفتح النماذج السريعة مع التجربة المجانية أو مع أي رصيد، وكل خطة أعلى تفتح نماذج أكثر كما في الجدول. ولا يُعرض Claude Opus إلا ما دام مفعّلاً.`,
       `تُحتسب الحسابات لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب). المجانية والأساسية تسمحان بـ ${numberIn("ar", f.plans[0].accounts)} والاحترافية بـ ${numberIn("ar", price(f, "PRO", "accounts"))} وماكس بـ ${numberIn("ar", price(f, "MAX", "accounts"))}.`,
-      `يحتسب MCP الإجراءات التي تكتب فقط. وتبقى حدود الأمان اليومية مفعّلة للجميع.`,
+      `في الخطة المجانية يحتسب MCP المنشورات والردود على التعليقات والرسائل كلاً على حدة شهرياً، وقراءة المنصات يومياً. وتبقى حدود الأمان اليومية مفعّلة للجميع، حتى الخطط المدفوعة.`,
     ],
     faq: (f) => [
       {
@@ -477,7 +477,7 @@ const ar: Chrome = {
       { q: "ما رصيد الذكاء الاصطناعي؟", a: `هو قيمة أعمال الذكاء الاصطناعي التي تُنجز لك. الأساسية تشمل كل شهر ${arEither(units(f, "BASIC"))}، والاحترافية ${arEither(units(f, "PRO"))}، وماكس ${arEither(units(f, "MAX"))}. وهو رصيد واحد، فهي بدائل لبعضها وليست معاً. وللخطة المجانية بدلاً من ذلك تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رداً بالذكاء الاصطناعي (أيهما أسبق).` },
       { q: "ماذا يحدث عندما ينفد الرصيد؟", a: `يُستخدم رصيد الشحن بعده. وإن لم يبق شيء تتوقف ميزات الذكاء الاصطناعي حتى الشهر القادم أو حتى تشحن. وتواصل الردود الثابتة والقواعد الإجابة.` },
       { q: "كم يكلّف شحن الرصيد؟", a: `الباقات ${arList(f.topups.map((t) => arMoney(f, t.usd)))}. الرصيد لا تنتهي صلاحيته، ويُحتسب الذكاء الاصطناعي المستهلك منه بتكلفته مضافاً إليها ${numberIn("ar", f.marginPct)} بالمئة.` },
-      { q: "كم يكلّف MCP؟", a: `المجانية تسمح بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} إجراء كتابة شهرياً، والقراءة مجانية. أما MCP بلا حدود فبسعر ${arMoney(f, f.mcp[1].price)} شهرياً، والاحترافية وماكس تشملانه.` },
+      { q: "كم يكلّف MCP؟", a: `المجانية تسمح شهرياً بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة، والقراءة مجانية ضمن حد الاستخدام العادل. أما MCP بلا حدود فبسعر ${arMoney(f, f.mcp[1].price)} شهرياً، والاحترافية وماكس تشملانه.` },
       { q: "كيف أدفع؟", a: "الأسعار بالدولار. ويتولى Wayl عملية الدفع: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. كل خطة مدفوعة تدوم ٣٠ يوماً." },
       { q: "ماذا يحدث إن لم أجدّد؟", a: "تعود مساحة العمل إلى الخطة المجانية. ويبقى رصيد الشحن لديك." },
     ],
@@ -516,7 +516,7 @@ const ar: Chrome = {
       { name: "get_insights", text: "يعرض الرسائل والتعليقات والطلبات والمتابعين والوصول لمدة من 1 إلى 90 يوماً." },
       { name: "get_tiktok_boost_brief", text: "يكتب خطة ترويج لمنشور تيك توك واحد (الهدف والأماكن والأعمار والميزانية ونص الإعلان) لتضعها في مدير إعلانات تيك توك. لا ينشئ إعلاناً ولا ينفق مالاً." },
       { name: "list_media", text: "يعرض الصور والفيديوهات التي رفعتها." },
-      { name: "get_plan", text: "يعرض خطتك والإجراءات المجانية المتبقية هذا الشهر ورابط دفع MCP غير المحدود. السؤال مجاني." },
+      { name: "get_plan", text: "يعرض خطتك وما تبقى من المنشورات والردود على التعليقات والرسائل المجانية هذا الشهر ورابط دفع MCP غير المحدود. السؤال مجاني." },
       { name: "get_connect_link", text: "ينشئ رابطاً شخصياً لربط فيسبوك أو إنستغرام أو تيك توك أو يوتيوب أو واتساب. يعمل مرة واحدة، 15 دقيقة." },
       { name: "get_upload_link", text: "ينشئ رابطاً شخصياً لرفع صورة أو فيديو من هاتفك. يعمل مرة واحدة، 15 دقيقة. الفيديو يمر دائماً عبره." },
       { name: "post_now", text: "ينشر على فيسبوك وإنستغرام الآن. حتى 15 منشوراً في اليوم، مشتركة مع دردشة Gituas." },

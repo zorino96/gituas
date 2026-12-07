@@ -22,6 +22,10 @@ export interface AiBillingView {
   mcpFromAiPlan: boolean;
   mcpUsedThisMonth: number;
   mcpFreeLimit: number;
+  mcpRepliesUsedThisMonth: number;
+  mcpRepliesFreeLimit: number;
+  mcpMessagesUsedThisMonth: number;
+  mcpMessagesFreeLimit: number;
   /** USD. Null when the numbers could not be read. */
   allowance: { usedUsd: number; totalUsd: number; creditUsd: number } | null;
   /** What each AI plan includes, from AI_PLAN_LIMITS (the Opus part already follows AI_OPUS_ENABLED). */
@@ -70,6 +74,8 @@ export function AiBilling({ view }: { view: AiBillingView }) {
 
   const al = view.allowance;
   const mcpLeft = Math.max(0, view.mcpFreeLimit - view.mcpUsedThisMonth);
+  const mcpRepliesLeft = Math.max(0, view.mcpRepliesFreeLimit - view.mcpRepliesUsedThisMonth);
+  const mcpMessagesLeft = Math.max(0, view.mcpMessagesFreeLimit - view.mcpMessagesUsedThisMonth);
   const mcpCode = Object.keys(MCP_USD)[0];
   const mcpUsdPrice = mcpCode ? usdPriceFor("MCP", mcpCode) : null;
   const mcpName = mcpCode ? planLabel(`MCP_${mcpCode}`, lang) : "";
@@ -169,10 +175,10 @@ export function AiBilling({ view }: { view: AiBillingView }) {
             ? `${a.mcpRow}: ${a.mcpUnlimited} · ${a.mcpIncluded}`
             : view.mcpUnlimited
               ? `${a.mcpRow}: ${a.mcpUnlimited}`
-              : a.mcpLeft(mcpLeft)}
+              : a.mcpLeft(mcpLeft, mcpRepliesLeft, mcpMessagesLeft)}
         </p>
         {view.mcpPlan && view.mcpPaidUntil && <small>{b.activeUntil(kuDate(view.mcpPaidUntil, tr))}</small>}
-        {!view.mcpUnlimited && <p className="gm-hint">{a.mcpFreeLine(tr.fmt.num(view.mcpFreeLimit))}</p>}
+        {!view.mcpUnlimited && <p className="gm-hint">{a.mcpFreeLine(tr.fmt.num(view.mcpFreeLimit), tr.fmt.num(view.mcpRepliesFreeLimit), tr.fmt.num(view.mcpMessagesFreeLimit))}</p>}
         {!view.mcpFromAiPlan && mcpCode && mcpUsdPrice != null && (
           <>
             <p className="gm-plan-price">{b.perMonth(mcpAmount)}</p>

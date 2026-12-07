@@ -21,7 +21,7 @@ export const NEWS_USD: Record<string, number> = { LITE: 16, MANUAL: 101, AUTO: 2
  * the workspaces that already hold one.
  */
 export const AI_USD: Record<string, number> = { BASIC: 9, PRO: 19, MAX: 39 };
-/** MCP plan (monthly, USD). Free MCP is 30 write actions a month; PRO and MAX include Unlimited. */
+/** MCP plan (monthly, USD). Free MCP is 30 posts, 100 comment replies and 100 messages a month, with reading free up to a fair-use limit; PRO and MAX include Unlimited. */
 export const MCP_USD: Record<string, number> = { UNLIMITED: 4 };
 /** Top-up packs: the USD paid is the USD added to the balance. The balance never expires. */
 export const TOPUP_USD: Record<string, number> = { CREDITS_5: 5, CREDITS_10: 10, CREDITS_25: 25 };

@@ -29,7 +29,7 @@ vi.mock("@/lib/db", () => {
 
 import { productFor } from "@/app/login/product";
 import { confirmNext, mcpPayLink, pickPayWorkspace, resolvePayWorkspace } from "@/lib/billing/pay-link";
-import { FREE_MCP_ACTIONS_PER_MONTH, MCP_MONTH_METRIC, mcpMonth, monthResetsOn, monthWarning, takeSlots } from "@/lib/mcp/limits";
+import { FREE_MCP_POSTS_PER_MONTH, MCP_MONTH_METRIC, MCP_MESSAGE_MONTH_METRIC, MCP_REPLY_MONTH_METRIC, mcpMonth, monthResetsOn, monthWarning, takeSlots } from "@/lib/mcp/limits";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 
 const T = "t1";
@@ -56,7 +56,7 @@ describe("the pay link", () => {
 
 describe("the refusal", () => {
   it("tells the AI to tell the user, with the pay link for this workspace, the reset day and the facts as data", async () => {
-    setUsed(FREE_MCP_ACTIONS_PER_MONTH);
+    setUsed(FREE_MCP_POSTS_PER_MONTH);
     const r = await takeSlots(T, "post");
     expect(r.ok).toBe(false);
     if (r.ok) return;
@@ -65,36 +65,65 @@ describe("the refusal", () => {
     expect(r.sentence).toContain(monthResetsOn());
     expect(r.sentence).toContain("$4 a month");
     expect(r.sentence).not.toMatch(/pricing/);
-    expect(r.monthFull).toEqual({ limit: 30, used: 30, resetsOn: monthResetsOn(), payUrl: LINK, price: "$4/month" });
+    expect(r.monthFull).toEqual({ kind: "post", limit: 30, used: 30, resetsOn: monthResetsOn(), payUrl: LINK, price: "$4/month" });
   });
 
   it("is in all three languages with the link unchanged", () => {
     for (const l of ["en", "ckb", "ar"] as const) {
       const w = mcpWords(l).refuse;
-      expect(w.monthFull(30, "2027-01-01", LINK)).toContain(LINK);
-      expect(w.monthLow(3, 30, "2027-01-01", LINK)).toContain(LINK);
+      for (const kind of ["post", "reply", "message"] as const) {
+        expect(w.monthFull(kind, 30, "2027-01-01", LINK)).toContain(LINK);
+        expect(w.monthLow(kind, 3, 30, "2027-01-01", LINK)).toContain(LINK);
+      }
+      expect(w.readsFull(300, LINK)).toContain(LINK);
+      expect(w.readsFence(2000)).toContain("2000");
     }
   });
 });
 
 describe("the soft warning", () => {
   it("does not warn up to 24 used, warns from 25 to 30 with the number left", () => {
-    expect(monthWarning(T, 24)).toBeNull();
+    expect(monthWarning(T, "post", 24)).toBeNull();
     for (let used = 25; used <= 30; used++) {
-      const w = monthWarning(T, used);
+      const w = monthWarning(T, "post", used);
       expect(w?.free_left).toBe(30 - used);
-      expect(w?.sentence).toBe(`${30 - used} of 30 free actions left this month (restarts ${monthResetsOn()}). Unlimited is $4 a month: ${LINK}`);
+      expect(w?.sentence).toBe(`${30 - used} of 30 free posts left this month (restarts ${monthResetsOn()}). Unlimited is $4 a month: ${LINK}`);
     }
   });
 
-  it("takeSlots reports the month's count on Free, so the 25th write warns and the 24th does not", async () => {
+  it("warns replies and messages from 10 left (90 used of 100), and never a change", () => {
+    expect(monthWarning(T, "reply", 89)).toBeNull();
+    expect(monthWarning(T, "message", 89)).toBeNull();
+    for (let used = 90; used <= 100; used++) {
+      const w = monthWarning(T, "reply", used);
+      expect(w?.free_left).toBe(100 - used);
+      expect(w?.sentence).toBe(`${100 - used} of 100 free comment replies left this month (restarts ${monthResetsOn()}). Unlimited is $4 a month: ${LINK}`);
+      expect(monthWarning(T, "message", used)?.sentence).toContain(`${100 - used} of 100 free messages left`);
+    }
+    expect(monthWarning(T, "change", 99)).toBeNull();
+  });
+
+  it("takeSlots reports the month's count on Free, so the 25th post warns and the 24th does not", async () => {
     setUsed(23);
-    const a = await takeSlots(T, "reply");
+    const a = await takeSlots(T, "post");
     expect(a.ok && a.used).toBe(24);
-    expect(a.ok && monthWarning(T, a.used)).toBeNull();
-    const b = await takeSlots(T, "reply");
+    expect(a.ok && monthWarning(T, "post", a.used)).toBeNull();
+    const b = await takeSlots(T, "post");
     expect(b.ok && b.used).toBe(25);
-    expect(b.ok && monthWarning(T, b.used)?.free_left).toBe(5);
+    expect(b.ok && monthWarning(T, "post", b.used)?.free_left).toBe(5);
+  });
+
+  it("takeSlots reports each bucket's own count: the 91st reply and the 91st message warn, the 90th does not", async () => {
+    h.counters.set(`${T}|${mcpMonth()}|${MCP_REPLY_MONTH_METRIC}`, 88);
+    h.counters.set(`${T}|${mcpMonth()}|${MCP_MESSAGE_MONTH_METRIC}`, 88);
+    for (const kind of ["reply", "message"] as const) {
+      const a = await takeSlots(T, kind);
+      expect(a.ok && a.used).toBe(89);
+      expect(a.ok && monthWarning(T, kind, a.used)).toBeNull();
+      const b = await takeSlots(T, kind);
+      expect(b.ok && b.used).toBe(90);
+      expect(b.ok && monthWarning(T, kind, b.used)?.free_left).toBe(10);
+    }
   });
 
   it("never warns on an unlimited plan (nothing is counted)", async () => {
@@ -104,7 +133,7 @@ describe("the soft warning", () => {
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.used).toBeUndefined();
-      expect(monthWarning(T, r.used)).toBeNull();
+      expect(monthWarning(T, "post", r.used)).toBeNull();
     }
   });
 });
@@ -163,8 +192,8 @@ describe("the words say which plans include Unlimited", () => {
   it("names the Gituas AI PRO and MAX plans (a shop PRO does not include it) in all three languages", () => {
     for (const l of ["en", "ckb", "ar"] as const) {
       const m = mcpWords(l);
-      expect(m.refuse.monthFull(30, "2027-01-01", LINK)).toContain("Gituas AI PRO");
-      expect(m.plan.free(3, 30, "2027-01-01", LINK)).toContain("Gituas AI PRO");
+      expect(m.refuse.monthFull("post", 30, "2027-01-01", LINK)).toContain("Gituas AI PRO");
+      expect(m.plan.free(3, 30, 40, 100, 50, 100, 7, 300, "2027-01-01", LINK)).toContain("Gituas AI PRO");
     }
   });
 });

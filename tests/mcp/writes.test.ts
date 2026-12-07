@@ -230,7 +230,7 @@ describe("posting", () => {
     expect(h.audit[0].data.metadata).toMatchObject({ ok: false, reason: "limit" });
   });
 
-  it("the 31st action of a Free month tells the AI to tell the user, with the pay link for this workspace and the facts as JSON", async () => {
+  it("the 31st post of a Free month tells the AI to tell the user, with the pay link for this workspace and the facts as JSON", async () => {
     h.counters.set(`t1|${mcpMonth()}|${MCP_MONTH_METRIC}`, 30);
     const r = await call("post_now", POST);
     expect(r.isError).toBe(true);
@@ -241,16 +241,17 @@ describe("posting", () => {
     expect(chat("post_now").execute).not.toHaveBeenCalled();
   });
 
-  it("a Free write that leaves 5 or fewer of the month adds the warning and free_left; with more left it adds nothing", async () => {
+  it("a Free post that leaves 5 or fewer of the month adds the warning and free_left; with more left it adds nothing", async () => {
     h.counters.set(`t1|${mcpMonth()}|${MCP_MONTH_METRIC}`, 23);
     const quiet = await call("post_now", POST); // the 24th
     expect(quiet.isError).toBeUndefined();
-    expect(quiet.text).not.toMatch(/free_left|free actions left/);
+    expect(quiet.text).not.toMatch(/free_left|free posts left/);
     setCount("t1", POSTS_METRIC, 0);
     setCount("t1", ACTIONS_METRIC, 0);
     const warned = await call("post_now", POST); // the 25th: 5 left
     expect(warned.text).toContain('"free_left":5');
-    expect(warned.text).toContain("5 of 30 free actions left this month");
+    expect(warned.text).toContain("5 of 30 free posts left this month");
+    expect(warned.text).toContain('"free_left_for":"post"');
     expect(warned.text).toContain("https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
   });
 

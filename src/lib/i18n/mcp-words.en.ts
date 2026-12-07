@@ -1,4 +1,6 @@
-import type { mcpCkb } from "./mcp-words.ckb";
+import type { mcpCkb, McpMonthKind } from "./mcp-words.ckb";
+
+const NOUN_EN: Record<McpMonthKind, string> = { post: "posts", reply: "comment replies", message: "messages" };
 
 // The MCP server's words in English: exactly the keys of mcp-words.ckb.ts. No Arabic-script text.
 export const mcpEn: typeof mcpCkb = {
@@ -55,9 +57,12 @@ export const mcpEn: typeof mcpCkb = {
     actionLeft: (left: number) => `Today's action limit is reached. Actions left today: ${left}.`,
     burst: "Too many replies or messages in the last hour. Try again a little later.",
     // An instruction to the AI app: it tells the user in the user's own language and shows the pay link unchanged.
-    monthFull: (limit: number, resetsOn: string, url: string) => `Tell the user in their language: the free plan's ${limit} posts, replies and messages for this month are used; nothing was sent; reading stays free; the allowance restarts on ${resetsOn}; MCP Unlimited is $4 a month with no monthly limit, pay here: ${url} (show the link unchanged). The Gituas AI PRO and MAX plans include it.`,
-    // Added to a successful write on the Free plan when 5 or fewer of the month's actions are left.
-    monthLow: (left: number, limit: number, resetsOn: string, url: string) => `${left} of ${limit} free actions left this month (restarts ${resetsOn}). Unlimited is $4 a month: ${url}`,
+    monthFull: (kind: McpMonthKind, limit: number, resetsOn: string, url: string) => `Tell the user in their language: the free plan's ${limit} ${NOUN_EN[kind]} for this month are used; nothing was sent; the allowance restarts on ${resetsOn}; MCP Unlimited is $4 a month with no monthly limit, pay here: ${url} (show the link unchanged). The Gituas AI PRO and MAX plans include it.`,
+    // Added to a successful write on the Free plan when its bucket has 5 posts or 10 replies or messages left, or fewer.
+    monthLow: (kind: McpMonthKind, left: number, limit: number, resetsOn: string, url: string) => `${left} of ${limit} free ${NOUN_EN[kind]} left this month (restarts ${resetsOn}). Unlimited is $4 a month: ${url}`,
+    // The fair-use fence on reads that call a social platform: the Free plan's 300 a day (with the pay link), and the 2000 a day every plan has.
+    readsFull: (limit: number, url: string) => `Tell the user in their language: the free plan's fair-use limit of ${limit} platform reads for today is reached (nothing was lost, and reading the plan, accounts and uploads stays free); it restarts tomorrow; MCP Unlimited raises it and has no monthly limit on posts, comment replies and messages, $4 a month, pay here: ${url} (show the link unchanged). The Gituas AI PRO and MAX plans include it.`,
+    readsFence: (limit: number) => `Today's safety limit of ${limit} platform reads is reached. Try again tomorrow.`,
     whenSoon: "Pick a time at least 5 minutes from now.",
     whenFar: "Pick a time within the next 30 days.",
     mediaMissing: "That media id was not found in this workspace. Ask for a new upload link.",
@@ -88,11 +93,11 @@ export const mcpEn: typeof mcpCkb = {
 
   // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.
   plan: {
-    free: (left: number, limit: number, resetsOn: string, url: string) => `Plan: Free. ${left} of ${limit} actions (posts, replies, messages) left this month; the allowance restarts on ${resetsOn}; reading is free and never counted. MCP Unlimited is $4 a month with no monthly limit, pay here: ${url} (show the link unchanged). The Gituas AI PRO and MAX plans include it. Tell the user in their language.`,
-    unlimited: (name: string, until: string) => `Plan: ${name}, paid until ${until}. No monthly limit on posts, replies and messages; reading is free. Tell the user in their language.`,
+    free: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, readsUsed: number, readsLimit: number, resetsOn: string, url: string) => `Plan: Free. Left this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages; each allowance restarts on ${resetsOn}. Reading is free up to a fair-use limit of ${readsLimit} platform reads a day (${readsUsed} used today); reading the plan, accounts and uploads is never counted. MCP Unlimited is $4 a month with no monthly limit, pay here: ${url} (show the link unchanged). The Gituas AI PRO and MAX plans include it. Tell the user in their language.`,
+    unlimited: (name: string, until: string, reads: number) => `Plan: ${name}, paid until ${until}. No monthly limit on posts, comment replies and messages; platform reads have a safety limit of ${reads} a day. Tell the user in their language.`,
     lapsed: (name: string, on: string) => `${name} ended on ${on}, so this workspace is back on the Free plan.`,
-    lineFree: (left: number, limit: number) => `Plan: Free, ${left} of ${limit} actions left this month.`,
-    lineFreeLow: (left: number, limit: number, url: string) => `Plan: Free, only ${left} of ${limit} actions left this month. Unlimited is $4 a month: ${url} (show the link unchanged)`,
+    lineFree: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number) => `Plan: Free, left this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages.`,
+    lineFreeLow: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, url: string) => `Plan: Free, running low this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages. Unlimited is $4 a month: ${url} (show the link unchanged)`,
     lineUnlimited: (name: string) => `Plan: ${name}, no monthly limit.`,
   },
 

@@ -1,0 +1,41 @@
+// The fair-use fence on the read tools of /mcp. A read that calls a social platform (stats, insights, comments, conversations, post lists,
+// profiles, mentions, health, analytics) takes one place in the day's read count: 300 a day on the Free plan, 2000 a day on every plan as a
+// platform-safety fence (src/lib/mcp/limits.ts takeRead). A read that never leaves Gituas (the plan, the accounts, the uploads, the lists
+// Gituas keeps itself, the links and the coming-soon list) is free and not counted. A read that fails or is refused gives its place back.
+import { giveBackSlots, takeRead } from "@/lib/mcp/limits";
+import type { McpToolDef } from "@/lib/mcp/tools/types";
+
+/** The read tools that never call a social platform. Everything else with scope "read" that only reads is counted. */
+export const LOCAL_READS: ReadonlySet<string> = new Set([
+  "list_accounts",
+  "list_media",
+  "get_plan",
+  "get_coming_soon",
+  "get_connect_link",
+  "get_upload_link",
+  "get_gituas_help",
+  "list_scheduled_posts", // the posts waiting in Gituas's own queue
+  "list_tiktok_posts", // the TikTok posts Gituas published itself
+  "get_shop_location", // the shop's map pin, stored in Gituas
+  "get_order_notices", // the shop's notice settings, stored in Gituas
+  "list_whatsapp_phone_contacts", // contacts imported into Gituas
+  "get_tiktok_boost_brief", // an AI plan with its own daily analyses
+]);
+
+/** True for a read tool that calls a social platform, which the day's read count holds. */
+export const isPlatformRead = (t: Pick<McpToolDef, "name" | "scope" | "annotations">): boolean => t.scope === "read" && t.annotations.readOnlyHint && !LOCAL_READS.has(t.name);
+
+/** The same tool, with the day's read count taken before it runs (a refusal is plain text with the pay link on Free). */
+export function withReadFence(tool: McpToolDef): McpToolDef {
+  if (!isPlatformRead(tool)) return tool;
+  return {
+    ...tool,
+    async run(args, c) {
+      const r = await takeRead(c.auth.tenantId);
+      if (!r.ok) return { text: r.sentence, isError: true };
+      const res = await tool.run(args, c);
+      if (res.isError && r.taken.length) await giveBackSlots(c.auth.tenantId, r.taken);
+      return res;
+    },
+  };
+}

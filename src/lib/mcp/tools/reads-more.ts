@@ -4,7 +4,7 @@
 //
 // The tools themselves are chat tools (src/lib/chat/tools/reads-more.ts): ONE definition that the in-app chat and /mcp both use. This file only gives
 // each of them its MCP face (title, hints, the scope) and runs it for the token's person, so the name, the arguments, the description and the result
-// are the chat's. All of them only read. They never count against the monthly allowance, never send and never change a setting.
+// are the chat's. All of them only read. They never count against a monthly allowance (a read that calls a platform is held by the day's fair-use count, see read-fence.ts), never send and never change a setting.
 import { MORE_READ_TOOLS } from "@/lib/chat/tools/reads-more";
 import type { ReadTool } from "@/lib/chat/types";
 import { READ_LIVE, READ_ONLY, runChat, shapeOf } from "@/lib/mcp/tools/reads";

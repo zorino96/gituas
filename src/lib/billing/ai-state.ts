@@ -5,7 +5,7 @@
 
 import { allowanceOf } from "@/lib/ai/meter";
 import { db } from "@/lib/db";
-import { FREE_MCP_ACTIONS_PER_MONTH, MCP_MONTH_METRIC, mcpMonth, mcpUnlimited } from "@/lib/mcp/limits";
+import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_REPLIES_PER_MONTH, MCP_MESSAGE_MONTH_METRIC, MCP_MONTH_METRIC, MCP_REPLY_MONTH_METRIC, mcpMonth, mcpUnlimited } from "@/lib/mcp/limits";
 import { isAiPlan, type AiPlan } from "@/lib/shop/plans";
 
 export interface AiBillingState {
@@ -19,8 +19,13 @@ export interface AiBillingState {
   mcpUnlimited: boolean;
   /** The AI plan includes MCP (so no separate MCP purchase is needed). */
   mcpFromAiPlan: boolean;
+  /** The Free plan's monthly posts (the old fields keep meaning posts), comment replies and messages: used this month and the limit of each. */
   mcpUsedThisMonth: number;
   mcpFreeLimit: number;
+  mcpRepliesUsedThisMonth: number;
+  mcpRepliesFreeLimit: number;
+  mcpMessagesUsedThisMonth: number;
+  mcpMessagesFreeLimit: number;
   /** From allowanceOf(): USD, or null when it could not be read. */
   allowance: { usedUsd: number; totalUsd: number; creditUsd: number } | null;
 }
@@ -35,10 +40,12 @@ async function safe<T>(read: () => Promise<T>): Promise<T | null> {
 }
 
 export async function loadAiBilling(tenantId: string, now = Date.now()): Promise<AiBillingState> {
-  const [t, allowance, used] = await Promise.all([
+  const [t, allowance, used, repliesUsed, messagesUsed] = await Promise.all([
     safe(async () => db.tenant.findUnique({ where: { id: tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, mcpPlan: true, mcpPaidUntil: true } })),
     safe(async () => allowanceOf({ scope: tenantId })),
     safe(async () => db.usage.findUnique({ where: { tenantId_month_metric: { tenantId, month: mcpMonth(now), metric: MCP_MONTH_METRIC } }, select: { count: true } })),
+    safe(async () => db.usage.findUnique({ where: { tenantId_month_metric: { tenantId, month: mcpMonth(now), metric: MCP_REPLY_MONTH_METRIC } }, select: { count: true } })),
+    safe(async () => db.usage.findUnique({ where: { tenantId_month_metric: { tenantId, month: mcpMonth(now), metric: MCP_MESSAGE_MONTH_METRIC } }, select: { count: true } })),
   ]);
   const live = (d: Date | null | undefined) => !!d && d.getTime() > now;
   const aiPlan = t && isAiPlan(t.gituasPlan) && t.gituasPlan !== "FREE" && live(t.gituasPaidUntil) ? t.gituasPlan : null;
@@ -52,7 +59,11 @@ export async function loadAiBilling(tenantId: string, now = Date.now()): Promise
     mcpUnlimited: unlimited,
     mcpFromAiPlan: unlimited && !mcpPlan,
     mcpUsedThisMonth: used?.count ?? 0,
-    mcpFreeLimit: FREE_MCP_ACTIONS_PER_MONTH,
+    mcpFreeLimit: FREE_MCP_POSTS_PER_MONTH,
+    mcpRepliesUsedThisMonth: repliesUsed?.count ?? 0,
+    mcpRepliesFreeLimit: FREE_MCP_REPLIES_PER_MONTH,
+    mcpMessagesUsedThisMonth: messagesUsed?.count ?? 0,
+    mcpMessagesFreeLimit: FREE_MCP_MESSAGES_PER_MONTH,
     allowance:
       allowance && typeof allowance.totalUsd === "number"
         ? { usedUsd: allowance.usedUsd ?? 0, totalUsd: allowance.totalUsd, creditUsd: allowance.creditUsd ?? 0 }

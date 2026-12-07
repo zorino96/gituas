@@ -12,7 +12,7 @@ import { SITE_LANGS } from "@/lib/site/langs";
 import { llmsFullTxt, llmsTxt } from "@/lib/site/llms";
 import { fillFacts, mcpRows, numberIn, planRows, pricingFacts, topupRows } from "@/lib/site/pricing";
 import { softwareApplication } from "@/lib/site/seo";
-import { FREE_MCP_ACTIONS_PER_MONTH } from "@/lib/mcp/limits";
+import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -56,8 +56,8 @@ describe("pricing rows", () => {
 
   it("has the MCP and top-up tables", () => {
     expect(mcpRows()).toEqual([
-      { plan: "FREE", price: 0, writesPerMonth: FREE_MCP_ACTIONS_PER_MONTH },
-      { plan: "UNLIMITED", price: MCP_USD.UNLIMITED, writesPerMonth: null },
+      { plan: "FREE", price: 0, writesPerMonth: FREE_MCP_POSTS_PER_MONTH, repliesPerMonth: FREE_MCP_REPLIES_PER_MONTH, messagesPerMonth: FREE_MCP_MESSAGES_PER_MONTH, readsPerDay: FREE_MCP_READS_PER_DAY },
+      { plan: "UNLIMITED", price: MCP_USD.UNLIMITED, writesPerMonth: null, repliesPerMonth: null, messagesPerMonth: null, readsPerDay: null },
     ]);
     expect(topupRows().map((t) => t.usd)).toEqual(Object.values(TOPUP_USD));
     expect(pricingFacts().marginPct).toBe(Math.round(TOPUP_MARGIN * 100));

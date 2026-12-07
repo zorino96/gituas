@@ -257,7 +257,9 @@ describe("get_plan and the plan line of list_accounts", () => {
     expect(j).toMatchObject({ plan: "Free", unlimited: false, paid_until: null, free_limit: 30, used_this_month: 12, left_this_month: 18, pay_url: LINK, price: "$4/month" });
     expect(j.restarts_on).toMatch(/^\d{4}-\d{2}-01$/);
     expect(db.usage.findUnique.mock.calls[0][0].where.tenantId_month_metric.tenantId).toBe("t1");
-    expect(r.text).toContain("18 of 30 actions");
+    expect(r.text).toContain("18 of 30 posts");
+    expect(j.buckets).toMatchObject({ posts: { limit: 30, used: 12, left: 18 }, comment_replies: { limit: 100, used: 12, left: 88 }, messages: { limit: 100, used: 12, left: 88 } });
+    expect(j.reads).toMatchObject({ limit_per_day: 300 });
     expect(r.text).toContain(`${LINK} (show the link unchanged)`);
   });
 
@@ -315,11 +317,11 @@ describe("get_plan and the plan line of list_accounts", () => {
     db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE" });
     db.usage.findUnique.mockResolvedValue({ count: 12 });
     let r = await call("list_accounts");
-    expect(r.text).toContain("1 account connected.\nPlan: Free, 18 of 30 actions left this month.");
+    expect(r.text).toContain("1 account connected.\nPlan: Free, left this month: 18 of 30 posts, 88 of 100 comment replies, 88 of 100 messages.");
     expect(r.text).not.toContain("billing/confirm");
     db.usage.findUnique.mockResolvedValue({ count: 27 });
     r = await call("list_accounts");
-    expect(r.text).toContain(`Plan: Free, only 3 of 30 actions left this month. Unlimited is $4 a month: ${LINK}`);
+    expect(r.text).toContain(`Plan: Free, running low this month: 3 of 30 posts, 73 of 100 comment replies, 73 of 100 messages. Unlimited is $4 a month: ${LINK}`);
     db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE", mcpPlan: "UNLIMITED", mcpPaidUntil: future });
     r = await call("list_accounts");
     expect(r.text).toContain("Plan: MCP Unlimited, no monthly limit.");

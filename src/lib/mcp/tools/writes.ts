@@ -530,9 +530,9 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     resultText = [resultText, yt.ok ? yt.text : yt.sentence].filter(Boolean).join("\n");
   }
   const left = await leftToday(auth.tenantId);
-  // A Free workspace with 5 or fewer of the month's actions left hears it now, with the pay link; unlimited plans never do.
-  const warn = monthWarning(auth.tenantId, slots.used);
-  const body = { ok: true, tool: spec.name, ...(story ? { surface: "story" } : {}), ...(carousel ? { carousel: carousel.length } : {}), ...(Array.isArray(posts) ? { posts } : {}), ...(detail ? { result: detail } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : spec.kind === "change" ? { changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
+  // A Free workspace with 5 or fewer of the month's posts left (10 for replies and messages) hears it now, with the pay link; unlimited plans never do.
+  const warn = monthWarning(auth.tenantId, spec.kind, slots.used);
+  const body = { ok: true, tool: spec.name, ...(story ? { surface: "story" } : {}), ...(carousel ? { carousel: carousel.length } : {}), ...(Array.isArray(posts) ? { posts } : {}), ...(detail ? { result: detail } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left, free_left_for: warn.kind } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : spec.kind === "change" ? { changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
   const warnNote = warn ? `\n${warn.sentence}` : "";
   const storyNote = story ? `\nThis is a Story: it is public for 24 hours and has no caption${storyCaptionDropped ? " (the caption you gave was not used)" : ""}. Do not call it a post.` : "";
   const carouselNote = carousel ? `\nThis is one carousel post of ${carousel.length} files, in the order given. Do not call it several posts.` : "";

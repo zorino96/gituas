@@ -1568,8 +1568,8 @@ export const en: Dict = {
     /** Joins a list of model names. */
     listSep: ", ",
     topUpModels: (names: string) => `Credit also opens the cheap chat models: ${names}.`,
-    mcpLimitReached: (limit: number) => `You have used this month's ${limit} actions. Nothing was sent. Upgrade your plan for more.`,
-    mcpLeft: (n: number) => `${n} actions left this month`,
+    mcpLimitReached: (limit: number) => `You have used this month's ${limit} free posts. Nothing was posted. Upgrade your plan for more.`,
+    mcpLeft: (posts: number, replies: number, messages: number) => `${posts} posts, ${replies} comment replies and ${messages} messages left this month`,
     mcpUnlimited: "Unlimited",
     planRow: "Plan",
     usedRow: "Used this month",
@@ -1577,7 +1577,7 @@ export const en: Dict = {
     mcpRow: "MCP",
     mcpTitle: "MCP plan",
     mcpIncluded: "Included in your AI plan",
-    mcpFreeLine: (limit: string) => `Free: ${limit} write actions a month. Reading is free.`,
+    mcpFreeLine: (posts: string, replies: string, messages: string) => `Free: ${posts} posts, ${replies} comment replies and ${messages} messages a month. Reading is free up to a fair-use limit.`,
     accountsEach: (n: string) => `${n} accounts per platform`,
     opusPart: (usd: string) => `Up to ${usd} of it can go to Claude Opus, in the heavier AI work Gituas does itself`,
     /** The chat models a plan opens (names from MODEL_CATALOG) and about how many chats it allows (from chatCaps). */

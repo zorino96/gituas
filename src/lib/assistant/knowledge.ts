@@ -11,7 +11,7 @@ import { opusAvailable, tierOfModel } from "@/lib/ai/models";
 import { AI_USD, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor } from "@/lib/billing/units";
-import { FREE_MCP_ACTIONS_PER_MONTH } from "@/lib/mcp/limits";
+import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH, MCP_READS_PER_DAY } from "@/lib/mcp/limits";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { profileEnabled } from "@/lib/shop/profile-shared";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
@@ -62,7 +62,7 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
       price ? "prices are in US dollars only: always quote the dollar price, never a dinar amount or an exchange rate; Wayl (FIB, ZainCash, QiCard, FastPay, card) takes the payment" : "",
       price ? `a monthly AI allowance shared by every AI feature, worth ${units(l.aiUsd)} a month` : "no monthly AI allowance",
       `up to ${l.accounts} connected accounts per platform`,
-      l.mcpUnlimited ? "MCP Unlimited included" : `MCP: ${FREE_MCP_ACTIONS_PER_MONTH} write actions a month`,
+      l.mcpUnlimited ? "MCP Unlimited included" : `MCP: ${FREE_MCP_POSTS_PER_MONTH} posts, ${FREE_MCP_REPLIES_PER_MONTH} comment replies and ${FREE_MCP_MESSAGES_PER_MONTH} messages a month, reading free up to a fair-use limit (${FREE_MCP_READS_PER_DAY} platform reads a day)`,
     ];
     if (aiPlanOpusUsd(plan) > 0) parts.push("part of the allowance may go to the strongest AI model (Claude Opus)");
     return `- ${AI_LABEL[plan]}: ${parts.filter(Boolean).join("; ")}.`;
@@ -70,7 +70,7 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
   const packs = Object.values(TOPUP_USD).map(usd).join(", ");
   lines.push(`- Top-up credit: packs of ${packs} of AI, bought any time, never expire, spent only after the monthly allowance and charged at the AI cost plus ${Math.round(TOPUP_MARGIN * 100)} percent; it keeps the AI going when the allowance is used up.`);
   lines.push(modelPickerFacts());
-  lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month on its own, no cap on write actions (Pro and Max include it).`);
+  lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month on its own, no monthly cap on posts, comment replies and messages, and platform reads up to a safety limit of ${MCP_READS_PER_DAY} a day (Pro and Max include it).`);
   return lines.join("\n");
 }
 

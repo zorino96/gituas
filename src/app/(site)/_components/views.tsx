@@ -283,7 +283,7 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
     { label: r.ai, cells: plans.map((p) => (p.price === 0 ? r.trial(numberIn(lang, p.trialOrders), numberIn(lang, p.trialReplies)) : r.perMonthCredit(c.credit(p.units)))) },
     { label: r.model, cells: plans.map((p, i) => r.models(p, i === 0 ? null : c.plans[plans[i - 1].plan].name)) },
     { label: r.accounts, cells: plans.map((p) => numberIn(lang, p.accounts)) },
-    { label: r.mcp, cells: plans.map((p) => (p.mcpUnlimited ? r.mcpUnlimited : r.mcpFree(facts.mcp[0].writesPerMonth ?? 0))) },
+    { label: r.mcp, cells: plans.map((p) => (p.mcpUnlimited ? r.mcpUnlimited : r.mcpFree(facts.mcp[0]))) },
   ];
   return (
     <>

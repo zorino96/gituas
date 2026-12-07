@@ -727,7 +727,7 @@ const get_settings = defineRead({
 const get_plan_usage = defineRead({
   name: "get_plan_usage",
   description:
-    "Reads the plan and how much of it is used: each shop's plan and end date, replies sent today, smart replies and AI variations used this month, automatic posts, the AI allowance used (optional features stop at 70%), the Gituas AI plan with its top-up credit left, the MCP plan (30 write actions a month on Free), and the AI videos and pictures left. Use it when asked what the plan includes, how many accounts it allows, what is left of it, or why something stopped: the person gets a plan card with accounts used against allowed and an Upgrade button (the payment itself stays on the billing page). It takes no arguments.",
+    "Reads the plan and how much of it is used: each shop's plan and end date, replies sent today, smart replies and AI variations used this month, automatic posts, the AI allowance used (optional features stop at 70%), the Gituas AI plan with its top-up credit left, the MCP plan (30 posts, 100 comment replies and 100 messages a month on Free, reading free up to a fair-use limit), and the AI videos and pictures left. Use it when asked what the plan includes, how many accounts it allows, what is left of it, or why something stopped: the person gets a plan card with accounts used against allowed and an Upgrade button (the payment itself stays on the billing page). It takes no arguments.",
   schema: noArgs,
   kinds: SHOP,
   permission: "configure",
@@ -803,6 +803,8 @@ const get_plan_usage = defineRead({
     const usd = (n: number) => formatMoney(Math.round(n * 100), "USD", ctx.lang);
     const al = aiBilling.allowance;
     const mcpLeft = Math.max(0, aiBilling.mcpFreeLimit - aiBilling.mcpUsedThisMonth);
+    const mcpRepliesLeft = Math.max(0, aiBilling.mcpRepliesFreeLimit - aiBilling.mcpRepliesUsedThisMonth);
+    const mcpMessagesLeft = Math.max(0, aiBilling.mcpMessagesFreeLimit - aiBilling.mcpMessagesUsedThisMonth);
     view.push({
       kind: "stats",
       title: t.aiPlan.title,
@@ -810,7 +812,7 @@ const get_plan_usage = defineRead({
         { label: t.aiPlan.planRow, value: planLabel(aiBilling.aiPlan ?? "FREE", ctx.lang) },
         ...(al && al.totalUsd > 0 ? [{ label: t.aiPlan.usedRow, value: `${usd(al.usedUsd)} / ${usd(al.totalUsd)}` }] : []),
         ...(al ? [{ label: t.aiPlan.creditRow, value: usd(al.creditUsd) }] : []),
-        { label: t.aiPlan.mcpRow, value: aiBilling.mcpUnlimited ? t.aiPlan.mcpUnlimited : t.aiPlan.mcpLeft(mcpLeft) },
+        { label: t.aiPlan.mcpRow, value: aiBilling.mcpUnlimited ? t.aiPlan.mcpUnlimited : t.aiPlan.mcpLeft(mcpLeft, mcpRepliesLeft, mcpMessagesLeft) },
       ],
       href: "/app/billing",
     });
@@ -835,7 +837,7 @@ const get_plan_usage = defineRead({
           aiMonthlyCreditUsd: al ? al.totalUsd : undefined,
           aiMonthlyCreditUsedUsd: al ? Math.round(al.usedUsd * 100) / 100 : undefined,
           aiTopUpBalanceUsd: al ? Math.round(al.creditUsd * 100) / 100 : undefined,
-          mcp: aiBilling.mcpUnlimited ? "unlimited" : { writeActionsLeftThisMonth: mcpLeft, freeLimit: aiBilling.mcpFreeLimit },
+          mcp: aiBilling.mcpUnlimited ? "unlimited" : { postsLeftThisMonth: mcpLeft, postsFreeLimit: aiBilling.mcpFreeLimit, commentRepliesLeftThisMonth: mcpRepliesLeft, commentRepliesFreeLimit: aiBilling.mcpRepliesFreeLimit, messagesLeftThisMonth: mcpMessagesLeft, messagesFreeLimit: aiBilling.mcpMessagesFreeLimit },
           accountsPerPlatform: accts ? { allowed: accts.cap ?? undefined, connected: accts.have } : undefined,
         }),
       }),

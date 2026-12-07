@@ -10,7 +10,7 @@ import { ToolRefusal, type ReadTool, type ToolCtx } from "@/lib/chat/types";
 import { wrapForModel } from "@/lib/chat/wrap";
 import { db } from "@/lib/db";
 import { accountUsage } from "@/lib/oauth/account-limit";
-import { planLine, planSentence, readPlan } from "@/lib/mcp/limits";
+import { MCP_READS_PER_DAY, planLine, planSentence, readPlan } from "@/lib/mcp/limits";
 import { noAccountText } from "@/lib/mcp/tools/links";
 import { can } from "@/lib/newsroom/roles";
 import { soonNote, soonSentence } from "@/lib/platform/coming-soon";
@@ -105,7 +105,7 @@ const list_accounts: McpToolDef = {
   name: "list_accounts",
   title: "List connected accounts",
   description:
-    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (id and name per platform; pass a Facebook Page or Instagram id to post_now / schedule_post as facebook_account / instagram_account, and a YouTube channel id to post_now as youtube_account), whether WhatsApp is connected (with payment_method: 'missing' means WhatsApp will stop service messages once its free allowance is used, so tell the owner to add a payment method in WhatsApp Manager; 'unknown' says nothing, never claim it is missing; never change billing from here), how many accounts per platform the plan allows against how many are connected, and one line with the workspace's plan and how many free actions are left this month. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
+    "Lists the accounts connected to this Gituas workspace: Facebook Pages, Instagram accounts, TikTok and YouTube channels (id and name per platform; pass a Facebook Page or Instagram id to post_now / schedule_post as facebook_account / instagram_account, and a YouTube channel id to post_now as youtube_account), whether WhatsApp is connected (with payment_method: 'missing' means WhatsApp will stop service messages once its free allowance is used, so tell the owner to add a payment method in WhatsApp Manager; 'unknown' says nothing, never claim it is missing; never change billing from here), how many accounts per platform the plan allows against how many are connected, and one line with the workspace's plan and what is left of this month's free posts, comment replies and messages. It shows where a post or reply can go. If nothing is connected, it returns ONE personal link to a page that lists every platform with a connect button: offer that single link to the user. It takes no arguments.",
   scope: "read",
   inputSchema: {},
   annotations: READ_ONLY,
@@ -257,7 +257,7 @@ const get_plan: McpToolDef = {
   name: "get_plan",
   title: "Plan and usage",
   description:
-    "Shows this Gituas workspace's plan and usage: the plan name (Free, MCP Unlimited, PRO or MAX), the date it is paid until, whether posts, replies and messages are unlimited, how many of the 30 free actions this month are used and left, the day the allowance restarts, and, on the Free plan, the payment link for MCP Unlimited ($4 a month). Call it whenever the user asks about their plan, limits, payment, price or how many actions are left. Reading never counts against the allowance and this tool is free. Show the payment link to the user exactly as returned, unchanged, and tell the user in their own language. It takes no arguments.",
+    "Shows this Gituas workspace's plan and usage: the plan name (Free, MCP Unlimited, PRO or MAX), the date it is paid until, whether posts, comment replies and messages are unlimited, and on the Free plan how many of the 30 free posts, 100 comment replies and 100 messages this month are used and left (`buckets`; free_limit, used_this_month and left_this_month are the posts), the platform reads used today against the fair-use limit of 300 a day (`reads`), the day the monthly allowances restart, and the payment link for MCP Unlimited ($4 a month). Reading the plan, accounts and uploads is never counted. Call it whenever the user asks about their plan, limits, payment, price or how much is left. This tool is free. Show the payment link to the user exactly as returned, unchanged, and tell the user in their own language. It takes no arguments.",
   scope: "read",
   inputSchema: {},
   annotations: READ_ONLY,
@@ -271,7 +271,18 @@ const get_plan: McpToolDef = {
       paid_until: p.paidUntil,
       ...(p.lapsed ? { lapsed: { plan: p.lapsed.plan, ended_on: p.lapsed.on } } : {}),
       month: p.month,
-      ...(p.unlimited ? {} : { free_limit: p.limit, used_this_month: p.used, left_this_month: p.left, restarts_on: p.restartsOn, pay_url: p.payUrl, price: p.price }),
+      ...(p.unlimited
+        ? { platform_reads_per_day_fence: MCP_READS_PER_DAY }
+        : {
+            free_limit: p.limit,
+            used_this_month: p.used,
+            left_this_month: p.left,
+            buckets: { posts: p.buckets?.post, comment_replies: p.buckets?.reply, messages: p.buckets?.message },
+            reads: { used_today: p.reads?.used, limit_per_day: p.reads?.limit, left_today: p.reads?.left },
+            restarts_on: p.restartsOn,
+            pay_url: p.payUrl,
+            price: p.price,
+          }),
     };
     return out(data, planSentence(p), false);
   },

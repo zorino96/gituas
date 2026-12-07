@@ -9,7 +9,7 @@ import { opusAvailable, tierOfModel } from "@/lib/ai/models";
 import { AI_USD, MCP_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor, type Units } from "@/lib/billing/units";
-import { FREE_MCP_ACTIONS_PER_MONTH } from "@/lib/mcp/limits";
+import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 
 export interface PlanRow {
@@ -36,8 +36,14 @@ export interface PlanRow {
 export interface McpRow {
   plan: "FREE" | "UNLIMITED";
   price: number;
-  /** Write actions a calendar month; null = no monthly cap. */
+  /** Posts a calendar month (stories, carousels and scheduled posts included); null = no monthly cap. */
   writesPerMonth: number | null;
+  /** Comment replies a calendar month; null = no monthly cap. */
+  repliesPerMonth: number | null;
+  /** Messages a calendar month; null = no monthly cap. */
+  messagesPerMonth: number | null;
+  /** The fair-use limit of platform reads a day on this plan; null = the platform-safety fence only (see MCP_READS_PER_DAY). */
+  readsPerDay: number | null;
 }
 
 export interface TopupRow {
@@ -97,8 +103,8 @@ export function planRows(): PlanRow[] {
 
 export function mcpRows(): McpRow[] {
   return [
-    { plan: "FREE", price: 0, writesPerMonth: FREE_MCP_ACTIONS_PER_MONTH },
-    { plan: "UNLIMITED", price: MCP_USD.UNLIMITED, writesPerMonth: null },
+    { plan: "FREE", price: 0, writesPerMonth: FREE_MCP_POSTS_PER_MONTH, repliesPerMonth: FREE_MCP_REPLIES_PER_MONTH, messagesPerMonth: FREE_MCP_MESSAGES_PER_MONTH, readsPerDay: FREE_MCP_READS_PER_DAY },
+    { plan: "UNLIMITED", price: MCP_USD.UNLIMITED, writesPerMonth: null, repliesPerMonth: null, messagesPerMonth: null, readsPerDay: null },
   ];
 }
 
@@ -132,7 +138,7 @@ export const moneyIn = usdIn;
  * Fills the {tokens} of the reviewed copy (landing.json) with the numbers above, in the page's language, so
  * no price is typed into a sentence. A token is a number only: the currency word stays in the sentence.
  * {usd:BASIC|PRO|MAX|MCP} price in dollars, {ai:BASIC|PRO|MAX} monthly AI credit in dollars,
- * {replies:BASIC|PRO|MAX} / {videos:BASIC|PRO|MAX} what that credit buys (alternatives, rounded down), {trialOrders} / {trialReplies} (the Free trial), {mcpFree}, {cap:FREE|BASIC|PRO|MAX}, {margin}, {topup:MIN|MAX} (dollars).
+ * {replies:BASIC|PRO|MAX} / {videos:BASIC|PRO|MAX} what that credit buys (alternatives, rounded down), {trialOrders} / {trialReplies} (the Free trial), {mcpFree} (posts) / {mcpFreeReplies} / {mcpFreeMessages} / {mcpFreeReads} (reads a day), {cap:FREE|BASIC|PRO|MAX}, {margin}, {topup:MIN|MAX} (dollars).
  */
 export function fillFacts(text: string, lang: "en" | "ku" | "ar", f: PricingFacts = pricingFacts()): string {
   const plan = (p: string) => f.plans.find((r) => r.plan === p);
@@ -140,6 +146,9 @@ export function fillFacts(text: string, lang: "en" | "ku" | "ar", f: PricingFact
     trialOrders: plan("FREE")?.trialOrders,
     trialReplies: plan("FREE")?.trialReplies,
     mcpFree: f.mcp.find((r) => r.plan === "FREE")?.writesPerMonth ?? undefined,
+    mcpFreeReplies: f.mcp.find((r) => r.plan === "FREE")?.repliesPerMonth ?? undefined,
+    mcpFreeMessages: f.mcp.find((r) => r.plan === "FREE")?.messagesPerMonth ?? undefined,
+    mcpFreeReads: f.mcp.find((r) => r.plan === "FREE")?.readsPerDay ?? undefined,
     margin: f.marginPct,
     "usd:MCP": f.mcp.find((r) => r.plan === "UNLIMITED")?.price,
     "topup:MIN": Math.min(...f.topups.map((t) => t.usd)),

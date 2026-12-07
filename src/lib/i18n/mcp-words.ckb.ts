@@ -2,6 +2,10 @@
 // the personal links' pages, and the plain sentences an AI app reads when a tool refuses. mcp-words.ar.ts and mcp-words.en.ts carry
 // exactly these keys (tests/i18n/mcp-words.test.ts checks it). Brand names stay as written.
 
+// What a Free workspace may use a month, by kind: posts, comment replies and messages.
+export type McpMonthKind = "post" | "reply" | "message";
+const NOUN_CKB: Record<McpMonthKind, string> = { post: "پۆست", reply: "وەڵامی کۆمێنت", message: "نامە" };
+
 export const mcpCkb = {
   // The paragraph the owner pastes into the privacy and data-deletion pages, and the consent page shows as a short line.
   privacy:
@@ -58,9 +62,12 @@ export const mcpCkb = {
     actionLeft: (left: number) => `سنووری کردارەکانی ئەمڕۆ تەواو بووە. ئەمڕۆ ${left} کردارت ماوە.`,
     burst: "لە کاتژمێرێکی ڕابردوودا زۆر وەڵام یان نامە نێردراوە. کەمێک دواتر هەوڵ بدەوە.",
     // An instruction to the AI app: it tells the user in the user's own language and shows the pay link unchanged.
-    monthFull: (limit: number, resetsOn: string, url: string) => `بە بەکارهێنەرەکە بڵێ بە زمانی خۆی: ${limit} پۆست و وەڵام و نامەی پلانی بێبەرامبەری ئەم مانگە بەکارهاتوون؛ هیچ شتێک نەنێردرا؛ خوێندنەوە هێشتا بێبەرامبەرە؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی Gituas AI PRO و MAX تێیدایە.`,
-    // Added to a successful write on the Free plan when 5 or fewer of the month's actions are left.
-    monthLow: (left: number, limit: number, resetsOn: string, url: string) => `${left} لە ${limit} کاری بێبەرامبەر ئەم مانگە ماوە (لە ${resetsOn} دووبارە دەست پێدەکاتەوە). بێ سنوور مانگی ٤ دۆلارە: ${url}`,
+    monthFull: (kind: McpMonthKind, limit: number, resetsOn: string, url: string) => `بە بەکارهێنەرەکە بڵێ بە زمانی خۆی: پلانی بێبەرامبەر ${limit} ${NOUN_CKB[kind]}ی مانگانەی هەیە و ئەم مانگە هەموویان بەکارهاتوون؛ هیچ شتێک نەنێردرا؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی Gituas AI PRO و MAX تێیدایە.`,
+    // Added to a successful write on the Free plan when its bucket has 5 posts or 10 replies or messages left, or fewer.
+    monthLow: (kind: McpMonthKind, left: number, limit: number, resetsOn: string, url: string) => `${left} لە ${limit} ${NOUN_CKB[kind]}ی بێبەرامبەر ئەم مانگە ماوە (لە ${resetsOn} دووبارە دەست پێدەکاتەوە). بێ سنوور مانگی ٤ دۆلارە: ${url}`,
+    // The fair-use fence on reads that call a social platform: the Free plan's 300 a day (with the pay link), and the 2000 a day every plan has.
+    readsFull: (limit: number, url: string) => `بە بەکارهێنەرەکە بڵێ بە زمانی خۆی: سنووری بەکارهێنانی ئاسایی پلانی بێبەرامبەر، ${limit} خوێندنەوە لە پلاتفۆرمەکان لە ڕۆژێکدا، ئەمڕۆ تەواو بوو (هیچ شتێک لەدەست نەچوو و خوێندنەوەی پلان و ئەکاونتەکان و فایلە بارکراوەکان بێبەرامبەر دەمێنێتەوە)؛ سبەی دووبارە دەست پێدەکاتەوە؛ MCP بێ سنوور سنوورەکە زیاد دەکات و هیچ سنوورێکی مانگانەی بۆ پۆست و وەڵامی کۆمێنت و نامە نییە، مانگی ٤ دۆلارە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی Gituas AI PRO و MAX تێیدایە.`,
+    readsFence: (limit: number) => `سنووری پاراستنی ئەمڕۆ بۆ خوێندنەوە لە پلاتفۆرمەکان (${limit}) تەواو بوو. سبەی دووبارە هەوڵ بدەرەوە.`,
     whenSoon: "کاتێک هەڵبژێرە کە لانی کەم ٥ خولەک لە ئێستا دوور بێت.",
     whenFar: "کاتێک هەڵبژێرە کە لە ٣٠ ڕۆژ تێنەپەڕێت.",
     mediaMissing: "ئەم ناسنامەی میدیایە لەم شوێنی کارەدا نەدۆزرایەوە. بەستەرێکی بارکردنی نوێ بخوازە.",
@@ -91,11 +98,11 @@ export const mcpCkb = {
 
   // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.
   plan: {
-    free: (left: number, limit: number, resetsOn: string, url: string) => `پلان: بێبەرامبەر. ${left} لە ${limit} کار (پۆست، وەڵام، نامە) ئەم مانگە ماوە؛ بەشەکە لە ${resetsOn} دووبارە دەست پێدەکاتەوە؛ خوێندنەوە بێبەرامبەرە و نادرێتە ژمارە. MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی Gituas AI PRO و MAX تێیدایە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
-    unlimited: (name: string, until: string) => `پلان: ${name}، پارەدراوە تا ${until}. هیچ سنوورێکی مانگانە نییە بۆ پۆست و وەڵام و نامە؛ خوێندنەوە بێبەرامبەرە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
+    free: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, readsUsed: number, readsLimit: number, resetsOn: string, url: string) => `پلان: بێبەرامبەر. ئەم مانگە ماوە: ${leftPosts} لە ${limitPosts} پۆست، ${leftReplies} لە ${limitReplies} وەڵامی کۆمێنت، ${leftMessages} لە ${limitMessages} نامە؛ هەریەکەیان لە ${resetsOn} دووبارە دەست پێدەکاتەوە. خوێندنەوە بێبەرامبەرە تا سنووری بەکارهێنانی ئاسایی، ${readsLimit} خوێندنەوە لە پلاتفۆرمەکان لە ڕۆژێکدا (ئەمڕۆ ${readsUsed} بەکارهاتووە)؛ خوێندنەوەی پلان و ئەکاونتەکان و فایلە بارکراوەکان هەرگیز نادرێتە ژمارە. MCP بێ سنوور مانگی ٤ دۆلارە و هیچ سنوورێکی مانگانەی نییە، لێرە پارە بدە: ${url} (لینکەکە وەک خۆی نیشان بدە). پلانەکانی Gituas AI PRO و MAX تێیدایە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
+    unlimited: (name: string, until: string, reads: number) => `پلان: ${name}، پارەدراوە تا ${until}. هیچ سنوورێکی مانگانە نییە بۆ پۆست و وەڵامی کۆمێنت و نامە؛ خوێندنەوە لە پلاتفۆرمەکان سنووری پاراستنی ${reads} لە ڕۆژێکدا هەیە. بە بەکارهێنەرەکە بڵێ بە زمانی خۆی.`,
     lapsed: (name: string, on: string) => `${name} لە ${on} تەواو بوو، بۆیە ئەم شوێنی کارە گەڕایەوە بۆ پلانی بێبەرامبەر.`,
-    lineFree: (left: number, limit: number) => `پلان: بێبەرامبەر، ${left} لە ${limit} کار ئەم مانگە ماوە.`,
-    lineFreeLow: (left: number, limit: number, url: string) => `پلان: بێبەرامبەر، تەنها ${left} لە ${limit} کار ئەم مانگە ماوە. بێ سنوور مانگی ٤ دۆلارە: ${url} (لینکەکە وەک خۆی نیشان بدە)`,
+    lineFree: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number) => `پلان: بێبەرامبەر، ئەم مانگە ماوە: ${leftPosts} لە ${limitPosts} پۆست، ${leftReplies} لە ${limitReplies} وەڵامی کۆمێنت، ${leftMessages} لە ${limitMessages} نامە.`,
+    lineFreeLow: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, url: string) => `پلان: بێبەرامبەر، ئەم مانگە کەم ماوە: ${leftPosts} لە ${limitPosts} پۆست، ${leftReplies} لە ${limitReplies} وەڵامی کۆمێنت، ${leftMessages} لە ${limitMessages} نامە. بێ سنوور مانگی ٤ دۆلارە: ${url} (لینکەکە وەک خۆی نیشان بدە)`,
     lineUnlimited: (name: string) => `پلان: ${name}، بێ سنووری مانگانە.`,
   },
 

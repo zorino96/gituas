@@ -44,10 +44,12 @@ describe("loadAiBilling", () => {
     expect(await loadAiBilling("t1", NOW)).toMatchObject({ mcpPlan: "UNLIMITED", mcpUnlimited: true, mcpFromAiPlan: false });
   });
 
-  it("counts this month's MCP write actions", async () => {
+  it("counts this month's MCP posts, comment replies and messages, each in its own bucket", async () => {
     db.usage.findUnique.mockResolvedValue({ count: 12 });
     expect((await loadAiBilling("t1", NOW)).mcpUsedThisMonth).toBe(12);
     expect(db.usage.findUnique.mock.calls[0][0].where.tenantId_month_metric).toMatchObject({ tenantId: "t1", month: "2026-12", metric: "mcp_action_month" });
+    expect(db.usage.findUnique.mock.calls.map((c) => c[0].where.tenantId_month_metric.metric).sort()).toEqual(["mcp_action_month", "mcp_message_month", "mcp_reply_month"]);
+    expect(await loadAiBilling("t1", NOW)).toMatchObject({ mcpFreeLimit: 30, mcpRepliesFreeLimit: 100, mcpMessagesFreeLimit: 100, mcpRepliesUsedThisMonth: 12, mcpMessagesUsedThisMonth: 12 });
   });
 
   it("any failure reads as Free and never throws", async () => {
