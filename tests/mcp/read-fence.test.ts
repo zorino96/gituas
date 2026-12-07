@@ -126,6 +126,14 @@ describe("withReadFence", () => {
     expect(readsToday()).toBe(0);
   });
 
+  it("gives the place back when the read throws", async () => {
+    const t = withReadFence(fake("list_comments", async () => {
+      throw new Error("boom");
+    }));
+    await expect(t.run({}, ctx)).rejects.toThrow("boom");
+    expect(readsToday()).toBe(0);
+  });
+
   it("never wraps a write, a link tool or a local read", () => {
     const write: McpToolDef = { ...fake("reply_to_comment"), scope: "reply", annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true } };
     const link: McpToolDef = { ...fake("get_connect_link"), annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false } };

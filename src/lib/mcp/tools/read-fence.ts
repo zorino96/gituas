@@ -33,7 +33,14 @@ export function withReadFence(tool: McpToolDef): McpToolDef {
     async run(args, c) {
       const r = await takeRead(c.auth.tenantId);
       if (!r.ok) return { text: r.sentence, isError: true };
-      const res = await tool.run(args, c);
+      let res;
+      try {
+        res = await tool.run(args, c);
+      } catch (e) {
+        // A read that threw did not happen either: its place goes back before the error goes on.
+        if (r.taken.length) await giveBackSlots(c.auth.tenantId, r.taken);
+        throw e;
+      }
       if (res.isError && r.taken.length) await giveBackSlots(c.auth.tenantId, r.taken);
       return res;
     },
