@@ -75,7 +75,7 @@ const TWO_STEPS = " Two steps: the first call (without confirm) only says what w
 
 const SPECS: Spec[] = [
   spec({ name: "react_to_message", title: "React to a customer's message", annotations: SEND, scope: "message", kind: "message", account: "both" }),
-  spec({ name: "send_typing_or_seen", title: "Show typing or seen in a chat", annotations: SETTING, scope: "message", kind: "message", account: "both" }),
+  spec({ name: "send_typing_or_seen", title: "Show typing or seen in a chat", annotations: SETTING, scope: "message", kind: "change", account: "both" }),
   spec({ name: "edit_facebook_post", title: "Edit a published Facebook post", annotations: SEND, scope: "post", kind: "change", suffix: TWO_STEPS }),
   spec({ name: "delete_facebook_post", title: "Delete a published Facebook post", annotations: SEND, scope: "post", kind: "change", suffix: TWO_STEPS }),
   spec({ name: "set_messenger_profile", title: "Set the Messenger welcome, menu and quick questions", annotations: SETTING, scope: "message", kind: "change", suffix: CONFIRM_FIRST }),
