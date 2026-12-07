@@ -693,7 +693,6 @@ const list_videos = defineRead({
         items: [
           ...(left.LITE.limit > 0 ? [{ label: t.video.lite, value: t.fmt.digits(t.video.left(left.LITE.left, left.LITE.limit)) }] : []),
           ...(left.PRO.limit > 0 ? [{ label: t.video.pro, value: t.fmt.digits(t.video.left(left.PRO.left, left.PRO.limit)) }] : []),
-          { label: words(ctx.lang).videosToday, value: t.fmt.digits(t.video.dailyHint(left.today.used, left.today.max)) },
         ],
       });
     }
@@ -701,8 +700,8 @@ const list_videos = defineRead({
       data: compact({
         available: true,
         leftThisMonth: left ? { fastModel: left.LITE.left, strongModel: left.PRO.left } : undefined,
-        madeToday: left?.today.used,
-        perDay: left?.today.max,
+        // Only when a video that failed after its voice was paid blocks new videos until tomorrow; there is no per-day count.
+        blockedUntilTomorrow: left && left.today.used >= left.today.max ? true : undefined,
         videos: rows.map((j) => videoForModel(toVideo(j, dict("en").video.errors))),
       }),
       view,
@@ -849,8 +848,8 @@ const get_plan_usage = defineRead({
     }));
     const wide = [
       ...(allowance ? [{ label: w.aiUsed, value: `${t.fmt.num(allowance.percent)}%` }] : []),
-      ...(videos ? [{ label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }, { label: w.videosToday, value: t.fmt.digits(t.video.dailyHint(videos.today.used, videos.today.max)) }] : []),
-      ...(pictures ? [{ label: w.picturesLeft, value: `${t.fmt.num(pictures.month)} / ${t.fmt.num(pictures.day)}` }] : []),
+      ...(videos ? [{ label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }] : []),
+      ...(pictures ? [{ label: w.picturesLeft, value: t.fmt.num(pictures.month) }] : []),
     ];
     const names: [string, string][] = [["META_FACEBOOK", "Facebook"], ["META_INSTAGRAM", "Instagram"], ["TIKTOK", "TikTok"], ["YOUTUBE", "YouTube"]];
     const cap = accts?.cap ?? null;
@@ -885,9 +884,8 @@ const get_plan_usage = defineRead({
           aiAllowancePercentUsed: allowance?.percent,
           optionalAiFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100),
           aiVideosLeftThisMonth: videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,
-          aiVideosMadeToday: videos?.today.used,
-          aiVideosPerDay: videos?.today.max,
-          aiPicturesLeft: pictures ? { thisMonth: pictures.month, today: pictures.day } : undefined,
+          aiVideosBlockedUntilTomorrow: videos && videos.today.used >= videos.today.max ? true : undefined,
+          aiPicturesLeft: pictures ? { thisMonth: pictures.month } : undefined,
           aiPicturesPerMonth: limits.images || undefined,
           gituasAiPlan: aiBilling.aiPlan ?? "FREE",
           aiMonthlyCreditUsd: al ? al.totalUsd : undefined,

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { AI_USD, MCP_USD, SHOP_USD, TOPUP_USD } from "@/lib/billing/prices";
 import { aiPlanFacts, buildKnowledge, planFacts } from "@/lib/assistant/knowledge";
-import { AI_PLAN_LIMITS, IMAGES_PER_DAY, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY } from "@/lib/shop/plans";
+import { AI_PLAN_LIMITS, SHOP_LIMITS, STORE_PLANS } from "@/lib/shop/plans";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { SUPPORT_WHATSAPP, SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 
@@ -17,7 +17,7 @@ describe("the knowledge sheet", () => {
       if (price) expect(facts).toContain(`${price} US dollars per shop per month`);
       const l = SHOP_LIMITS[plan];
       if (l.videosPerMonth > 0) expect(facts).toContain(`up to ${l.videosPerMonth} AI video ads`);
-      if (l.imagesPerMonth > 0) expect(facts).toContain(`${l.imagesPerMonth} AI pictures a month (at most ${IMAGES_PER_DAY} a day)`);
+      if (l.imagesPerMonth > 0) expect(facts).toContain(`${l.imagesPerMonth} AI pictures a month (no daily count)`);
     }
     // The free plan says it has no videos, the Opus plan says it has the strongest model.
     expect(facts).toMatch(/Free:[^\n]*no AI video ads/);
@@ -35,7 +35,8 @@ describe("the knowledge sheet", () => {
     const on = buildKnowledge(ALL);
     expect(on).toContain("- Max:");
     expect(on).toContain("- AI video:");
-    expect(on).toContain(`At most ${VIDEOS_PER_DAY} video a day for each paid shop`);
+    expect(on).toContain("There is no count of videos per day");
+    expect(on).not.toMatch(/at most \d+ videos? a day/i);
   });
 
   it("tells the AI plans, top-ups and MCP a new account can buy, from the billing tables, and calls the shop plans older", () => {

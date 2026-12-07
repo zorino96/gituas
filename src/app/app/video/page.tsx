@@ -11,7 +11,6 @@ import { creditsOf } from "@/lib/advideo/credits";
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
 import { ownerWaitNote } from "@/lib/advideo/wait-note";
 import { kindForGoal, langAndKindOf, videoLangOf } from "@/lib/advideo/lang";
-import { VIDEOS_PER_DAY, videosToday } from "@/lib/advideo/limits";
 import { allowances } from "@/lib/advideo/prepare";
 import { listRefs, REF_LIMITS } from "@/lib/advideo/refs";
 import { postIdsOf } from "@/lib/advideo/signals";

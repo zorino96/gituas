@@ -31,6 +31,9 @@ export interface ClaimedSlot {
   day: string;
 }
 
+/** "No per-day count" for a slot that is limited by its month alone (the day counter still ticks, harmlessly). Same value as NO_CAP in src/lib/chat/budget.ts. */
+export const NO_DAY_CAP = 1_000_000_000;
+
 export async function claimSlot(
   scope: string,
   m: SlotMetric,

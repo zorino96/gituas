@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { useLang, useT } from "@/lib/i18n/client";
 import type { BoostPost } from "@/lib/boost/posts";
+import { boostUncapped } from "@/lib/boost/caps";
 import type { SavedAnalysis } from "@/lib/boost/cache";
 import type { BuyerProfile } from "@/lib/orders/stats";
 import { AdviceCard } from "../advice-card";
@@ -76,7 +77,7 @@ export function BoostClient({
 
       <p className="gm-sec">{b.postsSec}</p>
       <p className="gm-hint">{b.postsHint}</p>
-      <p className="gm-hint" style={{ fontWeight: 600 }}>{b.left(left)}</p>
+      {!boostUncapped(left) && <p className="gm-hint" style={{ fontWeight: 600 }}>{b.left(left)}</p>}
       {errors.map((e) => (
         <p key={e.platform} className="gm-note warn">{t.platform[e.platform]}: {e.message}</p>
       ))}

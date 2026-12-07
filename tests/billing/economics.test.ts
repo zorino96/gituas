@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { aiPlanCostShare, aiPlanNetUsd, aiPlanWorstCase, ASSUMPTIONS, costShare, netRevenueUsd, RENDER_USD, worstCaseCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
 import { AI_USD, checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
-import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
+import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, SHOP_LIMITS, STORE_PLANS, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
 
 describe("a store that uses every limit of its plan", () => {
   it("leaves a margin on every paid plan", () => {
@@ -36,8 +36,8 @@ describe("the plans' limits", () => {
     expect(L.MAX.smartPerMonth).toBeGreaterThan(L.PRO.smartPerMonth);
   });
 
-  it("never allow more videos a month than three a day", () => {
-    for (const plan of STORE_PLANS) expect(SHOP_LIMITS[plan].videosPerMonth).toBeLessThanOrEqual(VIDEOS_PER_DAY * 30);
+  it("never allow more videos a month than one a day on average (there is no per-day count, so the month is the whole bound)", () => {
+    for (const plan of STORE_PLANS) expect(SHOP_LIMITS[plan].videosPerMonth).toBeLessThanOrEqual(30);
   });
 
   it("give Opus to one plan only, and never more Opus than the whole allowance", () => {
@@ -53,13 +53,12 @@ describe("what a workspace gets from several stores", () => {
     const two = tenantLimits(["PRO", "MERCHANT"]);
     expect(two.aiUsd).toBeCloseTo(SHOP_LIMITS.PRO.aiUsd + SHOP_LIMITS.MERCHANT.aiUsd);
     expect(two.videos.LITE).toBe(SHOP_LIMITS.PRO.videosPerMonth + SHOP_LIMITS.MERCHANT.videosPerMonth);
-    expect(two.videosPerDay).toBe(2 * VIDEOS_PER_DAY);
     const free = tenantLimits(["FREE", "FREE", "FREE"]);
     expect(free.aiUsd).toBe(SHOP_LIMITS.FREE.aiUsd);
     // No shop at all: nothing to spend a free allowance on.
     expect(tenantLimits([]).aiUsd).toBe(0);
     expect(tenantLimits([]).images).toBe(0);
-    expect(tenantLimits([]).videosPerDay).toBe(0);
+    expect(tenantLimits([]).videos).toEqual({ LITE: 0, PRO: 0 });
   });
 
   it("puts the Opus plan's videos in the Opus tier", () => {
@@ -150,7 +149,7 @@ describe("an AI plan at full use, with the videos, pictures and voice notes it u
       expect(t.videosPerMonth).toBeLessThanOrEqual(s.videosPerMonth);
       expect(t.imagesPerMonth).toBeLessThanOrEqual(s.imagesPerMonth);
       expect(t.voiceNotesPerDay).toBeLessThanOrEqual(s.voiceNotesPerDay);
-      expect(t.videosPerMonth).toBeLessThanOrEqual(VIDEOS_PER_DAY * 30);
+      expect(t.videosPerMonth).toBeLessThanOrEqual(30);
     }
   });
 });
@@ -185,8 +184,6 @@ describe("what a paid AI plan unlocks", () => {
     const l = tenantLimits(["FREE"], "PRO");
     expect(l.videos.LITE + l.videos.PRO).toBe(AI_TIER_CAPS.PRO.videosPerMonth);
     expect(l.images).toBe(AI_TIER_CAPS.PRO.imagesPerMonth);
-    expect(l.videosPerDay).toBe(VIDEOS_PER_DAY);
-    expect(l.imagesPerDay).toBeGreaterThan(0);
     const free = tenantLimits(["FREE"], null);
     expect(free.videos).toEqual({ LITE: 0, PRO: 0 });
     expect(free.images).toBe(0);

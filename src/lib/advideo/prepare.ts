@@ -123,9 +123,9 @@ export type Created = { ok: true; id: string } | { ok: false; error: "tier" | "l
 const TOPIC_MAX = { ad: 300, story: 1200 } as const;
 
 /**
- * Queues one video, if the workspace's plans allow another one of this tier this month and today, and
- * the AI allowance has room for the script. The place in the day and the month is taken before the
- * row is made, in one step each (claimVideoSlot), so parallel requests cannot all pass.
+ * Queues one video, if the workspace's plans allow another one of this tier this month (there is no per-day count; "daily" is only
+ * the paid-failure fence of limits.ts), and the AI allowance has room for the script. The place in the month is taken before the
+ * row is made, in one step (claimVideoSlot), so parallel requests cannot all pass.
  */
 export async function createAdVideo(input: CreateInput): Promise<Created> {
   if (!isVideoTier(input.tier)) return { ok: false, error: "tier" };
@@ -150,7 +150,7 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
   if (inFlight >= AD_IN_FLIGHT_MAX) return { ok: false, error: "busy" };
   // Arabic and English are read by Gemini: without its key the voice would fail after the script was paid for.
   if (lang !== "ckb" && providersFor(lang).length === 0) return { ok: false, error: "voice" };
-  const slot = await claimVideoSlot(input.tenantId, input.tier, { month: limits.videos[input.tier], day: limits.videosPerDay });
+  const slot = await claimVideoSlot(input.tenantId, input.tier, { month: limits.videos[input.tier] });
   if (!slot.ok) return { ok: false, error: slot.error };
   // On a paid AI plan the video's voice and storage come out of the AI credit (allowance first, then the top-up balance);
   // other workspaces are not charged. A credit that cannot cover it gives the place back and refuses like a used-up allowance.

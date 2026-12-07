@@ -6,9 +6,9 @@ vi.mock("@/lib/db", () => ({ db: { store: { findMany: vi.fn(), updateMany: vi.fn
 vi.mock("@/lib/storage", () => ({ put: vi.fn(), head: vi.fn(), list: vi.fn(), del: vi.fn() }));
 vi.mock("@/lib/shop/pipeline", () => ({ startOfShopDay: (d: Date) => new Date(Math.floor((d.getTime() + 3 * 3_600_000) / 86_400_000) * 86_400_000 - 3 * 3_600_000) }));
 vi.mock("@/lib/ai/meter", () => ({ chooseTier: vi.fn(async () => "haiku"), recordSpend: vi.fn() }));
-vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ videos: { LITE: 10, PRO: 0 }, videosPerDay: 1 })) }));
+vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ videos: { LITE: 10, PRO: 0 } })) }));
 vi.mock("@/lib/shop/profile", () => ({ loadProfiles: vi.fn(async () => new Map()) }));
-vi.mock("@/lib/advideo/limits", async (orig) => ({ ...(await orig<typeof import("@/lib/advideo/limits")>()), videosUsed: vi.fn(async () => 0), videosToday: vi.fn(async () => 0), refundVideo: vi.fn() }));
+vi.mock("@/lib/advideo/limits", async (orig) => ({ ...(await orig<typeof import("@/lib/advideo/limits")>()), videosUsed: vi.fn(async () => 0), paidFailuresToday: vi.fn(async () => 0), refundVideo: vi.fn() }));
 vi.mock("@/lib/advideo/publish", () => ({ publishAdVideo: vi.fn() }));
 vi.mock("@/lib/advideo/voice", () => ({ voiceWasPaid: vi.fn(async () => false) }));
 vi.mock("@/lib/advideo/prepare", () => ({ AD_CLAIM_MS: 1, AD_MAX_TRIES: 3, createAdVideo: vi.fn(), prepareQueued: vi.fn() }));

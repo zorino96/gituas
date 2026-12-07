@@ -7,6 +7,9 @@ import { head, put } from "@/lib/storage";
 import { db } from "@/lib/db";
 import type { PostAdvice } from "@/lib/orders/post-advice";
 import type { TikTokBrief } from "@/lib/ads/tiktok-brief";
+import { DAILY_ANALYSES } from "./caps";
+
+export { BOOST_NO_CAP, DAILY_ANALYSES, boostUncapped } from "./caps";
 
 export interface SavedAnalysis {
   at: string;
@@ -37,8 +40,7 @@ export interface BoostCache {
   tiktok?: Record<string, SavedTikTokBrief>;
 }
 
-/** Analyses a shop may run per day, by its best store plan. */
-export const DAILY_ANALYSES: Record<string, number> = { FREE: 1, MERCHANT: 4, PRO: 8, MAX: 20, UNLIMITED: 500 };
+/** Analyses a shop may run per day, by its best store plan: DAILY_ANALYSES (./caps). Only Free has a number. */
 /** A post analysed less than this long ago is shown from the cache; the button asks again only after it. */
 export const REANALYSE_MS = 6 * 60 * 60 * 1000;
 const KEEP = 120;

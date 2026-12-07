@@ -26,8 +26,9 @@ export interface AiMediaConfig {
   storeId: string;
   /** The plan has no AI media at all: the panel only says so. */
   paid: boolean;
-  image: { on: boolean; configured: boolean; month: number; day: number } | null;
+  image: { on: boolean; configured: boolean; month: number } | null;
   /** `refs`: the shop's saved reference files, by shop (a video uses the files of the shop of its product). */
+  /** `day` is 0 only while a video that failed after its voice was paid fences the day (limits.ts); else it is the month's number. */
   video: { on: boolean; tier: "LITE" | "PRO"; month: number; day: number; refs: Record<string, AiRefView[]> } | null;
   /** Which shop each product belongs to: a video is made for the shop of the chosen product. */
   productStores: Record<string, string>;
@@ -429,13 +430,14 @@ export function AiMediaPanel({
       </div>
 
       {imageNotReady ? <p className="gm-note warn">{a.notReady}</p> : null}
-      {left && <p className="gm-hint">{mode === "image" ? a.imagesLeft(left.month, left.day) : a.videosLeft(left.month, left.day)}</p>}
+      {left && <p className="gm-hint">{mode === "image" ? a.imagesLeft(left.month) : a.videosLeft(left.month)}</p>}
+      {mode === "video" && config.video && config.video.month > 0 && config.video.day < 1 && <p className="gm-hint">{a.videoFenced}</p>}
 
       <div>
         <button
           type="button"
           className="gm-btn"
-          disabled={busy || idea.trim().length < 3 || (mode === "image" ? !config.image?.on || config.image.month < 1 || config.image.day < 1 : !config.video?.on || config.video.month < 1 || config.video.day < 1)}
+          disabled={busy || idea.trim().length < 3 || (mode === "image" ? !config.image?.on || config.image.month < 1 : !config.video?.on || config.video.month < 1 || config.video.day < 1)}
           onClick={mode === "image" ? makeImage : makeVideo}
         >
           {mode === "image" ? a.makeImage : a.makeVideo}

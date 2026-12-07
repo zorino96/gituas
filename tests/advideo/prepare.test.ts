@@ -55,7 +55,7 @@ vi.mock("@/lib/shop/profile", () => ({ loadProfile: vi.fn(async () => null) }));
 import { db } from "@/lib/db";
 import { loadAdBrief } from "@/lib/advideo/brief";
 import { chooseTier } from "@/lib/ai/meter";
-import { dayKey, videosToday, videosUsed } from "@/lib/advideo/limits";
+import { dayKey, paidFailuresToday, PAID_FAILS_PER_DAY, refundVideo, videosToday, videosUsed } from "@/lib/advideo/limits";
 import { monthKey } from "@/lib/billing/limits";
 import { SHOP_LIMITS } from "@/lib/shop/plans";
 import { AD_MAX_TRIES, AD_PREPARE_BUDGET_MS, AD_PREPARE_LEASE_MS, createAdVideo, prepareAdVideo, prepareNeedMs, prepareQueued, readPhotoCache, scriptFitsMode, storyEraOf, storyIsCrime, subjectsOfSpecs, voiceEstimateMs } from "@/lib/advideo/prepare";
@@ -105,12 +105,38 @@ describe("createAdVideo", () => {
     expect(await videosToday("t1")).toBe(1);
   });
 
-  it("makes at most one video a day, whatever the month allows, and gives the place back when it refuses", async () => {
+  it("has no per-day count: several videos in one day all go through, up to the month's number", async () => {
+    for (let i = 0; i < 5; i++) expect(await createAdVideo(input)).toEqual({ ok: true, id: "v1" });
+    expect(m.adVideo.create).toHaveBeenCalledTimes(5);
+    expect(await videosToday("t1")).toBe(5);
+    expect(await videosUsed("t1", "LITE")).toBe(5);
+  });
+
+  it("stops new videos for the day after a video fails with its voice already paid, and not after one that cost nothing", async () => {
     expect(await createAdVideo(input)).toEqual({ ok: true, id: "v1" });
+    // A failure before any voice was paid: the month's place goes back and nothing fences the day.
+    await refundVideo("t1", "LITE", new Date());
+    expect(await paidFailuresToday("t1")).toBe(0);
+    expect(await createAdVideo(input)).toEqual({ ok: true, id: "v1" });
+    // A failure after the voice was paid: the month's place goes back, but the failure is counted and fences the day.
+    await refundVideo("t1", "LITE", new Date(), { keepDay: true });
+    expect(await paidFailuresToday("t1")).toBe(PAID_FAILS_PER_DAY);
+    m.adVideo.create.mockClear();
     expect(await createAdVideo(input)).toEqual({ ok: false, error: "daily" });
-    expect(m.adVideo.create).toHaveBeenCalledTimes(1);
-    expect(await videosToday("t1")).toBe(1);
-    expect(await videosUsed("t1", "LITE")).toBe(1);
+    expect(m.adVideo.create).not.toHaveBeenCalled();
+    // Tomorrow it is open again.
+    usage.delete(`t1|${dayKey()}|advideo_paidfail_day`);
+    expect(await createAdVideo(input)).toEqual({ ok: true, id: "v1" });
+  });
+
+  it("gives the month's place back for only the first paid failure of a day (videos already under way keep theirs)", async () => {
+    // Three videos started before any of them failed (in flight at once).
+    for (let i = 0; i < 3; i++) expect(await createAdVideo(input)).toEqual({ ok: true, id: "v1" });
+    expect(await videosUsed("t1", "LITE")).toBe(3);
+    for (let i = 0; i < 3; i++) await refundVideo("t1", "LITE", new Date(), { keepDay: true });
+    // Only the first failure's place came back: the voices paid for the other two are counted in the month, which the plan is priced at.
+    expect(await videosUsed("t1", "LITE")).toBe(2);
+    expect(await paidFailuresToday("t1")).toBe(3);
   });
 
   it("refuses a tier the plans do not have: Opus videos belong to the Opus plan alone, which has no Haiku videos", async () => {
@@ -141,14 +167,15 @@ describe("createAdVideo", () => {
     expect(await createAdVideo(input)).toEqual({ ok: false, error: "limit" });
   });
 
-  it("lets two paid stores make two videos a day", async () => {
-    as("MERCHANT", "MERCHANT");
-    expect(await createAdVideo(input)).toEqual({ ok: true, id: "v1" });
-    expect(await createAdVideo(input)).toEqual({ ok: true, id: "v1" });
-    expect(await createAdVideo(input)).toEqual({ ok: false, error: "daily" });
+  it("lets a whole month's videos be made in one day: only the month is the limit", async () => {
+    const month = SHOP_LIMITS.MERCHANT.videosPerMonth;
+    for (let i = 0; i < month; i++) expect(await createAdVideo(input)).toEqual({ ok: true, id: "v1" });
+    expect(await createAdVideo(input)).toEqual({ ok: false, error: "limit" });
+    expect(await videosUsed("t1", "LITE")).toBe(month);
   });
 
   it("parallel requests cannot all pass the limit", async () => {
+    usage.set(`t1|${monthKey()}|advideo_lite`, SHOP_LIMITS.MERCHANT.videosPerMonth - 1);
     const results = await Promise.all(Array.from({ length: 8 }, () => createAdVideo(input)));
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect(m.adVideo.create).toHaveBeenCalledTimes(1);

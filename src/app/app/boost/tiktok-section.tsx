@@ -7,6 +7,7 @@ import { parseTikTokPostUrl } from "@/lib/ads/tiktok-brief";
 import { briefRows } from "@/lib/ads/tiktok-view";
 import type { PublishedTikTok } from "@/lib/ads/tiktok-boost";
 import type { CampaignView } from "@/lib/ads/tiktok-create";
+import { boostUncapped } from "@/lib/boost/caps";
 import type { SavedTikTokBrief } from "@/lib/boost/cache";
 import { useLang, useT } from "@/lib/i18n/client";
 import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
@@ -72,7 +73,7 @@ export function TikTokSection({ posts, saved, adsHint, left, onLeft, createEnabl
     <section aria-labelledby="gm-tt-boost">
       <p className="gm-sec" id="gm-tt-boost">{w.sec}</p>
       <p className="gm-hint">{canCreate ? w.hintCreate : w.hint}</p>
-      <p className="gm-hint" style={{ fontWeight: 600 }}>{w.left(left)}</p>
+      {!boostUncapped(left) && <p className="gm-hint" style={{ fontWeight: 600 }}>{w.left(left)}</p>}
       {adsHint && <p className="gm-hint">{w.adsNotConnected}</p>}
 
       <div className="gm-card">

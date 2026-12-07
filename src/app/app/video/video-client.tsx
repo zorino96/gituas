@@ -102,7 +102,7 @@ interface Props {
   jobs: VideoJobView[];
   configure: boolean;
   workspaceId: string;
-  /** Videos made today and the most one store makes in a day. */
+  /** The paid-failure fence (limits.ts): videos that failed today after their voice was paid, and how many stop the day. */
   today: { used: number; max: number };
   /** How much of this month's AI allowance is used, 0 to 100. */
   aiPercent: number;
@@ -257,7 +257,7 @@ export function VideoClient({ storeId, stores, canFb, canIg, products, allowance
             )}
           </div>
           <p className="gm-hint">
-            {tier === "LITE" ? v.liteHint : v.proHint} · {left.limit > 0 ? v.left(left.left, left.limit) : v.noneLeft} · {v.dailyHint(today.used, today.max)}
+            {tier === "LITE" ? v.liteHint : v.proHint} · {left.limit > 0 ? v.left(left.left, left.limit) : v.noneLeft}{today.used >= today.max ? ` · ${v.fenced}` : ""}
           </p>
           <p className="gm-hint">{aiPercent >= 100 ? v.aiAllowanceDone : v.aiAllowance(aiPercent)}</p>
         </div>

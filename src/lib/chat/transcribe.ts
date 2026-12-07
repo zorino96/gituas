@@ -6,9 +6,17 @@ import { takeDaily } from "@/lib/ai/slots";
 import { STT_MAX_BYTES, transcribe, type Transcript } from "@/lib/voice/stt";
 
 export const VOICE_MAX_SECONDS = 60;
+/**
+ * Readings one person may make in a day, in a shop and in a news desk alike. Kept for shops too (review 2026-12-08): a reading that
+ * hears no words (silence, noise) is tried on every speech engine in turn, each one billed, and comes back "failed", which is NOT
+ * charged to the allowance; without this count a recording of silence could be sent again and again at our cost.
+ */
 export const VOICE_PER_DAY = 40;
-/** What one reading is charged as, in Haiku tokens (about a tenth of a cent): it counts against the essential part of the allowance. */
-const SPEND_TOKENS_IN = 3_000;
+/**
+ * What one reading is charged as, in Haiku tokens: 4,000 at $1 per million is $0.004, the same figure the plans are priced with
+ * (ASSUMPTIONS.asrUsdPerNote in src/lib/billing/economics.ts). It counts against the essential part of the allowance.
+ */
+const SPEND_TOKENS_IN = 4_000;
 
 export type VoiceFail = "type" | "size" | "length" | "limit" | "allowance" | "empty" | "failed";
 export type VoiceResult = { ok: true; text: string } | { ok: false; code: VoiceFail };
@@ -30,7 +38,7 @@ export const realDeps: VoiceDeps = {
 };
 
 export async function voiceToText(
-  who: { tenantId: string; userId: string },
+  who: { tenantId: string; userId: string; kind?: "shop" | "news" },
   audio: Buffer,
   mime: string,
   seconds: number | null,
@@ -41,7 +49,7 @@ export async function voiceToText(
   if (audio.length > STT_MAX_BYTES) return { ok: false, code: "size" };
   if (seconds !== null && seconds > VOICE_MAX_SECONDS + 1) return { ok: false, code: "length" };
   if ((await deps.tier(who.tenantId).catch(() => null)) === null) return { ok: false, code: "allowance" };
-  // Per person per day: the counter is the workspace's, the metric names the person.
+  // Per person per day, for every workspace (VOICE_PER_DAY says why shops keep it): the counter is the workspace's, the metric names the person.
   if ((await deps.take(who.tenantId, `voice_in_day_${who.userId}`, 1, VOICE_PER_DAY).catch(() => 0)) < 1) return { ok: false, code: "limit" };
   const t = await deps.transcribe(audio, mime.split(";")[0]).catch(() => null);
   if (!t) return { ok: false, code: "failed" };

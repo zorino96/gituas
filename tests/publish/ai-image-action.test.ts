@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ws = vi.hoisted(() => ({ current: { id: "t1", role: "OWNER", kind: "MERCHANT" } as { id: string; role: string; kind: string } | null }));
 const usage = vi.hoisted(() => new Map<string, number>());
-const limits = vi.hoisted(() => ({ images: 8, imagesPerDay: 5 }));
+const limits = vi.hoisted(() => ({ images: 8 }));
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -32,7 +32,7 @@ vi.mock("@/lib/i18n", async () => {
   const { en } = await import("@/lib/i18n/en");
   return { dict: () => en, getLang: async () => "en" };
 });
-vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ images: limits.images, imagesPerDay: limits.imagesPerDay })) }));
+vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ images: limits.images })) }));
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 vi.mock("@/lib/ai/image", async (orig) => ({ ...(await orig<typeof import("@/lib/ai/image")>()), createImage: vi.fn(), imageEnabled: vi.fn(() => true) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -42,7 +42,6 @@ import { createImage, ImageError, imageEnabled } from "@/lib/ai/image";
 import { completeJson } from "@/lib/ai/provider";
 import { db } from "@/lib/db";
 import { put } from "@/lib/storage";
-import { baghdadDay } from "@/lib/ai/slots";
 import { monthKey } from "@/lib/billing/limits";
 import { generateAiImageAction } from "@/app/app/publish/ai-image-action";
 
@@ -53,7 +52,6 @@ beforeEach(async () => {
   vi.clearAllMocks();
   usage.clear();
   limits.images = 8;
-  limits.imagesPerDay = 5;
   ws.current = { id: "t1", role: "OWNER", kind: "MERCHANT" };
   vi.mocked(imageEnabled).mockReturnValue(true);
   png ??= await sharp({ create: { width: 64, height: 64, channels: 3, background: "#c33" } }).png().toBuffer();
@@ -141,13 +139,10 @@ describe("generateAiImageAction", () => {
     expect([meta.width, meta.height]).toEqual([1024, 1280]);
   });
 
-  it("answers a used-up day or month before it downloads any reference", async () => {
+  it("answers a used-up month before it downloads any reference", async () => {
     const fetched = vi.fn();
     vi.stubGlobal("fetch", fetched);
     const refUrls = ["https://abc.public.blob.vercel-storage.com/merchant/t1/ref1.png"];
-    usage.set(`t1|${baghdadDay()}|ai_image_day`, 5);
-    expect(await generateAiImageAction({ ...input, refUrls })).toMatchObject({ ok: false });
-    usage.clear();
     usage.set(`t1|${monthKey()}|ai_image`, 8);
     expect(await generateAiImageAction({ ...input, refUrls })).toMatchObject({ ok: false });
     expect(fetched).not.toHaveBeenCalled();
@@ -172,13 +167,11 @@ describe("generateAiImageAction", () => {
     expect(createImage).not.toHaveBeenCalled();
   });
 
-  it("makes at most the daily and the monthly number, and parallel requests cannot all pass", async () => {
-    limits.imagesPerDay = 1;
+  it("has no per-day count: the month's number is the limit, and parallel requests cannot all pass", async () => {
+    limits.images = 3;
     const results = await Promise.all(Array.from({ length: 6 }, () => generateAiImageAction(input)));
-    expect(results.filter((r) => r.ok)).toHaveLength(1);
-    expect(createImage).toHaveBeenCalledTimes(1);
-    limits.imagesPerDay = 5;
-    limits.images = 1;
+    expect(results.filter((r) => r.ok)).toHaveLength(3);
+    expect(createImage).toHaveBeenCalledTimes(3);
     const again = await generateAiImageAction(input);
     expect(again.ok).toBe(false);
   });

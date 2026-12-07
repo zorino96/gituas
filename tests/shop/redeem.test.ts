@@ -76,7 +76,7 @@ describe("the UNLIMITED plan", () => {
     const many = tenantLimits(["UNLIMITED", "UNLIMITED", "UNLIMITED"]);
     expect(many.aiUsd).toBe(one.aiUsd);
     expect(many.aiOpusUsd).toBe(one.aiOpusUsd);
-    expect(many.imagesPerDay).toBe(one.imagesPerDay);
+    expect(many.images).toBe(one.images);
     expect(one.videos.LITE).toBeGreaterThan(0);
     expect(one.videos.PRO).toBeGreaterThan(0);
     expect(one.aiOpusUsd).toBeGreaterThan(0);

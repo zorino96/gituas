@@ -199,7 +199,7 @@ export const publish: PublishProps = {
     { id: "sc1", runAt: new Date(now + 15 * 3_600_000).toISOString(), caption: "کۆلێکشنی نوێی هاوین 🔥", targets: ["FB", "IG"], status: "PENDING", lastError: null },
     { id: "sc2", runAt: new Date(now + 39 * 3_600_000).toISOString(), caption: "داشکاندنی کۆتایی هەفتە", targets: ["FB", "IG"], status: "PENDING", lastError: null },
   ],
-  ai: { storeId: "s1", paid: true, image: { on: true, configured: true, month: 6, day: 3 }, video: null, productStores: { pr1: "s1" } },
+  ai: { storeId: "s1", paid: true, image: { on: true, configured: true, month: 6 }, video: null, productStores: { pr1: "s1" } },
 };
 export const publishReady: PublishProps = {
   ...publish,

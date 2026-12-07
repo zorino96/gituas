@@ -87,9 +87,10 @@ describe("the knowledge sheet's video section", () => {
     expect(sheet).toMatch(/The Video section shows the plan in one line, and can switch the daily video off or remove the plan/);
   });
 
-  it("still says there are no videos of several minutes, and keeps the per-day limit text", () => {
+  it("still says there are no videos of several minutes, and promises no per-day count of videos", () => {
     expect(sheet).toMatch(/does not make long videos of several minutes or documentaries/);
-    expect(sheet).toMatch(/At most \d+ video a day for each paid shop/);
+    expect(sheet).toMatch(/There is no count of videos per day/);
+    expect(sheet).not.toMatch(/At most \d+ video a day/);
   });
 
   it("no longer says the voice is Kurdish only or that stories are not made", () => {

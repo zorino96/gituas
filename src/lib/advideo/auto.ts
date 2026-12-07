@@ -15,7 +15,7 @@ import { providersFor } from "@/lib/voice/tts";
 import { kindForGoal, storyConceptOf, storyFictionAsked, videoLangOf, voiceFor, type VideoKind, type VideoLang } from "./lang";
 import { parseVideoAutoPlan, type VideoAutoPlan } from "./plan";
 import { connectedVideoTargets } from "./targets";
-import { defaultTierFor, isVideoTier, refundVideo, videosToday, videosUsed, type VideoTier } from "./limits";
+import { defaultTierFor, isVideoTier, PAID_FAILS_PER_DAY, paidFailuresToday, refundVideo, videosUsed, type VideoTier } from "./limits";
 import { publishAdVideo } from "./publish";
 import { voiceWasPaid } from "./voice";
 
@@ -145,8 +145,8 @@ export async function runVideoAutomation(now = Date.now()): Promise<Record<strin
         bump("no_allowance");
         continue;
       }
-      // Checked before the day is claimed, so a full day or a spent AI allowance is not retried every minute.
-      if ((await videosToday(s.tenantId)) >= lim.videosPerDay) {
+      // Checked before the day is claimed, so a day fenced by a failed paid video or a spent AI allowance is not retried every minute.
+      if ((await paidFailuresToday(s.tenantId)) >= PAID_FAILS_PER_DAY) {
         bump("daily_full");
         continue;
       }

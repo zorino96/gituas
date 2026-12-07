@@ -112,7 +112,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
     }),
     connectedAccounts: connections,
     aiAllowance: allowance ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100) } : null,
-    aiVideos: videos ? { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left, madeToday: videos.today.used, perDay: videos.today.max } : undefined,
+    aiVideos: videos ? { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left, blockedUntilTomorrow: videos.today.used >= videos.today.max ? true : undefined } : undefined,
     aiPicturesLeft: images ?? undefined,
     messagesWaitingForOwnerThisWeek: waiting,
     automaticRules: rules ? { active: rules.filter((r) => r.status === "ACTIVE").reduce((n, r) => n + r._count._all, 0), paused: rules.filter((r) => r.status !== "ACTIVE").reduce((n, r) => n + r._count._all, 0) } : undefined,

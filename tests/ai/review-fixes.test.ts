@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { extractJson } from "@/lib/ai/kurdgg";
-import { DAILY_ANALYSES } from "@/lib/boost/cache";
+import { BOOST_NO_CAP, boostUncapped, DAILY_ANALYSES } from "@/lib/boost/caps";
 import { buildKnowledge } from "@/lib/assistant/knowledge";
 import { kurdishLetters, validateDraft } from "@/lib/news/draft";
 import { planUsesOpus, SHOP_LIMITS, STORE_PLANS, tenantLimits } from "@/lib/shop/plans";
@@ -72,8 +72,17 @@ describe("Opus switched off (AI_OPUS_ENABLED=0): no Opus promises", () => {
   });
 });
 
+describe("daily Boost analyses", () => {
+  it("only the Free plan has a number; a paid shop is limited by its AI allowance alone", () => {
+    expect(DAILY_ANALYSES.FREE).toBe(1);
+    for (const p of STORE_PLANS.filter((x) => x !== "FREE")) expect(boostUncapped(DAILY_ANALYSES[p])).toBe(true);
+    expect(boostUncapped(DAILY_ANALYSES.FREE)).toBe(false);
+    expect(boostUncapped(BOOST_NO_CAP - 5)).toBe(true);
+  });
+});
+
 describe("a test account's daily Boost analyses", () => {
-  it("are above every sold plan's", () => {
-    for (const p of STORE_PLANS) expect(DAILY_ANALYSES.UNLIMITED).toBeGreaterThan(DAILY_ANALYSES[p]);
+  it("are never below any sold plan's", () => {
+    for (const p of STORE_PLANS) expect(DAILY_ANALYSES.UNLIMITED).toBeGreaterThanOrEqual(DAILY_ANALYSES[p]);
   });
 });

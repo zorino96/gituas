@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { createImage, ImageError, imageEnabled, type ReferencePicture } from "@/lib/ai/image";
 import { reviewIdea, ReviewFailed } from "@/lib/ai/review-idea";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
-import { claimSlot, IMAGE_SLOTS, refundSlot, slotsUsed } from "@/lib/ai/slots";
+import { claimSlot, IMAGE_SLOTS, NO_DAY_CAP, refundSlot, slotsUsed } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { isOwnBlobUrl } from "@/lib/merchant/caption";
@@ -96,10 +96,9 @@ export async function generateAiImageAction(input: {
 
   const limits = await limitsOf(ws.id);
   if (limits.images <= 0) return { ok: false, error: e.paid };
-  // Before any picture is downloaded or decoded: a used-up day or month answers straight away.
+  // Before any picture is downloaded or decoded: a used-up month answers straight away (there is no per-day count).
   const used = await slotsUsed(ws.id, IMAGE_SLOTS);
   if (used.month >= limits.images) return { ok: false, error: e.limit };
-  if (used.day >= limits.imagesPerDay) return { ok: false, error: e.daily };
 
   const product = input.productId
     ? await db.product.findFirst({ where: { id: input.productId, store: { tenantId: ws.id }, active: true }, select: { name: true, description: true, photos: true, storeId: true } })
@@ -134,9 +133,9 @@ export async function generateAiImageAction(input: {
     }
   }
 
-  // A place in the day and the month, taken before the money is spent.
-  const slot = await claimSlot(ws.id, IMAGE_SLOTS, { month: limits.images, day: limits.imagesPerDay });
-  if (!slot.ok) return { ok: false, error: slot.error === "daily" ? e.daily : e.limit };
+  // A place in the month, taken before the money is spent.
+  const slot = await claimSlot(ws.id, IMAGE_SLOTS, { month: limits.images, day: NO_DAY_CAP });
+  if (!slot.ok) return { ok: false, error: e.limit };
   // On a paid AI plan the picture comes out of the AI credit (allowance first, then the top-up balance); other workspaces are not charged.
   const charge = await chargeRender(ws.id, "image").catch(() => ({ ok: true, charged: false }) as const);
   if (!charge.ok) {

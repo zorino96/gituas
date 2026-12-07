@@ -35,9 +35,9 @@ describe("tenantLimits with only store plans", () => {
   });
 
   it("keeps today's numbers", () => {
-    expect(tenantLimits(["MERCHANT"])).toEqual({ aiUsd: 1.25, aiOpusUsd: 0, videos: { LITE: 16, PRO: 0 }, videosPerDay: 1, images: 6, imagesPerDay: 5 });
-    expect(tenantLimits(["PRO", "FREE"])).toEqual({ aiUsd: 2, aiOpusUsd: 0, videos: { LITE: 24, PRO: 0 }, videosPerDay: 1, images: 12, imagesPerDay: 5 });
-    expect(tenantLimits(["MAX"])).toEqual({ aiUsd: 7.5, aiOpusUsd: 5, videos: { LITE: 0, PRO: 30 }, videosPerDay: 1, images: 30, imagesPerDay: 5 });
+    expect(tenantLimits(["MERCHANT"])).toEqual({ aiUsd: 1.25, aiOpusUsd: 0, videos: { LITE: 16, PRO: 0 }, images: 6 });
+    expect(tenantLimits(["PRO", "FREE"])).toEqual({ aiUsd: 2, aiOpusUsd: 0, videos: { LITE: 24, PRO: 0 }, images: 12 });
+    expect(tenantLimits(["MAX"])).toEqual({ aiUsd: 7.5, aiOpusUsd: 5, videos: { LITE: 0, PRO: 30 }, images: 30 });
     expect(tenantLimits(["FREE"]).aiUsd).toBe(0.08);
     expect(tenantLimits([]).aiUsd).toBe(0);
     expect(tenantLimits(["UNLIMITED"]).aiUsd).toBe(100);

@@ -99,7 +99,6 @@ export interface Words {
   waitingForYou: string;
   repliesToday: string;
   videosLeft: string;
-  videosToday: string;
   picturesLeft: string;
   planUsageTitle: string;
   upgradeCta: string;
@@ -191,8 +190,7 @@ const ckb: Words = {
   waitingForYou: "نامەی چاوەڕێی تۆ (٧ ڕۆژ)",
   repliesToday: "وەڵامی ئەمڕۆ",
   videosLeft: "ڤیدیۆی ماوە ئەم مانگە",
-  videosToday: "ڤیدیۆی ئەمڕۆ",
-  picturesLeft: "وێنەی AI ی ماوە (مانگ / ئەمڕۆ)",
+  picturesLeft: "وێنەی AI ی ماوە (ئەم مانگە)",
   planUsageTitle: "بەکارهێنانی پلان",
   upgradeCta: "پلان بەرز بکەرەوە یان باڵانس زیاد بکە",
   accountsTitle: "هەژمارە پەیوەستکراوەکان",
@@ -283,8 +281,7 @@ const ar: Words = {
   waitingForYou: "رسائل بانتظارك (7 أيام)",
   repliesToday: "ردود اليوم",
   videosLeft: "فيديوهات متبقية هذا الشهر",
-  videosToday: "فيديوهات اليوم",
-  picturesLeft: "صور الذكاء الاصطناعي المتبقية (الشهر / اليوم)",
+  picturesLeft: "صور الذكاء الاصطناعي المتبقية (هذا الشهر)",
   planUsageTitle: "استخدام الباقة",
   upgradeCta: "ترقية الباقة أو شحن الرصيد",
   accountsTitle: "الحسابات المربوطة",
@@ -375,8 +372,7 @@ const en: Words = {
   waitingForYou: "Messages waiting for you (7 days)",
   repliesToday: "Replies today",
   videosLeft: "Videos left this month",
-  videosToday: "Videos today",
-  picturesLeft: "AI pictures left (month / today)",
+  picturesLeft: "AI pictures left (this month)",
   planUsageTitle: "Plan usage",
   upgradeCta: "Upgrade or top up",
   accountsTitle: "Connected accounts",

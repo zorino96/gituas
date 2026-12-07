@@ -105,7 +105,7 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
         storeId: store.id,
         productStores: Object.fromEntries(products.map((p) => [p.id, p.storeId])),
         paid: lim.images > 0 || lim.videos.LITE + lim.videos.PRO > 0,
-        image: lim.images > 0 ? { on: imageEnabled(), configured: imageEnabled(), month: imgLeft.month, day: imgLeft.day } : null,
+        image: lim.images > 0 ? { on: imageEnabled(), configured: imageEnabled(), month: imgLeft.month } : null,
         video:
           adVideoEnabled() && lim.videos.LITE + lim.videos.PRO > 0
             ? {

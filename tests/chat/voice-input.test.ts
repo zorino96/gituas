@@ -38,6 +38,19 @@ describe("voiceToText", () => {
     const d2 = deps({ tier: vi.fn(async () => null) });
     expect(await voiceToText(who, audio, "audio/webm", 5, d2)).toEqual({ ok: false, code: "allowance" });
   });
+  it("keeps the daily fence for a shop too (a reading that hears nothing is billed by every engine and not charged), and stops at a used-up allowance", async () => {
+    const d = deps({ take: vi.fn(async () => 0) });
+    expect(await voiceToText({ ...who, kind: "shop" }, audio, "audio/webm", 5, d)).toEqual({ ok: false, code: "limit" });
+    expect(d.transcribe).not.toHaveBeenCalled();
+    const spent = deps({ tier: vi.fn(async () => null) });
+    expect(await voiceToText({ ...who, kind: "shop" }, audio, "audio/webm", 5, spent)).toEqual({ ok: false, code: "allowance" });
+    expect(spent.transcribe).not.toHaveBeenCalled();
+  });
+  it("keeps the daily fence for a news desk", async () => {
+    const d = deps({ take: vi.fn(async () => 0) });
+    expect(await voiceToText({ ...who, kind: "news" }, audio, "audio/webm", 5, d)).toEqual({ ok: false, code: "limit" });
+    expect(d.transcribe).not.toHaveBeenCalled();
+  });
   it("empty transcript is 'empty', engine failure is 'failed' and not metered", async () => {
     expect(await voiceToText(who, audio, "audio/webm", 5, deps({ transcribe: vi.fn(async () => ({ text: "  ", engine: "pawan-asr" as const, model: "m", ms: 1 })) }))).toEqual({ ok: false, code: "empty" });
     const d = deps({ transcribe: vi.fn(async () => null) });

@@ -29,10 +29,10 @@ export interface ShopLimits {
   imagesPerMonth: number;
 }
 
-/** However many a plan allows in a month, no workspace makes more videos than this in one day (Baghdad time) per paid store. */
-export const VIDEOS_PER_DAY = 1;
-/** The same for AI pictures. */
-export const IMAGES_PER_DAY = 5;
+// Owner decision 2026-12-07: AI videos and AI pictures have no per-day count. The monthly numbers below (videosPerMonth,
+// imagesPerMonth) are the plan, priced at their full use in src/lib/billing/economics.ts, so a heavy user simply runs out of the
+// plan's month and renews; on a paid AI plan every render is also paid out of the AI credit (src/lib/ai/render-spend.ts).
+// (A video that fails AFTER its voice was paid is fenced separately: src/lib/advideo/limits.ts PAID_FAILS_PER_DAY.)
 
 /**
  * The limits are set from what each plan pays (src/lib/billing/prices.ts) so that a store using every
@@ -44,15 +44,11 @@ export const SHOP_LIMITS: Record<StorePlan, ShopLimits> = {
   FREE: { posts: 3, repliesPerDay: 100, aiVaryPerMonth: 10, smartPerMonth: 10, voiceNotesPerDay: 0, aiUsd: 0.08, aiOpusUsd: 0, videosPerMonth: 0, imagesPerMonth: 0 },
   MERCHANT: { posts: 25, repliesPerDay: 1000, aiVaryPerMonth: 150, smartPerMonth: 400, voiceNotesPerDay: 4, aiUsd: 1.25, aiOpusUsd: 0, videosPerMonth: 16, imagesPerMonth: 6 },
   PRO: { posts: null, repliesPerDay: 5000, aiVaryPerMonth: 300, smartPerMonth: 800, voiceNotesPerDay: 8, aiUsd: 2, aiOpusUsd: 0, videosPerMonth: 24, imagesPerMonth: 12 },
-  MAX: { posts: null, repliesPerDay: 5000, aiVaryPerMonth: 1000, smartPerMonth: 1500, voiceNotesPerDay: 12, aiUsd: 7.5, aiOpusUsd: 5, videosPerMonth: VIDEOS_PER_DAY * 30, imagesPerMonth: 30 },
+  MAX: { posts: null, repliesPerDay: 5000, aiVaryPerMonth: 1000, smartPerMonth: 1500, voiceNotesPerDay: 12, aiUsd: 7.5, aiOpusUsd: 5, videosPerMonth: 30, imagesPerMonth: 30 },
   // Test accounts: no limit anyone would meet while testing. The AI figures are a safety ceiling against a runaway loop, not a plan:
   // $100 a month in all, $60 of it on Opus, per workspace.
   UNLIMITED: { posts: null, repliesPerDay: 100_000, aiVaryPerMonth: 100_000, smartPerMonth: 100_000, voiceNotesPerDay: 2_000, aiUsd: 100, aiOpusUsd: 60, videosPerMonth: 3_000, imagesPerMonth: 3_000 },
 };
-
-/** Videos and AI pictures a day for a store of this plan (the same two numbers for every sold plan). */
-export const videosPerDayOf = (plan: StorePlan): number => (plan === "UNLIMITED" ? 500 : VIDEOS_PER_DAY);
-export const imagesPerDayOf = (plan: StorePlan, monthly: number): number => (plan === "UNLIMITED" ? 500 : monthly > 0 ? IMAGES_PER_DAY : 0);
 
 export function isStorePlan(v: unknown): v is StorePlan {
   return typeof v === "string" && Object.hasOwn(SHOP_LIMITS, v);
@@ -158,11 +154,8 @@ export interface TenantLimits {
   aiOpusUsd: number;
   /** Haiku videos a month and Opus videos a month. */
   videos: { LITE: number; PRO: number };
-  /** Videos a day, of both kinds. */
-  videosPerDay: number;
-  /** AI pictures a month and a day. */
+  /** AI pictures a month. */
   images: number;
-  imagesPerDay: number;
 }
 
 /**
@@ -176,7 +169,7 @@ export function tenantLimits(plans: readonly StorePlan[], aiPlan: AiPlan | null 
   const paid = plans.filter((p) => p !== "FREE");
   // A workspace with no shop has nothing to spend the free allowance on.
   const counted: StorePlan[] = paid.length ? paid : plans.length ? ["FREE"] : [];
-  const out: TenantLimits = { aiUsd: 0, aiOpusUsd: 0, videos: { LITE: 0, PRO: 0 }, videosPerDay: 0, images: 0, imagesPerDay: 0 };
+  const out: TenantLimits = { aiUsd: 0, aiOpusUsd: 0, videos: { LITE: 0, PRO: 0 }, images: 0 };
   let testSeen = false;
   for (const p of counted) {
     // A test workspace counts once however many shops it has, so the AI ceiling is per workspace, not per shop.
@@ -190,9 +183,7 @@ export function tenantLimits(plans: readonly StorePlan[], aiPlan: AiPlan | null 
     // Both kinds of video are open to a test account (while Opus is switched off there is only the one kind).
     if (p === "UNLIMITED" && planUsesOpus(p)) out.videos.LITE += l.videosPerMonth;
     out.videos[planUsesOpus(p) ? "PRO" : "LITE"] += l.videosPerMonth;
-    out.videosPerDay += videosPerDayOf(p);
     out.images += l.imagesPerMonth;
-    out.imagesPerDay += imagesPerDayOf(p, l.imagesPerMonth);
   }
   if (aiPlan) {
     // The AI plan's credit is added on top of the store plans (null = Free: nothing monthly).
@@ -204,9 +195,7 @@ export function tenantLimits(plans: readonly StorePlan[], aiPlan: AiPlan | null 
       if (tier.videosPerMonth > out.videos.LITE + out.videos.PRO) {
         out.videos = aiPlanOpusUsd(aiPlan) > 0 ? { LITE: 0, PRO: tier.videosPerMonth } : { LITE: tier.videosPerMonth, PRO: 0 };
       }
-      if (tier.videosPerMonth > 0) out.videosPerDay = Math.max(out.videosPerDay, VIDEOS_PER_DAY);
       if (tier.imagesPerMonth > out.images) out.images = tier.imagesPerMonth;
-      if (tier.imagesPerMonth > 0) out.imagesPerDay = Math.max(out.imagesPerDay, IMAGES_PER_DAY);
     }
   }
   return out;

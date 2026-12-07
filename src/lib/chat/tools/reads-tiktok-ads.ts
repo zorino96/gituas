@@ -11,6 +11,7 @@ import { z } from "zod";
 import { briefRows } from "@/lib/ads/tiktok-view";
 import { TIKTOK_ADS_MANAGER_URL, tiktokAdsCreateAllowed } from "@/lib/ads/tiktok-config";
 import { loadTikTokBoost, runTikTokBrief, type BriefError } from "@/lib/ads/tiktok-boost";
+import { boostUncapped } from "@/lib/boost/caps";
 import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { isSoon, soonEntry } from "@/lib/platform/coming-soon";
 import { defineRead, ToolRefusal, type ViewBlock } from "../types";
@@ -58,7 +59,8 @@ export const get_tiktok_boost_brief = defineRead({
         data: {
           posts: s.posts.map((p) => ({ id: p.id, published: p.at, account: p.account })),
           saved_plans: Object.keys(s.saved).length,
-          analyses_left_today: s.left,
+          // Only the Free plan has a daily number of analyses; a paid shop is limited by its AI allowance alone.
+          analyses_left_today: boostUncapped(s.left) ? undefined : s.left,
           note: "TikTok returns an id, not a link, for a post made through Gituas: ask the person what the video is about (the `about` argument). Nothing is created at TikTok.",
         },
         view,
@@ -77,7 +79,7 @@ export const get_tiktok_boost_brief = defineRead({
     return {
       data: {
         saved_plan: r.cached,
-        analyses_left_today: r.left,
+        analyses_left_today: boostUncapped(r.left) ? undefined : r.left,
         goal: b.objective,
         places: b.locations,
         ages: b.ageBands,
