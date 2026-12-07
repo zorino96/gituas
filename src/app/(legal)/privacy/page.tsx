@@ -289,7 +289,7 @@ export default function PrivacyPage() {
           on WhatsApp, Messenger or Instagram, or when you speak into the microphone of the chat, the
           audio is sent to Google (the Gemini model), through OpenRouter (openrouter.ai), to turn it
           into text, so the shop, its assistant and the chat can read it. If that service cannot
-          answer, or if we switch back to it, the audio is sent to Pawan.Krd (speech recognition)
+          answer, or if we switch back to the earlier service, the audio is sent to Pawan.Krd (speech recognition)
           instead. Gituas keeps only the text, not the audio; the text of a buyer&rsquo;s voice
           message is stored with that conversation, and the text from your microphone goes into the
           chat box for you to read and send. Those services handle the audio under their own terms,

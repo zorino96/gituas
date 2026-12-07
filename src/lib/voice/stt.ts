@@ -74,7 +74,7 @@ const PROMPT =
  * ~2.7 s; Gemini 3.8 Flash (kurd.gg) also 98 % but ~6 s with a timeout; Gemini 2.5 Flash 83 % in
  * ~1.6 s. This is the OLD order, now the fallback: since 2026-12-07 sttOrder() puts Gemini 3.8 Flash in front of it
  * (owner's choice, every language understood); STT_PROVIDER=old brings back Pawan alone. The privacy page's voice
- * item names Pawan only and needs the Gemini/OpenRouter mention.
+ * item names Gemini through OpenRouter, with Pawan.Krd as the fallback.
  */
 export const DEFAULT_ORDER: SttEngine[] = ["pawan-asr"];
 
