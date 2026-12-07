@@ -26,7 +26,7 @@
      "Gituas turns the voice note into text with speech recognition, then answers it the way it answers a typed message. It reads voice notes sent to the shop on Instagram and Messenger.",
      "The audio is sent to a speech-recognition service, and only the text is kept (see the privacy policy). Gituas reads each message to answer it, and messages are processed by the AI providers named there.",
      "The answer follows the same rules as every other reply. The owner writes how Gituas should talk. Before a reply is sent, every number in it is checked against the shop's own product data and the owner's instructions. A reply with any other number is dropped and handed to the owner. If the product data holds a wrong price, the reply repeats it.",
-     "Typed direct messages (DMs) are answered the same way, in Sorani Kurdish and Arabic. WhatsApp is different: Gituas does not currently reply automatically there, and WhatsApp works as an order link with the shop's number and a ready order message."
+     "Typed direct messages (DMs) are answered the same way, in Sorani Kurdish and Arabic. Typed messages on a connected WhatsApp Business number are answered automatically too, within WhatsApp's 24-hour rule. WhatsApp also stays an order link with the shop's number and a ready order message."
     ]
    },
    {
@@ -102,7 +102,7 @@
     "bullets": [
      "The shop's Facebook Page or Instagram account must be connected.",
      "Meta's rules apply, including the 24-hour messaging window for direct messages.",
-     "Gituas does not currently reply automatically on WhatsApp.",
+     "On WhatsApp, typed messages are answered automatically on a connected WhatsApp Business number, within WhatsApp's 24-hour rule.",
      "Speech recognition may mishear, and unclear voice notes are flagged.",
      "Complaints, haggling, abuse and unclear messages go to the owner."
     ]
@@ -175,7 +175,7 @@
      "گیتواس بە ناسینەوەی دەنگ نامەی دەنگی دەکات بە دەق، پاشان وەک نامەیەکی نووسراو وەڵامی دەداتەوە. ئەو نامە دەنگییانە دەخوێنێتەوە کە لە ئینستاگرام و مەسێنجەر بۆ دوکانەکە دەنێردرێن.",
      "دەنگەکە بۆ خزمەتگوزارییەکی ناسینەوەی دەنگ دەنێردرێت و تەنها دەقەکە دەپارێزرێت (سیاسەتی تایبەتمەندی ببینە). گیتواس هەر نامەیەک دەخوێنێتەوە تا وەڵامی بداتەوە، و نامەکان لەلایەن ئەو دابینکەرانەی AI پرۆسێس دەکرێن کە لە سیاسەتی تایبەتمەندیدا ناویان هاتووە.",
      "هەمان یاساکانی هەموو وەڵامەکانی تر بۆ ئەم وەڵامەش جێبەجێ دەبن. خاوەنی دوکان خۆی دەنووسێت گیتواس چۆن قسە بکات. پێش ناردنی هەر وەڵامێک، هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاری کاڵای خودی دوکانەکە و ڕێنماییەکانی خاوەنەکەدا دەپشکنرێت؛ ئەگەر ژمارەیەکی دیکەی تێدابێت، وەڵامەکە دەسڕدرێتەوە و دەدرێتە دەست خاوەنەکە. ئەگەر نرخێکی هەڵە لە زانیاری کاڵاکەدا هەبێت، وەڵامەکە دووبارەی دەکاتەوە.",
-     "نامە تایبەتە نووسراوەکان (DM) بە هەمان شێوە وەڵام دەدرێنەوە، بە کوردیی سۆرانی و عەرەبی. واتساپ جیاوازە: گیتواس لە ئێستادا خۆکارانە لەوێ وەڵام ناداتەوە، و واتساپ وەک بەستەرێکی داواکاری کار دەکات کە ژمارەی دوکانەکە و نامەیەکی ئامادەی داواکاری تێدایە."
+     "نامە تایبەتە نووسراوەکان (DM) بە هەمان شێوە وەڵام دەدرێنەوە، بە کوردیی سۆرانی و عەرەبی. نامە نووسراوەکان لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش بە شێوەی خۆکار وەڵام دەدرێنەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. واتساپ هەروەها وەک بەستەرێکی داواکاری دەمێنێتەوە کە ژمارەی دوکانەکە و نامەیەکی ئامادەی داواکاری تێدایە."
     ]
    },
    {
@@ -251,7 +251,7 @@
     "bullets": [
      "پەڕەی فەیسبووک یان ئەکاونتی ئینستاگرامی دوکانەکە دەبێت بەستراو بێت.",
      "یاساکانی میتا جێبەجێ دەبن، لەوانە پەنجەرەی ٢٤ کاتژمێری نامەناردن بۆ نامە تایبەتەکان.",
-     "گیتواس لە ئێستادا خۆکارانە لە واتساپ وەڵام ناداتەوە.",
+     "لە واتساپ نامە نووسراوەکان لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس بە شێوەی خۆکار وەڵام دەدرێنەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا.",
      "ناسینەوەی دەنگ ڕەنگە هەڵە ببیستێت، و نامە دەنگییە نادیارەکان نیشانە دەکرێن.",
      "سکاڵا، چەنەبازی، جنێودان و نامە نادیارەکان بۆ خاوەنی دوکان دەچن."
     ]
@@ -324,7 +324,7 @@
      "يحوّل Gituas الرسالة الصوتية إلى نص بالتعرّف على الكلام، ثم يردّ عليها كما يردّ على الرسالة المكتوبة. ويقرأ الرسائل الصوتية المرسلة إلى المتجر على إنستغرام وماسنجر.",
      "يُرسَل الصوت إلى خدمة للتعرّف على الكلام ولا يُحتفظ إلا بالنص (راجع سياسة الخصوصية). ويقرأ Gituas كل رسالة ليردّ عليها، وتُعالَج الرسائل لدى مزوّدي الذكاء الاصطناعي المذكورين فيها.",
      "يتبع الردّ القواعد نفسها المتّبعة في كل ردّ آخر. يكتب صاحب المتجر كيف يجب أن يتحدث Gituas. وقبل إرسال أي ردّ يُفحص كل رقم فيه مقابل بيانات منتجات المتجر نفسه وتعليمات صاحبه؛ وإذا ورد رقم آخر يُسقَط الردّ ويُحوَّل إلى صاحب المتجر. وإذا كان في بيانات المنتج سعر خاطئ فسيكرره الردّ.",
-     "تُجاب الرسائل الخاصة المكتوبة بالطريقة نفسها، بالكردية السورانية والعربية. أما واتساب (WhatsApp) فالأمر مختلف: لا يردّ Gituas تلقائياً عليه حالياً، ويعمل واتساب كرابط طلب يحمل رقم المتجر ورسالة طلب جاهزة."
+     "تُجاب الرسائل الخاصة المكتوبة بالطريقة نفسها، بالكردية السورانية والعربية. وتُجاب الرسائل المكتوبة أيضاً تلقائياً على رقم واتساب للأعمال المربوط (WhatsApp)، ضمن قاعدة الـ٢٤ ساعة في واتساب. ويبقى واتساب كذلك رابط طلب يحمل رقم المتجر ورسالة طلب جاهزة."
     ]
    },
    {
@@ -400,7 +400,7 @@
     "bullets": [
      "يجب ربط صفحة فيسبوك أو حساب إنستغرام الخاص بالمتجر.",
      "تسري قواعد Meta، ومنها نافذة المراسلة البالغة ٢٤ ساعة للرسائل الخاصة.",
-     "لا يردّ Gituas تلقائياً على واتساب حالياً.",
+     "على واتساب تُجاب الرسائل المكتوبة تلقائياً على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب.",
      "قد يخطئ التعرّف على الكلام في السماع، وتُعلَّم الرسائل الصوتية غير الواضحة.",
      "الشكاوى والمساومة والإساءة والرسائل غير الواضحة تذهب إلى صاحب المتجر."
     ]

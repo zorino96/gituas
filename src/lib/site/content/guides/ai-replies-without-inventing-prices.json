@@ -44,7 +44,7 @@
     "paragraphs": [
      "Two things are counted separately. Automatic replies are the answers Gituas sends by itself from the shop's product data, templates and rules, and they have a daily cap. AI-written replies are the ones the AI composes in the owner's own words, and they are paid from the AI credit. Neither is a promised amount. The figures are listed below.",
      "The AI features in one Gituas account (workspace) share one monthly AI allowance. When it is used up, the AI features pause until next month, while fixed replies and rules keep answering.",
-     "Meta's own rules apply in addition to the plan, including the 24-hour messaging window for DMs. Automatic replies need the shop's Facebook Page or Instagram account to be connected. Gituas does not currently reply automatically on WhatsApp, where the shop's number works as an order link."
+     "Meta's own rules apply in addition to the plan, including the 24-hour messaging window for DMs. Automatic replies need the shop's Facebook Page, Instagram account or WhatsApp Business number to be connected. On WhatsApp, Gituas answers within WhatsApp's 24-hour rule, and the shop's number also stays an order link."
     ],
     "bullets": [
      "Automatic replies: fixed answers from your data, templates and rules. Free covers the newest 3 posts, up to 100 a day; they use no AI credit.",
@@ -105,7 +105,7 @@
    },
    {
     "q": "Does Gituas answer automatically on WhatsApp?",
-    "a": "No, not currently. On WhatsApp the shop's number is an order link. Automatic replies work on Facebook and Instagram."
+    "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. The shop's number also stays an order link. Automatic replies work on Facebook, Instagram and WhatsApp."
    },
    {
     "q": "Does it replace the owner?",
@@ -161,7 +161,7 @@
     "paragraphs": [
      "دوو شت بە جیا هەژمار دەکرێن. وەڵامی خۆکار ئەو وەڵامانەن کە گیتواس خۆی لە زانیاری بەرهەمەکان، قاڵب و یاساکانی دوکانەکەوە دەینێرێت، و سنوورێکی ڕۆژانەیان هەیە. وەڵامی بە AI نووسراو ئەوانەن کە AI بە وشەکانی خودی خاوەنەکە دایاندەڕێژێت، و لە باڵانسی AI دەدرێن. هیچیان بڕی بەڵێندراو نین. ژمارەکان لە خوارەوەن.",
      "تایبەتمەندییەکانی AI لە یەک ئەکاونتی گیتواس (workspace) هاوبەشی یەک بڕی مانگانەی AI دەکەن. کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو ڕادەوەستن، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.",
-     "سەرەڕای پلانەکە، یاساکانی خودی میتا جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێری نامەناردن بۆ نامە تایبەتەکان. وەڵامی خۆکار پێویستی بە بەستنەوەی پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی دوکانەکەیە. گیتواس ئێستا وەڵامی خۆکار لە واتساپ نادات، کە لەوێ ژمارەی دوکانەکە وەک لینکی داواکاری کار دەکات."
+     "سەرەڕای پلانەکە، یاساکانی خودی میتا جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێری نامەناردن بۆ نامە تایبەتەکان. وەڵامی خۆکار پێویستی بە بەستنەوەی پەیجی فەیسبووک، ئەکاونتی ئینستاگرام یان ژمارەی واتساپ بیزنسی دوکانەکەیە. لە واتساپ گیتواس لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا وەڵام دەداتەوە، و ژمارەی دوکانەکە هەروەها وەک لینکی داواکاری دەمێنێتەوە."
     ],
     "bullets": [
      "وەڵامی خۆکار: وەڵامی جێگیر لە زانیاری، قاڵب و یاساکانتەوە. بەخۆڕایی نوێترین ٣ پۆست و تا ١٠٠ لە ڕۆژێکدا؛ باڵانسی AI بەکار ناهێنن.",
@@ -222,7 +222,7 @@
    },
    {
     "q": "ئایا گیتواس لە واتساپ خۆکارانە وەڵام دەداتەوە؟",
-    "a": "نەخێر، ئێستا نا. لە واتساپ ژمارەی دوکانەکە لینکی داواکارییە. وەڵامی خۆکار لە فەیسبووک و ئینستاگرام کار دەکات."
+    "a": "بەڵێ، لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. ژمارەی دوکانەکە هەروەها وەک لینکی داواکاری دەمێنێتەوە. وەڵامی خۆکار لە فەیسبووک، ئینستاگرام و واتساپ کار دەکات."
    },
    {
     "q": "ئایا شوێنی خاوەنەکە دەگرێتەوە؟",
@@ -278,7 +278,7 @@
     "paragraphs": [
      "يُحسب أمران منفصلان. الردود التلقائية هي الإجابات التي يرسلها Gituas بنفسه من بيانات منتجات المتجر وقوالبه وقواعده، ولها حدّ يومي. أما الردود المكتوبة بالذكاء الاصطناعي فهي التي يصوغها الذكاء الاصطناعي بكلمات صاحب المتجر نفسه، وتُدفع من رصيد الذكاء الاصطناعي. وليس أي منهما كمية مضمونة. الأرقام مذكورة أدناه.",
      "تشترك ميزات الذكاء الاصطناعي في حساب Gituas الواحد (مساحة العمل) في حصة شهرية واحدة للذكاء الاصطناعي. وعند استنفادها تتوقف ميزات الذكاء الاصطناعي مؤقتاً حتى الشهر التالي، بينما تستمر الردود الثابتة والقواعد في الإجابة.",
-     "وتسري قواعد Meta إضافة إلى الخطة، ومنها نافذة المراسلة البالغة ٢٤ ساعة للرسائل الخاصة. وتحتاج الردود التلقائية إلى ربط صفحة فيسبوك أو حساب إنستغرام الخاص بالمتجر. ولا يرد Gituas حالياً تلقائياً على واتساب، حيث يعمل رقم المتجر كرابط طلب."
+     "وتسري قواعد Meta إضافة إلى الخطة، ومنها نافذة المراسلة البالغة ٢٤ ساعة للرسائل الخاصة. وتحتاج الردود التلقائية إلى ربط صفحة فيسبوك أو حساب إنستغرام أو رقم واتساب للأعمال الخاص بالمتجر. وعلى واتساب يرد Gituas ضمن قاعدة الـ٢٤ ساعة في واتساب، ويبقى رقم المتجر أيضاً رابط طلب."
     ],
     "bullets": [
      "الردود التلقائية: إجابات ثابتة من بياناتك وقوالبك وقواعدك. تغطي المجانية أحدث ٣ منشورات وحتى ١٠٠ في اليوم؛ ولا تستهلك رصيد الذكاء الاصطناعي.",
@@ -339,7 +339,7 @@
    },
    {
     "q": "هل يرد Gituas تلقائياً على واتساب؟",
-    "a": "لا، ليس حالياً. على واتساب يكون رقم المتجر رابط طلب. أما الردود التلقائية فتعمل على فيسبوك وإنستغرام."
+    "a": "نعم، على رقم واتساب للأعمال مربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب. ويبقى رقم المتجر أيضاً رابط طلب. وتعمل الردود التلقائية على فيسبوك وإنستغرام وواتساب."
    },
    {
     "q": "هل يحلّ محلّ صاحب المتجر؟",
