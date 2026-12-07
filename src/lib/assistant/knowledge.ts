@@ -5,7 +5,9 @@
 // assistant is told to state nothing that is not here or in the account's own data.
 
 import { DAILY_ANALYSES } from "@/lib/boost/cache";
+import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { OPTIONAL_SHARE } from "@/lib/ai/meter";
+import { opusAvailable, tierOfModel } from "@/lib/ai/models";
 import { AI_USD, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor } from "@/lib/billing/units";
@@ -36,6 +38,20 @@ const units = (credit: number) => {
 
 const AI_LABEL = { FREE: "Free", BASIC: "Basic", PRO: "Pro", MAX: "Max" } as const;
 
+/** The chat's model picker, read from MODEL_CATALOG: which paid plan opens which models, and how a reply is charged. */
+export function modelPickerFacts(): string {
+  const open = MODEL_CATALOG.filter((m) => m.supportsTools && !(tierOfModel(m.id) === "opus" && !opusAvailable()));
+  const names = (min: "FREE" | "BASIC" | "PRO" | "MAX") => open.filter((m) => m.minPlan === min).map((m) => m.label).join(", ");
+  const steps = [
+    ["any workspace with credit left or a paid plan (a Free trial too)", "FREE"],
+    ["Basic adds", "BASIC"],
+    ["Pro adds", "PRO"],
+    ["Max adds", "MAX"],
+  ] as const;
+  const groups = steps.map(([who, min]) => (names(min) ? `${who}: ${names(min)}` : "")).filter(Boolean).join("; ");
+  return `- Model picker in the chat: Claude Haiku is the standard model. The owner may pick another model for a chat; ${groups}. A model the plan does not open is shown with the plan that opens it. Each reply is charged at its real cost against the monthly allowance first, then the top-up credit.`;
+}
+
 /** One line per AI plan (what a new account can buy): price per workspace per month, accounts, MCP; then the top-up packs and MCP. */
 export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pictures: true }): string {
   const lines = AI_PLANS.filter((plan) => plan !== "MAX" || f.max).map((plan) => {
@@ -52,7 +68,8 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
     return `- ${AI_LABEL[plan]}: ${parts.filter(Boolean).join("; ")}.`;
   });
   const packs = Object.values(TOPUP_USD).map(usd).join(", ");
-  lines.push(`- Top-up credit: packs of ${packs} of AI, bought any time, never expire, spent only after the monthly allowance and charged at the AI cost plus ${Math.round(TOPUP_MARGIN * 100)} percent; it keeps the fast AI model going when the allowance is used up.`);
+  lines.push(`- Top-up credit: packs of ${packs} of AI, bought any time, never expire, spent only after the monthly allowance and charged at the AI cost plus ${Math.round(TOPUP_MARGIN * 100)} percent; it keeps the AI going when the allowance is used up.`);
+  lines.push(modelPickerFacts());
   lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month on its own, no cap on write actions (Pro and Max include it).`);
   return lines.join("\n");
 }
@@ -73,7 +90,7 @@ export function planFacts(f: KnowledgeFeatures = { max: true, video: true, pictu
       ];
       if (f.video) parts.push(l.videosPerMonth > 0 ? `up to ${l.videosPerMonth} AI video ads a month (${VIDEOS_PER_DAY} a day at most)` : "no AI video ads");
       if (f.pictures) parts.push(l.imagesPerMonth > 0 ? `${l.imagesPerMonth} AI pictures a month (at most ${IMAGES_PER_DAY} a day)` : "no AI pictures");
-      parts.push(plan === "MAX" ? "the strongest AI model (Claude Opus) for replies, post analysis and video scripts" : "the fast AI model");
+      parts.push(plan === "MAX" ? "the strongest AI model (Claude Opus) for replies, post analysis and video scripts" : "the standard AI model (Claude Haiku)");
       return `- ${LABEL[plan]}: ${parts.join("; ")}.`;
     })
     .join("\n");
@@ -111,7 +128,7 @@ export function product(f: KnowledgeFeatures): string {
 
 Where things are (the names are in "ui_names"):
 - Today: the day at a glance.${coachSentence()}
-- Assistant (chat): the owner talks to it in plain words and it does the work with its tools. It can look at the orders, comments, messages, products, scheduled posts, videos, insights, settings and the plan, and it can make an AI picture or video, post now, schedule or cancel a post (Facebook and Instagram), reply to a comment or a message, hide a comment, change an order's status, switch automatic replies, automatic posts and the daily video on or off, change the shop's own switches and texts (likes, hiding spam, how many days a post keeps replying, the default private message, delivery fee and time, the note for the AI), add, hide or edit a product, and save the shop's WhatsApp number. A change is shown on a card with the exact values and runs only after the owner presses Confirm, unless the owner switched on automatic changes in Settings (Chat); even then a message to a person, a standing automatic setting or anything after reading customers' words always waits for Confirm. It cannot change plans, payments, passwords, tokens, connected accounts or delete data. Conversations are kept in the chat's side list, where the owner can search, rename, pin and delete them. The top of the app has a switch between the classic screens and the chat.
+- Assistant (chat): the owner talks to it in plain words and it does the work with its tools. It can look at the orders, comments, messages, products, scheduled posts, videos, insights, settings and the plan, and it can make an AI picture or video, post now, schedule or cancel a post (Facebook and Instagram), reply to a comment or a message, hide a comment, change an order's status, switch automatic replies, automatic posts and the daily video on or off, change the shop's own switches and texts (likes, hiding spam, how many days a post keeps replying, the default private message, delivery fee and time, the note for the AI), add, hide or edit a product, and save the shop's WhatsApp number. A change is shown on a card with the exact values and runs only after the owner presses Confirm, unless the owner switched on automatic changes in Settings (Chat); even then a message to a person, a standing automatic setting or anything after reading customers' words always waits for Confirm. Besides the YouTube, TikTok and WhatsApp tools (post a video or a picture, set a YouTube thumbnail, read a video's statistics, send a WhatsApp message, template, document or voice note, edit the WhatsApp profile), it can edit and delete: a Facebook post, a comment, an Instagram comment, a WhatsApp template and an automatic rule; these always wait for the owner's Confirm, even with automatic changes on. It cannot change plans, payments, passwords, tokens or connected accounts, or delete anything else. Conversations are kept in the chat's side list, where the owner can search, rename, pin and delete them. The top of the app has a switch between the classic screens and the chat.
 - Comments and Messages: what buyers wrote. Whatever Gituas could not settle by itself waits there under "needs you", with the reason.
 - Orders: orders from comments and messages (the automatic reply asks the buyer for name, phone, city and address in the chat), or recorded by hand.
 - WhatsApp: connects the shop's WhatsApp Business number so buyers can write there.

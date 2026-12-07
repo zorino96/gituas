@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { AI_USD, MCP_USD, SHOP_USD, TOPUP_USD } from "@/lib/billing/prices";
 import { aiPlanFacts, buildKnowledge, planFacts } from "@/lib/assistant/knowledge";
 import { AI_PLAN_LIMITS, IMAGES_PER_DAY, SHOP_LIMITS, STORE_PLANS, VIDEOS_PER_DAY } from "@/lib/shop/plans";
@@ -48,6 +49,17 @@ describe("the knowledge sheet", () => {
     for (const usd of Object.values(TOPUP_USD)) expect(f).toContain(`${usd} US dollars`);
     expect(k).toContain("Older per-shop plans (not sold to new accounts");
     expect(k).toContain("Basic 2, Pro 5, Max 15");
+  });
+
+  it("tells the chat's model picker from the catalog and no longer talks of the fast AI model", () => {
+    const f = aiPlanFacts();
+    expect(f).not.toContain("fast AI model");
+    expect(f).toContain("Model picker in the chat");
+    expect(f).toContain("real cost");
+    for (const m of MODEL_CATALOG) if (m.minPlan !== "MAX") expect(f).toContain(m.label);
+    const k = buildKnowledge(ALL);
+    expect(k).toContain("edit and delete");
+    expect(k).toContain("always wait for the owner's Confirm");
   });
 
   it("carries the support number, the account caps and the allowance rule from the code", () => {

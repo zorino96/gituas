@@ -275,6 +275,16 @@ export default function PrivacyPage() {
           that on in Settings.
         </LI>
         <LI>
+          <Strong>The model picker in the chat.</Strong> The standard model of the chat stays Claude
+          Haiku. When you pick another model in the chat, the text of that conversation, including
+          what a lookup found (see the item above for what is and is not included), is sent through
+          OpenRouter (openrouter.ai), an AI gateway that passes it to the maker of the model you
+          picked: OpenAI, Google, Meta, Alibaba (Qwen), DeepSeek or Anthropic. Those makers handle it
+          under their own terms, and may be hosted outside the European Union and the United States.
+          Nothing is sent that way unless you pick a model; a conversation that contains
+          buyers&rsquo; words is never sent to a free model.
+        </LI>
+        <LI>
           <Strong>Voice messages.</Strong> When a buyer sends a voice message, its audio is sent to
           Pawan.Krd (Kurdish speech recognition) to turn it into text, so the shop and its assistant
           can read it. Gituas keeps only that text, not the audio.

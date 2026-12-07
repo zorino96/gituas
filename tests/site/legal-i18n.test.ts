@@ -49,6 +49,16 @@ describe("translated legal pages", () => {
     }
   }
 
+  it("every language of the privacy page names OpenRouter for the chat's model picker", async () => {
+    expect(await english("privacy")).toContain("openrouter.ai");
+    for (const lang of LEGAL_LANGS) {
+      const Body = (await bodies.privacy[lang]()).default;
+      const html = renderToStaticMarkup(createElement(Body));
+      expect(html).toContain("openrouter.ai");
+      expect(html).toContain("Qwen");
+    }
+  });
+
   it("the proxy leaves /ku/<page> and /ar/<page> alone on the shop domain", () => {
     for (const key of LEGAL_KEYS) for (const lang of LEGAL_LANGS) expect(routeFor("gituas.com", `/${lang}/${key}`, "").kind).toBe("next");
   });
