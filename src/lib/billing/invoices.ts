@@ -5,6 +5,7 @@ import { SHOP_ORIGIN } from "@/lib/hosts";
 import type { Lang } from "@/lib/i18n/lang";
 import { CHECKOUT_WORDS } from "./checkout-words";
 import { checkoutPrice, formatUsdFixed, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, type InvoiceProduct } from "./prices";
+import { refillQuotas } from "./refill";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
 
@@ -110,6 +111,8 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
     const claimed = await tx.invoice.updateMany({ where: { id: inv.id, status: { in: ["PENDING", "EXPIRED"] } }, data: { status: "PAID", paidAt: now } });
     if (claimed.count !== 1) return;
     let applied = false;
+    // True when this payment arrived while the plan it renews was still running: its quotas are then refilled (refill.ts).
+    let early = false;
     if (applyPlan) {
       if (inv.product === "SHOP" && inv.storeId) {
         // Lock the row so two payments at the same moment both count.
@@ -118,6 +121,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         // A shop that got a test code after this invoice was made keeps its plan: the payment is recorded and left for a refund
         // (applied stays false, so the audit row below says it was not applied).
         if (s && s.plan !== "UNLIMITED") {
+          early = s.plan !== "FREE" && !!s.planPaidUntil && s.planPaidUntil.getTime() > now.getTime();
           await tx.store.update({
             where: { id: inv.storeId },
             data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: s.plan, paidUntil: s.planPaidUntil }, inv.plan, now) },
@@ -148,6 +152,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
           const until = nextPaidUntil(inv.product as InvoiceProduct, cur, inv.plan, now);
           await tx.tenant.update({ where: { id: inv.tenantId }, data: ai ? { gituasPlan: inv.plan, gituasPaidUntil: until } : { mcpPlan: inv.plan, mcpPaidUntil: until } });
           applied = true;
+          early = !!cur.plan && cur.plan !== "FREE" && !!cur.paidUntil && cur.paidUntil.getTime() > now.getTime();
         }
       } else if (inv.product === "CREDITS") {
         // A top-up pack: the USD paid is the USD added to the balance, once (the claim above). It never expires.
@@ -158,6 +163,10 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         }
       }
     }
+    // An early renewal gives the plan's quotas back (the claim above makes this once per payment; a replayed webhook never gets here).
+    const refilled = applied && early && (inv.product === "SHOP" || inv.product === "AI" || inv.product === "MCP")
+      ? (await refillQuotas(tx, { product: inv.product, plan: inv.plan, tenantId: inv.tenantId, storeId: inv.storeId, now })).refilled
+      : false;
     await tx.auditLog.create({
       data: {
         tenantId: inv.tenantId,
@@ -165,7 +174,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         action: applyPlan && !applied ? "billing.paid_not_applied" : "billing.paid",
         // Money arrived but its store is gone: someone has to apply or refund it by hand.
         reasoning: `Paid ${inv.amountIqd} IQD for ${inv.product} ${inv.plan}.${applyPlan && !applied ? " The plan could not be applied (its store no longer exists): apply it or refund by hand." : ""}`,
-        metadata: { invoiceId: inv.id, env: inv.env, applied },
+        metadata: { invoiceId: inv.id, env: inv.env, applied, refilled },
       },
     });
   });

@@ -9,6 +9,8 @@ const mem = vi.hoisted(() => ({
   stores: new Map<string, { plan: string; planPaidUntil: Date | null }>(),
   audits: [] as { action: string }[],
   wrongTotal: false,
+  // Usage rows, keyed "tenantId|month|metric".
+  usage: new Map<string, number>(),
 }));
 const inv = () => mem.invoices as unknown as Map<string, Inv>;
 const ten = () => mem.tenant as Ten;
@@ -30,6 +32,17 @@ vi.mock("@/lib/db", () => {
     store: {
       findUnique: vi.fn(async ({ where }: { where: { id: string } }) => mem.stores.get(where.id) ?? null),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => { Object.assign(mem.stores.get(where.id)!, data); }),
+    },
+    usage: {
+      // Just enough of Prisma's updateMany for the refill: filters on count (gt/gte/lt), data is a number or { decrement }.
+      updateMany: vi.fn(async ({ where, data }: { where: { tenantId: string; month: string; metric: string; count?: { gt?: number; gte?: number; lt?: number } }; data: { count: number | { decrement: number } } }) => {
+        const k = `${where.tenantId}|${where.month}|${where.metric}`;
+        const c = mem.usage.get(k);
+        const f = where.count ?? {};
+        if (c === undefined || (f.gt !== undefined && !(c > f.gt)) || (f.gte !== undefined && !(c >= f.gte)) || (f.lt !== undefined && !(c < f.lt))) return { count: 0 };
+        mem.usage.set(k, typeof data.count === "number" ? data.count : c - data.count.decrement);
+        return { count: 1 };
+      }),
     },
     auditLog: { create: vi.fn(async ({ data }: { data: { action: string } }) => { mem.audits.push(data); }) },
     $queryRaw: vi.fn(async () => []),
@@ -73,6 +86,10 @@ vi.mock("@/lib/studio/wallet", () => ({ topUpWallet: vi.fn() }));
 import { confirmInvoice, expireOverdue, startCheckout } from "@/lib/billing/invoices";
 import { createLink } from "@/lib/billing/wayl";
 import { priceFor, usdToIqd } from "@/lib/billing/prices";
+import { planShare } from "@/lib/billing/refill";
+import { monthKey } from "@/lib/billing/limits";
+import { mcpMonth } from "@/lib/mcp/limits";
+import { AI_PLAN_LIMITS, SHOP_LIMITS } from "@/lib/shop/plans";
 
 const DAY = 86_400_000;
 const addInvoice = (product: string, plan: string, env = "live", amountIqd = priceFor(product as never, plan)!) => {
@@ -84,6 +101,7 @@ const addInvoice = (product: string, plan: string, env = "live", amountIqd = pri
 beforeEach(() => {
   inv().clear();
   mem.stores.clear();
+  mem.usage.clear();
   mem.audits.length = 0;
   mem.wrongTotal = false;
   mem.tenant = { plan: "FREE", planPaidUntil: null, gituasPlan: null, gituasPaidUntil: null, mcpPlan: null, mcpPaidUntil: null, aiCreditUsd: null } satisfies Ten;
@@ -220,5 +238,90 @@ describe("existing products are unchanged", () => {
     expect(await confirmInvoice(addInvoice("NEWS", "MANUAL"))).toBe("paid");
     expect(ten().plan).toBe("MANUAL");
     expect(ten().gituasPlan).toBeNull();
+  });
+});
+
+describe("an early renewal refills the plan's quotas (once)", () => {
+  const month = () => monthKey();
+  const key = (scope: string, metric: string, m = month()) => `${scope}|${m}|${metric}`;
+  const micro = (usd: number) => Math.round(usd * 1e6);
+
+  it("AI: paying while the plan still runs gives the plan's allowance back, not below zero; paid-until is stacked as before", async () => {
+    const running = Date.now() + 10 * DAY;
+    Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(running) });
+    const full = micro(AI_PLAN_LIMITS.PRO.aiUsd);
+    mem.usage.set(key("t1", "ai_micro"), full + 300_000); // the whole allowance used and a little over (a top-up paid for that)
+    mem.usage.set(key("t1", "ai_micro_opus"), micro(AI_PLAN_LIMITS.PRO.aiOpusUsd));
+    mem.usage.set(key("t1", "ai_image"), 7);
+    const videos = planShare("AI", "PRO")!.videosPro > 0 ? "advideo_pro" : "advideo_lite"; // Opus on or off in this environment
+    mem.usage.set(key("t1", videos), 3);
+    const id = addInvoice("AI", "PRO");
+    expect(await confirmInvoice(id)).toBe("paid");
+    expect(ten().gituasPaidUntil!.getTime()).toBe(running + 30 * DAY);
+    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(300_000); // only what was used beyond the plan stays (already paid from the top-up)
+    expect(mem.usage.get(key("t1", "ai_micro_opus"))).toBe(0);
+    expect(mem.usage.get(key("t1", "ai_image"))).toBe(0);
+    expect(mem.usage.get(key("t1", videos))).toBe(0);
+    expect(mem.audits.find((a) => a.action === "billing.paid")).toMatchObject({ metadata: { applied: true, refilled: true } });
+  });
+  it("a replayed webhook refills and extends only once", async () => {
+    const running = Date.now() + 10 * DAY;
+    Object.assign(ten(), { gituasPlan: "BASIC", gituasPaidUntil: new Date(running) });
+    const full = micro(AI_PLAN_LIMITS.BASIC.aiUsd);
+    mem.usage.set(key("t1", "ai_micro"), full);
+    const id = addInvoice("AI", "BASIC");
+    await confirmInvoice(id);
+    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(0);
+    mem.usage.set(key("t1", "ai_micro"), 123_456); // spent again after the refill
+    expect(await confirmInvoice(id)).toBe("paid"); // webhook delivered again / return page
+    expect(await confirmInvoice(id)).toBe("paid");
+    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(123_456);
+    expect(ten().gituasPaidUntil!.getTime()).toBe(running + 30 * DAY);
+    expect(mem.audits.filter((a) => a.action === "billing.paid")).toHaveLength(1);
+  });
+  it("a first purchase or a renewal after the plan lapsed changes no counter", async () => {
+    mem.usage.set(key("t1", "ai_micro"), 500_000);
+    await confirmInvoice(addInvoice("AI", "PRO")); // first purchase
+    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(500_000);
+    Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() - DAY) }); // lapsed yesterday, not yet swept
+    await confirmInvoice(addInvoice("AI", "PRO"));
+    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(500_000);
+    expect(mem.audits.every((a) => (a as { metadata?: { refilled?: boolean } }).metadata?.refilled === false)).toBe(true);
+  });
+  it("SHOP: refills this plan's share of the workspace and the store's own counters, and leaves another store's alone", async () => {
+    const running = Date.now() + 5 * DAY;
+    mem.stores.set("s1", { plan: "PRO", planPaidUntil: new Date(running) });
+    mem.usage.set(key("t1", "ai_micro"), micro(SHOP_LIMITS.PRO.aiUsd) + micro(0.5));
+    mem.usage.set(key("s1", "shop_ai_smart"), 90);
+    mem.usage.set(key("s1", "shop_ai_vary"), 40);
+    mem.usage.set(key("s2", "shop_ai_smart"), 11);
+    const id = addInvoice("SHOP", "PRO");
+    inv().get(id)!.storeId = "s1";
+    expect(await confirmInvoice(id)).toBe("paid");
+    expect(mem.stores.get("s1")!.planPaidUntil!.getTime()).toBe(running + 30 * DAY);
+    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(micro(0.5));
+    expect(mem.usage.get(key("s1", "shop_ai_smart"))).toBe(0);
+    expect(mem.usage.get(key("s1", "shop_ai_vary"))).toBe(0);
+    expect(mem.usage.get(key("s2", "shop_ai_smart"))).toBe(11);
+  });
+  it("SHOP: the first payment of a Free store refills nothing", async () => {
+    mem.stores.set("s1", { plan: "FREE", planPaidUntil: null });
+    mem.usage.set(key("s1", "shop_ai_smart"), 9);
+    const id = addInvoice("SHOP", "MERCHANT");
+    inv().get(id)!.storeId = "s1";
+    await confirmInvoice(id);
+    expect(mem.usage.get(key("s1", "shop_ai_smart"))).toBe(9);
+  });
+  it("MCP: an early renewal resets the monthly MCP buckets of the Baghdad month", async () => {
+    Object.assign(ten(), { mcpPlan: "UNLIMITED", mcpPaidUntil: new Date(Date.now() + 3 * DAY) });
+    for (const m of ["mcp_action_month", "mcp_reply_month", "mcp_message_month"]) mem.usage.set(key("t1", m, mcpMonth()), 30);
+    await confirmInvoice(addInvoice("MCP", "UNLIMITED"));
+    for (const m of ["mcp_action_month", "mcp_reply_month", "mcp_message_month"]) expect(mem.usage.get(key("t1", m, mcpMonth()))).toBe(0);
+  });
+  it("a test-mode payment that is not applied refills nothing", async () => {
+    Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() + 10 * DAY) });
+    mem.usage.set(key("t1", "ai_micro"), 400_000);
+    await confirmInvoice(addInvoice("AI", "PRO", "test"));
+    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(400_000);
   });
 });
