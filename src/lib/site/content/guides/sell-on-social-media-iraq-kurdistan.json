@@ -11,7 +11,7 @@
    "Buyers keep asking the same four things: the price, delivery to their city, size or colour, and address details.",
    "A 2020 survey of 150 online shoppers in Erbil (Polytechnic Journal) found that 67.3% paid cash on delivery; card and e-payment were far behind. Industry estimates put the social-led share of Iraqi e-commerce at roughly 80 to 90 percent; these are estimates, not measured figures.",
    "Paying for ads on Meta in Iraq needs an international card.",
-   "Gituas answers comments and direct messages in Kurdish and Arabic and collects orders, but it does not currently reply automatically on WhatsApp."
+   "Gituas answers comments and direct messages in Kurdish and Arabic and collects orders. It also answers on a connected WhatsApp Business number, within WhatsApp's 24-hour rule."
   ],
   "sections": [
    {
@@ -61,7 +61,7 @@
      "Direct message: it answers in Sorani Kurdish and Arabic, in your own words: you write how it should talk, including tone and how to speak about price. Every number in a reply is checked against your product data and your instructions; a reply with any other number is dropped and handed to you. Complaints, haggling, abuse and unclear messages go to you.",
      "Voice notes: on paid plans it reads buyers' Kurdish voice notes on Instagram and Messenger by speech recognition, paid from the AI credit. It may mishear, and unclear ones are flagged.",
      "Order: it collects name, phone, city, address and product or size in the chat, step by step, and keeps orders in a list by city and status. The courier handoff text can be copied.",
-     "WhatsApp: a link with your number and a ready order message goes into replies and posts. It is an order link, not an automatic reply.",
+     "WhatsApp: a link with your number and a ready order message goes into replies and posts. On a connected WhatsApp Business number Gituas also answers automatically, within WhatsApp's 24-hour rule.",
      "Boost advice: it names the post worth paying to boost, the platform, the cities, ages and interests, and a daily budget in IQD. Cities and interests are learned from your own buyers' messages and orders, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. The ad itself is bought in Meta's own tools.",
      "Insights: messages, comments and orders of the last weeks, with followers and reach, are in one place."
     ]
@@ -69,7 +69,7 @@
    {
     "h2": "What are the limits of Gituas, and what does it cost?",
     "paragraphs": [
-     "Gituas has three main limits. It needs your Facebook Page or your Instagram professional (business or creator) account connected, and Meta's rules apply, including the 24-hour messaging window for direct messages. It does not currently reply automatically on WhatsApp; there it is an order link. It does not replace your judgement: complaints, haggling, abuse and unclear messages go to you.",
+     "Gituas has three main limits. It needs your Facebook Page, your Instagram professional (business or creator) account or your WhatsApp Business number connected. Meta's and WhatsApp's rules apply, including the 24-hour messaging window for direct messages and WhatsApp chats. It does not replace your judgement: complaints, haggling, abuse and unclear messages go to you.",
      "Pricing is by AI credit, not per shop. Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first) and no time limit; Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, with ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} of AI credit a month. A workspace connects up to {cap:FREE} accounts per platform on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max. Prices are in US dollars, and you pay through Wayl (FIB, ZainCash, QiCard, FastPay or card)."
     ]
    }
@@ -107,7 +107,7 @@
    },
    {
     "q": "Does Gituas reply on WhatsApp automatically?",
-    "a": "No, not currently. WhatsApp is an order link with your number and a ready order message. Automatic replies work on Facebook Pages and Instagram."
+    "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. WhatsApp also stays an order link with your number and a ready order message. Automatic replies work on Facebook Pages, Instagram and WhatsApp."
    }
   ],
   "related": [
@@ -126,7 +126,7 @@
    "کڕیاران هەمان چوار شت دووبارە دەپرسن: نرخ، گەیاندن بۆ شارەکەیان، قەبارە یان ڕەنگ، و زانیارییەکانی ناونیشان.",
    "ڕاپرسییەکی ساڵی ٢٠٢٠ لەسەر ١٥٠ کڕیاری ئۆنلاین لە هەولێر (Polytechnic Journal) دۆزییەوە کە ٦٧٫٣ لە سەدای وەڵامدەرەکان لە کاتی گەیاندندا پارەکەیان داوە؛ پارەدان بە کارت و بە شێوەی ئەلیکترۆنی زۆر کەمتر بوو. خەمڵاندنەکانی پیشەسازی دەڵێن نزیکەی ٨٠ بۆ ٩٠ لە سەدای بازرگانیی ئەلیکترۆنیی عێراق بە سۆشیاڵ میدیاوە بەڕێوە دەچێت؛ ئەمانە خەمڵاندنن، نەک ژمارەی پێوراو.",
    "پارەدان بۆ ڕیکلامی میتا لە عێراق پێویستی بە کارتی نێودەوڵەتی هەیە.",
-   "گیتواس وەڵامی کۆمێنت و نامەی تایبەت بە کوردی و عەرەبی دەداتەوە و داواکاری کۆدەکاتەوە، بەڵام لە ئێستادا بە شێوەی خۆکار لە واتساپ وەڵام ناداتەوە."
+   "گیتواس وەڵامی کۆمێنت و نامەی تایبەت بە کوردی و عەرەبی دەداتەوە و داواکاری کۆدەکاتەوە، و لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا."
   ],
   "sections": [
    {
@@ -176,7 +176,7 @@
      "نامەی تایبەت: بە کوردیی سۆرانی و عەرەبی وەڵام دەداتەوە، بە وشەکانی خۆت: تۆ دەنووسیت چۆن قسە بکات، لەوانە ئاوازی قسەکردن و چۆنیەتی باسکردنی نرخ. هەموو ژمارەیەکی وەڵامەکە لەگەڵ زانیاریی بەرهەمەکانت و ڕێنماییەکانی تۆ دەپشکنرێت؛ وەڵامێک ژمارەیەکی دیکەی تێدا بێت دەگیرێت و دەدرێتە تۆ. سکاڵا، چانەلێدان لەسەر نرخ، جنێو و نامە ناڕوونەکان بۆ تۆ دەگوازرێنەوە.",
      "نامەی دەنگی: لە پلانە پارەدارەکاندا نامە دەنگییە کوردییەکانی کڕیاران لە ئینستاگرام و مەسێنجەر بە ناسینەوەی دەنگ دەخوێنێتەوە، و لە باڵانسی AI دەدرێت. لەوانەیە هەڵە ببیستێت، و ئەوانەی ناڕوون بن نیشانە دەکرێن.",
      "داواکاری: ناو، ژمارەی مۆبایل، شار، ناونیشان و بەرهەم یان قەبارە لە گفتوگۆکەدا هەنگاو بە هەنگاو کۆدەکاتەوە، و داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەپارێزێت. دەقی ڕادەستکردن بە کوریەر دەکرێت کۆپی بکرێت.",
-     "واتساپ: بەستەرێک کە ژمارەی تۆ و نامەیەکی ئامادەی داواکاریی تێدایە دەخرێتە ناو وەڵامەکان و پۆستەکان. ئەمە بەستەری داواکارییە، نەک وەڵامی خۆکار.",
+     "واتساپ: بەستەرێک کە ژمارەی تۆ و نامەیەکی ئامادەی داواکاریی تێدایە دەخرێتە ناو وەڵامەکان و پۆستەکان. لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش گیتواس بە خۆکاری وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریدا.",
      "ڕاوێژی بووست: ئەو پۆستە دیاری دەکات کە شایەنی ئەوەیە پارەی بۆ بدەیت و بووست بکرێت، هەروەها پلاتفۆرمەکە، شارەکان، تەمەنەکان و حەزەکان، و بودجەی ڕۆژانە بە دیناری عێراقی. شار و حەزەکان لە نامە و داواکارییەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، لە ئاستی گروپدا و هەرگیز دەربارەی تاکەکەس. ماوەی تەمەنیش لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام ئەو زانیارییە دەدات، ئەگەرنا ماوەیەکی باوی ئەو پلاتفۆرمەیە. خودی ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
      "ئامار: نامە، کۆمێنت و داواکارییەکانی چەند هەفتەی ڕابردوو، لەگەڵ شوێنکەوتوان و گەیشتن، لە یەک شوێندا دەبینرێن."
     ]
@@ -184,7 +184,7 @@
    {
     "h2": "سنووری گیتواس چین، و نرخەکەی چەندە؟",
     "paragraphs": [
-     "گیتواس سێ سنووری سەرەکی هەیە. پێویستی بە پەیجی فەیسبووکی بەستراوی تۆ هەیە، یان ئەکاونتێکی پیشەیی ئینستاگرام (بیزنس یان کریەیتەر) کە بەسترابێتەوە، و ڕێساکانی میتا جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێریی نامەنێردن لە نامەی تایبەتدا. لە ئێستادا بە شێوەی خۆکار لە واتساپ وەڵام ناداتەوە؛ لەوێ تەنها بەستەری داواکارییە. جێگای بڕیاری تۆ ناگرێتەوە: سکاڵا، چانەلێدان، جنێو و نامە ناڕوونەکان بۆ تۆ دەگوازرێنەوە.",
+     "گیتواس سێ سنووری سەرەکی هەیە. پێویستی بە پەیجی فەیسبووکی بەستراوی تۆ هەیە، ئەکاونتێکی پیشەیی ئینستاگرام (بیزنس یان کریەیتەر) یان ژمارەی واتساپ بیزنسێک کە بەسترابێتەوە. ڕێساکانی میتا و واتساپ جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێریی نامەنێردن لە نامەی تایبەت و چاتی واتساپدا. جێگای بڕیاری تۆ ناگرێتەوە: سکاڵا، چانەلێدان، جنێو و نامە ناڕوونەکان بۆ تۆ دەگوازرێنەوە.",
      "نرخەکان بە باڵانسی AIن، نەک بۆ هەر دوکانێک. پلانی بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە و سنووری کاتی نییە؛ بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}، لەگەڵ {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا. هەر شوێنی کارێک بۆ هەر پلاتفۆرمێک تا {cap:FREE} ئەکاونت دەبەستێتەوە لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس. نرخەکان بە دۆلاری ئەمریکین، و پارەکە لە ڕێگای Wayl دەدرێت (FIB، زەین کاش، کی کارد، فاست پەی یان کارت)."
     ]
    }
@@ -222,7 +222,7 @@
    },
    {
     "q": "ئایا گیتواس بە شێوەی خۆکار لە واتساپ وەڵام دەداتەوە؟",
-    "a": "نەخێر، لە ئێستادا نا. واتساپ بەستەری داواکارییە، بە ژمارەی تۆ و نامەیەکی ئامادەی داواکارییەوە. وەڵامی خۆکار لەسەر پەیجەکانی فەیسبووک و لە ئینستاگرام کاردەکات."
+    "a": "بەڵێ، لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. واتساپ هەروەها بەستەری داواکارییە، بە ژمارەی تۆ و نامەیەکی ئامادەی داواکارییەوە. وەڵامی خۆکار لەسەر پەیجەکانی فەیسبووک، ئینستاگرام و واتساپ کاردەکات."
    }
   ],
   "related": [
@@ -241,7 +241,7 @@
    "يكرر المشترون الأسئلة الأربعة نفسها: السعر، والتوصيل إلى مدينتهم، والمقاس أو اللون، وتفاصيل العنوان.",
    "وجد استطلاع أُجري عام ٢٠٢٠ على ١٥٠ مشترياً عبر الإنترنت في أربيل (Polytechnic Journal) أن ٦٧٫٣ بالمئة منهم دفعوا عند الاستلام، وأن الدفع بالبطاقة والدفع الإلكتروني كانا أقل بكثير. وتشير تقديرات القطاع إلى أن حصة التجارة الإلكترونية في العراق التي تقودها وسائل التواصل الاجتماعي تبلغ نحو ٨٠ إلى ٩٠ بالمئة؛ وهي تقديرات وليست أرقاماً مقيسة.",
    "الدفع مقابل الإعلانات على ميتا في العراق يتطلب بطاقة دولية.",
-   "يرد Gituas على التعليقات والرسائل الخاصة بالكردية والعربية ويجمع الطلبات، لكنه لا يرد تلقائياً على واتساب حالياً."
+   "يرد Gituas على التعليقات والرسائل الخاصة بالكردية والعربية ويجمع الطلبات، ويرد أيضاً على رقم واتساب للأعمال المربوط ضمن قاعدة الـ٢٤ ساعة في واتساب."
   ],
   "sections": [
    {
@@ -291,7 +291,7 @@
      "الرسالة الخاصة: يجيب بالكردية السورانية والعربية وبكلماتك أنت: تكتب كيف يتحدث، بما في ذلك النبرة وطريقة الحديث عن السعر. يُفحص كل رقم في الرد مقابل بيانات منتجك وتعليماتك؛ والرد الذي يحمل أي رقم آخر يُسقَط ويُحال إليك. الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحال إليك.",
      "الرسائل الصوتية: في الخطط المدفوعة يفهم الرسائل الصوتية الكردية للمشترين على إنستغرام وماسنجر بالتعرف على الكلام، وتُدفع من رصيد الذكاء الاصطناعي. قد يخطئ في السماع، وتُعلَّم غير الواضحة.",
      "الطلب: يجمع الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس داخل المحادثة خطوة بخطوة، ويحفظ الطلبات في قائمة حسب المدينة والحالة. ويمكن نسخ نص التسليم لمندوب التوصيل.",
-     "واتساب: رابط يحمل رقمك ورسالة طلب جاهزة يوضع في الردود والمنشورات. إنه رابط طلب وليس رداً تلقائياً.",
+     "واتساب: رابط يحمل رقمك ورسالة طلب جاهزة يوضع في الردود والمنشورات. وعلى رقم واتساب للأعمال المربوط يرد Gituas تلقائياً أيضاً، ضمن قاعدة الـ٢٤ ساعة.",
      "نصائح الترويج (Boost): يحدد المنشور الجدير بالترويج المدفوع، والمنصة، والمدن والأعمار والاهتمامات، وميزانية يومية بالدينار. وتُستخلص المدن والاهتمامات من رسائل المشترين لديك وطلباتهم، على مستوى المجموعات ولا يخص أفراداً. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. والإعلان نفسه يُشترى من أدوات ميتا.",
      "الإحصاءات: الرسائل والتعليقات والطلبات خلال الأسابيع الماضية، مع المتابعين والوصول، في مكان واحد."
     ]
@@ -299,7 +299,7 @@
    {
     "h2": "ما حدود Gituas وكم يكلّف؟",
     "paragraphs": [
-     "لـ Gituas ثلاثة حدود رئيسية. يحتاج إلى ربط صفحتك على فيسبوك أو حساب إنستغرام احترافي (نشاط تجاري أو صانع محتوى) خاص بك، وتسري قواعد ميتا، ومنها نافذة الرسائل الخاصة البالغة ٢٤ ساعة. ولا يرد تلقائياً على واتساب حالياً؛ وفي واتساب يكون رابط طلب فقط. ولا يحلّ محل تقديرك: الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحال إليك.",
+     "لـ Gituas ثلاثة حدود رئيسية. يحتاج إلى ربط صفحتك على فيسبوك أو حساب إنستغرام احترافي (نشاط تجاري أو صانع محتوى) أو رقم واتساب للأعمال خاص بك. وتسري قواعد ميتا وواتساب، ومنها نافذة الرسائل البالغة ٢٤ ساعة في الرسائل الخاصة ومحادثات واتساب. ولا يحلّ محل تقديرك: الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحال إليك.",
      "الأسعار برصيد الذكاء الاصطناعي لا لكل متجر. للمجانية تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق) وبلا مدة محددة؛ والأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}، برصيد ذكاء اصطناعي {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار في الشهر. تربط مساحة العمل حتى {cap:FREE} حساب لكل منصة في المجانية والأساسية، وحتى {cap:PRO} في الاحترافية، وحتى {cap:MAX} في ماكس. الأسعار بالدولار الأمريكي، والدفع عبر Wayl (FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة)."
     ]
    }
@@ -337,7 +337,7 @@
    },
    {
     "q": "هل يرد Gituas تلقائياً على واتساب؟",
-    "a": "لا، ليس حالياً. واتساب رابط طلب يحمل رقمك ورسالة طلب جاهزة. تعمل الردود التلقائية على صفحات فيسبوك وفي إنستغرام."
+    "a": "نعم، على رقم واتساب للأعمال مربوط، وضمن قاعدة الـ٢٤ ساعة في واتساب. ويبقى واتساب كذلك رابط طلب يحمل رقمك ورسالة طلب جاهزة. تعمل الردود التلقائية على صفحات فيسبوك وفي إنستغرام وواتساب."
    }
   ],
   "related": [

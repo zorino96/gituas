@@ -67,7 +67,7 @@
     "paragraphs": [
      "Meta's rules limit when a business may message a buyer: a free-form direct message is allowed only within 24 hours after the buyer's last message, and each comment can receive one private reply, sent within 7 days. Gituas follows these rules.",
      "Meta's rules can change, so check Meta's own documentation for the current terms. Your Facebook Page or Instagram account must also be connected.",
-     "Gituas does not currently reply automatically on WhatsApp. WhatsApp appears as an order link, with the shop's number and a ready order message, placed in replies and posts."
+     "Gituas also answers automatically on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. WhatsApp also appears as an order link, with the shop's number and a ready order message, placed in replies and posts."
     ]
    },
    {
@@ -119,7 +119,7 @@
   "faq": [
    {
     "q": "Can Gituas reply automatically on WhatsApp?",
-    "a": "No. Gituas does not currently reply automatically on WhatsApp. WhatsApp is used as an order link placed in replies and posts."
+    "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. The WhatsApp order link also stays in replies and posts."
    },
    {
     "q": "Can the automatic reply give a wrong price?",
@@ -202,7 +202,7 @@
     "paragraphs": [
      "یاساکانی Meta سنوور دادەنێن بۆ ئەوەی بزنسێک کەی دەتوانێت نامە بۆ کڕیار بنێرێت: نامەیەکی تایبەتی ئازاد تەنها لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار ڕێگەپێدراوە، و هەر کۆمێنتێک دەتوانێت یەک وەڵامی تایبەتی وەربگرێت، کە لە ماوەی ٧ ڕۆژدا دەنێردرێت. گیتواس ئەم یاسایانە دەپارێزێت.",
      "یاساکانی Meta لەوانەیە بگۆڕدرێن، بۆیە بۆ زانینی مەرجەکانی ئێستا سەیری بەڵگەنامە فەرمییەکانی Meta بکە. هەروەها پێویستە پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامەکەت بەسترابێتەوە.",
-     "گیتواس ئێستا بە شێوەی خۆکار لە واتساپ وەڵام ناداتەوە. واتساپ وەک لینکی داواکاری دەردەکەوێت، لەگەڵ ژمارەی دوکانەکە و نامەیەکی ئامادەی داواکاری، و لە وەڵامەکان و پۆستەکاندا دادەنرێت."
+     "گیتواس لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش بە شێوەی خۆکار وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. واتساپ هەروەها وەک لینکی داواکاری دەردەکەوێت، لەگەڵ ژمارەی دوکانەکە و نامەیەکی ئامادەی داواکاری، و لە وەڵامەکان و پۆستەکاندا دادەنرێت."
     ]
    },
    {
@@ -254,7 +254,7 @@
   "faq": [
    {
     "q": "گیتواس دەتوانێت لە واتساپ بە شێوەی خۆکار وەڵام بداتەوە؟",
-    "a": "نەخێر. گیتواس ئێستا بە شێوەی خۆکار لە واتساپ وەڵام ناداتەوە. واتساپ وەک لینکی داواکاری بەکار دەهێنرێت کە لە وەڵامەکان و پۆستەکاندا دادەنرێت."
+    "a": "بەڵێ، لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. لینکی داواکاریی واتساپیش هەر لە وەڵامەکان و پۆستەکاندا دەمێنێتەوە."
    },
    {
     "q": "ئایا وەڵامی خۆکار دەکرێت نرخێکی هەڵە بدات؟",
@@ -337,7 +337,7 @@
     "paragraphs": [
      "تحدّ قواعد Meta من وقت مراسلة النشاط التجاري للمشتري: لا يُسمح برسالة خاصة حرة إلا خلال ٢٤ ساعة من آخر رسالة للمشتري، ويمكن أن يحصل كل تعليق على رد خاص واحد يُرسَل خلال ٧ أيام. ويلتزم Gituas بهذه القواعد.",
      "قد تتغير قواعد Meta، فراجع وثائق Meta نفسها لمعرفة الشروط الحالية. ويجب أيضاً ربط صفحة فيسبوك أو حساب إنستغرام.",
-     "لا يرد Gituas تلقائياً على واتساب حالياً. يظهر واتساب كرابط طلب، يحمل رقم المتجر ورسالة طلب جاهزة، ويوضع في الردود والمنشورات."
+     "يرد Gituas تلقائياً أيضاً على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب. ويظهر واتساب كذلك كرابط طلب، يحمل رقم المتجر ورسالة طلب جاهزة، ويوضع في الردود والمنشورات."
     ]
    },
    {
@@ -389,7 +389,7 @@
   "faq": [
    {
     "q": "هل يرد Gituas تلقائياً على واتساب؟",
-    "a": "لا. لا يرد Gituas حالياً تلقائياً على واتساب. يُستخدم واتساب كرابط طلب يوضع في الردود والمنشورات."
+    "a": "نعم، على رقم واتساب للأعمال مربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب. ويبقى رابط الطلب عبر واتساب في الردود والمنشورات."
    },
    {
     "q": "هل يمكن أن يعطي الرد التلقائي سعراً خاطئاً؟",

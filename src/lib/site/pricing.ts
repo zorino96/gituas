@@ -4,6 +4,8 @@
 // Every price is shown in US dollars only (owner rule 2026-12-06): no dinar amount and no rate appear in these facts.
 // The dinar a checkout charges is worked out at payment time (usdToIqd in src/lib/billing/prices.ts), never here.
 
+import { MODEL_CATALOG } from "@/lib/ai/catalog";
+import { opusAvailable, tierOfModel } from "@/lib/ai/models";
 import { AI_USD, MCP_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor, type Units } from "@/lib/billing/units";
@@ -27,6 +29,8 @@ export interface PlanRow {
   /** Accounts per platform. */
   accounts: number;
   mcpUnlimited: boolean;
+  /** The chat models this plan opens, short names, read from MODEL_CATALOG (minPlan). Free: the models open with the trial or any credit. Opus only while it is switched on. */
+  chatModels: string[];
 }
 
 export interface McpRow {
@@ -51,6 +55,26 @@ export interface PricingFacts {
   marginPct: number;
 }
 
+/** The short brand name a pricing cell uses for a catalog model; a model that is not listed here falls back to its catalog label. */
+const SHORT_MODEL_NAME: Record<string, string> = {
+  "qwen/qwen3.7-flash": "Qwen",
+  "deepseek/deepseek-v4-flash": "DeepSeek Flash",
+  "google/gemini-2.5-flash-lite": "Gemini Flash Lite",
+  "openai/gpt-6-luna": "GPT-6 Luna",
+  "meta-llama/llama-4-maverick": "Llama",
+  "deepseek/deepseek-v4-pro": "DeepSeek Pro",
+  "google/gemini-3.8-flash": "Gemini Flash",
+  "anthropic/claude-sonnet-5.5": "Claude Sonnet",
+  "openai/gpt-6.2-sol": "GPT-6.2",
+  "google/gemini-4-neon": "Gemini 4",
+  "anthropic/claude-opus-5.5": "Claude Opus",
+};
+
+/** The chat models a plan opens beyond the cheaper plans, from MODEL_CATALOG: the same list the chat's model picker uses. */
+export function chatModelsOf(plan: AiPlan): string[] {
+  return MODEL_CATALOG.filter((m) => m.supportsTools && m.minPlan === plan && !(tierOfModel(m.id) === "opus" && !opusAvailable())).map((m) => SHORT_MODEL_NAME[m.id] ?? m.label);
+}
+
 /** Free, Basic, Pro and Max. */
 export function planRows(): PlanRow[] {
   return AI_PLANS.map((plan) => {
@@ -66,6 +90,7 @@ export function planRows(): PlanRow[] {
       opusUsd: aiPlanOpusUsd(plan),
       accounts: l.accounts,
       mcpUnlimited: l.mcpUnlimited,
+      chatModels: chatModelsOf(plan),
     };
   });
 }

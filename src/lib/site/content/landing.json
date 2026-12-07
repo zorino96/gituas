@@ -92,13 +92,13 @@
    "paragraphs": [
     "Selling in Kurdistan and Iraq often runs from a social post to comments and direct messages, then WhatsApp or the DM, then cash on delivery. A 2020 survey of 150 online shoppers in Erbil (Polytechnic Journal) found that 67.3% paid cash on delivery; card and e-payment were far behind. Industry estimates put the social-led share of Iraqi e-commerce at roughly 80 to 90 percent; these are estimates, not measured figures.",
     "The same questions return daily: price, delivery to my city, size or colour, and address. Many sellers put a WhatsApp number in the bio and hashtags in both scripts, such as #هەولێر with #hawler and #سلێمانی with #slemani.",
-    "Gituas sits at the front of that chain. It answers the comment and the DM, collects the order details, and gives you a copyable text for the courier. WhatsApp stays an order link, and Gituas does not answer there automatically. Gituas is not a fit if you sell only on WhatsApp, sell outside Iraq, or have no Facebook Page or Instagram professional account."
+    "Gituas sits at the front of that chain. It answers the comment and the DM, collects the order details, and gives you a copyable text for the courier. Gituas also answers on a connected WhatsApp Business number, within WhatsApp's 24-hour rule, and the WhatsApp order link stays in replies and posts. Gituas is not a fit if you sell outside Iraq, or have no Facebook Page, Instagram professional account or WhatsApp Business number."
    ]
   },
   "pricing": {
    "title": "Gituas pricing: start free, then from ${usd:BASIC} a month",
    "intro": "The Free plan has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first). Basic costs ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, paid through Wayl. Each plan includes a monthly AI credit: on Basic about {replies:BASIC} AI replies or about {videos:BASIC} AI videos, on Pro about {replies:PRO} replies or about {videos:PRO} videos, and on Max about {replies:MAX} replies or about {videos:MAX} videos. It is one budget, so these are alternatives, not both together. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. MCP, for your own AI app, is separate: Free allows {mcpFree} write actions a month and MCP Unlimited costs ${usd:MCP} a month.",
-   "note": "The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The numbers of replies and videos are estimates at today's AI prices, rounded down: longer replies and longer videos use more. The plan's monthly credit is spent first, then your top-up balance, and AI paid from the top-up balance is charged at its cost plus {margin} percent. When both are spent, AI features pause until next month or until you top up, while fixed replies and rules keep answering. Claude Opus is used only for the part of a plan that includes it, and only while it is switched on. A paid plan that is not renewed falls back to Free. Accounts per platform: {cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
+   "note": "The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The numbers of replies and videos are estimates at today's AI prices, rounded down: longer replies and longer videos use more. The plan's monthly credit is spent first, then your top-up balance, and AI paid from the top-up balance is charged at its cost plus {margin} percent. When both are spent, AI features pause until next month or until you top up, while fixed replies and rules keep answering. Higher plans open more chat models; the pricing page lists them. A paid plan that is not renewed falls back to Free. Accounts per platform: {cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
   },
   "faq": [
    {
@@ -107,7 +107,7 @@
    },
    {
     "q": "Does Gituas answer on WhatsApp automatically?",
-    "a": "No. Automatic replies work on Facebook and Instagram. WhatsApp is an order link with your number and a ready order message."
+    "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule: a buyer's message opens a 24-hour window for replies. The WhatsApp order link with your number and a ready order message stays too."
    },
    {
     "q": "How much does Gituas cost?",
@@ -248,13 +248,13 @@
    "paragraphs": [
     "فرۆشتن لە کوردستان و عێراق زۆرجار لە پۆستێکی سۆشیاڵ میدیاوە دەست پێدەکات، دەچێتە کۆمێنت و نامەی تایبەت، پاشان واتساپ یان هەر هەمان چات، و بە پارەدان لە کاتی گەیاندن کۆتایی دێت. ڕاپرسییەکی ساڵی ٢٠٢٠ لە ١٥٠ کڕیاری ئۆنلاین لە هەولێر (Polytechnic Journal) دەریخست کە ٦٧٫٣ لە سەدی کڕیاران لە کاتی گەیاندن پارەیان داوە؛ پارەدان بە کارت و بە شێوەی ئەلیکترۆنی زۆر لە پشتەوە بوو. خەمڵاندنەکانی بازاڕ دەڵێن نزیکەی ٨٠ بۆ ٩٠ لە سەدی کڕین و فرۆشتنی ئۆنلاینی عێراق بە سۆشیاڵ میدیا بەڕێوە دەچێت؛ ئەمانە خەمڵاندنن نەک ژمارەی پێوراو.",
     "هەمان پرسیارەکان هەموو ڕۆژێک دەگەڕێنەوە: نرخ، گەیاندن بۆ شارەکەم، قیاس یان ڕەنگ، و ناونیشان. زۆر فرۆشیار ژمارەی واتساپ لە بایۆ دادەنێن و هاشتاگ بە هەردوو ڕێنووس دەنووسن، وەک #هەولێر لەگەڵ #hawler و #سلێمانی لەگەڵ #slemani.",
-    "گیتواس لە سەرەتای ئەو زنجیرەیەدایە. وەڵامی کۆمێنت و نامەی تایبەت دەداتەوە، وردەکاریی داواکاری کۆدەکاتەوە، و دەقێکی ئامادەی کۆپیکردن بۆ کەسی گەیاندن دەدات. واتساپ تەنیا لینکی داواکارییە، و گیتواس لەوێ بە خۆکاری وەڵام ناداتەوە. گیتواس بۆ ئەو کەسانە گونجاو نییە کە تەنیا لە واتساپ دەفرۆشن، لە دەرەوەی عێراق دەفرۆشن، یان پەیجێکی فەیسبووک یان ئەکاونتێکی پڕۆفیشناڵی ئینستاگرامیان نییە."
+    "گیتواس لە سەرەتای ئەو زنجیرەیەدایە. وەڵامی کۆمێنت و نامەی تایبەت دەداتەوە، وردەکاریی داواکاری کۆدەکاتەوە، و دەقێکی ئامادەی کۆپیکردن بۆ کەسی گەیاندن دەدات. گیتواس لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا، و لینکی داواکاریی واتساپ لە وەڵام و پۆستەکاندا دەمێنێتەوە. گیتواس بۆ ئەو کەسانە گونجاو نییە کە لە دەرەوەی عێراق دەفرۆشن، یان پەیجێکی فەیسبووک، ئەکاونتێکی پڕۆفیشناڵی ئینستاگرام یان ژمارەی واتساپ بیزنسیان نییە."
    ]
   },
   "pricing": {
    "title": "نرخی گیتواس: بەخۆڕایی دەست پێبکە، پاشان مانگانە لە {usd:BASIC} دۆلار",
    "intro": "پلانی بەخۆڕایی سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، لە ڕێگەی Wayl دەدرێن. هەریەکەیان باڵانسی مانگانەی AI ی تێدایە: لە بنەڕەت نزیکەی {replies:BASIC} وەڵامی AI یان نزیکەی {videos:BASIC} ڤیدیۆی AI، لە پرۆ نزیکەی {replies:PRO} وەڵام یان نزیکەی {videos:PRO} ڤیدیۆ، و لە ماکس نزیکەی {replies:MAX} وەڵام یان نزیکەی {videos:MAX} ڤیدیۆ. ئەمە یەک باڵانسە، بۆیە ئەم ژمارانە جێگرەوەی یەکترن و پێکەوە نین. پاکێجی زیادکردنی باڵانس لە {topup:MIN} بۆ {topup:MAX} دۆلار هەرگیز بەسەر ناچێت. MCP، بۆ ئەپی AI ی خۆت، جیایە: بەخۆڕایی {mcpFree} کاری نووسین لە مانگێکدا ڕێگە پێدراوە و بێ سنوور مانگانە {usd:MCP} دۆلارە.",
-   "note": "باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. ژمارەی وەڵام و ڤیدیۆکان خەمڵاندنێکن بە نرخی ئێستای AI و بەرەو خوار ڕێک خراون؛ وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن. سەرەتا باڵانسی مانگانەی پلانەکە بەکاردێت، پاشان باڵانسی زیادکراو، و AI ی لە باڵانسی زیادکراو بەکاردێت بە نرخی خۆی زائید {margin} لەسەد دەژمێردرێت. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI هەتا مانگی داهاتوو یان هەتا زیادکردنی باڵانس دەوەستن و وەڵامە نەگۆڕەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە. Claude Opus تەنها بۆ ئەو بەشەی پلانەکە بەکاردێت کە تێیدایە، و تەنها کاتێک کراوەیە. ئەگەر پلانێکی پارەدار نوێ نەکرێتەوە، دەگەڕێتەوە بۆ بەخۆڕایی. ئەکاونت بۆ هەر پلاتفۆڕمێک: {cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
+   "note": "باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. ژمارەی وەڵام و ڤیدیۆکان خەمڵاندنێکن بە نرخی ئێستای AI و بەرەو خوار ڕێک خراون؛ وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن. سەرەتا باڵانسی مانگانەی پلانەکە بەکاردێت، پاشان باڵانسی زیادکراو، و AI ی لە باڵانسی زیادکراو بەکاردێت بە نرخی خۆی زائید {margin} لەسەد دەژمێردرێت. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI هەتا مانگی داهاتوو یان هەتا زیادکردنی باڵانس دەوەستن و وەڵامە نەگۆڕەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە. پلانی بەرزتر مۆدێلی چاتی زیاتر دەکاتەوە، و لە پەڕەی نرخەکاندا ڕیزکراون. ئەگەر پلانێکی پارەدار نوێ نەکرێتەوە، دەگەڕێتەوە بۆ بەخۆڕایی. ئەکاونت بۆ هەر پلاتفۆڕمێک: {cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
   },
   "faq": [
    {
@@ -263,7 +263,7 @@
    },
    {
     "q": "ئایا گیتواس بە خۆکاری لە واتساپ وەڵام دەداتەوە؟",
-    "a": "نەخێر. وەڵامی خۆکار لە فەیسبووک و ئینستاگرام کار دەکات. واتساپ لینکی داواکارییە، لەگەڵ ژمارەکەت و نامەیەکی داواکاریی ئامادە."
+    "a": "بەڵێ، لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا: نامەی کڕیار پەنجەرەی ٢٤ کاتژمێری وەڵامدانەوە دەکاتەوە. لینکی داواکاریی واتساپ، لەگەڵ ژمارەکەت و نامەیەکی داواکاریی ئامادە، هەر دەمێنێتەوە."
    },
    {
     "q": "گیتواس بە چەندە؟",
@@ -404,13 +404,13 @@
    "paragraphs": [
     "يمرّ البيع في كردستان والعراق غالباً من منشور على مواقع التواصل إلى التعليقات والرسائل الخاصة، ثم واتساب أو الرسالة الخاصة، ثم الدفع عند الاستلام. وجد استطلاع أُجري عام ٢٠٢٠ على ١٥٠ متسوقاً عبر الإنترنت في أربيل (Polytechnic Journal) أن ٦٧٫٣ في المئة منهم دفعوا نقداً عند الاستلام، وأن البطاقة والدفع الإلكتروني جاءا بعيداً خلفه. وتضع تقديرات القطاع حصة التجارة الإلكترونية التي تقودها مواقع التواصل في العراق عند نحو ٨٠ إلى ٩٠ في المئة؛ وهذه تقديرات لا أرقام مقيسة.",
     "تتكرر الأسئلة نفسها كل يوم: السعر، والتوصيل إلى مدينتي، والمقاس أو اللون، والعنوان. يضع كثير من البائعين رقم واتساب في نبذة الحساب وهاشتاغات بالخطين الكردي واللاتيني، مثل #هەولێر مع #hawler و #سلێمانی مع #slemani.",
-    "يقع Gituas في أول هذه السلسلة. يردّ على التعليق والرسالة الخاصة، ويجمع تفاصيل الطلب، ويعطيك نصاً قابلاً للنسخ لمندوب التوصيل. أما واتساب فيبقى رابط طلب، ولا يردّ Gituas هناك تلقائياً. لا يناسب Gituas من يبيع عبر واتساب فقط، أو يبيع خارج العراق، أو ليست لديه صفحة فيسبوك ولا حساب إنستغرام احترافي."
+    "يقع Gituas في أول هذه السلسلة. يردّ على التعليق والرسالة الخاصة، ويجمع تفاصيل الطلب، ويعطيك نصاً قابلاً للنسخ لمندوب التوصيل. ويردّ Gituas كذلك على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب، ويبقى رابط الطلب عبر واتساب في الردود والمنشورات. لا يناسب Gituas من يبيع خارج العراق، أو ليست لديه صفحة فيسبوك ولا حساب إنستغرام احترافي ولا رقم واتساب للأعمال."
    ]
   },
   "pricing": {
    "title": "أسعار Gituas: ابدأ مجاناً، ثم من {usd:BASIC} دولار شهرياً",
    "intro": "الخطة المجانية بلا مدة محددة وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق). الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتُدفع عبر Wayl. وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي: في الأساسية حوالي {replies:BASIC} رداً بالذكاء الاصطناعي أو حوالي {videos:BASIC} فيديو بالذكاء الاصطناعي، وفي الاحترافية حوالي {replies:PRO} رداً أو حوالي {videos:PRO} فيديو، وفي ماكس حوالي {replies:MAX} رداً أو حوالي {videos:MAX} فيديو. إنه رصيد واحد، فهذه الأرقام بدائل لبعضها وليست معاً. وباقات شحن الرصيد من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. أما MCP، لتطبيق الذكاء الاصطناعي الخاص بك، فمنفصل: المجاني يسمح بـ {mcpFree} إجراء كتابة شهرياً، وبلا حدود بسعر {usd:MCP} دولار شهرياً.",
-   "note": "رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. أعداد الردود والفيديوهات تقديرية بأسعار الذكاء الاصطناعي الحالية وتُقرَّب إلى الأسفل؛ فالردود الأطول والفيديوهات الأطول تستهلك أكثر. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن، ويُحتسب الذكاء الاصطناعي المستهلك من رصيد الشحن بتكلفته مضافاً إليها {margin} بالمئة. وعندما ينفد الاثنان تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي أو حتى تشحن، بينما تستمر الردود الثابتة والقواعد في الإجابة. يُستخدم Claude Opus للجزء الذي تتضمنه الخطة فقط، وما دام مفعّلاً. الخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. الحسابات لكل منصة: {cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس."
+   "note": "رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. أعداد الردود والفيديوهات تقديرية بأسعار الذكاء الاصطناعي الحالية وتُقرَّب إلى الأسفل؛ فالردود الأطول والفيديوهات الأطول تستهلك أكثر. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن، ويُحتسب الذكاء الاصطناعي المستهلك من رصيد الشحن بتكلفته مضافاً إليها {margin} بالمئة. وعندما ينفد الاثنان تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي أو حتى تشحن، بينما تستمر الردود الثابتة والقواعد في الإجابة. كل خطة أعلى تفتح نماذج دردشة أكثر، وهي مبيّنة في صفحة الأسعار. الخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. الحسابات لكل منصة: {cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس."
   },
   "faq": [
    {
@@ -419,7 +419,7 @@
    },
    {
     "q": "هل يردّ Gituas على واتساب تلقائياً؟",
-    "a": "لا. الردود التلقائية تعمل على فيسبوك وإنستغرام. واتساب رابط طلب فيه رقمك ورسالة طلب جاهزة."
+    "a": "نعم، على رقم واتساب للأعمال مربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب: رسالة المشتري تفتح نافذة ردّ مدتها ٢٤ ساعة. ويبقى رابط الطلب عبر واتساب برقمك ورسالة طلب جاهزة."
    },
    {
     "q": "كم تكلفة Gituas؟",

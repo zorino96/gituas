@@ -12,12 +12,12 @@ const usd = (n: number) => `${n} US dollars`;
 function planLines(): string[] {
   const f = pricingFacts();
   const p = CHROME.en.pricing;
-  const plans = f.plans.map((r) => {
+  const plans = f.plans.map((r, i) => {
     const parts = [
       r.price === 0
         ? `free, no time limit, with a free trial of the first ${numberIn("en", r.trialOrders)} orders or ${numberIn("en", r.trialReplies)} AI replies (whichever comes first)`
         : `${usd(r.price)} per month, including an AI credit of ${usd(r.aiUsd)} every month (${p.credit(r.units)})`,
-      r.opusUsd > 0 ? `Claude Opus for up to ${usd(r.opusUsd)} of the monthly credit, the standard model for the rest` : "standard AI model",
+      `chat models: ${p.rows.models(r, i === 0 ? null : p.plans[f.plans[i - 1].plan].name)}`,
       `up to ${r.accounts} connected accounts per platform`,
       r.mcpUnlimited ? "MCP Unlimited included" : `MCP Free (${f.mcp[0].writesPerMonth} write actions a month)`,
     ];

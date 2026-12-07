@@ -95,9 +95,11 @@ describe("website content", () => {
     }
   });
 
-  it("does not promise WhatsApp automatic replies", () => {
+  it("promises WhatsApp automatic replies only with WhatsApp's 24-hour rule", () => {
     for (const { where, lang, text } of everything.filter((e) => e.lang === "en")) {
-      expect(affirmed(text), where).not.toMatch(/WhatsApp[^.]{0,60}(automatic|auto-?repl|answers? (automatically|for you))/i);
+      for (const sentence of affirmed(text).split(/\r?\n/)) {
+        if (/WhatsApp[^.]{0,60}(automatic|auto-?repl|answers? (automatically|for you))/i.test(sentence)) expect(sentence, where).toMatch(/24-hour/);
+      }
     }
   });
 });

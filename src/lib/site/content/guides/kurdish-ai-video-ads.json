@@ -61,7 +61,7 @@
      "Free, $0: no AI video ads. It has no time limit and a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first).",
      "Basic, ${usd:BASIC} a month: ${ai:BASIC} of AI credit a month.",
      "Pro, ${usd:PRO} a month: ${ai:PRO} of AI credit a month, and MCP Unlimited included.",
-     "Max, ${usd:MAX} a month: ${ai:MAX} of AI credit a month, and MCP Unlimited included. Claude Opus, the strongest AI model, writes the video scripts within a part of the credit, and the fast model after that."
+     "Max, ${usd:MAX} a month: ${ai:MAX} of AI credit a month, and MCP Unlimited included."
     ]
    },
    {
@@ -97,7 +97,7 @@
      "Label AI content. TikTok, YouTube and Meta ask creators to label realistic AI-generated or altered content. Gituas does not set that label for you; set it yourself when you approve the post.",
      "No guaranteed results. Gituas makes the video; views, messages and orders depend on the product, the price and the audience.",
      "Platform rules apply. TikTok and YouTube need your approval of each post, and until Google finishes its review of Gituas, videos uploaded to YouTube can stay private. Meta's rules apply too, such as the 24-hour messaging window for direct messages. Paying for ads on Meta in Iraq needs an international card, and the ad is bought in Meta's own tools; Gituas gives Boost advice.",
-     "WhatsApp is an order link. Gituas does not reply automatically on WhatsApp."
+     "WhatsApp is an order link in replies and posts. Gituas also answers on a connected WhatsApp Business number, within WhatsApp's 24-hour rule."
     ]
    }
   ],
@@ -211,7 +211,7 @@
      "بەخۆڕایی، ٠ دۆلار: ڤیدیۆی ڕیکلامی AI نییە. سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە.",
      "بنەڕەت، {usd:BASIC} دۆلار مانگانە: {ai:BASIC} دۆلار باڵانسی AI لە مانگێکدا.",
      "پرۆ، {usd:PRO} دۆلار مانگانە: {ai:PRO} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە.",
-     "ماکس، {usd:MAX} دۆلار مانگانە: {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە. Claude Opus، بەهێزترین مۆدێلی زیرەکی دەستکرد، سکریپتی ڤیدیۆکان دەنووسێت لە چوارچێوەی بەشێک لە باڵانسەکەدا، دواتر مۆدێلە خێراکە جێگەی دەگرێتەوە."
+     "ماکس، {usd:MAX} دۆلار مانگانە: {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا، و MCP بێسنوور تێدایە."
     ]
    },
    {
@@ -247,7 +247,7 @@
      "ناوەڕۆکی زیرەکی دەستکرد نیشان بکە. تیکتۆک و یوتیوب و میتا داوا لە دروستکەران دەکەن ناوەڕۆکی واقیعیی بە زیرەکی دەستکرد دروستکراو یان دەستکاریکراو نیشان بکەن. گیتواس ئەو نیشانەیە بۆ تۆ دانانێت؛ کاتێک پۆستەکە پەسەند دەکەیت خۆت دایبنێ.",
      "ئەنجام گەرەنتی نییە. گیتواس ڤیدیۆکە دروست دەکات؛ بینین، نامە و داواکاری بەندن بە بەرهەمەکە، نرخەکە و بینەرەکان.",
      "یاساکانی پلاتفۆرمەکان جێبەجێ دەبن. تیکتۆک و یوتیوب پێویستیان بە پەسەندکردنی تۆیە بۆ هەر پۆستێک، و هەتا گووگڵ پێداچوونەوەکەی بۆ گیتواس تەواو دەکات ئەو ڤیدیۆیانەی بۆ یوتیوب ئەپلۆد دەکرێن لەوانەیە تایبەت بمێننەوە. هەروەها یاساکانی میتا جێبەجێ دەبن، وەک پەنجەرەی ٢٤ کاتژمێری نامەی تایبەت. پارەدان بۆ ڕیکلام لە میتا لە عێراق پێویستی بە کارتی نێودەوڵەتی هەیە و ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕدرێت؛ گیتواس ئامۆژگاری بووست دەدات.",
-     "واتساپ لینکی داواکارییە. گیتواس لە واتساپ وەڵامی خۆکار نادات."
+     "واتساپ لینکی داواکارییە لە وەڵام و پۆستەکاندا. گیتواس لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا."
     ]
    }
   ],
@@ -361,7 +361,7 @@
      "المجانية، ٠ دولار: لا إعلانات فيديو بالذكاء الاصطناعي. بلا مدة محددة ولها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق).",
      "الأساسية، {usd:BASIC} دولار شهرياً: رصيد ذكاء اصطناعي {ai:BASIC} دولار في الشهر.",
      "الاحترافية، {usd:PRO} دولار شهرياً: رصيد {ai:PRO} دولار في الشهر، مع MCP غير محدود.",
-     "ماكس، {usd:MAX} دولار شهرياً: رصيد {ai:MAX} دولار في الشهر، مع MCP غير محدود. يكتب Claude Opus، أقوى نموذج ذكاء اصطناعي، نصوص الفيديو ضمن جزء من الرصيد، ثم يتولى النموذج السريع ذلك."
+     "ماكس، {usd:MAX} دولار شهرياً: رصيد {ai:MAX} دولار في الشهر، مع MCP غير محدود."
     ]
    },
    {
@@ -397,7 +397,7 @@
      "ضع وسم المحتوى المولَّد بالذكاء الاصطناعي بنفسك. يطلب تيك توك ويوتيوب وMeta من صانعي المحتوى وضع وسم على المحتوى الواقعي المولَّد أو المعدَّل بالذكاء الاصطناعي. لا يضع Gituas هذا الوسم نيابةً عنك؛ ضعه بنفسك عند الموافقة على المنشور.",
      "لا نتائج مضمونة. Gituas يصنع الفيديو؛ أما المشاهدات والرسائل والطلبات فتعتمد على المنتج والسعر والجمهور.",
      "قواعد المنصات تنطبق. يحتاج تيك توك ويوتيوب إلى موافقتك على كل منشور، وإلى أن تنتهي Google من مراجعة Gituas قد تبقى الفيديوهات المرفوعة إلى يوتيوب خاصة. وتنطبق قواعد Meta أيضاً، مثل نافذة ٢٤ ساعة للرسائل الخاصة. والدفع للإعلانات على Meta في العراق يحتاج بطاقة دولية، ويُشترى الإعلان في أدوات Meta نفسها؛ ويقدم Gituas نصائح الترويج (Boost).",
-     "واتساب (WhatsApp) رابط طلب. لا يرد Gituas تلقائياً على واتساب."
+     "واتساب (WhatsApp) رابط طلب في الردود والمنشورات. ويرد Gituas أيضاً على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب."
     ]
    }
   ],

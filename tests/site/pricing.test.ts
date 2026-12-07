@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/db", () => ({ db: {} }));
 
 import { TRIAL } from "@/lib/billing/trial-limits";
+import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { AI_USD, MCP_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
@@ -37,6 +38,20 @@ describe("pricing rows", () => {
   it("shows the Opus part only while Opus is on", () => {
     vi.stubEnv("AI_OPUS_ENABLED", "0");
     expect(planRows().every((r) => r.opusUsd === 0)).toBe(true);
+  });
+
+  it("reads the chat models of each plan from the model catalog, Opus only while it is on", () => {
+    const rows = planRows();
+    const count = (plan: string) => MODEL_CATALOG.filter((m) => m.minPlan === plan && !/opus/i.test(m.id)).length;
+    for (const p of ["FREE", "BASIC", "PRO"] as const) expect(rows.find((r) => r.plan === p)!.chatModels).toHaveLength(count(p));
+    expect(rows[0].chatModels).toHaveLength(4);
+    expect(rows[3].chatModels).toContain("Claude Opus");
+    vi.stubEnv("AI_OPUS_ENABLED", "0");
+    expect(planRows()[3].chatModels).not.toContain("Claude Opus");
+    for (const lang of ["en", "ku", "ar"] as const) {
+      const c = CHROME[lang].pricing.rows;
+      expect(c.models(rows[1], CHROME[lang].pricing.plans.FREE.name)).toContain("Llama");
+    }
   });
 
   it("has the MCP and top-up tables", () => {

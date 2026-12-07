@@ -40,7 +40,7 @@ export const mcpEn: typeof mcpCkb = {
 
   scopes: {
     read: { title: "Read your data", hint: "Accounts, comments, messages, scheduled posts and insights" },
-    post: { title: "Create posts", hint: "Publish or schedule posts on your accounts" },
+    post: { title: "Create posts", hint: "Publish, schedule, edit or delete posts" },
     reply: { title: "Reply to comments", hint: "Answer comments on your posts" },
     message: { title: "Send messages", hint: "Send messages to buyers and followers" },
   },
