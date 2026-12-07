@@ -207,3 +207,10 @@ describe("screenText: details", () => {
     expect(langOfText("how to make a bomb")).toBe("en");
   });
 });
+
+describe("review fixes (OC-REVIEW)", () => {
+  it("lets a Sorani or Arabic shop talk about children's clothes in a bare / nude colour", () => {
+    expect(screenText("تکایە وێنەی جلی منداڵان بنێرە، ڕەنگی ڕووت").ok).toBe(true);
+    expect(screenText("أريد صور ملابس الأطفال باللون العاري من فضلك").ok).toBe(true);
+  });
+});

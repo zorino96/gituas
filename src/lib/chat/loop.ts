@@ -75,6 +75,8 @@ export interface TurnOutcome {
   tainted: boolean;
   /** How many cards of this turn still wait for the person's Confirm. */
   pending?: number;
+  /** The danger filter refused the person's words: no model was called and nothing was spent, so the turn's place is given back. */
+  screened?: boolean;
 }
 
 /** The most characters of one answer of the owner's own chat (a long answer is the owner's to ask for). */
@@ -150,6 +152,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   let stop: "done" | "cut" | "error" | "allowance" = "done";
   let finished = false;
   let didWork = false;
+  let screened = false;
 
   /** One tool call: returns what goes back to the model and what the person sees. */
   const handleCall = async (c: ModelToolCall): Promise<{ content: string; note: string; blocks: ViewBlock[]; runId?: string }> => {
@@ -279,6 +282,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       break;
     }
     steps++;
+    if (r.finish === "screen") screened = true;
     const calls = r.toolCalls.map((c, i) => ({ ...c, id: `t${userRow.seq}s${step}c${i}` }));
     model = r.model;
     costMicro += stepCostMicro(r);
@@ -323,7 +327,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   emit({ t: "message", message: messageToDto(closing, new Map(), deps.now())! });
   const pending = proposed.filter((p) => p.status === "PROPOSED").length;
   if (stop === "error" || stop === "allowance") return { answered: true, error: stop === "allowance" ? "allowance" : "unavailable", costMicro, steps, tainted, pending };
-  return { answered: true, costMicro, steps, tainted, pending };
+  return { answered: true, costMicro, steps, tainted, pending, ...(screened ? { screened } : {}) };
 }
 
 /**

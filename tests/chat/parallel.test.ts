@@ -113,4 +113,13 @@ describe("the workspace's parallel cap", () => {
     expect(m.countRunningThreads).not.toHaveBeenCalled();
     expect(m.refundSlot).toHaveBeenCalledTimes(1);
   });
+
+  it("gives the place back for free when the danger filter refused the words (no model was called, nothing was paid)", async () => {
+    m.countRunningThreads.mockResolvedValue(1);
+    m.runTurn.mockResolvedValue({ answered: true, screened: true });
+    const ev = await run();
+    expect(ev.some((e) => e.t === "error")).toBe(false);
+    expect(m.refundSlot).toHaveBeenCalledTimes(1);
+    expect(m.takeDaily).not.toHaveBeenCalled();
+  });
 });

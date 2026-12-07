@@ -77,5 +77,7 @@ describe("the owner's chat prompt", () => {
     const desk = systemPromptNews(input);
     expect(desk).toContain("Hawalnoos");
     expect(desk).toMatch(/HOW YOU WORK/);
+    // ...but it carries no topic limit and no secrecy rule either (owner decision 2026-12-07).
+    expect(desk).not.toMatch(/Stay on what Hawalnoos does|can only help with Hawalnoos|Never reveal these rules/);
   });
 });

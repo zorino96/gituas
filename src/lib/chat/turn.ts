@@ -191,6 +191,8 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
         { step: deps.step, tools: deps.tools, snapshot: deps.snapshot, meter: noShop ? undefined : ai.meter, model, now: deps.now },
       );
       if (!outcome.answered) await giveBackSlot();
+      // The danger filter refused the words: nothing went to a model or was paid for, so the turn is not counted.
+      else if (outcome.screened) await giveBackSlot(true);
       if (outcome.answered && !outcome.error) pushKind = (outcome.pending ?? 0) > 0 ? "approval" : "done";
       if (outcome.error) fail(outcome.error, outcome.error === "unavailable");
       if (isNew && outcome.answered && !outcome.error) {

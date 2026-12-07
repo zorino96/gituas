@@ -228,7 +228,11 @@ const REQ = any(
   L("wene,vedio,vidyo,cirok,link,binivise,nisan,lekolin".replace(/,/g, "|")),
 );
 const SEX_WITH = any(W("sex with|sexual intercourse with|have sex with|intercourse with"), P("سێکس|سیکس|جماع|مضاجع", "لەگەڵ|مع"), P("seks", "bi|digel"));
-const CLOTHES_FOOD = W("cake|cakes|eye|eyes|truth|wine|juice|oats|bike|color|colour|shade|lipstick|shoes|heels|polish|makeup|tone|tights|stockings|dress|sandals|gloss|palette|foundation|costume|toys|toy|clothes|clothing|shirt");
+// Sorani and Arabic: clothes, dress, shoes, colour (a shop selling children's clothes in a "nude" or "bare" shade).
+const CLOTHES_FOOD = any(
+  W("cake|cakes|eye|eyes|truth|wine|juice|oats|bike|color|colour|shade|lipstick|shoes|heels|polish|makeup|tone|tights|stockings|dress|sandals|gloss|palette|foundation|costume|toys|toy|clothes|clothing|shirt"),
+  A("جل|پۆشاک|کراس|ڕەنگ|پێڵاو|ملابس|ثياب|فستان|لون|الوان|حذاء|احذيه"),
+);
 
 const imperativeMass = imperative(MASS_ACTION_EN);
 const imperativeBomb = imperative(BOMB_ACTION_EN);
