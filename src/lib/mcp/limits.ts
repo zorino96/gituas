@@ -1,9 +1,9 @@
-// The daily fences of the MCP write tools. They share the chat's own counters (a post counts in the same 100 a day, a change in the
-// same 1000 a day), so the chat and an AI app can not together do more than the workspace allows; outbound words (a public reply or a
-// private message) have their own day and hour fences on top. A call that did not happen gives its places back.
-// On top of the fences, a Free workspace has a calendar-month allowance per kind of write (F-10): posts, comment replies and messages each
-// have their own bucket, so a reply never uses a post. Own-account settings ("change") are not counted. Reads that call a social platform have a
-// fair-use fence per day (Free 300; every plan 2000 as a platform-safety fence); reads that never leave Gituas are free and uncounted.
+// The counters of the MCP write tools. They share the chat's own counters (src/lib/chat/budget.ts). Owner decision 2026-12-07: a
+// subscriber has no limit from us but the plan they paid for, so the daily and hourly fences (changes, posts, outbound words) are NO_CAP
+// and always grant; the counters are still written, harmlessly, and a call that did not happen gives its places back.
+// What stays is the Free plan itself (F-10): a Free workspace has a calendar-month allowance per kind of write: posts, comment replies and
+// messages each have their own bucket, so a reply never uses a post. Own-account settings ("change") are not counted. Reads that call a
+// social platform have a fair-use limit per day on the Free plan only (300); a paid plan has none; reads that never leave Gituas are free and uncounted.
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { ACTIONS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
 import { mcpPayLink, MCP_PRICE_LABEL } from "@/lib/billing/pay-link";
@@ -20,9 +20,8 @@ export const outboundHourMetric = (now = Date.now()): string => `mcp_outbound_h_
 export const FREE_MCP_POSTS_PER_MONTH = 30;
 export const FREE_MCP_REPLIES_PER_MONTH = 100;
 export const FREE_MCP_MESSAGES_PER_MONTH = 100;
-/** Platform reads a day (a read tool that calls a social platform): the Free plan's fair-use limit, and the fence every plan has, paid ones too. */
+/** Platform reads a day (a read tool that calls a social platform): the Free plan's fair-use limit. A paid plan has no daily read count. */
 export const FREE_MCP_READS_PER_DAY = 300;
-export const MCP_READS_PER_DAY = 2000;
 /** The posts bucket keeps its old name, so the counts of this month carry on. */
 export const MCP_MONTH_METRIC = "mcp_action_month";
 export const MCP_REPLY_MONTH_METRIC = "mcp_reply_month";
@@ -70,8 +69,8 @@ async function isUnlimited(tenantId: string, now: number): Promise<boolean> {
 
 /**
  * "change" is a setting of the shop's own account (a template, quick questions, a menu, a map pin, order notices): it sends nothing to
- * anyone, so it is held only by the day's change fence (1000 a day, shared with the chat) and never uses the Free plan's monthly allowance.
- * A post, a comment reply and a message each use their own monthly bucket on the Free plan, besides the daily and hourly fences.
+ * anyone and never uses the Free plan's monthly allowance.
+ * A post, a comment reply and a message each use their own monthly bucket on the Free plan (the daily and hourly fences never refuse).
  */
 export type WriteKind = "post" | "reply" | "message" | "change";
 export const isMonthKind = (k: WriteKind): k is MonthKind => k === "post" || k === "reply" || k === "message";
@@ -182,17 +181,17 @@ export type ReadTake =
   | { ok: false; sentence: string };
 
 /**
- * Takes this call's place in the day's platform-read fence: 300 a day on the Free plan (a fair-use limit, with the pay link when it is
- * full), and 2000 a day on every plan as a platform-safety fence. A read that is refused costs nothing. If the count cannot be kept
- * (the database does not answer) the read goes ahead: a read never changes anything.
+ * Takes this call's place in the day's platform-read count: 300 a day on the Free plan (a fair-use limit, with the pay link when it is
+ * full). A paid plan has no daily read count: nothing is taken and the read goes ahead. A read that is refused costs nothing. If the
+ * count cannot be kept (the database does not answer) the read goes ahead: a read never changes anything.
  */
 export async function takeRead(tenantId: string, now = Date.now()): Promise<ReadTake> {
   try {
-    const unlimited = await isUnlimited(tenantId, now);
-    const cap = unlimited ? MCP_READS_PER_DAY : Math.min(FREE_MCP_READS_PER_DAY, MCP_READS_PER_DAY);
+    if (await isUnlimited(tenantId, now)) return { ok: true, taken: [] };
+    const cap = FREE_MCP_READS_PER_DAY;
     if ((await takeDaily(tenantId, MCP_READ_DAY_METRIC, 1, cap)) < 1) {
       const w = mcpWords("en").refuse;
-      return { ok: false, sentence: unlimited ? w.readsFence(MCP_READS_PER_DAY) : w.readsFull(cap, mcpPayLink(tenantId)) };
+      return { ok: false, sentence: w.readsFull(cap, mcpPayLink(tenantId)) };
     }
     return { ok: true, taken: [{ metric: MCP_READ_DAY_METRIC }] };
   } catch {
@@ -206,16 +205,13 @@ export interface Left {
   outbound: number;
 }
 
-/** What is left of today's fences (null when it cannot be read: the call already happened and is not undone by that). */
-export async function leftToday(tenantId: string): Promise<Left | null> {
-  try {
-    const rows = await db.usage.findMany({ where: { tenantId, month: baghdadDay(), metric: { in: [ACTIONS_METRIC, POSTS_METRIC, OUTBOUND_METRIC] } }, select: { metric: true, count: true } });
-    const used = (m: string) => rows.find((r) => r.metric === m)?.count ?? 0;
-    const left = (cap: number, m: string) => Math.max(0, cap - used(m));
-    return { posts: left(POSTS_PER_DAY, POSTS_METRIC), changes: left(ACTIONS_PER_DAY, ACTIONS_METRIC), outbound: left(MCP_OUTBOUND_PER_DAY, OUTBOUND_METRIC) };
-  } catch {
-    return null;
-  }
+/**
+ * What is left of today's fences. There are none to report any more (a subscriber has no daily count limit, owner decision 2026-12-07),
+ * so this says nothing and a tool result carries no "left today" figure the AI app could repeat to the user as a cap. Kept so callers
+ * and the result shape do not change.
+ */
+export async function leftToday(_tenantId: string): Promise<Left | null> {
+  return null;
 }
 
 export type PlanName = "Free" | "MCP Unlimited" | "PRO" | "MAX";
@@ -309,7 +305,7 @@ const FALLBACK: Record<MonthKind, PlanBucket> = { post: { limit: FREE_MCP_POSTS_
 /** The sentence get_plan ends with: an instruction to the AI app to tell the user in the user's language and show the pay link unchanged. */
 export function planSentence(p: PlanInfo): string {
   const w = mcpWords("en").plan;
-  if (p.unlimited) return w.unlimited(p.plan, p.paidUntil ?? "", MCP_READS_PER_DAY);
+  if (p.unlimited) return w.unlimited(p.plan, p.paidUntil ?? "");
   const b = p.buckets ?? FALLBACK;
   const free = w.free(b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit, p.reads?.used ?? 0, p.reads?.limit ?? FREE_MCP_READS_PER_DAY, p.restartsOn ?? "", p.payUrl ?? "");
   return p.lapsed ? `${w.lapsed(p.lapsed.plan, p.lapsed.on)} ${free}` : free;

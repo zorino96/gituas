@@ -53,9 +53,9 @@ beforeEach(() => {
 });
 
 describe("askAssistantAction", () => {
-  it("answers a shop's question, counting one place of the day and the month", async () => {
+  it("answers a shop's question, counting a place that never runs out (the allowance is the only guard)", async () => {
     expect(await askAssistantAction(ask)).toEqual({ ok: true, reply: "وەڵام", followups: ["دواتر؟"], proposal: null });
-    expect(vi.mocked(claimSlot).mock.calls[0][2]).toEqual({ month: 24, day: 4 });
+    expect(vi.mocked(claimSlot).mock.calls[0][2]).toEqual({ month: 1_000_000_000, day: 1_000_000_000 });
     expect(vi.mocked(askAssistant).mock.calls[0][0]).toMatchObject({ tenantId: "t1", lang: "en", uncounted: false });
   });
 
@@ -109,7 +109,16 @@ describe("askAssistantAction", () => {
     expect(askAssistant).not.toHaveBeenCalled();
   });
 
-  it("gives the place back when no answer could be made, but only a few times a day", async () => {
+  it("gives a shop's place back whenever no answer could be made (its calls are metered, there is no count to guard)", async () => {
+    vi.mocked(askAssistant).mockRejectedValue(new Error("down"));
+    vi.mocked(takeDaily).mockResolvedValue(0);
+    expect(await askAssistantAction(ask)).toMatchObject({ ok: false, contact: true });
+    await askAssistantAction(ask);
+    expect(refundSlot).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives a workspace with no shop its place back only a few times a day", async () => {
+    plan.aiUsd = 0;
     vi.mocked(askAssistant).mockRejectedValue(new Error("down"));
     expect(await askAssistantAction(ask)).toMatchObject({ ok: false, contact: true });
     expect(refundSlot).toHaveBeenCalledTimes(1);

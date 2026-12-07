@@ -136,16 +136,20 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
   // Nothing usable was made: the place goes back, once. A failure that may have been paid for gives it back a few times a day only
   // (so it cannot loop for free); a refusal before any work (busy, no such thread) costs nothing and always gives it back.
   let refunded = false;
+  // A metered shop's turns are not counted against it (budget.ts chatCaps), so there is no count to guard: its place always goes back.
+  // The AI cost of a failed turn is metered either way. Desks and no-shop workspaces keep the per-day refund cap.
+  let meteredShop = false;
   const giveBackSlot = async (free = false) => {
     if (!slot?.ok || refunded) return;
     refunded = true;
-    if (free || (await takeDaily(actor.tenantId, "chat_refund_day", 1, CHAT_REFUNDS_PER_DAY).catch(() => 0)) > 0) await refundSlot(actor.tenantId, CHAT_SLOTS, slot).catch(() => undefined);
+    if (free || meteredShop || (await takeDaily(actor.tenantId, "chat_refund_day", 1, CHAT_REFUNDS_PER_DAY).catch(() => 0)) > 0) await refundSlot(actor.tenantId, CHAT_SLOTS, slot).catch(() => undefined);
   };
   try {
     // The plan's chat turns: one per question, whatever the number of model calls it takes. A shortcut takes none.
     const plan = await chatPlanOf(actor);
     const noShop = plan.unmetered;
     const caps = plan.caps;
+    meteredShop = actor.kind === "shop" && !plan.unmetered;
     // A desk whose trial and plan have ended may only read: typed turns are refused (the shortcuts still work).
     if (!quick && plan.frozen) return fail("frozen");
     if (!quick) {

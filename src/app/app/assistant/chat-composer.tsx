@@ -307,7 +307,10 @@ export function Composer({
           {textBlocked}
         </p>
       ) : (
-        remaining && <p className="ch-foot left">{c.left(remaining.day, remaining.month)}</p>
+        remaining && (
+          // No daily count for a shop: its day number is the month's, so only the month is said.
+          <p className="ch-foot left">{remaining.day >= remaining.month ? c.leftMonth(remaining.month) : c.left(remaining.day, remaining.month)}</p>
+        )
       )}
     </form>
   );

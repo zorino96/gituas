@@ -167,8 +167,9 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
     }
     return { ok: true, reply: answer.reply, followups: answer.followups, proposal };
   } catch {
-    // No answer was made: the place goes back, a few times a day (a failure after a paid call must not loop for free).
-    if ((await takeDaily(ws.id, "assistant_refund_day", 1, REFUNDS_PER_DAY).catch(() => 0)) > 0) {
+    // No answer was made: the place goes back. A shop with an allowance has no count to guard (its calls are metered); the other
+    // workspaces get it back a few times a day only (a failure after a paid call must not loop for free).
+    if (!noShop || (await takeDaily(ws.id, "assistant_refund_day", 1, REFUNDS_PER_DAY).catch(() => 0)) > 0) {
       await refundSlot(ws.id, ASSISTANT_SLOTS, slot).catch(() => undefined);
     }
     return { ok: false, error: a.failed, contact: true };

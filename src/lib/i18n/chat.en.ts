@@ -84,6 +84,7 @@ export const chatEn: typeof chatCkb = {
     quickGroup: "Quick buttons",
     quickHint: "These buttons use no AI and do not count against your chats.",
     left: (day: number, month: number) => `Chats left: ${nf.format(day)} today · ${nf.format(month)} this month`,
+    leftMonth: (month: number) => `Chats left this month: ${nf.format(month)}`,
     lastOnes: "Today's chats are used up. The quick buttons still work.",
     model: {
       label: "AI model",

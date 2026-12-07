@@ -102,7 +102,7 @@ function ChatCardBody({ initial }: { initial: ChatCardState }) {
         </p>
       ) : (
         <p className="gm-hint" role="status">
-          {t.composer.left(initial.remaining.day, initial.remaining.month)}
+          {initial.remaining.day >= initial.remaining.month ? t.composer.leftMonth(initial.remaining.month) : t.composer.left(initial.remaining.day, initial.remaining.month)}
           {initial.allowancePercent !== null && <> · {s.allowanceUsed(initial.allowancePercent)}</>}
         </p>
       )}

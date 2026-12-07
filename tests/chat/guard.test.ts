@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { cleanAnswer, cleanOutbound, decide, ownerCorpus, stripInvisible, titleFrom } from "@/lib/chat/guard";
-import { chatCaps } from "@/lib/chat/budget";
+import { chatCaps, NO_CAP } from "@/lib/chat/budget";
 import { noteOf, sanitizeDeep, sanitizeText, wrapForModel } from "@/lib/chat/wrap";
 import type { Autonomy, Risk } from "@/lib/chat/types";
 
@@ -122,11 +122,7 @@ describe("wrapForModel", () => {
 });
 
 describe("chatCaps", () => {
-  it("follows the plan's allowance with a floor and a ceiling", () => {
-    expect(chatCaps(0.08)).toEqual({ month: 10, day: 4 });
-    expect(chatCaps(1.25)).toEqual({ month: 150, day: 30 });
-    expect(chatCaps(7.5)).toEqual({ month: 900, day: 180 });
-    expect(chatCaps(1000).month).toBe(5000);
-    expect(chatCaps(1000).day).toBe(500);
+  it("counts no turns against a shop, whatever its allowance: the allowance is the only guard (owner decision 2026-12-07)", () => {
+    for (const usd of [0.08, 1.25, 7.5, 1000]) expect(chatCaps(usd)).toEqual({ month: NO_CAP, day: NO_CAP });
   });
 });

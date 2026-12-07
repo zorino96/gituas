@@ -21,7 +21,7 @@ vi.mock("@/lib/chat/system", () => ({ systemPrompt: () => "system", hasProfileSt
 vi.mock("@/lib/chat/system-news", () => ({ systemPromptNews: () => "system" }));
 
 import { AllowanceExhausted, type ChatStepResult } from "@/lib/ai/chat";
-import { ACTIONS_PER_DAY, LIMITS, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
+import { ACTIONS_PER_DAY, LIMITS, NO_CAP, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
 import { runTurn, type TurnDeps } from "@/lib/chat/loop";
 import { say } from "@/lib/chat/text";
 import { defineRead, type ChatEvent } from "@/lib/chat/types";
@@ -81,8 +81,8 @@ describe("the working limits", () => {
     expect(LIMITS.lockMs).toBeGreaterThan(LIMITS.deadlineMs + 10_000);
   });
 
-  it("put the daily fences at 1000 changes, 100 posts, 1000 outbound a day and 300 an hour", () => {
-    expect([ACTIONS_PER_DAY, POSTS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR]).toEqual([1_000, 100, 1_000, 300]);
+  it("have no daily count on changes, posts or outbound sends for a shop (owner decision 2026-12-07)", () => {
+    expect([ACTIONS_PER_DAY, POSTS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR]).toEqual([NO_CAP, NO_CAP, NO_CAP, NO_CAP]);
   });
 
   it("honours 12 tool calls of one step (none is skipped)", async () => {

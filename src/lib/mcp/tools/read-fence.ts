@@ -1,6 +1,6 @@
-// The fair-use fence on the read tools of /mcp. A read that calls a social platform (stats, insights, comments, conversations, post lists,
-// profiles, mentions, health, analytics) takes one place in the day's read count: 300 a day on the Free plan, 2000 a day on every plan as a
-// platform-safety fence (src/lib/mcp/limits.ts takeRead). A read that never leaves Gituas (the plan, the accounts, the uploads, the lists
+// The fair-use limit on the read tools of /mcp. A read that calls a social platform (stats, insights, comments, conversations, post lists,
+// profiles, mentions, health, analytics) takes one place in the day's read count: 300 a day on the Free plan; a paid plan has no daily
+// read count (owner decision 2026-12-07; src/lib/mcp/limits.ts takeRead). A read that never leaves Gituas (the plan, the accounts, the uploads, the lists
 // Gituas keeps itself, the links and the coming-soon list) is free and not counted. A read that fails or is refused gives its place back.
 import { giveBackSlots, takeRead } from "@/lib/mcp/limits";
 import type { McpToolDef } from "@/lib/mcp/tools/types";

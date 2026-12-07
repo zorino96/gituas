@@ -41,7 +41,7 @@ export interface McpRow {
   repliesPerMonth: number | null;
   /** Messages a calendar month; null = no monthly cap. */
   messagesPerMonth: number | null;
-  /** The fair-use limit of platform reads a day on this plan; null = the platform-safety fence only (see MCP_READS_PER_DAY). */
+  /** The fair-use limit of platform reads a day on this plan; null = no daily read limit (a paid plan). */
   readsPerDay: number | null;
 }
 

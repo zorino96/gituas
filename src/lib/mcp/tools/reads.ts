@@ -10,7 +10,7 @@ import { ToolRefusal, type ReadTool, type ToolCtx } from "@/lib/chat/types";
 import { wrapForModel } from "@/lib/chat/wrap";
 import { db } from "@/lib/db";
 import { accountUsage } from "@/lib/oauth/account-limit";
-import { MCP_READS_PER_DAY, planLine, planSentence, readPlan } from "@/lib/mcp/limits";
+import { planLine, planSentence, readPlan } from "@/lib/mcp/limits";
 import { noAccountText } from "@/lib/mcp/tools/links";
 import { can } from "@/lib/newsroom/roles";
 import { soonNote, soonSentence } from "@/lib/platform/coming-soon";
@@ -274,7 +274,7 @@ const get_plan: McpToolDef = {
       ...(p.lapsed ? { lapsed: { plan: p.lapsed.plan, ended_on: p.lapsed.on } } : {}),
       month: p.month,
       ...(p.unlimited
-        ? { platform_reads_per_day_fence: MCP_READS_PER_DAY }
+        ? { daily_limits: "none" }
         : {
             free_limit: p.limit,
             used_this_month: p.used,

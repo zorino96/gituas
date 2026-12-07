@@ -84,6 +84,7 @@ export const chatCkb = {
     quickGroup: "دوگمەی خێرا",
     quickHint: "ئەم دوگمانە AI بەکارناهێنن و لە ژمارەی چاتەکانت ناژمێردرێن.",
     left: (day: number, month: number) => `چاتی ماوە: ئەمڕۆ ${num(day)} · ئەم مانگە ${num(month)}`,
+    leftMonth: (month: number) => `چاتی ماوە لەم مانگەدا: ${num(month)}`,
     lastOnes: "چاتەکانی ئەمڕۆت تەواو بوون. دوگمە خێراکان هێشتا کار دەکەن.",
     model: {
       label: "مۆدێلی AI",

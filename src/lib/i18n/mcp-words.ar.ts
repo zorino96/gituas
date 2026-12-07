@@ -60,9 +60,8 @@ export const mcpAr: typeof mcpCkb = {
     monthFull: (kind: McpMonthKind, limit: number, resetsOn: string, url: string) => `قل للمستخدم بلغته: استُنفد حد الباقة المجانية لهذا الشهر (${limit} ${NOUN_AR[kind]})؛ لم يُرسل أي شيء؛ يتجدد الحد في ${resetsOn}؛ MCP غير المحدود بـ 4 دولارات شهريا ودون حد شهري، ادفع من هنا: ${url} (اعرض الرابط كما هو). باقتا Gituas AI PRO وMAX تشملانه.`,
     // Added to a successful write on the Free plan when its bucket has 5 posts or 10 replies or messages left, or fewer.
     monthLow: (kind: McpMonthKind, left: number, limit: number, resetsOn: string, url: string) => `المتبقي مجانا هذا الشهر: ${left} من ${limit} ${NOUN_AR[kind]} (يتجدد في ${resetsOn}). غير المحدود بـ 4 دولارات شهريا: ${url}`,
-    // The fair-use fence on reads that call a social platform: the Free plan's 300 a day (with the pay link), and the 2000 a day every plan has.
+    // The fair-use limit on reads that call a social platform: the Free plan's 300 a day (with the pay link). A paid plan has none.
     readsFull: (limit: number, url: string) => `قل للمستخدم بلغته: بلغت الباقة المجانية حد الاستخدام العادل لليوم (${limit} قراءة من المنصات)؛ لم يضِع شيء، وقراءة الخطة والحسابات والملفات المرفوعة تبقى مجانية؛ يتجدد الحد غدا؛ MCP غير المحدود بـ 4 دولارات شهريا يرفعه ولا حد شهريا فيه للمنشورات والردود على التعليقات والرسائل، ادفع من هنا: ${url} (اعرض الرابط كما هو). باقتا Gituas AI PRO وMAX تشملانه.`,
-    readsFence: (limit: number) => `بلغت حد الأمان اليومي لقراءة المنصات (${limit}). حاول مجددا غدا.`,
     whenSoon: "اختر وقتاً يبعد خمس دقائق على الأقل عن الآن.",
     whenFar: "اختر وقتاً خلال 30 يوماً فقط.",
     mediaMissing: "لم نجد معرّف هذه الوسيطة في مساحة العمل هذه. اطلب رابط رفع جديداً.",
@@ -94,7 +93,7 @@ export const mcpAr: typeof mcpCkb = {
   // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.
   plan: {
     free: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, readsUsed: number, readsLimit: number, resetsOn: string, url: string) => `الخطة: مجانية. المتبقي هذا الشهر: ${leftPosts} من ${limitPosts} منشورا، و${leftReplies} من ${limitReplies} رد على التعليقات، و${leftMessages} من ${limitMessages} رسالة؛ ويتجدد كل منها في ${resetsOn}. القراءة مجانية حتى حد الاستخدام العادل: ${readsLimit} قراءة من المنصات يوميا (استُخدم اليوم ${readsUsed})؛ أما قراءة الخطة والحسابات والملفات المرفوعة فلا تُحتسب أبدا. MCP غير محدود بـ 4 دولارات شهرياً دون حد شهري، ادفع من هنا: ${url} (اعرض الرابط كما هو). خطتا Gituas AI PRO وMAX تشملانه. أخبر المستخدم بلغته.`,
-    unlimited: (name: string, until: string, reads: number) => `الخطة: ${name}، مدفوعة حتى ${until}. لا حد شهرياً للمنشورات والردود على التعليقات والرسائل؛ ولقراءة المنصات حد أمان قدره ${reads} في اليوم. أخبر المستخدم بلغته.`,
+    unlimited: (name: string, until: string) => `الخطة: ${name}، مدفوعة حتى ${until}. لا حد شهرياً ولا يومياً للمنشورات والردود على التعليقات والرسائل وقراءة المنصات. أخبر المستخدم بلغته.`,
     lapsed: (name: string, on: string) => `انتهت ${name} في ${on}، لذلك عادت مساحة العمل إلى الخطة المجانية.`,
     lineFree: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number) => `الخطة: مجانية، المتبقي هذا الشهر: ${leftPosts} من ${limitPosts} منشورا، و${leftReplies} من ${limitReplies} رد على التعليقات، و${leftMessages} من ${limitMessages} رسالة.`,
     lineFreeLow: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, url: string) => `الخطة: مجانية، المتبقي هذا الشهر قليل: ${leftPosts} من ${limitPosts} منشورا، و${leftReplies} من ${limitReplies} رد على التعليقات، و${leftMessages} من ${limitMessages} رسالة. غير المحدود بـ 4 دولارات شهرياً: ${url} (اعرض الرابط كما هو)`,

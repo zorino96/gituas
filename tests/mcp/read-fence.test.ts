@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// The fair-use fence on the platform reads of /mcp: 300 a day on the Free plan (with the pay link), 2000 a day on every plan, paid ones too.
-// The database is replaced by counters. What is tested is ours: the 301st read of a Free day is refused while the local reads stay free, a paid
-// plan has no month bucket but the 2000 fence holds, a refused or failed read costs nothing, and the daily write fences are not touched.
+// The fair-use limit on the platform reads of /mcp: 300 a day on the Free plan (with the pay link); a paid plan has no daily read count
+// (owner decision 2026-12-07). The database is replaced by counters. What is tested is ours: the 301st read of a Free day is refused while the
+// local reads stay free, a paid plan has no month bucket and no daily read count, a refused or failed read costs nothing, and the daily write fences are not touched.
 
 const h = vi.hoisted(() => ({
   counters: new Map<string, number>(),
@@ -32,7 +32,7 @@ vi.mock("@/lib/db", () => {
 });
 
 import { baghdadDay } from "@/lib/ai/slots";
-import { FREE_MCP_READS_PER_DAY, MCP_MONTH_METRIC, MCP_READ_DAY_METRIC, MCP_READS_PER_DAY, mcpMonth, takeRead } from "@/lib/mcp/limits";
+import { FREE_MCP_READS_PER_DAY, MCP_MONTH_METRIC, MCP_READ_DAY_METRIC, mcpMonth, takeRead } from "@/lib/mcp/limits";
 import { isPlatformRead, withReadFence } from "@/lib/mcp/tools/read-fence";
 import type { McpToolCtx, McpToolDef } from "@/lib/mcp/tools/types";
 
@@ -53,8 +53,8 @@ beforeEach(() => {
 });
 
 describe("takeRead", () => {
-  it("has 300 reads a day on Free and 2000 on every plan", () => {
-    expect([FREE_MCP_READS_PER_DAY, MCP_READS_PER_DAY]).toEqual([300, 2000]);
+  it("has 300 reads a day on Free", () => {
+    expect(FREE_MCP_READS_PER_DAY).toBe(300);
   });
 
   it("refuses the 301st platform read of a Free day, with the pay link, and the refused read keeps no place", async () => {
@@ -70,23 +70,22 @@ describe("takeRead", () => {
     expect(readsToday()).toBe(300);
   });
 
-  it("a paid plan has no month bucket and is held at 2000 reads a day", async () => {
+  it("a paid plan has no month bucket and no daily read count: the 2001st read still goes and nothing is counted", async () => {
     h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: future };
-    setReads(1999);
-    expect((await takeRead(T)).ok).toBe(true); // the 2000th
-    const r = await takeRead(T); // the 2001st
-    expect(r.ok).toBe(false);
-    if (!r.ok) {
-      expect(r.sentence).toContain("2000");
-      expect(r.sentence).not.toContain("billing/confirm");
-    }
+    setReads(2000);
+    const r = await takeRead(T);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.taken).toEqual([]);
     expect(readsToday()).toBe(2000);
     expect(h.counters.get(`${T}|${mcpMonth()}|${MCP_MONTH_METRIC}`)).toBeUndefined();
   });
 
-  it("PRO and MAX are held at 2000 a day too, and a Free day does not carry to the next", async () => {
+  it("PRO and MAX have no daily read count either, and a Free day does not carry to the next", async () => {
     h.tenant = { gituasPlan: "MAX", gituasPaidUntil: future };
-    setReads(2000);
+    setReads(5000);
+    expect((await takeRead(T)).ok).toBe(true);
+    h.tenant = { mcpPlan: null, mcpPaidUntil: null, gituasPlan: null, gituasPaidUntil: null };
+    setReads(300);
     expect((await takeRead(T)).ok).toBe(false);
     h.counters.delete(`${T}|${baghdadDay()}|${MCP_READ_DAY_METRIC}`);
     expect((await takeRead(T)).ok).toBe(true);

@@ -1,15 +1,23 @@
 // What a chat may cost. A person's question is ONE chat turn however many model calls and tool calls it takes; every model call is
 // metered against the workspace's AI allowance (src/lib/ai/meter.ts), and chat stops at the optional share of it so buyers' messages
 // keep theirs. Looking things up through the quick buttons uses no model, so it costs no turn at all.
+// Owner decision 2026-12-07: a shop has NO usage limit from us other than the plan it paid for. The allowance (money) is the only guard;
+// per-day and per-month counts of turns, changes, posts, sends and shortcuts are NO_CAP for shops (the counters still tick, harmlessly).
+// News desks keep their own plan-based numbers below.
 
 import type { SlotMetric } from "@/lib/ai/slots";
 
 export const CHAT_SLOTS: SlotMetric = { month: "chat", day: "chat_day" };
 
-/** aiUsd: the workspace's monthly AI allowance in USD. */
-export function chatCaps(aiUsd: number): { month: number; day: number } {
-  const month = Math.min(5_000, Math.max(10, Math.round(aiUsd * 120)));
-  return { month, day: Math.min(500, Math.max(4, Math.ceil(month / 5))) };
+/** "No count limit": a cap no workspace can reach (kept finite so it survives JSON and the counters' arithmetic). */
+export const NO_CAP = 1_000_000_000;
+
+/**
+ * A shop's chat turns: never counted against it. What it may ask is bounded by the AI allowance alone (every model call is metered, and
+ * the screen's "left" number comes from what the rest of the allowance can pay for: see remainingOf). aiUsd is kept for callers.
+ */
+export function chatCaps(_aiUsd: number): { month: number; day: number } {
+  return { month: NO_CAP, day: NO_CAP };
 }
 
 /** A workspace with no shop has no allowance to count against: it gets a few turns, uncounted, to get started. */
@@ -36,8 +44,8 @@ export function newsChatCaps(i: { plan: string; reason: "paid" | "trial" | "lega
 }
 export const NEWS_QUICK_PER_DAY = 60;
 
-/** Shortcut buttons use no model, but they read live from Meta: a fence per day. */
-export const CHAT_QUICK_PER_DAY = 150;
+/** Shortcut buttons use no model: a shop has no daily count on them. (A desk's and a no-shop workspace's stay.) */
+export const CHAT_QUICK_PER_DAY = NO_CAP;
 export const NO_SHOP_QUICK_PER_DAY = 30;
 
 /**
@@ -46,19 +54,19 @@ export const NO_SHOP_QUICK_PER_DAY = 30;
  */
 export const TURN_COST_MICRO = 40_000;
 
-/** Failed turns given back in a day: a failure that was paid for must not loop for free. */
+/** Failed turns given back in a day: a failure that was paid for must not loop for free. Only workspaces whose turns are counted at all (desks, no-shop) use it. */
 export const CHAT_REFUNDS_PER_DAY = 5;
 
 /**
- * Confirmed changes a workspace may make in a day, and posts among them (shared with the older assistant's counters). Owner decision
- * 2026-12-07: whatever the person asks must get done and AI cost is metered against the allowance, so these are only a fence against a
- * runaway, not a working limit (a promoter answering 80 comments is 80 changes).
+ * Confirmed changes a shop may make in a day, and posts among them (shared with the older assistant's counters). Owner decision
+ * 2026-12-07: a subscriber has no limit from us but the plan they paid for; whatever they ask must get done and AI cost is metered
+ * against the allowance. So these never refuse (NO_CAP); the counters are still written, harmlessly.
  */
-export const ACTIONS_PER_DAY = 1_000;
-export const POSTS_PER_DAY = 100;
-/** What AI apps connected through /mcp may send in a day (public replies and private messages together) and in one hour; every one also counts in ACTIONS_PER_DAY. */
-export const MCP_OUTBOUND_PER_DAY = 1_000;
-export const MCP_OUTBOUND_PER_HOUR = 300;
+export const ACTIONS_PER_DAY = NO_CAP;
+export const POSTS_PER_DAY = NO_CAP;
+/** What AI apps connected through /mcp may send in a day and in one hour: no count limit (the Free plan's monthly buckets are the Free plan itself). */
+export const MCP_OUTBOUND_PER_DAY = NO_CAP;
+export const MCP_OUTBOUND_PER_HOUR = NO_CAP;
 /** A news desk publishes many more stories than a shop posts: its fences are higher (the autopilot is not counted by either). */
 export const NEWS_ACTIONS_PER_DAY = 120;
 export const NEWS_POSTS_PER_DAY = 60;

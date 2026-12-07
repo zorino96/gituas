@@ -134,16 +134,7 @@ describe("askAssistant", () => {
 });
 
 describe("assistantCaps", () => {
-  it("is about a third of the plan's AI allowance at the worst case, never fewer than 3 a month and 2 a day", () => {
-    expect(assistantCaps(0.08)).toEqual({ month: 3, day: 2 });
-    expect(assistantCaps(1.25)).toEqual({ month: 15, day: 3 });
-    expect(assistantCaps(2)).toEqual({ month: 24, day: 4 });
-    expect(assistantCaps(7.5)).toEqual({ month: 90, day: 15 });
-  });
-
-  it("costs at most a third of each plan's allowance, with an answer at the 3,000-token floor on Haiku", () => {
-    // Worst case of one answer: ~6,000 tokens in at $1 per million, 3,000 out at $5 per million.
-    const worst = (6_000 * 1 + 3_000 * 5) / 1e6;
-    for (const aiUsd of [1.25, 2, 7.5]) expect(assistantCaps(aiUsd).month * worst).toBeLessThanOrEqual(aiUsd * 0.36);
+  it("counts no questions against a shop, whatever its allowance: the allowance is the only guard (owner decision 2026-12-07)", () => {
+    for (const usd of [0.08, 1.25, 2, 7.5]) expect(assistantCaps(usd)).toEqual({ month: 1_000_000_000, day: 1_000_000_000 });
   });
 });

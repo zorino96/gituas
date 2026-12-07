@@ -76,7 +76,6 @@ describe("the refusal", () => {
         expect(w.monthLow(kind, 3, 30, "2027-01-01", LINK)).toContain(LINK);
       }
       expect(w.readsFull(300, LINK)).toContain(LINK);
-      expect(w.readsFence(2000)).toContain("2000");
     }
   });
 });

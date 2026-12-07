@@ -527,7 +527,7 @@ export function ChatScreen({
   const { error } = state;
   const limit = state.remaining;
   // A frozen desk has no turns at all: it is told why (not that "today's chats are used up").
-  const textBlocked = frozen ? t.errors.frozen : limit ? (limit.day <= 0 ? t.composer.lastOnes : limit.month <= 0 ? t.errors.limit_month : null) : null;
+  const textBlocked = frozen ? t.errors.frozen : limit ? (limit.month <= 0 ? t.errors.limit_month : limit.day <= 0 ? t.composer.lastOnes : null) : null;
   const quickLabels: Record<string, { label: string } | undefined> = t.quick;
   const waiting = state.streaming || (needSync && !stopped);
   // While the screen is still waiting for a turn the server may be finishing, only the words in the box can be sent again.

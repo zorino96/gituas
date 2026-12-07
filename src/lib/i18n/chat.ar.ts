@@ -92,6 +92,7 @@ export const chatAr: typeof chatCkb = {
     quickGroup: "أزرار سريعة",
     quickHint: "هذه الأزرار لا تستخدم الذكاء الاصطناعي ولا تُحسب من عدد محادثاتك.",
     left: (day: number, month: number) => `المحادثات المتبقية: اليوم ${num(day)} · هذا الشهر ${num(month)}`,
+    leftMonth: (month: number) => `المحادثات المتبقية هذا الشهر: ${num(month)}`,
     lastOnes: "انتهت محادثات اليوم. الأزرار السريعة ما زالت تعمل.",
     model: {
       label: "نموذج الذكاء الاصطناعي",

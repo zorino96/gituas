@@ -1,17 +1,18 @@
-// How many questions a workspace may ask the assistant. An answer is one Haiku call: the knowledge sheet (about
-// 2,500 tokens), the account's state and up to eight turns go in, and up to a few hundred tokens come out, so about
-// a cent; at the worst case (the answer runs to the 3,000-token floor of the gateway) about $0.02. The number
-// follows the plan's AI allowance and is sized to about a third of it at that worst case, so the assistant cannot
-// take the allowance the shop's own replies need.
+// How many questions a workspace may ask the assistant. An answer is one Haiku call, metered against the plan's AI allowance
+// (which stops the optional features at its optional share). Owner decision 2026-12-07: a shop has no count limit from us other
+// than the plan it paid for, so its questions are not counted against it; the allowance is the only guard. A workspace with no
+// shop and a news desk keep small fixed numbers.
 
 import type { SlotMetric } from "@/lib/ai/slots";
 
 export const ASSISTANT_SLOTS: SlotMetric = { month: "assistant", day: "assistant_day" };
 
-/** aiUsd: the workspace's monthly AI allowance in USD. */
-export function assistantCaps(aiUsd: number): { month: number; day: number } {
-  const month = Math.max(3, Math.floor(aiUsd * 12));
-  return { month, day: Math.max(2, Math.ceil(month / 6)) };
+/** "No count limit" (same value as NO_CAP in src/lib/chat/budget.ts). */
+const NO_CAP = 1_000_000_000;
+
+/** aiUsd: the workspace's monthly AI allowance in USD (kept for callers; the number of questions no longer follows it). */
+export function assistantCaps(_aiUsd: number): { month: number; day: number } {
+  return { month: NO_CAP, day: NO_CAP };
 }
 
 /** A workspace with no shop has no allowance to count against: it gets a few questions, uncounted, to get started. */
