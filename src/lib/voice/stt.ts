@@ -36,7 +36,7 @@ export const STT_MAX_BYTES = 1024 * 1024;
  * must not hold the buyer's reply. Each engine gets what its normal answer takes (the 2026-10-12
  * comparison) with room to spare, and all of them together get STT_BUDGET_MS.
  */
-const ENGINE_TIMEOUT_MS: Record<SttEngine, number> = { "pawan-asr": 10_000, whisper: 10_000, gemini: 8_000, gemini3: 14_000, gemini38: 10_000 };
+const ENGINE_TIMEOUT_MS: Record<SttEngine, number> = { "pawan-asr": 10_000, whisper: 10_000, gemini: 8_000, gemini3: 14_000, gemini38: 15_000 };
 export const STT_BUDGET_MS = 28_000;
 const MIN_ATTEMPT_MS = 3_000;
 
