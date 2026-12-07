@@ -44,10 +44,13 @@ describe("voice notes", () => {
     expect(metaMediaUrl("not a url")).toBe(false);
   });
 
-  it("engines are tried only when their key is set, Pawan first", () => {
-    // Voice is Pawan's alone: no other company's model hears a buyer's message unless STT_ORDER says so.
-    expect(sttOrder({ PAWAN_API_KEY: "p", GOOGLE_AI_API_KEY: "g", KURDGG_API_KEY: "k" })).toEqual(["pawan-asr"]);
+  it("engines are tried only when their key is set, Gemini 3.8 first and Pawan behind it", () => {
+    expect(sttOrder({ PAWAN_API_KEY: "p", GOOGLE_AI_API_KEY: "g", KURDGG_API_KEY: "k" })).toEqual(["gemini3", "pawan-asr"]);
+    expect(sttOrder({ PAWAN_API_KEY: "p", OPENROUTER_API_KEY: "o", KURDGG_API_KEY: "k" })).toEqual(["gemini38", "pawan-asr"]);
+    expect(sttOrder({ PAWAN_API_KEY: "p" })).toEqual(["pawan-asr"]);
     expect(sttOrder({ GOOGLE_AI_API_KEY: "g" })).toEqual([]);
+    // the kill switch: Pawan alone, as before
+    expect(sttOrder({ STT_PROVIDER: "old", PAWAN_API_KEY: "p", OPENROUTER_API_KEY: "o", KURDGG_API_KEY: "k" })).toEqual(["pawan-asr"]);
     expect(sttOrder({ STT_ORDER: "gemini,pawan-asr", PAWAN_API_KEY: "p", GOOGLE_AI_API_KEY: "g" })).toEqual(["gemini", "pawan-asr"]);
     expect(sttOrder({})).toEqual([]);
   });

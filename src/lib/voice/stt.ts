@@ -8,11 +8,16 @@
 //    whisper    OpenAI Whisper large-v3 on api.pawan.krd (PAWAN_API_KEY)
 //    gemini     Gemini 2.5 Flash with the audio inline (GOOGLE_AI_API_KEY)
 //    gemini3    Gemini 3.x Flash through kurd.gg's chat API (OpenAI "input_audio" part); accurate, slower
+//    gemini38   Gemini 3.8 Flash (STT_MODEL, default "google/gemini-3.8-flash") with the audio inline: through OpenRouter
+//               (OPENROUTER_API_KEY, "input_audio" part) or, when STT_MODEL has no "vendor/" part, Google direct
+//               (GOOGLE_AI_API_KEY). The owner's choice (2026-12-07) for INPUT voice only: it understands every language.
 //
-//  transcribe() is what the product uses: the order in STT_ORDER (default below), first engine that
-//  answers with text wins; null when none could. Never throws.
+//  transcribe() is what the product uses: the order in STT_ORDER when it is set; otherwise Gemini 3.8 Flash first
+//  (gemini38, else gemini3 through kurd.gg = the same model) and the old order (Pawan) behind it as the fallback;
+//  STT_PROVIDER=old is the kill switch back to the old order alone. First engine that answers with text wins; null
+//  when none could. Never throws. Text to speech and voice cloning are not here (tts.ts, clone.ts).
 
-export type SttEngine = "pawan-asr" | "whisper" | "gemini" | "gemini3";
+export type SttEngine = "pawan-asr" | "whisper" | "gemini" | "gemini3" | "gemini38";
 
 export interface Transcript {
   text: string;
@@ -31,7 +36,7 @@ export const STT_MAX_BYTES = 1024 * 1024;
  * must not hold the buyer's reply. Each engine gets what its normal answer takes (the 2026-10-12
  * comparison) with room to spare, and all of them together get STT_BUDGET_MS.
  */
-const ENGINE_TIMEOUT_MS: Record<SttEngine, number> = { "pawan-asr": 10_000, whisper: 10_000, gemini: 8_000, gemini3: 14_000 };
+const ENGINE_TIMEOUT_MS: Record<SttEngine, number> = { "pawan-asr": 10_000, whisper: 10_000, gemini: 8_000, gemini3: 14_000, gemini38: 10_000 };
 export const STT_BUDGET_MS = 28_000;
 const MIN_ATTEMPT_MS = 3_000;
 
@@ -42,7 +47,21 @@ export function attemptTimeout(engine: SttEngine, leftMs: number): number | null
 }
 const KURDGG_BASE = () => (process.env.KURDGG_BASE_URL?.trim() || "https://api.kurd.gg/v1").replace(/\/$/, "");
 const PAWAN_BASE = "https://api.pawan.krd/v1";
+const OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions";
+const GEMINI38_DEFAULT = "google/gemini-3.8-flash";
+/** The model of the gemini38 engine (env override STT_MODEL). A "vendor/model" slug goes through OpenRouter; a bare id goes to Google direct. */
+export function sttModel(env: Record<string, string | undefined> = process.env): string {
+  const m = env.STT_MODEL?.trim();
+  return m && /^[\w][\w.:+@/-]{0,99}$/.test(m) && !m.includes("..") ? m : GEMINI38_DEFAULT;
+}
 const GEMINI3_MODEL = () => process.env.STT_GEMINI3_MODEL?.trim() || "ag/gemini-3.8-flash";
+
+/** For the gemini38 engine: verbatim, original language and script, no translation, no commentary, empty for silence. */
+const PROMPT38 =
+  "Transcribe this audio verbatim, in the original language and script of the speaker. Do not translate, summarise, explain or add anything. " +
+  "Central Kurdish (Sorani) and Kurmanji/Badini are written in the Kurdish Arabic script; Arabic in Arabic script; English in English; " +
+  "if the speaker mixes languages keep each word in its own language. Output only the transcript. " +
+  "If there is silence, noise or no speech at all, output an empty string.";
 
 const PROMPT =
   "Transcribe this voice message word for word. It is usually Central Kurdish (Sorani): write it in the Kurdish Arabic script. " +
@@ -53,21 +72,35 @@ const PROMPT =
  * The default order, from the 2026-10-12 comparison (10 WhatsApp-quality Sorani voice notes, read by a
  * Pawan voice and a Gemini voice, live keys): Pawan pkrd/asr-ku-large 98 % of characters right in
  * ~2.7 s; Gemini 3.8 Flash (kurd.gg) also 98 % but ~6 s with a timeout; Gemini 2.5 Flash 83 % in
- * ~1.6 s. Pawan only by default: the text models are Claude Haiku and Opus alone, so a voice note is
- * never sent to Google unless STT_ORDER names a Gemini engine on purpose (the privacy page says Pawan).
+ * ~1.6 s. This is the OLD order, now the fallback: since 2026-12-07 sttOrder() puts Gemini 3.8 Flash in front of it
+ * (owner's choice, every language understood); STT_PROVIDER=old brings back Pawan alone. The privacy page's voice
+ * item names Pawan only and needs the Gemini/OpenRouter mention.
  */
 export const DEFAULT_ORDER: SttEngine[] = ["pawan-asr"];
 
 export function sttOrder(env: Record<string, string | undefined> = process.env): SttEngine[] {
-  const all: SttEngine[] = ["pawan-asr", "whisper", "gemini", "gemini3"];
+  const all: SttEngine[] = ["pawan-asr", "whisper", "gemini", "gemini3", "gemini38"];
   const wanted = (env.STT_ORDER ?? "").split(",").map((s) => s.trim()).filter((s): s is SttEngine => (all as string[]).includes(s));
-  const order = wanted.length ? wanted : DEFAULT_ORDER;
+  // An explicit STT_ORDER is obeyed as written. Otherwise Gemini 3.8 Flash leads and the old order is the fallback behind it;
+  // STT_PROVIDER=old (the kill switch) drops the Gemini lead.
+  const order = wanted.length ? wanted : env.STT_PROVIDER?.trim().toLowerCase() === "old" ? DEFAULT_ORDER : [...geminiLead(env), ...DEFAULT_ORDER];
   return order.filter((e) => engineReady(e, env));
+}
+
+/** The Gemini 3.8 Flash engine to lead with: the direct/OpenRouter one when it is ready, else the same model through kurd.gg. */
+function geminiLead(env: Record<string, string | undefined>): SttEngine[] {
+  if (engineReady("gemini38", env)) return ["gemini38"];
+  return engineReady("gemini3", env) ? ["gemini3"] : [];
 }
 
 export function engineReady(e: SttEngine, env: Record<string, string | undefined> = process.env): boolean {
   if (e === "pawan-asr" || e === "whisper") return !!env.PAWAN_API_KEY?.trim();
   if (e === "gemini3") return !!env.KURDGG_API_KEY?.trim();
+  if (e === "gemini38") {
+    return sttModel(env).includes("/")
+      ? !!env.OPENROUTER_API_KEY?.trim() && env.OPENROUTER_ENABLED?.trim() !== "0"
+      : !!env.GOOGLE_AI_API_KEY?.trim();
+  }
   return !!env.GOOGLE_AI_API_KEY?.trim();
 }
 
@@ -122,6 +155,55 @@ async function geminiDirect(audio: Buffer, mime: string, timeoutMs: number): Pro
   return (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
 }
 
+/** Gemini 3.8 Flash with the audio inline: OpenRouter's "input_audio" part, or Google's generateContent when STT_MODEL is a bare id. */
+async function gemini38(audio: Buffer, mime: string, timeoutMs: number): Promise<string> {
+  const model = sttModel();
+  if (!model.includes("/")) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "x-goog-api-key": process.env.GOOGLE_AI_API_KEY ?? "", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio.toString("base64") } }, { text: PROMPT38 }] }],
+        generationConfig: { temperature: 0 },
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) throw await failure(res, model);
+    const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    return (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+  }
+  const res = await fetch(OPENROUTER_CHAT, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${(process.env.OPENROUTER_API_KEY ?? "").trim()}`,
+      "Content-Type": "application/json",
+      "HTTP-Referer": process.env.OPENROUTER_REFERER?.trim() || "https://gituas.com",
+      "X-Title": "Gituas",
+    },
+    body: JSON.stringify({
+      model,
+      stream: false,
+      temperature: 0,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: PROMPT38 },
+            { type: "input_audio", input_audio: { data: audio.toString("base64"), format: extFor(mime) } },
+          ],
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) throw await failure(res, model);
+  const b = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+  const c = b.choices?.[0]?.message?.content;
+  if (typeof c === "string") return c.trim();
+  // Some gateways answer the content as parts.
+  return Array.isArray(c) ? c.map((p) => (p && typeof (p as { text?: unknown }).text === "string" ? (p as { text: string }).text : "")).join("").trim() : "";
+}
+
 async function gemini3(audio: Buffer, mime: string, timeoutMs: number): Promise<string> {
   const { sseContent } = await import("../ai/kurdgg");
   const res = await fetch(`${KURDGG_BASE()}/chat/completions`, {
@@ -165,6 +247,9 @@ export async function transcribeWith(engine: SttEngine, audio: Buffer, mime: str
   } else if (engine === "gemini") {
     model = "gemini-2.5-flash";
     text = await geminiDirect(audio, mime, timeoutMs);
+  } else if (engine === "gemini38") {
+    model = sttModel();
+    text = await gemini38(audio, mime, timeoutMs);
   } else {
     model = GEMINI3_MODEL();
     text = await gemini3(audio, mime, timeoutMs);
