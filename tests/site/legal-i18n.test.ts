@@ -70,6 +70,21 @@ describe("translated legal pages", () => {
     }
   });
 
+  it("the voice-over item of every language names both Pawan.Krd and Gemini", async () => {
+    const item = (html: string) => html.split("<li>").find((li) => li.includes("Voice-over")) ?? "";
+    const pages = [await english("privacy")];
+    for (const lang of LEGAL_LANGS) {
+      const Body = (await bodies.privacy[lang]()).default;
+      pages.push(renderToStaticMarkup(createElement(Body)));
+    }
+    for (const html of pages) {
+      const li = item(html);
+      expect(li).not.toBe("");
+      expect(li).toContain("Pawan.Krd");
+      expect(li).toContain("Gemini");
+    }
+  });
+
   it("the proxy leaves /ku/<page> and /ar/<page> alone on the shop domain", () => {
     for (const key of LEGAL_KEYS) for (const lang of LEGAL_LANGS) expect(routeFor("gituas.com", `/${lang}/${key}`, "").kind).toBe("next");
   });

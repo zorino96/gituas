@@ -309,8 +309,10 @@ export default function PrivacyPage() {
           </LI>
         )}
         <LI>
-          <Strong>Voice-over.</Strong> Pawan.Krd text-to-speech reads the script of a news video, or of
-          a shop&rsquo;s AI ad video, aloud.
+          <Strong>Voice-over.</Strong> Text-to-speech reads the script of a news video, or of
+          a shop&rsquo;s AI ad video, aloud: Sorani Kurdish is read by Pawan.Krd, while Arabic and English are
+          read by Google&rsquo;s Gemini 2.5 Flash text-to-speech, which we call directly through the Google AI API
+          (not through OpenRouter).
           An Enterprise desk may upload a short recording of a voice, with the words spoken in it and
           the speaker&rsquo;s consent; that recording is kept in our storage (Vercel Blob) at a private
           address and is sent to Pawan.Krd with each script so the video is read in that voice. The
