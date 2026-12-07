@@ -30,14 +30,11 @@ export interface McpPlanFields {
   mcpPaidUntil?: Date | null;
   gituasPlan?: string | null;
   gituasPaidUntil?: Date | null;
-  /** A redeemed test code (Settings > Test code) removes every limit, the /mcp month included. */
-  unlimited?: boolean | null;
 }
 
-/** True when the workspace has no monthly cap: a redeemed test code, a paid MCP Unlimited plan, or a paid Gituas PRO / MAX AI plan (both must not have lapsed). */
+/** True when the workspace has no monthly cap: a paid MCP Unlimited plan, or a paid Gituas PRO / MAX AI plan (both must not have lapsed). */
 export function mcpUnlimited(t: McpPlanFields | null | undefined, now = Date.now()): boolean {
   if (!t) return false;
-  if (t.unlimited) return true;
   const live = (d: Date | null | undefined) => !!d && d.getTime() > now;
   if (t.mcpPlan === "UNLIMITED" && live(t.mcpPaidUntil)) return true;
   return !!t.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && live(t.gituasPaidUntil);
@@ -45,7 +42,7 @@ export function mcpUnlimited(t: McpPlanFields | null | undefined, now = Date.now
 
 async function isUnlimited(tenantId: string, now: number): Promise<boolean> {
   try {
-    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true, unlimited: true } });
+    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true } });
     return mcpUnlimited(t, now);
   } catch {
     return false; // unreadable: counted like Free
@@ -195,14 +192,14 @@ const day = (d: Date): string => baghdadDay(d.getTime());
  */
 export async function readPlan(tenantId: string, now = Date.now()): Promise<PlanInfo | null> {
   try {
-    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true, unlimited: true } });
+    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true } });
     const month = mcpMonth(now);
     if (mcpUnlimited(t, now)) {
       const live = (d: Date | null | undefined) => !!d && d.getTime() > now;
       const ai = !!t?.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && live(t.gituasPaidUntil);
       const plan: PlanName = ai ? (t!.gituasPlan as "PRO" | "MAX") : "MCP Unlimited";
-      const until = ai ? t!.gituasPaidUntil : t!.mcpPlan === "UNLIMITED" && live(t!.mcpPaidUntil) ? t!.mcpPaidUntil : null;
-      return { plan, unlimited: true, paidUntil: until ? day(until) : null, lapsed: null, month, limit: null, used: null, left: null, restartsOn: null, payUrl: null, price: null };
+      const until = ai ? t!.gituasPaidUntil! : t!.mcpPaidUntil!;
+      return { plan, unlimited: true, paidUntil: day(until), lapsed: null, month, limit: null, used: null, left: null, restartsOn: null, payUrl: null, price: null };
     }
     // Free. A plan that ran out is named, so the AI can say "it ended on ...".
     const ended: { plan: PlanName; at: Date }[] = [];

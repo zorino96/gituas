@@ -89,7 +89,7 @@ export const mcpEn: typeof mcpCkb = {
   // What get_plan and list_accounts tell the AI app about the plan. English for the AI; it tells the user in the user's own language.
   plan: {
     free: (left: number, limit: number, resetsOn: string, url: string) => `Plan: Free. ${left} of ${limit} actions (posts, replies, messages) left this month; the allowance restarts on ${resetsOn}; reading is free and never counted. MCP Unlimited is $4 a month with no monthly limit, pay here: ${url} (show the link unchanged). The Gituas AI PRO and MAX plans include it. Tell the user in their language.`,
-    unlimited: (name: string, until: string) => `Plan: ${name}${until ? `, paid until ${until}` : ""}. No monthly limit on posts, replies and messages; reading is free. Tell the user in their language.`,
+    unlimited: (name: string, until: string) => `Plan: ${name}, paid until ${until}. No monthly limit on posts, replies and messages; reading is free. Tell the user in their language.`,
     lapsed: (name: string, on: string) => `${name} ended on ${on}, so this workspace is back on the Free plan.`,
     lineFree: (left: number, limit: number) => `Plan: Free, ${left} of ${limit} actions left this month.`,
     lineFreeLow: (left: number, limit: number, url: string) => `Plan: Free, only ${left} of ${limit} actions left this month. Unlimited is $4 a month: ${url} (show the link unchanged)`,

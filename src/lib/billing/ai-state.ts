@@ -36,7 +36,7 @@ async function safe<T>(read: () => Promise<T>): Promise<T | null> {
 
 export async function loadAiBilling(tenantId: string, now = Date.now()): Promise<AiBillingState> {
   const [t, allowance, used] = await Promise.all([
-    safe(async () => db.tenant.findUnique({ where: { id: tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, mcpPlan: true, mcpPaidUntil: true, unlimited: true } })),
+    safe(async () => db.tenant.findUnique({ where: { id: tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, mcpPlan: true, mcpPaidUntil: true } })),
     safe(async () => allowanceOf({ scope: tenantId })),
     safe(async () => db.usage.findUnique({ where: { tenantId_month_metric: { tenantId, month: mcpMonth(now), metric: MCP_MONTH_METRIC } }, select: { count: true } })),
   ]);
