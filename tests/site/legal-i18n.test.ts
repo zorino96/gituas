@@ -59,6 +59,17 @@ describe("translated legal pages", () => {
     }
   });
 
+  it("every language of the privacy page names Gemini through OpenRouter for voice-to-text, with Pawan.Krd as the fallback", async () => {
+    const en = await english("privacy");
+    expect(en).toContain("Gemini");
+    for (const lang of LEGAL_LANGS) {
+      const Body = (await bodies.privacy[lang]()).default;
+      const html = renderToStaticMarkup(createElement(Body));
+      expect(html).toContain("Gemini");
+      expect(html).toContain("Pawan.Krd");
+    }
+  });
+
   it("the proxy leaves /ku/<page> and /ar/<page> alone on the shop domain", () => {
     for (const key of LEGAL_KEYS) for (const lang of LEGAL_LANGS) expect(routeFor("gituas.com", `/${lang}/${key}`, "").kind).toBe("next");
   });

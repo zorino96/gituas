@@ -285,9 +285,15 @@ export default function PrivacyPage() {
           buyers&rsquo; words is never sent to a free model.
         </LI>
         <LI>
-          <Strong>Voice messages.</Strong> When a buyer sends a voice message, its audio is sent to
-          Pawan.Krd (Kurdish speech recognition) to turn it into text, so the shop and its assistant
-          can read it. Gituas keeps only that text, not the audio.
+          <Strong>Voice messages and the chat microphone.</Strong> When a buyer sends a voice message
+          on WhatsApp, Messenger or Instagram, or when you speak into the microphone of the chat, the
+          audio is sent to Google (the Gemini model), through OpenRouter (openrouter.ai), to turn it
+          into text, so the shop, its assistant and the chat can read it. If that service cannot
+          answer, or if we switch back to it, the audio is sent to Pawan.Krd (speech recognition)
+          instead. Gituas keeps only the text, not the audio; the text of a buyer&rsquo;s voice
+          message is stored with that conversation, and the text from your microphone goes into the
+          chat box for you to read and send. Those services handle the audio under their own terms,
+          and may be hosted outside the European Union and the United States.
         </LI>
         <LI>
           <Strong>AI pictures.</Strong> When you ask the post composer to make a picture, OpenAI&rsquo;s
