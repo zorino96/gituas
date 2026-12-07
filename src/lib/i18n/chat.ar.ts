@@ -95,8 +95,11 @@ export const chatAr: typeof chatCkb = {
     lastOnes: "انتهت محادثات اليوم. الأزرار السريعة ما زالت تعمل.",
     model: {
       label: "نموذج الذكاء الاصطناعي",
-      standard: "القياسي",
-      afterFirst: "أرسل رسالتك الأولى ثم يمكنك اختيار النموذج.",
+      standard: "Claude Haiku 5.5 (القياسي)",
+      plan: { BASIC: "الأساسية", PRO: "الاحترافية", MAX: "ماكس" },
+      needs: (plan: string) => `يتطلب خطة ${plan}`,
+      upgrade: (plan: string) => `هذا النموذج يتطلب خطة ${plan}. تبقى محادثتك على النموذج الحالي.`,
+      upgradeLink: "اعرض الخطط",
       cost: { low: "رخيص", mid: "متوسط", high: "مرتفع" },
       image: "صور",
       pdf: "PDF",

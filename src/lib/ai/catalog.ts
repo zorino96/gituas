@@ -64,6 +64,8 @@ export type ModelAccess = {
   hasCredit: boolean;
   /** The thread carries customer text: ":free" models are never offered. */
   customerText?: boolean;
+  /** The workspace's Free trial (ML-4) is running: the cheapest FREE-tier models are open to it, nothing above. */
+  trial?: boolean;
 };
 
 /** Whether a workspace may use this catalog model. FREE models need credit or any paid plan; others need the plan rank. */
@@ -72,8 +74,24 @@ export function modelAllowed(m: CatalogModel, a: ModelAccess): boolean {
   if (m.free && a.customerText) return false;
   if (tierOfModel(m.id) === "opus" && !opusAvailable()) return false;
   const paid = a.plan && a.plan !== "FREE" ? PLAN_RANK[a.plan] : 0;
-  if (m.minPlan === "FREE") return paid > 0 || a.hasCredit;
+  if (m.minPlan === "FREE") return paid > 0 || a.hasCredit || a.trial === true;
   return paid >= PLAN_RANK[m.minPlan];
+}
+
+/** A paid plan that opens a model (what a locked picker entry names). */
+export type NeededPlan = Exclude<AiPlan, "FREE">;
+
+/** Whether the picker may show this model at all: it takes tools, and Opus is switched on, and a free one is not offered for customer text. */
+function listable(m: CatalogModel, a: ModelAccess): boolean {
+  return m.supportsTools && !(m.free && a.customerText) && !(tierOfModel(m.id) === "opus" && !opusAvailable());
+}
+
+/**
+ * Every model the picker lists, the ones this workspace may use and the ones it may not (those name the lowest paid plan that opens
+ * them, so the screen can say what to upgrade to). A cheap model that needs only credit names Basic, the lowest paid plan.
+ */
+export function pickerEntries(a: ModelAccess): { model: CatalogModel; allowed: boolean; needs: NeededPlan }[] {
+  return MODEL_CATALOG.filter((m) => listable(m, a)).map((m) => ({ model: m, allowed: modelAllowed(m, a), needs: m.minPlan === "FREE" ? "BASIC" : m.minPlan }));
 }
 
 /** The models the picker lists for this workspace (tool-capable and allowed). */

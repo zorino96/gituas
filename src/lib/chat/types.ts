@@ -288,6 +288,8 @@ export interface ChatRequest {
   /** Files attached to this message. */
   attachments?: ChatAttachment[];
   review?: boolean;
+  /** The AI model picked before the first message of a new chat (the server checks it again; a later switch goes through setThreadModelAction). */
+  model?: string;
   /** A shortcut that needs no AI: the chat runs the read tools itself and costs nothing (the buttons of a shop or of a desk). */
   quick?: AnyQuickId;
   /** The workspace the screen was opened for (a tab left behind is refused). */

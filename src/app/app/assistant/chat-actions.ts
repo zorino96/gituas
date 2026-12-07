@@ -6,8 +6,7 @@
 import { allowanceOf } from "@/lib/ai/meter";
 import { db } from "@/lib/db";
 import { openrouterConfigured } from "@/lib/ai/openrouter";
-import { pickerModels, resolveCatalogModel } from "@/lib/ai/catalog";
-import { modelAccessOf, setThreadModel } from "@/lib/chat/model-choice";
+import { modelAccessOf, pickerDtoOf, setThreadModel } from "@/lib/chat/model-choice";
 import type { ChatModelsDto } from "./chat-model";
 import { remainingOf } from "@/lib/chat/turn";
 import { actorFromSession } from "@/lib/chat/session";
@@ -84,7 +83,7 @@ export async function setThreadModelAction(input: { id: string; model: string | 
   return { ok: await setThreadModel(String(input?.id ?? ""), { tenantId: who.actor.tenantId, userId: who.actor.userId }, model) };
 }
 
-/** The models the picker lists for this chat. Off (nothing shown) without the OpenRouter key or outside a shop. Never throws, never returns the key. */
+/** The picker for this chat: every catalog model, the ones the plan does not open marked with the plan they need. Off (nothing shown) without the OpenRouter key or outside a shop. Never throws, never returns the key. */
 export async function chatModelsAction(input: { id: string | null }): Promise<ChatModelsDto> {
   const off: ChatModelsDto = { enabled: false, current: null, models: [] };
   try {
@@ -92,10 +91,9 @@ export async function chatModelsAction(input: { id: string | null }): Promise<Ch
     const who = await actorFromSession();
     if (!who.ok || who.actor.kind !== "shop") return off;
     const access = await modelAccessOf(who.actor.tenantId);
-    const models = pickerModels(access).map((m) => ({ id: m.id, label: m.label, cost: m.cost, image: m.inputs.includes("image"), file: m.inputs.includes("file"), video: m.inputs.includes("video") }));
     const id = typeof input?.id === "string" ? input.id : "";
     const row = id ? await db.chatThread.findFirst({ where: { id, tenantId: who.actor.tenantId, userId: who.actor.userId }, select: { model: true } }) : null;
-    return { enabled: models.length > 0, current: resolveCatalogModel(row?.model, access), models };
+    return pickerDtoOf(access, row?.model);
   } catch {
     return off;
   }

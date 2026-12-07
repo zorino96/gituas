@@ -87,8 +87,11 @@ export const chatCkb = {
     lastOnes: "چاتەکانی ئەمڕۆت تەواو بوون. دوگمە خێراکان هێشتا کار دەکەن.",
     model: {
       label: "مۆدێلی AI",
-      standard: "ستاندارد",
-      afterFirst: "یەکەم پەیامت بنێرە، پاشان دەتوانیت مۆدێل هەڵبژێریت.",
+      standard: "Claude Haiku 5.5 (ستاندارد)",
+      plan: { BASIC: "بنەڕەت", PRO: "پرۆ", MAX: "ماکس" },
+      needs: (plan: string) => `پێویستی بە پلانی ${plan}`,
+      upgrade: (plan: string) => `ئەم مۆدێلە پلانی ${plan}ی پێویستە. چاتەکەت لەسەر مۆدێلی ئێستا دەمێنێتەوە.`,
+      upgradeLink: "پلانەکان ببینە",
       cost: { low: "هەرزان", mid: "ناوەند", high: "گران" },
       image: "وێنە",
       pdf: "PDF",

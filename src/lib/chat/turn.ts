@@ -15,7 +15,7 @@ import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS,
 import type { Actor } from "./confirm";
 import { titleFrom } from "./guard";
 import { quickTitle, runQuick, runTurn, type TurnDeps } from "./loop";
-import { chatModelFor } from "./model-choice";
+import { allowedModelOf, chatModelFor } from "./model-choice";
 import { quickPlanOf } from "./quick";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { toolsFor } from "./registry";
@@ -48,6 +48,8 @@ const Body = z.object({
   attachments: z.array(z.unknown()).max(12).optional(),
   review: z.boolean().optional(),
   quick: z.string().max(20).optional(),
+  /** The model chosen before the first message (a new chat only); checked against the catalog and the plan. */
+  model: z.string().max(80).optional(),
 });
 
 /** The files the person attached: only the workspace's own uploads, at most six, each with the next free id of the thread. */
@@ -162,7 +164,8 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
         return fail("not_found");
       }
     } else {
-      thread = await createThread({ tenantId: actor.tenantId, userId: actor.userId, kind: actor.kind, title: quick ? quickTitle(actor.kind, actor.lang, quick) : titleFrom(text) });
+      const startModel = !quick && actor.kind === "shop" && body.model ? await allowedModelOf(actor.tenantId, body.model) : null;
+      thread = await createThread({ tenantId: actor.tenantId, userId: actor.userId, kind: actor.kind, title: quick ? quickTitle(actor.kind, actor.lang, quick) : titleFrom(text), model: startModel });
       isNew = true;
     }
     emit({ t: "thread", id: thread.id, title: thread.title, isNew });

@@ -87,8 +87,11 @@ export const chatEn: typeof chatCkb = {
     lastOnes: "Today's chats are used up. The quick buttons still work.",
     model: {
       label: "AI model",
-      standard: "Standard",
-      afterFirst: "Send your first message, then you can choose the model.",
+      standard: "Claude Haiku 5.5 (standard)",
+      plan: { BASIC: "Basic", PRO: "Pro", MAX: "Max" },
+      needs: (plan: string) => `needs ${plan}`,
+      upgrade: (plan: string) => `This model needs the ${plan} plan. Your chat stays on the current model.`,
+      upgradeLink: "See plans",
       cost: { low: "cheap", mid: "medium", high: "pricey" },
       image: "pictures",
       pdf: "PDF",

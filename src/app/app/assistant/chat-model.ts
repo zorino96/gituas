@@ -368,7 +368,7 @@ export function safeHref(href: string | undefined): { href: string; external: bo
   return null;
 }
 
-/** One model the picker offers (from the catalog, already filtered by the workspace's plan and credit). */
+/** One model the picker lists (every model of the catalog). `needs` is set on a model the workspace may not use yet: the paid plan that opens it. */
 export interface PickerModel {
   id: string;
   label: string;
@@ -376,9 +376,10 @@ export interface PickerModel {
   image: boolean;
   file: boolean;
   video: boolean;
+  needs?: "BASIC" | "PRO" | "MAX";
 }
 
-/** What the picker needs: off (no key, or not a shop) or the allowed models and the thread's current choice. */
+/** What the picker needs: off (no key, or not a shop) or every model (the locked ones marked) and the thread's current choice. */
 export interface ChatModelsDto {
   enabled: boolean;
   current: string | null;
@@ -394,4 +395,11 @@ export interface ModelPicker {
 /** Whether a model cannot read a file in the tray: a picture, a PDF/TXT or a video it does not take. Pure. */
 export function modelBlocks(m: PickerModel, files: readonly { kind: string }[]): boolean {
   return files.some((f) => (f.kind === "image" && !m.image) || (f.kind === "document" && !m.file) || (f.kind === "video" && !m.video));
+}
+
+/** What picking an entry does: a model the workspace may use is set (null = the standard one); a locked one changes nothing and names the plan. Pure. */
+export function pickResult(models: readonly PickerModel[], id: string | null): { kind: "set"; id: string | null } | { kind: "upgrade"; needs: NonNullable<PickerModel["needs"]> } {
+  const m = id ? models.find((x) => x.id === id) : undefined;
+  if (id && !m) return { kind: "set", id: null };
+  return m?.needs ? { kind: "upgrade", needs: m.needs } : { kind: "set", id: m?.id ?? null };
 }

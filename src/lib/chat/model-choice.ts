@@ -2,10 +2,13 @@
 // checked against the catalog AND the workspace's plan or credit; an unknown or forbidden id is skipped. null = the default chain
 // (Anthropic Haiku), exactly as before. The key being set is checked later, in chatStep.
 
-import { resolveCatalogModel, type ModelAccess } from "@/lib/ai/catalog";
+import { pickerEntries, resolveCatalogModel, type ModelAccess } from "@/lib/ai/catalog";
+import type { ChatModelsDto } from "@/app/app/assistant/chat-model";
 import { creditOf } from "@/lib/ai/credit";
 import { db } from "@/lib/db";
-import { aiPlanOf } from "@/lib/shop/tenant-plans";
+import { trialOf } from "@/lib/billing/free-trial";
+import type { StorePlan } from "@/lib/shop/plans";
+import { aiPlanOf, plansOf } from "@/lib/shop/tenant-plans";
 
 export type ModelChoices = { thread?: string | null; user?: string | null; workspace?: string | null };
 
@@ -18,10 +21,40 @@ export function chooseChatModel(c: ModelChoices, access: ModelAccess): string | 
   return null;
 }
 
-/** What the workspace may use: its paid AI plan and whether it has credit. Never throws (a failure reads as nothing). */
+/**
+ * What the workspace may use: its paid AI plan and whether it has credit. A test-code workspace (store plan UNLIMITED) counts as Max with
+ * credit; one inside its Free trial may use the cheapest FREE-tier models only. Never throws (a failure reads as nothing).
+ */
 export async function modelAccessOf(tenantId: string, customerText = false): Promise<ModelAccess> {
-  const [plan, credit] = await Promise.all([aiPlanOf(tenantId), creditOf(tenantId)]);
-  return { plan, hasCredit: credit > 0, customerText };
+  const [plan, credit, plans, trial] = await Promise.all([aiPlanOf(tenantId), creditOf(tenantId), plansOf(tenantId).catch((): StorePlan[] => []), trialOf(tenantId)]);
+  if (plans.includes("UNLIMITED")) return { plan: "MAX", hasCredit: true, customerText };
+  return { plan, hasCredit: credit > 0, trial: trial.kind === "active", customerText };
+}
+
+/**
+ * The picker for a shop chat: always on (when the OpenRouter key is set, which the caller checks), even when the workspace may use
+ * no model yet. Every catalog model is listed; one the workspace may not use carries the plan that opens it. Pure.
+ */
+export function pickerDtoOf(access: ModelAccess, threadModel: string | null | undefined): ChatModelsDto {
+  const models = pickerEntries(access).map(({ model: m, allowed, needs }) => ({
+    id: m.id,
+    label: m.label,
+    cost: m.cost,
+    image: m.inputs.includes("image"),
+    file: m.inputs.includes("file"),
+    video: m.inputs.includes("video"),
+    ...(allowed ? {} : { needs }),
+  }));
+  return { enabled: true, current: resolveCatalogModel(threadModel, access), models };
+}
+
+/** A model id the person asked for at the start of a chat: kept only when it is in the catalog and this workspace may use it, else null. Never throws. */
+export async function allowedModelOf(tenantId: string, id: string | null | undefined): Promise<string | null> {
+  try {
+    return id ? resolveCatalogModel(id, await modelAccessOf(tenantId)) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The model for this turn (a shop with a meter only; the caller passes undefined to the step otherwise). Never throws. */

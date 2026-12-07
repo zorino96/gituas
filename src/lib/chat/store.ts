@@ -18,8 +18,8 @@ export type { ChatMessage, ChatRun, ChatThread };
 // ---------------------------------------------------------------------------------------------------------------------
 // Threads
 
-export async function createThread(i: { tenantId: string; userId: string; kind: ChatKind; title: string }): Promise<ChatThread> {
-  return db.chatThread.create({ data: { tenantId: i.tenantId, userId: i.userId, kind: i.kind, title: i.title.slice(0, 80) } });
+export async function createThread(i: { tenantId: string; userId: string; kind: ChatKind; title: string; /** The model chosen before the first message (already checked). */ model?: string | null }): Promise<ChatThread> {
+  return db.chatThread.create({ data: { tenantId: i.tenantId, userId: i.userId, kind: i.kind, title: i.title.slice(0, 80), ...(i.model ? { model: i.model } : {}) } });
 }
 
 /** The thread, only if it is this person's in this workspace. */

@@ -11,6 +11,7 @@
 import { createHash } from "node:crypto";
 
 import { creditOf } from "./credit";
+import { trialOf } from "@/lib/billing/free-trial";
 import { aiPlanOf, plansOf } from "@/lib/shop/tenant-plans";
 
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -63,13 +64,16 @@ export function openrouterExtra(scope: string | undefined): Record<string, unkno
 
 /**
  * Whether this workspace may use an OpenRouter model: a paid AI plan, a top-up balance above zero (the Free starter credit
- * counts), or a test account (UNLIMITED). Any other workspace only gets the default model. Never throws: a failure reads as no.
+ * counts), a test account (UNLIMITED), or a running Free trial. Any other workspace only gets the default model. Never throws: a failure reads as no.
  */
 export async function mayUseOpenrouter(scope: string): Promise<boolean> {
   try {
     if (await aiPlanOf(scope)) return true;
     if ((await creditOf(scope)) > 0) return true;
-    return (await plansOf(scope)).includes("UNLIMITED");
+    if ((await plansOf(scope)).includes("UNLIMITED")) return true;
+    // A workspace inside its Free trial: the picker opens only the cheapest FREE-tier models to it (modelAccessOf), and the reply is
+    // booked at its real cost against the monthly allowance like the default model's, which stops the chat when it is used up.
+    return (await trialOf(scope)).kind === "active";
   } catch {
     return false;
   }

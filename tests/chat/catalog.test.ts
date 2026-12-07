@@ -29,6 +29,13 @@ describe("model catalog", () => {
     expect(credit.every((m) => m.minPlan === "FREE")).toBe(true);
   });
 
+  it("an active trial opens the FREE-tier models only", () => {
+    const open = pickerModels({ plan: null, hasCredit: false, trial: true });
+    expect(open.length).toBeGreaterThan(0);
+    expect(open.every((m) => m.minPlan === "FREE")).toBe(true);
+    expect(resolveCatalogModel("meta-llama/llama-4-maverick", { plan: null, hasCredit: false, trial: true })).toBeNull();
+  });
+
   it("expensive models need PRO or MAX", () => {
     expect(resolveCatalogModel("anthropic/claude-sonnet-5.5", { plan: "BASIC", hasCredit: true })).toBeNull();
     expect(resolveCatalogModel("anthropic/claude-sonnet-5.5", { plan: "PRO", hasCredit: false })).toBe("anthropic/claude-sonnet-5.5");

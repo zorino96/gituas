@@ -50,8 +50,11 @@ export function Composer({
   onReview: (v: boolean) => void;
   remaining: { day: number; month: number } | null;
   fieldRef: RefObject<HTMLTextAreaElement | null>;
-  /** The model choice for this chat. Left out: nothing is drawn (no OpenRouter key, a news desk, the dev preview). `locked` = no chat yet. */
-  modelPicker?: { models: PickerModel[]; value: string | null; locked: boolean; onPick: (id: string | null) => void };
+  /**
+   * The model choice for this chat. Left out: nothing is drawn (no OpenRouter key, a news desk, the dev preview). Every model is listed;
+   * picking a locked one changes nothing and sets `upgrade` (the plan it needs), which draws a note with a link to the plans.
+   */
+  modelPicker?: { models: PickerModel[]; value: string | null; upgrade: NonNullable<PickerModel["needs"]> | null; onPick: (id: string | null) => void };
 }) {
   const all = useT();
   const c = all.chat.composer;
@@ -225,15 +228,16 @@ export function Composer({
             <select
               className="ch-model"
               aria-label={c.model.label}
-              title={modelPicker.locked ? c.model.afterFirst : c.model.label}
+              title={c.model.label}
               value={modelPicker.value ?? ""}
-              disabled={streaming || modelPicker.locked}
+              disabled={streaming}
               onChange={(e) => modelPicker.onPick(e.target.value || null)}
             >
               <option value="">{c.model.standard}</option>
               {modelPicker.models.map((m) => {
-                const blocked = modelBlocks(m, uploads.files);
-                const badges = [c.model.cost[m.cost], m.image ? c.model.image : "", m.file ? c.model.pdf : ""].filter(Boolean).join(" · ");
+                // A locked model stays enabled: picking it explains the plan it needs (a disabled option cannot be picked at all).
+                const blocked = !m.needs && modelBlocks(m, uploads.files);
+                const badges = [c.model.cost[m.cost], m.image ? c.model.image : "", m.file ? c.model.pdf : "", m.needs ? c.model.needs(c.model.plan[m.needs]) : ""].filter(Boolean).join(" · ");
                 return (
                   <option key={m.id} value={m.id} disabled={blocked && m.id !== modelPicker.value}>
                     {`${m.label} · ${badges}${blocked ? ` · ${c.model.cannotRead}` : ""}`}
@@ -285,7 +289,12 @@ export function Composer({
           {uploads.error}
         </p>
       )}
-      {modelPicker && !modelPicker.locked && uploads.files.length > 0 && (() => {
+      {modelPicker?.upgrade && (
+        <p className="ch-foot warn" role="status">
+          {c.model.upgrade(c.model.plan[modelPicker.upgrade])} <a href="/app/billing">{c.model.upgradeLink}</a>
+        </p>
+      )}
+      {modelPicker && uploads.files.length > 0 && (() => {
         const cur = modelPicker.models.find((m) => m.id === modelPicker.value);
         return cur && modelBlocks(cur, uploads.files) ? (
           <p className="ch-foot warn" role="status">

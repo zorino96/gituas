@@ -21,6 +21,8 @@ import {
   retryPlan,
   TMP_PREFIX,
   type ChatModelsDto,
+  type PickerModel,
+  pickResult,
   type ModelPicker,
   type ScreenErrorCode,
   type SentTurn,
@@ -126,6 +128,11 @@ export function ChatScreen({
   const [state, dispatch] = useReducer(chatReducer, undefined, () => initialChatState({ threadId: thread?.id ?? null, title: thread?.title ?? "", messages: initialMessages, remaining }));
   const [input, setInput] = useState("");
   const [modelsDto, setModelsDto] = useState<ChatModelsDto | null>(null);
+  // The plan a locked model asked for (the note under the box): cleared by the next pick of a usable model.
+  const [upgrade, setUpgrade] = useState<NonNullable<PickerModel["needs"]> | null>(null);
+  // The model chosen for a chat that has no thread yet: it goes with the first message.
+  const modelChoice = useRef<string | null>(null);
+  modelChoice.current = modelsDto?.current ?? null;
   const threadIdForModels = state.threadId;
   useEffect(() => {
     if (!models) return;
@@ -363,6 +370,7 @@ export function ChatScreen({
         ...(attachments.length ? { attachments } : {}),
         review,
         ...(quick ? { quick } : {}),
+        ...(!liveThread.current && !quick && modelChoice.current ? { model: modelChoice.current } : {}),
         workspaceId,
       };
 
@@ -645,13 +653,16 @@ export function ChatScreen({
                   ? {
                       models: modelsDto.models,
                       value: modelsDto.current,
-                      locked: !state.threadId,
+                      upgrade,
                       onPick: (id) => {
-                        const tid = state.threadId;
-                        if (!tid) return;
+                        const r = pickResult(modelsDto.models, id);
+                        if (r.kind === "upgrade") return setUpgrade(r.needs);
+                        setUpgrade(null);
                         const before = modelsDto;
-                        setModelsDto({ ...modelsDto, current: id });
-                        void models.save({ id: tid, model: id }).then((r) => r.ok || setModelsDto(before)).catch(() => setModelsDto(before));
+                        setModelsDto({ ...modelsDto, current: r.id });
+                        // Before the first message there is no chat to save it on: it is sent with that message.
+                        const tid = state.threadId;
+                        if (tid) void models.save({ id: tid, model: r.id }).then((x) => x.ok || setModelsDto(before)).catch(() => setModelsDto(before));
                       },
                     }
                   : undefined
