@@ -1556,6 +1556,9 @@ export const ar: Dict = {
     creditsLeft: (usd: string) => `متبقٍّ ${usd} من الرصيد`,
     topUp: "شحن الرصيد",
     topUpHint: "الرصيد المشحون لا ينتهي. يُستخدم بعد استنفاد رصيد هذا الشهر فقط.",
+    /** Joins a list of model names. */
+    listSep: "، ",
+    topUpModels: (names: string) => `الرصيد المشحون يفتح أيضاً نماذج الدردشة الاقتصادية: ${names}.`,
     mcpLimitReached: (limit: number) => `انتهى الحد الشهري البالغ ${limit} إجراءً. لم يُرسل شيء. لمتابعة الإجراءات رقِّ خطتك.`,
     mcpLeft: (n: number) => `تبقّى لك ${n} إجراء هذا الشهر`,
     mcpUnlimited: "بلا حدود",
@@ -1567,7 +1570,10 @@ export const ar: Dict = {
     mcpIncluded: "مشمولة في باقة الذكاء الاصطناعي لديك",
     mcpFreeLine: (limit: string) => `مجاناً: ${limit} إجراء كتابة في الشهر. القراءة مجانية.`,
     accountsEach: (n: string) => `${n} حسابات لكل منصة`,
-    opusPart: (usd: string) => `يمكن استخدام ${usd} منها مع Claude Opus`,
+    opusPart: (usd: string) => `يمكن صرف حتى ${usd} منه على Claude Opus في أعمال الذكاء الاصطناعي الأثقل التي تنفذها Gituas بنفسها`,
+    chatModels: (names: string) => `نماذج الدردشة: ${names}`,
+    chatsPerMonth: (n: string) => `حوالي ${n} محادثة مع المساعد شهرياً`,
+    usageNote: "الأعداد محسوبة على النموذج القياسي. النموذج الأغلى الذي تختاره في الدردشة يستهلك الرصيد أسرع، ورسائل الدردشة تُخصم من الرصيد نفسه.",
     /** What a credit buys, in plain units (rounded down; replies OR videos from one budget). */
     unitsEither: (replies: string, videos: string) => `حوالي ${replies} رداً بالذكاء الاصطناعي أو حوالي ${videos} فيديو بالذكاء الاصطناعي`,
     allowanceUnits: (either: string) => `${either} شهرياً`,

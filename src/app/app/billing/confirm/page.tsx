@@ -7,6 +7,7 @@ import { waylConfigured } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/newsroom/roles";
+import { creditChatModelLabels, planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 import { confirmNext, resolvePayWorkspace } from "@/lib/billing/pay-link";
 import { listWorkspaces, requireWorkspace } from "../../data";
@@ -72,13 +73,19 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     facts.push(
       a.allowanceUnits(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos))),
       a.allowanceNote(formatUsdFixed(lim.aiUsd).replace(".00", "")),
+      a.chatsPerMonth(tr.fmt.num(planChatsPerMonth(plan as AiPlan))),
       a.accountsEach(tr.fmt.num(lim.accounts)),
     );
+    const models = planChatModelLabels(plan as AiPlan);
+    if (models.length > 0) facts.push(a.chatModels(models.join(a.listSep)));
     if (aiPlanOpusUsd(plan as AiPlan) > 0) facts.push(a.opusPart(formatUsdFixed(aiPlanOpusUsd(plan as AiPlan)).replace(".00", "")));
   } else if (product === "MCP") facts.push(c.mcpFact);
   else if (product === "CREDITS") {
     const units = unitsFor(usd);
     facts.push(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos)), a.topUpHint);
+    const cheap = creditChatModelLabels();
+    if (cheap.length > 0) facts.push(a.topUpModels(cheap.join(a.listSep)));
+    facts.push(a.usageNote);
   }
   else facts.push(b.coversAll);
 

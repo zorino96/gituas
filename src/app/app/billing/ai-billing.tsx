@@ -25,11 +25,13 @@ export interface AiBillingView {
   /** USD. Null when the numbers could not be read. */
   allowance: { usedUsd: number; totalUsd: number; creditUsd: number } | null;
   /** What each AI plan includes, from AI_PLAN_LIMITS (the Opus part already follows AI_OPUS_ENABLED). */
-  plans: { code: string; aiUsd: number; units: Units; opusUsd: number; accounts: number; mcp: boolean }[];
+  plans: { code: string; aiUsd: number; units: Units; opusUsd: number; accounts: number; mcp: boolean; models: string[]; chats: number }[];
   /** What the allowance still left this month and the top-up balance buy (rounded down), and what one dollar of top-up credit buys. */
   leftUnits?: Units | null;
   creditUnits?: Units | null;
   perDollar?: Units;
+  /** The cheap chat models that top-up credit alone opens (from MODEL_CATALOG). */
+  creditModels?: string[];
 }
 
 type Product = "AI" | "MCP" | "CREDITS";
@@ -104,6 +106,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
               {a.creditRow}: <b>{a.creditsLeft(usd(al.creditUsd))}</b>
               {view.creditUnits && al.creditUsd > 0 ? ` · ${either(view.creditUnits)}` : ""}
             </p>
+            <p className="gm-hint">{a.usageNote}</p>
           </div>
         )}
       </div>
@@ -127,6 +130,8 @@ export function AiBilling({ view }: { view: AiBillingView }) {
                 <Feature>{a.allowanceUnits(either(p.units))}</Feature>
                 <Feature>{a.allowanceNote(usd(p.aiUsd))}</Feature>
                 {p.opusUsd > 0 && <Feature>{a.opusPart(usd(p.opusUsd))}</Feature>}
+                {p.models.length > 0 && <Feature>{a.chatModels(p.models.join(a.listSep))}</Feature>}
+                <Feature>{a.chatsPerMonth(tr.fmt.num(p.chats))}</Feature>
                 <Feature>{a.accountsEach(tr.fmt.num(p.accounts))}</Feature>
                 {p.mcp && (
                   <Feature>
@@ -145,7 +150,9 @@ export function AiBilling({ view }: { view: AiBillingView }) {
       <p className="gm-sec">{a.topUp}</p>
       <div className="gm-card">
         <p className="gm-hint">{a.topUpHint}</p>
+        {view.creditModels && view.creditModels.length > 0 && <p className="gm-hint">{a.topUpModels(view.creditModels.join(a.listSep))}</p>}
         {view.perDollar && <p className="gm-hint">{a.perDollar(either(view.perDollar))}</p>}
+        <p className="gm-hint">{a.usageNote}</p>
         <div className="gm-chips" style={{ marginTop: 8 }}>
           {Object.keys(TOPUP_USD).map((code) => (
             <BuyLink key={code} product="CREDITS" code={code} className="gm-btn">

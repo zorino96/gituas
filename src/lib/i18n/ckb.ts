@@ -1587,6 +1587,9 @@ export const ckb = {
     creditsLeft: (usd: string) => `${usd} کرێدیت ماوە`,
     topUp: "زیادکردنی باڵانس",
     topUpHint: "باڵانسی زیادکراو بەسەر ناچێت. تەنها دوای تەواوبوونی کرێدیتی ئەم مانگە بەکاردێت.",
+    /** Joins a list of model names. */
+    listSep: "، ",
+    topUpModels: (names: string) => `باڵانسی زیادکراو مۆدێلە هەرزانەکانی چاتیش دەکاتەوە: ${names}.`,
     mcpLimitReached: (limit: number) => `سنووری مانگانەی ${limit} کردار تەواو بووە. هیچ شتێک نەنێردرا. بۆ کردارى زیاتر پلانەکەت بەرز بکەرەوە.`,
     mcpLeft: (n: number) => `ئەم مانگە ${n} کردارت ماوە`,
     mcpUnlimited: "بێ سنوور",
@@ -1598,7 +1601,10 @@ export const ckb = {
     mcpIncluded: "لە پلانی AIـەکەتدا هەیە",
     mcpFreeLine: (limit: string) => `بەخۆڕایی: ${limit} کرداری نووسین لە مانگێکدا. خوێندنەوە بەخۆڕایی یە.`,
     accountsEach: (n: string) => `${n} هەژمار بۆ هەر پلاتفۆرمێک`,
-    opusPart: (usd: string) => `${usd} لێی دەتوانێت Claude Opus بەکاربهێنێت`,
+    opusPart: (usd: string) => `تا ${usd} لێی دەتوانێت بۆ Claude Opus بەکاربێت، لە کارە قورسەکانی AI کە خودی Gituas دەیکات`,
+    chatModels: (names: string) => `مۆدێلەکانی چات: ${names}`,
+    chatsPerMonth: (n: string) => `نزیکەی ${n} چات لەگەڵ یاریدەدەر لە مانگێکدا`,
+    usageNote: "ژمارەکان بۆ مۆدێلی ستانداردن. مۆدێلێکی گرانتر کە لە چاتدا هەڵیدەبژێریت کرێدیتەکە خێراتر بەکاردەهێنێت، و نامەکانی چاتیش لە هەمان کرێدیتەوە دەبڕدرێن.",
     /** What a credit buys, in plain units (rounded down; replies OR videos from one budget). */
     unitsEither: (replies: string, videos: string) => `نزیکەی ${replies} وەڵامی AI یان نزیکەی ${videos} ڤیدیۆی AI`,
     allowanceUnits: (either: string) => `مانگانە ${either}`,

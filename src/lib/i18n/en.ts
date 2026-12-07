@@ -1564,6 +1564,10 @@ export const en: Dict = {
     creditsLeft: (usd: string) => `${usd} credit left`,
     topUp: "Top up",
     topUpHint: "Top-up credit never expires. It is used only after this month's allowance is spent.",
+    /** The cheap chat models that top-up credit alone opens (names from MODEL_CATALOG). */
+    /** Joins a list of model names. */
+    listSep: ", ",
+    topUpModels: (names: string) => `Credit also opens the cheap chat models: ${names}.`,
     mcpLimitReached: (limit: number) => `You have used this month's ${limit} actions. Nothing was sent. Upgrade your plan for more.`,
     mcpLeft: (n: number) => `${n} actions left this month`,
     mcpUnlimited: "Unlimited",
@@ -1575,7 +1579,11 @@ export const en: Dict = {
     mcpIncluded: "Included in your AI plan",
     mcpFreeLine: (limit: string) => `Free: ${limit} write actions a month. Reading is free.`,
     accountsEach: (n: string) => `${n} accounts per platform`,
-    opusPart: (usd: string) => `${usd} of it can use Claude Opus`,
+    opusPart: (usd: string) => `Up to ${usd} of it can go to Claude Opus, in the heavier AI work Gituas does itself`,
+    /** The chat models a plan opens (names from MODEL_CATALOG) and about how many chats it allows (from chatCaps). */
+    chatModels: (names: string) => `Chat models: ${names}`,
+    chatsPerMonth: (n: string) => `About ${n} chats with the assistant a month`,
+    usageNote: "Counts are for the standard model. A pricier model picked in the chat uses the credit faster, and chat messages come from the same credit.",
     /** What a credit buys, in plain units (rounded down; replies OR videos from one budget). */
     unitsEither: (replies: string, videos: string) => `about ${replies} AI replies or about ${videos} AI videos`,
     allowanceUnits: (either: string) => `${either} a month`,
