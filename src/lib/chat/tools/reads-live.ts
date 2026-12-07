@@ -19,6 +19,7 @@ import type { MConversation, MPost } from "@/lib/merchant/types";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { marketSignals } from "@/lib/orders/market";
 import { loadCommentOutcomes } from "@/lib/shop/state";
+import { readFacebookPost, readInstagramPost, type PostRef } from "@/lib/publishers/post-comments";
 import { commentItems, type AccountsRead, type CommentItem } from "./reads-shape";
 import { withinDeadline, type Live } from "./reads-shared";
 
@@ -63,6 +64,38 @@ export async function readComments(
     posts.flatMap((p) => p.comments.flatMap((c) => [c.id, ...c.replies.map((r) => r.id)])),
   );
   return { ok: true, items: commentItems(posts, outcomes), errors, posts, accounts };
+}
+
+/**
+ * ALL the comments of one post (read page by page up to `max`), shaped like the latest-posts read. The post is the connected account's own
+ * (a link or an id); one that is not found there says so, it is never guessed. `more` is true when the post has more comments than were read.
+ */
+export async function readPostComments(
+  tenantId: string,
+  deadline: number,
+  platform: "FB" | "IG",
+  ref: PostRef,
+  max: number,
+): Promise<{ ok: true; items: CommentItem[]; post: MPost; read: number; more: boolean; accounts: AccountsRead } | { ok: false; reason: Unreadable | "not_found" }> {
+  const conns = await loadConnections(tenantId);
+  const account = platform === "IG" ? conns.META_INSTAGRAM : conns.META_FACEBOOK;
+  if (!account.connected) return { ok: false, reason: "not_connected" };
+  const [accounts, live] = await Promise.all([
+    accountsRead(tenantId, conns),
+    withinDeadline(
+      deadline,
+      () => (platform === "IG" ? readInstagramPost(tenantId, ref, { self: { id: conns.META_INSTAGRAM.accountId, username: conns.META_INSTAGRAM.name }, max, deadline }) : readFacebookPost(tenantId, ref, { max, deadline })),
+      { minMs: 3_000 },
+    ),
+  ]);
+  if (!live.ok) return { ok: false, reason: live.reason };
+  if (!live.value.ok) return { ok: false, reason: live.value.reason === "not_found" ? "not_found" : live.value.reason };
+  const { post, read, more } = live.value;
+  const outcomes = await loadCommentOutcomes(
+    tenantId,
+    post.comments.flatMap((c) => [c.id, ...c.replies.map((r) => r.id)]),
+  );
+  return { ok: true, items: commentItems([post], outcomes), post, read, more, accounts };
 }
 
 export interface ConversationsRead {

@@ -4,7 +4,7 @@
 // The tools themselves are chat tools (src/lib/chat/tools/more-wa.ts): ONE definition that the in-app chat and /mcp both use, so the name, the
 // arguments, the description and the result are the chat's. This file only gives each its MCP face (title, hints, scope) and, for a write, runs it
 // through the very same `perform` of writes.ts: the scope and the role are checked, the day's fences are taken (a message to a customer counts with
-// the replies and messages, 10 an hour and 40 a day), the same request_id within 10 minutes gives the first answer back, the words the owner never
+// the replies and messages, 300 an hour and 1000 a day), the same request_id within 10 minutes gives the first answer back, the words the owner never
 // typed (links, phone numbers, @handles) are removed, and every call is written to the audit log. Every send goes to ONE customer who wrote first.
 //
 // send_whatsapp_document is chat only: a PDF can be attached in the chat, but /mcp has no way to upload a document.

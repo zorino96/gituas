@@ -5,8 +5,8 @@
 // The tools themselves are chat tools (src/lib/chat/tools/writes-more.ts): ONE definition that the in-app chat and /mcp both use, with the same
 // name, arguments and description (/mcp only adds what the connector needs: the account arguments, request_id, and a closing sentence about asking
 // the user first, because /mcp has no card). Each one is a Spec of writes.ts, so it runs through the very same `perform`: the scope and the role are
-// checked, the day's fences are taken (a message to a customer counts with the replies and messages, 10 an hour and 40 a day; a setting of the shop's
-// account counts only in the 40 changes a day and never uses the Free plan's monthly allowance), the same request_id within 10 minutes gives the first
+// checked, the day's fences are taken (a message to a customer counts with the replies and messages, 300 an hour and 1000 a day; a setting of the shop's
+// account counts only in the 1000 changes a day and never uses the Free plan's monthly allowance), the same request_id within 10 minutes gives the first
 // answer back, the words the owner never typed (links, phone numbers, @handles) are removed from what a customer will read, and every call is
 // written to the audit log. Nothing here sends marketing to many people: every send goes to ONE customer who wrote to the shop first, and there is no
 // broadcast tool.

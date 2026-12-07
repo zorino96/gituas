@@ -1,6 +1,7 @@
 // The tools /mcp offers: reads, the Batch 1 reads (reads-more), the four core writes, the Batch 1 writes (writes-more) and the links. No autopilot, product, order-status, disconnect, money or bulk/broadcast tool is ever listed.
 import { linkTools } from "@/lib/mcp/tools/links";
 import { withReadFence } from "@/lib/mcp/tools/read-fence";
+import { moreCommentTools } from "@/lib/mcp/tools/more-comments";
 import { moreFbTools } from "@/lib/mcp/tools/more-fb";
 import { moreIgTools } from "@/lib/mcp/tools/more-ig";
 import { moreYtTtTools } from "@/lib/mcp/tools/more-yt-tt";
@@ -13,4 +14,4 @@ import { moreWriteTools } from "@/lib/mcp/tools/writes-more";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 
 // The reads that call a social platform are held by the day's fair-use count (read-fence.ts); the other tools pass through unchanged.
-export const mcpTools: McpToolDef[] = [...readTools, ...moreReadTools, ...writeTools, ...moreWriteTools, ...linkTools, ...soonTools, ...moreFbTools, ...moreIgTools, ...moreYtTtTools, ...moreWaTools].map(withReadFence);
+export const mcpTools: McpToolDef[] = [...readTools, ...moreReadTools, ...writeTools, ...moreWriteTools, ...linkTools, ...soonTools, ...moreFbTools, ...moreIgTools, ...moreYtTtTools, ...moreWaTools, ...moreCommentTools].map(withReadFence);

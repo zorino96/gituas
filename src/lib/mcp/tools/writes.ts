@@ -19,7 +19,7 @@ import { withTimeout } from "@/lib/chat/util";
 import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { withActor } from "@/lib/mcp/actor";
-import { giveBackSlots, leftToday, monthWarning, takeSlots, type WriteKind } from "@/lib/mcp/limits";
+import { giveBackSlots, leftToday, monthWarning, takeSlots, type Taken, type TakeResult, type WriteKind } from "@/lib/mcp/limits";
 import { hasScope, sha256hex, type McpScope } from "@/lib/mcp/tokens";
 import { mediaSendTool, wantsMedia } from "@/lib/mcp/tools/send-media";
 import { audit, earlierResult, IDEMPOTENCY_MS, IN_DOUBT_SENTENCE, inFlight } from "@/lib/mcp/tools/write-support";
@@ -197,6 +197,22 @@ export interface Spec {
   inputSchema: z.ZodRawShape;
   /** The chat tool's arguments from the AI app's (the media is put in as the attachment "a1"). */
   toChat(args: Record<string, unknown>, media: ChatAttachment | undefined): Record<string, unknown>;
+  /**
+   * A call that holds several sends (a batch of comment replies) says how many places each kind of write takes, from the chat tool's cleaned
+   * arguments; every fence then takes that many, all or nothing. Left out: one place of `kind`.
+   */
+  weigh?(chatArgs: Record<string, unknown>): { kind: WriteKind; count: number }[];
+  /** A scope the call needs besides `scope`, from the AI app's own arguments (a batch that also sends private messages needs "message"). */
+  alsoScope?(args: Record<string, unknown>): McpScope | null;
+}
+
+/** The value at a path of a call's arguments ("items.*.text": every element's text), changed by `fn`. */
+function mapPath(node: unknown, segs: string[], fn: (text: string) => string): unknown {
+  if (segs.length === 0) return typeof node === "string" ? fn(node) : node;
+  const [head, ...rest] = segs;
+  if (Array.isArray(node)) return head === "*" ? node.map((x) => mapPath(x, rest, fn)) : node;
+  if (node && typeof node === "object" && head in (node as object)) return { ...(node as Record<string, unknown>), [head]: mapPath((node as Record<string, unknown>)[head], rest, fn) };
+  return node;
 }
 
 const requestId = z.string().trim().min(1).max(100).optional().describe("Optional. A unique id you make up for this action: the same id within 10 minutes returns the first result and does nothing twice. Use it when you retry.");
@@ -341,6 +357,23 @@ function mediaSpecOf(spec: Spec): Spec {
   };
 }
 
+/** Takes the places of every part of a call, all or nothing (what was taken before a refusal goes back). */
+async function takeAll(tenantId: string, weights: { kind: WriteKind; count: number }[]): Promise<TakeResult> {
+  if (weights.length === 1) return takeSlots(tenantId, weights[0].kind, undefined, weights[0].count);
+  const taken: Taken[] = [];
+  let used: number | undefined;
+  for (const p of weights) {
+    const got = await takeSlots(tenantId, p.kind, undefined, p.count);
+    if (!got.ok) {
+      await giveBackSlots(tenantId, taken);
+      return got;
+    }
+    taken.push(...got.taken);
+    if (got.used != null) used = got.used;
+  }
+  return { ok: true, taken, ...(used != null ? { used } : {}) };
+}
+
 /** The whole of one write call. `rid` is set when the caller gave a request_id. */
 async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx, rid: string | undefined): Promise<McpToolResult> {
   const { auth } = c;
@@ -442,7 +475,11 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
         if (after.replace(/\s+/g, " ") !== text.trim().replace(/\s+/g, " ")) stripped = true;
         return after;
       };
-      if (typeof before === "string") data[f] = cleaned(before);
+      if (f.includes(".")) {
+        // A text inside a list ("items.*.text"): cleaned wherever it stands.
+        const [top, ...path] = f.split(".");
+        if (top in data) data[top] = mapPath(data[top], path, cleaned);
+      } else if (typeof before === "string") data[f] = cleaned(before);
       // A list of words (the values of a WhatsApp template) is cleaned value by value.
       else if (Array.isArray(before) && before.every((x) => typeof x === "string")) data[f] = (before as string[]).map(cleaned);
     }
@@ -478,7 +515,9 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     chatRun = { ctx, data: clean.data };
   }
 
-  const slots = await takeSlots(auth.tenantId, spec.kind);
+  // One place of the tool's kind, or (a batch) as many places of each kind as it holds sends; the first fence that is full refuses the whole call.
+  const weights = chatRun && spec.weigh ? spec.weigh(chatRun.data as Record<string, unknown>).filter((p) => p.count > 0) : [{ kind: spec.kind, count: 1 }];
+  const slots = await takeAll(auth.tenantId, weights);
   if (!slots.ok) {
     // The monthly allowance also gives the facts as JSON (limit, used, resetsOn, payUrl, price) for the models that read it.
     const facts = slots.monthFull ? `${wrapForModel({ ok: false, tool: spec.name, error: "monthly_limit", ...slots.monthFull }, { untrusted: false })}\n` : "";
@@ -557,6 +596,8 @@ export function toolFor(spec: Spec): McpToolDef {
     async run(args, c) {
       // The scope and the role are checked here too, not only when the tool is listed.
       if (!hasScope(c.auth.scopes, spec.scope)) return refuse(w.refuse.scope);
+      const also = spec.alsoScope?.(args);
+      if (also && !hasScope(c.auth.scopes, also)) return refuse(w.refuse.scope);
       if (!can(c.auth.role, spec.chat.permission) || !can(c.auth.role, "configure")) return refuse("This workspace role may not use this tool.");
       // send_message with a picture, a video or a post card goes through the derived tool of send-media.ts; the text one needs its text.
       let active = spec;

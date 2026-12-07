@@ -119,7 +119,7 @@ describe("the monthly allowance", () => {
   it("keeps the daily fences for a paid workspace", async () => {
     h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: future };
     let refused = "";
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < ACTIONS_PER_DAY; i++) {
       const r = await takeSlots(T, "post");
       if (!r.ok) {
         refused = r.sentence;
@@ -216,29 +216,61 @@ describe("the three buckets of the Free month", () => {
   });
 });
 
-describe("the daily safety fences are unchanged", () => {
-  it("are 40 changes, 15 posts, 40 outbound a day and 10 an hour", () => {
-    expect([ACTIONS_PER_DAY, POSTS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR]).toEqual([40, 15, 40, 10]);
+describe("the daily safety fences", () => {
+  it("are 1000 changes, 100 posts, 1000 outbound a day and 300 an hour", () => {
+    expect([ACTIONS_PER_DAY, POSTS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR]).toEqual([1000, 100, 1000, 300]);
   });
 
-  it("hold a paid workspace at the 16th post of a day", async () => {
+  it("hold a paid workspace at the 101st post of a day", async () => {
     h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: future };
-    for (let i = 0; i < 15; i++) expect((await takeSlots(T, "post")).ok).toBe(true);
+    for (let i = 0; i < POSTS_PER_DAY; i++) expect((await takeSlots(T, "post")).ok).toBe(true);
     const r = await takeSlots(T, "post");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.sentence).toMatch(/Today's post limit/);
   });
 
-  it("hold a paid workspace at the 11th reply of an hour", async () => {
+  it("hold a paid workspace at the 301st reply of an hour", async () => {
     h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: future };
-    for (let i = 0; i < 10; i++) expect((await takeSlots(T, "reply")).ok).toBe(true);
+    for (let i = 0; i < MCP_OUTBOUND_PER_HOUR; i++) expect((await takeSlots(T, "reply")).ok).toBe(true);
     const r = await takeSlots(T, "reply");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.sentence).toMatch(/last hour/);
   });
 });
 
-/** Gives back only the day fences, so thirty calls in a row can reach the month's end without meeting the day's 15 posts. */
+/** Gives back only the day fences, so thirty calls in a row can reach the month's end without meeting the day's 100 posts. */
 async function giveBackSlotsDayOnly(taken: { metric: string; month?: string }[]) {
   await giveBackSlots(T, taken.filter((t) => !t.month));
 }
+
+describe("a batch takes several places at once (reply_to_comments over /mcp)", () => {
+  it("takes N places of the month's reply bucket and of each daily fence, and skips the hour fence", async () => {
+    const r = await takeSlots(T, "reply", Date.now(), 40);
+    expect(r.ok).toBe(true);
+    expect(replyCount()).toBe(40);
+    expect(r.ok && r.taken.some((t) => t.metric.includes("hour"))).toBe(false);
+    expect(r.ok && r.taken.filter((t) => t.amount === 40).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("is refused whole when the month has no room for all of them, and takes nothing", async () => {
+    await takeSlots(T, "reply", Date.now(), FREE_MCP_REPLIES_PER_MONTH - 10);
+    const before = replyCount();
+    const r = await takeSlots(T, "reply", Date.now(), 11);
+    expect(r.ok).toBe(false);
+    expect(replyCount()).toBe(before);
+    expect((await takeSlots(T, "reply", Date.now(), 10)).ok).toBe(true);
+  });
+
+  it("gives all N places back in one call", async () => {
+    const r = await takeSlots(T, "reply", Date.now(), 25);
+    expect(r.ok).toBe(true);
+    if (r.ok) await giveBackSlots(T, r.taken);
+    expect(replyCount()).toBe(0);
+  });
+
+  it("a paid workspace has no month bucket to take from", async () => {
+    h.tenant = { mcpPlan: "UNLIMITED", mcpPaidUntil: future, gituasPlan: null, gituasPaidUntil: null };
+    expect((await takeSlots(T, "reply", Date.now(), 60)).ok).toBe(true);
+    expect(replyCount()).toBe(0);
+  });
+});

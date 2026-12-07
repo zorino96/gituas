@@ -45,6 +45,7 @@ export interface Words {
   notConnectedMeta: string;
   metaTooSlow: string;
   metaFailed: string;
+  postNotFound: (platform: string) => string;
   repliesCount: (n: string) => string;
   someOldChatsHidden: (n: string) => string;
   // WhatsApp chats (the shop's WhatsApp screen holds them, not Meta's Messages)
@@ -149,6 +150,7 @@ const ckb: Words = {
   notConnectedMeta: "فەیسبووک و ئینستاگرام پەیوەست نەکراون. لە دوگمەی «ئەکاونتەکان»ی چاتەکە «پەیوەست بکە» دابگرە.",
   metaTooSlow: "مێتا درەنگ وەڵامی دایەوە و کات نەما. دووبارە هەوڵ بدەرەوە.",
   metaFailed: "نەتوانرا لە مێتاوە بخوێنرێتەوە. دووبارە هەوڵ بدەرەوە.",
+  postNotFound: (p) => `ئەم پۆستە لە پۆستەکانی هەژماری ${p}ی پەیوەستکراودا نەدۆزرایەوە. لینکەکە بپشکنە.`,
   repliesCount: (n) => `${n} وەڵام`,
   someOldChatsHidden: (n) => `${n} گفتوگۆی کۆن نەخوێنرانەوە.`,
   notConnectedWa: "واتسئەپ پەیوەست نەکراوە. لە بەشی واتسئەپ پەیوەستی بکە.",
@@ -240,6 +242,7 @@ const ar: Words = {
   notConnectedMeta: "فيسبوك وإنستغرام غير مرتبطين. افتح زر «الحسابات» في المحادثة واضغط «اربط».",
   metaTooSlow: "تأخرت ميتا في الرد ولم يبقَ وقت. حاول مرة أخرى.",
   metaFailed: "تعذّرت القراءة من ميتا. حاول مرة أخرى.",
+  postNotFound: (p) => `لم أجد هذا المنشور بين منشورات حساب ${p} المرتبط. تحقق من الرابط.`,
   repliesCount: (n) => `${n} ردود`,
   someOldChatsHidden: (n) => `تعذّرت قراءة ${n} من المحادثات القديمة.`,
   notConnectedWa: "واتساب غير مرتبط. اربطه من شاشة واتساب.",
@@ -331,6 +334,7 @@ const en: Words = {
   notConnectedMeta: "Facebook and Instagram are not connected. Press Connect in the Accounts button of the chat.",
   metaTooSlow: "Meta was slow to answer and there was no time left. Try again.",
   metaFailed: "Could not read from Meta. Try again.",
+  postNotFound: (p) => `That post was not found among the connected ${p} account's own posts. Check the link.`,
   repliesCount: (n) => `${n} replies`,
   someOldChatsHidden: (n) => `${n} older conversations could not be read.`,
   notConnectedWa: "WhatsApp is not connected. Connect it on the WhatsApp screen.",

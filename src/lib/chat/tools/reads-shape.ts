@@ -417,8 +417,22 @@ export function commentItems(posts: MPost[], outcomes: Record<string, { outcome:
   return out.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
 }
 
-/** `id` with `platform` is what replying to or hiding a comment takes. */
-export function commentForModel(c: CommentItem): Record<string, unknown> {
+/**
+ * `id` with `platform` is what replying to or hiding a comment takes. `brief` is the shape of a long list (one post's whole comment section):
+ * only what is needed to choose and to reply (id, who, what, the day), so that a hundred comments fit in what the model reads.
+ */
+export function commentForModel(c: CommentItem, brief?: { state: boolean; platform?: boolean }): Record<string, unknown> {
+  if (brief) {
+    return compact({
+      id: c.id,
+      platform: brief.platform ? c.platform : undefined,
+      from: modelText(c.author, 40),
+      text: modelText(c.text, 160),
+      day: baghdadIso(c.createdAt)?.slice(0, 10),
+      state: brief.state ? c.state : undefined,
+      autoReplied: c.autoReplied || undefined,
+    });
+  }
   return compact({
     id: c.id,
     platform: c.platform,

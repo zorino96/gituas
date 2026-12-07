@@ -1647,6 +1647,42 @@ model ChatJob {
   @@index([threadId, doneAt])
 }
 
+/// A batch of public and/or private replies to many comments, confirmed with ONE card in the chat (or one /mcp call) and sent in the background by the per-minute clock, paced. The items and what happened to each live in one JSON column; the row is the lease, the backoff and the result.
+model CommentBatch {
+  id        String    @id @default(cuid())
+  tenantId  String
+  userId    String
+  /// The chat thread that gets the one closing message (null for /mcp).
+  threadId  String?
+  /// chat | mcp
+  source    String    @default("chat")
+  /// FB | IG
+  platform  String
+  /// The person's language (the clock has no cookie): ckb | ar | en.
+  lang      String    @default("ckb")
+  /// The Page or Instagram account the batch acts as (several accounts per platform); null = the newest.
+  accountId String?
+  /// [{comment, author?, publicText?, privateText?, like?, result?}] (see src/lib/comments/batch.ts).
+  items     Json
+  total     Int
+  /// PENDING | RUNNING | DONE | CANCELLED
+  status    String    @default("PENDING")
+  /// When the clock may take it: a lease while it works, the backoff after a Meta rate limit.
+  nextRunAt DateTime  @default(now())
+  /// Rate limits met so far (the backoff grows with it).
+  rateHits  Int       @default(0)
+  /// {sent, skipped, failed, reasons} when it ended.
+  summary   Json?
+  /// What was counted in the day's and month's fences for it, so a part that did not happen gives its place back.
+  meter     Json?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  doneAt    DateTime?
+
+  @@index([status, nextRunAt])
+  @@index([tenantId, createdAt])
+}
+
 /// A browser or phone that asked to be told when a chat run finishes or needs approval (Web Push). One row per browser endpoint.
 model PushSubscription {
   id        String    @id @default(cuid())

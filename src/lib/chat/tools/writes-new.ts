@@ -102,7 +102,7 @@ const fromAction = (r: { ok: true } | { ok: false; error: string }, okText: stri
  * passed on to the action so it acts as the account that was looked at (the newest one, as the Comments and Messages screens do).
  * `accountName` is set only when the shop has several accounts on that platform: it is what tells the person which Page the card is for.
  */
-async function onePlatform(ctx: ToolCtx, p: "FB" | "IG") {
+export async function onePlatform(ctx: ToolCtx, p: "FB" | "IG") {
   const [conns, lists] = await Promise.all([loadConnections(ctx.tenantId), loadAccountLists(ctx.tenantId).catch(() => null)]);
   const account = p === "FB" ? conns.META_FACEBOOK : conns.META_INSTAGRAM;
   if (!account.connected) return refuse(`${platformName(p)} is not connected. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.`);
@@ -115,7 +115,7 @@ async function onePlatform(ctx: ToolCtx, p: "FB" | "IG") {
 }
 
 /** The platform line of a card: "Facebook", or "Facebook · Page name" when the shop has several Pages and the name says which one. */
-const platformLine = (ctx: ToolCtx, p: "FB" | "IG", accountName?: string) => {
+export const platformLine = (ctx: ToolCtx, p: "FB" | "IG", accountName?: string) => {
   const base = dict(ctx.lang).platform[p];
   return accountName ? `${base} · ${accountName}` : base;
 };

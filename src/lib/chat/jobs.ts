@@ -6,11 +6,14 @@ import { db } from "@/lib/db";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
+import { bulkMessage, type BatchSummary } from "@/lib/comments/batch-words";
 import { appendMessage } from "./store";
 import type { ViewBlock } from "./types";
 
-export type JobKind = "advideo" | "scheduled";
+export type JobKind = "advideo" | "scheduled" | "comments";
 
+/** A batch of comment replies still unfinished this long after it was queued is given up on (a 200-comment batch takes about ten minutes). */
+export const BATCH_GIVE_UP_MS = 12 * 60 * 60_000;
 /** A video still unfinished this long after it was started is given up on: the thread stops counting as running and nothing is written. */
 export const JOB_GIVE_UP_MS = 3 * 60 * 60_000;
 /** A scheduled post makes its thread "running" only from this long before it is due. */
@@ -52,7 +55,7 @@ export function outcomeOf(kind: JobKind, row: { status: string } | null): JobOut
 }
 
 /** The message that goes into the thread: a sentence in the person's language and one link. Never a provider's error text. */
-export function jobMessage(kind: JobKind, outcome: "ready" | "failed", lang: Lang): { text: string; blocks: ViewBlock[] } {
+export function jobMessage(kind: Exclude<JobKind, "comments">, outcome: "ready" | "failed", lang: Lang): { text: string; blocks: ViewBlock[] } {
   const j = dict(lang).chat.jobs;
   const text = kind === "advideo" ? (outcome === "ready" ? j.videoReady : j.videoFailed) : outcome === "ready" ? j.postDone : j.postFailed;
   // A ready video opens in the Video section; a post, in Publish. A failed video has nothing to open: the retry is a sentence in the chat.
@@ -86,14 +89,19 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
     for (const job of open) {
       report.checked++;
       try {
-        const kind: JobKind = job.kind === "scheduled" ? "scheduled" : "advideo";
+        const kind: JobKind = job.kind === "scheduled" ? "scheduled" : job.kind === "comments" ? "comments" : "advideo";
         // The job is read for the same workspace that started it, never by id alone.
-        const row =
-          kind === "advideo"
-            ? await db.adVideo.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } })
-            : await db.scheduledPost.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } });
+        let summary: BatchSummary | null = null;
+        let row: { status: string } | null;
+        if (kind === "comments") {
+          const batch = await db.commentBatch.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true, summary: true } });
+          summary = (batch?.summary as BatchSummary | null) ?? null;
+          row = batch;
+        } else if (kind === "advideo") row = await db.adVideo.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } });
+        else row = await db.scheduledPost.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } });
         let outcome = outcomeOf(kind, row);
         if (outcome === "wait" && kind === "advideo" && now - job.createdAt.getTime() > JOB_GIVE_UP_MS) outcome = "close";
+        if (outcome === "wait" && kind === "comments" && now - job.createdAt.getTime() > BATCH_GIVE_UP_MS) outcome = "close";
         if (outcome === "wait") continue;
         // One caller wins this update; everyone else sees count 0 and goes on.
         const claim = await db.chatJob.updateMany({ where: { id: job.id, doneAt: null }, data: { doneAt: new Date(now) } });
@@ -109,7 +117,11 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
           continue;
         }
         const lang = asLang(job.lang);
-        const msg = jobMessage(kind, outcome, lang);
+        const msg = kind === "comments" ? (summary ? bulkMessage(summary, lang) : null) : jobMessage(kind, outcome, lang);
+        if (!msg) {
+          report.closed++;
+          continue;
+        }
         try {
           await appendMessage(thread.id, { role: "assistant", content: msg.text, ...(msg.blocks.length ? { meta: { blocks: msg.blocks } } : {}) });
         } catch (e) {

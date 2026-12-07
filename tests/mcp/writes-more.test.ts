@@ -286,7 +286,7 @@ describe("settings", () => {
     expect(none.isError).toBe(true);
   });
 
-  it("a setting counts in the 40 changes a day, never in the replies and messages, and never uses the free monthly allowance", async () => {
+  it("a setting counts in the 1000 changes a day, never in the replies and messages, and never uses the free monthly allowance", async () => {
     core.setShopPin.mockResolvedValue({ ok: true });
     core.shopPinOf.mockResolvedValue({ lat: 36.19, lng: 44.01, place: null });
     const r = await call("set_shop_location", { location: "36.19, 44.01" });

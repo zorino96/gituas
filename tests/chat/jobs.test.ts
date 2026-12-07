@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Any = Record<string, any>;
-const state = { jobs: [] as Any[], videos: [] as Any[], posts: [] as Any[], threads: [] as Any[], appended: [] as Any[], videoWhere: [] as Any[] };
+const state = { batches: [] as Any[], jobs: [] as Any[], videos: [] as Any[], posts: [] as Any[], threads: [] as Any[], appended: [] as Any[], videoWhere: [] as Any[] };
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -28,6 +28,7 @@ vi.mock("@/lib/db", () => ({
         return state.videos.find((v) => v.id === a.where.id && v.tenantId === a.where.tenantId) ?? null;
       },
     },
+    commentBatch: { findFirst: async (a: Any) => state.batches.find((v) => v.id === a.where.id && v.tenantId === a.where.tenantId) ?? null },
     scheduledPost: { findFirst: async (a: Any) => state.posts.find((v) => v.id === a.where.id && v.tenantId === a.where.tenantId) ?? null },
   },
 }));
@@ -38,6 +39,7 @@ vi.mock("@/lib/chat/store", () => ({
   },
 }));
 
+import { bulkMessage } from "@/lib/comments/batch-words";
 import { jobMessage, linkChatJob, outcomeOf, settleChatJobs } from "@/lib/chat/jobs";
 
 const NOW = Date.parse("2026-12-03T12:00:00Z");
@@ -47,6 +49,7 @@ const deps = { now: () => NOW, notify };
 beforeEach(() => {
   state.jobs = [];
   state.videos = [];
+  state.batches = [];
   state.posts = [];
   state.appended = [];
   state.videoWhere = [];
@@ -183,5 +186,47 @@ describe("settleChatJobs", () => {
     await settleChatJobs(deps);
     expect(state.appended).toHaveLength(0);
     expect(notify).not.toHaveBeenCalled();
+  });
+});
+
+describe("comment batches", () => {
+  const summary = { total: 4, answered: 3, publicSent: 3, privateSent: 2, liked: 0, problems: { window: 1 } };
+
+  it("maps a batch status like a post: PENDING and RUNNING wait, DONE is ready, CANCELLED closes", () => {
+    expect(outcomeOf("comments", { status: "PENDING" })).toBe("wait");
+    expect(outcomeOf("comments", { status: "RUNNING" })).toBe("wait");
+    expect(outcomeOf("comments", { status: "DONE" })).toBe("ready");
+    expect(outcomeOf("comments", { status: "CANCELLED" })).toBe("close");
+  });
+
+  it("writes ONE closing message with the counts when the batch is done, and pushes once", async () => {
+    await link({ kind: "comments", jobId: "b1" });
+    state.batches = [{ id: "b1", tenantId: "t1", status: "DONE", summary }];
+    expect(await settleChatJobs(deps)).toMatchObject({ wrote: 1 });
+    expect(state.appended).toHaveLength(1);
+    expect(state.appended[0]).toMatchObject({ threadId: "th1", role: "assistant", content: bulkMessage(summary, "en").text });
+    expect(notify).toHaveBeenCalledTimes(1);
+    // A second call finds nothing left.
+    expect(await settleChatJobs(deps)).toMatchObject({ checked: 0 });
+    expect(state.appended).toHaveLength(1);
+  });
+
+  it("waits while the batch runs, and gives up on one older than the limit", async () => {
+    await link({ kind: "comments", jobId: "b1" });
+    state.batches = [{ id: "b1", tenantId: "t1", status: "RUNNING", summary: null }];
+    expect(await settleChatJobs(deps)).toMatchObject({ wrote: 0, closed: 0 });
+    state.jobs[0].createdAt = new Date(NOW - 13 * 60 * 60_000);
+    expect(await settleChatJobs(deps)).toMatchObject({ closed: 1, wrote: 0 });
+    expect(state.appended).toHaveLength(0);
+  });
+
+  it("closes in silence when the batch has no summary, and never reads another workspace batch", async () => {
+    await link({ kind: "comments", jobId: "b1" });
+    state.batches = [{ id: "b1", tenantId: "t2", status: "DONE", summary }];
+    expect(await settleChatJobs(deps)).toMatchObject({ closed: 1, wrote: 0 });
+    await link({ kind: "comments", jobId: "b2" });
+    state.batches = [{ id: "b2", tenantId: "t1", status: "DONE", summary: null }];
+    expect(await settleChatJobs(deps)).toMatchObject({ closed: 1, wrote: 0 });
+    expect(state.appended).toHaveLength(0);
   });
 });

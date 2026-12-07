@@ -49,23 +49,27 @@ export const TURN_COST_MICRO = 40_000;
 /** Failed turns given back in a day: a failure that was paid for must not loop for free. */
 export const CHAT_REFUNDS_PER_DAY = 5;
 
-/** Confirmed changes a workspace may make in a day, and posts among them (shared with the older assistant's counters). */
-export const ACTIONS_PER_DAY = 40;
-export const POSTS_PER_DAY = 15;
+/**
+ * Confirmed changes a workspace may make in a day, and posts among them (shared with the older assistant's counters). Owner decision
+ * 2026-12-07: whatever the person asks must get done and AI cost is metered against the allowance, so these are only a fence against a
+ * runaway, not a working limit (a promoter answering 80 comments is 80 changes).
+ */
+export const ACTIONS_PER_DAY = 1_000;
+export const POSTS_PER_DAY = 100;
 /** What AI apps connected through /mcp may send in a day (public replies and private messages together) and in one hour; every one also counts in ACTIONS_PER_DAY. */
-export const MCP_OUTBOUND_PER_DAY = 40;
-export const MCP_OUTBOUND_PER_HOUR = 10;
+export const MCP_OUTBOUND_PER_DAY = 1_000;
+export const MCP_OUTBOUND_PER_HOUR = 300;
 /** A news desk publishes many more stories than a shop posts: its fences are higher (the autopilot is not counted by either). */
 export const NEWS_ACTIONS_PER_DAY = 120;
 export const NEWS_POSTS_PER_DAY = 60;
 
 export const LIMITS = {
   /** Model calls in one turn. */
-  maxSteps: 6,
+  maxSteps: 15,
   /** Tool calls the loop honours from one model call (the rest are told to wait). */
-  maxToolCallsPerStep: 3,
-  /** The whole turn, inside the request's 60 s. */
-  deadlineMs: 50_000,
+  maxToolCallsPerStep: 12,
+  /** The whole turn (the chat route's maxDuration is longer; Railway has no platform cap on a streamed request). */
+  deadlineMs: 150_000,
   /** A model call is not started with less than this left. */
   minStepMs: 12_000,
   /** A change is run by itself only with this much of the turn left (a post can take 30 s); else it waits for Confirm. */
@@ -73,11 +77,11 @@ export const LIMITS = {
   /** One read tool. */
   readTimeoutMs: 10_000,
   /** Stop a turn that has cost more than this (micro-USD at the assumed prices). */
-  turnCostCapMicro: 100_000,
+  turnCostCapMicro: 1_000_000,
   /** A card that nobody confirmed dies after this. */
   runTtlMs: 30 * 60_000,
-  /** The thread lock: a turn that crashed frees its thread after this. */
-  lockMs: 70_000,
+  /** The thread lock: a turn that crashed frees its thread after this. Always longer than deadlineMs plus the closing work. */
+  lockMs: 180_000,
   /** Typed turns one workspace may run at the same time (env CHAT_MAX_PARALLEL overrides; see maxParallel). */
   maxParallel: 3,
   /** Messages of history the model sees, and the characters they may take together. */

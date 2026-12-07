@@ -6,8 +6,8 @@ import type { ChatErrorCode, ChatEvent } from "@/lib/chat/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// A turn is bounded by the loop's own deadline (50 s); the route gets the platform's full minute.
-export const maxDuration = 60;
+// A turn is bounded by the loop's own deadline (LIMITS.deadlineMs, 150 s); the route gets a little more (the closing message is saved after it).
+export const maxDuration = 170;
 
 const HEADERS = { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" };
 const enc = new TextEncoder();

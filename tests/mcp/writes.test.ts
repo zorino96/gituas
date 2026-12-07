@@ -102,6 +102,7 @@ import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
 import { ToolRefusal } from "@/lib/chat/types";
 import { currentActor } from "@/lib/mcp/actor";
 import type { McpAuth } from "@/lib/mcp/auth";
+import { ACTIONS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
 import { OUTBOUND_METRIC, POSTS_METRIC, ACTIONS_METRIC, MCP_MONTH_METRIC, mcpMonth } from "@/lib/mcp/limits";
 import { toolsFor } from "@/lib/mcp/server";
 import { mcpTools } from "@/lib/mcp/tools";
@@ -151,10 +152,10 @@ describe("registration", () => {
     for (const banned of ["cancel_scheduled_post", "set_autopilot", "set_auto_replies", "set_daily_video", "archive_product", "add_product", "update_product", "make_picture", "make_video", "disconnect_accounts", "set_order_status", "set_shop_options", "set_whatsapp_number"]) {
       expect(names).not.toContain(banned);
     }
-    // The four core writes, then the Batch 1 tools (G-33): every one acts on ONE customer who wrote first, or changes a setting the app's own screens change. No broadcast, no bulk send.
+    // The four core writes, then the Batch 1 tools (G-33): every one acts on ONE customer who wrote first, or changes a setting the app's own screens change. No broadcast: the one batch tool, reply_to_comments, answers people who commented on the account's own posts (owner decision 2026-12-07: whatever the user asks must get done).
     expect(names.filter((n) => !/^(list_|get_)/.test(n)).sort()).toEqual(
       [
-        "create_whatsapp_template", "delete_whatsapp_template", "edit_whatsapp_template", "post_now", "private_reply", "reply_to_comment", "request_whatsapp_phone", "schedule_post", "send_message", "send_order_notice", "send_shop_location",
+        "create_whatsapp_template", "delete_whatsapp_template", "edit_whatsapp_template", "post_now", "private_reply", "reply_to_comment", "reply_to_comments", "request_whatsapp_phone", "schedule_post", "send_message", "send_order_notice", "send_shop_location",
         "send_whatsapp_template", "set_ice_breakers", "set_order_notices", "set_persistent_menu", "set_shop_location", "set_whatsapp_ice_breakers",
         // Batch 2, WhatsApp (OC-3-WA): one customer who wrote first each (a list, a contact, a reaction, a voice note), block / unblock one customer, the public profile, a chat QR code. Nothing in bulk.
         "send_whatsapp_interactive", "send_whatsapp_extra", "send_voice_note", "block_whatsapp_user", "create_whatsapp_qr", "set_whatsapp_profile",
@@ -210,23 +211,23 @@ describe("posting", () => {
     expect(chat("post_now").execute.mock.calls[0][1]).toEqual({ caption: "New shoes today", targets: ["FB"] });
     expect(count("t1", POSTS_METRIC)).toBe(1);
     expect(count("t1", ACTIONS_METRIC)).toBe(1);
-    expect(r.text).toContain('"posts":14');
+    expect(r.text).toContain(`"posts":${POSTS_PER_DAY - 1}`);
     expect(h.audit).toHaveLength(1);
     const a = h.audit[0].data;
     expect(a).toMatchObject({ tenantId: "t1", actor: "AI_CLAUDE", action: "mcp.tool", metadata: { tool: "post_now", risk: "public", ok: true, clientName: "Claude", tokenId: "g1" } });
     expect(JSON.stringify(a)).not.toMatch(/New shoes/);
   });
 
-  it("the 16th post of the day is refused with the count left and nothing is posted", async () => {
-    setCount("t1", POSTS_METRIC, 15);
-    setCount("t1", ACTIONS_METRIC, 15);
+  it("the 101st post of the day is refused with the count left and nothing is posted", async () => {
+    setCount("t1", POSTS_METRIC, POSTS_PER_DAY);
+    setCount("t1", ACTIONS_METRIC, POSTS_PER_DAY);
     const r = await call("post_now", POST);
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/Posts left today: 0/);
     expect(chat("post_now").execute).not.toHaveBeenCalled();
     // The place taken in the action fence is given back.
-    expect(count("t1", ACTIONS_METRIC)).toBe(15);
-    expect(count("t1", POSTS_METRIC)).toBe(15);
+    expect(count("t1", ACTIONS_METRIC)).toBe(POSTS_PER_DAY);
+    expect(count("t1", POSTS_METRIC)).toBe(POSTS_PER_DAY);
     expect(h.audit[0].data.metadata).toMatchObject({ ok: false, reason: "limit" });
   });
 
@@ -255,8 +256,8 @@ describe("posting", () => {
     expect(warned.text).toContain("https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
   });
 
-  it("the day's change fence refuses too (40 a day, shared with the chat)", async () => {
-    setCount("t1", ACTIONS_METRIC, 40);
+  it("the day's change fence refuses too (1000 a day, shared with the chat)", async () => {
+    setCount("t1", ACTIONS_METRIC, ACTIONS_PER_DAY);
     const r = await call("post_now", POST);
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/Actions left today: 0/);
@@ -264,7 +265,7 @@ describe("posting", () => {
   });
 
   it("another workspace's fences are its own", async () => {
-    setCount("t2", POSTS_METRIC, 15);
+    setCount("t2", POSTS_METRIC, POSTS_PER_DAY);
     const r = await call("post_now", POST);
     expect(r.isError).toBeUndefined();
     expect(count("t1", POSTS_METRIC)).toBe(1);
@@ -466,14 +467,14 @@ describe("replies and messages", () => {
     expect((await call("reply_to_comment", { platform: "IG", comment: "c1", text: "Hi" }, auth({ scopes: ["read", "post"] }))).isError).toBe(true);
   });
 
-  it("the 11th outbound in an hour is refused, the 41st in a day too", async () => {
-    setCount("t1", HOUR(), 10);
+  it("the 301st outbound in an hour is refused, the 1001st in a day too", async () => {
+    setCount("t1", HOUR(), MCP_OUTBOUND_PER_HOUR);
     let r = await call("send_message", { platform: "FB", conversation: "cv1", text: "Hello" });
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/last hour/);
     expect(chat("send_message").execute).not.toHaveBeenCalled();
     h.counters.clear();
-    setCount("t1", OUTBOUND_METRIC, 40);
+    setCount("t1", OUTBOUND_METRIC, MCP_OUTBOUND_PER_DAY);
     r = await call("send_message", { platform: "FB", conversation: "cv1", text: "Hello" });
     expect(r.text).toMatch(/Messages left today: 0/);
     r = await call("reply_to_comment", { platform: "FB", comment: "c1", text: "Hello" });
@@ -1046,7 +1047,7 @@ describe("stories (surface: story)", () => {
 
   it("a story still needs the post scope and counts against the day's limit", async () => {
     expect((await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med1" }, auth({ scopes: ["read"] }))).isError).toBe(true);
-    setCount("t1", POSTS_METRIC, 15);
+    setCount("t1", POSTS_METRIC, POSTS_PER_DAY);
     const r = await call("post_now", { platforms: ["facebook"], surface: "story", media_id: "med1" });
     expect(r.isError).toBe(true);
     expect(chat("post_now").execute).not.toHaveBeenCalled();
@@ -1277,7 +1278,7 @@ describe("carousels (media_ids)", () => {
     expect(a.isError).toBeUndefined();
     expect(b.text).toMatch(/already done/);
     expect(chat("post_now").execute).toHaveBeenCalledTimes(1);
-    setCount("t1", POSTS_METRIC, 15);
+    setCount("t1", POSTS_METRIC, POSTS_PER_DAY);
     const full = await call("post_now", { platforms: ["instagram"], media_ids: ["p1", "p2"] });
     expect(full.isError).toBe(true);
     expect(chat("post_now").execute).toHaveBeenCalledTimes(1);

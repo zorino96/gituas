@@ -1,5 +1,5 @@
-// The daily fences of the MCP write tools. They share the chat's own counters (a post counts in the same 15 a day, a change in the
-// same 40 a day), so the chat and an AI app can not together do more than the workspace allows; outbound words (a public reply or a
+// The daily fences of the MCP write tools. They share the chat's own counters (a post counts in the same 100 a day, a change in the
+// same 1000 a day), so the chat and an AI app can not together do more than the workspace allows; outbound words (a public reply or a
 // private message) have their own day and hour fences on top. A call that did not happen gives its places back.
 // On top of the fences, a Free workspace has a calendar-month allowance per kind of write (F-10): posts, comment replies and messages each
 // have their own bucket, so a reply never uses a post. Own-account settings ("change") are not counted. Reads that call a social platform have a
@@ -70,7 +70,7 @@ async function isUnlimited(tenantId: string, now: number): Promise<boolean> {
 
 /**
  * "change" is a setting of the shop's own account (a template, quick questions, a menu, a map pin, order notices): it sends nothing to
- * anyone, so it is held only by the day's change fence (40 a day, shared with the chat) and never uses the Free plan's monthly allowance.
+ * anyone, so it is held only by the day's change fence (1000 a day, shared with the chat) and never uses the Free plan's monthly allowance.
  * A post, a comment reply and a message each use their own monthly bucket on the Free plan, besides the daily and hourly fences.
  */
 export type WriteKind = "post" | "reply" | "message" | "change";
@@ -84,6 +84,8 @@ export function monthResetsOn(now = Date.now()): string {
 
 export interface Taken {
   metric: string;
+  /** How many places this entry holds (a batch takes one entry for all its sends); 1 when left out. */
+  amount?: number;
   /** Set for a monthly place: the month it was counted in (the day fences use today's day). */
   month?: string;
 }
@@ -116,15 +118,18 @@ export function monthWarning(tenantId: string, kind: WriteKind, used: number | u
 /** Places given back for a call that did not happen. */
 export async function giveBackSlots(tenantId: string, taken: readonly Taken[]): Promise<void> {
   for (const t of taken) {
-    await db.usage.updateMany({ where: { tenantId, month: t.month ?? baghdadDay(), metric: t.metric, count: { gt: 0 } }, data: { count: { decrement: 1 } } }).catch(() => undefined);
+    const amount = t.amount ?? 1;
+    await db.usage.updateMany({ where: { tenantId, month: t.month ?? baghdadDay(), metric: t.metric, count: amount > 1 ? { gte: amount } : { gt: 0 } }, data: { count: { decrement: amount } } }).catch(() => undefined);
   }
 }
 
 /**
  * Takes this call's place in every fence it belongs to. The first fence that is full refuses the call (with the plain sentence and
- * the count left, which is 0 for the fence that refused) and gives back what was taken before it.
+ * the count left, which is 0 for the fence that refused) and gives back what was taken before it. `count` is how many sends one call holds
+ * (a batch of comment replies): every fence takes that many places, all or nothing, and a paced batch is not a burst, so the hour fence
+ * (which only keeps a quick loop of single calls in check) is left out when count is more than one.
  */
-export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.now()): Promise<TakeResult> {
+export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.now(), count = 1): Promise<TakeResult> {
   const w = mcpWords("en").refuse;
   const steps: { metric: string; cap: number; sentence: string }[] =
     kind === "change"
@@ -135,7 +140,7 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
           { metric: POSTS_METRIC, cap: POSTS_PER_DAY, sentence: w.postLeft(0) },
         ]
       : [
-          { metric: outboundHourMetric(now), cap: MCP_OUTBOUND_PER_HOUR, sentence: w.burst },
+          ...(count > 1 ? [] : [{ metric: outboundHourMetric(now), cap: MCP_OUTBOUND_PER_HOUR, sentence: w.burst }]),
           { metric: OUTBOUND_METRIC, cap: MCP_OUTBOUND_PER_DAY, sentence: kind === "reply" ? w.replyLeft(0) : w.messageLeft(0) },
           { metric: ACTIONS_METRIC, cap: ACTIONS_PER_DAY, sentence: w.actionLeft(0) },
         ];
@@ -145,9 +150,9 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
   if (isMonthKind(kind) && !(await isUnlimited(tenantId, now))) {
     const bucket = MONTH_BUCKETS[kind];
     const month = mcpMonth(now);
-    const used = (await db.usage.upsert({ where: { tenantId_month_metric: { tenantId, month, metric: bucket.metric } }, create: { tenantId, month, metric: bucket.metric, count: 1 }, update: { count: { increment: 1 } }, select: { count: true } })).count;
+    const used = (await db.usage.upsert({ where: { tenantId_month_metric: { tenantId, month, metric: bucket.metric } }, create: { tenantId, month, metric: bucket.metric, count }, update: { count: { increment: count } }, select: { count: true } })).count;
     if (used > bucket.limit) {
-      await giveBackSlots(tenantId, [{ metric: bucket.metric, month }]);
+      await giveBackSlots(tenantId, [{ metric: bucket.metric, month, ...(count > 1 ? { amount: count } : {}) }]);
       const payUrl = mcpPayLink(tenantId);
       const resetsOn = monthResetsOn(now);
       return {
@@ -157,14 +162,17 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
       };
     }
     monthUsed = used;
-    taken.push({ metric: bucket.metric, month });
+    taken.push({ metric: bucket.metric, month, ...(count > 1 ? { amount: count } : {}) });
   }
   for (const s of steps) {
-    if ((await takeDaily(tenantId, s.metric, 1, s.cap)) < 1) {
+    const got = await takeDaily(tenantId, s.metric, count, s.cap);
+    if (got < count) {
+      // All or nothing: what this fence did grant goes back with the rest.
+      if (got > 0) taken.push({ metric: s.metric, ...(got > 1 ? { amount: got } : {}) });
       await giveBackSlots(tenantId, taken);
       return { ok: false, sentence: s.sentence };
     }
-    taken.push({ metric: s.metric });
+    taken.push({ metric: s.metric, ...(count > 1 ? { amount: count } : {}) });
   }
   return { ok: true, taken, ...(monthUsed != null ? { used: monthUsed } : {}) };
 }

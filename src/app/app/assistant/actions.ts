@@ -7,6 +7,7 @@ import { askAssistant, cleanTurns, plainName, type AttachmentInfo, type ChatTurn
 import { assistantCaps, ASSISTANT_SLOTS, NO_SHOP_CAPS, REFUNDS_PER_DAY } from "@/lib/assistant/caps";
 import { loadAssistantState } from "@/lib/assistant/state";
 import { loadNewsAssistantState } from "@/lib/assistant/state-news";
+import { ACTIONS_PER_DAY, POSTS_PER_DAY } from "@/lib/chat/budget";
 import { parseProposal, proposalLines, type ToolName } from "@/lib/assistant/tools";
 import { runDeskTool } from "@/app/newsroom/run-desk-tool";
 import { opusAvailable } from "@/lib/ai/models";
@@ -174,9 +175,9 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
   }
 }
 
-/** Confirmations a workspace may give in a day: a cap on what a confused or fooled model could make happen. */
-const ACTIONS_PER_DAY = 40;
-const POSTS_PER_DAY = 15;
+/** Confirmations a desk may give in a day through the older assistant (a shop uses the chat's numbers in budget.ts). */
+const DESK_ACTIONS_PER_DAY = 40;
+const DESK_POSTS_PER_DAY = 15;
 
 /**
  * Runs a proposal the owner confirmed. Everything is checked again here (the screen is not trusted): the tool must
@@ -206,9 +207,9 @@ export async function runToolAction(input: {
   if (!proposal || typeof input?.nonce !== "string" || !/^[a-f0-9]{16}$/.test(input.nonce)) return { ok: false, error: a.errors.badAction };
   // One card runs once, whatever the screen does (a reload, a second tab, a double press that got through).
   if ((await takeDaily(ws.id, `chatrun_${input.nonce}`, 1, 1)) < 1) return { ok: false, error: a.errors.alreadyRun };
-  if ((await takeDaily(ws.id, "chat_action_day", 1, ACTIONS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
-  // Publishing is the costly kind of mistake: its own, lower number.
-  if ((proposal.tool === "post_now" || proposal.tool === "schedule_post") && (await takeDaily(ws.id, "chat_post_day", 1, POSTS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
+  if ((await takeDaily(ws.id, "chat_action_day", 1, ws.kind === "NEWS" ? DESK_ACTIONS_PER_DAY : ACTIONS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
+  // Publishing has its own, lower number.
+  if ((proposal.tool === "post_now" || proposal.tool === "schedule_post") && (await takeDaily(ws.id, "chat_post_day", 1, ws.kind === "NEWS" ? DESK_POSTS_PER_DAY : POSTS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
 
   if (ws.kind === "NEWS") return runDeskTool(ws.id, proposal.tool, proposal.args as Record<string, unknown>, atts, t);
 

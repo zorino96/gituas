@@ -153,6 +153,8 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   let finished = false;
   let didWork = false;
   let screened = false;
+  /** The OpenRouter model asked of the provider; dropped for the rest of the turn once one of its calls failed. */
+  let stepModel = deps.model;
 
   /** One tool call: returns what goes back to the model and what the person sees. */
   const handleCall = async (c: ModelToolCall): Promise<{ content: string; note: string; blocks: ViewBlock[]; runId?: string }> => {
@@ -275,11 +277,31 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     }
     emit({ t: "status", text: say(step === 0 ? "thinking" : "working", actor.lang) });
     let r: ChatStepResult;
+    // One model call. A failing call (error, timeout, an answer with neither words nor a tool call) is tried once more on the default
+    // chain (the model the person picked is left out), and the rest of the turn stays on that chain. The allowance stopping the turn
+    // is final. Every call meters itself, so the retry is counted like any other.
+    const callModel = (model: string | undefined) =>
+      deps.step({ messages, tools: specs, meter: deps.meter, deadlineAt: deadline, allowFree: !tainted, kurdish: actor.lang === "ckb", model, now: deps.now });
+    const isEmpty = (x: ChatStepResult) => !x.text && !x.toolCalls.length && x.finish !== "screen";
     try {
-      r = await deps.step({ messages, tools: specs, meter: deps.meter, deadlineAt: deadline, allowFree: !tainted, kurdish: actor.lang === "ckb", model: deps.model, now: deps.now });
+      r = await callModel(stepModel);
+      if (isEmpty(r)) throw new Error("empty reply");
     } catch (e) {
-      stop = e instanceof AllowanceExhausted ? "allowance" : "error";
-      break;
+      if (e instanceof AllowanceExhausted) {
+        stop = "allowance";
+        break;
+      }
+      stepModel = undefined;
+      if (deadline - deps.now() < LIMITS.minStepMs) {
+        stop = "error";
+        break;
+      }
+      try {
+        r = await callModel(undefined);
+      } catch (e2) {
+        stop = e2 instanceof AllowanceExhausted ? "allowance" : "error";
+        break;
+      }
     }
     steps++;
     if (r.finish === "screen") screened = true;

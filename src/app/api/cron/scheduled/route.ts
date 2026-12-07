@@ -12,6 +12,7 @@ import { storyProblem } from "@/lib/merchant/story";
 import { ckb } from "@/lib/i18n/ckb";
 import { isStaggered } from "@/lib/news/stagger";
 import { settleChatJobs } from "@/lib/chat/jobs";
+import { runCommentBatches } from "@/lib/comments/batch";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,6 +74,8 @@ export async function GET(req: Request) {
   const instagramP = finishPendingInstagram().catch(() => ({ published: 0, failed: 0, waiting: 0 }));
   // Studio pictures whose Higgsfield webhook did not arrive, and renders that were cut.
   const studioP = pollStudio().catch(() => ({ checked: 0 }));
+  // Comment replies the chat or /mcp queued (many comments, one card): sent paced, for as long as this call has; never throws.
+  const commentsP = runCommentBatches({ deadline: Date.now() + 50_000 }).catch(() => ({ checked: 0, finished: 0, parts: 0 }));
 
   // A run that never finished may already have posted, so it is failed, never returned to
   // PENDING: the owner checks the platform and reschedules by hand, and nothing posts twice.
@@ -113,8 +116,10 @@ export async function GET(req: Request) {
 
   // Jobs the chat started (a video, a scheduled post) that have ended since the last call: one message into their thread and one push each.
   // Last, so the posts above have their final status; it never throws.
+  // The batches go first so a batch that just ended is announced in the same call.
+  const comments = await commentsP;
   const chatJobs = await settleChatJobs().catch(() => ({ checked: 0, wrote: 0, closed: 0 }));
   const [videos, instagram, studio] = await Promise.all([videosP, instagramP, studioP]);
 
-  return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos, chatJobs });
+  return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos, comments, chatJobs });
 }
