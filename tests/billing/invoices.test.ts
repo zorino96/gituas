@@ -158,11 +158,12 @@ describe("confirmInvoice applies each product exactly once", () => {
     expect(ten().plan).toBe("FREE");
     expect(ten().mcpPlan).toBeNull();
   });
-  it("AI: renewing the same plan stacks another period after the running one", async () => {
+  it("AI: renewing the same plan starts a fresh 30-day period from the payment (left days are not carried)", async () => {
     const first = Date.now() + 10 * DAY;
     Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(first) });
     await confirmInvoice(addInvoice("AI", "PRO"));
-    expect(ten().gituasPaidUntil!.getTime()).toBe(first + 30 * DAY);
+    expect(ten().gituasPaidUntil!.getTime()).toBeLessThan(first + 30 * DAY);
+    expect(ten().gituasPaidUntil!.getTime()).toBeGreaterThan(Date.now() + 29 * DAY);
   });
   it("MCP: sets its own plan and date, leaving the AI plan alone", async () => {
     const id = addInvoice("MCP", "UNLIMITED");
@@ -246,7 +247,7 @@ describe("an early renewal refills the plan's quotas (once)", () => {
   const key = (scope: string, metric: string, m = month()) => `${scope}|${m}|${metric}`;
   const micro = (usd: number) => Math.round(usd * 1e6);
 
-  it("AI: paying while the plan still runs gives the plan's allowance back, not below zero; paid-until is stacked as before", async () => {
+  it("AI: paying while the plan still runs gives the plan's allowance back, not below zero; a fresh 30-day period starts from the payment", async () => {
     const running = Date.now() + 10 * DAY;
     Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(running) });
     const full = micro(AI_PLAN_LIMITS.PRO.aiUsd);
@@ -257,7 +258,7 @@ describe("an early renewal refills the plan's quotas (once)", () => {
     mem.usage.set(key("t1", videos), 3);
     const id = addInvoice("AI", "PRO");
     expect(await confirmInvoice(id)).toBe("paid");
-    expect(ten().gituasPaidUntil!.getTime()).toBe(running + 30 * DAY);
+    expect(ten().gituasPaidUntil!.getTime()).toBeLessThan(running + 30 * DAY);
     expect(mem.usage.get(key("t1", "ai_micro"))).toBe(300_000); // only what was used beyond the plan stays (already paid from the top-up)
     expect(mem.usage.get(key("t1", "ai_micro_opus"))).toBe(0);
     expect(mem.usage.get(key("t1", "ai_image"))).toBe(0);
@@ -276,7 +277,8 @@ describe("an early renewal refills the plan's quotas (once)", () => {
     expect(await confirmInvoice(id)).toBe("paid"); // webhook delivered again / return page
     expect(await confirmInvoice(id)).toBe("paid");
     expect(mem.usage.get(key("t1", "ai_micro"))).toBe(123_456);
-    expect(ten().gituasPaidUntil!.getTime()).toBe(running + 30 * DAY);
+    expect(ten().gituasPaidUntil!.getTime()).toBeLessThan(running + 30 * DAY);
+    expect(ten().gituasPaidUntil!.getTime()).toBeGreaterThan(Date.now() + 29 * DAY);
     expect(mem.audits.filter((a) => a.action === "billing.paid")).toHaveLength(1);
   });
   it("a first purchase or a renewal after the plan lapsed changes no counter", async () => {
@@ -298,7 +300,7 @@ describe("an early renewal refills the plan's quotas (once)", () => {
     const id = addInvoice("SHOP", "PRO");
     inv().get(id)!.storeId = "s1";
     expect(await confirmInvoice(id)).toBe("paid");
-    expect(mem.stores.get("s1")!.planPaidUntil!.getTime()).toBe(running + 30 * DAY);
+    expect(mem.stores.get("s1")!.planPaidUntil!.getTime()).toBeLessThan(running + 30 * DAY);
     expect(mem.usage.get(key("t1", "ai_micro"))).toBe(micro(0.5));
     expect(mem.usage.get(key("s1", "shop_ai_smart"))).toBe(0);
     expect(mem.usage.get(key("s1", "shop_ai_vary"))).toBe(0);

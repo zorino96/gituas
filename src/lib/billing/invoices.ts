@@ -124,7 +124,8 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
           early = s.plan !== "FREE" && !!s.planPaidUntil && s.planPaidUntil.getTime() > now.getTime();
           await tx.store.update({
             where: { id: inv.storeId },
-            data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: s.plan, paidUntil: s.planPaidUntil }, inv.plan, now) },
+            // Owner 2026-12-07: an early renewal refills the plan and starts a fresh period from today (left days are not carried), so each payment buys one share.
+            data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: s.plan, paidUntil: early ? null : s.planPaidUntil }, inv.plan, now) },
           });
           applied = true;
         }
@@ -149,10 +150,11 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         const t = await tx.tenant.findUnique({ where: { id: inv.tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, mcpPlan: true, mcpPaidUntil: true } });
         if (t) {
           const cur = ai ? { plan: t.gituasPlan ?? "", paidUntil: t.gituasPaidUntil } : { plan: t.mcpPlan ?? "", paidUntil: t.mcpPaidUntil };
-          const until = nextPaidUntil(inv.product as InvoiceProduct, cur, inv.plan, now);
+          early = !!cur.plan && cur.plan !== "FREE" && !!cur.paidUntil && cur.paidUntil.getTime() > now.getTime();
+          // An early renewal refills and starts a fresh period from today (owner 2026-12-07): left days are not carried.
+          const until = nextPaidUntil(inv.product as InvoiceProduct, early ? { plan: cur.plan, paidUntil: null } : cur, inv.plan, now);
           await tx.tenant.update({ where: { id: inv.tenantId }, data: ai ? { gituasPlan: inv.plan, gituasPaidUntil: until } : { mcpPlan: inv.plan, mcpPaidUntil: until } });
           applied = true;
-          early = !!cur.plan && cur.plan !== "FREE" && !!cur.paidUntil && cur.paidUntil.getTime() > now.getTime();
         }
       } else if (inv.product === "CREDITS") {
         // A top-up pack: the USD paid is the USD added to the balance, once (the claim above). It never expires.
