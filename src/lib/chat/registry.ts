@@ -34,9 +34,30 @@ export function toolsFor(tools: ChatTool[], kind: ChatKind, role: Role): ChatToo
 }
 
 /** The tool definitions in the OpenAI function format every provider accepts. */
+/**
+ * The openApi3 target writes draft-4 style `exclusiveMinimum: true` + `minimum: n` (from z.number().positive() and similar),
+ * which Anthropic refuses ("JSON schema is invalid ... draft 2020-12") and so failed EVERY chat call. Turn it into the
+ * 2020-12 form `exclusiveMinimum: n` (same for the maximum), everywhere in the tree.
+ */
+export function to2020(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(to2020);
+  if (!node || typeof node !== "object") return node;
+  const o: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(node as Record<string, unknown>)) o[k] = to2020(v);
+  for (const [ex, bound] of [["exclusiveMinimum", "minimum"], ["exclusiveMaximum", "maximum"]] as const) {
+    if (typeof o[ex] === "boolean") {
+      if (o[ex] === true && typeof o[bound] === "number") {
+        o[ex] = o[bound];
+        delete o[bound];
+      } else delete o[ex];
+    }
+  }
+  return o;
+}
+
 export function toolSpecs(tools: ChatTool[]): ChatToolSpec[] {
   return tools.map((t) => {
-    const schema = zodToJsonSchema(t.schema, { $refStrategy: "none", target: "openApi3" }) as Record<string, unknown>;
+    const schema = to2020(zodToJsonSchema(t.schema, { $refStrategy: "none", target: "openApi3" })) as Record<string, unknown>;
     delete schema.$schema;
     // Every provider wants an object at the root.
     const parameters = schema.type === "object" ? schema : { type: "object", properties: {} };
