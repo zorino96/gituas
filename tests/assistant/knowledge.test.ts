@@ -58,7 +58,7 @@ describe("the knowledge sheet", () => {
     expect(f).toContain("real cost");
     for (const m of MODEL_CATALOG) if (m.minPlan !== "MAX") expect(f).toContain(m.label);
     const k = buildKnowledge(ALL);
-    expect(k).toContain("edit and delete");
+    expect(k).toContain("delete a Facebook post");
     expect(k).toContain("always wait for the owner's Confirm");
   });
 
