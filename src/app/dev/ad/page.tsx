@@ -12,20 +12,24 @@ import { VideoClient } from "@/app/app/video/video-client";
 import { PublishClient } from "@/app/app/publish/publish-client";
 import { BoostClient } from "@/app/app/boost/boost-client";
 import { AssistantClient } from "@/app/app/assistant/assistant-client";
-import { ckb } from "@/lib/i18n/ckb";
-import * as d from "./data";
+import { dict, dirOf, isLang, type Lang } from "@/lib/i18n";
+import { LangProvider } from "@/lib/i18n/client";
+import { sample } from "./data";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Dev only: the shop app's real screens (the same client components and styles) with a made-up shop, to film the
  * product for ads and tutorials. Nothing here reads a session or the database; buttons that call the server fail.
- *   /dev/ad?s=comments|spam|messages|orders|video|publish|publish-ready|boost|insights|assistant
+ *   /dev/ad?s=comments|spam|messages|orders|video|publish|publish-ready|boost|insights|assistant[&lang=ckb|ar|en]
+ * The UI and the sample shop's own content (names, comments, messages) follow ?lang= (Sorani by default; data.ts).
  */
-export default async function DevAdPage({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
+export default async function DevAdPage({ searchParams }: { searchParams: Promise<{ s?: string; lang?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
-  const { s = "comments" } = await searchParams;
-  const t = ckb;
+  const { s = "comments", lang: l } = await searchParams;
+  const lang: Lang = isLang(l) ? l : "ckb";
+  const t = dict(lang);
+  const d = sample(lang);
   const title: Record<string, string> = {
     comments: t.nav.comments,
     spam: t.nav.comments,
@@ -39,48 +43,49 @@ export default async function DevAdPage({ searchParams }: { searchParams: Promis
     assistant: t.assistant.title,
   };
   return (
-    <div className={`gm ${gmFontVars}`} dir="rtl" lang="ckb">
-      <div className="gm-shell">
-        <header className="gm-head">
-          <div>
-            <h1 className="kufi">{d.SHOP}</h1>
-            <small>{t.brand}</small>
-          </div>
-          <div className="gm-row" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-            <ModeSwitch />
-            <span className="gm-btn quiet small">
-              <Settings size={15} />
-              {t.layout.settings}
-            </span>
-          </div>
-        </header>
-        <main className="gm-main" data-screen={s}>
-          {/* Every screen's client draws its own title, except Insights and the Assistant (drawn by their pages). */}
-          {s === "insights" && <h2 className="gm-title kufi">{title[s]}</h2>}
-          {(s === "comments" || s === "spam") && <CommentsClient {...(s === "spam" ? d.spam : d.comments)} />}
-          {s === "messages" && <MessagesClient {...d.messages} />}
-          {s === "orders" && <OrdersClient {...d.orders} />}
-          {s === "video" && <VideoClient {...d.video} />}
-          {s === "publish" && <PublishClient {...d.publish} />}
-          {s === "publish-ready" && <PublishClient {...d.publishReady} />}
-          {s === "boost" && <BoostClient {...d.boost} />}
-          {s === "insights" && <Insights />}
-          {s === "assistant" && (
-            <>
-              <h2 className="gm-title kufi">{t.assistant.title}</h2>
-              <AssistantClient workspaceId="dev-ad" support={{ url: "https://gituas.com", display: "0771 010 6009" }} connections={{ facebook: true, instagram: true }} justConnected={false} />
-            </>
-          )}
-        </main>
+    <LangProvider lang={lang}>
+      <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
+        <div className="gm-shell">
+          <header className="gm-head">
+            <div>
+              <h1 className="kufi">{d.SHOP}</h1>
+              <small>{t.brand}</small>
+            </div>
+            <div className="gm-row" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
+              <ModeSwitch />
+              <span className="gm-btn quiet small">
+                <Settings size={15} />
+                {t.layout.settings}
+              </span>
+            </div>
+          </header>
+          <main className="gm-main" data-screen={s}>
+            {/* Every screen's client draws its own title, except Insights and the Assistant (drawn by their pages). */}
+            {s === "insights" && <h2 className="gm-title kufi">{title[s]}</h2>}
+            {(s === "comments" || s === "spam") && <CommentsClient {...(s === "spam" ? d.spam : d.comments)} />}
+            {s === "messages" && <MessagesClient {...d.messages} />}
+            {s === "orders" && <OrdersClient {...d.orders} />}
+            {s === "video" && <VideoClient {...d.video} />}
+            {s === "publish" && <PublishClient {...d.publish} />}
+            {s === "publish-ready" && <PublishClient {...d.publishReady} />}
+            {s === "boost" && <BoostClient {...d.boost} />}
+            {s === "insights" && <Insights t={t} top={d.insightsTop} />}
+            {s === "assistant" && (
+              <>
+                <h2 className="gm-title kufi">{t.assistant.title}</h2>
+                <AssistantClient workspaceId="dev-ad" support={{ url: "https://gituas.com", display: "0771 010 6009" }} connections={{ facebook: true, instagram: true }} justConnected={false} />
+              </>
+            )}
+          </main>
+        </div>
+        <Tabs kind="MERCHANT" video />
       </div>
-      <Tabs kind="MERCHANT" video />
-    </div>
+    </LangProvider>
   );
 }
 
 /** The Insights screen's own markup (it has no client component), with the shop's sample numbers. */
-function Insights() {
-  const t = ckb;
+function Insights({ t, top }: { t: ReturnType<typeof dict>; top: ReturnType<typeof sample>["insightsTop"] }) {
   const tiles = [
     { key: "fb", label: t.insights.fbFollowers, value: 8640 },
     { key: "ig", label: t.insights.ig.followers, value: 12380 },
@@ -88,11 +93,6 @@ function Insights() {
     { key: "comments", label: t.insights.own.comments, value: 1290 },
     { key: "orders", label: t.insights.own.orders, value: 173 },
     { key: "wa", label: t.insights.whatsapp7d, value: 96 },
-  ];
-  const top = [
-    { id: "p1", platform: "IG" as const, caption: "پێڵاوی وەرزشی نوێ 🔥 قەبارە ٣٩ تا ٤٤", n: 58, img: "/demo/ai-shoe.jpg" },
-    { id: "p2", platform: "FB" as const, caption: "کۆلێکشنی هاوین گەیشت", n: 34, img: d.thumb("👟", "#9fd3ff", "#1d3f7a") },
-    { id: "p3", platform: "IG" as const, caption: "پێڵاوی چیا بۆ زستان", n: 21, img: d.thumb("🥾", "#e8b48a", "#5a2d12") },
   ];
   return (
     <div>
