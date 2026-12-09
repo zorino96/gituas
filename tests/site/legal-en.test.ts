@@ -1,0 +1,24 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/db", () => ({ db: {} }));
+
+import { metadata as dataDeletion } from "@/app/(legal)/data-deletion/page";
+import { metadata as privacy } from "@/app/(legal)/privacy/page";
+import { metadata as terms } from "@/app/(legal)/terms/page";
+import { LEGAL_KEYS } from "@/lib/site/legal-i18n";
+
+const pages = { privacy, terms, "data-deletion": dataDeletion };
+
+describe("the English legal pages' metadata", () => {
+  for (const key of LEGAL_KEYS) {
+    it(`${key}: a canonical, four hreflang links and a description of 120 to 155 characters`, () => {
+      const m = pages[key];
+      expect(m.description!.length, m.description!).toBeGreaterThanOrEqual(120);
+      expect(m.description!.length, m.description!).toBeLessThanOrEqual(155);
+      expect(m.alternates).toEqual({
+        canonical: `https://gituas.com/${key}`,
+        languages: { en: `https://gituas.com/${key}`, ku: `https://gituas.com/ku/${key}`, ar: `https://gituas.com/ar/${key}`, "x-default": `https://gituas.com/${key}` },
+      });
+    });
+  }
+});

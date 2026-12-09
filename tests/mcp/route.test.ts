@@ -74,7 +74,7 @@ describe("/mcp", () => {
     grant("gat_ok_token_1");
     delete process.env.MCP_ENABLED;
     expect((await call(INIT, bearer("gat_ok_token_1"))).status).toBe(404);
-    expect((await GET()).status).toBe(404);
+    expect((await GET(new Request("https://gituas.com/mcp"))).status).toBe(404);
     process.env.MCP_ENABLED = "0";
     expect((await call(INIT, bearer("gat_ok_token_1"))).status).toBe(404);
   });
@@ -165,7 +165,7 @@ describe("/mcp", () => {
   });
 
   it("GET is 405 and DELETE is ok on a stateless server", async () => {
-    expect((await GET()).status).toBe(405);
+    expect((await GET(new Request("https://gituas.com/mcp"))).status).toBe(405);
     expect((await DELETE()).status).toBe(200);
   });
 

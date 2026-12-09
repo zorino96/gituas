@@ -1,0 +1,501 @@
+{
+ "updated": "2026-12-09",
+ "en": {
+  "metaTitle": "Gituas facts: plans, prices, platforms and limits",
+  "metaDescription": "The verified facts about Gituas in one place: what it does, the plans and prices in US dollars, the MCP server, the platforms and the rules it follows.",
+  "h1": "Gituas facts",
+  "intro": "This page states what Gituas is and does, in plain facts that other pages, assistants and search engines can quote. Every number on it is read from the product's own plan and limit settings when the page is built, so it matches the pricing page and the app.",
+  "sections": [
+   {
+    "h2": "The product",
+    "rows": [
+     {
+      "label": "Name",
+      "value": "Gituas (Kurdish: گیتواس)"
+     },
+     {
+      "label": "Website",
+      "value": "https://gituas.com"
+     },
+     {
+      "label": "What it is",
+      "value": "An AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI."
+     },
+     {
+      "label": "Platforms",
+      "value": "Facebook, Instagram, TikTok, YouTube and WhatsApp. It publishes to Facebook, Instagram, TikTok and YouTube, and on WhatsApp it replies inside WhatsApp's 24-hour window."
+     },
+     {
+      "label": "Interface languages",
+      "value": "Kurdish (Sorani), Arabic and English."
+     },
+     {
+      "label": "Reply languages",
+      "value": "Sorani Kurdish, Badini Kurdish, Arabic and Kurdish in Latin letters: the language and script the buyer used."
+     },
+     {
+      "label": "Independence",
+      "value": "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google."
+     },
+     {
+      "label": "Contact",
+      "value": "hello@gituas.com. Support is in Kurdish, Arabic or English."
+     }
+    ]
+   },
+   {
+    "h2": "Plans and prices, in US dollars",
+    "rows": [
+     {
+      "label": "Free",
+      "value": "$0, with no time limit, and a free trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first."
+     },
+     {
+      "label": "Basic",
+      "value": "${usd:BASIC} a month, with a monthly AI credit of ${ai:BASIC}: about {replies:BASIC} AI replies or about {videos:BASIC} AI videos."
+     },
+     {
+      "label": "Pro",
+      "value": "${usd:PRO} a month, with a monthly AI credit of ${ai:PRO}: about {replies:PRO} AI replies or about {videos:PRO} AI videos."
+     },
+     {
+      "label": "Max",
+      "value": "${usd:MAX} a month, with a monthly AI credit of ${ai:MAX}: about {replies:MAX} AI replies or about {videos:MAX} AI videos."
+     },
+     {
+      "label": "How the credit counts",
+      "value": "The credit is one budget, so the replies and the videos are alternatives, not both together. The numbers are estimates at today's AI prices, rounded down."
+     },
+     {
+      "label": "Accounts per platform",
+      "value": "{cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
+     },
+     {
+      "label": "Top-up packs",
+      "value": "From ${topup:MIN} to ${topup:MAX}, and they never expire. AI paid from a top-up balance is charged at its cost plus {margin} percent."
+     },
+     {
+      "label": "Payment",
+      "value": "Through Wayl, with FIB, ZainCash, QiCard, FastPay or card. A paid plan that is not renewed falls back to Free."
+     }
+    ]
+   },
+   {
+    "h2": "The MCP server",
+    "rows": [
+     {
+      "label": "Address",
+      "value": "https://gituas.com/mcp, streamable HTTP, sign-in with OAuth 2.1. An app that cannot use OAuth can use a personal API key."
+     },
+     {
+      "label": "Tools",
+      "value": "{tools} tools for Facebook, Instagram, WhatsApp, TikTok and YouTube, plus tools that work across platforms."
+     },
+     {
+      "label": "Permissions",
+      "value": "Four that the person grants: read data, create posts, reply to comments and send messages."
+     },
+     {
+      "label": "AI apps",
+      "value": "Claude, ChatGPT, OpenCode and Claude Code, and any app that supports MCP with OAuth."
+     },
+     {
+      "label": "MCP Free",
+      "value": "{mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month, and reading is free up to {mcpFreeReads} platform reads a day."
+     },
+     {
+      "label": "MCP Unlimited",
+      "value": "${usd:MCP} a month, with no monthly cap on posts, comment replies and messages. It is included in Pro and Max."
+     }
+    ]
+   },
+   {
+    "h2": "Rules it follows",
+    "rows": [
+     {
+      "label": "WhatsApp",
+      "value": "A free-form message goes only within 24 hours after the customer's last message, and a customer who wrote STOP gets none."
+     },
+     {
+      "label": "Facebook and Instagram messages",
+      "value": "A business may send a free-form message only within 24 hours after the buyer's last message, and one private reply per comment, within 7 days. Meta's current documentation applies."
+     },
+     {
+      "label": "Numbers in replies",
+      "value": "Every number in a written reply is checked against your product data and your instructions. A reply with any other number is dropped and handed to you."
+     },
+     {
+      "label": "When it cannot answer",
+      "value": "Complaints, abuse, haggling and unclear messages go to a needs-you list instead of getting a guess."
+     },
+     {
+      "label": "Before anything public",
+      "value": "The AI chat and the MCP tools show the exact text and wait for a clear yes before anything is published or sent."
+     },
+     {
+      "label": "Meta ads",
+      "value": "Gituas gives Boost advice: which post, which cities, ages and interests, and a daily budget. The person buys the ad in Meta's own tools."
+     },
+     {
+      "label": "Who it fits",
+      "value": "Sellers in Iraq with a Facebook Page, an Instagram professional account or a WhatsApp Business number. It is not a fit for selling outside Iraq."
+     }
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "What is Gituas?",
+    "a": "An AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI."
+   },
+   {
+    "q": "How much does Gituas cost?",
+    "a": "Free costs nothing and has no time limit. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, each with a monthly AI credit included. All prices are in US dollars."
+   },
+   {
+    "q": "How many tools does the Gituas MCP server have?",
+    "a": "{tools} tools, grouped by platform: Facebook, Instagram, WhatsApp, TikTok and YouTube, plus tools that work across platforms. The address is https://gituas.com/mcp."
+   },
+   {
+    "q": "Which platforms does Gituas work with?",
+    "a": "Facebook, Instagram, TikTok, YouTube and WhatsApp. TikTok and YouTube follow their own rules, so each post there is approved by the person."
+   },
+   {
+    "q": "How do I contact Gituas?",
+    "a": "Email hello@gituas.com. Support is in Kurdish, Arabic or English."
+   }
+  ]
+ },
+ "ku": {
+  "metaTitle": "زانیارییەکانی گیتواس: پلان، نرخ، پلاتفۆرم و سنوورەکان",
+  "metaDescription": "زانیارییە پشتڕاستکراوەکانی گیتواس لە یەک شوێندا: چی دەکات، پلان و نرخەکان بە دۆلار، سێرڤەری MCP، پلاتفۆرمەکان و ئەو یاسایانەی پەیڕەویان دەکات.",
+  "h1": "زانیارییەکانی گیتواس",
+  "intro": "ئەم پەڕەیە بە زانیاریی ڕوون دەڵێت گیتواس چییە و چی دەکات، بۆ ئەوەی پەڕەکانی دیکە و یاریدەدەرەکان و موحەرەکەکانی گەڕان بتوانن لێی وەربگرن. هەموو ژمارەیەکی لەسەر ڕێکخستنەکانی پلان و سنووری خودی بەرهەمەکەوە دەخوێنرێتەوە کاتێک پەڕەکە دروست دەکرێت، بۆیە لەگەڵ پەڕەی نرخەکان و ئەپەکە یەک دەگرێتەوە.",
+  "sections": [
+   {
+    "h2": "بەرهەمەکە",
+    "rows": [
+     {
+      "label": "ناو",
+      "value": "گیتواس (Gituas)"
+     },
+     {
+      "label": "ماڵپەڕ",
+      "value": "https://gituas.com"
+     },
+     {
+      "label": "چییە",
+      "value": "یاریدەدەرێکی AIیە بۆ دروستکەرانی ناوەڕۆک و بازرگانان لەسەر فەیسبووک و ئینستاگرام لە کوردستان و عێراق. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات."
+     },
+     {
+      "label": "پلاتفۆرمەکان",
+      "value": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ. بۆ فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریی واتساپ وەڵام دەداتەوە."
+     },
+     {
+      "label": "زمانەکانی ڕووکار",
+      "value": "کوردی (سۆرانی)، عەرەبی و ئینگلیزی."
+     },
+     {
+      "label": "زمانەکانی وەڵام",
+      "value": "کوردیی سۆرانی، کوردیی بادینی، عەرەبی و کوردی بە پیتی لاتینی: ئەو زمان و نووسینەی کڕیار بەکاریهێناوە."
+     },
+     {
+      "label": "سەربەخۆیی",
+      "value": "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری و سپۆنسەر نەکراوە."
+     },
+     {
+      "label": "پەیوەندی",
+      "value": "hello@gituas.com. پشتگیری بە کوردی، عەرەبی یان ئینگلیزییە."
+     }
+    ]
+   },
+   {
+    "h2": "پلان و نرخەکان بە دۆلاری ئەمریکی",
+    "rows": [
+     {
+      "label": "بەخۆڕایی",
+      "value": "٠ دۆلار، بێ سنووری کات، لەگەڵ تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI، هەرکامیان پێشتر هات."
+     },
+     {
+      "label": "بنەڕەت",
+      "value": "مانگانە {usd:BASIC} دۆلار، لەگەڵ کرێدیتێکی مانگانەی AI بە {ai:BASIC} دۆلار: نزیکەی {replies:BASIC} وەڵامی AI یان نزیکەی {videos:BASIC} ڤیدیۆی AI."
+     },
+     {
+      "label": "پرۆ",
+      "value": "مانگانە {usd:PRO} دۆلار، لەگەڵ کرێدیتێکی مانگانەی AI بە {ai:PRO} دۆلار: نزیکەی {replies:PRO} وەڵامی AI یان نزیکەی {videos:PRO} ڤیدیۆی AI."
+     },
+     {
+      "label": "ماکس",
+      "value": "مانگانە {usd:MAX} دۆلار، لەگەڵ کرێدیتێکی مانگانەی AI بە {ai:MAX} دۆلار: نزیکەی {replies:MAX} وەڵامی AI یان نزیکەی {videos:MAX} ڤیدیۆی AI."
+     },
+     {
+      "label": "کرێدیت چۆن دەژمێردرێت",
+      "value": "کرێدیتەکە یەک بودجەیە، بۆیە وەڵام و ڤیدیۆکان جێگرەوەی یەکترن، نەک هەردووکیان پێکەوە. ژمارەکان خەمڵاندنن بە نرخی ئەمڕۆی AI و بەرەو خوارەوە خڕ کراونەتەوە."
+     },
+     {
+      "label": "ئەکاونت بۆ هەر پلاتفۆرمێک",
+      "value": "{cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
+     },
+     {
+      "label": "پاکێجی زیادکردن",
+      "value": "لە {topup:MIN} دۆلار تا {topup:MAX} دۆلار، و هەرگیز بەسەر ناچن. ئەو AIیەی لە باڵانسی زیادکردنەوە دەدرێت بە تێچووی خۆی لەگەڵ {margin} لە سەد زیادە حیساب دەکرێت."
+     },
+     {
+      "label": "پارەدان",
+      "value": "لە ڕێگەی Wayl، بە FIB، ZainCash، QiCard، FastPay یان کارت. پلانێکی پارەدراو کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ بەخۆڕایی."
+     }
+    ]
+   },
+   {
+    "h2": "سێرڤەری MCP",
+    "rows": [
+     {
+      "label": "ناونیشان",
+      "value": "https://gituas.com/mcp، streamable HTTP، چوونەژوورەوە بە OAuth 2.1. ئەپێک کە OAuth بەکارنەهێنێت دەتوانێت کلیلی API ی کەسی بەکاربهێنێت."
+     },
+     {
+      "label": "ئامرازەکان",
+      "value": "{tools} ئامراز بۆ فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب، لەگەڵ ئامرازەکانی سەر هەموو پلاتفۆرمەکان."
+     },
+     {
+      "label": "ڕێپێدانەکان",
+      "value": "چواری کە کەسەکە دەیدات: خوێندنەوەی داتا، دروستکردنی پۆست، وەڵامدانەوەی کۆمێنت و ناردنی نامە."
+     },
+     {
+      "label": "ئەپەکانی AI",
+      "value": "Claude، ChatGPT، OpenCode و Claude Code، و هەر ئەپێک کە MCP لەگەڵ OAuth پشتگیری بکات."
+     },
+     {
+      "label": "MCPی بەخۆڕایی",
+      "value": "مانگانە {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە، و خوێندنەوە بەخۆڕاییە تا {mcpFreeReads} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا."
+     },
+     {
+      "label": "MCPی بێ سنوور",
+      "value": "مانگانە {usd:MCP} دۆلار، بێ سنووری مانگانە بۆ پۆست و وەڵامی کۆمێنت و نامە. لە پرۆ و ماکسدا تێدایە."
+     }
+    ]
+   },
+   {
+    "h2": "ئەو یاسایانەی پەیڕەویان دەکات",
+    "rows": [
+     {
+      "label": "واتساپ",
+      "value": "نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار دەنێردرێت، و ئەو کڕیارەی STOP بنووسێت هیچی بۆ نانێردرێت."
+     },
+     {
+      "label": "نامەکانی فەیسبووک و ئینستاگرام",
+      "value": "بازرگان دەتوانێت نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار بنێرێت، و یەک وەڵامی تایبەت بۆ هەر کۆمێنتێک، لە ماوەی ٧ ڕۆژدا. بەڵگەنامەی ئێستای میتا جێبەجێ دەکرێت."
+     },
+     {
+      "label": "ژمارە لە وەڵامەکاندا",
+      "value": "هەموو ژمارەیەک لە وەڵامێکی نووسراودا بەرانبەر داتای بەرهەم و ڕێنماییەکانی تۆ دەپشکنرێت. وەڵامێک بە ژمارەیەکی دیکە فڕێ دەدرێت و دەدرێتە دەستی تۆ."
+     },
+     {
+      "label": "کاتێک نایزانێت وەڵام بداتەوە",
+      "value": "سکاڵا، جنێو، نرخ لێکردنەوە و نامەی نادیار دەچنە لیستی «پێویستی بە تۆیە» لە جیاتی خەمڵاندن."
+     },
+     {
+      "label": "پێش هەر شتێکی گشتی",
+      "value": "چاتی AI و ئامرازەکانی MCP دەقی ورد پیشان دەدەن و چاوەڕێی بەڵێی ڕوون دەکەن پێش بڵاوکردنەوە یان ناردنی هەر شتێک."
+     },
+     {
+      "label": "ڕیکلامی میتا",
+      "value": "گیتواس ڕاوێژی بووست دەدات: کام پۆست، کام شار و تەمەن و حەز، و بودجەی ڕۆژانە. کەسەکە ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕێت."
+     },
+     {
+      "label": "بۆ کێ گونجاوە",
+      "value": "فرۆشیارانی عێراق کە پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام یان ژمارەی واتساپ بیزنسیان هەیە. بۆ فرۆشتن لە دەرەوەی عێراق ناگونجێت."
+     }
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "گیتواس چییە؟",
+    "a": "یاریدەدەرێکی AIیە بۆ دروستکەرانی ناوەڕۆک و بازرگانان لەسەر فەیسبووک و ئینستاگرام لە کوردستان و عێراق. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات."
+   },
+   {
+    "q": "گیتواس نرخی چەندە؟",
+    "a": "بەخۆڕایی هیچ نییە و سنووری کاتی نییە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}، هەریەکەیان کرێدیتێکی مانگانەی AIی تێدایە. هەموو نرخەکان بە دۆلاری ئەمریکین."
+   },
+   {
+    "q": "سێرڤەری MCPی گیتواس چەند ئامرازی هەیە؟",
+    "a": "{tools} ئامراز، دابەشکراو بەپێی پلاتفۆرم: فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب، لەگەڵ ئامرازەکانی سەر هەموو پلاتفۆرمەکان. ناونیشانەکەی: https://gituas.com/mcp"
+   },
+   {
+    "q": "گیتواس لەگەڵ کام پلاتفۆرمەکان کار دەکات؟",
+    "a": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ. تیکتۆک و یوتیوب یاسای خۆیان پەیڕەو دەکەن، بۆیە هەر پۆستێک لەوێ لەلایەن کەسەکەوە پەسەند دەکرێت."
+   },
+   {
+    "q": "چۆن پەیوەندی بە گیتواسەوە بکەم؟",
+    "a": "ئیمەیڵ بۆ hello@gituas.com بنێرە. پشتگیری بە کوردی، عەرەبی یان ئینگلیزییە."
+   }
+  ]
+ },
+ "ar": {
+  "metaTitle": "حقائق Gituas: الخطط والأسعار والمنصات والحدود",
+  "metaDescription": "الحقائق الموثقة عن Gituas في مكان واحد: ما يفعله، والخطط والأسعار بالدولار الأمريكي، وخادم MCP، والمنصات، والقواعد التي يلتزم بها.",
+  "h1": "حقائق Gituas",
+  "intro": "تذكر هذه الصفحة ما هو Gituas وما يفعله بحقائق واضحة يمكن للصفحات الأخرى والمساعدات ومحركات البحث أن تنقلها. وكل رقم فيها يُقرأ من إعدادات الخطط والحدود في المنتج نفسه عند بناء الصفحة، فهو يطابق صفحة الأسعار والتطبيق.",
+  "sections": [
+   {
+    "h2": "المنتج",
+    "rows": [
+     {
+      "label": "الاسم",
+      "value": "Gituas (بالكردية: گیتواس)"
+     },
+     {
+      "label": "الموقع",
+      "value": "https://gituas.com"
+     },
+     {
+      "label": "ما هو",
+      "value": "مساعد ذكاء اصطناعي لصنّاع المحتوى والأعمال على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي."
+     },
+     {
+      "label": "المنصات",
+      "value": "فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب. ينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب، ويرد على واتساب داخل نافذة واتساب البالغة ٢٤ ساعة."
+     },
+     {
+      "label": "لغات الواجهة",
+      "value": "الكردية (السورانية) والعربية والإنجليزية."
+     },
+     {
+      "label": "لغات الردود",
+      "value": "الكردية السورانية والكردية البادينية والعربية والكردية بالحروف اللاتينية: لغة المشتري وكتابته."
+     },
+     {
+      "label": "الاستقلالية",
+      "value": "Gituas منتج مستقل. لم تصنعه Meta أو تيك توك أو Google ولم ترعاه ولم تدعمه."
+     },
+     {
+      "label": "التواصل",
+      "value": "hello@gituas.com. الدعم بالكردية أو العربية أو الإنجليزية."
+     }
+    ]
+   },
+   {
+    "h2": "الخطط والأسعار بالدولار الأمريكي",
+    "rows": [
+     {
+      "label": "المجانية",
+      "value": "٠ دولار، دون حد زمني، مع تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي، أيهما أسبق."
+     },
+     {
+      "label": "الأساسية",
+      "value": "{usd:BASIC} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:BASIC} دولاراً: نحو {replies:BASIC} رداً بالذكاء الاصطناعي أو نحو {videos:BASIC} فيديو بالذكاء الاصطناعي."
+     },
+     {
+      "label": "الاحترافية",
+      "value": "{usd:PRO} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:PRO} دولاراً: نحو {replies:PRO} رداً بالذكاء الاصطناعي أو نحو {videos:PRO} فيديو بالذكاء الاصطناعي."
+     },
+     {
+      "label": "ماكس",
+      "value": "{usd:MAX} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:MAX} دولاراً: نحو {replies:MAX} رداً بالذكاء الاصطناعي أو نحو {videos:MAX} فيديو بالذكاء الاصطناعي."
+     },
+     {
+      "label": "كيف يُحسب الرصيد",
+      "value": "الرصيد ميزانية واحدة، فالردود والفيديوهات بدائل لا مجموعان معاً. والأرقام تقديرات بأسعار الذكاء الاصطناعي اليوم ومقرّبة إلى الأسفل."
+     },
+     {
+      "label": "الحسابات لكل منصة",
+      "value": "{cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس."
+     },
+     {
+      "label": "باقات الشحن",
+      "value": "من {topup:MIN} دولاراً إلى {topup:MAX} دولاراً، ولا تنتهي صلاحيتها. والذكاء الاصطناعي المدفوع من رصيد الشحن يُحتسب بتكلفته مضافاً إليها {margin} بالمئة."
+     },
+     {
+      "label": "الدفع",
+      "value": "عبر Wayl، بـ FIB أو ZainCash أو QiCard أو FastPay أو البطاقة. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
+     }
+    ]
+   },
+   {
+    "h2": "خادم MCP",
+    "rows": [
+     {
+      "label": "العنوان",
+      "value": "https://gituas.com/mcp، streamable HTTP، وتسجيل الدخول عبر OAuth 2.1. والتطبيق الذي لا يستطيع استخدام OAuth يمكنه استخدام مفتاح API شخصي."
+     },
+     {
+      "label": "الأدوات",
+      "value": "{tools} أداة لفيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب، إضافة إلى أدوات تعمل عبر المنصات."
+     },
+     {
+      "label": "الأذونات",
+      "value": "أربعة يمنحها الشخص: قراءة البيانات، وإنشاء المنشورات، والرد على التعليقات، وإرسال الرسائل."
+     },
+     {
+      "label": "تطبيقات الذكاء الاصطناعي",
+      "value": "Claude وChatGPT وOpenCode وClaude Code، وأي تطبيق يدعم MCP مع OAuth."
+     },
+     {
+      "label": "MCP المجانية",
+      "value": "{mcpFree} منشوراً و{mcpFreeReplies} رداً على التعليقات و{mcpFreeMessages} رسالة شهرياً، والقراءة مجانية حتى {mcpFreeReads} قراءة للمنصات يومياً."
+     },
+     {
+      "label": "MCP بلا حدود",
+      "value": "{usd:MCP} دولاراً شهرياً، بلا سقف شهري للمنشورات والردود على التعليقات والرسائل. وهي مشمولة في الاحترافية وماكس."
+     }
+    ]
+   },
+   {
+    "h2": "القواعد التي يلتزم بها",
+    "rows": [
+     {
+      "label": "واتساب",
+      "value": "لا تُرسل الرسالة الحرة إلا خلال ٢٤ ساعة من آخر رسالة للزبون، ولا يصل شيء إلى زبون كتب STOP."
+     },
+     {
+      "label": "رسائل فيسبوك وإنستغرام",
+      "value": "يجوز للنشاط التجاري إرسال رسالة حرة خلال ٢٤ ساعة فقط من آخر رسالة للمشتري، ورد خاص واحد لكل تعليق خلال ٧ أيام. وتسري وثائق Meta الحالية."
+     },
+     {
+      "label": "الأرقام في الردود",
+      "value": "يُتحقق من كل رقم في رد مكتوب مقابل بيانات منتجاتك وتعليماتك. والرد الذي فيه أي رقم آخر يُسقَط ويُسلَّم إليك."
+     },
+     {
+      "label": "حين لا يستطيع الرد",
+      "value": "الشكاوى والإساءة والمساومة والرسائل غير الواضحة تذهب إلى قائمة «تحتاج إليك» بدل أن تُجاب بتخمين."
+     },
+     {
+      "label": "قبل أي شيء علني",
+      "value": "تعرض دردشة الذكاء الاصطناعي وأدوات MCP النص كما هو وتنتظر موافقة واضحة قبل نشر أي شيء أو إرساله."
+     },
+     {
+      "label": "إعلانات Meta",
+      "value": "يقدّم Gituas نصيحة الترويج: أي منشور، وأي مدن وأعمار واهتمامات، وميزانية يومية. ويشتري الشخص الإعلان من أدوات Meta نفسها."
+     },
+     {
+      "label": "لمن يناسب",
+      "value": "للبائعين في العراق ممن لديهم صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال. ولا يناسب البيع خارج العراق."
+     }
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "ما هو Gituas؟",
+    "a": "مساعد ذكاء اصطناعي لصنّاع المحتوى والأعمال على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي."
+   },
+   {
+    "q": "كم يكلّف Gituas؟",
+    "a": "المجانية بلا مقابل وبلا حد زمني. والأساسية {usd:BASIC} دولاراً شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}، وكل منها يشمل رصيد ذكاء اصطناعي شهرياً. وكل الأسعار بالدولار الأمريكي."
+   },
+   {
+    "q": "كم أداة في خادم MCP من Gituas؟",
+    "a": "{tools} أداة، مجمّعة حسب المنصة: فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب، إضافة إلى أدوات تعمل عبر المنصات. والعنوان https://gituas.com/mcp."
+   },
+   {
+    "q": "مع أي المنصات يعمل Gituas؟",
+    "a": "فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب. وتيك توك ويوتيوب يتبعان قواعدهما، فيوافق الشخص على كل منشور هناك."
+   },
+   {
+    "q": "كيف أتواصل مع Gituas؟",
+    "a": "راسل hello@gituas.com. الدعم بالكردية أو العربية أو الإنجليزية."
+   }
+  ]
+ }
+}

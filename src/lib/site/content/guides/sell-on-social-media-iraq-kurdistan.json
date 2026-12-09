@@ -2,6 +2,8 @@
  "slug": "sell-on-social-media-iraq-kurdistan",
  "en": {
   "slug": "sell-on-social-media-iraq-kurdistan",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "How to Sell on Facebook and Instagram in Iraq and Kurdistan: From Comment to Cash on Delivery",
   "metaTitle": "Sell on Facebook and Instagram in Iraq and Kurdistan",
   "metaDescription": "How to sell on Facebook and Instagram in Iraq and Kurdistan: the comment, DM and cash-on-delivery flow, plus a seller checklist.",
@@ -9,6 +11,7 @@
   "keyPoints": [
    "The usual path is post, comment, direct message, order details, then cash on delivery.",
    "Buyers keep asking the same four things: the price, delivery to their city, size or colour, and address details.",
+   "City hashtags come in two scripts, for example #هەولێر with #hawler for Erbil and #سلێمانی with #slemani for Sulaymaniyah.",
    "A 2020 survey of 150 online shoppers in Erbil (Polytechnic Journal) found that 67.3% paid cash on delivery; card and e-payment were far behind. Industry estimates put the social-led share of Iraqi e-commerce at roughly 80 to 90 percent; these are estimates, not measured figures.",
    "Paying for ads on Meta in Iraq needs an international card.",
    "Gituas answers comments and direct messages in Kurdish and Arabic and collects orders. It also answers on a connected WhatsApp Business number, within WhatsApp's 24-hour rule."
@@ -37,9 +40,24 @@
      "Bio: put your WhatsApp number in the bio, and a line such as \"delivery only\" if that is how you work.",
      "Delivery information: list the cities you deliver to, the delivery price and the delivery time.",
      "Trilingual captions: write each caption in Sorani Kurdish, Arabic and English, so more buyers can read it.",
-     "Hashtags with city names in both scripts: pair #هەولێر with #hawler, #سلێمانی with #slemani, #دهۆک with #duhok and #کەرکوک with #kirkuk.",
+     "Hashtags with city names in both scripts: pair #هەولێر with #hawler, #سلێمانی with #slemani, #دهۆک with #duhok and #کەرکووک with #kirkuk.",
      "Fast answers: reply to comments and messages within minutes, evenings included.",
      "Four details for every order: name, phone, city and address, plus the product and its size or colour."
+    ]
+   },
+   {
+    "h2": "Which hashtags do buyers in Kurdistan search?",
+    "paragraphs": [
+     "Buyers in Kurdistan search for a city in two scripts, Kurdish letters and Latin letters, so a post that carries both is easier to find. When you ask Gituas for hashtags in the Publish screen, it lists the product's own tags first (written in Sorani, Arabic and Latin letters), then the tags from your own top posts, meaning the ones that brought the most comments and orders, and then city tags. A suggestion list holds at most 15 tags.",
+     "The city tags follow your buyers. Gituas takes up to three of the cities your buyers come from and writes each one in both scripts, and it adds two tags that cover Kurdistan as a whole. These are the pairs it uses for the six main cities:"
+    ],
+    "bullets": [
+     "Erbil: #هەولێر and #hawler",
+     "Sulaymaniyah: #سلێمانی and #slemani",
+     "Duhok: #دهۆک and #duhok",
+     "Halabja: #هەڵەبجە and #halabja",
+     "Kirkuk: #کەرکووک and #kirkuk",
+     "Baghdad: #بغداد and #baghdad"
     ]
    },
    {
@@ -51,26 +69,53 @@
     ]
    },
    {
+    "h2": "How do you track orders and cash on delivery?",
+    "paragraphs": [
+     "Keep every order in one list instead of in chat threads. Gituas collects name, phone, city, address and the product or size in the chat, and files each order in an Orders list that you read by city and by status. For couriers it builds one plain-text list per city for the confirmed orders, ready to paste to that city's courier: each order shows the buyer's name, phone, address and product and, for cash on delivery, the amount to collect, which is the price plus the delivery fee.",
+     "There is also a quiet warning list. When an order was refused at the door or the courier never collected the money, you can mark it. A later order from the same phone number in the same shop then gets a warning. The warning is advice only: it never blocks an order and the buyer never sees it."
+    ]
+   },
+   {
     "h2": "Where does Gituas fit in each step?",
     "paragraphs": [
      "Gituas fits the post, comment, direct message and order steps, and it lets you copy the courier handoff text. Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI."
     ],
     "bullets": [
-     "Post: it publishes one post to Facebook, Instagram, TikTok and YouTube, or schedules it. TikTok and YouTube follow those platforms' own rules, so you approve each post there. Until Google finishes its review of Gituas, videos uploaded to YouTube can stay private. Captions are written with AI, with city hashtags in both Kurdish and Latin script. Paid plans also make advertising pictures from a short idea and AI video ads from your product photos and logo, paid from the AI credit.",
+     "Post: it publishes one post to Facebook, Instagram, TikTok and YouTube, or schedules it. TikTok and YouTube follow those platforms' own rules, so you approve each post there. Captions are written with AI, with city hashtags in both Kurdish and Latin script. Paid plans also make advertising pictures from a short idea and AI video ads from your product photos and logo, paid from the AI credit.",
      "Comment: automatic replies run 24/7 on Facebook Pages and on Instagram professional (business or creator) accounts. A comment such as «نرخی چەندە؟» gets a short public reply, and the price and details go to the buyer in a direct message, usually within about half a minute. You link a product to a post with its name, photos, prices and sizes. The Free plan covers the newest 3 posts; paid plans cover more.",
      "Direct message: it answers in Sorani Kurdish and Arabic, in your own words: you write how it should talk, including tone and how to speak about price. Every number in a reply is checked against your product data and your instructions; a reply with any other number is dropped and handed to you. Complaints, haggling, abuse and unclear messages go to you.",
      "Voice notes: on paid plans it reads buyers' Kurdish voice notes on Instagram and Messenger by speech recognition, paid from the AI credit. It may mishear, and unclear ones are flagged.",
      "Order: it collects name, phone, city, address and product or size in the chat, step by step, and keeps orders in a list by city and status. The courier handoff text can be copied.",
      "WhatsApp: a link with your number and a ready order message goes into replies and posts. On a connected WhatsApp Business number Gituas also answers automatically, within WhatsApp's 24-hour rule.",
-     "Boost advice: it names the post worth paying to boost, the platform, the cities, ages and interests, and a daily budget in IQD. Cities and interests are learned from your own buyers' messages and orders, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. The ad itself is bought in Meta's own tools.",
+     "Boost advice: it names the post worth paying to boost, the platform, the cities, ages and interests, and a daily budget. Cities and interests are learned from your own buyers' messages and orders, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. The ad itself is bought in Meta's own tools.",
      "Insights: messages, comments and orders of the last weeks, with followers and reach, are in one place."
+    ]
+   },
+   {
+    "h2": "Which cities and ages should a boost aim at?",
+    "paragraphs": [
+     "Start from your own buyers. For Facebook and Instagram, Gituas learns the cities and interests from the messages and orders linked to the post, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. You then buy the ad in Meta's own tools.",
+     "For a TikTok post, Gituas writes a boost brief that you enter in TikTok Ads Manager. Its places come from a fixed list: Iraq as a whole, Erbil, Sulaymaniyah, Duhok, Halabja, Kirkuk, Baghdad, Basra, Mosul, Najaf and Karbala. Its age bands are 18-24, 25-34, 35-44, 45-54 and 55+. The brief itself creates no ad and spends no money."
+    ]
+   },
+   {
+    "h2": "Is Gituas a chatbot or an auto-reply tool?",
+    "paragraphs": [
+     "People often search for an Instagram chatbot or an auto-reply for comments. Gituas does the work those tools are bought for: it answers comments and direct messages without you typing each one. The difference is in how it answers. It uses the products, prices and instructions you gave it, checks every number in a reply against them, and hands complaints, haggling and unclear messages to you instead of guessing.",
+     "A simple keyword bot can still be enough if all you need is one fixed reply to one word. Gituas is for a shop whose buyers ask in different ways, in Kurdish and Arabic, and want the price, the city and the size in one answer."
     ]
    },
    {
     "h2": "What are the limits of Gituas, and what does it cost?",
     "paragraphs": [
      "Gituas has three main limits. It needs your Facebook Page, your Instagram professional (business or creator) account or your WhatsApp Business number connected. Meta's and WhatsApp's rules apply, including the 24-hour messaging window for direct messages and WhatsApp chats. It does not replace your judgement: complaints, haggling, abuse and unclear messages go to you.",
-     "Pricing is by AI credit, not per shop. Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first) and no time limit; Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, with ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} of AI credit a month. A workspace connects up to {cap:FREE} accounts per platform on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max. Prices are in US dollars, and you pay through Wayl (FIB, ZainCash, QiCard, FastPay or card)."
+     "Pricing is by AI credit, not per shop. Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first) and no time limit; Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, with ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} of AI credit a month. A workspace connects up to {cap:FREE} accounts per platform on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max. Prices are in US dollars."
+    ]
+   },
+   {
+    "h2": "How do you pay for Gituas in Iraq?",
+    "paragraphs": [
+     "Prices are in US dollars and Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or a card. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, and each paid plan lasts 30 days. If you renew before the 30 days end, the plan's monthly share is refilled and a fresh 30-day period starts from the day you pay. If you do not renew, the workspace goes back to the Free plan and your top-up balance stays."
     ]
    }
   ],
@@ -108,6 +153,22 @@
    {
     "q": "Does Gituas reply on WhatsApp automatically?",
     "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. WhatsApp also stays an order link with your number and a ready order message. Automatic replies work on Facebook Pages, Instagram and WhatsApp."
+   },
+   {
+    "q": "Which hashtags does Gituas suggest for Erbil and Sulaymaniyah?",
+    "a": "#هەولێر with #hawler for Erbil and #سلێمانی with #slemani for Sulaymaniyah: always one tag in Kurdish letters and one in Latin letters, chosen from the cities your own buyers come from. Your top posts are ranked by comments, likes and the orders that came from them, and their hashtags appear in the same suggestion list."
+   },
+   {
+    "q": "Can Gituas read Kurdish voice notes from buyers?",
+    "a": "Yes, on the paid plans. It turns a buyer's Kurdish voice note, sent on Instagram or Messenger, into text with speech recognition and answers it like a typed message. It may mishear, and unclear voice notes are flagged for you."
+   },
+   {
+    "q": "How do I pay for Gituas in Iraq?",
+    "a": "Prices are in US dollars and Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}."
+   },
+   {
+    "q": "Is Gituas a chatbot?",
+    "a": "It does the work people look for in an Instagram chatbot or auto-reply: it answers comments and direct messages in Kurdish and Arabic and collects orders. It is not a keyword bot. Replies come from your product data and instructions, every number is checked, and hard cases go to you."
    }
   ],
   "related": [
@@ -117,6 +178,8 @@
  },
  "ku": {
   "slug": "sell-on-social-media-iraq-kurdistan",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "چۆن لە فەیسبووک و ئینستاگرام لە کوردستان و عێراق بفرۆشین: لە کۆمێنتەوە تا پارەدان لە کاتی گەیاندن",
   "metaTitle": "فرۆشتن لە فەیسبووک و ئینستاگرام لە کوردستان و عێراق",
   "metaDescription": "چۆن لە فەیسبووک و ئینستاگرام لە کوردستان و عێراق بفرۆشیت: ڕێڕەوی کۆمێنت، نامەی تایبەت و پارەدان لە کاتی گەیاندن، لەگەڵ لیستی ئامادەکاری.",
@@ -124,6 +187,7 @@
   "keyPoints": [
    "ڕێڕەوی باو ئەمەیە: پۆست، کۆمێنت، نامەی تایبەت، زانیارییەکانی داواکاری، پاشان پارەدان لە کاتی گەیاندن.",
    "کڕیاران هەمان چوار شت دووبارە دەپرسن: نرخ، گەیاندن بۆ شارەکەیان، قەبارە یان ڕەنگ، و زانیارییەکانی ناونیشان.",
+   "هاشتاگی شارەکان بە دوو نووسین دێن، بۆ نموونە #هەولێر لەگەڵ #hawler بۆ هەولێر و #سلێمانی لەگەڵ #slemani بۆ سلێمانی.",
    "ڕاپرسییەکی ساڵی ٢٠٢٠ لەسەر ١٥٠ کڕیاری ئۆنلاین لە هەولێر (Polytechnic Journal) دۆزییەوە کە ٦٧٫٣ لە سەدای وەڵامدەرەکان لە کاتی گەیاندندا پارەکەیان داوە؛ پارەدان بە کارت و بە شێوەی ئەلیکترۆنی زۆر کەمتر بوو. خەمڵاندنەکانی پیشەسازی دەڵێن نزیکەی ٨٠ بۆ ٩٠ لە سەدای بازرگانیی ئەلیکترۆنیی عێراق بە سۆشیاڵ میدیاوە بەڕێوە دەچێت؛ ئەمانە خەمڵاندنن، نەک ژمارەی پێوراو.",
    "پارەدان بۆ ڕیکلامی میتا لە عێراق پێویستی بە کارتی نێودەوڵەتی هەیە.",
    "گیتواس وەڵامی کۆمێنت و نامەی تایبەت بە کوردی و عەرەبی دەداتەوە و داواکاری کۆدەکاتەوە، و لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا."
@@ -152,9 +216,24 @@
      "بایۆ: ژمارەی واتساپەکەت لە بایۆدا بنووسە، لەگەڵ دێڕێک وەک «تەنها گەیاندن» ئەگەر کارەکەت بەو شێوەیەیە.",
      "زانیاری گەیاندن: ئەو شارانە بنووسە کە گەیاندنیان بۆ دەکەیت، نرخی گەیاندن و ماوەکەی.",
      "کەپشنی سێ زمانی: هەر کەپشنێک بە کوردیی سۆرانی، عەرەبی و ئینگلیزی بنووسە، بۆ ئەوەی کڕیاری زیاتر بتوانێت بیخوێنێتەوە.",
-     "هاشتاگی ناوی شارەکان بە هەردوو ئەلفوبێ: #هەولێر لەگەڵ #hawler، #سلێمانی لەگەڵ #slemani، #دهۆک لەگەڵ #duhok و #کەرکوک لەگەڵ #kirkuk.",
+     "هاشتاگی ناوی شارەکان بە هەردوو ئەلفوبێ: #هەولێر لەگەڵ #hawler، #سلێمانی لەگەڵ #slemani، #دهۆک لەگەڵ #duhok و #کەرکووک لەگەڵ #kirkuk.",
      "وەڵامی خێرا: لە ماوەی چەند خولەکێکدا وەڵامی کۆمێنت و نامەکان بدەرەوە، ئێوارانیش.",
      "چوار زانیاری بۆ هەر داواکارییەک: ناو، ژمارەی مۆبایل، شار و ناونیشان، لەگەڵ بەرهەمەکە و قەبارە یان ڕەنگەکەی."
+    ]
+   },
+   {
+    "h2": "کڕیارانی کوردستان بە کام هاشتاگ دەگەڕێن؟",
+    "paragraphs": [
+     "کڕیارانی کوردستان ناوی شار بە دوو نووسین دەگەڕێن، بە پیتی کوردی و بە پیتی لاتینی، بۆیە پۆستێک کە هەردووکی هەبێت ئاسانتر دەدۆزرێتەوە. کاتێک لە بەشی بڵاوکردنەوە هاشتاگ لە گیتواس دەخوازیت، سەرەتا هاشتاگەکانی خودی بەرهەمەکە دەخاتە ڕیز (بە سۆرانی، عەرەبی و پیتی لاتینی)، دواتر هاشتاگەکانی باشترین پۆستەکانی خۆت، واتە ئەوانەی زۆرترین کۆمێنت و داواکارییان هێناوە، و پاشان هاشتاگی شارەکان. لیستی پێشنیار زیاتر لە ١٥ هاشتاگ ناگرێت.",
+     "هاشتاگی شارەکان بە دوای کڕیارەکانتەوە دەڕۆن. گیتواس تا سێ لەو شارانە وەردەگرێت کە کڕیارەکانت لێیانەوە دێن و هەریەکەیان بە هەردوو نووسین دەنووسێت، هەروەها دوو هاشتاگ زیاد دەکات کە هەموو کوردستان دەگرنەوە. ئەمانە ئەو جووتانەن کە بۆ شەش شاری سەرەکی بەکاری دێنێت:"
+    ],
+    "bullets": [
+     "هەولێر: #هەولێر لەگەڵ #hawler",
+     "سلێمانی: #سلێمانی لەگەڵ #slemani",
+     "دهۆک: #دهۆک لەگەڵ #duhok",
+     "هەڵەبجە: #هەڵەبجە لەگەڵ #halabja",
+     "کەرکووک: #کەرکووک لەگەڵ #kirkuk",
+     "بەغدا: #بغداد لەگەڵ #baghdad"
     ]
    },
    {
@@ -166,26 +245,53 @@
     ]
    },
    {
+    "h2": "چۆن داواکارییەکان و پارەدان لە کاتی گەیاندن بەڕێوە دەبەیت؟",
+    "paragraphs": [
+     "هەموو داواکارییەک لە یەک لیستدا بهێڵەرەوە، نەک لەناو چاتەکاندا. گیتواس ناو، ژمارەی مۆبایل، شار، ناونیشان و بەرهەم یان قەبارە لە گفتوگۆکەدا کۆدەکاتەوە، و هەر داواکارییەک دەخاتە لیستی داواکارییەکانەوە کە بەپێی شار و دۆخ دەیخوێنیتەوە. بۆ گەیەنەرەکان، بۆ هەر شارێک لیستێکی دەقی سادە دروست دەکات بۆ ئەو داواکارییانەی پشتڕاستکراونەتەوە، ئامادەیە بۆ ئەوەی بیدەیت بە گەیەنەری ئەو شارە: لە هەر داواکارییەکدا ناوی کڕیار، ژمارەی مۆبایل، ناونیشان و بەرهەمەکە دەردەکەون، و بۆ پارەدان لە کاتی گەیاندن ئەو بڕەش کە دەبێت وەربگیرێت، کە نرخەکە و کرێی گەیاندنە.",
+     "لیستێکی ئاگادارکردنەوەی بێدەنگیش هەیە. ئەگەر داواکارییەک لە دەرگاوە ڕەتکرایەوە یان گەیەنەر هەرگیز پارەکەی وەرنەگرت، دەتوانیت نیشانەی بکەیت. دواتر داواکارییەکی نوێ لەهەمان ژمارەی مۆبایل لەهەمان دوکان ئاگادارکردنەوەیەک وەردەگرێت. ئەو ئاگادارکردنەوەیە تەنها ڕاوێژە: هەرگیز داواکارییەک ناوەستێنێت و کڕیار نایبینێت."
+    ]
+   },
+   {
     "h2": "گیتواس لە هەر هەنگاوێکدا چ ڕۆڵێکی هەیە؟",
     "paragraphs": [
      "گیتواس هەنگاوەکانی پۆست، کۆمێنت، نامەی تایبەت و داواکاری دەگرێتەوە، و دەتوانیت دەقی ڕادەستکردن بە کوریەر کۆپی بکەیت. گیتواس یاریدەدەرێکی ژیریی دەستکردە بۆ ئەو دوکان و کاروبارانەی لە فەیسبووک و ئینستاگرام لە کوردستان و عێراق دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی دەداتەوە، داواکاری کۆدەکاتەوە، و بە ژیریی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات."
     ],
     "bullets": [
-     "پۆست: یەک پۆست بۆ فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب بڵاودەکاتەوە، یان کاتی بۆ دیاری دەکات. تیکتۆک و یوتیوب ڕێساکانی خۆیان پەیڕەو دەکەن، بۆیە تۆ هەر پۆستێک لەوێ پەسەند دەکەیت. هەتا گووگڵ پێداچوونەوەکەی بۆ گیتواس تەواو دەکات، ئەو ڤیدیۆیانەی بۆ یوتیوب ئەپلۆد دەکرێن لەوانەیە تایبەت بمێننەوە. کەپشنەکان بە ژیریی دەستکرد دەنووسرێن، لەگەڵ هاشتاگی شارەکان بە نووسینی کوردی و لاتینی. هەروەها پلانە پارەدارەکان وێنەی ڕیکلام لە بیرۆکەیەکی کورتەوە و ڤیدیۆی ڕیکلام بە ژیریی دەستکرد لە وێنەی بەرهەم و لۆگۆی تۆوە دروست دەکەن، و لە باڵانسی AI دەدرێن.",
+     "پۆست: یەک پۆست بۆ فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب بڵاودەکاتەوە، یان کاتی بۆ دیاری دەکات. تیکتۆک و یوتیوب ڕێساکانی خۆیان پەیڕەو دەکەن، بۆیە تۆ هەر پۆستێک لەوێ پەسەند دەکەیت. کەپشنەکان بە ژیریی دەستکرد دەنووسرێن، لەگەڵ هاشتاگی شارەکان بە نووسینی کوردی و لاتینی. هەروەها پلانە پارەدارەکان وێنەی ڕیکلام لە بیرۆکەیەکی کورتەوە و ڤیدیۆی ڕیکلام بە ژیریی دەستکرد لە وێنەی بەرهەم و لۆگۆی تۆوە دروست دەکەن، و لە باڵانسی AI دەدرێن.",
      "کۆمێنت: وەڵامی خۆکار شەو و ڕۆژ کاردەکات، لەسەر پەیجەکانی فەیسبووک و لەسەر ئەکاونتە پیشەییەکانی ئینستاگرام (بیزنس یان کریەیتەر). کۆمێنتێکی وەک «نرخی چەندە؟» وەڵامێکی کورتی ئاشکرا لەژێر کۆمێنتەکەدا وەردەگرێت، و نرخ و وردەکارییەکان بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت بۆ کڕیار دەنێردرێن. بەرهەمێک بە پۆستێکەوە دەبەستیتەوە بە ناو، وێنە، نرخ و قەبارەکانییەوە. پلانی بەخۆڕایی نوێترین ٣ پۆست دەگرێتەوە، و پلانە پارەدارەکان زیاتر.",
      "نامەی تایبەت: بە کوردیی سۆرانی و عەرەبی وەڵام دەداتەوە، بە وشەکانی خۆت: تۆ دەنووسیت چۆن قسە بکات، لەوانە ئاوازی قسەکردن و چۆنیەتی باسکردنی نرخ. هەموو ژمارەیەکی وەڵامەکە لەگەڵ زانیاریی بەرهەمەکانت و ڕێنماییەکانی تۆ دەپشکنرێت؛ وەڵامێک ژمارەیەکی دیکەی تێدا بێت دەگیرێت و دەدرێتە تۆ. سکاڵا، چانەلێدان لەسەر نرخ، جنێو و نامە ناڕوونەکان بۆ تۆ دەگوازرێنەوە.",
      "نامەی دەنگی: لە پلانە پارەدارەکاندا نامە دەنگییە کوردییەکانی کڕیاران لە ئینستاگرام و مەسێنجەر بە ناسینەوەی دەنگ دەخوێنێتەوە، و لە باڵانسی AI دەدرێت. لەوانەیە هەڵە ببیستێت، و ئەوانەی ناڕوون بن نیشانە دەکرێن.",
      "داواکاری: ناو، ژمارەی مۆبایل، شار، ناونیشان و بەرهەم یان قەبارە لە گفتوگۆکەدا هەنگاو بە هەنگاو کۆدەکاتەوە، و داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەپارێزێت. دەقی ڕادەستکردن بە کوریەر دەکرێت کۆپی بکرێت.",
      "واتساپ: بەستەرێک کە ژمارەی تۆ و نامەیەکی ئامادەی داواکاریی تێدایە دەخرێتە ناو وەڵامەکان و پۆستەکان. لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش گیتواس بە خۆکاری وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریدا.",
-     "ڕاوێژی بووست: ئەو پۆستە دیاری دەکات کە شایەنی ئەوەیە پارەی بۆ بدەیت و بووست بکرێت، هەروەها پلاتفۆرمەکە، شارەکان، تەمەنەکان و حەزەکان، و بودجەی ڕۆژانە بە دیناری عێراقی. شار و حەزەکان لە نامە و داواکارییەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، لە ئاستی گروپدا و هەرگیز دەربارەی تاکەکەس. ماوەی تەمەنیش لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام ئەو زانیارییە دەدات، ئەگەرنا ماوەیەکی باوی ئەو پلاتفۆرمەیە. خودی ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
+     "ڕاوێژی بووست: ئەو پۆستە دیاری دەکات کە شایەنی ئەوەیە پارەی بۆ بدەیت و بووست بکرێت، هەروەها پلاتفۆرمەکە، شارەکان، تەمەنەکان و حەزەکان، و بودجەی ڕۆژانە. شار و حەزەکان لە نامە و داواکارییەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، لە ئاستی گروپدا و هەرگیز دەربارەی تاکەکەس. ماوەی تەمەنیش لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام ئەو زانیارییە دەدات، ئەگەرنا ماوەیەکی باوی ئەو پلاتفۆرمەیە. خودی ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
      "ئامار: نامە، کۆمێنت و داواکارییەکانی چەند هەفتەی ڕابردوو، لەگەڵ شوێنکەوتوان و گەیشتن، لە یەک شوێندا دەبینرێن."
+    ]
+   },
+   {
+    "h2": "بووست بۆ کام شار و تەمەنەکان ئامانج بگرێت؟",
+    "paragraphs": [
+     "لە کڕیارەکانی خۆتەوە دەست پێبکە. بۆ فەیسبووک و ئینستاگرام، گیتواس شار و حەزەکان لەو نامە و داواکارییانەوە فێر دەبێت کە بە پۆستەکەوە بەستراون، لە ئاستی گروپدا و هەرگیز دەربارەی تاکەکەس. ماوەی تەمەنیش لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام ئەو زانیارییە دەدات، ئەگەرنا ماوەیەکی باوی ئەو پلاتفۆرمەیە. دواتر ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕیت.",
+     "بۆ پۆستێکی تیکتۆک، گیتواس بریفێکی بووست دەنووسێت کە لە TikTok Ads Manager دایدەنێیت. شوێنەکانی لە لیستێکی جێگیرن: هەموو عێراق، هەولێر، سلێمانی، دهۆک، هەڵەبجە، کەرکووک، بەغدا، بەسرە، مووسڵ، نەجەف و کەربەلا. پۆلەکانی تەمەنیش ١٨-٢٤، ٢٥-٣٤، ٣٥-٤٤، ٤٥-٥٤ و ٥٥ بە سەرەوەن. خودی بریفەکە هیچ ڕیکلامێک دروست ناکات و هیچ پارەیەک خەرج ناکات."
+    ]
+   },
+   {
+    "h2": "ئایا گیتواس بۆتە یان ئامرازی وەڵامی خۆکارە؟",
+    "paragraphs": [
+     "خەڵک زۆرجار بۆ بۆتی ئینستاگرام یان وەڵامی خۆکاری کۆمێنت دەگەڕێن. گیتواس ئەو کارە دەکات کە ئەو ئامرازانە بۆی دەکڕدرێن: وەڵامی کۆمێنت و نامەی تایبەت دەداتەوە بێ ئەوەی تۆ هەر یەکێکیان بنووسیت. جیاوازییەکە لە شێوازی وەڵامدانەوەدایە. بەرهەم، نرخ و ڕێنماییەکانی تۆ بەکاردەهێنێت، هەموو ژمارەیەکی وەڵامەکە لەگەڵیان دەپشکنێت، و سکاڵا، چانەلێدان و نامە ناڕوونەکان دەداتە تۆ لەجیاتی گریمانەکردن.",
+     "بۆتێکی سادەی وشەی کلیلی دەتوانێت بەس بێت ئەگەر تەنها یەک وەڵامی جێگیر بۆ یەک وشە بوێت. گیتواس بۆ دوکانێکە کە کڕیارەکانی بە شێوازی جیاواز، بە کوردی و عەرەبی، دەپرسن و لە یەک وەڵامدا نرخ، شار و قەبارەیان دەوێت."
     ]
    },
    {
     "h2": "سنووری گیتواس چین، و نرخەکەی چەندە؟",
     "paragraphs": [
      "گیتواس سێ سنووری سەرەکی هەیە. پێویستی بە پەیجی فەیسبووکی بەستراوی تۆ هەیە، ئەکاونتێکی پیشەیی ئینستاگرام (بیزنس یان کریەیتەر) یان ژمارەی واتساپ بیزنسێک کە بەسترابێتەوە. ڕێساکانی میتا و واتساپ جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێریی نامەنێردن لە نامەی تایبەت و چاتی واتساپدا. جێگای بڕیاری تۆ ناگرێتەوە: سکاڵا، چانەلێدان، جنێو و نامە ناڕوونەکان بۆ تۆ دەگوازرێنەوە.",
-     "نرخەکان بە باڵانسی AIن، نەک بۆ هەر دوکانێک. پلانی بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە و سنووری کاتی نییە؛ بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}، لەگەڵ {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا. هەر شوێنی کارێک بۆ هەر پلاتفۆرمێک تا {cap:FREE} ئەکاونت دەبەستێتەوە لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس. نرخەکان بە دۆلاری ئەمریکین، و پارەکە لە ڕێگای Wayl دەدرێت (FIB، زەین کاش، کی کارد، فاست پەی یان کارت)."
+     "نرخەکان بە باڵانسی AIن، نەک بۆ هەر دوکانێک. پلانی بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە و سنووری کاتی نییە؛ بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}، لەگەڵ {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا. هەر شوێنی کارێک بۆ هەر پلاتفۆرمێک تا {cap:FREE} ئەکاونت دەبەستێتەوە لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس. نرخەکان بە دۆلاری ئەمریکین."
+    ]
+   },
+   {
+    "h2": "چۆن لە عێراق پارە بۆ گیتواس دەدەیت؟",
+    "paragraphs": [
+     "نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}، و هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. ئەگەر پێش تەواوبوونی ٣٠ ڕۆژەکە نوێی بکەیتەوە، بەشی مانگانەی پلانەکە پڕ دەکرێتەوە و ماوەیەکی نوێی ٣٠ ڕۆژی لەو ڕۆژەوە دەست پێدەکات کە پارەت داوە. ئەگەر نوێی نەکەیتەوە، شوێنی کارەکەت دەگەڕێتەوە بۆ پلانی بەخۆڕایی و باڵانسی زیادکراوت دەمێنێتەوە."
     ]
    }
   ],
@@ -223,6 +329,22 @@
    {
     "q": "ئایا گیتواس بە شێوەی خۆکار لە واتساپ وەڵام دەداتەوە؟",
     "a": "بەڵێ، لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. واتساپ هەروەها بەستەری داواکارییە، بە ژمارەی تۆ و نامەیەکی ئامادەی داواکارییەوە. وەڵامی خۆکار لەسەر پەیجەکانی فەیسبووک، ئینستاگرام و واتساپ کاردەکات."
+   },
+   {
+    "q": "گیتواس چ هاشتاگێک بۆ هەولێر و سلێمانی پێشنیار دەکات؟",
+    "a": "بۆ هەولێر #هەولێر لەگەڵ #hawler، و بۆ سلێمانی #سلێمانی لەگەڵ #slemani: هەمیشە یەک هاشتاگ بە پیتی کوردی و یەکێک بە پیتی لاتینی، کە لەو شارانە هەڵدەبژێردرێن کڕیارەکانی خۆت لێیانەوە دێن. باشترین پۆستەکانی خۆت بەپێی کۆمێنت، لایک و ئەو داواکارییانەی لێیانەوە هاتوون ڕیز دەکرێن، و هاشتاگەکانیان لەهەمان لیستی پێشنیاردا دەردەکەون."
+   },
+   {
+    "q": "ئایا گیتواس دەتوانێت نامەی دەنگیی کوردیی کڕیاران بخوێنێتەوە؟",
+    "a": "بەڵێ، لە پلانە پارەدارەکاندا. نامەی دەنگیی کوردیی کڕیار کە لە ئینستاگرام یان مەسێنجەر نێردراوە بە ناسینەوەی دەنگ دەکات بە دەق و وەک نامەیەکی نووسراو وەڵامی دەداتەوە. لەوانەیە هەڵە ببیستێت، و نامە دەنگییە ناڕوونەکان بۆ تۆ نیشانە دەکرێن."
+   },
+   {
+    "q": "چۆن لە عێراق پارە بۆ گیتواس دەدەم؟",
+    "a": "نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}."
+   },
+   {
+    "q": "ئایا گیتواس بۆتێکە؟",
+    "a": "ئەو کارە دەکات کە خەڵک لە بۆتی ئینستاگرام یان وەڵامی خۆکاردا دەیدۆزنەوە: وەڵامی کۆمێنت و نامەی تایبەت بە کوردی و عەرەبی دەداتەوە و داواکاری کۆدەکاتەوە. بۆتێکی وشەی کلیلی نییە: وەڵامەکان لە زانیاری بەرهەم و ڕێنماییەکانی تۆوە دێن، هەموو ژمارەیەک دەپشکنرێت، و حاڵەتە قورسەکان دەدرێنە تۆ."
    }
   ],
   "related": [
@@ -232,6 +354,8 @@
  },
  "ar": {
   "slug": "sell-on-social-media-iraq-kurdistan",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "كيف تبيع على فيسبوك وإنستغرام في كردستان والعراق: من التعليق إلى الدفع عند الاستلام",
   "metaTitle": "البيع على فيسبوك وإنستغرام في كردستان والعراق",
   "metaDescription": "كيف تبيع على فيسبوك وإنستغرام في كردستان والعراق: مسار التعليق والرسالة الخاصة والدفع عند الاستلام، مع قائمة تحقق للبائع.",
@@ -239,6 +363,7 @@
   "keyPoints": [
    "المسار المعتاد: منشور، فتعليق، فرسالة خاصة، فتفاصيل الطلب، ثم الدفع عند الاستلام.",
    "يكرر المشترون الأسئلة الأربعة نفسها: السعر، والتوصيل إلى مدينتهم، والمقاس أو اللون، وتفاصيل العنوان.",
+   "تأتي هاشتاغات المدن بكتابتين، مثل #هەولێر مع #hawler لأربيل و#سلێمانی مع #slemani للسليمانية.",
    "وجد استطلاع أُجري عام ٢٠٢٠ على ١٥٠ مشترياً عبر الإنترنت في أربيل (Polytechnic Journal) أن ٦٧٫٣ بالمئة منهم دفعوا عند الاستلام، وأن الدفع بالبطاقة والدفع الإلكتروني كانا أقل بكثير. وتشير تقديرات القطاع إلى أن حصة التجارة الإلكترونية في العراق التي تقودها وسائل التواصل الاجتماعي تبلغ نحو ٨٠ إلى ٩٠ بالمئة؛ وهي تقديرات وليست أرقاماً مقيسة.",
    "الدفع مقابل الإعلانات على ميتا في العراق يتطلب بطاقة دولية.",
    "يرد Gituas على التعليقات والرسائل الخاصة بالكردية والعربية ويجمع الطلبات، ويرد أيضاً على رقم واتساب للأعمال المربوط ضمن قاعدة الـ٢٤ ساعة في واتساب."
@@ -267,9 +392,24 @@
      "النبذة التعريفية: ضع رقم واتساب في النبذة التعريفية، وسطراً مثل «توصيل فقط» إن كان هذا أسلوب عملك.",
      "معلومات التوصيل: اذكر المدن التي توصّل إليها وسعر التوصيل ومدته.",
      "وصف بثلاث لغات: اكتب وصف كل منشور بالكردية السورانية والعربية والإنجليزية ليتمكن عدد أكبر من المشترين من قراءته.",
-     "هاشتاغات بأسماء المدن بالكتابتين: اجمع بين #هەولێر و#hawler، و#سلێمانی و#slemani، و#دهۆک و#duhok، و#کەرکوک و#kirkuk.",
+     "هاشتاغات بأسماء المدن بالكتابتين: اجمع بين #هەولێر و#hawler، و#سلێمانی و#slemani، و#دهۆک و#duhok، و#کەرکووک و#kirkuk.",
      "ردود سريعة: ردّ على التعليقات والرسائل خلال دقائق، ومساءً أيضاً.",
      "أربع تفاصيل لكل طلب: الاسم والهاتف والمدينة والعنوان، إضافة إلى المنتج ومقاسه أو لونه."
+    ]
+   },
+   {
+    "h2": "بأي هاشتاغات يبحث المشترون في كردستان؟",
+    "paragraphs": [
+     "يبحث المشترون في كردستان عن المدينة بكتابتين، الحروف الكردية والحروف اللاتينية، لذلك يسهل العثور على المنشور الذي يحمل الاثنتين. وعندما تطلب من Gituas هاشتاغات في شاشة النشر، يضع أولاً هاشتاغات المنتج نفسه (مكتوبة بالسورانية والعربية والحروف اللاتينية)، ثم هاشتاغات أفضل منشوراتك، أي التي جلبت أكثر التعليقات والطلبات، ثم هاشتاغات المدن. وتضم قائمة الاقتراحات ١٥ هاشتاغاً كحد أقصى.",
+     "وتتبع هاشتاغات المدن مشتريك أنت. يأخذ Gituas حتى ثلاث مدن من المدن التي يأتي منها مشترونك، ويكتب كلاً منها بالكتابتين، ويضيف هاشتاغين يشملان كردستان كلها. وهذه هي الأزواج التي يستخدمها لأهم ست مدن:"
+    ],
+    "bullets": [
+     "أربيل: #هەولێر و#hawler",
+     "السليمانية: #سلێمانی و#slemani",
+     "دهوك: #دهۆک و#duhok",
+     "حلبجة: #هەڵەبجە و#halabja",
+     "كركوك: #کەرکووک و#kirkuk",
+     "بغداد: #بغداد و#baghdad"
     ]
    },
    {
@@ -281,49 +421,76 @@
     ]
    },
    {
+    "h2": "كيف تتابع الطلبات والدفع عند الاستلام؟",
+    "paragraphs": [
+     "احتفظ بكل طلب في قائمة واحدة بدل أن يبقى مبعثراً في المحادثات. يجمع Gituas الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس داخل المحادثة، ويضع كل طلب في قائمة الطلبات التي تقرؤها حسب المدينة وحسب الحالة. ومن أجل مندوبي التوصيل يُعدّ قائمة نصية بسيطة لكل مدينة للطلبات المؤكدة، جاهزة للصق لدى مندوب تلك المدينة: يظهر في كل طلب اسم المشتري وهاتفه وعنوانه والمنتج، وعند الدفع عند الاستلام يظهر أيضاً المبلغ المطلوب تحصيله، وهو السعر مضافاً إليه أجرة التوصيل.",
+     "وهناك أيضاً قائمة تنبيه هادئة. إذا رُفض طلب عند الباب أو لم يحصّل المندوب المال، يمكنك وسمه. وعندها يتلقى أي طلب لاحق من رقم الهاتف نفسه في المتجر نفسه تنبيهاً. وهذا التنبيه للاستئناس فقط: فهو لا يمنع أي طلب ولا يراه المشتري."
+    ]
+   },
+   {
     "h2": "أين يأتي دور Gituas في كل خطوة؟",
     "paragraphs": [
      "يأتي دور Gituas في خطوات المنشور والتعليق والرسالة الخاصة والطلب، ويتيح نسخ نص التسليم لمندوب التوصيل. Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، ويصنع إعلانات فيديو وصوراً بالذكاء الاصطناعي."
     ],
     "bullets": [
-     "المنشور: ينشر منشوراً واحداً على فيسبوك وإنستغرام وتيك توك ويوتيوب، أو يجدوله. يتبع تيك توك ويوتيوب قواعد المنصتين نفسيهما، لذلك توافق أنت على كل منشور هناك. وإلى أن تنتهي Google من مراجعة Gituas، قد تبقى الفيديوهات المرفوعة إلى يوتيوب خاصة. تُكتب الأوصاف بالذكاء الاصطناعي مع هاشتاغات المدن بالكتابة الكردية واللاتينية. وتصنع الخطط المدفوعة أيضاً صوراً إعلانية من فكرة قصيرة وإعلانات فيديو بالذكاء الاصطناعي من صور منتجاتك وشعارك، وتُدفع من رصيد الذكاء الاصطناعي.",
+     "المنشور: ينشر منشوراً واحداً على فيسبوك وإنستغرام وتيك توك ويوتيوب، أو يجدوله. يتبع تيك توك ويوتيوب قواعد المنصتين نفسيهما، لذلك توافق أنت على كل منشور هناك. تُكتب الأوصاف بالذكاء الاصطناعي مع هاشتاغات المدن بالكتابة الكردية واللاتينية. وتصنع الخطط المدفوعة أيضاً صوراً إعلانية من فكرة قصيرة وإعلانات فيديو بالذكاء الاصطناعي من صور منتجاتك وشعارك، وتُدفع من رصيد الذكاء الاصطناعي.",
      "التعليق: الردود التلقائية تعمل على مدار الساعة على صفحات فيسبوك وفي حسابات إنستغرام الاحترافية (نشاط تجاري أو صانع محتوى). يحصل تعليق مثل «نرخی چەندە؟» على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة عادةً خلال نحو نصف دقيقة. تربط المنتج بالمنشور باسمه وصوره وأسعاره ومقاساته. الخطة المجانية تغطي أحدث ٣ منشورات، والخطط المدفوعة أكثر.",
      "الرسالة الخاصة: يجيب بالكردية السورانية والعربية وبكلماتك أنت: تكتب كيف يتحدث، بما في ذلك النبرة وطريقة الحديث عن السعر. يُفحص كل رقم في الرد مقابل بيانات منتجك وتعليماتك؛ والرد الذي يحمل أي رقم آخر يُسقَط ويُحال إليك. الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحال إليك.",
      "الرسائل الصوتية: في الخطط المدفوعة يفهم الرسائل الصوتية الكردية للمشترين على إنستغرام وماسنجر بالتعرف على الكلام، وتُدفع من رصيد الذكاء الاصطناعي. قد يخطئ في السماع، وتُعلَّم غير الواضحة.",
      "الطلب: يجمع الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس داخل المحادثة خطوة بخطوة، ويحفظ الطلبات في قائمة حسب المدينة والحالة. ويمكن نسخ نص التسليم لمندوب التوصيل.",
      "واتساب: رابط يحمل رقمك ورسالة طلب جاهزة يوضع في الردود والمنشورات. وعلى رقم واتساب للأعمال المربوط يرد Gituas تلقائياً أيضاً، ضمن قاعدة الـ٢٤ ساعة.",
-     "نصائح الترويج (Boost): يحدد المنشور الجدير بالترويج المدفوع، والمنصة، والمدن والأعمار والاهتمامات، وميزانية يومية بالدينار. وتُستخلص المدن والاهتمامات من رسائل المشترين لديك وطلباتهم، على مستوى المجموعات ولا يخص أفراداً. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. والإعلان نفسه يُشترى من أدوات ميتا.",
+     "نصائح الترويج (Boost): يحدد المنشور الجدير بالترويج المدفوع، والمنصة، والمدن والأعمار والاهتمامات، وميزانية يومية. وتُستخلص المدن والاهتمامات من رسائل المشترين لديك وطلباتهم، على مستوى المجموعات ولا يخص أفراداً. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. والإعلان نفسه يُشترى من أدوات ميتا.",
      "الإحصاءات: الرسائل والتعليقات والطلبات خلال الأسابيع الماضية، مع المتابعين والوصول، في مكان واحد."
+    ]
+   },
+   {
+    "h2": "ما المدن والأعمار التي يستهدفها الترويج؟",
+    "paragraphs": [
+     "ابدأ من مشتريك أنت. في فيسبوك وإنستغرام يتعرف Gituas على المدن والاهتمامات من الرسائل والطلبات المرتبطة بالمنشور، على مستوى المجموعات ولا يخص أفراداً. وتأتي الفئة العمرية من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. ثم تشتري الإعلان من أدوات ميتا نفسها.",
+     "أما منشور تيك توك فيكتب له Gituas موجز ترويج تدخله في TikTok Ads Manager. وتأتي الأماكن فيه من قائمة ثابتة: العراق كله، وأربيل، والسليمانية، ودهوك، وحلبجة، وكركوك، وبغداد، والبصرة، والموصل، والنجف، وكربلاء. وفئاته العمرية ١٨-٢٤ و٢٥-٣٤ و٣٥-٤٤ و٤٥-٥٤ و٥٥ فأكثر. والموجز نفسه لا ينشئ إعلاناً ولا ينفق مالاً."
+    ]
+   },
+   {
+    "h2": "هل Gituas بوت أم أداة رد تلقائي؟",
+    "paragraphs": [
+     "يبحث كثيرون عن «بوت» لإنستغرام أو عن «رد تلقائي» (ويسميه بعضهم «رد آلي») على التعليقات. يؤدي Gituas العمل الذي تُشترى هذه الأدوات من أجله: يرد على التعليقات والرسائل الخاصة دون أن تكتب كل رد بنفسك. والفرق في طريقة الرد. فهو يستخدم المنتجات والأسعار والتعليمات التي أعطيتها له، ويفحص كل رقم في الرد مقابلها، ويحيل الشكاوى والمساومة والرسائل غير الواضحة إليك بدل التخمين.",
+     "وقد يكفي بوت بسيط يعتمد على الكلمات المفتاحية إذا كان كل ما تحتاجه رداً ثابتاً واحداً على كلمة واحدة. أما Gituas فهو لمتجر يسأله زبائنه بصيغ مختلفة، بالكردية والعربية، ويريدون السعر والمدينة والمقاس في جواب واحد."
     ]
    },
    {
     "h2": "ما حدود Gituas وكم يكلّف؟",
     "paragraphs": [
      "لـ Gituas ثلاثة حدود رئيسية. يحتاج إلى ربط صفحتك على فيسبوك أو حساب إنستغرام احترافي (نشاط تجاري أو صانع محتوى) أو رقم واتساب للأعمال خاص بك. وتسري قواعد ميتا وواتساب، ومنها نافذة الرسائل البالغة ٢٤ ساعة في الرسائل الخاصة ومحادثات واتساب. ولا يحلّ محل تقديرك: الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحال إليك.",
-     "الأسعار برصيد الذكاء الاصطناعي لا لكل متجر. للمجانية تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق) وبلا مدة محددة؛ والأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}، برصيد ذكاء اصطناعي {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار في الشهر. تربط مساحة العمل حتى {cap:FREE} حساب لكل منصة في المجانية والأساسية، وحتى {cap:PRO} في الاحترافية، وحتى {cap:MAX} في ماكس. الأسعار بالدولار الأمريكي، والدفع عبر Wayl (FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة)."
+     "الأسعار برصيد الذكاء الاصطناعي لا لكل متجر. للمجانية تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق) وبلا مدة محددة؛ والأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}، برصيد ذكاء اصطناعي {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار في الشهر. تربط مساحة العمل حتى {cap:FREE} حساب لكل منصة في المجانية والأساسية، وحتى {cap:PRO} في الاحترافية، وحتى {cap:MAX} في ماكس. الأسعار بالدولار الأمريكي."
+    ]
+   },
+   {
+    "h2": "كيف تدفع لـ Gituas في العراق؟",
+    "paragraphs": [
+     "الأسعار بالدولار ويتولى Wayl عملية الدفع: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}، وتدوم كل خطة مدفوعة ٣٠ يوماً. وإذا جدّدت قبل انتهاء الأيام الثلاثين تُعاد تعبئة الحصة الشهرية للخطة وتبدأ فترة جديدة من ٣٠ يوماً من يوم الدفع. وإن لم تجدّد تعود مساحة العمل إلى الخطة المجانية ويبقى رصيد الشحن لديك."
     ]
    }
   ],
   "steps": [
    {
     "name": "انشر مع وصف واضح",
-    "text": "اكتب الوصف بالسورانية والعربية والإنجليزية، وأضف السعر أو اذكر أنه يصل برسالة خاصة، وأضف هاشتاغات المدن بالكتابتين."
+    "text": "اكتب الوصف بالسورانية والعربية والإنجليزية، وأضف السعر أو اذكر أنه يصل برسالة خاصة، وأضف هاشتاغات المدن بالكتابتين الكردية واللاتينية حتى يجدك المشترون عندما يبحثون عن مدينتهم."
    },
    {
     "name": "ردّ على التعليق",
-    "text": "أجب عن «نرخی چەندە؟» علناً في سطر واحد، وأرسل السعر والتوصيل والمقاسات في رسالة خاصة."
+    "text": "أجب عن «نرخی چەندە؟» علناً في سطر واحد حتى يرى بقية القراء أن السؤال قد أُجيب عنه، وأرسل السعر والتوصيل والمقاسات في رسالة خاصة."
    },
    {
     "name": "أكّد في الرسالة الخاصة",
-    "text": "تحقق من المنتج والمقاس أو اللون والتوصيل إلى مدينة المشتري."
+    "text": "تحقق مع المشتري من المنتج والمقاس أو اللون والتوصيل إلى مدينته قبل أن تطلب منه أي تفاصيل أخرى."
    },
    {
     "name": "اجمع تفاصيل الطلب",
-    "text": "اطلب الاسم والهاتف والمدينة والعنوان، ثم أعدها على المشتري."
+    "text": "اطلب الاسم والهاتف والمدينة والعنوان، ثم أعد هذه التفاصيل على المشتري ليتأكد من صحتها."
    },
    {
     "name": "سلّم الطلب للدفع عند الاستلام",
-    "text": "أعطِ مندوب التوصيل التفاصيل والمبلغ المطلوب تحصيله."
+    "text": "أعطِ مندوب التوصيل التفاصيل والمبلغ المطلوب تحصيله، واختر المندوب قبل أن تعد المشتري بموعد."
    }
   ],
   "faq": [
@@ -338,6 +505,22 @@
    {
     "q": "هل يرد Gituas تلقائياً على واتساب؟",
     "a": "نعم، على رقم واتساب للأعمال مربوط، وضمن قاعدة الـ٢٤ ساعة في واتساب. ويبقى واتساب كذلك رابط طلب يحمل رقمك ورسالة طلب جاهزة. تعمل الردود التلقائية على صفحات فيسبوك وفي إنستغرام وواتساب."
+   },
+   {
+    "q": "ما الهاشتاغات التي يقترحها Gituas لأربيل والسليمانية؟",
+    "a": "لأربيل #هەولێر مع #hawler، وللسليمانية #سلێمانی مع #slemani: دائماً هاشتاغ بالحروف الكردية وآخر بالحروف اللاتينية، يُختاران من المدن التي يأتي منها مشترونك. وتُرتَّب أفضل منشوراتك حسب التعليقات والإعجابات والطلبات التي جاءت منها، وتظهر هاشتاغاتها في قائمة الاقتراحات نفسها."
+   },
+   {
+    "q": "هل يستطيع Gituas فهم الرسائل الصوتية الكردية من المشترين؟",
+    "a": "نعم، في الخطط المدفوعة. يحوّل الرسالة الصوتية الكردية التي يرسلها المشتري على إنستغرام أو ماسنجر إلى نص بالتعرف على الكلام، ويرد عليها كأنها رسالة مكتوبة. وقد يخطئ في السماع، وتُعلَّم الرسائل الصوتية غير الواضحة لك."
+   },
+   {
+    "q": "كيف أدفع لـ Gituas في العراق؟",
+    "a": "الأسعار بالدولار ويتولى Wayl الدفع: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. وتدوم كل خطة مدفوعة ٣٠ يوماً. الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}."
+   },
+   {
+    "q": "هل Gituas بوت؟",
+    "a": "هو يؤدي العمل الذي يبحث عنه الناس في بوت إنستغرام أو الرد التلقائي: يرد على التعليقات والرسائل الخاصة بالكردية والعربية ويجمع الطلبات. وهو ليس بوت كلمات مفتاحية: الردود تأتي من بيانات منتجاتك وتعليماتك، ويُفحص كل رقم، وتُحال الحالات الصعبة إليك."
    }
   ],
   "related": [

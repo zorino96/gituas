@@ -25,10 +25,13 @@ describe("proxy: the language gate", () => {
     expect(r.headers.get("cache-control")).toBe("no-store");
   });
 
-  it("leaves the public front page open with no saved language (it has its own language links; reviewers open it)", () => {
+  it("sends a signed-out visitor of the front page to the website in the browser's language, never cached", () => {
     const r = proxy(req("https://gituas.com/"));
-    expect(r.headers.get("location")).toBeNull();
-    expect(r.headers.get("x-middleware-rewrite")).toContain("/welcome");
+    expect(r.status).toBe(302);
+    expect(r.headers.get("location")).toBe("https://gituas.com/en");
+    expect(r.headers.get("vary")).toBe("Accept-Language, Cookie");
+    expect(r.headers.get("cache-control")).toBe("private, no-store");
+    expect(r.headers.get("x-middleware-rewrite")).toBeNull();
   });
 
   it("keeps the whole path and query of an app page", () => {
@@ -45,18 +48,50 @@ describe("proxy: the language gate", () => {
     expect(proxy(req("https://gituas.com/app")).cookies.get("gm_lang")).toBeUndefined();
   });
 
-  it.each(["ckb", "ar", "en"])("with the saved language %s, the front page opens as before (rewritten to the welcome page)", (lang) => {
-    const r = proxy(req("https://gituas.com/", { cookie: `gm_lang=${lang}` }));
-    expect(r.headers.get("location")).toBeNull();
-    expect(r.headers.get("x-middleware-rewrite")).toContain("/welcome");
+  it.each([["ckb", "ku"], ["ar", "ar"], ["en", "en"]])("with the saved language %s, the front page goes to /%s", (lang, site) => {
+    const r = proxy(req("https://gituas.com/", { cookie: `gm_lang=${lang}`, headers: { "accept-language": "de-DE" } }));
+    expect(r.status).toBe(302);
+    expect(r.headers.get("location")).toBe(`https://gituas.com/${site}`);
   });
 
-  it("lets a crawler read the front page with no redirect", () => {
+  it("follows Accept-Language when nothing was chosen: Arabic, Sorani, English, and English for what we do not have", () => {
+    const to = (al: string) => proxy(req("https://gituas.com/", { headers: { "accept-language": al } })).headers.get("location");
+    expect(to("ar-IQ,ar;q=0.9")).toBe("https://gituas.com/ar");
+    expect(to("ckb")).toBe("https://gituas.com/ku");
+    expect(to("ku-Arab-IQ,ku;q=0.9")).toBe("https://gituas.com/ku");
+    expect(to("de-DE")).toBe("https://gituas.com/en");
+    expect(to("tr-TR,tr;q=0.9")).toBe("https://gituas.com/en");
+  });
+
+  it("sends crawlers to English, whatever their user agent", () => {
     for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "facebookexternalhit/1.1", null]) {
       const r = proxy(req("https://gituas.com/", { ua }));
-      expect(r.headers.get("location"), String(ua)).toBeNull();
-      expect(r.headers.get("x-middleware-rewrite")).toContain("/welcome");
+      expect(r.status, String(ua)).toBe(302);
+      expect(r.headers.get("location"), String(ua)).toBe("https://gituas.com/en");
     }
+  });
+
+  it("keeps the query string on the way", () => {
+    expect(proxy(req("https://gituas.com/?utm_source=x")).headers.get("location")).toBe("https://gituas.com/en?utm_source=x");
+  });
+
+  it("keeps the rewrite to the welcome page for a signed-in person (it sends them on to /app)", () => {
+    for (const cookie of ["authjs.session-token=abc", "__Secure-authjs.session-token=abc", "__Secure-authjs.session-token.0=abc; __Secure-authjs.session-token.1=def"]) {
+      const r = proxy(req("https://gituas.com/", { cookie }));
+      expect(r.headers.get("location"), cookie).toBeNull();
+      expect(r.headers.get("x-middleware-rewrite"), cookie).toContain("/welcome");
+    }
+  });
+
+  it("answers a direct request for /welcome with a permanent redirect to the root", () => {
+    const r = proxy(req("https://gituas.com/welcome"));
+    expect(r.status).toBe(308);
+    expect(r.headers.get("location")).toBe("https://gituas.com/");
+  });
+
+  it("does not redirect a POST to the root", () => {
+    const r = proxy(req("https://gituas.com/", { method: "POST" }));
+    expect(r.headers.get("location")).toBeNull();
   });
 
   it.each(["/en", "/ku/pricing", "/ar/privacy", "/privacy", "/terms", "/data-deletion", "/robots.txt", "/sitemap.xml", "/llms.txt", "/mcp", "/mcp-oauth/authorize?x=1", "/mcp-link/connect?t=1", "/.well-known/oauth-protected-resource", "/api/cron/billing", "/m/a.jpg", "/w/shop"])(
@@ -85,5 +120,25 @@ describe("proxy: the language gate", () => {
     const r = proxy(req("https://gituas.com/app?ui_lang=ar"));
     expect(r.headers.get("location")).toBe("https://gituas.com/app");
     expect(r.cookies.get("gm_lang")?.value).toBe("ar");
+  });
+});
+
+describe("proxy: copies of the public site on other hosts are noindex", () => {
+  it.each(["/en", "/ku/pricing", "/ar/guides/kurdish-ai-video-ads", "/welcome", "/privacy", "/terms", "/data-deletion"])("marks %s on gituas.vercel.app", (path) => {
+    const r = proxy(req(`https://gituas.vercel.app${path}`));
+    expect(r.headers.get("x-robots-tag")).toBe("noindex");
+    expect(r.headers.get("location")).toBeNull();
+  });
+
+  it("leaves the OAuth, bridge and app paths of those hosts alone", () => {
+    for (const path of ["/api/oauth/tiktok/callback", "/connect/meta", "/mcp", "/app", "/login"]) {
+      expect(proxy(req(`https://gituas.vercel.app${path}`, { accept: "*/*" })).headers.get("x-robots-tag"), path).toBeNull();
+    }
+  });
+
+  it("never marks gituas.com or hawalnoos.com", () => {
+    for (const url of ["https://gituas.com/en", "https://gituas.com/privacy", "https://hawalnoos.com/privacy", "https://hawalnoos.com/welcome"]) {
+      expect(proxy(req(url)).headers.get("x-robots-tag"), url).toBeNull();
+    }
   });
 });

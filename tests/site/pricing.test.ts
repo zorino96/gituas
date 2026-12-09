@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({ db: {} }));
+// llms.txt lists the MCP tools, so the MCP tool modules load: stub what they reach for.
+vi.mock("@/app/app/data", () => ({}));
+vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
@@ -101,7 +104,7 @@ describe("copy has no typed price", () => {
     const section = full.slice(full.indexOf("## Gituas pricing"), full.indexOf("## About"));
     expect(section).not.toMatch(/Merchant/);
     expect(short).not.toMatch(/Merchant/);
-    const offers = (softwareApplication("en", landingFor("en"), f) as { offers: { price: string; priceCurrency: string }[] }).offers;
+    const offers = (softwareApplication("en", landingFor("en"), f) as { offers: { offers: { price: string; priceCurrency: string }[] } }).offers.offers;
     expect(offers.map((o) => o.price)).toEqual([...f.plans.map((p) => String(p.price)), String(MCP_USD.UNLIMITED)]);
     expect(new Set(offers.map((o) => o.priceCurrency))).toEqual(new Set(["USD"]));
     for (const lang of SITE_LANGS) {

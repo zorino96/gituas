@@ -5,7 +5,7 @@ import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
 import { isSiteLang, siteUrl, SITE_LANGS, sitePath } from "@/lib/site/langs";
 import { pricingFacts } from "@/lib/site/pricing";
-import { breadcrumbs, faqPage, graph, organization, pageMetadata, softwareApplication } from "@/lib/site/seo";
+import { breadcrumbs, faqPage, pageGraph, pageMetadata, planProducts, softwareApplication, webPage } from "@/lib/site/seo";
 import { PricingView } from "../../_components/views";
 
 export const revalidate = 3600;
@@ -24,18 +24,20 @@ export default async function PricingPage({ params }: { params: Promise<{ lang: 
   if (!isSiteLang(lang)) notFound();
   const c = CHROME[lang];
   const facts = pricingFacts();
+  const url = siteUrl(lang, "/pricing");
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: graph(
-            organization(),
+          __html: pageGraph(
             softwareApplication(lang, landingFor(lang), facts),
-            faqPage(c.pricing.faq(facts)),
+            ...planProducts(lang, facts),
+            webPage({ lang, path: "/pricing", name: c.pricing.metaTitle, description: c.pricing.metaDescription(facts), mainEntityId: `${url}#faq` }),
+            faqPage(c.pricing.faq(facts), `${url}#faq`),
             breadcrumbs([
               { name: c.home, url: siteUrl(lang) },
-              { name: c.nav.pricing, url: siteUrl(lang, "/pricing") },
+              { name: c.nav.pricing, url },
             ]),
           ),
         }}

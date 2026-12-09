@@ -4,6 +4,7 @@ import { authenticate } from "@/lib/mcp/auth";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { takeCall } from "@/lib/mcp/rate";
+import { mcpInfoUrl } from "@/lib/mcp/public-info";
 import { handleMcp } from "@/lib/mcp/server";
 
 export const runtime = "nodejs";
@@ -28,9 +29,14 @@ export async function POST(req: Request): Promise<Response> {
   return handleMcp(req, auth);
 }
 
-// Stateless server: there is no event stream to open and no session to close.
-export async function GET(): Promise<Response> {
+// Stateless server: there is no event stream to open and no session to close. A person who opens the address in a
+// browser (it asks for text/html and not for an event stream) is sent to the page that explains it.
+export async function GET(req: Request): Promise<Response> {
   if (!mcpEnabled()) return off();
+  const accept = req.headers.get("accept")?.toLowerCase() ?? "";
+  if (accept.includes("text/html") && !accept.includes("text/event-stream")) {
+    return new NextResponse(null, { status: 302, headers: { ...NO_STORE, location: mcpInfoUrl() } });
+  }
   return new NextResponse(null, { status: 405, headers: { ...NO_STORE, allow: "POST" } });
 }
 

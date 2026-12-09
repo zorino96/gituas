@@ -29,7 +29,7 @@ export default async function ChooseLanguagePage({ searchParams }: { searchParam
   const sp = await searchParams;
   const next = afterChoice(Array.isArray(sp.next) ? sp.next[0] : sp.next);
   const h = await headers();
-  const hint = detectLang({ acceptLanguage: h.get("accept-language"), country: h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry") });
+  const hint = detectLang({ acceptLanguage: h.get("accept-language"), country: h.get("cf-ipcountry"), publicSite: true });
   return (
     <div className={`gm ${gmFontVars}`} dir="ltr" lang="en">
       <main className="gm-auth">

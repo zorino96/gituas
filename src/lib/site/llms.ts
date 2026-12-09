@@ -3,8 +3,11 @@
 
 import { CHROME } from "./chrome";
 import { CONTENT_UPDATED, guidesFor, landingFor } from "./content";
-import { SITE_LANG_NAMES, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLang } from "./langs";
-import { numberIn, pricingFacts } from "./pricing";
+import { SITE_LANG_NAMES, SITE_ORIGIN, siteUrl, type McpPlatform, type SiteLang, type SitePath } from "./langs";
+import { SITE_PAGES } from "./pages";
+import { mcpRows, numberIn, planRows, pricingFacts } from "./pricing";
+import { publicTools, type PublicTool } from "@/lib/mcp/catalog";
+import { MCP_SCOPES } from "@/lib/mcp/tokens";
 
 const usd = (n: number) => `${n} US dollars`;
 
@@ -28,7 +31,113 @@ function planLines(): string[] {
   return [...plans, ``, `MCP plans:`, ...mcp, ``, `Top-ups (used after the monthly credit; AI used from them is charged at cost plus ${f.marginPct} percent):`, ...top];
 }
 
-const date = () => new Date(`${CONTENT_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** The newest real edit date across the registered pages and the guides (ISO). */
+export function lastReviewed(): string {
+  const dates = [...SITE_PAGES.map((p) => p.updated), ...guidesFor("en").map((g) => g.updated ?? CONTENT_UPDATED)];
+  return dates.reduce((a, b) => (b > a ? b : a));
+}
+const date = () => new Date(`${lastReviewed()}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** The English name and one-line description of a registered page, for the "Main pages" list. */
+function pageLine(path: SitePath): { title: string; description: string } {
+  const c = CHROME.en;
+  switch (path) {
+    case "":
+      return { title: "Home", description: landingFor("en").metaDescription };
+    case "/pricing":
+      return { title: "Pricing", description: c.pricing.metaDescription(pricingFacts()) };
+    case "/about":
+      return { title: "About and contact", description: c.about.metaDescription };
+    case "/connect-ai":
+      return { title: "Connect your AI app", description: c.connectAi.metaDescription };
+    case "/guides":
+      return { title: "Guides", description: c.guides.intro };
+    default: {
+      const own = SITE_PAGES.find((p) => p.path === path)?.llms;
+      if (own) return own;
+      const last = path.split("/").filter(Boolean).pop() ?? "";
+      return { title: last.replace(/[-_]/g, " ").replace(/^./, (x) => x.toUpperCase()), description: `Page of the Gituas website: ${siteUrl("en", path)}` };
+    }
+  }
+}
+
+const PLATFORM_HEADS: Record<McpPlatform | "general", string> = {
+  general: "Across platforms and the workspace",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  whatsapp: "WhatsApp",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+};
+
+/** The first sentence of a tool's description, cut at a sentence end and kept short. */
+function firstSentence(text: string): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  const m = flat.match(/^.{20,220}?[.!?](?=\s|$)/);
+  return (m ? m[0] : flat.slice(0, 200)).trim();
+}
+
+/** The "## MCP server" section: address, sign-in, scopes, MCP plan and the tools by platform (all read from the server's own lists). */
+function mcpSection(full: boolean): string[] {
+  const free = mcpRows().find((m) => m.plan === "FREE")!;
+  const unl = mcpRows().find((m) => m.plan === "UNLIMITED")!;
+  const included = planRows().filter((r) => r.mcpUnlimited).map((r) => CHROME.en.pricing.plans[r.plan].name);
+  const tools = publicTools();
+  const byPlatform = (Object.keys(PLATFORM_HEADS) as (McpPlatform | "general")[]).map((p) => ({ p, list: tools.filter((t) => t.platform === p) })).filter((g) => g.list.length);
+  const line = (t: PublicTool) => (full ? `- \`${t.name}\`: ${t.title}${t.readOnly ? " (read only)" : ""}. ${firstSentence(t.description)}` : `- \`${t.name}\`: ${t.title}${t.readOnly ? " (read only)" : ""}`);
+  const hasMcpPage = SITE_PAGES.some((p) => p.path === "/mcp");
+  return [
+    `## MCP server`,
+    ``,
+    `Gituas has an MCP server, so an AI app such as Claude or ChatGPT can work with the accounts a person has connected to Gituas.`,
+    `- Address: ${SITE_ORIGIN}/mcp (streamable HTTP, sign in with OAuth 2.1)`,
+    `- Permissions (scopes) a person can grant: ${MCP_SCOPES.join(", ")}`,
+    `- MCP Free: ${free.writesPerMonth} posts, ${free.repliesPerMonth} comment replies and ${free.messagesPerMonth} messages a month, with reading free up to a fair-use limit. MCP Unlimited: ${usd(unl.price)} per month with no monthly cap${included.length ? `, included in ${included.join(" and ")}` : ""}.`,
+    `- Set-up guide: ${siteUrl("en", "/connect-ai")}${hasMcpPage ? `\n- MCP overview: ${siteUrl("en", "/mcp")}` : ""}`,
+    ``,
+    `${tools.length} tools, by platform:`,
+    ``,
+    ...byPlatform.flatMap((g) => [`### ${PLATFORM_HEADS[g.p]}`, ...g.list.map(line), ``]),
+  ];
+}
+
+function connectAiSection(): string[] {
+  const c = CHROME.en.connectAi;
+  return [
+    `---`,
+    ``,
+    `## ${c.title}`,
+    ``,
+    `Source: ${siteUrl("en", "/connect-ai")}`,
+    ``,
+    c.intro,
+    ``,
+    `### ${c.urlTitle}`,
+    ``,
+    `${SITE_ORIGIN}/mcp`,
+    ``,
+    c.urlNote,
+    ``,
+    `### ${c.clientsTitle}`,
+    ``,
+    ...c.clients.map((x) => `- **${x.name}** ${x.how}`),
+    ``,
+    `### ${c.permsTitle}`,
+    ``,
+    ...c.perms.map((x) => `- ${x}`),
+    ``,
+    `### ${c.rulesTitle}`,
+    ``,
+    ...c.rules.map((x) => `- ${x}`),
+    ``,
+    `### ${c.cannotTitle}`,
+    ``,
+    ...c.cannot.map((x) => `- ${x}`),
+    ``,
+    c.privacy,
+    ``,
+  ];
+}
 
 function guideLinks(lang: SiteLang): string[] {
   return guidesFor(lang).map((g) => `- [${g.title}](${siteUrl(lang, `/guides/${g.slug}`)}): ${g.metaDescription}`);
@@ -42,14 +151,13 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas (Kurdish: گیتواس) is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars and paid through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
+    `Gituas (Kurdish: گیتواس) works with Facebook, Instagram, TikTok, YouTube and WhatsApp. It is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars and paid through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
-    `- [Home](${siteUrl("en")}): ${l.metaDescription}`,
-    `- [Pricing](${siteUrl("en", "/pricing")}): ${c.pricing.metaDescription(pricingFacts())}`,
-    `- [About and contact](${siteUrl("en", "/about")}): ${c.about.metaDescription}`,
-    `- [Connect your AI app](${siteUrl("en", "/connect-ai")}): ${c.connectAi.metaDescription}`,
-    `- [Guides](${siteUrl("en", "/guides")}): ${c.guides.intro}`,
+    ...SITE_PAGES.map((p) => {
+      const x = pageLine(p.path);
+      return `- [${x.title}](${siteUrl("en", p.path)}): ${x.description}`;
+    }),
     ``,
     `## Guides (English)`,
     ...guideLinks("en"),
@@ -57,6 +165,7 @@ export function llmsTxt(): string {
     `## Plans (per workspace per month; each paid plan includes a monthly AI credit)`,
     ...planLines(),
     ``,
+    ...mcpSection(false),
     ...(["ku", "ar"] as const).flatMap((x) => [
       `## ${SITE_LANG_NAMES[x]} (${x === "ku" ? "Sorani Kurdish" : "Arabic"})`,
       `- [${CHROME[x].home}](${siteUrl(x)})`,
@@ -91,6 +200,9 @@ export function llmsFullTxt(): string {
   out.push(`### Questions`, ``, ...c.pricing.faq(pricingFacts()).flatMap((f) => [`**${f.q}**`, f.a, ``]));
 
   out.push(`---`, ``, `## ${c.about.title}`, ``, `Source: ${siteUrl("en", "/about")}`, ``, ...c.about.paragraphs.flatMap((p) => [p, ``]), c.about.contact, ``);
+
+  out.push(`---`, ``, ...mcpSection(true));
+  out.push(...connectAiSection());
 
   for (const g of guidesFor("en")) {
     out.push(`---`, ``, `## ${g.title}`, ``, `Source: ${siteUrl("en", `/guides/${g.slug}`)}`, ``, g.answer, ``);

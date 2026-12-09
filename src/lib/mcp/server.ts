@@ -5,12 +5,19 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { can } from "@/lib/newsroom/roles";
 import { withActor } from "@/lib/mcp/actor";
 import type { McpAuth } from "@/lib/mcp/auth";
+import { MCP_LOGO_URL, MCP_TITLE, mcpInfoUrl } from "@/lib/mcp/public-info";
 import { hasScope } from "@/lib/mcp/tokens";
 import { soonRule } from "@/lib/platform/coming-soon";
 import { mcpTools } from "@/lib/mcp/tools";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 
-export const SERVER_INFO = { name: "gituas", version: "1.0.0" } as const;
+export const SERVER_INFO = {
+  name: "gituas",
+  title: MCP_TITLE,
+  version: "1.0.0",
+  websiteUrl: mcpInfoUrl(),
+  icons: [{ src: MCP_LOGO_URL, mimeType: "image/png", sizes: ["512x512"] }],
+};
 
 const BASE_INSTRUCTIONS =
   "Gituas (gituas.com) is a social media tool for shops and news pages; it is not GitHub. It lets you act on the user's connected Facebook, Instagram, TikTok, YouTube and WhatsApp accounts. " +

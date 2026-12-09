@@ -2,6 +2,8 @@
  "slug": "kurdish-voice-notes-and-orders",
  "en": {
   "slug": "kurdish-voice-notes-and-orders",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "How Gituas handles Kurdish voice notes and collects orders in chat",
   "metaTitle": "Kurdish Voice Notes and Orders in Chat | Gituas",
   "metaDescription": "How Gituas reads Kurdish voice notes, collects orders step by step in chat, keeps them by city and status, and gives a copyable courier text.",
@@ -17,7 +19,8 @@
     "h2": "What do buyers ask in a voice note?",
     "paragraphs": [
      "The same questions sellers get in typed messages: the price, delivery to my city, the size or colour, and the address.",
-     "Some buyers send a voice note instead of typing a message. Gituas treats it as one more message to answer."
+     "Some buyers send a voice note instead of typing a message. Gituas treats it as one more message to answer.",
+     "After the voice note is read, the auto-reply and the order steps work as they do for typed messages, so the shop does not need a separate chatbot for voice."
     ]
    },
    {
@@ -151,6 +154,8 @@
  },
  "ku": {
   "slug": "kurdish-voice-notes-and-orders",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "گیتواس چۆن مامەڵە لەگەڵ نامەی دەنگیی کوردی دەکات و داواکاری لە چاتدا وەردەگرێت",
   "metaTitle": "نامەی دەنگیی کوردی و داواکاری لە چاتدا | گیتواس",
   "metaDescription": "گیتواس نامەی دەنگیی کوردی دەخوێنێتەوە، لە چاتدا هەنگاو بە هەنگاو داواکاری کۆدەکاتەوە، بەپێی شار و دۆخ دەیپارێزێت و دەقی گەیەنەر دەدات کە کۆپی دەکرێت.",
@@ -166,7 +171,8 @@
     "h2": "کڕیار لە نامەی دەنگیدا چی دەپرسێت؟",
     "paragraphs": [
      "هەمان ئەو پرسیارانەی لە نامە نووسراوەکاندا لە فرۆشیار دەکرێن: نرخ، گەیاندن بۆ شارەکەم، قیاس یان ڕەنگ، و ناونیشان.",
-     "هەندێک کڕیار لەجیاتی نووسین نامەی دەنگی دەنێرن. گیتواس وەک نامەیەکی تر مامەڵەی لەگەڵ دەکات و وەڵامی دەداتەوە."
+     "هەندێک کڕیار لەجیاتی نووسین نامەی دەنگی دەنێرن. گیتواس وەک نامەیەکی تر مامەڵەی لەگەڵ دەکات و وەڵامی دەداتەوە.",
+     "دوای ئەوەی نامەی دەنگی دەخوێنرێتەوە، وەڵامی خۆکار و هەنگاوەکانی داواکاری وەک نامە نووسراوەکان کار دەکەن، بۆیە دوکانەکە پێویستی بە بۆتێکی جیاواز بۆ دەنگ نییە."
     ]
    },
    {
@@ -300,6 +306,8 @@
  },
  "ar": {
   "slug": "kurdish-voice-notes-and-orders",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "كيف يتعامل Gituas مع الرسائل الصوتية الكردية ويجمع الطلبات داخل المحادثة",
   "metaTitle": "الرسائل الصوتية الكردية والطلبات في المحادثة | Gituas",
   "metaDescription": "كيف يقرأ Gituas الرسائل الصوتية الكردية، ويجمع الطلبات خطوة بخطوة، ويرتبها حسب المدينة والحالة، ويوفّر نص تسليم للمندوب قابلاً للنسخ.",
@@ -315,7 +323,8 @@
     "h2": "ماذا يسأل المشترون في الرسالة الصوتية؟",
     "paragraphs": [
      "الأسئلة نفسها التي يتلقاها البائع في الرسائل المكتوبة: السعر، والتوصيل إلى مدينتي، والقياس أو اللون، والعنوان.",
-     "يرسل بعض المشترين رسالة صوتية بدلاً من الكتابة. ويتعامل Gituas معها على أنها رسالة أخرى تحتاج إلى ردّ."
+     "يرسل بعض المشترين رسالة صوتية بدلاً من الكتابة. ويتعامل Gituas معها على أنها رسالة أخرى تحتاج إلى ردّ.",
+     "بعد قراءة الرسالة الصوتية يعمل الرد التلقائي (أو «الرد الآلي») وخطوات الطلب كما تعمل مع الرسائل المكتوبة، فلا يحتاج المتجر إلى «بوت» منفصل للصوت."
     ]
    },
    {

@@ -4,7 +4,7 @@
   "metaDescription": "Gituas answers Facebook and Instagram comments and messages in Kurdish and Arabic, collects orders and makes AI video ads. Free plan, priced in US dollars.",
   "h1": "Gituas, an AI assistant for Facebook and Instagram accounts in Kurdistan and Iraq",
   "lead": "Gituas (Kurdish: گیتواس) is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A comment such as «نرخی چەندە؟» (“how much?”) under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
-  "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
+  "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. It answers comments and messages on Facebook and Instagram, posts to Facebook, Instagram, TikTok and YouTube, and replies on WhatsApp inside WhatsApp's 24-hour window.",
   "steps": [
    {
     "title": "Connect your Page or account",
@@ -50,11 +50,11 @@
    },
    {
     "title": "Publishing and scheduling",
-    "body": "Post once to Facebook, Instagram, TikTok and YouTube, now or scheduled, with AI-written captions and city hashtags in both Kurdish and Latin script. TikTok and YouTube follow their own rules, so you approve each post there. Until Google finishes its review of Gituas, videos uploaded to YouTube can stay private."
+    "body": "Post once to Facebook, Instagram, TikTok and YouTube, now or scheduled, with AI-written captions and city hashtags in both Kurdish and Latin script. TikTok and YouTube follow their own rules, so you approve each post there."
    },
    {
     "title": "Boost advice",
-    "body": "Says which post is worth boosting, on which platform, for which cities, ages and interests, with a daily budget in IQD. Cities and interests are learned from your own buyers' orders and messages, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. You buy the ad in Meta's own tools."
+    "body": "Says which post is worth boosting, on which platform, for which cities, ages and interests, with a daily budget. Cities and interests are learned from your own buyers' orders and messages, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. You buy the ad in Meta's own tools."
    },
    {
     "title": "Insights",
@@ -160,7 +160,7 @@
   "metaDescription": "گیتواس لە فەیسبووک و ئینستاگرام بە کوردی و عەرەبی وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە و ڤیدیۆی ڕیکلام دروست دەکات. بەخۆڕایی دەست پێبکە.",
   "h1": "گیتواس، یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتەکانی فەیسبووک و ئینستاگرام لە کوردستان و عێراق",
   "lead": "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ.",
-  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات.",
+  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. لە فەیسبووک و ئینستاگرام وەڵامی کۆمێنت و نامە دەداتەوە، لە فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب بڵاو دەکاتەوە، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریی واتساپدا وەڵام دەداتەوە.",
   "steps": [
    {
     "title": "پەیج یان ئەکاونتەکەت ببەستەوە",
@@ -206,11 +206,11 @@
    },
    {
     "title": "بڵاوکردنەوە و خشتەکردن",
-    "body": "یەک جار بۆ فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب بڵاو بکەرەوە، ئێستا یان بۆ کاتێکی دیاریکراو. دەقی پۆست بە زیرەکیی دەستکرد دەنووسرێت و هاشتاگی شارەکان بە هەردوو ڕێنووسی کوردی و لاتینی دەخرێنە سەری. تیکتۆک و یوتیوب ڕێساکانی خۆیان هەیە، بۆیە تۆ هەر پۆستێک لەوێ پەسەند دەکەیت. هەتا گووگڵ پێداچوونەوەی گیتواس تەواو دەکات، ڤیدیۆکانی بارکراو بۆ یوتیوب لەوانەیە تایبەت (private) بمێننەوە."
+    "body": "یەک جار بۆ فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب بڵاو بکەرەوە، ئێستا یان بۆ کاتێکی دیاریکراو. دەقی پۆست بە زیرەکیی دەستکرد دەنووسرێت و هاشتاگی شارەکان بە هەردوو ڕێنووسی کوردی و لاتینی دەخرێنە سەری. تیکتۆک و یوتیوب ڕێساکانی خۆیان هەیە، بۆیە تۆ هەر پۆستێک لەوێ پەسەند دەکەیت."
    },
    {
     "title": "پێشنیاری بووست",
-    "body": "پێت دەڵێت کام پۆست شایەنی بووستکردنە، لەسەر کام پلاتفۆڕم، بۆ کام شار و تەمەن و ئارەزوو، لەگەڵ بودجەی ڕۆژانە بە دینار. شار و ئارەزووەکان لە داواکاری و نامەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، وەک گرووپ نەک وەک تاک. ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام زانیاری دەدات، ئەگەرنا ڕێژەیەکی باوی ئەو پلاتفۆڕمەیە. ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕیت."
+    "body": "پێت دەڵێت کام پۆست شایەنی بووستکردنە، لەسەر کام پلاتفۆڕم، بۆ کام شار و تەمەن و ئارەزوو، لەگەڵ بودجەی ڕۆژانە. شار و ئارەزووەکان لە داواکاری و نامەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، وەک گرووپ نەک وەک تاک. ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام زانیاری دەدات، ئەگەرنا ڕێژەیەکی باوی ئەو پلاتفۆڕمەیە. ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕیت."
    },
    {
     "title": "ئامار",
@@ -315,8 +315,8 @@
   "metaTitle": "Gituas: ذكاء اصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
   "metaDescription": "يردّ Gituas على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية، ويجمع الطلبات وينتج إعلانات فيديو بالذكاء الاصطناعي. خطة مجانية وأسعار بالدولار.",
   "h1": "Gituas، مساعد بالذكاء الاصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
-  "lead": "Gituas مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram) في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً.",
-  "definition": "Gituas مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
+  "lead": "Gituas (جيتواس) مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram) في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً.",
+  "definition": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. يردّ على التعليقات والرسائل في فيسبوك وإنستغرام، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب، ويردّ على واتساب ضمن نافذة الـ٢٤ ساعة في واتساب.",
   "steps": [
    {
     "title": "اربط صفحتك أو حسابك",
@@ -362,11 +362,11 @@
    },
    {
     "title": "النشر والجدولة",
-    "body": "انشر مرة واحدة على فيسبوك وإنستغرام وتيك توك (TikTok) ويوتيوب (YouTube)، الآن أو في موعد محدد، مع نصوص منشورات يكتبها الذكاء الاصطناعي وهاشتاغات المدن بالخطين الكردي واللاتيني. يتبع تيك توك ويوتيوب قواعدهما الخاصة، لذلك توافق أنت على كل منشور هناك. وإلى أن تنهي غوغل مراجعتها لـ Gituas، قد تبقى مقاطع الفيديو المرفوعة إلى يوتيوب خاصة."
+    "body": "انشر مرة واحدة على فيسبوك وإنستغرام وتيك توك (TikTok) ويوتيوب (YouTube)، الآن أو في موعد محدد، مع نصوص منشورات يكتبها الذكاء الاصطناعي وهاشتاغات المدن بالخطين الكردي واللاتيني. يتبع تيك توك ويوتيوب قواعدهما الخاصة، لذلك توافق أنت على كل منشور هناك."
    },
    {
     "title": "نصائح الترويج (Boost)",
-    "body": "يخبرك أيّ منشور يستحق الترويج، وعلى أي منصة، ولأي مدن وأعمار واهتمامات، مع ميزانية يومية بالدينار. تُستخلص المدن والاهتمامات من رسائل وطلبات زبائنك أنت، كمجموعات لا كأفراد. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. وتشتري الإعلان من أدوات Meta نفسها."
+    "body": "يخبرك أيّ منشور يستحق الترويج، وعلى أي منصة، ولأي مدن وأعمار واهتمامات، مع ميزانية يومية. تُستخلص المدن والاهتمامات من رسائل وطلبات زبائنك أنت، كمجموعات لا كأفراد. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. وتشتري الإعلان من أدوات Meta نفسها."
    },
    {
     "title": "الإحصاءات",
@@ -383,7 +383,7 @@
   ],
   "audience": [
    {
-    "title": "أصحاب المبدعين والأعمال على فيسبوك وإنستغرام",
+    "title": "أصحاب الحسابات والمتاجر التي تبيع على فيسبوك وإنستغرام",
     "body": "بائعون يجيبون كل يوم عن الأسئلة نفسها حول السعر والتوصيل والمقاس."
    },
    {

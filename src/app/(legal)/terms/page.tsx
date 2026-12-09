@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
+import { legalEnglishMetadata, legalGraph } from "@/lib/site/legal-i18n";
 import { studioEnabled } from "@/lib/studio/ready";
 import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink, Translations } from "../prose";
 
-export const metadata: Metadata = {
-  title: "Terms of Service · Gituas",
-  description: "The terms that govern your use of Gituas.",
-};
+export const metadata: Metadata = legalEnglishMetadata("terms");
 
 export default function TermsPage() {
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "terms") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Terms of Service</h1>
       <Translations page="terms" />
       <Updated date="December 7, 2026" />

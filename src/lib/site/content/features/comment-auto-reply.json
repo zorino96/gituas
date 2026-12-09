@@ -1,0 +1,185 @@
+{
+ "slug": "comment-auto-reply",
+ "published": "2026-12-09",
+ "updated": "2026-12-09",
+ "en": {
+  "slug": "comment-auto-reply",
+  "metaTitle": "Auto-reply to Facebook and Instagram comments in Kurdish",
+  "metaDescription": "Gituas answers a 'how much?' comment on Facebook and Instagram in Kurdish or Arabic with a public reply and a private price message. Free plan included.",
+  "h1": "Automatic replies to Facebook and Instagram comments",
+  "answer": "Gituas replies to Facebook and Instagram comments automatically, in Kurdish (Sorani) or Arabic. A comment such as «نرخی چەندە؟» (“how much?”) gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, day and night. The reply uses the product you linked to the post, and every number in it is checked against your product data and instructions.",
+  "details": [
+   {
+    "h2": "What happens when someone comments",
+    "paragraphs": [
+     "The comment is read, a short public reply goes under it so that everyone reading can see the page answers, and the price and details are sent privately in a direct message. That message starts a chat in which Gituas can go on in Kurdish or Arabic and collect the order step by step: name, phone, city, address, product and size.",
+     "It works on Facebook Pages and on Instagram professional accounts. Meta allows one private reply per comment, sent within 7 days, and Gituas follows that rule."
+    ]
+   },
+   {
+    "h2": "Where the numbers come from",
+    "paragraphs": [
+     "You link a product to the post it is advertised in. The product holds its name, photos, prices and sizes, and the reply takes its numbers from that product and from your written instructions. A reply with a number found in neither is dropped and handed to you.",
+     "This checks where a number comes from, not whether it is right. If the product data holds an old price, the reply repeats it, so keeping the data current stays your job."
+    ]
+   },
+   {
+    "h2": "What stays with you",
+    "paragraphs": [
+     "Complaints, haggling, abuse and comments Gituas cannot make out go to a needs-you list instead of getting a guess. Gituas also hides spam and repeated comments to keep the page clean."
+    ]
+   }
+  ],
+  "steps": [
+   "Connect the Facebook Page or Instagram account you sell from.",
+   "Add the product with its name, photos, prices and sizes, and write how Gituas should talk, including how to speak about price.",
+   "Link the product to the post that advertises it, preferably a recent one, because the Free plan covers the newest 3 posts.",
+   "Turn on automatic replies for the shop, then read the first replies yourself before leaving it alone."
+  ],
+  "wontDo": [
+   "It does not answer complaints, haggling or abuse. Those go to you on a needs-you list.",
+   "It does not send a free-form private message after Meta's 24-hour window, and it sends one private reply per comment.",
+   "It does not check that the price in your product data is right. A wrong price in the data would be repeated.",
+   "It does not replace your judgement. Someone has to read the needs-you list."
+  ],
+  "faq": [
+   {
+    "q": "Does it reply to comments in Kurdish?",
+    "a": "Yes. The public reply and the private message are written in Kurdish (Sorani) or Arabic, in the tone and words you set."
+   },
+   {
+    "q": "Does it work on Instagram as well as Facebook?",
+    "a": "Yes. It works on Facebook Pages and on Instagram professional accounts (business or creator) that you connect to Gituas."
+   },
+   {
+    "q": "Is it free?",
+    "a": "The Free plan covers automatic replies on the newest 3 posts and uses no AI credit. AI-written replies are paid from the AI credit, and Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first."
+   },
+   {
+    "q": "Can it give a wrong price?",
+    "a": "Yes, if your product data or instructions hold a wrong price, because the reply repeats it. Before a reply is sent, every number in it is checked against your data and instructions, and a reply with any other number is dropped and handed to you."
+   }
+  ],
+  "guide": "automatic-replies-facebook-instagram-comments"
+ },
+ "ku": {
+  "slug": "comment-auto-reply",
+  "metaTitle": "وەڵامی خۆکاری کۆمێنتی فەیسبووک و ئینستاگرام بە کوردی",
+  "metaDescription": "گیتواس وەڵامی کۆمێنتی «نرخی چەندە؟» لە فەیسبووک و ئینستاگرام دەداتەوە بە کوردی یان عەرەبی، بە وەڵامێکی گشتی و نامەیەکی تایبەتی نرخ. پلانی بەخۆڕایی هەیە.",
+  "h1": "وەڵامی خۆکاری کۆمێنتەکانی فەیسبووک و ئینستاگرام",
+  "answer": "گیتواس بە شێوەی خۆکار وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام دەداتەوە، بە کوردی (سۆرانی) یان عەرەبی. کۆمێنتێک وەک «نرخی چەندە؟» وەڵامێکی گشتیی کورتی پێدەگات، و نرخ و وردەکارییەکان بە نامەیەکی تایبەت دەگەنە کڕیار، زۆربەی کات لە نزیکەی نیو خولەکدا، شەو و ڕۆژ. وەڵامەکە ئەو بەرهەمە بەکاردەهێنێت کە بە پۆستەکەوە بەستووتەوە، و هەموو ژمارەیەک لەناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
+  "details": [
+   {
+    "h2": "کاتێک کەسێک کۆمێنت دەکات چی ڕوودەدات",
+    "paragraphs": [
+     "کۆمێنتەکە دەخوێنرێتەوە، وەڵامێکی گشتیی کورت لەژێریدا دادەنرێت بۆ ئەوەی هەمووان ببینن پەیجەکە وەڵام دەداتەوە، و نرخ و وردەکارییەکان بە نامەیەکی ڕاستەوخۆی تایبەت دەنێردرێن. ئەو نامەیە چاتێک دەکاتەوە کە گیتواس دەتوانێت بە کوردی یان عەرەبی تێیدا بەردەوام بێت و داواکارییەکە هەنگاو بە هەنگاو کۆبکاتەوە: ناو، ژمارەی مۆبایل، شار، ناونیشان، بەرهەم و قەبارە.",
+     "لەسەر پەیجەکانی فەیسبووک و ئەکاونتە پیشەییەکانی ئینستاگرام کار دەکات. میتا بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت ڕێگە دەدات، لە ماوەی ٧ ڕۆژدا، و گیتواس ئەو یاسایە پەیڕەو دەکات."
+    ]
+   },
+   {
+    "h2": "ژمارەکان لە کوێوە دێن",
+    "paragraphs": [
+     "بەرهەمێک بەو پۆستەوە دەبەستیتەوە کە ڕیکلامی بۆ دەکرێت. بەرهەمەکە ناو، وێنە، نرخ و قەبارەکانی تێدایە، و وەڵامەکە ژمارەکانی لەو بەرهەمە و لە ڕێنماییە نووسراوەکانی تۆ وەردەگرێت. وەڵامێک بە ژمارەیەک کە لە هیچکامیاندا نەبێت فڕێ دەدرێت و دەدرێتە دەستی تۆ.",
+     "ئەمە دەپشکنێت ژمارەکە لە کوێوە هاتووە، نەک ئایا ڕاستە. ئەگەر داتای بەرهەمەکە نرخێکی کۆنی تێدا بێت، وەڵامەکە دووبارەی دەکاتەوە، بۆیە ڕۆژانەکردنەوەی داتاکە کاری تۆ دەمێنێتەوە."
+    ]
+   },
+   {
+    "h2": "چی لای تۆ دەمێنێتەوە",
+    "paragraphs": [
+     "سکاڵا، نرخ لێکردنەوە، جنێو و ئەو کۆمێنتانەی گیتواس تێیان ناگات دەچنە لیستی «پێویستی بە تۆیە» لە جیاتی خەمڵاندن. گیتواس هەروەها سپام و کۆمێنتی دووبارە دەشارێتەوە بۆ ئەوەی پەیجەکە پاک بمێنێتەوە."
+    ]
+   }
+  ],
+  "steps": [
+   "ئەو پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامە ببەستەوە کە لێوەی دەفرۆشیت.",
+   "بەرهەمەکە بە ناو و وێنە و نرخ و قەبارەکانییەوە زیاد بکە، و بنووسە گیتواس چۆن قسە بکات، لەوانە چۆن باسی نرخ بکات.",
+   "بەرهەمەکە بەو پۆستەوە ببەستەوە کە ڕیکلامی بۆ دەکات، باشتر وایە پۆستێکی تازە بێت، چونکە پلانی بەخۆڕایی تەنها ٣ نوێترین پۆست دەگرێتەوە.",
+   "وەڵامی خۆکار بۆ دوکانەکە بکەرەوە، پاشان یەکەم وەڵامەکان خۆت بخوێنەوە پێش ئەوەی بەجێی بهێڵیت."
+  ],
+  "wontDo": [
+   "وەڵامی سکاڵا و نرخ لێکردنەوە و جنێو نادات. ئەمانە لە لیستی «پێویستی بە تۆیە» دەگەنە تۆ.",
+   "دوای پەنجەرەی ٢٤ کاتژمێریی میتا نامەی تایبەتی ئازاد ناناردرێت، و بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت دەنێردرێت.",
+   "ناپشکنێت ئایا نرخی ناو داتای بەرهەمەکەت ڕاستە. نرخێکی هەڵە لە داتاکەدا دووبارە دەکرێتەوە.",
+   "جێگەی بڕیاری تۆ ناگرێتەوە. دەبێت کەسێک لیستی «پێویستی بە تۆیە» بخوێنێتەوە."
+  ],
+  "faq": [
+   {
+    "q": "ئایا بە کوردی وەڵامی کۆمێنت دەداتەوە؟",
+    "a": "بەڵێ. وەڵامی گشتی و نامەی تایبەت بە کوردی (سۆرانی) یان عەرەبی دەنووسرێن، بەو دەنگ و وشانەی تۆ دایدەنێیت."
+   },
+   {
+    "q": "ئایا وەک فەیسبووک لەسەر ئینستاگرامیش کار دەکات؟",
+    "a": "بەڵێ. لەسەر پەیجەکانی فەیسبووک و ئەکاونتە پیشەییەکانی ئینستاگرام (بیزنس یان کریەیتەر) کار دەکات کە بە گیتواسەوە دەیانبەستیتەوە."
+   },
+   {
+    "q": "ئایا بەخۆڕاییە؟",
+    "a": "پلانی بەخۆڕایی وەڵامی خۆکار بۆ ٣ نوێترین پۆست دەگرێتەوە و هیچ کرێدیتی AI بەکارناهێنێت. وەڵامە نووسراوەکانی AI لە کرێدیتی AI دەدرێن، و پلانی بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕاییی هەیە بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI، هەرکامیان پێشتر هات."
+   },
+   {
+    "q": "ئایا دەتوانێت نرخێکی هەڵە بدات؟",
+    "a": "بەڵێ، ئەگەر داتای بەرهەم یان ڕێنماییەکانت نرخێکی هەڵەیان تێدابێت، چونکە وەڵامەکە دووبارەی دەکاتەوە. پێش ناردنی وەڵام هەموو ژمارەیەکی ناویدا بەرانبەر داتا و ڕێنماییەکانت دەپشکنرێت، و وەڵامێک بە هەر ژمارەیەکی دیکە فڕێ دەدرێت و دەدرێتە دەستی تۆ."
+   }
+  ],
+  "guide": "automatic-replies-facebook-instagram-comments"
+ },
+ "ar": {
+  "slug": "comment-auto-reply",
+  "metaTitle": "رد تلقائي على تعليقات فيسبوك وإنستغرام بالكردية والعربية",
+  "metaDescription": "يرد Gituas على تعليق «كم السعر؟» في فيسبوك وإنستغرام بالكردية أو العربية، برد علني ورسالة خاصة بالسعر. تتوفر خطة مجانية.",
+  "h1": "الردود التلقائية على تعليقات فيسبوك وإنستغرام",
+  "answer": "يرد Gituas تلقائياً على تعليقات فيسبوك وإنستغرام، بالكردية (السورانية) أو العربية. التعليق مثل «كم السعر؟» يحصل على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة، غالباً خلال نصف دقيقة تقريباً، ليلاً ونهاراً. ويستخدم الرد المنتج الذي ربطته بالمنشور، ويُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك.",
+  "details": [
+   {
+    "h2": "ماذا يحدث حين يعلّق أحدهم",
+    "paragraphs": [
+     "يُقرأ التعليق، ويوضع تحته رد علني قصير ليرى كل من يقرأ أن الصفحة تجيب، ويُرسل السعر والتفاصيل سراً في رسالة مباشرة. وتبدأ بهذه الرسالة محادثة يستطيع Gituas أن يتابعها بالكردية أو العربية وأن يجمع الطلب خطوة خطوة: الاسم والهاتف والمدينة والعنوان والمنتج والمقاس.",
+     "يعمل على صفحات فيسبوك وعلى حسابات إنستغرام الاحترافية. وتسمح Meta برد خاص واحد لكل تعليق، يُرسل خلال ٧ أيام، ويلتزم Gituas بهذه القاعدة."
+    ]
+   },
+   {
+    "h2": "من أين تأتي الأرقام",
+    "paragraphs": [
+     "تربط منتجاً بالمنشور الذي يُعلن عنه. يحمل المنتج اسمه وصوره وأسعاره ومقاساته، ويأخذ الرد أرقامه من هذا المنتج ومن تعليماتك المكتوبة. والرد الذي فيه رقم لا يوجد في أي منهما يُسقَط ويُسلَّم إليك.",
+     "هذا يتحقق من مصدر الرقم لا من صحته. فإن كانت بيانات المنتج تحمل سعراً قديماً كرره الرد، وتبقى مهمة تحديث البيانات عليك."
+    ]
+   },
+   {
+    "h2": "ما الذي يبقى عندك",
+    "paragraphs": [
+     "الشكاوى والمساومة والإساءة والتعليقات التي لا يفهمها Gituas تذهب إلى قائمة «تحتاج إليك» بدل أن تُجاب بتخمين. كما يخفي Gituas التعليقات المزعجة والمكررة ليبقى حسابك نظيفاً."
+    ]
+   }
+  ],
+  "steps": [
+   "اربط صفحة فيسبوك أو حساب إنستغرام الذي تبيع منه.",
+   "أضف المنتج باسمه وصوره وأسعاره ومقاساته، واكتب كيف يتحدث Gituas، بما في ذلك كيف يتكلم عن السعر.",
+   "اربط المنتج بالمنشور الذي يعلن عنه، ويفضّل منشور حديث، لأن الخطة المجانية تغطي أحدث ٣ منشورات.",
+   "فعّل الردود التلقائية للمتجر، ثم اقرأ الردود الأولى بنفسك قبل أن تتركها تعمل."
+  ],
+  "wontDo": [
+   "لا يجيب عن الشكاوى أو المساومة أو الإساءة. تذهب هذه إليك في قائمة «تحتاج إليك».",
+   "لا يرسل رسالة خاصة حرة بعد نافذة الـ٢٤ ساعة من Meta، ويرسل رداً خاصاً واحداً لكل تعليق.",
+   "لا يتحقق من صحة السعر في بيانات منتجك. والسعر الخاطئ في البيانات سيتكرر.",
+   "لا يحل محل حكمك. يجب أن يقرأ أحدهم قائمة «تحتاج إليك»."
+  ],
+  "faq": [
+   {
+    "q": "هل يرد على التعليقات بالكردية؟",
+    "a": "نعم. يُكتب الرد العلني والرسالة الخاصة بالكردية (السورانية) أو العربية، بالنبرة والكلمات التي تحددها."
+   },
+   {
+    "q": "هل يعمل على إنستغرام كما يعمل على فيسبوك؟",
+    "a": "نعم. يعمل على صفحات فيسبوك وعلى حسابات إنستغرام الاحترافية (نشاط تجاري أو صانع محتوى) التي تربطها بـ Gituas."
+   },
+   {
+    "q": "هل هو مجاني؟",
+    "a": "تغطي الخطة المجانية الردود التلقائية على أحدث ٣ منشورات ولا تستهلك رصيد الذكاء الاصطناعي. أما الردود المكتوبة بالذكاء الاصطناعي فتُدفع من رصيد الذكاء الاصطناعي، وللمجانية تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي، أيهما أسبق."
+   },
+   {
+    "q": "هل يمكن أن يعطي سعراً خاطئاً؟",
+    "a": "نعم، إذا كانت بيانات منتجك أو تعليماتك تحمل سعراً خاطئاً، لأن الرد يكرره. وقبل إرسال الرد يُتحقق من كل رقم فيه مقابل بياناتك وتعليماتك، والرد الذي فيه أي رقم آخر يُسقَط ويُسلَّم إليك."
+   }
+  ],
+  "guide": "automatic-replies-facebook-instagram-comments"
+ }
+}

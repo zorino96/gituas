@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { CHROME } from "@/lib/site/chrome";
 import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
-import { breadcrumbs, graph, organization, pageMetadata } from "@/lib/site/seo";
+import { breadcrumbs, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -25,9 +25,8 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: graph(
-            organization(),
-            { "@type": "AboutPage", name: c.about.title, url: siteUrl(lang, "/about"), about: { "@id": "https://gituas.com/#organization" } },
+          __html: pageGraph(
+            webPage({ lang, path: "/about", type: "AboutPage", name: c.about.title, description: c.about.metaDescription }),
             breadcrumbs([
               { name: c.home, url: siteUrl(lang) },
               { name: c.about.title, url: siteUrl(lang, "/about") },

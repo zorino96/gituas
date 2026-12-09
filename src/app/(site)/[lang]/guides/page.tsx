@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CHROME } from "@/lib/site/chrome";
 import { guidesFor } from "@/lib/site/content";
 import { isSiteLang, siteUrl, SITE_LANGS, sitePath } from "@/lib/site/langs";
-import { breadcrumbs, graph, organization, pageMetadata } from "@/lib/site/seo";
+import { breadcrumbs, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
 import { GuidesIndexView } from "../../_components/views";
 
 export const revalidate = 3600;
@@ -22,18 +22,19 @@ export default async function GuidesPage({ params }: { params: Promise<{ lang: s
   const { lang } = await params;
   if (!isSiteLang(lang)) notFound();
   const c = CHROME[lang];
+  const url = siteUrl(lang, "/guides");
   const list = guidesFor(lang).map((g, i) => ({ "@type": "ListItem", position: i + 1, url: siteUrl(lang, `/guides/${g.slug}`), name: g.title }));
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: graph(
-            organization(),
-            { "@type": "CollectionPage", name: c.guides.title, url: siteUrl(lang, "/guides"), mainEntity: { "@type": "ItemList", itemListElement: list } },
+          __html: pageGraph(
+            webPage({ lang, path: "/guides", type: "CollectionPage", name: c.guides.title, description: c.guides.intro, mainEntityId: `${url}#itemlist` }),
+            { "@type": "ItemList", "@id": `${url}#itemlist`, itemListElement: list },
             breadcrumbs([
               { name: c.home, url: siteUrl(lang) },
-              { name: c.guides.title, url: siteUrl(lang, "/guides") },
+              { name: c.guides.title, url },
             ]),
           ),
         }}

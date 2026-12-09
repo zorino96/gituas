@@ -3,6 +3,10 @@
 // its own sign-in. gituas.vercel.app, previews and localhost serve everything
 // as before (platform OAuth callbacks come back there).
 
+import { detectLang } from "@/lib/i18n/detect";
+import { isLang } from "@/lib/i18n/lang";
+import { LANG_TO_SITE, type SiteLang } from "@/lib/site/langs";
+
 export const SHOP_ORIGIN = "https://gituas.com";
 export const NEWSROOM_ORIGIN = "https://hawalnoos.com";
 
@@ -50,7 +54,9 @@ export function routeFor(hostHeader: string, path: string, search: string): Rout
 
   // The shop domain: its root opens the shop (or the shop's sign-in).
   if (host !== "gituas.com") return { kind: "redirect", url: `${SHOP_ORIGIN}${path}${search}`, permanent: true };
-  // Its root is the public welcome page; that page sends signed-in people on to /app.
+  // /welcome is the root's internal page (the proxy rewrites "/" to it): asked for directly, it is the root.
+  if (path === "/welcome") return { kind: "redirect", url: `${SHOP_ORIGIN}/${search}`, permanent: true };
+  // Its root is the public welcome page; that page sends signed-in people on to /app. The proxy sends signed-out visitors on to /en, /ku or /ar (see rootLang).
   if (path === "/") return { kind: "rewrite", path: "/welcome" };
   // MCP clients and their discovery requests pass through untouched (no sign-in rewrite, no language rule).
   if (MCP_PATHS.test(path)) return NEXT;
@@ -64,6 +70,36 @@ export function routeFor(hostHeader: string, path: string, search: string): Rout
     }
   }
   return NEXT;
+}
+
+const PUBLIC_DUPLICATE_PATHS = /^\/((en|ku|ar|welcome|privacy|terms|data-deletion)(\/|$))/;
+
+/**
+ * Whether a response must carry `X-Robots-Tag: noindex`: the public pages served from any host that is not gituas.com or
+ * hawalnoos.com (gituas.vercel.app, which still serves this code for the platform OAuth callbacks, the Railway address,
+ * previews). Those are copies of the real site; search engines must not list them next to it. Nothing is redirected: the
+ * OAuth and bridge paths on those hosts keep working.
+ */
+export function noindexFor(hostHeader: string, path: string): boolean {
+  const host = hostHeader.toLowerCase().split(":")[0];
+  if (SHOP_HOSTS.has(host) || NEWS_HOSTS.has(host)) return false;
+  return PUBLIC_DUPLICATE_PATHS.test(path);
+}
+
+/** The cookie Auth.js sets for a signed-in person (plain and chunked, with and without the secure prefix). */
+export function hasSessionCookie(names: Iterable<string>): boolean {
+  for (const n of names) if (/^(__Secure-)?authjs\.session-token(\.\d+)?$/.test(n) || /^(__Secure-)?next-auth\.session-token(\.\d+)?$/.test(n)) return true;
+  return false;
+}
+
+/**
+ * The website language a signed-out visitor of "/" is sent to: the language they chose before (gm_lang cookie), else the
+ * browser's (Accept-Language; English for the world and for crawlers, Arabic for an Arabic browser in Iraq; rules in
+ * src/lib/i18n/detect.ts). Never the user agent.
+ */
+export function rootLang(o: { cookie?: string | null; acceptLanguage?: string | null; country?: string | null }): SiteLang {
+  if (isLang(o.cookie)) return LANG_TO_SITE[o.cookie];
+  return LANG_TO_SITE[detectLang({ acceptLanguage: o.acceptLanguage, country: o.country, publicSite: true })];
 }
 
 /**

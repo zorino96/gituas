@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { CHROME } from "@/lib/site/chrome";
 import { guideSlugs, guideFor } from "@/lib/site/content";
+import compare1 from "@/lib/site/content/compare/ai-replies-vs-keyword-bots.json";
+import factsJson from "@/lib/site/content/facts.json";
+import feature1 from "@/lib/site/content/features/comment-auto-reply.json";
+import feature2 from "@/lib/site/content/features/inbox-auto-reply.json";
 import landingJson from "@/lib/site/content/landing.json";
+import mcpJson from "@/lib/site/content/mcp.json";
 import { SITE_LANGS, type SiteLang } from "@/lib/site/langs";
+import { pricingFacts } from "@/lib/site/pricing";
 import type { Guide, Landing } from "@/lib/site/types";
 
 const landing = landingJson as unknown as Record<SiteLang, Landing>;
@@ -11,9 +18,18 @@ const guides = guideSlugs().map((slug) => ({ slug, en: guideFor("en", slug)!, ku
 /** All the visible text of a page's content, one string. */
 const textOf = (v: unknown): string => (typeof v === "string" ? v : Array.isArray(v) ? v.map(textOf).join("\n") : v && typeof v === "object" ? Object.values(v).map(textOf).join("\n") : "");
 
+// The new pages' text is read raw (with its {tokens}), like the landing copy, so a price or count is never matched as a typed number.
+const mcp = mcpJson as unknown as { hub: Record<SiteLang, unknown>; ui: Record<SiteLang, unknown>; platforms: Record<string, Record<SiteLang, unknown>> };
+const facts = factsJson as unknown as Record<SiteLang, unknown>;
+const features = [feature1, feature2, compare1] as unknown as ({ slug: string } & Record<SiteLang, unknown>)[];
+
 const everything: { where: string; lang: SiteLang; text: string }[] = [
   ...SITE_LANGS.map((lang) => ({ where: `landing/${lang}`, lang, text: textOf(landing[lang]) })),
   ...guides.flatMap((g) => SITE_LANGS.map((lang) => ({ where: `${g.slug}/${lang}`, lang, text: textOf(g[lang]) }))),
+  ...SITE_LANGS.map((lang) => ({ where: `mcp/hub/${lang}`, lang, text: textOf(mcp.hub[lang]) + textOf(mcp.ui[lang]) })),
+  ...Object.entries(mcp.platforms).flatMap(([p, v]) => SITE_LANGS.map((lang) => ({ where: `mcp/${p}/${lang}`, lang, text: textOf(v[lang]) }))),
+  ...SITE_LANGS.map((lang) => ({ where: `facts/${lang}`, lang, text: textOf(facts[lang]) })),
+  ...features.flatMap((f) => SITE_LANGS.map((lang) => ({ where: `features/${f.slug}/${lang}`, lang, text: textOf(f[lang]) }))),
 ];
 
 describe("website content", () => {
@@ -48,14 +64,27 @@ describe("website content", () => {
     }
   });
 
-  it("keeps titles and descriptions inside what search results show", () => {
+  it("keeps titles and descriptions inside what search results show: a title up to 64 characters, a description of 120 to 158", () => {
+    const pairs: { where: string; title: string; description: string }[] = [];
     for (const lang of SITE_LANGS) {
-      expect(landing[lang].metaTitle.length, `landing/${lang} title`).toBeLessThanOrEqual(64);
-      expect(landing[lang].metaDescription.length, `landing/${lang} description`).toBeLessThanOrEqual(160);
-      for (const g of guides) {
-        expect(g[lang].metaTitle.length, `${g.slug}/${lang} title`).toBeLessThanOrEqual(64);
-        expect(g[lang].metaDescription.length, `${g.slug}/${lang} description`).toBeLessThanOrEqual(160);
-      }
+      pairs.push({ where: `landing/${lang}`, title: landing[lang].metaTitle, description: landing[lang].metaDescription });
+      for (const g of guides) pairs.push({ where: `${g.slug}/${lang}`, title: g[lang].metaTitle, description: g[lang].metaDescription });
+      const c = CHROME[lang];
+      pairs.push({ where: `about/${lang}`, title: c.about.metaTitle, description: c.about.metaDescription });
+      pairs.push({ where: `connect-ai/${lang}`, title: c.connectAi.metaTitle, description: c.connectAi.metaDescription });
+      pairs.push({ where: `guides-index/${lang}`, title: c.guides.metaTitle, description: c.guides.intro });
+      pairs.push({ where: `pricing/${lang}`, title: c.pricing.metaTitle, description: c.pricing.metaDescription(pricingFacts()) });
+      const hub = mcp.hub[lang] as { metaTitle: string; metaDescription: string };
+      pairs.push({ where: `mcp/${lang}`, title: hub.metaTitle, description: hub.metaDescription });
+      for (const [p, v] of Object.entries(mcp.platforms)) pairs.push({ where: `mcp/${p}/${lang}`, title: (v[lang] as typeof hub).metaTitle, description: (v[lang] as typeof hub).metaDescription });
+      pairs.push({ where: `facts/${lang}`, title: (facts[lang] as typeof hub).metaTitle, description: (facts[lang] as typeof hub).metaDescription });
+      for (const f of features) pairs.push({ where: `features/${f.slug}/${lang}`, title: (f[lang] as typeof hub).metaTitle, description: (f[lang] as typeof hub).metaDescription });
+    }
+    for (const p of pairs) {
+      expect.soft(p.title.length, `${p.where} title`).toBeLessThanOrEqual(64);
+      expect.soft(p.title.length, `${p.where} title`).toBeGreaterThan(10);
+      expect.soft(p.description.length, `${p.where} description`).toBeGreaterThanOrEqual(120);
+      expect.soft(p.description.length, `${p.where} description`).toBeLessThanOrEqual(158);
     }
   });
 
@@ -89,11 +118,13 @@ describe("website content", () => {
     for (const { where, lang, text } of everything.filter((e) => e.lang === "en")) {
       for (const m of text.match(/\d{1,3}(,\d{3})+/g) ?? []) expect(allowed.has(m), `${where}: ${m}`).toBe(true);
     }
-    for (const { where, text } of everything.filter((e) => e.lang === "en")) {
-      // a price is only ever one of the three
-      for (const m of text.matchAll(/(\d[\d,]*)\s*(IQD|Iraqi dinar)/g)) expect(["0", "15,000", "25,000", "59,000"], `${where}: ${m[0]}`).toContain(m[1]);
-    }
   });
+
+  it("names no price in Iraqi dinar anywhere: prices are in US dollars only", () => {
+    const chrome = SITE_LANGS.map((lang) => ({ where: `chrome/${lang}`, lang, text: textOf(CHROME[lang].connectAi) + textOf(CHROME[lang].connectAi.faq(pricingFacts()))  }));
+    for (const { where, text } of [...everything, ...chrome]) expect(text, where).not.toMatch(/IQD|Iraqi dinar|دینار|دينار/i);
+  });
+
 
   it("promises WhatsApp automatic replies only with WhatsApp's 24-hour rule", () => {
     for (const { where, lang, text } of everything.filter((e) => e.lang === "en")) {

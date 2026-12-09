@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
+import { legalEnglishMetadata, legalGraph } from "@/lib/site/legal-i18n";
 import { studioEnabled } from "@/lib/studio/ready";
 import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink, Translations } from "../prose";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy · Gituas",
-  description: "How Gituas and Hawalnoos collect, use, store, and delete your data.",
-};
+export const metadata: Metadata = legalEnglishMetadata("privacy");
 
 export default function PrivacyPage() {
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "privacy") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
       <Translations page="privacy" />
       <Updated date="December 7, 2026" />

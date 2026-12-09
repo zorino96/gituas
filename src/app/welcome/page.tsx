@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getLang } from "@/lib/i18n";
 import { landingFor } from "@/lib/site/content";
-import { LANG_TO_SITE } from "@/lib/site/langs";
+import { LANG_TO_SITE, siteUrl } from "@/lib/site/langs";
 import { pricingFacts } from "@/lib/site/pricing";
-import { faqPage, graph, organization, pageMetadata, softwareApplication, website } from "@/lib/site/seo";
+import { faqPage, pageGraph, pageMetadata, softwareApplication, webPage } from "@/lib/site/seo";
 import { LandingView } from "@/app/(site)/_components/views";
 import { SiteFrame } from "@/app/(site)/_components/site-frame";
 
@@ -36,9 +36,19 @@ export default async function WelcomePage() {
   const lang = await siteLang();
   const landing = landingFor(lang);
   const facts = pricingFacts();
+  const url = siteUrl(lang);
   return (
     <SiteFrame lang={lang}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(organization(), website(), softwareApplication(lang, landing, facts), faqPage(landing.faq)) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: pageGraph(
+            softwareApplication(lang, landing, facts),
+            webPage({ lang, path: "", name: landing.metaTitle, description: landing.metaDescription, mainEntityId: `${url}#faq`, breadcrumbId: false }),
+            faqPage(landing.faq, `${url}#faq`),
+          ),
+        }}
+      />
       <LandingView lang={lang} landing={landing} facts={facts} />
     </SiteFrame>
   );

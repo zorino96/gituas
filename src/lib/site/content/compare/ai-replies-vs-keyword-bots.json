@@ -1,0 +1,272 @@
+{
+ "slug": "ai-replies-vs-keyword-bots",
+ "published": "2026-12-09",
+ "updated": "2026-12-09",
+ "en": {
+  "slug": "ai-replies-vs-keyword-bots",
+  "metaTitle": "AI replies or keyword auto-reply bots? A comparison",
+  "metaDescription": "How AI replies differ from keyword auto-reply bots for Facebook and Instagram comments and messages in Kurdish and Arabic, and when a keyword bot is enough.",
+  "h1": "AI replies or keyword auto-reply bots for comments and messages",
+  "answer": "A keyword auto-reply bot sends a fixed text when a comment or message contains a word you listed. Gituas reads the whole comment or message, answers in the language and script the buyer used, takes the price from the product linked to the post, and checks every number before the reply is sent. A keyword bot is enough when every question has one fixed answer. AI replies help when buyers ask the same thing in many ways, in Kurdish, Arabic or Latin letters.",
+  "columns": {
+   "aspect": "What differs",
+   "bot": "Keyword bot",
+   "gituas": "Gituas"
+  },
+  "rows": [
+   {
+    "aspect": "How it decides to reply",
+    "bot": "It looks for a word or phrase you listed.",
+    "gituas": "It reads the whole comment or message and answers it in the buyer's language and script."
+   },
+   {
+    "aspect": "Spellings and scripts",
+    "bot": "Each spelling and each script has to be listed by hand.",
+    "gituas": "It replies in the language and script the buyer used: Sorani or Badini Kurdish, Arabic, or Kurdish in Latin letters."
+   },
+   {
+    "aspect": "Prices",
+    "bot": "The price is typed into the reply text, so every price change means editing the text.",
+    "gituas": "The price comes from the product linked to the post, and every number in a reply is checked against your product data and instructions before it is sent."
+   },
+   {
+    "aspect": "Hard cases",
+    "bot": "It replies only when a word matches.",
+    "gituas": "Complaints, haggling, abuse and unclear messages go to a needs-you list instead of getting a guess."
+   },
+   {
+    "aspect": "Orders",
+    "bot": "A reply ends with the fixed text.",
+    "gituas": "It asks step by step for name, phone, city, address and the product or size, and keeps the orders in a list by city and status."
+   },
+   {
+    "aspect": "Cost",
+    "bot": "The cost depends on the tool.",
+    "gituas": "Fixed automatic replies from your data, templates and rules use no AI credit. AI-written replies are paid from the plan's AI credit."
+   }
+  ],
+  "details": [
+   {
+    "h2": "What a keyword bot does well",
+    "paragraphs": [
+     "A keyword bot is predictable. The same word always gets the same text, and nothing is written by an AI. If you sell one product, buyers always write the same word, and the answer never changes, a keyword rule is simple and enough."
+    ]
+   },
+   {
+    "h2": "Where Kurdish and Arabic make it harder",
+    "paragraphs": [
+     "Buyers in Kurdistan and Iraq write the same question in Sorani or Badini script, in Arabic, or in Kurdish with Latin letters, with different spellings. A keyword list has to hold every variant. Gituas answers in the language and script the buyer used and uses your own product data for the price.",
+     "Gituas also has fixed automatic replies, built from your data, templates and rules, so you can use it the way you would use a keyword bot and add AI-written replies where the question needs them."
+    ]
+   },
+   {
+    "h2": "What the AI check does and does not do",
+    "paragraphs": [
+     "Before a reply is sent, every number in it is checked against your product data and your instructions. A reply with any other number is dropped and handed to you. The check cannot tell whether your own data is right: a wrong price in a product record would be repeated, so you still keep the data correct."
+    ]
+   }
+  ],
+  "whenBot": [
+   "You sell one product with one price that never changes.",
+   "Buyers always use the same word, in one script.",
+   "You want no AI-written text at all."
+  ],
+  "faq": [
+   {
+    "q": "Is a keyword bot cheaper than AI replies?",
+    "a": "It depends on the tool. In Gituas, fixed automatic replies from your data, templates and rules use no AI credit, and only AI-written replies are paid from the plan's AI credit."
+   },
+   {
+    "q": "Can Gituas work like a keyword bot?",
+    "a": "Yes. Gituas has fixed automatic replies built from your product data, templates and rules, and AI-written replies for the questions that need them. The Free plan covers automatic replies on the newest 3 posts."
+   },
+   {
+    "q": "Does the AI ever make up a price?",
+    "a": "A reply with a number that is in neither your product data nor your instructions is dropped and handed to you. If your data holds a wrong price, the reply repeats it, so keep the data current."
+   },
+   {
+    "q": "What happens to messages the AI cannot answer?",
+    "a": "Complaints, haggling, abuse and unclear messages go to a needs-you or unclear list, so the owner reads them."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices"
+ },
+ "ku": {
+  "slug": "ai-replies-vs-keyword-bots",
+  "metaTitle": "وەڵامی AI یان بۆتی خۆکاری وشەی کلیلی؟ بەراورد",
+  "metaDescription": "وەڵامی AI چۆن جیاوازە لە بۆتی وەڵامی خۆکاری وشەی کلیلی بۆ کۆمێنت و نامەکانی فەیسبووک و ئینستاگرام بە کوردی و عەرەبی، و کەی بۆتی وشەی کلیلی بەسە.",
+  "h1": "وەڵامی AI یان بۆتی خۆکاری وشەی کلیلی بۆ کۆمێنت و نامەکان",
+  "answer": "بۆتی وەڵامی خۆکاری وشەی کلیلی دەقێکی جێگیر دەنێرێت کاتێک کۆمێنت یان نامەیەک وشەیەکی تێدا بێت کە تۆ لیستت کردووە. گیتواس هەموو کۆمێنت یان نامەکە دەخوێنێتەوە، بەو زمان و نووسینەی کڕیار بەکاری هێناوە وەڵام دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەک دەپشکنێت پێش ناردنی وەڵامەکە. بۆتی وشەی کلیلی بەسە کاتێک هەموو پرسیارێک یەک وەڵامی جێگیری هەیە. وەڵامی AI یارمەتیدەرە کاتێک کڕیاران هەمان شت بە چەند شێوازێک دەپرسن، بە کوردی، عەرەبی یان پیتی لاتینی.",
+  "columns": {
+   "aspect": "چی جیاوازە",
+   "bot": "بۆتی وشەی کلیلی",
+   "gituas": "گیتواس"
+  },
+  "rows": [
+   {
+    "aspect": "چۆن بڕیار دەدات وەڵام بداتەوە",
+    "bot": "بەدوای وشە یان دەستەواژەیەکدا دەگەڕێت کە تۆ لیستت کردووە.",
+    "gituas": "هەموو کۆمێنت یان نامەکە دەخوێنێتەوە و بە زمان و نووسینی کڕیار وەڵام دەداتەوە."
+   },
+   {
+    "aspect": "شێوازی نووسین و نووسینەکان",
+    "bot": "هەر شێوازێک و هەر نووسینێک دەبێت بە دەست لیست بکرێت.",
+    "gituas": "بەو زمان و نووسینە وەڵام دەداتەوە کە کڕیار بەکاری هێناوە: کوردیی سۆرانی یان بادینی، عەرەبی، یان کوردی بە پیتی لاتینی."
+   },
+   {
+    "aspect": "نرخەکان",
+    "bot": "نرخ لەناو دەقی وەڵامەکەدا دەنووسرێت، بۆیە هەر گۆڕینی نرخێک پێویستی بە دەستکاریکردنی دەقەکە هەیە.",
+    "gituas": "نرخ لەو بەرهەمە دێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەک لە وەڵامێکدا پێش ناردن بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت."
+   },
+   {
+    "aspect": "حاڵەتە قورسەکان",
+    "bot": "تەنها کاتێک وەڵام دەداتەوە کە وشەیەک بگونجێت.",
+    "gituas": "سکاڵا، نرخ لێکردنەوە، جنێو و نامەی نادیار دەچنە لیستی «پێویستی بە تۆیە» لە جیاتی خەمڵاندن."
+   },
+   {
+    "aspect": "داواکارییەکان",
+    "bot": "وەڵامەکە بە دەقە جێگیرەکە کۆتایی دێت.",
+    "gituas": "هەنگاو بە هەنگاو ناو، ژمارەی مۆبایل، شار، ناونیشان و بەرهەم یان قەبارە دەپرسێت، و داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەهێڵێتەوە."
+   },
+   {
+    "aspect": "تێچوو",
+    "bot": "تێچووەکە بەپێی ئامرازەکە دەگۆڕێت.",
+    "gituas": "وەڵامە خۆکارە جێگیرەکان لە داتا و قاڵب و یاساکانی تۆ هیچ کرێدیتی AI بەکارناهێنن. وەڵامە نووسراوەکانی AI لە کرێدیتی AIی پلانەکە دەدرێن."
+   }
+  ],
+  "details": [
+   {
+    "h2": "بۆتی وشەی کلیلی چی باش دەکات",
+    "paragraphs": [
+     "بۆتی وشەی کلیلی پێشبینیکراوە. هەمان وشە هەمیشە هەمان دەق وەردەگرێت، و هیچ شتێک بە AI نانووسرێت. ئەگەر یەک بەرهەم بفرۆشیت، کڕیاران هەمیشە هەمان وشە بنووسن، و وەڵامەکە هەرگیز نەگۆڕێت، یاسایەکی وشەی کلیلی سادە و بەسە."
+    ]
+   },
+   {
+    "h2": "کوردی و عەرەبی کوێ قورستر دەکەن",
+    "paragraphs": [
+     "کڕیارانی کوردستان و عێراق هەمان پرسیار بە نووسینی سۆرانی یان بادینی، بە عەرەبی، یان بە کوردی بە پیتی لاتینی، بە شێوازی جیاواز دەنووسن. لیستی وشە دەبێت هەموو جۆرەکان لەخۆ بگرێت. گیتواس بەو زمان و نووسینە وەڵام دەداتەوە کە کڕیار بەکاری هێناوە و داتای بەرهەمی خۆت بۆ نرخ بەکاردەهێنێت.",
+     "گیتواس وەڵامی خۆکاری جێگیریشی هەیە، لە داتا و قاڵب و یاساکانی تۆ دروست دەکرێن، بۆیە دەتوانیت وەک بۆتی وشەی کلیلی بەکاریبهێنیت و وەڵامی نووسراوی AI زیاد بکەیت لەو شوێنانەی پرسیارەکە پێویستی پێیەتی."
+    ]
+   },
+   {
+    "h2": "پشکنینی AI چی دەکات و چی ناکات",
+    "paragraphs": [
+     "پێش ناردنی وەڵامێک، هەموو ژمارەیەکی ناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت. وەڵامێک بە هەر ژمارەیەکی دیکە فڕێ دەدرێت و دەدرێتە دەستی تۆ. پشکنینەکە ناتوانێت بزانێت ئایا داتای خۆت ڕاستە: نرخێکی هەڵە لە تۆماری بەرهەمێکدا دووبارە دەکرێتەوە، بۆیە تۆ هێشتا داتاکە ڕاست دەهێڵیتەوە."
+    ]
+   }
+  ],
+  "whenBot": [
+   "یەک بەرهەم دەفرۆشیت بە یەک نرخ کە هەرگیز ناگۆڕێت.",
+   "کڕیاران هەمیشە هەمان وشە بەکاردەهێنن، بە یەک نووسین.",
+   "نایەوێت هیچ دەقێکی AI نووسیبێتی."
+  ],
+  "faq": [
+   {
+    "q": "ئایا بۆتی وشەی کلیلی ئەرزانترە لە وەڵامی AI؟",
+    "a": "بەپێی ئامرازەکەیە. لە گیتواس، وەڵامە خۆکارە جێگیرەکان لە داتا و قاڵب و یاساکانی تۆ هیچ کرێدیتی AI بەکارناهێنن، و تەنها وەڵامە نووسراوەکانی AI لە کرێدیتی AIی پلانەکە دەدرێن."
+   },
+   {
+    "q": "ئایا گیتواس وەک بۆتی وشەی کلیلی کار دەکات؟",
+    "a": "بەڵێ. گیتواس وەڵامی خۆکاری جێگیری هەیە لە داتای بەرهەم و قاڵب و یاساکانی تۆ دروست دەکرێن، و وەڵامی نووسراوی AI بۆ ئەو پرسیارانەی پێویستیان پێیەتی. پلانی بەخۆڕایی وەڵامی خۆکار بۆ ٣ نوێترین پۆست دەگرێتەوە."
+   },
+   {
+    "q": "ئایا AI هەرگیز نرخێک دروست دەکات؟",
+    "a": "وەڵامێک بە ژمارەیەک کە نە لە داتای بەرهەمەکەت و نە لە ڕێنماییەکانتدا بێت فڕێ دەدرێت و دەدرێتە دەستی تۆ. ئەگەر داتاکەت نرخێکی هەڵەی تێدابێت، وەڵامەکە دووبارەی دەکاتەوە، بۆیە داتاکە نوێ بهێڵەوە."
+   },
+   {
+    "q": "چی بەسەر ئەو نامانەدێت کە AI ناتوانێت وەڵامیان بداتەوە؟",
+    "a": "سکاڵا، نرخ لێکردنەوە، جنێو و نامەی نادیار دەچنە لیستی «پێویستی بە تۆیە» یان «نادیار»، بۆ ئەوەی خاوەنەکە بیانخوێنێتەوە."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices"
+ },
+ "ar": {
+  "slug": "ai-replies-vs-keyword-bots",
+  "metaTitle": "ردود الذكاء الاصطناعي أم بوتات الكلمات المفتاحية؟ مقارنة",
+  "metaDescription": "كيف تختلف ردود الذكاء الاصطناعي عن بوتات الرد التلقائي بالكلمات المفتاحية على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية، ومتى يكفي البوت.",
+  "h1": "ردود الذكاء الاصطناعي أم بوتات الرد بالكلمات المفتاحية للتعليقات والرسائل",
+  "answer": "يرسل بوت الرد التلقائي بالكلمات المفتاحية نصاً ثابتاً حين يحتوي تعليق أو رسالة على كلمة أدرجتها. أما Gituas فيقرأ التعليق أو الرسالة كاملة، ويرد بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويتحقق من كل رقم قبل إرسال الرد. ويكفي بوت الكلمات المفتاحية حين يكون لكل سؤال جواب ثابت واحد. وتفيد ردود الذكاء الاصطناعي حين يسأل المشترون السؤال نفسه بطرق كثيرة، بالكردية أو العربية أو الحروف اللاتينية.",
+  "columns": {
+   "aspect": "ما الفرق",
+   "bot": "بوت الكلمات المفتاحية",
+   "gituas": "Gituas"
+  },
+  "rows": [
+   {
+    "aspect": "كيف يقرر الرد",
+    "bot": "يبحث عن كلمة أو عبارة أدرجتها.",
+    "gituas": "يقرأ التعليق أو الرسالة كاملة ويجيب بلغة المشتري وكتابته."
+   },
+   {
+    "aspect": "الإملاء والكتابات",
+    "bot": "يجب إدراج كل إملاء وكل كتابة يدوياً.",
+    "gituas": "يرد بلغة المشتري وكتابته: الكردية السورانية أو البادينية، أو العربية، أو الكردية بالحروف اللاتينية."
+   },
+   {
+    "aspect": "الأسعار",
+    "bot": "يُكتب السعر في نص الرد، فكل تغيير في السعر يعني تعديل النص.",
+    "gituas": "يأتي السعر من المنتج المربوط بالمنشور، ويُتحقق من كل رقم في الرد مقابل بيانات منتجك وتعليماتك قبل إرساله."
+   },
+   {
+    "aspect": "الحالات الصعبة",
+    "bot": "يرد فقط حين تتطابق كلمة.",
+    "gituas": "الشكاوى والمساومة والإساءة والرسائل غير الواضحة تذهب إلى قائمة «تحتاج إليك» بدل التخمين."
+   },
+   {
+    "aspect": "الطلبات",
+    "bot": "ينتهي الرد بالنص الثابت.",
+    "gituas": "يسأل خطوة خطوة عن الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس، ويحفظ الطلبات في قائمة حسب المدينة والحالة."
+   },
+   {
+    "aspect": "التكلفة",
+    "bot": "تختلف التكلفة بحسب الأداة.",
+    "gituas": "الردود التلقائية الثابتة من بياناتك وقوالبك وقواعدك لا تستهلك رصيد الذكاء الاصطناعي. والردود المكتوبة بالذكاء الاصطناعي تُدفع من رصيد الخطة."
+   }
+  ],
+  "details": [
+   {
+    "h2": "ما يجيده بوت الكلمات المفتاحية",
+    "paragraphs": [
+     "بوت الكلمات المفتاحية متوقع السلوك. الكلمة نفسها تحصل دائماً على النص نفسه، ولا يكتب الذكاء الاصطناعي شيئاً. فإن كنت تبيع منتجاً واحداً، ويكتب المشترون الكلمة نفسها دائماً، ولا يتغير الجواب، فقاعدة الكلمات المفتاحية بسيطة وكافية."
+    ]
+   },
+   {
+    "h2": "أين تزيد الكردية والعربية الصعوبة",
+    "paragraphs": [
+     "يكتب المشترون في كردستان والعراق السؤال نفسه بالسورانية أو البادينية، أو بالعربية، أو بالكردية بالحروف اللاتينية، وبإملاءات مختلفة. ويجب أن تضم قائمة الكلمات كل صيغة. أما Gituas فيرد بلغة المشتري وكتابته ويستخدم بيانات منتجك للسعر.",
+     "ولدى Gituas أيضاً ردود تلقائية ثابتة مبنية من بياناتك وقوالبك وقواعدك، فتستطيع استخدامه كما تستخدم بوت الكلمات المفتاحية وتضيف ردوداً مكتوبة بالذكاء الاصطناعي حيث يحتاجها السؤال."
+    ]
+   },
+   {
+    "h2": "ما يفعله فحص الذكاء الاصطناعي وما لا يفعله",
+    "paragraphs": [
+     "قبل إرسال الرد يُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك. والرد الذي فيه أي رقم آخر يُسقَط ويُسلَّم إليك. ولا يستطيع الفحص أن يعرف هل بياناتك صحيحة: فالسعر الخاطئ في سجل منتج سيتكرر، فتبقى أنت من يحافظ على صحة البيانات."
+    ]
+   }
+  ],
+  "whenBot": [
+   "تبيع منتجاً واحداً بسعر واحد لا يتغير.",
+   "يستخدم المشترون دائماً الكلمة نفسها، بكتابة واحدة.",
+   "لا تريد أي نص مكتوب بالذكاء الاصطناعي."
+  ],
+  "faq": [
+   {
+    "q": "هل بوت الكلمات المفتاحية أرخص من ردود الذكاء الاصطناعي؟",
+    "a": "يعتمد ذلك على الأداة. في Gituas لا تستهلك الردود التلقائية الثابتة من بياناتك وقوالبك وقواعدك رصيد الذكاء الاصطناعي، ولا يُدفع من رصيد الخطة إلا ثمن الردود المكتوبة بالذكاء الاصطناعي."
+   },
+   {
+    "q": "هل يعمل Gituas مثل بوت الكلمات المفتاحية؟",
+    "a": "نعم. لدى Gituas ردود تلقائية ثابتة مبنية من بيانات منتجك وقوالبك وقواعدك، وردود مكتوبة بالذكاء الاصطناعي للأسئلة التي تحتاجها. وتغطي الخطة المجانية الردود التلقائية على أحدث ٣ منشورات."
+   },
+   {
+    "q": "هل يخترع الذكاء الاصطناعي سعراً؟",
+    "a": "الرد الذي فيه رقم غير موجود في بيانات منتجك ولا في تعليماتك يُسقَط ويُسلَّم إليك. وإن كانت بياناتك تحمل سعراً خاطئاً كرره الرد، فأبقِ البيانات محدّثة."
+   },
+   {
+    "q": "ماذا يحدث للرسائل التي لا يستطيع الذكاء الاصطناعي الإجابة عنها؟",
+    "a": "الشكاوى والمساومة والإساءة والرسائل غير الواضحة تذهب إلى قائمة «تحتاج إليك» أو «غير واضحة»، ليقرأها صاحب المتجر."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices"
+ }
+}

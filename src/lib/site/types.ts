@@ -44,4 +44,46 @@ export interface Guide {
   steps?: { name: string; text: string }[];
   faq: Qa[];
   related: string[];
+  /** ISO dates (YYYY-MM-DD) of the first version and the last real edit; the site-wide dates are used when missing. */
+  published?: string;
+  updated?: string;
+}
+
+/** The text of one /mcp/<platform> page (what an AI app can do on that platform, and what it cannot). Written in src/lib/site/content/. */
+export interface McpPageCopy {
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  intro: string;
+  /** Example things a person asks their AI app to do on this platform. */
+  asks: string[];
+  /** What the platform or Gituas does not allow. */
+  limits: string[];
+  faq: Qa[];
+}
+
+/** One /features/<slug> page: a direct answer, the steps, what it will not do. */
+export interface FeaturePage {
+  slug: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  /** The direct answer to the page's question, quoted by answer engines. */
+  answer: string;
+  steps: string[];
+  wontDo: string[];
+  faq: Qa[];
+  /** Slug of the guide this page leads into. */
+  guide: string;
+}
+
+/** The text of the /facts page: the product's verified facts in one citable place. */
+export interface FactsCopy {
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  intro: string;
+  sections: { h2: string; rows: { label: string; value: string }[] }[];
+  faq: Qa[];
 }

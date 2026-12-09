@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { can } from "@/lib/newsroom/roles";
 import { takeDaily } from "@/lib/ai/slots";
 import { SITE_ORIGIN } from "@/lib/site/langs";
+import { MCP_LOGO_URL, MCP_TITLE } from "@/lib/mcp/public-info";
 import {
   MCP_SCOPES, allScopesKnown, formatScopes, isValidChallenge, isValidRedirectUri, requestedScopes,
   pkceS256Verify, randomToken, redirectUriRegistered, sha256hex,
@@ -28,7 +29,15 @@ export class OAuthError extends Error {
 }
 
 export function protectedResourceMetadata() {
-  return { resource: MCP_RESOURCE, authorization_servers: [SITE_ORIGIN], scopes_supported: [...MCP_SCOPES], bearer_methods_supported: ["header"] };
+  return {
+    resource: MCP_RESOURCE,
+    resource_name: MCP_TITLE,
+    resource_documentation: `${SITE_ORIGIN}/en/connect-ai`,
+    resource_logo_uri: MCP_LOGO_URL,
+    authorization_servers: [SITE_ORIGIN],
+    scopes_supported: [...MCP_SCOPES],
+    bearer_methods_supported: ["header"],
+  };
 }
 
 export function authorizationServerMetadata() {

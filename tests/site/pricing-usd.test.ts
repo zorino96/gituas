@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({ db: {} }));
+// llms.txt lists the MCP tools, so the MCP tool modules load: stub what they reach for.
+vi.mock("@/app/app/data", () => ({}));
+vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 
 import { MCP_PRICE_LABEL } from "@/lib/billing/pay-link";
 import { AI_USD, MCP_USD, TOPUP_USD } from "@/lib/billing/prices";
@@ -116,7 +119,7 @@ describe("llms.txt, structured data and the assistant's facts", () => {
     expect(full).toContain("about 1,666 AI replies or about 32 AI videos");
     // The guides may talk about an ad budget in dinar; every line that names a plan or a price is dollars only.
     for (const text of [full, llmsTxt()]) expect(text.split(/\r?\n/).filter((l) => /US dollars|per month|Top-up pack|^- (Free|Basic|Pro|Max|MCP)/.test(l)).join(" | ")).not.toMatch(/dinar|IQD/i);
-    const offers = (softwareApplication("en", landingFor("en"), f) as { offers: { price: string; priceCurrency: string; description: string }[] }).offers;
+    const offers = (softwareApplication("en", landingFor("en"), f) as { offers: { offers: { price: string; priceCurrency: string; description: string }[] } }).offers.offers;
     for (const o of offers) {
       expect(o.priceCurrency).toBe("USD");
       expect(o.description).not.toMatch(DINAR);

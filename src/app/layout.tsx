@@ -40,8 +40,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
+    // No lang here: the page knows its language, the root layout does not (it cannot read the request without making every static page dynamic). The website's wrapper and the app's wrapper carry lang and dir, the site frame also sets them on <html> before first paint, and the Content-Language header says it to crawlers.
     <html
-      lang="en"
       suppressHydrationWarning
       className={`${fraunces.variable} ${instrument.variable} ${splineMono.variable}`}
     >

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { routeFor } from "@/lib/hosts";
+import { hasSessionCookie, noindexFor, routeFor, rootLang, SHOP_ORIGIN } from "@/lib/hosts";
 import { chooserUrl, isGateHost, needsLanguageChoice } from "@/lib/i18n/gate";
 import { isLang, LANG_COOKIE, langCookieOptions } from "@/lib/i18n/lang";
 
@@ -25,6 +25,15 @@ export function proxy(request: NextRequest) {
     // Carry the visitor's language over to the other domain (the newsroom pages the shop domain hands off).
     if (isLang(chosen) && target.host !== request.nextUrl.host && target.pathname.startsWith("/newsroom")) target.searchParams.set("ui_lang", chosen);
     return NextResponse.redirect(target, route.permanent ? 308 : 307);
+  }
+  // The shop domain's root: a signed-out visitor goes to the website in their language (the saved choice, else the browser's; English for crawlers and everyone we cannot read). A signed-in person keeps the rewrite, and the welcome page sends them on to /app.
+  if (route.kind === "rewrite" && route.path === "/welcome" && (request.method === "GET" || request.method === "HEAD") && !hasSessionCookie(request.cookies.getAll().map((c) => c.name))) {
+    const lang = rootLang({ cookie: request.cookies.get(LANG_COOKIE)?.value, acceptLanguage: request.headers.get("accept-language"), country: request.headers.get("cf-ipcountry") });
+    const res = NextResponse.redirect(`${SHOP_ORIGIN}/${lang}${search}`, 302);
+    // The answer depends on the visitor's language and cookie: never reuse it for someone else.
+    res.headers.set("Vary", "Accept-Language, Cookie");
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
   }
   // The language gate: a person opening the shop for the first time picks a language before anything else (rules and exemptions in src/lib/i18n/gate.ts).
   if (
@@ -61,7 +70,10 @@ export function proxy(request: NextRequest) {
     headers.set("x-gituas-next", pathname + search);
     return NextResponse.next({ request: { headers } });
   }
-  return NextResponse.next();
+  const res = NextResponse.next();
+  // A copy of the public site on another address (gituas.vercel.app, the Railway address, previews) must not be listed beside the real one.
+  if (noindexFor(hostHeader, pathname)) res.headers.set("X-Robots-Tag", "noindex");
+  return res;
 }
 
 export const config = {

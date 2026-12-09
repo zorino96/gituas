@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CHROME } from "@/lib/site/chrome";
-import { guideFor, guideSlugs } from "@/lib/site/content";
+import { CONTENT_UPDATED, guideFor, guideSlugs } from "@/lib/site/content";
 import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
-import { article, breadcrumbs, faqPage, graph, howTo, organization, pageMetadata } from "@/lib/site/seo";
+import { article, breadcrumbs, faqPage, howTo, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
 import { GuideView } from "../../../_components/views";
 
 export const revalidate = 3600;
@@ -25,20 +25,21 @@ export default async function GuidePage({ params }: { params: Promise<{ lang: st
   const g = guideFor(lang, slug);
   if (!g) notFound();
   const c = CHROME[lang];
+  const url = siteUrl(lang, `/guides/${slug}`);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: graph(
-            organization(),
+          __html: pageGraph(
+            webPage({ lang, path: `/guides/${slug}`, name: g.title, description: g.metaDescription, mainEntityId: `${url}#faq`, dateModified: g.updated ?? CONTENT_UPDATED }),
             article(lang, g),
             howTo(lang, g),
-            faqPage(g.faq),
+            faqPage(g.faq, `${url}#faq`),
             breadcrumbs([
               { name: c.home, url: siteUrl(lang) },
               { name: c.guides.title, url: siteUrl(lang, "/guides") },
-              { name: g.title, url: siteUrl(lang, `/guides/${slug}`) },
+              { name: g.title, url },
             ]),
           ),
         }}

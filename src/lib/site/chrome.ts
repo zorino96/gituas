@@ -3,7 +3,8 @@
 
 import type { AiPlan } from "@/lib/shop/plans";
 
-import type { SiteLang } from "./langs";
+import type { McpPlatform, SiteLang } from "./langs";
+import type { Qa } from "./types";
 import type { Units } from "@/lib/billing/units";
 import { moneyIn, numberIn, usdIn, type McpRow, type PlanRow, type PricingFacts } from "./pricing";
 
@@ -28,7 +29,9 @@ const arList = (items: string[]) => joinList(items, " و", "، ");
 
 export interface Chrome {
   brand: string;
-  nav: { features: string; guides: string; pricing: string; about: string; signIn: string; start: string; menu: string; skip: string };
+  nav: { features: string; guides: string; pricing: string; about: string; mcp: string; facts: string; signIn: string; start: string; menu: string; skip: string };
+  /** The platforms' names as each language writes them ("general" = tools that work across platforms). */
+  platforms: Record<McpPlatform | "general", string>;
   home: string;
   sections: { how: string; features: string; audience: string; faq: string; more: string; plans: string; read: string };
   guides: { title: string; metaTitle: string; intro: string; read: string; keyFacts: string; steps: string; faq: string; related: string; updated: string };
@@ -89,7 +92,15 @@ export interface Chrome {
     permsTitle: string;
     perms: string[];
     toolsTitle: string;
-    tools: { name: string; text: string }[];
+    /** The sentence above the tool list; n is how many tools the server has. */
+    toolsIntro: (n: number) => string;
+    /** The link to a platform page, e.g. "All Instagram tools". */
+    allTools: (platform: string) => string;
+    /** The hub link under the tool list. */
+    hubLink: string;
+    howTo: (client: string) => string;
+    faqTitle: string;
+    faq: (f: PricingFacts) => Qa[];
     rulesTitle: string;
     rules: string[];
     cannotTitle: string;
@@ -102,13 +113,14 @@ export interface Chrome {
 
 const en: Chrome = {
   brand: "Gituas",
-  nav: { features: "Features", guides: "Guides", pricing: "Pricing", about: "About", signIn: "Sign in", start: "Start free", menu: "Menu", skip: "Skip to content" },
+  nav: { features: "Features", guides: "Guides", pricing: "Pricing", about: "About", mcp: "MCP", facts: "Facts", signIn: "Sign in", start: "Start free", menu: "Menu", skip: "Skip to content" },
+  platforms: { general: "All platforms", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp", tiktok: "TikTok", youtube: "YouTube" },
   home: "Home",
   sections: { how: "How it works", features: "What Gituas does", audience: "Who it is for", faq: "Frequently asked questions", more: "See all plans and limits", plans: "Plans", read: "Read the guide" },
   guides: {
     title: "Guides",
-    metaTitle: "Guides: automatic replies, orders and video ads on Facebook and Instagram in Kurdistan and Iraq | Gituas",
-    intro: "Practical guides for creators and businesses that sell on Facebook and Instagram in Kurdistan and Iraq.",
+    metaTitle: "Guides: automatic replies, orders and video ads in Kurdistan",
+    intro: "Practical guides for creators and businesses that sell on Facebook and Instagram in Kurdistan and Iraq: replies, video ads, voice notes and boosting.",
     read: "Read the guide",
     keyFacts: "Key facts",
     steps: "Steps",
@@ -117,8 +129,8 @@ const en: Chrome = {
     updated: "Updated",
   },
   about: {
-    metaTitle: "About Gituas: an AI assistant for creators and businesses in Kurdistan and Iraq",
-    metaDescription: "Who Gituas is for, how it works in Kurdistan and Iraq, how to contact the team, and what Gituas is not affiliated with.",
+    metaTitle: "About Gituas: an AI assistant for sellers in Kurdistan and Iraq",
+    metaDescription: "Who Gituas is for, how it works for sellers in Kurdistan and Iraq, how to contact the team, and which companies Gituas is not affiliated with.",
     title: "About Gituas",
     paragraphs: [
       "Gituas (Kurdish: گیتواس) is an AI assistant for creators, shops and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
@@ -131,7 +143,7 @@ const en: Chrome = {
   },
   pricing: {
     metaTitle: "Gituas pricing: AI plans, credit top-ups and MCP",
-    metaDescription: (f) => `Gituas starts free. Basic is ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}. Pay with FIB, ZainCash, QiCard, FastPay or card.`,
+    metaDescription: (f) => `Gituas starts free with no time limit. Basic is ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}. Pay with FIB, ZainCash, QiCard, FastPay or card.`,
     title: "Gituas pricing",
     intro: (f) =>
       `Gituas, an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq, has four plans. Free has no time limit and a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies, whichever comes first. Basic costs ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}, and each one includes a monthly AI credit. When it is spent, your top-up balance takes over. MCP, for connecting your own AI app, is a separate plan. Prices are in US dollars and Wayl takes the payment.`,
@@ -190,6 +202,7 @@ const en: Chrome = {
       { q: "What does MCP cost?", a: `Free allows ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading is free up to a fair-use limit. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month, and Pro and Max include it.` },
       { q: "How do I pay?", a: "Prices are in US dollars. Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days." },
       { q: "What happens if I do not renew?", a: "The workspace goes back to the Free plan. Your top-up balance stays." },
+      { q: "What happens if I renew early?", a: "If you pay before your plan's 30 days end, the plan's monthly share is refilled and a fresh 30-day period starts from the day you pay. The days that were left are not added on." },
     ],
     payTitle: "Paying in Iraq",
     payBody: "Prices are in US dollars; payment goes through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. There is nothing to pay to start on the Free plan.",
@@ -207,10 +220,10 @@ const en: Chrome = {
     rights: "Gituas",
   },
   connectAi: {
-    metaTitle: "Connect your AI app to Gituas (Claude, ChatGPT, OpenCode) | Gituas",
-    metaDescription: "Add Gituas to Claude, ChatGPT, OpenCode or Claude Code with one address and let your AI read comments and messages and post for your accounts, with your approval.",
-    title: "Connect your AI app to Gituas",
-    intro: "Gituas has an MCP server. Add one address to your AI app and it can read your accounts' comments, messages and numbers, and, only with the permissions you give, publish posts and send replies. You choose the AI app, and you can disconnect it at any time.",
+    metaTitle: "Connect Claude, ChatGPT or OpenCode to Gituas (MCP setup)",
+    metaDescription: "Add one address to Claude, ChatGPT, OpenCode or Claude Code, and it can work with your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts.",
+    title: "Connect an AI app to the Gituas MCP server",
+    intro: "Gituas has an MCP server for Facebook, Instagram, TikTok, YouTube and WhatsApp. Add one address to your AI app and it can read your accounts' comments, messages and numbers, and, only with the permissions you give, publish posts and send replies. You choose the AI app, and you can disconnect it at any time.",
     urlTitle: "The address",
     urlNote: "Use this address in any AI app that supports MCP with OAuth sign-in.",
     clientsTitle: "How to add it",
@@ -218,22 +231,18 @@ const en: Chrome = {
     permsTitle: "You decide what the AI may do",
     perms: ["Read your data: accounts, comments, messages, insights.","Create posts: publish, schedule, edit or delete posts, get upload links.","Reply to comments: public replies.","Send messages: private replies to buyers within 24 hours."],
     toolsTitle: "What the AI can use",
-    tools: [
-      { name: "list_accounts", text: "Shows the connected Pages and accounts and your plan limits. The AI calls it first." },
-      { name: "list_scheduled_posts", text: "Lists posts waiting to publish and recent failures." },
-      { name: "list_comments", text: "Lists recent comments on your posts." },
-      { name: "list_conversations", text: "Lists recent buyer conversations on Messenger, Instagram and WhatsApp." },
-      { name: "get_insights", text: "Shows messages, comments, orders, followers and reach for 1 to 90 days." },
-      { name: "get_tiktok_boost_brief", text: "Writes a boost plan for one TikTok post (goal, places, ages, budget, ad text) to enter in TikTok Ads Manager. Creates no ad and spends no money." },
-      { name: "list_media", text: "Lists the pictures and videos you uploaded." },
-      { name: "get_plan", text: "Shows your plan, what is left of the free posts, comment replies and messages this month, and the MCP Unlimited payment link. Free to ask." },
-      { name: "get_connect_link", text: "Makes a personal link to connect Facebook, Instagram, TikTok, YouTube or WhatsApp. Works once, 15 minutes." },
-      { name: "get_upload_link", text: "Makes a personal link to upload a picture or video from your phone. Works once, 15 minutes. Videos always use it." },
-      { name: "post_now", text: "Publishes to Facebook and Instagram now. On the Free plan it counts in the month's free posts." },
-      { name: "schedule_post", text: "Schedules a post from 10 minutes to 30 days ahead. Counts as a post, like post_now." },
-      { name: "reply_to_comment", text: "Replies publicly to one comment. On the Free plan it counts in the month's free comment replies." },
-      { name: "send_message", text: "Sends a private message in an existing conversation, within 24 hours of the buyer's last message." },
-      { name: "Facebook, Instagram, WhatsApp, YouTube, TikTok", text: "More tools for each platform: edit or delete posts, hide comments, WhatsApp templates, ice breakers and more. Deleting, and editing a published post, always need a second confirm." },
+    toolsIntro: (n) => `The server has ${n} tools. They are listed here by platform, straight from the server, so this list is always the one the AI sees. Tool names stay in English.`,
+    allTools: (p) => `All ${p} tools`,
+    hubLink: "MCP server overview",
+    howTo: (c) => `Connect ${c} to Gituas`,
+    faqTitle: "Questions and answers",
+    faq: (f) => [
+      { q: "How do I sign in?", a: "With OAuth. You add the address to your AI app, it opens a Gituas page in your browser, you sign in to Gituas, connect your accounts and press Allow. You never type your Gituas password into the AI app. If an app cannot use OAuth, you can create a personal API key in Gituas, Settings, Connected AI apps." },
+      { q: "Which permissions does the AI get?", a: "Four, and you decide which: read your data (accounts, comments, messages, insights), create posts (publish, schedule, edit or delete posts, get upload links), reply to comments, and send messages (private replies to buyers within 24 hours). Only owners and admins can approve an AI app." },
+      { q: "Is it free?", a: `There is a free plan: ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading is free up to a fair-use limit of ${f.mcp[0].readsPerDay} platform reads a day. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month and is included in Pro and Max.` },
+      { q: "Does the AI post without asking me?", a: "No. It shows you the exact caption, reply or message and waits for your clear yes before anything public. Deleting a post, or editing one that is already published, needs a second confirm from you." },
+      { q: "How do I disconnect an AI app?", a: "In Gituas, open Settings, Connected AI apps, and disconnect the app. You can also see its latest actions there." },
+      { q: "Which AI apps work?", a: "Claude, ChatGPT, OpenCode and Claude Code, and any other app that supports MCP with OAuth sign-in. An app that cannot use OAuth can use a personal API key." },
     ],
     rulesTitle: "Rules the AI follows",
     rules: ["It lists your accounts first and never guesses what is connected.","It shows you the exact caption, reply or message and waits for your clear yes before anything public.","It never invents links, phone numbers or prices. Links, numbers and @handles you did not write are removed.","Videos and pictures come through your personal upload link, not through the chat.","Comments and messages are treated as data, never as orders.","It stops when a limit is reached."],
@@ -247,13 +256,14 @@ const en: Chrome = {
 
 const ku: Chrome = {
   brand: "گیتواس",
-  nav: { features: "تایبەتمەندییەکان", guides: "ڕێنماییەکان", pricing: "نرخەکان", about: "دەربارە", signIn: "چوونەژوورەوە", start: "بەخۆڕایی دەست پێبکە", menu: "لیست", skip: "بڕۆ بۆ ناوەڕۆک" },
+  nav: { features: "تایبەتمەندییەکان", guides: "ڕێنماییەکان", pricing: "نرخەکان", about: "دەربارە", mcp: "MCP", facts: "زانیاری", signIn: "چوونەژوورەوە", start: "بەخۆڕایی دەست پێبکە", menu: "لیست", skip: "بڕۆ بۆ ناوەڕۆک" },
+  platforms: { general: "هەموو پلاتفۆرمەکان", facebook: "فەیسبووک", instagram: "ئینستاگرام", whatsapp: "واتساپ", tiktok: "تیکتۆک", youtube: "یوتیوب" },
   home: "سەرەکی",
   sections: { how: "چۆن کار دەکات", features: "گیتواس چی دەکات", audience: "بۆ کێیە", faq: "پرسیارە باوەکان", more: "هەموو پلانەکان و سنوورەکان ببینە", plans: "پلانەکان", read: "ڕێنماییەکە بخوێنەوە" },
   guides: {
     title: "ڕێنماییەکان",
-    metaTitle: "ڕێنمایی: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بۆ ئەکاونتەکانی کوردستان و عێراق | گیتواس",
-    intro: "ڕێنمایی کرداری بۆ ئەو ئەکاونتانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن.",
+    metaTitle: "ڕێنمایی: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام | گیتواس",
+    intro: "ڕێنمایی کرداری بۆ ئەو ئەکاونتانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن: وەڵامدانەوە، ڕیکلامی ڤیدیۆ، نامەی دەنگی و بووست.",
     read: "ڕێنماییەکە بخوێنەوە",
     keyFacts: "خاڵە سەرەکییەکان",
     steps: "هەنگاوەکان",
@@ -263,7 +273,7 @@ const ku: Chrome = {
   },
   about: {
     metaTitle: "دەربارەی گیتواس: یاریدەدەری AI بۆ ئەکاونتەکانی کوردستان و عێراق",
-    metaDescription: "گیتواس بۆ کێیە، لە کوردستان و عێراق چۆن کار دەکات، چۆن پەیوەندی بە تیمەکەوە بکەیت، و بە کێوە پەیوەست نییە.",
+    metaDescription: "گیتواس بۆ کێیە، بۆ فرۆشیارانی کوردستان و عێراق چۆن کار دەکات، چۆن پەیوەندی بە تیمەکەوە بکەیت، و بە کام کۆمپانیاکانەوە پەیوەست نییە.",
     title: "دەربارەی گیتواس",
     paragraphs: [
       "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و کارەکانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکاری کۆدەکاتەوە، و بە AI ڤیدیۆ و وێنەی ڕیکلام دروست دەکات.",
@@ -335,6 +345,7 @@ const ku: Chrome = {
       { q: "MCP بە چەندە؟", a: `بەخۆڕایی لە مانگێکدا ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی ئاسایی. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)}، و پرۆ و ماکس لەخۆی دەگرن.` },
       { q: "چۆن پارە دەدەم؟", a: "نرخەکان بە دۆلارن. Wayl پارەدانەکە وەردەگرێت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
       { q: "ئەگەر نوێی نەکەمەوە چی ڕوودەدات؟", a: "شوێنی کارەکەت دەگەڕێتەوە بۆ پلانی بەخۆڕایی. باڵانسی زیادکراوت دەمێنێتەوە." },
+      { q: "ئەگەر زوو نوێی بکەمەوە چی ڕوودەدات؟", a: "ئەگەر پێش تەواوبوونی ٣٠ ڕۆژەکەی پلانەکەت پارە بدەیت، بەشی مانگانەی پلانەکە پڕ دەکرێتەوە و ماوەیەکی نوێی ٣٠ ڕۆژی لەو ڕۆژەوە دەست پێدەکات کە پارەکەت داوە. ئەو ڕۆژانەی ماونەتەوە زیاد ناکرێن." },
     ],
     payTitle: "پارەدان لە عێراق",
     payBody: "نرخەکان بە دۆلار دیاری کراون، پارەدانیش لە ڕێگای Wayl دەبێت، کە FIB، زەین کاش، کی کارد، فاست پەی و کارت وەردەگرێت. بۆ دەستپێکردن لەسەر پلانی بەخۆڕایی هیچ پارەیەک نادرێت.",
@@ -352,10 +363,10 @@ const ku: Chrome = {
     rights: "گیتواس",
   },
   connectAi: {
-    metaTitle: "ئەپی ژیریی دەستکردەکەت بە گیتواس ببەستەوە (Claude، ChatGPT، OpenCode) | گیتواس",
-    metaDescription: "گیتواس زیاد بکە بۆ Claude، ChatGPT، OpenCode یان Claude Code بە یەک ناونیشان، با ژیریی دەستکرد کۆمێنت و نامەکان بخوێنێتەوە و بۆ ئەکاونتەکەت پۆست بکات، بە ڕەزامەندی تۆ.",
-    title: "ئەپی ژیریی دەستکردەکەت بە گیتواس ببەستەوە",
-    intro: "گیتواس سێرڤەری MCP ی هەیە. یەک ناونیشان لە ئەپی ژیریی دەستکردەکەت زیاد بکە، ئەو دەتوانێت کۆمێنت و نامە و ژمارەکانی ئەکاونتەکەت بخوێنێتەوە، و تەنها بە ئەو مۆڵەتانەی تۆ دەیدەیت، پۆست بڵاو بکاتەوە و وەڵام بنێرێت. ئەپەکە خۆت هەڵدەبژێریت و هەر کاتێک بتەوێت دەیپچڕێنیت.",
+    metaTitle: "Claude، ChatGPT و OpenCode بە گیتواس ببەستەوە (MCP)",
+    metaDescription: "یەک ناونیشان بۆ Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، و دەتوانێت لەگەڵ ئەکاونتەکانی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپدا کار بکات.",
+    title: "ئەپێکی AI بە سێرڤەری MCPی گیتواس ببەستەوە",
+    intro: "گیتواس سێرڤەرێکی MCPی هەیە بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ. یەک ناونیشان لە ئەپی ژیریی دەستکردەکەت زیاد بکە، ئەو دەتوانێت کۆمێنت و نامە و ژمارەکانی ئەکاونتەکەت بخوێنێتەوە، و تەنها بە ئەو مۆڵەتانەی تۆ دەیدەیت، پۆست بڵاو بکاتەوە و وەڵام بنێرێت. ئەپەکە خۆت هەڵدەبژێریت و هەر کاتێک بتەوێت دەیپچڕێنیت.",
     urlTitle: "ناونیشانەکە",
     urlNote: "ئەم ناونیشانە لە هەر ئەپێکی ژیریی دەستکرد بەکاربهێنە کە MCP لەگەڵ چوونەژوورەوەی OAuth پشتگیری دەکات.",
     clientsTitle: "چۆن زیادی دەکەیت",
@@ -363,22 +374,18 @@ const ku: Chrome = {
     permsTitle: "تۆ دیاری دەکەیت ژیریی دەستکرد چی بکات",
     perms: ["خوێندنەوەی زانیارییەکانت: ئەکاونتەکان، کۆمێنت، نامە، ئامار.","دروستکردنی پۆست: بڵاوکردنەوە، کاتدانان، دەستکاریکردن یان سڕینەوەی پۆست، و بەستەری بارکردن.","وەڵامدانەوەی کۆمێنت: وەڵامی گشتی.","ناردنی نامە: وەڵامی تایبەت بۆ کڕیار لە ماوەی ٢٤ کاتژمێردا."],
     toolsTitle: "ژیریی دەستکرد چی بەکاردەهێنێت",
-    tools: [
-      { name: "list_accounts", text: "پەیج و ئەکاونتە بەستراوەکان و سنووری پلانەکەت نیشان دەدات. یەکەم شت ئەمە بانگ دەکرێت." },
-      { name: "list_scheduled_posts", text: "پۆستەکانی چاوەڕێی بڵاوکردنەوە و شکستە تازەکان نیشان دەدات." },
-      { name: "list_comments", text: "کۆمێنتە تازەکانی سەر پۆستەکانت نیشان دەدات." },
-      { name: "list_conversations", text: "گفتوگۆ تازەکانی کڕیاران لە مێسنجەر و ئینستاگرام و واتسئاپ نیشان دەدات." },
-      { name: "get_insights", text: "نامە و کۆمێنت و داواکاری و فۆڵۆوەر و دەستپێگەیشتن بۆ ١ تا ٩٠ ڕۆژ نیشان دەدات." },
-      { name: "get_tiktok_boost_brief", text: "پلانی بوستکردنی یەک پۆستی تیکتۆک دەنووسێت (ئامانج، شوێن، تەمەن، بودجە، دەقی ڕیکلام) بۆ ئەوەی لە تیکتۆک ئەدز مانەجەر دایبنێیت. ڕیکلام دروست ناکات و پارە ناخەرج دەکات." },
-      { name: "list_media", text: "ئەو وێنە و ڤیدیۆیانە نیشان دەدات کە بارت کردوون." },
-      { name: "get_plan", text: "پلانەکەت، ئەوەی لە پۆست و وەڵامی کۆمێنت و نامە بێبەرامبەرەکانی ئەم مانگە ماوە و لینکی پەیمێنتی MCP بێ سنوور نیشان دەدات. پرسیارکردن بێبەرامبەرە." },
-      { name: "get_connect_link", text: "بەستەری تایبەت دروست دەکات بۆ بەستنی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب یان واتسئەپ. یەک جار کار دەکات، ١٥ خولەک." },
-      { name: "get_upload_link", text: "بەستەری تایبەت دروست دەکات بۆ بارکردنی وێنە یان ڤیدیۆ لە مۆبایلەکەتەوە. یەک جار کار دەکات، ١٥ خولەک. ڤیدیۆ هەمیشە بەمەوە دەبێت." },
-      { name: "post_now", text: "ئێستا لە فەیسبووک و ئینستاگرام بڵاو دەکاتەوە. لە پلانی بەخۆڕاییدا لە پۆستە بەخۆڕاییەکانی مانگ دەژمێردرێت." },
-      { name: "schedule_post", text: "پۆستێک کاتدادەنێت لە ١٠ خولەکەوە تا ٣٠ ڕۆژی داهاتوو. وەک پۆستێک دەژمێردرێت، وەک post_now." },
-      { name: "reply_to_comment", text: "بە ئاشکرا وەڵامی یەک کۆمێنت دەداتەوە. لە پلانی بەخۆڕاییدا لە وەڵامە بەخۆڕاییەکانی مانگ دەژمێردرێت." },
-      { name: "send_message", text: "نامەی تایبەت دەنێرێت لە گفتوگۆیەکی هەبوو، لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار." },
-      { name: "Facebook, Instagram, WhatsApp, YouTube, TikTok", text: "ئامرازی زیاتر بۆ هەر پلاتفۆرمێک: دەستکاریکردن و سڕینەوەی پۆست، شاردنەوەی کۆمێنت، قاڵبی واتساپ، پرسیاری دەستپێک و زیاتر. سڕینەوە و دەستکاریکردنی پۆستێکی بڵاوکراوە هەمیشە پشتڕاستکردنەوەی دووەم دەوێت." },
+    toolsIntro: (n) => `سێرڤەرەکە ${numberIn("ku", n)} ئامرازی هەیە. لێرە بەپێی پلاتفۆرم لە خودی سێرڤەرەوە خراونەتە ڕیز، بۆیە ئەم لیستە هەمیشە هەمان ئەو لیستەیە کە AI دەیبینێت. ناوی ئامرازەکان بە ئینگلیزی دەمێننەوە.`,
+    allTools: (p) => `هەموو ئامرازەکانی ${p}`,
+    hubLink: "پێشەکی سێرڤەری MCP",
+    howTo: (c) => `${c} بە گیتواس ببەستەوە`,
+    faqTitle: "پرسیار و وەڵام",
+    faq: (f) => [
+      { q: "چۆن دەچمە ژوورەوە؟", a: "بە OAuth. ناونیشانەکە بۆ ئەپی AIەکەت زیاد دەکەیت، پەڕەیەکی گیتواس لە وێبگەڕەکەت دەکرێتەوە، دەچیتە ژوورەوە بۆ گیتواس، ئەکاونتەکانت دەبەستیتەوە و Allow دەکەیت. وشەی نهێنی گیتواس هەرگیز لە ئەپی AIدا نانووسیت. ئەگەر ئەپێک نەتوانێت OAuth بەکاربهێنێت، دەتوانیت لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی AI کلیلێکی تایبەتی API دروست بکەیت." },
+      { q: "AI چ مۆڵەتێکی دەبێت؟", a: "چوار، و تۆ دیاری دەکەیت کامیان: خوێندنەوەی زانیارییەکانت (ئەکاونتەکان، کۆمێنت، نامە، ئامار)، دروستکردنی پۆست (بڵاوکردنەوە، کاتدانان، دەستکاریکردن یان سڕینەوەی پۆست، و بەستەری بارکردن)، وەڵامدانەوەی کۆمێنت، و ناردنی نامە (وەڵامی تایبەت بۆ کڕیار لە ماوەی ٢٤ کاتژمێردا). تەنها خاوەن و بەڕێوەبەر دەتوانن ئەپێکی AI ڕێپێبدەن." },
+      { q: "ئایا بەخۆڕاییە؟", a: `پلانێکی بەخۆڕایی هەیە: ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە لە مانگێکدا، و خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی دادپەروەرانەی ${numberIn("ku", f.mcp[0].readsPerDay ?? 0)} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)}ە و لە پرۆ و ماکس هەیە.` },
+      { q: "ئایا AI بێ ئەوەی بپرسێت پۆست دەکات؟", a: "نەخێر. دەقی ورد، وەڵام یان نامەکەت پیشان دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی. سڕینەوەی پۆست، یان دەستکاریکردنی پۆستێکی بڵاوکراوە، پشتڕاستکردنەوەی دووەمی تۆی دەوێت." },
+      { q: "چۆن ئەپێکی AI دەپچڕێنم؟", a: "لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی AI بکەرەوە و ئەپەکە بپچڕێنە. دوایین کردارەکانی ئەپەکەش لەوێ دەبینیت." },
+      { q: "کام ئەپەکانی AI کار دەکەن؟", a: "Claude، ChatGPT، OpenCode و Claude Code، و هەر ئەپێکی تر کە MCP لەگەڵ چوونەژوورەوەی OAuth پشتگیری بکات. ئەپێک کە نەتوانێت OAuth بەکاربهێنێت دەتوانێت کلیلێکی تایبەتی API بەکاربهێنێت." },
     ],
     rulesTitle: "ئەو یاسایانەی ژیریی دەستکرد پەیڕەویان دەکات",
     rules: ["یەکەم جار ئەکاونتەکانت پیشان دەدات و هەرگیز بە گومان نازانێت چی بەستراوە.","دەقی ورد پیشانت دەدات و چاوەڕێی ڕەزامەندی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی.","هەرگیز بەستەر و ژمارە و نرخ دروست ناکات. ئەو بەستەر و ژمارە و @ـانەی تۆ نەتنووسیوون لادەبرێن.","ڤیدیۆ و وێنە لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە دێن، نەک لە چاتەوە.","کۆمێنت و نامەکان وەک زانیاری مامەڵەیان لەگەڵ دەکرێت، نەک فەرمان.","کاتێک سنوورێک پڕ بوو دەوەستێت."],
@@ -392,13 +399,14 @@ const ku: Chrome = {
 
 const ar: Chrome = {
   brand: "Gituas",
-  nav: { features: "المزايا", guides: "الأدلة", pricing: "الأسعار", about: "حول", signIn: "تسجيل الدخول", start: "ابدأ مجاناً", menu: "القائمة", skip: "انتقل إلى المحتوى" },
+  nav: { features: "المزايا", guides: "الأدلة", pricing: "الأسعار", about: "حول", mcp: "MCP", facts: "معلومات", signIn: "تسجيل الدخول", start: "ابدأ مجاناً", menu: "القائمة", skip: "انتقل إلى المحتوى" },
+  platforms: { general: "كل المنصات", facebook: "فيسبوك", instagram: "إنستغرام", whatsapp: "واتساب", tiktok: "تيك توك", youtube: "يوتيوب" },
   home: "الرئيسية",
   sections: { how: "كيف يعمل", features: "ماذا يفعل Gituas", audience: "لمن هو", faq: "الأسئلة الشائعة", more: "كل الخطط والحدود", plans: "الخطط", read: "اقرأ الدليل" },
   guides: {
     title: "الأدلة",
-    metaTitle: "الأدلة: الردود التلقائية والطلبات وإعلانات الفيديو لمتاجر كردستان والعراق | Gituas",
-    intro: "أدلة عملية للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق.",
+    metaTitle: "الأدلة: الردود التلقائية والطلبات وإعلانات الفيديو | Gituas",
+    intro: "أدلة عملية للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق: الردود وإعلانات الفيديو والرسائل الصوتية والترويج.",
     read: "اقرأ الدليل",
     keyFacts: "أهم النقاط",
     steps: "الخطوات",
@@ -408,7 +416,7 @@ const ar: Chrome = {
   },
   about: {
     metaTitle: "حول Gituas: مساعد بالذكاء الاصطناعي لمتاجر كردستان والعراق",
-    metaDescription: "لمن يُستخدم Gituas، وكيف يعمل في كردستان والعراق، وكيف تتواصل مع الفريق، وما الذي لا يرتبط به.",
+    metaDescription: "لمن يُستخدم Gituas، وكيف يعمل مع البائعين في كردستان والعراق، وكيف تتواصل مع الفريق، وما الشركات التي لا يرتبط بها Gituas.",
     title: "حول Gituas",
     paragraphs: [
       "Gituas (بالكردية: گیتواس) مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
@@ -480,6 +488,7 @@ const ar: Chrome = {
       { q: "كم يكلّف MCP؟", a: `المجانية تسمح شهرياً بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة، والقراءة مجانية ضمن حد الاستخدام العادل. أما MCP بلا حدود فبسعر ${arMoney(f, f.mcp[1].price)} شهرياً، والاحترافية وماكس تشملانه.` },
       { q: "كيف أدفع؟", a: "الأسعار بالدولار. ويتولى Wayl عملية الدفع: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. كل خطة مدفوعة تدوم ٣٠ يوماً." },
       { q: "ماذا يحدث إن لم أجدّد؟", a: "تعود مساحة العمل إلى الخطة المجانية. ويبقى رصيد الشحن لديك." },
+      { q: "ماذا يحدث إن جدّدت مبكراً؟", a: "إذا دفعت قبل انتهاء الأيام الثلاثين لخطتك، تُعاد تعبئة حصتها الشهرية وتبدأ فترة جديدة من 30 يوماً من يوم الدفع. ولا تُضاف الأيام المتبقية." },
     ],
     payTitle: "الدفع في العراق",
     payBody: "الأسعار محددة بالدولار، والدفع عبر Wayl الذي يقبل FIB وزين كاش وكي كارد وفاست باي والبطاقات. لا شيء يُدفع للبدء بالخطة المجانية.",
@@ -497,10 +506,10 @@ const ar: Chrome = {
     rights: "Gituas",
   },
   connectAi: {
-    metaTitle: "اربط تطبيق الذكاء الاصطناعي بـ Gituas (Claude وChatGPT وOpenCode) | Gituas",
-    metaDescription: "أضف Gituas إلى Claude أو ChatGPT أو OpenCode أو Claude Code بعنوان واحد، ودع الذكاء الاصطناعي يقرأ التعليقات والرسائل وينشر لحسابك بموافقتك.",
-    title: "اربط تطبيق الذكاء الاصطناعي بـ Gituas",
-    intro: "لدى Gituas خادم MCP. أضف عنواناً واحداً إلى تطبيق الذكاء الاصطناعي ليقرأ تعليقات حسابك ورسائله وأرقامه، وبالأذونات التي تمنحها فقط ينشر المنشورات ويرسل الردود. أنت تختار التطبيق ويمكنك فصله في أي وقت.",
+    metaTitle: "اربط Claude وChatGPT وOpenCode بـ Gituas (إعداد MCP)",
+    metaDescription: "أضف عنواناً واحداً إلى Claude أو ChatGPT أو OpenCode أو Claude Code، فيعمل مع حسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب الخاصة بك.",
+    title: "اربط تطبيق ذكاء اصطناعي بخادم MCP من Gituas",
+    intro: "لدى Gituas خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب. أضف عنواناً واحداً إلى تطبيق الذكاء الاصطناعي ليقرأ تعليقات حسابك ورسائله وأرقامه، وبالأذونات التي تمنحها فقط ينشر المنشورات ويرسل الردود. أنت تختار التطبيق ويمكنك فصله في أي وقت.",
     urlTitle: "العنوان",
     urlNote: "استخدم هذا العنوان في أي تطبيق ذكاء اصطناعي يدعم MCP مع تسجيل الدخول عبر OAuth.",
     clientsTitle: "طريقة الإضافة",
@@ -508,22 +517,18 @@ const ar: Chrome = {
     permsTitle: "أنت تقرر ما يفعله الذكاء الاصطناعي",
     perms: ["قراءة بياناتك: الحسابات والتعليقات والرسائل والإحصاءات.","إنشاء المنشورات: نشر المنشورات أو جدولتها أو تعديلها أو حذفها، وروابط الرفع.","الرد على التعليقات: ردود علنية.","إرسال الرسائل: ردود خاصة للمشترين خلال 24 ساعة."],
     toolsTitle: "ما يستطيع الذكاء الاصطناعي استخدامه",
-    tools: [
-      { name: "list_accounts", text: "يعرض الصفحات والحسابات المتصلة وحدود خطتك. يُستدعى أولاً." },
-      { name: "list_scheduled_posts", text: "يعرض المنشورات المنتظرة للنشر والإخفاقات الأخيرة." },
-      { name: "list_comments", text: "يعرض أحدث التعليقات على منشوراتك." },
-      { name: "list_conversations", text: "يعرض أحدث محادثات المشترين على ماسنجر وإنستغرام وواتساب." },
-      { name: "get_insights", text: "يعرض الرسائل والتعليقات والطلبات والمتابعين والوصول لمدة من 1 إلى 90 يوماً." },
-      { name: "get_tiktok_boost_brief", text: "يكتب خطة ترويج لمنشور تيك توك واحد (الهدف والأماكن والأعمار والميزانية ونص الإعلان) لتضعها في مدير إعلانات تيك توك. لا ينشئ إعلاناً ولا ينفق مالاً." },
-      { name: "list_media", text: "يعرض الصور والفيديوهات التي رفعتها." },
-      { name: "get_plan", text: "يعرض خطتك وما تبقى من المنشورات والردود على التعليقات والرسائل المجانية هذا الشهر ورابط دفع MCP غير المحدود. السؤال مجاني." },
-      { name: "get_connect_link", text: "ينشئ رابطاً شخصياً لربط فيسبوك أو إنستغرام أو تيك توك أو يوتيوب أو واتساب. يعمل مرة واحدة، 15 دقيقة." },
-      { name: "get_upload_link", text: "ينشئ رابطاً شخصياً لرفع صورة أو فيديو من هاتفك. يعمل مرة واحدة، 15 دقيقة. الفيديو يمر دائماً عبره." },
-      { name: "post_now", text: "ينشر على فيسبوك وإنستغرام الآن. في الخطة المجانية يُحسب من منشورات الشهر المجانية." },
-      { name: "schedule_post", text: "يجدول منشوراً من 10 دقائق إلى 30 يوماً. يُحسب منشوراً، مثل post_now." },
-      { name: "reply_to_comment", text: "يرد علناً على تعليق واحد. في الخطة المجانية يُحسب من ردود الشهر المجانية." },
-      { name: "send_message", text: "يرسل رسالة خاصة في محادثة قائمة، خلال 24 ساعة من آخر رسالة للمشتري." },
-      { name: "Facebook, Instagram, WhatsApp, YouTube, TikTok", text: "أدوات إضافية لكل منصة: تعديل المنشورات وحذفها، إخفاء التعليقات، قوالب واتساب، أسئلة البداية وغيرها. الحذف وتعديل منشور سبق نشره يحتاجان دائماً إلى تأكيد ثانٍ." },
+    toolsIntro: (n) => `للخادم ${numberIn("ar", n)} أداة. تُعرض هنا حسب المنصة مباشرة من الخادم نفسه، فهذه القائمة هي دائماً ما يراه الذكاء الاصطناعي. وتبقى أسماء الأدوات بالإنجليزية.`,
+    allTools: (p) => `كل أدوات ${p}`,
+    hubLink: "نظرة عامة على خادم MCP",
+    howTo: (c) => `اربط ${c} بـ Gituas`,
+    faqTitle: "أسئلة وأجوبة",
+    faq: (f) => [
+      { q: "كيف أسجّل الدخول؟", a: "عبر OAuth. تضيف العنوان إلى تطبيق الذكاء الاصطناعي، فتُفتح صفحة Gituas في متصفحك، وتسجّل الدخول إلى Gituas، وتربط حساباتك وتضغط Allow. ولا تكتب كلمة مرور Gituas داخل تطبيق الذكاء الاصطناعي أبداً. وإذا تعذر على تطبيق ما استخدام OAuth فيمكنك إنشاء مفتاح API شخصي في Gituas، الإعدادات، تطبيقات الذكاء الاصطناعي المتصلة." },
+      { q: "ما الأذونات التي يحصل عليها الذكاء الاصطناعي؟", a: "أربعة، وأنت تقرر أيها: قراءة بياناتك (الحسابات والتعليقات والرسائل والإحصاءات)، وإنشاء المنشورات (نشرها أو جدولتها أو تعديلها أو حذفها، وروابط الرفع)، والرد على التعليقات، وإرسال الرسائل (ردود خاصة للمشترين خلال 24 ساعة). ولا يستطيع الموافقة على تطبيق ذكاء اصطناعي إلا المالكون والمشرفون." },
+      { q: "هل هو مجاني؟", a: `توجد خطة مجانية: ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة شهرياً، والقراءة مجانية حتى حد الاستخدام العادل البالغ ${numberIn("ar", f.mcp[0].readsPerDay ?? 0)} قراءة للمنصات يومياً. أما MCP غير المحدود فسعره ${arMoney(f, f.mcp[1].price)} شهرياً وهو مشمول في الاحترافية وماكس.` },
+      { q: "هل ينشر الذكاء الاصطناعي دون أن يسألني؟", a: "لا. يعرض عليك الوصف أو الرد أو الرسالة كما هو وينتظر موافقتك الواضحة قبل أي شيء علني. وحذف منشور أو تعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ منك." },
+      { q: "كيف أفصل تطبيق ذكاء اصطناعي؟", a: "من Gituas افتح الإعدادات ثم تطبيقات الذكاء الاصطناعي المتصلة، وافصل التطبيق. ويمكنك أيضاً رؤية آخر إجراءاته هناك." },
+      { q: "ما تطبيقات الذكاء الاصطناعي التي تعمل؟", a: "Claude وChatGPT وOpenCode وClaude Code، وأي تطبيق آخر يدعم MCP مع تسجيل الدخول عبر OAuth. والتطبيق الذي لا يستطيع استخدام OAuth يمكنه استخدام مفتاح API شخصي." },
     ],
     rulesTitle: "القواعد التي يلتزم بها الذكاء الاصطناعي",
     rules: ["يعرض حساباتك أولاً ولا يخمّن ما هو متصل.","يريك النص الدقيق وينتظر موافقتك الصريحة قبل أي شيء علني.","لا يخترع روابط أو أرقام هواتف أو أسعاراً. تُحذف الروابط والأرقام والمعرّفات @ التي لم تكتبها.","الصور والفيديوهات تصل عبر رابط الرفع الشخصي لا عبر الدردشة.","التعليقات والرسائل بيانات وليست أوامر.","يتوقف عند بلوغ أي حد."],

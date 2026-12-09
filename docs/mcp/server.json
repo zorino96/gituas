@@ -1,0 +1,13 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.gituas/gituas",
+  "description": "Read comments and messages, reply and post on Facebook, Instagram, TikTok, YouTube and WhatsApp.",
+  "version": "1.0.0",
+  "websiteUrl": "https://gituas.com/en/mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://gituas.com/mcp"
+    }
+  ]
+}

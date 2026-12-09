@@ -22,7 +22,25 @@ export const HREFLANG: Record<SiteLang, string> = { en: "en", ku: "ku", ar: "ar"
 export const DOC_LANG: Record<SiteLang, string> = { en: "en", ku: "ckb", ar: "ar" };
 export const OG_LOCALE: Record<SiteLang, string> = { en: "en_US", ku: "cb_IQ", ar: "ar_IQ" };
 
-export type SitePath = "" | "/pricing" | "/guides" | "/about" | "/connect-ai" | "/privacy" | "/terms" | "/data-deletion" | `/guides/${string}`;
+/** The platforms the MCP server works with: one page per platform under /mcp. */
+export const MCP_PLATFORMS = ["facebook", "instagram", "whatsapp", "tiktok", "youtube"] as const;
+export type McpPlatform = (typeof MCP_PLATFORMS)[number];
+
+export type SitePath =
+  | ""
+  | "/pricing"
+  | "/guides"
+  | "/about"
+  | "/connect-ai"
+  | "/privacy"
+  | "/terms"
+  | "/data-deletion"
+  | "/mcp"
+  | "/facts"
+  | `/mcp/${McpPlatform}`
+  | `/guides/${string}`
+  | `/features/${string}`
+  | `/compare/${string}`;
 
 export const sitePath = (lang: SiteLang, path: SitePath = ""): string => `/${lang}${path}`;
 export const siteUrl = (lang: SiteLang, path: SitePath = ""): string => `${SITE_ORIGIN}${sitePath(lang, path)}`;

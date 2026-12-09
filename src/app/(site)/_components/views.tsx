@@ -4,23 +4,26 @@
 import Link from "next/link";
 
 import { CHROME } from "@/lib/site/chrome";
-import { CONTENT_UPDATED, guidesFor } from "@/lib/site/content";
-import { FEATURE_GUIDE } from "@/lib/site/feature-guides";
+import { CONTENT_UPDATED, featureFor, guidesFor, mcpHubFor, mcpUiFor } from "@/lib/site/content";
+import { FEATURE_GUIDE, FEATURE_PAGE, GUIDE_FEATURES } from "@/lib/site/feature-guides";
 import { sitePath, type SiteLang } from "@/lib/site/langs";
 import { numberIn, usdIn, type PricingFacts } from "@/lib/site/pricing";
 import type { Guide, Landing, Qa } from "@/lib/site/types";
 import { ku as kuDigits } from "@/lib/site/digits";
 
-/** "14 October 2026" in the page's language: when the prices and limits on the page were last checked. */
-const checkedDate = (lang: SiteLang) =>
-  new Date(`${CONTENT_UPDATED}T00:00:00Z`).toLocaleDateString(lang === "en" ? "en-GB" : lang === "ku" ? "ckb-IQ" : "ar-IQ", {
+/** "14 October 2026" in the page's language, for an ISO date. */
+export const dateLabel = (lang: SiteLang, iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === "en" ? "en-GB" : lang === "ku" ? "ckb-IQ" : "ar-IQ", {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   });
 
-function Faq({ title, items }: { title: string; items: Qa[] }) {
+/** The date the prices and limits on the page were last checked. */
+const checkedDate = (lang: SiteLang) => dateLabel(lang, CONTENT_UPDATED);
+
+export function Faq({ title, items }: { title: string; items: Qa[] }) {
   return (
     <section className="site-section" aria-labelledby="faq">
       <h2 id="faq">{title}</h2>
@@ -98,21 +101,39 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
         <div className="site-features">
           {landing.features.map((f, i) => {
             const slug = FEATURE_GUIDE[i];
+            const page = FEATURE_PAGE[i];
             return (
               <article key={f.title} className="site-feature">
                 <h3>{f.title}</h3>
                 <p>{f.body}</p>
-                {slug && (
+                {(page || slug) && (
                   <p className="site-feature-link">
-                    <Link href={sitePath(lang, `/guides/${slug}`)} className="site-link">
-                      {c.sections.read} →
-                    </Link>
+                    {page && (
+                      <>
+                        <Link href={sitePath(lang, `/features/${page}`)} className="site-link">
+                          {f.title} →
+                        </Link>{" "}
+                      </>
+                    )}
+                    {slug && (
+                      <Link href={sitePath(lang, `/guides/${slug}`)} className="site-link">
+                        {c.sections.read} →
+                      </Link>
+                    )}
                   </p>
                 )}
               </article>
             );
           })}
         </div>
+      </section>
+
+      <section className="site-section site-wrap" aria-labelledby="mcp-h">
+        <h2 id="mcp-h">{mcpHubFor(lang).title}</h2>
+        <p className="site-prose-lead">{mcpHubFor(lang).answer}</p>
+        <p className="site-more">
+          <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp} →</Link> <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi} →</Link> <Link href={sitePath(lang, "/facts")}>{c.nav.facts} →</Link>
+        </p>
       </section>
 
       <section className="site-section site-wrap" aria-labelledby="audience">
@@ -194,12 +215,8 @@ export function GuidesIndexView({ lang }: { lang: SiteLang }) {
 export function GuideView({ lang, guide }: { lang: SiteLang; guide: Guide }) {
   const c = CHROME[lang];
   const related = guidesFor(lang).filter((g) => guide.related.includes(g.slug));
-  const date = new Date(`${CONTENT_UPDATED}T00:00:00Z`).toLocaleDateString(lang === "en" ? "en-GB" : lang === "ku" ? "ckb-IQ" : "ar-IQ", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const updated = guide.updated ?? CONTENT_UPDATED;
+  const date = dateLabel(lang, updated);
   return (
     <article className="site-section site-wrap site-article">
       <nav className="site-crumbs" aria-label="Breadcrumb">
@@ -207,7 +224,7 @@ export function GuideView({ lang, guide }: { lang: SiteLang; guide: Guide }) {
       </nav>
       <h1>{guide.title}</h1>
       <p className="site-updated">
-        {c.guides.updated}: <time dateTime={CONTENT_UPDATED}>{date}</time>
+        {c.guides.updated}: <time dateTime={updated}>{date}</time>
       </p>
       <p className="site-answer">{guide.answer}</p>
 
@@ -263,6 +280,23 @@ export function GuideView({ lang, guide }: { lang: SiteLang; guide: Guide }) {
           </ul>
         </section>
       )}
+
+      <section>
+        <h2>{mcpUiFor(lang).moreTitle}</h2>
+        <ul>
+          {(GUIDE_FEATURES[guide.slug] ?? []).map((slug) => (
+            <li key={slug}>
+              <Link href={sitePath(lang, `/features/${slug}`)}>{featureFor(lang, slug)?.h1}</Link>
+            </li>
+          ))}
+          <li>
+            <Link href={sitePath(lang, "/mcp")}>{mcpHubFor(lang).title}</Link>
+          </li>
+          <li>
+            <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi}</Link>
+          </li>
+        </ul>
+      </section>
 
       <div className="site-article-cta">
         <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>

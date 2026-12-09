@@ -2,14 +2,16 @@
  "slug": "boost-which-post-and-audience",
  "en": {
   "slug": "boost-which-post-and-audience",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "Which Post Should a Small Shop Boost, and Who Should See It?",
   "metaTitle": "Which Post to Boost and Who Should See It | Gituas",
-  "metaDescription": "How a small shop picks the post to boost, the platform, the audience and a daily IQD budget, using its own comments, messages and orders.",
-  "answer": "Boost a post that already draws comments, messages and orders, and show it to people who match your own buyers: their cities and interests, within an age range that fits. Gituas (Kurdish: گیتواس) suggests which post is worth boosting, the platform, the audience and a daily budget in Iraqi dinar (IQD). It learns the cities and interests from the shop's own messages and orders; the age range comes from Instagram follower data when Instagram provides it, otherwise from a typical range for the platform. The ad itself is bought in Meta's own tools.",
+  "metaDescription": "How a small shop picks the post to boost, the platform, the audience and a daily budget, using its own comments, messages and orders.",
+  "answer": "Boost a post that already draws comments, messages and orders, and show it to people who match your own buyers: their cities and interests, within an age range that fits. Gituas (Kurdish: گیتواس) suggests which post is worth boosting, the platform, the audience and a daily budget. It learns the cities and interests from the shop's own messages and orders; the age range comes from Instagram follower data when Instagram provides it, otherwise from a typical range for the platform. The ad itself is bought in Meta's own tools.",
   "keyPoints": [
    "Boost a post that already draws comments, messages and orders.",
    "The cities and interests are learned from the shop's own messages and orders, at group level only; the age range comes from Instagram follower data or a platform default.",
-   "Gituas suggests a platform and a daily budget in IQD.",
+   "Gituas suggests a platform and a daily budget.",
    "Boost analyses are AI features, paid from the workspace's AI credit: Basic, Pro and Max include ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} a month.",
    "The ad is bought in Meta's own tools, and paying for Meta ads in Iraq needs an international card."
   ],
@@ -56,7 +58,7 @@
    {
     "h2": "How much should the daily budget be?",
     "paragraphs": [
-     "Use the daily budget in IQD that Gituas suggests. It is a suggestion, not a promise of results.",
+     "Use the daily budget that Gituas suggests. It is a suggestion, not a promise of results.",
      "No single figure suits every shop, so this guide gives none. The right amount depends on the post, the audience and what the shop can afford to spend each day.",
      "The owner sets the amount and decides whether to run the ad at all. Boost analyses are AI features, paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance. When the credit is used up they pause until next month or until you top up, while fixed replies and rules keep answering. The Free plan costs $0, has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first)."
     ]
@@ -71,7 +73,8 @@
    {
     "h2": "How should the shop check the result?",
     "paragraphs": [
-     "Read Insights and the Orders list after a few days. Look at whether the orders came from the cities you chose, and whether comments turned into orders. Run the Boost analysis again before the next boost, within the plan's daily limit."
+     "Read Insights and the Orders list after a few days. Look at whether the orders came from the cities you chose, and whether comments turned into orders. Run the Boost analysis again before the next boost; the Free plan allows one a day.",
+     "A boosted post is meant to bring more comments and messages. Switch on the auto-reply for that post before the ad starts, so a price question gets an answer even when you are busy. This is the job people give to a chatbot; here the answers come from your own product data."
     ]
    },
    {
@@ -103,7 +106,7 @@
    },
    {
     "q": "What daily budget does Gituas recommend?",
-    "a": "It suggests a daily budget in IQD. No fixed figure fits every shop, and the owner decides the amount."
+    "a": "It suggests a daily budget. No fixed figure fits every shop, and the owner decides the amount."
    }
   ],
   "related": [
@@ -121,7 +124,7 @@
    },
    {
     "name": "Read the audience and budget",
-    "text": "Note the platform, the cities, ages and interests, and the daily budget in IQD."
+    "text": "Note the platform, the cities, ages and interests, and the daily budget."
    },
    {
     "name": "Buy the ad in Meta's tools",
@@ -131,14 +134,16 @@
  },
  "ku": {
   "slug": "boost-which-post-and-audience",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "دوکانێکی بچووک کام پۆست بووست بکات، و پۆستەکە بۆ کێ نیشان بدرێت؟",
   "metaTitle": "کام پۆست بووست بکرێت و بۆ کێ نیشان بدرێت | گیتواس",
-  "metaDescription": "چۆن دوکانێکی بچووک پۆستی بووست، پلاتفۆرم، بینەر و بودجەی ڕۆژانە بە دینار هەڵدەبژێرێت، بە پشتبەستن بە کۆمێنت و نامە و داواکارییەکانی خۆی.",
-  "answer": "پۆستێک بووست بکە کە پێشتر کۆمێنت و نامە و داواکاری بۆ هاتووە، و نیشانی ئەو کەسانە بدە کە لە کڕیارەکانی خۆت دەچن، لە ڕووی شار و حەز و خولیاوە، لەگەڵ ڕێژەیەکی تەمەنی گونجاو. گیتواس (Gituas) پێشنیار دەکات کام پۆست شایانی بووستە، لەسەر کام پلاتفۆرم، بۆ کام بینەر، و بە چ بودجەیەکی ڕۆژانە بە دیناری عێراقی (IQD). شار و حەز و خولیاکان لە نامە و داواکارییەکانی خودی دوکانەکەوە فێر دەبێت؛ ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامەوە دێت کاتێک ئینستاگرام زانیاری دەدات، ئەگەرنا ڕێژەیەکی باوی ئەو پلاتفۆرمەیە. ڕیکلامەکە خۆی لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
+  "metaDescription": "چۆن دوکانێکی بچووک پۆستی بووست، پلاتفۆرم، بینەر و بودجەی ڕۆژانە هەڵدەبژێرێت، بە پشتبەستن بە کۆمێنت و نامە و داواکارییەکانی خۆی.",
+  "answer": "پۆستێک بووست بکە کە پێشتر کۆمێنت و نامە و داواکاری بۆ هاتووە، و نیشانی ئەو کەسانە بدە کە لە کڕیارەکانی خۆت دەچن، لە ڕووی شار و حەز و خولیاوە، لەگەڵ ڕێژەیەکی تەمەنی گونجاو. گیتواس (Gituas) پێشنیار دەکات کام پۆست شایانی بووستە، لەسەر کام پلاتفۆرم، بۆ کام بینەر، و بە چ بودجەیەکی ڕۆژانە. شار و حەز و خولیاکان لە نامە و داواکارییەکانی خودی دوکانەکەوە فێر دەبێت؛ ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامەوە دێت کاتێک ئینستاگرام زانیاری دەدات، ئەگەرنا ڕێژەیەکی باوی ئەو پلاتفۆرمەیە. ڕیکلامەکە خۆی لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
   "keyPoints": [
    "پۆستێک بووست بکە کە پێشتر کۆمێنت و نامە و داواکاری بۆ هاتووە.",
    "شار و حەز و خولیاکان لە نامە و داواکارییەکانی خودی دوکانەکە فێر دەبن، تەنها لەسەر ئاستی گرووپ، نەک کەسێک بە تەنها؛ ڕێژەی تەمەن لە داتای شوێنکەوتووانی ئینستاگرامەوە یان لە ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت.",
-   "گیتواس پلاتفۆرمێک و بودجەیەکی ڕۆژانە بە دینار پێشنیار دەکات.",
+   "گیتواس پلاتفۆرمێک و بودجەیەکی ڕۆژانە پێشنیار دەکات.",
    "شیکاریی بووست تایبەتمەندیی AIیە و لە باڵانسی AIی شوێنی کار دەدرێت: بنەڕەت، پرۆ و ماکس مانگانە {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار لەخۆ دەگرن.",
    "ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕدرێت، و دانی پارەی ڕیکلامی میتا لە عێراق کارتی نێودەوڵەتی دەوێت."
   ],
@@ -185,7 +190,7 @@
    {
     "h2": "بودجەی ڕۆژانە چەند بێت؟",
     "paragraphs": [
-     "ئەو بودجە ڕۆژانەیە بەکار بێنە کە گیتواس بە دینار پێشنیاری دەکات. ئەمە پێشنیارە، نەک بەڵێنی ئەنجام.",
+     "ئەو بودجە ڕۆژانەیە بەکار بێنە کە گیتواس پێشنیاری دەکات. ئەمە پێشنیارە، نەک بەڵێنی ئەنجام.",
      "یەک ژمارە بۆ هەموو دوکانێک ناگونجێت، بۆیە ئەم ڕێبەرە هیچ ژمارەیەک نادات. بڕی دروست بەندە بە پۆستەکە و بینەرەکە و ئەوەی دوکانەکە هەر ڕۆژێک دەتوانێت خەرجی بکات.",
      "خاوەن دوکان بڕەکە دیاری دەکات و خۆی بڕیار دەدات ڕیکلامەکە بەڕێوە ببات یان نا. شیکاریی بووست تایبەتمەندیی AIیە و لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو. کاتێک باڵانسەکە تەواو دەبێت، ئەو کارانە تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و ڕێساکان هەر وەڵام دەدەنەوە. پلانی بەخۆڕایی ٠ دۆلارە، سنووری کاتی نییە، و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە."
     ]
@@ -200,7 +205,8 @@
    {
     "h2": "دوکانەکە ئەنجامەکە چۆن بپشکنێت؟",
     "paragraphs": [
-     "دوای چەند ڕۆژێک Insights و لیستی داواکارییەکان بخوێنەوە. سەیر بکە داواکارییەکان لەو شارانەوە هاتوون کە هەڵتبژاردبوون یان نا، و ئایا کۆمێنتەکان بوونە داواکاری. پێش بووستی دواتر شیکاریی بووست دووبارە ئەنجام بدە، لەناو سنووری ڕۆژانەی پلانەکەتدا."
+     "دوای چەند ڕۆژێک Insights و لیستی داواکارییەکان بخوێنەوە. سەیر بکە داواکارییەکان لەو شارانەوە هاتوون کە هەڵتبژاردبوون یان نا، و ئایا کۆمێنتەکان بوونە داواکاری. پێش بووستی دواتر شیکاریی بووست دووبارە ئەنجام بدە؛ پلانی بەخۆڕایی ڕۆژانە یەکی ڕێگە دەدات.",
+     "پۆستی بووستکراو بۆ ئەوە دەکرێت کۆمێنت و نامەی زیاتر بهێنێت. پێش دەستپێکردنی ڕیکلامەکە وەڵامی خۆکار بۆ ئەو پۆستە بکەرەوە، بۆ ئەوەی پرسیاری نرخ وەڵام بدرێتەوە تەنانەت کاتێک تۆ سەرقاڵیت. ئەمە ئەو کارەیە کە خەڵک دەیدەنە بۆتێک؛ لێرەدا وەڵامەکان لە زانیاری بەرهەمەکانی خۆتەوە دێن."
     ]
    },
    {
@@ -232,7 +238,7 @@
    },
    {
     "q": "گیتواس چ بودجەیەکی ڕۆژانە پێشنیار دەکات؟",
-    "a": "بودجەیەکی ڕۆژانە بە دینار پێشنیار دەکات. هیچ ژمارەیەکی جێگیر بۆ هەموو دوکانێک ناگونجێت، و بڕەکە خاوەن دوکان دیاری دەکات."
+    "a": "بودجەیەکی ڕۆژانە پێشنیار دەکات. هیچ ژمارەیەکی جێگیر بۆ هەموو دوکانێک ناگونجێت، و بڕەکە خاوەن دوکان دیاری دەکات."
    }
   ],
   "related": [
@@ -250,7 +256,7 @@
    },
    {
     "name": "بینەر و بودجە بخوێنەوە",
-    "text": "پلاتفۆرم و شار و تەمەن و حەز و خولیاکان و بودجەی ڕۆژانە بە دینار تۆمار بکە."
+    "text": "پلاتفۆرم و شار و تەمەن و حەز و خولیاکان و بودجەی ڕۆژانە تۆمار بکە."
    },
    {
     "name": "ڕیکلامەکە لە ئامرازەکانی میتا بکڕە",
@@ -260,14 +266,16 @@
  },
  "ar": {
   "slug": "boost-which-post-and-audience",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "أي منشور يجب أن يروّج له المتجر الصغير، ومن يجب أن يراه؟",
-  "metaTitle": "أي منشور تروّج له ولمن تعرضه؟ | Gituas",
-  "metaDescription": "كيف يختار المتجر الصغير المنشور الذي يروّج له، والمنصة والجمهور والميزانية اليومية بالدينار، اعتماداً على تعليقاته ورسائله وطلباته.",
-  "answer": "روّج لمنشور يجذب أصلاً تعليقات ورسائل وطلبات، واعرضه على أشخاص يشبهون زبائنك من حيث المدينة والاهتمامات، ضمن فئة عمرية مناسبة. يقترح Gituas أي منشور يستحق الترويج، والمنصة، والجمهور، وميزانية يومية بالدينار العراقي (IQD). ويتعرّف على المدن والاهتمامات من رسائل المتجر وطلباته، أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. أما الإعلان فيُشترى من أدوات Meta نفسها.",
+  "metaTitle": "ترويج منشور فيسبوك وإنستغرام: أي منشور ولمن يظهر؟",
+  "metaDescription": "كيف يختار المتجر الصغير المنشور الذي يروّج له، والمنصة والجمهور والميزانية اليومية، اعتماداً على تعليقاته ورسائله وطلباته.",
+  "answer": "روّج لمنشور يجذب أصلاً تعليقات ورسائل وطلبات، واعرضه على أشخاص يشبهون زبائنك من حيث المدينة والاهتمامات، ضمن فئة عمرية مناسبة. يقترح Gituas أي منشور يستحق الترويج، والمنصة، والجمهور، وميزانية يومية. ويتعرّف على المدن والاهتمامات من رسائل المتجر وطلباته، أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. أما الإعلان فيُشترى من أدوات Meta نفسها.",
   "keyPoints": [
    "روّج لمنشور يجذب أصلاً تعليقات ورسائل وطلبات.",
    "يتعرّف Gituas على المدن والاهتمامات من رسائل المتجر وطلباته، وعلى مستوى المجموعات فقط؛ وتأتي الفئة العمرية من بيانات متابعي إنستغرام أو من نطاق شائع للمنصة.",
-   "يقترح Gituas منصة وميزانية يومية بالدينار العراقي.",
+   "يقترح Gituas منصة وميزانية يومية.",
    "تحليلات الترويج ميزة ذكاء اصطناعي تُدفع من رصيد مساحة العمل: تشمل الأساسية والاحترافية وماكس {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار شهرياً.",
    "يُشترى الإعلان من أدوات Meta نفسها، ويحتاج دفع إعلانات Meta في العراق إلى بطاقة دولية."
   ],
@@ -314,7 +322,7 @@
    {
     "h2": "كم يجب أن تكون الميزانية اليومية؟",
     "paragraphs": [
-     "استخدم الميزانية اليومية بالدينار التي يقترحها Gituas. هي اقتراح وليست وعداً بنتائج.",
+     "استخدم الميزانية اليومية التي يقترحها Gituas. هي اقتراح وليست وعداً بنتائج.",
      "لا يناسب رقم واحد كل المتاجر، لذلك لا يذكر هذا الدليل رقماً. يعتمد المبلغ المناسب على المنشور والجمهور وما يستطيع المتجر إنفاقه كل يوم.",
      "صاحب المتجر هو من يحدد المبلغ ويقرر ما إذا كان سيشغّل الإعلان أصلاً. وتحليلات الترويج ميزة ذكاء اصطناعي تُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن. وعند نفاده تتوقف حتى الشهر القادم أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة. الخطة المجانية تكلفتها ٠ دولار، بلا مدة محددة، وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق)."
     ]
@@ -329,7 +337,8 @@
    {
     "h2": "كيف يتحقق المتجر من النتيجة؟",
     "paragraphs": [
-     "اقرأ Insights وقائمة الطلبات بعد أيام قليلة. انظر إن كانت الطلبات قد جاءت من المدن التي اخترتها، وإن كانت التعليقات قد تحولت إلى طلبات. شغّل تحليل الترويج مرة أخرى قبل الترويج التالي، ضمن الحد اليومي للخطة."
+     "اقرأ Insights وقائمة الطلبات بعد أيام قليلة. انظر إن كانت الطلبات قد جاءت من المدن التي اخترتها، وإن كانت التعليقات قد تحولت إلى طلبات. شغّل تحليل الترويج مرة أخرى قبل الترويج التالي؛ وتسمح الخطة المجانية بتحليل واحد في اليوم.",
+     "المنشور المروَّج يُراد منه جلب تعليقات ورسائل أكثر. شغّل الرد التلقائي لذلك المنشور قبل بدء الإعلان، فيجد سؤال السعر جواباً حتى وأنت مشغول. هذه هي المهمة التي يسندها الناس إلى بوت، أما هنا فتأتي الإجابات من بيانات منتجاتك أنت. وبعض الناس يسميه «رد آلي»."
     ]
    },
    {
@@ -361,7 +370,7 @@
    },
    {
     "q": "ما الميزانية اليومية التي يوصي بها Gituas؟",
-    "a": "يقترح ميزانية يومية بالدينار. لا يناسب رقم ثابت كل المتاجر، وصاحب المتجر هو من يحدد المبلغ."
+    "a": "يقترح ميزانية يومية. لا يناسب رقم ثابت كل المتاجر، وصاحب المتجر هو من يحدد المبلغ."
    }
   ],
   "related": [
@@ -379,7 +388,7 @@
    },
    {
     "name": "اقرأ الجمهور والميزانية",
-    "text": "دوّن المنصة والمدن والأعمار والاهتمامات والميزانية اليومية بالدينار."
+    "text": "دوّن المنصة والمدن والأعمار والاهتمامات والميزانية اليومية."
    },
    {
     "name": "اشترِ الإعلان من أدوات Meta",

@@ -49,7 +49,7 @@ export function dict(lang: Lang): Dict {
 
 /**
  * The language of this request, server only: the gm_lang cookie when the visitor chose one, else the browser's
- * Accept-Language and country (English for the world, Sorani at home in Iraq; rules in ./detect.ts).
+ * Accept-Language and country (English for the world, Sorani at home in Iraq; rules in ./detect.ts, and the country is only the optional cf-ipcountry header).
  *
  * `mcpFlow: true` is for the pages an AI app sends a person to (see ./mcp-default.ts): the flow's own gm_lang_mcp cookie, else English,
  * and the saved gm_lang is neither read nor written there.
@@ -60,7 +60,7 @@ export async function getLang(opts: { publicSite?: boolean; mcpFlow?: boolean } 
   if (isLang(v)) return v;
   try {
     const h = await headers();
-    return detectLang({ acceptLanguage: h.get("accept-language"), country: h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry"), arabicInIraq: opts.publicSite });
+    return detectLang({ acceptLanguage: h.get("accept-language"), country: h.get("cf-ipcountry"), publicSite: opts.publicSite });
   } catch {
     return DEFAULT_LANG;
   }

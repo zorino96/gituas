@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { legalEnglishMetadata, legalGraph } from "@/lib/site/legal-i18n";
 import { db } from "@/lib/db";
 import { Updated, Lead, H2, P, UL, LI, Strong, InLink, ExtLink, Translations } from "../prose";
 
-export const metadata: Metadata = {
-  title: "Data Deletion · Gituas",
-  description: "How to delete your Gituas or Hawalnoos data: disconnect an account, or ask us to delete everything.",
-};
+export const metadata: Metadata = legalEnglishMetadata("data-deletion");
 
 const REQUEST = "mailto:hello@gituas.com?subject=Data%20Deletion%20Request";
 
@@ -25,6 +23,7 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
   const doneAt = code ? await requestStatus(code) : null;
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "data-deletion") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Data Deletion</h1>
       <Translations page="data-deletion" />
       <Updated date="October 10, 2026" />

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import BodyAr from "@/app/(legal)/i18n/terms.ar";
 import BodyKu from "@/app/(legal)/i18n/terms.ku";
-import { isLegalLang, LEGAL_LANGS, legalMetadata } from "@/lib/site/legal-i18n";
+import { isLegalLang, LEGAL_LANGS, legalGraph, legalMetadata } from "@/lib/site/legal-i18n";
 
 // Kurdish and Arabic only: the English original stays at /terms (registered with the platforms) and is binding.
 export const revalidate = 3600;
@@ -22,6 +22,7 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
   const Body = lang === "ku" ? BodyKu : BodyAr;
   return (
     <section className="site-section site-wrap site-article">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph(lang, "terms") }} />
       <Body />
     </section>
   );

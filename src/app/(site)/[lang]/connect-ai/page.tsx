@@ -1,40 +1,50 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { McpConnect } from "@/components/mcp-connect";
+import { publicTools } from "@/lib/mcp/catalog";
 import { CHROME } from "@/lib/site/chrome";
-import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
-import { breadcrumbs, graph, organization, pageMetadata } from "@/lib/site/seo";
+import { isSiteLang, MCP_PLATFORMS, sitePath, siteUrl, SITE_LANGS } from "@/lib/site/langs";
+import { pricingFacts } from "@/lib/site/pricing";
+import { breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
+import { Faq } from "../../_components/views";
+import { MCP_URL, ToolList } from "../../_components/mcp-views";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
 export const generateStaticParams = () => SITE_LANGS.map((lang) => ({ lang }));
 
-const MCP_URL = "https://gituas.com/mcp";
-
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isSiteLang(lang)) return {};
   const c = CHROME[lang].connectAi;
-  return pageMetadata({ lang, path: "/connect-ai", title: c.metaTitle, description: c.metaDescription });
+  return pageMetadata({ lang, path: "/connect-ai", title: c.metaTitle, description: c.metaDescription, og: "connect-ai" });
 }
+
+/** The sentences of a client's instructions, one step each. */
+const stepsOf = (how: string): string[] => how.split(/(?<=[.؛۔])\s+/).map((s) => s.trim()).filter(Boolean);
 
 export default async function ConnectAiPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isSiteLang(lang)) notFound();
   const chrome = CHROME[lang];
   const c = chrome.connectAi;
+  const url = siteUrl(lang, "/connect-ai");
+  const tools = publicTools();
+  const faq = c.faq(pricingFacts());
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: graph(
-            organization(),
-            { "@type": "WebPage", name: c.title, description: c.metaDescription, url: siteUrl(lang, "/connect-ai"), inLanguage: lang },
+          __html: pageGraph(
+            webPage({ lang, path: "/connect-ai", name: c.title, description: c.metaDescription, mainEntityId: `${url}#faq` }),
+            ...c.clients.map((x) => howToSteps({ id: `${url}#howto-${x.name.toLowerCase().replace(/\s+/g, "-")}`, name: c.howTo(x.name), steps: stepsOf(x.how), lang })),
+            faqPage(faq, `${url}#faq`),
             breadcrumbs([
               { name: chrome.home, url: siteUrl(lang) },
-              { name: c.title, url: siteUrl(lang, "/connect-ai") },
+              { name: c.title, url },
             ]),
           ),
         }}
@@ -63,13 +73,21 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
           ))}
         </ul>
         <h2>{c.toolsTitle}</h2>
-        <ul>
-          {c.tools.map((t) => (
-            <li key={t.name}>
-              <code dir="ltr">{t.name}</code>: {t.text}
-            </li>
-          ))}
-        </ul>
+        <p>{c.toolsIntro(tools.length)}</p>
+        {[...MCP_PLATFORMS, "general" as const].map((p) => (
+          <section key={p}>
+            <h3>{chrome.platforms[p]}</h3>
+            <ToolList lang={lang} tools={tools.filter((t) => t.platform === p)} />
+            {p !== "general" && (
+              <p>
+                <Link href={sitePath(lang, `/mcp/${p}`)}>{c.allTools(chrome.platforms[p])}</Link>
+              </p>
+            )}
+          </section>
+        ))}
+        <p>
+          <Link href={sitePath(lang, "/mcp")}>{c.hubLink}</Link>
+        </p>
         <h2>{c.rulesTitle}</h2>
         <ul>
           {c.rules.map((p) => (
@@ -82,6 +100,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
             <li key={p}>{p}</li>
           ))}
         </ul>
+        <Faq title={c.faqTitle} items={faq} />
         <p>{c.privacy}</p>
         <p>
           <a href="/login">{c.start}</a>

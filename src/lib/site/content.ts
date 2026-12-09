@@ -7,10 +7,15 @@ import g3 from "./content/guides/kurdish-ai-video-ads.json";
 import g4 from "./content/guides/boost-which-post-and-audience.json";
 import g5 from "./content/guides/kurdish-voice-notes-and-orders.json";
 import g6 from "./content/guides/ai-replies-without-inventing-prices.json";
+import factsJson from "./content/facts.json";
+import feature1 from "./content/features/comment-auto-reply.json";
+import compare1 from "./content/compare/ai-replies-vs-keyword-bots.json";
+import feature2 from "./content/features/inbox-auto-reply.json";
 import landingJson from "./content/landing.json";
-import type { SiteLang } from "./langs";
-import { fillFacts } from "./pricing";
-import type { Guide, Landing } from "./types";
+import mcpJson from "./content/mcp.json";
+import type { McpPlatform, SiteLang } from "./langs";
+import { fillFacts, numberIn } from "./pricing";
+import type { FactsCopy, FeaturePage, Guide, Landing, McpPageCopy, Qa } from "./types";
 
 const landing = landingJson as unknown as Record<SiteLang, Landing>;
 const guides = [g1, g2, g3, g4, g5, g6] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
@@ -39,4 +44,122 @@ export const guidesFor = (lang: SiteLang): Guide[] => (filledGuides[lang] ??= gu
 export const guideFor = (lang: SiteLang, slug: string): Guide | null => {
   const i = guides.findIndex((g) => g.slug === slug);
   return i < 0 ? null : (guidesFor(lang)[i] ?? null);
+};
+
+// ---- The /mcp pages: the hub and one page per platform (content/mcp.json), filled with the same {tokens} as the guides. ----
+
+/** The words around the MCP pages' lists and links; {n} and {platform} are filled by the page. */
+export interface McpUi {
+  asksTitle: string;
+  limitsTitle: string;
+  confirmTitle: string;
+  stepsTitle: string;
+  toolsTitle: string;
+  toolsIntro: string;
+  toolsIntroGeneral: string;
+  readOnly: string;
+  writes: string;
+  destructive: string;
+  faqTitle: string;
+  platformsTitle: string;
+  platformLink: string;
+  hubLink: string;
+  connectLink: string;
+  connectLead: string;
+  guidesTitle: string;
+  updated: string;
+  start: string;
+  onThisPage: string;
+  moreTitle: string;
+}
+
+/** One platform page: McpPageCopy plus the steps and the note on what needs a confirm. */
+export interface McpPlatformCopy extends McpPageCopy {
+  confirmNote: string;
+  steps: string[];
+}
+
+export interface McpHubCopy {
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  answer: string;
+  sections: { h2: string; paragraphs: string[] }[];
+  platformCards: Record<McpPlatform, string>;
+  generalTitle: string;
+  generalText: string;
+  faq: Qa[];
+}
+
+const mcp = mcpJson as unknown as {
+  updated: string;
+  hub: Record<SiteLang, McpHubCopy>;
+  ui: Record<SiteLang, McpUi>;
+  platforms: Record<McpPlatform, Record<SiteLang, McpPlatformCopy>>;
+};
+
+/** The date the /mcp pages were last edited (ISO). */
+export const MCP_UPDATED = mcp.updated;
+
+export const mcpHubFor = (lang: SiteLang): McpHubCopy => fillDeep(mcp.hub[lang], lang);
+export const mcpUiFor = (lang: SiteLang): McpUi => mcp.ui[lang];
+export const mcpPlatformFor = (lang: SiteLang, platform: McpPlatform): McpPlatformCopy => fillDeep(mcp.platforms[platform][lang], lang);
+
+// ---- The /facts page (content/facts.json): the product's verified facts, with the prices and limits read from the product's own settings. ----
+
+const facts = factsJson as unknown as { updated: string } & Record<SiteLang, FactsCopy>;
+
+/** The date the /facts page was last edited (ISO). */
+export const FACTS_UPDATED = facts.updated;
+
+/** The facts page in one language. `tools` is the number of MCP tools the server registers (the page passes it, so the text never states a stale count). */
+export const factsFor = (lang: SiteLang, tools: number): FactsCopy => {
+  const filledFacts = fillDeep(facts[lang], lang);
+  return JSON.parse(JSON.stringify(filledFacts).replaceAll("{tools}", numberIn(lang, tools))) as FactsCopy;
+};
+
+// ---- The /features pages (content/features/*.json): one direct answer, the steps and what it will not do, each leading into a guide. ----
+
+export interface FeatureCopy extends FeaturePage {
+  details: { h2: string; paragraphs: string[] }[];
+  published: string;
+  updated: string;
+}
+
+const features = [feature1, feature2] as unknown as ({ slug: string; published: string; updated: string } & Record<SiteLang, FeaturePage & { details: FeatureCopy["details"] }>)[];
+
+export const featureSlugs = (): string[] => features.map((f) => f.slug);
+
+export const featureFor = (lang: SiteLang, slug: string): FeatureCopy | null => {
+  const f = features.find((x) => x.slug === slug);
+  return f ? { ...fillDeep(f[lang], lang), published: f.published, updated: f.updated } : null;
+};
+
+// ---- The /compare pages (content/compare/*.json): a plain comparison of two ways to do one job. ----
+
+export interface CompareCopy {
+  slug: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  answer: string;
+  columns: { aspect: string; bot: string; gituas: string };
+  rows: { aspect: string; bot: string; gituas: string }[];
+  details: { h2: string; paragraphs: string[] }[];
+  whenBot: string[];
+  faq: Qa[];
+  /** Slug of the guide this page leads into. */
+  guide: string;
+  published: string;
+  updated: string;
+}
+
+const compares = [compare1] as unknown as ({ slug: string; published: string; updated: string } & Record<SiteLang, Omit<CompareCopy, "published" | "updated">>)[];
+
+export const compareSlugs = (): string[] => compares.map((c) => c.slug);
+
+export const compareFor = (lang: SiteLang, slug: string): CompareCopy | null => {
+  const c = compares.find((x) => x.slug === slug);
+  return c ? { ...fillDeep(c[lang], lang), published: c.published, updated: c.updated } : null;
 };

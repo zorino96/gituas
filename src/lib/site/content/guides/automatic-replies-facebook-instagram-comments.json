@@ -2,6 +2,8 @@
  "slug": "automatic-replies-facebook-instagram-comments",
  "en": {
   "slug": "automatic-replies-facebook-instagram-comments",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "How to reply automatically to Facebook and Instagram comments in Kurdish and Arabic",
   "metaTitle": "Automatic Facebook and Instagram Comment Replies in Kurdish",
   "metaDescription": "How to reply to 'how much?' comments on Facebook and Instagram in Kurdish and Arabic, with a public reply, a private price message and set-up steps.",
@@ -18,7 +20,8 @@
     "paragraphs": [
      "Because the buyer asks in public and then waits for the seller to answer. «نرخی چەندە؟» is one of the questions sellers in Kurdistan and Iraq get again and again, together with delivery to my city, size or colour, and address.",
      "Online selling in Kurdistan and Iraq runs largely through social media: a comment, then a direct message or WhatsApp, then cash on delivery. Industry estimates put the social-led share of Iraqi e-commerce at roughly 80 to 90 percent (estimates, not measured figures), and a 2020 survey of 150 online shoppers in Erbil found that 67.3% paid cash on delivery.",
-     "A price question sits under the post, where other readers can see whether it was answered. Answering usually within about half a minute, around the clock, is what automatic replies are for."
+     "A price question sits under the post, where other readers can see whether it was answered. Answering usually within about half a minute, around the clock, is what automatic replies are for.",
+     "People often look for this as an Instagram auto-reply or a comment chatbot. Gituas covers both jobs: it answers the comment and moves the buyer to a direct message, using the product and prices you linked to the post."
     ]
    },
    {
@@ -137,6 +140,8 @@
  },
  "ku": {
   "slug": "automatic-replies-facebook-instagram-comments",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "چۆن وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام بە شێوەی خۆکار بدەیتەوە، بە کوردی و عەرەبی",
   "metaTitle": "وەڵامی خۆکار بۆ کۆمێنتەکانی فەیسبووک و ئینستاگرام بە کوردی",
   "metaDescription": "چۆن وەڵامی کۆمێنتی «نرخی چەندە؟» لەسەر فەیسبووک و ئینستاگرام بە کوردی و عەرەبی بدەیتەوە: وەڵامی گشتی، نرخ بە نامەی تایبەت و هەنگاوەکانی ڕێکخستن.",
@@ -153,7 +158,8 @@
     "paragraphs": [
      "چونکە کڕیار لە بەردەم هەموواندا دەپرسێت و پاشان چاوەڕێی وەڵامی فرۆشیار دەکات. «نرخی چەندە؟» یەکێکە لەو پرسیارانەی فرۆشیارانی کوردستان و عێراق دووبارە و دووبارە ڕووبەڕووی دەبنەوە، لەگەڵ پرسیاری گەیاندن بۆ شارەکەم، قیاس یان ڕەنگ، و ناونیشان.",
      "فرۆشتن لە کوردستان و عێراقدا بە زۆری لە ڕێگەی سۆشیاڵ میدیاوە ئەنجام دەدرێت: کۆمێنت، پاشان نامە یان واتساپ، پاشان پارەدان لە کاتی گەیاندندا. خەمڵاندنەکانی پیشەسازی دەڵێن نزیکەی ٨٠ بۆ ٩٠ لە سەدای بازرگانیی ئەلیکترۆنیی عێراق بە سۆشیاڵ میدیاوە بەڕێوە دەچێت (خەمڵاندنن، نەک ژمارەی پێوراو)، و ڕاپرسییەکی ساڵی ٢٠٢٠ لەسەر ١٥٠ کڕیاری ئۆنلاین لە هەولێر دۆزییەوە کە ٦٧٫٣ لە سەدای وەڵامدەرەکان لە کاتی گەیاندندا پارەکەیان داوە.",
-     "پرسیاری نرخ لە ژێر پۆستەکەدایە و خوێنەرانی دیکە دەبینن وەڵام دراوەتەوە یان نا. وەڵامدانەوە بە زۆری لە ماوەی نیو خولەکێکدا و شەو و ڕۆژ، ئەو کارەیە کە وەڵامی خۆکار بۆی دروست کراوە."
+     "پرسیاری نرخ لە ژێر پۆستەکەدایە و خوێنەرانی دیکە دەبینن وەڵام دراوەتەوە یان نا. وەڵامدانەوە بە زۆری لە ماوەی نیو خولەکێکدا و شەو و ڕۆژ، ئەو کارەیە کە وەڵامی خۆکار بۆی دروست کراوە.",
+     "خەڵک زۆرجار بەم شێوەیە بۆی دەگەڕێن: وەڵامی خۆکاری ئینستاگرام یان بۆتی کۆمێنت. گیتواس هەردوو کارەکە دەکات: وەڵامی کۆمێنتەکە دەداتەوە و کڕیار دەبات بۆ نامەی تایبەت، بە پشتبەستن بە بەرهەم و نرخەکانی کە بە پۆستەکەوە بەستراون."
     ]
    },
    {
@@ -272,9 +278,11 @@
  },
  "ar": {
   "slug": "automatic-replies-facebook-instagram-comments",
+  "published": "2026-10-14",
+  "updated": "2026-12-09",
   "title": "كيف ترد تلقائياً على تعليقات فيسبوك وإنستغرام بالكردية والعربية",
   "metaTitle": "الردود التلقائية على تعليقات فيسبوك وإنستغرام بالكردية",
-  "metaDescription": "كيف ترد تلقائياً على تعليقات «بكم؟» في فيسبوك وإنستغرام بالكردية والعربية: رد علني، ورسالة خاصة بالسعر، وخطوات الإعداد.",
+  "metaDescription": "كيف ترد تلقائياً على تعليقات «بكم؟» في فيسبوك وإنستغرام بالكردية والعربية: رد علني، ورسالة خاصة بالسعر، وخطوات الإعداد في Gituas.",
   "answer": "يرد Gituas تلقائياً على تعليقات فيسبوك (Facebook) وإنستغرام (Instagram) بالكردية (السورانية) والعربية. التعليق مثل «بكم؟» (بالكردية «نرخی چەندە؟») يحصل على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة عادةً خلال نحو نصف دقيقة. تربط منتجاً وأسعاره بمنشور مرة واحدة؛ والخطة المجانية تشمل أحدث ٣ منشورات.",
   "keyPoints": [
    "تعليق «بكم؟» يحصل على رد علني ورسالة خاصة بالسعر عادةً خلال نحو نصف دقيقة.",
@@ -288,7 +296,8 @@
     "paragraphs": [
      "لأن المشتري يسأل أمام الجميع ثم ينتظر رد البائع. «بكم؟» من الأسئلة التي يتلقاها البائعون في كردستان والعراق مراراً، مع سؤال التوصيل إلى مدينتي، والمقاس أو اللون، والعنوان.",
      "يجري البيع في كردستان والعراق في الغالب عبر وسائل التواصل الاجتماعي: تعليق، ثم رسالة خاصة أو واتساب (WhatsApp)، ثم الدفع عند الاستلام. تشير تقديرات القطاع إلى أن حصة التجارة الإلكترونية في العراق التي تقودها وسائل التواصل تبلغ نحو ٨٠ إلى ٩٠ بالمئة (تقديرات وليست أرقاماً مقيسة)، ووجد استطلاع أُجري عام ٢٠٢٠ على ١٥٠ مشترياً عبر الإنترنت في أربيل أن ٦٧٫٣ بالمئة منهم دفعوا عند الاستلام.",
-     "سؤال السعر يبقى تحت المنشور، حيث يرى القراء الآخرون هل أُجيب عنه أم لا. والرد عادةً خلال نحو نصف دقيقة وعلى مدار الساعة هو ما صُمّمت له الردود التلقائية."
+     "سؤال السعر يبقى تحت المنشور، حيث يرى القراء الآخرون هل أُجيب عنه أم لا. والرد عادةً خلال نحو نصف دقيقة وعلى مدار الساعة هو ما صُمّمت له الردود التلقائية.",
+     "كثيراً ما يبحث الناس عن هذا باسم «رد تلقائي» على إنستغرام أو «بوت» للتعليقات، ويسميه بعضهم «رد آلي». يؤدي Gituas المهمتين معاً: يرد على التعليق وينقل المشتري إلى رسالة خاصة، اعتماداً على المنتج والأسعار التي ربطتها بالمنشور."
     ]
    },
    {

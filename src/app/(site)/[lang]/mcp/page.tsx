@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { publicTools } from "@/lib/mcp/catalog";
+import { CHROME } from "@/lib/site/chrome";
+import { mcpHubFor, mcpUiFor, MCP_UPDATED } from "@/lib/site/content";
+import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
+import { breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
+import { McpHubView } from "../../_components/mcp-views";
+
+export const revalidate = 3600;
+export const dynamicParams = false;
+export const generateStaticParams = () => SITE_LANGS.map((lang) => ({ lang }));
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isSiteLang(lang)) return {};
+  const h = mcpHubFor(lang);
+  return pageMetadata({ lang, path: "/mcp", title: h.metaTitle, description: h.metaDescription, og: "mcp" });
+}
+
+export default async function McpHubPage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isSiteLang(lang)) notFound();
+  const c = CHROME[lang];
+  const h = mcpHubFor(lang);
+  const url = siteUrl(lang, "/mcp");
+  const steps = c.connectAi.clients.map((x) => `${x.name}: ${x.how}`);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: pageGraph(
+            webPage({ lang, path: "/mcp", name: h.title, description: h.metaDescription, mainEntityId: `${url}#faq`, dateModified: MCP_UPDATED }),
+            howToSteps({ id: `${url}#howto`, name: c.connectAi.title, steps, lang }),
+            faqPage(h.faq, `${url}#faq`),
+            breadcrumbs([
+              { name: c.home, url: siteUrl(lang) },
+              { name: c.nav.mcp, url },
+            ]),
+          ),
+        }}
+      />
+      <McpHubView lang={lang} tools={publicTools()} />
+    </>
+  );
+}

@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       { source: "/en/:path*", headers: [{ key: "Content-Language", value: "en" }] },
       { source: "/ku/:path*", headers: [{ key: "Content-Language", value: "ckb" }] },
       { source: "/ar/:path*", headers: [{ key: "Content-Language", value: "ar" }] },
+      // Share pictures and brand files: a file keeps its name for a week at least. (Names are versioned by hand when a picture changes; Facebook and others re-fetch on their own schedule.)
+      { source: "/og/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, immutable" }] },
+      { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, immutable" }] },
     ];
   },
   outputFileTracingIncludes: {

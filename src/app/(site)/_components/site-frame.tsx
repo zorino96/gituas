@@ -6,6 +6,7 @@ import { dirOf } from "@/lib/i18n/lang";
 import { NEWSROOM_ORIGIN } from "@/lib/hosts";
 import { CHROME } from "@/lib/site/chrome";
 import { DOC_LANG, SITE_TO_LANG, sitePath, type SiteLang } from "@/lib/site/langs";
+import { SOCIAL_PROFILES } from "@/lib/site/profiles";
 import { HtmlLang } from "./html-lang";
 import { LangLinks } from "./lang-links";
 
@@ -30,6 +31,7 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
           <nav className="site-nav" aria-label="Main">
             <Link href={`${home}#features`}>{c.nav.features}</Link>
             <Link href={sitePath(lang, "/guides")}>{c.nav.guides}</Link>
+            <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp}</Link>
             <Link href={sitePath(lang, "/pricing")}>{c.nav.pricing}</Link>
           </nav>
           <LangLinks current={lang} />
@@ -58,7 +60,9 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
             <Link href={sitePath(lang, "/guides")}>{c.nav.guides}</Link>
             <Link href={sitePath(lang, "/pricing")}>{c.nav.pricing}</Link>
             <Link href={sitePath(lang, "/about")}>{c.nav.about}</Link>
+            <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp}</Link>
             <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi}</Link>
+            <Link href={sitePath(lang, "/facts")}>{c.nav.facts}</Link>
             <a href={NEWSROOM_ORIGIN}>{c.footer.newsroom}</a>
           </nav>
           <nav aria-label={c.footer.legal}>
@@ -68,6 +72,15 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
             <Link href={lang === "en" ? "/data-deletion" : sitePath(lang, "/data-deletion")}>{c.footer.dataDeletion}</Link>
           </nav>
         </div>
+        {SOCIAL_PROFILES.length > 0 && (
+          <p className="site-wrap site-copy">
+            {SOCIAL_PROFILES.map((u) => (
+              <a key={u} href={u} rel="me noopener" style={{ marginInlineEnd: 12 }}>
+                {new URL(u).hostname.replace(/^www\./, "")}
+              </a>
+            ))}
+          </p>
+        )}
         <p className="site-wrap site-copy">© 2026 {c.footer.rights}</p>
       </footer>
     </div>

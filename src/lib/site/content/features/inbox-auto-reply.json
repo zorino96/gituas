@@ -1,0 +1,185 @@
+{
+ "slug": "inbox-auto-reply",
+ "published": "2026-12-09",
+ "updated": "2026-12-09",
+ "en": {
+  "slug": "inbox-auto-reply",
+  "metaTitle": "AI inbox replies for Messenger, Instagram and WhatsApp",
+  "metaDescription": "Gituas answers direct messages on Messenger, Instagram and WhatsApp in the language the buyer used, collects the order and hands hard cases to you.",
+  "h1": "AI replies to direct messages on Messenger, Instagram and WhatsApp",
+  "answer": "Gituas answers direct messages on Messenger, on Instagram and on a connected WhatsApp Business number, in the language and script the buyer used: Sorani or Badini Kurdish, Arabic, or Kurdish in Latin letters. It writes in your tone, asks step by step for the order details, and hands complaints, haggling, abuse and unclear messages to you. Every number in a reply is checked against your product data and instructions before it is sent.",
+  "details": [
+   {
+    "h2": "How a conversation goes",
+    "paragraphs": [
+     "The buyer writes, and Gituas answers in the buyer's language and script, using your product data and the way you told it to talk. When the buyer wants to order, it asks for the name, phone, city, address and the product or size, one step at a time. The orders are kept in a list by city and status, and the courier text can be copied.",
+     "These replies are AI-written: the AI composes them in your words, and they are counted separately from automatic replies, which are fixed answers from your data, templates and rules."
+    ]
+   },
+   {
+    "h2": "Rules of each channel",
+    "paragraphs": [
+     "On Facebook and Instagram, Meta allows a free-form message only within 24 hours after the buyer's last message. On WhatsApp, Gituas answers within WhatsApp's 24-hour rule: a buyer's message opens a 24-hour window for replies. Gituas follows both rules, and Meta's current documentation applies if they change.",
+     "On paid plans, a buyer's voice note on Instagram or Messenger is read in Kurdish by speech recognition and answered. Speech recognition can mishear, so unclear notes are flagged for you."
+    ]
+   },
+   {
+    "h2": "What goes to you",
+    "paragraphs": [
+     "Complaints, abuse, haggling and messages Gituas cannot make out are handed to a needs-you or unclear list instead of being guessed at. Before any reply is sent, every number in it is checked against your product data and instructions, and a reply with any other number is dropped and handed to you."
+    ]
+   }
+  ],
+  "steps": [
+   "Connect your Facebook Page, Instagram professional account or WhatsApp Business number.",
+   "Add your products with their names, prices and sizes, and write how Gituas should talk, including how to speak about price and any delivery fee you want quoted.",
+   "Turn on replies for the shop and watch the first conversations yourself.",
+   "Open the needs-you list and the Orders list every day, because the routine is answered and the exceptions wait for you."
+  ],
+  "wontDo": [
+   "It does not message a buyer outside the 24-hour window with a free-form message.",
+   "It does not send a WhatsApp marketing message to a list of customers. WhatsApp marketing broadcasts are coming soon.",
+   "It does not check that your own product data is right. A wrong price in the data would be repeated.",
+   "It does not understand every voice note. Speech recognition can mishear, and unclear notes are flagged."
+  ],
+  "faq": [
+   {
+    "q": "Which languages does it reply in?",
+    "a": "The language and script the buyer used: Sorani Kurdish, Badini Kurdish, Arabic or Kurdish in Latin letters, in the tone you set."
+   },
+   {
+    "q": "Does it answer on WhatsApp automatically?",
+    "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. Outside that window only an approved template can be sent, and only to a customer who wrote first."
+   },
+   {
+    "q": "Can it read voice notes?",
+    "a": "Yes, on paid plans, in Kurdish on Instagram and Messenger. Speech recognition can mishear, so unclear notes are flagged."
+   },
+   {
+    "q": "What does it cost?",
+    "a": "Basic is ${usd:BASIC} a month with ${ai:BASIC} of AI credit, Pro ${usd:PRO} with ${ai:PRO} and Max ${usd:MAX} with ${ai:MAX}. Free has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices"
+ },
+ "ku": {
+  "slug": "inbox-auto-reply",
+  "metaTitle": "وەڵامی AI بۆ نامەکانی مەسێنجەر، ئینستاگرام و واتساپ",
+  "metaDescription": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و واتساپ دەداتەوە بەو زمانەی کڕیار بەکاری هێناوە، داواکارییەکە کۆدەکاتەوە و حاڵەتە قورسەکان دەداتە دەست تۆ.",
+  "h1": "وەڵامی AI بۆ نامەکانی مەسێنجەر، ئینستاگرام و واتساپ",
+  "answer": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و ژمارەی واتساپ بیزنسی بەستراو دەداتەوە، بەو زمان و نووسینەی کڕیار بەکاری هێناوە: کوردیی سۆرانی یان بادینی، عەرەبی، یان کوردی بە پیتی لاتینی. بە دەنگی تۆ دەنووسێت، وردەکارییەکانی داواکاری هەنگاو بە هەنگاو دەپرسێت، و سکاڵا و نرخ لێکردنەوە و جنێو و نامەی نادیار دەداتە دەست تۆ. هەموو ژمارەیەک لە وەڵامێکدا پێش ناردن بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
+  "details": [
+   {
+    "h2": "چۆن گفتوگۆیەک دەڕوات",
+    "paragraphs": [
+     "کڕیار دەنووسێت، و گیتواس بە زمان و نووسینی کڕیار وەڵام دەداتەوە، داتای بەرهەمەکانت و ئەو شێوازە بەکاردەهێنێت کە پێت وتووە قسە بکات. کاتێک کڕیار دەیەوێت داوا بکات، ناو و ژمارەی مۆبایل و شار و ناونیشان و بەرهەم یان قەبارە دەپرسێت، هەر جارەی یەک هەنگاو. داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەمێننەوە، و دەقی ئامادە بۆ کەسی گەیاندن دەکرێت کۆپی بکرێت.",
+     "ئەم وەڵامانە AI نووسیویەتی: AI بە وشەکانی تۆ دایاندەڕێژێت، و جیا لە وەڵامە خۆکارەکان دەژمێردرێن، کە وەڵامی جێگیرن لە داتا و قاڵب و یاساکانی تۆ."
+    ]
+   },
+   {
+    "h2": "یاساکانی هەر کەناڵێک",
+    "paragraphs": [
+     "لە فەیسبووک و ئینستاگرام، میتا نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار ڕێگە دەدات. لە واتساپ، گیتواس لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپ وەڵام دەداتەوە: نامەی کڕیار پەنجەرەیەکی ٢٤ کاتژمێری بۆ وەڵام دەکاتەوە. گیتواس هەردوو یاساکە پەیڕەو دەکات، و ئەگەر بگۆڕدرێن بەڵگەنامەی ئێستای میتا جێبەجێ دەکرێت.",
+     "لە پلانە پارەدراوەکان، نامەی دەنگیی کڕیار لە ئینستاگرام یان مەسێنجەر بە کوردی بە ناسینەوەی قسە دەخوێنرێتەوە و وەڵام دەدرێتەوە. ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامە نادیارەکان بۆ تۆ نیشانە دەکرێن."
+    ]
+   },
+   {
+    "h2": "چی دەگاتە تۆ",
+    "paragraphs": [
+     "سکاڵا و جنێو و نرخ لێکردنەوە و ئەو نامانەی گیتواس تێیان ناگات دەدرێنە لیستی «پێویستی بە تۆیە» یان «نادیار» لە جیاتی خەمڵاندن. پێش ناردنی هەر وەڵامێک، هەموو ژمارەیەکی ناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت، و وەڵامێک بە هەر ژمارەیەکی دیکە فڕێ دەدرێت و دەدرێتە دەستی تۆ."
+    ]
+   }
+  ],
+  "steps": [
+   "پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام یان ژمارەی واتساپ بیزنسەکەت ببەستەوە.",
+   "بەرهەمەکانت بە ناو و نرخ و قەبارەوە زیاد بکە، و بنووسە گیتواس چۆن قسە بکات، لەوانە چۆن باسی نرخ بکات و هەر کرێی گەیاندنێک کە دەتەوێت بیڵێت.",
+   "وەڵامدانەوە بۆ دوکانەکە بکەرەوە و یەکەم گفتوگۆکان خۆت چاودێری بکە.",
+   "هەموو ڕۆژێک لیستی «پێویستی بە تۆیە» و لیستی داواکارییەکان بکەرەوە، چونکە ئەوەی ئاسایییە وەڵام دەدرێتەوە و ئەوەی جیاوازە چاوەڕێی تۆیە."
+  ],
+  "wontDo": [
+   "لە دەرەوەی پەنجەرەی ٢٤ کاتژمێر نامەی ئازاد بۆ کڕیار نانێرێت.",
+   "نامەی بازاڕگەریی واتساپ بۆ لیستێک کڕیار نانێرێت. بڵاوکراوەی بازاڕگەریی واتساپ بەم زووانە دێت.",
+   "ناپشکنێت ئایا داتای بەرهەمی خۆت ڕاستە. نرخێکی هەڵە لە داتاکەدا دووبارە دەکرێتەوە.",
+   "هەموو نامەیەکی دەنگی تێناگات. ناسینەوەی قسە دەتوانێت هەڵە بگات، و نامە نادیارەکان نیشانە دەکرێن."
+  ],
+  "faq": [
+   {
+    "q": "بە کام زمانەکان وەڵام دەداتەوە؟",
+    "a": "بەو زمان و نووسینەی کڕیار بەکاری هێناوە: کوردیی سۆرانی، کوردیی بادینی، عەرەبی یان کوردی بە پیتی لاتینی، بەو دەنگەی تۆ دایدەنێیت."
+   },
+   {
+    "q": "ئایا لە واتساپ بە خۆکار وەڵام دەداتەوە؟",
+    "a": "بەڵێ، لەسەر ژمارەی واتساپ بیزنسی بەستراو، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپ. لە دەرەوەی ئەو پەنجەرەیە تەنها قاڵبی پەسەندکراو دەنێردرێت، و تەنها بۆ کڕیارێک کە سەرەتا نووسیبێتی."
+   },
+   {
+    "q": "ئایا دەتوانێت نامەی دەنگی بخوێنێتەوە؟",
+    "a": "بەڵێ، لە پلانە پارەدراوەکان، بە کوردی لە ئینستاگرام و مەسێنجەر. ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامە نادیارەکان نیشانە دەکرێن."
+   },
+   {
+    "q": "نرخی چییە؟",
+    "a": "بنەڕەت مانگانە {usd:BASIC} دۆلارە لەگەڵ {ai:BASIC} دۆلار کرێدیتی AI، پرۆ {usd:PRO} لەگەڵ {ai:PRO} و ماکس {usd:MAX} لەگەڵ {ai:MAX}. بەخۆڕایی سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕاییی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI تێدایە."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices"
+ },
+ "ar": {
+  "slug": "inbox-auto-reply",
+  "metaTitle": "ردود الذكاء الاصطناعي على رسائل ماسنجر وإنستغرام وواتساب",
+  "metaDescription": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وواتساب بلغة المشتري، ويجمع الطلب، ويسلّمك الحالات الصعبة بدل أن يخمّن.",
+  "h1": "ردود الذكاء الاصطناعي على الرسائل المباشرة في ماسنجر وإنستغرام وواتساب",
+  "answer": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وعلى رقم واتساب للأعمال المربوط، بلغة المشتري وكتابته: الكردية السورانية أو البادينية، أو العربية، أو الكردية بالحروف اللاتينية. يكتب بنبرتك، ويسأل عن تفاصيل الطلب خطوة خطوة، ويسلّمك الشكاوى والمساومة والإساءة والرسائل غير الواضحة. ويُتحقق من كل رقم في الرد مقابل بيانات منتجك وتعليماتك قبل إرساله.",
+  "details": [
+   {
+    "h2": "كيف تسير المحادثة",
+    "paragraphs": [
+     "يكتب المشتري، فيرد Gituas بلغة المشتري وكتابته، مستخدماً بيانات منتجاتك والطريقة التي طلبت منه أن يتحدث بها. وحين يريد المشتري أن يطلب يسأل عن الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس، سؤالاً بعد سؤال. وتُحفظ الطلبات في قائمة حسب المدينة والحالة، ويمكن نسخ نص شركة التوصيل.",
+     "هذه الردود مكتوبة بالذكاء الاصطناعي: يصوغها بكلماتك، وتُحسب منفصلة عن الردود التلقائية، وهي إجابات ثابتة من بياناتك وقوالبك وقواعدك."
+    ]
+   },
+   {
+    "h2": "قواعد كل قناة",
+    "paragraphs": [
+     "في فيسبوك وإنستغرام تسمح Meta برسالة حرة خلال ٢٤ ساعة فقط من آخر رسالة للمشتري. وفي واتساب يرد Gituas ضمن قاعدة الـ٢٤ ساعة في واتساب: رسالة المشتري تفتح نافذة ٢٤ ساعة للرد. ويلتزم Gituas بالقاعدتين، وتسري وثائق Meta الحالية إن تغيرتا.",
+     "وفي الخطط المدفوعة تُقرأ الرسالة الصوتية للمشتري على إنستغرام أو ماسنجر بالكردية بالتعرف على الكلام ويُردّ عليها. وقد يخطئ التعرف على الكلام في السماع، فتُوسم الرسائل غير الواضحة لتراجعها أنت."
+    ]
+   },
+   {
+    "h2": "ما الذي يصل إليك",
+    "paragraphs": [
+     "الشكاوى والإساءة والمساومة والرسائل التي لا يفهمها Gituas تُسلَّم إلى قائمة «تحتاج إليك» أو «غير واضحة» بدل التخمين. وقبل إرسال أي رد يُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك، والرد الذي فيه أي رقم آخر يُسقَط ويُسلَّم إليك."
+    ]
+   }
+  ],
+  "steps": [
+   "اربط صفحة فيسبوك أو حساب إنستغرام الاحترافي أو رقم واتساب للأعمال.",
+   "أضف منتجاتك بأسمائها وأسعارها ومقاساتها، واكتب كيف يتحدث Gituas، بما في ذلك كيف يتكلم عن السعر وأي أجرة توصيل تريد ذكرها.",
+   "فعّل الردود للمتجر وراقب المحادثات الأولى بنفسك.",
+   "افتح قائمة «تحتاج إليك» وقائمة الطلبات كل يوم، فالروتيني يُجاب عنه والاستثناءات تنتظرك."
+  ],
+  "wontDo": [
+   "لا يراسل مشترياً برسالة حرة خارج نافذة الـ٢٤ ساعة.",
+   "لا يرسل رسالة تسويقية على واتساب إلى قائمة زبائن. وبث واتساب التسويقي سيتوفر قريباً.",
+   "لا يتحقق من صحة بيانات منتجك. والسعر الخاطئ في البيانات سيتكرر.",
+   "لا يفهم كل رسالة صوتية. فقد يخطئ التعرف على الكلام، وتُوسم الرسائل غير الواضحة."
+  ],
+  "faq": [
+   {
+    "q": "بأي لغات يرد؟",
+    "a": "بلغة المشتري وكتابته: الكردية السورانية أو البادينية أو العربية أو الكردية بالحروف اللاتينية، وبالنبرة التي تحددها."
+   },
+   {
+    "q": "هل يرد على واتساب تلقائياً؟",
+    "a": "نعم، على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب. وخارج هذه النافذة لا يُرسل إلا قالب معتمد، ولزبون كتب أولاً فقط."
+   },
+   {
+    "q": "هل يستطيع قراءة الرسائل الصوتية؟",
+    "a": "نعم، في الخطط المدفوعة، بالكردية على إنستغرام وماسنجر. وقد يخطئ التعرف على الكلام، فتُوسم الرسائل غير الواضحة."
+   },
+   {
+    "q": "كم التكلفة؟",
+    "a": "الأساسية {usd:BASIC} دولاراً شهرياً مع رصيد ذكاء اصطناعي قدره {ai:BASIC} دولاراً، والاحترافية {usd:PRO} مع {ai:PRO}، وماكس {usd:MAX} مع {ai:MAX}. والمجانية بلا حد زمني وفيها تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices"
+ }
+}
