@@ -1,0 +1,49 @@
+{
+ "page": "mcp/instagram",
+ "updated": "2026-12-09",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "Instagram MCP server",
+   "text": "Instagram MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the Instagram professional account you connected: publish photos, Reels and Stories, read comments and mentions, reply, and read how posts are doing, only after you confirm."
+  },
+  "blocks": [
+   {
+    "id": "chatgpt-claude-post-instagram",
+    "q": "Can ChatGPT or Claude post to Instagram?",
+    "a": "Yes. After you connect an Instagram professional account to Gituas and add the MCP address to ChatGPT or Claude, the AI can publish a photo, a Reel or a 24-hour Story. It shows you the caption and the settings first and posts only after your clear yes. It can also mark the post as made with AI.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "سێرڤەری MCPی ئینستاگرام",
+   "text": "سێرڤەری MCPی ئینستاگرام لە گیتواس وا دەکات ئەپێکی AI وەک Claude یان ChatGPT لەگەڵ ئەو ئەکاونتە پیشەییەی ئینستاگرام کار بکات کە بەستووتەوە: وێنە و ڕیل و ستۆری بڵاوبکاتەوە، کۆمێنت و ئاماژەپێدانەکان بخوێنێتەوە، وەڵام بداتەوە، و ئەنجامی پۆستەکان بخوێنێتەوە، تەنها دوای پشتڕاستکردنەوەی تۆ."
+  },
+  "blocks": [
+   {
+    "id": "chatgpt-claude-post-instagram",
+    "q": "ئایا ChatGPT یان Claude دەتوانن لە ئینستاگرام پۆست بکەن؟",
+    "a": "بەڵێ. دوای ئەوەی ئەکاونتێکی پیشەیی ئینستاگرام بە گیتواسەوە دەبەستیتەوە و ناونیشانی MCP دەخەیتە ناو ChatGPT یان Claude، AI دەتوانێت وێنەیەک یان ڕیلێک یان ستۆرییەکی ٢٤ کاتژمێری بڵاو بکاتەوە. یەکەم کەپشن و ڕێکخستنەکان پیشانت دەدات و تەنها دوای بەڵێیەکی ڕوونی تۆ پۆست دەکات. هەروەها دەتوانێت پۆستەکە وەک دروستکراو بە AI نیشان بکات.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "خادم MCP لإنستغرام",
+   "text": "خادم MCP لإنستغرام من Gituas يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT العمل مع حساب إنستغرام الاحترافي الذي ربطته: نشر الصور والريلز والستوري، وقراءة التعليقات والإشارات، والرد، وقراءة أداء المنشورات، بعد تأكيدك فقط."
+  },
+  "blocks": [
+   {
+    "id": "chatgpt-claude-post-instagram",
+    "q": "هل يستطيع ChatGPT أو Claude النشر على إنستغرام؟",
+    "a": "نعم. بعد أن تربط حساب إنستغرام احترافياً بـ Gituas وتضيف عنوان MCP إلى ChatGPT أو Claude، يستطيع الذكاء الاصطناعي نشر صورة أو ريلز أو ستوري مدته ٢٤ ساعة. ويعرض عليك الوصف والإعدادات أولاً ولا ينشر إلا بعد موافقتك الصريحة. ويمكنه أيضاً وسم المنشور بأنه مصنوع بالذكاء الاصطناعي.",
+    "speakable": true
+   }
+  ]
+ }
+}

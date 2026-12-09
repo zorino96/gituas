@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { aeoFor, modifiedFor } from "@/lib/site/aeo";
+import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
 import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
 import { pricingFacts } from "@/lib/site/pricing";
-import { faqPage, pageGraph, pageMetadata, softwareApplication, webPage } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, faqPage, howToFrom, pageGraph, pageMetadata, softwareApplication, webPage } from "@/lib/site/seo";
 import { LandingView } from "../_components/views";
 
 export const revalidate = 3600;
@@ -24,6 +26,9 @@ export default async function SiteHome({ params }: { params: Promise<{ lang: str
   const landing = landingFor(lang);
   const facts = pricingFacts();
   const url = siteUrl(lang);
+  const aeo = aeoFor(lang, "home");
+  // The home page shows the definition (the aeo one, or the landing copy's) and its "How it works" steps: both are stated in the structured data.
+  const speak = [...new Set([".site-definition", ...aeoSpeakable(aeo)])];
   return (
     <>
       <script
@@ -31,7 +36,9 @@ export default async function SiteHome({ params }: { params: Promise<{ lang: str
         dangerouslySetInnerHTML={{
           __html: pageGraph(
             softwareApplication(lang, landing, facts),
-            webPage({ lang, path: "", name: landing.metaTitle, description: landing.metaDescription, mainEntityId: `${url}#faq`, breadcrumbId: false }),
+            webPage({ lang, path: "", name: landing.metaTitle, description: landing.metaDescription, mainEntityId: `${url}#faq`, breadcrumbId: false, dateModified: modifiedFor("", "home"), speakable: speak }),
+            ...aeoNodes({ lang, url, aeo, allowHowTo: false }),
+            howToFrom({ id: `${url}#howto`, name: aeo.howTo?.name ?? CHROME[lang].sections.how, description: aeo.howTo?.description, steps: landing.steps.map((s) => ({ name: s.title, text: s.body })), lang }),
             faqPage(landing.faq, `${url}#faq`),
           ),
         }}

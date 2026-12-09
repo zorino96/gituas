@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { publicTools } from "@/lib/mcp/catalog";
+import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { mcpHubFor, mcpUiFor, MCP_UPDATED } from "@/lib/site/content";
 import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
-import { breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage, wordCount } from "@/lib/site/seo";
 import { McpHubView } from "../../_components/mcp-views";
 
 export const revalidate = 3600;
@@ -25,6 +26,7 @@ export default async function McpHubPage({ params }: { params: Promise<{ lang: s
   const c = CHROME[lang];
   const h = mcpHubFor(lang);
   const url = siteUrl(lang, "/mcp");
+  const aeo = aeoFor(lang, "mcp");
   const steps = c.connectAi.clients.map((x) => `${x.name}: ${x.how}`);
   return (
     <>
@@ -32,7 +34,8 @@ export default async function McpHubPage({ params }: { params: Promise<{ lang: s
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: pageGraph(
-            webPage({ lang, path: "/mcp", name: h.title, description: h.metaDescription, mainEntityId: `${url}#faq`, dateModified: MCP_UPDATED }),
+            webPage({ lang, path: "/mcp", name: h.title, description: h.metaDescription, mainEntityId: `${url}#faq`, dateModified: modifiedFor("/mcp", "mcp", MCP_UPDATED), speakable: aeoSpeakable(aeo, { answerWords: wordCount(h.answer) }) }),
+            ...aeoNodes({ lang, url, aeo, allowHowTo: false }),
             howToSteps({ id: `${url}#howto`, name: c.connectAi.title, steps, lang }),
             faqPage(h.faq, `${url}#faq`),
             breadcrumbs([

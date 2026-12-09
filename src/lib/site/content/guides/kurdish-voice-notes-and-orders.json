@@ -7,7 +7,7 @@
   "title": "How Gituas handles Kurdish voice notes and collects orders in chat",
   "metaTitle": "Kurdish Voice Notes and Orders in Chat | Gituas",
   "metaDescription": "How Gituas reads Kurdish voice notes, collects orders step by step in chat, keeps them by city and status, and gives a copyable courier text.",
-  "answer": "On the paid plans, Gituas (Kurdish: گیتواس) turns a buyer's Kurdish voice note, sent on Instagram or Messenger, into text with speech recognition and answers it like a typed message. It then collects the order step by step: name, phone, city, address, product or size. Orders sit in an Orders list by city and status, with a courier handoff text that can be copied.",
+  "answer": "On the paid plans, Gituas (Kurdish: گیتواس) turns a buyer's Kurdish voice note on Instagram or Messenger into text with speech recognition and answers it like a typed message. It then collects the order step by step: name, phone, city, address, product or size. Orders sit in a list by city and status, with a courier text you can copy.",
   "keyPoints": [
    "Gituas reads Kurdish voice notes on Instagram and Messenger with speech recognition, on the paid plans (Basic, Pro and Max).",
    "Voice-note reading is an AI feature, paid from the AI credit; the Free plan reads none.",

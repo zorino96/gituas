@@ -7,7 +7,7 @@
   "title": "Can AI answer customers without making up prices?",
   "metaTitle": "Can AI Answer Customers Without Making Up Prices? | Gituas",
   "metaDescription": "How Gituas checks every number in an AI reply against your data and instructions, hands hard cases to you, keeps replies inside your plan and needs Confirm.",
-  "answer": "Before a reply is sent, Gituas checks every number in it against the shop's own product data and the owner's instructions. A reply with any other number is dropped and handed to the owner. Complaints, abuse, haggling and unclear messages also go to the owner instead of being guessed at. This lowers the risk of invented prices, but the check cannot tell whether the data itself is right: a wrong price in the product data would be repeated, so the owner still has to keep it correct.",
+  "answer": "Before a reply is sent, Gituas checks every number in it against the shop's product data and the owner's instructions. A reply with any other number is dropped and handed to the owner, as are complaints, abuse, haggling and unclear messages. The check cannot tell whether the data is right, so a wrong price in your data would be repeated.",
   "keyPoints": [
    "Every number in a reply is checked against the shop's product data and the owner's instructions; a reply with any other number is dropped and handed to the owner.",
    "The owner writes how the assistant talks, including how it speaks about price.",
@@ -107,8 +107,8 @@
     "a": "No. The in-app assistant acts only after the owner presses Confirm, and it cannot touch payments, plans, passwords or connected accounts."
    },
    {
-    "q": "Does Gituas answer automatically on WhatsApp?",
-    "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. The shop's number also stays an order link. Automatic replies work on Facebook, Instagram and WhatsApp."
+    "q": "How do I check an AI reply before I trust it?",
+    "a": "Read the first replies yourself before leaving it alone, and check that each product's record has the right name, prices and sizes. The number check catches a number that is in neither your data nor your instructions, but it cannot catch a wrong price that is in your data."
    },
    {
     "q": "Does it replace the owner?",
@@ -127,7 +127,7 @@
   "title": "ئایا AI دەتوانێت وەڵامی کڕیاران بداتەوە بێ ئەوەی نرخ هەڵبەستێت؟",
   "metaTitle": "ئایا AI بێ هەڵبەستنی نرخ وەڵامی کڕیاران دەداتەوە؟ | گیتواس",
   "metaDescription": "گیتواس هەموو ژمارەیەکی وەڵامی AI لەگەڵ زانیاری و ڕێنماییەکانی تۆ دەپشکنێت، حاڵەتە قورسەکان دەداتە تۆ، وەڵامەکان لەناو پلانەکەتدا دەهێڵێتەوە.",
-  "answer": "پێش ناردنی هەر وەڵامێک، گیتواس هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاری بەرهەمەکانی خودی دوکانەکە و ڕێنماییەکانی خاوەنەکەدا دەپشکنێت؛ ئەگەر وەڵامێک ژمارەیەکی دیکەی تێدابێت، دەسڕدرێتەوە و دەدرێتە دەست خاوەنەکە. گلەیی، جنێو، نرخ شکاندن و نامە ڕوون نەبووەکانیش دەدرێنە دەست خاوەنەکە، نەک بە حەدس وەڵام بدرێنەوە. ئەمە مەترسی نرخی هەڵبەستراو کەم دەکاتەوە، بەڵام پشکنینەکە نازانێت زانیارییەکە خۆی ڕاستە یان نا: نرخێکی هەڵە لە زانیاری بەرهەمەکاندا دووبارە دەکرێتەوە، بۆیە خاوەنەکە هێشتا دەبێت زانیارییەکان ڕاست بهێڵێتەوە.",
+  "answer": "پێش ناردنی هەر وەڵامێک، گیتواس هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاری بەرهەمەکانی دوکانەکە و ڕێنماییەکانی خاوەنەکەدا دەپشکنێت. وەڵامێک ژمارەیەکی دیکەی تێدابێت دەسڕدرێتەوە و دەدرێتە خاوەنەکە، هەروەها گلەیی و جنێو و نرخ شکاندن و نامەی نادیار. پشکنینەکە نازانێت زانیارییەکە ڕاستە یان نا، بۆیە نرخێکی هەڵە لە زانیارییەکەتدا دووبارە دەکرێتەوە.",
   "keyPoints": [
    "هەموو ژمارەیەکی ناو وەڵامێک لەگەڵ زانیاری بەرهەمەکانی دوکانەکە و ڕێنماییەکانی خاوەنەکەدا دەپشکنرێت؛ ئەو وەڵامەی ژمارەیەکی دیکەی تێدابێت دەسڕدرێتەوە و دەدرێتە دەست خاوەنەکە.",
    "خاوەنەکە خۆی دەنووسێت یاریدەدەرەکە چۆن قسە بکات، لەوانەش چۆن باسی نرخ بکات.",
@@ -227,8 +227,8 @@
     "a": "نەخێر. یاریدەدەری ناو ئەپەکە تەنها دوای ئەوەی خاوەنەکە «پەسەندکردن» دەکات کار دەکات، و ناتوانێت دەستکاری پارەدان، پلان، وشەی نهێنی یان ئەکاونتە بەستراوەکان بکات."
    },
    {
-    "q": "ئایا گیتواس لە واتساپ خۆکارانە وەڵام دەداتەوە؟",
-    "a": "بەڵێ، لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. ژمارەی دوکانەکە هەروەها وەک لینکی داواکاری دەمێنێتەوە. وەڵامی خۆکار لە فەیسبووک، ئینستاگرام و واتساپ کار دەکات."
+    "q": "چۆن وەڵامێکی AI بپشکنم پێش ئەوەی متمانەی پێ بکەم؟",
+    "a": "وەڵامە یەکەمەکان خۆت بخوێنەرەوە پێش ئەوەی بەجێیان بهێڵیت، و بپشکنە تۆماری هەر بەرهەمێک ناو و نرخ و قیاسی ڕاستی تێدایە. پشکنینی ژمارە ئەو ژمارەیە دەگرێت کە نە لە زانیارییەکانتدایە نە لە ڕێنماییەکانتدا، بەڵام ناتوانێت نرخێکی هەڵە بگرێت کە لەناو زانیارییەکانتدایە."
    },
    {
     "q": "ئایا شوێنی خاوەنەکە دەگرێتەوە؟",
@@ -247,7 +247,7 @@
   "title": "هل يستطيع الذكاء الاصطناعي الرد على الزبائن دون اختلاق الأسعار؟",
   "metaTitle": "هل يجيب الذكاء الاصطناعي الزبائن دون اختلاق أسعار؟ | Gituas",
   "metaDescription": "كيف يفحص Gituas كل رقم في رد الذكاء الاصطناعي مقابل بياناتك وتعليماتك، ويحوّل الحالات الصعبة إليك، ويبقي الردود ضمن خطتك ويطلب «تأكيد».",
-  "answer": "قبل إرسال أي رد، يفحص Gituas كل رقم فيه مقابل بيانات منتجات المتجر نفسه وتعليمات صاحبه؛ وإذا ورد رقم آخر يُسقَط الرد ويُحوَّل إلى صاحب المتجر. وتُحوَّل أيضاً إلى صاحب المتجر الشكاوى والإساءة والمساومة على السعر والرسائل غير الواضحة بدلاً من التخمين. هذا يقلّل خطر الأسعار المختلقة، لكن الفحص لا يعرف إن كانت البيانات نفسها صحيحة: السعر الخاطئ في بيانات المنتجات سيكرره الرد، لذلك على صاحب المتجر أن يُبقي البيانات صحيحة.",
+  "answer": "قبل إرسال أي رد، يفحص Gituas كل رقم فيه مقابل بيانات منتجات المتجر وتعليمات صاحبه. وإذا ورد رقم آخر يُسقَط الرد ويُحوَّل إلى صاحب المتجر، وكذلك الشكاوى والإساءة والمساومة والرسائل غير الواضحة. ولا يعرف الفحص إن كانت البيانات صحيحة، لذلك سيكرر الرد أي سعر خاطئ في بياناتك.",
   "keyPoints": [
    "يُفحص كل رقم في الرد مقابل بيانات منتجات المتجر وتعليمات صاحبه؛ والرد الذي يحتوي على أي رقم آخر يُسقَط ويُحوَّل إلى صاحب المتجر.",
    "صاحب المتجر هو من يكتب كيف يتحدث المساعد، بما في ذلك طريقة الحديث عن السعر.",
@@ -347,8 +347,8 @@
     "a": "لا. المساعد داخل التطبيق لا ينفّذ إلا بعد أن يضغط صاحب المتجر «تأكيد»، ولا يستطيع المساس بالمدفوعات أو الخطط أو كلمات المرور أو الحسابات المربوطة."
    },
    {
-    "q": "هل يرد Gituas تلقائياً على واتساب؟",
-    "a": "نعم، على رقم واتساب للأعمال مربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب. ويبقى رقم المتجر أيضاً رابط طلب. وتعمل الردود التلقائية على فيسبوك وإنستغرام وواتساب."
+    "q": "كيف أفحص ردّاً من الذكاء الاصطناعي قبل أن أثق به؟",
+    "a": "اقرأ الردود الأولى بنفسك قبل أن تتركه، وتحقق أن سجل كل منتج يحمل الاسم والأسعار والمقاسات الصحيحة. يلتقط فحص الأرقام رقماً غير موجود في بياناتك ولا في تعليماتك، لكنه لا يلتقط سعراً خاطئاً موجوداً في بياناتك."
    },
    {
     "q": "هل يحلّ محلّ صاحب المتجر؟",

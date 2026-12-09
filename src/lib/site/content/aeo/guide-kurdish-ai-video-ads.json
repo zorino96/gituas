@@ -1,0 +1,61 @@
+{
+ "page": "guides/kurdish-ai-video-ads",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "make-kurdish-video-ad",
+    "q": "How do I make a Kurdish video ad with AI?",
+    "a": "On a paid plan, give Gituas clear photos of your real product and your logo. An AI writes the script, a Kurdish voice reads it, and a short vertical 9:16 video is built from your photos. Watch the finished video with sound, check names, numbers and pronunciation, then post it. Results are not guaranteed.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "Connect your Facebook Page or Instagram account and choose Basic, Pro or Max.",
+      "Add clear photos of the real product and your logo.",
+      "Let the AI write the script and build the video with a Kurdish voice.",
+      "Watch it with sound and check names, numbers, the price and the pronunciation.",
+      "Post it, or let Gituas make one video a day automatically."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "make-kurdish-video-ad",
+    "q": "چۆن بە AI ڤیدیۆی ڕیکلامی کوردی دروست بکەم؟",
+    "a": "لە پلانێکی پارەدار، وێنەی ڕوونی بەرهەمە ڕاستەقینەکەت و لۆگۆکەت بدە بە گیتواس. AI سکریپتەکە دەنووسێت، دەنگێکی کوردی دەیخوێنێتەوە، و ڤیدیۆیەکی کورتی ئەستوونی ٩:١٦ لە وێنەکانتەوە دروست دەکرێت. ڤیدیۆ تەواوەکە بە دەنگەوە ببینە، ناو و ژمارە و ئاخاوتن بپشکنە، پاشان بڵاوی بکەرەوە. ئەنجامەکان گەرەنتی ناکرێن.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامەکەت ببەستەوە و بنەڕەت، پرۆ یان ماکس هەڵبژێرە.",
+      "وێنەی ڕوونی بەرهەمە ڕاستەقینەکە و لۆگۆکەت زیاد بکە.",
+      "با AI سکریپتەکە بنووسێت و ڤیدیۆکە بە دەنگێکی کوردی دروست بکات.",
+      "بە دەنگەوە ببینە و ناو و ژمارە و نرخ و ئاخاوتن بپشکنە.",
+      "بڵاوی بکەرەوە، یان با گیتواس ڕۆژانە یەک ڤیدیۆ بە خۆکاری دروست بکات."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "make-kurdish-video-ad",
+    "q": "كيف أصنع إعلان فيديو بصوت كردي بالذكاء الاصطناعي؟",
+    "a": "في خطة مدفوعة، زوّد Gituas بصور واضحة لمنتجك الحقيقي وبشعارك. يكتب الذكاء الاصطناعي النص، ويقرؤه صوت كردي، ويُبنى فيديو عمودي قصير بنسبة ٩:١٦ من صورك. شاهد الفيديو بالصوت وتحقق من الأسماء والأرقام والنطق ثم انشره. والنتائج غير مضمونة.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "اربط صفحة فيسبوك أو حساب إنستغرام واختر Basic أو Pro أو Max.",
+      "أضف صوراً واضحة للمنتج الحقيقي وشعارك.",
+      "دع الذكاء الاصطناعي يكتب النص ويبني الفيديو بصوت كردي.",
+      "شاهده بالصوت وتحقق من الأسماء والأرقام والسعر والنطق.",
+      "انشره، أو دع Gituas يصنع فيديو واحداً يومياً تلقائياً."
+     ]
+    }
+   }
+  ]
+ }
+}

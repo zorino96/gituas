@@ -1,0 +1,79 @@
+{
+ "page": "guides/kurdish-voice-notes-and-orders",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "read-kurdish-voice-notes",
+    "q": "Can AI read Kurdish voice notes from buyers?",
+    "a": "Yes, on the paid plans. Gituas turns a buyer's Kurdish voice note on Instagram or Messenger into text with speech recognition and answers it like a typed message. Speech recognition can mishear, so an unclear note is flagged for you instead of being guessed at. The Free plan reads no voice notes.",
+    "speakable": true
+   },
+   {
+    "id": "take-cod-orders-in-chat",
+    "q": "How do I take cash on delivery orders from Instagram?",
+    "a": "Collect the order details inside the chat, one step at a time, then give them to the courier. Gituas asks the buyer for each detail, keeps every order in a list by city and status, and prepares a handoff text you can copy. The courier then collects the amount on delivery.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "The buyer's name.",
+      "The buyer's phone number.",
+      "The city.",
+      "The address.",
+      "The product and the size or colour."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "read-kurdish-voice-notes",
+    "q": "ئایا AI دەتوانێت نامەی دەنگیی کوردیی کڕیاران بخوێنێتەوە؟",
+    "a": "بەڵێ، لە پلانە پارەدارەکاندا. گیتواس نامەی دەنگیی کوردیی کڕیار لە ئینستاگرام یان مەسێنجەر بە ناسینەوەی دەنگ دەکات بە دەق و وەک نامەیەکی نووسراو وەڵامی دەداتەوە. ناسینەوەی دەنگ دەتوانێت هەڵە بیبیستێت، بۆیە نامەی نادیار بۆ تۆ نیشان دەکرێت نەک بە حەدس وەڵام بدرێتەوە. پلانی بەخۆڕایی هیچ نامەیەکی دەنگی ناخوێنێتەوە.",
+    "speakable": true
+   },
+   {
+    "id": "take-cod-orders-in-chat",
+    "q": "چۆن داواکاری بە پارەدان لە کاتی گەیاندن لە ئینستاگرامەوە وەربگرم؟",
+    "a": "وردەکارییەکانی داواکاری لەناو گفتوگۆکەدا هەنگاو بە هەنگاو کۆبکەرەوە، پاشان بیدە بە گەیەنەر. گیتواس هەر وردەکارییەک لە کڕیار دەپرسێت، هەموو داواکارییەک لە لیستێکدا بەپێی شار و دۆخ دەهێڵێتەوە، و دەقێکی ڕادەستکردن ئامادە دەکات کە دەتوانیت کۆپی بکەیت. گەیەنەر لە کاتی گەیاندندا بڕەکە وەردەگرێت.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "ناوی کڕیار.",
+      "ژمارەی تەلەفۆنی کڕیار.",
+      "شار.",
+      "ناونیشان.",
+      "بەرهەم و قیاس یان ڕەنگ."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "read-kurdish-voice-notes",
+    "q": "هل يستطيع الذكاء الاصطناعي قراءة الرسائل الصوتية الكردية من المشترين؟",
+    "a": "نعم، في الخطط المدفوعة. يحوّل Gituas الرسالة الصوتية الكردية للمشتري على إنستغرام أو ماسنجر إلى نص بالتعرّف على الكلام ويردّ عليها كالرسالة المكتوبة. وقد يخطئ التعرّف على الكلام في السماع، لذلك تُوسم الرسالة غير الواضحة لك بدلاً من التخمين. والخطة المجانية لا تقرأ رسائل صوتية.",
+    "speakable": true
+   },
+   {
+    "id": "take-cod-orders-in-chat",
+    "q": "كيف أستلم طلبات الدفع عند الاستلام من إنستغرام؟",
+    "a": "اجمع تفاصيل الطلب داخل المحادثة خطوة بخطوة ثم سلّمها للمندوب. يسأل Gituas المشتري عن كل تفصيل، ويحفظ كل طلب في قائمة حسب المدينة والحالة، ويجهّز نص تسليم يمكنك نسخه. ويحصّل المندوب المبلغ عند التوصيل.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "اسم المشتري.",
+      "رقم هاتف المشتري.",
+      "المدينة.",
+      "العنوان.",
+      "المنتج والمقاس أو اللون."
+     ]
+    }
+   }
+  ]
+ }
+}

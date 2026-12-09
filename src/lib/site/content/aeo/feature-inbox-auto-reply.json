@@ -1,0 +1,46 @@
+{
+ "page": "features/inbox-auto-reply",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "auto-reply-direct-messages",
+    "q": "Can I auto-reply to Instagram and Messenger messages in Kurdish or Arabic?",
+    "a": "Yes. Gituas answers direct messages on Messenger and Instagram, and on a connected WhatsApp Business number, in the language and script the buyer used: Sorani, Badini, Arabic or Kurdish in Latin letters. On WhatsApp it replies inside the 24-hour window. Complaints, haggling and unclear messages go to you.",
+    "speakable": true,
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "Messaging windows explained"
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "auto-reply-direct-messages",
+    "q": "دەتوانم وەڵامی خۆکار بۆ نامەکانی ئینستاگرام و ماسنجەر بە کوردی یان عەرەبی دابنێم؟",
+    "a": "بەڵێ. گیتواس وەڵامی نامە ڕاستەوخۆکانی ماسنجەر و ئینستاگرام و ژمارەیەکی بەستراوی واتساپ بیزنس دەداتەوە، بەو زمان و نووسینەی کڕیار بەکاری هێناوە: سۆرانی، بادینی، عەرەبی یان کوردی بە پیتی لاتینی. لە واتساپدا لە ناو پەنجەرەی ٢٤ کاتژمێر وەڵام دەداتەوە. سکاڵا و نرخ لێکردنەوە و نامەی نادیار دەدرێنە دەست تۆ.",
+    "speakable": true,
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "پەنجەرەکانی نامە ڕوون کراونەتەوە"
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "auto-reply-direct-messages",
+    "q": "هل أستطيع الرد تلقائياً على رسائل إنستغرام وماسنجر بالكردية أو العربية؟",
+    "a": "نعم. يجيب Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وعلى رقم واتساب للأعمال المربوط، بلغة المشتري وكتابته: السورانية أو البادينية أو العربية أو الكردية بالحروف اللاتينية. وفي واتساب يرد داخل نافذة الـ٢٤ ساعة. وتُسلَّم لك الشكاوى والمساومة والرسائل غير الواضحة.",
+    "speakable": true,
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "نوافذ المراسلة موضحة"
+    }
+   }
+  ]
+ }
+}

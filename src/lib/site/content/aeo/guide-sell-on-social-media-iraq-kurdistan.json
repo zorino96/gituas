@@ -1,0 +1,61 @@
+{
+ "page": "guides/sell-on-social-media-iraq-kurdistan",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "sell-on-instagram-in-erbil",
+    "q": "How do I sell on Instagram in Erbil or anywhere in Iraq?",
+    "a": "Post a clear photo with the price, or say it comes by direct message, and answer the price comment in one public line. Then move the buyer to a direct message for size, delivery and address, and arrange cash on delivery, which many shoppers in Erbil choose. Gituas automates the repeated steps in Kurdish and Arabic.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "Post a photo with a caption in Sorani, Arabic and English, and city hashtags in both scripts.",
+      "Answer the price comment publicly in one line, then send price, delivery and sizes by direct message.",
+      "Confirm the product, the size or colour and delivery to the buyer's city.",
+      "Ask for name, phone, city and address, and repeat them back to the buyer.",
+      "Give the courier the details and the amount to collect."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "sell-on-instagram-in-erbil",
+    "q": "چۆن لە هەولێر یان هەر شوێنێکی عێراق لە ئینستاگرام بفرۆشم؟",
+    "a": "وێنەیەکی ڕوون لەگەڵ نرخەکە بڵاو بکەرەوە، یان بنووسە نرخ بە نامەی تایبەت دەنێردرێت، و وەڵامی کۆمێنتی نرخ بە یەک دێڕی گشتی بدەرەوە. دواتر کڕیار بەرە نامەی تایبەت بۆ قیاس و گەیاندن و ناونیشان، و پارەدان لە کاتی گەیاندن ڕێکبخە کە زۆر کڕیاری هەولێر هەڵیدەبژێرن. گیتواس هەنگاوە دووبارەبووەکان بە کوردی و عەرەبی ئۆتۆماتیک دەکات.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "پۆستێک بە کەپشن بە سۆرانی و عەرەبی و ئینگلیزی و هاشتاگی شار بە هەردوو نووسین بڵاو بکەرەوە.",
+      "وەڵامی کۆمێنتی نرخ بە یەک دێڕ بە گشتی بدەرەوە، پاشان نرخ و گەیاندن و قیاس بە نامەی تایبەت بنێرە.",
+      "بەرهەم و قیاس یان ڕەنگ و گەیاندن بۆ شاری کڕیار پشتڕاست بکەرەوە.",
+      "ناو و ژمارەی تەلەفۆن و شار و ناونیشان بپرسە و بیانخوێنەرەوە بۆ کڕیار.",
+      "وردەکارییەکان و ئەو بڕە پارەیەی دەبێت وەربگیرێت بدە بە گەیەنەر."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "sell-on-instagram-in-erbil",
+    "q": "كيف أبيع على إنستغرام في أربيل أو أي مدينة عراقية؟",
+    "a": "انشر صورة واضحة مع السعر، أو اذكر أنه يصل برسالة خاصة، وأجب عن تعليق السعر بسطر علني واحد. ثم انقل المشتري إلى رسالة خاصة للقياس والتوصيل والعنوان، ورتّب الدفع عند الاستلام الذي يختاره كثير من المتسوقين في أربيل. ويؤتمت Gituas الخطوات المتكررة بالكردية والعربية.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "انشر منشوراً بوصف بالسورانية والعربية والإنجليزية ووسوم المدن بالكتابتين.",
+      "أجب عن تعليق السعر بسطر علني واحد، ثم أرسل السعر والتوصيل والمقاسات برسالة خاصة.",
+      "أكّد المنتج والمقاس أو اللون والتوصيل إلى مدينة المشتري.",
+      "اطلب الاسم والهاتف والمدينة والعنوان ثم أعدها على المشتري.",
+      "سلّم المندوب التفاصيل والمبلغ المطلوب تحصيله."
+     ]
+    }
+   }
+  ]
+ }
+}

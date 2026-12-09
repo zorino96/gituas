@@ -1,0 +1,185 @@
+{
+ "slug": "schedule-posts",
+ "published": "2026-12-09",
+ "updated": "2026-12-09",
+ "en": {
+  "metaTitle": "Schedule Facebook and Instagram posts and Stories",
+  "metaDescription": "Schedule Facebook and Instagram posts, carousels and 24-hour Stories from 10 minutes to 30 days ahead, in Baghdad time, with captions and city hashtags.",
+  "h1": "Schedule posts to Facebook, Instagram and YouTube",
+  "answer": "Gituas schedules Facebook and Instagram posts, carousels of 2 to 10 files and 24-hour Stories, from 10 minutes to 30 days ahead, in Baghdad time. YouTube uploads are scheduled in the Gituas app. TikTok scheduling is coming soon: for now you open a link page with your time and post it yourself.",
+  "steps": [
+   "Connect the Facebook Page, Instagram account or YouTube channel you post to.",
+   "Write the caption, or let Gituas write it, and add the picture, the video or up to 10 files.",
+   "Choose Later and set a date and time between 10 minutes and 30 days ahead, in Baghdad time.",
+   "Press Schedule, then check the post in the scheduled list, where you can cancel it."
+  ],
+  "wontDo": [
+   "It does not schedule TikTok posts yet. That is coming soon.",
+   "It does not schedule a Story with a caption, or a Story on TikTok or YouTube.",
+   "It does not schedule a post less than 10 minutes or more than 30 days ahead."
+  ],
+  "faq": [
+   {
+    "q": "How far ahead can I schedule a post?",
+    "a": "From 10 minutes to 30 days ahead, in Baghdad time."
+   },
+   {
+    "q": "Can I schedule an Instagram Story?",
+    "a": "Yes. A 24-hour Story, one picture or video without a caption, can be scheduled on Instagram and on Facebook."
+   },
+   {
+    "q": "Can I schedule a TikTok post?",
+    "a": "Not yet. Scheduling a TikTok post is coming soon. For now Gituas gives you a link page with your time, and you press Post on TikTok yourself."
+   },
+   {
+    "q": "Can I cancel a scheduled post?",
+    "a": "Yes. Scheduled posts are listed in the Gituas app, and you can cancel one before it goes out."
+   }
+  ],
+  "guide": "kurdish-ai-video-ads",
+  "details": [
+   {
+    "h2": "How does scheduling a post work?",
+    "paragraphs": [
+     "You write the caption, or let Gituas write it with city hashtags in both Kurdish and Latin script. You add the picture or video, pick the accounts, choose Later and set a date and time. Gituas posts it at that time.",
+     "The time is Baghdad time. It must be at least 10 minutes from now and at most 30 days ahead. Scheduled posts are listed in the Gituas app, where you can cancel one before it goes out."
+    ]
+   },
+   {
+    "h2": "Which formats and platforms can be scheduled?",
+    "paragraphs": [
+     "On Facebook and Instagram a scheduled post can be a photo, a video or a carousel of 2 to 10 files. A 24-hour Story, one picture or video without a caption, can be scheduled on both. A vertical video of 3 to 90 seconds scheduled for Facebook becomes a Reel when it goes out.",
+     "YouTube uploads are scheduled in the Gituas app. An AI app connected through MCP can schedule Facebook and Instagram posts, and YouTube uploads there go out at once."
+    ]
+   },
+   {
+    "h2": "What about TikTok?",
+    "paragraphs": [
+     "Scheduling a TikTok post is coming soon. TikTok's rules need you to be present, so for now Gituas prepares the post and gives you a personal link with your time. You check your account's settings and press Post on TikTok's own page when you want it to go out.",
+     "Until then, Facebook, Instagram and YouTube can be scheduled today, and you approve each post on TikTok yourself."
+    ]
+   }
+  ],
+  "slug": "schedule-posts"
+ },
+ "ku": {
+  "metaTitle": "پۆست و ستۆری فەیسبووک و ئینستاگرام کاتبەندی بکە",
+  "metaDescription": "پۆست و کاروسێل و ستۆری ٢٤ کاتژمێریی فەیسبووک و ئینستاگرام کاتبەندی بکە، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە کاتی بەغدا، لەگەڵ کەپشن و هاشتاگی شار.",
+  "h1": "پۆست بۆ فەیسبووک و ئینستاگرام و یوتیوب کاتبەندی بکە",
+  "answer": "گیتواس پۆستی فەیسبووک و ئینستاگرام، کاروسێلی ٢ بۆ ١٠ فایل و ستۆری ٢٤ کاتژمێری کاتبەندی دەکات، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە کاتی بەغدا. بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت: ئێستا پەڕەیەکی بەستەر دەکەیتەوە کە کاتەکەتی تێدایە و خۆت پۆستی دەکەیت.",
+  "steps": [
+   "ئەو پەیجی فەیسبووک و ئەکاونتی ئینستاگرام یان کەناڵی یوتیوبە ببەستەوە کە پۆستی بۆ دەکەیت.",
+   "کەپشنەکە بنووسە، یان با گیتواس بینووسێت، و وێنە، ڤیدیۆ یان هەتا ١٠ فایل زیاد بکە.",
+   "«دواتر» هەڵبژێرە و ڕێکەوت و کاتێک دابنێ لە نێوان ١٠ خولەک و ٣٠ ڕۆژی داهاتوو، بە کاتی بەغدا.",
+   "دوگمەی کاتبەندیکردن دابگرە، پاشان پۆستەکە لە لیستی کاتبەندکراوەکاندا بپشکنە، کە دەتوانیت لەوێ هەڵیبوەشێنیتەوە."
+  ],
+  "wontDo": [
+   "هێشتا پۆستی تیکتۆک کاتبەندی ناکات. ئەوە بەم زووانە دێت.",
+   "ستۆری بە کەپشنەوە کاتبەندی ناکات، هەروەها ستۆری بۆ تیکتۆک یان یوتیوب کاتبەندی ناکات.",
+   "پۆستێک کەمتر لە ١٠ خولەک یان زیاتر لە ٣٠ ڕۆژی داهاتوو کاتبەندی ناکات."
+  ],
+  "faq": [
+   {
+    "q": "هەتا چەند ڕۆژ پێشوەختە دەتوانم پۆستێک کاتبەندی بکەم؟",
+    "a": "لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژی داهاتوو، بە کاتی بەغدا."
+   },
+   {
+    "q": "ئایا ستۆری ئینستاگرام کاتبەندی دەکرێت؟",
+    "a": "بەڵێ. ستۆرییەکی ٢٤ کاتژمێری، یەک وێنە یان ڤیدیۆ بێ کەپشن، لەسەر ئینستاگرام و فەیسبووک کاتبەندی دەکرێت."
+   },
+   {
+    "q": "ئایا پۆستی تیکتۆک کاتبەندی دەکرێت؟",
+    "a": "هێشتا نا. کاتبەندیکردنی پۆستی تیکتۆک بەم زووانە دێت. ئێستا گیتواس پەڕەیەکی بەستەرت دەداتێ لەگەڵ کاتەکەت، و خۆت لە تیکتۆکدا Post دەکەیت."
+   },
+   {
+    "q": "ئایا دەتوانم پۆستێکی کاتبەندکراو هەڵبوەشێنمەوە؟",
+    "a": "بەڵێ. پۆستە کاتبەندکراوەکان لە ئەپی گیتواسدا لیست دەکرێن، و دەتوانیت پێش بڵاوبوونەوەیان یەکێکیان هەڵبوەشێنیتەوە."
+   }
+  ],
+  "guide": "kurdish-ai-video-ads",
+  "details": [
+   {
+    "h2": "کاتبەندیکردنی پۆست چۆن کار دەکات؟",
+    "paragraphs": [
+     "کەپشنەکە دەنووسیت، یان با گیتواس بینووسێت لەگەڵ هاشتاگی شار بە هەردوو نووسینی کوردی و لاتینی. وێنە یان ڤیدیۆکە زیاد دەکەیت، ئەکاونتەکان هەڵدەبژێریت، «دواتر» دەگرێیت و ڕێکەوت و کات دادەنێیت. گیتواس لەو کاتەدا بڵاوی دەکاتەوە.",
+     "کاتەکە کاتی بەغدایە. دەبێت لانیکەم ١٠ خولەک لە ئێستاوە دوور بێت و زۆرترین ٣٠ ڕۆژ. پۆستە کاتبەندکراوەکان لە ئەپی گیتواسدا لیست دەکرێن، و دەتوانیت پێش ئەوەی بڵاو ببنەوە هەڵیانوەشێنیتەوە."
+    ]
+   },
+   {
+    "h2": "کام شێواز و پلاتفۆرم کاتبەندی دەکرێن؟",
+    "paragraphs": [
+     "لە فەیسبووک و ئینستاگرام پۆستێکی کاتبەندکراو دەتوانێت وێنەیەک، ڤیدیۆیەک یان کاروسێلێکی ٢ بۆ ١٠ فایل بێت. ستۆرییەکی ٢٤ کاتژمێری، یەک وێنە یان ڤیدیۆ بێ کەپشن، لەسەر هەردووکیان کاتبەندی دەکرێت. ڤیدیۆیەکی ئەستوونی ٣ بۆ ٩٠ چرکە کە بۆ فەیسبووک کاتبەندی کرابێت دەبێتە ڕیل کاتێک بڵاو دەبێتەوە.",
+     "بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. ئەپێکی AI کە بە MCP بەستراوە دەتوانێت پۆستی فەیسبووک و ئینستاگرام کاتبەندی بکات، و بارکردنی یوتیوب لەوێ یەکسەر دەچێت."
+    ]
+   },
+   {
+    "h2": "تیکتۆک چۆنە؟",
+    "paragraphs": [
+     "کاتبەندیکردنی پۆستی تیکتۆک بەم زووانە دێت. یاساکانی تیکتۆک دەخوازن تۆ ئامادە بیت، بۆیە ئێستا گیتواس پۆستەکە ئامادە دەکات و بەستەرێکی تایبەتیت دەداتێ لەگەڵ کاتەکەت. ڕێکخستنەکانی ئەکاونتەکەت دەپشکنیت و لە پەڕەی خودی تیکتۆکدا Post دەکەیت کاتێک دەتەوێت بڵاو ببێتەوە.",
+     "هەتا ئەوکات، فەیسبووک و ئینستاگرام و یوتیوب ئەمڕۆ کاتبەندی دەکرێن، و پۆستی تیکتۆک خۆت پەسەندی دەکەیت."
+    ]
+   }
+  ],
+  "slug": "schedule-posts"
+ },
+ "ar": {
+  "metaTitle": "جدولة منشورات وستوري فيسبوك وإنستغرام",
+  "metaDescription": "جدول منشورات فيسبوك وإنستغرام والكاروسيل والستوري لمدة ٢٤ ساعة من ١٠ دقائق إلى ٣٠ يوماً قادمة، بتوقيت بغداد، مع الوصف ووسوم المدن.",
+  "h1": "جدولة المنشورات على فيسبوك وإنستغرام ويوتيوب",
+  "answer": "يجدول Gituas منشورات فيسبوك وإنستغرام والكاروسيل من ٢ إلى ١٠ ملفات والستوري لمدة ٢٤ ساعة، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بتوقيت بغداد. ويُجدول رفع يوتيوب داخل تطبيق Gituas. وجدولة تيك توك قريباً: تفتح الآن صفحة رابط فيها وقتك وتنشر أنت بنفسك.",
+  "steps": [
+   "اربط صفحة فيسبوك أو حساب إنستغرام أو قناة يوتيوب التي تنشر عليها.",
+   "اكتب الوصف، أو دع Gituas يكتبه، وأضف الصورة أو الفيديو أو حتى ١٠ ملفات.",
+   "اختر «لاحقاً» واضبط تاريخاً ووقتاً بين ١٠ دقائق و٣٠ يوماً قادمة، بتوقيت بغداد.",
+   "اضغط جدولة، ثم تحقق من المنشور في قائمة المجدول، حيث يمكنك إلغاؤه."
+  ],
+  "wontDo": [
+   "لا يجدول منشورات تيك توك بعد. وهذا قريباً.",
+   "لا يجدول ستوري بوصف، ولا ستوري على تيك توك أو يوتيوب.",
+   "لا يجدول منشوراً قبل أقل من ١٠ دقائق أو بعد أكثر من ٣٠ يوماً."
+  ],
+  "faq": [
+   {
+    "q": "إلى أي مدى أستطيع جدولة منشور مسبقاً؟",
+    "a": "من ١٠ دقائق إلى ٣٠ يوماً قادمة، بتوقيت بغداد."
+   },
+   {
+    "q": "هل أكدر اجدول ستوري إنستغرام؟",
+    "a": "نعم. يمكن جدولة ستوري لمدة ٢٤ ساعة، صورة واحدة أو فيديو واحد بلا وصف، على إنستغرام وعلى فيسبوك."
+   },
+   {
+    "q": "هل يمكن جدولة منشورات تيك توك؟",
+    "a": "ليس بعد. جدولة منشور تيك توك قريباً. وحالياً يعطيك Gituas صفحة رابط فيها وقتك، وتضغط أنت Post على تيك توك."
+   },
+   {
+    "q": "هل أستطيع إلغاء منشور مجدول؟",
+    "a": "نعم. تُعرض المنشورات المجدولة في تطبيق Gituas، ويمكنك إلغاء أي منها قبل نشره."
+   }
+  ],
+  "guide": "kurdish-ai-video-ads",
+  "details": [
+   {
+    "h2": "كيف تعمل جدولة المنشور؟",
+    "paragraphs": [
+     "تكتب الوصف، أو تدع Gituas يكتبه مع وسوم المدن بالكتابتين الكردية واللاتينية. ثم تضيف الصورة أو الفيديو، وتختار الحسابات، وتختار «لاحقاً» وتضبط التاريخ والوقت. وينشره Gituas في ذلك الوقت.",
+     "الوقت بتوقيت بغداد، ويجب أن يكون بعد ١٠ دقائق على الأقل من الآن وخلال ٣٠ يوماً على الأكثر. وتُعرض المنشورات المجدولة في تطبيق Gituas، حيث يمكنك إلغاء أي منها قبل نشره."
+    ]
+   },
+   {
+    "h2": "ما الصيغ والمنصات التي يمكن جدولتها؟",
+    "paragraphs": [
+     "على فيسبوك وإنستغرام يمكن أن يكون المنشور المجدول صورة أو فيديو أو كاروسيل من ٢ إلى ١٠ ملفات. ويمكن جدولة ستوري لمدة ٢٤ ساعة، صورة واحدة أو فيديو واحد بلا وصف، على المنصتين. والفيديو العمودي من ٣ إلى ٩٠ ثانية المجدول لفيسبوك يصير ريلز عند نشره.",
+     "ويُجدول رفع يوتيوب داخل تطبيق Gituas. ويستطيع تطبيق ذكاء اصطناعي مربوط عبر MCP جدولة منشورات فيسبوك وإنستغرام، أما الرفع إلى يوتيوب من هناك فيتم فوراً."
+    ]
+   },
+   {
+    "h2": "وماذا عن تيك توك؟",
+    "paragraphs": [
+     "جدولة منشور تيك توك قريباً. فقواعد تيك توك تشترط حضورك، لذلك يجهّز Gituas المنشور الآن ويعطيك رابطاً شخصياً مع وقتك. تفحص إعدادات حسابك وتضغط Post في صفحة تيك توك نفسها حين تريد نشره.",
+     "وإلى ذلك الحين تُجدول فيسبوك وإنستغرام ويوتيوب اليوم، وتوافق أنت على كل منشور في تيك توك بنفسك."
+    ]
+   }
+  ],
+  "slug": "schedule-posts"
+ }
+}

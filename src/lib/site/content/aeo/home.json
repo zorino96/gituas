@@ -1,0 +1,156 @@
+{
+ "page": "home",
+ "updated": "2026-12-09",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "Gituas",
+   "alternateNames": [
+    "گیتواس",
+    "جيتواس"
+   ],
+   "text": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube."
+  },
+  "blocks": [
+   {
+    "id": "what-does-gituas-do-for-a-shop",
+    "q": "What does Gituas do for a shop?",
+    "a": "Gituas answers a shop's Facebook and Instagram comments and messages in Kurdish and Arabic, takes orders in the chat, and makes video ads and pictures with AI. It also publishes to Facebook, Instagram, TikTok and YouTube, and replies on WhatsApp inside the 24-hour window. Anything it cannot make out goes to you.",
+    "speakable": true,
+    "list": {
+     "ordered": false,
+     "items": [
+      "Comments: a short public reply, then the price by private message.",
+      "Direct messages: replies in the language and script the buyer used.",
+      "Voice notes and orders: Kurdish voice notes are read on paid plans, and order details are collected in the chat.",
+      "Video ads and pictures: made with AI for your products, on paid plans.",
+      "Publishing: one post to Facebook, Instagram, TikTok and YouTube, with AI-written captions and city hashtags."
+     ]
+    },
+    "link": {
+     "path": "/facts",
+     "label": "See the Gituas facts: plans, platforms and rules"
+    }
+   }
+  ],
+  "howTo": {
+   "name": "How to start with Gituas",
+   "description": "Three steps from connecting your Page or account to switching on automatic replies.",
+   "steps": [
+    {
+     "name": "Connect your Page or account",
+     "text": "Connect a Facebook Page or an Instagram professional (business or creator) account. It becomes one account in Gituas."
+    },
+    {
+     "name": "Set up the product",
+     "text": "Link a product to a post with its name, photos, prices and sizes, and write how Gituas should talk, including about price."
+    },
+    {
+     "name": "Switch on automatic replies",
+     "text": "A price comment gets a short public reply and the details by direct message. Messages Gituas cannot make out go to you."
+    }
+   ]
+  }
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "گیتواس",
+   "alternateNames": [
+    "Gituas"
+   ],
+   "text": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە."
+  },
+  "blocks": [
+   {
+    "id": "what-does-gituas-do-for-a-shop",
+    "q": "گیتواس بۆ دوکانێک چی دەکات؟",
+    "a": "گیتواس وەڵامی کۆمێنت و نامەکانی فەیسبووک و ئینستاگرامی دوکانەکەت بە کوردی و عەرەبی دەداتەوە، لەناو چاتەکەدا داواکاری وەردەگرێت، و بە AI ڤیدیۆی ڕیکلام و وێنە دروست دەکات. هەروەها لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. هەرچی نەیزانێت دەدرێتە دەست تۆ.",
+    "speakable": true,
+    "list": {
+     "ordered": false,
+     "items": [
+      "کۆمێنت: وەڵامێکی گشتیی کورت، پاشان نرخ بە نامەی تایبەت.",
+      "نامەکان: وەڵام بەو زمان و نووسینەی کڕیار بەکاری هێناوە.",
+      "نامەی دەنگی و داواکاری: نامەی دەنگیی کوردی لە پلانە پارەدارەکاندا دەخوێنرێتەوە، و وردەکاریی داواکاری لەناو چاتەکەدا کۆدەکرێتەوە.",
+      "ڤیدیۆی ڕیکلام و وێنە: بە AI بۆ بەرهەمەکانت دروست دەکرێن، لە پلانە پارەدارەکاندا.",
+      "بڵاوکردنەوە: یەک پۆست بۆ فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب، لەگەڵ کەپشنی AI و هاشتاگی شارەکان."
+     ]
+    },
+    "link": {
+     "path": "/facts",
+     "label": "زانیارییەکانی گیتواس ببینە: پلان و پلاتفۆرم و یاساکان"
+    }
+   }
+  ],
+  "howTo": {
+   "name": "چۆن بە گیتواس دەست پێبکەیت",
+   "description": "سێ هەنگاو لە بەستنەوەی پەیج یان ئەکاونتەوە هەتا چالاککردنی وەڵامی خۆکار.",
+   "steps": [
+    {
+     "name": "پەیج یان ئەکاونتەکەت ببەستەوە",
+     "text": "پەیجێکی فەیسبووک یان ئەکاونتێکی پڕۆفیشناڵی ئینستاگرام (بیزنس یان کریەیتەر) ببەستەوە. لە گیتواس دەبێتە یەک ئەکاونت."
+    },
+    {
+     "name": "بەرهەمەکە ئامادە بکە",
+     "text": "بەرهەمێک بە پۆستێکەوە ببەستەوە، لەگەڵ ناو و وێنە و نرخ و قیاسەکانی، و بنووسە گیتواس چۆن قسە بکات، بەتایبەتی دەربارەی نرخ."
+    },
+    {
+     "name": "وەڵامی خۆکار چالاک بکە",
+     "text": "کۆمێنتی نرخ وەڵامێکی کورتی گشتی وەردەگرێت و وردەکارییەکان بە نامەی تایبەت دەنێردرێن. ئەو نامانەی گیتواس تێیان ناگات دەچنە لای تۆ."
+    }
+   ]
+  }
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "Gituas",
+   "alternateNames": [
+    "جيتواس",
+    "گیتواس"
+   ],
+   "text": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب."
+  },
+  "blocks": [
+   {
+    "id": "what-does-gituas-do-for-a-shop",
+    "q": "ماذا يفعل Gituas للمتجر؟",
+    "a": "يرد Gituas على تعليقات ورسائل فيسبوك وإنستغرام الخاصة بمتجرك بالكردية والعربية، ويجمع الطلبات داخل المحادثة، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. وينشر أيضاً على فيسبوك وإنستغرام وتيك توك ويوتيوب، ويرد على واتساب ضمن نافذة الـ٢٤ ساعة. وما لا يفهمه يصل إليك.",
+    "speakable": true,
+    "list": {
+     "ordered": false,
+     "items": [
+      "التعليقات: ردّ علني قصير، ثم السعر برسالة خاصة.",
+      "الرسائل المباشرة: ردود بلغة المشتري وكتابته.",
+      "الرسائل الصوتية والطلبات: تُقرأ الرسائل الصوتية الكردية في الخطط المدفوعة، وتُجمع تفاصيل الطلب داخل المحادثة.",
+      "إعلانات الفيديو والصور: تُصنع بالذكاء الاصطناعي لمنتجاتك، في الخطط المدفوعة.",
+      "النشر: منشور واحد إلى فيسبوك وإنستغرام وتيك توك ويوتيوب، مع وصف بالذكاء الاصطناعي ووسوم المدن."
+     ]
+    },
+    "link": {
+     "path": "/facts",
+     "label": "اطّلع على معلومات Gituas: الخطط والمنصات والقواعد"
+    }
+   }
+  ],
+  "howTo": {
+   "name": "كيف تبدأ مع Gituas",
+   "description": "ثلاث خطوات من ربط صفحتك أو حسابك إلى تشغيل الردود التلقائية.",
+   "steps": [
+    {
+     "name": "اربط صفحتك أو حسابك",
+     "text": "اربط صفحة فيسبوك أو حساب إنستغرام احترافي (تجاري أو منشئ محتوى). يُحتسب ذلك حساباً واحداً في Gituas."
+    },
+    {
+     "name": "جهّز المنتج",
+     "text": "اربط منتجاً بمنشور مع اسمه وصوره وأسعاره ومقاساته، واكتب كيف يجب أن يتحدث Gituas، بما في ذلك الحديث عن السعر."
+    },
+    {
+     "name": "شغّل الردود التلقائية",
+     "text": "يحصل تعليق السعر على ردّ عام قصير وتصل التفاصيل برسالة خاصة. الرسائل التي لا يفهمها Gituas تصل إليك."
+    }
+   ]
+  }
+ }
+}

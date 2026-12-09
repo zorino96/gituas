@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { compareFor, compareSlugs } from "@/lib/site/content";
 import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
-import { breadcrumbs, faqPage, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, pageGraph, pageMetadata, webPage, wordCount } from "@/lib/site/seo";
 import { CompareView } from "../../../_components/mcp-views";
 
 export const revalidate = 3600;
@@ -26,13 +27,15 @@ export default async function ComparePage({ params }: { params: Promise<{ lang: 
   if (!p) notFound();
   const c = CHROME[lang];
   const url = siteUrl(lang, `/compare/${slug}`);
+  const aeo = aeoFor(lang, `compare/${slug}`);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: pageGraph(
-            webPage({ lang, path: `/compare/${slug}`, name: p.h1, description: p.metaDescription, mainEntityId: `${url}#faq`, dateModified: p.updated }),
+            webPage({ lang, path: `/compare/${slug}`, name: p.h1, description: p.metaDescription, mainEntityId: `${url}#faq`, dateModified: modifiedFor(`/compare/${slug}`, `compare/${slug}`, p.updated), speakable: aeoSpeakable(aeo, { answerWords: wordCount(p.answer) }) }),
+            ...aeoNodes({ lang, url, aeo, allowHowTo: false }),
             faqPage(p.faq, `${url}#faq`),
             breadcrumbs([
               { name: c.home, url: siteUrl(lang) },

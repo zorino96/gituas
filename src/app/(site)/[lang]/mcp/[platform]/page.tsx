@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { toolsFor } from "@/lib/mcp/catalog";
+import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { mcpPlatformFor, MCP_UPDATED } from "@/lib/site/content";
 import { isSiteLang, MCP_PLATFORMS, siteUrl, SITE_LANGS, type McpPlatform } from "@/lib/site/langs";
-import { breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage, wordCount } from "@/lib/site/seo";
 import { McpPlatformView } from "../../../_components/mcp-views";
 
 export const revalidate = 3600;
@@ -27,13 +28,15 @@ export default async function McpPlatformPage({ params }: { params: Promise<{ la
   const c = CHROME[lang];
   const p = mcpPlatformFor(lang, platform);
   const url = siteUrl(lang, `/mcp/${platform}`);
+  const aeo = aeoFor(lang, `mcp/${platform}`);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: pageGraph(
-            webPage({ lang, path: `/mcp/${platform}`, name: p.title, description: p.metaDescription, mainEntityId: `${url}#faq`, dateModified: MCP_UPDATED }),
+            webPage({ lang, path: `/mcp/${platform}`, name: p.title, description: p.metaDescription, mainEntityId: `${url}#faq`, dateModified: modifiedFor(`/mcp/${platform}`, `mcp/${platform}`, MCP_UPDATED), speakable: aeoSpeakable(aeo, { answerWords: wordCount(p.intro) }) }),
+            ...aeoNodes({ lang, url, aeo, allowHowTo: false }),
             howToSteps({ id: `${url}#howto`, name: p.h1, steps: p.steps, lang }),
             faqPage(p.faq, `${url}#faq`),
             breadcrumbs([

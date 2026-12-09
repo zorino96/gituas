@@ -139,7 +139,7 @@ const en: Chrome = {
       "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google. Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners.",
     ],
     contactTitle: "Contact",
-    contact: "Email hello@gituas.com, or write to support on WhatsApp at +964 771 010 6009, in Kurdish, Arabic or English.",
+    contact: "Email hello@gituas.com, or write to support inside the app, in Kurdish, Arabic or English.",
   },
   pricing: {
     metaTitle: "Gituas pricing: AI plans, credit top-ups and MCP",
@@ -203,6 +203,7 @@ const en: Chrome = {
       { q: "How do I pay?", a: "Prices are in US dollars. Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days." },
       { q: "What happens if I do not renew?", a: "The workspace goes back to the Free plan. Your top-up balance stays." },
       { q: "What happens if I renew early?", a: "If you pay before your plan's 30 days end, the plan's monthly share is refilled and a fresh 30-day period starts from the day you pay. The days that were left are not added on." },
+      { q: "Is there a yearly plan?", a: "No. Each paid plan lasts 30 days, and you pay for it through Wayl in US dollars. There is no yearly plan." },
     ],
     payTitle: "Paying in Iraq",
     payBody: "Prices are in US dollars; payment goes through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. There is nothing to pay to start on the Free plan.",
@@ -239,7 +240,7 @@ const en: Chrome = {
     faq: (f) => [
       { q: "How do I sign in?", a: "With OAuth. You add the address to your AI app, it opens a Gituas page in your browser, you sign in to Gituas, connect your accounts and press Allow. You never type your Gituas password into the AI app. If an app cannot use OAuth, you can create a personal API key in Gituas, Settings, Connected AI apps." },
       { q: "Which permissions does the AI get?", a: "Four, and you decide which: read your data (accounts, comments, messages, insights), create posts (publish, schedule, edit or delete posts, get upload links), reply to comments, and send messages (private replies to buyers within 24 hours). Only owners and admins can approve an AI app." },
-      { q: "Is it free?", a: `There is a free plan: ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading is free up to a fair-use limit of ${f.mcp[0].readsPerDay} platform reads a day. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month and is included in Pro and Max.` },
+      { q: "Is the MCP server free?", a: `There is a free plan: ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading is free up to a fair-use limit of ${f.mcp[0].readsPerDay} platform reads a day. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month and is included in Pro and Max.` },
       { q: "Does the AI post without asking me?", a: "No. It shows you the exact caption, reply or message and waits for your clear yes before anything public. Deleting a post, or editing one that is already published, needs a second confirm from you." },
       { q: "How do I disconnect an AI app?", a: "In Gituas, open Settings, Connected AI apps, and disconnect the app. You can also see its latest actions there." },
       { q: "Which AI apps work?", a: "Claude, ChatGPT, OpenCode and Claude Code, and any other app that supports MCP with OAuth sign-in. An app that cannot use OAuth can use a personal API key." },
@@ -282,7 +283,7 @@ const ku: Chrome = {
       "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب نیشانەی بازرگانی خاوەنەکانیانن.",
     ],
     contactTitle: "پەیوەندی",
-    contact: "ئیمەیڵ بنێرە بۆ hello@gituas.com، یان لە واتساپ بنووسە بۆ پشتگیری لە +964 771 010 6009، بە کوردی، عەرەبی یان ئینگلیزی.",
+    contact: "ئیمەیڵ بنێرە بۆ hello@gituas.com، یان لە ناو ئەپەکەدا بنووسە بۆ پشتگیری، بە کوردی، عەرەبی یان ئینگلیزی.",
   },
   pricing: {
     metaTitle: "نرخی گیتواس: پلانەکانی AI، زیادکردنی باڵانس و MCP",
@@ -346,6 +347,7 @@ const ku: Chrome = {
       { q: "چۆن پارە دەدەم؟", a: "نرخەکان بە دۆلارن. Wayl پارەدانەکە وەردەگرێت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
       { q: "ئەگەر نوێی نەکەمەوە چی ڕوودەدات؟", a: "شوێنی کارەکەت دەگەڕێتەوە بۆ پلانی بەخۆڕایی. باڵانسی زیادکراوت دەمێنێتەوە." },
       { q: "ئەگەر زوو نوێی بکەمەوە چی ڕوودەدات؟", a: "ئەگەر پێش تەواوبوونی ٣٠ ڕۆژەکەی پلانەکەت پارە بدەیت، بەشی مانگانەی پلانەکە پڕ دەکرێتەوە و ماوەیەکی نوێی ٣٠ ڕۆژی لەو ڕۆژەوە دەست پێدەکات کە پارەکەت داوە. ئەو ڕۆژانەی ماونەتەوە زیاد ناکرێن." },
+      { q: "ئایا پلانی ساڵانە هەیە؟", a: "نا. هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت و بە دۆلار لە ڕێگەی Wayl پارەی دەدەیت. پلانی ساڵانە نییە." },
     ],
     payTitle: "پارەدان لە عێراق",
     payBody: "نرخەکان بە دۆلار دیاری کراون، پارەدانیش لە ڕێگای Wayl دەبێت، کە FIB، زەین کاش، کی کارد، فاست پەی و کارت وەردەگرێت. بۆ دەستپێکردن لەسەر پلانی بەخۆڕایی هیچ پارەیەک نادرێت.",
@@ -382,7 +384,7 @@ const ku: Chrome = {
     faq: (f) => [
       { q: "چۆن دەچمە ژوورەوە؟", a: "بە OAuth. ناونیشانەکە بۆ ئەپی AIەکەت زیاد دەکەیت، پەڕەیەکی گیتواس لە وێبگەڕەکەت دەکرێتەوە، دەچیتە ژوورەوە بۆ گیتواس، ئەکاونتەکانت دەبەستیتەوە و Allow دەکەیت. وشەی نهێنی گیتواس هەرگیز لە ئەپی AIدا نانووسیت. ئەگەر ئەپێک نەتوانێت OAuth بەکاربهێنێت، دەتوانیت لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی AI کلیلێکی تایبەتی API دروست بکەیت." },
       { q: "AI چ مۆڵەتێکی دەبێت؟", a: "چوار، و تۆ دیاری دەکەیت کامیان: خوێندنەوەی زانیارییەکانت (ئەکاونتەکان، کۆمێنت، نامە، ئامار)، دروستکردنی پۆست (بڵاوکردنەوە، کاتدانان، دەستکاریکردن یان سڕینەوەی پۆست، و بەستەری بارکردن)، وەڵامدانەوەی کۆمێنت، و ناردنی نامە (وەڵامی تایبەت بۆ کڕیار لە ماوەی ٢٤ کاتژمێردا). تەنها خاوەن و بەڕێوەبەر دەتوانن ئەپێکی AI ڕێپێبدەن." },
-      { q: "ئایا بەخۆڕاییە؟", a: `پلانێکی بەخۆڕایی هەیە: ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە لە مانگێکدا، و خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی دادپەروەرانەی ${numberIn("ku", f.mcp[0].readsPerDay ?? 0)} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)}ە و لە پرۆ و ماکس هەیە.` },
+      { q: "ئایا سێرڤەری MCP بەخۆڕاییە؟", a: `پلانێکی بەخۆڕایی هەیە: ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە لە مانگێکدا، و خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی دادپەروەرانەی ${numberIn("ku", f.mcp[0].readsPerDay ?? 0)} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)}ە و لە پرۆ و ماکس هەیە.` },
       { q: "ئایا AI بێ ئەوەی بپرسێت پۆست دەکات؟", a: "نەخێر. دەقی ورد، وەڵام یان نامەکەت پیشان دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی. سڕینەوەی پۆست، یان دەستکاریکردنی پۆستێکی بڵاوکراوە، پشتڕاستکردنەوەی دووەمی تۆی دەوێت." },
       { q: "چۆن ئەپێکی AI دەپچڕێنم؟", a: "لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی AI بکەرەوە و ئەپەکە بپچڕێنە. دوایین کردارەکانی ئەپەکەش لەوێ دەبینیت." },
       { q: "کام ئەپەکانی AI کار دەکەن؟", a: "Claude، ChatGPT، OpenCode و Claude Code، و هەر ئەپێکی تر کە MCP لەگەڵ چوونەژوورەوەی OAuth پشتگیری بکات. ئەپێک کە نەتوانێت OAuth بەکاربهێنێت دەتوانێت کلیلێکی تایبەتی API بەکاربهێنێت." },
@@ -425,7 +427,7 @@ const ar: Chrome = {
       "Gituas منتج مستقل. لا تصنعه Meta أو TikTok أو Google ولا ترعاه ولا تؤيده. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية لأصحابها.",
     ],
     contactTitle: "التواصل",
-    contact: "راسل hello@gituas.com، أو اكتب إلى الدعم على واتساب على الرقم +964 771 010 6009 بالكردية أو العربية أو الإنجليزية.",
+    contact: "راسل hello@gituas.com، أو اكتب إلى الدعم داخل التطبيق بالكردية أو العربية أو الإنجليزية.",
   },
   pricing: {
     metaTitle: "أسعار Gituas: خطط الذكاء الاصطناعي وشحن الرصيد وMCP",
@@ -479,7 +481,7 @@ const ar: Chrome = {
     ],
     faq: (f) => [
       {
-        q: "كم تبلغ تكلفة Gituas؟",
+        q: "اشكد سعر Gituas؟",
         a: `الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}. أما MCP بلا حدود فبسعر ${arMoney(f, f.mcp[1].price)} شهرياً وهو مشمول في الاحترافية وماكس. وتدفع السعر المعروض بالدولار عبر Wayl.`,
       },
       { q: "ما رصيد الذكاء الاصطناعي؟", a: `هو قيمة أعمال الذكاء الاصطناعي التي تُنجز لك. الأساسية تشمل كل شهر ${arEither(units(f, "BASIC"))}، والاحترافية ${arEither(units(f, "PRO"))}، وماكس ${arEither(units(f, "MAX"))}. وهو رصيد واحد، فهي بدائل لبعضها وليست معاً. وللخطة المجانية بدلاً من ذلك تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رداً بالذكاء الاصطناعي (أيهما أسبق).` },
@@ -489,6 +491,7 @@ const ar: Chrome = {
       { q: "كيف أدفع؟", a: "الأسعار بالدولار. ويتولى Wayl عملية الدفع: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. كل خطة مدفوعة تدوم ٣٠ يوماً." },
       { q: "ماذا يحدث إن لم أجدّد؟", a: "تعود مساحة العمل إلى الخطة المجانية. ويبقى رصيد الشحن لديك." },
       { q: "ماذا يحدث إن جدّدت مبكراً؟", a: "إذا دفعت قبل انتهاء الأيام الثلاثين لخطتك، تُعاد تعبئة حصتها الشهرية وتبدأ فترة جديدة من 30 يوماً من يوم الدفع. ولا تُضاف الأيام المتبقية." },
+      { q: "هل توجد خطة سنوية؟", a: "لا. مدة كل خطة مدفوعة ٣٠ يوماً، وتدفعها عبر Wayl بالدولار الأمريكي. لا توجد خطة سنوية." },
     ],
     payTitle: "الدفع في العراق",
     payBody: "الأسعار محددة بالدولار، والدفع عبر Wayl الذي يقبل FIB وزين كاش وكي كارد وفاست باي والبطاقات. لا شيء يُدفع للبدء بالخطة المجانية.",
@@ -525,8 +528,8 @@ const ar: Chrome = {
     faq: (f) => [
       { q: "كيف أسجّل الدخول؟", a: "عبر OAuth. تضيف العنوان إلى تطبيق الذكاء الاصطناعي، فتُفتح صفحة Gituas في متصفحك، وتسجّل الدخول إلى Gituas، وتربط حساباتك وتضغط Allow. ولا تكتب كلمة مرور Gituas داخل تطبيق الذكاء الاصطناعي أبداً. وإذا تعذر على تطبيق ما استخدام OAuth فيمكنك إنشاء مفتاح API شخصي في Gituas، الإعدادات، تطبيقات الذكاء الاصطناعي المتصلة." },
       { q: "ما الأذونات التي يحصل عليها الذكاء الاصطناعي؟", a: "أربعة، وأنت تقرر أيها: قراءة بياناتك (الحسابات والتعليقات والرسائل والإحصاءات)، وإنشاء المنشورات (نشرها أو جدولتها أو تعديلها أو حذفها، وروابط الرفع)، والرد على التعليقات، وإرسال الرسائل (ردود خاصة للمشترين خلال 24 ساعة). ولا يستطيع الموافقة على تطبيق ذكاء اصطناعي إلا المالكون والمشرفون." },
-      { q: "هل هو مجاني؟", a: `توجد خطة مجانية: ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة شهرياً، والقراءة مجانية حتى حد الاستخدام العادل البالغ ${numberIn("ar", f.mcp[0].readsPerDay ?? 0)} قراءة للمنصات يومياً. أما MCP غير المحدود فسعره ${arMoney(f, f.mcp[1].price)} شهرياً وهو مشمول في الاحترافية وماكس.` },
-      { q: "هل ينشر الذكاء الاصطناعي دون أن يسألني؟", a: "لا. يعرض عليك الوصف أو الرد أو الرسالة كما هو وينتظر موافقتك الواضحة قبل أي شيء علني. وحذف منشور أو تعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ منك." },
+      { q: "هل خادم MCP مجاني؟", a: `توجد خطة مجانية: ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة شهرياً، والقراءة مجانية حتى حد الاستخدام العادل البالغ ${numberIn("ar", f.mcp[0].readsPerDay ?? 0)} قراءة للمنصات يومياً. أما MCP غير المحدود فسعره ${arMoney(f, f.mcp[1].price)} شهرياً وهو مشمول في الاحترافية وماكس.` },
+      { q: "هل ينشر تطبيق الذكاء الاصطناعي شيئاً قبل موافقتي؟", a: "لا. يعرض عليك الوصف أو الرد أو الرسالة كما هو وينتظر موافقتك الواضحة قبل أي شيء علني. وحذف منشور أو تعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ منك." },
       { q: "كيف أفصل تطبيق ذكاء اصطناعي؟", a: "من Gituas افتح الإعدادات ثم تطبيقات الذكاء الاصطناعي المتصلة، وافصل التطبيق. ويمكنك أيضاً رؤية آخر إجراءاته هناك." },
       { q: "ما تطبيقات الذكاء الاصطناعي التي تعمل؟", a: "Claude وChatGPT وOpenCode وClaude Code، وأي تطبيق آخر يدعم MCP مع تسجيل الدخول عبر OAuth. والتطبيق الذي لا يستطيع استخدام OAuth يمكنه استخدام مفتاح API شخصي." },
     ],

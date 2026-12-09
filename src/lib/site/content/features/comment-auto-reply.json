@@ -7,7 +7,7 @@
   "metaTitle": "Auto-reply to Facebook and Instagram comments in Kurdish",
   "metaDescription": "Gituas answers a 'how much?' comment on Facebook and Instagram in Kurdish or Arabic with a public reply and a private price message. Free plan included.",
   "h1": "Automatic replies to Facebook and Instagram comments",
-  "answer": "Gituas replies to Facebook and Instagram comments automatically, in Kurdish (Sorani) or Arabic. A comment such as «نرخی چەندە؟» (“how much?”) gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, day and night. The reply uses the product you linked to the post, and every number in it is checked against your product data and instructions.",
+  "answer": "Gituas replies to Facebook and Instagram comments automatically, in Kurdish (Sorani) or Arabic. A comment such as «نرخی چەندە؟» gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, day and night. Every number in a reply is checked against your product data and instructions.",
   "details": [
    {
     "h2": "What happens when someone comments",
@@ -52,12 +52,20 @@
     "a": "Yes. It works on Facebook Pages and on Instagram professional accounts (business or creator) that you connect to Gituas."
    },
    {
-    "q": "Is it free?",
+    "q": "Are automatic comment replies free?",
     "a": "The Free plan covers automatic replies on the newest 3 posts and uses no AI credit. AI-written replies are paid from the AI credit, and Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first."
    },
    {
     "q": "Can it give a wrong price?",
     "a": "Yes, if your product data or instructions hold a wrong price, because the reply repeats it. Before a reply is sent, every number in it is checked against your data and instructions, and a reply with any other number is dropped and handed to you."
+   },
+   {
+    "q": "Can it hide spam comments?",
+    "a": "Yes. Gituas hides spam and repeated comments to keep the page clean, and it can like comments. Complaints, haggling and abuse go to your needs-you list instead of being hidden."
+   },
+   {
+    "q": "How do I set up automatic replies for Facebook comments?",
+    "a": "Connect the Facebook Page, add the product with its prices, link it to the post that advertises it and turn on automatic replies. Gituas then answers a price comment in public and sends the price privately, usually within about half a minute."
    }
   ],
   "guide": "automatic-replies-facebook-instagram-comments"
@@ -112,12 +120,20 @@
     "a": "بەڵێ. لەسەر پەیجەکانی فەیسبووک و ئەکاونتە پیشەییەکانی ئینستاگرام (بیزنس یان کریەیتەر) کار دەکات کە بە گیتواسەوە دەیانبەستیتەوە."
    },
    {
-    "q": "ئایا بەخۆڕاییە؟",
+    "q": "ئایا وەڵامی خۆکاری کۆمێنت بەخۆڕاییە؟",
     "a": "پلانی بەخۆڕایی وەڵامی خۆکار بۆ ٣ نوێترین پۆست دەگرێتەوە و هیچ کرێدیتی AI بەکارناهێنێت. وەڵامە نووسراوەکانی AI لە کرێدیتی AI دەدرێن، و پلانی بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕاییی هەیە بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI، هەرکامیان پێشتر هات."
    },
    {
     "q": "ئایا دەتوانێت نرخێکی هەڵە بدات؟",
     "a": "بەڵێ، ئەگەر داتای بەرهەم یان ڕێنماییەکانت نرخێکی هەڵەیان تێدابێت، چونکە وەڵامەکە دووبارەی دەکاتەوە. پێش ناردنی وەڵام هەموو ژمارەیەکی ناویدا بەرانبەر داتا و ڕێنماییەکانت دەپشکنرێت، و وەڵامێک بە هەر ژمارەیەکی دیکە فڕێ دەدرێت و دەدرێتە دەستی تۆ."
+   },
+   {
+    "q": "ئایا دەتوانێت کۆمێنتی سپام بشارێتەوە؟",
+    "a": "بەڵێ. گیتواس کۆمێنتی سپام و دووبارەبووەوە دەشارێتەوە بۆ ئەوەی پەیجەکە پاک بمێنێتەوە، و دەتوانێت لایکی کۆمێنتەکان بکات. گلەیی و نرخ شکاندن و جنێو لەجیاتی شاردنەوە دەچنە لیستی پێویستی بە تۆ."
+   },
+   {
+    "q": "چۆن وەڵامی خۆکار بۆ کۆمێنتەکانی فەیسبووک ڕێکبخەم؟",
+    "a": "پەیجی فەیسبووک ببەستەوە، بەرهەمەکە لەگەڵ نرخەکانی زیاد بکە، بەو پۆستەوە ببەستەرەوە کە ڕیکلامی دەکات و وەڵامی خۆکار بکەرەوە. دواتر گیتواس کۆمێنتی نرخ بە گشتی وەڵام دەداتەوە و نرخەکە بە تایبەت دەنێرێت، زۆربەی کات لە نزیکەی نیو خولەکدا."
    }
   ],
   "guide": "automatic-replies-facebook-instagram-comments"
@@ -172,12 +188,20 @@
     "a": "نعم. يعمل على صفحات فيسبوك وعلى حسابات إنستغرام الاحترافية (نشاط تجاري أو صانع محتوى) التي تربطها بـ Gituas."
    },
    {
-    "q": "هل هو مجاني؟",
+    "q": "هل الرد التلقائي على التعليقات مجاني؟",
     "a": "تغطي الخطة المجانية الردود التلقائية على أحدث ٣ منشورات ولا تستهلك رصيد الذكاء الاصطناعي. أما الردود المكتوبة بالذكاء الاصطناعي فتُدفع من رصيد الذكاء الاصطناعي، وللمجانية تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي، أيهما أسبق."
    },
    {
     "q": "هل يمكن أن يعطي سعراً خاطئاً؟",
     "a": "نعم، إذا كانت بيانات منتجك أو تعليماتك تحمل سعراً خاطئاً، لأن الرد يكرره. وقبل إرسال الرد يُتحقق من كل رقم فيه مقابل بياناتك وتعليماتك، والرد الذي فيه أي رقم آخر يُسقَط ويُسلَّم إليك."
+   },
+   {
+    "q": "هل يستطيع إخفاء التعليقات المزعجة؟",
+    "a": "نعم. يخفي Gituas التعليقات المزعجة والمكررة ليبقى الحساب نظيفاً، ويستطيع الإعجاب بالتعليقات. أما الشكاوى والمساومة والإساءة فتذهب إلى قائمة «يحتاجك» بدلاً من إخفائها."
+   },
+   {
+    "q": "شلون اسوي رد تلقائي على تعليقات الفيسبوك؟",
+    "a": "اربط صفحة فيسبوك، وأضف المنتج مع أسعاره، واربطه بالمنشور الذي يعلن عنه وشغّل الردود التلقائية. بعدها يرد Gituas علناً على تعليق السعر ويرسل السعر بالخاص، عادةً خلال نحو نصف دقيقة."
    }
   ],
   "guide": "automatic-replies-facebook-instagram-comments"

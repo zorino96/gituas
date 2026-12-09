@@ -1,0 +1,67 @@
+{
+ "page": "connect-ai",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "connect-in-3-steps",
+    "q": "How do I connect Claude or ChatGPT to Facebook and Instagram?",
+    "a": "Add the address https://gituas.com/mcp to your AI app as a custom connector, sign in to Gituas with OAuth, connect your accounts and press Allow, then ask in plain words. Claude, ChatGPT, OpenCode and Claude Code work, and you can disconnect the app at any time in Settings.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "Add https://gituas.com/mcp as a custom connector in your AI app.",
+      "Sign in to Gituas with OAuth, pick the accounts and permissions, and press Allow.",
+      "Ask in plain words, for example: list my Facebook posts from this week."
+     ]
+    },
+    "link": {
+     "path": "/mcp",
+     "label": "MCP server overview"
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "connect-in-3-steps",
+    "q": "چۆن Claude یان ChatGPT بە پەیجی فەیسبووک و ئینستاگرامەکەمەوە ببەستمەوە؟",
+    "a": "ناونیشانی https://gituas.com/mcp وەک کۆنێکتەرێکی تایبەت بخە ناو ئەپی AI ەکەت، بە OAuth بچۆ ژوورەوە بۆ گیتواس، ئەکاونتەکانت ببەستەوە و Allow بگرە، پاشان بە وشەی ئاسایی داوا بکە. Claude و ChatGPT و OpenCode و Claude Code کار دەکەن، و دەتوانیت لە هەر کاتێکدا ئەپەکە لە ڕێکخستنەکان دابکەنیت.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "https://gituas.com/mcp وەک کۆنێکتەرێکی تایبەت لە ئەپی AI ەکەتدا زیاد بکە.",
+      "بە OAuth بچۆ ژوورەوە بۆ گیتواس، ئەکاونت و مۆڵەتەکان هەڵبژێرە و Allow بگرە.",
+      "بە وشەی ئاسایی داوا بکە، بۆ نموونە: پۆستەکانی فەیسبووکی ئەم هەفتەیەم پیشان بدە."
+     ]
+    },
+    "link": {
+     "path": "/mcp",
+     "label": "دەربارەی سێرڤەری MCP"
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "connect-in-3-steps",
+    "q": "كيف أربط Claude أو ChatGPT بحسابي على فيسبوك وإنستغرام؟",
+    "a": "أضف العنوان https://gituas.com/mcp إلى تطبيق الذكاء الاصطناعي كموصّل مخصص، وسجّل الدخول إلى Gituas عبر OAuth، واربط حساباتك واضغط Allow، ثم اطلب بكلمات عادية. يعمل Claude وChatGPT وOpenCode وClaude Code، ويمكنك فصل التطبيق في أي وقت من الإعدادات.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "أضف https://gituas.com/mcp كموصّل مخصص في تطبيق الذكاء الاصطناعي.",
+      "سجّل الدخول إلى Gituas عبر OAuth، واختر الحسابات والصلاحيات، واضغط Allow.",
+      "اطلب بكلمات عادية، مثلاً: اعرض منشورات فيسبوك الخاصة بي هذا الأسبوع."
+     ]
+    },
+    "link": {
+     "path": "/mcp",
+     "label": "نظرة عامة على خادم MCP"
+    }
+   }
+  ]
+ }
+}

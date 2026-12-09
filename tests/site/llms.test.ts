@@ -80,3 +80,36 @@ describe("prices in llms files", () => {
     }
   });
 });
+
+describe("llms-full.txt: every page's answers", () => {
+  it("carries the feature, comparison, facts, MCP platform and answer pages with their questions", async () => {
+    const { answerFor, answerSlugs, compareFor, compareSlugs, factsFor, featureFor, featureSlugs, mcpPlatformFor } = await import("@/lib/site/content");
+    const { AEO_KEYS, aeoFor } = await import("@/lib/site/aeo");
+    const { MCP_PLATFORMS } = await import("@/lib/site/langs");
+    for (const slug of featureSlugs()) {
+      expect(full).toContain(siteUrl("en", `/features/${slug}`));
+      for (const q of featureFor("en", slug)!.faq) expect(full).toContain(q.q);
+    }
+    for (const slug of compareSlugs()) {
+      expect(full).toContain(siteUrl("en", `/compare/${slug}`));
+      for (const q of compareFor("en", slug)!.faq) expect(full).toContain(q.q);
+    }
+    expect(full).toContain(siteUrl("en", "/facts"));
+    for (const q of factsFor("en", publicTools().length).faq) expect(full).toContain(q.q);
+    for (const p of MCP_PLATFORMS) {
+      expect(full).toContain(siteUrl("en", `/mcp/${p}`));
+      for (const q of mcpPlatformFor("en", p).faq) expect(full).toContain(q.q);
+    }
+    for (const slug of answerSlugs()) {
+      expect(full).toContain(siteUrl("en", `/answers/${slug}`));
+      for (const q of answerFor("en", slug, publicTools().length)!.faq) expect(full).toContain(q.q);
+    }
+    for (const key of AEO_KEYS) for (const b of aeoFor("en", key).blocks) expect(full, `${key}#${b.id}`).toContain(`### ${b.q}\n\n${b.a}`);
+  });
+
+  it("lists the new pages in llms.txt's main pages and leaves no unresolved token", () => {
+    for (const path of ["/features/kurdish-arabic-replies", "/features/schedule-posts", "/answers/messaging-windows", "/answers/connect-accounts"] as const) expect(short).toContain(`(${siteUrl("en", path)})`);
+    expect(full).not.toMatch(/\{[A-Za-z]+(:[A-Z]+)?\}/);
+    expect(short).not.toMatch(/\{[A-Za-z]+(:[A-Z]+)?\}/);
+  });
+});

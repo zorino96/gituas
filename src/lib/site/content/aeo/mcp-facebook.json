@@ -1,0 +1,49 @@
+{
+ "page": "mcp/facebook",
+ "updated": "2026-12-09",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "Facebook MCP server",
+   "text": "Facebook MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the Facebook Page you connected: list and edit posts, publish and schedule, read and answer comments, and set up Messenger, with your clear yes before anything public."
+  },
+  "blocks": [
+   {
+    "id": "what-can-claude-do-on-a-facebook-page",
+    "q": "What can Claude or ChatGPT do on a Facebook Page?",
+    "a": "Through the Gituas MCP server, Claude or ChatGPT can list your Page's posts, publish or schedule a post, read and answer comments, send private messages to people who wrote first, and edit or delete a published post. Anything public, or anything that reaches a customer, waits for your clear yes. Page statistics are coming soon.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "سێرڤەری MCPی فەیسبووک",
+   "text": "سێرڤەری MCPی فەیسبووک لە گیتواس وا دەکات ئەپێکی AI وەک Claude یان ChatGPT لەگەڵ ئەو پەیجەی فەیسبووک کار بکات کە بەستووتەوە: پۆستەکان لیست بکات و دەستکاریان بکات، بڵاوبکاتەوە و کاتبەندی بکات، کۆمێنت بخوێنێتەوە و وەڵام بداتەوە، و ماسنجەر ڕێک بخات، بە بەڵێیەکی ڕوونی تۆوە پێش هەر شتێکی گشتی."
+  },
+  "blocks": [
+   {
+    "id": "what-can-claude-do-on-a-facebook-page",
+    "q": "Claude یان ChatGPT لەسەر پەیجی فەیسبووک چی دەتوانن بکەن؟",
+    "a": "لە ڕێگەی سێرڤەری MCPی گیتواسەوە، Claude یان ChatGPT دەتوانن پۆستەکانی پەیجەکەت لیست بکەن، پۆستێک بڵاو بکەنەوە یان کاتبەندی بکەن، کۆمێنتەکان بخوێننەوە و وەڵام بدەنەوە، نامەی تایبەت بنێرن بۆ ئەو کەسانەی یەکەم نووسیویانە، و پۆستێکی بڵاوکراوە دەستکاری بکەن یان بیسڕنەوە. هەر شتێک گشتی بێت یان بگاتە کڕیار چاوەڕێی بەڵێیەکی ڕوونی تۆ دەکات. ئامارەکانی پەیج بەم زووانە دێن.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "خادم MCP لفيسبوك",
+   "text": "خادم MCP لفيسبوك من Gituas يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT العمل مع صفحة فيسبوك التي ربطتها: عرض المنشورات وتعديلها، والنشر والجدولة، وقراءة التعليقات والرد عليها، وإعداد ماسنجر، بموافقتك الصريحة قبل أي شيء علني."
+  },
+  "blocks": [
+   {
+    "id": "what-can-claude-do-on-a-facebook-page",
+    "q": "ماذا يستطيع Claude أو ChatGPT أن يفعل على صفحة فيسبوك؟",
+    "a": "عبر خادم MCP من Gituas يستطيع Claude أو ChatGPT عرض منشورات صفحتك، ونشر منشور أو جدولته، وقراءة التعليقات والرد عليها، وإرسال رسائل خاصة لمن كتب لك أولاً، وتعديل منشور سبق نشره أو حذفه. وكل ما هو علني أو يصل إلى زبون ينتظر موافقتك الصريحة. وإحصاءات الصفحة قريباً.",
+    "speakable": true
+   }
+  ]
+ }
+}

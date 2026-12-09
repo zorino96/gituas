@@ -1,0 +1,314 @@
+{
+  "slug": "gituas-vs-mangbot",
+  "published": "2026-12-09",
+  "updated": "2026-12-09",
+  "en": {
+    "slug": "gituas-vs-mangbot",
+    "metaTitle": "Gituas vs MangBot: a neutral comparison, December 2026",
+    "metaDescription": "A neutral December 2026 comparison of Gituas and MangBot: comment automation, languages, scheduling, and where to see MangBot's plans.",
+    "h1": "Gituas vs MangBot: what each one does and how they differ",
+    "answer": "MangBot calls itself a no-code Facebook bot and automates replies to comments on Facebook and Instagram posts, with plans priced per page on mangbot.com. Gituas is an AI assistant that also writes replies in the buyer's language and script from your product data, answers direct messages and publishes posts.",
+    "columns": { "aspect": "What differs", "bot": "MangBot", "gituas": "Gituas" },
+    "rows": [
+      {
+        "aspect": "What it is",
+        "bot": "It calls itself a no-code Facebook bot. It is made by MangBot Limited in Sulaymaniyah, and its interface is in English, Kurdish and Arabic.",
+        "gituas": "An AI assistant for shops and creators in Kurdistan and Iraq: it answers comments and messages, collects orders, and makes posts, pictures and video ads."
+      },
+      {
+        "aspect": "Platforms",
+        "bot": "Comment automation for Facebook posts, videos and reels and for Instagram posts, as its pages describe.",
+        "gituas": "Facebook, Instagram, WhatsApp, TikTok and YouTube. On WhatsApp it replies only inside the 24-hour window."
+      },
+      {
+        "aspect": "Comment automation",
+        "bot": "A public reply with variants, a private message to the commenter, a tag or a like, set per post or as a template, and a way to switch off old posts, as its pages describe.",
+        "gituas": "A short public reply and the price by direct message, usually within about half a minute, using the product linked to the post. It can also hide spam and repeated comments and like comments."
+      },
+      {
+        "aspect": "Who writes the replies",
+        "bot": "Its pages describe reply texts and variants that the page owner sets up per post or as a template.",
+        "gituas": "Fixed automatic replies from your data, templates and rules, and AI-written replies in the buyer's language and script. Every number in an AI-written reply is checked before it is sent."
+      },
+      {
+        "aspect": "Messages and orders",
+        "bot": "Private messages to commenters are described on its pages. Other message handling is not assessed here.",
+        "gituas": "Answers direct messages, reads voice notes on paid plans, and asks step by step for name, phone, city, address and product or size."
+      },
+      {
+        "aspect": "Scheduling",
+        "bot": "Its pages describe a post scheduler for Facebook.",
+        "gituas": "Schedules Facebook and Instagram posts and Stories from 10 minutes to 30 days ahead, in Baghdad time. YouTube posts are scheduled in the app, and TikTok scheduling is coming soon."
+      },
+      {
+        "aspect": "Prices",
+        "bot": "Plans are priced per page per month, each with its own limits. The current prices and currency are on mangbot.com, and this page quotes none of them.",
+        "gituas": "Free with no time limit, Basic ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, in US dollars. Each paid plan includes a monthly AI credit."
+      }
+    ],
+    "details": [
+      {
+        "h2": "What does MangBot do?",
+        "paragraphs": [
+          "MangBot describes itself as a no-code Facebook bot, made by MangBot Limited in Sulaymaniyah. You connect your account, choose a post, and set what happens when someone comments: a reply, a private message, a tag or a like. Its pages describe replies with variants, templates, and a way to switch off old posts, with an interface in English, Kurdish and Arabic.",
+          "mangbot.com is the source for what MangBot does today. This page says nothing about MangBot that a visitor cannot check there, and it quotes no MangBot price or limit."
+        ]
+      },
+      {
+        "h2": "What does Gituas do?",
+        "paragraphs": [
+          "Gituas is an AI assistant for shops and creators on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in the language and script the buyer used, takes the price from the product linked to the post, and checks every number in a reply before it is sent. Complaints, haggling, abuse and unclear messages go to a needs-you list instead of getting a guess.",
+          "It also asks for orders step by step in the chat (name, phone, city, address and product or size), makes video ads and pictures on paid plans, schedules posts to Facebook and Instagram, and has an MCP server, so an AI app such as Claude or ChatGPT can work on your connected accounts once you grant permissions."
+        ]
+      },
+      {
+        "h2": "How was this comparison made?",
+        "paragraphs": [
+          "The facts about Gituas come from its own plans, limits and pages. The facts about MangBot come from its public pages as they were read in September 2026. MangBot may have changed since then, so check mangbot.com before you decide.",
+          "The table lists differences, not scores. Neither product is rated better, and a difference is not a fault: the two are built for different jobs."
+        ]
+      },
+      {
+        "h2": "How should a shop choose between them?",
+        "paragraphs": [
+          "If what you need is fixed replies, tags, likes and private messages on Facebook post comments, set up post by post, MangBot's pages describe that. If buyers ask the same thing in many ways and in different scripts, you want the price taken from your product data, or you also need messages, orders, scheduling and video ads, try Gituas on the Free plan. It has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first."
+        ]
+      }
+    ],
+    "whenBot": [
+      "You mainly need fixed replies, tags, likes and private messages on Facebook post comments.",
+      "You want to write every reply text yourself, post by post.",
+      "You need a feature that mangbot.com lists and Gituas does not offer."
+    ],
+    "whenTitle": "When MangBot may fit better",
+    "faq": [
+      {
+        "q": "Is Gituas an alternative to MangBot?",
+        "a": "For automatic replies to Facebook and Instagram comments, partly. Both can reply to a comment and send a private message. Gituas can also write AI replies in the buyer's language from your product data. They differ in other features, as the table shows."
+      },
+      {
+        "q": "How much does MangBot cost?",
+        "a": "MangBot's plans are priced per page per month, and the current prices and currency are on mangbot.com. This page quotes none. Gituas has a Free plan, Basic at ${usd:BASIC} a month, Pro at ${usd:PRO} and Max at ${usd:MAX}, in US dollars."
+      },
+      {
+        "q": "Which languages do MangBot and Gituas support?",
+        "a": "MangBot's interface is in English, Kurdish and Arabic, as its pages describe. The Gituas interface is in Sorani, Arabic and English, and its replies follow the language and script the buyer used, including Badini and Kurdish in Latin letters."
+      },
+      {
+        "q": "Can I use MangBot and Gituas on the same Page?",
+        "a": "They are separate products. If both are connected to the same Page or account, both may answer the same comment, so give each Page to one tool."
+      },
+      {
+        "q": "Is Gituas connected to MangBot?",
+        "a": "No. Gituas is an independent product and is not connected to MangBot, Meta, TikTok or Google."
+      }
+    ],
+    "guide": "ai-replies-without-inventing-prices"
+  },
+  "ku": {
+    "slug": "gituas-vs-mangbot",
+    "metaTitle": "گیتواس و MangBot: بەراوردێکی بێلایەن، کانوونی یەکەمی ٢٠٢٦",
+    "metaDescription": "بەراوردێکی بێلایەن لە کانوونی یەکەمی ٢٠٢٦: گیتواس و MangBot بۆ کۆمێنتی فەیسبووک و ئینستاگرام چی دەکەن، زمانەکان، کاتبەندکردن، و کوێ پلانەکانی MangBot ببینیت.",
+    "h1": "گیتواس بەرامبەر MangBot: هەریەکەیان چی دەکات و چۆن جیاوازن",
+    "answer": "MangBot خۆی بە بۆتی فەیسبووکی بێ کۆد دەناسێنێت و وەڵامی کۆمێنتی پۆستەکانی فەیسبووک و ئینستاگرام ئۆتۆمات دەکات، و پلانەکانی بۆ هەر پەیجێک لە mangbot.com نرخیان بۆ دانراوە. گیتواس یاریدەدەری AI یە و لە زانیاری بەرهەمەکانتەوە بە زمان و نووسینی کڕیار وەڵام دەنووسێت، نامەکان وەڵام دەداتەوە و پۆست بڵاو دەکاتەوە.",
+    "columns": { "aspect": "چی جیاوازە", "bot": "MangBot", "gituas": "گیتواس" },
+    "rows": [
+      {
+        "aspect": "ئەوە چییە",
+        "bot": "خۆی بە بۆتی فەیسبووکی بێ کۆد دەناسێنێت. MangBot Limited لە سلێمانی دروستی کردووە و ڕووکارەکەی بە ئینگلیزی، کوردی و عەرەبییە.",
+        "gituas": "یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە کوردستان و عێراق: وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە، و پۆست و وێنە و ڤیدیۆی ڕیکلام دروست دەکات."
+      },
+      {
+        "aspect": "پلاتفۆرمەکان",
+        "bot": "ئۆتۆماتکردنی کۆمێنت بۆ پۆست و ڤیدیۆ و ڕیلزی فەیسبووک و پۆستی ئینستاگرام، وەک لاپەڕەکانی باسی دەکەن.",
+        "gituas": "فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب. لە واتساپ تەنها لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە."
+      },
+      {
+        "aspect": "ئۆتۆماتکردنی کۆمێنت",
+        "bot": "وەڵامی گشتی بە چەند شێوەیەک، نامەی تایبەت بۆ کۆمێنتکەر، تاگ یان لایک، بۆ هەر پۆستێک یان وەک تێمپلەیت، و ڕێگەیەک بۆ ناچالاککردنی پۆستە کۆنەکان، وەک لاپەڕەکانی باسی دەکەن.",
+        "gituas": "وەڵامێکی گشتیی کورت و نرخ بە نامەی تایبەت، بەزۆری لەناو نزیکەی نیو خولەکدا، بە بەکارهێنانی ئەو بەرهەمەی بە پۆستەکەوە بەستراوە. هەروەها دەتوانێت کۆمێنتی سپام و دووبارە بشارێتەوە و کۆمێنت لایک بکات."
+      },
+      {
+        "aspect": "کێ وەڵامەکان دەنووسێت",
+        "bot": "لاپەڕەکانی باسی دەقی وەڵام و شێوە جیاوازەکانیان دەکەن کە خاوەنی پەیج بۆ هەر پۆستێک یان وەک قاڵب ڕێکیان دەخات.",
+        "gituas": "وەڵامی خۆکاری جێگیر لە زانیاری و تێمپلەیت و یاساکانتەوە، و وەڵامی AI بە زمان و نووسینی کڕیار. هەموو ژمارەیەکی وەڵامی AI پێش ناردن دەپشکنرێت."
+      },
+      {
+        "aspect": "نامە و داواکاری",
+        "bot": "نامەی تایبەت بۆ کۆمێنتکەران لە لاپەڕەکانیدا باس کراوە. چۆنیەتی مامەڵەکردن لەگەڵ نامەکانی تر لێرە هەڵناسەنگێنرێت.",
+        "gituas": "نامەکانی ڕاستەوخۆ وەڵام دەداتەوە، لە پلانە پارەدارەکاندا نامەی دەنگی دەخوێنێتەوە، و هەنگاو بە هەنگاو ناو، تەلەفۆن، شار، ناونیشان و بەرهەم یان قەبارە دەپرسێت."
+      },
+      {
+        "aspect": "کاتبەندکردن",
+        "bot": "لاپەڕەکانی خشتەکەری پۆستێک بۆ فەیسبووک باس دەکەن.",
+        "gituas": "پۆستی فەیسبووک و ئینستاگرام و ستۆری کاتبەند دەکات، لە ١٠ خولەکەوە تا ٣٠ ڕۆژ لە پێش، بە کاتی بەغدا. یوتیوب لەناو ئەپەکەدا کاتبەند دەکرێت، و کاتبەندکردنی تیکتۆک بەم زووانە دێت."
+      },
+      {
+        "aspect": "نرخەکان",
+        "bot": "پلانەکان بۆ هەر پەیجێک لە مانگێکدا نرخیان بۆ دانراوە، و هەریەکەیان سنووری خۆی هەیە. نرخە ئێستاکان و دراوەکە لە mangbot.com دان، و ئەم لاپەڕەیە هیچیان نانووسێت.",
+        "gituas": "بەخۆڕایی بێ سنووری کات، بنەڕەت {usd:BASIC} دۆلار لە مانگێکدا، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، بە دۆلاری ئەمریکی. هەر پلانێکی پارەدار باڵانسی مانگانەی AI ی تێدایە."
+      }
+    ],
+    "details": [
+      {
+        "h2": "MangBot چی دەکات؟",
+        "paragraphs": [
+          "MangBot خۆی بە بۆتی فەیسبووکی بێ کۆد دەناسێنێت، کە MangBot Limited لە سلێمانی دروستی کردووە. ئەکاونتەکەت دەبەستیتەوە، پۆستێک هەڵدەبژێریت، و دیاری دەکەیت کاتێک کەسێک کۆمێنت دەکات چی ڕوودەدات: وەڵام، نامەی تایبەت، تاگ یان لایک. لاپەڕەکانی وەڵام بە چەند شێوەیەک، تێمپلەیت، و ڕێگەیەک بۆ ناچالاککردنی پۆستە کۆنەکان باس دەکەن، بە ڕووکارێک بە ئینگلیزی، کوردی و عەرەبی.",
+          "mangbot.com سەرچاوەیە بۆ ئەوەی MangBot ئێستا چی دەکات. ئەم لاپەڕەیە هیچ شتێک دەربارەی MangBot نانووسێت کە بینەر نەتوانێت لەوێ بیپشکنێت، و هیچ نرخ و سنوورێکی MangBot نانووسێت."
+        ]
+      },
+      {
+        "h2": "گیتواس چی دەکات؟",
+        "paragraphs": [
+          "گیتواس یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە فەیسبووک و ئینستاگرام لە کوردستان و عێراق. بە زمان و نووسینی کڕیار وەڵامی کۆمێنت و نامە دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەکی وەڵامەکە پێش ناردن دەپشکنێت. سکاڵا، گفتوگۆی نرخ، جنێو و نامەی نادیار دەچنە لیستی پێویستی بە تۆ، نەک گریمانە.",
+          "هەروەها لەناو چاتەکەدا هەنگاو بە هەنگاو داواکاری دەپرسێت (ناو، تەلەفۆن، شار، ناونیشان و بەرهەم یان قەبارە)، لە پلانە پارەدارەکاندا ڤیدیۆی ڕیکلام و وێنە دروست دەکات، پۆست بۆ فەیسبووک و ئینستاگرام کاتبەند دەکات، و سێرڤەری MCP ی هەیە، بۆ ئەوەی ئەپی AI وەک Claude یان ChatGPT لەسەر ئەکاونتە بەستراوەکانت کار بکات دوای ئەوەی مۆڵەتەکان دەدەیت."
+        ]
+      },
+      {
+        "h2": "ئەم بەراوردە چۆن کرا؟",
+        "paragraphs": [
+          "ڕاستییەکانی گیتواس لە پلان و سنوور و لاپەڕەکانی خۆی وەرگیراون. ڕاستییەکانی MangBot لە لاپەڕە گشتییەکانییەوە وەرگیراون، وەک لە ئەیلوولی ٢٠٢٦ خوێندرانەوە. ڕەنگە MangBot لەو کاتەوە گۆڕابێت، بۆیە پێش بڕیاردان mangbot.com بپشکنە.",
+          "خشتەکە جیاوازییەکان دەنووسێت، نەک نمرە. هیچ یەکێک لە دووکیان بە باشتر هەڵنەسەنگێنراوە، و جیاوازی کەموکوڕی نییە: ئەو دووانە بۆ کاری جیاواز دروست کراون."
+        ]
+      },
+      {
+        "h2": "دوکانێک چۆن لە نێوانیاندا هەڵبژێرێت؟",
+        "paragraphs": [
+          "ئەگەر ئەوەی پێویستتە وەڵامی جێگیر، تاگ، لایک و نامەی تایبەتە لەسەر کۆمێنتی پۆستەکانی فەیسبووک، پۆست بە پۆست ڕێکخراو، لاپەڕەکانی MangBot ئەوە باس دەکەن. ئەگەر کڕیاران هەمان شت بە چەند شێوازێک و بە نووسینی جیاواز دەپرسن، دەتەوێت نرخ لە زانیاری بەرهەمەکانتەوە وەربگیرێت، یان نامە و داواکاری و کاتبەندکردن و ڤیدیۆی ڕیکلامیشت پێویستە، گیتواس لەسەر پلانی بەخۆڕایی تاقی بکەرەوە. سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی لەخۆ دەگرێت بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI، هەرکامیان زووتر تەواو بوو."
+        ]
+      }
+    ],
+    "whenBot": [
+      "بەگشتی وەڵامی جێگیر، تاگ، لایک و نامەی تایبەتت پێویستە لەسەر کۆمێنتی پۆستەکانی فەیسبووک.",
+      "دەتەوێت هەموو دەقێکی وەڵام خۆت بنووسیت، پۆست بە پۆست.",
+      "تایبەتمەندییەکت پێویستە کە mangbot.com لیستی کردووە و گیتواس نایدات."
+    ],
+    "whenTitle": "کەی MangBot ڕەنگە گونجاوتر بێت",
+    "faq": [
+      {
+        "q": "ئایا گیتواس دەتوانێت جێگەی MangBot بگرێتەوە؟",
+        "a": "بۆ وەڵامی خۆکاری کۆمێنتی فەیسبووک و ئینستاگرام، بەشێک. هەردووکیان دەتوانن وەڵامی کۆمێنتێک بدەنەوە و نامەی تایبەت بنێرن. گیتواس دەتوانێت وەڵامی AI یش بە زمانی کڕیار لە زانیاری بەرهەمەکانتەوە بنووسێت. لە تایبەتمەندییەکانی تردا جیاوازن، وەک خشتەکە نیشانی دەدات."
+      },
+      {
+        "q": "MangBot بە چەند دەبێت؟",
+        "a": "پلانەکانی MangBot بۆ هەر پەیجێک لە مانگێکدا نرخیان بۆ دانراوە، و نرخە ئێستاکان و دراوەکە لە mangbot.com دان. ئەم لاپەڕەیە هیچیان نانووسێت. گیتواس پلانی بەخۆڕایی هەیە، بنەڕەت بە {usd:BASIC} دۆلار لە مانگێکدا، پرۆ بە {usd:PRO} دۆلار و ماکس بە {usd:MAX} دۆلار، بە دۆلاری ئەمریکی."
+      },
+      {
+        "q": "MangBot و گیتواس کام زمانانیان هەیە؟",
+        "a": "ڕووکاری MangBot بە ئینگلیزی، کوردی و عەرەبییە، وەک لاپەڕەکانی باسی دەکەن. ڕووکاری گیتواس بە سۆرانی، عەرەبی و ئینگلیزییە، و وەڵامەکانی دوای زمان و نووسینی کڕیار دەکەون، بادینی و کوردی بە پیتی لاتینیش."
+      },
+      {
+        "q": "دەتوانم MangBot و گیتواس لەسەر یەک پەیج بەکاربهێنم؟",
+        "a": "دوو بەرهەمی جیاوازن. ئەگەر هەردووکیان بە یەک پەیج یان ئەکاونتەوە ببەسترێن، ڕەنگە هەردووکیان وەڵامی یەک کۆمێنت بدەنەوە، بۆیە هەر پەیجێک بدە بە یەک ئامراز."
+      },
+      {
+        "q": "ئایا گیتواس پەیوەندی لەگەڵ MangBot هەیە؟",
+        "a": "نەخێر. گیتواس بەرهەمێکی سەربەخۆیە و پەیوەست نییە بە MangBot، Meta، TikTok یان Google."
+      }
+    ],
+    "guide": "ai-replies-without-inventing-prices"
+  },
+  "ar": {
+    "slug": "gituas-vs-mangbot",
+    "metaTitle": "Gituas مقابل MangBot: مقارنة محايدة، كانون الأول ٢٠٢٦",
+    "metaDescription": "مقارنة محايدة في كانون الأول ٢٠٢٦ بين Gituas وMangBot: ماذا يفعل كل منهما لتعليقات فيسبوك وإنستغرام، واللغات والجدولة، وأين تجد خطط MangBot الحالية.",
+    "h1": "Gituas مقابل MangBot: ماذا يفعل كل منهما وبماذا يختلفان",
+    "answer": "MangBot يصف نفسه بأنه بوت فيسبوك بلا برمجة، ويؤتمت الردود على تعليقات منشورات فيسبوك وإنستغرام، وخططه مسعّرة لكل صفحة على mangbot.com. أما Gituas فمساعد ذكاء اصطناعي يكتب أيضاً ردوداً بلغة المشتري وكتابته من بيانات منتجاتك، ويرد على الرسائل المباشرة وينشر المنشورات.",
+    "columns": { "aspect": "ما الفرق", "bot": "MangBot", "gituas": "Gituas" },
+    "rows": [
+      {
+        "aspect": "ما هو",
+        "bot": "يصف نفسه بأنه بوت فيسبوك بلا برمجة. تصنعه شركة MangBot Limited في السليمانية، وواجهته بالإنجليزية والكردية والعربية.",
+        "gituas": "مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى في كردستان والعراق: يرد على التعليقات والرسائل، ويجمع الطلبات، ويصنع المنشورات والصور والإعلانات المصورة."
+      },
+      {
+        "aspect": "المنصات",
+        "bot": "أتمتة التعليقات على منشورات فيسبوك وفيديوهاته وريلزه وعلى منشورات إنستغرام، كما تصفها صفحاته.",
+        "gituas": "فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب. وعلى واتساب يرد فقط ضمن نافذة الـ٢٤ ساعة."
+      },
+      {
+        "aspect": "أتمتة التعليقات",
+        "bot": "رد علني بعدة صيغ، ورسالة خاصة لصاحب التعليق، ووسم أو إعجاب، لكل منشور أو كقالب، وطريقة لإيقاف المنشورات القديمة، كما تصفها صفحاته.",
+        "gituas": "رد علني قصير والسعر برسالة خاصة، عادة خلال نحو نصف دقيقة، مع استخدام المنتج المربوط بالمنشور. ويمكنه أيضاً إخفاء التعليقات المزعجة والمكررة والإعجاب بالتعليقات."
+      },
+      {
+        "aspect": "من يكتب الردود",
+        "bot": "تصف صفحاته نصوص ردود وصيغاً لها يضبطها صاحب الصفحة لكل منشور أو كقالب.",
+        "gituas": "ردود تلقائية ثابتة من بياناتك وقوالبك وقواعدك، وردود بالذكاء الاصطناعي بلغة المشتري وكتابته. وكل رقم في رد الذكاء الاصطناعي يُفحص قبل الإرسال."
+      },
+      {
+        "aspect": "الرسائل والطلبات",
+        "bot": "الرسائل الخاصة لأصحاب التعليقات مذكورة في صفحاته. أما التعامل مع بقية الرسائل فلا تقيّمه هذه الصفحة.",
+        "gituas": "يرد على الرسائل المباشرة، ويقرأ الرسائل الصوتية في الخطط المدفوعة، ويسأل خطوة بخطوة عن الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس."
+      },
+      {
+        "aspect": "الجدولة",
+        "bot": "تذكر صفحاته جدولة للمنشورات على فيسبوك.",
+        "gituas": "يجدول منشورات فيسبوك وإنستغرام والستوري من ١٠ دقائق إلى ٣٠ يوماً مقدماً، بتوقيت بغداد. وتُجدول منشورات يوتيوب داخل التطبيق، وجدولة تيك توك قريباً."
+      },
+      {
+        "aspect": "الأسعار",
+        "bot": "الخطط مسعّرة لكل صفحة شهرياً، ولكل خطة حدودها. الأسعار الحالية والعملة على mangbot.com، ولا تنقل هذه الصفحة أياً منها.",
+        "gituas": "مجانية بلا مدة محددة، والأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO} دولار، وماكس {usd:MAX} دولار، بالدولار الأمريكي. وتتضمن كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي."
+      }
+    ],
+    "details": [
+      {
+        "h2": "ماذا يفعل MangBot؟",
+        "paragraphs": [
+          "يصف MangBot نفسه بأنه بوت فيسبوك بلا برمجة، تصنعه شركة MangBot Limited في السليمانية. تربط حسابك، وتختار منشوراً، وتحدد ما يحدث حين يعلّق أحد: رد، أو رسالة خاصة، أو وسم، أو إعجاب. وتذكر صفحاته ردوداً بعدة صيغ، وقوالب، وطريقة لإيقاف المنشورات القديمة، بواجهة بالإنجليزية والكردية والعربية.",
+          "موقع mangbot.com هو المصدر لما يفعله MangBot اليوم. ولا تذكر هذه الصفحة عنه شيئاً لا يستطيع الزائر التحقق منه هناك، ولا تنقل أي سعر أو حد من MangBot."
+        ]
+      },
+      {
+        "h2": "ماذا يفعل Gituas؟",
+        "paragraphs": [
+          "Gituas مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويفحص كل رقم في الرد قبل إرساله. أما الشكاوى والمساومة والإساءة والرسائل غير الواضحة فتذهب إلى قائمة تحتاجك بدل التخمين.",
+          "كما يسأل عن الطلب خطوة بخطوة داخل المحادثة (الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس)، ويصنع إعلانات مصورة وصوراً في الخطط المدفوعة، ويجدول المنشورات على فيسبوك وإنستغرام، ولديه خادم MCP ليعمل تطبيق ذكاء اصطناعي مثل Claude أو ChatGPT على حساباتك المربوطة بعد أن تمنحه الصلاحيات."
+        ]
+      },
+      {
+        "h2": "كيف أُجريت هذه المقارنة؟",
+        "paragraphs": [
+          "حقائق Gituas مأخوذة من خططه وحدوده وصفحاته. وحقائق MangBot مأخوذة من صفحاته العامة كما قُرئت في أيلول ٢٠٢٦. وقد يكون MangBot تغيّر منذ ذلك الحين، فتحقق من mangbot.com قبل أن تقرر.",
+          "الجدول يعرض فروقاً لا درجات. لم يُقيَّم أي من المنتجين بأنه أفضل، والفرق ليس عيباً: فكل منهما مبني لعمل مختلف."
+        ]
+      },
+      {
+        "h2": "كيف يختار المتجر بينهما؟",
+        "paragraphs": [
+          "إذا كان ما تحتاجه ردوداً ثابتة ووسماً وإعجابات ورسائل خاصة على تعليقات منشورات فيسبوك، تُضبط منشوراً بمنشور، فصفحات MangBot تصف ذلك. وإذا كان المشترون يسألون الشيء نفسه بطرق كثيرة وبكتابات مختلفة، وتريد أن يؤخذ السعر من بيانات منتجاتك، أو تحتاج أيضاً إلى الرسائل والطلبات والجدولة والإعلانات المصورة، فجرّب Gituas على الخطة المجانية. وهي بلا مدة محددة وتتضمن تجربة مجانية لأول {trialOrders} طلب أو {trialReplies} رد بالذكاء الاصطناعي، أيهما أسبق."
+        ]
+      }
+    ],
+    "whenBot": [
+      "تحتاج غالباً إلى ردود ثابتة ووسوم وإعجابات ورسائل خاصة على تعليقات منشورات فيسبوك.",
+      "تريد أن تكتب كل نص رد بنفسك، منشوراً بعد منشور.",
+      "تحتاج ميزة يذكرها موقع mangbot.com ولا يوفرها Gituas."
+    ],
+    "whenTitle": "متى قد يناسبك MangBot أكثر",
+    "faq": [
+      {
+        "q": "هل Gituas بديل عن MangBot؟",
+        "a": "في الردود التلقائية على تعليقات فيسبوك وإنستغرام، جزئياً. كلاهما يستطيع الرد على تعليق وإرسال رسالة خاصة. ويستطيع Gituas أيضاً كتابة ردود بالذكاء الاصطناعي بلغة المشتري من بيانات منتجاتك. ويختلفان في ميزات أخرى كما يبين الجدول."
+      },
+      {
+        "q": "اشكد سعر MangBot؟",
+        "a": "خطط MangBot مسعّرة لكل صفحة شهرياً، والأسعار الحالية والعملة على mangbot.com. ولا تنقل هذه الصفحة أياً منها. أما Gituas ففيه خطة مجانية، والأساسية بسعر {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO} دولار، وماكس {usd:MAX} دولار، بالدولار الأمريكي."
+      },
+      {
+        "q": "ما اللغات التي يدعمها MangBot وGituas؟",
+        "a": "واجهة MangBot بالإنجليزية والكردية والعربية كما تصف صفحاته. وواجهة Gituas بالسورانية والعربية والإنجليزية، وردوده تتبع لغة المشتري وكتابته، ومنها البادينية والكردية بالحروف اللاتينية."
+      },
+      {
+        "q": "هل أقدر أستخدم MangBot وGituas على الصفحة نفسها؟",
+        "a": "هما منتجان منفصلان. إذا ربطتهما بالصفحة أو الحساب نفسه فقد يرد كلاهما على التعليق نفسه، لذلك اجعل كل صفحة لأداة واحدة."
+      },
+      {
+        "q": "هل Gituas مرتبط بـ MangBot؟",
+        "a": "لا. Gituas منتج مستقل وغير مرتبط بـ MangBot ولا بـ Meta ولا TikTok ولا Google."
+      }
+    ],
+    "guide": "ai-replies-without-inventing-prices"
+  }
+}

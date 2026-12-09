@@ -1,9 +1,11 @@
 // /llms.txt and /llms-full.txt: the site in plain markdown for AI answer engines and agents (llmstxt.org).
 // Generated from the same reviewed content as the pages, so the two cannot disagree.
 
+import { aeoFor } from "./aeo";
+import type { AeoPageCopy, AeoPageKey, AeoTable } from "./aeo-types";
 import { CHROME } from "./chrome";
-import { CONTENT_UPDATED, guidesFor, landingFor } from "./content";
-import { SITE_LANG_NAMES, SITE_ORIGIN, siteUrl, type McpPlatform, type SiteLang, type SitePath } from "./langs";
+import { answerFor, answerSlugs, CONTENT_UPDATED, compareFor, compareSlugs, factsFor, featureFor, featureSlugs, guidesFor, landingFor, mcpHubFor, mcpPlatformFor } from "./content";
+import { MCP_PLATFORMS, SITE_LANG_NAMES, SITE_ORIGIN, siteUrl, type McpPlatform, type SiteLang, type SitePath } from "./langs";
 import { SITE_PAGES } from "./pages";
 import { mcpRows, numberIn, planRows, pricingFacts } from "./pricing";
 import { publicTools, type PublicTool } from "@/lib/mcp/catalog";
@@ -139,6 +141,26 @@ function connectAiSection(): string[] {
   ];
 }
 
+/** A table as markdown: a caption line, a header row, one row per line. */
+function tableLines(t: AeoTable): string[] {
+  const row = (cells: string[]) => `| ${cells.map((c) => c.replace(/\|/g, "/")).join(" | ")} |`;
+  return [`${t.caption}:`, ``, row(t.columns), row(t.columns.map(() => "---")), ...t.rows.map((r) => row([r.head, ...r.cells])), ``];
+}
+
+/** The answer-engine copy of a page in English: its definition, each question with its direct answer (and list or table), and its how-to. */
+function copyLines(a: AeoPageCopy): string[] {
+  const out: string[] = [];
+  if (a.definition) out.push(a.definition.text, ``);
+  for (const b of a.blocks) {
+    out.push(`### ${b.q}`, ``, b.a, ``);
+    if (b.list) out.push(...b.list.items.map((x, i) => (b.list!.ordered ? `${i + 1}. ${x}` : `- ${x}`)), ``);
+    if (b.table) out.push(...tableLines(b.table));
+  }
+  if (a.howTo) out.push(`### ${a.howTo.name}`, ``, ...(a.howTo.description ? [a.howTo.description, ``] : []), ...a.howTo.steps.map((s, i) => `${i + 1}. **${s.name}** ${s.text}`), ``);
+  return out;
+}
+const aeoLines = (key: AeoPageKey): string[] => copyLines(aeoFor("en", key));
+
 function guideLinks(lang: SiteLang): string[] {
   return guidesFor(lang).map((g) => `- [${g.title}](${siteUrl(lang, `/guides/${g.slug}`)}): ${g.metaDescription}`);
 }
@@ -189,27 +211,67 @@ export function llmsFullTxt(): string {
   const c = CHROME.en;
   const out: string[] = [`# Gituas`, ``, `> ${l.definition}`, ``, `Source: ${siteUrl("en")} · content last reviewed ${date()}`, ``];
   out.push(`## ${l.h1}`, ``, l.lead, ``);
+  out.push(...aeoLines("home"));
   out.push(`### How it works`, ``, ...l.steps.map((s, i) => `${i + 1}. **${s.title}** ${s.body}`), ``);
   out.push(`### What Gituas does`, ``, ...l.features.map((f) => `- **${f.title}** ${f.body}`), ``);
   out.push(`### Who it is for`, ``, ...l.audience.map((a) => `- **${a.title}** ${a.body}`), ``);
   out.push(`### ${l.market.title}`, ``, ...l.market.paragraphs.flatMap((p) => [p, ``]));
   out.push(`### Frequently asked questions`, ``, ...l.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
 
-  out.push(`---`, ``, `## ${c.pricing.title}`, ``, `Source: ${siteUrl("en", "/pricing")}`, ``, c.pricing.intro(pricingFacts()), ``, c.pricing.checked(date()), ``, ...planLines(), ``);
+  out.push(`---`, ``, `## ${c.pricing.title}`, ``, `Source: ${siteUrl("en", "/pricing")}`, ``, c.pricing.intro(pricingFacts()), ``, ...aeoLines("pricing"), c.pricing.checked(date()), ``, ...planLines(), ``);
   out.push(...c.pricing.notes(pricingFacts()).flatMap((n) => [n, ``]));
   out.push(`### Questions`, ``, ...c.pricing.faq(pricingFacts()).flatMap((f) => [`**${f.q}**`, f.a, ``]));
 
-  out.push(`---`, ``, `## ${c.about.title}`, ``, `Source: ${siteUrl("en", "/about")}`, ``, ...c.about.paragraphs.flatMap((p) => [p, ``]), c.about.contact, ``);
+  out.push(`---`, ``, `## ${c.about.title}`, ``, `Source: ${siteUrl("en", "/about")}`, ``, ...c.about.paragraphs.flatMap((p) => [p, ``]), ...aeoLines("about"), c.about.contact, ``);
 
   out.push(`---`, ``, ...mcpSection(true));
   out.push(...connectAiSection());
+  out.push(...aeoLines("connect-ai"));
 
   for (const g of guidesFor("en")) {
-    out.push(`---`, ``, `## ${g.title}`, ``, `Source: ${siteUrl("en", `/guides/${g.slug}`)}`, ``, g.answer, ``);
+    out.push(`---`, ``, `## ${g.title}`, ``, `Source: ${siteUrl("en", `/guides/${g.slug}`)}`, ``, g.answer, ``, ...aeoLines(`guides/${g.slug}`));
     out.push(`Key points:`, ...g.keyPoints.map((k) => `- ${k}`), ``);
     for (const s of g.sections) out.push(`### ${s.h2}`, ``, ...s.paragraphs.flatMap((p) => [p, ``]), ...(s.bullets?.length ? [...s.bullets.map((b) => `- ${b}`), ``] : []));
     if (g.steps?.length) out.push(`### Steps`, ``, ...g.steps.map((s, i) => `${i + 1}. **${s.name}** ${s.text}`), ``);
     out.push(`### Questions`, ``, ...g.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
+  }
+
+  // The pages that are not guides: the MCP overview and each platform's page, the feature pages, the comparison, the facts and the answer pages.
+  const hub = mcpHubFor("en");
+  out.push(`---`, ``, `## ${hub.h1}`, ``, `Source: ${siteUrl("en", "/mcp")}`, ``, hub.answer, ``, ...aeoLines("mcp"));
+  for (const s of hub.sections) out.push(`### ${s.h2}`, ``, ...s.paragraphs.flatMap((p) => [p, ``]));
+  out.push(`### Questions`, ``, ...hub.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
+  for (const platform of MCP_PLATFORMS) {
+    const p = mcpPlatformFor("en", platform);
+    out.push(`---`, ``, `## ${p.h1}`, ``, `Source: ${siteUrl("en", `/mcp/${platform}`)}`, ``, p.intro, ``, ...aeoLines(`mcp/${platform}`));
+    out.push(`### ${CHROME.en.platforms[platform]}: what people ask their AI app to do`, ``, ...p.asks.map((x) => `- ${x}`), ``);
+    out.push(`### Limits`, ``, ...p.limits.map((x) => `- ${x}`), ``);
+    out.push(`### Questions`, ``, ...p.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
+  }
+  const facts = factsFor("en", publicTools().length);
+  out.push(`---`, ``, `## ${facts.h1}`, ``, `Source: ${siteUrl("en", "/facts")}`, ``, facts.intro, ``, ...aeoLines("facts"));
+  for (const sec of facts.sections) out.push(`### ${sec.h2}`, ``, ...sec.rows.map((r) => `- **${r.label}**: ${r.value}`), ``);
+  out.push(`### Questions`, ``, ...facts.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
+  for (const slug of featureSlugs()) {
+    const f = featureFor("en", slug)!;
+    out.push(`---`, ``, `## ${f.h1}`, ``, `Source: ${siteUrl("en", `/features/${slug}`)}`, ``, f.answer, ``, ...aeoLines(`features/${slug}`));
+    for (const d of f.details) out.push(`### ${d.h2}`, ``, ...d.paragraphs.flatMap((p) => [p, ``]));
+    out.push(`### Steps`, ``, ...f.steps.map((x, i) => `${i + 1}. ${x}`), ``, `### What it will not do`, ``, ...f.wontDo.map((x) => `- ${x}`), ``);
+    out.push(`### Questions`, ``, ...f.faq.flatMap((q) => [`**${q.q}**`, q.a, ``]));
+  }
+  for (const slug of compareSlugs()) {
+    const p = compareFor("en", slug)!;
+    out.push(`---`, ``, `## ${p.h1}`, ``, `Source: ${siteUrl("en", `/compare/${slug}`)}`, ``, p.answer, ``, ...aeoLines(`compare/${slug}`));
+    out.push(...tableLines({ caption: p.h1, columns: [p.columns.aspect, p.columns.bot, p.columns.gituas], rows: p.rows.map((r) => ({ head: r.aspect, cells: [r.bot, r.gituas] })) }));
+    for (const d of p.details) out.push(`### ${d.h2}`, ``, ...d.paragraphs.flatMap((x) => [x, ``]));
+    out.push(`### ${p.columns.bot}`, ``, ...p.whenBot.map((x) => `- ${x}`), ``);
+    out.push(`### Questions`, ``, ...p.faq.flatMap((q) => [`**${q.q}**`, q.a, ``]));
+  }
+  for (const slug of answerSlugs()) {
+    const a = answerFor("en", slug, publicTools().length)!;
+    out.push(`---`, ``, `## ${a.h1}`, ``, `Source: ${siteUrl("en", `/answers/${slug}`)}`, ``, a.answer, ``);
+    out.push(...copyLines(a));
+    out.push(`### Questions`, ``, ...a.faq.flatMap((q) => [`**${q.q}**`, q.a, ``]));
   }
   return out.join("\n");
 }

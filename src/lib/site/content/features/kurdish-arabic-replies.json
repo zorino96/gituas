@@ -1,0 +1,185 @@
+{
+ "slug": "kurdish-arabic-replies",
+ "published": "2026-12-09",
+ "updated": "2026-12-09",
+ "en": {
+  "metaTitle": "AI replies in Kurdish and Arabic for shops on Facebook",
+  "metaDescription": "Gituas replies to Facebook and Instagram comments and messages in the language and script the buyer used: Sorani, Badini, Kurdish in Latin letters or Arabic.",
+  "h1": "Replies in Kurdish and Arabic, in the buyer's own script",
+  "answer": "Gituas replies to Facebook and Instagram comments and messages in the language and script the buyer used: Sorani Kurdish, Badini Kurdish, Kurdish in Latin letters or Arabic, in the tone you set. The interface is in Sorani, Arabic and English, and paid plans read Kurdish voice notes. Unclear messages go to you.",
+  "steps": [
+   "Connect the Facebook Page, Instagram account or WhatsApp Business number you sell from.",
+   "Add the product with its name, prices and sizes, and write in your own words how Gituas should talk.",
+   "Choose the interface language you prefer: Sorani, Arabic or English.",
+   "Read the first replies in each language yourself, then check the needs-you list every day."
+  ],
+  "wontDo": [
+   "It does not promise to understand every dialect or spelling. Unclear messages go to you.",
+   "It does not promise replies in languages other than Sorani, Badini, Kurdish in Latin letters and Arabic.",
+   "It does not hear every voice note correctly. Speech recognition can mishear, so an unclear note is flagged instead of answered."
+  ],
+  "faq": [
+   {
+    "q": "Does Gituas reply in Kurdish?",
+    "a": "Yes. It replies in the language and script the buyer used, including Sorani Kurdish, Badini Kurdish and Kurdish in Latin letters, in the tone you set."
+   },
+   {
+    "q": "Does Gituas understand Badini and Kurdish typed in Latin letters?",
+    "a": "Yes. Gituas replies in the language and script the buyer used: Sorani Kurdish, Badini Kurdish, Arabic or Kurdish in Latin letters."
+   },
+   {
+    "q": "Does Gituas reply in Arabic?",
+    "a": "Yes. A buyer who writes Arabic gets an Arabic reply, in the same tone and with the same checked numbers. Gituas does not promise to understand every spoken dialect, and unclear messages go to you."
+   },
+   {
+    "q": "Which languages is the Gituas app in?",
+    "a": "Sorani Kurdish, Arabic and English. The app language does not change the replies: each buyer still gets an answer in the language and script they wrote in."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices",
+  "details": [
+   {
+    "h2": "Which languages and scripts does Gituas reply in?",
+    "paragraphs": [
+     "Gituas answers in the language and script the buyer wrote in. A buyer who writes Sorani Kurdish gets Sorani. A buyer who writes Badini Kurdish, or Kurdish in Latin letters, gets a reply the same way, and a buyer who writes Arabic gets Arabic. The tone and the words are the ones you set in your instructions.",
+     "The same holds for comments and direct messages on Facebook and Instagram, and for direct messages on a connected WhatsApp Business number, where Gituas replies inside WhatsApp's 24-hour window."
+    ]
+   },
+   {
+    "h2": "What about voice notes and the interface?",
+    "paragraphs": [
+     "On paid plans, a buyer's voice note on Instagram or Messenger is read in Kurdish by speech recognition and answered like a typed message. Speech recognition can mishear, so unclear notes are flagged for you instead of being guessed at.",
+     "The Gituas interface is in Kurdish (Sorani), Arabic and English, so you and your team can work in the language you prefer. Support answers in Kurdish, Arabic or English."
+    ]
+   },
+   {
+    "h2": "How does Gituas keep prices right in every language?",
+    "paragraphs": [
+     "Whatever the language, the price comes from the product linked to the post and from your written instructions. Before a reply is sent, every number in it is checked against your product data and instructions, and a reply with any other number is dropped and handed to you.",
+     "The check looks at where a number comes from, not whether it is right. A wrong price in your data would be repeated in every language, so keeping the data current stays your job."
+    ]
+   }
+  ],
+  "slug": "kurdish-arabic-replies"
+ },
+ "ku": {
+  "metaTitle": "وەڵامی AI بە کوردی و عەرەبی بۆ دوکانەکانی فەیسبووک",
+  "metaDescription": "گیتواس وەڵامی کۆمێنت و نامەکانی فەیسبووک و ئینستاگرام دەداتەوە بەو زمان و نووسینەی کڕیار بەکاری هێناوە: سۆرانی، بادینی، کوردی بە پیتی لاتینی یان عەرەبی.",
+  "h1": "وەڵام بە کوردی و عەرەبی، بەو نووسینەی کڕیار بەکاری دێنێت",
+  "answer": "گیتواس وەڵامی کۆمێنت و نامەکانی فەیسبووک و ئینستاگرام دەداتەوە بەو زمان و نووسینەی کڕیار بەکاری هێناوە: کوردیی سۆرانی، کوردیی بادینی، کوردی بە پیتی لاتینی یان عەرەبی، بەو دەنگەی تۆ دایدەنێیت. ڕووکارەکە بە سۆرانی و عەرەبی و ئینگلیزییە، و پلانە پارەدارەکان نامەی دەنگیی کوردی دەخوێننەوە. نامەی نادیار دەدرێتە دەست تۆ.",
+  "steps": [
+   "ئەو پەیجی فەیسبووک و ئەکاونتی ئینستاگرام یان ژمارەی واتساپ بیزنسە ببەستەوە کە لێوە دەفرۆشیت.",
+   "بەرهەمەکە لەگەڵ ناو و نرخ و قیاسەکانی زیاد بکە، و بە وشەی خۆت بنووسە گیتواس چۆن قسە بکات.",
+   "زمانی ڕووکار هەڵبژێرە کە حەزی لێیە: سۆرانی، عەرەبی یان ئینگلیزی.",
+   "وەڵامە یەکەمەکان بە هەر زمانێک خۆت بخوێنەرەوە، پاشان هەموو ڕۆژێک لیستی پێویستی بە تۆ بپشکنە."
+  ],
+  "wontDo": [
+   "بەڵێن نادات هەموو زاراوە و شێوازێکی نووسین تێبگات. نامەی نادیار دەدرێتە دەست تۆ.",
+   "بەڵێن نادات بە زمانی جگە لە سۆرانی و بادینی و کوردی بە پیتی لاتینی و عەرەبی وەڵام بداتەوە.",
+   "هەموو نامەیەکی دەنگی بە دروستی نابیستێت. ناسینەوەی دەنگ دەتوانێت هەڵە بیبیستێت، بۆیە نامەی نادیار نیشان دەکرێت و وەڵام نادرێتەوە."
+  ],
+  "faq": [
+   {
+    "q": "ئایا گیتواس بە کوردی وەڵام دەداتەوە؟",
+    "a": "بەڵێ. بەو زمان و نووسینەی کڕیار بەکاری هێناوە وەڵام دەداتەوە، لەوانە کوردیی سۆرانی و کوردیی بادینی و کوردی بە پیتی لاتینی، بەو دەنگەی تۆ دایدەنێیت."
+   },
+   {
+    "q": "ئایا گیتواس لە بادینی و کوردیی نووسراو بە پیتی لاتینی تێدەگات؟",
+    "a": "بەڵێ. گیتواس بەو زمان و نووسینەی کڕیار بەکاری هێناوە وەڵام دەداتەوە: کوردیی سۆرانی، کوردیی بادینی، عەرەبی یان کوردی بە پیتی لاتینی."
+   },
+   {
+    "q": "ئایا گیتواس بە عەرەبی وەڵام دەداتەوە؟",
+    "a": "بەڵێ. کڕیارێک بە عەرەبی بنووسێت وەڵامی عەرەبی وەردەگرێت، بەهەمان دەنگ و بە ژمارەی پشکنراوی هاوشێوە. گیتواس بەڵێن نادات هەموو زاراوەیەکی قسەکردن تێبگات، و نامەی نادیار دەدرێتە دەست تۆ."
+   },
+   {
+    "q": "ئەپی گیتواس بە چ زمانێکە؟",
+    "a": "بە کوردیی سۆرانی، عەرەبی و ئینگلیزی. زمانی ئەپەکە وەڵامەکان ناگۆڕێت: هەر کڕیارێک بەو زمان و ڕێنووسە وەڵام وەردەگرێت کە خۆی پێی نووسیوە."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices",
+  "details": [
+   {
+    "h2": "گیتواس بە کام زمان و نووسین وەڵام دەداتەوە؟",
+    "paragraphs": [
+     "گیتواس بەو زمان و نووسینە وەڵام دەداتەوە کە کڕیار پێی نووسیوە. کڕیارێک بە کوردیی سۆرانی بنووسێت وەڵامی سۆرانی وەردەگرێت. کڕیارێک بە بادینی، یان بە کوردی بە پیتی لاتینی بنووسێت، بەو شێوەیە وەڵام وەردەگرێت، و کڕیارێک بە عەرەبی بنووسێت وەڵامی عەرەبی وەردەگرێت. دەنگ و وشەکان ئەوانەن کە لە ڕێنماییەکانتدا دایاندەنێیت.",
+     "هەمان شت بۆ کۆمێنت و نامە ڕاستەوخۆکانی فەیسبووک و ئینستاگرام ڕاستە، و بۆ نامە ڕاستەوخۆکانی ژمارەیەکی بەستراوی واتساپ بیزنس، کە گیتواس لەو ڕێگەیەوە لە ناو پەنجەرەی ٢٤ کاتژمێریی واتساپدا وەڵام دەداتەوە."
+    ]
+   },
+   {
+    "h2": "نامەی دەنگی و ڕووکار چۆنن؟",
+    "paragraphs": [
+     "لە پلانە پارەدارەکاندا، نامەی دەنگیی کڕیار لە ئینستاگرام یان مەسێنجەر بە ناسینەوەی دەنگ بە کوردی دەخوێنرێتەوە و وەک نامەیەکی نووسراو وەڵام دەدرێتەوە. ناسینەوەی دەنگ دەتوانێت هەڵە بیبیستێت، بۆیە نامەی نادیار بۆ تۆ نیشان دەکرێت نەک بە حەدس وەڵام بدرێتەوە.",
+     "ڕووکاری گیتواس بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە، بۆ ئەوەی تۆ و تیمەکەت بەو زمانە کار بکەن کە حەزتان لێیەتی. پشتگیری بە کوردی، عەرەبی یان ئینگلیزی وەڵام دەداتەوە."
+    ]
+   },
+   {
+    "h2": "گیتواس چۆن نرخ لە هەموو زمانێکدا ڕاست دەهێڵێتەوە؟",
+    "paragraphs": [
+     "بە هەر زمانێک بێت، نرخ لەو بەرهەمەوە دێت کە بە پۆستەکەوە بەستراوە و لە ڕێنماییە نووسراوەکانتەوە. پێش ناردنی هەر وەڵامێک، هەموو ژمارەیەکی ناوی لەگەڵ زانیاری بەرهەم و ڕێنماییەکانتدا دەپشکنرێت، و وەڵامێک ژمارەیەکی دیکەی تێدابێت دەسڕدرێتەوە و دەدرێتە تۆ.",
+     "پشکنینەکە سەیری ئەوە دەکات ژمارەکە لەکوێوە هاتووە، نەک ڕاستە یان نا. نرخێکی هەڵە لە زانیارییەکانتدا لە هەموو زمانێکدا دووبارە دەکرێتەوە، بۆیە نوێ هێشتنەوەی زانیارییەکان هەر کاری خۆتە."
+    ]
+   }
+  ],
+  "slug": "kurdish-arabic-replies"
+ },
+ "ar": {
+  "metaTitle": "ردود ذكاء اصطناعي بالكردية والعربية لمتاجر فيسبوك",
+  "metaDescription": "يرد Gituas على تعليقات ورسائل فيسبوك وإنستغرام بلغة المشتري وكتابته: السورانية أو البادينية أو الكردية بالحروف اللاتينية أو العربية.",
+  "h1": "ردود بالكردية والعربية، بكتابة المشتري نفسها",
+  "answer": "يرد Gituas على تعليقات ورسائل فيسبوك وإنستغرام بلغة المشتري وكتابته: السورانية أو البادينية أو الكردية بالحروف اللاتينية أو العربية، وبالنبرة التي تحددها. والواجهة بالسورانية والعربية والإنجليزية، وتقرأ الخطط المدفوعة الرسائل الصوتية الكردية. وتُسلَّم لك الرسائل غير الواضحة.",
+  "steps": [
+   "اربط صفحة فيسبوك أو حساب إنستغرام أو رقم واتساب للأعمال الذي تبيع منه.",
+   "أضف المنتج مع اسمه وأسعاره ومقاساته، واكتب بكلماتك كيف يتحدث Gituas.",
+   "اختر لغة الواجهة التي تفضلها: السورانية أو العربية أو الإنجليزية.",
+   "اقرأ الردود الأولى بكل لغة بنفسك، ثم افحص قائمة «يحتاجك» كل يوم."
+  ],
+  "wontDo": [
+   "لا يعد بفهم كل لهجة أو طريقة كتابة. وتُسلَّم لك الرسائل غير الواضحة.",
+   "لا يعد بالرد بلغات غير السورانية والبادينية والكردية بالحروف اللاتينية والعربية.",
+   "لا يسمع كل رسالة صوتية بدقة. فقد يخطئ التعرّف على الكلام، لذلك تُوسم الرسالة غير الواضحة ولا يُرد عليها."
+  ],
+  "faq": [
+   {
+    "q": "هل يرد Gituas بالكردية؟",
+    "a": "نعم. يرد بلغة المشتري وكتابته، بما فيها الكردية السورانية والكردية البادينية والكردية بالحروف اللاتينية، وبالنبرة التي تحددها."
+   },
+   {
+    "q": "هل يفهم Gituas البادينية والكردية المكتوبة بالحروف اللاتينية؟",
+    "a": "نعم. يرد Gituas بلغة المشتري وكتابته: الكردية السورانية أو البادينية أو العربية أو الكردية بالحروف اللاتينية."
+   },
+   {
+    "q": "هل يرد Gituas بالعربية؟",
+    "a": "نعم. من يكتب بالعربية يتلقى رداً عربياً، بالنبرة نفسها وبأرقام مفحوصة. ولا يعد Gituas بفهم كل لهجة منطوقة، وتُسلَّم لك الرسائل غير الواضحة."
+   },
+   {
+    "q": "بأي لغة يأتي تطبيق Gituas؟",
+    "a": "بالكردية السورانية والعربية والإنجليزية. ولا تغيّر لغة التطبيق الردود: يتلقى كل مشترٍ الرد باللغة والكتابة اللتين كتب بهما."
+   }
+  ],
+  "guide": "ai-replies-without-inventing-prices",
+  "details": [
+   {
+    "h2": "بأي لغات وكتابات يرد Gituas؟",
+    "paragraphs": [
+     "يجيب Gituas بلغة المشتري وكتابته. فمن يكتب بالكردية السورانية يتلقى رداً بالسورانية. ومن يكتب بالبادينية أو بالكردية بالحروف اللاتينية يتلقى رداً بالطريقة نفسها، ومن يكتب بالعربية يتلقى رداً بالعربية. أما النبرة والكلمات فهي ما تحدده في تعليماتك.",
+     "وينطبق الأمر نفسه على التعليقات والرسائل المباشرة في فيسبوك وإنستغرام، وعلى الرسائل المباشرة في رقم واتساب للأعمال المربوط، حيث يرد Gituas داخل نافذة الـ٢٤ ساعة في واتساب."
+    ]
+   },
+   {
+    "h2": "ماذا عن الرسائل الصوتية والواجهة؟",
+    "paragraphs": [
+     "في الخطط المدفوعة تُقرأ الرسالة الصوتية للمشتري على إنستغرام أو ماسنجر بالكردية عبر التعرّف على الكلام، ويُرد عليها كالرسالة المكتوبة. وقد يخطئ التعرّف على الكلام في السماع، لذلك تُوسم الرسائل غير الواضحة لك بدلاً من التخمين.",
+     "واجهة Gituas بالكردية (السورانية) والعربية والإنجليزية، فتعمل أنت وفريقك باللغة التي تفضلونها. ويرد الدعم بالكردية أو العربية أو الإنجليزية."
+    ]
+   },
+   {
+    "h2": "كيف يُبقي Gituas الأسعار صحيحة في كل لغة؟",
+    "paragraphs": [
+     "أياً كانت اللغة، يأتي السعر من المنتج المربوط بالمنشور ومن تعليماتك المكتوبة. وقبل إرسال أي رد يُفحص كل رقم فيه مقابل بيانات منتجاتك وتعليماتك، ويُسقَط أي رد فيه رقم آخر ويُسلَّم لك.",
+     "ينظر الفحص في مصدر الرقم لا في صحته. فالسعر الخاطئ في بياناتك سيتكرر في كل لغة، لذلك يبقى تحديث البيانات من مهامك."
+    ]
+   }
+  ],
+  "slug": "kurdish-arabic-replies"
+ }
+}

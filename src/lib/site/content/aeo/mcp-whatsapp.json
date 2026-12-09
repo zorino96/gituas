@@ -1,0 +1,49 @@
+{
+ "page": "mcp/whatsapp",
+ "updated": "2026-12-09",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "WhatsApp MCP server",
+   "text": "WhatsApp MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the WhatsApp Business number you connected: manage message templates, send messages and order notices, read the number's health, and send voice notes, one customer at a time."
+  },
+  "blocks": [
+   {
+    "id": "whatsapp-after-24-hours-mcp",
+    "q": "Can an AI app message my WhatsApp customers after 24 hours?",
+    "a": "Only with an approved message template, and only to a customer who wrote to your number first. Within 24 hours of the customer's last message, an AI app using the Gituas MCP server can send a normal message. Outside that window it can list your templates and send an approved one, to one customer per call.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "سێرڤەری MCPی واتساپ",
+   "text": "سێرڤەری MCPی واتساپ لە گیتواس وا دەکات ئەپێکی AI وەک Claude یان ChatGPT لەگەڵ ئەو ژمارەی واتساپ بیزنسە کار بکات کە بەستووتەوە: قاڵبی نامە بەڕێوە ببات، نامە و ئاگادارکردنەوەی داواکاری بنێرێت، تەندروستیی ژمارەکە بخوێنێتەوە، و نامەی دەنگی بنێرێت، بۆ هەر جارێک یەک کڕیار."
+  },
+  "blocks": [
+   {
+    "id": "whatsapp-after-24-hours-mcp",
+    "q": "ئایا ئەپێکی AI دەتوانێت دوای ٢٤ کاتژمێر نامە بۆ کڕیارەکانی واتساپم بنێرێت؟",
+    "a": "تەنها بە قاڵبی نامەی پەسەندکراو، و تەنها بۆ کڕیارێک کە سەرەتا بۆ ژمارەکەت نووسیبێتی. لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار، ئەپێکی AI کە سێرڤەری MCPی گیتواس بەکاردەهێنێت دەتوانێت نامەیەکی ئاسایی بنێرێت. لە دەرەوەی ئەو ماوەیە دەتوانێت قاڵبەکانت لیست بکات و یەکێکی پەسەندکراو بنێرێت، لە هەر بانگێکدا بۆ یەک کڕیار.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "خادم MCP لواتساب",
+   "text": "خادم MCP لواتساب من Gituas يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT العمل مع رقم واتساب للأعمال الذي ربطته: إدارة قوالب الرسائل، وإرسال الرسائل وإشعارات الطلبات، وقراءة سلامة الرقم، وإرسال رسائل صوتية، لزبون واحد في كل مرة."
+  },
+  "blocks": [
+   {
+    "id": "whatsapp-after-24-hours-mcp",
+    "q": "هل يستطيع تطبيق ذكاء اصطناعي مراسلة زبائن واتساب بعد ٢٤ ساعة؟",
+    "a": "فقط بقالب رسالة معتمد، ولزبون كتب إلى رقمك أولاً. خلال ٢٤ ساعة من آخر رسالة للزبون يستطيع تطبيق ذكاء اصطناعي يستخدم خادم MCP من Gituas إرسال رسالة عادية. وخارج هذه النافذة يستطيع عرض قوالبك وإرسال قالب معتمد، لزبون واحد في كل استدعاء.",
+    "speakable": true
+   }
+  ]
+ }
+}

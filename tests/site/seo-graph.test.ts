@@ -1,8 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({ db: {} }));
+vi.mock("@/app/app/data", () => ({}));
+vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 
 import AboutPage from "@/app/(site)/[lang]/about/page";
+import AnswerPageRoute from "@/app/(site)/[lang]/answers/[slug]/page";
+import ComparePage from "@/app/(site)/[lang]/compare/[slug]/page";
+import ConnectAiPage from "@/app/(site)/[lang]/connect-ai/page";
+import FactsPage from "@/app/(site)/[lang]/facts/page";
+import FeaturePageRoute from "@/app/(site)/[lang]/features/[slug]/page";
+import McpHubPage from "@/app/(site)/[lang]/mcp/page";
+import McpPlatformPage from "@/app/(site)/[lang]/mcp/[platform]/page";
 import GuidePage from "@/app/(site)/[lang]/guides/[slug]/page";
 import GuidesPage from "@/app/(site)/[lang]/guides/page";
 import SiteHome from "@/app/(site)/[lang]/page";
@@ -10,12 +19,13 @@ import PricingPage from "@/app/(site)/[lang]/pricing/page";
 import PrivacyKuAr from "@/app/(site)/[lang]/privacy/page";
 import TermsKuAr from "@/app/(site)/[lang]/terms/page";
 import DeletionKuAr from "@/app/(site)/[lang]/data-deletion/page";
-import { guideSlugs } from "@/lib/site/content";
-import { DOC_LANG, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLang } from "@/lib/site/langs";
+import { AEO_KEYS, aeoFor, aeoUpdated } from "@/lib/site/aeo";
+import { answerFor, answerSlugs, compareSlugs, featureSlugs, guideSlugs } from "@/lib/site/content";
+import { DOC_LANG, MCP_PLATFORMS, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLang } from "@/lib/site/langs";
 import { LEGAL_KEYS, legalGraph } from "@/lib/site/legal-i18n";
 import { pricingFacts } from "@/lib/site/pricing";
 import { SOCIAL_PROFILES } from "@/lib/site/profiles";
-import { ogImage, organization, planProducts, website } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, definedTerm, howToFrom, ogImage, organization, planProducts, speakable, webPage, website } from "@/lib/site/seo";
 
 type Node = Record<string, unknown>;
 
@@ -47,6 +57,11 @@ async function graphs(lang: SiteLang): Promise<[string, string, Node[]][]> {
     ["guides", siteUrl(lang, "/guides"), ldOf(await GuidesPage(ID_OPTS(lang)))],
   ];
   for (const slug of guideSlugs()) list.push([`guide ${slug}`, siteUrl(lang, `/guides/${slug}`), ldOf(await GuidePage({ params: Promise.resolve({ lang, slug }) }))]);
+  list.push(["connect-ai", siteUrl(lang, "/connect-ai"), ldOf(await ConnectAiPage(ID_OPTS(lang)))], ["facts", siteUrl(lang, "/facts"), ldOf(await FactsPage(ID_OPTS(lang)))], ["mcp", siteUrl(lang, "/mcp"), ldOf(await McpHubPage(ID_OPTS(lang)))]);
+  for (const platform of MCP_PLATFORMS) list.push([`mcp/${platform}`, siteUrl(lang, `/mcp/${platform}`), ldOf(await McpPlatformPage({ params: Promise.resolve({ lang, platform }) }))]);
+  for (const slug of featureSlugs()) list.push([`features/${slug}`, siteUrl(lang, `/features/${slug}`), ldOf(await FeaturePageRoute({ params: Promise.resolve({ lang, slug }) }))]);
+  for (const slug of compareSlugs()) list.push([`compare/${slug}`, siteUrl(lang, `/compare/${slug}`), ldOf(await ComparePage({ params: Promise.resolve({ lang, slug }) }))]);
+  for (const slug of answerSlugs()) list.push([`answers/${slug}`, siteUrl(lang, `/answers/${slug}`), ldOf(await AnswerPageRoute({ params: Promise.resolve({ lang, slug }) }))]);
   if (lang !== "en") {
     const p = { params: Promise.resolve({ lang }) };
     list.push(["privacy", siteUrl(lang, "/privacy"), ldOf(await PrivacyKuAr(p))], ["terms", siteUrl(lang, "/terms"), ldOf(await TermsKuAr(p))], ["data-deletion", siteUrl(lang, "/data-deletion"), ldOf(await DeletionKuAr(p))]);
@@ -72,6 +87,30 @@ describe("structured data of every page, in every language", () => {
         expect(nodes[0]["@type"], `${lang}/${name}`).toBe("Organization");
         expect(nodes[1]["@type"], `${lang}/${name}`).toBe("WebSite");
       }
+    });
+
+    it(`${lang}: states at most one HowTo per page, a DefinedTerm wherever a page has a definition, and no @id twice`, async () => {
+      for (const [name, url, nodes] of await graphs(lang)) {
+        expect(nodes.filter((n) => String(n["@id"] ?? "").endsWith("#howto")).length, `${lang}/${name} #howto`).toBeLessThanOrEqual(1);
+        const key = name === "home" ? "home" : name.startsWith("guide ") ? `guides/${name.slice(6)}` : name;
+        const hasDefinition = name.startsWith("answers/") ? !!answerFor(lang, name.slice(8), 0)?.definition : AEO_KEYS.includes(key as never) && !!aeoFor(lang, key as never).definition;
+        const terms = nodes.filter((n) => n["@type"] === "DefinedTerm");
+        expect(terms.length, `${lang}/${name} DefinedTerm`).toBe(hasDefinition ? 1 : 0);
+        if (hasDefinition) expect(terms[0], `${lang}/${name}`).toMatchObject({ "@id": `${url}#definition`, subjectOf: { "@id": `${url}#webpage` } });
+        // a page's date is never older than its answer-engine copy
+        const page = nodes.find((n) => n["@id"] === `${url}#webpage`);
+        const aeoDate = AEO_KEYS.includes(key as never) ? aeoUpdated(key as never) : null;
+        if (page && aeoDate) expect(String(page.dateModified).slice(0, 10) >= aeoDate, `${lang}/${name} dateModified`).toBe(true);
+      }
+    });
+
+    it(`${lang}: the home page states the "How it works" steps as one HowTo, and never an answer-engine how-to besides`, async () => {
+      const nodes = ldOf(await SiteHome(ID_OPTS(lang)));
+      const howTos = nodes.filter((n) => n["@type"] === "HowTo");
+      expect(howTos).toHaveLength(1);
+      expect(howTos[0]["@id"]).toBe(`${siteUrl(lang)}#howto`);
+      expect((howTos[0].step as unknown[]).length).toBe(3);
+      expect(nodes.find((n) => n["@id"] === `${siteUrl(lang)}#webpage`)!.speakable).toMatchObject({ "@type": "SpeakableSpecification" });
     });
 
     it(`${lang}: has no aggregateRating and no review anywhere`, async () => {
@@ -218,5 +257,51 @@ describe("share pictures", () => {
     expect(ogImage("en").url).toMatch(/^https:\/\/gituas\.com\/og\/(home-en|gituas-1200x630)\.png$/);
     expect(ogImage("ar", "pricing")).toMatchObject({ width: 1200, height: 630 });
     expect(ogImage("ku", "facts").url).toMatch(/^https:\/\/gituas\.com\/og\/(facts-ku|gituas-1200x630)\.png$/);
+  });
+});
+
+describe("answer-engine structured data helpers", () => {
+  const def = { id: "definition" as const, term: "Gituas", alternateNames: ["گیتواس", "جيتواس"], text: "Gituas is an AI assistant for shops in Kurdistan and Iraq that answers comments and messages." };
+  const url = siteUrl("en", "/pricing");
+
+  it("builds a DefinedTerm joined to the page's WebPage by @id", () => {
+    expect(definedTerm({ lang: "en", url, def })).toEqual({
+      "@type": "DefinedTerm",
+      "@id": `${url}#definition`,
+      name: "Gituas",
+      alternateName: ["گیتواس", "جيتواس"],
+      description: def.text,
+      inLanguage: "en",
+      url: `${url}#definition`,
+      subjectOf: { "@id": `${url}#webpage` },
+    });
+  });
+
+  it("builds a HowTo with positioned, named steps and an image", () => {
+    const n = howToFrom({ id: `${url}#howto`, name: "How to pay", steps: [{ name: "Open", text: "Open the pricing page." }, { name: "Pay", text: "Pay with the method you prefer." }], lang: "en" });
+    expect(n).toMatchObject({ "@type": "HowTo", "@id": `${url}#howto`, name: "How to pay", inLanguage: "en" });
+    expect(n.image).toBeTruthy();
+    expect((n.step as Node[]).map((s) => [s.position, s.name])).toEqual([[1, "Open"], [2, "Pay"]]);
+  });
+
+  it("emits a HowTo from the copy only where the page may have one", () => {
+    const aeo = { definition: def, blocks: [], howTo: { name: "How to pay", steps: [{ name: "a", text: "b" }] } };
+    expect(aeoNodes({ lang: "en", url, aeo, allowHowTo: true }).map((n) => n["@type"])).toEqual(["DefinedTerm", "HowTo"]);
+    expect(aeoNodes({ lang: "en", url, aeo, allowHowTo: false }).map((n) => n["@type"])).toEqual(["DefinedTerm"]);
+    expect(aeoNodes({ lang: "en", url, aeo: { blocks: [] }, allowHowTo: true })).toEqual([]);
+  });
+
+  it("lists only the selectors that exist: the answer when short, the definition, the speakable blocks", () => {
+    const block = { id: "x", q: "Q?", a: "A." };
+    expect(aeoSpeakable({ blocks: [] })).toEqual([]);
+    expect(aeoSpeakable({ blocks: [], definition: def }, { answerWords: 70 })).toEqual([".site-answer", ".site-definition"]);
+    expect(aeoSpeakable({ blocks: [block, { ...block, id: "y", speakable: true }] }, { answerWords: 71 })).toEqual([".site-aeo-speak"]);
+    expect(speakable([])).toBeNull();
+    expect(speakable([".site-answer"])).toEqual({ "@type": "SpeakableSpecification", cssSelector: [".site-answer"] });
+  });
+
+  it("puts speakable on the WebPage node only when there is a selector", () => {
+    expect(webPage({ lang: "en", path: "/pricing", name: "n", description: "d" })).not.toHaveProperty("speakable");
+    expect(webPage({ lang: "en", path: "/pricing", name: "n", description: "d", speakable: [".site-definition"] }).speakable).toEqual({ "@type": "SpeakableSpecification", cssSelector: [".site-definition"] });
   });
 });

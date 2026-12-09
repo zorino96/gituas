@@ -7,7 +7,7 @@
   "title": "How to reply automatically to Facebook and Instagram comments in Kurdish and Arabic",
   "metaTitle": "Automatic Facebook and Instagram Comment Replies in Kurdish",
   "metaDescription": "How to reply to 'how much?' comments on Facebook and Instagram in Kurdish and Arabic, with a public reply, a private price message and set-up steps.",
-  "answer": "Gituas (Kurdish: گیتواس) replies to Facebook and Instagram comments automatically, in Kurdish (Sorani) and Arabic. A comment such as «نرخی چەندە؟» (“how much?”) gets a short public reply, and the price and details reach the buyer privately in a direct message, usually within about half a minute. You link a product with its prices to a post once; the Free plan covers the newest 3 posts.",
+  "answer": "Gituas (Kurdish: گیتواس) replies to Facebook and Instagram comments automatically, in Kurdish (Sorani) and Arabic. A comment such as «نرخی چەندە؟» (“how much?”) gets a short public reply, and the price goes to the buyer in a direct message, usually within about half a minute. Link a product to a post once; Free covers the newest 3 posts.",
   "keyPoints": [
    "A «نرخی چەندە؟» comment gets a public reply plus a private price message, usually within about half a minute.",
    "Replies use the product linked to the post; every number in a reply is checked against your product data and instructions.",
@@ -121,8 +121,8 @@
   ],
   "faq": [
    {
-    "q": "Can Gituas reply automatically on WhatsApp?",
-    "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. The WhatsApp order link also stays in replies and posts."
+    "q": "Can Gituas hide spam comments too?",
+    "a": "Yes. Gituas hides spam and repeated comments to keep the page clean, and it can like comments. Complaints, haggling and abuse are not hidden: they go to a needs-you list for you to answer."
    },
    {
     "q": "Can the automatic reply give a wrong price?",
@@ -259,8 +259,8 @@
   ],
   "faq": [
    {
-    "q": "گیتواس دەتوانێت لە واتساپ بە شێوەی خۆکار وەڵام بداتەوە؟",
-    "a": "بەڵێ، لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. لینکی داواکاریی واتساپیش هەر لە وەڵامەکان و پۆستەکاندا دەمێنێتەوە."
+    "q": "ئایا گیتواس دەتوانێت کۆمێنتی سپامیش بشارێتەوە؟",
+    "a": "بەڵێ. گیتواس کۆمێنتی سپام و دووبارەبووەوە دەشارێتەوە بۆ ئەوەی پەیجەکە پاک بمێنێتەوە، و دەتوانێت لایکی کۆمێنتەکان بکات. گلەیی و نرخ شکاندن و جنێو ناشاردرێنەوە: دەچنە لیستی پێویستی بە تۆ تا خۆت وەڵامیان بدەیتەوە."
    },
    {
     "q": "ئایا وەڵامی خۆکار دەکرێت نرخێکی هەڵە بدات؟",
@@ -397,8 +397,8 @@
   ],
   "faq": [
    {
-    "q": "هل يرد Gituas تلقائياً على واتساب؟",
-    "a": "نعم، على رقم واتساب للأعمال مربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب. ويبقى رابط الطلب عبر واتساب في الردود والمنشورات."
+    "q": "هل يستطيع Gituas إخفاء التعليقات المزعجة أيضاً؟",
+    "a": "نعم. يخفي Gituas التعليقات المزعجة والمكررة ليبقى الحساب نظيفاً، ويستطيع الإعجاب بالتعليقات. أما الشكاوى والمساومة والإساءة فلا تُخفى: تذهب إلى قائمة «يحتاجك» لتردّ عليها بنفسك."
    },
    {
     "q": "هل يمكن أن يعطي الرد التلقائي سعراً خاطئاً؟",

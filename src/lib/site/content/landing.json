@@ -4,7 +4,7 @@
   "metaDescription": "Gituas answers Facebook and Instagram comments and messages in Kurdish and Arabic, collects orders and makes AI video ads. Free plan, priced in US dollars.",
   "h1": "Gituas, an AI assistant for Facebook and Instagram accounts in Kurdistan and Iraq",
   "lead": "Gituas (Kurdish: گیتواس) is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A comment such as «نرخی چەندە؟» (“how much?”) under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
-  "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. It answers comments and messages on Facebook and Instagram, posts to Facebook, Instagram, TikTok and YouTube, and replies on WhatsApp inside WhatsApp's 24-hour window.",
+  "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube. On WhatsApp it replies inside the 24-hour window.",
   "steps": [
    {
     "title": "Connect your Page or account",
@@ -146,8 +146,12 @@
     "a": "No. Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google. Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners."
    },
    {
+    "q": "Does Gituas work for shops in Baghdad and Basra, or only Kurdistan?",
+    "a": "It works for sellers anywhere in Iraq, in Baghdad and Basra as well as Erbil, Sulaymaniyah and Duhok. You need a Facebook Page, an Instagram professional account or a WhatsApp Business number. Replies come in Kurdish or Arabic. Gituas is not a fit for selling outside Iraq."
+   },
+   {
     "q": "How do I contact Gituas?",
-    "a": "Email hello@gituas.com, or use the support WhatsApp number +964 771 010 6009 inside the app. Support is in Kurdish, Arabic or English."
+    "a": "Email hello@gituas.com, or write to support inside the app. Support is in Kurdish, Arabic or English."
    }
   ],
   "closing": {
@@ -160,7 +164,7 @@
   "metaDescription": "گیتواس لە فەیسبووک و ئینستاگرام بە کوردی و عەرەبی وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە و ڤیدیۆی ڕیکلام دروست دەکات. بەخۆڕایی دەست پێبکە.",
   "h1": "گیتواس، یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتەکانی فەیسبووک و ئینستاگرام لە کوردستان و عێراق",
   "lead": "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ.",
-  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. لە فەیسبووک و ئینستاگرام وەڵامی کۆمێنت و نامە دەداتەوە، لە فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب بڵاو دەکاتەوە، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریی واتساپدا وەڵام دەداتەوە.",
+  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە. لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە.",
   "steps": [
    {
     "title": "پەیج یان ئەکاونتەکەت ببەستەوە",
@@ -302,8 +306,12 @@
     "a": "نەخێر. گیتواس بەرهەمێکی سەربەخۆیە و لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری و سپۆنسەر نەکراوە. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب نیشانەی بازرگانیی خاوەنەکانیانن."
    },
    {
+    "q": "ئایا گیتواس بۆ دوکانەکانی بەغدا و بەسرەش دەشێت، یان تەنها بۆ کوردستان؟",
+    "a": "بۆ فرۆشیارانی هەموو عێراق دەشێت، لە بەغدا و بەسرە و هەولێر و سلێمانی و دهۆکدا. پێویستت بە پەیجێکی فەیسبووک، ئەکاونتێکی پیشەیی ئینستاگرام یان ژمارەیەکی واتساپ بیزنس هەیە. وەڵامەکان بە کوردی یان عەرەبین. گیتواس بۆ فرۆشتن لە دەرەوەی عێراق ناشێت."
+   },
+   {
     "q": "چۆن پەیوەندی بە گیتواسەوە بکەم؟",
-    "a": "بە ئیمەیڵ بۆ hello@gituas.com، یان بە ژمارەی واتساپی پشتگیری +٩٦٤ ٧٧١ ٠١٠ ٦٠٠٩ لە ناو ئەپەکەدا. پشتگیری بە کوردی، عەرەبی یان ئینگلیزییە."
+    "a": "بە ئیمەیڵ بۆ hello@gituas.com، یان لە ناو ئەپەکەدا بنووسە بۆ پشتگیری. پشتگیری بە کوردی، عەرەبی یان ئینگلیزییە."
    }
   ],
   "closing": {
@@ -316,7 +324,7 @@
   "metaDescription": "يردّ Gituas على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية، ويجمع الطلبات وينتج إعلانات فيديو بالذكاء الاصطناعي. خطة مجانية وأسعار بالدولار.",
   "h1": "Gituas، مساعد بالذكاء الاصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
   "lead": "Gituas (جيتواس) مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram) في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً.",
-  "definition": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. يردّ على التعليقات والرسائل في فيسبوك وإنستغرام، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب، ويردّ على واتساب ضمن نافذة الـ٢٤ ساعة في واتساب.",
+  "definition": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب. وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة.",
   "steps": [
    {
     "title": "اربط صفحتك أو حسابك",
@@ -458,8 +466,12 @@
     "a": "لا. Gituas منتج مستقل، وليس من إنتاج Meta أو تيك توك أو غوغل ولا برعايتها أو بتأييد منها. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية تعود إلى أصحابها."
    },
    {
+    "q": "هل يناسب Gituas متاجر بغداد والبصرة أم كردستان فقط؟",
+    "a": "يناسب البائعين في أي مكان في العراق، في بغداد والبصرة وكذلك أربيل والسليمانية ودهوك. تحتاج إلى صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال. تأتي الردود بالكردية أو العربية. ولا يناسب Gituas البيع خارج العراق."
+   },
+   {
     "q": "كيف أتواصل مع Gituas؟",
-    "a": "راسل hello@gituas.com، أو استخدم رقم واتساب الدعم +٩٦٤ ٧٧١ ٠١٠ ٦٠٠٩ داخل التطبيق. الدعم بالكردية أو العربية أو الإنجليزية."
+    "a": "راسل hello@gituas.com، أو اكتب إلى الدعم داخل التطبيق. الدعم بالكردية أو العربية أو الإنجليزية."
    }
   ],
   "closing": {

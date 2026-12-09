@@ -1,0 +1,72 @@
+{
+ "page": "facts",
+ "updated": "2026-12-09",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "Gituas",
+   "alternateNames": [
+    "گیتواس",
+    "جيتواس"
+   ],
+   "text": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube."
+  },
+  "blocks": [
+   {
+    "id": "what-is-gituas-mcp",
+    "q": "What is the Gituas MCP server?",
+    "a": "The Gituas MCP server is one address, https://gituas.com/mcp, that lets an AI app such as Claude or ChatGPT use the Facebook, Instagram, TikTok, YouTube and WhatsApp accounts you connected. It has {tools} tools, signs in with OAuth, and acts only with the permissions you grant.",
+    "speakable": true,
+    "link": {
+     "path": "/mcp",
+     "label": "Read about the MCP server"
+    }
+   }
+  ]
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "گیتواس",
+   "alternateNames": [
+    "Gituas"
+   ],
+   "text": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە."
+  },
+  "blocks": [
+   {
+    "id": "what-is-gituas-mcp",
+    "q": "سێرڤەری MCPی گیتواس چییە؟",
+    "a": "سێرڤەری MCPی گیتواس یەک ناونیشانە، https://gituas.com/mcp، کە ئەپێکی AI وەک Claude یان ChatGPT دەتوانێت ئەو ئەکاونتانەی فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و واتساپ بەکاربهێنێت کە بەستووتنەوە. {tools} ئامرازی هەیە، بە OAuth دەچیتە ژوورەوە، و تەنها بەو مۆڵەتانە کار دەکات کە تۆ دەیاندەیت.",
+    "speakable": true,
+    "link": {
+     "path": "/mcp",
+     "label": "دەربارەی سێرڤەری MCP بخوێنەوە"
+    }
+   }
+  ]
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "Gituas",
+   "alternateNames": [
+    "جيتواس",
+    "گیتواس"
+   ],
+   "text": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب."
+  },
+  "blocks": [
+   {
+    "id": "what-is-gituas-mcp",
+    "q": "ما هو خادم MCP من Gituas؟",
+    "a": "خادم MCP من Gituas عنوان واحد، https://gituas.com/mcp، يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT استخدام حسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب التي ربطتها. فيه {tools} أداة، ويسجّل الدخول عبر OAuth، ولا يعمل إلا بالصلاحيات التي تمنحها.",
+    "speakable": true,
+    "link": {
+     "path": "/mcp",
+     "label": "اقرأ عن خادم MCP"
+    }
+   }
+  ]
+ }
+}

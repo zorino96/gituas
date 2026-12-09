@@ -1,0 +1,34 @@
+{
+ "page": "about",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "who-makes-gituas",
+    "q": "Who makes Gituas?",
+    "a": "Gituas is an independent product for sellers in Kurdistan and Iraq. It is not made, endorsed or sponsored by Meta, TikTok or Google, and Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners. To reach the team, email hello@gituas.com or write to support on WhatsApp, in Kurdish, Arabic or English.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "who-makes-gituas",
+    "q": "گیتواس لەلایەن کێوە دروست کراوە؟",
+    "a": "گیتواس بەرهەمێکی سەربەخۆیە بۆ فرۆشیارانی کوردستان و عێراق. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت، و فەیسبووک و ئینستاگرام و واتساپ و تیکتۆک و یوتیوب نیشانەی بازرگانیی خاوەنەکانیانن. بۆ پەیوەندیکردن بە تیمەکە، ئیمەیڵ بۆ hello@gituas.com بنێرە یان لە واتساپ بۆ پشتگیری بنووسە، بە کوردی، عەرەبی یان ئینگلیزی.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "who-makes-gituas",
+    "q": "من يصنع Gituas؟",
+    "a": "Gituas منتج مستقل للبائعين في كردستان والعراق. لم تصنعه Meta أو TikTok أو Google ولم تدعمه أو ترعه، وفيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية لأصحابها. للتواصل مع الفريق راسل hello@gituas.com أو اكتب إلى الدعم على واتساب، بالكردية أو العربية أو الإنجليزية.",
+    "speakable": true
+   }
+  ]
+ }
+}

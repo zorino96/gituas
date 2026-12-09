@@ -1,0 +1,49 @@
+{
+ "page": "mcp/youtube",
+ "updated": "2026-12-09",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "YouTube MCP server",
+   "text": "YouTube MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the YouTube channel you connected: upload a video with a title, description and privacy setting, set a thumbnail, and read views, likes and comments, after you confirm."
+  },
+  "blocks": [
+   {
+    "id": "can-ai-upload-to-youtube",
+    "q": "Can Claude or ChatGPT upload a video to YouTube?",
+    "a": "Yes. Through the Gituas MCP server, an AI app uploads one video to your channel with a title, a description, a privacy setting of public, unlisted or private, and the made-for-kids answer. You upload the file once through a personal link, and the AI uploads it only after you confirm the title and settings.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "سێرڤەری MCPی یوتیوب",
+   "text": "سێرڤەری MCPی یوتیوب لە گیتواس وا دەکات ئەپێکی AI وەک Claude یان ChatGPT لەگەڵ ئەو کەناڵی یوتیوبە کار بکات کە بەستووتەوە: ڤیدیۆیەک بە ناونیشان و وەسف و ڕێکخستنی تایبەتمەندی بار بکات، وێنەی بچووک دابنێت، و بینین و لایک و کۆمێنت بخوێنێتەوە، دوای پشتڕاستکردنەوەی تۆ."
+  },
+  "blocks": [
+   {
+    "id": "can-ai-upload-to-youtube",
+    "q": "ئایا Claude یان ChatGPT دەتوانن ڤیدیۆ لە یوتیوب بار بکەن؟",
+    "a": "بەڵێ. لە ڕێگەی سێرڤەری MCPی گیتواسەوە، ئەپێکی AI یەک ڤیدیۆ بۆ کەناڵەکەت بار دەکات، لەگەڵ ناونیشان و وەسف و ڕێکخستنی تایبەتمەندی گشتی، لیست نەکراو یان تایبەت، و وەڵامی «بۆ منداڵانە یان نا». تۆ فایلەکە یەک جار بە بەستەرێکی تایبەتی بار دەکەیت، و AI تەنها دوای پشتڕاستکردنەوەی ناونیشان و ڕێکخستنەکان بارکردنەکە ئەنجام دەدات.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "خادم MCP ليوتيوب",
+   "text": "خادم MCP ليوتيوب من Gituas يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT العمل مع قناة يوتيوب التي ربطتها: رفع فيديو بعنوان ووصف وإعداد خصوصية، وتعيين صورة مصغرة، وقراءة المشاهدات والإعجابات والتعليقات، بعد تأكيدك."
+  },
+  "blocks": [
+   {
+    "id": "can-ai-upload-to-youtube",
+    "q": "هل يستطيع Claude أو ChatGPT رفع فيديو إلى يوتيوب؟",
+    "a": "نعم. عبر خادم MCP من Gituas يرفع تطبيق ذكاء اصطناعي فيديو واحداً إلى قناتك مع عنوان ووصف وإعداد خصوصية عام أو غير مدرج أو خاص، وجواب «هل الفيديو موجّه للأطفال». ترفع أنت الملف مرة واحدة عبر رابط شخصي، ولا يرفعه الذكاء الاصطناعي إلا بعد أن تؤكد العنوان والإعدادات.",
+    "speakable": true
+   }
+  ]
+ }
+}

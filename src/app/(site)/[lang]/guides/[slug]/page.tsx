@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { aeoFor, guideAllowsAeoHowTo, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { CONTENT_UPDATED, guideFor, guideSlugs } from "@/lib/site/content";
 import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
-import { article, breadcrumbs, faqPage, howTo, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, article, breadcrumbs, faqPage, howTo, pageGraph, pageMetadata, webPage, wordCount } from "@/lib/site/seo";
 import { GuideView } from "../../../_components/views";
 
 export const revalidate = 3600;
@@ -26,14 +27,17 @@ export default async function GuidePage({ params }: { params: Promise<{ lang: st
   if (!g) notFound();
   const c = CHROME[lang];
   const url = siteUrl(lang, `/guides/${slug}`);
+  const aeo = aeoFor(lang, `guides/${slug}`);
+  const modified = modifiedFor(`/guides/${slug}`, `guides/${slug}`, g.updated ?? CONTENT_UPDATED);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: pageGraph(
-            webPage({ lang, path: `/guides/${slug}`, name: g.title, description: g.metaDescription, mainEntityId: `${url}#faq`, dateModified: g.updated ?? CONTENT_UPDATED }),
-            article(lang, g),
+            webPage({ lang, path: `/guides/${slug}`, name: g.title, description: g.metaDescription, mainEntityId: `${url}#faq`, dateModified: modified, speakable: aeoSpeakable(aeo, { answerWords: wordCount(g.answer) }) }),
+            article(lang, { ...g, updated: modified }),
+            ...aeoNodes({ lang, url, aeo, allowHowTo: guideAllowsAeoHowTo(slug, !!g.steps?.length) }),
             howTo(lang, g),
             faqPage(g.faq, `${url}#faq`),
             breadcrumbs([

@@ -1,0 +1,359 @@
+{
+ "slug": "connect-accounts",
+ "published": "2026-12-09",
+ "updated": "2026-12-09",
+ "en": {
+  "slug": "connect-accounts",
+  "metaTitle": "How to connect Facebook, Instagram and WhatsApp to Gituas",
+  "metaDescription": "Connect a Facebook Page, an Instagram professional account and a WhatsApp Business number to Gituas in a few steps, and see what each platform needs.",
+  "h1": "How do I connect my Facebook Page, Instagram, WhatsApp, TikTok and YouTube to Gituas?",
+  "answer": "Open Settings in the Gituas app, confirm that you own the account or may manage it, and press Connect next to Facebook or Instagram, then choose your Page. WhatsApp connects from its own page with a Business number. TikTok and YouTube have their own Connect buttons and follow their own platform rules.",
+  "blocks": [
+   {
+    "id": "instagram-professional-account",
+    "q": "Why can't I connect my Instagram account?",
+    "a": "If Instagram does not connect, check that the account is an Instagram professional account, business or creator, because Gituas works with professional accounts. Then turn on Allow access to messages in the Instagram app, under Message controls and Connected tools. Without it, direct messages will not arrive in Gituas.",
+    "speakable": true
+   },
+   {
+    "id": "whatsapp-business-number",
+    "q": "How do I connect a WhatsApp Business number?",
+    "a": "Open WhatsApp in the Gituas app, press Connect WhatsApp and follow WhatsApp's own sign-up window with your Business number. If the number is also on the WhatsApp Business app on your phone, tick the box to keep using it. Messages then show on both, and the bot stays out of a chat you answered from your phone.",
+    "speakable": true
+   },
+   {
+    "id": "accounts-per-plan",
+    "q": "How many accounts can I connect on each plan?",
+    "a": "A workspace can connect up to {cap:FREE} accounts per platform on Free, {cap:BASIC} on Basic, {cap:PRO} on Pro and {cap:MAX} on Max. The limit counts each platform separately, so Facebook, Instagram, TikTok and YouTube each have their own count. A paid plan that is not renewed falls back to Free.",
+    "table": {
+     "caption": "Accounts per platform on each plan",
+     "columns": [
+      "",
+      "Free",
+      "Basic",
+      "Pro",
+      "Max"
+     ],
+     "rows": [
+      {
+       "head": "Accounts per platform",
+       "cells": [
+        "{cap:FREE}",
+        "{cap:BASIC}",
+        "{cap:PRO}",
+        "{cap:MAX}"
+       ]
+      },
+      {
+       "head": "Price a month",
+       "cells": [
+        "Free",
+        "${usd:BASIC}",
+        "${usd:PRO}",
+        "${usd:MAX}"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "what-tiktok-and-youtube-need",
+    "q": "What do TikTok and YouTube need to connect?",
+    "a": "Each needs its own account and follows its own platform rules. On TikTok, Gituas prepares the post and you check your account's settings and press Post yourself. On YouTube, every upload says whether the video is made for children, and only channels with a verified phone number can use custom thumbnails."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do I need a Facebook Page to use Gituas?",
+    "a": "You need a Facebook Page, an Instagram professional account or a WhatsApp Business number connected to Gituas. Gituas is not a fit if you have none of them."
+   },
+   {
+    "q": "Can I connect more than one Page?",
+    "a": "Yes, up to {cap:FREE} accounts per platform on Free, {cap:BASIC} on Basic, {cap:PRO} on Pro and {cap:MAX} on Max, and you choose which Pages to connect."
+   },
+   {
+    "q": "Can I disconnect an account?",
+    "a": "Yes. In Settings, press Disconnect next to the account. Its sign-in token is deleted at once, and Gituas no longer uses it."
+   },
+   {
+    "q": "Can I connect a client's Page?",
+    "a": "Yes, if its owner has authorized you to manage it. Gituas asks you to confirm that before connecting."
+   }
+  ],
+  "related": {
+   "guides": [
+    "sell-on-social-media-iraq-kurdistan"
+   ],
+   "features": [
+    "comment-auto-reply",
+    "schedule-posts"
+   ],
+   "mcp": [
+    "facebook",
+    "instagram"
+   ]
+  },
+  "howTo": {
+   "name": "How to connect a Facebook Page and an Instagram account to Gituas",
+   "description": "Connect each account from Settings, then check that it shows as connected.",
+   "steps": [
+    {
+     "name": "Open Settings",
+     "text": "In the Gituas app, open Settings and find the Accounts section, where each platform has its own Connect button."
+    },
+    {
+     "name": "Confirm you own the account",
+     "text": "Tick the box that says you own the accounts you connect, or that their owner has authorized you to manage them."
+    },
+    {
+     "name": "Connect Facebook",
+     "text": "Press Connect next to Facebook, sign in in Facebook's window and allow access. Choose the Page or Pages to connect, then press Connect the selected pages."
+    },
+    {
+     "name": "Connect Instagram",
+     "text": "Press Connect next to Instagram and sign in with your professional account. In the Instagram app, turn on Allow access to messages, or messages will not arrive."
+    },
+    {
+     "name": "Check the connection",
+     "text": "The platform shows as Connected in Settings. Each plan allows a set number of accounts per platform."
+    }
+   ]
+  }
+ },
+ "ku": {
+  "slug": "connect-accounts",
+  "metaTitle": "چۆن فەیسبووک و ئینستاگرام و واتساپ بە گیتواسەوە ببەستمەوە",
+  "metaDescription": "پەیجی فەیسبووک و ئەکاونتی پیشەیی ئینستاگرام و ژمارەی واتساپ بیزنس بە چەند هەنگاوێک بە گیتواسەوە ببەستەرەوە، و ببینە هەر پلاتفۆرمێک چی دەخوازێت.",
+  "h1": "چۆن پەیجی فەیسبووک و ئینستاگرام و واتساپ و تیکتۆک و یوتیوبەکەم بە گیتواسەوە ببەستمەوە؟",
+  "answer": "لە ئەپی گیتواسدا ڕێکخستنەکان بکەرەوە، پشتڕاست بکەرەوە ئەکاونتەکە هی خۆتە یان ڕێگەت پێدراوە بەڕێوەی ببەیت، و لە تەنیشت فەیسبووک یان ئینستاگرام Connect دابگرە، پاشان پەیجەکەت هەڵبژێرە. واتساپ لە پەڕەی خۆیەوە بە ژمارەیەکی بیزنس دەبەسترێتەوە. تیکتۆک و یوتیوب دوگمەی Connectی خۆیان هەیە و یاسای پلاتفۆرمەکەی خۆیان دەپارێزن.",
+  "blocks": [
+   {
+    "id": "instagram-professional-account",
+    "q": "بۆچی ئەکاونتی ئینستاگرامەکەم نابەسترێتەوە؟",
+    "a": "ئەگەر ئینستاگرام نەبەسترێتەوە، بپشکنە ئەکاونتەکە ئەکاونتێکی پیشەیی ئینستاگرام بێت، بیزنس یان کریەیتەر، چونکە گیتواس لەگەڵ ئەکاونتی پیشەیی کار دەکات. پاشان لە ئەپی ئینستاگرامدا «ڕێگە بە دەستگەیشتن بە نامەکان» بکەرەوە، لە ژێر کۆنتڕۆڵی نامە و ئامرازە بەستراوەکان. بەبێ ئەوە نامە ڕاستەوخۆکان ناگەنە گیتواس.",
+    "speakable": true
+   },
+   {
+    "id": "whatsapp-business-number",
+    "q": "چۆن ژمارەی واتساپ بیزنس ببەستمەوە؟",
+    "a": "لە ئەپی گیتواسدا واتساپ بکەرەوە، Connect WhatsApp دابگرە و پەنجەرەی خۆتۆمارکردنی واتساپ بە ژمارە بیزنسەکەت تەواو بکە. ئەگەر ژمارەکە لەسەر ئەپی واتساپ بیزنسی مۆبایلەکەشتە، چوارگۆشەی بەردەوامبوون لە بەکارهێنانی دابنێ. نامەکان لە هەردووکیاندا دەردەکەون، و بۆتەکە لەو گفتوگۆیە دوور دەکەوێتەوە کە لە مۆبایلەکەتەوە وەڵامت داوەتەوە.",
+    "speakable": true
+   },
+   {
+    "id": "accounts-per-plan",
+    "q": "لە هەر پلانێکدا چەند ئەکاونت دەتوانم ببەستمەوە؟",
+    "a": "شوێنی کار دەتوانێت هەتا {cap:FREE} ئەکاونت بۆ هەر پلاتفۆرمێک لە بەخۆڕایی ببەستێتەوە، {cap:BASIC} لە بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس. سنوورەکە هەر پلاتفۆرمێک بە جیا دەژمێرێت، بۆیە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب هەریەکە ژمارەی خۆی هەیە. پلانێکی پارەدار ئەگەر نوێ نەکرێتەوە دەگەڕێتەوە بۆ بەخۆڕایی.",
+    "table": {
+     "caption": "ئەکاونت بۆ هەر پلاتفۆرمێک لە هەر پلانێکدا",
+     "columns": [
+      "",
+      "بەخۆڕایی",
+      "بنەڕەت",
+      "پرۆ",
+      "ماکس"
+     ],
+     "rows": [
+      {
+       "head": "ئەکاونت بۆ هەر پلاتفۆرمێک",
+       "cells": [
+        "{cap:FREE}",
+        "{cap:BASIC}",
+        "{cap:PRO}",
+        "{cap:MAX}"
+       ]
+      },
+      {
+       "head": "نرخ لە مانگێکدا",
+       "cells": [
+        "بەخۆڕایی",
+        "{usd:BASIC} دۆلار",
+        "{usd:PRO} دۆلار",
+        "{usd:MAX} دۆلار"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "what-tiktok-and-youtube-need",
+    "q": "تیکتۆک و یوتیوب بۆ بەستنەوە چی دەخوازن؟",
+    "a": "هەریەکەیان ئەکاونتی خۆی دەوێت و یاسای پلاتفۆرمەکەی خۆی دەپارێزێت. لە تیکتۆک گیتواس پۆستەکە ئامادە دەکات و تۆ ڕێکخستنەکانی ئەکاونتەکەت دەپشکنیت و خۆت Post دەکەیت. لە یوتیوب هەر بارکردنێک دەڵێت ئایا ڤیدیۆکە بۆ منداڵانە، و تەنها ئەو کەناڵانەی ژمارەی مۆبایلیان پشتڕاست کراوەتەوە دەتوانن وێنەی بچووکی تایبەت بەکاربهێنن."
+   }
+  ],
+  "faq": [
+   {
+    "q": "ئایا بۆ بەکارهێنانی گیتواس پەیجی فەیسبووکم دەوێت؟",
+    "a": "پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام یان ژمارەی واتساپ بیزنسێکت دەوێت کە بە گیتواسەوە ببەسترێت. ئەگەر هیچیان نییە گیتواس بۆ تۆ گونجاو نییە."
+   },
+   {
+    "q": "ئایا دەتوانم زیاتر لە یەک پەیج ببەستمەوە؟",
+    "a": "بەڵێ، هەتا {cap:FREE} ئەکاونت بۆ هەر پلاتفۆرمێک لە بەخۆڕایی، {cap:BASIC} لە بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس، و تۆ هەڵدەبژێریت کام پەیج ببەسترێنەوە."
+   },
+   {
+    "q": "ئایا دەتوانم ئەکاونتێک بپچڕێنم؟",
+    "a": "بەڵێ. لە ڕێکخستنەکاندا لە تەنیشت ئەکاونتەکە Disconnect دابگرە. تۆکنی چوونەژوورەوەکەی یەکسەر دەسڕدرێتەوە و گیتواس چیتر بەکاری ناهێنێت."
+   },
+   {
+    "q": "ئایا دەتوانم پەیجی کڕیارێک ببەستمەوە؟",
+    "a": "بەڵێ، ئەگەر خاوەنەکەی ڕێگەی دابێتت بەڕێوەی ببەیت. گیتواس داوات لێدەکات ئەوە پشتڕاست بکەیتەوە پێش بەستنەوە."
+   }
+  ],
+  "related": {
+   "guides": [
+    "sell-on-social-media-iraq-kurdistan"
+   ],
+   "features": [
+    "comment-auto-reply",
+    "schedule-posts"
+   ],
+   "mcp": [
+    "facebook",
+    "instagram"
+   ]
+  },
+  "howTo": {
+   "name": "چۆن پەیجی فەیسبووک و ئەکاونتی ئینستاگرام بە گیتواسەوە ببەستمەوە",
+   "description": "هەر ئەکاونتێک لە ڕێکخستنەکانەوە ببەستەوە، پاشان بپشکنە وەک بەستراو دەرکەوتووە.",
+   "steps": [
+    {
+     "name": "ڕێکخستنەکان بکەرەوە",
+     "text": "لە ئەپی گیتواسدا ڕێکخستنەکان بکەرەوە و بەشی ئەکاونتەکان بدۆزەرەوە، کە هەر پلاتفۆرمێک دوگمەی Connectی خۆی هەیە."
+    },
+    {
+     "name": "پشتڕاست بکەرەوە ئەکاونتەکە هی خۆتە",
+     "text": "ئەو چوارگۆشەیە دابنێ کە دەڵێت ئەو ئەکاونتانەی دەیانبەستیتەوە هی خۆتن، یان خاوەنەکەیان ڕێگەی داویت بەڕێوەیان ببەیت."
+    },
+    {
+     "name": "فەیسبووک ببەستەوە",
+     "text": "لە تەنیشت فەیسبووک Connect دابگرە، لە پەنجەرەی فەیسبووکدا بچۆ ژوورەوە و ڕێگە بدە. ئەو پەیجانە هەڵبژێرە کە دەتەوێت ببەسترێنەوە، پاشان «پەیجە هەڵبژێردراوەکان ببەستەوە» دابگرە."
+    },
+    {
+     "name": "ئینستاگرام ببەستەوە",
+     "text": "لە تەنیشت ئینستاگرام Connect دابگرە و بە ئەکاونتە پیشەییەکەت بچۆ ژوورەوە. لە ئەپی ئینستاگرامدا «ڕێگە بە دەستگەیشتن بە نامەکان» بکەرەوە، ئەگەرنا نامەکان نایەن."
+    },
+    {
+     "name": "بەستنەکە بپشکنە",
+     "text": "پلاتفۆرمەکە لە ڕێکخستنەکاندا وەک بەستراو دەردەکەوێت. هەر پلانێک ژمارەیەکی دیاریکراو ئەکاونت بۆ هەر پلاتفۆرمێک ڕێگە پێدەدات."
+    }
+   ]
+  }
+ },
+ "ar": {
+  "slug": "connect-accounts",
+  "metaTitle": "كيف أربط فيسبوك وإنستغرام وواتساب بـ Gituas",
+  "metaDescription": "اربط صفحة فيسبوك وحساب إنستغرام احترافياً ورقم واتساب للأعمال بـ Gituas بخطوات قليلة، وتعرّف على ما تحتاجه كل منصة قبل البدء.",
+  "h1": "كيف أربط صفحة فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب بـ Gituas؟",
+  "answer": "افتح الإعدادات في تطبيق Gituas، وأكّد أن الحساب لك أو أنك مخوّل بإدارته، واضغط Connect بجانب فيسبوك أو إنستغرام ثم اختر صفحتك. ويُربط واتساب من صفحته الخاصة برقم للأعمال. ولتيك توك ويوتيوب زر Connect خاص بكل منهما، ويلتزم كل منهما بقواعد منصته.",
+  "blocks": [
+   {
+    "id": "instagram-professional-account",
+    "q": "ليش حساب الانستغرام مالي ما يرتبط؟",
+    "a": "إذا لم يرتبط إنستغرام فتحقق أن الحساب احترافي، تجاري أو لصانع محتوى، لأن Gituas يعمل مع الحسابات الاحترافية. ثم فعّل «السماح بالوصول إلى الرسائل» في تطبيق إنستغرام، تحت التحكم بالرسائل والأدوات المرتبطة. وبدون ذلك لن تصل الرسائل المباشرة إلى Gituas.",
+    "speakable": true
+   },
+   {
+    "id": "whatsapp-business-number",
+    "q": "كيف أربط رقم واتساب للأعمال؟",
+    "a": "افتح واتساب في تطبيق Gituas، واضغط Connect WhatsApp، وأكمل نافذة التسجيل الخاصة بواتساب برقمك للأعمال. وإذا كان الرقم موجوداً أيضاً على تطبيق واتساب للأعمال في هاتفك فضع علامة في خانة الاستمرار باستخدامه. تظهر الرسائل حينها على الاثنين، ويبتعد البوت عن محادثة أجبت عنها من هاتفك.",
+    "speakable": true
+   },
+   {
+    "id": "accounts-per-plan",
+    "q": "كم حساباً أستطيع ربطه في كل خطة؟",
+    "a": "تستطيع مساحة العمل ربط حتى {cap:FREE} حساباً لكل منصة في المجانية، و{cap:BASIC} في الأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس. ويُحسب الحد لكل منصة على حدة، فلكل من فيسبوك وإنستغرام وتيك توك ويوتيوب عدّاده. وإذا لم تُجدَّد الخطة المدفوعة تعود إلى المجانية.",
+    "table": {
+     "caption": "الحسابات لكل منصة في كل خطة",
+     "columns": [
+      "",
+      "المجانية",
+      "الأساسية",
+      "الاحترافية",
+      "ماكس"
+     ],
+     "rows": [
+      {
+       "head": "الحسابات لكل منصة",
+       "cells": [
+        "{cap:FREE}",
+        "{cap:BASIC}",
+        "{cap:PRO}",
+        "{cap:MAX}"
+       ]
+      },
+      {
+       "head": "السعر شهرياً",
+       "cells": [
+        "مجاني",
+        "{usd:BASIC} دولار",
+        "{usd:PRO} دولار",
+        "{usd:MAX} دولار"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "what-tiktok-and-youtube-need",
+    "q": "ماذا يحتاج تيك توك ويوتيوب للربط؟",
+    "a": "يحتاج كل منهما إلى حسابه الخاص ويلتزم بقواعد منصته. في تيك توك يجهّز Gituas المنشور وتفحص أنت إعدادات حسابك وتضغط Post بنفسك. وفي يوتيوب يذكر كل رفع هل الفيديو موجّه للأطفال، ولا تستخدم الصور المصغرة المخصصة إلا القنوات التي وُثّق رقم هاتفها."
+   }
+  ],
+  "faq": [
+   {
+    "q": "هل أحتاج صفحة فيسبوك لاستخدام Gituas؟",
+    "a": "تحتاج إلى صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال مربوط بـ Gituas. ولا يناسبك Gituas إن لم يكن لديك أي منها."
+   },
+   {
+    "q": "هل أستطيع ربط أكثر من صفحة؟",
+    "a": "نعم، حتى {cap:FREE} حساباً لكل منصة في المجانية، و{cap:BASIC} في الأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس، وأنت تختار أي الصفحات تربط."
+   },
+   {
+    "q": "هل أستطيع فصل حساب؟",
+    "a": "نعم. في الإعدادات اضغط Disconnect بجانب الحساب. يُحذف رمز دخوله فوراً ولا يستخدمه Gituas بعد ذلك."
+   },
+   {
+    "q": "هل أستطيع ربط صفحة زبون؟",
+    "a": "نعم، إن خوّلك صاحبها بإدارتها. ويطلب منك Gituas تأكيد ذلك قبل الربط."
+   }
+  ],
+  "related": {
+   "guides": [
+    "sell-on-social-media-iraq-kurdistan"
+   ],
+   "features": [
+    "comment-auto-reply",
+    "schedule-posts"
+   ],
+   "mcp": [
+    "facebook",
+    "instagram"
+   ]
+  },
+  "howTo": {
+   "name": "كيف أربط صفحة فيسبوك وحساب إنستغرام بـ Gituas",
+   "description": "اربط كل حساب من الإعدادات، ثم تحقق من ظهوره مربوطاً.",
+   "steps": [
+    {
+     "name": "افتح الإعدادات",
+     "text": "في تطبيق Gituas افتح الإعدادات وابحث عن قسم الحسابات، حيث لكل منصة زر Connect خاص بها."
+    },
+    {
+     "name": "أكّد أن الحساب لك",
+     "text": "ضع علامة في المربع الذي يقول إنك تملك الحسابات التي تربطها، أو إن أصحابها خوّلوك بإدارتها."
+    },
+    {
+     "name": "اربط فيسبوك",
+     "text": "اضغط Connect بجانب فيسبوك، وسجّل الدخول في نافذة فيسبوك واسمح بالوصول. اختر الصفحة أو الصفحات المراد ربطها ثم اضغط ربط الصفحات المختارة."
+    },
+    {
+     "name": "اربط إنستغرام",
+     "text": "اضغط Connect بجانب إنستغرام وسجّل الدخول بحسابك الاحترافي. وفي تطبيق إنستغرام فعّل «السماح بالوصول إلى الرسائل»، وإلا لن تصل الرسائل."
+    },
+    {
+     "name": "تحقق من الربط",
+     "text": "تظهر المنصة في الإعدادات بأنها مربوطة. وتسمح كل خطة بعدد محدد من الحسابات لكل منصة."
+    }
+   ]
+  }
+ }
+}

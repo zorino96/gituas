@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 
+import { aeoFor, aeoUpdated, guideAllowsAeoHowTo, latestDate } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { CONTENT_UPDATED, featureFor, guidesFor, mcpHubFor, mcpUiFor } from "@/lib/site/content";
 import { FEATURE_GUIDE, FEATURE_PAGE, GUIDE_FEATURES } from "@/lib/site/feature-guides";
@@ -10,6 +11,7 @@ import { sitePath, type SiteLang } from "@/lib/site/langs";
 import { numberIn, usdIn, type PricingFacts } from "@/lib/site/pricing";
 import type { Guide, Landing, Qa } from "@/lib/site/types";
 import { ku as kuDigits } from "@/lib/site/digits";
+import { AeoSection, Definition, RelatedAnswers } from "./aeo-views";
 
 /** "14 October 2026" in the page's language, for an ISO date. */
 export const dateLabel = (lang: SiteLang, iso: string) =>
@@ -28,9 +30,9 @@ export function Faq({ title, items }: { title: string; items: Qa[] }) {
     <section className="site-section" aria-labelledby="faq">
       <h2 id="faq">{title}</h2>
       <div className="site-faq">
-        {items.map((f) => (
+        {items.map((f, i) => (
           <div key={f.q} className="site-qa">
-            <h3>{f.q}</h3>
+            <h3 id={`faq-${i + 1}`}>{f.q}</h3>
             <p>{f.a}</p>
           </div>
         ))}
@@ -64,12 +66,14 @@ export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: Pri
 
 export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing: Landing; facts: PricingFacts }) {
   const c = CHROME[lang];
+  const aeo = aeoFor(lang, "home");
   return (
     <>
       <section className="site-hero">
         <div className="site-wrap">
           <h1>{landing.h1}</h1>
           <p className="site-lead">{landing.lead}</p>
+          {aeo.definition ? <Definition def={aeo.definition} /> : <p className="site-definition" id="definition">{landing.definition}</p>}
           <div className="site-cta">
             <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
               {c.cta.start}
@@ -80,6 +84,12 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
           </div>
         </div>
       </section>
+
+      {aeo.blocks.length > 0 && (
+        <div className="site-section site-wrap">
+          <AeoSection lang={lang} aeo={aeo} definition={false} howTo={false} />
+        </div>
+      )}
 
       <section className="site-section site-wrap" aria-labelledby="how">
         <h2 id="how">{c.sections.how}</h2>
@@ -94,6 +104,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
             </li>
           ))}
         </ol>
+        <RelatedAnswers lang={lang} pageKey="home" plain />
       </section>
 
       <section className="site-section site-wrap" id="features" aria-labelledby="features-h">
@@ -215,7 +226,8 @@ export function GuidesIndexView({ lang }: { lang: SiteLang }) {
 export function GuideView({ lang, guide }: { lang: SiteLang; guide: Guide }) {
   const c = CHROME[lang];
   const related = guidesFor(lang).filter((g) => guide.related.includes(g.slug));
-  const updated = guide.updated ?? CONTENT_UPDATED;
+  const aeo = aeoFor(lang, `guides/${guide.slug}`);
+  const updated = latestDate(guide.updated ?? CONTENT_UPDATED, aeoUpdated(`guides/${guide.slug}`));
   const date = dateLabel(lang, updated);
   return (
     <article className="site-section site-wrap site-article">
@@ -227,6 +239,7 @@ export function GuideView({ lang, guide }: { lang: SiteLang; guide: Guide }) {
         {c.guides.updated}: <time dateTime={updated}>{date}</time>
       </p>
       <p className="site-answer">{guide.answer}</p>
+      <AeoSection lang={lang} aeo={aeo} howTo={guideAllowsAeoHowTo(guide.slug, !!guide.steps?.length)} />
 
       <aside className="site-keyfacts" aria-label={c.guides.keyFacts}>
         <h2>{c.guides.keyFacts}</h2>
@@ -324,12 +337,13 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
       <section className="site-section site-wrap">
         <h1>{c.title}</h1>
         <p className="site-lead">{c.intro(facts)}</p>
+        <AeoSection lang={lang} aeo={aeoFor(lang, "pricing")} />
         <h2 className="site-visually-hidden">{CHROME[lang].sections.plans}</h2>
         <PlanCards lang={lang} facts={facts} />
         <p className="site-note">{c.checked(checkedDate(lang))}</p>
-        <h2>{c.compare}</h2>
+        <h2 id="compare-plans">{c.compare}</h2>
         <div className="site-table-wrap">
-          <table className="site-table">
+          <table className="site-table" aria-labelledby="compare-plans">
             <thead>
               <tr>
                 <th scope="col" />

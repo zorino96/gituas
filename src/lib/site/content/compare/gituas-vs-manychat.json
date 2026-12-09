@@ -1,0 +1,299 @@
+{
+  "slug": "gituas-vs-manychat",
+  "published": "2026-12-09",
+  "updated": "2026-12-09",
+  "en": {
+    "slug": "gituas-vs-manychat",
+    "metaTitle": "Gituas vs ManyChat: a neutral comparison, December 2026",
+    "metaDescription": "A neutral comparison of Gituas and ManyChat from December 2026: what each does, the channels, how replies are set up, and where to see ManyChat's prices.",
+    "h1": "Gituas vs ManyChat: what each one does and how they differ",
+    "answer": "ManyChat is a messaging-automation platform where you build your own conversation automations for channels such as Instagram, Messenger and WhatsApp; its plans and prices are on manychat.com/pricing. Gituas is an AI assistant for shops in Kurdistan and Iraq that replies in the buyer's language and script, with prices from your product data.",
+    "columns": { "aspect": "What differs", "bot": "ManyChat", "gituas": "Gituas" },
+    "rows": [
+      {
+        "aspect": "What it is",
+        "bot": "A platform for automating conversations on messaging channels, where you build the automations in a visual builder, as manychat.com describes it.",
+        "gituas": "An AI assistant for shops and creators in Kurdistan and Iraq: it answers comments and messages, collects orders, and makes posts, pictures and video ads."
+      },
+      {
+        "aspect": "Channels",
+        "bot": "Instagram, Facebook Messenger and WhatsApp are among the channels it lists. The current list is on manychat.com.",
+        "gituas": "Facebook, Instagram, WhatsApp, TikTok and YouTube. On WhatsApp it replies only inside the 24-hour window."
+      },
+      {
+        "aspect": "How a reply is decided",
+        "bot": "You set the trigger and the steps of each automation, for example a word in a comment.",
+        "gituas": "It reads the whole comment or message and answers in the language and script the buyer used, with the price from the product linked to the post."
+      },
+      {
+        "aspect": "Kurdish and Arabic",
+        "bot": "Not assessed on this page. The languages it supports are listed on manychat.com.",
+        "gituas": "Replies in Sorani or Badini Kurdish, Arabic, or Kurdish in Latin letters. The interface is in Sorani, Arabic and English."
+      },
+      {
+        "aspect": "Prices",
+        "bot": "Listed on manychat.com/pricing. This page quotes no ManyChat price.",
+        "gituas": "Free with no time limit, Basic ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, in US dollars. Each paid plan includes a monthly AI credit."
+      },
+      {
+        "aspect": "Payment",
+        "bot": "Billing and payment methods are on manychat.com/pricing.",
+        "gituas": "Through Wayl, with FIB, ZainCash, QiCard, FastPay or card. Each paid plan lasts 30 days."
+      }
+    ],
+    "details": [
+      {
+        "h2": "What does ManyChat do?",
+        "paragraphs": [
+          "ManyChat is a platform for automating conversations on messaging channels such as Instagram, Facebook Messenger and WhatsApp. You build the automations yourself: what starts one, what is sent, and what happens next.",
+          "ManyChat's own site, manychat.com, lists its channels, features, languages and plans. It is the source to trust for anything about ManyChat, and this page says nothing about ManyChat that a visitor cannot check there."
+        ]
+      },
+      {
+        "h2": "What does Gituas do?",
+        "paragraphs": [
+          "Gituas is an AI assistant for shops and creators on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in the language and script the buyer used, takes the price from the product linked to the post, and checks every number in a reply before it is sent. Complaints, haggling, abuse and unclear messages go to a needs-you list instead of getting a guess.",
+          "It also asks for orders step by step in the chat (name, phone, city, address and product or size), makes video ads and pictures on paid plans, schedules posts to Facebook and Instagram, and has an MCP server, so an AI app such as Claude or ChatGPT can work on your connected accounts once you grant permissions."
+        ]
+      },
+      {
+        "h2": "How was this comparison made?",
+        "paragraphs": [
+          "The facts about Gituas come from its own plans, limits and pages. The facts about ManyChat are limited to what manychat.com publishes. This page quotes no ManyChat price or limit. Open manychat.com/pricing to see the current ones.",
+          "The table lists differences, not scores. Neither product is rated better, and a difference is not a fault: the two are built for different jobs."
+        ]
+      },
+      {
+        "h2": "How should a shop choose between them?",
+        "paragraphs": [
+          "Start with the job. If you want to design every step of a conversation yourself, or you need a channel that only ManyChat lists, read manychat.com. If your buyers write in Kurdish or Arabic and you want replies that use your own product data, try Gituas on the Free plan. It has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first."
+        ]
+      }
+    ],
+    "whenBot": [
+      "You want to design every step of a conversation yourself in a visual builder.",
+      "You need a channel or a feature that manychat.com lists and Gituas does not offer.",
+      "You already run your conversations in a visual builder and want to keep that setup."
+    ],
+    "whenTitle": "When ManyChat may fit better",
+    "faq": [
+      {
+        "q": "Is Gituas an alternative to ManyChat?",
+        "a": "For replying to comments and messages on Facebook and Instagram, partly. Both automate replies: ManyChat centres on automations you build in its visual builder, and Gituas writes replies from your product data in the buyer's language. Neither replaces the other in every case."
+      },
+      {
+        "q": "How much does ManyChat cost?",
+        "a": "Its current plans and prices are on manychat.com/pricing, and this page quotes none of them. Gituas has a Free plan, Basic at ${usd:BASIC} a month, Pro at ${usd:PRO} and Max at ${usd:MAX}, in US dollars."
+      },
+      {
+        "q": "Which one replies in Kurdish and Arabic?",
+        "a": "Gituas replies in Sorani Kurdish, Badini Kurdish, Arabic or Kurdish in Latin letters, in the script the buyer used. This page does not assess ManyChat's languages, so check manychat.com."
+      },
+      {
+        "q": "Can I use ManyChat and Gituas on the same Page?",
+        "a": "They are separate products. If both are connected to the same Page or account, both may answer the same comment or message, so give each Page to one tool."
+      },
+      {
+        "q": "Is Gituas connected to ManyChat?",
+        "a": "No. Gituas is an independent product and is not connected to ManyChat, Meta, TikTok or Google."
+      }
+    ],
+    "guide": "ai-replies-without-inventing-prices"
+  },
+  "ku": {
+    "slug": "gituas-vs-manychat",
+    "metaTitle": "گیتواس و ManyChat: بەراوردێکی بێلایەن، کانوونی یەکەمی ٢٠٢٦",
+    "metaDescription": "بەراوردێکی بێلایەن لە کانوونی یەکەمی ٢٠٢٦: گیتواس و ManyChat چی دەکەن، کەناڵەکان، چۆنیەتی دانانی وەڵامەکان، و کوێ نرخی ManyChat ببینیت.",
+    "h1": "گیتواس بەرامبەر ManyChat: هەریەکەیان چی دەکات و چۆن جیاوازن",
+    "answer": "ManyChat پلاتفۆرمێکی ئۆتۆماتکردنی نامەکانە و خۆت تێیدا ئۆتۆماتی گفتوگۆ بۆ کەناڵەکانی وەک ئینستاگرام، ماسنجەر و واتساپ دروست دەکەیت؛ پلان و نرخەکانی لە manychat.com/pricing دان. گیتواس یاریدەدەری AI یە بۆ دوکانەکانی کوردستان و عێراق، بە زمان و نووسینی کڕیار وەڵام دەداتەوە و نرخ لە زانیاری بەرهەمەکانتەوە وەردەگرێت.",
+    "columns": { "aspect": "چی جیاوازە", "bot": "ManyChat", "gituas": "گیتواس" },
+    "rows": [
+      {
+        "aspect": "ئەوە چییە",
+        "bot": "پلاتفۆرمێکە بۆ ئۆتۆماتکردنی گفتوگۆ لە کەناڵەکانی نامە، کە ئۆتۆماتەکان بە بیلدەرێکی بینراو دروست دەکەیت، وەک manychat.com باسی دەکات.",
+        "gituas": "یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە کوردستان و عێراق: وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە، و پۆست و وێنە و ڤیدیۆی ڕیکلام دروست دەکات."
+      },
+      {
+        "aspect": "کەناڵەکان",
+        "bot": "ئینستاگرام، ماسنجەری فەیسبووک و واتساپ لەو کەناڵانەن کە لیستی کردوون. لیستی ئێستا لە manychat.com ببینە.",
+        "gituas": "فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب. لە واتساپ تەنها لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە."
+      },
+      {
+        "aspect": "چۆن بڕیاری وەڵام دەدرێت",
+        "bot": "تۆ دەستپێکەر و هەنگاوەکانی هەر ئۆتۆماتێک دیاری دەکەیت، بۆ نموونە وشەیەک لە کۆمێنتێکدا.",
+        "gituas": "هەموو کۆمێنت یان نامەکە دەخوێنێتەوە و بە زمان و نووسینی کڕیار وەڵام دەداتەوە، و نرخ لەو بەرهەمەوە وەردەگرێت کە بە پۆستەکەوە بەستراوە."
+      },
+      {
+        "aspect": "کوردی و عەرەبی",
+        "bot": "لەم لاپەڕەیەدا هەڵناسەنگێنرێت. ئەو زمانانەی پشتگیری دەکات لە manychat.com لیست کراون.",
+        "gituas": "بە کوردیی سۆرانی یان بادینی، بە عەرەبی، یان بە کوردی بە پیتی لاتینی وەڵام دەداتەوە. ڕووکارەکەی بە سۆرانی، عەرەبی و ئینگلیزییە."
+      },
+      {
+        "aspect": "نرخەکان",
+        "bot": "لە manychat.com/pricing لیست کراون. ئەم لاپەڕەیە هیچ نرخێکی ManyChat نانووسێت.",
+        "gituas": "بەخۆڕایی بێ سنووری کات، بنەڕەت {usd:BASIC} دۆلار لە مانگێکدا، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، بە دۆلاری ئەمریکی. هەر پلانێکی پارەدار باڵانسی مانگانەی AI ی تێدایە."
+      },
+      {
+        "aspect": "پارەدان",
+        "bot": "شێوازەکانی پارەدان و فاتورە لە manychat.com/pricing دان.",
+        "gituas": "لە ڕێگەی Wayl ەوە، بە FIB، ZainCash، QiCard، FastPay یان کارت. هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت."
+      }
+    ],
+    "details": [
+      {
+        "h2": "ManyChat چی دەکات؟",
+        "paragraphs": [
+          "ManyChat پلاتفۆرمێکە بۆ ئۆتۆماتکردنی گفتوگۆ لە کەناڵەکانی نامە وەک ئینستاگرام، ماسنجەری فەیسبووک و واتساپ. ئۆتۆماتەکان خۆت دروستیان دەکەیت: چی دەستپێی دەکات، چی دەنێردرێت، و دواتر چی ڕوودەدات.",
+          "ماڵپەڕی خۆی، manychat.com، کەناڵەکان، تایبەتمەندییەکان، زمانەکان و پلانەکانی لیست کردووە. ئەوە سەرچاوەیە کە دەبێت متمانەی پێ بکەیت بۆ هەر شتێک دەربارەی ManyChat، و ئەم لاپەڕەیە هیچ شتێک دەربارەی ManyChat نانووسێت کە بینەر نەتوانێت لەوێ بیپشکنێت."
+        ]
+      },
+      {
+        "h2": "گیتواس چی دەکات؟",
+        "paragraphs": [
+          "گیتواس یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە فەیسبووک و ئینستاگرام لە کوردستان و عێراق. بە زمان و نووسینی کڕیار وەڵامی کۆمێنت و نامە دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەکی وەڵامەکە پێش ناردن دەپشکنێت. سکاڵا، گفتوگۆی نرخ، جنێو و نامەی نادیار دەچنە لیستی پێویستی بە تۆ، نەک گریمانە.",
+          "هەروەها لەناو چاتەکەدا هەنگاو بە هەنگاو داواکاری دەپرسێت (ناو، تەلەفۆن، شار، ناونیشان و بەرهەم یان قەبارە)، لە پلانە پارەدارەکاندا ڤیدیۆی ڕیکلام و وێنە دروست دەکات، پۆست بۆ فەیسبووک و ئینستاگرام کاتبەند دەکات، و سێرڤەری MCP ی هەیە، بۆ ئەوەی ئەپی AI وەک Claude یان ChatGPT لەسەر ئەکاونتە بەستراوەکانت کار بکات دوای ئەوەی مۆڵەتەکان دەدەیت."
+        ]
+      },
+      {
+        "h2": "ئەم بەراوردە چۆن کرا؟",
+        "paragraphs": [
+          "ڕاستییەکانی گیتواس لە پلان و سنوور و لاپەڕەکانی خۆی وەرگیراون. ڕاستییەکانی ManyChat سنووردارن بەو شتانەی manychat.com بڵاوی دەکاتەوە. ئەم لاپەڕەیە هیچ نرخ و سنوورێکی ManyChat نانووسێت. manychat.com/pricing بکەرەوە بۆ بینینی نرخە ئێستاکان.",
+          "خشتەکە جیاوازییەکان دەنووسێت، نەک نمرە. هیچ یەکێک لە دووکیان بە باشتر هەڵنەسەنگێنراوە، و جیاوازی کەموکوڕی نییە: ئەو دووانە بۆ کاری جیاواز دروست کراون."
+        ]
+      },
+      {
+        "h2": "دوکانێک چۆن لە نێوانیاندا هەڵبژێرێت؟",
+        "paragraphs": [
+          "لە کارەکەوە دەست پێ بکە. ئەگەر دەتەوێت هەموو هەنگاوێکی گفتوگۆ خۆت دیزاین بکەیت، یان کەناڵێکت پێویستە کە تەنها ManyChat لیستی کردووە، manychat.com بخوێنەوە. ئەگەر کڕیارەکانت بە کوردی یان عەرەبی دەنووسن و وەڵامت دەوێت کە زانیاری بەرهەمەکانی خۆت بەکاربهێنێت، گیتواس لەسەر پلانی بەخۆڕایی تاقی بکەرەوە. سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی لەخۆ دەگرێت بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI، هەرکامیان زووتر تەواو بوو."
+        ]
+      }
+    ],
+    "whenBot": [
+      "دەتەوێت هەموو هەنگاوێکی گفتوگۆ خۆت بە بیلدەرێکی بینراو دیزاین بکەیت.",
+      "کەناڵێک یان تایبەتمەندییەکت پێویستە کە manychat.com لیستی کردووە و گیتواس نایدات.",
+      "ئێستا گفتوگۆکانت لە بیلدەرێکی بینراودا بەڕێوە دەبەیت و دەتەوێت هەر وا بمێنێتەوە."
+    ],
+    "whenTitle": "کەی ManyChat ڕەنگە گونجاوتر بێت",
+    "faq": [
+      {
+        "q": "ئایا گیتواس دەتوانێت جێگەی ManyChat بگرێتەوە؟",
+        "a": "بۆ وەڵامدانەوەی کۆمێنت و نامەی فەیسبووک و ئینستاگرام، بەشێک. هەردووکیان وەڵامەکان ئۆتۆمات دەکەن: ManyChat پشت بەو ئۆتۆماتانە دەبەستێت کە خۆت لە بیلدەرە بینراوەکەیدا دروستیان دەکەیت، و گیتواس لە زانیاری بەرهەمەکانتەوە بە زمانی کڕیار وەڵام دەنووسێت. هیچیان لە هەموو حاڵەتێکدا جێگەی ئەوی تر ناگرێتەوە."
+      },
+      {
+        "q": "ManyChat بە چەند دەبێت؟",
+        "a": "پلان و نرخە ئێستاکانی لە manychat.com/pricing دان، و ئەم لاپەڕەیە هیچیان نانووسێت. گیتواس پلانی بەخۆڕایی هەیە، بنەڕەت بە {usd:BASIC} دۆلار لە مانگێکدا، پرۆ بە {usd:PRO} دۆلار و ماکس بە {usd:MAX} دۆلار، بە دۆلاری ئەمریکی."
+      },
+      {
+        "q": "کامیان بە کوردی و عەرەبی وەڵام دەداتەوە؟",
+        "a": "گیتواس بە کوردیی سۆرانی، بادینی، عەرەبی یان کوردی بە پیتی لاتینی وەڵام دەداتەوە، بەو نووسینەی کڕیار بەکاری هێناوە. ئەم لاپەڕەیە زمانەکانی ManyChat هەڵناسەنگێنێت، بۆیە manychat.com ببینە."
+      },
+      {
+        "q": "دەتوانم ManyChat و گیتواس لەسەر یەک پەیج بەکاربهێنم؟",
+        "a": "دوو بەرهەمی جیاوازن. ئەگەر هەردووکیان بە یەک پەیج یان ئەکاونتەوە ببەسترێن، ڕەنگە هەردووکیان وەڵامی یەک کۆمێنت یان نامە بدەنەوە، بۆیە هەر پەیجێک بدە بە یەک ئامراز."
+      },
+      {
+        "q": "ئایا گیتواس پەیوەندی لەگەڵ ManyChat هەیە؟",
+        "a": "نەخێر. گیتواس بەرهەمێکی سەربەخۆیە و پەیوەست نییە بە ManyChat، Meta، TikTok یان Google."
+      }
+    ],
+    "guide": "ai-replies-without-inventing-prices"
+  },
+  "ar": {
+    "slug": "gituas-vs-manychat",
+    "metaTitle": "Gituas مقابل ManyChat: مقارنة محايدة، كانون الأول ٢٠٢٦",
+    "metaDescription": "مقارنة محايدة في كانون الأول ٢٠٢٦ بين Gituas وManyChat: ماذا يفعل كل منهما، والقنوات، وكيف تُضبط الردود، وأين تجد أسعار ManyChat الحالية.",
+    "h1": "Gituas مقابل ManyChat: ماذا يفعل كل منهما وبماذا يختلفان",
+    "answer": "ManyChat منصة لأتمتة المحادثات تبني فيها بنفسك أتمتة لقنوات مثل إنستغرام وماسنجر وواتساب، وخططه وأسعاره على manychat.com/pricing. أما Gituas فمساعد ذكاء اصطناعي للمتاجر في كردستان والعراق يرد بلغة المشتري وكتابته ويأخذ السعر من بيانات منتجاتك.",
+    "columns": { "aspect": "ما الفرق", "bot": "ManyChat", "gituas": "Gituas" },
+    "rows": [
+      {
+        "aspect": "ما هو",
+        "bot": "منصة لأتمتة المحادثات على قنوات المراسلة، تبني فيها الأتمتة بمحرر مرئي كما يصفها موقع manychat.com.",
+        "gituas": "مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى في كردستان والعراق: يرد على التعليقات والرسائل، ويجمع الطلبات، ويصنع المنشورات والصور والإعلانات المصورة."
+      },
+      {
+        "aspect": "القنوات",
+        "bot": "إنستغرام وماسنجر فيسبوك وواتساب من القنوات التي يذكرها. القائمة الحالية على manychat.com.",
+        "gituas": "فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب. وعلى واتساب يرد فقط ضمن نافذة الـ٢٤ ساعة."
+      },
+      {
+        "aspect": "كيف يتحدد الرد",
+        "bot": "أنت تحدد المحفز وخطوات كل أتمتة، مثل كلمة داخل تعليق.",
+        "gituas": "يقرأ التعليق أو الرسالة كاملة ويرد بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور."
+      },
+      {
+        "aspect": "الكردية والعربية",
+        "bot": "لا تقيّمه هذه الصفحة. اللغات التي يدعمها مذكورة على manychat.com.",
+        "gituas": "يرد بالكردية السورانية أو البادينية، أو بالعربية، أو بالكردية بالحروف اللاتينية. والواجهة بالسورانية والعربية والإنجليزية."
+      },
+      {
+        "aspect": "الأسعار",
+        "bot": "مذكورة على manychat.com/pricing. لا تنقل هذه الصفحة أي سعر من ManyChat.",
+        "gituas": "مجانية بلا مدة محددة، والأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO} دولار، وماكس {usd:MAX} دولار، بالدولار الأمريكي. وتتضمن كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي."
+      },
+      {
+        "aspect": "الدفع",
+        "bot": "طرق الدفع والفوترة على manychat.com/pricing.",
+        "gituas": "عبر Wayl بواسطة FIB وZainCash وQiCard وFastPay أو البطاقة. وكل خطة مدفوعة مدتها ٣٠ يوماً."
+      }
+    ],
+    "details": [
+      {
+        "h2": "ماذا يفعل ManyChat؟",
+        "paragraphs": [
+          "ManyChat منصة لأتمتة المحادثات على قنوات المراسلة مثل إنستغرام وماسنجر فيسبوك وواتساب. أنت تبني الأتمتة بنفسك: ما الذي يبدؤها، وما الذي يُرسل، وماذا يحدث بعد ذلك.",
+          "موقعه الرسمي manychat.com يذكر قنواته وميزاته ولغاته وخططه. وهو المصدر الذي يُعتمد عليه في كل ما يخص ManyChat، ولا تذكر هذه الصفحة عنه شيئاً لا يستطيع الزائر التحقق منه هناك."
+        ]
+      },
+      {
+        "h2": "ماذا يفعل Gituas؟",
+        "paragraphs": [
+          "Gituas مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويفحص كل رقم في الرد قبل إرساله. أما الشكاوى والمساومة والإساءة والرسائل غير الواضحة فتذهب إلى قائمة تحتاجك بدل التخمين.",
+          "كما يسأل عن الطلب خطوة بخطوة داخل المحادثة (الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس)، ويصنع إعلانات مصورة وصوراً في الخطط المدفوعة، ويجدول المنشورات على فيسبوك وإنستغرام، ولديه خادم MCP ليعمل تطبيق ذكاء اصطناعي مثل Claude أو ChatGPT على حساباتك المربوطة بعد أن تمنحه الصلاحيات."
+        ]
+      },
+      {
+        "h2": "كيف أُجريت هذه المقارنة؟",
+        "paragraphs": [
+          "حقائق Gituas مأخوذة من خططه وحدوده وصفحاته. وحقائق ManyChat محصورة بما ينشره موقع manychat.com. ولا تذكر هذه الصفحة أي سعر أو حد من ManyChat. افتح manychat.com/pricing لترى الأسعار الحالية.",
+          "الجدول يعرض فروقاً لا درجات. لم يُقيَّم أي من المنتجين بأنه أفضل، والفرق ليس عيباً: فكل منهما مبني لعمل مختلف."
+        ]
+      },
+      {
+        "h2": "كيف يختار المتجر بينهما؟",
+        "paragraphs": [
+          "ابدأ من العمل المطلوب. إذا أردت تصميم كل خطوة في المحادثة بنفسك، أو احتجت قناة يذكرها ManyChat وحده، فاقرأ manychat.com. وإذا كان زبائنك يكتبون بالكردية أو العربية وتريد ردوداً تستخدم بيانات منتجاتك أنت، فجرّب Gituas على الخطة المجانية. وهي بلا مدة محددة وتتضمن تجربة مجانية لأول {trialOrders} طلب أو {trialReplies} رد بالذكاء الاصطناعي، أيهما أسبق."
+        ]
+      }
+    ],
+    "whenBot": [
+      "تريد تصميم كل خطوة في المحادثة بنفسك بمحرر مرئي.",
+      "تحتاج قناة أو ميزة يذكرها موقع manychat.com ولا يوفرها Gituas.",
+      "تدير محادثاتك اليوم في أداة بناء مرئية وتريد أن تبقى عليها."
+    ],
+    "whenTitle": "متى قد يناسبك ManyChat أكثر",
+    "faq": [
+      {
+        "q": "هل Gituas بديل عن ManyChat؟",
+        "a": "في الرد على تعليقات ورسائل فيسبوك وإنستغرام، جزئياً. كلاهما يؤتمت الردود: يعتمد ManyChat على أتمتة تبنيها بنفسك في أداة البناء المرئية لديه، وGituas يكتب الردود من بيانات منتجاتك بلغة المشتري. ولا يحل أحدهما محل الآخر في كل الحالات."
+      },
+      {
+        "q": "اشكد سعر ManyChat؟",
+        "a": "خططه وأسعاره الحالية على manychat.com/pricing، ولا تنقل هذه الصفحة أياً منها. أما Gituas ففيه خطة مجانية، والأساسية بسعر {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO} دولار، وماكس {usd:MAX} دولار، بالدولار الأمريكي."
+      },
+      {
+        "q": "أيهما يرد بالكردي والعربي؟",
+        "a": "Gituas يرد بالكردية السورانية أو البادينية أو العربية أو الكردية بالحروف اللاتينية، وبالكتابة التي استخدمها المشتري. ولا تقيّم هذه الصفحة لغات ManyChat، فراجع manychat.com."
+      },
+      {
+        "q": "هل أقدر أستخدم ManyChat وGituas على الصفحة نفسها؟",
+        "a": "هما منتجان منفصلان. إذا ربطتهما بالصفحة أو الحساب نفسه فقد يرد كلاهما على التعليق أو الرسالة نفسها، لذلك اجعل كل صفحة لأداة واحدة."
+      },
+      {
+        "q": "هل Gituas مرتبط بـ ManyChat؟",
+        "a": "لا. Gituas منتج مستقل وغير مرتبط بـ ManyChat ولا بـ Meta ولا TikTok ولا Google."
+      }
+    ],
+    "guide": "ai-replies-without-inventing-prices"
+  }
+}

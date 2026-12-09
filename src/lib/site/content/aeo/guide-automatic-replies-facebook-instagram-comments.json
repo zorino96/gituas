@@ -1,0 +1,58 @@
+{
+ "page": "guides/automatic-replies-facebook-instagram-comments",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "what-to-automate-first",
+    "q": "What should I automate first on Facebook and Instagram comments?",
+    "a": "Automate the questions that have one fixed answer: the price, the sizes and details you entered, where and how to order, and the delivery details you wrote down. If two buyers asking the same question should get the same answer, automate it. Complaints, haggling and abuse stay with you, and Gituas hands them over.",
+    "list": {
+     "ordered": false,
+     "items": [
+      "Price, taken from the product's own prices.",
+      "Sizes and other product details you have entered.",
+      "Where and how to order, including the WhatsApp order link.",
+      "Delivery details that you wrote into your instructions."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "what-to-automate-first",
+    "q": "سەرەتا چی لە کۆمێنتەکانی فەیسبووک و ئینستاگرام بە خۆکاری بکەم؟",
+    "a": "ئەو پرسیارانە خۆکار بکە کە یەک وەڵامی جێگیریان هەیە: نرخ، قیاس و وردەکارییەکانی بەرهەم کە نووسیووتن، شوێن و شێوازی داواکردن، و وردەکارییەکانی گەیاندن کە نووسیووتن. ئەگەر دوو کڕیار هەمان پرسیار بکەن و دەبێت هەمان وەڵام وەربگرن، خۆکاری بکە. گلەیی و نرخ شکاندن و جنێو لای تۆ دەمێننەوە و گیتواس دەیاندات بە تۆ.",
+    "list": {
+     "ordered": false,
+     "items": [
+      "نرخ، لە نرخەکانی خودی بەرهەمەکەوە وەردەگیرێت.",
+      "قیاس و وردەکارییەکانی تری بەرهەم کە نووسیووتن.",
+      "شوێن و شێوازی داواکردن، لەگەڵ لینکی داواکاریی واتساپ.",
+      "وردەکارییەکانی گەیاندن کە لە ڕێنماییەکانتدا نووسیووتن."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "what-to-automate-first",
+    "q": "ما الذي أؤتمته أولاً في تعليقات فيسبوك وإنستغرام؟",
+    "a": "أتمت الأسئلة التي لها جواب ثابت واحد: السعر، والمقاسات وتفاصيل المنتج التي أدخلتها، ومكان الطلب وطريقته، وتفاصيل التوصيل التي كتبتها. فإذا كان مشتريان يسألان السؤال نفسه ويجب أن يتلقيا الجواب نفسه فأتمته. أما الشكاوى والمساومة والإساءة فتبقى عندك، ويسلّمها لك Gituas.",
+    "list": {
+     "ordered": false,
+     "items": [
+      "السعر، من أسعار المنتج نفسه.",
+      "المقاسات وتفاصيل المنتج الأخرى التي أدخلتها.",
+      "مكان الطلب وطريقته، بما في ذلك رابط الطلب عبر واتساب.",
+      "تفاصيل التوصيل التي كتبتها في تعليماتك."
+     ]
+    }
+   }
+  ]
+ }
+}

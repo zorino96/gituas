@@ -1,0 +1,46 @@
+{
+ "page": "compare/ai-replies-vs-keyword-bots",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "which-should-a-shop-use",
+    "q": "Should a shop use AI replies or a keyword auto-reply bot?",
+    "a": "A keyword bot is enough when you sell one fixed product at a fixed price, buyers always use the same word in one script, and you want no AI-written text. AI replies fit better when buyers ask the same thing in many ways, in Kurdish, Arabic or Latin letters, and prices are checked against your product data.",
+    "speakable": true,
+    "link": {
+     "path": "/features/comment-auto-reply",
+     "label": "Automatic replies to comments"
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "which-should-a-shop-use",
+    "q": "دوکانێک وەڵامی AI بەکاربهێنێت یان بۆتی وەڵامی خۆکاری وشەی کلیلی؟",
+    "a": "بۆتی وشەی کلیلی بەسە کاتێک یەک بەرهەمی جێگیر بە نرخێکی نەگۆڕ دەفرۆشیت، کڕیاران هەمیشە هەمان وشە بە یەک نووسین بەکاردەهێنن، و نایانەوێت هیچ دەقێکی بە AI نووسراو. وەڵامی AI باشترە کاتێک کڕیاران هەمان شت بە چەند شێوازێک دەپرسن، بە کوردی، عەرەبی یان پیتی لاتینی، و نرخەکان لە زانیاری بەرهەمەکانتەوە دێن و پێش ناردن دەپشکنرێن.",
+    "speakable": true,
+    "link": {
+     "path": "/features/comment-auto-reply",
+     "label": "وەڵامی خۆکار بۆ کۆمێنتەکان"
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "which-should-a-shop-use",
+    "q": "هل أستخدم ردود الذكاء الاصطناعي أم بوت ردود بالكلمات المفتاحية؟",
+    "a": "يكفي بوت الكلمات المفتاحية حين تبيع منتجاً واحداً ثابتاً بسعر لا يتغير، ويستخدم المشترون الكلمة نفسها دائماً بكتابة واحدة، ولا تريد أي نص مكتوب بالذكاء الاصطناعي. وتناسب ردود الذكاء الاصطناعي أكثر حين يسأل المشترون السؤال نفسه بطرق كثيرة، بالكردية أو العربية أو الحروف اللاتينية، وتأتي الأسعار من بيانات منتجاتك وتُفحص قبل الإرسال.",
+    "speakable": true,
+    "link": {
+     "path": "/features/comment-auto-reply",
+     "label": "الردود التلقائية على التعليقات"
+    }
+   }
+  ]
+ }
+}

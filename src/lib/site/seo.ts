@@ -8,6 +8,7 @@ import nodePath from "node:path";
 
 import type { Metadata } from "next";
 
+import type { AeoDefinition, AeoPageCopy } from "./aeo-types";
 import { CHROME } from "./chrome";
 import { CONTENT_PUBLISHED, CONTENT_UPDATED } from "./content";
 import { DOC_LANG, HREFLANG, OG_LOCALE, SITE_LANGS, SITE_ORIGIN, siteUrl, type SitePath, type SiteLang } from "./langs";
@@ -38,7 +39,7 @@ const DEFAULT_OG = `${SITE_ORIGIN}/og/gituas-1200x630.png`;
 /** Which share picture a page uses, by its path. */
 export function ogKeyFor(p: string): OgKey {
   if (p === "/pricing") return "pricing";
-  if (p === "/guides" || p.startsWith("/guides/")) return "guides";
+  if (p === "/guides" || p.startsWith("/guides/") || p.startsWith("/answers/")) return "guides";
   if (p === "/mcp" || p.startsWith("/mcp/")) return "mcp";
   if (p === "/connect-ai") return "connect-ai";
   if (p === "/facts") return "facts";
@@ -120,7 +121,6 @@ export const organization = (): Json => ({
     "@type": "ContactPoint",
     contactType: "customer support",
     email: "hello@gituas.com",
-    telephone: "+964 771 010 6009",
     availableLanguage: ["Kurdish", "Arabic", "English"],
   },
   subOrganization: { "@type": "Organization", name: "Hawalnoos", alternateName: "هەواڵنووس", url: "https://hawalnoos.com" },
@@ -248,6 +248,8 @@ export function webPage(o: {
   url?: string;
   /** ISO date of the last real edit. */
   dateModified?: string;
+  /** CSS selectors of the parts of the page worth reading aloud (see aeoSpeakable); only selectors that exist on the page. */
+  speakable?: string[];
 }): Json {
   const url = o.url ?? siteUrl(o.lang, o.path);
   return {
@@ -263,7 +265,58 @@ export function webPage(o: {
     ...(o.breadcrumbId === false ? {} : { breadcrumb: { "@id": o.breadcrumbId ?? `${url}#breadcrumb` } }),
     ...(o.mainEntityId ? { mainEntity: { "@id": o.mainEntityId } } : {}),
     dateModified: isoDate(o.dateModified ?? SITE_PAGES.find((p) => p.path === o.path)?.updated ?? CONTENT_UPDATED),
+    ...(speakable(o.speakable ?? []) ? { speakable: speakable(o.speakable ?? []) } : {}),
   };
+}
+
+/** A SpeakableSpecification for the given CSS selectors, or null when there are none. */
+export const speakable = (selectors: string[]): Json | null => (selectors.length ? { "@type": "SpeakableSpecification", cssSelector: selectors } : null);
+
+/** The selectors of a page's parts that read well aloud: its definition, its speakable blocks and (when short enough) its direct answer. */
+export function aeoSpeakable(aeo: AeoPageCopy | null | undefined, o: { answerWords?: number } = {}): string[] {
+  const out: string[] = [];
+  if (o.answerWords !== undefined && o.answerWords <= 70) out.push(".site-answer");
+  if (aeo?.definition) out.push(".site-definition");
+  if (aeo?.blocks.some((b) => b.speakable)) out.push(".site-aeo-speak");
+  return out;
+}
+
+/** The words in a text, split on spaces. */
+export const wordCount = (t: string): number => t.split(/\s+/).filter(Boolean).length;
+
+/** The definition of a term on a page: a DefinedTerm that is the page's `#definition`. */
+export function definedTerm(o: { lang: SiteLang; url: string; def: AeoDefinition }): Json {
+  return {
+    "@type": "DefinedTerm",
+    "@id": `${o.url}#definition`,
+    name: o.def.term,
+    ...(o.def.alternateNames?.length ? { alternateName: o.def.alternateNames } : {}),
+    description: o.def.text,
+    inLanguage: DOC_LANG[o.lang],
+    url: `${o.url}#definition`,
+    subjectOf: { "@id": `${o.url}#webpage` },
+  };
+}
+
+/** A HowTo with named steps (the answer-engine how-tos and the home page's "How it works"). */
+export function howToFrom(o: { id: string; name: string; description?: string; steps: { name: string; text: string }[]; lang: SiteLang; og?: OgKey }): Json {
+  return {
+    "@type": "HowTo",
+    "@id": o.id,
+    name: o.name,
+    ...(o.description ? { description: o.description } : {}),
+    inLanguage: DOC_LANG[o.lang],
+    image: ogImage(o.lang, o.og).url,
+    step: o.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.name, text: s.text })),
+  };
+}
+
+/** The extra nodes of a page's answer-engine copy: its DefinedTerm and, where the page has no HowTo of its own, its HowTo. */
+export function aeoNodes(o: { lang: SiteLang; url: string; aeo: AeoPageCopy; allowHowTo: boolean }): Json[] {
+  const nodes: Json[] = [];
+  if (o.aeo.definition) nodes.push(definedTerm({ lang: o.lang, url: o.url, def: o.aeo.definition }));
+  if (o.allowHowTo && o.aeo.howTo) nodes.push(howToFrom({ id: `${o.url}#howto`, lang: o.lang, ...o.aeo.howTo }));
+  return nodes;
 }
 
 /** A HowTo made of plain sentences (the feature pages). The @id is the caller's, for example `<url>#howto`. */

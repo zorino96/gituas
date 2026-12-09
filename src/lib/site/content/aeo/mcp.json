@@ -1,0 +1,253 @@
+{
+ "page": "mcp",
+ "updated": "2026-12-09",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "Gituas MCP server",
+   "text": "Gituas MCP server is one address, https://gituas.com/mcp, that lets an AI app such as Claude or ChatGPT read and act on the Facebook, Instagram, TikTok, YouTube and WhatsApp accounts you connected to Gituas, only with the permissions you grant."
+  },
+  "blocks": [
+   {
+    "id": "what-is-an-mcp-server",
+    "q": "What is an MCP server?",
+    "a": "An MCP server is a service that lets an AI app use outside tools through MCP, the Model Context Protocol, an open standard. For social media, it means an AI app such as Claude or ChatGPT can list your comments, read your insights or publish a post on the accounts you connected, using a fixed set of tools.",
+    "speakable": true
+   },
+   {
+    "id": "ai-asks-before-posting",
+    "q": "Does the AI post without my approval?",
+    "a": "No. The AI shows you the exact caption, reply or message and waits for your clear yes before anything public or anything that reaches a customer. Deleting a post and editing a published post need a second confirm from you. Links, phone numbers and @handles you did not write are removed from the text.",
+    "speakable": true
+   },
+   {
+    "id": "what-can-the-ai-do-on-each-platform",
+    "q": "What can an AI app do on each platform?",
+    "a": "On Facebook and Instagram an AI app can publish, schedule, read and answer comments, send private messages and read results. On WhatsApp it works with templates, messages and order notices, on TikTok it prepares a post that you finish, and on YouTube it uploads videos. The table lists each platform.",
+    "table": {
+     "caption": "What an AI app can do on each platform",
+     "columns": [
+      "Platform",
+      "Publish",
+      "Comments",
+      "Messages",
+      "Insights"
+     ],
+     "rows": [
+      {
+       "head": "Facebook",
+       "cells": [
+        "Posts, Stories, scheduling; edit or delete a post",
+        "Read, reply, hide, like",
+        "Messenger replies and private replies, within 24 hours",
+        "Page statistics: coming soon"
+       ]
+      },
+      {
+       "head": "Instagram",
+       "cells": [
+        "Photos, Reels, Stories, carousels, scheduling",
+        "Read, reply, hide, delete, turn off on a post",
+        "Direct messages within 24 hours; replies to mentions",
+        "Posts, Stories, profile, when followers are online"
+       ]
+      },
+      {
+       "head": "WhatsApp",
+       "cells": [
+        "None; QR code and order link",
+        "None",
+        "Messages in the 24-hour window, templates, order notices, voice notes",
+        "Number health and message statistics"
+       ]
+      },
+      {
+       "head": "TikTok",
+       "cells": [
+        "Prepares a post you finish; scheduling: coming soon",
+        "None in the server",
+        "None in the server",
+        "Post status, account rules, boost plan"
+       ]
+      },
+      {
+       "head": "YouTube",
+       "cells": [
+        "Uploads with a thumbnail; scheduling in the Gituas app",
+        "None in the server",
+        "None in the server",
+        "Views, likes and comments per video"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "سێرڤەری MCPی گیتواس",
+   "text": "سێرڤەری MCPی گیتواس یەک ناونیشانە، https://gituas.com/mcp، کە وا دەکات ئەپێکی AI وەک Claude یان ChatGPT بتوانێت ئەکاونتەکانی فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و واتساپ بخوێنێتەوە و کاریان لەسەر بکات کە بە گیتواسەوە بەستووتنەوە، تەنها بەو مۆڵەتانەی تۆ دەیاندەیت."
+  },
+  "blocks": [
+   {
+    "id": "what-is-an-mcp-server",
+    "q": "سێرڤەری MCP چییە؟",
+    "a": "سێرڤەری MCP خزمەتگوزارییەکە کە وا دەکات ئەپێکی AI لە ڕێگەی MCP، واتە Model Context Protocol کە ستانداردێکی کراوەیە، ئامرازی دەرەکی بەکاربهێنێت. بۆ سۆشیال میدیا، واتە ئەپێکی AI وەک Claude یان ChatGPT دەتوانێت کۆمێنتەکانت لیست بکات، ئامارەکانت بخوێنێتەوە یان پۆستێک بڵاو بکاتەوە لەو ئەکاونتانەی بەستووتنەوە، بە کۆمەڵێک ئامرازی دیاریکراو.",
+    "speakable": true
+   },
+   {
+    "id": "ai-asks-before-posting",
+    "q": "ئایا AI بێ پرسیار پۆست دەکات؟",
+    "a": "نەخێر. AI دەقی ڕاستەقینەی کەپشن یان وەڵام یان نامەکە پیشانت دەدات و چاوەڕێی بەڵێیەکی ڕوون دەکات پێش ئەوەی هەرچییەک بڵاو بکرێتەوە یان بگات بە کڕیار. سڕینەوەی پۆست و دەستکاریکردنی پۆستی بڵاوکراوە پشتڕاستکردنەوەی دووەمی تۆیان دەوێت. ئەو لینک و ژمارەی تەلەفۆن و @ناوانەی تۆ نەتنووسیون لە دەقەکە لادەبرێن.",
+    "speakable": true
+   },
+   {
+    "id": "what-can-the-ai-do-on-each-platform",
+    "q": "ئەپێکی AI لەسەر هەر پلاتفۆرمێک چی دەتوانێت بکات؟",
+    "a": "لەسەر فەیسبووک و ئینستاگرام ئەپێکی AI دەتوانێت بڵاوبکاتەوە، کاتبەندی بکات، کۆمێنت بخوێنێتەوە و وەڵام بداتەوە، نامەی تایبەت بنێرێت و ئەنجامەکان بخوێنێتەوە. لە واتساپ لەگەڵ قاڵب و نامە و ئاگادارکردنەوەی داواکاری کار دەکات، لە تیکتۆک پۆستێک ئامادە دەکات کە تۆ تەواوی دەکەیت، و لە یوتیوب ڤیدیۆ بار دەکات. خشتەکە هەر پلاتفۆرمێک دەخاتە ڕوو.",
+    "table": {
+     "caption": "ئەوەی ئەپێکی AI لەسەر هەر پلاتفۆرمێک دەیکات",
+     "columns": [
+      "پلاتفۆرم",
+      "بڵاوکردنەوە",
+      "کۆمێنت",
+      "نامە",
+      "ئامار"
+     ],
+     "rows": [
+      {
+       "head": "فەیسبووک",
+       "cells": [
+        "پۆست و ستۆری و کاتبەندی؛ دەستکاری یان سڕینەوەی پۆست",
+        "خوێندنەوە، وەڵامدانەوە، شاردنەوە، لایک",
+        "وەڵامی ماسنجەر و وەڵامی تایبەت، لەناو ٢٤ کاتژمێردا",
+        "ئامارەکانی پەیج: بەم زووانە"
+       ]
+      },
+      {
+       "head": "ئینستاگرام",
+       "cells": [
+        "وێنە و ڕیل و ستۆری و کارۆسێل و کاتبەندی",
+        "خوێندنەوە، وەڵامدانەوە، شاردنەوە، سڕینەوە، کوژاندنەوە لەسەر پۆستێک",
+        "نامەی ڕاستەوخۆ لەناو ٢٤ کاتژمێردا؛ وەڵامی ئاماژەپێدان",
+        "پۆست و ستۆری و پرۆفایل و کاتی ئۆنلاینبوونی شوێنکەوتووان"
+       ]
+      },
+      {
+       "head": "واتساپ",
+       "cells": [
+        "هیچ؛ کیو ئار کۆد و لینکی داواکاری",
+        "هیچ",
+        "نامە لەناو پەنجەرەی ٢٤ کاتژمێری، قاڵب، ئاگادارکردنەوەی داواکاری، نامەی دەنگی",
+        "تەندروستیی ژمارە و ئاماری نامەکان"
+       ]
+      },
+      {
+       "head": "تیکتۆک",
+       "cells": [
+        "پۆستێک ئامادە دەکات کە تۆ تەواوی دەکەیت؛ کاتبەندی: بەم زووانە",
+        "لە سێرڤەرەکەدا نییە",
+        "لە سێرڤەرەکەدا نییە",
+        "دۆخی پۆست و یاساکانی ئەکاونت و پلانی بووست"
+       ]
+      },
+      {
+       "head": "یوتیوب",
+       "cells": [
+        "بارکردن لەگەڵ وێنەی بچووک؛ کاتبەندی لە ئەپی گیتواس",
+        "لە سێرڤەرەکەدا نییە",
+        "لە سێرڤەرەکەدا نییە",
+        "بینین و لایک و کۆمێنتی هەر ڤیدیۆیەک"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "خادم MCP من Gituas",
+   "text": "خادم MCP من Gituas هو عنوان واحد، https://gituas.com/mcp، يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT قراءة حسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب التي ربطتها بـ Gituas والعمل عليها، وفق الصلاحيات التي تمنحها فقط."
+  },
+  "blocks": [
+   {
+    "id": "what-is-an-mcp-server",
+    "q": "ما هو خادم MCP؟",
+    "a": "خادم MCP خدمة تتيح لتطبيق ذكاء اصطناعي استخدام أدوات خارجية عبر MCP، أي Model Context Protocol، وهو معيار مفتوح. وفي وسائل التواصل يعني أن تطبيقاً مثل Claude أو ChatGPT يستطيع عرض تعليقاتك وقراءة نتائجك أو نشر منشور على الحسابات التي ربطتها، عبر مجموعة أدوات محددة.",
+    "speakable": true
+   },
+   {
+    "id": "ai-asks-before-posting",
+    "q": "هل ينشر الذكاء الاصطناعي بدون موافقتي؟",
+    "a": "لا. يعرض عليك الذكاء الاصطناعي النص الدقيق للوصف أو الرد أو الرسالة وينتظر موافقتك الصريحة قبل أي شيء علني أو أي شيء يصل إلى زبون. وحذف منشور أو تعديل منشور منشور يحتاجان إلى تأكيد ثانٍ منك. وتُحذف من النص الروابط وأرقام الهواتف وأسماء @ التي لم تكتبها أنت.",
+    "speakable": true
+   },
+   {
+    "id": "what-can-the-ai-do-on-each-platform",
+    "q": "ماذا يستطيع تطبيق الذكاء الاصطناعي أن يفعل على كل منصة؟",
+    "a": "على فيسبوك وإنستغرام يستطيع تطبيق الذكاء الاصطناعي النشر والجدولة وقراءة التعليقات والرد عليها وإرسال الرسائل الخاصة وقراءة النتائج. وعلى واتساب يعمل مع القوالب والرسائل وإشعارات الطلبات، وعلى تيك توك يجهّز منشوراً تكمله أنت، وعلى يوتيوب يرفع الفيديوهات. ويعرض الجدول كل منصة.",
+    "table": {
+     "caption": "ما يفعله تطبيق الذكاء الاصطناعي على كل منصة",
+     "columns": [
+      "المنصة",
+      "النشر",
+      "التعليقات",
+      "الرسائل",
+      "النتائج"
+     ],
+     "rows": [
+      {
+       "head": "فيسبوك",
+       "cells": [
+        "منشورات وستوري وجدولة؛ تعديل منشور أو حذفه",
+        "قراءة ورد وإخفاء وإعجاب",
+        "ردود ماسنجر وردود خاصة، خلال ٢٤ ساعة",
+        "إحصاءات الصفحة: قريباً"
+       ]
+      },
+      {
+       "head": "إنستغرام",
+       "cells": [
+        "صور وريلز وستوري وألبومات وجدولة",
+        "قراءة ورد وإخفاء وحذف وإيقاف على منشور",
+        "رسائل مباشرة خلال ٢٤ ساعة؛ الرد على الإشارات",
+        "المنشورات والستوري والملف الشخصي ووقت تواجد المتابعين"
+       ]
+      },
+      {
+       "head": "واتساب",
+       "cells": [
+        "لا شيء؛ رمز QR ورابط الطلب",
+        "لا شيء",
+        "رسائل ضمن نافذة الـ٢٤ ساعة، قوالب، إشعارات الطلبات، رسائل صوتية",
+        "سلامة الرقم وإحصاءات الرسائل"
+       ]
+      },
+      {
+       "head": "تيك توك",
+       "cells": [
+        "يجهّز منشوراً تكمله أنت؛ الجدولة: قريباً",
+        "غير متوفر في الخادم",
+        "غير متوفر في الخادم",
+        "حالة المنشور وقواعد الحساب وخطة الترويج"
+       ]
+      },
+      {
+       "head": "يوتيوب",
+       "cells": [
+        "رفع مع صورة مصغرة؛ الجدولة في تطبيق Gituas",
+        "غير متوفر في الخادم",
+        "غير متوفر في الخادم",
+        "المشاهدات والإعجابات والتعليقات لكل فيديو"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

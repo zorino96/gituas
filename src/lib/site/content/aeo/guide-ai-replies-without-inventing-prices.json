@@ -1,0 +1,124 @@
+{
+ "page": "guides/ai-replies-without-inventing-prices",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "stop-wrong-prices",
+    "q": "How do I stop AI replies from giving a wrong price?",
+    "a": "Gituas checks every number in a reply against your product data and your instructions before sending it, and hands you any reply with another number. The check cannot catch a wrong price that sits in your own data, so keep each product's name, prices and sizes correct, and read the first replies yourself.",
+    "speakable": true
+   }
+  ],
+  "howTo": {
+   "name": "How to switch on AI replies that do not invent prices",
+   "description": "Check your data and your instructions first, then read the first replies yourself.",
+   "steps": [
+    {
+     "name": "Fill in each product record",
+     "text": "Give each product the right name, photos, prices and sizes in its record, because a reply can only be as accurate as your data."
+    },
+    {
+     "name": "Link each product to a post",
+     "text": "Link each product to the post that advertises it, so replies under that post use that product's numbers."
+    },
+    {
+     "name": "Write your instructions",
+     "text": "Say how Gituas should talk about price and include every number you want quoted, such as a delivery fee."
+    },
+    {
+     "name": "Check the connected account",
+     "text": "Make sure the connected Facebook Page or Instagram account is the one you really sell from."
+    },
+    {
+     "name": "Find the needs-you lists",
+     "text": "Know where the needs-you and unclear lists are, who reads them and how often, so exceptions do not wait unseen."
+    },
+    {
+     "name": "Read the first replies",
+     "text": "After switching on, read the first replies yourself and check how much AI credit is left before you leave it alone."
+    }
+   ]
+  }
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "stop-wrong-prices",
+    "q": "چۆن ڕێگە بگرم لەوەی وەڵامەکانی AI نرخی هەڵە بنووسن؟",
+    "a": "گیتواس پێش ناردن هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاری بەرهەم و ڕێنماییەکانتدا دەپشکنێت، و هەر وەڵامێک ژمارەیەکی دیکەی تێدا بێت دەیدات بە تۆ. پشکنینەکە ناتوانێت نرخێکی هەڵە بگرێت کە لەناو زانیارییەکانی خۆتدایە، بۆیە ناو و نرخ و قیاسی هەر بەرهەمێک ڕاست بهێڵەرەوە و وەڵامە یەکەمەکان خۆت بخوێنەرەوە.",
+    "speakable": true
+   }
+  ],
+  "howTo": {
+   "name": "چۆن وەڵامی AI کە نرخ هەڵنابەستێت بخەمە کار",
+   "description": "سەرەتا زانیاری و ڕێنماییەکانت بپشکنە، پاشان وەڵامە یەکەمەکان خۆت بخوێنەرەوە.",
+   "steps": [
+    {
+     "name": "تۆماری هەر بەرهەمێک پڕ بکەرەوە",
+     "text": "ناو و وێنە و نرخ و قیاسی ڕاست لە تۆماری هەر بەرهەمێکدا بنووسە، چونکە وەڵام ئەوەندە ڕاستە کە زانیارییەکانت ڕاستن."
+    },
+    {
+     "name": "هەر بەرهەمێک بە پۆستێکەوە ببەستەوە",
+     "text": "هەر بەرهەمێک بەو پۆستەوە ببەستەرەوە کە ڕیکلامی دەکات، تا وەڵامەکانی ژێر ئەو پۆستە ژمارەکانی ئەو بەرهەمە بەکاربهێنن."
+    },
+    {
+     "name": "ڕێنماییەکانت بنووسە",
+     "text": "بنووسە گیتواس چۆن دەربارەی نرخ قسە بکات و هەموو ئەو ژمارانە بنووسە کە دەتەوێت بیانڵێت، وەک کرێی گەیاندن."
+    },
+    {
+     "name": "ئەکاونتی بەستراو بپشکنە",
+     "text": "دڵنیابە پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامی بەستراو ئەوەیە کە لێوە دەفرۆشیت."
+    },
+    {
+     "name": "لیستەکانی پێویستی بە تۆ بدۆزەرەوە",
+     "text": "بزانە لیستی پێویستی بە تۆ و نادیار لە کوێن، کێ دەیانخوێنێتەوە و هەر چەند جار، تا ناپەسەندەکان بێ بینین نەمێننەوە."
+    },
+    {
+     "name": "وەڵامە یەکەمەکان بخوێنەرەوە",
+     "text": "دوای کردنەوە، وەڵامە یەکەمەکان خۆت بخوێنەرەوە و بپشکنە چەند باڵانسی AI ماوە پێش ئەوەی بەجێی بهێڵیت."
+    }
+   ]
+  }
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "stop-wrong-prices",
+    "q": "كيف أمنع الذكاء الاصطناعي من كتابة سعر غلط؟",
+    "a": "يفحص Gituas كل رقم في الرد مقابل بيانات منتجاتك وتعليماتك قبل إرساله، ويسلّمك أي رد يحمل رقماً آخر. ولا يستطيع الفحص التقاط سعر خاطئ موجود في بياناتك أنت، لذلك أبقِ اسم كل منتج وأسعاره ومقاساته صحيحة، واقرأ الردود الأولى بنفسك.",
+    "speakable": true
+   }
+  ],
+  "howTo": {
+   "name": "كيف أشغّل ردود الذكاء الاصطناعي دون أسعار مختلقة",
+   "description": "افحص بياناتك وتعليماتك أولاً، ثم اقرأ الردود الأولى بنفسك.",
+   "steps": [
+    {
+     "name": "املأ سجل كل منتج",
+     "text": "ضع الاسم والصور والأسعار والمقاسات الصحيحة في سجل كل منتج، فالرد لا يكون أدق من بياناتك."
+    },
+    {
+     "name": "اربط كل منتج بمنشور",
+     "text": "اربط كل منتج بالمنشور الذي يعلن عنه، لتستخدم الردود تحت ذلك المنشور أرقام ذلك المنتج."
+    },
+    {
+     "name": "اكتب تعليماتك",
+     "text": "قل كيف يتحدث Gituas عن السعر، واذكر كل رقم تريد أن يُذكر للزبون، مثل أجرة التوصيل."
+    },
+    {
+     "name": "تحقق من الحساب المربوط",
+     "text": "تأكد أن صفحة فيسبوك أو حساب إنستغرام المربوط هو الذي تبيع منه فعلاً."
+    },
+    {
+     "name": "اعرف قوائم «يحتاجك»",
+     "text": "اعرف أين قائمتا «يحتاجك» و«غير الواضح»، ومن يقرؤهما وكم مرة، حتى لا تنتظر الاستثناءات دون أن يراها أحد."
+    },
+    {
+     "name": "اقرأ الردود الأولى",
+     "text": "بعد التشغيل اقرأ الردود الأولى بنفسك، وتحقق من رصيد الذكاء الاصطناعي المتبقي قبل أن تتركه يعمل."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,226 @@
+{
+ "page": "features/schedule-posts",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "how-to-schedule-posts",
+    "q": "How do I schedule Facebook and Instagram posts?",
+    "a": "In the Gituas app, write the caption or let Gituas write it, add the picture or video, choose the accounts, pick Later and set a time from 10 minutes to 30 days ahead, in Baghdad time. Gituas posts it then, to Facebook, Instagram or both. A carousel takes 2 to 10 files.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "Write the caption, or let Gituas write it with city hashtags.",
+      "Add the picture, the video or up to 10 files for a carousel.",
+      "Choose the accounts, then choose Later.",
+      "Set a date and time between 10 minutes and 30 days ahead, in Baghdad time.",
+      "Press Schedule. You can cancel the post from the scheduled list."
+     ]
+    }
+   },
+   {
+    "id": "schedule-stories",
+    "q": "Can I schedule an Instagram Story?",
+    "a": "Yes. A 24-hour Story, which is one picture or one video without a caption, can be scheduled on Instagram and on Facebook, from 10 minutes to 30 days ahead, in Baghdad time. TikTok and YouTube have no Stories, so a Story cannot be scheduled there.",
+    "speakable": true
+   },
+   {
+    "id": "schedule-tiktok",
+    "q": "Can I schedule TikTok posts?",
+    "a": "Not yet: scheduling a TikTok post is coming soon. TikTok's rules need you to be present, so for now Gituas prepares the post and gives you a personal link with your time. You check your account's settings and press Post on TikTok yourself. Facebook, Instagram and YouTube can be scheduled today.",
+    "speakable": true
+   },
+   {
+    "id": "schedule-by-platform",
+    "q": "What can be scheduled on each platform?",
+    "a": "Facebook and Instagram take posts, carousels and Stories scheduled up to 30 days ahead. YouTube uploads are scheduled in the Gituas app. TikTok scheduling is coming soon. The table shows each platform, and every time is Baghdad time, at least 10 minutes from now.",
+    "table": {
+     "caption": "What can be scheduled on each platform",
+     "columns": [
+      "Platform",
+      "Schedule in Gituas",
+      "Stories"
+     ],
+     "rows": [
+      {
+       "head": "Facebook",
+       "cells": [
+        "Yes, up to 30 days ahead",
+        "Yes, 24 hours, no caption"
+       ]
+      },
+      {
+       "head": "Instagram",
+       "cells": [
+        "Yes, up to 30 days ahead",
+        "Yes, 24 hours, no caption"
+       ]
+      },
+      {
+       "head": "YouTube",
+       "cells": [
+        "Yes, in the Gituas app",
+        "No Stories on YouTube"
+       ]
+      },
+      {
+       "head": "TikTok",
+       "cells": [
+        "Coming soon",
+        "No Stories on TikTok"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "how-to-schedule-posts",
+    "q": "چۆن پۆستی فەیسبووک و ئینستاگرام کاتبەندی بکەم؟",
+    "a": "لە ئەپی گیتواسدا کەپشنەکە بنووسە یان با گیتواس بینووسێت، وێنە یان ڤیدیۆکە زیاد بکە، ئەکاونتەکان هەڵبژێرە، «دواتر» هەڵبژێرە و کاتێک دابنێ لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژی داهاتوو، بە کاتی بەغدا. گیتواس لەو کاتەدا بڵاوی دەکاتەوە، بۆ فەیسبووک، ئینستاگرام یان هەردووکیان. کاروسێل ٢ بۆ ١٠ فایل وەردەگرێت.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "کەپشنەکە بنووسە، یان با گیتواس لەگەڵ هاشتاگی شار بینووسێت.",
+      "وێنە، ڤیدیۆ یان هەتا ١٠ فایل بۆ کاروسێل زیاد بکە.",
+      "ئەکاونتەکان هەڵبژێرە، پاشان «دواتر» هەڵبژێرە.",
+      "ڕێکەوت و کاتێک دابنێ لە نێوان ١٠ خولەک و ٣٠ ڕۆژی داهاتوو، بە کاتی بەغدا.",
+      "دوگمەی کاتبەندیکردن دابگرە. دەتوانیت لە لیستی کاتبەندکراوەکانەوە پۆستەکە هەڵبوەشێنیتەوە."
+     ]
+    }
+   },
+   {
+    "id": "schedule-stories",
+    "q": "ئایا ستۆری ئینستاگرام کاتبەندی دەکرێت؟",
+    "a": "بەڵێ. ستۆرییەکی ٢٤ کاتژمێری، کە یەک وێنە یان یەک ڤیدیۆیە بێ کەپشن، لەسەر ئینستاگرام و فەیسبووک کاتبەندی دەکرێت، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژی داهاتوو، بە کاتی بەغدا. تیکتۆک و یوتیوب ستۆرییان نییە، بۆیە لەوێ ستۆری کاتبەندی ناکرێت.",
+    "speakable": true
+   },
+   {
+    "id": "schedule-tiktok",
+    "q": "ئایا پۆستی تیکتۆک کاتبەندی دەکرێت؟",
+    "a": "هێشتا نا: کاتبەندیکردنی پۆستی تیکتۆک بەم زووانە دێت. یاساکانی تیکتۆک دەخوازن تۆ ئامادە بیت، بۆیە ئێستا گیتواس پۆستەکە ئامادە دەکات و بەستەرێکی تایبەتیت دەداتێ لەگەڵ کاتەکەت. ڕێکخستنەکانی ئەکاونتەکەت دەپشکنیت و خۆت لە تیکتۆکدا Post دەکەیت. فەیسبووک و ئینستاگرام و یوتیوب ئەمڕۆ کاتبەندی دەکرێن.",
+    "speakable": true
+   },
+   {
+    "id": "schedule-by-platform",
+    "q": "چی لەسەر هەر پلاتفۆرمێک کاتبەندی دەکرێت؟",
+    "a": "فەیسبووک و ئینستاگرام پۆست و کاروسێل و ستۆری وەردەگرن کە هەتا ٣٠ ڕۆژی داهاتوو کاتبەندی کرابن. بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت. خشتەکە هەر پلاتفۆرمێک پیشان دەدات، و هەموو کاتەکان کاتی بەغدان، لانیکەم ١٠ خولەک لە ئێستاوە.",
+    "table": {
+     "caption": "چی لەسەر هەر پلاتفۆرمێک کاتبەندی دەکرێت",
+     "columns": [
+      "پلاتفۆرم",
+      "کاتبەندی لە گیتواس",
+      "ستۆری"
+     ],
+     "rows": [
+      {
+       "head": "فەیسبووک",
+       "cells": [
+        "بەڵێ، هەتا ٣٠ ڕۆژی داهاتوو",
+        "بەڵێ، ٢٤ کاتژمێر، بێ کەپشن"
+       ]
+      },
+      {
+       "head": "ئینستاگرام",
+       "cells": [
+        "بەڵێ، هەتا ٣٠ ڕۆژی داهاتوو",
+        "بەڵێ، ٢٤ کاتژمێر، بێ کەپشن"
+       ]
+      },
+      {
+       "head": "یوتیوب",
+       "cells": [
+        "بەڵێ، لە ئەپی گیتواسدا",
+        "ستۆری لە یوتیوب نییە"
+       ]
+      },
+      {
+       "head": "تیکتۆک",
+       "cells": [
+        "بەم زووانە",
+        "ستۆری لە تیکتۆک نییە"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "how-to-schedule-posts",
+    "q": "كيف أجدول منشورات فيسبوك وإنستغرام؟",
+    "a": "في تطبيق Gituas اكتب الوصف أو دع Gituas يكتبه، وأضف الصورة أو الفيديو، واختر الحسابات، ثم اختر «لاحقاً» واضبط وقتاً من ١٠ دقائق إلى ٣٠ يوماً قادمة، بتوقيت بغداد. وينشره Gituas في ذلك الوقت على فيسبوك أو إنستغرام أو كليهما. ويقبل الكاروسيل من ٢ إلى ١٠ ملفات.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "اكتب الوصف، أو دع Gituas يكتبه مع وسوم المدن.",
+      "أضف الصورة أو الفيديو أو حتى ١٠ ملفات للكاروسيل.",
+      "اختر الحسابات، ثم اختر «لاحقاً».",
+      "اضبط تاريخاً ووقتاً بين ١٠ دقائق و٣٠ يوماً قادمة، بتوقيت بغداد.",
+      "اضغط جدولة. ويمكنك إلغاء المنشور من قائمة المجدول."
+     ]
+    }
+   },
+   {
+    "id": "schedule-stories",
+    "q": "هل أكدر اجدول ستوري إنستغرام؟",
+    "a": "نعم. يمكن جدولة ستوري لمدة ٢٤ ساعة، وهو صورة واحدة أو فيديو واحد بلا وصف، على إنستغرام وعلى فيسبوك، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بتوقيت بغداد. وليس في تيك توك ويوتيوب ستوري، فلا يُجدول هناك.",
+    "speakable": true
+   },
+   {
+    "id": "schedule-tiktok",
+    "q": "هل يمكن جدولة منشورات تيك توك؟",
+    "a": "ليس بعد: جدولة منشور تيك توك قريباً. فقواعد تيك توك تشترط حضورك، لذلك يجهّز Gituas المنشور الآن ويعطيك رابطاً شخصياً مع وقتك. تفحص إعدادات حسابك وتضغط Post على تيك توك بنفسك. أما فيسبوك وإنستغرام ويوتيوب فتُجدول اليوم.",
+    "speakable": true
+   },
+   {
+    "id": "schedule-by-platform",
+    "q": "ما الذي يمكن جدولته على كل منصة؟",
+    "a": "تقبل فيسبوك وإنستغرام المنشورات والكاروسيل والستوري المجدولة حتى ٣٠ يوماً قادمة. ويُجدول رفع يوتيوب داخل تطبيق Gituas. وجدولة تيك توك قريباً. يعرض الجدول كل منصة، وكل الأوقات بتوقيت بغداد وبعد ١٠ دقائق على الأقل من الآن.",
+    "table": {
+     "caption": "ما الذي يمكن جدولته على كل منصة",
+     "columns": [
+      "المنصة",
+      "الجدولة في Gituas",
+      "الستوري"
+     ],
+     "rows": [
+      {
+       "head": "فيسبوك",
+       "cells": [
+        "نعم، حتى ٣٠ يوماً قادمة",
+        "نعم، ٢٤ ساعة، بلا وصف"
+       ]
+      },
+      {
+       "head": "إنستغرام",
+       "cells": [
+        "نعم، حتى ٣٠ يوماً قادمة",
+        "نعم، ٢٤ ساعة، بلا وصف"
+       ]
+      },
+      {
+       "head": "يوتيوب",
+       "cells": [
+        "نعم، داخل تطبيق Gituas",
+        "لا ستوري على يوتيوب"
+       ]
+      },
+      {
+       "head": "تيك توك",
+       "cells": [
+        "قريباً",
+        "لا ستوري على تيك توك"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,319 @@
+{
+ "page": "pricing",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "how-much-does-gituas-cost",
+    "q": "How much does Gituas cost?",
+    "a": "Gituas has a Free plan with no time limit, Basic at ${usd:BASIC} a month, Pro at ${usd:PRO} and Max at ${usd:MAX}, all in US dollars. Each paid plan includes a monthly AI credit. MCP, for connecting your own AI app, is a separate plan at ${usd:MCP} a month, included in Pro and Max.",
+    "speakable": true
+   },
+   {
+    "id": "is-there-a-free-plan",
+    "q": "Is there a free plan?",
+    "a": "Yes. The Free plan costs nothing and has no time limit. It includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first, and up to {cap:FREE} accounts per platform. After the trial, AI features need a paid plan or a top-up, while fixed replies and rules keep answering.",
+    "speakable": true
+   },
+   {
+    "id": "what-does-mcp-cost",
+    "q": "What does the Gituas MCP server cost?",
+    "a": "MCP Free allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month, and reading is free up to {mcpFreeReads} platform reads a day. MCP Unlimited has no monthly cap on posts, comment replies and messages. It costs ${usd:MCP} a month and is included in Pro and Max.",
+    "table": {
+     "caption": "MCP Free and MCP Unlimited compared",
+     "columns": [
+      "",
+      "MCP Free",
+      "MCP Unlimited"
+     ],
+     "rows": [
+      {
+       "head": "Price",
+       "cells": [
+        "Free",
+        "${usd:MCP} a month"
+       ]
+      },
+      {
+       "head": "Posts a month",
+       "cells": [
+        "{mcpFree}",
+        "No monthly cap"
+       ]
+      },
+      {
+       "head": "Comment replies a month",
+       "cells": [
+        "{mcpFreeReplies}",
+        "No monthly cap"
+       ]
+      },
+      {
+       "head": "Messages a month",
+       "cells": [
+        "{mcpFreeMessages}",
+        "No monthly cap"
+       ]
+      },
+      {
+       "head": "Platform reads",
+       "cells": [
+        "Free up to {mcpFreeReads} a day",
+        "No daily limit"
+       ]
+      },
+      {
+       "head": "Included in",
+       "cells": [
+        "Free and Basic",
+        "Pro and Max"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "how-to-pay",
+    "q": "How do I pay for Gituas in Iraq?",
+    "a": "You pay through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. Prices are in US dollars, and each paid plan lasts 30 days. If you do not renew, the workspace goes back to the Free plan, and your top-up balance stays.",
+    "speakable": true
+   }
+  ],
+  "howTo": {
+   "name": "How to pay for Gituas with FIB, ZainCash or QiCard",
+   "description": "Pay a plan in the Gituas app. Wayl takes the payment.",
+   "steps": [
+    {
+     "name": "Open Plan and billing",
+     "text": "In the Gituas app, open Plan and billing and press the button for the plan you want: Basic, Pro or Max."
+    },
+    {
+     "name": "Check the plan",
+     "text": "On the confirmation page, check the plan and the price in US dollars. A paid plan runs for 30 days."
+    },
+    {
+     "name": "Continue to payment",
+     "text": "Press Continue to payment. You go to Wayl's own payment page, where the payment is taken."
+    },
+    {
+     "name": "Choose how to pay",
+     "text": "On Wayl's page, choose FIB, ZainCash, QiCard, FastPay or a card, and finish the payment."
+    },
+    {
+     "name": "Come back to Gituas",
+     "text": "When the payment completes, Gituas shows that it was successful and the plan is active. If it still says pending, refresh the page after a few minutes."
+    }
+   ]
+  }
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "how-much-does-gituas-cost",
+    "q": "گیتواس بە چەندە؟",
+    "a": "گیتواس پلانێکی بەخۆڕایی هەیە بێ سنووری کات، بنەڕەت بە {usd:BASIC} دۆلار لە مانگێکدا، پرۆ بە {usd:PRO} دۆلار و ماکس بە {usd:MAX} دۆلار. هەموو نرخەکان بە دۆلاری ئەمریکین. هەر پلانێکی پارەدار باڵانسی مانگانەی AI ی تێدایە. MCP، بۆ بەستنەوەی ئەپی AI ی خۆت، پلانێکی جیایە بە {usd:MCP} دۆلار لە مانگێکدا و لە پرۆ و ماکسدا هەیە.",
+    "speakable": true
+   },
+   {
+    "id": "is-there-a-free-plan",
+    "q": "ئایا پلانێکی بەخۆڕایی هەیە؟",
+    "a": "بەڵێ. پلانی بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. تاقیکردنەوەی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI لەخۆ دەگرێت، هەرکامیان پێشتر بێت، و هەتا {cap:FREE} ئەکاونت بۆ هەر پلاتفۆرمێک. دوای تاقیکردنەوەکە، تایبەتمەندییەکانی AI پێویستیان بە پلانێکی پارەدار یان پڕکردنەوەی باڵانس هەیە، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.",
+    "speakable": true
+   },
+   {
+    "id": "what-does-mcp-cost",
+    "q": "سێرڤەری MCPی گیتواس بە چەندە؟",
+    "a": "MCP بەخۆڕایی مانگانە {mcpFree} پۆست و {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە ڕێگە پێدەدات، و خوێندنەوە بەخۆڕاییە هەتا {mcpFreeReads} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا. MCP بێ سنوور سنووری مانگانەی بۆ پۆست و وەڵامی کۆمێنت و نامە نییە. مانگانە {usd:MCP} دۆلارە و لە پرۆ و ماکسدا هەیە.",
+    "table": {
+     "caption": "بەراوردی MCP بەخۆڕایی و MCP بێ سنوور",
+     "columns": [
+      "",
+      "MCP بەخۆڕایی",
+      "MCP بێ سنوور"
+     ],
+     "rows": [
+      {
+       "head": "نرخ",
+       "cells": [
+        "بەخۆڕایی",
+        "{usd:MCP} دۆلار لە مانگێکدا"
+       ]
+      },
+      {
+       "head": "پۆست لە مانگێکدا",
+       "cells": [
+        "{mcpFree}",
+        "سنووری مانگانەی نییە"
+       ]
+      },
+      {
+       "head": "وەڵامی کۆمێنت لە مانگێکدا",
+       "cells": [
+        "{mcpFreeReplies}",
+        "سنووری مانگانەی نییە"
+       ]
+      },
+      {
+       "head": "نامە لە مانگێکدا",
+       "cells": [
+        "{mcpFreeMessages}",
+        "سنووری مانگانەی نییە"
+       ]
+      },
+      {
+       "head": "خوێندنەوەی پلاتفۆرم",
+       "cells": [
+        "بەخۆڕایی هەتا {mcpFreeReads} لە ڕۆژێکدا",
+        "سنووری ڕۆژانەی نییە"
+       ]
+      },
+      {
+       "head": "لەناو دایە",
+       "cells": [
+        "بەخۆڕایی و بنەڕەت",
+        "پرۆ و ماکس"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "how-to-pay",
+    "q": "چۆن لە عێراق پارەی گیتواس بدەم؟",
+    "a": "پارەدان لە ڕێگەی Wayl ەوەیە کە FIB و ZainCash و QiCard و FastPay و کارت وەردەگرێت. نرخەکان بە دۆلاری ئەمریکین، و هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. ئەگەر نوێی نەکەیتەوە، دوکانەکە دەگەڕێتەوە سەر پلانی بەخۆڕایی، و باڵانسی پڕکردنەوەکەت دەمێنێتەوە.",
+    "speakable": true
+   }
+  ],
+  "howTo": {
+   "name": "چۆن بە FIB، ZainCash یان QiCard پارەی گیتواس بدەیت",
+   "description": "پلانێک لە ئەپی گیتواس بدە. Wayl پارەکە وەردەگرێت.",
+   "steps": [
+    {
+     "name": "پلان و پارەدان بکەرەوە",
+     "text": "لە ئەپی گیتواس «پلان و پارەدان» بکەرەوە و دوگمەی ئەو پلانە بگرە کە دەتەوێت: بنەڕەت، پرۆ یان ماکس."
+    },
+    {
+     "name": "پلانەکە بپشکنە",
+     "text": "لە لاپەڕەی پشتڕاستکردنەوە، پلانەکە و نرخەکەی بە دۆلاری ئەمریکی بپشکنە. پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت."
+    },
+    {
+     "name": "بەردەوام بە بۆ پارەدان",
+     "text": "دوگمەی بەردەوامبوون بۆ پارەدان بگرە. دەچیتە لاپەڕەی پارەدانی خودی Wayl، کە پارەکە لەوێ وەردەگیرێت."
+    },
+    {
+     "name": "شێوازی پارەدان هەڵبژێرە",
+     "text": "لە لاپەڕەی Wayl، FIB یان ZainCash یان QiCard یان FastPay یان کارت هەڵبژێرە و پارەدانەکە تەواو بکە."
+    },
+    {
+     "name": "بگەڕێوە بۆ گیتواس",
+     "text": "کاتێک پارەدانەکە تەواو دەبێت، گیتواس پیشانی دەدات سەرکەوتوو بووە و پلانەکە چالاکە. ئەگەر هێشتا چاوەڕوانە، دوای چەند خولەکێک لاپەڕەکە تازە بکەرەوە."
+    }
+   ]
+  }
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "how-much-does-gituas-cost",
+    "q": "كم يكلف Gituas؟",
+    "a": "لدى Gituas خطة مجانية بلا مدة محددة، والأساسية بسعر {usd:BASIC} دولار شهرياً، والاحترافية بسعر {usd:PRO} دولار، وماكس بسعر {usd:MAX} دولار، وكلها بالدولار الأمريكي. تتضمن كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة بسعر {usd:MCP} دولار شهرياً، ومشمولة في الاحترافية وماكس.",
+    "speakable": true
+   },
+   {
+    "id": "is-there-a-free-plan",
+    "q": "هل توجد خطة مجانية؟",
+    "a": "نعم. الخطة المجانية بلا مقابل وبلا مدة محددة. وتشمل تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي، أيهما أسبق، وحتى {cap:FREE} حساب لكل منصة. وبعد التجربة تحتاج ميزات الذكاء الاصطناعي إلى خطة مدفوعة أو شحن رصيد، بينما تستمر الردود الثابتة والقواعد في العمل.",
+    "speakable": true
+   },
+   {
+    "id": "what-does-mcp-cost",
+    "q": "كم يكلف خادم MCP من Gituas؟",
+    "a": "تتيح خطة MCP المجانية شهرياً {mcpFree} منشوراً و{mcpFreeReplies} رداً على تعليق و{mcpFreeMessages} رسالة، والقراءة مجانية حتى {mcpFreeReads} قراءة منصة في اليوم. أما MCP بلا حدود فلا سقف شهرياً فيه للمنشورات والردود على التعليقات والرسائل. وسعره {usd:MCP} دولار شهرياً، وهو مشمول في الاحترافية وماكس.",
+    "table": {
+     "caption": "مقارنة بين MCP المجاني وMCP بلا حدود",
+     "columns": [
+      "",
+      "MCP المجاني",
+      "MCP بلا حدود"
+     ],
+     "rows": [
+      {
+       "head": "السعر",
+       "cells": [
+        "مجاني",
+        "{usd:MCP} دولار شهرياً"
+       ]
+      },
+      {
+       "head": "المنشورات شهرياً",
+       "cells": [
+        "{mcpFree}",
+        "بلا سقف شهري"
+       ]
+      },
+      {
+       "head": "الردود على التعليقات شهرياً",
+       "cells": [
+        "{mcpFreeReplies}",
+        "بلا سقف شهري"
+       ]
+      },
+      {
+       "head": "الرسائل شهرياً",
+       "cells": [
+        "{mcpFreeMessages}",
+        "بلا سقف شهري"
+       ]
+      },
+      {
+       "head": "قراءات المنصات",
+       "cells": [
+        "مجانية حتى {mcpFreeReads} يومياً",
+        "بلا حد يومي"
+       ]
+      },
+      {
+       "head": "مشمول في",
+       "cells": [
+        "المجانية والأساسية",
+        "الاحترافية وماكس"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "how-to-pay",
+    "q": "كيف أدفع اشتراك Gituas بـ FIB أو ZainCash أو QiCard؟",
+    "a": "يتم الدفع عبر Wayl الذي يقبل FIB وZainCash وQiCard وFastPay والبطاقات. الأسعار بالدولار الأمريكي، وكل خطة مدفوعة مدتها ٣٠ يوماً. وإذا لم تجدد يعود المتجر إلى الخطة المجانية ويبقى رصيد الشحن.",
+    "speakable": true
+   }
+  ],
+  "howTo": {
+   "name": "كيف تدفع اشتراك Gituas بـ FIB أو ZainCash أو QiCard",
+   "description": "ادفع الخطة من تطبيق Gituas، ويتولى Wayl استلام الدفع.",
+   "steps": [
+    {
+     "name": "افتح الخطة والفواتير",
+     "text": "في تطبيق Gituas افتح «الخطة والفواتير» واضغط زر الخطة التي تريدها: الأساسية أو الاحترافية أو ماكس."
+    },
+    {
+     "name": "راجع الخطة",
+     "text": "في صفحة التأكيد راجع الخطة وسعرها بالدولار الأمريكي. مدة الخطة المدفوعة ٣٠ يوماً."
+    },
+    {
+     "name": "تابع إلى الدفع",
+     "text": "اضغط «تابع إلى الدفع». تنتقل إلى صفحة الدفع الخاصة بـ Wayl حيث يتم استلام المبلغ."
+    },
+    {
+     "name": "اختر طريقة الدفع",
+     "text": "في صفحة Wayl اختر FIB أو ZainCash أو QiCard أو FastPay أو بطاقة، وأكمل الدفع."
+    },
+    {
+     "name": "ارجع إلى Gituas",
+     "text": "عند اكتمال الدفع يعرض Gituas أنه نجح وأن الخطة فعالة. وإذا بقيت العملية قيد الانتظار فحدّث الصفحة بعد دقائق."
+    }
+   ]
+  }
+ }
+}

@@ -40,7 +40,8 @@ export type SitePath =
   | `/mcp/${McpPlatform}`
   | `/guides/${string}`
   | `/features/${string}`
-  | `/compare/${string}`;
+  | `/compare/${string}`
+  | `/answers/${string}`;
 
 export const sitePath = (lang: SiteLang, path: SitePath = ""): string => `/${lang}${path}`;
 export const siteUrl = (lang: SiteLang, path: SitePath = ""): string => `${SITE_ORIGIN}${sitePath(lang, path)}`;

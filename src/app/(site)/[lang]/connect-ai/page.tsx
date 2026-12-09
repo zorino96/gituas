@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 
 import { McpConnect } from "@/components/mcp-connect";
 import { publicTools } from "@/lib/mcp/catalog";
+import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { isSiteLang, MCP_PLATFORMS, sitePath, siteUrl, SITE_LANGS } from "@/lib/site/langs";
 import { pricingFacts } from "@/lib/site/pricing";
-import { breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
+import { AeoSection, RelatedAnswers } from "../../_components/aeo-views";
 import { Faq } from "../../_components/views";
 import { MCP_URL, ToolList } from "../../_components/mcp-views";
 
@@ -33,13 +35,15 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
   const url = siteUrl(lang, "/connect-ai");
   const tools = publicTools();
   const faq = c.faq(pricingFacts());
+  const aeo = aeoFor(lang, "connect-ai");
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: pageGraph(
-            webPage({ lang, path: "/connect-ai", name: c.title, description: c.metaDescription, mainEntityId: `${url}#faq` }),
+            webPage({ lang, path: "/connect-ai", name: c.title, description: c.metaDescription, mainEntityId: `${url}#faq`, dateModified: modifiedFor("/connect-ai", "connect-ai"), speakable: aeoSpeakable(aeo) }),
+            ...aeoNodes({ lang, url, aeo, allowHowTo: false }),
             ...c.clients.map((x) => howToSteps({ id: `${url}#howto-${x.name.toLowerCase().replace(/\s+/g, "-")}`, name: c.howTo(x.name), steps: stepsOf(x.how), lang })),
             faqPage(faq, `${url}#faq`),
             breadcrumbs([
@@ -52,6 +56,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
       <section className="site-section site-wrap site-article">
         <h1>{c.title}</h1>
         <p>{c.intro}</p>
+        <AeoSection lang={lang} aeo={aeo} howTo={false} />
         <h2>{c.urlTitle}</h2>
         <p dir="ltr" style={{ textAlign: "start", overflowWrap: "anywhere" }}>
           <code>{MCP_URL}</code>
@@ -101,6 +106,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
           ))}
         </ul>
         <Faq title={c.faqTitle} items={faq} />
+        <RelatedAnswers lang={lang} pageKey="connect-ai" />
         <p>{c.privacy}</p>
         <p>
           <a href="/login">{c.start}</a>

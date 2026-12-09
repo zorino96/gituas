@@ -1,0 +1,88 @@
+{
+ "page": "features/comment-auto-reply",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "auto-reply-instagram-comments",
+    "q": "How do I auto-reply to Instagram comments?",
+    "a": "Connect your Instagram professional account, add the product with its prices, link it to the post that advertises it, and switch on automatic replies. A price comment then gets a short public reply, and the price goes to the buyer in a private message, usually within about half a minute. It works the same way on Facebook Pages.",
+    "speakable": true
+   },
+   {
+    "id": "comment-to-private-message",
+    "q": "Can I auto-reply to a Facebook comment and send the price privately?",
+    "a": "Yes. Gituas posts a short public reply under the comment and sends the price and details to the commenter in a private message. Meta allows one private reply per comment, sent within 7 days, and Gituas follows that rule. It usually happens within about half a minute, day or night.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "A buyer comments on your post and asks the price.",
+      "Gituas posts a short public reply under the comment.",
+      "The price and details go to the buyer in a private message.",
+      "The chat goes on, and Gituas can collect the order step by step."
+     ]
+    },
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "Messaging windows explained"
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "auto-reply-instagram-comments",
+    "q": "چۆن وەڵامی خۆکار بۆ کۆمێنتەکانی ئینستاگرام دابنێم؟",
+    "a": "ئەکاونتی پیشەیی ئینستاگرامەکەت ببەستەوە، بەرهەمەکە لەگەڵ نرخەکانی زیاد بکە، بە ئەو پۆستەوە ببەستەرەوە کە ڕیکلامی دەکات، و وەڵامی خۆکار بکەرەوە. دواتر کۆمێنتی نرخ وەڵامێکی گشتیی کورتی پێدەگات و نرخەکە بە نامەی تایبەت دەگاتە کڕیار، زۆربەی کات لە نزیکەی نیو خولەکدا. لەسەر پەیجەکانی فەیسبووکیش بەو شێوەیە کار دەکات.",
+    "speakable": true
+   },
+   {
+    "id": "comment-to-private-message",
+    "q": "دەتوانم وەڵامی خۆکار بۆ کۆمێنتی فەیسبووک دابنێم و نرخ بە نامەی تایبەت بنێرم؟",
+    "a": "بەڵێ. گیتواس وەڵامێکی گشتیی کورت لەژێر کۆمێنتەکە دەنووسێت و نرخ و وردەکارییەکان بە نامەیەکی تایبەت بۆ ئەو کەسە دەنێرێت کە کۆمێنتی کردووە. میتا بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت ڕێگە پێدەدات، لە ماوەی ٧ ڕۆژدا، و گیتواس ئەو یاسایە دەپارێزێت. زۆربەی کات لە نزیکەی نیو خولەکدا ڕوودەدات، شەو و ڕۆژ.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "کڕیارێک لەژێر پۆستەکەت کۆمێنت دەکات و نرخ دەپرسێت.",
+      "گیتواس وەڵامێکی گشتیی کورت لەژێر کۆمێنتەکە دەنووسێت.",
+      "نرخ و وردەکارییەکان بە نامەی تایبەت دەگەنە کڕیار.",
+      "گفتوگۆکە بەردەوام دەبێت و گیتواس دەتوانێت داواکارییەکە هەنگاو بە هەنگاو کۆبکاتەوە."
+     ]
+    },
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "پەنجەرەکانی نامە ڕوون کراونەتەوە"
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "auto-reply-instagram-comments",
+    "q": "كيف أضع رداً تلقائياً على تعليقات الإنستغرام؟",
+    "a": "اربط حساب إنستغرام الاحترافي، وأضف المنتج مع أسعاره، واربطه بالمنشور الذي يعلن عنه، ثم شغّل الردود التلقائية. بعدها يحصل تعليق السعر على رد علني قصير، ويصل السعر إلى المشتري في رسالة خاصة، عادةً خلال نحو نصف دقيقة. وتعمل على صفحات فيسبوك بالطريقة نفسها.",
+    "speakable": true
+   },
+   {
+    "id": "comment-to-private-message",
+    "q": "هل أستطيع الرد تلقائياً على تعليق فيسبوك وإرسال السعر بالخاص؟",
+    "a": "نعم. ينشر Gituas رداً علنياً قصيراً تحت التعليق، ويرسل السعر والتفاصيل إلى صاحب التعليق في رسالة خاصة. تسمح Meta برد خاص واحد لكل تعليق خلال ٧ أيام، ويلتزم Gituas بهذه القاعدة. ويحدث ذلك عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "يعلّق مشترٍ على منشورك ويسأل عن السعر.",
+      "ينشر Gituas رداً علنياً قصيراً تحت التعليق.",
+      "يصل السعر والتفاصيل إلى المشتري في رسالة خاصة.",
+      "تستمر المحادثة، ويستطيع Gituas جمع الطلب خطوة بخطوة."
+     ]
+    },
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "نوافذ المراسلة موضحة"
+    }
+   }
+  ]
+ }
+}

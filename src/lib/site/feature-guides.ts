@@ -20,12 +20,28 @@ export const FEATURE_GUIDE: (string | null)[] = [
 export const FEATURE_PAGE: (string | null)[] = [
   "comment-auto-reply",
   "inbox-auto-reply",
-  null, null, null, null, null, null, null, null, null, null,
+  null, null, null, null, null,
+  "schedule-posts",
+  null, null, null,
+  "kurdish-arabic-replies",
 ];
 
 /** The feature pages that lead on from each guide, so the link goes both ways. */
 export const GUIDE_FEATURES: Record<string, string[]> = {
   "automatic-replies-facebook-instagram-comments": ["comment-auto-reply"],
   "ai-replies-without-inventing-prices": ["inbox-auto-reply"],
-  "sell-on-social-media-iraq-kurdistan": ["comment-auto-reply", "inbox-auto-reply"],
+  "sell-on-social-media-iraq-kurdistan": ["comment-auto-reply", "inbox-auto-reply", "kurdish-arabic-replies"],
+  "kurdish-voice-notes-and-orders": ["kurdish-arabic-replies"],
+  "kurdish-ai-video-ads": ["schedule-posts"],
+};
+
+/** The short answer pages (/answers/<slug>) each page links to, by page key (see src/lib/site/aeo.ts): so every answer page has inbound links. */
+export const ANSWER_LINKS: Record<string, string[]> = {
+  home: ["connect-accounts"],
+  mcp: ["connect-accounts"],
+  "mcp/whatsapp": ["messaging-windows", "connect-accounts"],
+  "connect-ai": ["connect-accounts"],
+  "features/comment-auto-reply": ["messaging-windows"],
+  "features/inbox-auto-reply": ["messaging-windows"],
+  "features/schedule-posts": ["connect-accounts"],
 };

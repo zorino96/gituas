@@ -1,0 +1,163 @@
+{
+ "page": "features/kurdish-arabic-replies",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "reply-in-kurdish",
+    "q": "Can AI reply to my buyers in Kurdish?",
+    "a": "Yes. Gituas replies to comments and direct messages in the language and script the buyer used: Sorani Kurdish, Badini Kurdish, Kurdish in Latin letters or Arabic, in the tone you set. The interface is in Sorani, Arabic and English. It does not promise to understand every dialect, and unclear messages go to you.",
+    "speakable": true
+   },
+   {
+    "id": "badini-and-latin-script",
+    "q": "Does Gituas understand Badini and Kurdish in Latin letters?",
+    "a": "Yes. Gituas replies in the language and script the buyer used, so a buyer who writes Badini, or Kurdish in Latin letters, gets a reply the same way, as do buyers who write Sorani or Arabic. Voice notes on paid plans are read in Kurdish, and unclear ones are flagged.",
+    "table": {
+     "caption": "Which language and script Gituas replies in",
+     "columns": [
+      "Buyer writes in",
+      "Example",
+      "Gituas replies in"
+     ],
+     "rows": [
+      {
+       "head": "Sorani Kurdish",
+       "cells": [
+        "«نرخی چەندە؟»",
+        "Sorani Kurdish"
+       ]
+      },
+      {
+       "head": "Badini Kurdish",
+       "cells": [
+        "«بهایێ وێ چەندە؟»",
+        "Badini Kurdish"
+       ]
+      },
+      {
+       "head": "Kurdish in Latin letters",
+       "cells": [
+        "«Nirxî çende?»",
+        "Kurdish in Latin letters"
+       ]
+      },
+      {
+       "head": "Arabic",
+       "cells": [
+        "«كم السعر؟»",
+        "Arabic"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "reply-in-kurdish",
+    "q": "ئایا AI دەتوانێت بە کوردی وەڵامی کڕیارەکانم بداتەوە؟",
+    "a": "بەڵێ. گیتواس وەڵامی کۆمێنت و نامە ڕاستەوخۆکان دەداتەوە بەو زمان و نووسینەی کڕیار بەکاری هێناوە: کوردیی سۆرانی، کوردیی بادینی، کوردی بە پیتی لاتینی یان عەرەبی، بەو دەنگەی تۆ دایدەنێیت. ڕووکارەکە بە سۆرانی و عەرەبی و ئینگلیزییە. بەڵێن نادات هەموو زاراوەیەک تێبگات، و نامەی نادیار دەدرێتە دەست تۆ.",
+    "speakable": true
+   },
+   {
+    "id": "badini-and-latin-script",
+    "q": "ئایا گیتواس لە بادینی و کوردی بە پیتی لاتینی تێدەگات؟",
+    "a": "بەڵێ. گیتواس بەو زمان و نووسینەی کڕیار بەکاری هێناوە وەڵام دەداتەوە، بۆیە کڕیارێک بە بادینی، یان بە کوردی بە پیتی لاتینی بنووسێت، بەو شێوەیە وەڵام وەردەگرێت، هەروەک ئەوانەی بە سۆرانی یان عەرەبی دەنووسن. نامەی دەنگی لە پلانە پارەدارەکاندا بە کوردی دەخوێنرێتەوە، و نادیارەکان نیشان دەکرێن.",
+    "table": {
+     "caption": "Gituas بە کام زمان و نووسین وەڵام دەداتەوە",
+     "columns": [
+      "کڕیار بە چی دەنووسێت",
+      "نموونە",
+      "گیتواس بە چی وەڵام دەداتەوە"
+     ],
+     "rows": [
+      {
+       "head": "کوردیی سۆرانی",
+       "cells": [
+        "«نرخی چەندە؟»",
+        "کوردیی سۆرانی"
+       ]
+      },
+      {
+       "head": "کوردیی بادینی",
+       "cells": [
+        "«بهایێ وێ چەندە؟»",
+        "کوردیی بادینی"
+       ]
+      },
+      {
+       "head": "کوردی بە پیتی لاتینی",
+       "cells": [
+        "«Nirxî çende?»",
+        "کوردی بە پیتی لاتینی"
+       ]
+      },
+      {
+       "head": "عەرەبی",
+       "cells": [
+        "«كم السعر؟»",
+        "عەرەبی"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "reply-in-kurdish",
+    "q": "هل يستطيع الذكاء الاصطناعي الرد على مشتريّ بالكردية؟",
+    "a": "نعم. يرد Gituas على التعليقات والرسائل المباشرة بلغة المشتري وكتابته: الكردية السورانية أو البادينية أو الكردية بالحروف اللاتينية أو العربية، وبالنبرة التي تحددها. والواجهة بالسورانية والعربية والإنجليزية. ولا يعد بفهم كل لهجة، وتُسلَّم لك الرسائل غير الواضحة.",
+    "speakable": true
+   },
+   {
+    "id": "badini-and-latin-script",
+    "q": "هل يفهم Gituas البادينية والكردية بالحروف اللاتينية؟",
+    "a": "نعم. يرد Gituas بلغة المشتري وكتابته، فمن يكتب بالبادينية أو بالكردية بالحروف اللاتينية يتلقى رداً بالطريقة نفسها، وكذلك من يكتب بالسورانية أو العربية. وتُقرأ الرسائل الصوتية في الخطط المدفوعة بالكردية، وتُوسم غير الواضحة.",
+    "table": {
+     "caption": "بأي لغة وكتابة يرد Gituas",
+     "columns": [
+      "يكتب المشتري بـ",
+      "مثال",
+      "يرد Gituas بـ"
+     ],
+     "rows": [
+      {
+       "head": "الكردية السورانية",
+       "cells": [
+        "«نرخی چەندە؟»",
+        "الكردية السورانية"
+       ]
+      },
+      {
+       "head": "الكردية البادينية",
+       "cells": [
+        "«بهایێ وێ چەندە؟»",
+        "الكردية البادينية"
+       ]
+      },
+      {
+       "head": "الكردية بالحروف اللاتينية",
+       "cells": [
+        "«Nirxî çende?»",
+        "الكردية بالحروف اللاتينية"
+       ]
+      },
+      {
+       "head": "العربية",
+       "cells": [
+        "«كم السعر؟»",
+        "العربية"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

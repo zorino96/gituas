@@ -1,0 +1,49 @@
+{
+ "page": "mcp/tiktok",
+ "updated": "2026-12-09",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "TikTok MCP server",
+   "text": "TikTok MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the TikTok account you connected: list posts, read your account's rules and a post's status, write a boost plan, and prepare a post that you finish on TikTok."
+  },
+  "blocks": [
+   {
+    "id": "can-ai-post-to-tiktok",
+    "q": "Can Claude or ChatGPT post to TikTok for me?",
+    "a": "Not by itself. Through the Gituas MCP server, an AI app can prepare a TikTok post and write the caption, then give you a one-time personal link that works for about 15 minutes. You check your account's settings and press Post on TikTok's own page. Scheduling a TikTok post is coming soon.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "سێرڤەری MCPی تیکتۆک",
+   "text": "سێرڤەری MCPی تیکتۆک لە گیتواس وا دەکات ئەپێکی AI وەک Claude یان ChatGPT لەگەڵ ئەو ئەکاونتی تیکتۆکە کار بکات کە بەستووتەوە: پۆستەکان لیست بکات، یاساکانی ئەکاونتەکەت و دۆخی پۆستێک بخوێنێتەوە، پلانی بووست بنووسێت، و پۆستێک ئامادە بکات کە تۆ لە تیکتۆک تەواوی دەکەیت."
+  },
+  "blocks": [
+   {
+    "id": "can-ai-post-to-tiktok",
+    "q": "ئایا Claude یان ChatGPT دەتوانن بۆ من لە تیکتۆک پۆست بکەن؟",
+    "a": "بە تەنیا نا. لە ڕێگەی سێرڤەری MCPی گیتواسەوە، ئەپێکی AI دەتوانێت پۆستێکی تیکتۆک ئامادە بکات و کەپشنەکە بنووسێت، پاشان بەستەرێکی تایبەتیی یەک جاری پێت بدات کە نزیکەی ١٥ خولەک کار دەکات. تۆ ڕێکخستنەکانی ئەکاونتەکەت دەپشکنیت و لە پەڕەی خودی تیکتۆکدا Post دەکەیت. کاتبەندیکردنی پۆستی تیکتۆک بەم زووانە دێت.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "خادم MCP لتيك توك",
+   "text": "خادم MCP لتيك توك من Gituas يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT العمل مع حساب تيك توك الذي ربطته: عرض المنشورات، وقراءة قواعد حسابك وحالة المنشور، وكتابة خطة ترويج، وتجهيز منشور تكمله أنت على تيك توك."
+  },
+  "blocks": [
+   {
+    "id": "can-ai-post-to-tiktok",
+    "q": "هل يستطيع Claude أو ChatGPT النشر على تيك توك نيابةً عني؟",
+    "a": "ليس بمفرده. عبر خادم MCP من Gituas يستطيع تطبيق ذكاء اصطناعي تجهيز منشور تيك توك وكتابة الوصف، ثم يعطيك رابطاً شخصياً يعمل مرة واحدة نحو ١٥ دقيقة. تفحص أنت إعدادات حسابك وتضغط Post في صفحة تيك توك نفسها. وجدولة منشور تيك توك قريباً.",
+    "speakable": true
+   }
+  ]
+ }
+}

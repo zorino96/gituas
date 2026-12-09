@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "gituas.com" }) }));
+vi.mock("@/lib/db", () => ({ db: {} }));
+vi.mock("@/app/app/data", () => ({}));
+vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 
 import robots, { AI_AND_SEARCH_BOTS } from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { aeoKeyForPath, aeoUpdated, latestDate } from "@/lib/site/aeo";
 import { CONTENT_UPDATED, guideFor, guideSlugs } from "@/lib/site/content";
 import { SITE_LANGS, siteUrl } from "@/lib/site/langs";
 import { LEGAL_KEYS, LEGAL_UPDATED } from "@/lib/site/legal-i18n";
@@ -19,14 +23,13 @@ describe("sitemap", () => {
     for (const slug of guideSlugs()) for (const lang of SITE_LANGS) expect(m.has(siteUrl(lang, `/guides/${slug}`))).toBe(true);
   });
 
-  it("gives every URL its own last-modified date, from the page's registry entry or the guide file, not one site-wide date", async () => {
+  it("gives every URL its own last-modified date, the newer of the page's registry entry (or guide file) and its answer-engine copy, not one site-wide date", async () => {
     const m = await byUrl();
-    for (const p of SITE_PAGES) for (const lang of SITE_LANGS) expect(m.get(siteUrl(lang, p.path))!.lastModified, `${lang}${p.path}`).toBe(p.updated);
-    for (const slug of guideSlugs()) for (const lang of SITE_LANGS) expect(m.get(siteUrl(lang, `/guides/${slug}`))!.lastModified).toBe(guideFor("en", slug)?.updated ?? CONTENT_UPDATED);
+    for (const p of SITE_PAGES) for (const lang of SITE_LANGS) expect(m.get(siteUrl(lang, p.path))!.lastModified, `${lang}${p.path}`).toBe(latestDate(p.updated, aeoKeyForPath(p.path) ? aeoUpdated(aeoKeyForPath(p.path)!) : null));
+    for (const slug of guideSlugs()) for (const lang of SITE_LANGS) expect(m.get(siteUrl(lang, `/guides/${slug}`))!.lastModified).toBe(latestDate(guideFor("en", slug)?.updated ?? CONTENT_UPDATED, aeoUpdated(`guides/${slug}`)));
     const all = (await sitemap()).map((e) => String(e.lastModified));
     expect(all.every(Boolean)).toBe(true);
     expect(new Set(all).size).toBeGreaterThan(1);
-    expect(new Set(SITE_PAGES.map((p) => p.updated)).size).toBeGreaterThan(1);
   });
 
   it("drops changefreq and priority (search engines ignore them)", async () => {

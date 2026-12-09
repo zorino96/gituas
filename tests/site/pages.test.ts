@@ -6,6 +6,8 @@ vi.mock("@/lib/db", () => ({ db: {} }));
 vi.mock("@/app/app/data", () => ({}));
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 
+import AboutPage from "@/app/(site)/[lang]/about/page";
+import AnswerPageRoute from "@/app/(site)/[lang]/answers/[slug]/page";
 import ConnectAiPage from "@/app/(site)/[lang]/connect-ai/page";
 import FactsPage from "@/app/(site)/[lang]/facts/page";
 import ComparePage from "@/app/(site)/[lang]/compare/[slug]/page";
@@ -13,10 +15,12 @@ import FeaturePageRoute from "@/app/(site)/[lang]/features/[slug]/page";
 import McpHubPage from "@/app/(site)/[lang]/mcp/page";
 import McpPlatformPage from "@/app/(site)/[lang]/mcp/[platform]/page";
 import GuidePage from "@/app/(site)/[lang]/guides/[slug]/page";
+import SiteHome from "@/app/(site)/[lang]/page";
+import PricingPage from "@/app/(site)/[lang]/pricing/page";
 import { GuidesIndexView, LandingView } from "@/app/(site)/_components/views";
 import { PLATFORM_GUIDES } from "@/app/(site)/_components/mcp-views";
 import { publicTools } from "@/lib/mcp/catalog";
-import { compareFor, compareSlugs, featureFor, featureSlugs, guideSlugs, guidesFor, landingFor, mcpPlatformFor } from "@/lib/site/content";
+import { answerSlugs, compareFor, compareSlugs, featureFor, featureSlugs, guideSlugs, guidesFor, landingFor, mcpPlatformFor } from "@/lib/site/content";
 import factsJson from "@/lib/site/content/facts.json";
 import mcpJson from "@/lib/site/content/mcp.json";
 import { MCP_PLATFORMS, SITE_LANGS, type SiteLang } from "@/lib/site/langs";
@@ -38,7 +42,10 @@ async function renderAll(lang: SiteLang): Promise<Record<string, string>> {
   for (const slug of featureSlugs()) out[`/features/${slug}`] = html(await FeaturePageRoute(p({ lang, slug })));
   for (const slug of compareSlugs()) out[`/compare/${slug}`] = html(await ComparePage(p({ lang, slug })));
   for (const slug of guideSlugs()) out[`/guides/${slug}`] = html(await GuidePage(p({ lang, slug })));
-  out[""] = html(LandingView({ lang, landing: landingFor(lang), facts: pricingFacts() }));
+  for (const slug of answerSlugs()) out[`/answers/${slug}`] = html(await AnswerPageRoute(p({ lang, slug })));
+  out["/pricing"] = html(await PricingPage(p({ lang })));
+  out["/about"] = html(await AboutPage(p({ lang })));
+  out[""] = html(await SiteHome(p({ lang })));
   out["/guides"] = html(GuidesIndexView({ lang }));
   return out;
 }
@@ -131,7 +138,7 @@ describe("MCP, facts and feature pages", () => {
 
   it("registers every new page, with a route file behind each registered address", () => {
     const paths = SITE_PAGES.map((x) => x.path);
-    for (const needed of ["/mcp", "/facts", "/connect-ai", ...MCP_PLATFORMS.map((x) => `/mcp/${x}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`)]) expect(paths, needed).toContain(needed);
+    for (const needed of ["/mcp", "/facts", "/connect-ai", ...MCP_PLATFORMS.map((x) => `/mcp/${x}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`), ...answerSlugs().map((s) => `/answers/${s}`)]) expect(paths, needed).toContain(needed);
     expect(new Set(paths).size).toBe(paths.length);
     const route = (path: string) => {
       const segs = path.split("/").filter(Boolean);
@@ -159,7 +166,7 @@ describe("MCP, facts and feature pages", () => {
           if (path !== from) inbound.set(path, (inbound.get(path) ?? new Set()).add(from));
         }
       }
-      for (const x of SITE_PAGES.filter((y) => /^\/(mcp|facts|features|compare|connect-ai)/.test(y.path))) expect(inbound.get(x.path)?.size ?? 0, `${lang}${x.path} has no inbound link`).toBeGreaterThan(0);
+      for (const x of SITE_PAGES.filter((y) => /^\/(mcp|facts|features|compare|connect-ai|answers)/.test(y.path))) expect(inbound.get(x.path)?.size ?? 0, `${lang}${x.path} has no inbound link`).toBeGreaterThan(0);
       for (const g of guideSlugs()) expect(inbound.get(`/guides/${g}`)?.size ?? 0, `${lang}/guides/${g}`).toBeGreaterThan(0);
     }
   });
@@ -176,7 +183,7 @@ describe("MCP, facts and feature pages", () => {
   it("writes valid structured data on every new page: a web page, breadcrumbs and an FAQ, with unique ids", async () => {
     for (const lang of SITE_LANGS) {
       const pages = await renderAll(lang);
-      for (const path of ["/connect-ai", "/mcp", "/facts", ...MCP_PLATFORMS.map((x) => `/mcp/${x}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`)]) {
+      for (const path of ["/connect-ai", "/mcp", "/facts", ...MCP_PLATFORMS.map((x) => `/mcp/${x}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`), ...answerSlugs().map((s) => `/answers/${s}`)]) {
         const m = pages[path].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
         expect(m, `${lang}${path}`).toBeTruthy();
         const g = JSON.parse(m![1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'")) as { "@graph": { "@type": string; "@id"?: string }[] };
@@ -185,6 +192,42 @@ describe("MCP, facts and feature pages", () => {
         if (path.startsWith("/mcp") || path.startsWith("/features") || path === "/connect-ai") expect(types, `${lang}${path}`).toContain("HowTo");
         const ids = g["@graph"].map((n) => n["@id"]).filter(Boolean);
         expect(new Set(ids).size, `${lang}${path} ids`).toBe(ids.length);
+      }
+    }
+  });
+
+  it("gives the answer pages their own definition, answer, blocks and anchors, and the FAQ questions an anchor each", async () => {
+    for (const lang of SITE_LANGS) {
+      const pages = await renderAll(lang);
+      for (const slug of answerSlugs()) {
+        const body = pages[`/answers/${slug}`];
+        expect(body, `${lang}/${slug}`).toContain('class="site-answer"');
+        expect(body.match(/<h1>/g)?.length, `${lang}/${slug} h1`).toBe(1);
+      }
+      for (const [path, body] of Object.entries(pages)) {
+        const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+        expect(new Set(ids).size, `${lang}${path} duplicate ids: ${ids.filter((x, i) => ids.indexOf(x) !== i).join(" ")}`).toBe(ids.length);
+        for (const m of body.matchAll(/<h3 id="(faq-\d+)">/g)) expect(m[1]).toMatch(/^faq-[1-9]\d*$/);
+      }
+    }
+  });
+
+  it("only names speakable parts that exist in the page's own HTML", async () => {
+    for (const lang of SITE_LANGS) {
+      const pages = await renderAll(lang);
+      for (const [path, body] of Object.entries(pages)) {
+        const ld = body.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+        if (!ld) continue;
+        const nodes = (JSON.parse(ld[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'")) as { "@graph": { "@type": string; speakable?: { "@type": string; cssSelector: string[] } }[] })["@graph"];
+        for (const n of nodes) {
+          if (!n.speakable) continue;
+          expect(n.speakable["@type"]).toBe("SpeakableSpecification");
+          expect(n.speakable.cssSelector.length, `${lang}${path}`).toBeGreaterThan(0);
+          for (const sel of n.speakable.cssSelector) {
+            const cls = sel.replace(/^\./, "");
+            expect(new RegExp(`class="([^"]* )?${cls}( [^"]*)?"`).test(body), `${lang}${path}: ${sel} is not in the page`).toBe(true);
+          }
+        }
       }
     }
   });

@@ -1,0 +1,76 @@
+{
+  "page": "compare/gituas-vs-mangbot",
+  "updated": "2026-12-09",
+  "en": {
+    "blocks": [
+      {
+        "id": "which-fits-gituas-or-mangbot",
+        "q": "Should a shop choose Gituas or MangBot?",
+        "a": "MangBot suits shops that mainly need fixed replies, tags, likes and private messages on Facebook post comments, set up post by post, while Gituas suits shops that want AI replies in the buyer's language and script, prices taken from their product data, and messages, orders and scheduling in one place. Check mangbot.com for MangBot's current plans.",
+        "speakable": true,
+        "link": {
+          "path": "/features/comment-auto-reply",
+          "label": "Automatic replies to comments"
+        }
+      },
+      {
+        "id": "gituas-cost-vs-mangbot",
+        "q": "What does Gituas cost compared with MangBot?",
+        "a": "Gituas has a Free plan with no time limit, Basic at ${usd:BASIC} a month, Pro at ${usd:PRO} and Max at ${usd:MAX}, all in US dollars, and each paid plan includes a monthly AI credit. MangBot prices its plans per page per month, and its current prices and currency are on mangbot.com, so this page quotes none.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "Gituas plans and prices"
+        }
+      }
+    ]
+  },
+  "ku": {
+    "blocks": [
+      {
+        "id": "which-fits-gituas-or-mangbot",
+        "q": "دوکانێک گیتواس هەڵبژێرێت یان MangBot؟",
+        "a": "MangBot بۆ ئەو دوکانانە گونجاوە کە بەگشتی وەڵامی جێگیر، تاگ، لایک و نامەی تایبەتیان پێویستە لەسەر کۆمێنتی پۆستەکانی فەیسبووک، پۆست بە پۆست ڕێکخراو، و گیتواس بۆ ئەوانە گونجاوە کە وەڵامی AI یان دەوێت بە زمان و نووسینی کڕیار، نرخ لە زانیاری بەرهەمەکانیانەوە، و نامە و داواکاری و کاتبەندکردن لە یەک شوێن. بۆ پلانە ئێستاکانی MangBot، mangbot.com ببینە.",
+        "speakable": true,
+        "link": {
+          "path": "/features/comment-auto-reply",
+          "label": "وەڵامی خۆکار بۆ کۆمێنتەکان"
+        }
+      },
+      {
+        "id": "gituas-cost-vs-mangbot",
+        "q": "نرخی گیتواس بەرامبەر MangBot چۆنە؟",
+        "a": "گیتواس پلانێکی بەخۆڕایی هەیە بێ سنووری کات، بنەڕەت بە {usd:BASIC} دۆلار لە مانگێکدا، پرۆ بە {usd:PRO} دۆلار و ماکس بە {usd:MAX} دۆلار، هەموو بە دۆلاری ئەمریکی، و هەر پلانێکی پارەدار باڵانسی مانگانەی AI ی تێدایە. MangBot پلانەکانی بۆ هەر پەیجێک لە مانگێکدا نرخیان بۆ دانراوە، و نرخە ئێستاکان و دراوەکە لە mangbot.com دان، بۆیە ئەم لاپەڕەیە هیچیان نانووسێت.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "پلان و نرخەکانی گیتواس"
+        }
+      }
+    ]
+  },
+  "ar": {
+    "blocks": [
+      {
+        "id": "which-fits-gituas-or-mangbot",
+        "q": "هل أختار Gituas أم MangBot لمتجري؟",
+        "a": "يناسب MangBot المتاجر التي تحتاج غالباً إلى ردود ثابتة ووسوم وإعجابات ورسائل خاصة على تعليقات منشورات فيسبوك، تُضبط منشوراً بمنشور، ويناسب Gituas من يريد ردوداً بالذكاء الاصطناعي بلغة المشتري وكتابته، وأسعاراً من بيانات منتجاته، والرسائل والطلبات والجدولة في مكان واحد. وللخطط الحالية لـ MangBot راجع mangbot.com.",
+        "speakable": true,
+        "link": {
+          "path": "/features/comment-auto-reply",
+          "label": "الردود التلقائية على التعليقات"
+        }
+      },
+      {
+        "id": "gituas-cost-vs-mangbot",
+        "q": "كم يكلف Gituas مقارنة بـ MangBot؟",
+        "a": "لدى Gituas خطة مجانية بلا مدة محددة، والأساسية بسعر {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO} دولار، وماكس {usd:MAX} دولار، كلها بالدولار الأمريكي، وتتضمن كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي. أما MangBot فيسعّر خططه لكل صفحة شهرياً، وأسعاره الحالية وعملته على mangbot.com، لذلك لا تنقل هذه الصفحة أياً منها.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "خطط Gituas وأسعاره"
+        }
+      }
+    ]
+  }
+}

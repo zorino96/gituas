@@ -1,0 +1,323 @@
+{
+ "slug": "messaging-windows",
+ "published": "2026-12-09",
+ "updated": "2026-12-09",
+ "en": {
+  "slug": "messaging-windows",
+  "metaTitle": "Messaging rules: when can a business message a buyer?",
+  "metaDescription": "Facebook, Instagram and WhatsApp let a business send a free-form message within 24 hours of the buyer's last message. See the rules and what Gituas does.",
+  "h1": "When can a business message a buyer on Facebook, Instagram and WhatsApp?",
+  "answer": "A business can send a free-form message on Facebook, Instagram or WhatsApp only within 24 hours after the buyer's last message. After that, WhatsApp allows only an approved message template, and Gituas sends one only to a customer who wrote first. A comment can get one private reply, within 7 days. Meta's current documentation applies.",
+  "blocks": [
+   {
+    "id": "whatsapp-after-24-hours",
+    "q": "Can I message a customer on WhatsApp after 24 hours?",
+    "a": "Only with an approved message template. Gituas sends a template only to a customer who wrote to your number first, one customer at a time, and never after the customer writes STOP. Free-form messages go only within 24 hours of the customer's last message. Meta's current documentation applies.",
+    "speakable": true
+   },
+   {
+    "id": "facebook-instagram-24-hours",
+    "q": "What is the 24-hour rule on Messenger and Instagram?",
+    "a": "On Messenger and Instagram, a business may send a free-form message only within 24 hours after the buyer's last message. Gituas follows this rule and does not send a free-form message outside the window. When the buyer writes again, the window opens again. Meta's current documentation applies if the rule changes.",
+    "speakable": true
+   },
+   {
+    "id": "private-reply-to-a-comment",
+    "q": "Can a Facebook Page or Instagram account message someone who commented?",
+    "a": "Yes, once. Meta allows one private reply per comment, sent within 7 days of the comment. Gituas follows that rule: it posts a short public reply and sends the price and details in that single private message. If the buyer answers, that answer opens the 24-hour window for more messages.",
+    "speakable": true
+   },
+   {
+    "id": "rules-by-platform",
+    "q": "What are the messaging rules on each platform?",
+    "a": "Facebook and Instagram allow a free-form message within 24 hours after the buyer's last message, and one private reply to a comment within 7 days. WhatsApp allows free-form messages within 24 hours and approved templates outside that window. Gituas follows each rule.",
+    "table": {
+     "caption": "Messaging rules on Facebook, Instagram and WhatsApp",
+     "columns": [
+      "Platform",
+      "Free-form messages",
+      "Reply to a comment privately",
+      "What Gituas does"
+     ],
+     "rows": [
+      {
+       "head": "Facebook",
+       "cells": [
+        "Within 24 hours of the buyer's last message",
+        "One private reply per comment, within 7 days",
+        "Replies inside the window and sends one private reply per comment"
+       ]
+      },
+      {
+       "head": "Instagram",
+       "cells": [
+        "Within 24 hours of the buyer's last message",
+        "One private reply per comment, within 7 days",
+        "Replies inside the window and sends one private reply per comment"
+       ]
+      },
+      {
+       "head": "WhatsApp",
+       "cells": [
+        "Within 24 hours of the customer's last message",
+        "Not applicable",
+        "Replies inside the window, and outside it sends only an approved template to a customer who wrote first"
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can I send a customer a message after 24 hours?",
+    "a": "Not a free-form one. After 24 hours only a WhatsApp template, sent to a customer who wrote first, can still go out. On Facebook and Instagram you wait until the buyer writes again."
+   },
+   {
+    "q": "Does a new message from the buyer open the window again?",
+    "a": "Yes. Each new message from the buyer opens a new 24-hour window for replies."
+   },
+   {
+    "q": "Does Gituas follow these rules?",
+    "a": "Yes. Gituas replies inside the window, sends one private reply per comment and, on WhatsApp, sends an approved template outside the window only to a customer who wrote first."
+   },
+   {
+    "q": "Where can I read Meta's current rules?",
+    "a": "In Meta's own documentation for Messenger, Instagram and WhatsApp. The rules can change, and Meta's current documentation applies."
+   }
+  ],
+  "related": {
+   "guides": [
+    "automatic-replies-facebook-instagram-comments",
+    "ai-replies-without-inventing-prices"
+   ],
+   "features": [
+    "inbox-auto-reply",
+    "comment-auto-reply"
+   ],
+   "mcp": [
+    "whatsapp"
+   ]
+  },
+  "definition": {
+   "id": "definition",
+   "term": "24-hour messaging window",
+   "alternateNames": [
+    "24-hour window"
+   ],
+   "text": "The 24-hour messaging window is the period after a buyer's last message during which a business may reply with a free-form message on Messenger, Instagram or WhatsApp. When the buyer writes again, the window opens anew."
+  }
+ },
+ "ku": {
+  "slug": "messaging-windows",
+  "metaTitle": "یاساکانی نامە: کەی دەتوانێت بیزنسێک نامە بنێرێت؟",
+  "metaDescription": "فەیسبووک و ئینستاگرام و واتساپ ڕێگە دەدەن بیزنسێک لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار نامەی ئازاد بنێرێت. یاساکان و کاری گیتواس ببینە.",
+  "h1": "کەی دەتوانێت بیزنسێک لە فەیسبووک و ئینستاگرام و واتساپ نامە بۆ کڕیار بنێرێت؟",
+  "answer": "بیزنسێک تەنها لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار دەتوانێت نامەی ئازاد لە فەیسبووک و ئینستاگرام و واتساپ بنێرێت. دوای ئەوە واتساپ تەنها ڕێگە بە قاڵبی نامەی پەسەندکراو دەدات، و گیتواس تەنها بۆ کڕیارێکی دەنێرێت کە سەرەتا خۆی نووسیبێتی. کۆمێنتێک دەتوانێت یەک وەڵامی تایبەتی هەبێت، لە ماوەی ٧ ڕۆژدا. بەڵگەنامەی ئێستای میتا جێبەجێ دەکرێت.",
+  "blocks": [
+   {
+    "id": "whatsapp-after-24-hours",
+    "q": "دوای ٢٤ کاتژمێر دەتوانم لە واتساپ نامە بۆ کڕیار بنێرم؟",
+    "a": "تەنها بە قاڵبی نامەی پەسەندکراو. گیتواس قاڵب تەنها بۆ کڕیارێک دەنێرێت کە سەرەتا خۆی بۆ ژمارەکەت نووسیبێتی، هەر جارە بۆ یەک کڕیار، و هەرگیز دوای ئەوەی کڕیار STOP بنووسێت. نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار دەنێردرێت. بەڵگەنامەی ئێستای میتا جێبەجێ دەکرێت.",
+    "speakable": true
+   },
+   {
+    "id": "facebook-instagram-24-hours",
+    "q": "یاسای ٢٤ کاتژمێری ماسنجەر و ئینستاگرام چییە؟",
+    "a": "لە ماسنجەر و ئینستاگرام، بیزنسێک تەنها لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار دەتوانێت نامەی ئازاد بنێرێت. گیتواس ئەم یاسایە دەپارێزێت و لە دەرەوەی پەنجەرەکە نامەی ئازاد نانێرێت. کاتێک کڕیار دووبارە دەنووسێت، پەنجەرەکە دووبارە دەکرێتەوە. ئەگەر یاساکە بگۆڕدرێت بەڵگەنامەی ئێستای میتا جێبەجێ دەکرێت.",
+    "speakable": true
+   },
+   {
+    "id": "private-reply-to-a-comment",
+    "q": "پەیجی فەیسبووک یان ئەکاونتی ئینستاگرام دەتوانێت نامە بۆ ئەو کەسە بنێرێت کە کۆمێنتی کردووە؟",
+    "a": "بەڵێ، یەک جار. میتا بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت ڕێگە پێدەدات، لە ماوەی ٧ ڕۆژی کۆمێنتەکەدا. گیتواس ئەو یاسایە دەپارێزێت: وەڵامێکی گشتیی کورت دەنووسێت و نرخ و وردەکارییەکان لەو یەک نامە تایبەتەدا دەنێرێت. ئەگەر کڕیار وەڵام بداتەوە، ئەو وەڵامە پەنجەرەی ٢٤ کاتژمێر بۆ نامەی زیاتر دەکاتەوە.",
+    "speakable": true
+   },
+   {
+    "id": "rules-by-platform",
+    "q": "یاساکانی نامە لەسەر هەر پلاتفۆرمێک چین؟",
+    "a": "فەیسبووک و ئینستاگرام لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار نامەی ئازاد ڕێگە پێدەدەن، و یەک وەڵامی تایبەت بۆ کۆمێنتێک لە ماوەی ٧ ڕۆژدا. واتساپ نامەی ئازاد لە ٢٤ کاتژمێردا و قاڵبی پەسەندکراو لە دەرەوەی ئەو پەنجەرەیە ڕێگە پێدەدات. گیتواس هەر یاسایەک دەپارێزێت.",
+    "table": {
+     "caption": "یاساکانی نامە لە فەیسبووک و ئینستاگرام و واتساپ",
+     "columns": [
+      "پلاتفۆرم",
+      "نامەی ئازاد",
+      "وەڵامی تایبەت بۆ کۆمێنت",
+      "گیتواس چی دەکات"
+     ],
+     "rows": [
+      {
+       "head": "فەیسبووک",
+       "cells": [
+        "لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار",
+        "یەک وەڵامی تایبەت بۆ هەر کۆمێنتێک، لە ماوەی ٧ ڕۆژدا",
+        "لە ناو پەنجەرەکەدا وەڵام دەداتەوە و بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت دەنێرێت"
+       ]
+      },
+      {
+       "head": "ئینستاگرام",
+       "cells": [
+        "لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار",
+        "یەک وەڵامی تایبەت بۆ هەر کۆمێنتێک، لە ماوەی ٧ ڕۆژدا",
+        "لە ناو پەنجەرەکەدا وەڵام دەداتەوە و بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت دەنێرێت"
+       ]
+      },
+      {
+       "head": "واتساپ",
+       "cells": [
+        "لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کڕیار",
+        "نابێت",
+        "لە ناو پەنجەرەکەدا وەڵام دەداتەوە، و لە دەرەوەی تەنها قاڵبی پەسەندکراو دەنێرێت بۆ کڕیارێک سەرەتا نووسیبێتی"
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": "دوای ٢٤ کاتژمێر دەتوانم نامە بۆ کڕیار بنێرم؟",
+    "a": "نامەی ئازاد نا. دوای ٢٤ کاتژمێر تەنها قاڵبی واتساپ، کە بۆ کڕیارێک دەنێردرێت سەرەتا نووسیبێتی، هێشتا دەنێردرێت. لە فەیسبووک و ئینستاگرام چاوەڕێ دەکەیت هەتا کڕیار دووبارە بنووسێت."
+   },
+   {
+    "q": "ئایا نامەیەکی نوێی کڕیار پەنجەرەکە دووبارە دەکاتەوە؟",
+    "a": "بەڵێ. هەر نامەیەکی نوێی کڕیار پەنجەرەیەکی نوێی ٢٤ کاتژمێری بۆ وەڵام دەکاتەوە."
+   },
+   {
+    "q": "ئایا گیتواس ئەم یاسایانە دەپارێزێت؟",
+    "a": "بەڵێ. گیتواس لە ناو پەنجەرەکەدا وەڵام دەداتەوە، بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت دەنێرێت، و لە واتساپدا لە دەرەوەی پەنجەرەکە تەنها قاڵبی پەسەندکراو دەنێرێت بۆ کڕیارێک سەرەتا نووسیبێتی."
+   },
+   {
+    "q": "یاساکانی ئێستای میتا لە کوێ دەخوێنمەوە؟",
+    "a": "لە بەڵگەنامەی خودی میتا بۆ ماسنجەر و ئینستاگرام و واتساپ. یاساکان دەتوانن بگۆڕدرێن، و بەڵگەنامەی ئێستای میتا جێبەجێ دەکرێت."
+   }
+  ],
+  "related": {
+   "guides": [
+    "automatic-replies-facebook-instagram-comments",
+    "ai-replies-without-inventing-prices"
+   ],
+   "features": [
+    "inbox-auto-reply",
+    "comment-auto-reply"
+   ],
+   "mcp": [
+    "whatsapp"
+   ]
+  },
+  "definition": {
+   "id": "definition",
+   "term": "پەنجەرەی نامەی ٢٤ کاتژمێری",
+   "alternateNames": [
+    "پەنجەرەی ٢٤ کاتژمێری"
+   ],
+   "text": "پەنجەرەی نامەی ٢٤ کاتژمێری ئەو ماوەیەیە دوای دوایین نامەی کڕیار کە تێیدا بیزنسێک دەتوانێت بە نامەی ئازاد وەڵام بداتەوە لە ماسنجەر و ئینستاگرام و واتساپ. کاتێک کڕیار دووبارە دەنووسێت، پەنجەرەکە لە نوێوە دەکرێتەوە."
+  }
+ },
+ "ar": {
+  "slug": "messaging-windows",
+  "metaTitle": "قواعد المراسلة: متى يستطيع المتجر مراسلة المشتري؟",
+  "metaDescription": "تتيح فيسبوك وإنستغرام وواتساب للمتجر إرسال رسالة حرة خلال ٢٤ ساعة من آخر رسالة للمشتري. تعرّف على القواعد وعلى ما يفعله Gituas.",
+  "h1": "متى يستطيع المتجر مراسلة المشتري على فيسبوك وإنستغرام وواتساب؟",
+  "answer": "يستطيع المتجر إرسال رسالة حرة على فيسبوك أو إنستغرام أو واتساب خلال ٢٤ ساعة فقط من آخر رسالة للمشتري. وبعدها يسمح واتساب بقالب رسالة معتمد فقط، ولا يرسله Gituas إلا لزبون كتب أولاً. ويحصل التعليق على رد خاص واحد خلال ٧ أيام. وتسري وثائق Meta الحالية.",
+  "blocks": [
+   {
+    "id": "whatsapp-after-24-hours",
+    "q": "هل أكدر ارسل رسالة واتساب للزبون بعد ٢٤ ساعة؟",
+    "a": "فقط بقالب رسالة معتمد. ولا يرسل Gituas القالب إلا لزبون كتب إلى رقمك أولاً، لزبون واحد في كل مرة، ولا يرسله أبداً بعد أن يكتب الزبون STOP. والرسائل الحرة تُرسل خلال ٢٤ ساعة من آخر رسالة للزبون فقط. وتسري وثائق Meta الحالية.",
+    "speakable": true
+   },
+   {
+    "id": "facebook-instagram-24-hours",
+    "q": "ما قاعدة الـ٢٤ ساعة في ماسنجر وإنستغرام؟",
+    "a": "في ماسنجر وإنستغرام يجوز للمتجر إرسال رسالة حرة خلال ٢٤ ساعة فقط من آخر رسالة للمشتري. ويلتزم Gituas بهذه القاعدة ولا يرسل رسالة حرة خارج النافذة. وحين يكتب المشتري من جديد تُفتح النافذة من جديد. وإن تغيرت القاعدة فتسري وثائق Meta الحالية.",
+    "speakable": true
+   },
+   {
+    "id": "private-reply-to-a-comment",
+    "q": "هل تقدر الصفحة أو الحساب إرسال رسالة لمن علّق؟",
+    "a": "نعم، مرة واحدة. تسمح Meta برد خاص واحد لكل تعليق، يُرسل خلال ٧ أيام من التعليق. ويلتزم Gituas بهذه القاعدة: ينشر رداً علنياً قصيراً ويرسل السعر والتفاصيل في تلك الرسالة الخاصة الوحيدة. وإذا ردّ المشتري فإن رده يفتح نافذة الـ٢٤ ساعة لمزيد من الرسائل.",
+    "speakable": true
+   },
+   {
+    "id": "rules-by-platform",
+    "q": "ما قواعد المراسلة على كل منصة؟",
+    "a": "تسمح فيسبوك وإنستغرام برسالة حرة خلال ٢٤ ساعة من آخر رسالة للمشتري، وبرد خاص واحد على التعليق خلال ٧ أيام. ويسمح واتساب برسائل حرة خلال ٢٤ ساعة وبقوالب معتمدة خارج هذه النافذة. ويلتزم Gituas بكل قاعدة.",
+    "table": {
+     "caption": "قواعد المراسلة في فيسبوك وإنستغرام وواتساب",
+     "columns": [
+      "المنصة",
+      "الرسائل الحرة",
+      "الرد الخاص على تعليق",
+      "ما يفعله Gituas"
+     ],
+     "rows": [
+      {
+       "head": "فيسبوك",
+       "cells": [
+        "خلال ٢٤ ساعة من آخر رسالة للمشتري",
+        "رد خاص واحد لكل تعليق، خلال ٧ أيام",
+        "يرد داخل النافذة ويرسل رداً خاصاً واحداً لكل تعليق"
+       ]
+      },
+      {
+       "head": "إنستغرام",
+       "cells": [
+        "خلال ٢٤ ساعة من آخر رسالة للمشتري",
+        "رد خاص واحد لكل تعليق، خلال ٧ أيام",
+        "يرد داخل النافذة ويرسل رداً خاصاً واحداً لكل تعليق"
+       ]
+      },
+      {
+       "head": "واتساب",
+       "cells": [
+        "خلال ٢٤ ساعة من آخر رسالة للزبون",
+        "لا ينطبق",
+        "يرد داخل النافذة، وخارجها يرسل قالباً معتمداً فقط لزبون كتب أولاً"
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": "هل أكدر ارسل رسالة للزبون بعد ٢٤ ساعة؟",
+    "a": "ليست رسالة حرة. بعد ٢٤ ساعة لا يخرج إلا قالب واتساب، يُرسل لزبون كتب أولاً. وفي فيسبوك وإنستغرام تنتظر حتى يكتب المشتري من جديد."
+   },
+   {
+    "q": "هل تفتح رسالة جديدة من المشتري النافذة من جديد؟",
+    "a": "نعم. كل رسالة جديدة من المشتري تفتح نافذة جديدة مدتها ٢٤ ساعة للرد."
+   },
+   {
+    "q": "هل يلتزم Gituas بهذه القواعد؟",
+    "a": "نعم. يرد Gituas داخل النافذة، ويرسل رداً خاصاً واحداً لكل تعليق، وفي واتساب يرسل خارج النافذة قالباً معتمداً فقط لزبون كتب أولاً."
+   },
+   {
+    "q": "أين أقرأ قواعد Meta الحالية؟",
+    "a": "في وثائق Meta نفسها لماسنجر وإنستغرام وواتساب. وقد تتغير القواعد، وتسري وثائق Meta الحالية."
+   }
+  ],
+  "related": {
+   "guides": [
+    "automatic-replies-facebook-instagram-comments",
+    "ai-replies-without-inventing-prices"
+   ],
+   "features": [
+    "inbox-auto-reply",
+    "comment-auto-reply"
+   ],
+   "mcp": [
+    "whatsapp"
+   ]
+  },
+  "definition": {
+   "id": "definition",
+   "term": "نافذة المراسلة ٢٤ ساعة",
+   "alternateNames": [
+    "نافذة الـ٢٤ ساعة"
+   ],
+   "text": "نافذة المراسلة ٢٤ ساعة هي المدة التي تلي آخر رسالة للمشتري، ويجوز فيها للمتجر أن يرد برسالة حرة على ماسنجر أو إنستغرام أو واتساب. وحين يكتب المشتري من جديد تُفتح النافذة من جديد."
+  }
+ }
+}

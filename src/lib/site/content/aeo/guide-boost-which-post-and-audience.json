@@ -1,0 +1,130 @@
+{
+ "page": "guides/boost-which-post-and-audience",
+ "updated": "2026-12-09",
+ "en": {
+  "blocks": [
+   {
+    "id": "which-post-to-boost",
+    "q": "Which post should a small shop boost?",
+    "a": "Boost a post that already draws orders, messages and comments, because it has shown that buyers care. Orders count most. If no post has orders, take the one with the most messages, and if none has any, wait and ask again later. Gituas suggests the post, platform, audience and daily budget; you buy the ad in Meta's own tools.",
+    "table": {
+     "caption": "Signals to rank before boosting a post",
+     "columns": [
+      "Signal",
+      "Why it matters"
+     ],
+     "rows": [
+      {
+       "head": "Orders",
+       "cells": [
+        "They are closest to money, so they count most."
+       ]
+      },
+      {
+       "head": "Messages",
+       "cells": [
+        "They show interest before an order, and decide when no post has orders."
+       ]
+      },
+      {
+       "head": "Comments",
+       "cells": [
+        "They show interest early, before it becomes an order."
+       ]
+      },
+      {
+       "head": "Linked product",
+       "cells": [
+        "Replies use the product's name, photos, prices and sizes, so link it before boosting."
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "which-post-to-boost",
+    "q": "دوکانێکی بچووک کام پۆست بووست بکات؟",
+    "a": "پۆستێک بووست بکە کە پێشتر داواکاری و نامە و کۆمێنتی بۆ هاتووە، چونکە نیشانی داوە کڕیاران گرنگیی پێ دەدەن. داواکاری لە هەموو شتێک گرنگترە. ئەگەر هیچ پۆستێک داواکاریی نەبوو، ئەوەی زۆرترین نامەی هەیە هەڵبژێرە، و ئەگەر هیچیان نەبوو، چاوەڕێ بکە و دواتر دووبارە بپرسە. گیتواس پۆست و پلاتفۆرم و بینەر و بودجەی ڕۆژانە پێشنیار دەکات؛ ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕیت.",
+    "table": {
+     "caption": "ئەو نیشانانەی پێش بووستکردنی پۆست ڕیز دەکرێن",
+     "columns": [
+      "نیشانە",
+      "بۆچی گرنگە"
+     ],
+     "rows": [
+      {
+       "head": "داواکاری",
+       "cells": [
+        "نزیکترینن لە پارە، بۆیە گرنگترینن."
+       ]
+      },
+      {
+       "head": "نامە",
+       "cells": [
+        "پێش داواکاری حەزی کڕیار نیشان دەدەن، و کاتێک هیچ پۆستێک داواکاریی نەبێت بڕیار دەدەن."
+       ]
+      },
+      {
+       "head": "کۆمێنت",
+       "cells": [
+        "زوو حەزی کڕیار نیشان دەدەن، پێش ئەوەی ببێتە داواکاری."
+       ]
+      },
+      {
+       "head": "بەرهەمی بەستراو",
+       "cells": [
+        "وەڵامەکان ناو و وێنە و نرخ و قیاسی بەرهەمەکە بەکاردێنن، بۆیە پێش بووستکردن ببەستەوە."
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "which-post-to-boost",
+    "q": "أي منشور يجب أن يروّجه متجر صغير؟",
+    "a": "روّج لمنشور يجذب أصلاً طلبات ورسائل وتعليقات، لأنه أثبت أن المشترين يهتمون به. والطلبات هي الأهم. وإن لم يكن لأي منشور طلبات فخذ الأكثر رسائل، وإن لم يكن لأي منشور شيء فانتظر واسأل لاحقاً. يقترح Gituas المنشور والمنصة والجمهور والميزانية اليومية، وتشتري الإعلان من أدوات Meta نفسها.",
+    "table": {
+     "caption": "إشارات تُرتَّب قبل الترويج لمنشور",
+     "columns": [
+      "الإشارة",
+      "لماذا هي مهمة"
+     ],
+     "rows": [
+      {
+       "head": "الطلبات",
+       "cells": [
+        "هي الأقرب إلى المال، لذلك هي الأهم."
+       ]
+      },
+      {
+       "head": "الرسائل",
+       "cells": [
+        "تُظهر الاهتمام قبل الطلب، وتحسم الأمر حين لا يملك أي منشور طلبات."
+       ]
+      },
+      {
+       "head": "التعليقات",
+       "cells": [
+        "تُظهر الاهتمام مبكراً قبل أن يصير طلباً."
+       ]
+      },
+      {
+       "head": "المنتج المربوط",
+       "cells": [
+        "تستخدم الردود اسم المنتج وصوره وأسعاره ومقاساته، فاربطه قبل الترويج."
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -10,9 +10,16 @@ import g6 from "./content/guides/ai-replies-without-inventing-prices.json";
 import factsJson from "./content/facts.json";
 import feature1 from "./content/features/comment-auto-reply.json";
 import compare1 from "./content/compare/ai-replies-vs-keyword-bots.json";
+import compare2 from "./content/compare/gituas-vs-manychat.json";
+import compare3 from "./content/compare/gituas-vs-mangbot.json";
 import feature2 from "./content/features/inbox-auto-reply.json";
+import feature3 from "./content/features/kurdish-arabic-replies.json";
+import feature4 from "./content/features/schedule-posts.json";
+import answer1 from "./content/answers/messaging-windows.json";
+import answer2 from "./content/answers/connect-accounts.json";
 import landingJson from "./content/landing.json";
 import mcpJson from "./content/mcp.json";
+import type { AnswerPageCopy } from "./aeo-types";
 import type { McpPlatform, SiteLang } from "./langs";
 import { fillFacts, numberIn } from "./pricing";
 import type { FactsCopy, FeaturePage, Guide, Landing, McpPageCopy, Qa } from "./types";
@@ -26,7 +33,7 @@ export const CONTENT_UPDATED = "2026-12-03";
 export const CONTENT_PUBLISHED = "2026-10-14";
 
 // The landing copy carries {tokens} for every price and limit (see fillFacts), filled once per language from the product's own constants.
-const fillDeep = <T,>(v: T, lang: SiteLang): T => {
+export const fillDeep = <T,>(v: T, lang: SiteLang): T => {
   if (typeof v === "string") return fillFacts(v, lang) as T;
   if (Array.isArray(v)) return v.map((x) => fillDeep(x, lang)) as T;
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fillDeep(x, lang)])) as T;
@@ -127,7 +134,7 @@ export interface FeatureCopy extends FeaturePage {
   updated: string;
 }
 
-const features = [feature1, feature2] as unknown as ({ slug: string; published: string; updated: string } & Record<SiteLang, FeaturePage & { details: FeatureCopy["details"] }>)[];
+const features = [feature1, feature2, feature3, feature4] as unknown as ({ slug: string; published: string; updated: string } & Record<SiteLang, FeaturePage & { details: FeatureCopy["details"] }>)[];
 
 export const featureSlugs = (): string[] => features.map((f) => f.slug);
 
@@ -148,6 +155,8 @@ export interface CompareCopy {
   rows: { aspect: string; bot: string; gituas: string }[];
   details: { h2: string; paragraphs: string[] }[];
   whenBot: string[];
+  /** Heading of the "when the other tool fits" list; the other tool's column title when absent. */
+  whenTitle?: string;
   faq: Qa[];
   /** Slug of the guide this page leads into. */
   guide: string;
@@ -155,11 +164,28 @@ export interface CompareCopy {
   updated: string;
 }
 
-const compares = [compare1] as unknown as ({ slug: string; published: string; updated: string } & Record<SiteLang, Omit<CompareCopy, "published" | "updated">>)[];
+const compares = [compare1, compare2, compare3] as unknown as ({ slug: string; published: string; updated: string } & Record<SiteLang, Omit<CompareCopy, "published" | "updated">>)[];
 
 export const compareSlugs = (): string[] => compares.map((c) => c.slug);
 
 export const compareFor = (lang: SiteLang, slug: string): CompareCopy | null => {
   const c = compares.find((x) => x.slug === slug);
   return c ? { ...fillDeep(c[lang], lang), published: c.published, updated: c.updated } : null;
+};
+
+// ---- The /answers pages (content/answers/*.json): one short question, a direct answer, answer blocks and an FAQ. ----
+
+export type AnswerCopy = AnswerPageCopy & { published: string; updated: string };
+
+const answers = [answer1, answer2] as unknown as { slug: string; published: string; updated: string; en: AnswerPageCopy; ku: AnswerPageCopy; ar: AnswerPageCopy }[];
+
+export const answerSlugs = (): string[] => answers.map((a) => a.slug);
+
+/** `tools` is the number of MCP tools the server registers (the page passes it, so a text with {tools} never states a stale count). */
+export const answerFor = (lang: SiteLang, slug: string, tools?: number): AnswerCopy | null => {
+  const a = answers.find((x) => x.slug === slug);
+  if (!a) return null;
+  const filledAnswer = fillDeep(a[lang], lang);
+  const body = tools === undefined ? filledAnswer : (JSON.parse(JSON.stringify(filledAnswer).replaceAll("{tools}", numberIn(lang, tools))) as AnswerPageCopy);
+  return { ...body, published: a.published, updated: a.updated };
 };

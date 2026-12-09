@@ -7,7 +7,7 @@
   "metaTitle": "AI replies or keyword auto-reply bots? A comparison",
   "metaDescription": "How AI replies differ from keyword auto-reply bots for Facebook and Instagram comments and messages in Kurdish and Arabic, and when a keyword bot is enough.",
   "h1": "AI replies or keyword auto-reply bots for comments and messages",
-  "answer": "A keyword auto-reply bot sends a fixed text when a comment or message contains a word you listed. Gituas reads the whole comment or message, answers in the language and script the buyer used, takes the price from the product linked to the post, and checks every number before the reply is sent. A keyword bot is enough when every question has one fixed answer. AI replies help when buyers ask the same thing in many ways, in Kurdish, Arabic or Latin letters.",
+  "answer": "A keyword auto-reply bot sends a fixed text when a comment or message contains a word you listed. Gituas reads the whole comment or message, answers in the buyer's language and script, takes the price from the product linked to the post, and checks every number before sending. A bot is enough when every question has one fixed answer.",
   "columns": {
    "aspect": "What differs",
    "bot": "Keyword bot",
@@ -96,7 +96,7 @@
   "metaTitle": "وەڵامی AI یان بۆتی خۆکاری وشەی کلیلی؟ بەراورد",
   "metaDescription": "وەڵامی AI چۆن جیاوازە لە بۆتی وەڵامی خۆکاری وشەی کلیلی بۆ کۆمێنت و نامەکانی فەیسبووک و ئینستاگرام بە کوردی و عەرەبی، و کەی بۆتی وشەی کلیلی بەسە.",
   "h1": "وەڵامی AI یان بۆتی خۆکاری وشەی کلیلی بۆ کۆمێنت و نامەکان",
-  "answer": "بۆتی وەڵامی خۆکاری وشەی کلیلی دەقێکی جێگیر دەنێرێت کاتێک کۆمێنت یان نامەیەک وشەیەکی تێدا بێت کە تۆ لیستت کردووە. گیتواس هەموو کۆمێنت یان نامەکە دەخوێنێتەوە، بەو زمان و نووسینەی کڕیار بەکاری هێناوە وەڵام دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەک دەپشکنێت پێش ناردنی وەڵامەکە. بۆتی وشەی کلیلی بەسە کاتێک هەموو پرسیارێک یەک وەڵامی جێگیری هەیە. وەڵامی AI یارمەتیدەرە کاتێک کڕیاران هەمان شت بە چەند شێوازێک دەپرسن، بە کوردی، عەرەبی یان پیتی لاتینی.",
+  "answer": "بۆتی وەڵامی خۆکاری وشەی کلیلی دەقێکی جێگیر دەنێرێت کاتێک کۆمێنت یان نامەیەک وشەیەکی لیستکراوی تێدا بێت. گیتواس هەموو کۆمێنت یان نامەکە دەخوێنێتەوە، بەو زمان و نووسینەی کڕیار وەڵام دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەک پێش ناردن دەپشکنێت. بۆتی وشەی کلیلی بەسە کاتێک هەموو پرسیارێک یەک وەڵامی جێگیری هەیە.",
   "columns": {
    "aspect": "چی جیاوازە",
    "bot": "بۆتی وشەی کلیلی",
@@ -185,7 +185,7 @@
   "metaTitle": "ردود الذكاء الاصطناعي أم بوتات الكلمات المفتاحية؟ مقارنة",
   "metaDescription": "كيف تختلف ردود الذكاء الاصطناعي عن بوتات الرد التلقائي بالكلمات المفتاحية على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية، ومتى يكفي البوت.",
   "h1": "ردود الذكاء الاصطناعي أم بوتات الرد بالكلمات المفتاحية للتعليقات والرسائل",
-  "answer": "يرسل بوت الرد التلقائي بالكلمات المفتاحية نصاً ثابتاً حين يحتوي تعليق أو رسالة على كلمة أدرجتها. أما Gituas فيقرأ التعليق أو الرسالة كاملة، ويرد بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويتحقق من كل رقم قبل إرسال الرد. ويكفي بوت الكلمات المفتاحية حين يكون لكل سؤال جواب ثابت واحد. وتفيد ردود الذكاء الاصطناعي حين يسأل المشترون السؤال نفسه بطرق كثيرة، بالكردية أو العربية أو الحروف اللاتينية.",
+  "answer": "يرسل بوت الرد بالكلمات المفتاحية نصاً ثابتاً حين يحتوي تعليق أو رسالة على كلمة أدرجتها. أما Gituas فيقرأ التعليق أو الرسالة كاملة، ويرد بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويتحقق من كل رقم قبل الإرسال. ويكفي البوت حين يكون لكل سؤال جواب ثابت واحد.",
   "columns": {
    "aspect": "ما الفرق",
    "bot": "بوت الكلمات المفتاحية",

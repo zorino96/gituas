@@ -3,10 +3,13 @@
 
 import Link from "next/link";
 
+import { aeoFor, aeoUpdated, latestDate } from "@/lib/site/aeo";
+import type { AeoPageKey } from "@/lib/site/aeo-types";
 import { CHROME } from "@/lib/site/chrome";
 import { compareFor, compareSlugs, FACTS_UPDATED, factsFor, featureFor, featureSlugs, guidesFor, mcpHubFor, mcpPlatformFor, mcpUiFor, MCP_UPDATED } from "@/lib/site/content";
 import { MCP_PLATFORMS, sitePath, type McpPlatform, type SiteLang } from "@/lib/site/langs";
 import type { PublicTool } from "@/lib/mcp/catalog";
+import { AeoSection, RelatedAnswers } from "./aeo-views";
 import { dateLabel, Faq } from "./views";
 
 export const MCP_URL = "https://gituas.com/mcp";
@@ -37,7 +40,7 @@ export function ToolList({ lang, tools }: { lang: SiteLang; tools: PublicTool[] 
   );
 }
 
-function Crumbs({ lang, items }: { lang: SiteLang; items: { href?: string; name: string }[] }) {
+export function Crumbs({ lang, items }: { lang: SiteLang; items: { href?: string; name: string }[] }) {
   const c = CHROME[lang];
   return (
     <nav className="site-crumbs" aria-label="Breadcrumb">
@@ -70,11 +73,14 @@ function RelatedGuides({ lang, slugs }: { lang: SiteLang; slugs: string[] }) {
   );
 }
 
-function Updated({ lang }: { lang: SiteLang }) {
+/** The date of the last real edit of an MCP page: the newer of the MCP copy and the page's answer-engine copy. */
+const mcpDate = (key: AeoPageKey) => latestDate(MCP_UPDATED, aeoUpdated(key));
+
+function Updated({ lang, date }: { lang: SiteLang; date: string }) {
   const ui = mcpUiFor(lang);
   return (
     <p className="site-updated">
-      {ui.updated}: <time dateTime={MCP_UPDATED}>{dateLabel(lang, MCP_UPDATED)}</time>
+      {ui.updated}: <time dateTime={date}>{dateLabel(lang, date)}</time>
     </p>
   );
 }
@@ -88,11 +94,12 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
     <article className="site-section site-wrap site-article">
       <Crumbs lang={lang} items={[{ name: c.nav.mcp }]} />
       <h1>{hub.h1}</h1>
-      <Updated lang={lang} />
+      <Updated lang={lang} date={mcpDate("mcp")} />
       <p className="site-answer">{hub.answer}</p>
       <p dir="ltr" style={{ textAlign: "start", overflowWrap: "anywhere" }}>
         <code>{MCP_URL}</code>
       </p>
+      <AeoSection lang={lang} aeo={aeoFor(lang, "mcp")} howTo={false} />
 
       {hub.sections.map((s) => (
         <section key={s.h2}>
@@ -124,6 +131,14 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
       <section>
         <h2>{ui.stepsTitle}</h2>
         <p>{ui.connectLead}</p>
+        {/* The same steps the page states as its HowTo (mcp/page.tsx), so the markup only describes what is visible. */}
+        <ol className="site-ol">
+          {c.connectAi.clients.map((x) => (
+            <li key={x.name}>
+              <strong>{x.name}:</strong> {x.how}
+            </li>
+          ))}
+        </ol>
         <p>
           <Link href={sitePath(lang, "/connect-ai")}>{ui.connectLink}</Link>
         </p>
@@ -131,6 +146,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
 
       <Faq title={ui.faqTitle} items={hub.faq} />
       <RelatedGuides lang={lang} slugs={PLATFORM_GUIDES.hub} />
+      <RelatedAnswers lang={lang} pageKey="mcp" />
 
       <div className="site-article-cta">
         <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
@@ -150,11 +166,12 @@ export function McpPlatformView({ lang, platform, tools }: { lang: SiteLang; pla
     <article className="site-section site-wrap site-article">
       <Crumbs lang={lang} items={[{ href: sitePath(lang, "/mcp"), name: c.nav.mcp }, { name }]} />
       <h1>{p.h1}</h1>
-      <Updated lang={lang} />
+      <Updated lang={lang} date={mcpDate(`mcp/${platform}`)} />
       <p className="site-answer">{p.intro}</p>
       <p dir="ltr" style={{ textAlign: "start", overflowWrap: "anywhere" }}>
         <code>{MCP_URL}</code>
       </p>
+      <AeoSection lang={lang} aeo={aeoFor(lang, `mcp/${platform}`)} howTo={false} />
 
       <section>
         <h2>{ui.asksTitle}</h2>
@@ -201,6 +218,7 @@ export function McpPlatformView({ lang, platform, tools }: { lang: SiteLang; pla
 
       <Faq title={ui.faqTitle} items={p.faq} />
       <RelatedGuides lang={lang} slugs={PLATFORM_GUIDES[platform]} />
+      <RelatedAnswers lang={lang} pageKey={`mcp/${platform}`} />
 
       <div className="site-article-cta">
         <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
@@ -215,14 +233,16 @@ export function McpPlatformView({ lang, platform, tools }: { lang: SiteLang; pla
 export function FactsView({ lang, tools }: { lang: SiteLang; tools: number }) {
   const c = CHROME[lang];
   const f = factsFor(lang, tools);
+  const updated = latestDate(FACTS_UPDATED, aeoUpdated("facts"));
   return (
     <article className="site-section site-wrap site-article">
       <Crumbs lang={lang} items={[{ name: c.nav.facts }]} />
       <h1>{f.h1}</h1>
       <p className="site-updated">
-        {c.guides.updated}: <time dateTime={FACTS_UPDATED}>{dateLabel(lang, FACTS_UPDATED)}</time>
+        {c.guides.updated}: <time dateTime={updated}>{dateLabel(lang, updated)}</time>
       </p>
       <p className="site-answer">{f.intro}</p>
+      <AeoSection lang={lang} aeo={aeoFor(lang, "facts")} howTo={false} />
       {f.sections.map((s) => (
         <section key={s.h2}>
           <h2>{s.h2}</h2>
@@ -248,14 +268,17 @@ export function FeatureView({ lang, slug }: { lang: SiteLang; slug: string }) {
   const c = CHROME[lang];
   const f = featureFor(lang, slug)!;
   const guide = guidesFor(lang).find((g) => g.slug === f.guide);
+  const key: AeoPageKey = `features/${slug}`;
+  const updated = latestDate(f.updated, aeoUpdated(key));
   return (
     <article className="site-section site-wrap site-article">
       <Crumbs lang={lang} items={[{ name: c.sections.features }]} />
       <h1>{f.h1}</h1>
       <p className="site-updated">
-        {c.guides.updated}: <time dateTime={f.updated}>{dateLabel(lang, f.updated)}</time>
+        {c.guides.updated}: <time dateTime={updated}>{dateLabel(lang, updated)}</time>
       </p>
       <p className="site-answer">{f.answer}</p>
+      <AeoSection lang={lang} aeo={aeoFor(lang, key)} howTo={false} />
       {f.details.map((d) => (
         <section key={d.h2}>
           <h2>{d.h2}</h2>
@@ -281,6 +304,7 @@ export function FeatureView({ lang, slug }: { lang: SiteLang; slug: string }) {
         </ul>
       </section>
       <Faq title={c.guides.faq} items={f.faq} />
+      <RelatedAnswers lang={lang} pageKey={key} />
       {guide && (
         <section>
           <h2>{c.sections.read}</h2>
@@ -304,16 +328,20 @@ export function CompareView({ lang, slug }: { lang: SiteLang; slug: string }) {
   const c = CHROME[lang];
   const p = compareFor(lang, slug)!;
   const guide = guidesFor(lang).find((g) => g.slug === p.guide);
+  const key: AeoPageKey = `compare/${slug}`;
+  const updated = latestDate(p.updated, aeoUpdated(key));
   return (
     <article className="site-section site-wrap site-article">
       <Crumbs lang={lang} items={[{ name: p.h1 }]} />
       <h1>{p.h1}</h1>
       <p className="site-updated">
-        {c.guides.updated}: <time dateTime={p.updated}>{dateLabel(lang, p.updated)}</time>
+        {c.guides.updated}: <time dateTime={updated}>{dateLabel(lang, updated)}</time>
       </p>
       <p className="site-answer">{p.answer}</p>
+      <AeoSection lang={lang} aeo={aeoFor(lang, key)} howTo={false} />
       <div className="site-table-wrap">
         <table className="site-table">
+          <caption className="site-visually-hidden">{p.h1}</caption>
           <thead>
             <tr>
               <th scope="col">{p.columns.aspect}</th>
@@ -341,7 +369,7 @@ export function CompareView({ lang, slug }: { lang: SiteLang; slug: string }) {
         </section>
       ))}
       <section>
-        <h2>{p.columns.bot}</h2>
+        <h2>{p.whenTitle ?? p.columns.bot}</h2>
         <ul>
           {p.whenBot.map((w) => (
             <li key={w}>{w}</li>
@@ -362,6 +390,13 @@ export function CompareView({ lang, slug }: { lang: SiteLang; slug: string }) {
               <Link href={sitePath(lang, `/features/${s}`)}>{featureFor(lang, s)?.h1}</Link>
             </li>
           ))}
+          {compareSlugs()
+            .filter((s) => s !== slug)
+            .map((s) => (
+              <li key={s}>
+                <Link href={sitePath(lang, `/compare/${s}`)}>{compareFor(lang, s)?.h1}</Link>
+              </li>
+            ))}
         </ul>
       </section>
       <div className="site-article-cta">

@@ -1,0 +1,76 @@
+{
+  "page": "compare/gituas-vs-manychat",
+  "updated": "2026-12-09",
+  "en": {
+    "blocks": [
+      {
+        "id": "which-fits-gituas-or-manychat",
+        "q": "Should a shop choose Gituas or ManyChat?",
+        "a": "ManyChat suits people who want to build their own conversation automations for channels such as Instagram, Messenger and WhatsApp, while Gituas suits shops in Kurdistan and Iraq that want AI replies in the buyer's language and script, with prices taken from their own product data. Check manychat.com/pricing for ManyChat's current prices.",
+        "speakable": true,
+        "link": {
+          "path": "/features/kurdish-arabic-replies",
+          "label": "Replies in Kurdish and Arabic"
+        }
+      },
+      {
+        "id": "gituas-cost-vs-manychat",
+        "q": "What does Gituas cost compared with ManyChat?",
+        "a": "Gituas has a Free plan with no time limit, Basic at ${usd:BASIC} a month, Pro at ${usd:PRO} and Max at ${usd:MAX}, all in US dollars, and each paid plan includes a monthly AI credit. ManyChat's current plans and prices are on manychat.com/pricing, so this page quotes none of them.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "Gituas plans and prices"
+        }
+      }
+    ]
+  },
+  "ku": {
+    "blocks": [
+      {
+        "id": "which-fits-gituas-or-manychat",
+        "q": "دوکانێک گیتواس هەڵبژێرێت یان ManyChat؟",
+        "a": "ManyChat بۆ ئەوانە گونجاوە کە دەیانەوێت ئۆتۆماتی گفتوگۆی خۆیان بۆ کەناڵەکانی وەک ئینستاگرام، ماسنجەر و واتساپ دروست بکەن، و گیتواس بۆ ئەو دوکانانەی کوردستان و عێراق گونجاوە کە وەڵامی AI یان دەوێت بە زمان و نووسینی کڕیار و نرخ لە زانیاری بەرهەمەکانی خۆیانەوە وەربگیرێت. بۆ نرخە ئێستاکانی ManyChat، manychat.com/pricing ببینە.",
+        "speakable": true,
+        "link": {
+          "path": "/features/kurdish-arabic-replies",
+          "label": "وەڵام بە کوردی و عەرەبی"
+        }
+      },
+      {
+        "id": "gituas-cost-vs-manychat",
+        "q": "نرخی گیتواس بەرامبەر ManyChat چۆنە؟",
+        "a": "گیتواس پلانێکی بەخۆڕایی هەیە بێ سنووری کات، بنەڕەت بە {usd:BASIC} دۆلار لە مانگێکدا، پرۆ بە {usd:PRO} دۆلار و ماکس بە {usd:MAX} دۆلار، هەموو بە دۆلاری ئەمریکی، و هەر پلانێکی پارەدار باڵانسی مانگانەی AI ی تێدایە. پلان و نرخە ئێستاکانی ManyChat لە manychat.com/pricing دان، بۆیە ئەم لاپەڕەیە هیچیان نانووسێت.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "پلان و نرخەکانی گیتواس"
+        }
+      }
+    ]
+  },
+  "ar": {
+    "blocks": [
+      {
+        "id": "which-fits-gituas-or-manychat",
+        "q": "هل أختار Gituas أم ManyChat لمتجري؟",
+        "a": "يناسب ManyChat من يريد بناء أتمتة محادثاته بنفسه لقنوات مثل إنستغرام وماسنجر وواتساب، ويناسب Gituas المتاجر في كردستان والعراق التي تريد ردوداً بالذكاء الاصطناعي بلغة المشتري وكتابته مع أخذ الأسعار من بيانات منتجاتها. وللأسعار الحالية لـ ManyChat راجع manychat.com/pricing.",
+        "speakable": true,
+        "link": {
+          "path": "/features/kurdish-arabic-replies",
+          "label": "الردود بالكردية والعربية"
+        }
+      },
+      {
+        "id": "gituas-cost-vs-manychat",
+        "q": "كم يكلف Gituas مقارنة بـ ManyChat؟",
+        "a": "لدى Gituas خطة مجانية بلا مدة محددة، والأساسية بسعر {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO} دولار، وماكس {usd:MAX} دولار، كلها بالدولار الأمريكي، وتتضمن كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي. أما خطط ManyChat وأسعاره الحالية فعلى manychat.com/pricing، لذلك لا تنقل هذه الصفحة أياً منها.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "خطط Gituas وأسعاره"
+        }
+      }
+    ]
+  }
+}
