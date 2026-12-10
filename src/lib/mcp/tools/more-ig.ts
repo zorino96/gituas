@@ -84,7 +84,7 @@ const postSpec: Spec = {
   description:
     postInstagram.description +
     " Over this connector attach the file with media_id (from list_media or get_upload_link) or media_url (a Gituas storage address of this workspace); a Reel cover is cover_media_id (a JPEG media id) or cover_url, or cover_frame_ms. " +
-    "It is public at once and cannot be undone through this connector, so the user should confirm the caption and the settings first. Counts against the workspace's daily post limit." +
+    "It is public at once and cannot be undone through this connector, so the user should confirm the caption and the settings first. Counts against the workspace's monthly post allowance (30 posts a month on the Free plan; a paid plan has no count limit)." +
     " Links, phone numbers and @handles the owner did not write are removed from the caption and the first comment.",
   scope: "post",
   kind: "post",

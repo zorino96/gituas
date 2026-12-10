@@ -83,7 +83,7 @@ const SPECS: Spec[] = [
   spec({ name: "block_page_user", title: "Block or unblock a person on the Page", annotations: SEND, scope: "reply", kind: "change", suffix: TWO_STEPS }),
   spec({ name: "like_page_comment", title: "Like a comment as the Page", annotations: SEND, scope: "reply", kind: "reply" }),
   spec({ name: "edit_page_comment", title: "Edit the Page's own comment", annotations: SEND, scope: "reply", kind: "reply", suffix: CONFIRM_FIRST }),
-  spec({ name: "post_facebook_geo", title: "Post on Facebook for chosen countries only", annotations: SEND, scope: "post", kind: "post", suffix: " It cannot be undone through this connector and counts against the daily post limit." }),
+  spec({ name: "post_facebook_geo", title: "Post on Facebook for chosen countries only", annotations: SEND, scope: "post", kind: "post", suffix: " It cannot be undone through this connector and counts against the workspace's monthly post allowance (30 posts a month on the Free plan; a paid plan has no count limit)." }),
 ];
 
 /** Each spec as a tool whose body is loaded on first use, so this file never needs writes.ts while the tool list is built. */

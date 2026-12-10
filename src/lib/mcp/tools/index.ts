@@ -1,4 +1,4 @@
-// The tools /mcp offers: reads, the Batch 1 reads (reads-more), the four core writes, the Batch 1 writes (writes-more) and the links. No autopilot, product, order-status, disconnect, money or bulk/broadcast tool is ever listed.
+// The tools /mcp offers: reads, the Batch 1 reads (reads-more), the four core writes, the Batch 1 writes (writes-more), the per-platform extras (more-fb, more-ig, more-yt-tt, more-wa), reply_to_comments (more-comments: the one bulk tool, many replies to comments in a single call) and the links. No autopilot, product, order-status, disconnect, money or broadcast/marketing-campaign tool is ever listed.
 import { linkTools } from "@/lib/mcp/tools/links";
 import { withReadFence } from "@/lib/mcp/tools/read-fence";
 import { moreCommentTools } from "@/lib/mcp/tools/more-comments";

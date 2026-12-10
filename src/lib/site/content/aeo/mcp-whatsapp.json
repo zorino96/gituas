@@ -5,7 +5,7 @@
   "definition": {
    "id": "definition",
    "term": "WhatsApp MCP server",
-   "text": "WhatsApp MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the WhatsApp Business number you connected: manage message templates, send messages and order notices, read the number's health, and send voice notes, one customer at a time."
+   "text": "WhatsApp MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the WhatsApp Business number you connected: manage message templates, send messages and order notices, and read the number's health, one customer at a time."
   },
   "blocks": [
    {

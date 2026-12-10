@@ -1,4 +1,4 @@
-// The /mcp face of the WhatsApp Batch 2 tools (G-63 to G-70): send_whatsapp_interactive, send_whatsapp_extra, send_voice_note, block_whatsapp_user,
+// The /mcp face of the WhatsApp Batch 2 tools (G-63 to G-70): send_whatsapp_interactive, send_whatsapp_extra, block_whatsapp_user,
 // create_whatsapp_qr, set_whatsapp_profile and the reads get_whatsapp_profile, get_whatsapp_health, get_whatsapp_analytics, get_message_status.
 //
 // The tools themselves are chat tools (src/lib/chat/tools/more-wa.ts): ONE definition that the in-app chat and /mcp both use, so the name, the
@@ -8,8 +8,9 @@
 // typed (links, phone numbers, @handles) are removed, and every call is written to the audit log. Every send goes to ONE customer who wrote first.
 //
 // send_whatsapp_document is chat only: a PDF can be attached in the chat, but /mcp has no way to upload a document.
+// send_voice_note is chat only too (owner decision 2026-12-11): it speaks AI-generated audio, which the Claude directory policy (4B) does not allow on a connector.
 import { z } from "zod";
-import { block_whatsapp_user, create_whatsapp_qr, get_message_status, get_whatsapp_analytics, get_whatsapp_health, get_whatsapp_profile, send_voice_note, send_whatsapp_extra, send_whatsapp_interactive, set_whatsapp_profile } from "@/lib/chat/tools/more-wa";
+import { block_whatsapp_user, create_whatsapp_qr, get_message_status, get_whatsapp_analytics, get_whatsapp_health, get_whatsapp_profile, send_whatsapp_extra, send_whatsapp_interactive, set_whatsapp_profile } from "@/lib/chat/tools/more-wa";
 import type { ReadTool, WriteTool } from "@/lib/chat/types";
 import { READ_LIVE, runChat, shapeOf } from "@/lib/mcp/tools/reads";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
@@ -79,7 +80,6 @@ const specs: Spec[] = [
     toChat: (a, m) => ({ ...(m ? { media: m.id } : {}), ...Object.fromEntries(EXTRA_KEYS.filter((k) => a[k] !== undefined).map((k) => [k, a[k]])) }),
     suffix: CONFIRM_FIRST,
   }),
-  plainSpec({ chat: send_voice_note, title: "Send a WhatsApp voice note", annotations: SEND, kind: "message", suffix: CONFIRM_FIRST }),
   plainSpec({
     chat: block_whatsapp_user,
     title: "Block or unblock a WhatsApp customer",

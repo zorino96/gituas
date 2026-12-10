@@ -71,7 +71,7 @@ const youtubeSpec: Spec = {
   description:
     post_youtube.description.replace("video: the id of the attached video, for example \"a1\".", "video: the media id of the uploaded video.") +
     MEDIA_NOTE +
-    " It is public at once (unless private) and cannot be undone through this connector, so the user should confirm the title and the settings first. Counts against the workspace's daily post limit. Links, phone numbers and @handles the owner did not write are removed.",
+    " It is public at once (unless private) and cannot be undone through this connector, so the user should confirm the title and the settings first. Counts against the workspace's monthly post allowance (30 posts a month on the Free plan; a paid plan has no count limit). Links, phone numbers and @handles the owner did not write are removed.",
   scope: "post",
   kind: "post",
   chat: post_youtube,

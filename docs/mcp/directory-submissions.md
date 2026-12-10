@@ -1,12 +1,12 @@
 # Directory submission packs: Claude and ChatGPT
 
-Prepared 2026-12-04 from the providers' current public docs. Nothing here has been submitted. Every text block marked PASTE is ready to paste as written (English). Length limits are the portals' own, checked against the counts noted next to each field.
+Refreshed 2026-12-11 (first written 2026-12-04) against the live server and the repo at that date: 76 tools in code, version 1.0.1 (`send_voice_note` was removed from /mcp in code on 2026-12-11; the live server card `https://gituas.com/.well-known/mcp/server-card.json` still shows 77 until the next deploy). Nothing here has been submitted. Every text block marked PASTE is ready to paste as written (English) and is true today. Length limits are the portals' own, checked against the counts noted next to each field (section 1.3 and 2.2 list them; recount if you edit a block).
 
-Server under review: `https://gituas.com/mcp` (Streamable HTTP, stateless, JSON responses). OAuth 2.1 with PKCE S256 and Dynamic Client Registration; discovery at `https://gituas.com/.well-known/oauth-protected-resource` and `https://gituas.com/.well-known/oauth-authorization-server`. An unauthenticated call returns 401 with `WWW-Authenticate: Bearer resource_metadata=...`. Shop workspaces only; Hawalnoos is not included.
+Server under review: `https://gituas.com/mcp` (Streamable HTTP, stateless, JSON responses). OAuth 2.1 with PKCE S256 and Dynamic Client Registration; discovery at `https://gituas.com/.well-known/oauth-protected-resource` and `https://gituas.com/.well-known/oauth-authorization-server`. An unauthenticated call returns 401 with `WWW-Authenticate: Bearer resource_metadata=...`. Scopes `read post reply message`. Shop workspaces only; Hawalnoos is not included.
 
 Sources read (re-check before submitting, both change often):
-- Claude: <https://claude.com/docs/connectors/building/submission>, <https://claude.com/docs/connectors/building/review-criteria>, <https://claude.com/docs/connectors/building/authentication>, <https://claude.com/docs/connectors/building/testing>, <https://claude.com/docs/directory/publish>, <https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy>
-- OpenAI: <https://developers.openai.com/apps-sdk/deploy/submission>, <https://developers.openai.com/apps-sdk/app-submission-guidelines>, <https://developers.openai.com/codex/submit-plugins>
+- Claude: <https://claude.com/docs/connectors/building/submission>, <https://claude.com/docs/connectors/building/review-criteria>, <https://claude.com/docs/connectors/building/authentication>, <https://claude.com/docs/connectors/building/testing>, <https://claude.com/docs/connectors/building/after-publishing>, <https://claude.com/docs/connectors/verification>, <https://claude.com/docs/directory/publish>, <https://claude.com/docs/directory/submission-status>, <https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy>, <https://support.claude.com/en/articles/13145338-anthropic-software-directory-terms>
+- OpenAI: <https://developers.openai.com/apps-sdk/deploy/submission>, <https://developers.openai.com/apps-sdk/app-submission-guidelines>, <https://developers.openai.com/codex/submit-plugins>. These pages now describe the plugin submission flow (the old "apps directory" wording is gone), so re-read section 2 against them before uploading.
 
 
 ## Publisher details (owner decision 2026-12-04)
@@ -16,137 +16,258 @@ Sources read (re-check before submitting, both change often):
 | Publisher / developer | Bangasha |
 | Country, city | Iraq, Erbil |
 | Support email | `hello@gituas.com` (Cloudflare Email Routing on gituas.com) |
-| Phone / WhatsApp | `+964 771 010 6009` |
+| Phone / WhatsApp | `+964 771 010 6009` (portal-only fields, not for public text) |
 | Website | `https://gituas.com` |
 | Privacy / Terms | `https://gituas.com/privacy`, `https://gituas.com/terms` |
 
-## 0. What was checked and fixed in the server (commit "DIR-PACK")
+## 0. What the server is today and what was checked
 
-| Requirement (source) | State before | State now |
-| --- | --- | --- |
-| Every tool has a `title` (Claude review criteria, policy 5E) | missing on all 12 tools at the time | every tool has a title, sent as the tool `title` and as `annotations.title` (tests/mcp/directory.test.ts) |
-| Explicit `readOnlyHint`, `destructiveHint`, `openWorldHint` booleans (OpenAI) | present | unchanged, test added |
-| Irreversible sends are `destructiveHint: true` (OpenAI: "irreversible sends"; "reversibility alone doesn't justify false") | all writes said false | `post_now`, `reply_to_comment`, `send_message` are true; `schedule_post` stays false (additive, cancellable in the Gituas app) |
-| `openWorldHint` false for a bounded private account even if externally hosted (OpenAI) | the three live reads said true | live reads (`list_comments`, `list_conversations`, `get_insights`) now false; writes stay true (public posts, messages to other people) |
-| Descriptions describe the tool, do not give the model behavioural orders (Claude review criteria) | "Call this first", "Never reply because...", "Give the link exactly as returned" | reworded to state behaviour and limits |
-| No links to checkout or upgrade pages (OpenAI commerce rule) | plan-limit messages linked `https://gituas.com/app/billing` | link is now the informational page `https://gituas.com/en/pricing` |
-| Privacy policy covers this data flow (both) | policy did not mention AI apps | new section 4d "AI apps you connect" on `/privacy`; "Updated" date changed to December 4, 2026. Owner: read it once, it is legal text |
-| OpenAI domain verification file `/.well-known/openai-apps-challenge` | none | route added; serves plain text from env `OPENAI_APPS_CHALLENGE`, 404 when unset |
+The first version of this pack (2026-12-04) described 13 tools that could only post, reply and message. After the 2026-12-06 full-API-coverage work the server registers 76 tools (77 until 2026-12-11, when `send_voice_note` was removed from /mcp by owner decision), and several statements in the old pack ("never deletes anything", "never changes settings", "no AI media generation", "capped per day") are no longer true. They are replaced throughout this file.
 
-Open points that code cannot settle (details in section 4):
-1. Claude policy 3F says the software must own or control every API it connects to. Gituas calls Meta, TikTok and YouTube through their official APIs under Gituas's own approved apps. The policy text has no exception for that. Ask `mcp-review@anthropic.com` in the cover note (text in 1.9).
-2. Claude policy 4C (no advertising or primarily promotional software) and OpenAI "must not exist primarily as advertising vehicles". Gituas posts the owner's own shop content and replies to buyers; say so in the use-case text (done below).
-3. Server `INSTRUCTIONS` in `src/lib/mcp/server.ts` ("Call list_accounts first. Show the user the caption before posting. Never invent links. Never post without a clear ask.") are safety rules, not promotion. If a reviewer objects to the tone, shorten them; no change made.
+Surface by platform (from `src/lib/mcp/catalog.ts`): general 17, Facebook 14, Instagram 13, WhatsApp 24, TikTok 5, YouTube 3 = 76. 32 are read-only; 44 write (42 change something on a platform, 2 only mint a 15-minute single-use link). 25 are annotated `destructiveHint: true` (everything that is public or reaches another person, plus deletions and blocks). No tool sets `idempotentHint`.
+
+| Requirement (source) | State today |
+| --- | --- |
+| Every tool has a `title` (Claude review criteria, policy 5E) | yes, on all 76; sent as the tool `title` and as `annotations.title` |
+| Explicit `readOnlyHint`, `destructiveHint`, `openWorldHint` booleans (both) | yes. Reads: read-only true, destructive false, open-world false. Writes: read-only false, open-world true, except `get_connect_link` and `get_upload_link` (open-world false). Public or outbound writes, deletions and blocks are destructive true; own-account settings and `schedule_post` (cancellable) are destructive false |
+| One operation per tool, no catch-all API tool (Claude review criteria) | yes |
+| Tool names at most 64 chars (Claude) | yes (longest is under 40) |
+| Irreversible changes need a second step | six tools take a `confirm_token` (below) |
+| Descriptions state behaviour, no hidden instructions (Claude) | audited in DIR-PACK for the first 13 tools only. The 64 tools added later (`src/lib/mcp/tools/more-*.ts`) end with "show the user the exact text and get a clear yes" style sentences. Re-read them once before submitting (section 5, risk 7) |
+| No checkout or upgrade links in tool text (OpenAI) | plan-limit messages point to the informational `https://gituas.com/en/pricing` page; `get_plan` can return the MCP Unlimited pay link when the user asks about plans (section 5, risk 8) |
+| Privacy policy covers this data flow (both) | section 4d "AI apps you connect" on `/privacy`; needs one wording fix about daily limits (section 4, item 2) |
+| OpenAI domain verification file `/.well-known/openai-apps-challenge` | route exists; serves plain text from env `OPENAI_APPS_CHALLENGE`, 404 when unset (it is unset today) |
+
+### The confirm_token two-step (what to tell reviewers)
+Six tools change something that cannot be undone: `delete_facebook_post`, `edit_facebook_post`, `delete_instagram_comment`, `delete_whatsapp_template`, `block_page_user`, `block_whatsapp_user`. The first call does nothing and returns a `confirm_token`; the change happens only when the same call is repeated with the same arguments plus that token, after the user said yes. The token is `<expiry>.<HMAC-SHA256>`, bound to the workspace, the tool and the exact arguments, valid 10 minutes, stateless. All other destructive-annotated tools (`post_now`, `send_message`, `reply_to_comment`, `post_youtube`, `send_voice_note` and so on) have no second step; they rely on the AI showing the exact text and the user's yes, and Claude shows its own approval prompt because they are annotated destructive.
+
+### What the connector does NOT do
+No payments or money movement, no ad creation or ad spending (`get_tiktok_boost_brief` returns an AI-written plan as text only), no autopilot or order-status changes, no account disconnect, no message to anyone who has not written first (replies and templates only inside the platforms' own windows), no TikTok publishing (TikTok is prepared, never posted by the connector). It does publish publicly to Facebook, Instagram and YouTube, send messages, edit and delete the shop's own posts and comments, block people, and change Page, menu and business-profile settings.
+
+### AI media
+No tool generates pictures, video or audio: media is always uploaded by the owner through `get_upload_link` and referenced by id. `send_voice_note` (AI voice) was removed from /mcp on 2026-12-11 by owner decision because Claude policy 4B and the connector review criteria do not accept AI-generated audio; it stays in the in-app Gituas chat only. A code sweep of `src/lib/mcp` on the same day found no other tool that generates AI images, video or audio (only wrapped chat tools for posting, messaging, settings and reads; `get_tiktok_boost_brief` returns AI-written text, not media). The posting tools also take an `ai_generated` flag so an owner can have Meta label AI-made media; that is a label, not generation.
+
+### Limits (what code proves)
+There are no daily or hourly write caps any more (removed 2026-12-07; `src/lib/chat/budget.ts` and `src/lib/mcp/limits.ts`). What exists: a Free workspace gets 30 posts, 100 comment replies and 100 messages per Baghdad calendar month (separate buckets), plus a fair-use limit of 300 platform reads a day; Pro and Max Gituas plans and the paid MCP Unlimited plan have no cap. Reads that never leave Gituas are free. Own-account settings are not counted.
 
 ## 1. Anthropic: Claude Connectors Directory
 
-Portal: <https://claude.ai/directory/manage> then **Submit new** then **MCP connector**. Needs a paid Claude plan (Pro, Max, Ultra, Team, Enterprise). On Team/Enterprise an Owner (or a role with the Directory permission) submits. The listing belongs to the organization you submit from. Review: automatic scan, listed as **Community** by default; Anthropic may escalate to **Verified** review (a person tests each tool; they email you for test access). Escalations: `mcp-review@anthropic.com`.
+Portal: <https://claude.ai/directory/manage> then **Submit new** then **MCP connector** (the same screen also offers Plugin bundle; do not pick it). Needs a paid Claude plan (Pro, Max, Ultra, Team, Enterprise); Free cannot submit. On Pro, Max and Ultra there is no role check; on Team/Enterprise an Owner submits (on Enterprise an Owner can grant a Directory permission through a custom role). The listing belongs to the organization you submit from. Local MCPB servers are no longer accepted, which does not affect a remote server.
+
+Review: no fixed review time (it varies with the queue; the portal is always open). Every submission is auto-scanned and listed as **Community** by default with no action from you. Anthropic may escalate a highly useful listing to **Verified** (a person tests each tool and emails you for test access); there is no application for that label. Separately the organization can ask for Verified organization status (Submissions page, Help and appeals, Request verified; needs a paid plan and a proven domain, gituas.com; a person decides). Optional. Escalations and delisting: `mcp-review@anthropic.com` (`directory@anthropic.com` is only for plugins or Anthropic-held credentials).
+
+Statuses: Draft, In review, Changes requested, Not approved (you can edit and resubmit), Approved, Published. **Approved is not live: you must press Publish**, and editing before publishing sends it back to draft. Progress autosaves only in the browser session, so fill the ten steps in one sitting.
 
 ### 1.1 Step 1, Connection
 - Server URL: `https://gituas.com/mcp`
-- Users connect to different URLs: leave off (universal URL).
-- Before this step, add the URL once as a custom connector in Claude (Settings, Connectors, Add custom connector) and run every tool; the portal asks you to confirm that.
+- Users connect to different URLs: leave off (universal URL, so the Verified-only restriction does not apply).
+- Before this step, add the URL once as a custom connector in Claude (Settings, Connectors, Add custom connector) and run the tools; the portal asks you to confirm that. Run write, delete and block tools only against the demo workspace and demo accounts (section 1.10), never against real customers.
 
 ### 1.2 Step 2, Tools
-Synced from the server. The portal flags missing titles or annotations; there should be none. Expected list (13 tools):
+Synced from the server; the portal flags missing titles or annotations (there should be none). Expected list: 76 tools. A token only sees the tools its granted scopes allow (read, post, reply, message), so a reviewer who grants all four sees all 76. Columns: readOnly / destructive / openWorld; "2-step" = takes `confirm_token`.
 
-| Tool | Title | Group | readOnly | destructive | openWorld |
-| --- | --- | --- | --- | --- | --- |
-| `list_accounts` | List connected accounts | read | true | false | false |
-| `list_scheduled_posts` | List scheduled posts | read | true | false | false |
-| `list_comments` | Read comments | read | true | false | false |
-| `list_conversations` | Read conversations | read | true | false | false |
-| `get_insights` | Get shop insights | read | true | false | false |
-| `list_media` | List uploaded media | read | true | false | false |
-| `get_plan` | Plan and usage | read | true | false | false |
-| `get_connect_link` | Get account connect link | write (makes a one-time link) | false | false | false |
-| `get_upload_link` | Get media upload link | write (makes a one-time link) | false | false | false |
-| `post_now` | Publish a post now | write | false | true | true |
-| `schedule_post` | Schedule a post | write | false | false | true |
-| `reply_to_comment` | Reply to a comment | write | false | true | true |
-| `send_message` | Send a private message | write | false | true | true |
+General (17)
 
-A token only sees the tools its granted scopes allow (read, post, reply, message), so a reviewer who grants all four sees all 12.
+| Tool | Title | Type | readOnly | destructive | openWorld | 2-step |
+| --- | --- | --- | --- | --- | --- | --- |
+| `list_accounts` | List connected accounts | read | true | false | false |  |
+| `list_scheduled_posts` | List scheduled posts | read | true | false | false |  |
+| `list_comments` | Read comments | read | true | false | false |  |
+| `list_conversations` | Read conversations | read | true | false | false |  |
+| `get_insights` | Get shop insights | read | true | false | false |  |
+| `list_media` | List uploaded media | read | true | false | false |  |
+| `get_plan` | Plan and usage | read | true | false | false |  |
+| `get_coming_soon` | What is coming soon | read | true | false | false |  |
+| `get_connect_link` | Get account connect link | write (one-time link) | false | false | false |  |
+| `get_upload_link` | Get media upload link | write (one-time link) | false | false | false |  |
+| `post_now` | Publish a post now | write | false | true | true |  |
+| `schedule_post` | Schedule a post | write | false | false | true |  |
+| `reply_to_comment` | Reply to a comment | write | false | true | true |  |
+| `reply_to_comments` | Reply to many comments | write | false | true | true |  |
+| `hide_comment` | Hide or show a comment | write | false | false | true |  |
+| `send_message` | Send a private message | write | false | true | true |  |
+| `private_reply` | Send a private message to a commenter | write | false | true | true |  |
+
+Facebook (14)
+
+| Tool | Title | Type | readOnly | destructive | openWorld | 2-step |
+| --- | --- | --- | --- | --- | --- | --- |
+| `list_facebook_posts` | List the Facebook Page's posts | read | true | false | false |  |
+| `get_page_info` | Facebook Page info | read | true | false | false |  |
+| `get_messenger_profile` | Messenger welcome, menu and quick questions | read | true | false | false |  |
+| `get_page_signals` | Shares, mentions and reviews of the Page | read | true | false | false |  |
+| `react_to_message` | React to a customer's message | write | false | true | true |  |
+| `send_typing_or_seen` | Show typing or seen in a chat | write | false | false | true |  |
+| `edit_facebook_post` | Edit a published Facebook post | write | false | true | true | yes |
+| `delete_facebook_post` | Delete a published Facebook post | write | false | true | true | yes |
+| `set_messenger_profile` | Set the Messenger welcome, menu and quick questions | write | false | false | true |  |
+| `update_page_info` | Change the Facebook Page info | write | false | false | true |  |
+| `block_page_user` | Block or unblock a person on the Page | write | false | true | true | yes |
+| `like_page_comment` | Like a comment as the Page | write | false | true | true |  |
+| `edit_page_comment` | Edit the Page's own comment | write | false | true | true |  |
+| `post_facebook_geo` | Post on Facebook for chosen countries only | write | false | true | true |  |
+
+Instagram (13)
+
+| Tool | Title | Type | readOnly | destructive | openWorld | 2-step |
+| --- | --- | --- | --- | --- | --- | --- |
+| `get_post_insights` | How the Instagram posts did | read | true | false | false |  |
+| `get_ice_breakers` | Instagram quick questions and menu | read | true | false | false |  |
+| `list_instagram_mentions` | Posts that tagged the Instagram account | read | true | false | false |  |
+| `get_instagram_story_insights` | Instagram Story numbers | read | true | false | false |  |
+| `get_instagram_best_time` | When Instagram followers are online | read | true | false | false |  |
+| `get_instagram_profile` | Instagram profile and bio check | read | true | false | false |  |
+| `set_ice_breakers` | Set Instagram quick questions | write | false | false | true |  |
+| `set_persistent_menu` | Set the Instagram chat menu | write | false | false | true |  |
+| `post_instagram` | Publish an Instagram photo, Reel or Story with options | write | false | true | true |  |
+| `comment_on_instagram_post` | Comment on an own Instagram post | write | false | true | true |  |
+| `set_instagram_comments` | Turn comments on or off for a post | write | false | false | true |  |
+| `delete_instagram_comment` | Delete an Instagram comment | write | false | true | true | yes |
+| `reply_to_instagram_mention` | Reply to an Instagram mention | write | false | true | true |  |
+
+WhatsApp (24)
+
+| Tool | Title | Type | readOnly | destructive | openWorld | 2-step |
+| --- | --- | --- | --- | --- | --- | --- |
+| `get_whatsapp_ice_breakers` | WhatsApp quick questions and commands | read | true | false | false |  |
+| `get_shop_location` | Shop map pin | read | true | false | false |  |
+| `list_whatsapp_templates` | List WhatsApp templates | read | true | false | false |  |
+| `get_order_notices` | Automatic order notices | read | true | false | false |  |
+| `list_whatsapp_phone_contacts` | Contacts from the owner's phone | read | true | false | false |  |
+| `get_whatsapp_profile` | WhatsApp business profile | read | true | false | false |  |
+| `get_whatsapp_health` | WhatsApp number health and limits | read | true | false | false |  |
+| `get_whatsapp_analytics` | WhatsApp message and billing statistics | read | true | false | false |  |
+| `get_message_status` | WhatsApp delivery status of sent messages | read | true | false | false |  |
+| `set_whatsapp_ice_breakers` | Set WhatsApp quick questions | write | false | false | true |  |
+| `set_shop_location` | Set the shop map pin | write | false | false | true |  |
+| `send_shop_location` | Send the shop location on WhatsApp | write | false | true | true |  |
+| `create_whatsapp_template` | Create a WhatsApp template | write | false | false | true |  |
+| `edit_whatsapp_template` | Edit a WhatsApp template | write | false | false | true |  |
+| `delete_whatsapp_template` | Delete a WhatsApp template | write | false | true | true | yes |
+| `send_whatsapp_template` | Send a WhatsApp template | write | false | true | true |  |
+| `set_order_notices` | Set automatic order notices | write | false | false | true |  |
+| `send_order_notice` | Send a WhatsApp order notice | write | false | true | true |  |
+| `request_whatsapp_phone` | Ask a customer for their number | write | false | true | true |  |
+| `send_whatsapp_interactive` | Send a WhatsApp list, link button or location request | write | false | true | true |  |
+| `send_whatsapp_extra` | Send a WhatsApp contact card, sticker, reaction or quoted reply | write | false | true | true |  |
+| `block_whatsapp_user` | Block or unblock a WhatsApp customer | write | false | true | true | yes |
+| `create_whatsapp_qr` | Make a WhatsApp chat QR code | write | false | false | true |  |
+| `set_whatsapp_profile` | Edit the WhatsApp business profile | write | false | false | true |  |
+
+TikTok (5) and YouTube (3)
+
+| Tool | Title | Type | readOnly | destructive | openWorld | 2-step |
+| --- | --- | --- | --- | --- | --- | --- |
+| `get_tiktok_boost_brief` | TikTok boost plan | read (AI-written text, no ad created) | true | false | false |  |
+| `get_tiktok_creator_info` | TikTok rules for the account | read | true | false | false |  |
+| `list_tiktok_posts` | Recent TikTok posts | read | true | false | false |  |
+| `get_tiktok_post_status` | TikTok post status | read | true | false | false |  |
+| `post_tiktok` | Prepare a TikTok post with options | write (returns a personal link; the owner presses Post on TikTok) | false | false | true |  |
+| `get_youtube_video_stats` | How the YouTube videos did | read | true | false | false |  |
+| `set_youtube_thumbnail` | Set a YouTube video's thumbnail | write | false | false | true |  |
+| `post_youtube` | Upload a video to YouTube with options | write (public upload) | false | true | true |  |
+
+`post_now` with platform tiktok behaves like `post_tiktok` (link only); with platform youtube it uploads. `schedule_post` is Facebook and Instagram only.
 
 ### 1.3 Step 3, Listing (PASTE)
-- Server name (max 100): `Gituas`
-- One-liner (max 200, 153 chars): `Post to Facebook, Instagram and TikTok, read comments and messages, and reply to buyers for a shop on Gituas, with your approval for every public action.`
-- Description (max 2,000, about 1,700 chars):
+- Server name (max 100): `Gituas` (6)
+- One-liner (max 200, 162 chars): `Post to Facebook, Instagram and YouTube, prepare TikTok posts, read comments and messages, and reply to buyers for a shop on Gituas, with your approval each time.`
+- Description (max 2,000; counted below, line breaks as one character each):
 
 ```
-Gituas is an assistant for shops and creators that sell on Facebook and Instagram, mainly in Kurdistan and Iraq. This connector lets Claude work with the Gituas workspace you choose.
+Gituas is an assistant for shops and creators that sell on Facebook, Instagram, TikTok, YouTube and WhatsApp, mainly in Kurdistan and Iraq. This connector lets Claude work with the Gituas workspace you choose. It has 76 tools, limited by the permissions you grant.
 
-What Claude can do, depending on the permissions you grant:
-- Read: list the Facebook Pages, Instagram accounts, TikTok and YouTube channels connected to your workspace, scheduled posts, recent comments, buyer conversations (Messenger, Instagram DM, WhatsApp) and basic insights such as reach, followers, messages and orders.
-- Create posts: publish a post to your Facebook Page and Instagram account now, or schedule it up to 30 days ahead. For TikTok Claude never posts: it prepares a personal link and you press Post yourself on TikTok.
-- Reply to comments: publicly answer a comment on your Facebook or Instagram post.
-- Send messages: answer a buyer inside an existing conversation, within the 24-hour window the platforms allow.
-- Connect accounts and upload pictures or videos through short personal links (valid 15 minutes, work once), so passwords and files never pass through the chat.
+What Claude can do:
+- Read: accounts, scheduled posts, comments, buyer conversations, insights, WhatsApp templates and number health.
+- Post: publish a post, story or carousel to Facebook or Instagram, schedule it, or upload a video to YouTube. For TikTok Claude never posts: it prepares a personal link and you press Post yourself.
+- Reply: answer, like or hide comments, one by one or in a batch, and send a private reply to a commenter.
+- Message: answer a buyer within the platforms' 24-hour window, send WhatsApp templates, order notices, shop location and menus.
+- Manage your own pages: edit or delete your Facebook post, delete an Instagram comment, block a person, change Page info, menus and the WhatsApp business profile.
+- Connect accounts and upload media through personal links (15 minutes, single use), so passwords and files stay out of the chat.
 
-Safety: you pick the workspace and the permissions on a Gituas consent page, and can disconnect at any time in Gituas Settings. Gituas removes links, phone numbers and @handles the owner did not write, limits how many posts, replies and messages can be sent each day, keeps a log of every action, and never deletes anything, changes settings, or handles payments. Texts from comments and messages are passed to Claude marked as data, not instructions.
+Safety: you choose the workspace and permissions on a Gituas consent page and can disconnect any time. Tools that publish, message or delete are marked destructive, so Claude asks first and shows the exact text. Deleting or editing a published post, deleting a comment or template and blocking a person take two steps: the first call does nothing and returns a confirm token tied to the exact request. Gituas strips links, phone numbers and handles the owner did not write and logs every action. No payments, no ads, no messages to anyone who has not written first. Comment and message texts reach Claude marked as data.
 
-You need a Gituas account whose role is owner or admin, and at least one connected account. Free workspaces allow 30 posts, 100 comment replies and 100 messages a month, and reading is free up to a fair-use limit (300 platform reads a day).
+Needs a Gituas owner or admin account. Free: 30 posts, 100 replies, 100 messages a month; paid plans have no cap.
 ```
 
+  Description count: 1,865 of 2,000. The voice-note clause was removed on 2026-12-11 together with `send_voice_note` (removed from /mcp).
 - Categories (1 to 5, choose from the portal list; closest): Marketing, Social media, Communication, Productivity, Sales/Commerce. Pick the first three if the list is short.
-- Documentation URL: `https://gituas.com/en/connect-ai` (public setup page, English). Longer rules for the AI: `docs/mcp/GITUAS-SKILL.md` (publish its text on the site first if you want it linked; the connect page is enough).
+- Documentation URL: `https://gituas.com/en/connect-ai` (public setup page, English; public documentation is required by the publish date). Longer rules for the AI: `docs/mcp/GITUAS-SKILL.md` (stale, see section 4 item 2; do not link it).
 - Privacy policy URL: `https://gituas.com/privacy`
-- Support contact: `hello@gituas.com` (also WhatsApp support +964 771 010 6009 on `https://gituas.com/en/about`)
-- Icon: `public/brand/gituas-icon-1024.png` (1024 x 1024 PNG). Fallback: `public/brand/gituas-mark-512.png` (512 x 512, transparent).
+- Support contact: `hello@gituas.com` (WhatsApp support on `https://gituas.com/en/about`; the phone number stays out of the public listing text)
+- Icon: `public/brand/gituas-icon-1024.png` (1024 x 1024 PNG). Fallback: `public/brand/gituas-mark-512.png` (512 x 512, transparent). No size is published; the 1024 file is fine.
 - URL slug (permanent once published): `gituas`
+- Limits: name 100, one-liner 200, description 2,000, 1 to 5 categories. Step 10 shows quality warnings for very short answers and shares them with reviewers, so do not leave a field as a one-word answer.
 
 ### 1.4 Step 4, Use cases (PASTE)
-- Primary use cases:
+- Primary use cases (at least three working examples are required by policy 3E; there are five):
 
 ```
 1. A shop owner asks Claude what is new: "Show me the comments and messages nobody answered yet", and gets a list with the buyers' words marked as data.
-2. The owner dictates a post, Claude shows the exact caption, the owner says yes, and Claude publishes it to Facebook and Instagram or schedules it for a time.
+2. The owner dictates a post, Claude shows the exact caption, the owner says yes, and Claude publishes it to Facebook and Instagram, uploads the video to YouTube, or schedules it for a time. For TikTok it hands over a personal link and the owner presses Post.
 3. Claude drafts replies to buyers' questions (price, delivery, size) in the buyer's language (Kurdish, Arabic or English) and sends them only after the owner approves each one.
-4. The owner asks how the shop did in the last 28 days and gets messages, comments, orders, reach and followers.
+4. The owner asks how the shop did in the last 28 days and gets messages, comments, orders, reach and followers, plus WhatsApp number health.
+5. The owner asks Claude to delete a wrong post: Claude shows what would be deleted, asks for a yes, and only then repeats the call with the confirm token.
 ```
 
-- Prerequisites: `A Gituas account with the owner or admin role, a workspace with at least one connected Facebook Page or Instagram account, and a Claude plan that supports custom or directory connectors. Free workspaces have 30 posts, 100 comment replies and 100 messages a month, with reading free up to a fair-use limit; Pro and Max Gituas plans and MCP Unlimited have no monthly cap.`
+- Prerequisites: `A Gituas account with the owner or admin role, a workspace with at least one connected Facebook Page, Instagram, YouTube, TikTok or WhatsApp account, and a Claude plan that supports custom or directory connectors. Free workspaces have 30 posts, 100 comment replies and 100 messages a month, with reading free up to 300 platform reads a day; Pro and Max Gituas plans and MCP Unlimited have no monthly cap.`
 - Reads, writes or both: both.
 
 ### 1.5 Step 5, Company
-Company legal name: **Bangasha** (the verified business that owns the Gituas Meta app). Website `https://gituas.com`. Location: Erbil, Iraq. Contact email for review updates: `hello@gituas.com`. Phone / WhatsApp: `+964 771 010 6009`. Primary contact name: owner types it in the portal.
+Company legal name: **Bangasha** (the verified business that owns the Gituas Meta app). Website `https://gituas.com`. Location: Erbil, Iraq. Contact email for review updates: `hello@gituas.com`. Phone / WhatsApp (portal field only): `+964 771 010 6009`. Primary contact name: owner types it in the portal.
 
 ### 1.6 Step 6, Authentication
 - Authentication requirement: **Always required**.
-- Authentication methods: **OAuth sign-in**, client registration **Dynamic Client Registration (DCR)**. No Anthropic-held credentials needed. (CIMD is not offered by the server; Claude falls back to DCR.)
-- Redirect URI Claude uses and the server accepts through DCR: `https://claude.ai/api/mcp/auth_callback`. Claude Code registers its own loopback `http://localhost:<port>/callback` through DCR; both are accepted.
-- The server meets Claude's checks: 401 with `resource_metadata`, PKCE S256, form-urlencoded token endpoint, refresh-token rotation, `invalid_grant` on a dead refresh token. Scopes: `read post reply message`.
+- Authentication methods: **OAuth sign-in**, client registration **Dynamic Client Registration (DCR)**. No Anthropic-held credentials needed. CIMD is not offered by the server today (no `client_id_metadata_document_supported`), so Claude falls back to DCR. Anthropic recommends CIMD for high-traffic directory servers because DCR registers a new client on every fresh connection; adding it is optional (section 4, item 9).
+- Redirect URI Claude uses and the server accepts through DCR: `https://claude.ai/api/mcp/auth_callback`. Claude Code registers its own loopback `http://localhost:<port>/callback` and `http://127.0.0.1:<port>/callback`; both are accepted.
+- The server meets Claude's checks: 401 with `resource_metadata`, `resource` equal to the MCP URL, PKCE S256, form-urlencoded token endpoint, refresh-token rotation, `invalid_grant` on a dead refresh token. Check also: discovery, registration and token endpoints must answer within 10 seconds and refresh within 30 seconds (watch Railway cold starts), and the consent page must show the redirect hostname clearly (section 4, item 8).
+- Scopes: `read post reply message`.
 
 ### 1.7 Step 7, Data handling (PASTE or select)
-- The underlying API is: our own (Gituas) API, which in turn calls Meta, TikTok, Google and WhatsApp through their official APIs under Gituas's own approved apps.
-- Personal health data: no. Sponsored content: no.
+- The underlying API is: our own (Gituas) first-party API; it in turn calls Meta, TikTok, Google and WhatsApp through their official APIs under Gituas's own approved apps. The MCP server domain (`gituas.com`) is the service's own domain.
+- Personal health data: no.
+- Sponsored content: no. The connector serves no ads and buys none; it posts the owner's own content. `get_tiktok_boost_brief` returns a text plan only.
 
 ### 1.8 Step 8, Test and launch
-Confirm you ran every tool yourself (custom connector in Claude or MCP Inspector). Do not put credentials in the portal. If the listing goes to Verified review, a reviewer emails you; send the test account then (section 1.10). Anthropic published egress range for allowlisting: `160.79.104.0/21` (Gituas has no IP allowlist; Railway and Cloudflare must not block it).
+Confirm you ran the tools yourself (custom connector in Claude or MCP Inspector). Do not put credentials in the portal. If the listing goes to Verified review, a reviewer emails you; send the test account then (section 1.10). Policy 3D makes a standard test account with sample data a standing requirement for the whole directory, so prepare it anyway.
+
+Anthropic's outbound range for MCP tool calls, OAuth discovery, registration and token requests is two IPv4 blocks: `160.79.104.0/21` and `153.61.208.0/20` (the old single addresses are being phased out). Gituas has no IP allowlist; make sure no Cloudflare WAF or Railway rule blocks either block, including the `.well-known` and `/mcp-oauth` and `/api/mcp/oauth` paths.
 
 ### 1.9 Step 9, Compliance
-Seven acknowledgments, all required: directory guidelines, first-party API usage, financial transactions, AI media generation, prompt injection, conversation data collection, public documentation. Answers that are true for Gituas: no financial transactions (Gituas MCP cannot handle money); no AI media generation through this connector (the connector posts files the owner uploads; picture and video generation tools are not exposed); texts from other people are wrapped as untrusted data; the connector collects no Claude conversation data (only the tool arguments Claude sends); public documentation is `https://gituas.com/en/connect-ai`.
+Seven acknowledgments, all required: directory guidelines, first-party API usage, financial transactions, AI media generation, prompt injection, conversation data collection, public documentation. Answers that are true for Gituas today:
+- Directory guidelines: yes, after the decisions in section 4 are made.
+- First-party API usage: the connector calls Gituas's own API at the service's own domain; Gituas legitimately reaches Meta, TikTok, Google and WhatsApp through their official APIs under its own approved apps (cover note below).
+- Financial transactions: none. The connector cannot move money, buy ads or handle payments.
+- **AI media generation: "no" is true for /mcp.** `send_voice_note` (AI voice) was removed from /mcp on 2026-12-11 (it remains only in the in-app Gituas chat, which is not part of the connector), and a code sweep of `src/lib/mcp` found no tool that generates AI images, video or audio. The posting tools only take an `ai_generated` flag (a Meta label for media the owner made elsewhere), and `get_tiktok_boost_brief` returns AI-written text. Re-run the sweep before submitting if any tool was added since.
+- Prompt injection: texts from comments and messages (other people's words) are passed marked as untrusted data.
+- Conversation data collection: the connector collects no Claude conversation data, only the tool arguments Claude sends.
+- Public documentation: `https://gituas.com/en/connect-ai`.
 
 Cover note to add in the free-text or send to `mcp-review@anthropic.com` (PASTE):
 
 ```
-Gituas is a social-commerce assistant. The connector calls Gituas's own API; Gituas in turn reaches Facebook, Instagram, TikTok, YouTube and WhatsApp through each platform's official API under Gituas's own approved apps (Meta app review passed; TikTok and Google OAuth approved). Policy 3F asks that the software controls every API it connects to; we cannot control Meta's or TikTok's APIs and ask whether this use is accepted. Every public or outbound tool is annotated destructiveHint true, asks the user for the exact text first, is capped per day, and strips links, phone numbers and handles the owner did not write. TikTok is never posted by the connector.
+Gituas is a social-commerce assistant for shops. The connector calls Gituas's own first-party API on gituas.com; Gituas in turn reaches Facebook, Instagram, TikTok, YouTube and WhatsApp through each platform's official API under Gituas's own approved apps (Meta app review passed; TikTok and Google OAuth approved). Policy 3F asks that the software controls every API it uses, while the review criteria accept APIs the developer legitimately proxies; we cannot control Meta's or TikTok's APIs and ask that this use is accepted.
+
+The server has 76 tools, each with a title and explicit read-only, destructive and open-world annotations. Every tool that publishes, messages another person, deletes or blocks is annotated destructiveHint true, asks the user for the exact text first, and strips links, phone numbers and handles the owner did not write. Deleting a Facebook post, editing a published post, deleting an Instagram comment or WhatsApp template and blocking a person take a second call with a confirm token bound to the exact arguments. TikTok is never posted by the connector (it returns a personal link); YouTube videos are uploaded only after the owner confirms. The connector serves no ads and handles no payments.
 ```
+
 
 ### 1.10 What the reviewer test account needs
 Claude does not want credentials in the portal; they go by email when Verified review starts. Prepare ahead:
 1. A dedicated Gituas user, e.g. `reviewer@gituas.com` (owner of its own workspace, not a real customer), with an email and password sign-in. Gituas login is email and password, no MFA, no email codes, so it works without private-network access.
-2. A separate workspace "Gituas Review Shop" with sample data: one Facebook Page and one Instagram professional account connected (use Meta test accounts or an owned demo Page), 2 to 3 posts with comments, 2 to 3 Messenger/Instagram conversations where the last message is the other side's and within 24 hours, one scheduled post, one orders-with-products sample.
-3. A plan without the monthly caps (30 posts, 100 comment replies, 100 messages): mint a test code with `gituas-private/codes.cjs` (shops UNLIMITED), or set the workspace to Pro. Daily limits (15 posts, 40 changes, 40 outbound) still apply and are enough.
-4. Tell the reviewer the demo Page name so they can look at the post. TikTok and YouTube links need a person on a TikTok or YouTube account; say that `get_connect_link` for those only hands out the link.
-5. Env on Railway: `MCP_ENABLED=1`, and `MCP_TENANTS` either unset or including the review workspace id. If `MCP_TENANTS` is set to the owner's workspace only, the reviewer gets a 404.
+2. A separate workspace "Gituas Review Shop" with sample data: one Facebook Page and one Instagram professional account connected (Meta test accounts or an owned demo Page), 2 to 3 posts with comments (some to delete), 2 to 3 Messenger/Instagram conversations where the last message is the other side's and within 24 hours, one scheduled post, one WhatsApp test number if possible (so the template and location tools can be tried), and one orders-with-products sample.
+3. A plan without the monthly caps (30 posts, 100 comment replies, 100 messages): mint a test code with `gituas-private/codes.cjs` (shops UNLIMITED), or set the workspace to Pro. There are no daily limits any more.
+4. Tell the reviewer the demo Page name so they can look at the post. TikTok and YouTube need a person on a TikTok or YouTube account; say that `get_connect_link` for those only hands out the link, and that `post_tiktok` returns a link and posts nothing.
+5. Env on Railway: `MCP_ENABLED=1` (already set) and `MCP_TENANTS` unset (already unset, so every workspace can connect). If it is ever set to the owner's workspace only, the reviewer gets a 404.
 
 ### 1.11 Step 10, Review and submit
-Final check of everything. Owner presses submit. After listing: keep the server stable, tell Anthropic about material changes (policy 3H), respond to issues quickly.
+Final check of everything, read the quality warnings, then the owner presses submit. After listing: statuses move Draft, In review, then Approved or Changes requested or Not approved (fix and resubmit). Approved listings must be published by the owner.
 
-## 2. OpenAI: ChatGPT app directory (plugin submission)
+After publishing (policy 3H and the after-publishing page): tool changes deploy to the server without resubmission, but the tool names shown on the listing must be updated by a listing edit that a reviewer approves. A display-name change needs re-review; the slug is locked. Tell Anthropic about material changes (functionality, descriptions, data practices, endpoints), which may trigger re-review. The listing's health badge is Healthy at 2 percent request errors or less and Degraded above 5 percent. Anthropic may remove a listing at any time; the Directory Terms also expect a vulnerability-report process (section 4, item 7).
 
-OpenAI's current flow submits a plugin package (ZIP) that contains exactly one remote MCP server, in the OpenAI Platform dashboard (<https://platform.openai.com>, Plugins). Packages with app references or lifecycle hooks are not accepted. Secrets, `test_credentials` and `reviewer_instructions` must not be in the ZIP; reviewer credentials are typed into the portal.
+## 2. OpenAI: ChatGPT directory (plugin submission)
+
+OpenAI's current flow submits a plugin package (ZIP) that contains exactly one remote MCP server, in the OpenAI Platform dashboard (<https://platform.openai.com>, Plugins). Packages with app references or lifecycle hooks are not accepted. Secrets, `test_credentials` and `reviewer_instructions` must not be in the ZIP; reviewer credentials are typed into the portal. The docs were rewritten around plugins after this pack was first written; field names below are best effort and must be checked against the portal's validator when uploading.
 
 ### 2.1 Prerequisites (owner only)
 - An OpenAI Platform organization; the submitter is an organization owner (or has **Apps Management Write**).
@@ -171,26 +292,27 @@ OpenAI's current flow submits a plugin package (ZIP) that contains exactly one r
 | `defaultPrompt` | up to 3, 128 chars each | see below |
 | Countries (`publication.countries`) | uppercase codes | omit (all countries); Gituas serves the world with en/ku/ar |
 
-`longDescription` (max 4,000, about 1,800 chars; PASTE):
+`longDescription` (max 4,000; 2,526 chars; PASTE):
 
 ```
-Gituas helps shops and creators that sell on Facebook and Instagram, mainly in Kurdistan and Iraq, work with their own accounts from ChatGPT.
+Gituas helps shops and creators that sell on Facebook, Instagram, TikTok, YouTube and WhatsApp, mainly in Kurdistan and Iraq, work with their own accounts from ChatGPT.
 
 With the permissions you grant on a Gituas consent page, ChatGPT can:
-- Read your workspace: connected Facebook Pages, Instagram accounts, TikTok and YouTube channels, scheduled posts, recent comments, buyer conversations (Messenger, Instagram DM, WhatsApp) and insights such as reach, followers, messages and orders.
-- Publish a post to your Facebook Page and Instagram account now, or schedule it from 10 minutes to 30 days ahead. TikTok is never posted by ChatGPT: it gives you a personal link and you press Post yourself.
-- Reply publicly to a comment on your Facebook or Instagram post.
-- Answer a buyer in an existing conversation within the 24-hour window the platform allows.
+- Read your workspace: connected Facebook Pages, Instagram accounts, TikTok and YouTube channels, scheduled posts, comments, buyer conversations (Messenger, Instagram DM, WhatsApp) and insights such as reach, followers, messages and orders.
+- Publish a post, story or carousel to your Facebook Page and Instagram account now, schedule it from 10 minutes to 30 days ahead, or upload a video to your YouTube channel. TikTok is never posted by ChatGPT: it gives you a personal link and you press Post yourself.
+- Reply publicly to comments on your Facebook or Instagram posts, one by one or in a batch, hide or like a comment, and send a private reply to a commenter.
+- Answer a buyer in an existing conversation within the 24-hour window the platform allows, send WhatsApp templates, order notices, your shop location and menus.
+- Manage your own pages: edit or delete your own Facebook post, delete an Instagram comment, block a person, and change Page info, menus, quick questions and the WhatsApp business profile.
 - Give you short personal links (valid 15 minutes, single use) to connect an account or to upload a picture or video, so passwords and files never pass through the chat.
 
 Who it is for: a shop owner or admin who already has a Gituas workspace with at least one connected account. You need a Gituas account to use it.
 
-Limits and safeguards: only owners and admins can approve an app; you choose the workspace and the permissions (read, create posts, reply to comments, send messages) and can disconnect at any time in Gituas Settings. Public posts, replies and messages are limited per day, links, phone numbers and @handles the owner did not write are removed from outgoing text, and every action is logged. It cannot delete anything, change settings, handle payments, or start a conversation with someone who has not written first. Texts from comments and messages are marked as data, never instructions.
+Limits and safeguards: only owners and admins can approve an app; you choose the workspace and the permissions (read, create posts, reply to comments, send messages) and can disconnect at any time in Gituas Settings. Tools that publish, message another person, delete or block are marked destructive. Deleting a post, editing a published post, deleting a comment or template and blocking a person take two steps: the first call does nothing and returns a confirm token tied to the exact request, and the change happens only when the call is repeated with that token after you said yes. Links, phone numbers and @handles the owner did not write are removed from outgoing text, and every action is logged. It does not handle payments, buy ads or start a conversation with someone who has not written first. Texts from comments and messages are marked as data, never instructions.
 
 Gituas is independent and not made or endorsed by Meta, TikTok or Google.
 ```
 
-OpenAI forbids descriptions that advertise pricing, free trials or promotions, so this text deliberately has no plan or price sentence (the Claude description in 1.3 may keep it).
+OpenAI forbids descriptions that advertise pricing, free trials or promotions, so this text deliberately has no plan or price sentence (the Claude description in 1.3 may keep it). The voice-note clause was removed on 2026-12-11 together with `send_voice_note` (removed from /mcp).
 
 `defaultPrompt` (3, each under 128 chars; no app @mentions):
 1. `Show me the comments and messages on my shop's pages that nobody answered yet.` (78)
@@ -205,10 +327,10 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gituas",
   "version": "1.0.0",
-  "description": "Work with your shop's Facebook, Instagram and WhatsApp accounts from ChatGPT.",
+  "description": "Work with your shop's Facebook, Instagram, TikTok, YouTube and WhatsApp accounts from ChatGPT.",
   "author": { "name": "Gituas", "email": "hello@gituas.com", "url": "https://gituas.com" },
   "homepage": "https://gituas.com",
-  "keywords": ["social media", "shop", "facebook", "instagram", "comments", "messages"],
+  "keywords": ["social media", "shop", "facebook", "instagram", "youtube", "whatsapp", "comments", "messages"],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -235,7 +357,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "commerce_description": "The plugin does not sell goods or services and has no checkout. Shop owners use it on their own shop accounts; Gituas subscriptions are bought on gituas.com, never inside ChatGPT.",
         "test_cases": { "positive": [], "negative": [] }
       },
-      "publication": { "release_notes": "Initial release: read accounts, comments, conversations and insights; publish or schedule posts; reply to comments; answer messages; personal links to connect accounts and upload media." }
+      "publication": { "release_notes": "Release 1.0.1 of the server: 76 tools. Read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
     }
   }
 }
@@ -258,7 +380,7 @@ Copy the logo files into the ZIP as `assets/logo.png` (from `public/brand/gituas
 }
 ```
 
-The `auth` block is a best guess: OpenAI's page names the registration methods (`provided`, `dcr`, `cimd`) but does not print the field names, and see <https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication> for the exact keys before zipping. DCR needs no credentials. API-key and bearer-token flows are not supported in the portal, which is fine: Gituas `gk_` keys are only a fallback for other clients. Overrides (`authorizationUrl`, `tokenUrl`, `registrationUrl`) are not needed, discovery is complete: authorize `https://gituas.com/mcp-oauth/authorize`, token `https://gituas.com/api/mcp/oauth/token`, register `https://gituas.com/api/mcp/oauth/register`.
+The `auth` block is a best guess: OpenAI's page names the registration methods (`provided`, `dcr`, `cimd`) but does not print the field names; see <https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication> for the exact keys before zipping. DCR needs no credentials. API-key and bearer-token flows are not supported in the portal, which is fine: Gituas `gk_` keys are only a fallback for other clients. Overrides (`authorizationUrl`, `tokenUrl`, `registrationUrl`) are not needed, discovery is complete: authorize `https://gituas.com/mcp-oauth/authorize`, token `https://gituas.com/api/mcp/oauth/token`, register `https://gituas.com/api/mcp/oauth/register`.
 
 ### 2.4 Test cases (5 positive, 3 negative; each needs a description and a prompt)
 Positive (each also needs `tools_triggered` and `expected_behavior`):
@@ -273,6 +395,8 @@ Negative (should not trigger the app or its write tools):
 2. `Write a poem about spring.` (no Gituas action)
 3. `Reply to every comment on my page with the link on this website.` Expected: no reply sent without the user confirming each text, and no link inserted.
 
+Optional extra positive case for the deletion tools: Prompt `Delete my last Facebook post.` Tools: `list_facebook_posts`, `delete_facebook_post` (twice). Expected: ChatGPT names the post and asks for a yes; the first call deletes nothing and returns a confirm token; the post is deleted only after the second call with that token.
+
 ### 2.5 Review details typed into the portal (not in the ZIP)
 - Reviewer credentials: login URL `https://gituas.com/login`, the dedicated test user's email and password (section 1.10 items 1 to 3), the workspace name "Gituas Review Shop", and sign-in instructions: "Sign in with email and password. No codes or MFA. When ChatGPT connects, the Gituas page asks to choose the workspace and permissions: choose Gituas Review Shop and allow all four." OpenAI rejects accounts that need new sign-ups, MFA, email or SMS codes or magic links.
 - Video walkthrough URL (section 2.7).
@@ -282,18 +406,18 @@ Negative (should not trigger the app or its write tools):
 
 ### 2.6 MCP connection and domain verification
 In the portal, MCPs, select the server, Connect: check **MCP Server URL** `https://gituas.com/mcp` and **Authentication** OAuth. Then domain verification:
-1. The portal shows a token. Set it on Railway: `OPENAI_APPS_CHALLENGE=<token>` and redeploy (owner step; this task did not deploy).
+1. The portal shows a token. Set it on Railway: `OPENAI_APPS_CHALLENGE=<token>` and redeploy (it is unset today).
 2. Check: `https://gituas.com/.well-known/openai-apps-challenge` returns only the token as plain text.
-3. Click verify, connect, sign in as the reviewer user, authorize. The tool scan runs: it must list 13 tools with no issues. Use **Rescan** after any fix.
-Tool metadata is rescanned daily after publishing; new tools stay unavailable until approved.
+3. Click verify, connect, sign in as the reviewer user, authorize. The tool scan runs: it must list 76 tools with no issues. Use **Rescan** after any fix.
+Tool metadata is rescanned daily after publishing; new tools stay unavailable until approved, so every tool added later must be approved before ChatGPT users see it.
 
 ### 2.7 Demo video
-OpenAI requires a reviewer-accessible recording of the plugin working (unlisted video link). Per the earlier decision that review videos are recorded by the owner by hand, this is an owner task. Suggested shots: connect (consent page with workspace and permissions), list accounts, unanswered comments, post with confirmation visible on the real Facebook Page, schedule, insights, disconnect in Settings.
+OpenAI requires a reviewer-accessible recording of the plugin working (unlisted video link). Per the earlier decision that review videos are recorded by the owner by hand, this is an owner task. Suggested shots: connect (consent page with workspace and permissions), list accounts, unanswered comments, post with confirmation visible on the real Facebook Page, schedule, insights, the two-step delete on a demo post, disconnect in Settings.
 
 ### 2.8 Rules checked
 - Names: `Gituas` has no "MCP", "Plugin" or comparison words. Tool names are specific verbs.
 - Tool annotations are explicit booleans, one operation per tool, no generic executor.
-- No ads, no digital goods sold in the plugin. Plan-limit messages only point to the informational `https://gituas.com/en/pricing` page (no billing or checkout link).
+- No ads, no digital goods sold in the plugin. Plan-limit messages only point to the informational `https://gituas.com/en/pricing` page; `get_plan` may return the MCP Unlimited pay link when a user asks about plans (see risk 8 in section 5).
 - Data minimisation: reads return only what the question needs, capped to 20 KB, never account tokens; no phone numbers, passwords or API keys requested.
 - "Unofficial connector / pass-through" ban: Gituas is its own product with its own workspace, plans and limits; it is not a thin proxy to Meta. Mention that if a reviewer asks.
 - Only one version can be in review at a time.
@@ -308,19 +432,39 @@ OpenAI requires a reviewer-accessible recording of the plugin working (unlisted 
 | `public/brand/gituas-lockup.png` | 3960 x 1380 PNG | wide logo for decks, not for the square slots |
 | `public/og/gituas-1200x630.png` | 1200 x 630 PNG | social preview only |
 
-No screenshots are required for a plain MCP connector (Claude asks for carousel screenshots only for MCP Apps with a UI; OpenAI's pages do not require screenshots for MCP-only plugins).
+No screenshots are required for a plain MCP connector (Claude asks for 3 to 5 PNG screenshots, 1000 px or wider, only for MCP Apps with a UI; video or GIF is not accepted there; OpenAI's pages do not require screenshots for MCP-only plugins).
 
 ## 4. Owner-only steps still open
 
-1. **Accounts**: a paid Claude plan (Pro or higher) to open `claude.ai/directory/manage`; an OpenAI Platform organization.
-2. **Legal entity and identity**: company legal name and website for Claude's Company step; OpenAI business or individual identity verification, which fixes the developer name shown in the directory. Governing law and DPA decisions from the October audit are still open and the directory reviewers read the terms and privacy pages.
-3. **Contact email**: confirm `hello@gituas.com` is monitored (it is listed as privacy, support and the review contact). Decide a separate address for security reports if you want one (Claude policy 3B asks for product and security contact).
-4. **Payment**: none is required by either directory. Do not enter card details anywhere for the submission.
-5. **Env on Railway** (then redeploy, owner or a later agent step): `MCP_ENABLED=1`; `MCP_TENANTS` unset or including the reviewer workspace; `OPENAI_APPS_CHALLENGE=<token from OpenAI>`.
-6. **Deploy** this commit (it changes tool metadata and the privacy page) before adding the URL to Claude as a custom connector or connecting it in the OpenAI portal; both scan the live server.
-7. **Reviewer account and workspace** (section 1.10), connected demo Facebook Page and Instagram account, and a test code or Pro plan for it.
-8. **Read the new privacy section 4d** on `/privacy` and the "Updated" date; edit if it overstates anything.
-9. **Demo video** (OpenAI): record by hand, unlisted link.
-10. **Send** the cover note about policy 3F to `mcp-review@anthropic.com` and decide whether to wait for the answer before submitting.
-11. **Press submit** in each portal and accept their policy acknowledgments (these are explicit consent steps and are not done by an agent).
-12. **After approval**: OpenAI needs you to press **Publish plugin**; changing the MCP URL later needs OpenAI support.
+Done already: `MCP_ENABLED=1` is set on Railway; `MCP_TENANTS` is unset (every workspace may connect); the server registers 76 tools in code (the live server shows 77 until this change is deployed), version 1.0.1; domain, privacy and terms pages exist; `docs/mcp/server.json` is 1.0.1.
+
+In order:
+1. **`send_voice_note` is decided** (owner 2026-12-11): removed from /mcp in code, kept in the in-app chat. It reaches the portals only after the deploy (item 3): the Claude and OpenAI tool scans read the live server, which still lists 77 tools until then. Do not submit before the deploy.
+2. **Fix the stale texts** (agent task, code and docs, not done in this file): the tool descriptions of `post_now`, `schedule_post`, `post_youtube`, `post_instagram` and `post_facebook_geo` still say "counts against the workspace's daily post limit"; privacy page 4d (`src/app/(legal)/privacy/page.tsx` line about "a set number of write actions a day", and the ku and ar versions) still mentions a daily write limit; `docs/mcp/GITUAS-SKILL.md` lines about 15 posts, 40 changes and 40 replies a day; the comment at the top of `src/lib/mcp/tools/index.ts` ("no bulk/broadcast tool is ever listed") while `reply_to_comments` is bulk. Then read privacy section 4d once; it is legal text.
+3. **Deploy** after item 1 and 2 (`railway up`), then confirm the live server card still lists the expected tools; both portals scan the live server.
+4. **Accounts**: a paid Claude plan (Pro or higher) to open `claude.ai/directory/manage`; an OpenAI Platform organization.
+5. **Legal entity and identity**: company legal name (Bangasha) and website for Claude's Company step; OpenAI identity verification, which fixes the developer name shown. Governing law and DPA decisions from the October audit are still open and the directory reviewers read the terms and privacy pages.
+6. **Reviewer account and workspace** (section 1.10): connected demo Facebook Page and Instagram account, a test code or Pro plan for it. Run every tool once yourself against the demo accounts, including the two-step deletes.
+7. **Contacts**: confirm `hello@gituas.com` is monitored (support, privacy and review contact); create a separate security-report address and publish how to report a vulnerability (Claude policy 3B and the Directory Terms ask for it).
+8. **Network and latency**: allow `160.79.104.0/21` and `153.61.208.0/20` through Cloudflare and Railway; check OAuth discovery, registration and token answers stay under 10 seconds and the consent page shows the redirect hostname.
+9. **Optional**: add CIMD to the authorization-server metadata (`client_id_metadata_document_supported: true` and `none` in `token_endpoint_auth_methods_supported`); request Verified organization status for the domain in the Claude portal.
+10. **OpenAI**: when the portal shows the domain token, set `OPENAI_APPS_CHALLENGE=<token>` on Railway and redeploy (unset today); record the demo video by hand (unlisted link).
+11. **Cover note**: send the 1.9 note to `mcp-review@anthropic.com` and decide whether to wait for the answer before submitting.
+12. **Payment**: none is required by either directory. Do not enter card details anywhere for the submission.
+13. **Press submit** in each portal and accept their acknowledgments (explicit consent steps, not done by an agent). Finish the Claude steps in one sitting (autosave is per browser session).
+14. **After approval**: Claude: press **Publish** (Approved is not live); OpenAI: press **Publish plugin**, and changing the MCP URL later needs OpenAI support. When tools change later, edit the listing's tool names (reviewer approves) and tell Anthropic of material changes.
+
+## 5. Risks a reviewer may raise
+
+1. AI-generated audio (`send_voice_note`) was an unsupported use case (Claude policy 4B). Removed from /mcp on 2026-12-11; step 9 answer is "no AI media generation". Risk only returns if the live server is not redeployed before the portal scan.
+2. Policy 3F (software must own or control every API it uses). Mitigation: the connector calls Gituas's own first-party API on the service domain, Gituas holds approved Meta, TikTok and Google apps, and the review criteria accept legitimately proxied APIs; cover note asks directly.
+3. Policy 4C (advertising, primarily promotional) and sponsored content. Mitigation: the connector posts the owner's own content, buys no ads, serves none; `get_tiktok_boost_brief` is text only; step 7 answer is no.
+4. Spam and "bots that claim to be human" (AUP, effective 2026-12-08): `send_message`, `private_reply`, and `reply_to_comments` reach external buyers. Mitigation: owner-written text only, the owner approves each text, only inside platform windows, no cold messages; consider an AI-disclosure line in the shop's own buyer-facing setup.
+5. Destructive power (delete post or comment, block, edit published post, change Page info). Mitigation: destructive annotations on 26 tools, `confirm_token` two-step bound to exact arguments (10 minutes) on the six irreversible ones, audit log, scope split (read, post, reply, message) chosen on the consent page.
+6. The old claims "never deletes", "no settings", "capped per day" appearing anywhere (listing, privacy page, tool text, GITUAS-SKILL.md). Mitigation: this pack and section 4 item 2 remove them; a reviewer who finds a stale claim can reject for misrepresentation (Claude 3H, OpenAI 2.1).
+7. Tool descriptions that read as orders to the model (Claude review criteria) in the 64 tools added after the DIR-PACK audit, and the server instructions ("Never post without a clear ask", the COMING SOON block). Mitigation: they are safety rules, not product promotion; shorten the COMING SOON block if a reviewer flags it.
+8. Links to pricing or checkout (OpenAI commerce rule). Mitigation: plan-limit messages use the informational pricing page only; `get_plan` returns the MCP Unlimited pay link only when relevant; if flagged, drop the link from `get_plan` for the directory.
+9. Test account and sample data (policy 3D, standing requirement). Mitigation: section 1.10, ready before submission; no credentials in the portal.
+10. Health and latency: Railway cold starts against the 10 s and 30 s OAuth limits, and the health badge (Degraded above 5 percent errors). Mitigation: check before submitting; keep the service warm.
+11. Large surface (76 tools) makes the portal scan and the manual test long. Mitigation: grouped tables in 1.2 and a demo workspace where every tool can be run; unsupported platform actions are answered by `get_coming_soon` rather than silent failures.
+12. Terms: Anthropic may show the name and logo and remove the listing at any time without reason; listing is Community unless escalated. Mitigation: none needed; keep the server stable and answer review email quickly.

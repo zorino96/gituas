@@ -90,14 +90,14 @@ describe("the registry", () => {
     expect([...TOOL_GROUPS.whatsapp_more.tools].sort()).toEqual(MORE_WA_TOOLS.map((t) => t.name).sort());
   });
 
-  it("is reachable from /mcp (the document tool is chat only: /mcp cannot upload a document)", () => {
+  it("is reachable from /mcp (the document tool and the AI voice note are chat only)", () => {
     const names = mcpTools.map((t) => t.name);
-    for (const t of MORE_WA_TOOLS) expect(names.includes(t.name), t.name).toBe(t.name !== "send_whatsapp_document");
+    for (const t of MORE_WA_TOOLS) expect(names.includes(t.name), t.name).toBe(t.name !== "send_whatsapp_document" && t.name !== "send_voice_note");
     const sticker = mcpTools.find((t) => t.name === "send_whatsapp_extra")!;
     expect(Object.keys(sticker.inputSchema)).toContain("media_id");
     expect(Object.keys(sticker.inputSchema)).not.toContain("media");
     expect(Object.keys(sticker.inputSchema)).toContain("request_id");
-    for (const n of ["send_whatsapp_interactive", "send_whatsapp_extra", "send_voice_note", "block_whatsapp_user", "create_whatsapp_qr", "set_whatsapp_profile"]) {
+    for (const n of ["send_whatsapp_interactive", "send_whatsapp_extra", "block_whatsapp_user", "create_whatsapp_qr", "set_whatsapp_profile"]) {
       expect(mcpTools.find((t) => t.name === n)!.scope, n).toBe("message");
     }
     for (const n of ["get_whatsapp_profile", "get_whatsapp_health", "get_whatsapp_analytics", "get_message_status"]) expect(mcpTools.find((t) => t.name === n)!.annotations.readOnlyHint, n).toBe(true);

@@ -91,7 +91,6 @@ export const NAME_TO_PLATFORM: Record<string, P> = {
   get_message_status: "whatsapp",
   send_whatsapp_interactive: "whatsapp",
   send_whatsapp_extra: "whatsapp",
-  send_voice_note: "whatsapp",
   block_whatsapp_user: "whatsapp",
   create_whatsapp_qr: "whatsapp",
   // TikTok

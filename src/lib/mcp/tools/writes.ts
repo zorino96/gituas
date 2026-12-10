@@ -268,7 +268,7 @@ const SPECS: Spec[] = [
       "A vertical video sent to Facebook becomes a Facebook Reel by itself (facebook_video: auto); use facebook_video reel or video only when the user wants one or the other, and set ai_generated true for a video made with AI (Facebook's AI label). A video that went out as a Reel shows reel true in its post line. " +
       "facebook_account / instagram_account / youtube_account: optional ids from list_accounts choosing which Page, Instagram account or YouTube channel to post as; required when several are connected (one Page per call). " +
       "surface: post (default) or story. A story goes to Facebook Pages and Instagram only, takes exactly one picture or video (vertical 9:16 is best, a video up to 60 seconds) and carries no caption (a caption you give is not used); it is public for 24 hours. You decide post or story from the user's request. TikTok, YouTube and WhatsApp cannot take stories: with them the tool refuses and posts nothing, and you tell the user in their language (for example TikTok does not allow apps to post stories) and offer a normal post or video instead. " +
-      "It is public at once and cannot be undone through this connector, so the user should confirm the exact caption first. Links, phone numbers and @handles the owner did not write are removed from the caption. Counts against the workspace's daily post limit.",
+      "It is public at once and cannot be undone through this connector, so the user should confirm the exact caption first. Links, phone numbers and @handles the owner did not write are removed from the caption. Counts against the workspace's monthly post allowance (30 posts a month on the Free plan; a paid plan has no count limit).",
     scope: "post",
     kind: "post",
     chat: post,
@@ -297,7 +297,7 @@ const SPECS: Spec[] = [
     annotations: WRITE,
     description:
       "Schedules a post to the shop's Facebook Page and/or Instagram account for later. Same arguments as post_now, including media_ids for a carousel (2 to 10 files in one post) and surface: story (a 24-hour Story on Facebook and Instagram only, one picture or video, no caption; TikTok and YouTube cannot take stories, so the tool refuses and you offer a normal post instead) (TikTok cannot be scheduled yet: scheduling a TikTok post is coming soon to Gituas, so tell the user that; for now the TikTok link page shows their time and they post it themselves), plus when: an ISO time (2026-12-05T18:00 is Baghdad time; add Z or an offset for another zone), from 10 minutes to 30 days from now. facebook_account / instagram_account, facebook_video and ai_generated work as in post_now (a vertical video of 3 to 90 seconds scheduled for Facebook becomes a Reel when it goes out). YouTube cannot be scheduled through this connector: use post_now for a YouTube upload, or the user schedules it in the Gituas app. " +
-      "The user should confirm the caption and the time first; the post can be cancelled in the Gituas app. Counts against the workspace's daily post limit.",
+      "The user should confirm the caption and the time first; the post can be cancelled in the Gituas app. Counts against the workspace's monthly post allowance (30 posts a month on the Free plan; a paid plan has no count limit).",
     scope: "post",
     kind: "post",
     chat: chatTool("schedule_post"),

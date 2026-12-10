@@ -157,8 +157,8 @@ describe("registration", () => {
       [
         "create_whatsapp_template", "delete_whatsapp_template", "edit_whatsapp_template", "post_now", "private_reply", "reply_to_comment", "reply_to_comments", "request_whatsapp_phone", "schedule_post", "send_message", "send_order_notice", "send_shop_location",
         "send_whatsapp_template", "set_ice_breakers", "set_order_notices", "set_persistent_menu", "set_shop_location", "set_whatsapp_ice_breakers",
-        // Batch 2, WhatsApp (OC-3-WA): one customer who wrote first each (a list, a contact, a reaction, a voice note), block / unblock one customer, the public profile, a chat QR code. Nothing in bulk.
-        "send_whatsapp_interactive", "send_whatsapp_extra", "send_voice_note", "block_whatsapp_user", "create_whatsapp_qr", "set_whatsapp_profile",
+        // Batch 2, WhatsApp (OC-3-WA): one customer who wrote first each (a list, a contact, a reaction), block / unblock one customer, the public profile, a chat QR code. Nothing in bulk.
+        "send_whatsapp_interactive", "send_whatsapp_extra", "block_whatsapp_user", "create_whatsapp_qr", "set_whatsapp_profile",
         // Batch 2, Instagram (OC-3-IG): own posts with options, own comments, comment moderation. One account's own post or comment each; nothing in bulk.
         "post_instagram", "comment_on_instagram_post", "set_instagram_comments", "delete_instagram_comment", "reply_to_instagram_mention", "hide_comment",
         // Batch 2, Facebook (OC-3-FB): typing / seen / reactions, edit and delete one post, Messenger welcome and menu, Page info, block one person, like or edit one comment, one geo post. Nothing in bulk.
@@ -167,6 +167,8 @@ describe("registration", () => {
         "post_youtube", "set_youtube_thumbnail", "post_tiktok",
       ].sort(),
     );
+    // AI-generated audio is chat only (owner decision 2026-12-11, Claude directory policy 4B): /mcp never lists the voice note.
+    expect(names).not.toContain("send_voice_note");
     for (const never of ["broadcast", "send_to_all", "bulk", "mass"]) expect(names.filter((n) => n.includes(never))).toEqual([]);
     expect(new Set(names).size).toBe(names.length);
   });

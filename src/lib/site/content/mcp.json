@@ -39,7 +39,7 @@
    "platformCards": {
     "facebook": "Posts, comments, Messenger setup, Page info and blocking.",
     "instagram": "Photos, Reels, Stories, comments, mentions and insights.",
-    "whatsapp": "Templates, order notices, quick questions, health and voice notes.",
+    "whatsapp": "Templates, order notices, quick questions, health and statistics.",
     "tiktok": "Prepared posts, account rules, post status and boost plans.",
     "youtube": "Video uploads, thumbnails and video statistics."
    },
@@ -106,7 +106,7 @@
    "platformCards": {
     "facebook": "پۆست، کۆمێنت، ڕێکخستنی مەسێنجەر، زانیاری پەیج و بلۆککردن.",
     "instagram": "وێنە، ڕیل، ستۆری، کۆمێنت، ئاماژەپێدان و ئامار.",
-    "whatsapp": "قاڵب، ئاگاداری داواکاری، پرسیاری خێرا، تەندروستی و نامەی دەنگی.",
+    "whatsapp": "قاڵب، ئاگاداری داواکاری، پرسیاری خێرا، تەندروستی و ئامار.",
     "tiktok": "پۆستی ئامادەکراو، یاساکانی ئەکاونت، دۆخی پۆست و پلانی بووست.",
     "youtube": "بارکردنی ڤیدیۆ، وێنەی بچووک و ئاماری ڤیدیۆ."
    },
@@ -173,7 +173,7 @@
    "platformCards": {
     "facebook": "المنشورات والتعليقات وإعداد ماسنجر ومعلومات الصفحة والحظر.",
     "instagram": "الصور والريلز والستوري والتعليقات والإشارات والإحصاءات.",
-    "whatsapp": "القوالب وإشعارات الطلب والأسئلة السريعة والسلامة والرسائل الصوتية.",
+    "whatsapp": "القوالب وإشعارات الطلب والأسئلة السريعة والسلامة والإحصاءات.",
     "tiktok": "المنشورات المجهّزة وقواعد الحساب وحالة المنشور وخطط الترويج.",
     "youtube": "رفع الفيديو والصور المصغرة وإحصاءات الفيديو."
    },
@@ -555,23 +555,21 @@
     "metaTitle": "WhatsApp MCP server: templates, replies and order links",
     "metaDescription": "Let Claude, ChatGPT or OpenCode work with your WhatsApp Business number through the Gituas MCP server: templates, quick questions, order notices and replies.",
     "h1": "WhatsApp MCP server for Claude, ChatGPT and OpenCode",
-    "intro": "The Gituas MCP server gives an AI app tools for the WhatsApp Business number you connected to Gituas. It can list, create, edit, delete and send message templates, set quick questions and slash commands, set and send the shop's map pin, manage and send automatic order notices, read the number's health, quality rating and message statistics, check the delivery status of sent messages, send lists, link buttons, contact cards, stickers, reactions and voice notes, ask a customer for a phone number, and block or unblock a customer. A message that is not an approved template goes only inside WhatsApp's 24-hour window after the customer's last message. It can also make a QR code and a wa.me link that open a chat with your number and a ready-typed message, for a poster, a package or a bio.",
+    "intro": "The Gituas MCP server gives an AI app tools for the WhatsApp Business number you connected to Gituas. It can list, create, edit, delete and send message templates, set quick questions and slash commands, set and send the shop's map pin, manage and send automatic order notices, read the number's health, quality rating and message statistics, check the delivery status of sent messages, send lists, link buttons, contact cards, stickers and reactions, ask a customer for a phone number, and block or unblock a customer. A message that is not an approved template goes only inside WhatsApp's 24-hour window after the customer's last message. It can also make a QR code and a wa.me link that open a chat with your number and a ready-typed message, for a poster, a package or a bio.",
     "asks": [
      "List my WhatsApp message templates and tell me which ones I can send here.",
      "Create a template that tells a customer their order is on its way.",
      "Send the approved order template to this customer.",
      "Is my WhatsApp number healthy, and what is its daily limit of new conversations?",
      "Send the shop location to this customer.",
-     "Show me the delivery status of the last messages I sent.",
-     "Send this customer a short voice note in Sorani Kurdish."
+     "Show me the delivery status of the last messages I sent."
     ],
     "limits": [
      "A free-form message goes only within 24 hours of the customer's last message. Outside that window only an approved template can be sent, and only to a customer who wrote to the shop first and never after they wrote STOP.",
      "One customer per call. There is no bulk send, and WhatsApp marketing broadcasts are coming soon.",
-     "A voice note is read aloud by an AI voice. The AI must not present it as the owner's own voice, it works in Sorani Kurdish today, and it cannot be unsent.",
      "WhatsApp's own rules can limit a number: the health tool shows its quality rating and its daily limit of new conversations."
     ],
-    "confirmNote": "Sending a template, a location, a voice note, an order notice or any message reaches a real customer at once and cannot be unsent, so the AI shows you the filled text and waits for your yes. Deleting a template and blocking a customer work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
+    "confirmNote": "Sending a template, a location, an order notice or any message reaches a real customer at once and cannot be unsent, so the AI shows you the filled text and waits for your yes. Deleting a template and blocking a customer work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your WhatsApp Business number, and copy the address https://gituas.com/mcp.",
      "Add that address as a custom connector in Claude, ChatGPT, OpenCode or Claude Code, choose OAuth sign-in, sign in to Gituas and press Allow.",
@@ -601,23 +599,21 @@
     "metaTitle": "سێرڤەری MCPی واتساپ: قاڵب، وەڵام و بەستەری داواکاری",
     "metaDescription": "با Claude، ChatGPT یان OpenCode لەگەڵ ژمارەی واتساپ بیزنسەکەتدا کار بکات بە سێرڤەری MCPی گیتواس: قاڵب، پرسیاری خێرا، ئاگاداری داواکاری و وەڵامدانەوە.",
     "h1": "سێرڤەری MCPی واتساپ بۆ Claude، ChatGPT و OpenCode",
-    "intro": "سێرڤەری MCPی گیتواس ئامراز دەدات بە ئەپێکی AI بۆ ئەو ژمارەی واتساپ بیزنسەی بە گیتواسەوە بەستووتەوە. دەتوانێت قاڵبی نامە لیست بکات، دروست بکات، دەستکاری بکات، بیسڕێتەوە و بینێرێت، پرسیارە خێراکان و فەرمانەکانی سلاش دابنێت، پینی نەخشەی دوکانەکە دابنێت و بینێرێت، ئاگادارکردنەوەکانی داواکاری ڕێکبخات و بینێرێت، تەندروستی ژمارەکە و ڕەتەی کوالیتی و ئاماری نامەکان بخوێنێتەوە، دۆخی گەیشتنی نامە نێردراوەکان بپشکنێت، لیست و دوگمەی بەستەر و کارتی پەیوەندی و ستیکەر و ڕیاکشن و نامەی دەنگی بنێرێت، ژمارەی مۆبایل لە کڕیارێک بخوازێت، و کڕیارێک بلۆک یان ئازاد بکات. نامەیەک کە قاڵبێکی پەسەندکراو نەبێت تەنها لەناو پەنجەرەی ٢٤ کاتژمێریی واتساپ دەنێردرێت دوای دوایین نامەی کڕیار. هەروەها دەتوانێت کۆدی QR و بەستەری wa.me دروست بکات کە چاتێک لەگەڵ ژمارەکەت و نامەیەکی ئامادەنووسراو دەکەنەوە، بۆ پۆستەر و پاکێت و بایۆ.",
+    "intro": "سێرڤەری MCPی گیتواس ئامراز دەدات بە ئەپێکی AI بۆ ئەو ژمارەی واتساپ بیزنسەی بە گیتواسەوە بەستووتەوە. دەتوانێت قاڵبی نامە لیست بکات، دروست بکات، دەستکاری بکات، بیسڕێتەوە و بینێرێت، پرسیارە خێراکان و فەرمانەکانی سلاش دابنێت، پینی نەخشەی دوکانەکە دابنێت و بینێرێت، ئاگادارکردنەوەکانی داواکاری ڕێکبخات و بینێرێت، تەندروستی ژمارەکە و ڕەتەی کوالیتی و ئاماری نامەکان بخوێنێتەوە، دۆخی گەیشتنی نامە نێردراوەکان بپشکنێت، لیست و دوگمەی بەستەر و کارتی پەیوەندی و ستیکەر و ڕیاکشن بنێرێت، ژمارەی مۆبایل لە کڕیارێک بخوازێت، و کڕیارێک بلۆک یان ئازاد بکات. نامەیەک کە قاڵبێکی پەسەندکراو نەبێت تەنها لەناو پەنجەرەی ٢٤ کاتژمێریی واتساپ دەنێردرێت دوای دوایین نامەی کڕیار. هەروەها دەتوانێت کۆدی QR و بەستەری wa.me دروست بکات کە چاتێک لەگەڵ ژمارەکەت و نامەیەکی ئامادەنووسراو دەکەنەوە، بۆ پۆستەر و پاکێت و بایۆ.",
     "asks": [
      "قاڵبەکانی نامەی واتساپەکەم لیست بکە و پێم بڵێ کامیان لێرەوە دەتوانم بینێرم.",
      "قاڵبێک دروست بکە کە بە کڕیار دەڵێت داواکارییەکەی لە ڕێگایە.",
      "قاڵبی پەسەندکراوی داواکاری بنێرە بۆ ئەم کڕیارە.",
      "ئایا ژمارەی واتساپەکەم تەندروستە، و سنووری ڕۆژانەی گفتوگۆی نوێی چییە؟",
      "شوێنی دوکانەکە بنێرە بۆ ئەم کڕیارە.",
-     "دۆخی گەیشتنی دوایین نامەکانم پیشان بدە.",
-     "نامەیەکی دەنگیی کورت بە کوردیی سۆرانی بنێرە بۆ ئەم کڕیارە."
+     "دۆخی گەیشتنی دوایین نامەکانم پیشان بدە."
     ],
     "limits": [
      "نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار دەنێردرێت. لە دەرەوەی ئەو پەنجەرەیە تەنها قاڵبی پەسەندکراو دەنێردرێت، و تەنها بۆ کڕیارێک کە سەرەتا بۆ دوکانەکە نووسیبێتی و هەرگیز دوای ئەوەی STOP بنووسێت.",
      "لە هەر بانگێکدا یەک کڕیار. ناردنی بە کۆمەڵ نییە، و بڵاوکراوەی بازاڕگەری واتساپ بەم زووانە دێت.",
-     "نامەی دەنگی بە دەنگێکی AI دەخوێنرێتەوە. AI نابێت وەک دەنگی خودی خاوەنەکە پیشانی بدات، ئەمڕۆ بە کوردیی سۆرانی کار دەکات، و ناتوانرێت بگەڕێنرێتەوە.",
      "یاساکانی خودی واتساپ دەتوانن سنووری ژمارەیەک دابنێن: ئامرازی تەندروستی ڕەتەی کوالیتی و سنووری ڕۆژانەی گفتوگۆی نوێ پیشان دەدات."
     ],
-    "confirmNote": "ناردنی قاڵب، شوێن، نامەی دەنگی، ئاگاداری داواکاری یان هەر نامەیەک یەکسەر دەگاتە کڕیارێکی ڕاستەقینە و ناگەڕێتەوە، بۆیە AI دەقی پڕکراو پیشانت دەدات و چاوەڕێی بەڵێی تۆ دەکات. سڕینەوەی قاڵب و بلۆککردنی کڕیار بە دوو هەنگاو کار دەکەن: بانگی یەکەم تەنها دەڵێت چی ڕوودەدات، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
+    "confirmNote": "ناردنی قاڵب، شوێن، ئاگاداری داواکاری یان هەر نامەیەک یەکسەر دەگاتە کڕیارێکی ڕاستەقینە و ناگەڕێتەوە، بۆیە AI دەقی پڕکراو پیشانت دەدات و چاوەڕێی بەڵێی تۆ دەکات. سڕینەوەی قاڵب و بلۆککردنی کڕیار بە دوو هەنگاو کار دەکەن: بانگی یەکەم تەنها دەڵێت چی ڕوودەدات، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
     "steps": [
      "گیتواس بکەرەوە، ژمارەی واتساپ بیزنسەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
      "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
@@ -647,23 +643,21 @@
     "metaTitle": "خادم MCP لواتساب: القوالب والردود وروابط الطلب",
     "metaDescription": "دع Claude أو ChatGPT أو OpenCode يعمل مع رقم واتساب للأعمال عبر خادم MCP من Gituas: القوالب والأسئلة السريعة وإشعارات الطلب والردود.",
     "h1": "خادم MCP لواتساب مع Claude وChatGPT وOpenCode",
-    "intro": "يمنح خادم MCP من Gituas تطبيق الذكاء الاصطناعي أدوات لرقم واتساب للأعمال الذي ربطته بـ Gituas. يستطيع أن يعرض قوالب الرسائل وينشئها ويعدّلها ويحذفها ويرسلها، ويضبط الأسئلة السريعة وأوامر الشرطة المائلة، ويضبط دبوس خريطة المتجر ويرسله، ويدير إشعارات الطلب التلقائية ويرسلها، ويقرأ سلامة الرقم وتقييم جودته وإحصاءات الرسائل، ويتحقق من حالة تسليم الرسائل المرسلة، ويرسل القوائم وأزرار الروابط وبطاقات الاتصال والملصقات والتفاعلات والرسائل الصوتية، ويطلب رقم هاتف من زبون، ويحظر زبوناً أو يرفع الحظر عنه. والرسالة التي ليست قالباً معتمداً تُرسل داخل نافذة واتساب البالغة ٢٤ ساعة بعد آخر رسالة للزبون فقط. ويستطيع أيضاً إنشاء رمز QR ورابط wa.me يفتحان محادثة مع رقمك مع رسالة مكتوبة جاهزة، للملصقات والطرود والنبذة التعريفية.",
+    "intro": "يمنح خادم MCP من Gituas تطبيق الذكاء الاصطناعي أدوات لرقم واتساب للأعمال الذي ربطته بـ Gituas. يستطيع أن يعرض قوالب الرسائل وينشئها ويعدّلها ويحذفها ويرسلها، ويضبط الأسئلة السريعة وأوامر الشرطة المائلة، ويضبط دبوس خريطة المتجر ويرسله، ويدير إشعارات الطلب التلقائية ويرسلها، ويقرأ سلامة الرقم وتقييم جودته وإحصاءات الرسائل، ويتحقق من حالة تسليم الرسائل المرسلة، ويرسل القوائم وأزرار الروابط وبطاقات الاتصال والملصقات والتفاعلات، ويطلب رقم هاتف من زبون، ويحظر زبوناً أو يرفع الحظر عنه. والرسالة التي ليست قالباً معتمداً تُرسل داخل نافذة واتساب البالغة ٢٤ ساعة بعد آخر رسالة للزبون فقط. ويستطيع أيضاً إنشاء رمز QR ورابط wa.me يفتحان محادثة مع رقمك مع رسالة مكتوبة جاهزة، للملصقات والطرود والنبذة التعريفية.",
     "asks": [
      "اعرض قوالب رسائل واتساب لدي وقل لي أيها أستطيع إرساله من هنا.",
      "أنشئ قالباً يخبر الزبون أن طلبه في الطريق.",
      "أرسل قالب الطلب المعتمد إلى هذا الزبون.",
      "هل رقم واتساب لدي سليم، وما حده اليومي للمحادثات الجديدة؟",
      "أرسل موقع المتجر إلى هذا الزبون.",
-     "أرني حالة تسليم آخر الرسائل التي أرسلتها.",
-     "أرسل إلى هذا الزبون رسالة صوتية قصيرة بالكردية السورانية."
+     "أرني حالة تسليم آخر الرسائل التي أرسلتها."
     ],
     "limits": [
      "تُرسل الرسالة الحرة خلال ٢٤ ساعة من آخر رسالة للزبون فقط. وخارج هذه النافذة لا يُرسل إلا قالب معتمد، ولزبون كتب إلى المتجر أولاً فقط، وليس بعد أن كتب STOP.",
      "زبون واحد في كل استدعاء. لا يوجد إرسال جماعي، وبث واتساب التسويقي سيتوفر قريباً.",
-     "تُقرأ الرسالة الصوتية بصوت ذكاء اصطناعي. ولا يجوز للذكاء الاصطناعي أن يقدمها على أنها صوت صاحب المتجر، وهي تعمل اليوم بالكردية السورانية، ولا يمكن سحبها بعد إرسالها.",
      "قد تحدّ قواعد واتساب نفسها من رقم ما: وتعرض أداة السلامة تقييم جودته وحده اليومي للمحادثات الجديدة."
     ],
-    "confirmNote": "إرسال قالب أو موقع أو رسالة صوتية أو إشعار طلب أو أي رسالة يصل إلى زبون حقيقي فوراً ولا يمكن سحبه، لذلك يعرض عليك الذكاء الاصطناعي النص بعد تعبئته وينتظر موافقتك. أما حذف قالب وحظر زبون فيعملان على خطوتين: الاستدعاء الأول يذكر فقط ما سيحدث، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
+    "confirmNote": "إرسال قالب أو موقع أو إشعار طلب أو أي رسالة يصل إلى زبون حقيقي فوراً ولا يمكن سحبه، لذلك يعرض عليك الذكاء الاصطناعي النص بعد تعبئته وينتظر موافقتك. أما حذف قالب وحظر زبون فيعملان على خطوتين: الاستدعاء الأول يذكر فقط ما سيحدث، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
     "steps": [
      "افتح Gituas واربط رقم واتساب للأعمال، ثم انسخ العنوان https://gituas.com/mcp.",
      "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",

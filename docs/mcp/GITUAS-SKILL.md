@@ -68,7 +68,7 @@ Read tools return at most about 20 KB of text.
 - A story goes to Facebook Pages and Instagram only.
 - It takes exactly one picture or video (`media_id` or `media_url`, not both). Vertical 9:16 is best; a video should be 3 to 60 seconds. Instagram pictures must still be JPEG.
 - It has no caption and no link: a caption you pass is not used.
-- It is public for 24 hours, like a post, so get the user's clear yes first. It counts as a post in the 15 per day limit. Account arguments (`facebook_account`, `instagram_account`) work as for a post.
+- It is public for 24 hours, like a post, so get the user's clear yes first. It counts as a post in the plan's monthly post allowance. Account arguments (`facebook_account`, `instagram_account`) work as for a post.
 - TikTok, YouTube and WhatsApp cannot take stories (their APIs have none). With `surface: "story"` the tool refuses and posts nothing, not even to Facebook or Instagram in the same call. Tell the user in their language, for example "TikTok does not allow apps to post stories; post it as a normal video instead?", and post normally only if they say yes.
 - The result says `"surface":"story"`; call it a story, never a post.
 
@@ -81,7 +81,7 @@ Read tools return at most about 20 KB of text.
 - TikTok: a photo post takes pictures only (JPEG). As always, nothing is posted by the tool: you get ONE personal link that shows all the photos, and the user checks TikTok's settings and presses Post. A video in the list with TikTok as a target is refused.
 - YouTube takes one video: a list with `youtube` is refused. A story takes one file: a list with `surface: "story"` is refused. Offer a normal post or one file instead.
 - More than 10 files, or a list of one, is refused: for one file use `media_id`; for more than 10 offer two posts.
-- Each id must be an upload of this workspace. The caption is one caption for the whole post. A carousel counts as one post in the 15 per day limit.
+- Each id must be an upload of this workspace. The caption is one caption for the whole post. A carousel counts as one post in the plan's monthly post allowance.
 - The result says `"carousel": n`; call it one post of n files, never several posts.
 
 ## Facebook Reels and YouTube Shorts
@@ -106,9 +106,11 @@ Read tools return at most about 20 KB of text.
 
 ## Limits
 
-- Posts: 15 per day per workspace, shared with the Gituas chat (`post_now` and `schedule_post` both count).
-- Changes of any kind: 40 per day per workspace, shared with the chat. Settings and templates (`set_*`, `create_`, `edit_`, `delete_whatsapp_template`) count only here, never in the replies and messages below and never in the free plan's monthly allowance.
-- Public replies and private messages through MCP: 40 per day and 10 per hour.
+- There are no daily or hourly count limits on posts, changes, replies or messages. Only the plan's allowance limits use.
+- Free plan, per calendar month (Baghdad): 30 posts (`post_now` and `schedule_post` both count; a carousel is one post), 100 public comment replies and 100 messages. Each kind has its own bucket, so a reply never uses a post. Reading Gituas's own data is free; reads that call a social platform are limited to 300 a day on the Free plan. `get_plan` shows what is left and the day the allowances restart.
+- A paid plan (MCP Unlimited, or a Gituas PRO or MAX AI plan) has no monthly or daily count on posts, replies, messages or platform reads.
+- Changes of settings and templates (`set_*`, `create_`, `edit_`, `delete_whatsapp_template`) never use the monthly allowance.
+- Still limited by the platforms or by cost: voice input (spoken voice notes are not offered through this connector), uploads, TikTok creates, and the platforms' own rules (for example WhatsApp's 24-hour window and Facebook's 30 Reels per Page per 24 hours).
 - Personal links (connect and upload): 15 minutes, work once, and are limited to 10 per hour per workspace for each kind.
 - Each Facebook, Instagram, TikTok or YouTube connection counts against the plan's account limit; when full, no link is made. WhatsApp is not counted (one number per shop).
 

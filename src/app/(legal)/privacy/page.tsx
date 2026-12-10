@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "privacy") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
       <Translations page="privacy" />
-      <Updated date="December 7, 2026" />
+      <Updated date="December 11, 2026" />
 
       <Lead>
         This policy covers Gituas (gituas.com), a tool for shops and creators to publish to their own
@@ -229,7 +229,7 @@ export default function PrivacyPage() {
         conversations and numbers from your own accounts, never passwords or account tokens. From that moment that data is handled by the AI app under its own terms and privacy
         policy, not ours. When the app publishes a post, replies or sends a message for you, we keep a
         record of the action (the app, the tool, the time and the result) in your workspace&rsquo;s activity
-        log, without the account tokens. Each app is limited to a set number of write actions a day.
+        log, without the account tokens. Each app is limited only by the plan allowance of the workspace it is connected to (the Free plan has a monthly allowance of posts, comment replies and messages; a paid plan has no count limit).
         You can disconnect any app, or revoke an API key, at any time in Settings, Connected AI apps; its
         tokens stop working at once.
       </P>

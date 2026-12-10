@@ -143,9 +143,9 @@ beforeEach(() => {
 });
 
 describe("registration", () => {
-  it("lists the ten tools: the sends and settings with the message scope and a request_id, the reads with read only hints, no document tool, no broadcast", () => {
+  it("lists the nine tools: the sends and settings with the message scope and a request_id, the reads with read only hints, no document tool, no voice note (AI audio is chat only), no broadcast", () => {
     const names = moreWaTools.map((t) => t.name).sort();
-    expect(names).toEqual(["block_whatsapp_user", "create_whatsapp_qr", "get_message_status", "get_whatsapp_analytics", "get_whatsapp_health", "get_whatsapp_profile", "send_voice_note", "send_whatsapp_extra", "send_whatsapp_interactive", "set_whatsapp_profile"].sort());
+    expect(names).toEqual(["block_whatsapp_user", "create_whatsapp_qr", "get_message_status", "get_whatsapp_analytics", "get_whatsapp_health", "get_whatsapp_profile", "send_whatsapp_extra", "send_whatsapp_interactive", "set_whatsapp_profile"].sort());
     for (const t of moreWaTools) {
       expect(t.description.length, t.name).toBeGreaterThan(80);
       expect(t.title.length).toBeGreaterThan(5);
@@ -155,6 +155,7 @@ describe("registration", () => {
         expect(Object.keys(t.inputSchema)).toContain("request_id");
       }
     }
+    expect(names).not.toContain("send_voice_note");
     expect(tool("block_whatsapp_user").annotations.destructiveHint).toBe(true);
     expect(tool("set_whatsapp_profile").annotations.destructiveHint).toBe(false);
   });
