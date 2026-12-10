@@ -6,7 +6,7 @@ import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
 import { isSiteLang, siteUrl, SITE_LANGS, sitePath } from "@/lib/site/langs";
 import { pricingFacts } from "@/lib/site/pricing";
-import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, pageGraph, pageMetadata, planProducts, softwareApplication, webPage } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, pageGraph, pageMetadata, softwareApplication, webPage } from "@/lib/site/seo";
 import { PricingView } from "../../_components/views";
 
 export const revalidate = 3600;
@@ -34,7 +34,6 @@ export default async function PricingPage({ params }: { params: Promise<{ lang: 
         dangerouslySetInnerHTML={{
           __html: pageGraph(
             softwareApplication(lang, landingFor(lang), facts),
-            ...planProducts(lang, facts),
             webPage({ lang, path: "/pricing", name: c.pricing.metaTitle, description: c.pricing.metaDescription(facts), mainEntityId: `${url}#faq`, dateModified: modifiedFor("/pricing", "pricing"), speakable: aeoSpeakable(aeo) }),
             ...aeoNodes({ lang, url, aeo, allowHowTo: true }),
             faqPage(c.pricing.faq(facts), `${url}#faq`),

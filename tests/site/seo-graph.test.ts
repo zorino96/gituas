@@ -25,7 +25,7 @@ import { DOC_LANG, MCP_PLATFORMS, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLan
 import { LEGAL_KEYS, legalGraph } from "@/lib/site/legal-i18n";
 import { pricingFacts } from "@/lib/site/pricing";
 import { SOCIAL_PROFILES } from "@/lib/site/profiles";
-import { aeoNodes, aeoSpeakable, definedTerm, howToFrom, ogImage, organization, planProducts, speakable, webPage, website } from "@/lib/site/seo";
+import { aeoNodes, aeoSpeakable, definedTerm, howToFrom, ogImage, organization, speakable, webPage, website } from "@/lib/site/seo";
 
 type Node = Record<string, unknown>;
 
@@ -166,25 +166,11 @@ describe("structured data of every page, in every language", () => {
       }
     });
 
-    it(`${lang}: the pricing page has one Product per plan and one for MCP Unlimited, with the right price`, async () => {
-      const f = pricingFacts();
-      const url = siteUrl(lang, "/pricing");
-      const products = ldOf(await PricingPage(ID_OPTS(lang))).filter((n) => n["@type"] === "Product");
-      expect(products).toHaveLength(f.plans.length + f.mcp.filter((m) => m.price > 0).length);
-      for (const p of f.plans) {
-        const prod = products.find((x) => x["@id"] === `${url}#plan-${p.plan.toLowerCase()}`)!;
-        expect(prod, p.plan).toBeTruthy();
-        expect((prod.offers as Node).price).toBe(String(p.price));
-        expect((prod.offers as Node).seller).toEqual({ "@id": `${SITE_ORIGIN}/#organization` });
-        expect(prod.isRelatedTo).toEqual({ "@id": `${SITE_ORIGIN}/#software` });
-        expect(prod.image).toBeTruthy();
-        expect(prod.brand).toMatchObject({ "@type": "Brand", name: "Gituas" });
-        const spec = (prod.offers as Node).priceSpecification as Node;
-        if (p.price > 0) expect(spec.billingDuration).toBe("P30D");
-        else expect(spec.billingDuration).toBeUndefined();
-      }
-      expect(products.find((x) => x["@id"] === `${url}#plan-mcp-unlimited`)).toBeTruthy();
-      expect(planProducts(lang, f).map((x) => x["@id"])).toEqual(products.map((x) => x["@id"]));
+    it(`${lang}: the pricing page has no Product nodes (plans are a software subscription, priced on the SoftwareApplication, not merchant listings)`, async () => {
+      const nodes = ldOf(await PricingPage(ID_OPTS(lang)));
+      expect(nodes.filter((n) => n["@type"] === "Product")).toHaveLength(0);
+      const app = nodes.find((n) => n["@type"] === "SoftwareApplication")!;
+      expect(((app.offers as Node).offers as Node[]).length).toBeGreaterThan(0);
     });
 
     it(`${lang}: every guide has an Article with an image, a published date and a modified date, joined to its page`, async () => {

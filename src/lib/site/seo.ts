@@ -13,7 +13,7 @@ import { CHROME } from "./chrome";
 import { CONTENT_PUBLISHED, CONTENT_UPDATED } from "./content";
 import { DOC_LANG, HREFLANG, OG_LOCALE, SITE_LANGS, SITE_ORIGIN, siteUrl, type SitePath, type SiteLang } from "./langs";
 import { SITE_PAGES } from "./pages";
-import type { PlanRow, PricingFacts } from "./pricing";
+import type { PricingFacts } from "./pricing";
 import { SOCIAL_PROFILES } from "./profiles";
 import type { Guide, Landing, Qa } from "./types";
 
@@ -182,38 +182,6 @@ export function softwareApplication(lang: SiteLang, landing: Landing, facts: Pri
       offers: [...planOffers, ...mcpOffers],
     },
   };
-}
-
-const planSlug = (plan: PlanRow["plan"]): string => plan.toLowerCase();
-
-/** One Product per plan (Free, Basic, Pro, Max) and one for MCP Unlimited: what a search result's product snippet reads. */
-export function planProducts(lang: SiteLang, facts: PricingFacts): Json[] {
-  const url = siteUrl(lang, "/pricing");
-  const image = ogImage(lang, "pricing").url;
-  const product = (id: string, name: string, description: string, price: number): Json => ({
-    "@type": "Product",
-    "@id": `${url}#plan-${id}`,
-    name: name.startsWith(SITE_NAME) ? name : `${SITE_NAME} ${name}`,
-    description,
-    image,
-    brand: { "@type": "Brand", name: SITE_NAME },
-    category: "Software subscription",
-    isRelatedTo: softwareRef(),
-    offers: {
-      "@type": "Offer",
-      price: String(price),
-      priceCurrency: "USD",
-      priceSpecification: { "@type": "UnitPriceSpecification", price: String(price), priceCurrency: "USD", ...(price > 0 ? { billingDuration: "P30D" } : {}) },
-      availability: "https://schema.org/InStock",
-      url,
-      seller: { "@id": ORG_ID },
-    },
-  });
-  const c = CHROME[lang].pricing;
-  return [
-    ...facts.plans.map((p) => product(planSlug(p.plan), c.plans[p.plan].name, c.plans[p.plan].blurb(p), p.price)),
-    ...facts.mcp.filter((m) => m.price > 0).map((m) => product(`mcp-${m.plan.toLowerCase()}`, c.mcp.plans[m.plan].name, c.mcp.plans[m.plan].blurb(m), m.price)),
-  ];
 }
 
 /** A question-and-answer block. Pass the page's @id when other nodes point at it (`<url>#faq`). */
