@@ -122,18 +122,18 @@ describe("endLapsedCodes (daily)", () => {
     code("c1", { revokedAt: new Date(NOW.getTime() - DAY) });
     shop("t1");
     reds().push({ codeId: "c1", tenantId: "t1" });
-    expect(await endLapsedCodes(NOW)).toBe(1);
+    expect(await endLapsedCodes()).toBe(1);
     expect(tenants()[0].unlimited).toBe(false);
     expect(stores()[0]).toMatchObject({ plan: "FREE", planPaidUntil: null });
     expect(mem.audits.map((a) => a.action)).toEqual(["billing.test_code_ended"]);
-    expect(await endLapsedCodes(NOW)).toBe(0); // the next day changes nothing
+    expect(await endLapsedCodes()).toBe(0); // the next day changes nothing
   });
-  it("drops a shop whose code has expired", async () => {
+  it("keeps a shop whose code's redeem window has closed (expiresAt is the last day to redeem, not the end of the plan)", async () => {
     code("c1", { expiresAt: new Date(NOW.getTime() - 1000) });
     shop("t1");
     reds().push({ codeId: "c1", tenantId: "t1" });
-    expect(await endLapsedCodes(NOW)).toBe(1);
-    expect(stores()[0].plan).toBe("FREE");
+    expect(await endLapsedCodes()).toBe(0);
+    expect(stores()[0].plan).toBe("UNLIMITED");
   });
   it("keeps a code minted to 2099, a code with no expiry, and a shop that still holds one live code", async () => {
     code("old", { revokedAt: new Date(NOW.getTime() - DAY) });
@@ -142,7 +142,7 @@ describe("endLapsedCodes (daily)", () => {
     shop("t1");
     shop("t2");
     reds().push({ codeId: "far", tenantId: "t1" }, { codeId: "old", tenantId: "t2" }, { codeId: "open", tenantId: "t2" });
-    expect(await endLapsedCodes(NOW)).toBe(0);
+    expect(await endLapsedCodes()).toBe(0);
     expect(tenants().every((t) => t.unlimited)).toBe(true);
     expect(stores().every((s) => s.plan === "UNLIMITED")).toBe(true);
   });
@@ -151,7 +151,7 @@ describe("endLapsedCodes (daily)", () => {
     shop("desk", "NEWS");
     shop("byhand");
     reds().push({ codeId: "c1", tenantId: "desk" });
-    expect(await endLapsedCodes(NOW)).toBe(0);
+    expect(await endLapsedCodes()).toBe(0);
     expect(tenants().every((t) => t.unlimited)).toBe(true);
   });
 });

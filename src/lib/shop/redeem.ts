@@ -86,18 +86,22 @@ export async function isUnlimited(tenantId: string): Promise<boolean> {
   return !!t?.unlimited;
 }
 
-/** A code that still gives its plan at `now`: not revoked and not expired (a code minted to 2099 stays valid). */
-const liveCode = (now: Date) => ({ revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] });
+/**
+ * A code that still gives its plan: not revoked. A code's expiresAt is only the last day it can be REDEEMED (codeProblem): what it
+ * granted stays (the owner's test workspaces keep UNLIMITED after the redeem window closed). Only revoking a code takes its plan back.
+ */
+const liveCode = () => ({ revokedAt: null });
 
 /**
- * Daily: a shop workspace that got UNLIMITED from test codes, all of which have since been revoked or have expired, drops back
- * the way a lapsed plan does (its UNLIMITED stores go to FREE, and new shops are no longer born UNLIMITED). A workspace still
- * holding one live code keeps it; a workspace set to unlimited with no redemption at all (by hand) is never touched. News
- * desks are left alone here. Returns how many workspaces were downgraded. One failing workspace does not stop the others.
+ * Daily: a shop workspace that got UNLIMITED from test codes, all of which have since been REVOKED, drops back the way a lapsed
+ * plan does (its UNLIMITED stores go to FREE, and new shops are no longer born UNLIMITED). An expired code is not a revoked one:
+ * its workspaces keep what it gave. A workspace still holding one unrevoked code keeps it; a workspace set to unlimited with no
+ * redemption at all (by hand) is never touched. News desks are left alone here. Returns how many workspaces were downgraded.
+ * One failing workspace does not stop the others.
  */
-export async function endLapsedCodes(now = new Date()): Promise<number> {
+export async function endLapsedCodes(): Promise<number> {
   const ended = await db.redemption.findMany({
-    where: { code: { OR: [{ revokedAt: { not: null } }, { expiresAt: { lte: now } }] } },
+    where: { code: { revokedAt: { not: null } } },
     select: { tenantId: true },
   });
   const ids = [...new Set(ended.map((r) => r.tenantId))];
@@ -109,12 +113,12 @@ export async function endLapsedCodes(now = new Date()): Promise<number> {
       .$transaction(async (tx) => {
         // The same lock redeemCode takes, so a code redeemed at this moment is seen.
         await tx.$queryRaw`SELECT 1 FROM "Tenant" WHERE "id" = ${id} FOR UPDATE`;
-        if ((await tx.redemption.count({ where: { tenantId: id, code: liveCode(now) } })) > 0) return false;
+        if ((await tx.redemption.count({ where: { tenantId: id, code: liveCode() } })) > 0) return false;
         const t = await tx.tenant.updateMany({ where: { id, unlimited: true, kind: "MERCHANT" }, data: { unlimited: false } });
         if (t.count !== 1) return false;
         const stores = await tx.store.updateMany({ where: { tenantId: id, plan: "UNLIMITED" }, data: { plan: "FREE", planPaidUntil: null } });
         await tx.auditLog.create({
-          data: { tenantId: id, actor: "SYSTEM", action: "billing.test_code_ended", reasoning: "Every test code of this workspace was revoked or expired: back to the Free plan.", metadata: { stores: stores.count } },
+          data: { tenantId: id, actor: "SYSTEM", action: "billing.test_code_ended", reasoning: "Every test code of this workspace was revoked: back to the Free plan.", metadata: { stores: stores.count } },
         });
         return true;
       })
