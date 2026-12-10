@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/limits";
 import { limitsOf } from "@/lib/shop/tenant-plans";
-import { refundRender } from "@/lib/ai/render-spend";
+import { refundVideoRender } from "@/lib/ai/render-spend";
 import { SHOP_LIMITS, STORE_PLANS, planUsesOpus, type StorePlan } from "@/lib/shop/plans";
 
 /** LITE: the script is written by Claude Haiku. PRO: Claude Opus art-directs it (only a plan that includes Opus makes PRO videos). */
@@ -111,7 +111,7 @@ export async function refundVideo(scope: string, tier: VideoTier, createdAt: Dat
   }
   await giveMonthBack();
   // A story was charged as one (about twice an ad's voice, prepare.ts): the same amount goes back.
-  if (opts.credit !== false) await refundRender(scope, opts.story ? "story" : "video", createdAt);
+  if (opts.credit !== false) await refundVideoRender(scope, opts.story === true, createdAt);
   await db.usage.updateMany({ where: { tenantId: scope, month: dayKey(createdAt.getTime()), metric: DAY_METRIC, count: { gt: 0 } }, data: { count: { decrement: 1 } } });
 }
 

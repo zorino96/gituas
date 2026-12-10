@@ -292,6 +292,7 @@ export const en: Dict = {
       daily: "A video failed today after its voice was already made, so a new video cannot start until tomorrow. Try again tomorrow.",
       reviewFailed: "Gituas could not review the idea right now. Try again, or switch the review off.",
       ai: "This month's AI allowance is used up, so a new video cannot be written until next month.",
+      credit: "Your remaining AI balance is not enough to make this video. A story video uses more voice than an ad: top up, upgrade, or make an ad video instead.",
       planFailed: "The AI could not make a new plan right now. The earlier plan stays; try again in a minute.",
       plainVideo: "A plain video: the AI could not write this one, so it was not posted by itself. Look at it first.",
       jobFailed: "This video could not be made. It was not counted against your videos; try again later.",

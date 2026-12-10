@@ -17,7 +17,7 @@ import { chooseTier } from "@/lib/ai/meter";
 import { loadProfile } from "@/lib/shop/profile";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { providersFor } from "@/lib/voice/tts";
-import { chargeRender } from "@/lib/ai/render-spend";
+import { chargeVideoRender } from "@/lib/ai/render-spend";
 import { claimVideoSlot, isVideoTier, refundVideo, workspaceVideos, type Allowance, type VideoTier } from "./limits";
 import { refImagesForModel, listRefs } from "./refs";
 import { PLAIN_VIDEO_NOTE, StorySubjectMissing } from "./job-error";
@@ -117,7 +117,7 @@ export interface CreateInput {
   youtube?: YouTubeChoice;
 }
 
-export type Created = { ok: true; id: string } | { ok: false; error: "tier" | "limit" | "daily" | "ai" | "store" | "product" | "busy" | "voice" | "topic" };
+export type Created = { ok: true; id: string } | { ok: false; error: "tier" | "limit" | "daily" | "ai" | "store" | "product" | "busy" | "voice" | "topic" | "credit" };
 
 /** The longest idea a video keeps: a story is told from a longer request than an ad's. */
 const TOPIC_MAX = { ad: 300, story: 1200 } as const;
@@ -155,10 +155,10 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
   // On a paid AI plan the video's voice and storage come out of the AI credit (allowance first, then the top-up balance);
   // other workspaces are not charged. A credit that cannot cover it gives the place back and refuses like a used-up allowance.
   // A story speaks about twice an ad's words, so it is charged as a story (RENDER_USD.story).
-  const paid = await chargeRender(input.tenantId, story ? "story" : "video").catch(() => ({ ok: true, charged: false }) as const);
+  const paid = await chargeVideoRender(input.tenantId, story).catch(() => ({ ok: true, charged: false }) as const);
   if (!paid.ok) {
     await refundVideo(input.tenantId, input.tier, new Date(), { credit: false }).catch(() => undefined);
-    return { ok: false, error: "ai" };
+    return { ok: false, error: "credit" };
   }
   try {
     const topic = input.topic?.trim() ? Array.from(input.topic.trim()).slice(0, TOPIC_MAX[kind]).join("") : null;

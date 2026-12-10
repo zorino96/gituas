@@ -4,7 +4,9 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { currentActor } from "@/lib/mcp/actor";
 import { claimLaunchPromo } from "@/lib/billing/promo";
 import { claimTrial } from "@/lib/billing/free-trial";
 import { dict, getLang } from "@/lib/i18n";
@@ -82,6 +84,13 @@ async function connectedAccount(tenantId: string): Promise<{ acc: StoreAccount; 
   return acc ? { acc, storeId: store.id, wabaId: store.waBusinessId } : null;
 }
 
+/** The signed-in Gituas user (or the MCP token's person): who connects, for the one-trial-per-person rule. Null when unknown. */
+async function signedInUserId(): Promise<string | null> {
+  const actor = currentActor();
+  if (actor) return actor.userId;
+  return (await auth().catch(() => null))?.user?.id ?? null;
+}
+
 /** Attach a WhatsApp number to the workspace's shop store and keep its token. The newest connection wins. */
 async function attachNumber(
   ws: { id: string; name: string },
@@ -99,7 +108,9 @@ async function attachNumber(
   // A brand-new shop may get the launch offer (the first three new shops: Pro free for a week).
   if (!existing && !unlimited) await claimLaunchPromo(ws.id, store.id);
   // ML-4: the number goes into the ledger for good, and a new workspace whose accounts nobody claimed before starts its Free trial.
-  await claimTrial(ws.id, [{ platform: "WA_NUMBER", externalId: n.phoneNumberId }]);
+  // Who connects: the Gituas user, and the WhatsApp Business Account (the business behind the number; the embedded signup
+  // token is a business token, so no Facebook person id is available here). One person or business, one trial.
+  await claimTrial(ws.id, [{ platform: "WA_NUMBER", externalId: n.phoneNumberId }], { userId: await signedInUserId(), personId: n.wabaId ? `waba:${n.wabaId}` : null });
   await db.store.update({
     where: { id: store.id },
     data: { waPhoneNumberId: n.phoneNumberId, waBusinessId: n.wabaId, waDisplayPhone: n.info.display, waPinEncrypted: n.pin ? vaultEncrypt(n.pin) : null },

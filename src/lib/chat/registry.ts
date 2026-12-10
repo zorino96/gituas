@@ -1,6 +1,6 @@
 // Which tools a person's chat is offered, and how they are described to the model.
 
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z } from "zod";
 
 import type { ChatToolSpec } from "@/lib/ai/chat";
 import { can, type Role } from "@/lib/newsroom/roles";
@@ -57,7 +57,7 @@ export function to2020(node: unknown): unknown {
 
 export function toolSpecs(tools: ChatTool[]): ChatToolSpec[] {
   return tools.map((t) => {
-    const schema = to2020(zodToJsonSchema(t.schema, { $refStrategy: "none", target: "openApi3" })) as Record<string, unknown>;
+    const schema = to2020(z.toJSONSchema(t.schema, { target: "openapi-3.0", io: "input", unrepresentable: "any" })) as Record<string, unknown>;
     delete schema.$schema;
     // Every provider wants an object at the root.
     const parameters = schema.type === "object" ? schema : { type: "object", properties: {} };

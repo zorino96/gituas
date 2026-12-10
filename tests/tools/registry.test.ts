@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z } from "zod";
 
 // One registry for both front doors: every /mcp tool is a chat tool (or says why not), the two lists agree on names and arguments, a new tool is
 // complete (permission, risk, a real description) and the size of what a model is sent on every call is bounded.
@@ -36,7 +36,7 @@ describe("the registry", () => {
     for (const t of mcpTools) {
       if (MCP_ONLY.includes(t.name) || reshaped.has(t.name)) continue;
       const chat = byName.get(chatNameOf(t.name))!;
-      const fields = Object.keys((zodToJsonSchema(chat.schema, { $refStrategy: "none" }) as { properties?: Record<string, unknown> }).properties ?? {});
+      const fields = Object.keys((z.toJSONSchema(chat.schema, { io: "input" }) as { properties?: Record<string, unknown> }).properties ?? {});
       for (const f of fields) expect(Object.keys(t.inputSchema), `${t.name}.${f}`).toContain(f);
     }
   });

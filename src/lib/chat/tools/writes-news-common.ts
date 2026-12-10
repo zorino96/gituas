@@ -53,14 +53,14 @@ export async function newsCardGuard(ctx: ToolCtx): Promise<void> {
   await frozenRefusal(ctx);
 }
 
-type NewsDef<S extends z.ZodTypeAny> = Omit<WriteToolDef<S>, "kinds">;
+type NewsDef<S extends z.ZodType<any>> = Omit<WriteToolDef<S>, "kinds">;
 
 /**
  * A write tool of the news desk. The desk check and the frozen check come first in BOTH card() and execute(), so no tool can forget
  * them; a run that finds things changed since its card (a refusal inside execute) says so in the person's language instead of failing
  * loudly.
  */
-export function defineNews<S extends z.ZodTypeAny>(def: NewsDef<S>): WriteTool {
+export function defineNews<S extends z.ZodType<any>>(def: NewsDef<S>): WriteTool {
   return defineWrite<S>({
     ...def,
     kinds: ["news"],

@@ -25,7 +25,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ db }));
 
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z } from "zod";
 import { newsFinders } from "@/lib/chat/health/news";
 import { shopFinders } from "@/lib/chat/health/shop";
 import { A, areaLabel, N, type Finder, type Finding, type HealthCtx } from "@/lib/chat/health/types";
@@ -163,7 +163,7 @@ describe("the catalogue", () => {
     const spec = toolSpecs(HEALTH_READ_TOOLS)[0].function;
     expect(spec.name).toBe("check_everything");
     expect(spec.parameters).toMatchObject({ type: "object", additionalProperties: false });
-    expect(zodToJsonSchema(tool.schema)).toBeTruthy();
+    expect(z.toJSONSchema(tool.schema)).toBeTruthy();
     expect(spec.description).toMatch(/never say that everything is fine/);
   });
 

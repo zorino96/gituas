@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { claimLaunchPromo } from "@/lib/billing/promo";
-import { claimTrial } from "@/lib/billing/free-trial";
+import { claimTrial, type TrialClaimant } from "@/lib/billing/free-trial";
 import { accountFor, subscribeWebhooks, type MetaPlatform } from "./meta-client";
 
 type StoreSlots = { id: string; fbPageId: string | null; igUserId: string | null };
@@ -28,12 +28,19 @@ export function slotToClear(platform: MetaPlatform): { fbPageId: null } | { igUs
  * webhooks. Newsroom workspaces are skipped. It never throws into the connect
  * flow; the caller catches.
  */
-export async function connectStore(tenantId: string, platform: MetaPlatform, accountId: string, accountName: string): Promise<string | null> {
+export async function connectStore(
+  tenantId: string,
+  platform: MetaPlatform,
+  accountId: string,
+  accountName: string,
+  who: TrialClaimant = {},
+): Promise<string | null> {
   const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { kind: true, unlimited: true } });
   if (tenant?.kind !== "MERCHANT") return null;
 
   // ML-4: the account goes into the ledger for good, and a new workspace whose accounts nobody claimed before starts its Free trial.
-  await claimTrial(tenantId, [{ platform: platform === "META_FACEBOOK" ? "FB_PAGE" : "IG_USER", externalId: accountId }]);
+  // `who` is the person connecting: the same person gets one trial across workspaces.
+  await claimTrial(tenantId, [{ platform: platform === "META_FACEBOOK" ? "FB_PAGE" : "IG_USER", externalId: accountId }], who);
 
   const slot = platform === "META_FACEBOOK" ? { fbPageId: accountId } : { igUserId: accountId };
   const extra = platform === "META_INSTAGRAM" ? { igUsername: accountName.replace(/^@/, "") } : {};

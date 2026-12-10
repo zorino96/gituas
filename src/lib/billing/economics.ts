@@ -113,14 +113,12 @@ export function worstCaseCostUsd(plan: StorePlan): CostBreakdown {
 }
 
 /**
- * The same month when every video is a story (about twice an ad's voice). A store plan counts a story as one video, so this is
- * the real ceiling of its voice cost; `worstCaseCostUsd` keeps the ad figure the plan was priced at. Kept apart so the gap is
- * visible (tests/billing/economics.test.ts checks it still leaves a margin).
+ * The same month when every video is a story (about twice an ad's voice). A store plan's video count pays for an ad's voice; a story's
+ * extra voice comes out of the store's AI allowance (chargeVideoRender), which `worstCaseCostUsd` already counts as spent in full.
+ * So a month of stories costs no more than the worst case the plan was priced at (tests/billing/economics.test.ts).
  */
 export function worstCaseStoryCostUsd(plan: StorePlan): CostBreakdown {
-  const c = worstCaseCostUsd(plan);
-  const videos = SHOP_LIMITS[plan].videosPerMonth * RENDER_USD.story;
-  return { ...c, videos, total: c.total - c.videos + videos };
+  return worstCaseCostUsd(plan);
 }
 
 /** The worst case when a paid period straddles two calendar months: two months of every limit. */

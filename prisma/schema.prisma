@@ -1960,8 +1960,15 @@ model TenantTrial {
   endedBy   String?
   replies   Int       @default(0)
   aiMicro   Int       @default(0)
+  /// Who connected: the Gituas user id, and the platform person ("meta:<app-scoped user id>" or "waba:<id>"). One person gets
+  /// one Free trial across workspaces. Null = unknown (rows from before this), which never blocks anyone.
+  claimUserId   String?
+  claimPersonId String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@index([claimUserId])
+  @@index([claimPersonId])
 }
 
 /// ML-4: every Page / Instagram account / WhatsApp number a workspace ever connected, kept after it is disconnected, so the

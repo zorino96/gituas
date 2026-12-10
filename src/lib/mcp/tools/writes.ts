@@ -64,8 +64,8 @@ function chatTool(name: string): WriteTool {
   if (!t) throw new Error(`mcp writes: chat tool missing: ${name}`);
   return t;
 }
-function shapeOf(tool: WriteTool): z.ZodRawShape {
-  return (tool.schema as unknown as z.ZodObject<z.ZodRawShape>).shape;
+function shapeOf(tool: WriteTool): Record<string, z.ZodType> {
+  return (tool.schema as unknown as z.ZodObject<Record<string, z.ZodType>>).shape;
 }
 
 const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
@@ -194,7 +194,7 @@ export interface Spec {
   scope: McpScope;
   kind: WriteKind;
   chat: WriteTool;
-  inputSchema: z.ZodRawShape;
+  inputSchema: Record<string, z.ZodType>;
   /** The chat tool's arguments from the AI app's (the media is put in as the attachment "a1"). */
   toChat(args: Record<string, unknown>, media: ChatAttachment | undefined): Record<string, unknown>;
   /**
@@ -254,7 +254,7 @@ const postArgs = (a: Record<string, unknown>, m: ChatAttachment | undefined): Re
   // A carousel passes the whole list (the attachments a1, a2, ... in order) and no single media.
   ...(listedIds(a) ? { [CHAT_LIST_ARG]: listedIds(a)!.map((_, i) => `a${i + 1}`) } : m ? { media: m.id } : {}),
 });
-const postShape = (shapeOf(post).caption ? { caption: shapeOf(post).caption } : {}) as z.ZodRawShape;
+const postShape = (shapeOf(post).caption ? { caption: shapeOf(post).caption } : {}) as Record<string, z.ZodType>;
 
 const SPECS: Spec[] = [
   {

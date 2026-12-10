@@ -3,6 +3,7 @@ import { Fraunces, Instrument_Sans, Spline_Sans_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { Providers } from "./providers";
+import { WebAnalytics } from "./web-analytics";
 
 // NOCTURNE type system — editorial serif + refined grotesque + characterful mono.
 const fraunces = Fraunces({
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="antialiased">
         <Providers>{children}</Providers>
+        <WebAnalytics />
         <Toaster
           position="top-right"
           toastOptions={{

@@ -81,6 +81,40 @@ export async function chargeAllowance(scope: string, costUsd: number): Promise<R
   return { ok: true, charged: true };
 }
 
+/** What a story's voice costs over an ad's: the part a store plan's video count was not priced at. */
+export const STORY_EXTRA_USD = RENDER_USD.story - RENDER_USD.video;
+
+/** A test account (UNLIMITED) pays for nothing. A plan that cannot be read counts as one, so no video is blocked by the read. */
+async function testAccount(scope: string): Promise<boolean> {
+  try {
+    return (await plansOf(scope)).includes("UNLIMITED");
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * What one video takes out of the AI allowance. On a paid AI plan: the whole render (an ad, or a story at about twice the voice).
+ * On a store plan the video count already pays for an ad's voice, so an ad takes nothing and a story takes only its extra voice
+ * (STORY_EXTRA_USD): every story is paid for, on every plan. `ok: false` means what is left cannot cover it.
+ */
+export async function chargeVideoRender(scope: string, story: boolean): Promise<RenderCharge> {
+  if (await rendersSpendCredit(scope)) return chargeAllowance(scope, RENDER_USD[story ? "story" : "video"]);
+  if (!story || (await testAccount(scope))) return { ok: true, charged: false };
+  return chargeAllowance(scope, STORY_EXTRA_USD);
+}
+
+/** Gives back what chargeVideoRender took for a video that never came out. Never throws. */
+export async function refundVideoRender(scope: string, story: boolean, at: Date = new Date()): Promise<void> {
+  try {
+    if (await rendersSpendCredit(scope)) return await refundAllowance(scope, RENDER_USD[story ? "story" : "video"], at);
+    if (!story || (await testAccount(scope))) return;
+    await refundAllowance(scope, STORY_EXTRA_USD, at);
+  } catch {
+    /* as refundAllowance */
+  }
+}
+
 /**
  * Gives a render's cost back (it never came out and nothing was billed to us), to the month it was charged in.
  * What went past the monthly allowance is given back to the top-up balance first, at what it was charged.

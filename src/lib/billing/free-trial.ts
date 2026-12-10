@@ -87,18 +87,46 @@ export async function trialOf(tenantId: string): Promise<TrialState> {
 export type ClaimResult = "claimed" | "kept" | "denied" | "legacy" | "off";
 
 /**
+ * Who connected the accounts: the signed-in Gituas user, and the platform person behind the token ("meta:<app-scoped user id>"
+ * for a Facebook connect, "waba:<id>" for WhatsApp). Either may be missing; a missing one never blocks anyone.
+ */
+export interface TrialClaimant {
+  userId?: string | null;
+  personId?: string | null;
+}
+
+/** True when this person (by Gituas user or platform person) already started a Free trial in another workspace. */
+async function personHadTrial(tenantId: string, userIds: (string | null | undefined)[], personIds: (string | null | undefined)[]): Promise<boolean> {
+  const users = [...new Set(userIds.filter((x): x is string => !!x))];
+  const persons = [...new Set(personIds.filter((x): x is string => !!x))];
+  const or = [...users.map((claimUserId) => ({ claimUserId })), ...persons.map((claimPersonId) => ({ claimPersonId }))];
+  if (!or.length) return false;
+  const n = await db.tenantTrial.count({ where: { tenantId: { not: tenantId }, legacy: false, startedAt: { not: null }, OR: or } });
+  return n > 0;
+}
+
+/**
  * Called when accounts are connected to a shop workspace (and again, as a self-heal, when a shop with no trial answers its
  * first buyer). Writes every account into the ledger and starts the trial when the workspace is new and none of its
- * accounts was already claimed by another workspace. The claim is a conditional update, so a race still gives it once.
- * Never throws.
+ * accounts was already claimed by another workspace AND the person who connects them (`who`) has not started a trial in
+ * another workspace. Only the trial is refused: the store still connects and works on the Free plan rules, and paying is never
+ * blocked. The claim is a conditional update, so a race still gives it once per workspace. Never throws.
  */
-export async function claimTrial(tenantId: string, accounts: TrialAccount[]): Promise<ClaimResult> {
+export async function claimTrial(tenantId: string, accounts: TrialAccount[], who: TrialClaimant = {}): Promise<ClaimResult> {
   try {
     const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { kind: true, unlimited: true, aiStarterGrantedAt: true } });
     if (!t || t.kind !== "MERCHANT" || t.unlimited) return "off";
     await db.tenantTrial.createMany({ data: [{ tenantId, legacy: !!t.aiStarterGrantedAt }], skipDuplicates: true });
     const row = await db.tenantTrial.findUnique({ where: { tenantId } });
     if (!row) return "off";
+
+    // Who connected is written once per workspace (the first known person stays); a later call without it (the self-heal of
+    // smart-gate) uses what was written.
+    const userId = row.claimUserId ?? who.userId ?? null;
+    const personId = row.claimPersonId ?? who.personId ?? null;
+    if (!row.legacy && (userId !== (row.claimUserId ?? null) || personId !== (row.claimPersonId ?? null))) {
+      await db.tenantTrial.updateMany({ where: { tenantId }, data: { claimUserId: userId, claimPersonId: personId } });
+    }
 
     // The ledger first: each account is written once (never deleted) and given to the first workspace that claims it.
     let foreign = false;
@@ -120,6 +148,12 @@ export async function claimTrial(tenantId: string, accounts: TrialAccount[]): Pr
       return "denied";
     }
     if (!accounts.some((a) => a.externalId)) return "kept";
+    // One person, one trial: the same Gituas user or platform person (the one written here, or the one connecting now) already
+    // started one in another workspace.
+    if (await personHadTrial(tenantId, [userId, who.userId], [personId, who.personId])) {
+      await db.tenantTrial.updateMany({ where: { tenantId, startedAt: null, legacy: false }, data: { deniedAt: new Date() } });
+      return "denied";
+    }
     const started = await db.tenantTrial.updateMany({ where: { tenantId, startedAt: null, deniedAt: null, legacy: false }, data: { startedAt: new Date() } });
     return started.count > 0 ? "claimed" : "kept";
   } catch {

@@ -162,12 +162,12 @@ describe("an AI story video", () => {
     expect(voice(RENDER_USD.story) / voice(RENDER_USD.video)).toBeLessThan(2.2);
   });
 
-  it("still leaves a margin in one month on every paid store plan when every video is a story (counted as one video)", () => {
+  it("a month of stories costs a store plan no more than its priced worst case: a story's extra voice comes out of the AI allowance", () => {
     for (const plan of ["MERCHANT", "PRO", "MAX"] as const) {
       const c = worstCaseStoryCostUsd(plan);
-      expect(c.videos).toBeCloseTo(SHOP_LIMITS[plan].videosPerMonth * RENDER_USD.story);
-      expect(c.total, plan).toBeGreaterThan(worstCaseCostUsd(plan).total);
+      expect(c.total, plan).toBeCloseTo(worstCaseCostUsd(plan).total);
       expect(c.total, plan).toBeLessThan(netRevenueUsd(plan));
+      expect(RENDER_USD.story).toBeGreaterThan(RENDER_USD.video);
     }
   });
 });

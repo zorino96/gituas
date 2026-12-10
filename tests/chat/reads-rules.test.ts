@@ -28,7 +28,7 @@ vi.mock("@/lib/i18n", async () => {
   return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };
 });
 
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z } from "zod";
 import { RULE_READ_TOOLS } from "@/lib/chat/tools/reads-rules";
 import { wrapForModel } from "@/lib/chat/wrap";
 import * as W from "@/lib/chat/tools/rules-words";
@@ -99,7 +99,7 @@ describe("the catalogue", () => {
   });
 
   it("tells the model the limits of a rule in its JSON schema", () => {
-    const schema = JSON.stringify(zodToJsonSchema(tool("preview_rule").schema, { $refStrategy: "none", target: "openApi3" }));
+    const schema = JSON.stringify(z.toJSONSchema(tool("preview_rule").schema, { target: "openapi-3.0", io: "input" }));
     expect(schema).toContain("900 characters");
     expect(schema).toContain("Write every spelling");
     expect(schema.length).toBeLessThan(9_000);

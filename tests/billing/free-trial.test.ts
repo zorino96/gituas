@@ -55,8 +55,12 @@ vi.mock("@/lib/db", () => ({
       updateMany: vi.fn(async ({ where, data }: { where: Row; data: Row }) => {
         guard();
         let n = 0;
-        for (const r of st.trials.values()) if (matches(r, where)) (apply(r, data), n++);
+        for (const [tenantId, r] of st.trials) if (matches({ ...r, tenantId }, where)) (apply(r, data), n++);
         return { count: n };
+      }),
+      count: vi.fn(async ({ where }: { where: Row }) => {
+        guard();
+        return [...st.trials].filter(([tenantId, r]) => matches({ ...r, tenantId }, where)).length;
       }),
     },
     platformAccountLedger: {
@@ -191,6 +195,97 @@ describe("starting the trial", () => {
     expect(await claimTrial("test", fb("Q"))).toBe("off");
     expect(await trialOf("news")).toEqual({ kind: "off" });
     expect(await trialOf("test")).toEqual({ kind: "off" });
+  });
+});
+
+describe("one free trial per person", () => {
+  const me = { userId: "u1", personId: "meta:100" };
+
+  it("the same person with a new Page in a new workspace gets no second trial", async () => {
+    tenant("a");
+    tenant("b");
+    expect(await claimTrial("a", fb("P1"), me)).toBe("claimed");
+    expect(await claimTrial("b", fb("P2"), me)).toBe("denied");
+    expect(await trialOf("b")).toEqual({ kind: "none", reason: "denied" });
+    // Only the Meta person matches (a new Gituas sign-up): still refused.
+    tenant("c");
+    expect(await claimTrial("c", fb("P3"), { userId: "u2", personId: "meta:100" })).toBe("denied");
+    // Only the Gituas user matches (another Facebook account): still refused.
+    tenant("d");
+    expect(await claimTrial("d", ig("I4"), { userId: "u1", personId: null })).toBe("denied");
+    // A WhatsApp Business Account that started a trial cannot start another one with a new number.
+    tenant("w1");
+    tenant("w2");
+    expect(await claimTrial("w1", wa("N1"), { userId: "u7", personId: "waba:9" })).toBe("claimed");
+    expect(await claimTrial("w2", wa("N2"), { userId: "u8", personId: "waba:9" })).toBe("denied");
+  });
+
+  it("the same person reconnecting the same Page (or adding one) in their own workspace keeps the trial", async () => {
+    tenant("a");
+    expect(await claimTrial("a", fb("P1"), me)).toBe("claimed");
+    expect(await claimTrial("a", fb("P1"), me)).toBe("kept");
+    expect(await claimTrial("a", ig("I1"), me)).toBe("kept");
+    expect(await trialOf("a")).toMatchObject({ kind: "active" });
+  });
+
+  it("a different person with a new Page gets a trial", async () => {
+    tenant("a");
+    tenant("b");
+    expect(await claimTrial("a", fb("P1"), me)).toBe("claimed");
+    expect(await claimTrial("b", fb("P2"), { userId: "u2", personId: "meta:200" })).toBe("claimed");
+  });
+
+  it("rows with no person (from before this) never block, and a person whose other workspace never started a trial is not blocked", async () => {
+    tenant("old");
+    tenant("new1");
+    tenant("waits");
+    st.trials.set("old", { legacy: false, startedAt: new Date(), deniedAt: null, endedAt: null, endedBy: null, replies: 0, aiMicro: 0, claimUserId: null, claimPersonId: null });
+    // A workspace of the same person that was refused (or never connected) has no trial to count.
+    st.trials.set("waits", { legacy: false, startedAt: null, deniedAt: new Date(), endedAt: null, endedBy: null, replies: 0, aiMicro: 0, claimUserId: "u1", claimPersonId: "meta:100" });
+    expect(await claimTrial("new1", fb("P"), me)).toBe("claimed");
+    // Nobody known at all: nothing to compare, the account ledger alone decides (as before).
+    tenant("anon");
+    expect(await claimTrial("anon", fb("Q"))).toBe("claimed");
+  });
+
+  it("a legacy workspace of the same person does not count as a trial", async () => {
+    tenant("old", { aiStarterGrantedAt: new Date() });
+    tenant("new1");
+    expect(await claimTrial("old", fb("P0"), me)).toBe("legacy");
+    expect(await claimTrial("new1", fb("P1"), me)).toBe("claimed");
+  });
+
+  it("when Graph /me failed the decision falls back to the Gituas user id", async () => {
+    tenant("a");
+    tenant("b");
+    expect(await claimTrial("a", fb("P1"), { userId: "u1", personId: null })).toBe("claimed");
+    expect(await claimTrial("b", fb("P2"), { userId: "u1", personId: null })).toBe("denied");
+  });
+
+  it("who connected is written once, and the self-heal without a person still uses it", async () => {
+    tenant("a");
+    tenant("b");
+    expect(await claimTrial("a", fb("P1"), me)).toBe("claimed");
+    expect(st.trials.get("a")).toMatchObject({ claimUserId: "u1", claimPersonId: "meta:100" });
+    // A teammate reconnecting later does not overwrite the person who started it.
+    await claimTrial("a", fb("P1"), { userId: "u9", personId: "meta:900" });
+    expect(st.trials.get("a")).toMatchObject({ claimUserId: "u1", claimPersonId: "meta:100" });
+    // Workspace b was connected by the same person but the claim did not finish; the later self-heal (no `who`) still refuses.
+    st.trials.set("b", { legacy: false, startedAt: null, deniedAt: null, endedAt: null, endedBy: null, replies: 0, aiMicro: 0, claimUserId: "u1", claimPersonId: null });
+    expect(await claimTrial("b", fb("P2"))).toBe("denied");
+    // A workspace first touched by someone else still refuses the person who had a trial when they connect.
+    tenant("c");
+    st.trials.set("c", { legacy: false, startedAt: null, deniedAt: null, endedAt: null, endedBy: null, replies: 0, aiMicro: 0, claimUserId: "u5", claimPersonId: null });
+    expect(await claimTrial("c", fb("P3"), me)).toBe("denied");
+  });
+
+  it("a refused trial never stops the workspace from paying: a paid plan is not gated", async () => {
+    tenant("a");
+    tenant("b");
+    await claimTrial("a", fb("P1"), me);
+    expect(await claimTrial("b", fb("P2"), me)).toBe("denied");
+    const paid = store("b", "PRO", { planPaidUntil: new Date(Date.now() + 10 * DAY) });
+    expect(await smartGate(paid)).not.toMatchObject({ kind: "blocked" });
   });
 });
 

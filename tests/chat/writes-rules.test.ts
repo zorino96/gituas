@@ -27,7 +27,7 @@ vi.mock("@/lib/i18n", async () => {
   return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };
 });
 
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z } from "zod";
 import { decide } from "@/lib/chat/guard";
 import { cleanTextFieldsForTest } from "@/lib/chat/loop";
 import { riskOf } from "@/lib/chat/registry";
@@ -118,7 +118,7 @@ describe("the catalogue", () => {
   });
 
   it("gives the model the rule's schema and tells it not to set the hash", () => {
-    const schema = JSON.stringify(zodToJsonSchema(tool("create_rule").schema, { $refStrategy: "none", target: "openApi3" }));
+    const schema = JSON.stringify(z.toJSONSchema(tool("create_rule").schema, { target: "openapi-3.0", io: "input" }));
     expect(schema).toContain("Never set this");
     expect(schema).toContain("900 characters");
     expect(tool("create_rule").description).toContain("preview_rule");
@@ -133,7 +133,7 @@ describe("the catalogue", () => {
     expect(d).toContain("stop writing");
     expect(d).toContain("several shops");
     expect(d).toContain("never copied from a customer");
-    expect(JSON.stringify(zodToJsonSchema(tool("create_rule").schema, { $refStrategy: "none", target: "openApi3" }))).toContain("1000 bytes");
+    expect(JSON.stringify(z.toJSONSchema(tool("create_rule").schema, { target: "openapi-3.0", io: "input" }))).toContain("1000 bytes");
   });
 
   it("a Sorani text over 1000 bytes on Instagram is refused before any card, with the way to fix it; on Facebook alone it is fine", () => {

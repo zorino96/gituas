@@ -9,6 +9,7 @@ import { activeTikTokApp, withTikTokAppMarker } from "@/lib/oauth/tiktok-app";
 import { redirectUriFor } from "@/lib/oauth/redirect-uri";
 import { facebookLoginChoice, insightsConfigPossible } from "@/lib/oauth/facebook-config";
 import { connectStore } from "@/lib/shop/store";
+import type { TrialClaimant } from "@/lib/billing/free-trial";
 import type { OAuthProvider } from "@/generated/prisma/client";
 
 function base64url(buf: Buffer): string {
@@ -100,6 +101,8 @@ export interface TokenResult {
   providerUserId?: string;
   /** Facebook, when the person runs several Pages: nothing is connected until they pick one. */
   pageChoice?: { userToken: string; pages: { id: string; name: string }[] };
+  /** Facebook: the app-scoped id of the person who signed in (Graph /me), for the one-trial-per-person rule. */
+  metaUserId?: string;
 }
 
 type FacebookPage = { id: string; name: string; access_token: string };
@@ -119,6 +122,22 @@ async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookP
       )
     : [];
   return { pages, raw };
+}
+
+/**
+ * The app-scoped Facebook user id of the person behind a user token (GET /me?fields=id needs no permission). Null on any
+ * failure: the connect goes on, and the Free trial decision then rests on the Gituas user id alone.
+ */
+export async function fetchMetaUserId(userToken: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://graph.facebook.com/v25.0/me?fields=id&access_token=${encodeURIComponent(userToken)}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    const j = (await res.json().catch(() => null)) as { id?: unknown } | null;
+    return res.ok && typeof j?.id === "string" && /^\d+$/.test(j.id) ? j.id : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -264,6 +283,7 @@ async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: str
       // Page tokens (from a long-lived user token) are non-expiring.
       scope: granted,
       providerUserId: pages[0].id,
+      metaUserId: (await fetchMetaUserId(userToken)) ?? undefined,
     };
   }
 
@@ -443,7 +463,8 @@ export async function completeOAuth(provider: OAuthProvider, code: string, state
   // already carries the account id, so fall back to it.
   if (account.id === "unknown" && token.providerUserId) account.id = token.providerUserId;
 
-  await saveCredential(stateRow.tenantId, cfg, token, account);
+  const personId = token.metaUserId ? `meta:${token.metaUserId}` : null;
+  await saveCredential(stateRow.tenantId, cfg, token, account, { userId: userId ?? stateRow.userId ?? null, personId });
   await db.oAuthState.delete({ where: { state } });
   return { redirectTo };
 }
@@ -459,6 +480,7 @@ async function saveCredential(
   cfg: ProviderConfig,
   token: TokenResult,
   account: { id: string; name: string; avatarUrl?: string },
+  who: TrialClaimant = {},
 ): Promise<void> {
   const provider = cfg.provider;
   // A new account over the plan's limit is refused; one already connected is only refreshed.
@@ -495,7 +517,7 @@ async function saveCredential(
 
   // Shop automation: create/link the merchant's store and subscribe the account to webhooks.
   if (provider === "META_INSTAGRAM" || (provider === "META_FACEBOOK" && !account.id.startsWith("act_"))) {
-    await connectStore(tenantId, provider, account.id, account.name).catch((e) =>
+    await connectStore(tenantId, provider, account.id, account.name, who).catch((e) =>
       console.error("[shop] store connect failed:", e instanceof Error ? e.message : "unknown error"),
     );
   }
@@ -546,7 +568,8 @@ export async function completeFacebookPageChoice(choiceId: string, pageIds: stri
   const choice = await ownedChoice(choiceId, userId);
   const cfg = findProvider("META_FACEBOOK");
   if (!choice || !cfg) return null;
-  const { pages } = await fetchFacebookPages(vaultDecrypt(choice.userTokenEncrypted));
+  const userToken = vaultDecrypt(choice.userTokenEncrypted);
+  const { pages } = await fetchFacebookPages(userToken);
   const chosen = pages.filter((p) => pageIds.includes(p.id));
   if (!chosen.length) return null;
   // All or none: with the chosen Pages over the plan's limit nothing is connected, and the person is
@@ -556,10 +579,13 @@ export async function completeFacebookPageChoice(choiceId: string, pageIds: stri
     await db.oAuthPageChoice.delete({ where: { id: choiceId } }).catch(() => undefined);
     return { redirectTo: choice.redirectTo, limit: room.cap };
   }
+  // Who is connecting, for the one-trial-per-person rule (a failed lookup leaves the Gituas user id alone).
+  const metaUserId = await fetchMetaUserId(userToken);
+  const who = { userId, personId: metaUserId ? `meta:${metaUserId}` : null };
   for (const page of chosen) {
     const account = await fetchProviderAccount(cfg, page.access_token);
     if (account.id === "unknown") account.id = page.id;
-    await saveCredential(choice.tenantId, cfg, { access_token: page.access_token, scope: choice.scopes.join(",") }, account);
+    await saveCredential(choice.tenantId, cfg, { access_token: page.access_token, scope: choice.scopes.join(",") }, account, who);
   }
   await db.oAuthPageChoice.delete({ where: { id: choiceId } }).catch(() => undefined);
   return { redirectTo: choice.redirectTo };

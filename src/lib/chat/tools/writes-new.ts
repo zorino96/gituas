@@ -55,7 +55,7 @@ const SCHEMA = {
         z.object({
           title: z.string().trim().min(1).max(40).describe("Button text; Instagram and Messenger show 20 characters at most"),
           payload: z.string().trim().max(1000).optional().describe("What comes back when the buyer taps it; the title when left out"),
-        }),
+        }).meta({ additionalProperties: false }),
       )
       .max(13)
       .optional()

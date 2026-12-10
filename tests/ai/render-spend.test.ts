@@ -35,7 +35,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-import { chargeAllowance, chargeRender, decideRenderCharge, refundAllowance, refundRender, rendersSpendCredit } from "@/lib/ai/render-spend";
+import { chargeAllowance, chargeRender, chargeVideoRender, decideRenderCharge, refundAllowance, refundRender, refundVideoRender, rendersSpendCredit, STORY_EXTRA_USD } from "@/lib/ai/render-spend";
 import { spentOf } from "@/lib/ai/meter";
 import { RENDER_USD } from "@/lib/billing/economics";
 import { AI_PLAN_LIMITS, SHOP_LIMITS } from "@/lib/shop/plans";
@@ -173,5 +173,47 @@ describe("a story video on a paid AI plan", () => {
     expect(await spentUsd()).toBeCloseTo(RENDER_USD.story);
     await refundRender(W, "story");
     expect(await spentUsd()).toBeCloseTo(0);
+  });
+});
+
+describe("chargeVideoRender (every story is paid for, on every plan)", () => {
+  it("on a paid AI plan takes the whole render, an ad or a story, and gives it back", async () => {
+    expect(await chargeVideoRender(W, false)).toEqual({ ok: true, charged: true });
+    expect(await spentUsd()).toBeCloseTo(RENDER_USD.video);
+    await refundVideoRender(W, false);
+    expect(await chargeVideoRender(W, true)).toEqual({ ok: true, charged: true });
+    expect(await spentUsd()).toBeCloseTo(RENDER_USD.story);
+    await refundVideoRender(W, true);
+    expect(await spentUsd()).toBeCloseTo(0);
+  });
+
+  it("on a store plan an ad takes nothing (the video count pays for it) and a story takes only its extra voice", async () => {
+    st.tenant.gituasPlan = null;
+    st.plans = ["MERCHANT"];
+    expect(await chargeVideoRender(W, false)).toEqual({ ok: true, charged: false });
+    expect(await spentUsd()).toBe(0);
+    expect(STORY_EXTRA_USD).toBeGreaterThan(0);
+    expect(await chargeVideoRender(W, true)).toEqual({ ok: true, charged: true });
+    expect(await spentUsd()).toBeCloseTo(STORY_EXTRA_USD);
+    await refundVideoRender(W, true);
+    expect(await spentUsd()).toBeCloseTo(0);
+  });
+
+  it("refuses a story on a store plan when what is left of the allowance cannot cover it, and takes nothing", async () => {
+    st.tenant.gituasPlan = null;
+    st.plans = ["MERCHANT"];
+    const used = Math.ceil(SHOP_LIMITS.MERCHANT.aiUsd * 1e6 * 0.7);
+    st.usage.set(`${W}|${monthKey()}|ai_micro`, used);
+    expect(await chargeVideoRender(W, true)).toEqual({ ok: false });
+    expect((await spentOf(W)).total).toBe(used);
+    // an ad still goes through: its voice is in the plan's video count
+    expect(await chargeVideoRender(W, false)).toEqual({ ok: true, charged: false });
+  });
+
+  it("leaves a test account (UNLIMITED) alone", async () => {
+    st.tenant.gituasPlan = null;
+    st.plans = ["UNLIMITED"];
+    expect(await chargeVideoRender(W, true)).toEqual({ ok: true, charged: false });
+    expect(await spentUsd()).toBe(0);
   });
 });

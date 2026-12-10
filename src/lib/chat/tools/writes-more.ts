@@ -234,7 +234,7 @@ export const richShape = {
   header_example: z.string().trim().max(200).optional().describe("An example for the header's variable."),
   header_file: z.string().trim().max(1000).optional().describe("For a IMAGE, VIDEO or DOCUMENT header: a media id from list_media (a file uploaded through get_upload_link) or a Gituas storage address of this workspace. JPEG or PNG up to 5 MB, MP4 up to 16 MB, PDF up to 5 MB. Meta reviews it as the sample."),
   body: z.string().trim().min(1).max(1024).describe("The message text (1024 characters). Variables are {{1}}, {{2}} or named like {{first_name}}; every variable needs an example in `examples`."),
-  examples: z.record(z.string(), z.string().max(400)).optional().describe('An example value for each body variable, by variable: {"1": "Ava", "2": "A-100"} or by name.'),
+  examples: z.record(z.string(), z.string().max(400)).meta({ propertyNames: undefined }).optional().describe('An example value for each body variable, by variable: {"1": "Ava", "2": "A-100"} or by name.'),
   footer: z.string().trim().max(60).optional().describe("A short footer (60 characters, no variables)."),
   buttons: z
     .array(
@@ -243,7 +243,7 @@ export const richShape = {
         text: z.string().trim().min(1).max(25).describe("The button's text (25 characters)."),
         value: z.string().trim().max(2000).optional().describe("The link (https) or the phone number, for a url or phone button."),
         example: z.string().trim().max(2000).optional().describe("A full example link when the link ends in {{1}}."),
-      }),
+      }).meta({ additionalProperties: false }),
     )
     .max(10)
     .optional()
@@ -386,7 +386,7 @@ export const setIceBreakers = defineWrite({
   description:
     "Replaces the Instagram quick questions shown as buttons in a new chat (up to 4, 80 characters each). Send an empty list to remove them all. A tapped question reaches the shop as a message from the buyer. Changes show in new chats.",
   schema: z.object({
-    ice_breakers: z.array(z.object({ question: z.string().trim().min(1).max(80), payload: z.string().trim().max(1000).optional() })).max(4),
+    ice_breakers: z.array(z.object({ question: z.string().trim().min(1).max(80), payload: z.string().trim().max(1000).optional() }).meta({ additionalProperties: false })).max(4),
   }),
   kinds: ["shop"],
   permission: "configure",
@@ -441,7 +441,7 @@ export const setWhatsappIceBreakers = defineWrite({
     "Sets the quick questions (up to 4, shown as buttons when a new customer first writes) and the slash commands (up to 30, shown when a customer types /) on this shop's WhatsApp number. Send the full list you want; a part you leave out is kept. An empty list removes that part. Emoji are not allowed. A tap or a command reaches the shop as a normal customer message. get_whatsapp_ice_breakers shows what is set now.",
   schema: z.object({
     prompts: z.array(z.string().trim().max(80)).max(4).optional(),
-    commands: z.array(z.object({ name: z.string().trim().min(1).max(32), hint: z.string().trim().min(1).max(256) })).max(30).optional(),
+    commands: z.array(z.object({ name: z.string().trim().min(1).max(32), hint: z.string().trim().min(1).max(256) }).meta({ additionalProperties: false })).max(30).optional(),
   }),
   kinds: ["shop"],
   permission: "configure",
@@ -476,6 +476,7 @@ export const noticeEvent = z
     language: z.string().trim().min(2).max(10).describe("The template's language code as listed."),
     details: z.array(z.enum(DETAILS)).max(20).describe("One order detail per template variable, in the order the template lists its values."),
   })
+  .meta({ additionalProperties: false })
   .nullable()
   .optional();
 const NOTICE_STATUS = { confirmed: "CONFIRMED", shipped: "SENT", delivered: "DELIVERED" } as const;

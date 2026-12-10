@@ -244,13 +244,13 @@ export const deleteFacebookPost = defineWrite({
 
 // --- G-49: Messenger Get Started, greeting, menu, quick questions -----------------------------------------------------------------
 
-const questionRow = z.object({ question: z.string().trim().min(1).max(80), payload: z.string().trim().max(1000).optional() });
+const questionRow = z.object({ question: z.string().trim().min(1).max(80), payload: z.string().trim().max(1000).optional() }).meta({ additionalProperties: false });
 const menuRow = z.object({
   type: z.enum(["postback", "web_url"]),
   title: z.string().trim().min(1).max(30),
   payload: z.string().trim().max(1000).optional(),
   url: z.string().trim().max(1000).optional(),
-});
+}).meta({ additionalProperties: false });
 
 export const setMessengerProfile = defineWrite({
   name: "set_messenger_profile",

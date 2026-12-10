@@ -33,7 +33,7 @@ const SETTING = { readOnlyHint: false, destructiveHint: false, openWorldHint: tr
 const requestId = z.string().trim().min(1).max(100).optional().describe("Optional. A unique id you make up for this action: the same id within 10 minutes returns the first result and does nothing twice. Use it when you retry.");
 const CONFIRM_FIRST = " It is public, so show the user the exact text first and get a clear yes.";
 
-const shapeOfWrite = (tool: WriteTool): z.ZodRawShape => (tool.schema as unknown as z.ZodObject<z.ZodRawShape>).shape;
+const shapeOfWrite = (tool: WriteTool): Record<string, z.ZodType> => (tool.schema as unknown as z.ZodObject<Record<string, z.ZodType>>).shape;
 const refuse = (text: string) => ({ text, isError: true as const });
 
 // --- reads ------------------------------------------------------------------------------------------------------------------------------------
@@ -58,7 +58,7 @@ const readFace = ([tool, title]: [ReadTool, string]): McpToolDef => ({
 // --- writes -----------------------------------------------------------------------------------------------------------------------------------
 
 /** A Spec of writes.ts for a tool that is not a post: the chat tool's arguments are the MCP arguments, plus a request id. */
-function plainSpec(def: { chat: WriteTool; title: string; annotations: McpToolDef["annotations"]; kind: Spec["kind"]; shape?: z.ZodRawShape; suffix?: string }): Spec {
+function plainSpec(def: { chat: WriteTool; title: string; annotations: McpToolDef["annotations"]; kind: Spec["kind"]; shape?: Record<string, z.ZodType>; suffix?: string }): Spec {
   const keys = Object.keys(def.shape ?? shapeOfWrite(def.chat));
   return {
     name: def.chat.name,

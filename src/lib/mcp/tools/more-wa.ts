@@ -25,7 +25,7 @@ const requestId = z.string().trim().min(1).max(100).optional().describe("Optiona
 const CONFIRM_FIRST = " It reaches a real customer and cannot be undone, so show the user the exact message and get a clear yes first.";
 const PUBLIC_FIRST = " It is public, so show the user the exact text and get a clear yes first.";
 
-const shapeOfWrite = (tool: WriteTool): z.ZodRawShape => (tool.schema as unknown as z.ZodObject<z.ZodRawShape>).shape;
+const shapeOfWrite = (tool: WriteTool): Record<string, z.ZodType> => (tool.schema as unknown as z.ZodObject<Record<string, z.ZodType>>).shape;
 
 // --- reads ------------------------------------------------------------------------------------------------------------------------------------
 
@@ -48,7 +48,7 @@ const readFace = ([tool, title]: [ReadTool, string]): McpToolDef => ({
 
 // --- writes -----------------------------------------------------------------------------------------------------------------------------------
 
-function plainSpec(def: { chat: WriteTool; title: string; annotations: McpToolDef["annotations"]; kind: Spec["kind"]; suffix?: string; shape?: z.ZodRawShape; toChat?: Spec["toChat"] }): Spec {
+function plainSpec(def: { chat: WriteTool; title: string; annotations: McpToolDef["annotations"]; kind: Spec["kind"]; suffix?: string; shape?: Record<string, z.ZodType>; toChat?: Spec["toChat"] }): Spec {
   const shape = def.shape ?? shapeOfWrite(def.chat);
   const keys = Object.keys(shape);
   return {

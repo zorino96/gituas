@@ -28,9 +28,14 @@ beforeEach(() => {
 describe("connecting an account starts the Free trial", () => {
   it("writes a Facebook Page and an Instagram account into the ledger for the workspace", async () => {
     await connectStore("t1", "META_FACEBOOK", "PAGE1", "Botolio");
-    expect(claimTrial).toHaveBeenLastCalledWith("t1", [{ platform: "FB_PAGE", externalId: "PAGE1" }]);
+    expect(claimTrial).toHaveBeenLastCalledWith("t1", [{ platform: "FB_PAGE", externalId: "PAGE1" }], {});
     await connectStore("t1", "META_INSTAGRAM", "IG1", "@botolio");
-    expect(claimTrial).toHaveBeenLastCalledWith("t1", [{ platform: "IG_USER", externalId: "IG1" }]);
+    expect(claimTrial).toHaveBeenLastCalledWith("t1", [{ platform: "IG_USER", externalId: "IG1" }], {});
+  });
+
+  it("passes who connected on to the trial (one trial per person)", async () => {
+    await connectStore("t1", "META_FACEBOOK", "PAGE1", "Botolio", { userId: "u1", personId: "meta:42" });
+    expect(claimTrial).toHaveBeenLastCalledWith("t1", [{ platform: "FB_PAGE", externalId: "PAGE1" }], { userId: "u1", personId: "meta:42" });
   });
 
   it("does nothing for a newsroom workspace", async () => {

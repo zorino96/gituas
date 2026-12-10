@@ -1,5 +1,6 @@
 // Builds the MCP server for ONE request: stateless, so each call is authenticated by its bearer token, gets a fresh McpServer
 // with only the tools its scopes and role allow, handles one message, and is closed.
+import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { can } from "@/lib/newsroom/roles";
@@ -40,7 +41,7 @@ export function buildServer(auth: McpAuth, tools: McpToolDef[] = mcpTools): McpS
   for (const tool of toolsFor(auth, tools)) {
     server.registerTool(
       tool.name,
-      { title: tool.title, description: tool.description, inputSchema: tool.inputSchema, annotations: { title: tool.title, ...tool.annotations } },
+      { title: tool.title, description: tool.description, inputSchema: z.object(tool.inputSchema).meta({ additionalProperties: false }), annotations: { title: tool.title, ...tool.annotations } },
       async (args: Record<string, unknown>) => {
         // The only way into a tool: as the token's person, in the token's workspace.
         const r = await withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth }));

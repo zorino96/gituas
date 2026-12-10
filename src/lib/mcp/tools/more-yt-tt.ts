@@ -25,7 +25,7 @@ const requestId = z.string().trim().min(1).max(100).optional().describe("Optiona
 const youtubeAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The YouTube channel to act as: its id exactly as list_accounts gives it. Needed when several channels are connected.");
 const refuse = (text: string) => ({ text, isError: true as const });
 
-const shapeOfWrite = (tool: WriteTool): z.ZodRawShape => (tool.schema as unknown as z.ZodObject<z.ZodRawShape>).shape;
+const shapeOfWrite = (tool: WriteTool): Record<string, z.ZodType> => (tool.schema as unknown as z.ZodObject<Record<string, z.ZodType>>).shape;
 const pick = (a: Record<string, unknown>, keys: string[]): Record<string, unknown> => Object.fromEntries(keys.filter((k) => a[k] !== undefined).map((k) => [k, a[k]]));
 
 // --- the read ---------------------------------------------------------------------------------------------------------------------------------

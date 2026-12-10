@@ -31,8 +31,8 @@ function chatTool(name: string): ReadTool {
 }
 
 /** The field shapes of a chat tool's (strict, object) schema, to hand to the MCP SDK unchanged. */
-export function shapeOf(tool: ReadTool): z.ZodRawShape {
-  return (tool.schema as unknown as z.ZodObject<z.ZodRawShape>).shape;
+export function shapeOf(tool: ReadTool): Record<string, z.ZodType> {
+  return (tool.schema as unknown as z.ZodObject<Record<string, z.ZodType>>).shape;
 }
 
 /** The context a chat read tool is given: the token's person and workspace, a shop, English, no thread. */

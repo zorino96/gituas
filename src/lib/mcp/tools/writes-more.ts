@@ -50,7 +50,7 @@ const CONFIRM_FIRST = " It changes what customers see, so show the user the exac
 /** The chat tool's arguments are the MCP arguments (snake_case) without the request id: unknown keys are dropped by the schema. */
 const asIs = (a: Record<string, unknown>): Record<string, unknown> => a;
 
-function spec(def: { name: string; title: string; suffix?: string; annotations: McpToolDef["annotations"]; kind: Spec["kind"]; chat: WriteTool; shape: z.ZodRawShape }): Spec {
+function spec(def: { name: string; title: string; suffix?: string; annotations: McpToolDef["annotations"]; kind: Spec["kind"]; chat: WriteTool; shape: Record<string, z.ZodType> }): Spec {
   return {
     name: def.name,
     title: def.title,
@@ -156,7 +156,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
     chat: setIceBreakers,
     shape: {
       ice_breakers: z
-        .array(z.object({ question: z.string().trim().min(1).max(80), payload: z.string().trim().max(1000).optional().describe("What comes back when a buyer taps it; the question itself when left out.") }))
+        .array(z.object({ question: z.string().trim().min(1).max(80), payload: z.string().trim().max(1000).optional().describe("What comes back when a buyer taps it; the question itself when left out.") }).meta({ additionalProperties: false }))
         .max(4)
         .describe("Up to 4 quick questions of at most 80 characters. An empty list removes them all. The standard ones use the payloads gt:price:<lang>, gt:delivery:<lang> and gt:order:<lang>, which keep the shop's automatic answers working: get_ice_breakers shows what is set now."),
       instagram_account: instagramAccount,
@@ -177,7 +177,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
             title: z.string().trim().min(1).max(30),
             payload: z.string().trim().max(1000).optional().describe("For postback: what comes back when tapped; the title when left out."),
             url: z.string().trim().max(1000).optional().describe("For web_url: an https link."),
-          }),
+          }).meta({ additionalProperties: false }),
         )
         .max(5)
         .describe("Up to 5 items. An empty list removes the menu."),
@@ -194,7 +194,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
     shape: {
       prompts: z.array(z.string().trim().max(80)).max(4).optional().describe("Up to 4 quick questions of at most 80 characters, no emoji. An empty list removes them."),
       commands: z
-        .array(z.object({ name: z.string().trim().min(1).max(32).describe("Lower-case letters, digits and underscores, no slash."), hint: z.string().trim().min(1).max(256).describe("What the customer reads in the list, no emoji.") }))
+        .array(z.object({ name: z.string().trim().min(1).max(32).describe("Lower-case letters, digits and underscores, no slash."), hint: z.string().trim().min(1).max(256).describe("What the customer reads in the list, no emoji.") }).meta({ additionalProperties: false }))
         .max(30)
         .optional()
         .describe("Up to 30 slash commands. An empty list removes them."),

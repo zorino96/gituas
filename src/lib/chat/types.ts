@@ -137,7 +137,7 @@ export class ToolRefusal extends Error {
   }
 }
 
-interface ToolCommon<S extends z.ZodTypeAny> {
+interface ToolCommon<S extends z.ZodType<any>> {
   /** snake_case, unique. */
   name: string;
   /** For the model, English: what it does, when to use it, what each argument means. Short. */
@@ -151,14 +151,14 @@ interface ToolCommon<S extends z.ZodTypeAny> {
   label: (lang: Lang) => string;
 }
 
-export interface ReadToolDef<S extends z.ZodTypeAny> extends ToolCommon<S> {
+export interface ReadToolDef<S extends z.ZodType<any>> extends ToolCommon<S> {
   risk: "read";
   /** The result carries text written by customers or other third parties: it is wrapped as data and the turn is held to Confirm. */
   untrusted?: boolean | ((ctx: ToolCtx) => boolean);
   run(ctx: ToolCtx, args: z.output<S>): Promise<ReadResult>;
 }
 
-export interface WriteToolDef<S extends z.ZodTypeAny> extends ToolCommon<S> {
+export interface WriteToolDef<S extends z.ZodType<any>> extends ToolCommon<S> {
   risk: Exclude<Risk, "read">;
   /** Takes more than about 20 s (a picture): it runs only from its own card's request, never inside a chat turn. */
   long?: boolean;
@@ -177,10 +177,10 @@ export interface WriteToolDef<S extends z.ZodTypeAny> extends ToolCommon<S> {
   execute(ctx: ToolCtx, args: z.output<S>): Promise<WriteResult>;
 }
 
-export interface ReadTool extends Omit<ReadToolDef<z.ZodTypeAny>, "run"> {
+export interface ReadTool extends Omit<ReadToolDef<z.ZodType<any>>, "run"> {
   run(ctx: ToolCtx, args: unknown): Promise<ReadResult>;
 }
-export interface WriteTool extends Omit<WriteToolDef<z.ZodTypeAny>, "card" | "execute" | "riskFor"> {
+export interface WriteTool extends Omit<WriteToolDef<z.ZodType<any>>, "card" | "execute" | "riskFor"> {
   riskFor?(args: unknown): Exclude<Risk, "read">;
   card(ctx: ToolCtx, args: unknown): Promise<Card>;
   execute(ctx: ToolCtx, args: unknown): Promise<WriteResult>;
@@ -189,10 +189,10 @@ export type ChatTool = ReadTool | WriteTool;
 export const isWriteTool = (t: ChatTool): t is WriteTool => t.risk !== "read";
 
 /** Define a tool with its arguments typed from the schema. */
-export function defineRead<S extends z.ZodTypeAny>(def: ReadToolDef<S>): ReadTool {
+export function defineRead<S extends z.ZodType<any>>(def: ReadToolDef<S>): ReadTool {
   return def as unknown as ReadTool;
 }
-export function defineWrite<S extends z.ZodTypeAny>(def: WriteToolDef<S>): WriteTool {
+export function defineWrite<S extends z.ZodType<any>>(def: WriteToolDef<S>): WriteTool {
   return def as unknown as WriteTool;
 }
 

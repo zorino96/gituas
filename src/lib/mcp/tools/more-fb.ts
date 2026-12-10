@@ -46,14 +46,14 @@ const chatWrite = (name: string): WriteTool => {
   if (!t) throw new Error(`mcp more-fb: chat tool missing: ${name}`);
   return t;
 };
-const shapeOfWrite = (tool: WriteTool): z.ZodRawShape => (tool.schema as unknown as z.ZodObject<z.ZodRawShape>).shape;
+const shapeOfWrite = (tool: WriteTool): Record<string, z.ZodType> => (tool.schema as unknown as z.ZodObject<Record<string, z.ZodType>>).shape;
 
 /** A Spec of writes.ts: the chat tool's arguments are the MCP arguments, plus a request id and the account argument. */
 function spec(def: { name: string; title: string; annotations: McpToolDef["annotations"]; scope: Spec["scope"]; kind: Spec["kind"]; account?: "facebook" | "instagram" | "both"; suffix?: string }): Spec {
   const chat = chatWrite(def.name);
   const shape = shapeOfWrite(chat);
   const keys = Object.keys(shape);
-  const accounts: z.ZodRawShape = {
+  const accounts: Record<string, z.ZodType> = {
     ...(def.account === "facebook" || def.account === "both" || def.account === undefined ? { facebook_account: facebookAccount } : {}),
     ...(def.account === "instagram" || def.account === "both" ? { instagram_account: instagramAccount } : {}),
   };
