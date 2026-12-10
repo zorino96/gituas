@@ -144,24 +144,41 @@ async function runStore(store: {
   return ok ? "published" : "failed";
 }
 
+/** Stores read per page, pages per tick, and the time the scan may take: stores that are not due never hide one that is. */
+const SCAN_PAGE = 50;
+const SCAN_PAGES = 10;
+const SCAN_BUDGET_MS = 20_000;
+
 /** One tick for every store with the autopilot on. Never throws; one failing store does not stop the rest. */
 export async function runShopAutopilot(now = Date.now()): Promise<Record<string, number>> {
-  const stores = await db.store.findMany({
-    where: { autoMode: { in: ["DRAFT", "PUBLISH"] }, pausedReason: null },
-    orderBy: { autoLastAt: { sort: "asc", nulls: "first" } },
-    select: { id: true, tenantId: true, plan: true, autoMode: true, autoPerDay: true, autoLastAt: true, fbPageId: true, igUserId: true },
-    take: 50,
-  });
   const counts: Record<string, number> = {};
+  const seen: string[] = [];
+  const started = Date.now();
   let worked = 0;
-  for (const s of stores) {
-    if (worked >= PER_TICK) break;
-    const r = await runStore(s, now).catch((e) => {
-      console.error("[shop-autopilot] store failed:", e instanceof Error ? e.message : "unknown error");
-      return "failed" as const;
+  for (let page = 0; page < SCAN_PAGES && worked < PER_TICK && Date.now() - started < SCAN_BUDGET_MS; page++) {
+    const stores = await db.store.findMany({
+      where: {
+        autoMode: { in: ["DRAFT", "PUBLISH"] },
+        pausedReason: null,
+        // A store that posted within the last slot is skipped anyway: keep it out of the way of the ones that are waiting.
+        OR: [{ autoLastAt: null }, { autoLastAt: { lt: new Date(now - SLOT_GUARD_MS) } }],
+        ...(seen.length ? { id: { notIn: seen } } : {}),
+      },
+      orderBy: { autoLastAt: { sort: "asc", nulls: "first" } },
+      select: { id: true, tenantId: true, plan: true, autoMode: true, autoPerDay: true, autoLastAt: true, fbPageId: true, igUserId: true },
+      take: SCAN_PAGE,
     });
-    counts[r] = (counts[r] ?? 0) + 1;
-    if (r !== "skipped") worked++;
+    for (const s of stores) {
+      if (worked >= PER_TICK) break;
+      seen.push(s.id);
+      const r = await runStore(s, now).catch((e) => {
+        console.error("[shop-autopilot] store failed:", e instanceof Error ? e.message : "unknown error");
+        return "failed" as const;
+      });
+      counts[r] = (counts[r] ?? 0) + 1;
+      if (r !== "skipped") worked++;
+    }
+    if (stores.length < SCAN_PAGE) break;
   }
   return counts;
 }

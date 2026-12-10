@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 
+import { clientIp as clientIpOf } from "@/lib/client-ip";
 import { db } from "@/lib/db";
 import {
   CODE_TTL_MS,
@@ -26,7 +27,8 @@ const HOUR_MS = 60 * 60 * 1000;
 async function clientIp(): Promise<string | null> {
   try {
     const h = await headers();
-    return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    const ip = clientIpOf(h);
+    return ip === "unknown" ? null : ip;
   } catch {
     // Outside a request (scripts, tests) there is no connection to limit.
     return null;

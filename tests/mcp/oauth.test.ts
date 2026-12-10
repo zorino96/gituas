@@ -140,6 +140,10 @@ describe("register", () => {
     expect(await code(registerClient({ redirect_uris: [REDIRECT] }, "9.9.9.9"))).toBe("rate_limited");
     expect(await code(registerClient({ redirect_uris: [REDIRECT] }, "8.8.8.8"))).toBe("ok");
   });
+  it("is capped for all callers together, so rotating addresses does not help", async () => {
+    for (let i = 0; i < 500; i++) await registerClient({ redirect_uris: [REDIRECT] }, `ip-${i}`);
+    expect(await code(registerClient({ redirect_uris: [REDIRECT] }, "ip-fresh"))).toBe("rate_limited");
+  });
 });
 
 describe("authorization code", () => {

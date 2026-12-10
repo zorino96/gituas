@@ -44,9 +44,14 @@ describe("delete_whatsapp_template", () => {
     expect(deleteWhatsappTemplate.risk).toBe("destructive");
   });
 
-  it("holds /mcp back until the call is repeated with confirm true, and then deletes nothing before the run", async () => {
-    await expect(deleteWhatsappTemplate.card(ctxOf({ threadId: "mcp" }), args)).rejects.toBeInstanceOf(ToolRefusal);
-    await expect(deleteWhatsappTemplate.card(ctxOf({ threadId: "mcp" }), { ...args, confirm: true })).resolves.toMatchObject({ lines: expect.any(Array) });
+  it("holds /mcp back until the call is repeated with the confirm_token, and then deletes nothing before the run", async () => {
+    process.env.AUTH_SECRET = "test-secret-for-confirm-tokens";
+    const first = await deleteWhatsappTemplate.card(ctxOf({ threadId: "mcp" }), args).catch((e) => e);
+    expect(first).toBeInstanceOf(ToolRefusal);
+    const token = /confirm_token "([^"]+)"/.exec((first as Error).message)?.[1] ?? "";
+    expect(token).not.toBe("");
+    await expect(deleteWhatsappTemplate.card(ctxOf({ threadId: "mcp" }), { ...args, confirm: true } as never)).rejects.toBeInstanceOf(ToolRefusal);
+    await expect(deleteWhatsappTemplate.card(ctxOf({ threadId: "mcp" }), { ...args, confirm_token: token })).resolves.toMatchObject({ lines: expect.any(Array) });
     expect(wa.deleteWaTemplate).not.toHaveBeenCalled();
   });
 

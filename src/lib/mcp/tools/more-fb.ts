@@ -6,7 +6,7 @@
 // arguments, the description and the result are the chat's. This file only gives each its MCP face (title, hints, scope, request_id, the account
 // argument) and, for a write, runs it through the very same `perform` of writes.ts: the scope and the role are checked, the day's fences are taken,
 // the same request_id within 10 minutes gives the first answer back, links, phone numbers and @handles the owner never typed are removed from the
-// text, and every call is written to the audit log. Deleting a post, editing a live post and blocking a person take a second call with confirm true.
+// text, and every call is written to the audit log. Deleting a post, editing a live post and blocking a person take a second call with the confirm_token the first call returned.
 import { z } from "zod";
 import { MORE_FB_READ_TOOLS, MORE_FB_WRITE_TOOLS } from "@/lib/chat/tools/more-fb";
 import type { ReadTool, WriteTool } from "@/lib/chat/types";
@@ -71,7 +71,7 @@ function spec(def: { name: string; title: string; annotations: McpToolDef["annot
   };
 }
 
-const TWO_STEPS = " Two steps: the first call (without confirm) only says what would happen and does nothing. Ask the user to confirm, then call again with confirm true.";
+const TWO_STEPS = " Two steps: the first call (without confirm_token) does nothing and returns a confirm_token. Show the user what would happen; only after a clear yes call again with the same arguments plus that confirm_token.";
 
 const SPECS: Spec[] = [
   spec({ name: "react_to_message", title: "React to a customer's message", annotations: SEND, scope: "message", kind: "message", account: "both" }),

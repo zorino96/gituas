@@ -25,6 +25,30 @@ export function retryable(f: MetaFailure): boolean {
   return f === "rate" || f === "other";
 }
 
+/** Marks an error text whose request may already have reached Meta (timeout, abort, dropped connection). */
+export const UNKNOWN_DELIVERY = "unknown_delivery";
+/** Failures before anything was sent: the name could not be resolved or no connection opened. Safe to send again. */
+const PRE_SEND = /\b(ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH)\b/;
+
+/** The error text for a fetch that threw: tagged "unknown_delivery" unless it surely failed before sending. */
+export function describeThrown(e: unknown): string {
+  const msg = e instanceof Error ? e.message : "request failed";
+  const code = String((e as { cause?: { code?: unknown } } | null)?.cause?.code ?? "");
+  return PRE_SEND.test(code) ? `${msg} (${code})` : `${UNKNOWN_DELIVERY}: ${msg}`;
+}
+
+/**
+ * A send that timed out, was aborted or lost its connection may have been delivered. It is never sent again (the buyer would get it
+ * twice). Also reads the text of errors thrown by other fetch wrappers (WhatsApp): an HTTP answer starts with its status code, and
+ * only a clear connect failure counts as "not sent".
+ */
+export function isUnknownDelivery(failure: MetaFailure, error: string): boolean {
+  if (failure !== "other") return false;
+  if (error.startsWith(UNKNOWN_DELIVERY)) return true;
+  if (/^\d{3}\b/.test(error) || PRE_SEND.test(error)) return false;
+  return /abort|timeout|timed out|fetch failed|terminated|reset|closed|socket|network/i.test(error);
+}
+
 /** 2, 4, 8 … minutes, capped at an hour. */
 export function backoffMs(attempt: number): number {
   return Math.min(3_600_000, 60_000 * 2 ** attempt);

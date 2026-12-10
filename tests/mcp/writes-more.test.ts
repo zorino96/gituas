@@ -240,14 +240,19 @@ describe("WhatsApp templates", () => {
     expect(r.text).toContain("asked to stop");
   });
 
-  it("delete_whatsapp_template deletes nothing until confirm is true", async () => {
+  it("delete_whatsapp_template deletes nothing until the confirm_token comes back", async () => {
     core.listWaTemplatesFor.mockResolvedValue({ ok: true, templates: [{ id: "tpl1", name: "promo", language: "ar", status: "APPROVED" }] });
     core.deleteWaTemplate.mockResolvedValue({ ok: true, name: "promo" });
     const first = await call("delete_whatsapp_template", { template_id: "tpl1" });
     expect(first.isError).toBe(true);
     expect(first.text).toMatch(/confirm/i);
     expect(core.deleteWaTemplate).not.toHaveBeenCalled();
-    const second = await call("delete_whatsapp_template", { template_id: "tpl1", confirm: true });
+    const legacy = await call("delete_whatsapp_template", { template_id: "tpl1", confirm: true });
+    expect(legacy.isError).toBe(true);
+    expect(core.deleteWaTemplate).not.toHaveBeenCalled();
+    const token = /confirm_token "([^"]+)"/.exec(first.text)?.[1] ?? "";
+    expect(token).not.toBe("");
+    const second = await call("delete_whatsapp_template", { template_id: "tpl1", confirm_token: token });
     expect(second.isError).toBeUndefined();
     expect(core.deleteWaTemplate).toHaveBeenCalledWith({ tenantId: "t1", templateId: "tpl1" });
   });

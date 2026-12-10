@@ -906,6 +906,7 @@ export const en: Dict = {
     scheduledSec: "Scheduled posts",
     cancel: "Cancel",
     sendingNow: "Sending…",
+    dismiss: "Dismiss",
     failed: "Failed",
 
     // result

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useLang } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { ConsentConnections } from "@/lib/mcp/consent-connections";
+import { imitatedBrand } from "@/lib/mcp/client-trust";
 import type { McpScope } from "@/lib/mcp/tokens";
 import { decideAction } from "./actions";
 import { ConnectStep } from "./connect-step";
@@ -36,6 +37,7 @@ export function ConsentForm({
   const [tenantId, setTenantId] = useState(initialTenantId ?? workspaces[0]?.id ?? "");
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
+  const imitated = imitatedBrand(clientName, fields.redirect_uri ?? "");
   const [done, setDone] = useState<"denied" | "allowed" | null>(null);
 
   function go(allow: boolean) {
@@ -98,6 +100,11 @@ export function ConsentForm({
         />
       )}
 
+      <div style={{ border: "1px solid currentColor", borderRadius: 8, padding: "8px 12px", overflowWrap: "anywhere" }}>
+        <div className="gm-hint" style={{ margin: 0 }}>{w.redirectLabel}</div>
+        <strong dir="ltr" style={{ display: "block" }}>{host}</strong>
+      </div>
+      {imitated && <p className="gm-err" role="alert">{w.unverifiedApp(clientName, host)}</p>}
       <p className="gm-hint" style={{ margin: 0 }}>{w.afterAllow(host)}</p>
       <p className="gm-hint" style={{ margin: 0 }}>{words.privacy}</p>
       {failed && <p className="gm-err">{w.badRequest}</p>}

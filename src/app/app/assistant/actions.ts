@@ -8,6 +8,7 @@ import { assistantCaps, ASSISTANT_SLOTS, NO_SHOP_CAPS, REFUNDS_PER_DAY } from "@
 import { loadAssistantState } from "@/lib/assistant/state";
 import { loadNewsAssistantState } from "@/lib/assistant/state-news";
 import { ACTIONS_PER_DAY, POSTS_PER_DAY } from "@/lib/chat/budget";
+import { ASSISTANT_QUESTION_MICRO, bookNoShop, noShopRoom } from "@/lib/chat/no-shop-budget";
 import { parseProposal, proposalLines, type ToolName } from "@/lib/assistant/tools";
 import { runDeskTool } from "@/app/newsroom/run-desk-tool";
 import { opusAvailable } from "@/lib/ai/models";
@@ -106,9 +107,18 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
 
   const limits = await limitsOf(ws.id);
   const noShop = limits.aiUsd <= 0;
+  // A workspace with no shop has no allowance: its questions are booked against a small fixed monthly budget (no-shop-budget.ts).
+  if (noShop && !(await noShopRoom(ws.id))) return { ok: false, error: a.limitMonth, contact: true };
   const slot = await claimSlot(ws.id, ASSISTANT_SLOTS, noShop ? NO_SHOP_CAPS : assistantCaps(limits.aiUsd));
   if (!slot.ok) return { ok: false, error: slot.error === "daily" ? a.limit : a.limitMonth, contact: true };
 
+  // The question's model call is booked whether it answered or not (a failure may have been paid for).
+  let booked = false;
+  const bookQuestion = async () => {
+    if (!noShop || booked) return;
+    booked = true;
+    await bookNoShop(ws.id, ASSISTANT_QUESTION_MICRO);
+  };
   try {
     const conns = await loadConnections(ws.id);
     const state = await loadAssistantState(ws.id, {
@@ -145,7 +155,7 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
       attachments: infos,
       nowBaghdad: baghdadNow(),
       uncounted: noShop,
-    });
+    }).finally(bookQuestion);
     const p = answer.action;
     let proposal: Extract<AssistantResult, { ok: true }>["proposal"] = null;
     if (p) {

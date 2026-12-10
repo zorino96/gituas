@@ -110,7 +110,7 @@ Deferred work, with the context needed to pick it up cold.
     - asking the outlets for a feed.
   - **Terms.** Reading feeds for monitoring is standard, and publishing stays in the page's own words, with no
     source media. If an outlet asks to be removed, delete its catalog entry.
-  - **Test accounts.** `newsroom-writer@gituas.app` is a local test writer (password in gituas-private); it owns
+  - **Test accounts.** `<test writer email>` is a local test writer (password in gituas-private); it owns
     «مێزی نووسەر» and was removed from the test desk.
   - **Out of scope.** The operator `/dashboard` still finds its tenant by `ownerId` with no `orderBy`. Revisit if an
     operator ever owns several tenants.
@@ -135,7 +135,7 @@ Deferred work, with the context needed to pick it up cold.
     test on their own accounts — they act on real customers and real pages.
   - **Sign-in (2026-09-24):** email + password and sign-up are live. Google
     sign-in went live 2026-09-25: Google Cloud project `gituas-sign-in`
-    (zorinonsd@gmail.com), client "Gituas web", openid/email/profile only,
+    (<owner email>), client "Gituas web", openid/email/profile only,
     published In production with no verification needed. Origins and
     redirect URIs cover both `gituas.vercel.app` and `gituas.com`; keys are
     `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` in Vercel (Production). The
@@ -146,7 +146,7 @@ Deferred work, with the context needed to pick it up cold.
     account is only created once the code matches (`EmailCode` holds the
     pending name and password hash). Live since 2026-09-25 and tested by the
     owner in production: code arrived, account created with emailVerified.
-    Resend team "zorinonsd" (shared with moozlo.com), domain gituas.com
+    Resend team "<owner team>" (shared with moozlo.com), domain gituas.com
     verified (region Tokyo), API key "Gituas sign-up codes" = sending access,
     gituas.com only, in Vercel as `RESEND_API_KEY`. Cloudflare DNS for it:
     TXT `resend._domainkey`, CNAME `send` and `rsend` (DNS only). Resend's
@@ -155,7 +155,7 @@ Deferred work, with the context needed to pick it up cold.
     (override with `EMAIL_FROM`). Locally, `EMAIL_DEV_LOG=1` in `.env.local`
     prints codes to the server log. A signed-in browser skips /signup, so
     test in a private window.
-    Test account `tester@gituas.app`, own empty workspace.
+    Test account `<test account email>`, own empty workspace.
     Password reset (/forgot, linked from the merchant sign-in) and password
     change (Settings) built 2026-09-25 on the same `EmailCode` store, purpose
     "reset". Reset answers the same for unknown addresses and only emails

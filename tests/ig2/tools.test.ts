@@ -179,11 +179,18 @@ describe("comments", () => {
     expect(r.text).not.toContain("IG_TOKEN");
   });
 
-  it("delete: a card in the chat; over /mcp nothing is deleted until confirm true", async () => {
+  it("delete: a card in the chat; over /mcp nothing is deleted until the confirm_token comes back", async () => {
     const card = await deleteInstagramComment.card(ctx(), parsed(deleteInstagramComment, { comment: "c9" }));
     expect(card.lines.map((l) => l.value).join(" ")).toMatch(/Ali: how much\?/);
-    await expect(deleteInstagramComment.card(ctx({ threadId: "mcp" }), parsed(deleteInstagramComment, { comment: "c9" }))).rejects.toThrow(/Nothing was deleted/);
-    await expect(deleteInstagramComment.card(ctx({ threadId: "mcp" }), parsed(deleteInstagramComment, { comment: "c9", confirm: true }))).resolves.toBeTruthy();
+    process.env.AUTH_SECRET = "test-secret-for-confirm-tokens";
+    const first = (await deleteInstagramComment.card(ctx({ threadId: "mcp" }), parsed(deleteInstagramComment, { comment: "c9" })).catch((e: unknown) => e)) as { message: string };
+    expect(first.message).toMatch(/Nothing was done yet/);
+    const token = /confirm_token "([^"]+)"/.exec(first.message)?.[1] ?? "";
+    expect(token).not.toBe("");
+    // the old confirm flag is no longer an argument at all
+    expect(() => parsed(deleteInstagramComment, { comment: "c9", confirm: true })).toThrow();
+    await expect(deleteInstagramComment.card(ctx({ threadId: "mcp" }), parsed(deleteInstagramComment, { comment: "other", confirm_token: token }))).rejects.toThrow();
+    await expect(deleteInstagramComment.card(ctx({ threadId: "mcp" }), parsed(deleteInstagramComment, { comment: "c9", confirm_token: token }))).resolves.toBeTruthy();
     h.deleteCommentAction.mockResolvedValue({ ok: true });
     expect(await deleteInstagramComment.execute(ctx(), parsed(deleteInstagramComment, { comment: "c9" }))).toMatchObject({ ok: true });
     expect(h.deleteCommentAction).toHaveBeenCalledWith("IG", "c9", undefined);

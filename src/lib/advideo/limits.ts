@@ -96,9 +96,9 @@ export async function claimVideoSlot(scope: string, tier: VideoTier, limits: { m
  * `keepDay`: the voice was already paid for, so the failure is counted for today (the month's place goes back for the day's first such failure only):
  * a video that fails every time can cost its voice PAID_FAILS_PER_DAY times a day, not once a click. The same goes for the AI credit of a
  * workspace on a paid AI plan, which pays for the render (render-spend.ts): it goes back with the day, and stays spent with `keepDay`.
- * `credit: false` leaves the credit alone (the video was refused before any was taken).
+ * `credit: false` leaves the credit alone (the video was refused before any was taken). `story`: the video was a story, charged as one.
  */
-export async function refundVideo(scope: string, tier: VideoTier, createdAt: Date = new Date(), opts: { keepDay?: boolean; credit?: boolean } = {}): Promise<void> {
+export async function refundVideo(scope: string, tier: VideoTier, createdAt: Date = new Date(), opts: { keepDay?: boolean; credit?: boolean; story?: boolean } = {}): Promise<void> {
   const giveMonthBack = () =>
     db.usage.updateMany({ where: { tenantId: scope, month: monthKey(createdAt), metric: metric(tier), count: { gt: 0 } }, data: { count: { decrement: 1 } } });
   if (opts.keepDay) {
@@ -110,7 +110,8 @@ export async function refundVideo(scope: string, tier: VideoTier, createdAt: Dat
     return;
   }
   await giveMonthBack();
-  if (opts.credit !== false) await refundRender(scope, "video", createdAt);
+  // A story was charged as one (about twice an ad's voice, prepare.ts): the same amount goes back.
+  if (opts.credit !== false) await refundRender(scope, opts.story ? "story" : "video", createdAt);
   await db.usage.updateMany({ where: { tenantId: scope, month: dayKey(createdAt.getTime()), metric: DAY_METRIC, count: { gt: 0 } }, data: { count: { decrement: 1 } } });
 }
 

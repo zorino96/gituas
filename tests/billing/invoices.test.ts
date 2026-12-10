@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // A small in-memory stand-in for the Invoice, Tenant, Store and AuditLog rows that billing touches.
-type Inv = { id: string; tenantId: string; storeId: string | null; product: string; plan: string; amountIqd: number; status: string; env: string; webhookSecret: string; paidAt: Date | null; createdAt: Date };
+type Inv = { id: string; tenantId: string; storeId: string | null; product: string; plan: string; amountIqd: number; status: string; env: string; webhookSecret: string; paidAt: Date | null; createdAt: Date; url?: string | null };
 type Ten = { plan: string; planPaidUntil: Date | null; gituasPlan: string | null; gituasPaidUntil: Date | null; mcpPlan: string | null; mcpPaidUntil: Date | null; aiCreditUsd: number | null };
 const mem = vi.hoisted(() => ({
   invoices: new Map<string, unknown>(),
@@ -9,21 +9,41 @@ const mem = vi.hoisted(() => ({
   stores: new Map<string, { plan: string; planPaidUntil: Date | null }>(),
   audits: [] as { action: string }[],
   wrongTotal: false,
+  // Wayl answers "not paid" for every link (the sweep's stale invoices).
+  unpaid: false,
   // Usage rows, keyed "tenantId|month|metric".
   usage: new Map<string, number>(),
 }));
 const inv = () => mem.invoices as unknown as Map<string, Inv>;
 const ten = () => mem.tenant as Ten;
 
+// Just enough of Prisma's where for invoices: equality, { in }, { not }, { gt / gte / lt }.
+const matches = (row: Record<string, unknown>, where: Record<string, unknown>) =>
+  Object.entries(where).every(([k, v]) => {
+    const x = row[k];
+    if (v && typeof v === "object" && !(v instanceof Date)) {
+      const o = v as { in?: unknown[]; not?: unknown; gt?: string | Date; gte?: Date; lt?: Date };
+      const n = (d: unknown) => (d instanceof Date ? d.getTime() : (d as string));
+      if (o.in && !o.in.includes(x)) return false;
+      if ("not" in o && (x ?? null) === o.not) return false;
+      if (o.gt !== undefined && !(n(x) > n(o.gt))) return false;
+      if (o.gte !== undefined && !(n(x) >= n(o.gte))) return false;
+      if (o.lt !== undefined && !(n(x) < n(o.lt))) return false;
+      return true;
+    }
+    return (x ?? null) === v;
+  });
+const findInvoices = (where: Record<string, unknown>) => [...inv().values()].filter((i) => matches(i as unknown as Record<string, unknown>, where));
+
 vi.mock("@/lib/db", () => {
   const tx = {
     invoice: {
-      updateMany: vi.fn(async ({ where, data }: { where: { id: string; status: { in: string[] } }; data: Partial<Inv> }) => {
-        const i = inv().get(where.id);
-        if (!i || !where.status.in.includes(i.status)) return { count: 0 };
-        Object.assign(i, data);
-        return { count: 1 };
+      updateMany: vi.fn(async ({ where, data }: { where: Record<string, unknown>; data: Partial<Inv> }) => {
+        const rows = findInvoices(where);
+        for (const i of rows) Object.assign(i, data);
+        return { count: rows.length };
       }),
+      findFirst: vi.fn(async ({ where }: { where: Record<string, unknown> }) => findInvoices(where)[0] ?? null),
     },
     tenant: {
       findUnique: vi.fn(async () => ({ ...ten() })),
@@ -52,9 +72,17 @@ vi.mock("@/lib/db", () => {
   return {
     db: {
       invoice: {
-        findMany: vi.fn(async () => []),
+        findMany: vi.fn(async ({ where, take }: { where: Record<string, unknown>; take?: number }) =>
+          findInvoices(where).sort((a, b) => (a.id < b.id ? -1 : 1)).slice(0, take ?? Infinity)),
+        findFirst: vi.fn(async ({ where }: { where: Record<string, unknown> }) => findInvoices(where).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0] ?? null),
+        count: vi.fn(async ({ where }: { where: Record<string, unknown> }) => findInvoices(where).length),
+        updateMany: vi.fn(async ({ where, data }: { where: Record<string, unknown>; data: Partial<Inv> }) => {
+          const rows = findInvoices(where);
+          for (const i of rows) Object.assign(i, data);
+          return { count: rows.length };
+        }),
         findUnique: vi.fn(async ({ where }: { where: { id: string } }) => inv().get(where.id) ?? null),
-        create: vi.fn(async ({ data }: { data: Partial<Inv> }) => { const row = { id: "inv" + (inv().size + 1), status: "PENDING", paidAt: null, createdAt: new Date(), ...data } as Inv; inv().set(row.id, row); return { id: row.id }; }),
+        create: vi.fn(async ({ data }: { data: Partial<Inv> }) => { const row = { id: "inv" + (inv().size + 1), storeId: null, status: "PENDING", paidAt: null, url: null, createdAt: new Date(), ...data } as Inv; inv().set(row.id, row); return { id: row.id }; }),
         update: vi.fn(async ({ where, data }: { where: { id: string }; data: Partial<Inv> }) => { Object.assign(inv().get(where.id)!, data); }),
       },
       tenant: {
@@ -78,7 +106,7 @@ vi.mock("@/lib/billing/wayl", () => ({
   waylConfigured: () => true,
   waylEnv: () => process.env.WAYL_ENV ?? "test",
   createLink: vi.fn(async () => ({ ok: true, link: { id: "L1", url: "https://pay/x", status: "Created", total: null } })),
-  getLink: vi.fn(async (id: string) => ({ status: "Complete", total: mem.wrongTotal ? 1000 : (mem.invoices.get(id) as { amountIqd: number }).amountIqd })),
+  getLink: vi.fn(async (id: string) => ({ status: mem.unpaid ? "Created" : "Complete", total: mem.wrongTotal ? 1000 : (mem.invoices.get(id) as { amountIqd: number }).amountIqd })),
   invalidateIfPending: vi.fn(async () => true),
 }));
 vi.mock("@/lib/studio/wallet", () => ({ topUpWallet: vi.fn() }));
@@ -104,6 +132,7 @@ beforeEach(() => {
   mem.usage.clear();
   mem.audits.length = 0;
   mem.wrongTotal = false;
+  mem.unpaid = false;
   mem.tenant = { plan: "FREE", planPaidUntil: null, gituasPlan: null, gituasPaidUntil: null, mcpPlan: null, mcpPaidUntil: null, aiCreditUsd: null } satisfies Ten;
   delete process.env.WAYL_TEST_TENANTS;
   vi.mocked(createLink).mockClear();
@@ -325,5 +354,120 @@ describe("an early renewal refills the plan's quotas (once)", () => {
     mem.usage.set(key("t1", "ai_micro"), 400_000);
     await confirmInvoice(addInvoice("AI", "PRO", "test"));
     expect(mem.usage.get(key("t1", "ai_micro"))).toBe(400_000);
+  });
+});
+
+describe("a plan change while the paid plan still runs keeps the paid days (price ratio); the same plan does not", () => {
+  // A PAID invoice for the plan now running: the days left were bought.
+  const bought = (product: string, plan: string, storeId: string | null = null) => {
+    const id = addInvoice(product, plan);
+    Object.assign(inv().get(id)!, { status: "PAID", paidAt: new Date(), storeId });
+  };
+  const daysFromNow = (d: Date) => (d.getTime() - Date.now()) / DAY;
+
+  it("AI upgrade Basic to Pro: the 10 Basic days left become 10 x 9/19 Pro days, then 30 days; usage is not refilled on top", async () => {
+    bought("AI", "BASIC");
+    Object.assign(ten(), { gituasPlan: "BASIC", gituasPaidUntil: new Date(Date.now() + 10 * DAY) });
+    mem.usage.set(`t1|${monthKey()}|ai_micro`, 1_000_000);
+    expect(await confirmInvoice(addInvoice("AI", "PRO"))).toBe("paid");
+    expect(ten().gituasPlan).toBe("PRO");
+    expect(daysFromNow(ten().gituasPaidUntil!)).toBeCloseTo(30 + (10 * 9) / 19, 2);
+    expect(mem.usage.get(`t1|${monthKey()}|ai_micro`)).toBe(1_000_000);
+    expect(mem.audits.find((a) => a.action === "billing.paid")).toMatchObject({ metadata: { applied: true, refilled: false, carried: true } });
+  });
+  it("AI downgrade Pro to Basic: the 10 Pro days left become 10 x 19/9 Basic days, then 30 days", async () => {
+    bought("AI", "PRO");
+    Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() + 10 * DAY) });
+    await confirmInvoice(addInvoice("AI", "BASIC"));
+    expect(ten().gituasPlan).toBe("BASIC");
+    expect(daysFromNow(ten().gituasPaidUntil!)).toBeCloseTo(30 + (10 * 19) / 9, 2);
+  });
+  it("AI same plan: unchanged, a fresh 30 days from the payment and a refill (owner 2026-12-07)", async () => {
+    bought("AI", "PRO");
+    Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() + 10 * DAY) });
+    await confirmInvoice(addInvoice("AI", "PRO"));
+    expect(daysFromNow(ten().gituasPaidUntil!)).toBeCloseTo(30, 2);
+    expect(mem.audits.find((a) => a.action === "billing.paid")).toMatchObject({ metadata: { carried: false } });
+  });
+  it("SHOP upgrade Merchant to Pro keeps the Merchant days at 10/16; a same-plan renewal still starts fresh", async () => {
+    bought("SHOP", "MERCHANT", "s1");
+    mem.stores.set("s1", { plan: "MERCHANT", planPaidUntil: new Date(Date.now() + 16 * DAY) });
+    const up = addInvoice("SHOP", "PRO");
+    inv().get(up)!.storeId = "s1";
+    await confirmInvoice(up);
+    expect(mem.stores.get("s1")!.plan).toBe("PRO");
+    expect(daysFromNow(mem.stores.get("s1")!.planPaidUntil!)).toBeCloseTo(30 + 10, 2);
+    const again = addInvoice("SHOP", "PRO");
+    inv().get(again)!.storeId = "s1";
+    await confirmInvoice(again);
+    expect(daysFromNow(mem.stores.get("s1")!.planPaidUntil!)).toBeCloseTo(30, 2);
+  });
+  it("SHOP downgrade Pro to Merchant keeps the Pro days at 16/10", async () => {
+    bought("SHOP", "PRO", "s1");
+    mem.stores.set("s1", { plan: "PRO", planPaidUntil: new Date(Date.now() + 10 * DAY) });
+    const down = addInvoice("SHOP", "MERCHANT");
+    inv().get(down)!.storeId = "s1";
+    await confirmInvoice(down);
+    expect(daysFromNow(mem.stores.get("s1")!.planPaidUntil!)).toBeCloseTo(30 + 16, 2);
+  });
+  it("days that were given, not bought (the launch week of Pro), are never turned into paid days", async () => {
+    mem.stores.set("s1", { plan: "PRO", planPaidUntil: new Date(Date.now() + 5 * DAY) });
+    const id = addInvoice("SHOP", "MERCHANT");
+    inv().get(id)!.storeId = "s1";
+    await confirmInvoice(id);
+    expect(daysFromNow(mem.stores.get("s1")!.planPaidUntil!)).toBeCloseTo(30, 2);
+  });
+});
+
+describe("a payment on a cancelled invoice", () => {
+  it("is not applied, and leaves one billing.paid_not_applied row with the invoice and amount", async () => {
+    const id = addInvoice("SHOP", "PRO");
+    Object.assign(inv().get(id)!, { status: "CANCELLED", storeId: "s1" });
+    mem.stores.set("s1", { plan: "UNLIMITED", planPaidUntil: null });
+    expect(await confirmInvoice(id)).toBe("missing");
+    expect(await confirmInvoice(id)).toBe("missing"); // a replayed webhook writes nothing more
+    const rows = mem.audits.filter((a) => a.action === "billing.paid_not_applied");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ metadata: { invoiceId: id, applied: false, cancelled: true, amountIqd: priceFor("SHOP", "PRO") } });
+    expect(inv().get(id)!.status).toBe("CANCELLED");
+    expect(inv().get(id)!.paidAt).toBeInstanceOf(Date);
+    expect(mem.stores.get("s1")!.plan).toBe("UNLIMITED");
+  });
+  it("an unpaid cancelled invoice records nothing", async () => {
+    mem.unpaid = true;
+    const id = addInvoice("AI", "PRO");
+    inv().get(id)!.status = "CANCELLED";
+    expect(await confirmInvoice(id)).toBe("missing");
+    expect(mem.audits).toHaveLength(0);
+  });
+});
+
+describe("checkout flood", () => {
+  const start = (plan = "PRO") => startCheckout({ tenantId: "t1", product: "AI", plan, storeId: null, origin: "https://gituas.com", returnPath: "/app/billing" });
+  it("hands out the same pending link again for the same purchase", async () => {
+    const a = await start();
+    const b = await start();
+    expect(b).toEqual(a);
+    expect(inv().size).toBe(1);
+    expect(createLink).toHaveBeenCalledTimes(1);
+    await start("BASIC"); // another plan is another purchase
+    expect(inv().size).toBe(2);
+  });
+  it("refuses a new link after 20 in a day", async () => {
+    for (let n = 0; n < 20; n++) addInvoice("CREDITS", "CREDITS_5");
+    for (const i of inv().values()) i.status = "EXPIRED";
+    const r = await start();
+    expect(r.ok).toBe(false);
+    expect(createLink).not.toHaveBeenCalled();
+  });
+  it("the daily sweep expires every stale unpaid invoice, not only 20", async () => {
+    mem.unpaid = true;
+    for (let n = 0; n < 45; n++) {
+      const id = addInvoice("AI", "PRO");
+      inv().get(id)!.createdAt = new Date(Date.now() - 4 * DAY);
+    }
+    const r = await expireOverdue();
+    expect(r.invoices).toBe(45);
+    expect([...inv().values()].every((i) => i.status === "EXPIRED")).toBe(true);
   });
 });

@@ -915,6 +915,7 @@ export const ckb = {
     scheduledSec: "پۆستە خشتەکراوەکان",
     cancel: "هەڵوەشاندنەوە",
     sendingNow: "دەنێردرێت…",
+    dismiss: "لادان",
     failed: "نەکرا",
 
     // result

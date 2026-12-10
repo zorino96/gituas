@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { aiPlanCostShare, aiPlanNetUsd, aiPlanWorstCase, ASSUMPTIONS, costShare, netRevenueUsd, RENDER_USD, worstCaseCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
+import { aiPlanCostShare, aiPlanNetUsd, aiPlanWorstCase, ASSUMPTIONS, costShare, netRevenueUsd, RENDER_USD, speechUsd, worstCaseCostUsd, worstCaseStoryCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
 import { AI_USD, checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
 import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, SHOP_LIMITS, STORE_PLANS, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
 
@@ -137,7 +137,8 @@ describe("an AI plan at full use, with the videos, pictures and voice notes it u
     // Even if every render were paid by the shop alone (no credit), a full month of the twin's counts stays below the whole price.
     for (const p of ["BASIC", "PRO", "MAX"] as const) {
       const t = AI_TIER_CAPS[p];
-      const renders = t.videosPerMonth * RENDER_USD.video + t.imagesPerMonth * RENDER_USD.image + t.voiceNotesPerDay * 30 * RENDER_USD.note;
+      // Every video may be a story (the dearer one).
+      const renders = t.videosPerMonth * Math.max(RENDER_USD.video, RENDER_USD.story) + t.imagesPerMonth * RENDER_USD.image + t.voiceNotesPerDay * 30 * RENDER_USD.note;
       expect(renders + aiPlanWorstCase(p).infra, p).toBeLessThan(AI_USD[p]);
     }
   });
@@ -151,6 +152,31 @@ describe("an AI plan at full use, with the videos, pictures and voice notes it u
       expect(t.voiceNotesPerDay).toBeLessThanOrEqual(s.voiceNotesPerDay);
       expect(t.videosPerMonth).toBeLessThanOrEqual(30);
     }
+  });
+});
+
+describe("an AI story video", () => {
+  it("costs about twice an ad's voice", () => {
+    const voice = (r: number) => r - ASSUMPTIONS.storageUsdPerVideo;
+    expect(voice(RENDER_USD.story) / voice(RENDER_USD.video)).toBeGreaterThanOrEqual(2);
+    expect(voice(RENDER_USD.story) / voice(RENDER_USD.video)).toBeLessThan(2.2);
+  });
+
+  it("still leaves a margin in one month on every paid store plan when every video is a story (counted as one video)", () => {
+    for (const plan of ["MERCHANT", "PRO", "MAX"] as const) {
+      const c = worstCaseStoryCostUsd(plan);
+      expect(c.videos).toBeCloseTo(SHOP_LIMITS[plan].videosPerMonth * RENDER_USD.story);
+      expect(c.total, plan).toBeGreaterThan(worstCaseCostUsd(plan).total);
+      expect(c.total, plan).toBeLessThan(netRevenueUsd(plan));
+    }
+  });
+});
+
+describe("an AI voice note sent to a customer", () => {
+  it("is priced per character at the pessimistic voice price, and is never free", () => {
+    expect(speechUsd(1000)).toBeCloseTo(ASSUMPTIONS.ttsUsdPer1kChars);
+    expect(speechUsd(600)).toBeGreaterThan(0);
+    expect(speechUsd(0)).toBe(0);
   });
 });
 

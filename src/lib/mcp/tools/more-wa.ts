@@ -85,7 +85,6 @@ const specs: Spec[] = [
     title: "Block or unblock a WhatsApp customer",
     annotations: SEND,
     kind: "change",
-    suffix: " Two steps: the first call (without confirm) only says what would happen. Ask the user to confirm, then call again with confirm true.",
   }),
   plainSpec({ chat: create_whatsapp_qr, title: "Make a WhatsApp chat QR code", annotations: SETTING, kind: "change" }),
   plainSpec({ chat: set_whatsapp_profile, title: "Edit the WhatsApp business profile", annotations: SETTING, kind: "change", suffix: PUBLIC_FIRST }),

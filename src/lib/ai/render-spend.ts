@@ -58,7 +58,16 @@ export type RenderCharge = { ok: true; charged: boolean } | { ok: false };
  */
 export async function chargeRender(scope: string, kind: RenderKind): Promise<RenderCharge> {
   if (!(await rendersSpendCredit(scope))) return { ok: true, charged: false };
-  const costUsd = RENDER_USD[kind];
+  return chargeAllowance(scope, RENDER_USD[kind]);
+}
+
+/**
+ * Takes `costUsd` out of ANY workspace's AI allowance by the same rule as a render (decideRenderCharge: stops at the optional share,
+ * then only the top-up balance pays, never below zero). Used for a cost that is not counted any other way on any plan (an AI voice
+ * note sent to a customer): a workspace with no allowance and no balance is refused, so it is never free. `charged` is always true
+ * when ok.
+ */
+export async function chargeAllowance(scope: string, costUsd: number): Promise<RenderCharge> {
   const [limit, spent, credit] = await Promise.all([limitsOf(scope), spentOf(scope), creditOf(scope)]);
   const d = decideRenderCharge({ allowanceUsd: limit.aiUsd, spentMicro: spent.total, creditUsd: credit, costUsd });
   if (!d.ok) return { ok: false };
@@ -79,9 +88,18 @@ export async function chargeRender(scope: string, kind: RenderKind): Promise<Ren
 export async function refundRender(scope: string, kind: RenderKind, at: Date = new Date()): Promise<void> {
   try {
     if (!(await rendersSpendCredit(scope))) return;
+    await refundAllowance(scope, RENDER_USD[kind], at);
+  } catch {
+    /* as below */
+  }
+}
+
+/** Gives back what chargeAllowance took (the call it paid for was never made or failed before the provider billed it). Never throws. */
+export async function refundAllowance(scope: string, costUsd: number, at: Date = new Date()): Promise<void> {
+  try {
     const month = monthKey(at);
     const [limit, spent] = await Promise.all([limitsOf(scope), spentOf(scope, month)]);
-    const back = Math.min(micro(RENDER_USD[kind]), spent.total);
+    const back = Math.min(micro(costUsd), spent.total);
     if (back <= 0) return;
     const overflow = Math.max(0, spent.total - limit.aiUsd * 1e6);
     await db.usage.updateMany({ where: { tenantId: scope, month, metric: TOTAL, count: { gt: 0 } }, data: { count: { decrement: back } } });

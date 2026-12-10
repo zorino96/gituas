@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The Facebook Batch 2 tools through /mcp's own write path: scopes, the confirm step, the day's fences, request_id replay, the audit row,
 // the removal of words nobody typed. The database and the cores are replaced; the chat tools and writes.ts are real.
 
+process.env.AUTH_SECRET = "test-secret-for-confirm-tokens";
+const tokenOf = (text: string): string => /confirm_token "([^"]+)"/.exec(text)?.[1] ?? "";
+
 const h = vi.hoisted(() => ({
   counters: new Map<string, number>(),
   audit: [] as { data: { tenantId: string; actor: string; action: string; metadata: Record<string, unknown> } }[],
@@ -94,10 +97,13 @@ describe("/mcp faces of the Facebook tools", () => {
     core.deletePagePost.mockResolvedValue({ ok: true, data: true });
     const first = await run("delete_facebook_post", { post: "100_5" });
     expect(first.isError).toBe(true);
-    expect(first.text).toMatch(/confirm true/);
+    expect(first.text).toMatch(/confirm_token/);
     expect(core.deletePagePost).not.toHaveBeenCalled();
     expect(count(ACTIONS_METRIC)).toBe(0);
-    const second = await run("delete_facebook_post", { post: "100_5", confirm: true });
+    const legacy = await run("delete_facebook_post", { post: "100_5", confirm: true });
+    expect(legacy.isError).toBe(true);
+    expect(core.deletePagePost).not.toHaveBeenCalled();
+    const second = await run("delete_facebook_post", { post: "100_5", confirm_token: tokenOf(first.text) });
     expect(second.isError).toBeFalsy();
     expect(core.deletePagePost).toHaveBeenCalledWith("t1", "100_5");
     expect(h.audit.at(-1)!.data.action).toMatch(/delete_facebook_post|mcp/);
@@ -105,21 +111,22 @@ describe("/mcp faces of the Facebook tools", () => {
 
   it("the same request_id within 10 minutes does not delete twice", async () => {
     core.deletePagePost.mockResolvedValue({ ok: true, data: true });
-    await run("delete_facebook_post", { post: "100_5", confirm: true, request_id: "r1" });
-    const again = await run("delete_facebook_post", { post: "100_5", confirm: true, request_id: "r1" });
+    const token = tokenOf((await run("delete_facebook_post", { post: "100_5" })).text);
+    await run("delete_facebook_post", { post: "100_5", confirm_token: token, request_id: "r1" });
+    const again = await run("delete_facebook_post", { post: "100_5", confirm_token: token, request_id: "r1" });
     expect(again.text).toMatch(/already done/);
     expect(core.deletePagePost).toHaveBeenCalledTimes(1);
   });
 
   it("a facebook_account that is not the workspace's is refused before anything runs", async () => {
-    const res = await run("delete_facebook_post", { post: "100_5", confirm: true, facebook_account: "999" });
+    const res = await run("delete_facebook_post", { post: "100_5", facebook_account: "999" });
     expect(res.isError).toBe(true);
     expect(res.text).toMatch(/not a Facebook Page connected/);
     expect(core.deletePagePost).not.toHaveBeenCalled();
   });
 
   it("a token without the post scope cannot edit or delete", async () => {
-    const res = await run("edit_facebook_post", { post: "100_5", text: "x", confirm: true }, auth({ scopes: ["read", "reply", "message"] }));
+    const res = await run("edit_facebook_post", { post: "100_5", text: "x" }, auth({ scopes: ["read", "reply", "message"] }));
     expect(res.isError).toBe(true);
     expect(core.editPagePost).not.toHaveBeenCalled();
   });

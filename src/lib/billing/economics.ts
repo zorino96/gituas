@@ -24,6 +24,11 @@ export const ASSUMPTIONS = {
   ttsUsdPer1kChars: 0.15,
   /** Spoken characters in the longest ad: 80 words are the aim, but only words and characters per scene are capped, so 720 is the safe figure. */
   charsPerVideo: 720,
+  /**
+   * Spoken characters in the longest story video: 165 words in English (150 Arabic, 135 Sorani, src/lib/advideo/spec.ts STORY_LIMITS)
+   * at the same 9 characters a word as the ad, so about twice an ad's voice.
+   */
+  charsPerStory: 1485,
   /** Reading one buyer voice note (speech-to-text). */
   asrUsdPerNote: 0.004,
   /**
@@ -68,11 +73,22 @@ export const ASSUMPTIONS = {
 export const RENDER_USD = {
   /** One AI video: the voice for the longest ad, and keeping it on storage. */
   video: (ASSUMPTIONS.ttsUsdPer1kChars * ASSUMPTIONS.charsPerVideo) / 1000 + ASSUMPTIONS.storageUsdPerVideo,
+  /** One AI story video: about twice an ad's voice (charsPerStory), and keeping it on storage. */
+  story: (ASSUMPTIONS.ttsUsdPer1kChars * ASSUMPTIONS.charsPerStory) / 1000 + ASSUMPTIONS.storageUsdPerVideo,
   /** One AI picture. */
   image: ASSUMPTIONS.imageUsd,
   /** One buyer voice note read. */
   note: ASSUMPTIONS.asrUsdPerNote,
 } as const;
+
+/**
+ * What one AI voice note sent to a customer costs us (the shop's own words read by the AI voice, send_voice_note): the voice per
+ * character at the pessimistic figure. It is paid out of the workspace's AI allowance, then its top-up balance (render-spend.ts
+ * chargeAllowance), so on every plan it sits inside `ai` of the worst case below and adds nothing on top of it.
+ */
+export function speechUsd(chars: number): number {
+  return (ASSUMPTIONS.ttsUsdPer1kChars * Math.max(0, Math.ceil(chars))) / 1000;
+}
 
 export interface CostBreakdown {
   ai: number;
@@ -94,6 +110,17 @@ export function worstCaseCostUsd(plan: StorePlan): CostBreakdown {
   const images = l.imagesPerMonth * a.imageUsd;
   const infra = !paid ? 0 : plan === "MAX" ? a.infraUsdOpus : a.infraUsdPaid;
   return { ai, videos, images, notes, infra, total: ai + videos + images + notes + infra };
+}
+
+/**
+ * The same month when every video is a story (about twice an ad's voice). A store plan counts a story as one video, so this is
+ * the real ceiling of its voice cost; `worstCaseCostUsd` keeps the ad figure the plan was priced at. Kept apart so the gap is
+ * visible (tests/billing/economics.test.ts checks it still leaves a margin).
+ */
+export function worstCaseStoryCostUsd(plan: StorePlan): CostBreakdown {
+  const c = worstCaseCostUsd(plan);
+  const videos = SHOP_LIMITS[plan].videosPerMonth * RENDER_USD.story;
+  return { ...c, videos, total: c.total - c.videos + videos };
 }
 
 /** The worst case when a paid period straddles two calendar months: two months of every limit. */

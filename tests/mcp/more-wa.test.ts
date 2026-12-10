@@ -203,13 +203,15 @@ describe("send_whatsapp_interactive over /mcp", () => {
 });
 
 describe("block_whatsapp_user over /mcp", () => {
-  it("blocks nothing until confirm is true", async () => {
+  it("blocks nothing until the confirm_token comes back", async () => {
+    process.env.AUTH_SECRET = "test-secret";
     core.setBlocked.mockResolvedValue({ ok: true });
     const first = await call("block_whatsapp_user", { conversation: CONV });
     expect(first.isError).toBe(true);
-    expect(first.text).toMatch(/confirm/i);
+    const token = /confirm_token "([^"]+)"/.exec(first.text)?.[1] ?? "";
+    expect(token).not.toBe("");
     expect(core.setBlocked).not.toHaveBeenCalled();
-    const second = await call("block_whatsapp_user", { conversation: CONV, confirm: true });
+    const second = await call("block_whatsapp_user", { conversation: CONV, confirm_token: token });
     expect(second.isError).toBeUndefined();
     expect(core.setBlocked).toHaveBeenCalledWith("PN1", "TOK", { phone: "9647701112222" }, true);
   });

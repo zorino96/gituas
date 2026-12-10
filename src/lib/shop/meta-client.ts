@@ -6,7 +6,7 @@ import { vaultDecrypt } from "@/lib/vault";
 import type { FbElement } from "./compose";
 import type { WaButton } from "@/lib/whatsapp/buttons";
 import type { QuickReplyWire } from "./quick-replies";
-import { classifyMetaError, type MetaFailure } from "./meta-errors";
+import { classifyMetaError, describeThrown, type MetaFailure } from "./meta-errors";
 import { sendWaMessage } from "@/lib/whatsapp/cloud";
 import type { MetaPlatform, ShopPlatform } from "./webhook-parse";
 
@@ -44,7 +44,8 @@ async function call(target: string, init: RequestInit = {}): Promise<SendResult>
     }
     return { ok: true, id: body.message_id ?? body.id ?? null, recipientId: body.recipient_id ?? null };
   } catch (e) {
-    return { ok: false, failure: "other", error: e instanceof Error ? e.message : "request failed" };
+    // A timeout or dropped connection after the request left may still have been delivered: tagged so the outbox never resends it.
+    return { ok: false, failure: "other", error: describeThrown(e) };
   }
 }
 

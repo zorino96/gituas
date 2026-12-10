@@ -63,6 +63,21 @@ function withoutYtData<T extends Record<string, unknown>>(r: T): T {
   return rest as T;
 }
 
+/** Rows read per query and queries per list in one scrub: the daily cron never loads a whole table at once. */
+const SCRUB_BATCH = 200;
+const SCRUB_MAX_BATCHES = 50;
+
+/** Reads rows in pages by cursor (at most SCRUB_MAX_BATCHES of SCRUB_BATCH) and handles each one. */
+async function inBatches<T extends { id: string }>(read: (cursor?: string) => Promise<T[]>, each: (row: T) => Promise<void>): Promise<void> {
+  let cursor: string | undefined;
+  for (let i = 0; i < SCRUB_MAX_BATCHES; i++) {
+    const rows = await read(cursor);
+    for (const row of rows) await each(row);
+    if (rows.length < SCRUB_BATCH) return;
+    cursor = rows[rows.length - 1].id;
+  }
+}
+
 /**
  * Remove what YouTube API Services gave us about uploads: after 30 days everywhere, and at once for
  * a channel that is no longer connected. Entries that name their channel are matched by channel;
@@ -77,16 +92,23 @@ export async function scrubYouTubeLinks(now: Date = new Date()): Promise<number>
     at < cutoff || !tenantId || (r.accountId ? !channels.has(`${tenantId}:${r.accountId}`) : !tenants.has(tenantId));
   let removed = 0;
 
-  const logs = await db.auditLog.findMany({
-    where: { action: { in: ["app.publish", "app.publish_failed"] }, metadata: { path: ["target"], equals: "YT" } },
-    select: { id: true, tenantId: true, createdAt: true, metadata: true },
-  });
-  for (const l of logs) {
-    const meta = (l.metadata ?? {}) as YtEntry;
-    if (!hasYtData(meta) || !expired(l.tenantId, meta, l.createdAt)) continue;
-    await db.auditLog.update({ where: { id: l.id }, data: { metadata: withoutYtData(meta) as Prisma.InputJsonObject } });
-    removed++;
-  }
+  await inBatches(
+    (cursor) =>
+      db.auditLog.findMany({
+        where: { action: { in: ["app.publish", "app.publish_failed"] }, metadata: { path: ["target"], equals: "YT" } },
+        select: { id: true, tenantId: true, createdAt: true, metadata: true },
+        // Newest first: the rows that can still need scrubbing are the ones that just crossed 30 days, not a long tail of finished ones.
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: SCRUB_BATCH,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      }),
+    async (l) => {
+      const meta = (l.metadata ?? {}) as YtEntry;
+      if (!hasYtData(meta) || !expired(l.tenantId, meta, l.createdAt)) return;
+      await db.auditLog.update({ where: { id: l.id }, data: { metadata: withoutYtData(meta) as Prisma.InputJsonObject } });
+      removed++;
+    },
+  );
 
   // News drafts and scheduled posts keep a result list with one entry per target and account.
   const scrubList = (tenantId: string, list: unknown, at: Date): unknown[] | null => {
@@ -100,27 +122,39 @@ export async function scrubYouTubeLinks(now: Date = new Date()): Promise<number>
     return changed ? kept : null;
   };
 
-  const drafts = await db.newsDraft.findMany({
-    where: { results: { array_contains: [{ target: "YT" }] } },
-    select: { id: true, tenantId: true, publishedAt: true, updatedAt: true, results: true },
-  });
-  for (const d of drafts) {
-    const kept = scrubList(d.tenantId, d.results, d.publishedAt ?? d.updatedAt);
-    if (!kept) continue;
-    await db.newsDraft.update({ where: { id: d.id }, data: { results: kept as Prisma.InputJsonValue } });
-    removed++;
-  }
+  await inBatches(
+    (cursor) =>
+      db.newsDraft.findMany({
+        where: { results: { array_contains: [{ target: "YT" }] } },
+        select: { id: true, tenantId: true, publishedAt: true, updatedAt: true, results: true },
+        orderBy: { id: "desc" },
+        take: SCRUB_BATCH,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      }),
+    async (d) => {
+      const kept = scrubList(d.tenantId, d.results, d.publishedAt ?? d.updatedAt);
+      if (!kept) return;
+      await db.newsDraft.update({ where: { id: d.id }, data: { results: kept as Prisma.InputJsonValue } });
+      removed++;
+    },
+  );
 
-  const scheduled = await db.scheduledPost.findMany({
-    where: { result: { array_contains: [{ target: "YT" }] } },
-    select: { id: true, tenantId: true, updatedAt: true, result: true },
-  });
-  for (const p of scheduled) {
-    const kept = scrubList(p.tenantId, p.result, p.updatedAt);
-    if (!kept) continue;
-    await db.scheduledPost.update({ where: { id: p.id }, data: { result: kept as Prisma.InputJsonValue } });
-    removed++;
-  }
+  await inBatches(
+    (cursor) =>
+      db.scheduledPost.findMany({
+        where: { result: { array_contains: [{ target: "YT" }] } },
+        select: { id: true, tenantId: true, updatedAt: true, result: true },
+        orderBy: { id: "desc" },
+        take: SCRUB_BATCH,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      }),
+    async (p) => {
+      const kept = scrubList(p.tenantId, p.result, p.updatedAt);
+      if (!kept) return;
+      await db.scheduledPost.update({ where: { id: p.id }, data: { result: kept as Prisma.InputJsonValue } });
+      removed++;
+    },
+  );
   return removed;
 }
 

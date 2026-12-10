@@ -14,6 +14,7 @@ import { z } from "zod";
 import type { Lang } from "@/lib/i18n/lang";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { scopedAccount } from "@/lib/oauth/account-scope";
+import { confirmTokenArg, requireConfirm } from "./confirm-token";
 import { defineWrite, ToolRefusal, type Card, type ToolCtx, type WriteResult, type WriteTool } from "../types";
 
 /** Kept local: writes-common pulls in the session code, and the tool list must stay light. */
@@ -349,8 +350,8 @@ export const editWhatsappTemplate = defineWrite({
 export const deleteWhatsappTemplate = defineWrite({
   name: "delete_whatsapp_template",
   description:
-    "Deletes one WhatsApp message template (one language) for good; an approved template's name cannot be used again for 30 days, and a disabled template cannot be deleted.",
-  schema: z.object({ template_id: z.string().trim().min(1).max(100), confirm: z.boolean().optional() }),
+    "Deletes one WhatsApp message template (one language) for good; an approved template's name cannot be used again for 30 days, and a disabled template cannot be deleted. Over /mcp it takes two steps: the first call (without confirm_token) deletes nothing and returns a confirm_token; show the user what would be deleted, and only after a clear yes call again with the same arguments plus that confirm_token.",
+  schema: z.object({ template_id: z.string().trim().min(1).max(100), confirm_token: confirmTokenArg }),
   kinds: ["shop"],
   permission: "configure",
   risk: "destructive",
@@ -361,10 +362,8 @@ export const deleteWhatsappTemplate = defineWrite({
     if (!found.ok) refuse(found.reason === "not_connected" ? (await waErrors(ctx)).notConnected : mw(ctx).more.waNotAnswering);
     const tpl = found.templates.find((x) => x.id === args.template_id);
     if (!tpl) refuse(mw(ctx).more.templateNotFound);
-    // /mcp has no card: nothing is deleted until the user said yes and the call is repeated with confirm true. The chat's card is that step.
-    if (ctx.threadId === "mcp" && args.confirm !== true) {
-      refuse(mw(ctx).more.deleteConfirm(tpl.name, tpl.language, tpl.status));
-    }
+    // /mcp has no card: nothing is deleted until the call is repeated with the confirm_token the first call returned. The chat's card is that step.
+    requireConfirm(ctx, "delete_whatsapp_template", args, mw(ctx).more.deleteConfirm(tpl.name, tpl.language, tpl.status));
     return card(t("tplDeleteTitle", ctx), [[t("template", ctx), `${tpl.name} (${tpl.language}, ${tpl.status})`], [t("note", ctx), t("tplDeleteNote", ctx)]]);
   },
   async execute(ctx, args) {

@@ -4,7 +4,7 @@ const m = vi.hoisted(() => ({ configured: true, linkOk: true, lastLabel: "" }));
 
 vi.mock("@/lib/db", () => ({
   db: {
-    invoice: { create: vi.fn(async () => ({ id: "inv1" })), update: vi.fn(async () => ({})) },
+    invoice: { create: vi.fn(async () => ({ id: "inv1" })), update: vi.fn(async () => ({})), findFirst: vi.fn(async () => null), count: vi.fn(async () => 0) },
     tenant: { findUnique: vi.fn(async () => ({ unlimited: false })) },
     store: { findFirst: vi.fn(async () => null) },
   },
@@ -18,13 +18,14 @@ vi.mock("@/lib/billing/wayl", () => ({
     return m.linkOk ? { ok: true, link: { id: "L1", url: "https://pay/x", status: "Created", total: null } } : { ok: false, error: "boom" };
   }),
   getLink: vi.fn(),
-  invalidateIfPending: vi.fn(),
+  invalidateIfPending: vi.fn(async () => true),
 }));
 vi.mock("@/lib/studio/wallet", () => ({ topUpWallet: vi.fn() }));
 
 import { invoiceLabel, startCheckout } from "@/lib/billing/invoices";
 import { planLabel } from "@/lib/billing/prices";
 import { CHECKOUT_WORDS } from "@/lib/billing/checkout-words";
+import { db } from "@/lib/db";
 
 const base = { tenantId: "t1", storeId: null, origin: "https://gituas.com", returnPath: "/app/billing" } as const;
 
@@ -42,6 +43,9 @@ describe("checkout follows the buyer's language", () => {
     expect(await startCheckout({ ...base, product: "SHOP", plan: "PRO", storeId: "nope", lang })).toEqual({ ok: false, error: w.noStore });
     m.linkOk = false;
     expect(await startCheckout({ ...base, product: "AI", plan: "PRO", lang })).toEqual({ ok: false, error: w.linkFailed });
+    m.linkOk = true;
+    vi.mocked(db.invoice.count).mockResolvedValueOnce(20);
+    expect(await startCheckout({ ...base, product: "AI", plan: "PRO", lang })).toEqual({ ok: false, error: w.tooMany });
     m.configured = false;
     expect(await startCheckout({ ...base, product: "AI", plan: "PRO", lang })).toEqual({ ok: false, error: w.notReady });
   });

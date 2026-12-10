@@ -28,6 +28,8 @@ vi.mock("@/app/newsroom/(desk)/news/actions", () => ({
   saveSectionFrameTextAction: vi.fn(),
   removeSectionFrameAction: vi.fn(),
 }));
+const budget = vi.hoisted(() => ({ room: true, book: vi.fn(async () => undefined) }));
+vi.mock("@/lib/chat/no-shop-budget", () => ({ ASSISTANT_QUESTION_MICRO: 18_500, bookNoShop: budget.book, noShopRoom: vi.fn(async () => budget.room) }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ aiUsd: plan.aiUsd })) }));
 vi.mock("@/lib/ai/slots", () => ({
   claimSlot: vi.fn(async () => ({ ok: true, month: "2026-10", day: "2026-10-13" })),
@@ -47,6 +49,7 @@ const ask = { workspaceId: "t1", messages: [{ role: "user" as const, text: "چۆ
 beforeEach(() => {
   vi.clearAllMocks();
   plan.aiUsd = 2;
+  budget.room = true;
   ws.current = { id: "t1", role: "OWNER", kind: "MERCHANT" };
   vi.mocked(askAssistant).mockResolvedValue({ reply: "وەڵام", followups: ["دواتر؟"], action: null });
   vi.mocked(takeDaily).mockResolvedValue(1);
@@ -64,6 +67,24 @@ describe("askAssistantAction", () => {
     await askAssistantAction(ask);
     expect(vi.mocked(claimSlot).mock.calls[0][2]).toEqual({ month: 6, day: 3 });
     expect(vi.mocked(askAssistant).mock.calls[0][0]).toMatchObject({ uncounted: true });
+    // Its question is booked against the small no-shop budget instead of an allowance.
+    expect(budget.book).toHaveBeenCalledWith("t1", 18_500);
+  });
+
+  it("books a no-shop question even when it failed, and refuses once the no-shop budget is used up", async () => {
+    plan.aiUsd = 0;
+    vi.mocked(askAssistant).mockRejectedValueOnce(new Error("down"));
+    await askAssistantAction(ask);
+    expect(budget.book).toHaveBeenCalledTimes(1);
+    budget.room = false;
+    expect(await askAssistantAction(ask)).toMatchObject({ ok: false, contact: true });
+    expect(claimSlot).toHaveBeenCalledTimes(1);
+    expect(budget.book).toHaveBeenCalledTimes(1);
+  });
+
+  it("never books a shop with an allowance to the no-shop budget", async () => {
+    await askAssistantAction(ask);
+    expect(budget.book).not.toHaveBeenCalled();
   });
 
   it("turns away a signed-out visitor and a member who cannot open billing", async () => {

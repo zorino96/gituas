@@ -54,7 +54,7 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 | `request_whatsapp_phone` | Send messages | Ask a WhatsApp customer who hides their number to share it with the contact-info button. |
 | `set_shop_location` | Send messages | Save or clear the shop's map pin (a Google Maps link with coordinates, or latitude and longitude). |
 | `create_whatsapp_template` / `edit_whatsapp_template` | Send messages | Submit a template (text, picture, video or PDF header, variables with examples, footer, up to 10 buttons) to Meta for review. Sends nothing to anyone. |
-| `delete_whatsapp_template` | Send messages | Delete a template for good. Two steps: the first call only says what would be deleted; after the user says yes, call again with `confirm: true`. |
+| `delete_whatsapp_template` | Send messages | Delete a template for good. Two steps: the first call deletes nothing and returns a `confirm_token` (valid 10 minutes, for those exact arguments); after the user says yes, call again with the same arguments plus `confirm_token`. |
 | `set_ice_breakers` / `set_persistent_menu` | Send messages | Replace the Instagram quick questions (up to 4) and the persistent menu (up to 5). An empty list removes them. |
 | `set_whatsapp_ice_breakers` | Send messages | Set the WhatsApp quick questions (up to 4) and slash commands (up to 30); a part you leave out is kept. |
 | `set_order_notices` | Send messages | Switch automatic WhatsApp order notices on or off and choose an approved utility template per status (confirmed, shipped, delivered). |

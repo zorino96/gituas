@@ -14,7 +14,7 @@ import { useBase } from "../use-base";
 import { publishAction, suggestCaptionAction, tiktokContextAction, tiktokStatusAction, type TikTokContext } from "../actions";
 import { friendlyError, kuDateTime } from "../format";
 import { browserStore, clearDraft, readDraft, writeDraft } from "./draft";
-import { cancelScheduledAction, listScheduled, schedulePublishAction, type ScheduledRow } from "./schedule-actions";
+import { cancelScheduledAction, dismissScheduledAction, listScheduled, schedulePublishAction, type ScheduledRow } from "./schedule-actions";
 import { postAdviceAction, suggestHashtagsAction } from "./hashtags-action";
 import type { PostAdvice } from "@/lib/orders/post-advice";
 import { AdviceCard } from "../advice-card";
@@ -498,6 +498,15 @@ export function PublishClient({
     setCancelError(null);
     startCancel(async () => {
       const r = await cancelScheduledAction(id);
+      if (!r.ok) setCancelError(r.error);
+      setScheduled(await listScheduled());
+    });
+  }
+
+  function dismissScheduled(id: string) {
+    setCancelError(null);
+    startCancel(async () => {
+      const r = await dismissScheduledAction(id);
       if (!r.ok) setCancelError(r.error);
       setScheduled(await listScheduled());
     });
@@ -1081,8 +1090,15 @@ export function PublishClient({
                   <button type="button" className="gm-btn quiet small" onClick={() => cancelScheduled(p.id)} disabled={cancelling}>
                     {t.publish.cancel}
                   </button>
+                ) : p.status === "FAILED" ? (
+                  <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    <span className="gm-badge warn">{t.publish.failed}</span>
+                    <button type="button" className="gm-btn quiet small" onClick={() => dismissScheduled(p.id)} disabled={cancelling}>
+                      {t.publish.dismiss}
+                    </button>
+                  </span>
                 ) : (
-                  <span className={`gm-badge ${p.status === "FAILED" ? "warn" : ""}`}>{p.status === "FAILED" ? t.publish.failed : t.publish.sendingNow}</span>
+                  <span className="gm-badge">{t.publish.sendingNow}</span>
                 )}
               </div>
             ))}

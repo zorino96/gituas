@@ -35,10 +35,10 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-import { chargeRender, decideRenderCharge, refundRender, rendersSpendCredit } from "@/lib/ai/render-spend";
+import { chargeAllowance, chargeRender, decideRenderCharge, refundAllowance, refundRender, rendersSpendCredit } from "@/lib/ai/render-spend";
 import { spentOf } from "@/lib/ai/meter";
 import { RENDER_USD } from "@/lib/billing/economics";
-import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
+import { AI_PLAN_LIMITS, SHOP_LIMITS } from "@/lib/shop/plans";
 import { monthKey } from "@/lib/billing/limits";
 import { TOPUP_MARGIN } from "@/lib/billing/prices";
 
@@ -135,5 +135,43 @@ describe("refundRender", () => {
     st.tenant.aiCreditUsd = 1;
     await refundRender(W, "video");
     expect(st.tenant.aiCreditUsd).toBe(1);
+  });
+});
+
+describe("chargeAllowance (a cost every plan pays from its allowance: an AI voice note)", () => {
+  it("charges a shop-plan workspace too, where a render would be free", async () => {
+    st.tenant.gituasPlan = null;
+    st.plans = ["MERCHANT"];
+    expect(await chargeRender(W, "story")).toEqual({ ok: true, charged: false });
+    expect(await chargeAllowance(W, 0.09)).toEqual({ ok: true, charged: true });
+    expect(await spentUsd()).toBeCloseTo(0.09);
+    await refundAllowance(W, 0.09);
+    expect(await spentUsd()).toBeCloseTo(0);
+  });
+
+  it("stops a free shop at the optional share of its small allowance", async () => {
+    st.tenant.gituasPlan = null;
+    st.plans = ["FREE"];
+    st.usage.set(`${W}|${monthKey()}|ai_micro`, Math.ceil(SHOP_LIMITS.FREE.aiUsd * 1e6 * 0.7));
+    expect(await chargeAllowance(W, 0.01)).toEqual({ ok: false });
+  });
+
+  it("refuses a workspace with no allowance and no balance: the voice is never free", async () => {
+    st.tenant.gituasPlan = null;
+    st.plans = [];
+    expect(await chargeAllowance(W, 0.01)).toEqual({ ok: false });
+    expect(await spentUsd()).toBe(0);
+    st.tenant.aiCreditUsd = 1;
+    expect(await chargeAllowance(W, 0.01)).toEqual({ ok: true, charged: true });
+    expect(st.tenant.aiCreditUsd!).toBeLessThan(1);
+  });
+});
+
+describe("a story video on a paid AI plan", () => {
+  it("is charged and given back as a story (about twice an ad's voice)", async () => {
+    await chargeRender(W, "story");
+    expect(await spentUsd()).toBeCloseTo(RENDER_USD.story);
+    await refundRender(W, "story");
+    expect(await spentUsd()).toBeCloseTo(0);
   });
 });

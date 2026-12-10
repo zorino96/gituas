@@ -124,14 +124,14 @@ describe("the minute's housekeeping gives the day back", () => {
     m.adVideo.updateMany.mockResolvedValue({ count: 1 });
     queries([stuck], []);
     await tickAdVideos({ deadline: NOW + 50_000 });
-    expect(vi.mocked(refundVideo)).toHaveBeenCalledWith("t1", "LITE", CREATED, { keepDay: false });
+    expect(vi.mocked(refundVideo)).toHaveBeenCalledWith("t1", "LITE", CREATED, { keepDay: false, story: true });
     expect(m.store.updateMany).toHaveBeenCalledTimes(1);
     // A stuck job whose voice was paid keeps its day, as it always did, and does not give the store's day back.
     vi.mocked(voiceWasPaid).mockResolvedValue(true);
     m.store.updateMany.mockClear();
     queries([stuck], []);
     await tickAdVideos({ deadline: NOW + 50_000 });
-    expect(vi.mocked(refundVideo)).toHaveBeenLastCalledWith("t1", "LITE", CREATED, { keepDay: true });
+    expect(vi.mocked(refundVideo)).toHaveBeenLastCalledWith("t1", "LITE", CREATED, { keepDay: true, story: true });
     expect(m.store.updateMany).not.toHaveBeenCalled();
   });
 

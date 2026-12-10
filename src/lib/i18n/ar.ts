@@ -902,6 +902,7 @@ export const ar: Dict = {
     scheduledSec: "المنشورات المجدولة",
     cancel: "إلغاء",
     sendingNow: "جارٍ الإرسال…",
+    dismiss: "إزالة",
     failed: "فشل",
 
     resultsTitle: "نتيجة النشر",

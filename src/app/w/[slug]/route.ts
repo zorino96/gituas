@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
 import { waLink } from "@/lib/merchant/phone";
 
@@ -26,7 +27,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
   const text = new URL(req.url).searchParams.get("t")?.slice(0, 500) || undefined;
   // One counted tap per visitor per hour, so reloading or scripting the link cannot inflate the
   // count or fill the log. The visitor is a hash of their address, never the address itself.
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const ip = clientIp(req.headers);
   const visitor = createHash("sha256").update(`${tenant.id}:${ip}`).digest("hex").slice(0, 16);
   const seen = await db.auditLog.count({
     where: { tenantId: tenant.id, action: "wa.tap", createdAt: { gt: new Date(Date.now() - 3_600_000) }, metadata: { path: ["v"], equals: visitor } },

@@ -21,6 +21,7 @@
 // Not here, on purpose: WhatsApp Flows (an order form: needs Flow JSON published and checked live), template analytics (turning it on cannot be undone)
 // and the WhatsApp section of get_insights.
 import { z } from "zod";
+import { confirmTokenArg, requireConfirm } from "./confirm-token";
 import type { Lang } from "@/lib/i18n/lang";
 import { defineRead, defineWrite, ToolRefusal, type Card, type ChatTool, type ReadResult, type ToolCtx, type WriteResult } from "../types";
 
@@ -350,6 +351,9 @@ export const send_whatsapp_document = defineWrite({
 // --- send_voice_note (G-63) --------------------------------------------------------------------------------------------------------------------
 
 const VOICE_MAX = 600;
+/** The voice note's cost did not fit in what is left of the month's AI allowance (nor in the top-up balance). */
+export const VOICE_ALLOWANCE_USED =
+  "This month's AI allowance is used up, so no AI voice can be made now. Tell the person they can top up or upgrade the plan, or send the text as a normal message instead; do not retry.";
 
 export const send_voice_note = defineWrite({
   name: "send_voice_note",
@@ -378,10 +382,17 @@ export const send_voice_note = defineWrite({
     const [{ speak, SpeechUnavailable }, core, more] = await Promise.all([import("@/lib/voice/tts"), import("@/lib/whatsapp/send-core"), import("@/lib/whatsapp/more-api")]);
     const store = await core.waStoreOf(ctx.tenantId);
     if (!store) return fail((await waErrors(ctx)).notConnected);
+    // The voice is paid per character: it comes out of the workspace's AI allowance (then its top-up balance) BEFORE it is made, on every
+    // plan, and goes back when no voice came out. A workspace whose allowance and balance cannot cover it is refused, so it is never free.
+    const [{ chargeAllowance, refundAllowance }, { speechUsd }] = await Promise.all([import("@/lib/ai/render-spend"), import("@/lib/billing/economics")]);
+    const costUsd = speechUsd(Array.from(args.text).length);
+    const charge = await chargeAllowance(ctx.tenantId, costUsd);
+    if (!charge.ok) return fail(VOICE_ALLOWANCE_USED);
     let speech;
     try {
       speech = await speak({ tenantId: ctx.tenantId, text: args.text, lang: args.language ?? "ckb", gender: args.gender ?? "male" });
     } catch (e) {
+      await refundAllowance(ctx.tenantId, costUsd);
       if (e instanceof SpeechUnavailable) return fail("The AI voice is not available for this right now. Send the text as a normal message instead.");
       throw e;
     }
@@ -408,8 +419,8 @@ export const block_whatsapp_user = defineWrite({
   name: "block_whatsapp_user",
   description:
     "Blocks (action block, the default) or unblocks (unblock) ONE WhatsApp customer. A blocked person cannot write to the shop and the shop cannot write to them. WhatsApp allows a block only for a person who wrote to the shop within the last 24 hours. " +
-    "conversation is the id from list_conversations (platform WA). Use it only when the owner asks, for abuse or spam. Over /mcp it takes two steps: the first call (without confirm) only says what would happen; after the user said yes, call again with confirm true.",
-  schema: z.object({ conversation, action: z.enum(["block", "unblock"]).optional(), confirm: z.boolean().optional().describe("Leave out the first time; after the user said yes, call again with confirm true.") }),
+    "conversation is the id from list_conversations (platform WA). Use it only when the owner asks, for abuse or spam. Over /mcp it takes two steps: the first call (without confirm_token) blocks nothing and returns a confirm_token; show the user, and only after a clear yes call again with the same arguments plus that confirm_token.",
+  schema: z.object({ conversation, action: z.enum(["block", "unblock"]).optional(), confirm_token: confirmTokenArg }),
   kinds: ["shop"],
   permission: "engage",
   risk: "destructive",
@@ -424,9 +435,7 @@ export const block_whatsapp_user = defineWrite({
     const unblock = args.action === "unblock";
     if (!unblock && !windowOpen(one.chat, Date.now())) refuse("WhatsApp lets a business block only a person who wrote within the last 24 hours, and this customer did not.");
     const name = clip(one.chat.name ?? "", 60) || t("customer", ctx);
-    if (ctx.threadId === "mcp" && args.confirm !== true) {
-      refuse(`This would ${unblock ? "unblock" : "block"} the WhatsApp customer "${name}". Ask the user to confirm, then call again with confirm true.`);
-    }
+    requireConfirm(ctx, "block_whatsapp_user", args, `this would ${unblock ? "unblock" : "block"} the WhatsApp customer "${name}".`);
     return card(unblock ? t("tUnblockTitle", ctx) : t("tBlockTitle", ctx), [[t("to", ctx), name], ...(unblock ? [] : ([[t("note", ctx), t("tBlockNote", ctx)]] as [string, string][]))]);
   },
   async execute(ctx, args) {

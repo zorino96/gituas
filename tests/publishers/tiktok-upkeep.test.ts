@@ -56,4 +56,26 @@ describe("tiktokUpkeep", () => {
     expect(r).toMatchObject({ failed: 1, refreshed: 0 });
     expect(JSON.stringify((console.error as unknown as { mock: { calls: unknown[] } }).mock.calls)).not.toContain("OLD-REFRESH");
   });
+
+  it("failing credentials do not starve healthy ones: each id is tried once and the next batch skips them", async () => {
+    const bad = Array.from({ length: 50 }, (_, i) => row(`bad${i}`));
+    m.findMany.mockResolvedValueOnce(bad).mockResolvedValueOnce([row("good")]);
+    vi.stubGlobal("fetch", vi.fn(async (_u: unknown, init?: { body?: unknown }) =>
+      String(init?.body).includes("OLD-REFRESH") && m.findMany.mock.calls.length === 1
+        ? new Response(JSON.stringify({ error: "server_error" }), { status: 500 })
+        : new Response(JSON.stringify({ access_token: "NEW", refresh_token: "ROT", expires_in: 86400 }), { status: 200 }),
+    ));
+    const r = await tiktokUpkeep(now);
+    expect(r).toEqual({ checked: 51, refreshed: 1, failed: 50 });
+    expect(m.findMany).toHaveBeenCalledTimes(2);
+    expect(m.findMany.mock.calls[1][0].where.id.notIn).toEqual(expect.arrayContaining(["bad0", "bad49"]));
+  });
+
+  it("stops after a bounded number of batches", async () => {
+    m.findMany.mockImplementation(async () => Array.from({ length: 50 }, (_, i) => row(`x${Math.random()}${i}`)));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
+    const r = await tiktokUpkeep(now);
+    expect(m.findMany.mock.calls.length).toBeLessThanOrEqual(10);
+    expect(r.checked).toBe(m.findMany.mock.calls.length * 50);
+  });
 });

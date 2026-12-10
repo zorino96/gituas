@@ -370,9 +370,14 @@ export async function publishForWorkspace(
       ...(carousel ? { items: carousel.length } : {}),
       ...(r.error ? { error: r.error.slice(0, 500) } : {}),
     };
-    // An Instagram video still being prepared is parked, not failed: it must not count as a failed post.
-    if (!r.ok && r.pending) await audit(ws.id, "app.publish_pending", `Publishing to ${r.target} is still processing.`, meta);
-    else await audit(ws.id, r.ok ? "app.publish" : "app.publish_failed", `${r.ok ? "Published" : "Failed to publish"} to ${r.target}.`, meta);
+    // The posts already went out: an audit-log failure must never hide the results.
+    try {
+      // An Instagram video still being prepared is parked, not failed: it must not count as a failed post.
+      if (!r.ok && r.pending) await audit(ws.id, "app.publish_pending", `Publishing to ${r.target} is still processing.`, meta);
+      else await audit(ws.id, r.ok ? "app.publish" : "app.publish_failed", `${r.ok ? "Published" : "Failed to publish"} to ${r.target}.`, meta);
+    } catch (e) {
+      console.error("publish audit failed:", e instanceof Error ? e.message : "unknown error");
+    }
   }
   if (input.newsDraftId) {
     try {

@@ -1,5 +1,6 @@
 // Shared HTTP helpers for the OAuth endpoints: CORS (metadata, register, token, revoke only), no-store JSON, form or JSON bodies.
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { OAuthError } from "@/lib/mcp/oauth";
 
 const CORS = {
@@ -42,5 +43,5 @@ export const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 /** Caller key for rate limiting; only its hash is ever stored. */
 export function callerKey(req: Request): string {
-  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
+  return clientIp(req.headers);
 }

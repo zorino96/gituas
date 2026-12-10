@@ -21,6 +21,9 @@ async function newsDeskPays(tenantId: string): Promise<boolean> {
   return !!t?.planPaidUntil && t.planPaidUntil.getTime() > Date.now();
 }
 
+/** Parent-directory steps, percent escapes and empty path segments ("//") are never part of a safe key. */
+export const UNSAFE_PATH = /\.\.|%|\/\//;
+
 /**
  * The types and size one upload to this path may have, after the checks of who may upload it. By default it counts the upload
  * against the day; `count: false` only reads the rule (to re-check a file that was already counted when its address was made).
@@ -30,7 +33,9 @@ export async function uploadRuleFor(
   pathname: string,
   o: { count?: boolean } = {},
 ): Promise<{ types: string[]; max: number }> {
-  if (!pathname.startsWith(`merchant/${ws.id}/`) || /\.\.|%|\|\/\//.test(pathname)) throw new Error("Invalid path");
+  if (!pathname.startsWith(`merchant/${ws.id}/`) || UNSAFE_PATH.test(pathname)) throw new Error("Invalid path");
+  // Every upload needs a role that can at least draft (a role that can only read must not fill the storage).
+  if (!can(ws.role, "draft")) throw new Error("Not allowed");
   // Storage is not free and nothing deletes a file: a count a day and a size by plan, for every kind of upload.
   const shopAi = ws.kind === "MERCHANT" ? (await limitsOf(ws.id)).aiUsd : 0;
   const paid = ws.kind === "MERCHANT" ? shopAi > SHOP_LIMITS.FREE.aiUsd : await newsDeskPays(ws.id);

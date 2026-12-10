@@ -12,6 +12,13 @@ import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, 
 const DAY = 86_400_000;
 /** Pending invoices older than this are expired by the daily cron. */
 export const INVOICE_TTL_MS = 3 * DAY;
+/** A pending invoice of the same workspace, product, plan and price younger than this is handed out again instead of a new link. */
+export const INVOICE_REUSE_MS = DAY;
+/** New payment links one workspace may make in 24 hours (reused links do not count): generous for people, a wall for a loop. */
+export const NEW_INVOICES_PER_DAY = 20;
+/** The daily sweep re-checks stale invoices in batches of this many, for at most STALE_SWEEP_MS of the cron run. */
+const STALE_BATCH = 20;
+const STALE_SWEEP_MS = 20_000;
 
 export type CheckoutResult = { ok: true; url: string } | { ok: false; error: string };
 
@@ -48,6 +55,19 @@ export async function startCheckout(i: {
   const amount = checkoutPrice(i.product, i.plan, currentPlan);
   const usd = usdPriceFor(i.product, i.plan);
   if (!amount) return { ok: false, error: w.badPlan };
+  if (i.product !== "NEWS") {
+    const storeId = i.product === "SHOP" ? i.storeId : null;
+    const since = new Date(Date.now() - INVOICE_REUSE_MS);
+    // The same purchase asked for again (a double click, a second tab, a loop): the link already made is still payable, so hand it out again.
+    const open = await db.invoice.findFirst({
+      where: { tenantId: i.tenantId, product: i.product, plan: i.plan, storeId, amountIqd: amount, env: waylEnv(), status: "PENDING", url: { not: null }, createdAt: { gte: since } },
+      orderBy: { createdAt: "desc" },
+      select: { url: true },
+    });
+    if (open?.url) return { ok: true, url: open.url };
+    const made = await db.invoice.count({ where: { tenantId: i.tenantId, createdAt: { gte: new Date(Date.now() - DAY) } } });
+    if (made >= NEW_INVOICES_PER_DAY) return { ok: false, error: w.tooMany };
+  }
   const secret = randomBytes(24).toString("hex");
   const inv = await db.invoice.create({
     data: { tenantId: i.tenantId, storeId: i.product === "SHOP" ? i.storeId : null, product: i.product, plan: i.plan, amountIqd: amount, env: waylEnv(), webhookSecret: secret },
@@ -67,6 +87,8 @@ export async function startCheckout(i: {
   if (!r.ok) {
     await db.invoice.update({ where: { id: inv.id }, data: { status: "CANCELLED", lastError: r.error } });
     console.error("[billing] Wayl link failed:", r.error);
+    // Wayl may have made the link even though the answer failed: stop it from being paid (best effort).
+    await invalidateIfPending(inv.id).catch(() => false);
     return { ok: false, error: w.linkFailed };
   }
   await db.invoice.update({ where: { id: inv.id }, data: { waylLinkId: r.link.id, url: r.link.url } });
@@ -97,6 +119,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
   const inv = await db.invoice.findUnique({ where: { id: invoiceId } });
   if (!inv) return "missing";
   if (inv.status === "PAID") return "paid";
+  if (inv.status === "CANCELLED" && !inv.paidAt) return paidAfterCancel(inv);
   if (inv.status !== "PENDING" && inv.status !== "EXPIRED") return "missing";
   const link = await getLink(inv.id);
   if (!link) return "error";
@@ -113,6 +136,8 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
     let applied = false;
     // True when this payment arrived while the plan it renews was still running: its quotas are then refilled (refill.ts).
     let early = false;
+    // True when a plan change kept the paid days of the plan it replaces (then usage goes on counting: no refill on top of the credit).
+    let carried = false;
     if (applyPlan) {
       if (inv.product === "SHOP" && inv.storeId) {
         // Lock the row so two payments at the same moment both count.
@@ -122,10 +147,12 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         // (applied stays false, so the audit row below says it was not applied).
         if (s && s.plan !== "UNLIMITED") {
           early = s.plan !== "FREE" && !!s.planPaidUntil && s.planPaidUntil.getTime() > now.getTime();
+          // A move to another plan while the paid one still runs keeps the paid days, converted at the price ratio (nextPaidUntil).
+          carried = early && s.plan !== inv.plan && (await paidFor(tx, { tenantId: inv.tenantId, product: "SHOP", plan: s.plan, storeId: inv.storeId, exceptId: inv.id }));
           await tx.store.update({
             where: { id: inv.storeId },
-            // Owner 2026-12-07: an early renewal refills the plan and starts a fresh period from today (left days are not carried), so each payment buys one share.
-            data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: s.plan, paidUntil: early ? null : s.planPaidUntil }, inv.plan, now) },
+            // Owner 2026-12-07: an early renewal of the same plan refills it and starts a fresh period from today (left days are not carried), so each payment buys one share.
+            data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: s.plan, paidUntil: early && !carried ? null : s.planPaidUntil }, inv.plan, now) },
           });
           applied = true;
         }
@@ -151,8 +178,10 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         if (t) {
           const cur = ai ? { plan: t.gituasPlan ?? "", paidUntil: t.gituasPaidUntil } : { plan: t.mcpPlan ?? "", paidUntil: t.mcpPaidUntil };
           early = !!cur.plan && cur.plan !== "FREE" && !!cur.paidUntil && cur.paidUntil.getTime() > now.getTime();
-          // An early renewal refills and starts a fresh period from today (owner 2026-12-07): left days are not carried.
-          const until = nextPaidUntil(inv.product as InvoiceProduct, early ? { plan: cur.plan, paidUntil: null } : cur, inv.plan, now);
+          // A move to another plan while the paid one still runs keeps the paid days, converted at the price ratio (nextPaidUntil).
+          carried = early && cur.plan !== inv.plan && (await paidFor(tx, { tenantId: inv.tenantId, product: inv.product, plan: cur.plan, storeId: null, exceptId: inv.id }));
+          // An early renewal of the same plan refills and starts a fresh period from today (owner 2026-12-07): left days are not carried.
+          const until = nextPaidUntil(inv.product as InvoiceProduct, early && !carried ? { plan: cur.plan, paidUntil: null } : cur, inv.plan, now);
           await tx.tenant.update({ where: { id: inv.tenantId }, data: ai ? { gituasPlan: inv.plan, gituasPaidUntil: until } : { mcpPlan: inv.plan, mcpPaidUntil: until } });
           applied = true;
         }
@@ -166,7 +195,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
       }
     }
     // An early renewal gives the plan's quotas back (the claim above makes this once per payment; a replayed webhook never gets here).
-    const refilled = applied && early && (inv.product === "SHOP" || inv.product === "AI" || inv.product === "MCP")
+    const refilled = applied && early && !carried && (inv.product === "SHOP" || inv.product === "AI" || inv.product === "MCP")
       ? (await refillQuotas(tx, { product: inv.product, plan: inv.plan, tenantId: inv.tenantId, storeId: inv.storeId, now })).refilled
       : false;
     await tx.auditLog.create({
@@ -176,7 +205,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         action: applyPlan && !applied ? "billing.paid_not_applied" : "billing.paid",
         // Money arrived but its store is gone: someone has to apply or refund it by hand.
         reasoning: `Paid ${inv.amountIqd} IQD for ${inv.product} ${inv.plan}.${applyPlan && !applied ? " The plan could not be applied (its store no longer exists): apply it or refund by hand." : ""}`,
-        metadata: { invoiceId: inv.id, env: inv.env, applied, refilled },
+        metadata: { invoiceId: inv.id, env: inv.env, applied, refilled, carried },
       },
     });
   });
@@ -195,13 +224,29 @@ export async function expireOverdue(now = new Date()): Promise<{ stores: number;
   // A failure (for example the columns are not in the database yet) must not stop the rest of the day's work.
   const aiPlans = await db.tenant.updateMany({ where: { gituasPaidUntil: { lt: now }, NOT: { gituasPlan: null } }, data: { gituasPlan: null } }).catch(() => ({ count: 0 }));
   const mcpPlans = await db.tenant.updateMany({ where: { mcpPaidUntil: { lt: now }, NOT: { mcpPlan: null } }, data: { mcpPlan: null } }).catch(() => ({ count: 0 }));
-  const stale = await db.invoice.findMany({
-    where: { status: "PENDING", createdAt: { lt: new Date(now.getTime() - INVOICE_TTL_MS) } },
-    select: { id: true },
-    take: 20,
-  });
   let invoices = 0;
-  for (const { id } of stale) {
+  const deadline = Date.now() + STALE_SWEEP_MS;
+  // In id order after the last one looked at, so an invoice Wayl could not answer for is not fetched again in the same run.
+  let after = "";
+  while (Date.now() < deadline) {
+    const stale = await db.invoice.findMany({
+      where: { status: "PENDING", createdAt: { lt: new Date(now.getTime() - INVOICE_TTL_MS) }, id: { gt: after } },
+      orderBy: { id: "asc" },
+      select: { id: true },
+      take: STALE_BATCH,
+    });
+    if (!stale.length) break;
+    after = stale[stale.length - 1].id;
+    invoices += await expireStale(stale.map((r) => r.id));
+    if (stale.length < STALE_BATCH) break;
+  }
+  return { stores: stores.count, invoices, aiPlans: aiPlans.count, mcpPlans: mcpPlans.count };
+}
+
+/** Settles the paid ones of these stale invoices and expires (and invalidates at Wayl) the still-unpaid ones. How many expired. */
+async function expireStale(ids: string[]): Promise<number> {
+  let invoices = 0;
+  for (const id of ids) {
     // One invoice that cannot be settled (a plan the database does not know yet) must not stop the day's other work.
     const r = await confirmInvoice(id).catch((e: unknown) => {
       console.error("[billing] invoice check failed:", e instanceof Error ? e.message.slice(0, 160) : "unknown error");
@@ -212,5 +257,41 @@ export async function expireOverdue(now = new Date()): Promise<{ stores: number;
     const expired = await db.invoice.updateMany({ where: { id, status: "PENDING" }, data: { status: "EXPIRED" } });
     invoices += expired.count;
   }
-  return { stores: stores.count, invoices, aiPlans: aiPlans.count, mcpPlans: mcpPlans.count };
+  return invoices;
+}
+
+type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
+
+/** Whether the plan now running was bought (a PAID invoice for it), not given (the launch week, a hand-set plan): only bought days are carried. */
+async function paidFor(tx: Tx, q: { tenantId: string; product: InvoiceProduct; plan: string; storeId: string | null; exceptId: string }): Promise<boolean> {
+  const row = await tx.invoice.findFirst({
+    where: { tenantId: q.tenantId, product: q.product, plan: q.plan, status: "PAID", id: { not: q.exceptId }, ...(q.storeId ? { storeId: q.storeId } : {}) },
+    select: { id: true },
+  });
+  return !!row;
+}
+
+/**
+ * Wayl took money for an invoice we had cancelled (a test code came in, or the link answer failed). The plan is not applied:
+ * the payment is recorded once (paidAt on the cancelled row) with an audit row, so the owner can refund it or apply it by hand.
+ */
+async function paidAfterCancel(inv: { id: string; tenantId: string; product: string; plan: string; amountIqd: number; env: string }): Promise<"missing" | "error"> {
+  const link = await getLink(inv.id);
+  if (!link) return "error";
+  if (link.status !== PAID_STATUS) return "missing";
+  const now = new Date();
+  await db.$transaction(async (tx) => {
+    const claimed = await tx.invoice.updateMany({ where: { id: inv.id, status: "CANCELLED", paidAt: null }, data: { paidAt: now, lastError: "paid after it was cancelled: not applied" } });
+    if (claimed.count !== 1) return;
+    await tx.auditLog.create({
+      data: {
+        tenantId: inv.tenantId,
+        actor: "SYSTEM",
+        action: "billing.paid_not_applied",
+        reasoning: `Paid ${link.total ?? "?"} IQD for ${inv.product} ${inv.plan} on an invoice that was already cancelled. The plan was not applied: apply it or refund by hand.`,
+        metadata: { invoiceId: inv.id, env: inv.env, applied: false, cancelled: true, amountIqd: inv.amountIqd, paidIqd: link.total },
+      },
+    });
+  });
+  return "missing";
 }

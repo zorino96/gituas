@@ -154,7 +154,8 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
   if (!slot.ok) return { ok: false, error: slot.error };
   // On a paid AI plan the video's voice and storage come out of the AI credit (allowance first, then the top-up balance);
   // other workspaces are not charged. A credit that cannot cover it gives the place back and refuses like a used-up allowance.
-  const paid = await chargeRender(input.tenantId, "video").catch(() => ({ ok: true, charged: false }) as const);
+  // A story speaks about twice an ad's words, so it is charged as a story (RENDER_USD.story).
+  const paid = await chargeRender(input.tenantId, story ? "story" : "video").catch(() => ({ ok: true, charged: false }) as const);
   if (!paid.ok) {
     await refundVideo(input.tenantId, input.tier, new Date(), { credit: false }).catch(() => undefined);
     return { ok: false, error: "ai" };
@@ -191,7 +192,7 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
     });
     return { ok: true, id: row.id };
   } catch (e) {
-    await refundVideo(input.tenantId, input.tier).catch(() => undefined);
+    await refundVideo(input.tenantId, input.tier, new Date(), { story }).catch(() => undefined);
     throw e;
   }
 }
@@ -713,7 +714,7 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     // any money was spent should not use up the day's one video.
     if (last && res.count === 1 && isVideoTier(found.tier)) {
       const paid = await voiceWasPaid(found.tenantId, found.id);
-      await refundVideo(found.tenantId, found.tier, found.createdAt, { keepDay: paid });
+      await refundVideo(found.tenantId, found.tier, found.createdAt, { keepDay: paid, story: langAndKindOf(found.spec).kind === "story" });
       // The daily automation's own day (Store.videoAutoLastAt) is given back when its story could not be made before any money was
       // spent: giveBackAutoDay (auto-day.ts) checks the job (an automatic story, no voice paid) and bounds the tries of a day.
       await giveBackAutoDay(found, { voicePaid: paid });

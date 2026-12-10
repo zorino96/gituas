@@ -48,11 +48,14 @@ async function run(tenantId: string, raw: unknown, surfaceColumn?: string | null
   // A row the autopilot created for the later Pages of a story says so itself; nothing a request sends can.
   const r = await publishForWorkspace({ id: tenant.id, kind: tenant.kind, role: "OWNER" }, input, undefined, { continuation: isStaggered(raw) });
   if (!Array.isArray(r)) return { status: "FAILED", lastError: r.error };
-  const failed = r.filter((o) => !o.ok).map((o) => `${o.target}: ${o.error ?? "failed"}`);
+  // An Instagram video still processing is parked and published by finishPendingInstagram: not a failure, kept as a note.
+  const failed = r.filter((o) => !o.ok && !o.pending).map((o) => `${o.target}: ${o.error ?? "failed"}`);
+  const notes = r.filter((o) => !o.ok && o.pending).map((o) => `${o.target}: ${o.error ?? "processing"}`);
+  const lines = [...failed, ...notes];
   return {
-    status: r.some((o) => o.ok) ? "DONE" : "FAILED",
+    status: r.some((o) => o.ok || o.pending) ? "DONE" : "FAILED",
     result: r as unknown as Prisma.InputJsonValue,
-    lastError: failed.length ? failed.join(" | ").slice(0, 1000) : null,
+    lastError: lines.length ? lines.join(" | ").slice(0, 1000) : null,
   };
 }
 

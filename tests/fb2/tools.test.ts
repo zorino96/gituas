@@ -45,6 +45,7 @@ import { moreFbTools } from "@/lib/mcp/tools/more-fb";
 import { TOOL_GROUPS, groupOf } from "@/lib/tools/groups";
 
 const ctx = (o: Partial<ToolCtx> = {}): ToolCtx => ({ tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en", threadId: "thread1", attachments: [], review: false, deadline: Date.now() + 30_000, ...o });
+process.env.AUTH_SECRET = "test-secret-for-confirm-tokens";
 const mcp = () => ctx({ threadId: "mcp" });
 const w = (name: string) => MORE_FB_WRITE_TOOLS.find((t) => t.name === name) as WriteTool;
 const r = (name: string) => MORE_FB_READ_TOOLS.find((t) => t.name === name)!;
@@ -98,7 +99,7 @@ describe("registration", () => {
       expect(t.scope).toBe("read");
       expect(t.annotations.readOnlyHint).toBe(true);
     }
-    expect(moreFbTools.find((t) => t.name === "delete_facebook_post")!.description).toMatch(/confirm true/);
+    expect(moreFbTools.find((t) => t.name === "delete_facebook_post")!.description).toMatch(/confirm_token/);
   });
 
   it("marks the irreversible ones with a card risk and the geo post as a post", () => {
@@ -132,10 +133,18 @@ describe("edit and delete a post", () => {
     expect(res.text).toMatch(/Gituas itself published/);
   });
 
-  it("over /mcp the delete and the edit wait for confirm true; the chat's card needs no flag", async () => {
-    await expect(w("delete_facebook_post").card(mcp(), { post: "100_5" })).rejects.toThrow(/confirm true/);
-    await expect(w("edit_facebook_post").card(mcp(), { post: "100_5", text: "x" })).rejects.toThrow(/confirm true/);
-    await expect(w("delete_facebook_post").card(mcp(), { post: "100_5", confirm: true })).resolves.toMatchObject({ title: expect.any(String) });
+  it("over /mcp the delete and the edit wait for the confirm_token of the first call; the chat's card needs none", async () => {
+    const tokenOf = (e: unknown): string => /confirm_token "([^"]+)"/.exec((e as Error).message)?.[1] ?? "";
+    const first = await w("delete_facebook_post").card(mcp(), { post: "100_5" }).catch((e) => e);
+    expect(first.message).toMatch(/confirm_token/);
+    await expect(w("edit_facebook_post").card(mcp(), { post: "100_5", text: "x" })).rejects.toThrow(/confirm_token/);
+    // confirm true (the old way) and a made-up token do nothing
+    await expect(w("delete_facebook_post").card(mcp(), { post: "100_5", confirm: true })).rejects.toThrow(/confirm_token/);
+    await expect(w("delete_facebook_post").card(mcp(), { post: "100_5", confirm_token: "9999999999.abc" })).rejects.toThrow(/not valid/);
+    // a token for one post does not work for another post or another tool
+    await expect(w("delete_facebook_post").card(mcp(), { post: "100_5", confirm_token: tokenOf(first) })).resolves.toMatchObject({ title: expect.any(String) });
+    await expect(w("delete_facebook_post").card(mcp(), { post: "9_9", confirm_token: tokenOf(first) })).rejects.toThrow();
+    await expect(w("edit_facebook_post").card(mcp(), { post: "100_5", text: "x", confirm_token: tokenOf(first) })).rejects.toThrow(/confirm_token/);
     await expect(w("delete_facebook_post").card(ctx(), { post: "100_5" })).resolves.toMatchObject({ lines: expect.any(Array) });
     core.deletePagePost.mockResolvedValue({ ok: true, data: true });
     expect((await w("delete_facebook_post").execute(ctx(), { post: "100_5" })).ok).toBe(true);
@@ -156,7 +165,7 @@ describe("block, like and edit a comment, geo post", () => {
     core.commentAuthor.mockResolvedValue({ ok: true, data: { id: "999", name: "Spammer" } });
     await expect(w("block_page_user").card(ctx(), {})).rejects.toThrow(/exactly one/);
     await expect(w("block_page_user").card(ctx(), { comment: "1_2", conversation: "c" })).rejects.toThrow(/exactly one/);
-    await expect(w("block_page_user").card(mcp(), { comment: "1_2" })).rejects.toThrow(/confirm true/);
+    await expect(w("block_page_user").card(mcp(), { comment: "1_2" })).rejects.toThrow(/confirm_token/);
     const card = await w("block_page_user").card(ctx(), { comment: "1_2" });
     expect(card.lines[0].value).toBe("Spammer");
     core.setPageBlock.mockResolvedValue({ ok: true, data: true });

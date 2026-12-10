@@ -28,6 +28,7 @@ import {
   setShopLocation,
   setWhatsappIceBreakers,
 } from "@/lib/chat/tools/writes-more";
+import { confirmTokenArg } from "@/lib/chat/tools/confirm-token";
 import type { WriteTool } from "@/lib/chat/types";
 import type { Spec } from "@/lib/mcp/tools/writes";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
@@ -144,9 +145,8 @@ export const MORE_WRITE_SPECS: Spec[] = [
     chat: deleteWhatsappTemplate,
     shape: {
       template_id: z.string().trim().min(1).max(100).describe("The template's id from list_whatsapp_templates."),
-      confirm: z.boolean().optional().describe("Leave out the first time: the tool then says what would be deleted and does nothing. After the user said yes, call again with confirm true."),
+      confirm_token: confirmTokenArg,
     },
-    suffix: " Two steps: the first call (without confirm) only says what would be deleted. Ask the user to confirm, then call again with confirm true.",
   }),
   spec({
     name: "set_ice_breakers",

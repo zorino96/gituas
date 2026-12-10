@@ -15,7 +15,7 @@ export const maxDuration = 60;
  * anything else is a 404, so the route cannot be used to read other blobs.
  * Range requests are forwarded, because video fetchers use them.
  */
-export async function GET(req: Request, ctx: { params: Promise<{ key: string[] }> }): Promise<Response> {
+async function serve(req: Request, ctx: { params: Promise<{ key: string[] }> }, method: "GET" | "HEAD"): Promise<Response> {
   const { key } = await ctx.params;
   const pathname = key.map(decodeURIComponent).join("/");
   if (!pathname.startsWith("merchant/") || /\.\.|%|\\|\/\//.test(pathname)) {
@@ -30,8 +30,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ key: string[] }
   }
 
   const range = req.headers.get("range");
-  const upstream = await fetch(url, { headers: range ? { range } : {} });
-  if (!upstream.ok && upstream.status !== 206) return new Response("Not found", { status: 404 });
+  // A stalled storage read must not hold the request (the route has 60 s in all, the signal also covers the streamed body); a HEAD asks storage for headers only, so no body is left open.
+  let upstream: Response;
+  try {
+    upstream = await fetch(url, { method, headers: range ? { range } : {}, signal: AbortSignal.timeout(55_000) });
+  } catch {
+    return new Response("Bad gateway", { status: 502 });
+  }
+  if (!upstream.ok && upstream.status !== 206) {
+    await upstream.body?.cancel().catch(() => undefined);
+    return new Response("Not found", { status: 404 });
+  }
 
   const headers = new Headers();
   for (const h of ["content-type", "content-length", "content-range", "accept-ranges", "etag", "last-modified"]) {
@@ -42,10 +51,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ key: string[] }
   headers.set("cache-control", "public, max-age=3600");
   headers.set("x-content-type-options", "nosniff");
   if (new URL(req.url).searchParams.get("download") === "1") headers.set("content-disposition", `attachment; filename="${pathname.split("/").pop()}"`);
+  if (method === "HEAD") {
+    await upstream.body?.cancel().catch(() => undefined);
+    return new Response(null, { status: upstream.status, headers });
+  }
   return new Response(upstream.body, { status: upstream.status, headers });
 }
 
-export async function HEAD(req: Request, ctx: { params: Promise<{ key: string[] }> }): Promise<Response> {
-  const res = await GET(req, ctx);
-  return new Response(null, { status: res.status, headers: res.headers });
+export function GET(req: Request, ctx: { params: Promise<{ key: string[] }> }): Promise<Response> {
+  return serve(req, ctx, "GET");
+}
+
+export function HEAD(req: Request, ctx: { params: Promise<{ key: string[] }> }): Promise<Response> {
+  return serve(req, ctx, "HEAD");
 }

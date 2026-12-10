@@ -2,7 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { JobPayload, OutboxKind } from "./jobs";
 import { accountFor, hideComment, likeComment, privateReply, replyToComment, sendDm, type SendResult, type ShopPlatform, type StoreAccount } from "./meta-client";
-import { backoffMs, MAX_ATTEMPTS, retryable } from "./meta-errors";
+import { backoffMs, isUnknownDelivery, MAX_ATTEMPTS, retryable } from "./meta-errors";
 
 const HOUR = 3_600_000;
 const CLAIM_MS = 5 * 60_000;
@@ -20,7 +20,8 @@ async function send(acc: StoreAccount, kind: OutboxKind, p: JobPayload, onPhotoS
     case "PRIVATE_REPLY": {
       const r = await privateReply(acc, p.commentId!, p.message!);
       // A rejected Facebook template is resent as plain text; "duplicate"/"window" are final.
-      if (!r.ok && r.failure === "other" && p.fallbackText && !("text" in p.message!)) return privateReply(acc, p.commentId!, { text: p.fallbackText });
+      // (Not after a timeout: the template may have been delivered, and the text would be a second message.)
+      if (!r.ok && r.failure === "other" && !isUnknownDelivery(r.failure, r.error) && p.fallbackText && !("text" in p.message!)) return privateReply(acc, p.commentId!, { text: p.fallbackText });
       return r;
     }
     case "DM_ANSWER":
@@ -126,6 +127,12 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
     if (job.kind === "PRIVATE_REPLY" || job.kind === "DM_ANSWER") {
       await db.conversationMessage.update({ where: { id: job.messageId }, data: { outcome: "FLAGGED", outcomeReason: "needs_you" } }).catch(() => undefined);
     }
+    return;
+  }
+  // Timed out, aborted or dropped after sending: Meta may already have delivered it, and a resend would reach the buyer twice.
+  // Final, never retried; the reason is kept in the log.
+  if (isUnknownDelivery(r.failure, r.error)) {
+    await db.outboxJob.update({ where: { id: job.id }, data: { status: "SKIPPED", attempts: { increment: 1 }, lastError: `unknown_delivery: ${r.error.replace(/^unknown_delivery:\s*/, "")}`.slice(0, 300) } });
     return;
   }
   if (!retryable(r.failure)) {

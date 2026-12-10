@@ -111,7 +111,7 @@ const specs: Spec[] = [
     title: "Delete an Instagram comment",
     annotations: SEND,
     kind: "change",
-    suffix: " Two steps: the first call (without confirm) only says what would be deleted. Ask the user to confirm, then call again with confirm true.",
+    suffix: " Two steps: the first call (without confirm_token) deletes nothing and returns a confirm_token. Show the user what would be deleted; only after a clear yes call again with the same arguments plus that confirm_token.",
   }),
   plainSpec({
     chat: replyToInstagramMention,

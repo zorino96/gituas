@@ -15,6 +15,8 @@ export const CODE_TTL_MS = 60_000;
 export const ACCESS_TTL_S = 3600;
 export const REFRESH_TTL_MS = 30 * 24 * 3_600_000;
 export const REGISTER_PER_DAY = 20;
+/** All callers together: caps registrations and Usage rows even if addresses are rotated. */
+export const REGISTER_GLOBAL_PER_DAY = 500;
 const MAX_REDIRECTS = 10;
 
 export type OAuthCode =
@@ -66,6 +68,8 @@ export async function registerClient(input: { client_name?: unknown; redirect_ur
   const name = rawName.replace(/[\x00-\x1f\x7f<>]/g, "").trim().slice(0, 80) || "AI app";
   const granted = await takeDaily(`mcpreg:${sha256hex(callerKey).slice(0, 24)}`, "mcp_register_day", 1, REGISTER_PER_DAY);
   if (granted < 1) throw new OAuthError("rate_limited", "Too many registrations. Try again tomorrow.", 429);
+  const globalGranted = await takeDaily("mcpreg:all", "mcp_register_all_day", 1, REGISTER_GLOBAL_PER_DAY);
+  if (globalGranted < 1) throw new OAuthError("rate_limited", "Too many registrations. Try again tomorrow.", 429);
   const clientId = randomToken("gc_");
   const row = await db.mcpClient.create({ data: { clientId, name, redirectUris: [...new Set(uris as string[])] } });
   return {

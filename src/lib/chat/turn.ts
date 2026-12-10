@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 
-import { chatStep } from "@/lib/ai/chat";
+import { AllowanceExhausted, chatStep, stepCostMicro } from "@/lib/ai/chat";
 import { aiForTenant } from "@/lib/ai/for-store";
 import { claimSlot, refundSlot, slotsUsed, takeDaily } from "@/lib/ai/slots";
 import { plainName } from "@/lib/assistant/ask";
@@ -17,6 +17,7 @@ import { titleFrom } from "./guard";
 import { quickTitle, runQuick, runTurn, type TurnDeps } from "./loop";
 import { allowedModelOf, chatModelFor } from "./model-choice";
 import { quickPlanOf } from "./quick";
+import { bookNoShop, noShopRoom, TITLE_MICRO } from "./no-shop-budget";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { toolsFor } from "./registry";
 import { snapshotFor } from "./snapshot";
@@ -150,8 +151,11 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
     const noShop = plan.unmetered;
     const caps = plan.caps;
     meteredShop = actor.kind === "shop" && !plan.unmetered;
+    // A workspace with no shop (not a desk) has no allowance: its AI is booked against a small fixed monthly budget (no-shop-budget.ts).
+    const noShopBudget = noShop && actor.kind === "shop";
     // A desk whose trial and plan have ended may only read: typed turns are refused (the shortcuts still work).
     if (!quick && plan.frozen) return fail("frozen");
+    if (!quick && noShopBudget && !(await noShopRoom(actor.tenantId))) return fail("limit_month");
     if (!quick) {
       slot = await claimSlot(actor.tenantId, CHAT_SLOTS, caps);
       if (!slot.ok) return fail(slot.error === "daily" ? "limit_day" : "limit_month");
@@ -193,18 +197,34 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
       const [autonomy, ownerFacts, ai] = await Promise.all([getAutonomy(actor.tenantId), ownerFactsOf(actor), aiForTenant(actor.tenantId)]);
       // An OpenRouter model only for a metered shop; every other turn takes the default chain.
       const model = noShop || actor.kind !== "shop" ? undefined : await chatModelFor({ tenantId: actor.tenantId, userId: actor.userId, threadModel: thread.model, customerText: thread.taintedSeq > 0 });
+      // Without a meter, each model call of a no-shop turn is checked against and booked to the no-shop budget (a used-up budget stops
+      // the turn like a used-up allowance).
+      const step: TurnDeps["step"] = noShopBudget
+        ? async (o) => {
+            if (!(await noShopRoom(actor.tenantId))) throw new AllowanceExhausted();
+            const r = await deps.step(o);
+            await bookNoShop(actor.tenantId, stepCostMicro(r));
+            return r;
+          }
+        : deps.step;
       const outcome = await runTurn(
         { actor, thread, text, attachments, review: body.review !== false, autonomy, ownerFacts, emit },
-        { step: deps.step, tools: deps.tools, snapshot: deps.snapshot, meter: noShop ? undefined : ai.meter, model, now: deps.now },
+        { step, tools: deps.tools, snapshot: deps.snapshot, meter: noShop ? undefined : ai.meter, model, now: deps.now },
       );
       if (!outcome.answered) await giveBackSlot();
       // The danger filter refused the words: nothing went to a model or was paid for, so the turn is not counted.
       else if (outcome.screened) await giveBackSlot(true);
       if (outcome.answered && !outcome.error) pushKind = (outcome.pending ?? 0) > 0 ? "approval" : "done";
-      if (outcome.error) fail(outcome.error, outcome.error === "unavailable");
+      // A no-shop workspace has no allowance to speak of: its used-up budget reads as the month's turns being used.
+      if (outcome.error) fail(noShopBudget && outcome.error === "allowance" ? "limit_month" : outcome.error, outcome.error === "unavailable");
       if (isNew && outcome.answered && !outcome.error) {
         const id = thread.id;
         afterDone = async () => {
+          // A no-shop title is booked to its budget; with none left the thread keeps the first words as its title.
+          if (noShopBudget) {
+            if (!(await noShopRoom(actor.tenantId))) return;
+            await bookNoShop(actor.tenantId, TITLE_MICRO);
+          }
           const title = await titleFor(text, actor.lang, noShop ? undefined : ai.meter);
           if (title) await setTitle(id, title);
         };

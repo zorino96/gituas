@@ -141,16 +141,26 @@ export async function cancelScheduledAction(id: string): Promise<{ ok: true } | 
   return { ok: true };
 }
 
-/** This workspace's pending, running and failed scheduled posts, latest time first. */
+/** Remove a failed post from the list (kept as CANCELLED). Only this workspace's own posts. */
+export async function dismissScheduledAction(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  if (!ws) return { ok: false, error: t.actions.common.signIn };
+  if (!can(ws.role, "publish")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  const r = await db.scheduledPost.updateMany({ where: { id, tenantId: ws.id, status: "FAILED" }, data: { status: "CANCELLED" } });
+  if (r.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
+  return { ok: true };
+}
+
+/** This workspace's upcoming (pending, running) scheduled posts soonest first, then the latest failed ones. */
 export async function listScheduled(): Promise<ScheduledRow[]> {
   const ws = await currentWorkspace();
   if (!ws || !can(ws.role, "publish")) return [];
-  const rows = await db.scheduledPost.findMany({
-    where: { tenantId: ws.id, status: { in: ["PENDING", "RUNNING", "FAILED"] } },
-    orderBy: { runAt: "desc" },
-    take: 20,
-    select: { id: true, runAt: true, input: true, status: true, lastError: true },
-  });
+  const select = { id: true, runAt: true, input: true, status: true, lastError: true } as const;
+  const [upcoming, failed] = await Promise.all([
+    db.scheduledPost.findMany({ where: { tenantId: ws.id, status: { in: ["PENDING", "RUNNING"] } }, orderBy: { runAt: "asc" }, take: 100, select }),
+    db.scheduledPost.findMany({ where: { tenantId: ws.id, status: "FAILED" }, orderBy: { runAt: "desc" }, take: 20, select }),
+  ]);
+  const rows = [...upcoming, ...failed];
   return rows.map((r) => {
     const input = r.input as unknown as Partial<PublishInput> | null;
     return {

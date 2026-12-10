@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
     serverActions: { bodySizeLimit: "10mb" },
   },
@@ -17,6 +18,18 @@ const nextConfig: NextConfig = {
   // belongs to the one root layout). Files and API routes are not touched.
   async headers() {
     return [
+      // Every route: no framing (nothing in the app is embedded in an iframe), HTTPS only, no MIME sniffing.
+      // The CSP carries frame-ancestors only: a script/style CSP would break the app.
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
       { source: "/en/:path*", headers: [{ key: "Content-Language", value: "en" }] },
       { source: "/ku/:path*", headers: [{ key: "Content-Language", value: "ckb" }] },
       { source: "/ar/:path*", headers: [{ key: "Content-Language", value: "ar" }] },

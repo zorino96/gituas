@@ -12,7 +12,7 @@ import { chooseTier } from "@/lib/ai/meter";
 import { loadProfiles } from "@/lib/shop/profile";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { providersFor } from "@/lib/voice/tts";
-import { kindForGoal, storyConceptOf, storyFictionAsked, videoLangOf, voiceFor, type VideoKind, type VideoLang } from "./lang";
+import { kindForGoal, langAndKindOf, storyConceptOf, storyFictionAsked, videoLangOf, voiceFor, type VideoKind, type VideoLang } from "./lang";
 import { parseVideoAutoPlan, type VideoAutoPlan } from "./plan";
 import { connectedVideoTargets } from "./targets";
 import { defaultTierFor, isVideoTier, PAID_FAILS_PER_DAY, paidFailuresToday, refundVideo, videosUsed, type VideoTier } from "./limits";
@@ -257,7 +257,7 @@ export async function tickAdVideos(opts: { deadline: number }): Promise<Record<s
       const c = await db.adVideo.updateMany({ where: { id: d.id, status: d.status, tries: { gte: AD_MAX_TRIES } }, data: { status: "FAILED", error: "the video could not be made", claimedAt: null } });
       if (c.count === 1 && isVideoTier(d.tier)) {
         const voicePaid = await voiceWasPaid(d.tenantId, d.id);
-        await refundVideo(d.tenantId, d.tier, d.createdAt, { keepDay: voicePaid });
+        await refundVideo(d.tenantId, d.tier, d.createdAt, { keepDay: voicePaid, story: langAndKindOf(d.spec).kind === "story" });
         // An automatic story that failed before any voice was paid does not use up the store's day (bounded, see auto-day.ts).
         await giveBackAutoDay(d, { voicePaid });
       }

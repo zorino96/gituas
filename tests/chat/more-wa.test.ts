@@ -25,7 +25,10 @@ const h = vi.hoisted(() => ({
   messageStates: vi.fn(),
   speak: vi.fn(),
   auditCreate: vi.fn(),
+  chargeAllowance: vi.fn(),
+  refundAllowance: vi.fn(),
 }));
+vi.mock("@/lib/ai/render-spend", () => ({ chargeAllowance: h.chargeAllowance, refundAllowance: h.refundAllowance }));
 
 vi.mock("@/lib/chat/tools/writes-wa", () => ({ findWhatsAppChat: h.findWhatsAppChat }));
 vi.mock("@/lib/chat/tools/reads-wa-live", () => ({ readWaChat: h.readWaChat }));
@@ -69,6 +72,7 @@ beforeEach(() => {
   h.readWaChat.mockResolvedValue({ connected: true, found: true, chat: { ...CHAT, lastInboundAt: new Date().toISOString() }, orderOpen: false });
   h.sendWaFreeform.mockResolvedValue({ ok: true, id: "wamid.X" });
   h.waStoreOf.mockResolvedValue(STORE);
+  h.chargeAllowance.mockResolvedValue({ ok: true, charged: true });
   h.auditCreate.mockResolvedValue({});
 });
 
@@ -248,6 +252,29 @@ describe("send_voice_note", () => {
     expect(h.uploadWaMedia).not.toHaveBeenCalled();
     expect(h.sendWaFreeform).not.toHaveBeenCalled();
   });
+  it("charges the voice per character to the AI allowance BEFORE it is made", async () => {
+    const { speechUsd } = await import("@/lib/billing/economics");
+    h.speak.mockResolvedValue({ audio: Buffer.from([1]), mime: "audio/mpeg", provider: "pawan" });
+    h.uploadWaMedia.mockResolvedValue({ ok: true, id: "MEDIA9" });
+    await send_voice_note.execute(ctx(), args);
+    expect(h.chargeAllowance).toHaveBeenCalledWith("T1", speechUsd(Array.from(args.text).length));
+    expect(h.chargeAllowance.mock.invocationCallOrder[0]).toBeLessThan(h.speak.mock.invocationCallOrder[0]);
+    expect(h.refundAllowance).not.toHaveBeenCalled();
+  });
+  it("an allowance (and balance) that cannot cover the voice refuses it: no voice is made", async () => {
+    h.chargeAllowance.mockResolvedValue({ ok: false });
+    const r = await send_voice_note.execute(ctx(), args);
+    expect(r.ok).toBe(false);
+    expect(r.text).toMatch(/allowance is used up/);
+    expect(h.speak).not.toHaveBeenCalled();
+    expect(h.sendWaFreeform).not.toHaveBeenCalled();
+  });
+  it("gives the charge back when no voice came out", async () => {
+    const { SpeechUnavailable } = await import("@/lib/voice/tts");
+    h.speak.mockRejectedValue(new SpeechUnavailable(["x"]));
+    await send_voice_note.execute(ctx(), args);
+    expect(h.refundAllowance).toHaveBeenCalledWith("T1", h.chargeAllowance.mock.calls[0][1]);
+  });
   it("no voice available or a refused upload is a plain failure", async () => {
     const { SpeechUnavailable } = await import("@/lib/voice/tts");
     h.speak.mockRejectedValue(new SpeechUnavailable(["x"]));
@@ -268,9 +295,15 @@ describe("block_whatsapp_user", () => {
     expect(block_whatsapp_user.riskFor?.({ action: "block" })).toBe("destructive");
     expect(block_whatsapp_user.riskFor?.({})).toBe("destructive");
   });
-  it("/mcp: the first call only says what would happen; confirm true goes on", async () => {
-    await expect(block_whatsapp_user.card(ctx({ threadId: "mcp" }), { conversation: "wa_abcdefgh" })).rejects.toThrow(/confirm true/);
-    await expect(block_whatsapp_user.card(ctx({ threadId: "mcp" }), { conversation: "wa_abcdefgh", confirm: true })).resolves.toBeTruthy();
+  it("/mcp: the first call only says what would happen and returns a confirm_token; only that token goes on", async () => {
+    process.env.AUTH_SECRET = "test-secret";
+    const first = await block_whatsapp_user.card(ctx({ threadId: "mcp" }), { conversation: "wa_abcdefgh" }).catch((e: Error) => e);
+    expect(first).toBeInstanceOf(Error);
+    const token = /confirm_token "([^"]+)"/.exec((first as Error).message)?.[1] ?? "";
+    expect(token).not.toBe("");
+    // a made-up flag or token is not a confirmation
+    await expect(block_whatsapp_user.card(ctx({ threadId: "mcp" }), { conversation: "wa_abcdefgh", confirm: true } as never)).rejects.toThrow(/confirm_token/);
+    await expect(block_whatsapp_user.card(ctx({ threadId: "mcp" }), { conversation: "wa_abcdefgh", confirm_token: token })).resolves.toBeTruthy();
   });
   it("WhatsApp allows a block only within 24 hours of the customer's message", async () => {
     h.readWaChat.mockResolvedValue({ connected: true, found: true, chat: { ...CHAT, lastInboundAt: "2026-12-01T08:00:00Z" }, orderOpen: false });

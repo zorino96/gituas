@@ -14,6 +14,8 @@ export const mcpAr: typeof mcpCkb = {
     pickWorkspace: "اختر مساحة العمل التي سيستخدمها التطبيق",
     scopesTitle: "ما الذي يستطيع فعله",
     afterAllow: (host: string) => `بعد السماح، ستعود إلى ${host}.`,
+    redirectLabel: "بعد السماح، سيعيدك هذا التطبيق إلى هذا العنوان",
+    unverifiedApp: (name: string, host: string) => `تطبيق غير موثّق: يسمّي نفسه ${name}، لكنه يعيدك إلى ${host} الذي لا يتبع ${name}. اسمح له فقط إذا كنت قد أعددت هذا التطبيق بنفسك.`,
     allow: "سماح",
     deny: "رفض",
     needSignIn: "سجّل الدخول أولاً، ثم ستعود إلى هنا.",
@@ -188,7 +190,7 @@ export const mcpAr: typeof mcpCkb = {
     waNotAnswering: "لم يرد واتساب. حاول بعد قليل.",
     templateNotFound: "لا يوجد قالب بهذا المعرّف على رقم واتساب هذا. استخدم معرّفاً من list_whatsapp_templates.",
     deleteConfirm: (name: string, language: string, status: string) =>
-      `لم يُحذف بعد. سيحذف هذا القالب "${name}" (${language}، ${status}) نهائياً، ولا يمكن إعادة استخدام اسم قالب معتمد قبل 30 يوماً. اطلب من المستخدم التأكيد، ثم استدعِ delete_whatsapp_template مرة أخرى بنفس template_id مع confirm true.`,
+      `سيحذف هذا القالب "${name}" (${language}، ${status}) نهائياً، ولا يمكن إعادة استخدام اسم قالب معتمد قبل 30 يوماً.`,
     templateCreated: (status: string) => `أُرسل القالب إلى ميتا للمراجعة (الحالة ${status}). توافق ميتا عليه أو ترفضه لاحقاً: تعرض list_whatsapp_templates الحالة والسبب. لم يُرسل إلى أحد.`,
     templateEdited: "تم تغيير القالب وإرساله إلى ميتا للمراجعة من جديد.",
     templateDeleted: (name: string) => `تم حذف القالب "${name}".`,

@@ -4,9 +4,22 @@ import { z } from "zod";
 
 import { db } from "@/lib/db";
 
-/** What the browser's PushSubscription.toJSON() gives. The endpoint must be https (push services are). */
+/** The browsers' own push services. The server later POSTs to the saved endpoint, so any other host would be an open request relay. */
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)notify\.windows\.com$/, /(^|\.)push\.apple\.com$/];
+
+export function isPushServiceUrl(endpoint: string): boolean {
+  try {
+    const u = new URL(endpoint);
+    if (u.protocol !== "https:" || u.username || u.password || (u.port && u.port !== "443")) return false;
+    return PUSH_HOSTS.some((re) => re.test(u.hostname.toLowerCase()));
+  } catch {
+    return false;
+  }
+}
+
+/** What the browser's PushSubscription.toJSON() gives. The endpoint must be https on a known push service. */
 export const SubscribeBody = z.object({
-  endpoint: z.string().url().max(1000).startsWith("https://"),
+  endpoint: z.string().url().max(1000).startsWith("https://").refine(isPushServiceUrl, "Unknown push service"),
   keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(10).max(100) }),
 });
 export const UnsubscribeBody = z.object({ endpoint: z.string().url().max(1000) });

@@ -24,7 +24,8 @@ const BASE = `https://graph.facebook.com/${WA_GRAPH}`;
  * Webhook handshake string. Not a secret: it only lets Meta confirm the URL;
  * every event is still checked against the app secret's signature.
  */
-export const WA_VERIFY_TOKEN = "gituas-whatsapp-webhook";
+// Set WHATSAPP_VERIFY_TOKEN here and in the Meta app's webhook settings; the old constant stays as the fallback until then.
+export const WA_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "gituas-whatsapp-webhook";
 
 type Body = Record<string, unknown> & { error?: { code?: number; message?: string } };
 export type GraphResult = { ok: true; body: Body } | { ok: false; failure: MetaFailure; error: string };

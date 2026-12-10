@@ -73,4 +73,19 @@ describe("scrubYouTubeLinks", () => {
     expect(await scrubYouTubeLinks(now)).toBe(0);
     expect(m.auditLog.update).not.toHaveBeenCalled();
   });
+
+  it("reads each list in bounded pages by cursor instead of all rows at once", async () => {
+    const page = (from: number, n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `l${from + i}`, tenantId: "t1", createdAt: daysAgo(40), metadata: { target: "YT", url: "u" } }));
+    m.auditLog.findMany.mockResolvedValueOnce(page(0, 200)).mockResolvedValueOnce(page(200, 3));
+    expect(await scrubYouTubeLinks(now)).toBe(203);
+    expect(m.auditLog.findMany).toHaveBeenCalledTimes(2);
+    const [first, second] = m.auditLog.findMany.mock.calls.map((c) => c[0]);
+    expect(first.take).toBe(200);
+    expect(first.cursor).toBeUndefined();
+    expect(second.cursor).toEqual({ id: "l199" });
+    expect(second.skip).toBe(1);
+    expect(m.newsDraft.findMany.mock.calls[0][0].take).toBe(200);
+    expect(m.scheduledPost.findMany.mock.calls[0][0].take).toBe(200);
+  });
 });

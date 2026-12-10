@@ -5,7 +5,7 @@
 //                             accounts, alt text, the "made with AI" label, a location, a trial Reel, the Reel's audio name, and a first comment
 //   comment_on_instagram_post the account's own comment on one of its posts (hashtags, price: keeps the caption clean; there is no pin API)
 //   set_instagram_comments    comments on or off for one post
-//   delete_instagram_comment  removes a comment for good (a card in the chat, a second call with confirm over /mcp)
+//   delete_instagram_comment  removes a comment for good (a card in the chat, a second call with a confirm_token over /mcp)
 //   reply_to_instagram_mention a public comment on a post or comment that @mentioned the account
 //   list_instagram_mentions   the posts the account was tagged in
 //   get_instagram_story_insights  the live Stories with their numbers
@@ -18,6 +18,7 @@
 import { z } from "zod";
 import type { Lang } from "@/lib/i18n/lang";
 import { scopedAccount, withAccounts } from "@/lib/oauth/account-scope";
+import { confirmTokenArg, requireConfirm } from "./confirm-token";
 import { defineRead, defineWrite, ToolRefusal, type Card, type ReadResult, type ToolCtx, type WriteResult } from "../types";
 
 /** Kept local: writes-common pulls in the session code, and the tool list must stay light. */
@@ -347,7 +348,7 @@ export const setInstagramComments = defineWrite({
 const deleteSchema = z
   .object({
     comment: z.string().trim().min(1).max(120).describe("The comment's id exactly as list_comments gives it (an item with platform IG)."),
-    confirm: z.boolean().optional().describe("Over /mcp: leave out the first time (nothing is deleted, the tool says what would be). After the user said yes, call again with confirm true."),
+    confirm_token: confirmTokenArg,
     instagram_account: instagramAccount,
   })
   .strict();
@@ -355,7 +356,7 @@ const deleteSchema = z
 export const deleteInstagramComment = defineWrite({
   name: "delete_instagram_comment",
   description:
-    "Deletes one comment on the account's Instagram posts for good (hide_comment is the gentle option and can be undone). comment: the comment's id from list_comments. Two steps over /mcp: the first call (without confirm) only says what would be deleted; ask the user, then call again with confirm true.",
+    "Deletes one comment on the account's Instagram posts for good (hide_comment is the gentle option and can be undone). comment: the comment's id from list_comments. Two steps over /mcp: the first call (without confirm_token) deletes nothing and returns a confirm_token; show the user what would be deleted, and only after a clear yes call again with the same arguments plus that confirm_token.",
   schema: deleteSchema,
   kinds: ["shop"],
   permission: "engage",
@@ -365,10 +366,8 @@ export const deleteInstagramComment = defineWrite({
     return asInstagram(ctx, args, async () => {
       const { findComment } = await import("./writes-new");
       const { comment } = await findComment(ctx, "IG", args.comment);
-      // /mcp has no card: nothing is deleted until the user said yes and the call is repeated with confirm true. The chat's card is that step.
-      if (ctx.threadId === "mcp" && args.confirm !== true) {
-        refuse(`Nothing was deleted. This would delete for good the Instagram comment by ${clip(comment.author, 40)}: "${clip(comment.text, 200)}". Ask the user to confirm, then call again with confirm true.`);
-      }
+      // /mcp has no card: nothing is deleted until the call is repeated with the confirm_token the first call returned. The chat's card is that step.
+      requireConfirm(ctx, "delete_instagram_comment", args, `this would delete for good the Instagram comment by ${clip(comment.author, 40)}: "${clip(comment.text, 200)}".`);
       return card(T.deleteTitle[ctx.lang], [[T.platform[ctx.lang], "Instagram"], [T.comment[ctx.lang], clip(`${comment.author}: ${comment.text}`, 220)], [T.note[ctx.lang], T.deleteNote[ctx.lang]]]);
     });
   },

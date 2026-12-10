@@ -14,6 +14,8 @@ export const mcpEn: typeof mcpCkb = {
     pickWorkspace: "Choose the workspace the app will use",
     scopesTitle: "It will be able to",
     afterAllow: (host: string) => `After you allow it, you return to ${host}.`,
+    redirectLabel: "After you allow it, this app sends you to this address",
+    unverifiedApp: (name: string, host: string) => `Unverified app: it calls itself ${name}, but it returns you to ${host}, which does not belong to ${name}. Only allow it if you set this app up yourself.`,
     allow: "Allow",
     deny: "Deny",
     needSignIn: "Sign in first, then you will come back here.",
@@ -188,7 +190,7 @@ export const mcpEn: typeof mcpCkb = {
     waNotAnswering: "WhatsApp did not answer. Try again in a moment.",
     templateNotFound: "There is no template with that id on this WhatsApp number. Use an id from list_whatsapp_templates.",
     deleteConfirm: (name: string, language: string, status: string) =>
-      `Not deleted yet. This would delete the template "${name}" (${language}, ${status}) for good; an approved name cannot be used again for 30 days. Ask the user to confirm, then call delete_whatsapp_template again with the same template_id and confirm true.`,
+      `this would delete the template "${name}" (${language}, ${status}) for good; an approved name cannot be used again for 30 days.`,
     templateCreated: (status: string) => `The template was sent to Meta for review (status ${status}). Meta approves or rejects it later: list_whatsapp_templates shows the status and the reason. It was not sent to anyone.`,
     templateEdited: "The template was changed and sent to Meta for review again.",
     templateDeleted: (name: string) => `The template "${name}" was deleted.`,

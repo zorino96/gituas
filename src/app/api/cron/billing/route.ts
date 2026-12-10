@@ -12,6 +12,7 @@ import { igUpkeep } from "@/lib/publishers/ig-upkeep";
 import { tiktokUpkeep } from "@/lib/publishers/tiktok-upkeep";
 import { youtubeUpkeep } from "@/lib/publishers/youtube-upkeep";
 import { pruneRuleRuns } from "@/lib/shop/rules/db";
+import { endLapsedCodes } from "@/lib/shop/redeem";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,8 @@ export async function GET(req: Request) {
   }
   // Renewal reminders go first: a plan that ends tomorrow is still running now, and a failure here never stops the day's work.
   const reminders = await runReminders().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
+  // A shop whose test codes were all revoked or expired drops back to Free, the way a lapsed plan does.
+  const codesEnded = await endLapsedCodes().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
   const billing = await expireOverdue();
   const youtube = await youtubeUpkeep().catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
   const igRefreshed = await igUpkeep().catch(() => null);
@@ -40,5 +43,5 @@ export async function GET(req: Request) {
     .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
     .then((r) => r.count)
     .catch(() => -1);
-  return NextResponse.json({ billing, reminders, youtube, igRefreshed, tiktok, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp, statePurged });
+  return NextResponse.json({ billing, codesEnded, reminders, youtube, igRefreshed, tiktok, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp, statePurged });
 }
