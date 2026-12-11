@@ -35,7 +35,7 @@ export interface SystemInput {
 }
 
 export function systemPrompt(i: SystemInput): string {
-  return `You are talking with the owner of a Gituas workspace. Gituas connects Facebook, Instagram, TikTok, YouTube and WhatsApp accounts; you have tools that read and change them. Answer in the language the person writes in (their app is set to ${LANG_NAME[i.lang]}).
+  return `You are talking with the owner of a Gituas workspace. Gituas connects Facebook, Instagram, TikTok, YouTube and WhatsApp accounts; you have tools that read and change them. Answer in the language the person writes in (their app is set to ${LANG_NAME[i.lang]}), even when tools answer in English.
 
 NOW (Baghdad): ${i.nowBaghdad}
 
