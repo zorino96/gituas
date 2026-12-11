@@ -180,7 +180,8 @@ export const post_tiktok: WriteTool = defineWrite({
   description:
     "Prepare a TikTok post and give the owner a one-time personal link to finish it. media: the ids of the attached files, for example [\"a1\"]: ONE video, or 2 to 10 JPEG pictures for a photo post. caption: the post text (up to 2200 characters). " +
     "Optional: auto_add_music (photo posts only; true lets TikTok add recommended music, which the person can change in TikTok; the page shows the choice; left out = no music) and cover_ms (a video only: the frame to use as the cover, in milliseconds from the start). " +
-    "Nothing is posted by this tool: TikTok's rules need the owner to check their account's settings and press Post themselves on that page (the link works once and expires in about 15 minutes). Give the owner the link exactly as returned.",
+    "Nothing is posted by this tool itself: TikTok's rules need the owner to check their account's settings (who can see it, comments, duet, stitch, branded content) and press Post themselves on that Gituas page, and Gituas then sends the post to TikTok (the link works once and expires in about 15 minutes). Give the owner the link exactly as returned and tell them to open it and press Post. " +
+    "This is how TikTok is posted from here: never tell the owner that TikTok cannot be posted or is not supported, and never offer a TikTok upload through any other tool. Scheduling a TikTok post is coming soon: the owner can open the link at the time they want.",
   schema: tiktokSchema,
   kinds: ["shop"],
   permission: "publish",

@@ -159,6 +159,8 @@ export interface ResolvedSubject {
   wikipediaDown?: true;
   /** The years the case covers (see caseEra); absent when none is known from the year 1000 on. */
   era?: { from: number; to: number };
+  /** True when the owner's own pasted text is the source (src/lib/advideo/owner-source.ts): no article was looked up and `source` holds that text. */
+  ownText?: true;
 }
 
 export interface ResolveInput {
@@ -1271,6 +1273,11 @@ export interface FactCheckInput {
    * (digits or number words) in the list are checked against the article like the on-screen text is.
    */
   facts?: readonly string[];
+  /**
+   * false = the source cannot be compared by name (the owner's text is in Arabic letters and the names are written in Latin ones): only the
+   * numbers on the screen, in the caption and in the writer's facts list are checked. Default true.
+   */
+  names?: boolean;
 }
 
 /**
@@ -1289,7 +1296,7 @@ export function unsourcedFacts(source: string, o: FactCheckInput): string[] {
   if (badNumbers.size) {
     problems.push(`the on-screen text or the caption has numbers that story_source does not give (${[...badNumbers].slice(0, 5).join(", ")}): use only the years and numbers that are in story_source, or leave them out`);
   }
-  if (o.lang === "en") {
+  if (o.lang === "en" && o.names !== false) {
     const unknownNames = new Set<string>();
     for (const line of o.told) {
       for (const sentence of claimText(line).split(/(?<=[.!?…])\s+|\n+/)) {
@@ -1313,12 +1320,12 @@ export function unsourcedFacts(source: string, o: FactCheckInput): string[] {
     for (const item of o.facts) {
       const text = claimText(item);
       for (const n of digitRuns(text)) if (!numberKnown(v, n)) numbers.add(n);
-      for (const phrase of numberPhrases(text)) {
+      for (const phrase of o.names === false ? [] : numberPhrases(text)) {
         const spelled = ` ${phrase.words.join(" ")} `;
         if (v.text.includes(spelled) || phrase.values.some((n) => v.numbers.has(String(n)))) continue;
         numbers.add(phrase.words.join(" "));
       }
-      for (const token of text.match(/\p{Lu}[\p{L}'’-]*/gu) ?? []) {
+      for (const token of o.names === false ? [] : text.match(/\p{Lu}[\p{L}'’-]*/gu) ?? []) {
         const name = token.replace(/['’]s$/, "").replace(/['’-]+$/, "");
         const lower = name.toLowerCase();
         if (name.length < 3 || NAME_EXEMPT.has(lower) || FACT_SKIP.has(lower)) continue;

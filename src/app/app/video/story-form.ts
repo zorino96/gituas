@@ -60,6 +60,10 @@ export interface VideoFacts {
   format: VideoFormat;
   /** A story only: photographs from Wikimedia Commons where free ones are found (on), switched off by the owner (off), or none because it is fiction. */
   photos?: "on" | "off" | "fiction";
+  /** A story only: "owner" when it is told from the text the owner gave (no Wikipedia article); absent = the usual documented case. */
+  source?: "owner";
+  /** A story only: how many of the pictures the owner attached are used as the story's photos (absent = none). */
+  ownPictures?: number;
 }
 
 /** The shortest idea a story can be told from, in characters (letters of any script, not UTF-16 units). */
@@ -100,6 +104,8 @@ export interface StoryStatusView {
   fromMemory: boolean;
   recent: boolean;
   fiction: boolean;
+  /** The story was told from the owner's own text: no article, so no source link and no "told from memory" note. */
+  ownText?: boolean;
   wide: boolean;
   /** Why the story was not posted by itself when it was meant to be, in the owner's words (null: it was not held back). */
   waited: string | null;
@@ -109,8 +115,8 @@ export interface StoryStatusView {
 const WIKIPEDIA_ARTICLE = /^https:\/\/en\.wikipedia\.org\/wiki\//;
 
 /** The story facts of a stored job's spec (never throws; a spec that is not what it should be reads as a story about nothing). */
-export function subjectViewOf(rawSpec: unknown): Pick<StoryStatusView, "subject" | "subjectUrl" | "chosen" | "fromMemory" | "recent" | "fiction"> {
-  const spec = (rawSpec && typeof rawSpec === "object" ? rawSpec : {}) as { subject?: { name?: unknown; kind?: unknown; url?: unknown; chosen?: unknown; fromMemory?: unknown; recent?: unknown } };
+export function subjectViewOf(rawSpec: unknown): Pick<StoryStatusView, "subject" | "subjectUrl" | "chosen" | "fromMemory" | "recent" | "fiction" | "ownText"> {
+  const spec = (rawSpec && typeof rawSpec === "object" ? rawSpec : {}) as { subject?: { name?: unknown; kind?: unknown; url?: unknown; chosen?: unknown; fromMemory?: unknown; recent?: unknown; ownText?: unknown } };
   const s = spec.subject ?? {};
   const subject = typeof s.name === "string" && s.name.trim() ? s.name.trim() : null;
   const url = typeof s.url === "string" && WIKIPEDIA_ARTICLE.test(s.url.trim()) ? s.url.trim() : null;
@@ -122,6 +128,7 @@ export function subjectViewOf(rawSpec: unknown): Pick<StoryStatusView, "subject"
     fromMemory,
     recent: !!subject && s.recent === true,
     fiction: s.kind === "fiction",
+    ...(subject && s.ownText === true ? { ownText: true } : {}),
   };
 }
 

@@ -89,6 +89,12 @@ export const CARD = {
     "تُروى القصة عن قضية حقيقية موثّقة جيدًا: التي ذكرتها، أو، إن لم تذكر قضية، تلك التي تختارها Gituas وتعرضها على بطاقة الفيديو. تُعاد صياغتها من مقالتها في ويكيبيديا حين يمكن قراءتها، وإلا تذكر بطاقة الفيديو أنها رُويت من الذاكرة. تُستخدم صور حرة من ويكيميديا كومنز حيثما وُجدت ويُذكر أصحابها في الوصف وفي المشهد الأخير. اقرأها قبل نشرها.",
     "Told from a real, well-documented case: the one you named, or, when you named none, one Gituas chooses and shows on the video card. It is retold from its Wikipedia article when that can be read; otherwise the video card says it was told from memory. Free photographs from Wikimedia Commons are used where they are found, and credited in the caption and on the last scene. Read it before it is posted.",
   ),
+  /** Said on the card of a story the owner pasted the facts of (news reports, a long brief): told only from that text. */
+  videoStoryOwnText: words(
+    "چیرۆکەکە تەنها لەو دەقەوە دەگێڕدرێتەوە کە تۆ دایت، نەک لە وتارێکی ویکیپیدیا. هیچ زانیارییەک زیاد ناکرێت، و کارتی ڤیدیۆکە و کێپشنەکە دەڵێن سەرچاوە دەقی خۆتە. پێش بڵاوکردنەوە بیخوێنەوە.",
+    "تُروى القصة من النص الذي قدّمته فقط، لا من مقالة في ويكيبيديا. لا تُضاف أي معلومة، وتذكر بطاقة الفيديو والنص المرافق أن المصدر هو نصك. اقرأها قبل نشرها.",
+    "Told only from the text you gave, not from a Wikipedia article. No fact is added, and the video card and the caption say the source is your own text. Read it before it is posted.",
+  ),
   /** The same when the owner switched the photographs off. */
   videoStoryRealNoPhotos: words(
     "چیرۆکەکە لەسەر کەیسێکی ڕاستەقینەی باش تۆمارکراو دەگێڕدرێتەوە: ئەوەی تۆ ناوت بردووە، یان ئەگەر ناوی هیچت نەبردبێت، ئەوەی گیتواس هەڵیدەبژێرێت و لەسەر کارتی ڤیدیۆکە پیشانی دەدات. لە وتارەکەی ویکیپیدیاوە بە وشەی نوێ دەگێڕدرێتەوە کاتێک بخوێندرێتەوە، ئەگینا کارتی ڤیدیۆکە دەڵێت لە یادەوەرییەوە گێڕدراوەتەوە. وێنەی تێدا نابێت. پێش بڵاوکردنەوە بیخوێنەوە.",
@@ -109,6 +115,8 @@ export const CARD = {
   ),
   /** The label of the card line that says what the owner attached and the video does not use (the sentences are the dictionary's assistant.done.videoNotUsed*). */
   notUsedLabel: words("بەکارنەهات", "لم يُستخدم", "Not used"),
+  /** The label of the card line that says the owner's own attached pictures are used as the story's photos. */
+  ownPicturesLabel: words("وێنەکانی تۆ", "صورك", "Your pictures"),
   /** The value of a text that the change clears (an empty string): without it the card would show no line and hide the deletion. */
   cleared: words("بەتاڵ (دەسڕدرێتەوە)", "فارغ (سيتم مسحه)", "Empty (cleared)"),
   /** Said on the card of a product removal: the app has no way to bring it back. */

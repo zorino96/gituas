@@ -37,6 +37,7 @@ export function StoryReady({ url, caption, story, video }: { url: string; captio
                 </a>
               </>
             )}
+            {story.ownText && ` · ${v.sourceOwnText}`}
             {story.chosen && ` · ${v.subjectChosenNote}`}
           </span>
         </p>

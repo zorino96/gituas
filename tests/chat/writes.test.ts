@@ -17,6 +17,8 @@ const db = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/db", () => ({ db }));
+// The job the chat links to its thread keeps the language of the chat (jobs.test.ts has the real one).
+vi.mock("@/lib/chat/jobs", async (orig) => ({ ...(await orig<typeof import("@/lib/chat/jobs")>()), linkChatJob: vi.fn(async () => true) }));
 vi.mock("@/app/app/data", () => ({
   loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: Array.from({ length: shop.fbPages }, () => ({})), META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] })),
   loadConnections: vi.fn(async () => ({ META_FACEBOOK: shop.fb, META_INSTAGRAM: shop.ig, TIKTOK: { connected: false }, YOUTUBE: { connected: false } })),
@@ -58,6 +60,7 @@ import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
 import { CARD, LABEL, NEW } from "@/lib/chat/tools/writes-words";
 import { ToolRefusal, type Card, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { STORY_VIDEO_ARGS, STORY_VIDEO_RULES } from "@/lib/assistant/tools";
+import { linkChatJob } from "@/lib/chat/jobs";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 
@@ -469,6 +472,26 @@ describe("the older tools' runs", () => {
     vi.mocked(createVideoAction).mockResolvedValue({ ok: true, id: "job1" });
     expect(await run("make_video", { idea: "a short ad" })).toMatchObject({ ok: true, jobId: "job1" });
     expect(vi.mocked(createVideoAction).mock.calls[0][1]).toMatchObject({ topic: "a short ad", review: true, publish: false });
+  });
+
+  it("keeps a video's job, its card and its result in the language the owner writes in, not the screen's (the Sorani chat on an English screen)", async () => {
+    vi.mocked(createVideoAction).mockResolvedValue({ ok: true, id: "job1", facts: { lang: "ckb", kind: "story", format: "wide", photos: "on" } });
+    // The owner's last messages are Sorani; the app's language (the cookie) is English.
+    db.chatMessage.findMany.mockResolvedValue([{ role: "user", seq: 4, content: "ڤیدیۆیەکی هەواڵی دروست بکە دەربارەی هەڵبژاردنی ئەڵمانیا", meta: null }]);
+    const r = await run("make_video", { idea: "هەڵبژاردنی ئەڵمانیا", kind: "story", language: "ckb" }, ctxOf({ lang: "en" }));
+    expect(r).toMatchObject({ ok: true, jobId: "job1" });
+    expect((r as { text: string }).text.split("\n")[0]).toBe(dict("ckb").assistant.done.videoStarted);
+    expect(linkChatJob).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "advideo", jobId: "job1", lang: "ckb" }));
+    // The card too.
+    const card = await cardOf("make_video", { idea: "هەڵبژاردنی ئەڵمانیا", kind: "story", language: "ckb" }, ctxOf({ lang: "en" }));
+    expect(card.lines.some((l) => l.label === CARD.ownPicturesLabel.ckb || l.label === NEW.field.note.ckb)).toBe(true);
+    // An English owner on a Sorani screen gets English; a thread that says nothing falls back to the screen.
+    db.chatMessage.findMany.mockResolvedValue([{ role: "user", seq: 4, content: "make a video about the German election", meta: null }]);
+    await run("make_video", { idea: "German election", kind: "story" }, ctxOf({ lang: "ckb" }));
+    expect(linkChatJob).toHaveBeenLastCalledWith(expect.objectContaining({ lang: "en" }));
+    db.chatMessage.findMany.mockResolvedValue([{ role: "user", seq: 4, content: "ok", meta: null }]);
+    await run("make_video", { idea: "German election", kind: "story" }, ctxOf({ lang: "ar" }));
+    expect(linkChatJob).toHaveBeenLastCalledWith(expect.objectContaining({ lang: "ar" }));
   });
 
   it("post through the app's publish action, and report a post that did not go out as a failure", async () => {
@@ -1262,11 +1285,17 @@ describe("the video's language and kind", () => {
     const NOT_USED = "Not used";
     const idea = "one of the historical mystery stories, crime";
 
-    it("says an attached video was NOT used, before everything else, and an attached picture too; one line each", async () => {
+    it("says an attached video was NOT used, before everything else; an attached picture IS used (the card says so), and only a seventh picture is not", async () => {
       const c = await cardOf("make_video", { idea, kind: "story", language: "en", format: "wide" }, ctxOf({ attachments: [vid, img], latestAttachments: ["a3", "a1"] }));
       expect(c.lines[0]).toEqual({ label: NOT_USED, value: "The attached video was NOT used: Gituas cannot learn from a video yet." });
-      expect(c.lines[1]).toEqual({ label: NOT_USED, value: "The attached picture was NOT used: Gituas cannot use your pictures in a story yet." });
-      expect(c.lines[2]).toEqual({ label: "Idea", value: idea });
+      expect(c.lines[1]).toEqual({ label: "Idea", value: idea });
+      expect(c.lines.filter((l) => l.label === NOT_USED)).toHaveLength(1);
+      expect(c.lines).toContainEqual({ label: CARD.ownPicturesLabel.en, value: dict("en").assistant.done.videoOwnPictures(1) });
+      // Seven pictures: a story takes six, so the rest is said first.
+      const many = Array.from({ length: 7 }, (_, i) => ({ ...img, id: `a1${i}` }));
+      const seven = await cardOf("make_video", { idea, kind: "story", language: "en" }, ctxOf({ attachments: many, latestAttachments: many.map((m) => m.id) }));
+      expect(seven.lines[0]).toEqual({ label: NOT_USED, value: dict("en").assistant.done.videoNotUsedPicture });
+      expect(seven.lines).toContainEqual({ label: CARD.ownPicturesLabel.en, value: dict("en").assistant.done.videoOwnPictures(6) });
       // Only the video: one line.
       const only = await cardOf("make_video", { idea, kind: "story", language: "en" }, ctxOf({ attachments: [vid], latestAttachments: ["a3"] }));
       expect(only.lines.filter((l) => l.label === NOT_USED)).toHaveLength(1);
@@ -1294,8 +1323,9 @@ describe("the video's language and kind", () => {
       // The whole thread holds a video and two pictures; the latest message attached nothing (or only one of them).
       const old = await cardOf("make_video", { idea, kind: "story", language: "en" }, ctxOf({ attachments: [vid, img, png], latestAttachments: [] }));
       expect(old.lines.some((l) => l.label === NOT_USED)).toBe(false);
-      const one = await cardOf("make_video", { idea, kind: "story", language: "en" }, ctxOf({ attachments: [vid, img, png], latestAttachments: ["a2"] }));
-      expect(one.lines.filter((l) => l.label === NOT_USED)).toEqual([{ label: NOT_USED, value: dict("en").assistant.done.videoNotUsedPicture }]);
+      const one = await cardOf("make_video", { idea, kind: "story", language: "en" }, ctxOf({ attachments: [vid, img, png], latestAttachments: ["a3"] }));
+      expect(one.lines.filter((l) => l.label === NOT_USED)).toEqual([{ label: NOT_USED, value: dict("en").assistant.done.videoNotUsedVideo }]);
+      expect(one.lines.some((l) => l.label === CARD.ownPicturesLabel.en)).toBe(false);
     });
 
     it("reads the latest message from the thread when the context does not carry it (a run after Confirm), and claims nothing when it cannot be read", async () => {

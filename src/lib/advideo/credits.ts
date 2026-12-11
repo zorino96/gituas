@@ -59,6 +59,17 @@ const FICTION_LINE: Record<VideoLang, string> = {
   ckb: "چیرۆکی خەیاڵی: ئەمە چیرۆکێکی دروستکراوە.",
 };
 
+const OWN_TEXT_LINE: Record<VideoLang, string> = {
+  en: "Source: the page's own text.",
+  ar: "المصدر: نص الصفحة نفسها.",
+  ckb: "سەرچاوە: دەقی خودی پەیجەکە.",
+};
+
+/** The line that says a story was told from the owner's own text (not from an article). Added to the caption by code. */
+export function ownTextLine(lang: VideoLang): string {
+  return OWN_TEXT_LINE[lang] ?? OWN_TEXT_LINE.en;
+}
+
 /** The line that says a story is invented. It is added to the caption by code, never trusted to the model. */
 export function fictionLine(lang: VideoLang): string {
   return FICTION_LINE[lang] ?? FICTION_LINE.en;
@@ -364,6 +375,8 @@ export interface StoryCaptionInput {
   credits?: PhotoCredit[];
   /** The story is invented: a line that says so is added. */
   fiction?: boolean;
+  /** The story was told from the owner's own text: a line that says so is added. */
+  ownText?: boolean;
   /** The most characters the whole caption may be; 700 is a story's limit. */
   max?: number;
 }
@@ -375,8 +388,8 @@ export interface StoryCaptionInput {
  * alone are too long are whole hashtags dropped from the end (a hashtag is never cut in half). The credit line itself is never
  * cut: it names every author. With nothing to add the caption is returned as it is.
  */
-export function storyCaption({ caption, lang, credits = [], fiction = false, max = CAPTION_MAX }: StoryCaptionInput): string {
-  const lines = [fiction ? fictionLine(lang) : "", creditLine(lang, credits)].filter(Boolean);
+export function storyCaption({ caption, lang, credits = [], fiction = false, ownText = false, max = CAPTION_MAX }: StoryCaptionInput): string {
+  const lines = [fiction ? fictionLine(lang) : "", ownText ? ownTextLine(lang) : "", creditLine(lang, credits)].filter(Boolean);
   if (!lines.length) return caption;
   const extra = lines.join("\n");
   const { body, tags } = splitCaption(caption);

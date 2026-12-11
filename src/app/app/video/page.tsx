@@ -110,7 +110,7 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
     // A story about a real case: what it tells and the article it is told from (only when it was really read), whether Gituas chose it, whether it was told
     // from memory or is very recent, the photographs' credits, and whether the owner switched the photographs off.
     const credits = creditsOf(j.spec);
-    const { subject, subjectUrl, chosen, fromMemory, recent } = subjectViewOf(j.spec);
+    const { subject, subjectUrl, chosen, fromMemory, recent, ownText } = subjectViewOf(j.spec);
     // Why a story that was to be posted by itself waited as a draft (kept as a note on the job; shown only while it still waits).
     const waited = j.status === "RENDERED" ? ownerWaitNote(j.error, { memory: t.video.waitMemory, recent: t.video.waitRecent, fiction: t.video.waitFiction }) : null;
     const ids = idsOf.get(j.id) ?? [];
@@ -141,6 +141,8 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
     // The source link only for a story whose article was really read (a story told from memory has none).
     ...(subjectUrl ? { subjectUrl } : {}),
     ...(chosen ? { subjectChosen: true } : {}),
+    // A story told from the text the owner gave: the card says the source is his own text (no article link).
+    ...(ownText ? { ownText: true } : {}),
     // A story told from memory (its Wikipedia article could not be read): the card says so and shows no source link.
     ...(fromMemory ? { fromMemory: true } : {}),
     // A story about a very recent case: the card says to check every fact.

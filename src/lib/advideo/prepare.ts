@@ -20,6 +20,8 @@ import { limitsOf } from "@/lib/shop/tenant-plans";
 import { providersFor } from "@/lib/voice/tts";
 import { chargeVideoRender } from "@/lib/ai/render-spend";
 import { claimVideoSlot, isVideoTier, refundVideo, workspaceVideos, type Allowance, type VideoTier } from "./limits";
+import { ownerPhotoItems, ownerPhotoPlan, ownerPhotoUrls, OWNER_PHOTOS_MAX } from "./owner-photos";
+import { OWNER_TEXT_MAX } from "./owner-source";
 import { refImagesForModel, listRefs } from "./refs";
 import { PLAIN_VIDEO_NOTE, StorySubjectMissing } from "./job-error";
 import { channelAboutOf, langAndKindOf, langFields, storyModeOf, storyPhotosOn, videoKindOf, videoLangOf, voiceFor, type StoryMode, type StoryModeStub, type VideoKind, type VideoLang } from "./lang";
@@ -117,6 +119,17 @@ export interface CreateInput {
    */
   fiction?: boolean;
   /**
+   * A story only: the owner pasted the facts (news reports, a long brief), so the story is told FROM that text, which is its source of truth: no
+   * Wikipedia article is looked up and the writer may use only what the text says. Decided once by the caller (owner-source.ts ownerFactsOf) and
+   * kept in the spec stub as `ownText: true`. The idea may then be as long as OWNER_TEXT_MAX characters.
+   */
+  ownText?: boolean;
+  /**
+   * A story only: the addresses of the pictures the owner attached to his request (his own uploads of this workspace, at most OWNER_PHOTOS_MAX).
+   * They are the story's backdrops before any Wikimedia Commons photograph, and need no credit. Kept in the spec stub as `ownerPhotos`.
+   */
+  ownerPhotos?: string[];
+  /**
    * The owner's own answers for YouTube (who can see the video, and whether it is made for kids), for a video that goes to YouTube
    * (`targets` holds "YT"). Kept in the spec stub as `youtube` and read back when the video is posted; both answers must be valid or nothing
    * is kept (the video is then never uploaded: no answer is guessed). Ignored when `targets` has no "YT".
@@ -168,15 +181,20 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
     return { ok: false, error: "credit" };
   }
   try {
-    const topic = input.topic?.trim() ? Array.from(input.topic.trim()).slice(0, TOPIC_MAX[kind]).join("") : null;
+    const ownText = story && input.ownText === true;
+    const topic = input.topic?.trim() ? Array.from(input.topic.trim()).slice(0, ownText ? OWNER_TEXT_MAX : TOPIC_MAX[kind]).join("") : null;
     // The language and kind are kept in the spec until the script is written (a Sorani ad stores nothing); so is the owner's
     // choice of no photographs, but only for a story that would have had them, and a story's literal flag.
-    const asked = story && typeof input.fiction === "boolean" ? { fiction: input.fiction } : null;
+    // (A story told from the owner's own text is never fiction.)
+    const asked = story && ownText ? { fiction: false } : story && typeof input.fiction === "boolean" ? { fiction: input.fiction } : null;
+    const pictures = story ? ownerPhotoUrls(input.ownerPhotos, input.tenantId) : [];
     const declared = Array.isArray(input.targets) && input.targets.includes("YT") ? youtubeChoiceOf(input.youtube) : null;
     const stub = {
       ...langFields(lang, kind),
       ...(story && input.photos === false && storyModeOf(kind, lang, topic, asked) === "real" ? { noPhotos: true as const } : {}),
       ...(story && input.literal === true ? { literal: true as const } : {}),
+      ...(ownText ? { ownText: true as const } : {}),
+      ...(pictures.length ? { ownerPhotos: pictures } : {}),
       ...(story && input.format === "wide" ? { format: "wide" as const } : {}),
       ...(asked ?? {}),
       ...(declared ? { youtube: declared } : {}),
@@ -484,7 +502,7 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     // How a story is told: a documented subject with real photographs, or invented (in every language, Sorani too); an ad is classic.
     // The stub says whether the owner's own words asked for fiction (decided once, when the video was made); only a stub without that
     // flag (queued before it existed) reads the topic.
-    const stubSpec = found.spec as { noPhotos?: unknown; literal?: unknown; format?: unknown; fiction?: unknown; youtube?: unknown } | null;
+    const stubSpec = found.spec as { noPhotos?: unknown; literal?: unknown; format?: unknown; fiction?: unknown; youtube?: unknown; ownText?: unknown; ownerPhotos?: unknown } | null;
     const mode = storyModeOf(kind, lang, found.topic, stubSpec as StoryModeStub | null);
     const photosOn = storyPhotosOn(mode, stubSpec as { noPhotos?: boolean } | null);
     // The owner's choice of no photographs, of the literal telling of a story, of the wide (16:9) format and the decision about fiction
@@ -500,7 +518,12 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     // The owner's answers for YouTube (who may see the video, made for kids or not) travel with every save of the spec, to be read when it is posted.
     const declared = youtubeChoiceOf(stubSpec?.youtube);
     const keepYoutube = declared ? { youtube: declared } : {};
-    const keeps = { ...langFields(lang, kind), ...keepNoPhotos, ...keepLiteral, ...keepFormat, ...keepFiction, ...keepYoutube };
+    // The owner pasted the facts (the story is told from his text), and the pictures he attached: both travel with every save of the spec too.
+    const ownText = story && stubSpec?.ownText === true;
+    const keepOwnText = ownText ? { ownText: true as const } : {};
+    const ownerUrls = story ? ownerPhotoUrls(stubSpec?.ownerPhotos, found.tenantId) : [];
+    const keepOwnerPhotos = ownerUrls.length ? { ownerPhotos: ownerUrls } : {};
+    const keeps = { ...langFields(lang, kind), ...keepNoPhotos, ...keepLiteral, ...keepFormat, ...keepFiction, ...keepYoutube, ...keepOwnText, ...keepOwnerPhotos };
     // Every model call of this video is counted against the store's monthly AI allowance.
     const ai = aiFor({ tenantId: found.tenantId }, { opus: tier === "PRO" });
     // The model the person chose for chat (the thread's, kept in the stub; else theirs; else the workspace's) writes the script and the plan
@@ -521,8 +544,10 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     let productId = story ? null : found.productId ?? plan?.productId ?? null;
     // The language and kind change what the brief holds (price words, no shop facts in a story); a Sorani ad asks as it always did.
     const briefOpts = lang === "ckb" && kind === "ad" ? [] : [{ lang, kind }];
-    // A story uses the owner's reference pictures and clips only when his request asks for them (the owner's rule, 2026-10-24).
-    const usedRefs = story && !asksForRefs(found.topic) ? [] : refs;
+    // A story uses the owner's reference pictures and clips only when his request asks for them (the owner's rule, 2026-10-24). The pictures he
+    // attached to THIS request are his explicit choice: they always come first.
+    const ownerItems = ownerPhotoItems(ownerUrls);
+    const usedRefs = story ? [...ownerItems, ...(asksForRefs(found.topic) ? refs : [])] : refs;
     let brief = await loadAdBrief(found.storeId, productId, usedRefs, ...briefOpts);
     if (!brief) throw new Error("store not found");
     // A product the plan picked this morning may have sold out or lost its photo since: the video is then about the shop.
@@ -551,6 +576,9 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     // (a literal story is not steered by the wording of the page's earlier videos either)
     const recentHooks = literal ? [] : recentSpecs.map((r) => r?.scenes?.find((x) => x.type === "hook")?.text).filter((t): t is string => !!t);
     const images = await refImagesForModel(usedRefs);
+    // Where the owner's own pictures sit in the brief's photos (they come first): the writer is told to use them, and the beats it leaves bare get them.
+    const ownerSet = new Set(ownerUrls);
+    const ownerIdx = brief.photos.flatMap((u, i) => (ownerSet.has(u) ? [i] : [])).slice(0, OWNER_PHOTOS_MAX);
     // A script an earlier attempt wrote and then lost to a failing voice is kept: the director (Opus on the Opus
     // tier) is paid for once, not once per attempt. A documented or invented story's saved script is kept only when it carries the
     // subject the code set (a job queued before subjects existed would otherwise go out as a documented story without one).
@@ -566,7 +594,7 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
           tier, brief, topic: found.topic, plan, avoidLooks, recentHooks, images, meter: ai?.meter, chosenModel,
           seed: `${found.storeId}:${baghdadDate(now)}:${found.id}`,
           lang, kind, channel, deadline, mode, photos: photosOn,
-          ...(story ? { recentSubjects, literal } : {}),
+          ...(story ? { recentSubjects, literal, ...(ownText ? { ownText: true } : {}), ...(ownerIdx.length ? { ownerPictures: ownerIdx.length } : {}) } : {}),
         });
     if (!reuse) {
       await db.adVideo.updateMany({
@@ -594,7 +622,9 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     const stale = cacheUrls(found.spec);
     if (stale.length && !(photosOn && reuse)) await deletePhotos(stale);
     const have = new Set(cached.map((f) => f.scene));
-    const wanted: PhotoWanted[] = photosOn ? wantedPhotos(written.spec.scenes).filter((w) => !have.has(w.scene)) : [];
+    // The beats that get one of the owner's own pictures (the writer's choice, or the pictures nobody used, in order) are never searched for.
+    const ownerPlan = ownerPhotoPlan(written.spec.scenes, ownerIdx);
+    const wanted: PhotoWanted[] = photosOn ? wantedPhotos(written.spec.scenes).filter((w) => !have.has(w.scene) && !ownerPlan.has(w.scene)) : [];
     const photoBudget = Math.min(STORY_PHOTO_BUDGET_MS, deadline - Date.now() - PHOTO_MARGIN_MS);
     const searching = wanted.length > 0 && photoBudget >= PHOTO_MIN_MS;
     // A story told from memory (no article was read) is not the article's own: its photographs only show the kind of thing.
@@ -661,6 +691,7 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     // (the cache writes of the photographs are over before the job is made READY, so none can land after it)
     await valueWithin(cacheSaves, PHOTO_SETTLE_MS, undefined);
     let props = buildRenderProps(brief, { ...written.spec, lang, kind, format: wide ? "wide" : undefined, topic: found.topic }, voiced);
+    if (ownerPlan.size) props = { ...props, scenes: props.scenes.map((s, i) => (ownerPlan.has(i) ? { ...s, photo: ownerPlan.get(i)! } : s)) };
     let credits: PhotoCredit[] = [];
     const placedUrls = new Set<string>();
     if (mode !== "classic") {
@@ -681,7 +712,7 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
       if (screen.lines.length) props = { ...props, credits: screen.lines };
     }
     // The post text names the photographs' authors (CC BY needs it) and, for an invented story, says so: by code, never by the model.
-    const caption = mode === "classic" ? written.spec.caption : storyCaption({ caption: written.spec.caption, lang, credits, fiction: mode === "fiction" });
+    const caption = mode === "classic" ? written.spec.caption : storyCaption({ caption: written.spec.caption, lang, credits, fiction: mode === "fiction", ownText });
     const clean: Record<string, unknown> = { ...written.spec };
     delete clean.photoCache;
     delete clean.fiction;

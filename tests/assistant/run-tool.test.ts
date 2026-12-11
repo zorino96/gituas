@@ -280,12 +280,13 @@ describe("runToolAction", () => {
       expect(await start({ kind: "story", format: "wide" })).toEqual([en.assistant.done.videoStarted, en.assistant.done.videoUsedAsWritten]);
     });
 
-    it("says FIRST that an attached video was NOT used, and that an attached picture was not either; a picture the chat made itself is not the owner's", async () => {
+    it("says FIRST that an attached video was NOT used; an attached picture is used and said so; a picture the chat made itself is not the owner's", async () => {
       vi.mocked(createVideoAction).mockResolvedValue({ ok: true, id: "job1", facts: { lang: "ckb", kind: "story", format: "wide", photos: "on" } });
       const lines = await start({ kind: "story", format: "wide" }, [vid, att]);
       expect(lines[0]).toBe("The attached video was NOT used: Gituas cannot learn from a video yet.");
-      expect(lines[1]).toBe("The attached picture was NOT used: Gituas cannot use your pictures in a story yet.");
-      expect(lines[2]).toBe(en.assistant.done.videoStarted);
+      expect(lines[1]).toBe(en.assistant.done.videoStarted);
+      expect(lines.join("\n")).not.toContain("picture was NOT used");
+      expect(vi.mocked(createVideoAction).mock.calls.at(-1)![1]).toMatchObject({ photoUrls: [att.url] });
       const made = { ...att, id: "a3", name: en.assistant.done.pictureName };
       const only = await start({ kind: "story" }, [made]);
       expect(only[0]).toBe(en.assistant.done.videoStarted);

@@ -845,6 +845,111 @@ describe("prepareAdVideo: the time a story has", () => {
   });
 });
 
+describe("a story with the owner's own text and pictures", () => {
+  const MINE = (n: number) => `https://x.public.blob.vercel-storage.com/merchant/t1/chat/${n}.jpg`;
+  const NEWS = Array.from({ length: 12 }, (_, i) => `Germany voted on Sunday and the conservative alliance finished first with a clear lead in report number ${i}, officials said.`).join(" ");
+  const input = { tenantId: "t1", storeId: "s1", tier: "LITE" as const, topic: NEWS, productId: null, voice: "shilan", targets: [], autoPost: false, source: "MANUAL" as const, createdById: null };
+  const beat = (type: AdScene["type"], i: number, over: Partial<AdScene> = {}): AdScene => ({ type, text: `t${i}`, sub: null, voice: `v${i}`, icon: null, photo: null, clip: null, ...over });
+  const specOf = () => ({
+    style: "elegant" as const, look: lookFromSeed("s1"), kind: "story" as const, lang: "en" as const, caption: "Germany votes. #news", subject: { name: "Germany voted on Sunday", kind: "real" as const, ownText: true as const },
+    scenes: [beat("hook", 0, { queries: ["Bundestag"] }), beat("story", 1, { queries: ["Berlin"] }), beat("story", 2, { queries: ["Munich"] }), beat("story", 3, { queries: ["Bavaria"] }), beat("cta", 4)],
+  });
+  const brief = (photos: string[]) => ({ name: "B", tagline: null, deliveryNote: null, deliveryLine: null, primary: "#000000", accent: "#E0A526", logoUrl: null, handle: null, phone: null, product: null, catalog: [], photos, refPhotos: photos.length, refIndices: photos.map((_, i) => i), clips: [] });
+  const updates = () => m.adVideo.updateMany.mock.calls.map((c) => (c[0] as { data: Record<string, unknown> }).data);
+
+  describe("kept in the spec stub", () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+      usage.clear();
+      plans.current = ["MERCHANT"];
+      for (const [name, t] of Object.entries(m)) if (name !== "usage" && name !== "store") for (const f of Object.values(t)) f.mockReset();
+      m.store.findFirst.mockReset().mockResolvedValue({ id: "s1" });
+      vi.mocked(chooseTier).mockResolvedValue("haiku");
+      m.adVideo.count.mockResolvedValue(0);
+      m.adVideo.create.mockResolvedValue({ id: "v1" });
+    });
+    const rowOf = () => (m.adVideo.create.mock.calls.at(-1)![0] as { data: { topic: string; spec?: Record<string, unknown> } }).data;
+
+    it("keeps the owner's text whole (long), says it is his text, never fiction, and keeps only his own pictures, six at most", async () => {
+      expect(await createAdVideo({ ...input, kind: "story", ownText: true, ownerPhotos: [MINE(1), MINE(1), "https://evil.example/a.jpg", MINE(2)] })).toEqual({ ok: true, id: "v1" });
+      expect(rowOf().topic).toBe(NEWS);
+      expect(rowOf().spec).toMatchObject({ kind: "story", ownText: true, fiction: false, ownerPhotos: [MINE(1), MINE(2)] });
+      await createAdVideo({ ...input, kind: "story", ownText: true, ownerPhotos: Array.from({ length: 9 }, (_, i) => MINE(i)) });
+      expect((rowOf().spec as { ownerPhotos: string[] }).ownerPhotos).toHaveLength(6);
+    });
+
+    it("cuts a long idea at the usual length when it is not the owner's text, and takes no pictures for an ad", async () => {
+      await createAdVideo({ ...input, kind: "story", topic: "x".repeat(5000) });
+      expect(Array.from(rowOf().topic).length).toBeLessThan(5000);
+      expect(rowOf().spec ?? {}).not.toHaveProperty("ownText");
+      await createAdVideo({ ...input, kind: "ad", topic: "an ad", ownerPhotos: [MINE(1)] });
+      expect(rowOf().spec ?? {}).not.toHaveProperty("ownerPhotos");
+    });
+  });
+
+  describe("prepared", () => {
+    const row = (over: Record<string, unknown> = {}) => ({ id: "v1", tenantId: "t1", storeId: "s1", tier: "LITE", status: "QUEUED", tries: 0, claimedAt: null, productId: null, topic: NEWS, voice: "male", spec: { lang: "en", kind: "story", ownText: true, ownerPhotos: [MINE(1), MINE(2)] }, targets: [], autoPost: false, source: "MANUAL", createdById: null, ...over });
+    beforeEach(() => {
+      vi.clearAllMocks();
+      for (const t of Object.values(m)) for (const f of Object.values(t)) f.mockReset();
+      vi.stubEnv("AD_VIDEO_ENABLED", "1");
+      m.adVideo.updateMany.mockResolvedValue({ count: 1 });
+      m.adVideo.findMany.mockResolvedValue([]);
+      m.adVideo.findUnique.mockResolvedValue(row());
+      vi.mocked(listRefs).mockResolvedValue([]);
+      vi.mocked(refImagesForModel).mockResolvedValue([]);
+      vi.mocked(getDailyBrief).mockResolvedValue(null);
+      vi.mocked(loadProfile).mockResolvedValue(null);
+      vi.mocked(loadAdBrief).mockResolvedValue(brief([MINE(1), MINE(2)]));
+      vi.mocked(writeAdSpec).mockResolvedValue({ spec: specOf(), model: "m", fallback: false });
+      vi.mocked(voiceScenes).mockImplementation(async ({ scenes }) => scenes.map((s, i) => ({ scene: s, url: `https://blob/vo-${i}.wav` })));
+      vi.mocked(voiceWasPaid).mockResolvedValue(false);
+      vi.mocked(findStoryPhotos).mockReset().mockResolvedValue([]);
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("puts the owner's pictures into the brief first, tells the writer it is his text and how many pictures he gave", async () => {
+      expect(await prepareAdVideo("v1")).toBe(true);
+      const refsGiven = vi.mocked(loadAdBrief).mock.calls[0][2] as { url: string }[];
+      expect(refsGiven.map((r) => r.url)).toEqual([MINE(1), MINE(2)]);
+      expect(vi.mocked(writeAdSpec).mock.calls[0][0]).toMatchObject({ kind: "story", ownText: true, ownerPictures: 2, topic: NEWS });
+    });
+
+    it("gives the beats the owner's pictures before any Wikimedia search, with no credit, and says in the caption that the source is his text", async () => {
+      await prepareAdVideo("v1");
+      // Only the beats without one of his pictures are searched for.
+      const call = vi.mocked(findStoryPhotos).mock.calls[0][0];
+      expect(call.wanted.map((w) => w.scene)).toEqual([2, 3]);
+      const done = updates().at(-1)!;
+      const props = done.props as { photos: string[]; scenes: { photo: number | null }[] };
+      expect(props.photos).toEqual([MINE(1), MINE(2)]);
+      expect(props.scenes.map((s) => s.photo)).toEqual([0, 1, null, null, null]);
+      const spec = done.spec as { credits?: unknown[]; caption: string; subject?: { ownText?: boolean } };
+      expect(spec.credits ?? []).toEqual([]);
+      expect(spec.subject).toMatchObject({ ownText: true });
+      expect(String(done.caption)).toContain("Source: the page's own text.");
+      expect(String(done.caption)).not.toContain("Photos: Wikimedia");
+    });
+
+    it("keeps the owner's pictures when the job is read again (a retry), and drops any that are not his own uploads", async () => {
+      m.adVideo.findUnique.mockResolvedValue(row({ spec: { lang: "en", kind: "story", ownText: true, ownerPhotos: ["https://evil.example/a.jpg", MINE(1)] } }));
+      await prepareAdVideo("v1");
+      expect((vi.mocked(loadAdBrief).mock.calls[0][2] as { url: string }[]).map((r) => r.url)).toEqual([MINE(1)]);
+      const early = updates().find((d) => d.spec && !d.status)!;
+      expect(early.spec).toMatchObject({ ownText: true, ownerPhotos: [MINE(1)] });
+    });
+
+    it("leaves a story without pictures of his own as it was: no owner pictures told, the searched photographs as before", async () => {
+      m.adVideo.findUnique.mockResolvedValue(row({ spec: { lang: "en", kind: "story" } }));
+      vi.mocked(loadAdBrief).mockResolvedValue(brief([]));
+      await prepareAdVideo("v1");
+      expect(vi.mocked(writeAdSpec).mock.calls[0][0]).not.toHaveProperty("ownerPictures");
+      expect(vi.mocked(writeAdSpec).mock.calls[0][0]).not.toHaveProperty("ownText", true);
+      expect(vi.mocked(findStoryPhotos).mock.calls[0][0].wanted.map((w) => w.scene)).toEqual([0, 1, 2, 3]);
+    });
+  });
+});
+
 describe("prepareAdVideo: a documented story with photographs", () => {
   const row = (over: Record<string, unknown> = {}) => ({ id: "v1", tenantId: "t1", storeId: "s1", tier: "LITE", status: "QUEUED", tries: 0, claimedAt: null, productId: null, topic: "the Hinterkaifeck murders, 1922", voice: "male", spec: { lang: "en", kind: "story" }, ...over });
   const OWN = (n: number) => `https://x.public.blob.vercel-storage.com/own${n}.jpg`;

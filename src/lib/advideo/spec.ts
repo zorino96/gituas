@@ -200,6 +200,8 @@ export interface StorySubject {
   fromMemory?: true;
   /** True when the case is recent or may involve people who are alive: the writer was told to name no individual suspect. */
   recent?: true;
+  /** True when the story was told from the owner's OWN pasted text (no article was looked up): `wiki` and `url` are absent and the card says so. */
+  ownText?: true;
   /**
    * The years the case covers, read from its article by the code (see caseEra in subject.ts): a photograph whose own text names a year
    * well after `to` is a modern one and is not used. Only written when the article names years from 1000 on; absent = the script's own years.

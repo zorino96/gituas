@@ -9,6 +9,7 @@ import { ToolRefusal, type Card, type ChatAttachment, type ToolCtx, type WriteRe
 import { videoModelFor } from "../model-choice";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
+import { chatLangOf } from "../language";
 
 /** One sentence in the person's three languages. */
 export type Words = Record<Lang, string>;
@@ -89,9 +90,11 @@ const WORKSPACE_WIDE: readonly ToolName[] = ["set_whatsapp_number"];
 
 /** Runs one of the shop's existing tools through the runner the classic assistant uses: the same actions, checks and limits. */
 export async function runShop(ctx: ToolCtx, tool: ToolName, args: object): Promise<WriteResult> {
+  // A video's words (what it used, why it could not be made) are in the language the owner writes to the chat in, not the screen's.
+  const lang = tool === "make_video" ? await chatLangOf(ctx) : ctx.lang;
   const r = await runShopToolNamed({
     tenantId: ctx.tenantId,
-    t: dict(ctx.lang),
+    t: dict(lang),
     tool,
     args: args as Record<string, unknown>,
     attachments: attachmentsOf(ctx),
@@ -105,10 +108,10 @@ export async function runShop(ctx: ToolCtx, tool: ToolName, args: object): Promi
   if (!r.result.ok) return { ok: false, text: r.result.error };
   const done = r.result;
   // A video or a scheduled post is a long job: it is linked to this thread, which then waits for it and gets the result as a message.
-  if (done.jobId) await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "advideo", jobId: done.jobId, lang: ctx.lang });
+  if (done.jobId) await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "advideo", jobId: done.jobId, lang });
   if (done.scheduled) await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "scheduled", jobId: done.scheduled.id, lang: ctx.lang, dueAt: new Date(done.scheduled.runAt) });
   // A post already names, per platform, the account it went (or goes) to: a shop line would name the shop's other accounts too.
-  const text = WORKSPACE_WIDE.includes(tool) || done.posts ? done.text : inShop(ctx.lang, done.text, r);
+  const text = WORKSPACE_WIDE.includes(tool) || done.posts ? done.text : inShop(lang, done.text, r);
   return { ok: true, text, ...(done.media ? { media: done.media } : {}), ...(done.jobId ? { jobId: done.jobId } : {}), ...(done.posts ? { data: { posts: done.posts } } : {}) };
 }
 

@@ -13,6 +13,7 @@ vi.mock("@/lib/db", () => ({
     order: { groupBy: vi.fn() },
     conversationMessage: { groupBy: vi.fn() },
     adVideo: { findMany: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn() },
+    chatJob: { findFirst: vi.fn() },
   },
 }));
 vi.mock("@/app/app/data", () => ({ currentWorkspace: vi.fn(async () => ws.current) }));
@@ -21,8 +22,8 @@ vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn(async () => 1) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn(), NextResponse: { json: (body: unknown, init?: { status?: number }) => ({ body, status: init?.status ?? 200 }) } }));
 vi.mock("@/lib/i18n", async () => {
-  const { en } = await import("@/lib/i18n/en");
-  return { dict: () => en, getLang: async () => "en" };
+  const [{ en }, { ckb }, { ar }] = await Promise.all([import("@/lib/i18n/en"), import("@/lib/i18n/ckb"), import("@/lib/i18n/ar")]);
+  return { dict: (lang?: string) => (lang === "ckb" ? ckb : lang === "ar" ? ar : en), getLang: async () => "en", isLang: (v: unknown) => v === "ckb" || v === "ar" || v === "en" };
 });
 vi.mock("@/lib/orders/audience", () => ({ loadBuyerProfile: vi.fn(), ordersByPost: vi.fn() }));
 vi.mock("@/lib/advideo/strategy", () => ({
@@ -48,8 +49,6 @@ import { takeDaily } from "@/lib/ai/slots";
 import { reviewIdea } from "@/lib/ai/review-idea";
 import { createAdVideo, prepareAdVideo } from "@/lib/advideo/prepare";
 import { loadProfile } from "@/lib/shop/profile";
-import { ar } from "@/lib/i18n/ar";
-import { ckb } from "@/lib/i18n/ckb";
 import { en } from "@/lib/i18n/en";
 import { videoChoice } from "@/app/app/video/choice";
 import { removeRef } from "@/lib/advideo/refs";
@@ -58,6 +57,8 @@ import { loadBuyerProfile, ordersByPost } from "@/lib/orders/audience";
 import { gatherSignals } from "@/lib/advideo/signals";
 import { createVideoAction, refreshPlanAction, removeRefAction, saveMarketNotesAction, saveVideoAutoAction, videoJobStatusAction } from "@/app/app/video/actions";
 import { Prisma } from "@/generated/prisma/client";
+import { ar } from "@/lib/i18n/ar";
+import { ckb } from "@/lib/i18n/ckb";
 import { POST as uploadRoute } from "@/app/api/app/upload/route";
 
 const m = db as unknown as Record<string, Record<string, ReturnType<typeof vi.fn>>>;
@@ -656,7 +657,66 @@ describe("createVideoAction: the chat's own deadline", () => {
   });
 });
 
+describe("createVideoAction: the owner's own text and pictures in a story", () => {
+  const OWN = (n: number) => `https://abc.public.blob.vercel-storage.com/merchant/t1/chat/${n}.jpg`;
+  const NEWS = Array.from({ length: 12 }, (_, i) => `Germany voted on Sunday and the conservative alliance finished first with a clear lead in report number ${i}, officials in Berlin said.`).join(" ");
+  const base = { tier: "LITE", topic: NEWS, productId: null, voice: "shilan", publish: false, targets: [] as string[], review: true, kind: "story", lang: "en" };
+  const sent = () => vi.mocked(createAdVideo).mock.calls.at(-1)?.[0] as unknown as Record<string, unknown>;
+  beforeEach(() => {
+    vi.mocked(createAdVideo).mockResolvedValue({ ok: true, id: "job1" } as never);
+    vi.mocked(reviewIdea).mockReset();
+    vi.mocked(reviewIdea).mockResolvedValue({ kept: true, text: "", summary: "" } as never);
+    vi.mocked(loadProfile).mockResolvedValue(null);
+    m.store.findFirst.mockResolvedValue({ id: "s1", plan: "MERCHANT", fbPageId: null, igUserId: null, videoLang: null });
+    m.adVideo.findUnique.mockReset();
+  });
+
+  it("tells a story from pasted facts as the owner's own text: kept word for word, never rewritten by the review, never fiction", async () => {
+    expect(await createVideoAction("s1", base)).toEqual({ ok: true, id: "job1" });
+    expect(reviewIdea).not.toHaveBeenCalled();
+    expect(sent()).toMatchObject({ kind: "story", ownText: true, literal: true, topic: NEWS });
+    // A wish is not facts: it is reviewed and told as before.
+    vi.mocked(reviewIdea).mockResolvedValue({ kept: false, text: "a clearer brief", summary: "s" } as never);
+    await createVideoAction("s1", { ...base, topic: "one of the historical mystery stories, crime" });
+    expect(reviewIdea).toHaveBeenCalledTimes(1);
+    expect(sent()).not.toHaveProperty("ownText", true);
+  });
+
+  it("hands the pictures the owner attached (his own uploads only, six at most) to the story", async () => {
+    await createVideoAction("s1", { ...base, photoUrls: [OWN(1), OWN(1), "https://evil.example/x.jpg", "https://abc.public.blob.vercel-storage.com/merchant/t2/chat/9.jpg", OWN(2)] });
+    expect(sent().ownerPhotos).toEqual([OWN(1), OWN(2)]);
+    await createVideoAction("s1", { ...base, photoUrls: Array.from({ length: 9 }, (_, i) => OWN(i)) });
+    expect((sent().ownerPhotos as string[]).length).toBe(6);
+    // An ad takes no pictures from the chat here (it has its own references).
+    await createVideoAction("s1", { ...base, kind: "ad", topic: "a short ad", photoUrls: [OWN(1)] });
+    expect(sent().ownerPhotos ?? []).toEqual([]);
+  });
+});
+
 describe("videoJobStatusAction: what the chat needs to show a finished story", () => {
+  it("answers in the language of the chat that started the video, and says a failed video could not be made", async () => {
+    const failed = { status: "FAILED", videoUrl: null, videoPath: null, caption: null, error: "voice down", spec: { kind: "story", lang: "ckb" } };
+    m.adVideo.findFirst.mockResolvedValue(failed);
+    m.chatJob.findFirst.mockResolvedValue({ lang: "ckb" });
+    const ckbOne = await videoJobStatusAction("j1");
+    expect(ckbOne).toMatchObject({ ok: true, status: "FAILED", error: ckb.video.errors.jobFailed });
+    m.chatJob.findFirst.mockResolvedValue({ lang: "ar" });
+    expect(await videoJobStatusAction("j1")).toMatchObject({ error: ar.video.errors.jobFailed });
+    // A video made on the Video page has no chat job: the screen's language.
+    m.chatJob.findFirst.mockResolvedValue(null);
+    expect(await videoJobStatusAction("j1")).toMatchObject({ error: en.video.errors.jobFailed });
+    m.chatJob.findFirst.mockRejectedValue(new Error("no table"));
+    expect(await videoJobStatusAction("j1")).toMatchObject({ error: en.video.errors.jobFailed });
+    expect(new Set([ckb.video.errors.jobFailed, ar.video.errors.jobFailed, en.video.errors.jobFailed]).size).toBe(3);
+  });
+
+  it("says that a story told from the owner's text has no article, and that the source is his text", async () => {
+    m.chatJob.findFirst.mockResolvedValue(null);
+    m.adVideo.findFirst.mockResolvedValue({ status: "RENDERED", videoUrl: "https://abc.public.blob.vercel-storage.com/v.mp4", videoPath: "merchant/t1/v.mp4", caption: "c", error: null, spec: { kind: "story", lang: "en", subject: { name: "Germany voted on Sunday", ownText: true } } });
+    const r = (await videoJobStatusAction("j1")) as unknown as { story: Record<string, unknown> };
+    expect(r.story).toMatchObject({ subject: "Germany voted on Sunday", subjectUrl: null, fromMemory: false, ownText: true });
+  });
+
   const row = (spec: unknown, over: Record<string, unknown> = {}) => ({ status: "RENDERED", videoUrl: "https://abc.public.blob.vercel-storage.com/v.mp4", videoPath: "merchant/t1/v.mp4", caption: "A caption", error: null, spec, ...over });
 
   it("returns the case, the told-from-memory and recent flags, why it was held back, the shape and the credits of a story", async () => {

@@ -12,10 +12,12 @@ import { createAdVideo, prepareAdVideo, type Target } from "@/lib/advideo/prepar
 import { publishAdVideo } from "@/lib/advideo/publish";
 import { isVideoLang, langAndKindOf, storyFictionAsked, voiceFor } from "@/lib/advideo/lang";
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
+import { ownerPhotoUrls } from "@/lib/advideo/owner-photos";
+import { ownerFactsOf } from "@/lib/advideo/owner-source";
 import { isRefPath, removeRef } from "@/lib/advideo/refs";
 import { getDailyBrief, loadMarketNotes, readTodaysBrief, saveMarketNotes } from "@/lib/advideo/strategy";
 import { allowedModelOf } from "@/lib/chat/model-choice";
-import { dict, getLang } from "@/lib/i18n";
+import { dict, getLang, isLang } from "@/lib/i18n";
 import { ownerJobError } from "@/lib/advideo/job-error";
 import { reviewIdea, ReviewFailed } from "@/lib/ai/review-idea";
 import { can } from "@/lib/workspace/roles";
@@ -58,10 +60,16 @@ async function factsOf(jobId: string, fiction: boolean): Promise<VideoFacts | un
   try {
     const row = await db.adVideo.findUnique({ where: { id: jobId }, select: { spec: true } });
     if (!row) return undefined;
-    const spec = (row.spec ?? {}) as { format?: unknown; noPhotos?: unknown; fiction?: unknown };
+    const spec = (row.spec ?? {}) as { format?: unknown; noPhotos?: unknown; fiction?: unknown; ownText?: unknown; ownerPhotos?: unknown };
     const { lang, kind } = langAndKindOf(row.spec);
     const facts: VideoFacts = { lang, kind, format: kind === "story" && spec.format === "wide" ? "wide" : "vertical" };
-    if (kind === "story") facts.photos = fiction || spec.fiction === true ? "fiction" : spec.noPhotos === true ? "off" : "on";
+    if (kind === "story") {
+      facts.photos = fiction || spec.fiction === true ? "fiction" : spec.noPhotos === true ? "off" : "on";
+      // The source of the story and the owner's own pictures in it, as the stored job says (the stub only holds what really is used).
+      if (spec.ownText === true) facts.source = "owner";
+      const own = Array.isArray(spec.ownerPhotos) ? spec.ownerPhotos.filter((u) => typeof u === "string").length : 0;
+      if (own > 0) facts.ownPictures = own;
+    }
     return facts;
   } catch {
     return undefined;
@@ -102,6 +110,11 @@ export async function createVideoAction(
     aiModel?: string;
     /** The chat's own deadline (epoch ms): the chat turn is part of the same 60 s function, so the script and voice stop in time for it. */
     deadline?: number;
+    /**
+     * A story only: the addresses of the pictures the owner attached to his request. They are the story's backdrops before any Wikimedia photograph
+     * (src/lib/advideo/owner-photos.ts). Only this workspace's own uploads are kept, whatever is sent.
+     */
+    photoUrls?: string[];
   },
 ): Promise<VideoResult> {
   // The function has 60 seconds from here: the script and voice that run after the answer share what is left of them (see the deadline below).
@@ -118,13 +131,17 @@ export async function createVideoAction(
   // A story is told from the owner's idea: with no idea (a word or two at least) there is nothing to go on.
   if (story && storyTooShort(topic)) return { ok: false, error: r.e.topic };
   // The owner's own words decide whether the story is invented (never the rewritten idea of a review), and whether it is wide (stories only).
-  const fiction = story && storyFictionAsked(original);
+  // When the owner pasted the facts (news reports, a long brief), THAT text is the story's source: it is told from it, never from a Wikipedia article,
+  // and it is never fiction. Decided here, from his own words, once.
+  const ownFacts = story ? ownerFactsOf(original) : null;
+  const fiction = story && !ownFacts && storyFictionAsked(original);
   const wide = story && input.format === "wide";
   // Gituas reviews the owner's idea first (when asked, and when there is an idea): an ad against the brand and its products, a story against the
   // page and its earlier videos. A review that cannot be done stops here, before anything is counted, and the owner chooses.
   let reviewed: { text: string; summary: string } | undefined;
   let reviewSkipped: { summary: string } | undefined;
-  if (input.review === true && (story || topic.length >= 3)) {
+  // (His own text is the source of truth: it is never rewritten by a review.)
+  if (input.review === true && !ownFacts && (story || topic.length >= 3)) {
     try {
       const lang = await getLang();
       const rev = await reviewIdea({ tenantId: r.ws.id, storeId: r.store.id, productId: story ? null : input.productId || null, idea: topic, kind: story ? "story" : "video", lang });
@@ -157,7 +174,9 @@ export async function createVideoAction(
     // Real photographs from Wikimedia Commons for a true story: on unless the owner switched them off (the pipeline decides when they apply).
     photos: input.photos,
     // A story the owner did not ask Gituas to review goes through literally: the writer gets the request as typed and nothing about the page.
-    ...(story ? { literal: input.review !== true } : {}),
+    ...(story ? { literal: !!ownFacts || input.review !== true } : {}),
+    ...(ownFacts ? { ownText: true } : {}),
+    ...(story && input.photoUrls ? { ownerPhotos: ownerPhotoUrls(input.photoUrls, r.ws.id) } : {}),
     // Decided once, from the owner's own words (true when they asked for fiction, false when not): the pipeline keeps it in the job and every attempt
     // follows it; it never decides again from the (possibly rewritten) idea. An ad carries none.
     ...(story ? { fiction } : {}),
@@ -298,11 +317,19 @@ export type VideoJobStatus =
  * what the owner needs to check it (the case, the told-from-memory and recent notes, the photo credits) from `story`.
  */
 export async function videoJobStatusAction(jobId: string): Promise<VideoJobStatus> {
-  const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  const [ws, ui] = await Promise.all([currentWorkspace(), getLang()]);
+  // A video the chat started answers in the language of that chat (the language the owner wrote in, kept with the job), not the screen's.
+  let t = dict(ui);
   if (!ws || !adVideoEnabled()) return { ok: false, error: t.video.errors.signIn };
   if (!can(ws.role, "publish")) return { ok: false, error: t.video.errors.notAllowed };
   const job = await db.adVideo.findFirst({ where: { id: String(jobId), tenantId: ws.id }, select: { status: true, videoUrl: true, videoPath: true, caption: true, error: true, spec: true } });
   if (!job) return { ok: false, error: t.video.errors.state };
+  try {
+    const link = await db.chatJob.findFirst({ where: { tenantId: ws.id, kind: "advideo", jobId: String(jobId) }, select: { lang: true } });
+    if (link && isLang(link.lang)) t = dict(link.lang);
+  } catch {
+    /* no chat job (a video made on the Video page), or the table is not there yet: the screen's language stays */
+  }
   const ready = ["RENDERED", "POSTING", "POSTED"].includes(job.status);
   const { kind } = langAndKindOf(job.spec);
   const story: StoryStatusView | undefined =
@@ -314,5 +341,5 @@ export async function videoJobStatusAction(jobId: string): Promise<VideoJobStatu
           credits: creditsOf(job.spec).map((c) => ({ title: c.title, author: c.author, licence: c.licence, page: c.page })),
         }
       : undefined;
-  return { ok: true, status: job.status, url: ready ? job.videoUrl : null, pathname: ready ? job.videoPath : null, caption: job.caption, error: ownerJobError(job.status, job.error, t.video.errors), ...(story ? { story } : {}) };
+  return { ok: true, status: job.status, url: ready ? job.videoUrl : null, pathname: ready ? job.videoPath : null, caption: job.caption, error: ownerJobError(job.status, job.error, t.video.errors) ?? (job.status === "FAILED" ? t.video.errors.jobFailed : null), ...(story ? { story } : {}) };
 }

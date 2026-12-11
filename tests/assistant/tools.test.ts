@@ -80,9 +80,9 @@ describe("parseProposal", () => {
     expect(parseProposal({ tool: "set_daily_video", args: { mode: "ALWAYS" } }, ids)).toBeNull();
   });
 
-  it("lets a story's idea run to 1200 characters and cuts nothing here (an ad's idea is cut to 300 further down)", () => {
-    expect(parseProposal({ tool: "make_video", args: { idea: "x".repeat(1200), kind: "story" } }, ids)).not.toBeNull();
-    expect(parseProposal({ tool: "make_video", args: { idea: "x".repeat(1201), kind: "story" } }, ids)).toBeNull();
+  it("lets a story's idea run to 6000 characters (pasted news reports) and cuts nothing here (an ad's idea is cut to 300 further down)", () => {
+    expect(parseProposal({ tool: "make_video", args: { idea: "x".repeat(6000), kind: "story" } }, ids)).not.toBeNull();
+    expect(parseProposal({ tool: "make_video", args: { idea: "x".repeat(6001), kind: "story" } }, ids)).toBeNull();
     expect(parseProposal({ tool: "make_video", args: { idea: "xy" } }, ids)).toBeNull();
   });
 

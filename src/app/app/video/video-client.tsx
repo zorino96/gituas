@@ -53,6 +53,8 @@ export interface VideoJobView {
   subjectUrl?: string | null;
   /** Gituas chose the case itself, because the idea named none. */
   subjectChosen?: boolean;
+  /** The story was told from the owner's own text (no article): the card says so. */
+  ownText?: boolean;
   /** The story was told from memory (its Wikipedia article could not be read): the card says so, and there is no source link. */
   fromMemory?: boolean;
   /** The story is about a very recent case (it may name people who are still alive): the card says to check every fact. */
@@ -831,6 +833,7 @@ function JobCard({ job, canFb, canIg }: { job: VideoJobView; canFb: boolean; can
               </a>
             </>
           )}
+          {job.ownText && ` · ${v.sourceOwnText}`}
           {job.subjectChosen && ` · ${v.subjectChosenNote}`}
         </p>
       )}

@@ -3,13 +3,14 @@
 // through runShopTool, so every check of the old confirm path (connected accounts, several Pages refused unless the person chose one
 // in the chat, JPEG for Instagram, product matching, plan limits, the image and video switches) is the one and only copy.
 
-import { postProblem, storyAttachmentsNotUsed, type PostProblem } from "@/app/app/assistant/run-shop-tool";
+import { postProblem, storyAttachmentsNotUsed, storyPictures, type PostProblem } from "@/app/app/assistant/run-shop-tool";
 import { videoChoice } from "@/app/app/video/choice";
 import { hasPlanArgs, ideaLength, mergeDailyPlan, PLAN_IDEA_MAX, type DailyArgs } from "@/app/app/video/daily-plan";
 import { storyTooShort, wantsWide } from "@/app/app/video/story-form";
 import type { Connections } from "@/app/app/data";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { storyFictionAsked } from "@/lib/advideo/lang";
+import { ownerFactsOf } from "@/lib/advideo/owner-source";
 import { parseVideoAutoPlan, type VideoAutoPlan } from "@/lib/advideo/plan";
 import { imageEnabled } from "@/lib/ai/image";
 import { addedWords } from "@/lib/assistant/added-words";
@@ -25,6 +26,8 @@ import { baghdadLocalToUtc, scheduleProblem } from "@/lib/merchant/schedule";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { parsePrice } from "@/lib/shop/forms";
 import { instagramPhrase, pagePhrase } from "./reads-accounts";
+import { chatLangOf } from "../language";
+import { TIKTOK_TOOL_NOTE } from "../tiktok-words";
 import { attachmentsOf, clip, latestAttachmentIds, pinOf, platformName, refuse, runShop, shopFor } from "./writes-common";
 import { CARD, LABEL, NEW } from "./writes-words";
 
@@ -69,12 +72,17 @@ function cardOf(
     // Every story is told from a real documented case (the one the idea names, or one Gituas chooses), or, when the idea says fiction, invented
     // and said so (src/lib/advideo/lang.ts storyFictionAsked). The photographs are the free ones from Wikimedia Commons where they are found,
     // unless switched off.
-    const fiction = storyFictionAsked((args as { idea?: unknown }).idea as string | undefined);
+    // When the owner pasted the facts (news reports, a long brief), the story is told from that text and never from an article (owner-source.ts).
+    const ownText = ownerFactsOf((args as { idea?: unknown }).idea as string | undefined) !== null;
+    const fiction = !ownText && storyFictionAsked((args as { idea?: unknown }).idea as string | undefined);
     const noPhotos = (args as { photos?: unknown }).photos === false;
-    const note = fiction ? CARD.videoStoryFiction : noPhotos ? CARD.videoStoryRealNoPhotos : CARD.videoStoryReal;
+    const note = ownText ? CARD.videoStoryOwnText : fiction ? CARD.videoStoryFiction : noPhotos ? CARD.videoStoryRealNoPhotos : CARD.videoStoryReal;
     lines.push({ label: NEW.field.note[ctx.lang], value: note[ctx.lang] });
     // The length and the YouTube sentence sit here too, BEFORE Confirm: the owner who asked for 30 seconds or for YouTube reads what is really made.
     lines.push({ label: t.assistant.fields.length, value: fiction ? t.assistant.done.videoLengthFiction : t.assistant.done.videoLengthStory });
+    // The pictures the owner attached are the story's own photos (before any Wikimedia photograph, no credit): said before Confirm.
+    const own = storyPictures(attachmentsOf(ctx), video.latest ?? null);
+    if (own.length) lines.push({ label: CARD.ownPicturesLabel[ctx.lang], value: t.assistant.done.videoOwnPictures(own.length) });
     lines.push({ label: t.assistant.fields.youtube, value: t.assistant.done.videoNotYouTube });
     if (video.wideAuto) lines.push({ label: NEW.field.note[ctx.lang], value: CARD.videoWideAuto[ctx.lang] });
     // What the owner attached to this message and a story cannot use is said FIRST, on the card, before Confirm: never in silence.
@@ -304,7 +312,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
   defineWrite({
     name: "make_video",
     description:
-      "Start a short AI video for the shop: an ad of about 35 seconds or a story of about 60 to 70 seconds (a story aims for about 30 seconds when its idea asks for a short video, with no promise). idea: what the video is about, in the owner's own words (up to 1200 characters; an ad's idea is cut to 300). " +
+      "Start a short AI video for the shop: an ad of about 35 seconds or a story of about 60 to 70 seconds (a story aims for about 30 seconds when its idea asks for a short video, with no promise). idea: what the video is about, in the owner's own words (up to 1200 characters, or up to 6000 when the owner pasted the facts; an ad's idea is cut to 300). " +
       "The video language is the owner's choice: language is \"ckb\" (Sorani Kurdish), \"ar\" (Arabic) or \"en\" (English), and the whole video follows it (script, on-screen text, voice, layout, post text). " +
       "Pass language only when the owner explicitly names the video language (for example \"in English\"); the language of their chat message or of their idea says nothing about it, so otherwise leave it out and the shop's own video language is used (get_settings, area video, dailyVideo.videoLanguage; Sorani when none is saved). Never write the language into the idea (no \"only in Kurdish\" or \"in English\"). " +
       "kind: \"ad\" promotes the brand or a product (product: the exact name, or the id from list_products, of the product it features, if any); \"story\" is a story or content video (for example a mystery or a history story for a story channel): it needs no product, price, delivery line or phone number. " +
@@ -340,7 +348,9 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
           wideAuto = true;
         }
       }
-      const card = cardOf(ctx, "make_video", args, shop, {
+      // The card is in the language the owner writes to the chat in (the notices about their pictures and the story are read before Confirm).
+      const lang = await chatLangOf(ctx);
+      const card = cardOf(lang === ctx.lang ? ctx : { ...ctx, lang }, "make_video", args, shop, {
         lang: choice.lang,
         kind: choice.kind,
         format: wide ? "wide" : "vertical",
@@ -358,6 +368,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "Publish a post right now to Facebook and/or Instagram. caption: the post text (it may be empty only when a file is attached). targets: [\"FB\"], [\"IG\"] or both; Instagram needs a picture (JPEG) or a video. " +
       "media: the id of one attached file, for example \"a1\". product: the exact name, or the id from list_products, of the product the post is about. " +
       "Refused when a platform is not connected, or when there are several Pages or Instagram accounts and the person has not chosen one in the chat (show_accounts lets them choose). It posts as the account they chose, and the card names it. " +
+      `${TIKTOK_TOOL_NOTE} ` +
       `${CAROUSEL_POST_ARGS} ` +
       `surface: ${STORY_POST_ARGS}`,
     schema: SCHEMAS.post_now,
@@ -376,6 +387,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     description:
       "Publish a post to Facebook and/or Instagram at a later time. Same arguments as post_now, plus when: Baghdad wall-clock time as YYYY-MM-DDTHH:mm, from 10 minutes to 60 days from now. " +
       "Work out the date from the current Baghdad time in the account snapshot; never guess it. " +
+      `${TIKTOK_TOOL_NOTE} ` +
       `${CAROUSEL_POST_ARGS} ` +
       `surface: ${STORY_POST_ARGS}`,
     schema: SCHEMAS.schedule_post,

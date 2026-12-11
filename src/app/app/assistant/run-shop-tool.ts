@@ -6,6 +6,7 @@
 // Each tool goes through the same server action the app's own screens use, with that action's own checks and limits.
 
 import { adVideoEnabled } from "@/lib/advideo/enabled";
+import { OWNER_PHOTOS_MAX } from "@/lib/advideo/owner-photos";
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
 import { imageEnabled } from "@/lib/ai/image";
 import type { ToolName } from "@/lib/assistant/tools";
@@ -58,18 +59,34 @@ const platformOf = (tg: string) => (tg === "FB" ? "Facebook" : tg === "IG" ? "In
 
 const ID = /^a\d{1,2}$/;
 
+/** The files the owner attached to THIS request (see storyAttachmentsNotUsed for how they are told apart). */
+function requestFiles(atts: readonly ChatAttachment[], latest?: readonly string[] | null, madeName?: string): ChatAttachment[] {
+  if (latest === null || (latest && latest.length === 0)) return [];
+  // The classic screen has no message ids: a picture it made itself is told apart by its name (the dictionary's "AI picture").
+  return latest ? atts.filter((x) => latest.includes(x.id)) : atts.filter((x) => x.name !== madeName);
+}
+
 /**
- * What a story cannot use of the files the owner attached to their LATEST message: a video (Gituas cannot learn from a video yet) and a picture
- * (a story is told from its own case and the free photographs that are found, not from the owner's pictures). `latest` is the ids of the files of
- * that message (null when they cannot be read: nothing is claimed; left out, as the classic assistant screen does, every file given counts, because
- * that screen only sends the files of the request in hand). A picture the chat made itself, and a file from an earlier message, are not part of this
- * request, so they are never counted (by id, not by any name). The card and the result both say it, in the owner's words.
+ * The pictures of the owner's LATEST message that a story uses as its photos (the first OWNER_PHOTOS_MAX, in the order he attached them): they come
+ * before any Wikimedia Commons photograph and need no credit. A picture the chat made itself and a file of an earlier message are not part of this
+ * request (by id, not by name).
+ */
+export function storyPictures(atts: readonly ChatAttachment[], latest?: readonly string[] | null, madeName?: string): ChatAttachment[] {
+  return requestFiles(atts, latest, madeName)
+    .filter((x) => x.kind === "image")
+    .slice(0, OWNER_PHOTOS_MAX);
+}
+
+/**
+ * What a story cannot use of the files the owner attached to their LATEST message: a video (Gituas cannot learn from a video yet) and the pictures
+ * beyond the first six (a story takes at most six of the owner's pictures; those it takes are used as its photos, see storyPictures). `latest` is
+ * the ids of the files of that message (null when they cannot be read: nothing is claimed; left out, as the classic assistant screen does, every
+ * file given counts, because that screen only sends the files of the request in hand). A picture the chat made itself, and a file from an earlier
+ * message, are not part of this request, so they are never counted (by id, not by any name). The card and the result both say it, in the owner's words.
  */
 export function storyAttachmentsNotUsed(atts: readonly ChatAttachment[], latest?: readonly string[] | null, madeName?: string): { video: boolean; picture: boolean } {
-  if (latest === null || (latest && latest.length === 0)) return { video: false, picture: false };
-  // The classic screen has no message ids: a picture it made itself is told apart by its name (the dictionary's "AI picture").
-  const mine = latest ? atts.filter((x) => latest.includes(x.id)) : atts.filter((x) => x.name !== madeName);
-  return { video: mine.some((x) => x.kind === "video"), picture: mine.some((x) => x.kind === "image") };
+  const mine = requestFiles(atts, latest, madeName);
+  return { video: mine.some((x) => x.kind === "video"), picture: mine.filter((x) => x.kind === "image").length > OWNER_PHOTOS_MAX };
 }
 
 /**
@@ -90,6 +107,8 @@ function videoStartedText(
     const unused = storyAttachmentsNotUsed(atts, latest, a.done.pictureName);
     if (unused.video) lines.push(a.done.videoNotUsedVideo);
     if (unused.picture) lines.push(a.done.videoNotUsedPicture);
+    // The pictures the story really kept are read back from the stored job (facts.ownPictures), never from what was asked.
+    if (r.facts?.ownPictures) lines.push(a.done.videoOwnPictures(r.facts.ownPictures));
   }
   lines.push(a.done.videoStarted);
   const facts = r.facts;
@@ -102,7 +121,8 @@ function videoStartedText(
     if (facts.kind === "story") {
       if (facts.photos === "fiction") lines.push(a.done.videoFiction);
       else {
-        lines.push(a.done.videoCase);
+        // A story told from the text the owner gave says so: no article is looked up.
+        lines.push(facts.source === "owner" ? a.done.videoCaseOwner : a.done.videoCase);
         if (facts.photos === "off") lines.push(a.done.videoPhotosOff);
         else lines.push(a.done.videoPhotosOn, a.done.videoCredits);
       }
@@ -348,6 +368,8 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         ...(typeof args.photos === "boolean" ? { photos: args.photos } : {}),
         // The shape of a story (wide 16:9 for YouTube): only "wide" or "vertical" is passed on; an ad ignores it (the action decides).
         ...(args.format === "wide" || args.format === "vertical" ? { format: args.format } : {}),
+        // The pictures the owner attached to this request are a story's photos, before any Wikimedia photograph (an ad has its own reference pictures).
+        ...(choice.kind === "story" ? { photoUrls: storyPictures(atts, input.latestAttachmentIds, a.done.pictureName).map((x) => x.url) } : {}),
       });
       if (!r.ok) return { ok: false, error: r.error };
       return { ok: true, text: videoStartedText(t, r, choice.kind === "story", atts, input.latestAttachmentIds), jobId: r.id };
