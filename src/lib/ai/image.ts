@@ -18,8 +18,55 @@ const SIZE: Record<ImageShape, string> = { square: "1024x1024", portrait: "1024x
 const ENDPOINT = "https://api.openai.com/v1/images";
 const QUALITY = "medium";
 
+// Without an OpenAI key the picture is made through OpenRouter (OPENROUTER_API_KEY, the key the chat already uses):
+//   OPENROUTER_IMAGE_MODEL  default google/gemini-nano-banana-2.1 (an image-output model; about 4 cents a picture)
+const openaiKey = (): string => process.env.OPENAI_API_KEY?.trim() ?? "";
+const openrouterKey = (): string => (process.env.OPENROUTER_ENABLED?.trim() === "0" ? "" : process.env.OPENROUTER_API_KEY?.trim() ?? "");
+
 export function imageEnabled(): boolean {
-  return !!process.env.OPENAI_API_KEY?.trim() && process.env.AI_IMAGE_ENABLED?.trim() !== "0";
+  return (!!openaiKey() || !!openrouterKey()) && process.env.AI_IMAGE_ENABLED?.trim() !== "0";
+}
+
+const OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions";
+const RATIO: Record<ImageShape, string> = { square: "1:1", portrait: "2:3" };
+
+/** The picture through OpenRouter's chat endpoint with image output. Same errors as the OpenAI path. */
+async function createImageOpenRouter(key: string, prompt: string, shape: ImageShape, refs: ReferencePicture[], timeoutMs: number): Promise<Buffer> {
+  const model = process.env.OPENROUTER_IMAGE_MODEL?.trim() || "google/gemini-nano-banana-2.1";
+  const text = `Make one picture (${shape === "portrait" ? "portrait, 2:3" : "square, 1:1"}). ${refs.length ? "Keep the product exactly as the reference pictures show it. " : ""}${prompt}`;
+  const content: unknown[] = [{ type: "text", text }];
+  for (const r of refs) content.push({ type: "image_url", image_url: { url: `data:${r.mime};base64,${r.bytes.toString("base64")}` } });
+  let res: Response;
+  let raw: string;
+  try {
+    res = await fetch(OPENROUTER_CHAT, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": "https://gituas.com", "X-Title": "Gituas" },
+      body: JSON.stringify({ model, messages: [{ role: "user", content }], modalities: ["image", "text"], image_config: { aspect_ratio: RATIO[shape] }, usage: { include: true } }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    raw = await res.text();
+  } catch (e) {
+    throw new ImageError(e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError") ? "timeout" : "failed");
+  }
+  if (!res.ok) {
+    if (res.status === 429 || res.status >= 500) throw new ImageError("busy");
+    if (res.status === 401 || res.status === 402 || res.status === 403) throw new ImageError("config");
+    if (res.status === 400) throw new ImageError("refused");
+    throw new ImageError("failed");
+  }
+  let url: unknown = null;
+  try {
+    const body = JSON.parse(raw) as { choices?: { message?: { images?: { image_url?: { url?: unknown } }[] } }[]; usage?: { cost?: unknown } };
+    url = body.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    console.info("[ai-image] usage", JSON.stringify({ via: "openrouter", model, shape, refs: refs.length, costUsd: body.usage?.cost ?? null }));
+  } catch {
+    url = null;
+  }
+  const m = typeof url === "string" ? /^data:image\/[a-z+.-]+;base64,(.+)$/i.exec(url) : null;
+  // No picture back is how these models refuse (they answer in text instead).
+  if (!m) throw new ImageError("refused");
+  return Buffer.from(m[1], "base64");
 }
 
 export type ImageFailure = "busy" | "refused" | "config" | "failed" | "timeout";
@@ -38,8 +85,9 @@ export interface ReferencePicture {
 
 /** The picture as PNG bytes. Throws ImageError; never echoes the provider's own message. */
 export async function createImage(input: { prompt: string; shape: ImageShape; refs?: ReferencePicture[]; /** For the danger filter's audit row. */ tenantId?: string }, timeoutMs = 55_000): Promise<Buffer> {
-  const key = process.env.OPENAI_API_KEY?.trim();
-  if (!key || process.env.AI_IMAGE_ENABLED?.trim() === "0") throw new ImageError("config");
+  const key = openaiKey();
+  const orKey = openrouterKey();
+  if ((!key && !orKey) || process.env.AI_IMAGE_ENABLED?.trim() === "0") throw new ImageError("config");
   const model = process.env.OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2";
   const refs = (input.refs ?? []).slice(0, 4);
   const prompt = input.prompt.trim().slice(0, 3_000);
@@ -51,6 +99,7 @@ export async function createImage(input: { prompt: string; shape: ImageShape; re
     if (e instanceof ScreenBlocked) throw new ImageError("refused");
     throw e;
   }
+  if (!key) return createImageOpenRouter(orKey, prompt, input.shape, refs, timeoutMs);
 
   let res: Response;
   try {
