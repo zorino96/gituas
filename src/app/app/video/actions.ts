@@ -14,6 +14,7 @@ import { isVideoLang, langAndKindOf, storyFictionAsked, voiceFor } from "@/lib/a
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
 import { isRefPath, removeRef } from "@/lib/advideo/refs";
 import { getDailyBrief, loadMarketNotes, readTodaysBrief, saveMarketNotes } from "@/lib/advideo/strategy";
+import { allowedModelOf } from "@/lib/chat/model-choice";
 import { dict, getLang } from "@/lib/i18n";
 import { ownerJobError } from "@/lib/advideo/job-error";
 import { reviewIdea, ReviewFailed } from "@/lib/ai/review-idea";
@@ -97,6 +98,8 @@ export async function createVideoAction(
     kind?: string;
     photos?: boolean;
     format?: string;
+    /** The catalog model the chat thread uses (the writers try it first); kept only when this workspace may use it. */
+    aiModel?: string;
     /** The chat's own deadline (epoch ms): the chat turn is part of the same 60 s function, so the script and voice stop in time for it. */
     deadline?: number;
   },
@@ -144,6 +147,7 @@ export async function createVideoAction(
     topic: topic || null,
     productId: story ? null : input.productId || null,
     voice: voiceFor(videoLang, input.voice, kind),
+    aiModel: await allowedModelOf(r.ws.id, input.aiModel),
     targets,
     autoPost: input.publish && targets.length > 0,
     source: "MANUAL",

@@ -6,6 +6,7 @@ import { linkChatJob } from "../jobs";
 import { loadConnections } from "@/app/app/data";
 import type { ToolName } from "@/lib/assistant/tools";
 import { ToolRefusal, type Card, type ChatAttachment, type ToolCtx, type WriteResult } from "@/lib/chat/types";
+import { videoModelFor } from "../model-choice";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 
@@ -99,7 +100,7 @@ export async function runShop(ctx: ToolCtx, tool: ToolName, args: object): Promi
     // A video started here prepares its script and voice inside this same function: the writer is held to this turn's deadline.
     deadline: ctx.deadline,
     // A story's "not used" lines are about the files of the owner's latest message only (read only for the one tool that says them).
-    ...(tool === "make_video" ? { latestAttachmentIds: await latestAttachmentIds(ctx) } : {}),
+    ...(tool === "make_video" ? { latestAttachmentIds: await latestAttachmentIds(ctx), aiModel: await videoModelFor({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId }) } : {}),
   });
   if (!r.result.ok) return { ok: false, text: r.result.error };
   const done = r.result;

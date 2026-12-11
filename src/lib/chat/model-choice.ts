@@ -71,6 +71,26 @@ export async function chatModelFor(i: { tenantId: string; userId: string; thread
   }
 }
 
+/**
+ * The model the AI-video writers (script, director, strategist, picture prompts) try first: the same choice as a chat turn (the thread's, else
+ * the person's, else the workspace's), checked against the catalog and the workspace's plan or credit. The thread comes either as its model
+ * (threadModel) or as its id (threadId, read here). The person is optional (a video made by the page or the automation may have none).
+ * undefined = no choice or none allowed: the AI-video order is then exactly as it always was. Never throws.
+ */
+export async function videoModelFor(i: { tenantId: string; userId?: string | null; threadModel?: string | null; threadId?: string | null }): Promise<string | undefined> {
+  try {
+    const [t, u, th, access] = await Promise.all([
+      db.tenant.findUnique({ where: { id: i.tenantId }, select: { aiModel: true } }),
+      i.userId ? db.user.findUnique({ where: { id: i.userId }, select: { aiModel: true } }) : null,
+      i.threadModel === undefined && i.threadId ? db.chatThread.findFirst({ where: { id: i.threadId, tenantId: i.tenantId }, select: { model: true } }) : null,
+      modelAccessOf(i.tenantId),
+    ]);
+    return chooseChatModel({ thread: i.threadModel ?? th?.model, user: u?.aiModel, workspace: t?.aiModel }, access) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Saves the thread's choice (null clears it). False when the id is not allowed or the thread is not the person's. */
 export async function setThreadModel(id: string, who: { tenantId: string; userId: string }, model: string | null): Promise<boolean> {
   if (model !== null) {

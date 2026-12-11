@@ -9,9 +9,12 @@
 import { screenOrThrow } from "./screen";
 import { AiUnavailable } from "./unavailable";
 import { altAllows, altJson, altModels, AltReplyError } from "./alt";
+import { billedCostUsd } from "./billed";
+import { chosenAllows, chosenJson, chosenKey, ChosenReplyError } from "./chosen";
 import { deepseekAllows, deepseekJson, DeepseekReplyError } from "./deepseek";
 import { kurdggConfigured, kurdggJson, KurdggReplyError, MIN_MAX_TOKENS } from "./kurdgg";
-import { chooseTier, recordSpend, type Meter } from "./meter";
+import { chooseTier, recordCostUsd, recordSpend, type Meter } from "./meter";
+import { mayUseOpenrouter, openrouterConfigured } from "./openrouter";
 import { noteRouterFailure, routerAllows, routerJson } from "./router";
 import { estimateTokens, opusAvailable, type AiTier } from "./models";
 
@@ -62,6 +65,12 @@ export interface JsonCall {
    * with pictures are skipped, so that one goes to the main provider first.
    */
   prefer?: "video" | "kurdish" | "kurdish-video";
+  /**
+   * A catalog model (OpenRouter slug) the person chose in the chat picker, already checked by the caller against the catalog, the plan
+   * and the credit (videoModelFor). Tried FIRST when the call has a meter, OpenRouter is configured and the workspace may pay for it;
+   * billed at the reply's real cost like a chat turn. Any failure or an unusable reply goes on to the order below, unchanged.
+   */
+  chosenModel?: string;
 }
 
 /**
@@ -285,6 +294,38 @@ export async function completeJson<T = unknown>(
     return null;
   };
 
+  // The person's own choice (call.chosenModel): one try, before every other step, billed at the reply's cost like a chat turn (also an
+  // unusable reply, and a guess for a timeout). It needs a workspace to bill and one that may pay for an OpenRouter model.
+  if (chosenAllows(call, call.chosenModel) && call.meter && openrouterConfigured() && !cooling(chosenKey(call.chosenModel))) {
+    const model = call.chosenModel;
+    const meter = call.meter;
+    // Time is kept back for the ordinary steps after it: half of what is left, at most 20 s.
+    const timeout = Math.min(TIMEOUT[call.strength], remaining() - 500 - Math.min(20_000, remaining() / 2));
+    if (timeout >= STANDBY_MIN_MS && (await mayUseOpenrouter(meter.scope))) {
+      const book = async (usage: { in: number; out: number }, costUsd: number | null) => {
+        try {
+          await recordCostUsd(meter, billedCostUsd(usage, costUsd, model));
+        } catch {
+          /* the answer is kept; the month's count is one call short */
+        }
+      };
+      try {
+        const result = await chosenJson(call, timeout, model, meter.scope);
+        await book(result.usage ?? { in: 0, out: 0 }, result.costUsd); // paid for, whether or not the shape fits
+        const data = validate(result.data);
+        if (data !== null) return { data, model: result.model };
+        errors.push("chosen: the reply did not have the shape we need");
+      } catch (e) {
+        if (e instanceof ChosenReplyError) await book(e.usage, e.costUsd);
+        else if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
+          await book({ in: estimateTokens(`${call.system}${call.user}`), out: Math.ceil(Math.max(call.maxTokens ?? 2000, MIN_MAX_TOKENS) / 2) }, null);
+        }
+        errors.push(`chosen: ${message(e)}`);
+        if (!(e instanceof ChosenReplyError)) cool(chosenKey(model));
+      }
+    }
+  }
+
   let deepseekDone = false;
   // AI_KURDISH_ORDER=off switches the Sorani order off (every call then follows AI_ORDER).
   const kurdishVideo = call.prefer === "kurdish-video";
@@ -376,6 +417,6 @@ export async function completeJson<T = unknown>(
     }
   }
   // Only the HTTP status or the kind of failure is logged: the text of an error can carry a piece of a reply.
-  console.error("[ai] no provider answered:", errors.map((e) => /^((deepseek|alt): )?HTTP \d{3}/.exec(e)?.[0] ?? (/^(deepseek|alt):/.test(e) ? `${e.split(":")[0]}: no usable reply` : "no usable reply")).join(" | ") || "none tried");
+  console.error("[ai] no provider answered:", errors.map((e) => /^((deepseek|alt|chosen): )?HTTP \d{3}/.exec(e)?.[0] ?? (/^(deepseek|alt|chosen):/.test(e) ? `${e.split(":")[0]}: no usable reply` : "no usable reply")).join(" | ") || "none tried");
   throw new AiUnavailable(errors.join("; ") || "the AI did not answer");
 }

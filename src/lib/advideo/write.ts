@@ -434,6 +434,11 @@ export interface WriteInput extends DirectorContext {
   /** The store whose allowance pays for the call. */
   meter?: Meter;
   /**
+   * The catalog model the person chose in the chat picker (already checked against the plan and credit, see videoModelFor): the script is asked
+   * of it FIRST. When it fails, or (a Sorani script) the spec fails its checks, the second go uses today's order unchanged.
+   */
+  chosenModel?: string;
+  /**
    * When the function that runs this must be done (ms since the epoch). A story's calls and its Sorani proofreader are held
    * to what is left of it, so the script is saved before the function is cut off; without one only STORY_BUDGET_MS applies.
    */
@@ -618,6 +623,9 @@ export async function writeAdSpec(input: WriteInput): Promise<Written> {
           strength: "strong",
           maxTokens: story ? STORY_MAX_TOKENS[tier] : AD_MAX_TOKENS[tier],
           meter: input.meter,
+          // The chosen model writes the first go (and, outside Sorani, the corrections of a go that did not fit); a Sorani script that
+          // failed its checks is rewritten by the ordinary order, so a model that cannot write Sorani does not get a second chance.
+          ...(input.chosenModel && !(lang === "ckb" && attempt > 0) ? { chosenModel: input.chosenModel } : {}),
           ...(withPictures ? { images: input.images } : {}),
         },
         story ? Math.max(5_000, Math.min(timeout, left())) : timeout,

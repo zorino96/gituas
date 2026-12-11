@@ -14,13 +14,15 @@ import type { Lang } from "@/lib/i18n/lang";
 import { altConfigured, altModels } from "./alt";
 import { deepseekConfigured, deepseekModel } from "./deepseek";
 import { kurdggConfigured, kurdggHeaders, partsText } from "./kurdgg";
-import { catalogModel, MODEL_CATALOG } from "./catalog";
+import { billedCostUsd } from "./billed";
 import { chooseTier, recordCostUsd, recordSpend, type Meter } from "./meter";
 import { estimateTokens, microUsd, modelFor } from "./models";
 import { cleanModel, isFreeOpenrouterModel, mayUseOpenrouter, openrouterConfigured, openrouterExtra, openrouterHeaders, OPENROUTER_URL, readCostUsd } from "./openrouter";
 import { AiUnavailable, coolStep, kurdishOrder, mainOrder, stepCooling } from "./provider";
 import { ScreenBlocked } from "./screen";
 import { screenChatMessages } from "./screen-chat";
+
+export { billedCostUsd };
 
 /** A part of a user message that carries more than text (OpenAI format; OpenRouter reads "file" parts with its file parser). */
 export type ContentPart =
@@ -313,25 +315,6 @@ async function request(t: Target, messages: ChatMsg[], tools: ChatToolSpec[], ma
   if (!r.text && !r.toolCalls.length) throw new EmptyChatReply(usage, costUsd, !!t.billed && !r.usage && r.costUsd == null);
   return { text: r.text, toolCalls: r.toolCalls, model: `${t.key}/${r.model ?? t.model}`, usage, finish: r.finish, ...(t.billed ? { costUsd } : {}) };
 }
-
-/** The catalog entry a model string names: the bare id, or one carrying a provider prefix or a dated suffix (the longest id wins). */
-function catalogEntryOf(model: string | null | undefined): ReturnType<typeof catalogModel> {
-  if (!model) return null;
-  const exact = catalogModel(model);
-  if (exact) return exact;
-  return [...MODEL_CATALOG].sort((a, b) => b.id.length - a.id.length).find((m) => model.includes(m.id)) ?? null;
-}
-
-/**
- * What a billed provider's call cost in USD: its own usage.cost, else the catalog list price of that model, else the dearest list price
- * we know (Opus), never 0.
- */
-export const billedCostUsd = (usage: { in: number; out: number }, costUsd?: number | null, model?: string | null): number => {
-  if (costUsd != null) return costUsd;
-  const m = catalogEntryOf(model);
-  if (m) return Math.max(1e-6, (usage.in * m.priceInUsd + usage.out * m.priceOutUsd) / 1e6);
-  return Math.max(1, microUsd("opus", usage.in, usage.out)) / 1e6;
-};
 
 /**
  * A cautious guess of what a call that timed out cost on a billed provider: the catalog's list price of the chosen model (the dearest

@@ -14,6 +14,7 @@ import { giveBackAutoDay } from "./auto-day";
 import { adVideoEnabled } from "./enabled";
 import { aiFor } from "@/lib/ai/for-store";
 import { chooseTier } from "@/lib/ai/meter";
+import { videoModelFor } from "@/lib/chat/model-choice";
 import { loadProfile } from "@/lib/shop/profile";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { providersFor } from "@/lib/voice/tts";
@@ -87,6 +88,12 @@ export interface CreateInput {
   autoPost: boolean;
   source: "MANUAL" | "AUTO";
   createdById: string | null;
+  /**
+   * The catalog model the person chose in the chat (already checked against the catalog and the plan): kept in the spec stub as `aiModel` and
+   * read back when the script is written, so a video started from a chat thread follows the thread's choice. Absent = the person's and the
+   * workspace's own choice are read then, if there is one.
+   */
+  aiModel?: string | null;
   /** The language of the video; absent = Sorani. */
   lang?: VideoLang;
   /** What the video is; absent = an ad. A story has no product and its idea is the story to tell. */
@@ -173,6 +180,7 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
       ...(story && input.format === "wide" ? { format: "wide" as const } : {}),
       ...(asked ?? {}),
       ...(declared ? { youtube: declared } : {}),
+      ...(input.aiModel ? { aiModel: input.aiModel } : {}),
     };
     const row = await db.adVideo.create({
       data: {
@@ -495,11 +503,15 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     const keeps = { ...langFields(lang, kind), ...keepNoPhotos, ...keepLiteral, ...keepFormat, ...keepFiction, ...keepYoutube };
     // Every model call of this video is counted against the store's monthly AI allowance.
     const ai = aiFor({ tenantId: found.tenantId }, { opus: tier === "PRO" });
+    // The model the person chose for chat (the thread's, kept in the stub; else theirs; else the workspace's) writes the script and the plan
+    // first, when the plan and credit allow it. None chosen or allowed = the usual order, untouched.
+    const stubModel = (found.spec as { aiModel?: unknown } | null)?.aiModel;
+    const chosenModel = await videoModelFor({ tenantId: found.tenantId, userId: found.createdById, threadModel: typeof stubModel === "string" ? stubModel : null });
     // The owner's reference pictures and clips, and today's plan (made once a day, the strategist always on the quick model).
     // A story has no daily plan: it is not about a product or an offer.
     const [refs, planned] = await Promise.all([
       listRefs(found.tenantId, found.storeId),
-      story ? Promise.resolve(null) : getDailyBrief({ tenantId: found.tenantId, storeId: found.storeId, tier: "LITE", timeoutMs: PLAN_TIMEOUT_MS, meter: ai?.meter }).catch(() => null),
+      story ? Promise.resolve(null) : getDailyBrief({ tenantId: found.tenantId, storeId: found.storeId, tier: "LITE", timeoutMs: PLAN_TIMEOUT_MS, meter: ai?.meter, chosenModel }).catch(() => null),
     ]);
     const day = planned?.brief ?? null;
     // What the owner asked for wins over the day's plan: their own words, or a product other than the plan's.
@@ -551,7 +563,7 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     const written = reuse
       ? { spec: reuse as unknown as AdSpec, model: (found.model ?? "reused").replace(/ \(plain storyboard\)$/, ""), fallback: /plain storyboard/.test(found.model ?? "") }
       : await writeAdSpec({
-          tier, brief, topic: found.topic, plan, avoidLooks, recentHooks, images, meter: ai?.meter,
+          tier, brief, topic: found.topic, plan, avoidLooks, recentHooks, images, meter: ai?.meter, chosenModel,
           seed: `${found.storeId}:${baghdadDate(now)}:${found.id}`,
           lang, kind, channel, deadline, mode, photos: photosOn,
           ...(story ? { recentSubjects, literal } : {}),

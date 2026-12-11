@@ -276,6 +276,8 @@ export interface ShopToolInput {
   igDeadlineMs?: number;
   /** The chat's own deadline (epoch ms): a video started from the chat prepares its script and voice inside the same function, so it stops in time (createVideoAction). */
   deadline?: number;
+  /** The catalog model of the chat that confirmed the tool (make_video: the video's writers try it first). */
+  aiModel?: string;
   /** The ids of the files attached to the owner's latest message (null: unknown). A story's "not used" lines are about these only. */
   latestAttachmentIds?: readonly string[] | null;
 }
@@ -337,6 +339,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         publish: false,
         targets: [],
         review: reviewNow,
+        ...(input.aiModel ? { aiModel: input.aiModel } : {}),
         // The chat's turn and the video's script and voice share one 60 s function: the writer is held to the chat's deadline.
         ...(typeof input.deadline === "number" ? { deadline: input.deadline } : {}),
         ...(typeof args.language === "string" ? { lang: args.language } : {}),

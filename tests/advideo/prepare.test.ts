@@ -51,6 +51,8 @@ vi.mock("@/lib/advideo/auto-day", () => ({ giveBackAutoDay: vi.fn(async () => fa
 vi.mock("@/lib/advideo/refs", () => ({ listRefs: vi.fn(), refImagesForModel: vi.fn() }));
 vi.mock("@/lib/advideo/strategy", () => ({ getDailyBrief: vi.fn(), baghdadDate: () => "2026-10-12" }));
 vi.mock("@/lib/shop/profile", () => ({ loadProfile: vi.fn(async () => null) }));
+// Who chose which chat model, and may they, is model-choice's own job (tests/advideo/chosen-model.test.ts); here only that it is asked and used.
+vi.mock("@/lib/chat/model-choice", () => ({ videoModelFor: vi.fn(async () => undefined) }));
 
 import { db } from "@/lib/db";
 import { loadAdBrief } from "@/lib/advideo/brief";
@@ -68,6 +70,7 @@ import { listRefs, refImagesForModel } from "@/lib/advideo/refs";
 import { AD_ICONS, lookFromSeed, type AdLook } from "@/lib/advideo/spec";
 import { getDailyBrief } from "@/lib/advideo/strategy";
 import { loadProfile } from "@/lib/shop/profile";
+import { videoModelFor } from "@/lib/chat/model-choice";
 import { voiceScenes, voiceWasPaid } from "@/lib/advideo/voice";
 import { writeAdSpec } from "@/lib/advideo/write";
 import type { AdScene } from "@/lib/advideo/spec";
@@ -264,6 +267,13 @@ describe("createAdVideo: the language and the kind", () => {
   const input = { tenantId: "t1", storeId: "s1", tier: "LITE" as const, topic: null, productId: null, voice: "shilan", targets: [], autoPost: false, source: "MANUAL" as const, createdById: null };
   const rowOf = () => (m.adVideo.create.mock.calls.at(-1)![0] as { data: Record<string, unknown> }).data;
 
+  it("keeps the chat's chosen model in the spec stub, and writes nothing when none was chosen", async () => {
+    await createAdVideo({ ...input, aiModel: "deepseek/deepseek-v4-flash" });
+    expect(rowOf().spec).toMatchObject({ aiModel: "deepseek/deepseek-v4-flash" });
+    await createAdVideo({ ...input, aiModel: null });
+    expect(rowOf()).not.toHaveProperty("spec");
+  });
+
   it("writes the row a Sorani ad always had: no spec, the voice as it was", async () => {
     expect(await createAdVideo({ ...input, topic: "ئۆفەر", productId: null })).toEqual({ ok: true, id: "v1" });
     expect(rowOf()).toEqual({ tenantId: "t1", storeId: "s1", tier: "LITE", source: "MANUAL", topic: "ئۆفەر", productId: null, voice: "shilan", targets: [], autoPost: false, createdById: null });
@@ -454,6 +464,23 @@ describe("prepareAdVideo", () => {
       fallback: false,
     });
     vi.mocked(voiceScenes).mockImplementation(async ({ scenes }) => scenes.map((scene, i) => ({ scene, url: `https://blob/${i}.mp3` })));
+  });
+
+  it("asks for the chat's model (the thread's, kept in the stub; else the person's) and hands it to the script writer and the planner", async () => {
+    m.adVideo.findUnique.mockResolvedValue(row({ createdById: "u1", spec: { aiModel: "qwen/qwen3.7-flash" } }));
+    vi.mocked(videoModelFor).mockResolvedValue("qwen/qwen3.7-flash");
+    expect(await prepareAdVideo("v1")).toBe(true);
+    expect(videoModelFor).toHaveBeenCalledWith({ tenantId: "t1", userId: "u1", threadModel: "qwen/qwen3.7-flash" });
+    expect(vi.mocked(writeAdSpec).mock.calls[0][0].chosenModel).toBe("qwen/qwen3.7-flash");
+    expect(vi.mocked(getDailyBrief).mock.calls[0][0].chosenModel).toBe("qwen/qwen3.7-flash");
+  });
+
+  it("with no choice the writer and the planner are asked exactly as before", async () => {
+    m.adVideo.findUnique.mockResolvedValue(row());
+    vi.mocked(videoModelFor).mockResolvedValue(undefined);
+    expect(await prepareAdVideo("v1")).toBe(true);
+    expect(vi.mocked(videoModelFor).mock.calls[0][0]).toMatchObject({ tenantId: "t1", threadModel: null });
+    expect(vi.mocked(writeAdSpec).mock.calls[0][0].chosenModel).toBeUndefined();
   });
 
   it("does nothing while the switch is closed", async () => {

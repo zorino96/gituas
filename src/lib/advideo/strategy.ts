@@ -180,6 +180,8 @@ export async function getDailyBrief(input: {
   timeoutMs?: number;
   /** The store whose allowance pays for the call (the plan is always made by Haiku). */
   meter?: Meter;
+  /** The catalog model the person chose (checked, see videoModelFor): asked first, the usual order after it. */
+  chosenModel?: string;
 }): Promise<BriefResult | null> {
   const now = input.now ?? Date.now();
   const date = baghdadDate(now);
@@ -197,7 +199,7 @@ export async function getDailyBrief(input: {
   let brief: DailyBrief | null = null;
   try {
     const call = input.call ?? defaultDirector("LITE", input.meter);
-    const out = await call({ system: PLAN_SYSTEM, user: signalsText(signals), strength: "strong", maxTokens: 900, meter: input.meter }, input.timeoutMs ?? 20_000);
+    const out = await call({ system: PLAN_SYSTEM, user: signalsText(signals), strength: "strong", maxTokens: 900, meter: input.meter, ...(input.chosenModel ? { chosenModel: input.chosenModel } : {}) }, input.timeoutMs ?? 20_000);
     brief = validateBrief(out.data, signals, date, out.model);
   } catch {
     brief = null;
