@@ -123,7 +123,8 @@ export async function schedulePublishAction(
 export async function cancelScheduledAction(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
+  // Cancelling a queued post is a delete: owners and admins only (the chat refuses it to staff too).
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
   const r = await db.scheduledPost.updateMany({ where: { id, tenantId: ws.id, status: "PENDING" }, data: { status: "CANCELLED" } });
   if (r.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
   return { ok: true };

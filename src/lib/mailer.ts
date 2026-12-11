@@ -132,3 +132,69 @@ ${w.why}`,
 </div></body></html>`,
   };
 }
+
+type InviteCopy = { brand: string; subject: (workspace: string) => string; lead: (inviter: string, workspace: string) => string; role: Record<"ADMIN" | "MEMBER", string>; button: string; how: string; expires: string; ignore: string };
+
+const INVITE_COPY: Record<Lang, InviteCopy> = {
+  ckb: {
+    brand: "گیتواس",
+    subject: (w) => `بانگێشتنامە بۆ تیمی ${w} لە گیتواس`,
+    lead: (who, w) => `${who} بانگێشتی کردوویت بۆ ئەوەی لەگەڵیدا کار بکەیت لە هەژماری «${w}» لە گیتواس.`,
+    role: { ADMIN: "ڕۆڵت: بەڕێوەبەر", MEMBER: "ڕۆڵت: کارمەند (پۆست، وەڵامدانەوە و نامە)" },
+    button: "قبوڵکردنی بانگێشتنامە",
+    how: "بە هەژماری خۆت بچۆ ژوورەوە (گووگڵ یان کۆدی ئیمەیڵ). پێویست ناکات وشەی نهێنیی هیچ کەسێک بزانیت.",
+    expires: "ئەم بەستەرە بۆ ٧ ڕۆژ کار دەکات و تەنها یەک جار.",
+    ignore: "ئەگەر ئەمەت چاوەڕێ نەدەکرد، پشتگوێی بخە.",
+  },
+  ar: {
+    brand: "Gituas",
+    subject: (w) => `دعوة للانضمام إلى فريق ${w} على Gituas`,
+    lead: (who, w) => `دعاك ${who} للعمل معه في حساب «${w}» على Gituas.`,
+    role: { ADMIN: "دورك: مدير", MEMBER: "دورك: موظف (النشر والردود والرسائل)" },
+    button: "قبول الدعوة",
+    how: "سجّل الدخول بحسابك الخاص (Google أو رمز البريد). لا تحتاج إلى كلمة مرور أي شخص.",
+    expires: "هذا الرابط صالح لمدة ٧ أيام ويعمل مرة واحدة فقط.",
+    ignore: "إذا لم تكن تتوقع هذه الرسالة، تجاهلها.",
+  },
+  en: {
+    brand: "Gituas",
+    subject: (w) => `You are invited to the ${w} team on Gituas`,
+    lead: (who, w) => `${who} invited you to work with them in the "${w}" workspace on Gituas.`,
+    role: { ADMIN: "Your role: admin", MEMBER: "Your role: staff (post, reply and message)" },
+    button: "Accept the invitation",
+    how: "Sign in with your own account (Google or an e-mail code). You never need anyone else's password.",
+    expires: "This link works for 7 days and only once.",
+    ignore: "If you did not expect this, ignore this e-mail.",
+  },
+};
+
+/** The e-mail that invites a person to a workspace's team. `workspace` and `inviter` are user text, so they are escaped in the HTML. The link is /join/<token>. */
+export function inviteEmail(input: { workspace: string; inviter: string; role: "ADMIN" | "MEMBER"; link: string; lang: Lang }): { subject: string; text: string; html: string } {
+  const { workspace, inviter, role, link, lang } = input;
+  const c = INVITE_COPY[lang] ?? INVITE_COPY.en;
+  const lead = c.lead(inviter, workspace);
+  const dir = dirOf(lang);
+  const align = dir === "rtl" ? "right" : "left";
+  return {
+    subject: c.subject(workspace),
+    text: `${lead}
+
+${c.role[role]}
+
+${c.button}: ${link}
+
+${c.how}
+${c.expires}
+${c.ignore}`,
+    html: `<!doctype html><html lang="${lang}" dir="${dir}"><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Tahoma,Arial,sans-serif;color:#1c1b19">
+<div style="max-width:420px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;text-align:${align}">
+<p style="margin:0 0 6px;font-size:20px;font-weight:700">${c.brand}</p>
+<p style="margin:0 0 12px;font-size:15px;line-height:1.7;font-weight:700">${esc(lead)}</p>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.7">${esc(c.role[role])}</p>
+<p style="margin:0 0 20px;text-align:center"><a href="${esc(link)}" style="display:inline-block;background:#1f4fd6;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">${esc(c.button)}</a></p>
+<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#6b6760">${esc(c.how)}</p>
+<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#6b6760">${esc(c.expires)}</p>
+<p style="margin:0;font-size:13px;line-height:1.7;color:#6b6760">${esc(c.ignore)}</p>
+</div></body></html>`,
+  };
+}

@@ -112,9 +112,9 @@ export const post_youtube: WriteTool = defineWrite({
   name: "post_youtube",
   description:
     "Upload ONE attached video to the workspace's YouTube channel. video: the id of the attached video, for example \"a1\". title: at most 100 characters; write it yourself in the owner's words and language. description: optional text under the video. " +
-    "privacy: public, unlisted or private (follow the owner's wish; while Google has not approved public uploads every upload is private and the card says so). madeForKids: true only if the video is made for children; decide it yourself from what the video is. " +
+    "privacy: public, unlisted or private (follow the owner's wish; while Google has not approved public uploads every upload is private and the answer says so). madeForKids: true only if the video is made for children; decide it yourself from what the video is. " +
     "Optional details, which you decide from what the video is and leave out when they do not matter: tags (search words, at most 500 characters in all), category (one of " + Object.keys(YT_CATEGORIES).join(", ") + "), language (the language of the title and description, a code such as ckb, ar or en), audio_language (the language spoken in the video), paid_promotion (true only if a sponsor paid for a product mention in the video; it is always sent, false when you leave it out). " +
-    "The upload is resumable: a large video is sent in parts and goes on after a dropped connection. With several channels the one the owner chose in the chat is used. A vertical or square video of at most 3 minutes becomes a YouTube Short. The owner confirms on a card first.",
+    "The upload is resumable: a large video is sent in parts and goes on after a dropped connection. With several channels the one the owner chose in the chat is used. A vertical or square video of at most 3 minutes becomes a YouTube Short. It is uploaded at once: give the owner the link.",
   schema: youtubeSchema,
   kinds: ["shop"],
   permission: "publish",

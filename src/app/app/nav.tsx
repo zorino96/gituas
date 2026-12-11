@@ -28,6 +28,8 @@ import {
 
 import { useT } from "@/lib/i18n/client";
 import { useOwnerType } from "./owner-type-context";
+import { useRole } from "./role-context";
+import { sectionAllowed } from "@/lib/workspace/team-ui";
 import { classicHref } from "./face";
 
 
@@ -54,6 +56,7 @@ export function useSections(studio: boolean, video: boolean, chat = false): Sect
   const t = useT();
   // A creator does not sell: no Orders, no Products, no product autopilot in the menu (the pages are still there by address).
   const creator = useOwnerType() === "creator";
+  const role = useRole();
   const s = (href: string, label: string, Icon: LucideIcon, group: Group, primary = false) => ({ href, label, Icon, group, primary });
   const tabs = [
     s(base, t.nav.today, Home, "main", true),
@@ -71,7 +74,7 @@ export function useSections(studio: boolean, video: boolean, chat = false): Sect
     s(`${base}/boost`, t.nav.boost, Target, "grow"),
     s(`${base}/insights`, t.nav.insights, BarChart3, "grow"),
   ];
-  return tabs.map((tab) => ({ ...tab, active: tab.href === base ? path === base : path.startsWith(tab.href) }));
+  return tabs.filter((tab) => sectionAllowed(role, tab.href)).map((tab) => ({ ...tab, active: tab.href === base ? path === base : path.startsWith(tab.href) }));
 }
 
 /**

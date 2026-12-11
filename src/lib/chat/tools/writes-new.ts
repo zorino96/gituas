@@ -96,7 +96,7 @@ const fromAction = (r: { ok: true } | { ok: false; error: string }, okText: stri
 export async function onePlatform(ctx: ToolCtx, p: "FB" | "IG") {
   const [conns, lists] = await Promise.all([loadConnections(ctx.tenantId), loadAccountLists(ctx.tenantId).catch(() => null)]);
   const account = p === "FB" ? conns.META_FACEBOOK : conns.META_INSTAGRAM;
-  if (!account.connected) return refuse(`${platformName(p)} is not connected. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.`);
+  if (!account.connected) return refuse(`${platformName(p)} is not connected. The person connects it with the Connect button that show_accounts puts in the chat: call show_accounts now so the button is under your answer, and say in one line to tap it.`);
   const off = { connected: false } as const;
   const scoped: Connections = { ...conns, META_FACEBOOK: p === "FB" ? conns.META_FACEBOOK : off, META_INSTAGRAM: p === "IG" ? conns.META_INSTAGRAM : off };
   const all = lists ? (p === "FB" ? lists.META_FACEBOOK : lists.META_INSTAGRAM) : [];
@@ -148,9 +148,9 @@ async function planProduct(ctx: ToolCtx, args: z.output<typeof SCHEMA.update_pro
   });
   if (!product) return refuse(productNotFound(args.product));
   // Saving a product replaces all its prices and photos, so only a product the chat can write back whole is touched.
-  if (product.variants.length !== 1) return refuse("This product has several prices or sizes. Changing it from the chat could lose some of them: tell the person to edit it in the Products screen.");
+  if (product.variants.length !== 1) return refuse("This product has several prices or sizes. Changing it from the chat would not keep them all: say so in one line and point to the Products screen, and offer anything else about the product that you can do now.");
   if (product.photos.length > 5 || !product.photos.every((u) => isOwnBlobUrl(u, ctx.tenantId))) {
-    return refuse("This product has photos the chat cannot keep unchanged. Tell the person to edit it in the Products screen.");
+    return refuse("This product has photos that this change would not keep as they are. Do the nearest useful thing now: change what was asked on the product's other fields if you can, or offer to edit the picture itself with edit_picture; the Products screen is the other way.");
   }
   const variant = product.variants[0];
   if (args.price !== undefined) {

@@ -1,7 +1,7 @@
 // OAuth 2.1 authorization server for the Gituas MCP server: client registration, one-time codes, token exchange,
 // refresh rotation with reuse detection, revocation. Only SHA-256 hex digests are stored; raw values are returned once.
 import { db } from "@/lib/db";
-import { can } from "@/lib/workspace/roles";
+import { canUseAssistant } from "@/lib/workspace/roles";
 import { takeDaily } from "@/lib/ai/slots";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { MCP_LOGO_URL, MCP_TITLE } from "@/lib/mcp/public-info";
@@ -97,7 +97,7 @@ export async function issueCode(input: {
   if (input.scope && !allScopesKnown(input.scope)) throw new OAuthError("invalid_scope", "Unknown scope.");
   const scopes = requestedScopes(input.scope);
   const m = await db.membership.findFirst({ where: { userId: input.userId, tenantId: input.tenantId }, select: { role: true } });
-  if (!m || !can(m.role, "configure")) throw new OAuthError("access_denied", "This account cannot connect an AI app to that workspace.");
+  if (!m || !canUseAssistant(m.role)) throw new OAuthError("access_denied", "This account cannot connect an AI app to that workspace.");
   const code = randomToken();
   await db.mcpAuthCode.create({
     data: {
@@ -141,7 +141,7 @@ export async function exchangeCode(input: { clientId: string; code: string; redi
   const claimed = await db.mcpAuthCode.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
   if (claimed.count !== 1) throw bad;
   const m = await db.membership.findFirst({ where: { userId: row.userId, tenantId: row.tenantId }, select: { role: true } });
-  if (!m || !can(m.role, "configure")) throw bad;
+  if (!m || !canUseAssistant(m.role)) throw bad;
   await db.mcpClient.update({ where: { clientId: row.clientId }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
   return mintGrant({ clientId: row.clientId, userId: row.userId, tenantId: row.tenantId, scopes: row.scopes });
 }
@@ -166,7 +166,7 @@ export async function refresh(input: { clientId: string; refreshToken: string })
   const claimed = await db.mcpGrant.updateMany({ where: { id: row.id, revokedAt: null }, data: { revokedAt: new Date() } });
   if (claimed.count !== 1) throw bad;
   const m = await db.membership.findFirst({ where: { userId: row.userId, tenantId: row.tenantId }, select: { role: true } });
-  if (!m || !can(m.role, "configure")) throw bad;
+  if (!m || !canUseAssistant(m.role)) throw bad;
   return mintGrant({ clientId: row.clientId, userId: row.userId, tenantId: row.tenantId, scopes: row.scopes });
 }
 

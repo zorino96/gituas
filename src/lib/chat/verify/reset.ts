@@ -37,7 +37,7 @@ const disconnectAccounts: VerifyFn = async (ctx, args) => {
     status: "problem",
     checked: [],
     problems: [STILL[ctx.lang](left)],
-    fix: "Some accounts are still connected. Tell the owner, and offer to call disconnect_accounts again for the same platform (a card).",
+    fix: "Some accounts are still connected. Tell the owner, and offer to call disconnect_accounts again for the same platform.",
   };
 };
 
@@ -48,7 +48,7 @@ const removeAllProducts: VerifyFn = async (ctx) => {
     status: "problem",
     checked: [],
     problems: [SOME_LEFT[ctx.lang](left)],
-    fix: "Some products are still active. Tell the owner, and offer to call remove_all_products again (a card).",
+    fix: "Some products are still active. Tell the owner, and offer to call remove_all_products again.",
   };
 };
 

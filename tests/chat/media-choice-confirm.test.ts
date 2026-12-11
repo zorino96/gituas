@@ -218,7 +218,8 @@ describe("the autonomy setting", () => {
     expect(store.claimRun).not.toHaveBeenCalled();
     expect(execute).not.toHaveBeenCalled();
     expect(told).toContain("awaiting_confirmation");
-    expect(told).toMatch(/asks which model/);
+    expect(told).toMatch(/quick-reply buttons/);
+    expect(told).toMatch(/which model/);
     expect(told).toMatch(/do not call this tool again/i);
   });
 

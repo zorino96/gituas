@@ -3,7 +3,8 @@
 import { z } from "zod";
 
 import type { ChatToolSpec } from "@/lib/ai/chat";
-import { can, type Role } from "@/lib/workspace/roles";
+import type { Role } from "@/lib/workspace/roles";
+import { roleMayUse } from "@/lib/workspace/tool-access";
 import { coachEnabled } from "@/lib/coach/enabled";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
 import { RULE_TOOL_NAMES } from "./tools/rules-words";
@@ -27,7 +28,7 @@ export function toolsFor(tools: ChatTool[], kind: ChatKind, role: Role): ChatToo
   return tools.filter(
     (t) =>
       t.kinds.includes(kind) &&
-      can(role, t.permission) &&
+      roleMayUse(role, t) &&
       (rules || !(RULE_TOOL_NAMES as readonly string[]).includes(t.name)) &&
       (coach || (t.name !== "get_coach_note" && t.name !== "get_business_picture")),
   );

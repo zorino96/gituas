@@ -42,7 +42,7 @@ describe("the two tools", () => {
       expect(t.risk).toBe("destructive");
       expect(t.kinds).toEqual(["shop"]);
       expect(t.permission).toBe("configure");
-      for (const autonomy of ["ASK", "LOW", "ALL"] as const) expect(decide({ risk: t.risk, autonomy, tainted: false })).toBe("confirm");
+      expect(decide({ risk: t.risk, tainted: false })).toBe("confirm");
     }
   });
 });

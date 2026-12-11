@@ -144,8 +144,9 @@ describe("send_message: the tool", () => {
     expect(send.textFields).toEqual(["text"]);
     expect(send.permission).toBe("engage");
     expect(send.kinds).toEqual(["shop"]);
-    // A message to a named person never runs by itself, whatever the autonomy.
-    for (const autonomy of ["ASK", "LOW", "ALL"] as const) expect(decide({ risk: send.risk, autonomy, tainted: false }), autonomy).toBe("confirm");
+    // A message the owner asked for runs at once; only after customers' words, to a person the owner did not name, does it wait.
+    expect(decide({ risk: send.risk, tainted: false })).toBe("run");
+    expect(decide({ risk: send.risk, tainted: true, toOther: true })).toBe("confirm");
   });
 
   it("tells the model what WhatsApp can and cannot do here", () => {

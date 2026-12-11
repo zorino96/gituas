@@ -1,6 +1,7 @@
 "use server";
 
 
+import { auditUserId } from "@/lib/workspace/audit-user";
 import { aiForTenant, type AiOptions } from "@/lib/ai/for-store";
 import { revalidatePath } from "next/cache";
 
@@ -38,7 +39,8 @@ import { scrubYouTubeLinks } from "@/lib/publishers/youtube-upkeep";
 export type Result = { ok: true } | { ok: false; error: string };
 
 async function audit(tenantId: string, action: string, reasoning: string, metadata: Prisma.InputJsonObject = {}) {
-  await db.auditLog.create({ data: { tenantId, actor: "USER", action, reasoning, metadata } });
+  const userId = await auditUserId();
+  await db.auditLog.create({ data: { tenantId, actor: "USER", action, reasoning, metadata: userId ? { ...metadata, userId } : metadata, ...(userId ? { userId } : {}) } });
 }
 
 /** The signed-in workspace (or null) and the dictionary in the user's language. */
@@ -77,7 +79,8 @@ export async function replyToCommentAction(platform: Platform, commentId: string
 export async function setCommentHiddenAction(platform: Platform, commentId: string, hidden: boolean, accountId?: string): Promise<Result> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
+  // Hiding is moderation: owners and admins only (the chat refuses it to staff too, see workspace/tool-access.ts).
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? setCommentHidden(ws.id, commentId, hidden) : hidePageComment(ws.id, commentId, hidden)));
   if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.failed };
   await audit(ws.id, hidden ? "app.comment_hide" : "app.comment_unhide", `${hidden ? "Hid" : "Unhid"} ${platform} comment ${commentId}.`, { platform, commentId });
@@ -87,7 +90,8 @@ export async function setCommentHiddenAction(platform: Platform, commentId: stri
 export async function deleteCommentAction(platform: Platform, commentId: string, accountId?: string): Promise<Result> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
+  // Deleting is destructive: owners and admins only (the chat refuses it to staff too).
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? deleteIgComment(ws.id, commentId) : deletePageComment(ws.id, commentId)));
   if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.deleteFailed };
   await audit(ws.id, "app.comment_delete", `Deleted ${platform} comment ${commentId}.`, { platform, commentId });

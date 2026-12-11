@@ -23,6 +23,7 @@ import {
 } from "@/lib/publishers/facebook-engage";
 import { fetchChannelStats, fetchRecentVideos } from "@/lib/publishers/youtube-engage";
 import { fromFb, fromIg } from "@/lib/merchant/normalize";
+import { touchActive } from "@/lib/workspace/team-active";
 import { youtubeBlock, type YouTubeBlock } from "@/lib/merchant/youtube-insights";
 import type { MConversation, MPost } from "@/lib/merchant/types";
 
@@ -93,6 +94,7 @@ export async function currentWorkspace(): Promise<Workspace | null> {
     chosen,
   );
   const row = rows.find((m) => m.tenant.id === picked?.id);
+  if (row) touchActive(row.tenant.id, userId);
   return row ? { ...row.tenant, role: row.role } : null;
 }
 

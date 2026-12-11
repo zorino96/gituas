@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import "./app.css";
-import { claimKind, currentWorkspace } from "./data";
+import { claimKind, currentWorkspace, listWorkspaces } from "./data";
 import { gmFontVars } from "./fonts";
 import { AppFrame } from "./frame";
 import { deleteThreadAction, listThreadsAction, pinThreadAction, renameThreadAction } from "./assistant/chat-actions";
@@ -14,10 +14,13 @@ import { LangProvider } from "@/lib/i18n/client";
 import { mcpFlowPath } from "@/lib/i18n/mcp-default";
 import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
 import { safeNext } from "@/lib/safe-next";
-import { can } from "@/lib/workspace/roles";
+import { canUseAssistant } from "@/lib/workspace/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { loadOwnerType } from "@/lib/shop/owner-type";
 import { OwnerTypeProvider } from "./owner-type-context";
+import { RoleProvider } from "./role-context";
+import { WorkspaceSwitcher } from "./workspace-switcher";
+import { switcherChoices } from "@/lib/workspace/switcher";
 import { RenewalBanner } from "./renewal-banner";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,9 +52,9 @@ async function Shell({ lang, mcp, children }: { lang: Lang; mcp: boolean; childr
   if (!ws) redirect(`/login?next=${encodeURIComponent(await signInNext())}`);
   if (!ws.kindChosen) ws = await claimKind(ws, "MERCHANT");
 
-  // The chat has its own frame (history sidebar, composer) on /app/assistant; it is for the people who may configure the shop.
+  // The chat has its own frame (history sidebar, composer) on /app/assistant; it is for every member (staff get the tools their role allows).
   const chat =
-    chatEnabled() && can(ws.role, "configure")
+    chatEnabled() && canUseAssistant(ws.role)
       ? {
           api: { list: listThreadsAction, rename: renameThreadAction, pin: pinThreadAction, remove: deleteThreadAction },
           support: { url: supportWhatsAppUrl(), display: SUPPORT_WHATSAPP_DISPLAY },
@@ -62,12 +65,18 @@ async function Shell({ lang, mcp, children }: { lang: Lang; mcp: boolean; childr
   // A creator (someone who earns from content, not from selling) gets a menu and a chat that do not talk about orders and products.
   const ownerType = await loadOwnerType(ws.id);
 
+  // A person who belongs to more than one workspace (their own shop and the one they were invited to) gets a switcher; one workspace, none.
+  const choices = switcherChoices(await listWorkspaces().catch(() => []), ws.id);
+  const switcher = choices.length > 1 ? <WorkspaceSwitcher choices={choices} currentId={ws.id} /> : null;
+
   return (
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <OwnerTypeProvider value={ownerType}>
-        <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} chat={chat} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} remember={!mcp} />}>
+        <RoleProvider value={ws.role}>
+        <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} chat={chat} switcher={switcher} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} remember={!mcp} />}>
           {children}
         </AppFrame>
+        </RoleProvider>
       </OwnerTypeProvider>
     </div>
   );

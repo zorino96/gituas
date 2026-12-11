@@ -13,6 +13,7 @@ import { accountUsage } from "@/lib/oauth/account-limit";
 import { planLine, planSentence, readPlan } from "@/lib/mcp/limits";
 import { noAccountText } from "@/lib/mcp/tools/links";
 import { can } from "@/lib/workspace/roles";
+import { roleMayUse } from "@/lib/workspace/tool-access";
 import { soonNote, soonSentence } from "@/lib/platform/coming-soon";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 
@@ -57,7 +58,7 @@ export const refuse = (sentence: string): McpToolResult => ({ text: sentence, is
 
 /** Runs a chat read tool for the caller. A refusal is told plainly; anything else gives a generic sentence (no internals). */
 export async function runChat(tool: ReadTool, args: unknown, c: McpToolCtx, sentence: ((data: unknown) => string) | null, extend?: (data: unknown) => Promise<unknown>): Promise<McpToolResult> {
-  if (!can(c.auth.role, tool.permission)) return refuse("This workspace role may not use this tool.");
+  if (!roleMayUse(c.auth.role, tool)) return refuse("This workspace role may not use this tool.");
   const ctx = chatCtx(c);
   try {
     const parsed = tool.schema.safeParse(args);

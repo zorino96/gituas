@@ -64,16 +64,12 @@ describe("the chat's words, in every language", () => {
         expect(r, "180 days").toMatch(/180|١٨٠/);
       });
 
-      it("describes the autonomy levels the way the rules work: removals and messages always get a card", () => {
-        // guard.ts decide(): LOW runs only low-risk changes; ALL also runs money and public changes; outbound, standing,
-        // destructive, pictures and anything after customers' words always wait for Confirm.
-        const words = (level: "LOW" | "ALL") => c.settings.levels[level].help;
-        const removal = /remov|حذف|دەسڕێتەوە|سڕینەوە/;
-        const messages = /message|رسال|رسائل|نامە/i;
-        expect(words("LOW")).toMatch(removal);
-        expect(words("LOW")).toMatch(messages);
-        expect(words("ALL")).toMatch(removal);
-        expect(words("ALL")).toMatch(messages);
+      it("describes the autonomy levels the way the rules work: every level acts at once, only a deletion always asks", () => {
+        // guard.ts decide(): only a destructive change waits for Confirm; the old levels hold nothing back, and the copy must not promise otherwise.
+        const words = (level: "ASK" | "LOW" | "ALL") => c.settings.levels[level].help;
+        const deletion = /delet|حذف|سڕینەوە/i;
+        for (const level of ["ASK", "LOW", "ALL"] as const) expect(words(level)).toMatch(deletion);
+        expect(c.settings.levels.ASK.help).not.toMatch(/nothing happens until|هیچ شتێک|لا يُنفَّذ حتى/);
       });
     });
   }

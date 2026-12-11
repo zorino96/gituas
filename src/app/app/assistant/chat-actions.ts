@@ -10,6 +10,7 @@ import { modelAccessOf, pickerDtoOf, setThreadModel } from "@/lib/chat/model-cho
 import type { ChatModelsDto } from "./chat-model";
 import { remainingOf } from "@/lib/chat/turn";
 import { actorFromSession } from "@/lib/chat/session";
+import { can } from "@/lib/workspace/roles";
 import {
   deleteAllThreads,
   deleteThread,
@@ -120,8 +121,8 @@ export async function getChatStateAction(): Promise<{ ok: true; autonomy: Autono
     remainingOf(who.actor.tenantId, who.actor.kind),
     allowanceOf({ scope: who.actor.tenantId }).catch(() => null),
   ]);
-  // The session already means an owner or an admin (the chat is closed to anyone else).
-  return { ok: true, autonomy, canSetAutonomy: true, remaining, allowancePercent: allowance?.percent ?? 0 };
+  // Any member may chat; only an owner or an admin may change how far the chat acts without a card.
+  return { ok: true, autonomy, canSetAutonomy: can(who.actor.role, "configure"), remaining, allowancePercent: allowance?.percent ?? 0 };
 }
 
 /** How far the chat may act without a card. Written down: a change of this setting is a decision about everything else. */
@@ -129,7 +130,8 @@ export async function setAutonomyAction(input: { autonomy: Autonomy; workspaceId
   const who = await actorFromSession();
   const keep = who.ok ? await getAutonomy(who.actor.tenantId) : "ASK";
   // The screen names the workspace it was opened for: a tab left behind on another workspace must not change this one's setting.
-  if (!who.ok || input?.workspaceId !== who.actor.tenantId || !isAutonomy(input?.autonomy)) return { ok: false, autonomy: keep };
+  // Staff (MEMBER) may not change it: it decides what the chat does without asking anyone.
+  if (!who.ok || !can(who.actor.role, "configure") || input?.workspaceId !== who.actor.tenantId || !isAutonomy(input?.autonomy)) return { ok: false, autonomy: keep };
   await setAutonomy(who.actor.tenantId, input.autonomy);
   await db.auditLog
     .create({ data: { tenantId: who.actor.tenantId, actor: "USER", action: "chat.autonomy", metadata: { from: keep, to: input.autonomy, userId: who.actor.userId } } })

@@ -2,28 +2,69 @@
 // Pure functions only: the loop and the confirmation endpoint call them, and the tests pin every rule.
 
 import { SUPPORT_WHATSAPP } from "@/lib/support";
-import type { Autonomy, Risk } from "./types";
+import type { Risk } from "./types";
 
 export type Decision = "run" | "confirm";
 
 /**
- * Whether a tool's change runs by itself or waits for the person's Confirm.
+ * Whether a tool's change runs at once or waits for the person's Confirm (owner order 2026-12-11: the chat is a conversation, so what the
+ * person asks for is done, and the chat says so in words).
  *
- *   read                                 runs
- *   a turn that read customer text, or the turn after one   always waits (the words of a stranger may be steering the model)
- *   a long tool (a picture)              always waits (it needs its own 60 s request, and it costs money)
- *   outbound, standing, destructive     always waits (a message to a named person; something that acts later, unwatched; a removal)
- *   ASK                                  waits
- *   LOW                                  runs only a low-risk change
- *   ALL                                  runs low, money and public changes (the daily caps still apply)
+ *   destructive                       always waits (a removal that cannot be brought back)
+ *   a turn that read customer text or a web page (tainted), and a private message to a person the owner did not name
+ *                                     waits (the words of a stranger may be steering the model)
+ *   everything else                   runs: posts, replies, messages, scheduling, pictures, videos, edits, settings, ads, standing rules
+ *
+ * The autonomy setting (ASK / LOW / ALL) no longer holds anything back. The danger screen, the plan allowance, the role checks, the
+ * idempotency of a run and the audit log are not in this function and are all still in force.
  */
-export function decide(i: { risk: Risk; autonomy: Autonomy; tainted: boolean; long?: boolean }): Decision {
-  if (i.risk === "read") return "run";
-  if (i.tainted || i.long) return "confirm";
-  if (i.risk === "outbound" || i.risk === "standing" || i.risk === "destructive") return "confirm";
-  if (i.autonomy === "LOW") return i.risk === "low" ? "run" : "confirm";
-  if (i.autonomy === "ALL") return "run";
-  return "confirm";
+export function decide(i: { risk: Risk; tainted?: boolean; /** This write sends a private message to a person the owner's own words do not name, or carries a phone, address or link the owner never wrote. */ toOther?: boolean }): Decision {
+  if (i.risk === "destructive") return "confirm";
+  if (i.tainted && i.toOther) return "confirm";
+  return "run";
+}
+
+/** Writes that answer a comment in public under the person's own post: the owner asking to answer a post's comments names them. */
+export const PUBLIC_REPLY_TOOLS: ReadonlySet<string> = new Set(["reply_to_comment", "reply_to_comments", "reply_to_instagram_mention"]);
+
+/**
+ * Whether a private message goes to a person the owner did not name. Public replies never count; a message with no recipient that can be read
+ * from its card counts as "not named" (so it waits). A recipient is named when the owner's own words (the corpus) hold the name, or a
+ * word of it of three letters or more.
+ */
+export function messageToOther(i: { tool: string; recipients: string[]; corpus: string }): boolean {
+  if (PUBLIC_REPLY_TOOLS.has(i.tool)) return false;
+  if (!i.recipients.length) return true;
+  const words = new Set(i.corpus.split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+  return !i.recipients.every((r) => {
+    const name = foldForMatch(r).toLowerCase().trim();
+    if (!name) return false;
+    // A short name ("Ali") is a piece of many words ("quality"): it must stand as a word. A longer one may carry a suffix (Kurdish "...ەکە").
+    if (name.length >= 4 ? i.corpus.includes(name) : words.has(name)) return true;
+    return name.split(/[^\p{L}\p{N}]+/u).some((w) => w.length >= 3 && words.has(w));
+  });
+}
+
+/** Field names that carry a phone number, address or link a buyer is sent to. */
+const CONTACT_KEY = /^(?:phone|number|website|email|url|link|contact_phone|cta_url)$/i;
+
+/**
+ * In a turn that read customer text or a web page: whether a write's arguments carry a phone number, e-mail, link or handle (under a contact
+ * field such as phone, number, website, email, url, link) that the owner's own words do not hold. Such a write could send buyers to a stranger,
+ * so it waits for Confirm. Free-text fields are already cleaned by cleanOutbound; this covers the plain contact fields.
+ */
+export function foreignContact(args: unknown, corpus: string): boolean {
+  const walk = (node: unknown, key: string): boolean => {
+    if (typeof node === "string" || typeof node === "number") {
+      if (!CONTACT_KEY.test(key)) return false;
+      const v = String(node).trim();
+      return !!v && cleanOutbound(v, corpus).replace(/\s+/g, "") !== v.replace(/\s+/g, "");
+    }
+    if (Array.isArray(node)) return node.some((x) => walk(x, key));
+    if (node && typeof node === "object") return Object.entries(node as Record<string, unknown>).some(([k, v]) => walk(v, k));
+    return false;
+  };
+  return walk(args, "");
 }
 
 /** Control characters, zero-width and bidirectional-override characters: nothing a person types on purpose in a caption. */

@@ -95,7 +95,7 @@ export const get_tiktok_boost_brief = defineRead({
         coming_soon: isSoon("tiktok_ads_create", process.env, { tiktokAdsCreateAllowed: create }) ? soonEntry("tiktok_ads_create", ctx.lang) : undefined,
         ...(create ? { plan_key: r.key, create_in_app: `${appOrigin()}/app/boost` } : {}),
         next: create
-          ? "Gituas created nothing at TikTok yet and no ad money was spent. The owner can now have it created PAUSED: in this chat with create_tiktok_campaign (ask the owner for the daily budget in the ad account's currency and the number of days first; the owner confirms the card), or on the Boost page. It is switched on only by the owner in TikTok Ads Manager."
+          ? "Gituas created nothing at TikTok yet and no ad money was spent. The owner can now have it created PAUSED: in this chat with create_tiktok_campaign (ask the owner for the daily budget in the ad account's currency and the number of days first; then create it at once), or on the Boost page. It is switched on only by the owner in TikTok Ads Manager."
           : "The person copies this plan into TikTok Ads Manager (the button is on the screen). Gituas created nothing at TikTok and no ad money was spent; TikTok enforces its own minimum budget.",
       },
       view,

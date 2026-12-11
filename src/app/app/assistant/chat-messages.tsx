@@ -342,17 +342,20 @@ function Verified({ verify, onFix }: { verify: VerifyReport; onFix?: () => void 
 export type RunPick = { model: string; always: boolean };
 
 /**
- * A card that asks "which model should I make it with?": one button per option (cheapest first, marked recommended, each with its price) and an
- * "always" switch. A tap confirms the card with that model; there is no plain Confirm, because nothing is made without a model.
+ * "Which model should I make it with?": quick-reply chips in the conversation, one per option (cheapest first, marked recommended, each with its
+ * price) and a small "always" switch. A tap just continues: it makes the picture or the video with that model. There is no Confirm and no Cancel;
+ * the question itself is the chat's own sentence above, and is written here only when the chat said nothing.
  */
-function ChoiceOptions({ choice, disabled, onPick }: { choice: CardChoice; disabled: boolean; onPick: (pick: RunPick) => void }) {
+function ChoiceOptions({ choice, disabled, onPick, showQuestion = true }: { choice: CardChoice; disabled: boolean; onPick: (pick: RunPick) => void; showQuestion?: boolean }) {
   const [always, setAlways] = useState(false);
   return (
     <div className="ch-choice" role="group" aria-label={choice.question}>
-      <p className="ch-choice-q" dir="auto">
-        {choice.question}
-      </p>
-      <div className="ch-choice-opts">
+      {showQuestion && (
+        <p className="ch-choice-q" dir="auto">
+          {choice.question}
+        </p>
+      )}
+      <div className="ch-choice-opts ch-chips">
         {choice.options.map((o) => (
           <button key={o.id} type="button" className={`gm-btn small ch-choice-opt ${o.recommended ? "rec" : "quiet"}`} disabled={disabled} onClick={() => onPick({ model: o.id, always })}>
             <b dir="auto">{o.label}</b>
@@ -453,11 +456,6 @@ export function RunCard({
       {status === "DONE" && (
         <>
           <p ref={result} tabIndex={-1} className="ch-ok" role="status" dir="auto">
-            {run.decidedBy === "AUTO" && (
-              <span className="ch-pill auto" title={t.autoHelp}>
-                {t.auto}
-              </span>
-            )}
             {run.resultText || t.status.DONE}
           </p>
           {run.verify && <Verified verify={run.verify} onFix={onFix ? () => onFix(run) : undefined} />}
@@ -544,9 +542,25 @@ export function MessageView({
             </div>
           ) : null;
         })()}
-        {message.runs.map((r) => (
-          <RunCard key={r.id} run={r} now={now} deciding={deciding[r.id]} error={decideErrors[r.id]} onDecide={onDecide} onFix={onFix} />
-        ))}
+        {message.runs.map((r) => {
+          if (!r.choice) return <RunCard key={r.id} run={r} now={now} deciding={deciding[r.id]} error={decideErrors[r.id]} onDecide={onDecide} onFix={onFix} />;
+          const shown = deciding[r.id] ? "RUNNING" : now === null ? r.status : shownStatus(r, now);
+          // The question is chips in the conversation while it waits; once a chip is tapped the run shows as the picture or the video being made.
+          if (shown === "PROPOSED")
+            return (
+              <div key={r.id} className="ch-asking">
+                <ChoiceOptions choice={r.choice} disabled={false} showQuestion={!message.text} onPick={(pick) => onDecide(r, "confirm", pick)} />
+                {decideErrors[r.id] && (
+                  <p className="ch-err" role="alert">
+                    {decideErrors[r.id]}
+                  </p>
+                )}
+              </div>
+            );
+          // A question nobody answered in time simply disappears; the chat asks again when it is needed.
+          if (shown === "EXPIRED" || shown === "CANCELLED") return null;
+          return <RunCard key={r.id} run={r} now={now} deciding={deciding[r.id]} error={decideErrors[r.id]} onDecide={onDecide} onFix={onFix} />;
+        })}
       </div>
     </div>
   );

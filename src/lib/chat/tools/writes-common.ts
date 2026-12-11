@@ -53,7 +53,7 @@ export function refuse(message: string): never {
   throw new ToolRefusal(message);
 }
 
-export const NO_SHOP = "Nothing is connected yet. The person connects a Facebook Page or an Instagram account with the Connect button that show_accounts puts in the chat; you cannot do that for them.";
+export const NO_SHOP = "Nothing is connected yet. The person connects a Facebook Page or an Instagram account with the Connect button that show_accounts puts in the chat: call show_accounts now so the button is under your answer, and say in one line to tap it.";
 export const productNotFound = (hint: unknown) =>
   `No single product matches "${String(hint ?? "").slice(0, 80)}". Call list_products and pass the product's exact name or its id.`;
 

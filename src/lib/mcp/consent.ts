@@ -4,7 +4,7 @@ import { mcpAllowlistActive, mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flag
 import { issueCode, MCP_RESOURCE, OAuthError } from "@/lib/mcp/oauth";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { safeNext } from "@/lib/safe-next";
-import { can } from "@/lib/workspace/roles";
+import { canUseAssistant } from "@/lib/workspace/roles";
 import { ensureShop } from "@/lib/shop/ensure-shop";
 import { allScopesKnown, formatScopes, isValidChallenge, redirectUriRegistered, requestedScopes, type McpScope } from "@/lib/mcp/tokens";
 
@@ -143,11 +143,11 @@ export async function consentWorkspaces(userId: string): Promise<{ id: string; n
       take: 50,
     });
   let rows = await load();
-  if (!rows.some((m) => m.tenant.kindChosen && can(m.role, "configure")) && !mcpAllowlistActive()) {
+  if (!rows.some((m) => m.tenant.kindChosen && canUseAssistant(m.role)) && !mcpAllowlistActive()) {
     await ensureShop(userId);
     rows = await load();
   }
-  return rows.filter((m) => can(m.role, "configure") && mcpTenantAllowed(m.tenantId)).map((m) => ({ id: m.tenantId, name: m.tenant.name }));
+  return rows.filter((m) => canUseAssistant(m.role) && mcpTenantAllowed(m.tenantId)).map((m) => ({ id: m.tenantId, name: m.tenant.name }));
 }
 
 /**

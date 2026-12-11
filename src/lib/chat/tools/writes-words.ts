@@ -6,6 +6,8 @@ import { say, words } from "./writes-common";
 /** "Looking at the orders…": what the person reads while a tool works. */
 export const LABEL = {
   make_picture: words("وێنەکە ئامادە دەکەم…", "أجهّز الصورة…", "Getting the picture ready…"),
+  edit_picture: words("وێنەکە دەستکاری دەکەم…", "أعدّل الصورة…", "Editing the picture…"),
+  edit_video: words("ڤیدیۆکە دەستکاری دەکەم…", "أعدّل الفيديو…", "Editing the video…"),
   make_video: words("ڤیدیۆکە ئامادە دەکەم…", "أجهّز الفيديو…", "Getting the video ready…"),
   post_now: words("پۆستەکە ئامادە دەکەم…", "أجهّز المنشور…", "Getting the post ready…"),
   schedule_post: words("پۆستی خشتەکراو ئامادە دەکەم…", "أجهّز المنشور المجدول…", "Getting the scheduled post ready…"),

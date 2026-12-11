@@ -116,7 +116,7 @@ export const chatEn: typeof chatCkb = {
 
   empty: {
     hello: "Hi! What can I do for you today?",
-    sub: "Tell me what you need in your own words. For anything that matters I show you a card to approve before it happens.",
+    sub: "Tell me what you need in your own words. I do it and tell you what I did; I only ask before deleting something.",
     examples: [
       "How many orders came in today?",
       "Show me the comments I have not answered",
@@ -214,6 +214,13 @@ export const chatEn: typeof chatCkb = {
     postFailed: "The scheduled post could not be published and will not be tried again by itself. Check the page, then ask me to schedule it again.",
     openVideo: "Open the video",
     openPosts: "Open Publish",
+    editReady: (id: string) => `Your edited video is ready. It is in this chat as ${id}; tell me where to post it.`,
+    editNoSpeech: "I heard no speech in the video, so there are no subtitles.",
+    editNoAllowance: "This month's AI allowance is used up, so I left the subtitles out. Top it up and I will add them.",
+    editNoTranslation: "I could not translate the subtitles, so they are in the spoken language.",
+    editFailed: "The video could not be edited this time. Nothing was counted against you; ask me again to retry.",
+    editFailedLong: "The edit is longer than five minutes. Ask me to edit a shorter part (for example the first minutes) and I will do that now.",
+    editFailedFile: "I could not read one of the videos (it may be damaged or in an unusual format). Send it again as an MP4 or MOV.",
   },
 
   // The Accounts sheet and card: which connected account the chat works with, and connecting another.
@@ -254,20 +261,20 @@ export const chatEn: typeof chatCkb = {
   settings: {
     sec:"Chat",
     title: "Chat and actions",
-    sub: "Choose how far the chat may act without asking. You can always see each action on its card.",
+    sub: "The chat does what you ask at once and tells you what it did. Only deleting something asks you to confirm first.",
     levelsLabel: "How the chat acts",
     levels: {
       ASK: {
         label: "Ask me every time",
-        help: "Every change has a card and nothing happens until you press Confirm. The best choice to start with.",
+        help: "The chat now acts at once on every request, whatever you choose here. Deleting something always asks you to confirm first.",
       },
       LOW: {
         label: "Do the small things by itself",
-        help: "Small, easy changes (like changing a setting) it does by itself. Anything that uses your AI allowance, becomes public, sends a message, acts later on its own or removes something still gets a card.",
+        help: "The chat now acts at once on every request, whatever you choose here. Deleting something always asks you to confirm first.",
       },
       ALL: {
         label: "Do most things by itself",
-        help: "Small changes, what uses your AI allowance (like a video) and what becomes public (a post, a price) it does by itself. Messages and replies to people, things that keep acting on their own (like auto replies), removing something and making pictures always get a card. If the chat has read customers' words, everything in that answer and the next one gets a card.",
+        help: "The chat now acts at once on every request, whatever you choose here. Deleting something always asks you to confirm first.",
       },
     },
     ownerOnly: "Only the owner and admins can change this.",

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ invoice?: string }> }) {
   const ws = await requireWorkspace();
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{dict(await getLang()).common.notAllowed}</p>;
+  if (!can(ws.role, "billing")) return <p className="gm-note warn">{dict(await getLang()).common.notAllowed}</p>;
 
   const sp = await searchParams;
   // Confirm first, so the stores and invoices below already show the payment.

@@ -7,6 +7,7 @@ import { expireOverdue } from "@/lib/billing/invoices";
 import { runReminders } from "@/lib/billing/reminders-run";
 import { pruneChats } from "@/lib/chat/store";
 import { pruneMcp } from "@/lib/mcp/cleanup";
+import { pruneInvites } from "@/lib/workspace/team";
 import { refreshStaleAudiences } from "@/lib/orders/ai-audience";
 import { igUpkeep } from "@/lib/publishers/ig-upkeep";
 import { tiktokUpkeep } from "@/lib/publishers/tiktok-upkeep";
@@ -37,6 +38,8 @@ export async function GET(req: Request) {
   const ruleRunsPruned = await pruneRuleRuns().catch(() => -1);
   // Expired one-time codes and links of the MCP server.
   const mcp = await pruneMcp().catch(() => null);
+  // Team invites that ended more than 30 days ago.
+  const invitesPruned = await pruneInvites().catch(() => -1);
   // OAuth connect states are used within minutes; a day-old one is a dead link.
   const statePurged = await db.oAuthState
     .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
@@ -48,5 +51,5 @@ export async function GET(req: Request) {
     maybeRunNewestBest().then((r) => (r ? r.status : null)),
     new Promise<string>((res) => setTimeout(() => res("still-running"), 25_000)),
   ]).catch(() => null);
-  return NextResponse.json({ billing, codesEnded, newestBest, reminders, youtube, igRefreshed, tiktok, audiences, chats, ruleRunsPruned, mcp, statePurged });
+  return NextResponse.json({ billing, codesEnded, newestBest, reminders, youtube, igRefreshed, tiktok, audiences, chats, ruleRunsPruned, mcp, invitesPruned, statePurged });
 }

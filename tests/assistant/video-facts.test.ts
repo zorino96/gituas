@@ -68,7 +68,7 @@ describe("the knowledge sheet's video section", () => {
     expect(sheet).toMatch(/YouTube keeps every upload Private until Google finishes reviewing Gituas/);
     expect(sheet).toMatch(/The daily video plan below can post to YouTube by itself, once the owner has said who may watch and whether the videos are made for kids/);
     expect(sheet).not.toMatch(/Gituas does not upload to YouTube/);
-    expect(sheet).toMatch(/It cannot learn from a video the owner attaches in the chat/);
+    expect(sheet).toMatch(/A video the owner attaches in the chat is edited/);
     // The length: what the writer really does, no "cannot be chosen".
     expect(sheet).toMatch(/a story is about 60 to 70 seconds, and when the owner's idea asks for a short video Gituas aims for about 30 seconds but cannot promise it/);
     expect(sheet).not.toMatch(/The length cannot be chosen/);
@@ -191,16 +191,19 @@ describe("the assistant's prompts", () => {
     expect(countOf(chatPrompt(), VIDEO_HONESTY_RULE)).toBe(0);
     expect(VIDEO_HONESTY_RULE).toMatch(/SAY ONLY WHAT THE TOOL RESULT SAYS/);
     expect(VIDEO_HONESTY_RULE).toMatch(/Never claim a shape, a length, a language, a platform or the use of an attachment that the result did not confirm/);
-    expect(VIDEO_HONESTY_RULE).toMatch(/learn from a video they attached, a video of several minutes, an exact length/);
-    expect(VIDEO_HONESTY_RULE).toMatch(/you say in your FIRST lines, in plain words, before or instead of anything else/);
+    expect(VIDEO_HONESTY_RULE).toMatch(/a video of several minutes, an exact length, a shape other than vertical or wide/);
+    expect(VIDEO_HONESTY_RULE).toMatch(/make the nearest video right away and say in ONE line what is different/);
+    expect(VIDEO_HONESTY_RULE).toMatch(/A video the owner attached is theirs to change/);
+    expect(VIDEO_HONESTY_RULE).not.toMatch(/FIRST lines|Whatever the owner asked that Gituas cannot do/);
     // Length: the truth about the short aim, no "cannot be chosen".
     expect(VIDEO_HONESTY_RULE).toMatch(/an ad is about 35 seconds and a story about 60 to 70 seconds; when the idea of a story asks for a short video Gituas aims for about 30 seconds but cannot promise it/);
     expect(VIDEO_HONESTY_RULE).not.toMatch(/cannot be chosen/);
     // A story can be wide, an ad is always vertical: the prompt and the tool's refusal agree, and an ad is never swapped for a story in silence.
-    expect(VIDEO_HONESTY_RULE).toMatch(/A story can be made wide \(16:9, for YouTube\); an ad is always vertical: when the owner wants an ad for YouTube, say so first and offer a vertical ad or a wide story, and never swap one for the other without telling them/);
+    expect(VIDEO_HONESTY_RULE).toMatch(/A story can be made wide \(16:9, for YouTube\); an ad is vertical: when the owner wants an ad for YouTube, make the vertical ad .* never swapping one for the other in silence/);
     expect(VIDEO_HONESTY_RULE).not.toMatch(/make a story in the wide shape/);
     // ONE YouTube truth, the same as the knowledge sheet and the dictionaries.
-    expect(VIDEO_HONESTY_RULE).toMatch(/one AI video made now is not uploaded to YouTube from here \(the owner downloads it and adds it in Publish or in YouTube Studio\)/);
+    expect(VIDEO_HONESTY_RULE).toMatch(/a one-off AI video is not posted to YouTube from here yet \(it is coming\)/);
+    expect(VIDEO_HONESTY_RULE).toMatch(/download and add in Publish or YouTube Studio/);
     expect(VIDEO_HONESTY_RULE).toMatch(/the DAILY video can post to YouTube by itself once the owner has said who may watch and whether the videos are made for kids \(never choose those two for them: ask one short question for both\)/);
     expect(VIDEO_HONESTY_RULE).toMatch(/YouTube keeps every upload Private until Google finishes reviewing Gituas/);
     expect(VIDEO_HONESTY_RULE).not.toMatch(/Gituas never uploads to YouTube/);

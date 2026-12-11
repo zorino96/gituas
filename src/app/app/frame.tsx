@@ -31,6 +31,7 @@ export function AppFrame({
   video,
   chat,
   banner,
+  switcher,
   children,
 }: {
   workspace: string;
@@ -41,6 +42,8 @@ export function AppFrame({
   chat: ChatFrameConfig | null;
   /** A notice above every screen (the renewal reminder), shown in the classic frame and in the chat frame. */
   banner?: React.ReactNode;
+  /** The workspace switcher (null for a person with one workspace). */
+  switcher?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const t = useT();
@@ -48,7 +51,7 @@ export function AppFrame({
 
   if (chat && isChatPath(path)) {
     return (
-      <ChatFrame api={chat.api} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support} slim={chat.slim}>
+      <ChatFrame api={chat.api} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support} slim={chat.slim} sideTop={switcher}>
         {banner && !path.startsWith("/app/billing") && <div style={{ margin: "10px 14px 0" }}>{banner}</div>}
         {children}
       </ChatFrame>
@@ -78,6 +81,7 @@ export function AppFrame({
             </Link>
           </div>
         </header>
+        {switcher && <div style={{ margin: "10px 14px 0", maxWidth: 360 }}>{switcher}</div>}
         <main className="gm-main">
           {!path.startsWith("/app/billing") && banner}
           {children}

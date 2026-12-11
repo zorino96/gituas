@@ -74,7 +74,7 @@ export async function ruleShopFor(ctx: ToolCtx, hint?: string, exactId = false) 
 }
 
 /** What the model reads when rules are not switched on. */
-const OFF_FOR_MODEL = "Automatic rules are not switched on for this account yet. Do not offer to create rules; tell the person it is not available yet.";
+const OFF_FOR_MODEL = "Saved automatic rules are not switched on for this account yet. Do not create rules; say in one line that they are coming, and do the nearest useful thing now: the same action once with your other tools, or the shop's own automatic-reply settings (set_shop_options).";
 const off = (lang: Lang): ReadResult => ({ data: { available: false, note: OFF_FOR_MODEL }, view: [{ kind: "note", text: VIEW.off[lang] }] });
 
 /** Features the pipeline does not run in this version: a rule that asks for one is refused, never half-run. English, for the model. */

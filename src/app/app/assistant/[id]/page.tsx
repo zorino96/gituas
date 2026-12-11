@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { chatEnabled } from "@/lib/chat/enabled";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/workspace/roles";
+import { canUseAssistant } from "@/lib/workspace/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { requireWorkspace } from "../../data";
 import { chatModelsAction, getThreadAction, setThreadModelAction } from "../chat-actions";
@@ -16,7 +16,7 @@ export default async function ChatThreadPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   const ws = await requireWorkspace(`/app/assistant/${id}`);
   const d = dict(await getLang());
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{d.common.notAllowed}</p>;
+  if (!canUseAssistant(ws.role)) return <p className="gm-note warn">{d.common.notAllowed}</p>;
   // With the chat switched off there is only the older assistant, at /app/assistant.
   if (!chatEnabled()) redirect("/app/assistant");
 

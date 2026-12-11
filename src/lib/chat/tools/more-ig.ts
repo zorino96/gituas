@@ -31,7 +31,7 @@ const refuse = (message: string): never => {
   throw new ToolRefusal(message);
 };
 const TRY_LATER = "Instagram did not answer. Try again in a moment.";
-const NOT_CONNECTED = "Instagram is not connected to this workspace. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.";
+const NOT_CONNECTED = "Instagram is not connected to this workspace. The person connects it with the Connect button that show_accounts puts in the chat: call show_accounts now so the button is under your answer, and say in one line to tap it.";
 const SEVERAL = "This workspace has several Instagram accounts and none is chosen. Ask the person to choose one with show_accounts (or pass instagram_account, an id from list_accounts).";
 
 const instagramAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The Instagram account to act as: its id exactly as list_accounts gives it. Needed when several Instagram accounts are connected and none is chosen.");
@@ -180,7 +180,7 @@ async function prepare(ctx: ToolCtx, args: PostArgs): Promise<Prepared> {
   const atts = attachmentsOf(ctx);
   const att = atts.find((a) => a.id === args.media);
   if (!att) return refuse(`There is no attached file "${args.media}". Ask the person to attach the picture or video, then use its attachment id (a1, a2, ...).`);
-  if (att.kind === "document") return refuse("A document cannot be posted. Attach a JPEG picture or a video.");
+  if (att.kind === "document") return refuse("A document is not a post. Do the nearest useful thing: if it is a picture or a video file, ask for it as a JPEG picture or a video; otherwise offer to write the post text.");
   const story = args.surface === "story";
   const kind = story ? "STORY" : att.kind === "video" ? "REEL" : "IMAGE";
   if (att.kind === "image" && !isJpegPath(att.pathname)) return refuse("Instagram takes JPEG pictures only. Ask the person for a .jpg picture.");
@@ -223,7 +223,7 @@ export const postInstagram = defineWrite({
   description:
     "Publishes ONE photo, Reel (a video) or 24-hour Story on the shop's Instagram account right now, with every optional Instagram setting: a Reel cover (cover, cover_url or cover_frame_ms), collaborators (up to 3 co-authors), user_tags (tagged accounts, x and y from 0 to 1 on a photo), alt_text (photo), ai_generated (set it true for a Gituas or other AI-made picture or video), location_id, trial (a trial Reel), audio_name and first_comment (written under the post once it is live). " +
     "media is an attachment id; a picture must be a JPEG. Settings that do not fit the kind of post (alt text on a Reel, a cover on a photo, collaborators on a Story) are reported and not sent. " +
-    "Use post_now for several platforms at once, a carousel or a scheduled post. Decide the caption, tags, alt text and the AI label yourself; ask the person only when you truly cannot tell. Everyone can see the post, so the person confirms it first.",
+    "Use post_now for several platforms at once, a carousel or a scheduled post. Decide the caption, tags, alt text and the AI label yourself; ask the person only when you truly cannot tell. It is published at once: give the person the link.",
   schema: postSchema,
   kinds: ["shop"],
   permission: "publish",

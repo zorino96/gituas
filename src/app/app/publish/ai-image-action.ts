@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 
 import { createImage, ImageError, imageEnabled, type ReferencePicture } from "@/lib/ai/image";
+import { buildEditPrompt, nearestRatio, type EditText } from "@/lib/ai/picture-edit";
 import { reviewIdea, ReviewFailed } from "@/lib/ai/review-idea";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 import { claimSlot, IMAGE_SLOTS, NO_DAY_CAP, refundSlot, slotsUsed } from "@/lib/ai/slots";
@@ -53,8 +54,8 @@ async function readCapped(res: Response, max: number): Promise<Buffer | null> {
   return Buffer.concat(chunks);
 }
 
-/** A reference picture: fetched from the workspace's own storage, made upright and no bigger than 1536 px, as JPEG. */
-async function loadReference(url: string): Promise<ReferencePicture | null> {
+/** A reference picture: fetched from the workspace's own storage, made upright and no bigger than `side` px (1536; an edit's source 2048, so small text stays readable), as JPEG. */
+async function loadReference(url: string, side = 1536): Promise<ReferencePicture | null> {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return null;
@@ -62,7 +63,7 @@ async function loadReference(url: string): Promise<ReferencePicture | null> {
     if (!bytes) return null;
     const jpeg = await sharp(bytes, { limitInputPixels: 40_000_000 })
       .rotate()
-      .resize({ width: 1536, height: 1536, fit: "inside", withoutEnlargement: true })
+      .resize({ width: side, height: side, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 90 })
       .toBuffer();
     return { bytes: jpeg, mime: "image/jpeg" };
@@ -114,7 +115,7 @@ export async function generateAiImageAction(input: {
     if (typeof u === "string" && isOwnBlobUrl(u, ws.id) && !urls.includes(u)) urls.push(u);
     if (urls.length >= MAX_REFS) break;
   }
-  const loaded = (await Promise.all(urls.map(loadReference))).filter((r): r is ReferencePicture => !!r);
+  const loaded = (await Promise.all(urls.map((u) => loadReference(u)))).filter((r): r is ReferencePicture => !!r);
   if (urls.length > 0 && loaded.length === 0) return { ok: false, error: e.refs };
 
   // The review comes before a place is taken: if it cannot be done the owner loses nothing, and chooses.
@@ -135,43 +136,57 @@ export async function generateAiImageAction(input: {
     }
   }
 
-  // A place in the month, taken before the money is spent.
-  const slot = await claimSlot(ws.id, IMAGE_SLOTS, { month: limits.images, day: NO_DAY_CAP });
+  const media = await billedPicture(ws.id, limits.images, started, e, async (left) => {
+    const png = await createImage({ prompt, shape, refs: loaded, tenantId: ws.id, ...(input.model ? { model: input.model } : {}) }, Math.min(45_000, left));
+    // Instagram's feed takes 4:5 at the tallest: the tall picture is made 2:3 and cropped from the middle.
+    const shaped = input.shape === "portrait" ? sharp(png).resize(1024, 1280, { fit: "cover", position: "centre" }) : sharp(png);
+    return storePicture(ws.id, `ai-${Date.now()}.jpg`, await shaped.jpeg({ quality: 90 }).toBuffer());
+  });
+  if (!media.ok) return media;
+  return { ok: true, media: media.value, prompt, reviewed, summary };
+}
+
+type PictureErrors = ReturnType<typeof dict>["publish"]["ai"]["errors"];
+
+/** The picture stored in the workspace's own folder and the composer's "left" numbers asked to be read again. */
+async function storePicture(tenantId: string, name: string, jpeg: Buffer): Promise<{ url: string; pathname: string; type: "IMAGE" }> {
+  const blob = await put(`merchant/${tenantId}/${name}`, jpeg, { access: "public", contentType: "image/jpeg", addRandomSuffix: false, allowOverwrite: false });
+  try {
+    revalidatePath("/app/publish");
+  } catch {
+    /* outside a request (tests) */
+  }
+  return { url: blob.url, pathname: blob.pathname, type: "IMAGE" };
+}
+
+/**
+ * The one place a picture takes a slot of the month and its AI credit (a new picture and an edit of one count exactly the same): the slot
+ * is taken before the money is spent, and `work` runs with what is left of the minute.
+ * Once the request has gone to the picture maker the picture may be paid for even when it never reaches us (a timeout, a failure after the
+ * answer), so the place only goes back when nothing can have been billed: the request was never sent, or the maker refused it outright
+ * (busy, refused, not configured).
+ */
+async function billedPicture<T>(tenantId: string, monthLimit: number, started: number, e: PictureErrors, work: (left: number) => Promise<T>): Promise<{ ok: true; value: T } | { ok: false; error: string }> {
+  const slot = await claimSlot(tenantId, IMAGE_SLOTS, { month: monthLimit, day: NO_DAY_CAP });
   if (!slot.ok) return { ok: false, error: e.limit };
   // On a paid AI plan the picture comes out of the AI credit (allowance first, then the top-up balance); other workspaces are not charged.
-  const charge = await chargeRender(ws.id, "image").catch(() => ({ ok: true, charged: false }) as const);
+  const charge = await chargeRender(tenantId, "image").catch(() => ({ ok: true, charged: false }) as const);
   if (!charge.ok) {
-    await refundSlot(ws.id, IMAGE_SLOTS, slot).catch(() => undefined);
+    await refundSlot(tenantId, IMAGE_SLOTS, slot).catch(() => undefined);
     return { ok: false, error: e.limit };
   }
-
-  // Once the request has gone to OpenAI the picture may be paid for even when it never reaches us (a
-  // timeout, a failure after the answer), so the place only goes back when nothing can have been billed:
-  // the request was never sent, or OpenAI refused it outright (busy, refused, not configured).
   let sent = false;
   try {
     // The page has a minute in all: the picture gets what is left of it (and is not started with too little).
     const left = DEADLINE_MS - (Date.now() - started);
     if (left < 15_000) throw new ImageError("timeout");
     sent = true;
-    const png = await createImage({ prompt, shape, refs: loaded, tenantId: ws.id, ...(input.model ? { model: input.model } : {}) }, Math.min(45_000, left));
-    // Instagram's feed takes 4:5 at the tallest: the tall picture is made 2:3 and cropped from the middle.
-    const shaped = input.shape === "portrait" ? sharp(png).resize(1024, 1280, { fit: "cover", position: "centre" }) : sharp(png);
-    const jpeg = await shaped.jpeg({ quality: 90 }).toBuffer();
-    const pathname = `merchant/${ws.id}/ai-${Date.now()}.jpg`;
-    const blob = await put(pathname, jpeg, { access: "public", contentType: "image/jpeg", addRandomSuffix: false, allowOverwrite: false });
-    // The composer's "left" numbers come from the page: ask it to read them again.
-    try {
-      revalidatePath("/app/publish");
-    } catch {
-      /* outside a request (tests) */
-    }
-    return { ok: true, media: { url: blob.url, pathname: blob.pathname, type: "IMAGE" }, prompt, reviewed, summary };
+    return { ok: true, value: await work(left) };
   } catch (err) {
     const unbilled = !sent || (err instanceof ImageError && (err.kind === "busy" || err.kind === "refused" || err.kind === "config"));
     if (unbilled) {
-      await refundSlot(ws.id, IMAGE_SLOTS, slot).catch(() => undefined);
-      if (charge.charged) await refundRender(ws.id, "image").catch(() => undefined);
+      await refundSlot(tenantId, IMAGE_SLOTS, slot).catch(() => undefined);
+      if (charge.charged) await refundRender(tenantId, "image").catch(() => undefined);
     }
     if (err instanceof ImageError) {
       const byKind = { busy: e.busy, refused: e.refused, config: e.off, failed: e.failed, timeout: e.timeout } as const;
@@ -180,4 +195,55 @@ export async function generateAiImageAction(input: {
     console.error("[ai-image] failed:", err instanceof Error ? err.message.slice(0, 160) : "unknown error");
     return { ok: false, error: e.failed };
   }
+}
+
+export type AiEditResult = { ok: true; media: { url: string; pathname: string; type: "IMAGE" }; prompt: string } | { ok: false; error: string };
+
+/**
+ * Edits one picture of the workspace with the AI (the chat's edit_picture): the source picture plus the owner's instruction go to the picture
+ * maker as an EDIT (change only what is asked, keep everything else), at the source's own proportions, with any new words given exactly.
+ * It counts as one AI picture of the plan (same slot, same credit, same refunds as a new picture). Stored as a JPEG in the workspace's folder.
+ */
+export async function editAiImageAction(input: {
+  instruction: string;
+  /** The picture to change (an address in the workspace's own storage) and up to three more (a logo, a second picture). */
+  sourceUrl: string;
+  extraUrls?: string[];
+  /** The exact words to write on the picture (Sorani, Arabic, anything), each with what it replaces when known. */
+  texts?: EditText[];
+  model?: string;
+}): Promise<AiEditResult> {
+  const started = Date.now();
+  const lang = await getLang();
+  const [ws, t] = [await currentWorkspace(), dict(lang)];
+  const e = t.publish.ai.errors;
+  if (!ws) return { ok: false, error: e.signIn };
+  if (ws.kind !== "MERCHANT" || !can(ws.role, "publish")) return { ok: false, error: e.notAllowed };
+  if (!imageEnabled()) return { ok: false, error: e.off };
+  const instruction = typeof input.instruction === "string" ? input.instruction.trim() : "";
+  if (instruction.length < 3) return { ok: false, error: e.idea };
+  const limits = await limitsOf(ws.id);
+  if (limits.images <= 0) return { ok: false, error: e.paid };
+  const used = await slotsUsed(ws.id, IMAGE_SLOTS);
+  if (used.month >= limits.images) return { ok: false, error: e.limit };
+
+  // Only pictures of the workspace's own folder are read; the source is the first and is kept big (2048 px) so small writing, as on a map, stays readable.
+  const own = (u: unknown): u is string => typeof u === "string" && isOwnBlobUrl(u, ws.id);
+  if (!own(input.sourceUrl)) return { ok: false, error: e.refs };
+  const extras = (Array.isArray(input.extraUrls) ? input.extraUrls : []).filter(own).filter((u) => u !== input.sourceUrl).slice(0, MAX_REFS - 1);
+  const [source, ...more] = await Promise.all([loadReference(input.sourceUrl, 2048), ...extras.map((u) => loadReference(u))]);
+  if (!source) return { ok: false, error: e.refs };
+  const loaded = [source, ...more.filter((r): r is ReferencePicture => !!r)];
+  const meta = await sharp(source.bytes).metadata().catch(() => null);
+  const ratio = nearestRatio(meta?.width ?? 0, meta?.height ?? 0);
+  const prompt = buildEditPrompt({ instruction, texts: input.texts, extra: loaded.length - 1 });
+
+  const media = await billedPicture(ws.id, limits.images, started, e, async (left) => {
+    const png = await createImage({ prompt, shape: "square", refs: loaded, tenantId: ws.id, edit: { ratio }, ...(input.model ? { model: input.model } : {}) }, Math.min(45_000, left));
+    // No crop: the edit keeps the source's own shape; only a very big answer is brought down to 2048 px.
+    const jpeg = await sharp(png).resize({ width: 2048, height: 2048, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 92 }).toBuffer();
+    return storePicture(ws.id, `ai-edit-${Date.now()}.jpg`, jpeg);
+  });
+  if (!media.ok) return media;
+  return { ok: true, media: media.value, prompt };
 }

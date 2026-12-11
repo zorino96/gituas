@@ -139,8 +139,8 @@ describe("the soft warning", () => {
 
 describe("which workspace a link pays for", () => {
   const mine = { id: "t1", kind: "MERCHANT", role: "OWNER" as const };
-  const other = { id: "t2", kind: "MERCHANT", role: "ADMIN" as const };
-  const viewer = { id: "t3", kind: "MERCHANT", role: "MEMBER" as const };
+  const other = { id: "t2", kind: "MERCHANT", role: "OWNER" as const };
+  const viewer = { id: "t3", kind: "MERCHANT", role: "ADMIN" as const };
   const all = [mine, other, viewer];
 
   it("uses the named workspace for a member who may pay there", () => {
@@ -169,8 +169,8 @@ describe("signed out", () => {
 
 describe("a named workspace is never swapped for the current one", () => {
   const mine = { id: "t1", kind: "MERCHANT", role: "OWNER" as const };
-  const other = { id: "t2", kind: "MERCHANT", role: "ADMIN" as const };
-  const viewer = { id: "t3", kind: "MERCHANT", role: "MEMBER" as const };
+  const other = { id: "t2", kind: "MERCHANT", role: "OWNER" as const };
+  const viewer = { id: "t3", kind: "MERCHANT", role: "ADMIN" as const };
   const all = [mine, other, viewer];
 
   it("returns the named workspace when allowed, the current one when nothing is named", () => {

@@ -57,8 +57,10 @@ export const LIMITS = {
   deadlineMs: 150_000,
   /** A model call is not started with less than this left. */
   minStepMs: 12_000,
-  /** A change is run by itself only with this much of the turn left (a post can take 30 s); else it waits for Confirm. */
+  /** A change is started only with this much of the turn left (a post can take 30 s); else nothing is done and the person is told. */
   autoRunMinMs: 25_000,
+  /** The same for a long tool (a picture takes up to a minute). */
+  autoRunLongMinMs: 70_000,
   /** One read tool. */
   readTimeoutMs: 10_000,
   /** Stop a turn that has cost more than this (micro-USD at the assumed prices). */

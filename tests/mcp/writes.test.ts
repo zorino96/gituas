@@ -173,13 +173,13 @@ describe("registration", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("a caller sees only the tools its scopes allow, and none when the role may not configure", () => {
+  it("a caller sees only the tools its scopes allow, and none when the role is not a member role", () => {
     const only = (scopes: McpAuth["scopes"]) => toolsFor(auth({ scopes }), writeTools).map((t) => t.name);
     expect(only(["read"])).toEqual([]);
     expect(only(["post"])).toEqual(["post_now", "schedule_post"]);
     expect(only(["reply"])).toEqual(["reply_to_comment"]);
     expect(only(["message"])).toEqual(["send_message"]);
-    expect(toolsFor(auth({ role: "MEMBER" as McpAuth["role"] }), writeTools)).toEqual([]);
+    expect(toolsFor(auth({ role: "VIEWER" as McpAuth["role"] }), writeTools)).toEqual([]);
   });
 });
 
@@ -193,8 +193,8 @@ describe("scope and role", () => {
     expect(h.audit.length).toBe(0);
   });
 
-  it("a role that may not publish is refused before anything", async () => {
-    const r = await call("post_now", POST, auth({ role: "MEMBER" as McpAuth["role"] }));
+  it("a role that is not a workspace member role is refused before anything", async () => {
+    const r = await call("post_now", POST, auth({ role: "VIEWER" as McpAuth["role"] }));
     expect(r.isError).toBe(true);
     expect(chat("post_now").execute).not.toHaveBeenCalled();
   });
@@ -673,7 +673,7 @@ describe("TikTok", () => {
   it("needs the post scope and a role that may publish, like every post", async () => {
     h.media.push(jpg);
     expect((await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "med1" }, auth({ scopes: ["read"] }))).isError).toBe(true);
-    expect((await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "med1" }, auth({ role: "MEMBER" }))).isError).toBe(true);
+    expect((await call("post_now", { platforms: ["tiktok"], caption: "x", media_id: "med1" }, auth({ role: "VIEWER" as never }))).isError).toBe(true);
     expect(h.links).toHaveLength(0);
   });
 

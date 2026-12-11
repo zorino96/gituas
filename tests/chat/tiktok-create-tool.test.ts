@@ -59,11 +59,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("create_tiktok_campaign", () => {
-  it("is an owner-only shop tool that always waits for Confirm, whatever the autonomy", () => {
+  it("is an owner-only shop tool that runs at once (it only ever creates a paused campaign)", () => {
     expect(tool).toMatchObject({ name: "create_tiktok_campaign", kinds: ["shop"], permission: "team", risk: "standing", long: true });
     expect(can("OWNER", tool.permission)).toBe(true);
     expect(can("ADMIN", tool.permission)).toBe(false);
-    for (const autonomy of ["ASK", "LOW", "ALL"] as const) expect(decide({ risk: tool.risk, autonomy, tainted: false, long: tool.long })).toBe("confirm");
+    expect(decide({ risk: tool.risk, tainted: false })).toBe("run");
   });
 
   it("has no tool that switches a campaign on, changes or deletes one", () => {

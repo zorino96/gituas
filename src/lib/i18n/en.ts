@@ -341,6 +341,8 @@ export const en: Dict = {
     note: "The assistant explains, looks at your settings and can do things for you, but only after you press Confirm on the card. It cannot touch payments, plans, passwords or keys.",
     tools: {
       make_picture: "Make a picture",
+      edit_picture: "Edit a picture",
+      edit_video: "Edit a video",
       make_video: "Make a video",
       post_now: "Post now",
       schedule_post: "Schedule a post",
@@ -361,6 +363,7 @@ export const en: Dict = {
       caption: "Caption",
       media: "Picture or video",
       references: "References",
+      texts: "Text on the picture",
       product: "Product",
       shop: "Accounts",
       name: "Name",
@@ -454,6 +457,8 @@ export const en: Dict = {
     done: {
       picture: "The picture is ready. You can ask me to post it or schedule it.",
       pictureName: "AI picture",
+      pictureEdited: "The edited picture is ready. You can ask me to post it, schedule it, or change something else.",
+      pictureEditedName: "Edited picture",
       videoStarted: "The video is being made. It takes a few minutes; I will tell you when it is ready.",
       // What the video really has (read from the job itself), and what was not used.
       videoFormatVertical: "Format: vertical 9:16.",
@@ -473,7 +478,7 @@ export const en: Dict = {
       videoCase: "Case: a real documented one, read from its Wikipedia article when it can be read; the video card shows which one, or says it was told from memory.",
       videoNotYouTube: "This video was not sent to YouTube from here: download it and add it in Publish or in YouTube Studio. YouTube keeps every upload Private until Google finishes reviewing Gituas.",
       videoCaseOwner: "Case: told only from the text you gave. No Wikipedia article is looked up and no fact is added. The video card and the caption say the source is your own text.",
-      videoNotUsedVideo: "The attached video was NOT used: Gituas cannot learn from a video yet.",
+      videoNotUsedVideo: "The attached video was not used in this new AI video, which follows only the pictures and the text. To change that video itself (cut, join, music, words), ask for an edit.",
       videoNotUsedPicture: "Some of the attached pictures were NOT used: a story takes at most six of your pictures.",
       videoOwnPictures: (n: number) => `Your attached pictures (${n}) are used as the story's photos, before any Wikimedia photo. They need no credit.`,
       videoReady: "The video is ready. You can ask me to post it.",
@@ -500,7 +505,7 @@ export const en: Dict = {
       actionsLimit: "Too many actions today. Try again tomorrow.",
       noShop: "Connect a Facebook Page or Instagram account first: nothing is set up yet.",
       productNotFound: "I could not find that product exactly. Name it as it is in your products.",
-      featureOff: "This is not available right now.",
+      featureOff: "The picture or video maker is not set up on this server yet. Nothing was made or counted; try again once it is.",
       notConnected: (name: string) => `${name} is not connected yet. Connect it first.`,
       needJpeg: "Instagram takes only JPEG pictures. Use a JPEG file.",
       needMediaForStory: "A story needs one picture or video attached. Attach it first.",
@@ -906,7 +911,7 @@ export const en: Dict = {
       errors: {
         signIn: "You need to sign in.",
         notAllowed: "You are not allowed to do that.",
-        off: "AI pictures are not available right now.",
+        off: "The picture maker is not set up on this server yet. Nothing was made or counted.",
         paid: "AI pictures are on the paid plans.",
         idea: "Write what the picture should show (a few words).",
         refs: "The reference pictures could not be read. Try other pictures.",

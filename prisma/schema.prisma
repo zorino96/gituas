@@ -90,11 +90,14 @@ model AuditLog {
   reasoning   String?
   metadata    Json?
   initiatedAs MasterMode?
+  /// The person who did it (a user id, no relation), when a person did. Null for the system and for older rows (their id may sit in metadata.userId).
+  userId      String?
   createdAt   DateTime    @default(now())
   project     Project?    @relation(fields: [projectId], references: [id])
   tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([action])
+  @@index([tenantId, userId])
   @@index([createdAt])
   @@index([projectId])
   @@index([tenantId])
@@ -215,11 +218,34 @@ model Membership {
   userId    String
   role      MembershipRole @default(MEMBER)
   createdAt DateTime       @default(now())
+  /// The last time this person used the workspace (at most one write every few minutes). The Team page shows it.
+  lastActiveAt DateTime?
+  /// Who invited them (a user id, no relation: the inviter may leave).
+  invitedById  String?
   tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, userId])
   @@index([userId])
+}
+
+/// An invitation to join a workspace as ADMIN or MEMBER (staff). The raw token is shown once in the link (/join/<token>); only its SHA-256 is stored. email set = the invite is bound to that verified address; null = a link anyone signed in may use once. Valid 7 days, single use, revocable.
+model TeamInvite {
+  id           String         @id @default(cuid())
+  tenantId     String
+  email        String?
+  role         MembershipRole @default(MEMBER)
+  tokenHash    String         @unique
+  invitedById  String
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  acceptedById String?
+  revokedAt    DateTime?
+  createdAt    DateTime       @default(now())
+  tenant       Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([email])
 }
 
 model MemoryItem {
@@ -410,6 +436,7 @@ model Tenant {
   auditLogs             AuditLog[]
   tiktokAdCampaigns     TikTokAdCampaign[]
   memberships           Membership[]
+  teamInvites           TeamInvite[]
   oauthCredentials      OAuthCredential[]
   stores                Store[]
   projects              Project[]
@@ -714,6 +741,35 @@ model AudienceInsight {
   /// How many anonymous messages it was built from.
   basedOn   Int      @default(0)
   updatedAt DateTime @updatedAt
+}
+
+/// An edit of the owner's own videos asked in the chat (the chat's edit_video): trim, merge, resize, speed, music, text, logo, subtitles. Rendered by the GitHub runner (adfilm/edit.mjs), never by the web server. One row per request.
+model VideoEdit {
+  id        String    @id @default(cuid())
+  tenantId  String
+  userId    String
+  /// The chat thread that gets the one closing message.
+  threadId  String?
+  /// QUEUED → RUNNING → DONE, or FAILED.
+  status    String    @default("QUEUED")
+  /// What to do: {clips:[{url,from?,to?}], shape?, fit?, speed?, mute?, music?, text?, logo?, subtitles?, translateTo?} (src/lib/videoedit/spec.ts).
+  spec      Json
+  /// The person's language (the clock has no cookie): ckb | ar | en.
+  lang      String    @default("ckb")
+  tries     Int       @default(0)
+  /// Speech pieces read for the subtitles (each counted from the AI allowance; given back when the edit fails).
+  aiChunks  Int       @default(0)
+  claimedAt DateTime?
+  outUrl    String?
+  outPath   String?
+  /// A short code the closing message may add (for example "nospeech"), or the failure's reason code.
+  note      String?
+  error     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([tenantId, createdAt])
 }
 
 model BrandKit {

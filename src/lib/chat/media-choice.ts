@@ -40,7 +40,8 @@ export interface MediaOption {
   usd: number;
 }
 
-const toolOf = (kind: MediaKind): "make_picture" | "make_video" => (kind === "picture" ? "make_picture" : "make_video");
+/** The tools whose runs carry a kind's model: an edit of a picture is a picture (the model chosen for one is kept for the other). */
+const toolFilter = (kind: MediaKind): string | { in: string[] } => (kind === "picture" ? { in: ["make_picture", "edit_picture"] } : "make_video");
 const wordsOf = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -61,10 +62,10 @@ export function videoOptions(access: ModelAccess): MediaOption[] {
 }
 
 /** A model the owner named (or one that was kept), when it is one of the options this workspace may use; else null. */
-export function namedMedia(kind: MediaKind, raw: unknown, access?: ModelAccess): string | null {
+export function namedMedia(kind: MediaKind, raw: unknown, access?: ModelAccess, edit = false): string | null {
   const v = wordsOf(raw);
   if (!v) return null;
-  if (kind === "picture") return allowedPictureModel(v) ?? looseOption(v, pictureOptions());
+  if (kind === "picture") return allowedPictureModel(v, edit) ?? looseOption(v, pictureOptions({ edit }));
   if (v === VIDEO_STANDARD) return VIDEO_STANDARD;
   if (!access) return null;
   return resolveCatalogModel(v, access) ?? looseOption(v, videoOptions(access));
@@ -83,15 +84,15 @@ function looseOption(v: string, options: readonly { id: string; name: string }[]
 // What was chosen before: this thread's runs, and the person's "always"
 
 /** The model of the newest picture / video run of this thread that carries one (a tap, or a model the owner named), or null. */
-async function threadMedia(ctx: Pick<ToolCtx, "tenantId" | "threadId">, kind: MediaKind, access?: ModelAccess): Promise<string | null> {
+async function threadMedia(ctx: Pick<ToolCtx, "tenantId" | "threadId">, kind: MediaKind, access?: ModelAccess, edit = false): Promise<string | null> {
   const rows = await db.chatRun.findMany({
-    where: { threadId: ctx.threadId, tenantId: ctx.tenantId, tool: toolOf(kind), status: { in: ["RUNNING", "DONE", "FAILED"] } },
+    where: { threadId: ctx.threadId, tenantId: ctx.tenantId, tool: toolFilter(kind), status: { in: ["RUNNING", "DONE", "FAILED"] } },
     orderBy: { createdAt: "desc" },
     take: 6,
     select: { args: true },
   });
   for (const r of rows) {
-    const ok = namedMedia(kind, (r.args as { model?: unknown } | null)?.model, access);
+    const ok = namedMedia(kind, (r.args as { model?: unknown } | null)?.model, access, edit);
     if (ok) return ok;
   }
   return null;
@@ -176,13 +177,14 @@ export type MediaDecision =
   | { kind: "default" };
 
 /** Which of the rules above applies to this request. Never throws. */
-export async function decideMedia(ctx: Pick<ToolCtx, "tenantId" | "userId" | "threadId">, kind: MediaKind, named: unknown): Promise<MediaDecision> {
+export async function decideMedia(ctx: Pick<ToolCtx, "tenantId" | "userId" | "threadId">, kind: MediaKind, named: unknown, edit = false): Promise<MediaDecision> {
   try {
     if (kind === "picture") {
       if (!pictureModelChoosable()) return { kind: "default" };
-      const first = namedMedia("picture", named) ?? (await threadMedia(ctx, "picture")) ?? namedMedia("picture", await alwaysMedia(ctx, "picture"));
+      // An edit only offers makers that read a picture in; a model kept from an earlier make that cannot is passed over.
+      const first = namedMedia("picture", named, undefined, edit) ?? (await threadMedia(ctx, "picture", undefined, edit)) ?? namedMedia("picture", await alwaysMedia(ctx, "picture"), undefined, edit);
       if (first) return { kind: "use", model: first };
-      const options = pictureOptions();
+      const options = pictureOptions({ edit });
       return options.length >= 2 ? { kind: "ask", options: options.map((o) => ({ id: o.id, name: o.name, usd: o.usd })) } : { kind: "default" };
     }
     const access = await modelAccessOf(ctx.tenantId);
@@ -206,8 +208,8 @@ const nameOf = (kind: MediaKind, id: string): string => {
  * The card of make_picture / make_video with the model rule applied: the model that will be used as a line (and pinned, so Confirm acts on
  * it), or the question. A `model` argument that is not one of the offered ones is cleared (pinned to ""), never kept.
  */
-export async function withMediaModel(ctx: ToolCtx, kind: MediaKind, args: { model?: unknown }, card: Card, lang: Lang): Promise<Card> {
-  const d = await decideMedia(ctx, kind, args.model);
+export async function withMediaModel(ctx: ToolCtx, kind: MediaKind, args: { model?: unknown }, card: Card, lang: Lang, opts?: { edit?: boolean }): Promise<Card> {
+  const d = await decideMedia(ctx, kind, args.model, opts?.edit === true);
   const had = wordsOf(args.model) !== "";
   if (d.kind === "use") {
     const line: CardLine = { label: T.model[lang], value: nameOf(kind, d.model) };

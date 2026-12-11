@@ -157,15 +157,18 @@ describe("authorization code", () => {
     expect(row).toMatchObject({ clientId: c, userId: "u1", tenantId: "t1", redirectUri: REDIRECT, challenge: CHALLENGE, scopes: "read post" });
     expect(row.expiresAt.getTime() - Date.now()).toBeLessThanOrEqual(CODE_TTL_MS);
   });
-  it("refuses an unregistered redirect, a missing challenge, unknown scopes and a non-admin member", async () => {
+  it("refuses an unregistered redirect, a missing challenge, unknown scopes and someone who is not a member", async () => {
     const c = await newClient();
     expect(await code(codeFor(c, { redirectUri: REDIRECT + "/" }))).toBe("invalid_request");
     expect(await code(codeFor(c, { challenge: "short" }))).toBe("invalid_request");
     expect(await code(codeFor(c, { scope: "read admin" }))).toBe("invalid_scope");
-    expect(await code(codeFor(c, { userId: "u2" }))).toBe("access_denied");
     expect(await code(codeFor(c, { userId: "nobody" }))).toBe("access_denied");
     expect(await code(codeFor("gc_nope"))).toBe("invalid_client");
     expect(h.codes).toHaveLength(0);
+  });
+  it("lets a staff member (the MEMBER role) connect an AI app: the tools they get are cut by role later", async () => {
+    const c = await newClient();
+    expect(typeof (await codeFor(c, { userId: "u2" }))).toBe("string");
   });
   it("ignores the OpenID scopes some apps add and defaults to every scope when only those are asked", async () => {
     const c = await newClient();
@@ -217,10 +220,10 @@ describe("token: authorization_code", () => {
     expect((await again.json()).error).toBe("invalid_grant");
     expect(h.grants.every((g) => g.revokedAt)).toBe(true);
   });
-  it("re-reads the role at exchange: a member demoted in the meantime gets nothing", async () => {
+  it("re-reads the membership at exchange: a member removed in the meantime gets nothing", async () => {
     const c = await newClient();
     const raw = await codeFor(c);
-    h.memberships[0].role = "MEMBER";
+    h.memberships.length = 0;
     expect(await code(exchangeCode({ clientId: c, code: raw, redirectUri: REDIRECT, verifier: VERIFIER }))).toBe("invalid_grant");
     expect(h.grants).toHaveLength(0);
   });

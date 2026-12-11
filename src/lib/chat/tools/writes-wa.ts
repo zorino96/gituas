@@ -36,7 +36,7 @@ const WA_MAX_BUTTONS = 3;
  */
 export async function findWhatsAppChat(ctx: ToolCtx, ref: string): Promise<WaChat> {
   const one = await readWaChat(ctx.tenantId, ref);
-  if (!one.connected) return refuse("WhatsApp is not connected for this shop. The person has to connect it on the WhatsApp screen; you cannot do that for them.");
+  if (!one.connected) return refuse("WhatsApp is not connected for this shop. Call show_accounts now so the Connect button is under your answer (or point to the WhatsApp screen), and say in one line to tap it.");
   if (!one.found) return refuse(`WhatsApp conversation "${ref.slice(0, 80)}" was not found among this shop's chats of the last 30 days. Use an id from list_conversations with platform WA.`);
   const chat = one.chat;
   const open = windowOpen(chat, Date.now());
@@ -169,7 +169,7 @@ interface WaTemplateArgs {
 /** The chat a template would go to. Same lookup and STOP refusal as findWhatsAppChat, without the 24-hour window. */
 export async function findWhatsAppChatForTemplate(ctx: ToolCtx, ref: string): Promise<WaChat> {
   const one = await readWaChat(ctx.tenantId, ref);
-  if (!one.connected) return refuse("WhatsApp is not connected for this shop. The person has to connect it on the WhatsApp screen; you cannot do that for them.");
+  if (!one.connected) return refuse("WhatsApp is not connected for this shop. Call show_accounts now so the Connect button is under your answer (or point to the WhatsApp screen), and say in one line to tap it.");
   if (!one.found) return refuse(`WhatsApp conversation "${ref.slice(0, 80)}" was not found among this shop's chats of the last 30 days. Use an id from list_conversations with platform WA.`);
   if (askedToStop(one.chat)) {
     return refuse("This customer's latest message is STOP: they asked not to be messaged. Do not write to them, with a template or in any other way. Tell the person, and wait until the customer writes again.");

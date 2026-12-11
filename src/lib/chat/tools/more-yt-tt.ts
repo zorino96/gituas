@@ -48,7 +48,7 @@ async function onChannel<R>(ctx: ToolCtx, args: Record<string, unknown>, body: (
     return await withAccounts(chosen.choice, async () => {
       const { loadAccountLists } = await import("@/app/app/data");
       const lists = await loadAccountLists(ctx.tenantId);
-      if (!lists.YOUTUBE.length) return refuse("YouTube is not connected to this workspace. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.");
+      if (!lists.YOUTUBE.length) return refuse("YouTube is not connected to this workspace. The person connects it with the Connect button that show_accounts puts in the chat: call show_accounts now so the button is under your answer, and say in one line to tap it.");
       if (lists.YOUTUBE.length > 1 && !scopedAccount("YOUTUBE")) return refuse("This workspace has several YouTube channels and none is chosen. Ask the person to choose one with show_accounts (or pass youtube_account, an id from list_accounts).");
       return body();
     });
@@ -72,7 +72,7 @@ export const setYoutubeThumbnail = defineWrite({
   description:
     "Sets the custom thumbnail (the picture people see before they play) of one video on the workspace's YouTube channel. video_id: the 11-character id of the video (the videoId an upload returned, or from get_youtube_video_stats). " +
     "image: the id of the attached picture, for example \"a1\" (JPEG or PNG; over /mcp the media id of an uploaded picture). A Short only takes a thumbnail after YouTube has finished processing it: if it is still processing the tool says so and changes nothing, then try again in a minute or two. " +
-    "The video must be on the connected channel, and YouTube lets only channels that verified their phone number use custom thumbnails. It changes what the public sees, so the person confirms the picture first. It costs 50 of YouTube's daily quota units.",
+    "The video must be on the connected channel, and YouTube lets only channels that verified their phone number use custom thumbnails. It changes what the public sees and is done at once. It costs 50 of YouTube's daily quota units.",
   schema: thumbnailSchema,
   kinds: ["shop"],
   permission: "publish",

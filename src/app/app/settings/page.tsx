@@ -11,6 +11,7 @@ import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
 import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
+import { teamView } from "@/lib/workspace/team-view";
 import { SettingsClient } from "./settings-client";
 import type { McpCardState } from "./mcp-card";
 
@@ -45,6 +46,9 @@ export default async function SettingsPage({
   const setupPending = profileEnabled() && ws.kind === "MERCHANT" && setupStores.length === 0;
 
   // The test-code card is for the workspace owner only.
+  // The Team card is for every member: they all see who is in it and can leave; the owner and admins also manage it.
+  const team = await teamView(ws.id, { userId: session!.user!.id!, role: ws.role }).catch(() => null);
+
   const redeem = can(ws.role, "team") ? { unlimited: await isUnlimited(ws.id) } : null;
 
   // The Chat card (how far the chat may act by itself, delete my chats) is for the owner and admins.
@@ -71,6 +75,9 @@ export default async function SettingsPage({
       mcp={mcp}
       igProfile={igProfile}
       redeem={redeem}
+      team={team ? { view: team, workspaceName: ws.name } : null}
+      staff={!can(ws.role, "configure")}
+      canBill={can(ws.role, "billing")}
       chat={chat}
       setupPending={setupPending}
       setupStores={setupStores.map((s) => ({ id: s.id, name: s.name || (s.igUsername ? `@${s.igUsername}` : "") }))}

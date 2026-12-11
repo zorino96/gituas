@@ -10,7 +10,7 @@ import { authorizeCallbackUrl, authorizeLoginUrl, connectStartHref, consentWorks
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { consentRequestHash, consumePending, PENDING_COOKIE, PENDING_COOKIE_PATH, PENDING_TTL_SEC, signPending } from "@/lib/mcp/pending-consent";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
-import { can } from "@/lib/workspace/roles";
+import { canUseAssistant } from "@/lib/workspace/roles";
 
 /** Allow or Deny. Everything is checked again from the posted fields; the result is the address to send the person to. */
 export async function decideAction(
@@ -49,7 +49,7 @@ async function ownWorkspace(userId: string, tenantId: unknown): Promise<string |
   const tid = typeof tenantId === "string" ? tenantId : "";
   if (!tid || !mcpTenantAllowed(tid)) return null;
   const m = await db.membership.findFirst({ where: { userId, tenantId: tid }, select: { role: true, tenant: { select: { kind: true } } } });
-  return m && m.tenant.kind === "MERCHANT" && can(m.role, "configure") ? tid : null;
+  return m && m.tenant.kind === "MERCHANT" && canUseAssistant(m.role) ? tid : null;
 }
 
 /** The workspace the person picked on the consent page becomes the one the platform connects (and the WhatsApp pop-up) act on. */

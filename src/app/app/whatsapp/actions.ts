@@ -1,5 +1,6 @@
 "use server";
 
+import { auditUserId } from "@/lib/workspace/audit-user";
 import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
@@ -57,7 +58,8 @@ const TEXT_MAX = 4096;
 const DAY = 86_400_000;
 
 async function audit(tenantId: string, action: string, reasoning: string, metadata: Prisma.InputJsonObject = {}) {
-  await db.auditLog.create({ data: { tenantId, actor: "USER", action, reasoning, metadata } });
+  const userId = await auditUserId();
+  await db.auditLog.create({ data: { tenantId, actor: "USER", action, reasoning, metadata: userId ? { ...metadata, userId } : metadata, ...(userId ? { userId } : {}) } });
 }
 
 async function session(need: "configure" | "engage") {

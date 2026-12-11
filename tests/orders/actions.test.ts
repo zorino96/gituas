@@ -48,10 +48,10 @@ describe("saveOrderAction", () => {
     expect(data).toMatchObject({ tenantId: "t1", storeId: null, source: "MANUAL", phone: "9647501234567", city: "erbil", amountMinor: 25_000, currency: "IQD", deliveryFeeMinor: null, status: "NEW" });
   });
 
-  it("refuses roles that may not engage", async () => {
+  it("lets the staff role (MEMBER) save an order: staff reply and engage", async () => {
     ws.role = "MEMBER";
-    expect((await saveOrderAction(null, input)).ok).toBe(false);
-    expect(db.order.create).not.toHaveBeenCalled();
+    expect((await saveOrderAction(null, input)).ok).toBe(true);
+    expect(db.order.create).toHaveBeenCalled();
   });
 
   it("refuses an unknown city, a bad phone, a bad price and a bad status", async () => {
@@ -67,8 +67,7 @@ describe("saveOrderAction", () => {
     expect(await saveOrderAction(null, { ...input, city: "atlantis" })).toEqual({ ok: false, error: "شارەکە دروست نییە." });
     lang.value = "ar";
     expect(await saveOrderAction(null, { ...input, city: "atlantis" })).toEqual({ ok: false, error: "المدينة غير صالحة." });
-    ws.role = "MEMBER";
-    const r = await saveOrderAction(null, input);
+    const r = await saveOrderAction(null, { ...input, city: "atlantis" });
     expect(r.ok === false && r.error).not.toMatch(/[کیەێۆڕڵڤپچژگ]/);
   });
 
@@ -119,13 +118,9 @@ describe("setOrderStatusAction", () => {
     expect(db.order.updateMany).toHaveBeenCalledWith({ where: { id: "o1", tenantId: "t1" }, data: { status: "SENT" } });
   });
 
-  it("refuses an unknown status, a foreign order and a role that may not engage", async () => {
+  it("refuses an unknown status and a foreign order", async () => {
     expect((await setOrderStatusAction("o1", "DONE")).ok).toBe(false);
     db.order.updateMany.mockResolvedValue({ count: 0 });
     expect((await setOrderStatusAction("o1", "SENT")).ok).toBe(false);
-    ws.role = "MEMBER";
-    db.order.updateMany.mockClear();
-    expect((await setOrderStatusAction("o1", "SENT")).ok).toBe(false);
-    expect(db.order.updateMany).not.toHaveBeenCalled();
   });
 });

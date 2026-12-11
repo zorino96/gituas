@@ -105,10 +105,8 @@ describe("the catalogue", () => {
     expect(toolsFor([...ACCOUNT_READ_TOOLS, ...ACCOUNT_WRITE_TOOLS], "shop", "MEMBER").map((t) => t.name)).toEqual(["show_accounts"]);
   });
 
-  it("group_accounts always needs a card, whatever the autonomy setting", () => {
-    for (const autonomy of ["ASK", "LOW", "ALL"] as const) {
-      expect(decide({ risk: riskOf(tool(), {}), autonomy, tainted: false }), autonomy).toBe("confirm");
-    }
+  it("group_accounts runs at once (it removes nothing)", () => {
+    expect(decide({ risk: riskOf(tool(), {}), tainted: false })).toBe("run");
   });
 
   it("show_accounts takes no arguments and group_accounts only its three", () => {
@@ -798,13 +796,13 @@ describe("the system prompt and the account tools' own words", () => {
     expect(show.description).toMatch(/never say an account was connected or switched until they used the buttons/);
     expect(show.description).toMatch(/Connect|connect another account/);
     expect(tool().description).toMatch(/Page and an Instagram account/);
-    expect(tool().description).toMatch(/The owner always confirms on a card first/);
+    expect(tool().description).not.toMatch(/confirms on a card/);
   });
 
   it("tells a role that may only look so as a fact, and offers it no tool that changes accounts", () => {
-    expect(prompt({ mayConfigure: false })).toMatch(/can only look/);
-    expect(prompt({ mayConfigure: true })).not.toMatch(/can only look/);
-    expect(prompt()).not.toMatch(/can only look/);
+    expect(prompt({ mayConfigure: false })).toMatch(/cannot change settings/);
+    expect(prompt({ mayConfigure: true })).not.toMatch(/cannot change settings/);
+    expect(prompt()).not.toMatch(/cannot change settings/);
     expect(toolsFor(ACCOUNT_WRITE_TOOLS, "shop", "MEMBER").map((t) => t.name)).not.toContain("group_accounts");
     expect(toolsFor(ACCOUNT_WRITE_TOOLS, "shop", "OWNER").map((t) => t.name)).toContain("group_accounts");
   });

@@ -1,9 +1,9 @@
 // create_tiktok_campaign: TikTok Ads stage 2 in the chat. From a saved TikTok boost plan, Gituas creates the campaign, ad group and ad
 // at TikTok, ALL PAUSED: nothing can spend until the owner switches it on in TikTok Ads Manager. The card shows the exact numbers (ad
-// account and currency, budget a day, days, the most it can spend, dates, audience, post) and pins the hash of those terms; Confirm
+// account and currency, budget a day, days, the most it can spend, dates, audience, post) and pins the hash of those terms; it
 // creates exactly that or nothing. OWNER only, behind the TIKTOK_ADS_CREATE gate.
 //
-// Risk "standing": decide() always waits for the person's Confirm (never autonomy), and push notifications show no button for it. Not
+// Risk "standing": it runs at once (everything but a delete does) and is created PAUSED; push notifications show no button for it. Not
 // "money", which autonomy ALL would run without a card. There is deliberately no tool that switches a campaign on, changes or deletes
 // one: the chat can never make a campaign spend.
 
@@ -81,7 +81,7 @@ const create_tiktok_campaign = defineWrite({
   description:
     "Creates the TikTok campaign of a saved boost plan (get_tiktok_boost_brief) at TikTok, PAUSED: campaign, ad group and a Spark Ad of the owner's own post, all switched off, so nothing can spend until the owner switches it on in TikTok Ads Manager (this chat cannot switch it on). " +
     "Only when get_tiktok_boost_brief's result has create_in_app and the owner asks to create it. Ask the owner for the daily budget in the ad account's currency (USD) and the number of days; never choose them yourself. " +
-    "The card shows the exact money, dates, audience and post; the owner must confirm it. If the card says the post is not on a linked TikTok account, the owner either links it in Ads Manager or pastes a Spark ad code (ad_code).",
+    "It is created at once (paused), and the answer names the exact money, dates, audience and post: say them back. If the answer says the post is not on a linked TikTok account, the owner either links it in Ads Manager or pastes a Spark ad code (ad_code).",
   schema,
   kinds: ["shop"],
   permission: "team",

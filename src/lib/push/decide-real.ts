@@ -9,14 +9,14 @@ import { ALL_TOOLS } from "@/lib/chat/tools";
 import type { RunStatus } from "@/lib/chat/types";
 import { db } from "@/lib/db";
 import { getLang } from "@/lib/i18n";
-import { can } from "@/lib/workspace/roles";
+import { canUseAssistant } from "@/lib/workspace/roles";
 import type { DecideDeps } from "./decide";
 
 /** The person of a run as the chat's Actor, or null when they may no longer use the chat in that workspace. */
 async function actorOfRun(run: { tenantId: string; userId: string }): Promise<Actor | null> {
   if (!chatEnabled()) return null;
   const m = await db.membership.findUnique({ where: { tenantId_userId: { tenantId: run.tenantId, userId: run.userId } }, select: { role: true } });
-  if (!m || !can(m.role, "configure")) return null;
+  if (!m || !canUseAssistant(m.role)) return null;
   const lang = await getLang();
   return { tenantId: run.tenantId, userId: run.userId, role: m.role, kind: "shop", lang };
 }

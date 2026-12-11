@@ -46,7 +46,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   );
 
   if (!named) return bad;
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{tr.common.notAllowed}</p>;
+  if (!can(ws.role, "billing")) return <p className="gm-note warn">{tr.common.notAllowed}</p>;
 
   const product = PRODUCTS.find((p) => p === sp.product);
   const plan = typeof sp.plan === "string" ? sp.plan : "";

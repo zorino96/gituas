@@ -20,7 +20,7 @@ import { accountsPhraseOf } from "@/lib/shop/brand-name";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { publishAction, saveWhatsAppAction } from "../actions";
 import { archiveProductAction, saveProductAction, saveStoreSettingsAction } from "../automation/actions";
-import { generateAiImageAction } from "../publish/ai-image-action";
+import { editAiImageAction, generateAiImageAction } from "../publish/ai-image-action";
 import { schedulePublishAction } from "../publish/schedule-actions";
 import { videoChoice } from "../video/choice";
 import { createVideoAction, saveVideoAutoAction } from "../video/actions";
@@ -341,6 +341,17 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       if (!r.ok) return { ok: false, error: r.error };
       const how = r.reviewed ? t.publish.ai.reviewedNote(r.summary) : t.publish.ai.sentAsWritten;
       return { ok: true, text: `${a.done.picture}\n${how}`, media: { url: r.media.url, pathname: r.media.pathname, kind: "image", name: a.done.pictureName } };
+    }
+    case "edit_picture": {
+      if (!imageEnabled()) return { ok: false, error: a.errors.featureOff };
+      // The source and the extra pictures are attachments of this chat (a video is never one of them); the plan's picture allowance pays one picture.
+      const source = att(args.source);
+      if (source?.kind !== "image") return { ok: false, error: t.publish.ai.errors.refs };
+      const extraUrls = ((args.extra as string[]) ?? []).map((id) => att(id)).filter((x) => x?.kind === "image").map((x) => x!.url);
+      const texts = Array.isArray(args.texts) ? (args.texts as { from?: string; to: string }[]) : [];
+      const r = await editAiImageAction({ instruction: String(args.instruction), sourceUrl: source.url, extraUrls, texts, ...(typeof args.model === "string" && args.model.trim() ? { model: args.model.trim() } : {}) });
+      if (!r.ok) return { ok: false, error: r.error };
+      return { ok: true, text: a.done.pictureEdited, media: { url: r.media.url, pathname: r.media.pathname, kind: "image", name: a.done.pictureEditedName } };
     }
     case "make_video": {
       if (!adVideoEnabled()) return { ok: false, error: a.errors.featureOff };

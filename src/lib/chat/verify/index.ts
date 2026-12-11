@@ -50,6 +50,6 @@ export function verifyForModel(v: VerifyReport): Record<string, unknown> {
         status: "problem",
         problems: v.problems,
         ...(v.fix ? { fix: v.fix } : {}),
-        note: "The change was read back from the live data and something is not as asked. Say this plainly to the owner in one or two sentences, and propose the fix as a card. Never say it is fine.",
+        note: "The change was read back from the live data and something is not as asked. Say this plainly to the owner in one or two sentences, and offer the fix in words. Never say it is fine.",
       };
 }

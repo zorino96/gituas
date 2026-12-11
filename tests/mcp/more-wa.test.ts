@@ -196,8 +196,8 @@ describe("send_whatsapp_interactive over /mcp", () => {
     expect(count("t1", OUTBOUND_METRIC)).toBe(0);
   });
 
-  it("a workspace role that may not engage is refused", async () => {
-    const r = await call("send_whatsapp_interactive", args, auth({ role: "MEMBER" }));
+  it("a role that is not a workspace member role is refused", async () => {
+    const r = await call("send_whatsapp_interactive", args, auth({ role: "VIEWER" as never }));
     expect(r.isError).toBe(true);
     expect(core.sendWaFreeform).not.toHaveBeenCalled();
   });

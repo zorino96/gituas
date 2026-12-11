@@ -26,11 +26,16 @@ import { baghdadLocalToUtc, scheduleProblem } from "@/lib/merchant/schedule";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { parsePrice } from "@/lib/shop/forms";
 import { instagramPhrase, pagePhrase } from "./reads-accounts";
+import { pageTextsOf } from "./reads-web";
 import { chatLangOf } from "../language";
 import { withMediaModel } from "../media-choice";
 import { TIKTOK_TOOL_NOTE } from "../tiktok-words";
 import { attachmentsOf, clip, latestAttachmentIds, pinOf, platformName, refuse, runShop, shopFor } from "./writes-common";
 import { CARD, LABEL, NEW } from "./writes-words";
+import { chooseTier } from "@/lib/ai/meter";
+import { EDIT_NOTES, EDIT_WORDS, editCardLines, editDoesSomething, editProblem, type EditArgs, type EditSpec } from "@/lib/videoedit/spec";
+import { brandLogoUrl, startVideoEdit } from "@/lib/videoedit/queue";
+import { linkChatJob } from "../jobs";
 
 /** The texts of set_shop_options that an empty string clears. The card has to say so: an empty value would otherwise show no line at all. */
 const CLEARABLE = ["defaultDm", "aiBrief", "deliveryTime", "deliveryFee"] as const;
@@ -118,19 +123,20 @@ function chosenAccountLine(lang: Lang, targets: readonly string[], conns?: Conne
 }
 
 /** Every id must be a file attached in this chat (and a picture where a picture is needed). The model must never invent one. */
-function needFiles(ctx: ToolCtx, ids: readonly string[], what: string, kind: "image" | "any" = "any") {
+function needFiles(ctx: ToolCtx, ids: readonly string[], what: string, kind: "image" | "video" | "any" = "any") {
   const have = attachmentsOf(ctx);
   for (const id of ids) {
     const f = have.find((x) => x.id === id);
     if (!f) return refuse(`"${id}" is not one of the files attached in this chat. Use an id from the attachment list; never invent one.`);
     if (kind === "image" && f.kind !== "image") return refuse(`"${id}" is a video, but ${what} needs a picture.`);
+    if (kind === "video" && f.kind !== "video") return refuse(`"${id}" is a picture, but ${what} needs a video. Say so in one line and offer the nearest thing: edit_picture to change the picture, or make_video to make a short video from pictures.`);
   }
 }
 
 const POST_PROBLEM = (p: PostProblem): string => {
   switch (p.why) {
     case "notConnected":
-      return `${p.platform} is not connected. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them.`;
+      return `${p.platform} is not connected. The person connects it with the Connect button that show_accounts puts in the chat: call show_accounts now so the button is under your answer, and say in one line to tap it.`;
     case "severalAccounts":
       return "There are several Facebook Pages or Instagram accounts connected, and the person has not chosen which one the chat posts as, so it would have to guess. Call show_accounts: it puts the Choose button in the chat. Say that a choice takes effect from their next message, then post once they have chosen.";
     case "badAction":
@@ -176,11 +182,19 @@ async function checkPost(ctx: ToolCtx, args: { caption: string; targets: ("FB" |
  * The last eight: an owner may name the topic a few messages before saying "yes, make it".
  */
 async function ownerMessages(ctx: ToolCtx): Promise<string[] | null> {
+  return (await threadTexts(ctx))?.owner ?? null;
+}
+
+/**
+ * The owner's own messages (as above) and, beside them, the text of the pages the chat read in this thread (read_web_page): a page the owner
+ * pointed to counts like facts the owner pasted, so a story's idea may say what the page says. One read of the thread serves both.
+ */
+async function threadTexts(ctx: ToolCtx): Promise<{ owner: string[]; pages: string } | null> {
   try {
     const { loadMessages } = await import("@/lib/chat/store");
-    const rows = await loadMessages(ctx.threadId, { last: 40 });
+    const rows = await loadMessages(ctx.threadId, { last: 60 });
     const own = rows.filter((r) => r.role === "user").slice(-8).map((r) => r.content);
-    return own.length ? own : null;
+    return own.length ? { owner: own, pages: pageTextsOf(rows) } : null;
   } catch {
     return null;
   }
@@ -251,7 +265,7 @@ async function dailyCard(ctx: ToolCtx, args: DailyArgs & { mode?: "OFF" | "DRAFT
   if (plan.targets.includes("FB") && !shop.store.fbPageId) refuse("This shop has no Facebook Page, so the daily video cannot post there. Do not ask the owner anything: leave FB out and say so in one line.");
   if (plan.targets.includes("IG") && !shop.store.igUserId) refuse("This shop has no Instagram account, so the daily video cannot post there. Do not ask the owner anything: leave IG out and say so in one line.");
   if (plan.targets.includes("YT") && !shop.conns.YOUTUBE.connected) {
-    refuse("YouTube is not connected. The person connects it with the Connect button that show_accounts puts in the chat; you cannot do that for them. Tell them so; do not leave YT out without saying it.");
+    refuse("YouTube is not connected. The person connects it with the Connect button that show_accounts puts in the chat: call show_accounts now so the button is under your answer, and say in one line to tap it; do not leave YT out without saying it.");
   }
   const story = plan.kind === "story";
   const shown: Record<string, unknown> = {
@@ -292,10 +306,10 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
   defineWrite({
     name: "make_picture",
     description:
-      "Make an AI picture for a post or an ad. idea: what the picture should show, in the owner's words. shape: \"square\" (default) or \"portrait\" (4:5). " +
+      "Make a NEW AI picture for a post or an ad (to change a picture the owner attached, use edit_picture instead). idea: what the picture should show, in the owner's words. shape: \"square\" (default) or \"portrait\" (4:5). " +
       "references: ids of attached pictures to follow, for example [\"a1\"] (only ids from the attachment list). product: the exact name, or the id from list_products, of the product it shows, if any. " +
       "It uses one of the shop's AI pictures and takes up to a minute; the finished picture is added to the chat's attachments so it can be posted next. " +
-      "model: pass it ONLY when the owner named a picture model in their request (for example \"nano banana\"): the name the owner used or its OpenRouter id, else leave it out. When no model is chosen yet the card itself asks the owner which model to make it with (with the prices), so never ask that question yourself in words.",
+      "model: pass it ONLY when the owner named a picture model in their request (for example \"nano banana\"): the name the owner used or its OpenRouter id, else leave it out. When no model is chosen yet the tool itself asks the owner which model to make it with (quick-reply buttons with the prices appear under your message), so never ask that question yourself in words: say one short line and wait for the tap.",
     schema: SCHEMAS.make_picture,
     kinds: ["shop"],
     permission: "publish",
@@ -304,13 +318,110 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     textFields: ["idea"],
     label: (lang) => LABEL.make_picture[lang],
     async card(ctx, args) {
-      if (!imageEnabled()) refuse("Making AI pictures is switched off on this server right now.");
+      if (!imageEnabled()) refuse("The picture maker is not set up on this server yet (it needs an OpenRouter or OpenAI key, which the app's owner adds). Say that in one line and do the nearest useful thing now: write the picture idea as a clear brief the owner can use, or offer to try again once it is set up.");
       needFiles(ctx, args.references, "a reference", "image");
       const shop = await shopFor(ctx, args.product);
       // Which model makes it: the one the owner named or chose before, else the card asks (cheapest first, with prices). See ../media-choice.ts.
       return withMediaModel(ctx, "picture", args, cardOf(ctx, "make_picture", args, shop), await chatLangOf(ctx));
     },
     execute: (ctx, args) => runShop(ctx, "make_picture", args),
+  }),
+  defineWrite({
+    name: "edit_picture",
+    description:
+      "Change a picture the owner attached (this EDITS it; make_picture makes a new one): translate the text on it, remove or replace the background, recolour, add a logo or words, remove an object, extend or crop. Use it whenever the owner attaches a picture and wants it changed. " +
+      "source: the id of the attached picture (only ids from the attachment list). instruction: what to change, in the owner's words; everything else on the picture stays as it is. " +
+      "texts: when words must appear on the picture (a translation, a new label), first read the picture yourself, work out the exact new words (Sorani Kurdish, Arabic, English, any language; written right to left when Arabic script), and pass each as {from: the old text, when known, to: the exact new words}. Never leave the translating to the picture maker, and never put a phone number or a link there that the owner did not give. " +
+      "extra: ids of a logo or a second attached picture to use in the edit. It takes one of the shop's AI pictures, like a new picture, and up to a minute; the finished picture is added to the chat's attachments so it can be posted next. " +
+      "model: only when the owner named a picture model in their request; else leave it out (when none is chosen yet the tool itself asks with buttons under your message, so never ask that in words).",
+    schema: SCHEMAS.edit_picture,
+    kinds: ["shop"],
+    permission: "publish",
+    risk: "money",
+    long: true,
+    label: (lang) => LABEL.edit_picture[lang],
+    async card(ctx, args) {
+      if (!imageEnabled()) refuse("The picture maker is not set up on this server yet (it needs an OpenRouter or OpenAI key, which the app's owner adds). Say that in one line, and do the nearest useful thing now: write the exact new words for the picture (for example the translation) so the owner can add them, or offer the edit again once it is set up.");
+      needFiles(ctx, [args.source, ...args.extra], "an edit", "image");
+      const shop = await shopFor(ctx);
+      return withMediaModel(ctx, "picture", args, cardOf(ctx, "edit_picture", args, shop), await chatLangOf(ctx), { edit: true });
+    },
+    execute: (ctx, args) => runShop(ctx, "edit_picture", args),
+  }),
+  defineWrite({
+    name: "edit_video",
+    description:
+      "Edit the owner's OWN attached videos (this is not make_video, which makes a new AI video): cut a part or the start or end, cut a part out of the middle, join several videos, make it vertical 9:16 / square 1:1 / wide 16:9, speed it up or slow it down, mute it, add music, put words on it, add the shop's logo, burn subtitles. Use it whenever the owner attaches a video and wants anything done to it. " +
+      "clips: the attached videos in the order they play, each {id, from?, to?} with from and to in SECONDS of that video (omit both for the whole video). To cut a part out of the middle, list the same id twice: {id, to: 10} then {id, from: 20}. " +
+      "shape: vertical, square or wide; fit \"crop\" (default when a shape is given: fills the frame) or \"blur\" (keeps everything on a blurred background). speed: 0.25 to 4. mute: true removes the video's own sound. music: ambient, lofi or drive, a generated bed (with mute: true it replaces the sound; without it, it plays quietly under it). The owner's own audio files cannot be used. " +
+      "text: [{text, at: top|middle|bottom, from?, to?}], up to 4, shown as written (Sorani, Arabic, any language, right to left when needed). logo: a corner (top-left, top-right, bottom-left, bottom-right) puts the shop's logo from its Brand tab there; logoFile: an attached picture to use instead. " +
+      "subtitles: true writes what is said in the video as subtitles in the language spoken (this is the only part that uses the AI allowance); translateTo \"ckb\", \"ar\" or \"en\" also translates them. " +
+      "Everything else is free inside the plan. It runs in the background (a minute or two for a short video, up to five minutes of video); the finished video is added to this chat as an attachment so it can be posted next, and nothing is posted by this tool. Do what the owner said with these options, in one call; if a detail is missing (a time, a corner), choose a sensible default and say which in one line. Never answer that a video cannot be edited.",
+    schema: SCHEMAS.edit_video,
+    kinds: ["shop"],
+    permission: "publish",
+    risk: "money",
+    long: true,
+    // Words burned into the owner's video get the same clean-up as a caption: a link or phone number the owner never typed is dropped.
+    textFields: ["text.*.text"],
+    label: (lang) => LABEL.edit_video[lang],
+    async card(ctx, args) {
+      const a = args as EditArgs;
+      const bad = editProblem(a);
+      if (bad) refuse(bad);
+      if (!editDoesSomething(a)) refuse("Nothing is asked of the video yet. Ask the owner in one line what to do with it (cut, join, resize, speed, music, words, logo, subtitles), or offer the likely one.");
+      needFiles(ctx, a.clips.map((c) => c.id), "an edit", "video");
+      if (a.logoFile) needFiles(ctx, [a.logoFile], "a logo", "image");
+      const lang = await chatLangOf(ctx);
+      // What is asked but cannot be done is left out and SAID on the card (never a refusal): no saved logo, no AI allowance left for subtitles.
+      const pin: Record<string, unknown> = {};
+      const notes: CardLine[] = [];
+      if (a.logo && !a.logoFile && !(await brandLogoUrl(ctx.tenantId))) {
+        pin.logo = undefined;
+        notes.push({ label: NEW.field.note[lang], value: EDIT_NOTES.noLogo[lang] });
+      }
+      const subtitlesAllowed = !a.subtitles || (await chooseTier({ scope: ctx.tenantId }, "haiku", { essential: true }).catch(() => null)) !== null;
+      if (a.subtitles && !subtitlesAllowed) {
+        pin.subtitles = false;
+        pin.translateTo = undefined;
+        notes.push({ label: NEW.field.note[lang], value: EDIT_NOTES.noSubtitles[lang] });
+      }
+      const files = Object.fromEntries(attachmentsOf(ctx).map((x) => [x.id, plainName(x.name) || x.kind]));
+      const shown = { ...a, ...pin } as EditArgs;
+      const lines = [...editCardLines(shown, lang, { files, logoFromBrand: !shown.logoFile, subtitlesAllowed }), ...notes];
+      return { title: (dict(lang).assistant.tools as Record<string, string>).edit_video, lines, ...(Object.keys(pin).length ? { pin } : {}) };
+    },
+    async execute(ctx, args) {
+      const a = args as EditArgs;
+      const lang = await chatLangOf(ctx);
+      const have = attachmentsOf(ctx);
+      const clips: EditSpec["clips"] = [];
+      for (const c of a.clips) {
+        const f = have.find((x) => x.id === c.id);
+        if (f?.kind !== "video") return { ok: false, text: `"${c.id}" is not a video attached in this chat. Use an id from the attachment list.` };
+        clips.push({ url: f.url, ...(c.from !== undefined ? { from: c.from } : {}), ...(c.to !== undefined ? { to: c.to } : {}) });
+      }
+      let logo: EditSpec["logo"];
+      if (a.logo) {
+        const own = a.logoFile ? have.find((x) => x.id === a.logoFile && x.kind === "image")?.url : await brandLogoUrl(ctx.tenantId);
+        if (own) logo = { corner: a.logo, url: own };
+      }
+      const spec: EditSpec = {
+        clips,
+        ...(a.shape ? { shape: a.shape, fit: a.fit ?? "crop" } : a.fit ? { fit: a.fit } : {}),
+        ...(a.speed !== undefined && a.speed !== 1 ? { speed: a.speed } : {}),
+        ...(a.mute ? { mute: true } : {}),
+        ...(a.music ? { music: a.music } : {}),
+        text: a.text,
+        ...(logo ? { logo } : {}),
+        ...(a.subtitles ? { subtitles: true, ...(a.translateTo ? { translateTo: a.translateTo } : {}) } : {}),
+      };
+      const started = await startVideoEdit({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, lang, spec });
+      if (!started.ok) return { ok: false, text: EDIT_WORDS.busy[lang] };
+      // The thread now waits for this job and gets the finished video as an attachment and one message (src/lib/chat/jobs.ts).
+      await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "videoedit", jobId: started.id, lang });
+      return { ok: true, text: EDIT_WORDS.queued[lang], jobId: started.id };
+    },
   }),
   defineWrite({
     name: "make_video",
@@ -320,8 +431,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "Pass language only when the owner explicitly names the video language (for example \"in English\"); the language of their chat message or of their idea says nothing about it, so otherwise leave it out and the shop's own video language is used (get_settings, area video, dailyVideo.videoLanguage; Sorani when none is saved). Never write the language into the idea (no \"only in Kurdish\" or \"in English\"). " +
       "kind: \"ad\" promotes the brand or a product (product: the exact name, or the id from list_products, of the product it features, if any); \"story\" is a story or content video (for example a mystery or a history story for a story channel): it needs no product, price, delivery line or phone number. " +
       `${STORY_VIDEO_ARGS} ` +
-      "Leave kind out and a video of a product you name (product) is an ad; with no product it follows what the page is for (a page that grows or earns from its content gets a story, the others an ad). There is still no multi-minute documentary, and a video made now is not uploaded to YouTube from here (the owner downloads it and adds it in Publish or YouTube Studio; only the daily video can post to YouTube). Act first: a generic idea (a genre, a wish, a style) is enough for a story, so propose the video at once and never ask the owner to name a case, a country or an era. " +
-      "model: pass it ONLY when the owner named the model that writes the video in their request (for example \"with Opus\", \"with DeepSeek\"): the name the owner used or a catalog id such as anthropic/claude-opus-5.5 or deepseek/deepseek-v4.1-flash, or \"standard\" for the standard Claude Haiku; else leave it out. When no model is chosen yet the card itself asks the owner which model to make it with (with the prices), so never ask that question yourself in words. " +
+      "Leave kind out and a video of a product you name (product) is an ad; with no product it follows what the page is for (a page that grows or earns from its content gets a story, the others an ad). A longer documentary is made as the nearest short story now (say in one line what is coming), and a one-off video is not posted to YouTube from here yet: give the nearest thing at once (download it from the Video screen and add it in Publish or YouTube Studio, or set a daily video plan that posts to YouTube by itself). Act first: a generic idea (a genre, a wish, a style) is enough for a story, so propose the video at once and never ask the owner to name a case, a country or an era. " +
+      "model: pass it ONLY when the owner named the model that writes the video in their request (for example \"with Opus\", \"with DeepSeek\"): the name the owner used or a catalog id such as anthropic/claude-opus-5.5 or deepseek/deepseek-v4.1-flash, or \"standard\" for the standard Claude Haiku; else leave it out. When no model is chosen yet the tool itself asks the owner which model to make it with (quick-reply buttons with the prices appear under your message), so never ask that question yourself in words: say one short line and wait for the tap. " +
       "It is made in the background and takes a few minutes; this tool does not post it. The card shows the language and shape it will really use, and what the owner attached that is not used; the result lists the shape, the language and the photographs as they really are: report exactly that. " + `${STORY_VIDEO_RULES} ${VIDEO_HONESTY_RULE}`,
     schema: SCHEMAS.make_video,
     kinds: ["shop"],
@@ -330,19 +441,20 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     textFields: ["idea"],
     label: (lang) => LABEL.make_video[lang],
     async card(ctx, args) {
-      if (!adVideoEnabled()) refuse("Making AI videos is switched off on this server right now.");
+      if (!adVideoEnabled()) refuse("The video maker is not set up on this server yet (the app's owner has to turn it on). Say that in one line and do the nearest useful thing now: write the script and the on-screen words as text the owner can use, or make a picture post with the idea; offer the video again once it is set up.");
       const shop = await shopFor(ctx, args.product);
       // The same rule as the action that runs it: an explicit kind, else an ad when a product was named, else what the page is for.
       const choice = await videoChoice(shop.store.id, shop.store.videoLang, { lang: args.language, kind: args.kind, hasProduct: !!shop.productId });
       if (choice.kind === "story" && storyTooShort(args.idea)) refuse("A story needs the owner's idea in a few plain words (the kind of story, or a case or event): use what the owner said. Do not ask them to name a case: Gituas chooses a real one when none is named.");
       // Only a story can be wide (16:9 for YouTube); an ad is always vertical. Say so plainly rather than make something else.
-      if (choice.kind !== "story" && args.format === "wide") refuse("An ad is always vertical (9:16); only a story can be wide (16:9, for YouTube). Tell the owner that plainly, and offer a vertical ad or a wide story: never swap one for the other without saying so.");
+      if (choice.kind !== "story" && args.format === "wide") refuse("An ad is made vertical (9:16); only a story can be wide (16:9, for YouTube). Do the nearest useful thing now: propose the vertical ad (or, if the owner wants a story, a wide story) in the same turn and say in one line which one it is.");
       let wide = choice.kind === "story" && args.format === "wide";
       let wideAuto = false;
       if (choice.kind === "story") {
-        const owner = await ownerMessages(ctx);
-        // The idea is the owner's own words: a country, a people, an era or a year that the owner never said (here, in this thread) is the model's addition.
-        const added = owner ? addedWords(args.idea, owner.join("\n")) : [];
+        const texts = await threadTexts(ctx);
+        const owner = texts?.owner ?? null;
+        // The idea is the owner's own words: a country, a people, an era or a year that the owner never said (here, in this thread, or on a page they pointed to) is the model's addition.
+        const added = texts ? addedWords(args.idea, [...texts.owner, texts.pages].join("\n")) : [];
         if (added.length) {
           refuse(`The idea has words the owner did not say: ${added.join(", ")}. A story's idea is the owner's own words, exactly as they said them: never add a country, a people, an era, a year, a genre or a name. Remove them and propose again with the owner's words only. Do not ask the owner anything.`);
         }
@@ -373,7 +485,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     description:
       "Publish a post right now to Facebook and/or Instagram. caption: the post text (it may be empty only when a file is attached). targets: [\"FB\"], [\"IG\"] or both; Instagram needs a picture (JPEG) or a video. " +
       "media: the id of one attached file, for example \"a1\". product: the exact name, or the id from list_products, of the product the post is about. " +
-      "Refused when a platform is not connected, or when there are several Pages or Instagram accounts and the person has not chosen one in the chat (show_accounts lets them choose). It posts as the account they chose, and the card names it. " +
+      "Refused when a platform is not connected, or when there are several Pages or Instagram accounts and the person has not chosen one in the chat (show_accounts lets them choose). It posts as the account they chose and the answer names it. " +
       `${TIKTOK_TOOL_NOTE} ` +
       `${CAROUSEL_POST_ARGS} ` +
       `surface: ${STORY_POST_ARGS}`,
@@ -460,7 +572,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     riskFor: (args) => (args.mode === "OFF" || (args.mode === undefined && !args.language && !hasPlanArgs(args)) ? "low" : "standing"),
     label: (lang) => LABEL.setting[lang],
     async card(ctx, args) {
-      if (!adVideoEnabled()) refuse("AI videos are switched off on this server right now.");
+      if (!adVideoEnabled()) refuse("The video maker is not set up on this server yet (the app's owner has to turn it on), so a daily video cannot start. Say that in one line and do the nearest useful thing now: offer the daily auto posts with pictures, or write the first script as text; offer the daily video again once it is set up.");
       return dailyCard(ctx, args);
     },
     execute: (ctx, args) => runShop(ctx, "set_daily_video", args),
@@ -471,14 +583,14 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "Change the shop's own switches and texts; only the fields you give change. likeComments, autoHideSpam, aiReplies: true or false (aiReplies lets the AI write the replies to buyers). " +
       "expiryDays: 1 to 365, how many days a post keeps getting automatic replies. defaultDm: the default private message sent to a commenter. deliveryFee: IQD, digits only. " +
       "deliveryTime: free text such as \"1-2 days\". aiBrief: what the AI should know about the shop and how to talk to buyers. " +
-      "An empty string (\"\") clears that text or fee, and the card shows it as cleared; send it only when the owner asked to remove it, and leave a field out to keep it as it is.",
+      "An empty string (\"\") clears that text or fee, and it is saved as cleared; send it only when the owner asked to remove it, and leave a field out to keep it as it is.",
     schema: SCHEMAS.set_shop_options,
     kinds: ["shop"],
     permission: "configure",
     risk: "standing",
     textFields: ["defaultDm", "aiBrief", "deliveryTime"],
     riskFor: (args) => {
-      // Switching on what answers, hides or likes by itself acts later, unwatched: it always needs a card.
+      // Switching on what answers, hides or likes by itself acts later, unwatched: it is a standing change.
       if (args.aiReplies === true || args.autoHideSpam === true || args.likeComments === true) return "standing";
       // The texts and the delivery terms are what buyers read, whether they are set or cleared.
       if (args.defaultDm !== undefined || args.aiBrief !== undefined || args.deliveryFee !== undefined || args.deliveryTime !== undefined) return "public";

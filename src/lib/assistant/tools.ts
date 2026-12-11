@@ -12,6 +12,8 @@ import { storyFictionAsked } from "@/lib/advideo/lang";
 
 export const TOOL_NAMES = [
   "make_picture",
+  "edit_picture",
+  "edit_video",
   "make_video",
   "post_now",
   "schedule_post",
@@ -65,6 +67,35 @@ export const SCHEMAS = {
     product,
     /** The picture maker (an OpenRouter model id) the owner named, or the one the chat card pinned after the owner chose; only an offered maker is used. */
     model: pickModel,
+  }),
+  /**
+   * Edits an attached picture (not a new one): source and extra are attachment ids; instruction is what to change, in the owner's words;
+   * texts are the exact words to write on the picture (the chat reads the picture, writes the translation first, and gives it here).
+   */
+  edit_picture: z.object({
+    source: attId,
+    instruction: z.string().trim().min(3).max(600),
+    texts: z.array(z.object({ from: z.string().trim().max(200).optional(), to: z.string().trim().min(1).max(300) })).max(12).default([]),
+    extra: z.array(attId).max(3).default([]),
+    model: pickModel,
+  }),
+  /**
+   * Edits the owner's OWN attached videos (not an AI video): clips are the attached videos in the order they should play, each optionally cut to
+   * from..to seconds (the same video twice with different ranges cuts a part out); shape/fit, speed, mute, music (a generated bed), texts, the logo
+   * and subtitles are laid over. Everything except the subtitles' speech reading is free; only attachment ids are accepted, never addresses.
+   */
+  edit_video: z.object({
+    clips: z.array(z.object({ id: attId, from: z.number().min(0).max(36000).optional(), to: z.number().min(0).max(36000).optional() })).min(1).max(12),
+    shape: z.enum(["vertical", "square", "wide"]).optional(),
+    fit: z.enum(["crop", "blur"]).optional(),
+    speed: z.number().min(0.25).max(4).optional(),
+    mute: z.boolean().optional(),
+    music: z.enum(["ambient", "lofi", "drive"]).optional(),
+    text: z.array(z.object({ text: z.string().trim().min(1).max(120), at: z.enum(["top", "middle", "bottom"]).default("bottom"), from: z.number().min(0).max(36000).optional(), to: z.number().min(0).max(36000).optional() })).max(4).default([]),
+    logo: z.enum(["top-left", "top-right", "bottom-left", "bottom-right"]).optional(),
+    logoFile: attId.optional(),
+    subtitles: z.boolean().optional(),
+    translateTo: videoLang.optional(),
   }),
   // A story's idea may be long (up to 6000 characters when the owner pasted the facts: news reports or a brief, which the story is then told from);
   // an ad's idea is still cut to 300 characters downstream. photos: false switches the Wikimedia Commons
@@ -156,7 +187,7 @@ export interface Proposal {
  * only when the owner names none.
  */
 export const STORY_VIDEO_RULES =
-  'A story video (any video language) is told from ONE real, well-documented case: the one the owner names, or, when the owner names none (only a genre, an era or a wish such as "a historical crime mystery"), one that Gituas chooses itself and shows on the video card. NEVER ask the owner to name a case: propose the video right away. The case is retold from its Wikipedia article when that article can be read (when it cannot, the video card says the story was told from memory and the owner must check the facts), with free-licence photographs from Wikimedia Commons where free ones are found, credited in the post and on the last scene (not every part of a story gets a photograph: never promise that). Gituas chooses a case only when the owner names none. WHEN THE OWNER PASTES THE FACTS (news reports, an article, a long brief of several paragraphs), that text is the source of truth: pass it WHOLE as the idea (never shortened, summarized or added to) and the story is told only from it, with no Wikipedia lookup and no fact added; the video card and the caption say the source is the owner\'s own text; never tell the owner a story needs a Wikipedia case then. Pictures the owner attaches in the same message are used as the story\'s photos, before any Wikimedia photograph, with no credit line. The idea is the owner\'s own words, exactly as they said them: never add a country, an era, a year, a genre, a name or any fact they did not say, and keep their wishes about the look. A theme, a topic or a "what happens after / what if" question (for example the world after oil) is a real documentary too: Gituas finds the article on that theme and answers it from the facts, so make it right away; never tell the owner it cannot be done or that it is not a real case, and never offer fiction instead. Fiction only when the owner\'s own words ask for an invented story: then the idea must contain the word fiction; never add that word yourself. A one-off real story is never posted by itself: the owner reads it first. Only the owner\'s daily plan can post a story by itself, and only when the story was told from a read article (a story told from memory, or about a very recent case, waits as a draft).';
+  'A story video (any video language) is told from ONE real, well-documented case: the one the owner names, or, when the owner names none (only a genre, an era or a wish such as "a historical crime mystery"), one that Gituas chooses itself and shows on the video card. NEVER ask the owner to name a case: propose the video right away. The case is retold from its Wikipedia article when that article can be read (when it cannot, the video card says the story was told from memory and the owner must check the facts), with free-licence photographs from Wikimedia Commons where free ones are found, credited in the post and on the last scene (not every part of a story gets a photograph: never promise that). Gituas chooses a case only when the owner names none. WHEN THE OWNER PASTES THE FACTS (news reports, an article, a long brief of several paragraphs) OR GIVES A LINK TO THEM (read the page first; the page text counts as pasted facts), that text is the source of truth: pass it WHOLE as the idea (never shortened, summarized or added to) and the story is told only from it, with no Wikipedia lookup and no fact added; the video card and the caption say the source is the owner\'s own text; never tell the owner a story needs a Wikipedia case then. Pictures the owner attaches in the same message are used as the story\'s photos, before any Wikimedia photograph, with no credit line. The idea is the owner\'s own words, exactly as they said them: never add a country, an era, a year, a genre, a name or any fact they did not say, and keep their wishes about the look. A theme, a topic or a "what happens after / what if" question (for example the world after oil) is a real documentary too: Gituas finds the article on that theme and answers it from the facts, so make it right away; never tell the owner it cannot be done or that it is not a real case, and never offer fiction instead. Fiction only when the owner\'s own words ask for an invented story: then the idea must contain the word fiction; never add that word yourself. A one-off real story is never posted by itself: the owner reads it first. Only the owner\'s daily plan can post a story by itself, and only when the story was told from a read article (a story told from memory, or about a very recent case, waits as a draft).';
 
 /**
  * The arguments of the video tool that a story uses (the tool's own description and the classic assistant's tool list carry them; they are
@@ -171,7 +202,7 @@ export const STORY_VIDEO_ARGS =
  * was made, with the attachment ignored in silence. The tool's result is the only truth about what was made.
  */
 export const VIDEO_HONESTY_RULE =
-  'AFTER A VIDEO REQUEST SAY ONLY WHAT THE TOOL RESULT SAYS. Never claim a shape, a length, a language, a platform or the use of an attachment that the result did not confirm. Whatever the owner asked that Gituas cannot do (learn from a video they attached, a video of several minutes, an exact length, a shape other than vertical or wide) you say in your FIRST lines, in plain words, before or instead of anything else; never pretend. Length: an ad is about 35 seconds and a story about 60 to 70 seconds; when the idea of a story asks for a short video Gituas aims for about 30 seconds but cannot promise it. A story can be made wide (16:9, for YouTube); an ad is always vertical: when the owner wants an ad for YouTube, say so first and offer a vertical ad or a wide story, and never swap one for the other without telling them. YouTube: one AI video made now is not uploaded to YouTube from here (the owner downloads it and adds it in Publish or in YouTube Studio); the DAILY video can post to YouTube by itself once the owner has said who may watch and whether the videos are made for kids (never choose those two for them: ask one short question for both); YouTube keeps every upload Private until Google finishes reviewing Gituas, whatever the owner chooses. TikTok: a finished video can be prepared for TikTok with the TikTok tool (it gives the owner a personal link where they check the TikTok settings and press Post themselves); never say TikTok cannot be posted. Never add a word to the owner\'s idea (a country, an era, a genre, a name): use exactly their words. Never write a tool name or an option name to the owner.';
+  'AFTER A VIDEO REQUEST SAY ONLY WHAT THE TOOL RESULT SAYS. Never claim a shape, a length, a language, a platform or the use of an attachment that the result did not confirm. When what the owner asked is not exactly what the video tool makes (a video of several minutes, an exact length, a shape other than vertical or wide), make the nearest video right away and say in ONE line what is different; never pretend it is the same and never answer with a list of limits. A video the owner attached is theirs to change (cut, join, shape, speed, music, words, subtitles): do that with the video-editing tool, never make a new AI video from it. Length: an ad is about 35 seconds and a story about 60 to 70 seconds; when the idea of a story asks for a short video Gituas aims for about 30 seconds but cannot promise it. A story can be made wide (16:9, for YouTube); an ad is vertical: when the owner wants an ad for YouTube, make the vertical ad (or a wide story when they want a story) and say in one line which one it is, never swapping one for the other in silence. YouTube: a one-off AI video is not posted to YouTube from here yet (it is coming): say so in one line and give the nearest thing, the finished video on the Video screen to download and add in Publish or YouTube Studio, or a DAILY video plan; the DAILY video can post to YouTube by itself once the owner has said who may watch and whether the videos are made for kids (never choose those two for them: ask one short question for both); YouTube keeps every upload Private until Google finishes reviewing Gituas, whatever the owner chooses. TikTok: a finished video can be prepared for TikTok with the TikTok tool (it gives the owner a personal link where they check the TikTok settings and press Post themselves); never tell the owner TikTok is not possible. Never add a word to the owner\'s idea (a country, an era, a genre, a name): use exactly their words. Never write a tool name or an option name to the owner.';
 
 /**
  * What the model does when the owner asks for a video to be made every day ("every day make me a video in this style and publish it"): one standing
@@ -196,6 +227,7 @@ export const CAROUSEL_POST_ARGS =
 /** What the model is told about the tools. */
 export const TOOL_HELP = `Tools (you may propose ONE per answer, in "action": {"tool": "...", "args": {...}}; the owner must confirm it):
 - make_picture {idea, shape: "square"|"portrait", references?: ["a1"], product?: "<product name>"}: make an AI picture.
+- edit_picture {source: "a1", instruction, texts?: [{from?, to}], extra?: ["a2"]}: change an attached picture (translate its text, change its background or colours, remove an object, add a logo); texts carries the exact new words.
 - make_video {idea, product?, language?: "ckb"|"ar"|"en", kind?: "ad"|"story", photos?: boolean, review?: boolean, format?: "vertical"|"wide"}: make a short AI video (takes a few minutes). The video language is the owner's choice (ckb = Sorani Kurdish, ar = Arabic, en = English); pass language only when the owner explicitly names the video language (the language they write their message or idea in says nothing about it), else the shop's video language is used. kind "story" is a story/content video of about a minute that needs no product; left out, a video of a product you name is an ad, and with no product the page's purpose decides. An ad idea is cut to 300 characters, a story's may be up to 1200, or up to 6000 when the owner pasted the facts (news reports, a long brief): then pass their text whole as the idea and the story is told only from it (see the story rules). ${STORY_VIDEO_ARGS}
 - post_now {caption, targets: ["FB","IG"], media?: "a1", medias?: ["a1","a2"], product?, surface?: "FEED"|"STORY"}: publish a post right now. Instagram needs a picture or video. ${CAROUSEL_POST_ARGS} ${STORY_POST_ARGS}
 - schedule_post {caption, targets, media?, medias?, product?, surface?, when: "YYYY-MM-DDTHH:mm"}: the same, at that Baghdad time (10 minutes to 60 days ahead; Facebook and Instagram only).
@@ -241,6 +273,8 @@ export interface FieldLabels {
   caption: string;
   media: string;
   references: string;
+  /** The words written on an edited picture (older callers may not carry it). */
+  texts?: string;
   product: string;
   shop: string;
   name: string;
@@ -330,6 +364,21 @@ export function proposalLines(
       if (Array.isArray(a.references) && a.references.length) add(f.references, (a.references as string[]).map(fileName).join(", "));
       add(f.shop, ctx.shop);
       break;
+    case "edit_picture": {
+      add(f.idea, a.instruction);
+      const used = [a.source, ...(Array.isArray(a.extra) ? a.extra : [])].filter((x) => typeof x === "string").map(fileName);
+      if (used.length) add(f.references, used.join(", "));
+      const texts = Array.isArray(a.texts) ? (a.texts as { from?: string; to?: string }[]) : [];
+      if (texts.length) add(f.texts ?? f.caption, texts.map((x) => (x.from ? `${x.from} → ${x.to}` : x.to)).join("\n"));
+      add(f.shop, ctx.shop);
+      break;
+    }
+    case "edit_video": {
+      const clips = Array.isArray(a.clips) ? (a.clips as { id?: unknown }[]).map((c) => fileName(c.id)).filter(Boolean) : [];
+      if (clips.length) add(f.media, clips.join(", "));
+      add(f.shop, ctx.shop);
+      break;
+    }
     case "make_video": {
       const story = ctx.video ? ctx.video.kind === "story" : a.kind === "story";
       // The rows of a screen that has labels for them. The language the video will really use when the caller knows it, else only when the

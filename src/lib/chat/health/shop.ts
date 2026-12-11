@@ -127,7 +127,7 @@ export const connectionsFinder: Finder = {
 // ---------------------------------------------------------------------------------------------------------------------
 // Posts that failed, scheduled posts that are late
 
-const postFixTail = "Check the connections finding first (an expired connection is the usual cause). Offer to post it again: post_now or schedule_post, or publish_story or schedule_story for a story (each needs a card). The reason of each failure is not read here.";
+const postFixTail = "Check the connections finding first (an expired connection is the usual cause). Offer to post it again: post_now or schedule_post, or publish_story or schedule_story for a story. The reason of each failure is not read here.";
 const postsDay: Def = {
   area: "posts",
   severity: "high",
@@ -244,7 +244,7 @@ const scheduledLate: Def = {
     (n) => `${E(n, N.scheduled)} ${be(n)} more than 15 minutes late.`,
   ),
   todo: words("ئێستا بڵاوی بکەرەوە یان کاتێکی نوێی بۆ دیاری بکە.", "انشره الآن أو حدّد له موعداً جديداً.", "Post it now or give it a new time."),
-  fix: "Scheduled posts are overdue (status PENDING, time more than 15 minutes ago): the scheduler may be stuck. Call list_scheduled_posts, then offer to post it now (post_now, or publish_story for a story) or cancel_scheduled_post and schedule it again (each needs a card).",
+  fix: "Scheduled posts are overdue (status PENDING, time more than 15 minutes ago): the scheduler may be stuck. Call list_scheduled_posts, then offer to post it now (post_now, or publish_story for a story) or cancel_scheduled_post and schedule it again.",
 };
 
 const scheduledFailed: Def = {
@@ -256,7 +256,7 @@ const scheduledFailed: Def = {
     (n) => `${E(n, N.scheduled)} failed to go out in the last 7 days.`,
   ),
   todo: words("پەیجەکە بپشکنە، پاشان ئێستا بڵاوی بکەرەوە یان دووبارە خشتەی بکە.", "افحص الصفحة ثم انشره الآن أو جدوله من جديد.", "Check the Page, then post it now or schedule it again."),
-  fix: "Scheduled posts ended FAILED with no result per platform (so the posts finder has no audit row for them): the scheduler gave up or was cut off before it finished, so the post may or may not have gone out. Call list_scheduled_posts; tell the person to check the Page first, then offer to post it again (post_now or schedule_post, or publish_story or schedule_story for a story; each needs a card).",
+  fix: "Scheduled posts ended FAILED with no result per platform (so the posts finder has no audit row for them): the scheduler gave up or was cut off before it finished, so the post may or may not have gone out. Call list_scheduled_posts; tell the person to check the Page first, then offer to post it again (post_now or schedule_post, or publish_story or schedule_story for a story).",
 };
 
 export const scheduledFinder: Finder = {
@@ -297,7 +297,7 @@ const outFailed: Def = {
     (n) => `${E(n, N.reply)} to buyers could not be sent in the last 7 days.`,
   ),
   todo: words("نامەی ئەو کڕیارانە بخوێنەوە و بە دەستی وەڵامیان بدەرەوە.", "اقرأ رسائل هؤلاء المشترين وأجب عنها بنفسك.", "Read those buyers' messages and answer them yourself."),
-  fix: "Replies could not be sent (sending queue FAILED for good, last 7 days; a reply whose message is already marked needs_you is counted in the needs_you finding instead). A comment whose public reply failed may well have received the private reply already, so do not claim that nothing reached the buyer: check list_comments or list_conversations before answering again, then offer reply_to_comment or send_message (each needs a card). Never answer a buyer without the person's card.",
+  fix: "Replies could not be sent (sending queue FAILED for good, last 7 days; a reply whose message is already marked needs_you is counted in the needs_you finding instead). A comment whose public reply failed may well have received the private reply already, so do not claim that nothing reached the buyer: check list_comments or list_conversations before answering again, then offer reply_to_comment or send_message. Answer a buyer only when the person asks for it.",
 };
 const outNeedsYou: Def = {
   area: "outbox",
@@ -308,7 +308,7 @@ const outNeedsYou: Def = {
     (n) => `${E(n, N.message)} ${be(n)} marked "needs you" and still waiting for an answer.`,
   ),
   todo: words("نامەکان ببینە و خۆت وەڵامیان بدەرەوە.", "افتح الرسائل وأجب عنها بنفسك.", "Open them and answer yourself."),
-  fix: "Buyers (or comments) whose newest message is marked needs_you (a reply could not be sent, or a rule or the assistant asked the owner to answer) and who were not answered since: one count per buyer, and a buyer the owner already answered by hand (in the app, in the chat or on WhatsApp) is left out. Call list_conversations or list_comments and offer reply_to_comment or send_message (each needs a card).",
+  fix: "Buyers (or comments) whose newest message is marked needs_you (a reply could not be sent, or a rule or the assistant asked the owner to answer) and who were not answered since: one count per buyer, and a buyer the owner already answered by hand (in the app, in the chat or on WhatsApp) is left out. Call list_conversations or list_comments and offer reply_to_comment or send_message.",
 };
 
 /** Reasons that mean "a person has to answer" (the owner's inbox list); spam and abuse need no answer. needs_you has its own finding. */
@@ -441,7 +441,7 @@ const waitComments: Def = {
     (n) => `${E(n, N.comment)} ${hv(n)} waited more than a day for your answer.`,
   ),
   todo: words("کۆمێنتەکان بکەرەوە و وەڵامیان بدەرەوە.", "افتح التعليقات وأجب عنها.", "Open the comments and answer them."),
-  fix: "Comments flagged for the owner have waited over 24 hours (last 7 days) and were not answered. Call list_comments and offer reply_to_comment (needs a card); the owner decides every answer.",
+  fix: "Comments flagged for the owner have waited over 24 hours (last 7 days) and were not answered. Call list_comments and offer reply_to_comment; the owner decides every answer.",
 };
 const waitMessages: Def = {
   area: "inbox",
@@ -452,7 +452,7 @@ const waitMessages: Def = {
     (n) => `${E(n, N.message)} ${hv(n)} waited more than a day for your answer.`,
   ),
   todo: words("نامەکان بکەرەوە و وەڵامیان بدەرەوە.", "افتح الرسائل وأجب عنها.", "Open the messages and answer them."),
-  fix: "Buyers whose newest message was flagged for the owner have waited over 24 hours (last 7 days) and were not answered; one count per buyer. Call list_conversations and offer send_message (needs a card). A private message may already be outside Meta's 24-hour window: say so, do not promise it will arrive.",
+  fix: "Buyers whose newest message was flagged for the owner have waited over 24 hours (last 7 days) and were not answered; one count per buyer. Call list_conversations and offer send_message. A private message may already be outside Meta's 24-hour window: say so, do not promise it will arrive.",
 };
 
 export const inboxFinder: Finder = {
@@ -481,7 +481,7 @@ const ordersWaiting: Def = {
     (n) => `${E(n, N.order)} ${hv(n)} waited more than 24 hours without being confirmed.`,
   ),
   todo: words("داواکارییەکان بکەرەوە و پشتڕاستیان بکەرەوە یان هەڵیان وەشێنەوە.", "افتح الطلبات وأكّدها أو ألغها.", "Open the orders and confirm or cancel them."),
-  fix: "New orders have had the status NEW for over 24 hours (last 60 days). Call list_orders (status NEW) and offer set_order_status (needs a card). The buyer is waiting.",
+  fix: "New orders have had the status NEW for over 24 hours (last 60 days). Call list_orders (status NEW) and offer set_order_status. The buyer is waiting.",
 };
 
 export const ordersFinder: Finder = {
@@ -512,7 +512,7 @@ const noPrice: Def = {
     (n) => `${E(n, N.product)} ${hv(n)} no price.`,
   ),
   todo: words("نرخ بۆ هەر یەکێکیان دابنێ.", "حدّد سعراً لكل منها.", "Set a price for each of them."),
-  fix: "Active products with no price (price 0, or no price line at all): buyers cannot be quoted. Call list_products to name them and offer update_product to set the price (needs a card; ask the person for the price).",
+  fix: "Active products with no price (price 0, or no price line at all): buyers cannot be quoted. Call list_products to name them and offer update_product to set the price (ask the person for the price).",
 };
 
 export const productsFinder: Finder = {
@@ -542,7 +542,7 @@ const noWhatsapp: Def = {
     () => "No WhatsApp number is set, so buyers cannot message you on WhatsApp.",
   ),
   todo: words("ژمارەکەت دابنێ (دەتوانیت ژمارەکەم پێ بڵێیت).", "حدّد رقمك (يمكنك أن تعطيني الرقم).", "Set your number (you can tell me the number)."),
-  fix: "The workspace has no WhatsApp number. Offer set_whatsapp_number (needs a card and the number from the person; never invent one).",
+  fix: "The workspace has no WhatsApp number. Offer set_whatsapp_number (it needs the number from the person; never invent one).",
 };
 const repliesOff: Def = {
   area: "settings",
@@ -553,7 +553,7 @@ const repliesOff: Def = {
     (n) => `Automatic replies are switched off in ${E(n, N.shop)}.`,
   ),
   todo: words("ئەگەر دەتەوێت کڕیاران خۆکارانە وەڵام بدرێنەوە، بیکەرەوە.", "شغّلها إن أردت أن يُجاب المشترون تلقائياً.", "Switch them on if you want buyers answered automatically."),
-  fix: "Automatic replies are off (automationEnabled is false). Do not switch them on by yourself: it is a standing change, so ask first; set_auto_replies does it (needs a card).",
+  fix: "Automatic replies are off (automationEnabled is false). Do not switch them on by yourself: it is a standing change, so ask first; set_auto_replies does it.",
 };
 const planEnded: Def = {
   area: "settings",
@@ -614,7 +614,7 @@ const rulesPaused: Def = {
     (n) => `Gituas switched off ${E(n, N.rule)} by itself after problems.`,
   ),
   todo: words("یاساکان ببینە و دوای ئەوەی هۆکارەکە زانرا دووبارە بیانکەرەوە.", "راجع القواعد وأعد تشغيلها بعد معرفة السبب.", "Look at the rules and switch them back on once the cause is clear."),
-  fix: "Rules with the status PAUSED_AUTO were switched off after repeated problems. Call list_rules and list_rule_runs to explain why; offer resume_rule (needs a card) only after the cause is understood.",
+  fix: "Rules with the status PAUSED_AUTO were switched off after repeated problems. Call list_rules and list_rule_runs to explain why; offer resume_rule only after the cause is understood.",
 };
 const rulesFailed: Def = {
   area: "rules",

@@ -1,5 +1,6 @@
 "use server";
 
+import { auditUserId } from "@/lib/workspace/audit-user";
 import { aiForTenant } from "@/lib/ai/for-store";
 import { del } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
@@ -27,7 +28,8 @@ const DELIVERY_MAX = 80;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 async function audit(tenantId: string, action: string, reasoning: string, metadata: Prisma.InputJsonObject = {}) {
-  await db.auditLog.create({ data: { tenantId, actor: "USER", action, reasoning, metadata } });
+  const userId = await auditUserId();
+  await db.auditLog.create({ data: { tenantId, actor: "USER", action, reasoning, metadata: userId ? { ...metadata, userId } : metadata, ...(userId ? { userId } : {}) } });
 }
 
 async function session(need: "configure" | "publish") {

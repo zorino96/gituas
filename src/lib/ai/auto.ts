@@ -71,6 +71,7 @@ const KIND_TIER: Record<AutoKind, AutoTier | null> = { chat: null, reply: "cheap
 /** Tools whose work is decided by the tool alone. */
 const TOOL_TIER: Record<string, AutoTier> = {
   make_video: "strong",
+  edit_picture: "cheap",
   reply_to_comment: "cheap",
   reply_to_comments: "cheap",
   private_reply: "cheap",

@@ -25,7 +25,7 @@ import { NEW } from "./writes-words";
 const EXAMPLE_LINES_MAX = 8;
 const BACKTEST_DAYS = 14;
 
-const RULES_OFF = "Automatic rules are not switched on for this account yet, so none can be created or changed. Tell the person it is not available yet.";
+const RULES_OFF = "Saved automatic rules are not switched on for this account yet, so none can be created or changed. Do the nearest useful thing now: if the owner wants an action done (answer comments or messages, post, send), do it once with your other tools; or change the shop's own automatic-reply settings with set_shop_options. Say in one line that saved rules are coming.";
 const requireOn = (): void => {
   if (!rulesEnabled()) refuse(RULES_OFF);
 };
@@ -111,7 +111,7 @@ function backtestLine(a: Assessment, lang: ToolCtx["lang"]): CardLine[] {
 const create_rule = defineWrite({
   name: "create_rule",
   description:
-    "Create an automatic rule for the shop and switch it on; the owner always confirms on a card first. spec is the whole rule: a trigger (channel comment or dm, platforms, the words to look for, and/or the kind or topic of the message), " +
+    "Create an automatic rule for the shop and switch it on at once. spec is the whole rule: a trigger (channel comment or dm, platforms, the words to look for, and/or the kind or topic of the message), " +
     "the actions (reply with the owner's own fixed text, in one or more languages, and/or flag_owner), limits and examples. For the words, write every spelling a customer may use: Sorani, Badini, Arabic and Latin letters. " +
     "A rule only answers the person who wrote, once and at once, in the owner's own words. It cannot wait, pause a conversation, write first, write to many people, or answer orders, complaints, abuse or spam. " +
     "Never put a phone number, link or price in a text unless the owner gave it. Always call preview_rule first, show the owner what it found and fix the problems; examples must include texts that should match and texts that must not, and are written by you, never copied from a customer. " +

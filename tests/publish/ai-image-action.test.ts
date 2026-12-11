@@ -43,7 +43,7 @@ import { completeJson } from "@/lib/ai/provider";
 import { db } from "@/lib/db";
 import { put } from "@/lib/storage";
 import { monthKey } from "@/lib/billing/month";
-import { generateAiImageAction } from "@/app/app/publish/ai-image-action";
+import { editAiImageAction, generateAiImageAction } from "@/app/app/publish/ai-image-action";
 
 const input = { idea: "the bag on a marble table", productId: null as string | null, refUrls: [] as string[], shape: "square" as const };
 let png: Buffer;
@@ -116,8 +116,8 @@ describe("generateAiImageAction", () => {
     vi.unstubAllGlobals();
   });
 
-  it("is for people who may publish, in a shop, with the key set and a plan that has pictures", async () => {
-    ws.current = { id: "t1", role: "MEMBER", kind: "MERCHANT" };
+  it("is for signed-in people, in a shop, with the key set and a plan that has pictures", async () => {
+    ws.current = null;
     expect((await generateAiImageAction(input)).ok).toBe(false);
     ws.current = { id: "t1", role: "OWNER", kind: "MERCHANT" };
     vi.mocked(imageEnabled).mockReturnValue(false);
@@ -197,5 +197,81 @@ describe("generateAiImageAction", () => {
     vi.mocked(put).mockRejectedValueOnce(new Error("blob down"));
     expect((await generateAiImageAction(input)).ok).toBe(false);
     expect([...usage.values()].some((v) => v > 0)).toBe(true);
+  });
+});
+
+describe("editAiImageAction", () => {
+  const OWN = "https://abc.public.blob.vercel-storage.com/merchant/t1/map.jpg";
+  const edit = { instruction: "translate the text on this map to Kurdish", sourceUrl: OWN, texts: [{ from: "Erbil", to: "\u0647\u06d5\u0648\u0644\u06ce\u0631" }] };
+  let wide: Buffer;
+  beforeEach(async () => {
+    wide ??= await sharp({ create: { width: 3000, height: 1500, channels: 3, background: "#39c" } }).jpeg().toBuffer();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array(wide), { status: 200 })));
+    vi.mocked(createImage).mockResolvedValue(wide);
+  });
+
+  it("sends the source first at up to 2048 px, as an EDIT at the source's own ratio, with the exact words in the prompt", async () => {
+    const r = await editAiImageAction({ ...edit, model: "google/gemini-nano-banana-3" });
+    expect(r.ok).toBe(true);
+    const call = vi.mocked(createImage).mock.calls[0][0];
+    expect(call.edit).toEqual({ ratio: "16:9" });
+    expect(call.model).toBe("google/gemini-nano-banana-3");
+    expect(call.prompt).toMatch(/^Edit the first attached picture/);
+    expect(call.prompt).toContain("\u0647\u06d5\u0648\u0644\u06ce\u0631");
+    expect(call.prompt).not.toMatch(/Make one picture/);
+    const sent = call.refs ?? [];
+    expect(sent).toHaveLength(1);
+    expect((await sharp(sent[0].bytes).metadata()).width).toBe(2048);
+    expect(completeJson).not.toHaveBeenCalled(); // no idea review for an edit
+  });
+
+  it("stores a JPEG with the source's shape (no crop) as ai-edit, and counts exactly one picture of the month", async () => {
+    const r = await editAiImageAction(edit);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.media.pathname).toMatch(/^merchant\/t1\/ai-edit-\d+\.jpg$/);
+    const [, bytes] = vi.mocked(put).mock.calls[0] as unknown as [string, Buffer];
+    const m = await sharp(bytes).metadata();
+    expect([m.format, m.width, m.height]).toEqual(["jpeg", 2048, 1024]);
+    // Exactly what one new picture takes (same slot, same counters).
+    const edited = [...usage.entries()].sort();
+    usage.clear();
+    expect((await generateAiImageAction(input)).ok).toBe(true);
+    expect([...usage.entries()].sort().map(([k, v]) => [k.replace(/\d+$/, ""), v])).toEqual(edited.map(([k, v]) => [k.replace(/\d+$/, ""), v]));
+    expect(edited.length).toBeGreaterThan(0);
+  });
+
+  it("takes the same place as a new picture: a used-up month stops it before anything is downloaded", async () => {
+    limits.images = 1;
+    expect((await generateAiImageAction(input)).ok).toBe(true);
+    const r = await editAiImageAction(edit);
+    expect(r.ok).toBe(false);
+    expect(createImage).toHaveBeenCalledTimes(1);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("reads only pictures of the workspace's own folder, and says so when the source is not one", async () => {
+    expect(await editAiImageAction({ ...edit, sourceUrl: "https://evil.example/x.jpg" })).toMatchObject({ ok: false });
+    expect(createImage).not.toHaveBeenCalled();
+    const r = await editAiImageAction({ ...edit, extraUrls: ["https://evil.example/logo.png"] });
+    expect(r.ok).toBe(true);
+    expect(vi.mocked(createImage).mock.calls[0][0].refs).toHaveLength(1);
+  });
+
+  it("gives the place back when the maker refused, and keeps it when the request went out and failed", async () => {
+    vi.mocked(createImage).mockRejectedValue(new ImageError("refused"));
+    expect((await editAiImageAction(edit)).ok).toBe(false);
+    expect([...usage.values()].every((v) => v === 0)).toBe(true);
+    vi.mocked(createImage).mockRejectedValue(new ImageError("timeout"));
+    expect((await editAiImageAction(edit)).ok).toBe(false);
+    expect([...usage.values()].some((v) => v > 0)).toBe(true);
+  });
+
+  it("is for signed-in people, with a plan that has pictures", async () => {
+    ws.current = null;
+    expect((await editAiImageAction(edit)).ok).toBe(false);
+    ws.current = { id: "t1", role: "OWNER", kind: "MERCHANT" };
+    limits.images = 0;
+    expect((await editAiImageAction(edit)).ok).toBe(false);
+    expect(createImage).not.toHaveBeenCalled();
   });
 });

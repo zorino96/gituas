@@ -28,7 +28,8 @@ import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/type
 import { YT_PRIVACY } from "@/lib/merchant/caption";
 import { watchInDoubt, type DoubtBox } from "@/lib/publishers/facebook";
 import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
-import { can } from "@/lib/workspace/roles";
+import { canUseAssistant } from "@/lib/workspace/roles";
+import { roleMayUse } from "@/lib/workspace/tool-access";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
 import { ACCOUNT_ARGS, chosenAccounts } from "@/lib/tools/accounts-arg";
 import { prepareTikTok, prepareYouTube, tiktokLink, uploadYouTube, type TikTokPrep, type Who, type YouTubePrep } from "@/lib/tools/publish-extra";
@@ -598,7 +599,7 @@ export function toolFor(spec: Spec): McpToolDef {
       if (!hasScope(c.auth.scopes, spec.scope)) return refuse(w.refuse.scope);
       const also = spec.alsoScope?.(args);
       if (also && !hasScope(c.auth.scopes, also)) return refuse(w.refuse.scope);
-      if (!can(c.auth.role, spec.chat.permission) || !can(c.auth.role, "configure")) return refuse("This workspace role may not use this tool.");
+      if (!roleMayUse(c.auth.role, spec.chat) || !canUseAssistant(c.auth.role)) return refuse("This workspace role may not use this tool.");
       // send_message with a picture, a video or a post card goes through the derived tool of send-media.ts; the text one needs its text.
       let active = spec;
       if (spec.name === "send_message") {

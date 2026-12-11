@@ -109,8 +109,8 @@ describe("the plan actions", () => {
     expect(r).toMatchObject({ ok: false });
   });
 
-  it("is for people who may publish, and only for stores of the workspace", async () => {
-    ws.current = { id: "t1", role: "MEMBER", kind: "MERCHANT" };
+  it("is for signed-in people, and only for stores of the workspace", async () => {
+    ws.current = null;
     expect(await refreshPlanAction("s1")).toMatchObject({ ok: false });
     ws.current = { id: "t1", role: "OWNER", kind: "MERCHANT" };
     m.store.findFirst.mockResolvedValue(null);
@@ -145,8 +145,8 @@ describe("the upload route's policy for reference files", () => {
     expect((await upload("merchant/t1/advideo-ref/s1/1.mp4", 40 * MB + 1)).status).toBe(400);
   });
 
-  it("refuses a member, a store of another workspace and a path that is not a reference file", async () => {
-    ws.current = { id: "t1", role: "MEMBER", kind: "MERCHANT" };
+  it("refuses a signed-out caller, a store of another workspace and a path that is not a reference file", async () => {
+    ws.current = null;
     expect((await upload("merchant/t1/advideo-ref/s1/1.jpg")).status).toBe(400);
     ws.current = { id: "t1", role: "OWNER", kind: "MERCHANT" };
     m.store.findFirst.mockResolvedValue(null);

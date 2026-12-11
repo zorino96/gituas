@@ -108,10 +108,10 @@ describe("/mcp", () => {
     expect((await call(INIT, bearer("gk_swapped_1"))).status).toBe(401);
   });
 
-  it("re-reads Membership: removed or demoted callers lose access", async () => {
+  it("re-reads Membership: a removed caller loses access, a staff caller keeps it", async () => {
     grant("gat_member_1");
     h.memberships[0].role = "MEMBER";
-    expect((await call(INIT, bearer("gat_member_1"))).status).toBe(401);
+    expect((await call(INIT, bearer("gat_member_1"))).status).toBe(200);
     h.memberships[0].role = "OWNER";
     h.memberships.length = 0;
     expect((await call(INIT, bearer("gat_member_1"))).status).toBe(401);

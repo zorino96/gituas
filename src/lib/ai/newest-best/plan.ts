@@ -57,6 +57,8 @@ export interface Proposal {
 export interface Option {
   id: string;
   name: string;
+  /** Picture makers: the model also takes a picture in (it can edit one). */
+  edit?: boolean;
   /** Picture makers: estimated USD per picture. Video generators: USD per request when listed, else USD per million output tokens. */
   usd: number;
   unit: "picture" | "request" | "mtok";
@@ -286,7 +288,7 @@ export function plan(input: PlanInput): PlanResult {
   const curPic = byId.get(rs.picture);
   const picCost = curPic ? pictureCostUsd(curPic) : Infinity;
   const pics = list.filter(pictureCapable).sort((a, b) => pictureCostUsd(a) - pictureCostUsd(b));
-  result.pictures = pics.slice(0, 5).map((m) => ({ id: m.id, name: labelOf(m), usd: round6(pictureCostUsd(m)), unit: "picture" as const }));
+  result.pictures = pics.slice(0, 5).map((m) => ({ id: m.id, name: labelOf(m), usd: round6(pictureCostUsd(m)), unit: "picture" as const, ...(m.inputs.includes("image") ? { edit: true } : {}) }));
   for (const m of pics.filter((x) => x.id !== rs.picture && pictureCostUsd(x) < picCost).slice(0, 3)) {
     propose({ id: `picture:${m.id}`, slot: "picture", modelId: m.id, name: labelOf(m), replaces: rs.picture, model: null, why: "new-family", estUsd: pictureCostUsd(m), note: `about ${pictureCostUsd(m).toFixed(3)} vs ${Number.isFinite(picCost) ? picCost.toFixed(3) : "?"} USD per picture; quality not known` });
   }

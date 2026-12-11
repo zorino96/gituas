@@ -81,6 +81,12 @@ const SAY = {
     ar: "جاهز. راجع البطاقة وأكّدها.",
     en: "Ready. Check the card and confirm it.",
   },
+  /** A question with quick-reply buttons is waiting and the model said nothing more. */
+  choiceWaiting: {
+    ckb: "کام مۆدێل بەکاربهێنم؟ یەکێکیان هەڵبژێرە.",
+    ar: "بأي نموذج أصنعه؟ اختر أحد الخيارات.",
+    en: "Which model should I make it with? Tap one.",
+  },
 } satisfies Record<string, Table>;
 
 export const say = (key: keyof typeof SAY, lang: Lang): string => SAY[key][lang];

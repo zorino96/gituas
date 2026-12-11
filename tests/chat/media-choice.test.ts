@@ -43,13 +43,13 @@ vi.mock("@/lib/ai/image", () => ({ imageEnabled: vi.fn(() => true) }));
 vi.mock("@/lib/advideo/enabled", () => ({ adVideoEnabled: vi.fn(() => true) }));
 vi.mock("@/app/app/actions", () => ({ publishAction: vi.fn(), saveWhatsAppAction: vi.fn(), replyToCommentAction: vi.fn(), setCommentHiddenAction: vi.fn(), sendMessageAction: vi.fn() }));
 vi.mock("@/app/app/automation/actions", () => ({ saveStoreSettingsAction: vi.fn(), saveProductAction: vi.fn(), archiveProductAction: vi.fn() }));
-vi.mock("@/app/app/publish/ai-image-action", () => ({ generateAiImageAction: vi.fn() }));
+vi.mock("@/app/app/publish/ai-image-action", () => ({ generateAiImageAction: vi.fn(), editAiImageAction: vi.fn() }));
 vi.mock("@/app/app/publish/schedule-actions", () => ({ schedulePublishAction: vi.fn(), cancelScheduledAction: vi.fn() }));
 vi.mock("@/app/app/video/actions", () => ({ createVideoAction: vi.fn(), saveVideoAutoAction: vi.fn() }));
 vi.mock("@/app/app/orders/actions", () => ({ setOrderStatusAction: vi.fn() }));
 
 import { createVideoAction } from "@/app/app/video/actions";
-import { generateAiImageAction } from "@/app/app/publish/ai-image-action";
+import { editAiImageAction, generateAiImageAction } from "@/app/app/publish/ai-image-action";
 import { resetOverlay, setPictureMakers } from "@/lib/ai/overlay-state";
 import { allowedPictureModel, pictureOptions } from "@/lib/ai/picture-models";
 import { RENDER_USD } from "@/lib/billing/economics";
@@ -204,7 +204,7 @@ describe("make_picture", () => {
     expect(c.choice).toBeUndefined();
     expect(c.pin?.model).toBe(GPT);
     const q = db.chatRun.findMany.mock.calls[0][0];
-    expect(q.where).toMatchObject({ threadId: "th1", tenantId: "t1", tool: "make_picture" });
+    expect(q.where).toMatchObject({ threadId: "th1", tenantId: "t1", tool: { in: ["make_picture", "edit_picture"] } });
   });
 
   it("rule 2: a run of the thread with no usable model does not count (a cleared or outdated one)", async () => {
@@ -247,6 +247,62 @@ describe("make_picture", () => {
     expect(vi.mocked(generateAiImageAction).mock.calls[1][0]).not.toHaveProperty("model");
     await tool("make_picture").execute(ctxOf(), parse("make_picture", { idea: "ring on marble", model: "" }));
     expect(vi.mocked(generateAiImageAction).mock.calls[2][0]).not.toHaveProperty("model");
+  });
+});
+
+describe("edit_picture", () => {
+  const MAP = { id: "a1", url: "https://media.gituas.com/merchant/t1/map.jpg", pathname: "merchant/t1/map.jpg", kind: "image" as const, name: "map.jpg" };
+  const CLIP = { id: "a2", url: "https://media.gituas.com/merchant/t1/c.mp4", pathname: "merchant/t1/c.mp4", kind: "video" as const, name: "c.mp4" };
+  const withMap = (over: Partial<ToolCtx> = {}) => ctxOf({ attachments: [MAP, CLIP], ...over });
+  const EDIT_ARGS = { source: "a1", instruction: "translate the text on this map to Kurdish", texts: [{ from: "Erbil", to: "هەولێر" }] };
+  const editMakers = () => setPictureMakers([{ id: LITE, name: "Nano Banana 2 Lite", usd: 0.035 }, { id: NB3, name: "Nano Banana 3", usd: 0.039, edit: true }, { id: GPT, name: "GPT-5.4 Image 2", usd: 0.041, edit: true }]);
+
+  it("asks which model, offering only makers that read a picture in (the default role, Nano Banana 2.1, always does)", async () => {
+    editMakers();
+    const c = await cardOf("edit_picture", EDIT_ARGS, withMap());
+    expect(c.choice?.kind).toBe("picture");
+    expect(c.choice?.options.map((o) => o.id)).toEqual([NB3, NB21, GPT]);
+    expect(editAiImageAction).not.toHaveBeenCalled();
+  });
+
+  it("shows the instruction, the picture and the exact words on the card", async () => {
+    editMakers();
+    const c = await cardOf("edit_picture", { ...EDIT_ARGS, model: NB3 }, withMap());
+    expect(c.title).toBe("Edit a picture");
+    expect(c.pin?.model).toBe(NB3);
+    const text = c.lines.map((l) => `${l.label}: ${l.value}`).join("\n");
+    expect(text).toContain("translate the text on this map to Kurdish");
+    expect(text).toContain("map.jpg");
+    expect(text).toContain("Erbil \u2192 \u0647\u06d5\u0648\u0644\u06ce\u0631");
+  });
+
+  it("keeps a model chosen for a make earlier in the thread only when it can edit", async () => {
+    editMakers();
+    db.chatRun.findMany.mockResolvedValueOnce([{ args: { model: LITE } }, { args: { model: NB3 } }]);
+    const c = await cardOf("edit_picture", EDIT_ARGS, withMap());
+    expect(c.pin?.model).toBe(NB3);
+    expect(c.choice).toBeUndefined();
+    expect(db.chatRun.findMany.mock.calls[0][0].where.tool).toEqual({ in: ["make_picture", "edit_picture"] });
+  });
+
+  it("refuses an id that is not attached, and a video as the source, in words the model can act on", async () => {
+    await expect(cardOf("edit_picture", { ...EDIT_ARGS, source: "a9" }, withMap())).rejects.toThrow(/not one of the files attached/);
+    await expect(cardOf("edit_picture", { ...EDIT_ARGS, source: "a2" }, withMap())).rejects.toThrow(/needs a picture/);
+  });
+
+  it("runs the edit with the attached picture's address, the exact words and the chosen model; one picture, nothing else", async () => {
+    vi.mocked(editAiImageAction).mockResolvedValue({ ok: true, media: { url: "https://x/e.jpg", pathname: "merchant/t1/ai-edit-1.jpg", type: "IMAGE" }, prompt: "p" });
+    const r = await tool("edit_picture").execute(withMap(), parse("edit_picture", { ...EDIT_ARGS, extra: ["a1"], model: NB3 }));
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.media).toMatchObject({ url: "https://x/e.jpg", kind: "image" });
+    expect(vi.mocked(editAiImageAction).mock.calls[0][0]).toMatchObject({ instruction: EDIT_ARGS.instruction, sourceUrl: MAP.url, extraUrls: [MAP.url], texts: EDIT_ARGS.texts, model: NB3 });
+    expect(generateAiImageAction).not.toHaveBeenCalled();
+  });
+
+  it("tells the model what to do instead when the picture maker is not set up", async () => {
+    const image = await import("@/lib/ai/image");
+    vi.mocked(image.imageEnabled).mockReturnValueOnce(false);
+    await expect(cardOf("edit_picture", EDIT_ARGS, withMap())).rejects.toThrow(/nearest useful thing/);
   });
 });
 

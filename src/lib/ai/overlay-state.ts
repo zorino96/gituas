@@ -35,6 +35,8 @@ export interface PictureMaker {
   id: string;
   name: string;
   usd: number;
+  /** The maker also reads a picture sent in (it can EDIT one: the chat's edit_picture). Set only when the scan saw an image input. */
+  edit?: true;
 }
 
 export const emptyOverlay = (): Overlay => ({ v: 1, models: [], prices: {}, roles: {} });
@@ -125,9 +127,9 @@ export function sanitizePictureMakers(raw: unknown): PictureMaker[] {
   if (!Array.isArray(raw)) return [];
   const out: PictureMaker[] = [];
   for (const x of raw) {
-    const r = x as { id?: unknown; name?: unknown; usd?: unknown } | null;
+    const r = x as { id?: unknown; name?: unknown; usd?: unknown; edit?: unknown } | null;
     if (!r || !isId(r.id) || !pos(r.usd) || out.some((o) => o.id === r.id)) continue;
-    out.push({ id: r.id, name: typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, 60) : r.id, usd: r.usd });
+    out.push({ id: r.id, name: typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, 60) : r.id, usd: r.usd, ...(r.edit === true ? { edit: true as const } : {}) });
   }
   return out.slice(0, 12);
 }

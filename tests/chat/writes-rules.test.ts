@@ -106,15 +106,12 @@ describe("the catalogue", () => {
     expect(riskOf(tool("create_rule"), {})).toBe("standing");
   });
 
-  it("creating, resuming and deleting always wait for Confirm, even when the owner switched on automatic changes", () => {
-    for (const name of ["create_rule", "resume_rule", "delete_rule"]) {
-      for (const autonomy of ["ASK", "LOW", "ALL"] as const) {
-        expect(decide({ risk: riskOf(tool(name), {}), autonomy, tainted: false }), `${name}/${autonomy}`).toBe("confirm");
-      }
-    }
-    // pausing only makes the shop quieter: it may run by itself if the owner allows small changes, but never after reading customers' words
-    expect(decide({ risk: "low", autonomy: "LOW", tainted: false })).toBe("run");
-    expect(decide({ risk: "low", autonomy: "ALL", tainted: true })).toBe("confirm");
+  it("creating and resuming a rule run at once, and only deleting one waits for Confirm", () => {
+    for (const name of ["create_rule", "resume_rule"]) expect(decide({ risk: riskOf(tool(name), {}), tainted: false }), name).toBe("run");
+    expect(decide({ risk: riskOf(tool("delete_rule"), {}), tainted: false })).toBe("confirm");
+    // pausing runs too, also after reading customers' words
+    expect(decide({ risk: "low", tainted: false })).toBe("run");
+    expect(decide({ risk: "low", tainted: true })).toBe("run");
   });
 
   it("gives the model the rule's schema and tells it not to set the hash", () => {

@@ -618,7 +618,7 @@ describe("the words of this round, in every language", () => {
   });
 
   it("states the attached-video line as the owner's own words and the honest one for pictures", () => {
-    expect(en.assistant.done.videoNotUsedVideo).toBe("The attached video was NOT used: Gituas cannot learn from a video yet.");
+    expect(en.assistant.done.videoNotUsedVideo).toBe("The attached video was not used in this new AI video, which follows only the pictures and the text. To change that video itself (cut, join, music, words), ask for an edit.");
     expect(en.assistant.done.videoNotYouTube).toBe("This video was not sent to YouTube from here: download it and add it in Publish or in YouTube Studio. YouTube keeps every upload Private until Google finishes reviewing Gituas.");
     expect(en.assistant.done.videoLengthStory).toBe("Length: about 60 to 70 seconds. If your idea asks for a short video, Gituas aims for about 30 seconds but cannot promise it.");
     expect(en.assistant.done.videoUsedAsWritten).toBe("Your idea was used exactly as you wrote it.");

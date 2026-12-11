@@ -109,10 +109,10 @@ describe("the registry", () => {
     expect(JSON.stringify(toolSpecs(own)).length).toBeLessThan(13_000);
   });
 
-  it("a member may read but not send; money, broadcast and bulk are not here", () => {
+  it("a member (staff) may read and send, but not change the WhatsApp setup; money, broadcast and bulk are not here", () => {
     const member = toolsFor(ALL_TOOLS, "shop", "MEMBER").map((t) => t.name);
     expect(member).toContain("get_whatsapp_health");
-    expect(member).not.toContain("send_whatsapp_interactive");
+    expect(member).toContain("send_whatsapp_interactive");
     expect(MORE_WA_TOOLS.map((t) => t.name).join(" ")).not.toMatch(/broadcast|campaign|budget|pay/);
   });
 });

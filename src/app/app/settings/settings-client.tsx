@@ -13,6 +13,9 @@ import { PasswordCard } from "./password-card";
 import { McpConnect } from "@/components/mcp-connect";
 import { McpCard, type McpCardState } from "./mcp-card";
 import { RedeemCard } from "./redeem-card";
+import { TeamCard } from "./team-card";
+import { teamWords } from "@/lib/i18n/team-words";
+import type { TeamView } from "@/lib/workspace/team-view";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { TikTokSoonChip } from "@/components/soon-chip";
 import { IceBreakersCard } from "./ice-breakers-card";
@@ -49,6 +52,9 @@ export function SettingsClient({
   setupPending = false,
   setupStores = [],
   redeem = null,
+  team = null,
+  staff = false,
+  canBill = true,
   chat = null,
   mcp = null,
   igProfile = null,
@@ -65,6 +71,12 @@ export function SettingsClient({
   setupStores?: { id: string; name: string }[];
   /** The test-code card (null = not shown: only the owner sees it). */
   redeem?: { unlimited: boolean } | null;
+  /** The Team card (null = not shown: the team could not be read). */
+  team?: { view: TeamView; workspaceName: string } | null;
+  /** Staff (a role that may not configure): the accounts, WhatsApp number and setup answers are not offered. */
+  staff?: boolean;
+  /** Only the owner sees the billing link. */
+  canBill?: boolean;
   /** The Chat card (null = not shown: the chat switched off for this kind of workspace, or a role that may not use it). */
   chat?: ChatCardState | null;
   /** Connected AI apps card (null = not shown: MCP off for this workspace, or a role that may not configure). */
@@ -128,6 +140,13 @@ export function SettingsClient({
 
       <LanguageCard />
 
+      {team && (
+        <>
+          <p className="gm-sec">{teamWords(lang).sec}</p>
+          <TeamCard initial={team.view} workspaceName={team.workspaceName} />
+        </>
+      )}
+
       {chat && (
         <>
           <p className="gm-sec">{t.chat.settings.sec}</p>
@@ -152,7 +171,7 @@ export function SettingsClient({
         </>
       )}
 
-      {setupStores.length > 0 && (
+      {!staff && setupStores.length > 0 && (
         <div className="gm-card gm-stack">
           <b className="kufi">{t.setup.todayTitle}</b>
           <div className="gm-row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -165,6 +184,7 @@ export function SettingsClient({
         </div>
       )}
 
+      {canBill && (
       <div className="gm-card">
         <div className="gm-target">
           <p>
@@ -174,7 +194,10 @@ export function SettingsClient({
           </p>
         </div>
       </div>
+      )}
 
+      {!staff && (
+      <>
       <p className="gm-sec">{s.accountsSec}</p>
       <div className="gm-card">
         <label className="gm-row" style={{ gap: 8, alignItems: "flex-start", marginBottom: 10 }}>
@@ -283,6 +306,8 @@ export function SettingsClient({
       )}
     </div>
       </>
+      </>
+      )}
 
       {account.email && (
         <>

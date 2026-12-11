@@ -32,13 +32,13 @@ export function confirmNext(sp: { product?: unknown; plan?: unknown; store?: unk
 
 /**
  * The workspace a payment is for. The `ws` request is honoured only when the signed-in person is a member of it, may pay there
- * (configure); in every other case it is ignored and the current workspace is used, with no error
+ * (billing: the owner); in every other case it is ignored and the current workspace is used, with no error
  * that would tell a stranger whether a workspace id exists.
  */
 export function pickPayWorkspace<W extends { id: string; kind: string; role: Role }>(members: readonly W[], current: W, wanted: unknown): W {
   if (typeof wanted !== "string" || !wanted || wanted === current.id) return current;
   const w = members.find((m) => m.id === wanted);
-  return w && can(w.role, "configure") ? w : current;
+  return w && can(w.role, "billing") ? w : current;
 }
 
 /**

@@ -7,10 +7,10 @@ import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { bulkMessage, type BatchSummary } from "@/lib/comments/batch-words";
-import { appendMessage } from "./store";
+import { appendMessage, attachmentsOf, loadMessages, nextAttachmentId, runsOfThread } from "./store";
 import type { ViewBlock } from "./types";
 
-export type JobKind = "advideo" | "scheduled" | "comments";
+export type JobKind = "advideo" | "scheduled" | "comments" | "videoedit";
 
 /** A batch of comment replies still unfinished this long after it was queued is given up on (a 200-comment batch takes about ten minutes). */
 export const BATCH_GIVE_UP_MS = 12 * 60 * 60_000;
@@ -54,13 +54,49 @@ export function outcomeOf(kind: JobKind, row: { status: string } | null): JobOut
   return row.status === "CANCELLED" ? "close" : "wait";
 }
 
-/** The message that goes into the thread: a sentence in the person's language and one link. Never a provider's error text. */
-export function jobMessage(kind: Exclude<JobKind, "comments">, outcome: "ready" | "failed", lang: Lang): { text: string; blocks: ViewBlock[] } {
+/** What a finished video edit adds to its message: the id the video has in the chat, the note the runner left, the reason it failed, the file's address. */
+export interface EditExtra {
+  attachmentId?: string | null;
+  note?: string | null;
+  url?: string | null;
+}
+
+/** The sentence about an edit that ended: ready (with what was left out and why), or failed (by the reason code the runner gave, never its text). */
+function editText(outcome: "ready" | "failed", lang: Lang, x: EditExtra): string {
   const j = dict(lang).chat.jobs;
+  if (outcome === "failed") return x.note === "toolong" ? j.editFailedLong : x.note === "nofile" || x.note === "badfile" ? j.editFailedFile : j.editFailed;
+  const extra = x.note === "nospeech" ? j.editNoSpeech : x.note === "noallowance" ? j.editNoAllowance : x.note === "notranslation" ? j.editNoTranslation : "";
+  return [x.attachmentId ? j.editReady(x.attachmentId) : j.videoReady, extra].filter(Boolean).join(" ");
+}
+
+/** The message that goes into the thread: a sentence in the person's language and one link. Never a provider's error text. */
+export function jobMessage(kind: Exclude<JobKind, "comments">, outcome: "ready" | "failed", lang: Lang, edit: EditExtra = {}): { text: string; blocks: ViewBlock[] } {
+  const j = dict(lang).chat.jobs;
+  // An edited video: the finished file opens from the link and is in the chat as an attachment, ready to post.
+  if (kind === "videoedit") return { text: editText(outcome, lang, edit), blocks: outcome === "ready" && edit.url ? [{ kind: "list", items: [{ title: j.openVideo, href: edit.url }] }] : [] };
   const text = kind === "advideo" ? (outcome === "ready" ? j.videoReady : j.videoFailed) : outcome === "ready" ? j.postDone : j.postFailed;
   // A ready video opens in the Video section; a post, in Publish. A failed video has nothing to open: the retry is a sentence in the chat.
   const link = kind === "advideo" ? (outcome === "ready" ? { title: j.openVideo, href: "/app/video" } : null) : { title: j.openPosts, href: "/app/publish" };
   return { text, blocks: link ? [{ kind: "list", items: [link] }] : [] };
+}
+
+/**
+ * Makes a finished edit a file of the thread: the run that started it (edit_video, DONE with the job's id) gets the video as its media and the
+ * next free attachment id, so attachmentsOf and the screen show it and post_now / post_youtube / post_tiktok accept it. Idempotent: a run that
+ * already has its video keeps its id. Returns the id, or null when the run is gone.
+ */
+export async function attachEditedVideo(i: { tenantId: string; threadId: string; jobId: string; url: string; pathname: string }): Promise<string | null> {
+  const run = await db.chatRun.findFirst({
+    where: { tenantId: i.tenantId, threadId: i.threadId, tool: "edit_video", status: "DONE", result: { path: ["jobId"], equals: i.jobId } },
+    select: { id: true, result: true },
+  });
+  if (!run) return null;
+  const result = (run.result && typeof run.result === "object" && !Array.isArray(run.result) ? run.result : {}) as Record<string, unknown>;
+  if (typeof result.attachmentId === "string" && result.media) return result.attachmentId;
+  const known = attachmentsOf(await loadMessages(i.threadId), await runsOfThread(i.threadId), i.tenantId);
+  const attachmentId = nextAttachmentId(known);
+  await db.chatRun.update({ where: { id: run.id }, data: { result: { ...result, media: { url: i.url, pathname: i.pathname, kind: "video", name: "edited-video.mp4" }, attachmentId } } });
+  return attachmentId;
 }
 
 export interface SettleDeps {
@@ -89,18 +125,23 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
     for (const job of open) {
       report.checked++;
       try {
-        const kind: JobKind = job.kind === "scheduled" ? "scheduled" : job.kind === "comments" ? "comments" : "advideo";
+        const kind: JobKind = job.kind === "scheduled" ? "scheduled" : job.kind === "comments" ? "comments" : job.kind === "videoedit" ? "videoedit" : "advideo";
         // The job is read for the same workspace that started it, never by id alone.
         let summary: BatchSummary | null = null;
         let row: { status: string } | null;
-        if (kind === "comments") {
+        let edit: { outUrl: string | null; outPath: string | null; note: string | null } | null = null;
+        if (kind === "videoedit") {
+          const found = await db.videoEdit.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true, outUrl: true, outPath: true, note: true } });
+          edit = found;
+          row = found;
+        } else if (kind === "comments") {
           const batch = await db.commentBatch.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true, summary: true } });
           summary = (batch?.summary as BatchSummary | null) ?? null;
           row = batch;
         } else if (kind === "advideo") row = await db.adVideo.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } });
         else row = await db.scheduledPost.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } });
         let outcome = outcomeOf(kind, row);
-        if (outcome === "wait" && kind === "advideo" && now - job.createdAt.getTime() > JOB_GIVE_UP_MS) outcome = "close";
+        if (outcome === "wait" && (kind === "advideo" || kind === "videoedit") && now - job.createdAt.getTime() > JOB_GIVE_UP_MS) outcome = "close";
         if (outcome === "wait" && kind === "comments" && now - job.createdAt.getTime() > BATCH_GIVE_UP_MS) outcome = "close";
         if (outcome === "wait") continue;
         // One caller wins this update; everyone else sees count 0 and goes on.
@@ -117,7 +158,9 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
           continue;
         }
         const lang = asLang(job.lang);
-        const msg = kind === "comments" ? (summary ? bulkMessage(summary, lang) : null) : jobMessage(kind, outcome, lang);
+        // A finished edit becomes an attachment of the thread first (so "post it" works), then the message names it.
+        const attachmentId = kind === "videoedit" && outcome === "ready" && edit?.outUrl && edit.outPath ? await attachEditedVideo({ tenantId: job.tenantId, threadId: thread.id, jobId: job.jobId, url: edit.outUrl, pathname: edit.outPath }).catch(() => null) : null;
+        const msg = kind === "comments" ? (summary ? bulkMessage(summary, lang) : null) : jobMessage(kind, outcome, lang, { attachmentId, note: edit?.note ?? null, url: edit?.outUrl ?? null });
         if (!msg) {
           report.closed++;
           continue;

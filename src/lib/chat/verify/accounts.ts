@@ -40,8 +40,8 @@ const W = {
 // What the model is told to do about each problem (English).
 const FIX = {
   notTogether:
-    "The Page and the Instagram account are not in one group. Call show_accounts to see which group holds which, then offer group_accounts again (it needs a card); if it refuses, tell the owner the reason in plain words.",
-  oldStill: "The group the account was moved from still holds it. Call show_accounts to see where each account is and offer group_accounts again (it needs a card).",
+    "The Page and the Instagram account are not in one group. Call show_accounts to see which group holds which, then offer group_accounts again; if it refuses, tell the owner the reason in plain words.",
+  oldStill: "The group the account was moved from still holds it. Call show_accounts to see where each account is and offer group_accounts again.",
 };
 
 // ---------------------------------------------------------------------------------------------------------------------

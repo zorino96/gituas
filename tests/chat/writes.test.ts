@@ -31,6 +31,8 @@ vi.mock("@/lib/i18n", async () => {
 });
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ aiUsd: 2, videos: { LITE: 16, PRO: 0 } })) }));
 vi.mock("@/lib/ai/image", () => ({ imageEnabled: vi.fn(() => true) }));
+vi.mock("@/lib/ai/meter", async (orig) => ({ ...(await orig<typeof import("@/lib/ai/meter")>()), chooseTier: vi.fn(async () => "haiku") }));
+vi.mock("@/lib/videoedit/queue", () => ({ brandLogoUrl: vi.fn(async () => "https://gituas.com/m/merchant/t1/brand/logo.png"), startVideoEdit: vi.fn(async () => ({ ok: true, id: "ed1" })) }));
 vi.mock("@/lib/advideo/enabled", () => ({ adVideoEnabled: vi.fn(() => true) }));
 vi.mock("@/app/app/actions", () => ({
   publishAction: vi.fn(),
@@ -61,6 +63,8 @@ import { CARD, LABEL, NEW } from "@/lib/chat/tools/writes-words";
 import { ToolRefusal, type Card, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { STORY_VIDEO_ARGS, STORY_VIDEO_RULES } from "@/lib/assistant/tools";
 import { linkChatJob } from "@/lib/chat/jobs";
+import { chooseTier } from "@/lib/ai/meter";
+import { brandLogoUrl, startVideoEdit } from "@/lib/videoedit/queue";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 
@@ -150,6 +154,8 @@ beforeEach(() => {
 
 const EXPECTED = [
   "make_picture",
+  "edit_picture",
+  "edit_video",
   "make_video",
   "post_now",
   "schedule_post",
@@ -191,10 +197,12 @@ describe("the write tool list", () => {
     }
   });
 
-  it("offers the write tools to an owner and an admin, and none to a member", () => {
+  it("offers every write tool to an owner and an admin, and a member (staff) only the post and reply ones", () => {
     expect(toolsFor(WRITE_TOOLS, "shop", "OWNER")).toHaveLength(EXPECTED.length);
     expect(toolsFor(WRITE_TOOLS, "shop", "ADMIN")).toHaveLength(EXPECTED.length);
-    expect(toolsFor(WRITE_TOOLS, "shop", "MEMBER")).toHaveLength(0);
+    const staff = toolsFor(WRITE_TOOLS, "shop", "MEMBER");
+    expect(staff.length).toBeGreaterThan(0);
+    for (const t of staff) expect(["publish", "engage"]).toContain(t.permission);
   });
 });
 
@@ -202,6 +210,8 @@ describe("permissions", () => {
   it("follow the screens the actions belong to", () => {
     const want: Record<string, string> = {
       make_picture: "publish",
+      edit_picture: "publish",
+      edit_video: "publish",
       make_video: "publish",
       post_now: "publish",
       schedule_post: "publish",
@@ -227,6 +237,8 @@ describe("risk", () => {
   it("is fixed for the tools that do not depend on their arguments", () => {
     const fixed: Record<string, string> = {
       make_picture: "money",
+      edit_picture: "money",
+      edit_video: "money",
       make_video: "money",
       post_now: "public",
       schedule_post: "public",
@@ -284,12 +296,10 @@ describe("risk", () => {
     }
   });
 
-  it("makes the hiding of a product wait for Confirm at every autonomy level, and a cancelled post stay a small change", () => {
+  it("makes the hiding of a product and the cancelling of a post wait for Confirm (deletes only)", () => {
     expect(riskOf(tool("archive_product"), { product: "p2" })).toBe("destructive");
     expect(riskOf(tool("cancel_scheduled_post"), { post: "sp1" })).toBe("destructive");
-    for (const autonomy of ["ASK", "LOW", "ALL"] as const) {
-      expect(decide({ risk: riskOf(tool("archive_product"), { product: "p2" }), autonomy, tainted: false }), autonomy).toBe("confirm");
-    }
+    expect(decide({ risk: riskOf(tool("archive_product"), { product: "p2" }), tainted: false })).toBe("confirm");
   });
 });
 
@@ -298,6 +308,7 @@ describe("text fields", () => {
     const want: Record<string, string[] | undefined> = {
       make_picture: ["idea"],
       make_video: ["idea"],
+      edit_video: ["text.*.text"],
       post_now: ["caption"],
       schedule_post: ["caption"],
       set_daily_video: ["idea"],
@@ -311,7 +322,7 @@ describe("text fields", () => {
       expect(t.textFields === undefined ? undefined : [...t.textFields], t.name).toEqual(want[t.name]);
       // Every text field must be an argument the schema has.
       const props = Object.keys((toolSpecs([t])[0].function.parameters as { properties: Record<string, unknown> }).properties);
-      for (const f of t.textFields ?? []) expect(props, `${t.name}.${f}`).toContain(f);
+      for (const f of t.textFields ?? []) expect(props, `${t.name}.${f}`).toContain(f.split(".")[0]);
     }
   });
 });
@@ -364,10 +375,10 @@ describe("the older tools' cards", () => {
 
   it("refuse a switched-off feature", async () => {
     vi.mocked(imageEnabled).mockReturnValue(false);
-    expect(await refusal(cardOf("make_picture", { idea: "a ring on marble" }))).toMatch(/switched off/);
+    expect(await refusal(cardOf("make_picture", { idea: "a ring on marble" }))).toMatch(/not set up on this server yet.*nearest useful thing/);
     vi.mocked(adVideoEnabled).mockReturnValue(false);
-    expect(await refusal(cardOf("make_video", { idea: "a short ad" }))).toMatch(/switched off/);
-    expect(await refusal(cardOf("set_daily_video", { mode: "DRAFT" }))).toMatch(/switched off/);
+    expect(await refusal(cardOf("make_video", { idea: "a short ad" }))).toMatch(/not set up on this server yet.*nearest useful thing/);
+    expect(await refusal(cardOf("set_daily_video", { mode: "DRAFT" }))).toMatch(/not set up on this server yet.*nearest useful thing/);
   });
 
   it("refuse a reference that is a video, and a file that was never attached", async () => {
@@ -1075,7 +1086,7 @@ describe("the video's language and kind", () => {
     expect(d).toMatch(/"ckb".*"ar".*"en"/);
     expect(d).toMatch(/story/);
     expect(d).toMatch(/no product, price, delivery line or phone/);
-    expect(d).toMatch(/no multi-minute/);
+    expect(d).toMatch(/longer documentary is made as the nearest short story/);
     expect(tool("set_daily_video").description).toMatch(/language/);
     // The language is the owner's explicit word: the language of the chat message says nothing about it.
     expect(d).toMatch(/only when the owner explicitly names the video language/);
@@ -1099,7 +1110,7 @@ describe("the video's language and kind", () => {
     expect(d).toMatch(/format: "vertical" \(the default, 9:16, for Reels\) or "wide" \(16:9, for YouTube\)/);
     expect(d).toMatch(/pass "wide" whenever the owner mentions YouTube, 16:9, wide, landscape, horizontal, a documentary/);
     expect(d).toMatch(/an ad of about 35 seconds or a story of about 60 to 70 seconds \(a story aims for about 30 seconds when its idea asks for a short video, with no promise\)/);
-    expect(d).toMatch(/There is still no multi-minute documentary, and a video made now is not uploaded to YouTube from here/);
+    expect(d).toMatch(/A longer documentary is made as the nearest short story now \(say in one line what is coming\), and a one-off video is not posted to YouTube from here yet/);
     // The two answers agree: no "cannot be chosen" any more, and the review wording is the tool's own (the chat's switch decides when the owner said nothing).
     expect(d).not.toMatch(/cannot be chosen/);
     expect(d).toMatch(/left out, the owner's own "review my idea" switch in the chat decides/);
@@ -1192,9 +1203,9 @@ describe("the video's language and kind", () => {
     }
     // An ad cannot be wide: the card is refused with the plain facts for the model to tell the owner, and nothing is made.
     const said = await refusal(cardOf("make_video", { idea: "a short ad", kind: "ad", format: "wide" }, bare()));
-    expect(said).toMatch(/An ad is always vertical \(9:16\); only a story can be wide \(16:9, for YouTube\)/);
-    expect(said).toMatch(/Tell the owner that plainly, and offer a vertical ad or a wide story: never swap one for the other without saying so/);
-    expect(await refusal(cardOf("make_video", { idea: "a short ad about the ring", product: "silver ring", format: "wide" }, bare()))).toMatch(/An ad is always vertical/);
+    expect(said).toMatch(/An ad is made vertical \(9:16\); only a story can be wide \(16:9, for YouTube\)/);
+    expect(said).toMatch(/propose the vertical ad \(or, if the owner wants a story, a wide story\) in the same turn and say in one line which one it is/);
+    expect(await refusal(cardOf("make_video", { idea: "a short ad about the ring", product: "silver ring", format: "wide" }, bare()))).toMatch(/An ad is made vertical/);
     // An ad that asks for vertical is fine, and says nothing about it.
     const ok = await cardOf("make_video", { idea: "a short ad", kind: "ad", format: "vertical" }, bare());
     expect(ok.lines.some((l) => l.label === "Shape")).toBe(false);
@@ -1287,7 +1298,7 @@ describe("the video's language and kind", () => {
 
     it("says an attached video was NOT used, before everything else; an attached picture IS used (the card says so), and only a seventh picture is not", async () => {
       const c = await cardOf("make_video", { idea, kind: "story", language: "en", format: "wide" }, ctxOf({ attachments: [vid, img], latestAttachments: ["a3", "a1"] }));
-      expect(c.lines[0]).toEqual({ label: NOT_USED, value: "The attached video was NOT used: Gituas cannot learn from a video yet." });
+      expect(c.lines[0]).toEqual({ label: NOT_USED, value: "The attached video was not used in this new AI video, which follows only the pictures and the text. To change that video itself (cut, join, music, words), ask for an edit." });
       expect(c.lines[1]).toEqual({ label: "Idea", value: idea });
       expect(c.lines.filter((l) => l.label === NOT_USED)).toHaveLength(1);
       expect(c.lines).toContainEqual({ label: CARD.ownPicturesLabel.en, value: dict("en").assistant.done.videoOwnPictures(1) });
@@ -1447,7 +1458,7 @@ describe("the video's language and kind", () => {
         const later = await run("make_video", { idea, kind: "story", format: "wide" }, ctxOf({ lang, attachments: [vid], latestAttachments: [] }));
         expect(later.text, lang).not.toContain(t.videoNotUsedVideo);
       }
-      expect(dict("en").assistant.done.videoNotUsedVideo).toBe("The attached video was NOT used: Gituas cannot learn from a video yet.");
+      expect(dict("en").assistant.done.videoNotUsedVideo).toBe("The attached video was not used in this new AI video, which follows only the pictures and the text. To change that video itself (cut, join, music, words), ask for an edit.");
     });
 
     it("writes the shape of a vertical story and of an ad as vertical, and carries the Sorani spelling of Wikimedia Commons in Sorani letters", async () => {
@@ -1603,5 +1614,101 @@ describe("the video's language and kind", () => {
     expect(riskOf(tool("set_daily_video"), { mode: "OFF", language: "en" })).toBe("low");
     expect(riskOf(tool("set_daily_video"), { mode: "DRAFT", language: "en" })).toBe("standing");
     expect(riskOf(tool("make_video"), { idea: "a short ad", language: "en", kind: "story" })).toBe("money");
+  });
+});
+
+describe("edit_video", () => {
+  beforeEach(() => {
+    vi.mocked(chooseTier).mockResolvedValue("haiku");
+    vi.mocked(brandLogoUrl).mockResolvedValue("https://gituas.com/m/merchant/t1/brand/logo.png");
+    vi.mocked(startVideoEdit).mockResolvedValue({ ok: true, id: "ed1" });
+  });
+
+  it("is a money tool that runs long and needs a video, an order and sane numbers", () => {
+    expect(tool("edit_video")).toMatchObject({ risk: "money", long: true, permission: "publish", kinds: ["shop"] });
+    expect(() => parse("edit_video", { clips: [] })).toThrow();
+    expect(() => parse("edit_video", { clips: [{ id: "https://evil.example/a.mp4" }] })).toThrow();
+    expect(() => parse("edit_video", { clips: [{ id: "a3" }], speed: 9 })).toThrow();
+    expect(parse("edit_video", { clips: [{ id: "a3", to: 10 }], text: [{ text: "Hi" }] }).text[0].at).toBe("bottom");
+  });
+
+  it("shows every operation on the card and needs no connected account", async () => {
+    shop.fb = { connected: false };
+    const card = await cardOf("edit_video", { clips: [{ id: "a3", from: 5, to: 20 }], shape: "vertical", speed: 2 });
+    expect(card.title).toBe("Edit a video");
+    const text = card.lines.map((l) => l.label + ": " + l.value).join("\n");
+    expect(text).toContain("ad.mp4: 0:05 to 0:20");
+    expect(text).toContain("Vertical 9:16");
+    expect(text).toContain("2x");
+    expect(card.pin).toBeUndefined();
+  });
+
+  it("refuses a picture, an unknown file, an empty edit and a backwards range, each with the nearest thing to offer", async () => {
+    expect(await refusal(cardOf("edit_video", { clips: [{ id: "a1" }], speed: 2 }))).toMatch(/is a picture.*edit_picture.*make_video/s);
+    expect(await refusal(cardOf("edit_video", { clips: [{ id: "a9" }], speed: 2 }))).toMatch(/not one of the files/);
+    expect(await refusal(cardOf("edit_video", { clips: [{ id: "a3" }] }))).toMatch(/Nothing is asked/);
+    expect(await refusal(cardOf("edit_video", { clips: [{ id: "a3", from: 9, to: 2 }] }))).toMatch(/ends before it starts/);
+    expect(await refusal(cardOf("edit_video", { clips: [{ id: "a3" }], logo: "top-left", logoFile: "a3" }))).toMatch(/is a video, but a logo needs a picture/);
+  });
+
+  it("leaves a logo out with a note on the card when the Brand tab has none (no refusal)", async () => {
+    vi.mocked(brandLogoUrl).mockResolvedValue(null);
+    const card = await cardOf("edit_video", { clips: [{ id: "a3" }], logo: "top-right", speed: 2 });
+    expect(card.pin).toEqual({ logo: undefined });
+    expect(card.lines.map((l) => l.value).join(" ")).toMatch(/No logo is saved in your Brand tab/);
+    expect(card.lines.some((l) => l.label === "Logo")).toBe(false);
+  });
+
+  it("leaves subtitles out with a note when the AI allowance is used up, and keeps the rest", async () => {
+    vi.mocked(chooseTier).mockResolvedValue(null as never);
+    const card = await cardOf("edit_video", { clips: [{ id: "a3" }], subtitles: true, translateTo: "ar", mute: true });
+    expect(card.pin).toEqual({ subtitles: false, translateTo: undefined });
+    const text = card.lines.map((l) => l.label + ": " + l.value).join("\n");
+    expect(text).toMatch(/allowance is used up/);
+    expect(text).not.toContain("Subtitles:");
+    expect(text).toContain("muted");
+  });
+
+  it("charges nothing for the speech when no subtitles are asked (the allowance is not even read)", async () => {
+    await cardOf("edit_video", { clips: [{ id: "a3" }], speed: 2 });
+    expect(chooseTier).not.toHaveBeenCalled();
+  });
+
+  it("queues the edit with the files' addresses, links it to the thread in the chat's language and returns the job", async () => {
+    const r = await run("edit_video", { clips: [{ id: "a3", from: 1, to: 9 }, { id: "a3", from: 20 }], shape: "square", fit: "blur", music: "lofi", logo: "bottom-left", subtitles: true, translateTo: "ckb", text: [{ text: "Sale", at: "top" }] }, ctxOf({ lang: "ckb" }));
+    expect(r).toMatchObject({ ok: true, jobId: "ed1" });
+    const sent = vi.mocked(startVideoEdit).mock.calls.at(-1)![0];
+    expect(sent).toMatchObject({ tenantId: "t1", userId: "u1", threadId: "th1" });
+    expect(sent.spec).toEqual({
+      clips: [{ url: vid.url, from: 1, to: 9 }, { url: vid.url, from: 20 }],
+      shape: "square",
+      fit: "blur",
+      music: "lofi",
+      text: [{ text: "Sale", at: "top" }],
+      logo: { corner: "bottom-left", url: "https://gituas.com/m/merchant/t1/brand/logo.png" },
+      subtitles: true,
+      translateTo: "ckb",
+    });
+    expect(linkChatJob).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "videoedit", jobId: "ed1", threadId: "th1" }));
+  });
+
+  it("uses an attached picture as the logo, and a plain trim sends only the trim", async () => {
+    await run("edit_video", { clips: [{ id: "a3", to: 4 }], logo: "top-left", logoFile: "a1" });
+    expect(vi.mocked(startVideoEdit).mock.calls.at(-1)![0].spec.logo).toEqual({ corner: "top-left", url: img.url });
+    await run("edit_video", { clips: [{ id: "a3", to: 4 }] });
+    expect(vi.mocked(startVideoEdit).mock.calls.at(-1)![0].spec).toEqual({ clips: [{ url: vid.url, to: 4 }], text: [] });
+  });
+
+  it("says so, in words, when two edits are already running", async () => {
+    vi.mocked(startVideoEdit).mockResolvedValue({ ok: false, busy: true });
+    const r = await run("edit_video", { clips: [{ id: "a3", to: 4 }] });
+    expect(r.ok).toBe(false);
+    expect(r.text).toMatch(/already running/);
+  });
+
+  it("only edits a video of this chat, even when the card was skipped", async () => {
+    const r = await run("edit_video", { clips: [{ id: "a1", to: 4 }] });
+    expect(r.ok).toBe(false);
+    expect(startVideoEdit).not.toHaveBeenCalled();
   });
 });

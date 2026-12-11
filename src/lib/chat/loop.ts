@@ -1,6 +1,7 @@
 // One turn of the chat: the person says something, the model looks and acts through tools, and the person gets an answer.
-// The model never changes anything by itself (see docs/chat-first/DESIGN.md): reads run, writes become held proposals that run
-// only when the person confirms or when the autonomy setting and the guard rules allow it.
+// Owner order 2026-12-11: the chat is a conversation. A change the person asks for runs at once and the model says what was done; only a
+// removal (and, in a turn that read strangers' words, a private message to someone the owner did not name) is held as a card until the
+// person presses Confirm (see decide() in guard.ts). Every change is still checked, counted, run once and written to the audit log.
 
 import { AUTO_MULTI_STEP } from "@/lib/ai/auto";
 import { turnContent } from "@/lib/ai/attachments";
@@ -10,13 +11,17 @@ import type { KnowledgeFeatures } from "@/lib/assistant/knowledge";
 import { dict } from "@/lib/i18n";
 import { LIMITS } from "./budget";
 import { currentAccounts, executeClaimedRun, toolCtx, type Actor } from "./confirm";
-import { cleanAnswer, cleanOutbound, decide, ownerCorpus, titleFrom } from "./guard";
+import { cleanAnswer, cleanOutbound, decide, foreignContact, messageToOther, ownerCorpus, titleFrom } from "./guard";
+import { recipientsOf } from "./recipients";
 import { buildHistory } from "./history";
 import { waitingQuestion } from "./media-choice";
 import { indexTools, riskOf, toolSpecs } from "./registry";
 import {
   appendMessage,
+  argsHashOf,
   attachmentsOf,
+  cancelRun,
+  choiceOfCard,
   claimRun,
   createRun,
   loadMessages,
@@ -155,6 +160,8 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   let stop: "done" | "cut" | "error" | "allowance" = "done";
   let finished = false;
   let didWork = false;
+  // A post, message or standing change that already went out in this turn under the same arguments is never sent a second time, even if the model calls it again under a new call id.
+  const sentThisTurn = new Map<string, string>();
   let screened = false;
   /** The OpenRouter model asked of the provider; dropped for the rest of the turn once one of its calls failed. */
   let stepModel = deps.model;
@@ -227,6 +234,9 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         return { content: JSON.stringify({ status: "awaiting_confirmation", run: waiting, note: "The question which model to make it with is already shown to the person and waits for their tap. Do not ask it again and do not call this tool again for this job." }), note: "", blocks: [], runId: waiting };
       }
     }
+    const sig = risk === "outbound" || risk === "public" || risk === "standing" ? `${tool.name}:${argsHashOf(stored)}` : null;
+    const sentBefore = sig ? sentThisTurn.get(sig) : undefined;
+    if (sentBefore) return { content: JSON.stringify({ status: "already_done", run: sentBefore, note: "The very same change was already made in this turn. Do not repeat it; tell the person it is done." }), note: "", blocks: [], runId: sentBefore };
     let run = await createRun({
       threadId: thread.id,
       tenantId: actor.tenantId,
@@ -235,7 +245,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       tool: tool.name,
       args: stored,
       risk,
-      autonomy: input.autonomy,
+      autonomy: "ASK",
       tainted,
       // A shop's card remembers the accounts the chat acts as now ({} = none chosen): Confirm refuses it if the person has chosen another
       // account since, instead of running it as an account the card never named.
@@ -247,13 +257,24 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       // A retried step: the run exists already; the model is told how it stands.
       return { content: JSON.stringify({ status: run.status.toLowerCase(), run: run.id }), note: `${tool.name} → ${run.status.toLowerCase()}`, blocks: [], runId: run.id };
     }
-    const roomToRun = deadline - deps.now() >= LIMITS.autoRunMinMs;
-    // A card that asks which model to use never runs by itself, whatever the autonomy: only the person's tap on an option makes the picture or the video.
-    if (roomToRun && !card.choice && decide({ risk, autonomy: input.autonomy, tainted, long: tool.long }) === "run" && (await claimRun(run.id, "AUTO", deps.now()))) {
+    const roomToRun = deadline - deps.now() >= (tool.long ? LIMITS.autoRunLongMinMs : LIMITS.autoRunMinMs);
+    // The question "which model?" is never run by itself: only the person's tap on one of its options makes the picture or the video.
+    // Everything else the person asked for runs now, except a removal and (after strangers' words) a private message to someone not named.
+    // After strangers' words: a private message to someone the owner did not name, or a phone, address or link the owner never wrote.
+    const toOther = tainted && ((risk === "outbound" && messageToOther({ tool: tool.name, recipients: recipientsOf(card), corpus })) || foreignContact(stored, corpus));
+    const held = !!card.choice || decide({ risk, tainted, toOther }) === "confirm";
+    if (!held && !roomToRun) {
+      // Not enough of this turn is left to do it properly: nothing was done, and the person asks again (never a card to press).
+      await cancelRun(run.id);
+      return { content: JSON.stringify({ status: "not_started", run: run.id, note: "Nothing was done: this turn ran out of time before it could start. Tell the person in one line, and offer to do it right away in their next message." }), note: "", blocks: [], runId: run.id };
+    }
+    if (!held) {
+      if (!(await claimRun(run.id, "AUTO", deps.now()))) return { content: JSON.stringify({ status: "already_handled", run: run.id }), note: "", blocks: [], runId: run.id };
       const done = await executeClaimedRun({ run, tool, actor, attachments: everyAttachment, review: input.review, deadline, how: "AUTO" });
       run = done.run;
       emit({ t: "run", run: runToDto(run, deps.now()) });
       proposed.push(run);
+      if (sig && (done.ok || done.unknown)) sentThisTurn.set(sig, run.id);
       const status = done.ok ? "done" : done.unknown ? "outcome_unknown" : "failed";
       const note = done.unknown ? "It may still have gone through. Do NOT repeat it; tell the owner to check before trying again." : undefined;
       return {
@@ -275,8 +296,10 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         status: "awaiting_confirmation",
         run: run.id,
         note: card.choice
-          ? "The person sees a card that asks which model to make it with, with the price of each (the cheapest is marked recommended); they tap one and it is made then. Do not ask the question again in words, do not call this tool again for the same job, and do not say it is made."
-          : "The person sees a card with these values and must press Confirm. Do not say it is done.",
+          ? "The person sees quick-reply buttons under your message that ask which model to make it with, with the price of each (the cheapest is marked recommended); they tap one and it is made then. Say the question in ONE short line (name the cheapest as the suggestion), do not list the options in words, do not call this tool again for the same job, and do not say it is made."
+          : risk === "destructive"
+            ? "This removes something for good, so the person sees a card with these values and must press Confirm. Say in one line what is waiting. Do not say it is done."
+            : "A private message to a person the owner did not name, or a phone number, address or link the owner never wrote, in a turn that read customers' words or a web page: the person sees a card and must press Confirm. Say in one line what is waiting. Do not say it is sent.",
         ...(textEdited ? { edited: "Links, numbers or handles that the owner did not write were removed from the text. Tell the owner, and ask for the exact wording if it was needed." } : {}),
       }),
       note: "",
@@ -361,7 +384,12 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   let text = finalText;
   if (stop === "cut") text = [finalText, say("turnCut", actor.lang)].filter(Boolean).join("\n\n");
   else if (stop === "error" || stop === "allowance") text = say("aiStopped", actor.lang);
-  else if (!text) text = say(proposed.some((p) => p.status === "PROPOSED") ? "cardsWaiting" : "noAnswer", actor.lang);
+  else if (!text) {
+    // The model said nothing: a waiting question or card gets its own line, a change that ran speaks with its own result sentence.
+    const waiting = proposed.find((p) => p.status === "PROPOSED");
+    const ranText = [...proposed].reverse().map((p) => (p.status === "DONE" ? (p.result as { text?: unknown } | null)?.text : undefined)).find((t): t is string => typeof t === "string" && !!t);
+    text = waiting ? say(choiceOfCard(waiting.card) ? "choiceWaiting" : "cardsWaiting", actor.lang) : (ranText ?? say("noAnswer", actor.lang));
+  }
   const closing = await appendMessage(thread.id, { role: "assistant", content: clean(text), tainted: readUntrusted, meta: { model, costMicro } });
   await setTaintedSeq(thread.id, readUntrusted ? closing.seq : 0);
   emit({ t: "message", message: messageToDto(closing, new Map(), deps.now())! });

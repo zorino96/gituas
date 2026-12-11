@@ -60,7 +60,7 @@ describe("the knowledge sheet", () => {
     for (const m of MODEL_CATALOG) if (m.minPlan !== "MAX") expect(f).toContain(m.label);
     const k = buildKnowledge(ALL);
     expect(k).toContain("delete a Facebook post");
-    expect(k).toContain("always wait for the owner's Confirm");
+    expect(k).toContain("a deletion always waits for the owner's Confirm");
   });
 
   it("carries the support number, the account caps and the allowance rule from the code", () => {
@@ -77,7 +77,8 @@ describe("the knowledge sheet", () => {
     expect(k).not.toMatch(/posting hours the owner sets/);
     expect(k).toMatch(/automatic replies START OFF/);
     expect(k).toMatch(/TikTok is always posted at once/);
-    expect(k).toMatch(/does not run or pay for ads/);
+    expect(k).toMatch(/Facebook and Instagram ads are made in Meta's Ads Manager/);
+    expect(k).not.toMatch(/does not read links|does not run or pay for ads/);
   });
 
   it("does not mention the models' internal prices or the money allowance", () => {
@@ -119,7 +120,7 @@ describe("the owner's automatic rules", () => {
       expect(on).toMatch(/never answers orders, complaints, abuse or spam/);
       expect(on).toMatch(/works only while automatic replies are on/);
       expect(on).toMatch(/cannot wait for a timer, pause a conversation, write first or write to many people/);
-      expect(on).toMatch(/starts it only after Confirm/);
+      expect(on).toMatch(/starts it at once/);
       expect(on).not.toMatch(/will (sell|grow|increase)/);
     } finally {
       delete process.env.SHOP_RULES_ENABLED;

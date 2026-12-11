@@ -49,5 +49,6 @@ src/generated
 __pycache__/
 *.pyc
 adfilm/out/
+adfilm/out-edit/
 adfilm/job.json
 .claude/settings.local.json

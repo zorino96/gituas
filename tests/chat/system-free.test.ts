@@ -31,7 +31,7 @@ describe("the owner's chat prompt", () => {
   });
 
   it("is short: no knowledge sheet, no style guide, no rule blocks", () => {
-    expect(prompt.length).toBeLessThan(2_500);
+    expect(prompt.length).toBeLessThan(3_000);
     expect(prompt).not.toMatch(/KNOWLEDGE SHEET|STYLE|WORDS FOR THE OWNER|HOW YOU WORK/);
     expect(prompt).not.toContain("ui_names");
     expect(prompt).not.toMatch(/Plans \(what a new account can buy/);

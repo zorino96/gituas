@@ -116,7 +116,7 @@ const candidates = (list: readonly AccountRef[], slot: Slot, groups: readonly Gr
  */
 function pick(list: readonly AccountRef[], groups: readonly GroupRow[], slot: Slot, hint: string): AccountRef {
   if (!list.length) {
-    return refuse(`No ${KIND[slot]} is connected. The owner can connect one with the Connect button that show_accounts puts in the chat; you cannot do that for them.`);
+    return refuse(`No ${KIND[slot]} is connected. The owner can connect one with the Connect button that show_accounts puts in the chat: call show_accounts now so the button is under your answer, and say in one line to tap it.`);
   }
   const given = hint.trim();
   const byId = list.filter((a) => a.id === given);
@@ -324,10 +324,10 @@ const group_accounts = defineWrite({
   name: "group_accounts",
   description:
     "Put a connected Facebook Page and a connected Instagram account into ONE group, so the features that work per group (the daily video, automatic posts and replies) cover both. " +
-    "A group holds at most one Page and one Instagram account: this moves one of the two into the group of the other, and from then on it follows that group's switches, shown on the card (old messages, products, settings and the automation on posts already published stay with the old group; nothing is deleted). " +
+    "A group holds at most one Page and one Instagram account: this moves one of the two into the group of the other, and from then on it follows that group's switches, said in the answer (old messages, products, settings and the automation on posts already published stay with the old group; nothing is deleted). " +
     "facebook and instagram: the NAME (as show_accounts gives it) or id of the Page and of the Instagram account; name both. " +
     "It refuses, with the reason, when the two are already together or when neither group has room; then tell the owner plainly which group holds which account. " +
-    "The owner always confirms on a card first. Use it whenever the owner wants one daily video, automatic posts or replies to cover a Page and an Instagram account that sit in different groups.",
+    "Use it whenever the owner wants one daily video, automatic posts or replies to cover a Page and an Instagram account that sit in different groups.",
   schema,
   kinds: ["shop"],
   permission: "configure",

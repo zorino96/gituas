@@ -1,9 +1,10 @@
-// Running a held proposal: the person's Confirm (from the card) or the autonomy setting (from the loop). Both go through the same
-// function, so a change is checked, counted, run and written down in one way.
+// Running a proposal: the person's Confirm (from the card of a delete, or a tap on a model chip) or the loop itself (every other change, at
+// once). Both go through the same function, so a change is checked, counted, run and written down in one way.
 
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
-import { can, type Role } from "@/lib/workspace/roles";
+import type { Role } from "@/lib/workspace/roles";
+import { roleMayUse } from "@/lib/workspace/tool-access";
 import { scopedAccount, type AccountChoice, type ScopedProvider } from "@/lib/oauth/account-scope";
 import { ACTIONS_PER_DAY, LIMITS, POSTS_PER_DAY } from "./budget";
 import {
@@ -107,7 +108,7 @@ export async function executeClaimedRun(i: {
     await audit(i, done, false);
     return { run: done, ok: false, text: error, unknown: extra?.unknownOutcome === true };
   };
-  if (!can(actor.role, tool.permission)) return fail(errorText("forbidden", actor.lang));
+  if (!roleMayUse(actor.role, tool)) return fail(errorText("forbidden", actor.lang));
   const parsed = tool.schema.safeParse(run.args);
   if (!parsed.success || argsHashOf(run.args) !== run.argsHash) return fail(errorText("badrequest", actor.lang));
   // A card runs as the accounts it was made under. The person pressing Confirm may have chosen another account since (the choice is read
@@ -216,7 +217,7 @@ export async function decideRun(i: {
   }
 
   const tool = i.tools.get(run.tool);
-  if (!tool || !isWriteTool(tool) || !tool.kinds.includes(actor.kind) || !can(actor.role, tool.permission)) {
+  if (!tool || !isWriteTool(tool) || !tool.kinds.includes(actor.kind) || !roleMayUse(actor.role, tool)) {
     return { ok: false, code: "forbidden", message: errorText("forbidden", actor.lang), run: runToDto(run) };
   }
   // A card that asks which model to make it with runs only from a tap on one of its own options: the model goes into the run's arguments in the

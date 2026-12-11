@@ -21,7 +21,7 @@ export async function startShopCheckoutAction(storeId: string, plan: string): Pr
   const lang = await getLang();
   const [ws, t] = await Promise.all([currentWorkspace(), dict(lang)]);
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
+  if (!can(ws.role, "billing")) return { ok: false, error: t.common.notAllowed };
   return startCheckout({ tenantId: ws.id, product: "SHOP", plan, storeId, origin: await origin(SHOP_ORIGIN), returnPath: "/app/billing", lang });
 }
 
@@ -34,7 +34,7 @@ export async function startAiCheckoutAction(product: "AI" | "MCP" | "CREDITS", p
   // A pay link may name the workspace it pays for: honoured only for a member who may pay there, otherwise refused (never swapped for the current one).
   const ws = tenantId && tenantId !== current.id ? resolvePayWorkspace(await listWorkspaces(), current, tenantId) : current;
   if (!ws) return { ok: false, error: t.common.notAllowed };
-  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
+  if (!can(ws.role, "billing")) return { ok: false, error: t.common.notAllowed };
   if (product !== "AI" && product !== "MCP" && product !== "CREDITS") return { ok: false, error: t.common.notAllowed };
   return startCheckout({ tenantId: ws.id, product, plan, storeId: null, origin: await origin(SHOP_ORIGIN), returnPath: "/app/billing", lang });
 }

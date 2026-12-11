@@ -15,13 +15,13 @@ export type ChatKind = "shop";
  *   low       a small, reversible change to the workspace's own settings or data
  *   money     spends the workspace's AI pictures or videos
  *   public    shows something to the public or to buyers (a post, a price, a product)
- *   outbound  writes to a named person (a reply to a comment, a message): never runs without a card
- *   standing  acts later without anyone watching (autopilot that publishes, replies that switch on): never runs without a card
- *   destructive  removes something that cannot be brought back (a product): never runs without a card
+ *   outbound  writes to a named person (a reply to a comment, a message): runs at once; after strangers' words a message to a person the owner did not name waits
+ *   standing  acts later without anyone watching (autopilot that publishes, replies that switch on): runs at once
+ *   destructive  removes something that cannot be brought back (a product): the only risk that always waits for a card
  */
 export type Risk = "read" | "low" | "money" | "public" | "outbound" | "standing" | "destructive";
 
-/** How far the chat may act without a card (Tenant.chatAutonomy). See decide() in guard.ts for the exact rules. */
+/** The old "how far may the chat act without a card" setting (Tenant.chatAutonomy). Since 2026-12-11 it holds nothing back: see decide() in guard.ts. */
 export const AUTONOMY_LEVELS = ["ASK", "LOW", "ALL"] as const;
 export type Autonomy = (typeof AUTONOMY_LEVELS)[number];
 export const isAutonomy = (v: unknown): v is Autonomy => typeof v === "string" && (AUTONOMY_LEVELS as readonly string[]).includes(v);
@@ -176,7 +176,7 @@ export interface ReadToolDef<S extends z.ZodType<any>> extends ToolCommon<S> {
 
 export interface WriteToolDef<S extends z.ZodType<any>> extends ToolCommon<S> {
   risk: Exclude<Risk, "read">;
-  /** Takes more than about 20 s (a picture): it runs only from its own card's request, never inside a chat turn. */
+  /** Takes more than about 20 s (a picture): it runs at once only when the turn has about 70 s left (LIMITS.autoRunLongMinMs); else nothing starts and the person is told. */
   long?: boolean;
   /** A public post: it counts against the day's posts (a day's number of posts is a fence). */
   countsAsPost?: boolean;

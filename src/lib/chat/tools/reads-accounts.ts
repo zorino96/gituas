@@ -180,7 +180,7 @@ export function accountsForModel(i: {
         : "This person's role can only look: they get no buttons, and group_accounts is not available to them. Say plainly that the owner or an admin connects, switches and regroups accounts.",
       "usedByChat marks the account every tool of this chat acts as right now, per platform. When a platform has several accounts, say which one that is.",
       "A group is one Facebook Page plus one Instagram account that the daily video, automatic posts and replies run for together. group: null means the account is not in any group yet. Never call it a shop or store; name the accounts themselves and use the group's name only to tell two groups apart.",
-      "To put a Page and an Instagram account that sit in different groups together, call group_accounts (it shows a card).",
+      "To put a Page and an Instagram account that sit in different groups together, call group_accounts.",
       ...(i.expired && (i.expired.facebook.length || i.expired.instagram.length)
         ? [
             i.mayChange

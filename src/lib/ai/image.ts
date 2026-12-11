@@ -12,6 +12,7 @@
 
 import { DEFAULT_PICTURE_MODEL, overlayRoles } from "./overlay-state";
 import { allowedPictureModel } from "./picture-models";
+import { openAiSizeOf, type EditRatio } from "./picture-edit";
 import { ScreenBlocked, screenOrThrow } from "./screen";
 
 export type ImageShape = "square" | "portrait";
@@ -36,10 +37,12 @@ export const pictureModel = (): string => overlayRoles().picture || DEFAULT_PICT
 const RATIO: Record<ImageShape, string> = { square: "1:1", portrait: "2:3" };
 
 /** The picture through OpenRouter's chat endpoint with image output. Same errors as the OpenAI path. */
-async function createImageOpenRouter(key: string, prompt: string, shape: ImageShape, refs: ReferencePicture[], timeoutMs: number, chosen?: string): Promise<Buffer> {
+async function createImageOpenRouter(key: string, prompt: string, shape: ImageShape, refs: ReferencePicture[], timeoutMs: number, chosen?: string, edit?: { ratio: EditRatio }): Promise<Buffer> {
   // A model the person chose (only one of the offered makers, picture-models.ts) wins; any other id falls back to the default role.
-  const model = allowedPictureModel(chosen) ?? (process.env.OPENROUTER_IMAGE_MODEL?.trim() || pictureModel());
-  const text = `Make one picture (${shape === "portrait" ? "portrait, 2:3" : "square, 1:1"}). ${refs.length ? "Keep the product exactly as the reference pictures show it. " : ""}${prompt}`;
+  // An edit only takes a maker that can read a picture (picture-models.ts).
+  const model = allowedPictureModel(chosen, !!edit) ?? (process.env.OPENROUTER_IMAGE_MODEL?.trim() || pictureModel());
+  // An edit is already worded as one (picture-edit.ts): the make wrapper (a new picture, the product kept) would undo it.
+  const text = edit ? prompt : `Make one picture (${shape === "portrait" ? "portrait, 2:3" : "square, 1:1"}). ${refs.length ? "Keep the product exactly as the reference pictures show it. " : ""}${prompt}`;
   const content: unknown[] = [{ type: "text", text }];
   for (const r of refs) content.push({ type: "image_url", image_url: { url: `data:${r.mime};base64,${r.bytes.toString("base64")}` } });
   let res: Response;
@@ -48,7 +51,7 @@ async function createImageOpenRouter(key: string, prompt: string, shape: ImageSh
     res = await fetch(OPENROUTER_CHAT, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": "https://gituas.com", "X-Title": "Gituas" },
-      body: JSON.stringify({ model, messages: [{ role: "user", content }], modalities: ["image", "text"], image_config: { aspect_ratio: RATIO[shape] }, usage: { include: true } }),
+      body: JSON.stringify({ model, messages: [{ role: "user", content }], modalities: ["image", "text"], image_config: { aspect_ratio: edit ? edit.ratio : RATIO[shape] }, usage: { include: true } }),
       signal: AbortSignal.timeout(timeoutMs),
     });
     raw = await res.text();
@@ -65,7 +68,7 @@ async function createImageOpenRouter(key: string, prompt: string, shape: ImageSh
   try {
     const body = JSON.parse(raw) as { choices?: { message?: { images?: { image_url?: { url?: unknown } }[] } }[]; usage?: { cost?: unknown } };
     url = body.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-    console.info("[ai-image] usage", JSON.stringify({ via: "openrouter", model, shape, refs: refs.length, costUsd: body.usage?.cost ?? null }));
+    console.info("[ai-image] usage", JSON.stringify({ via: "openrouter", model, shape, ...(edit ? { edit: edit.ratio } : {}), refs: refs.length, costUsd: body.usage?.cost ?? null }));
   } catch {
     url = null;
   }
@@ -90,7 +93,7 @@ export interface ReferencePicture {
 }
 
 /** The picture as PNG bytes. Throws ImageError; never echoes the provider's own message. */
-export async function createImage(input: { prompt: string; shape: ImageShape; refs?: ReferencePicture[]; /** For the danger filter's audit row. */ tenantId?: string; /** A picture maker the person chose (OpenRouter only); an id outside the offered list is ignored. */ model?: string }, timeoutMs = 55_000): Promise<Buffer> {
+export async function createImage(input: { prompt: string; shape: ImageShape; refs?: ReferencePicture[]; /** For the danger filter's audit row. */ tenantId?: string; /** A picture maker the person chose (OpenRouter only); an id outside the offered list is ignored. */ model?: string; /** An EDIT of refs[0] (the prompt is already an edit prompt, picture-edit.ts): the shape is the source's own ratio, nothing is made from scratch. */ edit?: { ratio: EditRatio } }, timeoutMs = 55_000): Promise<Buffer> {
   const key = openaiKey();
   const orKey = openrouterKey();
   if ((!key && !orKey) || process.env.AI_IMAGE_ENABLED?.trim() === "0") throw new ImageError("config");
@@ -105,7 +108,8 @@ export async function createImage(input: { prompt: string; shape: ImageShape; re
     if (e instanceof ScreenBlocked) throw new ImageError("refused");
     throw e;
   }
-  if (!key) return createImageOpenRouter(orKey, prompt, input.shape, refs, timeoutMs, input.model);
+  if (input.edit && !refs.length) throw new ImageError("failed");
+  if (!key) return createImageOpenRouter(orKey, prompt, input.shape, refs, timeoutMs, input.model, input.edit);
 
   let res: Response;
   try {
@@ -113,8 +117,10 @@ export async function createImage(input: { prompt: string; shape: ImageShape; re
       const form = new FormData();
       form.set("model", model);
       form.set("prompt", prompt);
-      form.set("size", SIZE[input.shape]);
+      form.set("size", input.edit ? openAiSizeOf(input.edit.ratio) : SIZE[input.shape]);
       form.set("quality", QUALITY);
+      // The older image models keep the source's details only when asked; gpt-image-2 always does and takes no such field.
+      if (input.edit && /^gpt-image-1/.test(model)) form.set("input_fidelity", "high");
       form.set("n", "1");
       refs.forEach((r, i) => form.append("image[]", new Blob([new Uint8Array(r.bytes)], { type: r.mime }), `reference-${i}.${r.mime === "image/png" ? "png" : r.mime === "image/webp" ? "webp" : "jpg"}`));
       res = await fetch(`${ENDPOINT}/edits`, { method: "POST", headers: { Authorization: `Bearer ${key}` }, body: form, signal: AbortSignal.timeout(timeoutMs) });

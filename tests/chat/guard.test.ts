@@ -1,38 +1,81 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanAnswer, cleanOutbound, decide, ownerCorpus, stripInvisible, titleFrom } from "@/lib/chat/guard";
+import { cleanAnswer, cleanOutbound, decide, foreignContact, messageToOther, ownerCorpus, stripInvisible, titleFrom } from "@/lib/chat/guard";
 import { chatCaps, NO_CAP } from "@/lib/chat/budget";
 import { noteOf, sanitizeDeep, sanitizeText, wrapForModel } from "@/lib/chat/wrap";
-import type { Autonomy, Risk } from "@/lib/chat/types";
 
 describe("decide", () => {
-  const ask = (risk: Risk, autonomy: Autonomy, extra: { tainted?: boolean; long?: boolean } = {}) => decide({ risk, autonomy, tainted: false, ...extra });
+  const writes = ["low", "money", "public", "outbound", "standing"] as const;
 
-  it("always runs a read", () => {
-    for (const a of ["ASK", "LOW", "ALL"] as const) expect(ask("read", a, { tainted: true })).toBe("run");
+  it("runs a read, tainted or not", () => {
+    expect(decide({ risk: "read" })).toBe("run");
+    expect(decide({ risk: "read", tainted: true })).toBe("run");
   });
 
-  it("makes ASK confirm everything that changes something", () => {
-    for (const r of ["low", "money", "public", "outbound", "standing"] as const) expect(ask(r, "ASK")).toBe("confirm");
+  it("runs every change the person asks for at once: posts, replies, messages, pictures, videos, settings, ads and standing rules", () => {
+    for (const r of writes) expect(decide({ risk: r, tainted: false }), r).toBe("run");
   });
 
-  it("lets LOW run only low-risk changes", () => {
-    expect(ask("low", "LOW")).toBe("run");
-    for (const r of ["money", "public", "outbound", "standing"] as const) expect(ask(r, "LOW")).toBe("confirm");
+  it("holds only a delete to Confirm, even after customers' words", () => {
+    expect(decide({ risk: "destructive" })).toBe("confirm");
+    expect(decide({ risk: "destructive", tainted: false })).toBe("confirm");
+    expect(decide({ risk: "destructive", tainted: true })).toBe("confirm");
   });
 
-  it("lets ALL run low, money and public changes but never messages to people or standing orders", () => {
-    for (const r of ["low", "money", "public"] as const) expect(ask(r, "ALL")).toBe("run");
-    expect(ask("outbound", "ALL")).toBe("confirm");
-    expect(ask("standing", "ALL")).toBe("confirm");
+  it("keeps running after customers' words, except a write to a person or contact the owner did not name", () => {
+    for (const r of ["low", "money", "public", "standing"] as const) expect(decide({ risk: r, tainted: true, toOther: false }), r).toBe("run");
+    for (const r of ["low", "public", "standing"] as const) expect(decide({ risk: r, tainted: true, toOther: true }), r).toBe("confirm");
+    expect(decide({ risk: "outbound", tainted: true, toOther: false })).toBe("run");
+    expect(decide({ risk: "outbound", tainted: true, toOther: true })).toBe("confirm");
+    // not tainted: a message runs even when the flag is set
+    expect(decide({ risk: "outbound", tainted: false, toOther: true })).toBe("run");
+  });
+});
+
+describe("messageToOther", () => {
+  const corpus = ownerCorpus(["answer Ahmed Karim about the price", "and message Zhwan"]);
+  const send = (tool: string, recipients: string[]) => messageToOther({ tool, recipients, corpus });
+
+  it("never counts a public reply under the owner's own post", () => {
+    for (const t of ["reply_to_comment", "reply_to_comments", "reply_to_instagram_mention"]) expect(send(t, []), t).toBe(false);
   });
 
-  it("holds every change to Confirm in a turn that read customer text, whatever the autonomy", () => {
-    for (const r of ["low", "money", "public", "outbound", "standing"] as const) expect(ask(r, "ALL", { tainted: true })).toBe("confirm");
+  it("accepts a person the owner named, by full name or by a word of it", () => {
+    expect(send("send_message", ["Ahmed Karim"])).toBe(false);
+    expect(send("send_message", ["Ahmed"])).toBe(false);
+    expect(send("send_message", ["zhwan"])).toBe(false);
   });
 
-  it("holds a long tool (a picture) to Confirm", () => {
-    expect(ask("money", "ALL", { long: true })).toBe("confirm");
+  it("flags a person the owner did not name, a message with no readable recipient, and one named person among strangers", () => {
+    expect(send("send_message", ["Sara"])).toBe(true);
+    expect(send("private_reply", [])).toBe(true);
+    expect(send("send_message", ["Ahmed", "Sara"])).toBe(true);
+    // a two-letter word is not a name
+    expect(send("send_message", ["Al"])).toBe(true);
+  });
+
+  it("a short name must be a whole word of the owner's, not a piece of another word", () => {
+    const c = ownerCorpus(["reply to everyone who asked about quality"]);
+    expect(messageToOther({ tool: "send_message", recipients: ["Ali"], corpus: c })).toBe(true);
+    expect(messageToOther({ tool: "send_message", recipients: ["Ali"], corpus: ownerCorpus(["message Ali"]) })).toBe(false);
+  });
+});
+
+describe("foreignContact", () => {
+  const corpus = ownerCorpus(["use my number 0750 123 4567 and site https://mine.example/shoes"]);
+
+  it("passes a phone, link or e-mail the owner wrote, and fields that are not contact fields", () => {
+    expect(foreignContact({ number: "07501234567" }, corpus)).toBe(false);
+    expect(foreignContact({ website: "https://mine.example/shoes" }, corpus)).toBe(false);
+    expect(foreignContact({ commentId: "1234567890123_9876543210987", price: 1250000 }, corpus)).toBe(false);
+    expect(foreignContact({ number: "" }, corpus)).toBe(false);
+  });
+
+  it("flags a phone, link or e-mail the owner never wrote, also inside a list", () => {
+    expect(foreignContact({ number: "07709998877" }, corpus)).toBe(true);
+    expect(foreignContact({ page: { phone: "+964 770 999 8877" } }, corpus)).toBe(true);
+    expect(foreignContact({ buttons: [{ url: "https://evil.example/pay" }] }, corpus)).toBe(true);
+    expect(foreignContact({ email: "x@evil.example" }, corpus)).toBe(true);
   });
 });
 

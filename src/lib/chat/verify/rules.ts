@@ -113,7 +113,7 @@ const FIX = {
   createMissing:
     "After create_rule the rule was not found. Call list_rules to see what exists; if it is not there, tell the owner and offer to try again (preview_rule, then create_rule).",
   createdNotOn: (status: string) =>
-    `The new rule is saved but not on (status ${status}). If the owner wants it on, call resume_rule with the rule's id (needs a card); if it was deleted, create it again with create_rule.`,
+    `The new rule is saved but not on (status ${status}). If the owner wants it on, call resume_rule with the rule's id; if it was deleted, create it again with create_rule.`,
   unreadable:
     "The stored rule cannot be read. Offer to delete it (delete_rule with its id) and create it again (preview_rule, then create_rule).",
   differs:

@@ -99,7 +99,7 @@ export function healthForModel(r: HealthRun): Record<string, unknown> {
     rules: [
       "These come from Gituas's own records, not from Facebook or Instagram right now.",
       "Say 'all clear' only when allClear is true, and name the areas in areasChecked with it: only those were looked at (not the WhatsApp, TikTok or YouTube connections, and nothing live on Facebook or Instagram), so never say that everything is fine.",
-      "Offer the fix as a next step; change nothing without the person's card, and never say a problem is fixed until it was changed and read back.",
+      "Offer the fix as a next step; change nothing the person did not ask for, and never say a problem is fixed until it was changed and read back.",
     ],
   };
 }
@@ -133,7 +133,7 @@ const check_everything = defineRead({
     "if used: orders waiting over 24 hours, products without a price or a photo, no WhatsApp number, automatic replies off, a paid plan that ran out, rules that failed, chat actions that failed. " +
 
     "Use it when the owner presses 'check everything' or asks whether anything is wrong or about to go wrong. " +
-    "It returns findings, most urgent first, each with a plain sentence and a fix. Offer each fix as a next step (the fix names the tool or screen) and change nothing without the person's card. " +
+    "It returns findings, most urgent first, each with a plain sentence and a fix. Offer each fix as a next step (the fix names the tool or screen) and change nothing the person did not ask for. " +
     "If notChecked is present, name those areas and never say that everything is fine; say 'all clear' only when allClear is true, and then name the areas in areasChecked. It takes no arguments.",
   schema: z.object({}).strict(),
   kinds: ["shop"] as const,

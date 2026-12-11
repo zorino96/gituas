@@ -4,7 +4,7 @@ import { coachEnabled } from "@/lib/coach/enabled";
 import { chatEnabled } from "@/lib/chat/enabled";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/workspace/roles";
+import { canUseAssistant } from "@/lib/workspace/roles";
 import { profileEnabled } from "@/lib/shop/profile-shared";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { loadConnections, requireWorkspace } from "../data";
@@ -19,7 +19,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
   const ws = await requireWorkspace();
   const d = dict(await getLang());
   // It looks at billing and automation settings: only people who can open those may use it.
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{d.common.notAllowed}</p>;
+  if (!canUseAssistant(ws.role)) return <p className="gm-note warn">{d.common.notAllowed}</p>;
   const [conns, sp] = await Promise.all([loadConnections(ws.id), searchParams]);
   const support = { url: supportWhatsAppUrl(), display: SUPPORT_WHATSAPP_DISPLAY };
   // The first Facebook or Instagram connection of a shop with no store yet goes on to the setup interview (when it is switched on),

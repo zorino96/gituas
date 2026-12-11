@@ -12,10 +12,10 @@ import { RenewalNote } from "./renewal-note";
 /**
  * ML-5: the banner above every shop screen when a PAID plan of the workspace ends within 3 days (or ended in the last week). It is
  * computed from the plan dates (no reminder row is needed, so it shows even when e-mail is off). Only for the people who may pay
- * (owner, admin). A failure only hides the banner. The owner opening the app also keeps their language for the reminder e-mails.
+ * (the owner). A failure only hides the banner. The owner opening the app also keeps their language for the reminder e-mails.
  */
 export async function RenewalBanner({ tenantId, role, lang, remember = true }: { tenantId: string; role: Role; lang: Lang; remember?: boolean }) {
-  if (!can(role, "configure")) return null;
+  if (!can(role, "billing")) return null;
   // Not on the AI-app connect pages (English by default there): that is not the language the owner chose for the shop.
   if (role === "OWNER" && remember) void syncUiLang(tenantId, lang);
   const items = await renewalItemsOf(tenantId).catch(() => []);
