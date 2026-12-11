@@ -74,7 +74,7 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
             <form action={choosePageAction} className="gm-stack">
               <input type="hidden" name="c" value={c} />
               <p className="gm-hint" style={{ margin: 0 }}>{cf.pickHint}</p>
-              <div className="gm-card">
+              <div className="gm-card gm-pagelist">
                 {choice.pages.map((p, i) => (
                   <label key={p.id} className="gm-radio">
                     <input type="checkbox" name="page" value={p.id} defaultChecked={i === 0} />

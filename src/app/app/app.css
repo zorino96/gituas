@@ -461,3 +461,6 @@ button.gm-tab { background: none; border: 0; font-family: inherit; cursor: point
 .gm-pay-price { font-size: 48px; line-height: 1.1; font-weight: 800; margin: 14px 0 6px; text-align: start; }
 .gm-pay-go { margin-top: 16px; min-height: 48px; font-size: 16px; }
 .gm-pay-note { text-align: center; margin-top: 8px; }
+/* Facebook Page chooser: a long list scrolls inside its own box, so every Page and the Connect button stay reachable (iPad, phones). */
+.gm-pagelist { max-height: min(52dvh, 520px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-block: 6px; }
+.gm { -webkit-overflow-scrolling: touch; }
