@@ -66,11 +66,11 @@ describe("autoModelFor: the model each tier gets, by plan", () => {
   });
   it("hard work gets Claude Opus 5.5 only where the plan opens it (the catalog's own gate)", () => {
     expect(autoModelFor(hard, MAX)).toBe(AUTO_STRONG);
-    expect(autoModelFor({ kind: "video" }, MAX)).toBe(AUTO_STRONG);
+    expect(autoModelFor({ kind: "video" }, MAX)).toBe("deepseek/deepseek-v4.1-flash");
   });
   it("hard work on a plan that does not open Opus falls to the cheap side: the standard Haiku (null), never a flash model for it", () => {
     for (const a of [CREDIT, TRIAL, BASIC, PRO]) expect(autoModelFor(hard, a)).toBeNull();
-    expect(autoModelFor({ kind: "video" }, PRO)).toBeNull();
+    expect(autoModelFor({ kind: "video" }, PRO)).toBe("deepseek/deepseek-v4.1-flash");
   });
   it("a Sorani turn stays on the standard Haiku on the cheap tier", () => {
     expect(autoModelFor({ text: "ئەمڕۆ چەند ئۆردەر هەیە؟" }, PRO)).toBeNull();
@@ -126,9 +126,9 @@ describe("Auto in the choice: explicit choices win, the plan gate holds", () => 
     expect(chooseChatModel({ thread: AUTO_MODEL }, MAX, { kind: "chat", text: "write me a strategy for ramadan" })).toBe(AUTO_STRONG);
     expect(chooseChatModel({ thread: AUTO_MODEL }, MAX, chat)).toBe(DEEPSEEK);
   });
-  it("an AI video writer asks for the strong tier", () => {
-    expect(chooseChatModel({ thread: AUTO_MODEL }, MAX, { kind: "video" })).toBe(AUTO_STRONG);
-    expect(chooseChatModel({ thread: AUTO_MODEL }, PRO, { kind: "video" })).toBeNull();
+  it("an AI video writer gets DeepSeek V4.1 Flash on every plan that allows it", () => {
+    expect(chooseChatModel({ thread: AUTO_MODEL }, MAX, { kind: "video" })).toBe("deepseek/deepseek-v4.1-flash");
+    expect(chooseChatModel({ thread: AUTO_MODEL }, PRO, { kind: "video" })).toBe("deepseek/deepseek-v4.1-flash");
   });
   it("Auto on a workspace with no plan and no credit is the default chain, not a failure", () => {
     expect(chooseChatModel({ thread: AUTO_MODEL }, NONE, chat)).toBeNull();

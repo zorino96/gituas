@@ -38,6 +38,8 @@ export interface AutoTask {
 export const AUTO_STRONG = "anthropic/claude-opus-5.5";
 /** The cheap models in the order they are tried: the first that is allowed and reads everything the work needs. */
 export const AUTO_CHEAP = ["deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4-flash", "qwen/qwen3.7-flash", "google/gemini-2.5-flash-lite"] as const;
+/** The model that writes AI videos under Auto. */
+export const AUTO_VIDEO = "deepseek/deepseek-v4.1-flash";
 /** A turn with this many tool steps behind it is multi-step work. */
 export const AUTO_MULTI_STEP = 3;
 /** A message this long is a brief (a plan, a long text to write). */
@@ -114,6 +116,13 @@ function cheapModel(task: AutoTask, access: ModelAccess, quality: boolean): stri
  * carries; otherwise it falls to the cheap side. Pure.
  */
 export function autoModelFor(task: AutoTask, access: ModelAccess): string | null {
+  // AI videos: DeepSeek V4.1 Flash writes them as well as Opus at a fraction of the cost (owner, 2026-12-11), in every language;
+  // a reply that fails (or a Sorani script that fails its checks) still falls through to the usual video order.
+  if (task.kind === "video" || task.tool === "make_video") {
+    const needs = (task.needs ?? []).filter((m) => m !== "text");
+    const video = reads(AUTO_VIDEO, needs) ? resolveCatalogModel(AUTO_VIDEO, access) : null;
+    if (video) return video;
+  }
   const { tier } = autoTierOf(task);
   if (tier === "strong") {
     const needs = (task.needs ?? []).filter((m) => m !== "text");
