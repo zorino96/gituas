@@ -1576,6 +1576,7 @@ export const en: Dict = {
       showPassword: "Show password",
       hidePassword: "Hide password",
       orEmail: "Or use your email",
+      inAppGoogle: "Google sign-in does not work inside the Facebook, Instagram or TikTok app. Open this page in Chrome or Safari (menu ⋯ › Open in browser), or sign up with your email below.",
       signIn: "Sign in",
       emailCode: "Verification code",
       noEmail: "Didn't get the email? Check your spam folder, or",

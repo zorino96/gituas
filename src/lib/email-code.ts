@@ -8,7 +8,8 @@ export const MAX_ATTEMPTS = 5;
 export const RESEND_COOLDOWN_MS = 60 * 1000;
 /** Codes one address, or one connection, may be sent in an hour. */
 export const MAX_SENDS_PER_HOUR = 5;
-export const MAX_SENDS_PER_IP_PER_HOUR = 10;
+// High on purpose: Iraqi mobile carriers put hundreds of people behind one address (CGNAT).
+export const MAX_SENDS_PER_IP_PER_HOUR = 150;
 
 /** Six random digits, leading zeros kept. */
 export function newCode(): string {

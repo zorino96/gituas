@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { Eye, EyeOff } from "lucide-react";
 
 import { useT } from "@/lib/i18n/client";
+import { useInAppBrowser } from "@/app/login/in-app";
 import { resendSignupCodeAction, signupAction, verifySignupAction } from "./actions";
 
 const RESEND_WAIT_S = 60;
@@ -18,6 +19,7 @@ export function SignupForm({
   googleEnabled: boolean;
 }) {
   const t = useT();
+  const inApp = useInAppBrowser();
   const brand = t.brand;
   const subtitle = t.auth.signup.subtitleShop;
   const [name, setName] = useState("");
@@ -153,7 +155,8 @@ export function SignupForm({
       <p className="gm-sub" style={{ marginTop: 4 }}>{subtitle}</p>
 
       <div className="gm-card" style={{ marginTop: 18 }}>
-        {googleEnabled && (
+        {googleEnabled && inApp && <p className="gm-sub" role="note" style={{ marginTop: 0, marginBottom: 12 }}>{t.auth.common.inAppGoogle}</p>}
+        {googleEnabled && !inApp && (
           <>
             <button type="button" className="gm-btn block gm-google" onClick={() => signIn("google", { callbackUrl: next })}>
               <span className="gm-g" aria-hidden="true">G</span> {t.auth.signup.google}
