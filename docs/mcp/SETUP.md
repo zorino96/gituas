@@ -47,6 +47,51 @@ Current OpenCode versions put servers under `mcp.servers` (older versions put th
 
 Remote servers use OAuth by default, so do not set `"oauth": false` and do not add a client ID. Then run `opencode mcp auth gituas` (or `/mcps` inside OpenCode), sign in to Gituas in the browser that opens, choose the workspace and permissions, and press Allow. OpenCode registers itself and listens on a local `http://127.0.0.1:<port>/mcp/oauth/callback` address, which Gituas accepts. To sign in again or switch workspace, run `opencode mcp logout gituas` first. Over SSH or in a container, copy the address of the failed browser page into the prompt OpenCode shows.
 
+## Codex (CLI, IDE extension and the ChatGPT desktop app's Codex)
+
+The CLI, the IDE extension and the desktop app share one `config.toml`, so adding Gituas once is enough. Add this to `~/.codex/config.toml` (on Windows `C:\Users\<you>\.codex\config.toml`):
+
+```toml
+[mcp_servers.gituas]
+url = "https://gituas.com/mcp"
+```
+
+OAuth is Codex's default sign-in for a remote server, so add nothing else: no client ID, no secret, no `--oauth-client-id`. Then run:
+
+```
+codex mcp login gituas
+```
+
+Sign in to Gituas in the browser that opens, choose the workspace and permissions, and press Allow. On a machine without a browser run `codex mcp login gituas --no-browser`, open the printed address on another device, sign in, and paste the full redirect address back into the terminal. Check with `codex mcp list` (or `/mcp` inside Codex) and ask: "List my Gituas accounts."
+
+Shortcut from the terminal: `codex mcp add gituas --url https://gituas.com/mcp`. The official Codex page only shows `--url` together with `--oauth-client-id`, so this form without a client ID is not verified; if it complains, use the `config.toml` block above.
+
+In the IDE extension: gear menu, MCP servers, Add server, choose Streamable HTTP, enter `https://gituas.com/mcp`, save, Restart extension, then press Authenticate when it asks you to sign in. In the ChatGPT desktop app: Settings, MCP servers, add the server, save, restart; type `/mcp` in the message box to see connected servers.
+
+Codex listens on a local `http://127.0.0.1:<port>/callback` address, which Gituas accepts at registration. If sign-in fails there, set `mcp_oauth_callback_port = 5555` in `config.toml` and try again.
+
+## Google Antigravity (IDE, App and the `agy` CLI)
+
+In the IDE: open the three dots (...) at the top of the agent side panel, choose MCP Servers, then Manage MCP Servers, then View raw config. This opens `mcp_config.json` (global: `~/.gemini/config/mcp_config.json`; per workspace: `.agents/mcp_config.json`). Add Gituas inside `mcpServers` and save:
+
+```json
+{
+  "mcpServers": {
+    "gituas": {
+      "serverUrl": "https://gituas.com/mcp"
+    }
+  }
+}
+```
+
+The key for a remote address is `serverUrl` (`url` also works). Antigravity only talks to Streamable HTTP servers, which Gituas is. Do not add an `oauth` object or headers: Antigravity signs in with OAuth 2.0 (PKCE) and registers itself.
+
+Sign in: in the Antigravity App open Customizations, Installed, MCP Servers, and press Authenticate next to gituas. Sign in to Gituas in the browser, choose the workspace and permissions, press Allow, copy the authorization code the page shows, paste it into the "Enter authorization code" box and press Submit. The server then reconnects by itself. In the CLI type `/mcp`, pick gituas (marked Auth Needed), press Enter, choose Authenticate, and paste the code into the terminal. The Antigravity IDE documentation does not describe an Authenticate button, so in the IDE the sign-in may start the first time a tool is used; if it does not, use the App or the CLI. Then ask: "List my Gituas accounts."
+
+CLI shortcut: `agy mcp add --type http gituas https://gituas.com/mcp` (adapted from the official example for remote servers without the header; not verified for Gituas).
+
+Antigravity's redirect is `https://antigravity.google/oauth-callback`; Gituas accepts any https redirect at registration, but this was not tested live.
+
 ## API key fallback
 
 For an app that cannot do OAuth, create a personal API key in Gituas, Settings, Connected AI apps, API keys (up to 5 per workspace; shown once). Send it as a header on every request:
