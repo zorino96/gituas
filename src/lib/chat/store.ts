@@ -11,7 +11,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { LIMITS } from "./budget";
 import { say } from "./text";
 import { parseVerify } from "./verify/report";
-import { isAutonomy, type Autonomy, type Card, type ChatAttachment, type ChatKind, type MessageDto, type Risk, type RunDto, type RunStatus, type ThreadStatus, type ThreadSummary, type ViewBlock } from "./types";
+import { isAutonomy, type Autonomy, type Card, type CardChoice, type ChatAttachment, type ChatKind, type MessageDto, type Risk, type RunDto, type RunStatus, type ThreadStatus, type ThreadSummary, type ViewBlock } from "./types";
 
 export type { ChatMessage, ChatRun, ChatThread };
 
@@ -294,11 +294,15 @@ export async function getOwnRun(id: string, who: { tenantId: string; userId: str
   return db.chatRun.findFirst({ where: { id, tenantId: who.tenantId, userId: who.userId } });
 }
 
-/** PROPOSED -> RUNNING in one atomic update: only one caller can win, whatever the screen does. */
-export async function claimRun(id: string, by: "CONFIRMED" | "AUTO", now = Date.now()): Promise<boolean> {
+/**
+ * PROPOSED -> RUNNING in one atomic update: only one caller can win, whatever the screen does.
+ * The one claim of a card. `args`: arguments to run it with in place of the stored ones (a card that asked for a model gets the model the person
+ * tapped), written in the same update, so the model that runs is the one of the winning tap and the hash still matches.
+ */
+export async function claimRun(id: string, by: "CONFIRMED" | "AUTO", now = Date.now(), args?: Record<string, unknown>): Promise<boolean> {
   const r = await db.chatRun.updateMany({
     where: { id, status: "PROPOSED", expiresAt: { gt: new Date(now) } },
-    data: { status: "RUNNING", decidedBy: by, decidedAt: new Date(now) },
+    data: { status: "RUNNING", decidedBy: by, decidedAt: new Date(now), ...(args ? { args: args as Prisma.InputJsonValue, argsHash: argsHashOf(args) } : {}) },
   });
   return r.count === 1;
 }
@@ -349,6 +353,7 @@ export function runToDto(r: ChatRun, now = Date.now()): RunDto {
   const card = asObject(r.card);
   const result = asObject(r.result);
   const media = asObject(result.media);
+  const choice = choiceOfCard(card);
   const hasMedia = typeof media.url === "string" && typeof media.pathname === "string";
   return {
     id: r.id,
@@ -366,7 +371,21 @@ export function runToDto(r: ChatRun, now = Date.now()): RunDto {
     jobId: typeof result.jobId === "string" ? result.jobId : undefined,
     long: card.long === true,
     verify: parseVerify(result.verify),
+    ...(choice ? { choice } : {}),
   };
+}
+
+/** The question a stored card asks (which model to make it with), or undefined: only a well-formed one with at least two options counts. */
+export function choiceOfCard(card: unknown): CardChoice | undefined {
+  const c = card && typeof card === "object" && !Array.isArray(card) ? (card as { choice?: unknown }).choice : undefined;
+  if (!c || typeof c !== "object") return undefined;
+  const r = c as { kind?: unknown; question?: unknown; options?: unknown; always?: unknown };
+  if ((r.kind !== "picture" && r.kind !== "video") || typeof r.question !== "string" || typeof r.always !== "string" || !Array.isArray(r.options)) return undefined;
+  const options = r.options
+    .map((o) => o as { id?: unknown; label?: unknown; price?: unknown; recommended?: unknown; badge?: unknown })
+    .filter((o) => typeof o?.id === "string" && o.id && typeof o.label === "string" && typeof o.price === "string")
+    .map((o) => ({ id: String(o.id), label: String(o.label), price: String(o.price), recommended: o.recommended === true, ...(typeof o.badge === "string" ? { badge: o.badge } : {}) }));
+  return options.length >= 2 ? { kind: r.kind, question: r.question, always: r.always, options } : undefined;
 }
 
 /** A message as the screen shows it; tool messages are not shown (their views live on the assistant message). */

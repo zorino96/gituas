@@ -268,7 +268,8 @@ export function minutesLeft(expiresAt: string, now: number): number | null {
 /** The cards of one answer that "Confirm all" would confirm: waiting, not expired, not one made after customers' words (those are checked one by one), not being decided. */
 export function waitingToConfirm(runs: RunDto[], now: number | null, deciding: Record<string, unknown> = {}): RunDto[] {
   if (now === null) return [];
-  return runs.filter((r) => shownStatus(r, now) === "PROPOSED" && !r.tainted && !deciding[r.id]);
+  // A card that asks which model to use is never confirmed in bulk: it waits for the person's tap on one option.
+  return runs.filter((r) => shownStatus(r, now) === "PROPOSED" && !r.tainted && !r.choice && !deciding[r.id]);
 }
 
 export function shownStatus(run: Pick<RunDto, "status" | "expiresAt">, now: number): RunDto["status"] {

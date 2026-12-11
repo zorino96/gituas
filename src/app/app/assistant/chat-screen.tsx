@@ -434,7 +434,7 @@ export function ChatScreen({
   );
 
   const decide = useCallback(
-    async (run: RunDto, action: "confirm" | "cancel") => {
+    async (run: RunDto, action: "confirm" | "cancel", pick?: { model: string; always: boolean }) => {
       if (decidingRef.current[run.id]) return;
       if (blockedRef.current) {
         setDecideErrors((e) => ({ ...e, [run.id]: t.errors.workspace }));
@@ -444,7 +444,7 @@ export function ChatScreen({
       setDecideErrors(({ [run.id]: _gone, ...rest }) => rest);
       try {
         // The switch as it is now: it decides whether a picture or a video gets its idea reviewed (and rewritten) first.
-        const r = await transport.decide(run.id, { action, workspaceId, review });
+        const r = await transport.decide(run.id, { action, workspaceId, review, ...(pick ? { model: pick.model, ...(pick.always ? { always: true } : {}) } : {}) });
         if (r.ok) {
           dispatch({ type: "event", event: { t: "run", run: r.run } });
           if (r.message) dispatch({ type: "event", event: { t: "message", message: r.message } });

@@ -27,6 +27,7 @@ import { scopedAccount } from "@/lib/oauth/account-scope";
 import { parsePrice } from "@/lib/shop/forms";
 import { instagramPhrase, pagePhrase } from "./reads-accounts";
 import { chatLangOf } from "../language";
+import { withMediaModel } from "../media-choice";
 import { TIKTOK_TOOL_NOTE } from "../tiktok-words";
 import { attachmentsOf, clip, latestAttachmentIds, pinOf, platformName, refuse, runShop, shopFor } from "./writes-common";
 import { CARD, LABEL, NEW } from "./writes-words";
@@ -293,7 +294,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     description:
       "Make an AI picture for a post or an ad. idea: what the picture should show, in the owner's words. shape: \"square\" (default) or \"portrait\" (4:5). " +
       "references: ids of attached pictures to follow, for example [\"a1\"] (only ids from the attachment list). product: the exact name, or the id from list_products, of the product it shows, if any. " +
-      "It uses one of the shop's AI pictures and takes up to a minute; the finished picture is added to the chat's attachments so it can be posted next.",
+      "It uses one of the shop's AI pictures and takes up to a minute; the finished picture is added to the chat's attachments so it can be posted next. " +
+      "model: pass it ONLY when the owner named a picture model in their request (for example \"nano banana\"): the name the owner used or its OpenRouter id, else leave it out. When no model is chosen yet the card itself asks the owner which model to make it with (with the prices), so never ask that question yourself in words.",
     schema: SCHEMAS.make_picture,
     kinds: ["shop"],
     permission: "publish",
@@ -305,7 +307,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       if (!imageEnabled()) refuse("Making AI pictures is switched off on this server right now.");
       needFiles(ctx, args.references, "a reference", "image");
       const shop = await shopFor(ctx, args.product);
-      return cardOf(ctx, "make_picture", args, shop);
+      // Which model makes it: the one the owner named or chose before, else the card asks (cheapest first, with prices). See ../media-choice.ts.
+      return withMediaModel(ctx, "picture", args, cardOf(ctx, "make_picture", args, shop), await chatLangOf(ctx));
     },
     execute: (ctx, args) => runShop(ctx, "make_picture", args),
   }),
@@ -318,6 +321,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "kind: \"ad\" promotes the brand or a product (product: the exact name, or the id from list_products, of the product it features, if any); \"story\" is a story or content video (for example a mystery or a history story for a story channel): it needs no product, price, delivery line or phone number. " +
       `${STORY_VIDEO_ARGS} ` +
       "Leave kind out and a video of a product you name (product) is an ad; with no product it follows what the page is for (a page that grows or earns from its content gets a story, the others an ad). There is still no multi-minute documentary, and a video made now is not uploaded to YouTube from here (the owner downloads it and adds it in Publish or YouTube Studio; only the daily video can post to YouTube). Act first: a generic idea (a genre, a wish, a style) is enough for a story, so propose the video at once and never ask the owner to name a case, a country or an era. " +
+      "model: pass it ONLY when the owner named the model that writes the video in their request (for example \"with Opus\", \"with DeepSeek\"): the name the owner used or a catalog id such as anthropic/claude-opus-5.5 or deepseek/deepseek-v4.1-flash, or \"standard\" for the standard Claude Haiku; else leave it out. When no model is chosen yet the card itself asks the owner which model to make it with (with the prices), so never ask that question yourself in words. " +
       "It is made in the background and takes a few minutes; this tool does not post it. The card shows the language and shape it will really use, and what the owner attached that is not used; the result lists the shape, the language and the photographs as they really are: report exactly that. " + `${STORY_VIDEO_RULES} ${VIDEO_HONESTY_RULE}`,
     schema: SCHEMAS.make_video,
     kinds: ["shop"],
@@ -358,7 +362,9 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
         wideAuto,
       });
       // What Confirm runs is what the card shows: the shape Gituas set is stored with the run.
-      return wideAuto ? { ...card, pin: { ...card.pin, format: "wide" } } : card;
+      const shaped = wideAuto ? { ...card, pin: { ...card.pin, format: "wide" } } : card;
+      // Which model writes the video: the one the owner named or chose before, else the card asks (cheapest first, with prices). See ../media-choice.ts.
+      return withMediaModel(ctx, "video", args, shaped, lang);
     },
     execute: (ctx, args) => runShop(ctx, "make_video", args),
   }),

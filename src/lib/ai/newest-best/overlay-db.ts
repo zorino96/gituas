@@ -1,9 +1,9 @@
 // Fills the in-memory overlay (../overlay-state.ts) from the database, and keeps it fresh on this server instance.
 // A failed read keeps what is in memory (or the static catalog on a fresh start); it never throws.
 
-import { getOverlay, OVERLAY_TTL_MS, registerOverlayLoader, setOverlay } from "../overlay-state";
+import { getOverlay, OVERLAY_TTL_MS, registerOverlayLoader, setOverlay, setPictureMakers } from "../overlay-state";
 
-import { loadOverlayRow } from "./store";
+import { loadLastPictureMakers, loadOverlayRow } from "./store";
 
 export async function refreshOverlayFromDb(): Promise<void> {
   try {
@@ -11,6 +11,12 @@ export async function refreshOverlayFromDb(): Promise<void> {
   } catch {
     // Keep the last good copy and try again after the next TTL, so a missing table or a database blip is not retried on every call.
     setOverlay(getOverlay());
+  }
+  // The picture makers of the last scan report (the chat offers them when a picture is asked for); a failed read keeps the last list.
+  try {
+    setPictureMakers(await loadLastPictureMakers());
+  } catch {
+    /* kept as it was */
   }
 }
 

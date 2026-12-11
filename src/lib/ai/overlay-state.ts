@@ -30,6 +30,13 @@ export interface Overlay {
 /** The static picture model (image.ts re-exports it); the overlay may move the role to a newer version of the same family. */
 export const DEFAULT_PICTURE_MODEL = "google/gemini-nano-banana-2.1";
 
+/** A picture maker the last 14-day scan found (an image-output model on OpenRouter) and what one picture costs, in USD (estimated). */
+export interface PictureMaker {
+  id: string;
+  name: string;
+  usd: number;
+}
+
 export const emptyOverlay = (): Overlay => ({ v: 1, models: [], prices: {}, roles: {} });
 
 const MODALITIES: readonly Modality[] = ["text", "image", "file", "video"];
@@ -110,7 +117,26 @@ let current: Overlay = emptyOverlay();
 let loadedAt = 0;
 let loader: (() => Promise<void>) | null = null;
 let kicked = 0;
+let pictureMakers: PictureMaker[] = [];
 let mergedFor: { base: readonly CatalogModel[]; overlay: Overlay; merged: readonly CatalogModel[] } | null = null;
+
+/** The picture makers of the last scan report, from stored JSON: anything odd is dropped (never thrown). */
+export function sanitizePictureMakers(raw: unknown): PictureMaker[] {
+  if (!Array.isArray(raw)) return [];
+  const out: PictureMaker[] = [];
+  for (const x of raw) {
+    const r = x as { id?: unknown; name?: unknown; usd?: unknown } | null;
+    if (!r || !isId(r.id) || !pos(r.usd) || out.some((o) => o.id === r.id)) continue;
+    out.push({ id: r.id, name: typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, 60) : r.id, usd: r.usd });
+  }
+  return out.slice(0, 12);
+}
+
+/** Replaces the picture makers kept in memory (the loader, a test). */
+export function setPictureMakers(list: PictureMaker[] | null): void {
+  pictureMakers = list ?? [];
+}
+export const getPictureMakers = (): readonly PictureMaker[] => pictureMakers;
 
 export const getOverlay = (): Overlay => current;
 export const overlayRoles = (): OverlayRoles => current.roles;
@@ -126,6 +152,7 @@ export function setOverlay(o: Overlay | null, now = Date.now()): void {
 export function resetOverlay(): void {
   current = emptyOverlay();
   loadedAt = 0;
+  pictureMakers = [];
   loader = null;
   kicked = 0;
   mergedFor = null;

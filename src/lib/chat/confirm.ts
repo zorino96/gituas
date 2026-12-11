@@ -10,6 +10,7 @@ import {
   argsHashOf,
   attachmentsOf,
   cancelRun,
+  choiceOfCard,
   claimRun,
   effectiveStatus,
   expireRun,
@@ -21,6 +22,7 @@ import {
   runsOfThread,
   type ChatRun,
 } from "./store";
+import { saveAlwaysMedia } from "./media-choice";
 import { errorText, say } from "./text";
 import { withTimeout } from "./util";
 import { verifyChange } from "./verify";
@@ -193,6 +195,9 @@ export async function decideRun(i: {
   tools: Map<string, ChatTool>;
   review: boolean;
   deadline: number;
+  /** A card that asks which model to use (Card.choice): the option the person tapped, and whether to keep it as their "always". */
+  model?: string;
+  always?: boolean;
 }): Promise<RunDecisionResponse> {
   const { actor } = i;
   const run = await getOwnRun(i.runId, { tenantId: actor.tenantId, userId: actor.userId });
@@ -214,11 +219,18 @@ export async function decideRun(i: {
   if (!tool || !isWriteTool(tool) || !tool.kinds.includes(actor.kind) || !can(actor.role, tool.permission)) {
     return { ok: false, code: "forbidden", message: errorText("forbidden", actor.lang), run: runToDto(run) };
   }
+  // A card that asks which model to make it with runs only from a tap on one of its own options: the model goes into the run's arguments in the
+  // same update that claims the card (so two taps can never run two models), and Confirm with no valid option is refused (nothing is claimed).
+  const choice = choiceOfCard(run.card);
+  const picked = choice ? choice.options.find((o) => o.id === i.model) : undefined;
+  if (choice && !picked) return { ok: false, code: "badrequest", message: errorText("badrequest", actor.lang), run: runToDto(run) };
+  const withModel = picked ? { ...(run.args && typeof run.args === "object" && !Array.isArray(run.args) ? (run.args as Record<string, unknown>) : {}), model: picked.id } : undefined;
   // Only one caller can win this: a second tab, a double press or a replay finds the card already taken.
-  if (!(await claimRun(run.id, "CONFIRMED"))) {
+  if (!(await claimRun(run.id, "CONFIRMED", Date.now(), withModel))) {
     const again = await getOwnRun(run.id, { tenantId: actor.tenantId, userId: actor.userId });
     return { ok: false, code: "badrequest", message: errorText("badrequest", actor.lang), run: again ? runToDto(again) : undefined };
   }
+  if (choice && picked && i.always === true) await saveAlwaysMedia({ tenantId: actor.tenantId, userId: actor.userId }, choice.kind, picked.id);
   const claimed = (await getOwnRun(run.id, { tenantId: actor.tenantId, userId: actor.userId })) ?? run;
   const [messages, runs] = await Promise.all([loadMessages(run.threadId), runsOfThread(run.threadId)]);
   const executed = await executeClaimedRun({
@@ -242,6 +254,8 @@ export interface PendingRunItem {
   risk: string;
   createdAt: string;
   expiresAt: string;
+  /** The card asks which model to use: it is answered in its chat (a tap on one option), never approved from the list. */
+  needsModel?: boolean;
 }
 
 /** The person's cards that still wait for Confirm, newest first. Cards past their time are left out (they read EXPIRED in the chat). */
@@ -262,6 +276,7 @@ export function pendingRunItems(
         risk: r.risk,
         createdAt: r.createdAt.toISOString(),
         expiresAt: r.expiresAt.toISOString(),
+        ...(choiceOfCard(card) ? { needsModel: true } : {}),
       };
     });
 }

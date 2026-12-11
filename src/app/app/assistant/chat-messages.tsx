@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ExternalLink, LoaderCircle, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 
-import type { ChatAttachment, MessageDto, RunDto, VerifyReport, ViewBlock } from "@/lib/chat/types";
+import type { CardChoice, ChatAttachment, MessageDto, RunDto, VerifyReport, ViewBlock } from "@/lib/chat/types";
 import { useLang, useT } from "@/lib/i18n/client";
 import { LANGS } from "@/lib/i18n/lang";
 import { useRouter } from "next/navigation";
@@ -338,6 +338,37 @@ function Verified({ verify, onFix }: { verify: VerifyReport; onFix?: () => void 
   );
 }
 
+/** What a tap on a card's own option sends along with Confirm: the model, and whether to keep it as the person's "always". */
+export type RunPick = { model: string; always: boolean };
+
+/**
+ * A card that asks "which model should I make it with?": one button per option (cheapest first, marked recommended, each with its price) and an
+ * "always" switch. A tap confirms the card with that model; there is no plain Confirm, because nothing is made without a model.
+ */
+function ChoiceOptions({ choice, disabled, onPick }: { choice: CardChoice; disabled: boolean; onPick: (pick: RunPick) => void }) {
+  const [always, setAlways] = useState(false);
+  return (
+    <div className="ch-choice" role="group" aria-label={choice.question}>
+      <p className="ch-choice-q" dir="auto">
+        {choice.question}
+      </p>
+      <div className="ch-choice-opts">
+        {choice.options.map((o) => (
+          <button key={o.id} type="button" className={`gm-btn small ch-choice-opt ${o.recommended ? "rec" : "quiet"}`} disabled={disabled} onClick={() => onPick({ model: o.id, always })}>
+            <b dir="auto">{o.label}</b>
+            <small dir="auto">{o.price}</small>
+            {o.recommended && o.badge && <span className="ch-pill">{o.badge}</span>}
+          </button>
+        ))}
+      </div>
+      <label className="ch-choice-always">
+        <input type="checkbox" checked={always} disabled={disabled} onChange={(e) => setAlways(e.target.checked)} />
+        <span dir="auto">{choice.always}</span>
+      </label>
+    </div>
+  );
+}
+
 export function RunCard({
   run,
   now,
@@ -352,7 +383,7 @@ export function RunCard({
   /** The person pressed a button of this card and the answer has not come back. */
   deciding?: "confirm" | "cancel";
   error?: string;
-  onDecide: (run: RunDto, action: "confirm" | "cancel") => void;
+  onDecide: (run: RunDto, action: "confirm" | "cancel", pick?: RunPick) => void;
   /** Asks the chat to fix what the read-back found (given only for the newest answer). */
   onFix?: (run: RunDto) => void;
 }) {
@@ -397,9 +428,13 @@ export function RunCard({
 
       {status === "PROPOSED" && (
         <div className="ch-run-actions ch-run-decide">
-          <button type="button" className="gm-btn small" disabled={!!deciding} onClick={() => onDecide(run, "confirm")}>
-            {t.confirm}
-          </button>
+          {run.choice ? (
+            <ChoiceOptions choice={run.choice} disabled={!!deciding} onPick={(pick) => onDecide(run, "confirm", pick)} />
+          ) : (
+            <button type="button" className="gm-btn small" disabled={!!deciding} onClick={() => onDecide(run, "confirm")}>
+              {t.confirm}
+            </button>
+          )}
           <button type="button" className="gm-btn quiet small" disabled={!!deciding} onClick={() => onDecide(run, "cancel")}>
             {deciding === "cancel" ? t.working : t.cancel}
           </button>
@@ -463,7 +498,7 @@ export function MessageView({
   now: number | null;
   deciding: Record<string, "confirm" | "cancel">;
   decideErrors: Record<string, string>;
-  onDecide: (run: RunDto, action: "confirm" | "cancel") => void;
+  onDecide: (run: RunDto, action: "confirm" | "cancel", pick?: RunPick) => void;
   /** Confirms several waiting cards of this answer with one press (each still runs as its own card). */
   onDecideAll?: (runs: RunDto[]) => void;
   onFix?: (run: RunDto) => void;

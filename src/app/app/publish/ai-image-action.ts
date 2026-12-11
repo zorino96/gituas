@@ -83,6 +83,8 @@ export async function generateAiImageAction(input: {
   shape: "square" | "portrait";
   /** Let Gituas review and improve the idea first (default: yes). Off: the words go to the image model as typed. */
   review?: boolean;
+  /** The picture maker the person chose in the chat (only an offered one is used: image.ts). */
+  model?: string;
 }): Promise<AiImageResult> {
   const started = Date.now();
   const lang = await getLang();
@@ -152,7 +154,7 @@ export async function generateAiImageAction(input: {
     const left = DEADLINE_MS - (Date.now() - started);
     if (left < 15_000) throw new ImageError("timeout");
     sent = true;
-    const png = await createImage({ prompt, shape, refs: loaded, tenantId: ws.id }, Math.min(45_000, left));
+    const png = await createImage({ prompt, shape, refs: loaded, tenantId: ws.id, ...(input.model ? { model: input.model } : {}) }, Math.min(45_000, left));
     // Instagram's feed takes 4:5 at the tallest: the tall picture is made 2:3 and cropped from the middle.
     const shaped = input.shape === "portrait" ? sharp(png).resize(1024, 1280, { fit: "cover", position: "centre" }) : sharp(png);
     const jpeg = await shaped.jpeg({ quality: 90 }).toBuffer();

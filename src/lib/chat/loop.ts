@@ -12,6 +12,7 @@ import { LIMITS } from "./budget";
 import { currentAccounts, executeClaimedRun, toolCtx, type Actor } from "./confirm";
 import { cleanAnswer, cleanOutbound, decide, ownerCorpus, titleFrom } from "./guard";
 import { buildHistory } from "./history";
+import { waitingQuestion } from "./media-choice";
 import { indexTools, riskOf, toolSpecs } from "./registry";
 import {
   appendMessage,
@@ -218,6 +219,14 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       if (!pinned.success) return err("this change could not be prepared");
       stored = pinned.data as Record<string, unknown>;
     }
+    // The question "which model?" of this very job is still waiting for its tap: it is not asked a second time (nor a second card made).
+    if (card.choice) {
+      const waiting = await waitingQuestion({ tenantId: actor.tenantId, threadId: thread.id }, tool.name, stored);
+      if (waiting) {
+        didWork = true;
+        return { content: JSON.stringify({ status: "awaiting_confirmation", run: waiting, note: "The question which model to make it with is already shown to the person and waits for their tap. Do not ask it again and do not call this tool again for this job." }), note: "", blocks: [], runId: waiting };
+      }
+    }
     let run = await createRun({
       threadId: thread.id,
       tenantId: actor.tenantId,
@@ -239,7 +248,8 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       return { content: JSON.stringify({ status: run.status.toLowerCase(), run: run.id }), note: `${tool.name} → ${run.status.toLowerCase()}`, blocks: [], runId: run.id };
     }
     const roomToRun = deadline - deps.now() >= LIMITS.autoRunMinMs;
-    if (roomToRun && decide({ risk, autonomy: input.autonomy, tainted, long: tool.long }) === "run" && (await claimRun(run.id, "AUTO", deps.now()))) {
+    // A card that asks which model to use never runs by itself, whatever the autonomy: only the person's tap on an option makes the picture or the video.
+    if (roomToRun && !card.choice && decide({ risk, autonomy: input.autonomy, tainted, long: tool.long }) === "run" && (await claimRun(run.id, "AUTO", deps.now()))) {
       const done = await executeClaimedRun({ run, tool, actor, attachments: everyAttachment, review: input.review, deadline, how: "AUTO" });
       run = done.run;
       emit({ t: "run", run: runToDto(run, deps.now()) });
@@ -264,7 +274,9 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       content: JSON.stringify({
         status: "awaiting_confirmation",
         run: run.id,
-        note: "The person sees a card with these values and must press Confirm. Do not say it is done.",
+        note: card.choice
+          ? "The person sees a card that asks which model to make it with, with the price of each (the cheapest is marked recommended); they tap one and it is made then. Do not ask the question again in words, do not call this tool again for the same job, and do not say it is made."
+          : "The person sees a card with these values and must press Confirm. Do not say it is done.",
         ...(textEdited ? { edited: "Links, numbers or handles that the owner did not write were removed from the text. Tell the owner, and ask for the exact wording if it was needed." } : {}),
       }),
       note: "",

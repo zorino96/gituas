@@ -6,6 +6,7 @@ import { linkChatJob } from "../jobs";
 import { loadConnections } from "@/app/app/data";
 import type { ToolName } from "@/lib/assistant/tools";
 import { ToolRefusal, type Card, type ChatAttachment, type ToolCtx, type WriteResult } from "@/lib/chat/types";
+import { videoModelArg } from "../media-choice";
 import { videoModelFor } from "../model-choice";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
@@ -88,6 +89,12 @@ export function inShop(lang: Lang, text: string, shop: { shopName: string; shopC
 /** The tools whose change belongs to the whole workspace, not to one of its shops: their result names no shop. */
 const WORKSPACE_WIDE: readonly ToolName[] = ["set_whatsapp_number"];
 
+/** The model that writes the video: the one the owner chose on the card or named (a catalog id; "standard" = the standard chain), else the chat's own choice. */
+async function videoWriterFor(ctx: ToolCtx, args: object): Promise<string | undefined> {
+  const arg = videoModelArg((args as { model?: unknown }).model);
+  return arg.chosen ? arg.model : videoModelFor({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId });
+}
+
 /** Runs one of the shop's existing tools through the runner the classic assistant uses: the same actions, checks and limits. */
 export async function runShop(ctx: ToolCtx, tool: ToolName, args: object): Promise<WriteResult> {
   // A video's words (what it used, why it could not be made) are in the language the owner writes to the chat in, not the screen's.
@@ -103,7 +110,7 @@ export async function runShop(ctx: ToolCtx, tool: ToolName, args: object): Promi
     // A video started here prepares its script and voice inside this same function: the writer is held to this turn's deadline.
     deadline: ctx.deadline,
     // A story's "not used" lines are about the files of the owner's latest message only (read only for the one tool that says them).
-    ...(tool === "make_video" ? { latestAttachmentIds: await latestAttachmentIds(ctx), aiModel: await videoModelFor({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId }) } : {}),
+    ...(tool === "make_video" ? { latestAttachmentIds: await latestAttachmentIds(ctx), aiModel: await videoWriterFor(ctx, args) } : {}),
   });
   if (!r.result.ok) return { ok: false, text: r.result.error };
   const done = r.result;

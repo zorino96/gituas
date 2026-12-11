@@ -189,6 +189,14 @@ a.ch-item:hover { background: var(--raised); }
   .ch-run-decide .gm-btn { flex: 1 1 0; min-height: 48px; font-size: 15px; }
   .ch-run-decide .ch-expiry { flex-basis: 100%; }
 }
+/* A card that asks which model to use: one wide button per option, the price under its name, the recommended one filled. */
+.ch-choice { flex: 1 1 100%; display: grid; gap: 8px; }
+.ch-choice-q { margin: 0; font-size: 14px; font-weight: 600; }
+.ch-choice-opts { display: grid; gap: 8px; }
+.ch-run-actions .gm-btn.ch-choice-opt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 2px 10px; width: 100%; min-height: 48px; text-align: start; }
+.ch-choice-opt small { font-size: 12.5px; opacity: 0.85; }
+.ch-choice-opt .ch-pill { margin-inline-start: auto; }
+.ch-choice-always { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .ch-expiry { font-size: 12px; color: var(--faint); }
 .ch-working { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
 .ch-spin { flex: none; animation: ch-rot 0.9s linear infinite; }

@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 // A picture takes up to a minute: the card's own request gets the platform's full limit.
 export const maxDuration = 60;
 
-const Body = z.object({ action: z.enum(["confirm", "cancel"]), workspaceId: z.string().min(1).max(60), review: z.boolean().optional() });
+const Body = z.object({ action: z.enum(["confirm", "cancel"]), workspaceId: z.string().min(1).max(60), review: z.boolean().optional(), model: z.string().min(1).max(80).optional(), always: z.boolean().optional() });
 
 /** The person presses Confirm or Cancel on a card. What runs is what the server holds for that run, never what the browser sends. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }): Promise<NextResponse<RunDecisionResponse>> {
@@ -35,6 +35,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       tools: indexTools(toolsFor(ALL_TOOLS, actor.kind, actor.role)),
       review: parsed.data.review !== false,
       deadline: Date.now() + 57_000,
+      model: parsed.data.model,
+      always: parsed.data.always,
     }),
   );
   return NextResponse.json(result);

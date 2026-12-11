@@ -77,9 +77,15 @@ export function ApprovalsInbox({ workspaceId, signature, threadHref, onChanged }
                 </p>
               ) : (
                 <div className="ch-apr-btns">
-                  <button type="button" className="gm-btn small" disabled={m === "busy"} onClick={() => void decide(i.runId, "confirm")}>
-                    {s.approve}
-                  </button>
+                  {i.needsModel ? (
+                    <Link href={threadHref(i.threadId)} className="gm-btn small">
+                      {s.open}
+                    </Link>
+                  ) : (
+                    <button type="button" className="gm-btn small" disabled={m === "busy"} onClick={() => void decide(i.runId, "confirm")}>
+                      {s.approve}
+                    </button>
+                  )}
                   <button type="button" className="gm-btn quiet small" disabled={m === "busy"} onClick={() => void decide(i.runId, "cancel")}>
                     {s.decline}
                   </button>

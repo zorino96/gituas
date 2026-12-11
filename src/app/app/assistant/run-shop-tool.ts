@@ -337,7 +337,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
     case "make_picture": {
       if (!imageEnabled()) return { ok: false, error: a.errors.featureOff };
       const refUrls = ((args.references as string[]) ?? []).map((id) => att(id)).filter((x) => x?.kind === "image").map((x) => x!.url);
-      const r = await generateAiImageAction({ idea: String(args.idea), productId, refUrls, shape: args.shape === "portrait" ? "portrait" : "square", review });
+      const r = await generateAiImageAction({ idea: String(args.idea), productId, refUrls, shape: args.shape === "portrait" ? "portrait" : "square", review, ...(typeof args.model === "string" && args.model.trim() ? { model: args.model.trim() } : {}) });
       if (!r.ok) return { ok: false, error: r.error };
       const how = r.reviewed ? t.publish.ai.reviewedNote(r.summary) : t.publish.ai.sentAsWritten;
       return { ok: true, text: `${a.done.picture}\n${how}`, media: { url: r.media.url, pathname: r.media.pathname, kind: "image", name: a.done.pictureName } };

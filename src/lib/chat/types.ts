@@ -72,10 +72,25 @@ export interface CardLine {
   label: string;
   value: string;
 }
+/**
+ * A question a card asks before anything is made: "which model should I make it with?" (a picture or an AI video). The options come
+ * cheapest first, the cheapest marked recommended, each with its price; a tap on one confirms the card with that model (the server holds
+ * the options and checks the tap against them). Every string is already in the person's language.
+ */
+export interface CardChoice {
+  kind: "picture" | "video";
+  question: string;
+  options: { id: string; label: string; price: string; recommended: boolean; /** The word shown next to the recommended one. */ badge?: string }[];
+  /** The label of the "always use my choice" switch that goes with the options. */
+  always: string;
+}
+
 /** The confirmation card of a change: the exact values, in the person's language. */
 export interface Card {
   title: string;
   lines: CardLine[];
+  /** Set when the card first asks which model to use (see CardChoice): it is never run by itself, only by a tap on one of its options. */
+  choice?: CardChoice;
   /**
    * Arguments to put over the model's before the run is stored and hashed: a loose name the card resolved is pinned to the exact id
    * it resolved to (a product), so Confirm acts on what the card showed even if names change meanwhile. Must still fit the schema.
@@ -224,6 +239,8 @@ export interface RunDto {
   long: boolean;
   /** The change was read back from the live data after it was made (only for tools that have a check). */
   verify?: VerifyReport;
+  /** The card asks which model to make it with: the screen shows the options instead of Confirm (only while the card waits). */
+  choice?: CardChoice;
 }
 
 export interface MessageDto {
@@ -309,5 +326,9 @@ export interface RunDecisionRequest {
   workspaceId: string;
   /** The "let Gituas review my idea first" switch as it is now (default true); only pictures and videos use it. */
   review?: boolean;
+  /** A card that asks for a model (RunDto.choice): the option the person tapped. Confirm without it is refused. */
+  model?: string;
+  /** With `model`: use this model from now on, for this person's pictures or videos. */
+  always?: boolean;
 }
 export type RunDecisionResponse = { ok: true; run: RunDto; message?: MessageDto } | { ok: false; code: ChatErrorCode; message: string; run?: RunDto };

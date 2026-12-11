@@ -54,12 +54,17 @@ const videoFormat = z.enum(["vertical", "wide"]);
 const dailyTarget = z.enum(["FB", "IG", "YT"]);
 const youtubePrivacy = z.enum(["public", "unlisted", "private"]);
 
+/** The model of a picture or a video (optional): checked again against the offered list when it runs, so anything else is ignored. */
+const pickModel = z.string().trim().max(80).optional();
+
 export const SCHEMAS = {
   make_picture: z.object({
     idea: z.string().trim().min(3).max(400),
     shape: z.enum(["square", "portrait"]).default("square"),
     references: z.array(attId).max(3).default([]),
     product,
+    /** The picture maker (an OpenRouter model id) the owner named, or the one the chat card pinned after the owner chose; only an offered maker is used. */
+    model: pickModel,
   }),
   // A story's idea may be long (up to 6000 characters when the owner pasted the facts: news reports or a brief, which the story is then told from);
   // an ad's idea is still cut to 300 characters downstream. photos: false switches the Wikimedia Commons
@@ -74,6 +79,8 @@ export const SCHEMAS = {
     photos: z.boolean().optional(),
     review: z.boolean().optional(),
     format: videoFormat.optional(),
+    /** The model that writes the video (a catalog id or "standard"): the one the owner named, or the one the chat card pinned after the owner chose. */
+    model: pickModel,
   }),
   post_now: z.object({ caption, targets, media: attId.optional(), medias, product, surface, fbVideo, aiGenerated }),
   schedule_post: z.object({

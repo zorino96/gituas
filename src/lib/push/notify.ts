@@ -2,6 +2,7 @@
 // person's language. It carries the thread's own title only: never a message, a tool result, a customer's text or a secret.
 
 import type { Lang } from "@/lib/i18n/lang";
+import { choiceOfCard } from "@/lib/chat/store";
 import { db } from "@/lib/db";
 import { hasButtons } from "./decide";
 import { sendPush, type DecideInfo, type PushPayload } from "./send";
@@ -74,10 +75,11 @@ const realDeps: NotifyDeps = {
   decide: async (who, thread) => {
     const rows = await db.chatRun.findMany({
       where: { threadId: thread.id, tenantId: who.tenantId, userId: who.userId, status: "PROPOSED", expiresAt: { gt: new Date() } },
-      select: { id: true, risk: true, expiresAt: true },
+      select: { id: true, risk: true, expiresAt: true, card: true },
       take: 3,
     });
-    return decideInfoFor(rows, who, Date.now());
+    // A card that asks which model to make a picture or video with needs the person's tap on one option: a plain Approve cannot answer it, so it gets no buttons (like a high-risk card).
+    return decideInfoFor(rows.map(({ card, ...r }) => (choiceOfCard(card) ? { ...r, risk: "outbound" } : r)), who, Date.now());
   },
 };
 const lastSent = new Map<string, number>();

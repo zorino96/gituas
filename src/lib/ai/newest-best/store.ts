@@ -2,7 +2,7 @@
 // owner's tenant (the OLDEST tenant, the same convention as src/lib/ops-log.ts) that AuditLog rows and the report thread hang on.
 
 import { db } from "@/lib/db";
-import { emptyOverlay, sanitizeOverlay, type Overlay } from "../overlay-state";
+import { emptyOverlay, sanitizeOverlay, sanitizePictureMakers, type Overlay, type PictureMaker } from "../overlay-state";
 
 import type { Change, Option, Proposal } from "./plan";
 
@@ -39,6 +39,12 @@ export async function loadOverlayRow(): Promise<Overlay> {
 export async function saveOverlayRow(o: Overlay): Promise<void> {
   const data = o as unknown as object;
   await db.modelOverlay.upsert({ where: { key: OVERLAY_KEY }, create: { key: OVERLAY_KEY, kind: "overlay", data }, update: { data } });
+}
+
+/** The picture makers (with their price per picture) of the last real scan report: what the chat offers when a picture is asked for. Empty when there is none. */
+export async function loadLastPictureMakers(): Promise<PictureMaker[]> {
+  const row = await db.modelOverlay.findFirst({ where: { kind: "run" }, orderBy: { createdAt: "desc" }, select: { data: true } });
+  return sanitizePictureMakers((row?.data as { pictures?: unknown } | null)?.pictures);
 }
 
 /** One call back to the static catalog: the overlay row goes away (runs and proposals stay as history). */

@@ -11,6 +11,7 @@
 // (src/lib/ai/slots.ts) and the plan's monthly and daily numbers bound the spend.
 
 import { DEFAULT_PICTURE_MODEL, overlayRoles } from "./overlay-state";
+import { allowedPictureModel } from "./picture-models";
 import { ScreenBlocked, screenOrThrow } from "./screen";
 
 export type ImageShape = "square" | "portrait";
@@ -35,8 +36,9 @@ export const pictureModel = (): string => overlayRoles().picture || DEFAULT_PICT
 const RATIO: Record<ImageShape, string> = { square: "1:1", portrait: "2:3" };
 
 /** The picture through OpenRouter's chat endpoint with image output. Same errors as the OpenAI path. */
-async function createImageOpenRouter(key: string, prompt: string, shape: ImageShape, refs: ReferencePicture[], timeoutMs: number): Promise<Buffer> {
-  const model = process.env.OPENROUTER_IMAGE_MODEL?.trim() || pictureModel();
+async function createImageOpenRouter(key: string, prompt: string, shape: ImageShape, refs: ReferencePicture[], timeoutMs: number, chosen?: string): Promise<Buffer> {
+  // A model the person chose (only one of the offered makers, picture-models.ts) wins; any other id falls back to the default role.
+  const model = allowedPictureModel(chosen) ?? (process.env.OPENROUTER_IMAGE_MODEL?.trim() || pictureModel());
   const text = `Make one picture (${shape === "portrait" ? "portrait, 2:3" : "square, 1:1"}). ${refs.length ? "Keep the product exactly as the reference pictures show it. " : ""}${prompt}`;
   const content: unknown[] = [{ type: "text", text }];
   for (const r of refs) content.push({ type: "image_url", image_url: { url: `data:${r.mime};base64,${r.bytes.toString("base64")}` } });
@@ -88,7 +90,7 @@ export interface ReferencePicture {
 }
 
 /** The picture as PNG bytes. Throws ImageError; never echoes the provider's own message. */
-export async function createImage(input: { prompt: string; shape: ImageShape; refs?: ReferencePicture[]; /** For the danger filter's audit row. */ tenantId?: string }, timeoutMs = 55_000): Promise<Buffer> {
+export async function createImage(input: { prompt: string; shape: ImageShape; refs?: ReferencePicture[]; /** For the danger filter's audit row. */ tenantId?: string; /** A picture maker the person chose (OpenRouter only); an id outside the offered list is ignored. */ model?: string }, timeoutMs = 55_000): Promise<Buffer> {
   const key = openaiKey();
   const orKey = openrouterKey();
   if ((!key && !orKey) || process.env.AI_IMAGE_ENABLED?.trim() === "0") throw new ImageError("config");
@@ -103,7 +105,7 @@ export async function createImage(input: { prompt: string; shape: ImageShape; re
     if (e instanceof ScreenBlocked) throw new ImageError("refused");
     throw e;
   }
-  if (!key) return createImageOpenRouter(orKey, prompt, input.shape, refs, timeoutMs);
+  if (!key) return createImageOpenRouter(orKey, prompt, input.shape, refs, timeoutMs, input.model);
 
   let res: Response;
   try {
