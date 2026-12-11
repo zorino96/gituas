@@ -10,6 +10,7 @@
 // it); without, the Generations endpoint. Every call costs a few cents, so callers claim a slot first
 // (src/lib/ai/slots.ts) and the plan's monthly and daily numbers bound the spend.
 
+import { DEFAULT_PICTURE_MODEL, overlayRoles } from "./overlay-state";
 import { ScreenBlocked, screenOrThrow } from "./screen";
 
 export type ImageShape = "square" | "portrait";
@@ -28,11 +29,14 @@ export function imageEnabled(): boolean {
 }
 
 const OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions";
+/** The static default picture model; the "Newest and best" job may move the role to a newer version of the same family (overlay-state.ts). */
+export { DEFAULT_PICTURE_MODEL };
+export const pictureModel = (): string => overlayRoles().picture || DEFAULT_PICTURE_MODEL;
 const RATIO: Record<ImageShape, string> = { square: "1:1", portrait: "2:3" };
 
 /** The picture through OpenRouter's chat endpoint with image output. Same errors as the OpenAI path. */
 async function createImageOpenRouter(key: string, prompt: string, shape: ImageShape, refs: ReferencePicture[], timeoutMs: number): Promise<Buffer> {
-  const model = process.env.OPENROUTER_IMAGE_MODEL?.trim() || "google/gemini-nano-banana-2.1";
+  const model = process.env.OPENROUTER_IMAGE_MODEL?.trim() || pictureModel();
   const text = `Make one picture (${shape === "portrait" ? "portrait, 2:3" : "square, 1:1"}). ${refs.length ? "Keep the product exactly as the reference pictures show it. " : ""}${prompt}`;
   const content: unknown[] = [{ type: "text", text }];
   for (const r of refs) content.push({ type: "image_url", image_url: { url: `data:${r.mime};base64,${r.bytes.toString("base64")}` } });

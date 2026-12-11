@@ -1740,3 +1740,17 @@ model TenantUiLang {
   lang      String
   updatedAt DateTime @updatedAt
 }
+
+/// "Newest and best" (key newest-best): the 14-day job that scans OpenRouter's model list. One table, platform-wide, no tenant:
+///   key "overlay"            kind "overlay"   the catalog overlay (added models, new prices, Auto/picture roles) merged over the static catalog
+///   key "run:<date or iso>"  kind "run"       one run's report (applied, proposed, cheapest picture/video options); the newest one gates the 14 days
+///   key "proposal:<slot>:<id>" kind "proposal" a suggestion waiting for the owner (status open | applied | rejected)
+model ModelOverlay {
+  key       String   @id
+  kind      String
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([kind, createdAt])
+}

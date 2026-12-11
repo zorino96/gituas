@@ -11,6 +11,7 @@
 // Pictures are not routed here: they already go to Gemini Nano Banana through OpenRouter (image.ts).
 
 import { acceptsModality, catalogModel, resolveCatalogModel, type Modality, type ModelAccess } from "./catalog";
+import { overlayRoles } from "./overlay-state";
 
 /** The value kept in a thread's, a person's or a workspace's model choice when Auto is picked. Never a catalog id. */
 export const AUTO_MODEL = "auto";
@@ -40,6 +41,24 @@ export const AUTO_STRONG = "anthropic/claude-opus-5.5";
 export const AUTO_CHEAP = ["deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4-flash", "qwen/qwen3.7-flash", "google/gemini-2.5-flash-lite"] as const;
 /** The model that writes AI videos under Auto. */
 export const AUTO_VIDEO = "deepseek/deepseek-v4.1-flash";
+/**
+ * The roles as they are NOW: the "Newest and best" job (newest-best/) may have moved them to a newer version of the same model
+ * family (overlay-state.ts). Each falls back to the constants above, which stay the reviewed defaults; a role id that is not in the
+ * active catalog is ignored, so a broken overlay can never leave the router without a model. Synchronous.
+ */
+export function autoStrong(): string {
+  const id = overlayRoles().strong;
+  return id && catalogModel(id) ? id : AUTO_STRONG;
+}
+/** The cheap models in the order they are tried: the overlay's first, then the static list (older ids stay as fallbacks). */
+export function autoCheap(): readonly string[] {
+  const extra = (overlayRoles().cheap ?? []).filter((id) => catalogModel(id));
+  return extra.length ? [...extra, ...AUTO_CHEAP.filter((id) => !extra.includes(id))] : AUTO_CHEAP;
+}
+export function autoVideo(): string {
+  const id = overlayRoles().video;
+  return id && catalogModel(id) ? id : AUTO_VIDEO;
+}
 /** A turn with this many tool steps behind it is multi-step work. */
 export const AUTO_MULTI_STEP = 3;
 /** A message this long is a brief (a plan, a long text to write). */
@@ -102,7 +121,7 @@ function cheapModel(task: AutoTask, access: ModelAccess, quality: boolean): stri
   const needs = (task.needs ?? []).filter((m) => m !== "text");
   const sorani = task.lang === "ckb" || isSorani(task.text);
   if (!needs.length && (quality || sorani)) return null;
-  for (const id of AUTO_CHEAP) {
+  for (const id of autoCheap()) {
     if (!reads(id, needs)) continue;
     const ok = resolveCatalogModel(id, access);
     if (ok) return ok;
@@ -120,13 +139,13 @@ export function autoModelFor(task: AutoTask, access: ModelAccess): string | null
   // a reply that fails (or a Sorani script that fails its checks) still falls through to the usual video order.
   if (task.kind === "video" || task.tool === "make_video") {
     const needs = (task.needs ?? []).filter((m) => m !== "text");
-    const video = reads(AUTO_VIDEO, needs) ? resolveCatalogModel(AUTO_VIDEO, access) : null;
+    const video = reads(autoVideo(), needs) ? resolveCatalogModel(autoVideo(), access) : null;
     if (video) return video;
   }
   const { tier } = autoTierOf(task);
   if (tier === "strong") {
     const needs = (task.needs ?? []).filter((m) => m !== "text");
-    const strong = resolveCatalogModel(AUTO_STRONG, access);
+    const strong = resolveCatalogModel(autoStrong(), access);
     if (strong && reads(strong, needs)) return strong;
     return cheapModel(task, access, true);
   }
@@ -135,7 +154,7 @@ export function autoModelFor(task: AutoTask, access: ModelAccess): string | null
 
 /** The strong model a cheap turn may move up to when it turns into multi-step work, or null (none allowed, or the turn is already on it). Pure. */
 export function autoEscalationFor(model: string | null | undefined, task: AutoTask, access: ModelAccess): string | undefined {
-  const strong = resolveCatalogModel(AUTO_STRONG, access);
+  const strong = resolveCatalogModel(autoStrong(), access);
   if (!strong || model === strong) return undefined;
   const needs = (task.needs ?? []).filter((m) => m !== "text");
   return reads(strong, needs) && catalogModel(strong) ? strong : undefined;

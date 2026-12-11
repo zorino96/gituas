@@ -1,5 +1,5 @@
 // What a call to a billed (OpenRouter catalog) model cost, shared by the chat (chat.ts) and the JSON writers (chosen.ts).
-import { catalogModel, MODEL_CATALOG } from "./catalog";
+import { activeCatalog, catalogModel } from "./catalog";
 import { microUsd } from "./models";
 
 /** The catalog entry a model string names: the bare id, or one carrying a provider prefix or a dated suffix (the longest id wins). */
@@ -7,7 +7,7 @@ function catalogEntryOf(model: string | null | undefined): ReturnType<typeof cat
   if (!model) return null;
   const exact = catalogModel(model);
   if (exact) return exact;
-  return [...MODEL_CATALOG].sort((a, b) => b.id.length - a.id.length).find((m) => model.includes(m.id)) ?? null;
+  return [...activeCatalog()].sort((a, b) => b.id.length - a.id.length).find((m) => model.includes(m.id)) ?? null;
 }
 
 /**

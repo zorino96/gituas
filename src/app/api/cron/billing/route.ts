@@ -1,6 +1,7 @@
 import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 
+import { maybeRunNewestBest } from "@/lib/ai/newest-best/run";
 import { db } from "@/lib/db";
 import { expireOverdue } from "@/lib/billing/invoices";
 import { runReminders } from "@/lib/billing/reminders-run";
@@ -41,5 +42,11 @@ export async function GET(req: Request) {
     .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
     .then((r) => r.count)
     .catch(() => -1);
-  return NextResponse.json({ billing, codesEnded, reminders, youtube, igRefreshed, tiktok, audiences, chats, ruleRunsPruned, mcp, statePurged });
+  // "Newest and best": the OpenRouter model scan, last so a slow model list can never delay the housekeeping above. It gates itself (a run
+  // every 14 days at most) and never throws, so the clock needs no change; this call waits for it at most 25 s (the run itself carries on).
+  const newestBest = await Promise.race([
+    maybeRunNewestBest().then((r) => (r ? r.status : null)),
+    new Promise<string>((res) => setTimeout(() => res("still-running"), 25_000)),
+  ]).catch(() => null);
+  return NextResponse.json({ billing, codesEnded, newestBest, reminders, youtube, igRefreshed, tiktok, audiences, chats, ruleRunsPruned, mcp, statePurged });
 }

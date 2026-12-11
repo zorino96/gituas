@@ -9,6 +9,8 @@
 
 import type { AiPlan } from "@/lib/shop/plans";
 
+import { activeFrom } from "./overlay-state";
+
 export type Modality = "text" | "image" | "file" | "video";
 export type CostLevel = "low" | "mid" | "high";
 
@@ -50,10 +52,16 @@ export const MODEL_CATALOG: readonly CatalogModel[] = [
   { id: "openai/gpt-6.2-astra", label: "GPT-6.2 Astra", inputs: ["text", "image", "file"], supportsTools: true, maxContext: M, minPlan: "MAX", free: false, cost: "high", priceInUsd: 8, priceOutUsd: 40 },
 ];
 
+/**
+ * The catalog the app runs on: MODEL_CATALOG with the "Newest and best" overlay on top (re-priced entries, models the 14-day job
+ * added). Synchronous and cheap; without an overlay it is MODEL_CATALOG itself. MODEL_CATALOG stays the static, reviewed list.
+ */
+export const activeCatalog = (): readonly CatalogModel[] => activeFrom(MODEL_CATALOG);
+
 const PLAN_RANK: Record<AiPlan, number> = { FREE: 0, BASIC: 1, PRO: 2, MAX: 3 };
 
 export function catalogModel(id: string | null | undefined): CatalogModel | null {
-  return (id && MODEL_CATALOG.find((m) => m.id === id)) || null;
+  return (id && activeCatalog().find((m) => m.id === id)) || null;
 }
 
 export function acceptsModality(id: string, modality: Modality): boolean {
@@ -93,12 +101,12 @@ function listable(m: CatalogModel, a: ModelAccess): boolean {
  * them, so the screen can say what to upgrade to). A cheap model that needs only credit names Basic, the lowest paid plan.
  */
 export function pickerEntries(a: ModelAccess): { model: CatalogModel; allowed: boolean; needs: NeededPlan }[] {
-  return MODEL_CATALOG.filter((m) => listable(m, a)).map((m) => ({ model: m, allowed: modelAllowed(m, a), needs: m.minPlan === "FREE" ? "BASIC" : m.minPlan }));
+  return activeCatalog().filter((m) => listable(m, a)).map((m) => ({ model: m, allowed: modelAllowed(m, a), needs: m.minPlan === "FREE" ? "BASIC" : m.minPlan }));
 }
 
 /** The models the picker lists for this workspace (tool-capable and allowed). */
 export function pickerModels(a: ModelAccess): CatalogModel[] {
-  return MODEL_CATALOG.filter((m) => modelAllowed(m, a));
+  return activeCatalog().filter((m) => modelAllowed(m, a));
 }
 
 /** A requested id when it is in the catalog and allowed, else null (caller falls back to the default chain). */

@@ -17,7 +17,7 @@ const VENDOR = /api\.kurd\.gg|api\.anthropic\.com|openrouter\.ai|api\.deepseek\.
 const KNOWN = new Set([
   "lib/ai/kurdgg.ts", "lib/ai/deepseek.ts", "lib/ai/alt.ts", "lib/ai/router.ts", "lib/ai/openrouter.ts", "lib/ai/chat.ts", "lib/ai/models.ts",
   "lib/ai/image.ts", "lib/voice/tts.ts", "lib/voice/stt.ts", "lib/integrations/probe.ts", "lib/ai/proofread.ts", "lib/ai/vision.ts",
-  "lib/ai/catalog.ts", "lib/ai/credit.ts",
+  "lib/ai/catalog.ts", "lib/ai/credit.ts", "lib/ai/newest-best/models.ts",
   "app/api/cron/ai-models/route.ts", "app/api/cron/voice-lab/route.ts",
   "app/(legal)/i18n/privacy.ar.tsx", "app/(legal)/i18n/privacy.ku.tsx", "app/(legal)/privacy/page.tsx",
   "app/app/actions.ts", "lib/advideo/subject.ts", "lib/advideo/write.ts", "lib/shop/smart.ts",
