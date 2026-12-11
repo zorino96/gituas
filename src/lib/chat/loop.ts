@@ -185,7 +185,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
 
     if (!isWriteTool(tool)) {
       try {
-        const left = Math.min(LIMITS.readTimeoutMs, deadline - deps.now() - 1_500);
+        const left = Math.min(tool.timeoutMs ?? LIMITS.readTimeoutMs, deadline - deps.now() - 1_500);
         const res = await withTimeout(tool.run({ ...ctx, deadline: deps.now() + left }, parsed.data), left);
         const untrusted = typeof tool.untrusted === "function" ? tool.untrusted(ctx) : !!tool.untrusted;
         if (untrusted) tainted = readUntrusted = true;
@@ -426,7 +426,7 @@ export async function runQuick(
     if (!parsed.success) continue;
     emit({ t: "status", text: tool.label(actor.lang) });
     try {
-      const res = await withTimeout(tool.run({ ...ctx, deadline: Math.min(deadline, deps.now() + LIMITS.readTimeoutMs) }, parsed.data), LIMITS.readTimeoutMs);
+      const res = await withTimeout(tool.run({ ...ctx, deadline: Math.min(deadline, deps.now() + (tool.timeoutMs ?? LIMITS.readTimeoutMs)) }, parsed.data), tool.timeoutMs ?? LIMITS.readTimeoutMs);
       if (typeof tool.untrusted === "function" ? tool.untrusted(ctx) : tool.untrusted) hold = true;
       blocks.push(...(res.view ?? []));
     } catch {

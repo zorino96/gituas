@@ -10,7 +10,7 @@ import { transcribe } from "@/lib/voice/stt";
 /** At most this many notes are transcribed in one chat step; older ones say they were not read yet. */
 export const VOICE_READS_PER_CALL = 3;
 /** A transcription needs this much of the chat step's time left, or it is not started. */
-const MIN_LEFT_MS = 35_000;
+const MIN_LEFT_MS = 25_000;
 
 export type VoiceRead =
   | { state: "heard"; text: string }
@@ -63,7 +63,10 @@ export async function readVoiceNotes(tenantId: string, messageIds: string[], dea
     }
     await Promise.all(
       now.map(async (r) => {
-        out.set(r.externalMessageId!, await hear(tenantId, r.id, r.audioUrl!));
+        // Never past the step's deadline: a slow transcription keeps running and stores its words for the next ask.
+        const left = Math.max(0, deadline - Date.now() - 1_500);
+        const late = new Promise<VoiceRead>((res) => setTimeout(() => res({ state: "later" }), left));
+        out.set(r.externalMessageId!, await Promise.race([hear(tenantId, r.id, r.audioUrl!), late]));
       }),
     );
   } catch (e) {

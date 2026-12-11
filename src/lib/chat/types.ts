@@ -171,6 +171,8 @@ export interface ReadToolDef<S extends z.ZodType<any>> extends ToolCommon<S> {
   risk: "read";
   /** The result carries text written by customers or other third parties: it is wrapped as data and the turn is held to Confirm. */
   untrusted?: boolean | ((ctx: ToolCtx) => boolean);
+  /** A read that may take longer than the usual LIMITS.readTimeoutMs (e.g. it transcribes a voice note). */
+  timeoutMs?: number;
   run(ctx: ToolCtx, args: z.output<S>): Promise<ReadResult>;
 }
 

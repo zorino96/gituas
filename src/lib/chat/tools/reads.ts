@@ -448,6 +448,8 @@ const get_conversation = defineRead({
   permission: "read",
   risk: "read",
   untrusted: true,
+  // Room to transcribe a voice note (download + speech-to-text) after Meta answers.
+  timeoutMs: 50_000,
   label: labelOf("get_conversation"),
   async run(ctx, args) {
     // A WhatsApp reference ("wa_...") is the shop's own stored chat; every other id is a Meta thread.
