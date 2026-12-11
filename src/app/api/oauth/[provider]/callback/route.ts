@@ -60,6 +60,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
     console.error(`[oauth:${provider}] callback failed:`, msg);
     const code = err instanceof AccountLimitError
       ? "account_limit"
+      : /no page token returned/i.test(msg)
+      ? "no_pages"
       : /state/i.test(msg)
       ? "state_expired"
       : /exchange|token/i.test(msg)

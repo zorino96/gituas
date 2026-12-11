@@ -1072,6 +1072,7 @@ export const en: Dict = {
       session_mismatch: "Your session changed — please try again.",
       oauth_failed: "Connecting on the platform didn't go through — please try again.",
       scope_not_authorized: "The permissions needed weren't granted. Allow them on TikTok and try again.",
+      no_pages: "Facebook did not give us any Page. Try again, tap \"Edit settings\" in the Facebook window and select your Page. Sign in with your personal profile (not the Page's own profile), and you must be an admin of the Page.",
     },
     billingLink: "Plan & billing",
     authorityAck: "I own the accounts I connect, or their owner has authorized me to manage them (for example a client's Page, with their permission).",

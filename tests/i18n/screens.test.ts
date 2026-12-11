@@ -48,7 +48,7 @@ describe("orders text", () => {
 describe("settings text", () => {
   it("has a message for every OAuth error the settings page can show", () => {
     expect(Object.keys(ar.settings.connectErrors).sort()).toEqual([
-      "access_denied", "account_limit", "oauth_failed", "provider_mismatch", "scope_not_authorized", "session_mismatch", "state_expired", "tiktok_soon", "token_exchange_failed",
+      "access_denied", "account_limit", "no_pages", "oauth_failed", "provider_mismatch", "scope_not_authorized", "session_mismatch", "state_expired", "tiktok_soon", "token_exchange_failed",
     ]);
     expect(Object.keys(ar.settings.connNote)).toEqual(["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE"]);
   });
