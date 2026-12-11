@@ -308,7 +308,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     name: "make_picture",
     description:
       "Make a NEW AI picture for a post or an ad (to change a picture the owner attached, use edit_picture instead). idea: what the picture should show, in the owner's words. shape: \"square\" (default) or \"portrait\" (4:5). " +
-      "references: ids of attached pictures to follow, for example [\"a1\"] (only ids from the attachment list). product: the exact name, or the id from list_products, of the product it shows, if any. " +
+      "references: ids of attached pictures to follow, for example [\"a1\"] (only ids from the attachment list). product: the exact name, or the id from list_products, of the product it shows, if any. If the product is not in list_products yet, call research_product first (it learns the product from the shop's post or picture and the web and saves it without a price), then use the saved product. " +
       "It uses one of the shop's AI pictures and takes up to a minute; the finished picture is added to the chat's attachments so it can be posted next. " +
       "model: pass it ONLY when the owner named a picture model in their request (for example \"nano banana\"): the name the owner used or its OpenRouter id, else leave it out. When no model is chosen yet the tool itself asks the owner which model to make it with (quick-reply buttons with the prices appear under your message), so never ask that question yourself in words: say one short line and wait for the tap.",
     schema: SCHEMAS.make_picture,
@@ -428,6 +428,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     name: "make_video",
     description:
       "Start a short AI video for the shop: an ad of about 35 seconds or a story of about 60 to 70 seconds (a story aims for about 30 seconds when its idea asks for a short video, with no promise). idea: what the video is about, in the owner's own words (up to 1200 characters, or up to 6000 when the owner pasted the facts; an ad's idea is cut to 300). The idea names the product or the subject ONLY: delivery words such as \"with voice\" or \"بە دەنگەوە\" are NOT part of it (every video has a voice; a trailing voice phrase is cut from an ad's idea). " +
+      "When the owner talks about a product that is not in list_products, call research_product FIRST (it identifies the product from the shop's own post or a picture, learns it on the web and saves it without a price), then pass the saved product as product. Ask the owner only for what research_product says is missing (price, phone number, city or delivery area). " +
       "post: the id of one of the shop's OWN Facebook or Instagram posts (the id that list_facebook_posts or get_post_insights gives; it must be one of the connected accounts' latest posts). When the owner says \"this product\" and it is not in list_products (the catalog is empty or has no such product), find the post that shows it (list_facebook_posts, get_post_insights) and pass its id as post: the post's text is then the product's facts for the script and its picture is a scene photograph, so the video is about the REAL product and not an invention. An ad only. If you forget it, Gituas itself looks at the latest posts of an ad that has no product and no attached picture and uses the post that best matches the idea, if any. " +
       "The video language is the owner's choice: language is \"ckb\" (Sorani Kurdish), \"ar\" (Arabic) or \"en\" (English), and the whole video follows it (script, on-screen text, voice, layout, post text). " +
       "Pass language only when the owner explicitly names the video language (for example \"in English\"); the language of their chat message or of their idea says nothing about it, so otherwise leave it out and the shop's own video language is used (get_settings, area video, dailyVideo.videoLanguage; Sorani when none is saved). Never write the language into the idea (no \"only in Kurdish\" or \"in English\"). " +
@@ -517,7 +518,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     name: "post_now",
     description:
       "Publish a post right now to Facebook and/or Instagram. caption: the post text (it may be empty only when a file is attached). targets: [\"FB\"], [\"IG\"] or both; Instagram needs a picture (JPEG) or a video. " +
-      "media: the id of one attached file, for example \"a1\". product: the exact name, or the id from list_products, of the product the post is about. " +
+      "media: the id of one attached file, for example \"a1\". product: the exact name, or the id from list_products, of the product the post is about. If the product is not in list_products yet, call research_product first (it learns the product from the shop's post or picture and the web and saves it without a price), then use the saved product. " +
       "Refused when a platform is not connected, or when there are several Pages or Instagram accounts and the person has not chosen one in the chat (show_accounts lets them choose). It posts as the account they chose and the answer names it. " +
       `${TIKTOK_TOOL_NOTE} ` +
       `${CAROUSEL_POST_ARGS} ` +

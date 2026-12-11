@@ -28,7 +28,7 @@ import { errorText, say } from "./text";
 import { withTimeout } from "./util";
 import { verifyChange } from "./verify";
 import type { Lang } from "@/lib/i18n/lang";
-import { isWriteTool, ToolRefusal, type ChatAttachment, type ChatKind, type ChatTool, type RunDecisionResponse, type ToolCtx, type VerifyReport, type WriteResult, type WriteTool } from "./types";
+import { isWriteTool, ToolRefusal, type ChatAttachment, type ChatKind, type ChatTool, type RunDecisionResponse, type ToolCtx, type VerifyReport, type ViewBlock, type WriteResult, type WriteTool } from "./types";
 
 /** Who is acting: everything here comes from the session, never from the request body. */
 export interface Actor {
@@ -86,6 +86,8 @@ export interface ExecutedRun {
   unknown?: boolean;
   /** The change read back from the live data (only for a tool that has a check). */
   verify?: VerifyReport;
+  /** The tool's own blocks for the person (WriteResult.view). */
+  view?: ViewBlock[];
 }
 
 /**
@@ -166,7 +168,7 @@ export async function executeClaimedRun(i: {
     },
   });
   await audit(i, done, true, verify?.status);
-  return { run: done, ok: true, text: result.text, data: result.data, ...(verify ? { verify } : {}) };
+  return { run: done, ok: true, text: result.text, data: result.data, ...(result.view?.length ? { view: result.view } : {}), ...(verify ? { verify } : {}) };
 }
 
 /** Every change made from the chat is written down: who decided, how, what, and whether it worked. */

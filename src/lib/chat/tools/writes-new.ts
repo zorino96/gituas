@@ -148,6 +148,28 @@ async function planProduct(ctx: ToolCtx, args: z.output<typeof SCHEMA.update_pro
   });
   if (!product) return refuse(productNotFound(args.product));
   // Saving a product replaces all its prices and photos, so only a product the chat can write back whole is touched.
+  // A product with NO price line yet (research_product saves one that way: it never invents a price) gets its first price here.
+  if (product.variants.length === 0) {
+    if (args.price === undefined) return refuse("This product has no price yet (it was added by research_product, which never invents one). Ask the owner for the price and call update_product again with price (and the other fields).");
+    if (parsePrice(args.price, "IQD") === null) return refuse("The price must be a positive whole number of IQD, digits only.");
+    if (product.photos.length > 5 || !product.photos.every((u) => isOwnBlobUrl(u, ctx.tenantId))) {
+      return refuse("This product has photos that this change would not keep as they are. Do the nearest useful thing now; the Products screen is the other way.");
+    }
+    const first = { label: "", amountMinor: 0, currency: "IQD", inStock: true };
+    const input = {
+      name: args.name ?? product.name,
+      description: args.description ?? product.description ?? "",
+      photos: product.photos,
+      variants: [{ label: "", price: args.price, currency: "IQD", inStock: args.inStock ?? true }],
+    };
+    const changes = {
+      name: args.name !== undefined && args.name !== product.name,
+      description: args.description !== undefined && args.description !== (product.description ?? ""),
+      price: true,
+      inStock: args.inStock === false,
+    };
+    return { shop, product, variant: first, input, changes };
+  }
   if (product.variants.length !== 1) return refuse("This product has several prices or sizes. Changing it from the chat would not keep them all: say so in one line and point to the Products screen, and offer anything else about the product that you can do now.");
   if (product.photos.length > 5 || !product.photos.every((u) => isOwnBlobUrl(u, ctx.tenantId))) {
     return refuse("This product has photos that this change would not keep as they are. Do the nearest useful thing now: change what was asked on the product's other fields if you can, or offer to edit the picture itself with edit_picture; the Products screen is the other way.");
@@ -338,7 +360,7 @@ const updateProduct = defineWrite({
   name: "update_product",
   description:
     "Change a product that already exists: name, description, price (IQD, digits only) and/or inStock. Fields you leave out stay exactly as they are. product: the exact name, or the id from list_products. " +
-    "It works only for a product with a single price and no sizes, and it cannot clear a description or change photos; for those the person uses the Products screen.",
+    "It works only for a product with a single price and no sizes (or a product with no price yet, such as one research_product saved: then price is required), and it cannot clear a description or change photos; for those the person uses the Products screen.",
   schema: SCHEMA.update_product,
   kinds: ["shop"],
   permission: "configure",
@@ -352,7 +374,7 @@ const updateProduct = defineWrite({
     const lines = [{ label: f.product, value: product.name }];
     if (changes.name) lines.push({ label: f.name, value: NEW.was[ctx.lang](args.name!, product.name) });
     if (changes.description) lines.push({ label: f.description, value: NEW.was[ctx.lang](clip(args.description!, 140), clip(product.description ?? "", 60) || "—") });
-    if (changes.price) lines.push({ label: f.price, value: NEW.was[ctx.lang](formatMoney(parsePrice(args.price!, "IQD")!, "IQD", ctx.lang), formatMoney(variant.amountMinor, variant.currency, ctx.lang)) });
+    if (changes.price) lines.push({ label: f.price, value: NEW.was[ctx.lang](formatMoney(parsePrice(args.price!, "IQD")!, "IQD", ctx.lang), variant.amountMinor > 0 ? formatMoney(variant.amountMinor, variant.currency, ctx.lang) : "—") });
     if (changes.inStock) lines.push({ label: f.inStock, value: NEW.was[ctx.lang](args.inStock ? f.yes : f.no, variant.inStock ? f.yes : f.no) });
     if (shop.shopName) lines.push({ label: f.shop, value: shop.shopName });
     // Confirm changes the product the card showed, even if a name is changed before the person presses it.

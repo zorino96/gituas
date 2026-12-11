@@ -34,6 +34,7 @@ describe("danger filter coverage", () => {
     ["lib/ai/chat.ts", /screenChatMessages\(/],
     ["lib/ai/image.ts", /screenOrThrow\(prompt/],
     ["lib/voice/tts.ts", /screenOrThrow\(text/],
+    ["lib/product-research/call.ts", /screenOrThrow\(c\.user/],
   ];
   for (const [file, pattern] of entry) {
     it(`${file} screens before it calls a provider`, () => {

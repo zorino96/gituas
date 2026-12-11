@@ -119,6 +119,8 @@ export interface WriteResult {
   jobId?: string;
   /** Small data the model may use next. */
   data?: unknown;
+  /** What the person sees under the answer besides the card (a compact product card, a list of sources). */
+  view?: ViewBlock[];
 }
 
 /**
@@ -180,6 +182,8 @@ export interface WriteToolDef<S extends z.ZodType<any>> extends ToolCommon<S> {
   risk: Exclude<Risk, "read">;
   /** Takes more than about 20 s (a picture): it runs at once only when the turn has about 70 s left (LIMITS.autoRunLongMinMs); else nothing starts and the person is told. */
   long?: boolean;
+  /** The result carries text from the open web (or other third parties): the loop wraps it as data and holds the rest of the turn like a read of customers' words. */
+  untrusted?: boolean;
   /** A public post: it counts against the day's posts (a day's number of posts is a fence). */
   countsAsPost?: boolean;
   /**
