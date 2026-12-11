@@ -123,7 +123,38 @@ async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookP
           : [],
       )
     : [];
+  // Pages a person reaches only through a business portfolio are left out of /me/accounts. With business_management
+  // granted they come from the portfolio's own Page lists; without it these calls fail and nothing changes.
+  const seen = new Set(pages.map((p) => p.id));
+  for (const p of await fetchBusinessPages(userToken)) if (!seen.has(p.id)) (seen.add(p.id), pages.push(p));
   return { pages, raw };
+}
+
+/** The Pages of the person's business portfolios (owned and client), with Page tokens. Empty on any failure. */
+export async function fetchBusinessPages(userToken: string, fetcher: typeof fetch = fetch): Promise<FacebookPage[]> {
+  const t = encodeURIComponent(userToken);
+  const get = async (url: string): Promise<unknown[]> => {
+    try {
+      const r = await fetcher(url, { signal: AbortSignal.timeout(10_000) });
+      const j = (await r.json().catch(() => null)) as { data?: unknown } | null;
+      return r.ok && Array.isArray(j?.data) ? j!.data : [];
+    } catch {
+      return [];
+    }
+  };
+  const businesses = (await get(`https://graph.facebook.com/v25.0/me/businesses?fields=id&limit=25&access_token=${t}`)) as { id?: unknown }[];
+  const lists = await Promise.all(
+    businesses
+      .filter((b) => typeof b?.id === "string")
+      .slice(0, 10)
+      .flatMap((b) => ["owned_pages", "client_pages"].map((edge) => get(`https://graph.facebook.com/v25.0/${b.id as string}/${edge}?fields=id,name,access_token&limit=100&access_token=${t}`))),
+  );
+  return lists.flat().flatMap((p) => {
+    const x = p as { id?: unknown; name?: unknown; access_token?: unknown };
+    return typeof x?.id === "string" && typeof x.access_token === "string"
+      ? [{ id: x.id, name: typeof x.name === "string" && x.name ? x.name : x.id, access_token: x.access_token }]
+      : [];
+  });
 }
 
 /**
