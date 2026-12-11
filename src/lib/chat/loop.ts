@@ -2,6 +2,7 @@
 // The model never changes anything by itself (see docs/chat-first/DESIGN.md): reads run, writes become held proposals that run
 // only when the person confirms or when the autonomy setting and the guard rules allow it.
 
+import { AUTO_MULTI_STEP } from "@/lib/ai/auto";
 import { turnContent } from "@/lib/ai/attachments";
 import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCall, chatStep as realChatStep, stepCostMicro } from "@/lib/ai/chat";
 import type { Meter } from "@/lib/ai/meter";
@@ -49,6 +50,8 @@ export interface TurnDeps {
   meter?: Meter;
   /** An OpenRouter model chosen for this turn (already checked against the catalog and the plan); unset = the default chain. */
   model?: string;
+  /** An "auto" turn only: the strong model a cheap turn moves up to from its AUTO_MULTI_STEP-th model call (several tool steps = hard work). Checked like `model`. */
+  escalateModel?: string;
   now: () => number;
 }
 
@@ -154,6 +157,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   let screened = false;
   /** The OpenRouter model asked of the provider; dropped for the rest of the turn once one of its calls failed. */
   let stepModel = deps.model;
+  let fellBack = false; // a model call failed: the turn stays on the default chain (an "auto" turn does not climb back to the strong model)
 
   /** One tool call: returns what goes back to the model and what the person sees. */
   const handleCall = async (c: ModelToolCall): Promise<{ content: string; note: string; blocks: ViewBlock[]; runId?: string }> => {
@@ -275,6 +279,8 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       break;
     }
     emit({ t: "status", text: say(step === 0 ? "thinking" : "working", actor.lang) });
+    // Several tool steps in one turn is multi-step work: an "auto" turn that began on the cheap tier moves up (unless a call already failed and the turn is back on the default chain).
+    if (deps.escalateModel && step >= AUTO_MULTI_STEP && stepModel === deps.model && !fellBack) stepModel = deps.escalateModel;
     let r: ChatStepResult;
     // One model call. A failing call (error, timeout, an answer with neither words nor a tool call) is tried once more on the default
     // chain (the model the person picked is left out), and the rest of the turn stays on that chain. The allowance stopping the turn
@@ -291,6 +297,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         break;
       }
       stepModel = undefined;
+      fellBack = true;
       if (deadline - deps.now() < LIMITS.minStepMs) {
         stop = "error";
         break;

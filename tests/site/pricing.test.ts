@@ -47,7 +47,7 @@ describe("pricing rows", () => {
     const rows = planRows();
     const count = (plan: string) => MODEL_CATALOG.filter((m) => m.minPlan === plan).length;
     for (const p of ["FREE", "BASIC", "PRO", "MAX"] as const) expect(rows.find((r) => r.plan === p)!.chatModels).toHaveLength(count(p));
-    expect(rows[0].chatModels).toHaveLength(4);
+    expect(rows[0].chatModels).toHaveLength(5);
     expect(rows[3].chatModels).toEqual(["Claude Opus", "Claude Fable", "GPT-6.2 Astra"]);
     vi.stubEnv("AI_OPUS_ENABLED", "0");
     expect(planRows()[3].chatModels).toContain("Claude Opus");

@@ -89,6 +89,7 @@ export const chatCkb = {
     model: {
       label: "مۆدێلی AI",
       standard: "Claude Haiku 5.5 (ستاندارد)",
+      auto: "خۆکار (هەرزانترینی گونجاو بۆ کارەکە)",
       plan: { BASIC: "بنەڕەت", PRO: "پرۆ", MAX: "ماکس" },
       needs: (plan: string) => `پێویستی بە پلانی ${plan}`,
       upgrade: (plan: string) => `ئەم مۆدێلە پلانی ${plan}ی پێویستە. چاتەکەت لەسەر مۆدێلی ئێستا دەمێنێتەوە.`,

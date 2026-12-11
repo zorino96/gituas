@@ -15,7 +15,7 @@ import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS,
 import type { Actor } from "./confirm";
 import { titleFrom } from "./guard";
 import { quickTitle, runQuick, runTurn, type TurnDeps } from "./loop";
-import { allowedModelOf, chatModelFor } from "./model-choice";
+import { allowedModelOf, chatModelPlanFor } from "./model-choice";
 import { quickPlanOf } from "./quick";
 import { bookNoShop, noShopRoom, TITLE_MICRO } from "./no-shop-budget";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
@@ -178,7 +178,20 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
       const attachments = cleanIncoming(body.attachments, actor.tenantId, attachmentsOf(messages, runs, actor.tenantId));
       const [autonomy, ownerFacts, ai] = await Promise.all([getAutonomy(actor.tenantId), ownerFactsOf(actor), aiForTenant(actor.tenantId)]);
       // An OpenRouter model only for a metered shop; every other turn takes the default chain.
-      const model = noShop || actor.kind !== "shop" ? undefined : await chatModelFor({ tenantId: actor.tenantId, userId: actor.userId, threadModel: thread.model, customerText: thread.taintedSeq > 0 });
+      // An "auto" choice reads this turn's words and files to pick the tier (rules only, no model call); `escalate` is the strong model a cheap turn moves up to once it needs several tool steps.
+      const picked =
+        noShop || actor.kind !== "shop"
+          ? {}
+          : await chatModelPlanFor({
+              tenantId: actor.tenantId,
+              userId: actor.userId,
+              threadModel: thread.model,
+              customerText: thread.taintedSeq > 0,
+              text,
+              needs: [...new Set(attachments.map((a) => (a.kind === "document" ? "file" : a.kind) as "image" | "video" | "file"))],
+              lang: actor.lang,
+            });
+      const model = picked.model;
       // Without a meter, each model call of a no-shop turn is checked against and booked to the no-shop budget (a used-up budget stops
       // the turn like a used-up allowance).
       const step: TurnDeps["step"] = noShopBudget
@@ -191,7 +204,7 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
         : deps.step;
       const outcome = await runTurn(
         { actor, thread, text, attachments, review: body.review !== false, autonomy, ownerFacts, emit },
-        { step, tools: deps.tools, snapshot: deps.snapshot, meter: noShop ? undefined : ai.meter, model, now: deps.now },
+        { step, tools: deps.tools, snapshot: deps.snapshot, meter: noShop ? undefined : ai.meter, model, escalateModel: picked.escalate, now: deps.now },
       );
       if (!outcome.answered) await giveBackSlot();
       // The danger filter refused the words: nothing went to a model or was paid for, so the turn is not counted.

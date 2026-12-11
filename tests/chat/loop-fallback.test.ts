@@ -45,7 +45,7 @@ const ping = defineRead({
 const ok = (text: string, over: Partial<ChatStepResult> = {}): ChatStepResult => ({ text, toolCalls: [], model: "main/haiku", usage: { in: 10, out: 10 }, finish: null, ...over });
 const calls = (n: number): ChatStepResult => ok("", { toolCalls: Array.from({ length: n }, (_, i) => ({ id: `c${i}`, name: "ping", args: "{}" })) });
 
-async function turn(step: (o: { model?: string }) => Promise<ChatStepResult>, model?: string) {
+async function turn(step: (o: { model?: string }) => Promise<ChatStepResult>, model?: string, escalateModel?: string) {
   const events: ChatEvent[] = [];
   const seen: (string | undefined)[] = [];
   const deps: TurnDeps = {
@@ -57,6 +57,7 @@ async function turn(step: (o: { model?: string }) => Promise<ChatStepResult>, mo
     snapshot: async () => ({ state: {}, uiNames: {}, features: {} as never }),
     now: Date.now,
     model,
+    escalateModel,
   };
   const out = await runTurn(
     { actor: { tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en" }, thread: { id: "th1", taintedSeq: 0 } as ChatThread, text: "reply to everyone", attachments: [], review: false, autonomy: "ASK", ownerFacts: [], emit: (e) => events.push(e) },
@@ -157,5 +158,42 @@ describe("a failing model call", () => {
     }, "google/gemini-4-neon");
     expect(seen).toHaveLength(1);
     expect(out).toMatchObject({ answered: false, error: "allowance" });
+  });
+});
+
+describe("an Auto turn that becomes multi-step work", () => {
+  it("moves from the cheap model to the strong one from the fourth model call", async () => {
+    let i = 0;
+    const { seen, out } = await turn(async () => (i++ < 4 ? calls(1) : ok("Done.")), "deepseek/deepseek-v4-flash", "anthropic/claude-opus-5.5");
+    expect(seen).toEqual(["deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", "anthropic/claude-opus-5.5", "anthropic/claude-opus-5.5"]);
+    expect(out.answered).toBe(true);
+  });
+
+  it("also moves up from the default chain (no model picked), and stays put without an escalation model", async () => {
+    let i = 0;
+    const up = await turn(async () => (i++ < 3 ? calls(1) : ok("Done.")), undefined, "anthropic/claude-opus-5.5");
+    expect(up.seen).toEqual([undefined, undefined, undefined, "anthropic/claude-opus-5.5"]);
+    let j = 0;
+    const flat = await turn(async () => (j++ < 5 ? calls(1) : ok("Done.")), "deepseek/deepseek-v4-flash");
+    expect(new Set(flat.seen)).toEqual(new Set(["deepseek/deepseek-v4-flash"]));
+  });
+
+  it("does not climb back once a call failed and the turn is on the default chain", async () => {
+    let i = 0;
+    const { seen } = await turn(async (o) => {
+      if (o.model) throw new Error("down");
+      return i++ < 5 ? calls(1) : ok("Done.");
+    }, "deepseek/deepseek-v4-flash", "anthropic/claude-opus-5.5");
+    expect(seen.slice(1).every((m) => m === undefined)).toBe(true);
+  });
+
+  it("does not climb back to the strong model after it failed, even when the turn began on the default chain", async () => {
+    let i = 0;
+    const { seen } = await turn(async (o) => {
+      if (o.model) throw new Error("down");
+      return i++ < 6 ? calls(1) : ok("Done.");
+    }, undefined, "anthropic/claude-opus-5.5");
+    // the call at step 3 tries Opus once, fails, and every later call stays on the default chain
+    expect(seen.filter((m) => m === "anthropic/claude-opus-5.5")).toHaveLength(1);
   });
 });

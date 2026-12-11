@@ -1,8 +1,13 @@
 // Which OpenRouter model a chat turn uses: the thread's own choice, else the person's default, else the workspace's. Each id is
 // checked against the catalog AND the workspace's plan or credit; an unknown or forbidden id is skipped. null = the default chain
 // (Anthropic Haiku), exactly as before. The key being set is checked later, in chatStep.
+//
+// "auto" (AUTO_MODEL, src/lib/ai/auto.ts) is a choice like any other, never the default: when it is the first choice that is set (an explicit
+// model of the thread beats the person's Auto, and so on), the turn's own words and tools decide per turn between the cheap and the strong
+// tier, and the result is a plain catalog id checked against the plan or credit, so it is metered exactly like a model picked by hand.
 
-import { pickerEntries, resolveCatalogModel, type ModelAccess } from "@/lib/ai/catalog";
+import { AUTO_MODEL, autoEscalationFor, autoModelFor, isAutoModel, type AutoTask } from "@/lib/ai/auto";
+import { pickerEntries, resolveCatalogModel, type Modality, type ModelAccess } from "@/lib/ai/catalog";
 import type { ChatModelsDto } from "@/app/app/assistant/chat-model";
 import { creditOf } from "@/lib/ai/credit";
 import { db } from "@/lib/db";
@@ -12,13 +17,22 @@ import { aiPlanOf, plansOf } from "@/lib/shop/tenant-plans";
 
 export type ModelChoices = { thread?: string | null; user?: string | null; workspace?: string | null };
 
-/** Pure: the first of thread > user > workspace that is in the catalog and allowed, else null. */
-export function chooseChatModel(c: ModelChoices, access: ModelAccess): string | null {
+/**
+ * Pure: the first of thread > user > workspace that is "auto" or is in the catalog and allowed, else null. An "auto" choice is worked out
+ * for `task` (a chat turn when none is given); it may end in null (the default chain) and then no later choice is looked at.
+ */
+export function chooseChatModel(c: ModelChoices, access: ModelAccess, task: AutoTask = {}): string | null {
   for (const id of [c.thread, c.user, c.workspace]) {
+    if (isAutoModel(id)) return autoModelFor(task, access);
     const ok = resolveCatalogModel(id, access);
     if (ok) return ok;
   }
   return null;
+}
+
+/** The choice as the picker and the stores keep it: "auto", or an allowed catalog id, else null. */
+export function keptChoice(id: string | null | undefined, access: ModelAccess): string | null {
+  return isAutoModel(id) ? AUTO_MODEL : resolveCatalogModel(id, access);
 }
 
 /**
@@ -45,30 +59,54 @@ export function pickerDtoOf(access: ModelAccess, threadModel: string | null | un
     video: m.inputs.includes("video"),
     ...(allowed ? {} : { needs }),
   }));
-  return { enabled: true, current: resolveCatalogModel(threadModel, access), models };
+  return { enabled: true, current: keptChoice(threadModel, access), models };
 }
 
 /** A model id the person asked for at the start of a chat: kept only when it is in the catalog and this workspace may use it, else null. Never throws. */
 export async function allowedModelOf(tenantId: string, id: string | null | undefined): Promise<string | null> {
   try {
-    return id ? resolveCatalogModel(id, await modelAccessOf(tenantId)) : null;
+    return id ? keptChoice(id, await modelAccessOf(tenantId)) : null;
   } catch {
     return null;
   }
 }
 
-/** The model for this turn (a shop with a meter only; the caller passes undefined to the step otherwise). Never throws. */
-export async function chatModelFor(i: { tenantId: string; userId: string; threadModel?: string | null; customerText?: boolean }): Promise<string | undefined> {
+export type ChatModelInput = {
+  tenantId: string;
+  userId: string;
+  threadModel?: string | null;
+  customerText?: boolean;
+  /** The person's words and what they attached, for "auto" (the choice of a model never reads them otherwise). */
+  text?: string;
+  needs?: readonly Modality[];
+  lang?: AutoTask["lang"];
+};
+
+/**
+ * The model for this turn (a shop with a meter only; the caller passes undefined to the step otherwise), and for an "auto" turn the strong
+ * model a cheap turn moves up to once it becomes multi-step work (the loop uses it from its third tool step). Never throws.
+ */
+export async function chatModelPlanFor(i: ChatModelInput): Promise<{ model?: string; escalate?: string }> {
   try {
     const [t, u, access] = await Promise.all([
       db.tenant.findUnique({ where: { id: i.tenantId }, select: { aiModel: true } }),
       db.user.findUnique({ where: { id: i.userId }, select: { aiModel: true } }),
       modelAccessOf(i.tenantId, i.customerText),
     ]);
-    return chooseChatModel({ thread: i.threadModel, user: u?.aiModel, workspace: t?.aiModel }, access) ?? undefined;
+    const choices = { thread: i.threadModel, user: u?.aiModel, workspace: t?.aiModel };
+    const task: AutoTask = { kind: "chat", text: i.text, needs: i.needs, lang: i.lang };
+    const model = chooseChatModel(choices, access, task);
+    const auto = isAutoModel([choices.thread, choices.user, choices.workspace].find((x) => x && (isAutoModel(x) || resolveCatalogModel(x, access))));
+    const escalate = auto ? autoEscalationFor(model, task, access) : undefined;
+    return { ...(model ? { model } : {}), ...(escalate ? { escalate } : {}) };
   } catch {
-    return undefined;
+    return {};
   }
+}
+
+/** The model for this turn (a shop with a meter only; the caller passes undefined to the step otherwise). Never throws. */
+export async function chatModelFor(i: ChatModelInput): Promise<string | undefined> {
+  return (await chatModelPlanFor(i)).model;
 }
 
 /**
@@ -85,7 +123,8 @@ export async function videoModelFor(i: { tenantId: string; userId?: string | nul
       i.threadModel === undefined && i.threadId ? db.chatThread.findFirst({ where: { id: i.threadId, tenantId: i.tenantId }, select: { model: true } }) : null,
       modelAccessOf(i.tenantId),
     ]);
-    return chooseChatModel({ thread: i.threadModel ?? th?.model, user: u?.aiModel, workspace: t?.aiModel }, access) ?? undefined;
+    // An "auto" choice is worked out for a video writer: script, director, strategist and picture prompts are hard work (the strong tier).
+    return chooseChatModel({ thread: i.threadModel ?? th?.model, user: u?.aiModel, workspace: t?.aiModel }, access, { kind: "video" }) ?? undefined;
   } catch {
     return undefined;
   }
@@ -94,7 +133,7 @@ export async function videoModelFor(i: { tenantId: string; userId?: string | nul
 /** Saves the thread's choice (null clears it). False when the id is not allowed or the thread is not the person's. */
 export async function setThreadModel(id: string, who: { tenantId: string; userId: string }, model: string | null): Promise<boolean> {
   if (model !== null) {
-    const ok = resolveCatalogModel(model, await modelAccessOf(who.tenantId));
+    const ok = keptChoice(model, await modelAccessOf(who.tenantId));
     if (!ok) return false;
     model = ok;
   }

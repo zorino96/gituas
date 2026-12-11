@@ -8,6 +8,7 @@ import { ArrowUp, Camera, FolderOpen, Image as ImageIcon, Mic, Paperclip, Square
 
 import { QUICK_IDS } from "@/lib/chat/types";
 import { useT } from "@/lib/i18n/client";
+import { AUTO_MODEL } from "@/lib/ai/auto";
 import { modelBlocks, type PickerModel } from "./chat-model";
 import { ACCEPT, MAX_FILES, pastedFiles, SOURCES, type Source } from "./chat-files";
 import type { ChatUploads } from "./use-chat-uploads";
@@ -234,6 +235,7 @@ export function Composer({
               onChange={(e) => modelPicker.onPick(e.target.value || null)}
             >
               <option value="">{c.model.standard}</option>
+              <option value={AUTO_MODEL}>{c.model.auto}</option>
               {modelPicker.models.map((m) => {
                 // A locked model stays enabled: picking it explains the plan it needs (a disabled option cannot be picked at all).
                 const blocked = !m.needs && modelBlocks(m, uploads.files);

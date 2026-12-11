@@ -97,6 +97,7 @@ export const chatAr: typeof chatCkb = {
     model: {
       label: "نموذج الذكاء الاصطناعي",
       standard: "Claude Haiku 5.5 (القياسي)",
+      auto: "تلقائي (الأرخص المناسب للمهمة)",
       plan: { BASIC: "الأساسية", PRO: "الاحترافية", MAX: "ماكس" },
       needs: (plan: string) => `يتطلب خطة ${plan}`,
       upgrade: (plan: string) => `هذا النموذج يتطلب خطة ${plan}. تبقى محادثتك على النموذج الحالي.`,

@@ -276,6 +276,11 @@ export const STORY_LIMITS = {
   why: 300,
 } as const;
 
+/** A story may run this much over its spoken-word budget and still be made (the video simply lasts a little longer). */
+export const STORY_OVER_TOLERANCE = 1.25;
+/** The most a script may be over its budget for the writer to try to shorten it (beyond this it is refused and rewritten). */
+export const STORY_OVER_REPAIRABLE = 3;
+
 export interface VideoLimits {
   scenesMin: number;
   scenesMax: number;
@@ -469,6 +474,12 @@ export interface NormalizeOptions {
    */
   mode?: StoryMode;
   /**
+   * A story only: how far over its word budget the spoken lines may be before the script is refused, as a multiple of the budget
+   * (default 1: not at all). The writer reads the script with a wide one, shortens the lines itself, and accepts what is left
+   * within STORY_OVER_TOLERANCE (see write.ts).
+   */
+  wordSlack?: number;
+  /**
    * A real story's subject, found by the code before the writer ran (resolveStorySubject). It becomes the spec's subject as it is
    * (its kind forced to "real"); whatever subject the model gives is ignored. Without it a real story's spec has no subject.
    */
@@ -635,7 +646,7 @@ export function normalizeSpec(raw: unknown, o: NormalizeOptions): Normalized {
   // that stops before the closing invitation. A story over its words goes back to the director, told how far over it is.
   if (story) {
     const total = spokenIn([hook!, ...middle, cta!]);
-    if (total > lim.voiceTotalWords) {
+    if (total > Math.floor(lim.voiceTotalWords * (o.wordSlack ?? 1))) {
       return {
         ok: false,
         errors: [`the spoken lines total ${total} words but this story may have at most ${lim.voiceTotalWords}: rewrite it shorter (fewer or shorter beats) and keep the ending`],

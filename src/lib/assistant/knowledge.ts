@@ -48,7 +48,7 @@ export function modelPickerFacts(): string {
     ["Max adds", "MAX"],
   ] as const;
   const groups = steps.map(([who, min]) => (names(min) ? `${who}: ${names(min)}` : "")).filter(Boolean).join("; ");
-  return `- Model picker in the chat: Claude Haiku is the standard model. The owner may pick another model for a chat; ${groups}. A model the plan does not open is shown with the plan that opens it. Each reply is charged at its real cost against the monthly allowance first, then the top-up credit.`;
+  return `- Model picker in the chat: Claude Haiku is the standard model. The owner may pick another model for a chat; ${groups}. Auto is also in the picker: for each message it picks the cheapest model that does the job (ordinary replies and captions on a cheap model, long plans, strategy, video scripts and multi-step work on Claude Opus when the plan opens it, else on the standard Haiku); it is never the default and is charged like the model it picks. A model the plan does not open is shown with the plan that opens it. Each reply is charged at its real cost against the monthly allowance first, then the top-up credit.`;
 }
 
 /** One line per AI plan (what a new account can buy): price per workspace per month, accounts, MCP; then the top-up packs and MCP. */

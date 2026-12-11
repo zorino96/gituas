@@ -33,6 +33,7 @@ const K = 1_000;
 export const MODEL_CATALOG: readonly CatalogModel[] = [
   // Cheap and fast
   { id: "qwen/qwen3.7-flash", label: "Qwen 3.7 Flash", inputs: ["text", "image", "video"], supportsTools: true, maxContext: M, minPlan: "FREE", free: false, cost: "low", priceInUsd: 0.03, priceOutUsd: 0.13 },
+  { id: "deepseek/deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", inputs: ["text", "image"], supportsTools: true, maxContext: 1048 * K, minPlan: "FREE", free: false, cost: "low", priceInUsd: 0.12, priceOutUsd: 0.48 },
   { id: "deepseek/deepseek-v4-flash", label: "DeepSeek V4 Flash", inputs: ["text"], supportsTools: true, maxContext: 1048 * K, minPlan: "FREE", free: false, cost: "low", priceInUsd: 0.09, priceOutUsd: 0.18 },
   { id: "google/gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite", inputs: ["text", "image", "file", "video"], supportsTools: true, maxContext: 1048 * K, minPlan: "FREE", free: false, cost: "low", priceInUsd: 0.1, priceOutUsd: 0.4 },
   { id: "openai/gpt-6-luna", label: "GPT-6 Luna", inputs: ["text", "image", "file"], supportsTools: true, maxContext: 1050 * K, minPlan: "FREE", free: false, cost: "low", priceInUsd: 0.1, priceOutUsd: 0.5 },

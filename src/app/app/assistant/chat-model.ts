@@ -1,6 +1,7 @@
 // The chat screen's logic without React or the browser: how a list of messages changes when the server's events arrive,
 // how the history is grouped by day, how text is split into links. Pure, so it is tested in node (tests/chat/ui*.test.ts).
 
+import { AUTO_MODEL } from "@/lib/ai/auto";
 import type { ChatAttachment, ChatErrorCode, ChatEvent, MessageDto, QuickId, RunDto, ThreadSummary } from "@/lib/chat/types";
 import { isChatErrorCode } from "./chat-stream";
 
@@ -397,8 +398,9 @@ export function modelBlocks(m: PickerModel, files: readonly { kind: string }[]):
   return files.some((f) => (f.kind === "image" && !m.image) || (f.kind === "document" && !m.file) || (f.kind === "video" && !m.video));
 }
 
-/** What picking an entry does: a model the workspace may use is set (null = the standard one); a locked one changes nothing and names the plan. Pure. */
+/** What picking an entry does: a model the workspace may use is set (null = the standard one, "auto" = Auto, open to every workspace); a locked one changes nothing and names the plan. Pure. */
 export function pickResult(models: readonly PickerModel[], id: string | null): { kind: "set"; id: string | null } | { kind: "upgrade"; needs: NonNullable<PickerModel["needs"]> } {
+  if (id === AUTO_MODEL) return { kind: "set", id: AUTO_MODEL };
   const m = id ? models.find((x) => x.id === id) : undefined;
   if (id && !m) return { kind: "set", id: null };
   return m?.needs ? { kind: "upgrade", needs: m.needs } : { kind: "set", id: m?.id ?? null };

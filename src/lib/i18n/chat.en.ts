@@ -89,6 +89,7 @@ export const chatEn: typeof chatCkb = {
     model: {
       label: "AI model",
       standard: "Claude Haiku 5.5 (standard)",
+      auto: "Auto (cheapest that fits the task)",
       plan: { BASIC: "Basic", PRO: "Pro", MAX: "Max" },
       needs: (plan: string) => `needs ${plan}`,
       upgrade: (plan: string) => `This model needs the ${plan} plan. Your chat stays on the current model.`,

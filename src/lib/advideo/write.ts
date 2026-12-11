@@ -30,7 +30,7 @@ import type { AdBrief } from "./brief";
 import { StoryDeferred, StoryRetryable, StorySubjectMissing } from "./job-error";
 import { langFields, storyModeOf, videoKindOf, videoLangOf, type StoryMode, type StoryModeStub, type VideoKind, type VideoLang } from "./lang";
 import type { VideoTier } from "./limits";
-import { AD_ICONS, LOOK_VOCAB, limitsFor, lookFromSeed, lookKey, normalizeSpec, styleOf, type AdLook, type AdScene, type AdSpec, type DailyBrief, type StorySubject } from "./spec";
+import { AD_ICONS, LOOK_VOCAB, limitsFor, lookFromSeed, lookKey, normalizeSpec, STORY_OVER_REPAIRABLE, STORY_OVER_TOLERANCE, styleOf, type AdLook, type AdScene, type AdSpec, type DailyBrief, type StorySubject } from "./spec";
 import { resolveStorySubject, scrubUnsourcedText, SUBJECT_BUDGET_MS, splitSuggestedCase, subjectStageNeedMs, unsourcedFacts, verbatimRun, type ResolvedSubject, type ResolveInput } from "./subject";
 
 /** The most scenes a tier may use in an ad. */
@@ -137,7 +137,7 @@ const STORY_NUMBERS: Record<VideoLang, string> = {
 /** A short video: the owner asked for about thirty seconds, so the writer aims for the shorter half of the word budget. */
 const storyLength = (lang: VideoLang): string => {
   const total = limitsFor("story", lang).voiceTotalWords;
-  return `Length: if story_request asks for a short video (a length such as thirty seconds, or the words short or quick), aim for the shorter half of the word budget: about ${Math.round(total / 2)} words in all, with a hook, three or four beats and a cta; otherwise use the whole budget below.`;
+  return `Length: if story_request asks for a short video (a length such as thirty seconds, or the words short or quick), aim for the shorter half of the word budget: about ${Math.round(total / 2)} words in all, with a hook, three or four beats and a cta; otherwise use the whole budget below. A topic with many facts (a list, an infographic, statistics, a timeline) cannot hold them all: pick the 3 to 5 most important facts, give each one short beat and leave the rest out. Count the words of every spoken line before you answer: the word budget below is a hard limit, and a script over it is cut short or fails.`;
 };
 
 /** A Sorani story's numbers are given as digits and said by the code (ckbSpokenNumbers); a classic prompt is kept as it was. */
@@ -473,6 +473,9 @@ const STORY_TIMEOUT: Record<VideoTier, number> = { LITE: 45_000, PRO: 50_000 };
 const STORY_MAX_TOKENS: Record<VideoTier, number> = { LITE: 3600, PRO: 4800 };
 const STORY_BUDGET_MS = 52_000;
 const STORY_RETRY_MIN_MS = 12_000;
+/** The pass that shortens the spoken lines of a story that is over its words: its time, and the least time that is left for it. */
+const STORY_SHORTEN_MS = 20_000;
+const STORY_SHORTEN_MIN_MS = 9_000;
 /** Kept back from the deadline for writing the script to the database. */
 const STORY_SAVE_MS = 3_000;
 /** What a story's director needs after the stage that reads the request: less than this and the attempt is put off, not started. */
@@ -509,6 +512,50 @@ function scrubOnScreen(spec: AdSpec, source: string, o: { lang: VideoLang; allow
   const caption = scrubUnsourcedText(source, spec.caption, o);
   if (!caption || scenes.some((sc, i) => !sc.text && spec.scenes[i].text)) return null;
   return { ...spec, scenes, caption };
+}
+
+const spokenOf = (spec: AdSpec): number => spec.scenes.reduce((n, sc) => n + sc.voice.split(/\s+/).filter(Boolean).length, 0);
+
+/** The director's own answer to "shorten it" is a cheap one: only the spoken lines go in and come out, so the story keeps its beats, its hook and its ending. */
+const SHORTEN_SYSTEM = (lang: VideoLang): string => `You shorten the narration of a short story video. You get its spoken lines in order and a word budget for ALL of them together. Rewrite each line shorter, keeping the beat's meaning (the most important fact or turn of that beat), every name, and the same language and script. Keep the first line's hook and the last line's closing invitation (it stays last and keeps its meaning; make it brief). Drop the least important detail of a line first, never a whole line. ${STORY_LANG_RULE[lang]} Keep numbers and years exactly as they are written in the line you were given. Reply with JSON only: {"lines":[{"n":1,"voice":"..."}]} with one entry for every line you were given.`;
+
+/**
+ * A story whose spoken lines run over the word budget: one cheap pass that shortens ONLY the lines (the scenes, their order, the hook and
+ * the closing invitation stay), then the whole script is checked again by normalizeSpec, so every Sorani, digit and claim rule still holds.
+ * Null when nothing shorter could be made (a failed call, an unusable answer): the caller keeps the script it has.
+ */
+async function shortenSpokenLines(spec: AdSpec, o: { call: DirectorCall; tier: VideoTier; lang: VideoLang; budget: number; opts: Parameters<typeof normalizeSpec>[1]; meter?: Meter; chosenModel?: string; timeoutMs: number }): Promise<AdSpec | null> {
+  const lines = spec.scenes.map((sc, i) => ({ n: i + 1, scene: sc.type, kicker: sc.text, words: sc.voice.split(/\s+/).filter(Boolean).length, voice: sc.voice }));
+  const total = spokenOf(spec);
+  try {
+    const out = await o.call(
+      {
+        system: SHORTEN_SYSTEM(o.lang),
+        user: `Word budget for all the lines together: at most ${o.budget} words (they have ${total} now, so remove about ${total - o.budget}). Count them.\n${JSON.stringify({ lines })}`,
+        strength: "fast",
+        maxTokens: 2400,
+        meter: o.meter,
+        ...(o.chosenModel && o.lang !== "ckb" ? { chosenModel: o.chosenModel } : {}),
+      },
+      o.timeoutMs,
+    );
+    const got = (out.data as { lines?: unknown } | null | undefined)?.lines;
+    if (!Array.isArray(got)) return null;
+    const byN = new Map<number, string>();
+    for (const g of got) {
+      const x = g as { n?: unknown; voice?: unknown };
+      if (typeof x?.voice === "string" && x.voice.trim() && Number.isInteger(Number(x.n))) byN.set(Number(x.n), x.voice.trim());
+    }
+    // A line is replaced only by a shorter one; a missing or longer answer leaves the director's own line.
+    const scenes = spec.scenes.map((sc, i) => {
+      const v = byN.get(i + 1);
+      return v && v.split(/\s+/).filter(Boolean).length < sc.voice.split(/\s+/).filter(Boolean).length ? { ...sc, voice: v } : sc;
+    });
+    const r = normalizeSpec({ ...spec, scenes }, o.opts);
+    return r.ok && spokenOf(r.spec) < total && r.spec.scenes.length === spec.scenes.length ? r.spec : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function writeAdSpec(input: WriteInput): Promise<Written> {
@@ -608,7 +655,7 @@ export async function writeAdSpec(input: WriteInput): Promise<Written> {
     : undefined;
   const opts = {
     photos: brief.photos.length, clips: brief.clips.length, hasTopic: !!topic?.trim(), maxScenes: story ? STORY_MAX_SCENES[tier] : MAX_SCENES[tier], seed,
-    avoid: input.avoidLooks ?? [], allowed, lang, kind, mode, subject, ...(story && input.format === "wide" ? { format: "wide" as const } : {}),
+    avoid: input.avoidLooks ?? [], allowed, lang, kind, mode, subject, ...(story ? { wordSlack: STORY_OVER_REPAIRABLE } : {}), ...(story && input.format === "wide" ? { format: "wide" as const } : {}),
   };
   let problems: string[] | undefined;
   let model = "none";
@@ -658,6 +705,20 @@ export async function writeAdSpec(input: WriteInput): Promise<Written> {
       const polished = polishMs >= (story ? 14_000 : 5_000) ? await polishAdRaw(out.data, { timeoutMs: polishMs, ...(story ? { numberWords: true } : {}) }) : out.data;
       let n = normalizeSpec(polished, opts);
       if (!n.ok && polished !== out.data) n = normalizeSpec(out.data, opts);
+      // A story over its word budget is not failed over it (the models keep failing at "rewrite it shorter" on a dense list of facts):
+      // one cheap pass shortens only the spoken lines, and what is still a little over (STORY_OVER_TOLERANCE) is made as it is, the
+      // video simply lasting longer. Only a script far over is sent back to the director. The scenes and the ending are never touched.
+      if (n.ok && story) {
+        const budget = limitsFor("story", lang).voiceTotalWords;
+        if (spokenOf(n.spec) > budget && left() >= STORY_SHORTEN_MIN_MS) {
+          const shorter = await shortenSpokenLines(n.spec, { call, tier, lang, budget, opts, meter: input.meter, chosenModel: input.chosenModel, timeoutMs: Math.min(STORY_SHORTEN_MS, left() - STORY_SAVE_MS) });
+          if (shorter) n = { ok: true, spec: shorter };
+        }
+        const total = spokenOf(n.spec);
+        if (total > Math.floor(budget * STORY_OVER_TOLERANCE)) {
+          n = { ok: false, errors: [`the spoken lines total ${total} words but this story may have at most ${budget}: pick the most important facts only, one short beat for each (fewer beats, shorter lines), and keep the ending`] };
+        }
+      }
       if (n.ok && story && mode === "real" && resolved?.source) {
         // The article's facts are retold in new words, never copied: a run of its own words in the lines or the caption goes back.
         const copied = verbatimRun(resolved.source.extract, [...n.spec.scenes.flatMap((sc) => [sc.voice, sc.text, sc.sub ?? ""]), n.spec.caption]);
