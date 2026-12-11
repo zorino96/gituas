@@ -1654,6 +1654,8 @@ export const en: Dict = {
     cancel: "Cancel",
     pickHint: "Choose one or more pages.",
     connectSelected: "Connect the selected pages",
+    missingHint: "Not all your pages here? Facebook only sends the pages that were ticked. Tap the button below; in Facebook tap “Edit previous settings” (or “Edit settings”), choose “Opt in to all current and future Pages”, then continue.",
+    morePages: "Choose more pages on Facebook",
     connecting: "Connecting…",
     done: "Your Facebook page is connected.",
     continue: "Continue",

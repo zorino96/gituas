@@ -26,16 +26,19 @@ async function readCapped(res: Response): Promise<Buffer | null> {
   return buf.length && buf.length <= STT_MAX_BYTES ? buf : null;
 }
 
+/** A voice note's audio from Meta's CDN (Instagram / Messenger attachment url): null when the url is not Meta's, gone, or too big. */
+export async function downloadMetaAudio(url: string): Promise<{ audio: Buffer; mime: string } | null> {
+  if (!metaMediaUrl(url)) return null;
+  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) return null;
+  const audio = await readCapped(res);
+  return audio ? { audio, mime: (res.headers.get("content-type") ?? "audio/mp4").split(";")[0] } : null;
+}
+
 type StoreRow = { tenantId: string; fbPageId: string | null; igUserId: string | null; waPhoneNumberId: string | null };
 
 async function download(store: StoreRow, src: VoiceSource): Promise<{ audio: Buffer; mime: string } | null> {
-  if (src.kind === "url") {
-    if (!metaMediaUrl(src.url)) return null;
-    const res = await fetch(src.url, { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) return null;
-    const audio = await readCapped(res);
-    return audio ? { audio, mime: (res.headers.get("content-type") ?? "audio/mp4").split(";")[0] } : null;
-  }
+  if (src.kind === "url") return downloadMetaAudio(src.url);
   const acc = await accountFor(store, "WHATSAPP");
   if (!acc) return null;
   const meta = await fetch(`https://graph.facebook.com/${WA_GRAPH}/${encodeURIComponent(src.mediaId)}`, {

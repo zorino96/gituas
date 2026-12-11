@@ -113,7 +113,7 @@ async function ingestShop(storeId: string, ev: ShopEvent): Promise<string | null
       : { channelType: "DM" as const, externalMessageId: ev.messageId, externalThreadId: ev.senderId, authorId: ev.senderId, authorHandle: ev.senderId, parentCommentId: null };
   try {
     const row = await db.conversationMessage.create({
-      data: { storeId, platform: ev.platform, direction: "INBOUND", status: "RECEIVED", content: ev.text, ...fields },
+      data: { storeId, platform: ev.platform, direction: "INBOUND", status: "RECEIVED", content: ev.text, audioUrl: ev.kind === "dm" ? ev.audioUrl : null, ...fields },
       select: { id: true },
     });
     return row.id;
@@ -156,8 +156,13 @@ export async function POST(req: Request) {
       // Shares, mentions, ratings and message reactions: kept as a short record, never answered (G-51).
       const signals = parsePageSignals(body.object, entry);
       if (signals.length) await recordSignals(store.tenantId, signals);
-      // Automation off: nothing will answer, so do not grow the table with events.
-      if (!store.automationEnabled) continue;
+      // Automation off: nothing will answer, so do not grow the table with events. Voice notes are the one
+      // exception: Instagram's read API never gives their audio back, so the note is kept (unanswered, untranscribed)
+      // for the owner's chat to read when they ask.
+      if (!store.automationEnabled) {
+        for (const ev of parseEntry(body.object, entry)) if (ev.kind === "dm" && ev.audioUrl) await ingestShop(store.id, ev);
+        continue;
+      }
       for (const ev of parseEntry(body.object, entry)) {
         const id = await ingestShop(store.id, ev);
         if (id) {

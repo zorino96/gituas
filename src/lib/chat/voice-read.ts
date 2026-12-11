@@ -1,0 +1,88 @@
+// The owner's chat reads a buyer's Instagram / Messenger voice note.
+// Meta's read API returns a voice note as a message with no text and no attachment, so the chat cannot hear it
+// from there. The webhook keeps every voice note with its audio url (even with automation off); this module finds
+// those rows by the message id the read API gave, transcribes the ones not yet read, and returns their words.
+import { db } from "@/lib/db";
+import { chargeRender, refundRender } from "@/lib/ai/render-spend";
+import { downloadMetaAudio, voiceContent } from "@/lib/shop/voice-note";
+import { transcribe } from "@/lib/voice/stt";
+
+/** At most this many notes are transcribed in one chat step; older ones say they were not read yet. */
+export const VOICE_READS_PER_CALL = 3;
+/** A transcription needs this much of the chat step's time left, or it is not started. */
+const MIN_LEFT_MS = 35_000;
+
+export type VoiceRead =
+  | { state: "heard"; text: string }
+  /** Kept, but not transcribed: no time left in this step, or the AI allowance could not cover it. */
+  | { state: "later" }
+  /** The audio could not be fetched or heard (expired link, silence, unsupported format). */
+  | { state: "unheard" };
+
+/** The words already stored for a note ("[audio] words"), or null when it was never transcribed. */
+export function storedWords(content: string | null): string | null {
+  if (!content?.startsWith("[audio]")) return null;
+  const words = content.slice("[audio]".length).trim();
+  return words || null;
+}
+
+/** What the model reads in place of the empty message. */
+export function voiceText(r: VoiceRead): string {
+  if (r.state === "heard") return `[voice note] ${r.text}`;
+  if (r.state === "later") return "[voice note, not transcribed yet: ask again to read it]";
+  return "[voice note that could not be heard: ask the customer to write it]";
+}
+
+/**
+ * Voice notes among the given Meta message ids (the read API's ids are the webhook's `mid`), by message id.
+ * Ids that are not voice notes are simply absent. Never throws: a failure leaves the message as it was.
+ */
+export async function readVoiceNotes(tenantId: string, messageIds: string[], deadline: number): Promise<Map<string, VoiceRead>> {
+  const out = new Map<string, VoiceRead>();
+  if (!messageIds.length) return out;
+  try {
+    const rows = await db.conversationMessage.findMany({
+      where: { store: { tenantId }, channelType: "DM", direction: "INBOUND", externalMessageId: { in: messageIds.slice(0, 40) }, content: { startsWith: "[audio]" } },
+      select: { id: true, externalMessageId: true, content: true, audioUrl: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+    });
+    const todo: typeof rows = [];
+    for (const r of rows) {
+      if (!r.externalMessageId) continue;
+      const words = storedWords(r.content);
+      if (words) out.set(r.externalMessageId, { state: "heard", text: words });
+      else if (r.audioUrl) todo.push(r);
+      else out.set(r.externalMessageId, { state: "unheard" });
+    }
+    // Newest first; the rest wait for the next ask.
+    const now = todo.slice(0, VOICE_READS_PER_CALL);
+    for (const r of todo.slice(VOICE_READS_PER_CALL)) out.set(r.externalMessageId!, { state: "later" });
+    if (deadline - Date.now() < MIN_LEFT_MS) {
+      for (const r of now) out.set(r.externalMessageId!, { state: "later" });
+      return out;
+    }
+    await Promise.all(
+      now.map(async (r) => {
+        out.set(r.externalMessageId!, await hear(tenantId, r.id, r.audioUrl!));
+      }),
+    );
+  } catch (e) {
+    console.error("[chat:voice]", e instanceof Error ? e.message : "failed");
+  }
+  return out;
+}
+
+async function hear(tenantId: string, rowId: string, url: string): Promise<VoiceRead> {
+  const got = await downloadMetaAudio(url).catch(() => null);
+  if (!got) return { state: "unheard" };
+  // The same price as the shop's own voice-note reading: out of the workspace's AI allowance.
+  const charge = await chargeRender(tenantId, "note");
+  if (!charge.ok) return { state: "later" };
+  const t = await transcribe(got.audio, got.mime).catch(() => null);
+  if (!t?.text?.trim()) {
+    if (charge.charged) await refundRender(tenantId, "note");
+    return { state: "unheard" };
+  }
+  await db.conversationMessage.update({ where: { id: rowId }, data: { content: voiceContent(t.text) } }).catch(() => undefined);
+  return { state: "heard", text: t.text.trim() };
+}

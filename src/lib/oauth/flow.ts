@@ -16,7 +16,7 @@ function base64url(buf: Buffer): string {
   return buf.toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
-export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: string, redirectTo?: string, userId?: string): Promise<string> {
+export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: string, redirectTo?: string, userId?: string, opts: { reask?: boolean } = {}): Promise<string> {
   const cfg = findProvider(provider);
   if (!cfg) throw new Error("Unknown provider");
   if (!cfg.authorizationUrl) throw new Error("Provider has no authorization URL");
@@ -74,6 +74,8 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
     state,
     ...(scopes ? { scope: scopes.join(commaScopes ? "," : " ") } : {}),
     ...(configId ? { config_id: configId } : {}),
+    // "Choose more pages": ask Facebook to show its permission and Page selection again instead of "Continue as".
+    ...(provider === "META_FACEBOOK" && opts.reask ? { auth_type: "rerequest" } : {}),
     ...(codeChallenge ? { code_challenge: codeChallenge, code_challenge_method: "S256" } : {}),
     ...(provider === "REDDIT" ? { duration: "permanent" } : {}),
     // Google only returns a refresh_token with offline access + a forced consent.

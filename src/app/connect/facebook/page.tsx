@@ -11,6 +11,12 @@ import { loadPageChoice } from "@/lib/oauth/flow";
 import { cancelPageChoiceAction, choosePageAction } from "./actions";
 import { ConnectButton } from "./submit-button";
 
+/** Start the Facebook connect again, asking Facebook to show its Page selection, and land where this one would have. */
+function morePagesHref(redirectTo: string): string {
+  const u = new URL(redirectTo, "https://x");
+  return `/api/oauth/meta_facebook/start?more=1&next=${encodeURIComponent(u.pathname + u.search)}`;
+}
+
 /** How recent a Facebook connect counts as "this one just worked" when the choice is already used up. */
 const JUST_CONNECTED_MS = 15 * 60_000;
 
@@ -84,6 +90,12 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
               </div>
               <ConnectButton label={cf.connectSelected} busyLabel={cf.connecting} />
             </form>
+            <div className="gm-card" style={{ marginTop: 14 }}>
+              <p className="gm-hint" style={{ margin: 0 }}>{cf.missingHint}</p>
+              <a href={morePagesHref(choice.redirectTo)} className="gm-btn block" style={{ marginTop: 10 }}>
+                {cf.morePages}
+              </a>
+            </div>
             <form action={cancelPageChoiceAction} style={{ marginTop: 16, textAlign: "center" }}>
               <input type="hidden" name="c" value={c} />
               <button type="submit" className="gm-linkbtn gm-link">

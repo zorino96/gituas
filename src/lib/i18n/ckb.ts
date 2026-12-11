@@ -1687,6 +1687,8 @@ export const ckb = {
     cancel: "پاشگەزبوونەوە",
     pickHint: "یەک یان چەند پەیجێک هەڵبژێرە.",
     connectSelected: "بەستنەوەی پەیجە هەڵبژێردراوەکان",
+    missingHint: "هەموو پەیجەکانت لێرە نین؟ فەیسبووک تەنها ئەو پەیجانە دەنێرێت کە نیشانە کراون. دوگمەی خوارەوە دابگرە، لە فەیسبووک «Edit previous settings» یان «Edit settings» دابگرە، «Opt in to all current and future Pages» هەڵبژێرە و بەردەوام بە.",
+    morePages: "هەڵبژاردنی پەیجی زیاتر لە فەیسبووک",
     connecting: "پەیوەست دەکرێت…",
     done: "پەیجی فەیسبووکەکەت پەیوەست کرا.",
     continue: "بەردەوام بە",

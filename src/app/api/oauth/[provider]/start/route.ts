@@ -87,7 +87,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   }
 
   try {
-    const url = await buildAuthorizeUrl(upper, tenantId, backTo, session.user.id);
+    const url = here.searchParams.get("more") === "1"
+      ? await buildAuthorizeUrl(upper, tenantId, backTo, session.user.id, { reask: true })
+      : await buildAuthorizeUrl(upper, tenantId, backTo, session.user.id);
     return NextResponse.redirect(url);
   } catch {
     // An opaque code only: the Error text can carry env names or provider details and must never reach the address bar.
