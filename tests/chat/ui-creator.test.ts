@@ -16,7 +16,7 @@ import { ChatScreen } from "@/app/app/assistant/chat-screen";
 import { visibleQuickIds } from "@/app/app/assistant/chat-frame-model";
 import { SideNav } from "@/app/app/nav";
 import { OwnerTypeProvider } from "@/app/app/owner-type-context";
-import { ChatCopyProvider, LangProvider } from "@/lib/i18n/client";
+import { LangProvider } from "@/lib/i18n/client";
 import { ar } from "@/lib/i18n/ar";
 import { ckb } from "@/lib/i18n/ckb";
 import { en } from "@/lib/i18n/en";
@@ -25,7 +25,7 @@ import type { OwnerType } from "@/lib/shop/owner-type";
 
 const menu = (owner: OwnerType) =>
   renderToStaticMarkup(
-    createElement(LangProvider, { lang: "en", children: createElement(OwnerTypeProvider, { value: owner, children: createElement(SideNav, { kind: "MERCHANT", workspace: "x", chat: true }) }) }),
+    createElement(LangProvider, { lang: "en", children: createElement(OwnerTypeProvider, { value: owner, children: createElement(SideNav, { workspace: "x", chat: true }) }) }),
   );
 const screen = (owner: OwnerType, lang: "en" | "ckb" | "ar" = "en") =>
   renderToStaticMarkup(
@@ -33,10 +33,7 @@ const screen = (owner: OwnerType, lang: "en" | "ckb" | "ar" = "en") =>
       lang,
       children: createElement(OwnerTypeProvider, {
         value: owner,
-        children: createElement(ChatCopyProvider, {
-          kind: "shop",
-          children: createElement(ChatScreen, { workspaceId: "w1", thread: null, initialMessages: [], remaining: null, support: { url: "https://example.test", display: "+0" }, coachOn: true } as never),
-        }),
+        children: createElement(ChatScreen, { workspaceId: "w1", thread: null, initialMessages: [], remaining: null, support: { url: "https://example.test", display: "+0" }, coachOn: true } as never),
       }),
     }),
   );

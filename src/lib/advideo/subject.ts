@@ -873,7 +873,7 @@ const PLAIN_WORDS = new Set([
   // Brands, networks, platforms and tools: where it is shown or what it should look like, never a case.
   "netflix", "hbo", "bbc", "cnn", "itv", "pbs", "nbc", "cbs", "abc", "fox", "disney", "hulu", "amazon", "prime", "apple", "google", "discovery", "hollywood",
   "bollywood", "national", "geographic", "natgeo", "vice", "vox", "buzzfeed", "twitter", "snapchat", "pinterest", "whatsapp", "telegram", "gituas",
-  "hawalnoos", "gemini", "claude", "chatgpt", "gpt", "midjourney", "pawan", "ai", "sherlock", "holmes",
+  "gemini", "claude", "chatgpt", "gpt", "midjourney", "pawan", "ai", "sherlock", "holmes",
   // Languages and scripts the video may be made in.
   "arabic", "sorani", "kurmanji", "english", "farsi", "hindi", "urdu", "latin", "hebrew", "language", "languages", "script", "dialect", "translation", "translated",
   // Holidays, days and times: when it is shown, not which case.

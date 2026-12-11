@@ -15,7 +15,6 @@ const ttPhoto = vi.fn();
 vi.mock("@/lib/publishers/tiktok", () => ({ getTikTokPostContext: (...a: unknown[]) => ttContext(...a), publishPhotoToTikTok: (...a: unknown[]) => ttPhoto(...a), publishToTikTok: (...a: unknown[]) => ttVideo(...a) }));
 const tag = vi.fn();
 vi.mock("@/lib/shop/state", () => ({ tagPublishedPost: (...a: unknown[]) => tag(...a) }));
-vi.mock("@/lib/news/publish-record", () => ({ recordNewsPublish: vi.fn() }));
 vi.mock("@/lib/publishers/instagram-finish", () => ({ parkInstagramContainer: vi.fn() }));
 
 import { publishForWorkspace, type PublishInput } from "@/lib/merchant/publish-core";

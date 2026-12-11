@@ -18,15 +18,10 @@ const db = vi.hoisted(() => ({
   shopRule: { count: vi.fn() },
   ruleRun: { count: vi.fn() },
   chatRun: { count: vi.fn() },
-  newsSettings: { findUnique: vi.fn() },
-  newsDraft: { findFirst: vi.fn() },
-  newsItem: { count: vi.fn(), findMany: vi.fn() },
-  newsSource: { findMany: vi.fn() },
 }));
 vi.mock("@/lib/db", () => ({ db }));
 
 import { z } from "zod";
-import { newsFinders } from "@/lib/chat/health/news";
 import { shopFinders } from "@/lib/chat/health/shop";
 import { A, areaLabel, N, type Finder, type Finding, type HealthCtx } from "@/lib/chat/health/types";
 import { toolsFor, toolSpecs } from "@/lib/chat/registry";
@@ -51,8 +46,6 @@ const openRow = (o: { age: number; reason: string; channelType?: string }) => ({
   outcomeReason: o.reason,
   createdAt: at(-o.age),
 });
-/** What the finders select from the desk's settings. */
-const NEWS_SETTINGS = { autoMode: "PUBLISH", autoAccounts: [] as string[], categories: [] as string[], filterMode: "KEYWORDS", updatedAt: at(-3 * DAY), lastFetchedAt: at(-60_000) as Date | null };
 /** Chat runs: `all` failed in the last week, `timedOut` of them ran out of time (the finder asks twice: once for all, once for the timed-out ones). */
 const chatRuns = (all: number, timedOut: number) => db.chatRun.count.mockImplementation(async (a: { where: { OR?: unknown } }) => (a.where.OR ? timedOut : all));
 
@@ -64,14 +57,14 @@ const call = (c: ToolCtx = ctx()) => tool.run(c, tool.schema.parse({}));
 const data = (r: Awaited<ReturnType<typeof call>>) => r.data as Record<string, any>;
 const allMocks = () => Object.values(db).flatMap((t) => Object.values(t) as ReturnType<typeof vi.fn>[]);
 
-/** Everything healthy, for a shop and for a news desk. */
+/** Everything healthy. */
 function clear() {
   db.oAuthCredential.findMany.mockResolvedValue([
     { provider: "META_FACEBOOK", providerAccountId: "fb1", expiresAt: null },
     { provider: "META_INSTAGRAM", providerAccountId: "ig1", expiresAt: null },
   ]);
   db.store.findMany.mockResolvedValue([{ fbPageId: "fb1", igUserId: "ig1", pausedReason: null, automationEnabled: true, plan: "FREE", planPaidUntil: null }]);
-  db.tenant.findUnique.mockResolvedValue({ whatsappNumber: "9647501234567", unlimited: false, kind: "NEWS", plan: "AUTO", planPaidUntil: at(30 * DAY), trialEndsAt: null });
+  db.tenant.findUnique.mockResolvedValue({ whatsappNumber: "9647501234567", unlimited: false });
   for (const fn of [db.scheduledPost.count, db.outboxJob.count, db.order.count, db.product.count, db.shopRule.count, db.ruleRun.count, db.chatRun.count]) {
     fn.mockResolvedValue(0);
   }
@@ -79,11 +72,6 @@ function clear() {
   db.threadPause.findMany.mockResolvedValue([]);
   db.outboxJob.findMany.mockResolvedValue([]);
   db.auditLog.findMany.mockResolvedValue([]);
-  db.newsSettings.findUnique.mockResolvedValue(NEWS_SETTINGS);
-  db.newsItem.findMany.mockResolvedValue([]);
-  db.newsDraft.findFirst.mockResolvedValue({ createdAt: at(-HOUR) });
-  db.newsItem.count.mockResolvedValue(30);
-  db.newsSource.findMany.mockResolvedValue([{ lastError: null }]);
 }
 
 /** A shop with something wrong everywhere: 21 findings (7 urgent, 9 soon, 5 for information). */
@@ -112,17 +100,6 @@ function badShop() {
   chatRuns(8, 2);
 }
 
-/** A news desk with a frozen plan, nothing connected, failing posts and sources: 6 findings (3 urgent, 2 soon, 1 for information). */
-function badDesk() {
-  db.oAuthCredential.findMany.mockResolvedValue([]);
-  db.tenant.findUnique.mockResolvedValue({ kind: "NEWS", plan: "MANUAL", planPaidUntil: null, trialEndsAt: at(-DAY) });
-  db.auditLog.findMany.mockResolvedValue(failedRows(HOUR, HOUR));
-  db.scheduledPost.count.mockImplementation(async (a: { where: { status: string } }) => (a.where.status === "PENDING" ? 1 : 0));
-  db.newsSettings.findUnique.mockResolvedValue({ ...NEWS_SETTINGS, lastFetchedAt: null });
-  db.newsSource.findMany.mockResolvedValue([{ lastError: "x" }, { lastError: "y" }]);
-  chatRuns(3, 0);
-}
-
 beforeEach(() => {
   vi.resetAllMocks();
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -144,10 +121,10 @@ const finder = (area: string, make: () => Promise<Finding[]> | Finding[]): Finde
 const hc = (lang: Lang = "en"): HealthCtx => ({ tenantId: "t1", lang, kind: "shop", base: "/app", now: NOW });
 
 describe("the catalogue", () => {
-  it("is one read tool for shops and news desks, for every role that may read, with no arguments", () => {
+  it("is one read tool for shops, for every role that may read, with no arguments", () => {
     expect(HEALTH_READ_TOOLS.map((t) => t.name)).toEqual(["check_everything"]);
     expect(tool.risk).toBe("read");
-    expect(tool.kinds).toEqual(["shop", "news"]);
+    expect(tool.kinds).toEqual(["shop"]);
     expect(tool.permission).toBe("read");
     expect(tool.schema.safeParse({}).success).toBe(true);
     expect(tool.schema.safeParse({ days: 3 }).success).toBe(false);
@@ -157,9 +134,8 @@ describe("the catalogue", () => {
     expect(tool.untrusted).toBeFalsy();
   });
 
-  it("is offered to a member of a shop and of a desk, and its spec is an empty object", () => {
+  it("is offered to a member of a shop, and its spec is an empty object", () => {
     expect(toolsFor(HEALTH_READ_TOOLS, "shop", "MEMBER").map((t) => t.name)).toEqual(["check_everything"]);
-    expect(toolsFor(HEALTH_READ_TOOLS, "news", "MEMBER").map((t) => t.name)).toEqual(["check_everything"]);
     const spec = toolSpecs(HEALTH_READ_TOOLS)[0].function;
     expect(spec.name).toBe("check_everything");
     expect(spec.parameters).toMatchObject({ type: "object", additionalProperties: false });
@@ -293,12 +269,6 @@ describe("what the model and the person get", () => {
     expect(healthView(none, "en")).toEqual([{ kind: "note", tone: "warn", text: "I could not check: Failed posts." }]);
   });
 
-  it("a healthy news desk is all clear too, and the desk's areas are the ones listed", async () => {
-    const r = await call(ctx({ kind: "news" }));
-    expect(data(r)).toMatchObject({ ok: true, allClear: true });
-    expect(data(r).areasChecked).toEqual(["connections", "plan", "posts", "scheduled", "autopilot", "sources", "chat_actions"]);
-  });
-
   it("information alone keeps ok true but is shown, and is not an 'all clear'", async () => {
     chatRuns(2, 0);
     const r = await call();
@@ -336,26 +306,19 @@ describe("what the model and the person get", () => {
     expect(JSON.stringify(d)).not.toMatch(/content|customer|phone|address/i);
   });
 
-  it("a desk with a frozen plan and nothing connected reads as urgent, in order", async () => {
-    badDesk();
-    const d = data(await call(ctx({ kind: "news" })));
-    expect(d.counts).toEqual({ high: 3, medium: 2, info: 1 });
-    expect((d.findings as { area: string }[]).map((f) => f.area)).toEqual(["connections", "plan", "posts", "scheduled", "sources", "chat_actions"]);
-  });
 });
 
 describe("every query is scoped by the workspace of the session", () => {
-  it.each(["shop", "news"] as const)("%s: every call names this workspace", async (kind) => {
+  it("every call names this workspace", async () => {
     process.env.SHOP_RULES_ENABLED = "1";
     process.env.RULES_DRY_RUN = "1";
-    if (kind === "shop") badShop();
-    else badDesk();
-    await call(ctx({ kind, tenantId: "t-mine" }));
+    badShop();
+    await call(ctx({ tenantId: "t-mine" }));
     const calls = allMocks().flatMap((m) => m.mock.calls);
     expect(calls.length).toBeGreaterThan(8);
     for (const [args] of calls) expect(JSON.stringify(args), JSON.stringify(args)).toContain('"t-mine"');
     // Nothing is read without a limit that could return a whole table.
-    for (const m of [db.oAuthCredential.findMany, db.store.findMany, db.newsSource.findMany]) for (const [args] of m.mock.calls) expect(args.take).toBeLessThanOrEqual(100);
+    for (const m of [db.oAuthCredential.findMany, db.store.findMany]) for (const [args] of m.mock.calls) expect(args.take).toBeLessThanOrEqual(100);
   });
 });
 
@@ -367,50 +330,16 @@ describe("words", () => {
   const STORE = { fbPageId: "fb1", igUserId: "ig1", pausedReason: null, automationEnabled: true, plan: "FREE", planPaidUntil: null };
   const FB = { provider: "META_FACEBOOK", providerAccountId: "fb1", expiresAt: null as Date | null };
   const IG = { provider: "META_INSTAGRAM", providerAccountId: "ig1", expiresAt: null as Date | null };
-  const PAID = { kind: "NEWS", plan: "AUTO", planPaidUntil: at(30 * DAY), trialEndsAt: null as Date | null };
   const weekOnly = async () => failedRows(3 * DAY, 3 * DAY, 3 * DAY);
 
   // Together these make every finding of every finder appear at least once.
-  const scenarios: { kind: "shop" | "news"; set: () => void }[] = [
+  const scenarios: { kind: "shop"; set: () => void }[] = [
     { kind: "shop", set: badShop },
     { kind: "shop", set: () => { db.oAuthCredential.findMany.mockResolvedValue([]); db.store.findMany.mockResolvedValue([]); } },
     { kind: "shop", set: () => db.store.findMany.mockResolvedValue([{ ...STORE, pausedReason: "token" }]) },
     { kind: "shop", set: () => db.oAuthCredential.findMany.mockResolvedValue([{ ...FB, expiresAt: at(3 * DAY) }, IG]) },
     { kind: "shop", set: () => db.auditLog.findMany.mockImplementation(weekOnly) },
     { kind: "shop", set: () => db.store.findMany.mockResolvedValue([{ ...STORE, plan: "PRO", planPaidUntil: at(2 * DAY) }]) },
-    { kind: "news", set: badDesk },
-    { kind: "news", set: () => db.oAuthCredential.findMany.mockResolvedValue([{ ...FB, expiresAt: at(-DAY) }, { ...IG, expiresAt: at(-DAY) }]) },
-    { kind: "news", set: () => db.oAuthCredential.findMany.mockResolvedValue([{ ...FB, expiresAt: at(-DAY) }, { ...IG, expiresAt: at(DAY * 20) }]) },
-    { kind: "news", set: () => db.oAuthCredential.findMany.mockResolvedValue([FB, { ...IG, expiresAt: at(-DAY) }]) },
-    { kind: "news", set: () => db.oAuthCredential.findMany.mockResolvedValue([FB, { ...FB, providerAccountId: "fb2", expiresAt: at(-DAY) }, IG]) },
-    {
-      kind: "news",
-      set: () => {
-        db.oAuthCredential.findMany.mockResolvedValue([FB, { ...FB, providerAccountId: "fb2", expiresAt: at(-DAY) }, IG]);
-        db.newsSettings.findUnique.mockResolvedValue({ ...NEWS_SETTINGS, autoAccounts: ["FB:fb2"] });
-      },
-    },
-    { kind: "news", set: () => db.oAuthCredential.findMany.mockResolvedValue([{ ...FB, expiresAt: at(2 * DAY) }, IG]) },
-    { kind: "news", set: () => db.tenant.findUnique.mockResolvedValue({ ...PAID, planPaidUntil: null, trialEndsAt: at(2 * DAY - HOUR) }) },
-    { kind: "news", set: () => db.tenant.findUnique.mockResolvedValue({ ...PAID, planPaidUntil: at(HOUR) }) },
-    {
-      kind: "news",
-      set: () => {
-        db.newsSettings.findUnique.mockResolvedValue({ ...NEWS_SETTINGS, lastFetchedAt: null });
-        db.newsItem.count.mockResolvedValue(0);
-      },
-    },
-    { kind: "news", set: () => db.newsSettings.findUnique.mockResolvedValue({ ...NEWS_SETTINGS, lastFetchedAt: at(-8 * HOUR) }) },
-    { kind: "news", set: () => db.newsItem.count.mockResolvedValue(0) },
-    {
-      kind: "news",
-      set: () => {
-        db.newsDraft.findFirst.mockResolvedValue(null);
-        db.newsItem.findMany.mockResolvedValue([{ category: "politics", subcategory: null }]);
-      },
-    },
-    { kind: "news", set: () => db.newsSource.findMany.mockResolvedValue([]) },
-    { kind: "news", set: () => db.newsSource.findMany.mockResolvedValue([{ lastError: "x" }, { lastError: null }]) },
   ];
 
   /** Every finding of every scenario, in one language. */
@@ -422,8 +351,7 @@ describe("words", () => {
       sc.set();
       process.env.SHOP_RULES_ENABLED = "1";
       process.env.RULES_DRY_RUN = "1";
-      const finders = sc.kind === "shop" ? shopFinders() : newsFinders();
-      out.push(...(await runFinders(finders, { ...hc(lang), kind: sc.kind, base: sc.kind === "shop" ? "/app" : "/newsroom" })).findings);
+      out.push(...(await runFinders(shopFinders(), { ...hc(lang), kind: sc.kind, base: "/app" })).findings);
     }
     return out;
   }
@@ -432,9 +360,9 @@ describe("words", () => {
     return (await collect(lang)).flatMap((f) => [f.text, f.todo ?? ""]).filter(Boolean);
   }
 
-  it("the scenarios reach every finding of every finder (43 of them), each with a sentence, advice and an English fix", async () => {
+  it("the scenarios reach every finding of every finder (26 of them), each with a sentence, advice and an English fix", async () => {
     const all = await collect("en");
-    expect(new Set(all.map((f) => f.fix)).size).toBe(43);
+    expect(new Set(all.map((f) => f.fix)).size).toBe(26);
     for (const f of all) {
       expect(f.text.length, f.fix).toBeGreaterThan(15);
       expect(f.todo?.length, f.fix).toBeGreaterThan(5);
@@ -488,7 +416,7 @@ describe("words", () => {
 
   it("the badges and the area labels exist in all three languages", () => {
     for (const lang of ["ckb", "ar", "en"] as const) {
-      const r = { findings: [finding("orders", "high"), finding("posts", "medium"), finding("rules", "info")], checked: [], notChecked: ["connections", "autopilot", "sources", "plan"] };
+      const r = { findings: [finding("orders", "high"), finding("posts", "medium"), finding("rules", "info")], checked: [], notChecked: ["connections", "settings", "chat_actions"] };
       const list = healthView(r, lang)[0] as { items: { badge: string }[] };
       expect(new Set(list.items.map((i) => i.badge)).size).toBe(3);
       for (const a of r.notChecked) expect(areaLabel(a, lang)).not.toBe(a);

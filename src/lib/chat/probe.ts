@@ -2,7 +2,7 @@
 // route: a throwaway workspace asks one question, the turn is summarised, and everything it made is deleted. The workspace is on the
 // default autonomy (ASK), so a write the model proposes stays a proposal and never runs. Only shapes and short texts are returned.
 
-import { setupNewsDesk } from "@/app/app/data";
+
 import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
 import { toolSpecs, toolsFor } from "./registry";
@@ -21,11 +21,10 @@ export async function chatProbe(text: string, lang: Lang = "en", kind: ChatKind 
   }
   const tag = `probe${Date.now().toString(36)}`;
   const user = await db.user.create({ data: { email: `${tag}@example.invalid`, name: "chat probe" } });
-  const tenant = await db.tenant.create({ data: { name: tag, slug: tag, ownerId: user.id, kind: kind === "news" ? "NEWS" : "MERCHANT", kindChosen: true, unlimited: kind === "shop" } });
+  const tenant = await db.tenant.create({ data: { name: tag, slug: tag, ownerId: user.id, kind: "MERCHANT", kindChosen: true, unlimited: true } });
   try {
     await db.membership.create({ data: { tenantId: tenant.id, userId: user.id, role: "OWNER" } });
-    if (kind === "news") await db.$transaction((tx) => setupNewsDesk(tx, tenant.id));
-    else await db.store.create({ data: { tenantId: tenant.id, name: `${tag} shop`, plan: "UNLIMITED" } });
+    await db.store.create({ data: { tenantId: tenant.id, name: `${tag} shop`, plan: "UNLIMITED" } });
     const events: ChatEvent[] = [];
     const t0 = Date.now();
     await executeChatRequest({ tenantId: tenant.id, userId: user.id, role: "OWNER", kind, lang }, { workspaceId: tenant.id, text }, (e) => events.push(e));

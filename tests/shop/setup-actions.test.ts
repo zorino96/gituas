@@ -50,20 +50,15 @@ describe("who may save the interview", () => {
 
   it("nobody, while the interview is switched off", async () => {
     delete process.env.BUSINESS_PROFILE_ENABLED;
-    refused(await saveProfileStepAction("s1", { goal: "sell" }, meta), en.nr.team.roles.notAllowed);
-    refused(await finishInterviewAction("s1", []), en.nr.team.roles.notAllowed);
+    refused(await saveProfileStepAction("s1", { goal: "sell" }, meta), en.common.notAllowed);
+    refused(await finishInterviewAction("s1", []), en.common.notAllowed);
     expect(db.store.findFirst).not.toHaveBeenCalled();
-  });
-
-  it("nobody in a news desk", async () => {
-    session.currentWorkspace.mockResolvedValue(ws({ kind: "NEWS" }));
-    refused(await saveProfileStepAction("s1", { goal: "sell" }, meta), en.nr.team.roles.notAllowed);
   });
 
   it("not a member without the configure permission", async () => {
     session.currentWorkspace.mockResolvedValue(ws({ role: "MEMBER" }));
-    refused(await saveProfileStepAction("s1", { goal: "sell" }, meta), en.nr.team.roles.notAllowed);
-    refused(await finishInterviewAction("s1", []), en.nr.team.roles.notAllowed);
+    refused(await saveProfileStepAction("s1", { goal: "sell" }, meta), en.common.notAllowed);
+    refused(await finishInterviewAction("s1", []), en.common.notAllowed);
     expect(db.store.findFirst).not.toHaveBeenCalled();
   });
 

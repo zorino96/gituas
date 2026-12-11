@@ -13,7 +13,7 @@ import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { dict, getLang } from "@/lib/i18n";
 import { isOwnBlobUrl, isOwnPathname } from "@/lib/merchant/caption";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { cleanHeadline, HEADLINE_MAX, isStudioAspect, isStudioPreset, type StudioPreset } from "@/lib/studio/presets";
 import { renderFinal, startImage, type StartFailure } from "@/lib/studio/jobs";
 import { studioReadyFor } from "@/lib/studio/ready";

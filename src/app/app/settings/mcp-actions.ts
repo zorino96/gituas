@@ -6,7 +6,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { MCP_MAX_KEYS, mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { MCP_SCOPES, formatScopes, randomToken, sha256hex } from "@/lib/mcp/tokens";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "../data";
 
 /** The workspace of the signed-in person, only when AI apps are on for it and the role may configure. */

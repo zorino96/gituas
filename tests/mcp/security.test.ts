@@ -37,21 +37,17 @@ describe("routing on the shop domain", () => {
     });
     expect(routeFor("www.gituas.com", "/mcp-link/connect", "?t=x.y")).toEqual({ kind: "redirect", url: "https://gituas.com/mcp-link/connect?t=x.y", permanent: true });
   });
-  it("moves MCP paths off the newsroom domain to the shop, without touching other newsroom rules", () => {
-    expect(routeFor("hawalnoos.com", "/mcp", "")).toEqual({ kind: "redirect", url: "https://gituas.com/mcp" });
-    expect(routeFor("hawalnoos.com", "/.well-known/oauth-authorization-server", "")).toEqual({ kind: "redirect", url: "https://gituas.com/.well-known/oauth-authorization-server" });
-    expect(routeFor("www.hawalnoos.com", "/mcp-oauth/authorize", "?x=1")).toEqual({ kind: "redirect", url: "https://gituas.com/mcp-oauth/authorize?x=1" });
-    expect(routeFor("hawalnoos.com", "/newsroom/news", "")).toEqual(NEXT);
-    expect(routeFor("hawalnoos.com", "/", "")).toEqual({ kind: "rewrite", path: "/newsroom" });
+  it("moves MCP paths off the retired newsroom domain to the shop", () => {
+    expect(routeFor("hawalnoos.com", "/mcp", "")).toEqual({ kind: "redirect", url: "https://gituas.com/mcp", permanent: true });
+    expect(routeFor("hawalnoos.com", "/.well-known/oauth-authorization-server", "")).toEqual({ kind: "redirect", url: "https://gituas.com/.well-known/oauth-authorization-server", permanent: true });
+    expect(routeFor("www.hawalnoos.com", "/mcp-oauth/authorize", "?x=1")).toEqual({ kind: "redirect", url: "https://gituas.com/mcp-oauth/authorize?x=1", permanent: true });
   });
   it("does not capture look-alike paths", () => {
     expect(routeFor("gituas.com", "/mcpx", "")).toEqual(NEXT);
-    expect(routeFor("hawalnoos.com", "/mcpx", "")).toEqual(NEXT);
-    expect(routeFor("hawalnoos.com", "/mcp-other", "")).toEqual(NEXT);
   });
   it("leaves other shop rules as they were", () => {
     expect(routeFor("gituas.com", "/", "")).toEqual({ kind: "rewrite", path: "/welcome" });
-    expect(routeFor("gituas.com", "/newsroom/news", "")).toEqual({ kind: "redirect", url: "https://hawalnoos.com/newsroom/news" });
+    expect(routeFor("gituas.com", "/newsroom/news", "")).toEqual(NEXT);
   });
 });
 

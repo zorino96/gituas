@@ -7,7 +7,7 @@ import { rememberWorkspace } from "@/app/app/data";
 import { db } from "@/lib/db";
 import { consumeLink, peekLink } from "@/lib/mcp/links";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 
 const PROVIDERS = new Set(["facebook", "instagram", "tiktok", "youtube", "whatsapp"]);
 

@@ -24,7 +24,7 @@ export async function addCredit(tenantId: string, usd: number): Promise<void> {
 
 /**
  * The balance in USD. A shop workspace that has not had its starter credit gets it now (once); the
- * newsroom has its own budget and is left alone. A workspace created after the Free trial (ML-4) is not given the starter:
+ * A workspace created after the Free trial (ML-4) is not given the starter:
  * it has the trial instead (src/lib/billing/free-trial.ts); an existing one keeps it, and when the trial cannot be read
  * (`off`) the old rule stands.
  */

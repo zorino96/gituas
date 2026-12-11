@@ -7,7 +7,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { currentWorkspace } from "@/app/app/data";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { canMarkCod, isCodOutcome, MARKABLE_STATUSES } from "@/lib/orders/bad-cod";
 import { isCityCode } from "@/lib/orders/cities";
 import { noticeOrderStatusChange } from "@/lib/orders/notice";
@@ -40,7 +40,7 @@ export interface OrderInput {
 async function engagedWorkspace() {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { error: t.actions.common.signIn } as const;
-  if (!can(ws.role, "engage")) return { error: t.nr.team.roles.notAllowed } as const;
+  if (!can(ws.role, "engage")) return { error: t.common.notAllowed } as const;
   return { ws, m: { ...t.actions.common, ...t.actions.orders } } as const;
 }
 

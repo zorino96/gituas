@@ -4,7 +4,7 @@
 // The Graph calls are in src/lib/publishers/instagram-profile.ts; the checks in src/lib/shop/ice-breakers.ts.
 
 import { auth } from "@/auth";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { loadIceBreakers, loadPersistentMenu, saveIceBreakers, savePersistentMenu } from "@/lib/publishers/instagram-profile";
 import { cleanIceBreakers, cleanMenu, type IceBreaker, type MenuItem, type ProfileError } from "@/lib/shop/ice-breakers";
 import { currentWorkspace } from "../data";

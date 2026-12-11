@@ -20,7 +20,6 @@ const m = vi.hoisted(() => {
 vi.mock("@/lib/db", () => ({ db: m.db }));
 vi.mock("@/lib/billing/invoices", () => ({ expireOverdue: vi.fn(async () => ({ expired: 0 })) }));
 vi.mock("@/lib/chat/store", () => ({ pruneChats: vi.fn(async () => 0) }));
-vi.mock("@/lib/news/cleanup", () => ({ pruneNewsItems: vi.fn(async () => 0) }));
 vi.mock("@/lib/mcp/cleanup", () => ({ pruneMcp: vi.fn(async () => ({ codes: 0, links: 0, grants: 0 })) }));
 vi.mock("@/lib/orders/ai-audience", () => ({ refreshStaleAudiences: vi.fn(async () => 0) }));
 vi.mock("@/lib/publishers/ig-upkeep", () => ({ igUpkeep: vi.fn(async () => 0) }));

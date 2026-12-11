@@ -1,7 +1,7 @@
 // Which workspace a person is acting in when they belong to several: the one
 // their cookie names (only if it is still theirs), else their earliest claimed
 // one, else their earliest. Claimed first, so an invitee's empty placeholder
-// workspace never wins over the desk they joined.
+// workspace never wins over the one they joined.
 
 export interface WorkspaceCandidate {
   id: string;

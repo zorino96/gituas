@@ -27,7 +27,7 @@ function cleanPath(path: string): string {
   return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
 }
 
-/** The gate belongs to the shop's own domain (and a local run); the newsroom, previews and vercel.app forwarder are left alone. */
+/** The gate belongs to the shop's own domain (and a local run); previews and vercel.app forwarder are left alone. */
 export function isGateHost(hostHeader: string): boolean {
   const host = hostHeader.toLowerCase().split(":")[0];
   return host === "gituas.com" || host === "www.gituas.com" || host === "localhost" || host === "127.0.0.1";

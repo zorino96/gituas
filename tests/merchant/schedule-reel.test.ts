@@ -16,12 +16,7 @@ vi.mock("@/lib/db", () => ({
     },
   },
 }));
-vi.mock("@/lib/billing/limits", () => ({
-  assertWithin: async () => {},
-  LimitReached: class extends Error {},
-  limitMessage: () => "limit",
-  newsroomFrozenError: async () => null,
-}));
+
 vi.mock("@/lib/i18n", async () => {
   const real = await vi.importActual<typeof import("@/lib/i18n")>("@/lib/i18n");
   return { ...real, getLang: async () => "en" };

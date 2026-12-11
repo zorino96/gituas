@@ -1,7 +1,7 @@
 import { takeDaily } from "@/lib/ai/slots";
 import { invalidateIfPending } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
-import { codeProblem, DESK_COMP_UNTIL, hashCode, looksLikeCode } from "./redeem-code";
+import { codeProblem, hashCode, looksLikeCode } from "./redeem-code";
 
 export type RedeemResult = { ok: true; stores: number; already: boolean } | { ok: false; error: "invalid" | "rate" | "failed" };
 
@@ -10,11 +10,11 @@ const TRIES_PER_DAY = 10;
 
 /**
  * Redeems a code for a workspace: every store of a shop workspace goes to UNLIMITED (and stores connected later are born
- * UNLIMITED), a news desk goes to Enterprise paid up to 2099. A code that is revoked, expired, used up or unknown gives the
+ * UNLIMITED). A code that is revoked, expired, used up or unknown gives the
  * same answer, so a guess learns nothing. Redeeming the same code twice in one workspace changes nothing.
  */
-export async function redeemCode(opts: { tenantId: string; userId: string; kind: string; raw: string }): Promise<RedeemResult> {
-  const { tenantId, userId, kind, raw } = opts;
+export async function redeemCode(opts: { tenantId: string; userId: string; raw: string }): Promise<RedeemResult> {
+  const { tenantId, userId, raw } = opts;
   let tries: number[];
   try {
     tries = await Promise.all([takeDaily(tenantId, "redeem_try", 1, TRIES_PER_DAY), takeDaily(userId, "redeem_try", 1, TRIES_PER_DAY)]);
@@ -39,7 +39,7 @@ export async function redeemCode(opts: { tenantId: string; userId: string; kind:
       // A code that has since expired or been revoked gives nothing again (the daily sweep, endLapsedCodes, takes its plan away).
       if (code && again && !code.revokedAt && !(code.expiresAt && code.expiresAt.getTime() <= now.getTime())) {
         // Already redeemed here: say so, and make sure the plan is still in place.
-        const stores = await grant(tx, tenantId, kind);
+        const stores = await grant(tx, tenantId);
         return { ok: true as const, stores, already: true };
       }
       if (!code || codeProblem(code, now)) return { ok: false as const, error: "invalid" as const };
@@ -47,13 +47,11 @@ export async function redeemCode(opts: { tenantId: string; userId: string; kind:
       const taken = await tx.redeemCode.updateMany({ where: { id: code.id, revokedAt: null, uses: { lt: code.maxUses } }, data: { uses: { increment: 1 } } });
       if (taken.count !== 1) return { ok: false as const, error: "invalid" as const };
       await tx.redemption.create({ data: { codeId: code.id, tenantId, userId } });
-      const stores = await grant(tx, tenantId, kind);
+      const stores = await grant(tx, tenantId);
       // A payment link made before the code is no longer payable: it could not change the plan any more.
-      if (kind !== "NEWS") {
-        const open = await tx.invoice.findMany({ where: { tenantId, product: "SHOP", status: "PENDING" }, select: { id: true } });
-        cancelled = open.map((r) => r.id);
-        if (cancelled.length) await tx.invoice.updateMany({ where: { id: { in: cancelled }, status: "PENDING" }, data: { status: "CANCELLED" } });
-      }
+      const open = await tx.invoice.findMany({ where: { tenantId, product: "SHOP", status: "PENDING" }, select: { id: true } });
+      cancelled = open.map((r) => r.id);
+      if (cancelled.length) await tx.invoice.updateMany({ where: { id: { in: cancelled }, status: "PENDING" }, data: { status: "CANCELLED" } });
       await tx.auditLog.create({
         data: { tenantId, actor: "USER", action: "billing.test_code", reasoning: "Redeemed a test code: no limits on this workspace.", metadata: { codeId: code.id, stores } },
       });
@@ -70,11 +68,7 @@ export async function redeemCode(opts: { tenantId: string; userId: string; kind:
 
 type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 
-async function grant(tx: Tx, tenantId: string, kind: string): Promise<number> {
-  if (kind === "NEWS") {
-    await tx.tenant.update({ where: { id: tenantId }, data: { unlimited: true, plan: "ENTERPRISE", planPaidUntil: DESK_COMP_UNTIL } });
-    return 0;
-  }
+async function grant(tx: Tx, tenantId: string): Promise<number> {
   await tx.tenant.update({ where: { id: tenantId }, data: { unlimited: true } });
   const r = await tx.store.updateMany({ where: { tenantId }, data: { plan: "UNLIMITED", planPaidUntil: null } });
   return r.count;
@@ -96,7 +90,7 @@ const liveCode = () => ({ revokedAt: null });
  * Daily: a shop workspace that got UNLIMITED from test codes, all of which have since been REVOKED, drops back the way a lapsed
  * plan does (its UNLIMITED stores go to FREE, and new shops are no longer born UNLIMITED). An expired code is not a revoked one:
  * its workspaces keep what it gave. A workspace still holding one unrevoked code keeps it; a workspace set to unlimited with no
- * redemption at all (by hand) is never touched. News desks are left alone here. Returns how many workspaces were downgraded.
+ * redemption at all (by hand) is never touched. Returns how many workspaces were downgraded.
  * One failing workspace does not stop the others.
  */
 export async function endLapsedCodes(): Promise<number> {

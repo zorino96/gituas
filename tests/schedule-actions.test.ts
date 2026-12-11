@@ -9,7 +9,6 @@ const m = vi.hoisted(() => ({
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/mcp/actor", () => ({ currentActor: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: { scheduledPost: { findMany: m.findMany, updateMany: m.updateMany } } }));
-vi.mock("@/lib/billing/limits", () => ({ assertWithin: vi.fn(), LimitReached: class extends Error {}, limitMessage: vi.fn(), newsroomFrozenError: vi.fn() }));
 vi.mock("@/lib/i18n", async () => {
   const { en } = await import("@/lib/i18n/en");
   return { dict: () => en, getLang: async () => "en" };

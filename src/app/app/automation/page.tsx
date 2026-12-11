@@ -2,7 +2,7 @@ import { storeChoices } from "@/lib/shop/store-labels";
 import Link from "next/link";
 
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { loadBuyerProfile } from "@/lib/orders/audience";
 import { cityFees } from "@/lib/shop/compose";
 import { loadShopState } from "@/lib/shop/state";
@@ -22,7 +22,7 @@ const iso = (raw: string | undefined) => {
 export default async function AutomationPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
   const ws = await requireWorkspace();
   const t = dict(await getLang());
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{t.nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "configure")) return <p className="gm-note warn">{t.common.notAllowed}</p>;
 
   const sp = await searchParams;
   const conns = await loadConnections(ws.id);

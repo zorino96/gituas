@@ -7,7 +7,6 @@ vi.mock("@/lib/publishers/facebook", () => ({ publishToFacebookPage: vi.fn() }))
 vi.mock("@/lib/publishers/youtube", () => ({ publishToYouTube: vi.fn() }));
 vi.mock("@/lib/publishers/tiktok", () => ({ getTikTokPostContext: vi.fn(), publishPhotoToTikTok: vi.fn(), publishToTikTok: vi.fn() }));
 vi.mock("@/lib/shop/state", () => ({ tagPublishedPost: vi.fn() }));
-vi.mock("@/lib/news/publish-record", () => ({ recordNewsPublish: vi.fn() }));
 const igPublish = vi.fn();
 vi.mock("@/lib/publishers/instagram", () => ({ publishToInstagram: (...a: unknown[]) => igPublish(...a) }));
 const park = vi.fn();

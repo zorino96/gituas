@@ -3,7 +3,6 @@ import Link from "next/link";
 import "@/app/(site)/site.css";
 import { gmFontVars } from "@/app/app/fonts";
 import { dirOf } from "@/lib/i18n/lang";
-import { NEWSROOM_ORIGIN } from "@/lib/hosts";
 import { CHROME } from "@/lib/site/chrome";
 import { DOC_LANG, SITE_TO_LANG, sitePath, type SiteLang } from "@/lib/site/langs";
 import { SOCIAL_PROFILES } from "@/lib/site/profiles";
@@ -63,7 +62,6 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
             <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp}</Link>
             <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi}</Link>
             <Link href={sitePath(lang, "/facts")}>{c.nav.facts}</Link>
-            <a href={NEWSROOM_ORIGIN}>{c.footer.newsroom}</a>
           </nav>
           <nav aria-label={c.footer.legal}>
             <p className="site-foot-h">{c.footer.legal}</p>

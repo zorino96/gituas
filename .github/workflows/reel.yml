@@ -1,6 +1,6 @@
 name: reel
-# Renders Hawalnoos auto-videos (Remotion, reel/) and the shops' AI video ads (Python + Skia, adfilm/): claims
-# jobs from the app, renders them, uploads each to Blob with a one-file token and reports back.
+# Renders the shops' AI video ads (Python + Skia, adfilm/): claims jobs from the app, renders them,
+# uploads each to Blob with a one-file token and reports back.
 # Quiet when nothing is waiting.
 on:
   schedule:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    # The newsroom reels, then either two ads (a few minutes each) or one story (up to 20 minutes, see adfilm/worker.mjs;
+    # Either two ads (a few minutes each) or one story (up to 20 minutes, see adfilm/worker.mjs;
     # a run takes one story at a time, src/app/api/cron/ad-jobs). Nothing is uploaded until the end, so a run cut off by
     # this limit would lose a video that was already drawn: the limit is well above the longest thing a run can hold.
     timeout-minutes: 45
@@ -24,16 +24,12 @@ jobs:
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          if [ -z "$CRON_SECRET" ]; then echo "n=0" >> "$GITHUB_OUTPUT"; echo "reels=0" >> "$GITHUB_OUTPUT"; echo "ads=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$CRON_SECRET" ]; then echo "n=0" >> "$GITHUB_OUTPUT"; echo "ads=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           body=$(curl -fsS -m 30 -H "Authorization: Bearer $CRON_SECRET" "https://gituas.com/api/cron/reel-jobs?peek=1" || echo '{"waiting":0}')
           n=$(echo "$body" | sed -nE 's/.*"waiting":([0-9]+).*/\1/p')
-          reels=$(echo "$body" | sed -nE 's/.*"reels":([0-9]+).*/\1/p')
           ads=$(echo "$body" | sed -nE 's/.*"ads":([0-9]+).*/\1/p')
-          # An older app answers only "waiting": those are all reels.
-          if [ -z "$reels" ]; then reels="${n:-0}"; fi
-          echo "waiting: ${n:-0} (reels ${reels:-0}, ads ${ads:-0})"
+          echo "waiting: ${n:-0} (ads ${ads:-0})"
           echo "n=${n:-0}" >> "$GITHUB_OUTPUT"
-          echo "reels=${reels:-0}" >> "$GITHUB_OUTPUT"
           echo "ads=${ads:-0}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.peek.outputs.n != '0'
@@ -44,19 +40,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            reel/package-lock.json
-            adfilm/package-lock.json
-      - name: Install
-        if: steps.peek.outputs.reels != '0'
-        working-directory: reel
-        run: npm ci --no-audit --no-fund
-      - name: Render
-        if: steps.peek.outputs.reels != '0'
-        working-directory: reel
-        env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: node worker.mjs
+          cache-dependency-path: adfilm/package-lock.json
       # AI video ads: a script and a voice written by the app, drawn here by render.py. Three steps, so the
       # picture and clip decoders (which read files the shops uploaded) never run in a step that has the
       # secret: fetch and upload have it, the drawing in between does not.

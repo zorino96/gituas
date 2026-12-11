@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
@@ -11,8 +9,8 @@ import { limitsOf } from "@/lib/shop/tenant-plans";
 import { isOwnPathname } from "@/lib/merchant/caption";
 import type { AutoDraft } from "@/lib/shop/autopilot";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
-import { baseFor, currentWorkspace, loadAccountLists, loadConnections, requireWorkspace } from "../data";
+import { can } from "@/lib/workspace/roles";
+import { loadAccountLists, loadConnections, requireWorkspace } from "../data";
 import type { AiMediaConfig, AiRefView } from "./ai-media-panel";
 import { PublishClient } from "./publish-client";
 import { listScheduled } from "./schedule-actions";
@@ -20,7 +18,7 @@ import { listScheduled } from "./schedule-actions";
 // Instagram video containers are polled for up to ~45 s before publishing.
 export const maxDuration = 60;
 
-export default async function PublishPage({ searchParams }: { searchParams: Promise<{ draft?: string; video?: string; to?: string; studio?: string; auto?: string }> }) {
+export default async function PublishPage({ searchParams }: { searchParams: Promise<{ to?: string; studio?: string; auto?: string }> }) {
   const t = dict(await getLang());
   const ws = await requireWorkspace();
   if (!can(ws.role, "publish")) {
@@ -30,26 +28,22 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
       </p>
     );
   }
-  const { draft: draftId, video: videoId, to, studio: studioId, auto } = await searchParams;
+  const { to, studio: studioId, auto } = await searchParams;
   // "?to=TT" or "?to=YT": open with only that platform on (the videos list's one-click links).
   const targets = (typeof to === "string" ? to.split(",") : []).filter((x): x is "TT" | "YT" | "FB" | "IG" => ["TT", "YT", "FB", "IG"].includes(x));
-  const [lists, conns, draft, products, scheduled, video, studio] = await Promise.all([
+  const [lists, conns, products, scheduled, studio] = await Promise.all([
     loadAccountLists(ws.id),
     loadConnections(ws.id),
-    draftId ? db.newsDraft.findFirst({ where: { id: draftId, tenantId: ws.id }, include: { item: true } }) : null,
+
     db.product.findMany({ where: { active: true, store: { tenantId: ws.id } }, select: { id: true, name: true, storeId: true }, orderBy: { updatedAt: "desc" } }),
     listScheduled(),
-    // The draft's own rendered video (src/lib/news/video.ts), posted instead of its card.
-    draftId && videoId
-      ? db.newsVideo.findFirst({ where: { id: videoId, tenantId: ws.id, draftId, status: { in: ["RENDERED", "POSTING", "POSTED"] } }, select: { videoUrl: true, videoPath: true } })
-      : null,
     // A finished Studio ad (src/app/app/studio), posted with its product so replies know what it sells.
-    typeof studioId === "string" && !draftId
+    typeof studioId === "string"
       ? db.studioAsset.findFirst({ where: { id: studioId, tenantId: ws.id, status: "DONE", finalUrl: { not: null } }, select: { finalUrl: true, finalPath: true, headline: true, productId: true } })
       : null,
   ]);
   // The shop autopilot's last prepared post (src/lib/shop/autopilot.ts), for the one tap to TikTok / YouTube.
-  const autoDraft = auto && !draftId && !studio
+  const autoDraft = auto && !studio
     ? ((await db.store.findFirst({ where: { tenantId: ws.id, autoDraft: { not: Prisma.DbNull } }, orderBy: { autoLastAt: "desc" }, select: { autoDraft: true } }))?.autoDraft as AutoDraft | undefined)
     : undefined;
   const fromAuto = autoDraft?.media && isOwnPathname(autoDraft.media.pathname, ws.id)
@@ -60,8 +54,6 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
         ...(targets.length ? { targets } : {}),
       }
     : undefined;
-  const hasCard = !!(draft?.cardUrl && draft?.cardPath);
-  const hasVideo = !!(video?.videoUrl && video.videoPath);
   const fromStudio = studio?.finalUrl && studio.finalPath
     ? {
         caption: studio.headline,
@@ -70,19 +62,10 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
         ...(targets.length ? { targets } : {}),
       }
     : undefined;
-  const initial = draft && (hasCard || hasVideo)
-    ? {
-        newsDraftId: draft.id,
-        caption: `${draft.headline.trim()}\n\n${draft.body.trim()}`,
-        media: hasVideo
-          ? { url: video!.videoUrl!, pathname: video!.videoPath!, type: "VIDEO" as const }
-          : { url: draft.cardUrl!, pathname: draft.cardPath!, type: "IMAGE" as const },
-        ...(targets.length ? { targets } : {}),
-      }
-    : undefined;
+
   // "Create it with AI": a picture or a video, for a shop. Offered by what the plans give.
   let ai: AiMediaConfig | null = null;
-  if (ws.kind === "MERCHANT") {
+  {
     const stores = await db.store.findMany({ where: { tenantId: ws.id }, orderBy: { createdAt: "asc" }, select: { id: true, fbPageId: true, igUserId: true }, take: 15 });
     // The same shop the Video page opens on: the one whose Page or Instagram account is the connected one, else the oldest.
     const connectedIds = [conns.META_FACEBOOK.accountId, conns.META_INSTAGRAM.accountId].filter((id): id is string => !!id);
@@ -121,16 +104,11 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
   }
   return (
     <>
-      {draft && !hasCard && !hasVideo && (
-        <p className="gm-note warn" style={{ marginBottom: 12 }}>
-          {t.publish.draftStale}{" "}
-          <Link href={`${baseFor(ws.kind)}/news/${draft.itemId}`} className="gm-link">{t.common.open}</Link>
-        </p>
-      )}
+
       <PublishClient
         workspaceId={ws.id}
         products={products.map((p) => ({ id: p.id, name: p.name }))}
-        initial={initial ?? fromStudio ?? fromAuto}
+        initial={fromStudio ?? fromAuto}
         ai={ai}
         scheduled={scheduled}
         accounts={{

@@ -99,14 +99,11 @@ describe("WhatsApp connect link", () => {
     expect(h.links[0].usedAt).toBeNull();
   });
 
-  it("refuses a role that may not configure, a news desk, a non-member and another person, and switches nothing", async () => {
+  it("refuses a role that may not configure, a non-member and another person, and switches nothing", async () => {
     h.members[0].role = "EDITOR";
     expect(await press(await single("whatsapp", "META_WHATSAPP"))).toEqual({ ok: false });
     expect(await press(await hub(), "whatsapp")).toEqual({ ok: false });
     h.members[0].role = "OWNER";
-    h.members[0].tenant.kind = "NEWS";
-    expect(await press(await single("whatsapp", "META_WHATSAPP"))).toEqual({ ok: false });
-    expect(await press(await hub(), "whatsapp")).toEqual({ ok: false });
     expect(await press(await single("whatsapp", "META_WHATSAPP", "t9"))).toEqual({ ok: false });
     const t = await single("whatsapp", "META_WHATSAPP");
     h.userId = "u2";

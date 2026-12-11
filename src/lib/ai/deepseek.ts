@@ -1,5 +1,5 @@
 // DeepSeek: the stand-by for kurd.gg. completeJson (./provider.ts) goes to it only AFTER kurd.gg has failed (down, busy,
-// slow, a reply that does not fit), so a shop's assistant and replies and the newsroom keep answering through an outage.
+// slow, a reply that does not fit), so a shop's assistant and replies keep answering through an outage.
 //   DEEPSEEK_API_KEY      required for the stand-by to exist
 //   AI_FALLBACK_ENABLED=0 switches the stand-by off without removing the key
 //   DEEPSEEK_MODEL        the fast model (default deepseek-flash); DEEPSEEK_MODEL_PRO the careful one (default deepseek-v4-pro)

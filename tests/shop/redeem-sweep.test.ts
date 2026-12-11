@@ -107,9 +107,9 @@ import { invalidateIfPending } from "@/lib/billing/wayl";
 const NOW = new Date("2026-12-10T12:00:00Z");
 const DAY = 86_400_000;
 const code = (id: string, over: Partial<Code> = {}) => codes().push({ id, codeHash: `h-${id}`, maxUses: 5, uses: 1, expiresAt: null, revokedAt: null, ...over });
-const shop = (id: string, kind = "MERCHANT") => {
-  tenants().push({ id, kind, unlimited: true });
-  stores().push({ id: `${id}-s`, tenantId: id, plan: kind === "NEWS" ? "FREE" : "UNLIMITED", planPaidUntil: null });
+const shop = (id: string) => {
+  tenants().push({ id, kind: "MERCHANT", unlimited: true });
+  stores().push({ id: `${id}-s`, tenantId: id, plan: "UNLIMITED", planPaidUntil: null });
 };
 
 beforeEach(() => {
@@ -146,11 +146,9 @@ describe("endLapsedCodes (daily)", () => {
     expect(tenants().every((t) => t.unlimited)).toBe(true);
     expect(stores().every((s) => s.plan === "UNLIMITED")).toBe(true);
   });
-  it("leaves news desks and hand-set unlimited workspaces alone", async () => {
+  it("leaves hand-set unlimited workspaces alone", async () => {
     code("c1", { revokedAt: new Date(NOW.getTime() - DAY) });
-    shop("desk", "NEWS");
     shop("byhand");
-    reds().push({ codeId: "c1", tenantId: "desk" });
     expect(await endLapsedCodes()).toBe(0);
     expect(tenants().every((t) => t.unlimited)).toBe(true);
   });
@@ -163,7 +161,7 @@ describe("redeemCode", () => {
     tenants().push({ id: "t1", kind: "MERCHANT", unlimited: false });
     stores().push({ id: "s1", tenantId: "t1", plan: "FREE", planPaidUntil: null });
     reds().push({ codeId: "c1", tenantId: "t1" });
-    expect(await redeemCode({ tenantId: "t1", userId: "u1", kind: "MERCHANT", raw })).toEqual({ ok: false, error: "invalid" });
+    expect(await redeemCode({ tenantId: "t1", userId: "u1", raw })).toEqual({ ok: false, error: "invalid" });
     expect(tenants()[0].unlimited).toBe(false);
     expect(stores()[0].plan).toBe("FREE");
   });
@@ -171,7 +169,7 @@ describe("redeemCode", () => {
     codes().push({ id: "c1", codeHash: hashCode(raw), maxUses: 1, uses: 0, expiresAt: null, revokedAt: null });
     tenants().push({ id: "t1", kind: "MERCHANT", unlimited: false });
     invoices().push({ id: "i1", tenantId: "t1", product: "SHOP", status: "PENDING" }, { id: "i2", tenantId: "t1", product: "AI", status: "PENDING" });
-    const r = await redeemCode({ tenantId: "t1", userId: "u1", kind: "MERCHANT", raw });
+    const r = await redeemCode({ tenantId: "t1", userId: "u1", raw });
     expect(r).toMatchObject({ ok: true, already: false });
     expect(invoices().map((i) => i.status)).toEqual(["CANCELLED", "PENDING"]);
     expect(vi.mocked(invalidateIfPending).mock.calls).toEqual([["i1"]]);

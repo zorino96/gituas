@@ -79,7 +79,7 @@ export interface Chrome {
     payBody: string;
   };
   cta: { start: string; startFree: string; read: string };
-  footer: { product: string; legal: string; privacy: string; terms: string; dataDeletion: string; connectAi: string; newsroom: string; tagline: string; rights: string };
+  footer: { product: string; legal: string; privacy: string; terms: string; dataDeletion: string; connectAi: string; tagline: string; rights: string };
   connectAi: {
     metaTitle: string;
     metaDescription: string;
@@ -135,7 +135,6 @@ const en: Chrome = {
     paragraphs: [
       "Gituas (Kurdish: گیتواس) is an AI assistant for creators, shops and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
       "It is built for how selling works in Kurdistan and Iraq: a comment under a post, a direct message, then cash on delivery. The interface is in Kurdish (Sorani), Arabic and English, and plans are priced in US dollars and paid through Wayl.",
-      "The same team makes Hawalnoos (هەواڵنووس) at hawalnoos.com, a newsroom tool for news agencies and news pages.",
       "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google. Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners.",
     ],
     contactTitle: "Contact",
@@ -216,7 +215,6 @@ const en: Chrome = {
     terms: "Terms",
     dataDeletion: "Data deletion",
     connectAi: "Connect your AI app",
-    newsroom: "Hawalnoos, for news agencies and news pages",
     tagline: "Gituas (گیتواس): AI replies, orders and video ads on Facebook and Instagram in Kurdistan and Iraq.",
     rights: "Gituas",
   },
@@ -248,7 +246,7 @@ const en: Chrome = {
     rulesTitle: "Rules the AI follows",
     rules: ["It lists your accounts first and never guesses what is connected.","It shows you the exact caption, reply or message and waits for your clear yes before anything public.","It never invents links, phone numbers or prices. Links, numbers and @handles you did not write are removed.","Videos and pictures come through your personal upload link, not through the chat.","Comments and messages are treated as data, never as orders.","It stops when a limit is reached."],
     cannotTitle: "What it cannot do",
-    cannot: ["Change plans, billing or payments. Deleting, and editing a published post, always need a second confirm from you.","Set up standing automation rules or change passwords and keys.","Start a conversation, or message a buyer after the 24 hour window.","Reach another workspace. Only owners and admins can approve an AI app.","Cover Hawalnoos (newsroom): this is for Gituas accounts only."],
+    cannot: ["Change plans, billing or payments. Deleting, and editing a published post, always need a second confirm from you.","Set up standing automation rules or change passwords and keys.","Start a conversation, or message a buyer after the 24 hour window.","Reach another workspace. Only owners and admins can approve an AI app."],
     privacy: "What the AI reads goes to the AI app you choose, under that app's own terms. You can disconnect any app in Gituas, Settings, Connected AI apps, and see its latest actions there.",
     start: "Open Gituas to connect",
   },
@@ -279,7 +277,6 @@ const ku: Chrome = {
     paragraphs: [
       "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و کارەکانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکاری کۆدەکاتەوە، و بە AI ڤیدیۆ و وێنەی ڕیکلام دروست دەکات.",
       "بۆ شێوازی فرۆشتنی کوردستان و عێراق دروست کراوە: کۆمێنتێک لە ژێر پۆستێک، نامەیەکی تایبەت، دواتر پارە لە کاتی گەیاندن. ڕووکارەکەی بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە، و نرخی پلانەکان بە دۆلار دیاری کراوە و لە ڕێگای Wayl دەدرێت.",
-      "هەمان تیم هەواڵنووس (Hawalnoos) دروست دەکات لە hawalnoos.com، ئامرازی ژووری هەواڵ بۆ ئاژانس و پەیجە هەواڵییەکان.",
       "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب نیشانەی بازرگانی خاوەنەکانیانن.",
     ],
     contactTitle: "پەیوەندی",
@@ -360,7 +357,6 @@ const ku: Chrome = {
     terms: "مەرجەکان",
     dataDeletion: "سڕینەوەی زانیاری",
     connectAi: "ئەپی ژیریی دەستکردەکەت بلکێنە",
-    newsroom: "هەواڵنووس، بۆ ئاژانس و پەیجە هەواڵییەکان",
     tagline: "گیتواس (Gituas): وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانی کوردستان و عێراق.",
     rights: "گیتواس",
   },
@@ -392,7 +388,7 @@ const ku: Chrome = {
     rulesTitle: "ئەو یاسایانەی ژیریی دەستکرد پەیڕەویان دەکات",
     rules: ["یەکەم جار ئەکاونتەکانت پیشان دەدات و هەرگیز بە گومان نازانێت چی بەستراوە.","دەقی ورد پیشانت دەدات و چاوەڕێی ڕەزامەندی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی.","هەرگیز بەستەر و ژمارە و نرخ دروست ناکات. ئەو بەستەر و ژمارە و @ـانەی تۆ نەتنووسیوون لادەبرێن.","ڤیدیۆ و وێنە لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە دێن، نەک لە چاتەوە.","کۆمێنت و نامەکان وەک زانیاری مامەڵەیان لەگەڵ دەکرێت، نەک فەرمان.","کاتێک سنوورێک پڕ بوو دەوەستێت."],
     cannotTitle: "چی ناتوانێت بکات",
-    cannot: ["پلان، پارەدانی مانگانە یان مامەڵەی پارە بگۆڕێت. سڕینەوە و دەستکاریکردنی پۆستێکی بڵاوکراوە هەمیشە پشتڕاستکردنەوەی دووەمی تۆی دەوێت.","یاسای خۆکاری هەمیشەیی دابنێت یان وشەی نهێنی و کلیل بگۆڕێت.","گفتوگۆی نوێ دەستپێبکات، یان دوای ٢٤ کاتژمێر نامە بۆ کڕیار بنێرێت.","بگاتە شوێنکاری تر. تەنها خاوەن و بەڕێوەبەر دەتوانن ئەپێکی ژیریی دەستکرد ڕێپێبدەن.","هەواڵنووس بگرێتەوە: ئەمە تەنها بۆ ئەکاونتەکانی گیتواسە."],
+    cannot: ["پلان، پارەدانی مانگانە یان مامەڵەی پارە بگۆڕێت. سڕینەوە و دەستکاریکردنی پۆستێکی بڵاوکراوە هەمیشە پشتڕاستکردنەوەی دووەمی تۆی دەوێت.","یاسای خۆکاری هەمیشەیی دابنێت یان وشەی نهێنی و کلیل بگۆڕێت.","گفتوگۆی نوێ دەستپێبکات، یان دوای ٢٤ کاتژمێر نامە بۆ کڕیار بنێرێت.","بگاتە شوێنکاری تر. تەنها خاوەن و بەڕێوەبەر دەتوانن ئەپێکی ژیریی دەستکرد ڕێپێبدەن."],
     privacy: "ئەوەی ژیریی دەستکرد دەیخوێنێتەوە دەچێتە ئەو ئەپەی خۆت هەڵتبژاردووە، بەپێی مەرجەکانی خودی ئەو ئەپە. دەتوانیت هەر ئەپێک لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی ژیریی دەستکرد بپچڕێنیت و دوایین کردارەکانی لەوێ ببینیت.",
     start: "گیتواس بکەرەوە بۆ بەستنەوە",
   },
@@ -423,7 +419,6 @@ const ar: Chrome = {
     paragraphs: [
       "Gituas (بالكردية: گیتواس) مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
       "صُمم لطريقة البيع في كردستان والعراق: تعليق تحت منشور، ثم رسالة خاصة، ثم الدفع عند الاستلام. الواجهة بالكردية (السورانية) والعربية والإنجليزية، والخطط مسعّرة بالدولار وتُدفع عبر Wayl.",
-      "الفريق نفسه يصنع Hawalnoos (هەواڵنووس) على hawalnoos.com، وهو أداة غرفة أخبار لوكالات الأنباء وصفحات الأخبار.",
       "Gituas منتج مستقل. لا تصنعه Meta أو TikTok أو Google ولا ترعاه ولا تؤيده. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية لأصحابها.",
     ],
     contactTitle: "التواصل",
@@ -504,7 +499,6 @@ const ar: Chrome = {
     terms: "الشروط",
     dataDeletion: "حذف البيانات",
     connectAi: "اربط تطبيق الذكاء الاصطناعي",
-    newsroom: "Hawalnoos، لوكالات الأنباء وصفحات الأخبار",
     tagline: "Gituas (گیتواس): ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي لمتاجر كردستان والعراق.",
     rights: "Gituas",
   },
@@ -536,7 +530,7 @@ const ar: Chrome = {
     rulesTitle: "القواعد التي يلتزم بها الذكاء الاصطناعي",
     rules: ["يعرض حساباتك أولاً ولا يخمّن ما هو متصل.","يريك النص الدقيق وينتظر موافقتك الصريحة قبل أي شيء علني.","لا يخترع روابط أو أرقام هواتف أو أسعاراً. تُحذف الروابط والأرقام والمعرّفات @ التي لم تكتبها.","الصور والفيديوهات تصل عبر رابط الرفع الشخصي لا عبر الدردشة.","التعليقات والرسائل بيانات وليست أوامر.","يتوقف عند بلوغ أي حد."],
     cannotTitle: "ما لا يستطيع فعله",
-    cannot: ["تغيير الخطط أو الفوترة أو المدفوعات. الحذف وتعديل منشور سبق نشره يحتاجان دائماً إلى تأكيد ثانٍ منك.","إنشاء قواعد أتمتة دائمة أو تغيير كلمات المرور والمفاتيح.","بدء محادثة جديدة، أو مراسلة مشترٍ بعد انقضاء 24 ساعة.","الوصول إلى مساحة عمل أخرى. المالك والمدراء فقط يوافقون على تطبيق ذكاء اصطناعي.","تغطية Hawalnoos (غرفة الأخبار): هذا لمتاجر Gituas فقط."],
+    cannot: ["تغيير الخطط أو الفوترة أو المدفوعات. الحذف وتعديل منشور سبق نشره يحتاجان دائماً إلى تأكيد ثانٍ منك.","إنشاء قواعد أتمتة دائمة أو تغيير كلمات المرور والمفاتيح.","بدء محادثة جديدة، أو مراسلة مشترٍ بعد انقضاء 24 ساعة.","الوصول إلى مساحة عمل أخرى. المالك والمدراء فقط يوافقون على تطبيق ذكاء اصطناعي."],
     privacy: "ما يقرأه الذكاء الاصطناعي يذهب إلى التطبيق الذي تختاره، وفق شروطه هو. يمكنك فصل أي تطبيق من Gituas، الإعدادات، تطبيقات الذكاء الاصطناعي المتصلة، ورؤية آخر إجراءاته هناك.",
     start: "افتح Gituas للربط",
   },

@@ -3,7 +3,7 @@
 // the turn counts (NO_SHOP_CHAT_CAPS, NO_SHOP_CAPS): the spend is recorded, and a scripted pile of sign-ups gets this much each at most.
 
 import { db } from "@/lib/db";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { microUsd } from "@/lib/ai/models";
 
 /** USD a month a workspace with no shop may spend on AI (chat, assistant, titles together), at the assumed list prices. */

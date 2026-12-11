@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import "@/app/app/app.css";
-import "@/app/newsroom/newsroom.css";
 import { auth, googleEnabled } from "@/auth";
 import { gmFontVars } from "@/app/app/fonts";
 import { dict, dirOf, getLang } from "@/lib/i18n";
@@ -19,7 +18,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const next = safeNext((await searchParams).next, "/app");
   const t = dict(await getLang({ mcpFlow: mcpFlowNext(next) }));
-  return { title: `${t.auth.signup.pageTitle} — ${next.startsWith("/newsroom") ? t.nr.shell.name : t.brand}`, robots: { index: false, follow: false } };
+  return { title: `${t.auth.signup.pageTitle} — ${t.brand}`, robots: { index: false, follow: false } };
 }
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
@@ -28,10 +27,10 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   const mcp = mcpFlowNext(next);
   const lang = await getLang({ mcpFlow: mcp });
   return (
-    <div className={`gm ${next.startsWith("/newsroom") ? "nr " : ""}${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
+    <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <LangProvider lang={lang}>
         <LangSwitch mcp={mcp} />
-        <SignupForm next={next} googleEnabled={googleEnabled} product={next.startsWith("/newsroom") ? "newsroom" : "shop"} />
+        <SignupForm next={next} googleEnabled={googleEnabled} />
       </LangProvider>
     </div>
   );

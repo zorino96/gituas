@@ -387,19 +387,6 @@ describe("list_conversations next to Messenger and Instagram", () => {
     expect(r.view?.some((b) => b.kind === "note" && b.tone === "warn" && b.text === words("en").waFailed)).toBe(true);
   });
 
-  it("does not look for WhatsApp in a news desk, and refuses to be asked for it", async () => {
-    connectMeta();
-    data.loadConversations.mockResolvedValue({ conversations: [meta()], unreadable: 0, errors: [] });
-    db.order.findMany.mockResolvedValue([]);
-    db.conversationMessage.findMany.mockResolvedValue([]);
-    const desk = ctx({ kind: "news" });
-    const d = (await call("list_conversations", {}, desk)).data as ListData;
-    expect(d.conversations).toHaveLength(1);
-    expect(db.store.findFirst).not.toHaveBeenCalled();
-    await expect(call("list_conversations", { platform: "WA" }, desk)).rejects.toBeInstanceOf(ToolRefusal);
-    await expect(call("get_conversation", { id: "wa_cmsg00000001" }, desk)).rejects.toBeInstanceOf(ToolRefusal);
-    await expect(call("get_conversation", { id: "x", platform: "WA" }, desk)).rejects.toBeInstanceOf(ToolRefusal);
-  });
 });
 
 describe("get_conversation for WhatsApp", () => {

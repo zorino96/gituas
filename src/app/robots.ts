@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
 
-import { NEWSROOM_ORIGIN, SHOP_ORIGIN } from "@/lib/hosts";
+import { SHOP_ORIGIN } from "@/lib/hosts";
 
 /** AI answer engines and search crawlers may read the public pages; the signed-in areas and plumbing are private. */
-const PRIVATE = ["/app/", "/api/", "/m/", "/w/", "/connect/", "/dev/", "/studio-render/", "/newsroom/", "/login", "/signup", "/forgot", "/choose-language"];
+const PRIVATE = ["/app/", "/api/", "/m/", "/w/", "/connect/", "/dev/", "/studio-render/", "/login", "/signup", "/forgot", "/choose-language"];
 
 /**
  * Named crawlers get their own group: a crawler that finds a group for its own name ignores the "*" group, so each group
@@ -25,12 +24,7 @@ export const AI_AND_SEARCH_BOTS = [
   "CCBot",
 ];
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const host = ((await headers()).get("host") ?? "").toLowerCase().split(":")[0];
-  const news = host.endsWith("hawalnoos.com");
-  if (news) {
-    return { rules: [{ userAgent: "*", allow: ["/", "/newsroom/guide"], disallow: PRIVATE }], sitemap: `${NEWSROOM_ORIGIN}/sitemap.xml`, host: NEWSROOM_ORIGIN };
-  }
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: PRIVATE }, ...AI_AND_SEARCH_BOTS.map((userAgent) => ({ userAgent, allow: "/", disallow: PRIVATE }))],
     sitemap: `${SHOP_ORIGIN}/sitemap.xml`,

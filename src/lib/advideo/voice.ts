@@ -7,10 +7,14 @@
 import { head, list, put } from "@/lib/storage";
 
 import { completeJson, type Meter } from "@/lib/ai/provider";
-import { isNotSoraniRefusal } from "@/lib/news/video";
 import { speak, type Speech } from "@/lib/voice/tts";
 import { videoKindOf, videoLangOf, type VideoKind, type VideoLang } from "./lang";
 import type { AdScene } from "./spec";
+
+/** Pawan.krd refuses a sentence it does not read as Sorani ("At least 70% of the text must be Central Kurdish"). */
+export function isNotSoraniRefusal(e: unknown): boolean {
+  return e instanceof Error && /70%|Central Kurdish/i.test(e.message);
+}
 
 /** Said with two arguments for Sorani (as it always was) and with the language and kind as a third for Arabic and English. */
 export type Say = (text: string, voice: string, ctx?: { lang: VideoLang; kind: VideoKind }) => Promise<Pick<Speech, "audio" | "mime">>;

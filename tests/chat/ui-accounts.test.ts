@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-// The chat's Accounts: the card (several accounts connected, none, a news desk, a role that may only look), the header button that opens
+// The chat's Accounts: the card (several accounts connected, none, a role that may only look), the header button that opens
 // it, the card drawn inline when the chat shows it, and the words in the person's three languages.
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/assistant", useRouter: () => ({ push: () => undefined }) }));
@@ -35,7 +35,7 @@ import {
 } from "@/app/app/assistant/chat-accounts";
 import { ChatScreen } from "@/app/app/assistant/chat-screen";
 import { ChatFrame, type ChatApi } from "@/app/app/assistant/chat-shell";
-import { ChatCopyProvider, LangProvider } from "@/lib/i18n/client";
+import { LangProvider } from "@/lib/i18n/client";
 import { ar } from "@/lib/i18n/ar";
 import { ckb } from "@/lib/i18n/ckb";
 import { en } from "@/lib/i18n/en";
@@ -170,29 +170,6 @@ describe("the Accounts card with one account on a platform", () => {
   });
 });
 
-describe("the Accounts card in a news desk", () => {
-  const html = view(state({ kind: "news", selected: NOTHING }));
-
-  it("lists the accounts and connects another, with nothing to choose and nothing marked", () => {
-    expect(html).toContain("Sunrise Bakery");
-    expect(html).not.toContain('type="radio"');
-    expect(html).not.toContain(`>${en.chat.accounts.inUse}<`);
-    expect(html).toContain(en.chat.accounts.deskSub);
-    expect(html).not.toContain(en.chat.accounts.sub);
-  });
-
-  it("comes back to the desk's chat after connecting, and has no WhatsApp", () => {
-    expect(html).toContain('href="/api/oauth/meta_facebook/start?next=/newsroom/assistant"');
-    expect(html).not.toContain("next=/app/assistant");
-    expect(html).not.toContain("ack=1");
-    expect(html).not.toContain("/app/whatsapp");
-  });
-
-  it("is a card that cannot choose even when a choosing function is passed", () => {
-    expect(view(state({ kind: "news" }), "en", { onChoose: () => undefined })).not.toContain('type="radio"');
-  });
-});
-
 describe("the Accounts card for a role that may only look", () => {
   it("shows the accounts but offers neither a choice nor a connection", () => {
     const html = view(state({ canConfigure: false }));
@@ -206,14 +183,12 @@ describe("the Accounts card for a role that may only look", () => {
 describe("where connecting comes back to", () => {
   it("is the chat the person is in", () => {
     expect(chatPathOf("shop")).toBe("/app/assistant");
-    expect(chatPathOf("news")).toBe("/newsroom/assistant");
     expect(connectHref("TT", "shop")).toBe("/api/oauth/tiktok/start?next=/app/assistant");
-    expect(connectHref("FB", "news")).toBe("/api/oauth/meta_facebook/start?next=/newsroom/assistant");
   });
 
   it("says the person owns the account only once they ticked the box, as Settings does", () => {
     for (const p of ["FB", "IG", "TT", "YT"] as const) {
-      for (const kind of ["shop", "news"] as const) {
+      for (const kind of ["shop"] as const) {
         expect(connectHref(p, kind), `${p} ${kind}`).not.toContain("ack");
         expect(connectHref(p, kind, false), `${p} ${kind}`).not.toContain("ack");
         expect(connectHref(p, kind, true), `${p} ${kind}`).toBe(`${connectHref(p, kind)}&ack=1`);
@@ -223,8 +198,8 @@ describe("where connecting comes back to", () => {
 
   it("is an address the OAuth start route accepts", () => {
     const route = read("src/lib/oauth/return-to.ts");
-    expect(route).toContain("(app|newsroom|dashboard)");
-    for (const kind of ["shop", "news"] as const) expect(chatPathOf(kind)).toMatch(/^\/(app|newsroom|dashboard)(\/|\?|$)/);
+    expect(route).toContain("(app|dashboard)");
+    expect(chatPathOf("shop")).toMatch(/^\/(app|dashboard)(\/|\?|$)/);
   });
 
   it("uses the same acknowledgement as Settings and the older connect card", () => {
@@ -301,13 +276,11 @@ describe("the Accounts words", () => {
 describe("the header's Accounts button", () => {
   const api: ChatApi = { list: async () => ({ ok: true, threads: [] }), rename: async () => ({ ok: true }), pin: async () => ({ ok: true }), remove: async () => ({ ok: true }) };
   const support = { url: "https://example.test", display: "+0" };
-  const frame = (lang: L = "en", kind: "MERCHANT" | "NEWS" = "MERCHANT", extra: Partial<ChatApi> = {}) =>
+  const frame = (lang: L = "en", kind: "MERCHANT" = "MERCHANT", extra: Partial<ChatApi> = {}) =>
     renderToStaticMarkup(
       createElement(LangProvider, {
         lang,
-        children: createElement(ChatCopyProvider, {
-          kind: kind === "NEWS" ? "news" : "shop",
-          children: createElement(ChatFrame, {
+        children: createElement(ChatFrame, {
             api: { ...api, ...extra },
             kind,
             workspace: "Workspace A",
@@ -317,7 +290,6 @@ describe("the header's Accounts button", () => {
             support,
             children: createElement("p", null, "screen"),
           } as never),
-        }),
       }),
     );
 
@@ -330,8 +302,7 @@ describe("the header's Accounts button", () => {
     expect(html).not.toContain("ch-accounts-title");
   });
 
-  it("is there for a news desk too, and in the person's language", () => {
-    expect(frame("en", "NEWS")).toContain("ch-accbtn");
+  it("is there in the person's language", () => {
     expect(frame("ckb")).toContain(`aria-label="${ckb.chat.accounts.open}"`);
     expect(frame("ar")).toContain(`aria-label="${ar.chat.accounts.open}"`);
   });
@@ -380,10 +351,7 @@ describe("the card inside the chat", () => {
     renderToStaticMarkup(
       createElement(LangProvider, {
         lang,
-        children: createElement(ChatCopyProvider, {
-          kind: "shop",
-          children: createElement(ChatScreen, { workspaceId: "w1", thread: { id: "t1", title: "x", kind: "shop", updatedAt: "2026-10-20T09:00:00.000Z" }, initialMessages: [message], remaining: null, support } as never),
-        }),
+        children: createElement(ChatScreen, { workspaceId: "w1", thread: { id: "t1", title: "x", kind: "shop", updatedAt: "2026-10-20T09:00:00.000Z" }, initialMessages: [message], remaining: null, support } as never),
       }),
     );
 
@@ -478,10 +446,6 @@ describe("the Accounts card for TikTok and YouTube", () => {
     expect(html).not.toContain("The chat now works with");
     const said = view(many, "en", { notice: { platform: "FB", text: "The chat now works with Sunrise Cafe." } });
     expect(count(said, "The chat now works with")).toBe(1);
-  });
-
-  it("says it in a news desk too, which cannot post there either", () => {
-    expect(count(view(state({ kind: "news", selected: NOTHING })), t.noPost)).toBe(2);
   });
 
   it("says it in the person's three languages", () => {

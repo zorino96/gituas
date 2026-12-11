@@ -25,7 +25,7 @@ export interface TrialAccount {
 }
 
 export type TrialState =
-  /** The trial does not apply or cannot be read: the old rules stand (a newsroom, a test account, or the tables are missing). */
+  /** The trial does not apply or cannot be read: the old rules stand (a test account, or the tables are missing). */
   | { kind: "off" }
   /** A workspace that existed before the trial: keeps the starter credit and the old Free limits. */
   | { kind: "legacy" }

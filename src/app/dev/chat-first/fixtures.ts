@@ -7,13 +7,10 @@ import type { ChatApi } from "@/app/app/assistant/chat-shell";
 import type { ChatTransport } from "@/app/app/assistant/chat-transport";
 import type { ChatEvent, ChatRequest, MessageDto, RunDecisionResponse, RunDto, ThreadSummary, ViewBlock } from "@/lib/chat/types";
 import type { Lang } from "@/lib/i18n/lang";
-import { NEWS_PICTURE, NEWS_WORDS } from "./fixtures-news";
 
-export type Scenario = "thread" | "runs" | "long" | "empty" | "connect" | "classic" | "classic-off" | "settings" | "frozen";
-export const SCENARIOS: readonly Scenario[] = ["thread", "runs", "long", "empty", "connect", "classic", "classic-off", "settings", "frozen"];
+export type Scenario = "thread" | "runs" | "long" | "empty" | "connect" | "classic" | "classic-off" | "settings";
+export const SCENARIOS: readonly Scenario[] = ["thread", "runs", "long", "empty", "connect", "classic", "classic-off", "settings"];
 
-/** Which workspace the preview pretends to be: a shop (the default) or a news desk (?kind=news). */
-export type DevKind = "shop" | "news";
 
 export interface Words {
   shop: string;
@@ -196,9 +193,9 @@ const en: Words = {
 };
 
 const WORDS: Record<Lang, Words> = { ckb, ar, en };
-const wordsOf = (lang: Lang, kind: DevKind): Words => (kind === "news" ? NEWS_WORDS : WORDS)[lang];
-/** The name of the pretend shop, or of the pretend desk. */
-export const shopName = (lang: Lang, kind: DevKind = "shop") => wordsOf(lang, kind).shop;
+const wordsOf = (lang: Lang): Words => WORDS[lang];
+/** The name of the pretend shop. */
+export const shopName = (lang: Lang) => wordsOf(lang).shop;
 
 const T0 = Date.now();
 const iso = (minutesAgo: number) => new Date(T0 - minutesAgo * 60_000).toISOString();
@@ -232,10 +229,10 @@ function msg(id: string, seq: number, role: "user" | "assistant", text: string, 
   return { id, seq, role, text, blocks: [], runs: [], followups: [], attachments: [], createdAt: iso(60 - seq), ...over };
 }
 
-export function fixtureThread(lang: Lang, scenario: Scenario, kind: DevKind = "shop"): { thread: ThreadSummary | null; messages: MessageDto[] } {
-  const w = wordsOf(lang, kind);
-  const picture = kind === "news" ? NEWS_PICTURE : PICTURE;
-  if (scenario === "empty" || scenario === "connect" || scenario === "classic" || scenario === "classic-off" || scenario === "settings" || scenario === "frozen") return { thread: null, messages: [] };
+export function fixtureThread(lang: Lang, scenario: Scenario): { thread: ThreadSummary | null; messages: MessageDto[] } {
+  const w = wordsOf(lang);
+  const picture = PICTURE;
+  if (scenario === "empty" || scenario === "connect" || scenario === "classic" || scenario === "classic-off" || scenario === "settings") return { thread: null, messages: [] };
   const thread: ThreadSummary = { id: "t-demo", title: w.title, pinned: false, lastMessageAt: iso(1) };
 
   if (scenario === "long") {
@@ -278,8 +275,8 @@ export function fixtureThread(lang: Lang, scenario: Scenario, kind: DevKind = "s
 // ---------------------------------------------------------------------------------------------------------------------
 // The pretend server.
 
-export function fixtureThreads(lang: Lang, kind: DevKind = "shop"): ThreadSummary[] {
-  const titles = wordsOf(lang, kind).threads;
+export function fixtureThreads(lang: Lang): ThreadSummary[] {
+  const titles = wordsOf(lang).threads;
   // Pinned two, today a few, then spread back over months, so every group of the sidebar has rows.
   const ages = [5, 40, 90, 300, 1500, 1700, 2900, 4400, 5800, 8700, 11000, 14500, 20000, 28000, 40000, 55000, 75000, 99000, 130000, 160000];
   return titles.map((title, i) => ({ id: `t-${i}`, title, pinned: i === 4 || i === 7, lastMessageAt: iso(ages[i] ?? 200000) }));
@@ -291,8 +288,8 @@ export function fixtureThreads(lang: Lang, kind: DevKind = "shop"): ThreadSummar
  */
 const betterTitles = new Map<string, string>();
 
-/** The pretend accounts of the Accounts sheet: two Pages, two Instagram accounts and a YouTube channel. A desk can only connect. */
-function fixtureAccounts(kind: DevKind): AccountsApi {
+/** The pretend accounts of the Accounts sheet: two Pages, two Instagram accounts and a YouTube channel. */
+function fixtureAccounts(): AccountsApi {
   const wait = () => new Promise((r) => setTimeout(r, 250));
   const lists: ChatAccountsState["lists"] = {
     FB: [{ id: "fb-1", name: "Sunrise Bakery", avatarUrl: null }, { id: "fb-2", name: "Sunrise Cafe", avatarUrl: null }],
@@ -303,9 +300,9 @@ function fixtureAccounts(kind: DevKind): AccountsApi {
   let selected: ChatAccountsState["selected"] = { FB: "fb-2", IG: "ig-1", TT: null, YT: "yt-1" };
   const state = (): ChatAccountsResult => ({
     ok: true,
-    kind: kind === "news" ? "news" : "shop",
+    kind: "shop",
     lists,
-    selected: kind === "news" ? { FB: null, IG: null, TT: null, YT: null } : selected,
+    selected,
     canConfigure: true,
   });
   return {
@@ -315,7 +312,6 @@ function fixtureAccounts(kind: DevKind): AccountsApi {
     },
     async choose({ platform, id }: { platform: AccountPlatform; id: string }) {
       await wait();
-      if (kind === "news") return { ok: false, code: "forbidden" };
       if (!lists[platform].some((a) => a.id === id)) return { ok: false, code: "not_found" };
       selected = { ...selected, [platform]: id };
       return state();
@@ -323,8 +319,8 @@ function fixtureAccounts(kind: DevKind): AccountsApi {
   };
 }
 
-export function fixtureApi(lang: Lang, kind: DevKind = "shop"): ChatApi {
-  let threads =[{ id: "t-demo", title: wordsOf(lang, kind).title, pinned: false, lastMessageAt: iso(1) }, ...fixtureThreads(lang, kind)];
+export function fixtureApi(lang: Lang): ChatApi {
+  let threads =[{ id: "t-demo", title: wordsOf(lang).title, pinned: false, lastMessageAt: iso(1) }, ...fixtureThreads(lang)];
   const wait = () => new Promise((r) => setTimeout(r, 250));
   return {
     async list(input) {
@@ -347,7 +343,7 @@ export function fixtureApi(lang: Lang, kind: DevKind = "shop"): ChatApi {
       threads = threads.filter((t) => t.id !== id);
       return { ok: true };
     },
-    accounts: fixtureAccounts(kind),
+    accounts: fixtureAccounts(),
   };
 }
 
@@ -361,8 +357,8 @@ const sleep = (ms: number, signal?: AbortSignal) =>
   });
 
 /** Answers the way /api/chat does: newline-delimited events, with the pauses of a real turn. A message with "limit" is refused (turns used up), "busy" is refused, "fail" breaks after the message was kept. */
-export function fakeTransport(lang: Lang, kind: DevKind = "shop"): ChatTransport {
-  const w = wordsOf(lang, kind);
+export function fakeTransport(lang: Lang): ChatTransport {
+  const w = wordsOf(lang);
   let seq = 100;
   return {
     async send(req: ChatRequest, signal: AbortSignal) {

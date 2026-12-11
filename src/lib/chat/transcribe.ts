@@ -7,7 +7,7 @@ import { STT_MAX_BYTES, transcribe, type Transcript } from "@/lib/voice/stt";
 
 export const VOICE_MAX_SECONDS = 60;
 /**
- * Readings one person may make in a day, in a shop and in a news desk alike. Kept for shops too (review 2026-12-08): a reading that
+ * Readings one person may make in a day. Counted for shops too (review 2026-12-08): a reading that
  * hears no words (silence, noise) is tried on every speech engine in turn, each one billed, and comes back "failed", which is NOT
  * charged to the allowance; without this count a recording of silence could be sent again and again at our cost.
  */
@@ -38,7 +38,7 @@ export const realDeps: VoiceDeps = {
 };
 
 export async function voiceToText(
-  who: { tenantId: string; userId: string; kind?: "shop" | "news" },
+  who: { tenantId: string; userId: string; kind?: "shop" },
   audio: Buffer,
   mime: string,
   seconds: number | null,

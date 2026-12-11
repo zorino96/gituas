@@ -12,7 +12,7 @@ import { decide } from "@/lib/chat/guard";
 import { ToolRefusal, type ToolCtx } from "@/lib/chat/types";
 import { schedule, termsHash, type TikTokCampaignTerms } from "@/lib/ads/tiktok-terms";
 import { isSoon, activeSoon } from "@/lib/platform/coming-soon";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 
 const tool = TIKTOK_ADS_WRITE_TOOLS[0];
 const ctx = (over: Partial<ToolCtx> = {}): ToolCtx => ({ tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en", threadId: "th1", attachments: [], review: true, deadline: Date.now() + 50_000, ...over });

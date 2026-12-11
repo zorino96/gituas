@@ -5,7 +5,7 @@ import { limitsOf } from "@/lib/shop/tenant-plans";
 import { SHOP_LIMITS } from "@/lib/shop/plans";
 import { db } from "@/lib/db";
 import { REF_LIMITS, refKind, refStoreOf } from "@/lib/advideo/ref-paths";
-import { can, type Role } from "@/lib/newsroom/roles";
+import { can, type Role } from "@/lib/workspace/roles";
 
 export const UPLOAD_ALLOWED = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"];
 export const DOC_TYPES = ["application/pdf", "text/plain"];
@@ -15,11 +15,6 @@ const MAX_BYTES = 250 * 1024 * 1024;
 const FREE_MAX_BYTES = 40 * 1024 * 1024;
 const FILES_PER_DAY = { free: 20, paid: 100, unlimited: 2000 };
 
-/** A newsroom desk with a plan that is running (not a trial, not frozen). */
-async function newsDeskPays(tenantId: string): Promise<boolean> {
-  const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { planPaidUntil: true } });
-  return !!t?.planPaidUntil && t.planPaidUntil.getTime() > Date.now();
-}
 
 /** Parent-directory steps, percent escapes and empty path segments ("//") are never part of a safe key. */
 export const UNSAFE_PATH = /\.\.|%|\/\//;
@@ -37,8 +32,8 @@ export async function uploadRuleFor(
   // Every upload needs a role that can at least draft (a role that can only read must not fill the storage).
   if (!can(ws.role, "draft")) throw new Error("Not allowed");
   // Storage is not free and nothing deletes a file: a count a day and a size by plan, for every kind of upload.
-  const shopAi = ws.kind === "MERCHANT" ? (await limitsOf(ws.id)).aiUsd : 0;
-  const paid = ws.kind === "MERCHANT" ? shopAi > SHOP_LIMITS.FREE.aiUsd : await newsDeskPays(ws.id);
+  const shopAi = (await limitsOf(ws.id)).aiUsd;
+  const paid = shopAi > SHOP_LIMITS.FREE.aiUsd;
   // A workspace with a test code (its shops are UNLIMITED) has a far higher number of files a day.
   const cap = shopAi >= SHOP_LIMITS.UNLIMITED.aiUsd ? FILES_PER_DAY.unlimited : paid ? FILES_PER_DAY.paid : FILES_PER_DAY.free;
   if (o.count !== false) {

@@ -8,7 +8,6 @@ import { upload } from "@/lib/upload-client";
 import { useLang, useT } from "@/lib/i18n/client";
 import { formatMoney } from "@/lib/shop/money";
 import { HEADLINE_MAX, PRESET_ASPECT, STUDIO_ASPECTS, STUDIO_PRESETS, type StudioAspect, type StudioPreset } from "@/lib/studio/presets";
-import { useBase } from "../use-base";
 import {
   createStudioImageAction,
   deleteStudioAssetAction,
@@ -213,7 +212,6 @@ function MakePanel({ ready, balance, price, products }: { ready: boolean; balanc
   const lang = useLang();
   const uid = useId();
   const router = useRouter();
-  const base = useBase();
   const [productId, setProductId] = useState(products[0]?.id ?? "");
   const product = products.find((x) => x.id === productId);
   const [photo, setPhoto] = useState(product?.photos[0] ?? "");
@@ -231,7 +229,7 @@ function MakePanel({ ready, balance, price, products }: { ready: boolean; balanc
       <div className="gm-card">
         <p className="gm-sec" style={{ marginTop: 0 }}>{s.makeSec}</p>
         <p className="gm-note">{s.noProducts}</p>
-        <Link href={`${base}/products`} className="gm-btn">{s.addProduct}</Link>
+        <Link href={`/app/products`} className="gm-btn">{s.addProduct}</Link>
       </div>
     );
   }
@@ -362,7 +360,6 @@ function AssetCard({ a }: { a: StudioAssetView }) {
   const t = useT();
   const s = t.studio;
   const router = useRouter();
-  const base = useBase();
   const [editing, setEditing] = useState(false);
   const [headline, setHeadline] = useState(a.headline);
   const [showPrice, setShowPrice] = useState(a.showPrice);
@@ -415,7 +412,7 @@ function AssetCard({ a }: { a: StudioAssetView }) {
       {a.status === "DONE" && !editing && (
         <div className="gm-row" style={{ gap: 6, flexWrap: "wrap" }}>
           {a.finished && (
-            <Link href={`${base}/publish?studio=${a.id}`} className="gm-btn small">{s.publish}</Link>
+            <Link href={`/app/publish?studio=${a.id}`} className="gm-btn small">{s.publish}</Link>
           )}
           {a.finished && (
             <a href={a.image} download className="gm-btn quiet small" target="_blank" rel="noreferrer">{s.download}</a>

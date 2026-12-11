@@ -1,7 +1,7 @@
 // OAuth 2.1 authorization server for the Gituas MCP server: client registration, one-time codes, token exchange,
 // refresh rotation with reuse detection, revocation. Only SHA-256 hex digests are stored; raw values are returned once.
 import { db } from "@/lib/db";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { takeDaily } from "@/lib/ai/slots";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { MCP_LOGO_URL, MCP_TITLE } from "@/lib/mcp/public-info";

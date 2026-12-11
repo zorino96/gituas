@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { refundVideoRender } from "@/lib/ai/render-spend";
 import { SHOP_LIMITS, STORE_PLANS, planUsesOpus, type StorePlan } from "@/lib/shop/plans";

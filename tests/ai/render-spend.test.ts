@@ -39,7 +39,7 @@ import { chargeAllowance, chargeRender, chargeVideoRender, decideRenderCharge, r
 import { spentOf } from "@/lib/ai/meter";
 import { RENDER_USD } from "@/lib/billing/economics";
 import { AI_PLAN_LIMITS, SHOP_LIMITS } from "@/lib/shop/plans";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { TOPUP_MARGIN } from "@/lib/billing/prices";
 
 const W = "ws1";

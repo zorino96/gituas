@@ -15,7 +15,6 @@ const ttPhoto = vi.fn();
 vi.mock("@/lib/publishers/tiktok", () => ({ getTikTokPostContext: (...a: unknown[]) => ttContext(...a), publishPhotoToTikTok: (...a: unknown[]) => ttPhoto(...a), publishToTikTok: (...a: unknown[]) => ttVideo(...a) }));
 const tag = vi.fn();
 vi.mock("@/lib/shop/state", () => ({ tagPublishedPost: (...a: unknown[]) => tag(...a) }));
-vi.mock("@/lib/news/publish-record", () => ({ recordNewsPublish: vi.fn() }));
 vi.mock("@/lib/publishers/instagram-finish", () => ({ parkInstagramContainer: vi.fn() }));
 
 import { publishForWorkspace, type PublishInput } from "@/lib/merchant/publish-core";
@@ -98,8 +97,7 @@ describe("publishForWorkspace with surface STORY", () => {
     expect(fbPublish).not.toHaveBeenCalled();
   });
 
-  it("refuses a story for a news draft, and an unknown surface", async () => {
-    expect(await publishForWorkspace(ws, story({ newsDraftId: "d1" }), en)).toEqual({ error: en.actions.publish.storyNoNews });
+  it("refuses an unknown surface", async () => {
     expect(await publishForWorkspace(ws, story({ surface: "REEL" as never }), en)).toEqual({ error: en.actions.publish.unknownTarget });
     expect(fbPublish).not.toHaveBeenCalled();
   });

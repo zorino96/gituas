@@ -1,18 +1,12 @@
-// The card as a JPEG, made on the server: headless Chromium opens the render page
-// (/newsroom/card-render/[id]) and screenshots it. A real browser, because nothing
-// else shapes Kurdish text the way the editor's own preview does.
+// A render page as a JPEG, made on the server: headless Chromium opens one of our render pages
+// (the Studio's /studio-render/[id]) and screenshots it. A real browser, because nothing
+// else shapes Kurdish text the way the page's own preview does.
 import { existsSync } from "node:fs";
 
-import { del, put } from "@/lib/storage";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 
-import { db } from "@/lib/db";
-import { checkDraft } from "@/lib/news/rules";
-import { signRenderToken } from "./render-token";
-import { CARD_H, CARD_W } from "./size";
 
 type Size = { width: number; height: number };
-const CARD_SIZE: Size = { width: CARD_W, height: CARD_H };
 const viewportOf = (size: Size) => ({ ...size, deviceScaleFactor: 1 });
 const RENDER_TIMEOUT_MS = 25_000;
 const LAUNCH_TIMEOUT_MS = 15_000;
@@ -162,29 +156,9 @@ async function shutdown(launching: Promise<Browser>): Promise<void> {
 let queue: Promise<unknown> = Promise.resolve();
 
 /**
- * The draft's card as a 1080×1350 JPEG (quality 92): the same card the editor shows.
- *
- * `origin` is where this app answers, without a path, and it must be an origin that serves
- * /newsroom pages itself. In production that is NEWSROOM_ORIGIN (https://hawalnoos.com):
- * the shop domain and both www hosts redirect /newsroom/* away (src/lib/hosts.ts), and the
- * card's logo and photo are fetched from the same origin through /m/. Locally it is the dev
- * server, for example http://localhost:3001.
- *
- * Throws when the page, its fonts or an image do not load, when the headline does not fit,
- * or after 25 seconds. The browser is always closed.
- *
- * One browser at a time: a render asked for while another is running waits for it to end, and
- * its own 25 seconds only start then.
- */
-export function renderCardServer(draftId: string, origin: string): Promise<Buffer> {
-  const url = `${origin.replace(/\/+$/, "")}/newsroom/card-render/${encodeURIComponent(draftId)}?t=${signRenderToken(draftId)}`;
-  return renderUrlServer(url, CARD_SIZE);
-}
-
-/**
  * Any render page of ours, screenshotted the same way: its `#card` element must sit at the
  * page's corner at exactly `size`, with its fonts and images loaded and its text fitted
- * (`[data-overflow]`). Shares the one-browser-at-a-time queue with the news cards.
+ * (`[data-overflow]`). One browser at a time: a render asked for while another is running waits for it to end, and its own 25 seconds only start then.
  */
 export function renderUrlServer(url: string, size: Size): Promise<Buffer> {
   const mine = queue.then(() => renderNow(url, size));
@@ -206,39 +180,4 @@ async function renderNow(url: string, size: Size): Promise<Buffer> {
     clearTimeout(timer);
     await shutdown(launching);
   }
-}
-
-/**
- * Render the draft's card, store it and attach it to the draft, as the editor's "prepare"
- * does by hand. The desk rules are checked first, as attachCardAction does, and the card
- * is only attached when the draft's text did not change while it was being rendered: a
- * stale card must never go out with new text. `origin` as for renderCardServer.
- *
- * Returns, with the stored card, the headline and body it was rendered from: whoever posts the
- * card must take the caption from these, not from a copy of the draft read earlier.
- */
-export async function renderAndStoreCard(
-  draftId: string,
-  tenantId: string,
-  origin: string,
-): Promise<{ url: string; pathname: string; headline: string; body: string }> {
-  const draft = await db.newsDraft.findFirst({
-    where: { id: draftId, tenantId },
-    select: { headline: true, body: true, updatedAt: true, item: { select: { title: true, snippet: true } } },
-  });
-  if (!draft) throw new Error("The draft was not found on this desk.");
-  const problems = checkDraft(draft, draft.item);
-  if (problems.length) throw new Error(`The draft breaks the desk rules: ${problems.map((p) => p.code).join(", ")}.`);
-
-  const jpeg = await renderCardServer(draftId, origin);
-  const blob = await put(`merchant/${tenantId}/news-card-${Date.now()}.jpg`, jpeg, { access: "public", contentType: "image/jpeg" });
-  const { count } = await db.newsDraft.updateMany({
-    where: { id: draftId, tenantId, updatedAt: draft.updatedAt },
-    data: { cardUrl: blob.url, cardPath: blob.pathname },
-  });
-  if (count === 0) {
-    await del(blob.url).catch(() => undefined);
-    throw new Error("The draft changed while its card was being rendered.");
-  }
-  return { url: blob.url, pathname: blob.pathname, headline: draft.headline, body: draft.body };
 }

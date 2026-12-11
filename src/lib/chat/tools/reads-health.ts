@@ -1,6 +1,6 @@
 // check_everything: one look at what is wrong, or about to go wrong, in the workspace. READ-ONLY and database-only: it never calls
 // Facebook or Instagram, and it reads counts and our own labels only (no buyer's words, no feed or story text), so it is NOT
-// untrusted and a turn that uses it can still change things. The finders live in src/lib/chat/health/ (shop.ts, news.ts).
+// untrusted and a turn that uses it can still change things. The finders live in src/lib/chat/health/ (shop.ts).
 //
 // All finders run at once, each in its own try/catch: one that throws or is slow yields no finding, never an error for the whole
 // tool. The tool as a whole has a 12 second limit; what finished by then is reported, the rest is named in `notChecked`, and the
@@ -8,7 +8,7 @@
 
 import { z } from "zod";
 
-import { newsFinders } from "../health/news";
+
 import { shopFinders } from "../health/shop";
 import { areaLabel, RANK, SEVERITY_BADGE, say, words, type Finder, type Finding, type HealthCtx, type Severity } from "../health/types";
 import { baseOf } from "../kinds";
@@ -131,18 +131,18 @@ const check_everything = defineRead({
     "Checks the whole workspace for what is wrong or about to go wrong, from Gituas's own records only (no call to Facebook or Instagram right now). " +
     "Social accounts: expired or missing Facebook/Instagram connections, posts that failed or are late, replies stuck or not sent, comments and messages left over a day, " +
     "if used: orders waiting over 24 hours, products without a price or a photo, no WhatsApp number, automatic replies off, a paid plan that ran out, rules that failed, chat actions that failed. " +
-    "News desk: expired Page connections, failed or late posts, an autopilot that wrote nothing for a day, news sources that fail, a trial or plan that ended. " +
+
     "Use it when the owner presses 'check everything' or asks whether anything is wrong or about to go wrong. " +
     "It returns findings, most urgent first, each with a plain sentence and a fix. Offer each fix as a next step (the fix names the tool or screen) and change nothing without the person's card. " +
     "If notChecked is present, name those areas and never say that everything is fine; say 'all clear' only when allClear is true, and then name the areas in areasChecked. It takes no arguments.",
   schema: z.object({}).strict(),
-  kinds: ["shop", "news"] as const,
+  kinds: ["shop"] as const,
   permission: "read",
   risk: "read",
   label: (lang) => W.working[lang],
   async run(ctx): Promise<ReadResult> {
     const hc: HealthCtx = { tenantId: ctx.tenantId, lang: ctx.lang, kind: ctx.kind, base: baseOf(ctx.kind), now: new Date() };
-    const finders = ctx.kind === "news" ? newsFinders() : shopFinders();
+    const finders = shopFinders();
     // The request has its own deadline: leave room to answer.
     const limit = Math.min(HEALTH_LIMIT_MS, Math.max(2_000, ctx.deadline - Date.now() - 3_000));
     const r = await runFinders(finders, hc, limit);

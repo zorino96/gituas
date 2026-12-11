@@ -36,11 +36,11 @@ export function Composer({
   onChange: (v: string) => void;
   onSend: () => void;
   onStop: () => void;
-  /** A shortcut was pressed. The ids are the workspace's own (the shop's or the news desk's); the server checks them again. */
+  /** A shortcut was pressed. The ids are the workspace's own; the server checks them again. */
   onQuick: (id: string) => void;
   /** The shortcut buttons to show, in order. The shop's by default. */
   quickIds?: readonly string[];
-  /** The "let Gituas review my idea first" switch: it only matters for the shop's pictures and videos, so a news desk hides it. */
+  /** The "let Gituas review my idea first" switch: it only matters for the shop's pictures and videos. */
   showReview?: boolean;
   streaming: boolean;
   /** The day's (or month's) chat turns are used: the quick buttons still work, typed messages do not. Holds the words to show. */
@@ -51,14 +51,14 @@ export function Composer({
   remaining: { day: number; month: number } | null;
   fieldRef: RefObject<HTMLTextAreaElement | null>;
   /**
-   * The model choice for this chat. Left out: nothing is drawn (no OpenRouter key, a news desk, the dev preview). Every model is listed;
+   * The model choice for this chat. Left out: nothing is drawn (no OpenRouter key, the dev preview). Every model is listed;
    * picking a locked one changes nothing and sets `upgrade` (the plan it needs), which draws a note with a link to the plans.
    */
   modelPicker?: { models: PickerModel[]; value: string | null; upgrade: NonNullable<PickerModel["needs"]> | null; onPick: (id: string | null) => void };
 }) {
   const all = useT();
   const c = all.chat.composer;
-  // Read by id: the desk's shortcuts (stories, ready) are not in the shop's typed list.
+  // Read by id: some shortcuts are not in the shop's typed list.
   const q: Record<string, { label: string } | undefined> = all.chat.quick;
   const picker = useRef<HTMLInputElement>(null);
   const sheetInputs = useRef<Partial<Record<Source, HTMLInputElement | null>>>({});

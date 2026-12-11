@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 
 // Usage is keyed by a plain id string; a store id (a cuid) cannot collide with a tenant id.
 const METRIC = "shop_ai_vary";

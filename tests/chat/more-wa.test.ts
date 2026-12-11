@@ -77,12 +77,11 @@ beforeEach(() => {
 });
 
 describe("the registry", () => {
-  it("offers all eleven tools to a shop owner and none to a news desk, in one lazy group", () => {
+  it("offers all eleven tools to a shop owner, in one lazy group", () => {
     expect(MORE_WA_TOOLS).toHaveLength(11);
     for (const t of MORE_WA_TOOLS) {
       expect(ALL_TOOLS.some((x) => x.name === t.name), t.name).toBe(true);
       expect(toolsFor(ALL_TOOLS, "shop", "OWNER").some((x) => x.name === t.name), `${t.name} shop`).toBe(true);
-      expect(toolsFor(ALL_TOOLS, "news", "OWNER").some((x) => x.name === t.name), `${t.name} news`).toBe(false);
       expect(groupOf(t.name), t.name).toBe("whatsapp_more");
       expect(t.description.length).toBeGreaterThanOrEqual(80);
       for (const l of ["ckb", "ar", "en"] as const) expect(t.label(l).length).toBeGreaterThan(0);

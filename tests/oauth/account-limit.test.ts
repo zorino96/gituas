@@ -10,7 +10,7 @@ vi.mock("@/lib/db", () => ({
 
 import type { OAuthProvider } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { AccountLimitError, accountCap, accountRoom, NEWS_ACCOUNT_CAP, SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
+import { AccountLimitError, accountCap, accountRoom, SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 
 const m = db as unknown as Record<string, Record<string, ReturnType<typeof vi.fn>>>;
 
@@ -26,24 +26,14 @@ describe("accountCap", () => {
     expect(accountCap("MERCHANT", ["SOMETHING_NEW"])).toBe(SHOP_ACCOUNT_CAP.FREE);
   });
 
-  it("gives a newsroom the cap of its plan, and the manual plan's for one it does not know", () => {
-    expect(accountCap("NEWS", ["LITE"])).toBe(NEWS_ACCOUNT_CAP.LITE);
-    expect(accountCap("NEWS", ["AUTO"])).toBe(NEWS_ACCOUNT_CAP.AUTO);
-    expect(accountCap("NEWS", ["ENTERPRISE"])).toBe(NEWS_ACCOUNT_CAP.ENTERPRISE);
-    expect(accountCap("NEWS", ["FUTURE_PLAN"])).toBe(NEWS_ACCOUNT_CAP.MANUAL);
-    expect(accountCap("NEWS", [])).toBe(NEWS_ACCOUNT_CAP.MANUAL);
-  });
-
   it("has no cap for any other kind of workspace", () => {
     expect(accountCap("AGENCY", ["PRO"])).toBeNull();
     expect(accountCap("", [])).toBeNull();
   });
 
-  it("rises with the plan, in both products", () => {
+  it("rises with the plan", () => {
     const shop = ["FREE", "MERCHANT", "PRO"].map((p) => SHOP_ACCOUNT_CAP[p]);
-    const news = ["LITE", "MANUAL", "AUTO", "ENTERPRISE"].map((p) => NEWS_ACCOUNT_CAP[p]);
     expect([...shop].sort((a, b) => a - b)).toEqual(shop);
-    expect([...news].sort((a, b) => a - b)).toEqual(news);
   });
 });
 
@@ -63,51 +53,50 @@ describe("accountRoom", () => {
   });
 
   const have = (...ids: string[]) => m.oAuthCredential.findMany.mockResolvedValue(ids.map((providerAccountId) => ({ providerAccountId })));
-  const newsDesk = (plan: string) => m.tenant.findUnique.mockResolvedValue({ kind: "NEWS", plan });
   const shop = (...plans: string[]) => {
     m.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE" });
     m.store.findMany.mockResolvedValue(plans.map((plan) => ({ plan })));
   };
 
   it("lets a new account in while there is room", async () => {
-    newsDesk("MANUAL");
+    shop("MERCHANT");
     have("p1", "p2");
     expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p3"])).toEqual({ ok: true });
   });
 
   it("refuses a new account once the plan's cap is full, and says which cap", async () => {
-    newsDesk("MANUAL");
-    have("p1", "p2", "p3");
-    expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p4"])).toEqual({ ok: false, cap: NEWS_ACCOUNT_CAP.MANUAL, have: 3 });
+    shop("FREE");
+    have("p1", "p2");
+    expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p3"])).toEqual({ ok: false, cap: SHOP_ACCOUNT_CAP.FREE, have: 2 });
   });
 
   it("always lets an account that is already connected be connected again", async () => {
-    newsDesk("MANUAL");
+    shop("MERCHANT");
     have("p1", "p2", "p3");
     expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p2"])).toEqual({ ok: true });
   });
 
   it("counts only the new accounts of a batch: all or nothing", async () => {
-    newsDesk("MANUAL");
+    shop("FREE");
     have("p1", "p2");
-    expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p2", "p3"])).toEqual({ ok: true });
+    expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p2"])).toEqual({ ok: true });
     expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p3", "p4"])).toMatchObject({ ok: false, have: 2 });
   });
 
   it("counts a repeated id once", async () => {
-    newsDesk("MANUAL");
+    shop("MERCHANT");
     have("p1", "p2");
     expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p3", "p3", "p3"])).toEqual({ ok: true });
   });
 
   it("does not count the placeholder or ad-account rows as accounts", async () => {
-    newsDesk("MANUAL");
+    shop("MERCHANT");
     have("unknown", "act_123", "act_456", "p1");
     expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p2", "p3"])).toEqual({ ok: true });
   });
 
   it("does not count a placeholder id as a new account, so a full workspace can still reconnect", async () => {
-    newsDesk("MANUAL");
+    shop("MERCHANT");
     have("p1", "p2", "p3");
     expect(await accountRoom("t1", "YOUTUBE" as OAuthProvider, ["unknown"])).toEqual({ ok: true });
     expect(await accountRoom("t1", "YOUTUBE" as OAuthProvider, ["act_99"])).toEqual({ ok: true });

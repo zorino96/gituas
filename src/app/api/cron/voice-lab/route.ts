@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   }
 
   if ((input as { op: string }).op === "llm-json") {
-    // One JSON completion with the server's kurd.gg key (the model the desks use), e.g. an ad script for a brand.
+    // One JSON completion with the server's kurd.gg key (the model the app uses), e.g. an ad script for a brand.
     const r = input as unknown as { system: string; user: string; strength?: "fast" | "strong"; model?: string; images?: string[] };
     if (!kurdggConfigured()) return NextResponse.json({ error: "kurd.gg is not configured" }, { status: 400 });
     const t0 = Date.now();

@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { buildAuthorizeUrl } from "@/lib/oauth/flow";
 import type { OAuthProvider } from "@/generated/prisma/client";
 import { currentWorkspace } from "@/app/app/data";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { oauthReturnTo, returnsToWorkspace } from "@/lib/oauth/return-to";
 import { isAppOrigin, publicUrl } from "@/lib/hosts";
 import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
@@ -31,7 +31,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   // dot-segments can't smuggle in another host.
   const returnTo = oauthReturnTo(next);
 
-  // The shop and the newsroom connect pages to the workspace being worked in,
+  // The shop connects pages to the workspace being worked in,
   // and only owners and editors may. The operator dashboard keeps its own tenant.
   let tenantId: string;
   if (returnsToWorkspace(returnTo)) {
@@ -58,7 +58,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   }
 
   // The provider always calls back on the app's registered address; remember
-  // which of our domains this started on (gituas.com or hawalnoos.com), so the
+  // which of our domains this started on (gituas.com), so the
   // person lands back where their session is.
   const origin = here.origin;
   const backTo = isAppOrigin(origin) ? `${origin}${returnTo}` : returnTo;

@@ -140,7 +140,7 @@ describe("cleanAnswer in free mode", () => {
     expect(out.length).toBeGreaterThan(3000);
   });
 
-  it("keeps the old behaviour when free is not asked for (a desk)", () => {
+  it("keeps the old behaviour when free is not asked for", () => {
     const out = cleanAnswer(`Open https://example.com/page ${long}`);
     expect(out).not.toContain("example.com/page");
     expect(out.length).toBeLessThanOrEqual(3000);

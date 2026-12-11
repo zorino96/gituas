@@ -99,11 +99,10 @@ describe("the catalogue", () => {
     expect(ACCOUNT_WRITE_TOOLS).toHaveLength(1);
   });
 
-  it("is offered to the right roles and never in a news desk", () => {
+  it("is offered to the right roles", () => {
     expect(toolsFor([...ACCOUNT_READ_TOOLS, ...ACCOUNT_WRITE_TOOLS], "shop", "OWNER").map((t) => t.name)).toEqual(["show_accounts", "group_accounts"]);
     expect(toolsFor([...ACCOUNT_READ_TOOLS, ...ACCOUNT_WRITE_TOOLS], "shop", "ADMIN").map((t) => t.name)).toEqual(["show_accounts", "group_accounts"]);
     expect(toolsFor([...ACCOUNT_READ_TOOLS, ...ACCOUNT_WRITE_TOOLS], "shop", "MEMBER").map((t) => t.name)).toEqual(["show_accounts"]);
-    expect(toolsFor([...ACCOUNT_READ_TOOLS, ...ACCOUNT_WRITE_TOOLS], "news", "OWNER")).toEqual([]);
   });
 
   it("group_accounts always needs a card, whatever the autonomy setting", () => {

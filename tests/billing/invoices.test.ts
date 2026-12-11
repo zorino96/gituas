@@ -115,7 +115,7 @@ import { confirmInvoice, expireOverdue, startCheckout } from "@/lib/billing/invo
 import { createLink } from "@/lib/billing/wayl";
 import { priceFor, usdToIqd } from "@/lib/billing/prices";
 import { planShare } from "@/lib/billing/refill";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { mcpMonth } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, SHOP_LIMITS } from "@/lib/shop/plans";
 
@@ -146,16 +146,15 @@ describe("startCheckout for the Gituas products", () => {
     expect(row).toMatchObject({ product: "AI", plan: "PRO", storeId: null, amountIqd: usdToIqd(19) });
     expect(vi.mocked(createLink).mock.calls[0][0]).toMatchObject({ total: usdToIqd(19), label: "Gituas AI Pro — $19.00" });
   });
-  it("asks Wayl to show USD for Gituas products, and not for NEWS or Studio", async () => {
-    const mk = (product: "AI" | "MCP" | "CREDITS" | "NEWS" | "STUDIO", plan: string) =>
+  it("asks Wayl to show USD for Gituas products, and not for Studio", async () => {
+    const mk = (product: "AI" | "MCP" | "CREDITS" | "STUDIO", plan: string) =>
       startCheckout({ tenantId: "t1", product, plan, storeId: null, origin: "https://gituas.com", returnPath: "/app/billing" });
     await mk("AI", "PRO");
     await mk("MCP", "UNLIMITED");
     await mk("CREDITS", "CREDITS_5");
-    await mk("NEWS", "LITE");
     await mk("STUDIO", "STUDIO_5K");
     const flags = vi.mocked(createLink).mock.calls.map((c) => !!c[0].showUsd);
-    expect(flags).toEqual([true, true, true, false, false]);
+    expect(flags).toEqual([true, true, true, false]);
   });
   it("prices MCP Unlimited at $4 and a credit pack at its dollars", async () => {
     await startCheckout({ tenantId: "t1", product: "MCP", plan: "UNLIMITED", storeId: null, origin: "https://gituas.com", returnPath: "/app/billing" });
@@ -264,9 +263,9 @@ describe("existing products are unchanged", () => {
     expect(mem.stores.get("s1")!.plan).toBe("PRO");
     expect(ten().gituasPlan).toBeNull();
   });
-  it("a newsroom payment still sets Tenant.plan", async () => {
-    expect(await confirmInvoice(addInvoice("NEWS", "MANUAL"))).toBe("paid");
-    expect(ten().plan).toBe("MANUAL");
+  it("a late payment for the retired newsroom product changes nothing", async () => {
+    const id = addInvoice("NEWS", "MANUAL", "live", 100);
+    expect(await confirmInvoice(id)).toBe("paid");
     expect(ten().gituasPlan).toBeNull();
   });
 });

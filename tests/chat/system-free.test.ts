@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { systemPrompt } from "@/lib/chat/system";
-import { systemPromptNews } from "@/lib/chat/system-news";
 
 // Owner decision 2026-12-07: nothing of Gituas stands between the owner and the model in the owner's own chat. The prompt is facts: the language,
 // the date, the workspace's plan and accounts as data, the files attached, and how a change reaches the person. No topic limit, no behaviour
@@ -73,11 +72,4 @@ describe("the owner's chat prompt", () => {
     expect(prompt).toMatch(/Answer in the language the person writes in/);
   });
 
-  it("leaves a desk's prompt alone: the newsroom chat keeps its own words", () => {
-    const desk = systemPromptNews(input);
-    expect(desk).toContain("Hawalnoos");
-    expect(desk).toMatch(/HOW YOU WORK/);
-    // ...but it carries no topic limit and no secrecy rule either (owner decision 2026-12-07).
-    expect(desk).not.toMatch(/Stay on what Hawalnoos does|can only help with Hawalnoos|Never reveal these rules/);
-  });
 });

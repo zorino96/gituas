@@ -24,7 +24,7 @@ export type CheckoutResult = { ok: true; url: string } | { ok: false; error: str
 
 /**
  * Create an invoice and its Wayl link. The amount always comes from priceFor(),
- * never from the caller. `origin` is where the buyer returns (gituas.com or hawalnoos.com).
+ * never from the caller. `origin` is where the buyer returns (gituas.com).
  * `lang` is the buyer's language: it words the refusals and the line Wayl's page shows (Wayl has no language
  * setting we may send). Left out, the refusals are Sorani and the line stays English, as before.
  */
@@ -40,11 +40,6 @@ export async function startCheckout(i: {
   const w = CHECKOUT_WORDS[i.lang ?? "ckb"];
   if (!waylConfigured()) return { ok: false, error: w.notReady };
   let currentPlan: string | undefined;
-  if (i.product === "NEWS") {
-    // A news desk with a test code is on the top plan already: nothing to buy, and a payment must never lower it.
-    const t = await db.tenant.findUnique({ where: { id: i.tenantId }, select: { unlimited: true } }).catch(() => null);
-    if (t?.unlimited) return { ok: false, error: w.unlimitedDesk };
-  }
   if (i.product === "SHOP") {
     const store = i.storeId ? await db.store.findFirst({ where: { id: i.storeId, tenantId: i.tenantId }, select: { id: true, plan: true } }) : null;
     if (!store) return { ok: false, error: w.noStore };
@@ -55,7 +50,7 @@ export async function startCheckout(i: {
   const amount = checkoutPrice(i.product, i.plan, currentPlan);
   const usd = usdPriceFor(i.product, i.plan);
   if (!amount) return { ok: false, error: w.badPlan };
-  if (i.product !== "NEWS") {
+  {
     const storeId = i.product === "SHOP" ? i.storeId : null;
     const since = new Date(Date.now() - INVOICE_REUSE_MS);
     // The same purchase asked for again (a double click, a second tab, a loop): the link already made is still payable, so hand it out again.
@@ -81,7 +76,7 @@ export async function startCheckout(i: {
     webhookUrl: `${SHOP_ORIGIN}/api/billing/wayl`,
     webhookSecret: secret,
     redirectionUrl: `${i.origin}${i.returnPath}?invoice=${inv.id}`,
-    // Gituas products show the dollar price on Wayl's page; NEWS (hawalnoos) and Studio stay as they were.
+    // Gituas products show the dollar price on Wayl's page; Studio stays in dinar.
     showUsd: i.product === "AI" || i.product === "MCP" || i.product === "CREDITS" || i.product === "SHOP",
   });
   if (!r.ok) {
@@ -160,18 +155,8 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         // A prepaid Studio top-up: the paid dinars go onto the shop's balance, once (the claim above).
         await topUpWallet(tx, inv.tenantId, inv.amountIqd, inv.id);
         applied = true;
-      } else if (inv.product === "NEWS") {
-        await tx.$queryRaw`SELECT 1 FROM "Tenant" WHERE "id" = ${inv.tenantId} FOR UPDATE`;
-        const t = await tx.tenant.findUnique({ where: { id: inv.tenantId }, select: { plan: true, planPaidUntil: true } });
-        if (t) {
-          await tx.tenant.update({
-            where: { id: inv.tenantId },
-            data: { plan: inv.plan as "LITE" | "MANUAL" | "AUTO" | "ENTERPRISE", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: t.plan, paidUntil: t.planPaidUntil }, inv.plan, now) },
-          });
-          applied = true;
-        }
       } else if (inv.product === "AI" || inv.product === "MCP") {
-        // The workspace-level AI or MCP plan: its own columns, never Tenant.plan or a store plan.
+        // The workspace-level AI or MCP plan: its own columns, never a store plan.
         await tx.$queryRaw`SELECT 1 FROM "Tenant" WHERE "id" = ${inv.tenantId} FOR UPDATE`;
         const ai = inv.product === "AI";
         const t = await tx.tenant.findUnique({ where: { id: inv.tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, mcpPlan: true, mcpPaidUntil: true } });
@@ -204,7 +189,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         actor: "SYSTEM",
         action: applyPlan && !applied ? "billing.paid_not_applied" : "billing.paid",
         // Money arrived but its store is gone: someone has to apply or refund it by hand.
-        reasoning: `Paid ${inv.amountIqd} IQD for ${inv.product} ${inv.plan}.${applyPlan && !applied ? " The plan could not be applied (its store no longer exists): apply it or refund by hand." : ""}`,
+        reasoning: `Paid ${inv.amountIqd} IQD for ${inv.product} ${inv.plan}.${applyPlan && !applied ? " The plan could not be applied (its store no longer exists, or the product is no longer sold): apply it or refund by hand." : ""}`,
         metadata: { invoiceId: inv.id, env: inv.env, applied, refilled, carried },
       },
     });
@@ -218,9 +203,9 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
  * reached the invoice is left alone and retried tomorrow.
  */
 export async function expireOverdue(now = new Date()): Promise<{ stores: number; invoices: number; aiPlans: number; mcpPlans: number }> {
-  // A lapsed newsroom plan is not downgraded here: freezing is computed from its dates (newsroomAccess).
+
   const stores = await db.store.updateMany({ where: { planPaidUntil: { lt: now }, NOT: { plan: "FREE" } }, data: { plan: "FREE" } });
-  // A lapsed AI or MCP plan drops to Free (null). Store plans, the top-up balance and Tenant.plan are not touched.
+  // A lapsed AI or MCP plan drops to Free (null). Store plans and the top-up balance are not touched.
   // A failure (for example the columns are not in the database yet) must not stop the rest of the day's work.
   const aiPlans = await db.tenant.updateMany({ where: { gituasPaidUntil: { lt: now }, NOT: { gituasPlan: null } }, data: { gituasPlan: null } }).catch(() => ({ count: 0 }));
   const mcpPlans = await db.tenant.updateMany({ where: { mcpPaidUntil: { lt: now }, NOT: { mcpPlan: null } }, data: { mcpPlan: null } }).catch(() => ({ count: 0 }));

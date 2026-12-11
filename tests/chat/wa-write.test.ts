@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // send_message on WhatsApp. The database and the WhatsApp screen's send action are replaced; what is tested is the part that is ours:
 // the chat is found only inside this workspace's own WhatsApp store by the reference list_conversations gave, the card names the
-// person (never the number) and shows the exact words, a closed window, a STOP, a news desk or an unknown chat is a clear refusal,
+// person (never the number) and shows the exact words, a closed window, a STOP, or an unknown chat is a clear refusal,
 // and the run hands the screen's action the number the chat was found by, never anything the model wrote.
 
 const world = vi.hoisted(() => ({
@@ -22,8 +22,6 @@ const db = vi.hoisted(() => ({
 const actions = vi.hoisted(() => ({
   sendWhatsAppAction: vi.fn(),
   sendMessageAction: vi.fn(),
-  newsCardGuard: vi.fn(),
-  newsRunGuard: vi.fn(),
   loadConversations: vi.fn(),
 }));
 
@@ -54,12 +52,6 @@ vi.mock("@/app/app/publish/ai-image-action", () => ({ generateAiImageAction: vi.
 vi.mock("@/app/app/publish/schedule-actions", () => ({ schedulePublishAction: vi.fn(), cancelScheduledAction: vi.fn() }));
 vi.mock("@/app/app/video/actions", () => ({ createVideoAction: vi.fn(), saveVideoAutoAction: vi.fn() }));
 vi.mock("@/app/app/orders/actions", () => ({ setOrderStatusAction: vi.fn() }));
-// The desk's own two checks are tested with the desk's tools (writes-news.test.ts); here they only have to be asked.
-vi.mock("@/lib/chat/tools/writes-news-common", async (original) => ({
-  ...(await original<typeof import("@/lib/chat/tools/writes-news-common")>()),
-  newsCardGuard: actions.newsCardGuard,
-  newsRunGuard: actions.newsRunGuard,
-}));
 
 import { decide } from "@/lib/chat/guard";
 import { toolSpecs } from "@/lib/chat/registry";
@@ -136,8 +128,6 @@ beforeEach(() => {
   db.outboxJob.findMany.mockImplementation(async () => world.jobs);
   db.threadPause.findMany.mockResolvedValue([]);
   db.order.findFirst.mockResolvedValue(null);
-  actions.newsCardGuard.mockResolvedValue(undefined);
-  actions.newsRunGuard.mockResolvedValue(null);
   actions.loadConversations.mockResolvedValue({ conversations: [], unreadable: 0, errors: [] });
 });
 
@@ -153,7 +143,7 @@ describe("send_message: the tool", () => {
     expect(send.riskFor).toBeUndefined();
     expect(send.textFields).toEqual(["text"]);
     expect(send.permission).toBe("engage");
-    expect(send.kinds).toEqual(["shop", "news"]);
+    expect(send.kinds).toEqual(["shop"]);
     // A message to a named person never runs by itself, whatever the autonomy.
     for (const autonomy of ["ASK", "LOW", "ALL"] as const) expect(decide({ risk: send.risk, autonomy, tainted: false }), autonomy).toBe("confirm");
   });
@@ -281,16 +271,6 @@ describe("send_message on WhatsApp: the card", () => {
     expect(await refusal(cardOf({ platform: "WA", conversation: REF(), text: "hi" }))).toMatch(/not connected/);
   });
 
-  it("is refused for a news desk, after the desk's own checks", async () => {
-    message();
-    const desk = ctxOf({ kind: "news" });
-    expect(await refusal(cardOf({ platform: "WA", conversation: REF(), text: "hi" }, desk))).toMatch(/news desk has no WhatsApp/);
-    expect(actions.newsCardGuard).toHaveBeenCalledTimes(1);
-    expect(await run({ platform: "WA", conversation: REF(), text: "hi" }, desk).then((r) => r.text)).toBe(NEW.stale.en);
-    expect(actions.newsRunGuard).toHaveBeenCalledTimes(1);
-    expect(actions.sendWhatsAppAction).not.toHaveBeenCalled();
-    await expect(findWhatsAppChat(desk, REF())).rejects.toBeInstanceOf(ToolRefusal);
-  });
 });
 
 describe("send_message on WhatsApp: the run", () => {

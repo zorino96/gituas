@@ -13,15 +13,13 @@ const RESEND_WAIT_S = 60;
 export function SignupForm({
   next,
   googleEnabled,
-  product = "shop",
 }: {
   next: string;
   googleEnabled: boolean;
-  product?: "shop" | "newsroom";
 }) {
   const t = useT();
-  const brand = product === "newsroom" ? t.nr.shell.name : t.brand;
-  const subtitle = product === "newsroom" ? t.auth.signup.subtitleNewsroom : t.auth.signup.subtitleShop;
+  const brand = t.brand;
+  const subtitle = t.auth.signup.subtitleShop;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -166,7 +164,7 @@ export function SignupForm({
 
         <form onSubmit={submit} noValidate>
           <div className="gm-field">
-            <label htmlFor="su-name">{product === "newsroom" ? t.auth.signup.nameNewsroom : t.auth.signup.nameShop}</label>
+            <label htmlFor="su-name">{t.auth.signup.nameShop}</label>
             <input id="su-name" className="gm-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="organization" maxLength={60} required />
           </div>
           <div className="gm-field">

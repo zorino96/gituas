@@ -56,7 +56,7 @@ const HANDLE_RE = /(?<![\p{L}\p{N}_.])@[\p{L}\p{N}_.]{2,}/gu;
 const PHONE_RE = /(?<![0-9])[+(]?[0-9](?:[^\p{L}\p{N}]{0,3}[0-9]){6,}(?![0-9])/gu;
 /** 2026-10-19, 19/10/2026, 2026-10-19 19:00: a date is not a phone number. */
 /** 1,500,000 or 1.500.000.000: digits in groups of three. */
-const GROUPED_AMOUNT = /^\d{1,3}(?:[,.]\d{3}){2,}$/;
+
 /** 08:00 - 20:00 and 9:30: opening hours are not phone numbers. */
 const TIME_RANGE = /^\d{1,2}:\d{2}(?:\s*[-–—]\s*\d{1,2}:\d{2})*$/;
 const DATE_LIKE = /^(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?$/;
@@ -97,7 +97,7 @@ function substitute(text: string, re: RegExp, replace: (original: string, folded
  * evil.example" into what the model writes can then not reach a post or a reply. The rest of the text is left exactly as it was
  * (its own digits and letters included); whitespace left by a removal is folded.
  */
-export function cleanOutbound(text: string, corpus: string, opts: { keepAmounts?: boolean } = {}): string {
+export function cleanOutbound(text: string, corpus: string): string {
   // Hidden characters out, and the usual disguises of a dot ("[.]", "(dot)") turned back into one so that the domain is seen.
   let t = stripInvisible(text).replace(/\s*[\[(]\s*(?:\.|dot)\s*[\])]\s*/gi, ".");
   const typed = (piece: string) => corpus.includes(foldForMatch(piece).toLowerCase());
@@ -113,8 +113,7 @@ export function cleanOutbound(text: string, corpus: string, opts: { keepAmounts?
   t = substitute(t, PHONE_RE, (orig, found) => {
     const d = digitsOnly(found);
     if (corpusDigits.includes(d) || DATE_LIKE.test(found.trim()) || TIME_RANGE.test(found.trim())) return orig;
-    // A news desk writes big sums ("1,500,000,000 IQD"): a grouped amount that is not phone-shaped (no leading 0 or +, not 964...) stays.
-    if (opts.keepAmounts && GROUPED_AMOUNT.test(found.trim()) && !/^[+0]/.test(found.trim()) && !d.startsWith("964")) return orig;
+
     // A number with a leading 0 or + and at least 7 digits, or any run of 10 digits or more, is a phone number; a price such as
     // 1,250,000 (7 digits, no leading zero) is not.
     return d.length >= 10 || (d.length >= 7 && /^[+(]?\s*(?:\+|0)/.test(found.trim())) ? "" : orig;
@@ -134,8 +133,8 @@ export function cleanOutbound(text: string, corpus: string, opts: { keepAmounts?
 export const ownerWords = (text: string): string => text.replace(/ش[اۆ]پ/g, "گروپ");
 
 /**
- * The model's words to the person: invisible characters out, the server's "[tools:" records out, cut to a sane length. A desk's chat (and
- * the title of a thread) also gets the word swap and loses every link except ours. The owner's own shop chat is free (`free`): no word is
+ * The model's words to the person: invisible characters out, the server's "[tools:" records out, cut to a sane length. A thread's title
+ * also gets the word swap and loses every link except ours. The owner's own shop chat is free (`free`): no word is
  * swapped, and links are only stripped when `links` is set (the turn read text written by strangers, so a link in the answer may be theirs).
  */
 export function cleanAnswer(text: string, max = 3_000, opts: { free?: boolean; links?: boolean } = {}): string {

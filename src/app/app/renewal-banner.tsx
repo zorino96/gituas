@@ -5,7 +5,7 @@ import { renewalItemsOf } from "@/lib/billing/reminders-run";
 import type { Lang } from "@/lib/i18n";
 import { RENEW_WORDS } from "@/lib/i18n/renew-words";
 import { syncUiLang } from "@/lib/i18n/ui-lang";
-import { can, type Role } from "@/lib/newsroom/roles";
+import { can, type Role } from "@/lib/workspace/roles";
 
 import { RenewalNote } from "./renewal-note";
 

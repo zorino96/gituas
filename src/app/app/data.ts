@@ -8,10 +8,9 @@ import { accountWhere, type AccountChoice } from "@/lib/oauth/account-scope";
 import { currentActor } from "@/lib/mcp/actor";
 import { auth, ensureWorkspace } from "@/auth";
 import { db } from "@/lib/db";
-import type { Prisma } from "@/generated/prisma/client";
 import { pickWorkspace } from "@/lib/workspace/pick";
-import { trialEndsAtFrom } from "@/lib/billing/trial";
-import type { Role } from "@/lib/newsroom/roles";
+
+import type { Role } from "@/lib/workspace/roles";
 import { newestFirst, unexpired, usableOrRefreshable } from "@/lib/oauth/pick";
 import { fetchComments, fetchConversations, fetchMedia, fetchUserInsights } from "@/lib/publishers/instagram-engage";
 import {
@@ -27,7 +26,7 @@ import { fromFb, fromIg } from "@/lib/merchant/normalize";
 import { youtubeBlock, type YouTubeBlock } from "@/lib/merchant/youtube-insights";
 import type { MConversation, MPost } from "@/lib/merchant/types";
 
-export type Kind = "MERCHANT" | "NEWS";
+export type Kind = "MERCHANT";
 
 export interface Workspace {
   id: string;
@@ -109,48 +108,20 @@ export async function rememberWorkspace(tenantId: string): Promise<void> {
 }
 
 /**
- * A new desk's starting settings: no keywords yet, the GDELT source, and the 14-day free trial.
- * Every way a workspace becomes a newsroom (claimKind, a new desk, a reused placeholder) ends
- * here, so this is the one place the trial starts — only if the workspace has none yet.
- */
-export async function setupNewsDesk(tx: Prisma.TransactionClient, tenantId: string): Promise<void> {
-  await tx.tenant.updateMany({ where: { id: tenantId, trialEndsAt: null }, data: { trialEndsAt: trialEndsAtFrom(new Date()) } });
-  await tx.newsSettings.upsert({ where: { tenantId }, create: { tenantId, keywords: [] }, update: {} });
-  await tx.newsSource.upsert({
-    where: { tenantId_catalogId: { tenantId, catalogId: "gdelt" } },
-    create: { tenantId, catalogId: "gdelt", name: "GDELT" },
-    update: {},
-  });
-}
-
-/** `/app` for a shop, `/newsroom` for a channel — the base every shared link hangs off. */
-export function baseFor(kind: Kind): "/app" | "/newsroom" {
-  return kind === "NEWS" ? "/newsroom" : "/app";
-}
-
-const DEFAULT_SHOP_NAME = "هەژمارەکانم";
-const DEFAULT_NEWS_NAME = "کەناڵەکەم";
-
-/**
- * Claim a still-unclaimed workspace as a shop or a channel — the first
- * surface a new account opens decides it. The claim, the rename and (for
- * NEWS) the desk settings and GDELT source all happen in one transaction, so
- * a workspace never ends up claimed with its setup half-finished. If another
- * tab claimed first, this re-reads the tenant and returns it as it now is; on
- * any error the workspace is returned unchanged, still unclaimed. Already
+ * Claim a still-unclaimed workspace as a shop — the first surface a new account opens
+ * decides it. If another tab claimed first, this re-reads the tenant and returns it as it
+ * now is; on any error the workspace is returned unchanged, still unclaimed. Already
  * claimed workspaces are returned as-is.
  */
 export async function claimKind(ws: Workspace, kind: Kind): Promise<Workspace> {
   if (ws.kindChosen) return ws;
   try {
-    const rename = kind === "NEWS" && ws.name === DEFAULT_SHOP_NAME;
     const claimed = await db.$transaction(async (tx) => {
       const { count } = await tx.tenant.updateMany({
         where: { id: ws.id, kindChosen: false },
-        data: { kind, kindChosen: true, ...(rename ? { name: DEFAULT_NEWS_NAME } : {}) },
+        data: { kind, kindChosen: true },
       });
       if (count === 0) return false;
-      if (kind === "NEWS") await setupNewsDesk(tx, ws.id);
       await tx.auditLog.create({
         data: { tenantId: ws.id, actor: "USER", action: "app.kind_set", reasoning: `Claimed the workspace as ${kind}.`, metadata: { kind } },
       });
@@ -160,7 +131,7 @@ export async function claimKind(ws: Workspace, kind: Kind): Promise<Workspace> {
       const found = await db.tenant.findUnique({ where: { id: ws.id }, select: WORKSPACE_SELECT });
       return found ? { ...found, role: ws.role } : ws;
     }
-    return { ...ws, kind, kindChosen: true, ...(rename ? { name: DEFAULT_NEWS_NAME } : {}) };
+    return { ...ws, kind, kindChosen: true };
   } catch (e) {
     console.error("claimKind failed:", e instanceof Error ? e.message : "unknown error");
     return ws;

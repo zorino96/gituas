@@ -21,7 +21,7 @@ vi.mock("@/lib/db", () => ({
 import { aiFor, aiForTenant } from "@/lib/ai/for-store";
 import { allowanceOf, chooseTier, OPTIONAL_SHARE, recordSpend } from "@/lib/ai/meter";
 import { DEFAULT_MODEL, estimateTokens, microUsd, modelFor, tierOfModel } from "@/lib/ai/models";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { SHOP_LIMITS } from "@/lib/shop/plans";
 
 const month = monthKey();

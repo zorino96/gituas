@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { adLibraryUrl, marketSignals } from "@/lib/orders/market";
 import { AccountSwitcher } from "../account-switcher";
-import { accountChoiceFrom, baseFor, currentWorkspace, loadConnections, loadInsights, loadPosts, loadYouTube, requireWorkspace } from "../data";
+import { accountChoiceFrom, currentWorkspace, loadConnections, loadInsights, loadPosts, loadYouTube, requireWorkspace } from "../data";
 import { rankPosts } from "@/lib/merchant/state";
 import { dict, getLang } from "@/lib/i18n";
 import { words } from "@/lib/chat/tools/reads-words";
@@ -100,7 +100,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
         selected={{ FB: conns.META_FACEBOOK.accountId, IG: conns.META_INSTAGRAM.accountId, YT: conns.YOUTUBE.accountId }}
       />
       <p className="gm-sub">
-        {ws.kind === "NEWS" ? t.insights.subNews : t.insights.subShop}
+        {t.insights.subShop}
       </p>
 
       <div className="gm-kpis">
@@ -121,7 +121,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
           <p className="gm-sec">{t.platform.YT}</p>
           {youtube.error ? (
             <p className="gm-note">
-              {t.insights.ytFailed} <Link href={`${baseFor(ws.kind)}/settings`} className="gm-link">{t.insights.ytReconnect}</Link>
+              {t.insights.ytFailed} <Link href={`/app/settings`} className="gm-link">{t.insights.ytReconnect}</Link>
             </p>
           ) : (
             <>
@@ -173,7 +173,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
       <div className="gm-card">
         {top.length === 0 ? (
           <p className="gm-sub" style={{ margin: 0 }}>
-            {t.insights.topEmpty} <Link href={`${baseFor(ws.kind)}/publish`} className="gm-link">{t.insights.topPublish}</Link>
+            {t.insights.topEmpty} <Link href={`/app/publish`} className="gm-link">{t.insights.topPublish}</Link>
           </p>
         ) : (
           top.map((p) => (

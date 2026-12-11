@@ -2,11 +2,10 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { currentWorkspace, loadAccountLists, loadConnections, loadTikTokAds, requireWorkspace } from "../data";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { profileEnabled } from "@/lib/shop/profile";
 import { isUnlimited } from "@/lib/shop/redeem";
-import { chatEnabled, newsChatEnabled } from "@/lib/chat/enabled";
-import { loadDeskAccess } from "@/app/newsroom/desk-access";
+import { chatEnabled } from "@/lib/chat/enabled";
 import { getChatStateAction } from "../assistant/chat-actions";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
@@ -48,23 +47,15 @@ export default async function SettingsPage({
   // The test-code card is for the workspace owner only.
   const redeem = can(ws.role, "team") ? { unlimited: await isUnlimited(ws.id) } : null;
 
-  // The Chat card (how far the chat may act by itself, delete my chats) is for the owner and admins of a shop, or of a news desk
-  // once the desk's chat is on.
-  const desk = ws.kind === "NEWS";
-  const chatOn = desk ? newsChatEnabled(ws.id) : chatEnabled();
-  const chatState = chatOn && can(ws.role, "configure") ? await getChatStateAction().catch(() => null) : null;
-  // A desk whose trial or plan has ended: its chat can only read, and the card says so.
-  const frozen = desk && chatState?.ok ? (await loadDeskAccess(ws.id).catch(() => null))?.active === false : false;
+  // The Chat card (how far the chat may act by itself, delete my chats) is for the owner and admins.
+  const chatState = chatEnabled() && can(ws.role, "configure") ? await getChatStateAction().catch(() => null) : null;
   const chat = chatState?.ok
     ? {
         workspaceId: ws.id,
-        kind: desk ? ("news" as const) : ("shop" as const),
         autonomy: chatState.autonomy,
         canSetAutonomy: chatState.canSetAutonomy,
         remaining: chatState.remaining,
-        // A desk's chat is bounded by plan turns, not by an AI allowance: there is no percentage to show.
-        allowancePercent: desk ? null : chatState.allowancePercent,
-        frozen,
+        allowancePercent: chatState.allowancePercent,
       }
     : null;
 
@@ -88,7 +79,6 @@ export default async function SettingsPage({
       connected={sp.connected}
       connectError={sp.error}
       account={{ email: me?.email ?? null, hasPassword: !!me?.passwordHash }}
-      desk={ws.kind === "NEWS"}
       connections={[
         { provider: "META_FACEBOOK", label: t.platform.FB, note: t.settings.connNote.META_FACEBOOK, ...conns.META_FACEBOOK, accounts: lists.META_FACEBOOK },
         { provider: "META_INSTAGRAM", label: t.platform.IG, note: t.settings.connNote.META_INSTAGRAM, ...conns.META_INSTAGRAM, accounts: lists.META_INSTAGRAM },

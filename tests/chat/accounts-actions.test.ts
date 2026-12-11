@@ -86,17 +86,6 @@ describe("listChatAccountsAction", () => {
     expect(r.selected.FB).toBeNull();
   });
 
-  it("lists a news desk's accounts but marks none: the desk names its accounts in its tools", async () => {
-    session.actorFromSession.mockResolvedValue(who({ kind: "news" }));
-    const r = await listChatAccountsAction();
-    expect(r).toMatchObject({ ok: true, kind: "news" });
-    if (!r.ok) throw new Error("not ok");
-    expect(r.lists.FB).toHaveLength(2);
-    expect(r.selected).toEqual({ FB: null, IG: null, TT: null, YT: null });
-    expect(store.readChatAccounts).not.toHaveBeenCalled();
-    expect(data.loadConnections).not.toHaveBeenCalled();
-  });
-
   it("answers signin without a session, and reads nothing", async () => {
     session.actorFromSession.mockResolvedValue({ ok: false, code: "signin", lang: "en" });
     expect(await listChatAccountsAction()).toEqual({ ok: false, code: "signin" });
@@ -183,12 +172,6 @@ describe("chooseChatAccountAction", () => {
     store.writeChatAccounts.mockResolvedValue({ ok: false });
     expect(await chooseChatAccountAction({ platform: "FB", id: "someone-elses-page" })).toEqual({ ok: false, code: "not_found" });
     expect(dbMock.auditLog.create).not.toHaveBeenCalled();
-  });
-
-  it("refuses a news desk: it names its accounts in its tools, so there is nothing to switch", async () => {
-    session.actorFromSession.mockResolvedValue(who({ kind: "news" }));
-    expect(await chooseChatAccountAction({ platform: "FB", id: "fb-old" })).toEqual({ ok: false, code: "forbidden" });
-    expect(store.writeChatAccounts).not.toHaveBeenCalled();
   });
 
   it("refuses a role that may not configure", async () => {

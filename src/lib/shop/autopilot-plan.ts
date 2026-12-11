@@ -1,8 +1,12 @@
 // The shop autopilot's choices, pure so they can be tested: whether a store is due now,
 // and which product it posts. The engine (./autopilot.ts) does the reading and posting.
 
-import { baghdadHour } from "@/lib/news/autopilot-settings";
 import type { StorePlan } from "./plans";
+
+/** Baghdad is UTC+3 all year. */
+export function baghdadHour(now: number): number {
+  return (new Date(now).getUTCHours() + 3) % 24;
+}
 
 export const SHOP_AUTO_MODES = ["OFF", "DRAFT", "PUBLISH"] as const;
 export type ShopAutoMode = (typeof SHOP_AUTO_MODES)[number];

@@ -2,7 +2,6 @@
 
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useState, useTransition } from "react";
 
 import { planFeatures, type PlanFeature } from "@/lib/billing/features";
 import { DEFAULT_USD_IQD_RATE, formatUsd, planLabel, priceFor, usdPriceFor, type BillingProduct, type InvoiceProduct } from "@/lib/billing/prices";
@@ -11,17 +10,17 @@ import type { Dict } from "@/lib/i18n";
 import { formatMoney, type Lang } from "@/lib/shop/money";
 import { kuDate } from "../format";
 import type { PlatformChip } from "./chips";
-import { startNewsCheckoutAction } from "./actions";
+
 
 /** What can be bought for each product, in the order the buttons appear. */
 const PLANS: Record<BillingProduct, readonly string[]> = {
   SHOP: ["MERCHANT", "PRO", "MAX"],
-  NEWS: ["LITE", "MANUAL", "AUTO", "ENTERPRISE"],
+
   // Studio top-ups are bought on the Studio page.
   STUDIO: [],
 };
 
-/** One thing a plan is bought for: a store for the shop, the workspace for the newsroom. */
+/** One thing a plan is bought for: a store. */
 export interface BillingTarget {
   id: string;
   name: string;
@@ -30,13 +29,12 @@ export interface BillingTarget {
   paidUntil: string | null;
   /** Every platform account this plan covers. */
   chips: PlatformChip[];
-  /** Whole days left of a newsroom's free trial; null or absent when it is not in one. */
-  trialDaysLeft?: number | null;
+
 }
 
 export interface InvoiceRow {
   id: string;
-  /** SHOP, NEWS, STUDIO, AI, MCP or CREDITS: AI and MCP use plan codes (PRO, UNLIMITED) that mean something else for a shop. */
+  /** SHOP, STUDIO, AI, MCP or CREDITS: AI and MCP use plan codes (PRO, UNLIMITED) that mean something else for a shop. */
   product?: string;
   plan: string;
   amountIqd: number;
@@ -46,9 +44,9 @@ export interface InvoiceRow {
   storeId: string | null;
 }
 
-/** What an invoice row shows: the dollar price for Gituas products, the dinar amount on the newsroom page and for dinar-only packs. */
+/** What an invoice row shows: the dollar price for Gituas products, the dinar amount for dinar-only packs and for products no longer sold. */
 function invoiceAmount(inv: InvoiceRow, page: BillingProduct, lang: Lang): string {
-  const usd = page === "NEWS" ? null : usdPriceFor((inv.product ?? page) as InvoiceProduct, inv.plan);
+  const usd = usdPriceFor((inv.product ?? page) as InvoiceProduct, inv.plan);
   return usd != null ? formatUsd(usd) : formatMoney(inv.amountIqd, "IQD", lang);
 }
 
@@ -68,17 +66,13 @@ export interface BillingProps {
   embedded?: boolean;
 }
 
-/** One feature row's value in the reader's language: a count, a refresh interval, or one of the fixed phrases. */
+/** One feature row's value in the reader's language: a count, or one of the fixed phrases. */
 function featureValue(t: Dict, feature: PlanFeature): string {
   const f = t.billing.features;
   const v = feature.value;
-  if (v === "autoDraft") return f.autoDraft;
-  if (v === "autoPublish") return f.autoPublish;
   if (v === "all") return f.all;
-  if (v === "promptFocus") return f.promptFocus;
-  if (v === "promptFull") return f.promptFull;
   if (v === "opus") return f.opus;
-  return feature.key === "refresh" ? f.refresh(v) : t.fmt.num(v);
+  return t.fmt.num(v);
 }
 
 /** An invoice's name: the AI and MCP products reuse plan codes, so they are told apart by the product. */
@@ -99,24 +93,6 @@ export function BillingClient({ product, configured, env, result, targets, invoi
   const tr = useT();
   const b = tr.billing;
   const lang = useLang();
-  const [pending, start] = useTransition();
-  // Stays true after a successful checkout so the buttons stay off while the browser leaves for Wayl.
-  const [leaving, setLeaving] = useState(false);
-  const [error, setError] = useState<{ targetId: string; text: string } | null>(null);
-  const busy = pending || leaving;
-
-  function buy(target: BillingTarget, plan: string) {
-    setError(null);
-    start(async () => {
-      const r = await startNewsCheckoutAction(plan);
-      if (r.ok) {
-        setLeaving(true);
-        window.location.href = r.url;
-      } else {
-        setError({ targetId: target.id, text: r.error });
-      }
-    });
-  }
 
   const storeName = (id: string | null) => (id ? targets.find((t) => t.id === id)?.name : undefined);
 
@@ -161,7 +137,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                 </div>
               )}
               <p className="gm-hint">{b.coversAll}</p>
-              {product === "NEWS" && t.trialDaysLeft != null && <p className="gm-hint">{b.trialLeft(t.trialDaysLeft)}</p>}
+
             </div>
 
             <div className="gm-grid lg">
@@ -170,7 +146,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                 const iqd = priceFor(product, plan, iqdRate);
                 if (usd == null || iqd == null || hiddenPlans.includes(plan) || t.plan === "UNLIMITED") return null;
                 const name = planLabel(plan, lang);
-                // The newsroom keeps its own dinar line below; every Gituas plan shows the dollar price only.
+                // Every Gituas plan shows the dollar price only.
                 const amount = formatUsd(usd);
                 const current = t.plan === plan;
                 const renewing = current && !!t.paidUntil;
@@ -191,18 +167,12 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                         </li>
                       ))}
                     </ul>
-                    {product === "SHOP" ? (
-                      configured && !busy ? (
-                        <Link className="gm-btn block" href={`/app/billing/confirm?product=SHOP&plan=${encodeURIComponent(plan)}&store=${encodeURIComponent(t.id)}`}>
-                          {renewing ? b.renew(name, amount) : b.buy(name, amount)}
-                        </Link>
-                      ) : (
-                        <button type="button" className="gm-btn block" disabled>
-                          {renewing ? b.renew(name, amount) : b.buy(name, amount)}
-                        </button>
-                      )
+                    {configured ? (
+                      <Link className="gm-btn block" href={`/app/billing/confirm?product=SHOP&plan=${encodeURIComponent(plan)}&store=${encodeURIComponent(t.id)}`}>
+                        {renewing ? b.renew(name, amount) : b.buy(name, amount)}
+                      </Link>
                     ) : (
-                      <button type="button" className="gm-btn block" disabled={!configured || busy} onClick={() => buy(t, plan)}>
+                      <button type="button" className="gm-btn block" disabled>
                         {renewing ? b.renew(name, amount) : b.buy(name, amount)}
                       </button>
                     )}
@@ -210,7 +180,7 @@ export function BillingClient({ product, configured, env, result, targets, invoi
                 );
               })}
             </div>
-            {error?.targetId === t.id && <p className="gm-err">{error.text}</p>}
+
           </div>
         ))}
       </div>

@@ -1,4 +1,4 @@
-// The rules of a Story post (a 24-hour Instagram / Facebook Story, the round-ring story: not a story video, not a news story).
+// The rules of a Story post (a 24-hour Instagram / Facebook Story, the round-ring story: not a story video).
 // One place for them, because publishing, scheduling and the scheduled-post cron must refuse a Story the same way.
 // Facebook and Instagram only; TikTok, YouTube and WhatsApp have no Story in their APIs, so asking for one must answer in words,
 // never fall back to a normal post and never drop the platform silently.
@@ -10,7 +10,7 @@ export type Surface = "FEED" | "STORY";
 /** The text a Story refusal needs: a slice of the `actions.publish` dictionary section. */
 export type StoryWords = Pick<
   Dict["actions"]["publish"],
-  "storyNoTiktok" | "storyNoYoutube" | "storyNoWhatsapp" | "storyNeedsMedia" | "storyOneMedia" | "storyNoNews"
+  "storyNoTiktok" | "storyNoYoutube" | "storyNoWhatsapp" | "storyNeedsMedia" | "storyOneMedia"
 >;
 
 /** True only for the two known values (the input comes from a browser, so anything else is refused by the caller). */
@@ -28,7 +28,7 @@ export function surfaceOf(v: unknown): Surface | null {
  * The first reason a Story cannot go out as asked, in the viewer's words, or null.
  * `targets` and `media` are untrusted (a server action argument, or a stored scheduled post), so they are only inspected here.
  */
-export function storyProblem(targets: readonly unknown[], media: unknown, newsDraftId: unknown, w: StoryWords): string | null {
+export function storyProblem(targets: readonly unknown[], media: unknown, w: StoryWords): string | null {
   for (const t of targets) {
     const key = typeof t === "string" ? t.toUpperCase() : "";
     if (key === "TT" || key === "TIKTOK") return w.storyNoTiktok;
@@ -40,7 +40,6 @@ export function storyProblem(targets: readonly unknown[], media: unknown, newsDr
   if (!media || typeof media !== "object") return w.storyNeedsMedia;
   const type = (media as { type?: unknown }).type;
   if (type !== "IMAGE" && type !== "VIDEO") return w.storyNeedsMedia;
-  // A news draft's card is posted (and recorded on the draft) as a normal post.
-  if (newsDraftId) return w.storyNoNews;
+
   return null;
 }

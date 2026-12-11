@@ -4,10 +4,10 @@ import { hasSessionCookie, noindexFor, routeFor, rootLang, SHOP_ORIGIN } from "@
 import { chooserUrl, isGateHost, needsLanguageChoice } from "@/lib/i18n/gate";
 import { isLang, LANG_COOKIE, langCookieOptions } from "@/lib/i18n/lang";
 
-/** Keeps the shop on gituas.com and the newsroom on hawalnoos.com (rules in src/lib/hosts.ts). */
+/** Keeps the shop on gituas.com and sends the retired hawalnoos.com addresses there (rules in src/lib/hosts.ts). */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  // ?ui_lang= (not ?lang=, which the newsroom news filter uses) arrives from the other domain's redirect (cookies do not cross domains): set the cookie when the value is one of ours, then strip it. Unknown values are dropped unread.
+  // ?ui_lang= arrives from a redirect (cookies do not cross domains): set the cookie when the value is one of ours, then strip it. Unknown values are dropped unread.
   if (request.nextUrl.searchParams.has("ui_lang") && (request.method === "GET" || request.method === "HEAD") && !pathname.startsWith("/api/")) {
     const lang = request.nextUrl.searchParams.get("ui_lang");
     const clean = request.nextUrl.clone();
@@ -18,12 +18,9 @@ export function proxy(request: NextRequest) {
   }
   const hostHeader = request.headers.get("host") ?? "";
   const route = routeFor(hostHeader, pathname, search);
-  // 308 for the permanent address changes (www to the bare domain, the website's pages on the newsroom host), 307 otherwise.
+  // 308 for the permanent address changes (www to the bare domain, the retired hawalnoos.com domain), 307 otherwise.
   if (route.kind === "redirect") {
     const target = new URL(route.url);
-    const chosen = request.cookies.get(LANG_COOKIE)?.value;
-    // Carry the visitor's language over to the other domain (the newsroom pages the shop domain hands off).
-    if (isLang(chosen) && target.host !== request.nextUrl.host && target.pathname.startsWith("/newsroom")) target.searchParams.set("ui_lang", chosen);
     return NextResponse.redirect(target, route.permanent ? 308 : 307);
   }
   // The shop domain's root: a signed-out visitor goes to the website in their language (the saved choice, else the browser's; English for crawlers and everyone we cannot read). A signed-in person keeps the rewrite, and the welcome page sends them on to /app.

@@ -1,11 +1,10 @@
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { coachEnabled } from "@/lib/coach/enabled";
-import { redirect } from "next/navigation";
 
 import { chatEnabled } from "@/lib/chat/enabled";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { profileEnabled } from "@/lib/shop/profile-shared";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { loadConnections, requireWorkspace } from "../data";
@@ -18,11 +17,9 @@ export const dynamic = "force-dynamic";
 /** A new chat. (A stored chat is /app/assistant/[id].) With CHAT_ENABLED=0 this is the older assistant screen, as it was. */
 export default async function AssistantPage({ searchParams }: { searchParams: Promise<{ connected?: string; error?: string }> }) {
   const ws = await requireWorkspace();
-  // A news desk has its own screens: the assistant knows the shop for now.
-  if (ws.kind !== "MERCHANT") redirect("/newsroom");
   const d = dict(await getLang());
   // It looks at billing and automation settings: only people who can open those may use it.
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{d.nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "configure")) return <p className="gm-note warn">{d.common.notAllowed}</p>;
   const [conns, sp] = await Promise.all([loadConnections(ws.id), searchParams]);
   const support = { url: supportWhatsAppUrl(), display: SUPPORT_WHATSAPP_DISPLAY };
   // The first Facebook or Instagram connection of a shop with no store yet goes on to the setup interview (when it is switched on),

@@ -21,11 +21,10 @@ export interface ChatFrameConfig {
   slim?: boolean;
 }
 
-// The news desk has the same switch in src/app/newsroom/desk-frame.tsx, under /newsroom.
+
 export const isChatPath = (path: string): boolean => isChatPathFor("/app", path);
 
 export function AppFrame({
-  kind,
   workspace,
   workspaceId,
   studio,
@@ -34,7 +33,6 @@ export function AppFrame({
   banner,
   children,
 }: {
-  kind: "MERCHANT" | "NEWS";
   workspace: string;
   workspaceId: string;
   studio: boolean;
@@ -50,7 +48,7 @@ export function AppFrame({
 
   if (chat && isChatPath(path)) {
     return (
-      <ChatFrame api={chat.api} kind={kind} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support} slim={chat.slim}>
+      <ChatFrame api={chat.api} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support} slim={chat.slim}>
         {banner && !path.startsWith("/app/billing") && <div style={{ margin: "10px 14px 0" }}>{banner}</div>}
         {children}
       </ChatFrame>
@@ -59,7 +57,7 @@ export function AppFrame({
 
   return (
     <>
-      <SideNav kind={kind} workspace={workspace} studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
+      <SideNav workspace={workspace} studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
       <div className="gm-shell">
         <header className="gm-head">
           <div>
@@ -67,7 +65,7 @@ export function AppFrame({
             <small>{t.brand}</small>
           </div>
           <div className="gm-row" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-            {chat?.slim && kind === "MERCHANT" && (
+            {chat?.slim && (
               <Link href="/app/assistant" className="gm-btn quiet small">
                 <MessageSquare size={15} aria-hidden="true" />
                 {t.layout.backToChat}
@@ -85,7 +83,7 @@ export function AppFrame({
           {children}
         </main>
       </div>
-      <Tabs kind={kind} studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
+      <Tabs studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
     </>
   );
 }

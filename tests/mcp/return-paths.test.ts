@@ -15,7 +15,7 @@ describe("connect return paths", () => {
     }
   });
   it("isOwnReturnPath accepts the consent page and hub (pathname only) for the Facebook page choice", () => {
-    for (const ok of ["/mcp-oauth/authorize", "/mcp-link/connect", "/app/settings", "/newsroom/x", "/dashboard"]) expect(isOwnReturnPath(ok)).toBe(true);
+    for (const ok of ["/mcp-oauth/authorize", "/mcp-link/connect", "/app/settings", "/dashboard"]) expect(isOwnReturnPath(ok)).toBe(true);
     for (const bad of ["/mcp-oauth/authorized", "/login", "/connect/facebook", "//x"]) expect(isOwnReturnPath(bad)).toBe(false);
   });
 });

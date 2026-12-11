@@ -17,7 +17,7 @@ export default async function DevSetupPage({ searchParams }: { searchParams: Pro
         <div className="gm-main" style={{ maxWidth: 640, margin: "0 auto", padding: 16 }}>
           <SetupClient
             storeId="dev"
-            storeName="hawalnoos"
+            storeName="demo"
             initialStep={Number(sp.step ?? 0) || 0}
             initial={{
               goal,

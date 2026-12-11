@@ -472,23 +472,20 @@ export function commentsView(rows: CommentItem[], total: number, onlyWaiting: bo
 /**
  * Which Page or Instagram account a live read covered, for each platform that has more than one connected. A shop's chat reads the
  * account the person chose in it (the Accounts button; `chosen`), else the newest account of the platform, and must say which: an empty
- * answer from one Page is not an answer for the others. A news desk's chat has no such choice: its screens switch.
+ * answer from one Page is not an answer for the others.
  */
 export type AccountsRead = Partial<Record<"FB" | "IG", { name: string; others: number; chosen?: boolean }>>;
 
 /** The notes that tell the person which Page or account a read covered, for each platform that has several (or only the one asked for). */
 export function accountNotes(accounts: AccountsRead, screen: "comments" | "messages", only: "FB" | "IG" | undefined, lang: Lang, t: Dict, kind: ChatKind = "shop"): ViewBlock[] {
   const w = words(lang);
-  // The desk's sections have their own names (t.nr.shell.nav.items); the shop's are t.nav.
-  const names = kind === "news" ? t.nr.shell.nav.items : t.nav;
-  const screenName = screen === "comments" ? names.comments : names.messages;
   return (["FB", "IG"] as const).flatMap((p) => {
     const a = accounts[p];
     if (!a || (only && only !== p)) return [];
     const platform = platformName(t, p);
     const others = t.fmt.num(a.others);
-    // A shop chooses in the chat itself (no screen is named); a desk's accounts are switched in its own screens.
-    const text = kind === "news" ? w.severalAccounts(platform, a.name, others, screenName) : a.chosen ? w.chosenAccount(platform, a.name, others) : w.newestAccount(platform, a.name, others);
+    // The shop chooses in the chat itself (no screen is named).
+    const text = a.chosen ? w.chosenAccount(platform, a.name, others) : w.newestAccount(platform, a.name, others);
     return [{ kind: "note" as const, text }];
   });
 }
@@ -557,8 +554,8 @@ export function conversationItems(convs: MConversation[], flags: Record<string, 
   });
 }
 
-/** Who spoke last, for the model: the shop and its buyers, or the desk and its viewers. */
-const sides = (kind: ChatKind): { us: string; them: string } => (kind === "news" ? { us: "desk", them: "visitor" } : { us: "shop", them: "buyer" });
+/** Who spoke last, for the model: the shop and its buyers. */
+const sides = (_kind: ChatKind): { us: string; them: string } => ({ us: "shop", them: "buyer" });
 
 /** `id` is the conversation id: what get_conversation and send_message take, together with `platform`. */
 export function conversationForModel(c: ConversationItem, kind: ChatKind = "shop"): Record<string, unknown> {
@@ -589,7 +586,7 @@ export function conversationsView(rows: ConversationItem[], total: number, onlyW
       title: t.messages.title,
       items: rows.map((c) => ({
         // A WhatsApp chat has no page to open: the person tells chats apart by name and number (their own data, on their own screen).
-        title: c.phone ? [c.name, isolateLtr(`+${c.phone}`)].filter(Boolean).join(" · ") : c.name || (kind === "news" ? t.messages.viewer : t.messages.customer),
+        title: c.phone ? [c.name, isolateLtr(`+${c.phone}`)].filter(Boolean).join(" · ") : c.name || t.messages.customer,
         sub: `${c.lastFromUs ? t.messages.youPrefix : ""}${clip(c.lastView ?? c.lastText, 160) || t.common.mediaOrFile}`,
         badge:
           [
@@ -615,7 +612,7 @@ export function messagesForModel(c: MConversation, max = 12, kind: ChatKind = "s
 }
 
 export function conversationView(c: MConversation, lang: Lang, t: Dict, kind: ChatKind = "shop"): ViewBlock[] {
-  const who = kind === "news" ? t.messages.viewer : t.messages.customer;
+  const who = t.messages.customer;
   const messages = c.messages.slice(-12);
   if (!messages.length) return [{ kind: "note", text: t.messages.noMessages }];
   const blocks: ViewBlock[] = [

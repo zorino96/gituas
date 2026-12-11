@@ -38,9 +38,4 @@ describe("connecting an account starts the Free trial", () => {
     expect(claimTrial).toHaveBeenLastCalledWith("t1", [{ platform: "FB_PAGE", externalId: "PAGE1" }], { userId: "u1", personId: "meta:42" });
   });
 
-  it("does nothing for a newsroom workspace", async () => {
-    m.tenant.findUnique.mockResolvedValue({ kind: "NEWS", unlimited: false });
-    expect(await connectStore("t1", "META_FACEBOOK", "PAGE1", "Page")).toBeNull();
-    expect(claimTrial).not.toHaveBeenCalled();
-  });
 });

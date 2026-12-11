@@ -6,10 +6,10 @@
 //   ROUTER_API_KEY    the gateway's own key
 //   ROUTER_MODEL      the model or combo name configured in the gateway
 //   ROUTER_SCOPE      light (default: classifying, filtering, picking, picture scenes)
-//                     draft (also the news drafts and video scripts: public headlines, Sorani quality matters)
+//                     draft (also video scripts: public text, Sorani quality matters)
 //   ROUTER_ENABLED=0  switches it off without removing the keys
 //
-// What may go through it is the caller's choice (`free` on the call) and only ever PUBLIC news content: a buyer's
+// What may go through it is the caller's choice (`free` on the call) and only ever PUBLIC content: a buyer's
 // message, a voice note or an order never carries `free`, because a free gateway can keep what it is sent.
 import { describeEmpty, extractJson, finishReason, MIN_MAX_TOKENS, partsText, replyUsage, sseContent } from "./kurdgg";
 import { estimateTokens } from "./models";

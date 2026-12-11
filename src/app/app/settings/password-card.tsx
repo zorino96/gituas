@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import { Eye, EyeOff } from "lucide-react";
 
-import { useBase } from "../use-base";
 import { useT } from "@/lib/i18n/client";
 import { changePasswordAction } from "../actions";
 
@@ -13,7 +12,6 @@ import { changePasswordAction } from "../actions";
  * one, so the same person can also sign in with their email.
  */
 export function PasswordCard({ email, hasPassword: initial }: { email: string; hasPassword: boolean }) {
-  const base = useBase();
   const tp = useT().settings.password;
   const [hasPassword, setHasPassword] = useState(initial);
   const [current, setCurrent] = useState("");
@@ -35,7 +33,7 @@ export function PasswordCard({ email, hasPassword: initial }: { email: string; h
       // browser back in with the new password so only the others are logged out.
       const s = await signIn("credentials", { email, password: next, redirect: false });
       if (s?.error) {
-        window.location.href = `/login?next=${base}/settings`;
+        window.location.href = `/login?next=/app/settings`;
         return;
       }
       setMessage({

@@ -2,7 +2,7 @@
 // monthly MCP allowance gets this link in its AI app's chat; the link opens the ordinary confirm page (Wayl stays the only provider).
 import { MCP_USD } from "@/lib/billing/prices";
 import { SHOP_ORIGIN } from "@/lib/hosts";
-import { can, type Role } from "@/lib/newsroom/roles";
+import { can, type Role } from "@/lib/workspace/roles";
 
 /** The price the AI app tells the user, from the same table the invoice uses: US dollars only. */
 export const MCP_PRICE_LABEL = `$${MCP_USD.UNLIMITED}/month`;
@@ -32,18 +32,18 @@ export function confirmNext(sp: { product?: unknown; plan?: unknown; store?: unk
 
 /**
  * The workspace a payment is for. The `ws` request is honoured only when the signed-in person is a member of it, may pay there
- * (configure) and it is a Gituas shop workspace; in every other case it is ignored and the current workspace is used, with no error
+ * (configure); in every other case it is ignored and the current workspace is used, with no error
  * that would tell a stranger whether a workspace id exists.
  */
 export function pickPayWorkspace<W extends { id: string; kind: string; role: Role }>(members: readonly W[], current: W, wanted: unknown): W {
   if (typeof wanted !== "string" || !wanted || wanted === current.id) return current;
   const w = members.find((m) => m.id === wanted);
-  return w && w.kind !== "NEWS" && can(w.role, "configure") ? w : current;
+  return w && can(w.role, "configure") ? w : current;
 }
 
 /**
  * Same rule, for a request that NAMED a workspace: the named workspace, or null when it cannot be honoured (not a member, may not pay
- * there, a desk, junk, or the key given twice). A named workspace is never swapped for the current one: a person who opens a link for
+ * there, junk, or the key given twice). A named workspace is never swapped for the current one: a person who opens a link for
  * workspace A with workspace B signed in would otherwise pay for B. The caller shows the same plain "invalid" for every null, so it
  * does not tell a stranger whether the id exists. Nothing named (undefined or empty) means the current workspace.
  */

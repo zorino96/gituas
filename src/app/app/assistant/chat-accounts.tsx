@@ -39,15 +39,15 @@ const WaManualConnect = lazy(() => import("../whatsapp/whatsapp-client").then((m
 const PLATFORMS: readonly AccountPlatform[] = ["FB", "IG", "TT", "YT"];
 const PROVIDER_PATH: Record<AccountPlatform, string> = { FB: "meta_facebook", IG: "meta_instagram", TT: "tiktok", YT: "youtube" };
 
-/** Where the person lands after connecting: the chat they are in (the OAuth start route only takes addresses under /app and /newsroom). */
-export const chatPathOf = (kind: "shop" | "news"): string => (kind === "news" ? "/newsroom/assistant" : "/app/assistant");
+/** Where the person lands after connecting: the chat they are in (the OAuth start route only takes addresses under /app). */
+export const chatPathOf = (_kind: "shop"): string => "/app/assistant";
 
 /**
  * The Connect button's address. `ack=1` is on it only once the person has ticked the box that says they own the account (as Settings
  * does): a long-press or a middle-click follows the address without the click handler, and must not write down a confirmation that
  * was never given.
  */
-export const connectHref = (platform: AccountPlatform, kind: "shop" | "news", ack = false): string =>
+export const connectHref = (platform: AccountPlatform, kind: "shop", ack = false): string =>
   `/api/oauth/${PROVIDER_PATH[platform]}/start?next=${chatPathOf(kind)}${ack ? "&ack=1" : ""}`;
 
 /**
@@ -388,7 +388,7 @@ function WhatsAppGroup({
 
 /**
  * Draws the accounts it is given. Choosing is offered only when `onChoose` is given, the workspace is a shop, and only between Facebook
- * Pages and between Instagram accounts (the chat has no TikTok or YouTube tool); a news desk connects only.
+ * Pages and between Instagram accounts (the chat has no TikTok or YouTube tool).
  */
 export function AccountsView({
   state,
@@ -451,7 +451,7 @@ export function AccountsView({
 
   return (
     <div className="ca">
-      {!compact && <p className="ca-sub">{shop ? t.sub : t.deskSub}</p>}
+      {!compact && <p className="ca-sub">{t.sub}</p>}
 
       {/* Above the Connect buttons: the texts say "the box above". */}
       {state.canConfigure && (

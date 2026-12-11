@@ -13,7 +13,6 @@ export default function DevChatPage() {
         <h2 className="gm-title kufi">Assistant</h2>
         <AssistantClient
           workspaceId="dev"
-          kind="shop"
           support={{ url: "https://example.com", display: "0770 000 0000" }}
           connections={{ facebook: true, instagram: true }}
           justConnected={false}

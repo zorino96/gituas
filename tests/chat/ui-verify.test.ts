@@ -13,7 +13,7 @@ vi.mock("next/link", () => ({
 }));
 
 import { ChatScreen } from "@/app/app/assistant/chat-screen";
-import { ChatCopyProvider, LangProvider } from "@/lib/i18n/client";
+import { LangProvider } from "@/lib/i18n/client";
 import { ar } from "@/lib/i18n/ar";
 import { ckb } from "@/lib/i18n/ckb";
 import { en } from "@/lib/i18n/en";
@@ -54,10 +54,7 @@ const render = (messages: MessageDto[], lang: "en" | "ckb" | "ar" = "en") =>
   renderToStaticMarkup(
     createElement(LangProvider, {
       lang,
-      children: createElement(ChatCopyProvider, {
-        kind: "shop",
-        children: createElement(ChatScreen, { workspaceId: "w1", thread: { id: "t1", title: "x", kind: "shop", updatedAt: "2026-10-20T09:00:00.000Z" }, initialMessages: messages, remaining: null, support } as never),
-      }),
+      children: createElement(ChatScreen, { workspaceId: "w1", thread: { id: "t1", title: "x", kind: "shop", updatedAt: "2026-10-20T09:00:00.000Z" }, initialMessages: messages, remaining: null, support } as never),
     }),
   );
 

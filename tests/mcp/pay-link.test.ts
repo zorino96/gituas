@@ -141,16 +141,14 @@ describe("which workspace a link pays for", () => {
   const mine = { id: "t1", kind: "MERCHANT", role: "OWNER" as const };
   const other = { id: "t2", kind: "MERCHANT", role: "ADMIN" as const };
   const viewer = { id: "t3", kind: "MERCHANT", role: "MEMBER" as const };
-  const news = { id: "t4", kind: "NEWS", role: "OWNER" as const };
-  const all = [mine, other, viewer, news];
+  const all = [mine, other, viewer];
 
   it("uses the named workspace for a member who may pay there", () => {
     expect(pickPayWorkspace(all, mine, "t2")).toBe(other);
   });
-  it("ignores a workspace the person is not a member of, one they may not pay for, a desk, or junk", () => {
+  it("ignores a workspace the person is not a member of, one they may not pay for, or junk", () => {
     expect(pickPayWorkspace(all, mine, "someone-elses")).toBe(mine);
     expect(pickPayWorkspace(all, mine, "t3")).toBe(mine);
-    expect(pickPayWorkspace(all, mine, "t4")).toBe(mine);
     expect(pickPayWorkspace(all, mine, undefined)).toBe(mine);
     expect(pickPayWorkspace(all, mine, ["t2"])).toBe(mine);
     expect(pickPayWorkspace(all, mine, "")).toBe(mine);
@@ -173,8 +171,7 @@ describe("a named workspace is never swapped for the current one", () => {
   const mine = { id: "t1", kind: "MERCHANT", role: "OWNER" as const };
   const other = { id: "t2", kind: "MERCHANT", role: "ADMIN" as const };
   const viewer = { id: "t3", kind: "MERCHANT", role: "MEMBER" as const };
-  const news = { id: "t4", kind: "NEWS", role: "OWNER" as const };
-  const all = [mine, other, viewer, news];
+  const all = [mine, other, viewer];
 
   it("returns the named workspace when allowed, the current one when nothing is named", () => {
     expect(resolvePayWorkspace(all, mine, "t2")).toBe(other);
@@ -182,8 +179,8 @@ describe("a named workspace is never swapped for the current one", () => {
     expect(resolvePayWorkspace(all, mine, undefined)).toBe(mine);
     expect(resolvePayWorkspace(all, mine, "")).toBe(mine);
   });
-  it("is null for a stranger's workspace, a role that may not pay, a desk, a missing id and a repeated key", () => {
-    for (const w of ["someone-elses", "t3", "t4", ["t2"], ["t1", "t2"], 5]) expect(resolvePayWorkspace(all, mine, w)).toBeNull();
+  it("is null for a stranger's workspace, a role that may not pay, a missing id and a repeated key", () => {
+    for (const w of ["someone-elses", "t3", ["t2"], ["t1", "t2"], 5]) expect(resolvePayWorkspace(all, mine, w)).toBeNull();
   });
 });
 

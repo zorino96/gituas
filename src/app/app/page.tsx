@@ -6,7 +6,7 @@ import { MessageCircle, MessagesSquare, Phone, SquarePlus } from "lucide-react";
 
 import { currentWorkspace, loadConnections, loadConversations, loadInsights, loadPosts, requireWorkspace } from "./data";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { commentState, countStates } from "@/lib/merchant/state";
 import { ago } from "./format";
 import { promoUntil } from "@/lib/billing/promo";

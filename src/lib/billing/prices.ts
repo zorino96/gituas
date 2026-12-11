@@ -1,6 +1,6 @@
 import { opusAvailable } from "@/lib/ai/models";
 
-export type BillingProduct = "SHOP" | "NEWS" | "STUDIO";
+export type BillingProduct = "SHOP" | "STUDIO";
 /** Everything an invoice can be for: the three above plus the Gituas AI plan, the MCP plan and a credit top-up pack. */
 export type InvoiceProduct = BillingProduct | "AI" | "MCP" | "CREDITS";
 
@@ -9,11 +9,11 @@ const DAY = 86_400_000;
 
 /**
  * US dollars per month: what every page shows. Shop plans are per store, and one store covers the whole
- * business (Facebook, Instagram, TikTok, YouTube); newsroom plans per workspace. Wayl takes dinar only,
+ * business (Facebook, Instagram, TikTok, YouTube). Wayl takes dinar only,
  * so a checkout charges `usdToIqd(price)` at the rate set on the server (USD_IQD_RATE).
  */
 export const SHOP_USD: Record<string, number> = { MERCHANT: 10, PRO: 16, MAX: 39 };
-export const NEWS_USD: Record<string, number> = { LITE: 16, MANUAL: 101, AUTO: 255, ENTERPRISE: 614 };
+
 
 /**
  * Gituas AI plans (per workspace, monthly, USD). What each one includes (AI credit, Opus part, account cap,
@@ -70,10 +70,7 @@ export const PLAN_LABEL: Record<string, string> = {
   PRO: "پرۆ",
   MAX: "ماکس",
   UNLIMITED: "تاقیکردنەوە (بێ سنوور)",
-  LITE: "پەیجی بچووک",
-  MANUAL: "بنەڕەت",
-  AUTO: "پرۆ",
-  ENTERPRISE: "دامەزراوە",
+
   STUDIO_5K: "باڵانسی ستۆدیۆ ٥٬٠٠٠",
   STUDIO_10K: "باڵانسی ستۆدیۆ ١٠٬٠٠٠",
   STUDIO_25K: "باڵانسی ستۆدیۆ ٢٥٬٠٠٠",
@@ -92,10 +89,7 @@ export const PLAN_LABEL_AR: Record<string, string> = {
   PRO: "احترافية",
   MAX: "ماكس",
   UNLIMITED: "اختبار (بلا حدود)",
-  LITE: "صفحة صغيرة",
-  MANUAL: "أساسية",
-  AUTO: "احترافية",
-  ENTERPRISE: "مؤسسات",
+
   STUDIO_5K: "رصيد الاستوديو 5,000",
   STUDIO_10K: "رصيد الاستوديو 10,000",
   STUDIO_25K: "رصيد الاستوديو 25,000",
@@ -115,10 +109,7 @@ export const PLAN_LABEL_EN: Record<string, string> = {
   PRO: "Pro",
   MAX: "Max",
   UNLIMITED: "Test (no limits)",
-  LITE: "Small page",
-  MANUAL: "Basic",
-  AUTO: "Pro",
-  ENTERPRISE: "Enterprise",
+
   STUDIO_5K: "Studio balance 5,000",
   STUDIO_10K: "Studio balance 10,000",
   STUDIO_25K: "Studio balance 25,000",
@@ -153,7 +144,8 @@ export function checkoutPrice(product: InvoiceProduct, plan: string, currentPlan
 /** The dollar price shown for a plan that is for sale, or null. Studio packs are dinar amounts and have none. */
 export function usdPriceFor(product: InvoiceProduct, plan: string): number | null {
   if (product === "STUDIO") return null;
-  const table = product === "SHOP" ? SHOP_USD : product === "AI" ? AI_USD : product === "MCP" ? MCP_USD : product === "CREDITS" ? TOPUP_USD : NEWS_USD;
+  const table = product === "SHOP" ? SHOP_USD : product === "AI" ? AI_USD : product === "MCP" ? MCP_USD : product === "CREDITS" ? TOPUP_USD : null;
+  if (!table) return null;
   return Object.hasOwn(table, plan) ? table[plan] : null;
 }
 

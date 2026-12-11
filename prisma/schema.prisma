@@ -222,24 +222,6 @@ model Membership {
   @@index([userId])
 }
 
-/// A pending invitation into a workspace. Only the SHA-256 of the link's token
-/// is stored; the row is kept after acceptance for the record.
-model Invite {
-  id          String         @id @default(cuid())
-  tenantId    String
-  email       String
-  role        MembershipRole
-  tokenHash   String         @unique
-  invitedById String
-  expiresAt   DateTime
-  acceptedAt  DateTime?
-  createdAt   DateTime       @default(now())
-  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  @@index([tenantId])
-  @@index([email])
-}
-
 model MemoryItem {
   id        String   @id @default(cuid())
   tenantId  String
@@ -398,7 +380,6 @@ model Tenant {
   studioAssets          StudioAsset[]
   studioWallet          StudioWallet?
   ownerId               String
-  plan                  TenantPlan        @default(MANUAL)
   onboardingDismissedAt DateTime?
   /// A code the owner minted was redeemed on this workspace: every store of it (and every store connected later) is on UNLIMITED.
   unlimited             Boolean           @default(false)
@@ -411,18 +392,12 @@ model Tenant {
   subscriptionStatus    String?
   subscriptionTier      String?
   currentPeriodEnd      DateTime?
-  /// When the paid newsroom plan lapses (Wayl billing); null = never paid.
-  planPaidUntil         DateTime?
-  /// End of the free newsroom trial; null = no trial (older workspaces, shops).
-  trialEndsAt           DateTime?
   discordWebhookUrl     String?
   telegramBotToken      String?
   telegramChatId        String?
   /// International digits for wa.me (e.g. 9647501234567), set in the merchant app.
   whatsappNumber        String?
-  /// A shop (comments, messages) or a news page (news desk). Claimed once, by
-  /// whichever surface the account first opens — `/newsroom` claims NEWS,
-  /// `/app` claims MERCHANT.
+  /// Always MERCHANT now (the news product is gone); the column stays for the claim flow (kindChosen).
   kind                  TenantKind        @default(MERCHANT)
   kindChosen            Boolean           @default(false)
   anthropicKeyEncrypted String?
@@ -435,7 +410,6 @@ model Tenant {
   auditLogs             AuditLog[]
   tiktokAdCampaigns     TikTokAdCampaign[]
   memberships           Membership[]
-  invites               Invite[]
   oauthCredentials      OAuthCredential[]
   stores                Store[]
   projects              Project[]
@@ -447,7 +421,7 @@ model Tenant {
   pushSubscriptions     PushSubscription[]
   coachNotes            CoachNote[]
   shopRules             ShopRule[]
-  /// Gituas AI plan code (BASIC, PRO, MAX); null = Free. Separate from Tenant.plan and every Store.plan.
+  /// Gituas AI plan code (BASIC, PRO, MAX); null = Free. Separate from every Store.plan.
   gituasPlan            String?
   /// When the paid AI plan lapses; null = never paid. Past = back on Free.
   gituasPaidUntil       DateTime?
@@ -668,13 +642,6 @@ enum ProjectStatus {
   ARCHIVED
 }
 
-enum TenantPlan {
-  LITE
-  MANUAL
-  AUTO
-  ENTERPRISE
-}
-
 enum TransactionType {
   DEPOSIT
   WITHDRAWAL
@@ -720,76 +687,14 @@ model EmailCode {
 
 enum TenantKind {
   MERCHANT
-  NEWS
 }
 
-/// A news page's desk settings.
-model NewsSettings {
-  tenantId      String    @id
-  /// How the desk's graphics look, in its own words: given to the AI whenever it designs a frame for a section.
-  designPrompt  String?
-  /// Use the story's own picture (from its feed) as the card background when no library photo fits; credited on the card.
-  sourceImages  Boolean   @default(false)
-  /// Every card is the photo card (photo + headline band): no plain breaking, number or quote cards.
-  photoCardsOnly Boolean  @default(false)
-  /// Make a symbolic AI illustration for a story that has no photo (marked "illustration (AI)" on the card).
-  aiPictures    Boolean   @default(false)
-  /// Words a story must contain to be shown (any of them); empty = everything.
-  keywords      String[]
-  lastFetchedAt DateTime?
-  updatedAt     DateTime  @updatedAt
-  /// "category" or "category/sub" codes to keep; empty keeps everything.
-  categories    String[]  @default([])
-  /// When on, RSS stories must match the keywords too (the APIs always search by them).
-  keywordFilter Boolean   @default(false)
-  /// Autopilot: OFF | DRAFT (AI prepares drafts, a person publishes) | PUBLISH (drafts, cards and posts by itself).
-  autoMode      String    @default("OFF")
-  /// Where PUBLISH posts to: FB and/or IG. TikTok and YouTube are never automatic.
-  autoTargets   String[]  @default([])
-  /// With several Pages/Instagram accounts: which ones the autopilot posts to ("FB:<id>", "IG:<id>"). Empty = the default one.
-  autoAccounts  String[]  @default([])
-  autoDailyMax  Int       @default(20)
-  /// Minutes between two automatic posts.
-  autoMinGapMin Int       @default(3)
-  /// Quiet hours (Baghdad time, 0–23): no automatic posts from autoQuietFrom until autoQuietTo. Null = none.
-  autoQuietFrom Int?
-  autoQuietTo   Int?
-  /// The outlet's own style preference, appended to the house style (never overrides the facts-only rules).
-  voiceNote     String?
-  lastAutoAt    DateTime?
-  /// KEYWORDS (the keyword filter above) or PROMPT (the AI keeps only stories that fit the prompts).
-  /// PROMPT runs only on plans that include it (src/lib/billing/plans.ts promptFilter).
-  filterMode    String    @default("KEYWORDS")
-  /// What the desk wants, in the owner's words, e.g. "only news about Donald Trump".
-  focusPrompt   String?
-  /// ENTERPRISE: what the desk never wants; wins over focusPrompt.
-  excludePrompt String?
-  /// ENTERPRISE: also keep stories that are only related to the focus.
-  focusBroad    Boolean   @default(false)
-  /// Auto-video (src/lib/news/video.ts): OFF | AUTO. Only plans with a video quota make videos.
-  videoMode     String    @default("OFF")
-  /// TEMPLATE (brand reel) | HIGHLIGHT (footage the desk may use; not built yet).
-  videoStyle    String    @default("TEMPLATE")
-  /// "category" or "category/sub" codes that become videos; empty = every story the autopilot posts.
-  videoTopics   String[]  @default([])
-  videoDailyMax Int       @default(5)
-  /// A Pawan.krd voice for Sorani desks (src/lib/voice/tts.ts PAWAN_VOICES); Arabic/English use Gemini.
-  videoVoice    String    @default("male")
-  videoSpeed    Float     @default(1)
-  /// ENTERPRISE: only stories the AI judges to fit this prompt become videos.
-  videoPrompt   String?
-}
-
-/// One automatic news video. Script and voice are made on our server, the render runs on GitHub
-/// Actions (reel/), then the autopilot posts it; a video that does not arrive in time is replaced by the card.
 /// An Instagram post whose video was still processing when publishing ran out of time; the cron publishes it once ready.
 model IgPending {
   id          String   @id @default(cuid())
   tenantId    String
   igUserId    String
   containerId String   @unique
-  /// The news draft it belongs to, so its result is recorded there.
-  draftId     String?
   /// WAITING | PUBLISHING | DONE | FAILED | UNKNOWN (publish sent, no answer: never retried)
   status      String   @default("WAITING")
   tries       Int      @default(0)
@@ -801,167 +706,6 @@ model IgPending {
   @@index([status, createdAt])
 }
 
-/// A desk's own frame for one section of the news (a category of the taxonomy, or "breaking"): the card of a story of
-/// that section is the story photo behind this frame; a section without one uses the desk's main frame (BrandKit).
-model NewsFrame {
-  id            String   @id @default(cuid())
-  tenantId      String
-  /// A category id ("politics", "economy", "sports", ...) or "breaking".
-  section       String
-  framePath     String
-  /// Where the headline goes on it: top | middle | bottom
-  frameText     String   @default("bottom")
-  /// The graphic the desk gave the AI as its reference, and the note it added (kept so a frame can be designed again).
-  referencePath String?
-  note          String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@unique([tenantId, section])
-  @@index([tenantId])
-}
-
-/// A desk's own photos for card backgrounds. The AI only uses a photo whose label fits the story.
-model NewsPhoto {
-  id        String   @id @default(cuid())
-  tenantId  String
-  url       String
-  pathname  String
-  /// What the photo shows, written by the desk ("Erbil citadel at night").
-  label     String
-  /// Fits any story (studio, city skyline); used only when no labelled photo fits.
-  general   Boolean  @default(false)
-  createdAt DateTime @default(now())
-
-  @@index([tenantId])
-}
-
-/// A desk's own footage for automatic highlight videos. The AI only uses a clip whose label fits the story.
-model NewsClip {
-  id        String   @id @default(cuid())
-  tenantId  String
-  url       String
-  pathname  String
-  /// What the footage shows, written by the desk ("Erbil citadel from above").
-  label     String
-  /// Studio, logo or other footage that fits any story; used only when no labelled clip fits.
-  general   Boolean  @default(false)
-  createdAt DateTime @default(now())
-
-  @@index([tenantId])
-}
-
-model NewsVideo {
-  id        String    @id @default(cuid())
-  tenantId  String
-  itemId    String
-  draftId   String
-  /// QUEUED → VOICED → RENDERING → RENDERED → POSTED, or FAILED → CARD (the card went out instead).
-  status    String    @default("QUEUED")
-  style     String    @default("TEMPLATE")
-  voice     String
-  speed     Float     @default(1)
-  /// The reel's props: brand, labels and segments with their voice files.
-  props     Json?
-  videoPath String?
-  videoUrl  String?
-  /// False when a person made it (or a test): it is made but never posted by the autopilot.
-  autoPost  Boolean   @default(true)
-  /// HIGHLIGHT: the desk's own footage (Blob URLs under merchant/<tenant>/), shown in turn.
-  clips     String[]  @default([])
-  tries     Int       @default(0)
-  error     String?
-  claimedAt DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-
-  @@index([tenantId, status])
-  @@index([status, updatedAt])
-}
-
-/// One source a news page reads: a catalog entry or the page's own RSS feed.
-model NewsSource {
-  id        String   @id @default(cuid())
-  tenantId  String
-  catalogId String?
-  rssUrl    String?
-  name      String
-  enabled   Boolean  @default(true)
-  lastError String?
-  createdAt DateTime @default(now())
-
-  @@unique([tenantId, catalogId])
-  @@unique([tenantId, rssUrl])
-  @@index([tenantId])
-}
-
-/// A story fetched for a news page: headline and snippet only, never article text.
-model NewsItem {
-  id            String     @id @default(cuid())
-  tenantId      String
-  /// The picture the source's feed gave with the story (never fetched unless the desk turned source images on).
-  imageUrl      String?
-  sourceName    String
-  url           String
-  title         String
-  snippet       String
-  lang          String?
-  publishedAt   DateTime
-  clusterKey    String
-  /// NEW | DRAFTED | PUBLISHED | DISMISSED
-  status        String     @default("NEW")
-  createdAt     DateTime   @default(now())
-  draft         NewsDraft?
-  /// Set by the classifier (src/lib/news/taxonomy.ts codes); null until classified.
-  category      String?
-  subcategory   String?
-  region        String?
-  /// Failed classification attempts; after three the story is left unclassified (and still shown).
-  classifyTries Int        @default(0)
-  /// When the autopilot last handled this story, so a failure is never retried in a loop.
-  autoTriedAt   DateTime?
-  /// The desk's news prompt: true keeps the story, false hides it, null = not judged yet (shown).
-  focusMatch    Boolean?
-  /// Failed prompt judgements; after three the story is left unjudged (shown, never auto-posted).
-  focusTries    Int        @default(0)
-
-  @@unique([tenantId, url])
-  @@index([tenantId, status, publishedAt])
-  @@index([tenantId, category])
-  @@index([tenantId, status, autoTriedAt])
-  /// The cross-desk wording check finds the other desks' drafts of one article by its url.
-  @@index([url])
-}
-
-/// The Sorani post written from one item, and where it went.
-model NewsDraft {
-  id          String    @id @default(cuid())
-  itemId      String    @unique
-  item        NewsItem  @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  tenantId    String
-  headline    String
-  body        String
-  category    String
-  /// STANDARD | BREAKING | STAT | QUOTE
-  cardKind    String
-  stat        String?
-  quote       String?
-  speaker     String?
-  model       String
-  photoPath   String?
-  cardUrl     String?
-  cardPath    String?
-  results     Json?
-  publishedAt DateTime?
-  /// Written (and possibly posted) by the autopilot rather than by a person.
-  auto        Boolean   @default(false)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  @@index([tenantId])
-}
-
-/// A news page's look: logo, three colours, heading font.
 /// What the AI learned about a shop's buyers from their messages (src/lib/orders/ai-audience.ts), refreshed weekly.
 model AudienceInsight {
   tenantId  String   @id
@@ -980,12 +724,6 @@ model BrandKit {
   text        String   @default("#FFFFFF")
   /// kufi | sans — the two fonts the app ships
   headingFont String   @default("kufi")
-  /// The outlet's own 1080×1350 PNG frame. When set, cards are the story photo behind this frame.
-  framePath   String?
-  /// Where the headline goes on the frame: top | middle | bottom
-  frameText   String   @default("bottom")
-  /// Draw the desk's logo on framed cards: off | right | left (off: the frame art already has it).
-  logoCorner  String   @default("off")
   /// Shop brand (Studio): a short line under the shop name, e.g. "جلی ژنانەی ئەوروپی".
   tagline      String?
   /// Shop brand (Studio): the delivery promise drawn on every ad, e.g. "گەیاندن بۆ هەموو شارەکان".
@@ -1062,18 +800,6 @@ model Usage {
   count    Int    @default(0)
 
   @@id([tenantId, month, metric])
-}
-
-/// A source's last result, shared across tenants so each feed or query is
-/// fetched at most once per window whatever the number of pages reading it.
-model SourceCache {
-  /// rss:<url> | gdelt:<keywords> | newsdata:<keywords>
-  key          String   @id
-  items        Json
-  fetchedAt    DateTime
-  /// Validators from the feed's last 200, sent back as If-None-Match / If-Modified-Since.
-  etag         String?
-  lastModified String?
 }
 
 enum StorePlan {
@@ -1365,9 +1091,9 @@ enum InvoiceStatus {
 model Invoice {
   id            String        @id @default(cuid())
   tenantId      String
-  /// Shop invoices pay for one store (page); newsroom invoices for the workspace.
+  /// Shop invoices pay for one store (page).
   storeId       String?
-  /// "SHOP" | "NEWS"
+  /// "SHOP" (older rows may say "NEWS"; they are history only)
   product       String
   plan          String
   amountIqd     Int
@@ -1577,7 +1303,7 @@ model ChatThread {
   id            String        @id @default(cuid())
   tenantId      String
   userId        String
-  /// shop | news
+  /// shop
   kind          String        @default("shop")
   title         String        @default("")
   pinned        Boolean       @default(false)

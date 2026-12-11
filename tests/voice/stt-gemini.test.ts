@@ -104,9 +104,9 @@ describe("voice input: Gemini 3.8 Flash first, old STT as the fallback", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("text to speech is untouched: tts.ts and clone.ts do not use the STT engines", async () => {
+  it("text to speech is untouched: tts.ts does not use the STT engines", async () => {
     const { readFileSync } = await import("node:fs");
-    for (const f of ["src/lib/voice/tts.ts", "src/lib/voice/clone.ts"]) {
+    for (const f of ["src/lib/voice/tts.ts"]) {
       expect(readFileSync(f, "utf8")).not.toMatch(/gemini38|sttOrder|voice\/stt/);
     }
   });

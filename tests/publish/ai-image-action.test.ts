@@ -42,7 +42,7 @@ import { createImage, ImageError, imageEnabled } from "@/lib/ai/image";
 import { completeJson } from "@/lib/ai/provider";
 import { db } from "@/lib/db";
 import { put } from "@/lib/storage";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { generateAiImageAction } from "@/app/app/publish/ai-image-action";
 
 const input = { idea: "the bag on a marble table", productId: null as string | null, refUrls: [] as string[], shape: "square" as const };
@@ -118,8 +118,6 @@ describe("generateAiImageAction", () => {
 
   it("is for people who may publish, in a shop, with the key set and a plan that has pictures", async () => {
     ws.current = { id: "t1", role: "MEMBER", kind: "MERCHANT" };
-    expect((await generateAiImageAction(input)).ok).toBe(false);
-    ws.current = { id: "t1", role: "OWNER", kind: "NEWS" };
     expect((await generateAiImageAction(input)).ok).toBe(false);
     ws.current = { id: "t1", role: "OWNER", kind: "MERCHANT" };
     vi.mocked(imageEnabled).mockReturnValue(false);

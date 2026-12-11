@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { ArrowDown, MessageCircle, Sparkles } from "lucide-react";
 
-import { quickIdsOf, type ChatAttachment, type ChatErrorCode, type ChatEvent, type ChatRequest, type MessageDto, type QuickId, type RunDto, type ThreadSummary } from "@/lib/chat/types";
+import { QUICK_IDS, type ChatAttachment, type ChatErrorCode, type ChatEvent, type ChatRequest, type MessageDto, type QuickId, type RunDto, type ThreadSummary } from "@/lib/chat/types";
 import { useT } from "@/lib/i18n/client";
 import {
   chatReducer,
@@ -64,17 +64,15 @@ export interface ChatScreenProps {
   put?: PutFile;
   /** The address a new chat takes once the server gave it an id; null leaves the address alone (the dev preview). Left out, the frame's. */
   urlFor?: ((id: string) => string) | null;
-  /** The shortcut buttons, in order. Left out: the frame's kind of workspace decides (the shop's six, or the news desk's six). */
+  /** The shortcut buttons, in order. Left out: the shop's six. */
   quickIds?: readonly string[];
   /**
    * The weekly note is switched on (BUSINESS_PROFILE_ENABLED, read by the server page: this screen runs in the browser and cannot read it).
    * Left out or false, the "Weekly note" button is not drawn, so a shop that has not got the feature never sees a button that leads nowhere.
    */
   coachOn?: boolean;
-  /** The "review my idea first" switch. Left out: shown in a shop, hidden in a news desk (it only matters for pictures and videos). */
+  /** The "review my idea first" switch. Left out: shown. */
   showReview?: boolean;
-  /** A news desk whose trial or plan has ended: typed messages are paused (the shortcuts, which only look, still work). */
-  frozen?: boolean;
 }
 
 const REVIEW_KEY = "gm-ai-review";
@@ -114,7 +112,6 @@ export function ChatScreen({
   quickIds: ownQuickIds,
   coachOn = false,
   showReview: ownShowReview,
-  frozen = false,
 }: ChatScreenProps) {
   const all = useT();
   const t = all.chat;
@@ -122,9 +119,9 @@ export function ChatScreen({
   const { setTitle, upsertThread, touch, refreshLater } = shell;
   const threadUrl = urlFor === undefined ? shell.hrefs.thread : urlFor;
   // Someone who earns from content (a creator) is not given the shortcuts and examples of a seller.
-  const creator = useOwnerType() === "creator" && shell.kind === "shop";
-  const quickIds = visibleQuickIds(ownQuickIds ?? quickIdsOf(shell.kind), { coachOn, creator });
-  const showReview = ownShowReview ?? shell.kind === "shop";
+  const creator = useOwnerType() === "creator";
+  const quickIds = visibleQuickIds(ownQuickIds ?? QUICK_IDS, { coachOn, creator });
+  const showReview = ownShowReview ?? true;
   const [state, dispatch] = useReducer(chatReducer, undefined, () => initialChatState({ threadId: thread?.id ?? null, title: thread?.title ?? "", messages: initialMessages, remaining }));
   const [input, setInput] = useState("");
   const [modelsDto, setModelsDto] = useState<ChatModelsDto | null>(null);
@@ -349,7 +346,7 @@ export function ChatScreen({
       if (!text) return;
       sendingRef.current = true;
       const attachments = opts.quick ? [] : opts.files ?? uploadsRef.current.files;
-      // types.ts still types a shortcut as the shop's list; the server checks the id against the workspace's own kind (isQuickIdFor).
+      // types.ts still types a shortcut as the shop's list; the server checks the id (isQuickId).
       const quick = opts.quick as QuickId | undefined;
       lastSent.current = { text, ...(quick ? { quick } : {}), files: attachments };
       expectUsers.current = keptUserMessages(stateRef.current.messages) + 1;
@@ -526,8 +523,7 @@ export function ChatScreen({
 
   const { error } = state;
   const limit = state.remaining;
-  // A frozen desk has no turns at all: it is told why (not that "today's chats are used up").
-  const textBlocked = frozen ? t.errors.frozen : limit ? (limit.month <= 0 ? t.errors.limit_month : limit.day <= 0 ? t.composer.lastOnes : null) : null;
+  const textBlocked = limit ? (limit.month <= 0 ? t.errors.limit_month : limit.day <= 0 ? t.composer.lastOnes : null) : null;
   const quickLabels: Record<string, { label: string } | undefined> = t.quick;
   const waiting = state.streaming || (needSync && !stopped);
   // While the screen is still waiting for a turn the server may be finishing, only the words in the box can be sent again.

@@ -1,5 +1,4 @@
-// The AI video render worker, run by .github/workflows/reel.yml (the same workflow run that renders the
-// newsroom reels). It runs in three separate steps so the picture and clip decoders never share a
+// The AI video render worker, run by .github/workflows/reel.yml. It runs in three separate steps so the picture and clip decoders never share a
 // process or an environment with the secret:
 //
 //   node worker.mjs fetch    (has CRON_SECRET)  claims videos whose script and voice are ready, downloads

@@ -75,7 +75,6 @@ vi.mock("@/app/app/video/actions", () => ({ createVideoAction: vi.fn(), saveVide
 vi.mock("@/app/app/orders/actions", () => ({ setOrderStatusAction: vi.fn() }));
 vi.mock("@/lib/chat/verify", () => ({ verifyChange: vi.fn(async () => undefined), verifyForModel: vi.fn() }));
 vi.mock("@/lib/chat/system", () => ({ systemPrompt: () => "system", hasProfileState: () => false }));
-vi.mock("@/lib/chat/system-news", () => ({ systemPromptNews: () => "system" }));
 vi.mock("@/lib/chat/store", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/chat/store")>()), ...store }));
 
 import { z } from "zod";
@@ -266,7 +265,7 @@ describe("the accounts a card was made under", () => {
     name: "fake_write",
     description: "a change",
     schema: z.object({ note: z.string() }).strict(),
-    kinds: ["shop", "news"],
+    kinds: ["shop"],
     permission: "configure",
     risk: "standing",
     label: () => "working",
@@ -374,7 +373,7 @@ describe("the loop stores the accounts on the card it proposes", () => {
     name: "fake_write",
     description: "a change",
     schema: z.object({ note: z.string() }).strict(),
-    kinds: ["shop", "news"],
+    kinds: ["shop"],
     permission: "configure",
     risk: "standing",
     label: () => "working",
@@ -383,7 +382,7 @@ describe("the loop stores the accounts on the card it proposes", () => {
   });
 
   /** A turn in which the model asks for the fake change once and then answers; returns the card that was stored. */
-  async function proposeAs(kind: "shop" | "news"): Promise<Record<string, unknown>> {
+  async function proposeAs(kind: "shop"): Promise<Record<string, unknown>> {
     let n = 0;
     store.loadMessages.mockResolvedValue([]);
     store.runsOfThread.mockResolvedValue([]);
@@ -413,8 +412,4 @@ describe("the loop stores the accounts on the card it proposes", () => {
     expect(none).toMatchObject({ accounts: {} });
   });
 
-  it("stores nothing on a desk's card (a desk names its accounts in its own tools), so it is never checked", async () => {
-    const card = await withAccounts({ META_FACEBOOK: "fb2" }, () => proposeAs("news"));
-    expect(card).not.toHaveProperty("accounts");
-  });
 });

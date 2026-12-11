@@ -2,7 +2,7 @@
 // { userId, tenantId, role, scopes }. Cookies are never read. Only SHA-256 digests are looked up; the role is re-read from
 // Membership on every request, so a removed or demoted member loses access at once.
 import { db } from "@/lib/db";
-import { can, type Role } from "@/lib/newsroom/roles";
+import { can, type Role } from "@/lib/workspace/roles";
 import { parseScopes, sha256hex, type McpScope } from "@/lib/mcp/tokens";
 
 export interface McpAuth {
@@ -42,7 +42,7 @@ export async function authenticate(req: Request): Promise<McpAuth | null> {
     where: { userId: found.userId, tenantId: found.tenantId },
     select: { role: true, tenant: { select: { kind: true } } },
   });
-  // Gituas shops only: news desks never get an MCP caller. Same bar as the chat: roles that may configure.
+  // Gituas shops only. Same bar as the chat: roles that may configure.
   if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return null;
 
   const touch = { lastUsedAt: now };

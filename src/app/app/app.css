@@ -1,13 +1,12 @@
 /* Merchant app (the shop) design system. Everything is scoped under .gm or a
    gm- class, so /dashboard and the marketing pages never change. The
-   newsroom (.gm.nr) re-tokens it in newsroom.css.
 
    Look: calm and neutral, in the manner of ElevenLabs. White surfaces on a barely tinted page,
    hairline borders instead of shadows, black primary actions, generous space, one clear
    hierarchy per screen. Colour is kept for meaning only (done, warning, error, platform).
 
    Tokens: light by default, dark through prefers-color-scheme. Every rule below reads its
-   colours, shadows and radii from these tokens. The names are shared with newsroom.css. */
+   colours, shadows and radii from these tokens. */
 
 .gm {
   /* surfaces */
@@ -203,7 +202,7 @@ a.gm-card:hover, button.gm-card:hover { border-color: var(--line-strong); backgr
 
 /* ---------- chips, badges ---------- */
 .gm-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-/* The footer of gituas.com's welcome page: legal links, the newsroom, the year. */
+/* The footer of gituas.com's welcome page: legal links, the year. */
 .gm-land-foot { border-top: 1px solid var(--line-soft); padding-block: 18px calc(env(safe-area-inset-bottom, 0px) + 22px); font-size: 13px; color: var(--muted); }
 .gm-land-foot > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .gm-land-foot a { color: inherit; text-decoration: none; }

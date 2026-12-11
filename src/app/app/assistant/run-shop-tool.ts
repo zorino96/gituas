@@ -493,7 +493,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       return { ok: true, text: facts.join("\n") };
     }
     default:
-      // A tool of the newsroom, in a shop: not on its list.
+      // A tool that is not on the shop's list.
       return { ok: false, error: a.errors.badAction };
   }
 }

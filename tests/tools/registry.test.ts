@@ -70,7 +70,6 @@ describe("the registry", () => {
     for (const n of ["get_post_insights", "list_tiktok_posts", "get_whatsapp_ice_breakers", "list_whatsapp_templates", "send_whatsapp_template", "set_order_notices", "private_reply", "send_message_media", "post_youtube", "post_tiktok"]) {
       expect(byName.has(n), n).toBe(true);
       expect(toolsFor(ALL_TOOLS, "shop", "OWNER").some((t) => t.name === n), `${n} offered to a shop owner`).toBe(true);
-      expect(toolsFor(ALL_TOOLS, "news", "OWNER").some((t) => t.name === n), `${n} not offered to a news desk`).toBe(false);
     }
   });
 

@@ -1,8 +1,7 @@
 // Gituas clock — a Cloudflare Worker with a cron trigger ("* * * * *", free plan).
 // GitHub's scheduled workflows fire hours late, so this is the reliable one-minute beat:
-//   1. the app's background routes: due scheduled posts, the shop outbox, the newsroom tick
-//      (each desk refreshes at its plan's speed; the autopilot runs inside the tick);
-//   2. auto-videos: when the app has videos waiting and no render is running, it starts the
+//   1. the app's background routes: due scheduled posts, the shop outbox, the growth coach;
+//   2. AI video ads: when the app has videos waiting and no render is running, it starts the
 //      render workflow on GitHub (reel.yml) at once instead of waiting for GitHub's schedule.
 // Secrets (Worker settings → Variables and Secrets): CRON_SECRET (the app's), GITHUB_TOKEN
 // (fine-grained, repository zorino96/gituas, "Actions: Read and write" only).
@@ -10,7 +9,7 @@
 const APP = "https://gituas.com";
 const REPO = "zorino96/gituas";
 // /api/cron/coach answers at once except on Sunday 09:00-12:00 Baghdad, when it writes ONE workspace's weekly growth note per call.
-const ROUTES = ["/api/cron/scheduled", "/api/cron/shop-outbox", "/api/cron/news", "/api/cron/coach"];
+const ROUTES = ["/api/cron/scheduled", "/api/cron/shop-outbox", "/api/cron/coach"];
 
 async function call(path, secret) {
   try {

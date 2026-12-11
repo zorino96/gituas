@@ -1,4 +1,4 @@
-/* The assistant's chat: a column like a messenger or ChatGPT. Tokens are the app's (shared with newsroom.css), so
+/* The assistant's chat: a column like a messenger or ChatGPT. Tokens are the app's, so
    light and dark follow the rest of the app. */
 
 .cg { display: flex; flex-direction: column; min-height: calc(100dvh - 230px); gap: 16px; }

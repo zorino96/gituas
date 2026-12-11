@@ -14,7 +14,7 @@ import { waMediaCopy, waMediaError } from "@/lib/i18n/wa-media";
 import { waTemplateCopy, waTemplateError } from "@/lib/i18n/wa-template";
 import { waRichCopy, waRichError } from "@/lib/i18n/wa-template-rich";
 import { normalizePhone } from "@/lib/merchant/phone";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { accountFor, type StoreAccount } from "@/lib/shop/meta-client";
 import { forgetStoredMessages } from "@/lib/shop/forget";
 import { pauseThread } from "@/lib/shop/pause";

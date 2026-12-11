@@ -18,7 +18,7 @@ import type { AdLook } from "@/lib/advideo/spec";
 import { loadMarketNotes, readTodaysBrief } from "@/lib/advideo/strategy";
 import { ordersByPost } from "@/lib/orders/audience";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import type { StorePlan } from "@/lib/shop/plans";
 import { loadProfile } from "@/lib/shop/profile";
 import { loadShopState } from "@/lib/shop/state";
@@ -37,7 +37,7 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
   const ws = await requireWorkspace();
   if (!adVideoEnabled() || ws.kind !== "MERCHANT") redirect("/app");
   const t = dict(await getLang());
-  if (!can(ws.role, "publish")) return <p className="gm-note warn">{t.nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "publish")) return <p className="gm-note warn">{t.common.notAllowed}</p>;
 
   const sp = await searchParams;
   const conns = await loadConnections(ws.id);

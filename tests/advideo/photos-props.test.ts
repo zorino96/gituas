@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/db", () => ({ db: {} }));
 vi.mock("@/lib/storage", () => ({ put: vi.fn(), list: vi.fn(), head: vi.fn() }));
 vi.mock("@/lib/voice/tts", () => ({ speak: vi.fn(), providersFor: () => [] }));
-vi.mock("@/lib/news/video", () => ({ isNotSoraniRefusal: () => false }));
 vi.mock("@/lib/shop/pipeline", () => ({ startOfShopDay: (d: Date) => d }));
 vi.mock("@/lib/advideo/commons", async (orig) => ({ ...(await orig<typeof import("@/lib/advideo/commons")>()), findStoryPhotos: vi.fn(), deletePhotos: vi.fn(), STORY_PHOTO_BUDGET_MS: 16_000 }));
 

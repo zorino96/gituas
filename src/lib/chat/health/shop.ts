@@ -125,9 +125,9 @@ export const connectionsFinder: Finder = {
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Posts that failed, scheduled posts that are late (shared with the news desk)
+// Posts that failed, scheduled posts that are late
 
-const postFixTail = "Check the connections finding first (an expired connection is the usual cause). Offer to post it again: post_now or schedule_post for a shop, publish_story or schedule_story for a news desk (each needs a card). The reason of each failure is not read here.";
+const postFixTail = "Check the connections finding first (an expired connection is the usual cause). Offer to post it again: post_now or schedule_post, or publish_story or schedule_story for a story (each needs a card). The reason of each failure is not read here.";
 const postsDay: Def = {
   area: "posts",
   severity: "high",
@@ -178,8 +178,8 @@ export interface PostRow {
 }
 
 /**
- * The failed ATTEMPTS that are still lost, as the time each began. The audit log has one row per failed target (and, on a news desk,
- * one more from the autopilot), so rows are grouped: failures within two minutes of the first one are one attempt. A failed target that
+ * The failed ATTEMPTS that are still lost, as the time each began. The audit log has one row per failed target,
+ * so rows are grouped: failures within two minutes of the first one are one attempt. A failed target that
  * was posted again within half an hour (a later "app.publish" row for the same target, and the same account when it is named) is no
  * longer lost, and an attempt with nothing lost left is dropped. The autopilot's own note carries no target: it only counts when no
  * target row stands beside it (the card or the post was refused before anything was sent).
@@ -244,7 +244,7 @@ const scheduledLate: Def = {
     (n) => `${E(n, N.scheduled)} ${be(n)} more than 15 minutes late.`,
   ),
   todo: words("ئێستا بڵاوی بکەرەوە یان کاتێکی نوێی بۆ دیاری بکە.", "انشره الآن أو حدّد له موعداً جديداً.", "Post it now or give it a new time."),
-  fix: "Scheduled posts are overdue (status PENDING, time more than 15 minutes ago): the scheduler may be stuck. Call list_scheduled_posts, then offer to post it now (post_now for a shop, publish_story for a news desk) or cancel_scheduled_post and schedule it again (each needs a card).",
+  fix: "Scheduled posts are overdue (status PENDING, time more than 15 minutes ago): the scheduler may be stuck. Call list_scheduled_posts, then offer to post it now (post_now, or publish_story for a story) or cancel_scheduled_post and schedule it again (each needs a card).",
 };
 
 const scheduledFailed: Def = {
@@ -256,7 +256,7 @@ const scheduledFailed: Def = {
     (n) => `${E(n, N.scheduled)} failed to go out in the last 7 days.`,
   ),
   todo: words("پەیجەکە بپشکنە، پاشان ئێستا بڵاوی بکەرەوە یان دووبارە خشتەی بکە.", "افحص الصفحة ثم انشره الآن أو جدوله من جديد.", "Check the Page, then post it now or schedule it again."),
-  fix: "Scheduled posts ended FAILED with no result per platform (so the posts finder has no audit row for them): the scheduler gave up or was cut off before it finished, so the post may or may not have gone out. Call list_scheduled_posts; tell the person to check the Page first, then offer to post it again (post_now or schedule_post for a shop, publish_story or schedule_story for a news desk; each needs a card).",
+  fix: "Scheduled posts ended FAILED with no result per platform (so the posts finder has no audit row for them): the scheduler gave up or was cut off before it finished, so the post may or may not have gone out. Call list_scheduled_posts; tell the person to check the Page first, then offer to post it again (post_now or schedule_post, or publish_story or schedule_story for a story; each needs a card).",
 };
 
 export const scheduledFinder: Finder = {
@@ -683,7 +683,7 @@ const chatUnknown: Def = {
 /** The error sentence a timed-out run was settled with, in each language (older runs only carry the sentence, newer ones also result.unknownOutcome). */
 const UNKNOWN_OUTCOME_ERRORS = (["ckb", "ar", "en"] as const).map((l) => chatSay("unknownOutcome", l));
 
-/** The chat's own actions that failed (shared with the news desk). A run that timed out is told apart: it may have gone through. */
+/** The chat's own actions that failed. A run that timed out is told apart: it may have gone through. */
 export const chatActionsFinder: Finder = {
   area: "chat_actions",
   async run(c) {

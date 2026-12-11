@@ -6,15 +6,13 @@ import { claimSlot, refundSlot, takeDaily } from "@/lib/ai/slots";
 import { askAssistant, cleanTurns, plainName, type AttachmentInfo, type ChatTurn } from "@/lib/assistant/ask";
 import { assistantCaps, ASSISTANT_SLOTS, NO_SHOP_CAPS, REFUNDS_PER_DAY } from "@/lib/assistant/caps";
 import { loadAssistantState } from "@/lib/assistant/state";
-import { loadNewsAssistantState } from "@/lib/assistant/state-news";
 import { ACTIONS_PER_DAY, POSTS_PER_DAY } from "@/lib/chat/budget";
 import { ASSISTANT_QUESTION_MICRO, bookNoShop, noShopRoom } from "@/lib/chat/no-shop-budget";
 import { parseProposal, proposalLines, type ToolName } from "@/lib/assistant/tools";
-import { runDeskTool } from "@/app/newsroom/run-desk-tool";
 import { opusAvailable } from "@/lib/ai/models";
 import { maxPlanOpen } from "@/lib/billing/prices";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import type { ChatAttachment as SharedAttachment } from "@/lib/chat/types";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { randomUUID } from "node:crypto";
@@ -40,54 +38,6 @@ export type ToolResult = ShopToolResult;
 
 const baghdadNow = () => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
 
-/** A news desk asks about the same few things a day as a shop on a small plan. */
-const NEWS_ASSISTANT_CAPS = { month: 120, day: 20 } as const;
-
-/** The same, for a news desk: its own knowledge, its own state, its own tools. Nothing here reads a shop. */
-async function askForDesk(ws: { id: string; name: string }, lang: Parameters<typeof dict>[0], turns: ChatTurn[], attachments: ChatAttachment[]): Promise<AssistantResult> {
-  const t = dict(lang);
-  const a = t.assistant;
-  const slot = await claimSlot(ws.id, ASSISTANT_SLOTS, NEWS_ASSISTANT_CAPS);
-  if (!slot.ok) return { ok: false, error: slot.error === "daily" ? a.limit : a.limitMonth, contact: true };
-  try {
-    const topics: Record<string, string> = t.nr.news.topics;
-    const sections = { ...topics, breaking: a.news.fields.breaking };
-    const state = await loadNewsAssistantState(ws.id, { desk: ws.name, sections });
-    const answer = await askAssistant({
-      tenantId: ws.id,
-      lang,
-      turns,
-      uiNames: { ...t.nr.shell.nav.items },
-      state,
-      features: { max: false, video: false, pictures: imageEnabled() },
-      attachments: attachments.map((x) => ({ id: x.id, kind: x.kind, name: x.name })),
-      nowBaghdad: baghdadNow(),
-      // Counted by the slots above; the desk's own AI budget is not spent on questions.
-      uncounted: true,
-      kind: "news",
-    });
-    const p = answer.action;
-    let proposal: Extract<AssistantResult, { ok: true }>["proposal"] = null;
-    if (p) {
-      const files = Object.fromEntries(attachments.map((x) => [x.id, plainName(x.name) || x.kind]));
-      const names = a.news.tools as Record<string, string>;
-      proposal = {
-        tool: p.tool,
-        args: p.args,
-        title: names[p.tool] ?? p.tool,
-        lines: proposalLines(p, { ...a.fields, ...a.news.fields }, { files, sections }),
-        nonce: randomUUID().replace(/-/g, "").slice(0, 16),
-      };
-    }
-    return { ok: true, reply: answer.reply, followups: answer.followups, proposal };
-  } catch {
-    if ((await takeDaily(ws.id, "assistant_refund_day", 1, REFUNDS_PER_DAY).catch(() => 0)) > 0) {
-      await refundSlot(ws.id, ASSISTANT_SLOTS, slot).catch(() => undefined);
-    }
-    return { ok: false, error: a.failed, contact: true };
-  }
-}
-
 /** One question to the assistant. It explains, looks, and may propose one action; it changes nothing by itself. */
 export async function askAssistantAction(input: { workspaceId: string; messages: ChatTurn[]; attachments?: ChatAttachment[] }): Promise<AssistantResult> {
   const lang = await getLang();
@@ -95,15 +45,14 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
   const a = t.assistant;
   const ws = await currentWorkspace();
   if (!ws) return { ok: false, error: a.signIn, contact: false };
-  if (ws.kind !== "MERCHANT" && ws.kind !== "NEWS") return { ok: false, error: a.notShop, contact: true };
+  if (ws.kind !== "MERCHANT") return { ok: false, error: a.notShop, contact: true };
   // The answers look at billing and automation settings: only people who can open those may ask.
-  if (!can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed, contact: false };
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed, contact: false };
   // The screen was opened for another workspace than the one the session is in now (a tab left behind).
   if (input?.workspaceId !== ws.id) return { ok: false, error: a.errors.otherWorkspace, contact: false };
   const turns = cleanTurns(input?.messages);
   if (!turns.length) return { ok: false, error: a.failed, contact: true };
   const attachments = cleanAttachments(input?.attachments, ws.id);
-  if (ws.kind === "NEWS") return askForDesk(ws, lang, turns, attachments);
 
   const limits = await limitsOf(ws.id);
   const noShop = limits.aiUsd <= 0;
@@ -186,10 +135,6 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
   }
 }
 
-/** Confirmations a desk may give in a day through the older assistant (a shop uses the chat's numbers in budget.ts). */
-const DESK_ACTIONS_PER_DAY = 40;
-const DESK_POSTS_PER_DAY = 15;
-
 /**
  * Runs a proposal the owner confirmed. Everything is checked again here (the screen is not trusted): the tool must
  * be on the list, the arguments must fit, every file must be the workspace's own upload, and each tool goes through
@@ -209,20 +154,18 @@ export async function runToolAction(input: {
   const a = t.assistant;
   const ws = await currentWorkspace();
   if (!ws) return { ok: false, error: a.signIn };
-  if (ws.kind !== "MERCHANT" && ws.kind !== "NEWS") return { ok: false, error: a.notShop };
-  if (!can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (ws.kind !== "MERCHANT") return { ok: false, error: a.notShop };
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
 
   if (input?.workspaceId !== ws.id) return { ok: false, error: a.errors.otherWorkspace };
   const atts = cleanAttachments(input?.attachments, ws.id);
-  const proposal = parseProposal({ tool: input?.tool, args: input?.args }, new Set(atts.map((x) => x.id)), ws.kind === "NEWS" ? "news" : "shop");
+  const proposal = parseProposal({ tool: input?.tool, args: input?.args }, new Set(atts.map((x) => x.id)));
   if (!proposal || typeof input?.nonce !== "string" || !/^[a-f0-9]{16}$/.test(input.nonce)) return { ok: false, error: a.errors.badAction };
   // One card runs once, whatever the screen does (a reload, a second tab, a double press that got through).
   if ((await takeDaily(ws.id, `chatrun_${input.nonce}`, 1, 1)) < 1) return { ok: false, error: a.errors.alreadyRun };
-  if ((await takeDaily(ws.id, "chat_action_day", 1, ws.kind === "NEWS" ? DESK_ACTIONS_PER_DAY : ACTIONS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
+  if ((await takeDaily(ws.id, "chat_action_day", 1, ACTIONS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
   // Publishing has its own, lower number.
-  if ((proposal.tool === "post_now" || proposal.tool === "schedule_post") && (await takeDaily(ws.id, "chat_post_day", 1, ws.kind === "NEWS" ? DESK_POSTS_PER_DAY : POSTS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
-
-  if (ws.kind === "NEWS") return runDeskTool(ws.id, proposal.tool, proposal.args as Record<string, unknown>, atts, t);
+  if ((proposal.tool === "post_now" || proposal.tool === "schedule_post") && (await takeDaily(ws.id, "chat_post_day", 1, POSTS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
 
   // The shop's tools live in run-shop-tool.ts (the chat's write tools run them too).
   return runShopTool({ tenantId: ws.id, t, tool: proposal.tool, args: proposal.args, attachments: atts, review: input.review !== false });

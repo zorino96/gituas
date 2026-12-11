@@ -1,7 +1,6 @@
 "use server";
 
-import { claimSlot } from "@/lib/ai/slots";
-import { NEWS_ASSIST_CAPS, NEWS_ASSIST_SLOTS } from "@/lib/news/ai-budget";
+
 import { aiForTenant, type AiOptions } from "@/lib/ai/for-store";
 import { revalidatePath } from "next/cache";
 
@@ -10,11 +9,11 @@ import { forgetStoredMessages } from "@/lib/shop/forget";
 import { db } from "@/lib/db";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/password";
 import type { Prisma } from "@/generated/prisma/client";
-import { newsroomFrozenError } from "@/lib/billing/limits";
+
 import { completeJson } from "@/lib/ai/provider";
 import { dict, getLang, type Dict } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
-import { baseFor, currentWorkspace } from "./data";
+import { can } from "@/lib/workspace/roles";
+import { currentWorkspace } from "./data";
 import {
   deleteIgComment,
   replyToComment,
@@ -65,7 +64,7 @@ function asAccount<T>(platform: Platform, accountId: string | undefined, fn: () 
 export async function replyToCommentAction(platform: Platform, commentId: string, text: string, accountId?: string): Promise<Result> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
   const body = cleanText(text, platform === "IG" ? 2200 : 8000, t.actions.inbox);
   if (!body.ok) return body;
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? replyToComment(ws.id, commentId, body.text) : replyToPageComment(ws.id, commentId, body.text)));
@@ -78,7 +77,7 @@ export async function replyToCommentAction(platform: Platform, commentId: string
 export async function setCommentHiddenAction(platform: Platform, commentId: string, hidden: boolean, accountId?: string): Promise<Result> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? setCommentHidden(ws.id, commentId, hidden) : hidePageComment(ws.id, commentId, hidden)));
   if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.failed };
   await audit(ws.id, hidden ? "app.comment_hide" : "app.comment_unhide", `${hidden ? "Hid" : "Unhid"} ${platform} comment ${commentId}.`, { platform, commentId });
@@ -88,7 +87,7 @@ export async function setCommentHiddenAction(platform: Platform, commentId: stri
 export async function deleteCommentAction(platform: Platform, commentId: string, accountId?: string): Promise<Result> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? deleteIgComment(ws.id, commentId) : deletePageComment(ws.id, commentId)));
   if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.deleteFailed };
   await audit(ws.id, "app.comment_delete", `Deleted ${platform} comment ${commentId}.`, { platform, commentId });
@@ -101,7 +100,7 @@ export async function deleteCommentAction(platform: Platform, commentId: string,
 export async function sendMessageAction(platform: Platform, recipientId: string, text: string, accountId?: string, quickReplies?: QuickReplyInput[]): Promise<Result> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
   const body = cleanText(text, 1000, t.actions.inbox);
   if (!body.ok) return body;
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? sendInstagramDM(ws.id, recipientId, body.text, quickReplies) : sendMessengerMessage(ws.id, recipientId, body.text, quickReplies)));
@@ -135,30 +134,10 @@ export async function draftReplyAction(
 ): Promise<{ ok: true; reply: string } | { ok: false; error: string }> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
   if (!incoming.trim()) return { ok: false, error: t.actions.inbox.nothingToReply };
-  if (ws.kind === "NEWS") {
-    const frozen = await newsroomFrozenError(ws.id, t.nr.news.actions);
-    if (frozen) return { ok: false, error: frozen };
-    // A newsroom desk is not on the shop's meter: its helper calls have their own daily and monthly numbers.
-    const slot = await claimSlot(ws.id, NEWS_ASSIST_SLOTS, NEWS_ASSIST_CAPS);
-    if (!slot.ok) return { ok: false, error: t.actions.common.aiDown };
-  }
   const where = kind === "dm" ? "private message" : "public comment";
-  // A newsroom answers readers, not customers: no sales talk, no new facts, no sides.
-  const prompt =
-    ws.kind === "NEWS"
-      ? `You are replying on behalf of a news page in Iraqi Kurdistan to a reader's ${where}.
-Rules:
-- Reply in exactly the language and script the reader used: Sorani Kurdish, Badini Kurdish, Arabic, or Kurdish in Latin letters.
-- Short, polite and neutral: one or two sentences.
-- Never add facts, figures, names or claims that are not in the reader's message, and never take a political side or argue.
-- If the reader sends a tip or reports something, thank them and say the newsroom will look into it.
-- No hashtags, no more than one emoji.
-- Output only the reply text.
-
-Reader: """${incoming.slice(0, 1000)}"""`
-      : `You are replying for a small shop in Iraqi Kurdistan to a customer's ${where}.
+  const prompt = `You are replying for a small shop in Iraqi Kurdistan to a customer's ${where}.
 Rules:
 - Reply in exactly the language and script the customer used: Sorani Kurdish, Badini Kurdish, Arabic, or Kurdish in Latin letters.
 - Short and warm: one or two sentences.
@@ -168,7 +147,7 @@ Rules:
 
 Customer: """${incoming.slice(0, 1000)}"""`;
   // A shop's reply draft is a reply: Opus on the plan that includes it.
-  const ai = ws.kind === "MERCHANT" ? await aiForTenant(ws.id, { opus: true }) : null;
+  const ai = await aiForTenant(ws.id, { opus: true });
   try {
     const reply = await aiText(prompt, ai);
     if (!reply) return { ok: false, error: t.actions.inbox.aiNoReply };
@@ -184,14 +163,8 @@ export async function suggestCaptionAction(
 ): Promise<{ ok: true; caption: string } | { ok: false; error: string }> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "draft")) return { ok: false, error: t.nr.team.roles.notAllowed };
-  if (ws.kind === "NEWS") {
-    const frozen = await newsroomFrozenError(ws.id, t.nr.news.actions);
-    if (frozen) return { ok: false, error: frozen };
-    const slot = await claimSlot(ws.id, NEWS_ASSIST_SLOTS, NEWS_ASSIST_CAPS);
-    if (!slot.ok) return { ok: false, error: t.actions.common.aiDown };
-  }
-  const ai = ws.kind === "MERCHANT" ? await aiForTenant(ws.id) : null;
+  if (!can(ws.role, "draft")) return { ok: false, error: t.common.notAllowed };
+  const ai = await aiForTenant(ws.id);
   try {
     const caption = await aiText(
       `Write a social media caption in Sorani Kurdish (Arabic script) for a small shop in Iraqi Kurdistan.
@@ -222,7 +195,7 @@ Rules:
 export async function changePasswordAction(current: string, next: string): Promise<Result> {
   const [signedIn, t] = await Promise.all([auth(), getLang().then(dict)]);
   const m = t.actions.settings;
-  if (!signedIn?.user?.id) return { ok: false, error: t.nr.shell.newDesk.signInAgain };
+  if (!signedIn?.user?.id) return { ok: false, error: t.common.signInAgain };
   const user = await db.user.findUnique({ where: { id: signedIn.user.id }, select: { id: true, email: true, passwordHash: true } });
   if (!user?.email) return { ok: false, error: m.noEmail };
 
@@ -251,18 +224,18 @@ export async function changePasswordAction(current: string, next: string): Promi
 export async function saveWhatsAppAction(raw: string): Promise<{ ok: true; digits: string | null } | { ok: false; error: string }> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
   if (ws.kind !== "MERCHANT") return { ok: false, error: t.actions.settings.whatsappShopOnly };
   if (!raw.trim()) {
     await db.tenant.update({ where: { id: ws.id }, data: { whatsappNumber: null } });
-    revalidatePath(baseFor(ws.kind), "layout");
+    revalidatePath("/app", "layout");
     return { ok: true, digits: null };
   }
   const n = normalizePhone(raw);
   if (!n.ok) return { ok: false, error: t.actions.settings.badWhatsapp };
   await db.tenant.update({ where: { id: ws.id }, data: { whatsappNumber: n.digits } });
   await audit(ws.id, "app.whatsapp_set", "Set the WhatsApp number.", {});
-  revalidatePath(baseFor(ws.kind), "layout");
+  revalidatePath("/app", "layout");
   return { ok: true, digits: n.digits };
 }
 
@@ -276,7 +249,7 @@ const DISCONNECTABLE = ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE", 
 export async function disconnectAccountAction(provider: (typeof DISCONNECTABLE)[number], accountId: string): Promise<Result> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
   if (!(DISCONNECTABLE as readonly string[]).includes(provider) || typeof accountId !== "string" || !accountId || accountId.startsWith("act_")) {
     return { ok: false, error: t.common.error };
   }
@@ -287,14 +260,9 @@ export async function disconnectAccountAction(provider: (typeof DISCONNECTABLE)[
     if (provider === "META_FACEBOOK" || provider === "META_INSTAGRAM") await forgetStoredMessages(ws.id, provider, accountId);
     if (provider === "META_FACEBOOK") await db.store.updateMany({ where: { tenantId: ws.id, fbPageId: accountId }, data: { fbPageId: null } });
     if (provider === "META_INSTAGRAM") await db.store.updateMany({ where: { tenantId: ws.id, igUserId: accountId }, data: { igUserId: null, igUsername: null } });
-    if (provider === "META_FACEBOOK" || provider === "META_INSTAGRAM") {
-      const key = `${provider === "META_FACEBOOK" ? "FB" : "IG"}:${accountId}`;
-      const ns = await db.newsSettings.findUnique({ where: { tenantId: ws.id }, select: { autoAccounts: true } });
-      if (ns?.autoAccounts.includes(key)) await db.newsSettings.update({ where: { tenantId: ws.id }, data: { autoAccounts: ns.autoAccounts.filter((x) => x !== key) } });
-    }
     await audit(ws.id, "integrations.disconnected", `Disconnected ${provider} ${accountId}.`, { provider, accountId });
   }
-  revalidatePath(baseFor(ws.kind), "layout");
+  revalidatePath("/app", "layout");
   return { ok: true };
 }
 
@@ -347,7 +315,7 @@ export async function tiktokContextAction(accountId?: string): Promise<{ ok: tru
 export async function publishAction(input: PublishInput): Promise<{ ok: true; results: PublishOutcome[] } | { ok: false; error: string }> {
   const { ws, t } = await session();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "publish")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
   const r = await publishForWorkspace(ws, input, t);
   if (!Array.isArray(r)) return { ok: false, error: r.error };
   return { ok: true, results: r };

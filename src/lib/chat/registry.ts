@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import type { ChatToolSpec } from "@/lib/ai/chat";
-import { can, type Role } from "@/lib/newsroom/roles";
+import { can, type Role } from "@/lib/workspace/roles";
 import { coachEnabled } from "@/lib/coach/enabled";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
 import { RULE_TOOL_NAMES } from "./tools/rules-words";

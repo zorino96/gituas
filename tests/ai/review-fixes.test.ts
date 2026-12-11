@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { extractJson } from "@/lib/ai/kurdgg";
 import { BOOST_NO_CAP, boostUncapped, DAILY_ANALYSES } from "@/lib/boost/caps";
 import { buildKnowledge } from "@/lib/assistant/knowledge";
-import { kurdishLetters, validateDraft } from "@/lib/news/draft";
 import { planUsesOpus, SHOP_LIMITS, STORE_PLANS, tenantLimits } from "@/lib/shop/plans";
 
 afterEach(() => {
@@ -28,23 +27,6 @@ describe("a reply that is not JSON", () => {
       expect(e).toBeInstanceOf(KurdggReplyError);
       expect((e as Error).message).toBe("the reply was not JSON");
     }
-  });
-});
-
-describe("a news draft with the Arabic letters ي ك ى ة", () => {
-  const base = { headline: "سەردێڕ", body: "دەق.", category: "ئابووری", cardKind: "STANDARD", stat: null, quote: null, speaker: null };
-
-  it("maps them to the Kurdish ones one for one instead of throwing the story away", () => {
-    expect(kurdishLetters("كوردستان ي ى ة")).toBe("کوردستان ی ی ە");
-    const d = validateDraft({ ...base, headline: "كوردستان", body: "ئەم مدرسة باشە" })!;
-    expect(d.headline).toBe("کوردستان");
-    expect(d.body).toBe("ئەم مدرسە باشە");
-    expect(kurdishLetters(null)).toBeNull();
-  });
-
-  it("still rejects a Latin letter inside a Kurdish word and a doubled alef", () => {
-    expect(validateDraft({ ...base, body: "باranی" })).toBeNull();
-    expect(validateDraft({ ...base, body: "مندااڵن" })).toBeNull();
   });
 });
 

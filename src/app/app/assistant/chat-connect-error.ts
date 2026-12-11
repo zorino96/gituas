@@ -9,9 +9,9 @@ export interface ConnectNotice {
   upgrade: boolean;
 }
 
-export function connectErrorNotice(code: string | undefined, d: Pick<Dict, "settings" | "nr">): ConnectNotice | null {
+export function connectErrorNotice(code: string | undefined, d: Pick<Dict, "settings" | "common">): ConnectNotice | null {
   if (!code) return null;
-  const known: Record<string, string> = { ...d.settings.connectErrors, not_allowed: d.nr.team.roles.notAllowed };
+  const known: Record<string, string> = { ...d.settings.connectErrors, not_allowed: d.common.notAllowed };
   const text = Object.prototype.hasOwnProperty.call(known, code) ? known[code] : d.settings.connectFailed;
   return { text, upgrade: code === "account_limit" };
 }

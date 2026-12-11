@@ -56,7 +56,7 @@ import { db } from "@/lib/db";
 import { loadAdBrief } from "@/lib/advideo/brief";
 import { chooseTier } from "@/lib/ai/meter";
 import { dayKey, paidFailuresToday, PAID_FAILS_PER_DAY, refundVideo, videosToday, videosUsed } from "@/lib/advideo/limits";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { SHOP_LIMITS } from "@/lib/shop/plans";
 import { AD_MAX_TRIES, AD_PREPARE_BUDGET_MS, AD_PREPARE_LEASE_MS, createAdVideo, prepareAdVideo, prepareNeedMs, prepareQueued, readPhotoCache, scriptFitsMode, storyEraOf, storyIsCrime, subjectsOfSpecs, voiceEstimateMs } from "@/lib/advideo/prepare";
 import { giveBackAutoDay } from "@/lib/advideo/auto-day";

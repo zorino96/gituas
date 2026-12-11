@@ -7,7 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { isCityCode } from "@/lib/orders/cities";
 import { isOwnBlobUrl } from "@/lib/merchant/caption";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { cleanSamples, parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import { accountFor, fetchPostCreatedAt } from "@/lib/shop/meta-client";
 import { AUTO_PER_DAY, isShopAutoMode } from "@/lib/shop/autopilot-plan";
@@ -22,7 +22,7 @@ const CURRENCIES = ["IQD", "USD"] as const;
 async function ownedStore(storeId: string) {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { error: t.actions.common.signIn } as const;
-  if (!can(ws.role, "configure")) return { error: t.nr.team.roles.notAllowed } as const;
+  if (!can(ws.role, "configure")) return { error: t.common.notAllowed } as const;
   const store = await db.store.findFirst({ where: { id: storeId, tenantId: ws.id }, select: { id: true, tenantId: true, expiryDays: true, defaultTemplateId: true, fbPageId: true, igUserId: true } });
   if (!store) return { error: t.actions.automation.storeNotFound } as const;
   return { ws, store, m: { ...t.actions.common, ...t.actions.automation } } as const;

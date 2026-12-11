@@ -137,7 +137,7 @@ describe("the error codes the parser knows", () => {
   // A Record over the union: a code added to ChatErrorCode and not here is a type error (tsc), and one not in the parser fails below.
   const ALL: Record<ChatErrorCode, true> = {
     signin: true, forbidden: true, workspace: true, badrequest: true, limit_day: true, limit_month: true, allowance: true, busy: true, busy_workspace: true,
-    unavailable: true, not_found: true, expired: true, frozen: true, internal: true,
+    unavailable: true, not_found: true, expired: true, internal: true,
   };
 
   it("knows every code the server can send, so none is turned into 'internal'", () => {
@@ -146,11 +146,6 @@ describe("the error codes the parser knows", () => {
       expect(toChatEvent({ t: "error", code, message: "x" }), code).toMatchObject({ t: "error", code });
       expect(codeFromResponse(200, { code }), code).toBe(code);
     }
-  });
-
-  it("keeps 'frozen': a desk whose trial ended is told so, not 'something went wrong'", () => {
-    expect(toChatEvent({ t: "error", code: "frozen", message: "" })).toEqual({ t: "error", code: "frozen", message: "" });
-    expect(codeFromResponse(200, { code: "frozen" })).toBe("frozen");
   });
 
   it("still turns a code it does not know into 'internal'", () => {

@@ -6,7 +6,7 @@ import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { creditChatModelLabels, planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 import { confirmNext, resolvePayWorkspace } from "@/lib/billing/pay-link";
@@ -46,12 +46,12 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   );
 
   if (!named) return bad;
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{tr.nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "configure")) return <p className="gm-note warn">{tr.common.notAllowed}</p>;
 
   const product = PRODUCTS.find((p) => p === sp.product);
   const plan = typeof sp.plan === "string" ? sp.plan : "";
-  // The newsroom has its own plans; the roles and plan rules match the checkout actions.
-  if (!product || ws.kind === "NEWS") return bad;
+  // The roles and plan rules match the checkout actions.
+  if (!product) return bad;
   const usd = usdPriceFor(product, plan);
   if (usd == null) return bad;
 

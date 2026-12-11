@@ -40,7 +40,7 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
       )}
 
       <Lead>
-        You can delete your Gituas or Hawalnoos data at any time. This page explains how, and exactly
+        You can delete your Gituas data at any time. This page explains how, and exactly
         what gets removed.
       </Lead>
 
@@ -55,10 +55,6 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
           Facebook Pages, Instagram, TikTok and YouTube, and{" "}
           <ExtLink href="https://gituas.com/app/whatsapp">gituas.com/app/whatsapp</ExtLink> for your
           WhatsApp number.
-        </LI>
-        <LI>
-          Hawalnoos:{" "}
-          <ExtLink href="https://hawalnoos.com/newsroom/settings">hawalnoos.com/newsroom/settings</ExtLink>.
         </LI>
       </UL>
       <P>
@@ -75,8 +71,8 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
       <H2>Delete your whole account</H2>
       <P>
         Send an email to <ExtLink href={REQUEST}>hello@gituas.com</ExtLink> from the email address on
-        your account, with the subject &ldquo;Data Deletion Request&rdquo; and the name of your shop or
-        news outlet. We confirm the request comes from you, then delete your account and all its data
+        your account, with the subject &ldquo;Data Deletion Request&rdquo; and the name of your shop
+        or business. We confirm the request comes from you, then delete your account and all its data
         within 30 days, and within 7 days for YouTube data. If you can&rsquo;t sign in or no longer
         have access to that email, write to us anyway and we will help you prove the account is yours.
       </P>
@@ -91,7 +87,7 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
         <LI>Comments, direct messages and WhatsApp messages we stored from your accounts.</LI>
         <LI>Products, orders and buyer details in your shop.</LI>
         <LI>
-          Drafts, captions, schedules, news cards, videos, and the photos and clips you uploaded.
+          Drafts, captions, schedules, videos, and the photos and clips you uploaded.
         </LI>
         <LI>Logs containing your personal data, subject to the limited exceptions below.</LI>
       </UL>

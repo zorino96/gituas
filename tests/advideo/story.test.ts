@@ -15,7 +15,6 @@ vi.mock("@/lib/ai/proofread", () => ({ polishAdRaw: vi.fn(async (raw: unknown) =
 vi.mock("@/lib/shop/brand-name", () => ({ brandNameOf: vi.fn(async (s: { name: string }) => s.name) }));
 vi.mock("@/lib/storage", () => ({ put: vi.fn(), head: vi.fn(), list: vi.fn(), del: vi.fn() }));
 vi.mock("@/lib/voice/tts", () => ({ speak: vi.fn() }));
-vi.mock("@/lib/news/video", () => ({ isNotSoraniRefusal: (e: unknown) => e instanceof Error && /70%/.test(e.message) }));
 
 import { db } from "@/lib/db";
 import { priceLineOf, loadAdBrief, type AdBrief } from "@/lib/advideo/brief";

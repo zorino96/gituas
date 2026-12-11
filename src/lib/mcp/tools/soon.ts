@@ -3,7 +3,7 @@
 // monthly allowance; it reads no platform.
 import { wrapForModel } from "@/lib/chat/wrap";
 import { MCP_RESULT_CHARS } from "@/lib/mcp/tools/reads";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { soonEntry } from "@/lib/platform/coming-soon";
 import { soonFor } from "@/lib/platform/coming-soon-facts";
 import type { McpToolDef } from "@/lib/mcp/tools/types";

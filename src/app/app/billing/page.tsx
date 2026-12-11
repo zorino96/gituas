@@ -4,7 +4,7 @@ import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured, waylEnv } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { currentWorkspace, requireWorkspace } from "../data";
 import { loadAiBilling } from "@/lib/billing/ai-state";
 import { creditChatModelLabels, planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ invoice?: string }> }) {
   const ws = await requireWorkspace();
-  if (!can(ws.role, "configure")) return <p className="gm-note warn">{dict(await getLang()).nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "configure")) return <p className="gm-note warn">{dict(await getLang()).common.notAllowed}</p>;
 
   const sp = await searchParams;
   // Confirm first, so the stores and invoices below already show the payment.
@@ -41,10 +41,6 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   // A store already on Max keeps the card, so it can renew while sales of Max are closed.
   const hiddenPlans = maxPlanOpen() || stores.some((s) => s.plan === "MAX") ? [] : ["MAX"];
 
-  // The newsroom keeps its own screen (the classic one); everyone else gets the AI plan screen.
-  if (ws.kind === "NEWS") {
-    return <BillingClient product="SHOP" configured={waylConfigured()} iqdRate={usdIqdRate()} env={waylEnv()} result={result} targets={shopTargets} invoices={invoices} hiddenPlans={hiddenPlans} />;
-  }
 
   // Shop plans are listed only for a workspace that holds one now or has paid for one before (so a lapsed payer can renew).
   const paidShopBefore = stores.some((s) => s.plan !== "FREE") || (await db.invoice.count({ where: { tenantId: ws.id, product: "SHOP", status: "PAID" } }).catch(() => 0)) > 0;

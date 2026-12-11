@@ -7,23 +7,21 @@ import { Eye, EyeOff } from "lucide-react";
 
 import { useT } from "@/lib/i18n/client";
 
-/** Sign-in for the merchant app or the newsroom: email and password, Google when configured; GitHub (the owner's own sign-in) only on the shop's page. */
+/** Sign-in for the merchant app: email and password, Google when configured, and GitHub (the owner's own sign-in). */
 export function MerchantLogin({
   next,
   googleEnabled,
   resetEnabled,
   oauthError,
-  product = "shop",
 }: {
   next: string;
   googleEnabled: boolean;
   resetEnabled: boolean;
   oauthError?: string;
-  product?: "shop" | "newsroom";
 }) {
   const t = useT();
-  const brand = product === "newsroom" ? t.nr.shell.name : t.brand;
-  const subtitle = product === "newsroom" ? t.auth.login.subtitleNewsroom : t.auth.login.subtitleShop;
+  const brand = t.brand;
+  const subtitle = t.auth.login.subtitleShop;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -105,13 +103,11 @@ export function MerchantLogin({
         {t.auth.login.noAccount}{" "}
         <Link href={`/signup?next=${encodeURIComponent(next)}`} className="gm-link">{t.auth.login.signUp}</Link>
       </p>
-      {product !== "newsroom" && (
-        <p style={{ textAlign: "center", marginTop: 4 }}>
-          <button type="button" className="gm-link" style={{ background: "none", border: 0, cursor: "pointer", font: "inherit", fontSize: 12, fontWeight: 500 }} onClick={() => signIn("github", { callbackUrl: next })}>
-            {t.auth.login.github}
-          </button>
-        </p>
-      )}
+      <p style={{ textAlign: "center", marginTop: 4 }}>
+        <button type="button" className="gm-link" style={{ background: "none", border: 0, cursor: "pointer", font: "inherit", fontSize: 12, fontWeight: 500 }} onClick={() => signIn("github", { callbackUrl: next })}>
+          {t.auth.login.github}
+        </button>
+      </p>
     </div>
   );
 }

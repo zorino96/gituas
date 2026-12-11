@@ -11,7 +11,7 @@ import { claimSlot, IMAGE_SLOTS, NO_DAY_CAP, refundSlot, slotsUsed } from "@/lib
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { isOwnBlobUrl } from "@/lib/merchant/caption";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { currentWorkspace } from "@/app/app/data";
 

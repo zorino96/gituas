@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { withActor } from "@/lib/mcp/actor";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { MCP_LOGO_URL, MCP_TITLE, mcpInfoUrl } from "@/lib/mcp/public-info";
@@ -21,7 +21,7 @@ export const SERVER_INFO = {
 };
 
 const BASE_INSTRUCTIONS =
-  "Gituas (gituas.com) is a social media tool for shops and news pages; it is not GitHub. It lets you act on the user's connected Facebook, Instagram, TikTok, YouTube and WhatsApp accounts. " +
+  "Gituas (gituas.com) is a social media tool for shops; it is not GitHub. It lets you act on the user's connected Facebook, Instagram, TikTok, YouTube and WhatsApp accounts. " +
   "Call list_accounts first. Show the user the caption before posting. Never invent links. Never post without a clear ask.";
 
 /** The server instructions, with the "coming soon" rule while any platform permission is still waiting (computed from the environment on each request, so it ends with the last approval). */

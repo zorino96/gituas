@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { mediaSrc } from "@/lib/cards/brand";
 import { STUDIO_PACKS } from "@/lib/billing/prices";
 import { imagePrice } from "@/lib/studio/pricing";
@@ -20,7 +20,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
   if (!studioEnabled()) redirect("/app");
   const t = dict(await getLang());
   if (ws.kind !== "MERCHANT") return <p className="gm-note warn">{t.studio.shopOnly}</p>;
-  if (!can(ws.role, "publish")) return <p className="gm-note warn">{t.nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "publish")) return <p className="gm-note warn">{t.common.notAllowed}</p>;
 
   // Back from Wayl: settle the top-up first, so the balance below already includes it.
   const paid = await settleReturn(ws.id, (await searchParams).invoice);

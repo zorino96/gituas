@@ -4,7 +4,6 @@ vi.mock("@/lib/db", () => ({
   db: {
     oAuthCredential: { findMany: vi.fn() },
     auditLog: { findMany: vi.fn(), update: vi.fn() },
-    newsDraft: { findMany: vi.fn(), update: vi.fn() },
     scheduledPost: { findMany: vi.fn(), update: vi.fn() },
   },
 }));
@@ -18,7 +17,6 @@ const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000);
 const m = db as unknown as {
   oAuthCredential: { findMany: ReturnType<typeof vi.fn> };
   auditLog: { findMany: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
-  newsDraft: { findMany: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
   scheduledPost: { findMany: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
 };
 
@@ -28,7 +26,6 @@ describe("scrubYouTubeLinks", () => {
     // Workspace t1 still has channel A connected; channel B was disconnected.
     m.oAuthCredential.findMany.mockResolvedValue([{ tenantId: "t1", providerAccountId: "A" }]);
     m.auditLog.findMany.mockResolvedValue([]);
-    m.newsDraft.findMany.mockResolvedValue([]);
     m.scheduledPost.findMany.mockResolvedValue([]);
   });
 
@@ -59,12 +56,12 @@ describe("scrubYouTubeLinks", () => {
   });
 
   it("removes every YouTube field after 30 days, even for a connected channel", async () => {
-    m.newsDraft.findMany.mockResolvedValue([
-      { id: "d1", tenantId: "t1", publishedAt: daysAgo(31), updatedAt: daysAgo(31), results: [{ target: "YT", ok: true, accountId: "A", accountName: "Channel A", url: "u", externalId: "e" }] },
+    m.scheduledPost.findMany.mockResolvedValue([
+      { id: "p1", tenantId: "t1", updatedAt: daysAgo(31), result: [{ target: "YT", ok: true, accountId: "A", accountName: "Channel A", url: "u", externalId: "e" }] },
     ]);
     m.auditLog.findMany.mockResolvedValue([{ id: "l1", tenantId: "t1", createdAt: daysAgo(31), metadata: { target: "YT", accountId: "A", url: "u" } }]);
     expect(await scrubYouTubeLinks(now)).toBe(2);
-    expect(m.newsDraft.update).toHaveBeenCalledWith({ where: { id: "d1" }, data: { results: [{ target: "YT", ok: true }] } });
+    expect(m.scheduledPost.update).toHaveBeenCalledWith({ where: { id: "p1" }, data: { result: [{ target: "YT", ok: true }] } });
     expect(m.auditLog.update).toHaveBeenCalledWith({ where: { id: "l1" }, data: { metadata: { target: "YT" } } });
   });
 
@@ -85,7 +82,6 @@ describe("scrubYouTubeLinks", () => {
     expect(first.cursor).toBeUndefined();
     expect(second.cursor).toEqual({ id: "l199" });
     expect(second.skip).toBe(1);
-    expect(m.newsDraft.findMany.mock.calls[0][0].take).toBe(200);
     expect(m.scheduledPost.findMany.mock.calls[0][0].take).toBe(200);
   });
 });

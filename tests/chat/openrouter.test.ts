@@ -34,7 +34,7 @@ import { chatStep, chatTargets, isFreeModel, parseChatReply, stepCostMicro } fro
 import { TOTAL } from "@/lib/ai/meter";
 import { cleanModel, mayUseOpenrouter, openrouterConfigured, openrouterDefaultModel, openrouterExtra, openrouterHeaders, openrouterUser } from "@/lib/ai/openrouter";
 import { resetAiCooling } from "@/lib/ai/provider";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { TOPUP_MARGIN } from "@/lib/billing/prices";
 
 const TOOL = [{ type: "function" as const, function: { name: "get_orders_count", description: "x", parameters: { type: "object", properties: {} } } }];

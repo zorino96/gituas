@@ -6,11 +6,9 @@ import { withTimeout } from "../util";
 import { parseVerify } from "./report";
 
 /**
- * The check of a tool in a workspace kind. A tool that both kinds share is checked only where its check was written for that kind.
- * The files are loaded when a change has been made, not with the chat's core: they reach into the shop's and the desk's own code.
+ * The check of a tool. The files are loaded when a change has been made, not with the chat's core: they reach into the shop's own code.
  */
-export async function verifierFor(kind: ToolCtx["kind"], name: string): Promise<VerifyFn | undefined> {
-  if (kind === "news") return (await import("./news")).NEWS_VERIFIERS[name];
+export async function verifierFor(_kind: ToolCtx["kind"], name: string): Promise<VerifyFn | undefined> {
   const [shop, rules, accounts, reset, goal] = await Promise.all([import("./shop"), import("./rules"), import("./accounts"), import("./reset"), import("./goal")]);
   return shop.SHOP_VERIFIERS[name] ?? rules.RULE_VERIFIERS[name] ?? accounts.ACCOUNT_VERIFIERS[name] ?? reset.RESET_VERIFIERS[name] ?? goal.GOAL_VERIFIERS[name];
 }

@@ -254,19 +254,6 @@ describe("posts", () => {
     expect((await run(finder))[0].text).toBe("1 post could not be published in the last 24 hours.");
   });
 
-  it("on a news desk the autopilot's own note next to its failed targets is the same attempt (3 rows, 1 post)", async () => {
-    const desk = postsFinder(["app.publish_failed", "news.autopilot_publish_failed"]);
-    db.auditLog.findMany.mockResolvedValue([
-      row("app.publish_failed", 2 * HOUR, "FB", { error: "x" }),
-      row("app.publish_failed", 2 * HOUR - 3_000, "IG", { error: "y" }),
-      { action: "news.autopilot_publish_failed", createdAt: at(-2 * HOUR + 8_000), metadata: { itemId: "i", draftId: "d", error: "FB: x | IG: y" } },
-    ]);
-    expect((await run(desk))[0].text).toBe("1 post could not be published in the last 24 hours.");
-    // a note with no target row beside it (the card or the post was refused before anything was sent) is a lost attempt on its own
-    db.auditLog.findMany.mockResolvedValue([{ action: "news.autopilot_publish_failed", createdAt: at(-2 * HOUR), metadata: { itemId: "i", draftId: "d", error: "no allowed target" } }]);
-    expect((await run(desk))[0].text).toBe("1 post could not be published in the last 24 hours.");
-  });
-
   it("rows more than two minutes apart are separate attempts", async () => {
     db.auditLog.findMany.mockResolvedValue([row("app.publish_failed", HOUR, "FB", { error: "x" }), row("app.publish_failed", HOUR - 5 * MIN, "FB", { error: "x" })]);
     expect((await run(finder))[0].text).toBe("2 posts could not be published in the last 24 hours.");

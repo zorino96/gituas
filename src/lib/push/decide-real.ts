@@ -3,24 +3,22 @@
 
 import { withChatAccounts } from "@/lib/chat/accounts";
 import { decideRun, type Actor } from "@/lib/chat/confirm";
-import { chatEnabled, newsChatEnabled } from "@/lib/chat/enabled";
+import { chatEnabled } from "@/lib/chat/enabled";
 import { indexTools, toolsFor } from "@/lib/chat/registry";
 import { ALL_TOOLS } from "@/lib/chat/tools";
 import type { RunStatus } from "@/lib/chat/types";
 import { db } from "@/lib/db";
 import { getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import type { DecideDeps } from "./decide";
 
 /** The person of a run as the chat's Actor, or null when they may no longer use the chat in that workspace. */
 async function actorOfRun(run: { tenantId: string; userId: string }): Promise<Actor | null> {
   if (!chatEnabled()) return null;
-  const m = await db.membership.findUnique({ where: { tenantId_userId: { tenantId: run.tenantId, userId: run.userId } }, select: { role: true, tenant: { select: { kind: true } } } });
+  const m = await db.membership.findUnique({ where: { tenantId_userId: { tenantId: run.tenantId, userId: run.userId } }, select: { role: true } });
   if (!m || !can(m.role, "configure")) return null;
   const lang = await getLang();
-  if (m.tenant.kind === "MERCHANT") return { tenantId: run.tenantId, userId: run.userId, role: m.role, kind: "shop", lang };
-  if (m.tenant.kind === "NEWS" && newsChatEnabled(run.tenantId)) return { tenantId: run.tenantId, userId: run.userId, role: m.role, kind: "news", lang };
-  return null;
+  return { tenantId: run.tenantId, userId: run.userId, role: m.role, kind: "shop", lang };
 }
 
 export const realDecideDeps: DecideDeps = {

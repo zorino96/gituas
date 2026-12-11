@@ -10,7 +10,7 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { peekLink } from "@/lib/mcp/links";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { ConnectButton } from "./connect-button";
 
 export const dynamic = "force-dynamic";

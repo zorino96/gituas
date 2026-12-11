@@ -201,7 +201,6 @@ export function llmsTxt(): string {
     `- [Full text of the English pages](${SITE_ORIGIN}/llms-full.txt)`,
     `- [Privacy policy](${SITE_ORIGIN}/privacy)`,
     `- [Terms](${SITE_ORIGIN}/terms)`,
-    `- [Hawalnoos](https://hawalnoos.com): a newsroom tool by the same team, for news agencies and news pages`,
     ``,
   ].join("\n");
 }
@@ -276,18 +275,3 @@ export function llmsFullTxt(): string {
   return out.join("\n");
 }
 
-export const HAWALNOOS_LLMS = [
-  `# Hawalnoos`,
-  ``,
-  `> Hawalnoos (هەواڵنووس) is a newsroom tool for news agencies and news pages in Iraqi Kurdistan and Iraq, made by the team behind Gituas. It collects stories from the desk's chosen sources, drafts short Sorani posts with AI, makes branded cards and publishes them to Facebook and Instagram, by hand or automatically.`,
-  ``,
-  `- It follows RSS feeds and news APIs and filters by topic, by keywords or by a prompt written by the desk.`,
-  `- It writes facts-only drafts in Sorani from a headline and snippet, never copying the source text or images.`,
-  `- Cards use the desk's own colours, logo and frame, and a section (breaking news, sports, economy) can have its own frame.`,
-  `- An autopilot can prepare drafts or publish to Facebook and Instagram; TikTok and YouTube need a person's approval.`,
-  `- Teams have roles (owner, editor-in-chief, editor).`,
-  ``,
-  `Website: https://hawalnoos.com`,
-  `Gituas (creators and businesses): https://gituas.com`,
-  ``,
-].join("\n");

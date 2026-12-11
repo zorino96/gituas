@@ -40,7 +40,7 @@ vi.mock("@/lib/db", () => ({
 
 import { addCredit, creditOf } from "@/lib/ai/credit";
 import { allowanceOf, chooseTier, recordSpend } from "@/lib/ai/meter";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { STARTER_CREDIT_USD, TOPUP_MARGIN } from "@/lib/billing/prices";
 import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
 
@@ -61,11 +61,6 @@ describe("the Free starter credit", () => {
     expect(st.tenant.aiCreditUsd).toBeCloseTo(STARTER_CREDIT_USD);
   });
 
-  it("is not granted to a newsroom desk", async () => {
-    st.tenant.kind = "NEWS";
-    expect(await creditOf("t1")).toBe(0);
-    expect(st.tenant.aiStarterGrantedAt).toBeNull();
-  });
 });
 
 describe("spending: allowance first, then the balance", () => {

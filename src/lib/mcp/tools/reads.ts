@@ -12,7 +12,7 @@ import { db } from "@/lib/db";
 import { accountUsage } from "@/lib/oauth/account-limit";
 import { planLine, planSentence, readPlan } from "@/lib/mcp/limits";
 import { noAccountText } from "@/lib/mcp/tools/links";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { soonNote, soonSentence } from "@/lib/platform/coming-soon";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 

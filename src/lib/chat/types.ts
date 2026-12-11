@@ -4,9 +4,10 @@
 import type { z } from "zod";
 
 import type { Lang } from "@/lib/i18n/lang";
-import type { Permission, Role } from "@/lib/newsroom/roles";
+import type { Permission, Role } from "@/lib/workspace/roles";
 
-export type ChatKind = "shop" | "news";
+/** The kind of workspace the chat serves: the shop. (Kept as a type so a stored thread's `kind` and the tools' `kinds` stay explicit.) */
+export type ChatKind = "shop";
 
 /**
  * What a tool can do to the world.
@@ -263,7 +264,7 @@ export type ChatErrorCode =
   | "unavailable" // no AI provider answered
   | "not_found"
   | "expired" // a card is too old
-  | "frozen" // a news desk whose trial and plan have ended may only read
+
   | "internal";
 
 /** One line of the answer to POST /api/chat (newline-delimited JSON). */
@@ -290,8 +291,8 @@ export interface ChatRequest {
   review?: boolean;
   /** The AI model picked before the first message of a new chat (the server checks it again; a later switch goes through setThreadModelAction). */
   model?: string;
-  /** A shortcut that needs no AI: the chat runs the read tools itself and costs nothing (the buttons of a shop or of a desk). */
-  quick?: AnyQuickId;
+  /** A shortcut that needs no AI: the chat runs the read tools itself and costs nothing (the shop's buttons). */
+  quick?: QuickId;
   /** The workspace the screen was opened for (a tab left behind is refused). */
   workspaceId: string;
 }
@@ -300,13 +301,7 @@ export interface ChatRequest {
 export const QUICK_IDS = ["today", "orders", "comments", "messages", "scheduled", "check", "coach"] as const;
 export type QuickId = (typeof QUICK_IDS)[number];
 export const isQuickId = (v: unknown): v is QuickId => typeof v === "string" && (QUICK_IDS as readonly string[]).includes(v);
-/** The news desk's shortcut buttons. */
-export const NEWS_QUICK_IDS = ["today", "stories", "ready", "comments", "messages", "scheduled", "check"] as const;
-export type NewsQuickId = (typeof NEWS_QUICK_IDS)[number];
-/** A shortcut of either kind of workspace. */
-export type AnyQuickId = QuickId | NewsQuickId;
-export const quickIdsOf = (kind: ChatKind): readonly string[] => (kind === "news" ? NEWS_QUICK_IDS : QUICK_IDS);
-export const isQuickIdFor = (kind: ChatKind, v: unknown): v is AnyQuickId => typeof v === "string" && quickIdsOf(kind).includes(v);
+
 
 /** The body of POST /api/chat/runs/[id] and its answer. */
 export interface RunDecisionRequest {

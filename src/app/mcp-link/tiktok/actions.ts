@@ -9,7 +9,7 @@ import { consumeLink, peekLink, type LinkInfo } from "@/lib/mcp/links";
 import { readTikTokLink } from "@/lib/mcp/tiktok-link";
 import { CAPTION_LIMITS } from "@/lib/merchant/caption";
 import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 
 // The page behind a "tiktok" personal link. Every action here proves the same three things first: the signed-in person is the one the
 // link was made for, they still belong to that workspace with the right to post, and the link is the workspace's own. Then the same

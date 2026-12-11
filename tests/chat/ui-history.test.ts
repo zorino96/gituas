@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-// The menu's "Chat history": an entry in the shop's and the desk's menu, and a page that lists the person's earlier chats.
+// The menu's "Chat history": an entry in the shop's menu, and a page that lists the person's earlier chats.
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/orders", useRouter: () => ({ push: () => undefined }) }));
 vi.mock("next/link", () => ({
@@ -16,7 +16,6 @@ import { LangProvider } from "@/lib/i18n/client";
 import { ar } from "@/lib/i18n/ar";
 import { ckb } from "@/lib/i18n/ckb";
 import { en } from "@/lib/i18n/en";
-import { navFor } from "@/lib/newsroom/nav";
 import type { ThreadSummary } from "@/lib/chat/types";
 
 const NOW = Date.parse("2026-10-20T12:00:00.000Z");
@@ -27,7 +26,7 @@ const threads: ThreadSummary[] = [
 ];
 
 const menu = (chat: boolean, lang: "en" | "ckb" | "ar" = "en") =>
-  renderToStaticMarkup(createElement(LangProvider, { lang, children: createElement(SideNav, { kind: "MERCHANT", workspace: "Shop", chat }) }));
+  renderToStaticMarkup(createElement(LangProvider, { lang, children: createElement(SideNav, { workspace: "Shop", chat }) }));
 
 describe("the shop's menu", () => {
   it("has a Chat history entry under New chat while the chat is on", () => {
@@ -44,18 +43,8 @@ describe("the shop's menu", () => {
   });
 });
 
-describe("the desk's menu", () => {
-  it("lists the chat history right under the Assistant while the desk's chat is on, and not otherwise", () => {
-    const on = navFor(true);
-    expect(on[0].key).toBe("assistant");
-    expect(on[1]).toMatchObject({ key: "chatHistory", href: "/newsroom/assistant/history" });
-    expect(navFor(false).some((i) => (i.key as string) === "chatHistory")).toBe(false);
-    for (const d of [en, ckb, ar]) expect(d.nr.shell.nav.items.chatHistory.trim()).toBeTruthy();
-  });
-});
-
 describe("the history page", () => {
-  const view = (list: ThreadSummary[], base: "/app" | "/newsroom" = "/app", d = en) =>
+  const view = (list: ThreadSummary[], base: "/app" = "/app", d = en) =>
     renderToStaticMarkup(createElement(ChatHistoryView, { threads: list, base, d, now: NOW }));
 
   it("lists every chat as a link that opens it, pinned first, with its group", () => {
@@ -81,8 +70,4 @@ describe("the history page", () => {
     expect(view([], "/app", ar)).toContain(ar.chat.history.empty);
   });
 
-  it("opens a desk's chats under /newsroom", () => {
-    expect(view(threads, "/newsroom")).toContain('href="/newsroom/assistant/c-today"');
-    expect(view(threads, "/newsroom")).not.toContain('href="/app/assistant/');
-  });
 });

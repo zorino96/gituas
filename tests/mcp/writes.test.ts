@@ -823,7 +823,7 @@ describe("YouTube", () => {
     expect(r.isError).toBeUndefined();
     expect(pub).toHaveBeenCalledTimes(1);
     const [ws, input] = pub.mock.calls[0];
-    expect(ws).toMatchObject({ id: "t1", kind: "MERCHANT" });
+    expect(ws).toMatchObject({ id: "t1" });
     expect(input).toMatchObject({ targets: ["YT"], caption: "Our new shoes", media: { url: "https://media.gituas.com/merchant/t1/v.mp4", type: "VIDEO" }, youtube: { title: "New shoes", description: "Our new shoes", privacy: "private", madeForKids: false } });
     expect(r.text).toContain("https://youtu.be/abc123");
     expect(r.text).toMatch(/coming soon/);

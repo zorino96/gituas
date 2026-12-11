@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
 import { ChatScreen } from "@/app/app/assistant/chat-screen";
 import { cleanAnswer, ownerWords } from "@/lib/chat/guard";
 import { buildHistory } from "@/lib/chat/history";
-import { ChatCopyProvider, LangProvider } from "@/lib/i18n/client";
+import { LangProvider } from "@/lib/i18n/client";
 import type { MessageDto } from "@/lib/chat/types";
 
 describe("ownerWords", () => {
@@ -53,16 +53,13 @@ describe("bold in an answer", () => {
     renderToStaticMarkup(
       createElement(LangProvider, {
         lang: "en",
-        children: createElement(ChatCopyProvider, {
-          kind: "shop",
-          children: createElement(ChatScreen, {
+        children: createElement(ChatScreen, {
             workspaceId: "w1",
             thread: { id: "t1", title: "x", pinned: false, lastMessageAt: "2026-10-20T09:00:00.000Z" },
             initialMessages: [{ ...message("hi"), id: "m1", seq: 1, role: "user" }, message(text)],
             remaining: null,
             support: { url: "https://example.test", display: "+0" },
           } as never),
-        }),
       }),
     );
 

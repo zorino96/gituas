@@ -28,7 +28,7 @@ import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/type
 import { YT_PRIVACY } from "@/lib/merchant/caption";
 import { watchInDoubt, type DoubtBox } from "@/lib/publishers/facebook";
 import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
 import { ACCOUNT_ARGS, chosenAccounts } from "@/lib/tools/accounts-arg";
 import { prepareTikTok, prepareYouTube, tiktokLink, uploadYouTube, type TikTokPrep, type Who, type YouTubePrep } from "@/lib/tools/publish-extra";

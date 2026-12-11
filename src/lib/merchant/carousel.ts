@@ -25,7 +25,7 @@ export interface PublishMedia {
 /** The text a carousel refusal needs: a slice of the `actions.publish` dictionary section. */
 export type CarouselWords = Pick<
   Dict["actions"]["publish"],
-  "carouselTooMany" | "carouselNoYoutube" | "carouselFbPhotosOnly" | "carouselTtPhotosOnly" | "carouselNoNews" | "badFile"
+  "carouselTooMany" | "carouselNoYoutube" | "carouselFbPhotosOnly" | "carouselTtPhotosOnly" | "badFile"
 >;
 
 function isMediaItem(v: unknown): v is PublishMedia {
@@ -62,14 +62,13 @@ export function mediaOfPost(media: unknown, mediaList: unknown): MediaOfPost {
  * Nothing is dropped or turned into something else: the whole post is refused so nobody gets a post they did not ask for.
  * A list of one (or none) is a single post and has no carousel rules.
  */
-export function carouselProblem(targets: readonly string[], items: readonly PublishMedia[], newsDraftId: unknown, w: CarouselWords): string | null {
+export function carouselProblem(targets: readonly string[], items: readonly PublishMedia[], w: CarouselWords): string | null {
   if (items.length < 2) return null;
   if (items.length > CAROUSEL_MAX) return w.carouselTooMany;
   if (targets.includes("YT")) return w.carouselNoYoutube;
   const hasVideo = items.some((m) => m.type === "VIDEO");
   if (hasVideo && targets.includes("FB")) return w.carouselFbPhotosOnly;
   if (hasVideo && targets.includes("TT")) return w.carouselTtPhotosOnly;
-  // A news draft's card is exactly one picture (or its one video), recorded on the draft as a normal post.
-  if (newsDraftId) return w.carouselNoNews;
+
   return null;
 }

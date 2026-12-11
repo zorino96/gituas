@@ -56,8 +56,7 @@ export interface Words {
   askedToStop: string;
   /** A badge on a WhatsApp chat the owner answered on the phone (the app stored no message for it). */
   answeredOnPhone: string;
-  /** A news desk's read covered the newest Page or account of a platform only: which one, how many others are connected, and where to switch. */
-  severalAccounts: (platform: string, account: string, others: string, screen: string) => string;
+
   /** A shop chat's read covered the account the person chose in the chat (the Accounts button): which one, how many others are connected. */
   chosenAccount: (platform: string, account: string, others: string) => string;
   /** A shop chat's read covered the newest account because the person chose none: which one, how many others, and where to choose. */
@@ -157,7 +156,6 @@ const ckb: Words = {
   waFailed: "نەتوانرا گفتوگۆکانی واتسئەپ بخوێنرێنەوە. دووبارە هەوڵ بدەرەوە.",
   askedToStop: "STOP ی نووسیوە",
   answeredOnPhone: "لە مۆبایلەوە وەڵام دراوەتەوە",
-  severalAccounts: (platform, account, others, screen) => `${platform}: تەنها نوێترین هەژمار خوێندرایەوە، «${account}». هەژماری دیکەی پەیوەست: ${others}. لە بەشی «${screen}» دەتوانیت بیانگۆڕیت.`,
   chosenAccount: (platform, account, others) => `${platform}: بەپێی هەڵبژاردنی تۆ لە چاتەکەدا، «${account}» خوێندرایەوە. ئەکاونتی دیکەی پەیوەست: ${others}. بۆ گۆڕینی دوگمەی «ئەکاونتەکان» بەکاربهێنە.`,
   newestAccount: (platform, account, others) => `${platform}: تەنها نوێترین ئەکاونت خوێندرایەوە، «${account}». ئەکاونتی دیکەی پەیوەست: ${others}. بۆ هەڵبژاردنی یەکێکی تر دوگمەی «ئەکاونتەکان»ی چاتەکە بەکاربهێنە.`,
   noScheduled: "هیچ پۆستێکی خشتەکراو نییە.",
@@ -248,7 +246,6 @@ const ar: Words = {
   waFailed: "تعذّرت قراءة محادثات واتساب. حاول مرة أخرى.",
   askedToStop: "كتب STOP",
   answeredOnPhone: "تم الرد من الهاتف",
-  severalAccounts: (platform, account, others, screen) => `${platform}: قُرئ الحساب الأحدث فقط، «${account}». عدد الحسابات الأخرى المرتبطة: ${others}. بدّل بينها من شاشة «${screen}».`,
   chosenAccount: (platform, account, others) => `${platform}: قُرئ الحساب الذي اخترته في المحادثة، «${account}». عدد الحسابات الأخرى المرتبطة: ${others}. لتغييره استخدم زر «الحسابات».`,
   newestAccount: (platform, account, others) => `${platform}: قُرئ الحساب الأحدث فقط، «${account}». عدد الحسابات الأخرى المرتبطة: ${others}. لاختيار حساب آخر استخدم زر «الحسابات» في المحادثة.`,
   noScheduled: "لا توجد منشورات مجدولة.",
@@ -339,7 +336,6 @@ const en: Words = {
   waFailed: "Could not read the WhatsApp chats. Try again.",
   askedToStop: "Wrote STOP",
   answeredOnPhone: "Answered on the phone",
-  severalAccounts: (platform, account, others, screen) => `${platform}: only the newest account was read, “${account}”. Other connected accounts: ${others}. Switch between them in the ${screen} screen.`,
   chosenAccount: (platform, account, others) => `${platform}: read the account you chose in the chat, “${account}”. Other connected accounts: ${others}. The Accounts button changes it.`,
   newestAccount: (platform, account, others) => `${platform}: only the newest account was read, “${account}”. Other connected accounts: ${others}. The Accounts button in the chat chooses another.`,
   noScheduled: "Nothing is scheduled.",

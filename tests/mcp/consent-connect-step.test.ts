@@ -137,9 +137,7 @@ describe("startConnectAction", () => {
     expect(await startConnectAction(fields, "t1", "facebook", true)).toEqual({ ok: false });
     h.userId = "u1"; h.role = "VIEWER";
     expect(await startConnectAction(fields, "t1", "facebook", true)).toEqual({ ok: false });
-    h.role = "OWNER"; h.kind = "NEWS";
-    expect(await startConnectAction(fields, "t1", "facebook", true)).toEqual({ ok: false });
-    h.kind = "MERCHANT";
+    h.role = "OWNER";
     expect(await startConnectAction(fields, "other", "facebook", true)).toEqual({ ok: false });
     expect(await startConnectAction({ ...fields, redirect_uri: "https://evil.example/cb" }, "t1", "facebook", true)).toEqual({ ok: false });
     expect(await startConnectAction(fields, "t1", "whatsapp", true)).toEqual({ ok: false });

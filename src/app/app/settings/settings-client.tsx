@@ -5,7 +5,6 @@ import Link from "next/link";
 import { signOut } from "next-auth/react";
 
 import { normalizePhone } from "@/lib/merchant/phone";
-import { useBase } from "../use-base";
 import { disconnectAccountAction, saveWhatsAppAction } from "../actions";
 import { useLang, useT } from "@/lib/i18n/client";
 import { ChatCard, type ChatCardState } from "./chat-card";
@@ -15,7 +14,6 @@ import { McpConnect } from "@/components/mcp-connect";
 import { McpCard, type McpCardState } from "./mcp-card";
 import { RedeemCard } from "./redeem-card";
 import { mcpWords } from "@/lib/i18n/mcp-words";
-import { SetupTabs } from "./setup-tabs";
 import { TikTokSoonChip } from "@/components/soon-chip";
 import { IceBreakersCard } from "./ice-breakers-card";
 import { iceWords } from "@/lib/i18n/ice-words";
@@ -48,7 +46,6 @@ export function SettingsClient({
   connected,
   connectError,
   account,
-  desk = false,
   setupPending = false,
   setupStores = [],
   redeem = null,
@@ -62,8 +59,6 @@ export function SettingsClient({
   connections: Conn[];
   connected?: string;
   connectError?: string;
-  /** A newsroom: the desk's own setup lives on its own screens, linked from here. */
-  desk?: boolean;
   /** The setup interview is on and not finished: a new connection goes on to it. */
   setupPending?: boolean;
   /** The stores whose setup answers can be opened again (empty while the interview is off). */
@@ -77,12 +72,11 @@ export function SettingsClient({
   /** Instagram quick questions and menu card (null = not shown: Instagram not connected, or a role that may not configure). */
   igProfile?: { workspaceId: string } | null;
 }) {
-  const base = useBase();
   const t = useT();
   const lang = useLang();
   const s = t.settings;
   // not_allowed is worded with the team roles, not with the connect errors.
-  const connectErrors: Record<string, string> = { ...s.connectErrors, not_allowed: t.nr.team.roles.notAllowed };
+  const connectErrors: Record<string, string> = { ...s.connectErrors, not_allowed: t.common.notAllowed };
   // The person confirms they own the accounts they connect, or are authorized to manage them (an
   // agency for a client's Page). Remembered in this browser; the server records it when it is sent.
   const [ack, setAck] = useState(false);
@@ -103,7 +97,7 @@ export function SettingsClient({
       /* ignore */
     }
   };
-  const connectHref = (provider: string) => `/api/oauth/${provider.toLowerCase()}/start?next=${base}/${setupPending && !desk && (provider === "META_FACEBOOK" || provider === "META_INSTAGRAM") ? "setup" : "settings"}${ack ? "&ack=1" : ""}`;
+  const connectHref = (provider: string) => `/api/oauth/${provider.toLowerCase()}/start?next=/app/${setupPending && (provider === "META_FACEBOOK" || provider === "META_INSTAGRAM") ? "setup" : "settings"}${ack ? "&ack=1" : ""}`;
   const [raw, setRaw] = useState(whatsappNumber ? localForm(whatsappNumber) : "");
   const [saved, setSaved] = useState<string | null>(whatsappNumber);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -158,16 +152,7 @@ export function SettingsClient({
         </>
       )}
 
-      {desk && (
-        <>
-          <p className="gm-sec">{t.nr.shell.nav.groups.setup}</p>
-          <div className="gm-card">
-            <SetupTabs />
-          </div>
-        </>
-      )}
-
-      {setupStores.length > 0 && !desk && (
+      {setupStores.length > 0 && (
         <div className="gm-card gm-stack">
           <b className="kufi">{t.setup.todayTitle}</b>
           <div className="gm-row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -183,7 +168,7 @@ export function SettingsClient({
       <div className="gm-card">
         <div className="gm-target">
           <p>
-            <Link href={`${base}/billing`} className="gm-link">
+            <Link href={`/app/billing`} className="gm-link">
               {s.billingLink}
             </Link>
           </p>
@@ -257,49 +242,47 @@ export function SettingsClient({
       </div>
       <p className="gm-hint">{s.igHint}</p>
 
-      {base === "/app" && (
-        <>
-      <p className="gm-sec">{s.whatsappSec}</p>
-      <div className="gm-card">
-        <div className="gm-field">
-          <label htmlFor="wa-number">{s.whatsappNumber}</label>
-          <input
-            id="wa-number"
-            className="gm-input gm-ltr"
-            inputMode="tel"
-            dir="ltr"
-            value={raw}
-            onChange={(e) => {
-              setRaw(e.target.value);
-              setMessage(null);
-            }}
-            placeholder="0750 123 4567"
-          />
-          {preview && (
-            <p className={`gm-hint gm-ltr ${preview.ok ? "" : "gm-err"}`}>
-              {preview.ok ? `wa.me/${preview.digits}` : s.numberInvalid}
-            </p>
-          )}
-        </div>
-        <div className="gm-row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <button type="button" className="gm-btn" onClick={save} disabled={pending || (!!preview && !preview.ok)}>
-            {pending ? s.saving : s.save}
-          </button>
-          {saved && (
-            <a href={`https://wa.me/${saved}?text=${encodeURIComponent(s.testMsgText)}`} target="_blank" rel="noreferrer" className="gm-btn quiet">
-              {s.testMsgBtn}
-            </a>
-          )}
-        </div>
-        {message && <p className={message.ok ? "gm-ok" : "gm-err"}>{message.text}</p>}
-        {saved && (
-          <p className="gm-hint">
-            {s.handoffHint} <span className="gm-ltr" style={{ display: "inline-block" }}>{handoff}</span>
+      <>
+    <p className="gm-sec">{s.whatsappSec}</p>
+    <div className="gm-card">
+      <div className="gm-field">
+        <label htmlFor="wa-number">{s.whatsappNumber}</label>
+        <input
+          id="wa-number"
+          className="gm-input gm-ltr"
+          inputMode="tel"
+          dir="ltr"
+          value={raw}
+          onChange={(e) => {
+            setRaw(e.target.value);
+            setMessage(null);
+          }}
+          placeholder="0750 123 4567"
+        />
+        {preview && (
+          <p className={`gm-hint gm-ltr ${preview.ok ? "" : "gm-err"}`}>
+            {preview.ok ? `wa.me/${preview.digits}` : s.numberInvalid}
           </p>
         )}
       </div>
-        </>
+      <div className="gm-row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <button type="button" className="gm-btn" onClick={save} disabled={pending || (!!preview && !preview.ok)}>
+          {pending ? s.saving : s.save}
+        </button>
+        {saved && (
+          <a href={`https://wa.me/${saved}?text=${encodeURIComponent(s.testMsgText)}`} target="_blank" rel="noreferrer" className="gm-btn quiet">
+            {s.testMsgBtn}
+          </a>
+        )}
+      </div>
+      {message && <p className={message.ok ? "gm-ok" : "gm-err"}>{message.text}</p>}
+      {saved && (
+        <p className="gm-hint">
+          {s.handoffHint} <span className="gm-ltr" style={{ display: "inline-block" }}>{handoff}</span>
+        </p>
       )}
+    </div>
+      </>
 
       {account.email && (
         <>
@@ -321,7 +304,7 @@ export function SettingsClient({
           {s.signedInAs} <bdi className="gm-ltr" dir="ltr">{account.email}</bdi>
         </p>
       )}
-      <button type="button" className="gm-btn quiet" onClick={() => signOut({ callbackUrl: `/login?next=${base}` })}>
+      <button type="button" className="gm-btn quiet" onClick={() => signOut({ callbackUrl: `/login?next=/app` })}>
         {s.signOut}
       </button>
     </div>

@@ -1,10 +1,9 @@
 // ---------------------------------------------------------------------------
-//  Text to speech for the newsroom's videos (the Story Reel builds on this).
+//  Text to speech for the shop's AI video ads.
 // ---------------------------------------------------------------------------
 //
 //  Sorani goes to Pawan.krd only (pkrd/tts-ku, an OpenAI-compatible API; the
-//  owner has the provider's permission to use it inside Hawalnoos and chose its
-//  voice). Arabic and English go to Gemini 2.5 Flash TTS. TTS_SORANI=gemini
+//  owner has the provider's permission to use it and chose its voice). Arabic and English go to Gemini 2.5 Flash TTS. TTS_SORANI=gemini
 //  switches Sorani to Gemini (its samples were approved too) without a code change.
 //
 //  Never throws for a provider failure on its own: the next provider is tried,
@@ -32,15 +31,6 @@ const TIMEOUT_MS = 45_000;
 
 const PAWAN_URL = "https://api.pawan.krd/v1/audio/speech";
 const PAWAN_MODEL = "pkrd/tts-ku";
-/** The private model that reads in the voice of a reference recording (ENTERPRISE desks, src/lib/voice/clone.ts). */
-const PAWAN_CLONE_MODEL = "pkrd/tts-ku-private";
-
-/** A desk's own voice: the reference recording as a data URI, its length and the words spoken in it. */
-export interface CloneVoice {
-  dataUri: string;
-  seconds: number;
-  text: string;
-}
 import { ScreenBlocked, screenOrThrow } from "../ai/screen";
 import { cleanSpeed, isPawanVoice, SPEECH_SPEED } from "./voices";
 
@@ -109,7 +99,7 @@ async function withBusyRetry<T>(call: () => Promise<T>): Promise<T> {
       return await call();
     } catch (e) {
       // Only the "concurrent requests" kind of 429 passes by waiting; a quota or credit answer does not.
-      const busy = e instanceof Error && /^pawan(-clone)? 429\b[\s\S]*concurrent/i.test(e.message);
+      const busy = e instanceof Error && /^pawan 429\b[\s\S]*concurrent/i.test(e.message);
       if (!busy || i >= PAWAN_BUSY_WAITS_MS.length) throw e;
       await new Promise((r) => setTimeout(r, PAWAN_BUSY_WAITS_MS[i] + Math.floor(Math.random() * 500)));
     }
@@ -139,30 +129,6 @@ async function pawan(text: string, gender: VoiceGender, voice?: string, speed: n
   // A JSON body here is an error message, not audio.
   if (!res.ok || audio.length < 512 || /json/i.test(res.headers.get("content-type") ?? "")) {
     throw new Error(`pawan ${res.status}: ${audio.toString("utf8", 0, 160)}`);
-  }
-  return { audio, mime: "audio/mpeg", provider: "pawan" };
-}
-
-async function pawanClone(text: string, clone: CloneVoice, speed: number = SPEECH_SPEED.fallback): Promise<Speech> {
-  const res = await fetch(PAWAN_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.PAWAN_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: PAWAN_CLONE_MODEL,
-      input: text,
-      response_format: "mp3",
-      speed: cleanSpeed(speed),
-      sample_rate: 24000,
-      language: "ckb",
-      voice_reference: clone.dataUri,
-      voice_reference_length: clone.seconds,
-      voice_reference_text: clone.text,
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  const audio = Buffer.from(await res.arrayBuffer());
-  if (!res.ok || audio.length < 512 || /json/i.test(res.headers.get("content-type") ?? "")) {
-    throw new Error(`pawan-clone ${res.status}: ${audio.toString("utf8", 0, 160)}`);
   }
   return { audio, mime: "audio/mpeg", provider: "pawan" };
 }
@@ -211,8 +177,7 @@ async function geminiOnce(text: string, lang: VoiceLang, gender: VoiceGender, st
 
 /**
  * Read `text` aloud in `lang`: the first provider that answers wins. `style` is the reading instruction Gemini is given
- * before the text (an ad is read warmly, a story like a storyteller); without it the news anchor style is used, so the
- * newsroom's reels sound as they always did. Pawan has no style and ignores it.
+ * before the text (an ad is read warmly, a story like a storyteller); without it the news anchor style is used. Pawan has no style and ignores it.
  */
 /** The one danger filter (../ai/screen.ts) before a text is sent to a voice provider: a blocked text is "no voice", nothing is sent. */
 async function screenSpeech(text: string, tenantId?: string): Promise<void> {
@@ -224,23 +189,12 @@ async function screenSpeech(text: string, tenantId?: string): Promise<void> {
   }
 }
 
-export async function speak(input: { tenantId?: string; text: string; lang: VoiceLang; gender?: VoiceGender; voice?: string; speed?: number; style?: string; clone?: CloneVoice | null; env?: Record<string, string | undefined> }): Promise<Speech> {
+export async function speak(input: { tenantId?: string; text: string; lang: VoiceLang; gender?: VoiceGender; voice?: string; speed?: number; style?: string; env?: Record<string, string | undefined> }): Promise<Speech> {
   const text = speechText(input.text);
   const gender = input.gender ?? "male";
   if (!text) throw new SpeechUnavailable(["empty text"]);
   await screenSpeech(text, input.tenantId);
   const reasons: string[] = [];
-  // The desk's own voice first; when Pawan will not clone it (no access, no credits), the desk's
-  // chosen ready-made voice reads instead, so a video is never lost to the clone.
-  if (input.clone && input.lang === "ckb" && process.env.PAWAN_API_KEY) {
-    try {
-      return await pawanOneAtATime(() => pawanClone(text, input.clone!, input.speed));
-    } catch (e) {
-      const why = e instanceof Error ? e.message : String(e);
-      reasons.push(why);
-      console.error("[voice]", why);
-    }
-  }
   for (const p of providersFor(input.lang, input.env)) {
     try {
       return p === "pawan" ? await pawanOneAtATime(() => pawan(text, gender, input.voice, input.speed)) : await gemini(text, input.lang, gender, input.style);
@@ -251,13 +205,4 @@ export async function speak(input: { tenantId?: string; text: string; lang: Voic
     }
   }
   throw new SpeechUnavailable(reasons);
-}
-
-/** Only the desk's own voice (no fallback): for the preview, so the desk hears exactly that voice. */
-export async function speakWithClone(text: string, clone: CloneVoice, speed?: number, tenantId?: string): Promise<Speech> {
-  if (!process.env.PAWAN_API_KEY) throw new SpeechUnavailable(["no Pawan key"]);
-  const t = speechText(text);
-  if (!t) throw new SpeechUnavailable(["empty text"]);
-  await screenSpeech(t, tenantId);
-  return pawanOneAtATime(() => pawanClone(t, clone, speed));
 }

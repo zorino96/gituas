@@ -115,11 +115,10 @@ export async function deleteAllThreadsAction(input: { workspaceId: string }): Pr
 export async function getChatStateAction(): Promise<{ ok: true; autonomy: Autonomy; canSetAutonomy: boolean; remaining: { day: number; month: number }; allowancePercent: number } | Fail> {
   const who = await actorFromSession();
   if (!who.ok) return { ok: false, code: who.code };
-  // A desk has no AI allowance to show (its chat is bounded by plan turns, not by an allowance).
   const [autonomy, remaining, allowance] = await Promise.all([
     getAutonomy(who.actor.tenantId),
     remainingOf(who.actor.tenantId, who.actor.kind),
-    who.actor.kind === "news" ? Promise.resolve(null) : allowanceOf({ scope: who.actor.tenantId }).catch(() => null),
+    allowanceOf({ scope: who.actor.tenantId }).catch(() => null),
   ]);
   // The session already means an owner or an admin (the chat is closed to anyone else).
   return { ok: true, autonomy, canSetAutonomy: true, remaining, allowancePercent: allowance?.percent ?? 0 };

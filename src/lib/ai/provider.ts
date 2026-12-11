@@ -45,13 +45,13 @@ export interface JsonCall {
   /** The longest answer to accept, in tokens. Every use case should set it: a runaway reply costs money. */
   maxTokens?: number;
   /**
-   * May go to the free router first (./router.ts). Only for work on PUBLIC news content: a free gateway can keep what
+   * May go to the free router first (./router.ts). Only for work on PUBLIC content: a free gateway can keep what
    * it is sent, so a buyer's message, a voice note or an order never sets this. "light" = classifying, filtering,
-   * picking; "draft" = also writing the news drafts and video scripts (a wider scope the owner switches on).
+   * picking; "draft" = also writing video scripts (a wider scope the owner switches on).
    */
   free?: "light" | "draft";
   /**
-   * Opus for a system call that has no workspace allowance (the newsroom's drafts). "retry": Haiku first, and Opus when
+   * Opus for a system call that has no workspace allowance. "retry": Haiku first, and Opus when
    * its reply does not fit (a failed check); "always": Opus first, Haiku only when Opus fails. Ignored when a `meter` is
    * given: a workspace's allowance decides the model there.
    */

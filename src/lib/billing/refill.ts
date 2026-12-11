@@ -11,7 +11,7 @@
 
 import type { db } from "@/lib/db";
 import { baghdadDay } from "@/lib/ai/slots";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { MCP_MESSAGE_MONTH_METRIC, MCP_MONTH_METRIC, MCP_REPLY_MONTH_METRIC } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, AI_TIER_CAPS, SHOP_LIMITS, aiPlanOpusUsd, isAiPlan, isStorePlan, planUsesOpus } from "@/lib/shop/plans";
 

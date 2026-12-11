@@ -169,7 +169,7 @@ const hideChat: WriteTool = {
   name: "hide_comment",
   description: "Hide a comment on one of the account's posts, or show a hidden one again (hidden: false).",
   schema: hideSchema,
-  kinds: ["shop", "news"],
+  kinds: ["shop"],
   permission: "engage",
   risk: "low",
   label: (lang) => ({ ckb: "کۆمێنتەکە ئامادە دەکەم…", ar: "أجهّز التعليق…", en: "Preparing the comment…" })[lang],

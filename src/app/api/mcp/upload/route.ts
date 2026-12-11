@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { consumeLink, peekLink, setLinkPayload, type LinkInfo } from "@/lib/mcp/links";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
-import { can, type Role } from "@/lib/newsroom/roles";
+import { can, type Role } from "@/lib/workspace/roles";
 import { head, presignPut, publicUrl, withRandomSuffix } from "@/lib/storage";
 import { uploadRuleFor } from "@/lib/upload-rules";
 

@@ -9,7 +9,7 @@
 // Never throws: any failure to read the plan reads as "not an AI-plan workspace", so no render is ever blocked by it.
 
 import { db } from "@/lib/db";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { RENDER_USD } from "@/lib/billing/economics";
 import { aiPlanOf, limitsOf, plansOf } from "@/lib/shop/tenant-plans";
 import { addCredit, creditCharge, creditOf, spendCredit } from "./credit";

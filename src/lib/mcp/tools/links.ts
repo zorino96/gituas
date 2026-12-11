@@ -6,7 +6,7 @@ import { wrapForModel } from "@/lib/chat/wrap";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
 import { accountUsage } from "@/lib/oauth/account-limit";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { soonEntry, soonNote } from "@/lib/platform/coming-soon";
 import { loadSoonFacts } from "@/lib/platform/coming-soon-facts";
 import { SITE_ORIGIN } from "@/lib/site/langs";

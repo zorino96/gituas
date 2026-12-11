@@ -8,14 +8,13 @@ import { langCookieOptions } from "@/lib/i18n/lang";
 import { MCP_LANG_COOKIE, mcpLangCookieOptions } from "@/lib/i18n/mcp-default";
 import { rememberUiLang } from "@/lib/i18n/ui-lang";
 
-/** Remember the language for a year and re-render the shop (and the newsroom pages that share it). */
+/** Remember the language for a year and re-render the shop. */
 export async function setLangAction(lang: Lang): Promise<void> {
   if (!isLang(lang)) return;
   (await cookies()).set(LANG_COOKIE, lang, langCookieOptions());
   // The e-mails that are not sent from a request (renewal reminders) go out in this language too.
   await rememberUiLang(lang);
   revalidatePath("/app", "layout");
-  revalidatePath("/newsroom", "layout");
 }
 
 /**

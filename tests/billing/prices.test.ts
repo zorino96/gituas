@@ -2,24 +2,16 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_USD_IQD_RATE, extendPaidUntil, formatUsd, formatUsdFixed, nextPaidUntil, PLAN_LABEL, PLAN_LABEL_AR, planLabel, priceFor, usdIqdRate, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
 
 describe("priceFor", () => {
-  it("prices shop and newsroom plans in dollars", () => {
+  it("prices shop plans in dollars", () => {
     expect(usdPriceFor("SHOP", "MERCHANT")).toBe(10);
     expect(usdPriceFor("SHOP", "PRO")).toBe(16);
     expect(usdPriceFor("SHOP", "MAX")).toBe(39);
-    expect(usdPriceFor("NEWS", "LITE")).toBe(16);
-    expect(usdPriceFor("NEWS", "MANUAL")).toBe(101);
-    expect(usdPriceFor("NEWS", "AUTO")).toBe(255);
-    expect(usdPriceFor("NEWS", "ENTERPRISE")).toBe(614);
     expect(usdPriceFor("STUDIO", "STUDIO_5K")).toBeNull();
   });
   it("charges the dollar price in dinar at the rate, rounded UP to the next 250", () => {
     expect(priceFor("SHOP", "MERCHANT", 1530)).toBe(15_500);
     expect(priceFor("SHOP", "PRO", 1530)).toBe(24_500);
     expect(priceFor("SHOP", "MAX", 1530)).toBe(59_750);
-    expect(priceFor("NEWS", "LITE", 1530)).toBe(24_500);
-    expect(priceFor("NEWS", "MANUAL", 1530)).toBe(154_750);
-    expect(priceFor("NEWS", "AUTO", 1530)).toBe(390_250);
-    expect(priceFor("NEWS", "ENTERPRISE", 1530)).toBe(939_500);
     expect(priceFor("SHOP", "MERCHANT", 1600)).toBe(16_000);
     // Studio packs are dinar amounts already.
     expect(priceFor("STUDIO", "STUDIO_5K", 1600)).toBe(5000);
@@ -50,11 +42,10 @@ describe("priceFor", () => {
   it("refuses plans that are not for sale", () => {
     expect(priceFor("SHOP", "FREE")).toBeNull();
     expect(priceFor("SHOP", "LITE")).toBeNull();
-    expect(priceFor("NEWS", "PRO")).toBeNull();
-    expect(priceFor("NEWS", "toString")).toBeNull();
+    expect(priceFor("SHOP", "toString")).toBeNull();
   });
   it("labels every plan in Sorani", () => {
-    for (const p of ["FREE", "MERCHANT", "PRO", "LITE", "MANUAL", "AUTO", "ENTERPRISE"]) expect(PLAN_LABEL[p]).toBeTruthy();
+    for (const p of ["FREE", "MERCHANT", "PRO", "MAX"]) expect(PLAN_LABEL[p]).toBeTruthy();
   });
   it("labels every plan in Arabic, with no Kurdish-only letters", () => {
     for (const p of Object.keys(PLAN_LABEL)) {
@@ -87,24 +78,24 @@ describe("nextPaidUntil", () => {
   const after = (ms: number) => new Date(now.getTime() + ms).toISOString();
 
   it("stacks another period on the same plan that is still running", () => {
-    const current = { plan: "LITE", paidUntil: new Date("2026-10-10T00:00:00Z") };
-    expect(nextPaidUntil("NEWS", current, "LITE", now).toISOString()).toBe("2026-11-09T00:00:00.000Z");
+    const current = { plan: "MERCHANT", paidUntil: new Date("2026-10-10T00:00:00Z") };
+    expect(nextPaidUntil("SHOP", current, "MERCHANT", now).toISOString()).toBe("2026-11-09T00:00:00.000Z");
   });
   it("starts 30 days from now when no period is running", () => {
-    expect(nextPaidUntil("NEWS", { plan: "LITE", paidUntil: null }, "ENTERPRISE", now).toISOString()).toBe(after(30 * DAY));
-    expect(nextPaidUntil("NEWS", { plan: "LITE", paidUntil: new Date("2026-09-01T00:00:00Z") }, "ENTERPRISE", now).toISOString()).toBe(after(30 * DAY));
+    expect(nextPaidUntil("SHOP", { plan: "MERCHANT", paidUntil: null }, "MAX", now).toISOString()).toBe(after(30 * DAY));
+    expect(nextPaidUntil("SHOP", { plan: "MERCHANT", paidUntil: new Date("2026-09-01T00:00:00Z") }, "MAX", now).toISOString()).toBe(after(30 * DAY));
   });
   it("converts cheap stacked months into a few days of an expensive plan", () => {
     const remaining = 300 * DAY;
-    const current = { plan: "LITE", paidUntil: new Date(now.getTime() + remaining) };
-    const credit = Math.floor((remaining * 16) / 614);
-    expect(nextPaidUntil("NEWS", current, "ENTERPRISE", now).toISOString()).toBe(after(credit + 30 * DAY));
+    const current = { plan: "MERCHANT", paidUntil: new Date(now.getTime() + remaining) };
+    const credit = Math.floor((remaining * 10) / 39);
+    expect(nextPaidUntil("SHOP", current, "MAX", now).toISOString()).toBe(after(credit + 30 * DAY));
   });
   it("lets a downgrade keep its value", () => {
     const remaining = 20 * DAY;
-    const current = { plan: "AUTO", paidUntil: new Date(now.getTime() + remaining) };
-    const credit = Math.floor((remaining * 255) / 101);
-    expect(nextPaidUntil("NEWS", current, "MANUAL", now).toISOString()).toBe(after(credit + 30 * DAY));
+    const current = { plan: "MAX", paidUntil: new Date(now.getTime() + remaining) };
+    const credit = Math.floor((remaining * 39) / 10);
+    expect(nextPaidUntil("SHOP", current, "MERCHANT", now).toISOString()).toBe(after(credit + 30 * DAY));
   });
   it("gives no credit for a plan that has no price", () => {
     const current = { plan: "FREE", paidUntil: new Date("2026-12-01T00:00:00Z") };

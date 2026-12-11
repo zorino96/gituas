@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 
 import { speak } from "@/lib/voice/tts";
 
-// The reading style Gemini is given before the text: the news anchor's by default (the newsroom's reels sound as
+// The reading style Gemini is given before the text: the news anchor's by default (reels and videos sound as
 // they always did), and the caller's own when one is passed (an ad is read warmly, a story like a storyteller).
 
 const answer = () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { data: Buffer.alloc(1200, 1).toString("base64") } }] } }] }), { status: 200, headers: { "content-type": "application/json" } });

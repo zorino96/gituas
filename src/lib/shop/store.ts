@@ -25,7 +25,7 @@ export function slotToClear(platform: MetaPlatform): { fbPageId: null } | { igUs
 /**
  * Called after a Page or Instagram credential is saved. It creates or links the
  * merchant's store, clears a token pause, and subscribes the account to
- * webhooks. Newsroom workspaces are skipped. It never throws into the connect
+ * webhooks. It never throws into the connect
  * flow; the caller catches.
  */
 export async function connectStore(

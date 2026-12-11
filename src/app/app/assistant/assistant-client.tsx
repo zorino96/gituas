@@ -48,18 +48,14 @@ export function AssistantClient({
   support,
   connections,
   justConnected,
-  kind = "shop",
 }: {
   workspaceId: string;
   support: { url: string; display: string };
   connections: { facebook: boolean; instagram: boolean };
   justConnected: boolean;
-  /** A news desk gets its own starters and none of the shop's switches. */
-  kind?: "shop" | "news";
 }) {
   const all = useT();
-  const base = all.assistant;
-  const t = kind === "news" ? { ...base, ...base.news, done: { ...base.done, ...base.news.done } } : base;
+  const t = all.assistant;
   const s = all.settings;
   const key = `gm-assistant:${workspaceId}`;
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -529,24 +525,22 @@ export function AssistantClient({
             }
           }}
         />
-        {kind === "shop" && (
-          <label className="cg-review" title={all.publish.ai.reviewHelp}>
-            <input
-              type="checkbox"
-              checked={review}
-              disabled={busy}
-              onChange={(e) => {
-                setReview(e.target.checked);
-                try {
-                  window.localStorage.setItem("gm-ai-review", e.target.checked ? "1" : "0");
-                } catch {
-                  /* not remembered */
-                }
-              }}
-            />
-            {all.publish.ai.reviewLabel}
-          </label>
-        )}
+        <label className="cg-review" title={all.publish.ai.reviewHelp}>
+          <input
+            type="checkbox"
+            checked={review}
+            disabled={busy}
+            onChange={(e) => {
+              setReview(e.target.checked);
+              try {
+                window.localStorage.setItem("gm-ai-review", e.target.checked ? "1" : "0");
+              } catch {
+                /* not remembered */
+              }
+            }}
+          />
+          {all.publish.ai.reviewLabel}
+        </label>
         <div className="cg-bar">
           <button type="button" className="cg-icon" aria-label={uploading ? t.upload.uploading : t.attach} title={t.attach} disabled={busy || files.length >= MAX_FILES} onClick={() => picker.current?.click()}>
             <Plus size={20} aria-hidden="true" />

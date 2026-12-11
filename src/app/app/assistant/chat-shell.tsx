@@ -31,7 +31,7 @@ import { PushToggle } from "./push-toggle";
 import { ApprovalsInbox } from "./chat-approvals";
 import { ChatAccounts, lazyAccountsApi, type AccountsApi } from "./chat-accounts";
 import { groupThreads, menuTarget, upsertThread, type GroupKey } from "./chat-model";
-import { activeThreadId, chatKindOf, headerTitleAfterRefresh, listForWorkspace, TITLE_REFRESH_MS } from "./chat-frame-model";
+import { activeThreadId, headerTitleAfterRefresh, listForWorkspace, TITLE_REFRESH_MS } from "./chat-frame-model";
 import "../chat.css";
 
 type Fail = { ok: false; code: ChatErrorCode };
@@ -77,7 +77,7 @@ export interface ChatShellValue {
   accounts: AccountsApi;
 }
 
-/** Where a new chat and a stored chat live. The dev preview points them at itself; the news desk's are under /newsroom. */
+/** Where a new chat and a stored chat live. The dev preview points them at itself. */
 export interface ChatHrefs {
   newChat: string;
   thread: (id: string) => string;
@@ -168,7 +168,6 @@ let cache: { workspaceId: string; threads: ThreadSummary[] } | null = null;
 
 export function ChatFrame({
   api,
-  kind,
   workspace,
   workspaceId,
   studio,
@@ -187,7 +186,6 @@ export function ChatFrame({
   children,
 }: {
   api: ChatApi;
-  kind: "MERCHANT" | "NEWS";
   workspace: string;
   workspaceId: string;
   studio: boolean;
@@ -204,13 +202,13 @@ export function ChatFrame({
   sections?: ChatSection[];
   /** The Settings link at the foot of the sidebar; the shop's when left out. */
   settings?: { href: string; label: string };
-  /** Whether being here is remembered as the app's face (the shop opens on it next time); the news desk has no such face. */
+  /** Whether being here is remembered as the app's face (the shop opens on it next time). */
   face?: boolean;
-  /** Something at the inline-end of the header (the desk's "?" guide link). */
+  /** Something at the inline-end of the header (a guide link). */
   headEnd?: ReactNode;
-  /** Something under the brand (the desk switcher). */
+  /** Something under the brand (a workspace switcher). */
   sideTop?: ReactNode;
-  /** A note at the top of the foot (the desk's trial or frozen note). */
+  /** A note at the top of the foot (a trial note). */
   sideNote?: ReactNode;
   children: ReactNode;
 }) {
@@ -234,7 +232,6 @@ export function ChatFrame({
   // null until the screen says which chat it is, so a first paint never shows the wrong name.
   const [title, setTitle] = useState<string | null>(null);
   const desktop = useMedia("(min-width: 960px)");
-  const chatKind = chatKindOf(kind);
   const activeId = activeThreadId(path, hrefs.thread);
   // What the timers below need to know when they fire, not when they were set.
   const live = useRef({ activeId });
@@ -403,14 +400,14 @@ export function ChatFrame({
       touch: (id) => remember((list) => list.map((x) => (x.id === id ? { ...x, lastMessageAt: new Date().toISOString() } : x))),
       newChatSignal: signal,
       setTitle,
-      kind: chatKind,
+      kind: "shop",
       hrefs,
       refreshLater,
       workspaceId,
       stale,
       accounts: accountsApi,
     }),
-    [remember, signal, chatKind, hrefs, refreshLater, workspaceId, stale, accountsApi],
+    [remember, signal, hrefs, refreshLater, workspaceId, stale, accountsApi],
   );
 
   const newChat = () => {
@@ -442,7 +439,6 @@ export function ChatFrame({
           onNewChat={newChat}
           hrefs={hrefs}
           goNew={() => router.push(hrefs.newChat)}
-          kind={kind}
           workspace={workspace}
           studio={studio}
           video={video}
@@ -535,7 +531,6 @@ function Sidebar({
   onNewChat,
   goNew,
   hrefs,
-  kind,
   workspace,
   studio,
   video,
@@ -565,7 +560,6 @@ function Sidebar({
   onNewChat: () => void;
   goNew: () => void;
   hrefs: ChatHrefs;
-  kind: "MERCHANT" | "NEWS";
   workspace: string;
   studio: boolean;
   video: boolean;
@@ -588,7 +582,7 @@ function Sidebar({
   const [searching, setSearching] = useState(false);
   const [classicOpen, setClassicOpen] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const shopSections = useSections(kind, studio, video, true);
+  const shopSections = useSections(studio, video, true);
   // The entry that opens a new chat is the "New chat" button above, so it is not repeated in the list.
   const sections = (ownSections ?? shopSections).filter((x) => x.href !== APP_HREFS.newChat && x.href !== hrefs.newChat);
   // Rendered after mount: "now" decides the groups, and the server's clock is not the browser's.

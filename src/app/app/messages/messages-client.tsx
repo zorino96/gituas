@@ -7,7 +7,6 @@ import { ArrowRight, RefreshCw } from "lucide-react";
 
 import type { MConversation, Platform } from "@/lib/merchant/types";
 import { useLang, useT } from "@/lib/i18n/client";
-import { useBase } from "../use-base";
 import { sendMessageAction } from "../actions";
 import { sendMessageMediaAction } from "./media-action";
 import { MediaBar, type DmAttachment } from "./media-bar";
@@ -43,10 +42,8 @@ export function MessagesClient({
   accounts?: Partial<Record<Platform, string | undefined>>;
 }) {
   const router = useRouter();
-  const base = useBase();
   const t = useT();
-  const isNews = base === "/newsroom";
-  const who = isNews ? t.messages.viewer : t.messages.customer;
+  const who = t.messages.customer;
   const lang = useLang();
   const mediaCopy = dmMediaCopy(lang);
   const [picked, setPicked] = useState<ReplyKind[]>([]);
@@ -155,7 +152,7 @@ export function MessagesClient({
       {(!connected.FB || !connected.IG) && (
         <p className="gm-note" style={{ marginBottom: 12 }}>
           {!connected.FB && !connected.IG ? t.common.noneConnected : t.common.notConnected(!connected.FB ? t.messages.messenger : t.platform.IG)}{" "}
-          <Link href={`${base}/settings`} className="gm-link">{t.common.connectIt}</Link>
+          <Link href={`/app/settings`} className="gm-link">{t.common.connectIt}</Link>
         </p>
       )}
       {errors.map((e) => (
@@ -181,7 +178,7 @@ export function MessagesClient({
       {convs.length === 0 ? (
         <div className="gm-empty">
           <b className="kufi">{t.messages.emptyTitle}</b>
-          {isNews ? t.messages.emptyNews : t.messages.emptyShop}
+          {t.messages.emptyShop}
         </div>
       ) : (
         <div className="gm-stack">

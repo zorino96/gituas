@@ -10,8 +10,8 @@ import { plainName } from "@/lib/assistant/ask";
 import { db } from "@/lib/db";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { OPTIONAL_SHARE, spentOf } from "@/lib/ai/meter";
-import { newsroomAccess } from "@/lib/billing/trial";
-import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS, maxParallel, newsChatCaps, NEWS_QUICK_PER_DAY, NO_SHOP_CHAT_CAPS, NO_SHOP_QUICK_PER_DAY, TURN_COST_MICRO } from "./budget";
+
+import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS, maxParallel, NO_SHOP_CHAT_CAPS, NO_SHOP_QUICK_PER_DAY, TURN_COST_MICRO } from "./budget";
 import type { Actor } from "./confirm";
 import { titleFrom } from "./guard";
 import { quickTitle, runQuick, runTurn, type TurnDeps } from "./loop";
@@ -40,7 +40,7 @@ import { errorText } from "./text";
 import { titleFor } from "./title";
 import { coachEnabled } from "@/lib/coach/enabled";
 import { ALL_TOOLS } from "./tools";
-import { isQuickIdFor, type AnyQuickId, type ChatAttachment, type ChatErrorCode, type ChatEvent, type ChatKind, type ChatTool } from "./types";
+import { isQuickId, type QuickId, type ChatAttachment, type ChatErrorCode, type ChatEvent, type ChatKind, type ChatTool } from "./types";
 
 const Body = z.object({
   workspaceId: z.string().min(1).max(60),
@@ -64,32 +64,16 @@ export function cleanIncoming(raw: unknown[] | undefined, tenantId: string, exis
   return out;
 }
 
-/**
- * The turns and shortcuts this workspace may take, whether its AI is metered, and whether it may write at all. A shop's follow its plan's AI
- * allowance. A desk has no shop and so no allowance to meter against: its chat is bounded by plan-based turns (a trial gets a few, a
- * frozen desk none) and by the per-turn cost cap, exactly as the older desk assistant was bounded by fixed numbers.
- */
-async function chatPlanOf(actor: Actor): Promise<{ caps: { month: number; day: number }; quickPerDay: number; unmetered: boolean; frozen: boolean; aiUsd: number }> {
-  if (actor.kind === "news") {
-    const t = await db.tenant.findUnique({ where: { id: actor.tenantId }, select: { kind: true, plan: true, planPaidUntil: true, trialEndsAt: true } });
-    const access = t ? newsroomAccess(t, new Date()) : { active: false, reason: "frozen" as const, daysLeft: null };
-    return { caps: newsChatCaps({ plan: t?.plan ?? "MANUAL", reason: access.reason }), quickPerDay: NEWS_QUICK_PER_DAY, unmetered: true, frozen: !access.active, aiUsd: 0 };
-  }
+/** The turns and shortcuts this workspace may take, and whether its AI is metered. A shop's follow its plan's AI allowance. */
+async function chatPlanOf(actor: Actor): Promise<{ caps: { month: number; day: number }; quickPerDay: number; unmetered: boolean; aiUsd: number }> {
   const limits = await limitsOf(actor.tenantId);
   const noShop = limits.aiUsd <= 0;
-  return { caps: noShop ? NO_SHOP_CHAT_CAPS : chatCaps(limits.aiUsd), quickPerDay: noShop ? NO_SHOP_QUICK_PER_DAY : CHAT_QUICK_PER_DAY, unmetered: noShop, frozen: false, aiUsd: limits.aiUsd };
+  return { caps: noShop ? NO_SHOP_CHAT_CAPS : chatCaps(limits.aiUsd), quickPerDay: noShop ? NO_SHOP_QUICK_PER_DAY : CHAT_QUICK_PER_DAY, unmetered: noShop, aiUsd: limits.aiUsd };
 }
 
 /** What the person's own workspace says about itself (so a number or handle the model repeats from it is not taken for a stranger's). */
 async function ownerFactsOf(actor: Actor): Promise<string[]> {
   const tenantId = actor.tenantId;
-  if (actor.kind === "news") {
-    const [tenant, accounts] = await Promise.all([
-      db.tenant.findUnique({ where: { id: tenantId }, select: { name: true, whatsappNumber: true } }),
-      db.oAuthCredential.findMany({ where: { tenantId }, select: { providerAccountName: true }, take: 20 }),
-    ]);
-    return [tenant?.name, tenant?.whatsappNumber, ...accounts.map((a) => a.providerAccountName)].filter((x): x is string => !!x);
-  }
   const [tenant, stores] = await Promise.all([
     db.tenant.findUnique({ where: { id: tenantId }, select: { whatsappNumber: true } }),
     db.store.findMany({ where: { tenantId }, select: { igUsername: true, name: true }, take: 15 }),
@@ -121,7 +105,7 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
   if (!parsed.success) return fail("badrequest");
   const body = parsed.data;
   if (body.workspaceId !== actor.tenantId) return fail("workspace");
-  const quick: AnyQuickId | undefined = isQuickIdFor(actor.kind, body.quick) ? body.quick : undefined;
+  const quick: QuickId | undefined = isQuickId(body.quick) ? body.quick : undefined;
   if (body.quick !== undefined && !quick) return fail("badrequest");
   // The weekly note's shortcut works only while the growth coach is switched on.
   if (quick === "coach" && !coachEnabled()) return fail("badrequest");
@@ -138,7 +122,7 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
   // (so it cannot loop for free); a refusal before any work (busy, no such thread) costs nothing and always gives it back.
   let refunded = false;
   // A metered shop's turns are not counted against it (budget.ts chatCaps), so there is no count to guard: its place always goes back.
-  // The AI cost of a failed turn is metered either way. Desks and no-shop workspaces keep the per-day refund cap.
+  // The AI cost of a failed turn is metered either way. No-shop workspaces keep the per-day refund cap.
   let meteredShop = false;
   const giveBackSlot = async (free = false) => {
     if (!slot?.ok || refunded) return;
@@ -151,10 +135,8 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
     const noShop = plan.unmetered;
     const caps = plan.caps;
     meteredShop = actor.kind === "shop" && !plan.unmetered;
-    // A workspace with no shop (not a desk) has no allowance: its AI is booked against a small fixed monthly budget (no-shop-budget.ts).
-    const noShopBudget = noShop && actor.kind === "shop";
-    // A desk whose trial and plan have ended may only read: typed turns are refused (the shortcuts still work).
-    if (!quick && plan.frozen) return fail("frozen");
+    // A workspace with no shop has no allowance: its AI is booked against a small fixed monthly budget (no-shop-budget.ts).
+    const noShopBudget = noShop;
     if (!quick && noShopBudget && !(await noShopRoom(actor.tenantId))) return fail("limit_month");
     if (!quick) {
       slot = await claimSlot(actor.tenantId, CHAT_SLOTS, caps);

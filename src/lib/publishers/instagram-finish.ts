@@ -5,9 +5,7 @@
 // moment Instagram says FINISHED. Each row is claimed before media_publish is sent, and a
 // publish call that got no answer is never sent again (the post may be live), so nothing
 // goes out twice.
-import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { countUsage } from "@/lib/billing/limits";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { getIgCred, V } from "./instagram";
 
@@ -18,7 +16,7 @@ const BATCH = 8;
 /** Park a container that was still processing. Never throws. */
 export async function parkInstagramContainer(row: { tenantId: string; igUserId: string; containerId: string; draftId?: string | null }): Promise<boolean> {
   try {
-    await db.igPending.create({ data: { tenantId: row.tenantId, igUserId: row.igUserId, containerId: row.containerId, draftId: row.draftId ?? null } });
+    await db.igPending.create({ data: { tenantId: row.tenantId, igUserId: row.igUserId, containerId: row.containerId } });
     return true;
   } catch (e) {
     // Already parked by an earlier attempt: that one will finish it.
@@ -34,24 +32,6 @@ async function graph(path: string, token: string, init?: RequestInit): Promise<R
     return (await res.json().catch(() => null)) as Record<string, unknown> | null;
   } catch {
     return null;
-  }
-}
-
-/** A news draft's Instagram result turned into a success once the parked post went out. */
-async function recordOnDraft(tenantId: string, draftId: string, url: string | undefined): Promise<void> {
-  const draft = await db.newsDraft.findFirst({ where: { id: draftId, tenantId }, select: { id: true, itemId: true, results: true, publishedAt: true } });
-  if (!draft) return;
-  const results = Array.isArray(draft.results) ? (draft.results as Record<string, unknown>[]) : [];
-  const next = results.map((r) => (r?.target === "IG" && !r.ok ? { target: "IG", ok: true, ...(url ? { url } : {}) } : r));
-  if (!next.some((r) => r?.target === "IG")) next.push({ target: "IG", ok: true, ...(url ? { url } : {}) });
-  await db.newsDraft.update({
-    where: { id: draft.id },
-    data: { results: next as Prisma.InputJsonValue, ...(draft.publishedAt ? {} : { publishedAt: new Date() }) },
-  });
-  if (!draft.publishedAt) {
-    // Nothing else of this post went out before: this is when the story counts as published.
-    await db.newsItem.update({ where: { id: draft.itemId }, data: { status: "PUBLISHED" } });
-    await countUsage(tenantId, "publish");
   }
 }
 
@@ -111,7 +91,6 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
         await db.auditLog.create({
           data: { tenantId: row.tenantId, actor: "SYSTEM", action: "app.publish", reasoning: "Published to IG once Instagram finished processing the video.", metadata: { target: "IG", accountId: row.igUserId, ...(url ? { url } : {}), late: true } },
         });
-        if (row.draftId) await recordOnDraft(row.tenantId, row.draftId, url);
         out.published++;
       });
     }

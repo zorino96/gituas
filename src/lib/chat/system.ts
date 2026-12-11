@@ -2,7 +2,6 @@
 // owner and the model (no topic limit, no style, no behaviour script, no knowledge sheet, no coaching). The model gets today's date, the
 // workspace as data (its plan and connected accounts), the files attached, and how a change reaches the person (a card to press). Everything
 // else lives in the tools: their descriptions say how to use them, and get_gituas_help carries what Gituas knows about itself.
-// The newsroom desk's prompt is system-news.ts and is not part of this.
 
 import type { KnowledgeFeatures } from "@/lib/assistant/knowledge";
 import type { Lang } from "@/lib/i18n/lang";
@@ -20,10 +19,10 @@ export interface SystemInput {
   /** The section names as the person sees them (the help tool returns them; the shop prompt does not carry them). */
   uiNames: Record<string, string>;
   state: unknown;
-  /** What is switched on in this deployment (the help tool reads it itself; the desk prompt uses it). */
+  /** What is switched on in this deployment (the help tool reads it itself). */
   features: KnowledgeFeatures;
   attachments: ChatAttachment[];
-  /** The workspace has answered the setup interview (the desk prompt ignores it; the shop prompt no longer coaches). */
+  /** The workspace has answered the setup interview (the shop prompt no longer coaches). */
   advisor?: boolean;
   /** The names of the card's two buttons as the person sees them. */
   buttons: { confirm: string; cancel: string };
@@ -31,7 +30,7 @@ export interface SystemInput {
   nowBaghdad: string;
   /** The person's role may change settings. false = it can only look. Left out = the model tells from its tools. */
   mayConfigure?: boolean;
-  /** This workspace may create (paused) TikTok campaigns from the chat. The tool itself says so; kept for the desk prompt's callers. */
+  /** This workspace may create (paused) TikTok campaigns from the chat. The tool itself says so. */
   tiktokAdsCreate?: boolean;
 }
 

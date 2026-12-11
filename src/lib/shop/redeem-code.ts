@@ -51,5 +51,4 @@ export function codeProblem(row: CodeRow | null, now: Date): "unknown" | "revoke
   return null;
 }
 
-/** A news desk has no UNLIMITED plan: it gets the top plan, paid up to this date. */
-export const DESK_COMP_UNTIL = new Date("2099-12-31T00:00:00.000Z");
+

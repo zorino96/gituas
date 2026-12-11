@@ -112,7 +112,7 @@ import { chooseTier, recordSpend } from "@/lib/ai/meter";
 import { claimTrial, releaseTrialReply, reserveTrialReply, trialOf, trialPhase } from "@/lib/billing/free-trial";
 import { STARTER_CREDIT_USD } from "@/lib/billing/prices";
 import { TRIAL, TRIAL_AI_CEILING_MICRO } from "@/lib/billing/trial-limits";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { smartGate } from "@/lib/shop/smart-gate";
 
 const DAY = 86_400_000;
@@ -188,12 +188,9 @@ describe("starting the trial", () => {
     expect(await smartGate({ id: "s", tenantId: "new1", plan: "FREE" })).toMatchObject({ kind: "blocked" });
   });
 
-  it("a newsroom and a test account never get a trial", async () => {
-    tenant("news", { kind: "NEWS" });
+  it("a test account never gets a trial", async () => {
     tenant("test", { unlimited: true });
-    expect(await claimTrial("news", fb("P"))).toBe("off");
     expect(await claimTrial("test", fb("Q"))).toBe("off");
-    expect(await trialOf("news")).toEqual({ kind: "off" });
     expect(await trialOf("test")).toEqual({ kind: "off" });
   });
 });

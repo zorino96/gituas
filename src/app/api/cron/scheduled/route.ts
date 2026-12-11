@@ -10,7 +10,6 @@ import { pollStudio } from "@/lib/studio/jobs";
 import { SCHEDULE_NO_TIKTOK } from "@/lib/merchant/schedule";
 import { storyProblem } from "@/lib/merchant/story";
 import { ckb } from "@/lib/i18n/ckb";
-import { isStaggered } from "@/lib/news/stagger";
 import { settleChatJobs } from "@/lib/chat/jobs";
 import { runCommentBatches } from "@/lib/comments/batch";
 
@@ -38,15 +37,14 @@ async function run(tenantId: string, raw: unknown, surfaceColumn?: string | null
   const input: PublishInput = surface === "STORY" ? { ...stored, surface } : stored;
   // A Story that cannot go out as one (TikTok / YouTube target, no media) fails here: it must never become a normal post.
   if (surface === "STORY" && Array.isArray(input?.targets)) {
-    const problem = storyProblem(input.targets, input.media, input.newsDraftId, ckb.actions.publish);
+    const problem = storyProblem(input.targets, input.media, ckb.actions.publish);
     if (problem) return { status: "FAILED", lastError: problem };
   }
   if (Array.isArray(input?.targets) && input.targets.includes("TT")) return { status: "FAILED", lastError: SCHEDULE_NO_TIKTOK };
-  const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { id: true, kind: true } });
+  const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { id: true } });
   if (!tenant) return { status: "FAILED", lastError: "tenant not found" };
   // The post was authorised when it was scheduled, so it runs as the owner.
-  // A row the autopilot created for the later Pages of a story says so itself; nothing a request sends can.
-  const r = await publishForWorkspace({ id: tenant.id, kind: tenant.kind, role: "OWNER" }, input, undefined, { continuation: isStaggered(raw) });
+  const r = await publishForWorkspace({ id: tenant.id, role: "OWNER" }, input);
   if (!Array.isArray(r)) return { status: "FAILED", lastError: r.error };
   // An Instagram video still processing is parked and published by finishPendingInstagram: not a failure, kept as a note.
   const failed = r.filter((o) => !o.ok && !o.pending).map((o) => `${o.target}: ${o.error ?? "failed"}`);

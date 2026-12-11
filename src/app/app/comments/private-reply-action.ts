@@ -6,7 +6,7 @@ import { privateReplyCopy, type PrivateReplyCopy } from "@/lib/i18n/private-repl
 import { sendPrivateReply } from "@/lib/publishers/private-reply-send";
 import { PRIVATE_REPLY_MAX_CHARS } from "@/lib/publishers/private-reply";
 import type { Platform } from "@/lib/merchant/types";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "../data";
 
 // The owner's on-demand private message to a commenter (one per person, within 7 days of the comment).
@@ -22,7 +22,7 @@ export async function privateReplyAction(platform: Platform, commentId: string, 
   const copy = privateReplyCopy(lang);
   const ws = await currentWorkspace();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
 
   const max = PRIVATE_REPLY_MAX_CHARS[platform === "IG" ? "IG" : "FB"];
   if (text.trim() && [...text.trim()].length > max) return { ok: false, error: copy.tooLong(max) };

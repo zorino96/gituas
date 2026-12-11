@@ -30,14 +30,11 @@ interface WaSend {
 /** Meta's limit for reply buttons on one WhatsApp message. */
 const WA_MAX_BUTTONS = 3;
 
-const NO_WA_FOR_NEWS = "WhatsApp belongs to a shop. The news desk has no WhatsApp: use platform FB or IG.";
-
 /**
  * The chat a WhatsApp message would go to, looked up inside this workspace's own WhatsApp store by the reference list_conversations
  * gave. It refuses what cannot work; what it returns is safe to send to. The buyer's number comes from here and never from the model.
  */
 export async function findWhatsAppChat(ctx: ToolCtx, ref: string): Promise<WaChat> {
-  if (ctx.kind !== "shop") return refuse(NO_WA_FOR_NEWS);
   const one = await readWaChat(ctx.tenantId, ref);
   if (!one.connected) return refuse("WhatsApp is not connected for this shop. The person has to connect it on the WhatsApp screen; you cannot do that for them.");
   if (!one.found) return refuse(`WhatsApp conversation "${ref.slice(0, 80)}" was not found among this shop's chats of the last 30 days. Use an id from list_conversations with platform WA.`);
@@ -171,7 +168,6 @@ interface WaTemplateArgs {
 
 /** The chat a template would go to. Same lookup and STOP refusal as findWhatsAppChat, without the 24-hour window. */
 export async function findWhatsAppChatForTemplate(ctx: ToolCtx, ref: string): Promise<WaChat> {
-  if (ctx.kind !== "shop") return refuse(NO_WA_FOR_NEWS);
   const one = await readWaChat(ctx.tenantId, ref);
   if (!one.connected) return refuse("WhatsApp is not connected for this shop. The person has to connect it on the WhatsApp screen; you cannot do that for them.");
   if (!one.found) return refuse(`WhatsApp conversation "${ref.slice(0, 80)}" was not found among this shop's chats of the last 30 days. Use an id from list_conversations with platform WA.`);
@@ -183,7 +179,6 @@ export async function findWhatsAppChatForTemplate(ctx: ToolCtx, ref: string): Pr
 
 /** The shop's templates, one line each: name, language, status and how many values it needs. A line says when the chat cannot send it yet. */
 export async function whatsappTemplatesText(ctx: ToolCtx): Promise<string> {
-  if (ctx.kind !== "shop") return refuse(NO_WA_FOR_NEWS);
   const copy = waTemplateCopy(ctx.lang);
   const r = await listWaTemplatesFor(ctx.tenantId);
   if (!r.ok) return refuse(r.reason === "not_connected" ? dict(ctx.lang).wa.errors.notConnected : copy.errors.listFailed);

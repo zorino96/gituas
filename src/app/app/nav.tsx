@@ -14,7 +14,6 @@ import {
   LifeBuoy,
   MessageCircle,
   MessagesSquare,
-  Newspaper,
   Package,
   Phone,
   Settings,
@@ -31,7 +30,7 @@ import { useT } from "@/lib/i18n/client";
 import { useOwnerType } from "./owner-type-context";
 import { classicHref } from "./face";
 
-type Kind = "MERCHANT" | "NEWS";
+
 type Group = "main" | "inbox" | "create" | "automate" | "grow";
 
 export interface Section {
@@ -44,48 +43,34 @@ export interface Section {
   active: boolean;
 }
 
-// Kept local (not imported from "./data") so this client component never
-// pulls in data.ts's server-only imports (@/lib/db, @/auth).
-function baseFor(kind: Kind): "/app" | "/newsroom" {
-  return kind === "NEWS" ? "/newsroom" : "/app";
-}
+const base = "/app";
 
 /**
  * The sections, in order, each marked active when the current path is inside it. `chat`: the chat is on, so the entry that opens
  * /app/assistant is "New chat" (the chat's own frame, with its history, takes over from there).
  */
-export function useSections(kind: Kind, studio: boolean, video: boolean, chat = false): Section[] {
+export function useSections(studio: boolean, video: boolean, chat = false): Section[] {
   const path = usePathname();
   const t = useT();
   // A creator does not sell: no Orders, no Products, no product autopilot in the menu (the pages are still there by address).
   const creator = useOwnerType() === "creator";
-  const base = baseFor(kind);
   const s = (href: string, label: string, Icon: LucideIcon, group: Group, primary = false) => ({ href, label, Icon, group, primary });
-  const tabs =
-    kind === "MERCHANT"
-      ? [
-          s(base, t.nav.today, Home, "main", true),
-          chat ? s(`${base}/assistant`, t.chat.newChat, SquarePen, "main") : s(`${base}/assistant`, t.nav.assistant, LifeBuoy, "main"),
-          ...(chat ? [s(`${base}/assistant/history`, t.chat.historyNav, History, "main")] : []),
-          s(`${base}/comments`, t.nav.comments, MessagesSquare, "inbox", true),
-          s(`${base}/messages`, t.nav.messages, MessageCircle, "inbox", true),
-          ...(creator ? [] : [s(`${base}/orders`, t.nav.orders, Package, "inbox", true)]),
-          s(`${base}/whatsapp`, t.wa.nav, Phone, "inbox"),
-          s(`${base}/publish`, t.nav.publish, SquarePlus, "create"),
-          ...(video ? [s(`${base}/video`, t.nav.video, Clapperboard, "create")] : []),
-          ...(studio ? [s(`${base}/studio`, t.studio.nav, Sparkles, "create")] : []),
-          s(`${base}/automation`, t.nav.automation, Bot, "automate"),
-          ...(creator ? [] : [s(`${base}/products`, t.nav.products, ShoppingBag, "automate"), s(`${base}/autopilot`, t.nav.autopilot, CalendarClock, "automate")]),
-          s(`${base}/boost`, t.nav.boost, Target, "grow"),
-          s(`${base}/insights`, t.nav.insights, BarChart3, "grow"),
-        ]
-      : [
-          s(`${base}/news`, t.nav.news, Newspaper, "main", true),
-          s(`${base}/comments`, t.nav.comments, MessagesSquare, "main", true),
-          s(`${base}/messages`, t.nav.messages, MessageCircle, "main", true),
-          s(`${base}/publish`, t.nav.publish, SquarePlus, "main", true),
-          s(`${base}/insights`, t.nav.insights, BarChart3, "main", true),
-        ];
+  const tabs = [
+    s(base, t.nav.today, Home, "main", true),
+    chat ? s(`${base}/assistant`, t.chat.newChat, SquarePen, "main") : s(`${base}/assistant`, t.nav.assistant, LifeBuoy, "main"),
+    ...(chat ? [s(`${base}/assistant/history`, t.chat.historyNav, History, "main")] : []),
+    s(`${base}/comments`, t.nav.comments, MessagesSquare, "inbox", true),
+    s(`${base}/messages`, t.nav.messages, MessageCircle, "inbox", true),
+    ...(creator ? [] : [s(`${base}/orders`, t.nav.orders, Package, "inbox", true)]),
+    s(`${base}/whatsapp`, t.wa.nav, Phone, "inbox"),
+    s(`${base}/publish`, t.nav.publish, SquarePlus, "create"),
+    ...(video ? [s(`${base}/video`, t.nav.video, Clapperboard, "create")] : []),
+    ...(studio ? [s(`${base}/studio`, t.studio.nav, Sparkles, "create")] : []),
+    s(`${base}/automation`, t.nav.automation, Bot, "automate"),
+    ...(creator ? [] : [s(`${base}/products`, t.nav.products, ShoppingBag, "automate"), s(`${base}/autopilot`, t.nav.autopilot, CalendarClock, "automate")]),
+    s(`${base}/boost`, t.nav.boost, Target, "grow"),
+    s(`${base}/insights`, t.nav.insights, BarChart3, "grow"),
+  ];
   return tabs.map((tab) => ({ ...tab, active: tab.href === base ? path === base : path.startsWith(tab.href) }));
 }
 
@@ -94,14 +79,14 @@ export function useSections(kind: Kind, studio: boolean, video: boolean, chat = 
  * used every day, then "More" with everything else. Eleven tabs on a phone were unreadable.
  * `studio`: show the Studio only once it can make pictures (src/lib/studio/ready.ts).
  */
-export function Tabs({ kind, studio = false, video = false, chat = false, chatOnly = false }: { kind: Kind; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean }) {
+export function Tabs({ studio = false, video = false, chat = false, chatOnly = false }: { studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean }) {
   const t = useT();
   const path = usePathname();
-  const sections = useSections(kind, studio, video, chat);
+  const sections = useSections(studio, video, chat);
   const [open, setOpen] = useState(false);
   const primary = sections.filter((s) => s.primary);
   const rest = sections.filter((s) => !s.primary);
-  const settingsHref = `${baseFor(kind)}/settings`;
+  const settingsHref = `${base}/settings`;
   const onSettings = path.startsWith(settingsHref);
   const restActive = rest.some((s) => s.active) || onSettings;
 
@@ -151,11 +136,11 @@ export function Tabs({ kind, studio = false, video = false, chat = false, chatOn
 }
 
 /** Desktop sidebar (hidden under 960px by CSS): brand and shop name, the sections in groups, settings at the bottom. */
-export function SideNav({ kind, workspace, studio = false, video = false, chat = false, chatOnly = false }: { kind: Kind; workspace: string; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean }) {
+export function SideNav({ workspace, studio = false, video = false, chat = false, chatOnly = false }: { workspace: string; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean }) {
   const t = useT();
   const path = usePathname();
-  const sections = useSections(kind, studio, video, chat);
-  const settingsHref = `${baseFor(kind)}/settings`;
+  const sections = useSections(studio, video, chat);
+  const settingsHref = `${base}/settings`;
   const onSettings = path.startsWith(settingsHref);
   const groups: { group: Group; label: string | null }[] = [
     { group: "main", label: null },
@@ -180,7 +165,7 @@ export function SideNav({ kind, workspace, studio = false, video = false, chat =
           if (!items.length) return null;
           return (
             <div key={group} className="gm-navgroup">
-              {label && kind === "MERCHANT" && <p className="gm-navlabel">{label}</p>}
+              {label && <p className="gm-navlabel">{label}</p>}
               {items.map(({ href, label: text, Icon, active }) => (
                 <Link key={href} href={classicHref(href, chatOnly)} className="gm-navlink" aria-current={active ? "page" : undefined}>
                   <Icon aria-hidden="true" strokeWidth={active ? 2.2 : 1.8} />

@@ -5,7 +5,6 @@ vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn(), writesSorani: (c: {
 vi.mock("@/lib/ai/kurdgg", () => ({ kurdggConfigured: () => false, kurdggJson: vi.fn() }));
 vi.mock("@/lib/storage", () => ({ put: vi.fn() }));
 vi.mock("@/lib/voice/tts", () => ({ speak: vi.fn() }));
-vi.mock("@/lib/news/video", () => ({ isNotSoraniRefusal: (e: unknown) => e instanceof Error && /70%/.test(e.message) }));
 vi.mock("@/lib/shop/pipeline", () => ({ startOfShopDay: (d: Date) => new Date(Math.floor((d.getTime() + 3 * 3_600_000) / 86_400_000) * 86_400_000 - 3 * 3_600_000) }));
 vi.mock("@/lib/advideo/publish", () => ({ publishAdVideo: vi.fn() }));
 vi.mock("@/lib/advideo/prepare", async (orig) => ({ ...(await orig<typeof import("@/lib/advideo/prepare")>()), prepareQueued: vi.fn() }));

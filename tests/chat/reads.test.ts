@@ -141,16 +141,13 @@ describe("the catalogue", () => {
     );
     for (const t of READ_TOOLS) {
       expect(t.risk).toBe("read");
-      // The reads that need nothing of a shop (comments, messages, scheduled posts) serve the news desk as well.
-      expect(t.kinds).toEqual(["list_comments", "list_conversations", "get_conversation", "list_scheduled_posts"].includes(t.name) ? ["shop", "news"] : ["shop"]);
+      expect(t.kinds).toEqual(["shop"]);
       // The TikTok boost plan spends the day's analyses, like the Boost page: it needs the right to engage.
       expect(t.permission).toBe(["get_settings", "get_plan_usage"].includes(t.name) ? "configure" : t.name === "get_tiktok_boost_brief" ? "engage" : "read");
       // Only what carries customers' (or visitors') words is untrusted: get_insights shows post captions, and a Page's feed holds
       // posts that visitors write on it.
-      // (list_scheduled_posts is untrusted only on a news desk, whose captions are written from feeds: a function of the context.)
       const untrustedForShop = typeof t.untrusted === "function" ? t.untrusted({ kind: "shop" } as never) : !!t.untrusted;
       expect(untrustedForShop).toBe(["list_orders", "get_order", "list_comments", "list_conversations", "get_conversation", "get_insights"].includes(t.name));
-      if (t.name === "list_scheduled_posts") expect(typeof t.untrusted === "function" && t.untrusted({ kind: "news" } as never)).toBe(true);
     }
   });
 
@@ -733,15 +730,6 @@ describe("live reads from Meta", () => {
       expect(noteText(r.view?.[0])).toBe(words("en").chosenAccount("Facebook", "Old Page", "2"));
       expect(noteText(r.view?.[0])).toContain("Old Page");
       expect(noteText(r.view?.[0])).toContain("you chose in the chat");
-    });
-
-    it("a news desk has no choice in its chat: its note still names the screen that switches", async () => {
-      connected();
-      threePages();
-      data.loadPosts.mockResolvedValue({ posts: [], errors: [] });
-      const t = dict("en");
-      const r = await call("list_comments", {}, ctx({ kind: "news" }));
-      expect(noteText(r.view?.[0])).toBe(words("en").severalAccounts("Facebook", "Newest Page", "2", t.nr.shell.nav.items.comments));
     });
 
     it("no wording of the chat sends the person to Settings or to a screen to connect or switch accounts", () => {

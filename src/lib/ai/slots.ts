@@ -3,7 +3,7 @@
 // left" and all go through; a place that was over a limit is given back at once. Kept in `Usage`.
 
 import { db } from "@/lib/db";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 
 export interface SlotMetric {
   /** Counted per calendar month (YYYY-MM). */

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { auth } from "@/auth";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { redeemCode } from "@/lib/shop/redeem";
 import { currentWorkspace } from "../data";
 
@@ -13,11 +13,10 @@ export async function redeemCodeAction(raw: string): Promise<{ ok: true; text: s
   const [session, ws, t] = await Promise.all([auth(), currentWorkspace(), getLang().then(dict)]);
   const m = t.settings.redeem;
   const userId = session?.user?.id;
-  if (!userId || !ws) return { ok: false, error: t.nr.shell.newDesk.signInAgain };
+  if (!userId || !ws) return { ok: false, error: t.common.signInAgain };
   if (!can(ws.role, "team")) return { ok: false, error: m.ownerOnly };
-  const r = await redeemCode({ tenantId: ws.id, userId, kind: ws.kind, raw: typeof raw === "string" ? raw.slice(0, 200) : "" });
+  const r = await redeemCode({ tenantId: ws.id, userId, raw: typeof raw === "string" ? raw.slice(0, 200) : "" });
   if (!r.ok) return { ok: false, error: r.error === "rate" ? m.rate : r.error === "failed" ? m.failed : m.invalid };
   revalidatePath("/app", "layout");
-  revalidatePath("/newsroom", "layout");
   return { ok: true, text: r.already ? m.already : m.done };
 }

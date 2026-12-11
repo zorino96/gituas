@@ -77,10 +77,8 @@ describe("registration", () => {
     for (const t of MORE_FB_TOOLS) expect(groupOf(t.name), t.name).toBe("facebook_page");
     expect(TOOL_GROUPS.facebook_page.tools.slice().sort()).toEqual(MORE_FB_TOOLS.map((t) => t.name).sort());
     const shop = new Set(toolsFor(ALL_TOOLS as ChatTool[], "shop", "OWNER").map((t) => t.name));
-    const news = new Set(toolsFor(ALL_TOOLS as ChatTool[], "news", "OWNER").map((t) => t.name));
     for (const t of MORE_FB_TOOLS) {
       expect(shop.has(t.name)).toBe(true);
-      expect(news.has(t.name)).toBe(false);
     }
   });
 

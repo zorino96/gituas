@@ -7,7 +7,7 @@
 //     authorizes us) and re-read the channel's title and picture;
 //   - access revoked at Google: the connection is deleted;
 //   - links and ids of videos we uploaded, and the channel's id and name next
-//     to them (audit log, news draft and scheduled-post results), are kept
+//     to them (audit log and scheduled-post results), are kept
 //     30 days at most, and removed at once when that channel is disconnected.
 //  Statistics are never stored: the dashboard reads them live.
 
@@ -50,7 +50,7 @@ async function refresh(refreshTokenEncrypted: string | null): Promise<Check> {
   }
 }
 
-/** A YouTube result entry, as stored in audit metadata, news draft results and scheduled-post results. */
+/** A YouTube result entry, as stored in audit metadata and scheduled-post results. */
 type YtEntry = { target: "YT"; accountId?: string } & Record<string, unknown>;
 const isYt = (r: unknown): r is YtEntry => !!r && typeof r === "object" && (r as { target?: unknown }).target === "YT";
 
@@ -110,7 +110,7 @@ export async function scrubYouTubeLinks(now: Date = new Date()): Promise<number>
     },
   );
 
-  // News drafts and scheduled posts keep a result list with one entry per target and account.
+  // Scheduled posts keep a result list with one entry per target and account.
   const scrubList = (tenantId: string, list: unknown, at: Date): unknown[] | null => {
     const results = Array.isArray(list) ? (list as unknown[]) : [];
     let changed = false;
@@ -121,23 +121,6 @@ export async function scrubYouTubeLinks(now: Date = new Date()): Promise<number>
     });
     return changed ? kept : null;
   };
-
-  await inBatches(
-    (cursor) =>
-      db.newsDraft.findMany({
-        where: { results: { array_contains: [{ target: "YT" }] } },
-        select: { id: true, tenantId: true, publishedAt: true, updatedAt: true, results: true },
-        orderBy: { id: "desc" },
-        take: SCRUB_BATCH,
-        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      }),
-    async (d) => {
-      const kept = scrubList(d.tenantId, d.results, d.publishedAt ?? d.updatedAt);
-      if (!kept) return;
-      await db.newsDraft.update({ where: { id: d.id }, data: { results: kept as Prisma.InputJsonValue } });
-      removed++;
-    },
-  );
 
   await inBatches(
     (cursor) =>

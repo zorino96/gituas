@@ -15,8 +15,7 @@ export default function PrivacyPage() {
 
       <Lead>
         This policy covers Gituas (gituas.com), a tool for shops and creators to publish to their own
-        social accounts and answer their buyers, and Hawalnoos (hawalnoos.com), our newsroom service
-        for news outlets. Both are run by the same team (&ldquo;Gituas,&rdquo; &ldquo;we,&rdquo;
+        social accounts and answer their buyers, run by us (&ldquo;Gituas,&rdquo; &ldquo;we,&rdquo;
         &ldquo;us&rdquo;). It explains what data we collect, why, who processes it, and how you can
         delete it.
       </Lead>
@@ -25,8 +24,7 @@ export default function PrivacyPage() {
       <P>
         Gituas lets a business connect its Facebook Pages, Instagram, TikTok and YouTube accounts and
         its WhatsApp Business number, publish posts and videos to them, and answer comments and
-        messages from buyers, by hand or automatically. Hawalnoos lets a news outlet turn news stories
-        into drafts, image cards and short videos and publish them to its own pages. We are the data
+        messages from buyers, by hand or automatically. We are the data
         controller for the information described below. For any privacy question, contact us at{" "}
         <ExtLink href="mailto:hello@gituas.com">hello@gituas.com</ExtLink>.
       </P>
@@ -61,7 +59,7 @@ export default function PrivacyPage() {
           replies you or your automations authorize.
         </LI>
         <LI>
-          <Strong>Content you create.</Strong> Drafts, captions, images, videos, news cards, schedules,
+          <Strong>Content you create.</Strong> Drafts, captions, images, videos, schedules,
           Studio pictures and your brand kit (logo, colours, tagline), and the photo and video libraries
           you upload.
         </LI>
@@ -235,7 +233,7 @@ export default function PrivacyPage() {
       </P>
 
       <H2>5. Who processes your information</H2>
-      <P>We share data only with the service providers that run Gituas and Hawalnoos for us:</P>
+      <P>We share data only with the service providers that run Gituas for us:</P>
       <UL>
         <LI>
           <Strong>AI text processing.</Strong> The Claude model Haiku, made by Anthropic: asked through
@@ -245,8 +243,7 @@ export default function PrivacyPage() {
           they can tell what the buyer is asking and help word the reply; the content you are
           drafting; the pictures of your own products when an ad or a post is being planned; the
           questions you ask the in-app assistant, with a summary of your own settings (plan, which
-          Pages are connected, what is switched on, counts) so it can answer about your shop; and,
-          for news, the public headline and summary of a story. Sender phone numbers and account
+          Pages are connected, what is switched on, counts) so it can answer about your shop. Sender phone numbers and account
           tokens are never sent to them; we send only what each task needs. When both
           cannot give a usable answer to a request (an outage, a slow reply or an unusable one), the
           same text is sent instead to DeepSeek, an AI provider based in China, as a stand-by. AI video
@@ -254,7 +251,7 @@ export default function PrivacyPage() {
           text can go to free models of other providers (DeepSeek, GLM, Qwen, LongCat) that the same
           gateway offers, which may be hosted outside the European Union and the United States.
           Pictures are never sent to DeepSeek or to those models. Public Kurdish texts that Gituas
-          writes (news drafts, video scripts and shop captions) are also checked for spelling by a
+          writes (video scripts and shop captions) are also checked for spelling by a
           correction service run by us on Cloudflare, which passes the text to Pawan.Krd; buyers&rsquo;
           messages never go through it.
         </LI>
@@ -308,14 +305,10 @@ export default function PrivacyPage() {
           </LI>
         )}
         <LI>
-          <Strong>Voice-over.</Strong> Text-to-speech reads the script of a news video, or of
-          a shop&rsquo;s AI ad video, aloud: Sorani Kurdish is read by Pawan.Krd, while Arabic and English are
+          <Strong>Voice-over.</Strong> Text-to-speech reads the script of a
+          shop&rsquo;s AI ad video aloud: Sorani Kurdish is read by Pawan.Krd, while Arabic and English are
           read by Google&rsquo;s Gemini 2.5 Flash text-to-speech, which we call directly through the Google AI API
           (not through OpenRouter).
-          An Enterprise desk may upload a short recording of a voice, with the words spoken in it and
-          the speaker&rsquo;s consent; that recording is kept in our storage (Vercel Blob) at a private
-          address and is sent to Pawan.Krd with each script so the video is read in that voice. The
-          desk can remove it at any time from its settings.
         </LI>
         <LI>
           <Strong>Hosting and storage.</Strong> Vercel (the application and uploaded files, through
@@ -323,8 +316,8 @@ export default function PrivacyPage() {
           keeps older records until they are moved to Supabase.
         </LI>
         <LI>
-          <Strong>Video rendering.</Strong> GitHub Actions builds news videos from the story text, card
-          images and the outlet&rsquo;s own clips.
+          <Strong>Video rendering.</Strong> GitHub Actions builds a shop&rsquo;s AI video ads from the
+          script, voice and the pictures and clips the shop provided.
         </LI>
         <LI>
           <Strong>Scheduling and domains.</Strong> Cloudflare runs our domain names and a timer that
@@ -394,7 +387,7 @@ export default function PrivacyPage() {
 
       <H2>10. Children</H2>
       <P>
-        Gituas and Hawalnoos are not directed to anyone under 16, and we do not knowingly collect data
+        Gituas is not directed to anyone under 16, and we do not knowingly collect data
         from children. If you believe a child has provided us data, contact us and we will delete it.
       </P>
 

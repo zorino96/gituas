@@ -66,10 +66,8 @@ describe("disconnectChatAccountAction", () => {
     expect(store.writeChatAccounts).not.toHaveBeenCalled();
   });
 
-  it("refuses a viewer, a desk, a foreign workspace and bad input, and reports a failed disconnect", async () => {
+  it("refuses a viewer, a foreign workspace and bad input, and reports a failed disconnect", async () => {
     session.actorFromSession.mockResolvedValue(who("VIEWER"));
-    expect((await disconnectChatAccountAction({ platform: "FB", id: "fb1" })).ok).toBe(false);
-    session.actorFromSession.mockResolvedValue({ ...who(), actor: { ...who().actor, kind: "news" } });
     expect((await disconnectChatAccountAction({ platform: "FB", id: "fb1" })).ok).toBe(false);
     session.actorFromSession.mockResolvedValue(who());
     expect((await disconnectChatAccountAction({ platform: "FB", id: "fb1", workspaceId: "other" })).ok).toBe(false);

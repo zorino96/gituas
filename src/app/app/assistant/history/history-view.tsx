@@ -10,7 +10,7 @@ import type { ThreadSummary } from "@/lib/chat/types";
 import { kuDateTime } from "../../format";
 import { groupThreads } from "../chat-model";
 
-export function ChatHistoryView({ threads, base, d, now }: { threads: ThreadSummary[]; base: "/app" | "/newsroom"; d: Dict; now: number }) {
+export function ChatHistoryView({ threads, base, d, now }: { threads: ThreadSummary[]; base: "/app"; d: Dict; now: number }) {
   const c = d.chat;
   const groups = groupThreads(threads, now);
   return (

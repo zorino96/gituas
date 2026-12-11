@@ -89,15 +89,13 @@ describe("the launch offer", () => {
     expect(await promoPlacesLeft()).toBe(2);
   });
 
-  it("is not for existing users, older workspaces, news desks, paying shops, someone else's shop or before it starts", async () => {
+  it("is not for existing users, older workspaces, paying shops, someone else's shop or before it starts", async () => {
     shop("old", { created: after(-60) });
     shop("olduser", { owner: after(-60 * 24 * 30) });
-    shop("desk", { kind: "NEWS" });
     shop("paid", { plan: "MERCHANT", paidUntil: after(60 * 24 * 20) });
     shop("x");
     expect(await claimLaunchPromo("old", "s-old", now)).toBe(false);
     expect(await claimLaunchPromo("olduser", "s-olduser", now)).toBe(false);
-    expect(await claimLaunchPromo("desk", "s-desk", now)).toBe(false);
     expect(await claimLaunchPromo("paid", "s-paid", now)).toBe(false);
     expect(await claimLaunchPromo("x", "s-old", now)).toBe(false);
     expect(await claimLaunchPromo("x", "s-x", after(-5))).toBe(false);

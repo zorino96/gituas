@@ -9,11 +9,11 @@ import { loadAssistantState } from "@/lib/assistant/state";
 import { maxPlanOpen } from "@/lib/billing/prices";
 import type { Actor } from "./confirm";
 import type { Snapshot } from "./loop";
-import { snapshotForNews } from "./snapshot-news";
+
 import { uiNamesFor } from "./ui-names";
 
 export async function snapshotFor(actor: Actor): Promise<Snapshot> {
-  if (actor.kind === "news") return snapshotForNews(actor);
+
   const conns = await loadConnections(actor.tenantId);
   const state = await loadAssistantState(actor.tenantId, {
     facebook: { connected: !!conns.META_FACEBOOK.connected, name: conns.META_FACEBOOK.name },

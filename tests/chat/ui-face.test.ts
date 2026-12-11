@@ -24,7 +24,7 @@ describe("whether /app opens on the chat or on Today", () => {
     expect(opensOnChat({ ...base, chatOn: false, cookie: "chat", ui: "classic" })).toBe(false);
   });
 
-  it("never applies to a news desk or to a role that may not use the chat", () => {
+  it("never applies to a non-merchant workspace or to a role that may not use the chat", () => {
     expect(opensOnChat({ ...base, merchant: false, cookie: "chat" })).toBe(false);
     expect(opensOnChat({ ...base, canConfigure: false, cookie: "chat" })).toBe(false);
   });

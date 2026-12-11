@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { correctionProblem, looksKurdish, numberWordSignature, polishAdRaw, polishReelSegments, proofreadLines, proofreadSorani, resetProofreadLimits } from "@/lib/ai/proofread";
+import { correctionProblem, looksKurdish, numberWordSignature, polishAdRaw, proofreadLines, proofreadSorani, resetProofreadLimits } from "@/lib/ai/proofread";
 
 const SORANI = "فڕۆکەخانەی هەولێر لە مانگی داهاتوو هێڵێکی نوێ زیاد دەکات.";
 
@@ -173,12 +173,4 @@ describe("the ad video's raw JSON and the news reel's segments", () => {
     expect(await polishAdRaw(raw)).toBe(raw);
   });
 
-  it("corrects the news reel's spoken sentences and keeps the other fields", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer("چارۆکەکانی کراونەتەوە و ڕێک بەرەو پێش دەڕوات")));
-    const segs = [{ kind: "headline", show: "سەردێڕ", say: "بادبانەکانی کراونەتەوە و ڕێک بەرەو پێش دەڕوات" }];
-    const out = await polishReelSegments(segs);
-    expect(out[0].say).toContain("چارۆکەکانی");
-    expect(out[0].show).toBe("سەردێڕ");
-    expect(out[0].kind).toBe("headline");
-  });
 });

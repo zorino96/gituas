@@ -13,14 +13,12 @@ const RESEND_WAIT_S = 60;
 export function ForgotForm({
   next,
   enabled,
-  product = "shop",
 }: {
   next: string;
   enabled: boolean;
-  product?: "shop" | "newsroom";
 }) {
   const t = useT();
-  const brand = product === "newsroom" ? t.nr.shell.name : t.brand;
+  const brand = t.brand;
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");

@@ -7,7 +7,7 @@ import { loadAccountLists } from "@/app/app/data";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { withAccounts } from "@/lib/oauth/account-scope";
-import { assertWithin, LimitReached, limitMessage, newsroomFrozenError } from "@/lib/billing/limits";
+
 import { ckb, type Dict } from "@/lib/i18n/ckb";
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, isOwnPathname, youtubeOptionProblems, youtubeProblem, type Target, type YouTubeOptions } from "@/lib/merchant/caption";
 import { clampAccounts } from "@/lib/merchant/accounts-policy";
@@ -16,9 +16,8 @@ import { storyProblem, surfaceOf, type Surface } from "@/lib/merchant/story";
 import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { tiktokMediaOrigin } from "@/lib/oauth/redirect-uri";
-import { recordNewsPublish } from "@/lib/news/publish-record";
-import { checkDraft } from "@/lib/news/rules";
-import type { Role } from "@/lib/newsroom/roles";
+
+import type { Role } from "@/lib/workspace/roles";
 import { publishToFacebookPage } from "@/lib/publishers/facebook";
 import { isFbVideoFormat, type FbVideoFormat } from "@/lib/publishers/reel-rules";
 import { publishToInstagram } from "@/lib/publishers/instagram";
@@ -44,8 +43,7 @@ export interface PublishInput {
    * and a story exactly one file: anything else is refused in words, never dropped.
    */
   mediaList?: PublishMedia[];
-  /** Set when the post comes from the news desk; its result is recorded on the draft. */
-  newsDraftId?: string;
+
   /** A shop product card: the published Facebook/Instagram post is tagged with it, so price questions get its card. */
   productId?: string;
   /**
@@ -125,14 +123,9 @@ async function audit(tenantId: string, action: string, reasoning: string, metada
  * errors; the cron route and the autopilot have no viewer, so they get Sorani.
  */
 export async function publishForWorkspace(
-  ws: { id: string; kind: "MERCHANT" | "NEWS"; role: Role },
+  ws: { id: string; role: Role },
   rawInput: PublishInput,
   t: Dict = ckb,
-  /**
-   * Server-side only (never from a request): `continuation` marks the later half of an autopilot story
-   * that was spread over several Pages. Its results are added to the draft's, and the story is not counted twice.
-   */
-  opts: { continuation?: boolean } = {},
 ): Promise<PublishOutcome[] | { error: string }> {
   const m = t.actions.publish;
   const targets = [...new Set(rawInput.targets)];
@@ -148,7 +141,7 @@ export async function publishForWorkspace(
     // A list of several files is "more than one file" to the story rules; a list of one is that one file.
     const list = Array.isArray(rawInput.mediaList) ? rawInput.mediaList : [];
     const storyMedia = list.length > 1 ? list : list.length === 1 ? list[0] : rawInput.media;
-    const problem = storyProblem(targets, storyMedia, rawInput.newsDraftId, m);
+    const problem = storyProblem(targets, storyMedia, m);
     if (problem) return { error: problem };
   }
   if (!targets.every(isKnownTarget)) return { error: m.unknownTarget };
@@ -158,22 +151,9 @@ export async function publishForWorkspace(
   if (!files.ok) return { error: files.problem === "tooMany" ? m.carouselTooMany : m.badFile };
   const items = files.items;
   const carousel = items.length >= 2 ? items : null;
-  const carouselIssue = carouselProblem(targets, items, rawInput.newsDraftId, m);
+  const carouselIssue = carouselProblem(targets, items, m);
   if (carouselIssue) return { error: carouselIssue };
   const input: PublishInput = { ...rawInput, media: items[0], mediaList: carousel ?? undefined };
-  // A frozen newsroom may not post at all — not only drafts from the news desk.
-  if (ws.kind === "NEWS") {
-    const frozen = await newsroomFrozenError(ws.id, t.nr.news.actions);
-    if (frozen) return { error: frozen };
-  }
-  if (input.newsDraftId) {
-    try {
-      await assertWithin(ws.id, "publish");
-    } catch (e) {
-      if (e instanceof LimitReached) return { error: limitMessage(e, t.nr.news.actions) };
-      throw e;
-    }
-  }
 
   const typedCaption = input.caption.trim();
   if (!typedCaption && !input.media) return { error: t.publish.blockNeedContent };
@@ -198,26 +178,7 @@ export async function publishForWorkspace(
     }
   }
 
-  // A news post is exactly what the editor typed — no source credit is
-  // appended. The draft's source is used only to re-check it for copying.
   const caption = typedCaption;
-  if (input.newsDraftId) {
-    const draft = await db.newsDraft.findFirst({ where: { id: input.newsDraftId, tenantId: ws.id }, include: { item: true } });
-    if (!draft) return { error: t.nr.news.actions.notFound };
-    // The media is the draft's own card, or the auto-video made from it (src/lib/news/video.ts).
-    const isCard = !!draft.cardPath && draft.cardPath === input.media?.pathname;
-    const isVideo =
-      !isCard &&
-      input.media?.type === "VIDEO" &&
-      (await db.newsVideo.count({ where: { tenantId: ws.id, draftId: draft.id, videoPath: input.media.pathname } })) > 0;
-    if (!isCard && !isVideo) {
-      return { error: m.cardChanged };
-    }
-    const copyProblem = checkDraft({ headline: "", body: typedCaption }, { title: draft.item.title, snippet: draft.item.snippet }, t.nr.news).find(
-      (p) => p.code === "COPY",
-    );
-    if (copyProblem) return { error: copyProblem.message };
-  }
   // A story sends no caption, so a long one is harmless.
   if (!story && captionProblems(caption, targets).length) return { error: t.publish.blockCaptionLong };
 
@@ -279,7 +240,7 @@ export async function publishForWorkspace(
         },
         input.igDeadlineMs,
       );
-      if (!r.ok && r.pending && (await parkInstagramContainer({ tenantId: ws.id, igUserId: r.pending.accountId, containerId: r.pending.containerId, draftId: input.newsDraftId }))) {
+      if (!r.ok && r.pending && (await parkInstagramContainer({ tenantId: ws.id, igUserId: r.pending.accountId, containerId: r.pending.containerId }))) {
         return { target, ok: false, pending: true, error: m.igProcessing };
       }
       return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error };
@@ -379,14 +340,7 @@ export async function publishForWorkspace(
       console.error("publish audit failed:", e instanceof Error ? e.message : "unknown error");
     }
   }
-  if (input.newsDraftId) {
-    try {
-      await recordNewsPublish(ws.id, input.newsDraftId, results, { continuation: opts.continuation === true });
-    } catch (e) {
-      // The post already went out; a bookkeeping failure must not turn that into a reported failure.
-      console.error("recordNewsPublish failed:", e instanceof Error ? e.message : "unknown error");
-    }
-  }
+
   // A story id is not a post people comment on, so a story is never tagged with a product.
   if (input.productId && !story) {
     for (const o of results) {

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 
 import "@/app/app/app.css";
-import "@/app/newsroom/newsroom.css";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gmFontVars } from "@/app/app/fonts";
@@ -45,16 +44,15 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
   const choice = await loadPageChoice(c, session.user.id);
   // The choice is used up by a successful connect: a second press or a reload then lands here.
   const done = !choice && (await justConnected(session.user.id));
-  const newsroom = !!choice?.redirectTo.startsWith("/newsroom");
   // A Page choice made while connecting an AI app belongs to that flow: English unless the person switched inside it.
   const lang = await getLang({ mcpFlow: !!choice && mcpFlowNext(choice.redirectTo) });
   const t = dict(lang);
   const cf = t.connectFacebook;
 
   return (
-    <div className={`gm ${newsroom ? "nr " : ""}${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
+    <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <div className="gm-auth">
-        <p className="gm-brand kufi">{newsroom ? t.nr.shell.name : t.brand}</p>
+        <p className="gm-brand kufi">{t.brand}</p>
         {!choice ? (
           <div className="gm-card" style={{ marginTop: 18 }}>
             <p style={{ margin: 0 }}>{done ? cf.done : cf.expired}</p>
@@ -67,7 +65,7 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
         ) : (
           <>
             <h1 className="gm-title kufi" style={{ marginTop: 12 }}>{cf.title}</h1>
-            <p className="gm-sub">{newsroom ? cf.subDesk : cf.subShop}</p>
+            <p className="gm-sub">{cf.subShop}</p>
             {error && (
               <p className="gm-err" role="alert">
                 {cf.error}

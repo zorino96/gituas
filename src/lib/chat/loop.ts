@@ -27,12 +27,11 @@ import {
   type ChatThread,
 } from "./store";
 import { systemPrompt } from "./system";
-import { systemPromptNews } from "./system-news";
-import { NEWS_QUICK, say } from "./text";
-import { isWriteTool, ToolRefusal, type Autonomy, type Card, type ChatAttachment, type ChatErrorCode, type ChatEvent, type ChatTool, type AnyQuickId, type ChatKind, type ToolCtx, type ViewBlock } from "./types";
+import { say } from "./text";
+import { isWriteTool, ToolRefusal, type Autonomy, type Card, type ChatAttachment, type ChatErrorCode, type ChatEvent, type ChatTool, type QuickId, type ChatKind, type ToolCtx, type ViewBlock } from "./types";
 import { withTimeout } from "./util";
 import { groupOf, groupsUsed, visibleTools } from "@/lib/tools/groups";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { verifyForModel } from "./verify";
 import { noteOf, wrapForModel } from "./wrap";
 
@@ -85,23 +84,23 @@ const asBaghdad = (now: number) => new Date(now + 3 * 3_600_000).toISOString().s
 const err = (message: string) => ({ content: JSON.stringify({ error: message }), note: `error: ${message.slice(0, 60)}`, blocks: [] as ViewBlock[], runId: undefined as string | undefined });
 
 /** One path ("caption", "reply.texts.default", "actions.*.text"): "*" stands for every element of a list or every key of an object. */
-function cleanPath(node: unknown, segs: string[], corpus: string, keepAmounts: boolean): unknown {
-  if (segs.length === 0) return typeof node === "string" ? cleanOutbound(node, corpus, { keepAmounts }) : node;
+function cleanPath(node: unknown, segs: string[], corpus: string): unknown {
+  if (segs.length === 0) return typeof node === "string" ? cleanOutbound(node, corpus) : node;
   const [head, ...rest] = segs;
-  if (Array.isArray(node)) return head === "*" ? node.map((x) => cleanPath(x, rest, corpus, keepAmounts)) : node;
+  if (Array.isArray(node)) return head === "*" ? node.map((x) => cleanPath(x, rest, corpus)) : node;
   if (node && typeof node === "object") {
     const o = node as Record<string, unknown>;
-    if (head === "*") return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, cleanPath(v, rest, corpus, keepAmounts)]));
-    if (head in o) return { ...o, [head]: cleanPath(o[head], rest, corpus, keepAmounts) };
+    if (head === "*") return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, cleanPath(v, rest, corpus)]));
+    if (head in o) return { ...o, [head]: cleanPath(o[head], rest, corpus) };
   }
   return node;
 }
 
 /** The model's arguments with every free-text field cleaned (links, numbers and handles the person never typed are removed). */
-function cleanTextFields(tool: { textFields?: readonly string[] }, args: unknown, corpus: string, keepAmounts = false): unknown {
+function cleanTextFields(tool: { textFields?: readonly string[] }, args: unknown, corpus: string): unknown {
   if (!tool.textFields?.length || !args || typeof args !== "object") return args;
   let out: unknown = args;
-  for (const path of tool.textFields) out = cleanPath(out, path.split("."), corpus, keepAmounts);
+  for (const path of tool.textFields) out = cleanPath(out, path.split("."), corpus);
   return out;
 }
 
@@ -135,14 +134,14 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   if (seen.untrusted) tainted = readUntrusted = true;
   if (seen.unseen.length) emit({ t: "status", text: say("attachNotSeen", actor.lang) });
   const messages: ChatMsg[] = [
-    { role: "system", content: (actor.kind === "news" ? systemPromptNews : systemPrompt)({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
+    { role: "system", content: systemPrompt({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
     ...buildHistory(priorRows, runMap),
     { role: "user", content: seen.content },
   ];
   const ctx: ToolCtx = { ...toolCtx(actor, { threadId: thread.id, attachments: everyAttachment, review: input.review, deadline }), latestAttachments: input.attachments.map((a) => a.id) };
 
-  /** The model's words to the person. The owner's own shop chat is free (no word swap, no cut at 3000 characters, links stripped only after a turn that read strangers' text); a desk keeps its old cleaning. */
-  const clean = (text: string): string => (actor.kind === "shop" ? cleanAnswer(text, ANSWER_MAX, { free: true, links: tainted }) : cleanAnswer(text));
+  /** The model's words to the person. The owner's own shop chat is free (no word swap, no cut at 3000 characters, links stripped only after a turn that read strangers' text); */
+  const clean = (text: string): string => cleanAnswer(text, ANSWER_MAX, { free: true, links: tainted });
 
   const proposed: ChatRun[] = [];
   let costMicro = 0;
@@ -194,7 +193,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     }
 
     // A change. The free-text fields are cleaned first, and the cleaned arguments must still fit the tool's schema.
-    const cleaned = tool.schema.safeParse(cleanTextFields(tool, parsed.data, corpus, actor.kind === "news"));
+    const cleaned = tool.schema.safeParse(cleanTextFields(tool, parsed.data, corpus));
     if (!cleaned.success) return err("after removing links, phone numbers and handles that the owner did not write, a text field became empty or too short; ask the owner for the missing value");
     const args = cleaned.data as Record<string, unknown>;
     // Something the owner did not write (a link, a number, a handle) was taken out of the text: the model must say so.
@@ -226,7 +225,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       autonomy: input.autonomy,
       tainted,
       // A shop's card remembers the accounts the chat acts as now ({} = none chosen): Confirm refuses it if the person has chosen another
-      // account since, instead of running it as an account the card never named. A desk names its accounts in its own tools.
+      // account since, instead of running it as an account the card never named.
       card: { ...card, long: !!tool.long, ...(actor.kind === "shop" ? { accounts: currentAccounts() } : {}) },
       now: deps.now(),
     });
@@ -358,7 +357,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
  */
 export async function runQuick(
   input: Omit<TurnInput, "text" | "review" | "autonomy" | "ownerFacts" | "attachments">,
-  id: AnyQuickId,
+  id: QuickId,
   plan: { tool: string; args: Record<string, unknown> }[],
   deps: Pick<TurnDeps, "tools" | "now">,
 ): Promise<TurnOutcome> {
@@ -395,14 +394,10 @@ export async function runQuick(
 }
 
 /** The first line of a thread's title when the person starts with a shortcut. */
-export const quickTitle = (kind: ChatKind, lang: Parameters<typeof dict>[0], id: AnyQuickId): string => titleFrom(quickCopy(kind, lang, id).label);
+export const quickTitle = (kind: ChatKind, lang: Parameters<typeof dict>[0], id: QuickId): string => titleFrom(quickCopy(kind, lang, id).label);
 
-/** The name of a shortcut button and the sentence above its answer: the shop's from the chat dictionary, the desk's from text.ts. */
-export function quickCopy(kind: ChatKind, lang: Parameters<typeof dict>[0], id: AnyQuickId): { label: string; lead: string } {
-  if (kind === "news") {
-    const c = NEWS_QUICK[id];
-    return { label: c.label[lang], lead: c.lead[lang] };
-  }
+/** The name of a shortcut button and the sentence above its answer, from the chat dictionary. */
+export function quickCopy(_kind: ChatKind, lang: Parameters<typeof dict>[0], id: QuickId): { label: string; lead: string } {
   return (dict(lang).chat as unknown as { quick: Record<string, { label: string; lead: string }> }).quick[id];
 }
 

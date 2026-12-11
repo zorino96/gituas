@@ -180,11 +180,11 @@ export async function GET(req: Request) {
  */
 export async function POST(req: Request) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const body = (await req.json().catch(() => null)) as { model?: string; system?: string; user?: string; list?: boolean; claude?: boolean; alt?: boolean; altDebug?: boolean; altTools?: boolean; video?: boolean; proofread?: boolean; tools?: boolean; chat?: { text?: string; lang?: "en" | "ckb" | "ar"; kind?: "shop" | "news" }; maxTokens?: number; imageUrl?: string } | null;
+  const body = (await req.json().catch(() => null)) as { model?: string; system?: string; user?: string; list?: boolean; claude?: boolean; alt?: boolean; altDebug?: boolean; altTools?: boolean; video?: boolean; proofread?: boolean; tools?: boolean; chat?: { text?: string; lang?: "en" | "ckb" | "ar" }; maxTokens?: number; imageUrl?: string } | null;
   // {chat: {text, lang}}: one whole chat turn in a throwaway workspace (real model, real tools; a change it proposes is never run).
   if (body?.chat) {
     const { chatProbe } = await import("@/lib/chat/probe");
-    return NextResponse.json(await chatProbe(String(body.chat.text ?? "How many orders do I have today, and what should I do next?").slice(0, 500), body.chat.lang ?? "en", body.chat.kind === "news" ? "news" : "shop"));
+    return NextResponse.json(await chatProbe(String(body.chat.text ?? "How many orders do I have today, and what should I do next?").slice(0, 500), body.chat.lang ?? "en"));
   }
   // {tools: true}: does each provider of the chain carry native tool calls? One trivial function tool, then the tool's result sent
   // back to see whether the model answers from it. Only statuses and shapes are returned (no key, no long text).
@@ -246,11 +246,11 @@ export async function POST(req: Request) {
     };
     const out: Record<string, unknown>[] = [];
     for (const t of targets) {
-      const first = await call(t, [{ role: "user", content: "How many orders does the shop 'Hawalnoos' have today? Use the tool." }]);
+      const first = await call(t, [{ role: "user", content: "How many orders does the shop 'Demo' have today? Use the tool." }]);
       let second: Awaited<ReturnType<typeof call>> | null = null;
       if (first.calls[0]?.name) {
         second = await call(t, [
-          { role: "user", content: "How many orders does the shop 'Hawalnoos' have today? Use the tool." },
+          { role: "user", content: "How many orders does the shop 'Demo' have today? Use the tool." },
           { role: "assistant", content: first.text || null, tool_calls: [{ id: first.calls[0].id || "call_1", type: "function", function: { name: first.calls[0].name, arguments: first.calls[0].args || "{}" } }] },
           { role: "tool", tool_call_id: first.calls[0].id || "call_1", content: JSON.stringify({ orders: 7 }) },
         ]);

@@ -5,14 +5,14 @@ import { auth } from "@/auth";
 import { currentActor } from "@/lib/mcp/actor";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
-import { assertWithin, LimitReached, limitMessage, newsroomFrozenError } from "@/lib/billing/limits";
+
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, type Target, youtubeOptionProblems, youtubeProblem } from "@/lib/merchant/caption";
 import type { PublishInput } from "@/lib/merchant/publish-core";
 import { baghdadLocalToUtc, scheduleProblem } from "@/lib/merchant/schedule";
 import { carouselProblem, mediaOfPost } from "@/lib/merchant/carousel";
 import { storyProblem, surfaceOf } from "@/lib/merchant/story";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "../data";
 
 export interface ScheduledRow {
@@ -42,7 +42,7 @@ export async function schedulePublishAction(
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   const m = t.actions.publish;
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "publish")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
   const userId = currentActor()?.userId ?? (await auth())?.user?.id;
   if (!userId) return { ok: false, error: t.actions.common.signIn };
 
@@ -57,7 +57,7 @@ export async function schedulePublishAction(
     // A list of several files is "more than one file" to the story rules; a list of one is that one file.
     const list = Array.isArray(input.mediaList) ? input.mediaList : [];
     const storyMedia = list.length > 1 ? list : list.length === 1 ? list[0] : input.media;
-    const storyIssue = storyProblem(targets, storyMedia, input.newsDraftId, m);
+    const storyIssue = storyProblem(targets, storyMedia, m);
     if (storyIssue) return { ok: false, error: storyIssue };
   }
   if (!targets.every(isKnownTarget)) return { ok: false, error: m.unknownTarget };
@@ -66,26 +66,14 @@ export async function schedulePublishAction(
   if (!files.ok) return { ok: false, error: files.problem === "tooMany" ? m.carouselTooMany : m.badFile };
   const items = files.items;
   const carousel = items.length >= 2 ? items : null;
-  const carouselIssue = carouselProblem(targets, items, input.newsDraftId, m);
+  const carouselIssue = carouselProblem(targets, items, m);
   if (carouselIssue) return { ok: false, error: carouselIssue };
   const firstMedia = items[0];
-  // A frozen newsroom may not schedule anything, not only drafts from the news desk.
-  if (ws.kind === "NEWS") {
-    const frozen = await newsroomFrozenError(ws.id, t.nr.news.actions);
-    if (frozen) return { ok: false, error: frozen };
-  }
+
   const runAt = baghdadLocalToUtc(runAtLocal);
   const problem = scheduleProblem(targets, runAt, new Date(), m);
   if (problem) return { ok: false, error: problem };
 
-  if (input.newsDraftId) {
-    try {
-      await assertWithin(ws.id, "publish");
-    } catch (e) {
-      if (e instanceof LimitReached) return { ok: false, error: limitMessage(e, t.nr.news.actions) };
-      throw e;
-    }
-  }
 
   const caption = input.caption.trim();
   if (!caption && !firstMedia) return { ok: false, error: t.publish.blockNeedContent };
@@ -114,7 +102,7 @@ export async function schedulePublishAction(
     // The first file stays in `media` too, so everything that reads a scheduled post for "has a file" is unchanged by a list.
     ...(firstMedia ? { media: firstMedia } : {}),
     ...(carousel ? { mediaList: carousel } : {}),
-    ...(input.newsDraftId ? { newsDraftId: input.newsDraftId } : {}),
+
     ...(input.productId ? { productId: input.productId } : {}),
     ...(input.youtube && targets.includes("YT") ? { youtube: input.youtube } : {}),
     ...(input.accounts ? { accounts: input.accounts } : {}),
@@ -135,7 +123,7 @@ export async function schedulePublishAction(
 export async function cancelScheduledAction(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "publish")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
   const r = await db.scheduledPost.updateMany({ where: { id, tenantId: ws.id, status: "PENDING" }, data: { status: "CANCELLED" } });
   if (r.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
   return { ok: true };
@@ -145,7 +133,7 @@ export async function cancelScheduledAction(id: string): Promise<{ ok: true } | 
 export async function dismissScheduledAction(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "publish")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
   const r = await db.scheduledPost.updateMany({ where: { id, tenantId: ws.id, status: "FAILED" }, data: { status: "CANCELLED" } });
   if (r.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
   return { ok: true };

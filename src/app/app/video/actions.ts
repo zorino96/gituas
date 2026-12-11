@@ -17,7 +17,7 @@ import { getDailyBrief, loadMarketNotes, readTodaysBrief, saveMarketNotes } from
 import { dict, getLang } from "@/lib/i18n";
 import { ownerJobError } from "@/lib/advideo/job-error";
 import { reviewIdea, ReviewFailed } from "@/lib/ai/review-idea";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "@/app/app/data";
 import { videoChoice } from "./choice";
 import { creditsOf } from "@/lib/advideo/credits";

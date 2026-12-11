@@ -46,7 +46,6 @@ describe("the catalogue", () => {
   it("has a check for group_accounts only, and the shop's table finds it", async () => {
     expect(Object.keys(ACCOUNT_VERIFIERS)).toEqual(["group_accounts"]);
     expect(await verifierFor("shop", "group_accounts")).toBe(ACCOUNT_VERIFIERS.group_accounts);
-    expect(await verifierFor("news", "group_accounts")).toBeUndefined();
     // the older tables still answer
     expect(await verifierFor("shop", "post_now")).toBeTypeOf("function");
     expect(await verifierFor("shop", "create_rule")).toBeTypeOf("function");

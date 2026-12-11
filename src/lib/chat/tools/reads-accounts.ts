@@ -12,7 +12,7 @@ import { z } from "zod";
 import { loadAccountLists, loadConnections, type AccountLists, type AccountRef } from "@/app/app/data";
 import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
-import { can, type Role } from "@/lib/newsroom/roles";
+import { can, type Role } from "@/lib/workspace/roles";
 import { defineRead, type ReadResult, type ReadTool, type ViewBlock } from "../types";
 import { isolateLtr, MODEL_ITEMS_MAX, modelText } from "./reads-shared";
 import { quoted } from "./rules-words";

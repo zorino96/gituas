@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { getNoticeSettings, recentNotices, type NoticeRow } from "@/lib/orders/notice";
 import { EMPTY_SETTINGS } from "@/lib/orders/notice-rules";
 import { accountFor } from "@/lib/shop/meta-client";
@@ -29,7 +29,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
   // From an MCP hub link: a way back to the list of platforms. Only our own hub address is accepted (no open redirect).
   const backToHub = fromMcp && typeof sp.back === "string" && /^\/mcp-link\/connect\?t=[A-Za-z0-9._-]+$/.test(sp.back) ? sp.back : null;
   if (ws.kind !== "MERCHANT") return <p className="gm-note warn">{t.wa.shopOnly}</p>;
-  if (!can(ws.role, "engage")) return <p className="gm-note warn">{t.nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "engage")) return <p className="gm-note warn">{t.common.notAllowed}</p>;
 
   const store = await db.store.findFirst({
     where: { tenantId: ws.id, waPhoneNumberId: { not: null } },

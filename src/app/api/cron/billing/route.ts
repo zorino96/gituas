@@ -5,7 +5,6 @@ import { db } from "@/lib/db";
 import { expireOverdue } from "@/lib/billing/invoices";
 import { runReminders } from "@/lib/billing/reminders-run";
 import { pruneChats } from "@/lib/chat/store";
-import { pruneNewsItems } from "@/lib/news/cleanup";
 import { pruneMcp } from "@/lib/mcp/cleanup";
 import { refreshStaleAudiences } from "@/lib/orders/ai-audience";
 import { igUpkeep } from "@/lib/publishers/ig-upkeep";
@@ -31,7 +30,6 @@ export async function GET(req: Request) {
   const youtube = await youtubeUpkeep().catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
   const igRefreshed = await igUpkeep().catch(() => null);
   const tiktok = await tiktokUpkeep().catch(() => null);
-  const newsItemsPruned = await pruneNewsItems().catch(() => -1);
   const audiences = await refreshStaleAudiences().catch(() => -1);
   const chats = await pruneChats().catch(() => null);
   // The owner rules' log keeps 90 days (a deleted rule's log included).
@@ -43,5 +41,5 @@ export async function GET(req: Request) {
     .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
     .then((r) => r.count)
     .catch(() => -1);
-  return NextResponse.json({ billing, codesEnded, reminders, youtube, igRefreshed, tiktok, newsItemsPruned, audiences, chats, ruleRunsPruned, mcp, statePurged });
+  return NextResponse.json({ billing, codesEnded, reminders, youtube, igRefreshed, tiktok, audiences, chats, ruleRunsPruned, mcp, statePurged });
 }

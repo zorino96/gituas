@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import "@/app/app/app.css";
-import "@/app/newsroom/newsroom.css";
 import { auth, googleEnabled } from "@/auth";
 import { gmFontVars } from "@/app/app/fonts";
 import { LangSwitch } from "@/app/app/lang-switch";
@@ -19,7 +18,7 @@ import { loginTitle, productFor } from "./product";
 /**
  * Auth.js sets this cookie when a sign-in attempt starts and does not always
  * echo it back as `?callbackUrl=` on failure. Reading it is the only way to
- * recover which product (`/app` or `/newsroom`) a failed attempt started from.
+ * recover where a failed attempt started from.
  */
 async function callbackCookiePath(): Promise<string | undefined> {
   const jar = await cookies();
@@ -47,9 +46,7 @@ async function resolveNext(sp: LoginParams): Promise<string> {
   // Auth.js sends failed sign-in attempts back here with ?error= and, not
   // always, ?callbackUrl=. When neither ?next= nor ?callbackUrl= says where the
   // attempt started, fall back to the callback-url cookie Auth.js set when it
-  // began, so a channel's failed Google sign-in returns to the newsroom
-  // sign-in — not the shop's — and a second attempt doesn't create the
-  // account under the wrong product.
+  // began.
   const cookieNext = sp.error && !sp.next && !callbackUrlPath ? await callbackCookiePath() : undefined;
   return safeNext(sp.next ?? callbackUrlPath ?? cookieNext, "/app");
 }
@@ -75,7 +72,7 @@ export default async function LoginPage({
   const session = await auth();
   if (session) redirect(next);
 
-  // Merchants and channels (anyone heading into the app or the newsroom) get
+  // Merchants (anyone heading into the app) get
   // the Kurdish sign-in with email, Google and sign-up. The operator
   // dashboard keeps its GitHub card.
   const product = productFor(next);
@@ -83,7 +80,7 @@ export default async function LoginPage({
     const mcp = mcpFlowNext(next);
     const lang = await getLang({ mcpFlow: mcp });
     return (
-      <div className={`gm ${product === "newsroom" ? "nr " : ""}${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
+      <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
         <LangProvider lang={lang}>
           <LangSwitch mcp={mcp} />
           <MerchantLogin
@@ -91,7 +88,6 @@ export default async function LoginPage({
             googleEnabled={googleEnabled}
             resetEnabled={emailEnabled}
             oauthError={sp.error}
-            product={product}
           />
         </LangProvider>
       </div>

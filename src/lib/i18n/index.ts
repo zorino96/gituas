@@ -1,5 +1,5 @@
 /**
- * The UI language of the shop and the newsroom: Sorani Kurdish ("ckb", the default), Arabic ("ar")
+ * The UI language of the shop: Sorani Kurdish ("ckb", the default), Arabic ("ar")
  * or English ("en"). English is laid out left to right: wrappers take `dir={dirOf(lang)}`.
  *
  *   Server component / action:   const t = dict(await getLang());     t.home.title
@@ -19,11 +19,6 @@
  *
  * Helpers that format text outside React (ago, kuDate, friendlyError in app/format.ts) take the
  * dictionary as an optional last argument and default to Sorani.
- *
- * The newsroom follows the same cookie: its own screens take their text from `t.nr.*` (one file
- * per area in ./nr/), and the shop pages it re-exports (comments, messages, publish, insights,
- * settings) are wrapped in the newsroom shell's LangProvider. News content itself (drafts, cards,
- * captions) stays in the desk's language, Sorani, whatever the UI language.
  *
  * This file imports next/headers, so client components must import from "./client", not here
  * (type-only imports from here are fine).

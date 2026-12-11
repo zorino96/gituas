@@ -11,7 +11,6 @@ import { needsYou } from "@/lib/shop/forms";
 import { useLang, useT } from "@/lib/i18n/client";
 import { privateReplyCopy } from "@/lib/i18n/private-reply";
 import type { Dict } from "@/lib/i18n/ckb";
-import { useBase } from "../use-base";
 import { deleteCommentAction, replyToCommentAction, setCommentHiddenAction } from "../actions";
 import { privateReplyAction } from "./private-reply-action";
 import { ReplyComposer } from "../reply-composer";
@@ -63,7 +62,6 @@ export function CommentsClient({
   accounts?: Partial<Record<Platform, string | undefined>>;
 }) {
   const router = useRouter();
-  const base = useBase();
   const t = useT();
   const [posts, setPosts] = useState(initialPosts);
   const counts = useMemo(() => countStates(posts), [posts]);
@@ -124,7 +122,7 @@ export function CommentsClient({
           {!connected.FB && !connected.IG
             ? t.common.noneConnected
             : t.common.notConnected(!connected.FB ? t.platform.FB : t.platform.IG)}{" "}
-          <Link href={`${base}/settings`} className="gm-link">{t.common.connectIt}</Link>
+          <Link href={`/app/settings`} className="gm-link">{t.common.connectIt}</Link>
         </p>
       )}
       {errors.map((e) => (
@@ -150,7 +148,7 @@ export function CommentsClient({
       {visible.length === 0 ? (
         <div className="gm-empty">
           <b className="kufi">{filter === "unanswered" ? t.comments.emptyAllAnswered : t.comments.emptyNone}</b>
-          {filter === "unanswered" ? (base === "/newsroom" ? t.comments.nothingWaitingNews : t.comments.nothingWaitingShop) : <Link href={`${base}/publish`} className="gm-link">{t.comments.newPost}</Link>}
+          {filter === "unanswered" ? t.comments.nothingWaitingShop : <Link href={`/app/publish`} className="gm-link">{t.comments.newPost}</Link>}
         </div>
       ) : (
         <div className="gm-stack">

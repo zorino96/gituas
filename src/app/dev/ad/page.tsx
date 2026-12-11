@@ -78,7 +78,7 @@ export default async function DevAdPage({ searchParams }: { searchParams: Promis
             )}
           </main>
         </div>
-        <Tabs kind="MERCHANT" video />
+        <Tabs video />
       </div>
     </LangProvider>
   );

@@ -56,10 +56,7 @@ describe("the WhatsApp status on the server", () => {
     expect(r.ok && r.whatsapp).toBeNull();
   });
 
-  it("leaves WhatsApp out for a desk, and when it cannot be read, without failing the list", async () => {
-    session.actorFromSession.mockResolvedValue(who({ kind: "news" }));
-    const desk = await listChatAccountsAction();
-    expect(desk.ok && "whatsapp" in desk).toBe(false);
+  it("leaves WhatsApp out when it cannot be read, without failing the list", async () => {
     session.actorFromSession.mockResolvedValue(who());
     dbMock.store.findFirst.mockRejectedValue(new Error("db down"));
     const r = await listChatAccountsAction();
@@ -76,11 +73,9 @@ describe("disconnectChatWhatsAppAction", () => {
     expect(r).toMatchObject({ ok: true, whatsapp: null });
   });
 
-  it("refuses a tab on another workspace, a role that may not configure, and a desk, without disconnecting", async () => {
+  it("refuses a tab on another workspace, a role that may not configure, without disconnecting", async () => {
     expect(await disconnectChatWhatsAppAction({ workspaceId: "t2" })).toEqual({ ok: false, code: "workspace" });
     session.actorFromSession.mockResolvedValue(who({ role: "MEMBER" }));
-    expect(await disconnectChatWhatsAppAction()).toEqual({ ok: false, code: "forbidden" });
-    session.actorFromSession.mockResolvedValue(who({ kind: "news" }));
     expect(await disconnectChatWhatsAppAction()).toEqual({ ok: false, code: "forbidden" });
     session.actorFromSession.mockResolvedValue({ ok: false, code: "signin", lang: "en" });
     expect(await disconnectChatWhatsAppAction()).toEqual({ ok: false, code: "signin" });
@@ -145,11 +140,10 @@ describe("the WhatsApp part of the Accounts card", () => {
     expect(none).not.toContain(en.chat.accounts.loading);
   });
 
-  it("only links to the WhatsApp page when the number could not be read, and draws nothing of WhatsApp for a desk", () => {
+  it("only links to the WhatsApp page when the number could not be read", () => {
     const html = view(state({ whatsapp: undefined }));
     expect(html).not.toContain(en.chat.accounts.waNone);
     expect(html).toContain('href="/app/whatsapp"');
-    expect(view(state({ kind: "news" }))).not.toContain("/app/whatsapp");
   });
 
   it("has every WhatsApp sentence in the three languages, Kurdish and Arabic in their own script", () => {

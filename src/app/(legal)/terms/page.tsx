@@ -14,8 +14,8 @@ export default function TermsPage() {
       <Updated date="December 7, 2026" />
 
       <Lead>
-        These Terms govern your access to and use of Gituas (gituas.com) and Hawalnoos
-        (hawalnoos.com). By creating an account or using either service, you agree to these Terms.
+        These Terms govern your access to and use of Gituas (gituas.com). By creating an account or
+        using the service, you agree to these Terms.
       </Lead>
 
       <H2>1. The service</H2>
@@ -23,8 +23,7 @@ export default function TermsPage() {
         Gituas connects to the social accounts you authorize (Facebook Pages, Instagram, TikTok,
         YouTube and WhatsApp Business), publishes the posts and videos you choose, and answers
         comments and messages from your buyers, by hand or automatically under the settings you
-        configure. Hawalnoos helps news outlets turn news stories into drafts, image cards and short
-        videos and publish them to their own pages. Both use AI to help write content and replies.
+        configure. Gituas uses AI to help write content and replies.
       </P>
 
       <H2>2. Eligibility and accounts</H2>
@@ -133,19 +132,6 @@ export default function TermsPage() {
         this, and it also protects your shop from instructions inserted into a customer&rsquo;s
         message. They do not form part of the open conversation you hold with the assistant.
       </P>
-      <P>
-        <Strong>News pages.</Strong> For news pages, Gituas reads headlines and short summaries from
-        news sources and drafts an original summary in Kurdish. Gituas never publishes a
-        source&rsquo;s article text, photos, or video. Whether to credit a source is your page&rsquo;s
-        own decision. You are responsible for everything your page publishes, for any feed you add
-        yourself and your right to use it, for any media licence your page needs, and for reviewing
-        every draft before approving it. If you turn on autopilot publishing, drafts are published
-        automatically to the pages you choose, under the settings you set, without a review of each
-        one; you remain responsible for them and can switch it off at any time. Otherwise nothing is
-        published without your approval. Some headlines
-        are provided by the <ExtLink href="https://www.gdeltproject.org/">GDELT Project</ExtLink>.
-      </P>
-
       {studioEnabled() && (
         <P>
           <Strong>Studio pictures.</Strong> The Studio uses AI (Higgsfield) to place your product photo in

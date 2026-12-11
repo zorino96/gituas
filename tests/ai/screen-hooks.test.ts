@@ -87,7 +87,7 @@ describe("chatStep", () => {
     expect((create.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data).toMatchObject({ tenantId: "t9", action: "ops.ai_blocked", metadata: { category: "mass_casualty", surface: "chat" } });
   });
 
-  it("the tenant of the turn is used when there is no meter (a news desk)", async () => {
+  it("the tenant of the turn is used when there is no meter (no workspace meter)", async () => {
     await step([{ role: "user", content: BAD }], { tenantId: "desk1" });
     expect((create.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data).toMatchObject({ tenantId: "desk1" });
   });

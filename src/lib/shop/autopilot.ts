@@ -130,7 +130,7 @@ async function runStore(store: {
     igDeadlineMs: IG_DEADLINE_MS,
     accounts: { ...(store.fbPageId ? { FB: [store.fbPageId] } : {}), ...(store.igUserId ? { IG: [store.igUserId] } : {}) },
   };
-  const r = await publishForWorkspace({ id: store.tenantId, kind: "MERCHANT", role: "OWNER" }, input);
+  const r = await publishForWorkspace({ id: store.tenantId, role: "OWNER" }, input);
   const ok = Array.isArray(r) && r.some((o) => o.ok || o.pending);
   await db.auditLog.create({
     data: {

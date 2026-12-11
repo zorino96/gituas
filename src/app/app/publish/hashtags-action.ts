@@ -3,7 +3,7 @@
 import { aiForTenant } from "@/lib/ai/for-store";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { loadAutopilotSignals, ordersByPost } from "@/lib/orders/audience";
 import { cityHashtags, mergeSuggestions, productHashtags, workedHashtags } from "@/lib/orders/hashtags";
 import { fetchIgPosts } from "@/lib/publishers/instagram-audience";
@@ -17,7 +17,7 @@ import { currentWorkspace } from "../data";
 export async function suggestHashtagsAction(productId: string | null): Promise<{ ok: true; tags: string[] } | { ok: false; error: string }> {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (ws.kind !== "MERCHANT" || !can(ws.role, "publish")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (ws.kind !== "MERCHANT" || !can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
   const product = productId ? await db.product.findFirst({ where: { id: productId, store: { tenantId: ws.id } }, select: { name: true, description: true } }) : null;
   const ai = await aiForTenant(ws.id);
   const [signals, posts, fromProduct] = await Promise.all([
@@ -33,7 +33,7 @@ export async function suggestHashtagsAction(productId: string | null): Promise<{
 export async function postAdviceAction(input: { caption: string; mediaUrl: string | null; mediaType: "IMAGE" | "VIDEO" | null; productId: string | null }): Promise<{ ok: true; advice: PostAdvice } | { ok: false; error: string }> {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (ws.kind !== "MERCHANT" || !can(ws.role, "publish")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (ws.kind !== "MERCHANT" || !can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
   if (!input.caption.trim() && !input.mediaUrl) return { ok: false, error: t.publish.advice.empty };
   const mediaType = input.mediaType === "IMAGE" || input.mediaType === "VIDEO" ? input.mediaType : null;
   const advice = await adviseForPost({ tenantId: ws.id, caption: String(input.caption ?? ""), mediaUrl: input.mediaUrl, mediaType, productId: input.productId || null });

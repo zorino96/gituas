@@ -9,16 +9,8 @@ describe("billing text", () => {
   it("keeps the Sorani wording exactly as it was", () => {
     expect(ckb.billing.plan("پرۆ")).toBe("پلان: پرۆ");
     expect(ckb.billing.activeUntil("٣٠ی ئەیلوول ٢٠٢٦")).toBe("چالاکە تا ٣٠ی ئەیلوول ٢٠٢٦");
-    expect(ckb.billing.trialLeft(14)).toBe("تاقیکردنەوە: 14 ڕۆژ ماوە");
     expect(ckb.billing.buy("پرۆ", "١٢٬٠٠٠ د.ع")).toBe("کڕین پرۆ — ١٢٬٠٠٠ د.ع بۆ مانگێک");
     expect(ckb.billing.renew("بازرگان", "٨٬٠٠٠ د.ع")).toBe("نوێکردنەوە بازرگان — ٨٬٠٠٠ د.ع بۆ مانگێک");
-  });
-
-  it("counts the trial days in Arabic", () => {
-    expect(ar.billing.trialLeft(1)).toBe("المتبقي من التجربة: يوم واحد");
-    expect(ar.billing.trialLeft(2)).toBe("المتبقي من التجربة: يومان");
-    expect(ar.billing.trialLeft(5)).toBe("المتبقي من التجربة: ٥ أيام");
-    expect(ar.billing.trialLeft(14)).toBe("المتبقي من التجربة: ١٤ يوماً");
   });
 
   it("words the buy and renew buttons with the plan and the price", () => {

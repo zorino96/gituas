@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The chat's choice of account, kept in a cookie of the person's browser (src/lib/chat/accounts.ts). The cookie jar of the request and the
 // database are replaced; what is tested is the part that is ours: what is read back (a forged id, an id that is no longer connected and a
 // broken cookie are all ignored), what is written (only an account that is connected, and the cookie never grows), and how the choice
-// reaches the chat's work (a shop is scoped to it, a news desk passes through untouched).
+// reaches the chat's work (a shop is scoped to it).
 
 const NAME = "gm_chat_accounts";
 const jar = vi.hoisted(() => ({
@@ -243,14 +243,6 @@ describe("withChatAccounts", () => {
   it("uses only the choice made in this workspace", async () => {
     cookieIs({ t2: { META_FACEBOOK: "t2-fb1" } });
     expect((await withChatAccounts("t1", "shop", async () => seen())).fb).toBeUndefined();
-  });
-
-  it("lets a news desk through as it is: it never reads the cookie, even when one is there", async () => {
-    cookieIs({ t1: { META_FACEBOOK: "t1-fb2" } });
-    const out = await withChatAccounts("t1", "news", async () => ({ ...seen(), answer: 42 }));
-    expect(out).toEqual({ fb: undefined, ig: undefined, yt: undefined, answer: 42 });
-    expect(jar.reads).toBe(0);
-    expect(data.loadAccountLists).not.toHaveBeenCalled();
   });
 
   it("still runs the work when the choice cannot be read", async () => {

@@ -16,7 +16,7 @@ import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
 import { noAccountText, TOO_MANY_LINKS } from "@/lib/mcp/tools/links";
 import { CAPTION_LIMITS, isJpegPath, isLanguageTag, YT_CATEGORIES, YT_PRIVACY, youtubeOptionProblems, ytTagsProblem, type YtPrivacy } from "@/lib/merchant/caption";
 import { publishForWorkspace } from "@/lib/merchant/publish-core";
-import type { Role } from "@/lib/newsroom/roles";
+import type { Role } from "@/lib/workspace/roles";
 import { accountUsage } from "@/lib/oauth/account-limit";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { isSoon, soonEntry, soonNote } from "@/lib/platform/coming-soon";
@@ -207,7 +207,7 @@ export async function uploadYouTube(c: Who, p: YouTubePrep): Promise<{ ok: true;
   try {
     const r = await withTimeout(
       publishForWorkspace(
-        { id: c.tenantId, kind: "MERCHANT", role: c.role },
+        { id: c.tenantId, role: c.role },
         {
           caption: p.description,
           targets: ["YT"],

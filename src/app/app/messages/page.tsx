@@ -13,15 +13,12 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   });
   // Buyers with an open order: their chats go in the Orders tab.
   const ids = conversations.map((c) => c.participantId).filter((id): id is string => !!id);
-  const orderBuyers =
-    ws.kind === "NEWS"
-      ? undefined
-      : ids.length
-        ? (await db.order.findMany({ where: { tenantId: ws.id, buyerKey: { in: ids }, status: { in: ["NEW", "CONFIRMED"] } }, select: { buyerKey: true } })).map((o) => o.buyerKey!)
-        : [];
+  const orderBuyers = ids.length
+    ? (await db.order.findMany({ where: { tenantId: ws.id, buyerKey: { in: ids }, status: { in: ["NEW", "CONFIRMED"] } }, select: { buyerKey: true } })).map((o) => o.buyerKey!)
+    : [];
   // Chats whose last message the assistant could not make out, or that it wants the owner to look at.
   const flags: Record<string, string> = {};
-  if (ws.kind !== "NEWS" && ids.length) {
+  if (ids.length) {
     const rows = await db.conversationMessage.findMany({
       where: { store: { tenantId: ws.id }, channelType: "DM", direction: "INBOUND", authorId: { in: ids }, createdAt: { gt: new Date(Date.now() - 3 * 86_400_000) } },
       orderBy: { createdAt: "desc" },

@@ -123,7 +123,6 @@ export const organization = (): Json => ({
     email: "hello@gituas.com",
     availableLanguage: ["Kurdish", "Arabic", "English"],
   },
-  subOrganization: { "@type": "Organization", name: "Hawalnoos", alternateName: "هەواڵنووس", url: "https://hawalnoos.com" },
   areaServed: [
     { "@type": "AdministrativeArea", name: "Kurdistan Region of Iraq" },
     { "@type": "Country", name: "Iraq" },

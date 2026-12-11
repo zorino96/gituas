@@ -2,7 +2,6 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { upload } from "@/lib/upload-client";
 import { ChevronLeft, ChevronRight, ImagePlus, Plus, Sparkles, X } from "lucide-react";
 
@@ -10,7 +9,7 @@ import { CAPTION_LIMITS, CITY_TAGS, captionProblems, mergeHashtags, YT_DESCRIPTI
 import type { PublishOutcome } from "@/lib/merchant/publish-core";
 import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
 import { useLang, useT } from "@/lib/i18n/client";
-import { useBase } from "../use-base";
+
 import { publishAction, suggestCaptionAction, tiktokContextAction, tiktokStatusAction, type TikTokContext } from "../actions";
 import { friendlyError, kuDateTime } from "../format";
 import { browserStore, clearDraft, readDraft, writeDraft } from "./draft";
@@ -84,17 +83,14 @@ export function PublishClient({
   /** Every connected account per platform; with more than one the person picks which. */
   accountLists: Record<Target, { id: string; name: string; avatarUrl: string | null }[]>;
   products: { id: string; name: string }[];
-  /** A news draft to post; `targets`, when given, are the only platforms switched on (e.g. TikTok from the videos list). */
-  initial?: { newsDraftId?: string; productId?: string; caption: string; media: Media; targets?: Target[] };
+  /** A post to start from (a Studio ad or the autopilot's last post); `targets`, when given, are the only platforms switched on (e.g. TikTok from the videos list). */
+  initial?: { productId?: string; caption: string; media: Media; targets?: Target[] };
   scheduled: ScheduledRow[];
-  /** AI pictures and videos in the composer (a shop only; absent in a newsroom). */
+  /** AI pictures and videos in the composer. */
   ai?: AiMediaConfig | null;
 }) {
-  const router = useRouter();
-  const base = useBase();
   const t = useT();
   const shortCopy = youtubeShortCopy(useLang());
-  const isNewsroom = base === "/newsroom";
 
   // media: the files of the post, in order. One file is a normal post; two to ten pictures and/or videos are a carousel (the first is the cover).
   const fileInput = useRef<HTMLInputElement>(null);
@@ -106,8 +102,6 @@ export function PublishClient({
   slotsRef.current = slots;
   const [mediaError, setMediaError] = useState<string | null>(null);
 
-  // news draft — dropped the moment the post stops being that draft's post
-  const [newsDraftId, setNewsDraftId] = useState<string | null>(initial?.newsDraftId ?? null);
 
   // caption
   const [caption, setCaption] = useState(initial?.caption ?? "");
@@ -206,7 +200,7 @@ export function PublishClient({
   const uploading = slots.some((x) => !x.media);
   const room = roomFor(slots.length, story);
 
-  // Bring back this workspace's unpublished draft, unless the page opened with a news draft of its own.
+  // Bring back this workspace's unpublished draft, unless the page opened with a post of its own.
   useEffect(() => {
     const d = initial ? null : readDraft(browserStore(), workspaceId);
     if (d) {
@@ -230,9 +224,9 @@ export function PublishClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep the work as it changes. A news draft's post is not kept: its card belongs to that draft.
+  // Keep the work as it changes.
   useEffect(() => {
-    if (!draftReady || newsDraftId) return;
+    if (!draftReady) return;
     writeDraft(browserStore(), workspaceId, {
       caption,
       media,
@@ -244,7 +238,7 @@ export function PublishClient({
       ...(story ? { surface } : {}),
       savedAt: Date.now(),
     });
-  }, [draftReady, newsDraftId, workspaceId, caption, media, list, carousel, on, productId, mode, runAtLocal, story, surface]);
+  }, [draftReady, workspaceId, caption, media, list, carousel, on, productId, mode, runAtLocal, story, surface]);
 
   // Instagram and TikTok need media (photo or video); YouTube needs a video. Switch them off when that stops being true.
   useEffect(() => {
@@ -284,13 +278,6 @@ export function PublishClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on.TT, tt, t, sel.TT[0]]);
 
-  // The composer stops being "this news draft's post" the moment its media
-  // changes — its card belonged to that exact image.
-  function dropNewsDraft() {
-    if (!newsDraftId) return;
-    setNewsDraftId(null);
-    router.replace(`${base}/publish`);
-  }
 
   /** Add files to the post: each one appears as a thumbnail at once and uploads in turn. A story takes one file, a carousel up to ten. */
   async function pickFiles(files: File[]) {
@@ -318,7 +305,6 @@ export function PublishClient({
     }
     if (problem) setMediaError(problem);
     if (!picked.length) return;
-    dropNewsDraft();
     // The first file of a post switches Instagram (and TikTok) on, as it always did; adding more never switches anything back on.
     const first = slotsRef.current.length === 0;
     setSlots((s) => [...s, ...picked.map((x) => x.slot)]);
@@ -357,7 +343,6 @@ export function PublishClient({
   function attachAi(m: Media, aiCaption?: string | null) {
     setMediaError(null);
     setResults(null);
-    dropNewsDraft();
     for (const x of slotsRef.current) if (x.src.startsWith("blob:")) URL.revokeObjectURL(x.src);
     setSlots([{ key: newKey(), src: m.url, type: m.type, media: m, progress: 100 }]);
     setOn((o) => ({ ...o, IG: !!accounts.IG, TT: !!accounts.TT && !storyRef.current }));
@@ -368,7 +353,6 @@ export function PublishClient({
     for (const x of slotsRef.current) if (x.src.startsWith("blob:")) URL.revokeObjectURL(x.src);
     setSlots([]);
     if (fileInput.current) fileInput.current.value = "";
-    dropNewsDraft();
   }
 
   function removeSlot(key: string) {
@@ -378,7 +362,6 @@ export function PublishClient({
     setSlots(left);
     setMediaError(null);
     if (!left.length && fileInput.current) fileInput.current.value = "";
-    dropNewsDraft();
   }
 
   function moveSlot(index: number, by: -1 | 1) {
@@ -455,7 +438,7 @@ export function PublishClient({
               tiktok: on.TT ? { privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, branded } : undefined,
               accounts: chosenAccounts(),
               youtube: on.YT ? youtube : undefined,
-              newsDraftId: newsDraftId ?? undefined,
+
               productId: productId || undefined,
               ...fbVideoFields(),
             },
@@ -479,7 +462,7 @@ export function PublishClient({
       const r = await schedulePublishAction(
         story
           ? { caption: "", targets, media: media ?? undefined, accounts: chosenAccounts(), surface: "STORY" }
-          : { caption, targets, media: media ?? undefined, ...(carousel ? { mediaList: list } : {}), newsDraftId: newsDraftId ?? undefined, productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts(), ...fbVideoFields() },
+          : { caption, targets, media: media ?? undefined, ...(carousel ? { mediaList: list } : {}), productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts(), ...fbVideoFields() },
         runAtLocal,
       );
       if (!r.ok) {
@@ -617,13 +600,6 @@ export function PublishClient({
     <div className="gm-narrow">
       <h2 className="gm-title kufi">{t.publish.title}</h2>
       <p className="gm-sub">{t.publish.sub}</p>
-      {isNewsroom && !newsDraftId && !media && (
-        <p className="gm-note">
-          {t.publish.newsHintPre}{" "}
-          <Link href="/newsroom/news" className="gm-link">{t.publish.newsHintLink}</Link>{" "}
-          {t.publish.newsHintPost}
-        </p>
-      )}
       {draftRestored && (caption.trim() || media) && (
         <p className="gm-note">
           {t.publish.draftRestored}{" "}
@@ -634,7 +610,7 @@ export function PublishClient({
       )}
 
       {/* post or story: a story is Facebook and Instagram only, one picture or video, no caption */}
-      {!newsDraftId && (accounts.FB || accounts.IG) && (
+      {(accounts.FB || accounts.IG) && (
         <div className="gm-card" style={{ marginTop: 12 }}>
           <div className="gm-target">
             <p>{t.publish.surfaceSec}</p>
@@ -780,7 +756,7 @@ export function PublishClient({
       {story && storyVideoOutOfRange(media) && <p className="gm-note warn">{t.publish.storyVideoLength}</p>}
 
       {/* or make it with the AI: a picture, or a video like the ones of the video section */}
-      {!isNewsroom && ai && (
+      {ai && (
         // Kept mounted while a picture is attached (only hidden): the idea and the references are still there if the owner removes it and tries again.
         <div hidden={slots.length > 0}>
           <AiMediaPanel workspaceId={workspaceId} config={ai} productId={productId} disabled={uploading} hasMedia={slots.length > 0} onMedia={attachAi} />
@@ -798,60 +774,50 @@ export function PublishClient({
         dir="auto"
         value={caption}
         onChange={(e) => setCaption(e.target.value)}
-        placeholder={
-          isNewsroom ? t.publish.captionPlaceholderNews : t.publish.captionPlaceholderShop
-        }
+        placeholder={t.publish.captionPlaceholderShop}
         aria-label={t.publish.captionAria}
       />
       <div className="gm-between" style={{ marginTop: 8, flexWrap: "wrap" }}>
         <div className="gm-row" style={{ gap: 6, flexWrap: "wrap" }}>
           {/* Both are shop tools: the product-caption writer and the shops' city hashtags. */}
-          {!newsDraftId && !isNewsroom && (
-            <button type="button" className="gm-btn quiet small" onClick={suggest} disabled={suggesting}>
-              <Sparkles size={14} aria-hidden="true" />
-              {suggesting ? t.common.writing : t.publish.writeForMe}
-            </button>
-          )}
-          {!isNewsroom && (
-            <button type="button" className="gm-btn quiet small" onClick={() => setCaption((c) => mergeHashtags(c, CITY_TAGS))}>
-              {t.publish.cityTags}
-            </button>
-          )}
-          {!isNewsroom && (
-            <button
-              type="button"
-              className="gm-btn quiet small"
-              disabled={findingTags}
-              onClick={() =>
-                startTags(async () => {
-                  setTagsError(null);
-                  const r = await suggestHashtagsAction(productId || null);
-                  if (r.ok) setCaption((c) => mergeHashtags(c, r.tags));
-                  else setTagsError(r.error);
-                })
-              }
-            >
-              {findingTags ? t.publish.suggestingTags : t.publish.suggestTags}
-            </button>
-          )}
+          <button type="button" className="gm-btn quiet small" onClick={suggest} disabled={suggesting}>
+            <Sparkles size={14} aria-hidden="true" />
+            {suggesting ? t.common.writing : t.publish.writeForMe}
+          </button>
+          <button type="button" className="gm-btn quiet small" onClick={() => setCaption((c) => mergeHashtags(c, CITY_TAGS))}>
+            {t.publish.cityTags}
+          </button>
+          <button
+            type="button"
+            className="gm-btn quiet small"
+            disabled={findingTags}
+            onClick={() =>
+              startTags(async () => {
+                setTagsError(null);
+                const r = await suggestHashtagsAction(productId || null);
+                if (r.ok) setCaption((c) => mergeHashtags(c, r.tags));
+                else setTagsError(r.error);
+              })
+            }
+          >
+            {findingTags ? t.publish.suggestingTags : t.publish.suggestTags}
+          </button>
           {tagsError && <span className="gm-err" role="alert">{tagsError}</span>}
-          {!isNewsroom && (
-            <button
-              type="button"
-              className="gm-btn quiet small"
-              disabled={advising || (!caption.trim() && !media)}
-              onClick={() =>
-                startAdvice(async () => {
-                  setAdviceError(null);
-                  const r = await postAdviceAction({ caption, mediaUrl: media?.url ?? null, mediaType: media?.type ?? null, productId: productId || null });
-                  if (r.ok) setAdvice(r.advice);
-                  else setAdviceError(r.error);
-                })
-              }
-            >
-              {advising ? t.publish.advice.working : t.publish.advice.button}
-            </button>
-          )}
+          <button
+            type="button"
+            className="gm-btn quiet small"
+            disabled={advising || (!caption.trim() && !media)}
+            onClick={() =>
+              startAdvice(async () => {
+                setAdviceError(null);
+                const r = await postAdviceAction({ caption, mediaUrl: media?.url ?? null, mediaType: media?.type ?? null, productId: productId || null });
+                if (r.ok) setAdvice(r.advice);
+                else setAdviceError(r.error);
+              })
+            }
+          >
+            {advising ? t.publish.advice.working : t.publish.advice.button}
+          </button>
         </div>
         <span className={`gm-time ${captionIssues.length ? "gm-err" : ""}`} style={{ margin: 0 }}>
           {t.fmt.num([...caption].length)} / {t.fmt.num(limit)}
@@ -901,7 +867,7 @@ export function PublishClient({
                   ) : later && tg === "TT" ? (
                     t.publish.ttLiveOnly
                   ) : !account ? (
-                    <Link href={`${base}/settings`} className="gm-link">{t.publish.notConnected}</Link>
+                    <Link href="/app/settings" className="gm-link">{t.publish.notConnected}</Link>
                   ) : carouselReason ? (
                     <>{account} · {t.actions.publish[carouselReason]}</>
                   ) : needsMedia && tg === "YT" && media ? (

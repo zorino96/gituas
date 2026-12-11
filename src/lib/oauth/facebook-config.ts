@@ -18,8 +18,6 @@ export interface TenantFacts {
   tenantId: string;
   /** Redeemed a test code (Tenant.unlimited). */
   unlimited: boolean;
-  /** Newsroom desks keep their own connect exactly as it is. */
-  kind?: string;
 }
 
 /** The workspace ids named in INSIGHTS_REVIEW_TENANTS (comma separated). */
@@ -45,7 +43,7 @@ export function facebookLoginChoice(facts: TenantFacts, env: Env = process.env):
   const insightsId = env.FACEBOOK_LOGIN_CONFIG_ID_INSIGHTS?.trim() || undefined;
   if (!insightsId) return { configId: base, extraScopes: [], insights: false };
   const listed = reviewTenants(env).includes(facts.tenantId);
-  const redeemed = facts.unlimited && facts.kind !== "NEWS";
+  const redeemed = facts.unlimited;
   if (insightsForAll(env) || listed || redeemed) return { configId: insightsId, extraScopes: [INSIGHTS_SCOPE], insights: true };
   return { configId: base, extraScopes: [], insights: false };
 }

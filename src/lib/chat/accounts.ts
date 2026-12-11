@@ -86,9 +86,8 @@ export async function writeChatAccounts(tenantId: string, patch: Partial<Record<
   return { ok: true, choice: next };
 }
 
-/** Runs `fn` as the accounts the person chose for the chat in this workspace (a shop only; a desk names its accounts in its tools). */
-export async function withChatAccounts<T>(tenantId: string, kind: "shop" | "news", fn: () => Promise<T>): Promise<T> {
-  if (kind !== "shop") return fn();
+/** Runs `fn` as the accounts the person chose for the chat in this workspace. */
+export async function withChatAccounts<T>(tenantId: string, _kind: "shop", fn: () => Promise<T>): Promise<T> {
   const choice = await readChatAccounts(tenantId).catch(() => ({}) as AccountChoice);
   return Object.keys(choice).length ? withAccounts(choice, fn) : fn();
 }

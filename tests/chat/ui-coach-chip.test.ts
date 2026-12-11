@@ -17,21 +17,18 @@ vi.mock("next/link", () => ({
 import { ChatScreen } from "@/app/app/assistant/chat-screen";
 import { ChatFrame, type ChatApi } from "@/app/app/assistant/chat-shell";
 import { listForWorkspace, visibleQuickIds, workspaceMismatch } from "@/app/app/assistant/chat-frame-model";
-import { ChatCopyProvider, LangProvider } from "@/lib/i18n/client";
+import { LangProvider } from "@/lib/i18n/client";
 import { en } from "@/lib/i18n/en";
 import { ckb } from "@/lib/i18n/ckb";
 import { ar } from "@/lib/i18n/ar";
-import { NEWS_QUICK_IDS, QUICK_IDS } from "@/lib/chat/types";
+import { QUICK_IDS } from "@/lib/chat/types";
 
 const support = { url: "https://example.test", display: "+0" };
-const render = (props: Record<string, unknown>, lang: "en" | "ckb" | "ar" = "en", kind: "shop" | "news" = "shop") =>
+const render = (props: Record<string, unknown>, lang: "en" | "ckb" | "ar" = "en") =>
   renderToStaticMarkup(
     createElement(LangProvider, {
       lang,
-      children: createElement(ChatCopyProvider, {
-        kind,
-        children: createElement(ChatScreen, { workspaceId: "w1", thread: null, initialMessages: [], remaining: null, support, ...props } as never),
-      }),
+      children: createElement(ChatScreen, { workspaceId: "w1", thread: null, initialMessages: [], remaining: null, support, ...props } as never),
     }),
   );
 
@@ -41,9 +38,7 @@ describe("visibleQuickIds", () => {
     expect(visibleQuickIds(QUICK_IDS, { coachOn: true })).toEqual([...QUICK_IDS]);
   });
 
-  it("changes nothing for a list that has no such button (the desk's)", () => {
-    expect(visibleQuickIds(NEWS_QUICK_IDS, { coachOn: false })).toBe(NEWS_QUICK_IDS);
-    expect(visibleQuickIds(NEWS_QUICK_IDS, { coachOn: true })).toBe(NEWS_QUICK_IDS);
+  it("changes nothing for an empty list", () => {
     expect(visibleQuickIds([], { coachOn: false })).toEqual([]);
   });
 
@@ -67,12 +62,6 @@ describe("the shortcut buttons of the shop's chat", () => {
     expect(render({ coachOn: true }, "ar")).toContain(ar.chat.quick.coach.label);
   });
 
-  it("leave the desk's six as they are", () => {
-    // (the shell's kind decides when the screen is inside a frame; here the list is given, as the dev preview does)
-    const html = render({ quickIds: NEWS_QUICK_IDS }, "en", "news");
-    expect(html).toContain("New stories");
-    expect(html).not.toContain(en.chat.quick.coach.label);
-  });
 });
 
 describe("a screen made for another workspace than its frame", () => {
@@ -112,9 +101,7 @@ describe("a screen drawn inside a frame of another workspace", () => {
     renderToStaticMarkup(
       createElement(LangProvider, {
         lang,
-        children: createElement(ChatCopyProvider, {
-          kind: "shop",
-          children: createElement(ChatFrame, {
+        children: createElement(ChatFrame, {
             api,
             kind: "MERCHANT",
             workspace: "Shop A",
@@ -124,7 +111,6 @@ describe("a screen drawn inside a frame of another workspace", () => {
             support,
             children: createElement(ChatScreen, { workspaceId: pageWorkspaceId, thread: null, initialMessages: [], remaining: null, support } as never),
           } as never),
-        }),
       }),
     );
 

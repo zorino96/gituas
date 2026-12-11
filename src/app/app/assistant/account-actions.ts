@@ -13,7 +13,7 @@ import type { Actor } from "@/lib/chat/confirm";
 import { actorFromSession } from "@/lib/chat/session";
 import type { ChatErrorCode, ChatKind } from "@/lib/chat/types";
 import { db } from "@/lib/db";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
 import { WA_APP_ID, WA_CONFIG_ID, WA_GRAPH } from "@/lib/whatsapp/cloud";
 
@@ -30,13 +30,13 @@ export interface ChatAccountsState {
   kind: ChatKind;
   /** Every connected account, per platform, oldest first. */
   lists: Record<AccountPlatform, AccountItem[]>;
-  /** The account the chat works with, per platform (null: none connected, or a desk, which names its accounts in its tools). */
+  /** The account the chat works with, per platform (null: none connected). */
   selected: Record<AccountPlatform, string | null>;
   canConfigure: boolean;
   /** Facebook Pages and Instagram accounts whose token has run out: still connected, but they must be connected again (never in `lists`). */
   expired?: Partial<Record<AccountPlatform, AccountItem[]>>;
   /**
-   * A shop's WhatsApp number: its display phone and verified name, or null when none is connected. Absent for a desk (no WhatsApp there)
+   * A shop's WhatsApp number: its display phone and verified name, or null when none is connected.
    * and when it could not be read (the card then only links to the WhatsApp page).
    */
   whatsapp?: { phone: string; name: string } | null;
@@ -76,7 +76,7 @@ async function gate(workspaceId: unknown): Promise<Gate> {
 
 /**
  * The lists and the chosen accounts of this workspace. `choice` is the choice just saved (the cookie written in this very request is not
- * read back); without it the saved choice is read. A desk has no choice: its tools name their accounts.
+ * read back); without it the saved choice is read.
  */
 async function stateOf(actor: Actor, choice?: AccountChoice): Promise<ChatAccountsState> {
   const lists = await loadAccountLists(actor.tenantId);
@@ -150,7 +150,7 @@ export async function chooseChatAccountAction(input: { platform: AccountPlatform
   if (!g.ok) return g;
   const parsed = ChooseInput.safeParse(input);
   if (!parsed.success) return { ok: false, code: "badrequest" };
-  // A desk names its accounts in its tools; there is nothing for the chat to switch.
+  // Nothing to switch.
   if (g.actor.kind !== "shop") return { ok: false, code: "forbidden" };
   const { platform, id } = parsed.data;
   try {

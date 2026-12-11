@@ -32,7 +32,7 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
       )}
 
       <Lead>
-        دەتوانیت لە هەر کاتێکدا داتاکانی Gituas یان Hawalnoos ی خۆت بسڕیتەوە. ئەم لاپەڕەیە
+        دەتوانیت لە هەر کاتێکدا داتاکانی Gituas ی خۆت بسڕیتەوە. ئەم لاپەڕەیە
         ڕوونی دەکاتەوە چۆن، و بە وردی چی دەسڕێتەوە.
       </Lead>
 
@@ -48,10 +48,7 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
           <ExtLink href="https://gituas.com/app/whatsapp">gituas.com/app/whatsapp</ExtLink> بۆ
           ژمارەی WhatsApp ی خۆت.
         </LI>
-        <LI>
-          Hawalnoos:{" "}
-          <ExtLink href="https://hawalnoos.com/newsroom/settings">hawalnoos.com/newsroom/settings</ExtLink>.
-        </LI>
+
       </UL>
       <P>
         پچڕاندن دەستبەجێ تۆکنەکانی دەستپێگەیشتن (access tokens) کە بۆ ئەو ئەکاونتە هەمانە
@@ -69,7 +66,7 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
       <P>
         ئیمەیڵێک بنێرە بۆ <ExtLink href={REQUEST}>hello@gituas.com</ExtLink> لەو ئیمەیڵەوە
         کە لەسەر ئەکاونتەکەتە، بە بابەتی (subject) «Data Deletion Request» و ناوی
-        دوکان یان دەزگای ڕاگەیاندنەکەت. ئێمە دڵنیا دەبینەوە کە داواکارییەکە لە تۆوەیە، پاشان
+        دوکان یان کارەکەت. ئێمە دڵنیا دەبینەوە کە داواکارییەکە لە تۆوەیە، پاشان
         ئەکاونتەکەت و هەموو داتاکانی لە ماوەی 30 ڕۆژدا دەسڕینەوە، و لە ماوەی 7 ڕۆژدا بۆ داتای
         YouTube. ئەگەر ناتوانیت بچیتە ژوورەوە یان چیتر دەستت بەو ئیمەیڵە ناگات، هەر بۆمان
         بنووسە و یارمەتیت دەدەین بسەلمێنیت ئەکاونتەکە هی تۆیە.
@@ -85,7 +82,7 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
         <LI>کۆمێنت، نامە ڕاستەوخۆکان و نامەکانی WhatsApp کە لە ئەکاونتەکانتەوە هەڵمانگرتوون.</LI>
         <LI>بەرهەم، داواکاری (order) و زانیاری کڕیارەکان لە دوکانەکەتدا.</LI>
         <LI>
-          ڕەشنووس، کەپشن، خشتەی بڵاوکردنەوە، کارتی هەواڵ، ڤیدیۆ، و ئەو وێنە و کلیپانەی
+          ڕەشنووس، کەپشن، خشتەی بڵاوکردنەوە، ڤیدیۆ، و ئەو وێنە و کلیپانەی
           بارتکردوون.
         </LI>
         <LI>لۆگەکانی کە داتای کەسیی تۆیان تێدایە، بە پێی ئەو ئیستیسنا سنووردارانەی لە خوارەوە باس کراون.</LI>

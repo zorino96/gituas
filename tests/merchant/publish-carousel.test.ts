@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // the viewer's language and publish nothing at all, and a single post (or a list of one) behaves exactly as before.
 
 const create = vi.fn(async (_a: unknown) => ({}));
-vi.mock("@/lib/db", () => ({ db: { auditLog: { create: (a: unknown) => create(a) }, newsDraft: { findFirst: vi.fn(async () => null) } } }));
+vi.mock("@/lib/db", () => ({ db: { auditLog: { create: (a: unknown) => create(a) } } }));
 vi.mock("@/app/app/data", () => ({ loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] })) }));
 const fbPublish = vi.fn();
 vi.mock("@/lib/publishers/facebook", () => ({ publishToFacebookPage: (...a: unknown[]) => fbPublish(...a) }));
@@ -18,7 +18,6 @@ const ttPhoto = vi.fn();
 vi.mock("@/lib/publishers/tiktok", () => ({ getTikTokPostContext: (...a: unknown[]) => ttContext(...a), publishPhotoToTikTok: (...a: unknown[]) => ttPhoto(...a), publishToTikTok: (...a: unknown[]) => ttVideo(...a) }));
 const tag = vi.fn();
 vi.mock("@/lib/shop/state", () => ({ tagPublishedPost: (...a: unknown[]) => tag(...a) }));
-vi.mock("@/lib/news/publish-record", () => ({ recordNewsPublish: vi.fn() }));
 const park = vi.fn();
 vi.mock("@/lib/publishers/instagram-finish", () => ({ parkInstagramContainer: (...a: unknown[]) => park(...a) }));
 
@@ -158,8 +157,7 @@ describe("refusals: a clear sentence, in the viewer's language, and nothing is p
     expect(igPublish.mock.calls[0][1].items).toHaveLength(10);
   });
 
-  it("a news card as a carousel, a file of another workspace, a PNG for Instagram, a malformed item", async () => {
-    expect(await publishForWorkspace(ws, post({ newsDraftId: "d1" }), en)).toEqual({ error: m.carouselNoNews });
+  it("a file of another workspace, a PNG for Instagram, a malformed item", async () => {
     const other = { url: "https://media.gituas.com/merchant/t2/x.jpg", pathname: "merchant/t2/x.jpg", type: "IMAGE" as const };
     expect(await publishForWorkspace(ws, post({ mediaList: [photo(1), other] }), en)).toEqual({ error: m.badFile });
     const png = { url: "https://media.gituas.com/merchant/t1/x.png", pathname: "merchant/t1/x.png", type: "IMAGE" as const };
@@ -170,11 +168,11 @@ describe("refusals: a clear sentence, in the viewer's language, and nothing is p
   });
 
   it("the sentences exist, differ and read naturally in ckb, ar and en", () => {
-    for (const k of ["carouselTooMany", "carouselNoYoutube", "carouselFbPhotosOnly", "carouselTtPhotosOnly", "carouselNoNews"] as const) {
+    for (const k of ["carouselTooMany", "carouselNoYoutube", "carouselFbPhotosOnly", "carouselTtPhotosOnly"] as const) {
       expect(new Set([ckb, ar, en].map((d) => d.actions.publish[k])).size).toBe(3);
     }
-    expect(carouselProblem(["FB"], [photo(1), video(2)], undefined, ckb.actions.publish)).toBe(ckb.actions.publish.carouselFbPhotosOnly);
-    expect(carouselProblem(["TT"], [photo(1), video(2)], undefined, ar.actions.publish)).toBe(ar.actions.publish.carouselTtPhotosOnly);
+    expect(carouselProblem(["FB"], [photo(1), video(2)], ckb.actions.publish)).toBe(ckb.actions.publish.carouselFbPhotosOnly);
+    expect(carouselProblem(["TT"], [photo(1), video(2)], ar.actions.publish)).toBe(ar.actions.publish.carouselTtPhotosOnly);
   });
 });
 

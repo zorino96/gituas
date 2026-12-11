@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { MANUAL_MS, refreshAiAudience } from "@/lib/orders/ai-audience";
 import { currentWorkspace } from "../data";
 
@@ -12,7 +12,7 @@ import { currentWorkspace } from "../data";
 export async function refreshAudienceAction(): Promise<{ ok: true } | { ok: false; error: string }> {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (ws.kind !== "MERCHANT" || !can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (ws.kind !== "MERCHANT" || !can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
   const last = await db.audienceInsight.findUnique({ where: { tenantId: ws.id }, select: { updatedAt: true } });
   if (last && Date.now() - last.updatedAt.getTime() < MANUAL_MS) return { ok: false, error: t.orders.boost.ai.onceADay };
   const r = await refreshAiAudience(ws.id);

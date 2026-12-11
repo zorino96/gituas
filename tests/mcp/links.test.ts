@@ -287,16 +287,13 @@ describe("upload link and /api/mcp/upload", () => {
     expect((await post({ t, step: "complete" })).status).toBe(200);
   });
 
-  it("complete without a presign, a bad token, a demoted member, a news desk and the kill switch all refuse", async () => {
+  it("complete without a presign, a bad token, a demoted member and the kill switch all refuse", async () => {
     const t = await mk("image");
     expect((await post({ t, step: "complete" })).status).toBe(400);
     expect((await post({ t: "nope", step: "presign", contentType: "image/png", size: 1 })).status).toBe(400);
     h.members[0].role = "EDITOR";
     expect((await post({ t, step: "presign", contentType: "image/png", size: 1 })).status).toBe(403);
     h.members[0].role = "OWNER";
-    h.members[0].tenant.kind = "NEWS";
-    expect((await post({ t, step: "presign", contentType: "image/png", size: 1 })).status).toBe(403);
-    h.members[0].tenant.kind = "MERCHANT";
     process.env.MCP_TENANTS = "other";
     expect((await post({ t, step: "presign", contentType: "image/png", size: 1 })).status).toBe(404);
     delete process.env.MCP_TENANTS;

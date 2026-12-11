@@ -3,7 +3,7 @@
 // keep theirs. Looking things up through the quick buttons uses no model, so it costs no turn at all.
 // Owner decision 2026-12-07: a shop has NO usage limit from us other than the plan it paid for. The allowance (money) is the only guard;
 // per-day and per-month counts of turns, changes, posts, sends and shortcuts are NO_CAP for shops (the counters still tick, harmlessly).
-// News desks keep their own plan-based numbers below.
+
 
 import type { SlotMetric } from "@/lib/ai/slots";
 
@@ -23,28 +23,7 @@ export function chatCaps(_aiUsd: number): { month: number; day: number } {
 /** A workspace with no shop has no allowance to count against: it gets a few turns, uncounted, to get started. */
 export const NO_SHOP_CHAT_CAPS = { month: 6, day: 3 } as const;
 
-/**
- * A news desk has no shop, so no AI allowance to meter against: its chat is bounded by plan-based turns and the per-turn cost cap
- * instead (the older desk assistant had 120 a month and 20 a day for everyone). Sized so that even the busiest plan's worst case is a
- * small part of what it pays. A frozen desk (trial over, nothing paid) gets no typed turns; a trial gets a few.
- */
-export function newsChatCaps(i: { plan: string; reason: "paid" | "trial" | "legacy" | "frozen" }): { month: number; day: number } {
-  if (i.reason === "frozen") return { month: 0, day: 0 };
-  if (i.reason === "trial") return { month: 40, day: 10 };
-  switch (i.plan) {
-    case "LITE":
-      return { month: 60, day: 12 };
-    case "AUTO":
-      return { month: 600, day: 120 };
-    case "ENTERPRISE":
-      return { month: 2_000, day: 400 };
-    default:
-      return { month: 150, day: 30 };
-  }
-}
-export const NEWS_QUICK_PER_DAY = 60;
-
-/** Shortcut buttons use no model: a shop has no daily count on them. (A desk's and a no-shop workspace's stay.) */
+/** Shortcut buttons use no model: a shop has no daily count on them. (A no-shop workspace's stays.) */
 export const CHAT_QUICK_PER_DAY = NO_CAP;
 export const NO_SHOP_QUICK_PER_DAY = 30;
 
@@ -54,7 +33,7 @@ export const NO_SHOP_QUICK_PER_DAY = 30;
  */
 export const TURN_COST_MICRO = 40_000;
 
-/** Failed turns given back in a day: a failure that was paid for must not loop for free. Only workspaces whose turns are counted at all (desks, no-shop) use it. */
+/** Failed turns given back in a day: a failure that was paid for must not loop for free. Only workspaces whose turns are counted at all (no-shop) use it. */
 export const CHAT_REFUNDS_PER_DAY = 5;
 
 /**
@@ -67,9 +46,7 @@ export const POSTS_PER_DAY = NO_CAP;
 /** What AI apps connected through /mcp may send in a day and in one hour: no count limit (the Free plan's monthly buckets are the Free plan itself). */
 export const MCP_OUTBOUND_PER_DAY = NO_CAP;
 export const MCP_OUTBOUND_PER_HOUR = NO_CAP;
-/** A news desk publishes many more stories than a shop posts: its fences are higher (the autopilot is not counted by either). */
-export const NEWS_ACTIONS_PER_DAY = 120;
-export const NEWS_POSTS_PER_DAY = 60;
+
 
 export const LIMITS = {
   /** Model calls in one turn. */

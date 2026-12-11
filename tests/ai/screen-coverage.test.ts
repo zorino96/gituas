@@ -20,7 +20,7 @@ const KNOWN = new Set([
   "lib/ai/catalog.ts", "lib/ai/credit.ts",
   "app/api/cron/ai-models/route.ts", "app/api/cron/voice-lab/route.ts",
   "app/(legal)/i18n/privacy.ar.tsx", "app/(legal)/i18n/privacy.ku.tsx", "app/(legal)/privacy/page.tsx",
-  "app/app/actions.ts", "lib/advideo/subject.ts", "lib/advideo/write.ts", "lib/shop/smart.ts", "lib/news/ai-picture.ts",
+  "app/app/actions.ts", "lib/advideo/subject.ts", "lib/advideo/write.ts", "lib/shop/smart.ts",
 ]);
 
 describe("danger filter coverage", () => {

@@ -8,7 +8,7 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { peekLink } from "@/lib/mcp/links";
 import { readTikTokLink } from "@/lib/mcp/tiktok-link";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { TikTokLinkClient } from "./tiktok-client";
 
 export const dynamic = "force-dynamic";

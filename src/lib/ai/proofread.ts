@@ -1,5 +1,5 @@
 // The Sorani proofreader: the Kurdish Keyboard project's "Gochan" door (a Cloudflare Worker of the owner's own) in front of the
-// proofreading model at pawan.krd. Only PUBLIC text goes through it (news drafts, video scripts, shop captions), never a buyer's
+// proofreading model at pawan.krd. Only PUBLIC text goes through it (video scripts, shop captions), never a buyer's
 // message. It only ever improves a text: every failure, every slow answer and every answer that changed a number, a name, a link or
 // a hashtag is thrown away and the text stays as it was.
 //   PROOFREAD_ENABLED=0   switches it off
@@ -93,7 +93,7 @@ export interface ProofreadOptions {
   timeoutMs?: number;
   /**
    * A documented story's lines: a correction that changes the Sorani number words (a year or a count written as words) is thrown away
-   * and the original line kept (see numberWordSignature). Off by default: an ad, a caption or a news text is proofread as before.
+   * and the original line kept (see numberWordSignature). Off by default: an ad, or a caption is proofread as before.
    */
   numberWords?: boolean;
 }
@@ -160,11 +160,4 @@ export async function polishAdRaw(raw: unknown, opts: ProofreadOptions = {}): Pr
   const copy = scenes.map((s) => ({ ...s }));
   idx.forEach((i, k) => (copy[i].voice = voices[k]));
   return { ...r, scenes: copy, ...(caption?.changed ? { caption: caption.text } : {}) };
-}
-
-/** A news reel script with its spoken sentences corrected. */
-export async function polishReelSegments<S extends { say: string }>(segments: S[], opts: ProofreadOptions = {}): Promise<S[]> {
-  if (!proofreadEnabled()) return segments;
-  const fixed = await proofreadLines(segments.map((s) => s.say), opts);
-  return segments.map((s, i) => (fixed[i] === s.say ? s : { ...s, say: fixed[i] }));
 }

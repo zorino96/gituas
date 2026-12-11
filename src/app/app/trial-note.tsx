@@ -8,7 +8,7 @@ import { workspacePays } from "@/lib/shop/smart-gate";
 
 /**
  * ML-4: where a new Free workspace stands in its trial (the first 15 orders or 300 AI replies). Shown on Today, the automation
- * screen and the billing screen. Nothing at all for a workspace that existed before the trial, a paid plan or a newsroom.
+ * screen and the billing screen. Nothing at all for a workspace that existed before the trial or a paid plan.
  * While the trial runs it is a quiet progress line; when it is over (or the account was already used) it says what still
  * works and offers the two ways to turn AI replies back on. A failure only hides the note.
  */

@@ -1,4 +1,4 @@
-// The parts of the chat frame and screen that differ between the shop (/app) and the news desk (/newsroom), kept free of React
+// The parts of the chat frame and screen that of the shop's chat (/app), kept free of React
 // so they can be tested: which chat the address names, which links a card may draw, and when the history list is asked again.
 
 import type { ChatKind, ThreadSummary } from "@/lib/chat/types";
@@ -10,11 +10,8 @@ import { safeHref } from "./chat-model";
  */
 export const TITLE_REFRESH_MS = 4_000;
 
-/** The frame is told "MERCHANT" or "NEWS" (the workspace's kind); the chat core calls the same two "shop" and "news". */
-export const chatKindOf = (frameKind: "MERCHANT" | "NEWS"): ChatKind => (frameKind === "NEWS" ? "news" : "shop");
-
 /**
- * The stored chat the address names, or null. The prefix is whatever `thread("")` gives ("/app/assistant/", "/newsroom/assistant/"),
+ * The stored chat the address names, or null. The prefix is whatever `thread("")` gives ("/app/assistant/"),
  * so no screen has its own pattern. A prefix with a query in it (the dev preview) never matches a path.
  */
 export function activeThreadId(path: string, threadHref: (id: string) => string): string | null {
@@ -24,16 +21,11 @@ export function activeThreadId(path: string, threadHref: (id: string) => string)
 }
 
 /** Whether a path is one of the chat's screens: `<base>/assistant` or anything below it. */
-export const isChatPathFor = (base: "/app" | "/newsroom", path: string): boolean => path === `${base}/assistant` || path.startsWith(`${base}/assistant/`);
+export const isChatPathFor = (base: "/app", path: string): boolean => path === `${base}/assistant` || path.startsWith(`${base}/assistant/`);
 
-/**
- * A link from a view block. The shop's blocks may link anywhere inside the app. A desk's may only link inside /newsroom (or to an
- * https address): hawalnoos.com bounces every /app path to the shop's domain, so a link to /app would leave the desk.
- */
-export function safeHrefFor(kind: ChatKind, href: string | undefined): { href: string; external: boolean } | null {
-  const safe = safeHref(href);
-  if (!safe || safe.external || kind === "shop") return safe;
-  return /^\/newsroom(?:[/?#]|$)/.test(safe.href) ? safe : null;
+/** A link from a view block: anywhere inside the app, or an https address. */
+export function safeHrefFor(_kind: ChatKind, href: string | undefined): { href: string; external: boolean } | null {
+  return safeHref(href);
 }
 
 /**

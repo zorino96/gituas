@@ -4,7 +4,7 @@ import { mcpAllowlistActive, mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flag
 import { issueCode, MCP_RESOURCE, OAuthError } from "@/lib/mcp/oauth";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { safeNext } from "@/lib/safe-next";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { ensureShop } from "@/lib/shop/ensure-shop";
 import { allScopesKnown, formatScopes, isValidChallenge, redirectUriRegistered, requestedScopes, type McpScope } from "@/lib/mcp/tokens";
 
@@ -130,7 +130,7 @@ export function authorizeSignupUrl(p: Raw): string {
 
 /**
  * The shops this person may connect an AI app to. A person with no shop of their own (a brand-new
- * sign-up, or a newsroom-only account) gets one made here with the same logic as "create a shop" on
+ * sign-up) gets one made here with the same logic as "create a shop" on
  * /app, so the consent screen is never a dead end. Skipped while MCP_TENANTS limits the test to
  * named workspaces, since a new shop could not be in that list anyway. Several shops: all are returned
  * and the page shows its picker.

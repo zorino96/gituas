@@ -11,7 +11,7 @@ describe("connectErrorNotice", () => {
       expect(limit.text).toBe(d.settings.connectErrors.account_limit);
       expect(limit.upgrade).toBe(true);
       const na = connectErrorNotice("not_allowed", d)!;
-      expect(na.text).toBe(d.nr.team.roles.notAllowed);
+      expect(na.text).toBe(d.common.notAllowed);
       expect(na.upgrade).toBe(false);
       const denied = connectErrorNotice("access_denied", d)!;
       expect(denied.text).toBe(d.settings.connectErrors.access_denied);

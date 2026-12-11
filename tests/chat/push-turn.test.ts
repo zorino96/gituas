@@ -16,7 +16,6 @@ vi.mock("@/lib/ai/chat", () => ({ chatStep: vi.fn() }));
 vi.mock("@/lib/ai/for-store", () => ({ aiForTenant: async () => ({ meter: undefined }) }));
 vi.mock("@/lib/ai/slots", () => ({ claimSlot: m.claimSlot, refundSlot: m.refundSlot, slotsUsed: async () => ({ day: 0, month: 0 }), takeDaily: m.takeDaily }));
 vi.mock("@/lib/ai/meter", () => ({ OPTIONAL_SHARE: 0.5, spentOf: async () => ({ total: 0, opus: 0 }) }));
-vi.mock("@/lib/billing/trial", () => ({ newsroomAccess: () => ({ active: true, reason: "paid", daysLeft: 30 }) }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: async () => ({ aiUsd: 5 }) }));
 vi.mock("@/lib/coach/enabled", () => ({ coachEnabled: () => false }));
 vi.mock("@/lib/chat/snapshot", () => ({ snapshotFor: async () => "" }));

@@ -30,8 +30,8 @@ export interface HealthCtx {
   tenantId: string;
   lang: Lang;
   kind: ChatKind;
-  /** "/app" for a shop, "/newsroom" for a news desk. */
-  base: "/app" | "/newsroom";
+  /** The app's address prefix. */
+  base: "/app";
   now: Date;
 }
 
@@ -106,8 +106,7 @@ export const N = {
   rule: noun("یاسا", { one: "قاعدة واحدة", two: "قاعدتان", twoObl: "قاعدتين", few: "قواعد", many: "قاعدةً" }, ["rule", "rules"]),
   time: noun("جار", { one: "مرة واحدة", two: "مرتان", twoObl: "مرتين", few: "مرات", many: "مرة" }, ["time", "times"]),
   action: noun("کار", { one: "إجراء واحد", two: "إجراءان", twoObl: "إجراءين", few: "إجراءات", many: "إجراءً" }, ["action", "actions"]),
-  story: noun("هەواڵی نوێ", { one: "خبر جديد واحد", two: "خبران جديدان", twoObl: "خبرين جديدين", few: "أخبار جديدة", many: "خبراً جديداً" }, ["new story", "new stories"]),
-  source: noun("سەرچاوە", { one: "مصدر واحد", two: "مصدران", twoObl: "مصدرين", few: "مصادر", many: "مصدراً" }, ["source", "sources"]),
+
   day: noun("ڕۆژ", { one: "يوم واحد", two: "يومان", twoObl: "يومين", few: "أيام", many: "يوماً" }, ["day", "days"]),
   hour: noun("کاتژمێر", { one: "ساعة واحدة", two: "ساعتان", twoObl: "ساعتين", few: "ساعات", many: "ساعة" }, ["hour", "hours"]),
 } as const;
@@ -141,9 +140,7 @@ export const AREA_LABEL: Record<string, Words> = {
   settings: words("ڕێکخستنەکان", "الإعدادات", "Settings"),
   rules: words("یاساکان", "القواعد", "Rules"),
   chat_actions: words("کارەکانی چات", "إجراءات المحادثة", "Chat actions"),
-  autopilot: words("ئۆتۆپایلۆت", "الطيار الآلي", "Autopilot"),
-  sources: words("سەرچاوەکانی هەواڵ", "مصادر الأخبار", "News sources"),
-  plan: words("پلان", "الخطة", "Plan"),
+
 };
 export const areaLabel = (area: string, lang: Lang): string => AREA_LABEL[area]?.[lang] ?? area;
 

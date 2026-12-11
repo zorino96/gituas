@@ -10,7 +10,7 @@ import { authorizeCallbackUrl, authorizeLoginUrl, connectStartHref, consentWorks
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { consentRequestHash, consumePending, PENDING_COOKIE, PENDING_COOKIE_PATH, PENDING_TTL_SEC, signPending } from "@/lib/mcp/pending-consent";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 
 /** Allow or Deny. Everything is checked again from the posted fields; the result is the address to send the person to. */
 export async function decideAction(

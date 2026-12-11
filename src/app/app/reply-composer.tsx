@@ -6,7 +6,6 @@ import { Sparkles, Send } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { draftReplyAction } from "./actions";
 import { friendlyError } from "./format";
-import { useBase } from "./use-base";
 
 /**
  * The reply box shared by comments and messages. The AI suggestion only fills
@@ -32,8 +31,7 @@ export function ReplyComposer({
   /** A picture is waiting to go: send may be pressed with no text. */
   canSendEmpty?: boolean;
 }) {
-  // The WhatsApp order link is a shop tool; a newsroom has no orders.
-  const isShop = useBase() === "/app";
+  // The WhatsApp order link is a shop tool;.
   const t = useT();
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -83,17 +81,15 @@ export function ReplyComposer({
             <Sparkles size={14} aria-hidden="true" />
             {drafting ? t.common.writing : t.composer.aiSuggest}
           </button>
-          {isShop && (
-            <button
-              type="button"
-              className="gm-btn quiet small"
-              onClick={addWhatsApp}
-              disabled={!waUrl || sending}
-              title={waUrl ? undefined : t.composer.whatsappLinkTitle}
-            >
-              {t.composer.whatsappLink}
-            </button>
-          )}
+          <button
+            type="button"
+            className="gm-btn quiet small"
+            onClick={addWhatsApp}
+            disabled={!waUrl || sending}
+            title={waUrl ? undefined : t.composer.whatsappLinkTitle}
+          >
+            {t.composer.whatsappLink}
+          </button>
         </div>
         <div className="gm-row" style={{ gap: 6 }}>
           <span className={`gm-time ${tooLong ? "gm-err" : ""}`} style={{ margin: 0 }}>
@@ -110,7 +106,7 @@ export function ReplyComposer({
           </button>
         </div>
       </div>
-      {isShop && !waUrl && <p className="gm-hint">{t.composer.whatsappHint}</p>}
+      {!waUrl && <p className="gm-hint">{t.composer.whatsappHint}</p>}
       {error && <p className="gm-err">{error}</p>}
     </div>
   );

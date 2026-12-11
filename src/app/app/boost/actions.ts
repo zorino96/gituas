@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { currentActor } from "@/lib/mcp/actor";
 import { dict, getLang } from "@/lib/i18n";
 import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { analyzePost } from "@/lib/boost/analyze";
 import { runTikTokBrief } from "@/lib/ads/tiktok-boost";
@@ -30,7 +30,7 @@ export async function analyzePostAction(input: { platform: "FB" | "IG"; postId: 
   const b = t.boost;
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   if (ws.kind !== "MERCHANT") return { ok: false, error: b.shopOnly };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
   const platform = input?.platform === "IG" ? "IG" : input?.platform === "FB" ? "FB" : null;
   const postId = String(input?.postId ?? "");
   if (!platform || !/^[\d_]{3,60}$/.test(postId)) return { ok: false, error: b.notFound };
@@ -62,7 +62,7 @@ export async function moveInstagramAction(input: { storeId: string; igUserId: st
   const b = t.boost;
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   if (ws.kind !== "MERCHANT") return { ok: false, error: b.shopOnly };
-  if (!can(ws.role, "configure")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
   const igUserId = String(input?.igUserId ?? "");
   const [target, cred] = await Promise.all([
     db.store.findFirst({ where: { id: String(input?.storeId ?? ""), tenantId: ws.id }, select: { id: true, igUserId: true } }),

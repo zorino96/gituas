@@ -3,9 +3,9 @@
 
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
-import { can, type Role } from "@/lib/newsroom/roles";
+import { can, type Role } from "@/lib/workspace/roles";
 import { scopedAccount, type AccountChoice, type ScopedProvider } from "@/lib/oauth/account-scope";
-import { ACTIONS_PER_DAY, LIMITS, NEWS_ACTIONS_PER_DAY, NEWS_POSTS_PER_DAY, POSTS_PER_DAY } from "./budget";
+import { ACTIONS_PER_DAY, LIMITS, POSTS_PER_DAY } from "./budget";
 import {
   argsHashOf,
   attachmentsOf,
@@ -112,9 +112,9 @@ export async function executeClaimedRun(i: {
   // from the request), and the card named the old one: nothing runs, and nothing was counted yet, so there is nothing to give back.
   if (i.how === "CONFIRMED" && accountsChanged(run.card)) return fail(say("accountChanged", actor.lang));
 
-  if ((await takeDaily(actor.tenantId, ACTIONS_METRIC, 1, actor.kind === "news" ? NEWS_ACTIONS_PER_DAY : ACTIONS_PER_DAY)) < 1) return fail(say("actionsLimit", actor.lang));
+  if ((await takeDaily(actor.tenantId, ACTIONS_METRIC, 1, ACTIONS_PER_DAY)) < 1) return fail(say("actionsLimit", actor.lang));
   const isPost = tool.countsAsPost === true || POST_TOOLS.has(tool.name);
-  if (isPost && (await takeDaily(actor.tenantId, POSTS_METRIC, 1, actor.kind === "news" ? NEWS_POSTS_PER_DAY : POSTS_PER_DAY)) < 1) {
+  if (isPost && (await takeDaily(actor.tenantId, POSTS_METRIC, 1, POSTS_PER_DAY)) < 1) {
     await giveBack(actor.tenantId, ACTIONS_METRIC);
     return fail(say("actionsLimit", actor.lang));
   }

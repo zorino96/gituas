@@ -131,7 +131,7 @@ class CarouselStepError extends Error {}
  * Publish one photo, Reel, Story or carousel. Every Graph call times out after 15 s.
  *
  * `deadlineMs` is how long the whole publish may take, for a caller with a hard limit of its
- * own (the newsroom autopilot gives 30 s). Under it the container is polled only while there
+ * own (the shop autopilot gives it one). Under it the container is polled only while there
  * is still time to publish, and media_publish is not sent at all once too little is left: a
  * post that goes out after the caller stopped listening would never be recorded. Without it
  * the publish waits for the container as it always did (up to about 45 s).

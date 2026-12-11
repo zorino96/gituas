@@ -3,7 +3,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { accountRoom, AccountLimitError } from "@/lib/oauth/account-limit";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { findProvider, type ProviderConfig } from "@/lib/oauth/registry";
 import { activeTikTokApp, withTikTokAppMarker } from "@/lib/oauth/tiktok-app";
 import { redirectUriFor } from "@/lib/oauth/redirect-uri";
@@ -61,9 +61,9 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
     // Review and allowlisted workspaces connect through a second login config that also asks for read_insights;
     // everybody else keeps today's one (so nobody sees "Feature unavailable").
     const facts = insightsConfigPossible(tenantId)
-      ? await db.tenant.findUnique({ where: { id: tenantId }, select: { unlimited: true, kind: true } }).catch(() => null)
+      ? await db.tenant.findUnique({ where: { id: tenantId }, select: { unlimited: true } }).catch(() => null)
       : null;
-    const pick = facebookLoginChoice({ tenantId, unlimited: !!facts?.unlimited, kind: facts?.kind });
+    const pick = facebookLoginChoice({ tenantId, unlimited: !!facts?.unlimited });
     configId = pick.configId;
     if (pick.extraScopes.length) scopes = [...(cfg.scopes ?? []), ...pick.extraScopes];
   }

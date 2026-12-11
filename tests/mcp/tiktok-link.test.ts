@@ -199,9 +199,6 @@ describe("the page's actions", () => {
     expect(await post(t)).toMatchObject({ ok: false });
     h.members.push({ userId: "u1", tenantId: "t1", role: "MEMBER", tenant: { kind: "MERCHANT" } });
     expect(await post(t)).toMatchObject({ ok: false });
-    h.members.length = 0;
-    h.members.push({ userId: "u1", tenantId: "t1", role: "OWNER", tenant: { kind: "NEWS" } });
-    expect(await post(t)).toMatchObject({ ok: false });
     expect(h.published).toHaveLength(0);
   });
 

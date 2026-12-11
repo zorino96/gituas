@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { mergeFacts, profileEnabled, sanitizePatch } from "@/lib/shop/profile-shared";
 import { currentWorkspace } from "@/app/app/data";
 
@@ -15,7 +15,7 @@ export type SetupResult = { ok: true; dropped?: string[] } | { ok: false; error:
 async function ownedStore(storeId: unknown) {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { error: t.actions.common.signIn } as const;
-  if (ws.kind !== "MERCHANT" || !can(ws.role, "configure") || !profileEnabled()) return { error: t.nr.team.roles.notAllowed } as const;
+  if (ws.kind !== "MERCHANT" || !can(ws.role, "configure") || !profileEnabled()) return { error: t.common.notAllowed } as const;
   if (typeof storeId !== "string" || !storeId) return { error: t.actions.automation.storeNotFound } as const;
   const store = await db.store.findFirst({ where: { id: storeId, tenantId: ws.id }, select: { id: true } });
   if (!store) return { error: t.actions.automation.storeNotFound } as const;

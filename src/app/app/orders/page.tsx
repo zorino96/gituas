@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { loadBadCod, priorBadCodCount } from "@/lib/orders/bad-cod";
 import { loadOrderStats } from "@/lib/orders/page-stats";
 import { currentWorkspace, requireWorkspace } from "../data";
@@ -16,7 +16,7 @@ const PRODUCT_LIMIT = 500;
 export default async function OrdersPage() {
   const ws = await requireWorkspace();
   const lang = await getLang();
-  if (!can(ws.role, "engage")) return <p className="gm-note warn">{dict(lang).nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "engage")) return <p className="gm-note warn">{dict(lang).common.notAllowed}</p>;
 
   const now = Date.now();
   const [orders, stats, products, badCod] = await Promise.all([

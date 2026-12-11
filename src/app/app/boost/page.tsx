@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { loadBuyerProfile, ordersByPost } from "@/lib/orders/audience";
 import { cityHashtags, workedHashtags } from "@/lib/orders/hashtags";
@@ -27,7 +27,7 @@ export default async function BoostPage({ searchParams }: { searchParams: Promis
   const ws = await requireWorkspace();
   const t = dict(await getLang());
   if (ws.kind !== "MERCHANT") return <p className="gm-note">{t.boost.shopOnly}</p>;
-  if (!can(ws.role, "engage")) return <p className="gm-note warn">{t.nr.team.roles.notAllowed}</p>;
+  if (!can(ws.role, "engage")) return <p className="gm-note warn">{t.common.notAllowed}</p>;
 
   const { choice, lists } = await accountChoiceFrom(ws.id, await searchParams);
   const stores = await db.store.findMany({

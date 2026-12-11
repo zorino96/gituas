@@ -18,16 +18,16 @@ export const isLegalLang = (v: unknown): v is LegalLang => typeof v === "string"
 
 const META: Record<LegalKey, Record<LegalLang, { title: string; description: string }>> = {
   privacy: {
-    ku: { title: "سیاسەتی تایبەتمەندی | Gituas", description: "چۆن Gituas و Hawalnoos داتاکانت کۆدەکەنەوە، بەکاری دەهێنن، هەڵیدەگرن و دەیسڕنەوە. وەرگێڕانی کوردی؛ وەشانی ئینگلیزی پابەندکەرە." },
-    ar: { title: "سياسة الخصوصية | Gituas", description: "كيف تجمع Gituas وHawalnoos بياناتك وتستخدمها وتخزنها وتحذفها. ترجمة عربية؛ النسخة الإنجليزية هي الملزمة." },
+    ku: { title: "سیاسەتی تایبەتمەندی | Gituas", description: "چۆن Gituas داتاکانت کۆدەکاتەوە، بەکاری دەهێنێت، هەڵیدەگرێت و دەیسڕێتەوە. وەرگێڕانی کوردی؛ وەشانی ئینگلیزی پابەندکەرە." },
+    ar: { title: "سياسة الخصوصية | Gituas", description: "كيف تجمع Gituas بياناتك وتستخدمها وتخزنها وتحذفها. ترجمة عربية؛ النسخة الإنجليزية هي الملزمة." },
   },
   terms: {
-    ku: { title: "مەرجەکانی خزمەتگوزاری | Gituas", description: "مەرجەکانی بەکارهێنانی Gituas و Hawalnoos. وەرگێڕانی کوردی؛ وەشانی ئینگلیزی پابەندکەرە." },
-    ar: { title: "شروط الخدمة | Gituas", description: "شروط استخدام Gituas وHawalnoos. ترجمة عربية؛ النسخة الإنجليزية هي الملزمة." },
+    ku: { title: "مەرجەکانی خزمەتگوزاری | Gituas", description: "مەرجەکانی بەکارهێنانی Gituas. وەرگێڕانی کوردی؛ وەشانی ئینگلیزی پابەندکەرە." },
+    ar: { title: "شروط الخدمة | Gituas", description: "شروط استخدام Gituas. ترجمة عربية؛ النسخة الإنجليزية هي الملزمة." },
   },
   "data-deletion": {
-    ku: { title: "سڕینەوەی داتا | Gituas", description: "چۆن داتاکانی Gituas یان Hawalnoos بسڕیتەوە: هەژمارێک بپچڕێنە یان داوا بکە هەموو شتێک بسڕدرێتەوە. وەرگێڕانی کوردی؛ وەشانی ئینگلیزی پابەندکەرە." },
-    ar: { title: "حذف البيانات | Gituas", description: "كيف تحذف بياناتك في Gituas أو Hawalnoos: افصل حسابًا أو اطلب حذف كل شيء. ترجمة عربية؛ النسخة الإنجليزية هي الملزمة." },
+    ku: { title: "سڕینەوەی داتا | Gituas", description: "چۆن داتاکانی Gituas بسڕیتەوە: هەژمارێک بپچڕێنە یان داوا بکە هەموو شتێک بسڕدرێتەوە. وەرگێڕانی کوردی؛ وەشانی ئینگلیزی پابەندکەرە." },
+    ar: { title: "حذف البيانات | Gituas", description: "كيف تحذف بياناتك في Gituas: افصل حسابًا أو اطلب حذف كل شيء. ترجمة عربية؛ النسخة الإنجليزية هي الملزمة." },
   },
 };
 
@@ -61,17 +61,17 @@ const META_EN: Record<LegalKey, { title: string; description: string; name: stri
   privacy: {
     title: "Privacy Policy · Gituas",
     name: "Privacy Policy",
-    description: "How Gituas and Hawalnoos collect, use, store and delete your data, which providers process it, and how to send us a privacy request.",
+    description: "How Gituas collects, uses, stores and deletes your data, which providers process it, and how to send us a privacy request.",
   },
   terms: {
     title: "Terms of Service · Gituas",
     name: "Terms of Service",
-    description: "The terms that govern your use of Gituas and Hawalnoos: accounts, connected social accounts, fees, acceptable use, AI output and liability.",
+    description: "The terms that govern your use of Gituas: accounts, connected social accounts, fees, acceptable use, AI output and liability.",
   },
   "data-deletion": {
     title: "Data Deletion · Gituas",
     name: "Data Deletion",
-    description: "How to delete your Gituas or Hawalnoos data: disconnect a social account yourself, or ask us to delete everything. What we remove and keep.",
+    description: "How to delete your Gituas data: disconnect a social account yourself, or ask us to delete everything. What we remove and keep.",
   },
 };
 

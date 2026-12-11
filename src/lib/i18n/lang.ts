@@ -16,7 +16,7 @@ export function dirOf(lang: Lang): "ltr" | "rtl" {
 
 export const LANG_COOKIE = "gm_lang";
 
-/** How the language cookie is written everywhere (the switchers, the chooser page, the newsroom hand-off): a year, readable on every page. */
+/** How the language cookie is written everywhere (the switchers, the chooser page): a year, readable on every page. */
 export function langCookieOptions(): { sameSite: "lax"; secure: boolean; path: string; maxAge: number } {
   return { sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 };
 }

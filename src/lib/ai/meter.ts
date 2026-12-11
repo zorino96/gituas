@@ -9,7 +9,7 @@
 // The allowance is the workspace's, not each connected account's: see tenantLimits (plans.ts).
 
 import { db } from "@/lib/db";
-import { monthKey } from "@/lib/billing/limits";
+import { monthKey } from "@/lib/billing/month";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { creditCharge, creditOf, spendCredit } from "./credit";
 import { addTrialSpend, trialSpentMicro, TRIAL_AI_CEILING_MICRO } from "@/lib/billing/free-trial";

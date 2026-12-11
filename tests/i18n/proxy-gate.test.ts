@@ -110,13 +110,13 @@ describe("proxy: the language gate", () => {
     expect(proxy(req("https://gituas.com/login?next=%2Fmcp-oauth%2Fauthorize%3Fa%3D1")).headers.get("location")).toBeNull();
   });
 
-  it("leaves the newsroom domain and previews alone", () => {
-    expect(proxy(req("https://hawalnoos.com/newsroom/news")).headers.get("location")).toBeNull();
-    expect(proxy(req("https://hawalnoos.com/")).headers.get("location")).toBeNull();
+  it("sends the retired newsroom domain on to the shop and leaves previews alone", () => {
+    expect(proxy(req("https://hawalnoos.com/newsroom/news")).headers.get("location")).toBe("https://gituas.com/");
+    expect(proxy(req("https://hawalnoos.com/")).headers.get("location")).toBe("https://gituas.com/");
     expect(proxy(req("https://gituas.vercel.app/app")).headers.get("location")).toBeNull();
   });
 
-  it("never lets the hand-off from the newsroom be gated twice: ?ui_lang= still sets the cookie first", () => {
+  it("never lets a ?ui_lang= hand-off be gated twice: ?ui_lang= still sets the cookie first", () => {
     const r = proxy(req("https://gituas.com/app?ui_lang=ar"));
     expect(r.headers.get("location")).toBe("https://gituas.com/app");
     expect(r.cookies.get("gm_lang")?.value).toBe("ar");
@@ -136,8 +136,8 @@ describe("proxy: copies of the public site on other hosts are noindex", () => {
     }
   });
 
-  it("never marks gituas.com or hawalnoos.com", () => {
-    for (const url of ["https://gituas.com/en", "https://gituas.com/privacy", "https://hawalnoos.com/privacy", "https://hawalnoos.com/welcome"]) {
+  it("never marks gituas.com", () => {
+    for (const url of ["https://gituas.com/en", "https://gituas.com/privacy"]) {
       expect(proxy(req(url)).headers.get("x-robots-tag"), url).toBeNull();
     }
   });

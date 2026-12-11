@@ -1,5 +1,5 @@
 // The composer's work, kept in this browser so that leaving the publish page loses nothing.
-// One draft per workspace (a shop or a news desk). The photo or video is already in Vercel Blob
+// One draft per workspace. The photo or video is already in Vercel Blob
 // by the time it is kept, so the draft holds its link, never the file. Storage can be missing or
 // throw (private windows, blocked site data); every call here survives that and simply keeps nothing.
 

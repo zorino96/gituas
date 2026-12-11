@@ -50,7 +50,7 @@ describe("checkout follows the buyer's language", () => {
     expect(await startCheckout({ ...base, product: "AI", plan: "PRO", lang })).toEqual({ ok: false, error: w.notReady });
   });
 
-  it("keeps the old Sorani refusals and English line when a caller gives no language (newsroom, tests)", async () => {
+  it("keeps the old Sorani refusals and English line when a caller gives no language (tests)", async () => {
     m.configured = false;
     expect(await startCheckout({ ...base, product: "AI", plan: "PRO" })).toEqual({ ok: false, error: "پارەدان هێشتا ئامادە نییە." });
     m.configured = true;

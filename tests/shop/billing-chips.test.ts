@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { storeChips, workspaceChips, type WorkspaceAccounts } from "@/app/app/billing/chips";
+import { storeChips, type WorkspaceAccounts } from "@/app/app/billing/chips";
 
 const off = { connected: false };
 const accounts = (over: Partial<WorkspaceAccounts> = {}): WorkspaceAccounts => ({ fb: off, ig: off, tt: off, yt: off, ...over });
@@ -24,15 +24,3 @@ describe("storeChips", () => {
   });
 });
 
-describe("workspaceChips", () => {
-  it("shows every connected account of the workspace", () => {
-    const a = accounts({ fb: { connected: true, name: "News Page", accountId: "P" }, yt: { connected: true, name: "Channel" } });
-    expect(workspaceChips(a)).toEqual([
-      { platform: "FB", name: "News Page" },
-      { platform: "YT", name: "Channel" },
-    ]);
-  });
-  it("is empty when nothing is connected", () => {
-    expect(workspaceChips(accounts())).toEqual([]);
-  });
-});

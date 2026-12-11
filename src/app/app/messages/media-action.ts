@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { dmMediaCopy, dmMediaError } from "@/lib/i18n/dm-media";
 import type { Platform } from "@/lib/merchant/types";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { sendDmMedia } from "@/lib/shop/dm-media-send";
 import { currentWorkspace } from "../data";
 
@@ -20,7 +20,7 @@ export async function sendMessageMediaAction(platform: Platform, recipientId: st
   const copy = dmMediaCopy(lang);
   const ws = await currentWorkspace();
   if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "engage")) return { ok: false, error: t.nr.team.roles.notAllowed };
+  if (!can(ws.role, "engage")) return { ok: false, error: t.common.notAllowed };
   if (platform !== "IG" && platform !== "FB") return { ok: false, error: copy.failed };
 
   const r = await sendDmMedia({ tenantId: ws.id, platform, recipientId, url, accountId });

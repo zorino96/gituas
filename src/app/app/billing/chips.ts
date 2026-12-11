@@ -46,10 +46,4 @@ export function storeChips(
   return [...out, ...videoChips(a)];
 }
 
-/** The newsroom variant: every connected account of the workspace. */
-export function workspaceChips(a: WorkspaceAccounts): PlatformChip[] {
-  const out: PlatformChip[] = [];
-  if (a.fb.connected) out.push({ platform: "FB", name: a.fb.name || "—" });
-  if (a.ig.connected) out.push({ platform: "IG", name: a.ig.name ? at(a.ig.name) : "—" });
-  return [...out, ...videoChips(a)];
-}
+

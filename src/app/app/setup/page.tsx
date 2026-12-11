@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { can } from "@/lib/newsroom/roles";
+import { can } from "@/lib/workspace/roles";
 import { profileEnabled, sanitizePatch, type Interview } from "@/lib/shop/profile";
 import { requireWorkspace } from "../data";
 import { SetupClient, type SetupInitial } from "./setup-client";
@@ -15,7 +15,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   if (!profileEnabled()) notFound();
   const ws = await requireWorkspace("/app/setup");
   const t = dict(await getLang());
-  if (ws.kind !== "MERCHANT" || !can(ws.role, "configure")) return <p className="gm-note warn">{t.nr.team.roles.notAllowed}</p>;
+  if (ws.kind !== "MERCHANT" || !can(ws.role, "configure")) return <p className="gm-note warn">{t.common.notAllowed}</p>;
 
   const sp = await searchParams;
   // A connection that failed on the way here: Settings shows what went wrong.

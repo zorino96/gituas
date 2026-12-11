@@ -22,9 +22,8 @@ describe("which Facebook login config a connect uses", () => {
     expect(facebookLoginChoice(ws({ tenantId: "t2" }), env).configId).toBe("cfg-main");
   });
 
-  it("gives a shop workspace that redeemed a test code the insights config, but never a news desk", () => {
+  it("gives a shop workspace that redeemed a test code the insights config", () => {
     expect(facebookLoginChoice(ws({ unlimited: true }), both).configId).toBe("cfg-insights");
-    expect(facebookLoginChoice(ws({ unlimited: true, kind: "NEWS" }), both).configId).toBe("cfg-main");
   });
 
   it("sends everybody to the insights config with INSIGHTS_FOR_ALL=1", () => {
