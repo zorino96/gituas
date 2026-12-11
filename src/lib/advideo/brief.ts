@@ -46,6 +46,21 @@ export interface AdBrief {
   clips: string[];
 }
 
+/**
+ * The brand's name for a video: the Page's name (brandNameOf), and when that is only an Instagram handle ("@shop23") the store's own name or the
+ * workspace's, if either is a real name and not a handle; the handle only when nothing better exists (the writer is told it is no name to show).
+ */
+async function brandDisplayName(store: { tenantId: string; name: string; igUsername: string | null; fbPageId: string | null; igUserId: string | null; tenant: { name: string } }): Promise<string> {
+  const given = (await brandNameOf(store)).trim();
+  const handleLike = (n: string | null | undefined): boolean => {
+    const v = (n ?? "").trim();
+    return !v || v.startsWith("@") || (!!store.igUsername && v.replace(/^@/, "").toLowerCase() === store.igUsername.toLowerCase());
+  };
+  if (!handleLike(given)) return given;
+  const better = [store.name, store.tenant.name].map((n) => (n ?? "").trim()).find((n) => !handleLike(n));
+  return better || given || store.tenant.name || (store.igUsername ? `@${store.igUsername}` : "Shop");
+}
+
 /** A product row as the brief reads it. */
 type ProductRow = { id: string; name: string; description: string | null; photos: string[]; variants: { amountMinor: number; currency: string; inStock: boolean }[] };
 
@@ -128,7 +143,8 @@ export async function loadAdBrief(storeId: string, productId: string | null, ref
   const clips = refs.filter((r) => r.kind === "video" && isOwnBlobUrl(r.url, tenantId)).map((r) => r.url).slice(0, 3);
   return {
     // The brand name is the Page's name now, not the name the store was given when it was made (the Page may have been renamed since).
-    name: (await brandNameOf(store)).trim() || store.tenant.name || (store.igUsername ? `@${store.igUsername}` : "Shop"),
+    // (a story keeps the name it always had: only an ad's hook is written from it)
+    name: story ? (await brandNameOf(store)).trim() || store.tenant.name || (store.igUsername ? `@${store.igUsername}` : "Shop") : await brandDisplayName(store),
     tagline: kit?.tagline?.trim() || null,
     deliveryNote: story ? null : kit?.deliveryNote?.trim() || null,
     deliveryLine: story ? null : deliveryLine(store, lang),

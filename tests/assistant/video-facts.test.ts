@@ -120,7 +120,7 @@ describe("the assistant's prompts", () => {
   });
 
   it("list the tool's new arguments for the classic assistant", () => {
-    expect(TOOL_HELP).toMatch(/make_video \{idea, product\?, language\?: "ckb"\|"ar"\|"en", kind\?: "ad"\|"story", photos\?: boolean, review\?: boolean, format\?: "vertical"\|"wide"\}/);
+    expect(TOOL_HELP).toMatch(/make_video \{idea, product\?, post\?, language\?: "ckb"\|"ar"\|"en", kind\?: "ad"\|"story", photos\?: boolean, review\?: boolean, format\?: "vertical"\|"wide"\}/);
     expect(TOOL_HELP).toContain(STORY_VIDEO_ARGS);
     expect(TOOL_HELP).toMatch(/set_daily_video \{mode\?: "OFF"\|"DRAFT"\|"PUBLISH", hour\?: 0-23, language\?: "ckb"\|"ar"\|"en", idea\?: "<the owner's words, verbatim>", kind\?: "ad"\|"story", format\?: "vertical"\|"wide", review\?: boolean, photos\?: boolean, publishTo\?: \["FB"\|"IG"\|"YT"\], youtubePrivacy\?: "public"\|"unlisted"\|"private", youtubeMadeForKids\?: boolean\}/);
     expect(TOOL_HELP).toMatch(/YouTube \(YT\) needs youtubePrivacy and youtubeMadeForKids, which are the owner's own declarations: when YT is wanted and the owner has not said them, ask ONE short question for both/);

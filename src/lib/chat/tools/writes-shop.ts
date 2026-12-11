@@ -12,6 +12,7 @@ import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { storyFictionAsked } from "@/lib/advideo/lang";
 import { ownerFactsOf } from "@/lib/advideo/owner-source";
 import { parseVideoAutoPlan, type VideoAutoPlan } from "@/lib/advideo/plan";
+import { excerptOf, resolveVideoPost, stripVoicePhrase } from "@/lib/advideo/source-post";
 import { imageEnabled } from "@/lib/ai/image";
 import { addedWords } from "@/lib/assistant/added-words";
 import { plainName } from "@/lib/assistant/ask";
@@ -426,7 +427,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
   defineWrite({
     name: "make_video",
     description:
-      "Start a short AI video for the shop: an ad of about 35 seconds or a story of about 60 to 70 seconds (a story aims for about 30 seconds when its idea asks for a short video, with no promise). idea: what the video is about, in the owner's own words (up to 1200 characters, or up to 6000 when the owner pasted the facts; an ad's idea is cut to 300). " +
+      "Start a short AI video for the shop: an ad of about 35 seconds or a story of about 60 to 70 seconds (a story aims for about 30 seconds when its idea asks for a short video, with no promise). idea: what the video is about, in the owner's own words (up to 1200 characters, or up to 6000 when the owner pasted the facts; an ad's idea is cut to 300). The idea names the product or the subject ONLY: delivery words such as \"with voice\" or \"بە دەنگەوە\" are NOT part of it (every video has a voice; a trailing voice phrase is cut from an ad's idea). " +
+      "post: the id of one of the shop's OWN Facebook or Instagram posts (the id that list_facebook_posts or get_post_insights gives; it must be one of the connected accounts' latest posts). When the owner says \"this product\" and it is not in list_products (the catalog is empty or has no such product), find the post that shows it (list_facebook_posts, get_post_insights) and pass its id as post: the post's text is then the product's facts for the script and its picture is a scene photograph, so the video is about the REAL product and not an invention. An ad only. If you forget it, Gituas itself looks at the latest posts of an ad that has no product and no attached picture and uses the post that best matches the idea, if any. " +
       "The video language is the owner's choice: language is \"ckb\" (Sorani Kurdish), \"ar\" (Arabic) or \"en\" (English), and the whole video follows it (script, on-screen text, voice, layout, post text). " +
       "Pass language only when the owner explicitly names the video language (for example \"in English\"); the language of their chat message or of their idea says nothing about it, so otherwise leave it out and the shop's own video language is used (get_settings, area video, dailyVideo.videoLanguage; Sorani when none is saved). Never write the language into the idea (no \"only in Kurdish\" or \"in English\"). " +
       "kind: \"ad\" promotes the brand or a product (product: the exact name, or the id from list_products, of the product it features, if any); \"story\" is a story or content video (for example a mystery or a history story for a story channel): it needs no product, price, delivery line or phone number. " +
@@ -445,6 +447,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       const shop = await shopFor(ctx, args.product);
       // The same rule as the action that runs it: an explicit kind, else an ad when a product was named, else what the page is for.
       const choice = await videoChoice(shop.store.id, shop.store.videoLang, { lang: args.language, kind: args.kind, hasProduct: !!shop.productId });
+      if (choice.kind === "story" && args.post) refuse("post is for ads only: a story is told from the owner's idea (or the text they pasted), never from a post. Leave post out and propose the story again, or, if the owner wants an ad about that product, make it an ad (kind \"ad\") in the same turn.");
       if (choice.kind === "story" && storyTooShort(args.idea)) refuse("A story needs the owner's idea in a few plain words (the kind of story, or a case or event): use what the owner said. Do not ask them to name a case: Gituas chooses a real one when none is named.");
       // Only a story can be wide (16:9 for YouTube); an ad is always vertical. Say so plainly rather than make something else.
       if (choice.kind !== "story" && args.format === "wide") refuse("An ad is made vertical (9:16); only a story can be wide (16:9, for YouTube). Do the nearest useful thing now: propose the vertical ad (or, if the owner wants a story, a wide story) in the same turn and say in one line which one it is.");
@@ -464,9 +467,33 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
           wideAuto = true;
         }
       }
+      // An ad's idea is the product or subject only (a trailing "with voice" is cut). The ad is made from one of the shop's own posts when the model named
+      // one (it must be a post of the connected accounts), or, with no product and no attached picture, when a latest post matches the idea: the card shows
+      // it and pins it, so Confirm uses the same post. A read that fails or runs out of time is no post (the video is made as it always was).
+      const idea = choice.kind === "story" ? args.idea : stripVoicePhrase(args.idea);
+      let post: { id: string; platform: "FB" | "IG"; caption: string; auto: boolean } | null = null;
+      if (choice.kind !== "story") {
+        const found = await resolveVideoPost({
+          tenantId: ctx.tenantId,
+          idea,
+          postId: args.post ?? null,
+          kind: "ad",
+          hasProduct: !!shop.productId,
+          hasPictures: storyPictures(attachmentsOf(ctx), await latestAttachmentIds(ctx)).length > 0,
+          budgetMs: Math.max(0, Math.min(8_000, ctx.deadline - Date.now() - 30_000)),
+        });
+        if (!found.ok) {
+          refuse(
+            found.reason === "unreadable"
+              ? `The post "${args.post}" could not be checked right now (Facebook or Instagram did not answer). Say so in one line and offer to try again; do not make the video from another post.`
+              : `"${args.post}" is not one of the latest posts of the connected Facebook Page or Instagram account. Use an id from list_facebook_posts or get_post_insights (or leave post out).`,
+          );
+        }
+        if (found.post) post = { id: found.post.id, platform: found.post.platform, caption: found.post.caption, auto: found.auto };
+      }
       // The card is in the language the owner writes to the chat in (the notices about their pictures and the story are read before Confirm).
       const lang = await chatLangOf(ctx);
-      const card = cardOf(lang === ctx.lang ? ctx : { ...ctx, lang }, "make_video", args, shop, {
+      const card = cardOf(lang === ctx.lang ? ctx : { ...ctx, lang }, "make_video", { ...args, idea }, shop, {
         lang: choice.lang,
         kind: choice.kind,
         format: wide ? "wide" : "vertical",
@@ -474,7 +501,13 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
         wideAuto,
       });
       // What Confirm runs is what the card shows: the shape Gituas set is stored with the run.
-      const shaped = wideAuto ? { ...card, pin: { ...card.pin, format: "wide" } } : card;
+      let shaped: Card = wideAuto ? { ...card, pin: { ...card.pin, format: "wide" } } : card;
+      if (idea !== args.idea) shaped = { ...shaped, pin: { ...shaped.pin, idea } };
+      if (post) {
+        const where = dict(lang).platform[post.platform];
+        const note = `${where} · «${excerptOf(post.caption || post.id)}»${post.auto ? ` (${CARD.videoPostAuto[lang]})` : ""}`;
+        shaped = { ...shaped, lines: [...shaped.lines, { label: CARD.videoPostLabel[lang], value: note }], pin: { ...shaped.pin, post: post.id } };
+      }
       // Which model writes the video: the one the owner named or chose before, else the card asks (cheapest first, with prices). See ../media-choice.ts.
       return withMediaModel(ctx, "video", args, shaped, lang);
     },

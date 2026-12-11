@@ -586,6 +586,28 @@ describe("the brief of a content page", () => {
     expect(old?.product?.priceLine).toBe(priceLineOf([{ amountMinor: 25000, currency: "IQD", inStock: true }], "ckb"));
     expect(old?.deliveryNote).toBe("Delivery in two days");
   });
+
+  it("never names the brand by a bare @handle when the shop or the workspace has a real name; with none, the handle stays (the writer is told it is no name)", async () => {
+    const withName = (over: Record<string, unknown>, tenant = "Zorin") =>
+      m.store.findUnique.mockResolvedValue({ id: "s1", tenantId: "t1", name: "cosmetic_online23", igUsername: "cosmetic_online23", fbPageId: null, igUserId: null, deliveryFeeMinor: 0, deliveryCurrency: "IQD", deliveryTime: null, deliveryCityFees: null, tenant: { id: "t1", name: tenant, whatsappNumber: null }, ...over });
+    const brandMock = vi.mocked((await import("@/lib/shop/brand-name")).brandNameOf);
+    // The account's handle is what the brand name came out as: the workspace's own name is used instead.
+    brandMock.mockResolvedValueOnce("@cosmetic_online23");
+    withName({});
+    expect((await loadAdBrief("s1", null, [], { lang: "en" }))?.name).toBe("Zorin");
+    // A real name given to the store wins over the workspace's.
+    brandMock.mockResolvedValueOnce("@cosmetic_online23");
+    withName({ name: "Barham Cosmetics" });
+    expect((await loadAdBrief("s1", null, [], { lang: "en" }))?.name).toBe("Barham Cosmetics");
+    // The Page's name (what brandNameOf returns first) is untouched.
+    brandMock.mockResolvedValueOnce("Barham Page");
+    withName({});
+    expect((await loadAdBrief("s1", null, [], { lang: "en" }))?.name).toBe("Barham Page");
+    // Nothing better exists: the handle stays.
+    brandMock.mockResolvedValueOnce("@cosmetic_online23");
+    withName({}, "@cosmetic_online23");
+    expect((await loadAdBrief("s1", null, [], { lang: "en" }))?.name).toBe("@cosmetic_online23");
+  });
 });
 
 // ---- the voice -----------------------------------------------------------------------------------------------

@@ -23,6 +23,7 @@ import { claimVideoSlot, isVideoTier, refundVideo, workspaceVideos, type Allowan
 import { ownerPhotoItems, ownerPhotoPlan, ownerPhotoUrls, OWNER_PHOTOS_MAX } from "./owner-photos";
 import { OWNER_TEXT_MAX } from "./owner-source";
 import { refImagesForModel, listRefs } from "./refs";
+import { sourcePostStubOf, type SourcePostStub } from "./source-post";
 import { PLAIN_VIDEO_NOTE, StorySubjectMissing } from "./job-error";
 import { channelAboutOf, langAndKindOf, langFields, storyModeOf, storyPhotosOn, videoKindOf, videoLangOf, voiceFor, type StoryMode, type StoryModeStub, type VideoKind, type VideoLang } from "./lang";
 import type { AdLook, AdPlan, AdScene, AdSpec, YouTubeChoice } from "./spec";
@@ -130,6 +131,11 @@ export interface CreateInput {
    */
   ownerPhotos?: string[];
   /**
+   * An ad only: one of the shop's own posts the ad is made from (its text is the product's facts, its picture - already copied into this
+   * workspace's storage - is a scene photograph). Kept in the spec stub as `post` and read back by every attempt. See source-post.ts.
+   */
+  sourcePost?: SourcePostStub;
+  /**
    * The owner's own answers for YouTube (who can see the video, and whether it is made for kids), for a video that goes to YouTube
    * (`targets` holds "YT"). Kept in the spec stub as `youtube` and read back when the video is posted; both answers must be valid or nothing
    * is kept (the video is then never uploaded: no answer is guessed). Ignored when `targets` has no "YT".
@@ -188,6 +194,7 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
     // (A story told from the owner's own text is never fiction.)
     const asked = story && ownText ? { fiction: false } : story && typeof input.fiction === "boolean" ? { fiction: input.fiction } : null;
     const pictures = story ? ownerPhotoUrls(input.ownerPhotos, input.tenantId) : [];
+    const post = story ? null : sourcePostStubOf(input.sourcePost, input.tenantId);
     const declared = Array.isArray(input.targets) && input.targets.includes("YT") ? youtubeChoiceOf(input.youtube) : null;
     const stub = {
       ...langFields(lang, kind),
@@ -195,6 +202,7 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
       ...(story && input.literal === true ? { literal: true as const } : {}),
       ...(ownText ? { ownText: true as const } : {}),
       ...(pictures.length ? { ownerPhotos: pictures } : {}),
+      ...(post ? { post } : {}),
       ...(story && input.format === "wide" ? { format: "wide" as const } : {}),
       ...(asked ?? {}),
       ...(declared ? { youtube: declared } : {}),
@@ -523,7 +531,10 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     const keepOwnText = ownText ? { ownText: true as const } : {};
     const ownerUrls = story ? ownerPhotoUrls(stubSpec?.ownerPhotos, found.tenantId) : [];
     const keepOwnerPhotos = ownerUrls.length ? { ownerPhotos: ownerUrls } : {};
-    const keeps = { ...langFields(lang, kind), ...keepNoPhotos, ...keepLiteral, ...keepFormat, ...keepFiction, ...keepYoutube, ...keepOwnText, ...keepOwnerPhotos };
+    // An ad made from one of the shop's own posts: its facts and its (stored) picture travel with every save of the spec too.
+    const sourcePost = story ? null : sourcePostStubOf((found.spec as { post?: unknown } | null)?.post, found.tenantId);
+    const keepPost = sourcePost ? { post: sourcePost } : {};
+    const keeps = { ...langFields(lang, kind), ...keepNoPhotos, ...keepLiteral, ...keepFormat, ...keepFiction, ...keepYoutube, ...keepOwnText, ...keepOwnerPhotos, ...keepPost };
     // Every model call of this video is counted against the store's monthly AI allowance.
     const ai = aiFor({ tenantId: found.tenantId }, { opus: tier === "PRO" });
     // The model the person chose for chat (the thread's, kept in the stub; else theirs; else the workspace's) writes the script and the plan
@@ -547,7 +558,9 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     // A story uses the owner's reference pictures and clips only when his request asks for them (the owner's rule, 2026-10-24). The pictures he
     // attached to THIS request are his explicit choice: they always come first.
     const ownerItems = ownerPhotoItems(ownerUrls);
-    const usedRefs = story ? [...ownerItems, ...(asksForRefs(found.topic) ? refs : [])] : refs;
+    // An ad made from a post of the shop shows that post's picture first (the way a story shows the owner's attached ones).
+    const postItems = sourcePost?.photo ? ownerPhotoItems([sourcePost.photo]) : [];
+    const usedRefs = story ? [...ownerItems, ...(asksForRefs(found.topic) ? refs : [])] : [...postItems, ...refs];
     let brief = await loadAdBrief(found.storeId, productId, usedRefs, ...briefOpts);
     if (!brief) throw new Error("store not found");
     // A product the plan picked this morning may have sold out or lost its photo since: the video is then about the shop.
@@ -595,6 +608,7 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
           seed: `${found.storeId}:${baghdadDate(now)}:${found.id}`,
           lang, kind, channel, deadline, mode, photos: photosOn,
           ...(story ? { recentSubjects, literal, ...(ownText ? { ownText: true } : {}), ...(ownerIdx.length ? { ownerPictures: ownerIdx.length } : {}) } : {}),
+          ...(sourcePost ? { sourcePost: { platform: sourcePost.platform, text: sourcePost.text, picture: !!sourcePost.photo } } : {}),
         });
     if (!reuse) {
       await db.adVideo.updateMany({

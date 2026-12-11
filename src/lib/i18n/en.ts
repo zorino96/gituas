@@ -285,6 +285,7 @@ export const en: Dict = {
       busy: "Several videos are being made right now; wait a little.",
       store: "The account was not found.",
       product: "The product was not found.",
+      postGone: "The post could not be read right now, or it is not one of the latest posts of the connected Facebook Page or Instagram account. Nothing was made.",
       targets: "Pick at least one Page or Instagram account.",
       state: "This video cannot be posted right now.",
       media: "The video file was not found.",
@@ -481,6 +482,8 @@ export const en: Dict = {
       videoNotUsedVideo: "The attached video was not used in this new AI video, which follows only the pictures and the text. To change that video itself (cut, join, music, words), ask for an edit.",
       videoNotUsedPicture: "Some of the attached pictures were NOT used: a story takes at most six of your pictures.",
       videoOwnPictures: (n: number) => `Your attached pictures (${n}) are used as the story's photos, before any Wikimedia photo. They need no credit.`,
+      videoFromPost: (platform: string, excerpt: string, picture: boolean, auto: boolean) =>
+        `Made from your ${platform} post "${excerpt}"${auto ? " (Gituas matched it to your idea itself)" : ""}: the post's text is what the video says about the product${picture ? " and its picture is a scene photo" : " (no picture could be used)"}.`,
       videoReady: "The video is ready. You can ask me to post it.",
       videoFailed: "The video could not be made.",
       posted: "Posted:",

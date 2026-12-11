@@ -14,6 +14,7 @@ import { isVideoLang, langAndKindOf, storyFictionAsked, voiceFor } from "@/lib/a
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
 import { ownerPhotoUrls } from "@/lib/advideo/owner-photos";
 import { ownerFactsOf } from "@/lib/advideo/owner-source";
+import { importPostPhoto, resolveVideoPost, sourcePostStubOf, stripVoicePhrase, stubOfPost, type SourcePostStub } from "@/lib/advideo/source-post";
 import { isRefPath, removeRef } from "@/lib/advideo/refs";
 import { getDailyBrief, loadMarketNotes, readTodaysBrief, saveMarketNotes } from "@/lib/advideo/strategy";
 import { allowedModelOf } from "@/lib/chat/model-choice";
@@ -60,7 +61,7 @@ async function factsOf(jobId: string, fiction: boolean): Promise<VideoFacts | un
   try {
     const row = await db.adVideo.findUnique({ where: { id: jobId }, select: { spec: true } });
     if (!row) return undefined;
-    const spec = (row.spec ?? {}) as { format?: unknown; noPhotos?: unknown; fiction?: unknown; ownText?: unknown; ownerPhotos?: unknown };
+    const spec = (row.spec ?? {}) as { format?: unknown; noPhotos?: unknown; fiction?: unknown; ownText?: unknown; ownerPhotos?: unknown; post?: unknown };
     const { lang, kind } = langAndKindOf(row.spec);
     const facts: VideoFacts = { lang, kind, format: kind === "story" && spec.format === "wide" ? "wide" : "vertical" };
     if (kind === "story") {
@@ -70,6 +71,9 @@ async function factsOf(jobId: string, fiction: boolean): Promise<VideoFacts | un
       const own = Array.isArray(spec.ownerPhotos) ? spec.ownerPhotos.filter((u) => typeof u === "string").length : 0;
       if (own > 0) facts.ownPictures = own;
     }
+    // An ad made from one of the shop's own posts: what the stored job really holds (the text it is written from, and whether the picture was stored).
+    const post = kind === "story" ? null : (spec.post as { platform?: unknown; text?: unknown; photo?: unknown } | null | undefined);
+    if (post && (post.platform === "FB" || post.platform === "IG")) facts.post = { platform: post.platform, text: typeof post.text === "string" ? post.text : "", picture: typeof post.photo === "string" && post.photo.length > 0 };
     return facts;
   } catch {
     return undefined;
@@ -115,6 +119,12 @@ export async function createVideoAction(
      * (src/lib/advideo/owner-photos.ts). Only this workspace's own uploads are kept, whatever is sent.
      */
     photoUrls?: string[];
+    /**
+     * An ad only: the id of one of the shop's own Facebook or Instagram posts. It must be one of the latest posts of the workspace's connected accounts
+     * (it is read from them here, whatever else is sent): its text is the product's facts for the script and its picture is a scene photograph.
+     * A post that cannot be read stops the video before anything is counted.
+     */
+    postId?: string;
   },
 ): Promise<VideoResult> {
   // The function has 60 seconds from here: the script and voice that run after the answer share what is left of them (see the deadline below).
@@ -126,7 +136,8 @@ export async function createVideoAction(
   if (input.publish && !targets.length) return { ok: false, error: r.e.targets };
   const { lang: videoLang, kind } = await videoChoice(r.store.id, r.store.videoLang, { lang: input.lang, kind: input.kind, hasProduct: !!input.productId });
   const story = kind === "story";
-  const original = input.topic.trim();
+  // An ad's idea is the product or subject only: every video has a voice, so a trailing "with voice" is not part of what the video is about.
+  const original = story ? input.topic.trim() : stripVoicePhrase(input.topic);
   let topic = original;
   // A story is told from the owner's idea: with no idea (a word or two at least) there is nothing to go on.
   if (story && storyTooShort(topic)) return { ok: false, error: r.e.topic };
@@ -157,6 +168,17 @@ export async function createVideoAction(
       throw err;
     }
   }
+  // The post an ad is made from (the owner's own, read from the connected accounts): its text and its picture, stored in the workspace's own storage.
+  let sourcePost: SourcePostStub | undefined;
+  if (!story && input.postId?.trim()) {
+    const left = typeof input.deadline === "number" ? input.deadline - Date.now() - 30_000 : 10_000;
+    const found = await resolveVideoPost({ tenantId: r.ws.id, idea: topic, postId: input.postId, kind: "ad", hasProduct: !!input.productId, hasPictures: false, budgetMs: Math.max(2_000, Math.min(10_000, left)) });
+    if (!found.ok || !found.post) return { ok: false, error: r.e.postGone };
+    const stub = stubOfPost(found.post, await importPostPhoto(r.ws.id, found.post));
+    const checked = stub ? sourcePostStubOf(stub, r.ws.id) : null;
+    if (!checked) return { ok: false, error: r.e.postGone };
+    sourcePost = checked;
+  }
   const made = await createAdVideo({
     tenantId: r.ws.id,
     storeId: r.store.id,
@@ -177,6 +199,7 @@ export async function createVideoAction(
     ...(story ? { literal: !!ownFacts || input.review !== true } : {}),
     ...(ownFacts ? { ownText: true } : {}),
     ...(story && input.photoUrls ? { ownerPhotos: ownerPhotoUrls(input.photoUrls, r.ws.id) } : {}),
+    ...(sourcePost ? { sourcePost } : {}),
     // Decided once, from the owner's own words (true when they asked for fiction, false when not): the pipeline keeps it in the job and every attempt
     // follows it; it never decides again from the (possibly rewritten) idea. An ad carries none.
     ...(story ? { fiction } : {}),

@@ -8,6 +8,7 @@
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { OWNER_PHOTOS_MAX } from "@/lib/advideo/owner-photos";
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
+import { excerptOf, resolveVideoPost, stripVoicePhrase } from "@/lib/advideo/source-post";
 import { imageEnabled } from "@/lib/ai/image";
 import type { ToolName } from "@/lib/assistant/tools";
 import type { ChatAttachment } from "@/lib/chat/types";
@@ -362,6 +363,27 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       // (the story is literal). An ad keeps the switch the owner set for ideas in general.
       const choice = await videoChoice(store.id, store.videoLang, { lang: args.language, kind: args.kind, hasProduct: !!productId });
       const reviewNow = choice.kind === "story" && typeof args.review === "boolean" ? args.review : review;
+      // An ad made from one of the shop's own posts: the one the model named (it must be one of the connected accounts' latest posts), else, when the
+      // ad has no product and no attached picture, the post whose words best match the idea. No post = the video is made as it always was.
+      let postId: string | undefined;
+      let postAuto = false;
+      if (choice.kind !== "story") {
+        const left = typeof input.deadline === "number" ? input.deadline - Date.now() - 30_000 : 8_000;
+        const found = await resolveVideoPost({
+          tenantId,
+          idea: stripVoicePhrase(String(args.idea)),
+          postId: typeof args.post === "string" ? args.post : null,
+          kind: "ad",
+          hasProduct: !!productId,
+          hasPictures: storyPictures(atts, input.latestAttachmentIds, a.done.pictureName).length > 0,
+          budgetMs: Math.max(0, Math.min(8_000, left)),
+        });
+        if (!found.ok) return { ok: false, error: t.video.errors.postGone };
+        if (found.post) {
+          postId = found.post.id;
+          postAuto = found.auto;
+        }
+      }
       const r = await createVideoAction(store.id, {
         tier,
         topic: String(args.idea),
@@ -381,9 +403,12 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         ...(args.format === "wide" || args.format === "vertical" ? { format: args.format } : {}),
         // The pictures the owner attached to this request are a story's photos, before any Wikimedia photograph (an ad has its own reference pictures).
         ...(choice.kind === "story" ? { photoUrls: storyPictures(atts, input.latestAttachmentIds, a.done.pictureName).map((x) => x.url) } : {}),
+        ...(postId ? { postId } : {}),
       });
       if (!r.ok) return { ok: false, error: r.error };
-      return { ok: true, text: videoStartedText(t, r, choice.kind === "story", atts, input.latestAttachmentIds), jobId: r.id };
+      // Which post the ad was really made from, read back from the stored job (never from what was asked).
+      const fromPost = r.facts?.post ? a.done.videoFromPost(t.platform[r.facts.post.platform], excerptOf(r.facts.post.text), r.facts.post.picture, postAuto) : "";
+      return { ok: true, text: [videoStartedText(t, r, choice.kind === "story", atts, input.latestAttachmentIds), fromPost].filter(Boolean).join("\n"), jobId: r.id };
     }
     case "post_now":
     case "schedule_post": {

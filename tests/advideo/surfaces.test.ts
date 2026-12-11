@@ -35,6 +35,8 @@ vi.mock("@/lib/advideo/strategy", () => ({
 vi.mock("@/lib/advideo/refs", () => ({ isRefPath: (p: unknown) => typeof p === "string" && p.startsWith("merchant/t1/advideo-ref/s1/"), removeRef: vi.fn(async () => true) }));
 vi.mock("@/lib/advideo/prepare", () => ({ createAdVideo: vi.fn(), prepareAdVideo: vi.fn() }));
 vi.mock("@/lib/advideo/publish", () => ({ publishAdVideo: vi.fn() }));
+// Reading the shop's posts and copying a picture are source-post.ts's own job (tests/advideo/source-post.test.ts); here only what the action does with them.
+vi.mock("@/lib/advideo/source-post", async (orig) => ({ ...(await orig<typeof import("@/lib/advideo/source-post")>()), resolveVideoPost: vi.fn(), importPostPhoto: vi.fn() }));
 vi.mock("@/lib/ai/review-idea", () => ({ reviewIdea: vi.fn(), ReviewFailed: class ReviewFailed extends Error {} }));
 vi.mock("@/lib/shop/profile", async (original) => ({ ...(await original<typeof import("@/lib/shop/profile")>()), loadProfile: vi.fn(async () => null) }));
 vi.mock("@/lib/storage", () => ({
@@ -48,6 +50,7 @@ import { db } from "@/lib/db";
 import { takeDaily } from "@/lib/ai/slots";
 import { reviewIdea } from "@/lib/ai/review-idea";
 import { createAdVideo, prepareAdVideo } from "@/lib/advideo/prepare";
+import { importPostPhoto, resolveVideoPost } from "@/lib/advideo/source-post";
 import { loadProfile } from "@/lib/shop/profile";
 import { en } from "@/lib/i18n/en";
 import { videoChoice } from "@/app/app/video/choice";
@@ -690,6 +693,59 @@ describe("createVideoAction: the owner's own text and pictures in a story", () =
     // An ad takes no pictures from the chat here (it has its own references).
     await createVideoAction("s1", { ...base, kind: "ad", topic: "a short ad", photoUrls: [OWN(1)] });
     expect(sent().ownerPhotos ?? []).toEqual([]);
+  });
+});
+
+describe("createVideoAction: an ad made from one of the shop's own posts", () => {
+  const PHOTO = "https://media.gituas.com/merchant/t1/advideo-post/FB-1_90.jpg";
+  const POST = { id: "1_90", platform: "FB" as const, caption: "تابلۆی کارەبایی کە دەنگی قورئان دەخوێنێتەوە https://x.example/buy", permalink: "https://fb.com/p/90", createdAt: "2026-12-05T10:00:00Z", imageUrl: "https://scontent.xx.fbcdn.net/q.jpg" };
+  const base = { tier: "LITE", topic: "تابلۆی بۆردی کارەبایی، بە دەنگەوە", productId: null, voice: "shilan", publish: false, targets: [] as string[], kind: "ad", lang: "ckb" };
+  const sent = () => vi.mocked(createAdVideo).mock.calls.at(-1)?.[0] as unknown as Record<string, unknown>;
+  beforeEach(() => {
+    vi.mocked(createAdVideo).mockResolvedValue({ ok: true, id: "job1" } as never);
+    vi.mocked(resolveVideoPost).mockReset();
+    vi.mocked(importPostPhoto).mockReset();
+    m.store.findFirst.mockResolvedValue({ id: "s1", plan: "MERCHANT", fbPageId: null, igUserId: null, videoLang: null });
+    m.adVideo.findUnique.mockReset();
+  });
+
+  it("strips a trailing voice phrase from an ad's idea before it reaches the writer, with or without a post", async () => {
+    await createVideoAction("s1", base);
+    expect(sent().topic).toBe("تابلۆی بۆردی کارەبایی");
+    expect(resolveVideoPost).not.toHaveBeenCalled();
+    expect(sent()).not.toHaveProperty("sourcePost");
+  });
+
+  it("gives the post's tidied text and its stored picture to the video (the facts and the photograph reach the spec input)", async () => {
+    vi.mocked(resolveVideoPost).mockResolvedValue({ ok: true, post: POST, auto: false });
+    vi.mocked(importPostPhoto).mockResolvedValue(PHOTO);
+    expect(await createVideoAction("s1", { ...base, postId: "1_90" })).toMatchObject({ ok: true, id: "job1" });
+    expect(vi.mocked(resolveVideoPost).mock.calls[0][0]).toMatchObject({ tenantId: "t1", postId: "1_90", kind: "ad", hasProduct: false });
+    expect(sent().topic).toBe("تابلۆی بۆردی کارەبایی");
+    expect(sent().sourcePost).toEqual({ id: "1_90", platform: "FB", text: "تابلۆی کارەبایی کە دەنگی قورئان دەخوێنێتەوە", link: "https://fb.com/p/90", photo: PHOTO });
+  });
+
+  it("uses the post's text alone when its picture cannot be copied", async () => {
+    vi.mocked(resolveVideoPost).mockResolvedValue({ ok: true, post: POST, auto: false });
+    vi.mocked(importPostPhoto).mockResolvedValue(null);
+    await createVideoAction("s1", { ...base, postId: "1_90" });
+    expect(sent().sourcePost).toMatchObject({ id: "1_90", text: expect.any(String) });
+    expect(sent().sourcePost).not.toHaveProperty("photo");
+  });
+
+  it("refuses a post that is not one of the workspace's own, before anything is made or counted", async () => {
+    vi.mocked(resolveVideoPost).mockResolvedValue({ ok: false, reason: "notFound" });
+    expect(await createVideoAction("s1", { ...base, postId: "999_1" })).toEqual({ ok: false, error: en.video.errors.postGone });
+    vi.mocked(resolveVideoPost).mockResolvedValue({ ok: false, reason: "unreadable" });
+    expect(await createVideoAction("s1", { ...base, postId: "1_90" })).toEqual({ ok: false, error: en.video.errors.postGone });
+    expect(createAdVideo).not.toHaveBeenCalled();
+    expect(after).not.toHaveBeenCalled();
+  });
+
+  it("takes no post for a story", async () => {
+    await createVideoAction("s1", { ...base, kind: "story", topic: "one of the historical mystery stories, crime", postId: "1_90" });
+    expect(resolveVideoPost).not.toHaveBeenCalled();
+    expect(sent()).not.toHaveProperty("sourcePost");
   });
 });
 

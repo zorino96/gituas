@@ -64,6 +64,8 @@ export interface VideoFacts {
   source?: "owner";
   /** A story only: how many of the pictures the owner attached are used as the story's photos (absent = none). */
   ownPictures?: number;
+  /** An ad made from one of the shop's own posts: where, the text it is written from, and whether the post's picture is in the video. */
+  post?: { platform: "FB" | "IG"; text: string; picture: boolean };
 }
 
 /** The shortest idea a story can be told from, in characters (letters of any script, not UTF-16 units). */

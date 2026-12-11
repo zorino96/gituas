@@ -115,6 +115,9 @@ export const CARD = {
     "ضُبط على العريض 16:9 لأنك ذكرت يوتيوب.",
     "Set to wide 16:9 because you mentioned YouTube or 16:9.",
   ),
+  /** The label of the card line of an ad that is made from one of the shop's own posts, and the words after it when Gituas matched the post itself. */
+  videoPostLabel: words("لەسەر پۆستی خۆت", "من منشورك", "Made from your post"),
+  videoPostAuto: words("گیتواس خۆی ئەم پۆستەی لەگەڵ بیرۆکەکەت گونجاند", "طابقه Gituas مع فكرتك تلقائياً", "Gituas matched it to your idea itself"),
   /** The label of the card line that says what the owner attached and the video does not use (the sentences are the dictionary's assistant.done.videoNotUsed*). */
   notUsedLabel: words("بەکارنەهات", "لم يُستخدم", "Not used"),
   /** The label of the card line that says the owner's own attached pictures are used as the story's photos. */

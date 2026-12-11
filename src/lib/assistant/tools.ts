@@ -110,6 +110,11 @@ export const SCHEMAS = {
     photos: z.boolean().optional(),
     review: z.boolean().optional(),
     format: videoFormat.optional(),
+    /**
+     * An ad only: the id of one of the shop's own Facebook or Instagram posts that shows the product (as list_facebook_posts / get_post_insights give it).
+     * Its text is the product's facts and its picture a scene photograph. The card also pins the post Gituas matched to the idea itself.
+     */
+    post: z.string().trim().min(1).max(200).optional(),
     /** The model that writes the video (a catalog id or "standard"): the one the owner named, or the one the chat card pinned after the owner chose. */
     model: pickModel,
   }),
@@ -228,7 +233,7 @@ export const CAROUSEL_POST_ARGS =
 export const TOOL_HELP = `Tools (you may propose ONE per answer, in "action": {"tool": "...", "args": {...}}; the owner must confirm it):
 - make_picture {idea, shape: "square"|"portrait", references?: ["a1"], product?: "<product name>"}: make an AI picture.
 - edit_picture {source: "a1", instruction, texts?: [{from?, to}], extra?: ["a2"]}: change an attached picture (translate its text, change its background or colours, remove an object, add a logo); texts carries the exact new words.
-- make_video {idea, product?, language?: "ckb"|"ar"|"en", kind?: "ad"|"story", photos?: boolean, review?: boolean, format?: "vertical"|"wide"}: make a short AI video (takes a few minutes). The video language is the owner's choice (ckb = Sorani Kurdish, ar = Arabic, en = English); pass language only when the owner explicitly names the video language (the language they write their message or idea in says nothing about it), else the shop's video language is used. kind "story" is a story/content video of about a minute that needs no product; left out, a video of a product you name is an ad, and with no product the page's purpose decides. An ad idea is cut to 300 characters, a story's may be up to 1200, or up to 6000 when the owner pasted the facts (news reports, a long brief): then pass their text whole as the idea and the story is told only from it (see the story rules). ${STORY_VIDEO_ARGS}
+- make_video {idea, product?, post?, language?: "ckb"|"ar"|"en", kind?: "ad"|"story", photos?: boolean, review?: boolean, format?: "vertical"|"wide"}: make a short AI video (takes a few minutes). The idea names the product or subject ONLY: "with voice" / "بە دەنگەوە" is no part of it (every video has a voice). post: the id of one of the shop's own Facebook or Instagram posts that shows the product, when "this product" is not in the catalog (its text and picture are then used). The video language is the owner's choice (ckb = Sorani Kurdish, ar = Arabic, en = English); pass language only when the owner explicitly names the video language (the language they write their message or idea in says nothing about it), else the shop's video language is used. kind "story" is a story/content video of about a minute that needs no product; left out, a video of a product you name is an ad, and with no product the page's purpose decides. An ad idea is cut to 300 characters, a story's may be up to 1200, or up to 6000 when the owner pasted the facts (news reports, a long brief): then pass their text whole as the idea and the story is told only from it (see the story rules). ${STORY_VIDEO_ARGS}
 - post_now {caption, targets: ["FB","IG"], media?: "a1", medias?: ["a1","a2"], product?, surface?: "FEED"|"STORY"}: publish a post right now. Instagram needs a picture or video. ${CAROUSEL_POST_ARGS} ${STORY_POST_ARGS}
 - schedule_post {caption, targets, media?, medias?, product?, surface?, when: "YYYY-MM-DDTHH:mm"}: the same, at that Baghdad time (10 minutes to 60 days ahead; Facebook and Instagram only).
 - set_auto_replies {on: true|false}: switch the automatic replies on or off.

@@ -2112,3 +2112,100 @@ describe("prepareQueued: the time a video needs before it is started", () => {
     expect(vi.mocked(writeAdSpec).mock.calls[0][0].deadline).toBe(deadline);
   });
 });
+
+describe("an ad made from one of the shop's own posts", () => {
+  const PHOTO = "https://media.gituas.com/merchant/t1/advideo-post/FB-1_90.jpg";
+  const POST = { id: "1_90", platform: "FB" as const, text: "تابلۆی کارەبایی کە دەنگی قورئان دەخوێنێتەوە", link: "https://fb.com/p/90", photo: PHOTO };
+  const input = { tenantId: "t1", storeId: "s1", tier: "LITE" as const, topic: "تابلۆی بۆردی کارەبایی", productId: null, voice: "shilan", targets: [], autoPost: false, source: "MANUAL" as const, createdById: null };
+  const brief = (photos: string[]) => ({ name: "B", tagline: null, deliveryNote: null, deliveryLine: null, primary: "#000000", accent: "#E0A526", logoUrl: null, handle: null, phone: null, product: null, catalog: [], photos, refPhotos: photos.length, refIndices: photos.map((_, i) => i), clips: [] });
+  const updates = () => m.adVideo.updateMany.mock.calls.map((c) => (c[0] as { data: Record<string, unknown> }).data);
+
+  describe("kept in the spec stub", () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+      usage.clear();
+      plans.current = ["MERCHANT"];
+      for (const [name, t] of Object.entries(m)) if (name !== "usage" && name !== "store") for (const f of Object.values(t)) f.mockReset();
+      m.store.findFirst.mockReset().mockResolvedValue({ id: "s1" });
+      vi.mocked(chooseTier).mockResolvedValue("haiku");
+      m.adVideo.count.mockResolvedValue(0);
+      m.adVideo.create.mockResolvedValue({ id: "v1" });
+    });
+    const rowOf = () => (m.adVideo.create.mock.calls.at(-1)![0] as { data: { topic: string; spec?: Record<string, unknown> } }).data;
+
+    it("keeps the post's facts and its stored picture for an ad, and only the picture that is this workspace's own", async () => {
+      expect(await createAdVideo({ ...input, kind: "ad", sourcePost: POST })).toEqual({ ok: true, id: "v1" });
+      expect(rowOf().spec).toMatchObject({ post: POST });
+      await createAdVideo({ ...input, kind: "ad", sourcePost: { ...POST, photo: "https://evil.example/a.jpg" } });
+      expect(rowOf().spec).toMatchObject({ post: { id: "1_90", text: POST.text } });
+      expect((rowOf().spec as { post: Record<string, unknown> }).post).not.toHaveProperty("photo");
+    });
+
+    it("keeps nothing for a story, and the stub of an ad without a post is what it was", async () => {
+      await createAdVideo({ ...input, kind: "story", sourcePost: POST });
+      expect(rowOf().spec ?? {}).not.toHaveProperty("post");
+      await createAdVideo({ ...input, kind: "ad" });
+      expect(rowOf().spec ?? {}).not.toHaveProperty("post");
+    });
+  });
+
+  describe("prepared", () => {
+    const row = (over: Record<string, unknown> = {}) => ({ id: "v1", tenantId: "t1", storeId: "s1", tier: "LITE", status: "QUEUED", tries: 0, claimedAt: null, productId: null, topic: input.topic, voice: "shilan", spec: { post: POST }, targets: [], ...over });
+    beforeEach(() => {
+      vi.clearAllMocks();
+      for (const t of Object.values(m)) for (const f of Object.values(t)) f.mockReset();
+      vi.stubEnv("AD_VIDEO_ENABLED", "1");
+      m.adVideo.updateMany.mockResolvedValue({ count: 1 });
+      m.adVideo.findMany.mockResolvedValue([]);
+      m.adVideo.findUnique.mockResolvedValue(row());
+      vi.mocked(listRefs).mockResolvedValue([]);
+      vi.mocked(refImagesForModel).mockResolvedValue([]);
+      vi.mocked(getDailyBrief).mockResolvedValue(null);
+      vi.mocked(loadProfile).mockResolvedValue(null);
+      vi.mocked(loadAdBrief).mockResolvedValue(brief([PHOTO]));
+      vi.mocked(writeAdSpec).mockResolvedValue({
+        spec: { style: "elegant", look: lookFromSeed("s1"), scenes: [{ type: "hook", text: "a", sub: null, voice: "ب", icon: null, photo: null, clip: null }, { type: "cta", text: "b", sub: null, voice: "ب", icon: null, photo: null, clip: null }], caption: "c" },
+        model: "m",
+        fallback: false,
+      });
+      vi.mocked(voiceScenes).mockImplementation(async ({ scenes }) => scenes.map((scene, i) => ({ scene, url: `https://blob/${i}.mp3` })));
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("hands the post's text to the script writer and its picture, first, to the brief and to the director's eyes", async () => {
+      expect(await prepareAdVideo("v1")).toBe(true);
+      const refsGiven = vi.mocked(loadAdBrief).mock.calls[0][2] as { url: string; kind: string }[];
+      expect(refsGiven.map((r) => r.url)).toEqual([PHOTO]);
+      expect(vi.mocked(refImagesForModel).mock.calls[0][0].map((r) => r.url)).toEqual([PHOTO]);
+      const asked = vi.mocked(writeAdSpec).mock.calls[0][0];
+      expect(asked).toMatchObject({ topic: input.topic, sourcePost: { platform: "FB", text: POST.text, picture: true } });
+    });
+
+    it("puts the post's picture before the owner's reference pictures, and keeps the post in every save of the spec (a retry reads it back)", async () => {
+      const REF = "https://media.gituas.com/merchant/t1/advideo-ref/s1/r.jpg";
+      vi.mocked(listRefs).mockResolvedValue([{ url: REF, pathname: "merchant/t1/advideo-ref/s1/r.jpg", kind: "image", name: "r.jpg", size: 1, uploadedAt: "2026-12-01T00:00:00.000Z" }]);
+      await prepareAdVideo("v1");
+      expect((vi.mocked(loadAdBrief).mock.calls[0][2] as { url: string }[]).map((r) => r.url)).toEqual([PHOTO, REF]);
+      const early = updates().find((d) => d.spec && !d.status)!;
+      expect(early.spec).toMatchObject({ post: POST });
+    });
+
+    it("drops a picture that is not this workspace's own, but still writes from the post's text; a text-less stub is no post", async () => {
+      m.adVideo.findUnique.mockResolvedValue(row({ spec: { post: { ...POST, photo: "https://evil.example/a.jpg" } } }));
+      await prepareAdVideo("v1");
+      expect(vi.mocked(loadAdBrief).mock.calls[0][2]).toEqual([]);
+      expect(vi.mocked(writeAdSpec).mock.calls[0][0]).toMatchObject({ sourcePost: { text: POST.text, picture: false } });
+      vi.mocked(writeAdSpec).mockClear();
+      m.adVideo.findUnique.mockResolvedValue(row({ spec: { post: { id: "x", platform: "FB", text: "" } } }));
+      await prepareAdVideo("v1");
+      expect(vi.mocked(writeAdSpec).mock.calls[0][0]).not.toHaveProperty("sourcePost");
+    });
+
+    it("an ad with no post is written exactly as before: no post to the writer, only the reference pictures", async () => {
+      m.adVideo.findUnique.mockResolvedValue(row({ spec: undefined }));
+      await prepareAdVideo("v1");
+      expect(vi.mocked(writeAdSpec).mock.calls[0][0]).not.toHaveProperty("sourcePost");
+      expect(vi.mocked(loadAdBrief).mock.calls[0][2]).toEqual([]);
+    });
+  });
+});
