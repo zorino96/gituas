@@ -2,6 +2,7 @@
 // { userId, tenantId, role, scopes }. Cookies are never read. Only SHA-256 digests are looked up; the role is re-read from
 // Membership on every request, so a removed or demoted member loses access at once.
 import { db } from "@/lib/db";
+import { clientFamily, type ClientFamily } from "@/lib/mcp/client-trust";
 import { canUseAssistant, type Role } from "@/lib/workspace/roles";
 import { touchActive } from "@/lib/workspace/team-active";
 import { parseScopes, sha256hex, type McpScope } from "@/lib/mcp/tokens";
@@ -14,6 +15,18 @@ export interface McpAuth {
   tenantId: string;
   role: Role;
   scopes: McpScope[];
+  /** Set when the token belongs to an OAuth client ChatGPT registered; left out for Claude, every other app and API keys. */
+  client?: ClientFamily;
+}
+
+/** The app behind a grant, from the redirect addresses its OAuth client registered. Unknown or unreadable: undefined (the default wording). */
+async function familyOf(clientId: string): Promise<ClientFamily | undefined> {
+  try {
+    const client = await db.mcpClient.findUnique({ where: { clientId }, select: { redirectUris: true } });
+    return client ? clientFamily(client.redirectUris) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function bearerOf(req: Request): string | null {
@@ -29,13 +42,13 @@ export async function authenticate(req: Request): Promise<McpAuth | null> {
   const hash = sha256hex(raw);
   const now = new Date();
 
-  let found: { kind: McpAuth["kind"]; id: string; userId: string; tenantId: string; scopes: string } | null = null;
+  let found: { kind: McpAuth["kind"]; id: string; userId: string; tenantId: string; scopes: string; clientId?: string } | null = null;
   if (raw.startsWith("gk_")) {
     const k = await db.mcpApiKey.findUnique({ where: { keyHash: hash } });
     if (k && !k.revokedAt && (!k.expiresAt || k.expiresAt > now)) found = { kind: "key", id: k.id, userId: k.userId, tenantId: k.tenantId, scopes: k.scopes };
   } else if (raw.startsWith("gat_")) {
     const g = await db.mcpGrant.findUnique({ where: { accessHash: hash } });
-    if (g && !g.revokedAt && g.accessExpiresAt > now) found = { kind: "oauth", id: g.id, userId: g.userId, tenantId: g.tenantId, scopes: g.scopes };
+    if (g && !g.revokedAt && g.accessExpiresAt > now) found = { kind: "oauth", id: g.id, userId: g.userId, tenantId: g.tenantId, scopes: g.scopes, clientId: g.clientId };
   }
   if (!found) return null;
 
@@ -53,5 +66,6 @@ export async function authenticate(req: Request): Promise<McpAuth | null> {
     : db.mcpGrant.update({ where: { id: found.id }, data: touch })
   ).catch(() => undefined);
 
-  return { kind: found.kind, id: found.id, userId: found.userId, tenantId: found.tenantId, role: m.role, scopes: parseScopes(found.scopes) };
+  const client = found.clientId ? await familyOf(found.clientId) : undefined;
+  return { kind: found.kind, id: found.id, userId: found.userId, tenantId: found.tenantId, role: m.role, scopes: parseScopes(found.scopes), ...(client ? { client } : {}) };
 }

@@ -238,7 +238,7 @@ describe("/mcp", () => {
     }
     expect(moreIgTools.find((t) => t.name === "post_instagram")?.scope).toBe("post");
     expect(moreIgTools.find((t) => t.name === "delete_instagram_comment")?.annotations.destructiveHint).toBe(true);
-    expect(moreIgTools.find((t) => t.name === "hide_comment")?.annotations.destructiveHint).toBe(false);
+    expect(moreIgTools.find((t) => t.name === "hide_comment")?.annotations.destructiveHint).toBe(true);
   });
 
   it("post_instagram takes media_id / media_url / cover_media_id and a request_id, not the chat's attachment ids", () => {

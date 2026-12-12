@@ -26,6 +26,7 @@ describe("public MCP tool catalog", () => {
       const src = mcpTools.find((x) => x.name === t.name)!;
       expect(t.readOnly).toBe(src.annotations.readOnlyHint);
       expect(t.destructive).toBe(src.annotations.destructiveHint);
+      expect(t.openWorld).toBe(src.annotations.openWorldHint);
       expect(t.title.length).toBeGreaterThan(3);
     }
     for (const p of MCP_PLATFORMS) expect(toolsFor(p).length, p).toBeGreaterThan(0);

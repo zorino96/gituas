@@ -157,7 +157,7 @@ describe("registration", () => {
     }
     expect(names).not.toContain("send_voice_note");
     expect(tool("block_whatsapp_user").annotations.destructiveHint).toBe(true);
-    expect(tool("set_whatsapp_profile").annotations.destructiveHint).toBe(false);
+    expect(tool("set_whatsapp_profile").annotations.destructiveHint).toBe(true);
   });
 
   it("a read-only token sees the four reads and none of the sends", () => {

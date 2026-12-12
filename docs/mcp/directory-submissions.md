@@ -1,6 +1,6 @@
 # Directory submission packs: Claude and ChatGPT
 
-**Claude: PUBLISHED 2026-12-12** as a community connector, <https://claude.ai/directory/connectors/gituas>. **ChatGPT: not submitted**; the gap list is section 2.0 (checked 2026-12-12). The live server card `https://gituas.com/.well-known/mcp/server-card.json` shows version 1.0.2 and 76 tools (checked 2026-12-12).
+**Claude: PUBLISHED 2026-12-12** as a community connector, <https://claude.ai/directory/connectors/gituas>. **ChatGPT: not submitted**; the gap list is section 2.0 (checked 2026-12-12). The live server card `https://gituas.com/.well-known/mcp/server-card.json` shows version 1.0.2 and 76 tools (checked 2026-12-12); the repo is at 1.0.3 (the 2.0 code fixes), live after the next deploy.
 
 Refreshed 2026-12-11 (first written 2026-12-04) against the live server and the repo at that date: 76 tools in code, version 1.0.1 at the time (`send_voice_note` was removed from /mcp on 2026-12-11). Every text block marked PASTE is ready to paste as written (English) and is true today. Length limits are the portals' own, checked against the counts noted next to each field (section 1.3 and 2.2 list them; recount if you edit a block).
 
@@ -26,17 +26,17 @@ Sources read (re-check before submitting, both change often):
 
 The first version of this pack (2026-12-04) described 13 tools that could only post, reply and message. After the 2026-12-06 full-API-coverage work the server registers 76 tools (77 until 2026-12-11, when `send_voice_note` was removed from /mcp by owner decision), and several statements in the old pack ("never deletes anything", "never changes settings", "no AI media generation", "capped per day") are no longer true. They are replaced throughout this file.
 
-Surface by platform (from `src/lib/mcp/catalog.ts`): general 17, Facebook 14, Instagram 13, WhatsApp 24, TikTok 5, YouTube 3 = 76. 32 are read-only; 44 write (42 change something on a platform, 2 only mint a 15-minute single-use link). 25 are annotated `destructiveHint: true` (everything that is public or reaches another person, plus deletions and blocks). No tool sets `idempotentHint`.
+Surface by platform (from `src/lib/mcp/catalog.ts`): general 17, Facebook 14, Instagram 13, WhatsApp 24, TikTok 5, YouTube 3 = 76. 32 are read-only; 44 write (42 change something on a platform, 2 only mint a 15-minute single-use link). 38 are annotated `destructiveHint: true` (everything that is public or reaches another person, deletions and blocks, and since 1.0.3 also what overwrites or switches off something that exists; 25 before that). No tool sets `idempotentHint`.
 
 | Requirement (source) | State today |
 | --- | --- |
 | Every tool has a `title` (Claude review criteria, policy 5E) | yes, on all 76; sent as the tool `title` and as `annotations.title` |
-| Explicit `readOnlyHint`, `destructiveHint`, `openWorldHint` booleans (both) | yes. Reads: read-only true, destructive false, open-world false. Writes: read-only false, open-world true, except `get_connect_link` and `get_upload_link` (open-world false). Public or outbound writes, deletions and blocks are destructive true; own-account settings and `schedule_post` (cancellable) are destructive false |
+| Explicit `readOnlyHint`, `destructiveHint`, `openWorldHint` booleans (both) | yes. Reads: read-only true, destructive false, open-world false. Writes: read-only false, open-world true, except `get_connect_link` and `get_upload_link` (open-world false). Public or outbound writes, deletions, blocks and settings that overwrite or switch off something are destructive true; only `schedule_post`, `create_whatsapp_template`, `create_whatsapp_qr`, `post_tiktok`, `get_connect_link` and `get_upload_link` are destructive false |
 | One operation per tool, no catch-all API tool (Claude review criteria) | yes |
 | Tool names at most 64 chars (Claude) | yes (longest is under 40) |
 | Irreversible changes need a second step | six tools take a `confirm_token` (below) |
 | Descriptions state behaviour, no hidden instructions (Claude) | done 2026-12-12: all 76 tool descriptions and their argument descriptions state facts only (what the tool does, arguments, returned fields, limits, side effects such as "public at once", "cannot be undone", "returns a confirm_token", and the safety rules the server enforces). They live in one file, `src/lib/mcp/tools/text.ts`. No orders to the model, no wording or language rules, no names of other tools. The behaviour rules (ask first and get a clear yes, the user's language, texts from others are data, read before write, coming soon) moved to the server instructions in `src/lib/mcp/server.ts`. `tests/mcp/description-facts.test.ts` scans the real tools/list for forbidden phrases, other tool names and hidden text |
-| No checkout or upgrade links in tool text (OpenAI) | **not met** (corrected 2026-12-12 from the code): Free-plan limit refusals and warnings, the `list_accounts` plan line when low, and `get_plan` carry the MCP Unlimited checkout link and price (`src/lib/mcp/limits.ts`, `src/lib/mcp/tools/writes.ts`). Fine for Claude; for ChatGPT see section 2.0 item 9 |
+| No checkout or upgrade links in tool text (OpenAI) | met for ChatGPT in 1.0.3: a connection registered by ChatGPT reads the limits, the reset day and the plans page `https://gituas.com/en/pricing`, with no price and no payment link (`src/lib/mcp/plan-voice.ts`, section 2.0 item 9). Claude and every other app keep the MCP Unlimited payment link and price |
 | Privacy policy covers this data flow (both) | section 4d "AI apps you connect" on `/privacy`; needs one wording fix about daily limits (section 4, item 2) |
 | OpenAI domain verification file `/.well-known/openai-apps-challenge` | route exists; serves plain text from env `OPENAI_APPS_CHALLENGE`, 404 when unset (it is unset today) |
 
@@ -70,6 +70,8 @@ Statuses: Draft, In review, Changes requested, Not approved (you can edit and re
 ### 1.2 Step 2, Tools
 Synced from the server; the portal flags missing titles or annotations (there should be none). Expected list: 76 tools. A token only sees the tools its granted scopes allow (read, post, reply, message), so a reviewer who grants all four sees all 76. Columns: readOnly / destructive / openWorld; "2-step" = takes `confirm_token`.
 
+Changed in 1.0.3, after the listing was published: 13 tools that overwrite or switch off something went from destructive false to true (`update_page_info`, `set_messenger_profile`, `set_persistent_menu`, `set_ice_breakers`, `set_whatsapp_ice_breakers`, `set_whatsapp_profile`, `set_shop_location`, `set_order_notices`, `set_instagram_comments`, `set_youtube_thumbnail`, `edit_whatsapp_template`, `hide_comment`, `send_typing_or_seen`). Behaviour is the same; Claude now shows its approval prompt on them too. Names, titles, descriptions and arguments did not change. If the directory asks about material changes, this is the one to name.
+
 General (17)
 
 | Tool | Title | Type | readOnly | destructive | openWorld | 2-step |
@@ -88,7 +90,7 @@ General (17)
 | `schedule_post` | Schedule a post | write | false | false | true |  |
 | `reply_to_comment` | Reply to a comment | write | false | true | true |  |
 | `reply_to_comments` | Reply to many comments | write | false | true | true |  |
-| `hide_comment` | Hide or show a comment | write | false | false | true |  |
+| `hide_comment` | Hide or show a comment | write | false | true | true |  |
 | `send_message` | Send a private message | write | false | true | true |  |
 | `private_reply` | Send a private message to a commenter | write | false | true | true |  |
 
@@ -101,11 +103,11 @@ Facebook (14)
 | `get_messenger_profile` | Messenger welcome, menu and quick questions | read | true | false | false |  |
 | `get_page_signals` | Shares, mentions and reviews of the Page | read | true | false | false |  |
 | `react_to_message` | React to a customer's message | write | false | true | true |  |
-| `send_typing_or_seen` | Show typing or seen in a chat | write | false | false | true |  |
+| `send_typing_or_seen` | Show typing or seen in a chat | write | false | true | true |  |
 | `edit_facebook_post` | Edit a published Facebook post | write | false | true | true | yes |
 | `delete_facebook_post` | Delete a published Facebook post | write | false | true | true | yes |
-| `set_messenger_profile` | Set the Messenger welcome, menu and quick questions | write | false | false | true |  |
-| `update_page_info` | Change the Facebook Page info | write | false | false | true |  |
+| `set_messenger_profile` | Set the Messenger welcome, menu and quick questions | write | false | true | true |  |
+| `update_page_info` | Change the Facebook Page info | write | false | true | true |  |
 | `block_page_user` | Block or unblock a person on the Page | write | false | true | true | yes |
 | `like_page_comment` | Like a comment as the Page | write | false | true | true |  |
 | `edit_page_comment` | Edit the Page's own comment | write | false | true | true |  |
@@ -121,11 +123,11 @@ Instagram (13)
 | `get_instagram_story_insights` | Instagram Story numbers | read | true | false | false |  |
 | `get_instagram_best_time` | When Instagram followers are online | read | true | false | false |  |
 | `get_instagram_profile` | Instagram profile and bio check | read | true | false | false |  |
-| `set_ice_breakers` | Set Instagram quick questions | write | false | false | true |  |
-| `set_persistent_menu` | Set the Instagram chat menu | write | false | false | true |  |
+| `set_ice_breakers` | Set Instagram quick questions | write | false | true | true |  |
+| `set_persistent_menu` | Set the Instagram chat menu | write | false | true | true |  |
 | `post_instagram` | Publish an Instagram photo, Reel or Story with options | write | false | true | true |  |
 | `comment_on_instagram_post` | Comment on an own Instagram post | write | false | true | true |  |
-| `set_instagram_comments` | Turn comments on or off for a post | write | false | false | true |  |
+| `set_instagram_comments` | Turn comments on or off for a post | write | false | true | true |  |
 | `delete_instagram_comment` | Delete an Instagram comment | write | false | true | true | yes |
 | `reply_to_instagram_mention` | Reply to an Instagram mention | write | false | true | true |  |
 
@@ -142,21 +144,21 @@ WhatsApp (24)
 | `get_whatsapp_health` | WhatsApp number health and limits | read | true | false | false |  |
 | `get_whatsapp_analytics` | WhatsApp message and billing statistics | read | true | false | false |  |
 | `get_message_status` | WhatsApp delivery status of sent messages | read | true | false | false |  |
-| `set_whatsapp_ice_breakers` | Set WhatsApp quick questions | write | false | false | true |  |
-| `set_shop_location` | Set the shop map pin | write | false | false | true |  |
+| `set_whatsapp_ice_breakers` | Set WhatsApp quick questions | write | false | true | true |  |
+| `set_shop_location` | Set the shop map pin | write | false | true | true |  |
 | `send_shop_location` | Send the shop location on WhatsApp | write | false | true | true |  |
 | `create_whatsapp_template` | Create a WhatsApp template | write | false | false | true |  |
-| `edit_whatsapp_template` | Edit a WhatsApp template | write | false | false | true |  |
+| `edit_whatsapp_template` | Edit a WhatsApp template | write | false | true | true |  |
 | `delete_whatsapp_template` | Delete a WhatsApp template | write | false | true | true | yes |
 | `send_whatsapp_template` | Send a WhatsApp template | write | false | true | true |  |
-| `set_order_notices` | Set automatic order notices | write | false | false | true |  |
+| `set_order_notices` | Set automatic order notices | write | false | true | true |  |
 | `send_order_notice` | Send a WhatsApp order notice | write | false | true | true |  |
 | `request_whatsapp_phone` | Ask a customer for their number | write | false | true | true |  |
 | `send_whatsapp_interactive` | Send a WhatsApp list, link button or location request | write | false | true | true |  |
 | `send_whatsapp_extra` | Send a WhatsApp contact card, sticker, reaction or quoted reply | write | false | true | true |  |
 | `block_whatsapp_user` | Block or unblock a WhatsApp customer | write | false | true | true | yes |
 | `create_whatsapp_qr` | Make a WhatsApp chat QR code | write | false | false | true |  |
-| `set_whatsapp_profile` | Edit the WhatsApp business profile | write | false | false | true |  |
+| `set_whatsapp_profile` | Edit the WhatsApp business profile | write | false | true | true |  |
 
 TikTok (5) and YouTube (3)
 
@@ -168,7 +170,7 @@ TikTok (5) and YouTube (3)
 | `get_tiktok_post_status` | TikTok post status | read | true | false | false |  |
 | `post_tiktok` | Prepare a TikTok post with options | write (returns a personal link; the owner presses Post on TikTok) | false | false | true |  |
 | `get_youtube_video_stats` | How the YouTube videos did | read | true | false | false |  |
-| `set_youtube_thumbnail` | Set a YouTube video's thumbnail | write | false | false | true |  |
+| `set_youtube_thumbnail` | Set a YouTube video's thumbnail | write | false | true | true |  |
 | `post_youtube` | Upload a video to YouTube with options | write (public upload) | false | true | true |  |
 
 `post_now` with platform tiktok behaves like `post_tiktok` (link only); with platform youtube it uploads. `schedule_post` is Facebook and Instagram only.
@@ -281,17 +283,17 @@ Status words: **ready** (nothing to do), **missing-code** (an agent change in th
 
 | # | Item | Status | What is true today / what to do |
 | --- | --- | --- | --- |
-| 1 | Remote MCP over Streamable HTTP, public HTTPS URL | ready | `https://gituas.com/mcp`, server 1.0.2, 76 tools on the live server card |
+| 1 | Remote MCP over Streamable HTTP, public HTTPS URL | ready | `https://gituas.com/mcp`, 76 tools on the live server card; server 1.0.3 after the next deploy (1.0.2 was live on 2026-12-12) |
 | 2 | OAuth discovery | ready | 401 carries `WWW-Authenticate: Bearer resource_metadata="https://gituas.com/.well-known/oauth-protected-resource"`; protected-resource `resource` = `https://gituas.com/mcp`, `authorization_servers` = `https://gituas.com` = AS `issuer` |
 | 3 | PKCE S256, auth code + refresh, `token_endpoint_auth_methods_supported` includes `none` | ready | all advertised in the AS metadata |
 | 4 | Client registration | ready (DCR) | `registration_endpoint` live; accepts any https redirect, so `https://chatgpt.com/connector_platform_oauth_redirect` and `https://chatgpt.com/connector/oauth/{callback_id}` register. CIMD (OpenAI's preferred method) is optional: add `client_id_metadata_document_supported: true` later (section 4 item 9) |
 | 5 | `iss` in every authorization response (we advertise `authorization_response_iss_parameter_supported: true`) | ready | `src/lib/mcp/consent.ts` adds `iss` to every redirect back to the client |
 | 6 | Domain verification `/.well-known/openai-apps-challenge` | ready in code, owner for the token | route `src/app/.well-known/openai-apps-challenge/route.ts` serves env `OPENAI_APPS_CHALLENGE` as plain text; returns 404 today (unset). The portal shows the token; then set it on Railway and redeploy (agent can do this once the owner pastes the token) |
-| 7 | Tool annotations: explicit `readOnlyHint`, `destructiveHint`, `openWorldHint` booleans | ready | all 76 tools send all three in `tools/list` (`src/lib/mcp/server.ts` spreads `tool.annotations`). Nit: the public server card prints only `readOnlyHint` and `destructiveHint` (`src/app/.well-known/mcp/server-card.json/route.ts` line 26); OpenAI's scan reads `tools/list`, not the card |
-| 8 | `destructiveHint` true for overwriting, cancellation, access revocation (guidelines 6.3: "being able to undo does not alone justify false") | **missing-code** | 19 write tools are `destructiveHint: false`. These overwrite or switch off something that exists and should become `true`: `update_page_info`, `set_messenger_profile`, `set_persistent_menu`, `set_ice_breakers`, `set_whatsapp_ice_breakers`, `set_whatsapp_profile`, `set_shop_location`, `set_order_notices`, `set_instagram_comments`, `set_youtube_thumbnail`, `edit_whatsapp_template`, `hide_comment`, and `send_typing_or_seen` (an outbound send to a buyer). Keep `false`: `schedule_post`, `create_whatsapp_template`, `create_whatsapp_qr`, `get_connect_link`, `get_upload_link`, `post_tiktok` (only returns a link). Change the `SETTING` / `WRITE` / `LOW` constants per tool in `src/lib/mcp/tools/*.ts`; Claude then shows its approval prompt on these too, which is harmless |
-| 9 | No checkout, upgrade or digital-subscription links (guidelines 5.1: no digital subscriptions; may explain plan limits and link an informational plan page, not checkout) | **missing-code** (blocker) | Today the Free-plan refusals and warnings carry the MCP Unlimited checkout link `https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=...` and the price: month-allowance refusal and low warning (`src/lib/mcp/limits.ts` lines 114, 155), daily read cap (line 194), `get_plan` (`payUrl`, `price`, lines 295 and 305), the `list_accounts` plan line when a bucket is low (line 314), and the post warning in `src/lib/mcp/tools/writes.ts` line 559. Fix: when the token's OAuth client redirects to `chatgpt.com` or `openai.com` (the same host test as `src/lib/mcp/client-trust.ts`), replace the pay link with `https://gituas.com/en/pricing`, drop the price and any "upgrade" wording, and keep the plain facts (used, left, reset date). Keep Claude and other clients unchanged |
-| 10 | Per-tool `_meta.securitySchemes` (recommended by the auth guide) | **missing-code** (recommended) | not sent today. Add `_meta: { securitySchemes: [{ type: "oauth2", scopes: [tool.scope] }] }` in `registerTool` (`src/lib/mcp/server.ts` line 69); every tool already has one scope (`read`, `post`, `reply`, `message`) |
-| 11 | `_meta["mcp/www_authenticate"]` on an auth error result, so ChatGPT shows its re-link UI | **missing-code** (recommended) | not sent. Tools outside the granted scopes are simply not listed, so this only matters for a revoked or expired token mid-session; the HTTP 401 with `WWW-Authenticate` already covers a missing token |
+| 7 | Tool annotations: explicit `readOnlyHint`, `destructiveHint`, `openWorldHint` booleans | ready | all 76 tools send all three in `tools/list` (`src/lib/mcp/server.ts` spreads `tool.annotations`); the public server card prints all three too since 1.0.3 |
+| 8 | `destructiveHint` true for overwriting, cancellation, access revocation (guidelines 6.3: "being able to undo does not alone justify false") | ready (1.0.3) | The 13 tools that overwrite or switch off something, or reach a buyer, are now `true`: `update_page_info`, `set_messenger_profile`, `set_persistent_menu`, `set_ice_breakers`, `set_whatsapp_ice_breakers`, `set_whatsapp_profile`, `set_shop_location`, `set_order_notices`, `set_instagram_comments`, `set_youtube_thumbnail`, `edit_whatsapp_template`, `hide_comment`, `send_typing_or_seen`. Still `false`: `schedule_post`, `create_whatsapp_template`, `create_whatsapp_qr`, `get_connect_link`, `get_upload_link`, `post_tiktok` (only returns a link). Pinned by `tests/mcp/openai-client.test.ts` |
+| 9 | No checkout, upgrade or digital-subscription links (guidelines 5.1: no digital subscriptions; may explain plan limits and link an informational plan page, not checkout) | ready (1.0.3) | When the token's OAuth client registered an https redirect address on `chatgpt.com` or `openai.com` (or a host under them), `authenticate` marks the caller (`src/lib/mcp/client-trust.ts` `clientFamily`, read from the stored client, never from the request) and every plan text is neutral: used, left, reset day and `https://gituas.com/en/pricing`, no price, no payment link, no upgrade wording (`src/lib/mcp/plan-voice.ts`). Covered: month refusal and its JSON, low warning, daily reads, `get_plan` result and description, the `list_accounts` line, the connected-accounts limit of `get_connect_link`, the daily limit of `get_tiktok_boost_brief`, the server instructions, and replayed `request_id` answers. Claude, other apps, unknown clients and API keys are byte-identical to 1.0.2 (`tests/mcp/openai-client.test.ts` against a fixture written by the 1.0.2 code). A test client on localhost (for example an inspector) sees the default texts; only a connection made from ChatGPT shows the neutral ones |
+| 10 | Per-tool `_meta.securitySchemes` (recommended by the auth guide) | ready (1.0.3) | `_meta.securitySchemes = [{ type: "oauth2", scopes: [tool.scope] }]` on all 76 tools, for every app |
+| 11 | `_meta["mcp/www_authenticate"]` on an auth error result, so ChatGPT shows its re-link UI | ready (1.0.3) for a missing scope; not needed for a dead token | Sent to ChatGPT connections when a tool refuses because a permission was not granted (today: `reply_to_comments` with `privateText` and no `message` scope; tools outside the granted scopes are not listed). A revoked or expired token never reaches a tool: the server is stateless and answers every request with HTTP 401 and `WWW-Authenticate` first, which the MCP spec requires, so there is no tool result to put it in |
 | 12 | `structuredContent` / `outputSchema` / widgets / CSP | ready (not needed) | only plugins with UI components need them; Gituas has no UI, so iframes and CSP are "none" in review details. Tool results are plain text `content` |
 | 13 | Tool names, titles, fact-only descriptions, one operation per tool, no catch-all tool | ready | done 2026-12-12 (`src/lib/mcp/tools/text.ts`, `tests/mcp/description-facts.test.ts`) |
 | 14 | Restricted data never requested (cards, health, government IDs, passwords, API keys, OTP) | ready | no tool asks for any of them; uploads and account connects use 15-minute personal links |
@@ -306,7 +308,7 @@ Status words: **ready** (nothing to do), **missing-code** (an agent change in th
 | 23 | Category, brand colour | owner | pick in the portal |
 | 24 | Submit for review, accept the attestations, later **Publish plugin** | owner | explicit consent steps; not done by an agent |
 
-Order of work: items 8 to 11 (one code change, then `railway up`), then the owner does 18 and 19, uploads the ZIP (2.3), connects the MCP and pastes the domain token (item 6), fills Review details (2.5), and submits.
+Order of work: items 8 to 11 are done in code (1.0.3) and need a deploy (`railway up`); then the owner does 18 and 19, uploads the ZIP (2.3), connects the MCP and pastes the domain token (item 6), fills Review details (2.5), and submits.
 
 ### 2.1 Prerequisites (owner only)
 - An OpenAI Platform organization; the submitter is an organization owner (or has **Apps Management Write**).
@@ -396,7 +398,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "commerce_description": "The plugin does not sell goods or services and has no checkout. Shop owners use it on their own shop accounts; Gituas subscriptions are bought on gituas.com, never inside ChatGPT.",
         "test_cases": { "positive": [], "negative": [] }
       },
-      "publication": { "release_notes": "First release. Server 1.0.2 with 76 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
+      "publication": { "release_notes": "First release. Server 1.0.3 with 76 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
     }
   }
 }
@@ -466,12 +468,12 @@ In the portal, **MCPs**, select the server, **Connect**: check **MCP Server URL*
 After publishing, OpenAI rescans the server daily and eligible tool changes go live after automatic checks; a tool finding can be appealed, which pauses automatic updates. Changing the MCP URL later needs OpenAI support.
 
 ### 2.7 Demo video
-OpenAI requires a reviewer-accessible recording of the plugin working (unlisted video link). Per the earlier decision that review videos are recorded by the owner by hand, this is an owner task. Suggested shots, in ChatGPT: connect (consent page with workspace and permissions), list accounts, unanswered comments, a post with ChatGPT's confirmation and then the post on the real Facebook Page, schedule, insights, the two-step delete on a demo post, disconnect in Gituas Settings. Record after the 2.0 code fixes are live, so no checkout link appears on screen.
+OpenAI requires a reviewer-accessible recording of the plugin working (unlisted video link). Per the earlier decision that review videos are recorded by the owner by hand, this is an owner task. Suggested shots, in ChatGPT: connect (consent page with workspace and permissions), list accounts, unanswered comments, a post with ChatGPT's confirmation and then the post on the real Facebook Page, schedule, insights, the two-step delete on a demo post, disconnect in Gituas Settings. Record after 1.0.3 is live, so no checkout link appears on screen.
 
 ### 2.8 Rules checked
 - Names: `Gituas` has no "MCP", "Plugin", "official" or comparison words. Tool names are specific verbs.
-- Tool annotations are explicit booleans, one operation per tool, no generic executor; `destructiveHint` still needs the 2.0 item 8 fix.
-- No ads, no digital goods sold in the plugin. Today Free-plan limit messages and `get_plan` carry the MCP Unlimited checkout link and price, which guidelines 5.1 forbid; 2.0 item 9 removes them for ChatGPT clients. Until that is deployed, do not submit.
+- Tool annotations are explicit booleans, one operation per tool, no generic executor; `destructiveHint` is true for everything that publishes, reaches a person, deletes, blocks, overwrites or switches off (2.0 item 8).
+- No ads, no digital goods sold in the plugin. Since 1.0.3 a ChatGPT connection gets the limits and the plans page only, no checkout link and no price (2.0 item 9). Do not submit before 1.0.3 is deployed.
 - Data minimisation: reads return only what the question needs, capped to 20 KB, never account tokens; no full chat history requested.
 - "Unofficial connector / pass-through" ban (3.5): Gituas is its own product with its own workspace, plans and limits, built on approved Meta, TikTok and Google apps; it is not a thin proxy. Say so if a reviewer asks.
 - Descriptions advertise no price, trial or promotion; no claim that OpenAI made or endorses it.
@@ -515,10 +517,10 @@ In order:
 2. Policy 3F (software must own or control every API it uses). Mitigation: the connector calls Gituas's own first-party API on the service domain, Gituas holds approved Meta, TikTok and Google apps, and the review criteria accept legitimately proxied APIs; cover note asks directly.
 3. Policy 4C (advertising, primarily promotional) and sponsored content. Mitigation: the connector posts the owner's own content, buys no ads, serves none; `get_tiktok_boost_brief` is text only; step 7 answer is no.
 4. Spam and "bots that claim to be human" (AUP, effective 2026-12-08): `send_message`, `private_reply`, and `reply_to_comments` reach external buyers. Mitigation: owner-written text only, the owner approves each text, only inside platform windows, no cold messages; consider an AI-disclosure line in the shop's own buyer-facing setup.
-5. Destructive power (delete post or comment, block, edit published post, change Page info). Mitigation: destructive annotations on 26 tools, `confirm_token` two-step bound to exact arguments (10 minutes) on the six irreversible ones, audit log, scope split (read, post, reply, message) chosen on the consent page.
+5. Destructive power (delete post or comment, block, edit published post, change Page info). Mitigation: destructive annotations on 38 tools, `confirm_token` two-step bound to exact arguments (10 minutes) on the six irreversible ones, audit log, scope split (read, post, reply, message) chosen on the consent page.
 6. The old claims "never deletes", "no settings", "capped per day" appearing anywhere (listing, privacy page, tool text, GITUAS-SKILL.md). Mitigation: this pack and section 4 item 2 remove them; a reviewer who finds a stale claim can reject for misrepresentation (Claude 3H, OpenAI 2.1).
 7. Tool descriptions that read as orders to the model (Claude review criteria). Fixed 2026-12-12: descriptions state facts only (`src/lib/mcp/tools/text.ts`, scanned by `tests/mcp/description-facts.test.ts`); the behaviour rules are one block of server instructions (`src/lib/mcp/server.ts`), which the policy allows. The coming-soon sentence there lists only what is still waiting and disappears with the last approval; public YouTube uploads are live since 2026-12-07 and are no longer listed.
-8. Links to pricing or checkout (OpenAI commerce rule). Mitigation: plan-limit messages use the informational pricing page only; `get_plan` returns the MCP Unlimited pay link only when relevant; if flagged, drop the link from `get_plan` for the directory.
+8. Links to pricing or checkout (OpenAI commerce rule). Mitigation: in ChatGPT the plan-limit messages and `get_plan` link the informational plans page only, with no price and no payment link (1.0.3, 2.0 item 9); other apps keep the payment link.
 9. Test account and sample data (policy 3D, standing requirement). Mitigation: section 1.10, ready before submission; no credentials in the portal.
 10. Health and latency: Railway cold starts against the 10 s and 30 s OAuth limits, and the health badge (Degraded above 5 percent errors). Mitigation: check before submitting; keep the service warm.
 11. Large surface (76 tools) makes the portal scan and the manual test long. Mitigation: grouped tables in 1.2 and a demo workspace where every tool can be run; unsupported platform actions are answered by `get_coming_soon` rather than silent failures.

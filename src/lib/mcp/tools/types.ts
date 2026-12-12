@@ -11,6 +11,8 @@ export interface McpToolResult {
   /** Compact JSON plus one plain sentence. */
   text: string;
   isError?: boolean;
+  /** Set when the connection lacks this scope: ChatGPT is then told to offer the sign-in again (server.ts). */
+  needsScope?: McpScope;
 }
 
 export interface McpToolDef {

@@ -89,6 +89,8 @@ export interface Chrome {
     urlNote: string;
     /** The "Add to Claude" box: Gituas's page in the Claude Directory (a link that opens in a new tab). */
     directory: { label: string; note: string; cta: string };
+    /** Leads the line that links Gituas's entries in the other public MCP lists. */
+    alsoListed: string;
     clientsTitle: string;
     clients: { name: string; how: string }[];
     permsTitle: string;
@@ -232,6 +234,7 @@ const en: Chrome = {
       note: "The easiest way for Claude: open the Gituas page in the Claude Directory, press Connect and sign in to Gituas. The steps below work too.",
       cta: "Add to Claude",
     },
+    alsoListed: "Also listed in:",
     clientsTitle: "How to add it",
     clients: [{"name":"Claude","how":"Settings, Connectors, Add custom connector. Paste the address and sign in to Gituas."},{"name":"ChatGPT","how":"Settings, Apps (Connectors), Advanced, turn on Developer mode. Add a custom MCP server with this address, choose OAuth, leave the client fields empty, create it and press Allow on the Gituas page. Then pick Gituas from the + menu in a chat."},{"name":"OpenCode","how":"Paste in a terminal: opencode mcp add gituas --global --url https://gituas.com/mcp then opencode mcp auth gituas. In the browser sign in, connect your accounts and press Allow."},{"name":"Claude Code","how":"Run: claude mcp add --scope user --transport http gituas https://gituas.com/mcp. Then type /mcp in Claude Code and choose gituas > Authenticate."},{"name":"API key","how":"If an app cannot sign in with OAuth, create a personal key in Gituas, Settings, Connected AI apps, and send it as a Bearer header. Keep it private."}],
     permsTitle: "You decide what the AI may do",
@@ -379,6 +382,7 @@ const ku: Chrome = {
       note: "ئاسانترین ڕێگا بۆ Claude: پەڕەی گیتواس لە Claude Directory بکەرەوە، دوگمەی Connect دابگرە و بچۆ ژوورەوە بۆ گیتواس. هەنگاوەکانی خوارەوەش هەر کار دەکەن.",
       cta: "زیادکردن بۆ Claude",
     },
+    alsoListed: "هەروەها لێرەش هەیە:",
     clientsTitle: "چۆن زیادی دەکەیت",
     clients: [{"name":"Claude","how":"ڕێکخستنەکان، Connectors، Add custom connector. ناونیشانەکە دابنێ و بچۆ ژوورەوە بۆ گیتواس."},{"name":"ChatGPT","how":"ڕێکخستنەکان، Apps (Connectors)، Advanced، Developer mode بکەرەوە. سێرڤەری MCP ی تایبەت بە ئەم ناونیشانە زیاد بکە، OAuth هەڵبژێرە، خانەکانی client بەتاڵ بهێڵەوە، دروستی بکە و لە پەڕەی گیتواس Allow بکە. پاشان لە چاتێکدا گیتواس لە مینیوی + هەڵبژێرە."},{"name":"OpenCode","how":"لە تێرمیناڵ دابنێ: opencode mcp add gituas --global --url https://gituas.com/mcp پاشان opencode mcp auth gituas. لە وێبگەڕ بچۆ ژوورەوە، ئەکاونتەکانت ببەستەوە و Allow بکە."},{"name":"Claude Code","how":"ئەمە جێبەجێ بکە: claude mcp add --scope user --transport http gituas https://gituas.com/mcp. پاشان لە Claude Code دا /mcp بنووسە و gituas > Authenticate هەڵبژێرە."},{"name":"کلیلی API","how":"ئەگەر ئەپێک نەتوانێت بە OAuth بچێتە ژوورەوە، لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی ژیریی دەستکرد، کلیلێکی تایبەت دروست بکە و وەک Bearer header بینێرە. نهێنی بیپارێزە."}],
     permsTitle: "تۆ دیاری دەکەیت ژیریی دەستکرد چی بکات",
@@ -526,6 +530,7 @@ const ar: Chrome = {
       note: "أسهل طريقة مع Claude: افتح صفحة Gituas في دليل Claude (Claude Directory)، واضغط Connect، ثم سجّل الدخول إلى Gituas. والخطوات أدناه تعمل أيضاً.",
       cta: "أضِف إلى Claude",
     },
+    alsoListed: "مُدرج أيضاً في:",
     clientsTitle: "طريقة الإضافة",
     clients: [{"name":"Claude","how":"الإعدادات، Connectors، Add custom connector. الصق العنوان وسجّل الدخول إلى Gituas."},{"name":"ChatGPT","how":"الإعدادات، Apps (Connectors)، Advanced، فعّل Developer mode. أضف خادم MCP مخصصاً بهذا العنوان، واختر OAuth، واترك حقول client فارغة، وأنشئه ثم اضغط Allow في صفحة Gituas. بعدها اختر Gituas من قائمة + داخل المحادثة."},{"name":"OpenCode","how":"الصق في الطرفية: opencode mcp add gituas --global --url https://gituas.com/mcp ثم opencode mcp auth gituas. في المتصفح سجّل الدخول واربط حساباتك واضغط Allow."},{"name":"Claude Code","how":"نفّذ: claude mcp add --scope user --transport http gituas https://gituas.com/mcp. ثم اكتب /mcp في Claude Code واختر gituas > Authenticate."},{"name":"مفتاح API","how":"إذا تعذر على التطبيق استخدام OAuth، أنشئ مفتاحاً شخصياً في Gituas، الإعدادات، تطبيقات الذكاء الاصطناعي المتصلة، وأرسله كترويسة Bearer. أبقِه سرياً."}],
     permsTitle: "أنت تقرر ما يفعله الذكاء الاصطناعي",

@@ -19,6 +19,13 @@ import { mcpTools } from "@/lib/mcp/tools";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("MCP server card", () => {
+  it("is version 1.0.3 and prints all three hints of every tool", async () => {
+    vi.stubEnv("MCP_ENABLED", "1");
+    const card = await (await getCard()).json();
+    expect(card.serverInfo.version).toBe("1.0.3");
+    expect(card.tools).toHaveLength(76);
+    for (const t of card.tools) expect(t.annotations, t.name).toEqual(mcpTools.find((x) => x.name === t.name)!.annotations);
+  });
   it("is not found while MCP is off", async () => {
     vi.stubEnv("MCP_ENABLED", "");
     expect(getCard().status).toBe(404);

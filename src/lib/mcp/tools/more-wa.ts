@@ -19,7 +19,9 @@ import type { Spec } from "@/lib/mcp/tools/writes";
 
 /** Reaches a customer at once, or cannot be undone through this connector. */
 const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
-/** A setting of the shop's WhatsApp number: it sends nothing to a customer and can be changed again. */
+/** Replaces what the shop's WhatsApp profile says now. */
+const CHANGE = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
+/** Adds something new to the shop's WhatsApp number: it sends nothing to a customer and overwrites nothing. */
 const SETTING = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
 
 const requestId = z.string().trim().min(1).max(100).optional().describe(REQUEST_ID_TEXT);
@@ -84,7 +86,7 @@ const specs: Spec[] = [
     kind: "change",
   }),
   plainSpec({ chat: create_whatsapp_qr, title: "Make a WhatsApp chat QR code", annotations: SETTING, kind: "change" }),
-  plainSpec({ chat: set_whatsapp_profile, title: "Edit the WhatsApp business profile", annotations: SETTING, kind: "change" }),
+  plainSpec({ chat: set_whatsapp_profile, title: "Edit the WhatsApp business profile", annotations: CHANGE, kind: "change" }),
 ];
 
 /** Each spec as a tool whose body is loaded on first use, so this file never needs writes.ts while the tool list is built. */

@@ -10,15 +10,17 @@ import { roleMayUse } from "@/lib/workspace/tool-access";
 import { withActor } from "@/lib/mcp/actor";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { MCP_LOGO_URL, MCP_TITLE, mcpInfoUrl } from "@/lib/mcp/public-info";
-import { hasScope } from "@/lib/mcp/tokens";
+import { hasScope, type McpScope } from "@/lib/mcp/tokens";
 import { soonRule } from "@/lib/platform/coming-soon";
 import { mcpTools } from "@/lib/mcp/tools";
+import { openAiText } from "@/lib/mcp/tools/text";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
+import { SITE_ORIGIN } from "@/lib/site/langs";
 
 export const SERVER_INFO = {
   name: "gituas",
   title: MCP_TITLE,
-  version: "1.0.2",
+  version: "1.0.3",
   websiteUrl: mcpInfoUrl(),
   icons: [{ src: MCP_LOGO_URL, mimeType: "image/png", sizes: ["512x512"] }],
 };
@@ -44,6 +46,18 @@ export function instructionsNow(env: Record<string, string | undefined> = proces
   return rule ? `${BASE_INSTRUCTIONS} ${rule}` : BASE_INSTRUCTIONS;
 }
 
+/** The instructions for one caller. ChatGPT gets no payment link (plan-voice.ts), so its instructions name none; every other app reads instructionsNow() as it is. */
+export function instructionsFor(auth: Pick<McpAuth, "client">): string {
+  const text = instructionsNow();
+  if (auth.client !== "openai") return text;
+  return text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan.");
+}
+
+/** What ChatGPT reads to show its sign-in again when the connection lacks a permission (its own key; no other app gets it). */
+const signInAgain = (scope: McpScope) => ({
+  "mcp/www_authenticate": [`Bearer resource_metadata="${SITE_ORIGIN}/.well-known/oauth-protected-resource", error="insufficient_scope", error_description="This permission was not granted.", scope="${scope}"`],
+});
+
 let chatByName: Map<string, ChatTool> | null = null;
 
 /** The tools a staff member would be refused anyway are not even listed (the run-time check stays the real door): a chat tool by its own permission and the staff deny list, and the link that connects accounts. */
@@ -62,15 +76,21 @@ export function toolsFor(auth: McpAuth, tools: McpToolDef[] = mcpTools): McpTool
 }
 
 export function buildServer(auth: McpAuth, tools: McpToolDef[] = mcpTools): McpServer {
-  const server = new McpServer(SERVER_INFO, { instructions: instructionsNow() });
+  const server = new McpServer(SERVER_INFO, { instructions: instructionsFor(auth) });
   for (const tool of toolsFor(auth, tools)) {
     server.registerTool(
       tool.name,
-      { title: tool.title, description: tool.description, inputSchema: z.object(tool.inputSchema).meta({ additionalProperties: false }), annotations: { title: tool.title, ...tool.annotations } },
+      {
+        title: tool.title,
+        description: (auth.client === "openai" && openAiText(tool.name)) || tool.description,
+        inputSchema: z.object(tool.inputSchema).meta({ additionalProperties: false }),
+        annotations: { title: tool.title, ...tool.annotations },
+        _meta: { securitySchemes: [{ type: "oauth2", scopes: [tool.scope] }] },
+      },
       async (args: Record<string, unknown>) => {
         // The only way into a tool: as the token's person, in the token's workspace.
         const r = await withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth }));
-        return { content: [{ type: "text" as const, text: r.text }], ...(r.isError ? { isError: true } : {}) };
+        return { content: [{ type: "text" as const, text: r.text }], ...(r.isError ? { isError: true } : {}), ...(r.needsScope && auth.client === "openai" ? { _meta: signInAgain(r.needsScope) } : {}) };
       },
     );
   }

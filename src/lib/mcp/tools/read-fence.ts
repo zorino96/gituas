@@ -31,7 +31,7 @@ export function withReadFence(tool: McpToolDef): McpToolDef {
   return {
     ...tool,
     async run(args, c) {
-      const r = await takeRead(c.auth.tenantId);
+      const r = await takeRead(c.auth.tenantId, undefined, c.auth.client);
       if (!r.ok) return { text: r.sentence, isError: true };
       let res;
       try {

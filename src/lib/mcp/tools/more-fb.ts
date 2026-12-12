@@ -17,8 +17,8 @@ import type { Spec } from "@/lib/mcp/tools/writes";
 
 /** Public or outbound at once and not undoable through this connector. */
 const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
-/** A setting of the Page or the chat: it can be changed again. */
-const SETTING = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
+/** Replaces something the Page already shows (its info, its Messenger profile), or reaches the customer at once (typing, seen). */
+const CHANGE = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
 
 const requestId = z.string().trim().min(1).max(100).optional().describe(REQUEST_ID_TEXT);
 const facebookAccount = z.string().trim().min(1).max(120).optional().describe(ACCOUNT_TEXT.facebook);
@@ -73,11 +73,11 @@ function spec(def: { name: string; title: string; annotations: McpToolDef["annot
 
 const SPECS: Spec[] = [
   spec({ name: "react_to_message", title: "React to a customer's message", annotations: SEND, scope: "message", kind: "message", account: "both" }),
-  spec({ name: "send_typing_or_seen", title: "Show typing or seen in a chat", annotations: SETTING, scope: "message", kind: "change", account: "both" }),
+  spec({ name: "send_typing_or_seen", title: "Show typing or seen in a chat", annotations: CHANGE, scope: "message", kind: "change", account: "both" }),
   spec({ name: "edit_facebook_post", title: "Edit a published Facebook post", annotations: SEND, scope: "post", kind: "change" }),
   spec({ name: "delete_facebook_post", title: "Delete a published Facebook post", annotations: SEND, scope: "post", kind: "change" }),
-  spec({ name: "set_messenger_profile", title: "Set the Messenger welcome, menu and quick questions", annotations: SETTING, scope: "message", kind: "change" }),
-  spec({ name: "update_page_info", title: "Change the Facebook Page info", annotations: SETTING, scope: "post", kind: "change" }),
+  spec({ name: "set_messenger_profile", title: "Set the Messenger welcome, menu and quick questions", annotations: CHANGE, scope: "message", kind: "change" }),
+  spec({ name: "update_page_info", title: "Change the Facebook Page info", annotations: CHANGE, scope: "post", kind: "change" }),
   spec({ name: "block_page_user", title: "Block or unblock a person on the Page", annotations: SEND, scope: "reply", kind: "change" }),
   spec({ name: "like_page_comment", title: "Like a comment as the Page", annotations: SEND, scope: "reply", kind: "reply" }),
   spec({ name: "edit_page_comment", title: "Edit the Page's own comment", annotations: SEND, scope: "reply", kind: "reply" }),

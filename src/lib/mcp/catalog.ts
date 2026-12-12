@@ -14,6 +14,7 @@ export interface PublicTool {
   platform: McpPlatform | "general";
   readOnly: boolean;
   destructive: boolean;
+  openWorld: boolean;
   scope: McpScope;
 }
 
@@ -117,6 +118,7 @@ export function publicTools(): PublicTool[] {
       platform,
       readOnly: t.annotations.readOnlyHint,
       destructive: t.annotations.destructiveHint,
+      openWorld: t.annotations.openWorldHint,
       scope: t.scope,
     };
   });

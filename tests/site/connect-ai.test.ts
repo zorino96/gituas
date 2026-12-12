@@ -9,7 +9,7 @@ vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers
 import ConnectAiPage from "@/app/(site)/[lang]/connect-ai/page";
 import McpHubPage from "@/app/(site)/[lang]/mcp/page";
 import SiteHome from "@/app/(site)/[lang]/page";
-import { CLAUDE_DIRECTORY_URL } from "@/lib/mcp/public-info";
+import { CLAUDE_DIRECTORY_URL, GLAMA_URL, MCP_REGISTRY_URL } from "@/lib/mcp/public-info";
 import { publicTools } from "@/lib/mcp/catalog";
 import { CHROME } from "@/lib/site/chrome";
 import { pricingFacts } from "@/lib/site/pricing";
@@ -77,6 +77,18 @@ describe("Connect your AI page and docs", () => {
     // Kurdish and Arabic are their own words, not the English copied over.
     expect(CHROME.ku.connectAi.directory.cta).not.toBe(CHROME.en.connectAi.directory.cta);
     expect(CHROME.ar.connectAi.directory.cta).not.toBe(CHROME.en.connectAi.directory.cta);
+  });
+  it("links the Official MCP Registry and Glama in one small line on /connect-ai and /mcp in all 3 languages", async () => {
+    expect(MCP_REGISTRY_URL).toBe("https://registry.modelcontextprotocol.io/?q=com.gituas");
+    expect(GLAMA_URL).toBe("https://glama.ai/mcp/connectors/com.gituas/gituas");
+    expect(CHROME.en.connectAi.alsoListed).toBe("Also listed in:");
+    expect(new Set(SITE_LANGS.map((l) => CHROME[l].connectAi.alsoListed)).size).toBe(SITE_LANGS.length);
+    for (const lang of SITE_LANGS) {
+      for (const html of [await render(lang), renderToStaticMarkup(await McpHubPage({ params: Promise.resolve({ lang }) }))]) {
+        expect(html, lang).toContain(CHROME[lang].connectAi.alsoListed);
+        for (const url of [MCP_REGISTRY_URL, GLAMA_URL]) expect(html, lang).toContain(`<a href="${url}" target="_blank" rel="noopener">`);
+      }
+    }
   });
   it("names the Claude Directory listing in llms.txt, llms-full.txt, the software node and the setup doc", () => {
     for (const text of [llmsTxt(), llmsFullTxt()]) expect(text).toContain(CLAUDE_DIRECTORY_URL);

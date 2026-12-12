@@ -23,7 +23,7 @@ export function serverCard() {
       name: t.name,
       title: t.title,
       description: t.description,
-      annotations: { readOnlyHint: t.readOnly, destructiveHint: t.destructive },
+      annotations: { readOnlyHint: t.readOnly, destructiveHint: t.destructive, openWorldHint: t.openWorld },
     })),
   };
 }

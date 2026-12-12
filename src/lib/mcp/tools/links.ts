@@ -9,7 +9,7 @@ import { accountUsage } from "@/lib/oauth/account-limit";
 import { can } from "@/lib/workspace/roles";
 import { soonEntry, soonNote } from "@/lib/platform/coming-soon";
 import { loadSoonFacts } from "@/lib/platform/coming-soon-facts";
-import { SITE_ORIGIN } from "@/lib/site/langs";
+import { PLANS_PAGE, planWords } from "@/lib/mcp/plan-voice";
 import { toolText } from "@/lib/mcp/tools/text";
 import type { McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 
@@ -85,8 +85,8 @@ const get_connect_link: McpToolDef = {
       const usage = UNCAPPED.has(platform) ? { cap: null, have: {} as Record<string, number> } : await accountUsage(c.auth.tenantId);
       if (!usage) return refuse("Could not do that right now. Try again in a moment.");
       if (usage.cap != null && (usage.have[provider] ?? 0) >= usage.cap) {
-        const data = { platform, limit: usage.cap, connected: usage.have[provider] ?? 0, plans: `${SITE_ORIGIN}/en/pricing` };
-        return { text: `${wrapForModel(data, { untrusted: false })}\n${w.refuse.planFull(usage.cap)}` };
+        const data = { platform, limit: usage.cap, connected: usage.have[provider] ?? 0, plans: PLANS_PAGE };
+        return { text: `${wrapForModel(data, { untrusted: false })}\n${planWords(c.auth.client).refuse.planFull(usage.cap)}` };
       }
       if ((await linkRoom(c.auth.tenantId, "connect")) < 1) return refuse(TOO_MANY_LINKS);
       const link = await createLink({ purpose: "connect", userId: c.auth.userId, tenantId: c.auth.tenantId, payload: { platform, provider } });

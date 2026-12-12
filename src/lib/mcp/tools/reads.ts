@@ -11,6 +11,7 @@ import { wrapForModel } from "@/lib/chat/wrap";
 import { db } from "@/lib/db";
 import { accountUsage } from "@/lib/oauth/account-limit";
 import { planLine, planSentence, readPlan } from "@/lib/mcp/limits";
+import { PLANS_PAGE } from "@/lib/mcp/plan-voice";
 import { noAccountText } from "@/lib/mcp/tools/links";
 import { can } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
@@ -131,7 +132,7 @@ const list_accounts: McpToolDef = {
       // One line about the plan so the AI app knows early; if it cannot be read the line is left out (it never fails this tool).
       const plan = await readPlan(c.auth.tenantId);
       const planText = plan ? `
-${planLine(plan)}` : "";
+${planLine(plan, c.auth.client)}` : "";
       if (!total && !wa) {
         // Nothing connected: say so and hand over the ONE link to the page that lists every platform.
         return out(data, `${await noAccountText({ tenantId: c.auth.tenantId, userId: c.auth.userId })}${planText}`, false);
@@ -217,12 +218,16 @@ const get_tiktok_boost_brief: McpToolDef = {
   scope: "read",
   inputSchema: shapeOf(tiktokBrief),
   annotations: READ_ONLY,
-  run: (args, c) => runChat(tiktokBrief, args, c, (d) =>
+  async run(args, c) {
+    const r = await runChat(tiktokBrief, args, c, (d) =>
       d && typeof d === "object" && "goal" in d
         ? "create_in_app" in d
           ? `TikTok boost plan ready. Nothing was created at TikTok. The owner can create it paused in Gituas: ${String((d as { create_in_app: unknown }).create_in_app)}`
           : `TikTok boost plan ready. Nothing was created at TikTok. ${soonNote("tiktok_ads_create")}`.trim()
-        : `${plural(countOf(d, "posts"), "TikTok post")}.`),
+        : `${plural(countOf(d, "posts"), "TikTok post")}.`);
+    // ChatGPT's directory allows no upgrade talk: the day's limit is told as it is.
+    return r.isError && c.auth.client === "openai" ? { ...r, text: r.text.replace(" or upgrade the plan", "") } : r;
+  },
 };
 
 const list_media: McpToolDef = {
@@ -276,11 +281,10 @@ const get_plan: McpToolDef = {
             buckets: { posts: p.buckets?.post, comment_replies: p.buckets?.reply, messages: p.buckets?.message },
             reads: { used_today: p.reads?.used, limit_per_day: p.reads?.limit, left_today: p.reads?.left },
             restarts_on: p.restartsOn,
-            pay_url: p.payUrl,
-            price: p.price,
+            ...(c.auth.client === "openai" ? { plans_page: PLANS_PAGE } : { pay_url: p.payUrl, price: p.price }),
           }),
     };
-    return out(data, planSentence(p), false);
+    return out(data, planSentence(p, c.auth.client), false);
   },
 };
 

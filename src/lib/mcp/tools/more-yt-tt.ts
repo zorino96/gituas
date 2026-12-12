@@ -19,7 +19,9 @@ import type { Spec } from "@/lib/mcp/tools/writes";
 
 /** Public at once and not undoable through this connector. */
 const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
-/** Nothing is published: a link or a setting the person finishes or changes again. */
+/** Replaces something that is there now (a video's thumbnail); the old one is gone. */
+const CHANGE = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
+/** Nothing is published and nothing is replaced: a link the person finishes. */
 const LOW = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
 
 const requestId = z.string().trim().min(1).max(100).optional().describe(REQUEST_ID_TEXT);
@@ -47,7 +49,7 @@ const thumbKeys = ["video_id", "youtube_account"];
 const thumbSpec: Spec = {
   name: setYoutubeThumbnail.name,
   title: "Set a YouTube video's thumbnail",
-  annotations: LOW,
+  annotations: CHANGE,
   description: toolText(setYoutubeThumbnail.name),
   scope: "post",
   kind: "change",

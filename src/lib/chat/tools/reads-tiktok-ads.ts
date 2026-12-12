@@ -17,7 +17,7 @@ import { isSoon, soonEntry } from "@/lib/platform/coming-soon";
 import { defineRead, ToolRefusal, type ViewBlock } from "../types";
 
 /** For the model, in English: why no brief was made. */
-const REFUSAL: Record<BriefError, string> = {
+export const REFUSAL: Record<BriefError, string> = {
   need_input: "Say which TikTok post: call this tool without arguments to list the posts Gituas published, or pass the link of a TikTok post.",
   empty: "The link was empty. Ask the person for the link of the TikTok post.",
   invalid: "That is not a TikTok post link. Ask the person to copy the link from TikTok's Share button.",

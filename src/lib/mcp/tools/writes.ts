@@ -345,12 +345,12 @@ function mediaSpecOf(spec: Spec): Spec {
 }
 
 /** Takes the places of every part of a call, all or nothing (what was taken before a refusal goes back). */
-async function takeAll(tenantId: string, weights: { kind: WriteKind; count: number }[]): Promise<TakeResult> {
-  if (weights.length === 1) return takeSlots(tenantId, weights[0].kind, undefined, weights[0].count);
+async function takeAll({ tenantId, client }: McpToolCtx["auth"], weights: { kind: WriteKind; count: number }[]): Promise<TakeResult> {
+  if (weights.length === 1) return takeSlots(tenantId, weights[0].kind, undefined, weights[0].count, client);
   const taken: Taken[] = [];
   let used: number | undefined;
   for (const p of weights) {
-    const got = await takeSlots(tenantId, p.kind, undefined, p.count);
+    const got = await takeSlots(tenantId, p.kind, undefined, p.count, client);
     if (!got.ok) {
       await giveBackSlots(tenantId, taken);
       return got;
@@ -504,9 +504,9 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
 
   // One place of the tool's kind, or (a batch) as many places of each kind as it holds sends; the first fence that is full refuses the whole call.
   const weights = chatRun && spec.weigh ? spec.weigh(chatRun.data as Record<string, unknown>).filter((p) => p.count > 0) : [{ kind: spec.kind, count: 1 }];
-  const slots = await takeAll(auth.tenantId, weights);
+  const slots = await takeAll(auth, weights);
   if (!slots.ok) {
-    // The monthly allowance also gives the facts as JSON (limit, used, resetsOn, payUrl, price) for the models that read it.
+    // The monthly allowance also gives the facts as JSON (limit, used, resetsOn, payUrl, price; plansPage for ChatGPT) for the models that read it.
     const facts = slots.monthFull ? `${wrapForModel({ ok: false, tool: spec.name, error: "monthly_limit", ...slots.monthFull }, { untrusted: false })}\n` : "";
     return done(false, facts + slots.sentence, "limit");
   }
@@ -557,7 +557,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   }
   const left = await leftToday(auth.tenantId);
   // A Free workspace with 5 or fewer of the month's posts left (10 for replies and messages) hears it now, with the pay link; unlimited plans never do.
-  const warn = monthWarning(auth.tenantId, spec.kind, slots.used);
+  const warn = monthWarning(auth.tenantId, spec.kind, slots.used, undefined, auth.client);
   const body = { ok: true, tool: spec.name, ...(story ? { surface: "story" } : {}), ...(carousel ? { carousel: carousel.length } : {}), ...(Array.isArray(posts) ? { posts } : {}), ...(detail ? { result: detail } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left, free_left_for: warn.kind } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : spec.kind === "change" ? { changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
   const warnNote = warn ? `\n${warn.sentence}` : "";
   const storyNote = story ? `\nThis is a Story: it is public for 24 hours and has no caption${storyCaptionDropped ? " (the caption you gave was not used)" : ""}. Do not call it a post.` : "";
@@ -582,9 +582,9 @@ export function toolFor(spec: Spec): McpToolDef {
     annotations: spec.annotations,
     async run(args, c) {
       // The scope and the role are checked here too, not only when the tool is listed.
-      if (!hasScope(c.auth.scopes, spec.scope)) return refuse(w.refuse.scope);
+      if (!hasScope(c.auth.scopes, spec.scope)) return { ...refuse(w.refuse.scope), needsScope: spec.scope };
       const also = spec.alsoScope?.(args);
-      if (also && !hasScope(c.auth.scopes, also)) return refuse(w.refuse.scope);
+      if (also && !hasScope(c.auth.scopes, also)) return { ...refuse(w.refuse.scope), needsScope: also };
       if (!roleMayUse(c.auth.role, spec.chat) || !canUseAssistant(c.auth.role)) return refuse("This workspace role may not use this tool.");
       // send_message with a picture, a video or a post card goes through the derived tool of send-media.ts; the text one needs its text.
       let active = spec;
@@ -601,7 +601,8 @@ export function toolFor(spec: Spec): McpToolDef {
         choice = chosen.choice;
       }
       const given = typeof args.request_id === "string" ? args.request_id.trim() : "";
-      const rid = given ? sha256hex(`${c.auth.tenantId}:${spec.name}:${given}`) : undefined;
+      // A replay gives the first answer back word for word, so ChatGPT's ids are kept apart: it never reads an answer another app got with the payment link.
+      const rid = given ? sha256hex(`${c.auth.tenantId}:${spec.name}:${given}${c.auth.client ? `:${c.auth.client}` : ""}`) : undefined;
       if (rid) {
         const earlier = await earlierResult(c.auth.tenantId, rid);
         if (earlier?.kind === "unknown") return refuse(IN_DOUBT_SENTENCE);

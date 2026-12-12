@@ -17,6 +17,8 @@ const POST_ALLOWANCE = "Counts against the workspace's monthly post allowance (3
 const OWNER_TEXT_ONLY = "Links, phone numbers and @handles the owner did not write are removed.";
 const twoCalls = (does: string, action: string): string =>
   `Two calls: the first (without confirm_token) ${does} and returns a confirm_token; a second call with the same arguments plus that token ${action}.`;
+/** The end of get_plan's list of facts; openAiText words it without the price and the payment link. */
+const PLAN_PAYMENT_TEXT = "and the payment link for MCP Unlimited ($4 a month, `pay_url`)";
 
 /** Every /mcp tool's description, by tool name. A tool without an entry fails at load (toolText) and in tests. */
 export const TOOL_TEXT: Record<string, string> = {
@@ -48,7 +50,7 @@ export const TOOL_TEXT: Record<string, string> = {
     "Lists the pictures and videos uploaded to this workspace through an upload link, newest first (up to 25), each with its media id, kind and upload time. Media ids are the values the media_id, media_ids and other file arguments take. Read only; takes no arguments.",
   get_plan:
     "Shows this Gituas workspace's plan and usage: the plan name (Free, MCP Unlimited, PRO or MAX), the date it is paid until, whether posts, comment replies and messages are unlimited, and on the Free plan how many of the 30 free posts, 100 comment replies and 100 messages of this month are used and left (`buckets`; free_limit, used_this_month and left_this_month count posts), " +
-    "the platform reads used today against the fair-use limit of 300 a day (`reads`), the day the monthly allowances restart, and the payment link for MCP Unlimited ($4 a month, `pay_url`). Reading the plan, the accounts and the uploads is never counted. Read only and free; takes no arguments.",
+    "the platform reads used today against the fair-use limit of 300 a day (`reads`), the day the monthly allowances restart, " + PLAN_PAYMENT_TEXT + ". Reading the plan, the accounts and the uploads is never counted. Read only and free; takes no arguments.",
   get_post_insights:
     "Shows how the latest Instagram posts of this workspace did: views, reach, saved, shares, likes, comments, new followers and profile visits per post; for Reels also the average watch time in seconds. limit: 1 to 12 posts, default 8. " +
     "Instagram gives no numbers for posts with several pictures (status carousel) and sometimes none for old posts (status failed); a missing number means Instagram sent none, not zero. views, reach, saved and shares are Meta's own counts and say nothing about sales. " +
@@ -257,6 +259,14 @@ export function toolText(name: string): string {
   const text = TOOL_TEXT[name];
   if (!text) throw new Error(`mcp text: no description for tool ${name}`);
   return text;
+}
+
+/**
+ * The description of a tool for ChatGPT, where it differs: its directory allows no price and no payment link in a tool, and get_plan gives a
+ * ChatGPT connection `plans_page` instead of `pay_url` (plan-voice.ts). Undefined = the description every app gets.
+ */
+export function openAiText(name: string): string | undefined {
+  return name === "get_plan" ? toolText(name).replace(PLAN_PAYMENT_TEXT, "and the page that describes the plans (`plans_page`)") : undefined;
 }
 
 // --- arguments -------------------------------------------------------------------------------------------------------------------------

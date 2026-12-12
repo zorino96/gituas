@@ -36,7 +36,9 @@ import { ACCOUNT_TEXT, COMMENT_TEXT, REQUEST_ID_TEXT, WA_CONVERSATION_TEXT, tool
 
 /** Public or outbound at once and not undoable through this connector. */
 const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
-/** A setting of the shop's account: it sends nothing, and it can be changed again. */
+/** Replaces or switches off something the shop already has: what was there before is gone, even though it can be set again. */
+const CHANGE = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
+/** Adds something new to the shop's account and overwrites nothing. */
 const SETTING = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
 
 const requestId = z.string().trim().min(1).max(100).optional().describe(REQUEST_ID_TEXT);
@@ -91,7 +93,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
   spec({
     name: "set_shop_location",
     title: "Set the shop map pin",
-    annotations: SETTING,
+    annotations: CHANGE,
     kind: "change",
     chat: setShopLocation,
     shape: {
@@ -128,7 +130,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
   spec({
     name: "edit_whatsapp_template",
     title: "Edit a WhatsApp template",
-    annotations: SETTING,
+    annotations: CHANGE,
     kind: "change",
     chat: editWhatsappTemplate,
     shape: { template_id: z.string().trim().min(1).max(100).describe("The template's id as the template list returns it (an item with editable true)."), ...richShape },
@@ -147,7 +149,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
   spec({
     name: "set_ice_breakers",
     title: "Set Instagram quick questions",
-    annotations: SETTING,
+    annotations: CHANGE,
     kind: "change",
     chat: setIceBreakers,
     shape: {
@@ -161,7 +163,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
   spec({
     name: "set_persistent_menu",
     title: "Set the Instagram chat menu",
-    annotations: SETTING,
+    annotations: CHANGE,
     kind: "change",
     chat: setPersistentMenu,
     shape: {
@@ -182,7 +184,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
   spec({
     name: "set_whatsapp_ice_breakers",
     title: "Set WhatsApp quick questions",
-    annotations: SETTING,
+    annotations: CHANGE,
     kind: "change",
     chat: setWhatsappIceBreakers,
     shape: {
@@ -197,7 +199,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
   spec({
     name: "set_order_notices",
     title: "Set automatic order notices",
-    annotations: SETTING,
+    annotations: CHANGE,
     kind: "change",
     chat: setOrderNotices,
     shape: {

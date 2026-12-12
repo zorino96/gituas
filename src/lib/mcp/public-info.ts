@@ -9,6 +9,9 @@ export const MCP_LOGO_URL = `${SITE_ORIGIN}/brand/gituas-mark-512.png`;
 export const MCP_ENDPOINT = `${SITE_ORIGIN}/mcp`;
 /** Gituas's listing in the Claude connector directory (published 2026-12-12): one click to add it to Claude. */
 export const CLAUDE_DIRECTORY_URL = "https://claude.ai/directory/connectors/gituas";
+/** Gituas's entries in the other public MCP lists. */
+export const MCP_REGISTRY_URL = "https://registry.modelcontextprotocol.io/?q=com.gituas";
+export const GLAMA_URL = "https://glama.ai/mcp/connectors/com.gituas/gituas";
 export const MCP_DESCRIPTION =
   "Work with your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts from your AI app: read comments and messages, reply, and post, with your approval.";
 

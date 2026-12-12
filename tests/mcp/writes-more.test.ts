@@ -189,7 +189,7 @@ describe("registration", () => {
     }
     expect(mcpTools.map((t) => t.name).filter((n) => /broadcast|bulk|mass|send_to_all/.test(n))).toEqual([]);
     expect(tool("delete_whatsapp_template").annotations.destructiveHint).toBe(true);
-    expect(tool("set_ice_breakers").annotations.destructiveHint).toBe(false);
+    expect(tool("set_ice_breakers").annotations.destructiveHint).toBe(true);
   });
 
   it("a read-only token sees none of them, a message token sees all", () => {

@@ -28,8 +28,8 @@ import type { Spec } from "@/lib/mcp/tools/writes";
 
 /** Public or outbound at once and not undoable through this connector. */
 const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
-/** A setting of the account's own post or comments: it sends nothing and can be changed again. */
-const SETTING = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
+/** Switches off or hides something people can see now (a post's comments, a comment), even though it can be switched back. */
+const CHANGE = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
 
 const requestId = z.string().trim().min(1).max(100).optional().describe(REQUEST_ID_TEXT);
 
@@ -101,7 +101,7 @@ const postSpec: Spec = {
 const specs: Spec[] = [
   postSpec,
   plainSpec({ chat: commentOnInstagramPost, title: "Comment on an own Instagram post", annotations: SEND, kind: "reply" }),
-  plainSpec({ chat: setInstagramComments, title: "Turn comments on or off for a post", annotations: SETTING, kind: "change" }),
+  plainSpec({ chat: setInstagramComments, title: "Turn comments on or off for a post", annotations: CHANGE, kind: "change" }),
   plainSpec({
     chat: deleteInstagramComment,
     title: "Delete an Instagram comment",
@@ -173,7 +173,7 @@ const hideChat: WriteTool = {
 const hideSpec: Spec = {
   name: "hide_comment",
   title: "Hide or show a comment",
-  annotations: SETTING,
+  annotations: CHANGE,
   description: toolText("hide_comment"),
   scope: "reply",
   kind: "change",

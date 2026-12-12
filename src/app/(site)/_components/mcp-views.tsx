@@ -9,7 +9,7 @@ import { CHROME } from "@/lib/site/chrome";
 import { compareFor, compareSlugs, FACTS_UPDATED, factsFor, featureFor, featureSlugs, guidesFor, mcpHubFor, mcpPlatformFor, mcpUiFor, MCP_UPDATED } from "@/lib/site/content";
 import { MCP_PLATFORMS, sitePath, type McpPlatform, type SiteLang } from "@/lib/site/langs";
 import type { PublicTool } from "@/lib/mcp/catalog";
-import { CLAUDE_DIRECTORY_URL } from "@/lib/mcp/public-info";
+import { CLAUDE_DIRECTORY_URL, GLAMA_URL, MCP_REGISTRY_URL } from "@/lib/mcp/public-info";
 import { AeoSection, RelatedAnswers } from "./aeo-views";
 import { dateLabel, Faq } from "./views";
 
@@ -26,6 +26,22 @@ export function ClaudeDirectoryBadge({ lang }: { lang: SiteLang }) {
         {d.cta} <span aria-hidden="true">↗</span>
       </a>
     </aside>
+  );
+}
+
+/** One small line under the badge: the other public MCP lists that carry Gituas (Glama's rules ask for a link back from this site). */
+export function AlsoListed({ lang }: { lang: SiteLang }) {
+  return (
+    <p className="site-note">
+      {CHROME[lang].connectAi.alsoListed}{" "}
+      <a href={MCP_REGISTRY_URL} target="_blank" rel="noopener">
+        <bdi>Official MCP Registry</bdi>
+      </a>
+      <span aria-hidden="true"> · </span>
+      <a href={GLAMA_URL} target="_blank" rel="noopener">
+        <bdi>Glama</bdi>
+      </a>
+    </p>
   );
 }
 
@@ -115,6 +131,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
         <code>{MCP_URL}</code>
       </p>
       <ClaudeDirectoryBadge lang={lang} />
+      <AlsoListed lang={lang} />
       <AeoSection lang={lang} aeo={aeoFor(lang, "mcp")} howTo={false} />
 
       {hub.sections.map((s) => (

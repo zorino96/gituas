@@ -11,7 +11,7 @@ import { pricingFacts } from "@/lib/site/pricing";
 import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
 import { AeoSection, RelatedAnswers } from "../../_components/aeo-views";
 import { Faq } from "../../_components/views";
-import { ClaudeDirectoryBadge, MCP_URL, ToolList } from "../../_components/mcp-views";
+import { AlsoListed, ClaudeDirectoryBadge, MCP_URL, ToolList } from "../../_components/mcp-views";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -57,6 +57,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
         <h1>{c.title}</h1>
         <p>{c.intro}</p>
         <ClaudeDirectoryBadge lang={lang} />
+        <AlsoListed lang={lang} />
         <AeoSection lang={lang} aeo={aeo} howTo={false} />
         <h2>{c.urlTitle}</h2>
         <p dir="ltr" style={{ textAlign: "start", overflowWrap: "anywhere" }}>

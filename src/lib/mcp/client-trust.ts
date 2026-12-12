@@ -1,5 +1,6 @@
 // Dynamic client registration is open, so any app can call itself "Claude". The consent page uses this to warn when the
-// name claims a well-known AI app but the address it returns to does not belong to that app.
+// name claims a well-known AI app but the address it returns to does not belong to that app. The same host list tells which
+// connections are ChatGPT's (clientFamily), because its directory does not allow payment links in tool results.
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
@@ -20,6 +21,25 @@ const hostOf = (uri: string): { scheme: string; host: string } | null => {
   }
 };
 
+const onHosts = (host: string, hosts: string[]): boolean => hosts.some((d) => host === d || host.endsWith(`.${d}`));
+
+/** An AI app whose directory has its own rules for what a tool may say. Undefined = every other app. */
+export type ClientFamily = "openai";
+
+/**
+ * Which app a registered OAuth client belongs to, from the redirect addresses stored when it registered: the sign-in code only ever goes to
+ * one of those, so a caller cannot change the answer per request (the client's name and the user agent are never looked at).
+ * https on chatgpt.com, openai.com or a host under them is ChatGPT; anything else is undefined.
+ */
+export function clientFamily(redirectUris: readonly string[]): ClientFamily | undefined {
+  const { hosts } = BRANDS.find((b) => b.label === "ChatGPT")!;
+  const isOpenAi = redirectUris.some((uri) => {
+    const r = hostOf(uri);
+    return r?.scheme === "https" && onHosts(r.host, hosts);
+  });
+  return isOpenAi ? "openai" : undefined;
+}
+
 /** The brand a client name imitates when its redirect address is not that brand's; null when nothing looks off. */
 export function imitatedBrand(clientName: string, redirectUri: string): string | null {
   const brand = BRANDS.find((b) => b.match.test(clientName));
@@ -29,5 +49,5 @@ export function imitatedBrand(clientName: string, redirectUri: string): string |
   if (r.scheme === "http" && LOOPBACK.has(r.host)) return null;
   if (r.scheme !== "https" && r.scheme !== "http") return brand.schemes.some((s) => r.scheme.startsWith(s)) ? null : brand.label;
   if (r.scheme === "http") return brand.label;
-  return brand.hosts.some((d) => r.host === d || r.host.endsWith(`.${d}`)) ? null : brand.label;
+  return onHosts(r.host, brand.hosts) ? null : brand.label;
 }

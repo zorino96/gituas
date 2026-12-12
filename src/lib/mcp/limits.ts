@@ -6,9 +6,11 @@
 // social platform have a fair-use limit per day on the Free plan only (300); a paid plan has none; reads that never leave Gituas are free and uncounted.
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { ACTIONS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
-import { mcpPayLink, MCP_PRICE_LABEL } from "@/lib/billing/pay-link";
+import { MCP_PRICE_LABEL } from "@/lib/billing/pay-link";
 import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
+import type { ClientFamily } from "@/lib/mcp/client-trust";
+import { PLANS_PAGE, planLink, planWords } from "@/lib/mcp/plan-voice";
 
 // The same metric names the chat uses (src/lib/chat/confirm.ts); the outbound ones are ours.
 export const ACTIONS_METRIC = "chat_action_day";
@@ -95,8 +97,10 @@ export interface MonthFullData {
   limit: number;
   used: number;
   resetsOn: string;
-  payUrl: string;
-  price: string;
+  /** Not for ChatGPT, whose directory allows no payment link or price: it gets plansPage instead. */
+  payUrl?: string;
+  price?: string;
+  plansPage?: string;
 }
 
 export type TakeResult =
@@ -106,12 +110,12 @@ export type TakeResult =
   | { ok: false; sentence: string; monthFull?: MonthFullData };
 
 /** The soft warning after a successful Free write that leaves the bucket's warnAt or fewer (5 posts, 10 replies or messages); null when there is nothing to say (`used` is unset on an unlimited plan and for a change). */
-export function monthWarning(tenantId: string, kind: WriteKind, used: number | undefined, now = Date.now()): { free_left: number; kind: MonthKind; sentence: string } | null {
+export function monthWarning(tenantId: string, kind: WriteKind, used: number | undefined, now = Date.now(), client?: ClientFamily): { free_left: number; kind: MonthKind; sentence: string } | null {
   if (used == null || !isMonthKind(kind)) return null;
   const b = MONTH_BUCKETS[kind];
   const left = Math.max(0, b.limit - used);
   if (left > b.warnAt) return null;
-  return { free_left: left, kind, sentence: mcpWords("en").refuse.monthLow(kind, left, b.limit, monthResetsOn(now), mcpPayLink(tenantId)) };
+  return { free_left: left, kind, sentence: planWords(client).refuse.monthLow(kind, left, b.limit, monthResetsOn(now), planLink(tenantId, client)) };
 }
 
 /** Places given back for a call that did not happen. */
@@ -128,7 +132,7 @@ export async function giveBackSlots(tenantId: string, taken: readonly Taken[]): 
  * (a batch of comment replies): every fence takes that many places, all or nothing, and a paced batch is not a burst, so the hour fence
  * (which only keeps a quick loop of single calls in check) is left out when count is more than one.
  */
-export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.now(), count = 1): Promise<TakeResult> {
+export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.now(), count = 1, client?: ClientFamily): Promise<TakeResult> {
   const w = mcpWords("en").refuse;
   const steps: { metric: string; cap: number; sentence: string }[] =
     kind === "change"
@@ -152,12 +156,12 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
     const used = (await db.usage.upsert({ where: { tenantId_month_metric: { tenantId, month, metric: bucket.metric } }, create: { tenantId, month, metric: bucket.metric, count }, update: { count: { increment: count } }, select: { count: true } })).count;
     if (used > bucket.limit) {
       await giveBackSlots(tenantId, [{ metric: bucket.metric, month, ...(count > 1 ? { amount: count } : {}) }]);
-      const payUrl = mcpPayLink(tenantId);
+      const url = planLink(tenantId, client);
       const resetsOn = monthResetsOn(now);
       return {
         ok: false,
-        sentence: w.monthFull(kind, bucket.limit, resetsOn, payUrl),
-        monthFull: { kind, limit: bucket.limit, used: bucket.limit, resetsOn, payUrl, price: MCP_PRICE_LABEL },
+        sentence: planWords(client).refuse.monthFull(kind, bucket.limit, resetsOn, url),
+        monthFull: { kind, limit: bucket.limit, used: bucket.limit, resetsOn, ...(client === "openai" ? { plansPage: url } : { payUrl: url, price: MCP_PRICE_LABEL }) },
       };
     }
     monthUsed = used;
@@ -185,13 +189,12 @@ export type ReadTake =
  * full). A paid plan has no daily read count: nothing is taken and the read goes ahead. A read that is refused costs nothing. If the
  * count cannot be kept (the database does not answer) the read goes ahead: a read never changes anything.
  */
-export async function takeRead(tenantId: string, now = Date.now()): Promise<ReadTake> {
+export async function takeRead(tenantId: string, now = Date.now(), client?: ClientFamily): Promise<ReadTake> {
   try {
     if (await isUnlimited(tenantId, now)) return { ok: true, taken: [] };
     const cap = FREE_MCP_READS_PER_DAY;
     if ((await takeDaily(tenantId, MCP_READ_DAY_METRIC, 1, cap)) < 1) {
-      const w = mcpWords("en").refuse;
-      return { ok: false, sentence: w.readsFull(cap, mcpPayLink(tenantId)) };
+      return { ok: false, sentence: planWords(client).refuse.readsFull(cap, planLink(tenantId, client)) };
     }
     return { ok: true, taken: [{ metric: MCP_READ_DAY_METRIC }] };
   } catch {
@@ -292,7 +295,7 @@ export async function readPlan(tenantId: string, now = Date.now()): Promise<Plan
       buckets,
       reads: { used: readsUsed, limit: FREE_MCP_READS_PER_DAY, left: FREE_MCP_READS_PER_DAY - readsUsed },
       restartsOn: monthResetsOn(now),
-      payUrl: mcpPayLink(tenantId),
+      payUrl: planLink(tenantId),
       price: MCP_PRICE_LABEL,
     };
   } catch {
@@ -302,21 +305,24 @@ export async function readPlan(tenantId: string, now = Date.now()): Promise<Plan
 
 const FALLBACK: Record<MonthKind, PlanBucket> = { post: { limit: FREE_MCP_POSTS_PER_MONTH, used: 0, left: FREE_MCP_POSTS_PER_MONTH }, reply: { limit: FREE_MCP_REPLIES_PER_MONTH, used: 0, left: FREE_MCP_REPLIES_PER_MONTH }, message: { limit: FREE_MCP_MESSAGES_PER_MONTH, used: 0, left: FREE_MCP_MESSAGES_PER_MONTH } };
 
-/** The sentence get_plan ends with: an instruction to the AI app to tell the user in the user's language and show the pay link unchanged. */
-export function planSentence(p: PlanInfo): string {
-  const w = mcpWords("en").plan;
+/** The link the plan's sentences carry: its payment link, or the plans page for ChatGPT. */
+const linkOf = (p: PlanInfo, client?: ClientFamily): string => (client === "openai" ? PLANS_PAGE : (p.payUrl ?? ""));
+
+/** The sentence get_plan ends with: an instruction to the AI app to tell the user in the user's language and show the pay link unchanged (ChatGPT: the plans page). */
+export function planSentence(p: PlanInfo, client?: ClientFamily): string {
+  const w = planWords(client).plan;
   if (p.unlimited) return w.unlimited(p.plan, p.paidUntil ?? "");
   const b = p.buckets ?? FALLBACK;
-  const free = w.free(b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit, p.reads?.used ?? 0, p.reads?.limit ?? FREE_MCP_READS_PER_DAY, p.restartsOn ?? "", p.payUrl ?? "");
+  const free = w.free(b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit, p.reads?.used ?? 0, p.reads?.limit ?? FREE_MCP_READS_PER_DAY, p.restartsOn ?? "", linkOf(p, client));
   return p.lapsed ? `${w.lapsed(p.lapsed.plan, p.lapsed.on)} ${free}` : free;
 }
 
 /** The one line list_accounts adds so the AI app knows the plan early; the pay link only appears when a monthly bucket is low or used up. */
-export function planLine(p: PlanInfo): string {
-  const w = mcpWords("en").plan;
+export function planLine(p: PlanInfo, client?: ClientFamily): string {
+  const w = planWords(client).plan;
   if (p.unlimited) return w.lineUnlimited(p.plan);
   const b = p.buckets ?? FALLBACK;
   const low = (Object.keys(MONTH_BUCKETS) as MonthKind[]).some((k) => b[k].left <= MONTH_BUCKETS[k].warnAt);
   const args = [b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit] as const;
-  return low ? w.lineFreeLow(...args, p.payUrl ?? "") : w.lineFree(...args);
+  return low ? w.lineFreeLow(...args, linkOf(p, client)) : w.lineFree(...args);
 }
