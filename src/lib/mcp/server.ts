@@ -18,7 +18,7 @@ import type { McpToolDef } from "@/lib/mcp/tools/types";
 export const SERVER_INFO = {
   name: "gituas",
   title: MCP_TITLE,
-  version: "1.0.1",
+  version: "1.0.2",
   websiteUrl: mcpInfoUrl(),
   icons: [{ src: MCP_LOGO_URL, mimeType: "image/png", sizes: ["512x512"] }],
 };
