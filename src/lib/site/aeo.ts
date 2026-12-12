@@ -23,6 +23,7 @@ import a_feature_schedule_posts from "./content/aeo/feature-schedule-posts.json"
 import a_guide_ai_replies_without_inventing_prices from "./content/aeo/guide-ai-replies-without-inventing-prices.json";
 import a_guide_automatic_replies_facebook_instagram_comments from "./content/aeo/guide-automatic-replies-facebook-instagram-comments.json";
 import a_guide_boost_which_post_and_audience from "./content/aeo/guide-boost-which-post-and-audience.json";
+import a_guide_connect_facebook_page_business_portfolio from "./content/aeo/guide-connect-facebook-page-business-portfolio.json";
 import a_guide_kurdish_ai_video_ads from "./content/aeo/guide-kurdish-ai-video-ads.json";
 import a_guide_kurdish_voice_notes_and_orders from "./content/aeo/guide-kurdish-voice-notes-and-orders.json";
 import a_guide_sell_on_social_media_iraq_kurdistan from "./content/aeo/guide-sell-on-social-media-iraq-kurdistan.json";
@@ -49,6 +50,7 @@ const FILES = {
   "guides/ai-replies-without-inventing-prices": a_guide_ai_replies_without_inventing_prices,
   "guides/automatic-replies-facebook-instagram-comments": a_guide_automatic_replies_facebook_instagram_comments,
   "guides/boost-which-post-and-audience": a_guide_boost_which_post_and_audience,
+  "guides/connect-facebook-page-business-portfolio": a_guide_connect_facebook_page_business_portfolio,
   "guides/kurdish-ai-video-ads": a_guide_kurdish_ai_video_ads,
   "guides/kurdish-voice-notes-and-orders": a_guide_kurdish_voice_notes_and_orders,
   "guides/sell-on-social-media-iraq-kurdistan": a_guide_sell_on_social_media_iraq_kurdistan,

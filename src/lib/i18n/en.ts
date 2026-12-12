@@ -1680,6 +1680,36 @@ export const en: Dict = {
     continue: "Continue",
   },
 
+  connectNoPage: {
+    metaTitle: "Facebook sent no Page — Gituas",
+    title: "Facebook sent us no Page",
+    lead: "You signed in, but Facebook did not send us any Page. We cannot see why, so open the one that fits you.",
+    none: {
+      q: "I have no Facebook Page yet",
+      body: "Gituas connects a Page, not a personal profile. Creating a Page is free. Create it with your personal profile, then come back here and tap \"Try Facebook again\".",
+      button: "Create a Page on Facebook",
+    },
+    portfolio: {
+      q: "My Page is in a business portfolio (Business Manager)",
+      intro: "Facebook may not send us a Page that is in a business portfolio. These steps may help. They are easier on a computer, and the button names can differ a little.",
+      steps: [
+        "On Facebook, switch to your Page. Open \"Settings\", then \"Page setup\", then \"Page access\".",
+        "Under \"People with Facebook access\", check that your own personal profile is there with full control. If not, someone who has full control presses \"Add New\", chooses you and turns on full control.",
+        "If that is not possible there, ask the portfolio's admin. They open business.facebook.com, then \"Settings\", \"Accounts\", \"Pages\", select your Page, press \"Assign people\" (or \"Add people\") and give you full control of the Page.",
+        "If Facebook sends you an invitation, accept it first. Then switch back to your personal profile and tap \"Try Facebook again\" below. In Facebook's window press \"Edit settings\" or \"Edit previous settings\" and tick your Page.",
+      ],
+      still: "Still no Page? It may not be your mistake. Facebook can hold back Pages in a portfolio until Meta gives Gituas one more permission, and we cannot give a date. For now connect Instagram or WhatsApp, and write to us:",
+      guide: "Read the full guide",
+    },
+    retry: {
+      q: "I have a Page, but I did not tick it, or I signed in as the Page",
+      body: "Tap \"Try Facebook again\" below. In Facebook's window press \"Edit settings\" or \"Edit previous settings\" and tick your Page. Sign in with your personal profile, not the Page's own profile. You must be an admin of the Page.",
+    },
+    again: "Try Facebook again",
+    instagram: "Connect Instagram instead",
+    back: "Go back",
+  },
+
   welcome: {
     metaTitle: "Gituas — sell on social media, the easy way",
     metaDescription: "Post, answer comments and messages, and keep your orders in one place — for Facebook, Instagram, TikTok and YouTube.",

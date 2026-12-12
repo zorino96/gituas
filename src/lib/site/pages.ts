@@ -17,7 +17,7 @@ export interface SitePage {
 export const SITE_PAGES: SitePage[] = [
   { path: "", updated: "2026-12-09", priority: 1, freq: "weekly" },
   { path: "/pricing", updated: "2026-12-09", priority: 0.9, freq: "monthly" },
-  { path: "/guides", updated: "2026-12-09", priority: 0.8, freq: "weekly" },
+  { path: "/guides", updated: "2026-12-12", priority: 0.8, freq: "weekly" },
   { path: "/about", updated: "2026-12-09", priority: 0.5, freq: "monthly" },
   { path: "/connect-ai", updated: "2026-12-09", priority: 0.7, freq: "monthly", llms: { title: "Connect an AI app", description: "How to add the Gituas MCP server to Claude, ChatGPT, OpenCode or Claude Code, with the full tool list." } },
   { path: "/mcp", updated: "2026-12-09", priority: 0.8, freq: "monthly", llms: { title: "MCP server overview", description: "What the Gituas MCP server does for Facebook, Instagram, TikTok, YouTube and WhatsApp, what it costs and how it stays under your control." } },
@@ -35,5 +35,5 @@ export const SITE_PAGES: SitePage[] = [
   { path: "/compare/gituas-vs-manychat", updated: "2026-12-09", priority: 0.6, freq: "monthly", llms: { title: "Gituas vs ManyChat", description: "A neutral December 2026 comparison: what each does, the channels, how replies are set up, and where to see ManyChat's prices." } },
   { path: "/compare/gituas-vs-mangbot", updated: "2026-12-09", priority: 0.6, freq: "monthly", llms: { title: "Gituas vs MangBot", description: "A neutral December 2026 comparison: comment automation, languages, scheduling and prices, with MangBot's plans left to mangbot.com." } },
   { path: "/answers/messaging-windows", updated: "2026-12-09", priority: 0.6, freq: "monthly", llms: { title: "Messaging windows on Facebook, Instagram and WhatsApp", description: "When a business may message a buyer: the 24-hour window, one private reply per comment within 7 days, and what Gituas does." } },
-  { path: "/answers/connect-accounts", updated: "2026-12-09", priority: 0.6, freq: "monthly", llms: { title: "Connect accounts to Gituas", description: "What each platform needs before it connects: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok and YouTube." } },
+  { path: "/answers/connect-accounts", updated: "2026-12-12", priority: 0.6, freq: "monthly", llms: { title: "Connect accounts to Gituas", description: "What each platform needs before it connects: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok and YouTube." } },
 ];

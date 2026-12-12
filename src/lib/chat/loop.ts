@@ -10,6 +10,7 @@ import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCa
 import type { Meter } from "@/lib/ai/meter";
 import type { KnowledgeFeatures } from "@/lib/assistant/knowledge";
 import { dict } from "@/lib/i18n";
+import { answerLanguageOf } from "./language";
 import { LIMITS } from "./budget";
 import { currentAccounts, executeClaimedRun, toolCtx, type Actor } from "./confirm";
 import { cleanAnswer, cleanOutbound, decide, foreignContact, messageToOther, ownerCorpus, titleFrom } from "./guard";
@@ -144,7 +145,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   if (seen.untrusted) tainted = readUntrusted = true;
   if (seen.unseen.length) emit({ t: "status", text: say("attachNotSeen", actor.lang) });
   const messages: ChatMsg[] = [
-    { role: "system", content: systemPrompt({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
+    { role: "system", content: systemPrompt({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, written: answerLanguageOf(input.text), uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
     ...buildHistory(priorRows, runMap),
     { role: "user", content: seen.content },
   ];

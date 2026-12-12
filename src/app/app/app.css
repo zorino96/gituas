@@ -157,6 +157,15 @@ button.gm-navlink { font: inherit; font-size: 14.5px; font-weight: 500; backgrou
   border-radius: 3px; background: var(--ground); transform: rotate(45deg); }
 .gm-auth > .gm-card { padding: 20px; }
 .gm-auth form { display: flex; flex-direction: column; gap: 14px; }
+/* "Facebook sent us no Page": one fold per reason, the whole row is the tap target. */
+.gm-auth > details.gm-card { padding: 0; }
+.gm-auth > details.gm-card > summary { min-height: 56px; padding: 16px 20px; font-size: 15px; font-weight: 700; line-height: 1.6; cursor: pointer; }
+.gm-auth > details.gm-card > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: inherit; }
+.gm-fold { padding: 0 20px 20px; font-size: 14.5px; line-height: 1.8; }
+.gm-fold > * { margin: 0 0 12px; }
+.gm-fold > :last-child { margin-bottom: 0; }
+.gm-fold ol { padding-inline-start: 22px; list-style: decimal; }
+.gm-fold li { margin-bottom: 10px; }
 .gm-or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 12px; margin: 16px 0; }
 .gm-or::before, .gm-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .gm-code { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 8px; }

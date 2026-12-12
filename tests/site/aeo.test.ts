@@ -33,6 +33,7 @@ const EXPECTED: Record<string, string> = {
   "guide-boost-which-post-and-audience.json": "guides/boost-which-post-and-audience",
   "guide-kurdish-voice-notes-and-orders.json": "guides/kurdish-voice-notes-and-orders",
   "guide-ai-replies-without-inventing-prices.json": "guides/ai-replies-without-inventing-prices",
+  "guide-connect-facebook-page-business-portfolio.json": "guides/connect-facebook-page-business-portfolio",
   "feature-comment-auto-reply.json": "features/comment-auto-reply",
   "feature-inbox-auto-reply.json": "features/inbox-auto-reply",
   "feature-kurdish-arabic-replies.json": "features/kurdish-arabic-replies",

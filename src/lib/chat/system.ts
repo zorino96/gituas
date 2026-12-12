@@ -18,6 +18,8 @@ export interface SystemInput {
   lang: Lang;
   /** The section names as the person sees them (the help tool returns them; the shop prompt does not carry them). */
   uiNames: Record<string, string>;
+  /** The language of the person's latest message, when its script tells (answerLanguageOf). */
+  written?: Lang | null;
   state: unknown;
   /** What is switched on in this deployment (the help tool reads it itself). */
   features: KnowledgeFeatures;
@@ -35,7 +37,7 @@ export interface SystemInput {
 }
 
 export function systemPrompt(i: SystemInput): string {
-  return `You are talking with the owner of a Gituas workspace. Gituas connects Facebook, Instagram, TikTok, YouTube and WhatsApp accounts; you have tools that read and change them. Answer in the language the person writes in (their app is set to ${LANG_NAME[i.lang]}), even when tools answer in English.
+  return `You are talking with the owner of a Gituas workspace. Gituas connects Facebook, Instagram, TikTok, YouTube and WhatsApp accounts; you have tools that read and change them. Answer in the language the person writes in (their app is set to ${LANG_NAME[i.lang]}), even when tools answer in English.${i.written ? ` Their latest message is in ${LANG_NAME[i.written]}: answer in ${LANG_NAME[i.written]}, unless they ask for another language.` : ""}
 
 NOW (Baghdad): ${i.nowBaghdad}
 

@@ -33,6 +33,7 @@ export const GUIDE_FEATURES: Record<string, string[]> = {
   "sell-on-social-media-iraq-kurdistan": ["comment-auto-reply", "inbox-auto-reply", "kurdish-arabic-replies"],
   "kurdish-voice-notes-and-orders": ["kurdish-arabic-replies"],
   "kurdish-ai-video-ads": ["schedule-posts"],
+  "connect-facebook-page-business-portfolio": ["comment-auto-reply", "inbox-auto-reply"],
 };
 
 /** The short answer pages (/answers/<slug>) each page links to, by page key (see src/lib/site/aeo.ts): so every answer page has inbound links. */

@@ -34,6 +34,16 @@ export function languageOfText(text: string | null | undefined): Lang | null {
   return (text.match(KURDISH_FORMS) ?? []).length > (text.match(ARABIC_FORMS) ?? []).length ? "ckb" : "ar";
 }
 
+/**
+ * The language of one message for the model's own answer: as languageOfText, but a short one counts too when it has a letter only Sorani
+ * uses (a greeting, a one-word ask). null = not clear.
+ */
+export function answerLanguageOf(text: string | null | undefined): Lang | null {
+  const l = languageOfText(text);
+  if (l || typeof text !== "string") return l;
+  return (text.match(SORANI_ONLY) ?? []).length > 0 ? "ckb" : null;
+}
+
 /** The language of the first of these texts (newest first) that says one, else `fallback`. */
 export function languageOfMessages(newestFirst: readonly string[], fallback: Lang): Lang {
   for (const text of newestFirst) {

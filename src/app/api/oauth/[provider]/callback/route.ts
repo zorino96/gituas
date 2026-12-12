@@ -6,6 +6,7 @@ import { isAppOrigin, publicUrl } from "@/lib/hosts";
 import { completeOAuth } from "@/lib/oauth/flow";
 import { providerErrorCode } from "@/lib/oauth/callback-error";
 import { AccountLimitError } from "@/lib/oauth/account-limit";
+import { oauthReturnTo } from "@/lib/oauth/return-to";
 import type { OAuthProvider } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
@@ -73,6 +74,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
         : /mismatch/i.test(msg)
           ? "provider_mismatch"
           : "oauth_failed";
+    // Facebook sent no Page: a page of our own explains what to do, and keeps the way back to where the connect started.
+    if (code === "no_pages" && upper === "META_FACEBOOK") {
+      const from = new URL(home, url);
+      const help = new URL("/connect/facebook/no-page", url);
+      help.searchParams.set("next", oauthReturnTo(from.pathname + from.search));
+      return NextResponse.redirect(help);
+    }
     const back = new URL(home, url);
     back.searchParams.set("error", code);
     return NextResponse.redirect(back);

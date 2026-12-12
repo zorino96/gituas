@@ -1,0 +1,34 @@
+{
+ "page": "guides/connect-facebook-page-business-portfolio",
+ "updated": "2026-12-12",
+ "en": {
+  "blocks": [
+   {
+    "id": "page-in-portfolio-not-showing",
+    "q": "Why is my Business Manager Page missing when I connect an app?",
+    "a": "Facebook may hold back a Page that is linked to a business portfolio until Meta gives the app one more permission. Gituas does not have that permission yet. Check that your personal profile has full control of the Page itself, then connect again and tick the Page. This may help, but not for every Page.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "page-in-portfolio-not-showing",
+    "q": "بۆچی پەیجی ناو Business Manager لە کاتی بەستنەوەی ئەپێکدا دەرناکەوێت؟",
+    "a": "لەوانەیە فەیسبووک پەیجی ناو بزنس پۆرتفۆلیۆ نەنێرێت تا Meta مۆڵەتێکی تر بە ئەپەکە نەدات. گیتواس هێشتا ئەو مۆڵەتەی نییە. سەیر بکە پرۆفایلی کەسیی خۆت «Full control»ی لەسەر خودی پەیجەکە هەیە، پاشان دووبارە بیبەستەوە و پەیجەکە نیشانە بکە. ئەمە لەوانەیە یارمەتیت بدات، بەڵام نەک بۆ هەموو پەیجێک.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "page-in-portfolio-not-showing",
+    "q": "لماذا لا تظهر صفحتي الموجودة في Business Manager عند ربط تطبيق؟",
+    "a": "قد لا يرسل فيسبوك الصفحة المرتبطة بمحفظة أعمال إلى أن تمنح Meta التطبيق إذناً إضافياً، ولم يحصل Gituas على هذا الإذن بعد. تأكّد أن ملفك الشخصي يملك «Full control» على الصفحة نفسها، ثم اربط من جديد وحدّد الصفحة. قد يساعد هذا، لكن ليس مع كل صفحة.",
+    "speakable": true
+   }
+  ]
+ }
+}

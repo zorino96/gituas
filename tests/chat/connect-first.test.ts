@@ -113,9 +113,10 @@ describe("nothingConnectedIn", () => {
 
 describe("a Free workspace's AI allowance", () => {
   it("is 'not in the plan' when the cap is 0 and there is no top-up, never 'used up'", () => {
-    expect(aiNotInPlan({ totalUsd: 0, creditUsd: 0 })).toBe(true);
-    expect(aiNotInPlan({ totalUsd: 0, creditUsd: 3 })).toBe(false);
-    expect(aiNotInPlan({ totalUsd: 5, creditUsd: 0 })).toBe(false);
+    expect(aiNotInPlan({ totalUsd: 0 })).toBe(true);
+    // Every new workspace holds welcome credit: it must not turn "not in this plan" into "used up".
+    expect(aiNotInPlan({ totalUsd: 0, creditUsd: 0.18 } as { totalUsd: number })).toBe(true);
+    expect(aiNotInPlan({ totalUsd: 5 })).toBe(false);
     expect(aiNotInPlan(null)).toBe(false);
   });
 });

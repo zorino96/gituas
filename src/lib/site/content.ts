@@ -7,6 +7,7 @@ import g3 from "./content/guides/kurdish-ai-video-ads.json";
 import g4 from "./content/guides/boost-which-post-and-audience.json";
 import g5 from "./content/guides/kurdish-voice-notes-and-orders.json";
 import g6 from "./content/guides/ai-replies-without-inventing-prices.json";
+import g7 from "./content/guides/connect-facebook-page-business-portfolio.json";
 import factsJson from "./content/facts.json";
 import feature1 from "./content/features/comment-auto-reply.json";
 import compare1 from "./content/compare/ai-replies-vs-keyword-bots.json";
@@ -25,7 +26,7 @@ import { fillFacts, numberIn } from "./pricing";
 import type { FactsCopy, FeaturePage, Guide, Landing, McpPageCopy, Qa } from "./types";
 
 const landing = landingJson as unknown as Record<SiteLang, Landing>;
-const guides = [g1, g2, g3, g4, g5, g6] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
+const guides = [g1, g2, g3, g4, g5, g6, g7] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
 
 /** The date the content was last reviewed (ISO), shown on guides and given to search engines. */
 export const CONTENT_UPDATED = "2026-12-03";

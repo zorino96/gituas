@@ -1,0 +1,381 @@
+{
+ "slug": "connect-facebook-page-business-portfolio",
+ "en": {
+  "slug": "connect-facebook-page-business-portfolio",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "Facebook Page in a business portfolio: how to connect it to Gituas",
+  "metaTitle": "Connect a Facebook Page in a Business Portfolio | Gituas",
+  "metaDescription": "Your Page is in a Meta business portfolio (Business Manager) and does not show in Gituas? Check your access, connect again, and see what to do meanwhile.",
+  "answer": "If your Facebook Page is held in a business portfolio (Business Manager), Facebook may not send it to Gituas. First make sure your own personal profile has full control of the Page itself. If it does not, ask the portfolio's admin to give it. Then connect again and tick the Page. This may help, but it does not work for every Page.",
+  "keyPoints": [
+   "A Page in a business portfolio can be missing from Gituas even when you allowed everything.",
+   "Start with the safe step: full control of the Page for your own personal profile, then connect again and tick the Page.",
+   "If it still does not appear, connect Instagram or WhatsApp now and write to hello@gituas.com.",
+   "Do not remove the Page from the portfolio just to connect it: ads and other people's access may stop."
+  ],
+  "sections": [
+   {
+    "h2": "Why does my Page not show in Gituas?",
+    "paragraphs": [
+     "Gituas can only show the Pages that Facebook sends after you sign in. Sometimes Facebook sends none, and it does not tell us the reason.",
+     "It may be one of three reasons. You have no Page yet. Or you have one, but it was not ticked in Facebook's window. Or the Page is held in a business portfolio, which Facebook used to call Business Manager.",
+     "For a Page in a portfolio, Meta has its own rule: an app needs one more permission from Meta before Facebook lists that Page for it. Gituas does not have that permission yet, and we cannot give a date for it."
+    ]
+   },
+   {
+    "h2": "How do I know if my Page is in a business portfolio?",
+    "paragraphs": [
+     "Use a computer. The names of the buttons can differ a little in your Facebook."
+    ],
+    "bullets": [
+     "Switch to your Page on Facebook and open \"Settings\", then \"Page setup\", then \"Page access\". If a business portfolio is named there, your Page is in it.",
+     "Or open business.facebook.com, then \"Settings\", \"Accounts\", \"Pages\". If your Page is in that list, it is linked to that portfolio."
+    ]
+   },
+   {
+    "h2": "How do I get full control of the Page?",
+    "paragraphs": [
+     "Switch to the Page and open \"Settings\", \"Page setup\", \"Page access\". Under \"People with Facebook access\", look for your own personal profile. It should have full control.",
+     "If it is not there, someone who already has full control presses \"Add New\", chooses your profile, turns on full control and presses \"Give access\". Facebook may then send you an invitation: accept it.",
+     "Give full control only to yourself or to a person you trust. Someone with full control can remove other people and can delete the Page."
+    ]
+   },
+   {
+    "h2": "What if another person or an agency manages the portfolio?",
+    "paragraphs": [
+     "Ask the portfolio's admin to do it. The admin opens business.facebook.com, then \"Settings\", \"Accounts\", \"Pages\", selects your Page, presses \"Assign people\" (or \"Add people\"), chooses you and gives you full control. If you are not in their list yet, they first invite you under \"Users\", \"People\". Accept the invitation when it comes.",
+     "Being a member of the portfolio may not be enough. Ask for full control of the Page itself.",
+     "You can send the admin this page, so they see exactly what you need."
+    ]
+   },
+   {
+    "h2": "How do I connect again?",
+    "paragraphs": [
+     "Go back to your personal profile on Facebook first. Do not sign in as the Page.",
+     "In Gituas, connect Facebook again. In Facebook's window press \"Edit settings\" or \"Edit previous settings\", tick your Page, and continue to the end."
+    ]
+   },
+   {
+    "h2": "What if the Page still does not appear?",
+    "paragraphs": [
+     "It may not be your mistake. A Page in a portfolio may stay hidden from Gituas even with full control.",
+     "You do not have to wait to start. Connect your Instagram professional account or your WhatsApp Business number now, and add the Page later.",
+     "Write to hello@gituas.com with the name of your Page and say that it is in a business portfolio. Never send us your password."
+    ]
+   },
+   {
+    "h2": "Should I remove the Page from the portfolio?",
+    "paragraphs": [
+     "We do not recommend it. We have not confirmed that it makes the Page appear in Gituas, and you can lose things you use.",
+     "If you are still thinking about it, talk to the portfolio's admin first and write down what is connected to the Page. This is what may be lost:"
+    ],
+    "bullets": [
+     "Ads that use the Page may stop.",
+     "The Page loses its link to the portfolio's ad accounts and audiences.",
+     "People who reach the Page only through the portfolio lose their access. Make sure your own profile has full control on the Page first."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "I allowed everything on Facebook. Why is there still no Page?",
+    "a": "Allowing the permissions and choosing the Page are two separate things. The Page may not have been ticked, or it may be in a business portfolio. Facebook does not tell us which one it is."
+   },
+   {
+    "q": "Can I connect my personal Facebook profile instead of a Page?",
+    "a": "No. Gituas connects a Facebook Page. Creating a Page is free: open facebook.com/pages/create with your personal profile, then connect again."
+   },
+   {
+    "q": "Will full control surely fix it?",
+    "a": "No, we cannot promise that. It is the safest thing to try first, and it changes nothing else in your portfolio. If the Page still does not appear, use Instagram or WhatsApp for now."
+   },
+   {
+    "q": "Can I use Gituas without a Facebook Page?",
+    "a": "Yes. You can connect an Instagram professional account or a WhatsApp Business number and start with that."
+   }
+  ],
+  "related": [
+   "automatic-replies-facebook-instagram-comments",
+   "sell-on-social-media-iraq-kurdistan"
+  ],
+  "steps": [
+   {
+    "name": "Check your access",
+    "text": "On a computer, switch to your Page and open \"Settings\", \"Page setup\", \"Page access\". Look for your own personal profile with full control."
+   },
+   {
+    "name": "Get full control",
+    "text": "If you are not there, a person with full control presses \"Add New\", chooses you, turns on full control and presses \"Give access\"."
+   },
+   {
+    "name": "Or ask the portfolio's admin",
+    "text": "The admin opens business.facebook.com, \"Settings\", \"Accounts\", \"Pages\", selects the Page, presses \"Assign people\" (or \"Add people\") and gives you full control of the Page."
+   },
+   {
+    "name": "Go back to your personal profile",
+    "text": "If Facebook sent you an invitation, accept it first. Then, on Facebook, switch from the Page to your own profile before you connect."
+   },
+   {
+    "name": "Connect again and tick the Page",
+    "text": "In Gituas, connect Facebook again. Press \"Edit settings\" or \"Edit previous settings\" in Facebook's window and tick your Page."
+   },
+   {
+    "name": "Still nothing? Start with Instagram or WhatsApp",
+    "text": "Connect one of them now and write to hello@gituas.com about the Page."
+   }
+  ]
+ },
+ "ku": {
+  "slug": "connect-facebook-page-business-portfolio",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "پەیجەکەت لەناو بزنس پۆرتفۆلیۆیە؟ ئاوا بە گیتواسەوە بیبەستەوە",
+  "metaTitle": "بەستنەوەی پەیجی ناو بزنس پۆرتفۆلیۆ | گیتواس",
+  "metaDescription": "پەیجەکەت لەناو بزنس پۆرتفۆلیۆی فەیسبووکە (Business Manager) و لە گیتواس دەرناکەوێت؟ دەسەڵاتەکەت بپشکنە، دووبارە بیبەستەوە، و بزانە تا ئەو کاتە چی بکەیت.",
+  "answer": "ئەگەر پەیجەکەت لەناو بزنس پۆرتفۆلیۆ (Business Manager) بێت، لەوانەیە فەیسبووک بۆ گیتواسی نەنێرێت. سەرەتا دڵنیابە پرۆفایلی کەسیی خۆت «Full control»ی لەسەر خودی پەیجەکە هەیە. ئەگەر نەیبوو، داوا لە بەڕێوەبەری پۆرتفۆلیۆکە بکە پێت بدات. پاشان دووبارە فەیسبووک ببەستەوە و پەیجەکەت نیشانە بکە. ئەمە لەوانەیە یارمەتیت بدات، بەڵام بۆ هەموو پەیجێک کار ناکات.",
+  "keyPoints": [
+   "پەیجی ناو بزنس پۆرتفۆلیۆ لەوانەیە لە گیتواس دەرنەکەوێت، با ڕێگەت بە هەموو شتێکیش دابێت.",
+   "بە هەنگاوە بێ مەترسییەکە دەست پێ بکە: «Full control»ی پەیجەکە بۆ پرۆفایلی کەسیی خۆت، پاشان دووبارە بیبەستەوە و پەیجەکە نیشانە بکە.",
+   "ئەگەر هەر دەرنەکەوت، ئێستا ئینستاگرام یان واتساپ ببەستەوە و بۆ hello@gituas.com بنووسە.",
+   "تەنها بۆ بەستنەوە پەیجەکە لە پۆرتفۆلیۆکە دەرمەهێنە: لەوانەیە ڕیکلامەکان و دەسەڵاتی کەسانی تر بوەستن."
+  ],
+  "sections": [
+   {
+    "h2": "بۆچی پەیجەکەم لە گیتواس دەرناکەوێت؟",
+    "paragraphs": [
+     "گیتواس تەنها ئەو پەیجانە پیشان دەدات کە فەیسبووک دوای چوونەژوورەوە دەیاننێرێت. هەندێک جار هیچ پەیجێک نانێرێت، و هۆکارەکەشیمان پێ ناڵێت.",
+     "لەوانەیە یەکێک بێت لەم سێ هۆکارە: هێشتا پەیجت نییە. یان پەیجت هەیە، بەڵام لە پەنجەرەی فەیسبووک نیشانەت نەکردووە. یان پەیجەکەت لەناو بزنس پۆرتفۆلیۆیە، کە پێشتر ناوی Business Manager بوو.",
+     "بۆ پەیجی ناو پۆرتفۆلیۆ، Meta یاسای خۆی هەیە: دەبێت مۆڵەتێکی تر بە ئەپەکە بدات، ئینجا فەیسبووک ئەو پەیجەی پیشان دەدات. گیتواس هێشتا ئەو مۆڵەتەی نییە، و ناتوانین بەروارێکی بۆ دیاری بکەین."
+    ]
+   },
+   {
+    "h2": "چۆن بزانم پەیجەکەم لەناو بزنس پۆرتفۆلیۆیە؟",
+    "paragraphs": [
+     "بە کۆمپیوتەر بیکە. ناوی دوگمەکان لەوانەیە لە فەیسبووکی تۆدا کەمێک جیاواز بن."
+    ],
+    "bullets": [
+     "لە فەیسبووک پرۆفایلەکەت بگۆڕە بۆ پەیجەکەت و «Settings» بکەرەوە، پاشان «Page setup»، پاشان «Page access». ئەگەر ناوی بزنس پۆرتفۆلیۆیەک لەوێ بوو، پەیجەکەت لەناو ئەوەدایە.",
+     "یان business.facebook.com بکەرەوە، پاشان «Settings»، پاشان «Accounts»، پاشان «Pages». ئەگەر پەیجەکەت لەو لیستەدا بوو، بەو پۆرتفۆلیۆیەوە بەستراوە."
+    ]
+   },
+   {
+    "h2": "چۆن «Full control»ی پەیجەکە وەربگرم؟",
+    "paragraphs": [
+     "بچۆ سەر پەیجەکە و «Settings»، پاشان «Page setup»، پاشان «Page access» بکەرەوە. لە بەشی «People with Facebook access» بەدوای پرۆفایلی کەسیی خۆتدا بگەڕێ. دەبێت «Full control»ی هەبێت.",
+     "ئەگەر لەوێ نەبوو، کەسێک کە خۆی «Full control»ی هەیە «Add New» دادەگرێت، پرۆفایلەکەی تۆ هەڵدەبژێرێت، «Full control» چالاک دەکات و «Give access» دادەگرێت. لەوانەیە ئینجا فەیسبووک بانگهێشتت بۆ بنێرێت: قبووڵی بکە.",
+     "«Full control» تەنها بە خۆت یان بە کەسێک بدە کە متمانەت پێیەتی. ئەو کەسە دەتوانێت خەڵکی تر لاببات و پەیجەکەش بسڕێتەوە."
+    ]
+   },
+   {
+    "h2": "ئەگەر کەسێکی تر یان کۆمپانیایەک پۆرتفۆلیۆکە بەڕێوە ببات؟",
+    "paragraphs": [
+     "داوا لە بەڕێوەبەری (admin) پۆرتفۆلیۆکە بکە. ئەو business.facebook.com دەکاتەوە، پاشان «Settings»، پاشان «Accounts»، پاشان «Pages»، پەیجەکەت هەڵدەبژێرێت، «Assign people» (یان «Add people») دادەگرێت، تۆ هەڵدەبژێرێت و «Full control»ت پێ دەدات. ئەگەر هێشتا لە لیستەکەیاندا نەبیت، سەرەتا لە «Users»، پاشان «People» بانگهێشتت دەکات. کە بانگهێشتەکە هات، قبووڵی بکە.",
+     "لەوانەیە تەنها ئەندامبوون لە پۆرتفۆلیۆکە بەس نەبێت. داوای «Full control»ی خودی پەیجەکە بکە.",
+     "دەتوانیت ئەم پەڕەیە بۆ بەڕێوەبەرەکە بنێریت، تا بزانێت ڕێک چیت پێویستە."
+    ]
+   },
+   {
+    "h2": "چۆن دووبارە بیبەستمەوە؟",
+    "paragraphs": [
+     "سەرەتا لە فەیسبووک بگەڕێوە سەر پرۆفایلی کەسیی خۆت. بە پرۆفایلی پەیجەکە مەچۆ ژوورەوە.",
+     "لە گیتواس دووبارە فەیسبووک ببەستەوە. لە پەنجەرەی فەیسبووک «Edit settings» یان «Edit previous settings» دابگرە، پەیجەکەت نیشانە بکە، و تا کۆتایی بڕۆ."
+    ]
+   },
+   {
+    "h2": "ئەگەر پەیجەکە هەر دەرنەکەوت چی بکەم؟",
+    "paragraphs": [
+     "لەوانەیە هەڵەی تۆ نەبێت. پەیجی ناو پۆرتفۆلیۆ لەوانەیە بە «Full control»یشەوە لە گیتواس دەرنەکەوێت.",
+     "پێویست ناکات چاوەڕێ بکەیت. ئێستا ئەکاونتی پیشەیی ئینستاگرام یان ژمارەی واتساپ بیزنسەکەت ببەستەوە، و پەیجەکە دواتر زیاد بکە.",
+     "بۆ hello@gituas.com بنووسە، ناوی پەیجەکەت بنووسە و بڵێ لەناو بزنس پۆرتفۆلیۆیە. هەرگیز وشەی نهێنیمان بۆ مەنێرە."
+    ]
+   },
+   {
+    "h2": "پەیجەکە لە پۆرتفۆلیۆکە دەربهێنم؟",
+    "paragraphs": [
+     "ئێمە پێشنیاری ناکەین. دڵنیا نین کە بەوە پەیجەکە لە گیتواس دەردەکەوێت، و لەوانەیە شتێک لەدەست بدەیت کە بەکاری دەهێنیت.",
+     "ئەگەر هەر بیری لێ دەکەیتەوە، سەرەتا لەگەڵ بەڕێوەبەری پۆرتفۆلیۆکە قسە بکە و بنووسە چی بە پەیجەکەوە بەستراوە. ئەمانە لەوانەیە لەدەست بچن:"
+    ],
+    "bullets": [
+     "ئەو ڕیکلامانەی پەیجەکە بەکاردەهێنن لەوانەیە بوەستن.",
+     "پەیوەندیی پەیجەکە لەگەڵ ئەکاونتی ڕیکلام و ئۆدیەنسەکانی پۆرتفۆلیۆکە دەپچڕێت.",
+     "ئەوانەی تەنها لە ڕێگەی پۆرتفۆلیۆکەوە دەگەنە پەیجەکە، دەسەڵاتیان نامێنێت. سەرەتا دڵنیابە پرۆفایلەکەی خۆت «Full control»ی لەسەر پەیجەکە هەیە."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "لە فەیسبووک ڕێگەم بە هەموو شتێک دا. بۆچی هەر پەیج نییە؟",
+    "a": "ڕێگەدان و هەڵبژاردنی پەیج دوو شتی جیان. لەوانەیە پەیجەکەت نیشانە نەکردبێت، یان لەناو بزنس پۆرتفۆلیۆ بێت. فەیسبووک پێمان ناڵێت کامیانە."
+   },
+   {
+    "q": "دەتوانم لەجیاتی پەیج پرۆفایلی کەسیی خۆم ببەستمەوە؟",
+    "a": "نەخێر. گیتواس بە پەیجی فەیسبووکەوە دەبەسترێت. دروستکردنی پەیج بەخۆڕاییە: بە پرۆفایلی کەسیی خۆت facebook.com/pages/create بکەرەوە، پاشان دووبارە بیبەستەوە."
+   },
+   {
+    "q": "ئایا «Full control» بە دڵنیاییەوە چارەی دەکات؟",
+    "a": "نەخێر، ناتوانین بەڵێنی ئەوە بدەین. بەڵام بێ مەترسیترین شتە کە سەرەتا تاقی بکەیتەوە، و هیچی تر لە پۆرتفۆلیۆکەت ناگۆڕێت. ئەگەر پەیجەکە هەر دەرنەکەوت، ئێستا ئینستاگرام یان واتساپ بەکاربهێنە."
+   },
+   {
+    "q": "دەتوانم بێ پەیجی فەیسبووک گیتواس بەکاربهێنم؟",
+    "a": "بەڵێ. دەتوانیت ئەکاونتی پیشەیی ئینستاگرام یان ژمارەی واتساپ بیزنس ببەستیتەوە و بەوە دەست پێ بکەیت."
+   }
+  ],
+  "related": [
+   "automatic-replies-facebook-instagram-comments",
+   "sell-on-social-media-iraq-kurdistan"
+  ],
+  "steps": [
+   {
+    "name": "دەسەڵاتەکەت بپشکنە",
+    "text": "بە کۆمپیوتەر بچۆ سەر پەیجەکەت و «Settings»، پاشان «Page setup»، پاشان «Page access» بکەرەوە. سەیر بکە پرۆفایلی کەسیی خۆت لەوێیە و «Full control»ی هەیە."
+   },
+   {
+    "name": "«Full control» وەربگرە",
+    "text": "ئەگەر لەوێ نەبوویت، کەسێک کە «Full control»ی هەیە با «Add New» دابگرێت، تۆ هەڵبژێرێت، «Full control» چالاک بکات و «Give access» دابگرێت."
+   },
+   {
+    "name": "یان داوا لە بەڕێوەبەری پۆرتفۆلیۆکە بکە",
+    "text": "با business.facebook.com بکاتەوە، «Settings»، پاشان «Accounts»، پاشان «Pages»، پەیجەکە هەڵبژێرێت، «Assign people» (یان «Add people») دابگرێت و «Full control»ی پەیجەکەت پێ بدات."
+   },
+   {
+    "name": "بگەڕێوە سەر پرۆفایلی کەسیی خۆت",
+    "text": "ئەگەر فەیسبووک بانگهێشتی بۆ ناردیت، سەرەتا قبووڵی بکە. پاشان، پێش بەستنەوە، لە فەیسبووک لە پەیجەکەوە بگەڕێوە سەر پرۆفایلەکەی خۆت."
+   },
+   {
+    "name": "دووبارە بیبەستەوە و پەیجەکە نیشانە بکە",
+    "text": "لە گیتواس دووبارە فەیسبووک ببەستەوە. لە پەنجەرەی فەیسبووک «Edit settings» یان «Edit previous settings» دابگرە و پەیجەکەت نیشانە بکە."
+   },
+   {
+    "name": "هەر نەبوو؟ بە ئینستاگرام یان واتساپ دەست پێ بکە",
+    "text": "ئێستا یەکێکیان ببەستەوە و دەربارەی پەیجەکە بۆ hello@gituas.com بنووسە."
+   }
+  ]
+ },
+ "ar": {
+  "slug": "connect-facebook-page-business-portfolio",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "صفحتك داخل محفظة أعمال على فيسبوك؟ هكذا تربطها بـ Gituas",
+  "metaTitle": "ربط صفحة فيسبوك داخل محفظة أعمال | Gituas",
+  "metaDescription": "صفحتك داخل محفظة أعمال على فيسبوك (Business Manager) ولا تظهر في Gituas؟ تحقّق من صلاحيتك، ثم اربطها من جديد، واعرف ماذا تفعل إلى أن تظهر.",
+  "answer": "إذا كانت صفحتك داخل محفظة أعمال (Business Manager) فقد لا يرسلها فيسبوك إلى Gituas. تأكّد أولاً أن ملفك الشخصي يملك «Full control» على الصفحة نفسها. وإن لم يكن كذلك فاطلبه من مسؤول المحفظة. ثم اربط فيسبوك من جديد وحدّد الصفحة. قد يساعد هذا، لكنه لا ينجح مع كل صفحة.",
+  "keyPoints": [
+   "قد لا تظهر الصفحة الموجودة داخل محفظة أعمال في Gituas حتى لو وافقت على كل الأذونات.",
+   "ابدأ بالخطوة الآمنة: «Full control» على الصفحة لملفك الشخصي، ثم اربط من جديد وحدّد الصفحة.",
+   "إذا لم تظهر بعد ذلك فاربط إنستغرام أو واتساب الآن، واكتب إلى hello@gituas.com.",
+   "لا تُخرج الصفحة من المحفظة لمجرد ربطها: قد تتوقف الإعلانات وصلاحيات أشخاص آخرين."
+  ],
+  "sections": [
+   {
+    "h2": "لماذا لا تظهر صفحتي في Gituas؟",
+    "paragraphs": [
+     "يعرض Gituas فقط الصفحات التي يرسلها فيسبوك بعد تسجيل الدخول. وأحياناً لا يرسل أي صفحة، ولا يخبرنا بالسبب.",
+     "قد يكون السبب واحداً من ثلاثة: ليست لديك صفحة بعد، أو لديك صفحة لكنها لم تُحدَّد في نافذة فيسبوك، أو أن الصفحة داخل محفظة أعمال، وكان اسمها سابقاً Business Manager.",
+     "للصفحات داخل المحافظ قاعدة خاصة عند Meta: يحتاج التطبيق إلى إذن إضافي من Meta قبل أن يعرض له فيسبوك هذه الصفحة. لم يحصل Gituas على هذا الإذن بعد، ولا نستطيع تحديد موعد له."
+    ]
+   },
+   {
+    "h2": "كيف أعرف أن صفحتي داخل محفظة أعمال؟",
+    "paragraphs": [
+     "استخدم الحاسوب. وقد تختلف أسماء الأزرار قليلاً في فيسبوك لديك."
+    ],
+    "bullets": [
+     "انتقل إلى صفحتك على فيسبوك وافتح «Settings» ثم «Page setup» ثم «Page access». إذا ظهر اسم محفظة أعمال هناك فصفحتك داخلها.",
+     "أو افتح business.facebook.com ثم «Settings» ثم «Accounts» ثم «Pages». إذا كانت صفحتك في القائمة فهي مرتبطة بتلك المحفظة."
+    ]
+   },
+   {
+    "h2": "كيف أحصل على «Full control» على الصفحة؟",
+    "paragraphs": [
+     "انتقل إلى الصفحة وافتح «Settings» ثم «Page setup» ثم «Page access». ابحث عن ملفك الشخصي تحت «People with Facebook access». يجب أن يملك «Full control».",
+     "إذا لم تجده، يضغط شخص يملك «Full control» على «Add New»، ويختار ملفك، ويفعّل «Full control»، ثم يضغط «Give access». وقد يرسل إليك فيسبوك دعوة بعدها: اقبلها.",
+     "لا تمنح «Full control» إلا لنفسك أو لشخص تثق به، فمن يملكه يستطيع إزالة الآخرين وحذف الصفحة."
+    ]
+   },
+   {
+    "h2": "ماذا لو كان شخص آخر أو شركة تدير المحفظة؟",
+    "paragraphs": [
+     "اطلب ذلك من مسؤول (admin) المحفظة. يفتح business.facebook.com ثم «Settings» ثم «Accounts» ثم «Pages»، ويختار صفحتك، ويضغط «Assign people» (أو «Add people»)، ثم يختارك ويمنحك «Full control». وإن لم تكن في قائمته بعد، يدعوك أولاً من «Users» ثم «People». اقبل الدعوة عندما تصلك.",
+     "قد لا تكفي العضوية في المحفظة وحدها. اطلب «Full control» على الصفحة نفسها.",
+     "يمكنك إرسال هذه الصفحة إلى المسؤول ليعرف ما تحتاجه بالضبط."
+    ]
+   },
+   {
+    "h2": "كيف أربط من جديد؟",
+    "paragraphs": [
+     "ارجع أولاً إلى ملفك الشخصي على فيسبوك. لا تسجّل الدخول بملف الصفحة.",
+     "في Gituas اربط فيسبوك من جديد. في نافذة فيسبوك اضغط «Edit settings» أو «Edit previous settings»، وحدّد صفحتك، ثم تابع حتى النهاية."
+    ]
+   },
+   {
+    "h2": "ماذا لو لم تظهر الصفحة بعد ذلك؟",
+    "paragraphs": [
+     "قد لا يكون الخطأ منك. قد لا تظهر الصفحة الموجودة داخل محفظة في Gituas حتى مع «Full control».",
+     "لا داعي للانتظار. اربط الآن حساب إنستغرام الاحترافي أو رقم واتساب للأعمال، وأضف الصفحة لاحقاً.",
+     "اكتب إلى hello@gituas.com باسم صفحتك واذكر أنها داخل محفظة أعمال. لا ترسل لنا كلمة المرور أبداً."
+    ]
+   },
+   {
+    "h2": "هل أُخرج الصفحة من المحفظة؟",
+    "paragraphs": [
+     "لا ننصح بذلك. لم نتأكد من أن هذا يُظهر الصفحة في Gituas، وقد تخسر أشياء تستخدمها.",
+     "إذا كنت ما زلت تفكر في ذلك، فتحدث أولاً مع مسؤول المحفظة واكتب ما هو مرتبط بالصفحة. وهذا ما قد تخسره:"
+    ],
+    "bullets": [
+     "قد تتوقف الإعلانات التي تستخدم الصفحة.",
+     "تنقطع صلة الصفحة بحسابات الإعلانات والجماهير في المحفظة.",
+     "يفقد صلاحيته كل من يصل إلى الصفحة عن طريق المحفظة فقط. تأكّد أولاً أن ملفك يملك «Full control» على الصفحة."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "وافقت على كل شيء في فيسبوك، فلماذا لا توجد صفحة؟",
+    "a": "الموافقة على الأذونات واختيار الصفحة أمران مختلفان. ربما لم تُحدَّد الصفحة، أو أنها داخل محفظة أعمال. ولا يخبرنا فيسبوك أيهما السبب."
+   },
+   {
+    "q": "هل يمكنني ربط ملفي الشخصي بدلاً من صفحة؟",
+    "a": "لا. يرتبط Gituas بصفحة فيسبوك. وإنشاء الصفحة مجاني: افتح facebook.com/pages/create بملفك الشخصي، ثم اربط من جديد."
+   },
+   {
+    "q": "هل يحل «Full control» المشكلة بالتأكيد؟",
+    "a": "لا نستطيع أن نعد بذلك. لكنه أكثر ما يمكن تجربته أماناً في البداية، ولا يغيّر شيئاً آخر في محفظتك. وإذا لم تظهر الصفحة فاستخدم إنستغرام أو واتساب الآن."
+   },
+   {
+    "q": "هل يمكنني استخدام Gituas بدون صفحة فيسبوك؟",
+    "a": "نعم. يمكنك ربط حساب إنستغرام احترافي أو رقم واتساب للأعمال والبدء به."
+   }
+  ],
+  "related": [
+   "automatic-replies-facebook-instagram-comments",
+   "sell-on-social-media-iraq-kurdistan"
+  ],
+  "steps": [
+   {
+    "name": "تحقّق من صلاحيتك",
+    "text": "من الحاسوب انتقل إلى صفحتك وافتح «Settings» ثم «Page setup» ثم «Page access». ابحث عن ملفك الشخصي مع «Full control»."
+   },
+   {
+    "name": "احصل على «Full control»",
+    "text": "إذا لم تكن هناك، يضغط شخص يملك «Full control» على «Add New»، ويختارك، ويفعّل «Full control»، ثم يضغط «Give access»."
+   },
+   {
+    "name": "أو اطلبه من مسؤول المحفظة",
+    "text": "يفتح business.facebook.com ثم «Settings» ثم «Accounts» ثم «Pages»، ويختار الصفحة، ويضغط «Assign people» (أو «Add people»)، ويمنحك «Full control» عليها."
+   },
+   {
+    "name": "ارجع إلى ملفك الشخصي",
+    "text": "إذا وصلتك دعوة من فيسبوك فاقبلها أولاً. ثم انتقل قبل الربط في فيسبوك من الصفحة إلى ملفك الشخصي."
+   },
+   {
+    "name": "اربط من جديد وحدّد الصفحة",
+    "text": "في Gituas اربط فيسبوك من جديد. اضغط «Edit settings» أو «Edit previous settings» في نافذة فيسبوك وحدّد صفحتك."
+   },
+   {
+    "name": "لم تظهر؟ ابدأ بإنستغرام أو واتساب",
+    "text": "اربط أحدهما الآن، واكتب إلى hello@gituas.com بخصوص الصفحة."
+   }
+  ]
+ }
+}

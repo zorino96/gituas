@@ -119,7 +119,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       : {}),
     // A Free workspace has no AI allowance at all: say so, instead of "100% used" (which reads as "back next month").
     aiAllowance: aiNotInPlan(allowance)
-      ? { includedInThisPlan: false, note: "AI videos and pictures are NOT part of this plan (it is not used up and it does not restart next month). Tell the person they need a paid plan or a top-up, and give the Upgrade link." }
+      ? { includedInThisPlan: false, note: "AI videos and pictures are NOT part of this plan (it is not used up and it does not restart next month). Tell the person in one line that AI pictures and videos come with a paid plan, and give the Upgrade link (get_plan). Never say the month's AI is used up." }
       : allowance
         ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100) }
         : null,

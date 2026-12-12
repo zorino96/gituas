@@ -888,7 +888,7 @@ const get_plan_usage = defineRead({
       data: compact({
         shops,
         workspace: compact({
-          aiNotIncludedInThisPlan: noAi ? "AI videos and pictures are NOT part of this plan: it is not used up and it does not restart next month. Say they need a paid plan or a top-up, and give the Upgrade button. Never say 'next month'." : undefined,
+          aiNotIncludedInThisPlan: noAi ? "AI videos and pictures are NOT part of this plan: it is not used up and it does not restart next month. Say they come with a paid plan, and give the Upgrade button. Never say 'next month'." : undefined,
           aiAllowancePercentUsed: noAi ? undefined : allowance?.percent,
           optionalAiFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100),
           aiVideosLeftThisMonth: noAi ? undefined : videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,

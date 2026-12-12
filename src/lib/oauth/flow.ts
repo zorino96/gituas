@@ -113,27 +113,56 @@ export interface TokenResult {
 
 type FacebookPage = { id: string; name: string; access_token: string };
 
-/**
- * Why a sign-in gave no Page, for the server log: which permissions were granted and how many Pages each one covers ("all" when Facebook
- * names none). pages_show_list with 1 or more Pages and an empty list means the Page sits in a business portfolio; a declined permission
- * or none means the person picked no Page. Names and counts only: never an id, a name or a token. Never throws.
- */
-async function whyNoPages(userToken: string, appToken: string): Promise<string> {
+type GranularScope = { scope?: unknown; target_ids?: unknown };
+
+/** What each permission of a user token covers (Graph debug_token). Null when Facebook does not answer. */
+async function granularScopes(userToken: string, appToken: string, fetcher: typeof fetch = fetch): Promise<GranularScope[] | null> {
   try {
-    const res = await fetch(
+    const res = await fetcher(
       `https://graph.facebook.com/v25.0/debug_token?input_token=${encodeURIComponent(userToken)}&access_token=${encodeURIComponent(appToken)}`,
       { signal: AbortSignal.timeout(5_000) },
     );
-    const d = ((await res.json()) as { data?: { granular_scopes?: { scope?: unknown; target_ids?: unknown }[] } }).data;
-    const list = (d?.granular_scopes ?? []).map((g) => `${String(g.scope).slice(0, 40)}=${Array.isArray(g.target_ids) ? g.target_ids.length : "all"}`);
-    return list.join(" ") || "no permission granted";
+    const list = ((await res.json()) as { data?: { granular_scopes?: unknown } }).data?.granular_scopes;
+    return res.ok && Array.isArray(list) ? (list as GranularScope[]) : null;
   } catch {
-    return "unknown";
+    return null;
   }
 }
 
+/**
+ * Why a sign-in gave no Page, for the server log: which permissions were granted and how many Pages each one covers ("all" when Facebook
+ * names none). Names and counts only: never an id, a name or a token.
+ */
+const whyNoPages = (scopes: GranularScope[] | null): string =>
+  scopes === null
+    ? "unknown"
+    : scopes.map((g) => `${String(g.scope).slice(0, 40)}=${Array.isArray(g.target_ids) ? g.target_ids.length : "all"}`).join(" ") || "no permission granted";
+
+/**
+ * The Pages the person ticked in Facebook's window, read one by one with their own token. /me/accounts leaves out a Page that is held in a
+ * business portfolio while business_management is not granted, but the token still names it and the Page itself answers. Only Pages named
+ * for pages_show_list; one that does not answer with a Page token is skipped.
+ */
+export async function fetchTickedPages(userToken: string, scopes: GranularScope[] | null, fetcher: typeof fetch = fetch): Promise<FacebookPage[]> {
+  const ids = scopes?.find((g) => g.scope === "pages_show_list")?.target_ids;
+  if (!Array.isArray(ids)) return [];
+  const wanted = [...new Set(ids.map(String))].filter((id) => /^\d+$/.test(id)).slice(0, 25);
+  const got = await Promise.all(
+    wanted.map(async (id): Promise<FacebookPage | null> => {
+      try {
+        const r = await fetcher(`https://graph.facebook.com/v25.0/${id}?fields=id,name,access_token&access_token=${encodeURIComponent(userToken)}`, { signal: AbortSignal.timeout(10_000) });
+        const p = (await r.json().catch(() => null)) as { id?: unknown; name?: unknown; access_token?: unknown } | null;
+        return r.ok && p?.id === id && typeof p.access_token === "string" ? { id, name: typeof p.name === "string" && p.name ? p.name : id, access_token: p.access_token } : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return got.filter((p): p is FacebookPage => p !== null);
+}
+
 /** The person's Pages that came back with a usable Page token (up to 100). */
-async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookPage[]; raw: unknown }> {
+async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookPage[]; raw: unknown; scopes: GranularScope[] | null }> {
   const res = await fetch(
     `https://graph.facebook.com/v25.0/me/accounts?fields=id,name,access_token&limit=100&access_token=${encodeURIComponent(userToken)}`,
   );
@@ -150,7 +179,11 @@ async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookP
   // granted they come from the portfolio's own Page lists; without it these calls fail and nothing changes.
   const seen = new Set(pages.map((p) => p.id));
   for (const p of await fetchBusinessPages(userToken)) if (!seen.has(p.id)) (seen.add(p.id), pages.push(p));
-  return { pages, raw };
+  const scopes = await granularScopes(userToken, `${process.env.FACEBOOK_APP_ID ?? ""}|${process.env.FACEBOOK_APP_SECRET ?? ""}`);
+  let found = 0;
+  for (const p of await fetchTickedPages(userToken, scopes)) if (!seen.has(p.id)) (seen.add(p.id), pages.push(p), found++);
+  if (found) console.log(`[oauth:meta_facebook] ${found} ticked Page(s) read by id (left out of /me/accounts)`);
+  return { pages, raw, scopes };
 }
 
 /** The Pages of the person's business portfolios (owned and client), with Page tokens. Empty on any failure. */
@@ -315,9 +348,9 @@ async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: str
     const long = await longRes.json().catch(() => null);
     const userToken = long?.access_token ?? short.access_token;
 
-    const { pages, raw } = await fetchFacebookPages(userToken);
+    const { pages, raw, scopes } = await fetchFacebookPages(userToken);
     if (pages.length === 0) {
-      console.error("[oauth:meta_facebook] no pages:", await whyNoPages(userToken, `${clientId}|${clientSecret}`));
+      console.error("[oauth:meta_facebook] no pages:", whyNoPages(scopes));
       throw new Error(
         `Facebook: no page token returned — grant pages_show_list and ensure the user has a Page role. (${JSON.stringify(raw).slice(0, 160)})`,
       );
