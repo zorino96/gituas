@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export const MAX_SECONDS = 60;
 export type VoiceState = "idle" | "recording" | "sending";
-export type VoiceError = "denied" | "unsupported" | "empty" | "tooBig" | "limit" | "failed";
+export type VoiceError = "denied" | "unsupported" | "empty" | "tooBig" | "limit" | "plan" | "failed";
 
 const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
 
@@ -18,6 +18,7 @@ export function errorOfCode(code: string | undefined): VoiceError {
   if (code === "empty") return "empty";
   if (code === "size" || code === "length") return "tooBig";
   if (code === "limit" || code === "allowance") return "limit";
+  if (code === "plan") return "plan";
   return "failed";
 }
 

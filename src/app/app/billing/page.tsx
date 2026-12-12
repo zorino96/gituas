@@ -7,7 +7,7 @@ import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { currentWorkspace, requireWorkspace } from "../data";
 import { loadAiBilling } from "@/lib/billing/ai-state";
-import { creditChatModelLabels, planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
+import { planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 import { TrialNote } from "../trial-note";
 import { AiBilling } from "./ai-billing";
@@ -79,7 +79,6 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           leftUnits: ai.allowance ? unitsFor(Math.max(0, ai.allowance.totalUsd - ai.allowance.usedUsd)) : null,
           creditUnits: ai.allowance ? unitsFor(ai.allowance.creditUsd) : null,
           perDollar: unitsFor(1),
-          creditModels: creditChatModelLabels(),
           plans,
         }}
       />

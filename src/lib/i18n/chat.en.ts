@@ -109,6 +109,7 @@ export const chatEn: typeof chatCkb = {
       unsupported: "This browser cannot record voice.",
       empty: "I could not hear anything. Please try again.",
       tooBig: "That recording is too long. Keep it under a minute.",
+      plan: "Voice messages are not in the Free plan. Please type instead, or choose a plan.",
       limit: "Voice messages are used up for today. Please type instead.",
       failed: "I could not read the recording. Please try again.",
     },

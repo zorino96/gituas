@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const STATUS: Record<VoiceFail, number> = { type: 415, size: 413, length: 413, limit: 429, allowance: 429, empty: 200, failed: 502 };
+const STATUS: Record<VoiceFail, number> = { type: 415, size: 413, length: 413, limit: 429, allowance: 429, plan: 403, empty: 200, failed: 502 };
 
 /** The raw audio as the body (Content-Type is its type, X-Audio-Seconds its length). Answers { ok, text } or { ok:false, code }; the audio is not kept. */
 export async function POST(req: Request): Promise<Response> {

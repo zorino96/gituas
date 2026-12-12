@@ -36,7 +36,6 @@ export interface AiBillingView {
   creditUnits?: Units | null;
   perDollar?: Units;
   /** The cheap chat models that top-up credit alone opens (from MODEL_CATALOG). */
-  creditModels?: string[];
 }
 
 type Product = "AI" | "MCP" | "CREDITS";
@@ -165,7 +164,6 @@ export function AiBilling({ view }: { view: AiBillingView }) {
       <p className="gm-sec">{a.topUp}</p>
       <div className="gm-card">
         <p className="gm-hint">{a.topUpHint}</p>
-        {view.creditModels && view.creditModels.length > 0 && <p className="gm-hint">{a.topUpModels(view.creditModels.join(a.listSep))}</p>}
         {view.perDollar && <p className="gm-hint">{a.perDollar(either(view.perDollar))}</p>}
         <p className="gm-hint">{a.usageNote}</p>
         <div className="gm-chips" style={{ marginTop: 8 }}>

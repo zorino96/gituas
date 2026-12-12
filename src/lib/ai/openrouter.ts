@@ -2,7 +2,7 @@
 // USER per chat. It never replaces the default chain (Anthropic Haiku direct, see provider.ts); it is used only when
 //   - OPENROUTER_API_KEY is set (and OPENROUTER_ENABLED is not "0"), AND
 //   - a model was chosen for the step (ChatStepOptions.model), AND
-//   - the workspace may pay for it (a paid AI plan, a top-up balance, or a test account).
+//   - the workspace may pay for it (a plan above Free, or a test account).
 // Everything else behaves exactly as without it. The key is read here only, sent only as a Bearer header, never logged or returned.
 //
 // Every reply is asked to carry its real cost (usage: {include: true} makes OpenRouter send usage.cost, in USD); chat.ts books
@@ -10,9 +10,7 @@
 
 import { createHash } from "node:crypto";
 
-import { creditOf } from "./credit";
-import { trialOf } from "@/lib/billing/free-trial";
-import { aiPlanOf, plansOf } from "@/lib/shop/tenant-plans";
+import { subscribedOf } from "@/lib/shop/tenant-plans";
 
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DEFAULT_REFERER = "https://gituas.com";
@@ -63,21 +61,10 @@ export function openrouterExtra(scope: string | undefined): Record<string, unkno
 }
 
 /**
- * Whether this workspace may use an OpenRouter model: a paid AI plan, a top-up balance above zero (the Free starter credit
- * counts), a test account (UNLIMITED), or a running Free trial. Any other workspace only gets the default model. Never throws: a failure reads as no.
+ * Whether this workspace may use an OpenRouter model: only one on a plan above Free (subscribedOf). A Free workspace gets Haiku only, also
+ * with gift credit or inside its Free trial (owner, 2026-12-12). Never throws: a failure reads as no.
  */
-export async function mayUseOpenrouter(scope: string): Promise<boolean> {
-  try {
-    if (await aiPlanOf(scope)) return true;
-    if ((await creditOf(scope)) > 0) return true;
-    if ((await plansOf(scope)).includes("UNLIMITED")) return true;
-    // A workspace inside its Free trial: the picker opens only the cheapest FREE-tier models to it (modelAccessOf), and the reply is
-    // booked at its real cost against the monthly allowance like the default model's, which stops the chat when it is used up.
-    return (await trialOf(scope)).kind === "active";
-  } catch {
-    return false;
-  }
-}
+export const mayUseOpenrouter = (scope: string): Promise<boolean> => subscribedOf(scope);
 
 /** usage.cost of a reply (USD) when it is a positive finite number, else null. */
 export function readCostUsd(cost: unknown): number | null {

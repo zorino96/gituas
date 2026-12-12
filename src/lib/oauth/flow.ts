@@ -110,6 +110,25 @@ export interface TokenResult {
 
 type FacebookPage = { id: string; name: string; access_token: string };
 
+/**
+ * Why a sign-in gave no Page, for the server log: which permissions were granted and how many Pages each one covers ("all" when Facebook
+ * names none). pages_show_list with 1 or more Pages and an empty list means the Page sits in a business portfolio; a declined permission
+ * or none means the person picked no Page. Names and counts only: never an id, a name or a token. Never throws.
+ */
+async function whyNoPages(userToken: string, appToken: string): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/v25.0/debug_token?input_token=${encodeURIComponent(userToken)}&access_token=${encodeURIComponent(appToken)}`,
+      { signal: AbortSignal.timeout(5_000) },
+    );
+    const d = ((await res.json()) as { data?: { granular_scopes?: { scope?: unknown; target_ids?: unknown }[] } }).data;
+    const list = (d?.granular_scopes ?? []).map((g) => `${String(g.scope).slice(0, 40)}=${Array.isArray(g.target_ids) ? g.target_ids.length : "all"}`);
+    return list.join(" ") || "no permission granted";
+  } catch {
+    return "unknown";
+  }
+}
+
 /** The person's Pages that came back with a usable Page token (up to 100). */
 async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookPage[]; raw: unknown }> {
   const res = await fetch(
@@ -295,6 +314,7 @@ async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: str
 
     const { pages, raw } = await fetchFacebookPages(userToken);
     if (pages.length === 0) {
+      console.error("[oauth:meta_facebook] no pages:", await whyNoPages(userToken, `${clientId}|${clientSecret}`));
       throw new Error(
         `Facebook: no page token returned — grant pages_show_list and ensure the user has a Page role. (${JSON.stringify(raw).slice(0, 160)})`,
       );

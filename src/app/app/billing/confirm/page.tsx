@@ -7,7 +7,7 @@ import { waylConfigured } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
-import { creditChatModelLabels, planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
+import { planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 import { confirmNext, resolvePayWorkspace } from "@/lib/billing/pay-link";
 import { listWorkspaces, requireWorkspace } from "../../data";
@@ -83,8 +83,6 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   else if (product === "CREDITS") {
     const units = unitsFor(usd);
     facts.push(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos)), a.topUpHint);
-    const cheap = creditChatModelLabels();
-    if (cheap.length > 0) facts.push(a.topUpModels(cheap.join(a.listSep)));
     facts.push(a.usageNote);
   }
   else facts.push(b.coversAll);

@@ -11,7 +11,7 @@ const st = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => ({
   db: { chatThread: { updateMany: vi.fn(async (a: unknown) => (st.updated.push(a), { count: 1 })) } },
 }));
-vi.mock("@/lib/shop/tenant-plans", () => ({ aiPlanOf: async () => st.aiPlan, plansOf: async () => st.plans }));
+vi.mock("@/lib/shop/tenant-plans", () => ({ aiPlanOf: async () => st.aiPlan, plansOf: async () => st.plans, subscribedOf: async () => !!st.aiPlan || st.plans.some((p) => p !== "FREE") }));
 vi.mock("@/lib/ai/credit", () => ({ creditOf: async () => st.credit }));
 vi.mock("@/lib/billing/free-trial", () => ({ trialOf: async () => ({ kind: st.trial === "none" ? "none" : st.trial, orders: 0, replies: 0 }) }));
 
@@ -70,13 +70,16 @@ describe("picker for every user", () => {
     expect(dto.models.every((m) => !m.needs)).toBe(true);
   });
 
-  it("an active Free trial opens the FREE-tier models only", async () => {
+  it("Free opens nothing but the standard model, also with gift credit or inside its trial", async () => {
     st.trial = "active";
-    const dto = pickerDtoOf(await modelAccessOf("t1"), null);
-    const open = dto.models.filter((m) => !m.needs).map((m) => m.id);
-    expect(open.length).toBeGreaterThan(0);
+    st.credit = 5;
+    expect(pickerDtoOf(await modelAccessOf("t1"), null).models.every((m) => m.needs)).toBe(true);
+  });
+
+  it("a shop plan opens the FREE-tier models", async () => {
+    st.plans = ["PRO"];
+    const open = pickerDtoOf(await modelAccessOf("t1"), null).models.filter((m) => !m.needs).map((m) => m.id);
     expect(open.sort()).toEqual(MODEL_CATALOG.filter((m) => m.minPlan === "FREE").map((m) => m.id).sort());
-    expect(dto.models.find((m) => m.id === "meta-llama/llama-4-maverick")?.needs).toBe("BASIC");
   });
 
   it("a used-up trial opens nothing", async () => {
@@ -87,7 +90,7 @@ describe("picker for every user", () => {
 
 describe("a pick", () => {
   it("a locked entry does not switch the model and names its plan; the standard and usable ones switch", async () => {
-    st.trial = "active";
+    st.aiPlan = "BASIC";
     const { models } = pickerDtoOf(await modelAccessOf("t1"), null);
     expect(pickResult(models, "anthropic/claude-sonnet-5.5")).toEqual({ kind: "upgrade", needs: "PRO" });
     expect(pickResult(models, "qwen/qwen3.7-flash")).toEqual({ kind: "set", id: "qwen/qwen3.7-flash" });
@@ -113,11 +116,11 @@ describe("a pick", () => {
     expect(await allowedModelOf("t1", "openai/gpt-6-luna")).toBe("openai/gpt-6-luna");
   });
 
-  it("only a workspace that may pay reaches OpenRouter: a trial does, a used-up trial or an empty one does not", async () => {
-    expect(await mayUseOpenrouter("t1")).toBe(false);
-    st.trial = "used";
-    expect(await mayUseOpenrouter("t1")).toBe(false);
+  it("only a workspace on a plan reaches OpenRouter: gift credit and a running trial do not", async () => {
     st.trial = "active";
+    st.credit = 5;
+    expect(await mayUseOpenrouter("t1")).toBe(false);
+    st.aiPlan = "BASIC";
     expect(await mayUseOpenrouter("t1")).toBe(true);
   });
 });

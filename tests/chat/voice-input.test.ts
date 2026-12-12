@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/ai/meter", () => ({ chooseTier: vi.fn(), recordSpend: vi.fn() }));
 vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn() }));
+vi.mock("@/lib/shop/tenant-plans", () => ({ subscribedOf: vi.fn(async () => true) }));
 vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1024 * 1024, transcribe: vi.fn() }));
 
 import { voiceToText, VOICE_PER_DAY, type VoiceDeps } from "@/lib/chat/transcribe";
@@ -14,10 +15,18 @@ const deps = (over: Partial<VoiceDeps> = {}): VoiceDeps => ({
   take: vi.fn(async () => 1),
   tier: vi.fn(async () => "haiku"),
   spend: vi.fn(async () => 1),
+  subscribed: vi.fn(async () => true),
   ...over,
 });
 
 describe("voiceToText", () => {
+  it("a Free workspace is refused before any paid engine runs", async () => {
+    const d = deps({ subscribed: vi.fn(async () => false) });
+    expect(await voiceToText(who, audio, "audio/webm", 5, d)).toEqual({ ok: false, code: "plan" });
+    expect(d.transcribe).not.toHaveBeenCalled();
+    expect(errorOfCode("plan")).toBe("plan");
+  });
+
   it("returns trimmed text and meters the spend", async () => {
     const d = deps();
     expect(await voiceToText(who, audio, "audio/webm;codecs=opus", 5, d)).toEqual({ ok: true, text: "hello" });

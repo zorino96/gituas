@@ -29,6 +29,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   };
 
   if (oauthError) {
+    // Our own code only, never the platform's words.
+    console.warn(`[oauth:${upper.toLowerCase().replace(/[^a-z_]/g, "").slice(0, 20)}] returned without a connect:`, providerErrorCode(provider, oauthError));
     const back = new URL(await errorHome(), url);
     back.searchParams.set("error", providerErrorCode(provider, oauthError));
     return NextResponse.redirect(back);

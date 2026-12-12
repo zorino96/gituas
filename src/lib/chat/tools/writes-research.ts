@@ -12,6 +12,7 @@ import { videoLangOf } from "@/lib/advideo/lang";
 import { chooseTier } from "@/lib/ai/meter";
 import { ScreenBlocked } from "@/lib/ai/screen";
 import { openrouterConfigured } from "@/lib/ai/openrouter";
+import { subscribedOf } from "@/lib/shop/tenant-plans";
 import { buildDescription } from "@/lib/product-research/facts";
 import { identifyProduct, researchOnWeb, ResearchStop, type ShopLang, type StopReason } from "@/lib/product-research/research";
 import { defineWrite, type CardLine, type ToolCtx, type ViewBlock, type WriteResult } from "@/lib/chat/types";
@@ -52,6 +53,11 @@ const W = {
     "لێکۆڵینەوەی بەرهەم هێشتا ئامادە نییە. ناو و نرخی بەرهەمەکە بڵێ تا زیادی بکەم.",
     "البحث عن المنتج غير جاهز بعد. أخبرني باسم المنتج وسعره لأضيفه.",
     "Product research is not set up yet. Tell me the product's name and price and I will add it.",
+  ),
+  plan: words(
+    "گەڕانی بەرهەم لە ئینتەرنێت لە پلانی خۆڕاییدا نییە. ناو و وەسف و نرخی بەرهەمەکە بڵێ تا زیادی بکەم، یان پلانێک هەڵبژێرە.",
+    "البحث عن المنتج في الإنترنت ليس ضمن الخطة المجانية. أعطني اسم المنتج ووصفه وسعره لأضيفه، أو اختر خطة.",
+    "Web research for a product is not in the Free plan. Give me the product's name, description and price and I will add it, or choose a plan.",
   ),
   allowance: words(
     "بڕی ژیری دەستکردی ئەم مانگەت تەواو بووە، بۆیە ناتوانم لە ئینتەرنێت بگەڕێم. بڕەکە زیاد بکە، یان ناو و وەسف و نرخی بەرهەمەکە بڵێ تا زیادی بکەم.",
@@ -295,6 +301,7 @@ const researchProduct = defineWrite({
   async card(ctx, args) {
     if (!openrouterConfigured()) refuseWith(ctx, W.off, "Product research is not set up on this server. Offer the nearest thing now: add_product with the name, description and price the owner gives.");
     await shopFor(ctx);
+    if (!(await subscribedOf(ctx.tenantId))) refuseWith(ctx, W.plan, "Web research is not in the Free plan. Offer the nearest thing now: add_product with what the owner tells you.");
     if (!(await allowanceLeft(ctx))) refuseWith(ctx, W.allowance, "The workspace's AI allowance is used up, so nothing can be researched. Offer the nearest thing now: add_product with what the owner tells you.");
     const budgetMs = Math.max(2_000, Math.min(8_000, ctx.deadline - Date.now() - 20_000));
     const source = await pickSource(ctx, args, budgetMs);

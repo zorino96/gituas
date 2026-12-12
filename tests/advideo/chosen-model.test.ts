@@ -53,8 +53,8 @@ describe("videoModelFor (who chose, and may they)", () => {
     st.aiPlan = null; // no plan and no credit: nothing is allowed
     st.tenantModel = "qwen/qwen3.7-flash";
     expect(await videoModelFor({ tenantId: "t1" })).toBeUndefined();
-    st.credit = 2; // credit opens the cheap FREE-tier models
-    expect(await videoModelFor({ tenantId: "t1" })).toBe("qwen/qwen3.7-flash");
+    st.credit = 2; // credit buys Haiku only (owner, 2026-12-12)
+    expect(await videoModelFor({ tenantId: "t1" })).toBeUndefined();
   });
 });
 

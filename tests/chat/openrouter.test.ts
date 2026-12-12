@@ -193,8 +193,8 @@ describe("chatStep through OpenRouter", () => {
     expect(await mayUseOpenrouter("t1")).toBe(false);
     await expect(ask()).rejects.toThrow(/allowance/); // no plan, no credit: nothing at all
     expect(fetchMock.mock.calls.every((c) => !(c as unknown as [string])[0].startsWith("https://openrouter.ai"))).toBe(true);
-    st.tenant.aiCreditUsd = 0.5;
-    expect(await mayUseOpenrouter("t1")).toBe(true);
+    st.tenant.aiCreditUsd = 0.5; // gift or top-up credit buys Haiku only (owner, 2026-12-12)
+    expect(await mayUseOpenrouter("t1")).toBe(false);
   });
 });
 

@@ -3,6 +3,7 @@
 
 import { chooseTier, recordSpend } from "@/lib/ai/meter";
 import { takeDaily } from "@/lib/ai/slots";
+import { subscribedOf } from "@/lib/shop/tenant-plans";
 import { STT_MAX_BYTES, transcribe, type Transcript } from "@/lib/voice/stt";
 
 export const VOICE_MAX_SECONDS = 60;
@@ -18,7 +19,7 @@ export const VOICE_PER_DAY = 40;
  */
 const SPEND_TOKENS_IN = 4_000;
 
-export type VoiceFail = "type" | "size" | "length" | "limit" | "allowance" | "empty" | "failed";
+export type VoiceFail = "type" | "size" | "length" | "limit" | "allowance" | "plan" | "empty" | "failed";
 export type VoiceResult = { ok: true; text: string } | { ok: false; code: VoiceFail };
 
 const OK_TYPE = /^audio\/(webm|mp4|x-m4a|m4a|aac|ogg|mpeg|wav|x-wav)(;|$)/i;
@@ -28,6 +29,8 @@ export interface VoiceDeps {
   take: (scope: string, metric: string, wanted: number, cap: number) => Promise<number>;
   tier: (scope: string) => Promise<string | null>;
   spend: (scope: string) => Promise<unknown>;
+  /** Speech is read by paid engines (OpenRouter, Pawan): only for a workspace on a plan above Free. */
+  subscribed: (scope: string) => Promise<boolean>;
 }
 
 export const realDeps: VoiceDeps = {
@@ -35,6 +38,7 @@ export const realDeps: VoiceDeps = {
   take: takeDaily,
   tier: (scope) => chooseTier({ scope }, "haiku", { essential: true }),
   spend: (scope) => recordSpend({ scope }, "haiku", SPEND_TOKENS_IN, 0),
+  subscribed: subscribedOf,
 };
 
 export async function voiceToText(
@@ -48,6 +52,7 @@ export async function voiceToText(
   if (audio.length === 0) return { ok: false, code: "empty" };
   if (audio.length > STT_MAX_BYTES) return { ok: false, code: "size" };
   if (seconds !== null && seconds > VOICE_MAX_SECONDS + 1) return { ok: false, code: "length" };
+  if (!(await deps.subscribed(who.tenantId).catch(() => false))) return { ok: false, code: "plan" };
   if ((await deps.tier(who.tenantId).catch(() => null)) === null) return { ok: false, code: "allowance" };
   // Per person per day, for every workspace (VOICE_PER_DAY says why shops keep it): the counter is the workspace's, the metric names the person.
   if ((await deps.take(who.tenantId, `voice_in_day_${who.userId}`, 1, VOICE_PER_DAY).catch(() => 0)) < 1) return { ok: false, code: "limit" };

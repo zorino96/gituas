@@ -9,9 +9,7 @@
 import { AUTO_MODEL, autoEscalationFor, autoModelFor, isAutoModel, type AutoTask } from "@/lib/ai/auto";
 import { pickerEntries, resolveCatalogModel, type Modality, type ModelAccess } from "@/lib/ai/catalog";
 import type { ChatModelsDto } from "@/app/app/assistant/chat-model";
-import { creditOf } from "@/lib/ai/credit";
 import { db } from "@/lib/db";
-import { trialOf } from "@/lib/billing/free-trial";
 import type { StorePlan } from "@/lib/shop/plans";
 import { aiPlanOf, plansOf } from "@/lib/shop/tenant-plans";
 
@@ -37,12 +35,13 @@ export function keptChoice(id: string | null | undefined, access: ModelAccess): 
 
 /**
  * What the workspace may use: its paid AI plan and whether it has credit. A test-code workspace (store plan UNLIMITED) counts as Max with
- * credit; one inside its Free trial may use the cheapest FREE-tier models only. Never throws (a failure reads as nothing).
+ * credit. Free (also with gift credit or inside its trial) gets no catalog model: Haiku only (owner, 2026-12-12). Never throws (a failure reads as nothing).
  */
 export async function modelAccessOf(tenantId: string, customerText = false): Promise<ModelAccess> {
-  const [plan, credit, plans, trial] = await Promise.all([aiPlanOf(tenantId), creditOf(tenantId), plansOf(tenantId).catch((): StorePlan[] => []), trialOf(tenantId)]);
+  const [plan, plans] = await Promise.all([aiPlanOf(tenantId), plansOf(tenantId).catch((): StorePlan[] => [])]);
   if (plans.includes("UNLIMITED")) return { plan: "MAX", hasCredit: true, customerText };
-  return { plan, hasCredit: credit > 0, trial: trial.kind === "active", customerText };
+  // hasCredit opens the FREE-tier catalog models: here it means "on any plan above Free", so a shop plan opens them too.
+  return { plan, hasCredit: !!plan || plans.some((p) => p !== "FREE"), customerText };
 }
 
 /**
