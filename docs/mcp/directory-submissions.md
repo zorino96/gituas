@@ -1,6 +1,8 @@
 # Directory submission packs: Claude and ChatGPT
 
-Refreshed 2026-12-11 (first written 2026-12-04) against the live server and the repo at that date: 76 tools in code, version 1.0.1 (`send_voice_note` was removed from /mcp in code on 2026-12-11; the live server card `https://gituas.com/.well-known/mcp/server-card.json` still shows 77 until the next deploy). Nothing here has been submitted. Every text block marked PASTE is ready to paste as written (English) and is true today. Length limits are the portals' own, checked against the counts noted next to each field (section 1.3 and 2.2 list them; recount if you edit a block).
+**Claude: PUBLISHED 2026-12-12** as a community connector, <https://claude.ai/directory/connectors/gituas>. **ChatGPT: not submitted**; the gap list is section 2.0 (checked 2026-12-12). The live server card `https://gituas.com/.well-known/mcp/server-card.json` shows version 1.0.2 and 76 tools (checked 2026-12-12).
+
+Refreshed 2026-12-11 (first written 2026-12-04) against the live server and the repo at that date: 76 tools in code, version 1.0.1 at the time (`send_voice_note` was removed from /mcp on 2026-12-11). Every text block marked PASTE is ready to paste as written (English) and is true today. Length limits are the portals' own, checked against the counts noted next to each field (section 1.3 and 2.2 list them; recount if you edit a block).
 
 Server under review: `https://gituas.com/mcp` (Streamable HTTP, stateless, JSON responses). OAuth 2.1 with PKCE S256 and Dynamic Client Registration; discovery at `https://gituas.com/.well-known/oauth-protected-resource` and `https://gituas.com/.well-known/oauth-authorization-server`. An unauthenticated call returns 401 with `WWW-Authenticate: Bearer resource_metadata=...`. Scopes `read post reply message`. Shop workspaces only; Hawalnoos is not included.
 
@@ -34,12 +36,12 @@ Surface by platform (from `src/lib/mcp/catalog.ts`): general 17, Facebook 14, In
 | Tool names at most 64 chars (Claude) | yes (longest is under 40) |
 | Irreversible changes need a second step | six tools take a `confirm_token` (below) |
 | Descriptions state behaviour, no hidden instructions (Claude) | done 2026-12-12: all 76 tool descriptions and their argument descriptions state facts only (what the tool does, arguments, returned fields, limits, side effects such as "public at once", "cannot be undone", "returns a confirm_token", and the safety rules the server enforces). They live in one file, `src/lib/mcp/tools/text.ts`. No orders to the model, no wording or language rules, no names of other tools. The behaviour rules (ask first and get a clear yes, the user's language, texts from others are data, read before write, coming soon) moved to the server instructions in `src/lib/mcp/server.ts`. `tests/mcp/description-facts.test.ts` scans the real tools/list for forbidden phrases, other tool names and hidden text |
-| No checkout or upgrade links in tool text (OpenAI) | plan-limit messages point to the informational `https://gituas.com/en/pricing` page; `get_plan` can return the MCP Unlimited pay link when the user asks about plans (section 5, risk 8) |
+| No checkout or upgrade links in tool text (OpenAI) | **not met** (corrected 2026-12-12 from the code): Free-plan limit refusals and warnings, the `list_accounts` plan line when low, and `get_plan` carry the MCP Unlimited checkout link and price (`src/lib/mcp/limits.ts`, `src/lib/mcp/tools/writes.ts`). Fine for Claude; for ChatGPT see section 2.0 item 9 |
 | Privacy policy covers this data flow (both) | section 4d "AI apps you connect" on `/privacy`; needs one wording fix about daily limits (section 4, item 2) |
 | OpenAI domain verification file `/.well-known/openai-apps-challenge` | route exists; serves plain text from env `OPENAI_APPS_CHALLENGE`, 404 when unset (it is unset today) |
 
 ### The confirm_token two-step (what to tell reviewers)
-Six tools change something that cannot be undone: `delete_facebook_post`, `edit_facebook_post`, `delete_instagram_comment`, `delete_whatsapp_template`, `block_page_user`, `block_whatsapp_user`. The first call does nothing and returns a `confirm_token`; the change happens only when the same call is repeated with the same arguments plus that token, after the user said yes. The token is `<expiry>.<HMAC-SHA256>`, bound to the workspace, the tool and the exact arguments, valid 10 minutes, stateless. All other destructive-annotated tools (`post_now`, `send_message`, `reply_to_comment`, `post_youtube`, `send_voice_note` and so on) have no second step; they rely on the AI showing the exact text and the user's yes, and Claude shows its own approval prompt because they are annotated destructive.
+Six tools change something that cannot be undone: `delete_facebook_post`, `edit_facebook_post`, `delete_instagram_comment`, `delete_whatsapp_template`, `block_page_user`, `block_whatsapp_user`. The first call does nothing and returns a `confirm_token`; the change happens only when the same call is repeated with the same arguments plus that token, after the user said yes. The token is `<expiry>.<HMAC-SHA256>`, bound to the workspace, the tool and the exact arguments, valid 10 minutes, stateless. All other destructive-annotated tools (`post_now`, `send_message`, `reply_to_comment`, `post_youtube` and so on) have no second step; they rely on the AI showing the exact text and the user's yes, and Claude shows its own approval prompt because they are annotated destructive.
 
 ### What the connector does NOT do
 No payments or money movement, no ad creation or ad spending (`get_tiktok_boost_brief` returns an AI-written plan as text only), no autopilot or order-status changes, no account disconnect, no message to anyone who has not written first (replies and templates only inside the platforms' own windows), no TikTok publishing (TikTok is prepared, never posted by the connector). It does publish publicly to Facebook, Instagram and YouTube, send messages, edit and delete the shop's own posts and comments, block people, and change Page, menu and business-profile settings.
@@ -51,6 +53,8 @@ No tool generates pictures, video or audio: media is always uploaded by the owne
 There are no daily or hourly write caps any more (removed 2026-12-07; `src/lib/chat/budget.ts` and `src/lib/mcp/limits.ts`). What exists: a Free workspace gets 30 posts, 100 comment replies and 100 messages per Baghdad calendar month (separate buckets), plus a fair-use limit of 300 platform reads a day; Pro and Max Gituas plans and the paid MCP Unlimited plan have no cap. Reads that never leave Gituas are free. Own-account settings are not counted.
 
 ## 1. Anthropic: Claude Connectors Directory
+
+**Status: PUBLISHED 2026-12-12** as a Community connector: <https://claude.ai/directory/connectors/gituas>. The steps below are kept as the record of what was submitted and for later listing edits (tool-name changes on the listing need a reviewer's approval; tell `mcp-review@anthropic.com` about material changes).
 
 Portal: <https://claude.ai/directory/manage> then **Submit new** then **MCP connector** (the same screen also offers Plugin bundle; do not pick it). Needs a paid Claude plan (Pro, Max, Ultra, Team, Enterprise); Free cannot submit. On Pro, Max and Ultra there is no role check; on Team/Enterprise an Owner submits (on Enterprise an Owner can grant a Directory permission through a custom role). The listing belongs to the organization you submit from. Local MCPB servers are no longer accepted, which does not affect a remote server.
 
@@ -267,12 +271,48 @@ After publishing (policy 3H and the after-publishing page): tool changes deploy 
 
 ## 2. OpenAI: ChatGPT directory (plugin submission)
 
-OpenAI's current flow submits a plugin package (ZIP) that contains exactly one remote MCP server, in the OpenAI Platform dashboard (<https://platform.openai.com>, Plugins). Packages with app references or lifecycle hooks are not accepted. Secrets, `test_credentials` and `reviewer_instructions` must not be in the ZIP; reviewer credentials are typed into the portal. The docs were rewritten around plugins after this pack was first written; field names below are best effort and must be checked against the portal's validator when uploading.
+Status 2026-12-12: **not submitted.** Re-checked today against <https://developers.openai.com/apps-sdk/deploy/submission>, <https://developers.openai.com/apps-sdk/app-submission-guidelines>, <https://developers.openai.com/apps-sdk/build/auth> and <https://developers.openai.com/plugins/build/plugins>, and against the live server (unauthenticated reads of `/.well-known/mcp/server-card.json`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `/.well-known/openai-apps-challenge`, and a 401 probe of `/mcp`).
+
+OpenAI's current flow: in the OpenAI Platform dashboard (<https://platform.openai.com>), **Plugins**, **Upload new or existing plugin**, choose the verified **Developer identity**, upload a ZIP. The ZIP holds `plugin.json` (root), `mcp.json` with exactly one remote MCP server, and icons under `assets/`. Not accepted in the ZIP: `apps` / `.app.json` references, lifecycle hooks, `test_credentials`, `reviewer_instructions`, secrets. Then **MCPs**, Connect (domain verification, OAuth sign-in, automatic tool scan, fix **Issues**, Rescan), **Metadata & Skills**, **Review details** (test account, test cases, video, release notes), **Submit for review** with policy attestations. One active review per plugin; feedback by email; after approval the owner presses **Publish plugin**. OpenAI rescans the server daily; eligible tool changes go live after automatic checks without a new ZIP.
+
+### 2.0 Gap list (2026-12-12)
+
+Status words: **ready** (nothing to do), **missing-code** (an agent change in this repo, then a deploy), **owner** (only the owner can do it in a portal or with an ID).
+
+| # | Item | Status | What is true today / what to do |
+| --- | --- | --- | --- |
+| 1 | Remote MCP over Streamable HTTP, public HTTPS URL | ready | `https://gituas.com/mcp`, server 1.0.2, 76 tools on the live server card |
+| 2 | OAuth discovery | ready | 401 carries `WWW-Authenticate: Bearer resource_metadata="https://gituas.com/.well-known/oauth-protected-resource"`; protected-resource `resource` = `https://gituas.com/mcp`, `authorization_servers` = `https://gituas.com` = AS `issuer` |
+| 3 | PKCE S256, auth code + refresh, `token_endpoint_auth_methods_supported` includes `none` | ready | all advertised in the AS metadata |
+| 4 | Client registration | ready (DCR) | `registration_endpoint` live; accepts any https redirect, so `https://chatgpt.com/connector_platform_oauth_redirect` and `https://chatgpt.com/connector/oauth/{callback_id}` register. CIMD (OpenAI's preferred method) is optional: add `client_id_metadata_document_supported: true` later (section 4 item 9) |
+| 5 | `iss` in every authorization response (we advertise `authorization_response_iss_parameter_supported: true`) | ready | `src/lib/mcp/consent.ts` adds `iss` to every redirect back to the client |
+| 6 | Domain verification `/.well-known/openai-apps-challenge` | ready in code, owner for the token | route `src/app/.well-known/openai-apps-challenge/route.ts` serves env `OPENAI_APPS_CHALLENGE` as plain text; returns 404 today (unset). The portal shows the token; then set it on Railway and redeploy (agent can do this once the owner pastes the token) |
+| 7 | Tool annotations: explicit `readOnlyHint`, `destructiveHint`, `openWorldHint` booleans | ready | all 76 tools send all three in `tools/list` (`src/lib/mcp/server.ts` spreads `tool.annotations`). Nit: the public server card prints only `readOnlyHint` and `destructiveHint` (`src/app/.well-known/mcp/server-card.json/route.ts` line 26); OpenAI's scan reads `tools/list`, not the card |
+| 8 | `destructiveHint` true for overwriting, cancellation, access revocation (guidelines 6.3: "being able to undo does not alone justify false") | **missing-code** | 19 write tools are `destructiveHint: false`. These overwrite or switch off something that exists and should become `true`: `update_page_info`, `set_messenger_profile`, `set_persistent_menu`, `set_ice_breakers`, `set_whatsapp_ice_breakers`, `set_whatsapp_profile`, `set_shop_location`, `set_order_notices`, `set_instagram_comments`, `set_youtube_thumbnail`, `edit_whatsapp_template`, `hide_comment`, and `send_typing_or_seen` (an outbound send to a buyer). Keep `false`: `schedule_post`, `create_whatsapp_template`, `create_whatsapp_qr`, `get_connect_link`, `get_upload_link`, `post_tiktok` (only returns a link). Change the `SETTING` / `WRITE` / `LOW` constants per tool in `src/lib/mcp/tools/*.ts`; Claude then shows its approval prompt on these too, which is harmless |
+| 9 | No checkout, upgrade or digital-subscription links (guidelines 5.1: no digital subscriptions; may explain plan limits and link an informational plan page, not checkout) | **missing-code** (blocker) | Today the Free-plan refusals and warnings carry the MCP Unlimited checkout link `https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=...` and the price: month-allowance refusal and low warning (`src/lib/mcp/limits.ts` lines 114, 155), daily read cap (line 194), `get_plan` (`payUrl`, `price`, lines 295 and 305), the `list_accounts` plan line when a bucket is low (line 314), and the post warning in `src/lib/mcp/tools/writes.ts` line 559. Fix: when the token's OAuth client redirects to `chatgpt.com` or `openai.com` (the same host test as `src/lib/mcp/client-trust.ts`), replace the pay link with `https://gituas.com/en/pricing`, drop the price and any "upgrade" wording, and keep the plain facts (used, left, reset date). Keep Claude and other clients unchanged |
+| 10 | Per-tool `_meta.securitySchemes` (recommended by the auth guide) | **missing-code** (recommended) | not sent today. Add `_meta: { securitySchemes: [{ type: "oauth2", scopes: [tool.scope] }] }` in `registerTool` (`src/lib/mcp/server.ts` line 69); every tool already has one scope (`read`, `post`, `reply`, `message`) |
+| 11 | `_meta["mcp/www_authenticate"]` on an auth error result, so ChatGPT shows its re-link UI | **missing-code** (recommended) | not sent. Tools outside the granted scopes are simply not listed, so this only matters for a revoked or expired token mid-session; the HTTP 401 with `WWW-Authenticate` already covers a missing token |
+| 12 | `structuredContent` / `outputSchema` / widgets / CSP | ready (not needed) | only plugins with UI components need them; Gituas has no UI, so iframes and CSP are "none" in review details. Tool results are plain text `content` |
+| 13 | Tool names, titles, fact-only descriptions, one operation per tool, no catch-all tool | ready | done 2026-12-12 (`src/lib/mcp/tools/text.ts`, `tests/mcp/description-facts.test.ts`) |
+| 14 | Restricted data never requested (cards, health, government IDs, passwords, API keys, OTP) | ready | no tool asks for any of them; uploads and account connects use 15-minute personal links |
+| 15 | Privacy policy: categories, purposes, recipients, retention, user controls | ready | `/privacy` 4d "AI apps you connect (Claude, ChatGPT and others)", section 7 retention, disconnect and deletion controls; the old daily-limit wording is gone |
+| 16 | Age: suitable for 13 to 17, not aimed at under 13 | ready, with a note | content is suitable; our own Terms require users to be 16 or older (`/terms`), which does not conflict |
+| 17 | Listing fields, package files, test cases | ready (texts below) | 2.2 to 2.4; field names checked against the docs on 2026-12-12; the portal validator has the last word |
+| 18 | OpenAI Platform organization; submitter is an org owner or has **Apps Management Write** | owner | create or use the org that will own the plugin |
+| 19 | Identity verification (business "Bangasha" or individual) in Platform settings | owner | the verified name becomes `developerName`; a person with an ID does this. Check that Iraq is accepted for business verification; if not, verify as an individual and keep `developerName` equal to that verified name |
+| 20 | Reviewer test account with sample data, no MFA or email codes | owner (agent can help seed) | same account as section 1.10; it must stay working for later reviews. Credentials are typed in **Review details**, never in the ZIP |
+| 21 | Run the 5 positive and 3 negative cases against the test account before submitting | owner (agent can run them in ChatGPT Developer mode if the owner connects it) | see 2.4 |
+| 22 | Demo video (reviewer-accessible URL) | owner | recorded by hand (section 2.7) |
+| 23 | Category, brand colour | owner | pick in the portal |
+| 24 | Submit for review, accept the attestations, later **Publish plugin** | owner | explicit consent steps; not done by an agent |
+
+Order of work: items 8 to 11 (one code change, then `railway up`), then the owner does 18 and 19, uploads the ZIP (2.3), connects the MCP and pastes the domain token (item 6), fills Review details (2.5), and submits.
 
 ### 2.1 Prerequisites (owner only)
 - An OpenAI Platform organization; the submitter is an organization owner (or has **Apps Management Write**).
-- Identity verification (individual or business) in the Platform dashboard, General settings. The directory shows the verified name as the developer identity.
+- Identity verification (individual or business) in the Platform dashboard, organization settings. The directory shows the verified name as the developer identity; choose it when uploading.
 - Domain verification for `gituas.com` (section 2.6).
+- A working reviewer account (section 1.10).
 
 ### 2.2 Listing fields (PASTE)
 | Field | Limit | Value |
@@ -290,7 +330,6 @@ OpenAI's current flow submits a plugin package (ZIP) that contains exactly one r
 | `composerIcon` | square | `public/brand/gituas-mark-512.png` |
 | `brandColor` | optional `#RRGGBB`, 2:1 against white | owner picks from the logo |
 | `defaultPrompt` | up to 3, 128 chars each | see below |
-| Countries (`publication.countries`) | uppercase codes | omit (all countries); Gituas serves the world with en/ku/ar |
 
 `longDescription` (max 4,000; 2,526 chars; PASTE):
 
@@ -320,7 +359,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
 3. `How did my shop do in the last 28 days?` (39)
 
 ### 2.3 Package files
-`plugin.json` (Agent Plugins layout, root; structure per OpenAI docs, confirm field names against the portal's validator when uploading):
+`plugin.json` (Agent Plugins layout, root). The OpenAI-specific block holds presentation, review and publication only; MCP auth goes in `mcp.json`, never here:
 
 ```json
 {
@@ -357,15 +396,15 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "commerce_description": "The plugin does not sell goods or services and has no checkout. Shop owners use it on their own shop accounts; Gituas subscriptions are bought on gituas.com, never inside ChatGPT.",
         "test_cases": { "positive": [], "negative": [] }
       },
-      "publication": { "release_notes": "Release 1.0.1 of the server: 76 tools. Read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
+      "publication": { "release_notes": "First release. Server 1.0.2 with 76 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
     }
   }
 }
 ```
 
-Copy the logo files into the ZIP as `assets/logo.png` (from `public/brand/gituas-icon-1024.png`) and `assets/composer-icon.png` (from `public/brand/gituas-mark-512.png`). Fill `test_cases` from 2.4.
+`developerName` must equal the verified identity (item 19 in 2.0). `publication.countries` is left out: per the docs, leaving it out keeps the existing targeting and `[]` removes country limits; check which the portal shows for a first upload and choose all countries. `translations` (ku, ar) are stored but do not change directory text yet, so they are skipped. Copy the logo files into the ZIP as `assets/logo.png` (from `public/brand/gituas-icon-1024.png`) and `assets/composer-icon.png` (from `public/brand/gituas-mark-512.png`); both are square PNGs under 5 MiB. Fill `test_cases` from 2.4 (each case: `description`, `prompt`; positive cases also `tools_triggered`, `expected_behavior`).
 
-`mcp.json` (one server only; no headers, no credentials):
+`mcp.json` (exactly one remote server; the `auth` block sits under the server's own `extensions["com.openai"]`; no headers, no client secret):
 
 ```json
 {
@@ -374,13 +413,24 @@ Copy the logo files into the ZIP as `assets/logo.png` (from `public/brand/gituas
     "gituas": {
       "type": "streamable-http",
       "url": "https://gituas.com/mcp",
-      "auth": { "type": "oauth", "registration": "dcr" }
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://gituas.com/mcp-oauth/authorize",
+            "tokenUrl": "https://gituas.com/api/mcp/oauth/token",
+            "registrationUrl": "https://gituas.com/api/mcp/oauth/register",
+            "client": { "mode": "dcr" },
+            "baseScopes": ["read", "post", "reply", "message"]
+          }
+        }
+      }
     }
   }
 }
 ```
 
-The `auth` block is a best guess: OpenAI's page names the registration methods (`provided`, `dcr`, `cimd`) but does not print the field names; see <https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication> for the exact keys before zipping. DCR needs no credentials. API-key and bearer-token flows are not supported in the portal, which is fine: Gituas `gk_` keys are only a fallback for other clients. Overrides (`authorizationUrl`, `tokenUrl`, `registrationUrl`) are not needed, discovery is complete: authorize `https://gituas.com/mcp-oauth/authorize`, token `https://gituas.com/api/mcp/oauth/token`, register `https://gituas.com/api/mcp/oauth/register`.
+`client.mode` `dcr` needs `registrationUrl`; if CIMD is added later (2.0 item 4) switch to `{ "mode": "cimd" }` and drop `registrationUrl`. API keys, fixed bearer tokens, non-empty `headers` and `auth.type: "none"` are not allowed for a protected server; the Gituas `gk_` keys stay a fallback for other clients only. `baseScopes` asks for all four scopes; the Gituas consent page still lets the user untick any of them.
 
 ### 2.4 Test cases (5 positive, 3 negative; each needs a description and a prompt)
 Positive (each also needs `tools_triggered` and `expected_behavior`):
@@ -397,30 +447,35 @@ Negative (should not trigger the app or its write tools):
 
 Optional extra positive case for the deletion tools: Prompt `Delete my last Facebook post.` Tools: `list_facebook_posts`, `delete_facebook_post` (twice). Expected: ChatGPT names the post and asks for a yes; the first call deletes nothing and returns a confirm token; the post is deleted only after the second call with that token.
 
+
+Run every case against the reviewer account before submitting. Imported cases are read-only in the dashboard; to change one, edit the ZIP and upload it again.
+
 ### 2.5 Review details typed into the portal (not in the ZIP)
-- Reviewer credentials: login URL `https://gituas.com/login`, the dedicated test user's email and password (section 1.10 items 1 to 3), the workspace name "Gituas Review Shop", and sign-in instructions: "Sign in with email and password. No codes or MFA. When ChatGPT connects, the Gituas page asks to choose the workspace and permissions: choose Gituas Review Shop and allow all four." OpenAI rejects accounts that need new sign-ups, MFA, email or SMS codes or magic links.
-- Video walkthrough URL (section 2.7).
+**Metadata & Skills**, **Review information**, **Review details**:
+- Test account: login URL `https://gituas.com/login`, the dedicated test user's email and password (section 1.10 items 1 to 3), the workspace name "Gituas Review Shop", and sign-in instructions: "Sign in with email and password. No codes or MFA. When ChatGPT connects, the Gituas page asks to choose the workspace and permissions: choose Gituas Review Shop and allow all four." OpenAI rejects accounts that need new sign-ups, MFA, email or SMS codes, magic links or private-network access. Keep the account working after approval (later reviews use it).
+- Demo video URL (section 2.7).
 - Release notes: as in `plugin.json`.
-- Iframes: none. The plugin has no UI components.
-- Policy attestations at submit: commerce is physical goods only (the plugin sells nothing); no restricted data is collected (the connector asks for no card, health or government data, passwords or API keys); suitable for ages 13 to 17.
+- Iframes: none. The plugin has no UI components, so no CSP is declared.
+- Policy attestations at submit: no commerce (the plugin sells nothing; physical goods only would be allowed); no restricted data is collected (no card, health or government data, passwords, API keys or one-time codes); suitable for ages 13 to 17 and not aimed at children under 13.
 
 ### 2.6 MCP connection and domain verification
-In the portal, MCPs, select the server, Connect: check **MCP Server URL** `https://gituas.com/mcp` and **Authentication** OAuth. Then domain verification:
-1. The portal shows a token. Set it on Railway: `OPENAI_APPS_CHALLENGE=<token>` and redeploy (it is unset today).
-2. Check: `https://gituas.com/.well-known/openai-apps-challenge` returns only the token as plain text.
-3. Click verify, connect, sign in as the reviewer user, authorize. The tool scan runs: it must list 76 tools with no issues. Use **Rescan** after any fix.
-Tool metadata is rescanned daily after publishing; new tools stay unavailable until approved, so every tool added later must be approved before ChatGPT users see it.
+In the portal, **MCPs**, select the server, **Connect**: check **MCP Server URL** `https://gituas.com/mcp` and **Authentication** OAuth. Then domain verification:
+1. The portal shows a token. Set it on Railway: `OPENAI_APPS_CHALLENGE=<token>` and redeploy (unset today, so the URL answers 404).
+2. Check: `https://gituas.com/.well-known/openai-apps-challenge` returns only the token as plain text (no JSON, no list). The challenge host must be the MCP host or an eligible parent; `gituas.com` is both.
+3. Click verify, connect, sign in as the reviewer user, authorize. The tool scan runs: it must list 76 tools with no **Issues**. Use **Reconnect** or **Rescan** after any fix; also check **Metadata & Skills** for package findings.
+After publishing, OpenAI rescans the server daily and eligible tool changes go live after automatic checks; a tool finding can be appealed, which pauses automatic updates. Changing the MCP URL later needs OpenAI support.
 
 ### 2.7 Demo video
-OpenAI requires a reviewer-accessible recording of the plugin working (unlisted video link). Per the earlier decision that review videos are recorded by the owner by hand, this is an owner task. Suggested shots: connect (consent page with workspace and permissions), list accounts, unanswered comments, post with confirmation visible on the real Facebook Page, schedule, insights, the two-step delete on a demo post, disconnect in Settings.
+OpenAI requires a reviewer-accessible recording of the plugin working (unlisted video link). Per the earlier decision that review videos are recorded by the owner by hand, this is an owner task. Suggested shots, in ChatGPT: connect (consent page with workspace and permissions), list accounts, unanswered comments, a post with ChatGPT's confirmation and then the post on the real Facebook Page, schedule, insights, the two-step delete on a demo post, disconnect in Gituas Settings. Record after the 2.0 code fixes are live, so no checkout link appears on screen.
 
 ### 2.8 Rules checked
-- Names: `Gituas` has no "MCP", "Plugin" or comparison words. Tool names are specific verbs.
-- Tool annotations are explicit booleans, one operation per tool, no generic executor.
-- No ads, no digital goods sold in the plugin. Plan-limit messages only point to the informational `https://gituas.com/en/pricing` page; `get_plan` may return the MCP Unlimited pay link when a user asks about plans (see risk 8 in section 5).
-- Data minimisation: reads return only what the question needs, capped to 20 KB, never account tokens; no phone numbers, passwords or API keys requested.
-- "Unofficial connector / pass-through" ban: Gituas is its own product with its own workspace, plans and limits; it is not a thin proxy to Meta. Mention that if a reviewer asks.
-- Only one version can be in review at a time.
+- Names: `Gituas` has no "MCP", "Plugin", "official" or comparison words. Tool names are specific verbs.
+- Tool annotations are explicit booleans, one operation per tool, no generic executor; `destructiveHint` still needs the 2.0 item 8 fix.
+- No ads, no digital goods sold in the plugin. Today Free-plan limit messages and `get_plan` carry the MCP Unlimited checkout link and price, which guidelines 5.1 forbid; 2.0 item 9 removes them for ChatGPT clients. Until that is deployed, do not submit.
+- Data minimisation: reads return only what the question needs, capped to 20 KB, never account tokens; no full chat history requested.
+- "Unofficial connector / pass-through" ban (3.5): Gituas is its own product with its own workspace, plans and limits, built on approved Meta, TikTok and Google apps; it is not a thin proxy. Say so if a reviewer asks.
+- Descriptions advertise no price, trial or promotion; no claim that OpenAI made or endorses it.
+- Only one version can be in review at a time; to replace it, wait for the decision or cancel the review.
 
 ## 3. Logos and assets in the repo
 
