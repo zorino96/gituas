@@ -15,6 +15,7 @@ import { DOC_LANG, HREFLANG, OG_LOCALE, SITE_LANGS, SITE_ORIGIN, siteUrl, type S
 import { SITE_PAGES } from "./pages";
 import type { PricingFacts } from "./pricing";
 import { SOCIAL_PROFILES } from "./profiles";
+import { CLAUDE_DIRECTORY_URL } from "@/lib/mcp/public-info";
 import type { Guide, Landing, Qa } from "./types";
 
 export const SITE_NAME = "Gituas";
@@ -170,6 +171,8 @@ export function softwareApplication(lang: SiteLang, landing: Landing, facts: Pri
     isAccessibleForFree: true,
     inLanguage: SITE_LANGS.map((l) => DOC_LANG[l]),
     featureList: landing.features.map((f) => f.title),
+    // The product's own listing in the Claude connector directory (the Gituas MCP server).
+    sameAs: [CLAUDE_DIRECTORY_URL],
     publisher: { "@id": ORG_ID },
     // US dollars; a paid plan lasts 30 days, the Free plan has no time limit. MCP Unlimited is an add-on to the plans.
     offers: {

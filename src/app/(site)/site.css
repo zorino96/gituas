@@ -105,6 +105,14 @@
 .site-more a:hover, .site-link:hover { text-decoration: underline; }
 .site-note { color: var(--faint); font-size: 0.92rem; margin-top: 14px; }
 
+/* "Available in the Claude Directory": a panel with the Add to Claude button, and a small chip on the home page */
+.site-directory { background: var(--panel); border: 1px solid rgba(227, 178, 60, 0.4); border-radius: var(--radius); padding: 20px 22px; margin: 22px 0; }
+.site-directory .site-directory-label { margin: 0 0 4px; color: var(--gold); font-weight: 700; font-size: 0.95rem; }
+.site-directory .site-directory-note { margin: 0 0 16px; color: var(--muted); font-size: 0.98rem; }
+.site-more a.site-directory-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid rgba(227, 178, 60, 0.4);
+  border-radius: 999px; background: var(--panel); font-size: 0.92rem; }
+.site-more a.site-directory-chip:hover { text-decoration: none; background: rgba(227, 178, 60, 0.1); }
+
 /* plans */
 .site-plans { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 22px 0 8px; }
 .site-plan { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }

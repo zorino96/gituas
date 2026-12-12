@@ -6,6 +6,10 @@ You need a Gituas account whose role may configure the workspace (owner or admin
 
 ## Claude (claude.ai and the desktop app)
 
+Easiest: open the Gituas page in the Claude Directory, https://claude.ai/directory/connectors/gituas , and press Connect. Sign in to Gituas, choose the workspace and permissions, and allow.
+
+Or add it by hand:
+
 1. Open Settings, then Connectors, then Add custom connector.
 2. Name: Gituas. URL: `https://gituas.com/mcp`.
 3. Connect, sign in to Gituas if asked, choose the workspace and permissions, and allow.

@@ -9,6 +9,7 @@ import { MCP_PLATFORMS, SITE_LANG_NAMES, SITE_ORIGIN, siteUrl, type McpPlatform,
 import { SITE_PAGES } from "./pages";
 import { mcpRows, numberIn, planRows, pricingFacts } from "./pricing";
 import { publicTools, type PublicTool } from "@/lib/mcp/catalog";
+import { CLAUDE_DIRECTORY_URL } from "@/lib/mcp/public-info";
 import { MCP_SCOPES } from "@/lib/mcp/tokens";
 
 const usd = (n: number) => `${n} US dollars`;
@@ -93,6 +94,7 @@ function mcpSection(full: boolean): string[] {
     ``,
     `Gituas has an MCP server, so an AI app such as Claude or ChatGPT can work with the accounts a person has connected to Gituas.`,
     `- Address: ${SITE_ORIGIN}/mcp (streamable HTTP, sign in with OAuth 2.1)`,
+    `- Claude Directory: ${CLAUDE_DIRECTORY_URL} (Gituas is listed in the Claude connector directory: open the page, press Connect and sign in to Gituas)`,
     `- Permissions (scopes) a person can grant: ${MCP_SCOPES.join(", ")}`,
     `- MCP Free: ${free.writesPerMonth} posts, ${free.repliesPerMonth} comment replies and ${free.messagesPerMonth} messages a month, with reading free up to a fair-use limit. MCP Unlimited: ${usd(unl.price)} per month with no monthly cap${included.length ? `, included in ${included.join(" and ")}` : ""}.`,
     `- Set-up guide: ${siteUrl("en", "/connect-ai")}${hasMcpPage ? `\n- MCP overview: ${siteUrl("en", "/mcp")}` : ""}`,

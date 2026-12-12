@@ -9,10 +9,25 @@ import { CHROME } from "@/lib/site/chrome";
 import { compareFor, compareSlugs, FACTS_UPDATED, factsFor, featureFor, featureSlugs, guidesFor, mcpHubFor, mcpPlatformFor, mcpUiFor, MCP_UPDATED } from "@/lib/site/content";
 import { MCP_PLATFORMS, sitePath, type McpPlatform, type SiteLang } from "@/lib/site/langs";
 import type { PublicTool } from "@/lib/mcp/catalog";
+import { CLAUDE_DIRECTORY_URL } from "@/lib/mcp/public-info";
 import { AeoSection, RelatedAnswers } from "./aeo-views";
 import { dateLabel, Faq } from "./views";
 
 export const MCP_URL = "https://gituas.com/mcp";
+
+/** "Available in the Claude Directory": the one-click way to add Gituas to Claude. Opens the listing in a new tab. */
+export function ClaudeDirectoryBadge({ lang }: { lang: SiteLang }) {
+  const d = CHROME[lang].connectAi.directory;
+  return (
+    <aside className="site-directory" aria-label={d.label}>
+      <p className="site-directory-label">{d.label}</p>
+      <p className="site-directory-note">{d.note}</p>
+      <a className="site-btn big" href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener" data-claude-directory="">
+        {d.cta} <span aria-hidden="true">↗</span>
+      </a>
+    </aside>
+  );
+}
 
 /** Guides that lead on from each platform's page (slugs are checked by tests/site/pages.test.ts). */
 export const PLATFORM_GUIDES: Record<McpPlatform | "hub", string[]> = {
@@ -99,6 +114,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
       <p dir="ltr" style={{ textAlign: "start", overflowWrap: "anywhere" }}>
         <code>{MCP_URL}</code>
       </p>
+      <ClaudeDirectoryBadge lang={lang} />
       <AeoSection lang={lang} aeo={aeoFor(lang, "mcp")} howTo={false} />
 
       {hub.sections.map((s) => (

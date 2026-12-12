@@ -4,6 +4,7 @@
 import Link from "next/link";
 
 import { aeoFor, aeoUpdated, guideAllowsAeoHowTo, latestDate } from "@/lib/site/aeo";
+import { CLAUDE_DIRECTORY_URL } from "@/lib/mcp/public-info";
 import { CHROME } from "@/lib/site/chrome";
 import { CONTENT_UPDATED, featureFor, guidesFor, mcpHubFor, mcpUiFor } from "@/lib/site/content";
 import { FEATURE_GUIDE, FEATURE_PAGE, GUIDE_FEATURES } from "@/lib/site/feature-guides";
@@ -144,6 +145,11 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
         <p className="site-prose-lead">{mcpHubFor(lang).answer}</p>
         <p className="site-more">
           <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp} →</Link> <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi} →</Link> <Link href={sitePath(lang, "/facts")}>{c.nav.facts} →</Link>
+        </p>
+        <p className="site-more">
+          <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener" className="site-directory-chip" data-claude-directory="">
+            {c.connectAi.directory.label} <span aria-hidden="true">↗</span>
+          </a>
         </p>
       </section>
 
