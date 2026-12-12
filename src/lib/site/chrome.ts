@@ -47,7 +47,7 @@ export interface Chrome {
     usd: (n: number) => string;
     /** A price, in US dollars only. */
     money: (f: PricingFacts, usd: number) => string;
-    /** What a monthly AI credit buys, e.g. "about 1,666 AI replies or about 32 AI videos" (alternatives, rounded down). */
+    /** What a monthly AI credit buys, e.g. "about 16,666 AI replies or about 36 AI videos" (alternatives, rounded down). */
     credit: (u: Units) => string;
     compare: string;
     checked: (date: string) => string;

@@ -7,9 +7,9 @@ export const TRIAL = {
   /** AI replies written (comments and chats) before the trial is over. */
   replies: 300,
   /**
-   * A fence on what the trial's AI may cost, in USD at the ASSUMED list prices (src/lib/ai/models.ts). 300 replies at
-   * about $0.0024 are $0.72; the real Haiku 5.5 price is about a tenth of that. It is kept apart from the monthly allowance,
-   * so the Free plan's $0.08 does not stop the trial after 33 replies.
+   * A fence on what the trial's AI may cost, in USD at the list prices (src/lib/ai/models.ts). 300 replies at about $0.00024
+   * (Haiku 5.5) are $0.07, so the fence is ten times that: only a runaway reaches it; the 300 replies end the trial first. It is
+   * kept apart from the monthly allowance, so the Free plan's $0.08 is not spent by the trial.
    */
   aiCeilingUsd: 0.8,
 } as const;

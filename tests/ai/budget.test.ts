@@ -38,7 +38,7 @@ beforeEach(() => {
 
 describe("what a call costs", () => {
   it("counts tokens at the assumed list prices, in micro-dollars", () => {
-    expect(microUsd("haiku", 1000, 100)).toBe(1000 * 1 + 100 * 5);
+    expect(microUsd("haiku", 1000, 100)).toBe(1000 * 0.1 + 100 * 0.5); // Haiku 5.5: $0.10 / $0.50
     expect(microUsd("opus", 1000, 100)).toBe(1000 * 5 + 100 * 25);
   });
 
@@ -49,14 +49,14 @@ describe("what a call costs", () => {
 
   it("scales every price with AI_PRICE_SCALE once the real rate is known", () => {
     vi.stubEnv("AI_PRICE_SCALE", "0.6");
-    expect(microUsd("haiku", 1000, 100)).toBe(900);
+    expect(microUsd("haiku", 10_000, 1000)).toBe(900);
     // Below 0.6 is not believed until the invoices agree with the count: it is floored.
     vi.stubEnv("AI_PRICE_SCALE", "0.1");
-    expect(microUsd("haiku", 1000, 100)).toBe(900);
+    expect(microUsd("haiku", 10_000, 1000)).toBe(900);
     vi.stubEnv("AI_PRICE_SCALE", "2");
-    expect(microUsd("haiku", 1000, 100)).toBe(3000);
+    expect(microUsd("haiku", 10_000, 1000)).toBe(3000);
     vi.stubEnv("AI_PRICE_SCALE", "nonsense");
-    expect(microUsd("haiku", 1000, 100)).toBe(1500);
+    expect(microUsd("haiku", 10_000, 1000)).toBe(1500);
   });
 
   it("estimates tokens high for a script that costs many tokens per letter", () => {
@@ -126,7 +126,7 @@ describe("the monthly allowance of a workspace", () => {
 
   it("adds a call's cost to the total, and to the Opus part only for an Opus call", async () => {
     const m = { scope: "t5" };
-    expect(await recordSpend(m, "haiku", 2000, 200)).toBe(3000);
+    expect(await recordSpend(m, "haiku", 20_000, 2000)).toBe(3000);
     expect(rows.get(key("t5", "ai_micro"))).toBe(3000);
     expect(rows.has(key("t5", "ai_micro_opus"))).toBe(false);
     await recordSpend(m, "opus", 1000, 100);

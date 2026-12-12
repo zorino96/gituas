@@ -125,16 +125,16 @@ describe("the picture makers on offer", () => {
 });
 
 describe("the video writers on offer", () => {
-  it("are DeepSeek V4.1 Flash and the standard chain on a plan without Opus, DeepSeek the cheapest", () => {
+  it("are the standard chain and DeepSeek V4.1 Flash on a plan without Opus, Claude Haiku the cheapest at Haiku 5.5's price", () => {
     const list = videoOptions({ plan: null, hasCredit: true });
-    expect(list.map((o) => o.id)).toEqual([DEEPSEEK, VIDEO_STANDARD]);
+    expect(list.map((o) => o.id)).toEqual([VIDEO_STANDARD, DEEPSEEK]);
     expect(list[0].usd).toBeLessThan(list[1].usd);
   });
 
   it("add Claude Opus 5.5 only where the plan opens it, and it is the dearest", () => {
     expect(videoOptions({ plan: "PRO", hasCredit: false }).map((o) => o.id)).not.toContain(OPUS);
     const max = videoOptions({ plan: "MAX", hasCredit: true });
-    expect(max.map((o) => o.id)).toEqual([DEEPSEEK, VIDEO_STANDARD, OPUS]);
+    expect(max.map((o) => o.id)).toEqual([VIDEO_STANDARD, DEEPSEEK, OPUS]);
   });
 
   it("are only the standard chain for a workspace that may use no catalog model (nothing to choose between)", () => {
@@ -307,11 +307,12 @@ describe("edit_picture", () => {
 });
 
 describe("make_video", () => {
-  it("rule 3: with no model named or chosen the card asks, cheapest first (DeepSeek recommended), with the approximate cost of a video", async () => {
+  it("rule 3: with no model named or chosen the card asks, cheapest first (Claude Haiku recommended), with the approximate cost of a video", async () => {
     const c = await cardOf("make_video", { idea: "a short ad", kind: "ad" });
     expect(c.choice?.kind).toBe("video");
-    expect(c.choice?.options.map((o) => o.id)).toEqual([DEEPSEEK, VIDEO_STANDARD]);
-    expect(c.choice?.options[0]).toMatchObject({ recommended: true, badge: "Recommended", price: "about $0.004 per video (script writing)" });
+    expect(c.choice?.options.map((o) => o.id)).toEqual([VIDEO_STANDARD, DEEPSEEK]);
+    expect(c.choice?.options[0]).toMatchObject({ recommended: true, badge: "Recommended" });
+    expect(c.choice?.options[1]).toMatchObject({ price: "about $0.004 per video (script writing)" });
     expect(c.choice?.options[1].recommended).toBe(false);
     expect(createVideoAction).not.toHaveBeenCalled();
   });
@@ -319,7 +320,7 @@ describe("make_video", () => {
   it("offers Claude Opus 5.5 where the plan allows it, last (the dearest)", async () => {
     shop.access = { plan: "MAX", hasCredit: true };
     const c = await cardOf("make_video", { idea: "a short ad", kind: "ad" });
-    expect(c.choice?.options.map((o) => o.id)).toEqual([DEEPSEEK, VIDEO_STANDARD, OPUS]);
+    expect(c.choice?.options.map((o) => o.id)).toEqual([VIDEO_STANDARD, DEEPSEEK, OPUS]);
     expect(c.choice?.options[2].price).toBe("about $0.16 per video (script writing)");
   });
 
@@ -331,7 +332,7 @@ describe("make_video", () => {
     expect(named.lines).toContainEqual({ label: "Model", value: "Claude Opus 5.5" });
     shop.access = { plan: null, hasCredit: true };
     const refused = await cardOf("make_video", { idea: "a short ad", kind: "ad", model: OPUS });
-    expect(refused.choice?.options.map((o) => o.id)).toEqual([DEEPSEEK, VIDEO_STANDARD]);
+    expect(refused.choice?.options.map((o) => o.id)).toEqual([VIDEO_STANDARD, DEEPSEEK]);
     expect(refused.pin?.model).toBe("");
   });
 

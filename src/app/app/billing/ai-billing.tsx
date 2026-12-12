@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { AI_USD, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import type { Units } from "@/lib/billing/units";
+import { WELCOME_TOKENS } from "@/lib/billing/welcome";
 import { useLang, useT } from "@/lib/i18n/client";
 import { kuDate } from "../format";
 
@@ -48,6 +49,13 @@ function Feature({ children }: { children: ReactNode }) {
     </li>
   );
 }
+
+/** The welcome gift (src/lib/billing/welcome.ts), one small line under the balance it was added to. */
+const WELCOME_NOTE: Record<"ckb" | "ar" | "en", (n: string) => string> = {
+  ckb: (n) => `دیاری بەخێرهاتن: ${n} تۆکنی AI ی خۆڕایی، یەک جار، دەخرێتە سەر باڵانسەکەت.`,
+  ar: (n) => `هدية الترحيب: ${n} رمز ذكاء اصطناعي مجاناً، مرة واحدة، تُضاف إلى رصيدك.`,
+  en: (n) => `Welcome gift: ${n} free AI tokens, once, added to your balance.`,
+};
 
 export function AiBilling({ view }: { view: AiBillingView }) {
   const tr = useT();
@@ -112,6 +120,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
               {a.creditRow}: <b>{a.creditsLeft(usd(al.creditUsd))}</b>
               {view.creditUnits && al.creditUsd > 0 ? ` · ${either(view.creditUnits)}` : ""}
             </p>
+            <p className="gm-hint">{WELCOME_NOTE[lang](tr.fmt.num(WELCOME_TOKENS))}</p>
             <p className="gm-hint">{a.usageNote}</p>
           </div>
         )}

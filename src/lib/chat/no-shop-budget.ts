@@ -5,9 +5,13 @@
 import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/month";
 import { microUsd } from "@/lib/ai/models";
+import { WELCOME_USD } from "@/lib/billing/welcome";
 
-/** USD a month a workspace with no shop may spend on AI (chat, assistant, titles together), at the assumed list prices. */
-export const NO_SHOP_AI_USD = 0.3;
+/**
+ * USD a month a workspace with no shop may spend on AI (chat, assistant, titles together), at the assumed list prices: $0.30 (about
+ * 75 chat turns at Haiku 5.5's price), never less than the welcome gift's tokens (src/lib/billing/welcome.ts).
+ */
+export const NO_SHOP_AI_USD = Math.max(0.3, WELCOME_USD);
 export const NO_SHOP_METRIC = "ai_micro_noshop";
 const BUDGET_MICRO = Math.round(NO_SHOP_AI_USD * 1e6);
 

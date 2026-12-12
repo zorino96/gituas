@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // A shop with no store yet that connects Facebook or Instagram from the chat should land on the setup interview, like the Connect buttons in
 // Settings do. The page decides ("setupFirst") and the card builds the link.
 
-const db = vi.hoisted(() => ({ store: { count: vi.fn() } }));
+const db = vi.hoisted(() => ({ store: { count: vi.fn(), findFirst: vi.fn() } }));
 const data = vi.hoisted(() => ({ loadConnections: vi.fn(), requireWorkspace: vi.fn() }));
 const chatActions = vi.hoisted(() => ({ getChatStateAction: vi.fn(), getThreadAction: vi.fn(), chatModelsAction: vi.fn(), setThreadModelAction: vi.fn() }));
 const chatOn = vi.hoisted(() => ({ chatEnabled: vi.fn() }));
@@ -62,6 +62,7 @@ describe("the assistant page decides where the first connection goes", () => {
     data.loadConnections.mockResolvedValue({ META_FACEBOOK: { connected: false }, META_INSTAGRAM: { connected: false } });
     chatActions.getChatStateAction.mockResolvedValue({ ok: true, remaining: { day: 3, month: 30 } });
     db.store.count.mockResolvedValue(0);
+    db.store.findFirst.mockResolvedValue(null);
   });
   afterEach(() => {
     delete process.env.BUSINESS_PROFILE_ENABLED;
@@ -70,7 +71,7 @@ describe("the assistant page decides where the first connection goes", () => {
   it("sends the first connection of a shop with no store to the setup interview", async () => {
     const el = await page();
     expect(el.type).toBe(ChatScreen);
-    expect(el.props.connections).toEqual({ facebook: false, instagram: false, tiktok: false, youtube: false, setupFirst: true, tiktokSoon: false });
+    expect(el.props.connections).toEqual({ facebook: false, instagram: false, tiktok: false, youtube: false, whatsapp: false, setupFirst: true, tiktokSoon: false });
     expect(db.store.count).toHaveBeenCalledWith({ where: { tenantId: "t1" } });
   });
 

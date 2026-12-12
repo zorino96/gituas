@@ -1,15 +1,13 @@
-import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { coachEnabled } from "@/lib/coach/enabled";
 
 import { chatEnabled } from "@/lib/chat/enabled";
-import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
-import { canUseAssistant } from "@/lib/workspace/roles";
-import { profileEnabled } from "@/lib/shop/profile-shared";
+import { can, canUseAssistant } from "@/lib/workspace/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
-import { loadConnections, requireWorkspace } from "../data";
+import { requireWorkspace } from "../data";
 import { AssistantClient } from "./assistant-client";
 import { chatModelsAction, getChatStateAction, getThreadAction, setThreadModelAction } from "./chat-actions";
+import { loadChatConnections } from "./chat-connections";
 import { ChatScreen } from "./chat-screen";
 
 export const dynamic = "force-dynamic";
@@ -20,12 +18,13 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
   const d = dict(await getLang());
   // It looks at billing and automation settings: only people who can open those may use it.
   if (!canUseAssistant(ws.role)) return <p className="gm-note warn">{d.common.notAllowed}</p>;
-  const [conns, sp] = await Promise.all([loadConnections(ws.id), searchParams]);
+  const [allConnections, sp] = await Promise.all([loadChatConnections(ws.id), searchParams]);
+  // Staff who cannot connect accounts (the connect route refuses them) are not shown connect buttons in the new chat.
+  const connections = can(ws.role, "configure") ? allConnections : undefined;
   const support = { url: supportWhatsAppUrl(), display: SUPPORT_WHATSAPP_DISPLAY };
   // The first Facebook or Instagram connection of a shop with no store yet goes on to the setup interview (when it is switched on),
-  // the way the Connect buttons in Settings do; a count that cannot be read just keeps the old landing place.
-  const noStoreYet = profileEnabled() ? (await db.store.count({ where: { tenantId: ws.id } }).catch(() => -1)) === 0 : false;
-  const connections = { facebook: !!conns.META_FACEBOOK.connected, instagram: !!conns.META_INSTAGRAM.connected, tiktok: !!conns.TIKTOK?.connected, youtube: !!conns.YOUTUBE?.connected, setupFirst: noStoreYet, tiktokSoon: await tiktokConnectSoon(ws.id).catch(() => true) };
+  // the way the Connect buttons in Settings do (connections.setupFirst); the WhatsApp number is there so a first screen with
+  // nothing connected can show the "Connect your page first" step (connections.whatsapp).
 
   if (!chatEnabled()) {
     const t = d.assistant;
@@ -33,7 +32,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
       <div>
         <h2 className="gm-title kufi">{t.title}</h2>
         <p className="gm-sub">{t.sub}</p>
-        <AssistantClient workspaceId={ws.id} support={support} connections={connections} justConnected={!!sp.connected} />
+        <AssistantClient workspaceId={ws.id} support={support} connections={allConnections} justConnected={!!sp.connected} />
       </div>
     );
   }

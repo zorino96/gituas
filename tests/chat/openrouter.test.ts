@@ -134,13 +134,13 @@ describe("chatStep through OpenRouter", () => {
     expect(spent()).toBe(10_000);
   });
 
-  it("spends the allowance first, then top-up credit at cost +30 %, never below zero", async () => {
+  it("spends the allowance up to the optional share first, then top-up credit at cost +30 % (the reserve is kept), never below zero", async () => {
     st.tenant.aiCreditUsd = 1;
     st.usage.set(`t1|${monthKey()}|${TOTAL}`, 2_790_000); // just under the 70 % optional share of the $4 allowance
-    vi.stubGlobal("fetch", vi.fn(async () => ok({ usage: { prompt_tokens: 1, completion_tokens: 1, cost: 1.3 }, choices: [{ message: { content: "x" } }] })));
+    vi.stubGlobal("fetch", vi.fn(async () => ok({ usage: { prompt_tokens: 1, completion_tokens: 1, cost: 0.1 }, choices: [{ message: { content: "x" } }] })));
     await ask();
-    // 1,300,000 micro: 1,210,000 from the allowance, 90,000 micro (0.09 USD) from credit at +30 %
-    expect(spent()).toBe(2_790_000 + 1_300_000);
+    // 100,000 micro: 10,000 from the allowance (up to the share), 90,000 micro (0.09 USD) from credit at +30 %, not from the reserve
+    expect(spent()).toBe(2_800_000);
     expect(st.tenant.aiCreditUsd).toBeCloseTo(1 - 0.09 * (1 + TOPUP_MARGIN), 6);
     // the whole allowance is spent: credit pays, and stops at zero
     st.usage.set(`t1|${monthKey()}|${TOTAL}`, 4_000_000);
@@ -171,7 +171,7 @@ describe("chatStep through OpenRouter", () => {
     expect(r.text).toBe("from main");
     expect(r.model.startsWith("main/")).toBe(true);
     expect(r.costUsd).toBeUndefined();
-    expect(spent()).toBe(150); // 100 x $1 + 10 x $5 per million tokens, in micro-dollars
+    expect(spent()).toBe(15); // 100 x $0.10 + 10 x $0.50 per million tokens, in micro-dollars
     await ask();
     expect(fetchMock.mock.calls.filter((c) => (c as unknown as [string])[0].startsWith("https://openrouter.ai"))).toHaveLength(1);
   });
@@ -207,9 +207,9 @@ describe("C-fix: calls that did not answer", () => {
     vi.stubGlobal("fetch", fetchMock);
     const r = await ask({ model: "openai/gpt-6.2-sol" }); // $2 in / $10 out per million tokens
     expect(r.text).toBe("from main");
-    // 800 guessed output tokens x $10 per million alone is 8,000 micro-USD (Haiku's $5 would be 4,000), plus the fallback's own 150
-    expect(spent()).toBeGreaterThanOrEqual(8_000 + 150);
-    expect(spent()).toBeLessThan(9_000 + 150);
+    // 800 guessed output tokens x $10 per million alone is 8,000 micro-USD (Haiku's $0.50 would be 400), plus the fallback's own 15
+    expect(spent()).toBeGreaterThanOrEqual(8_000 + 15);
+    expect(spent()).toBeLessThan(9_000 + 15);
   });
 
   it("books nothing for an empty reply that carried no usage and no cost (a failure the provider did not bill)", async () => {
@@ -219,7 +219,7 @@ describe("C-fix: calls that did not answer", () => {
     vi.stubGlobal("fetch", fetchMock);
     const r = await ask();
     expect(r.text).toBe("from main");
-    expect(spent()).toBe(150);
+    expect(spent()).toBe(15);
   });
 
   it("still books an empty reply that did report its cost", async () => {
@@ -230,7 +230,7 @@ describe("C-fix: calls that did not answer", () => {
       ),
     );
     await ask();
-    expect(spent()).toBe(2_000 + 150);
+    expect(spent()).toBe(2_000 + 15);
   });
 });
 

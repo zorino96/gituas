@@ -15,7 +15,7 @@ export function assistantCaps(_aiUsd: number): { month: number; day: number } {
   return { month: NO_CAP, day: NO_CAP };
 }
 
-/** A workspace with no shop has no allowance to count against: it gets a few questions, uncounted, to get started. */
-export const NO_SHOP_CAPS = { month: 6, day: 3 } as const;
+/** A workspace with no shop has no allowance to count against: the no-shop budget is its real limit, these only stop a runaway (as NO_SHOP_CHAT_CAPS). */
+export const NO_SHOP_CAPS = { month: 150, day: 40 } as const;
 /** Failed answers given back in a day: a failure that was paid for must not loop for free. */
 export const REFUNDS_PER_DAY = 3;

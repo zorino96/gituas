@@ -379,20 +379,22 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
     throw e;
   }
   const now = opts.now ?? Date.now;
+  // Every chat call is an optional one: past the optional share the top-up balance (the welcome gift too) may still pay for it.
+  const meter = opts.meter && { ...opts.meter, creditPastShare: true };
   // An OpenRouter call is always metered from its reply, so one without a meter, or from a workspace that may not pay, is not made.
   const orModel = opts.model && opts.meter && openrouterConfigured() && (await mayUseOpenrouter(opts.meter.scope)) ? opts.model : undefined;
   const targets = chatTargets(chatOrderFor(opts), opts.allowFree ?? true, { model: orModel, scope: opts.meter?.scope });
   if (!targets.length) throw new AiUnavailable("no AI provider is configured");
-  if (opts.meter) {
-    const allowed = await chooseTier(opts.meter, "haiku", { essential: false }).catch((): "haiku" => "haiku");
+  if (meter) {
+    const allowed = await chooseTier(meter, "haiku", { essential: false }).catch((): "haiku" => "haiku");
     if (!allowed) throw new AllowanceExhausted();
   }
   // A billed provider is booked at the cost it reported; when it did not, at that model's catalog list price (Opus when it is not listed), never at 0.
   const spend = async (usage: { in: number; out: number }, billed?: { costUsd?: number | null }, model?: string) => {
-    if (!opts.meter) return;
+    if (!meter) return;
     try {
-      if (billed) await recordCostUsd(opts.meter, billedCostUsd(usage, billed.costUsd, model));
-      else await recordSpend(opts.meter, "haiku", usage.in, usage.out);
+      if (billed) await recordCostUsd(meter, billedCostUsd(usage, billed.costUsd, model));
+      else await recordSpend(meter, "haiku", usage.in, usage.out);
     } catch {
       /* the answer is kept; the month's count is one call short */
     }

@@ -15,6 +15,9 @@ import { profileEnabled } from "@/lib/shop/profile";
 import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
 import { opensOnChat } from "./face";
 import { RememberFace } from "./remember-face";
+import { loadChatConnections } from "./assistant/chat-connections";
+import { ConnectFirst } from "./assistant/connect-first";
+import { connectFirstMode } from "@/lib/chat/connect-first";
 import { TodayBadCod } from "./today-bad-cod";
 import { TodayCoach } from "./today-coach";
 import { TrialNote } from "./trial-note";
@@ -30,6 +33,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   if (opensOnChat({ merchant: ws.kind === "MERCHANT", canConfigure: canUseAssistant(ws.role), chatOn: chatEnabled(), chatOnly: chatOnly(), cookie: (await cookies()).get("gm_ui")?.value, ui })) redirect("/app/assistant");
   const conns = await loadConnections(ws.id);
   const anyConnected = conns.META_FACEBOOK.connected || conns.META_INSTAGRAM.connected;
+  // A new owner with nothing connected sees "Connect your page first" at the very top (it goes away with the first connection).
+  const firstConns = ws.kind === "MERCHANT" && can(ws.role, "configure") ? await loadChatConnections(ws.id, conns).catch(() => null) : null;
+  const connectFirst = firstConns && connectFirstMode(firstConns) ? firstConns : null;
 
   const [{ posts }, { conversations }, insights, promo] = await Promise.all([
     loadPosts(ws.id, conns),
@@ -63,6 +69,12 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {(Array.isArray(ui) ? ui[0] : ui) === "classic" && <RememberFace face="classic" />}
       <h2 className="gm-title kufi">{t.home.title}</h2>
       <p className="gm-sub">{t.home.sub}</p>
+
+      {connectFirst && (
+        <div style={{ marginBottom: 14 }}>
+          <ConnectFirst connections={connectFirst} next="/app" />
+        </div>
+      )}
 
       {promo && (
         <p className="gm-note" style={{ marginBottom: 14 }}>
@@ -99,7 +111,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Suspense>
       )}
 
-      {!anyConnected && (
+      {!anyConnected && !connectFirst && (
         <div className="gm-card" style={{ marginBottom: 14 }}>
           <b className="kufi">{t.home.connectFirst}</b>
           <p className="gm-sub" style={{ margin: "4px 0 10px" }}>{t.home.connectHint}</p>

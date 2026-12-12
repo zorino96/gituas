@@ -58,7 +58,7 @@ describe("askAssistantAction", () => {
   it("gives a workspace with no shop a few uncounted questions, so a new owner can ask how to start", async () => {
     plan.aiUsd = 0;
     await askAssistantAction(ask);
-    expect(vi.mocked(claimSlot).mock.calls[0][2]).toEqual({ month: 6, day: 3 });
+    expect(vi.mocked(claimSlot).mock.calls[0][2]).toEqual({ month: 150, day: 40 });
     expect(vi.mocked(askAssistant).mock.calls[0][0]).toMatchObject({ uncounted: true });
     // Its question is booked against the small no-shop budget instead of an allowance.
     expect(budget.book).toHaveBeenCalledWith("t1", 18_500);

@@ -6,11 +6,11 @@ import { LIST_PRICE_PER_MTOK } from "@/lib/ai/models";
 import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
 
 describe("what one reply and one video cost", () => {
-  it("are the assumed list prices times the tokens, as in the economics note", () => {
-    expect(costPerReply()).toBeCloseTo(0.0024, 10);
-    expect(costPerVideo()).toBeCloseTo(RENDER_USD.video + 0.0133, 10);
-    expect(costPerVideo()).toBeGreaterThan(0.12);
-    expect(costPerVideo()).toBeLessThan(0.125);
+  it("are the list prices times the tokens (Haiku 5.5: a tenth of the economics note's $1 / $5)", () => {
+    expect(costPerReply()).toBeCloseTo(0.00024, 10);
+    expect(costPerVideo()).toBeCloseTo(RENDER_USD.video + 0.00133, 10);
+    expect(costPerVideo()).toBeGreaterThan(0.105);
+    expect(costPerVideo()).toBeLessThan(0.115);
   });
 
   describe("move with the prices they are built on", () => {
@@ -37,13 +37,13 @@ describe("what one reply and one video cost", () => {
 
 describe("units of credit", () => {
   it("are rounded DOWN, never up", () => {
-    // 4 / 0.0024 = 1666.67, 4 / 0.1223 = 32.7.
-    expect(unitsFor(4)).toEqual({ replies: 1666, videos: 32 });
-    expect(unitsFor(1)).toEqual({ replies: 416, videos: 8 });
+    // 4 / 0.00024 = 16,666.67, 4 / 0.1103 = 36.3.
+    expect(unitsFor(4)).toEqual({ replies: 16_666, videos: 36 });
+    expect(unitsFor(1)).toEqual({ replies: 4166, videos: 9 });
   });
 
-  it("are exact on a round number (no 3,749.999 from float noise)", () => {
-    expect(unitsFor(9).replies).toBe(3750);
+  it("are exact on a round number (no 37,499.999 from float noise)", () => {
+    expect(unitsFor(9).replies).toBe(37_500);
     expect(unitsFor(0).replies).toBe(0);
     expect(unitsFor(-3)).toEqual({ replies: 0, videos: 0 });
   });

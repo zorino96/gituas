@@ -12,6 +12,7 @@
 // The working, with the reasoning, is in gituas-private/2026-10-13-ai-economics.md.
 
 import { AI_USD, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN } from "./prices";
+import { WELCOME_USD } from "./welcome";
 import { TRIAL } from "./trial-limits";
 import { AI_PLAN_LIMITS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
 
@@ -54,8 +55,8 @@ export const ASSUMPTIONS = {
   maxFreeUsd: 0.2,
   /**
    * The Free trial of a NEW workspace (the first 15 orders or 300 AI replies, ./trial-limits.ts) is paid once, not every month.
-   * Its AI is fenced at TRIAL.aiCeilingUsd at the pessimistic list prices above (the real Haiku 5.5 price is about a tenth of
-   * them), and it may cost at most this much in all.
+   * Its AI is fenced at TRIAL.aiCeilingUsd at the list prices (src/lib/ai/models.ts; the fence is about ten times what its 300
+   * replies cost), and it may cost at most this much in all.
    */
   maxTrialUsd: 1,
   /**
@@ -172,8 +173,11 @@ export function aiPlanCostShare(plan: AiPlan): number {
  */
 export const trialAiWorstCaseUsd = (): number => TRIAL.aiCeilingUsd;
 
-/** The one-time AI cost of a free workspace: the trial for a new one, the starter credit for an existing one; the larger is the worst case. */
-export const freeAiWorstCaseUsd = (): number => Math.max(trialAiWorstCaseUsd(), STARTER_CREDIT_USD) + AI_PLAN_LIMITS.FREE.aiUsd;
+/**
+ * The one-time AI cost of a free workspace: the trial for a new one, the starter credit for an existing one (the larger is the worst
+ * case), plus the welcome gift every workspace gets once (src/lib/billing/welcome.ts; what its tokens cost us, the margin aside).
+ */
+export const freeAiWorstCaseUsd = (): number => Math.max(trialAiWorstCaseUsd(), STARTER_CREDIT_USD) + WELCOME_USD + AI_PLAN_LIMITS.FREE.aiUsd;
 
 /** What a top-up pack costs us per USD of balance spent: the AI cost is charged at cost plus the margin, so the margin is what is left after the payment fee. */
 export function topupMarginPerUsd(): number {

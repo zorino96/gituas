@@ -9,6 +9,7 @@ import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { AI_USD, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
+import { WELCOME_TOKENS } from "@/lib/billing/welcome";
 import { TIKTOK_HELP_NOTE } from "@/lib/chat/tiktok-words";
 import { unitsFor } from "@/lib/billing/units";
 import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
@@ -58,7 +59,7 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
     const l = AI_PLAN_LIMITS[plan];
     const price = AI_USD[plan];
     const parts = [
-      price ? `${usd(price)} per workspace per month` : `free; a new workspace gets a free trial of the first ${TRIAL.orders} orders or ${TRIAL.replies} AI replies (whichever comes first), and workspaces from before the trial keep their one-time ${usd(STARTER_CREDIT_USD)} starter credit`,
+      price ? `${usd(price)} per workspace per month` : `free; a new workspace gets a free trial of the first ${TRIAL.orders} orders or ${TRIAL.replies} AI replies (whichever comes first), and workspaces from before the trial keep their one-time ${usd(STARTER_CREDIT_USD)} starter credit; every workspace also gets a one-time welcome gift of ${WELCOME_TOKENS.toLocaleString("en-US")} free AI tokens, added to its top-up balance`,
       price ? "prices are in US dollars only: always quote the dollar price, never a dinar amount or an exchange rate; Wayl (FIB, ZainCash, QiCard, FastPay, card) takes the payment" : "",
       price ? `a monthly AI allowance shared by every AI feature, worth ${units(l.aiUsd)} a month` : "no monthly AI allowance",
       `up to ${l.accounts} connected accounts per platform`,

@@ -23,6 +23,12 @@ export interface Meter {
    * fence (TRIAL.aiCeilingUsd) and never counted against the monthly allowance or the top-up balance.
    */
   trial?: boolean;
+  /**
+   * Every call on this meter is an optional one (the chat). Past OPTIONAL_SHARE it may still go on, Haiku only, paid from the
+   * top-up balance alone (the welcome gift and bought packs): what the balance pays is not counted in the allowance, so the reserved
+   * rest stays for the essential work. Without it an optional call stops at OPTIONAL_SHARE whatever the balance.
+   */
+  creditPastShare?: boolean;
 }
 
 export const TOTAL = "ai_micro";
@@ -88,8 +94,9 @@ export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential
   if (s.total >= cap) {
     // Only when the whole allowance is spent does a top-up balance, if any, pay for Haiku (never Opus).
     // Past the optional share but under the whole allowance an optional call stops: that part is kept
-    // for the essential work, whatever the balance.
-    return s.total >= full && (await creditOf(meter.scope)) > 0 ? "haiku" : null;
+    // for the essential work, whatever the balance. A creditPastShare meter's call goes on when the balance pays for it.
+    const balancePays = s.total >= full || (!opts.essential && meter.creditPastShare === true);
+    return balancePays && (await creditOf(meter.scope)) > 0 ? "haiku" : null;
   }
   if (wanted === "opus" && opusAvailable() && limit.aiOpusUsd > 0 && s.opus < limit.aiOpusUsd * 1e6) return "opus";
   return "haiku";
@@ -116,12 +123,15 @@ async function book(meter: Meter, cost: number, opus: boolean): Promise<number> 
   const month = monthKey();
   // The allowance is spent first; only what goes past it is charged to the top-up balance.
   const [limit, before] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope, month)]);
-  const overflow = cost - Math.min(cost, Math.max(0, limit.aiUsd * 1e6 - before.total));
+  // A creditPastShare call is paid by the balance past the optional share, and that part is not counted in the allowance.
+  const line = limit.aiUsd * 1e6 * (meter.creditPastShare ? OPTIONAL_SHARE : 1);
+  const overflow = cost - Math.min(cost, Math.max(0, line - before.total));
+  const counted = meter.creditPastShare ? cost - overflow : cost;
   const bump = (metric: string) =>
     db.usage.upsert({
       where: { tenantId_month_metric: { tenantId: meter.scope, month, metric } },
-      create: { tenantId: meter.scope, month, metric, count: cost },
-      update: { count: { increment: cost } },
+      create: { tenantId: meter.scope, month, metric, count: counted },
+      update: { count: { increment: counted } },
     });
   await Promise.all([bump(TOTAL), ...(opus ? [bump(OPUS)] : []), ...(overflow > 0 ? [spendCredit(meter.scope, creditCharge(overflow / 1e6))] : [])]);
   return cost;

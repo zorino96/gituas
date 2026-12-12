@@ -464,3 +464,21 @@ button.gm-tab { background: none; border: 0; font-family: inherit; cursor: point
 /* Facebook Page chooser: a long list scrolls inside its own box, so every Page and the Connect button stay reachable (iPad, phones). */
 .gm-pagelist { max-height: min(52dvh, 520px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-block: 6px; }
 .gm { -webkit-overflow-scrolling: touch; }
+
+/* ---------- "Connect your page first" (assistant/connect-first.tsx): the chat's first screen and the Today page, while nothing is connected ---------- */
+.cf { width: 100%; max-width: 560px; margin-inline: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius, 14px); background: var(--raised); text-align: start; box-sizing: border-box; }
+.cf-title { font-size: 18px; line-height: 1.5; }
+.cf-why, .cf-nopage { margin: 0; font-size: 14px; line-height: 1.8; color: var(--muted); }
+.cf-nopage { font-size: 12.5px; }
+.cf-ack { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.cf-ack input { flex: none; margin-top: 5px; accent-color: var(--ink); }
+.cf-ack small { font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.cf-err { margin: 0; font-size: 13px; color: var(--danger); }
+.cf-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.cf-buttons .gm-btn.cf-big { flex: 1 1 calc(50% - 10px); min-width: 140px; min-height: 52px; font-size: 15px; font-weight: 700; justify-content: center; text-align: center; }
+.cf-more { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf.compact { gap: 6px; padding: 10px 12px; margin-bottom: 12px; }
+.cf.compact .cf-title { font-size: 14px; }
+.cf.compact .cf-why { font-size: 13px; line-height: 1.6; }
+.cf.compact .cf-buttons .gm-btn.cf-big { min-height: 44px; font-size: 14px; }
+.cf.compact .cf-ack small { font-size: 11.5px; }

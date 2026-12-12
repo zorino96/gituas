@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { aiPlanCostShare, ASSUMPTIONS, freeAiWorstCaseUsd, topupMarginPerUsd, trialAiWorstCaseUsd } from "@/lib/billing/economics";
 import { TRIAL } from "@/lib/billing/trial-limits";
+import { WELCOME_USD } from "@/lib/billing/welcome";
 import { costPerReply } from "@/lib/billing/units";
 import { AI_USD, STARTER_CREDIT_USD, TOPUP_USD, MCP_USD, usdToIqd } from "@/lib/billing/prices";
 import { accountCap } from "@/lib/oauth/account-limit";
@@ -84,7 +85,7 @@ describe("economics of the AI plans", () => {
   // a tenth), so the fence is checked against its own one-time limit, and the old starter stays what an existing workspace costs.
   it("costs a free workspace no more than the trial's one-time fence (a new one) or the starter credit (an existing one)", () => {
     expect(trialAiWorstCaseUsd()).toBe(TRIAL.aiCeilingUsd);
-    expect(freeAiWorstCaseUsd()).toBe(Math.max(TRIAL.aiCeilingUsd, STARTER_CREDIT_USD));
+    expect(freeAiWorstCaseUsd()).toBeCloseTo(Math.max(TRIAL.aiCeilingUsd, STARTER_CREDIT_USD) + WELCOME_USD, 10);
     expect(freeAiWorstCaseUsd()).toBeLessThanOrEqual(ASSUMPTIONS.maxTrialUsd);
     expect(STARTER_CREDIT_USD).toBeLessThanOrEqual(ASSUMPTIONS.maxFreeUsd + 0.05);
   });

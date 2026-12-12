@@ -75,7 +75,8 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
     ...(scopes ? { scope: scopes.join(commaScopes ? "," : " ") } : {}),
     ...(configId ? { config_id: configId } : {}),
     // "Choose more pages": ask Facebook to show its permission and Page selection again instead of "Continue as".
-    ...(provider === "META_FACEBOOK" && opts.reask ? { auth_type: "rerequest" } : {}),
+    // Always: Facebook otherwise reuses the earlier Page choice silently, and a person who ticked no Page (or whose Page was not re-ticked) comes back with an empty list (8 of 12 connects on 2026-12-11).
+    ...(provider === "META_FACEBOOK" ? { auth_type: "rerequest" } : {}),
     ...(codeChallenge ? { code_challenge: codeChallenge, code_challenge_method: "S256" } : {}),
     ...(provider === "REDDIT" ? { duration: "permanent" } : {}),
     // Google only returns a refresh_token with offline access + a forced consent.

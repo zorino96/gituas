@@ -33,9 +33,13 @@ export function tierOfModel(model: string): AiTier {
   return /opus/i.test(model) ? "opus" : "haiku";
 }
 
-/** USD per million tokens, input and output. */
+/**
+ * USD per million tokens, input and output. Haiku is Claude Haiku 5.5's list price ($0.10 / $0.50; until 2026-12-12 the old
+ * Haiku 4.5 price $1 / $5 was booked here, which emptied every allowance ten times too fast). Opus stays at $5 / $25, above
+ * Opus 5.5's $4 / $20: over-counting is the safe side, and Opus is switched off (AI_OPUS_ENABLED=0).
+ */
 export const LIST_PRICE_PER_MTOK: Record<AiTier, { in: number; out: number }> = {
-  haiku: { in: 1, out: 5 },
+  haiku: { in: 0.1, out: 0.5 },
   opus: { in: 5, out: 25 },
 };
 
@@ -55,7 +59,8 @@ export function priceScale(): number {
  */
 export function microUsd(tier: AiTier, tokensIn: number, tokensOut: number): number {
   const p = LIST_PRICE_PER_MTOK[tier];
-  return Math.max(1, Math.ceil((Math.max(0, tokensIn) * p.in + Math.max(0, tokensOut) * p.out) * priceScale()));
+  // The tiny epsilon keeps floating-point noise (27,000 x 0.1 = 2700.0000000000005) from rounding a whole micro-dollar up.
+  return Math.max(1, Math.ceil((Math.max(0, tokensIn) * p.in + Math.max(0, tokensOut) * p.out) * priceScale() - 1e-6));
 }
 
 /**

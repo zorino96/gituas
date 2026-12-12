@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
+import { chatEnabled } from "@/lib/chat/enabled";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { profileEnabled, sanitizePatch, type Interview } from "@/lib/shop/profile";
 import { requireWorkspace } from "../data";
+import { FACE_COOKIE } from "../face";
 import { SetupClient, type SetupInitial } from "./setup-client";
 
 export const dynamic = "force-dynamic";
@@ -18,8 +21,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   if (ws.kind !== "MERCHANT" || !can(ws.role, "configure")) return <p className="gm-note warn">{t.common.notAllowed}</p>;
 
   const sp = await searchParams;
-  // A connection that failed on the way here: Settings shows what went wrong.
-  if (sp.error) redirect(`/app/settings?error=${encodeURIComponent(sp.error)}`);
+  // A connection that failed on the way here: the chat shows what went wrong (ConnectErrorNotice), and the person stays where they
+  // started; only someone on the classic screens (or with the chat switched off) is sent to Settings, which shows it too.
+  if (sp.error) {
+    const classic = (await cookies()).get(FACE_COOKIE)?.value === "classic";
+    redirect(`${chatEnabled() && !classic ? "/app/assistant" : "/app/settings"}?error=${encodeURIComponent(sp.error)}`);
+  }
   const stores = await db.store.findMany({ where: { tenantId: ws.id }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, igUsername: true, deliveryCityFees: true } });
   // The store asked for, else the first one whose interview is not finished.
   const profiles = await db.businessProfile.findMany({ where: { storeId: { in: stores.map((s) => s.id) } } }).catch(() => []);

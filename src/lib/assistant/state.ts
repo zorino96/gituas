@@ -8,6 +8,7 @@ import { workspaceVideos } from "@/lib/advideo/limits";
 import { imageEnabled } from "@/lib/ai/image";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
+import { aiNotInPlan } from "@/lib/ai/not-in-plan";
 import { db } from "@/lib/db";
 import { interviewDone, loadProfiles, profileEnabled, type Profile } from "@/lib/shop/profile";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
@@ -49,6 +50,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       fbPageId: true,
       igUserId: true,
       igUsername: true,
+      waPhoneNumberId: true,
       automationEnabled: true,
       pausedReason: true,
       aiReplies: true,
@@ -111,9 +113,18 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       };
     }),
     connectedAccounts: connections,
-    aiAllowance: allowance ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100) } : null,
-    aiVideos: videos ? { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left, blockedUntilTomorrow: videos.today.used >= videos.today.max ? true : undefined } : undefined,
-    aiPicturesLeft: images ?? undefined,
+    // Nothing connected at all (no Page, Instagram, TikTok, YouTube, WhatsApp): the chat puts the Connect buttons under its answer.
+    ...(!connections.facebook.connected && !connections.instagram.connected && !connections.tiktok.connected && !connections.youtube.connected && !stores.some((s) => s.waPhoneNumberId)
+      ? { nothingConnected: "No account is connected yet. When the person asks for anything that needs one (post, reply, orders, comments, messages, selling), call show_accounts in the same turn so the Connect buttons are under your answer, and say in one or two sentences that they press Connect for Facebook, Instagram, TikTok or WhatsApp first. Never answer with only questions." }
+      : {}),
+    // A Free workspace has no AI allowance at all: say so, instead of "100% used" (which reads as "back next month").
+    aiAllowance: aiNotInPlan(allowance)
+      ? { includedInThisPlan: false, note: "AI videos and pictures are NOT part of this plan (it is not used up and it does not restart next month). Tell the person they need a paid plan or a top-up, and give the Upgrade link." }
+      : allowance
+        ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100) }
+        : null,
+    aiVideos: aiNotInPlan(allowance) ? undefined : videos ? { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left, blockedUntilTomorrow: videos.today.used >= videos.today.max ? true : undefined } : undefined,
+    aiPicturesLeft: aiNotInPlan(allowance) ? undefined : (images ?? undefined),
     messagesWaitingForOwnerThisWeek: waiting,
     automaticRules: rules ? { active: rules.filter((r) => r.status === "ACTIVE").reduce((n, r) => n + r._count._all, 0), paused: rules.filter((r) => r.status !== "ACTIVE").reduce((n, r) => n + r._count._all, 0) } : undefined,
     productNames: products.map((p) => p.name.slice(0, 80)),

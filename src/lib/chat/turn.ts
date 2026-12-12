@@ -10,6 +10,7 @@ import { plainName } from "@/lib/assistant/ask";
 import { db } from "@/lib/db";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { OPTIONAL_SHARE, spentOf } from "@/lib/ai/meter";
+import { creditCharge, creditOf } from "@/lib/ai/credit";
 
 import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS, maxParallel, NO_SHOP_CHAT_CAPS, NO_SHOP_QUICK_PER_DAY, TURN_COST_MICRO } from "./budget";
 import type { Actor } from "./confirm";
@@ -17,7 +18,7 @@ import { titleFrom } from "./guard";
 import { quickTitle, runQuick, runTurn, type TurnDeps } from "./loop";
 import { allowedModelOf, chatModelPlanFor } from "./model-choice";
 import { quickPlanOf } from "./quick";
-import { bookNoShop, noShopRoom, TITLE_MICRO } from "./no-shop-budget";
+import { bookNoShop, NO_SHOP_AI_USD, noShopRoom, noShopSpentMicro, TITLE_MICRO } from "./no-shop-budget";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { toolsFor } from "./registry";
 import { snapshotFor } from "./snapshot";
@@ -252,10 +253,17 @@ export async function remainingOf(tenantId: string, kind: ChatKind = "shop"): Pr
   const caps = plan.caps;
   const used = await slotsUsed(tenantId, CHAT_SLOTS).catch(() => ({ day: 0, month: 0 }));
   let month = caps.month - used.month;
-  // Never promise more turns than the rest of the allowance can pay for (chat stops at the optional share of it).
+  // Never promise more turns than the rest of the allowance can pay for (chat stops at the optional share of it), plus what the
+  // top-up balance (the welcome gift too) pays for after it, at cost plus the margin.
   if (limits.aiUsd > 0) {
-    const spent = await spentOf(tenantId).catch(() => ({ total: 0, opus: 0 }));
-    month = Math.min(month, Math.max(0, Math.floor((limits.aiUsd * 1e6 * OPTIONAL_SHARE - spent.total) / TURN_COST_MICRO)));
+    const [spent, credit] = await Promise.all([spentOf(tenantId).catch(() => ({ total: 0, opus: 0 })), creditOf(tenantId).catch(() => 0)]);
+    const fromAllowance = Math.max(0, Math.floor((limits.aiUsd * 1e6 * OPTIONAL_SHARE - spent.total) / TURN_COST_MICRO));
+    const fromCredit = Math.floor((credit + 1e-9) / creditCharge(TURN_COST_MICRO / 1e6));
+    month = Math.min(month, fromAllowance + fromCredit);
+  } else {
+    // A workspace with no shop: what is left of its no-shop budget.
+    const spent = await noShopSpentMicro(tenantId).catch(() => 0);
+    month = Math.min(month, Math.max(0, Math.floor((NO_SHOP_AI_USD * 1e6 - spent) / TURN_COST_MICRO)));
   }
   month = Math.max(0, month);
   return { day: Math.max(0, Math.min(caps.day - used.day, month)), month };

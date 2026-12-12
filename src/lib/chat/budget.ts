@@ -6,6 +6,7 @@
 
 
 import type { SlotMetric } from "@/lib/ai/slots";
+import { LIST_PRICE_PER_MTOK } from "@/lib/ai/models";
 
 export const CHAT_SLOTS: SlotMetric = { month: "chat", day: "chat_day" };
 
@@ -20,18 +21,23 @@ export function chatCaps(_aiUsd: number): { month: number; day: number } {
   return { month: NO_CAP, day: NO_CAP };
 }
 
-/** A workspace with no shop has no allowance to count against: it gets a few turns, uncounted, to get started. */
-export const NO_SHOP_CHAT_CAPS = { month: 6, day: 3 } as const;
+/**
+ * A workspace with no shop has no allowance to count against: its turns are counted against these, and its AI against the no-shop
+ * budget (no-shop-budget.ts, never smaller than the welcome gift). Set high enough (2026-12-12) that the budget, not the count,
+ * is what ends a new person's chat: 3 a day sent the first ad's sign-ups away after one or two messages.
+ */
+export const NO_SHOP_CHAT_CAPS = { month: 150, day: 40 } as const;
 
 /** Shortcut buttons use no model: a shop has no daily count on them. (A no-shop workspace's stays.) */
 export const CHAT_QUICK_PER_DAY = NO_CAP;
 export const NO_SHOP_QUICK_PER_DAY = 30;
 
 /**
- * What one chat turn costs the allowance at the assumed prices (a turn is two or three model calls of about 9,000 tokens in): the
- * turns the screen says are left never exceed what the rest of the allowance can pay for.
+ * What one chat turn costs the allowance at the assumed prices (a turn is two or three model calls of about 9,000 tokens in, about
+ * 27,000 in and 2,500 out in all; 3,950 micro-dollars at Haiku 5.5's price): the turns the screen says are left never exceed what
+ * the rest of the allowance can pay for.
  */
-export const TURN_COST_MICRO = 40_000;
+export const TURN_COST_MICRO = Math.ceil(27_000 * LIST_PRICE_PER_MTOK.haiku.in + 2_500 * LIST_PRICE_PER_MTOK.haiku.out - 1e-6);
 
 /** Failed turns given back in a day: a failure that was paid for must not loop for free. Only workspaces whose turns are counted at all (no-shop) use it. */
 export const CHAT_REFUNDS_PER_DAY = 5;

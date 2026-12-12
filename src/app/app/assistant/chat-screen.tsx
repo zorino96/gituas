@@ -31,7 +31,9 @@ import { readEvents } from "./chat-stream";
 import { httpTransport, type ChatTransport } from "./chat-transport";
 import { Composer, MAX_CHARS } from "./chat-composer";
 import { visibleQuickIds, workspaceMismatch } from "./chat-frame-model";
+import { connectFirstMode, type FirstScreenConnections } from "@/lib/chat/connect-first";
 import { ConnectCard, ConnectErrorNotice } from "./chat-connect";
+import { ConnectFirst } from "./connect-first";
 import { MessageView } from "./chat-messages";
 import { useOwnerType } from "../owner-type-context";
 import { ReloadNote, useChatShell } from "./chat-shell";
@@ -49,7 +51,7 @@ export interface ChatScreenProps {
   remaining: { day: number; month: number } | null;
   support: { url: string; display: string };
   /** A new chat in a shop with nothing connected offers the connect buttons. */
-  connections?: { facebook: boolean; instagram: boolean; tiktok?: boolean; youtube?: boolean; setupFirst?: boolean; tiktokSoon?: boolean };
+  connections?: FirstScreenConnections;
   justConnected?: boolean;
   /** The ?error= code an OAuth callback came back with (shown as one safe sentence). */
   connectError?: string;
@@ -186,6 +188,8 @@ export function ChatScreen({
   const waitingCard = state.messages.some((m) => m.runs.some((r) => r.status === "PROPOSED"));
   const now = useNow(waitingCard);
   const empty = state.messages.length === 0;
+  // Nothing connected ("none"), or only TikTok/YouTube ("meta"): the "Connect your page first" step is shown, in every chat.
+  const firstMode = connectFirstMode(connections);
 
   // ---- remembered switch, header title, focus ----
   useEffect(() => {
@@ -535,9 +539,11 @@ export function ChatScreen({
       <div className={`ch-scroll${placed ? " placed" : ""}`} ref={scroller} onScroll={onScroll}>
         <div className="ch-col" ref={column}>
           {connectError && <ConnectErrorNotice code={connectError} />}
+          {/* A chat that already has messages keeps a slim "Connect your page" bar above it while nothing is connected (the full step is the empty chat). */}
+          {!empty && connections && firstMode && <ConnectFirst connections={connections} compact />}
           {empty ? (
             <div className="ch-empty">
-              {connections && <ConnectCard connections={connections} justConnected={justConnected} />}
+              {connections && (firstMode ? <ConnectFirst connections={connections} /> : <ConnectCard connections={connections} justConnected={justConnected} />)}
               <span className="ch-avatar big" aria-hidden="true">
                 <Sparkles size={24} />
               </span>

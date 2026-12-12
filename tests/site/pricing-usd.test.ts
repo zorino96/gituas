@@ -32,7 +32,7 @@ describe("pricing facts are in dollars only", () => {
     const f = pricingFacts();
     for (const r of f.plans) expect(r.units).toEqual(unitsFor(AI_PLAN_LIMITS[r.plan].aiUsd));
     const basic = f.plans.find((p) => p.plan === "BASIC")!;
-    expect(basic.units).toEqual({ replies: 1666, videos: 32 });
+    expect(basic.units).toEqual({ replies: 16_666, videos: 36 });
     for (const t of f.topups) expect(t.units).toEqual(unitsFor(t.usd));
   });
 });
@@ -75,7 +75,7 @@ describe("the price line of the site", () => {
       const text = [...c.notes(f), ...c.faq(f).map((q) => q.a)].join(" ");
       expect(text, lang).toMatch(/not both|وليست معاً|نەک هەردووکیان|جێگرەوەی یەکترن/);
     }
-    expect(CHROME.en.pricing.credit(basic.units)).toBe("about 1,666 AI replies or about 32 AI videos");
+    expect(CHROME.en.pricing.credit(basic.units)).toBe("about 16,666 AI replies or about 36 AI videos");
   });
 
   it("keeps the dollar price of every plan unchanged", () => {
@@ -92,7 +92,7 @@ describe("the landing copy", () => {
       expect(fillFacts("{usd:PRO}", lang, f)).toBe(numberIn(lang, AI_USD.PRO));
       expect(fillFacts("{usd:MCP}", lang, f)).toBe(numberIn(lang, MCP_USD.UNLIMITED));
       expect(fillFacts("{topup:MIN} {topup:MAX}", lang, f)).toBe(`${numberIn(lang, 5)} ${numberIn(lang, 25)}`);
-      expect(fillFacts("{replies:BASIC} {videos:BASIC}", lang, f)).toBe(`${numberIn(lang, 1666)} ${numberIn(lang, 32)}`);
+      expect(fillFacts("{replies:BASIC} {videos:BASIC}", lang, f)).toBe(`${numberIn(lang, 16_666)} ${numberIn(lang, 36)}`);
       // The old dinar tokens are gone: they stay unfilled so a stray one is caught by the next test.
       expect(fillFacts("{iqd:PRO}", lang, f)).toBe("{iqd:PRO}");
     }
@@ -103,8 +103,8 @@ describe("the landing copy", () => {
       const l = landingFor(lang);
       const text = l.pricing.title + l.pricing.intro + l.pricing.note + JSON.stringify(l.faq);
       expect(text, lang).toContain(numberIn(lang, AI_USD.BASIC));
-      expect(text, lang).toContain(numberIn(lang, 1666));
-      expect(text, lang).toContain(numberIn(lang, 32));
+      expect(text, lang).toContain(numberIn(lang, 16_666));
+      expect(text, lang).toContain(numberIn(lang, 36));
       expect(text, lang).not.toMatch(/\{[A-Za-z:]+\}/);
       expect(l.pricing.title + l.pricing.intro + l.pricing.note + JSON.stringify(l.faq.filter((q) => /\$|دۆلار|دولار/.test(JSON.stringify(q)))), lang).not.toMatch(DINAR);
     }
@@ -116,7 +116,7 @@ describe("llms.txt, structured data and the assistant's facts", () => {
     const full = llmsFullTxt();
     const f = pricingFacts();
     for (const r of f.plans.filter((p) => p.price > 0)) expect(full).toContain(`${r.price} US dollars per month, including an AI credit`);
-    expect(full).toContain("about 1,666 AI replies or about 32 AI videos");
+    expect(full).toContain("about 16,666 AI replies or about 36 AI videos");
     // The guides may talk about an ad budget in dinar; every line that names a plan or a price is dollars only.
     for (const text of [full, llmsTxt()]) expect(text.split(/\r?\n/).filter((l) => /US dollars|per month|Top-up pack|^- (Free|Basic|Pro|Max|MCP)/.test(l)).join(" | ")).not.toMatch(/dinar|IQD/i);
     const offers = (softwareApplication("en", landingFor("en"), f) as { offers: { offers: { price: string; priceCurrency: string; description: string }[] } }).offers.offers;
@@ -129,7 +129,7 @@ describe("llms.txt, structured data and the assistant's facts", () => {
 
   it("tell the assistant the dollar price and the units, never a dinar amount", () => {
     const facts = aiPlanFacts();
-    expect(facts).toContain("about 1,666 AI replies or about 32 AI videos");
+    expect(facts).toContain("about 16,666 AI replies or about 36 AI videos");
     expect(facts).toContain(`${AI_USD.BASIC} US dollars per workspace per month`);
     expect(facts).not.toMatch(/Iraqi dinar:|\d IQD|\d Iraqi dinar/);
   });

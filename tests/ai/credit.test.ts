@@ -81,7 +81,7 @@ describe("spending: allowance first, then the balance", () => {
   it("charges only the part past the allowance, at cost plus the margin", async () => {
     onPlan("BASIC", 5);
     st.usage.set(key("ai_micro"), AI_PLAN_LIMITS.BASIC.aiUsd * 1e6 - 1000);
-    await recordSpend({ scope: "t1" }, "haiku", 2000, 200); // 3000 micro-dollars: 1000 inside, 2000 over
+    await recordSpend({ scope: "t1" }, "haiku", 20_000, 2000); // 3000 micro-dollars: 1000 inside, 2000 over
     expect(st.tenant.aiCreditUsd).toBeCloseTo(5 - (2000 / 1e6) * (1 + TOPUP_MARGIN), 9);
   });
 

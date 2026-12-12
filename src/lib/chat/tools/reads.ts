@@ -15,6 +15,7 @@ import { ownerJobError } from "@/lib/advideo/job-error";
 import { workspaceVideos } from "@/lib/advideo/limits";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
+import { aiNotInPlan } from "@/lib/ai/not-in-plan";
 import { loadAssistantState } from "@/lib/assistant/state";
 import { loadAiBilling } from "@/lib/billing/ai-state";
 import { formatMoney } from "@/lib/shop/money";
@@ -848,11 +849,15 @@ const get_plan_usage = defineRead({
       ],
       href: "/app/billing",
     }));
-    const wide = [
-      ...(allowance ? [{ label: w.aiUsed, value: `${t.fmt.num(allowance.percent)}%` }] : []),
-      ...(videos ? [{ label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }] : []),
-      ...(pictures ? [{ label: w.picturesLeft, value: t.fmt.num(pictures.month) }] : []),
-    ];
+    // A Free workspace has no AI allowance: no "100% used, 0 left" rows (that reads as used up); the data below says "not in this plan".
+    const noAi = aiNotInPlan(allowance);
+    const wide = noAi
+      ? []
+      : [
+          ...(allowance ? [{ label: w.aiUsed, value: `${t.fmt.num(allowance.percent)}%` }] : []),
+          ...(videos ? [{ label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }] : []),
+          ...(pictures ? [{ label: w.picturesLeft, value: t.fmt.num(pictures.month) }] : []),
+        ];
     const names: [string, string][] = [["META_FACEBOOK", "Facebook"], ["META_INSTAGRAM", "Instagram"], ["TIKTOK", "TikTok"], ["YOUTUBE", "YouTube"]];
     const cap = accts?.cap ?? null;
     if (accts) view.push({ kind: "stats", title: w.accountsTitle, items: names.map(([k, n]) => ({ label: n, value: cap == null ? t.fmt.num(accts.have[k] ?? 0) : `${t.fmt.num(accts.have[k] ?? 0)} / ${t.fmt.num(cap)}` })), href: "/app/billing" });
@@ -883,11 +888,12 @@ const get_plan_usage = defineRead({
       data: compact({
         shops,
         workspace: compact({
-          aiAllowancePercentUsed: allowance?.percent,
+          aiNotIncludedInThisPlan: noAi ? "AI videos and pictures are NOT part of this plan: it is not used up and it does not restart next month. Say they need a paid plan or a top-up, and give the Upgrade button. Never say 'next month'." : undefined,
+          aiAllowancePercentUsed: noAi ? undefined : allowance?.percent,
           optionalAiFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100),
-          aiVideosLeftThisMonth: videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,
-          aiVideosBlockedUntilTomorrow: videos && videos.today.used >= videos.today.max ? true : undefined,
-          aiPicturesLeft: pictures ? { thisMonth: pictures.month } : undefined,
+          aiVideosLeftThisMonth: noAi ? undefined : videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,
+          aiVideosBlockedUntilTomorrow: !noAi && videos && videos.today.used >= videos.today.max ? true : undefined,
+          aiPicturesLeft: !noAi && pictures ? { thisMonth: pictures.month } : undefined,
           aiPicturesPerMonth: limits.images || undefined,
           gituasAiPlan: aiBilling.aiPlan ?? "FREE",
           aiMonthlyCreditUsd: al ? al.totalUsd : undefined,

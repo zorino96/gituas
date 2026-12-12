@@ -3,6 +3,7 @@
 // removal (and, in a turn that read strangers' words, a private message to someone the owner did not name) is held as a card until the
 // person presses Confirm (see decide() in guard.ts). Every change is still checked, counted, run once and written to the audit log.
 
+import { nothingConnectedIn } from "./connect-first";
 import { AUTO_MULTI_STEP } from "@/lib/ai/auto";
 import { turnContent } from "@/lib/ai/attachments";
 import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCall, chatStep as realChatStep, stepCostMicro } from "@/lib/ai/chat";
@@ -435,6 +436,17 @@ export async function runQuick(
       blocks.push(...(res.view ?? []));
     } catch {
       // a lookup that fails leaves its block out; the others still show
+    }
+  }
+  // A shop with nothing connected gets zeros from every shortcut: the Connect buttons (the accounts card) go with them, so the way
+  // forward is on the screen and not a sentence that points at an icon.
+  const accounts = actor.kind === "shop" && !plan.some((p) => p.tool === "show_accounts") ? toolMap.get("show_accounts") : undefined;
+  if (accounts && !isWriteTool(accounts)) {
+    try {
+      const res = await withTimeout(accounts.run({ ...ctx, deadline: Math.min(deadline, deps.now() + (accounts.timeoutMs ?? LIMITS.readTimeoutMs)) }, {}), accounts.timeoutMs ?? LIMITS.readTimeoutMs);
+      if (nothingConnectedIn(res.data)) blocks.push(...(res.view ?? []));
+    } catch {
+      // the answer stands without the card
     }
   }
   const row = await appendMessage(thread.id, { role: "assistant", content: q.lead, tainted: hold, meta: blocks.length ? { blocks } : undefined });

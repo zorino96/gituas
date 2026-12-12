@@ -388,7 +388,7 @@ describe("the trial's own AI fence", () => {
     const meter = { scope: "new1", trial: true };
     expect(await chooseTier(meter, "opus")).toBe("haiku");
     // A call far past the Free plan's $0.08 a month still passes: the trial has its own fence.
-    await recordSpend(meter, "haiku", 300_000, 60_000);
+    await recordSpend(meter, "haiku", 600_000, 120_000);
     expect(st.trials.get("new1")!.aiMicro).toBeGreaterThan(80_000);
     expect(st.usage.size).toBe(0);
     expect(await chooseTier(meter, "haiku")).toBe("haiku");
