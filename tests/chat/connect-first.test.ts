@@ -125,20 +125,25 @@ describe("a shortcut in a shop with nothing connected", () => {
   const tool = (name: string, data: unknown, v: ViewBlock[]) =>
     defineRead({ name, description: "x", schema: z.object({}).strict(), kinds: ["shop"], permission: "read", risk: "read", label: () => "reading", run: async () => ({ data, view: v }) });
   const zeros = tool("orders_summary", { orders: 0 }, [{ kind: "note", text: "No orders" }]);
-  const run = async (accounts: unknown) => {
+  const run = async (accounts: unknown, quick: "orders" | "comments" = "orders") => {
     const events: ChatEvent[] = [];
     store.loadMessages.mockResolvedValue([]);
     let n = 0;
     store.appendMessage.mockImplementation(async (_t: string, m: { role: string; content: string; meta?: unknown }) => ({ id: `m${++n}`, seq: n, createdAt: new Date(), ...m }));
     const tools = [zeros, ...(accounts ? [tool("show_accounts", accounts, view)] : [])];
-    await runQuick({ actor: { tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en" } as never, thread: { id: "th1", taintedSeq: 0 } as never, emit: (e) => events.push(e) }, "orders", [{ tool: "orders_summary", args: {} }], { tools, now: Date.now });
-    return store.appendMessage.mock.calls.map((c) => c[1] as { role: string; meta?: { blocks?: ViewBlock[] } }).find((m) => m.role === "assistant")!;
+    await runQuick({ actor: { tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en" } as never, thread: { id: "th1", taintedSeq: 0 } as never, emit: (e) => events.push(e) }, quick, [{ tool: "orders_summary", args: {} }], { tools, now: Date.now });
+    return store.appendMessage.mock.calls.map((c) => c[1] as { role: string; content: string; meta?: { blocks?: ViewBlock[] } }).find((m) => m.role === "assistant")!;
   };
   beforeEach(() => vi.clearAllMocks());
 
   it("carries the accounts card (the Connect buttons) with the zeros", async () => {
     const msg = await run({ platforms: { facebook: [], instagram: [], tiktok: [], youtube: [] }, whatsapp: { connected: false } });
     expect(msg.meta?.blocks?.some((b) => b.kind === "accounts")).toBe(true);
+  });
+  it("says nothing is connected instead of announcing comments that cannot exist", async () => {
+    const msg = await run({ platforms: { facebook: [], instagram: [], tiktok: [], youtube: [] }, whatsapp: { connected: false } }, "comments");
+    expect(msg.content).toBe(en.assistant.connectFirst.bar);
+    expect(msg.meta?.blocks?.map((b) => b.kind)).toEqual(["accounts"]);
   });
   it("adds no card once something is connected", async () => {
     const msg = await run({ platforms: { facebook: [{ name: "Page" }], instagram: [], tiktok: [], youtube: [] }, whatsapp: { connected: false } });

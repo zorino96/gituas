@@ -33,6 +33,10 @@ afterEach(() => {
 const params = async (tenantId = "t1") => new URL(await buildAuthorizeUrl("META_FACEBOOK", tenantId, "/app/settings", "u1")).searchParams;
 
 describe("the Facebook authorize URL", () => {
+  it("asks an iPhone to keep the sign-in in the browser instead of the Facebook app", async () => {
+    expect(new URL(await buildAuthorizeUrl("META_FACEBOOK", "t1", "/app/settings", "u1")).hash).toBe("#no_universal_links");
+  });
+
   it("is unchanged for a customer: main config, no read_insights, even when the insights config exists", async () => {
     process.env.FACEBOOK_LOGIN_CONFIG_ID_INSIGHTS = "cfg-insights";
     db.tenant.findUnique.mockResolvedValue({ unlimited: false, kind: "MERCHANT" });

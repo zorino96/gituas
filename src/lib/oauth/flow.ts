@@ -92,7 +92,10 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
     ...(provider === "META_INSTAGRAM" ? { force_reauth: "true" } : {}),
   });
 
-  return `${cfg.authorizationUrl}?${params.toString()}`;
+  // Facebook's own switch (its apple-app-site-association file) that tells an iPhone not to hand the page to the Facebook app: several
+  // steps after the sign-in (/login/…, the two-step code) would open there, and the app never comes back to us.
+  const stayInBrowser = provider === "META_FACEBOOK" ? "#no_universal_links" : "";
+  return `${cfg.authorizationUrl}?${params.toString()}${stayInBrowser}`;
 }
 
 export interface TokenResult {

@@ -26,7 +26,10 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
   const t = all.assistant.connectFirst;
   const [ack, setAck] = useState(false);
   const [needAck, setNeedAck] = useState(false);
+  // Safari does not share the Facebook app's sign-in, so an iPhone owner is asked for a password they did not expect. Known only in the browser.
+  const [iphone, setIphone] = useState(false);
   useEffect(() => {
+    setIphone(/iPhone|iPad|iPod/.test(window.navigator.userAgent));
     try {
       setAck(window.localStorage.getItem(ACK_KEY) === "1");
     } catch {
@@ -95,6 +98,7 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
       )}
       <div className="cf-buttons">{main.map((p) => button(p, true))}</div>
       {more.length > 0 && <div className="cf-more">{more.map((p) => button(p, false))}</div>}
+      {iphone && main.includes("FB") && <p className="cf-nopage">{t.iphone}</p>}
       {!compact && mode === "none" && <p className="cf-nopage">{t.noPage}</p>}
     </section>
   );

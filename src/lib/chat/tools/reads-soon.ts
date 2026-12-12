@@ -20,7 +20,8 @@ export const get_coming_soon = defineRead({
   name: "get_coming_soon",
   description:
     "Lists what Gituas can get from a platform but has no permission for yet and will offer soon, each with what works today instead. " +
-    "Call it when the person asks for something that is not available yet (Facebook Page statistics, creating TikTok ads, Facebook or Instagram paid ads, scheduling a TikTok post, connecting a new TikTok account), then say it is coming soon and offer what works now. " +
+    "Call it when the person asks for something that is not available yet (Facebook Page statistics, creating TikTok ads, Facebook or Instagram paid ads, scheduling a TikTok post), then say only what this tool returned is coming soon and offer what works now. " +
+    "Connecting a Facebook, Instagram, TikTok, YouTube or WhatsApp account works now unless this tool's answer names it: call show_accounts for that. " +
     "Free and never counted. It takes no arguments.",
   schema: z.object({}).strict(),
   kinds: ["shop"] as const,

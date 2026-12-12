@@ -438,18 +438,24 @@ export async function runQuick(
       // a lookup that fails leaves its block out; the others still show
     }
   }
+  let lead = q.lead;
   // A shop with nothing connected gets zeros from every shortcut: the Connect buttons (the accounts card) go with them, so the way
   // forward is on the screen and not a sentence that points at an icon.
   const accounts = actor.kind === "shop" && !plan.some((p) => p.tool === "show_accounts") ? toolMap.get("show_accounts") : undefined;
   if (accounts && !isWriteTool(accounts)) {
     try {
       const res = await withTimeout(accounts.run({ ...ctx, deadline: Math.min(deadline, deps.now() + (accounts.timeoutMs ?? LIMITS.readTimeoutMs)) }, {}), accounts.timeoutMs ?? LIMITS.readTimeoutMs);
-      if (nothingConnectedIn(res.data)) blocks.push(...(res.view ?? []));
+      if (nothingConnectedIn(res.data)) {
+        // "These are the comments with no reply yet" is not true when no account can have any: say that nothing is connected instead.
+        if (id === "comments" || id === "messages" || id === "today") lead = dict(actor.lang).assistant.connectFirst.bar;
+        if (id === "comments" || id === "messages") blocks.length = 0;
+        blocks.push(...(res.view ?? []));
+      }
     } catch {
       // the answer stands without the card
     }
   }
-  const row = await appendMessage(thread.id, { role: "assistant", content: q.lead, tainted: hold, meta: blocks.length ? { blocks } : undefined });
+  const row = await appendMessage(thread.id, { role: "assistant", content: lead, tainted: hold, meta: blocks.length ? { blocks } : undefined });
   // What the shortcut showed (customers' words) or a hold already in force carries to the next turn.
   if (hold) await setTaintedSeq(thread.id, row.seq);
   emit({ t: "message", message: messageToDto(row, new Map(), deps.now())! });
