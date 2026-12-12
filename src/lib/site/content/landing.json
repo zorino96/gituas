@@ -1,10 +1,10 @@
 {
  "en": {
-  "metaTitle": "Gituas: AI replies for Facebook and Instagram in Kurdistan",
-  "metaDescription": "Gituas answers Facebook and Instagram comments and messages in Kurdish and Arabic, collects orders and makes AI video ads. Free plan, priced in US dollars.",
-  "h1": "Gituas, an AI assistant for Facebook and Instagram accounts in Kurdistan and Iraq",
-  "lead": "Gituas (Kurdish: گیتواس) is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A comment such as «نرخی چەندە؟» (“how much?”) under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
-  "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube. On WhatsApp it replies inside the 24-hour window.",
+  "metaTitle": "Gituas: AI for Facebook and Instagram in Kurdistan and abroad",
+  "metaDescription": "Gituas answers Facebook and Instagram comments in Kurdish, Arabic and English, and works with Claude through MCP anywhere. Free plan, priced in US dollars.",
+  "h1": "Gituas, an AI assistant for Facebook and Instagram accounts in Kurdistan and Iraq, and anywhere through your AI app",
+  "lead": "Gituas (Kurdish: گیتواس) is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI. Outside Iraq, the app, the chat and the MCP connector work too: add Gituas to Claude, connect an account and ask it to post. A comment such as «نرخی چەندە؟» (“how much?”) under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
+  "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq, and, through its MCP connector, for accounts anywhere. It answers comments and messages in Kurdish, Arabic and English, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube. On WhatsApp it replies inside the 24-hour window.",
   "steps": [
    {
     "title": "Connect your Page or account",
@@ -92,7 +92,7 @@
    "paragraphs": [
     "Selling in Kurdistan and Iraq often runs from a social post to comments and direct messages, then WhatsApp or the DM, then cash on delivery. A 2020 survey of 150 online shoppers in Erbil (Polytechnic Journal) found that 67.3% paid cash on delivery; card and e-payment were far behind. Industry estimates put the social-led share of Iraqi e-commerce at roughly 80 to 90 percent; these are estimates, not measured figures.",
     "The same questions return daily: price, delivery to my city, size or colour, and address. Many sellers put a WhatsApp number in the bio and hashtags in both scripts, such as #هەولێر with #hawler and #سلێمانی with #slemani.",
-    "Gituas sits at the front of that chain. It answers the comment and the DM, collects the order details, and gives you a copyable text for the courier. Gituas also answers on a connected WhatsApp Business number, within WhatsApp's 24-hour rule, and the WhatsApp order link stays in replies and posts. Gituas is not a fit if you sell outside Iraq, or have no Facebook Page, Instagram professional account or WhatsApp Business number."
+    "Gituas sits at the front of that chain. It answers the comment and the DM, collects the order details, and gives you a copyable text for the courier. Gituas also answers on a connected WhatsApp Business number, within WhatsApp's 24-hour rule, and the WhatsApp order link stays in replies and posts. To connect, Gituas needs a Facebook Page, an Instagram professional account or a WhatsApp Business number. Sellers and creators outside Iraq can use it too (see below)."
    ]
   },
   "pricing": {
@@ -147,7 +147,11 @@
    },
    {
     "q": "Does Gituas work for shops in Baghdad and Basra, or only Kurdistan?",
-    "a": "It works for sellers anywhere in Iraq, in Baghdad and Basra as well as Erbil, Sulaymaniyah and Duhok. You need a Facebook Page, an Instagram professional account or a WhatsApp Business number. Replies come in Kurdish or Arabic. Gituas is not a fit for selling outside Iraq."
+    "a": "It works for sellers anywhere in Iraq, in Baghdad and Basra as well as Erbil, Sulaymaniyah and Duhok. You need a Facebook Page, an Instagram professional account or a WhatsApp Business number. Replies come in Kurdish, Arabic or English. Sellers and creators outside Iraq can use it too."
+   },
+   {
+    "q": "Can I use Gituas outside Iraq?",
+    "a": "Yes. The app, the chat and the MCP connector work from anywhere. Automatic replies are written in Sorani, Badini, Arabic and English, and orders and product prices are in dinar or dollars. Plans are priced in dollars and paid through Wayl, which charges in Iraqi dinar. To start, add https://gituas.com/mcp in Claude and connect an account."
    },
    {
     "q": "How do I contact Gituas?",
@@ -157,14 +161,35 @@
   "closing": {
    "title": "Start free",
    "body": "Connect one Facebook Page or Instagram account on the Free plan and see how Gituas answers your next comment. Move to a paid plan when you need more posts, videos or pictures."
+  },
+  "outside": {
+   "title": "Outside Iraq",
+   "paragraphs": [
+    "Gituas is not only for sellers in Iraq. The app, the chat and the MCP connector work from anywhere, so a creator or a shop in any country can connect Facebook, Instagram, YouTube, TikTok or WhatsApp accounts, then use Claude or another AI app to post, schedule posts and answer comments.",
+    "Some things stay local. The automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English. Orders and product prices are in dinar or dollars. Plans are priced in dollars and paid through Wayl, which charges in Iraqi dinar."
+   ],
+   "steps": [
+    {
+     "title": "Add Gituas in Claude",
+     "body": "Add the connector address https://gituas.com/mcp in Claude's settings, sign in to Gituas and press Allow."
+    },
+    {
+     "title": "Connect an account",
+     "body": "Ask Claude for a connect link, then connect your Facebook Page, Instagram, YouTube, TikTok or WhatsApp account."
+    },
+    {
+     "title": "Post",
+     "body": "Ask Claude to write and publish a post, to reply to comments or to schedule a post. It shows you the text and waits for your clear yes first."
+    }
+   ]
   }
  },
  "ku": {
   "metaTitle": "گیتواس: یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتی کوردستان و عێراق",
   "metaDescription": "گیتواس لە فەیسبووک و ئینستاگرام بە کوردی و عەرەبی وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە و ڤیدیۆی ڕیکلام دروست دەکات. بەخۆڕایی دەست پێبکە.",
   "h1": "گیتواس، یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتەکانی فەیسبووک و ئینستاگرام لە کوردستان و عێراق",
-  "lead": "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ.",
-  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە. لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە.",
+  "lead": "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ. لە دەرەوەی عێراقیش ئەپەکە، چاتەکە و کۆنێکتەری MCP کار دەکەن: گیتواس لە Claude زیاد بکە، ئەکاونتێک ببەستەوە و داوای پۆست بکە.",
+  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە. لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. کۆنێکتەری MCP ـی گیتواس بۆ ئەکاونتەکانی هەموو شوێنێکیش کار دەکات.",
   "steps": [
    {
     "title": "پەیج یان ئەکاونتەکەت ببەستەوە",
@@ -252,7 +277,7 @@
    "paragraphs": [
     "فرۆشتن لە کوردستان و عێراق زۆرجار لە پۆستێکی سۆشیاڵ میدیاوە دەست پێدەکات، دەچێتە کۆمێنت و نامەی تایبەت، پاشان واتساپ یان هەر هەمان چات، و بە پارەدان لە کاتی گەیاندن کۆتایی دێت. ڕاپرسییەکی ساڵی ٢٠٢٠ لە ١٥٠ کڕیاری ئۆنلاین لە هەولێر (Polytechnic Journal) دەریخست کە ٦٧٫٣ لە سەدی کڕیاران لە کاتی گەیاندن پارەیان داوە؛ پارەدان بە کارت و بە شێوەی ئەلیکترۆنی زۆر لە پشتەوە بوو. خەمڵاندنەکانی بازاڕ دەڵێن نزیکەی ٨٠ بۆ ٩٠ لە سەدی کڕین و فرۆشتنی ئۆنلاینی عێراق بە سۆشیاڵ میدیا بەڕێوە دەچێت؛ ئەمانە خەمڵاندنن نەک ژمارەی پێوراو.",
     "هەمان پرسیارەکان هەموو ڕۆژێک دەگەڕێنەوە: نرخ، گەیاندن بۆ شارەکەم، قیاس یان ڕەنگ، و ناونیشان. زۆر فرۆشیار ژمارەی واتساپ لە بایۆ دادەنێن و هاشتاگ بە هەردوو ڕێنووس دەنووسن، وەک #هەولێر لەگەڵ #hawler و #سلێمانی لەگەڵ #slemani.",
-    "گیتواس لە سەرەتای ئەو زنجیرەیەدایە. وەڵامی کۆمێنت و نامەی تایبەت دەداتەوە، وردەکاریی داواکاری کۆدەکاتەوە، و دەقێکی ئامادەی کۆپیکردن بۆ کەسی گەیاندن دەدات. گیتواس لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا، و لینکی داواکاریی واتساپ لە وەڵام و پۆستەکاندا دەمێنێتەوە. گیتواس بۆ ئەو کەسانە گونجاو نییە کە لە دەرەوەی عێراق دەفرۆشن، یان پەیجێکی فەیسبووک، ئەکاونتێکی پڕۆفیشناڵی ئینستاگرام یان ژمارەی واتساپ بیزنسیان نییە."
+    "گیتواس لە سەرەتای ئەو زنجیرەیەدایە. وەڵامی کۆمێنت و نامەی تایبەت دەداتەوە، وردەکاریی داواکاری کۆدەکاتەوە، و دەقێکی ئامادەی کۆپیکردن بۆ کەسی گەیاندن دەدات. گیتواس لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا، و لینکی داواکاریی واتساپ لە وەڵام و پۆستەکاندا دەمێنێتەوە. بۆ بەستنەوە، گیتواس پێویستی بە پەیجێکی فەیسبووک، ئەکاونتێکی پڕۆفیشناڵی ئینستاگرام یان ژمارەی واتساپ بیزنس هەیە. فرۆشیار و دروستکەرانی ناوەڕۆکی دەرەوەی عێراقیش دەتوانن بەکاری بهێنن (لە خوارەوە)."
    ]
   },
   "pricing": {
@@ -307,7 +332,11 @@
    },
    {
     "q": "ئایا گیتواس بۆ دوکانەکانی بەغدا و بەسرەش دەشێت، یان تەنها بۆ کوردستان؟",
-    "a": "بۆ فرۆشیارانی هەموو عێراق دەشێت، لە بەغدا و بەسرە و هەولێر و سلێمانی و دهۆکدا. پێویستت بە پەیجێکی فەیسبووک، ئەکاونتێکی پیشەیی ئینستاگرام یان ژمارەیەکی واتساپ بیزنس هەیە. وەڵامەکان بە کوردی یان عەرەبین. گیتواس بۆ فرۆشتن لە دەرەوەی عێراق ناشێت."
+    "a": "بۆ فرۆشیارانی هەموو عێراق دەشێت، لە بەغدا و بەسرە و هەولێر و سلێمانی و دهۆکدا. پێویستت بە پەیجێکی فەیسبووک، ئەکاونتێکی پیشەیی ئینستاگرام یان ژمارەیەکی واتساپ بیزنس هەیە. وەڵامەکان بە کوردی، عەرەبی یان ئینگلیزین. فرۆشیار و دروستکەرانی ناوەڕۆکی دەرەوەی عێراقیش دەتوانن بەکاری بهێنن."
+   },
+   {
+    "q": "ئایا دەتوانم گیتواس لە دەرەوەی عێراق بەکاربهێنم؟",
+    "a": "بەڵێ. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن، و داواکاری و نرخی بەرهەمەکان بە دینار یان دۆلارن. نرخی پلانەکان بە دۆلارە و لە ڕێگەی Wayl ـەوە دەدرێن، کە بە دیناری عێراقی وەریدەگرێت. بۆ دەستپێکردن، https://gituas.com/mcp لە Claude زیاد بکە و ئەکاونتێک ببەستەوە."
    },
    {
     "q": "چۆن پەیوەندی بە گیتواسەوە بکەم؟",
@@ -317,14 +346,35 @@
   "closing": {
    "title": "بەخۆڕایی دەست پێبکە",
    "body": "یەک پەیجی فەیسبووک یان ئەکاونتی ئینستاگرام لە پلانی بەخۆڕاییدا ببەستەوە و ببینە گیتواس چۆن وەڵامی کۆمێنتی داهاتووت دەداتەوە. کاتێک پۆست، ڤیدیۆ یان وێنەی زیاترت پێویست بوو، بچۆ سەر پلانێکی پارەدار."
+  },
+  "outside": {
+   "title": "لە دەرەوەی عێراق",
+   "paragraphs": [
+    "گیتواس تەنها بۆ فرۆشیارانی عێراق نییە. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن، بۆیە دروستکەرێکی ناوەڕۆک یان دوکانێک لە هەر وڵاتێک دەتوانێت ئەکاونتەکانی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک یان واتساپ ببەستێتەوە، پاشان بە Claude یان ئەپێکی تری AI پۆست بکات، پۆست کاتبەند بکات و وەڵامی کۆمێنتەکان بداتەوە.",
+    "هەندێک شت ناوخۆیی دەمێنێتەوە. وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. داواکاری و نرخی بەرهەمەکان بە دینار یان دۆلارن. نرخی پلانەکان بە دۆلارە و لە ڕێگەی Wayl ـەوە دەدرێن، کە بە دیناری عێراقی وەریدەگرێت."
+   ],
+   "steps": [
+    {
+     "title": "گیتواس لە Claude زیاد بکە",
+     "body": "ناونیشانی کۆنێکتەر https://gituas.com/mcp لە ڕێکخستنەکانی Claude زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە."
+    },
+    {
+     "title": "ئەکاونتێک ببەستەوە",
+     "body": "لە Claude داوای لینکی بەستنەوە بکە، پاشان پەیجی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک یان واتساپەکەت ببەستەوە."
+    },
+    {
+     "title": "پۆست بکە",
+     "body": "لە Claude داوا بکە پۆستێک بنووسێت و بڵاوی بکاتەوە، وەڵامی کۆمێنتەکان بداتەوە یان پۆستێک کاتبەند بکات. پێش هەموو شتێک دەقەکە نیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات."
+    }
+   ]
   }
  },
  "ar": {
   "metaTitle": "Gituas: ذكاء اصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
   "metaDescription": "يردّ Gituas على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية، ويجمع الطلبات وينتج إعلانات فيديو بالذكاء الاصطناعي. خطة مجانية وأسعار بالدولار.",
   "h1": "Gituas، مساعد بالذكاء الاصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق",
-  "lead": "Gituas (جيتواس) مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram) في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً.",
-  "definition": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب. وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة.",
+  "lead": "Gituas (جيتواس) مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram) في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً. وخارج العراق يعمل التطبيق والدردشة وموصّل MCP أيضاً: أضف Gituas إلى Claude واربط حساباً واطلب منه النشر.",
+  "definition": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب. وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة. ويعمل موصّل MCP الخاص به لحسابات في أي مكان.",
   "steps": [
    {
     "title": "اربط صفحتك أو حسابك",
@@ -412,7 +462,7 @@
    "paragraphs": [
     "يمرّ البيع في كردستان والعراق غالباً من منشور على مواقع التواصل إلى التعليقات والرسائل الخاصة، ثم واتساب أو الرسالة الخاصة، ثم الدفع عند الاستلام. وجد استطلاع أُجري عام ٢٠٢٠ على ١٥٠ متسوقاً عبر الإنترنت في أربيل (Polytechnic Journal) أن ٦٧٫٣ في المئة منهم دفعوا نقداً عند الاستلام، وأن البطاقة والدفع الإلكتروني جاءا بعيداً خلفه. وتضع تقديرات القطاع حصة التجارة الإلكترونية التي تقودها مواقع التواصل في العراق عند نحو ٨٠ إلى ٩٠ في المئة؛ وهذه تقديرات لا أرقام مقيسة.",
     "تتكرر الأسئلة نفسها كل يوم: السعر، والتوصيل إلى مدينتي، والمقاس أو اللون، والعنوان. يضع كثير من البائعين رقم واتساب في نبذة الحساب وهاشتاغات بالخطين الكردي واللاتيني، مثل #هەولێر مع #hawler و #سلێمانی مع #slemani.",
-    "يقع Gituas في أول هذه السلسلة. يردّ على التعليق والرسالة الخاصة، ويجمع تفاصيل الطلب، ويعطيك نصاً قابلاً للنسخ لمندوب التوصيل. ويردّ Gituas كذلك على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب، ويبقى رابط الطلب عبر واتساب في الردود والمنشورات. لا يناسب Gituas من يبيع خارج العراق، أو ليست لديه صفحة فيسبوك ولا حساب إنستغرام احترافي ولا رقم واتساب للأعمال."
+    "يقع Gituas في أول هذه السلسلة. يردّ على التعليق والرسالة الخاصة، ويجمع تفاصيل الطلب، ويعطيك نصاً قابلاً للنسخ لمندوب التوصيل. ويردّ Gituas كذلك على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب، ويبقى رابط الطلب عبر واتساب في الردود والمنشورات. ليرتبط Gituas يحتاج إلى صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال. ويستطيع البائعون وصنّاع المحتوى خارج العراق استخدامه أيضاً (انظر أدناه)."
    ]
   },
   "pricing": {
@@ -467,7 +517,11 @@
    },
    {
     "q": "هل يناسب Gituas متاجر بغداد والبصرة أم كردستان فقط؟",
-    "a": "يناسب البائعين في أي مكان في العراق، في بغداد والبصرة وكذلك أربيل والسليمانية ودهوك. تحتاج إلى صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال. تأتي الردود بالكردية أو العربية. ولا يناسب Gituas البيع خارج العراق."
+    "a": "يناسب البائعين في أي مكان في العراق، في بغداد والبصرة وكذلك أربيل والسليمانية ودهوك. تحتاج إلى صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال. تأتي الردود بالكردية أو العربية أو الإنجليزية. ويستطيع البائعون وصنّاع المحتوى خارج العراق استخدامه أيضاً."
+   },
+   {
+    "q": "هل أستطيع استخدام Gituas خارج العراق؟",
+    "a": "نعم. يعمل التطبيق والدردشة وموصّل MCP من أي مكان. تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية، والطلبات وأسعار المنتجات بالدينار أو بالدولار. وأسعار الخطط بالدولار وتُدفع عبر Wayl التي تحاسب بالدينار العراقي. للبدء أضف https://gituas.com/mcp في Claude واربط حساباً."
    },
    {
     "q": "كيف أتواصل مع Gituas؟",
@@ -477,6 +531,27 @@
   "closing": {
    "title": "ابدأ مجاناً",
    "body": "اربط صفحة فيسبوك واحدة أو حساب إنستغرام واحداً ضمن الخطة المجانية وشاهد كيف يردّ Gituas على تعليقك القادم. انتقل إلى خطة مدفوعة عندما تحتاج إلى منشورات أو فيديوهات أو صور أكثر."
+  },
+  "outside": {
+   "title": "خارج العراق",
+   "paragraphs": [
+    "Gituas ليس للبائعين في العراق وحدهم. يعمل التطبيق والدردشة وموصّل MCP من أي مكان، فيستطيع صانع محتوى أو متجر في أي بلد أن يربط حسابات فيسبوك أو إنستغرام أو يوتيوب أو تيك توك أو واتساب، ثم يستخدم Claude أو تطبيق ذكاء اصطناعي آخر لينشر ويجدول المنشورات ويردّ على التعليقات.",
+    "وتبقى أشياء محلية. فالردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية. والطلبات وأسعار المنتجات بالدينار أو بالدولار. وأسعار الخطط بالدولار وتُدفع عبر Wayl التي تحاسب بالدينار العراقي."
+   ],
+   "steps": [
+    {
+     "title": "أضف Gituas في Claude",
+     "body": "أضف عنوان الموصّل https://gituas.com/mcp في إعدادات Claude، ثم سجّل الدخول إلى Gituas واضغط Allow."
+    },
+    {
+     "title": "اربط حساباً",
+     "body": "اطلب من Claude رابط الربط، ثم اربط صفحة فيسبوك أو حساب إنستغرام أو يوتيوب أو تيك توك أو واتساب."
+    },
+    {
+     "title": "انشر",
+     "body": "اطلب من Claude أن يكتب منشوراً وينشره، أو يردّ على التعليقات، أو يجدول منشوراً. وهو يعرض عليك النص وينتظر موافقتك الصريحة أولاً."
+    }
+   ]
   }
  }
 }

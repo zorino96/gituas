@@ -106,7 +106,9 @@ describe("the landing copy", () => {
       expect(text, lang).toContain(numberIn(lang, 16_666));
       expect(text, lang).toContain(numberIn(lang, 36));
       expect(text, lang).not.toMatch(/\{[A-Za-z:]+\}/);
-      expect(l.pricing.title + l.pricing.intro + l.pricing.note + JSON.stringify(l.faq.filter((q) => /\$|دۆلار|دولار/.test(JSON.stringify(q)))), lang).not.toMatch(DINAR);
+      expect(l.pricing.title + l.pricing.intro + l.pricing.note, lang).not.toMatch(DINAR);
+      // The answer about using Gituas outside Iraq may say that Wayl charges in Iraqi dinar (owner decision 2026-12-12); no amount, no rate.
+      expect(JSON.stringify(l.faq.filter((q) => /\$|دۆلار|دولار/.test(JSON.stringify(q)))), lang).not.toMatch(/IQD|\d\s*(dinar|دینار|دينار)|1530|١٥٣٠/i);
     }
   });
 });

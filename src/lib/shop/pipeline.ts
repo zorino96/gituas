@@ -4,6 +4,7 @@ import { SHOP_ORIGIN } from "@/lib/hosts";
 import { openOrder } from "@/lib/orders/auto";
 import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
+import { noticeRequired, tellBuyer } from "./ai-notice";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
 import { extractDetails, followupText, hasDetails, isYes, nextStep, questionText, type CollectOrder, type Details } from "@/lib/orders/collect";
@@ -50,7 +51,7 @@ const pickOne = <T>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
 const load = (id: string) =>
   db.conversationMessage.findUnique({
     where: { id },
-    include: { store: { include: { tenant: { select: { slug: true, whatsappNumber: true } } } } },
+    include: { store: { include: { tenant: { select: { slug: true, whatsappNumber: true, region: true } } } } },
   });
 type Loaded = NonNullable<Awaited<ReturnType<typeof load>>>;
 type Msg = Loaded & { store: NonNullable<Loaded["store"]> };
@@ -131,7 +132,11 @@ async function vary(store: Store, sample: string, lang: Lang): Promise<string> {
   return r.text;
 }
 
-async function createJobs(storeId: string, messageId: string, specs: JobSpec[], productId: string | null = null): Promise<string[]> {
+/** Every automatic reply is queued here (the 20-hour nudge only ever follows one), so the AI notice is added here too. `lang` is the reply's language. */
+async function createJobs(msg: Msg, lang: Lang, planned: JobSpec[], productId: string | null = null): Promise<string[]> {
+  const { id: messageId, store: { id: storeId } } = msg;
+  // A comment's thread id is its post, so only a chat may fall back to it for the buyer.
+  const specs = await tellBuyer(msg.store, msg.authorId ?? (msg.channelType === "DM" ? msg.externalThreadId : null), lang, planned);
   const ids: string[] = [];
   for (const s of specs) {
     // reserved for the immediate run; the sweep only takes it if that run died
@@ -297,7 +302,7 @@ async function planComment(msg: Msg, classify: Classify, carry: RuleCarry): Prom
   }
 
   const specs = buildCommentJobs({ decision, platform, commentId, authorName: msg.authorHandle, publicText, card, defaultDm });
-  const ids = await createJobs(store.id, msg.id, specs);
+  const ids = await createJobs(msg, c.language, specs);
   if (limited && !decision.flag && !specs.length && !rule.flag) {
     await finish(msg.id, "SKIPPED", "author_limit", { commentType: c.type, intent: c.intent, language: c.language, confidence: c.confidence });
     // No second reply for this buyer today, but an order is still an order.
@@ -361,6 +366,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
   }
 
   const whatsapp = platform === "WHATSAPP";
+  const outside = noticeRequired(store.tenant.region);
   // typedText: a media token's caption, or a voice note's transcript ("[audio] <words>"), on every platform.
   let text = typedText(msg.content ?? "").trim();
 
@@ -373,7 +379,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
     else {
       const reply = tap.action === "cancel" ? CANCELLED_TEXT[tap.lang] : questionText(["address"], tap.lang);
       await db.order.update({ where: { id: tapped.id }, data: tap.action === "cancel" ? { status: "CANCELLED", collect: "done" } : { address: null, collect: "ask" } });
-      const ids = await createJobs(store.id, msg.id, [{ kind: "DM_ANSWER", payload: { recipientId: senderId, message: { text: reply } }, recipientId: senderId }]);
+      const ids = await createJobs(msg, tap.lang, [{ kind: "DM_ANSWER", payload: { recipientId: senderId, message: { text: reply } }, recipientId: senderId }]);
       await finish(msg.id, "AUTO_REPLIED", null, { commentType: "ORDER", language: tap.lang, boundProductId: tapped.productId ?? null });
       return ids;
     }
@@ -389,7 +395,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
       const lang = await buyerLang(store.id, senderId);
       const { reply, confirm } = await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock);
       const waButtons = whatsapp && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
-      const ids = await createJobs(store.id, msg.id, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }));
+      const ids = await createJobs(msg, lang, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }));
       await finish(msg.id, "AUTO_REPLIED", null, { commentType: "ORDER", language: lang, boundProductId: cp?.id ?? null });
       return ids;
     }
@@ -447,6 +453,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
   // its own step-by-step answers.
   let actions = rule.reply ? dmActionsWithRule(decision.actions, c?.intent ?? "none") : decision.actions;
   let smartFlag: string | null | undefined;
+  let answerLang: Lang = c?.language ?? (outside ? "en" : "ckb");
   // A sender who already got many answers this hour (a bot on the other side, a flood) is left to the fixed rules.
   const recentAnswers = store.aiReplies && text && !rule.reply
     ? await db.outboxJob.count({ where: { storeId: store.id, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, createdAt: { gt: new Date(now.getTime() - 3_600_000) } } })
@@ -456,10 +463,12 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
     // A voice note reaches here as its transcript ("[audio] <words>" is what is stored): speech recognition can mishear.
     const viaVoice = (msg.content ?? "").trimStart().startsWith("[audio]");
     // A one-word message is no guide to the language: the buyer's earlier messages are.
-    const smartLang = text.length < 12 ? await buyerLang(store.id, senderId) : c.language;
+    // A buyer who never wrote before is Sorani by default, but for a shop outside Iraq the label of this message is the better guess.
+    const smartLang = text.length < 12 ? await buyerLang(store.id, senderId, outside ? c.language : "ckb") : c.language;
     const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, message: text, product, waLink: link, senderId, messageId: msg.id, viaVoice });
     if (s) {
       answer = s.text;
+      answerLang = smartLang;
       // "unclear" is the dashboard's pile for messages the assistant could not make sense of: the buyer got a
       // polite request to say it again, and the owner can listen to the voice note on the platform.
       smartFlag = s.unclear ? "unclear" : s.needsOwner ? "needs_you" : null;
@@ -477,7 +486,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
   // A rule that answered settles the message (unless it also asked for the owner); a rule that flagged puts it on the owner's pile.
   if (rule.reply) flag = rule.flag ? "needs_you" : null;
   else if (rule.flag) flag = "needs_you";
-  const ids = await createJobs(store.id, msg.id, specs, product?.id ?? null);
+  const ids = await createJobs(msg, answerLang, specs, product?.id ?? null);
   // Answered a question but no order yet: one nudge in 20 h, cancelled if the buyer writes or orders first.
   if (!rule.reply && answer && product && c?.type === "QUESTION" && !(await db.order.count({ where: { storeId: store.id, buyerKey: senderId, status: { in: ["NEW", "CONFIRMED"] } } }))) {
     await db.outboxJob.create({
@@ -526,9 +535,9 @@ async function commentOrder(storeId: string, senderId: string, now: Date): Promi
 }
 
 /** The language this buyer last wrote in. */
-async function buyerLang(storeId: string, authorId: string): Promise<Lang> {
+async function buyerLang(storeId: string, authorId: string, unknown: Lang = "ckb"): Promise<Lang> {
   const m = await db.conversationMessage.findFirst({ where: { storeId, authorId, language: { not: null } }, orderBy: { createdAt: "desc" }, select: { language: true } });
-  return (m?.language as Lang | null) ?? "ckb";
+  return (m?.language as Lang | null) ?? unknown;
 }
 
 /** Saves what the buyer gave and returns the next message: a question, the summary, or the thank-you. */

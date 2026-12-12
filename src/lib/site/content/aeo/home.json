@@ -1,6 +1,6 @@
 {
  "page": "home",
- "updated": "2026-12-09",
+ "updated": "2026-12-12",
  "en": {
   "definition": {
    "id": "definition",
@@ -9,7 +9,7 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube."
+   "text": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq, and, through its MCP connector, for accounts anywhere. It answers comments and messages in Kurdish, Arabic and English, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube."
   },
   "blocks": [
    {
@@ -30,6 +30,15 @@
     "link": {
      "path": "/facts",
      "label": "See the Gituas facts: plans, platforms and rules"
+    }
+   },
+   {
+    "id": "gituas-outside-iraq",
+    "q": "Can I use Gituas outside Iraq?",
+    "a": "Yes. The app, the chat and the MCP connector work from anywhere. Add https://gituas.com/mcp in Claude, connect an account and ask it to post, schedule or answer comments. Automatic replies are written in Sorani, Badini, Arabic and English. Plans are priced in dollars and paid through Wayl.",
+    "link": {
+     "path": "/mcp",
+     "label": "See the MCP server for Facebook, Instagram, TikTok, YouTube and WhatsApp"
     }
    }
   ],
@@ -59,7 +68,7 @@
    "alternateNames": [
     "Gituas"
    ],
-   "text": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە."
+   "text": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە."
   },
   "blocks": [
    {
@@ -80,6 +89,15 @@
     "link": {
      "path": "/facts",
      "label": "زانیارییەکانی گیتواس ببینە: پلان و پلاتفۆرم و یاساکان"
+    }
+   },
+   {
+    "id": "gituas-outside-iraq",
+    "q": "ئایا دەتوانم گیتواس لە دەرەوەی عێراق بەکاربهێنم؟",
+    "a": "بەڵێ. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. https://gituas.com/mcp لە Claude زیاد بکە، ئەکاونتێک ببەستەوە و داوای پۆست، کاتبەندکردن یان وەڵامدانەوەی کۆمێنت بکە. وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. نرخی پلانەکان بە دۆلارە و لە ڕێگەی Wayl ـەوە دەدرێن.",
+    "link": {
+     "path": "/mcp",
+     "label": "سێرڤەری MCP بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ"
     }
    }
   ],
@@ -110,7 +128,7 @@
     "جيتواس",
     "گیتواس"
    ],
-   "text": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب."
+   "text": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويعمل موصّل MCP الخاص به لحسابات في أي مكان، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب."
   },
   "blocks": [
    {
@@ -131,6 +149,15 @@
     "link": {
      "path": "/facts",
      "label": "اطّلع على معلومات Gituas: الخطط والمنصات والقواعد"
+    }
+   },
+   {
+    "id": "gituas-outside-iraq",
+    "q": "هل أستطيع استخدام Gituas خارج العراق؟",
+    "a": "نعم. يعمل التطبيق والدردشة وموصّل MCP من أي مكان. أضف https://gituas.com/mcp في Claude واربط حساباً واطلب منه النشر أو الجدولة أو الردّ على التعليقات. تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية. وأسعار الخطط بالدولار وتُدفع عبر Wayl.",
+    "link": {
+     "path": "/mcp",
+     "label": "خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب"
     }
    }
   ],

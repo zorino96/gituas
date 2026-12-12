@@ -6,6 +6,7 @@ import { hashPassword, normalizeEmail, passwordProblem } from "@/lib/password";
 import { clearEmailCodes, consumeEmailCode, issueEmailCode } from "@/lib/email-code-store";
 import { emailEnabled } from "@/lib/mailer";
 import { dict, getLang, inMcpFlowRequest, type Dict } from "@/lib/i18n";
+import { keepSignupSource } from "@/lib/workspace/birth";
 
 export type SignupResult =
   | { ok: true; email: string; verify: boolean }
@@ -25,6 +26,7 @@ async function createAccount(email: string, name: string, passwordHash: string, 
       select: { id: true },
     });
     await ensureWorkspace(user.id, name);
+    await keepSignupSource(user.id);
     return true;
   } catch {
     // Two sign-ups with the same address at once: the unique email wins once.

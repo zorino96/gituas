@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { db } from "@/lib/db";
+import { regionOfRequest } from "@/lib/workspace/birth";
 
 /**
  * The id of the person's own workspace (internal Store container), made if they have none (one per person). An unclaimed sign-up
@@ -8,6 +9,7 @@ import { db } from "@/lib/db";
  * the AI-app consent page, so a brand-new account never ends up with nowhere to connect to.
  */
 export async function ensureShop(userId: string): Promise<string> {
+  const region = await regionOfRequest();
   return db.$transaction(
     async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
@@ -27,6 +29,7 @@ export async function ensureShop(userId: string): Promise<string> {
                 name: "هەژمارەکانم",
                 slug: `s-${randomBytes(6).toString("hex")}`,
                 ownerId: userId,
+                region,
                 kind: "MERCHANT",
                 kindChosen: true,
                 memberships: { create: { userId, role: "OWNER" } },

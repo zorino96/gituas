@@ -6,6 +6,7 @@ import { completeJson } from "@/lib/ai/provider";
 import { SUPPORT_WHATSAPP, supportWhatsAppUrl } from "@/lib/support";
 import { buildKnowledge, type KnowledgeFeatures } from "./knowledge";
 import { DAILY_VIDEO_RULE, parseProposal, STORY_VIDEO_RULES, TOOL_HELP, VIDEO_HONESTY_RULE, type Proposal } from "./tools";
+import { clockWords, DEFAULT_ZONE } from "@/lib/time-zone";
 
 export interface ChatTurn {
   role: "user" | "assistant";
@@ -136,8 +137,10 @@ export async function askAssistant(input: {
   features: KnowledgeFeatures;
   /** The files attached in this chat. */
   attachments?: AttachmentInfo[];
-  /** Now, as Baghdad wall-clock "YYYY-MM-DD HH:mm", for turning "tomorrow at 7" into a time. */
+  /** Now, as wall-clock "YYYY-MM-DD HH:mm" (Baghdad's, or the one of `zone`), for turning "tomorrow at 7" into a time. */
   nowBaghdad?: string;
+  /** The workspace's time zone when it is not Baghdad's. */
+  zone?: string;
   /** A workspace with no shop has no allowance: its few questions are made without one. */
   uncounted?: boolean;
 }): Promise<Answer> {
@@ -146,11 +149,12 @@ export async function askAssistant(input: {
   const turns = cleanTurns(input.turns);
   if (!turns.length) throw new AssistantUnavailable();
   const ai = await aiForTenant(input.tenantId);
+  const zone = input.zone ?? DEFAULT_ZONE;
   const transcript = turns.map((t) => `${t.role === "user" ? "Owner" : "Assistant"}: ${t.text}`).join("\n");
   try {
     const { data } = await completeJson<Answer>(
       {
-        system: `${SYSTEM(input.lang, hasProfileState(input.state))}\n\nKNOWLEDGE SHEET\n${buildKnowledge(input.features)}\n\nui_names: ${JSON.stringify(input.uiNames)}\n\nACCOUNT NOW: ${JSON.stringify(input.state)}\n\nNOW (Baghdad): ${input.nowBaghdad ?? "unknown"}\n\nattachments: ${JSON.stringify(attachments)}\n\n${TOOL_HELP}\n\nSupport WhatsApp link: ${supportWhatsAppUrl()}`,
+        system: `${SYSTEM(input.lang, hasProfileState(input.state))}\n\nKNOWLEDGE SHEET\n${buildKnowledge(input.features)}\n\nui_names: ${JSON.stringify(input.uiNames)}\n\nACCOUNT NOW: ${JSON.stringify(input.state)}\n\nNOW (${zone === DEFAULT_ZONE ? "Baghdad" : zone}): ${input.nowBaghdad ?? "unknown"}\n\nattachments: ${JSON.stringify(attachments)}\n\n${clockWords(TOOL_HELP, zone)}\n\nSupport WhatsApp link: ${supportWhatsAppUrl()}`,
         user: `<<<\n${transcript}\n>>>\nAnswer the owner's last message.`,
         strength: "fast",
         tier: "haiku",

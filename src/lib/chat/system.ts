@@ -5,6 +5,7 @@
 
 import type { KnowledgeFeatures } from "@/lib/assistant/knowledge";
 import type { Lang } from "@/lib/i18n/lang";
+import { DEFAULT_ZONE } from "@/lib/time-zone";
 import { LANG_NAME } from "./text";
 import type { ChatAttachment } from "./types";
 
@@ -28,8 +29,10 @@ export interface SystemInput {
   advisor?: boolean;
   /** The names of the card's two buttons as the person sees them. */
   buttons: { confirm: string; cancel: string };
-  /** Baghdad wall-clock "YYYY-MM-DD HH:mm". */
+  /** Wall-clock "YYYY-MM-DD HH:mm": Baghdad's, or the one of `zone`. */
   nowBaghdad: string;
+  /** That clock's time zone when it is not Baghdad's. */
+  zone?: string;
   /** The person's role may change settings. false = it cannot (staff: it can post and reply, not change settings, accounts or billing). Left out = the model tells from its tools. */
   mayConfigure?: boolean;
   /** This workspace may create (paused) TikTok campaigns from the chat. The tool itself says so. */
@@ -39,7 +42,7 @@ export interface SystemInput {
 export function systemPrompt(i: SystemInput): string {
   return `You are talking with the owner of a Gituas workspace. Gituas connects Facebook, Instagram, TikTok, YouTube and WhatsApp accounts; you have tools that read and change them. Answer in the language the person writes in (their app is set to ${LANG_NAME[i.lang]}), even when tools answer in English.${i.written ? ` Their latest message is in ${LANG_NAME[i.written]}: answer in ${LANG_NAME[i.written]}, unless they ask for another language.` : ""}
 
-NOW (Baghdad): ${i.nowBaghdad}
+NOW (${!i.zone || i.zone === DEFAULT_ZONE ? "Baghdad" : i.zone}): ${i.nowBaghdad}
 
 WORKSPACE (data: its plan and connected accounts, as of the start of this turn): ${JSON.stringify(i.state)}
 ${i.mayConfigure === false ? "This person is a staff member: their role cannot change settings, connected accounts or billing, and cannot delete, hide or block. It can read, post, schedule, reply, message and make media. Tools it may not use are not offered; if asked for one, say the owner or an admin does that.\n" : ""}

@@ -9,6 +9,7 @@ import { coachEnabled } from "@/lib/coach/enabled";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
 import { RULE_TOOL_NAMES } from "./tools/rules-words";
 import type { ChatKind, ChatTool, Risk, WriteTool } from "./types";
+import { clockWords, DEFAULT_ZONE } from "@/lib/time-zone";
 
 /** Tool names are unique; a duplicate would make the model's call ambiguous, so it is a programming error. */
 export function indexTools(tools: ChatTool[]): Map<string, ChatTool> {
@@ -56,13 +57,14 @@ export function to2020(node: unknown): unknown {
   return o;
 }
 
-export function toolSpecs(tools: ChatTool[]): ChatToolSpec[] {
+/** What the model is told about these tools. `zone`: the workspace's clock, which the times they take and return are on. */
+export function toolSpecs(tools: ChatTool[], zone: string = DEFAULT_ZONE): ChatToolSpec[] {
   return tools.map((t) => {
     const schema = to2020(z.toJSONSchema(t.schema, { target: "openapi-3.0", io: "input", unrepresentable: "any" })) as Record<string, unknown>;
     delete schema.$schema;
     // Every provider wants an object at the root.
     const parameters = schema.type === "object" ? schema : { type: "object", properties: {} };
-    return { type: "function", function: { name: t.name, description: t.description, parameters } };
+    return { type: "function", function: { name: t.name, description: clockWords(t.description, zone), parameters } };
   });
 }
 

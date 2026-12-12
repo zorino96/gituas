@@ -12,6 +12,7 @@ import type { SavedTikTokBrief } from "@/lib/boost/cache";
 import { useLang, useT } from "@/lib/i18n/client";
 import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { kuDateTime } from "../format";
+import { useZone } from "../zone-context";
 import { tiktokBriefAction } from "./actions";
 import { TikTokCampaignList, TikTokCreate } from "./tiktok-create";
 
@@ -36,6 +37,7 @@ export interface TikTokSectionProps {
 /** Boost a TikTok post: pick one Gituas published or paste a link; the AI writes the plan the person enters in TikTok Ads Manager. */
 export function TikTokSection({ posts, saved, adsHint, left, onLeft, createEnabled = false, adAccount = null, campaigns = [] }: TikTokSectionProps) {
   const t = useT();
+  const zone = useZone();
   const lang = useLang();
   const w = tiktokAdsWords(lang).boost;
   const [pending, start] = useTransition();
@@ -87,7 +89,7 @@ export function TikTokSection({ posts, saved, adsHint, left, onLeft, createEnabl
               return (
                 <div key={p.id} className="gm-row" style={{ gap: 8, justifyContent: "space-between", flexWrap: "wrap" }}>
                   <small className="gm-hint">
-                    {w.published(kuDateTime(p.at, t))}
+                    {w.published(kuDateTime(p.at, t, zone))}
                     {p.account ? ` · ${p.account}` : ""}
                     {plans[`TT:${p.id}`] ? " · ✓" : ""}
                   </small>
@@ -154,13 +156,14 @@ export function TikTokSection({ posts, saved, adsHint, left, onLeft, createEnabl
 
 function PlanCard({ saved, create }: { saved: SavedTikTokBrief; create: { briefKey: string; advertiserId: string; onCreated: (row: CampaignView) => void } | null }) {
   const t = useT();
+  const zone = useZone();
   const lang = useLang();
   const w = tiktokAdsWords(lang).boost;
   const rows = briefRows(saved.brief, lang);
   return (
     <div className="gm-card" style={{ marginTop: 10 }}>
       <p style={{ margin: "0 0 2px", fontWeight: 700 }}>{w.resultTitle}</p>
-      <small className="gm-hint">{w.savedAt(kuDateTime(saved.at, t))}</small>
+      <small className="gm-hint">{w.savedAt(kuDateTime(saved.at, t, zone))}</small>
       <dl style={{ margin: "10px 0 0", display: "grid", gap: 8 }}>
         {rows.map((r) => (
           <div key={r.label}>

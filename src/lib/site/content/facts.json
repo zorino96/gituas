@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-12",
  "en": {
   "metaTitle": "Gituas facts: plans, prices, platforms and limits",
   "metaDescription": "The verified facts about Gituas in one place: what it does, the plans and prices in US dollars, the MCP server, the platforms and the rules it follows.",
@@ -138,7 +138,7 @@
      },
      {
       "label": "Who it fits",
-      "value": "Sellers in Iraq with a Facebook Page, an Instagram professional account or a WhatsApp Business number. It is not a fit for selling outside Iraq."
+      "value": "Sellers and creators with a Facebook Page, an Instagram professional account, a WhatsApp Business number, a TikTok account or a YouTube channel, in Iraq and abroad. The app, the chat and the MCP connector work anywhere; automatic replies are written in Sorani, Badini, Arabic and English."
      }
     ]
    }
@@ -304,7 +304,7 @@
      },
      {
       "label": "بۆ کێ گونجاوە",
-      "value": "فرۆشیارانی عێراق کە پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام یان ژمارەی واتساپ بیزنسیان هەیە. بۆ فرۆشتن لە دەرەوەی عێراق ناگونجێت."
+      "value": "فرۆشیار و دروستکەرانی ناوەڕۆک کە پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام، ژمارەی واتساپ بیزنس، ئەکاونتی تیکتۆک یان کەناڵی یوتیوبیان هەیە، لە عێراق و لە دەرەوە. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێک کار دەکەن؛ وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن."
      }
     ]
    }
@@ -470,7 +470,7 @@
      },
      {
       "label": "لمن يناسب",
-      "value": "للبائعين في العراق ممن لديهم صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال. ولا يناسب البيع خارج العراق."
+      "value": "للبائعين وصنّاع المحتوى ممن لديهم صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال أو حساب تيك توك أو قناة يوتيوب، في العراق وخارجه. يعمل التطبيق والدردشة وموصّل MCP من أي مكان، وتُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية."
      }
     ]
    }

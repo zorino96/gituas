@@ -23,7 +23,9 @@ import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 import { captionProblems, type Target } from "@/lib/merchant/caption";
 import { normalizePhone } from "@/lib/merchant/phone";
-import { baghdadLocalToUtc, scheduleProblem } from "@/lib/merchant/schedule";
+import { isSkippedTime, localToUtc, scheduleProblem } from "@/lib/merchant/schedule";
+import { clockWords, inZone } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { parsePrice } from "@/lib/shop/forms";
 import { instagramPhrase, pagePhrase } from "./reads-accounts";
@@ -74,7 +76,7 @@ function cardOf(
       delete shown.format;
     }
   }
-  const lines = proposalLines({ tool, args: shown }, t.assistant.fields, { files, shop: shop.shopName });
+  const lines = proposalLines({ tool, args: shown }, { ...t.assistant.fields, when: inZone(t.assistant.fields.when, currentZone(), t) }, { files, shop: shop.shopName });
   if (video?.kind === "story") {
     // Every story is told from a real documented case (the one the idea names, or one Gituas chooses), or, when the idea says fiction, invented
     // and said so (src/lib/advideo/lang.ts storyFictionAsked). The photographs are the free ones from Wikimedia Commons where they are found,
@@ -169,8 +171,9 @@ async function checkPost(ctx: ToolCtx, args: { caption: string; targets: ("FB" |
   const tooLong = story ? undefined : captionProblems(args.caption, targets as Target[])[0];
   if (tooLong) refuse(tooLong.problem === "hashtags" ? "Instagram allows at most 30 hashtags in one caption." : `The caption is too long for ${platformName(tooLong.target as "FB" | "IG")}.`);
   if (args.when !== undefined) {
-    const problem = scheduleProblem(targets, baghdadLocalToUtc(args.when), new Date(), dict("en").actions.publish);
-    if (problem) refuse(`${problem} (The time is Baghdad time, between 10 minutes and 60 days from now.)`);
+    const zone = currentZone();
+    const problem = scheduleProblem(targets, localToUtc(args.when, zone), new Date(), dict("en").actions.publish, isSkippedTime(args.when, zone));
+    if (problem) refuse(`${problem} ${clockWords("(The time is Baghdad time, between 10 minutes and 60 days from now.)", zone)}`);
   }
   const shop = await shopFor(ctx, args.product);
   const problem = await postProblem(ctx.tenantId, args, attachmentsOf(ctx), shop.conns);

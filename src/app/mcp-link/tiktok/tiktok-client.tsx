@@ -22,6 +22,7 @@ export function TikTokLinkClient({
   mediaUrls,
   isVideo,
   when,
+  zone,
   autoAddMusic,
   coverMs,
 }: {
@@ -32,6 +33,8 @@ export function TikTokLinkClient({
   mediaUrls?: string[];
   isVideo: boolean;
   when: string | null;
+  /** The workspace's time zone: `when` is shown on its clock. */
+  zone?: string;
   /** Set by the AI app for a photo post: recommended music is (or is not) added. Shown, so nothing is hidden from the creator. */
   autoAddMusic?: boolean;
   /** Set by the AI app for a video: the cover frame, in milliseconds. Shown. */
@@ -165,7 +168,7 @@ export function TikTokLinkClient({
         <textarea id="tt-caption" className="gm-input" dir="auto" rows={4} value={caption} onChange={(e) => setCaption(e.target.value)} />
       </div>
 
-      {when && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokPlanned(kuDateTime(when, t))}</p>}
+      {when && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokPlanned(kuDateTime(when, t, zone))}</p>}
       {!isVideo && autoAddMusic !== undefined && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokMusic(autoAddMusic)}</p>}
       {isVideo && coverMs !== undefined && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokCover(coverMs / 1000)}</p>}
 

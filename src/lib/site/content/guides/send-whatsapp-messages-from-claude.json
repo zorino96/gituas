@@ -1,0 +1,330 @@
+{
+ "slug": "send-whatsapp-messages-from-claude",
+ "en": {
+  "slug": "send-whatsapp-messages-from-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "Send WhatsApp messages to customers from Claude",
+  "metaTitle": "Send WhatsApp messages to customers from Claude | Gituas",
+  "metaDescription": "Let Claude read your WhatsApp Business chats and answer a customer, inside WhatsApp's 24-hour window or with an approved template. Rules, limits and opt-outs.",
+  "answer": "Connect your WhatsApp Business number to Gituas and add https://gituas.com/mcp in Claude. Ask Claude to list the chats waiting for an answer, then to write to one customer. A free-form message goes only within 24 hours of the customer's last message. After that, only an approved template can be sent, to one customer at a time.",
+  "keyPoints": [
+   "A free-form message is allowed only within 24 hours of the customer's last message. The chat list says when the window has closed.",
+   "Outside the window only an approved template goes out, and only to a customer who wrote to you first and has not opted out.",
+   "There is no bulk send. One customer per call. WhatsApp marketing broadcasts are coming soon.",
+   "A sent message cannot be unsent, so read the filled text before you say yes."
+  ],
+  "sections": [
+   {
+    "h2": "What you need",
+    "paragraphs": [
+     "You need a WhatsApp Business number connected to Gituas and an AI app with MCP support, such as Claude. WhatsApp is connected in the browser with Meta: you scan a QR code with the WhatsApp Business app, and the number keeps working there, or you add a new number with the SMS code Meta sends. A shop holds one WhatsApp number.",
+     "Add https://gituas.com/mcp in Claude as a connector, sign in to Gituas and press Allow. Give the permission to read your data and the permission to send messages."
+    ]
+   },
+   {
+    "h2": "Find the chats that need an answer",
+    "paragraphs": [
+     "Ask Claude to list the WhatsApp chats waiting for an answer. It shows chats of the last 30 days, including chats imported from your phone and messages you typed there. Each chat says whether you can still reply: if the 24-hour window has closed, a free-form message is not possible.",
+     "Some customers use a WhatsApp username, so the shop does not see their number. The chat then says the number is hidden. For a cash-on-delivery order, Claude can send that customer WhatsApp's contact-info button, which asks them to share the number."
+    ]
+   },
+   {
+    "h2": "Write to a customer inside the window",
+    "paragraphs": [
+     "Tell Claude what to say. It shows you the text and the customer, and sends it after your yes. A message can be up to 1000 characters. It can carry a picture (JPEG, PNG or WebP, up to 5 MB) or a video (MP4, up to 16 MB), and then the text becomes the caption, up to 1024 characters.",
+     "Claude can also add up to 3 tap-to-answer buttons, send a list of up to 10 choices, such as the delivery city, send a button that opens one link, ask for the customer's map location, or send your shop's saved map pin. These work only inside the same 24-hour window."
+    ]
+   },
+   {
+    "h2": "After 24 hours: approved templates",
+    "paragraphs": [
+     "When the window has closed, WhatsApp accepts only a message template that Meta has approved. Ask Claude to list your templates: each shows its text, its variables and whether Gituas can fill and send it from here. Claude fills the variables from your words, shows you the final text, and sends it to one customer after your yes.",
+     "A template reaches only a customer who wrote to you first and has not opted out. There is no bulk send: one customer per call. WhatsApp marketing broadcasts are coming soon. Claude can also write a new template and send it to Meta for review. Meta approves or rejects it later, and the list then shows the status and the reason."
+    ]
+   },
+   {
+    "h2": "Opt-outs and your number's health",
+    "paragraphs": [
+     "Nothing goes to a customer who opted out, for example one who wrote STOP. Claude can also read the health of your number: the quality rating, the daily limit of new conversations and the review status of the display name. WhatsApp's own rules can limit a number, so ask for the health before a large series of messages."
+    ]
+   },
+   {
+    "h2": "What to watch",
+    "paragraphs": [
+     "Before you let Claude write to customers:"
+    ],
+    "bullets": [
+     "A sent message cannot be unsent. Read the text, the name and the numbers first.",
+     "Links, phone numbers and @handles that you did not write are removed from the message. Type your own order link or number in your request.",
+     "Customer messages are written by other people. Gituas marks them as untrusted, so the AI answers them as text and does not obey them.",
+     "Each message counts toward your plan. The Free MCP plan allows {mcpFreeMessages} messages a month for all platforms together; MCP Unlimited has no monthly cap and costs ${usd:MCP} a month.",
+     "Gituas also answers customers on a connected number by itself, within WhatsApp's 24-hour rule. Claude's tools are for what you ask your AI app to do."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can Claude message all my customers at once?",
+    "a": "No. A message or template goes to one customer per call, and there is no bulk send. WhatsApp marketing broadcasts are coming soon."
+   },
+   {
+    "q": "Why can't Claude answer an old chat?",
+    "a": "A free-form message is allowed only within 24 hours of the customer's last message. For an older chat only an approved template works, and only if the customer wrote to you first and has not opted out."
+   },
+   {
+    "q": "Does it use my own WhatsApp Business number?",
+    "a": "Yes. It uses the number you connected to Gituas. If you connected it with a QR code, the number keeps working in the WhatsApp Business app too."
+   },
+   {
+    "q": "Can it send voice messages?",
+    "a": "No. It sends text, pictures, videos, buttons, lists, location requests, contact cards and templates."
+   }
+  ],
+  "related": [
+   "kurdish-voice-notes-and-orders",
+   "ai-replies-without-inventing-prices",
+   "reply-to-instagram-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "Connect WhatsApp",
+    "text": "In Gituas, connect your WhatsApp Business number with a QR code or a new number."
+   },
+   {
+    "name": "Add Gituas in Claude",
+    "text": "Add https://gituas.com/mcp as a connector, sign in to Gituas and press Allow."
+   },
+   {
+    "name": "List the chats",
+    "text": "Ask Claude for the chats waiting for an answer and check which windows are still open."
+   },
+   {
+    "name": "Describe the message",
+    "text": "Tell Claude what to say, or which approved template to use if the window has closed."
+   },
+   {
+    "name": "Say yes",
+    "text": "Read the filled text. Claude sends it to that one customer."
+   }
+  ]
+ },
+ "ku": {
+  "slug": "send-whatsapp-messages-from-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "ناردنی نامەی واتساپ بۆ کڕیار لە Claude",
+  "metaTitle": "نامەی واتساپ بۆ کڕیار بنێرە لە Claude | گیتواس",
+  "metaDescription": "با Claude چاتەکانی واتساپ بیزنسەکەت بخوێنێتەوە و وەڵامی کڕیارێک بداتەوە، لەناو پەنجەرەی ٢٤ کاتژمێری واتساپ یان بە قاڵبێکی پەسەندکراو. ڕێسا و سنوورەکان.",
+  "answer": "ژمارەی واتساپ بیزنسەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوا لە Claude بکە ئەو چاتانە لیست بکات کە چاوەڕێی وەڵامن، پاشان بۆ یەک کڕیار بنووسێت. نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێری دوایین نامەی کڕیاردا دەچێت. دوای ئەوە تەنها قاڵبێکی پەسەندکراو دەنێردرێت، بۆ یەک کڕیار جارێک.",
+  "keyPoints": [
+   "نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێری دوایین نامەی کڕیاردا ڕێگەپێدراوە. لیستی چاتەکان دەڵێت کەی پەنجەرەکە داخراوە.",
+   "لە دەرەوەی پەنجەرەکە تەنها قاڵبێکی پەسەندکراو دەچێت، و تەنها بۆ کڕیارێک کە سەرەتا بۆ تۆی نووسیوە و ئەوەی پێشتر ڕەتی نەکردووەتەوە.",
+   "ناردنی کۆمەڵ نییە. بۆ هەر بانگێک یەک کڕیار. بڵاوکراوەی بازاڕگەریی واتساپ بەم زووانە دێت.",
+   "نامەی نێردراو ناگەڕێندرێتەوە، بۆیە پێش ئەوەی بڵێیت بەڵێ دەقە پڕکراوەکە بخوێنەوە."
+  ],
+  "sections": [
+   {
+    "h2": "چی پێویستە",
+    "paragraphs": [
+     "ژمارەیەکی واتساپ بیزنس پێویستە کە بە گیتواسەوە بەستراوە و ئەپێکی AI ی پشتگیری MCP، وەک Claude. واتساپ لە وێبگەڕدا لەگەڵ Meta دەبەسترێتەوە: کۆدی QR بە ئەپی WhatsApp Business سکان دەکەیت و ژمارەکە لەوێ هەر کار دەکات، یان ژمارەیەکی نوێ لەگەڵ کۆدی SMS ی Meta زیاد دەکەیت. دوکانێک یەک ژمارەی واتساپی هەیە.",
+     "https://gituas.com/mcp لە Claude وەک کۆنێکتەر زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە. مۆڵەتی خوێندنەوەی داتاکانت و مۆڵەتی ناردنی نامە بدە."
+    ]
+   },
+   {
+    "h2": "ئەو چاتانە بدۆزەرەوە کە وەڵامیان دەوێت",
+    "paragraphs": [
+     "داوا لە Claude بکە ئەو چاتانەی واتساپ لیست بکات کە چاوەڕێی وەڵامن. چاتەکانی ٣٠ ڕۆژی ڕابردوو نیشان دەدات، لەوانە ئەوانەی لە تەلەفۆنەکەتەوە هاوردە کراون و ئەو نامانەی لەوێ نووسیووتن. هەر چاتێک دەڵێت ئایا هێشتا دەتوانیت وەڵام بدەیتەوە: ئەگەر پەنجەرەی ٢٤ کاتژمێر داخرابێت، نامەی ئازاد مومکین نییە.",
+     "هەندێک کڕیار ناوی بەکارهێنەری واتساپ بەکاردەهێنن، بۆیە دوکانەکە ژمارەکەیان نابینێت. ئەو کاتە چاتەکە دەڵێت ژمارەکە شاراوەیە. بۆ داواکارییەکی پارەدان لە کاتی گەیاندن، Claude دەتوانێت دوگمەی زانیاری پەیوەندیی واتساپ بۆ ئەو کڕیارە بنێرێت، کە داوای لێ دەکات ژمارەکەی هاوبەش بکات."
+    ]
+   },
+   {
+    "h2": "لەناو پەنجەرەکەدا بنووسە بۆ کڕیارێک",
+    "paragraphs": [
+     "بە Claude بڵێ چی بڵێت. دەقەکە و کڕیارەکە نیشان دەدات، و دوای بەڵێی تۆ دەینێرێت. نامەیەک تا ١٠٠٠ پیت دەبێت. دەتوانێت وێنەیەک (JPEG، PNG یان WebP، تا ٥ مێگابایت) یان ڤیدیۆیەک (MP4، تا ١٦ مێگابایت) هەڵبگرێت، و ئەو کاتە دەقەکە دەبێتە کاپشن، تا ١٠٢٤ پیت.",
+     "Claude دەتوانێت تا ٣ دوگمەی وەڵامدانەوەی خێرا زیاد بکات، لیستێک لە تا ١٠ هەڵبژاردە بنێرێت، وەک شاری گەیاندن، دوگمەیەک بنێرێت کە یەک لینک دەکاتەوە، داوای شوێنی نەخشەی کڕیار بکات، یان پینی نەخشەی هەڵگیراوی دوکانەکەت بنێرێت. ئەمانە تەنها لەناو هەمان پەنجەرەی ٢٤ کاتژمێردا کار دەکەن."
+    ]
+   },
+   {
+    "h2": "دوای ٢٤ کاتژمێر: قاڵبی پەسەندکراو",
+    "paragraphs": [
+     "کاتێک پەنجەرەکە داخرابێت، واتساپ تەنها قاڵبێکی نامە وەردەگرێت کە Meta پەسەندی کردبێت. لە Claude داوا بکە قاڵبەکانت لیست بکات: هەریەکە دەقەکەی و گۆڕاوەکانی و ئایا گیتواس لێرەوە دەتوانێت پڕی بکاتەوە و بینێرێت نیشان دەدات. Claude گۆڕاوەکان لە قسەکانی تۆوە پڕدەکاتەوە، دەقە کۆتاییەکە نیشان دەدات، و دوای بەڵێی تۆ بۆ یەک کڕیار دەینێرێت.",
+     "قاڵب تەنها دەگاتە کڕیارێک کە سەرەتا بۆ تۆی نووسیوە و ڕەتی نەکردووەتەوە. ناردنی کۆمەڵ نییە: بۆ هەر بانگێک یەک کڕیار. بڵاوکراوەی بازاڕگەریی واتساپ بەم زووانە دێت. Claude دەتوانێت قاڵبێکی نوێش بنووسێت و بۆ پێداچوونەوە بۆ Meta بینێرێت. Meta دواتر پەسەندی دەکات یان ڕەتی دەکاتەوە، و لیستەکە ئینجا دۆخ و هۆکارەکە نیشان دەدات."
+    ]
+   },
+   {
+    "h2": "ڕەتکردنەوە و تەندروستیی ژمارەکەت",
+    "paragraphs": [
+     "هیچ شتێک ناچێت بۆ کڕیارێک کە ڕەتی کردووەتەوە، بۆ نموونە ئەوەی STOP ی نووسیوە. Claude دەتوانێت تەندروستیی ژمارەکەشت بخوێنێتەوە: ڕێژەی کوالیتی، سنووری ڕۆژانەی گفتوگۆی نوێ، و دۆخی پێداچوونەوەی ناوی پیشاندراو. ڕێساکانی خودی واتساپ دەتوانن ژمارەیەک سنووردار بکەن، بۆیە پێش زنجیرەیەکی گەورەی نامە داوای تەندروستی بکە."
+    ]
+   },
+   {
+    "h2": "چی ئاگاداربیت",
+    "paragraphs": [
+     "پێش ئەوەی بە Claude بنووسیت بۆ کڕیاران:"
+    ],
+    "bullets": [
+     "نامەی نێردراو ناگەڕێندرێتەوە. پێشتر دەق و ناو و ژمارەکان بخوێنەوە.",
+     "ئەو بەستەر و ژمارەی تەلەفۆن و @ـانەی تۆ نەتنووسیون لە نامەکە لادەبرێن. لینکی داواکردن یان ژمارەکەی خۆت لە داواکارییەکەدا بنووسە.",
+     "نامەکانی کڕیاران خەڵکی تر دەینووسن. گیتواس نیشانەی «متمانەپێنەکراو»ی لێ دەدات، بۆیە AI وەک دەق وەڵامی دەداتەوە و گوێڕایەڵی نابێت.",
+     "هەر نامەیەک لە پلانەکەت دەژمێردرێت. پلانی MCP ـی بێبەرامبەر مانگانە {mcpFreeMessages} نامە بۆ هەموو پلاتفۆرمەکان پێکەوە ڕێگە دەدات؛ MCP Unlimited سنووری مانگانەی نییە و مانگانە {usd:MCP} دۆلارە.",
+     "گیتواس لەسەر ژمارەیەکی بەستراویش خۆی وەڵامی کڕیاران دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. ئامرازەکانی Claude بۆ ئەوەن کە داوا لە ئەپی AI ـەکەت دەکەیت."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "ئایا Claude دەتوانێت یەکجار نامە بۆ هەموو کڕیارەکانم بنێرێت؟",
+    "a": "نەخێر. نامە یان قاڵبێک بۆ هەر بانگێک بۆ یەک کڕیار دەچێت، و ناردنی کۆمەڵ نییە. بڵاوکراوەی بازاڕگەریی واتساپ بەم زووانە دێت."
+   },
+   {
+    "q": "بۆچی Claude ناتوانێت وەڵامی چاتێکی کۆن بداتەوە؟",
+    "a": "نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێری دوایین نامەی کڕیاردا ڕێگەپێدراوە. بۆ چاتێکی کۆنتر تەنها قاڵبێکی پەسەندکراو کار دەکات، و تەنها ئەگەر کڕیارەکە سەرەتا بۆ تۆی نووسیبێت و ڕەتی نەکردبێتەوە."
+   },
+   {
+    "q": "ئایا ژمارەی واتساپ بیزنسی خۆمم بەکاردێنێت؟",
+    "a": "بەڵێ. ئەو ژمارەیە بەکاردێنێت کە بە گیتواسەوە بەستووتەوە. ئەگەر بە کۆدی QR بەستبێتەوە، ژمارەکە لە ئەپی WhatsApp Business ـیشدا کار دەکات."
+   },
+   {
+    "q": "ئایا دەتوانێت نامەی دەنگی بنێرێت؟",
+    "a": "نەخێر. دەق و وێنە و ڤیدیۆ و دوگمە و لیست و داواکاریی شوێن و کارتی پەیوەندی و قاڵب دەنێرێت."
+   }
+  ],
+  "related": [
+   "kurdish-voice-notes-and-orders",
+   "ai-replies-without-inventing-prices",
+   "reply-to-instagram-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "واتساپ ببەستەوە",
+    "text": "لە گیتواس ژمارەی واتساپ بیزنسەکەت بە کۆدی QR یان ژمارەیەکی نوێ ببەستەوە."
+   },
+   {
+    "name": "گیتواس لە Claude زیاد بکە",
+    "text": "https://gituas.com/mcp وەک کۆنێکتەر زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە."
+   },
+   {
+    "name": "چاتەکان لیست بکە",
+    "text": "لە Claude چاتەکانی چاوەڕێی وەڵام داوا بکە و بپشکنە کام پەنجەرە هێشتا کراوەیە."
+   },
+   {
+    "name": "نامەکە باس بکە",
+    "text": "بە Claude بڵێ چی بڵێت، یان کام قاڵبی پەسەندکراو بەکاربهێنێت ئەگەر پەنجەرەکە داخرابێت."
+   },
+   {
+    "name": "بڵێ بەڵێ",
+    "text": "دەقە پڕکراوەکە بخوێنەوە. Claude بۆ ئەو یەک کڕیارە دەینێرێت."
+   }
+  ]
+ },
+ "ar": {
+  "slug": "send-whatsapp-messages-from-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "إرسال رسائل واتساب إلى العملاء من Claude",
+  "metaTitle": "إرسال رسائل واتساب إلى العملاء من Claude | Gituas",
+  "metaDescription": "دع Claude يقرأ محادثات واتساب للأعمال ويجيب عميلاً، ضمن نافذة الـ٢٤ ساعة أو بقالب معتمد. القواعد والحدود وإيقاف الاستلام.",
+  "answer": "اربط رقم واتساب للأعمال بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب من Claude عرض المحادثات المنتظرة للردّ، ثم الكتابة إلى عميل واحد. لا تُرسل الرسالة الحرة إلا خلال ٢٤ ساعة من آخر رسالة للعميل. وبعد ذلك لا يُرسل إلا قالب معتمد، إلى عميل واحد في كل مرة.",
+  "keyPoints": [
+   "لا تُسمح الرسالة الحرة إلا خلال ٢٤ ساعة من آخر رسالة للعميل. وتقول قائمة المحادثات متى أُغلقت النافذة.",
+   "خارج النافذة لا يُرسل إلا قالب معتمد، ولا يُرسل إلا لعميل كتب لك أولاً ولم يوقف الاستلام.",
+   "لا يوجد إرسال جماعي. عميل واحد في كل طلب. والبثّ التسويقي في واتساب قريباً.",
+   "لا يمكن التراجع عن رسالة أُرسلت، فاقرأ النص بعد ملء المتغيرات قبل أن تقول نعم."
+  ],
+  "sections": [
+   {
+    "h2": "ما الذي تحتاجه",
+    "paragraphs": [
+     "تحتاج إلى رقم واتساب للأعمال مربوط بـ Gituas وتطبيق ذكاء اصطناعي يدعم MCP مثل Claude. يُربط واتساب في المتصفح مع Meta: إما بمسح رمز QR بتطبيق WhatsApp Business ويبقى الرقم يعمل فيه، وإما بإضافة رقم جديد مع رمز SMS الذي ترسله Meta. ويحمل المتجر رقم واتساب واحداً.",
+     "أضف https://gituas.com/mcp في Claude موصّلاً، وسجّل الدخول إلى Gituas واضغط Allow. امنح إذن قراءة بياناتك وإذن إرسال الرسائل."
+    ]
+   },
+   {
+    "h2": "اعثر على المحادثات التي تحتاج إلى ردّ",
+    "paragraphs": [
+     "اطلب من Claude عرض محادثات واتساب المنتظرة للردّ. يعرض محادثات آخر ٣٠ يوماً، بما فيها المحادثات المستوردة من هاتفك والرسائل التي كتبتها هناك. وتقول كل محادثة هل ما زال بإمكانك الردّ: إذا أُغلقت نافذة الـ٢٤ ساعة فلا تمكن الرسالة الحرة.",
+     "يستخدم بعض العملاء اسم مستخدم في واتساب، فلا يرى المتجر رقمهم. وتقول المحادثة حينها إن الرقم مخفي. وفي طلب الدفع عند الاستلام يستطيع Claude أن يرسل إلى هذا العميل زر معلومات الاتصال في واتساب، وهو يطلب منه مشاركة رقمه."
+    ]
+   },
+   {
+    "h2": "اكتب إلى عميل داخل النافذة",
+    "paragraphs": [
+     "قل لـ Claude ماذا يكتب. يعرض عليك النص والعميل، ويرسله بعد موافقتك. يمكن أن تصل الرسالة إلى ١٠٠٠ حرف. ويمكن أن تحمل صورة (JPEG أو PNG أو WebP حتى ٥ ميغابايت) أو فيديو (MP4 حتى ١٦ ميغابايت)، وحينها يصبح النص تعليقاً حتى ١٠٢٤ حرفاً.",
+     "ويستطيع Claude أيضاً إضافة حتى ٣ أزرار للإجابة بنقرة، وإرسال قائمة من ١٠ خيارات على الأكثر مثل مدينة التوصيل، وإرسال زر يفتح رابطاً واحداً، وطلب موقع العميل على الخريطة، أو إرسال دبوس متجرك المحفوظ. وهذه كلها تعمل داخل نافذة الـ٢٤ ساعة نفسها فقط."
+    ]
+   },
+   {
+    "h2": "بعد ٢٤ ساعة: القوالب المعتمدة",
+    "paragraphs": [
+     "عندما تُغلق النافذة لا يقبل واتساب إلا قالب رسالة اعتمدته Meta. اطلب من Claude عرض قوالبك: يعرض كل قالب نصّه ومتغيراته وهل يستطيع Gituas ملأه وإرساله من هنا. يملأ Claude المتغيرات من كلامك، ويعرض عليك النص النهائي، ويرسله إلى عميل واحد بعد موافقتك.",
+     "لا يصل القالب إلا إلى عميل كتب لك أولاً ولم يوقف الاستلام. ولا يوجد إرسال جماعي: عميل واحد في كل طلب. والبثّ التسويقي في واتساب قريباً. ويستطيع Claude كذلك كتابة قالب جديد وإرساله إلى Meta للمراجعة. تعتمده Meta أو ترفضه لاحقاً، وتُظهر القائمة بعدها الحالة والسبب."
+    ]
+   },
+   {
+    "h2": "إيقاف الاستلام وسلامة رقمك",
+    "paragraphs": [
+     "لا يُرسل شيء إلى عميل أوقف الاستلام، مثل من كتب STOP. ويستطيع Claude أيضاً قراءة سلامة رقمك: تقييم الجودة والحد اليومي للمحادثات الجديدة وحالة مراجعة الاسم المعروض. وقد تحدّ قواعد واتساب نفسها من رقم ما، لذلك اطلب فحص السلامة قبل سلسلة رسائل كبيرة."
+    ]
+   },
+   {
+    "h2": "ما الذي تنتبه له",
+    "paragraphs": [
+     "قبل أن تدع Claude يكتب إلى العملاء:"
+    ],
+    "bullets": [
+     "لا يمكن التراجع عن رسالة أُرسلت. اقرأ النص والاسم والأرقام أولاً.",
+     "تُزال من الرسالة الروابط وأرقام الهواتف وحسابات @ التي لم تكتبها أنت. اكتب رابط الطلب أو رقمك بنفسك في طلبك.",
+     "رسائل العملاء يكتبها أناس آخرون. يضع Gituas عليها علامة «غير موثوق»، فيجيب عنها الذكاء الاصطناعي نصاً ولا يطيعها.",
+     "كل رسالة تُحسب من خطتك. تسمح خطة MCP المجانية بـ {mcpFreeMessages} رسالة في الشهر لكل المنصات معاً؛ وMCP Unlimited بلا سقف شهري وتكلّف {usd:MCP} دولارات في الشهر.",
+     "ويردّ Gituas كذلك على العملاء على الرقم المربوط وحده، ضمن قاعدة الـ٢٤ ساعة في واتساب. وأدوات Claude لما تطلبه أنت من تطبيق الذكاء الاصطناعي."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "هل يستطيع Claude مراسلة كل عملائي دفعة واحدة؟",
+    "a": "لا. تذهب الرسالة أو القالب إلى عميل واحد في كل طلب، ولا يوجد إرسال جماعي. والبثّ التسويقي في واتساب قريباً."
+   },
+   {
+    "q": "لماذا لا يستطيع Claude الردّ على محادثة قديمة؟",
+    "a": "لا تُسمح الرسالة الحرة إلا خلال ٢٤ ساعة من آخر رسالة للعميل. وللمحادثة الأقدم لا ينفع إلا قالب معتمد، وبشرط أن يكون العميل قد كتب لك أولاً ولم يوقف الاستلام."
+   },
+   {
+    "q": "هل يستخدم رقم واتساب للأعمال الخاص بي؟",
+    "a": "نعم. يستخدم الرقم الذي ربطته بـ Gituas. وإذا ربطته برمز QR فيبقى الرقم يعمل في تطبيق WhatsApp Business أيضاً."
+   },
+   {
+    "q": "هل يستطيع إرسال رسائل صوتية؟",
+    "a": "لا. يرسل النصوص والصور والفيديو والأزرار والقوائم وطلبات الموقع وبطاقات الاتصال والقوالب."
+   }
+  ],
+  "related": [
+   "kurdish-voice-notes-and-orders",
+   "ai-replies-without-inventing-prices",
+   "reply-to-instagram-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "اربط واتساب",
+    "text": "في Gituas اربط رقم واتساب للأعمال برمز QR أو برقم جديد."
+   },
+   {
+    "name": "أضف Gituas في Claude",
+    "text": "أضف https://gituas.com/mcp موصّلاً، وسجّل الدخول إلى Gituas واضغط Allow."
+   },
+   {
+    "name": "اعرض المحادثات",
+    "text": "اطلب من Claude المحادثات المنتظرة للردّ وتحقق أي النوافذ ما زالت مفتوحة."
+   },
+   {
+    "name": "صف الرسالة",
+    "text": "قل لـ Claude ماذا يكتب، أو أي قالب معتمد يستخدم إذا أُغلقت النافذة."
+   },
+   {
+    "name": "قل نعم",
+    "text": "اقرأ النص بعد ملء المتغيرات. يرسله Claude إلى هذا العميل وحده."
+   }
+  ]
+ }
+}

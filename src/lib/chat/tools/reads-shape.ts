@@ -15,8 +15,10 @@ import { needsYou } from "@/lib/shop/forms";
 import { formatMoney } from "@/lib/shop/money";
 import { baseOf } from "../kinds";
 import type { ChatKind, ViewBlock } from "../types";
-import { baghdadIso, clip, compact, countBy, isolateLtr, majorUnits, modelText, VIEW_TEXT_MAX } from "./reads-shared";
+import { localIso, clip, compact, countBy, isolateLtr, majorUnits, modelText, VIEW_TEXT_MAX } from "./reads-shared";
 import { words } from "./reads-words";
+import { currentZone } from "@/lib/zone-scope";
+import { DEFAULT_ZONE } from "@/lib/time-zone";
 
 const statusName = (t: Dict, s: string): string => (t.orders.status as Record<string, string>)[s] ?? s;
 // WhatsApp is not one of the dictionary's social platforms: its name is the WhatsApp screen's.
@@ -61,7 +63,7 @@ export function orderForModel(o: OrderRow): Record<string, unknown> {
     cod: o.cod,
     city: cityLabel(o.city, "en") || undefined,
     source: o.source,
-    createdAt: baghdadIso(o.createdAt),
+    createdAt: localIso(o.createdAt),
     note: o.note ? modelText(o.note) : undefined,
   });
 }
@@ -71,7 +73,7 @@ export function orderDetailForModel(o: OrderRow): Record<string, unknown> {
   const due = o.cod ? majorUnits(o.amountMinor + (o.deliveryFeeMinor ?? 0), o.currency) : undefined;
   return {
     ...orderForModel(o),
-    ...compact({ amountToCollect: due, detailsStage: o.collect ?? undefined, updatedAt: baghdadIso(o.updatedAt) }),
+    ...compact({ amountToCollect: due, detailsStage: o.collect ?? undefined, updatedAt: localIso(o.updatedAt) }),
     hasPhone: !!o.phone,
     hasAddress: !!o.address,
   };
@@ -93,7 +95,7 @@ export function ordersView(rows: OrderRow[], total: number, lang: Lang, t: Dict)
         productOf(o) || "—",
         formatMoney(o.amountMinor + (o.deliveryFeeMinor ?? 0), o.currency, lang),
         statusName(t, o.status),
-        kuDateTime(o.createdAt.toISOString(), t),
+        kuDateTime(o.createdAt.toISOString(), t, currentZone()),
       ]),
       more: total > rows.length ? total - rows.length : undefined,
       href: "/app/orders",
@@ -114,7 +116,7 @@ export function orderView(o: OrderRow, lang: Lang, t: Dict): ViewBlock[] {
     ...(o.deliveryFeeMinor !== null ? [{ label: t.orders.deliveryFee, value: formatMoney(o.deliveryFeeMinor, o.currency, lang) }] : []),
     { label: w.payment, value: o.cod ? t.orders.cod : w.paid },
     { label: w.status, value: statusName(t, o.status) },
-    { label: w.date, value: kuDateTime(o.createdAt.toISOString(), t) },
+    { label: w.date, value: kuDateTime(o.createdAt.toISOString(), t, currentZone()) },
     { label: w.source, value: (t.orders.source as Record<string, string>)[o.source] ?? w.byHand },
   ];
   if (o.note) items.push({ label: t.orders.note, value: clip(o.note, VIEW_TEXT_MAX) });
@@ -173,8 +175,8 @@ export function summarise(orders: readonly SummaryOrder[]): Summary {
 export function summaryForModel(range: string, from: Date, to: Date, now: Summary, before: number, cities: { city: string; orders: number }[]): Record<string, unknown> {
   return {
     range,
-    from: baghdadIso(from),
-    to: baghdadIso(to),
+    from: localIso(from),
+    to: localIso(to),
     orders: now.orders,
     sales: Object.fromEntries(Object.entries(now.salesMinor).map(([c, minor]) => [c, majorUnits(minor, c)])),
     byStatus: now.byStatus,
@@ -289,7 +291,7 @@ export function scheduledForModel(row: ScheduledRow): Record<string, unknown> {
   const p = postInput(row);
   return compact({
     id: row.id,
-    runAt: baghdadIso(row.runAt),
+    runAt: localIso(row.runAt),
     status: row.status,
     targets: p.targets,
     caption: clip(p.caption, 120),
@@ -312,7 +314,7 @@ export function scheduledView(rows: ScheduledRow[], lang: Lang, t: Dict, kind: C
         const p = postInput(r);
         return {
           title: clip(p.caption, 120) || (p.hasMedia ? w.withPhoto : "—"),
-          sub: [kuDateTime(r.runAt.toISOString(), t), p.targets.map((x) => platformName(t, x)).join(" + ")].filter(Boolean).join(" · "),
+          sub: [kuDateTime(r.runAt.toISOString(), t, currentZone()), p.targets.map((x) => platformName(t, x)).join(" + ")].filter(Boolean).join(" · "),
           badge: badge[r.status] ?? r.status,
         };
       }),
@@ -352,8 +354,8 @@ export function videoForModel(v: VideoRow): Record<string, unknown> {
     topic: v.topic ? modelText(v.topic, 120) : undefined,
     product: v.productName ? modelText(v.productName, 80) : undefined,
     caption: v.caption ? clip(v.caption, 120) : undefined,
-    createdAt: baghdadIso(v.createdAt),
-    postedAt: baghdadIso(v.postedAt),
+    createdAt: localIso(v.createdAt),
+    postedAt: localIso(v.postedAt),
     ready: !!watchable(v),
     problem: v.problem ?? undefined,
   });
@@ -367,7 +369,7 @@ export function videosView(rows: VideoRow[], lang: Lang, t: Dict): ViewBlock[] {
       title: t.video.listSec,
       items: rows.map((v) => ({
         title: clip(v.topic || v.caption || v.productName || t.video.wholeShop, 120),
-        sub: [v.productName, kuDateTime(v.createdAt.toISOString(), t), v.problem].filter(Boolean).join(" · "),
+        sub: [v.productName, kuDateTime(v.createdAt.toISOString(), t, currentZone()), v.problem].filter(Boolean).join(" · "),
         badge: (t.video.status as Record<string, string>)[v.status] ?? v.status,
         href: watchable(v),
       })),
@@ -428,7 +430,7 @@ export function commentForModel(c: CommentItem, brief?: { state: boolean; platfo
       platform: brief.platform ? c.platform : undefined,
       from: modelText(c.author, 40),
       text: modelText(c.text, 160),
-      day: baghdadIso(c.createdAt)?.slice(0, 10),
+      day: localIso(c.createdAt)?.slice(0, 10),
       state: brief.state ? c.state : undefined,
       autoReplied: c.autoReplied || undefined,
     });
@@ -438,7 +440,7 @@ export function commentForModel(c: CommentItem, brief?: { state: boolean; platfo
     platform: c.platform,
     from: modelText(c.author, 60),
     text: modelText(c.text),
-    at: baghdadIso(c.createdAt),
+    at: localIso(c.createdAt),
     state: c.state,
     replies: c.replies || undefined,
     onPost: c.postCaption ? clip(c.postCaption, 60) : undefined,
@@ -565,7 +567,7 @@ export function conversationForModel(c: ConversationItem, kind: ChatKind = "shop
     with: modelText(c.name, 60),
     lastFrom: c.lastFromUs ? sides(kind).us : sides(kind).them,
     last: modelText(c.lastText),
-    at: baghdadIso(c.at),
+    at: localIso(c.at),
     canReply: c.canReply,
     askedToStop: c.stop || undefined,
     answeredOnPhone: c.answeredOnPhone || undefined,
@@ -608,7 +610,7 @@ export function conversationsView(rows: ConversationItem[], total: number, onlyW
 /** The last messages of one conversation: who said it, what, when. */
 export function messagesForModel(c: MConversation, max = 12, kind: ChatKind = "shop"): Record<string, unknown>[] {
   const side = sides(kind);
-  return c.messages.slice(-max).map((m) => compact({ from: m.fromUs ? side.us : side.them, text: modelText(m.text), at: baghdadIso(m.createdAt) }));
+  return c.messages.slice(-max).map((m) => compact({ from: m.fromUs ? side.us : side.them, text: modelText(m.text), at: localIso(m.createdAt) }));
 }
 
 export function conversationView(c: MConversation, lang: Lang, t: Dict, kind: ChatKind = "shop"): ViewBlock[] {
@@ -697,21 +699,21 @@ export function settingsForModel(s: StoreRow, areas: readonly SettingsArea[], op
       likeComments: s.likeComments,
       autoHideSpam: s.autoHideSpam,
       expiryDays: s.expiryDays,
-      stopBefore: s.stopBefore ? baghdadIso(s.stopBefore)?.slice(0, 10) : undefined,
+      stopBefore: s.stopBefore ? localIso(s.stopBefore)?.slice(0, 10) : undefined,
       defaultDm: s.defaultDm ? clip(s.defaultDm, 300) : undefined,
     });
   }
   if (areas.includes("autopilot")) {
-    out.autopilot = compact({ mode: s.autoMode, worksAs: effectiveMode(s.autoMode, livePlan(s, opts.now)), postsPerDay: s.autoPerDay, lastPostAt: baghdadIso(s.autoLastAt) });
+    out.autopilot = compact({ mode: s.autoMode, worksAs: effectiveMode(s.autoMode, livePlan(s, opts.now)), postsPerDay: s.autoPerDay, lastPostAt: localIso(s.autoLastAt) });
   }
   if (areas.includes("video")) {
     out.dailyVideo = compact({
       available: opts.videoAvailable,
       mode: s.videoAutoMode,
       tier: s.videoAutoTier,
-      afterHourBaghdad: s.videoAutoHour,
+      [currentZone() === DEFAULT_ZONE ? "afterHourBaghdad" : "afterHour"]: s.videoAutoHour,
       videoLanguage: VIDEO_LANGUAGE[videoLangCode(s.videoLang)],
-      lastAt: baghdadIso(s.videoAutoLastAt),
+      lastAt: localIso(s.videoAutoLastAt),
     });
   }
   if (areas.includes("shop")) {

@@ -38,7 +38,7 @@
       {
         "aspect": "Scheduling",
         "bot": "Its pages describe a post scheduler for Facebook.",
-        "gituas": "Schedules Facebook and Instagram posts and Stories from 10 minutes to 30 days ahead, in Baghdad time. YouTube posts are scheduled in the app, and TikTok scheduling is coming soon."
+        "gituas": "Schedules Facebook and Instagram posts and Stories from 10 minutes to 30 days ahead, in your workspace's time zone (Baghdad time in Iraq). YouTube posts are scheduled in the app, and TikTok scheduling is coming soon."
       },
       {
         "aspect": "Prices",
@@ -141,7 +141,7 @@
       {
         "aspect": "کاتبەندکردن",
         "bot": "لاپەڕەکانی خشتەکەری پۆستێک بۆ فەیسبووک باس دەکەن.",
-        "gituas": "پۆستی فەیسبووک و ئینستاگرام و ستۆری کاتبەند دەکات، لە ١٠ خولەکەوە تا ٣٠ ڕۆژ لە پێش، بە کاتی بەغدا. یوتیوب لەناو ئەپەکەدا کاتبەند دەکرێت، و کاتبەندکردنی تیکتۆک بەم زووانە دێت."
+        "gituas": "پۆستی فەیسبووک و ئینستاگرام و ستۆری کاتبەند دەکات، لە ١٠ خولەکەوە تا ٣٠ ڕۆژ لە پێش، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا). یوتیوب لەناو ئەپەکەدا کاتبەند دەکرێت، و کاتبەندکردنی تیکتۆک بەم زووانە دێت."
       },
       {
         "aspect": "نرخەکان",
@@ -244,7 +244,7 @@
       {
         "aspect": "الجدولة",
         "bot": "تذكر صفحاته جدولة للمنشورات على فيسبوك.",
-        "gituas": "يجدول منشورات فيسبوك وإنستغرام والستوري من ١٠ دقائق إلى ٣٠ يوماً مقدماً، بتوقيت بغداد. وتُجدول منشورات يوتيوب داخل التطبيق، وجدولة تيك توك قريباً."
+        "gituas": "يجدول منشورات فيسبوك وإنستغرام والستوري من ١٠ دقائق إلى ٣٠ يوماً مقدماً، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق). وتُجدول منشورات يوتيوب داخل التطبيق، وجدولة تيك توك قريباً."
       },
       {
         "aspect": "الأسعار",

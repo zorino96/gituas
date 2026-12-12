@@ -9,7 +9,7 @@ import { isBsuid } from "@/lib/whatsapp/ids";
 import { isStopWord, mediaToken } from "@/lib/whatsapp/webhook";
 import { baseOf } from "../kinds";
 import type { ViewBlock } from "../types";
-import { baghdadIso, clip, compact, isolateLtr, modelText, VIEW_TEXT_MAX } from "./reads-shared";
+import { localIso, clip, compact, isolateLtr, modelText, VIEW_TEXT_MAX } from "./reads-shared";
 import type { ConversationItem } from "./reads-shape";
 import type { WaChat, WaLine } from "./reads-wa-live";
 import { words } from "./reads-words";
@@ -72,7 +72,7 @@ export function waItems(chats: readonly WaChat[], orderBuyers: ReadonlySet<strin
       at: last.at,
       canReply: open && !stop,
       stop: stop || undefined,
-      windowEndsAt: open && c.lastInboundAt ? (baghdadIso(Date.parse(c.lastInboundAt) + WA_WINDOW_MS) ?? undefined) : undefined,
+      windowEndsAt: open && c.lastInboundAt ? (localIso(Date.parse(c.lastInboundAt) + WA_WINDOW_MS) ?? undefined) : undefined,
       // The assistant's "needs you" mark is about a message the owner has since answered.
       flag: byPhone ? undefined : c.flag,
       orderOpen: orderBuyers.has(c.buyerId),
@@ -90,7 +90,7 @@ export function waItems(chats: readonly WaChat[], orderBuyers: ReadonlySet<strin
 /** The last messages of one WhatsApp chat for the model: who said it, what, when. The owner's own and Gituas' automatic ones are both "shop". */
 export function waMessagesForModel(chat: Pick<WaChat, "lines">, max = 12): Record<string, unknown>[] {
   return chat.lines.slice(-max).map((l) =>
-    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), media: l.media, at: baghdadIso(l.at) }),
+    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), media: l.media, at: localIso(l.at) }),
   );
 }
 

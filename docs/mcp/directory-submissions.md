@@ -72,6 +72,8 @@ Synced from the server; the portal flags missing titles or annotations (there sh
 
 Changed in 1.0.3, after the listing was published: 13 tools that overwrite or switch off something went from destructive false to true (`update_page_info`, `set_messenger_profile`, `set_persistent_menu`, `set_ice_breakers`, `set_whatsapp_ice_breakers`, `set_whatsapp_profile`, `set_shop_location`, `set_order_notices`, `set_instagram_comments`, `set_youtube_thumbnail`, `edit_whatsapp_template`, `hide_comment`, `send_typing_or_seen`). Behaviour is the same; Claude now shows its approval prompt on them too. Names, titles, descriptions and arguments did not change. If the directory asks about material changes, this is the one to name.
 
+Changed in 1.0.4: the descriptions of `schedule_post` and `list_scheduled_posts`. A time without an offset is read on the workspace's own time zone (Baghdad time unless another one is set in the app), and the list is written on that clock with its offset. Names, titles, arguments and hints did not change; for a workspace on Baghdad time the results did not change either.
+
 General (17)
 
 | Tool | Title | Type | readOnly | destructive | openWorld | 2-step |
@@ -283,7 +285,7 @@ Status words: **ready** (nothing to do), **missing-code** (an agent change in th
 
 | # | Item | Status | What is true today / what to do |
 | --- | --- | --- | --- |
-| 1 | Remote MCP over Streamable HTTP, public HTTPS URL | ready | `https://gituas.com/mcp`, 76 tools on the live server card; server 1.0.3 after the next deploy (1.0.2 was live on 2026-12-12) |
+| 1 | Remote MCP over Streamable HTTP, public HTTPS URL | ready | `https://gituas.com/mcp`, 76 tools on the live server card; server 1.0.4 after the next deploy (1.0.2 was live on 2026-12-12) |
 | 2 | OAuth discovery | ready | 401 carries `WWW-Authenticate: Bearer resource_metadata="https://gituas.com/.well-known/oauth-protected-resource"`; protected-resource `resource` = `https://gituas.com/mcp`, `authorization_servers` = `https://gituas.com` = AS `issuer` |
 | 3 | PKCE S256, auth code + refresh, `token_endpoint_auth_methods_supported` includes `none` | ready | all advertised in the AS metadata |
 | 4 | Client registration | ready (DCR) | `registration_endpoint` live; accepts any https redirect, so `https://chatgpt.com/connector_platform_oauth_redirect` and `https://chatgpt.com/connector/oauth/{callback_id}` register. CIMD (OpenAI's preferred method) is optional: add `client_id_metadata_document_supported: true` later (section 4 item 9) |
@@ -398,7 +400,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "commerce_description": "The plugin does not sell goods or services and has no checkout. Shop owners use it on their own shop accounts; Gituas subscriptions are bought on gituas.com, never inside ChatGPT.",
         "test_cases": { "positive": [], "negative": [] }
       },
-      "publication": { "release_notes": "First release. Server 1.0.3 with 76 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
+      "publication": { "release_notes": "First release. Server 1.0.4 with 76 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
     }
   }
 }

@@ -5,6 +5,9 @@
 // items. The person gets `view`: their own data in full (they own it). These helpers are for the first kind.
 
 import { exponentOf } from "@/lib/shop/money";
+import { localToUtc } from "@/lib/merchant/schedule";
+import { dayStart, DEFAULT_ZONE, offsetText, startOfDay, wallClock } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 import { foldForMatch, stripInvisible } from "../guard";
 
 /** Free text the model reads (names, notes, comments, messages) is cut to this many characters. */
@@ -87,14 +90,29 @@ export function baghdadIso(value: Date | string | number | null | undefined): st
   return `${new Date(ms + BAGHDAD_OFFSET_MS).toISOString().slice(0, 19)}+03:00`;
 }
 
+/** A moment on the workspace's clock with its offset: baghdadIso for a workspace on Baghdad time. Billing dates keep baghdadIso. */
+export function localIso(value: Date | string | number | null | undefined): string | null {
+  const zone = currentZone();
+  if (zone === DEFAULT_ZONE) return baghdadIso(value);
+  if (value === null || value === undefined || value === "") return null;
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? `${wallClock(ms, zone)}${offsetText(ms, zone)}` : null;
+}
+
+/** The instant today began on the workspace's clock. */
+export function startOfToday(now: number): number {
+  const zone = currentZone();
+  return zone === DEFAULT_ZONE ? startOfBaghdadDay(now) : startOfDay(now, zone);
+}
+
 /** The instant today began in Baghdad. */
 export function startOfBaghdadDay(now: number): number {
   return Math.floor((now + BAGHDAD_OFFSET_MS) / DAY) * DAY - BAGHDAD_OFFSET_MS;
 }
 
 /**
- * A date the model wrote ("2026-10-01", or a full ISO time) as an instant. A bare date means the start of that day in Baghdad.
- * Anything else is null, so the tool can refuse it and the model can correct itself.
+ * A date the model wrote ("2026-10-01", or a full ISO time) as an instant. A bare date means the start of that day on the workspace's clock
+ * (Baghdad time unless it has another). Anything else is null, so the tool can refuse it and the model can correct itself.
  */
 export function parseSince(text: string): Date | null {
   const t = text.trim();
@@ -108,6 +126,12 @@ export function parseSince(text: string): Date | null {
   // is never used. A time with Z or an offset keeps the one it was given.
   const rest = m[4];
   const hasZone = rest !== undefined && /(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(rest);
+  const zone = currentZone();
+  if (zone !== DEFAULT_ZONE && !hasZone) {
+    if (rest === undefined) return new Date(dayStart(t, zone));
+    const at = localToUtc(t.slice(0, 16), zone);
+    return Number.isNaN(at.getTime()) ? null : at;
+  }
   const d = new Date(rest === undefined ? `${t}T00:00:00+03:00` : hasZone ? t : `${t}+03:00`);
   return Number.isNaN(d.getTime()) ? null : d;
 }

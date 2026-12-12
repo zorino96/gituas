@@ -10,9 +10,9 @@ import type { ThreadSummary } from "@/lib/chat/types";
 import { kuDateTime } from "../../format";
 import { groupThreads } from "../chat-model";
 
-export function ChatHistoryView({ threads, base, d, now }: { threads: ThreadSummary[]; base: "/app"; d: Dict; now: number }) {
+export function ChatHistoryView({ threads, base, d, now, zone }: { threads: ThreadSummary[]; base: "/app"; d: Dict; now: number; zone?: string }) {
   const c = d.chat;
-  const groups = groupThreads(threads, now);
+  const groups = groupThreads(threads, now, zone);
   return (
     <div className="ch-hist">
       <div className="ch-hist-in">
@@ -39,7 +39,7 @@ export function ChatHistoryView({ threads, base, d, now }: { threads: ThreadSumm
                           return l ? <span className={`ch-dot ${l[1]}`} role="img" aria-label={l[0]} title={l[0]} /> : null;
                         })()}
                       </span>
-                      <small>{kuDateTime(t.lastMessageAt, d)}</small>
+                      <small>{kuDateTime(t.lastMessageAt, d, zone)}</small>
                     </Link>
                   </li>
                 ))}

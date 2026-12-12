@@ -17,6 +17,8 @@ import type { AutoHold } from "./hold";
 import { captionWithCredits, formatField, photosField, storyFormOf, storyTooShort as tooShort, type VideoFormat } from "./story-form";
 import { CopyButton, DownloadLink } from "./story-actions";
 import { StoryOptions } from "./story-options";
+import { inZone } from "@/lib/time-zone";
+import { useZone } from "../zone-context";
 
 type Tier = "LITE" | "PRO";
 
@@ -631,14 +633,16 @@ const routineIdea = (text: string): string => {
  * platforms count when it posts by itself, otherwise it only keeps the video for the owner to read.
  */
 function RoutineLine({ storeId, plan, mode, saved, onOff }: { storeId: string; plan: VideoAutoPlan; mode: string; saved: Props["auto"]; onOff: () => void }) {
-  const v = useT().video;
-  const pub = useT().publish;
+  const t = useT();
+  const v = t.video;
+  const pub = t.publish;
+  const zone = useZone();
   const { pending, message, run } = useSaver();
   const names = { FB: "Facebook", IG: "Instagram", YT: "YouTube" } as const;
   const posts = mode === "PUBLISH" && plan.targets.length > 0;
   const story = plan.kind === "story";
   const parts = [
-    v.routineEvery(`${String(saved.hour).padStart(2, "0")}:00`),
+    inZone(v.routineEvery(`${String(saved.hour).padStart(2, "0")}:00`), zone, t),
     `${story ? v.kindStory : v.kindAd}${story && plan.format === "wide" ? ` ${v.wideBadge}` : ""}`,
   ];
   return (
@@ -675,7 +679,9 @@ function RoutineLine({ storeId, plan, mode, saved, onOff }: { storeId: string; p
 }
 
 function AutoCard({ storeId, auto, plan, hold, allowances, canPublish }: { storeId: string; auto: Props["auto"]; plan: VideoAutoPlan | null; hold: AutoHold | null; allowances: Props["allowances"]; canPublish: boolean }) {
-  const v = useT().video;
+  const t = useT();
+  const v = t.video;
+  const zone = useZone();
   const { pending, message, run } = useSaver();
   const [mode, setMode] = useState(auto.mode);
   // The tier follows the plan: a plan with Opus videos has no Haiku ones, and the others the other way round.
@@ -724,7 +730,7 @@ function AutoCard({ storeId, auto, plan, hold, allowances, canPublish }: { store
               </button>
             </div>
             <label className="gm-hint" style={{ margin: 0 }}>
-              {v.autoHour}{" "}
+              {inZone(v.autoHour, zone, t)}{" "}
               <select className="gm-input gm-ltr" style={{ width: 96, display: "inline-block" }} value={hour} onChange={(e) => setHour(Number(e.target.value))}>
                 {Array.from({ length: 24 }, (_, h) => (
                   <option key={h} value={h}>

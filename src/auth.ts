@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
 import { normalizeEmail, verifyPassword } from "@/lib/password";
+import { keepSignupSource, regionOfRequest } from "@/lib/workspace/birth";
 
 /** Guessing throttle: this many failed passwords per address AND connection per window. */
 export const MAX_FAILURES = 10;
@@ -163,7 +164,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // user row — at signIn time a first-time OAuth user does not have their
     // database id yet. currentWorkspace() also creates one lazily as a backstop.
     async createUser({ user }) {
-      if (user.id) await ensureWorkspace(user.id, user.name);
+      if (!user.id) return;
+      await ensureWorkspace(user.id, user.name);
+      await keepSignupSource(user.id);
     },
     // Google has already verified the address, but Auth.js stores OAuth users
     // with emailVerified null — which would keep them from accepting invites.
@@ -206,6 +209,7 @@ export async function ensureWorkspace(userId: string, name?: string | null) {
         name: name?.trim() || "هەژمارەکانم",
         slug: `t-${userId.slice(0, 8)}${userId.slice(-4)}`,
         ownerId: userId,
+        region: await regionOfRequest(),
         memberships: { create: { userId, role: "OWNER" } },
       },
       select: { id: true },

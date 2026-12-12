@@ -38,12 +38,14 @@ import { waConversationView, waItems, waMessagesForModel } from "./reads-wa-shap
 import {
   cap,
   baghdadIso,
+  localIso,
   clip,
   MODEL_ITEMS_MAX,
   compact,
   counts,
   parseSince,
   startOfBaghdadDay,
+  startOfToday,
   withinDeadline,
 } from "./reads-shared";
 import {
@@ -79,6 +81,8 @@ import {
 } from "./reads-shape";
 import { get_tiktok_boost_brief } from "./reads-tiktok-ads";
 import { words } from "./reads-words";
+import { DEFAULT_ZONE } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 
 const DAY = 86_400_000;
 const SHOP = ["shop"] as const;
@@ -151,7 +155,7 @@ const get_account_state = defineRead({
       ...(state.messagesWaitingForOwnerThisWeek ? [{ label: w.waitingForYou, value: t.fmt.num(state.messagesWaitingForOwnerThisWeek) }] : []),
     ];
     const view: ViewBlock[] = [{ kind: "stats", title: w.account, items }];
-    return { data: { now: baghdadIso(Date.now()), ...state }, view };
+    return { data: { now: localIso(Date.now()), ...state }, view };
   },
 });
 
@@ -171,7 +175,7 @@ const orders_summary = defineRead({
     const t = dict(ctx.lang);
     const now = Date.now();
     const length = args.range === "today" ? DAY : args.range === "week" ? 7 * DAY : 30 * DAY;
-    const start = args.range === "today" ? startOfBaghdadDay(now) : now - length;
+    const start = args.range === "today" ? startOfToday(now) : now - length;
     const rows = await db.order.findMany({
       where: { tenantId: ctx.tenantId, createdAt: { gte: new Date(start - length) } },
       select: { createdAt: true, amountMinor: true, currency: true, status: true, productName: true, city: true },
@@ -504,7 +508,8 @@ const list_scheduled_posts = defineRead({
       take: 25,
       select: { id: true, runAt: true, input: true, status: true, lastError: true },
     });
-    return { data: { ...counts(rows.length, rows.length), posts: rows.map(scheduledForModel) }, view: scheduledView(rows, ctx.lang, dict(ctx.lang), ctx.kind) };
+    const zone = currentZone();
+    return { data: { ...counts(rows.length, rows.length), ...(zone === DEFAULT_ZONE ? {} : { timeZone: zone }), posts: rows.map(scheduledForModel) }, view: scheduledView(rows, ctx.lang, dict(ctx.lang), ctx.kind) };
   },
 });
 
@@ -644,7 +649,7 @@ const get_insights = defineRead({
         instagram: r.account.ok && r.account.value.igMetrics.length ? Object.fromEntries(r.account.value.igMetrics.map((m) => [m.name, m.value])) : undefined,
         audience,
         youtube: yt && !yt.error ? { ...Object.fromEntries(yt.tiles.filter((x) => (YT_KEYS as readonly string[]).includes(x.key)).map((x) => [x.key, x.value])), topVideos: yt.top.map((v) => ({ title: clip(v.title, 80), views: v.views })) } : undefined,
-        topPostsByComments: topPosts.map((p) => ({ platform: p.platform, caption: clip(p.caption, 60), comments: p.commentCount, at: baghdadIso(p.createdAt) })),
+        topPostsByComments: topPosts.map((p) => ({ platform: p.platform, caption: clip(p.caption, 60), comments: p.commentCount, at: localIso(p.createdAt) })),
         productInterest: r.market.products.slice(0, 5).map((p) => ({ product: clip(p.name, 60), asks: p.asks, orders: p.orders, haggles: p.haggles })),
         advice: r.market.advice.map((a) => (a.kind === "topIntent" ? { kind: a.kind, about: a.intent, percentOfQuestions: a.pct } : a.kind === "priceHigh" ? { kind: a.kind, product: clip(a.name, 60), percentWhoHaggle: a.pct } : { kind: a.kind, product: clip(a.name, 60), asks: a.asks, orders: a.orders })),
         notAvailable: missing.length ? missing : undefined,

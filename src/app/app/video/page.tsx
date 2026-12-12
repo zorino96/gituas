@@ -28,6 +28,7 @@ import { ownerJobError } from "@/lib/advideo/job-error";
 import { autoHold } from "./hold";
 import { subjectViewOf } from "./story-form";
 import { VideoClient, type VideoJobView } from "./video-client";
+import { zoneOf } from "@/lib/time-zone";
 
 export const dynamic = "force-dynamic";
 // Starting a video runs its script and voice after the answer is sent (next/server after()); this is the room it has.
@@ -77,7 +78,7 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
   const hold = autoHold({
     mode: store.videoAutoMode,
     tier: store.videoAutoTier === "PRO" ? "PRO" : "LITE",
-    due: isVideoDue(store, Date.now()),
+    due: isVideoDue(store, Date.now(), zoneOf(ws)),
     paused: !!store.pausedReason,
     hasVoice: storeLang === "ckb" || providersFor(storeLang).length > 0,
     allowances: { LITE: allow.LITE, PRO: allow.PRO },

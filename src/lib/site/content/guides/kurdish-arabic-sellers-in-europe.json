@@ -1,0 +1,288 @@
+{
+ "slug": "kurdish-arabic-sellers-in-europe",
+ "en": {
+  "slug": "kurdish-arabic-sellers-in-europe",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "Gituas for Kurdish and Arabic-speaking sellers in Europe",
+  "metaTitle": "Gituas for Kurdish and Arabic sellers in Europe | Gituas",
+  "metaDescription": "Live in Europe and sell or post in Kurdish or Arabic? What works from abroad: Claude and MCP, languages, time zones, paying for Gituas, and what is untested.",
+  "answer": "Yes, you can use Gituas from Europe. The app, the chat and the MCP connector work anywhere, so you can add Gituas in Claude, connect your accounts and post, schedule and answer comments. Automatic replies are written in Sorani, Badini, Arabic and English. Plans are priced in dollars and paid through Wayl, which charges in Iraqi dinar.",
+  "keyPoints": [
+   "The app, the chat and the MCP connector work from any country. Meta's and YouTube's rules are the same everywhere.",
+   "Automatic replies are in Sorani, Badini, Arabic and English. With Claude you can ask for any language and read it before it goes out.",
+   "A time without a time zone is read in your workspace's time zone. Check in Settings in the Gituas app that it is your own.",
+   "We have not tested paying with a card issued outside Iraq. The free plans need no payment."
+  ],
+  "sections": [
+   {
+    "h2": "Who this is for",
+    "paragraphs": [
+     "This page is for Kurdish and Arabic speakers who live in Europe and sell or post on Facebook, Instagram, WhatsApp, YouTube or TikTok. They might sell to buyers in Europe, to buyers in Iraq and Kurdistan, or run a page for their community.",
+     "Gituas was built first for selling in Kurdistan and Iraq. It is not limited to Iraq: from abroad you use it through the app, the chat or an AI app such as Claude."
+    ]
+   },
+   {
+    "h2": "What works the same from abroad",
+    "paragraphs": [
+     "Add https://gituas.com/mcp in Claude, sign in to Gituas, press Allow and connect your accounts. Then Claude can post to your Facebook Page and Instagram account, schedule posts, answer comments, upload a video to YouTube and write to a WhatsApp customer. It shows you each text first and acts only after your clear yes.",
+     "The platforms' own rules are the same wherever you live: WhatsApp allows a free-form message only within 24 hours of the customer's last message, and Meta allows one private reply per comment, within 7 days."
+    ]
+   },
+   {
+    "h2": "Languages",
+    "paragraphs": [
+     "The automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English, in the script the buyer used. The Gituas app is in Kurdish (Sorani), Arabic and English.",
+     "When you work through Claude, you can ask for a reply in any language and you read it before it goes out. Tell Claude to answer each comment in the language of the comment if your followers write in several. A language outside the four above is not one of the languages the automatic replies are written in."
+    ]
+   },
+   {
+    "h2": "Time zones when you schedule",
+    "paragraphs": [
+     "When you schedule a post, a time without a time zone is read in your workspace's time zone. A new workspace opened outside Iraq takes the zone of your browser; an older one stays on Baghdad time (UTC+3) until you choose another zone in Settings. Summer time is followed: 19:00 in Berlin stays 19:00 in Berlin all year.",
+     "For a time in another zone, say the city when you ask, for example 19:00 Baghdad time, or ask Claude to write the time with its offset. Then check the time Claude shows you before you say yes. Lists of scheduled posts are shown in your workspace's time zone."
+    ]
+   },
+   {
+    "h2": "Orders and prices",
+    "paragraphs": [
+     "Orders and product prices can be in dinar or in dollars. Gituas collects the order details in the chat, such as name, phone, city and address, and keeps them in a list. Payment and delivery of your goods stay between you and your buyer."
+    ]
+   },
+   {
+    "h2": "Paying for Gituas, and your data",
+    "paragraphs": [
+     "The Free plan and the Free MCP plan need no payment. Paid plans are priced in dollars and paid through Wayl, which charges in Iraqi dinar. We have not tested paying with a card issued outside Iraq. Try the free plan first, and if a payment does not go through, write to hello@gituas.com.",
+     "Your data is processed in the United States: the application runs on Railway and the database is on Supabase, both in the United States, and your files are in Cloudflare R2. The privacy policy lists every provider."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can I use Gituas if I do not live in Iraq?",
+    "a": "Yes. The app, the chat and the MCP connector work from anywhere. Orders and product prices can be in dinar or in dollars, and plans are paid through Wayl."
+   },
+   {
+    "q": "Will it answer my followers in German, Swedish or another language?",
+    "a": "Automatic replies are written in Sorani, Badini, Arabic and English. For another language, ask Claude to write the reply in that language and read it before you say yes."
+   },
+   {
+    "q": "Can I pay with a European card?",
+    "a": "We have not tested paying with a card issued outside Iraq. The Free plan and the Free MCP plan need no payment, so start there, and write to hello@gituas.com if a payment fails."
+   },
+   {
+    "q": "Does Gituas ship or take payment for my goods?",
+    "a": "No. It answers buyers and collects the order details. Payment and delivery of your goods are between you and your buyer."
+   }
+  ],
+  "related": [
+   "sell-on-social-media-iraq-kurdistan",
+   "schedule-instagram-facebook-posts-from-claude",
+   "reply-to-instagram-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "Add Gituas in Claude",
+    "text": "Add https://gituas.com/mcp as a connector, sign in to Gituas and press Allow."
+   },
+   {
+    "name": "Connect an account",
+    "text": "Ask Claude for a connect link and connect your Facebook Page, Instagram, YouTube, TikTok or WhatsApp account."
+   },
+   {
+    "name": "Post, schedule or answer",
+    "text": "Ask Claude to post, to schedule a post with your time zone, or to answer comments. Read the text and say yes."
+   }
+  ]
+ },
+ "ku": {
+  "slug": "kurdish-arabic-sellers-in-europe",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "گیتواس بۆ فرۆشیارانی کوردی و عەرەبیزمان لە ئەورووپا",
+  "metaTitle": "گیتواس بۆ فرۆشیارانی کورد و عەرەب لە ئەورووپا",
+  "metaDescription": "لە ئەورووپا دەژیت و بە کوردی یان عەرەبی دەفرۆشیت یان پۆست دەکەیت؟ چی لە دەرەوە کار دەکات: Claude و MCP، زمان، ناوچەی کات، پارەدان، و ئەوەی تاقی نەکراوەتەوە.",
+  "answer": "بەڵێ، دەتوانیت گیتواس لە ئەورووپاوە بەکاربهێنیت. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن، بۆیە دەتوانیت گیتواس لە Claude زیاد بکەیت، ئەکاونتەکانت ببەستیتەوە، و پۆست بکەیت، کاتبەند بکەیت و وەڵامی کۆمێنت بدەیتەوە. وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. نرخی پلانەکان بە دۆلارە و لە ڕێگەی Wayl ـەوە دەدرێن، کە بە دیناری عێراقی وەریدەگرێت.",
+  "keyPoints": [
+   "ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەر وڵاتێکەوە کار دەکەن. ڕێساکانی Meta و یوتیوب لە هەموو شوێنێک وەک یەکن.",
+   "وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزین. لەگەڵ Claude دەتوانیت هەر زمانێک داوا بکەیت و پێش ناردنی دەیخوێنیتەوە.",
+   "کاتێک بەبێ ناوچەی کات بنووسرێت بە ناوچەی کاتی هەژمارەکەت دەخوێنرێتەوە. لە ڕێکخستنەکانی ئەپی گیتواسدا بپشکنە کە ناوچەی خۆتە.",
+   "پارەدان بە کارتێک کە لە دەرەوەی عێراق دەرچووبێت تاقی نەکراوەتەوە. پلانە بێبەرامبەرەکان پارەدانیان ناوێت."
+  ],
+  "sections": [
+   {
+    "h2": "ئەم پەڕەیە بۆ کێیە",
+    "paragraphs": [
+     "ئەم پەڕەیە بۆ کوردی و عەرەبیزمانانەیە کە لە ئەورووپا دەژین و لە فەیسبووک، ئینستاگرام، واتساپ، یوتیوب یان تیکتۆک دەفرۆشن یان پۆست دەکەن. لەوانەیە بۆ کڕیارانی ئەورووپا بفرۆشن، بۆ کڕیارانی عێراق و کوردستان، یان پەیجێک بۆ کۆمەڵگەکەیان بەڕێوە ببەن.",
+     "گیتواس سەرەتا بۆ فرۆشتن لە کوردستان و عێراق دروست کرا. بۆ عێراق سنووردار نییە: لە دەرەوە بە ئەپەکە، چاتەکە یان ئەپێکی AI وەک Claude بەکاری دەهێنیت."
+    ]
+   },
+   {
+    "h2": "ئەوەی لە دەرەوە وەک یەک کار دەکات",
+    "paragraphs": [
+     "https://gituas.com/mcp لە Claude زیاد بکە، بچۆ ژوورەوە بۆ گیتواس، Allow دابگرە و ئەکاونتەکانت ببەستەوە. پاشان Claude دەتوانێت لە پەیجی فەیسبووک و ئەکاونتی ئینستاگرامەکەت پۆست بکات، پۆست کاتبەند بکات، وەڵامی کۆمێنت بداتەوە، ڤیدیۆ بۆ یوتیوب بار بکات، و بۆ کڕیارێکی واتساپ بنووسێت. هەر دەقێک سەرەتا نیشانت دەدات و تەنها دوای بەڵێی ڕوونی تۆ کار دەکات.",
+     "ڕێساکانی خودی پلاتفۆرمەکان لە هەر شوێنێک بژیت وەک یەکن: واتساپ نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێری دوایین نامەی کڕیاردا ڕێگە دەدات، و Meta بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت ڕێگە دەدات، لە ماوەی ٧ ڕۆژدا."
+    ]
+   },
+   {
+    "h2": "زمانەکان",
+    "paragraphs": [
+     "وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن، بەو ڕێنووسەی کڕیار بەکاری هێناوە. ئەپی گیتواس بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە.",
+     "کاتێک لە ڕێگەی Claude کار دەکەیت، دەتوانیت وەڵامێک بە هەر زمانێک داوا بکەیت و پێش ناردنی دەیخوێنیتەوە. ئەگەر شوێنکەوتووانت بە چەند زمانێک دەنووسن، بە Claude بڵێ وەڵامی هەر کۆمێنتێک بە زمانی هەمان کۆمێنت بدات. زمانێک جگە لەو چوارە ئەو زمانانە نییە کە وەڵامە خۆکارەکان پێیان دەنووسرێن."
+    ]
+   },
+   {
+    "h2": "ناوچەی کات کاتێک کاتبەند دەکەیت",
+    "paragraphs": [
+     "کە پۆستێک کاتبەند دەکەیت، کاتێک بەبێ ناوچەی کات بە ناوچەی کاتی هەژمارەکەت دەخوێنرێتەوە. هەژمارێکی نوێ کە لە دەرەوەی عێراق کراوەتەوە ناوچەی کاتی وێبگەڕەکەت وەردەگرێت؛ هەژمارێکی کۆنتر لەسەر کاتی بەغدا (UTC+3) دەمێنێتەوە تا لە ڕێکخستنەکاندا ناوچەیەکی تر هەڵدەبژێریت. کاتی هاوینە ڕەچاو دەکرێت: کاتژمێر ١٩:٠٠ی بەرلین بە درێژایی ساڵ هەر ١٩:٠٠ی بەرلینە.",
+     "بۆ کاتێک لە ناوچەیەکی تردا، لە داواکارییەکەدا ناوی شارەکە بڵێ، بۆ نموونە کاتژمێر ١٩:٠٠ بە کاتی بەغدا، یان داوا لە Claude بکە کاتەکە لەگەڵ ئۆفسێتەکەی بنووسێت. پاشان کاتەکەی Claude نیشانت دەدات بپشکنە پێش ئەوەی بڵێیت بەڵێ. لیستی پۆستە کاتبەندکراوەکان بە ناوچەی کاتی هەژمارەکەت نیشان دەدرێن."
+    ]
+   },
+   {
+    "h2": "داواکاری و نرخ",
+    "paragraphs": [
+     "داواکاری و نرخی بەرهەمەکان دەکرێت بە دینار یان بە دۆلار بن. گیتواس وردەکاریی داواکاری لە چاتەکەدا کۆدەکاتەوە، وەک ناو و تەلەفۆن و شار و ناونیشان، و لە لیستێکدا دەیهێڵێتەوە. پارەدان و گەیاندنی بەرهەمەکانت لە نێوان تۆ و کڕیارەکەتدا دەمێنێتەوە."
+    ]
+   },
+   {
+    "h2": "پارەدان بۆ گیتواس، و داتاکانت",
+    "paragraphs": [
+     "پلانی بێبەرامبەر و پلانی MCP ـی بێبەرامبەر پارەدانیان ناوێت. پلانە پارەدارەکان بە دۆلار نرخ دەکرێن و لە ڕێگەی Wayl ـەوە دەدرێن، کە بە دیناری عێراقی وەریدەگرێت. پارەدان بە کارتێک کە لە دەرەوەی عێراق دەرچووبێت تاقی نەکراوەتەوە. سەرەتا پلانی بێبەرامبەر تاقی بکەرەوە، و ئەگەر پارەدانێک نەچوو بنووسە بۆ hello@gituas.com.",
+     "داتاکانت لە ویلایەتە یەکگرتووەکان پرۆسێس دەکرێن: ئەپەکە لەسەر Railway کار دەکات و بنکەی داتا لەسەر Supabase ـە، هەردووکیان لە ویلایەتە یەکگرتووەکان، و فایلەکانت لە Cloudflare R2 دان. سیاسەتی تایبەتمەندی هەموو دابینکەرەکان لیست دەکات."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "ئایا دەتوانم گیتواس بەکاربهێنم ئەگەر لە عێراق نەژیم؟",
+    "a": "بەڵێ. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. داواکاری و نرخی بەرهەمەکان دەکرێت بە دینار یان بە دۆلار بن، و پلانەکان لە ڕێگەی Wayl ـەوە دەدرێن."
+   },
+   {
+    "q": "ئایا بە ئەڵمانی، سویدی یان زمانێکی تر وەڵامی شوێنکەوتووانم دەداتەوە؟",
+    "a": "وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. بۆ زمانێکی تر، داوا لە Claude بکە وەڵامەکە بەو زمانە بنووسێت و پێش ئەوەی بڵێیت بەڵێ بیخوێنەوە."
+   },
+   {
+    "q": "ئایا دەتوانم بە کارتی ئەورووپی پارە بدەم؟",
+    "a": "پارەدان بە کارتێک کە لە دەرەوەی عێراق دەرچووبێت تاقی نەکراوەتەوە. پلانی بێبەرامبەر و پلانی MCP ـی بێبەرامبەر پارەدانیان ناوێت، بۆیە لەوێوە دەست پێبکە، و ئەگەر پارەدانێک شکستی هێنا بنووسە بۆ hello@gituas.com."
+   },
+   {
+    "q": "ئایا گیتواس بەرهەمەکانم دەنێرێت یان پارەی بۆ وەردەگرێت؟",
+    "a": "نەخێر. وەڵامی کڕیاران دەداتەوە و وردەکاریی داواکاری کۆدەکاتەوە. پارەدان و گەیاندنی بەرهەمەکانت لە نێوان تۆ و کڕیارەکەتدایە."
+   }
+  ],
+  "related": [
+   "sell-on-social-media-iraq-kurdistan",
+   "schedule-instagram-facebook-posts-from-claude",
+   "reply-to-instagram-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "گیتواس لە Claude زیاد بکە",
+    "text": "https://gituas.com/mcp وەک کۆنێکتەر زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە."
+   },
+   {
+    "name": "ئەکاونتێک ببەستەوە",
+    "text": "لە Claude لینکی بەستنەوە داوا بکە و پەیجی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک یان واتساپەکەت ببەستەوە."
+   },
+   {
+    "name": "پۆست بکە، کاتبەند بکە یان وەڵام بدەرەوە",
+    "text": "لە Claude داوا بکە پۆست بکات، بە ناوچەی کاتی خۆتەوە پۆستێک کاتبەند بکات، یان وەڵامی کۆمێنت بداتەوە. دەقەکە بخوێنەوە و بڵێ بەڵێ."
+   }
+  ]
+ },
+ "ar": {
+  "slug": "kurdish-arabic-sellers-in-europe",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "Gituas للبائعين الناطقين بالكردية والعربية في أوروبا",
+  "metaTitle": "Gituas للبائعين بالكردية والعربية في أوروبا",
+  "metaDescription": "تعيش في أوروبا وتبيع أو تنشر بالكردية أو العربية؟ ما الذي يعمل من الخارج: Claude وMCP واللغات والمناطق الزمنية والدفع لـ Gituas وما لم يُختبر.",
+  "answer": "نعم، تستطيع استخدام Gituas من أوروبا. يعمل التطبيق والدردشة وموصّل MCP من أي مكان، فيمكنك إضافة Gituas في Claude وربط حساباتك والنشر والجدولة والردّ على التعليقات. تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية. وأسعار الخطط بالدولار وتُدفع عبر Wayl التي تحاسب بالدينار العراقي.",
+  "keyPoints": [
+   "يعمل التطبيق والدردشة وموصّل MCP من أي بلد. وقواعد Meta ويوتيوب واحدة في كل مكان.",
+   "الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية. ومع Claude تستطيع طلب أي لغة وقراءتها قبل أن تخرج.",
+   "يُقرأ الوقت الذي لا منطقة زمنية فيه بالمنطقة الزمنية لحسابك. تحقق في إعدادات تطبيق Gituas من أنها منطقتك.",
+   "لم نختبر الدفع ببطاقة صادرة خارج العراق. والخطط المجانية لا تحتاج إلى دفع."
+  ],
+  "sections": [
+   {
+    "h2": "لمن هذه الصفحة",
+    "paragraphs": [
+     "هذه الصفحة للناطقين بالكردية والعربية الذين يعيشون في أوروبا ويبيعون أو ينشرون على فيسبوك وإنستغرام وواتساب ويوتيوب وتيك توك. قد يبيعون لمشترين في أوروبا، أو لمشترين في العراق وكردستان، أو يديرون صفحة لجاليتهم.",
+     "بُني Gituas أولاً للبيع في كردستان والعراق. وهو غير محصور في العراق: من الخارج تستخدمه عبر التطبيق أو الدردشة أو تطبيق ذكاء اصطناعي مثل Claude."
+    ]
+   },
+   {
+    "h2": "ما الذي يعمل بالطريقة نفسها من الخارج",
+    "paragraphs": [
+     "أضف https://gituas.com/mcp في Claude، وسجّل الدخول إلى Gituas، واضغط Allow، واربط حساباتك. عندها يستطيع Claude النشر على صفحة فيسبوك وحساب إنستغرام، وجدولة المنشورات، والردّ على التعليقات، ورفع فيديو إلى يوتيوب، والكتابة إلى عميل على واتساب. ويعرض عليك كل نص أولاً ولا يتصرف إلا بعد موافقتك الصريحة.",
+     "وقواعد المنصات نفسها واحدة أينما أقمت: يسمح واتساب برسالة حرة خلال ٢٤ ساعة فقط من آخر رسالة للعميل، وتسمح Meta بردّ خاص واحد لكل تعليق خلال ٧ أيام."
+    ]
+   },
+   {
+    "h2": "اللغات",
+    "paragraphs": [
+     "الردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية، وبالحروف التي كتب بها المشتري. وتطبيق Gituas بالكردية (السورانية) والعربية والإنجليزية.",
+     "وعندما تعمل عبر Claude تستطيع طلب ردّ بأي لغة وتقرؤه قبل أن يخرج. وإذا كان متابعوك يكتبون بعدة لغات فقل لـ Claude أن يجيب عن كل تعليق بلغة التعليق نفسه. أما لغة خارج هذه الأربع فليست من اللغات التي تُكتب بها الردود التلقائية."
+    ]
+   },
+   {
+    "h2": "المناطق الزمنية عند الجدولة",
+    "paragraphs": [
+     "عند جدولة منشور، يُقرأ الوقت الذي لا منطقة زمنية فيه بالمنطقة الزمنية لحسابك. ويأخذ الحساب الجديد المفتوح خارج العراق المنطقة الزمنية لمتصفحك، أما الحساب الأقدم فيبقى على توقيت بغداد (UTC+3) إلى أن تختار منطقة أخرى في الإعدادات. ويُراعى التوقيت الصيفي: الساعة ١٩:٠٠ في برلين تبقى ١٩:٠٠ في برلين طوال السنة.",
+     "لوقت في منطقة أخرى اذكر المدينة عند الطلب، مثلاً الساعة ١٩:٠٠ بتوقيت بغداد، أو اطلب من Claude كتابة الوقت مع فرقه عن التوقيت العالمي. ثم تحقق من الوقت الذي يعرضه Claude قبل أن تقول نعم. وتُعرض قوائم المنشورات المجدولة بالمنطقة الزمنية لحسابك."
+    ]
+   },
+   {
+    "h2": "الطلبات والأسعار",
+    "paragraphs": [
+     "يمكن أن تكون الطلبات وأسعار المنتجات بالدينار أو بالدولار. يجمع Gituas تفاصيل الطلب في المحادثة، مثل الاسم والهاتف والمدينة والعنوان، ويحفظها في قائمة. أما دفع ثمن بضاعتك وتوصيلها فيبقيان بينك وبين مشتريك."
+    ]
+   },
+   {
+    "h2": "الدفع لـ Gituas، وبياناتك",
+    "paragraphs": [
+     "الخطة المجانية وخطة MCP المجانية لا تحتاجان إلى دفع. والخطط المدفوعة بالدولار وتُدفع عبر Wayl التي تحاسب بالدينار العراقي. لم نختبر الدفع ببطاقة صادرة خارج العراق. جرّب الخطة المجانية أولاً، وإن لم تنجح عملية دفع فراسل hello@gituas.com.",
+     "تُعالج بياناتك في الولايات المتحدة: يعمل التطبيق على Railway وقاعدة البيانات على Supabase، وكلاهما في الولايات المتحدة، وملفاتك في Cloudflare R2. وتسرد سياسة الخصوصية كل المزودين."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "هل أستطيع استخدام Gituas إن لم أعش في العراق؟",
+    "a": "نعم. يعمل التطبيق والدردشة وموصّل MCP من أي مكان. ويمكن أن تكون الطلبات وأسعار المنتجات بالدينار أو بالدولار، وتُدفع الخطط عبر Wayl."
+   },
+   {
+    "q": "هل يجيب متابعيّ بالألمانية أو السويدية أو لغة أخرى؟",
+    "a": "تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية. وللغة أخرى اطلب من Claude كتابة الردّ بها واقرأه قبل أن تقول نعم."
+   },
+   {
+    "q": "هل أستطيع الدفع ببطاقة أوروبية؟",
+    "a": "لم نختبر الدفع ببطاقة صادرة خارج العراق. والخطة المجانية وخطة MCP المجانية لا تحتاجان إلى دفع، فابدأ بهما، وراسل hello@gituas.com إن فشلت عملية دفع."
+   },
+   {
+    "q": "هل يشحن Gituas بضاعتي أو يقبض ثمنها؟",
+    "a": "لا. يجيب المشترين ويجمع تفاصيل الطلب. ودفع ثمن بضاعتك وتوصيلها بينك وبين مشتريك."
+   }
+  ],
+  "related": [
+   "sell-on-social-media-iraq-kurdistan",
+   "schedule-instagram-facebook-posts-from-claude",
+   "reply-to-instagram-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "أضف Gituas في Claude",
+    "text": "أضف https://gituas.com/mcp موصّلاً، وسجّل الدخول إلى Gituas واضغط Allow."
+   },
+   {
+    "name": "اربط حساباً",
+    "text": "اطلب من Claude رابط ربط، ثم اربط صفحة فيسبوك أو إنستغرام أو يوتيوب أو تيك توك أو واتساب."
+   },
+   {
+    "name": "انشر أو جدول أو أجب",
+    "text": "اطلب من Claude النشر، أو جدولة منشور بمنطقتك الزمنية، أو الردّ على التعليقات. اقرأ النص وقل نعم."
+   }
+  ]
+ }
+}

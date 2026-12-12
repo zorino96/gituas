@@ -16,6 +16,8 @@ export interface JobPayload {
   urls?: string[];
   /** Public "we messaged you" answer: send only after this message's private reply was SENT. */
   requiresPrivate?: boolean;
+  /** The text begins with the AI notice (./ai-notice.ts): once such a job is SENT, this buyer has been told. */
+  aiNotice?: boolean;
 }
 
 export interface JobSpec {

@@ -28,6 +28,8 @@ import { createVideoAction, saveVideoAutoAction } from "../video/actions";
 import { hasPlanArgs, ideaLength, mergeDailyPlan, PLAN_IDEA_MAX, type DailyArgs } from "../video/daily-plan";
 import type { VideoFacts } from "../video/story-form";
 import { loadAccountLists, loadConnections, type AccountLists, type Connections } from "../data";
+import { inZone } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 
 export type ToolResult =
   | {
@@ -446,7 +448,7 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         const later = targets.map((tg) => ({ platform: platformOf(tg), account: postAccountName(tg, lists, accounts?.[tg]?.[0], undefined, conns) }));
         const names = later.map((x) => (x.account ? `${x.platform} (${x.account})` : x.platform));
         const scheduledText = story ? a.done.scheduledStory : a.done.scheduled;
-        return { ok: true, text: `${scheduledText(String(args.when).replace("T", " "))}\n${names.join("\n")}`, scheduled: { id: r.id, runAt: r.runAt }, posts: later };
+        return { ok: true, text: `${inZone(scheduledText(String(args.when).replace("T", " ")), currentZone(), t)}\n${names.join("\n")}`, scheduled: { id: r.id, runAt: r.runAt }, posts: later };
       }
       const r = await publishAction(input.igDeadlineMs && targets.includes("IG") ? { ...post, igDeadlineMs: input.igDeadlineMs } : post);
       if (!r.ok) return { ok: false, error: r.error };

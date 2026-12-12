@@ -8,6 +8,7 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { peekLink } from "@/lib/mcp/links";
 import { readTikTokLink } from "@/lib/mcp/tiktok-link";
+import { zoneOf } from "@/lib/time-zone";
 import { can } from "@/lib/workspace/roles";
 import { TikTokLinkClient } from "./tiktok-client";
 
@@ -33,7 +34,7 @@ export default async function TikTokLinkPage({ searchParams }: { searchParams: P
     const seen = await peekLink(t, "tiktok", { userId });
     if (!seen.ok || !mcpTenantAllowed(seen.link.tenantId)) return linkProblem(lang, seen.ok ? "invalid" : seen.reason);
     const prepared = readTikTokLink(seen.link);
-    const m = await db.membership.findFirst({ where: { userId, tenantId: seen.link.tenantId }, select: { role: true, tenant: { select: { name: true, kind: true } } } });
+    const m = await db.membership.findFirst({ where: { userId, tenantId: seen.link.tenantId }, select: { role: true, tenant: { select: { name: true, kind: true, region: true, timeZone: true } } } });
     if (!prepared || !m || m.tenant.kind !== "MERCHANT" || !can(m.role, "publish") || !can(m.role, "configure")) return linkProblem(lang, "invalid");
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -49,6 +50,7 @@ export default async function TikTokLinkPage({ searchParams }: { searchParams: P
           mediaUrls={prepared.mediaList?.map((f) => f.url)}
           isVideo={prepared.media.type === "VIDEO"}
           when={prepared.when ?? null}
+          zone={zoneOf(m.tenant)}
           autoAddMusic={prepared.autoAddMusic}
           coverMs={prepared.coverMs}
         />

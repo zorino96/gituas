@@ -22,9 +22,10 @@ import { lintText, reasonText, REASON_CODES, ruleSentence } from "@/lib/shop/rul
 import { actionsOf, parseRuleSpec, RuleSpec, specHash, type RuleSpecT } from "@/lib/shop/rules/spec";
 import { MAX_ACTIVE_RULES, type LintIssue, type ReasonCode } from "@/lib/shop/rules/types";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
-import { baghdadIso, clip, compact, VIEW_TEXT_MAX } from "./reads-shared";
+import { localIso, clip, compact, VIEW_TEXT_MAX } from "./reads-shared";
 import { FIELD, LABEL, NOTE, quoted, RUN_KIND, RUN_KIND_STATUSES, RUNS, VIEW } from "./rules-words";
 import { shopFor } from "./writes-common";
+import { currentZone } from "@/lib/zone-scope";
 
 const DAY = 86_400_000;
 const SHOP = ["shop"] as const;
@@ -296,7 +297,7 @@ const get_rule = defineRead({
       status: r.status,
       version: r.version,
       shop: clip(r.shopName, 60),
-      createdAt: baghdadIso(r.createdAt),
+      createdAt: localIso(r.createdAt),
       sentence: sentenceOf(r, ctx.lang),
       spec: r.spec ?? undefined,
       note: r.spec ? undefined : "This rule's stored definition can no longer be read, so it never runs. Suggest deleting it.",
@@ -446,7 +447,7 @@ const list_rule_runs = defineRead({
       byReason: Object.fromEntries(Object.entries(reasons).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => [isReason(k) ? reasonText(k, "en") : k === "stale" ? "the run was cut off before it finished" : k, n])),
       recent: runs.map((r) =>
         compact({
-          at: baghdadIso(r.createdAt),
+          at: localIso(r.createdAt),
           rule: clip(names.get(r.ruleId) ?? "", 80),
           result: runResult(r),
           did: r.actions.map((a) => a.do),
@@ -465,7 +466,7 @@ const list_rule_runs = defineRead({
             kind: "table",
             title: RUNS.title[ctx.lang],
             columns: [RUNS.colWhen[ctx.lang], RUNS.colRule[ctx.lang], RUNS.colWhat[ctx.lang], RUNS.colWhy[ctx.lang]],
-            rows: runs.map((r) => [kuDateTime(r.createdAt.toISOString(), t), clip(names.get(r.ruleId) ?? "", 40), RESULT_WORD(runResult(r), ctx.lang), whyWord(r.reason, ctx.lang, r.deliveryNote)]),
+            rows: runs.map((r) => [kuDateTime(r.createdAt.toISOString(), t, currentZone()), clip(names.get(r.ruleId) ?? "", 40), RESULT_WORD(runResult(r), ctx.lang), whyWord(r.reason, ctx.lang, r.deliveryNote)]),
           },
         ]
       : [{ kind: "note", text: RUNS.none[ctx.lang] }];

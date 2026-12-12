@@ -21,6 +21,8 @@ export interface Landing {
   features: TitleBody[];
   audience: TitleBody[];
   market: { title: string; paragraphs: string[] };
+  /** The short "Outside Iraq" section: what works anywhere, what stays local, and three steps to start through /mcp. */
+  outside: { title: string; paragraphs: string[]; steps: TitleBody[] };
   pricing: { title: string; intro: string; note: string };
   faq: Qa[];
   closing: { title: string; body: string };

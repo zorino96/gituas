@@ -8,7 +8,7 @@ Checked 2026-12-12 against the live sites and GitHub (read-only: no account crea
 
 | Directory | Listed? | How it lists | Owner action | Draft text |
 | --- | --- | --- | --- | --- |
-| Official MCP Registry (registry.modelcontextprotocol.io) | YES, but OLD: latest is 1.0.1 (published 2026-12-10); 1.0.0 also there (2026-12-09). 1.0.2 is NOT there; the repo is at 1.0.3 | `mcp-publisher publish` with HTTP auth for the domain gituas.com | Deploy 1.0.3, then publish it (steps in section 1); 1.0.2 can be skipped. Everything below that auto-imports (Glama, PulseMCP later) follows from this | Section 1 |
+| Official MCP Registry (registry.modelcontextprotocol.io) | YES, but OLD: latest is 1.0.1 (published 2026-12-10); 1.0.0 also there (2026-12-09). 1.0.2 is NOT there; the repo is at 1.0.4 | `mcp-publisher publish` with HTTP auth for the domain gituas.com | Deploy 1.0.3, then publish it (steps in section 1); 1.0.2 can be skipped. Everything below that auto-imports (Glama, PulseMCP later) follows from this | Section 1 |
 | Glama (glama.ai) | YES as a Connector: https://glama.ai/mcp/connectors/com.gituas/gituas (auto-imported from the registry). No Glama "server" page (glama.ai/mcp/servers/zorino96/gituas is 404). Status shows Unhealthy, 0% uptime, last tested 2026-12-12 02:04, no tools discovered | Auto-import from the official registry. Fixing health needs a claim plus a test profile (OAuth server) | Log in to Glama, claim the connector (DNS TXT record `_glama-claim.gituas.com` or file `https://gituas.com/.well-known/glama.json`; Glama shows the exact token only inside the claim dialog), then Admin > Test Profile and add a working test account. Re-test. Also add a link to the Glama page on gituas.com (needed by section 2) | Section 3 |
 | punkpeye/awesome-remote-mcp-servers (GitHub) | NO | PR to README, section Social Media (the right list for a hosted-only server) | Glama backlink is in the repo (live after the 1.0.3 deploy); star the repo, fork, open the PR (needs the owner's GitHub account, I may not open PRs) | Section 2 (exact 3-line entry) |
 | punkpeye/awesome-mcp-servers (GitHub, 99k stars) | PR already open: #22521 "Add Gituas MCP server ..." by zorino96, opened 2026-12-10, state OPEN, not merged | PR to README | Recommend closing #22521 and using the remote list instead: CONTRIBUTING says remote-only servers (no installable package) belong in awesome-remote-mcp-servers; the bot comment on #22521 demands a Glama **server** badge (`glama.ai/mcp/servers/OWNER/REPO`) which Gituas does not have (only a connector listing). The bot's own note says hosted endpoints can go to glama.ai/mcp/connectors, which is already done. Also the line sits out of alphabetical order (between "gigatypeaura" and "gwbischof") | Section 4 (what the bot asks and the alternative) |
@@ -24,7 +24,7 @@ Checked 2026-12-12 against the live sites and GitHub (read-only: no account crea
 | cline/mcp-marketplace | NO (no issue) | GitHub issue template `mcp-server-submission.yml` (repo URL). Repo last pushed 2025-06, probably dormant | Low priority, skip unless wanted | none |
 | claude.ai directory (for reference) | YES, published today as community connector https://claude.ai/directory/connectors/gituas | already done | none | n/a |
 
-## 1. Official registry: 1.0.3 to publish (publish steps, NOT executed)
+## 1. Official registry: 1.0.4 to publish (publish steps, NOT executed)
 
 Registry state read from `https://registry.modelcontextprotocol.io/v0/servers?search=com.gituas`:
 
@@ -32,7 +32,7 @@ Registry state read from `https://registry.modelcontextprotocol.io/v0/servers?se
 - 1.0.1, status active, published 2026-12-10T16:56Z, isLatest=true
 - 1.0.2: absent
 
-Local `docs/mcp/server.json` is at version 1.0.3 (1.0.2 was never published and can be skipped). Deploy 1.0.3 first, then publish. The domain is authenticated by the HTTP method: `https://gituas.com/.well-known/mcp-registry-auth` serves the public ed25519 key (`v=MCPv1; k=ed25519; p=...`). The matching private key (32-byte seed, hex) is owner-held; it is not in the repo and I did not look for it.
+Local `docs/mcp/server.json` is at version 1.0.4 (the time zone change; a version that was never published can be skipped). Deploy 1.0.4 first, then publish. The domain is authenticated by the HTTP method: `https://gituas.com/.well-known/mcp-registry-auth` serves the public ed25519 key (`v=MCPv1; k=ed25519; p=...`). The matching private key (32-byte seed, hex) is owner-held; it is not in the repo and I did not look for it.
 
 Steps, run by the owner on a machine that has the private key:
 
@@ -42,9 +42,9 @@ Steps, run by the owner on a machine that has the private key:
    `mcp-publisher login http --domain gituas.com --private-key <HEX_SEED>`
    (if flags differ in the installed version, `mcp-publisher login --help` shows them; DNS auth is the alternative if the key is lost, it needs a `TXT` record on gituas.com).
 4. `mcp-publisher publish`
-5. Verify: `curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=com.gituas"` must list 1.0.3 with `isLatest: true`.
+5. Verify: `curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=com.gituas"` must list 1.0.4 with `isLatest: true`.
 
-Version numbers cannot be re-used, so if `server.json` changes again, bump to 1.0.4 first. Note that 1.0.1 in the registry carries icons and repository, same as the local file, so nothing else differs except the version string.
+Version numbers cannot be re-used, so if `server.json` changes again, bump to 1.0.5 first. Note that 1.0.1 in the registry carries icons and repository, same as the local file, so nothing else differs except the version string.
 
 ## 2. punkpeye/awesome-remote-mcp-servers: exact entry
 
@@ -131,7 +131,7 @@ If using the issue form instead, its fields are: Server name, Project URL, Best 
 
 ## 9. Order that gives the most for the least work
 
-1. Deploy 1.0.3 and publish it to the official registry (section 1): one command, feeds Glama and PulseMCP.
+1. Deploy 1.0.4 and publish it to the official registry (section 1): one command, feeds Glama and PulseMCP.
 2. Glama claim and test profile (section 3): turns the badge green.
 3. Once the Glama link is live on gituas.com/en/mcp, the awesome-remote PR (section 2) and close #22521 (section 4).
 4. mcpservers.org free form (section 5) and mcp.so form (section 7).

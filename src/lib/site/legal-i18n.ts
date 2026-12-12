@@ -55,7 +55,7 @@ export const legalUrl = (lang: LegalLang, key: LegalKey): string => siteUrl(lang
 export const legalEnglishUrl = (key: LegalKey): string => `${SITE_ORIGIN}/${key}`;
 
 /** The English originals' address (they stay at /privacy etc.) and the date their text was last changed. */
-export const LEGAL_UPDATED: Record<LegalKey, string> = { privacy: "2026-12-07", terms: "2026-12-07", "data-deletion": "2026-10-10" };
+export const LEGAL_UPDATED: Record<LegalKey, string> = { privacy: "2026-12-12", terms: "2026-12-07", "data-deletion": "2026-10-10" };
 
 const META_EN: Record<LegalKey, { title: string; description: string; name: string }> = {
   privacy: {

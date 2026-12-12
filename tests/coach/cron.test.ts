@@ -66,7 +66,7 @@ describe("the coach cron route", () => {
       },
       orderBy: { createdAt: "desc" },
       take: 5,
-      select: { id: true },
+      select: { id: true, region: true, timeZone: true },
     });
   });
 
@@ -134,7 +134,7 @@ describe("the coach cron route", () => {
       vi.setSystemTime(MONDAY);
       db.tenant.findMany.mockResolvedValue([{ id: "t9" }]);
       await GET(request("s3cret", "?force=1&tenant=t9"));
-      expect(db.tenant.findMany).toHaveBeenCalledWith({ where: { id: "t9", kind: "MERCHANT" }, take: 1, select: { id: true } });
+      expect(db.tenant.findMany).toHaveBeenCalledWith({ where: { id: "t9", kind: "MERCHANT" }, take: 1, select: { id: true, region: true, timeZone: true } });
       expect(weekly.generateNote).toHaveBeenCalledWith("t9", MONDAY);
     });
 

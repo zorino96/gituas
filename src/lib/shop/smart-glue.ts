@@ -5,6 +5,7 @@ import { aiFor, trialAiFor } from "@/lib/ai/for-store";
 import { releaseTrialReply, reserveTrialReply } from "@/lib/billing/free-trial";
 import { db } from "@/lib/db";
 import { cityLabel } from "@/lib/orders/cities";
+import { noticeOn, noticeRequired } from "./ai-notice";
 import { COPY, cityTerms, cityTimes, deliveryLine, termCities, type CardProduct, type CardStore } from "./compose";
 import { formatMoney, type Lang } from "./money";
 import { capsOfStore } from "./tenant-plans";
@@ -48,6 +49,8 @@ export interface SmartStore extends CardStore {
   aiReplies: boolean;
   aiBrief: string | null;
   defaultDm?: string | null;
+  aiNotice?: boolean;
+  tenant?: { region?: string | null };
 }
 
 export interface SmartContext {
@@ -149,7 +152,7 @@ export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
     const turns = ctx.kind === "dm_followup" && ctx.senderId ? await history(store.id, ctx.senderId, ctx.messageId) : [];
     // Inside the trial: Haiku, paid from the trial's own fence. Otherwise Opus when the store's plan includes it.
     const ai = trial ? trialAiFor(store) : aiFor(store, { opus: true });
-    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, viaVoice: ctx.viaVoice, ai });
+    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, viaVoice: ctx.viaVoice, ai, outside: noticeRequired(store.tenant?.region), aiNotice: noticeOn(store) });
     if (out) {
       sent = true;
       await countSmart(store.id);

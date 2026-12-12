@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "privacy") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
       <Translations page="privacy" />
-      <Updated date="December 11, 2026" />
+      <Updated date="December 12, 2026" />
 
       <Lead>
         This policy covers Gituas (gituas.com), a tool for shops and creators to publish to their own
@@ -74,6 +74,20 @@ export default function PrivacyPage() {
         <LI>
           <Strong>Usage and device data.</Strong> Log data such as IP address, browser type and actions
           taken, used for security and reliability.
+        </LI>
+        <LI>
+          <Strong>Rough region and time zone.</Strong> When you visit or sign up, we work out from your
+          address whether you are in Iraq, outside Iraq or unknown, and we note your time zone. We keep
+          only that rough region and the time zone for this, not the address. They help us pick a first
+          language and show times in your own time zone, and the rough region decides whether a
+          shop&rsquo;s automatic replies must tell buyers that an AI is answering.
+        </LI>
+        <LI>
+          <Strong>Where a sign-up came from.</Strong> If you arrive through a campaign link or from
+          another website, a first-party cookie (it lasts at most 30 days) keeps the campaign tag in the
+          link, the website that sent you and the first page you landed on. When you sign up, we save
+          these three with your account, so that we can see which campaigns bring people to Gituas. We
+          do not send them to advertising networks.
         </LI>
       </UL>
 
@@ -311,9 +325,18 @@ export default function PrivacyPage() {
           (not through OpenRouter).
         </LI>
         <LI>
-          <Strong>Hosting and storage.</Strong> Vercel (the application and uploaded files, through
-          Vercel Blob) and Supabase (the database). Neon held the database until October 2026 and
-          keeps older records until they are moved to Supabase.
+          <Strong>Hosting and storage.</Strong> Railway runs the application, on servers in the United
+          States (US East). Supabase holds the database, in the United States (region us-east-1).
+          Cloudflare R2 holds the files you upload and the pictures and videos we make for you, in a
+          location that Cloudflare chooses automatically. Nightly encrypted backups of the database
+          are kept in Cloudflare R2 and on a server we rent from Hetzner. Neon held the database until
+          October 2026; its data was moved to Supabase and the Neon project was deleted in
+          December 2026.
+        </LI>
+        <LI>
+          <Strong>Forwarding.</Strong> A small forwarder on Vercel passes some web addresses on to our
+          servers: the return from TikTok&rsquo;s sign-in, Meta&rsquo;s webhook calls and some media
+          links. The application itself no longer runs on Vercel.
         </LI>
         <LI>
           <Strong>Video rendering.</Strong> GitHub Actions builds a shop&rsquo;s AI video ads from the
@@ -321,7 +344,7 @@ export default function PrivacyPage() {
         </LI>
         <LI>
           <Strong>Scheduling and domains.</Strong> Cloudflare runs our domain names and a timer that
-          starts background jobs; no personal data passes through it.
+          starts background jobs; no personal data passes through the timer.
         </LI>
         <LI><Strong>Email.</Strong> Resend sends sign-in codes and account emails.</LI>
         <LI><Strong>Payments.</Strong> Wayl processes plan payments.</LI>
@@ -348,8 +371,10 @@ export default function PrivacyPage() {
 
       <H2>6. Where data is stored, and security</H2>
       <P>
-        Our database and files are stored on managed infrastructure in the United States and the
-        European Union. AI providers may process the text and pictures we send them in other
+        Our application runs on Railway in the United States (US East), our database is on Supabase in
+        the United States (us-east-1), and our files are in Cloudflare R2, in a location Cloudflare
+        chooses. If you live outside the United States, including in Iraq and the Kurdistan Region,
+        your data is therefore sent to and processed in the United States. AI providers may process the text and pictures we send them in other
         countries, including the United States and, for the stand-by models, China. All third-party access tokens are encrypted at rest using AES-256-GCM before
         being written to the database, and are decrypted only in memory at the moment an action you
         authorized is performed. Access to production systems is restricted and logged.
@@ -378,8 +403,10 @@ export default function PrivacyPage() {
 
       <H2>9. Cookies</H2>
       <P>
-        We use only essential cookies, to keep you signed in and to secure your session. We do not use
-        advertising or tracking cookies. One exception: the page where you connect a WhatsApp number
+        We use essential cookies, to keep you signed in and to secure your session. We do not use
+        advertising or tracking cookies from other companies. Two exceptions. First, our own
+        first-party cookie that keeps where a sign-up came from (see &sect;2); it lasts at most 30 days
+        and is read only by Gituas. Second, the page where you connect a WhatsApp number
         loads Meta&rsquo;s Facebook SDK to run Meta&rsquo;s sign-up window, and Meta may set its own
         cookies there under the{" "}
         <ExtLink href="https://www.facebook.com/privacy/policies/cookies/">Meta Cookies Policy</ExtLink>.

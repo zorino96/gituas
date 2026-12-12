@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { noticeOn } from "./ai-notice";
 import type { JobPayload, OutboxKind } from "./jobs";
 import { accountFor, hideComment, likeComment, privateReply, replyToComment, sendDm, type SendResult, type ShopPlatform, type StoreAccount } from "./meta-client";
 import { backoffMs, isUnknownDelivery, MAX_ATTEMPTS, retryable } from "./meta-errors";
@@ -55,7 +56,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   const job = await db.outboxJob.findUnique({
     where: { id: jobId },
     include: {
-      store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true } },
+      store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true, aiNotice: true, tenant: { select: { region: true } } } },
       message: { select: { platform: true } },
     },
   });
@@ -78,6 +79,11 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
       db.order.count({ where: { storeId: job.storeId, buyerKey: payload.recipientId, createdAt: since } }),
     ]);
     if (wrote || ordered) return void (await skip(wrote ? "buyer_wrote" : "ordered"));
+    // Where buyers are told an AI answers (./ai-notice.ts), the answer says it: a nudge never arrives in its place when the answer did not go out.
+    if (noticeOn(job.store)) {
+      const answer = await db.outboxJob.findUnique({ where: { messageId_kind: { messageId: job.messageId, kind: "DM_ANSWER" } }, select: { status: true } });
+      if (answer?.status !== "SENT") return void (await skip("answer_not_sent"));
+    }
   }
   if (payload.requiresPrivate) {
     const priv = await db.outboxJob.findUnique({ where: { messageId_kind: { messageId: job.messageId, kind: "PRIVATE_REPLY" } }, select: { status: true } });

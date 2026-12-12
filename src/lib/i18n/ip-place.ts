@@ -1,5 +1,6 @@
-// Whether a visitor's internet address is registered in Iraq. Only used to choose a first language; nothing is stored or sent anywhere.
-// A VPN or a private relay shows its own country, so this is a good guess and never a rule about who may do what.
+// Whether a visitor's internet address is registered in Iraq. Used to choose a first language, and noted once, as this one word, on a new
+// workspace (Tenant.region, src/lib/workspace/birth.ts). The address itself is never stored or sent anywhere.
+// A VPN or a private relay shows its own country, so this is a good guess. The one rule that hangs on it: a workspace opened outside Iraq tells buyers an AI answers (src/lib/shop/ai-notice.ts).
 
 import { IRAQ_V4, IRAQ_V6 } from "./iraq-ranges";
 

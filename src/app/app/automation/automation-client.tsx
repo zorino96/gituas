@@ -63,6 +63,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
     autoPerDay: store.autoPerDay,
     aiReplies: store.aiReplies,
     aiBrief: store.aiBrief,
+    aiNotice: store.aiNotice,
   }));
 
   async function save(patch: Partial<StoreSettings>) {
@@ -152,7 +153,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
       </div>
 
       {/* Automatic posting has its own screen: /app/autopilot ("Auto posts"). */}
-      <SmartRepliesSection settings={settings} save={save} usage={usage} />
+      <SmartRepliesSection settings={settings} save={save} usage={usage} noticeLocked={store.aiNoticeLocked} />
       <TemplatesSection storeId={store.id} templates={templates} defaultTemplateId={store.defaultTemplateId} />
       <div className="gm-cols-2">
         <div className="gm-section">

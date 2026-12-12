@@ -83,6 +83,24 @@ describe("runJob after a send that may have been delivered", () => {
     expect(updates()[0].data).not.toHaveProperty("nextAttemptAt");
   });
 
+  it("where buyers are told an AI answers, the nudge is not sent when the answer never went out; any other shop's still is", async () => {
+    const { runJob } = await import("@/lib/shop/outbox");
+    const nudge = job("DM_FOLLOWUP", { recipientId: "u1", message: { text: "still interested?" } });
+    db.conversationMessage.count.mockResolvedValue(0);
+    db.order.count.mockResolvedValue(0);
+    meta.sendDm.mockResolvedValue({ ok: true, id: "x" });
+    const run = async (region: string | null, answer: string) => {
+      meta.sendDm.mockClear();
+      db.outboxJob.findUnique.mockImplementation(async (a: { where: { messageId_kind?: unknown } }) => (a.where.messageId_kind ? { status: answer } : { ...nudge, store: { ...nudge.store, aiNotice: false, tenant: { region } } }));
+      await runJob("j1", { immediate: true });
+      return meta.sendDm.mock.calls.length;
+    };
+    expect(await run("outside", "FAILED")).toBe(0);
+    expect(await run("outside", "SENT")).toBe(1);
+    expect(await run("iraq", "FAILED")).toBe(1);
+    expect(await run(null, "FAILED")).toBe(1);
+  });
+
   it("a timed-out template private reply does not fall back to a second, plain-text message", async () => {
     const { runJob } = await import("@/lib/shop/outbox");
     db.outboxJob.findUnique.mockResolvedValue(job("PRIVATE_REPLY", { commentId: "c1", message: { attachment: { type: "image", payload: { url: "u" } } }, fallbackText: "hi" }));

@@ -33,6 +33,7 @@ import { ChatAccounts, lazyAccountsApi, type AccountsApi } from "./chat-accounts
 import { groupThreads, menuTarget, upsertThread, type GroupKey } from "./chat-model";
 import { activeThreadId, headerTitleAfterRefresh, listForWorkspace, TITLE_REFRESH_MS } from "./chat-frame-model";
 import "../chat.css";
+import { useZone } from "../zone-context";
 
 type Fail = { ok: false; code: ChatErrorCode };
 
@@ -587,6 +588,7 @@ function Sidebar({
   const sections = (ownSections ?? shopSections).filter((x) => x.href !== APP_HREFS.newChat && x.href !== hrefs.newChat);
   // Rendered after mount: "now" decides the groups, and the server's clock is not the browser's.
   const [now, setNow] = useState<number | null>(null);
+  const zone = useZone();
   useEffect(() => setNow(Date.now()), [threads]);
 
   // Search runs on the server (titles and words), a moment after the last key.
@@ -668,7 +670,7 @@ function Sidebar({
     return false;
   };
 
-  const groups = useMemo(() => (now === null ? [] : groupThreads(threads, now)), [threads, now]);
+  const groups = useMemo(() => (now === null ? [] : groupThreads(threads, now, zone)), [threads, now, zone]);
   const label = (key: GroupKey) => s.groups[key];
   const rowProps = (thread: ThreadSummary) => ({
     thread,

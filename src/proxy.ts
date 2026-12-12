@@ -4,10 +4,28 @@ import { hasSessionCookie, noindexFor, routeFor, rootLang, SHOP_ORIGIN } from "@
 import { clientIp } from "@/lib/client-ip";
 import { chooserUrl, isGateHost, languageWithoutAsking, needsLanguageChoice } from "@/lib/i18n/gate";
 import { ipPlace } from "@/lib/i18n/ip-place";
+import { isCrawler } from "@/lib/i18n/bots";
 import { isLang, LANG_COOKIE, langCookieOptions } from "@/lib/i18n/lang";
+import { SOURCE_COOKIE, sourceCookieOptions, sourceOfVisit } from "@/lib/signup-source";
+
+export function proxy(request: NextRequest) {
+  const res = answer(request);
+  rememberSource(request, res);
+  return res;
+}
+
+/** A signed-out person's first page opened from a campaign link or another website: kept for sign-up (src/lib/signup-source.ts). The first one wins. */
+function rememberSource(request: NextRequest, res: NextResponse): void {
+  const host = request.headers.get("host") ?? "";
+  if (request.method !== "GET" || !isGateHost(host) || host.toLowerCase().startsWith("www.")) return;
+  if (!request.headers.get("accept")?.includes("text/html") || isCrawler(request.headers.get("user-agent"))) return;
+  if (request.cookies.has(SOURCE_COOKIE) || hasSessionCookie(request.cookies.getAll().map((c) => c.name))) return;
+  const source = sourceOfVisit({ path: request.nextUrl.pathname, params: request.nextUrl.searchParams, referer: request.headers.get("referer") });
+  if (source) res.cookies.set(SOURCE_COOKIE, JSON.stringify(source), sourceCookieOptions());
+}
 
 /** Keeps the shop on gituas.com and sends the retired hawalnoos.com addresses there (rules in src/lib/hosts.ts). */
-export function proxy(request: NextRequest) {
+function answer(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
   // ?ui_lang= arrives from a redirect (cookies do not cross domains): set the cookie when the value is one of ours, then strip it. Unknown values are dropped unread.
   if (request.nextUrl.searchParams.has("ui_lang") && (request.method === "GET" || request.method === "HEAD") && !pathname.startsWith("/api/")) {

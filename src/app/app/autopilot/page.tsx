@@ -9,6 +9,7 @@ import { studioReadyFor } from "@/lib/studio/ready";
 import { loadConnections, requireWorkspace } from "../data";
 import { storeView } from "../automation/store-view";
 import { AutopilotClient } from "./autopilot-client";
+import { zoneOf } from "@/lib/time-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function AutopilotPage({ searchParams }: { searchParams: Pr
   return (
     <AutopilotClient
       key={store.id}
-      store={storeView(store)}
+      store={storeView(store, ws.region, zoneOf(ws))}
       stores={await storeChoices(ws.id, state.stores, state.store.id)}
       paid={state.usage.plan !== "FREE"}
       lastDraft={draft?.media?.url ? { caption: draft.caption, thumb: draft.media.url, at: draft.at } : null}

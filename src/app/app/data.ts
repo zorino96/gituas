@@ -36,11 +36,14 @@ export interface Workspace {
   whatsappNumber: string | null;
   kind: Kind;
   kindChosen: boolean;
+  /** Where it was opened ("iraq" | "outside" | "unknown"; null = before this was recorded) and its own time zone: read them with src/lib/time-zone.ts. */
+  region?: string | null;
+  timeZone?: string | null;
   /** The signed-in person's role in this workspace. */
   role: Role;
 }
 
-const WORKSPACE_SELECT = { id: true, slug: true, name: true, whatsappNumber: true, kind: true, kindChosen: true } as const;
+const WORKSPACE_SELECT = { id: true, slug: true, name: true, whatsappNumber: true, kind: true, kindChosen: true, region: true, timeZone: true } as const;
 
 /** Names the workspace a person with several is working in; checked against their memberships on every read. */
 export const WS_COOKIE = "gm_ws";

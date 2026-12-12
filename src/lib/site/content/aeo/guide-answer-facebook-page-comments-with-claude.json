@@ -1,0 +1,61 @@
+{
+ "page": "guides/answer-facebook-page-comments-with-claude",
+ "updated": "2026-12-12",
+ "en": {
+  "blocks": [
+   {
+    "id": "answer-facebook-page-comments",
+    "q": "How do I answer Facebook Page comments with Claude?",
+    "a": "Connect your Facebook Page to Gituas and add https://gituas.com/mcp in Claude. Ask it to list the unanswered comments, tell it the language and the price, and read the drafts. Claude replies, likes or hides a comment only after your clear yes, and only when you ask.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Connect your Page in Gituas.",
+      "Add the connector in Claude.",
+      "Ask for the unanswered comments.",
+      "Read the drafts and say yes."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "answer-facebook-page-comments",
+    "q": "چۆن بە Claude وەڵامی کۆمێنتەکانی پەیجی فەیسبووک بدەمەوە؟",
+    "a": "پەیجی فەیسبووکەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوای لیستی کۆمێنتە بێوەڵامەکان بکە، زمان و نرخ بدە، و پێشنووسەکان بخوێنەوە. Claude تەنها دوای بەڵێی ڕوونی تۆ وەڵام دەداتەوە، لایک دەکات یان کۆمێنتێک دەشارێتەوە، و تەنها کاتێک داوای دەکەیت.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "پەیجەکەت لە گیتواس ببەستەوە.",
+      "کۆنێکتەر لە Claude زیاد بکە.",
+      "داوای کۆمێنتە بێوەڵامەکان بکە.",
+      "پێشنووسەکان بخوێنەوە و بڵێ بەڵێ."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "answer-facebook-page-comments",
+    "q": "كيف أردّ على تعليقات صفحة فيسبوك مع Claude؟",
+    "a": "اربط صفحة فيسبوك بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب عرض التعليقات غير المجاب عنها، وحدّد اللغة والسعر، واقرأ المسودات. ولا يردّ Claude ولا يعجب ولا يخفي تعليقاً إلا بعد موافقتك الصريحة، ولا يعمل إلا عندما تطلب.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "اربط صفحتك في Gituas.",
+      "أضف الموصّل في Claude.",
+      "اطلب التعليقات غير المجاب عنها.",
+      "اقرأ المسودات وقل نعم."
+     ]
+    }
+   }
+  ]
+ }
+}

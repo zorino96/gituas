@@ -8,10 +8,11 @@ import type { Prisma } from "@/generated/prisma/client";
 
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, type Target, youtubeOptionProblems, youtubeProblem } from "@/lib/merchant/caption";
 import type { PublishInput } from "@/lib/merchant/publish-core";
-import { baghdadLocalToUtc, scheduleProblem } from "@/lib/merchant/schedule";
+import { isSkippedTime, localToUtc, scheduleProblem } from "@/lib/merchant/schedule";
 import { carouselProblem, mediaOfPost } from "@/lib/merchant/carousel";
 import { storyProblem, surfaceOf } from "@/lib/merchant/story";
 import { dict, getLang } from "@/lib/i18n";
+import { isTimeZone, zoneOf } from "@/lib/time-zone";
 import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "../data";
 
@@ -34,10 +35,13 @@ export interface ScheduledRow {
  * Keep a post for later. It is validated as strictly as a live one, because
  * nobody is watching when the cron route publishes it. TikTok is never
  * scheduled: its audited Direct Post flow needs the person present.
+ *
+ * `runAtLocal` is read on the workspace's clock; `shownZone` is the one the form named, in case it was changed while the form was open.
  */
 export async function schedulePublishAction(
   input: PublishInput,
   runAtLocal: string,
+  shownZone?: string,
 ): Promise<{ ok: true; id: string; runAt: string } | { ok: false; error: string }> {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   const m = t.actions.publish;
@@ -70,8 +74,9 @@ export async function schedulePublishAction(
   if (carouselIssue) return { ok: false, error: carouselIssue };
   const firstMedia = items[0];
 
-  const runAt = baghdadLocalToUtc(runAtLocal);
-  const problem = scheduleProblem(targets, runAt, new Date(), m);
+  const zone = isTimeZone(shownZone) ? shownZone : zoneOf(ws);
+  const runAt = localToUtc(runAtLocal, zone);
+  const problem = scheduleProblem(targets, runAt, new Date(), m, isSkippedTime(runAtLocal, zone));
   if (problem) return { ok: false, error: problem };
 
 

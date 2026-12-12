@@ -12,6 +12,8 @@ import { useLang, useT } from "@/lib/i18n/client";
 
 import { publishAction, suggestCaptionAction, tiktokContextAction, tiktokStatusAction, type TikTokContext } from "../actions";
 import { friendlyError, kuDateTime } from "../format";
+import { useZone } from "../zone-context";
+import { inZone } from "@/lib/time-zone";
 import { browserStore, clearDraft, readDraft, writeDraft } from "./draft";
 import { cancelScheduledAction, dismissScheduledAction, listScheduled, schedulePublishAction, type ScheduledRow } from "./schedule-actions";
 import { postAdviceAction, suggestHashtagsAction } from "./hashtags-action";
@@ -174,6 +176,7 @@ export function PublishClient({
   // scheduling — Facebook and Instagram only; TikTok is always posted live
   const [mode, setMode] = useState<"now" | "later">("now");
   const [runAtLocal, setRunAtLocal] = useState("");
+  const zone = useZone();
   const [scheduled, setScheduled] = useState<ScheduledRow[]>(initialScheduled);
   const [scheduledMsg, setScheduledMsg] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
@@ -464,6 +467,7 @@ export function PublishClient({
           ? { caption: "", targets, media: media ?? undefined, accounts: chosenAccounts(), surface: "STORY" }
           : { caption, targets, media: media ?? undefined, ...(carousel ? { mediaList: list } : {}), productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts(), ...fbVideoFields() },
         runAtLocal,
+        zone,
       );
       if (!r.ok) {
         setPublishError(r.error);
@@ -472,7 +476,7 @@ export function PublishClient({
       reset();
       setRunAtLocal("");
       clearDraft(browserStore(), workspaceId);
-      setScheduledMsg(t.publish.scheduledMsg(kuDateTime(r.runAt, t)));
+      setScheduledMsg(t.publish.scheduledMsg(kuDateTime(r.runAt, t, zone)));
       setScheduled(await listScheduled());
     });
   }
@@ -1004,7 +1008,7 @@ export function PublishClient({
         </div>
         {later && (
           <div className="gm-field" style={{ marginTop: 4 }}>
-            <label htmlFor="gm-runat">{t.publish.runAt}</label>
+            <label htmlFor="gm-runat">{inZone(t.publish.runAt, zone, t)}</label>
             <input id="gm-runat" type="datetime-local" className="gm-input" value={runAtLocal} onChange={(e) => setRunAtLocal(e.target.value)} />
           </div>
         )}
@@ -1046,7 +1050,7 @@ export function PublishClient({
                     {p.items ? <> <span className="gm-badge">{t.publish.carouselBadge(p.items)}</span></> : null}
                   </p>
                   <small>
-                    {kuDateTime(p.runAt, t)} · {p.targets.map((x) => t.platform[x]).join(t.fmt.listSep)}
+                    {kuDateTime(p.runAt, t, zone)} · {p.targets.map((x) => t.platform[x]).join(t.fmt.listSep)}
                   </small>
                   {p.status === "FAILED" && p.lastError && (
                     <small className="gm-err" style={{ display: "block", margin: 0 }}>{friendlyError(p.lastError, t)}</small>

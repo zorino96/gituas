@@ -8,6 +8,7 @@ import { actorFromSession } from "@/lib/chat/session";
 import { errorText } from "@/lib/chat/text";
 import { ALL_TOOLS } from "@/lib/chat/tools";
 import type { RunDecisionResponse } from "@/lib/chat/types";
+import { withZone } from "@/lib/zone-scope";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (parsed.data.workspaceId !== actor.tenantId) return NextResponse.json({ ok: false, code: "workspace", message: errorText("workspace", actor.lang) });
   const { id } = await ctx.params;
   // A card runs as the accounts the person chose in the chat, like the turn that proposed it.
-  const result = await withChatAccounts(actor.tenantId, actor.kind, () =>
+  const result = await withZone(actor.zone, () => withChatAccounts(actor.tenantId, actor.kind, () =>
     decideRun({
       runId: id,
       action: parsed.data.action,
@@ -38,6 +39,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       model: parsed.data.model,
       always: parsed.data.always,
     }),
-  );
+  ));
   return NextResponse.json(result);
 }

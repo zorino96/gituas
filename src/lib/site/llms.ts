@@ -217,6 +217,7 @@ export function llmsFullTxt(): string {
   out.push(`### What Gituas does`, ``, ...l.features.map((f) => `- **${f.title}** ${f.body}`), ``);
   out.push(`### Who it is for`, ``, ...l.audience.map((a) => `- **${a.title}** ${a.body}`), ``);
   out.push(`### ${l.market.title}`, ``, ...l.market.paragraphs.flatMap((p) => [p, ``]));
+  out.push(`### ${l.outside.title}`, ``, ...l.outside.paragraphs.flatMap((p) => [p, ``]), ...l.outside.steps.map((s, i) => `${i + 1}. **${s.title}** ${s.body}`), ``);
   out.push(`### Frequently asked questions`, ``, ...l.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
 
   out.push(`---`, ``, `## ${c.pricing.title}`, ``, `Source: ${siteUrl("en", "/pricing")}`, ``, c.pricing.intro(pricingFacts()), ``, ...aeoLines("pricing"), c.pricing.checked(date()), ``, ...planLines(), ``);

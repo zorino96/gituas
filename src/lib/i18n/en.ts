@@ -46,6 +46,8 @@ export const en: Dict = {
   },
 
   time: {
+    iraq: ["Baghdad time", "Iraq time"],
+    cityTime: (city: string) => `${city} time`,
     now: "Just now",
     minutes: (n: number) => `${count(n, "minute")} ago`,
     hours: (n: number) => `${count(n, "hour")} ago`,
@@ -1092,6 +1094,15 @@ export const en: Dict = {
       add: "Add password",
     },
 
+    /** The time zone card in Settings (not shown to a workspace opened in Iraq). */
+    zone: {
+      title: "Time zone",
+      hint: "Times on every screen, in the chat and in connected AI apps use this time zone. Posts that are already scheduled still go out at the same moment.",
+      label: "Time zone",
+      saved: "Saved.",
+      invalid: "That time zone isn't known.",
+    },
+
     /** The test-code card in Settings (a code the owner minted removes every limit). */
     redeem: {
       hint: "If you have a code, type it here. It removes every limit on this account so you can test it freely.",
@@ -1183,6 +1194,9 @@ export const en: Dict = {
     smartBrief: "Your instructions to the AI",
     smartPlaceholder: "Example:\n• We are a women's clothing brand. Talk warmly and politely.\n• First message: greet them, thank them for the comment, introduce the product and ask which city they are in.\n• Price: if they ask, say it and mention delivery to every city. Never give a discount.\n• If they hesitate, invite them to WhatsApp to confirm the order.",
     smartBriefHint: "Say how to greet, what to write in the first message, how to talk about price and how not to, and what never to say.",
+    aiNotice: "Tell buyers an AI is answering",
+    aiNoticeHint: "The first automatic message each buyer gets begins with a short line: this is an automatic AI reply, and a person can answer too.",
+    aiNoticeLocked: "On, because your account was opened outside Iraq. The law in some countries (the EU, for example) and Meta's rules ask shops to tell people when an AI answers them, so it cannot be turned off.",
     smartUsage: (used: number, limit: number) => `${used} of ${limit} smart replies used this month. After that the usual replies are sent.`,
     likeComments: "Like comments",
     likeHint: "Facebook only",
@@ -1543,6 +1557,7 @@ export const en: Dict = {
       tooSoon: "The time must be at least 10 minutes from now.",
       tooFar: "The time must be within 60 days.",
       badTime: "The time isn't valid.",
+      skippedTime: "This hour does not exist on that day: the clocks go forward. Choose another time.",
       cantCancel: "This post can't be canceled right now.",
       // Stories (src/lib/merchant/story.ts): Facebook and Instagram only.
       storyNoTiktok: "TikTok does not allow apps to post stories; post it as a normal video instead?",

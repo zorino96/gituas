@@ -19,6 +19,8 @@ import { clip, inShop, pinOf, platformName, productNotFound, refuse, shopFor } f
 
 import { whatsappCard, whatsappSend } from "./writes-wa";
 import { LABEL, NEW } from "./writes-words";
+import { inZone } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 
 const platform = z.enum(["FB", "IG"]).describe("FB = Facebook, IG = Instagram");
 /** Private messages also go out on WhatsApp (a shop only): comments do not. */
@@ -345,7 +347,7 @@ const cancelScheduledPost = defineWrite({
     const t = dict(ctx.lang);
     const input = (row.input ?? {}) as { caption?: unknown; targets?: unknown };
     const targets = (Array.isArray(input.targets) ? input.targets : []).map((x) => (t.platform as Record<string, string>)[String(x)] ?? String(x)).join(" + ");
-    const lines = [{ label: t.assistant.fields.when, value: kuDateTime(row.runAt.toISOString(), t) }];
+    const lines = [{ label: inZone(t.assistant.fields.when, currentZone(), t), value: kuDateTime(row.runAt.toISOString(), t, currentZone()) }];
     if (targets) lines.push({ label: t.assistant.fields.targets, value: targets });
     if (typeof input.caption === "string" && input.caption) lines.push({ label: t.assistant.fields.caption, value: clip(input.caption, 140) });
     return { title: NEW.title.cancelScheduled[ctx.lang], lines };

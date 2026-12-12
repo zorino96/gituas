@@ -4,6 +4,7 @@
 import { AUTO_MODEL } from "@/lib/ai/auto";
 import type { ChatAttachment, ChatErrorCode, ChatEvent, MessageDto, QuickId, RunDto, ThreadSummary } from "@/lib/chat/types";
 import { isChatErrorCode } from "./chat-stream";
+import { DEFAULT_ZONE, wallClock } from "@/lib/time-zone";
 
 /** A failure the screen knows how to word: the server's codes, and a connection that broke on the way. */
 export type ScreenErrorCode = ChatErrorCode | "network";
@@ -301,19 +302,15 @@ export interface ThreadGroup {
   threads: ThreadSummary[];
 }
 
-const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit" });
-
-/** The calendar day of an instant as a number of days (Baghdad's day, so server and browser agree), or NaN for a bad date. */
-export function dayNumber(ms: number): number {
+/** The calendar day of an instant as a number of days (the workspace's day, so server and browser agree), or NaN for a bad date. */
+export function dayNumber(ms: number, zone: string = DEFAULT_ZONE): number {
   if (Number.isNaN(ms)) return NaN;
-  const parts = dayFmt.formatToParts(new Date(ms));
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
-  return Date.UTC(get("year"), get("month") - 1, get("day")) / 86_400_000;
+  return Date.parse(`${wallClock(ms, zone).slice(0, 10)}T00:00:00Z`) / 86_400_000;
 }
 
 /** Which group a thread's last message puts it in: today, yesterday, days 2-7, days 8-30, older. */
-export function groupOf(iso: string, now: number): Exclude<GroupKey, "pinned"> {
-  const age = dayNumber(now) - dayNumber(Date.parse(iso));
+export function groupOf(iso: string, now: number, zone?: string): Exclude<GroupKey, "pinned"> {
+  const age = dayNumber(now, zone) - dayNumber(Date.parse(iso), zone);
   if (Number.isNaN(age)) return "older";
   if (age <= 0) return "today";
   if (age === 1) return "yesterday";
@@ -325,13 +322,13 @@ export function groupOf(iso: string, now: number): Exclude<GroupKey, "pinned"> {
 const newestFirst = (a: ThreadSummary, b: ThreadSummary) => Date.parse(b.lastMessageAt) - Date.parse(a.lastMessageAt) || 0;
 
 /** The sidebar's list: pinned first, then by day, newest first inside each; groups with nothing in them are left out. */
-export function groupThreads(threads: ThreadSummary[], now: number): ThreadGroup[] {
+export function groupThreads(threads: ThreadSummary[], now: number, zone?: string): ThreadGroup[] {
   const sorted = [...threads].sort(newestFirst);
   const groups: ThreadGroup[] = [];
   const add = (key: GroupKey, list: ThreadSummary[]) => list.length && groups.push({ key, threads: list });
   add("pinned", sorted.filter((t) => t.pinned));
   const rest = sorted.filter((t) => !t.pinned);
-  for (const key of ["today", "yesterday", "week", "month", "older"] as const) add(key, rest.filter((t) => groupOf(t.lastMessageAt, now) === key));
+  for (const key of ["today", "yesterday", "week", "month", "older"] as const) add(key, rest.filter((t) => groupOf(t.lastMessageAt, now, zone) === key));
   return groups;
 }
 

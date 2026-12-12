@@ -461,6 +461,10 @@ model Tenant {
   aiStarterGrantedAt    DateTime?
   /// The workspace's default OpenRouter model (catalog id); null = the default chain.
   aiModel               String?
+  /// Where the workspace was opened: "iraq" | "outside" | "unknown" (src/lib/i18n/ip-place.ts; the address itself is never stored). Null = opened before this was recorded, treated as unknown.
+  region                String?
+  /// IANA time zone, taken from the owner's browser at first use outside Iraq; null = Asia/Baghdad (read it with zoneOf, src/lib/time-zone.ts).
+  timeZone              String?
 }
 
 model User {
@@ -478,6 +482,8 @@ model User {
   updatedAt      DateTime     @updatedAt
   /// The person's default OpenRouter model for chat (catalog id); null = none chosen.
   aiModel        String?
+  /// Where the sign-up came from: { source?, medium?, campaign?, referrer? (host only), landing? (path only) }; null = not known (src/lib/signup-source.ts).
+  signupSource   Json?
   accounts       Account[]
   memberships    Membership[]
   sessions       Session[]
@@ -1007,6 +1013,8 @@ model Store {
   aiReplies         Boolean              @default(false)
   /// The owner's own instructions to the assistant: how to greet, how to talk about price, what never to say.
   aiBrief           String?
+  /// The first automatic message to each buyer says it is an automatic AI reply. Always on for a workspace opened outside Iraq, whatever this says (src/lib/shop/ai-notice.ts).
+  aiNotice          Boolean              @default(false)
   /// AI video automation: "OFF" | "DRAFT" (make a video each day and keep it for review) | "PUBLISH" (make it and post it).
   videoAutoMode     String               @default("OFF")
   /// "LITE" (Claude Haiku writes it) or "PRO" (Claude Opus writes it).

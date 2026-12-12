@@ -137,9 +137,12 @@ describe("website content", () => {
     }
   });
 
-  it("names no price in Iraqi dinar anywhere: prices are in US dollars only", () => {
+  // Owner decision 2026-12-12: the word dinar may say that Wayl charges in Iraqi dinar and that orders and product prices can be in dinar.
+  // An amount in dinar and an exchange rate never appear: every plan price is in US dollars.
+  const DINAR_AMOUNT = /(\d[\d,.٠-٩٫]*\s*(IQD|Iraqi dinar|dinar|دینار|دينار))|((IQD|دینار|دينار)\s*[\d٠-٩])|1530|١٥٣٠/i;
+  it("names no amount in Iraqi dinar and no rate anywhere: plan prices are in US dollars only", () => {
     const chrome = SITE_LANGS.map((lang) => ({ where: `chrome/${lang}`, lang, text: textOf(CHROME[lang].connectAi) + textOf(CHROME[lang].connectAi.faq(pricingFacts()))  }));
-    for (const { where, text } of [...checked, ...chrome]) expect(text, where).not.toMatch(/IQD|Iraqi dinar|دینار|دينار/i);
+    for (const { where, text } of [...checked, ...chrome]) expect(text, where).not.toMatch(DINAR_AMOUNT);
   });
 
 

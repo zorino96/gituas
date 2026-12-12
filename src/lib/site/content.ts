@@ -8,6 +8,12 @@ import g4 from "./content/guides/boost-which-post-and-audience.json";
 import g5 from "./content/guides/kurdish-voice-notes-and-orders.json";
 import g6 from "./content/guides/ai-replies-without-inventing-prices.json";
 import g7 from "./content/guides/connect-facebook-page-business-portfolio.json";
+import g8 from "./content/guides/reply-to-instagram-comments-with-claude.json";
+import g9 from "./content/guides/answer-facebook-page-comments-with-claude.json";
+import g10 from "./content/guides/upload-to-youtube-from-claude.json";
+import g11 from "./content/guides/schedule-instagram-facebook-posts-from-claude.json";
+import g12 from "./content/guides/send-whatsapp-messages-from-claude.json";
+import g13 from "./content/guides/kurdish-arabic-sellers-in-europe.json";
 import factsJson from "./content/facts.json";
 import feature1 from "./content/features/comment-auto-reply.json";
 import compare1 from "./content/compare/ai-replies-vs-keyword-bots.json";
@@ -26,7 +32,7 @@ import { fillFacts, numberIn } from "./pricing";
 import type { FactsCopy, FeaturePage, Guide, Landing, McpPageCopy, Qa } from "./types";
 
 const landing = landingJson as unknown as Record<SiteLang, Landing>;
-const guides = [g1, g2, g3, g4, g5, g6, g7] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
+const guides = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
 
 /** The date the content was last reviewed (ISO), shown on guides and given to search engines. */
 export const CONTENT_UPDATED = "2026-12-03";

@@ -11,6 +11,7 @@ import { TrialNote } from "../trial-note";
 import { AutomationClient } from "./automation-client";
 import { storeView } from "./store-view";
 import type { PostAutoView, PostView } from "./shared";
+import { zoneOf } from "@/lib/time-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +67,7 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
       <TrialNote tenantId={ws.id} lang={await getLang()} />
       <AutomationClient
         key={store.id}
-        store={storeView(store)}
+        store={storeView(store, ws.region, zoneOf(ws))}
         stores={await storeChoices(ws.id, state.stores, state.store.id)}
         templates={state.templates.map((t) => ({
           id: t.id,

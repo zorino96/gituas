@@ -11,6 +11,8 @@ import type { IgAudience } from "@/lib/publishers/instagram-audience";
 import type { AiAudience } from "@/lib/orders/ai-audience";
 import { formatMoney } from "@/lib/shop/money";
 import { refreshAudienceAction } from "../orders/audience-action";
+import { hoursInZone, inZone } from "@/lib/time-zone";
+import { useZone } from "../zone-context";
 
 // The shop-wide audience cards (moved here from Orders on 2026-10-12): who buys, ready-to-paste
 // boost settings per platform, and what the AI read in the buyers' messages.
@@ -21,13 +23,15 @@ const MIN_AUDIENCE_ORDERS = 5;
 /** The audience as labelled rows and as the text copied for Ads Manager. */
 export function useAudienceText(a: BuyerProfile): { rows: [string, string][]; text: string } {
   const lang = useLang();
-  const au = useT().orders.audience;
+  const t = useT();
+  const zone = useZone();
+  const au = t.orders.audience;
   const cities = a.cities.map((c) => cityLabel(c, lang)).join("، ");
-  const hours = a.hours.map((h) => `${String(h).padStart(2, "0")}:00`).join("، ");
+  const hours = hoursInZone(a.hours, zone, Date.now()).map((h) => `${String(h).padStart(2, "0")}:00`).join("، ");
   const langs = a.languages.map((l) => au.lang[l as keyof typeof au.lang] ?? l).join("، ");
   const rows: [string, string][] = [
     [au.cities, cities],
-    [au.hours, hours],
+    [inZone(au.hours, zone, t), hours],
     [au.language, langs],
     [au.products, a.products.join("، ")],
   ].filter((r): r is [string, string] => !!r[1]);
@@ -74,6 +78,7 @@ export function BoostCard({ b }: { b: BoostView }) {
   const t = useT();
   const bo = t.orders.boost;
   const lang = useLang();
+  const zone = useZone();
   const [tab, setTab] = useState<AdPlatform>("FB");
   const [copied, setCopied] = useState<string | null>(null);
   const x = b.targeting[tab];
@@ -88,7 +93,7 @@ export function BoostCard({ b }: { b: BoostView }) {
     ...(x.interests.length ? [[bo.interests, x.interests.join(", ")] as [string, string]] : []),
     [bo.placements, x.placements.map((p) => bo.placementNames[p]).join("، ")],
     [bo.format, bo.formats[x.format]],
-    [bo.hours, x.hours.map((h) => `${String(h).padStart(2, "0")}:00`).join("، ")],
+    [inZone(bo.hours, zone, t), hoursInZone(x.hours, zone, Date.now()).map((h) => `${String(h).padStart(2, "0")}:00`).join("، ")],
     [bo.budget, `${iqd(x.dailyIqd[0])} – ${iqd(x.dailyIqd[1])}`],
   ];
   const copy = (key: string, text: string) => navigator.clipboard.writeText(text).then(() => setCopied(key));

@@ -60,6 +60,8 @@ import { decide } from "@/lib/chat/guard";
 import { riskOf, toolSpecs, toolsFor } from "@/lib/chat/registry";
 import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
 import { CARD, LABEL, NEW } from "@/lib/chat/tools/writes-words";
+import { en } from "@/lib/i18n/en";
+import { withZone } from "@/lib/zone-scope";
 import { ToolRefusal, type Card, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { STORY_VIDEO_ARGS, STORY_VIDEO_RULES } from "@/lib/assistant/tools";
 import { linkChatJob } from "@/lib/chat/jobs";
@@ -454,6 +456,21 @@ describe("the older tools' cards", () => {
     const later = new Date(Date.now() + 3 * 3_600_000 + 2 * 86_400_000).toISOString().slice(0, 16);
     const c = await cardOf("schedule_post", { caption: "x", targets: ["FB"], when: later });
     expect(c.lines).toEqual(expect.arrayContaining([{ label: "When (Baghdad time)", value: later.replace("T", " ") }]));
+  });
+
+  it("read and show a scheduled time on the workspace's own clock, and refuse an hour its clock skips", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-20T10:00:00Z") });
+    try {
+      await withZone("Europe/Berlin", async () => {
+        const c = await cardOf("schedule_post", { caption: "x", targets: ["FB"], when: "2027-03-27T19:00" });
+        expect(c.lines).toEqual(expect.arrayContaining([{ label: "When (Berlin time)", value: "2027-03-27 19:00" }]));
+        // 11:05 in Berlin is five minutes from now; on Baghdad's clock it would be in the past.
+        expect(await refusal(cardOf("schedule_post", { caption: "x", targets: ["FB"], when: "2027-03-20T11:05" }))).toContain("(The time is Europe/Berlin time, between 10 minutes and 60 days from now.)");
+        expect(await refusal(cardOf("schedule_post", { caption: "x", targets: ["FB"], when: "2027-03-28T02:30" }))).toContain(en.actions.publish.skippedTime);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("refuse a price that is not a price and a WhatsApp number that is not a number", async () => {

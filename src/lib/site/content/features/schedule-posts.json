@@ -4,13 +4,13 @@
  "updated": "2026-12-09",
  "en": {
   "metaTitle": "Schedule Facebook and Instagram posts and Stories",
-  "metaDescription": "Schedule Facebook and Instagram posts, carousels and 24-hour Stories from 10 minutes to 30 days ahead, in Baghdad time, with captions and city hashtags.",
+  "metaDescription": "Schedule Facebook and Instagram posts, carousels and 24-hour Stories from 10 minutes to 30 days ahead, in your time zone, with captions and city hashtags.",
   "h1": "Schedule posts to Facebook, Instagram and YouTube",
-  "answer": "Gituas schedules Facebook and Instagram posts, carousels of 2 to 10 files and 24-hour Stories, from 10 minutes to 30 days ahead, in Baghdad time. YouTube uploads are scheduled in the Gituas app. TikTok scheduling is coming soon: for now you open a link page with your time and post it yourself.",
+  "answer": "Gituas schedules Facebook and Instagram posts, carousels of 2 to 10 files and 24-hour Stories, from 10 minutes to 30 days ahead, in your workspace's time zone (Baghdad time in Iraq). YouTube uploads are scheduled in the Gituas app. TikTok scheduling is coming soon: for now you open a link page with your time and post it yourself.",
   "steps": [
    "Connect the Facebook Page, Instagram account or YouTube channel you post to.",
    "Write the caption, or let Gituas write it, and add the picture, the video or up to 10 files.",
-   "Choose Later and set a date and time between 10 minutes and 30 days ahead, in Baghdad time.",
+   "Choose Later and set a date and time between 10 minutes and 30 days ahead, in your workspace's time zone (Baghdad time in Iraq).",
    "Press Schedule, then check the post in the scheduled list, where you can cancel it."
   ],
   "wontDo": [
@@ -21,7 +21,7 @@
   "faq": [
    {
     "q": "How far ahead can I schedule a post?",
-    "a": "From 10 minutes to 30 days ahead, in Baghdad time."
+    "a": "From 10 minutes to 30 days ahead, in your workspace's time zone (Baghdad time in Iraq)."
    },
    {
     "q": "Can I schedule an Instagram Story?",
@@ -42,7 +42,7 @@
     "h2": "How does scheduling a post work?",
     "paragraphs": [
      "You write the caption, or let Gituas write it with city hashtags in both Kurdish and Latin script. You add the picture or video, pick the accounts, choose Later and set a date and time. Gituas posts it at that time.",
-     "The time is Baghdad time. It must be at least 10 minutes from now and at most 30 days ahead. Scheduled posts are listed in the Gituas app, where you can cancel one before it goes out."
+     "The time is in your workspace's time zone: Baghdad time in Iraq, and elsewhere the zone shown in Settings. It must be at least 10 minutes from now and at most 30 days ahead. Scheduled posts are listed in the Gituas app, where you can cancel one before it goes out."
     ]
    },
    {
@@ -64,13 +64,13 @@
  },
  "ku": {
   "metaTitle": "پۆست و ستۆری فەیسبووک و ئینستاگرام کاتبەندی بکە",
-  "metaDescription": "پۆست و کاروسێل و ستۆری ٢٤ کاتژمێریی فەیسبووک و ئینستاگرام کاتبەندی بکە، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە کاتی بەغدا، لەگەڵ کەپشن و هاشتاگی شار.",
+  "metaDescription": "پۆست و کاروسێل و ستۆری ٢٤ کاتژمێریی فەیسبووک و ئینستاگرام کاتبەندی بکە، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە ناوچەی کاتی خۆت، لەگەڵ کەپشن و هاشتاگی شار.",
   "h1": "پۆست بۆ فەیسبووک و ئینستاگرام و یوتیوب کاتبەندی بکە",
-  "answer": "گیتواس پۆستی فەیسبووک و ئینستاگرام، کاروسێلی ٢ بۆ ١٠ فایل و ستۆری ٢٤ کاتژمێری کاتبەندی دەکات، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە کاتی بەغدا. بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت: ئێستا پەڕەیەکی بەستەر دەکەیتەوە کە کاتەکەتی تێدایە و خۆت پۆستی دەکەیت.",
+  "answer": "گیتواس پۆستی فەیسبووک و ئینستاگرام، کاروسێلی ٢ بۆ ١٠ فایل و ستۆری ٢٤ کاتژمێری کاتبەندی دەکات، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا). بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت: ئێستا پەڕەیەکی بەستەر دەکەیتەوە کە کاتەکەتی تێدایە و خۆت پۆستی دەکەیت.",
   "steps": [
    "ئەو پەیجی فەیسبووک و ئەکاونتی ئینستاگرام یان کەناڵی یوتیوبە ببەستەوە کە پۆستی بۆ دەکەیت.",
    "کەپشنەکە بنووسە، یان با گیتواس بینووسێت، و وێنە، ڤیدیۆ یان هەتا ١٠ فایل زیاد بکە.",
-   "«دواتر» هەڵبژێرە و ڕێکەوت و کاتێک دابنێ لە نێوان ١٠ خولەک و ٣٠ ڕۆژی داهاتوو، بە کاتی بەغدا.",
+   "«دواتر» هەڵبژێرە و ڕێکەوت و کاتێک دابنێ لە نێوان ١٠ خولەک و ٣٠ ڕۆژی داهاتوو، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا).",
    "دوگمەی کاتبەندیکردن دابگرە، پاشان پۆستەکە لە لیستی کاتبەندکراوەکاندا بپشکنە، کە دەتوانیت لەوێ هەڵیبوەشێنیتەوە."
   ],
   "wontDo": [
@@ -81,7 +81,7 @@
   "faq": [
    {
     "q": "هەتا چەند ڕۆژ پێشوەختە دەتوانم پۆستێک کاتبەندی بکەم؟",
-    "a": "لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژی داهاتوو، بە کاتی بەغدا."
+    "a": "لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژی داهاتوو، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا)."
    },
    {
     "q": "ئایا ستۆری ئینستاگرام کاتبەندی دەکرێت؟",
@@ -102,7 +102,7 @@
     "h2": "کاتبەندیکردنی پۆست چۆن کار دەکات؟",
     "paragraphs": [
      "کەپشنەکە دەنووسیت، یان با گیتواس بینووسێت لەگەڵ هاشتاگی شار بە هەردوو نووسینی کوردی و لاتینی. وێنە یان ڤیدیۆکە زیاد دەکەیت، ئەکاونتەکان هەڵدەبژێریت، «دواتر» دەگرێیت و ڕێکەوت و کات دادەنێیت. گیتواس لەو کاتەدا بڵاوی دەکاتەوە.",
-     "کاتەکە کاتی بەغدایە. دەبێت لانیکەم ١٠ خولەک لە ئێستاوە دوور بێت و زۆرترین ٣٠ ڕۆژ. پۆستە کاتبەندکراوەکان لە ئەپی گیتواسدا لیست دەکرێن، و دەتوانیت پێش ئەوەی بڵاو ببنەوە هەڵیانوەشێنیتەوە."
+     "کاتەکە بە ناوچەی کاتی هەژمارەکەتە: لە عێراق کاتی بەغدا، و لە شوێنەکانی تر ئەو ناوچەیەی لە ڕێکخستنەکاندا نیشان دەدرێت. دەبێت لانیکەم ١٠ خولەک لە ئێستاوە دوور بێت و زۆرترین ٣٠ ڕۆژ. پۆستە کاتبەندکراوەکان لە ئەپی گیتواسدا لیست دەکرێن، و دەتوانیت پێش ئەوەی بڵاو ببنەوە هەڵیانوەشێنیتەوە."
     ]
    },
    {
@@ -124,13 +124,13 @@
  },
  "ar": {
   "metaTitle": "جدولة منشورات وستوري فيسبوك وإنستغرام",
-  "metaDescription": "جدول منشورات فيسبوك وإنستغرام والكاروسيل والستوري لمدة ٢٤ ساعة من ١٠ دقائق إلى ٣٠ يوماً قادمة، بتوقيت بغداد، مع الوصف ووسوم المدن.",
+  "metaDescription": "جدول منشورات فيسبوك وإنستغرام والكاروسيل والستوري لمدة ٢٤ ساعة من ١٠ دقائق إلى ٣٠ يوماً قادمة، بمنطقتك الزمنية، مع الوصف ووسوم المدن.",
   "h1": "جدولة المنشورات على فيسبوك وإنستغرام ويوتيوب",
-  "answer": "يجدول Gituas منشورات فيسبوك وإنستغرام والكاروسيل من ٢ إلى ١٠ ملفات والستوري لمدة ٢٤ ساعة، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بتوقيت بغداد. ويُجدول رفع يوتيوب داخل تطبيق Gituas. وجدولة تيك توك قريباً: تفتح الآن صفحة رابط فيها وقتك وتنشر أنت بنفسك.",
+  "answer": "يجدول Gituas منشورات فيسبوك وإنستغرام والكاروسيل من ٢ إلى ١٠ ملفات والستوري لمدة ٢٤ ساعة، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق). ويُجدول رفع يوتيوب داخل تطبيق Gituas. وجدولة تيك توك قريباً: تفتح الآن صفحة رابط فيها وقتك وتنشر أنت بنفسك.",
   "steps": [
    "اربط صفحة فيسبوك أو حساب إنستغرام أو قناة يوتيوب التي تنشر عليها.",
    "اكتب الوصف، أو دع Gituas يكتبه، وأضف الصورة أو الفيديو أو حتى ١٠ ملفات.",
-   "اختر «لاحقاً» واضبط تاريخاً ووقتاً بين ١٠ دقائق و٣٠ يوماً قادمة، بتوقيت بغداد.",
+   "اختر «لاحقاً» واضبط تاريخاً ووقتاً بين ١٠ دقائق و٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق).",
    "اضغط جدولة، ثم تحقق من المنشور في قائمة المجدول، حيث يمكنك إلغاؤه."
   ],
   "wontDo": [
@@ -141,7 +141,7 @@
   "faq": [
    {
     "q": "إلى أي مدى أستطيع جدولة منشور مسبقاً؟",
-    "a": "من ١٠ دقائق إلى ٣٠ يوماً قادمة، بتوقيت بغداد."
+    "a": "من ١٠ دقائق إلى ٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق)."
    },
    {
     "q": "هل أكدر اجدول ستوري إنستغرام؟",
@@ -162,7 +162,7 @@
     "h2": "كيف تعمل جدولة المنشور؟",
     "paragraphs": [
      "تكتب الوصف، أو تدع Gituas يكتبه مع وسوم المدن بالكتابتين الكردية واللاتينية. ثم تضيف الصورة أو الفيديو، وتختار الحسابات، وتختار «لاحقاً» وتضبط التاريخ والوقت. وينشره Gituas في ذلك الوقت.",
-     "الوقت بتوقيت بغداد، ويجب أن يكون بعد ١٠ دقائق على الأقل من الآن وخلال ٣٠ يوماً على الأكثر. وتُعرض المنشورات المجدولة في تطبيق Gituas، حيث يمكنك إلغاء أي منها قبل نشره."
+     "الوقت بالمنطقة الزمنية لحسابك: توقيت بغداد في العراق، وفي غيره المنطقة الظاهرة في الإعدادات. ويجب أن يكون بعد ١٠ دقائق على الأقل من الآن وخلال ٣٠ يوماً على الأكثر. وتُعرض المنشورات المجدولة في تطبيق Gituas، حيث يمكنك إلغاء أي منها قبل نشره."
     ]
    },
    {

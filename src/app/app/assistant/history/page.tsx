@@ -6,6 +6,7 @@ import { canUseAssistant } from "@/lib/workspace/roles";
 import { requireWorkspace } from "../../data";
 import { listThreadsAction } from "../chat-actions";
 import { ChatHistoryView } from "./history-view";
+import { zoneOf } from "@/lib/time-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -16,5 +17,5 @@ export default async function ChatHistoryPage() {
   const d = dict(await getLang());
   if (!canUseAssistant(ws.role)) return <p className="gm-note warn">{d.common.notAllowed}</p>;
   const res = await listThreadsAction({ workspaceId: ws.id });
-  return <ChatHistoryView threads={res.ok ? res.threads : []} base="/app" d={d} now={Date.now()} />;
+  return <ChatHistoryView threads={res.ok ? res.threads : []} base="/app" d={d} now={Date.now()} zone={zoneOf(ws)} />;
 }

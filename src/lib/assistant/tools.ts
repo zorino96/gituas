@@ -129,7 +129,8 @@ export const SCHEMAS = {
     fbVideo,
     aiGenerated,
     /** Baghdad wall-clock time, YYYY-MM-DDTHH:mm. */
-    when: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+    // The offset is written only for the second pass of an hour that comes twice (utcToLocal, src/lib/merchant/schedule.ts); the model is shown the plain form.
+    when: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?:[+-]\d{2}:\d{2})?$/).meta({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$" }),
   }),
   set_auto_replies: z.object({ on: z.boolean() }),
   set_autopilot: z.object({ mode: z.enum(["OFF", "DRAFT", "PUBLISH"]), perDay: z.number().int().min(1).max(3).optional() }),

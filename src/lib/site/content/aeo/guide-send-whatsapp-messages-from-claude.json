@@ -1,0 +1,61 @@
+{
+ "page": "guides/send-whatsapp-messages-from-claude",
+ "updated": "2026-12-12",
+ "en": {
+  "blocks": [
+   {
+    "id": "send-whatsapp-messages-from-claude",
+    "q": "How do I send a WhatsApp message to a customer from Claude?",
+    "a": "Connect your WhatsApp Business number to Gituas and add https://gituas.com/mcp in Claude. Ask for the chats waiting for an answer, then tell Claude what to write to one customer. A free-form message goes only within 24 hours of the customer's last message. After that, only an approved template can be sent.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Connect WhatsApp in Gituas.",
+      "Ask Claude for the chats waiting for an answer.",
+      "Describe the message and check the window.",
+      "Read the final text and say yes."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "send-whatsapp-messages-from-claude",
+    "q": "چۆن لە Claude نامەی واتساپ بۆ کڕیار بنێرم؟",
+    "a": "ژمارەی واتساپ بیزنسەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوای ئەو چاتانە بکە کە چاوەڕێی وەڵامن، پاشان بە Claude بڵێ چی بۆ یەک کڕیار بنووسێت. نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێری دوایین نامەی کڕیاردا دەچێت. دوای ئەوە تەنها قاڵبێکی پەسەندکراو دەنێردرێت.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "واتساپ لە گیتواس ببەستەوە.",
+      "لە Claude چاتەکانی چاوەڕێی وەڵام داوا بکە.",
+      "نامەکە باس بکە و پەنجەرەکە بپشکنە.",
+      "دەقە کۆتاییەکە بخوێنەوە و بڵێ بەڵێ."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "send-whatsapp-messages-from-claude",
+    "q": "كيف أرسل رسالة واتساب إلى عميل من Claude؟",
+    "a": "اربط رقم واتساب للأعمال بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب المحادثات المنتظرة للردّ، ثم قل لـ Claude ماذا يكتب إلى عميل واحد. لا تُرسل الرسالة الحرة إلا خلال ٢٤ ساعة من آخر رسالة للعميل. وبعد ذلك لا يُرسل إلا قالب معتمد.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "اربط واتساب في Gituas.",
+      "اطلب من Claude المحادثات المنتظرة للردّ.",
+      "صف الرسالة وتحقق من النافذة.",
+      "اقرأ النص النهائي وقل نعم."
+     ]
+    }
+   }
+  ]
+ }
+}

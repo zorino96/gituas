@@ -34,6 +34,12 @@ export const GUIDE_FEATURES: Record<string, string[]> = {
   "kurdish-voice-notes-and-orders": ["kurdish-arabic-replies"],
   "kurdish-ai-video-ads": ["schedule-posts"],
   "connect-facebook-page-business-portfolio": ["comment-auto-reply", "inbox-auto-reply"],
+  "reply-to-instagram-comments-with-claude": ["comment-auto-reply"],
+  "answer-facebook-page-comments-with-claude": ["comment-auto-reply"],
+  "send-whatsapp-messages-from-claude": ["inbox-auto-reply"],
+  "schedule-instagram-facebook-posts-from-claude": ["schedule-posts"],
+  "upload-to-youtube-from-claude": ["schedule-posts"],
+  "kurdish-arabic-sellers-in-europe": ["kurdish-arabic-replies"],
 };
 
 /** The short answer pages (/answers/<slug>) each page links to, by page key (see src/lib/site/aeo.ts): so every answer page has inbound links. */

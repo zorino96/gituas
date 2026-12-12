@@ -19,6 +19,8 @@ import { randomUUID } from "node:crypto";
 import { currentWorkspace, loadConnections } from "../data";
 import { videoChoice } from "../video/choice";
 import { cleanAttachments, resolveShop, runShopTool, type ToolResult as ShopToolResult } from "./run-shop-tool";
+import { inZone, wallClock, zoneOf } from "@/lib/time-zone";
+import { withZone } from "@/lib/zone-scope";
 
 /** A file the owner attached in the chat, as the screen keeps it. The address is checked in run-shop-tool.ts, never trusted. */
 export type ChatAttachment = SharedAttachment;
@@ -36,8 +38,6 @@ export type AssistantResult =
 
 export type ToolResult = ShopToolResult;
 
-const baghdadNow = () => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
-
 /** One question to the assistant. It explains, looks, and may propose one action; it changes nothing by itself. */
 export async function askAssistantAction(input: { workspaceId: string; messages: ChatTurn[]; attachments?: ChatAttachment[] }): Promise<AssistantResult> {
   const lang = await getLang();
@@ -50,6 +50,7 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
   if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed, contact: false };
   // The screen was opened for another workspace than the one the session is in now (a tab left behind).
   if (input?.workspaceId !== ws.id) return { ok: false, error: a.errors.otherWorkspace, contact: false };
+  const zone = zoneOf(ws);
   const turns = cleanTurns(input?.messages);
   if (!turns.length) return { ok: false, error: a.failed, contact: true };
   const attachments = cleanAttachments(input?.attachments, ws.id);
@@ -102,7 +103,8 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
       state,
       features: { max: opusAvailable() && (maxPlanOpen() || hasMax), video, pictures: imageEnabled() },
       attachments: infos,
-      nowBaghdad: baghdadNow(),
+      nowBaghdad: wallClock(Date.now(), zone).slice(0, 16).replace("T", " "),
+      zone,
       uncounted: noShop,
     }).finally(bookQuestion);
     const p = answer.action;
@@ -120,7 +122,7 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
         tool: p.tool,
         args: p.args,
         title: (a.tools as Record<string, string>)[p.tool] ?? p.tool,
-        lines: proposalLines(p, a.fields, { files, shop: shop?.ok ? shop.shopName : undefined, ...(video ? { video } : {}) }),
+        lines: proposalLines(p, { ...a.fields, when: inZone(a.fields.when, zone, t) }, { files, shop: shop?.ok ? shop.shopName : undefined, ...(video ? { video } : {}) }),
         nonce: randomUUID().replace(/-/g, "").slice(0, 16),
       };
     }
@@ -168,5 +170,5 @@ export async function runToolAction(input: {
   if ((proposal.tool === "post_now" || proposal.tool === "schedule_post") && (await takeDaily(ws.id, "chat_post_day", 1, POSTS_PER_DAY)) < 1) return { ok: false, error: a.errors.actionsLimit };
 
   // The shop's tools live in run-shop-tool.ts (the chat's write tools run them too).
-  return runShopTool({ tenantId: ws.id, t, tool: proposal.tool, args: proposal.args, attachments: atts, review: input.review !== false });
+  return withZone(zoneOf(ws), () => runShopTool({ tenantId: ws.id, t, tool: proposal.tool, args: proposal.args, attachments: atts, review: input.review !== false }));
 }

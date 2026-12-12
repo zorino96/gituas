@@ -106,7 +106,7 @@ import { POSTS_PER_DAY } from "@/lib/chat/budget";
 import { OUTBOUND_METRIC, POSTS_METRIC, ACTIONS_METRIC, MCP_MONTH_METRIC, mcpMonth } from "@/lib/mcp/limits";
 import { toolsFor } from "@/lib/mcp/server";
 import { mcpTools } from "@/lib/mcp/tools";
-import { IDEMPOTENCY_MS, mcpSentence, SEVERAL, whenToBaghdad, writeTools } from "@/lib/mcp/tools/writes";
+import { IDEMPOTENCY_MS, mcpSentence, SEVERAL, whenToLocal, writeTools } from "@/lib/mcp/tools/writes";
 import { loadAccountLists } from "@/app/app/data";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { baghdadDay } from "@/lib/ai/slots";
@@ -542,16 +542,16 @@ describe("schedule_post", () => {
   const NOW = Date.parse("2026-12-02T10:00:00Z");
 
   it("reads a time without an offset as Baghdad time and one with an offset as that instant", () => {
-    expect(whenToBaghdad("2026-12-05T18:00", NOW)).toEqual({ ok: true, local: "2026-12-05T18:00" });
-    expect(whenToBaghdad("2026-12-05T18:00:00Z", NOW)).toEqual({ ok: true, local: "2026-12-05T21:00" });
-    expect(whenToBaghdad("2026-12-05T18:00:00+03:00", NOW)).toEqual({ ok: true, local: "2026-12-05T18:00" });
+    expect(whenToLocal("2026-12-05T18:00", NOW)).toEqual({ ok: true, local: "2026-12-05T18:00" });
+    expect(whenToLocal("2026-12-05T18:00:00Z", NOW)).toEqual({ ok: true, local: "2026-12-05T21:00" });
+    expect(whenToLocal("2026-12-05T18:00:00+03:00", NOW)).toEqual({ ok: true, local: "2026-12-05T18:00" });
   });
 
   it("refuses a time too soon, too far, or not a time", () => {
-    expect(whenToBaghdad("2026-12-02T13:05", NOW).ok).toBe(false);
-    expect(whenToBaghdad("2027-02-01T10:00", NOW).ok).toBe(false);
-    expect(whenToBaghdad("tomorrow", NOW).ok).toBe(false);
-    expect(whenToBaghdad("2026-02-30T10:00", NOW).ok).toBe(false);
+    expect(whenToLocal("2026-12-02T13:05", NOW).ok).toBe(false);
+    expect(whenToLocal("2027-02-01T10:00", NOW).ok).toBe(false);
+    expect(whenToLocal("tomorrow", NOW).ok).toBe(false);
+    expect(whenToLocal("2026-02-30T10:00", NOW).ok).toBe(false);
   });
 
   it("passes the Baghdad wall clock to the chat tool and counts it as a post", async () => {

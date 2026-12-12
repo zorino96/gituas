@@ -37,6 +37,8 @@ export interface Actor {
   role: Role;
   kind: ChatKind;
   lang: Lang;
+  /** The workspace's time zone; left out = Baghdad time. The routes run the work inside withZone (src/lib/zone-scope.ts). */
+  zone?: string;
 }
 
 const POST_TOOLS = new Set(["post_now", "schedule_post"]);

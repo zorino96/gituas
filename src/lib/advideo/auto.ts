@@ -11,6 +11,7 @@ import { AD_CLAIM_MS, AD_MAX_TRIES, createAdVideo, prepareQueued, type Target } 
 import { chooseTier } from "@/lib/ai/meter";
 import { loadProfiles } from "@/lib/shop/profile";
 import { limitsOf } from "@/lib/shop/tenant-plans";
+import { DEFAULT_ZONE, startOfDay, wallClock, zoneOf } from "@/lib/time-zone";
 import { providersFor } from "@/lib/voice/tts";
 import { kindForGoal, langAndKindOf, storyConceptOf, storyFictionAsked, videoLangOf, voiceFor, type VideoKind, type VideoLang } from "./lang";
 import { parseVideoAutoPlan, type VideoAutoPlan } from "./plan";
@@ -78,8 +79,12 @@ export function baghdadHour(now: number): number {
   return new Date(now + 3 * HOUR).getUTCHours();
 }
 
-/** Whether a store's daily video is due: its hour has come and none was made since the shop day began. */
-export function isVideoDue(store: { videoAutoHour: number; videoAutoLastAt: Date | null }, now: number): boolean {
+/** Whether a store's daily video is due: its hour has come on the workspace's clock and none was made since the day began there. (The month's allowance and the paid-failure fence stay on Baghdad days.) */
+export function isVideoDue(store: { videoAutoHour: number; videoAutoLastAt: Date | null }, now: number, zone: string = DEFAULT_ZONE): boolean {
+  if (zone !== DEFAULT_ZONE) {
+    if (Number(wallClock(now, zone).slice(11, 13)) < store.videoAutoHour) return false;
+    return !store.videoAutoLastAt || store.videoAutoLastAt.getTime() < startOfDay(now, zone);
+  }
   if (baghdadHour(now) < store.videoAutoHour) return false;
   return !store.videoAutoLastAt || store.videoAutoLastAt < startOfShopDay(new Date(now));
 }
@@ -104,7 +109,7 @@ export function isVideoDue(store: { videoAutoHour: number; videoAutoLastAt: Date
  */
 export async function runVideoAutomation(now = Date.now()): Promise<Record<string, number>> {
   const where = { videoAutoMode: { in: ["DRAFT", "PUBLISH"] }, pausedReason: null } satisfies Prisma.StoreWhereInput;
-  const select = { id: true, tenantId: true, plan: true, videoAutoMode: true, videoAutoTier: true, videoAutoHour: true, videoAutoLastAt: true, videoLang: true, videoAutoPlan: true, fbPageId: true, igUserId: true, tenant: { select: { ownerId: true } } } satisfies Prisma.StoreSelect;
+  const select = { id: true, tenantId: true, plan: true, videoAutoMode: true, videoAutoTier: true, videoAutoHour: true, videoAutoLastAt: true, videoLang: true, videoAutoPlan: true, fbPageId: true, igUserId: true, tenant: { select: { ownerId: true, region: true, timeZone: true } } } satisfies Prisma.StoreSelect;
   const orderBy = { videoAutoLastAt: { sort: "asc", nulls: "first" } } satisfies Prisma.StoreOrderByWithRelationInput;
   // A store on the free plan has no video allowance of its own: it must not sit at the front of the queue forever. The exception is a
   // workspace with a paid Gituas AI plan, which brings videos (limitsOf decides, and a lapsed plan brings none). The columns may not
@@ -119,7 +124,7 @@ export async function runVideoAutomation(now = Date.now()): Promise<Record<strin
     .catch(() => db.store.findMany({ where: { ...where, plan: { not: "FREE" } }, orderBy, select, take: 50 }));
   // Only the stores whose video is due have their profile read (most minutes of the day none is): their goal decides the kind
   // of video, and a story follows what the page is about. (loadProfiles never throws: a failed read is no profile, so an ad.)
-  const due = stores.filter((s) => isVideoDue(s, now));
+  const due = stores.filter((s) => isVideoDue(s, now, zoneOf(s.tenant)));
   const profiles = due.length ? await loadProfiles(due.map((s) => s.id)) : null;
   const counts: Record<string, number> = {};
   const bump = (k: string) => (counts[k] = (counts[k] ?? 0) + 1);

@@ -10,7 +10,7 @@ import { latestNote, type ReadNote } from "@/lib/coach/read";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 import { defineRead, type ReadResult, type ReadTool, type ViewBlock } from "../types";
-import { baghdadIso, isolateLtr } from "./reads-shared";
+import { localIso, isolateLtr } from "./reads-shared";
 
 const WORDS: Record<Lang, { working: string; buyerMessages: string; comments: string; unreadable: string }> = {
   ckb: { working: "تێبینیی هەفتە دەخوێنمەوە…", buyerMessages: "نامەی کڕیاران", comments: "کۆمێنت", unreadable: "نەتوانرا تێبینییەکە بخوێنرێتەوە. دووبارە هەوڵبدەرەوە." },
@@ -25,7 +25,7 @@ export function noteForModel(n: ReadNote): Record<string, unknown> {
     week: n.week,
     madeBy: n.source === "ai" ? "AI wording of the account's own numbers" : "fixed rules, no AI",
     preview: n.preview || undefined,
-    madeAt: baghdadIso(n.madeAt),
+    madeAt: localIso(n.madeAt),
     headline: n.body.headline,
     points: n.body.points.map((p) => p.text),
     tryThis: n.body.tryThis,

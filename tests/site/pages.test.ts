@@ -110,7 +110,7 @@ describe("MCP, facts and feature pages", () => {
       for (const [path, body] of Object.entries(pages)) {
         const text = body.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
         expect(text, `${lang}${path}`).not.toMatch(/\{[A-Za-z]+(:[A-Z]+)?\}|undefined|NaN/);
-        expect(text, `${lang}${path}`).not.toMatch(/\bIQD\b|Iraqi dinar|دینار|دينار/i);
+        expect(text, `${lang}${path}`).not.toMatch(/(\d[\d,.٠-٩٫]*\s*(IQD|Iraqi dinar|dinar|دینار|دينار))|((IQD|دینار|دينار)\s*[\d٠-٩])|1530|١٥٣٠/i);
       }
       expect(pages["/facts"], lang).toMatch(lang === "en" ? /\$\d/ : lang === "ku" ? /دۆلار/ : /دولار/);
     }

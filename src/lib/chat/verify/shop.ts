@@ -21,7 +21,9 @@ import { en } from "@/lib/i18n/en";
 import type { Lang } from "@/lib/i18n/lang";
 import { num } from "@/lib/i18n/num";
 import { normalizePhone } from "@/lib/merchant/phone";
-import { baghdadLocalToUtc } from "@/lib/merchant/schedule";
+import { localToUtc } from "@/lib/merchant/schedule";
+import { DEFAULT_ZONE, wallClock, zoneCity } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 import { effectiveMode } from "@/lib/shop/autopilot-plan";
 import { parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import { formatMoney } from "@/lib/shop/money";
@@ -706,8 +708,10 @@ const postNow: VerifyFn = async (ctx, args) => {
   return problems.length ? { status: "problem", checked, problems, fix: clip(fixes.join(" "), 299) } : { status: "ok", checked, problems: [] };
 };
 
-/** A stored time, as Baghdad wall-clock "YYYY-MM-DD HH:mm". */
-const baghdad = (d: Date): string => new Date(d.getTime() + 3 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
+/** A stored time, as "YYYY-MM-DD HH:mm" on the workspace's clock. */
+const clock = (d: Date): string => wallClock(d.getTime(), currentZone()).slice(0, 16).replace("T", " ");
+const scheduledAt = (zone: string): Words =>
+  zone === DEFAULT_ZONE ? L.scheduledAt : words(`کاتی خشتەکراو (${zoneCity(zone)})`, `موعد النشر (بتوقيت ${zoneCity(zone)})`, `Scheduled time (${zoneCity(zone)})`);
 const minute = (d: Date): number => Math.floor(d.getTime() / 60_000);
 const sorted = (xs: readonly string[]): string => [...xs].sort().join(",");
 
@@ -722,7 +726,7 @@ const schedulePost: VerifyFn = async (ctx, args) => {
   const when = str(a?.when);
   const targets = targetsOf(a?.targets);
   if (!a || !when || !targets.length) return null;
-  const runAt = baghdadLocalToUtc(when);
+  const runAt = localToUtc(when, currentZone());
   if (Number.isNaN(runAt.getTime())) return null;
   const caption = (str(a.caption) ?? "").trim();
   const rows = await db.scheduledPost.findMany({
@@ -741,7 +745,7 @@ const schedulePost: VerifyFn = async (ctx, args) => {
   return report(
     ctx.lang,
     [
-      cmp(L.scheduledAt, minute(row.runAt) === minute(runAt), plain(baghdad(row.runAt)), plain(when.replace("T", " ")), ""),
+      cmp(scheduledAt(currentZone()), minute(row.runAt) === minute(runAt), plain(clock(row.runAt)), plain(when.replace("T", " ")), ""),
       cmp(L.platforms, sorted(storedTargets) === sorted(targets), names(storedTargets), names(targets), ""),
     ],
     { fix: () => fixAgain },

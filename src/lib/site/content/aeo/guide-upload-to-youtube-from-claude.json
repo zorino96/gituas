@@ -1,0 +1,61 @@
+{
+ "page": "guides/upload-to-youtube-from-claude",
+ "updated": "2026-12-12",
+ "en": {
+  "blocks": [
+   {
+    "id": "upload-to-youtube-from-claude",
+    "q": "How do I upload a video to YouTube from Claude?",
+    "a": "Connect your YouTube channel to Gituas and add https://gituas.com/mcp in Claude. Ask for your upload link, send the video once, then ask Claude to upload it with a title, privacy and kids setting. To post later, schedule the upload in the Gituas app or use a scheduled task in your AI app.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Connect your channel in Gituas.",
+      "Add the connector in Claude.",
+      "Send the video through your upload link.",
+      "Check the title and settings, then say yes."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "upload-to-youtube-from-claude",
+    "q": "چۆن لە Claude ڤیدیۆ بۆ یوتیوب بار بکەم؟",
+    "a": "کەناڵی یوتیوبەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. لینکی بارکردنی خۆت داوا بکە، ڤیدیۆکە یەکجار بنێرە، پاشان داوا لە Claude بکە بە ناونیشان و تایبەتمەندی و ڕێکخستنی منداڵان بار بکات. بۆ کاتێکی دواتر، لە ئەپی گیتواسدا کاتبەندی بکە یان ئەرکێکی کاتبەندکراو لە ئەپی AI ـەکەتدا بەکاربهێنە.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "کەناڵەکەت لە گیتواس ببەستەوە.",
+      "کۆنێکتەر لە Claude زیاد بکە.",
+      "ڤیدیۆکە بە لینکی بارکردن بنێرە.",
+      "ناونیشان و ڕێکخستنەکان بپشکنە و بڵێ بەڵێ."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "upload-to-youtube-from-claude",
+    "q": "كيف أرفع فيديو إلى يوتيوب من Claude؟",
+    "a": "اربط قناتك على يوتيوب بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب رابط الرفع، وأرسل الفيديو مرة واحدة، ثم اطلب من Claude رفعه بعنوان وخصوصية وإعداد الأطفال. وللنشر لاحقاً جدوِل الرفع في تطبيق Gituas أو استخدم تكليفاً مجدولاً في تطبيق الذكاء الاصطناعي.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "اربط قناتك في Gituas.",
+      "أضف الموصّل في Claude.",
+      "أرسل الفيديو عبر رابط الرفع.",
+      "افحص العنوان والإعدادات ثم قل نعم."
+     ]
+    }
+   }
+  ]
+ }
+}

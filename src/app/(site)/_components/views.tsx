@@ -177,6 +177,29 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
         </p>
       </section>
 
+      <section className="site-section site-wrap" aria-labelledby="outside">
+        <h2 id="outside">{landing.outside.title}</h2>
+        <div className="site-prose">
+          {landing.outside.paragraphs.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+        <ol className="site-steps">
+          {landing.outside.steps.map((s, i) => (
+            <li key={s.title}>
+              <span className="site-step-n" aria-hidden="true">
+                {lang === "en" ? i + 1 : kuDigits(String(i + 1))}
+              </span>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="site-more">
+          <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp} →</Link> <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi} →</Link>
+        </p>
+      </section>
+
       <section className="site-section site-wrap" aria-labelledby="pricing">
         <h2 id="pricing">{landing.pricing.title}</h2>
         <p className="site-prose-lead">{landing.pricing.intro}</p>

@@ -6,6 +6,7 @@ import { clientFamily, type ClientFamily } from "@/lib/mcp/client-trust";
 import { canUseAssistant, type Role } from "@/lib/workspace/roles";
 import { touchActive } from "@/lib/workspace/team-active";
 import { parseScopes, sha256hex, type McpScope } from "@/lib/mcp/tokens";
+import { DEFAULT_ZONE, zoneOf } from "@/lib/time-zone";
 
 export interface McpAuth {
   kind: "oauth" | "key";
@@ -17,6 +18,8 @@ export interface McpAuth {
   scopes: McpScope[];
   /** Set when the token belongs to an OAuth client ChatGPT registered; left out for Claude, every other app and API keys. */
   client?: ClientFamily;
+  /** The workspace's time zone when it is not Baghdad's: the clock of every time a tool takes or returns. */
+  zone?: string;
 }
 
 /** The app behind a grant, from the redirect addresses its OAuth client registered. Unknown or unreadable: undefined (the default wording). */
@@ -54,7 +57,7 @@ export async function authenticate(req: Request): Promise<McpAuth | null> {
 
   const m = await db.membership.findFirst({
     where: { userId: found.userId, tenantId: found.tenantId },
-    select: { role: true, tenant: { select: { kind: true } } },
+    select: { role: true, tenant: { select: { kind: true, region: true, timeZone: true } } },
   });
   // Gituas shops only. Same bar as the chat: any member (the tool list is cut by role in server.ts and the tools).
   if (!m || m.tenant.kind !== "MERCHANT" || !canUseAssistant(m.role)) return null;
@@ -66,6 +69,7 @@ export async function authenticate(req: Request): Promise<McpAuth | null> {
     : db.mcpGrant.update({ where: { id: found.id }, data: touch })
   ).catch(() => undefined);
 
+  const zone = zoneOf(m.tenant);
   const client = found.clientId ? await familyOf(found.clientId) : undefined;
-  return { kind: found.kind, id: found.id, userId: found.userId, tenantId: found.tenantId, role: m.role, scopes: parseScopes(found.scopes), ...(client ? { client } : {}) };
+  return { kind: found.kind, id: found.id, userId: found.userId, tenantId: found.tenantId, role: m.role, scopes: parseScopes(found.scopes), ...(client ? { client } : {}), ...(zone !== DEFAULT_ZONE ? { zone } : {}) };
 }

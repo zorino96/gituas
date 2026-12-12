@@ -5,6 +5,7 @@
 
 import { ckb, type Dict } from "@/lib/i18n/ckb";
 import { num } from "@/lib/i18n/num";
+import { DEFAULT_ZONE } from "@/lib/time-zone";
 import { tiktokTranslate } from "@/lib/publishers/tiktok-errors";
 
 export { num };
@@ -25,20 +26,20 @@ export function ago(iso?: string, t: Dict = ckb, now: number = Date.now()): stri
   return t.time.dayMonth(date.getDate(), t.time.months[date.getMonth()]);
 }
 
-/** A calendar date, e.g. "٣٠ی ئەیلوول ٢٠٢٦" or "٣٠ أيلول ٢٠٢٦". Fixed to Baghdad time so server and browser agree. */
-export function kuDate(iso: string | null | undefined, t: Dict = ckb): string {
+/** A calendar date, e.g. "٣٠ی ئەیلوول ٢٠٢٦" or "٣٠ أيلول ٢٠٢٦". In the given zone (useZone, zoneOf), never the machine's own, so server and browser agree. Billing dates leave it out: they are Baghdad days. */
+export function kuDate(iso: string | null | undefined, t: Dict = ckb, zone: string = DEFAULT_ZONE): string {
   const d = iso ? new Date(iso) : null;
   if (!d || Number.isNaN(d.getTime())) return "";
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Baghdad", day: "numeric", month: "numeric", year: "numeric" }).formatToParts(d);
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, day: "numeric", month: "numeric", year: "numeric" }).formatToParts(d);
   const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
   return t.time.date(get("day"), t.time.months[get("month") - 1], get("year"));
 }
 
-/** A date and time, e.g. "٣٠ی ئەیلوول ٢٠٢٦، ١٥:٣٠", in Baghdad time. */
-export function kuDateTime(iso: string | null | undefined, t: Dict = ckb): string {
-  const date = kuDate(iso, t);
+/** A date and time, e.g. "٣٠ی ئەیلوول ٢٠٢٦، ١٥:٣٠", in the given zone (Baghdad time when left out). */
+export function kuDateTime(iso: string | null | undefined, t: Dict = ckb, zone: string = DEFAULT_ZONE): string {
+  const date = kuDate(iso, t, zone);
   if (!date || !iso) return "";
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Baghdad", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso));
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso));
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
   const time = t.fmt.digits(`${get("hour")}:${get("minute")}`);
   return `${date}${t.fmt.listSep}${time}`;

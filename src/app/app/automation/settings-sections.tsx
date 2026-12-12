@@ -163,12 +163,13 @@ export function CommentsSection({ settings, save }: { settings: StoreSettings; s
 }
 
 /** Smart replies: the assistant writes the first message and the answers in the owner's own words, within guards that live on the server. */
-export function SmartRepliesSection({ settings, save, usage }: { settings: StoreSettings; save: Save; usage: Usage }) {
+export function SmartRepliesSection({ settings, save, usage, noticeLocked }: { settings: StoreSettings; save: Save; usage: Usage; noticeLocked: boolean }) {
   const uid = useId();
   const a = useT().automation;
   const { pending, message, run } = useSaver();
   const [on, setOn] = useState(settings.aiReplies);
   const [brief, setBrief] = useState(settings.aiBrief);
+  const [notice, setNotice] = useState(settings.aiNotice);
 
   return (
     <>
@@ -189,8 +190,9 @@ export function SmartRepliesSection({ settings, save, usage }: { settings: Store
           />
           <p className="gm-hint">{a.smartBriefHint}</p>
         </div>
+        <SwitchRow label={a.aiNotice} hint={noticeLocked ? a.aiNoticeLocked : a.aiNoticeHint} checked={noticeLocked || notice} disabled={pending || noticeLocked} onToggle={() => setNotice((v) => !v)} />
         <div>
-          <button type="button" className="gm-btn" disabled={pending} onClick={() => run(() => save({ aiReplies: on, aiBrief: brief }))}>
+          <button type="button" className="gm-btn" disabled={pending} onClick={() => run(() => save({ aiReplies: on, aiBrief: brief, ...(noticeLocked ? {} : { aiNotice: notice }) }))}>
             {a.save}
           </button>
           <SaveMessage message={message} />

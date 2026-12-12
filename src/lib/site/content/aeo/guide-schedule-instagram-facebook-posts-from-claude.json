@@ -1,0 +1,61 @@
+{
+ "page": "guides/schedule-instagram-facebook-posts-from-claude",
+ "updated": "2026-12-12",
+ "en": {
+  "blocks": [
+   {
+    "id": "schedule-instagram-facebook-posts",
+    "q": "How do I schedule an Instagram or Facebook post from Claude?",
+    "a": "Connect your Page or Instagram account to Gituas and add https://gituas.com/mcp in Claude. Upload the picture through your personal link, then give Claude the caption, the accounts and the time. A time without a zone is read in your workspace's time zone. It schedules the post after your yes, from 10 minutes to 30 days ahead.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Connect your accounts in Gituas.",
+      "Send the picture or video through your upload link.",
+      "Give Claude the caption, accounts and time.",
+      "Check the details and say yes."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "schedule-instagram-facebook-posts",
+    "q": "چۆن لە Claude پۆستی ئینستاگرام یان فەیسبووک کاتبەند بکەم؟",
+    "a": "پەیج یان ئەکاونتی ئینستاگرامەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. وێنەکە بە لینکی تایبەتی خۆت بار بکە، پاشان کاپشن و ئەکاونتەکان و کاتەکە بە Claude بڵێ. کاتێک بەبێ ناوچەی کات بنووسرێت بە ناوچەی کاتی هەژمارەکەت دەخوێنرێتەوە. دوای بەڵێی تۆ، لە ١٠ خولەکەوە تا ٣٠ ڕۆژ پێشوەخت کاتبەندی دەکات.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "ئەکاونتەکانت لە گیتواس ببەستەوە.",
+      "وێنە یان ڤیدیۆکە بە لینکی بارکردن بنێرە.",
+      "کاپشن و ئەکاونتەکان و کات بە Claude بدە.",
+      "وردەکارییەکان بپشکنە و بڵێ بەڵێ."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "schedule-instagram-facebook-posts",
+    "q": "كيف أجدول منشور إنستغرام أو فيسبوك من Claude؟",
+    "a": "اربط صفحتك أو حساب إنستغرام بـ Gituas وأضف https://gituas.com/mcp في Claude. ارفع الصورة عبر رابطك الشخصي، ثم أعطِ Claude النص والحسابات والوقت. الوقت بلا منطقة زمنية يُقرأ بالمنطقة الزمنية لحسابك. يجدول المنشور بعد موافقتك، من ١٠ دقائق إلى ٣٠ يوماً مقدماً.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "اربط حساباتك في Gituas.",
+      "أرسل الصورة أو الفيديو عبر رابط الرفع.",
+      "أعطِ Claude النص والحسابات والوقت.",
+      "افحص التفاصيل وقل نعم."
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,333 @@
+{
+ "slug": "upload-to-youtube-from-claude",
+ "en": {
+  "slug": "upload-to-youtube-from-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "Upload videos to YouTube from Claude",
+  "metaTitle": "Upload videos to YouTube from Claude | Gituas",
+  "metaDescription": "Let Claude upload a video to your YouTube channel with a title, privacy and kids setting. How scheduling works, and what YouTube's rules on mass content say.",
+  "answer": "Connect your YouTube channel to Gituas and add https://gituas.com/mcp in Claude. Send the video through your personal upload link, then ask Claude to upload it with a title, description and privacy setting. The connector does not schedule YouTube uploads: pick a later time in the Gituas app, or let a scheduled task in your AI app ask for the upload.",
+  "keyPoints": [
+   "A video reaches Gituas only through an upload: your personal link works once and lasts 15 minutes. After that, Claude uses the video's media id.",
+   "Every upload needs a title of up to 100 characters, a privacy setting and an answer to whether the video is made for children.",
+   "Claude cannot give Gituas a YouTube upload to send later. Schedule it in the Gituas app, use a scheduled task in your AI app, or upload as private and set the date in YouTube Studio.",
+   "Gituas does not make money for a channel. YouTube's rules on mass-produced content decide what can earn."
+  ],
+  "sections": [
+   {
+    "h2": "What you need",
+    "paragraphs": [
+     "You need a YouTube channel connected to Gituas and an AI app with MCP support, such as Claude. Add https://gituas.com/mcp as a connector, sign in to Gituas and press Allow. Give the permission to read your data and to create posts, because an upload is a post."
+    ]
+   },
+   {
+    "h2": "The first upload, step by step",
+    "paragraphs": [
+     "Ask Claude for an upload link and open it on your phone or computer. Pick the video there. The page shows a media id when the upload is done, and the file is then listed among your uploaded media. The upload is sent in parts, so a dropped connection carries on.",
+     "Then ask Claude to upload the video. It shows you the title, the description and the settings, and waits for your yes. The result has the video's link. A client that already holds the file on your computer, such as Claude Code, can send it with Gituas's upload address using the link's token, instead of opening the page."
+    ]
+   },
+   {
+    "h2": "The settings Claude chooses",
+    "paragraphs": [
+     "Claude proposes these from your video and your wishes, and you can change them before you say yes:"
+    ],
+    "bullets": [
+     "Title, up to 100 characters, and a description.",
+     "Privacy: public, unlisted or private. For a first video, private or unlisted lets you check how it looks before anyone else can see it.",
+     "Made for kids: true only for a video made for children. Every upload says one or the other.",
+     "Tags (up to 500 characters in all), a category, the language of the title and description, and the language spoken in the video.",
+     "Paid promotion: true when a sponsor paid you for a product mention.",
+     "A vertical or square video of at most 3 minutes becomes a YouTube Short. Longer or landscape videos are normal videos."
+    ]
+   },
+   {
+    "h2": "Thumbnail and numbers",
+    "paragraphs": [
+     "Claude can set a custom thumbnail from a JPEG or PNG you uploaded. YouTube allows custom thumbnails only for channels with a verified phone number, and a Short takes one only after YouTube has finished processing it.",
+     "It can also read how your videos did: views, likes and comments. These are lifetime totals as YouTube reports them now. Daily or weekly numbers need YouTube Analytics, which Gituas does not use."
+    ]
+   },
+   {
+    "h2": "Scheduling: three ways",
+    "paragraphs": [
+     "Through the connector, an upload goes to YouTube at once: the connector does not schedule it. If you want a video to go out at 18:00 tomorrow, there are three ways. Schedule it in the Gituas app: add the video in the post composer, choose YouTube and pick Later. Upload it as private and set the publish date in YouTube Studio. Or create a scheduled task in your AI app, if it has that feature: at the time you set, the task asks Gituas to upload a video you already sent through the upload link.",
+     "A scheduled task runs without you in front of it, so write in the task exactly what it may publish without asking: which video, which title, which privacy. Nobody will be there to say yes at that moment. The AI app, and not Gituas, decides when the task runs, so it must be running when the time comes."
+    ]
+   },
+   {
+    "h2": "YouTube's rules, and money",
+    "paragraphs": [
+     "YouTube pays only channels that are in its Partner Programme and follow its rules. Its monetization policy on inauthentic content covers mass-produced and repetitive videos: a channel that uploads many near-identical videos made from a template, with little of its own input, can be refused monetization or lose it. Uploading faster with an AI app does not change that rule.",
+     "Gituas posts what you tell it to. It does not make money for a channel and cannot say what YouTube will pay. Add your own ideas, voice and editing to every video. YouTube also asks creators to label realistic content that is altered or made with AI. The upload tool has no field for that label, so set it in YouTube Studio."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can Claude upload to YouTube while I sleep?",
+    "a": "Only if you set up a scheduled task in your AI app that asks for the upload at a set time, with a video you already sent. The task must say what may be published without asking you. Without Claude, you can schedule the upload in the Gituas app."
+   },
+   {
+    "q": "Does Gituas earn money for my channel?",
+    "a": "No. YouTube decides who is paid, under its Partner Programme rules, and Gituas cannot predict earnings. Channels that upload many near-identical, mass-produced videos risk being refused monetization."
+   },
+   {
+    "q": "Can I upload as private first?",
+    "a": "Yes. Privacy is public, unlisted or private, and Claude follows what you ask for. To change it afterwards, use YouTube Studio."
+   },
+   {
+    "q": "Does the Free plan include YouTube?",
+    "a": "Yes. The Free MCP plan allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month for all platforms together, and an upload counts as a post. MCP Unlimited costs ${usd:MCP} a month and is included in the Pro and Max plans."
+   }
+  ],
+  "related": [
+   "schedule-instagram-facebook-posts-from-claude",
+   "kurdish-ai-video-ads",
+   "sell-on-social-media-iraq-kurdistan"
+  ],
+  "steps": [
+   {
+    "name": "Connect your channel",
+    "text": "In Gituas, connect your YouTube channel."
+   },
+   {
+    "name": "Add Gituas in Claude",
+    "text": "Add https://gituas.com/mcp as a connector, sign in to Gituas and press Allow."
+   },
+   {
+    "name": "Send the video",
+    "text": "Ask Claude for an upload link, open it, and pick the video. The page shows a media id."
+   },
+   {
+    "name": "Ask for the upload",
+    "text": "Claude shows the title, description and settings. Change what you want."
+   },
+   {
+    "name": "Say yes",
+    "text": "Claude uploads the video and gives you its link. Check it in YouTube Studio."
+   }
+  ]
+ },
+ "ku": {
+  "slug": "upload-to-youtube-from-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "بارکردنی ڤیدیۆ بۆ یوتیوب لە Claude",
+  "metaTitle": "ڤیدیۆ بۆ یوتیوب بار بکە لە Claude | گیتواس",
+  "metaDescription": "کەناڵی یوتیوبەکەت بە گیتواسەوە ببەستەوە و با Claude ڤیدیۆ بار بکات. ڕێکخستنی ناونیشان، تایبەتمەندی و منداڵان، کاتبەندکردن، و ڕێساکانی یوتیوب.",
+  "answer": "کەناڵی یوتیوبەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. ڤیدیۆکە بە لینکی بارکردنی تایبەتی خۆت بنێرە، پاشان داوا لە Claude بکە بە ناونیشان و پێناسە و ڕێکخستنی تایبەتمەندی بارکراوی بکات. کۆنێکتەرەکە بارکردنی یوتیوب کاتبەند ناکات: لە ئەپی گیتواسدا کاتێکی دواتر هەڵبژێرە، یان با ئەرکێکی کاتبەندکراو لە ئەپی AI ـەکەتدا داوای بارکردنەکە بکات.",
+  "keyPoints": [
+   "ڤیدیۆ تەنها بە بارکردنێک دەگاتە گیتواس: لینکی تایبەتیت یەکجار کار دەکات و ١٥ خولەک دەمێنێتەوە. دوای ئەوە Claude ژمارەی ناسێنەری میدیای ڤیدیۆکە بەکاردەهێنێت.",
+   "هەر بارکردنێک ناونیشانێک تا ١٠٠ پیت، ڕێکخستنی تایبەتمەندی، و وەڵامی ئەوە دەوێت کە ڤیدیۆکە بۆ منداڵان دروستکراوە یان نا.",
+   "Claude ناتوانێت بارکردنێکی یوتیوب بداتە گیتواس تا دواتر بینێرێت. لە ئەپی گیتواسدا کاتبەندی بکە، ئەرکێکی کاتبەندکراو لە ئەپی AI ـەکەتدا بەکاربهێنە، یان وەک تایبەت بار بکە و بەرواری بڵاوکردنەوە لە YouTube Studio دابنێ.",
+   "گیتواس بۆ کەناڵ پارە پەیدا ناکات. ڕێساکانی یوتیوب لەسەر ناوەڕۆکی بەکۆمەڵ دروستکراو دیاری دەکەن چی دەتوانێت داهات بهێنێت."
+  ],
+  "sections": [
+   {
+    "h2": "چی پێویستە",
+    "paragraphs": [
+     "کەناڵێکی یوتیوب پێویستە کە بە گیتواسەوە بەستراوە و ئەپێکی AI ی پشتگیری MCP، وەک Claude. https://gituas.com/mcp وەک کۆنێکتەر زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە. مۆڵەتی خوێندنەوەی داتاکانت و دروستکردنی پۆست بدە، چونکە بارکردن پۆستێکە."
+    ]
+   },
+   {
+    "h2": "یەکەم بارکردن، هەنگاو بە هەنگاو",
+    "paragraphs": [
+     "لە Claude لینکی بارکردن داوا بکە و لەسەر تەلەفۆن یان کۆمپیوتەرەکەت بیکەرەوە. ڤیدیۆکە لەوێ هەڵبژێرە. کاتێک بارکردنەکە تەواو دەبێت پەڕەکە ژمارەی ناسێنەری میدیا نیشان دەدات، و فایلەکە دواتر لەناو میدیا بارکراوەکانتدا لیست دەکرێت. بارکردنەکە بە بەش دەنێردرێت، بۆیە ئەگەر پەیوەندی بپچڕێت بەردەوام دەبێت.",
+     "پاشان داوا لە Claude بکە ڤیدیۆکە بار بکات. ناونیشان و پێناسە و ڕێکخستنەکانت نیشان دەدات و چاوەڕێی بەڵێی تۆ دەکات. ئەنجامەکە لینکی ڤیدیۆکەی تێدایە. کلاینتێک کە فایلەکەی لەسەر کۆمپیوتەرەکەت هەیە، وەک Claude Code، دەتوانێت بە تۆکنی لینکەکە لە ڕێگەی ناونیشانی بارکردنی گیتواسەوە بینێرێت، لەجیاتی کردنەوەی پەڕەکە."
+    ]
+   },
+   {
+    "h2": "ئەو ڕێکخستنانەی Claude هەڵیدەبژێرێت",
+    "paragraphs": [
+     "Claude ئەمانە بەپێی ڤیدیۆکەت و ویستی تۆ پێشنیار دەکات، و پێش ئەوەی بڵێیت بەڵێ دەتوانیت بیانگۆڕیت:"
+    ],
+    "bullets": [
+     "ناونیشان تا ١٠٠ پیت، و پێناسە.",
+     "تایبەتمەندی: گشتی، لیست نەکراو یان تایبەت. بۆ یەکەم ڤیدیۆ، تایبەت یان لیست نەکراو وات لێدەکات بزانیت چۆن دەردەکەوێت پێش ئەوەی کەسی تر ببینێت.",
+     "بۆ منداڵان: تەنها بۆ ڤیدیۆیەک کە بۆ منداڵان دروستکراوە دروستە. هەر بارکردنێک یەکێکیان دیاری دەکات.",
+     "تاگەکان (لە کۆی گشتیدا تا ٥٠٠ پیت)، پۆل، زمانی ناونیشان و پێناسە، و ئەو زمانەی لە ڤیدیۆکەدا دەدوێت.",
+     "ڕیکلامی پارەدراو: دروستە کاتێک سپۆنسەرێک بۆ ناوهێنانی بەرهەمێک پارەی داوی.",
+     "ڤیدیۆیەکی ئەستوونی یان چوارگۆشە کە لە ٣ خولەک زیاتر نەبێت دەبێتە YouTube Short. ڤیدیۆی درێژتر یان ئاسۆیی ڤیدیۆی ئاسایین."
+    ]
+   },
+   {
+    "h2": "وێنەی بچووک و ژمارەکان",
+    "paragraphs": [
+     "Claude دەتوانێت وێنەیەکی بچووکی تایبەت (thumbnail) لە JPEG یان PNG ـێک دابنێت کە بارت کردووە. یوتیوب تەنها بۆ ئەو کەناڵانە ڕێگەی پێدەدات کە ژمارەی تەلەفۆنیان پشتڕاستکراوەتەوە، و Shortێک تەنها دوای ئەوە وەریدەگرێت کە یوتیوب پرۆسێسکردنی تەواو کردبێت.",
+     "هەروەها دەتوانێت بخوێنێتەوە ڤیدیۆکانت چۆن بوون: بینین و لایک و کۆمێنت. ئەمانە کۆی هەموو کاتەکانن وەک یوتیوب ئێستا ڕایدەگەیەنێت. ژمارەی ڕۆژانە یان هەفتانە پێویستی بە YouTube Analytics هەیە، کە گیتواس بەکاری ناهێنێت."
+    ]
+   },
+   {
+    "h2": "کاتبەندکردن: سێ ڕێگا",
+    "paragraphs": [
+     "لە ڕێگەی کۆنێکتەرەکەوە ڤیدیۆ دەستبەجێ دەچێتە یوتیوب: کۆنێکتەرەکە کاتبەندی ناکات. ئەگەر دەتەوێت ڤیدیۆیەک سبەی کاتژمێر ١٨:٠٠ بچێت، سێ ڕێگا هەیە. لە ئەپی گیتواسدا کاتبەندی بکە: لە شوێنی نووسینی پۆست ڤیدیۆکە زیاد بکە، یوتیوب هەڵبژێرە و «دواتر» دابگرە. یان وەک تایبەت بار بکە و بەرواری بڵاوکردنەوە لە YouTube Studio دابنێ. یان لە ئەپی AI ـەکەتدا ئەرکێکی کاتبەندکراو دروست بکە، ئەگەر ئەو تایبەتمەندییەی هەبێت: لەو کاتەی دایدەنێیت ئەرکەکە داوا لە گیتواس دەکات ڤیدیۆیەک بار بکات کە پێشتر بە لینکی بارکردن ناردووتە.",
+     "ئەرکی کاتبەندکراو بەبێ ئەوەی تۆ لەبەردەمی بیت کار دەکات، بۆیە لە ئەرکەکەدا بە ڕوونی بنووسە چی بەبێ پرسیارکردن دەتوانێت بڵاو بکاتەوە: کام ڤیدیۆ، کام ناونیشان، کام تایبەتمەندی. لەو ساتەدا کەس نابێت بڵێت بەڵێ. ئەپی AI، نەک گیتواس، دیاری دەکات ئەرکەکە کەی کار بکات، بۆیە دەبێت لەو کاتەدا کارا بێت."
+    ]
+   },
+   {
+    "h2": "ڕێساکانی یوتیوب، و پارە",
+    "paragraphs": [
+     "یوتیوب تەنها پارە دەدات بەو کەناڵانەی لە پڕۆگرامی هاوبەشەکانیدا (Partner Programme) هەن و ڕێساکانی پەیڕەو دەکەن. سیاسەتی داهاتی یوتیوب لەسەر ناوەڕۆکی ناڕەسەن (inauthentic content) ڤیدیۆی بەکۆمەڵ دروستکراو و دووبارەکراو دەگرێتەوە: کەناڵێک کە چەندین ڤیدیۆی نزیک لە یەک لە قاڵبێکەوە بار دەکات، بە بەشداریی کەمی خۆی، دەشێت داهات ڕەتبکرێتەوە یان لێی بسەندرێتەوە. بەخێراتر بارکردن بە ئەپی AI ئەو ڕێسایە ناگۆڕێت.",
+     "گیتواس ئەوە بڵاو دەکاتەوە کە تۆ پێی دەڵێیت. بۆ کەناڵ پارە پەیدا ناکات و ناتوانێت بڵێت یوتیوب چەند دەدات. بیرۆکە و دەنگ و دەستکاریی خۆت بۆ هەر ڤیدیۆیەک زیاد بکە. یوتیوب لە دروستکەرانیش دەخوازێت ناوەڕۆکی ڕاستەقینەی گۆڕاو یان بە AI دروستکراو نیشانە بکەن. ئامرازی بارکردن خانەیەکی بۆ ئەو نیشانەیە نییە، بۆیە لە YouTube Studio دایبنێ."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "ئایا Claude دەتوانێت لەکاتی خەوتنی مندا بۆ یوتیوب بار بکات؟",
+    "a": "تەنها ئەگەر لە ئەپی AI ـەکەتدا ئەرکێکی کاتبەندکراو دابنێیت کە لە کاتێکی دیاریکراودا داوای بارکردن بکات، بە ڤیدیۆیەک کە پێشتر ناردووتە. ئەرکەکە دەبێت بڵێت چی بەبێ پرسیارکردن لە تۆ دەتوانرێت بڵاو بکرێتەوە. بەبێ Claude، دەتوانیت لە ئەپی گیتواسدا بارکردنەکە کاتبەند بکەیت."
+   },
+   {
+    "q": "ئایا گیتواس بۆ کەناڵەکەم پارە پەیدا دەکات؟",
+    "a": "نەخێر. یوتیوب بە ڕێساکانی Partner Programme دیاری دەکات کێ پارە وەردەگرێت، و گیتواس ناتوانێت داهات پێشبینی بکات. ئەو کەناڵانەی ڤیدیۆی زۆری نزیک لە یەک و بەکۆمەڵ دروستکراو بار دەکەن مەترسی ڕەتکردنەوەی داهاتیان هەیە."
+   },
+   {
+    "q": "ئایا دەتوانم سەرەتا وەک تایبەت بار بکەم؟",
+    "a": "بەڵێ. تایبەتمەندی گشتی، لیست نەکراو یان تایبەتە، و Claude ئەوە دەکات کە داوای دەکەیت. بۆ گۆڕینی دواتر، YouTube Studio بەکاربهێنە."
+   },
+   {
+    "q": "ئایا پلانی بێبەرامبەر یوتیوبی تێدایە؟",
+    "a": "بەڵێ. پلانی MCP ـی بێبەرامبەر بۆ هەموو پلاتفۆرمەکان پێکەوە مانگانە {mcpFree} پۆست و {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە ڕێگە دەدات، و بارکردنێک وەک پۆستێک دەژمێردرێت. MCP Unlimited مانگانە {usd:MCP} دۆلارە و لە پلانەکانی پرۆ و ماکسدا هەیە."
+   }
+  ],
+  "related": [
+   "schedule-instagram-facebook-posts-from-claude",
+   "kurdish-ai-video-ads",
+   "sell-on-social-media-iraq-kurdistan"
+  ],
+  "steps": [
+   {
+    "name": "کەناڵەکەت ببەستەوە",
+    "text": "لە گیتواس کەناڵی یوتیوبەکەت ببەستەوە."
+   },
+   {
+    "name": "گیتواس لە Claude زیاد بکە",
+    "text": "https://gituas.com/mcp وەک کۆنێکتەر زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە."
+   },
+   {
+    "name": "ڤیدیۆکە بنێرە",
+    "text": "لە Claude لینکی بارکردن داوا بکە، بیکەرەوە و ڤیدیۆکە هەڵبژێرە. پەڕەکە ژمارەی ناسێنەری میدیا نیشان دەدات."
+   },
+   {
+    "name": "داوای بارکردن بکە",
+    "text": "Claude ناونیشان و پێناسە و ڕێکخستنەکان نیشان دەدات. ئەوەی دەتەوێت بیگۆڕە."
+   },
+   {
+    "name": "بڵێ بەڵێ",
+    "text": "Claude ڤیدیۆکە بار دەکات و لینکەکەی دەداتێ. لە YouTube Studio بیپشکنە."
+   }
+  ]
+ },
+ "ar": {
+  "slug": "upload-to-youtube-from-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "رفع الفيديو إلى يوتيوب من Claude",
+  "metaTitle": "رفع فيديو إلى يوتيوب من Claude | Gituas",
+  "metaDescription": "اربط قناتك على يوتيوب بـ Gituas ودع Claude يرفع فيديو بعنوان وخصوصية وإعداد الأطفال. كيف تعمل الجدولة، وماذا تقول قواعد يوتيوب.",
+  "answer": "اربط قناتك على يوتيوب بـ Gituas وأضف https://gituas.com/mcp في Claude. أرسل الفيديو عبر رابط الرفع الشخصي، ثم اطلب من Claude رفعه بعنوان ووصف وإعداد خصوصية. لا يجدول الموصّل الرفع إلى يوتيوب: اختر وقتاً لاحقاً في تطبيق Gituas، أو دع تكليفاً مجدولاً في تطبيق الذكاء الاصطناعي يطلب الرفع.",
+  "keyPoints": [
+   "لا يصل الفيديو إلى Gituas إلا برفع: رابطك الشخصي يعمل مرة واحدة ويدوم ١٥ دقيقة. بعدها يستخدم Claude معرّف الوسائط للفيديو.",
+   "كل رفع يحتاج إلى عنوان حتى ١٠٠ حرف وإعداد خصوصية وجواب عمّا إذا كان الفيديو موجهاً للأطفال.",
+   "لا يستطيع Claude أن يسلّم Gituas رفعاً إلى يوتيوب ليرسله لاحقاً. جدوِله في تطبيق Gituas، أو استخدم تكليفاً مجدولاً في تطبيق الذكاء الاصطناعي، أو ارفعه خاصاً وحدّد التاريخ في YouTube Studio.",
+   "لا يكسب Gituas مالاً للقناة. وقواعد يوتيوب بشأن المحتوى المنتَج بالجملة تحدد ما يمكن أن يدرّ دخلاً."
+  ],
+  "sections": [
+   {
+    "h2": "ما الذي تحتاجه",
+    "paragraphs": [
+     "تحتاج إلى قناة يوتيوب مربوطة بـ Gituas وتطبيق ذكاء اصطناعي يدعم MCP مثل Claude. أضف https://gituas.com/mcp موصّلاً، وسجّل الدخول إلى Gituas واضغط Allow. امنح إذن قراءة بياناتك وإنشاء المنشورات، لأن الرفع منشور."
+    ]
+   },
+   {
+    "h2": "أول رفع، خطوة بخطوة",
+    "paragraphs": [
+     "اطلب من Claude رابط رفع وافتحه على هاتفك أو حاسوبك. اختر الفيديو هناك. تُظهر الصفحة معرّف وسائط عند انتهاء الرفع، ثم يظهر الملف بين وسائطك المرفوعة. يُرسل الملف على أجزاء، فإن انقطع الاتصال يكمل من حيث توقف.",
+     "ثم اطلب من Claude رفع الفيديو. يعرض عليك العنوان والوصف والإعدادات وينتظر موافقتك. وفي النتيجة رابط الفيديو. أما عميل يملك الملف أصلاً على حاسوبك، مثل Claude Code، فيستطيع إرساله عبر عنوان الرفع في Gituas باستخدام رمز الرابط بدل فتح الصفحة."
+    ]
+   },
+   {
+    "h2": "الإعدادات التي يختارها Claude",
+    "paragraphs": [
+     "يقترح Claude هذه الإعدادات من فيديوك ومن رغبتك، ويمكنك تغييرها قبل أن تقول نعم:"
+    ],
+    "bullets": [
+     "العنوان حتى ١٠٠ حرف، والوصف.",
+     "الخصوصية: عام أو غير مدرج أو خاص. في أول فيديو يتيح لك الخاص أو غير المدرج أن ترى شكله قبل أن يراه غيرك.",
+     "موجّه للأطفال: صحيح فقط للفيديو المصنوع للأطفال. كل رفع يحدد أحد الجوابين.",
+     "الوسوم (حتى ٥٠٠ حرف في المجموع) والفئة ولغة العنوان والوصف واللغة المنطوقة في الفيديو.",
+     "ترويج مدفوع: صحيح عندما دفعت جهة راعية مقابل ذكر منتج.",
+     "الفيديو العمودي أو المربع الذي لا يزيد عن ٣ دقائق يصبح YouTube Short. والفيديو الأطول أو الأفقي فيديو عادي."
+    ]
+   },
+   {
+    "h2": "الصورة المصغّرة والأرقام",
+    "paragraphs": [
+     "يستطيع Claude ضبط صورة مصغّرة مخصصة من JPEG أو PNG رفعتها. لا يسمح يوتيوب بالصور المصغّرة المخصصة إلا للقنوات التي وُثّق رقم هاتفها، ولا يقبلها الـ Short إلا بعد أن ينتهي يوتيوب من معالجته.",
+     "ويستطيع قراءة أداء فيديوهاتك: المشاهدات والإعجابات والتعليقات. هذه مجاميع كل المدة كما يعلنها يوتيوب الآن. أما الأرقام اليومية أو الأسبوعية فتحتاج إلى YouTube Analytics الذي لا يستخدمه Gituas."
+    ]
+   },
+   {
+    "h2": "الجدولة: ثلاث طرق",
+    "paragraphs": [
+     "عبر الموصّل يذهب الفيديو إلى يوتيوب فوراً: الموصّل لا يجدوله. إذا أردت أن ينزل فيديو غداً في الساعة ١٨:٠٠ فأمامك ثلاث طرق. جدوِله في تطبيق Gituas: أضف الفيديو عند كتابة المنشور واختر يوتيوب ثم «لاحقاً». أو ارفعه خاصاً وحدّد تاريخ النشر في YouTube Studio. أو أنشئ في تطبيق الذكاء الاصطناعي تكليفاً مجدولاً، إن وُجدت فيه هذه الميزة: في الوقت الذي تحدده يطلب التكليف من Gituas رفع فيديو أرسلته مسبقاً عبر رابط الرفع.",
+     "التكليف المجدول يعمل دون أن تكون أمامه، لذلك اكتب فيه بوضوح ما يجوز نشره دون سؤالك: أي فيديو وأي عنوان وأي خصوصية. لن يكون أحد هناك ليقول نعم في تلك اللحظة. وتطبيق الذكاء الاصطناعي، لا Gituas، هو الذي يقرر متى يعمل التكليف، فيجب أن يكون التطبيق شغّالاً عند حلول الوقت."
+    ]
+   },
+   {
+    "h2": "قواعد يوتيوب، والمال",
+    "paragraphs": [
+     "لا يدفع يوتيوب إلا للقنوات المشتركة في برنامج الشركاء (Partner Programme) والملتزمة بقواعده. وسياسته للربح بشأن المحتوى غير الأصيل (inauthentic content) تشمل الفيديوهات المنتَجة بالجملة والمكررة: القناة التي ترفع فيديوهات كثيرة متقاربة من قالب واحد، بمساهمة قليلة منها، قد يُرفض لها الربح أو يُسحب منها. والرفع الأسرع بتطبيق ذكاء اصطناعي لا يغيّر هذه القاعدة.",
+     "ينشر Gituas ما تطلبه منه. لا يكسب مالاً للقناة ولا يستطيع أن يقول كم سيدفع يوتيوب. أضف أفكارك وصوتك ومونتاجك إلى كل فيديو. ويطلب يوتيوب من صانعي المحتوى أن يضعوا علامة على المحتوى الواقعي المعدَّل أو المصنوع بالذكاء الاصطناعي. وأداة الرفع ليس فيها حقل لهذه العلامة، فاضبطها في YouTube Studio."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "هل يستطيع Claude الرفع إلى يوتيوب وأنا نائم؟",
+    "a": "فقط إذا ضبطت في تطبيق الذكاء الاصطناعي تكليفاً مجدولاً يطلب الرفع في وقت محدد، بفيديو أرسلته مسبقاً. ويجب أن يحدد التكليف ما يجوز نشره دون سؤالك. ومن دون Claude يمكنك جدولة الرفع في تطبيق Gituas."
+   },
+   {
+    "q": "هل يكسب Gituas مالاً لقناتي؟",
+    "a": "لا. يقرر يوتيوب من يُدفع له بحسب قواعد Partner Programme، ولا يستطيع Gituas توقع الأرباح. والقنوات التي ترفع فيديوهات كثيرة متقاربة ومنتَجة بالجملة تخاطر برفض الربح."
+   },
+   {
+    "q": "هل أستطيع الرفع خاصاً أولاً؟",
+    "a": "نعم. الخصوصية عام أو غير مدرج أو خاص، ويتبع Claude ما تطلبه. ولتغييرها بعد ذلك استخدم YouTube Studio."
+   },
+   {
+    "q": "هل تشمل الخطة المجانية يوتيوب؟",
+    "a": "نعم. تسمح خطة MCP المجانية بـ {mcpFree} منشوراً و{mcpFreeReplies} ردّاً على تعليق و{mcpFreeMessages} رسالة في الشهر لكل المنصات معاً، ويُحسب الرفع منشوراً. وMCP Unlimited تكلّف {usd:MCP} دولارات في الشهر وهي مشمولة في خطتي Pro وMax."
+   }
+  ],
+  "related": [
+   "schedule-instagram-facebook-posts-from-claude",
+   "kurdish-ai-video-ads",
+   "sell-on-social-media-iraq-kurdistan"
+  ],
+  "steps": [
+   {
+    "name": "اربط قناتك",
+    "text": "في Gituas اربط قناتك على يوتيوب."
+   },
+   {
+    "name": "أضف Gituas في Claude",
+    "text": "أضف https://gituas.com/mcp موصّلاً، وسجّل الدخول إلى Gituas واضغط Allow."
+   },
+   {
+    "name": "أرسل الفيديو",
+    "text": "اطلب من Claude رابط رفع، وافتحه واختر الفيديو. تُظهر الصفحة معرّف وسائط."
+   },
+   {
+    "name": "اطلب الرفع",
+    "text": "يعرض Claude العنوان والوصف والإعدادات. غيّر ما تريد."
+   },
+   {
+    "name": "قل نعم",
+    "text": "يرفع Claude الفيديو ويعطيك رابطه. افحصه في YouTube Studio."
+   }
+  ]
+ }
+}

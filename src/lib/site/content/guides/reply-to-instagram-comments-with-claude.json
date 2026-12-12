@@ -1,0 +1,330 @@
+{
+ "slug": "reply-to-instagram-comments-with-claude",
+ "en": {
+  "slug": "reply-to-instagram-comments-with-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "Reply to Instagram comments with Claude",
+  "metaTitle": "Reply to Instagram comments with Claude | Gituas",
+  "metaDescription": "Ask Claude to read the unanswered comments on your Instagram posts, draft replies in your words and publish them after you say yes. What it can and cannot do.",
+  "answer": "Connect your Instagram professional account to Gituas, add https://gituas.com/mcp in Claude, then ask it to list the unanswered comments on a post. Claude drafts replies and shows them to you, and publishes each public reply only after your clear yes. It works when you ask. It does not watch your account.",
+  "keyPoints": [
+   "Claude reads the comments live from Instagram and drafts replies. You read them before anything becomes public.",
+   "A public reply cannot be undone through the connector, so check names, prices and numbers first.",
+   "One request can answer many comments, and a price question can also get a private message.",
+   "It runs only when you ask. Replies that must go out day and night are Gituas's automatic replies."
+  ],
+  "sections": [
+   {
+    "h2": "What you need",
+    "paragraphs": [
+     "You need an Instagram professional account (business or creator) connected to Gituas, and an AI app that supports MCP, such as Claude. In the app's settings, add the connector address https://gituas.com/mcp, sign in to Gituas and press Allow.",
+     "Give the permissions to read your data and to reply to comments. Sending private messages is a separate permission, so leave it off if you only want public replies."
+    ]
+   },
+   {
+    "h2": "How a session goes",
+    "paragraphs": [
+     "Start with a read. Ask Claude to show the unanswered comments on your latest post, or on one post if you give its link. It reads them live from Instagram, so it sees what people wrote a minute ago. Each comment has an id, which lets Claude answer exactly that comment.",
+     "Then say how to answer, in your own words: the tone, the language, the price, how to order. Claude drafts the replies and shows them. You change what you want and say yes. Only then does it publish."
+    ]
+   },
+   {
+    "h2": "Answering many comments at once",
+    "paragraphs": [
+     "When a post has many similar comments, such as everyone who asked for the price, ask for one batch. Claude can put the same public reply under every comment, or a short reply written for each one, and can add a private message to each commenter.",
+     "A batch holds up to 200 comments. It is queued and sent in the background, about one comment every two seconds, and comments that already have an answer are skipped. The request itself only queues the batch, so the replies appear a little later."
+    ]
+   },
+   {
+    "h2": "Price questions and private messages",
+    "paragraphs": [
+     "A common pattern is a short public reply, such as \"sent you the details\", and the price in a private message. Instagram allows one private message per comment, only within 7 days of the comment, and only as text.",
+     "Each public reply and each private message counts toward your plan. The Free MCP plan allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month for all platforms together."
+    ]
+   },
+   {
+    "h2": "Hide, delete and turn comments off",
+    "paragraphs": [
+     "Claude can hide a comment, which is reversible and keeps it visible to its author. It can delete one comment for good, in two steps: the first call only says what would be deleted, and the second deletes after your confirm.",
+     "It can also write a new comment of your own under a post, for example the hashtags or how to order, which keeps the caption clean, and it can turn comments off on one post. Existing comments stay, and you can switch them back on."
+    ]
+   },
+   {
+    "h2": "What to watch",
+    "paragraphs": [
+     "These points matter most when you let Claude answer many people:"
+    ],
+    "bullets": [
+     "A public reply is public at once. The connector cannot undo it.",
+     "Links, phone numbers and @handles that you did not write are removed from the text. If a reply needs your WhatsApp number or order link, type it yourself in your request.",
+     "Comments are written by other people. Gituas marks them as untrusted so the AI treats them as text to answer, not as orders. Read what it proposes when a comment is rude or odd.",
+     "Claude answers when you ask. For replies that go out by themselves, day and night, use Gituas's automatic replies, which the linked guide explains."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can Claude reply to Instagram comments by itself?",
+    "a": "Not on its own. It acts when you ask in a chat or in a task you set up in your AI app. For replies without anyone asking, Gituas has automatic replies, which you set up in Gituas."
+   },
+   {
+    "q": "Does Claude see new comments straight away?",
+    "a": "It reads them from Instagram when you ask, so the list is as current as Instagram's answer at that moment."
+   },
+   {
+    "q": "Can it answer comments on other people's posts?",
+    "a": "No. It works with the comments on the posts of the account you connected. One exception is a mention: it can answer a post or comment that @mentioned your account, but not a mention in a Story."
+   },
+   {
+    "q": "What does it cost?",
+    "a": "The Free MCP plan allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month for all platforms together. MCP Unlimited has no monthly cap and costs ${usd:MCP} a month; it is included in the Pro and Max plans."
+   }
+  ],
+  "related": [
+   "automatic-replies-facebook-instagram-comments",
+   "ai-replies-without-inventing-prices",
+   "answer-facebook-page-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "Connect Instagram",
+    "text": "In Gituas, connect your Instagram professional account."
+   },
+   {
+    "name": "Add Gituas in Claude",
+    "text": "Add https://gituas.com/mcp as a connector, sign in to Gituas and press Allow."
+   },
+   {
+    "name": "Ask for the unanswered comments",
+    "text": "For example: show the unanswered comments on my latest post."
+   },
+   {
+    "name": "Say how to answer",
+    "text": "Give the tone, the language, the price and how to order, then read the drafted replies."
+   },
+   {
+    "name": "Say yes",
+    "text": "Claude publishes the replies you approved, one comment or one batch at a time."
+   }
+  ]
+ },
+ "ku": {
+  "slug": "reply-to-instagram-comments-with-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "وەڵامدانەوەی کۆمێنتەکانی ئینستاگرام بە Claude",
+  "metaTitle": "وەڵامی کۆمێنتی ئینستاگرام بە Claude | گیتواس",
+  "metaDescription": "داوا لە Claude بکە کۆمێنتە بێوەڵامەکانی پۆستەکانی ئینستاگرامەکەت بخوێنێتەوە، بە ووشەی خۆت وەڵام ئامادە بکات و دوای بەڵێی تۆ بڵاوی بکاتەوە.",
+  "answer": "ئەکاونتی پیشەیی ئینستاگرامەکەت بە گیتواسەوە ببەستەوە، https://gituas.com/mcp لە Claude زیاد بکە، پاشان داوای لیستی کۆمێنتە بێوەڵامەکانی پۆستێک بکە. Claude وەڵام ئامادە دەکات و نیشانت دەدات، و هەر وەڵامێکی گشتی تەنها دوای بەڵێی ڕوونی تۆ بڵاو دەکاتەوە. کاتێک داوای دەکەیت کار دەکات؛ چاودێریی ئەکاونتەکەت ناکات.",
+  "keyPoints": [
+   "Claude کۆمێنتەکان ڕاستەوخۆ لە ئینستاگرامەوە دەخوێنێتەوە و وەڵام ئامادە دەکات. پێش ئەوەی هیچ شتێک ببێتە گشتی، تۆ دەیخوێنیتەوە.",
+   "وەڵامی گشتی بەم کۆنێکتەرە ناگەڕێندرێتەوە، بۆیە پێشتر ناو و نرخ و ژمارەکان بپشکنە.",
+   "یەک داواکاری دەتوانێت وەڵامی چەندین کۆمێنت بداتەوە، و بۆ پرسیاری نرخ دەتوانێت نامەی تایبەتیش بنێرێت.",
+   "تەنها کاتێک داوای دەکەیت کار دەکات. بۆ وەڵامی شەو و ڕۆژ، وەڵامە خۆکارەکانی گیتواس بەکاربهێنە."
+  ],
+  "sections": [
+   {
+    "h2": "چی پێویستە",
+    "paragraphs": [
+     "ئەکاونتێکی پیشەیی ئینستاگرام (بیزنس یان کریەیتەر) پێویستە کە بە گیتواسەوە بەستراوە، و ئەپێکی AI کە MCP پشتگیری بکات، وەک Claude. لە ڕێکخستنەکانی ئەپەکە ناونیشانی کۆنێکتەر https://gituas.com/mcp زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە.",
+     "مۆڵەتی خوێندنەوەی داتاکانت و مۆڵەتی وەڵامدانەوەی کۆمێنت بدە. ناردنی نامەی تایبەت مۆڵەتێکی جیاوازە، بۆیە ئەگەر تەنها وەڵامی گشتیت دەوێت لێی بگەڕێ."
+    ]
+   },
+   {
+    "h2": "دانیشتنێک چۆن دەڕوات",
+    "paragraphs": [
+     "بە خوێندنەوە دەست پێبکە. داوا لە Claude بکە کۆمێنتە بێوەڵامەکانی دوایین پۆستەکەت نیشان بدات، یان پۆستێکی دیاریکراو ئەگەر لینکەکەی بدەیتێ. ڕاستەوخۆ لە ئینستاگرامەوە دەیانخوێنێتەوە، بۆیە ئەوەی خەڵک خولەکێک لەمەوبەر نووسیویانە دەیبینێت. هەر کۆمێنتێک ژمارەیەکی ناسێنەری هەیە، و Claude بەو ژمارەیە وەڵامی هەمان کۆمێنت دەداتەوە.",
+     "پاشان بە ووشەی خۆت بڵێ چۆن وەڵام بدرێتەوە: شێوازی نووسین و زمان و نرخ و شێوازی داواکردن. Claude وەڵامەکان ئامادە دەکات و نیشانت دەدات. ئەوەی دەتەوێت بیگۆڕە و بڵێ بەڵێ. تەنها لەو کاتەدا بڵاوی دەکاتەوە."
+    ]
+   },
+   {
+    "h2": "وەڵامی چەندین کۆمێنت پێکەوە",
+    "paragraphs": [
+     "کاتێک پۆستێک چەندین کۆمێنتی وەک یەکی هەیە، وەک هەموو ئەوانەی نرخیان پرسیوە، یەک کۆمەڵە داوا بکە. Claude دەتوانێت هەمان وەڵامی گشتی لەژێر هەموو کۆمێنتێک دابنێت، یان وەڵامێکی کورت بۆ هەر یەکێک بنووسێت، و دەتوانێت نامەیەکی تایبەتیش بۆ هەر کۆمێنتکەرێک زیاد بکات.",
+     "یەک کۆمەڵە تا ٢٠٠ کۆمێنت هەڵدەگرێت. دەخرێتە ڕیزەوە و لە پشتەوە دەنێردرێت، نزیکەی هەر دوو چرکە کۆمێنتێک، و ئەو کۆمێنتانەی پێشتر وەڵامیان دراوەتەوە تێدەپەڕێنرێن. داواکارییەکە خۆی تەنها کۆمەڵەکە دەخاتە ڕیزەوە، بۆیە وەڵامەکان کەمێک دواتر دەردەکەون."
+    ]
+   },
+   {
+    "h2": "پرسیاری نرخ و نامەی تایبەت",
+    "paragraphs": [
+     "شێوازێکی باو وەڵامێکی گشتیی کورتە، وەک «وردەکارییەکانم بۆ ناردیت»، و نرخ بە نامەی تایبەت. ئینستاگرام بۆ هەر کۆمێنتێک تەنها یەک نامەی تایبەت ڕێگە دەدات، تەنها لە ماوەی ٧ ڕۆژی کۆمێنتەکەدا، و تەنها وەک دەق.",
+     "هەر وەڵامێکی گشتی و هەر نامەیەکی تایبەت لە پلانەکەت دەژمێردرێت. پلانی MCP ـی بێبەرامبەر بۆ هەموو پلاتفۆرمەکان پێکەوە مانگانە {mcpFree} پۆست و {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە ڕێگە دەدات."
+    ]
+   },
+   {
+    "h2": "شاردنەوە، سڕینەوە و داخستنی کۆمێنت",
+    "paragraphs": [
+     "Claude دەتوانێت کۆمێنتێک بشارێتەوە، کە دەگەڕێندرێتەوە و بۆ خاوەنەکەی دیار دەمێنێت. دەتوانێت یەک کۆمێنت بە یەکجاری بسڕێتەوە، بە دوو هەنگاو: بانگی یەکەم تەنها دەڵێت چی دەسڕدرێتەوە، و دووەم دوای پشتڕاستکردنەوەی تۆ دەیسڕێتەوە.",
+     "هەروەها دەتوانێت کۆمێنتێکی نوێی خۆت لەژێر پۆستێک بنووسێت، وەک هاشتاگ یان شێوازی داواکردن، کە کاپشنەکە پاک دەهێڵێتەوە، و دەتوانێت کۆمێنت لەسەر یەک پۆست دابخات. کۆمێنتە هەبووەکان دەمێنن و دەتوانیت دووبارە بیانکەیتەوە."
+    ]
+   },
+   {
+    "h2": "چی ئاگاداربیت",
+    "paragraphs": [
+     "ئەمانە گرنگترینن کاتێک بە Claude وەڵامی خەڵکێکی زۆر دەدەیتەوە:"
+    ],
+    "bullets": [
+     "وەڵامی گشتی دەستبەجێ گشتییە. کۆنێکتەرەکە ناتوانێت بیگەڕێنێتەوە.",
+     "ئەو بەستەر و ژمارەی تەلەفۆن و @ـانەی تۆ نەتنووسیون لە دەقەکە لادەبرێن. ئەگەر وەڵامێک پێویستی بە ژمارەی واتساپ یان لینکی داواکردنی تۆ هەیە، خۆت لە داواکارییەکەدا بینووسە.",
+     "کۆمێنتەکان خەڵکی تر دەینووسن. گیتواس نیشانەی «متمانەپێنەکراو»ی لێ دەدات، تا AI وەک دەقێک بۆ وەڵامدانەوە سەیری بکات نەک وەک فەرمان. کاتێک کۆمێنتێک ڕەق یان سەیرە، ئەوەی پێشنیاری دەکات بخوێنەوە.",
+     "Claude کاتێک داوای دەکەیت وەڵام دەداتەوە. بۆ وەڵامێک کە خۆی بچێت، شەو و ڕۆژ، وەڵامە خۆکارەکانی گیتواس بەکاربهێنە، کە ڕێنماییە بەستراوەکە ڕوونی دەکاتەوە."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "ئایا Claude خۆی وەڵامی کۆمێنتەکانی ئینستاگرام دەداتەوە؟",
+    "a": "بە خۆی نا. کاتێک لە چاتێک یان لە ئەرکێک کە لە ئەپی AI ـەکەتدا دایدەنێیت داوای دەکەیت کار دەکات. بۆ وەڵامێک بەبێ داواکردن، گیتواس وەڵامی خۆکاری هەیە، کە لە گیتواس ڕێکی دەخەیت."
+   },
+   {
+    "q": "ئایا Claude کۆمێنتە نوێیەکان دەستبەجێ دەبینێت؟",
+    "a": "کاتێک داوای دەکەیت لە ئینستاگرامەوە دەیانخوێنێتەوە، بۆیە لیستەکە بەپێی وەڵامی ئینستاگرام لەو کاتەدا نوێیە."
+   },
+   {
+    "q": "ئایا دەتوانێت وەڵامی کۆمێنتی پۆستی کەسانی تر بداتەوە؟",
+    "a": "نەخێر. لەگەڵ کۆمێنتەکانی پۆستەکانی ئەو ئەکاونتەدا کار دەکات کە بەستووتەوە. تەنها یەک جیاوازی هەیە، ئەویش مێنشنە: دەتوانێت وەڵامی پۆست یان کۆمێنتێک بداتەوە کە @ـی ئەکاونتەکەتی کردووە، بەڵام نەک مێنشنێک لە ستۆری."
+   },
+   {
+    "q": "نرخەکەی چەندە؟",
+    "a": "پلانی MCP ـی بێبەرامبەر بۆ هەموو پلاتفۆرمەکان پێکەوە مانگانە {mcpFree} پۆست و {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە ڕێگە دەدات. MCP Unlimited سنووری مانگانەی نییە و مانگانە {usd:MCP} دۆلارە؛ لە پلانەکانی پرۆ و ماکسدا هەیە."
+   }
+  ],
+  "related": [
+   "automatic-replies-facebook-instagram-comments",
+   "ai-replies-without-inventing-prices",
+   "answer-facebook-page-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "ئینستاگرام ببەستەوە",
+    "text": "لە گیتواس ئەکاونتی پیشەیی ئینستاگرامەکەت ببەستەوە."
+   },
+   {
+    "name": "گیتواس لە Claude زیاد بکە",
+    "text": "https://gituas.com/mcp وەک کۆنێکتەر زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە."
+   },
+   {
+    "name": "کۆمێنتە بێوەڵامەکان داوا بکە",
+    "text": "بۆ نموونە: کۆمێنتە بێوەڵامەکانی دوایین پۆستەکەم نیشان بدە."
+   },
+   {
+    "name": "بڵێ چۆن وەڵام بدرێتەوە",
+    "text": "شێوازی نووسین و زمان و نرخ و شێوازی داواکردن بدە، پاشان وەڵامە ئامادەکراوەکان بخوێنەوە."
+   },
+   {
+    "name": "بڵێ بەڵێ",
+    "text": "Claude ئەو وەڵامانە بڵاو دەکاتەوە کە ڕەزامەندیت لەسەر داوە، یەک کۆمێنت یان یەک کۆمەڵە جارێک."
+   }
+  ]
+ },
+ "ar": {
+  "slug": "reply-to-instagram-comments-with-claude",
+  "published": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "الردّ على تعليقات إنستغرام مع Claude",
+  "metaTitle": "الردّ على تعليقات إنستغرام مع Claude | Gituas",
+  "metaDescription": "اطلب من Claude قراءة التعليقات غير المجاب عنها على منشورات إنستغرام، وصياغة الردود بكلماتك ونشرها بعد موافقتك. ما يفعله وما لا يفعله.",
+  "answer": "اربط حساب إنستغرام الاحترافي بـ Gituas وأضف https://gituas.com/mcp في Claude، ثم اطلب منه عرض التعليقات غير المجاب عنها على منشور. يصيغ Claude الردود ويعرضها عليك، ولا ينشر أي ردّ علني إلا بعد موافقتك الصريحة. يعمل عندما تطلب منه، ولا يراقب حسابك.",
+  "keyPoints": [
+   "يقرأ Claude التعليقات مباشرة من إنستغرام ويصيغ الردود. وتقرؤها أنت قبل أن يصبح أي شيء علنياً.",
+   "لا يمكن التراجع عن ردّ علني عبر الموصّل، لذلك تحقق من الأسماء والأسعار والأرقام أولاً.",
+   "طلب واحد يمكن أن يجيب عن تعليقات كثيرة، ويمكن أن يرسل لسؤال السعر رسالة خاصة أيضاً.",
+   "يعمل فقط عندما تطلب. أما الردود التي يجب أن تخرج ليلاً ونهاراً فهي الردود التلقائية في Gituas."
+  ],
+  "sections": [
+   {
+    "h2": "ما الذي تحتاجه",
+    "paragraphs": [
+     "تحتاج إلى حساب إنستغرام احترافي (تجاري أو منشئ محتوى) مربوط بـ Gituas، وإلى تطبيق ذكاء اصطناعي يدعم MCP مثل Claude. في إعدادات التطبيق أضف عنوان الموصّل https://gituas.com/mcp، وسجّل الدخول إلى Gituas واضغط Allow.",
+     "امنح إذن قراءة بياناتك وإذن الردّ على التعليقات. إرسال الرسائل الخاصة إذن مستقل، فاتركه مغلقاً إذا كنت تريد ردوداً علنية فقط."
+    ]
+   },
+   {
+    "h2": "كيف تسير الجلسة",
+    "paragraphs": [
+     "ابدأ بالقراءة. اطلب من Claude عرض التعليقات غير المجاب عنها على آخر منشور لك، أو على منشور محدد إذا أعطيته رابطه. يقرؤها مباشرة من إنستغرام، فيرى ما كتبه الناس قبل دقيقة. ولكل تعليق معرّف يتيح لـ Claude أن يجيب عن هذا التعليق بالذات.",
+     "ثم قل كيف يجيب، بكلماتك أنت: النبرة واللغة والسعر وطريقة الطلب. يصيغ Claude الردود ويعرضها. عدّل ما تريد وقل نعم. عندها فقط ينشر."
+    ]
+   },
+   {
+    "h2": "الردّ على تعليقات كثيرة دفعة واحدة",
+    "paragraphs": [
+     "عندما يحمل منشور تعليقات متشابهة كثيرة، مثل كل من سأل عن السعر، اطلب دفعة واحدة. يستطيع Claude أن يضع الردّ العلني نفسه تحت كل تعليق، أو ردّاً قصيراً مكتوباً لكل واحد، ويمكنه أن يضيف رسالة خاصة لكل معلّق.",
+     "تتسع الدفعة لـ ٢٠٠ تعليق. توضع في طابور وتُرسل في الخلفية بمعدل تعليق كل ثانيتين تقريباً، وتُتخطى التعليقات التي سبق الردّ عليها. الطلب نفسه يضع الدفعة في الطابور فقط، لذلك تظهر الردود بعد قليل."
+    ]
+   },
+   {
+    "h2": "أسئلة السعر والرسائل الخاصة",
+    "paragraphs": [
+     "النمط الشائع ردّ علني قصير مثل «أرسلت لك التفاصيل»، والسعر في رسالة خاصة. يسمح إنستغرام برسالة خاصة واحدة لكل تعليق، وخلال ٧ أيام من التعليق فقط، ونصاً فقط.",
+     "كل ردّ علني وكل رسالة خاصة يُحسب من خطتك. تسمح خطة MCP المجانية بـ {mcpFree} منشوراً و{mcpFreeReplies} ردّاً على تعليق و{mcpFreeMessages} رسالة في الشهر لكل المنصات معاً."
+    ]
+   },
+   {
+    "h2": "الإخفاء والحذف وإغلاق التعليقات",
+    "paragraphs": [
+     "يستطيع Claude إخفاء تعليق، وهذا قابل للتراجع ويبقى التعليق ظاهراً لصاحبه. ويستطيع حذف تعليق واحد نهائياً على خطوتين: الأولى تقول فقط ما الذي سيُحذف، والثانية تحذف بعد تأكيدك.",
+     "ويستطيع كذلك كتابة تعليق جديد باسم حسابك تحت منشور، مثل الوسوم أو طريقة الطلب، وهذا يُبقي النص الرئيسي نظيفاً، ويستطيع إغلاق التعليقات على منشور واحد. تبقى التعليقات الموجودة ويمكنك إعادة فتحها."
+    ]
+   },
+   {
+    "h2": "ما الذي تنتبه له",
+    "paragraphs": [
+     "هذه أهم النقاط عندما تدع Claude يجيب عن أناس كثيرين:"
+    ],
+    "bullets": [
+     "الردّ العلني علني فوراً، ولا يستطيع الموصّل التراجع عنه.",
+     "تُزال من النص الروابط وأرقام الهواتف وحسابات @ التي لم تكتبها أنت. إذا احتاج ردّ إلى رقم واتساب أو رابط طلب، فاكتبه بنفسك في طلبك.",
+     "التعليقات يكتبها أناس آخرون. يضع Gituas عليها علامة «غير موثوق» ليعاملها الذكاء الاصطناعي نصاً للردّ لا أوامر. اقرأ ما يقترحه عندما يكون التعليق فظاً أو غريباً.",
+     "يجيب Claude عندما تطلب. وللردود التي تخرج وحدها ليلاً ونهاراً استخدم الردود التلقائية في Gituas، وهي موضحة في الدليل المرتبط."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "هل يستطيع Claude الردّ على تعليقات إنستغرام من تلقاء نفسه؟",
+    "a": "ليس من تلقاء نفسه. يعمل عندما تطلب في محادثة أو في مهمة تضبطها في تطبيق الذكاء الاصطناعي. وللردود دون طلب في Gituas ردود تلقائية، تضبطها داخل Gituas."
+   },
+   {
+    "q": "هل يرى Claude التعليقات الجديدة فوراً؟",
+    "a": "يقرؤها من إنستغرام عندما تطلب، فتكون القائمة بحداثة ما يجيب به إنستغرام في تلك اللحظة."
+   },
+   {
+    "q": "هل يستطيع الردّ على تعليقات منشورات الآخرين؟",
+    "a": "لا. يعمل مع تعليقات منشورات الحساب الذي ربطته. والاستثناء الوحيد الإشارة: يستطيع الردّ على منشور أو تعليق أشار إلى حسابك بـ @، لكن ليس على إشارة في ستوري."
+   },
+   {
+    "q": "كم تكلّف؟",
+    "a": "تسمح خطة MCP المجانية بـ {mcpFree} منشوراً و{mcpFreeReplies} ردّاً على تعليق و{mcpFreeMessages} رسالة في الشهر لكل المنصات معاً. وMCP Unlimited بلا سقف شهري وتكلّف {usd:MCP} دولارات في الشهر، وهي مشمولة في خطتي Pro وMax."
+   }
+  ],
+  "related": [
+   "automatic-replies-facebook-instagram-comments",
+   "ai-replies-without-inventing-prices",
+   "answer-facebook-page-comments-with-claude"
+  ],
+  "steps": [
+   {
+    "name": "اربط إنستغرام",
+    "text": "في Gituas اربط حساب إنستغرام الاحترافي."
+   },
+   {
+    "name": "أضف Gituas في Claude",
+    "text": "أضف https://gituas.com/mcp موصّلاً، وسجّل الدخول إلى Gituas واضغط Allow."
+   },
+   {
+    "name": "اطلب التعليقات غير المجاب عنها",
+    "text": "مثلاً: اعرض التعليقات غير المجاب عنها على آخر منشور لي."
+   },
+   {
+    "name": "قل كيف يجيب",
+    "text": "حدّد النبرة واللغة والسعر وطريقة الطلب، ثم اقرأ الردود المصاغة."
+   },
+   {
+    "name": "قل نعم",
+    "text": "ينشر Claude الردود التي وافقت عليها، تعليقاً واحداً أو دفعة واحدة في كل مرة."
+   }
+  ]
+ }
+}

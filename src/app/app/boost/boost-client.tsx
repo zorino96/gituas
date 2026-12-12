@@ -10,6 +10,7 @@ import type { SavedAnalysis } from "@/lib/boost/cache";
 import type { BuyerProfile } from "@/lib/orders/stats";
 import { AdviceCard } from "../advice-card";
 import { kuDateTime } from "../format";
+import { useZone } from "../zone-context";
 import { analyzePostAction, moveInstagramAction } from "./actions";
 import { AudienceCard, BoostCard, type BoostView } from "./boost-cards";
 import { TikTokSection, type TikTokSectionProps } from "./tiktok-section";
@@ -118,6 +119,7 @@ function PostRow({
   onAnalyse: (force: boolean) => void;
 }) {
   const t = useT();
+  const zone = useZone();
   const b = t.boost;
   const lang = useLang();
   const n = (v: number | null) => (v == null ? "—" : v.toLocaleString(lang === "en" ? "en-US" : "ar-IQ"));
@@ -135,7 +137,7 @@ function PostRow({
           <small className="gm-hint">
             {t.platform[p.platform]} · {p.account}
             {p.mediaType === "VIDEO" ? " · 🎬" : ""}
-            {p.createdAt ? ` · ${kuDateTime(p.createdAt, t)}` : ""}
+            {p.createdAt ? ` · ${kuDateTime(p.createdAt, t, zone)}` : ""}
           </small>
           <p dir="auto" style={{ margin: "4px 0", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{p.caption || "—"}</p>
           <div className="gm-chips" style={{ gap: 6 }}>
@@ -154,7 +156,7 @@ function PostRow({
         {p.permalink && (
           <a className="gm-btn quiet small" href={p.permalink} target="_blank" rel="noreferrer">{b.open}</a>
         )}
-        {analysis && <small className="gm-hint">{b.analysedAt}: {kuDateTime(analysis.at, t)}</small>}
+        {analysis && <small className="gm-hint">{b.analysedAt}: {kuDateTime(analysis.at, t, zone)}</small>}
       </div>
       {error && <p className="gm-err" role="alert">{error}</p>}
       {analysis && <AdviceCard a={analysis.advice} />}

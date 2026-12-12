@@ -43,6 +43,8 @@ import { groupOf, groupsUsed, visibleTools } from "@/lib/tools/groups";
 import { can } from "@/lib/workspace/roles";
 import { verifyForModel } from "./verify";
 import { noteOf, wrapForModel } from "./wrap";
+import { wallClock } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 
 export interface Snapshot {
   state: unknown;
@@ -91,7 +93,6 @@ export interface TurnOutcome {
 
 /** The most characters of one answer of the owner's own chat (a long answer is the owner's to ask for). */
 const ANSWER_MAX = 8_000;
-const asBaghdad = (now: number) => new Date(now + 3 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
 const err = (message: string) => ({ content: JSON.stringify({ error: message }), note: `error: ${message.slice(0, 60)}`, blocks: [] as ViewBlock[], runId: undefined as string | undefined });
 
 /** One path ("caption", "reply.texts.default", "actions.*.text"): "*" stands for every element of a list or every key of an object. */
@@ -119,12 +120,13 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   const { actor, thread, emit } = input;
   const started = deps.now();
   const deadline = started + LIMITS.deadlineMs;
+  const zone = currentZone();
   const toolMap = indexTools(deps.tools);
 
   const [priorRows, priorRuns] = await Promise.all([loadMessages(thread.id, { last: LIMITS.historyMessages * 3 }), runsOfThread(thread.id)]);
   // The tools of a group (src/lib/tools/groups.ts) are described to the model only once the group is opened; a group an earlier turn of this chat used stays open.
   const open = new Set<string>(groupsUsed(priorRows.flatMap((r) => (Array.isArray(r.toolCalls) ? (r.toolCalls as { name: string }[]).map((c) => c.name) : []))));
-  let specs = toolSpecs(visibleTools(deps.tools, open));
+  let specs = toolSpecs(visibleTools(deps.tools, open), zone);
   const lastAssistant = [...priorRows].reverse().find((r) => r.role === "assistant");
   // The turn after one that read customer text is held to Confirm as well (the model may be carrying a stranger's words).
   let tainted = !!lastAssistant && thread.taintedSeq > 0 && lastAssistant.seq === thread.taintedSeq;
@@ -145,7 +147,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   if (seen.untrusted) tainted = readUntrusted = true;
   if (seen.unseen.length) emit({ t: "status", text: say("attachNotSeen", actor.lang) });
   const messages: ChatMsg[] = [
-    { role: "system", content: systemPrompt({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, written: answerLanguageOf(input.text), uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: asBaghdad(started) }) },
+    { role: "system", content: systemPrompt({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, written: answerLanguageOf(input.text), uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: wallClock(started, zone).slice(0, 16).replace("T", " "), zone }) },
     ...buildHistory(priorRows, runMap),
     { role: "user", content: seen.content },
   ];
@@ -194,7 +196,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         didWork = true;
         if (tool.name === "more_tools") {
           open.add((parsed.data as { group: string }).group);
-          specs = toolSpecs(visibleTools(deps.tools, open));
+          specs = toolSpecs(visibleTools(deps.tools, open), zone);
         }
         const wrapped = wrapForModel(res.data, { untrusted, ...(res.document ? { maxChars: 24_000, stringMax: 12_000 } : {}) });
         return { content: res.note ? `${wrapped}\n${res.note}` : wrapped, note: noteOf(res.data), blocks: res.view ?? [] };

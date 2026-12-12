@@ -28,7 +28,7 @@ import { ACCOUNT_TEXT, MEDIA_URL_TEXT, REQUEST_ID_TEXT, toolText } from "@/lib/m
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 import { YT_PRIVACY } from "@/lib/merchant/caption";
 import { watchInDoubt, type DoubtBox } from "@/lib/publishers/facebook";
-import { baghdadLocalToUtc, MIN_LEAD_MS } from "@/lib/merchant/schedule";
+import { isSkippedTime, localToUtc, MIN_LEAD_MS, utcToLocal } from "@/lib/merchant/schedule";
 import { canUseAssistant } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
@@ -36,6 +36,8 @@ import { ACCOUNT_ARGS, chosenAccounts } from "@/lib/tools/accounts-arg";
 import { prepareTikTok, prepareYouTube, tiktokLink, uploadYouTube, type TikTokPrep, type Who, type YouTubePrep } from "@/lib/tools/publish-extra";
 import { head, isStorageHost } from "@/lib/storage";
 import { uploadRuleFor } from "@/lib/upload-rules";
+import { clockWords } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 
 const w = mcpWords("en");
 /** A write must be finished within this time (a post to Instagram can take 30 s). */
@@ -169,16 +171,17 @@ function listedIds(args: Record<string, unknown>): string[] | null {
   return Array.isArray(args.media_ids) ? args.media_ids.map((x) => (typeof x === "string" ? x.trim() : "")) : [];
 }
 
-/** An ISO time (with an offset, or without one: Baghdad time) as the chat's Baghdad wall clock "YYYY-MM-DDTHH:mm", within the allowed range. */
-export function whenToBaghdad(raw: unknown, now = Date.now()): { ok: true; local: string } | { ok: false; sentence: string } {
+/** An ISO time (with an offset, or without one: on the workspace's clock) as the chat tool's local time "YYYY-MM-DDTHH:mm" in that zone, within the allowed range. */
+export function whenToLocal(raw: unknown, now = Date.now(), zone = currentZone()): { ok: true; local: string } | { ok: false; sentence: string } {
   const s = typeof raw === "string" ? raw.trim() : "";
   let at: Date;
   if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) at = new Date(s);
-  else at = baghdadLocalToUtc(s.slice(0, 16));
-  if (Number.isNaN(at.getTime())) return { ok: false, sentence: "when must be an ISO time such as 2026-12-05T18:00 (Baghdad time unless it carries an offset)." };
+  else at = localToUtc(s.slice(0, 16), zone);
+  if (Number.isNaN(at.getTime()) && isSkippedTime(s.slice(0, 16), zone)) return { ok: false, sentence: `That hour does not exist on that day in ${zone}: the clocks go forward. Pick another time, or write it with its offset.` };
+  if (Number.isNaN(at.getTime())) return { ok: false, sentence: clockWords("when must be an ISO time such as 2026-12-05T18:00 (Baghdad time unless it carries an offset).", zone) };
   if (at.getTime() < now + MIN_LEAD_MS) return { ok: false, sentence: `Pick a time at least ${MIN_LEAD_MS / 60_000} minutes from now.` };
   if (at.getTime() > now + MAX_WHEN_MS) return { ok: false, sentence: w.refuse.whenFar };
-  return { ok: true, local: new Date(at.getTime() + 3 * 3_600_000).toISOString().slice(0, 16) };
+  return { ok: true, local: utcToLocal(at, zone) };
 }
 
 // --- idempotency and audit ----------------------------------------------------------------------------------------------------
@@ -394,10 +397,10 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
 
   let whenIso: string | undefined;
   if (spec.name === "schedule_post") {
-    const when = whenToBaghdad(args.when);
+    const when = whenToLocal(args.when);
     if (!when.ok) return refuse(when.sentence);
     args = { ...args, when: when.local };
-    whenIso = baghdadLocalToUtc(when.local).toISOString();
+    whenIso = localToUtc(when.local, currentZone()).toISOString();
   }
   // A carousel: media_ids (2 to 10 uploads of this workspace). Refused whole when it cannot go to every platform asked for; nothing is dropped.
   const listed = spec.kind === "post" ? listedIds(args) : null;

@@ -12,6 +12,8 @@ import { buyerProfile, weekReport } from "@/lib/orders/stats";
 import { exponentOf } from "@/lib/shop/money";
 import { loadProfiles, profileLines, type Goal } from "@/lib/shop/profile";
 import { weekWindows, isoWeekKey } from "./week";
+import { hoursInZone } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 
 const DAY = 86_400_000;
 /** The interest in products (asks, haggling) is read over this many days: a week alone is too few messages to say anything. */
@@ -187,7 +189,8 @@ export async function collectFacts(tenantId: string, now = Date.now()): Promise<
     posts: { published, byAutopilot },
     buyers: {
       cities: buyers.cities.filter(isCityCode),
-      hours: buyers.hours,
+      // On the workspace's clock: the note is read there and names no zone.
+      hours: hoursInZone(buyers.hours, currentZone(), now),
       messages: buyers.messages,
       orders: buyers.orders,
     },

@@ -9,6 +9,7 @@ import { disconnectAccountAction, saveWhatsAppAction } from "../actions";
 import { useLang, useT } from "@/lib/i18n/client";
 import { ChatCard, type ChatCardState } from "./chat-card";
 import { LanguageCard } from "./language-card";
+import { ZoneCard, type ZoneOption } from "./zone-card";
 import { PasswordCard } from "./password-card";
 import { McpConnect } from "@/components/mcp-connect";
 import { McpCard, type McpCardState } from "./mcp-card";
@@ -58,6 +59,7 @@ export function SettingsClient({
   chat = null,
   mcp = null,
   igProfile = null,
+  zone = null,
 }: {
   account: { email: string | null; hasPassword: boolean };
   slug: string;
@@ -83,6 +85,8 @@ export function SettingsClient({
   mcp?: McpCardState | null;
   /** Instagram quick questions and menu card (null = not shown: Instagram not connected, or a role that may not configure). */
   igProfile?: { workspaceId: string } | null;
+  /** The time zone card (null = not shown: a workspace opened in Iraq, or a role that may not configure). */
+  zone?: { current: string; options: ZoneOption[] } | null;
 }) {
   const t = useT();
   const lang = useLang();
@@ -139,6 +143,7 @@ export function SettingsClient({
       {connectError && <p className="gm-err">{connectErrors[connectError] ?? s.connectFailed}</p>}
 
       <LanguageCard />
+      {zone && <ZoneCard {...zone} />}
 
       {team && (
         <>

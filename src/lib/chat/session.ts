@@ -4,6 +4,7 @@
 import { currentWorkspace } from "@/app/app/data";
 import { auth } from "@/auth";
 import { getLang } from "@/lib/i18n";
+import { DEFAULT_ZONE, zoneOf } from "@/lib/time-zone";
 import { canUseAssistant } from "@/lib/workspace/roles";
 import { chatEnabled } from "./enabled";
 import type { Actor } from "./confirm";
@@ -20,7 +21,8 @@ export async function actorFromSession(): Promise<ActorResult> {
   const ws = userId ? await currentWorkspace() : null;
   if (!userId || !ws) return { ok: false, code: "signin", lang };
   if (!canUseAssistant(ws.role)) return { ok: false, code: "forbidden", lang };
-  if (ws.kind === "MERCHANT") return { ok: true, actor: { tenantId: ws.id, userId, role: ws.role, kind: "shop", lang }, workspaceName: ws.name };
+  const zone = zoneOf(ws);
+  if (ws.kind === "MERCHANT") return { ok: true, actor: { tenantId: ws.id, userId, role: ws.role, kind: "shop", lang, ...(zone !== DEFAULT_ZONE ? { zone } : {}) }, workspaceName: ws.name };
 
   return { ok: false, code: "forbidden", lang };
 }

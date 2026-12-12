@@ -1,0 +1,61 @@
+{
+ "page": "guides/kurdish-arabic-sellers-in-europe",
+ "updated": "2026-12-12",
+ "en": {
+  "blocks": [
+   {
+    "id": "kurdish-arabic-sellers-in-europe",
+    "q": "Can Kurdish and Arabic-speaking sellers in Europe use Gituas?",
+    "a": "Yes. The app, the chat and the MCP connector work from any country. Add https://gituas.com/mcp in Claude, connect your accounts and post, schedule or answer comments. Automatic replies are written in Sorani, Badini, Arabic and English. Plans are paid through Wayl in Iraqi dinar, and payment with foreign cards has not been tested.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Add Gituas in Claude.",
+      "Connect your accounts.",
+      "Give your time zone when you schedule.",
+      "Start on the free plan."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "kurdish-arabic-sellers-in-europe",
+    "q": "ئایا فرۆشیارانی کوردی و عەرەبیزمان لە ئەورووپا دەتوانن گیتواس بەکاربهێنن؟",
+    "a": "بەڵێ. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەر وڵاتێکەوە کار دەکەن. https://gituas.com/mcp لە Claude زیاد بکە، ئەکاونتەکانت ببەستەوە و پۆست بکە، کاتبەند بکە یان وەڵامی کۆمێنت بدەرەوە. وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. پلانەکان لە ڕێگەی Wayl ـەوە بە دیناری عێراقی دەدرێن، و پارەدان بە کارتی دەرەوە تاقی نەکراوەتەوە.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "گیتواس لە Claude زیاد بکە.",
+      "ئەکاونتەکانت ببەستەوە.",
+      "کاتێک کاتبەند دەکەیت ناوچەی کاتی خۆت بڵێ.",
+      "بە پلانی بێبەرامبەر دەست پێبکە."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "kurdish-arabic-sellers-in-europe",
+    "q": "هل يستطيع البائعون الناطقون بالكردية والعربية في أوروبا استخدام Gituas؟",
+    "a": "نعم. يعمل التطبيق والدردشة وموصّل MCP من أي بلد. أضف https://gituas.com/mcp في Claude واربط حساباتك وانشر أو جدول أو أجب عن التعليقات. تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية. وتُدفع الخطط عبر Wayl بالدينار العراقي، ولم يُختبر الدفع بالبطاقات الأجنبية.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "أضف Gituas في Claude.",
+      "اربط حساباتك.",
+      "اذكر منطقتك الزمنية عند الجدولة.",
+      "ابدأ بالخطة المجانية."
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -5,6 +5,8 @@ import { coachEnabled } from "@/lib/coach/enabled";
 import { generateNote } from "@/lib/coach/weekly";
 import { baghdadClock, inCoachWindow, isoWeekKey } from "@/lib/coach/week";
 import { db } from "@/lib/db";
+import { zoneOf } from "@/lib/time-zone";
+import { withZone } from "@/lib/zone-scope";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +41,7 @@ export async function GET(req: Request) {
   const week = isoWeekKey(now);
   const wanted = force ? params.get("tenant") : null;
   const due = wanted
-    ? await db.tenant.findMany({ where: { id: wanted, kind: "MERCHANT" }, take: 1, select: { id: true } })
+    ? await db.tenant.findMany({ where: { id: wanted, kind: "MERCHANT" }, take: 1, select: { id: true, region: true, timeZone: true } })
     : await db.tenant.findMany({
         where: {
           kind: "MERCHANT",
@@ -48,7 +50,7 @@ export async function GET(req: Request) {
         },
         orderBy: { createdAt: "desc" },
         take: CANDIDATES,
-        select: { id: true },
+        select: { id: true, region: true, timeZone: true },
       });
   if (!due.length) return NextResponse.json({ week, due: 0 });
 
@@ -58,7 +60,7 @@ export async function GET(req: Request) {
     timer = setTimeout(() => resolve("late"), GUARD_MS);
   });
   try {
-    const done = await Promise.race([generateNote(pick.id, now), late]);
+    const done = await Promise.race([withZone(zoneOf(pick), () => generateNote(pick.id, now)), late]);
     if (done === "late") return NextResponse.json({ week, due: due.length, status: "late" });
     return NextResponse.json({ week, due: due.length, status: done.status, ...(done.status === "created" ? { source: done.source } : {}) });
   } catch (e) {

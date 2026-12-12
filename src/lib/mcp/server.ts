@@ -16,11 +16,12 @@ import { mcpTools } from "@/lib/mcp/tools";
 import { openAiText } from "@/lib/mcp/tools/text";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 import { SITE_ORIGIN } from "@/lib/site/langs";
+import { withZone } from "@/lib/zone-scope";
 
 export const SERVER_INFO = {
   name: "gituas",
   title: MCP_TITLE,
-  version: "1.0.3",
+  version: "1.0.4",
   websiteUrl: mcpInfoUrl(),
   icons: [{ src: MCP_LOGO_URL, mimeType: "image/png", sizes: ["512x512"] }],
 };
@@ -88,8 +89,8 @@ export function buildServer(auth: McpAuth, tools: McpToolDef[] = mcpTools): McpS
         _meta: { securitySchemes: [{ type: "oauth2", scopes: [tool.scope] }] },
       },
       async (args: Record<string, unknown>) => {
-        // The only way into a tool: as the token's person, in the token's workspace.
-        const r = await withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth }));
+        // The only way into a tool: as the token's person, in the token's workspace, on its clock.
+        const r = await withZone(auth.zone, () => withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth })));
         return { content: [{ type: "text" as const, text: r.text }], ...(r.isError ? { isError: true } : {}), ...(r.needsScope && auth.client === "openai" ? { _meta: signInAgain(r.needsScope) } : {}) };
       },
     );

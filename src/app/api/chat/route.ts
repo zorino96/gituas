@@ -3,6 +3,7 @@ import { errorText } from "@/lib/chat/text";
 import { actorFromSession } from "@/lib/chat/session";
 import { defaultDeps, executeChatRequest } from "@/lib/chat/turn";
 import type { ChatErrorCode, ChatEvent } from "@/lib/chat/types";
+import { withZone } from "@/lib/zone-scope";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,7 +43,7 @@ export async function POST(req: Request): Promise<Response> {
       };
       try {
         // Every tool of the turn acts as the Page / Instagram account / channel the person chose in the chat.
-        await withChatAccounts(who.actor.tenantId, who.actor.kind, () => executeChatRequest(who.actor, body, emit, { ...defaultDeps(who.actor), attached: () => !gone }));
+        await withZone(who.actor.zone, () => withChatAccounts(who.actor.tenantId, who.actor.kind, () => executeChatRequest(who.actor, body, emit, { ...defaultDeps(who.actor), attached: () => !gone })));
       } finally {
         try {
           controller.close();

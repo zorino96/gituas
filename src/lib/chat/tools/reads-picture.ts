@@ -12,6 +12,8 @@ import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 import { defineRead, type ReadTool, type ViewBlock } from "../types";
 import { compact, isolateLtr, modelText } from "./reads-shared";
+import { clockWords, DEFAULT_ZONE } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
 
 /** Words only this tool needs; the rest come from the app's dictionary. */
 const WORDS: Record<Lang, { working: string; orderedValue: string; hours: string; asked: string; empty: string; goal: string }> = {
@@ -43,10 +45,11 @@ const WORDS: Record<Lang, { working: string; orderedValue: string; hours: string
 
 /** What the model reads. English keys; names cut and scrubbed; the numbers exactly as counted. */
 export function pictureForModel(f: CoachFacts): Record<string, unknown> {
+  const zone = currentZone();
   const o = f.orders;
   const owner = compact({ goal: f.goal.kind ?? undefined, goalInTheirWords: f.goal.text ?? undefined, aboutTheirWork: f.profile.length ? f.profile : undefined });
   return compact({
-    window: "Orders, messages and posts: the last 7 days against the 7 days before (Baghdad time). Product interest, cities and hours: the last 28 days.",
+    window: clockWords("Orders, messages and posts: the last 7 days against the 7 days before (Baghdad time). Product interest, cities and hours: the last 28 days.", zone),
     orders: compact({
       thisWeek: o.week,
       weekBefore: o.before,
@@ -62,7 +65,7 @@ export function pictureForModel(f: CoachFacts): Record<string, unknown> {
     ),
     buyers: compact({
       topCities: f.buyers.cities.map((c) => cityLabel(c, "en")).filter(Boolean),
-      busiestHoursBaghdad: f.buyers.hours,
+      [zone === DEFAULT_ZONE ? "busiestHoursBaghdad" : "busiestHours"]: f.buyers.hours,
       basedOnMessages: f.buyers.messages,
       basedOnOrders: f.buyers.orders,
     }),

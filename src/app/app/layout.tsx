@@ -19,6 +19,9 @@ import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { loadOwnerType } from "@/lib/shop/owner-type";
 import { OwnerTypeProvider } from "./owner-type-context";
 import { RoleProvider } from "./role-context";
+import { TimeZoneBeacon } from "./time-zone-beacon";
+import { wantsTimeZone, zoneOf } from "@/lib/time-zone";
+import { ZoneProvider } from "./zone-context";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { switcherChoices } from "@/lib/workspace/switcher";
 import { RenewalBanner } from "./renewal-banner";
@@ -73,9 +76,12 @@ async function Shell({ lang, mcp, children }: { lang: Lang; mcp: boolean; childr
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <OwnerTypeProvider value={ownerType}>
         <RoleProvider value={ws.role}>
+        {ws.role === "OWNER" && wantsTimeZone(ws) && <TimeZoneBeacon />}
+        <ZoneProvider value={zoneOf(ws)}>
         <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} chat={chat} switcher={switcher} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} remember={!mcp} />}>
           {children}
         </AppFrame>
+        </ZoneProvider>
         </RoleProvider>
       </OwnerTypeProvider>
     </div>

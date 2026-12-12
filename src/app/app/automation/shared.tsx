@@ -26,6 +26,8 @@ export interface StoreSettings {
   /** Smart replies: the assistant writes in the owner's words. */
   aiReplies: boolean;
   aiBrief: string;
+  /** The first automatic message to each buyer says it is an AI reply. */
+  aiNotice: boolean;
 }
 
 export interface StoreView extends StoreSettings {
@@ -33,6 +35,8 @@ export interface StoreView extends StoreSettings {
   defaultTemplateId: string | null;
   pausedReason: string | null;
   webhooksAt: string | null;
+  /** The workspace was opened outside Iraq: the AI notice is on and stays on. */
+  aiNoticeLocked: boolean;
 }
 
 export interface TemplateView {

@@ -14,6 +14,7 @@ import { tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { teamView } from "@/lib/workspace/team-view";
 import { SettingsClient } from "./settings-client";
 import type { McpCardState } from "./mcp-card";
+import { zoneOf, zoneOptions } from "@/lib/time-zone";
 
 export default async function SettingsPage({
   searchParams,
@@ -70,9 +71,13 @@ export default async function SettingsPage({
   // The Instagram quick questions and menu (shop owners and admins, only while Instagram is connected).
   const igProfile = ws.kind === "MERCHANT" && can(ws.role, "configure") && conns.META_INSTAGRAM.connected ? { workspaceId: ws.id } : null;
 
+  // The time zone card: for the owner and admins, and not for a workspace opened in Iraq (it is on Baghdad time, zoneOf).
+  const zone = can(ws.role, "configure") && ws.region !== "iraq" ? { current: zoneOf(ws), options: zoneOptions(zoneOf(ws)) } : null;
+
   return (
     <SettingsClient
       mcp={mcp}
+      zone={zone}
       igProfile={igProfile}
       redeem={redeem}
       team={team ? { view: team, workspaceName: ws.name } : null}

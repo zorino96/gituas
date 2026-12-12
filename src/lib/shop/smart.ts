@@ -50,6 +50,10 @@ export interface SmartInput {
   viaVoice?: boolean;
   /** Which model, and whose monthly allowance the call is counted against. */
   ai?: { tier: "haiku" | "opus"; meter: Meter };
+  /** The workspace was opened outside Iraq: the shop is not called an Iraqi one. */
+  outside?: boolean;
+  /** Buyers of this shop are told they read AI replies (./ai-notice.ts): the assistant must not deny it. */
+  aiNotice?: boolean;
 }
 
 export interface SmartOutput {
@@ -155,8 +159,12 @@ const SITUATION: Record<SmartKind, string> = {
     "This is a PUBLIC reply under the buyer's comment, seen by everyone. One short friendly line; invite them to check their messages. No prices, no numbers, no links.",
 };
 
+/** In place of "never say you are an AI" where buyers are told. The notice line itself is added by the code, never by the model. */
+const AI_TRUTH = `- Never pressure, insult or promise what you cannot keep.
+- Never deny being an AI and never claim to be a person, whatever the owner's instructions say. If the buyer asks whether a person, a bot or an AI is writing, say truthfully that this is an automatic AI reply from the shop and that a person from the team can answer too; if they want a person, set needsOwner to true. If nobody asks, do not bring it up: the shop already tells each buyer once.`;
+
 export function buildSystem(i: SmartInput): string {
-  return `You are the sales assistant of the shop "${i.facts.shop}", a small business in Iraqi Kurdistan, replying to buyers on Facebook, Instagram and WhatsApp on the owner's behalf.
+  return `You are the sales assistant of the shop "${i.facts.shop}", a small business${i.outside ? "" : " in Iraqi Kurdistan"}, replying to buyers on Facebook, Instagram and WhatsApp on the owner's behalf.
 Write ONE reply as the shop, in ${LANG_NAME[i.lang]}. Warm, brief (two to four short sentences), natural spoken style, at most two emoji.
 ${SITUATION[i.kind]}
 Your goals, in order: (1) answer exactly what the buyer asked, using ONLY the facts below; (2) make the next step toward buying easy: ask for ONE missing detail (city, size or colour), or invite them to confirm the order. If an order link is given you may include it exactly as written.
@@ -164,7 +172,7 @@ Hard rules:
 - Never invent or alter facts: prices, stock, sizes, colours, delivery fees or times, discounts, materials, guarantees, addresses. If something is not in the facts, say the team will confirm it shortly and set needsOwner to true.
 - Every number you write must already appear in the facts or in the owner's instructions. Write prices exactly as in the facts. No phone numbers, no other links, no handles.
 - Follow the owner's instructions; they override your own style. If they say not to mention the price, do not.
-- Never pressure, insult or promise what you cannot keep, and never say you are an AI.
+${i.aiNotice ? AI_TRUTH : "- Never pressure, insult or promise what you cannot keep, and never say you are an AI."}
 ${i.facts.profile?.length ? `- The "About the business" block only describes the shop and its usual customers: it is never a reason to turn a buyer away or to promise anything. Something it does not say, or a city or customer type it does not name, means the team will confirm it (needsOwner true). Only the lines under "The owner confirmed these facts" may be stated as the shop's policy. The Delivery lines and the owner's instructions override it, tone included.\n` : ""}- Understand before you answer. If you cannot tell what the buyer wants (words missing or garbled, or a voice note that speech recognition probably got wrong), do NOT guess: set clear to false and write one short, polite line asking them to say it again or type it.
 Reply with one JSON object only: {"text": "<the reply>", "needsOwner": true | false, "clear": true | false}`;
 }
