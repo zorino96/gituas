@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { hasSessionCookie, noindexFor, routeFor, rootLang, SHOP_ORIGIN } from "@/lib/hosts";
-import { chooserUrl, isGateHost, needsLanguageChoice } from "@/lib/i18n/gate";
+import { clientIp } from "@/lib/client-ip";
+import { chooserUrl, isGateHost, languageWithoutAsking, needsLanguageChoice } from "@/lib/i18n/gate";
+import { ipPlace } from "@/lib/i18n/ip-place";
 import { isLang, LANG_COOKIE, langCookieOptions } from "@/lib/i18n/lang";
 
 /** Keeps the shop on gituas.com and sends the retired hawalnoos.com addresses there (rules in src/lib/hosts.ts). */
@@ -33,18 +35,29 @@ export function proxy(request: NextRequest) {
     return res;
   }
   // The language gate: a person opening the shop for the first time picks a language before anything else (rules and exemptions in src/lib/i18n/gate.ts).
-  if (
-    isGateHost(hostHeader) &&
-    needsLanguageChoice({
-      method: request.method,
-      accept: request.headers.get("accept"),
-      path: pathname,
-      search,
-      cookie: request.cookies.get(LANG_COOKIE)?.value,
-      userAgent: request.headers.get("user-agent"),
-      internalFetch: request.headers.has("rsc") || request.headers.has("next-router-prefetch") || request.headers.has("next-action"),
-    })
-  ) {
+  const visit = {
+    method: request.method,
+    accept: request.headers.get("accept"),
+    path: pathname,
+    search,
+    cookie: request.cookies.get(LANG_COOKIE)?.value,
+    userAgent: request.headers.get("user-agent"),
+    internalFetch: request.headers.has("rsc") || request.headers.has("next-router-prefetch") || request.headers.has("next-action"),
+  };
+  // Outside Iraq nobody is asked: English (or the website language they came from) is saved now and this very page already reads it.
+  const given = isGateHost(hostHeader)
+    ? languageWithoutAsking({ ...visit, place: ipPlace(clientIp(request.headers)), acceptLanguage: request.headers.get("accept-language"), referer: request.headers.get("referer") })
+    : null;
+  if (given) {
+    request.cookies.set(LANG_COOKIE, given);
+    const headers = new Headers(request.headers);
+    if (pathname.startsWith("/app/")) headers.set("x-gituas-next", pathname + search);
+    const res = NextResponse.next({ request: { headers } });
+    res.cookies.set(LANG_COOKIE, given, langCookieOptions());
+    res.headers.set("Cache-Control", "no-store");
+    return res;
+  }
+  if (isGateHost(hostHeader) && needsLanguageChoice(visit)) {
     const to = request.nextUrl.clone();
     const [chooserPath, chooserQuery] = chooserUrl(pathname, search).split("?");
     to.pathname = chooserPath;

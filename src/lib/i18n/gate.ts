@@ -8,7 +8,9 @@
 
 import { safeNext } from "@/lib/safe-next";
 import { isCrawler } from "./bots";
+import { detectLang } from "./detect";
 import { isLang, type Lang } from "./lang";
+import type { IpPlace } from "./ip-place";
 import { mcpFlowPath, mcpFlowSearch } from "./mcp-default";
 
 export const CHOOSE_PATH = "/choose-language";
@@ -46,11 +48,9 @@ export interface GateInput {
   internalFetch?: boolean;
 }
 
-/** Whether this request must first be sent to the language chooser. */
-export function needsLanguageChoice(i: GateInput): boolean {
+/** Whether a person with no saved language is opening one of the shop's entrances, by a full page load or by a link inside the site. */
+function firstEntrance(i: GateInput): boolean {
   if (i.method !== "GET" && i.method !== "HEAD") return false;
-  if (i.internalFetch) return false;
-  if (!i.accept || !i.accept.toLowerCase().includes("text/html")) return false;
   if (isLang(i.cookie)) return false;
   if (isCrawler(i.userAgent)) return false;
   const path = cleanPath(i.path);
@@ -60,6 +60,26 @@ export function needsLanguageChoice(i: GateInput): boolean {
   if (mcpFlowPath(path)) return false;
   if (AUTH_PAGES.has(path) && mcpFlowSearch(i.search ?? "")) return false;
   return true;
+}
+
+/** Whether this request must first be sent to the language chooser. */
+export function needsLanguageChoice(i: GateInput): boolean {
+  if (i.internalFetch) return false;
+  if (!i.accept || !i.accept.toLowerCase().includes("text/html")) return false;
+  return firstEntrance(i);
+}
+
+/**
+ * The language to give a first-time visitor without asking, or null to ask (or leave the request as it is). Owner's rule, 2026-12-12: the
+ * chooser is for Iraq; everyone else gets English at once, and the switch on the page changes it. Two exceptions: a phone
+ * set to Kurdish or Arabic is still asked, and someone who came from the Kurdish or Arabic website keeps the language they were reading.
+ * An address we cannot place is asked, as before. Links inside the site count too: they never pass the chooser.
+ */
+export function languageWithoutAsking(i: GateInput & { place: IpPlace; acceptLanguage?: string | null; referer?: string | null }): Lang | null {
+  if (i.place !== "outside" || !firstEntrance(i)) return null;
+  const reading = /^https?:\/\/(?:www\.)?gituas\.com\/(ku|ar)(?:[/?#]|$)/.exec(i.referer ?? "")?.[1];
+  if (reading) return reading === "ku" ? "ckb" : "ar";
+  return detectLang({ acceptLanguage: i.acceptLanguage, publicSite: true }) === "en" ? "en" : null;
 }
 
 /** The chooser's address for a request that needs it; `next` carries the page the visitor asked for. */
