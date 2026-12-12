@@ -7,14 +7,13 @@ import { can } from "@/lib/workspace/roles";
 import { soonEntry } from "@/lib/platform/coming-soon";
 import { soonFor } from "@/lib/platform/coming-soon-facts";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
+import { toolText } from "@/lib/mcp/tools/text";
 
 
 const get_coming_soon: McpToolDef = {
   name: "get_coming_soon",
   title: "What is coming soon",
-  description:
-    "Lists what Gituas can get from a platform but has no permission for yet and will offer soon (for example Facebook Page statistics, public YouTube uploads, creating TikTok ads, Facebook and Instagram paid ads, scheduling a TikTok post, connecting a new TikTok account), each with what works today instead. " +
-    "Call it when the user asks for something that is not available yet, then tell them in their language that it is coming soon and offer what works now; never say it is not supported. Free and never counted. It takes no arguments.",
+  description: toolText("get_coming_soon"),
   scope: "read",
   inputSchema: {},
   annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },

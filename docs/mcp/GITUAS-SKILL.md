@@ -43,7 +43,7 @@ Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and
 | `get_plan` | Read | Plan, paid until, free actions left this month, and the $4 MCP Unlimited pay link on Free. Use when the user asks about plan, limits or payment; show the link unchanged. |
 | `get_connect_link` | Read | Personal link to connect Facebook, Instagram, TikTok, YouTube or WhatsApp to this workspace. |
 | `get_upload_link` | Create posts | Personal link to upload one picture or video (for a carousel, one link per file). |
-| `post_now` | Create posts | Publish to Facebook and/or Instagram now, or upload a video to YouTube (`youtube` needs a video, , `youtube_title`, `youtube_privacy` and `youtube_made_for_kids`, which you set yourself from the video (Gituas fills in none of them); uploads stay private while public YouTube uploads are coming soon). With several Pages, Instagram accounts or YouTube channels, pass `facebook_account` / `instagram_account` / `youtube_account` (an id from `list_accounts`), one Page per call. Add `surface: "story"` for a 24-hour Instagram / Facebook Story (see Stories below), or `media_ids` for a carousel (see Carousels below). |
+| `post_now` | Create posts | Publish to Facebook and/or Instagram now, or upload a video to YouTube (`youtube` needs a video, , `youtube_title`, `youtube_privacy` and `youtube_made_for_kids`, which you set yourself from the video (Gituas fills in none of them)). With several Pages, Instagram accounts or YouTube channels, pass `facebook_account` / `instagram_account` / `youtube_account` (an id from `list_accounts`), one Page per call. Add `surface: "story"` for a 24-hour Instagram / Facebook Story (see Stories below), or `media_ids` for a carousel (see Carousels below). |
 | `schedule_post` | Create posts | Schedule a post from 10 minutes to 30 days ahead. Takes `facebook_account` / `instagram_account`, `surface` and `media_ids` like `post_now`. YouTube cannot be scheduled here: use `post_now`. |
 | `reply_to_comment` | Reply to comments | Public reply to one comment. |
 | `send_message` | Send messages | Private message in an existing conversation, within 24 hours of the buyer's last message. Optional `quick_replies` (tap buttons: up to 13 on Messenger and Instagram, 3 on WhatsApp), a picture or video (`media_id` or `media_url`) and, on Instagram, one of the account's own posts as a card (`ig_post`). `text` is optional when a file or post is given. |
@@ -87,7 +87,7 @@ Read tools return at most about 20 KB of text.
 ## Facebook Reels and YouTube Shorts
 
 - A vertical 9:16 video of 3 to 90 seconds sent to Facebook becomes a Facebook Reel by itself (`facebook_video: "auto"`, the default). Use `facebook_video: "reel"` to insist (the tool says why when the video cannot be one) or `"video"` for a normal video, and `ai_generated: true` for a video made with AI (Facebook's AI label). Facebook allows 30 Reels per Page per 24 hours. A Reel shows `reel: true`; call it a Reel.
-- A vertical or square video of at most 3 minutes sent to YouTube is a Short: Gituas adds `#Shorts` to the description once. Longer or landscape videos are normal uploads. Public YouTube uploads are still coming soon, so uploads stay private.
+- A vertical or square video of at most 3 minutes sent to YouTube is a Short: Gituas adds `#Shorts` to the description once. Longer or landscape videos are normal uploads.
 
 ## Pictures, videos and quick buttons in messages
 

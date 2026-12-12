@@ -9,9 +9,13 @@ import { moreWaTools } from "@/lib/mcp/tools/more-wa";
 import { readTools } from "@/lib/mcp/tools/reads";
 import { moreReadTools } from "@/lib/mcp/tools/reads-more";
 import { soonTools } from "@/lib/mcp/tools/soon";
+import { withParamText } from "@/lib/mcp/tools/text";
 import { writeTools } from "@/lib/mcp/tools/writes";
 import { moreWriteTools } from "@/lib/mcp/tools/writes-more";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 
-// The reads that call a social platform are held by the day's fair-use count (read-fence.ts); the other tools pass through unchanged.
-export const mcpTools: McpToolDef[] = [...readTools, ...moreReadTools, ...writeTools, ...moreWriteTools, ...linkTools, ...soonTools, ...moreFbTools, ...moreIgTools, ...moreYtTtTools, ...moreWaTools, ...moreCommentTools].map(withReadFence);
+// Every tool gets the /mcp wording of its arguments (text.ts: facts only, never the chat's instructions to its own model). The reads that call a
+// social platform are held by the day's fair-use count (read-fence.ts); the other tools pass through unchanged.
+export const mcpTools: McpToolDef[] = [...readTools, ...moreReadTools, ...writeTools, ...moreWriteTools, ...linkTools, ...soonTools, ...moreFbTools, ...moreIgTools, ...moreYtTtTools, ...moreWaTools, ...moreCommentTools]
+  .map(withParamText)
+  .map(withReadFence);

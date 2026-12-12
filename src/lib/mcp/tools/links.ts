@@ -10,6 +10,7 @@ import { can } from "@/lib/workspace/roles";
 import { soonEntry, soonNote } from "@/lib/platform/coming-soon";
 import { loadSoonFacts } from "@/lib/platform/coming-soon-facts";
 import { SITE_ORIGIN } from "@/lib/site/langs";
+import { toolText } from "@/lib/mcp/tools/text";
 import type { McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 
 const w = mcpWords("en");
@@ -58,8 +59,7 @@ export async function noAccountText(a: { tenantId: string; userId: string }, pla
 const get_connect_link: McpToolDef = {
   name: "get_connect_link",
   title: "Get account connect link",
-  description:
-    "Gives the user ONE personal link (valid 15 minutes) to a page that lists every platform (facebook, instagram, tiktok, youtube, whatsapp) with a connect button each, for THIS Gituas workspace. Call it with no platform and offer that single link, never one link per platform. The user opens it (signing up or in first if needed), connects what they want and returns here. Optional platform makes a single-use link for just that one platform. Show the link to the user unchanged. If the plan's account limit is full for a given platform, no link is made and the limit is told instead. While TikTok is still reviewing Gituas' login, a new TikTok connection is coming soon: for platform tiktok the tool then says so (with a coming_soon field) instead of giving a link. WhatsApp is connected in the browser with Meta and needs the user's phone: they scan a QR code with the WhatsApp Business app (the number keeps working there), or use a new number and type the SMS code Meta sends; the shop holds one WhatsApp number, so connecting another replaces it.",
+  description: toolText("get_connect_link"),
   scope: "read",
   inputSchema: { platform: z.enum(["facebook", "instagram", "tiktok", "youtube", "whatsapp"]).optional() },
   annotations: NOT_READ_ONLY,
@@ -103,8 +103,7 @@ const get_connect_link: McpToolDef = {
 const get_upload_link: McpToolDef = {
   name: "get_upload_link",
   title: "Get media upload link",
-  description:
-    "Gives the user a personal link (valid 15 minutes, works once) to a page where they pick or take ONE picture or video from their phone or computer. The file never passes through this chat. When they are done the page shows a media id; call list_media to see it, then pass it as media_id to post_now or schedule_post (for a carousel, ask for one link per file and pass all the ids as media_ids, 2 to 10, in order). Videos are uploaded only this way. The link is single-use and is meant to be shown to the user unchanged. An app that can run code and already has the file on the user's computer may upload it itself with the token t from the link (no browser needed): 1) POST https://gituas.com/api/mcp/upload with JSON {\"t\": t, \"step\": \"presign\", \"contentType\": \"video/mp4\" (or image/jpeg, image/png, image/webp, video/quicktime), \"size\": bytes} returns uploadUrl; 2) PUT the file bytes to uploadUrl with that same Content-Type header; 3) POST {\"t\": t, \"step\": \"complete\"} returns mediaId.",
+  description: toolText("get_upload_link"),
   scope: "post",
   inputSchema: { kind: z.enum(["image", "video"]) },
   annotations: NOT_READ_ONLY,

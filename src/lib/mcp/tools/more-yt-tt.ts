@@ -2,7 +2,7 @@
 // post_tiktok with their extra settings (YouTube tags, category, languages, paid product placement; TikTok photo music and video cover frame).
 //
 // The tools themselves are chat tools (src/lib/chat/tools/more-yt-tt.ts and writes-extra.ts): ONE definition that the in-app chat and /mcp both use, so
-// the name, the arguments, the description and the result are the chat's. This file only gives each its MCP face (title, hints, scope) and, for a write,
+// the name, the arguments and the result are the chat's; the description is /mcp's own (text.ts). This file only gives each its MCP face (title, hints, scope) and, for a write,
 // runs it through the very same `perform` of writes.ts: the scope and the role are checked, the day's fences are taken, the same request_id within
 // 10 minutes gives the first answer back, links, phone numbers and @handles the owner never typed are removed from the text, and every call is written
 // to the audit log. Over /mcp a file is a media id (list_media, get_upload_link), never an attachment.
@@ -14,6 +14,7 @@ import { post_tiktok, post_youtube } from "@/lib/chat/tools/writes-extra";
 import type { WriteTool } from "@/lib/chat/types";
 import { READ_LIVE, runChat, shapeOf } from "@/lib/mcp/tools/reads";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
+import { ACCOUNT_TEXT, REQUEST_ID_TEXT, toolText } from "@/lib/mcp/tools/text";
 import type { Spec } from "@/lib/mcp/tools/writes";
 
 /** Public at once and not undoable through this connector. */
@@ -21,8 +22,8 @@ const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true }
 /** Nothing is published: a link or a setting the person finishes or changes again. */
 const LOW = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
 
-const requestId = z.string().trim().min(1).max(100).optional().describe("Optional. A unique id you make up for this action: the same id within 10 minutes returns the first result and does nothing twice. Use it when you retry.");
-const youtubeAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The YouTube channel to act as: its id exactly as list_accounts gives it. Needed when several channels are connected.");
+const requestId = z.string().trim().min(1).max(100).optional().describe(REQUEST_ID_TEXT);
+const youtubeAccount = z.string().trim().min(1).max(120).optional().describe(ACCOUNT_TEXT.youtube);
 const refuse = (text: string) => ({ text, isError: true as const });
 
 const shapeOfWrite = (tool: WriteTool): Record<string, z.ZodType> => (tool.schema as unknown as z.ZodObject<Record<string, z.ZodType>>).shape;
@@ -33,7 +34,7 @@ const pick = (a: Record<string, unknown>, keys: string[]): Record<string, unknow
 const statsFace: McpToolDef = {
   name: getYoutubeVideoStats.name,
   title: "How the YouTube videos did",
-  description: getYoutubeVideoStats.description,
+  description: toolText(getYoutubeVideoStats.name),
   scope: "read",
   inputSchema: shapeOf(getYoutubeVideoStats),
   annotations: READ_LIVE,
@@ -42,20 +43,18 @@ const statsFace: McpToolDef = {
 
 // --- the writes -------------------------------------------------------------------------------------------------------------------------------
 
-const MEDIA_NOTE = " Over this connector a file is its media id (from list_media or get_upload_link).";
-
 const thumbKeys = ["video_id", "youtube_account"];
 const thumbSpec: Spec = {
   name: setYoutubeThumbnail.name,
   title: "Set a YouTube video's thumbnail",
   annotations: LOW,
-  description: setYoutubeThumbnail.description.replace('image: the id of the attached picture, for example "a1" (JPEG or PNG; over /mcp the media id of an uploaded picture).', "image: the media id of an uploaded JPEG or PNG picture (from list_media or get_upload_link).") + " It is public at once, so show the user the picture and get a clear yes first.",
+  description: toolText(setYoutubeThumbnail.name),
   scope: "post",
   kind: "change",
   chat: setYoutubeThumbnail,
   inputSchema: {
     video_id: shapeOfWrite(setYoutubeThumbnail).video_id,
-    image: z.string().trim().min(1).max(60).describe("The media id of the JPEG or PNG picture to use, from list_media or get_upload_link."),
+    image: z.string().trim().min(1).max(60).describe("The media id of the uploaded JPEG or PNG picture to use."),
     youtube_account: youtubeAccount,
     request_id: requestId,
   },
@@ -68,15 +67,12 @@ const youtubeSpec: Spec = {
   name: post_youtube.name,
   title: "Upload a video to YouTube with options",
   annotations: SEND,
-  description:
-    post_youtube.description.replace("video: the id of the attached video, for example \"a1\".", "video: the media id of the uploaded video.") +
-    MEDIA_NOTE +
-    " It is public at once (unless private) and cannot be undone through this connector, so the user should confirm the title and the settings first. Counts against the workspace's monthly post allowance (30 posts a month on the Free plan; a paid plan has no count limit). Links, phone numbers and @handles the owner did not write are removed.",
+  description: toolText(post_youtube.name),
   scope: "post",
   kind: "post",
   chat: post_youtube,
   inputSchema: {
-    video: z.string().trim().min(1).max(60).describe("The media id of the video to upload, from list_media or get_upload_link."),
+    video: z.string().trim().min(1).max(60).describe("The media id of the uploaded video."),
     ...ytShape,
     youtube_account: youtubeAccount,
     request_id: requestId,
@@ -90,15 +86,12 @@ const tiktokSpec: Spec = {
   name: post_tiktok.name,
   title: "Prepare a TikTok post with options",
   annotations: LOW,
-  description:
-    post_tiktok.description.replace("media: the ids of the attached files, for example [\"a1\"]:", "media: the media ids of the uploaded files:") +
-    MEDIA_NOTE +
-    " Nothing is posted: the link goes to the user, who presses Post on TikTok's own page.",
+  description: toolText(post_tiktok.name),
   scope: "post",
   kind: "post",
   chat: post_tiktok,
   inputSchema: {
-    media: z.array(z.string().trim().min(1).max(60)).min(1).max(10).describe("The media ids of the files, from list_media or get_upload_link: ONE video, or 2 to 10 JPEG pictures for a photo post."),
+    media: z.array(z.string().trim().min(1).max(60)).min(1).max(10).describe("The media ids of the uploaded files: ONE video, or 2 to 10 JPEG pictures for a photo post."),
     ...ttShape,
     request_id: requestId,
   },

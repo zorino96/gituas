@@ -1086,7 +1086,7 @@ describe("carousels (media_ids)", () => {
     expect(d).toMatch(/Facebook and TikTok take pictures only/);
     expect(d).toMatch(/YouTube takes one video/);
     expect(d).toMatch(/a story takes one file/);
-    expect(d).toMatch(/You decide carousel or single post from the user's request/);
+    expect(d).not.toMatch(/\byou\b/i);
     expect(tool("schedule_post").description).toMatch(/media_ids for a carousel/);
   });
 
@@ -1303,7 +1303,7 @@ describe("Batch 1 extensions of the core writes (G-33)", () => {
     for (const k of ["media_id", "media_url", "ig_post", "text", "request_id"]) expect(shape[k]).toBeDefined();
     expect(shape.text.isOptional()).toBe(true);
     expect(tool("send_message").description).toMatch(/quick_replies/);
-    expect(tool("send_message").description).toMatch(/send_whatsapp_template/);
+    expect(tool("send_message").description).toMatch(/approved message template/);
   });
 
   it("send_message without text and without media is refused before anything is sent", async () => {

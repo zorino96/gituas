@@ -163,8 +163,8 @@ describe("get_connect_link", () => {
     expect(h.links).toHaveLength(1);
     expect(h.links[0]).toMatchObject({ purpose: "connect", userId: "u1", tenantId: "t1", payload: {} });
     expect((await peekLink(tokenOf(url), "connect", { userId: "u1", tenantId: "t1" })).ok).toBe(true);
-    expect(tool("get_connect_link").description).toMatch(/ONE personal link/);
-    expect(tool("get_connect_link").description).toMatch(/never one link per platform/);
+    expect(tool("get_connect_link").description).toMatch(/one personal link/);
+    expect(tool("get_connect_link").description).toMatch(/lists every platform/);
   });
 
   it("list_accounts with no account returns the one hub link", async () => {

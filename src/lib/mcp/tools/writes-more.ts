@@ -3,8 +3,8 @@
 // questions and slash commands, automatic order notices, and asking a buyer for their phone number.
 //
 // The tools themselves are chat tools (src/lib/chat/tools/writes-more.ts): ONE definition that the in-app chat and /mcp both use, with the same
-// name, arguments and description (/mcp only adds what the connector needs: the account arguments, request_id, and a closing sentence about asking
-// the user first, because /mcp has no card). Each one is a Spec of writes.ts, so it runs through the very same `perform`: the scope and the role are
+// name and arguments (/mcp adds what the connector needs: the account arguments and request_id; its description is /mcp's own, text.ts, which
+// states facts only: asking the user first is in the server instructions, because /mcp has no card). Each one is a Spec of writes.ts, so it runs through the very same `perform`: the scope and the role are
 // checked, the day's counters are taken (a message to a customer counts with the replies and messages; a setting of the shop's
 // account never uses the Free plan's monthly allowance; no daily or hourly limit since 2026-12-07), the same request_id within 10 minutes gives the first
 // answer back, the words the owner never typed (links, phone numbers, @handles) are removed from what a customer will read, and every call is
@@ -32,30 +32,29 @@ import { confirmTokenArg } from "@/lib/chat/tools/confirm-token";
 import type { WriteTool } from "@/lib/chat/types";
 import type { Spec } from "@/lib/mcp/tools/writes";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
+import { ACCOUNT_TEXT, COMMENT_TEXT, REQUEST_ID_TEXT, WA_CONVERSATION_TEXT, toolText } from "@/lib/mcp/tools/text";
 
 /** Public or outbound at once and not undoable through this connector. */
 const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
 /** A setting of the shop's account: it sends nothing, and it can be changed again. */
 const SETTING = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
 
-const requestId = z.string().trim().min(1).max(100).optional().describe("Optional. A unique id you make up for this action: the same id within 10 minutes returns the first result and does nothing twice. Use it when you retry.");
-const conversation = z.string().trim().min(1).max(200).describe("The WhatsApp conversation's id exactly as list_conversations gives it (an item with platform WA). Gituas finds the customer from it; never give a phone number.");
-const instagramAccount = z.string().trim().min(1).max(120).optional().describe("Optional. The Instagram account to act as: its id exactly as list_accounts gives it. Needed when several Instagram accounts are connected.");
+const requestId = z.string().trim().min(1).max(100).optional().describe(REQUEST_ID_TEXT);
+const conversation = z.string().trim().min(1).max(200).describe(WA_CONVERSATION_TEXT);
+const instagramAccount = z.string().trim().min(1).max(120).optional().describe(ACCOUNT_TEXT.instagram);
 
-/** /mcp has no card, so these tools end with a request to ask the user first. */
-const CONFIRM_FIRST = " It changes what customers see, so show the user the exact choices and get a clear yes first.";
 
 // --- the specs -----------------------------------------------------------------------------------------------------------------------
 
 /** The chat tool's arguments are the MCP arguments (snake_case) without the request id: unknown keys are dropped by the schema. */
 const asIs = (a: Record<string, unknown>): Record<string, unknown> => a;
 
-function spec(def: { name: string; title: string; suffix?: string; annotations: McpToolDef["annotations"]; kind: Spec["kind"]; chat: WriteTool; shape: Record<string, z.ZodType> }): Spec {
+function spec(def: { name: string; title: string; annotations: McpToolDef["annotations"]; kind: Spec["kind"]; chat: WriteTool; shape: Record<string, z.ZodType> }): Spec {
   return {
     name: def.name,
     title: def.title,
     annotations: def.annotations,
-    description: def.chat.description + (def.suffix ?? ""),
+    description: toolText(def.name),
     scope: "message",
     kind: def.kind,
     chat: def.chat,
@@ -75,12 +74,11 @@ export const MORE_WRITE_SPECS: Spec[] = [
     chat: privateReply,
     shape: {
       platform: platformArg,
-      comment: z.string().trim().min(1).max(120).describe("The comment's id exactly as list_comments gives it."),
-      text: z.string().trim().min(1).max(2000).describe("The message, in the language of the comment, as the owner would write it. Instagram: up to 1000 characters, text only."),
-      facebook_account: z.string().trim().min(1).max(120).optional().describe("Optional. The Facebook Page to act as: its id exactly as list_accounts gives it. Needed when several Pages are connected."),
+      comment: z.string().trim().min(1).max(120).describe(COMMENT_TEXT),
+      text: z.string().trim().min(1).max(2000).describe("The message. Instagram: up to 1000 characters, text only."),
+      facebook_account: z.string().trim().min(1).max(120).optional().describe(ACCOUNT_TEXT.facebook),
       instagram_account: instagramAccount,
     },
-    suffix: " With several Pages or Instagram accounts pass facebook_account or instagram_account (ids from list_accounts).",
   }),
   spec({
     name: "send_shop_location",
@@ -109,9 +107,9 @@ export const MORE_WRITE_SPECS: Spec[] = [
     chat: sendWhatsappTemplate,
     shape: {
       conversation,
-      name: z.string().trim().min(1).max(512).describe("The template's name from list_whatsapp_templates."),
+      name: z.string().trim().min(1).max(512).describe("The template's name as the template list returns it."),
       language: z.string().trim().min(2).max(10).describe("The template's language code as listed (for example ar or en_US)."),
-      values: z.array(z.string().max(512)).max(20).optional().describe("The values for the template's variables, in the listed order; leave out for a template without variables. Each up to 512 characters."),
+      values: z.array(z.string().max(512)).max(20).optional().describe("The values for the template's variables, in the listed order; omitted for a template without variables. Each up to 512 characters."),
     },
   }),
   spec({
@@ -126,7 +124,6 @@ export const MORE_WRITE_SPECS: Spec[] = [
       category: z.enum(["MARKETING", "UTILITY"]).describe("UTILITY for order and delivery messages, MARKETING for promotions."),
       ...richShape,
     },
-    suffix: " Show the user the exact text first and get a clear yes." + CONFIRM_FIRST,
   }),
   spec({
     name: "edit_whatsapp_template",
@@ -134,8 +131,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
     annotations: SETTING,
     kind: "change",
     chat: editWhatsappTemplate,
-    shape: { template_id: z.string().trim().min(1).max(100).describe("The template's id from list_whatsapp_templates (editable true)."), ...richShape },
-    suffix: CONFIRM_FIRST,
+    shape: { template_id: z.string().trim().min(1).max(100).describe("The template's id as the template list returns it (an item with editable true)."), ...richShape },
   }),
   spec({
     name: "delete_whatsapp_template",
@@ -144,7 +140,7 @@ export const MORE_WRITE_SPECS: Spec[] = [
     kind: "change",
     chat: deleteWhatsappTemplate,
     shape: {
-      template_id: z.string().trim().min(1).max(100).describe("The template's id from list_whatsapp_templates."),
+      template_id: z.string().trim().min(1).max(100).describe("The template's id as the template list returns it."),
       confirm_token: confirmTokenArg,
     },
   }),
@@ -158,10 +154,9 @@ export const MORE_WRITE_SPECS: Spec[] = [
       ice_breakers: z
         .array(z.object({ question: z.string().trim().min(1).max(80), payload: z.string().trim().max(1000).optional().describe("What comes back when a buyer taps it; the question itself when left out.") }).meta({ additionalProperties: false }))
         .max(4)
-        .describe("Up to 4 quick questions of at most 80 characters. An empty list removes them all. The standard ones use the payloads gt:price:<lang>, gt:delivery:<lang> and gt:order:<lang>, which keep the shop's automatic answers working: get_ice_breakers shows what is set now."),
+        .describe("Up to 4 quick questions of at most 80 characters. An empty list removes them all. The standard ones use the payloads gt:price:<lang>, gt:delivery:<lang> and gt:order:<lang>, which keep the shop's automatic answers working."),
       instagram_account: instagramAccount,
     },
-    suffix: CONFIRM_FIRST,
   }),
   spec({
     name: "set_persistent_menu",
@@ -183,7 +178,6 @@ export const MORE_WRITE_SPECS: Spec[] = [
         .describe("Up to 5 items. An empty list removes the menu."),
       instagram_account: instagramAccount,
     },
-    suffix: CONFIRM_FIRST,
   }),
   spec({
     name: "set_whatsapp_ice_breakers",
@@ -199,7 +193,6 @@ export const MORE_WRITE_SPECS: Spec[] = [
         .optional()
         .describe("Up to 30 slash commands. An empty list removes them."),
     },
-    suffix: CONFIRM_FIRST,
   }),
   spec({
     name: "set_order_notices",
@@ -209,11 +202,10 @@ export const MORE_WRITE_SPECS: Spec[] = [
     chat: setOrderNotices,
     shape: {
       enabled: z.boolean().optional().describe("The master switch for automatic notices."),
-      confirmed: noticeEvent.describe("The notice for an order set to confirmed. null clears it; leave out to keep it."),
-      shipped: noticeEvent.describe("The notice for an order set to shipped (out for delivery). null clears it; leave out to keep it."),
-      delivered: noticeEvent.describe("The notice for an order set to delivered. null clears it; leave out to keep it."),
+      confirmed: noticeEvent.describe("The notice for an order set to confirmed. null clears it; omitted keeps it."),
+      shipped: noticeEvent.describe("The notice for an order set to shipped (out for delivery). null clears it; omitted keeps it."),
+      delivered: noticeEvent.describe("The notice for an order set to delivered. null clears it; omitted keeps it."),
     },
-    suffix: CONFIRM_FIRST,
   }),
   spec({
     name: "send_order_notice",

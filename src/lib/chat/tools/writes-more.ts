@@ -472,7 +472,7 @@ export const setWhatsappIceBreakers = defineWrite({
 const DETAILS = ["customer", "order", "product", "price", "total", "address", "city"] as const;
 export const noticeEvent = z
   .object({
-    template: z.string().trim().min(1).max(512).describe("The template's name from list_whatsapp_templates (an APPROVED, UTILITY one)."),
+    template: z.string().trim().min(1).max(512).describe("The name of an APPROVED UTILITY template, as the template list returns it."),
     language: z.string().trim().min(2).max(10).describe("The template's language code as listed."),
     details: z.array(z.enum(DETAILS)).max(20).describe("One order detail per template variable, in the order the template lists its values."),
   })

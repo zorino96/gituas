@@ -214,7 +214,7 @@ export function soonEntry(id: SoonId, lang: Lang = "en"): { id: SoonId; status: 
 }
 
 /**
- * The rule every AI that talks to a person for Gituas is given (the MCP server instructions and the chat's system prompt), in English
+ * The coming-soon rule of the MCP server instructions (src/lib/mcp/server.ts), in English
  * because the models read it. Lists only what is still waiting, by the environment; "" when nothing is, so the rule ends with the last
  * approval. The per-workspace answer (a Page that already holds the permission) is what get_coming_soon returns.
  */
@@ -223,8 +223,7 @@ export function soonRule(env: Env = process.env): string {
   if (!ids.length) return "";
   const names = ids.map((id) => SOON_TEXT[id].en.name).join("; ");
   return (
-    `COMING SOON: some things Gituas can get from a platform but has no permission for yet (${names}). ` +
-    "If the user asks for one of them, tell them in their own language that it is coming soon (\"will be available soon\"), then offer what works now. " +
-    "Never answer \"not supported\", \"impossible\" or stay silent about it. Call get_coming_soon for the current list and the wording; it is free and never counted."
+    `Coming soon (waiting for a platform permission): ${names}. ` +
+    "When the user asks for one of these, say in the user's language that it is coming soon and offer what works now; never answer \"not supported\" or \"impossible\". get_coming_soon has the current list and the wording (free, never counted)."
   );
 }

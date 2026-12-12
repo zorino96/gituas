@@ -1,5 +1,5 @@
 // get_coming_soon: what the person may ask for that Gituas can get from a platform but has no permission for yet (Facebook Page
-// statistics, public YouTube uploads, TikTok ad campaigns, Facebook and Instagram paid ads, TikTok scheduling, new TikTok connections).
+// statistics, TikTok ad campaigns, Facebook and Instagram paid ads, TikTok scheduling, new TikTok connections).
 // Read only and free: it looks at the environment and the workspace's own connected Pages, never at a platform. The list lives in
 // src/lib/platform/coming-soon.ts, so an entry leaves it by itself when its permission is approved. MCP exposes the same tool.
 
@@ -20,7 +20,7 @@ export const get_coming_soon = defineRead({
   name: "get_coming_soon",
   description:
     "Lists what Gituas can get from a platform but has no permission for yet and will offer soon, each with what works today instead. " +
-    "Call it when the person asks for something that is not available yet (Facebook Page statistics, public YouTube uploads, creating TikTok ads, Facebook or Instagram paid ads, scheduling a TikTok post, connecting a new TikTok account), then say it is coming soon and offer what works now. " +
+    "Call it when the person asks for something that is not available yet (Facebook Page statistics, creating TikTok ads, Facebook or Instagram paid ads, scheduling a TikTok post, connecting a new TikTok account), then say it is coming soon and offer what works now. " +
     "Free and never counted. It takes no arguments.",
   schema: z.object({}).strict(),
   kinds: ["shop"] as const,

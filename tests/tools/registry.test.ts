@@ -11,6 +11,7 @@ import { ALL_TOOLS } from "@/lib/chat/tools";
 import { indexTools, toolSpecs, toolsFor } from "@/lib/chat/registry";
 import { isWriteTool } from "@/lib/chat/types";
 import { mcpTools } from "@/lib/mcp/tools";
+import { TOOL_TEXT } from "@/lib/mcp/tools/text";
 import { MCP_NAME_OF, MCP_ONLY, MCP_VIA, REGISTRY } from "@/lib/tools/registry";
 
 const byName = indexTools([...ALL_TOOLS]);
@@ -41,10 +42,10 @@ describe("the registry", () => {
     }
   });
 
-  it("uses the chat tool's description in /mcp for the tools that were moved into the registry (the chat's words come first)", () => {
+  it("gives /mcp its own facts-only description (text.ts) for the tools that were moved into the registry", () => {
     for (const name of ["get_post_insights", "get_tiktok_creator_info", "list_tiktok_posts", "get_tiktok_post_status", "get_ice_breakers", "get_whatsapp_ice_breakers", "get_shop_location", "list_whatsapp_templates", "get_order_notices", "list_whatsapp_phone_contacts", "private_reply", "send_shop_location", "set_shop_location", "send_whatsapp_template", "create_whatsapp_template", "edit_whatsapp_template", "delete_whatsapp_template", "set_ice_breakers", "set_persistent_menu", "set_whatsapp_ice_breakers", "set_order_notices", "send_order_notice", "request_whatsapp_phone"]) {
       const mcp = mcpTools.find((t) => t.name === name)!;
-      expect(mcp.description.startsWith(byName.get(name)!.description), name).toBe(true);
+      expect(mcp.description, name).toBe(TOOL_TEXT[name]);
     }
   });
 

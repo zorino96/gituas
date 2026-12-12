@@ -240,8 +240,9 @@ describe("get_plan and the plan line of list_accounts", () => {
     const t = tool("get_plan");
     expect(t.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
     expect(t.title).toBe("Plan and usage");
-    expect(t.description).toMatch(/plan, limits, payment/);
-    expect(t.description).toMatch(/unchanged/);
+    expect(t.description).toMatch(/plan and usage/);
+    expect(t.description).toMatch(/payment link for MCP Unlimited/);
+    expect(t.description).toMatch(/never counted/);
     db.tenant.findUnique.mockResolvedValue({});
     db.usage.findUnique.mockResolvedValue(null);
     await call("get_plan");
