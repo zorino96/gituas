@@ -3,6 +3,8 @@
 
 import Link from "next/link";
 
+import { mcpOfferLine } from "@/lib/billing/mcp-offer-words";
+import { numberIn } from "@/lib/site/pricing";
 import { aeoFor, aeoUpdated, latestDate } from "@/lib/site/aeo";
 import type { AeoPageKey } from "@/lib/site/aeo-types";
 import { CHROME } from "@/lib/site/chrome";
@@ -127,6 +129,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
       <h1>{hub.h1}</h1>
       <Updated lang={lang} date={mcpDate("mcp")} />
       <p className="site-answer">{hub.answer}</p>
+      <p><strong>{mcpOfferLine(lang, (n) => numberIn(lang, n))}</strong></p>
       <p dir="ltr" style={{ textAlign: "start", overflowWrap: "anywhere" }}>
         <code>{MCP_URL}</code>
       </p>

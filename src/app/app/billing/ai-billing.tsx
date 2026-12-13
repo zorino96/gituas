@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { mcpOfferLine } from "@/lib/billing/mcp-offer-words";
 import { AI_USD, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import type { Units } from "@/lib/billing/units";
 import { WELCOME_TOKENS } from "@/lib/billing/welcome";
@@ -18,6 +19,8 @@ export interface AiBillingView {
   aiPlan: string | null;
   aiPaidUntil: string | null;
   mcpPlan: string | null;
+  /** What MCP Unlimited costs this workspace (the launch price or the later one). */
+  mcpUsd: number;
   mcpPaidUntil: string | null;
   mcpUnlimited: boolean;
   mcpFromAiPlan: boolean;
@@ -84,7 +87,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
   const mcpRepliesLeft = Math.max(0, view.mcpRepliesFreeLimit - view.mcpRepliesUsedThisMonth);
   const mcpMessagesLeft = Math.max(0, view.mcpMessagesFreeLimit - view.mcpMessagesUsedThisMonth);
   const mcpCode = Object.keys(MCP_USD)[0];
-  const mcpUsdPrice = mcpCode ? usdPriceFor("MCP", mcpCode) : null;
+  const mcpUsdPrice = mcpCode ? view.mcpUsd : null;
   const mcpName = mcpCode ? planLabel(`MCP_${mcpCode}`, lang) : "";
   const mcpAmount = mcpUsdPrice != null ? price$(mcpUsdPrice) : "";
 
@@ -189,6 +192,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
         {!view.mcpFromAiPlan && mcpCode && mcpUsdPrice != null && (
           <>
             <p className="gm-plan-price">{b.perMonth(mcpAmount)}</p>
+            {mcpUsdPrice === MCP_USD.UNLIMITED && <p className="gm-hint">{mcpOfferLine(lang)}</p>}
             <BuyLink product="MCP" code={mcpCode} className="gm-btn block">
               {view.mcpPlan ? b.renew(mcpName, mcpAmount) : b.buy(mcpName, mcpAmount)}
             </BuyLink>

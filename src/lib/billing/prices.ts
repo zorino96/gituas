@@ -23,6 +23,9 @@ export const SHOP_USD: Record<string, number> = { MERCHANT: 10, PRO: 16, MAX: 39
 export const AI_USD: Record<string, number> = { BASIC: 9, PRO: 19, MAX: 39 };
 /** MCP plan (monthly, USD). Free MCP is 30 posts, 100 comment replies and 100 messages a month, with reading free up to a fair-use limit; PRO and MAX include Unlimited. */
 export const MCP_USD: Record<string, number> = { UNLIMITED: 4 };
+/** That is the launch price, for the first MCP_LAUNCH_SEATS workspaces that pay; after them it is MCP_LATER_USD (mcp-offer.ts decides at the checkout). */
+export const MCP_LAUNCH_SEATS = 100;
+export const MCP_LATER_USD = 10;
 /** Top-up packs: the USD paid is the USD added to the balance. The balance never expires. */
 export const TOPUP_USD: Record<string, number> = { CREDITS_5: 5, CREDITS_10: 10, CREDITS_25: 25 };
 /** AI spent from the top-up balance is charged at cost plus this share. */

@@ -7,7 +7,7 @@
 import { BOOST_NO_CAP, DAILY_ANALYSES } from "@/lib/boost/caps";
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { OPTIONAL_SHARE } from "@/lib/ai/meter";
-import { AI_USD, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
+import { AI_USD, MCP_LATER_USD, MCP_LAUNCH_SEATS, MCP_USD, PERIOD_DAYS, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { WELCOME_TOKENS } from "@/lib/billing/welcome";
 import { TIKTOK_HELP_NOTE } from "@/lib/chat/tiktok-words";
@@ -71,7 +71,7 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
   const packs = Object.values(TOPUP_USD).map(usd).join(", ");
   lines.push(`- Top-up credit: packs of ${packs} of AI, bought any time, never expire, spent only after the monthly allowance and charged at the AI cost plus ${Math.round(TOPUP_MARGIN * 100)} percent; it keeps the AI going when the allowance is used up.`);
   lines.push(modelPickerFacts());
-  lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month on its own, no monthly cap on posts, comment replies and messages, and no daily limit on platform reads (Pro and Max include it).`);
+  lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month on its own, no monthly cap on posts, comment replies and messages, and no daily limit on platform reads (Pro and Max include it). The first ${MCP_LAUNCH_SEATS} paying customers pay that price; after them it is ${usd(MCP_LATER_USD)} a month.`);
   return lines.join("\n");
 }
 

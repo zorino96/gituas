@@ -2,6 +2,8 @@ import { Lock } from "lucide-react";
 import Link from "next/link";
 
 import { maxPlanOpen, formatUsdFixed, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
+import { mcpUsdFor } from "@/lib/billing/mcp-offer";
+import { mcpOfferLine } from "@/lib/billing/mcp-offer-words";
 import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
@@ -52,8 +54,9 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const plan = typeof sp.plan === "string" ? sp.plan : "";
   // The roles and plan rules match the checkout actions.
   if (!product) return bad;
-  const usd = usdPriceFor(product, plan);
-  if (usd == null) return bad;
+  const listed = usdPriceFor(product, plan);
+  if (listed == null) return bad;
+  const usd = product === "MCP" ? await mcpUsdFor(ws.id) : listed;
 
   let storeId: string | null = null;
   if (product === "SHOP") {
@@ -79,7 +82,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     const models = planChatModelLabels(plan as AiPlan);
     if (models.length > 0) facts.push(a.chatModels(models.join(a.listSep)));
     if (aiPlanOpusUsd(plan as AiPlan) > 0) facts.push(a.opusPart(formatUsdFixed(aiPlanOpusUsd(plan as AiPlan)).replace(".00", "")));
-  } else if (product === "MCP") facts.push(c.mcpFact);
+  } else if (product === "MCP") facts.push(c.mcpFact, ...(usd === listed ? [mcpOfferLine(lang)] : []));
   else if (product === "CREDITS") {
     const units = unitsFor(usd);
     facts.push(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos)), a.topUpHint);

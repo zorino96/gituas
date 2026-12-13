@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import type { Lang } from "@/lib/i18n/lang";
 import { CHECKOUT_WORDS } from "./checkout-words";
-import { checkoutPrice, formatUsdFixed, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, type InvoiceProduct } from "./prices";
+import { mcpUsdFor } from "./mcp-offer";
+import { checkoutPrice, formatUsdFixed, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, usdToIqd, type InvoiceProduct } from "./prices";
 import { refillQuotas } from "./refill";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
@@ -47,8 +48,10 @@ export async function startCheckout(i: {
     if (store.plan === "UNLIMITED") return { ok: false, error: w.unlimitedShop };
     currentPlan = store.plan;
   }
-  const amount = checkoutPrice(i.product, i.plan, currentPlan);
-  const usd = usdPriceFor(i.product, i.plan);
+  const listed = usdPriceFor(i.product, i.plan);
+  // MCP Unlimited: the launch price for the first 100 paying workspaces, the later price after them.
+  const usd = i.product === "MCP" && listed != null ? await mcpUsdFor(i.tenantId) : listed;
+  const amount = i.product === "MCP" ? (usd == null ? null : usdToIqd(usd)) : checkoutPrice(i.product, i.plan, currentPlan);
   if (!amount) return { ok: false, error: w.badPlan };
   {
     const storeId = i.product === "SHOP" ? i.storeId : null;

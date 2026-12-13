@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { currentWorkspace, requireWorkspace } from "../data";
+import { mcpUsdFor } from "@/lib/billing/mcp-offer";
 import { loadAiBilling } from "@/lib/billing/ai-state";
 import { planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
@@ -44,7 +45,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
   // Shop plans are listed only for a workspace that holds one now or has paid for one before (so a lapsed payer can renew).
   const paidShopBefore = stores.some((s) => s.plan !== "FREE") || (await db.invoice.count({ where: { tenantId: ws.id, product: "SHOP", status: "PAID" } }).catch(() => 0)) > 0;
-  const ai = await loadAiBilling(ws.id);
+  const [ai, mcpUsd] = await Promise.all([loadAiBilling(ws.id), mcpUsdFor(ws.id)]);
   const plans = (["BASIC", "PRO", "MAX"] as const satisfies readonly AiPlan[]).map((code) => ({
     code,
     aiUsd: AI_PLAN_LIMITS[code].aiUsd,
@@ -66,6 +67,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           aiPlan: ai.aiPlan,
           aiPaidUntil: ai.aiPaidUntil ? ai.aiPaidUntil.toISOString() : null,
           mcpPlan: ai.mcpPlan,
+          mcpUsd,
           mcpPaidUntil: ai.mcpPaidUntil ? ai.mcpPaidUntil.toISOString() : null,
           mcpUnlimited: ai.mcpUnlimited,
           mcpFromAiPlan: ai.mcpFromAiPlan,
