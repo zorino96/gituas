@@ -63,6 +63,22 @@ describe("the knowledge sheet", () => {
     expect(k).toContain("a deletion always waits for the owner's Confirm");
   });
 
+  it("says a Free workspace has Claude Haiku only: credit and the trial do not open the other models (owner, 2026-12-12)", () => {
+    const f = aiPlanFacts();
+    // The first step of the picker is a paid plan, not "credit left" or a Free trial.
+    expect(f).toContain("any workspace on a paid plan");
+    expect(f).not.toMatch(/credit left or a paid plan/);
+    expect(f).not.toMatch(/\(a Free trial too\)/);
+    expect(f).toMatch(/A Free workspace has Claude Haiku only: [^.]*welcome gift credit[^.]*Free trial do not open the other models/);
+    expect(f).toMatch(/- Free: free \(Claude Haiku only, no AI pictures and no AI videos/);
+    // It has a small allowance for the words, so the same line must not also say that it has none.
+    expect(SHOP_LIMITS.FREE.aiUsd).toBeGreaterThan(0);
+    expect(f).not.toContain("no monthly AI allowance");
+    // The numbers the sentence leans on really are zero for Free.
+    expect(SHOP_LIMITS.FREE.imagesPerMonth).toBe(0);
+    expect(SHOP_LIMITS.FREE.videosPerMonth).toBe(0);
+  });
+
   it("carries the support number, the account caps and the allowance rule from the code", () => {
     const k = buildKnowledge(ALL);
     expect(k).toContain(SUPPORT_WHATSAPP_DISPLAY);

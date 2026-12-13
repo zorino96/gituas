@@ -21,6 +21,7 @@ import { backtestIssue, backtestRule, previewRule, type BacktestResult, type Pre
 import { lintText, reasonText, REASON_CODES, ruleSentence } from "@/lib/shop/rules/render";
 import { actionsOf, parseRuleSpec, RuleSpec, specHash, type RuleSpecT } from "@/lib/shop/rules/spec";
 import { MAX_ACTIVE_RULES, type LintIssue, type ReasonCode } from "@/lib/shop/rules/types";
+import { GAP_FOR_MODEL, postGaps, withPosts } from "./rules-posts";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
 import { localIso, clip, compact, VIEW_TEXT_MAX } from "./reads-shared";
 import { FIELD, LABEL, NOTE, quoted, RUN_KIND, RUN_KIND_STATUSES, RUNS, VIEW } from "./rules-words";
@@ -121,7 +122,8 @@ export async function assessRule(storeId: string, spec: RuleSpecT, o: { exceptId
   let backtest: BacktestResult | null = null;
   if ((o.backtestDays ?? 0) > 0) {
     backtest = backtestRule(spec, await recentInbound(storeId, spec, o.backtestDays as number));
-    const issue = backtestIssue(backtest);
+    // A rule for named posts is meant to act on most of their comments: how broad it is says nothing.
+    const issue = spec.trigger.posts ? null : backtestIssue(backtest);
     if (issue) (issue.level === "problem" ? problems : warnings).push(issue);
   }
   return { others, problems, warnings, ok: problems.length === 0, preview, backtest };
@@ -144,7 +146,10 @@ const sentenceOf = (r: StoredRule, lang: Lang): string => (r.spec ? ruleSentence
  * card goes out and the rule stays silent. A preview or a card does not show that unless it says so.
  */
 export const keepsProductCard = (spec: RuleSpecT): boolean => !!actionsOf(spec).reply && spec.trigger.productCard === "keep";
-/** The same fact, for the model. */
+/** The same fact, for the model. For a rule on named posts the owner has usually answered the question already. */
+const CARD_KEPT_ON_POST =
+  "With productCard keep this rule stays silent on a comment that Gituas answers with the product card of the post (when a product is set for it). " +
+  "If the owner said this text goes to whoever comments on the post, that is the owner's choice of text: use trigger.productCard replace. Otherwise ask.";
 export const CARD_KEPT_FOR_MODEL =
   "By default (productCard keep) this rule stays silent on posts and chats where Gituas answers with the product card: the card goes out instead of the text of the rule. " +
   "Ask the owner whether to keep the card or to send the text of the rule instead of it (trigger.productCard replace), and never choose replace unless the owner said so.";
@@ -322,7 +327,7 @@ const get_rule = defineRead({
 const preview_rule = defineRead({
   name: "preview_rule",
   description:
-    "Try a rule out BEFORE creating it. It checks the rule, lists problems and warnings (too broad a word, a rule that would answer itself, an overlap with another rule), runs the rule's own examples and any extra texts through the real matcher, " +
+    "Try a rule out BEFORE creating it. It checks the rule, lists problems and warnings (too broad a word, a rule that would answer itself, an overlap with another rule, a named post that automatic replies do not cover), runs the rule's own examples and any extra texts through the real matcher, " +
     "and counts how many of the shop's recent messages it would have acted on. It stores nothing and sends nothing. Always call it before create_rule, show the owner what it found, and fix the problems first. " +
     "spec: the whole rule. samples: up to 8 extra texts a customer might write, to see what happens. backtestDays: 0 to 30 (default 14), how far back to look at the shop's own messages; 0 skips it. " +
     "shop: only when the account has several shops, the shop's name or @handle (ask the person which); the try-out then uses that shop's messages and rules.",
@@ -342,13 +347,17 @@ const preview_rule = defineRead({
     if (!rulesEnabled()) return off(ctx.lang);
     const parsed = parseRuleSpec(args.spec);
     if (!parsed.ok) throw new ToolRefusal(`The rule is not valid: ${parsed.issues.join("; ")}`);
-    const spec = parsed.spec;
     const shop = await ruleShopFor(ctx, args.shop);
-    const [a, switches] = await Promise.all([assessRule(shop.store.id, spec, { samples: args.samples, backtestDays: args.backtestDays }), storeSwitches(shop.store.id)]);
+    const spec = await withPosts(ctx.tenantId, shop.store, parsed.spec, ctx.deadline);
+    const [a, switches, gaps] = await Promise.all([
+      assessRule(shop.store.id, spec, { samples: args.samples, backtestDays: args.backtestDays }),
+      storeSwitches(shop.store.id),
+      postGaps(shop.store.id, spec),
+    ]);
     const lang = ctx.lang;
     const notYet = unsupported(spec);
     const problems = [...notYet, ...problemLines(a.problems, a.preview)];
-    const warnings = a.warnings.map((x) => lintText(x, "en"));
+    const warnings = [...gaps.map((g) => `Post ${g.post.post}: ${GAP_FOR_MODEL[g.gap]}`), ...a.warnings.map((x) => lintText(x, "en"))];
     const declared = a.preview.rows.filter((r) => r.declared);
     const extra = a.preview.rows.filter((r) => !r.declared);
     const b = a.backtest;
@@ -359,11 +368,13 @@ const preview_rule = defineRead({
       minimal: true,
       valid: problems.length === 0,
       sentence: ruleSentence(spec, lang),
+      // The posts as they were found: the owner can check that they are the right ones.
+      posts: spec.trigger.posts?.map((p) => compact({ platform: p.platform === "META_INSTAGRAM" ? "IG" : "FB", id: p.id, link: p.post, caption: p.caption })),
       problems,
       warnings,
       // Every example and sample below was run with no product card in the way. The real pipeline answers with the product card on a
       // post or chat that has a product, and a "keep" rule is silent there: the owner has to know before the rule goes live.
-      productCard: cardKept ? CARD_KEPT_FOR_MODEL : undefined,
+      productCard: cardKept ? (spec.trigger.posts ? CARD_KEPT_ON_POST : CARD_KEPT_FOR_MODEL) : undefined,
       examples: declared.map(rowForModel),
       samples: extra.map(rowForModel),
       backtest: b
@@ -377,6 +388,8 @@ const preview_rule = defineRead({
     };
 
     const view: ViewBlock[] = [{ kind: "note", text: ruleSentence(spec, lang) }];
+    if (spec.trigger.posts) view.push({ kind: "list", items: spec.trigger.posts.map((p) => ({ title: p.caption ?? p.post, sub: p.caption ? p.post : undefined })) });
+    for (const g of gaps) view.push({ kind: "note", tone: "warn", text: NOTE.postGap[g.gap][lang] });
     view.push({ kind: "table", title: VIEW.examples[lang], columns: [VIEW.colText[lang], VIEW.colResult[lang]], rows: declared.map((r) => [quoted(clip(r.text, 120), lang), resultFor(r, lang)]) });
     if (extra.length) view.push({ kind: "table", title: VIEW.samples[lang], columns: [VIEW.colText[lang], VIEW.colResult[lang]], rows: extra.map((r) => [quoted(clip(r.text, 120), lang), resultFor(r, lang)]) });
     if (a.problems.length) view.push({ kind: "list", title: VIEW.problems[lang], items: a.problems.map((p) => ({ title: lintText(p, lang) })) });

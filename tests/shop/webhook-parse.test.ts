@@ -20,6 +20,11 @@ describe("parseEntry — Facebook", () => {
     }));
     expect(ev).toMatchObject({ parentCommentId: "P_1_C1", authorName: null });
   });
+  it("keeps the post's own id when the event names its video or photo, and only then", () => {
+    const value = { item: "comment", verb: "add", comment_id: "C", post_id: "P_77", from: { id: "U1" }, message: "x" };
+    expect(parseEntry("page", fbComment({ ...value, post: { id: "P_1" } }))[0]).toMatchObject({ postId: "P_77", samePostId: "P_1" });
+    for (const post of [{ id: "P_77" }, {}, undefined]) expect(parseEntry("page", fbComment({ ...value, post }))[0]).not.toHaveProperty("samePostId");
+  });
   it("ignores edits, removals, reactions and posts", () => {
     for (const value of [
       { item: "comment", verb: "edited", comment_id: "C", post_id: "P" },
@@ -40,6 +45,13 @@ describe("parseEntry — Instagram", () => {
       { kind: "comment", platform: "META_INSTAGRAM", accountId: "IG", commentId: "C1", postId: "M1", parentCommentId: null, authorId: "S1", authorName: "shilan", text: "price?" },
       { kind: "comment", platform: "META_INSTAGRAM", accountId: "IG", commentId: "C2", postId: "M1", parentCommentId: "C1", authorId: "S2", authorName: "dara", text: "😍" },
     ]);
+  });
+});
+
+describe("parseEntry — a boosted Instagram post", () => {
+  it("keeps the original post's id next to the ad copy the comment arrived under", () => {
+    const [ev] = parseEntry("instagram", { id: "IG", changes: [{ field: "comments", value: { id: "C1", text: "x", from: { id: "S1" }, media: { id: "M9", ad_id: "A1", original_media_id: "M1" } } }] });
+    expect(ev).toMatchObject({ postId: "M9", samePostId: "M1" });
   });
 });
 

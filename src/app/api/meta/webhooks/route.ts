@@ -168,10 +168,11 @@ export async function POST(req: Request) {
         if (id) {
           const audioUrl = ev.kind === "dm" ? ev.audioUrl : null;
           const payload = ev.kind === "dm" ? ev.payload : null;
+          const samePostId = ev.kind === "comment" ? ev.samePostId : undefined;
           after(async () => {
             // A voice note is read first, so the AI answers its words.
             if (audioUrl) await transcribeVoiceNote(id, store.id, { kind: "url", url: audioUrl });
-            await processMessage(id, { delay: ev.kind === "comment", payload }).catch((e) =>
+            await processMessage(id, { delay: ev.kind === "comment", payload, samePostId }).catch((e) =>
               console.error("[shop] processing failed:", e instanceof Error ? e.message : "unknown error"),
             );
           });

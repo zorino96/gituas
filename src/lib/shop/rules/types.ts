@@ -17,6 +17,12 @@ export const CHANNELS = ["comment", "dm"] as const;
 export type RuleChannel = (typeof CHANNELS)[number];
 
 export const KEYWORD_MODES = ["word", "prefix", "contains"] as const;
+/** Platforms that have comments: the only ones a rule for named posts can be about. */
+export const POST_PLATFORMS = ["META_FACEBOOK", "META_INSTAGRAM"] as const satisfies readonly RulePlatform[];
+export type PostPlatform = (typeof POST_PLATFORMS)[number];
+/** How many posts one rule may name. */
+export const MAX_POSTS = 5;
+
 export type KeywordMode = (typeof KEYWORD_MODES)[number];
 
 /** The languages the classifier labels a message with (src/lib/shop/money.ts). */
@@ -62,7 +68,7 @@ export const BACKTEST_MIN_SAMPLE = 10;
 
 /** Why a rule's trigger did not match this message. */
 export const NO_MATCH_REASONS = [
-  "wrong_channel", "wrong_platform", "voice", "no_keyword", "blocked_word", "no_label", "wrong_intent", "wrong_type", "wrong_language",
+  "wrong_channel", "wrong_platform", "wrong_post", "voice", "no_keyword", "blocked_word", "no_label", "wrong_intent", "wrong_type", "wrong_language",
 ] as const;
 export type NoMatchReason = (typeof NO_MATCH_REASONS)[number];
 
@@ -80,7 +86,7 @@ export type LintLevel = "problem" | "warning";
 export const LINT_CODES = [
   "trigger_empty", "keyword_contradiction", "intent_type_conflict", "platform_channel", "keyword_short", "keyword_common",
   "self_trigger", "too_many_rules", "duplicate", "examples_fail", "reply_on_order", "backtest_too_broad",
-  "keyword_contains_short", "overlap", "same_text", "text_link", "text_phone", "text_price", "card_replaced",
+  "keyword_contains_short", "overlap", "post_first", "same_text", "text_link", "text_phone", "text_price", "card_replaced",
   "language_script_mismatch", "single_language_text", "pause_is_lasting", "backtest_broad", "text_long_bytes",
 ] as const;
 export type LintCode = (typeof LINT_CODES)[number];

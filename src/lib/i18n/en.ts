@@ -464,6 +464,8 @@ export const en: Dict = {
       youtube: "Or connect YouTube",
       bar: "Nothing is connected yet. Connect your page so Gituas can work.",
       barMeta: "Only TikTok or YouTube is connected. Connect Facebook, Instagram or WhatsApp for replies, comments and orders.",
+      noComments: "Comments come here only from Facebook and Instagram, and neither is connected. Gituas cannot read TikTok or YouTube comments. Connect Facebook or Instagram to see comments here.",
+      noMessages: "Messages come here only from Facebook, Instagram and WhatsApp, and none of them is connected. Gituas cannot read TikTok or YouTube messages. Connect one of the three to see messages here.",
     },
     quick: [
       { label: "Make a picture", text: "Make a picture for my best product" },

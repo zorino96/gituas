@@ -44,7 +44,11 @@ vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 3), smartUsed
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ aiUsd: 1.25, images: 6 })), aiPlanOf: vi.fn(async () => null) }));
 vi.mock("@/lib/shop/state", () => ({ loadCommentOutcomes: vi.fn(async () => ({})) }));
 
+import { workspaceVideos } from "@/lib/advideo/limits";
+import { imagesLeft } from "@/lib/ai/image-left";
+import { allowanceOf } from "@/lib/ai/meter";
 import { loadAssistantState } from "@/lib/assistant/state";
+import { limitsOf } from "@/lib/shop/tenant-plans";
 import { ToolRefusal, type ToolCtx } from "@/lib/chat/types";
 import { READ_TOOLS } from "@/lib/chat/tools/reads";
 import {
@@ -1080,6 +1084,77 @@ describe("withinDeadline", () => {
       expect(await pending).toEqual({ ok: false, reason: "timeout" });
     } finally {
       vi.useRealTimers();
+    }
+  });
+});
+
+describe("a plan with no AI pictures or videos (Free) is told as 'comes with a paid plan', not 'used up'", () => {
+  const FREE_LIMITS = { aiUsd: 0.08, aiOpusUsd: 0, videos: { LITE: 0, PRO: 0 }, images: 0 };
+  const noVideos = { LITE: { limit: 0, used: 0, left: 0 }, PRO: { limit: 0, used: 0, left: 0 }, today: { used: 0, max: 1 } };
+
+  it("list_videos: no 'left this month' numbers and no stats card, a note for the model instead", async () => {
+    db.adVideo.findMany.mockResolvedValue([]);
+    vi.mocked(workspaceVideos).mockResolvedValueOnce(noVideos);
+    const r = await call("list_videos");
+    const d = r.data as { leftThisMonth?: unknown; aiVideosNotIncludedInThisPlan?: string; blockedUntilTomorrow?: boolean };
+    expect(d.leftThisMonth).toBeUndefined();
+    expect(d.blockedUntilTomorrow).toBeUndefined();
+    expect(d.aiVideosNotIncludedInThisPlan).toMatch(/paid plan/);
+    expect(d.aiVideosNotIncludedInThisPlan).toMatch(/NOT used up/);
+    expect(r.view?.some((b) => b.kind === "stats")).toBe(false);
+  });
+
+  it("list_videos: a paid plan that really spent its month still shows 0 left", async () => {
+    db.adVideo.findMany.mockResolvedValue([]);
+    vi.mocked(workspaceVideos).mockResolvedValueOnce({ LITE: { limit: 16, used: 16, left: 0 }, PRO: { limit: 0, used: 0, left: 0 }, today: { used: 0, max: 1 } });
+    const r = await call("list_videos");
+    const d = r.data as { leftThisMonth?: { fastModel: number }; aiVideosNotIncludedInThisPlan?: string };
+    expect(d.leftThisMonth).toEqual({ fastModel: 0, strongModel: 0 });
+    expect(d.aiVideosNotIncludedInThisPlan).toBeUndefined();
+    expect(r.view?.some((b) => b.kind === "stats")).toBe(true);
+  });
+
+  it("get_plan_usage on Free: the words allowance is real (it can be used up), pictures and videos are not in the plan", async () => {
+    const [limits, allowance, videos] = [vi.mocked(limitsOf), vi.mocked(allowanceOf), vi.mocked(workspaceVideos)];
+    const was = { limits: limits.getMockImplementation()!, allowance: allowance.getMockImplementation()!, videos: videos.getMockImplementation()! };
+    limits.mockImplementation(async () => FREE_LIMITS as never);
+    allowance.mockImplementation(async () => ({ percent: 100, totalUsd: 0.08, usedUsd: 0.08, creditUsd: 0 }) as never);
+    videos.mockImplementation(async () => noVideos);
+    try {
+      const r = await call("get_plan_usage");
+      const w = (r.data as { workspace: Record<string, unknown> }).workspace;
+      expect(String(w.aiNotIncludedInThisPlan)).toMatch(/AI pictures and AI videos come with a paid plan/);
+      expect(String(w.aiNotIncludedInThisPlan)).toMatch(/NOT used up/);
+      // The allowance for the words is a real number and may read 100: that one IS used up.
+      expect(w.aiAllowancePercentUsed).toBe(100);
+      expect(w.aiVideosLeftThisMonth).toBeUndefined();
+      expect(w.aiPicturesLeft).toBeUndefined();
+      expect(w.aiPicturesPerMonth).toBeUndefined();
+      const usage = r.view?.find((b) => b.kind === "stats" && b.title === words("en").planUsageTitle);
+      if (usage?.kind !== "stats") throw new Error("no usage card");
+      expect(usage.items.map((i) => i.label)).toEqual([words("en").aiUsed]);
+    } finally {
+      limits.mockImplementation(was.limits);
+      allowance.mockImplementation(was.allowance);
+      videos.mockImplementation(was.videos);
+    }
+  });
+
+  it("get_plan_usage on a paid plan that used everything up says 0 left, not 'not in the plan'", async () => {
+    const [limits, videos, pictures] = [vi.mocked(limitsOf), vi.mocked(workspaceVideos), vi.mocked(imagesLeft)];
+    const was = { limits: limits.getMockImplementation()!, videos: videos.getMockImplementation()!, pictures: pictures.getMockImplementation()! };
+    limits.mockImplementation(async () => ({ aiUsd: 1.25, aiOpusUsd: 0, videos: { LITE: 16, PRO: 0 }, images: 6 }) as never);
+    videos.mockImplementation(async () => ({ LITE: { limit: 16, used: 16, left: 0 }, PRO: { limit: 0, used: 0, left: 0 }, today: { used: 0, max: 1 } }));
+    pictures.mockImplementation(async () => ({ month: 0 }));
+    try {
+      const w = ((await call("get_plan_usage")).data as { workspace: Record<string, unknown> }).workspace;
+      expect(w.aiNotIncludedInThisPlan).toBeUndefined();
+      expect(w.aiVideosLeftThisMonth).toEqual({ fastModel: 0, strongModel: 0 });
+      expect(w.aiPicturesLeft).toEqual({ thisMonth: 0 });
+    } finally {
+      limits.mockImplementation(was.limits);
+      videos.mockImplementation(was.videos);
+      pictures.mockImplementation(was.pictures);
     }
   });
 });

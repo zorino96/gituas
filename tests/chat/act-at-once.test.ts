@@ -217,3 +217,25 @@ describe("the same change is never sent twice in one turn", () => {
     expect(execute).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("a nested argument sent as a JSON string", () => {
+  const rule = { v: 1, words: ["price"] };
+  const card = vi.fn(async () => ({ title: "rule", lines: [] }));
+  const ruleTool = defineWrite({
+    name: "create_rule",
+    description: "x",
+    schema: z.object({ spec: z.object({ v: z.literal(1), words: z.array(z.string()) }).strict() }).strict(),
+    kinds: ["shop"],
+    permission: "publish",
+    risk: "destructive",
+    label: () => "working",
+    card,
+    execute,
+  });
+  it("is opened before the card, and the opened form is what is stored for Confirm", async () => {
+    const { results } = await turn({ tools: [ruleTool], calls: [{ name: "create_rule", args: { spec: JSON.stringify(rule) } }] });
+    expect(results.join("\n")).not.toContain("invalid arguments");
+    expect(card).toHaveBeenCalledWith(expect.anything(), { spec: rule });
+    expect(store.createRun).toHaveBeenCalledWith(expect.objectContaining({ args: { spec: rule } }));
+  });
+});

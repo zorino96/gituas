@@ -3,7 +3,8 @@
 // every rule did or did not act, so the log (RuleRun) can say why without anyone re-running anything.
 //
 // What a rule can never do, whatever its owner wrote:
-//   - answer a message the classifier could not label, or labelled COMPLAINT, ABUSE or SPAM, or ORDER (Gituas collects orders itself);
+//   - answer a message the classifier could not label, or labelled COMPLAINT, ABUSE or SPAM, or ORDER (Gituas collects orders itself;
+//     the one exception is a rule for ANY comment on a named post, see replyBlock);
 //   - interrupt an order that is being collected, or answer a voice note;
 //   - answer a message that tells the shop to stop writing (opt_out);
 //   - answer twice: ONE reply per message, however many rules match;
@@ -16,7 +17,7 @@ import { MIN_CONFIDENCE } from "../policy";
 import { conditionCount, matchTrigger, needsLabel, prepareText } from "./match";
 import { isStopRequest } from "./optout";
 import type { RuleSpecT, RuleTexts } from "./spec";
-import { actionsOf } from "./spec";
+import { actionsOf, anyComment } from "./spec";
 import {
   MAX_SENDER_REPLIES_PER_HOUR, NEVER_ANSWERED,
   type ActionKind, type Lang, type ReasonCode, type RuleChannel, type RulePlatform,
@@ -41,6 +42,8 @@ export interface RuleUsage {
 export interface PickInput {
   channel: RuleChannel;
   platform: RulePlatform;
+  /** Comments: every id Meta gave for the post the comment is on. Missing = not known, and no rule for named posts matches. */
+  postIds?: readonly string[];
   /** What the buyer typed (typedText for a DM). */
   text: string;
   /** The text is a voice note's transcript. */
@@ -124,11 +127,12 @@ export interface PickResult {
   trace: RuleTrace[];
 }
 
-/** Priority (higher first), then the more specific rule (more conditions), then the older rule, then the id. */
+/** Priority (higher first), then a rule for named posts before a general one, then the more specific rule (more conditions), then the older rule, then the id. */
 export function orderRules(rules: readonly RuleRecord[]): RuleRecord[] {
   return [...rules].sort(
     (a, b) =>
       b.priority - a.priority ||
+      (b.spec.trigger.posts ? 1 : 0) - (a.spec.trigger.posts ? 1 : 0) ||
       conditionCount(b.spec.trigger) - conditionCount(a.spec.trigger) ||
       a.createdAt.getTime() - b.createdAt.getTime() ||
       (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
@@ -156,7 +160,9 @@ function replyBlock(rule: RuleRecord, input: PickInput, optedOut: boolean): Reas
   if (!c) return "reply_needs_label";
   if (NEVER_ANSWERED.includes(c.type)) return "never_answered";
   // Orders are Gituas's own job (it opens the order and asks for the details); a canned text would take the place of that.
-  if (c.type === "ORDER") return "order_flow";
+  // "Whoever comments on this post" includes the person who writes "I want it": the owner's text goes out, and the pipeline still opens
+  // the order by itself (planComment). Where the post has a product card that the rule keeps, the card goes as before (below).
+  if (c.type === "ORDER" && !anyComment(rule.spec.trigger)) return "order_flow";
   // A trigger that rests on the label is only as good as the label.
   if (needsLabel(rule.spec.trigger) && c.confidence < MIN_CONFIDENCE) return "low_confidence";
   if (input.limited) return "limited";
@@ -182,7 +188,7 @@ export function pickRule(input: PickInput, rules: readonly RuleRecord[]): PickRe
       result.trace.push({ ruleId: rule.id, ruleVersion: rule.version, name: spec.name, outcome, matched, did, reasons });
     };
 
-    const m = matchTrigger(spec.trigger, { channel: input.channel, platform: input.platform, text, viaVoice: input.viaVoice, c: input.c });
+    const m = matchTrigger(spec.trigger, { channel: input.channel, platform: input.platform, postIds: input.postIds, text, viaVoice: input.viaVoice, c: input.c });
     if (!m.ok) {
       line("no_match", null, [], [m.reason]);
       continue;

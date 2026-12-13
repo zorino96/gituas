@@ -3,8 +3,7 @@
 // Kurdish-only letters (tests/shop/rules-render.test.ts checks it). What is quoted from the rule (keywords, the owner's texts) is
 // the owner's data and is shown as written.
 
-import { actionsOf } from "./spec";
-import type { RuleSpecT } from "./spec";
+import { actionsOf, anyComment, type RulePost, type RuleSpecT } from "./spec";
 import type { LintCode, LintIssue, ReasonCode, RulePlatform, Tri, UiLang } from "./types";
 
 const tri = (ckb: string, ar: string, en: string): Tri => ({ ckb, ar, en });
@@ -94,6 +93,9 @@ const platformsOf = (platforms: readonly RulePlatform[], lang: UiLang): string =
 
 const pick = (table: Record<string, Tri>, keys: readonly string[], lang: UiLang): string[] => keys.map((k) => table[k]?.[lang] ?? k);
 
+/** A named post as the owner knows it: the first words of its caption, else its link. */
+export const postLabel = (p: RulePost, lang: UiLang): string => (p.caption ? quote(clip(p.caption, 40), lang) : p.post);
+
 export interface RuleParts {
   /** "When someone writes … on …" (no closing punctuation). */
   when: string;
@@ -116,23 +118,33 @@ function whenClause(spec: RuleSpecT, lang: UiLang): string {
   const langs = t.languages ? orList(pick(LANGUAGE, t.languages, lang), lang) : "";
   const platforms = platformsOf(t.platforms, lang);
   const wait = spec.wait ? num(spec.wait.unansweredMinutes, lang) : "";
+  const posts = t.posts ?? [];
+  const named = posts.length ? ` (${orList(posts.map((p) => postLabel(p, lang)), lang)})` : "";
+  // A rule for named posts with no words, topic or kind (it may still name a language).
+  const bare = !!posts.length && !kw && !intents && !types;
 
   if (lang === "ckb") {
-    const place = t.channel === "comment" ? `لە کۆمێنتی ${platforms}` : `لە نامەی تایبەتی ${platforms}`;
+    const place = posts.length
+      ? posts.length > 1 ? `لە کۆمێنتی یەکێک لەم ${num(posts.length, lang)} پۆستەی ${platforms}${named}` : `لە کۆمێنتی ئەم پۆستەی ${platforms}${named}`
+      : t.channel === "comment" ? `لە کۆمێنتی ${platforms}` : `لە نامەی تایبەتی ${platforms}`;
     const label = intents && types ? `${types} بێت و دەربارەی ${intents} بێت` : intents ? `دەربارەی ${intents} بێت` : `${types} بێت`;
     let s = `کاتێک کەسێک ${place} `;
-    s += kw ? `${kw} بنووسێت${intents || types ? ` و نامەکە ${label}` : ""}` : `نامەیەک بنێرێت کە ${label}`;
+    if (bare) s += "هەر شتێک بنووسێت";
+    else s += kw ? `${kw} بنووسێت${intents || types ? ` و نامەکە ${label}` : ""}` : `نامەیەک بنێرێت کە ${label}`;
     if (langs) s += ` و ${langs} نووسرابێت`;
     if (t.viaVoice) s += " (نامەی دەنگیش دەگرێتەوە)";
     if (wait) s += ` و لە ماوەی ${wait} خولەکدا وەڵامت نەدابێتەوە`;
     return s;
   }
   if (lang === "ar") {
-    const place = t.channel === "comment" ? `في تعليق على ${platforms}` : `في رسالة خاصة على ${platforms}`;
+    const place = posts.length
+      ? posts.length > 1 ? `في تعليق على أحد هذه المنشورات (${num(posts.length, lang)}) على ${platforms}${named}` : `في تعليق على هذا المنشور على ${platforms}${named}`
+      : t.channel === "comment" ? `في تعليق على ${platforms}` : `في رسالة خاصة على ${platforms}`;
     const kinds = t.types ? orList(t.types.map((k) => quote(TYPE[k]?.ar ?? k, "ar")), "ar") : "";
     const label = intents && types ? `من نوع ${kinds} وتسأل عن ${intents}` : intents ? `تسأل عن ${intents}` : `من نوع ${kinds}`;
     let s: string;
-    if (kw) s = `عندما يكتب شخص ما ${kw} ${place}${intents || types ? ` وكانت رسالته ${label}` : ""}`;
+    if (bare) s = `عندما يكتب أي شخص أي شيء ${place}`;
+    else if (kw) s = `عندما يكتب شخص ما ${kw} ${place}${intents || types ? ` وكانت رسالته ${label}` : ""}`;
     else if (intents) s = `عندما يسأل شخص ما عن ${intents} ${place}${types ? ` وكانت الرسالة من نوع ${kinds}` : ""}`;
     else s = `عندما يرسل شخص ما ${place} رسالة من نوع ${kinds}`;
     if (langs) s += `، وكُتبت ${langs}`;
@@ -140,14 +152,16 @@ function whenClause(spec: RuleSpecT, lang: UiLang): string {
     if (spec.wait) s += `، ولم تردّ عليه خلال ${arMinutes(spec.wait.unansweredMinutes)}`;
     return s;
   }
-  const place = t.channel === "comment" ? `a comment on ${platforms}` : `a private message on ${platforms}`;
+  const place = posts.length
+    ? posts.length > 1 ? `a comment on one of these ${posts.length} ${platforms} posts${named}` : `a comment on this ${platforms} post${named}`
+    : t.channel === "comment" ? `a comment on ${platforms}` : `a private message on ${platforms}`;
   const verbs: string[] = [];
   if (kw) verbs.push(`says ${kw}`);
   if (types) verbs.push(`is ${types}`);
   if (intents) verbs.push(`asks about ${intents}`);
   if (langs) verbs.push(`is written ${langs}`);
   const joined = verbs.length > 1 ? `${verbs.slice(0, -1).join(", ")} and ${verbs[verbs.length - 1]}` : verbs[0];
-  let s = `When ${place} ${joined}`;
+  let s = anyComment(t) ? `When anyone writes ${place}, whatever it says` : `When ${place} ${joined}`;
   if (t.viaVoice) s += " (voice notes count too)";
   if (wait) s += ` and you have not answered within ${wait} minutes`;
   return s;
@@ -223,6 +237,7 @@ const REASON: Record<ReasonCode, Tri> = {
     "The rule is for the other kind of message (a comment or a private message).",
   ),
   wrong_platform: tri("ئەم یاسایە بۆ ئەم پلاتفۆرمە دیاری نەکراوە.", "هذه القاعدة غير مفعّلة لهذه المنصة.", "The rule is not set for this platform."),
+  wrong_post: tri("کۆمێنتەکە لەسەر پۆستێکی ترە؛ ئەم یاسایە تەنها بۆ ئەو پۆستەیە کە دیاریت کردووە.", "التعليق على منشور آخر؛ هذه القاعدة للمنشور الذي حددته فقط.", "The comment is on another post; the rule is only for the post you named."),
   voice: tri(
     "نامەکە دەنگییە و یاسایەکە تەنها نامەی نووسراو وەردەگرێت.",
     "الرسالة صوتية والقاعدة تقبل الرسائل المكتوبة فقط.",
@@ -323,9 +338,9 @@ const langNames = (p: P, lang: UiLang): string =>
 
 const LINT: Record<LintCode, Say> = {
   trigger_empty: says(
-    () => "یاساکە دەبێت وشە، بابەتی پرسیار (وەک نرخ) یان جۆری نامە دیاری بکات.",
-    () => "يجب أن تحدد القاعدة كلمات أو موضوع سؤال (مثل السعر) أو نوع رسالة.",
-    () => "The rule must name some words, a question topic (like the price) or a kind of message.",
+    () => "یاساکە دەبێت وشە، بابەتی پرسیار (وەک نرخ)، جۆری نامە یان پۆستێک دیاری بکات.",
+    () => "يجب أن تحدد القاعدة كلمات أو موضوع سؤال (مثل السعر) أو نوع رسالة أو منشورًا.",
+    () => "The rule must name some words, a question topic (like the price), a kind of message or a post.",
   ),
   keyword_contradiction: says(
     (p) => `وشەی «${s(p, "word")}» هەم داواکراوە و هەم ڕێگری لێ کراوە؛ یاساکە هەرگیز کار ناکات.`,
@@ -391,6 +406,11 @@ const LINT: Record<LintCode, Say> = {
     (p) => `ئەم یاسایە لەگەڵ یاسای چالاکی «${s(p, "other")}» هاوبەشە (${s(p, "shared")})؛ بۆ هەر نامەیەک تەنها یەک وەڵام دەنێردرێت و یاسای ئەولەویەتدار دەیباتەوە.`,
     (p) => `تتداخل هذه القاعدة مع القاعدة المفعّلة «${s(p, "other")}» (${s(p, "shared")})؛ يُرسل رد واحد فقط لكل رسالة وتفوز القاعدة الأعلى أولوية.`,
     (p) => `This rule overlaps the active rule “${s(p, "other")}” (${s(p, "shared")}); only one reply goes out per message and the higher-priority rule wins.`,
+  ),
+  post_first: says(
+    (p) => `کاتێک کۆمێنتێکی ئەو پۆستە لەگەڵ هەردوو یاساکە دەگونجێت، یاسای پۆستەکە «${s(p, "post")}» وەڵام دەداتەوە، نەک یاسای گشتی «${s(p, "general")}»؛ بۆ هەر کۆمێنتێک تەنها یەک وەڵام دەنێردرێت.`,
+    (p) => `عندما يناسب تعليق على ذلك المنشور القاعدتين معًا، ترد قاعدة المنشور «${s(p, "post")}» وليس القاعدة العامة «${s(p, "general")}»؛ يُرسل رد واحد فقط لكل تعليق.`,
+    (p) => `When a comment on that post fits both rules, the post's own rule “${s(p, "post")}” answers, not the general rule “${s(p, "general")}”; only one reply goes out per comment.`,
   ),
   same_text: says(
     (p, l) => `نووسینی ${langNames(p, l)} هەمان نووسینی سەرەکییە؛ وا دیارە وەرنەگێڕدراوە.`,

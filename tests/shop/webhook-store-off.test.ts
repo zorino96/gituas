@@ -22,12 +22,10 @@ vi.mock("@/lib/shop/voice-note", () => ({ transcribeVoiceNote: vi.fn() }));
 
 process.env.INSTAGRAM_APP_SECRET = "test-secret";
 
-async function post() {
+const MESSAGE = { id: "ig1", messaging: [{ sender: { id: "u1" }, message: { mid: "mid1", text: "price?" } }] };
+async function post(entry: unknown = MESSAGE) {
   const { POST } = await import("@/app/api/meta/webhooks/route");
-  const raw = JSON.stringify({
-    object: "instagram",
-    entry: [{ id: "ig1", messaging: [{ sender: { id: "u1" }, message: { mid: "mid1", text: "price?" } }] }],
-  });
+  const raw = JSON.stringify({ object: "instagram", entry: [entry] });
   const sig = "sha256=" + createHmac("sha256", "test-secret").update(raw).digest("hex");
   return POST(new Request("http://x/api/meta/webhooks", { method: "POST", body: raw, headers: { "x-hub-signature-256": sig } }));
 }
@@ -43,5 +41,12 @@ describe("meta webhook, store automation", () => {
     m.store = { id: "s1", automationEnabled: true };
     await post();
     expect(m.create).toHaveBeenCalledTimes(1);
+  });
+  it("hands the pipeline the original post of a boosted one, next to the stored ad copy", async () => {
+    const { processMessage } = await import("@/lib/shop/pipeline");
+    m.store = { id: "s1", automationEnabled: true };
+    await post({ id: "ig1", changes: [{ field: "comments", value: { id: "c1", text: "x", from: { id: "u1" }, media: { id: "M9", original_media_id: "M1" } } }] });
+    expect(m.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ externalThreadId: "M9" }) }));
+    await vi.waitFor(() => expect(processMessage).toHaveBeenLastCalledWith("m1", expect.objectContaining({ delay: true, samePostId: "M1" })));
   });
 });

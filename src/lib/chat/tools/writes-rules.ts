@@ -17,6 +17,7 @@ import { rulesDryRun, rulesEnabled } from "@/lib/shop/rules/enabled";
 import { lintText, ruleParts, ruleSentence } from "@/lib/shop/rules/render";
 import { actionsOf, parseRuleSpec, RuleSpec, specHash, type RuleSpecT } from "@/lib/shop/rules/spec";
 import { assessRule, keepsProductCard, problemLines, ruleShopFor, unsupported, type Assessment } from "./reads-rules";
+import { postGaps, postsFound, withPosts } from "./rules-posts";
 import { clip, refuse } from "./writes-common";
 import { DONE, EXAMPLE, FIELD, LABEL, NOTE, quoted, TITLE, VIEW } from "./rules-words";
 import { NEW } from "./writes-words";
@@ -95,6 +96,13 @@ function exampleLines(a: Assessment, lang: ToolCtx["lang"]): CardLine[] {
     });
 }
 
+/** The named posts, so the person sees which ones are meant: the first words of each and its link. */
+function postLines(spec: RuleSpecT, lang: ToolCtx["lang"]): CardLine[] {
+  return (spec.trigger.posts ?? []).map((p) => line(FIELD.post[lang], p.caption ? `${quoted(p.caption, lang)} ${p.post}` : p.post));
+}
+/** A named post that automatic replies leave alone: the rule would be on and never act. */
+const gapLines = (gaps: Awaited<ReturnType<typeof postGaps>>, lang: ToolCtx["lang"]): CardLine[] => gaps.map((g) => line(FIELD.warning[lang], NOTE.postGap[g.gap][lang]));
+
 /** What the shop's own switches say about whether this rule can act at all. */
 function switchLines(switches: Awaited<ReturnType<typeof storeSwitches>>, lang: ToolCtx["lang"]): CardLine[] {
   return switches && (!switches.automatic || switches.pausedReason) ? [line(FIELD.warning[lang], NOTE.autoOff[lang])] : [];
@@ -113,6 +121,9 @@ const create_rule = defineWrite({
   description:
     "Create an automatic rule for the shop and switch it on at once. spec is the whole rule: a trigger (channel comment or dm, platforms, the words to look for, and/or the kind or topic of the message), " +
     "the actions (reply with the owner's own fixed text, in one or more languages, and/or flag_owner), limits and examples. For the words, write every spelling a customer may use: Sorani, Badini, Arabic and Latin letters. " +
+    "For ONE post (\"whoever comments on this post\", \"only this post\"): set trigger.posts with the post's link or id, channel comment. The tool finds the post among the shop's own posts and refuses when it is not there; never make the rule for all posts instead. " +
+    "When anyone who comments there should get the text, leave keywords, intents and types out, give 1 or 2 matching examples, set limits.perDay 200 unless the owner named a number, and use productCard replace. " +
+    "Put the owner's text in texts.default exactly as the owner wrote it: no rewording, no correction, no added greeting, no translation unless the owner asked for one. " +
     "A rule only answers the person who wrote, once and at once, in the owner's own words. It cannot wait, pause a conversation, write first, write to many people, or answer orders, complaints, abuse or spam. " +
     "Never put a phone number, link or price in a text unless the owner gave it. Always call preview_rule first, show the owner what it found and fix the problems; examples must include texts that should match and texts that must not, and are written by you, never copied from a customer. " +
     "A text for a rule that can run on Instagram must be at most 1000 bytes (a Sorani or Arabic letter is 2 bytes: about 450 letters); never cut the owner's words, ask the owner to shorten them. " +
@@ -129,13 +140,14 @@ const create_rule = defineWrite({
   label: (lang) => LABEL.createRule[lang],
   async card(ctx, args): Promise<Card> {
     requireOn();
-    const spec = usable(args.spec);
     // With several shops the person says which: never the first one by default.
+    const asked = usable(args.spec);
     const shop = await ruleShopFor(ctx, args.shop);
+    const spec = await withPosts(ctx.tenantId, shop.store, asked, ctx.deadline);
     if ((await countStored(shop.store.id)) >= MAX_STORED_RULES) {
       refuse(`This shop already has ${MAX_STORED_RULES} rules. Ask the owner to delete one first (delete_rule).`);
     }
-    const [a, switches] = await Promise.all([assessRule(shop.store.id, spec, { backtestDays: BACKTEST_DAYS }), storeSwitches(shop.store.id)]);
+    const [a, switches, gaps] = await Promise.all([assessRule(shop.store.id, spec, { backtestDays: BACKTEST_DAYS }), storeSwitches(shop.store.id), postGaps(shop.store.id, spec)]);
     if (!a.ok) refuse(`The rule cannot be created as written. ${problemLines(a.problems, a.preview).join(" ")} Fix the rule, call preview_rule again, then create_rule.`);
 
     const lang = ctx.lang;
@@ -144,6 +156,8 @@ const create_rule = defineWrite({
       ...(shop.shopCount > 1 && shop.shopName ? [line(FIELD.shop[lang], shop.shopName)] : []),
       line(FIELD.name[lang], spec.name),
       line(FIELD.rule[lang], ruleSentence(spec, lang)),
+      ...postLines(spec, lang),
+      ...gapLines(gaps, lang),
       line(FIELD.limits[lang], ruleParts(spec, lang).limits),
       ...textLines(spec, lang),
       ...(note ? [line(FIELD.note[lang], quoted(note, lang))] : []),
@@ -164,6 +178,8 @@ const create_rule = defineWrite({
     return guarded(ctx, async () => {
       requireOn();
       const spec = usable(args.spec);
+      // The card puts the found posts into the arguments; a rule whose posts were never found would be on and match nothing.
+      if (!postsFound(spec)) refuse("The rule's posts were not looked up.");
       if (args.specHash && args.specHash !== specHash(spec)) refuse("The rule is not the one the card showed.");
       // The shop the card showed (its id is pinned); a shop that is gone is not replaced by another one.
       const shop = await ruleShopFor(ctx, args.shop, true);
@@ -173,12 +189,13 @@ const create_rule = defineWrite({
       if (!a.ok) refuse("The rule no longer passes the checks.");
       const id = await insertRule({ tenantId: ctx.tenantId, storeId: shop.store.id, userId: ctx.userId, spec, sentence: ruleSentence(spec, ctx.lang) });
       // "Is on" must not hide that nothing is sent while the shop's automatic replies are off, or while the server is in test mode.
-      const switches = await storeSwitches(shop.store.id);
+      const [switches, gaps] = await Promise.all([storeSwitches(shop.store.id), postGaps(shop.store.id, spec)]);
       const off = !!switches && (!switches.automatic || !!switches.pausedReason);
       const text = [
         DONE.created[ctx.lang](spec.name),
         ...(shop.shopCount > 1 && shop.shopName ? [`${FIELD.shop[ctx.lang]}: ${shop.shopName}`] : []),
         ...(off ? [NOTE.autoOff[ctx.lang]] : []),
+        ...new Set(gaps.map((g) => NOTE.postGap[g.gap][ctx.lang])),
         ...(rulesDryRun() ? [NOTE.testMode[ctx.lang]] : []),
       ].join("\n");
       return { ok: true, text, data: { ruleId: id } };
@@ -238,7 +255,7 @@ const resume_rule = defineWrite({
     if (rule.status === "ACTIVE") refuse("That rule is already on.");
     if (!rule.spec) refuse("That rule's stored definition can no longer be read. Suggest deleting it and creating it again.");
     const spec = usable(rule.spec);
-    const [a, switches] = await Promise.all([assessRule(rule.storeId, spec, { exceptId: rule.id, backtestDays: BACKTEST_DAYS }), storeSwitches(rule.storeId)]);
+    const [a, switches, gaps] = await Promise.all([assessRule(rule.storeId, spec, { exceptId: rule.id, backtestDays: BACKTEST_DAYS }), storeSwitches(rule.storeId), postGaps(rule.storeId, spec)]);
     if (!a.ok) refuse(`The rule cannot be switched on as it is. ${problemLines(a.problems, a.preview).join(" ")}`);
     const lang = ctx.lang;
     return {
@@ -247,6 +264,8 @@ const resume_rule = defineWrite({
         ...(rule.shopName ? [line(FIELD.shop[lang], rule.shopName)] : []),
         line(FIELD.name[lang], rule.name),
         line(FIELD.rule[lang], ruleSentence(spec, lang)),
+        ...postLines(spec, lang),
+        ...gapLines(gaps, lang),
         ...(keepsProductCard(spec) ? [line(FIELD.warning[lang], NOTE.cardKept[lang])] : []),
         ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
         ...backtestLine(a, lang),

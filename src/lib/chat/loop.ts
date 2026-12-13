@@ -3,7 +3,8 @@
 // removal (and, in a turn that read strangers' words, a private message to someone the owner did not name) is held as a card until the
 // person presses Confirm (see decide() in guard.ts). Every change is still checked, counted, run once and written to the audit log.
 
-import { nothingConnectedIn } from "./connect-first";
+import { noCommentSourceIn, nothingConnectedIn, onlyVideoConnectedIn } from "./connect-first";
+import { parseToolArgs } from "./json-args";
 import { AUTO_MULTI_STEP } from "@/lib/ai/auto";
 import { turnContent } from "@/lib/ai/attachments";
 import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCall, chatStep as realChatStep, stepCostMicro } from "@/lib/ai/chat";
@@ -181,7 +182,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     } catch {
       return err("the arguments were not valid JSON");
     }
-    const parsed = tool.schema.safeParse(raw);
+    const parsed = parseToolArgs(tool.schema, raw);
     if (!parsed.success) return err(`invalid arguments: ${parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ")}`);
     const group = groupOf(tool.name);
     if (group && !open.has(group)) return err(`"${tool.name}" is in the tool group "${group}": call more_tools with group "${group}" first, then call it again`);
@@ -448,10 +449,20 @@ export async function runQuick(
   if (accounts && !isWriteTool(accounts)) {
     try {
       const res = await withTimeout(accounts.run({ ...ctx, deadline: Math.min(deadline, deps.now() + (accounts.timeoutMs ?? LIMITS.readTimeoutMs)) }, {}), accounts.timeoutMs ?? LIMITS.readTimeoutMs);
+      const words = dict(actor.lang).assistant.connectFirst;
       if (nothingConnectedIn(res.data)) {
         // "These are the comments with no reply yet" is not true when no account can have any: say that nothing is connected instead.
-        if (id === "comments" || id === "messages" || id === "today") lead = dict(actor.lang).assistant.connectFirst.bar;
+        if (id === "comments" || id === "messages" || id === "today") lead = words.bar;
         if (id === "comments" || id === "messages") blocks.length = 0;
+        blocks.push(...(res.view ?? []));
+      } else if ((id === "comments" && noCommentSourceIn(res.data)) || (id === "messages" && onlyVideoConnectedIn(res.data))) {
+        // Only TikTok or YouTube (or, for comments, only WhatsApp) is connected: none of them brings what was asked for, so an empty list would read as "all answered".
+        lead = id === "comments" ? words.noComments : words.noMessages;
+        blocks.length = 0;
+        blocks.push(...(res.view ?? []));
+      } else if (id === "today" && onlyVideoConnectedIn(res.data)) {
+        // The day's numbers stay; what is missing from them is said, with the buttons.
+        lead = words.barMeta;
         blocks.push(...(res.view ?? []));
       }
     } catch {

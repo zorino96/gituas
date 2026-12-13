@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
   // That packed browser (bin/*.br) is read from disk, not imported, so it is named here
   // for the routes that render a Studio page (src/lib/studio/jobs.ts). A new route that
   // imports the Studio's jobs or the renderer must be added here.
+  // The English legal pages are the originals at /privacy, /terms and /data-deletion (registered with the platforms); there is no /en copy.
+  // A link or a habit that adds the language to them lands on the original, for good. /ku/... and /ar/... are the real translations and stay.
+  // Checked before the proxy, on every host; the query string is passed on, and the saved language (gm_lang) is not touched.
+  async redirects() {
+    return [
+      { source: "/en/privacy", destination: "/privacy", permanent: true },
+      { source: "/en/terms", destination: "/terms", permanent: true },
+      { source: "/en/data-deletion", destination: "/data-deletion", permanent: true },
+    ];
+  },
   // The website's pages say which language they are in with a header too (Bing reads it; the document element
   // belongs to the one root layout). Files and API routes are not touched.
   async headers() {

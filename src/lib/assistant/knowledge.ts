@@ -44,13 +44,13 @@ export function modelPickerFacts(): string {
   const open = MODEL_CATALOG.filter((m) => m.supportsTools);
   const names = (min: "FREE" | "BASIC" | "PRO" | "MAX") => open.filter((m) => m.minPlan === min).map((m) => m.label).join(", ");
   const steps = [
-    ["any workspace with credit left or a paid plan (a Free trial too)", "FREE"],
+    ["any workspace on a paid plan (a paid Gituas AI plan or a paid shop plan)", "FREE"],
     ["Basic adds", "BASIC"],
     ["Pro adds", "PRO"],
     ["Max adds", "MAX"],
   ] as const;
   const groups = steps.map(([who, min]) => (names(min) ? `${who}: ${names(min)}` : "")).filter(Boolean).join("; ");
-  return `- Model picker in the chat: Claude Haiku is the standard model. The owner may pick another model for a chat; ${groups}. Auto is also in the picker: for each message it picks the cheapest model that does the job (ordinary replies and captions on a cheap model, long plans, strategy, video scripts and multi-step work on Claude Opus when the plan opens it, else on the standard Haiku); it is never the default and is charged like the model it picks. A model the plan does not open is shown with the plan that opens it. Each reply is charged at its real cost against the monthly allowance first, then the top-up credit.`;
+  return `- Model picker in the chat: Claude Haiku is the standard model. The owner may pick another model for a chat; ${groups}. Auto is also in the picker: for each message it picks the cheapest model that does the job (ordinary replies and captions on a cheap model, long plans, strategy, video scripts and multi-step work on Claude Opus when the plan opens it, else on the standard Haiku); it is never the default and is charged like the model it picks. A model the plan does not open is shown with the plan that opens it. Each reply is charged at its real cost against the monthly allowance first, then the top-up credit. A Free workspace has Claude Haiku only: its welcome gift credit, a bought top-up and the Free trial do not open the other models, and voice messages in the chat and web research for a product also need a paid plan.`;
 }
 
 /** One line per AI plan (what a new account can buy): price per workspace per month, accounts, MCP; then the top-up packs and MCP. */
@@ -59,9 +59,9 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
     const l = AI_PLAN_LIMITS[plan];
     const price = AI_USD[plan];
     const parts = [
-      price ? `${usd(price)} per workspace per month` : `free; a new workspace gets a free trial of the first ${TRIAL.orders} orders or ${TRIAL.replies} AI replies (whichever comes first), and workspaces from before the trial keep their one-time ${usd(STARTER_CREDIT_USD)} starter credit; every workspace also gets a one-time welcome gift of ${WELCOME_TOKENS.toLocaleString("en-US")} free AI tokens, added to its top-up balance`,
+      price ? `${usd(price)} per workspace per month` : `free (Claude Haiku only, no AI pictures and no AI videos, and a small monthly allowance for the words); a new workspace gets a free trial of the first ${TRIAL.orders} orders or ${TRIAL.replies} AI replies (whichever comes first), and workspaces from before the trial keep their one-time ${usd(STARTER_CREDIT_USD)} starter credit; every workspace also gets a one-time welcome gift of ${WELCOME_TOKENS.toLocaleString("en-US")} free AI tokens, added to its top-up balance`,
       price ? "prices are in US dollars only: always quote the dollar price, never a dinar amount or an exchange rate; Wayl (FIB, ZainCash, QiCard, FastPay, card) takes the payment" : "",
-      price ? `a monthly AI allowance shared by every AI feature, worth ${units(l.aiUsd)} a month` : "no monthly AI allowance",
+      price ? `a monthly AI allowance shared by every AI feature, worth ${units(l.aiUsd)} a month` : "",
       `up to ${l.accounts} connected accounts per platform`,
       l.mcpUnlimited ? "MCP Unlimited included" : `MCP: ${FREE_MCP_POSTS_PER_MONTH} posts, ${FREE_MCP_REPLIES_PER_MONTH} comment replies and ${FREE_MCP_MESSAGES_PER_MONTH} messages a month, reading free up to a fair-use limit (${FREE_MCP_READS_PER_DAY} platform reads a day)`,
     ];

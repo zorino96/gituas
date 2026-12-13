@@ -6,7 +6,7 @@ import { classifyByRules } from "../classify-rules";
 import { asciiDigits, fold, isEmojiToken, scriptsOf, skeletonLength, tokens } from "./fold";
 import { compileKeyword, matchKeywords, matchTrigger } from "./match";
 import { evaluateExamples } from "./preview";
-import { actionsOf, replyTextBytes, specHash, type RuleSpecT } from "./spec";
+import { actionsOf, anyComment, postIdsOf, replyTextBytes, specHash, type RuleSpecT } from "./spec";
 import { MAX_ACTIVE_RULES, MAX_TEXT_BYTES, MIN_KEYWORD_LETTERS, SHOP_LANGS, type LintIssue } from "./types";
 
 /** Another ACTIVE rule of the same shop (never the rule being linted). */
@@ -98,7 +98,7 @@ export function lintRule(spec: RuleSpecT, others: readonly OtherRule[] = [], con
   const kw = t.keywords;
 
   // --- the trigger itself
-  if (!kw && !t.intents && !t.types) problem("trigger_empty");
+  if (!kw && !t.intents && !t.types && !t.posts) problem("trigger_empty");
   if (t.channel === "comment" && t.platforms.includes("WHATSAPP")) problem("platform_channel");
   if (t.intents && t.types && !t.types.some((x) => x === "QUESTION" || x === "ORDER")) problem("intent_type_conflict");
   if (reply && t.types?.includes("ORDER")) problem("reply_on_order");
@@ -113,7 +113,8 @@ export function lintRule(spec: RuleSpecT, others: readonly OtherRule[] = [], con
     for (const k of compiled) {
       if (reported.has(k.folded)) continue;
       reported.add(k.folded);
-      if (onlyEmoji(k.folded)) continue;
+      // On a post the owner named a short or everyday word is fine ("write yes under this post"): no other comment is looked at.
+      if (onlyEmoji(k.folded) || t.posts) continue;
       const letters = skeletonLength(k.folded);
       if (letters < MIN_KEYWORD_LETTERS && !(kw.mode === "word" && letters === 2)) problem("keyword_short", { word: k.source });
       else if (letters < MIN_KEYWORD_LETTERS) warn("keyword_short", { word: k.source });
@@ -137,9 +138,11 @@ export function lintRule(spec: RuleSpecT, others: readonly OtherRule[] = [], con
     for (const l of SHOP_LANGS) if (reply.texts[l]) texts.push({ lang: l, text: reply.texts[l] as string });
 
     // A text that would trigger its own rule could answer itself (a bot on the other side, a quoted reply).
+    // A rule for any comment on a post has no words to repeat: its reply is a private message, and the shop's own comments never get here.
     const selfHit = (text: string): boolean => {
+      if (anyComment(t)) return false;
       if (kw) return matchKeywords(text, kw).matched;
-      return matchTrigger(t, { channel: t.channel, platform: t.platforms[0], text, viaVoice: false, c: classifyByRules(text) }).ok;
+      return matchTrigger(t, { channel: t.channel, platform: t.platforms[0], postIds: t.posts ? postIdsOf(t.posts[0]) : undefined, text, viaVoice: false, c: classifyByRules(text) }).ok;
     };
     if (texts.some((x) => selfHit(x.text))) problem("self_trigger");
 
@@ -186,7 +189,10 @@ export function lintRule(spec: RuleSpecT, others: readonly OtherRule[] = [], con
       continue;
     }
     const shared = overlap(spec, o.spec);
-    if (shared) warn("overlap", { other: o.name, shared });
+    if (!shared) continue;
+    // A rule for named posts goes before a general one there (engine.orderRules), so the owner is told which of the two answers.
+    if (!!t.posts !== !!o.spec.trigger.posts) warn("post_first", { post: t.posts ? spec.name : o.name, general: t.posts ? o.name : spec.name });
+    else warn("overlap", { other: o.name, shared });
   }
 
   // --- the examples must do what they say
@@ -201,6 +207,12 @@ function overlap(a: RuleSpecT, b: RuleSpecT): string | null {
   if (!actionsOf(a).reply || !actionsOf(b).reply) return null;
   if (a.trigger.channel !== b.trigger.channel) return null;
   if (!a.trigger.platforms.some((p) => b.trigger.platforms.includes(p))) return null;
+  const pa = a.trigger.posts;
+  const pb = b.trigger.posts;
+  // Two rules for named posts meet only on a post that both name.
+  const both = pa && pb ? pa.find((x) => pb.some((y) => y.platform === x.platform && postIdsOf(y).some((id) => postIdsOf(x).includes(id)))) : undefined;
+  if (pa && pb && !both) return null;
+  if (anyComment(a.trigger) || anyComment(b.trigger)) return both?.post ?? a.trigger.platforms.join(", ");
   const ka = a.trigger.keywords;
   const kb = b.trigger.keywords;
   if (ka && kb) {

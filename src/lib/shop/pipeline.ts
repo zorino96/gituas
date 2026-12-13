@@ -63,9 +63,10 @@ export type Classify = typeof classifyText;
 /**
  * Handle one stored comment or DM: gate → classify → decide → (the owner's rules) → compose →
  * outbox → send. Idempotent: a message with an outcome is never processed
- * again, and jobs are unique per (message, kind).
+ * again, and jobs are unique per (message, kind). `samePostId`: the second id Meta gave for the comment's
+ * post (webhook-parse.ts); it is not stored, so a later re-run knows only the first.
  */
-export async function processMessage(messageId: string, opts: { delay?: boolean; classify?: Classify; payload?: string | null } = {}): Promise<void> {
+export async function processMessage(messageId: string, opts: { delay?: boolean; classify?: Classify; payload?: string | null; samePostId?: string } = {}): Promise<void> {
   const msg = await load(messageId);
   // Only what buyers sent: the shop's own manual sends and templates are stored too, and must never be "answered".
   if (!msg?.store || msg.outcome || msg.direction !== "INBOUND") return;
@@ -75,7 +76,7 @@ export async function processMessage(messageId: string, opts: { delay?: boolean;
   const classify: Classify = own ? async () => classificationFor(own) : base;
   // What the owner's rules decided travels with the message, so it can be settled after the jobs ran.
   const carry: RuleCarry = {};
-  const jobIds = msg.channelType === "DM" ? await planDm(msg as Msg, classify, carry, opts.payload ?? null) : await planComment(msg as Msg, classify, carry);
+  const jobIds = msg.channelType === "DM" ? await planDm(msg as Msg, classify, carry, opts.payload ?? null) : await planComment(msg as Msg, classify, carry, opts.samePostId);
   if (jobIds.length) {
     if (opts.delay) await sleep(jitterMs());
     for (const id of jobIds) await runJob(id, { immediate: true });
@@ -182,7 +183,7 @@ async function ensurePost(store: Store, platform: MetaPlatform, postId: string, 
   });
 }
 
-async function planComment(msg: Msg, classify: Classify, carry: RuleCarry): Promise<string[]> {
+async function planComment(msg: Msg, classify: Classify, carry: RuleCarry, samePostId?: string): Promise<string[]> {
   const store = msg.store;
   const now = new Date();
   const platform = msg.platform as MetaPlatform;
@@ -197,7 +198,7 @@ async function planComment(msg: Msg, classify: Classify, carry: RuleCarry): Prom
   const [newer, repliedBefore, paused, sent] = await Promise.all([
     db.postAutomation.count({ where: { storeId: store.id, enabled: true, activeUntil: { gt: now }, postCreatedAt: { gt: post.postCreatedAt } } }),
     msg.authorId
-      ? db.conversationMessage.count({ where: { storeId: store.id, authorId: msg.authorId, externalThreadId: postId, outcome: "AUTO_REPLIED", createdAt: { gt: new Date(now.getTime() - DAY) }, NOT: { id: msg.id } } })
+      ? db.conversationMessage.count({ where: { storeId: store.id, authorId: msg.authorId, externalThreadId: samePostId ? { in: [postId, samePostId] } : postId, outcome: "AUTO_REPLIED", createdAt: { gt: new Date(now.getTime() - DAY) }, NOT: { id: msg.id } } })
       : Promise.resolve(0),
     db.threadPause.count({ where: { tenantId: store.tenantId, platform, threadKey: { in: threadKeys } } }),
     sentToday(store.id, now),
@@ -248,6 +249,7 @@ async function planComment(msg: Msg, classify: Classify, carry: RuleCarry): Prom
   // ownerRule never throws: any failure is "no rule" and everything below is exactly what it was before rules existed.
   const rule = await ownerRule({
     channel: "comment", tenantId: store.tenantId, storeId: store.id, messageId: msg.id, platform, buyerKey: msg.authorId, threadKey: commentId,
+    postIds: samePostId ? [postId, samePostId] : [postId],
     text: msg.content ?? "", viaVoice: false, c, canPrivateReply, limited,
     hasProductCard: base.actions.some((a) => a.kind === "PRIVATE_REPLY" && a.content === "card"), orderInProgress: false,
   });

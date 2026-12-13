@@ -4,7 +4,7 @@
 
 import type { Classification } from "../policy";
 import { fold, isEmojiToken, tokens } from "./fold";
-import type { RuleTrigger } from "./spec";
+import { postIdsOf, type RulePost, type RuleTrigger } from "./spec";
 import type { KeywordMode, NoMatchReason, RuleChannel, RulePlatform } from "./types";
 
 /** A prefix keyword token shorter than this must match a whole token: "I" must not hit "info". */
@@ -94,6 +94,15 @@ export function needsLabel(t: RuleTrigger): boolean {
   return !!(t.intents || t.types || t.languages);
 }
 
+/**
+ * The named post this comment is on, or null. `postIds`: the ids Meta gave for the comment's post. Exact ids only, on the post's own
+ * platform; a comment whose post is not known, or a post that was never found, matches nothing.
+ */
+export function namedPost(t: RuleTrigger, platform: RulePlatform, postIds: readonly string[] | undefined): RulePost | null {
+  if (!t.posts || !postIds?.length) return null;
+  return t.posts.find((p) => p.platform === platform && postIdsOf(p).some((id) => postIds.includes(id))) ?? null;
+}
+
 /** How specific a trigger is: used to put the more specific rule first when priorities are equal. */
 export function conditionCount(t: RuleTrigger): number {
   return (t.keywords ? 1 + (t.keywords.none.length ? 1 : 0) : 0) + (t.intents ? 1 : 0) + (t.types ? 1 : 0) + (t.languages ? 1 : 0);
@@ -102,6 +111,8 @@ export function conditionCount(t: RuleTrigger): number {
 export interface TriggerInput {
   channel: RuleChannel;
   platform: RulePlatform;
+  /** Comments: every id Meta gave for the post the comment is on. Missing or empty = not known. */
+  postIds?: readonly string[];
   /** What the buyer typed (for a voice note, its transcript). */
   text: string | PreparedText;
   /** The text is a voice note's transcript: speech recognition can mishear, so only a trigger that says so accepts it. */
@@ -111,13 +122,15 @@ export interface TriggerInput {
 }
 
 export type TriggerResult =
-  | { ok: true; /** The owner's keyword that matched, else "intent:price", "type:QUESTION" or "language:ar". Never the buyer's text. */ matched: string }
+  | { ok: true; /** The owner's keyword that matched, else "intent:price", "type:QUESTION", "language:ar" or "post:<id>". Never the buyer's text. */ matched: string }
   | { ok: false; reason: NoMatchReason };
 
 /** The whole trigger, in a fixed order so the reason it gives is always the first thing that was wrong. */
 export function matchTrigger(t: RuleTrigger, input: TriggerInput): TriggerResult {
   if (t.channel !== input.channel) return { ok: false, reason: "wrong_channel" };
   if (!t.platforms.includes(input.platform)) return { ok: false, reason: "wrong_platform" };
+  const post = namedPost(t, input.platform, input.postIds);
+  if (t.posts && !post) return { ok: false, reason: "wrong_post" };
   if (input.viaVoice && !t.viaVoice) return { ok: false, reason: "voice" };
 
   let matched: string | null = null;
@@ -143,5 +156,5 @@ export function matchTrigger(t: RuleTrigger, input: TriggerInput): TriggerResult
       matched ??= `language:${c.language}`;
     }
   }
-  return { ok: true, matched: matched ?? "" };
+  return { ok: true, matched: matched ?? (post ? `post:${post.id}` : "") };
 }

@@ -15,7 +15,7 @@ import { ownerJobError } from "@/lib/advideo/job-error";
 import { workspaceVideos } from "@/lib/advideo/limits";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
-import { aiNotInPlan } from "@/lib/ai/not-in-plan";
+import { aiNotInPlan, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
 import { loadAssistantState } from "@/lib/assistant/state";
 import { loadAiBilling } from "@/lib/billing/ai-state";
 import { formatMoney } from "@/lib/shop/money";
@@ -695,7 +695,9 @@ const list_videos = defineRead({
       videoUrl: j.videoUrl,
     });
     const view = videosView(rows.map((j) => toVideo(j, t.video.errors)), ctx.lang, t);
-    if (left) {
+    // A plan with no AI videos (Free) has no "left this month": that is "comes with a paid plan", never "0 left, back next month".
+    const notInPlan = left ? mediaNotInPlanNote({ videos: { LITE: left.LITE.limit, PRO: left.PRO.limit } }) : undefined;
+    if (left && !notInPlan) {
       view.unshift({
         kind: "stats",
         items: [
@@ -707,9 +709,10 @@ const list_videos = defineRead({
     return {
       data: compact({
         available: true,
-        leftThisMonth: left ? { fastModel: left.LITE.left, strongModel: left.PRO.left } : undefined,
+        aiVideosNotIncludedInThisPlan: notInPlan ? `${notInPlan} Offer the Upgrade (get_plan).` : undefined,
+        leftThisMonth: left && !notInPlan ? { fastModel: left.LITE.left, strongModel: left.PRO.left } : undefined,
         // Only when a video that failed after its voice was paid blocks new videos until tomorrow; there is no per-day count.
-        blockedUntilTomorrow: left && left.today.used >= left.today.max ? true : undefined,
+        blockedUntilTomorrow: left && !notInPlan && left.today.used >= left.today.max ? true : undefined,
         videos: rows.map((j) => videoForModel(toVideo(j, dict("en").video.errors))),
       }),
       view,
@@ -854,15 +857,16 @@ const get_plan_usage = defineRead({
       ],
       href: "/app/billing",
     }));
-    // A Free workspace has no AI allowance: no "100% used, 0 left" rows (that reads as used up); the data below says "not in this plan".
-    const noAi = aiNotInPlan(allowance);
-    const wide = noAi
-      ? []
-      : [
-          ...(allowance ? [{ label: w.aiUsed, value: `${t.fmt.num(allowance.percent)}%` }] : []),
-          ...(videos ? [{ label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }] : []),
-          ...(pictures ? [{ label: w.picturesLeft, value: t.fmt.num(pictures.month) }] : []),
-        ];
+    // Two questions. The AI allowance (words) is real on every plan, Free's small one too: its percent is shown and can read used up. AI videos and
+    // pictures are in the plan or not (the plan's own monthly numbers): a Free plan has none, so no "0 left" rows (that reads as used up, back next month).
+    const noAllowance = aiNotInPlan(allowance);
+    const media = mediaNotInPlan(limits);
+    const mediaNote = mediaNotInPlanNote(limits, { videos: adVideoEnabled() });
+    const wide = [
+      ...(allowance && !noAllowance ? [{ label: w.aiUsed, value: `${t.fmt.num(allowance.percent)}%` }] : []),
+      ...(videos && !media.videos ? [{ label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }] : []),
+      ...(pictures && !media.pictures ? [{ label: w.picturesLeft, value: t.fmt.num(pictures.month) }] : []),
+    ];
     const names: [string, string][] = [["META_FACEBOOK", "Facebook"], ["META_INSTAGRAM", "Instagram"], ["TIKTOK", "TikTok"], ["YOUTUBE", "YouTube"]];
     const cap = accts?.cap ?? null;
     if (accts) view.push({ kind: "stats", title: w.accountsTitle, items: names.map(([k, n]) => ({ label: n, value: cap == null ? t.fmt.num(accts.have[k] ?? 0) : `${t.fmt.num(accts.have[k] ?? 0)} / ${t.fmt.num(cap)}` })), href: "/app/billing" });
@@ -893,12 +897,12 @@ const get_plan_usage = defineRead({
       data: compact({
         shops,
         workspace: compact({
-          aiNotIncludedInThisPlan: noAi ? "AI videos and pictures are NOT part of this plan: it is not used up and it does not restart next month. Say they come with a paid plan, and give the Upgrade button. Never say 'next month'." : undefined,
-          aiAllowancePercentUsed: noAi ? undefined : allowance?.percent,
+          aiNotIncludedInThisPlan: mediaNote ? `${mediaNote} Give the Upgrade button.` : undefined,
+          aiAllowancePercentUsed: noAllowance ? undefined : allowance?.percent,
           optionalAiFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100),
-          aiVideosLeftThisMonth: noAi ? undefined : videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,
-          aiVideosBlockedUntilTomorrow: !noAi && videos && videos.today.used >= videos.today.max ? true : undefined,
-          aiPicturesLeft: !noAi && pictures ? { thisMonth: pictures.month } : undefined,
+          aiVideosLeftThisMonth: media.videos ? undefined : videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,
+          aiVideosBlockedUntilTomorrow: !media.videos && videos && videos.today.used >= videos.today.max ? true : undefined,
+          aiPicturesLeft: !media.pictures && pictures ? { thisMonth: pictures.month } : undefined,
           aiPicturesPerMonth: limits.images || undefined,
           gituasAiPlan: aiBilling.aiPlan ?? "FREE",
           aiMonthlyCreditUsd: al ? al.totalUsd : undefined,

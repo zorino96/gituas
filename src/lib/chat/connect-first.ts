@@ -40,10 +40,26 @@ export function connectFirstButtons(mode: Exclude<ConnectFirstMode, null>, c: Fi
  * or YouTube channel, and a WhatsApp number that is known not to be connected. An unreadable WhatsApp state is not "nothing connected".
  */
 export function nothingConnectedIn(data: unknown): boolean {
-  if (!data || typeof data !== "object") return false;
-  const d = data as { platforms?: Record<string, unknown>; whatsapp?: { connected?: boolean } };
-  if (!d.platforms || typeof d.platforms !== "object") return false;
+  const d = accountsIn(data);
+  if (!d) return false;
   const lists = Object.values(d.platforms);
   if (lists.length === 0 || lists.some((l) => !Array.isArray(l) || l.length > 0)) return false;
   return d.whatsapp?.connected === false;
+}
+
+/** The same data says that no Facebook Page and no Instagram account is connected: no comment can be read, whatever else is connected. */
+export function noCommentSourceIn(data: unknown): boolean {
+  const p = accountsIn(data)?.platforms;
+  return !!p && [p.facebook, p.instagram].every((l) => Array.isArray(l) && l.length === 0);
+}
+
+/** The same data says that only TikTok and/or YouTube are connected (mode "meta"). An unreadable WhatsApp state is not "not connected". */
+export function onlyVideoConnectedIn(data: unknown): boolean {
+  const d = accountsIn(data);
+  return !!d && noCommentSourceIn(data) && d.whatsapp?.connected === false && [d.platforms.tiktok, d.platforms.youtube].some((l) => Array.isArray(l) && l.length > 0);
+}
+
+function accountsIn(data: unknown): { platforms: Record<string, unknown>; whatsapp?: { connected?: boolean } } | null {
+  const d = data as { platforms?: unknown } | null | undefined;
+  return d && typeof d === "object" && d.platforms && typeof d.platforms === "object" ? (d as { platforms: Record<string, unknown> }) : null;
 }

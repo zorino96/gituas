@@ -11,6 +11,12 @@ export type ShopEvent =
       accountId: string;
       commentId: string;
       postId: string;
+      /**
+       * A second id Meta gives for the very same post, when it does: the original post of a boosted Instagram post (the comment arrives
+       * under the ad's copy of it), or the post's own id where a Facebook event names its video or photo. Used only by the owner's rules
+       * for one post (src/lib/shop/rules).
+       */
+      samePostId?: string;
       parentCommentId: string | null;
       authorId: string | null;
       authorName: string | null;
@@ -56,20 +62,24 @@ export function parseEntry(object: string | undefined, entry: unknown): ShopEven
       const postId = str(v.post_id);
       if (!commentId || !postId) continue;
       const parent = str(v.parent_id);
+      const same = str(((v.post ?? {}) as Obj).id);
       out.push({
         kind: "comment", platform, accountId, commentId, postId,
         parentCommentId: parent && parent !== postId ? parent : null,
         authorId: str(from.id), authorName: str(from.name), text: text(v.message),
+        ...(same && same !== postId ? { samePostId: same } : {}),
       });
     } else {
       if (change.field !== "comments") continue;
       const commentId = str(v.id);
       const postId = str(((v.media ?? {}) as Obj).id);
       if (!commentId || !postId) continue;
+      const same = str(((v.media ?? {}) as Obj).original_media_id);
       out.push({
         kind: "comment", platform, accountId, commentId, postId,
         parentCommentId: str(v.parent_id),
         authorId: str(from.id), authorName: str(from.username), text: text(v.text),
+        ...(same && same !== postId ? { samePostId: same } : {}),
       });
     }
   }

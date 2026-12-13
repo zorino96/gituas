@@ -17,7 +17,7 @@ vi.mock("@/lib/chat/system", () => ({ systemPrompt: () => "system", hasProfileSt
 vi.mock("@/lib/chat/system-news", () => ({ systemPromptNews: () => "system" }));
 
 import { ConnectFirst, connectFirstHref } from "@/app/app/assistant/connect-first";
-import { connectFirstButtons, connectFirstMode, nothingConnectedIn } from "@/lib/chat/connect-first";
+import { connectFirstButtons, connectFirstMode, noCommentSourceIn, nothingConnectedIn, onlyVideoConnectedIn } from "@/lib/chat/connect-first";
 import { aiNotInPlan } from "@/lib/ai/not-in-plan";
 import { runQuick } from "@/lib/chat/loop";
 import { defineRead, type ChatEvent, type ViewBlock } from "@/lib/chat/types";
@@ -87,7 +87,7 @@ describe("the ConnectFirst panel", () => {
   it("has its words in all three languages", () => {
     for (const d of [en, ckb, ar]) {
       const t = d.assistant.connectFirst;
-      for (const k of ["title", "why", "whyMeta", "noPage", "facebook", "instagram", "tiktok", "whatsapp", "youtube", "bar", "barMeta"] as const) expect(t[k].length).toBeGreaterThan(3);
+      for (const k of ["title", "why", "whyMeta", "noPage", "facebook", "instagram", "tiktok", "whatsapp", "youtube", "bar", "barMeta", "noComments", "noMessages"] as const) expect(t[k].length).toBeGreaterThan(3);
     }
     // the Kurdish title is an instruction, not "your accounts were connected"
     expect(ckb.assistant.connect.title).toContain("پەیوەست بکە");
@@ -126,7 +126,7 @@ describe("a shortcut in a shop with nothing connected", () => {
   const tool = (name: string, data: unknown, v: ViewBlock[]) =>
     defineRead({ name, description: "x", schema: z.object({}).strict(), kinds: ["shop"], permission: "read", risk: "read", label: () => "reading", run: async () => ({ data, view: v }) });
   const zeros = tool("orders_summary", { orders: 0 }, [{ kind: "note", text: "No orders" }]);
-  const run = async (accounts: unknown, quick: "orders" | "comments" = "orders") => {
+  const run = async (accounts: unknown, quick: "orders" | "comments" | "messages" | "today" = "orders") => {
     const events: ChatEvent[] = [];
     store.loadMessages.mockResolvedValue([]);
     let n = 0;
@@ -145,6 +145,42 @@ describe("a shortcut in a shop with nothing connected", () => {
     const msg = await run({ platforms: { facebook: [], instagram: [], tiktok: [], youtube: [] }, whatsapp: { connected: false } }, "comments");
     expect(msg.content).toBe(en.assistant.connectFirst.bar);
     expect(msg.meta?.blocks?.map((b) => b.kind)).toEqual(["accounts"]);
+  });
+  const lists = { facebook: [], instagram: [], tiktok: [], youtube: [] };
+  const kinds = (m: { meta?: { blocks?: ViewBlock[] } }) => m.meta?.blocks?.map((b) => b.kind);
+  it("with only TikTok or YouTube, says where comments and messages come from instead of announcing an empty list", async () => {
+    for (const platforms of [{ ...lists, tiktok: [{ name: "x" }] }, { ...lists, youtube: [{ name: "x" }] }]) {
+      const c = await run({ platforms, whatsapp: { connected: false } }, "comments");
+      expect(c.content).toBe(en.assistant.connectFirst.noComments);
+      expect(kinds(c)).toEqual(["accounts"]);
+      vi.clearAllMocks();
+      const m = await run({ platforms, whatsapp: { connected: false } }, "messages");
+      expect(m.content).toBe(en.assistant.connectFirst.noMessages);
+      expect(kinds(m)).toEqual(["accounts"]);
+      vi.clearAllMocks();
+    }
+  });
+  it("with only TikTok, today keeps its numbers and adds the card", async () => {
+    const msg = await run({ platforms: { ...lists, tiktok: [{ name: "x" }] }, whatsapp: { connected: false } }, "today");
+    expect(msg.content).toBe(en.assistant.connectFirst.barMeta);
+    expect(kinds(msg)).toEqual(["note", "accounts"]);
+  });
+  it("with only WhatsApp, comments need Facebook or Instagram while messages are shown as they are", async () => {
+    const c = await run({ platforms: lists, whatsapp: { connected: true } }, "comments");
+    expect(c.content).toBe(en.assistant.connectFirst.noComments);
+    expect(kinds(c)).toEqual(["accounts"]);
+    vi.clearAllMocks();
+    const m = await run({ platforms: lists, whatsapp: { connected: true } }, "messages");
+    expect(m.content).toBe(en.chat.quick.messages.lead);
+    expect(kinds(m)).toEqual(["note"]);
+  });
+  it("does not call an unreadable WhatsApp state 'not connected'", async () => {
+    const data = { platforms: { ...lists, tiktok: [{ name: "x" }] } };
+    expect(onlyVideoConnectedIn(data)).toBe(false);
+    expect((await run(data, "messages")).content).toBe(en.chat.quick.messages.lead);
+    expect(noCommentSourceIn(data)).toBe(true);
+    expect(noCommentSourceIn(null)).toBe(false);
+    expect(noCommentSourceIn({ platforms: {} })).toBe(false);
   });
   it("adds no card once something is connected", async () => {
     const msg = await run({ platforms: { facebook: [{ name: "Page" }], instagram: [], tiktok: [], youtube: [] }, whatsapp: { connected: false } });

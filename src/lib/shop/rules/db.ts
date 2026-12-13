@@ -9,9 +9,11 @@ import type { Prisma } from "@/generated/prisma/client";
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
 import { typedText } from "@/lib/whatsapp/webhook";
+import { storeCaps, type StorePlan } from "../plans";
+import { aiPlanOf } from "../tenant-plans";
 import type { RuleRecord, RuleUsage } from "./engine";
 import type { StoredMessage } from "./preview";
-import { parseRuleSpec, specHash, type RuleSpecT } from "./spec";
+import { parseRuleSpec, postIdsOf, specHash, type RulePost, type RuleSpecT } from "./spec";
 import { MAX_ACTIVE_RULES } from "./types";
 
 /** How many rules (any status but ARCHIVED) one shop may hold: a pile of paused rules is clutter, not safety. */
@@ -221,6 +223,32 @@ export async function storeSwitches(storeId: string): Promise<{ automatic: boole
   return s ? { automatic: s.automationEnabled, pausedReason: s.pausedReason } : null;
 }
 
+/**
+ * Why automatic replies leave a named post alone (so a rule for it can never act), or null when they cover it. The same conditions, in
+ * the same order, as the pipeline's gate (src/lib/shop/gate.ts): the post's own switch, its age, the shop's "nothing older than" date
+ * and the plan's number of posts.
+ */
+export type PostGap = "post_off" | "post_expired" | "post_before_stop" | "post_slots";
+
+export async function postGap(storeId: string, post: RulePost, now = new Date()): Promise<PostGap | null> {
+  const platform = post.platform;
+  const ids = postIdsOf(post);
+  if (!platform || !ids.length) return null;
+  const [store, row] = await Promise.all([
+    db.store.findUnique({ where: { id: storeId }, select: { tenantId: true, plan: true, expiryDays: true, stopBefore: true } }),
+    db.postAutomation.findFirst({ where: { storeId, platform, externalPostId: { in: ids } }, select: { enabled: true, activeUntil: true, postCreatedAt: true } }),
+  ]);
+  if (!store) return null;
+  if (row && !row.enabled) return "post_off";
+  const created = row?.postCreatedAt ?? (post.at ? new Date(post.at) : now);
+  if ((row?.activeUntil.getTime() ?? created.getTime() + store.expiryDays * DAY) <= now.getTime()) return "post_expired";
+  if (store.stopBefore && created < store.stopBefore) return "post_before_stop";
+  const slots = storeCaps(store.plan as StorePlan, await aiPlanOf(store.tenantId)).posts;
+  if (slots == null) return null;
+  const newer = await db.postAutomation.count({ where: { storeId, enabled: true, activeUntil: { gt: now }, postCreatedAt: { gt: created } } });
+  return newer >= slots ? "post_slots" : null;
+}
+
 /** How many rules the shop holds that are not deleted. */
 export function countStored(storeId: string): Promise<number> {
   return db.shopRule.count({ where: { storeId, status: { in: LIVE_STATUSES } } });
@@ -264,17 +292,19 @@ export async function setRuleStatus(tenantId: string, id: string, from: readonly
  * words: they go to the person's screen, never to the model.
  */
 export async function recentInbound(storeId: string, spec: RuleSpecT, days: number, take = 400, now = new Date()): Promise<StoredMessage[]> {
+  const posts = spec.trigger.posts;
   const rows = await db.conversationMessage.findMany({
     where: {
       storeId,
       direction: "INBOUND",
       channelType: spec.trigger.channel === "comment" ? "COMMENT" : "DM",
       platform: { in: [...spec.trigger.platforms] },
+      ...(posts ? { externalThreadId: { in: posts.flatMap(postIdsOf) } } : {}),
       createdAt: { gte: new Date(now.getTime() - days * DAY) },
     },
     orderBy: { createdAt: "desc" },
     take,
-    select: { id: true, content: true, platform: true, commentType: true, intent: true, language: true, confidence: true },
+    select: { id: true, content: true, platform: true, externalThreadId: true, commentType: true, intent: true, language: true, confidence: true },
   });
   return rows
     .filter((r) => (r.content ?? "").trim())
@@ -285,6 +315,7 @@ export async function recentInbound(storeId: string, spec: RuleSpecT, days: numb
         text: spec.trigger.channel === "dm" ? typedText(content).trim() : content.trim(),
         channel: spec.trigger.channel,
         platform: r.platform as StoredMessage["platform"],
+        ...(posts ? { postId: r.externalThreadId } : {}),
         viaVoice: spec.trigger.channel === "dm" && content.trimStart().startsWith("[audio]"),
         type: r.commentType,
         intent: r.intent,

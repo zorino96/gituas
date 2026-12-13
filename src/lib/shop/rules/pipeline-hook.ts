@@ -22,6 +22,8 @@ export interface RuleInput {
   storeId: string;
   messageId: string;
   platform: RulePlatform;
+  /** Comments: every id Meta gave for the post the comment is on (see ShopEvent.samePostId). Missing = not known. */
+  postIds?: readonly string[];
   /** The author of a comment, the sender of a chat: whose caps count. Without one no rule runs (a cap cannot be kept). */
   buyerKey: string | null;
   /** Where a pause would be written: the comment's id, or the sender's id. */
@@ -100,7 +102,7 @@ async function decide(i: RuleInput & { buyerKey: string }): Promise<Readonly<Rul
   // runs and the private-reply count are not read. This stays AFTER the check above on purpose: a re-run classifies the message again,
   // and a label that changed must not make it lose the decision the first run already took.
   const prepared = prepareText(i.text);
-  const matching = rules.filter((r) => matchTrigger(r.spec.trigger, { channel: i.channel, platform: i.platform, text: prepared, viaVoice: i.viaVoice, c: i.c }).ok);
+  const matching = rules.filter((r) => matchTrigger(r.spec.trigger, { channel: i.channel, platform: i.platform, postIds: i.postIds, text: prepared, viaVoice: i.viaVoice, c: i.c }).ok);
   if (!matching.length) return NO_RULE;
 
   const needsPrivateCheck = i.channel === "comment" && matching.some((r) => !!actionsOf(r.spec).reply);
@@ -111,6 +113,7 @@ async function decide(i: RuleInput & { buyerKey: string }): Promise<Readonly<Rul
   const input: PickInput = {
     channel: i.channel,
     platform: i.platform,
+    postIds: i.postIds,
     text: i.text,
     viaVoice: i.viaVoice,
     c: i.c,

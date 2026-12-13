@@ -8,10 +8,11 @@ import { workspaceVideos } from "@/lib/advideo/limits";
 import { imageEnabled } from "@/lib/ai/image";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
-import { aiNotInPlan } from "@/lib/ai/not-in-plan";
+import { aiNotInPlan, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
 import { db } from "@/lib/db";
 import { interviewDone, loadProfiles, profileEnabled, type Profile } from "@/lib/shop/profile";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
+import { limitsOf } from "@/lib/shop/tenant-plans";
 
 export interface AssistantConnections {
   facebook: { connected: boolean; name?: string };
@@ -73,8 +74,10 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
   const renamed = await healStoreNames(tenantId, stores, named);
   // What each owner told Gituas about their work (only while the interview is switched on); their own words, no buyer data.
   const profiles = profileEnabled() ? await loadProfiles(stores.map((s) => s.id)) : null;
-  const [allowance, videos, images, waiting, products, rules] = await Promise.all([
+  const [allowance, limits, videos, images, waiting, products, rules] = await Promise.all([
     allowanceOf({ scope: tenantId }).catch(() => null),
+    // The plan's own numbers decide whether pictures and videos are in it at all (a Free plan has none), not the allowance.
+    limitsOf(tenantId).catch(() => null),
     video ? workspaceVideos(tenantId).catch(() => null) : null,
     imageEnabled() ? imagesLeft(tenantId).catch(() => null) : null,
     db.conversationMessage.count({ where: { store: { tenantId }, outcome: "FLAGGED", createdAt: { gt: new Date(now - 7 * DAY) } } }).catch(() => null),
@@ -85,6 +88,8 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       ? db.shopRule.groupBy({ by: ["status"], where: { tenantId, status: { in: ["ACTIVE", "PAUSED", "PAUSED_AUTO"] } }, _count: { _all: true } }).catch(() => null)
       : null,
   ]);
+  const media = mediaNotInPlan(limits);
+  const notInPlan = mediaNotInPlanNote(limits, { pictures: imageEnabled(), videos: video });
   return {
     today: new Date(now).toISOString().slice(0, 10),
     // Who the owner says they are (from their own answer to "how does your page earn for you?"): a creator is not spoken to as a seller.
@@ -117,14 +122,12 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
     ...(!connections.facebook.connected && !connections.instagram.connected && !connections.tiktok.connected && !connections.youtube.connected && !stores.some((s) => s.waPhoneNumberId)
       ? { nothingConnected: "No account is connected yet. When the person asks for anything that needs one (post, reply, orders, comments, messages, selling), call show_accounts in the same turn so the Connect buttons are under your answer, and say in one or two sentences that they press Connect for Facebook, Instagram, TikTok or WhatsApp first. Never answer with only questions." }
       : {}),
-    // A Free workspace has no AI allowance at all: say so, instead of "100% used" (which reads as "back next month").
-    aiAllowance: aiNotInPlan(allowance)
-      ? { includedInThisPlan: false, note: "AI videos and pictures are NOT part of this plan (it is not used up and it does not restart next month). Tell the person in one line that AI pictures and videos come with a paid plan, and give the Upgrade link (get_plan). Never say the month's AI is used up." }
-      : allowance
-        ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100) }
-        : null,
-    aiVideos: aiNotInPlan(allowance) ? undefined : videos ? { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left, blockedUntilTomorrow: videos.today.used >= videos.today.max ? true : undefined } : undefined,
-    aiPicturesLeft: aiNotInPlan(allowance) ? undefined : (images ?? undefined),
+    // The words allowance is real on every plan (Free has a small one) and can be used up. Only a workspace with no allowance at all reads as none.
+    aiAllowance: allowance && !aiNotInPlan(allowance) ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100) } : null,
+    // AI pictures and videos are a separate question: a Free plan has none of them ("comes with a paid plan"), which is not "used up".
+    aiPicturesAndVideosNotInPlan: notInPlan ? `${notInPlan} Give the Upgrade link (get_plan).` : undefined,
+    aiVideos: media.videos ? undefined : videos ? { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left, blockedUntilTomorrow: videos.today.used >= videos.today.max ? true : undefined } : undefined,
+    aiPicturesLeft: media.pictures ? undefined : (images ?? undefined),
     messagesWaitingForOwnerThisWeek: waiting,
     automaticRules: rules ? { active: rules.filter((r) => r.status === "ACTIVE").reduce((n, r) => n + r._count._all, 0), paused: rules.filter((r) => r.status !== "ACTIVE").reduce((n, r) => n + r._count._all, 0) } : undefined,
     productNames: products.map((p) => p.name.slice(0, 80)),

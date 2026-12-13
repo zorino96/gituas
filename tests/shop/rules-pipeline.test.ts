@@ -48,6 +48,8 @@ vi.mock("@/lib/orders/auto", () => ({ openOrder: vi.fn(async () => null) }));
 vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 10 })) }));
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 
+import { openOrder } from "@/lib/orders/auto";
+import { AI_NOTICE } from "@/lib/shop/ai-notice";
 import { processMessage, type Classify } from "@/lib/shop/pipeline";
 import { addressRule, flagRule, infoRule } from "./rules-fixtures";
 
@@ -246,6 +248,110 @@ describe("a comment, rules switched on", () => {
     expect(world.runs).toHaveLength(1);
     expect(world.runs[0].status).toBe("DRY");
     expect(slots.takeDaily).not.toHaveBeenCalled();
+  });
+});
+
+describe("a rule for one post: whoever comments there gets the owner's exact text", () => {
+  const OWNER_TEXT = "Salam gyan\nناونیشان: هەولێر، شەقامی گوڵان 🌹";
+  const postRule = (over: Record<string, unknown> = {}) =>
+    infoRule({
+      name: "This post",
+      trigger: { channel: "comment", platforms: ["META_FACEBOOK"], posts: [{ post: "https://www.facebook.com/111/posts/222", platform: "META_FACEBOOK", id: "111_222" }], productCard: "replace", ...over },
+      actions: [{ do: "reply", texts: { default: OWNER_TEXT } }],
+      examples: [{ text: "nice", match: true }],
+    });
+  const onPost = (post: string, content = "😍 nice") => ({ ...aComment(content), externalThreadId: post });
+  beforeEach(() => {
+    process.env.SHOP_RULES_ENABLED = "1";
+    world.rules = [rule("general", infoRule()), rule("post", postRule())];
+  });
+
+  it("answers any comment on the post, and leaves every other post exactly as it was", async () => {
+    world.msg = onPost("111_222");
+    await processMessage("m1", { classify: labelled("PRAISE", "none", "ckb") });
+    expect(world.jobs.map((j) => j.kind).sort()).toEqual(["PRIVATE_REPLY", "PUBLIC_REPLY"]);
+    expect(textOf(jobOf("PRIVATE_REPLY"))).toBe(OWNER_TEXT);
+    expect(jobOf("PUBLIC_REPLY")?.payload.requiresPrivate).toBe(true);
+    expect(world.runs).toMatchObject([{ ruleId: "post", status: "DONE" }]);
+
+    Object.assign(world, { jobs: [], outcomes: [], runs: [], next: 0, msg: onPost("111_333") });
+    await processMessage("m1", { classify: labelled("PRAISE", "none", "ckb") });
+    expect(jobOf("PRIVATE_REPLY")).toBeUndefined(); // the usual public thank-you and nothing else
+    expect(world.runs).toHaveLength(0);
+  });
+
+  it("goes before a general rule that matches too, with one reply in all", async () => {
+    world.msg = onPost("111_222", "info");
+    await processMessage("m1", { classify: labelled("QUESTION", "delivery") });
+    expect(world.jobs.filter((j) => j.kind === "PRIVATE_REPLY")).toHaveLength(1);
+    expect(textOf(jobOf("PRIVATE_REPLY"))).toBe(OWNER_TEXT);
+    expect(world.runs.find((r) => r.ruleId === "general")).toMatchObject({ status: "SKIPPED", reason: "reply_taken" });
+  });
+
+  it("finds the post through the second id Meta gives (the ad copy of a boosted post)", async () => {
+    world.msg = onPost("999_888");
+    await processMessage("m1", { classify: labelled("OTHER", "none"), samePostId: "111_222" });
+    expect(textOf(jobOf("PRIVATE_REPLY"))).toBe(OWNER_TEXT);
+  });
+
+  it("a person already answered on the post is not answered again under the ad copy of the same post", async () => {
+    world.msg = onPost("999_888");
+    db.conversationMessage.count.mockImplementation(async (a: { where: { externalThreadId: { in?: string[] } } }) => (a.where.externalThreadId.in?.includes("111_222") ? 1 : 0));
+    await processMessage("m1", { classify: labelled("QUESTION", "price"), samePostId: "111_222" });
+    expect(world.jobs).toHaveLength(0);
+  });
+
+  it("a person who comments twice on the post gets the text once, and no default answer either", async () => {
+    const answered: string[] = [];
+    db.conversationMessage.count.mockImplementation(async (a: { where: { externalThreadId: string } }) => answered.filter((p) => p === a.where.externalThreadId).length);
+    for (const id of ["m1", "m2"]) {
+      world.msg = { ...onPost("111_222", "price?"), id, externalMessageId: `c-${id}` };
+      await processMessage(id, { classify: labelled("QUESTION", "price") });
+      if (lastOutcome()?.outcome === "AUTO_REPLIED") answered.push("111_222");
+    }
+    expect(world.jobs.filter((j) => j.kind === "PRIVATE_REPLY").map(textOf)).toEqual([OWNER_TEXT]);
+    expect(world.jobs.every((j) => j.messageId === "m1")).toBe(true);
+  });
+
+  it("answers 'I want it' too, and the order is still opened for the owner", async () => {
+    world.msg = onPost("111_222", "I want it");
+    await processMessage("m1", { classify: labelled("ORDER", "none") });
+    expect(textOf(jobOf("PRIVATE_REPLY"))).toBe(OWNER_TEXT);
+    expect(openOrder).toHaveBeenCalledTimes(1);
+  });
+
+  it("never answers a complaint or spam there, nor a person already answered on the post today, nor past the shop's replies of the day", async () => {
+    for (const type of ["COMPLAINT", "SPAM", "ABUSE"]) {
+      Object.assign(world, { jobs: [], runs: [], next: 0, msg: onPost("111_222") });
+      await processMessage("m1", { classify: labelled(type, "none") });
+      expect(world.jobs, type).toHaveLength(0);
+    }
+    Object.assign(world, { jobs: [], runs: [], next: 0, msg: onPost("111_222") });
+    db.conversationMessage.count.mockResolvedValue(1);
+    await processMessage("m1", { classify: labelled("OTHER", "none") });
+    expect(world.jobs).toHaveLength(0);
+    expect(world.runs).toMatchObject([{ ruleId: "post", status: "SKIPPED", reason: "limited" }]);
+    db.conversationMessage.count.mockResolvedValue(0);
+    db.outboxJob.count.mockResolvedValue(100); // Free: 100 replies a day
+    await processMessage("m1", { classify: labelled("OTHER", "none") });
+    expect(lastOutcome()).toMatchObject({ outcome: "SKIPPED", outcomeReason: "daily_cap" });
+    expect(world.jobs).toHaveLength(0);
+  });
+
+  it("tells the buyer an AI answers where the notice is on, with the owner's text whole after it", async () => {
+    world.msg = { ...onPost("111_222"), store: { ...store, aiNotice: true } };
+    await processMessage("m1", { classify: labelled("OTHER", "none", "en") });
+    const text = textOf(jobOf("PRIVATE_REPLY"))!;
+    expect(text.startsWith(AI_NOTICE.en)).toBe(true);
+    expect(text.endsWith(`\n\n${OWNER_TEXT}`)).toBe(true);
+  });
+
+  it("in test mode it only writes down what it would have done", async () => {
+    process.env.RULES_DRY_RUN = "1";
+    world.msg = onPost("111_222", "hello");
+    await processMessage("m1", { classify: labelled("OTHER", "none") });
+    expect(world.jobs).toHaveLength(0);
+    expect(world.runs).toMatchObject([{ ruleId: "post", status: "DRY" }]);
   });
 });
 

@@ -41,6 +41,7 @@ export const FIELD = {
   shop: w("دووکان", "المتجر", "Shop"),
   name: w("ناو", "الاسم", "Name"),
   rule: w("یاسا", "القاعدة", "Rule"),
+  post: w("پۆست", "المنشور", "Post"),
   limits: w("سنوورەکان", "الحدود", "Limits"),
   status: w("دۆخ", "الحالة", "Status"),
   example: w("نموونە", "مثال", "Example"),
@@ -97,6 +98,29 @@ export const NOTE = {
     () => `تردّ قاعدة الرسائل الخاصة على من كتب فقط، وخلال ${num(24, "ar")} ساعة من رسالته.`,
     () => "A private-message rule answers only the person who wrote, within 24 hours of their message.",
   ),
+  /** The named post is one that automatic replies leave alone: the rule would be on and never act. By the reason (PostGap). */
+  postGap: {
+    post_off: w(
+      "وەڵامدانەوەی خۆکار بۆ ئەم پۆستە کوژاوەتەوە، بۆیە یاساکە هیچ نانێرێت. لە پەڕەی «وەڵامی خۆکار» بۆ ئەم پۆستە دایبگیرسێنە.",
+      "الردود التلقائية متوقفة لهذا المنشور، لذلك لن ترسل القاعدة شيئًا. شغّلها لهذا المنشور من صفحة الردود التلقائية.",
+      "Automatic replies are switched off for this post, so the rule will send nothing. Switch them on for this post on the Auto replies page.",
+    ),
+    post_expired: w(
+      "ئەم پۆستە کۆنترە لەو ماوەیەی وەڵامدانەوەی خۆکار دەیگرێتەوە، بۆیە یاساکە هیچ نانێرێت. لەسەر پۆستێکی نوێتر کار دەکات.",
+      "هذا المنشور أقدم من المدة التي تعمل فيها الردود التلقائية، لذلك لن ترسل القاعدة شيئًا. ستعمل على منشور أحدث.",
+      "This post is older than the days automatic replies run for, so the rule will send nothing. It works on a newer post.",
+    ),
+    post_before_stop: w(
+      "ئەم پۆستە کۆنترە لەو ڕێکەوتەی دیاریت کردووە بۆ وەڵامدانەوەی خۆکار، بۆیە یاساکە هیچ نانێرێت هەتا ڕێکەوتەکە دەگۆڕیت.",
+      "هذا المنشور أقدم من التاريخ الذي حددته للردود التلقائية، لذلك لن ترسل القاعدة شيئًا حتى تغيّر التاريخ.",
+      "This post is older than the date you set for automatic replies, so the rule will send nothing until you change that date.",
+    ),
+    post_slots: w(
+      "پلانەکەت تەنها وەڵامی کۆمێنتی چەند پۆستێکی نوێ دەداتەوە و ئەم پۆستەیان تێدا نییە، بۆیە یاساکە هیچ نانێرێت. پلانێکی بەرزتر پۆستی زیاتر دەگرێتەوە.",
+      "خطتك ترد على تعليقات عدد محدود من أحدث المنشورات وهذا ليس منها، لذلك لن ترسل القاعدة شيئًا. الخطة الأعلى تشمل منشورات أكثر.",
+      "Your plan answers comments on a limited number of your newest posts and this is not one of them, so the rule will send nothing. A higher plan covers more posts.",
+    ),
+  } as Record<"post_off" | "post_expired" | "post_before_stop" | "post_slots", Words>,
   textsRule: w(
     "هەر کڕیارێک دەقی زمانی خۆی وەردەگرێت؛ ئەوانی تر دەقی سەرەکی وەردەگرن.",
     "كل مشترٍ يحصل على النص بلغته؛ والباقون يحصلون على النص الأساسي.",

@@ -121,4 +121,75 @@ describe("reading all the comments of a post", () => {
     const r = await readFacebookPost("t1", parsePostRef("https://www.facebook.com/other/posts/1234567890123")!, { max: 500, deadline: Date.now() + 30_000 });
     expect(r).toEqual({ ok: false, reason: "not_found" });
   });
+
+  const link = () => parsePostRef("instagram.com/reel/DAbCdEfGh12")!;
+  const refusal = (status: number, error: unknown) => ({ ok: false, status, json: async () => ({ error }) }) as Response;
+  const commentCalls = () => urls.filter((u) => u.includes("/comments")).length;
+  const read = (ms = 30_000) => readInstagramPost("t1", link(), { self, max: 500, deadline: Date.now() + ms });
+
+  it("reads a post whose comment has a reply (Graph wraps replies in data), and knows the reply is ours", async () => {
+    answer((u) =>
+      u.includes("/ig1/media")
+        ? page(media)
+        : page([
+            { id: "c1", text: "price?", username: "u1", replies: { data: [{ id: "r1", text: "10" }] } },
+            { id: "c2", text: "hi", username: "u2" },
+            { id: "r1", text: "10", username: "shop", from: { id: "ig1" } },
+          ]),
+    );
+    const r = await read();
+    expect(r.ok && r.post.comments.map((c) => [c.id, c.replies.map((x) => [x.id, x.fromUs])])).toEqual([["c1", [["r1", true]]], ["c2", []]]);
+  });
+
+  it("tries a passing failure once more, with fewer rows when it came from Meta, and logs only the codes", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    for (const fail of [() => refusal(500, { code: 1, error_subcode: 99, type: "OAuthException", message: "SECRET WORDS" }), () => refusal(400, { code: 2, is_transient: true }), () => { throw new TypeError("fetch failed https://x?access_token=TOK"); }]) {
+      urls.length = 0;
+      warn.mockClear();
+      answer((u) => (u.includes("/ig1/media") ? page(media) : commentCalls() === 1 ? fail() : page(comments(1, 3))));
+      const r = await read();
+      expect(r.ok && r.read).toBe(3);
+      expect(commentCalls()).toBe(2);
+      expect(warn).toHaveBeenCalledTimes(1);
+      const line = warn.mock.calls[0].join(" ");
+      expect(line).toContain("[post-comments] IG comments failed:");
+      expect(line).not.toMatch(/TOK|SECRET|https?:|DAbCdEfGh12/);
+    }
+    answer((u) => (u.includes("/ig1/media") ? page(media) : refusal(500, { code: 1, error_subcode: 99, type: "OAuthException" })));
+    urls.length = 0;
+    warn.mockClear();
+    expect(await read()).toEqual({ ok: false, reason: "failed" });
+    expect(urls.filter((u) => u.includes("/comments")).map((u) => new URL(u).searchParams.get("limit"))).toEqual(["50", "20"]);
+    expect(warn.mock.calls[0][0]).toBe("[post-comments] IG comments failed: status=500 code=1 subcode=99 type=OAuthException try=1 retrying");
+    warn.mockRestore();
+  });
+
+  it("does not try again on a rate limit, a dead token, a plain refusal, or with no time left", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    for (const [status, error] of [[400, { code: 4, is_transient: true }], [403, { code: 17 }], [500, { code: 32 }], [400, { code: 613 }], [401, { code: 190 }], [429, {}], [400, { code: 100 }]] as const) {
+      urls.length = 0;
+      answer((u) => (u.includes("/ig1/media") ? page(media) : refusal(status, error)));
+      expect(await read()).toEqual({ ok: false, reason: "failed" });
+      expect(commentCalls(), JSON.stringify(error)).toBe(1);
+    }
+    urls.length = 0;
+    answer((u) => (u.includes("/ig1/media") ? page(media) : refusal(500, {})));
+    expect((await read(2_000)).ok).toBe(false);
+    expect(commentCalls()).toBe(1);
+    warn.mockRestore();
+  });
+
+  it("a post with no comment at all is an empty list even when its comments edge fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    answer((u) => (u.includes("/ig1/media") ? page([{ ...media[1], comments_count: 0 }]) : refusal(400, { code: 100 })));
+    expect(await read()).toMatchObject({ ok: true, read: 0, more: false, post: { id: "m1", comments: [] } });
+    warn.mockRestore();
+  });
+
+  it("does not say 'not found' when the account's posts could not be read to the end", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    answer((u) => (u.includes("after=") ? refusal(400, { code: 4 }) : page([media[0]], "https://graph.instagram.com/v21.0/ig1/media?after=P2&access_token=TOK")));
+    expect(await read()).toEqual({ ok: false, reason: "failed" });
+    warn.mockRestore();
+  });
 });

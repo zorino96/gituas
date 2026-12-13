@@ -84,7 +84,12 @@ export async function readPostComments(
     accountsRead(tenantId, conns),
     withinDeadline(
       deadline,
-      () => (platform === "IG" ? readInstagramPost(tenantId, ref, { self: { id: conns.META_INSTAGRAM.accountId, username: conns.META_INSTAGRAM.name }, max, deadline }) : readFacebookPost(tenantId, ref, { max, deadline })),
+      () =>
+        (platform === "IG" ? readInstagramPost(tenantId, ref, { self: { id: conns.META_INSTAGRAM.accountId, username: conns.META_INSTAGRAM.name }, max, deadline }) : readFacebookPost(tenantId, ref, { max, deadline })).catch((e: unknown) => {
+          // Meta's own refusals are logged where they are met; this is our side breaking, which withinDeadline would hide. Only the kind of error.
+          console.error("[post-comments]", platform, "read threw:", e instanceof Error ? e.name : "unknown");
+          throw e;
+        }),
       { minMs: 3_000 },
     ),
   ]);

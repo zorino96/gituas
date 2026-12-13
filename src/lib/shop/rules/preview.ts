@@ -9,9 +9,9 @@ import { classifyByRules } from "../classify-rules";
 import { COMMENT_TYPES, INTENTS, type Classification, type CommentType, type Intent } from "../policy";
 import { LANGS } from "../money";
 import { pickRule, type PickInput, type RuleReply, type RuleRecord } from "./engine";
-import { needsLabel } from "./match";
+import { namedPost, needsLabel } from "./match";
 import { scriptsOf } from "./fold";
-import type { RuleSpecT } from "./spec";
+import { postIdsOf, type RuleSpecT } from "./spec";
 import {
   BACKTEST_MIN_SAMPLE, BACKTEST_REFUSE, BACKTEST_WARN,
   type Lang, type LintIssue, type ReasonCode, type RuleChannel, type RulePlatform,
@@ -89,10 +89,13 @@ function pseudoRule(spec: RuleSpecT): RuleRecord {
   return { id: "preview", version: 0, priority: 100, createdAt: new Date(0), spec };
 }
 
+/** The try-out is made on the rule's first platform; a rule for named posts is tried as a comment on one of them. */
 function pickInput(spec: RuleSpecT, text: string, c: Classification | null, ctx: PreviewContext): PickInput {
+  const post = spec.trigger.posts?.find((p) => p.platform === spec.trigger.platforms[0]);
   return {
     channel: spec.trigger.channel,
     platform: spec.trigger.platforms[0],
+    ...(post ? { postIds: postIdsOf(post) } : {}),
     text,
     viaVoice: ctx.viaVoice ?? false,
     c,
@@ -158,6 +161,8 @@ export interface StoredMessage {
   text: string;
   channel?: RuleChannel;
   platform?: RulePlatform;
+  /** Comments: the post it is on. */
+  postId?: string | null;
   viaVoice?: boolean;
   type?: string | null;
   intent?: string | null;
@@ -168,7 +173,7 @@ export interface StoredMessage {
 export interface BacktestResult {
   /** Messages given. */
   total: number;
-  /** Of the rule's channel and platforms and with a label (stored, or given by the free classifier): the ones it was judged on. */
+  /** Of the rule's channel, platforms and (when it names posts) posts, and with a label (stored, or given by the free classifier): the ones it was judged on. */
   considered: number;
   /**
    * Messages of the rule's channel and platforms that could not be judged: nothing stored a label on them, the free classifier cannot
@@ -215,6 +220,8 @@ export function backtestRule(
   for (const m of messages) {
     if (m.channel && m.channel !== spec.trigger.channel) continue;
     if (m.platform && !spec.trigger.platforms.includes(m.platform)) continue;
+    const postIds = m.postId ? [m.postId] : [];
+    if (spec.trigger.posts && !(m.platform && namedPost(spec.trigger, m.platform, postIds))) continue;
     const label = storedLabel(m) ?? labelFor(spec, m.text, undefined, classify).c;
     if (!label) {
       out.unjudged++;
@@ -223,6 +230,7 @@ export function backtestRule(
     out.considered++;
     const input = pickInput(spec, m.text, label, { ...opts.ctx, viaVoice: m.viaVoice ?? opts.ctx?.viaVoice ?? false });
     if (m.platform) input.platform = m.platform;
+    if (spec.trigger.posts) input.postIds = postIds;
     const t = pickRule(input, [rule]).trace[0];
     if (t.outcome !== "no_match") out.triggered++;
     if (t.outcome === "fired" || t.outcome === "waiting") {
