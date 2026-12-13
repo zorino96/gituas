@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { chatEnabled } from "@/lib/chat/enabled";
 import { dict, getLang } from "@/lib/i18n";
+import { botOffOf } from "@/lib/shop/bot-start";
 import { can, canUseAssistant } from "@/lib/workspace/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { requireWorkspace } from "../../data";
@@ -30,6 +31,7 @@ export default async function ChatThreadPage({ params }: { params: Promise<{ id:
   // Only to know whether anything is connected (a slim "Connect your page" bar above the chat while nothing is); a failed read hides it.
   // Staff who cannot connect accounts (the connect route refuses them) are not shown the buttons.
   const connections = can(ws.role, "configure") ? await loadChatConnections(ws.id, undefined, { light: true }).catch(() => undefined) : undefined;
+  const botOff = ws.kind === "MERCHANT" && can(ws.role, "configure") ? await botOffOf(ws.id) : null;
   return (
     <ChatScreen
       coachOn={coachEnabled()}
@@ -41,6 +43,7 @@ export default async function ChatThreadPage({ params }: { params: Promise<{ id:
       remaining={r.remaining}
       support={{ url: supportWhatsAppUrl(), display: SUPPORT_WHATSAPP_DISPLAY }}
       connections={connections}
+      botOff={botOff}
       getThread={getThreadAction}
       models={{ load: chatModelsAction, save: setThreadModelAction }}
       // A turn of this chat still running (the page was reloaded mid-answer): the screen waits for the answer.

@@ -19,7 +19,6 @@ export const waEn: typeof waCkb = {
   connectedHint: "The bot answers this number while automation is on for your account.",
   connectOk: "WhatsApp connected.",
   disconnect: "Disconnect",
-  disconnectConfirm: "Disconnect WhatsApp from Gituas? The number keeps working, but the bot stops answering.",
   notReady: "WhatsApp connection is not open yet. Coming soon.",
   sdkFailed: "The Facebook window did not open. Allow pop-ups and try again.",
   cancelled: "The connection was not finished.",

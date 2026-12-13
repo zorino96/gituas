@@ -2,6 +2,7 @@ import { coachEnabled } from "@/lib/coach/enabled";
 
 import { chatEnabled } from "@/lib/chat/enabled";
 import { dict, getLang } from "@/lib/i18n";
+import { botOffOf } from "@/lib/shop/bot-start";
 import { can, canUseAssistant } from "@/lib/workspace/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { requireWorkspace } from "../data";
@@ -21,6 +22,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
   const [allConnections, sp] = await Promise.all([loadChatConnections(ws.id), searchParams]);
   // Staff who cannot connect accounts (the connect route refuses them) are not shown connect buttons in the new chat.
   const connections = can(ws.role, "configure") ? allConnections : undefined;
+  const botOff = ws.kind === "MERCHANT" && can(ws.role, "configure") ? await botOffOf(ws.id) : null;
   const support = { url: supportWhatsAppUrl(), display: SUPPORT_WHATSAPP_DISPLAY };
   // The first Facebook or Instagram connection of a shop with no store yet goes on to the setup interview (when it is switched on),
   // the way the Connect buttons in Settings do (connections.setupFirst); the WhatsApp number is there so a first screen with
@@ -48,6 +50,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
       remaining={state?.ok ? state.remaining : null}
       support={support}
       connections={connections}
+      botOff={botOff}
       justConnected={!!sp.connected}
       connectError={typeof sp.error === "string" ? sp.error : undefined}
       getThread={getThreadAction}

@@ -74,6 +74,12 @@ export default async function SettingsPage({
   // The time zone card: for the owner and admins, and not for a workspace opened in Iraq (it is on Baghdad time, zoneOf).
   const zone = can(ws.role, "configure") && ws.region !== "iraq" ? { current: zoneOf(ws), options: zoneOptions(zoneOf(ws)) } : null;
 
+  // The connected WhatsApp number, listed with the other accounts so it can be disconnected here too. Undefined: not a shop, or not readable.
+  const waNumber =
+    ws.kind === "MERCHANT" && can(ws.role, "configure")
+      ? await db.store.findFirst({ where: { tenantId: ws.id, waPhoneNumberId: { not: null } }, select: { waDisplayPhone: true } }).then((s) => (s ? { phone: s.waDisplayPhone ?? "" } : null), () => undefined)
+      : undefined;
+
   return (
     <SettingsClient
       mcp={mcp}
@@ -88,6 +94,7 @@ export default async function SettingsPage({
       setupStores={setupStores.map((s) => ({ id: s.id, name: s.name || (s.igUsername ? `@${s.igUsername}` : "") }))}
       slug={ws.slug}
       whatsappNumber={ws.whatsappNumber}
+      waNumber={waNumber}
       connected={sp.connected}
       connectError={sp.error}
       account={{ email: me?.email ?? null, hasPassword: !!me?.passwordHash }}

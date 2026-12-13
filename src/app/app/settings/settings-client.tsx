@@ -2,10 +2,12 @@
 
 import { Fragment, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 
 import { normalizePhone } from "@/lib/merchant/phone";
 import { disconnectAccountAction, saveWhatsAppAction } from "../actions";
+import { disconnectWhatsAppAction } from "../whatsapp/actions";
 import { useLang, useT } from "@/lib/i18n/client";
 import { ChatCard, type ChatCardState } from "./chat-card";
 import { LanguageCard } from "./language-card";
@@ -46,6 +48,7 @@ function localForm(digits: string): string {
 export function SettingsClient({
   slug,
   whatsappNumber,
+  waNumber,
   connections,
   connected,
   connectError,
@@ -64,6 +67,8 @@ export function SettingsClient({
   account: { email: string | null; hasPassword: boolean };
   slug: string;
   whatsappNumber: string | null;
+  /** The connected WhatsApp Business number (null: none; undefined: the row is not shown). */
+  waNumber?: { phone: string } | null;
   connections: Conn[];
   connected?: string;
   connectError?: string;
@@ -117,6 +122,7 @@ export function SettingsClient({
   const [raw, setRaw] = useState(whatsappNumber ? localForm(whatsappNumber) : "");
   const [saved, setSaved] = useState<string | null>(whatsappNumber);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const router = useRouter();
   const [pending, start] = useTransition();
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
@@ -267,6 +273,38 @@ export function SettingsClient({
             ))}
           </Fragment>
         ))}
+        {waNumber !== undefined && (
+          <>
+            <div className="gm-target">
+              <p>
+                {t.wa.nav} {waNumber ? <span className="gm-badge">{t.wa.connected}</span> : <span className="gm-badge ghost">{s.notConnectedBadge}</span>}
+              </p>
+              <Link href="/app/whatsapp" className={`gm-btn small ${waNumber ? "quiet" : ""}`}>
+                {waNumber ? t.chat.accounts.whatsappOpen : s.connect}
+              </Link>
+            </div>
+            {waNumber && (
+              <div className="gm-target" style={{ paddingInlineStart: 18 }}>
+                <small><bdi dir="ltr">{waNumber.phone}</bdi></small>
+                <button
+                  type="button"
+                  className="gm-btn small quiet"
+                  disabled={pending}
+                  onClick={() => {
+                    if (!window.confirm(t.chat.accounts.waConfirm)) return;
+                    start(async () => {
+                      const r = await disconnectWhatsAppAction().catch(() => null);
+                      if (r?.ok) router.refresh();
+                      else window.alert(t.chat.accounts.waFailed);
+                    });
+                  }}
+                >
+                  {t.wa.disconnect}
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
       <p className="gm-hint">{s.igHint}</p>
 

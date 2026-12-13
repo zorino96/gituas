@@ -16,7 +16,9 @@ import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
 import { opensOnChat } from "./face";
 import { RememberFace } from "./remember-face";
 import { loadChatConnections } from "./assistant/chat-connections";
+import { BotStart } from "./assistant/bot-start";
 import { ConnectFirst } from "./assistant/connect-first";
+import { botOffOf } from "@/lib/shop/bot-start";
 import { connectFirstMode } from "@/lib/chat/connect-first";
 import { TodayBadCod } from "./today-bad-cod";
 import { TodayCoach } from "./today-coach";
@@ -35,6 +37,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const anyConnected = conns.META_FACEBOOK.connected || conns.META_INSTAGRAM.connected;
   // A new owner with nothing connected sees "Connect your page first" at the very top (it goes away with the first connection).
   const firstConns = ws.kind === "MERCHANT" && can(ws.role, "configure") ? await loadChatConnections(ws.id, conns).catch(() => null) : null;
+  const botOff = ws.kind === "MERCHANT" && can(ws.role, "configure") ? await botOffOf(ws.id) : null;
   const connectFirst = firstConns && connectFirstMode(firstConns) ? firstConns : null;
 
   const [{ posts }, { conversations }, insights, promo] = await Promise.all([
@@ -73,6 +76,12 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {connectFirst && (
         <div style={{ marginBottom: 14 }}>
           <ConnectFirst connections={connectFirst} next="/app" />
+        </div>
+      )}
+
+      {botOff && (
+        <div style={{ marginBottom: 14 }}>
+          <BotStart workspaceId={ws.id} off={botOff} />
         </div>
       )}
 

@@ -726,7 +726,11 @@ export function WhatsAppClient({
                 className="gm-btn small quiet"
                 disabled={pending}
                 onClick={() => {
-                  if (window.confirm(t.disconnectConfirm)) start(async () => void (await disconnectWhatsAppAction()));
+                  if (!window.confirm(all.chat.accounts.waConfirm)) return;
+                  start(async () => {
+                    const r = await disconnectWhatsAppAction().catch(() => null);
+                    if (!r?.ok) window.alert(all.chat.accounts.waFailed);
+                  });
                 }}
               >
                 {t.disconnect}

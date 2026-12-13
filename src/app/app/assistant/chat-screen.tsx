@@ -31,8 +31,10 @@ import { readEvents } from "./chat-stream";
 import { httpTransport, type ChatTransport } from "./chat-transport";
 import { Composer, MAX_CHARS } from "./chat-composer";
 import { visibleQuickIds, workspaceMismatch } from "./chat-frame-model";
+import type { BotOff } from "@/lib/shop/bot-start";
 import { connectFirstMode, type FirstScreenConnections } from "@/lib/chat/connect-first";
 import { ConnectCard, ConnectErrorNotice } from "./chat-connect";
+import { BotStart } from "./bot-start";
 import { ConnectFirst } from "./connect-first";
 import { MessageView } from "./chat-messages";
 import { useOwnerType } from "../owner-type-context";
@@ -52,6 +54,8 @@ export interface ChatScreenProps {
   support: { url: string; display: string };
   /** A new chat in a shop with nothing connected offers the connect buttons. */
   connections?: FirstScreenConnections;
+  /** An account is connected but automatic replies were never switched on: the chat asks to turn them on. */
+  botOff?: BotOff | null;
   justConnected?: boolean;
   /** The ?error= code an OAuth callback came back with (shown as one safe sentence). */
   connectError?: string;
@@ -103,6 +107,7 @@ export function ChatScreen({
   remaining,
   support,
   connections,
+  botOff,
   justConnected = false,
   connectError,
   getThread,
@@ -541,8 +546,10 @@ export function ChatScreen({
           {connectError && <ConnectErrorNotice code={connectError} />}
           {/* A chat that already has messages keeps a slim "Connect your page" bar above it while nothing is connected (the full step is the empty chat). */}
           {!empty && connections && firstMode && <ConnectFirst connections={connections} compact />}
+          {!empty && botOff && workspaceId && <BotStart workspaceId={workspaceId} off={botOff} compact />}
           {empty ? (
             <div className="ch-empty">
+              {botOff && workspaceId && <BotStart workspaceId={workspaceId} off={botOff} />}
               {connections && (firstMode ? <ConnectFirst connections={connections} /> : <ConnectCard connections={connections} justConnected={justConnected} />)}
               <span className="ch-avatar big" aria-hidden="true">
                 <Sparkles size={24} />

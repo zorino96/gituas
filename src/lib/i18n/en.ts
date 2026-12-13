@@ -451,6 +451,18 @@ export const en: Dict = {
       dismiss: "Dismiss",
     },
     // The first step on a new owner's first screen, while no account is connected (and a short one when only TikTok or YouTube is).
+    botStart: {
+      title: "Shall I turn your bot on?",
+      waiting: (n: number) => `In the last 7 days ${n} ${n === 1 ? "person" : "people"} wrote to you and the bot did not answer.`,
+      why: "From now on the bot answers customers' messages with AI, and sends a message to anyone who asks in a comment. You can turn it off at any time.",
+      yes: "Yes, turn it on",
+      later: "Not now",
+      done: "Your bot is on.",
+      doneNext: "Add your products so it can give exact prices and stock.",
+      addProduct: "Add a product",
+      settings: "Bot settings",
+      failed: "It could not be turned on. Please try again.",
+    },
     connectFirst: {
       title: "Connect your page first",
       why: "Gituas works on your Facebook, Instagram, TikTok and WhatsApp. Until one is connected, nothing can be posted, and no comment, message or order can come in or be answered.",

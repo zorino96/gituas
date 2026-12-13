@@ -19,7 +19,6 @@ export const waAr: typeof waCkb = {
   connectedHint: "يرد البوت على هذا الرقم ما دامت الأتمتة مفعّلة في حسابك.",
   connectOk: "تم ربط واتساب.",
   disconnect: "فصل",
-  disconnectConfirm: "فصل واتساب عن Gituas؟ يبقى الرقم يعمل، لكن البوت يتوقف عن الرد.",
   notReady: "ربط واتساب غير متاح بعد. قريبًا.",
   sdkFailed: "لم تُفتح نافذة فيسبوك. اسمح بالنوافذ المنبثقة وحاول مجددًا.",
   cancelled: "لم يكتمل الربط.",
