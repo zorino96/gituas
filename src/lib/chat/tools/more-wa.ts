@@ -5,6 +5,7 @@
 //   send_whatsapp_document     a PDF or text file the owner attached, with a caption (chat only: /mcp has no upload for documents)
 //   send_whatsapp_interactive  a tap-to-choose list, a link button, or a "send me your location" button
 //   send_whatsapp_extra        a contact card, a sticker, an emoji reaction to the buyer's last message, or a reply that quotes it
+//   set_chat_bot               the automatic replies on again, or off, in one buyer's chat (chat only)
 //   block_whatsapp_user        block (or unblock) one buyer
 //   set_whatsapp_profile       the public business profile (about, address, description, email, websites, category)
 //   create_whatsapp_qr         a QR code and short link that opens a chat with a ready-typed message
@@ -60,7 +61,7 @@ const T = {
   language: words("زمان", "اللغة", "Language"),
   quoting: words("وەڵام بۆ ئەم نامەیە", "ردّ على هذه الرسالة", "Replying to"),
   sentOk: words("نێردرا.", "تم الإرسال.", "Sent."),
-  botPaused: words("دوای ناردن، وەڵامە خۆکارەکان لەم چاتە دوور دەکەونەوە.", "بعد الإرسال تبتعد الردود التلقائية عن هذه المحادثة.", "After it is sent the automatic replies stay out of this chat."),
+  botPaused: words("دوای ناردن، وەڵامە خۆکارەکان 30 خولەک لەم چاتە دوور دەکەونەوە.", "بعد الإرسال تبتعد الردود التلقائية عن هذه المحادثة 30 دقيقة.", "After it is sent the automatic replies stay out of this chat for 30 minutes."),
   tListTitle: words("لیستی هەڵبژاردن بۆ کڕیار", "قائمة اختيارات للزبون", "Choice list for the customer"),
   tCtaTitle: words("نامە لەگەڵ دوگمەی لینک", "رسالة مع زر رابط", "Message with a link button"),
   tLocTitle: words("داواکردنی شوێن لە کڕیار", "طلب الموقع من الزبون", "Ask the customer for their location"),
@@ -73,6 +74,10 @@ const T = {
   tDocTitle: words("ناردنی فایل", "إرسال ملف", "Send a file"),
   tVoiceTitle: words("نامەی دەنگی", "رسالة صوتية", "Voice note"),
   tVoiceNote: words("دەنگەکە لەلایەن AI ەوە دروست دەکرێت و وەک نامەی دەنگی دەنێردرێت.", "يُولَّد الصوت بالذكاء الاصطناعي ويُرسل كرسالة صوتية.", "The voice is made by AI and sent as an audio message."),
+  tBotOnTitle: words("هەڵگیرساندنەوەی بۆت لەم چاتەدا", "تشغيل البوت في هذه المحادثة", "Turn the bot on in this chat"),
+  tBotOffTitle: words("بێدەنگکردنی بۆت لەم چاتەدا", "إيقاف البوت في هذه المحادثة", "Keep the bot out of this chat"),
+  tBotOnNote: words("ئەگەر دوایین پرسیاری کڕیار بێ وەڵام مابێت، بۆتەکە ئێستا وەڵامی دەداتەوە.", "إذا بقي آخر سؤال للزبون دون رد فسيرد البوت عليه الآن.", "If the customer's last question is still unanswered, the bot answers it now."),
+  tBotOffNote: words("بۆتەکە لەم چاتەدا وەڵام ناداتەوە تا خۆت هەڵیدەگیرسێنیتەوە.", "لن يرد البوت في هذه المحادثة حتى تعيد تشغيله.", "The bot does not answer in this chat until you turn it on again."),
   tBlockTitle: words("بلۆککردنی کڕیار", "حظر الزبون", "Block the customer"),
   tBlockNote: words("کڕیار ناتوانێت نامەت بۆ بنێرێت و تۆش ناتوانیت نامەی بۆ بنێریت تا بلۆکەکە لابەریت.", "لا يستطيع الزبون مراسلتك ولا تستطيع مراسلته حتى ترفع الحظر.", "The customer cannot write to you and you cannot write to them until you unblock."),
   tUnblockTitle: words("لابردنی بلۆکی کڕیار", "رفع الحظر عن الزبون", "Unblock the customer"),
@@ -413,6 +418,54 @@ export const send_voice_note = defineWrite({
   },
 });
 
+// --- set_chat_bot -------------------------------------------------------------------------------------------------------------------------------
+
+export const set_chat_bot = defineWrite({
+  name: "set_chat_bot",
+  description:
+    "Turns the automatic replies back on (on true) or keeps them out (on false) in ONE WhatsApp customer's chat. After the owner answers a chat by hand the bot rests there for 30 minutes and comes back by itself; use this when the owner wants it back at once, or wants to handle that customer alone. " +
+    "With on true the bot also answers the customer's last question now if it was left unanswered. conversation is the id from list_conversations (platform WA). It does not change the shop's automatic replies as a whole: if those are off, the bot stays silent here too.",
+  schema: z.object({ conversation, on: z.boolean() }),
+  kinds: ["shop"],
+  permission: "engage",
+  risk: "standing",
+  riskFor: (args) => ((args as { on?: boolean }).on === false ? "low" : "standing"),
+  label: (lang) => LABEL[lang],
+  async card(ctx, args) {
+    const { readWaChat } = await import("./reads-wa-live");
+    const one = await readWaChat(ctx.tenantId, args.conversation);
+    if (!one.connected) return refuse("WhatsApp is not connected for this shop. The person has to connect it on the WhatsApp screen.");
+    if (!one.found) return refuse(`WhatsApp conversation "${args.conversation.slice(0, 80)}" was not found among this shop's chats of the last 30 days. Use an id from list_conversations with platform WA.`);
+    return card(t(args.on ? "tBotOnTitle" : "tBotOffTitle", ctx), [
+      [t("to", ctx), clip(one.chat.name ?? "", 60) || t("customer", ctx)],
+      [t("note", ctx), t(args.on ? "tBotOnNote" : "tBotOffNote", ctx)],
+    ]);
+  },
+  async execute(ctx, args) {
+    const { readWaChat, waStoreOf } = await import("./reads-wa-live");
+    const [one, store] = await Promise.all([readWaChat(ctx.tenantId, args.conversation), waStoreOf(ctx.tenantId)]);
+    if (!one.connected || !one.found || !store) return fail("That WhatsApp conversation was not found.");
+    const { pauseThread, resumeThread } = await import("@/lib/shop/pause");
+    const { db } = await import("@/lib/db");
+    const buyer = one.chat.buyerId;
+    let answered = false;
+    if (args.on) {
+      await resumeThread(ctx.tenantId, "WHATSAPP", buyer);
+      const { answerMissed } = await import("@/lib/shop/missed");
+      // The lookup takes only a message the pause left; one the owner answered since is not the newest any more, or the pause is newer.
+      const after = one.chat.pausedAt ? new Date(one.chat.pausedAt) : null;
+      if (after) answered = await answerMissed(store.id, buyer, after).catch(() => false);
+    } else await pauseThread(ctx.tenantId, "WHATSAPP", buyer, { forGood: true });
+    const s = await db.store.findUnique({ where: { id: store.id }, select: { automationEnabled: true } });
+    await db.auditLog.create({ data: { tenantId: ctx.tenantId, actor: "USER", action: args.on ? "app.whatsapp_bot_on" : "app.whatsapp_bot_off", reasoning: `Turned the bot ${args.on ? "on" : "off"} in one WhatsApp chat.`, metadata: {} } }).catch(() => undefined);
+    const off = args.on && !s?.automationEnabled;
+    return ok(
+      args.on ? `The bot is on in this chat.${answered ? " The customer's waiting message was taken up." : ""}${off ? " But the shop's automatic replies are switched off, so it stays silent until they are on." : ""}` : "The bot stays out of this chat until it is turned on again.",
+      { platform: "WA", bot: args.on, shop_replies_on: s?.automationEnabled ?? false },
+    );
+  },
+});
+
 // --- block_whatsapp_user (G-70) ----------------------------------------------------------------------------------------------------------------
 
 export const block_whatsapp_user = defineWrite({
@@ -679,6 +732,7 @@ export const MORE_WA_TOOLS: ChatTool[] = [
   send_whatsapp_extra,
   send_whatsapp_document,
   send_voice_note,
+  set_chat_bot,
   block_whatsapp_user,
   create_whatsapp_qr,
   set_whatsapp_profile,

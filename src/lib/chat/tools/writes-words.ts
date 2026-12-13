@@ -54,13 +54,13 @@ export const NEW = {
     "This can no longer be done: things changed after the card was made. Check and ask again.",
   ),
   /**
-   * On the card of a WhatsApp message: the screen's send action pauses the bot in that chat once the owner has answered by hand, and
-   * that pause is for good (it has no end date and nothing in the app removes it), so the card says it cannot be switched back on.
+   * On the card of a WhatsApp message: the screen's send action rests the bot in that chat for 30 minutes once the owner has answered
+   * by hand (src/lib/shop/pause.ts).
    */
   waBotPaused: words(
-    "دوای ناردن، بۆتەکە بۆ هەمیشە لەم گفتوگۆیەدا بێدەنگ دەبێت و ناتوانرێت لە گفتوگۆکە یان لە ئەپەکەوە دووبارە چالاک بکرێتەوە.",
-    "بعد الإرسال سيتوقف البوت عن الرد في هذه المحادثة نهائياً، ولا يمكن إعادة تشغيله من المحادثة ولا من التطبيق.",
-    "After this is sent, the bot stays out of this chat for good: it cannot be switched back on from the chat or from the app.",
+    "دوای ناردن، بۆتەکە 30 خولەک لەم گفتوگۆیەدا بێدەنگ دەبێت، پاشان خۆی دەگەڕێتەوە.",
+    "بعد الإرسال يتوقف البوت عن الرد في هذه المحادثة 30 دقيقة، ثم يعود تلقائياً.",
+    "After this is sent, the bot stays quiet in this chat for 30 minutes, then answers again by itself.",
   ),
   alreadyAnswered: words("ئەم کۆمێنتە پێشتر وەڵامی دووکانەکەی هەیە.", "لهذا التعليق رد سابق من المتجر.", "This comment already has a reply from the shop."),
   done: {

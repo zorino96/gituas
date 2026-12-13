@@ -2,6 +2,13 @@
 export type Lang = "ckb" | "kmr" | "ar" | "ku_latn" | "en";
 export const LANGS: readonly Lang[] = ["ckb", "kmr", "ar", "ku_latn", "en"];
 
+/**
+ * The language an answer is written in. A buyer who types Kurdish in Latin letters ("slaw, ba chanda") is answered in Sorani in its own
+ * letters: asked for "Latin Kurdish" the model writes Kurmanji spelling, which Sorani buyers do not use (owner, 2026-12-13).
+ * A shop `outside` Iraq keeps it: there Latin letters are how Kurdish is written.
+ */
+export const replyLang = (lang: Lang, outside = false): Lang => (lang === "ku_latn" && !outside ? "ckb" : lang);
+
 const EXPONENT: Record<string, number> = { IQD: 0, USD: 2 };
 const ARABIC_SCRIPT = new Set<Lang>(["ckb", "kmr", "ar"]);
 

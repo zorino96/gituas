@@ -166,7 +166,7 @@ export const realDeps: BatchDeps = {
       const r = await withAccounts(platform === "IG" ? { META_INSTAGRAM: accountId } : { META_FACEBOOK: accountId }, () => (platform === "IG" ? replyToComment(tenantId, comment, text) : replyToPageComment(tenantId, comment, text)));
       if (!r.ok) return { ok: false, error: r.error ?? "failed" };
       // The thread is paused, as when the owner answers by hand: the automation stays out of it.
-      await pauseThread(tenantId, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", comment).catch(() => undefined);
+      await pauseThread(tenantId, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", comment, { forGood: true }).catch(() => undefined);
       return { ok: true };
     } catch (e) {
       return fail(e);
@@ -176,7 +176,7 @@ export const realDeps: BatchDeps = {
     try {
       const r = await withAccounts(platform === "IG" ? { META_INSTAGRAM: accountId } : { META_FACEBOOK: accountId }, () => (platform === "IG" ? privateReplyToComment(tenantId, comment, text) : privateReplyToPageComment(tenantId, comment, { text })));
       if (!r.ok) return { ok: false, error: r.error ?? "failed" };
-      await pauseThread(tenantId, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", comment).catch(() => undefined);
+      await pauseThread(tenantId, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", comment, { forGood: true }).catch(() => undefined);
       return { ok: true };
     } catch (e) {
       return fail(e);

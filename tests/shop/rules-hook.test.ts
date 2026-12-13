@@ -9,7 +9,7 @@ const db = vi.hoisted(() => ({
   ruleRun: { findMany: vi.fn(), create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
   usage: { findMany: vi.fn() },
   outboxJob: { count: vi.fn(), findMany: vi.fn() },
-  threadPause: { create: vi.fn() },
+  threadPause: { create: vi.fn(), updateMany: vi.fn() },
 }));
 const slots = vi.hoisted(() => ({ takeDaily: vi.fn(), baghdadDay: vi.fn(() => "2026-10-19") }));
 vi.mock("@/lib/db", () => ({ db }));
@@ -383,6 +383,8 @@ describe("settling the log after the jobs ran", () => {
   it("a pause that was already written is not an error, and a failing log never throws into the pipeline", async () => {
     db.threadPause.create.mockRejectedValue(unique());
     await expect(finishRules(tail([{ do: "pause_thread" }]))).resolves.toBeUndefined();
+    // A rest after an answer by hand becomes a pause without an end.
+    expect(db.threadPause.updateMany).toHaveBeenCalledWith({ where: { tenantId: "t1", platform: "META_FACEBOOK", threadKey: "c1" }, data: { until: null } });
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     db.ruleRun.updateMany.mockRejectedValue(new Error("down"));
     await expect(finishRules(tail([{ do: "flag_owner" }]))).resolves.toBeUndefined();

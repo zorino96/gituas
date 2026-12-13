@@ -39,6 +39,6 @@ export async function sendPrivateReply(req: PrivateReplyRequest): Promise<Privat
     console.warn(`private reply ${req.platform} failed: ${r.error ?? "no detail"}`);
     return { ok: false, reason: privateReplyFailure(r.error ?? "") };
   }
-  await pauseThread(req.tenantId, req.platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", req.commentId);
+  await pauseThread(req.tenantId, req.platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", req.commentId, { forGood: true });
   return { ok: true };
 }

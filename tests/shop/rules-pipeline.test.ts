@@ -413,3 +413,49 @@ describe("a private message, rules switched on", () => {
     expect(world.runs.find((r) => r.messageId === "d2")).toMatchObject({ status: "SKIPPED", reason: "cap_person" });
   });
 });
+
+describe("a chat the bot comes back to, and Kurdish in Latin letters", () => {
+  const smart = async () => vi.mocked((await import("@/lib/shop/smart-glue")).smartTry);
+  beforeEach(() => void db.product.findMany.mockResolvedValue([]));
+  const chatty = (content: string) => ({ ...aChat(content), platform: "WHATSAPP", store: { ...store, aiReplies: true, tenant: { ...store.tenant, region: "IQ" } } });
+
+  it("counts only the pauses in force now", async () => {
+    world.msg = aChat();
+    await processMessage("d1", { classify: labelled("QUESTION", "location") });
+    const where = db.threadPause.count.mock.calls[0][0].where;
+    expect(where).toMatchObject({ tenantId: "t1", threadKey: "u1" });
+    expect(where.OR[0]).toEqual({ until: null });
+    expect(where.OR[1].until.gt).toBeInstanceOf(Date);
+  });
+
+  it("late: a question is answered, a closing 'thanks' or an unsure label is left and marked so it is not asked about again", async () => {
+    (await smart()).mockResolvedValue({ text: "وەڵام", needsOwner: false, unclear: false, model: "m" });
+    world.msg = chatty("Salaja haya? la hawler");
+    await processMessage("d1", { late: true, classify: labelled("QUESTION", "availability", "ku_latn") });
+    expect(textOf(jobOf("DM_ANSWER"))).toContain("وەڵام");
+
+    for (const c of [labelled("PRAISE", "none"), (async () => null) as unknown as Classify]) {
+      world.jobs = [];
+      db.conversationMessage.update.mockClear();
+      await processMessage("d1", { late: true, classify: c });
+      expect(world.jobs).toEqual([]);
+      const data = db.conversationMessage.update.mock.calls.at(-1)![0].data;
+      expect(data).toMatchObject({ outcome: "SKIPPED", outcomeReason: "thread_paused" });
+      expect(data.commentType).toBeTruthy();
+    }
+  });
+
+  it("asks for a Sorani answer to Latin Kurdish in Iraq, keeps Latin outside it, and stores the buyer's own language", async () => {
+    const s = await smart();
+    s.mockResolvedValue({ text: "x", needsOwner: false, unclear: false, model: "m" });
+    world.msg = chatty("Shasha 65 bachanda");
+    await processMessage("d1", { classify: labelled("QUESTION", "price", "ku_latn") });
+    expect(s.mock.calls.at(-1)![0].lang).toBe("ckb");
+    expect(db.conversationMessage.update.mock.calls.at(-1)![0].data.language).toBe("ku_latn");
+
+    const m = chatty("Shasha 65 bachanda");
+    world.msg = { ...m, store: { ...m.store, tenant: { ...m.store.tenant, region: "outside" } } };
+    await processMessage("d1", { classify: labelled("QUESTION", "price", "ku_latn") });
+    expect(s.mock.calls.at(-1)![0].lang).toBe("ku_latn");
+  });
+});

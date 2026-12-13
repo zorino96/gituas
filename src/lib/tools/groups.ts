@@ -31,12 +31,13 @@ export const TOOL_GROUPS = {
     ],
   },
   whatsapp_more: {
-    about: "More WhatsApp: a tap-to-choose list, a link button or a location request to a customer, a contact card, sticker, emoji reaction or quoted reply, a PDF, a spoken voice note, blocking a customer, the public business profile, a chat QR code, the number's health and limits, message and billing statistics, and whether messages were delivered or read.",
+    about: "More WhatsApp: a tap-to-choose list, a link button or a location request to a customer, a contact card, sticker, emoji reaction or quoted reply, a PDF, a spoken voice note, switching the bot on or off in one chat, blocking a customer, the public business profile, a chat QR code, the number's health and limits, message and billing statistics, and whether messages were delivered or read.",
     tools: [
       "send_whatsapp_interactive",
       "send_whatsapp_extra",
       "send_whatsapp_document",
       "send_voice_note",
+      "set_chat_bot",
       "block_whatsapp_user",
       "create_whatsapp_qr",
       "set_whatsapp_profile",

@@ -1139,7 +1139,10 @@ model ThreadPause {
   platform  Platform
   /// Comment threads: the comment id. DMs: the buyer's messaging id.
   threadKey String
+  /// The merchant's latest answer by hand.
   createdAt DateTime @default(now())
+  /// When the bot answers again (src/lib/shop/pause.ts); null = it stays out for good.
+  until     DateTime?
 
   @@unique([tenantId, platform, threadKey])
 }

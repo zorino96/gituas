@@ -1,0 +1,47 @@
+// What a WhatsApp buyer wrote while the bot was resting after the merchant's own message (pause.ts). When the rest is over and the
+// merchant did not answer, the buyer's last message is answered, if it is a question, an order or a haggle (planDm, `late`): a
+// "thanks" that closed the talk stays as it is. WhatsApp only: there an answer typed on the phone is seen and moves the pause on;
+// one typed in Messenger or Instagram itself is not, and the bot would answer over it.
+
+import { db } from "@/lib/db";
+import { processMessage } from "./pipeline";
+
+const HOUR = 3_600_000;
+
+/** Answers the buyer's newest message when it was left because of the pause. `after`: the merchant's last answer. True when one was taken up. */
+export async function answerMissed(storeId: string, buyerKey: string, after: Date, now: Date = new Date()): Promise<boolean> {
+  const last = await db.conversationMessage.findFirst({
+    where: { storeId, platform: "WHATSAPP", channelType: "DM", authorId: buyerKey, createdAt: { gt: after } },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, direction: true, outcome: true, outcomeReason: true, commentType: true, createdAt: true },
+  });
+  if (!last || last.direction !== "INBOUND" || last.outcome !== "SKIPPED" || last.outcomeReason !== "thread_paused" || last.commentType !== null) return false;
+  // WhatsApp's own window for a free message.
+  if (now.getTime() - last.createdAt.getTime() > 23 * HOUR) return false;
+  // The conditional update makes it once, when two sweeps meet.
+  const taken = await db.conversationMessage.updateMany({ where: { id: last.id, outcome: "SKIPPED", outcomeReason: "thread_paused", commentType: null }, data: { outcome: null, outcomeReason: null } });
+  if (taken.count !== 1) return false;
+  await processMessage(last.id, { late: true });
+  return true;
+}
+
+/** Every minute (the shop-outbox cron): the chats whose rest ended in the last hour. */
+export async function sweepMissed(now: Date = new Date()): Promise<number> {
+  const ended = await db.threadPause.findMany({
+    where: { platform: "WHATSAPP", until: { lte: now, gt: new Date(now.getTime() - HOUR) } },
+    orderBy: { until: "desc" },
+    take: 100,
+    select: { tenantId: true, threadKey: true, createdAt: true },
+  });
+  let n = 0;
+  for (const p of ended) {
+    if (n >= 10) break;
+    try {
+      const store = await db.store.findFirst({ where: { tenantId: p.tenantId, waPhoneNumberId: { not: null }, automationEnabled: true }, select: { id: true } });
+      if (store && (await answerMissed(store.id, p.threadKey, p.createdAt, now))) n++;
+    } catch (e) {
+      console.error("[missed] chat failed:", e instanceof Error ? e.message : "unknown error");
+    }
+  }
+  return n;
+}

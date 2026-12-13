@@ -243,9 +243,12 @@ export async function finishRules(tail: RuleTail | null | undefined): Promise<vo
     await markRuns(updates);
     if (pause && tail.threadKey) {
       try {
+        // No end: the owner's rule said to stay out.
         await db.threadPause.create({ data: { tenantId: tail.tenantId, platform: tail.platform, threadKey: tail.threadKey } });
       } catch (e) {
         if (!isUnique(e)) throw e;
+        // A rest after an answer by hand is already there: the rule makes it one without an end.
+        await db.threadPause.updateMany({ where: { tenantId: tail.tenantId, platform: tail.platform, threadKey: tail.threadKey }, data: { until: null } });
       }
     }
   } catch (e) {

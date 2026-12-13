@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { runJob } from "@/lib/shop/outbox";
 import { runShopAutopilot } from "@/lib/shop/autopilot";
+import { sweepMissed } from "@/lib/shop/missed";
 import { processMessage } from "@/lib/shop/pipeline";
 
 export const runtime = "nodejs";
@@ -37,6 +38,9 @@ export async function GET(req: Request) {
   });
   for (const m of stuck) await processMessage(m.id).catch((e) => console.error("[shop-outbox] message failed:", e instanceof Error ? e.message : "unknown error"));
 
+  // Buyers who wrote while the bot was resting after an answer by hand, and were left without one.
+  const missed = Date.now() - now < 15_000 ? await sweepMissed().catch((e) => (console.error("[shop-outbox] missed sweep failed:", e instanceof Error ? e.message : "unknown error"), 0)) : 0;
+
   // A post can take ~40 s and the route has 60: after a busy start it waits for the next minute
   // (still inside the slot hour) instead of being cut off half-way through posting.
   const autopilot =
@@ -47,5 +51,5 @@ export async function GET(req: Request) {
         })
       : { deferred: 1 };
 
-  return NextResponse.json({ jobs: due.length, messages: stuck.length, autopilot });
+  return NextResponse.json({ jobs: due.length, messages: stuck.length, missed, autopilot });
 }

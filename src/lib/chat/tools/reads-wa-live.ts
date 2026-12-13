@@ -64,7 +64,7 @@ export interface WaChat {
   /** Why the assistant left the buyer's last message for the owner. */
   flag?: "needs_you" | "unclear";
   /**
-   * When the bot was first silenced in this chat (ISO), if it was. An answer the owner types on the phone (WhatsApp coexistence)
+   * When the owner last answered this chat by hand (ISO), if they did. An answer the owner types on the phone (WhatsApp coexistence)
    * is stored nowhere as a message: the webhook only pauses the bot, so this is the one trace of it (see answeredOnPhone).
    */
   pausedAt?: string;

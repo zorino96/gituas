@@ -202,16 +202,11 @@ describe("send_message on WhatsApp: the card", () => {
     }
   });
 
-  it("says on the card that the bot's silence is for good and cannot be switched back on, in all three languages", () => {
-    for (const lang of ["ckb", "ar", "en"] as Lang[]) expect(NEW.waBotPaused[lang].trim(), lang).not.toBe("");
-    expect(NEW.waBotPaused.en).toMatch(/for good/);
-    expect(NEW.waBotPaused.en).toMatch(/cannot be switched back on/);
+  it("says on the card that the bot rests for 30 minutes and comes back, in all three languages", () => {
+    for (const lang of ["ckb", "ar", "en"] as Lang[]) expect(NEW.waBotPaused[lang], lang).toMatch(/30/);
+    expect(NEW.waBotPaused.en).toMatch(/answers again/);
     // Arabic without a Kurdish-only letter; Sorani is its own wording, not the Arabic one.
     expect(NEW.waBotPaused.ar).not.toMatch(/[کیەێۆڕڵڤپچژگ]/);
-    expect(NEW.waBotPaused.ar).toMatch(/نهائياً/);
-    expect(NEW.waBotPaused.ar).toMatch(/لا يمكن إعادة تشغيله/);
-    expect(NEW.waBotPaused.ckb).toMatch(/بۆ هەمیشە/);
-    expect(NEW.waBotPaused.ckb).toMatch(/ناتوانرێت/);
     expect(NEW.waBotPaused.ckb).not.toMatch(/[كي]/);
   });
 

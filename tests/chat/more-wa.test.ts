@@ -77,8 +77,8 @@ beforeEach(() => {
 });
 
 describe("the registry", () => {
-  it("offers all eleven tools to a shop owner, in one lazy group", () => {
-    expect(MORE_WA_TOOLS).toHaveLength(11);
+  it("offers all twelve tools to a shop owner, in one lazy group", () => {
+    expect(MORE_WA_TOOLS).toHaveLength(12);
     for (const t of MORE_WA_TOOLS) {
       expect(ALL_TOOLS.some((x) => x.name === t.name), t.name).toBe(true);
       expect(toolsFor(ALL_TOOLS, "shop", "OWNER").some((x) => x.name === t.name), `${t.name} shop`).toBe(true);
@@ -89,9 +89,9 @@ describe("the registry", () => {
     expect([...TOOL_GROUPS.whatsapp_more.tools].sort()).toEqual(MORE_WA_TOOLS.map((t) => t.name).sort());
   });
 
-  it("is reachable from /mcp (the document tool and the AI voice note are chat only)", () => {
+  it("is reachable from /mcp (the document tool, the AI voice note and the per-chat bot switch are chat only)", () => {
     const names = mcpTools.map((t) => t.name);
-    for (const t of MORE_WA_TOOLS) expect(names.includes(t.name), t.name).toBe(t.name !== "send_whatsapp_document" && t.name !== "send_voice_note");
+    for (const t of MORE_WA_TOOLS) expect(names.includes(t.name), t.name).toBe(!["send_whatsapp_document", "send_voice_note", "set_chat_bot"].includes(t.name));
     const sticker = mcpTools.find((t) => t.name === "send_whatsapp_extra")!;
     expect(Object.keys(sticker.inputSchema)).toContain("media_id");
     expect(Object.keys(sticker.inputSchema)).not.toContain("media");

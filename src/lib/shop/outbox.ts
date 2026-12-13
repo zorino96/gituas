@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { noticeOn } from "./ai-notice";
 import type { JobPayload, OutboxKind } from "./jobs";
+import { activePause } from "./pause";
 import { accountFor, hideComment, likeComment, privateReply, replyToComment, sendDm, type SendResult, type ShopPlatform, type StoreAccount } from "./meta-client";
 import { backoffMs, isUnknownDelivery, MAX_ATTEMPTS, retryable } from "./meta-errors";
 
@@ -67,8 +68,10 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
 
   // Retries happen later: the merchant may have switched automation off or taken the thread over.
   if (!job.store.automationEnabled) return void (await skip("store_off"));
+  // The nudge of 20 hours later is dropped as well when the merchant answered by hand since it was planned, even if the bot is back.
+  const nudge = job.kind === "DM_FOLLOWUP";
   const keys = [payload.commentId, payload.recipientId].filter((k): k is string => !!k);
-  if (keys.length && (await db.threadPause.count({ where: { tenantId: job.store.tenantId, platform, threadKey: { in: keys } } }))) {
+  if (keys.length && (await db.threadPause.count({ where: { tenantId: job.store.tenantId, platform, threadKey: { in: keys }, ...(nudge ? { OR: [...activePause(now).OR, { createdAt: { gt: job.createdAt } }] } : activePause(now)) } }))) {
     return void (await skip("thread_paused"));
   }
   // The nudge is only for a buyer who went quiet: any later message of theirs, or an order, cancels it.

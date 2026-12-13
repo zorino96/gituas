@@ -107,7 +107,7 @@ export async function POST(req: Request) {
     const store = stores.get(ev.phoneNumberId);
     if (!store) continue;
     if (ev.kind === "echo") {
-      // The merchant answered on the phone: the bot stays out of that chat. A buyer shown only by BSUID is found by their thread key.
+      // The merchant answered on the phone: the bot rests in that chat (pause.ts). A buyer shown only by BSUID is found by their thread key.
       const key = await resolveThreadKey(store.id, { phone: ev.to, userId: ev.toUserId ?? null });
       if (key) await pauseThread(store.tenantId, "WHATSAPP", key);
       continue;

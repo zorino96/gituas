@@ -71,7 +71,7 @@ export async function replyToCommentAction(platform: Platform, commentId: string
   if (!body.ok) return body;
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? replyToComment(ws.id, commentId, body.text) : replyToPageComment(ws.id, commentId, body.text)));
   if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.sendFailed };
-  await pauseThread(ws.id, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", commentId);
+  await pauseThread(ws.id, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", commentId, { forGood: true });
   await audit(ws.id, "app.comment_reply", `Replied to ${platform} comment ${commentId}.`, { platform, commentId });
   return { ok: true };
 }

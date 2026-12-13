@@ -46,8 +46,8 @@ export const windowOpen = (chat: Pick<WaChat, "lastInboundAt">, now: number): bo
  * pauses the bot in that chat. So the chat still ends on the buyer's line, and the sign that it was answered is a pause that came
  * after that line, the way the Messages screen counts a thread the owner took over by hand.
  *
- * This is all the data can say. The pause is made once and never moves, so a buyer who writes again after it is shown as waiting
- * again (a later phone answer to that new message leaves no trace).
+ * This is all the data can say. Every answer by hand moves the pause on (src/lib/shop/pause.ts), so a buyer who writes again after it is
+ * shown as waiting until the owner, or the bot, answers.
  */
 export function answeredOnPhone(chat: Pick<WaChat, "lines" | "pausedAt">): boolean {
   const last = chat.lines[chat.lines.length - 1];

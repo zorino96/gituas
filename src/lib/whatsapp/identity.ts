@@ -38,12 +38,12 @@ export async function rekeyThread(storeId: string, fromKeys: string[], toKey: st
   const store = await db.store.findUnique({ where: { id: storeId }, select: { tenantId: true } });
   if (!store) return;
   await db.order.updateMany({ where: { tenantId: store.tenantId, buyerKey: { in: from } }, data: { buyerKey: toKey } });
-  const paused = await db.threadPause.findFirst({ where: { tenantId: store.tenantId, platform: "WHATSAPP", threadKey: { in: from } }, select: { id: true } });
+  const paused = await db.threadPause.findFirst({ where: { tenantId: store.tenantId, platform: "WHATSAPP", threadKey: { in: from } }, orderBy: { until: { sort: "desc", nulls: "first" } }, select: { until: true, createdAt: true } });
   if (paused) {
     await db.threadPause.upsert({
       where: { tenantId_platform_threadKey: { tenantId: store.tenantId, platform: "WHATSAPP", threadKey: toKey } },
-      create: { tenantId: store.tenantId, platform: "WHATSAPP", threadKey: toKey },
-      update: {},
+      create: { tenantId: store.tenantId, platform: "WHATSAPP", threadKey: toKey, until: paused.until, createdAt: paused.createdAt },
+      update: paused.until === null ? { until: null } : {},
     });
     await db.threadPause.deleteMany({ where: { tenantId: store.tenantId, platform: "WHATSAPP", threadKey: { in: from } } });
   }

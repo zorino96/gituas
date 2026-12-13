@@ -140,7 +140,7 @@ describe("sendPrivateReply (shared rules for the app and MCP)", () => {
     vi.mocked(pauseThread).mockClear();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ message_id: "m_9" }), { status: 200 })));
     expect(await sendPrivateReply({ tenantId: "t", platform: "IG", commentId: "C9", text: "Hi" })).toEqual({ ok: true });
-    expect(pauseThread).toHaveBeenCalledWith("t", "META_INSTAGRAM", "C9");
+    expect(pauseThread).toHaveBeenCalledWith("t", "META_INSTAGRAM", "C9", { forGood: true });
     vi.unstubAllGlobals();
   });
 

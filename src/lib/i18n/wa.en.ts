@@ -14,7 +14,7 @@ export const waEn: typeof waCkb = {
   connect: "Connect WhatsApp",
   connecting: "Connecting…",
   coexist: "This number is on the WhatsApp Business app on my phone and I want to keep using it",
-  coexistHint: "Messages then show both on your phone and here. Once you answer a buyer from your phone, the bot stays out of that chat.",
+  coexistHint: "Messages then show both on your phone and here. Once you answer a buyer from your phone, the bot stays quiet in that chat for 30 minutes, then answers again.",
   connected: "Connected",
   connectedHint: "The bot answers this number while automation is on for your account.",
   connectOk: "WhatsApp connected.",
