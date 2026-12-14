@@ -18,7 +18,7 @@ Gituas helps small shops that sell through social media, mainly in Iraq and the 
 
 Better than the browser: one request covers several accounts. "Show me which buyers are still waiting on Facebook, Instagram and WhatsApp" returns one list, and the approved answers go out through each platform's official API, with the result of each one reported back. In a browser the owner opens several inboxes one after another.
 
-Who can use it: the owner or an admin of a Gituas workspace with at least one connected account. Free plan: 30 posts, 100 comment replies and 100 messages a month; paid plans have no count limit. Private messages follow each platform's own reply window. No broadcasts, no payments and no ads: it messages only people who wrote to the shop or commented on its posts first, one person at a time.
+Who can use it: the owner or an admin of a Gituas workspace with at least one connected account. Free plan: 30 posts, 100 comment replies and 100 messages a month; paid plans have no count limit. Private messages follow each platform's own reply window. No broadcasts, no payments and no ads: it messages only people who wrote to the shop or commented on its posts first.
 ```
 
 
