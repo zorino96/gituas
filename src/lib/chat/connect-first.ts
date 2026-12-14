@@ -30,9 +30,10 @@ export function connectFirstMode(c: FirstScreenConnections | null | undefined): 
 /** The buttons of the step, in order: [platform key, ...]. "WA" is a plain link to the WhatsApp page (it has its own sign-up). */
 export type FirstButton = "FB" | "IG" | "TT" | "WA" | "YT";
 
+// Instagram first: it needs no Facebook Page, and more of the people who start it finish it.
 export function connectFirstButtons(mode: Exclude<ConnectFirstMode, null>, c: FirstScreenConnections): { main: FirstButton[]; more: FirstButton[] } {
-  if (mode === "meta") return { main: ["FB", "IG", "WA"], more: [] };
-  return { main: ["FB", "IG", ...(c.tiktok ? [] : (["TT"] as FirstButton[])), "WA"], more: c.youtube ? [] : ["YT"] };
+  if (mode === "meta") return { main: ["IG", "FB", "WA"], more: [] };
+  return { main: ["IG", "FB", ...(c.tiktok ? [] : (["TT"] as FirstButton[])), "WA"], more: c.youtube ? [] : ["YT"] };
 }
 
 /**

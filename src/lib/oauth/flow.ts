@@ -16,7 +16,7 @@ function base64url(buf: Buffer): string {
   return buf.toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
-export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: string, redirectTo?: string, userId?: string, opts: { reask?: boolean } = {}): Promise<string> {
+export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: string, redirectTo?: string, userId?: string, opts: { reask?: boolean; switchAccount?: boolean } = {}): Promise<string> {
   const cfg = findProvider(provider);
   if (!cfg) throw new Error("Unknown provider");
   if (!cfg.authorizationUrl) throw new Error("Provider has no authorization URL");
@@ -67,6 +67,12 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
     configId = pick.configId;
     if (pick.extraScopes.length) scopes = [...(cfg.scopes ?? []), ...pick.extraScopes];
   }
+  // Instagram's force_reauth asks for the password even of somebody already signed in to Instagram in this browser, which is where first
+  // connects stopped. It is needed only to pick another account, or where this workspace already has one (Instagram would silently hand
+  // the same account back). A count that cannot be read asks, as before.
+  const askInstagramSignIn =
+    provider === "META_INSTAGRAM" &&
+    (opts.switchAccount || (await db.oAuthCredential.count({ where: { tenantId, provider } }).then((n) => n > 0, () => true)));
   const params = new URLSearchParams({
     [isTikTok ? "client_key" : "client_id"]: clientId,
     redirect_uri: redirectUriFor(provider),
@@ -87,9 +93,8 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
     // time. (TikTok for Business sets the same flag on its own authorize URL.)
     ...(isTikTok ? { disable_auto_auth: "1" } : {}),
     // Instagram Business Login skips its consent screen for an account that has
-    // authorised us before — same problem, same fix as TikTok above: the person
-    // reconnecting never sees which of the five scopes they are handing over.
-    ...(provider === "META_INSTAGRAM" ? { force_reauth: "true" } : {}),
+    // authorised us before, so a reconnect or a second account signs in again.
+    ...(askInstagramSignIn ? { force_reauth: "true" } : {}),
   });
 
   // Facebook's own switch (its apple-app-site-association file) that tells an iPhone not to hand the page to the Facebook app: several

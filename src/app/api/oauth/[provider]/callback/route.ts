@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { auth } from "@/auth";
 import { isAppOrigin, publicUrl } from "@/lib/hosts";
+import { recordConnectStep } from "@/lib/oauth/connect-steps";
 import { completeOAuth } from "@/lib/oauth/flow";
 import { providerErrorCode } from "@/lib/oauth/callback-error";
 import { AccountLimitError } from "@/lib/oauth/account-limit";
@@ -23,26 +24,27 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   const oauthError = url.searchParams.get("error");
 
   // Failures return the user to the surface they started from, when the state
-  // row still says where that was.
-  const errorHome = async () => {
-    const row = state ? await db.oAuthState.findUnique({ where: { state }, select: { redirectTo: true } }).catch(() => null) : null;
-    return row?.redirectTo ?? "/app/settings";
-  };
+  // row still says where that was. Read before completeOAuth, which uses the row up.
+  const started = state ? await db.oAuthState.findUnique({ where: { state }, select: { redirectTo: true, tenantId: true, userId: true } }).catch(() => null) : null;
+  const home = started?.redirectTo ?? "/app/settings";
+  const stopped = (code: string) =>
+    recordConnectStep("integrations.connect_stopped", { tenantId: started?.tenantId, userId: started?.userId, provider: upper, ua: req.headers.get("user-agent"), code });
 
   if (oauthError) {
     // Our own code only, never the platform's words.
     console.warn(`[oauth:${upper.toLowerCase().replace(/[^a-z_]/g, "").slice(0, 20)}] returned without a connect:`, providerErrorCode(provider, oauthError));
-    const back = new URL(await errorHome(), url);
+    await stopped(providerErrorCode(provider, oauthError));
+    const back = new URL(home, url);
     back.searchParams.set("error", providerErrorCode(provider, oauthError));
     return NextResponse.redirect(back);
   }
   if (!code || !state) {
-    const back = new URL(await errorHome(), url);
+    await stopped("oauth_failed");
+    const back = new URL(home, url);
     back.searchParams.set("error", "oauth_failed");
     return NextResponse.redirect(back);
   }
 
-  const home = await errorHome();
   // The provider calls back on the app's registered address; the person's session lives on the
   // domain the connect started from. Send the callback there, so it is finished with that session.
   const startOrigin = /^https?:\/\//.test(home) ? new URL(home).origin : null;
@@ -74,6 +76,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
         : /mismatch/i.test(msg)
           ? "provider_mismatch"
           : "oauth_failed";
+    await stopped(code);
     // Facebook sent no Page: a page of our own explains what to do, and keeps the way back to where the connect started.
     if (code === "no_pages" && upper === "META_FACEBOOK") {
       const from = new URL(home, url);

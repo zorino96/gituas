@@ -47,9 +47,9 @@ describe("connectFirstMode", () => {
     expect(connectFirstMode(undefined)).toBeNull();
     expect(connectFirstMode(null)).toBeNull();
   });
-  it("offers Facebook, Instagram, TikTok and WhatsApp big, YouTube small", () => {
-    expect(connectFirstButtons("none", none)).toEqual({ main: ["FB", "IG", "TT", "WA"], more: ["YT"] });
-    expect(connectFirstButtons("meta", { ...none, tiktok: true })).toEqual({ main: ["FB", "IG", "WA"], more: [] });
+  it("offers Instagram first (it needs no Page), then Facebook, TikTok and WhatsApp big, YouTube small", () => {
+    expect(connectFirstButtons("none", none)).toEqual({ main: ["IG", "FB", "TT", "WA"], more: ["YT"] });
+    expect(connectFirstButtons("meta", { ...none, tiktok: true })).toEqual({ main: ["IG", "FB", "WA"], more: [] });
   });
 });
 
@@ -57,8 +57,8 @@ describe("the ConnectFirst panel", () => {
   it("draws the buttons of the existing connect flows, each Facebook/Instagram/TikTok/YouTube link carrying ack=1", () => {
     const html = renderToStaticMarkup(createElement(ConnectFirst, { connections: none }));
     expect(hrefs(html)).toEqual([
-      "/api/oauth/meta_facebook/start?next=/app/assistant&ack=1",
       "/api/oauth/meta_instagram/start?next=/app/assistant&ack=1",
+      "/api/oauth/meta_facebook/start?next=/app/assistant&ack=1",
       "/api/oauth/tiktok/start?next=/app/assistant&ack=1",
       "/app/whatsapp",
       "/api/oauth/youtube/start?next=/app/assistant&ack=1",
@@ -72,7 +72,7 @@ describe("the ConnectFirst panel", () => {
   it("with only TikTok connected, asks for Facebook, Instagram or WhatsApp", () => {
     const html = renderToStaticMarkup(createElement(ConnectFirst, { connections: { ...none, tiktok: true } }));
     expect(html).toContain('data-mode="meta"');
-    expect(hrefs(html)).toEqual(["/api/oauth/meta_facebook/start?next=/app/assistant&ack=1", "/api/oauth/meta_instagram/start?next=/app/assistant&ack=1", "/app/whatsapp"]);
+    expect(hrefs(html)).toEqual(["/api/oauth/meta_instagram/start?next=/app/assistant&ack=1", "/api/oauth/meta_facebook/start?next=/app/assistant&ack=1", "/app/whatsapp"]);
   });
   it("lands back where it was asked to, and a shop with no store yet goes on to the setup interview", () => {
     expect(connectFirstHref("FB", none, "/app")).toBe("/api/oauth/meta_facebook/start?next=/app&ack=1");

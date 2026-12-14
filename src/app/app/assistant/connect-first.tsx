@@ -5,12 +5,16 @@
 // which has its own sign-up). It is drawn in the chat (a new chat, and a slim bar above any stored chat) and on the Today page, and
 // it is not drawn at all once a Facebook Page, an Instagram account or a WhatsApp number is connected (see connectFirstMode).
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import { TikTokSoonChip } from "@/components/soon-chip";
 import { connectFirstButtons, connectFirstMode, type FirstButton, type FirstScreenConnections } from "@/lib/chat/connect-first";
 import { useT } from "@/lib/i18n/client";
+import { supportWhatsAppUrl } from "@/lib/support";
 import { connectHref } from "./chat-accounts";
+import { forgetStarted, rememberStarted, unfinishedIn, type StartedPlatform } from "./connect-resume";
+import type { DeviceLink } from "./device-link-action";
 
 const ACK_KEY = "gm_authority_ack";
 
@@ -28,6 +32,23 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
   const [needAck, setNeedAck] = useState(false);
   // Safari does not share the Facebook app's sign-in, so an iPhone owner is asked for a password they did not expect. Known only in the browser.
   const [iphone, setIphone] = useState(false);
+  // A connect started in this browser that did not come back connected.
+  const [stopped, setStopped] = useState<StartedPlatform | null>(null);
+  const keyOf = `${connections.facebook}${connections.instagram}${connections.tiktok}${connections.youtube}`;
+  useEffect(() => {
+    const look = () => {
+      try {
+        setStopped(unfinishedIn(window.localStorage, connections, Date.now()));
+      } catch {
+        /* no storage: nothing is known */
+      }
+    };
+    look();
+    // The browser's Back shows the page as it was left, without starting it again.
+    window.addEventListener("pageshow", look);
+    return () => window.removeEventListener("pageshow", look);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyOf stands for the connections that matter here
+  }, [keyOf]);
   useEffect(() => {
     setIphone(/iPhone|iPad|iPod/.test(window.navigator.userAgent));
     try {
@@ -41,6 +62,25 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
   if (!mode) return null;
   const { main, more } = connectFirstButtons(mode, connections);
   const label: Record<FirstButton, string> = { FB: t.facebook, IG: t.instagram, TT: t.tiktok, WA: t.whatsapp, YT: t.youtube };
+
+  /** Not before the person said they own the account (or may manage it); then this browser remembers what was started. */
+  const guard = (p: StartedPlatform) => (e: { preventDefault(): void }) => {
+    if (!ack) {
+      e.preventDefault();
+      setNeedAck(true);
+      return;
+    }
+    try {
+      rememberStarted(window.localStorage, p, Date.now());
+    } catch {
+      /* not remembered */
+    }
+  };
+  const otherInstagram = (
+    <a key="ig-other" className="gm-btn small quiet" href={`${connectFirstHref("IG", connections, next)}&switch=1`} onClick={guard("IG")}>
+      {t.instagramOther}
+    </a>
+  );
 
   const button = (p: FirstButton, big: boolean) => {
     const cls = `gm-btn${big ? " cf-big" : " small quiet"}`;
@@ -58,13 +98,7 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
         key={p}
         className={cls}
         href={connectFirstHref(p, connections, next)}
-        onClick={(e) => {
-          // Not before the person said they own the account (or may manage it).
-          if (!ack) {
-            e.preventDefault();
-            setNeedAck(true);
-          }
-        }}
+        onClick={guard(p)}
       >
         {label[p]}
       </a>
@@ -96,10 +130,105 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
           {all.settings.authorityNeeded}
         </p>
       )}
+      {stopped && (
+        <div className="cf-stopped" role="status">
+          <b>{t.stopped.title(all.chat.accounts.kind[stopped])}</b>
+          <p>{t.stopped.hint[stopped]}</p>
+          <div className="cf-more">
+            <a className="gm-btn small" href={connectFirstHref(stopped, connections, next)} onClick={guard(stopped)}>
+              {t.stopped.again}
+            </a>
+            {stopped === "IG" && otherInstagram}
+            <a className="gm-btn small quiet" href={supportWhatsAppUrl(t.stopped.helpText(all.chat.accounts.kind[stopped]))} target="_blank" rel="noopener noreferrer">
+              {t.stopped.help}
+            </a>
+            <button
+              type="button"
+              className="gm-btn small quiet"
+              onClick={() => {
+                try {
+                  forgetStarted(window.localStorage);
+                } catch {
+                  /* nothing to forget */
+                }
+                setStopped(null);
+              }}
+            >
+              {all.assistant.connect.dismiss}
+            </button>
+          </div>
+        </div>
+      )}
       <div className="cf-buttons">{main.map((p) => button(p, true))}</div>
       {more.length > 0 && <div className="cf-more">{more.map((p) => button(p, false))}</div>}
+      {(!compact || stopped) && <OtherDevice />}
       {iphone && main.includes("FB") && <p className="cf-nopage">{t.iphone}</p>}
       {!compact && mode === "none" && <p className="cf-nopage">{t.noPage}</p>}
     </section>
+  );
+}
+
+/** "Finish on another device": the QR picture and the link of the page with every connect button, for a device that is already signed in. */
+function OtherDevice() {
+  const t = useT().assistant.connectFirst.device;
+  const router = useRouter();
+  const [link, setLink] = useState<DeviceLink | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [pending, start] = useTransition();
+  if (!link?.ok) {
+    return (
+      <div className="cf-more">
+        <button
+          type="button"
+          className="gm-btn small quiet"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              // Loaded on the tap: a screen that is only drawn never pulls the server in.
+              const r = await import("./device-link-action").then((m) => m.deviceLinkAction()).catch((): DeviceLink => ({ ok: false, code: "failed" }));
+              setLink(r);
+            })
+          }
+        >
+          {t.open}
+        </button>
+        {link && !link.ok && (
+          <p className="ch-err cf-err" role="alert">
+            {link.code === "busy" ? t.busy : t.failed}
+          </p>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="cf-device">
+      <svg viewBox={`0 0 ${link.qr.size} ${link.qr.size}`} width={176} height={176} role="img" aria-label="QR" shapeRendering="crispEdges">
+        <rect width="100%" height="100%" fill="#fff" />
+        <path d={link.qr.path} fill="#000" />
+      </svg>
+      <div className="cf-device-text">
+        <p>{t.how}</p>
+        <div className="cf-more">
+          <button
+            type="button"
+            className="gm-btn small"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(link.url);
+                setCopied(true);
+              } catch {
+                setCopied(false);
+              }
+            }}
+          >
+            {copied ? t.copied : t.copy}
+          </button>
+          <button type="button" className="gm-btn small quiet" onClick={() => router.refresh()}>
+            {t.done}
+          </button>
+        </div>
+        <small>{t.valid}</small>
+      </div>
+    </div>
   );
 }

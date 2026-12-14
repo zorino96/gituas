@@ -44,14 +44,16 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
     const noticeEl = notice ? <p className="gm-err" role="alert" style={{ margin: 0 }}>{notice}</p> : null;
     const tiktokSoon = await tiktokConnectSoon(seen.link.tenantId).catch(() => true);
     if (!platform) {
-      // The hub: every platform on one page, one button each.
+      // The hub: every platform on one page, one button each. "device": opened from "Finish on another device" of the app, not from an AI app.
+      const device = seen.link.payload.from === "device";
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <h1 className="gm-title kufi" style={{ margin: 0 }}>{w.link.hubTitle}</h1>
           <p className="gm-hint" style={{ margin: 0 }}>
             {w.consent.workspace}: <bdi>{tenant?.name ?? ""}</bdi>
           </p>
-          <p style={{ margin: 0 }}>{w.link.hubHint}</p>
+          <p style={{ margin: 0 }}>{device ? w.link.deviceHint : w.link.hubHint}</p>
+          {device && sp.connected && !notice ? <p role="status" style={{ margin: 0 }}>{w.link.deviceConnected}</p> : null}
           {noticeEl}
           {Object.entries(NAMES).map(([key, name]) => (
             <ConnectButton key={key} token={t} platform={key} label={name} soon={key === "tiktok" && tiktokSoon} />

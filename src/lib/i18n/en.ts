@@ -474,6 +474,16 @@ export const en: Dict = {
       tiktok: "Connect TikTok",
       whatsapp: "Connect WhatsApp",
       youtube: "Or connect YouTube",
+      instagramOther: "Use another Instagram account",
+      /** Shown to a person who started a connect and came back without it. */
+      stopped: {
+        title: (platform: string) => `Connecting ${platform} did not finish`,
+        hint: { FB: "Sign in with your personal Facebook profile, choose your Page, then keep pressing Continue until you are back in Gituas.", IG: "The account must be a Business or Creator account (free, in Instagram's settings). Then press Allow on Instagram's page.", TT: "Sign in to TikTok, leave every permission on, and press Continue until you are back in Gituas.", YT: "Choose the Google account of your channel, tick every permission, and press Continue until you are back in Gituas." },
+        again: "Try again",
+        help: "Help me on WhatsApp",
+        helpText: (platform: string) => `Hello, I could not connect ${platform} to Gituas.`,
+      },
+      device: { open: "Finish on another device", how: "Scan this with the phone or computer where you are already signed in, or copy the link and open it there. Sign in to Gituas with the same account.", copy: "Copy the link", copied: "Copied", valid: "The link works for 15 minutes, and only for you.", done: "I connected it, refresh", busy: "Too many links in an hour. Try again later.", failed: "The link could not be made. Try again." },
       bar: "Nothing is connected yet. Connect your page so Gituas can work.",
       barMeta: "Only TikTok or YouTube is connected. Connect Facebook, Instagram or WhatsApp for replies, comments and orders.",
       noComments: "Comments come here only from Facebook and Instagram, and neither is connected. Gituas cannot read TikTok or YouTube comments. Connect Facebook or Instagram to see comments here.",

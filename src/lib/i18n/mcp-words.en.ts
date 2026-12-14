@@ -119,6 +119,8 @@ export const mcpEn: typeof mcpCkb = {
     continue: "Continue",
     hubTitle: "Connect your accounts to this workspace",
     hubHint: "Press a platform, give permission, and come back to this page to add the next one. When you are done, return to your AI app.",
+    deviceHint: "Press a platform and give permission. When you are done, go back to the first device and press refresh there.",
+    deviceConnected: "Connected. You can add another one, or go back to the first device.",
     whatsappHint: "WhatsApp needs your phone: scan the QR code with the WhatsApp Business app, or use a new number and type the SMS code.",
     uploadImage: "Upload a picture",
     uploadVideo: "Upload a video",

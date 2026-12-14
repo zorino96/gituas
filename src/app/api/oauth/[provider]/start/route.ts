@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { recordConnectStep } from "@/lib/oauth/connect-steps";
 import { buildAuthorizeUrl } from "@/lib/oauth/flow";
 import type { OAuthProvider } from "@/generated/prisma/client";
 import { currentWorkspace } from "@/app/app/data";
@@ -87,9 +88,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   }
 
   try {
-    const url = here.searchParams.get("more") === "1"
-      ? await buildAuthorizeUrl(upper, tenantId, backTo, session.user.id, { reask: true })
+    // switch=1: "use another account", so the platform must ask who is signing in.
+    const opts = { ...(here.searchParams.get("more") === "1" ? { reask: true } : {}), ...(here.searchParams.get("switch") === "1" ? { switchAccount: true } : {}) };
+    const url = Object.keys(opts).length
+      ? await buildAuthorizeUrl(upper, tenantId, backTo, session.user.id, opts)
       : await buildAuthorizeUrl(upper, tenantId, backTo, session.user.id);
+    await recordConnectStep("integrations.connect_started", { tenantId, userId: session.user.id, provider: upper, ua: req.headers.get("user-agent") });
     return NextResponse.redirect(url);
   } catch {
     // An opaque code only: the Error text can carry env names or provider details and must never reach the address bar.
