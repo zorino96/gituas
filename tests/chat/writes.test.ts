@@ -18,7 +18,7 @@ const db = vi.hoisted(() => ({
 
 vi.mock("@/lib/db", () => ({ db }));
 // The job the chat links to its thread keeps the language of the chat (jobs.test.ts has the real one).
-vi.mock("@/lib/chat/jobs", async (orig) => ({ ...(await orig<typeof import("@/lib/chat/jobs")>()), linkChatJob: vi.fn(async () => true) }));
+vi.mock("@/lib/chat/jobs", async (orig) => ({ ...(await orig<typeof import("@/lib/chat/jobs")>()), linkChatJob: vi.fn(async () => true), moveChatJob: vi.fn(async () => undefined) }));
 vi.mock("@/app/app/data", () => ({
   loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: Array.from({ length: shop.fbPages }, () => ({})), META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] })),
   loadConnections: vi.fn(async () => ({ META_FACEBOOK: shop.fb, META_INSTAGRAM: shop.ig, TIKTOK: { connected: false }, YOUTUBE: { connected: false } })),
@@ -43,7 +43,7 @@ vi.mock("@/app/app/actions", () => ({
 }));
 vi.mock("@/app/app/automation/actions", () => ({ saveStoreSettingsAction: vi.fn(), saveProductAction: vi.fn(), archiveProductAction: vi.fn() }));
 vi.mock("@/app/app/publish/ai-image-action", () => ({ generateAiImageAction: vi.fn() }));
-vi.mock("@/app/app/publish/schedule-actions", () => ({ schedulePublishAction: vi.fn(), cancelScheduledAction: vi.fn() }));
+vi.mock("@/app/app/publish/schedule-actions", () => ({ schedulePublishAction: vi.fn(), cancelScheduledAction: vi.fn(), updateScheduledAction: vi.fn() }));
 vi.mock("@/app/app/video/actions", () => ({ createVideoAction: vi.fn(), saveVideoAutoAction: vi.fn() }));
 vi.mock("@/app/app/orders/actions", () => ({ setOrderStatusAction: vi.fn() }));
 
@@ -52,10 +52,11 @@ import { archiveProductAction, saveProductAction, saveStoreSettingsAction } from
 import { loadAccountLists, loadConnections, loadConversations, loadPosts } from "@/app/app/data";
 import { setOrderStatusAction } from "@/app/app/orders/actions";
 import { generateAiImageAction } from "@/app/app/publish/ai-image-action";
-import { cancelScheduledAction, schedulePublishAction } from "@/app/app/publish/schedule-actions";
+import { cancelScheduledAction, schedulePublishAction, updateScheduledAction } from "@/app/app/publish/schedule-actions";
 import { createVideoAction, saveVideoAutoAction } from "@/app/app/video/actions";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { imageEnabled } from "@/lib/ai/image";
+import { limitsOf } from "@/lib/shop/tenant-plans";
 import { decide } from "@/lib/chat/guard";
 import { riskOf, toolSpecs, toolsFor } from "@/lib/chat/registry";
 import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
@@ -64,7 +65,7 @@ import { en } from "@/lib/i18n/en";
 import { withZone } from "@/lib/zone-scope";
 import { ToolRefusal, type Card, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { STORY_VIDEO_ARGS, STORY_VIDEO_RULES } from "@/lib/assistant/tools";
-import { linkChatJob } from "@/lib/chat/jobs";
+import { linkChatJob, moveChatJob } from "@/lib/chat/jobs";
 import { chooseTier } from "@/lib/ai/meter";
 import { brandLogoUrl, startVideoEdit } from "@/lib/videoedit/queue";
 import { dict } from "@/lib/i18n";
@@ -173,6 +174,7 @@ const EXPECTED = [
   "reply_to_comment",
   "send_message",
   "cancel_scheduled_post",
+  "update_scheduled_post",
   "update_product",
 ];
 
@@ -218,6 +220,7 @@ describe("permissions", () => {
       post_now: "publish",
       schedule_post: "publish",
       cancel_scheduled_post: "publish",
+      update_scheduled_post: "configure",
       set_auto_replies: "configure",
       set_autopilot: "configure",
       set_daily_video: "configure",
@@ -252,7 +255,9 @@ describe("risk", () => {
       hide_comment: "low",
       reply_to_comment: "outbound",
       send_message: "outbound",
-      cancel_scheduled_post: "destructive",
+      // Nothing is lost by it, and a cancel that waits for a tap lets the post go out.
+      cancel_scheduled_post: "low",
+      update_scheduled_post: "public",
       update_product: "public",
     };
     for (const [name, risk] of Object.entries(fixed)) {
@@ -298,9 +303,10 @@ describe("risk", () => {
     }
   });
 
-  it("makes the hiding of a product and the cancelling of a post wait for Confirm (deletes only)", () => {
+  it("makes the hiding of a product wait for Confirm, and cancels a scheduled post at once", () => {
     expect(riskOf(tool("archive_product"), { product: "p2" })).toBe("destructive");
-    expect(riskOf(tool("cancel_scheduled_post"), { post: "sp1" })).toBe("destructive");
+    expect(decide({ risk: riskOf(tool("cancel_scheduled_post"), { post: "sp1" }) })).toBe("run");
+    expect(decide({ risk: riskOf(tool("update_scheduled_post"), { post: "sp1", caption: "x" }) })).toBe("run");
     expect(decide({ risk: riskOf(tool("archive_product"), { product: "p2" }), tainted: false })).toBe("confirm");
   });
 });
@@ -313,6 +319,7 @@ describe("text fields", () => {
       edit_video: ["text.*.text"],
       post_now: ["caption"],
       schedule_post: ["caption"],
+      update_scheduled_post: ["caption"],
       set_daily_video: ["idea"],
       set_shop_options: ["defaultDm", "aiBrief", "deliveryTime"],
       add_product: ["name", "description"],
@@ -578,6 +585,42 @@ describe("the older tools' runs", () => {
   it("answer in the person's language", async () => {
     vi.mocked(saveStoreSettingsAction).mockResolvedValue({ ok: true });
     expect((await run("set_auto_replies", { on: true }, ctxOf({ lang: "ckb" }))).text).toBe("وەڵامی خۆکار چالاک کرا.\nئەکاونتەکان: Shop two");
+  });
+});
+
+describe("set_auto_replies for comments alone", () => {
+  const oneShop = (over: object) => db.store.findMany.mockResolvedValue([{ id: "s1", name: "Shop", igUsername: null, fbPageId: "fb1", igUserId: null, videoLang: null, automationEnabled: true, commentRepliesOff: false, ...over }]);
+
+  it("stops the comments, keeps the messages, and says so on the card and in the result", async () => {
+    oneShop({});
+    vi.mocked(saveStoreSettingsAction).mockResolvedValue({ ok: true });
+    const card = await cardOf("set_auto_replies", { on: false, where: "comments" });
+    expect(card.lines[0]).toEqual({ label: "Automation", value: "Only messages are answered, not comments" });
+    const r = await run("set_auto_replies", { on: false, where: "comments" });
+    expect(saveStoreSettingsAction).toHaveBeenLastCalledWith("s1", { automationEnabled: true, commentRepliesOff: true });
+    expect(r).toMatchObject({ ok: true, text: "Automatic replies are now for messages only; comments are not answered." });
+  });
+
+  it("refuses to stop the messages alone, on the card and at run time", async () => {
+    oneShop({});
+    expect(await refusal(cardOf("set_auto_replies", { on: false, where: "messages" }))).toMatch(/Nothing was changed/);
+    expect(await run("set_auto_replies", { on: false, where: "messages" })).toMatchObject({ ok: false });
+    expect(saveStoreSettingsAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("a plan with no AI pictures or videos", () => {
+  it("is told before the account, the files or the model, even with nothing connected", async () => {
+    db.store.findMany.mockResolvedValue([]);
+    shop.fb = { connected: false };
+    vi.mocked(limitsOf).mockResolvedValue({ aiUsd: 0.1, images: 0, videos: { LITE: 0, PRO: 0 } } as never);
+    try {
+      expect(await refusal(cardOf("make_picture", { idea: "a ring on a table" }))).toMatch(/^AI pictures come with a paid plan.*get_plan/);
+      expect(await refusal(cardOf("edit_picture", { source: "a1", instruction: "remove the background" }))).toMatch(/^AI pictures come with a paid plan/);
+      expect(await refusal(cardOf("make_video", { idea: "our new ring" }))).toMatch(/^AI videos come with a paid plan/);
+    } finally {
+      vi.mocked(limitsOf).mockResolvedValue({ aiUsd: 2, videos: { LITE: 16, PRO: 0 } } as never);
+    }
   });
 });
 
@@ -960,6 +1003,64 @@ describe("cancel_scheduled_post", () => {
   });
 });
 
+describe("update_scheduled_post", () => {
+  const later = () => new Date(Date.now() + 5 * 3_600_000 + 3 * 3_600_000).toISOString().slice(0, 16);
+
+  it("shows the new words, time and file beside the old ones, and changes the post in place", async () => {
+    const when = later();
+    const args = { post: "sp1", caption: "Corrected offer", when, media: "a1" };
+    const c = await cardOf("update_scheduled_post", args);
+    expect(c.title).toBe("Change a scheduled post");
+    expect(c.lines.map((l) => l.label)).toEqual(["When (Baghdad time)", "Where", "Caption", "Picture or video"]);
+    expect(c.lines[0].value).toContain("(was ");
+    expect(c.lines[2].value).toBe("Corrected offer (was Weekend offer)");
+    expect(c.lines[3].value).toBe("bag.jpg");
+    expect(db.scheduledPost.findFirst.mock.calls[0][0].where).toEqual({ id: "sp1", tenantId: "t1", status: "PENDING" });
+
+    vi.mocked(updateScheduledAction).mockResolvedValue({ ok: true, runAt: "2026-10-20T16:30:00.000Z" });
+    const r = await run("update_scheduled_post", args);
+    expect(r).toMatchObject({ ok: true, text: expect.stringContaining("The scheduled post is changed.") });
+    expect(updateScheduledAction).toHaveBeenCalledWith("sp1", { caption: "Corrected offer", runAtLocal: when, media: { url: OWN, pathname: img.pathname, type: "IMAGE" } });
+    expect(schedulePublishAction).not.toHaveBeenCalled();
+    // The chat that waits for the post waits until the new time.
+    expect(moveChatJob).toHaveBeenCalledWith({ tenantId: "t1", kind: "scheduled", jobId: "sp1", dueAt: new Date("2026-10-20T16:30:00.000Z") });
+  });
+
+  it("sends only what changes, and a carousel as a list", async () => {
+    vi.mocked(updateScheduledAction).mockResolvedValue({ ok: true, runAt: "2026-10-20T16:30:00.000Z" });
+    await run("update_scheduled_post", { post: "sp1", caption: "Only words" });
+    expect(updateScheduledAction).toHaveBeenLastCalledWith("sp1", { caption: "Only words" });
+    expect(moveChatJob).not.toHaveBeenCalled();
+    await run("update_scheduled_post", { post: "sp1", medias: ["a1", "a3"] });
+    const sent = vi.mocked(updateScheduledAction).mock.calls.at(-1)![1];
+    expect(sent.mediaList?.map((x) => x.type)).toEqual(["IMAGE", "VIDEO"]);
+    expect(sent).not.toHaveProperty("caption");
+  });
+
+  it("refuses nothing to change, a bad time, an unknown file, words on a story and a post that is gone", async () => {
+    expect(tool("update_scheduled_post").schema.safeParse({ post: "sp1" }).success).toBe(false);
+    expect(await refusal(cardOf("update_scheduled_post", { post: "sp1", when: "2020-01-01T10:00" }))).toMatch(/at least 10 minutes.*Baghdad time/);
+    expect(await refusal(cardOf("update_scheduled_post", { post: "sp1", media: "a9" }))).toMatch(/not a picture or video attached/);
+    db.scheduledPost.findFirst.mockResolvedValue({ runAt: new Date(), input: { caption: "", targets: ["IG"], surface: "STORY" } });
+    expect(await refusal(cardOf("update_scheduled_post", { post: "sp1", caption: "x" }))).toMatch(/story has no caption/);
+    db.scheduledPost.findFirst.mockResolvedValue(null);
+    expect(await refusal(cardOf("update_scheduled_post", { post: "sp1", caption: "x" }))).toMatch(/list_scheduled_posts/);
+  });
+
+  it("says so when the post was already taken", async () => {
+    vi.mocked(updateScheduledAction).mockResolvedValue({ ok: false, error: en.chat.scheduledPost.gone });
+    expect(await run("update_scheduled_post", { post: "sp1", caption: "x" })).toEqual({ ok: false, text: en.chat.scheduledPost.gone });
+  });
+
+  it("is what schedule_post tells the model to use instead of a second post", () => {
+    const spec = toolSpecs([tool("schedule_post")])[0].function.parameters as { properties: { when: { description: string; pattern: string } } };
+    expect(spec.properties.when.description).toMatch(/update_scheduled_post.*never schedule a second post.*post_youtube/);
+    expect(spec.properties.when.pattern).toBe("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$");
+    const own = toolSpecs([tool("update_scheduled_post")])[0].function.parameters as { properties: { when: { description: string } } };
+    expect(own.properties.when.description).not.toContain("update_scheduled_post");
+  });
+});
+
 describe("update_product", () => {
   it("changes only what was given and writes back everything else exactly as it was", async () => {
     const c = await cardOf("update_product", { product: "silver ring", price: "30000" });
@@ -1071,6 +1172,7 @@ describe("words", () => {
         await cardOf("reply_to_comment", { platform: "FB", comment: "c1", text: "x" }, c),
         await cardOf("send_message", { platform: "FB", conversation: "conv1", text: "x" }, c),
         await cardOf("cancel_scheduled_post", { post: "sp1" }, c),
+        await cardOf("update_scheduled_post", { post: "sp1", caption: "New words", media: "a1" }, c),
         await cardOf("update_product", { product: "p2", price: "30000", inStock: false }, c),
       ];
       for (const card of cards) {

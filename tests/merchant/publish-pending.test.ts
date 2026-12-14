@@ -4,6 +4,7 @@ const create = vi.fn(async (_a: unknown) => ({}));
 vi.mock("@/lib/db", () => ({ db: { auditLog: { create: (a: unknown) => create(a) } } }));
 vi.mock("@/app/app/data", () => ({ loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] })) }));
 vi.mock("@/lib/publishers/facebook", () => ({ publishToFacebookPage: vi.fn() }));
+vi.mock("@/lib/merchant/ig-fit", () => ({ igFeedUrl: async (f: { url: string }) => f.url }));
 vi.mock("@/lib/publishers/youtube", () => ({ publishToYouTube: vi.fn() }));
 vi.mock("@/lib/publishers/tiktok", () => ({ getTikTokPostContext: vi.fn(), publishPhotoToTikTok: vi.fn(), publishToTikTok: vi.fn() }));
 vi.mock("@/lib/shop/state", () => ({ tagPublishedPost: vi.fn() }));

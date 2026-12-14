@@ -11,7 +11,7 @@ import type { PublishInput } from "@/lib/merchant/publish-core";
 import { isSkippedTime, localToUtc, scheduleProblem } from "@/lib/merchant/schedule";
 import { carouselProblem, mediaOfPost } from "@/lib/merchant/carousel";
 import { storyProblem, surfaceOf } from "@/lib/merchant/story";
-import { dict, getLang } from "@/lib/i18n";
+import { dict, getLang, type Dict } from "@/lib/i18n";
 import { isTimeZone, zoneOf } from "@/lib/time-zone";
 import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "../data";
@@ -31,25 +31,14 @@ export interface ScheduledRow {
   items?: number;
 }
 
-/**
- * Keep a post for later. It is validated as strictly as a live one, because
- * nobody is watching when the cron route publishes it. TikTok is never
- * scheduled: its audited Direct Post flow needs the person present.
- *
- * `runAtLocal` is read on the workspace's clock; `shownZone` is the one the form named, in case it was changed while the form was open.
- */
-export async function schedulePublishAction(
+/** What a post that is kept for later must pass, new or changed, and the form it is stored in. `timeProblem` is the caller's check of the time. */
+function checkedPost(
+  wsId: string,
   input: PublishInput,
-  runAtLocal: string,
-  shownZone?: string,
-): Promise<{ ok: true; id: string; runAt: string } | { ok: false; error: string }> {
-  const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  t: Dict,
+  timeProblem: (targets: Target[]) => string | null,
+): { ok: true; stored: PublishInput; story: boolean } | { ok: false; error: string } {
   const m = t.actions.publish;
-  if (!ws) return { ok: false, error: t.actions.common.signIn };
-  if (!can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
-  const userId = currentActor()?.userId ?? (await auth())?.user?.id;
-  if (!userId) return { ok: false, error: t.actions.common.signIn };
-
   const targets = [...new Set(input.targets)];
   if (!targets.length) return { ok: false, error: t.publish.blockPickTarget };
   // A missing surface is a normal post; anything but FEED / STORY is refused, never guessed.
@@ -74,9 +63,7 @@ export async function schedulePublishAction(
   if (carouselIssue) return { ok: false, error: carouselIssue };
   const firstMedia = items[0];
 
-  const zone = isTimeZone(shownZone) ? shownZone : zoneOf(ws);
-  const runAt = localToUtc(runAtLocal, zone);
-  const problem = scheduleProblem(targets, runAt, new Date(), m, isSkippedTime(runAtLocal, zone));
+  const problem = timeProblem(targets);
   if (problem) return { ok: false, error: problem };
 
 
@@ -86,11 +73,11 @@ export async function schedulePublishAction(
   if (youtubeProblem(targets, firstMedia)) return { ok: false, error: t.publish.ytVideoOnly };
   // Every file of the post is one of this workspace's own (a list is checked item by item).
   for (const file of items) {
-    const expected = `merchant/${ws.id}/`;
+    const expected = `merchant/${wsId}/`;
     if (!file.pathname.startsWith(expected) || !/^https:\/\//.test(file.url)) {
       return { ok: false, error: m.badFile };
     }
-    if (targets.includes("YT") && !isOwnBlobUrl(file.url, ws.id)) {
+    if (targets.includes("YT") && !isOwnBlobUrl(file.url, wsId)) {
       return { ok: false, error: m.badFile };
     }
     if (file.type === "IMAGE" && targets.includes("IG") && !isJpegPath(file.pathname)) {
@@ -116,12 +103,84 @@ export async function schedulePublishAction(
     ...(!story && targets.includes("FB") && input.fbVideo && input.fbVideo !== "AUTO" ? { fbVideo: input.fbVideo } : {}),
     ...(!story && targets.includes("FB") && input.aiGenerated === true ? { aiGenerated: true } : {}),
   };
+  return { ok: true, stored, story };
+}
+
+/**
+ * Keep a post for later. It is validated as strictly as a live one, because
+ * nobody is watching when the cron route publishes it. TikTok is never
+ * scheduled: its audited Direct Post flow needs the person present.
+ *
+ * `runAtLocal` is read on the workspace's clock; `shownZone` is the one the form named, in case it was changed while the form was open.
+ */
+export async function schedulePublishAction(
+  input: PublishInput,
+  runAtLocal: string,
+  shownZone?: string,
+): Promise<{ ok: true; id: string; runAt: string } | { ok: false; error: string }> {
+  const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  if (!ws) return { ok: false, error: t.actions.common.signIn };
+  if (!can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
+  const userId = currentActor()?.userId ?? (await auth())?.user?.id;
+  if (!userId) return { ok: false, error: t.actions.common.signIn };
+
+  const zone = isTimeZone(shownZone) ? shownZone : zoneOf(ws);
+  const runAt = localToUtc(runAtLocal, zone);
+  const post = checkedPost(ws.id, input, t, (targets) => scheduleProblem(targets, runAt, new Date(), t.actions.publish, isSkippedTime(runAtLocal, zone)));
+  if (!post.ok) return post;
+  const { stored, story } = post;
   const row = await db.scheduledPost.create({
     // A normal post leaves the column at its default, so scheduling works the same before and after the column exists.
-    data: { tenantId: ws.id, createdById: userId, input: stored as unknown as Prisma.InputJsonValue, runAt, ...(story ? { surface } : {}) },
+    data: { tenantId: ws.id, createdById: userId, input: stored as unknown as Prisma.InputJsonValue, runAt, ...(story ? { surface: "STORY" } : {}) },
     select: { id: true },
   });
   return { ok: true, id: row.id, runAt: runAt.toISOString() };
+}
+
+/** A post due this soon may already have been read by the clock that publishes it, so it is not changed any more. */
+const CHANGE_LEAD_MS = 60_000;
+
+/**
+ * Change a post that still waits: its words, its time and/or its file. What is left out stays as it is, and the whole post passes the checks
+ * of a new one again. Only this workspace's own posts, for the roles that may cancel one (it replaces what was queued).
+ *
+ * The clock reads the due posts first and claims them after, so the write needs more than "still PENDING": a post due within a minute is
+ * refused, and one that is due later cannot have been read yet. Nothing is ever reported as changed while the old version goes out.
+ */
+export async function updateScheduledAction(
+  id: string,
+  change: { caption?: string; runAtLocal?: string } & Pick<PublishInput, "media" | "mediaList" | "aiGenerated">,
+): Promise<{ ok: true; runAt: string } | { ok: false; error: string }> {
+  const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
+  if (!ws) return { ok: false, error: t.actions.common.signIn };
+  if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
+  const gone = { ok: false, error: t.chat.scheduledPost.gone } as const;
+  const row = await db.scheduledPost.findFirst({ where: { id, tenantId: ws.id, status: "PENDING" }, select: { input: true, runAt: true, surface: true } });
+  if (!row) return gone;
+
+  const old = row.input as unknown as PublishInput;
+  const input: PublishInput = { ...old, ...(row.surface === "STORY" ? { surface: "STORY" as const } : {}) };
+  if (change.caption !== undefined) {
+    input.caption = change.caption;
+    // YouTube keeps its own description, which is the caption unless the person wrote another one.
+    if (old.youtube && (old.targets.every((x) => x === "YT") || old.youtube.description.trim() === old.caption)) input.youtube = { ...old.youtube, description: change.caption.trim() };
+  }
+  if (change.media || change.mediaList) {
+    input.media = change.media;
+    input.mediaList = change.mediaList;
+    // The AI label is about the file, so it goes with the old one.
+    input.aiGenerated = change.aiGenerated;
+  }
+  const zone = zoneOf(ws);
+  const local = change.runAtLocal;
+  const runAt = local === undefined ? row.runAt : localToUtc(local, zone);
+  const post = checkedPost(ws.id, input, t, (targets) => (local === undefined ? null : scheduleProblem(targets, runAt, new Date(), t.actions.publish, isSkippedTime(local, zone))));
+  if (!post.ok) return post;
+  const r = await db.scheduledPost.updateMany({
+    where: { id, tenantId: ws.id, status: "PENDING", runAt: { gt: new Date(Date.now() + CHANGE_LEAD_MS) } },
+    data: { input: post.stored as unknown as Prisma.InputJsonValue, runAt },
+  });
+  return r.count === 1 ? { ok: true, runAt: runAt.toISOString() } : gone;
 }
 
 /** Cancel a post that has not started. Only this workspace's own posts. */

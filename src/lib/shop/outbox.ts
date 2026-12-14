@@ -57,8 +57,8 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   const job = await db.outboxJob.findUnique({
     where: { id: jobId },
     include: {
-      store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true, aiNotice: true, tenant: { select: { region: true } } } },
-      message: { select: { platform: true } },
+      store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true, commentRepliesOff: true, aiNotice: true, tenant: { select: { region: true } } } },
+      message: { select: { platform: true, channelType: true } },
     },
   });
   if (!job) return;
@@ -68,6 +68,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
 
   // Retries happen later: the merchant may have switched automation off or taken the thread over.
   if (!job.store.automationEnabled) return void (await skip("store_off"));
+  if (job.store.commentRepliesOff && job.message.channelType === "COMMENT") return void (await skip("comments_off"));
   // The nudge of 20 hours later is dropped as well when the merchant answered by hand since it was planned, even if the bot is back.
   const nudge = job.kind === "DM_FOLLOWUP";
   const keys = [payload.commentId, payload.recipientId].filter((k): k is string => !!k);

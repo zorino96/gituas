@@ -50,8 +50,8 @@ describe("startBot", () => {
   it("turns replies and AI answers on, and never replaces the owner's own first message", async () => {
     expect(await startBot("t1", "ckb")).toBe(2);
     const [a, b] = db.store.update.mock.calls.map((c) => c[0]);
-    expect(a.data).toEqual({ automationEnabled: true, aiReplies: true, defaultDm: expect.stringContaining("سڵاو") });
-    expect(b).toEqual({ where: { id: "s2" }, data: { automationEnabled: true, aiReplies: true } });
+    expect(a.data).toEqual({ automationEnabled: true, commentRepliesOff: false, aiReplies: true, defaultDm: expect.stringContaining("سڵاو") });
+    expect(b).toEqual({ where: { id: "s2" }, data: { automationEnabled: true, commentRepliesOff: false, aiReplies: true } });
   });
 });
 

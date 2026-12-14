@@ -244,11 +244,16 @@ export function backtestRule(
   return out;
 }
 
-/** The lint finding a backtest earns: a warning above 30 % of the stored messages, a problem above 60 %; nothing on a small sample. */
-export function backtestIssue(b: BacktestResult): LintIssue | null {
+/**
+ * The lint finding a backtest earns: a warning above 30 % of the stored messages, a problem above 60 %; nothing on a small sample. A thank-you
+ * for praise (a comment rule on PRAISE, or PRAISE and OTHER, only) catches no buyer however many comments it meets: never more than a warning.
+ */
+export function backtestIssue(b: BacktestResult, trigger?: RuleSpecT["trigger"]): LintIssue | null {
   if (b.considered < BACKTEST_MIN_SAMPLE) return null;
   const share = Math.round(b.share * 100);
-  if (b.share > BACKTEST_REFUSE) return { code: "backtest_too_broad", level: "problem", params: { share } };
+  const types = trigger?.channel === "comment" ? (trigger.types ?? []) : [];
+  const thanksOnly = types.includes("PRAISE") && types.every((t) => t === "PRAISE" || t === "OTHER");
+  if (b.share > BACKTEST_REFUSE && !thanksOnly) return { code: "backtest_too_broad", level: "problem", params: { share } };
   if (b.share > BACKTEST_WARN) return { code: "backtest_broad", level: "warning", params: { share } };
   return null;
 }

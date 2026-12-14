@@ -8,7 +8,7 @@ import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { requireWorkspace } from "../data";
 import { AssistantClient } from "./assistant-client";
 import { chatModelsAction, getChatStateAction, getThreadAction, setThreadModelAction } from "./chat-actions";
-import { loadChatConnections } from "./chat-connections";
+import { loadChatConnections, loadMediaInPlan } from "./chat-connections";
 import { ChatScreen } from "./chat-screen";
 
 export const dynamic = "force-dynamic";
@@ -40,10 +40,11 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
   }
 
   // The turns left are only a line under the box: if they cannot be read the chat still opens.
-  const state = await getChatStateAction().catch(() => null);
+  const [state, mediaInPlan] = await Promise.all([getChatStateAction().catch(() => null), loadMediaInPlan(ws.id)]);
   return (
     <ChatScreen
       coachOn={coachEnabled()}
+      mediaInPlan={mediaInPlan}
       workspaceId={ws.id}
       thread={null}
       initialMessages={[]}

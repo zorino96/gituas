@@ -459,3 +459,21 @@ describe("a chat the bot comes back to, and Kurdish in Latin letters", () => {
     expect(s.mock.calls.at(-1)![0].lang).toBe("ku_latn");
   });
 });
+
+describe("comments stopped alone (commentRepliesOff)", () => {
+  const off = { ...store, commentRepliesOff: true };
+
+  it("leaves the comment without asking the AI or sending anything, and still answers a message", async () => {
+    const classify = vi.fn(labelled("QUESTION", "INFO"));
+    world.msg = { ...aComment(), store: off };
+    await processMessage("m1", { classify });
+    expect(classify).not.toHaveBeenCalled();
+    expect(world.jobs).toEqual([]);
+    expect(lastOutcome()).toEqual({ outcome: "SKIPPED", outcomeReason: "comments_off" });
+
+    world.msg = { ...aChat(), store: off };
+    await processMessage("d1", { classify });
+    expect(classify).toHaveBeenCalledTimes(1);
+    expect(lastOutcome()?.outcomeReason).not.toBe("comments_off");
+  });
+});

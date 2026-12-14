@@ -11,4 +11,4 @@ export const TIKTOK_TOOL_NOTE =
 
 /** The sentence of the help text (knowledge.ts) about what the chat does for TikTok. */
 export const TIKTOK_HELP_NOTE =
-  "For TikTok the chat prepares the post (one video, or 2 to 10 JPEG pictures) and gives a one-time personal link: the owner opens it, checks TikTok's settings for their account and presses Post there, and Gituas then sends it to TikTok; Gituas cannot press Post for them, and a TikTok post cannot be scheduled yet (coming soon).";
+  "For TikTok the chat prepares the post (one video, or 2 to 10 JPEG pictures) and gives a one-time personal link: the owner opens it, checks TikTok's settings for their account and presses Post there, and Gituas then sends it to TikTok; Gituas cannot press Post for them, and a TikTok post cannot be scheduled yet (coming soon). TikTok gives apps like Gituas no access to comments, and no AI model changes that: when the owner pastes a TikTok comment, the chat writes an answer for the owner to post in TikTok.";

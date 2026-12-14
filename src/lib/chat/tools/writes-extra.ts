@@ -8,11 +8,20 @@
 // the result is a one-time personal link that carries the prepared post.
 
 import { z } from "zod";
+import { kuDateTime } from "@/app/app/format";
+import { schedulePublishAction } from "@/app/app/publish/schedule-actions";
+import { SCHEMAS } from "@/lib/assistant/tools";
+import { linkChatJob } from "@/lib/chat/jobs";
 import { ownerCorpus } from "@/lib/chat/guard";
+import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
+import { localToUtc } from "@/lib/merchant/schedule";
 import { YT_CATEGORIES } from "@/lib/merchant/caption";
 import { isSoon } from "@/lib/platform/coming-soon";
 import { prepareTikTok, prepareYouTube, tiktokLink, uploadYouTube, type Who } from "@/lib/tools/publish-extra";
+import { inZone } from "@/lib/time-zone";
+import { currentZone } from "@/lib/zone-scope";
+import { refuseBadTime } from "./writes-new";
 import { defineWrite, ToolRefusal, type Card, type ChatAttachment, type ToolCtx, type WriteTool } from "../types";
 
 const w = (ckb: string, ar: string, en: string): Record<Lang, string> => ({ ckb, ar, en });
@@ -44,6 +53,7 @@ const T = {
   unlisted: w("هەرکەسێک لینکەکەی هەبێت", "كل من لديه الرابط", "Anyone with the link"),
   private: w("تەنها خۆم", "أنا فقط", "Only me"),
   ytDone: w("ڤیدیۆکە بۆ یوتیوب بارکرا", "تم رفع الفيديو إلى يوتيوب", "Uploaded to YouTube"),
+  ytScheduleTitle: w("خشتەکردنی ڤیدیۆ بۆ یوتیوب", "جدولة فيديو على يوتيوب", "Schedule a video for YouTube"),
   ytShort: w("ئەمە Short دەبێت: #Shorts بۆ وەسفەکە زیاد کرا.", "سيكون هذا Short: أُضيف #Shorts إلى الوصف.", "It will be a YouTube Short: #Shorts was added to the description."),
   ytPrivate: w(
     "هەتا گووگڵ پێداچوونەوە بۆ گیتواس تەواو دەکات، هەموو بارکردنێک تایبەت (Private) دەمێنێتەوە.",
@@ -82,6 +92,9 @@ const youtubeSchema = z.object({
   language: z.string().trim().min(2).max(20).optional(),
   audio_language: z.string().trim().min(2).max(20).optional(),
   paid_promotion: z.boolean().optional(),
+  when: SCHEMAS.schedule_post.shape.when
+    .describe("Only to upload it later: the time as YYYY-MM-DDTHH:mm on the workspace's own clock (Iraq's unless the owner chose another), from 10 minutes to 60 days from now. Left out, the video is uploaded at once.")
+    .optional(),
 });
 
 /** The shared preparation for the card and the run (a refusal says what is missing in words for the model). */
@@ -114,7 +127,7 @@ export const post_youtube: WriteTool = defineWrite({
     "Upload ONE attached video to the workspace's YouTube channel. video: the id of the attached video, for example \"a1\". title: at most 100 characters; write it yourself in the owner's words and language. description: optional text under the video. " +
     "privacy: public, unlisted or private (follow the owner's wish; while Google has not approved public uploads every upload is private and the answer says so). madeForKids: true only if the video is made for children; decide it yourself from what the video is. " +
     "Optional details, which you decide from what the video is and leave out when they do not matter: tags (search words, at most 500 characters in all), category (one of " + Object.keys(YT_CATEGORIES).join(", ") + "), language (the language of the title and description, a code such as ckb, ar or en), audio_language (the language spoken in the video), paid_promotion (true only if a sponsor paid for a product mention in the video; it is always sent, false when you leave it out). " +
-    "The upload is resumable: a large video is sent in parts and goes on after a dropped connection. With several channels the one the owner chose in the chat is used. A vertical or square video of at most 3 minutes becomes a YouTube Short. It is uploaded at once: give the owner the link.",
+    "when (optional): schedules the upload for that Baghdad wall-clock time, YYYY-MM-DDTHH:mm; use it when the owner wants the video to go out later. The upload is resumable: a large video is sent in parts and goes on after a dropped connection. With several channels the one the owner chose in the chat is used. A vertical or square video of at most 3 minutes becomes a YouTube Short. Without when it is uploaded at once: give the owner the link.",
   schema: youtubeSchema,
   kinds: ["shop"],
   permission: "publish",
@@ -122,12 +135,15 @@ export const post_youtube: WriteTool = defineWrite({
   textFields: ["title", "description"],
   label: (lang) => T.ytWorking[lang],
   async card(ctx, args): Promise<Card> {
+    if (args.when !== undefined) refuseBadTime(["YT"], args.when);
     const prep = await youtubePrep(ctx, args);
     const l = ctx.lang;
+    const t = dict(l);
     return {
-      title: T.ytTitle[l],
+      title: (args.when === undefined ? T.ytTitle : T.ytScheduleTitle)[l],
       lines: [
         { label: T.platform[l], value: "YouTube" },
+        ...(args.when === undefined ? [] : [{ label: inZone(t.assistant.fields.when, currentZone(), t), value: kuDateTime(localToUtc(args.when, currentZone()).toISOString(), t, currentZone()) }]),
         { label: T.title[l], value: prep.title },
         ...(prep.description ? [{ label: T.description[l], value: Array.from(prep.description).slice(0, 300).join("") }] : []),
         { label: T.watch[l], value: privacyWord(prep.privacy, l) },
@@ -144,9 +160,40 @@ export const post_youtube: WriteTool = defineWrite({
   },
   async execute(ctx, args) {
     const prep = await youtubePrep(ctx, args);
+    const l = ctx.lang;
+    if (args.when !== undefined) {
+      // Kept for later exactly as the Publish screen keeps it: the same checks, the same row, the same clock.
+      const kept = await schedulePublishAction(
+        {
+          caption: prep.description,
+          targets: ["YT"],
+          media: { url: prep.media.url, pathname: prep.media.pathname, type: "VIDEO" },
+          youtube: {
+            title: prep.title,
+            description: prep.description,
+            privacy: prep.privacy,
+            madeForKids: prep.madeForKids,
+            ...(prep.tags ? { tags: prep.tags } : {}),
+            ...(prep.categoryId ? { categoryId: prep.categoryId } : {}),
+            ...(prep.defaultLanguage ? { defaultLanguage: prep.defaultLanguage } : {}),
+            ...(prep.defaultAudioLanguage ? { defaultAudioLanguage: prep.defaultAudioLanguage } : {}),
+            paidPromotion: prep.paidPromotion,
+          },
+          ...(prep.account ? { accounts: { YT: [prep.account] } } : {}),
+        },
+        args.when,
+      );
+      if (!kept.ok) return { ok: false, text: kept.error };
+      await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "scheduled", jobId: kept.id, lang: l, dueAt: new Date(kept.runAt) });
+      const t = dict(l);
+      return {
+        ok: true,
+        text: `${inZone(t.assistant.done.scheduled(args.when.slice(0, 16).replace("T", " ")), currentZone(), t)}\nYouTube: ${privacyWord(prep.privacy, l)}`,
+        data: { platform: "youtube", scheduled: { id: kept.id, runAt: kept.runAt }, privacy: prep.privacy },
+      };
+    }
     const r = await uploadYouTube(who(ctx), prep);
     if (!r.ok) return { ok: false, text: r.sentence };
-    const l = ctx.lang;
     const url = typeof r.data.url === "string" ? ` ${r.data.url}` : "";
     const short = r.data.short === true ? ` ${T.ytShort[l]}` : "";
     return { ok: true, text: `${T.ytDone[l]}: ${privacyWord(String(r.data.privacy), l)}.${url}${short}`, data: r.data };

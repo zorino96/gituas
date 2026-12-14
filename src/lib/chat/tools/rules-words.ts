@@ -88,6 +88,11 @@ export const NOTE = {
     "الردود التلقائية متوقفة لهذا المتجر، لذلك لن ترسل القاعدة شيئًا حتى تشغّلها.",
     "Automatic replies are switched off for this shop, so the rule will send nothing until you switch them on.",
   ),
+  commentsOff: w(
+    "وەڵامدانەوەی خۆکاری کۆمێنت بۆ ئەم دووکانە کوژاوەتەوە، بۆیە یاساکە هیچ نانێرێت هەتا دایبگیرسێنیتەوە.",
+    "الرد التلقائي على التعليقات متوقف لهذا المتجر، لذلك لن ترسل القاعدة شيئًا حتى تشغّله.",
+    "Automatic replies to comments are switched off for this shop, so the rule will send nothing until you switch them on.",
+  ),
   commentScope: say(
     () => `یاسای کۆمێنت تەنها لەسەر ئەو پۆستانە کار دەکات کە وەڵامدانەوەی خۆکار دەیانگرێتەوە، و نامەی تایبەت تەنها تا ${num(7, "ckb")} ڕۆژ دوای کۆمێنتەکە دەنێردرێت.`,
     () => `تعمل قاعدة التعليقات فقط على المنشورات التي تشملها الردود التلقائية، وتُرسل الرسالة الخاصة خلال ${num(7, "ar")} أيام فقط من التعليق.`,

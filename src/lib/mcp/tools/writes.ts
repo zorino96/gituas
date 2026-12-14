@@ -396,7 +396,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   }
 
   let whenIso: string | undefined;
-  if (spec.name === "schedule_post") {
+  // (post_youtube takes a time too: an offset the app wrote is read here, never dropped)
+  if (spec.name === "schedule_post" || (spec.name === "post_youtube" && args.when !== undefined)) {
     const when = whenToLocal(args.when);
     if (!when.ok) return refuse(when.sentence);
     args = { ...args, when: when.local };

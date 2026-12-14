@@ -175,7 +175,7 @@ describe("the owner's list", () => {
     expect(db.shopRule.count.mock.calls[0][0].where.status).toEqual({ in: ["ACTIVE", "PAUSED", "PAUSED_AUTO"] });
     expect(MAX_STORED_RULES).toBeGreaterThan(10);
     db.store.findUnique.mockResolvedValue({ automationEnabled: false, pausedReason: "token" });
-    expect(await storeSwitches("s1")).toEqual({ automatic: false, pausedReason: "token" });
+    expect(await storeSwitches("s1")).toEqual({ automatic: false, commentsOff: false, pausedReason: "token" });
     db.store.findUnique.mockResolvedValue(null);
     expect(await storeSwitches("gone")).toBeNull();
   });

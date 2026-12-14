@@ -11,6 +11,7 @@ export function storeView(store: Store, region?: string | null, zone: string = D
   return {
     id: store.id,
     automationEnabled: store.automationEnabled,
+    commentRepliesOff: store.commentRepliesOff,
     expiryDays: store.expiryDays,
     stopBefore: store.stopBefore ? wallClock(store.stopBefore.getTime(), zone).slice(0, 10) : "",
     likeComments: store.likeComments,

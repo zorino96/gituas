@@ -13,6 +13,8 @@ vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/lib/whatsapp/template-send", () => ({ listWaTemplatesFor: wa.listWaTemplatesFor }));
 vi.mock("@/lib/whatsapp/template-manage", () => ({ deleteWaTemplate: wa.deleteWaTemplate }));
 vi.mock("@/lib/tools/publish-extra", () => extra);
+const schedule = vi.hoisted(() => ({ schedulePublishAction: vi.fn(), cancelScheduledAction: vi.fn(), updateScheduledAction: vi.fn() }));
+vi.mock("@/app/app/publish/schedule-actions", () => schedule);
 vi.mock("@/lib/ai/image", () => ({ imageEnabled: vi.fn(() => true) }));
 vi.mock("@/lib/advideo/enabled", () => ({ adVideoEnabled: vi.fn(() => true) }));
 
@@ -92,6 +94,35 @@ describe("post_youtube and post_tiktok", () => {
     const r = await post_youtube.execute(ctxOf(), { video: "a1", title: "My clip", privacy: "private", madeForKids: false });
     expect(r.ok).toBe(true);
     expect(r.text).toContain("https://youtu.be/abc");
+  });
+
+  it("keeps the video for later through the Publish screen's own action when a time is given", async () => {
+    const when = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 16);
+    const args = { video: "a1", title: "My clip", privacy: "unlisted" as const, madeForKids: false, when };
+    extra.prepareYouTube.mockResolvedValue({ ok: true, prep: { ...ytPrep, description: "Words", privacy: "unlisted", paidPromotion: false, tags: ["shoes"], account: "UC1" } });
+    schedule.schedulePublishAction.mockResolvedValue({ ok: true, id: "sp1", runAt: "2026-12-14T18:00:00.000Z" });
+    const titles = new Set<string>();
+    for (const lang of ["ckb", "ar", "en"] as const) titles.add((await post_youtube.card(ctxOf({ lang }), args)).title);
+    expect(titles.size).toBe(3);
+    expect((await post_youtube.card(ctxOf(), args)).lines.map((l) => l.label)).toContain("When (Baghdad time)");
+    const r = await post_youtube.execute(ctxOf(), args);
+    expect(schedule.schedulePublishAction).toHaveBeenCalledWith(
+      {
+        caption: "Words",
+        targets: ["YT"],
+        media: { url: vid.url, pathname: vid.pathname, type: "VIDEO" },
+        youtube: { title: "My clip", description: "Words", privacy: "unlisted", madeForKids: false, tags: ["shoes"], paidPromotion: false },
+        accounts: { YT: ["UC1"] },
+      },
+      when,
+    );
+    expect(extra.uploadYouTube).not.toHaveBeenCalled();
+    expect(r).toMatchObject({ ok: true, data: { platform: "youtube", scheduled: { id: "sp1" }, privacy: "unlisted" } });
+    expect(r.text).toContain("Anyone with the link");
+
+    schedule.schedulePublishAction.mockResolvedValue({ ok: false, error: "The time must be within 60 days." });
+    expect(await post_youtube.execute(ctxOf(), args)).toEqual({ ok: false, text: "The time must be within 60 days." });
+    await expect(post_youtube.card(ctxOf(), { ...args, when: "2020-01-01T10:00" })).rejects.toThrow(/at least 10 minutes/);
   });
 
   it("never posts to TikTok: the run only returns the one-time personal link", async () => {

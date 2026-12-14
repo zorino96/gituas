@@ -126,17 +126,30 @@ describe("a shortcut in a shop with nothing connected", () => {
   const tool = (name: string, data: unknown, v: ViewBlock[]) =>
     defineRead({ name, description: "x", schema: z.object({}).strict(), kinds: ["shop"], permission: "read", risk: "read", label: () => "reading", run: async () => ({ data, view: v }) });
   const zeros = tool("orders_summary", { orders: 0 }, [{ kind: "note", text: "No orders" }]);
-  const run = async (accounts: unknown, quick: "orders" | "comments" | "messages" | "today" = "orders") => {
+  const run = async (accounts: unknown, quick: "orders" | "comments" | "messages" | "today" = "orders", read = zeros) => {
     const events: ChatEvent[] = [];
     store.loadMessages.mockResolvedValue([]);
     let n = 0;
     store.appendMessage.mockImplementation(async (_t: string, m: { role: string; content: string; meta?: unknown }) => ({ id: `m${++n}`, seq: n, createdAt: new Date(), ...m }));
-    const tools = [zeros, ...(accounts ? [tool("show_accounts", accounts, view)] : [])];
+    const tools = [read, ...(accounts ? [tool("show_accounts", accounts, view)] : [])];
     await runQuick({ actor: { tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en" } as never, thread: { id: "th1", taintedSeq: 0 } as never, emit: (e) => events.push(e) }, quick, [{ tool: "orders_summary", args: {} }], { tools, now: Date.now });
     return store.appendMessage.mock.calls.map((c) => c[1] as { role: string; content: string; meta?: { blocks?: ViewBlock[] } }).find((m) => m.role === "assistant")!;
   };
   beforeEach(() => vi.clearAllMocks());
 
+  it("says the reading failed instead of a heading with nothing under it, and logs which tool", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const broken = { ...zeros, run: async () => Promise.reject(new TypeError("secret")) } as typeof zeros;
+    const failedRun = async (accounts: unknown) => {
+      store.appendMessage.mockClear();
+      await run(accounts, "orders", broken);
+      return store.appendMessage.mock.calls.map((c) => c[1] as { role: string; content: string }).find((m) => m.role === "assistant")!.content;
+    };
+    expect(await failedRun(null)).toBe(en.chat.quickFailed);
+    expect(log).toHaveBeenCalledWith("[chat] shortcut lookup failed:", "orders_summary", "TypeError");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
+    log.mockRestore();
+  });
   it("carries the accounts card (the Connect buttons) with the zeros", async () => {
     const msg = await run({ platforms: { facebook: [], instagram: [], tiktok: [], youtube: [] }, whatsapp: { connected: false } });
     expect(msg.meta?.blocks?.some((b) => b.kind === "accounts")).toBe(true);

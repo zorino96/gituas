@@ -15,10 +15,55 @@ const ARABIC_FORMS = /[كي]/gu;
 const MIN_LETTERS = 8;
 /** How many Sorani-only letters settle the language of a text, whatever else is in it. */
 const SORANI_PROOF = 4;
+/** How many letters in Arabic script count when most of a text is Latin. */
+const NAME_AROUND = 4;
+
+// Latin letters are not proof of English: many owners type Sorani in them ("ch hazhmarek conecta?"), and a product or Page name is often English.
+// So both sides are told by words. Words that other languages or names use too count once together, however many there are.
+
+/** Sorani as it is typed in Latin letters. Left out on purpose: what is also an English word or a common name (bash, to, am, are, aka, man). */
+const KURDISH_WORDS = new Set(
+  (
+    "slaw silaw slau choni chony chon chonm chonin chawani chaky chaki bashi basha bashm zor supas spas dastxosh dastxoshi gyan guyan " +
+    "ch chy chya chiya chanda chande chand chnd chnda bochi bochy kurdi kurdy kwrdi " +
+    "krd krdn krdm krdwa kirdwa krdin bka bkay bkam bken bkain bkat bika bikay bikam bikat bkre bkret dakam dakay daka dakat dakain daken dakre dakret akam akay akat akain akre akret " +
+    "abe abet dabe dabet nabe nabet habe habet haye hamw hamu hamuy hamwy nya niya nyya " +
+    "hazhmar hazhmarm hazhmarek hazhmaraka zhmara zhmaray zhmarai zhmarakam amana awa awana awaya amaya agar wlam walam welam wlami walami wllam " +
+    "lagal labar lasar lanaw laser bzana bzanm bzanin dazani dazanm azani azanm nazanm nazani alem alen dalem blem " +
+    "bnusa bnwsa bnusm bnwsm binusa bnusin nusin nwsin nusiwa bnera bnere binera bnerm danerm anerm bda bdawa bdarewa bdam bdarawa dadam adat dadat " +
+    "xot xom xoy xoman xotan xoyan bxo bxom boxom boxot boxoy mn ewa nrx nrxi nrxy nrxek narx narxi naxer naxir ballm balle ista emro amro bayani sbay sbayne dwene " +
+    "awanay amanay tkaya tkaye takaya datwanm datwani atwanm atwani natwanm natwani batwanm btwanm aweet dawet awet damawet amawet datawet atawet bashtrin baxer"
+  ).split(" "),
+);
+/** Sorani endings on any stem (postakam, comentakan, wenakay); other languages have them too, so they count once together. */
+const KURDISH_ENDING = /^\p{L}{3,}(?:akan|akam|akat|akay|akanm|akanman|akaman)$/u;
+const KURDISH_SHARED = new Set("ba la bo na min chi wa bas kam le kaka haya".split(" "));
+
+const ENGLISH_WORDS = new Set(
+  (
+    "my your you our they their his her this that these those what when where which who why how is it was were has have had does did can could would should will " +
+    "i'm don't doesn't can't isn't it's what's please want need not from about into many much today tomorrow yesterday tonight week month last next all any some there here " +
+    "show make give tell write answer create change remove explain thank thanks good morning evening customers comments orders messages posts prices pictures accounts followers"
+  ).split(" "),
+);
+const ENGLISH_SHARED = new Set("the and of for with by on in or at an".split(" "));
+/** English verbs a Kurdish sentence borrows ("delete bka"): they say English only where no Kurdish word stands beside them. */
+const ENGLISH_BORROWED = new Set("send delete reply add help check connect start stop open close share edit schedule publish".split(" "));
+
+/** Sorani typed in Latin letters, English, or null when the words do not say (a name, a product, two loan words, another language). */
+function languageOfLatin(text: string): "ckb" | "en" | null {
+  const words = new Set(text.toLowerCase().replace(/’/g, "'").match(/\p{Script=Latin}[\p{Script=Latin}']*/gu) ?? []);
+  const count = (test: (w: string) => boolean) => [...words].filter(test).length;
+  const shared = (set: Set<string>) => (count((w) => set.has(w)) ? 1 : 0);
+  const kurdish = count((w) => KURDISH_WORDS.has(w)) + (count((w) => !KURDISH_WORDS.has(w) && KURDISH_ENDING.test(w)) ? 1 : 0) + shared(KURDISH_SHARED);
+  const english = count((w) => ENGLISH_WORDS.has(w)) + shared(ENGLISH_SHARED) + (kurdish ? 0 : count((w) => ENGLISH_BORROWED.has(w)));
+  if (kurdish >= 2 && kurdish > english) return "ckb";
+  return english >= 2 && english > kurdish ? "en" : null;
+}
 
 /**
- * The language a text is written in: Sorani (its own letters, or the Kurdish forms of kaf and yeh), Arabic (Arabic script without them) or English
- * (mostly Latin letters). null when there are too few letters to tell ("ok", a number, an emoji).
+ * The language a text is written in: Sorani (its own letters, or the Kurdish forms of kaf and yeh), Arabic (Arabic script without them). Mostly Latin
+ * letters: what the words say (languageOfLatin). null when it cannot be told ("ok", a number, an emoji, a product's name).
  */
 export function languageOfText(text: string | null | undefined): Lang | null {
   if (typeof text !== "string") return null;
@@ -29,7 +74,11 @@ export function languageOfText(text: string | null | undefined): Lang | null {
   const sorani = (text.match(SORANI_ONLY) ?? []).length;
   // Letters only Sorani has are proof of the owner's own words even inside a long Latin paste (German or English reports pasted with a short Sorani ask).
   if (sorani >= SORANI_PROOF) return "ckb";
-  if (latin > arabic) return "en";
+  if (latin > arabic) {
+    const said = languageOfLatin(text);
+    // (a few words in Arabic script around a long Latin name still say the language)
+    if (said || arabic < NAME_AROUND) return said;
+  }
   if (sorani > 0) return "ckb";
   return (text.match(KURDISH_FORMS) ?? []).length > (text.match(ARABIC_FORMS) ?? []).length ? "ckb" : "ar";
 }

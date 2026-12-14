@@ -72,3 +72,15 @@ export function listForWorkspace<I extends object, R extends { ok: boolean }>(
     return answer;
   };
 }
+
+/**
+ * The example buttons of an empty chat. With nothing connected only things that work without an account are offered; a picture or a video
+ * is offered only when the plan has them (`media` not known: offered as before). `fill`: put into the box to be finished, not sent.
+ */
+export function emptyExamples(
+  e: { examples: string[]; creatorExamples: string[]; connectExamples: string[]; fillExamples: string[]; pictureExamples: string[]; videoExamples: string[] },
+  o: { creator: boolean; connectFirst: boolean; media?: { pictures: boolean; videos: boolean } },
+): { text: string; fill: boolean }[] {
+  const hidden = [...(o.media?.pictures === false ? e.pictureExamples : []), ...(o.media?.videos === false ? e.videoExamples : [])];
+  return (o.connectFirst ? e.connectExamples : o.creator ? e.creatorExamples : e.examples).filter((x) => !hidden.includes(x)).map((text) => ({ text, fill: e.fillExamples.includes(text) }));
+}

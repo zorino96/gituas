@@ -10,6 +10,8 @@ import type { ActionResult } from "./actions";
 /** Plain, serialisable views of the store — Dates arrive as ISO strings. */
 export interface StoreSettings {
   automationEnabled: boolean;
+  /** Automatic replies leave comments alone and answer messages only. */
+  commentRepliesOff: boolean;
   expiryDays: number;
   stopBefore: string;
   likeComments: boolean;

@@ -18,6 +18,7 @@ import { isJpegPath, isOwnBlobUrl } from "@/lib/merchant/caption";
 import type { PublishInput } from "@/lib/merchant/publish-core";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { accountsPhraseOf } from "@/lib/shop/brand-name";
+import { replySwitches, type ReplyPlace } from "@/lib/shop/reply-switches";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { publishAction, saveWhatsAppAction } from "../actions";
 import { archiveProductAction, saveProductAction, saveStoreSettingsAction } from "../automation/actions";
@@ -167,7 +168,7 @@ export function cleanAttachments(raw: unknown, tenantId: string, max = 10): Chat
 export async function resolveShop(tenantId: string, connectedIds: string[], productHint: unknown) {
   const hint = typeof productHint === "string" ? productHint.trim() : "";
   const [stores, found] = await Promise.all([
-    db.store.findMany({ where: { tenantId }, orderBy: { createdAt: "asc" }, take: 15, select: { id: true, name: true, igUsername: true, fbPageId: true, igUserId: true, videoLang: true } }),
+    db.store.findMany({ where: { tenantId }, orderBy: { createdAt: "asc" }, take: 15, select: { id: true, name: true, igUsername: true, fbPageId: true, igUserId: true, videoLang: true, automationEnabled: true, commentRepliesOff: true } }),
     hint ? findProduct(tenantId, hint) : Promise.resolve(null),
   ]);
   let store = stores.find((s) => (!!s.fbPageId && connectedIds.includes(s.fbPageId)) || (!!s.igUserId && connectedIds.includes(s.igUserId))) ?? stores[0];
@@ -471,8 +472,11 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       return went ? { ok: true, text: `${story ? a.done.postedStory : a.done.posted}\n${lines.join("\n")}`, posts } : { ok: false, error: `${a.done.postFailed}\n${lines.join("\n")}` };
     }
     case "set_auto_replies": {
-      const r = await saveStoreSettingsAction(store.id, { automationEnabled: !!args.on });
-      return r.ok ? { ok: true, text: args.on ? a.done.repliesOn : a.done.repliesOff } : { ok: false, error: r.error };
+      const next = replySwitches(store, { on: !!args.on, where: args.where as ReplyPlace | undefined });
+      if (!next) return { ok: false, error: a.errors.commentsAlone };
+      const both = !args.where || args.where === "both";
+      const r = await saveStoreSettingsAction(store.id, both ? { automationEnabled: next.automationEnabled } : next);
+      return r.ok ? { ok: true, text: !next.automationEnabled ? a.done.repliesOff : next.commentRepliesOff ? a.done.repliesMessagesOnly : a.done.repliesOn } : { ok: false, error: r.error };
     }
     case "set_autopilot": {
       const r = await saveStoreSettingsAction(store.id, { autoMode: String(args.mode), ...(typeof args.perDay === "number" ? { autoPerDay: args.perDay } : {}) });

@@ -105,6 +105,16 @@ describe("set_auto_replies", () => {
     expect(off?.status).toBe("ok");
   });
 
+  it("reads comments and messages apart when the change was for one of them", async () => {
+    db.store.findMany.mockResolvedValue([store({ automationEnabled: true, commentRepliesOff: true })]);
+    const r = await run("set_auto_replies", { on: false, where: "comments" });
+    expect(r?.status).toBe("ok");
+    expect(all(r)).toBe("Automatic replies to comments: off");
+    expect((await run("set_auto_replies", { on: true, where: "messages" }))?.status).toBe("ok");
+    expect((await run("set_auto_replies", { on: true }))?.status).toBe("problem");
+    expect((await run("set_auto_replies", { on: true, where: "comments" }))?.fix).toBe("Call set_auto_replies with on=true, where=comments.");
+  });
+
   it("says nothing without a shop, or with several shops and no way to tell which one was saved", async () => {
     expect(await run("set_auto_replies", { on: true })).toBeNull();
     db.store.findMany.mockResolvedValue([store({ id: "a", updatedAt: ago(2 * MIN) }), store({ id: "b", updatedAt: ago(2 * MIN) })]);

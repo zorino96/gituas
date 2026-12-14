@@ -3,10 +3,11 @@
 // Nothing here touches the render engines, the video billing or the cron's own auth: it only reads the job's status.
 
 import { db } from "@/lib/db";
-import { dict } from "@/lib/i18n";
+import { dict, type Dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { bulkMessage, type BatchSummary } from "@/lib/comments/batch-words";
+import { chatLangOf } from "./language";
 import { appendMessage, attachmentsOf, loadMessages, nextAttachmentId, runsOfThread } from "./store";
 import type { ViewBlock } from "./types";
 
@@ -40,6 +41,15 @@ export async function linkChatJob(i: { tenantId: string; userId: string; threadI
   }
 }
 
+/** A scheduled post got another time: the chat that waits for it waits until then. Like linking, it never fails the change itself. */
+export async function moveChatJob(i: { tenantId: string; kind: JobKind; jobId: string; dueAt: Date }): Promise<void> {
+  try {
+    await db.chatJob.updateMany({ where: { tenantId: i.tenantId, kind: i.kind, jobId: i.jobId, doneAt: null }, data: { dueAt: i.dueAt } });
+  } catch {
+    // the post has its new time all the same
+  }
+}
+
 /** What a job's row says now: still going, ended well, ended badly, or gone (closed without a word). */
 export type JobOutcome = "wait" | "ready" | "failed" | "close";
 
@@ -69,12 +79,59 @@ function editText(outcome: "ready" | "failed", lang: Lang, x: EditExtra): string
   return [x.attachmentId ? j.editReady(x.attachmentId) : j.videoReady, extra].filter(Boolean).join(" ");
 }
 
+/** What the message about a scheduled post that did not go out is made from: the post itself and what the clock wrote down about it. */
+export interface PostExtra {
+  input?: unknown;
+  lastError?: string | null;
+}
+
+type PostReason = keyof Dict["chat"]["jobs"]["postReason"];
+
+/**
+ * The known ways a scheduled post fails, by what the publishers, Meta and the scheduled clock write into lastError. First match wins: a post
+ * that may be out after all comes first, because the person must look before it is scheduled again.
+ */
+const POST_REASONS: readonly [PostReason, RegExp][] = [
+  // "کاتی تەواو بوو" begins the clock's own note on a post it found cut off in the middle (api/cron/scheduled).
+  ["maybe", /may still have gone through|did not answer the publish call|^کاتی تەواو بوو/i],
+  ["access", /not connected|token (?:expired|refresh failed)|access token|"code":190\b|session has (?:expired|been invalidated)/i],
+  ["shape", /aspect ratio|"code":36003\b|2207009/i],
+  ["limit", /quota reached|reached Facebook's limit|2207042|"code":(?:4|17|32|613)\b/i],
+  ["busy", /not ready|too late|still processing|did not answer|media id is not available|"code":9007\b|2207027/i],
+  ["file", /2207003|2207004|2207005|2207026|2207052|"code":(?:9004|352|36000|36001)\b|could not process the Reel|item \d+ status: ERROR|container status: ERROR/i],
+];
+
+/** The plain reasons in lastError ("IG: ... | FB: ...", or one sentence about the whole post), each once. What is not known gives nothing. */
+function postReasons(post: PostExtra, targets: string[], lang: Lang): string[] {
+  const t = dict(lang);
+  const j = t.chat.jobs;
+  const nameOf = (x: string) => (t.platform as Record<string, string>)[x] ?? "";
+  const out = (post.lastError ?? "").split(/ \| (?=(?:FB|IG|YT|TT): )/).flatMap((part) => {
+    const [, target, body] = /^(?:(FB|IG|YT|TT): )?([\s\S]*)$/.exec(part)!;
+    const why = POST_REASONS.find(([, known]) => known.test(body))?.[0];
+    const where = target ? nameOf(target) : targets.map(nameOf).filter(Boolean).join(" + ");
+    return why ? [j.postReason[why](where || j.postPlatform)] : [];
+  });
+  return [...new Set(out)];
+}
+
+/** A scheduled post that did not go out: which one, why when that is known, and what to do. The provider's own words are never shown. */
+function postFailedText(post: PostExtra, lang: Lang): string {
+  const j = dict(lang).chat.jobs;
+  const input = (post.input && typeof post.input === "object" ? post.input : {}) as { caption?: unknown; targets?: unknown; youtube?: { title?: unknown } | null };
+  const words = [input.caption, input.youtube?.title].find((x): x is string => typeof x === "string" && !!x.trim()) ?? "";
+  const all = [...words.replace(/\s+/g, " ").trim()];
+  const start = all.length > 50 ? `${all.slice(0, 50).join("").trim()}…` : all.join("");
+  const reasons = postReasons(post, Array.isArray(input.targets) ? input.targets.map(String) : [], lang);
+  return [j.postNotOut(start), ...(reasons.length ? reasons : [j.postAgain])].join(" ");
+}
+
 /** The message that goes into the thread: a sentence in the person's language and one link. Never a provider's error text. */
-export function jobMessage(kind: Exclude<JobKind, "comments">, outcome: "ready" | "failed", lang: Lang, edit: EditExtra = {}): { text: string; blocks: ViewBlock[] } {
+export function jobMessage(kind: Exclude<JobKind, "comments">, outcome: "ready" | "failed", lang: Lang, edit: EditExtra = {}, post: PostExtra = {}): { text: string; blocks: ViewBlock[] } {
   const j = dict(lang).chat.jobs;
   // An edited video: the finished file opens from the link and is in the chat as an attachment, ready to post.
   if (kind === "videoedit") return { text: editText(outcome, lang, edit), blocks: outcome === "ready" && edit.url ? [{ kind: "list", items: [{ title: j.openVideo, href: edit.url }] }] : [] };
-  const text = kind === "advideo" ? (outcome === "ready" ? j.videoReady : j.videoFailed) : outcome === "ready" ? j.postDone : j.postFailed;
+  const text = kind === "advideo" ? (outcome === "ready" ? j.videoReady : j.videoFailed) : outcome === "ready" ? j.postDone : postFailedText(post, lang);
   // A ready video opens in the Video section; a post, in Publish. A failed video has nothing to open: the retry is a sentence in the chat.
   const link = kind === "advideo" ? (outcome === "ready" ? { title: j.openVideo, href: "/app/video" } : null) : { title: j.openPosts, href: "/app/publish" };
   return { text, blocks: link ? [{ kind: "list", items: [link] }] : [] };
@@ -129,6 +186,7 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
         // The job is read for the same workspace that started it, never by id alone.
         let summary: BatchSummary | null = null;
         let row: { status: string } | null;
+        let post: PostExtra = {};
         let edit: { outUrl: string | null; outPath: string | null; note: string | null } | null = null;
         if (kind === "videoedit") {
           const found = await db.videoEdit.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true, outUrl: true, outPath: true, note: true } });
@@ -139,7 +197,11 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
           summary = (batch?.summary as BatchSummary | null) ?? null;
           row = batch;
         } else if (kind === "advideo") row = await db.adVideo.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } });
-        else row = await db.scheduledPost.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } });
+        else {
+          const found = await db.scheduledPost.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true, input: true, lastError: true } });
+          if (found) post = found;
+          row = found;
+        }
         let outcome = outcomeOf(kind, row);
         if (outcome === "wait" && (kind === "advideo" || kind === "videoedit") && now - job.createdAt.getTime() > JOB_GIVE_UP_MS) outcome = "close";
         if (outcome === "wait" && kind === "comments" && now - job.createdAt.getTime() > BATCH_GIVE_UP_MS) outcome = "close";
@@ -157,10 +219,12 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
           report.closed++;
           continue;
         }
-        const lang = asLang(job.lang);
+        // The words are in the language the person writes to this chat in now; the push keeps the screen's, as every push does.
+        const screenLang = asLang(job.lang);
+        const lang = await chatLangOf({ threadId: thread.id, lang: screenLang });
         // A finished edit becomes an attachment of the thread first (so "post it" works), then the message names it.
         const attachmentId = kind === "videoedit" && outcome === "ready" && edit?.outUrl && edit.outPath ? await attachEditedVideo({ tenantId: job.tenantId, threadId: thread.id, jobId: job.jobId, url: edit.outUrl, pathname: edit.outPath }).catch(() => null) : null;
-        const msg = kind === "comments" ? (summary ? bulkMessage(summary, lang) : null) : jobMessage(kind, outcome, lang, { attachmentId, note: edit?.note ?? null, url: edit?.outUrl ?? null });
+        const msg = kind === "comments" ? (summary ? bulkMessage(summary, lang) : null) : jobMessage(kind, outcome, lang, { attachmentId, note: edit?.note ?? null, url: edit?.outUrl ?? null }, post);
         if (!msg) {
           report.closed++;
           continue;
@@ -173,7 +237,7 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
           throw e;
         }
         report.wrote++;
-        await deps.notify({ userId: job.userId, tenantId: job.tenantId, lang }, { id: thread.id, title: thread.title }, "job");
+        await deps.notify({ userId: job.userId, tenantId: job.tenantId, lang: screenLang }, { id: thread.id, title: thread.title }, "job");
       } catch {
         // One bad row never stops the others.
       }

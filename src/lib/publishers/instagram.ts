@@ -124,6 +124,14 @@ export interface IgPublishInput {
   options?: IgPostOptions;
 }
 
+/** Instagram says FINISHED and then "Media ID is not available" (9007 / 2207027) for a moment: nothing was published, and asking again is safe. */
+export function igNotReadyYet(error: unknown): boolean {
+  const e = error as { code?: unknown; error_subcode?: unknown } | null | undefined;
+  return e?.code === 9007 || e?.error_subcode === 2207027;
+}
+/** How often media_publish is sent while Instagram answers "not ready yet". */
+const PUBLISH_TRIES = 3;
+
 /** A carousel step that failed and says what failed (the text is already for the person). */
 class CarouselStepError extends Error {}
 
@@ -322,18 +330,26 @@ export async function publishToInstagram(
   }
   let mediaId: string;
   try {
-    const pubRes = await fetch(`${V}/${cred.igUserId}/media_publish`, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ creation_id: containerId, access_token: cred.token }).toString(),
-      signal: timeout(),
-    });
-    const pub = await pubRes.json();
-    if (!pubRes.ok || !pub?.id) {
-      return {
-        ok: false,
-        error: `Instagram publish ${pubRes.status}: ${JSON.stringify(pub?.error ?? pub).slice(0, 250)}`,
-      };
+    let pub: { id?: unknown; error?: unknown } | null = null;
+    for (let n = 1; ; n++) {
+      const pubRes = await fetch(`${V}/${cred.igUserId}/media_publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ creation_id: containerId, access_token: cred.token }).toString(),
+        signal: timeout(),
+      });
+      pub = await pubRes.json();
+      if (pubRes.ok && pub?.id) break;
+      if (!igNotReadyYet(pub?.error)) return { ok: false, error: `Instagram publish ${pubRes.status}: ${JSON.stringify(pub?.error ?? pub).slice(0, 250)}` };
+      if (n >= PUBLISH_TRIES || left() < POLL_EVERY_MS + PUBLISH_RESERVE_MS) {
+        // Still not ready: the caller parks it and the cron publishes it.
+        return {
+          ok: false,
+          error: `Instagram container ${containerId} is not ready to publish yet — retry the publish shortly`,
+          pending: { containerId, accountId: cred.igUserId },
+        };
+      }
+      await new Promise((r) => setTimeout(r, POLL_EVERY_MS));
     }
     mediaId = String(pub.id);
   } catch {

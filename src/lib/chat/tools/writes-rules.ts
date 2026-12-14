@@ -104,8 +104,10 @@ function postLines(spec: RuleSpecT, lang: ToolCtx["lang"]): CardLine[] {
 const gapLines = (gaps: Awaited<ReturnType<typeof postGaps>>, lang: ToolCtx["lang"]): CardLine[] => gaps.map((g) => line(FIELD.warning[lang], NOTE.postGap[g.gap][lang]));
 
 /** What the shop's own switches say about whether this rule can act at all. */
-function switchLines(switches: Awaited<ReturnType<typeof storeSwitches>>, lang: ToolCtx["lang"]): CardLine[] {
-  return switches && (!switches.automatic || switches.pausedReason) ? [line(FIELD.warning[lang], NOTE.autoOff[lang])] : [];
+function switchLines(switches: Awaited<ReturnType<typeof storeSwitches>>, spec: RuleSpecT, lang: ToolCtx["lang"]): CardLine[] {
+  if (!switches) return [];
+  if (!switches.automatic || switches.pausedReason) return [line(FIELD.warning[lang], NOTE.autoOff[lang])];
+  return switches.commentsOff && spec.trigger.channel === "comment" ? [line(FIELD.warning[lang], NOTE.commentsOff[lang])] : [];
 }
 
 function backtestLine(a: Assessment, lang: ToolCtx["lang"]): CardLine[] {
@@ -124,7 +126,7 @@ const create_rule = defineWrite({
     "For ONE post (\"whoever comments on this post\", \"only this post\"): set trigger.posts with the post's link or id, channel comment. The tool finds the post among the shop's own posts and refuses when it is not there; never make the rule for all posts instead. " +
     "When anyone who comments there should get the text, leave keywords, intents and types out, give 1 or 2 matching examples, set limits.perDay 200 unless the owner named a number, and use productCard replace. " +
     "Put the owner's text in texts.default exactly as the owner wrote it: no rewording, no correction, no added greeting, no translation unless the owner asked for one. " +
-    "A rule only answers the person who wrote, once and at once, in the owner's own words. It cannot wait, pause a conversation, write first, write to many people, or answer orders, complaints, abuse or spam. " +
+    "A rule only answers the person who wrote, once and at once, in the owner's own words. It cannot wait, pause a conversation, write first, write to many people, or answer complaints, abuse or spam, nor orders, because Gituas itself answers orders: it asks for name, phone, city and address and saves the order on the Orders screen. " +
     "Never put a phone number, link or price in a text unless the owner gave it. Always call preview_rule first, show the owner what it found and fix the problems; examples must include texts that should match and texts that must not, and are written by you, never copied from a customer. " +
     "A text for a rule that can run on Instagram must be at most 1000 bytes (a Sorani or Arabic letter is 2 bytes: about 450 letters); never cut the owner's words, ask the owner to shorten them. " +
     "Where Gituas answers with the product card the rule stays silent by default (productCard keep); ask the owner whether to keep the card or send the rule's text instead (replace). " +
@@ -166,7 +168,7 @@ const create_rule = defineWrite({
       ...(keepsProductCard(spec) ? [line(FIELD.warning[lang], NOTE.cardKept[lang])] : []),
       ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
       ...backtestLine(a, lang),
-      ...switchLines(switches, lang),
+      ...switchLines(switches, spec, lang),
       line(FIELD.note[lang], spec.trigger.channel === "comment" ? NOTE.commentScope[lang]() : NOTE.chatScope[lang]()),
       ...(rulesDryRun() ? [line(FIELD.note[lang], NOTE.testMode[lang])] : []),
       line(FIELD.note[lang], NOTE.startsNow[lang]),
@@ -194,7 +196,7 @@ const create_rule = defineWrite({
       const text = [
         DONE.created[ctx.lang](spec.name),
         ...(shop.shopCount > 1 && shop.shopName ? [`${FIELD.shop[ctx.lang]}: ${shop.shopName}`] : []),
-        ...(off ? [NOTE.autoOff[ctx.lang]] : []),
+        ...(off ? [NOTE.autoOff[ctx.lang]] : switches?.commentsOff && spec.trigger.channel === "comment" ? [NOTE.commentsOff[ctx.lang]] : []),
         ...new Set(gaps.map((g) => NOTE.postGap[g.gap][ctx.lang])),
         ...(rulesDryRun() ? [NOTE.testMode[ctx.lang]] : []),
       ].join("\n");
@@ -269,7 +271,7 @@ const resume_rule = defineWrite({
         ...(keepsProductCard(spec) ? [line(FIELD.warning[lang], NOTE.cardKept[lang])] : []),
         ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
         ...backtestLine(a, lang),
-        ...switchLines(switches, lang),
+        ...switchLines(switches, spec, lang),
         line(FIELD.note[lang], NOTE.resume[lang]),
       ],
       pin: { rule: rule.id },

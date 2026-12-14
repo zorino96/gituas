@@ -20,7 +20,7 @@ vi.mock("@/lib/i18n", async () => {
 });
 vi.mock("@/lib/publishers/instagram-engage", () => ({ deleteIgComment: spies.deleteIg, setCommentHidden: spies.hideIg, replyToComment: vi.fn(async () => ({ ok: true })) }));
 
-import { cancelScheduledAction } from "@/app/app/publish/schedule-actions";
+import { cancelScheduledAction, updateScheduledAction } from "@/app/app/publish/schedule-actions";
 import { deleteCommentAction, setCommentHiddenAction } from "@/app/app/actions";
 
 beforeEach(() => {
@@ -33,6 +33,7 @@ describe("staff in the app", () => {
     expect((await deleteCommentAction("IG", "c1")).ok).toBe(false);
     expect((await setCommentHiddenAction("IG", "c1", true)).ok).toBe(false);
     expect((await cancelScheduledAction("p1")).ok).toBe(false);
+    expect((await updateScheduledAction("p1", { caption: "x" })).ok).toBe(false);
     expect(spies.deleteIg).not.toHaveBeenCalled();
     expect(spies.hideIg).not.toHaveBeenCalled();
     expect(spies.updateMany).not.toHaveBeenCalled();

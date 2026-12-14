@@ -8,7 +8,7 @@ import { can, canUseAssistant } from "@/lib/workspace/roles";
 import { SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { requireWorkspace } from "../../data";
 import { chatModelsAction, getThreadAction, setThreadModelAction } from "../chat-actions";
-import { loadChatConnections } from "../chat-connections";
+import { loadChatConnections, loadMediaInPlan } from "../chat-connections";
 import { ChatScreen } from "../chat-screen";
 
 export const dynamic = "force-dynamic";
@@ -32,9 +32,12 @@ export default async function ChatThreadPage({ params }: { params: Promise<{ id:
   // Staff who cannot connect accounts (the connect route refuses them) are not shown the buttons.
   const connections = can(ws.role, "configure") ? await loadChatConnections(ws.id, undefined, { light: true }).catch(() => undefined) : undefined;
   const botOff = ws.kind === "MERCHANT" && can(ws.role, "configure") ? await botOffOf(ws.id) : null;
+  // "New chat" keeps this screen and shows its example buttons.
+  const mediaInPlan = await loadMediaInPlan(ws.id);
   return (
     <ChatScreen
       coachOn={coachEnabled()}
+      mediaInPlan={mediaInPlan}
       // Another chat is another screen: nothing of the one before may stay in its state.
       key={r.thread.id}
       workspaceId={ws.id}

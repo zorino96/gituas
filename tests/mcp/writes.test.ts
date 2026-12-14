@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 // The MCP write tools over the chat's own write tools. The database, storage and the chat tools' bodies (card and execute) are
 // replaced; what is tested is ours: scopes, the day's fences and their give-back, request_id idempotency, the removal of links and
@@ -106,7 +107,7 @@ import { POSTS_PER_DAY } from "@/lib/chat/budget";
 import { OUTBOUND_METRIC, POSTS_METRIC, ACTIONS_METRIC, MCP_MONTH_METRIC, mcpMonth } from "@/lib/mcp/limits";
 import { toolsFor } from "@/lib/mcp/server";
 import { mcpTools } from "@/lib/mcp/tools";
-import { IDEMPOTENCY_MS, mcpSentence, SEVERAL, whenToLocal, writeTools } from "@/lib/mcp/tools/writes";
+import { IDEMPOTENCY_MS, mcpSentence, SEVERAL, toolFor, whenToLocal, writeTools } from "@/lib/mcp/tools/writes";
 import { loadAccountLists } from "@/app/app/data";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { baghdadDay } from "@/lib/ai/slots";
@@ -547,6 +548,21 @@ describe("schedule_post", () => {
     expect(whenToLocal("2026-12-05T18:00:00+03:00", NOW)).toEqual({ ok: true, local: "2026-12-05T18:00" });
   });
 
+  it("reads the offset of a YouTube upload's time too, and leaves an upload without a time alone", async () => {
+    const execute = vi.fn(async (..._a: unknown[]) => ({ ok: true, text: "ok" }));
+    const schema = z.object({ title: z.string(), when: z.string().optional() });
+    const yt = toolFor({
+      name: "post_youtube", title: "t", description: "d", annotations: {} as never, scope: "post", kind: "post", inputSchema: {},
+      chat: { ...chat("post_now"), schema, card: async () => ({ title: "t", lines: [] }), execute } as never,
+      toChat: (a) => ({ title: a.title, ...(a.when ? { when: a.when } : {}) }),
+    } as Parameters<typeof toolFor>[0]);
+    const day = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    expect((await yt.run({ title: "Clip", when: `${day}T10:00+00:00` }, { auth: auth() })).isError).toBeUndefined();
+    expect(execute.mock.calls[0][1]).toEqual({ title: "Clip", when: `${day}T13:00` });
+    expect((await yt.run({ title: "Clip" }, { auth: auth() })).isError).toBeUndefined();
+    expect(execute.mock.calls[1][1]).toEqual({ title: "Clip" });
+  });
+
   it("refuses a time too soon, too far, or not a time", () => {
     expect(whenToLocal("2026-12-02T13:05", NOW).ok).toBe(false);
     expect(whenToLocal("2027-02-01T10:00", NOW).ok).toBe(false);
@@ -815,7 +831,7 @@ describe("YouTube", () => {
     expect(tool("post_now").inputSchema.youtube_made_for_kids).toBeDefined();
     expect(tool("post_now").inputSchema.youtube_account).toBeDefined();
     expect(tool("schedule_post").inputSchema.youtube_title).toBeUndefined();
-    expect(tool("schedule_post").description).toMatch(/YouTube cannot be scheduled/);
+    expect(tool("schedule_post").description).toMatch(/does not take YouTube/);
   });
 
   it("uploads through the Publish path as private while public uploads are coming soon, as one action, and reports the video", async () => {

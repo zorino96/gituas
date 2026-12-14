@@ -428,6 +428,7 @@ export async function runQuick(
   const deadline = deps.now() + LIMITS.deadlineMs;
   const ctx = toolCtx(actor, { threadId: thread.id, attachments: [], review: false, deadline });
   const blocks: ViewBlock[] = [];
+  let failed = false;
   for (const p of plan) {
     const tool = toolMap.get(p.tool);
     if (!tool || isWriteTool(tool)) continue;
@@ -438,8 +439,10 @@ export async function runQuick(
       const res = await withTimeout(tool.run({ ...ctx, deadline: Math.min(deadline, deps.now() + (tool.timeoutMs ?? LIMITS.readTimeoutMs)) }, parsed.data), tool.timeoutMs ?? LIMITS.readTimeoutMs);
       if (typeof tool.untrusted === "function" ? tool.untrusted(ctx) : tool.untrusted) hold = true;
       blocks.push(...(res.view ?? []));
-    } catch {
+    } catch (e) {
       // a lookup that fails leaves its block out; the others still show
+      failed = true;
+      console.error("[chat] shortcut lookup failed:", p.tool, e instanceof Error ? e.name : "unknown");
     }
   }
   let lead = q.lead;
@@ -469,6 +472,8 @@ export async function runQuick(
       // the answer stands without the card
     }
   }
+  // Nothing to show because the reading failed: the heading must not announce an answer that is not there.
+  if (failed && !blocks.length && lead === q.lead) lead = dict(actor.lang).chat.quickFailed;
   const row = await appendMessage(thread.id, { role: "assistant", content: lead, tainted: hold, meta: blocks.length ? { blocks } : undefined });
   // What the shortcut showed (customers' words) or a hold already in force carries to the next turn.
   if (hold) await setTaintedSeq(thread.id, row.seq);

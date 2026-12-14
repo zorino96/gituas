@@ -27,7 +27,10 @@ import { isSkippedTime, localToUtc, scheduleProblem } from "@/lib/merchant/sched
 import { clockWords, inZone } from "@/lib/time-zone";
 import { currentZone } from "@/lib/zone-scope";
 import { scopedAccount } from "@/lib/oauth/account-scope";
+import { mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
 import { parsePrice } from "@/lib/shop/forms";
+import { replySwitches } from "@/lib/shop/reply-switches";
+import { limitsOf } from "@/lib/shop/tenant-plans";
 import { instagramPhrase, pagePhrase } from "./reads-accounts";
 import { pageTextsOf } from "./reads-web";
 import { chatLangOf } from "../language";
@@ -123,6 +126,13 @@ function chosenAccountLine(lang: Lang, targets: readonly string[], conns?: Conne
   const ig = scopedAccount("META_INSTAGRAM");
   if (ig && targets.includes("IG") && conns.META_INSTAGRAM.connected) parts.push(instagramPhrase(lang, clip(conns.META_INSTAGRAM.name ?? ig, 60)));
   return parts.length ? [{ label: NEW.field.to[lang], value: parts.join(" + ") }] : [];
+}
+
+/** A plan with no AI pictures (or videos) is told first, before the account, the files or the model are asked about. Limits that cannot be read stop nothing. */
+async function needInPlan(ctx: ToolCtx, kind: "pictures" | "videos") {
+  const limits = await limitsOf(ctx.tenantId).catch(() => null);
+  const note = mediaNotInPlanNote(limits, { pictures: kind === "pictures", videos: kind === "videos" });
+  if (note) refuse(`${note} Nothing was made. Call get_plan so the Upgrade link is under your answer. Do not ask for an account, a product, a photo or a model for it. Offer what works now: write the caption or the idea as text.`);
 }
 
 /** Every id must be a file attached in this chat (and a picture where a picture is needed). The model must never invent one. */
@@ -323,6 +333,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     label: (lang) => LABEL.make_picture[lang],
     async card(ctx, args) {
       if (!imageEnabled()) refuse("The picture maker is not set up on this server yet (it needs an OpenRouter or OpenAI key, which the app's owner adds). Say that in one line and do the nearest useful thing now: write the picture idea as a clear brief the owner can use, or offer to try again once it is set up.");
+      await needInPlan(ctx, "pictures");
       needFiles(ctx, args.references, "a reference", "image");
       const shop = await shopFor(ctx, args.product);
       // Which model makes it: the one the owner named or chose before, else the card asks (cheapest first, with prices). See ../media-choice.ts.
@@ -346,6 +357,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     label: (lang) => LABEL.edit_picture[lang],
     async card(ctx, args) {
       if (!imageEnabled()) refuse("The picture maker is not set up on this server yet (it needs an OpenRouter or OpenAI key, which the app's owner adds). Say that in one line, and do the nearest useful thing now: write the exact new words for the picture (for example the translation) so the owner can add them, or offer the edit again once it is set up.");
+      await needInPlan(ctx, "pictures");
       needFiles(ctx, [args.source, ...args.extra], "an edit", "image");
       const shop = await shopFor(ctx);
       return withMediaModel(ctx, "picture", args, cardOf(ctx, "edit_picture", args, shop), await chatLangOf(ctx), { edit: true });
@@ -448,6 +460,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     label: (lang) => LABEL.make_video[lang],
     async card(ctx, args) {
       if (!adVideoEnabled()) refuse("The video maker is not set up on this server yet (the app's owner has to turn it on). Say that in one line and do the nearest useful thing now: write the script and the on-screen words as text the owner can use, or make a picture post with the idea; offer the video again once it is set up.");
+      await needInPlan(ctx, "videos");
       const shop = await shopFor(ctx, args.product);
       // The same rule as the action that runs it: an explicit kind, else an ad when a product was named, else what the page is for.
       const choice = await videoChoice(shop.store.id, shop.store.videoLang, { lang: args.language, kind: args.kind, hasProduct: !!shop.productId });
@@ -558,7 +571,9 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
   }),
   defineWrite({
     name: "set_auto_replies",
-    description: "Switch the shop's automatic replies to comments and messages on (on: true) or off (on: false).",
+    description:
+      "Switch the shop's automatic replies on (on: true) or off (on: false). where: \"comments\", \"messages\" or \"both\" (left out = both). When the owner names only comments, pass where \"comments\": comments then get no automatic reply, private reply, like or hiding, and messages are still answered. " +
+      "Messages cannot be stopped while comments go on: say so in one line and offer to stop both, or only the comments. {on: true, where: \"messages\"} turns the replies on for messages and leaves comments as they are (unanswered when everything was off).",
     schema: SCHEMAS.set_auto_replies,
     kinds: ["shop"],
     permission: "configure",
@@ -568,7 +583,14 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     label: (lang) => LABEL.setting[lang],
     async card(ctx, args) {
       const shop = await shopFor(ctx);
-      return cardOf(ctx, "set_auto_replies", args, shop);
+      const next = replySwitches(shop.store, args);
+      if (!next) return refuse("Not possible: the automatic replies cannot answer comments while messages are not answered. Nothing was changed. Say that in one line and offer the two things that work: stop only the comments (where \"comments\", on false), or switch both (leave where out).");
+      const card = cardOf(ctx, "set_auto_replies", args, shop);
+      if (!args.where || args.where === "both") return card;
+      // One place only: the line says what is answered afterwards, not just "on: no".
+      const a = dict(ctx.lang).automation;
+      const value = !next.automationEnabled ? a.switchOff : next.commentRepliesOff ? a.switchMessagesOnly : a.switchOn;
+      return { ...card, lines: [{ label: a.switchLabel, value }, ...card.lines.slice(1)] };
     },
     execute: (ctx, args) => runShop(ctx, "set_auto_replies", args),
   }),

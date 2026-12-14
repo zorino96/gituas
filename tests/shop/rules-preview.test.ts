@@ -274,6 +274,12 @@ describe("backtestRule: the shop's stored messages, labels already on them", () 
 describe("backtestIssue: too broad for the shop's real messages", () => {
   const result = (considered: number, matched: number) => ({ total: considered, considered, unjudged: 0, triggered: matched, matched, share: considered ? matched / considered : 0, examples: [], byReason: {} });
 
+  it("only warns about a thank-you for praise on comments, and still refuses every other rule", () => {
+    const t = (types: string[], channel = "comment") => ({ channel, platforms: ["META_FACEBOOK"], types }) as never;
+    for (const types of [["PRAISE"], ["PRAISE", "OTHER"]]) expect(backtestIssue(result(20, 20), t(types))).toEqual({ code: "backtest_broad", level: "warning", params: { share: 100 } });
+    for (const types of [["OTHER"], ["PRAISE", "QUESTION"], ["PRAISE", "ORDER"]]) expect(backtestIssue(result(20, 20), t(types))).toMatchObject({ level: "problem" });
+    expect(backtestIssue(result(20, 20), t(["PRAISE"], "dm"))).toMatchObject({ level: "problem" });
+  });
   it("says nothing on a small sample", () => {
     expect(backtestIssue(result(9, 9))).toBeNull();
     expect(backtestIssue(result(0, 0))).toBeNull();

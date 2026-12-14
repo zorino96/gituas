@@ -7,7 +7,7 @@
 // goes out twice.
 import { db } from "@/lib/db";
 import { withAccounts } from "@/lib/oauth/account-scope";
-import { getIgCred, V } from "./instagram";
+import { getIgCred, igNotReadyYet, V } from "./instagram";
 
 /** Containers older than this are given up (Instagram expires them after about 24 h). */
 const GIVE_UP_MS = 6 * 60 * 60 * 1000;
@@ -77,6 +77,12 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
           // No answer: the post may be live. Never sent again.
           await db.igPending.update({ where: { id: row.id }, data: { status: "UNKNOWN", lastError: "no answer from media_publish" } });
           out.failed++;
+          return;
+        }
+        if (igNotReadyYet(pub.error)) {
+          // Nothing was published: back in the queue for the next minute (given up after 6 hours like the rest).
+          await db.igPending.update({ where: { id: row.id }, data: { status: "WAITING", tries: { increment: 1 } } });
+          out.waiting++;
           return;
         }
         if (typeof pub.id !== "string" && typeof pub.id !== "number") {

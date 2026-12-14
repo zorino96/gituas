@@ -1,11 +1,13 @@
 export type GateReason =
-  | "self" | "store_off" | "store_paused" | "no_post" | "post_off" | "post_expired"
+  | "self" | "store_off" | "comments_off" | "store_paused" | "no_post" | "post_off" | "post_expired"
   | "post_before_stop" | "post_slots" | "thread_paused" | "author_limit" | "daily_cap";
 
 export type GateResult = { ok: true } | { ok: false; reason: GateReason };
 
 interface StoreSwitches {
   automationEnabled: boolean;
+  /** The owner stopped the comments alone; messages are still answered (only the comment gate reads it). */
+  commentRepliesOff?: boolean;
   pausedReason: string | null;
   stopBefore: Date | null;
 }
@@ -34,6 +36,7 @@ export function gate(i: GateInput): GateResult {
   const selfName = i.self.username?.toLowerCase();
   if ((i.author.id && i.self.ids.includes(i.author.id)) || (selfName && i.author.name?.toLowerCase() === selfName)) return no("self");
   if (!i.store.automationEnabled) return no("store_off");
+  if (i.store.commentRepliesOff) return no("comments_off");
   if (i.store.pausedReason) return no("store_paused");
   if (!i.post) return no("no_post");
   if (!i.post.enabled) return no("post_off");

@@ -41,7 +41,7 @@ const done = (id?: string): ActionResult => {
 /** Saves only the settings that are present: each screen section sends its own fields, so two quick saves cannot undo each other. */
 export async function saveStoreSettingsAction(
   storeId: string,
-  input: Partial<{ aiReplies: boolean; aiBrief: string; aiNotice: boolean; automationEnabled: boolean; expiryDays: number; stopBefore: string; likeComments: boolean; autoHideSpam: boolean; deliveryFee: string; deliveryTime: string; defaultDm: string; cityFees: Record<string, string>; cityTimes: Record<string, string>; autoMode: string; autoPerDay: number }>,
+  input: Partial<{ aiReplies: boolean; aiBrief: string; aiNotice: boolean; automationEnabled: boolean; commentRepliesOff: boolean; expiryDays: number; stopBefore: string; likeComments: boolean; autoHideSpam: boolean; deliveryFee: string; deliveryTime: string; defaultDm: string; cityFees: Record<string, string>; cityTimes: Record<string, string>; autoMode: string; autoPerDay: number }>,
 ): Promise<ActionResult> {
   const r = await ownedStore(storeId);
   if (r.error !== undefined) return { ok: false, error: r.error };
@@ -56,6 +56,9 @@ export async function saveStoreSettingsAction(
     data.autoPerDay = n;
   }
   if (input.automationEnabled !== undefined) data.automationEnabled = !!input.automationEnabled;
+  // Switched on with no word about comments: comments and messages are both answered.
+  if (input.commentRepliesOff !== undefined) data.commentRepliesOff = !!input.commentRepliesOff;
+  else if (input.automationEnabled) data.commentRepliesOff = false;
   if (input.likeComments !== undefined) data.likeComments = !!input.likeComments;
   if (input.autoHideSpam !== undefined) data.autoHideSpam = !!input.autoHideSpam;
   if (input.expiryDays !== undefined) {

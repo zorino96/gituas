@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Any = Record<string, any>;
-const state = { batches: [] as Any[], jobs: [] as Any[], videos: [] as Any[], posts: [] as Any[], threads: [] as Any[], appended: [] as Any[], videoWhere: [] as Any[] };
+const state = { messages: [] as Any[], batches: [] as Any[], jobs: [] as Any[], videos: [] as Any[], posts: [] as Any[], threads: [] as Any[], appended: [] as Any[], videoWhere: [] as Any[] };
 
 vi.mock("@/lib/db", () => ({
   db: {
+    chatMessage: { findMany: async () => state.messages },
     chatThread: {
       count: async (a: Any) => state.threads.filter((t) => t.id === a.where.id && t.tenantId === a.where.tenantId && t.userId === a.where.userId).length,
       findFirst: async (a: Any) => state.threads.find((t) => t.id === a.where.id && t.tenantId === a.where.tenantId && t.userId === a.where.userId) ?? null,
@@ -17,7 +18,7 @@ vi.mock("@/lib/db", () => ({
       },
       findMany: async () => state.jobs.filter((j) => j.doneAt === null),
       updateMany: async (a: Any) => {
-        const hit = state.jobs.filter((j) => j.id === a.where.id && (!("doneAt" in a.where) || j.doneAt === a.where.doneAt));
+        const hit = state.jobs.filter((j) => (a.where.jobId ? j.jobId === a.where.jobId && j.tenantId === a.where.tenantId && j.kind === a.where.kind : j.id === a.where.id) && (!("doneAt" in a.where) || j.doneAt === a.where.doneAt));
         for (const j of hit) Object.assign(j, a.data);
         return { count: hit.length };
       },
@@ -39,8 +40,11 @@ vi.mock("@/lib/chat/store", () => ({
   },
 }));
 
+import { ar } from "@/lib/i18n/ar";
+import { ckb } from "@/lib/i18n/ckb";
+import { en } from "@/lib/i18n/en";
 import { bulkMessage } from "@/lib/comments/batch-words";
-import { jobMessage, linkChatJob, outcomeOf, settleChatJobs } from "@/lib/chat/jobs";
+import { jobMessage, linkChatJob, moveChatJob, outcomeOf, settleChatJobs } from "@/lib/chat/jobs";
 
 const NOW = Date.parse("2026-12-03T12:00:00Z");
 const notify = vi.fn(async () => true);
@@ -49,6 +53,7 @@ const deps = { now: () => NOW, notify };
 beforeEach(() => {
   state.jobs = [];
   state.videos = [];
+  state.messages = [];
   state.batches = [];
   state.posts = [];
   state.appended = [];
@@ -92,6 +97,80 @@ describe("jobMessage", () => {
     const p = jobMessage("scheduled", "failed", "en").text;
     expect(p).toMatch(/ask me to schedule it again/);
     expect(`${v}${p}`).not.toMatch(/error|exception|stack|http/i);
+  });
+});
+
+describe("a scheduled post that did not go out", () => {
+  const text = (lastError: string | null, input: unknown = { caption: "Weekend offer", targets: ["IG"] }, lang: "ckb" | "ar" | "en" = "en") => jobMessage("scheduled", "failed", lang, {}, { input, lastError }).text;
+
+  it("names the post by the start of its caption, or a YouTube video by its title", () => {
+    expect(text(null)).toBe("The scheduled post “Weekend offer” could not be published and will not be tried again by itself. Check the page, then ask me to schedule it again.");
+    expect(text(null, { caption: "a".repeat(80), targets: ["FB"] })).toContain(`“${"a".repeat(50)}…”`);
+    expect(text(null, { caption: "", targets: ["YT"], youtube: { title: "My clip" } })).toContain("“My clip”");
+    expect(text(null, { caption: "", targets: ["IG"] })).toMatch(/^The scheduled post could not/);
+  });
+
+  it("gives the plain reason of the known failures, in three languages, and never the provider's words", () => {
+    const known: [string, keyof typeof en.chat.jobs.postReason][] = [
+      ['IG: Instagram container 400: {"message":"The aspect ratio is not supported.","type":"OAuthException","code":36003,"error_subcode":2207009,"fbtrace_id":"Abc"}', "shape"],
+      ['IG: Instagram publish 400: {"message":"Media ID is not available","type":"OAuthException","code":9007,"error_subcode":2207027}', "busy"],
+      ["IG: Instagram did not answer while preparing the post — retry shortly", "busy"],
+      ["IG: Instagram not connected (or token expired — reconnect)", "access"],
+      ['IG: Instagram container 400: {"message":"Error validating access token: Session has expired","code":190}', "access"],
+      ["IG: Instagram publish quota reached (100/100 per 24h)", "limit"],
+      ['IG: Instagram container 400: {"message":"Only photo or video can be accepted as media type.","code":9004,"error_subcode":2207052}', "file"],
+      ["IG: Instagram did not answer the publish call — check the account before posting again", "maybe"],
+    ];
+    for (const [raw, why] of known) {
+      for (const [lang, d] of [["ckb", ckb], ["ar", ar], ["en", en]] as const) {
+        const said = text(raw, undefined, lang);
+        expect(said, `${why} ${lang}`).toContain(d.chat.jobs.postReason[why](d.platform.IG));
+        expect(said).toContain("Weekend offer");
+        expect(said).not.toMatch(/OAuth|fbtrace|container|\{|190|2207/);
+      }
+    }
+  });
+
+  it("keeps a neutral sentence for a reason it does not know", () => {
+    expect(text("IG: something new { secret }")).toBe(text(null));
+    expect(text("boom")).toBe(text(null));
+  });
+
+  it("reads each platform's part, and a note about the whole post names its platforms", () => {
+    const both = text("FB: Facebook Page not connected (or token expired — reconnect) | IG: Instagram publish quota reached (1/1 per 24h)", { caption: "x", targets: ["FB", "IG"] });
+    expect(both).toContain(en.chat.jobs.postReason.access("Facebook"));
+    expect(both).toContain(en.chat.jobs.postReason.limit("Instagram"));
+    // The clock's own note on a post that was cut off: it may be out.
+    expect(text("کاتی تەواو بوو — پێش دووبارە بڵاوکردنەوە سەیری پلاتفۆرمەکە بکە.", { caption: "x", targets: ["FB", "IG"] })).toContain(en.chat.jobs.postReason.maybe("Facebook + Instagram"));
+  });
+
+  it("is written into the thread with the post's own row", async () => {
+    await link({ kind: "scheduled", jobId: "p1" });
+    state.posts = [{ id: "p1", tenantId: "t1", status: "FAILED", input: { caption: "Weekend offer", targets: ["IG"] }, lastError: "IG: Instagram not connected (or token expired — reconnect)" }];
+    await settleChatJobs(deps);
+    expect(state.appended[0].content).toBe(text("IG: Instagram not connected (or token expired — reconnect)"));
+  });
+});
+
+describe("the language of a job's message", () => {
+  it("is the one the person writes to this chat in, not the screen's; the push keeps the screen's", async () => {
+    await link({ lang: "en" });
+    state.messages = [{ seq: 5, role: "user", content: "ڤیدیۆیەکم بۆ دروست بکە دەربارەی ئەڵقەکان" }];
+    state.videos = [{ id: "v1", tenantId: "t1", status: "RENDERED" }];
+    await settleChatJobs(deps);
+    expect(state.appended[0].content).toBe(ckb.chat.jobs.videoReady);
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ lang: "en" }), expect.anything(), "job");
+  });
+});
+
+describe("moveChatJob", () => {
+  it("gives the open job of this workspace its new time", async () => {
+    await link({ kind: "scheduled", jobId: "p1", dueAt: new Date(NOW) });
+    const dueAt = new Date(NOW + 3_600_000);
+    await moveChatJob({ tenantId: "t2", kind: "scheduled", jobId: "p1", dueAt });
+    expect(state.jobs[0].dueAt).toEqual(new Date(NOW));
+    await moveChatJob({ tenantId: "t1", kind: "scheduled", jobId: "p1", dueAt });
+    expect(state.jobs[0].dueAt).toEqual(dueAt);
   });
 });
 

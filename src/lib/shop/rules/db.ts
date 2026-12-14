@@ -218,9 +218,9 @@ export async function activeOthers(storeId: string, exceptId?: string): Promise<
 }
 
 /** The shop's own master switches that decide whether any rule can act: automatic replies on, and not paused (an expired page access). */
-export async function storeSwitches(storeId: string): Promise<{ automatic: boolean; pausedReason: string | null } | null> {
-  const s = await db.store.findUnique({ where: { id: storeId }, select: { automationEnabled: true, pausedReason: true } });
-  return s ? { automatic: s.automationEnabled, pausedReason: s.pausedReason } : null;
+export async function storeSwitches(storeId: string): Promise<{ automatic: boolean; commentsOff: boolean; pausedReason: string | null } | null> {
+  const s = await db.store.findUnique({ where: { id: storeId }, select: { automationEnabled: true, commentRepliesOff: true, pausedReason: true } });
+  return s ? { automatic: s.automationEnabled, commentsOff: !!s.commentRepliesOff, pausedReason: s.pausedReason } : null;
 }
 
 /**

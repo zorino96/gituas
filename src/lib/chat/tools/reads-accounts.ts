@@ -33,6 +33,7 @@ export interface GroupRow {
   createdAt: Date;
   /** The group's switches (what the Page or Instagram account follows once it is in the group): replies on/off, automatic posts, daily video, paused. */
   automationEnabled: boolean;
+  commentRepliesOff?: boolean;
   autoMode: string;
   videoAutoMode: string;
   pausedReason: string | null;
@@ -48,6 +49,7 @@ export const GROUP_SELECT = {
   planPaidUntil: true,
   createdAt: true,
   automationEnabled: true,
+  commentRepliesOff: true,
   autoMode: true,
   videoAutoMode: true,
   pausedReason: true,

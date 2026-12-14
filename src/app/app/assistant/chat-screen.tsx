@@ -30,7 +30,7 @@ import {
 import { readEvents } from "./chat-stream";
 import { httpTransport, type ChatTransport } from "./chat-transport";
 import { Composer, MAX_CHARS } from "./chat-composer";
-import { visibleQuickIds, workspaceMismatch } from "./chat-frame-model";
+import { emptyExamples, visibleQuickIds, workspaceMismatch } from "./chat-frame-model";
 import type { BotOff } from "@/lib/shop/bot-start";
 import { connectFirstMode, type FirstScreenConnections } from "@/lib/chat/connect-first";
 import { ConnectCard, ConnectErrorNotice } from "./chat-connect";
@@ -77,6 +77,8 @@ export interface ChatScreenProps {
    * Left out or false, the "Weekly note" button is not drawn, so a shop that has not got the feature never sees a button that leads nowhere.
    */
   coachOn?: boolean;
+  /** Whether the plan has AI pictures and AI videos (an example for something it has not is not offered). Left out: not known, all are offered. */
+  mediaInPlan?: { pictures: boolean; videos: boolean };
   /** The "review my idea first" switch. Left out: shown. */
   showReview?: boolean;
 }
@@ -118,6 +120,7 @@ export function ChatScreen({
   urlFor,
   quickIds: ownQuickIds,
   coachOn = false,
+  mediaInPlan,
   showReview: ownShowReview,
 }: ChatScreenProps) {
   const all = useT();
@@ -557,9 +560,19 @@ export function ChatScreen({
               <h2 className="ch-hello kufi">{t.empty.hello}</h2>
               <p className="ch-sub">{t.empty.sub}</p>
               <div className="ch-examples">
-                {(creator ? t.empty.creatorExamples : t.empty.examples).map((q) => (
-                  <button key={q} type="button" className="ch-example" disabled={state.streaming || blocked || !!textBlocked} onClick={() => void send({ text: q })}>
-                    {q}
+                {emptyExamples(t.empty, { creator, connectFirst: !!firstMode, media: mediaInPlan }).map(({ text: q, fill }) => (
+                  <button
+                    key={q}
+                    type="button"
+                    className="ch-example"
+                    disabled={state.streaming || blocked || !!textBlocked}
+                    onClick={() => {
+                      if (!fill) return void send({ text: q });
+                      setInput(q);
+                      field.current?.focus();
+                    }}
+                  >
+                    {q.trim()}
                   </button>
                 ))}
               </div>

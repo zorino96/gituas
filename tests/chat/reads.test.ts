@@ -42,13 +42,19 @@ vi.mock("@/lib/ai/image-left", () => ({ imagesLeft: vi.fn(async () => ({ month: 
 vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 31 })), OPTIONAL_SHARE: 0.7 }));
 vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 3), smartUsed: vi.fn(async () => 7) }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ aiUsd: 1.25, images: 6 })), aiPlanOf: vi.fn(async () => null) }));
+vi.mock("@/lib/billing/ai-state", async (real) => {
+  const m = await real<typeof import("@/lib/billing/ai-state")>();
+  return { ...m, loadAiBilling: vi.fn(m.loadAiBilling) };
+});
 vi.mock("@/lib/shop/state", () => ({ loadCommentOutcomes: vi.fn(async () => ({})) }));
 
 import { workspaceVideos } from "@/lib/advideo/limits";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf } from "@/lib/ai/meter";
 import { loadAssistantState } from "@/lib/assistant/state";
-import { limitsOf } from "@/lib/shop/tenant-plans";
+import { loadAiBilling } from "@/lib/billing/ai-state";
+import { planLabel } from "@/lib/billing/prices";
+import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 import { ToolRefusal, type ToolCtx } from "@/lib/chat/types";
 import { READ_TOOLS } from "@/lib/chat/tools/reads";
 import {
@@ -849,6 +855,33 @@ describe("settings and plan", () => {
     expect(shop.autopilot).toMatchObject({ mode: "PUBLISH", postsPerDay: 2 });
     expect(shop.replies).toBeUndefined();
     expect(shop.shop).toBeUndefined();
+    // Switched off, a number of posts a day would read as "active, two a day".
+    db.store.findMany.mockResolvedValue([{ ...store, autoMode: "OFF" }]);
+    const off = ((await call("get_settings", { area: "autopilot" })).data as { shops: { autopilot: object }[] }).shops[0];
+    expect(off.autopilot).toMatchObject({ mode: "OFF" });
+    expect(off.autopilot).not.toHaveProperty("postsPerDay");
+  });
+
+  it.each(["BASIC", "PRO", "MAX"] as const)("names the paid AI plan %s everywhere, never Free", async (plan) => {
+    vi.mocked(aiPlanOf).mockResolvedValue(plan);
+    const until = new Date("2099-01-02T09:00:00Z");
+    vi.mocked(loadAiBilling).mockResolvedValueOnce({ ...(await loadAiBilling("t1")), aiPlan: plan, aiPaidUntil: until });
+    try {
+      db.store.findMany.mockResolvedValue([{ id: "s1", name: "My shop", igUsername: null, plan: "FREE", planPaidUntil: null, dailyCap: null }]);
+      db.postAutomation.count.mockResolvedValue(0);
+      db.outboxJob.count.mockResolvedValue(0);
+      const r = await call("get_plan_usage");
+      expect(r.data).toMatchObject({ activePlan: plan, shops: [{ plan, paidUntil: "2099-01-02", planDaysRanOut: false }] });
+      expect(json(r.data)).not.toContain('"FREE"');
+      expect(json(r.view)).not.toMatch(/\bFree\b/);
+      db.store.findMany.mockResolvedValue([store]);
+      const settings = await call("get_settings");
+      expect((settings.data as { shops: { plan: string }[] }).shops[0].plan).toBe(plan);
+      // The card the person sees names the same plan.
+      expect(json(settings.view)).toContain(planLabel(plan, "en"));
+    } finally {
+      vi.mocked(aiPlanOf).mockResolvedValue(null);
+    }
   });
 
   it("picks the shop of the connected account as the main one", () => {
@@ -868,6 +901,7 @@ describe("settings and plan", () => {
     const r = await call("get_plan_usage");
     const d = r.data as { shops: { plan: string; planDaysRanOut: boolean; repliesToday: { used: number; limit: number }; smartRepliesThisMonth: { used: number } }[]; workspace: { aiAllowancePercentUsed: number } };
     // A plan whose days ran out works as Free.
+    expect(r.data).toMatchObject({ activePlan: "FREE" });
     expect(d.shops[0]).toMatchObject({ plan: "FREE", planDaysRanOut: true });
     expect(d.shops[0].repliesToday).toEqual({ used: 12, limit: 100 });
     expect(d.shops[0].smartRepliesThisMonth.used).toBe(7);

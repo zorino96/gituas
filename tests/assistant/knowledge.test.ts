@@ -24,6 +24,10 @@ describe("the knowledge sheet", () => {
     expect(facts).toMatch(/Max:[^\n]*Claude Opus/);
   });
 
+  it("says Gituas is a website that installs on the phone, not a store app", () => {
+    expect(buildKnowledge(ALL)).toMatch(/website that installs on the phone, and is not in the App Store or Google Play/);
+  });
+
   it("leaves out what is not switched on: Max, AI video, AI pictures", () => {
     const off = buildKnowledge({ max: false, video: false, pictures: false });
     expect(off).not.toContain("- Max:");

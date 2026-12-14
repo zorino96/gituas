@@ -143,6 +143,17 @@ export const chatAr: typeof chatCkb = {
       "شغّل الفيديو اليومي",
       "ماذا أنشر هذا الأسبوع؟",
     ],
+    // While nothing is connected: things the chat can do without an account.
+    connectExamples: [
+      "اكتب لي نص منشور عن: ",
+      "ضع لي خطة منشورات هذا الأسبوع",
+      "كيف أربط فيسبوك؟",
+      "ليس لدي صفحة، ماذا أفعل؟",
+    ],
+    // Of the examples above: those put into the box for the person to finish instead of being sent, and those only a plan with AI pictures or AI videos can do.
+    fillExamples: ["اكتب لي نص منشور عن: ", "جدول منشورًا الليلة الساعة ٩", "جدول منشوراً الليلة الساعة 9"],
+    pictureExamples: ["أنشئ صورة لأفضل منتجاتي"],
+    videoExamples: ["اصنع فيديو قصة عن لغز لم يُحل", "شغّل الفيديو اليومي"],
   },
 
   quick: {
@@ -154,6 +165,8 @@ export const chatAr: typeof chatCkb = {
     check: { label: "افحص كل شيء", lead: "هذا ما فحصته في حسابك:" },
     coach: { label: "ملاحظة الأسبوع", lead: "هذه ملاحظة الأسبوع عن أرقامك:" },
   },
+  // Instead of the lead when nothing could be read.
+  quickFailed: "تعذّرت قراءة هذه المعلومات الآن. اضغط الزر مرة أخرى بعد قليل.",
 
   errors: {
     signin: "سجّل الدخول من جديد ثم حاول مرة أخرى.",
@@ -215,12 +228,30 @@ export const chatAr: typeof chatCkb = {
     open: "فتح",
   },
 
+  // Changing a post that is scheduled (update_scheduled_post).
+  scheduledPost: {
+    title: "تعديل منشور مجدول",
+    updated: (when: string) => `تم تعديل المنشور المجدول. سيُنشر في ${when} (بتوقيت بغداد).`,
+    gone: "لم يعد ممكناً تعديل هذا المنشور: إما أنه نُشر أو أُلغي أو يجري نشره الآن.",
+  },
+
   // A long job (a video, a scheduled post) that ended while the person was away: one message in the chat that started it.
   jobs: {
     videoReady: "فيديوك جاهز.",
     videoFailed: "تعذّر إنشاء الفيديو. لم يُحتسب من فيديوهاتك؛ اطلبه مني مرة أخرى لإعادة المحاولة.",
     postDone: "تم نشر منشورك المجدول.",
-    postFailed: "تعذّر نشر المنشور المجدول ولن تتم إعادة المحاولة تلقائياً. تحقق من الصفحة ثم اطلب مني جدولته مرة أخرى.",
+    // A scheduled post that did not go out: which one (the start of its caption), then why when that is known, else what to do.
+    postNotOut: (about: string) => `تعذّر نشر المنشور المجدول${about ? ` «${about}»` : ""} ولن تتم إعادة المحاولة تلقائياً.`,
+    postAgain: "تحقق من الصفحة ثم اطلب مني جدولته مرة أخرى.",
+    postPlatform: "التطبيق",
+    postReason: {
+      maybe: (p: string) => `لم يصل تأكيد من ${p} في الوقت المحدد، لذلك ربما نُشر المنشور. تحقق هناك أولاً، وإن لم يُنشر فاطلب مني جدولته مرة أخرى.`,
+      access: (p: string) => `انقطع اتصال Gituas مع ${p}. أعد الربط من قسم الحسابات، ثم اطلب مني جدولته مرة أخرى.`,
+      shape: (p: string) => `لم يقبل ${p} أبعاد الصورة (عريضة جداً أو طويلة جداً). أرسل صورة مربعة أو بقياس 4:5 ثم اطلب مني جدولته مرة أخرى.`,
+      limit: (p: string) => `وصل عدد المنشورات إلى الحد الذي يسمح به ${p}. اطلب مني جدولته مرة أخرى بعد بضع ساعات.`,
+      busy: (p: string) => `لم يكن ${p} جاهزاً لاستلام المنشور في ذلك الوقت. اطلب مني جدولته مرة أخرى.`,
+      file: (p: string) => `تعذّر على ${p} استلام ملف المنشور. أرسل الصورة بصيغة JPG أو الفيديو بصيغة MP4 من جديد، ثم اطلب مني جدولته مرة أخرى.`,
+    },
     openVideo: "فتح الفيديو",
     openPosts: "فتح النشر",
     editReady: (id: string) => `فيديوك المعدَّل جاهز. هو في هذه المحادثة باسم ${id}؛ قل لي أين أنشره.`,

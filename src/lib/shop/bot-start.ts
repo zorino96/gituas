@@ -48,7 +48,7 @@ const FIRST_DM: Record<Lang, string> = {
 export async function startBot(tenantId: string, lang: Lang): Promise<number> {
   const stores = await db.store.findMany({ where: offStores(tenantId), select: { id: true, defaultDm: true }, take: 20 });
   for (const s of stores) {
-    await db.store.update({ where: { id: s.id }, data: { automationEnabled: true, aiReplies: true, ...(s.defaultDm?.trim() ? {} : { defaultDm: FIRST_DM[lang] }) } });
+    await db.store.update({ where: { id: s.id }, data: { automationEnabled: true, commentRepliesOff: false, aiReplies: true, ...(s.defaultDm?.trim() ? {} : { defaultDm: FIRST_DM[lang] }) } });
   }
   return stores.length;
 }

@@ -166,6 +166,9 @@ describe("what the chat says about TikTok", () => {
     expect(k).toContain(TIKTOK_HELP_NOTE);
     expect(TIKTOK_HELP_NOTE).toContain("personal link");
     expect(TIKTOK_HELP_NOTE).toContain("cannot press Post for them");
+    // Comments: no access, whatever the model; a pasted one gets an answer. Nothing is promised.
+    expect(TIKTOK_HELP_NOTE).toContain("no access to comments, and no AI model changes that");
+    expect(TIKTOK_HELP_NOTE).toContain("pastes a TikTok comment");
     expect(k).not.toMatch(/TikTok[^.]{0,40}cannot be posted at all/i);
     expect(text(TOOL_HELP)).toMatch(/6000/);
     // The honesty rule about videos mentions TikTok correctly: a made video can be prepared for TikTok.

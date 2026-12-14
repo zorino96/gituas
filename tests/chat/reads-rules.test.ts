@@ -220,6 +220,16 @@ describe("preview_rule", () => {
     expect(db.conversationMessage.findMany.mock.calls[0][0].where).toMatchObject({ storeId: "s1", direction: "INBOUND", channelType: "COMMENT" });
   });
 
+  it("allows a thank-you for praise on a page whose comments are all praise, and shows the share as a warning", async () => {
+    db.conversationMessage.findMany.mockResolvedValue(Array.from({ length: 20 }, (_, i) => ({ ...labelled(`m${i}`, `so beautiful ${i}`), commentType: "PRAISE", intent: "none" })));
+    const spec = { ...infoRule(), trigger: { channel: "comment", platforms: ["META_FACEBOOK"], types: ["PRAISE"] }, examples: [{ text: "so beautiful", match: true, as: { type: "PRAISE" } }, { text: "how much is it", match: false, as: { type: "QUESTION" } }] };
+    const d = (await call("preview_rule", args({ spec }))).data as { valid: boolean; problems: string[]; warnings?: string[]; backtest: { sharePercent: number } };
+    expect(d.problems).toEqual([]);
+    expect(d.valid).toBe(true);
+    expect(d.backtest.sharePercent).toBe(100);
+    expect(JSON.stringify(d.warnings)).toContain("100%");
+  });
+
   it("refuses a rule that would answer more than 60% of the shop's recent messages, and says how much", async () => {
     db.conversationMessage.findMany.mockResolvedValue(Array.from({ length: 20 }, (_, i) => labelled(`m${i}`, `info number ${i}`)));
     const r = await call("preview_rule", args());

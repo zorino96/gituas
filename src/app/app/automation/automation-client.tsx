@@ -50,6 +50,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
   // The last saved settings, for display. A save sends only the fields its own control or section owns.
   const [settings, setSettings] = useState<StoreSettings>(() => ({
     automationEnabled: store.automationEnabled,
+    commentRepliesOff: store.commentRepliesOff,
     expiryDays: store.expiryDays,
     stopBefore: store.stopBefore,
     likeComments: store.likeComments,
@@ -73,6 +74,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
   }
 
   const on = settings.automationEnabled;
+  const commentsOff = settings.commentRepliesOff;
   const defaultTemplate = templates.find((t) => t.id === store.defaultTemplateId) ?? null;
 
   return (
@@ -96,11 +98,14 @@ export function AutomationClient({ store, stores, templates, products, postAutom
           <div className="gm-card">
             <SwitchRow
               label={a.switchLabel}
-              hint={on ? a.switchOn : a.switchOff}
+              hint={!on ? a.switchOff : commentsOff ? a.switchMessagesOnly : a.switchOn}
               checked={on}
               disabled={status.pending}
-              onToggle={() => status.run(() => save({ automationEnabled: !on }))}
+              onToggle={() => status.run(() => save(on ? { automationEnabled: false } : { automationEnabled: true, commentRepliesOff: false }))}
             />
+            {on && (
+              <SwitchRow label={a.commentsSwitch} hint={commentsOff ? a.commentsSwitchOff : undefined} checked={!commentsOff} disabled={status.pending} onToggle={() => status.run(() => save({ commentRepliesOff: !commentsOff }))} />
+            )}
             {store.pausedReason && <p className="gm-note warn" style={{ marginTop: 8 }}>{a.paused}</p>}
             <SaveMessage message={status.message} />
           </div>

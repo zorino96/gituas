@@ -135,6 +135,17 @@ export const chatCkb = {
       "ڤیدیۆی ڕۆژانە بکەرەوە",
       "ئەم هەفتەیە چی پۆست بکەم؟",
     ],
+    // While nothing is connected: things the chat can do without an account.
+    connectExamples: [
+      "کاپشنێکم بۆ بنووسە دەربارەی: ",
+      "پلانی پۆستەکانی ئەم هەفتەیەم بۆ دابنێ",
+      "چۆن فەیسبووک پەیوەست بکەم؟",
+      "پەیجم نییە، چی بکەم؟",
+    ],
+    // Of the examples above: those put into the box for the person to finish instead of being sent, and those only a plan with AI pictures or AI videos can do.
+    fillExamples: ["کاپشنێکم بۆ بنووسە دەربارەی: ", "ئەمشەو کاتژمێر ٩ پۆستێک خشتە بکە", "پۆستێک بۆ ئەمشەو کاتژمێر ٩ خشتە بکە"],
+    pictureExamples: ["وێنەیەک دروست بکە بۆ باشترین بەرهەمەکەم"],
+    videoExamples: ["ڤیدیۆیەکی چیرۆک دروست بکە دەربارەی کەیسێکی نەشکێنراو", "ڤیدیۆی ڕۆژانە بکەرەوە"],
   },
 
   // The server answers these itself (no AI): `lead` is the sentence above the answer.
@@ -147,6 +158,8 @@ export const chatCkb = {
     check: { label: "هەموو شتێک بپشکنە", lead: "ئەمە ئەوەیە کە لە هەژمارەکەت پشکنیم:" },
     coach: { label: "تێبینیی هەفتە", lead: "ئەمە تێبینیی هەفتانەیە دەربارەی ژمارەکانی هەژمارەکەت:" },
   },
+  // Instead of the lead when nothing could be read.
+  quickFailed: "ئێستا نەمتوانی ئەم زانیارییانە بخوێنمەوە. تکایە کەمێکی تر دووبارە دەستی لێ بدە.",
 
   // One text for every ChatErrorCode, and "network" for a connection that broke on the way.
   errors: {
@@ -209,12 +222,30 @@ export const chatCkb = {
     open: "کردنەوە",
   },
 
+  // Changing a post that is scheduled (update_scheduled_post).
+  scheduledPost: {
+    title: "گۆڕینی پۆستی خشتەکراو",
+    updated: (when: string) => `پۆستە خشتەکراوەکە گۆڕدرا. لە ${when} (کاتی بەغدا) بڵاو دەبێتەوە.`,
+    gone: "ئەم پۆستە ئیتر ناگۆڕدرێت: یان بڵاو بووەتەوە، یان هەڵوەشێنراوەتەوە، یان خەریکە بڵاو دەبێتەوە.",
+  },
+
   // A long job (a video, a scheduled post) that ended while the person was away: one message in the chat that started it.
   jobs: {
     videoReady: "ڤیدیۆکەت ئامادەیە.",
     videoFailed: "ڤیدیۆکە دروست نەبوو. لە ڤیدیۆکانت هەژمار نەکرا؛ دووبارە داوای بکە.",
     postDone: "پۆستە خشتەکراوەکەت بڵاوکرایەوە.",
-    postFailed: "پۆستە خشتەکراوەکە بڵاو نەبووەوە و خۆکار دووبارە ناکرێتەوە. پەڕەکە بپشکنە و ئینجا داوا بکە دیسان خشتەی بکەم.",
+    // A scheduled post that did not go out: which one (the start of its caption), then why when that is known, else what to do.
+    postNotOut: (about: string) => `پۆستە خشتەکراوەکە${about ? ` «${about}»` : ""} بڵاو نەبووەوە و خۆکار دووبارە ناکرێتەوە.`,
+    postAgain: "پەڕەکە بپشکنە و ئینجا داوا بکە دیسان خشتەی بکەم.",
+    postPlatform: "پلاتفۆرمەکە",
+    postReason: {
+      maybe: (p: string) => `${p} لە کاتی خۆیدا وەڵامی نەدایەوە، بۆیە لەوانەیە پۆستەکە بڵاو بووبێتەوە. سەرەتا لەوێ سەیر بکە؛ ئەگەر بڵاو نەبووبێتەوە، داوا بکە دیسان خشتەی بکەم.`,
+      access: (p: string) => `پەیوەندیی گیتواس لەگەڵ ${p} پچڕاوە. لە بەشی ئەکاونتەکان دووبارە پەیوەستی بکەرەوە، ئینجا داوا بکە دیسان خشتەی بکەم.`,
+      shape: (p: string) => `${p} ئەندازەی وێنەکەی قبوڵ نەکرد (زۆر پان یان زۆر درێژە). وێنەیەکی چوارگۆشە یان 4:5 بنێرە و داوا بکە دیسان خشتەی بکەم.`,
+      limit: (p: string) => `${p} ڕێگەی نەدا، چونکە ژمارەی پۆستەکان گەیشتووەتە سنووری خۆی. چەند کاتژمێرێکی تر داوا بکە دیسان خشتەی بکەم.`,
+      busy: (p: string) => `${p} لەو کاتەدا ئامادە نەبوو پۆستەکە وەربگرێت. داوا بکە دیسان خشتەی بکەم.`,
+      file: (p: string) => `${p} نەیتوانی فایلی پۆستەکە وەربگرێت. وێنەکە بە JPG یان ڤیدیۆکە بە MP4 دووبارە بنێرە و داوا بکە دیسان خشتەی بکەم.`,
+    },
     openVideo: "کردنەوەی ڤیدیۆکە",
     openPosts: "کردنەوەی بڵاوکردنەوە",
     editReady: (id: string) => `ڤیدیۆ دەستکاریکراوەکەت ئامادەیە. لەم چاتەدا هەیە بە ناوی ${id}؛ پێم بڵێ لە کوێ بڵاوی بکەمەوە.`,

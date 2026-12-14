@@ -43,6 +43,7 @@ const SWITCH = {
   posts: words("پۆستی خۆکار", "المنشورات التلقائية", "Automatic posts"),
   video: words("ڤیدیۆی ڕۆژانە", "الفيديو اليومي", "Daily video"),
   on: words("چالاک", "مفعّلة", "on"),
+  messagesOnly: words("تەنها بۆ نامەکان", "للرسائل فقط", "messages only"),
   off: words("کوژاوە", "متوقفة", "off"),
   paused: words("وەستێنراو", "موقوفة مؤقتاً", "paused"),
   prepare: words("تەنها ئامادەکردن", "التحضير فقط", "prepare only"),
@@ -267,7 +268,7 @@ function switchesOf(lang: Lang, g: GroupRow): string {
   const posts = g.autoMode === "DRAFT" || g.autoMode === "PUBLISH";
   const video = g.videoAutoMode === "DRAFT" || g.videoAutoMode === "PUBLISH";
   return [
-    `${SWITCH.replies[lang]}: ${active(!!g.automationEnabled, SWITCH.on[lang])}`,
+    `${SWITCH.replies[lang]}: ${active(!!g.automationEnabled, (g.commentRepliesOff ? SWITCH.messagesOnly : SWITCH.on)[lang])}`,
     `${SWITCH.posts[lang]}: ${active(posts, mode(g.autoMode))}`,
     `${SWITCH.video[lang]}: ${active(video, mode(g.videoAutoMode))}`,
   ].join(" · ");

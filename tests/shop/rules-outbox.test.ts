@@ -76,6 +76,18 @@ describe("runJob: a too-long text", () => {
     expect(db.conversationMessage.update).toHaveBeenCalledWith({ where: { id: "m1" }, data: { outcome: "FLAGGED", outcomeReason: "needs_you" } });
   });
 
+  it("a waiting reply to a comment is dropped once comments were stopped alone; an answer in a chat still goes out", async () => {
+    const store = { ...job("PRIVATE_REPLY").store, commentRepliesOff: true };
+    db.outboxJob.findUnique.mockResolvedValue(job("PRIVATE_REPLY", { store, message: { platform: "META_INSTAGRAM", channelType: "COMMENT" } }));
+    await runJob("j1", { immediate: true });
+    expect(meta.privateReply).not.toHaveBeenCalled();
+    expect(updates()).toEqual([{ where: { id: "j1" }, data: { status: "SKIPPED", lastError: "comments_off" } }]);
+    db.outboxJob.findUnique.mockResolvedValue(job("DM_ANSWER", { store, message: { platform: "META_INSTAGRAM", channelType: "DM" } }));
+    meta.sendDm.mockResolvedValue({ ok: true, id: "x" });
+    await runJob("j1", { immediate: true });
+    expect(meta.sendDm).toHaveBeenCalledTimes(1);
+  });
+
   it("the private reply to a comment is treated the same way", async () => {
     db.outboxJob.findUnique.mockResolvedValue(job("PRIVATE_REPLY"));
     meta.privateReply.mockResolvedValue({ ok: false, failure: "too_long", error: "x" });

@@ -11,6 +11,7 @@ vi.mock("@/lib/publishers/facebook", () => ({ publishToFacebookPage: (...a: unkn
 const igPublish = vi.fn();
 vi.mock("@/lib/publishers/instagram", () => ({ publishToInstagram: (...a: unknown[]) => igPublish(...a) }));
 const ytPublish = vi.fn();
+vi.mock("@/lib/merchant/ig-fit", () => ({ igFeedUrl: async (f: { url: string }) => f.url }));
 vi.mock("@/lib/publishers/youtube", () => ({ publishToYouTube: (...a: unknown[]) => ytPublish(...a) }));
 const ttContext = vi.fn();
 const ttVideo = vi.fn();

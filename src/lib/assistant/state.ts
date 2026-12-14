@@ -9,10 +9,12 @@ import { imageEnabled } from "@/lib/ai/image";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { aiNotInPlan, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
+import { REPLIES_MESSAGES_ONLY } from "@/lib/shop/reply-switches";
 import { db } from "@/lib/db";
 import { interviewDone, loadProfiles, profileEnabled, type Profile } from "@/lib/shop/profile";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
-import { limitsOf } from "@/lib/shop/tenant-plans";
+import { STORE_PLANS } from "@/lib/shop/plans";
+import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 
 export interface AssistantConnections {
   facebook: { connected: boolean; name?: string };
@@ -22,6 +24,9 @@ export interface AssistantConnections {
 }
 
 const DAY = 86_400_000;
+
+/** A shop's own (older) plan in force: one whose days ran out works as Free from that day, whatever is stored until the daily sweep. */
+const planLapsed = (s: { plan: string; planPaidUntil: Date | null }, now: number): boolean => s.plan !== "FREE" && !!s.planPaidUntil && s.planPaidUntil.getTime() < now;
 
 /** What the assistant may read of a store's profile: short values in the owner's own words, no buyer data. */
 function businessOf(p: Profile | null) {
@@ -53,6 +58,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       igUsername: true,
       waPhoneNumberId: true,
       automationEnabled: true,
+      commentRepliesOff: true,
       pausedReason: true,
       aiReplies: true,
       autoMode: true,
@@ -74,7 +80,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
   const renamed = await healStoreNames(tenantId, stores, named);
   // What each owner told Gituas about their work (only while the interview is switched on); their own words, no buyer data.
   const profiles = profileEnabled() ? await loadProfiles(stores.map((s) => s.id)) : null;
-  const [allowance, limits, videos, images, waiting, products, rules] = await Promise.all([
+  const [allowance, limits, videos, images, waiting, products, rules, ai] = await Promise.all([
     allowanceOf({ scope: tenantId }).catch(() => null),
     // The plan's own numbers decide whether pictures and videos are in it at all (a Free plan has none), not the allowance.
     limitsOf(tenantId).catch(() => null),
@@ -87,31 +93,44 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
     rulesEnabled()
       ? db.shopRule.groupBy({ by: ["status"], where: { tenantId, status: { in: ["ACTIVE", "PAUSED", "PAUSED_AUTO"] } }, _count: { _all: true } }).catch(() => null)
       : null,
+    // The workspace's paid Gituas AI plan (what a new account buys) and its end date.
+    aiPlanOf(tenantId).then(async (plan) => {
+      if (!plan) return null;
+      const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { gituasPaidUntil: true } }).catch(() => null);
+      return { plan, until: t?.gituasPaidUntil ?? null };
+    }),
   ]);
+  const order: readonly string[] = [...STORE_PLANS, "UNLIMITED"];
+  const bestShopPlan = stores.map((s) => (planLapsed(s, now) ? "FREE" : s.plan)).reduce((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a), "FREE");
   const media = mediaNotInPlan(limits);
   const notInPlan = mediaNotInPlanNote(limits, { pictures: imageEnabled(), videos: video });
   return {
     today: new Date(now).toISOString().slice(0, 10),
     // Who the owner says they are (from their own answer to "how does your page earn for you?"): a creator is not spoken to as a seller.
     ownerType: profiles ? ownerTypeOf([...profiles.values()].map((p) => p.goal)) : "unknown",
+    // THE plan of this workspace: the paid Gituas AI plan when there is one, else the best shop plan (a test code has no limits and stands above both).
+    activePlan: bestShopPlan === "UNLIMITED" ? bestShopPlan : ai?.plan ?? bestShopPlan,
     shops: stores.map((s) => {
-      const lapsed = s.plan !== "FREE" && !!s.planPaidUntil && s.planPaidUntil.getTime() < now;
+      const lapsed = planLapsed(s, now);
+      const own = lapsed ? "FREE" : s.plan;
+      const paid = own === "UNLIMITED" ? null : ai;
+      const until = paid ? paid.until : s.planPaidUntil;
       return {
         name: renamed.get(s.id) || s.name || (s.igUsername ? `@${s.igUsername}` : "(no name)"),
-        // A plan whose days ran out works as Free from that day, whatever is stored until the daily sweep.
-        plan: lapsed ? "FREE" : s.plan,
-        planDaysRanOut: lapsed,
-        paidUntil: s.planPaidUntil ? s.planPaidUntil.toISOString().slice(0, 10) : null,
+        plan: paid?.plan ?? own,
+        olderShopPlan: paid && own !== "FREE" ? own : undefined,
+        planDaysRanOut: lapsed && !paid,
+        paidUntil: until ? until.toISOString().slice(0, 10) : null,
         facebookPageConnected: !!s.fbPageId,
         instagramConnected: !!s.igUserId,
         // Which Page and which Instagram account this group holds (null = none).
         facebookPage: accountName("META_FACEBOOK", s.fbPageId),
         instagram: s.igUserId ? (s.igUsername ? `@${s.igUsername}` : accountName("META_INSTAGRAM", s.igUserId)) : null,
         // The switch starts OFF for a new shop; "paused" means the page's access expired.
-        automaticReplies: !s.automationEnabled ? "switched off by the owner" : s.pausedReason ? `paused (${s.pausedReason})` : "on",
+        automaticReplies: !s.automationEnabled ? "off (it starts off for a new shop; the owner has not necessarily touched it)" : s.pausedReason ? `paused (${s.pausedReason})` : s.commentRepliesOff ? REPLIES_MESSAGES_ONLY : "on",
         aiWrittenReplies: !!s.aiReplies,
         autoPosts: s.autoMode,
-        autoPostsPerDay: s.autoPerDay,
+        autoPostsPerDay: s.autoMode === "OFF" ? undefined : s.autoPerDay,
         dailyVideo: video ? s.videoAutoMode : undefined,
         setupInterview: profiles ? (interviewDone(profiles.get(s.id) ?? null) ? "done" : "not done yet") : undefined,
         business: businessOf(profiles?.get(s.id) ?? null),

@@ -12,6 +12,7 @@ import { ckb, type Dict } from "@/lib/i18n/ckb";
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, isOwnPathname, youtubeOptionProblems, youtubeProblem, type Target, type YouTubeOptions } from "@/lib/merchant/caption";
 import { clampAccounts } from "@/lib/merchant/accounts-policy";
 import { carouselProblem, mediaOfPost, type PublishMedia } from "@/lib/merchant/carousel";
+import { igFeedUrl } from "@/lib/merchant/ig-fit";
 import { storyProblem, surfaceOf, type Surface } from "@/lib/merchant/story";
 import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
 import { SHOP_ORIGIN } from "@/lib/hosts";
@@ -228,17 +229,20 @@ export async function publishForWorkspace(
       return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error, ...(r.reel ? { reel: r.reel } : {}) };
     }
     if (target === "IG") {
+      // A feed picture Instagram would refuse for its shape is put on an allowed canvas first (a story takes any shape).
+      const started = Date.now();
+      const igItems = story ? items : await Promise.all(items.map(async (f) => ({ ...f, url: await igFeedUrl(f, ws.id) })));
       const r = await publishToInstagram(
         ws.id,
         {
           caption,
-          mediaUrl: input.media!.url,
-          mediaType: input.media!.type,
+          mediaUrl: igItems[0].url,
+          mediaType: igItems[0].type,
           ...(story ? { surface } : {}),
-          ...(carousel ? { items: carousel.map((f) => ({ mediaUrl: f.url, mediaType: f.type })) } : {}),
+          ...(carousel ? { items: igItems.map((f) => ({ mediaUrl: f.url, mediaType: f.type })) } : {}),
           ...(!carousel && sanitizeIgOptions(input.igOptions) ? { options: sanitizeIgOptions(input.igOptions) } : {}),
         },
-        input.igDeadlineMs,
+        input.igDeadlineMs === undefined ? undefined : input.igDeadlineMs - (Date.now() - started),
       );
       if (!r.ok && r.pending && (await parkInstagramContainer({ tenantId: ws.id, igUserId: r.pending.accountId, containerId: r.pending.containerId }))) {
         return { target, ok: false, pending: true, error: m.igProcessing };

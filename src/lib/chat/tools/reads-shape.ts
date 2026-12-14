@@ -2,6 +2,7 @@
 // addresses, no emails, customer text cut) and `view` blocks for the PERSON (their own data in full, in their language).
 // Pure: the tools in reads.ts do the reading and call these, so the privacy rules are tested without a database.
 
+import { REPLIES_MESSAGES_ONLY } from "@/lib/shop/reply-switches";
 import { ago, kuDateTime } from "@/app/app/format";
 import { planLabel } from "@/lib/billing/prices";
 import type { Dict } from "@/lib/i18n/ckb";
@@ -646,6 +647,7 @@ export interface StoreRow {
   fbPageId: string | null;
   igUserId: string | null;
   automationEnabled: boolean;
+  commentRepliesOff?: boolean;
   pausedReason: string | null;
   aiReplies: boolean;
   aiBrief: string | null;
@@ -692,7 +694,7 @@ export function settingsForModel(s: StoreRow, areas: readonly SettingsArea[], op
   const out: Record<string, unknown> = compact({ id: s.id, name: modelText(storeName(s), 60), primary: opts.primary || undefined, plan: livePlan(s, opts.now) });
   if (areas.includes("replies")) {
     out.replies = compact({
-      automaticReplies: !s.automationEnabled ? "off" : s.pausedReason ? "paused" : "on",
+      automaticReplies: !s.automationEnabled ? "off" : s.pausedReason ? "paused" : s.commentRepliesOff ? REPLIES_MESSAGES_ONLY : "on",
       pausedReason: s.pausedReason ?? undefined,
       aiReplies: s.aiReplies,
       aiBrief: s.aiBrief ? clip(s.aiBrief, 300) : undefined,
@@ -744,6 +746,8 @@ export function settingsView(
   lang: Lang,
   t: Dict,
   now: number,
+  /** The workspace's paid Gituas AI plan, named instead of the shop's older plan. */
+  aiPlan: string | null = null,
 ): ViewBlock[] {
   const w = words(lang);
   if (!stores.length) return [{ kind: "note", text: w.noShop, tone: "warn" }];
@@ -751,9 +755,10 @@ export function settingsView(
   const mode = (m: string) => (t.automation.autoModes as Record<string, string>)[m] ?? m;
   const videoMode = (m: string) => (m === "DRAFT" ? t.video.autoDraft : m === "PUBLISH" ? t.video.autoPublish : t.video.autoOff);
   const blocks: ViewBlock[] = stores.map((s) => {
-    const items: { label: string; value: string }[] = [{ label: t.billing.current, value: planLabel(livePlan(s, now), lang) }];
+    const own = livePlan(s, now);
+    const items: { label: string; value: string }[] = [{ label: t.billing.current, value: planLabel(own === "UNLIMITED" ? own : aiPlan ?? own, lang) }];
     if (areas.includes("replies")) {
-      items.push({ label: t.automation.switchLabel, value: !s.automationEnabled ? t.automation.switchOff : s.pausedReason ? t.automation.paused : t.automation.switchOn });
+      items.push({ label: t.automation.switchLabel, value: !s.automationEnabled ? t.automation.switchOff : s.pausedReason ? t.automation.paused : s.commentRepliesOff ? t.automation.switchMessagesOnly : t.automation.switchOn });
       items.push({ label: t.automation.smartSec, value: yn(s.aiReplies) });
       if (s.aiBrief) items.push({ label: t.automation.smartBrief, value: clip(s.aiBrief, 300) });
       items.push({ label: t.automation.likeComments, value: yn(s.likeComments) });

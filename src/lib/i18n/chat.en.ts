@@ -135,6 +135,18 @@ export const chatEn: typeof chatCkb = {
       "Turn on the daily video",
       "What should I post this week?",
     ],
+    // While nothing is connected: things the chat can do without an account.
+    connectExamples: [
+      "Write me a caption about: ",
+      "Plan my posts for this week",
+      "How do I connect Facebook?",
+      "I have no Page, what do I do?",
+    ],
+    // Of the examples above: those put into the box for the person to finish instead of being sent, and those only a plan with AI pictures or AI videos can do.
+    // (both example lists have the same sentence here; the lists of the three languages must be equally long)
+    fillExamples: ["Write me a caption about: ", "Schedule a post for tonight at 9", "Schedule a post for tonight at 9"],
+    pictureExamples: ["Make a picture of my best product"],
+    videoExamples: ["Make a story video about an unsolved mystery", "Turn on the daily video"],
   },
 
   quick: {
@@ -146,6 +158,8 @@ export const chatEn: typeof chatCkb = {
     check: { label: "Check everything", lead: "Here is what I checked in your account:" },
     coach: { label: "Weekly note", lead: "Here is your weekly note on your numbers:" },
   },
+  // Instead of the lead when nothing could be read.
+  quickFailed: "This could not be read just now. Tap the button again in a moment.",
 
   errors: {
     signin: "Sign in again, then try once more.",
@@ -207,12 +221,30 @@ export const chatEn: typeof chatCkb = {
     open: "Open",
   },
 
+  // Changing a post that is scheduled (update_scheduled_post).
+  scheduledPost: {
+    title: "Change a scheduled post",
+    updated: (when: string) => `The scheduled post is changed. It goes out on ${when} (Baghdad time).`,
+    gone: "This post can no longer be changed: it has gone out, was cancelled, or is going out right now.",
+  },
+
   // A long job (a video, a scheduled post) that ended while the person was away: one message in the chat that started it.
   jobs: {
     videoReady: "Your video is ready.",
     videoFailed: "The video could not be made. It was not counted against your videos; ask me again to retry.",
     postDone: "Your scheduled post went out.",
-    postFailed: "The scheduled post could not be published and will not be tried again by itself. Check the page, then ask me to schedule it again.",
+    // A scheduled post that did not go out: which one (the start of its caption), then why when that is known, else what to do.
+    postNotOut: (about: string) => `The scheduled post${about ? ` “${about}”` : ""} could not be published and will not be tried again by itself.`,
+    postAgain: "Check the page, then ask me to schedule it again.",
+    postPlatform: "The platform",
+    postReason: {
+      maybe: (p: string) => `${p} did not confirm in time, so the post may be out after all. Look there first; if it is not there, ask me to schedule it again.`,
+      access: (p: string) => `Gituas is no longer connected to ${p}. Connect it again under Accounts, then ask me to schedule it again.`,
+      shape: (p: string) => `${p} did not accept the shape of the picture (too wide or too tall). Send a square or 4:5 picture, then ask me to schedule it again.`,
+      limit: (p: string) => `${p} has reached the number of posts it allows for now. Ask me to schedule it again in a few hours.`,
+      busy: (p: string) => `${p} was not ready to take the post at that time. Ask me to schedule it again.`,
+      file: (p: string) => `${p} could not take the file of the post. Send the picture as JPG or the video as MP4 again, then ask me to schedule it again.`,
+    },
     openVideo: "Open the video",
     openPosts: "Open Publish",
     editReady: (id: string) => `Your edited video is ready. It is in this chat as ${id}; tell me where to post it.`,

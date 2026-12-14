@@ -123,7 +123,7 @@ export async function assessRule(storeId: string, spec: RuleSpecT, o: { exceptId
   if ((o.backtestDays ?? 0) > 0) {
     backtest = backtestRule(spec, await recentInbound(storeId, spec, o.backtestDays as number));
     // A rule for named posts is meant to act on most of their comments: how broad it is says nothing.
-    const issue = spec.trigger.posts ? null : backtestIssue(backtest);
+    const issue = spec.trigger.posts ? null : backtestIssue(backtest, spec.trigger);
     if (issue) (issue.level === "problem" ? problems : warnings).push(issue);
   }
   return { others, problems, warnings, ok: problems.length === 0, preview, backtest };
@@ -382,7 +382,7 @@ const preview_rule = defineRead({
           ? { considered: b.considered, wouldAct: b.matched, sharePercent: Math.round(b.share * 100), notActedBecause: b.byReason, unjudged: b.unjudged || undefined }
           : { considered: b.considered, note: "too few earlier messages to say", unjudged: b.unjudged || undefined }
         : undefined,
-      automaticRepliesOn: switches ? switches.automatic && !switches.pausedReason : undefined,
+      automaticRepliesOn: switches ? switches.automatic && !switches.pausedReason && !(switches.commentsOff && spec.trigger.channel === "comment") : undefined,
       specHash: specHash(spec),
       shop: shop.shopCount > 1 ? clip(shop.shopName, 60) : undefined,
     };
@@ -403,6 +403,7 @@ const preview_rule = defineRead({
       if (b.examples.length) view.push({ kind: "list", title: VIEW.earlier[lang], items: b.examples.map((e) => ({ title: clip(e.text, VIEW_TEXT_MAX) })) });
     }
     if (switches && (!switches.automatic || switches.pausedReason)) view.push({ kind: "note", tone: "warn", text: NOTE.autoOff[lang] });
+    else if (switches?.commentsOff && spec.trigger.channel === "comment") view.push({ kind: "note", tone: "warn", text: NOTE.commentsOff[lang] });
     return { data, view };
   },
 });

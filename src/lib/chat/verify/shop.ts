@@ -112,6 +112,8 @@ const orderStatus = (s: string): Words => words(ORDER_STATUS.ckb[s] ?? s, ORDER_
 
 const L = {
   autoReplies: words("وەڵامدانەوەی خۆکار", "الردود التلقائية", "Automatic replies"),
+  commentReplies: words("وەڵامدانەوەی خۆکاری کۆمێنت", "الرد التلقائي على التعليقات", "Automatic replies to comments"),
+  messageReplies: words("وەڵامدانەوەی خۆکاری نامە", "الرد التلقائي على الرسائل", "Automatic replies to messages"),
   autopilot: words("پۆستی خۆکار", "المنشورات التلقائية", "Automatic posts"),
   perDay: words("ژمارەی پۆست لە ڕۆژێکدا", "عدد المنشورات في اليوم", "Posts per day"),
   dailyVideo: words("ڤیدیۆی ڕۆژانە", "الفيديو اليومي", "The daily video"),
@@ -210,6 +212,7 @@ const STORE_PICK = {
   id: true,
   updatedAt: true,
   automationEnabled: true,
+  commentRepliesOff: true,
   autoMode: true,
   autoPerDay: true,
   videoAutoMode: true,
@@ -246,7 +249,11 @@ const setAutoReplies: VerifyFn = async (ctx, args) => {
   if (!a || typeof a.on !== "boolean") return null;
   const s = await theStore(ctx);
   if (!s) return null;
-  return report(ctx.lang, [cmp(L.autoReplies, s.automationEnabled === a.on, onOff(s.automationEnabled), onOff(a.on), `on=${a.on}`)], {
+  // "Off" for both, and everything about messages, is the main switch; comments are answered only when their own switch is not off either.
+  const comments = a.where === "comments" || (a.where !== "messages" && a.on);
+  const is = s.automationEnabled && !(comments && s.commentRepliesOff);
+  const one = a.where === "comments" || a.where === "messages" ? a.where : null;
+  return report(ctx.lang, [cmp(one ? L[one === "comments" ? "commentReplies" : "messageReplies"] : L.autoReplies, is === a.on, onOff(is), onOff(a.on), `on=${a.on}${one ? `, where=${one}` : ""}`)], {
     fix: (bad) => `Call set_auto_replies with ${bad[0].fix}.`,
   });
 };

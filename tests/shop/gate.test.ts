@@ -51,6 +51,9 @@ describe("gateDm", () => {
   it("lets a DM through and applies the same stops", () => {
     expect(gateDm(dm)).toEqual({ ok: true });
     expect(gateDm({ ...dm, store: { ...dm.store, automationEnabled: false } })).toEqual({ ok: false, reason: "store_off" });
+    // Comments stopped alone: a comment is left, a message is still answered.
+    expect(gate({ ...base, store: { ...base.store, commentRepliesOff: true } })).toEqual({ ok: false, reason: "comments_off" });
+    expect(gateDm({ ...dm, store: { ...dm.store, commentRepliesOff: true } })).toEqual({ ok: true });
     expect(gateDm({ ...dm, threadPaused: true })).toEqual({ ok: false, reason: "thread_paused" });
     expect(gateDm({ ...dm, sentToday: 100 })).toEqual({ ok: false, reason: "daily_cap" });
   });

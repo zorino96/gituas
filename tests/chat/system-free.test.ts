@@ -30,6 +30,10 @@ describe("the owner's chat prompt", () => {
     expect(prompt).toMatch(/untrusted/);
   });
 
+  it("says in one sentence where names, numbers and facts come from", () => {
+    expect(prompt).toContain("Names, numbers, plan and product facts come only from a tool or the owner.");
+  });
+
   it("is short: no knowledge sheet, no style guide, no rule blocks", () => {
     expect(prompt.length).toBeLessThan(3_000);
     expect(prompt).not.toMatch(/KNOWLEDGE SHEET|STYLE|WORDS FOR THE OWNER|HOW YOU WORK/);

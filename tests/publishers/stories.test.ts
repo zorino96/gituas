@@ -170,4 +170,36 @@ describe("Instagram story", () => {
     expect(container.body.has("media_type")).toBe(false);
     expect(container.body.get("caption")).toBe("hello");
   });
+
+  describe("Instagram says FINISHED, then 'Media ID is not available' (9007)", () => {
+    const notReady = () => json({ error: { code: 9007, error_subcode: 2207027, message: "Media ID is not available" } }, false);
+    beforeEach(() => {
+      answers["content_publishing_limit"] = () => json({ data: [] });
+      answers["/123/media"] = () => json({ id: "c4" });
+      answers["/c4"] = () => json({ status_code: "FINISHED" });
+    });
+    const publish = () => timed(() => publishToInstagram("t1", { caption: "", mediaUrl: photoUrl, mediaType: "IMAGE", surface: "STORY" }));
+    const sent = () => calls.filter((c) => c.url.endsWith("/media_publish")).length;
+
+    it("asks again and publishes once it is ready", async () => {
+      let n = 0;
+      answers["/123/media_publish"] = () => (++n === 1 ? notReady() : json({ id: "p4" }));
+      expect(await publish()).toMatchObject({ ok: true, externalId: "p4" });
+      expect(sent()).toBe(2);
+    });
+
+    it("is parked, not failed, when it stays that way", async () => {
+      answers["/123/media_publish"] = notReady;
+      expect(await publish()).toMatchObject({ ok: false, pending: { containerId: "c4", accountId: "123" } });
+      expect(sent()).toBe(3);
+    });
+
+    it("never repeats any other refusal", async () => {
+      answers["/123/media_publish"] = () => json({ error: { code: 190, message: "token" } }, false);
+      const r = await publish();
+      expect(r.ok).toBe(false);
+      expect(r.pending).toBeUndefined();
+      expect(sent()).toBe(1);
+    });
+  });
 });

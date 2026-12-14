@@ -8,18 +8,21 @@ import { saveProductAction } from "@/app/app/automation/actions";
 import { loadAccountLists, loadConnections, loadConversations, loadPosts, type Connections } from "@/app/app/data";
 import { kuDateTime } from "@/app/app/format";
 import { setOrderStatusAction } from "@/app/app/orders/actions";
-import { cancelScheduledAction } from "@/app/app/publish/schedule-actions";
+import { cancelScheduledAction, updateScheduledAction } from "@/app/app/publish/schedule-actions";
+import { SCHEMAS } from "@/lib/assistant/tools";
+import { moveChatJob } from "@/lib/chat/jobs";
 import { db } from "@/lib/db";
 import { ToolRefusal, defineWrite, type ToolCtx, type WriteResult, type WriteTool } from "@/lib/chat/types";
 import { dict } from "@/lib/i18n";
-import { isOwnBlobUrl } from "@/lib/merchant/caption";
+import { isOwnBlobUrl, type Target } from "@/lib/merchant/caption";
+import { isSkippedTime, localToUtc, scheduleProblem } from "@/lib/merchant/schedule";
 import { exponentOf, formatMoney } from "@/lib/shop/money";
 import { parsePrice } from "@/lib/shop/forms";
 import { clip, inShop, pinOf, platformName, productNotFound, refuse, shopFor } from "./writes-common";
 
 import { whatsappCard, whatsappSend } from "./writes-wa";
 import { LABEL, NEW } from "./writes-words";
-import { inZone } from "@/lib/time-zone";
+import { clockWords, inZone } from "@/lib/time-zone";
 import { currentZone } from "@/lib/zone-scope";
 
 const platform = z.enum(["FB", "IG"]).describe("FB = Facebook, IG = Instagram");
@@ -65,6 +68,16 @@ const SCHEMA = {
   cancel_scheduled_post: z.object({
     post: z.string().trim().min(1).max(60).describe("The scheduled post's id exactly as list_scheduled_posts gives it"),
   }),
+  update_scheduled_post: z
+    .object({
+      post: z.string().trim().min(1).max(60).describe("The scheduled post's id exactly as list_scheduled_posts gives it"),
+      caption: z.string().trim().min(1).max(2000).optional().describe("The whole new text of the post (it replaces the old one)"),
+      when: SCHEMAS.schedule_post.shape.when.describe("The new time, YYYY-MM-DDTHH:mm").optional(),
+      media: SCHEMAS.schedule_post.shape.media.describe("The attached file that replaces the old one, for example a1"),
+      medias: SCHEMAS.schedule_post.shape.medias.describe("2 to 10 attached files that replace the old ones, in order (a carousel)"),
+      aiGenerated: SCHEMAS.schedule_post.shape.aiGenerated.describe("With a new file only: true when it was made with AI"),
+    })
+    .refine((o) => o.caption !== undefined || o.when !== undefined || o.media !== undefined || o.medias !== undefined, { message: "nothing to change" }),
   update_product: z
     .object({
       product: z.string().trim().min(1).max(120).describe("The product's exact name, or its id from list_products"),
@@ -332,18 +345,32 @@ const sendMessage = defineWrite({
     }),
 });
 
+/** Refuses a time a post cannot be kept for, in the words schedule_post uses. */
+export function refuseBadTime(targets: readonly Target[], when: string): void {
+  const zone = currentZone();
+  const problem = scheduleProblem([...targets], localToUtc(when, zone), new Date(), dict("en").actions.publish, isSkippedTime(when, zone));
+  if (problem) refuse(`${problem} ${clockWords("(The time is Baghdad time, between 10 minutes and 60 days from now.)", zone)}`);
+}
+
+/** A waiting post of this workspace, for the card of a change to it. */
+async function pendingPost(ctx: ToolCtx, id: string) {
+  const row = await db.scheduledPost.findFirst({ where: { id, tenantId: ctx.tenantId, status: "PENDING" }, select: { runAt: true, input: true } });
+  return row ?? refuse(`There is no pending scheduled post with id "${id}" (it may have gone out, failed or been cancelled already). Use an id from list_scheduled_posts.`);
+}
+
 const cancelScheduledPost = defineWrite({
   name: "cancel_scheduled_post",
   description:
-    "Cancel a post that is scheduled but has not gone out yet. post: the scheduled post's id exactly as list_scheduled_posts gives it. Only pending posts can be cancelled.",
+    "Cancel a post that is scheduled but has not gone out yet. post: the scheduled post's id exactly as list_scheduled_posts gives it. Only pending posts can be cancelled. " +
+    "It is done at once, so call it when the owner asks for it (\"publish nothing\", \"only one of them\"), once for each post that must not go out, and say a post will not go out only after the result says it is cancelled. The post can be scheduled again afterwards. To change its text, time or file use update_scheduled_post.",
   schema: SCHEMA.cancel_scheduled_post,
   kinds: ["shop"],
   permission: "publish",
-  risk: "destructive",
+  // The row stays and the post can be scheduled again, while one that waits for a tap goes out in the meantime.
+  risk: "low",
   label: (lang) => LABEL.scheduled[lang],
   async card(ctx, args) {
-    const row = await db.scheduledPost.findFirst({ where: { id: args.post, tenantId: ctx.tenantId, status: "PENDING" }, select: { runAt: true, input: true } });
-    if (!row) return refuse(`There is no pending scheduled post with id "${args.post}" (it may have gone out, failed or been cancelled already). Use an id from list_scheduled_posts.`);
+    const row = await pendingPost(ctx, args.post);
     const t = dict(ctx.lang);
     const input = (row.input ?? {}) as { caption?: unknown; targets?: unknown };
     const targets = (Array.isArray(input.targets) ? input.targets : []).map((x) => (t.platform as Record<string, string>)[String(x)] ?? String(x)).join(" + ");
@@ -357,6 +384,62 @@ const cancelScheduledPost = defineWrite({
     return fromAction(await cancelScheduledAction(args.post), NEW.done.cancelled[ctx.lang]);
   },
 });
+
+const updateScheduledPost = defineWrite({
+  name: "update_scheduled_post",
+  description:
+    "Change a post that is scheduled and has not gone out yet: its text (caption), its time (when) and/or its file (media or medias). It is changed in place, so no second post is made. post: the scheduled post's id exactly as list_scheduled_posts gives it. " +
+    "Fields you leave out stay exactly as they are. when: Baghdad wall-clock time as YYYY-MM-DDTHH:mm, from 10 minutes to 60 days from now. media or medias: ids of files attached in this chat, as in schedule_post. " +
+    "On a YouTube video the caption is its description. A 24-hour story has no caption. The platforms, the account and a YouTube title cannot be changed here: for those cancel the post (cancel_scheduled_post) and schedule a new one.",
+  schema: SCHEMA.update_scheduled_post,
+  kinds: ["shop"],
+  // As cancelling: what was queued is replaced, which staff may not do.
+  permission: "configure",
+  risk: "public",
+  textFields: ["caption"],
+  label: (lang) => LABEL.scheduled[lang],
+  async card(ctx, args) {
+    const row = await pendingPost(ctx, args.post);
+    const t = dict(ctx.lang);
+    const f = t.assistant.fields;
+    const input = (row.input ?? {}) as { caption?: unknown; targets?: unknown; surface?: unknown };
+    const targets = (Array.isArray(input.targets) ? input.targets : []) as Target[];
+    if (args.caption !== undefined && input.surface === "STORY") return refuse("That post is a 24-hour story, and a story has no caption. Only its time and its file can be changed.");
+    if (args.when !== undefined) refuseBadTime(targets, args.when);
+    const files = changedFiles(ctx, args);
+    const at = (d: Date) => kuDateTime(d.toISOString(), t, currentZone());
+    const lines = [{ label: inZone(f.when, currentZone(), t), value: args.when === undefined ? at(row.runAt) : NEW.was[ctx.lang](at(localToUtc(args.when, currentZone())), at(row.runAt)) }];
+    if (targets.length) lines.push({ label: f.targets, value: targets.map((x) => t.platform[x] ?? x).join(" + ") });
+    const old = typeof input.caption === "string" ? input.caption : "";
+    if (args.caption !== undefined) lines.push({ label: f.caption, value: NEW.was[ctx.lang](args.caption, clip(old, 60) || "—") });
+    else if (old) lines.push({ label: f.caption, value: clip(old, 140) });
+    if (files.length) lines.push({ label: f.media, value: files.map((x) => x.name || x.id).join(", ") });
+    return { title: t.chat.scheduledPost.title, lines };
+  },
+  execute: (ctx, args) =>
+    guarded(ctx, async () => {
+      const files = changedFiles(ctx, args).map((x) => ({ url: x.url, pathname: x.pathname, type: x.kind === "image" ? ("IMAGE" as const) : ("VIDEO" as const) }));
+      const r = await updateScheduledAction(args.post, {
+        ...(args.caption !== undefined ? { caption: args.caption } : {}),
+        ...(args.when !== undefined ? { runAtLocal: args.when } : {}),
+        ...(files.length ? { media: files[0], ...(files.length > 1 ? { mediaList: files } : {}), ...(args.aiGenerated ? { aiGenerated: true } : {}) } : {}),
+      });
+      if (!r.ok) return { ok: false, text: r.error };
+      // The chat that waits for this post waits until its new time.
+      if (args.when !== undefined) await moveChatJob({ tenantId: ctx.tenantId, kind: "scheduled", jobId: args.post, dueAt: new Date(r.runAt) });
+      const t = dict(ctx.lang);
+      return { ok: true, text: inZone(t.chat.scheduledPost.updated(kuDateTime(r.runAt, t, currentZone())), currentZone(), t) };
+    }),
+});
+
+/** The attached files a change of a scheduled post names (none when it keeps its own). */
+function changedFiles(ctx: ToolCtx, args: { media?: string; medias?: string[] }) {
+  return (args.medias ?? (args.media ? [args.media] : [])).map((id) => {
+    const file = ctx.attachments.find((x) => x.id === id);
+    if (!file || file.kind === "document") return refuse(`"${id}" is not a picture or video attached in this chat. Use an id from the attachment list; never invent one.`);
+    return file;
+  });
+}
 
 const updateProduct = defineWrite({
   name: "update_product",
@@ -391,4 +474,4 @@ const updateProduct = defineWrite({
     }),
 });
 
-export const NEW_WRITE_TOOLS: WriteTool[] = [setOrderStatus, hideComment, replyToComment, sendMessage, cancelScheduledPost, updateProduct];
+export const NEW_WRITE_TOOLS: WriteTool[] = [setOrderStatus, hideComment, replyToComment, sendMessage, cancelScheduledPost, updateScheduledPost, updateProduct];

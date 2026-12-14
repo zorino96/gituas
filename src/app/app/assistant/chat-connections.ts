@@ -1,10 +1,12 @@
 // What the chat screens (a new chat, and a stored one) and the Today page know about the connected accounts: the four social
 // accounts, the WhatsApp number, and where the first Facebook or Instagram connection goes on to.
 
+import { mediaNotInPlan } from "@/lib/ai/not-in-plan";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { connectFirstMode, type FirstScreenConnections } from "@/lib/chat/connect-first";
 import { db } from "@/lib/db";
 import { profileEnabled } from "@/lib/shop/profile-shared";
+import { limitsOf } from "@/lib/shop/tenant-plans";
 import { loadConnections } from "../data";
 
 /** Whether the workspace has a WhatsApp number connected. A read that fails counts as connected: nobody is nagged on a guess. */
@@ -28,4 +30,10 @@ export async function loadChatConnections(tenantId: string, conns?: Awaited<Retu
     tiktokConnectSoon(tenantId).catch(() => true),
   ]);
   return { ...base, setupFirst: noStoreYet, tiktokSoon };
+}
+
+/** Whether the plan has AI pictures and AI videos, for the example buttons of an empty chat. Limits that cannot be read hide nothing. */
+export async function loadMediaInPlan(tenantId: string): Promise<{ pictures: boolean; videos: boolean }> {
+  const none = mediaNotInPlan(await limitsOf(tenantId).catch(() => null));
+  return { pictures: !none.pictures, videos: !none.videos };
 }
