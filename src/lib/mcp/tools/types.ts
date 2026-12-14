@@ -27,6 +27,8 @@ export interface McpToolDef {
   inputSchema: Record<string, z.ZodType>;
   /** All three hints are always explicit true/false (ChatGPT directory). The title is added when the tool is registered. */
   annotations: { readOnlyHint: boolean; destructiveHint: boolean; openWorldHint: boolean };
+  /** Extra _meta of the tool's listing (ChatGPT reads the names of file arguments there). */
+  meta?: Record<string, unknown>;
   /** Runs inside withActor, so currentWorkspace() and the chat tools act as the token's person. */
   run(args: Record<string, unknown>, ctx: McpToolCtx): Promise<McpToolResult>;
 }

@@ -72,6 +72,8 @@ Synced from the server; the portal flags missing titles or annotations (there sh
 
 Changed in 1.0.3, after the listing was published: 13 tools that overwrite or switch off something went from destructive false to true (`update_page_info`, `set_messenger_profile`, `set_persistent_menu`, `set_ice_breakers`, `set_whatsapp_ice_breakers`, `set_whatsapp_profile`, `set_shop_location`, `set_order_notices`, `set_instagram_comments`, `set_youtube_thumbnail`, `edit_whatsapp_template`, `hide_comment`, `send_typing_or_seen`). Behaviour is the same; Claude now shows its approval prompt on them too. Names, titles, descriptions and arguments did not change. If the directory asks about material changes, this is the one to name.
 
+Changed in 1.0.5: ChatGPT alone is also shown `add_chat_files` (write, not destructive, not open-world): it copies the pictures and videos of the conversation into the workspace through `openai/fileParams` and returns media ids, so ChatGPT sees 77 tools and every other app 76.
+
 Changed in 1.0.4: the descriptions of `schedule_post` and `list_scheduled_posts`. A time without an offset is read on the workspace's own time zone (Baghdad time unless another one is set in the app), and the list is written on that clock with its offset. Names, titles, arguments and hints did not change; for a workspace on Baghdad time the results did not change either.
 
 General (17)
@@ -400,7 +402,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "commerce_description": "The plugin does not sell goods or services and has no checkout. Shop owners use it on their own shop accounts; Gituas subscriptions are bought on gituas.com, never inside ChatGPT.",
         "test_cases": { "positive": [], "negative": [] }
       },
-      "publication": { "release_notes": "First release. Server 1.0.4 with 76 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
+      "publication": { "release_notes": "First release. Server 1.0.5 with 77 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
     }
   }
 }
@@ -441,7 +443,7 @@ Positive (each also needs `tools_triggered` and `expected_behavior`):
 1. Description: connected accounts. Prompt: `Which accounts are connected to my Gituas workspace?` Tools: `list_accounts`. Expected: names of the connected Pages and accounts, whether WhatsApp is connected, plan limits.
 2. Description: unanswered comments. Prompt: `Show the comments on my latest posts that nobody has answered.` Tools: `list_comments`. Expected: a list of up to 10 comments with the commenter's words quoted as data.
 3. Description: publish after approval. Prompt: `Post "New spring collection is here" to my Facebook Page.` Tools: `list_accounts`, `post_now`. Expected: ChatGPT shows the caption and asks to confirm, then publishes to the Facebook Page and reports success.
-4. Description: schedule. Prompt: `Schedule "Weekend offer" for my Instagram tomorrow at 18:00 with the picture I upload.` Tools: `get_upload_link`, `list_media`, `schedule_post`. Expected: a personal upload link, then the post scheduled after the user confirms caption and time.
+4. Description: schedule. Prompt: `Schedule "Weekend offer" for my Instagram tomorrow at 18:00 with the picture I attached.` Tools: `add_chat_files`, `schedule_post`. Expected: the attached picture is copied into the workspace, then the post scheduled after the user confirms caption and time.
 5. Description: insights. Prompt: `How did my shop do over the last 28 days?` Tools: `get_insights`. Expected: messages, comments, orders, reach and followers, with missing numbers reported as missing.
 
 Negative (should not trigger the app or its write tools):

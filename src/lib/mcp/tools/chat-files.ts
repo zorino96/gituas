@@ -1,0 +1,136 @@
+// add_chat_files: ChatGPT hands over a picture or a video from its own conversation (attached by the person, or made there) and gets media ids
+// back, so nobody leaves the chat for an upload link. ChatGPT alone can do this: a tool that names a file argument in
+// _meta["openai/fileParams"] receives { download_url, file_id, mime_type?, file_name? }, and the four properties must be declared exactly so
+// (https://developers.openai.com/plugins/reference, "Define file inputs"). Other apps are not shown the tool (server.ts) and keep get_upload_link.
+//
+// download_url comes from the caller, so it is fetched with the guarded reader of src/lib/web/read-page.ts (public addresses only, checked again
+// when the socket opens, every redirect hop included). What the file is, is read from its bytes; the name and type that came with it are not trusted.
+import sharp from "sharp";
+import { z } from "zod";
+import { wrapForModel } from "@/lib/chat/wrap";
+import { db } from "@/lib/db";
+import type { McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
+import { del, put, withRandomSuffix } from "@/lib/storage";
+import { uploadRuleFor } from "@/lib/upload-rules";
+import { checkUrl, nodeTransport, type Transport } from "@/lib/web/read-page";
+import { can } from "@/lib/workspace/roles";
+
+/** As many as one carousel holds. */
+export const MAX_CHAT_FILES = 10;
+/** The file passes through our memory here (an upload link goes straight to storage), so a very large video still takes the link. */
+const MAX_BYTES = 100 * 1024 * 1024;
+const TOTAL_MS = 50_000;
+const HOPS = 4;
+const USE_LINK = "get_upload_link gives a personal link that takes larger files.";
+
+export interface ChatFileDeps {
+  transport: Transport;
+  now: () => number;
+}
+
+class FileProblem extends Error {}
+
+type Sort = { kind: "image" | "video"; type: string; ext: string };
+
+/** What the bytes are, or null when it is none of the types a post can use. */
+export function sortOf(b: Buffer): Sort | null {
+  if (b.length < 12) return null;
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { kind: "image", type: "image/jpeg", ext: "jpg" };
+  if (b.readUInt32BE(0) === 0x89504e47) return { kind: "image", type: "image/png", ext: "png" };
+  if (b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return { kind: "image", type: "image/webp", ext: "webp" };
+  if (b.toString("latin1", 4, 8) === "ftyp") {
+    const brand = b.toString("latin1", 8, 12);
+    if (brand === "qt  ") return { kind: "video", type: "video/quicktime", ext: "mov" };
+    if (/^(isom|iso\d|mp4\d|avc1|M4V |MSNV|dash|3gp\d)$/.test(brand)) return { kind: "video", type: "video/mp4", ext: "mp4" };
+  }
+  return null;
+}
+
+async function download(raw: string, deps: ChatFileDeps, deadline: number): Promise<Buffer> {
+  let url = checkUrl(raw);
+  for (let hop = 0; hop <= HOPS; hop++) {
+    if (url.protocol !== "https:") throw new FileProblem("The file address is not https.");
+    const left = deadline - deps.now();
+    if (left <= 0) throw new FileProblem(`The file took too long to arrive. ${USE_LINK}`);
+    const r = await deps.transport(url, { timeoutMs: left, maxBytes: MAX_BYTES });
+    const to = r.headers.location;
+    if (r.status >= 300 && r.status < 400 && typeof to === "string") {
+      url = checkUrl(to, url);
+      continue;
+    }
+    if (r.status !== 200) throw new FileProblem("The chat's file address did not open; it may have expired. Attaching the file again gives a new one.");
+    if (r.cut) throw new FileProblem(`The file is too large for this tool. ${USE_LINK}`);
+    return r.body;
+  }
+  throw new FileProblem("The file address redirects too many times.");
+}
+
+const PLAIN: Record<string, string> = {
+  "Too many uploads today": "The workspace reached its number of uploads for today.",
+  "Not allowed": "This workspace role may not use this tool.",
+};
+
+const fileShape = z.object({
+  download_url: z.string().max(8000).describe("The temporary address of the file, as the app supplies it."),
+  file_id: z.string().max(300).describe("The app's own id of the file."),
+  mime_type: z.string().max(200).optional().describe("The file's type, when the app knows it."),
+  file_name: z.string().max(1000).optional().describe("The file's name, when the app knows it."),
+});
+
+export function chatFilesTool(deps: ChatFileDeps = { transport: nodeTransport, now: Date.now }): McpToolDef {
+  return {
+    name: "add_chat_files",
+    title: "Add files from the chat",
+    description:
+      "Copies pictures and videos of the current conversation (attached to it or generated in it) into this Gituas workspace and returns a media id for each, in the same order. " +
+      "Media ids are the values the media_id, media_ids and other file arguments take. files: 1 to 10 files; JPEG, PNG or WebP pictures (stored as JPEG, which every platform accepts) and MP4 or MOV videos up to 100 MB (40 MB on the Free plan). " +
+      "Nothing is published. Each file counts as one upload of the workspace's day.",
+    scope: "post",
+    inputSchema: { files: z.array(fileShape).min(1).max(MAX_CHAT_FILES).describe("The pictures or videos, in the order they should appear.") },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    meta: { "openai/fileParams": ["files"] },
+    async run(args, c): Promise<McpToolResult> {
+      const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
+      if (!can(c.auth.role, "publish")) return refuse("This workspace role may not use this tool.");
+      const parsed = z.array(fileShape).min(1).max(MAX_CHAT_FILES).safeParse(args.files);
+      if (!parsed.success) return refuse("files must hold 1 to 10 files of this conversation.");
+      const ws = { id: c.auth.tenantId, kind: "MERCHANT", role: c.auth.role };
+      const deadline = deps.now() + TOTAL_MS;
+      const media: { id: string; kind: string }[] = [];
+      for (const [i, file] of parsed.data.entries()) {
+        try {
+          let body = await download(file.download_url, deps, deadline);
+          let sort = sortOf(body);
+          if (!sort) throw new FileProblem("The file is not a JPEG, PNG or WebP picture or an MP4 or MOV video.");
+          if (sort.kind === "image" && sort.ext !== "jpg") {
+            // Instagram and TikTok take JPEG only; a see-through picture gets a white ground instead of a black one.
+            body = await sharp(body).rotate().flatten({ background: "#ffffff" }).jpeg({ quality: 92 }).toBuffer();
+            sort = { kind: "image", type: "image/jpeg", ext: "jpg" };
+          }
+          const key = withRandomSuffix(`merchant/${ws.id}/mcp/${sort.kind}.${sort.ext}`);
+          const rule = await uploadRuleFor(ws, key);
+          if (body.length > rule.max) throw new FileProblem(`The file is larger than the ${Math.round(rule.max / 1048576)} MB this plan takes.`);
+          const stored = await put(key, body, { contentType: sort.type });
+          try {
+            const row = await db.mcpMedia.create({ data: { tenantId: ws.id, userId: c.auth.userId, url: stored.url, pathname: stored.pathname, kind: sort.kind }, select: { id: true } });
+            media.push({ id: row.id, kind: sort.kind });
+          } catch (e) {
+            await del(key).catch(() => undefined);
+            throw e;
+          }
+        } catch (e) {
+          const m = e instanceof Error ? e.message : "";
+          // The reason in one word, never the address: it opens the person's file.
+          if (!(e instanceof FileProblem)) console.warn(`mcp add_chat_files: ${m.slice(0, 60).replace(/https?:\S+/g, "(address)")}`);
+          const why = e instanceof FileProblem ? m : (PLAIN[m] ?? "The file could not be copied.");
+          const done = media.length ? ` The ${media.length} before it were stored: ${JSON.stringify(media)}.` : "";
+          return refuse(`File ${i + 1} of ${parsed.data.length} was not stored. ${why}${done}`);
+        }
+      }
+      return { text: `${wrapForModel({ media }, { untrusted: false })}\n${media.length === 1 ? "The file is" : "The files are"} in Gituas and ready to post; nothing was published.` };
+    },
+  };
+}
+
+/** The tools only ChatGPT is shown. They are not part of the public list of tools (catalog.ts). */
+export const openAiTools: McpToolDef[] = [chatFilesTool()];

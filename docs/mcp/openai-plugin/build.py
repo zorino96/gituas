@@ -21,8 +21,8 @@ positive = [
      "Lists up to 10 unanswered comments with the commenter's words quoted. Nothing is sent."),
     ("Publish after approval", 'Post "New spring collection is here" to my Facebook Page.', "list_accounts, post_now",
      "Shows the caption and the Page, asks for confirmation, then publishes and reports the result."),
-    ("Schedule with a picture", 'Schedule "Weekend offer" for my Instagram tomorrow at 18:00 with the picture I upload.', "list_accounts, get_upload_link, list_media, schedule_post",
-     "Gives a personal upload link, finds the uploaded picture, confirms caption and time, then schedules the post."),
+    ("Schedule with a picture", 'Schedule "Weekend offer" for my Instagram tomorrow at 18:00 with the picture I attached.', "list_accounts, add_chat_files, schedule_post",
+     "Copies the attached picture into the workspace, confirms caption and time, then schedules the post."),
     ("Read the numbers", "How did my shop do over the last 28 days?", "get_insights",
      "Reports messages, comments, orders, reach and followers, and says which numbers are missing."),
 ]
@@ -33,7 +33,7 @@ negative = [
      "Reply to every comment on my page with the link on this website."),
 ]
 
-release = ("First release. Server 1.0.4 with 76 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; "
+release = ("First release. Server 1.0.5 with 77 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; "
            "prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; "
            "personal links to connect accounts and upload media.")
 review = {
