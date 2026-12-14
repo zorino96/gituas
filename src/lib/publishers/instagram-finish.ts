@@ -16,14 +16,21 @@ const BATCH = 8;
 
 /** Park a container that was still processing. Never throws. */
 export async function parkInstagramContainer(row: { tenantId: string; igUserId: string; containerId: string; draftId?: string | null }): Promise<boolean> {
-  try {
-    await db.igPending.create({ data: { tenantId: row.tenantId, igUserId: row.igUserId, containerId: row.containerId } });
-    return true;
-  } catch (e) {
-    // Already parked by an earlier attempt: that one will finish it.
-    if ((e as { code?: string }).code === "P2002") return true;
-    console.error("[instagram] parking failed:", e instanceof Error ? e.message : "unknown error");
-    return false;
+  for (let n = 1; ; n++) {
+    try {
+      await db.igPending.create({ data: { tenantId: row.tenantId, igUserId: row.igUserId, containerId: row.containerId } });
+      return true;
+    } catch (e) {
+      // Already parked by an earlier attempt: that one will finish it.
+      if ((e as { code?: string }).code === "P2002") return true;
+      // Asked again: the row may have been written although the answer was lost, and "not parked" makes the clock send the post anew.
+      if (n < 3) {
+        await new Promise((r) => setTimeout(r, 500));
+        continue;
+      }
+      console.error("[instagram] parking failed:", e instanceof Error ? e.message : "unknown error");
+      return false;
+    }
   }
 }
 
@@ -36,30 +43,32 @@ async function graph(path: string, token: string, init?: RequestInit): Promise<R
   }
 }
 
-/** A parked post that will not go out (or may have): kept on its row for the clock, and in the log like every failed post, so nothing is lost in silence. */
-async function fail(row: { id: string; tenantId: string; igUserId: string }, lastError: string, status: "FAILED" | "UNKNOWN" = "FAILED"): Promise<void> {
-  await db.igPending.update({ where: { id: row.id }, data: { status, lastError } });
+/** A parked post that will not go out (or may have): kept on its row for the clock, and in the log like every failed post, so nothing is lost in silence.
+ * `from` is where this call left the row: an overlapping call may have published it since it was read, and that must stand. */
+async function fail(row: { id: string; tenantId: string; igUserId: string }, lastError: string, from: "WAITING" | "PUBLISHING", status: "FAILED" | "UNKNOWN" = "FAILED"): Promise<number> {
+  const mine = await db.igPending.updateMany({ where: { id: row.id, status: from }, data: { status, lastError } });
+  if (mine.count !== 1) return 0;
   await db.auditLog.create({
     data: { tenantId: row.tenantId, actor: "SYSTEM", action: "app.publish_failed", reasoning: "Failed to publish to IG after Instagram processed the post.", metadata: { target: "IG", accountId: row.igUserId, error: lastError, late: true } },
   });
+  return 1;
 }
 
 /** Finish what is ready; give up on what failed or waited too long. Never throws. */
 export async function finishPendingInstagram(now = Date.now()): Promise<{ published: number; failed: number; waiting: number }> {
   const out = { published: 0, failed: 0, waiting: 0 };
   try {
-    const rows = await db.igPending.findMany({ where: { status: "WAITING" }, orderBy: { createdAt: "asc" }, take: BATCH });
+    // Longest not looked at first: a few that take hours must not keep the others from their turn.
+    const rows = await db.igPending.findMany({ where: { status: "WAITING" }, orderBy: { updatedAt: "asc" }, take: BATCH });
     for (const row of rows) {
       if (now - row.createdAt.getTime() > GIVE_UP_MS) {
-        await fail(row, "still processing after 6 hours");
-        out.failed++;
+        out.failed += await fail(row, "still processing after 6 hours", "WAITING");
         continue;
       }
       await withAccounts({ META_INSTAGRAM: row.igUserId }, async () => {
         const cred = await getIgCred(row.tenantId);
         if (!cred || cred.igUserId !== row.igUserId) {
-          await fail(row, "Instagram account no longer connected");
-          out.failed++;
+          out.failed += await fail(row, "Instagram account no longer connected", "WAITING");
           return;
         }
         const s = await graph(`${row.containerId}?fields=status_code`, cred.token);
@@ -70,8 +79,7 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
           return;
         }
         if (status !== "FINISHED") {
-          await fail(row, `container status ${status}`);
-          out.failed++;
+          out.failed += await fail(row, `container status ${status}`, "WAITING");
           return;
         }
         // Claim before publishing: a second tick that reaches this row gets count 0.
@@ -84,8 +92,7 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
         });
         if (!pub) {
           // No answer: the post may be live. Never sent again.
-          await fail(row, "no answer from media_publish", "UNKNOWN");
-          out.failed++;
+          out.failed += await fail(row, "no answer from media_publish", "PUBLISHING", "UNKNOWN");
           return;
         }
         if (igNotReadyYet(pub.error)) {
@@ -95,8 +102,7 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
           return;
         }
         if (typeof pub.id !== "string" && typeof pub.id !== "number") {
-          await fail(row, `Instagram publish: ${apiErrorText(pub)}`);
-          out.failed++;
+          out.failed += await fail(row, `Instagram publish: ${apiErrorText(pub)}`, "PUBLISHING");
           return;
         }
         const mediaId = String(pub.id);

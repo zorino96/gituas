@@ -1,6 +1,8 @@
 // The watch against a fake database: once an hour, once a day, a failed mail is tried again, a broken check is named, no text leaks.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { NEVER_SENT } from "@/lib/publishers/failure";
+
 const m = vi.hoisted(() => {
   const rows = new Map<string, { key: string; kind: string; data: unknown }>();
   const empty = () => ({ findMany: vi.fn(async (): Promise<unknown[]> => []), count: vi.fn(async () => 0) });
@@ -116,6 +118,35 @@ describe("tickWatch", () => {
     expect(m.sendEmail).toHaveBeenCalledTimes(1);
     expect(subjects()[0]).toContain("بەپەلە");
     expect(m.rows.has("watch:alert:webhooks:2026-12-14")).toBe(true);
+  });
+});
+
+describe("the emergencies on a quiet base", () => {
+  it("says how long it was silent, and looks further back when three hours prove nothing", async () => {
+    const w = await load();
+    const now = at("2026-12-14T21:00:00");
+    // Two messages an hour on every day before, none for the last twelve hours.
+    m.db.conversationMessage.count.mockImplementation((async (a: { where: { createdAt: { gte: Date; lt: Date } } }) => {
+      const { gte, lt } = a.where.createdAt;
+      return lt.getTime() === now ? 0 : (2 * (lt.getTime() - gte.getTime())) / HOUR;
+    }) as never);
+    const r = await w.urgentAlerts(now);
+    expect(r.map((x) => x.id)).toEqual(["webhooks"]);
+    expect(r[0].text).toContain("12");
+  });
+  it("does not call posts lost that the clock posted on a later try", async () => {
+    const w = await load();
+    const row = (action: string, ws: string, min: number) => ({ action, tenantId: ws, createdAt: new Date(EIGHT - min * 60_000), metadata: { target: "IG", accountId: ws, ...(action === "app.publish" ? {} : { error: NEVER_SENT }) } });
+    const tries = ["a", "b"].flatMap((ws) => [50, 48, 41].map((min) => row("app.publish_failed", ws, min)));
+    let done: ReturnType<typeof row>[] = [];
+    m.db.auditLog.findMany.mockImplementation((async (a: { where: { action: string | { in: string[] }; createdAt: { gte: Date; lt: Date } } }) => {
+      const wanted = typeof a.where.action === "string" ? [a.where.action] : a.where.action.in;
+      return [...tries, ...done].filter((r) => wanted.includes(r.action) && r.createdAt >= a.where.createdAt.gte && r.createdAt < a.where.createdAt.lt);
+    }) as never);
+    expect((await w.dailyReport(EIGHT)).counts.publish).toEqual({ "IG passes_by_itself": 2 });
+    done = ["a", "b"].map((ws) => row("app.publish", ws, 25));
+    expect((await w.dailyReport(EIGHT)).counts.publish).toEqual({});
+    expect(await w.urgentAlerts(EIGHT)).toEqual([]);
   });
 });
 

@@ -24,7 +24,10 @@ export const CUT_OFF = "کاتی تەواو بوو — پێش دووبارە ب�
 
 /** True when a failed fetch is certain to have sent nothing: no connection was made. A timeout or a reset gives no such certainty. */
 export function neverSent(err: unknown): boolean {
-  const code = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
+  const cause = (err as { cause?: { code?: unknown; syscall?: unknown } } | null)?.cause;
+  // The network can also go away under an open connection, with the same codes: then the request may have arrived.
+  if (cause?.syscall === "read" || cause?.syscall === "write") return false;
+  const code = cause?.code;
   return typeof code === "string" && ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH", "UND_ERR_CONNECT_TIMEOUT"].includes(code);
 }
 

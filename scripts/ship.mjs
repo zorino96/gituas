@@ -40,11 +40,12 @@ export const PAGES = [
  * @returns {{ check: boolean, golden: boolean, reason: string, error?: string }}
  */
 export function parseArgs(argv, env = {}) {
-  const out = { check: env.npm_config_check === "true", golden: true, reason: "" };
-  const rest = [];
+  const out = { check: env.npm_config_check === "true" || env.npm_config_dry_run === "true", golden: true, reason: "" };
+  // npm keeps a mistyped flag for itself too ("--chek"): silence would mean a deploy. npm has no settings of its own with these beginnings.
+  const rest = Object.keys(env).filter((k) => /^npm_config_(ch|gold)/.test(k) && k !== "npm_config_check" && k !== "npm_config_golden").map((k) => `--${k.slice(11).replaceAll("_", "-")}`);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--check") out.check = true;
+    if (a === "--check" || a === "--dry-run") out.check = true;
     else if (a === "--no-golden") {
       out.golden = false;
       if (argv[i + 1] && !argv[i + 1].startsWith("--")) out.reason = argv[++i];
@@ -140,6 +141,8 @@ export function errorLines(jsonl) {
       continue;
     }
     if (String(line?.level ?? line?.attributes?.level ?? "").toLowerCase() !== "error") continue;
+    // The rest of a printed error (its stack, its fields) comes as lines of their own: one error is one, not a burst.
+    if (/^(?:\s|at |[}\]]|$)/.test(String(line.message ?? ""))) continue;
     n++;
     const tag = /\[[\w:-]{2,30}\]/.exec(String(line.message ?? ""))?.[0] ?? "(no tag)";
     tags[tag] = (tags[tag] ?? 0) + 1;
@@ -158,9 +161,10 @@ export function rollbackSteps(previous) {
   ];
   if (previous?.sha) {
     steps.push(
-      "  or from here:",
-      `     git worktree add ../gituas-rollback ${previous.sha}`,
-      `     cd ../gituas-rollback && railway up --service ${SERVICE} --detach --message "ship ${previous.sha} rollback"`,
+      "  or from here, one line after the other (PowerShell and Git Bash alike):",
+      `     git worktree add ../gituas-rollback-${previous.sha.slice(0, 7)} ${previous.sha}`,
+      `     cd ../gituas-rollback-${previous.sha.slice(0, 7)}`,
+      `     railway up --service ${SERVICE} --detach --message "ship ${previous.sha} rollback"`,
       "     (RAILWAY_TOKEN must be set in that shell; it is in .claude/settings.local.json)",
     );
   }
@@ -313,6 +317,8 @@ async function main() {
   // railway up sends the folder as it is at this moment, not the commit: it must still be the one that was checked.
   if ((await step("The tree has not moved since", checkGit)) !== head) stop("the commit changed while the checks ran: start again");
   const before = deployments();
+  // Without the list, the version that runs now would be taken for the new one.
+  if (!before.length) stop("Railway did not list the deployments of this service");
   const previous = before.find((d) => d.status === "SUCCESS") ?? null;
   try {
     await step("Deploy", () => railway(`up --service ${SERVICE} --detach --message "ship ${head}${o.golden ? "" : ` no golden: ${o.reason}`}"`));
@@ -323,7 +329,14 @@ async function main() {
     });
     await step("Its first log lines", async () => {
       await sleep(LOG_WAIT_MS);
-      const { n, tags } = errorLines(railway(`logs ${live.id} --service ${SERVICE} --deployment --lines 1000 --json`));
+      let lines;
+      try {
+        lines = railway(`logs ${live.id} --service ${SERVICE} --deployment --lines 1000 --json`);
+      } catch {
+        // The pages were just seen working: an unanswered question to Railway is no reason to go back.
+        return console.log(`NOT READ: the log did not come. Look yourself: railway logs ${live.id} --lines 200 --filter "@level:error"`);
+      }
+      const { n, tags } = errorLines(lines);
       console.log(`${n} error lines ${n ? JSON.stringify(tags) : ""}`);
       if (n >= ERROR_BURST) stop(`a burst of errors in the first minutes. See: railway logs ${live.id} --lines 200 --filter "@level:error"`);
     });

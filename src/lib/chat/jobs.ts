@@ -246,7 +246,8 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
   const report: SettleReport = { checked: 0, wrote: 0, closed: 0 };
   try {
     const now = deps.now();
-    const open = await db.chatJob.findMany({ where: { doneAt: null }, orderBy: { createdAt: "asc" }, take: BATCH });
+    // Jobs without a time of their own first, then posts by their time: posts scheduled for days ahead must not fill the batch and leave the rest unannounced.
+    const open = await db.chatJob.findMany({ where: { doneAt: null }, orderBy: [{ dueAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }], take: BATCH });
     for (const job of open) {
       report.checked++;
       try {

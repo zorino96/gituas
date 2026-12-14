@@ -76,6 +76,8 @@ describe("what a failed publish means", () => {
     expect(neverSent(refused)).toBe(true);
     expect(neverSent(Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } }))).toBe(false);
     expect(neverSent(new DOMException("timeout", "TimeoutError"))).toBe(false);
+    // The network went away under an open connection: the request may have arrived.
+    expect(neverSent(Object.assign(new TypeError("fetch failed"), { cause: { code: "EHOSTUNREACH", syscall: "read" } }))).toBe(false);
     expect(neverSent(null)).toBe(false);
   });
 

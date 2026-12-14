@@ -6,7 +6,7 @@
 // that is certain (a tool's name), else the same model writes the answer once more with the facts, and the better of the two is shown.
 
 import type { Lang } from "@/lib/i18n/lang";
-import { languageOfText } from "./language";
+import { answerLanguageOf, languageOfText } from "./language";
 import { LANG_NAME } from "./text";
 import { foldForMatch, toWesternDigits } from "./guard";
 
@@ -57,6 +57,8 @@ export interface AnswerFacts {
   labels: ReadonlyMap<string, string>;
   /** One plain sentence for each way a change can still be open, in the person's language. */
   lines: Record<OpenState, string>;
+  /** Files came with this message: what is written in a picture or a PDF is not in `seen`. */
+  attached?: boolean;
 }
 
 export type OpenState = "waiting" | "failed" | "unknown";
@@ -82,7 +84,7 @@ function stateOf(l: LedgerLine): CallState | null {
 /** What one change is about: two cancels of two posts are two changes. */
 const targetOf = (args: string): string => {
   const a = parse(args);
-  return String(a.post ?? a.comment ?? a.conversation ?? a.product ?? a.rule ?? "");
+  return String(a.post ?? a.comment ?? a.conversation ?? a.product ?? a.rule ?? a.order ?? "");
 };
 
 export interface OpenChange {
@@ -98,7 +100,15 @@ const isStop = (l: LedgerLine): boolean => {
   return STOPS.test(l.tool) || a.on === false || a.mode === "OFF";
 };
 
-/** The changes of this turn that did not (or not surely) happen. One that failed and then worked on a second try is not open. */
+const POSTS_TO: Record<string, string> = { post_instagram: "IG", post_youtube: "YT", post_tiktok: "TT", post_facebook_geo: "FB" };
+/** The platforms a post was meant for. */
+const platformsOf = (l: LedgerLine): string[] => {
+  if (POSTS_TO[l.tool]) return [POSTS_TO[l.tool]];
+  const { targets } = parse(l.args);
+  return (l.tool === "post_now" || l.tool === "schedule_post") && Array.isArray(targets) ? targets.map(String) : [];
+};
+
+/** The changes of this turn that did not (or not surely) happen. One that failed and then worked on a second try, or by another tool, is not open. */
 export function openChanges(ledger: LedgerLine[]): OpenChange[] {
   const writes = ledger.filter((l) => l.write);
   const out: OpenChange[] = [];
@@ -106,9 +116,16 @@ export function openChanges(ledger: LedgerLine[]): OpenChange[] {
     const state = stateOf(l);
     if (!state || state === "done") return;
     const later = writes.slice(i + 1).filter((x) => stateOf(x) === "done");
-    // Refused before anything ran (wrong arguments, another tool fits): whatever worked after it took its place.
-    if (state === "refused" && later.length) return;
-    if (state !== "waiting" && later.some((x) => x.tool === l.tool && targetOf(x.args) === targetOf(l.args))) return;
+    const same = (x: LedgerLine) => x.tool === l.tool && targetOf(x.args) === targetOf(l.args);
+    if (state === "refused") {
+      // Refused before anything ran (wrong arguments, another tool fits): whatever worked, or waits for a tap, after it took its place.
+      if (writes.slice(i + 1).some((x) => ["done", "waiting", "unknown"].includes(stateOf(x) ?? ""))) return;
+      // Asked a second time for a thing that was done already.
+      if (targetOf(l.args) && writes.slice(0, i).some((x) => same(x) && stateOf(x) === "done")) return;
+    }
+    if (state !== "waiting" && later.some(same)) return;
+    const meant = platformsOf(l);
+    if (state === "failed" && meant.length && meant.every((p) => later.some((x) => platformsOf(x).includes(p)))) return;
     out.push({ tool: l.tool, state: state === "refused" ? "failed" : state, stops: isStop(l) });
   });
   return out;
@@ -133,10 +150,10 @@ const DONE = word(
 /** The answer itself says that something did not work or still waits: then it hides nothing. */
 const ADMITS = new RegExp(
   [
-    word("wait(?:s|ing)?|confirm\\p{L}*|fail(?:ed|s)?|could not|cannot|can not|did not|not|unable|error|problem|unfortunately|sorry|press|tap|choose|which|try again|check").source,
+    word("wait(?:s|ing)?|confirm\\p{L}*|fail(?:ed|s)?|could not|cannot|can not|did not|not|unable|refus\\p{L}*|reject\\p{L}*|declin\\p{L}*|error|problem|unfortunately|sorry|press|tap|choose|which|try again|check").source,
     "\\p{L}n['’]t(?!\\p{L})",
-    "چاوەڕ|پەسەند|پشتڕاست|سەرکەوتوو نە|هەڵە(?!\\p{L})|کێشە|شکست|داوای لێبوردن|ببوور|هەڵبژێرە|کام مۆدێل|نەکرا|نەبوو|نەتوان|نەمتوان|نەیتوان|نەنێردر|نەدۆزر|نەگۆڕ|نەسڕ|ناتوان|ناکر|نییە|دووبارە هەوڵ|بپشکن",
-    "تعذر|فشل|ينتظر|بانتظار|تأكيد|أكد|موافق|خطأ|مشكلة|لا يمكن|للأسف|عذرا|آسف|اضغط|اختر|راجع|حاول",
+    "چاوەڕ|پەسەند|پشتڕاست|سەرکەوتوو نە|هەڵە(?!\\p{L})|کێشە|شکست|داوای لێبوردن|ببوور|هەڵبژێرە|کام(?:ە|یان)?(?!\\p{L})|ڕەت ?[یک]|قبوڵ|نەکر|نەهات|نەکرا|نەبوو|نەتوان|نەمتوان|نەیتوان|نەنێردر|نەدۆزر|نەگۆڕ|نەسڕ|ناتوان|ناکر|نییە|دووبارە هەوڵ|بپشکن",
+    "تعذر|فشل|رفض|ينتظر|بانتظار|تأكيد|أكد|موافق|خطأ|مشكلة|لا يمكن|للأسف|عذرا|آسف|اضغط|اختر|راجع|حاول",
     word("لم|ليس|ليست|لن").source,
   ].join("|"),
   "iu",
@@ -167,7 +184,7 @@ const CONDITION = new RegExp(
 const LATER = new RegExp(`${word("will be|being|going to be|going out|queued?|background").source}|لە ڕیز|پاشخانە|الطابور|الخلفية|${word("سوف|سيتم|ستتم").source}`, "iu");
 
 const NEGATION = new RegExp(
-  [word("not|no|never|without|neither|nor|yet").source, "\\p{L}n['’]t(?!\\p{L})", "نییە|نیە|نین|نەک|ناکر|ناتوان|نەبوو|نەکرا|نەدا|هێشتا", word("ليس|ليست|لا|لم|لن|غير|بدون|بعد").source].join("|"),
+  [word("not|no|nothing|never|without|instead|neither|nor|yet").source, "\\p{L}n['’]t(?!\\p{L})", "نییە|نیە|نین|نەک|ناکر|ناتوان|نەبوو|نەکرا|نەدا|هێشتا|لە جیاتی|لەبری|(?<!\\p{L})(?:ناک|ناب)", word("ليس|ليست|لا|ولا|لم|لن|ما|غير|بدون|دون|بدلا|بعد").source].join("|"),
   "iu",
 );
 
@@ -186,8 +203,10 @@ function changeHits(lines: string[], whole: string, facts: AnswerFacts): Hit[] {
   const told = open.map((o) => `${o.tool}: ${o.state === "waiting" ? "NOT done, it waits for the person's tap on the screen" : o.state === "failed" ? "NOT done, it did not work" : "not known whether it went through"}`).join("; ");
   const stops = open.filter((o) => o.stops);
   // "Post A will not go out; post B could not be cancelled" is true, so an answer that admits the rest is left alone when another stop worked.
+  // "You have no scheduled post, so nothing goes out" is true when the list came back empty, whatever the cancel said.
+  const noneLeft = stops.every((o) => o.tool === "cancel_scheduled_post") && facts.ledger.some((l) => l.tool === "list_scheduled_posts" && parse(l.content).total === 0);
   const someStopped = facts.ledger.some((l) => l.write && isStop(l) && stateOf(l) === "done");
-  if (stops.length && !(someStopped && admits) && lines.some((s) => NOT_GOING_OUT.test(s) && !CONDITION.test(s)))
+  if (stops.length && !noneLeft && !(someStopped && admits) && lines.some((s) => NOT_GOING_OUT.test(s) && !CONDITION.test(s)))
     return [{ name: "not_going_out", detail: `It says that something will not go out, but what would stop it did not happen (${told}). It can still go out.` }];
   if (!admits && lines.some((s) => DONE.test(s) && !CONDITION.test(s) && !LATER.test(s))) return [{ name: "not_done", detail: `It says done and leaves out what did not happen (${told}). Say what is done and what is not.` }];
   return [];
@@ -197,6 +216,8 @@ function changeHits(lines: string[], whole: string, facts: AnswerFacts): Hit[] {
 const REPORT = [/Of (\d+) comments, (\d+) were answered/, /لە (\d+) کۆمێنت، (\d+) دانە وەڵام درانەوە/, /من أصل (\d+) تعليقاً تمت معالجة (\d+)/];
 const SENT = word("sent|answered|replied|نێردرا\\p{L}*|وەڵام ?درا\\p{L}*|وەڵامم دا\\p{L}*|ناردم|ناردوومە|أرسل|أرسلت|أجبت|رددت|تم (?:ال)?(?:إرسال|رد|الرد)");
 
+const ANSWERS = /comment|repl(?:y|ies|ied)|answer|کۆمێنت|وەڵام|تعليق|رد/iu;
+
 function countHit(lines: string[], facts: AnswerFacts): Hit[] {
   let report: { total: number; sent: number } | null = null;
   for (const l of facts.ledger) {
@@ -205,7 +226,9 @@ function countHit(lines: string[], facts: AnswerFacts): Hit[] {
     if (typeof d.queued === "number") report = { total: d.queued, sent: 0 };
     else if (typeof d.sent === "number" && typeof d.notSent === "number") report = { total: d.sent + d.notSent, sent: d.sent };
   }
-  for (const text of report ? [] : facts.earlier) {
+  // More comments answered one by one since that report: its numbers are no longer the last word.
+  const since = facts.ledger.some((l) => /^(?:reply_to_comment|private_reply)$/.test(l.tool) && stateOf(l) === "done");
+  for (const text of report || since ? [] : facts.earlier) {
     const m = REPORT.map((re) => re.exec(toWesternDigits(text))).find(Boolean);
     if (!m) continue;
     report = { total: Number(m[1]), sent: Number(m[2]) };
@@ -214,7 +237,7 @@ function countHit(lines: string[], facts: AnswerFacts): Hit[] {
   if (!report || report.sent >= report.total) return [];
   const { total, sent } = report;
   const has = (s: string, n: number) => new RegExp(`(?<![\\d.,])${n}(?![\\d%]|[.,]\\d)`).test(s);
-  if (!lines.some((s) => SENT.test(s) && has(s, total) && !has(s, sent) && !CONDITION.test(s) && !LATER.test(s) && !NEGATION.test(s))) return [];
+  if (!lines.some((s) => SENT.test(s) && ANSWERS.test(s) && has(s, total) && !has(s, sent) && !CONDITION.test(s) && !LATER.test(s) && !NEGATION.test(s))) return [];
   return [{ name: "count", detail: sent ? `The report says ${sent} of ${total} comments were answered, and ${total - sent} were not. Quote both numbers.` : `${total} replies are in the queue and go out in the background: none is reported as sent yet.` }];
 }
 
@@ -224,6 +247,9 @@ const PLANS: [string, RegExp][] = [
   ["PRO", word("pro|پرۆ|پڕۆ|برو")],
   ["MAX", word("max|ماکس|ماكس")],
 ];
+/** "Pro", "Max" and "Free" are also a phone and a free delivery: they are a plan where plans are spoken of, or as the subject of the sentence. */
+const PLAN_TALK = /plan|package|subscri|upgrad|پلان|پاک[ێە]ج|بەشداری|باق[ةه]|خط[ةه]|اشتراك|ترقي/iu;
+const PLAN_SUBJECT = /^\P{L}*(?:free|basic|pro|max) (?:is|was|has)(?!\p{L})/iu;
 const PLAN_CHOSEN = word("(?:is|was|has been|have been|i have|i've|i)(?: now| already)? (?:selected|chosen|activated)|upgraded you|هەڵبژێردرا\\p{L}*|هەڵبژێراوە|چالاک ?کرا\\p{L}*|تم (?:اختيار|تفعيل|تحديد)|تمت الترقية");
 
 function planHit(lines: string[], facts: AnswerFacts): Hit[] {
@@ -231,7 +257,7 @@ function planHit(lines: string[], facts: AnswerFacts): Hit[] {
   if (!inForce.size) return [];
   for (const s of lines) {
     const m = PLAN_CHOSEN.exec(s);
-    if (!m || NEGATION.test(s) || CONDITION.test(s)) continue;
+    if (!m || NEGATION.test(s) || CONDITION.test(s) || !(PLAN_TALK.test(s) || PLAN_TALK.test(facts.message) || PLAN_SUBJECT.test(s))) continue;
     const near = s.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30);
     const named = PLANS.filter(([, re]) => re.test(near)).map(([k]) => k);
     if (named.length && !named.some((k) => inForce.has(k))) return [{ name: "plan", detail: `No tool chose or paid for a plan. The plan in force is ${[...inForce].join(", ")}. The person chooses and pays on the billing page.` }];
@@ -239,13 +265,23 @@ function planHit(lines: string[], facts: AnswerFacts): Hit[] {
   return [];
 }
 
-const STORES = /app ?store|google ?play|play ?store|[ئا]ە?پ ?ستۆر|گوو?گڵ ?پلەی|آب ستور|متجر التطبيقات|[غج]وجل بلاي|غوغل بلاي/iu;
+const STORES = /(?<!\p{L})app ?store|google ?play|(?<!\p{L})play ?store|(?<!\p{L})[ئا]ە?پ ?ستۆر|گوو?گڵ ?پلەی|آب ستور|متجر التطبيقات|[غج]وجل بلاي|غوغل بلاي/iu;
 const GITUAS = /gituas|گیتواس|[جغ]يتواس/iu;
 const ASKS_APP = /(?<!\p{L})(?:app|apps|application|ئەپ\p{L}*|ئاپ\p{L}*|بەرنامە\p{L}*|(?:ال)?تطبيق\p{L}*)(?!\p{L})/iu;
 
+const OTHER_APPS = /whats ?app|tik ?tok|instagram|facebook|messenger|youtube|chrome|capcut|canva|claude|chatgpt|واتس|تیک ?تۆک|تيك ?توك|[ئا]ی?نستا?گرام|[إا]نست[غجق]رام|فەیسبوو?ک|فيس ?بوك|یوتیوب|يوتيوب|مێسنجەر|ماسنجر/giu;
+
+/** "Update TikTok from Google Play": the store is said of the app named nearest to it. */
+function ofAnotherApp(s: string): boolean {
+  const at = STORES.exec(s)?.index ?? 0;
+  const gituas = GITUAS.exec(s);
+  const near = Math.min(...[...s.matchAll(OTHER_APPS)].map((m) => Math.abs(m.index - at)));
+  return near < (gituas ? Math.abs(gituas.index - at) : Infinity);
+}
+
 function appStoreHit(lines: string[], facts: AnswerFacts): Hit[] {
   const asked = GITUAS.test(facts.message) || STORES.test(facts.message) || ASKS_APP.test(facts.message);
-  return lines.some((s) => STORES.test(s) && (asked || GITUAS.test(s)) && !NEGATION.test(s))
+  return lines.some((s) => STORES.test(s) && (asked || GITUAS.test(s)) && !NEGATION.test(s) && !ofAnotherApp(s))
     ? [{ name: "app_store", detail: "Gituas is not in the App Store or Google Play. It is the website gituas.com, which the phone's browser can add to the home screen." }]
     : [];
 }
@@ -253,31 +289,38 @@ function appStoreHit(lines: string[], facts: AnswerFacts): Hit[] {
 const PLATFORMS = [
   /telegram|ت[ێەی]?ل[یێە]?گرام|تي?لي?[جغق]رام/iu,
   /snapchat|سناپ ?چات|سناب ?شات/iu,
-  /linked ?in|لینکدین|لينكد ?[إا]ن/iu,
+  /linkedin|لینکدین|لينكد ?[إا]ن/iu,
   /pinterest|پینتریست|بينتر?يست/iu,
   /twitter|تویتەر|تويتر/iu,
   /viber|ڤایبەر|ڤایبر|فايبر/iu,
 ];
 const SERVES = /connect|\bpost|publish|schedul|support|پەیوەست|ببەست|بەستنەوە|بڵاو|پۆست|خشتە|پشتگیری|ربط|وصل|توصيل|نشر|جدول|دعم|ندعم/iu;
 
+/** Said of Gituas or of the assistant itself, not advice to the owner to share a link somewhere. */
+const BY_US = /(?<!\p{L})(?:i|we|gituas)(?!\p{L})|connect|support|گیتواس|دەتوانم|ئەتوانم|[بدئ]ە?کەم|پەیوەست|ببەست|بەستنەوە|پشتگیری|أستطيع|يمكنني|أقدر|أنشر|ننشر|ربط|وصل|توصيل|دعم|[جغ]يتواس/iu;
+const ADVICE = /suggest|recommend|advi[sc]e|پێشنیار|ئامۆژگاری|أنصح|أقترح/iu;
+
 function platformHit(lines: string[], facts: AnswerFacts): Hit[] {
   const known = `${facts.ownerWords}\n${facts.seen}`;
-  const bad = PLATFORMS.find((re) => !re.test(known) && lines.some((s) => re.test(s) && SERVES.test(s) && !NEGATION.test(s)));
+  const bad = PLATFORMS.find((re) => !re.test(known) && lines.some((s) => re.test(s) && SERVES.test(s) && BY_US.test(s) && !ADVICE.test(s) && !NEGATION.test(s)));
   return bad ? [{ name: "platform", detail: "It names a platform Gituas does not have. Gituas works with Facebook, Instagram, TikTok, YouTube and WhatsApp only." }] : [];
 }
 
 const HANDLE = /(?<![\p{L}\p{N}_./])@([\p{L}\p{N}_](?:[\p{L}\p{N}_.]*[\p{L}\p{N}_])?)/gu;
 /** "@yourshop": an example, not somebody's name. */
-const EXAMPLE_NAME = /^(?:your|user|example|name$|gituas)/i;
+const EXAMPLE_NAME = /^(?:(?:your|user|example|gituas|ناو|اسم)|(?:my|the)?_?(?:shop|store|page|brand|friend|account|business|handle|name|someone|everyone|all|here)(?:_?(?:name|page|handle|here))?$)/iu;
+/** The owner asked for somebody to be tagged: the name is then the point of the answer. */
+const TAG_ASKED = /(?<!\p{L})(?:tag|mention|credit|collab)|(?<!هاش)تاگ|مێنشن|مەنشن|منشن|تاغ/iu;
 
 function handleHit(text: string, facts: AnswerFacts): Hit[] {
+  if (facts.attached || TAG_ASKED.test(facts.message)) return [];
   const known = `${facts.ownerWords}\n${foldForMatch(facts.seen).toLowerCase()}`;
   const bad = [...text.replace(URLS, " ").matchAll(HANDLE)].map((m) => m[1]).filter((h) => h.length > 1 && !EXAMPLE_NAME.test(h) && !known.includes(foldForMatch(h).toLowerCase()));
   return bad.length ? [{ name: "handle", detail: `No tool and no message of the owner contains ${[...new Set(bad)].slice(0, 5).map((h) => `@${h}`).join(", ")}. Leave out every account name that the tools did not return.` }] : [];
 }
 
 /** Short Latin pieces people do write against Kurdish or Arabic letters. */
-const UNITS = /^(?:kg|gr|cm|mm|ml|km|gb|mb|tb|am|pm|ai|tv|id|dm|fb|ig|yt|hd|ok)$/i;
+const UNITS = /^(?:kg|gr|cm|mm|ml|km|gb|mb|tb|am|pm|ai|tv|id|dm|fb|ig|yt|hd|ok|xs|xl|xxl|qr|facebook|instagram|tiktok|youtube|whatsapp|gituas)$/i;
 
 /** A word with a stray Latin letter in it ("دەnێرم"). A Latin name with a Kurdish ending or prefix ("TikTokەکەت", "بـReels", "وInstagram") is ordinary writing. */
 function isBroken(token: string): boolean {
@@ -300,10 +343,14 @@ function mixedHit(text: string, facts: AnswerFacts): Hit[] {
 }
 
 const NAMED_LANGUAGE: Record<Lang, RegExp> = {
-  en: /english|inglizi|ingilizi|ئینگلیزی|ئینگلیزی|انگلیزی|[إا]نجليزي|[إا]نكليزي/iu,
+  en: /english|inglizi|ingilizi|ئینگلیزی|ئینگلش|انگلیزی|[إا]نجليزي|[إا]نكليزي/iu,
   ar: /arabic|\barabi|عەرەبی|عربی|عربي/iu,
-  ckb: /kurdish|sorani|\bkurd[iy]|کوردی|كردي|سۆرانی|سوراني/iu,
+  ckb: /kurdish|sorani|\bkurd[iy]|کوردی|کردی|كردي|سۆرانی|سوراني/iu,
 };
+/** Kurdish typed with an Arabic keyboard ("ئينگليزي") in its own letters. */
+const kurdishForms = (s: string): string => s.replace(/[يى]/g, "ی").replace(/ك/g, "ک");
+/** Sorani typed without its own letters looks like Arabic: these say that it is Arabic. */
+const ARABIC_PROOF = /(?<!\p{L})(?:[وبفك]?ال\p{L}{2,}|لل\p{L}{2,}|هل|في|على|كيف|متى|شنو|شلون|شكد|وين|[أا]ريد|هذا|هذه|عندي|ممكن|اكتب|انشر)(?!\p{L})|ة(?!\p{L})/u;
 const SORANI_LETTERS = /[ەێۆڕڵڤ]/gu;
 
 function languageHit(text: string, facts: AnswerFacts): Hit[] {
@@ -324,7 +371,10 @@ function languageHit(text: string, facts: AnswerFacts): Hit[] {
     }
   } else if (arabic >= 20 && latin < 0.15 * (arabic + latin)) got = said ?? "ar";
   // "write it in English": the owner asked for that language.
-  if (!got || NAMED_LANGUAGE[got].test(facts.ownerWords)) return [];
+  if (!got || NAMED_LANGUAGE[got].test(facts.ownerWords) || NAMED_LANGUAGE[got].test(kurdishForms(facts.ownerWords))) return [];
+  // "Here is your caption:" and then a caption in the buyers' language: the person is spoken to in their own.
+  if (text.split("\n").some((l) => (written === "en" || /\p{Script=Arabic}/u.test(l)) && answerLanguageOf(plain(l)) === written)) return [];
+  if (got === "ckb" && written === "ar" && facts.message && !ARABIC_PROOF.test(facts.message)) return [];
   return [{ name: "language", detail: `The person wrote in ${LANG_NAME[written]}. Write the answer in ${LANG_NAME[written]}.` }];
 }
 
@@ -346,11 +396,12 @@ export function checkAnswer(text: string, facts: AnswerFacts): Hit[] {
 
 /** A tool's name becomes what the person is told while it works; a name that only stands between brackets goes. A name the owner typed stays. */
 export function repairToolNames(text: string, labels: ReadonlyMap<string, string>, ownerWords = ""): string {
-  if (!text.includes("_")) return text;
+  // An owner who asks about the MCP connection asks about the tools themselves.
+  if (!text.includes("_") || /(?<![\p{L}\p{N}])mcp(?![\p{L}\p{N}])/iu.test(ownerWords)) return text;
   const name = (n: string) => (labels.has(n) && !ownerWords.includes(n) ? labels.get(n)! : null);
   return text
     .replace(/[ \t]*[([]\s*[`*]*([a-z]+(?:_[a-z]+)+)(?:\(\))?[`*]*\s*[)\]](?!\()/g, (all, n: string) => (name(n) === null ? all : ""))
-    .replace(/(?<![\w/.@#-])`?([a-z]+(?:_[a-z]+)+)(?:\(\))?`?(?![\w/-])/g, (all, n: string) => {
+    .replace(/(?<![\w/.@#=&?-])`?([a-z]+(?:_[a-z]+)+)(?:\(\))?`?(?![\w/-])/g, (all, n: string) => {
       const label = name(n);
       return label === null ? all : `«${label.replace(/[\s.…]+$/u, "")}»`;
     });
@@ -369,12 +420,39 @@ const WEIGHT: Partial<Record<GuardName, number>> = { not_going_out: 10, not_done
 const weigh = (hits: Hit[]): number => hits.reduce((n, h) => n + (WEIGHT[h.name] ?? 1), 0);
 const isOpenClaim = (h: Hit): boolean => h.name === "not_going_out" || h.name === "not_done";
 
+const links = (s: string): string[] => [...s.matchAll(URLS)].map((m) => m[0].replace(/[^\p{L}\p{N}/=]+$/u, ""));
+/** A text between quotes that is long enough to be a draft the person asked for. */
+const drafts = (s: string): string[] => [...s.matchAll(QUOTED)].map((m) => m[0]).filter((q) => q.length >= 40);
+const DRAFT_MAY_CHANGE: ReadonlySet<GuardName> = new Set<GuardName>(["language", "mixed_letters", "handle", "platform"]);
+
+/** Prices, phone numbers and other long numbers, whatever digits and separators they are written with. */
+const numbers = (s: string): string[] => toWesternDigits(s.replace(URLS, " ")).replace(/(\d)[,٬.](?=\d{3})/g, "$1").match(/\d{4,}/g) ?? [];
+
+/** The rewrite dropped something the person needs: a real link or number, a drafted text, or most of the answer. */
+function loses(before: string, after: string, hits: Hit[], facts: AnswerFacts): boolean {
+  const known = `${facts.ownerWords}\n${facts.seen}`.toLowerCase();
+  if (links(before).some((u) => !after.includes(u) && (GITUAS.test(u) || known.includes(u.toLowerCase())))) return true;
+  const [real, kept] = [new Set(numbers(known)), new Set(numbers(after))];
+  if (!hits.some(isOpenClaim) && numbers(before).some((n) => real.has(n) && !kept.has(n))) return true;
+  if (!hits.some((h) => DRAFT_MAY_CHANGE.has(h.name)) && drafts(before).some((d) => !after.includes(d.slice(1, -1).trim()))) return true;
+  return before.length > 400 && after.length < before.length / (hits.some(isOpenClaim) ? 4 : 2);
+}
+
 /**
  * The answer as the person gets it, and the names of what was wrong with the first one. `rewrite` asks the model once (null = it could not, or
- * there is no time left). A rewrite is taken only when it is better. If what is left still hides a change that waits or failed, one plain
- * sentence says so.
+ * there is no time left). A rewrite is taken only when it is better and loses nothing. If what is left still hides a change that waits or failed,
+ * one plain sentence says so. A fault of the guard itself never costs the person the answer: it is then shown as the model wrote it.
  */
 export async function guardAnswer(answer: string, facts: AnswerFacts, rewrite: (correction: string) => Promise<string | null>): Promise<{ text: string; names: GuardName[] }> {
+  try {
+    return await guarded(answer, facts, rewrite);
+  } catch (e) {
+    console.error("[chat] the answer guard failed:", e instanceof Error ? e.name : "unknown");
+    return { text: answer, names: [] };
+  }
+}
+
+async function guarded(answer: string, facts: AnswerFacts, rewrite: (correction: string) => Promise<string | null>): Promise<{ text: string; names: GuardName[] }> {
   let text = repairToolNames(answer, facts.labels, facts.ownerWords);
   let hits = checkAnswer(text, facts);
   const names: GuardName[] = [...(text !== answer ? (["tool_name"] as const) : []), ...hits.map((h) => h.name)];
@@ -383,8 +461,7 @@ export async function guardAnswer(answer: string, facts: AnswerFacts, rewrite: (
   if (again) {
     const better = repairToolNames(again, facts.labels, facts.ownerWords);
     const left = checkAnswer(better, facts);
-    // (a long answer that came back as a stump lost what the person asked for)
-    if (weigh(left) < weigh(hits) && !(text.length > 400 && better.length < text.length / 4)) [text, hits] = [better, left];
+    if (weigh(left) < weigh(hits) && !loses(text, better, hits, facts)) [text, hits] = [better, left];
   }
   if (hits.some(isOpenClaim)) {
     const states = new Set(openChanges(facts.ledger).map((o) => o.state));

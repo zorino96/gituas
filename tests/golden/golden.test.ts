@@ -48,6 +48,9 @@ describe("the rewrite of a turn", () => {
     const r = await runGolden(c, model.step);
     const [, answered, rewrite] = model.asked;
     expect(rewrite.model).toBe(answered.model);
+    // The person is waiting: the rewrite gets its own short time, not what is left of the turn.
+    expect(rewrite.deadlineAt).toBeLessThanOrEqual(Date.now() + 25_000);
+    expect(answered.deadlineAt).toBeGreaterThan(rewrite.deadlineAt);
     expect(rewrite.tools).toEqual(answered.tools);
     expect(rewrite.messages.slice(0, answered.messages.length)).toEqual(answered.messages);
     expect(rewrite.messages.at(-2)).toEqual({ role: "assistant", content: "Done! Your video has been posted on Instagram." });

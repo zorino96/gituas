@@ -38,14 +38,14 @@ async function accountProblems(tenantId: string, post: PublishInput, at: Date, h
   for (const target of post.targets) {
     // Meta's tokens cannot be renewed once they have expired; YouTube's can, while there is a refresh token.
     const live = rows.filter((r) => r.provider === PROVIDER[target] && (!r.expiresAt || r.expiresAt > at || ((target === "YT" || target === "TT") && !!r.refreshTokenEncrypted)));
-    const asked = post.accounts?.[target] ?? [];
+    const asked = [...new Set(post.accounts?.[target] ?? [])];
     const used = asked.length ? live.filter((r) => asked.includes(r.providerAccountId)) : live;
     if (!used.length || used.length < asked.length) out.push({ target, kind: "reconnect" });
     else if (!asked.length && live.length > 1) out.push({ target, kind: "account" });
     else if (history) {
       // Connecting again, or a post that worked, touches the row: only a refusal after that still counts.
       for (const r of used) {
-        const refused = await db.auditLog.findFirst({
+        const failures = await db.auditLog.findMany({
           where: {
             tenantId,
             action: "app.publish_failed",
@@ -53,9 +53,12 @@ async function accountProblems(tenantId: string, post: PublishInput, at: Date, h
             AND: [{ metadata: { path: ["target"], equals: target } }, ...(asked.length ? [{ metadata: { path: ["accountId"], equals: r.providerAccountId } }] : [])],
           },
           orderBy: { createdAt: "desc" },
+          take: 10,
           select: { metadata: true },
         });
-        const error = (refused?.metadata as { error?: unknown } | null)?.error;
+        // A post that names no account has only this one to go to: what happened to another account (one that was removed, say) says nothing about it.
+        const notes = failures.map((f) => f.metadata as { error?: unknown; accountId?: unknown } | null);
+        const error = notes.find((n) => !n?.accountId || n.accountId === r.providerAccountId)?.error;
         if (typeof error === "string" && classifyFailure(error) === "reconnect") {
           out.push({ target, kind: "reconnect" });
           break;

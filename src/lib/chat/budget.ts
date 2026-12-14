@@ -63,6 +63,8 @@ export const LIMITS = {
   deadlineMs: 150_000,
   /** A model call is not started with less than this left. */
   minStepMs: 12_000,
+  /** The one rewrite of a closing answer (answer-guard.ts): the person is already waiting for it, so it never takes longer than this. */
+  rewriteMs: 25_000,
   /** A change is started only with this much of the turn left (a post can take 30 s); else nothing is done and the person is told. */
   autoRunMinMs: 25_000,
   /** The same for a long tool (a picture takes up to a minute). */

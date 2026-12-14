@@ -21,6 +21,13 @@ describe("the flags of npm run ship", () => {
     expect(parseArgs(["--no-golden"]).error).toContain("reason");
     expect(parseArgs(["--no-golden", "--check"]).error).toContain("reason");
     expect(parseArgs(["--chek"]).error).toContain("--chek");
+    // npm run ship --chek: npm keeps it, and nothing of it is in argv.
+    expect(parseArgs([], { npm_config_chek: "true", npm_config_cache: "x" }).error).toContain("--chek");
+    expect(parseArgs([], { npm_config_cache: "x", npm_config_user_agent: "npm" }).error).toBeUndefined();
+  });
+  it("takes --dry-run for a check", () => {
+    expect(parseArgs(["--dry-run"])).toMatchObject({ check: true });
+    expect(parseArgs([], { npm_config_dry_run: "true" })).toMatchObject({ check: true });
   });
   it("lets nothing of the reason reach the shell as a command", () => {
     expect(parseArgs(["--no-golden", 'x" && del $(a) `b` %PATH%']).reason).not.toMatch(/["&$`%()|<>\\]/);
@@ -105,10 +112,16 @@ describe("Railway's answers", () => {
     const r = errorLines([...logs.map((l) => JSON.stringify(l)), "not json"].join("\n"));
     expect(r).toEqual({ n: 3, tags: { "[chat]": 2, "(no tag)": 1 } });
   });
+  it("takes one error with its stack for one error, not for a burst", () => {
+    const printed = ["[mailer] send failed Error: no", ...Array.from({ length: 12 }, () => "    at send (/app/x.js:1:1)"), "at again (/app/y.js:1:1)", "  code: 'X'", "}"];
+    expect(errorLines(printed.map((message) => JSON.stringify({ level: "error", message })).join("\n"))).toEqual({ n: 1, tags: { "[mailer]": 1 } });
+  });
   it("prints the exact way back", () => {
     const text = rollbackSteps({ id: "dep-1", sha: SHA });
     expect(text).toContain("dep-1");
-    expect(text).toContain(`git worktree add ../gituas-rollback ${SHA}`);
+    expect(text).toContain(`git worktree add ../gituas-rollback-aaaaaaa ${SHA}`);
+    // Windows PowerShell 5.1 does not know it.
+    expect(text).not.toContain("&&");
     expect(rollbackSteps(null)).toContain("the last one that worked");
   });
 });

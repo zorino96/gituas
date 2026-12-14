@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chatFaults, findings, reportOf, sharpRise, silentBots, tally, unfinishedConnects, webhooksSilent, type ChatLine } from "@/lib/ops/signals";
+import { chatFaults, findings, reportOf, sharpRise, silentBots, tally, triedAgain, unfinishedConnects, webhooksSilent, type ChatLine } from "@/lib/ops/signals";
 
 const line = (threadId: string, seq: number, content: string, at = seq): ChatLine => ({ threadId, seq, content, at, tenantId: `ws-${threadId}` });
 const ERRORS = { aiStopped: ["The AI stopped."], turnCut: ["Say continue."] };
@@ -67,11 +67,27 @@ describe("the emergencies", () => {
     expect(sharpRise(10, 24 * 5, 5)).toBe(false);
     expect(sharpRise(15, 24 * 5, 5)).toBe(true);
   });
+  it("does not ring every day at the hour the same broken accounts fail", () => {
+    expect(sharpRise(6, 6, 2, 6)).toBe(false);
+    expect(sharpRise(12, 6, 2, 6)).toBe(true);
+  });
   it("rings for silence only at a time that is normally busy", () => {
-    expect(webhooksSilent(0, [9, 8, 7, 6, 5, 0, 0])).toBe(true);
+    expect(webhooksSilent(0, [39, 28, 27, 26, 25, 0, 0])).toBe(true);
+    // A healthy quiet day: a few buyers with a few messages each.
+    expect(webhooksSilent(0, [9, 8, 7, 6, 12, 14, 15])).toBe(false);
     expect(webhooksSilent(0, [0, 0, 40, 0, 1, 0, 2])).toBe(false);
-    expect(webhooksSilent(1, [9, 9, 9, 9, 9, 9, 9])).toBe(false);
+    expect(webhooksSilent(1, [99, 99, 99, 99, 99, 99, 99])).toBe(false);
     expect(webhooksSilent(0, [])).toBe(false);
+  });
+});
+
+describe("a post that was tried again", () => {
+  it("is the same workspace, platform and account, soon after", () => {
+    const a = { tenantId: "w", target: "IG", account: "1", at: 0 };
+    expect(triedAgain(a, [a])).toBe(false);
+    expect(triedAgain(a, [{ ...a, at: 60_000 }])).toBe(true);
+    expect(triedAgain(a, [{ ...a, account: null, at: 60_000 }])).toBe(true);
+    for (const b of [{ account: "2" }, { target: "FB" }, { tenantId: "x" }, { at: 31 * 60_000 }]) expect(triedAgain(a, [{ ...a, at: 60_000, ...b }])).toBe(false);
   });
 });
 

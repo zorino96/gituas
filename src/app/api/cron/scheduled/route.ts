@@ -21,9 +21,12 @@ const BATCH = 5;
 const STUCK_AFTER_MS = 15 * 60 * 1000;
 
 /** Writes down what a turn of a post came to: finished, or waiting for its next turn. */
-async function write(p: { id: string; tenantId: string; createdById: string; input: unknown }, turn: Turn): Promise<void> {
+async function write(p: { id: string; tenantId: string; createdById: string; input: unknown }, turn: Turn, claimedAt: Date): Promise<void> {
   const data = turnData(p.input, turn);
-  const save = () => db.scheduledPost.update({ where: { id: p.id }, data });
+  // A very slow run may have been called cut off meanwhile. How it ended is still written down, but it never puts the post back in the queue
+  // then: the owner was told to look and may have posted it by hand, or another call has the post now.
+  const where: Prisma.ScheduledPostWhereUniqueInput = turn.wait ? { id: p.id, status: "RUNNING", updatedAt: claimedAt } : { id: p.id, status: { notIn: ["PENDING", "CANCELLED"] } };
+  const save = () => db.scheduledPost.update({ where, data });
   // Tried twice: an answer that is lost here would turn a post that is out into one that "may be out".
   await save().catch(() => new Promise((r) => setTimeout(r, 1_000)).then(save));
   if (turn.wait) await moveChatJob({ tenantId: p.tenantId, kind: "scheduled", jobId: p.id, dueAt: turn.at });
@@ -59,28 +62,36 @@ export async function GET(req: Request) {
   // platform and reschedules by hand, and nothing posts twice. What other platforms had answered before stands.
   const select = { id: true, tenantId: true, createdById: true, input: true, surface: true } as const;
   const stale = { status: "RUNNING", updatedAt: { lt: new Date(Date.now() - STUCK_AFTER_MS) } } as const;
-  for (const p of await db.scheduledPost.findMany({ where: stale, take: BATCH, select })) {
-    const turn = cutOffTurn(p.input);
-    const c = await db.scheduledPost.updateMany({ where: { id: p.id, ...stale }, data: turnData(p.input, turn) as Prisma.ScheduledPostUpdateManyMutationInput });
-    if (c.count === 1 && !turn.wait) await tellPostEnded({ ...p, ...turn });
+  // Trouble here waits for the next call; it never holds up the posts that are due.
+  try {
+    for (const p of await db.scheduledPost.findMany({ where: stale, take: BATCH, select })) {
+      const turn = cutOffTurn(p.input);
+      const c = await db.scheduledPost.updateMany({ where: { id: p.id, ...stale }, data: turnData(p.input, turn) as Prisma.ScheduledPostUpdateManyMutationInput });
+      if (c.count === 1 && !turn.wait) await tellPostEnded({ ...p, ...turn });
+    }
+  } catch (e) {
+    console.error("[scheduled] closing cut-off posts failed:", e instanceof Error ? e.message : "unknown error");
   }
 
   const due = await db.scheduledPost.findMany({
     where: { status: "PENDING", runAt: { lte: new Date() } },
     orderBy: { runAt: "asc" },
     take: BATCH,
-    select,
+    select: { ...select, runAt: true },
   });
 
-  // Claim each one; a concurrent tick that got there first leaves count 0 and we skip it.
+  // Claim each one; a concurrent tick that got there first leaves count 0 and we skip it. The time is part of the claim: a post that another
+  // tick has sent meanwhile may be PENDING again (waiting for its next try), and what was read here would send it everywhere once more.
   const claimed: typeof due = [];
+  const claimedAt = new Date();
   for (const p of due) {
-    const c = await db.scheduledPost.updateMany({ where: { id: p.id, status: "PENDING" }, data: { status: "RUNNING" } });
+    // A claim that fails is skipped: the posts claimed before it must still go out.
+    const c = await db.scheduledPost.updateMany({ where: { id: p.id, status: "PENDING", runAt: p.runAt }, data: { status: "RUNNING", updatedAt: claimedAt } }).catch(() => ({ count: 0 }));
     if (c.count === 1) claimed.push(p);
   }
 
   // In parallel: one slow Instagram video must not starve the rest of the minute.
-  await Promise.allSettled(claimed.map(async (p) => write(p, await runScheduledPost(p))));
+  await Promise.allSettled(claimed.map(async (p) => write(p, await runScheduledPost(p), claimedAt)));
 
   // Jobs the chat started (a video, a scheduled post) that have ended since the last call: one message into their thread and one push each.
   // Last, so the posts above have their final status; it never throws.

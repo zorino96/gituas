@@ -30,9 +30,12 @@ import {
   SIGNALS,
   silentBots,
   tally,
+  TRIED_AGAIN_MS,
+  triedAgain,
   unfinishedConnects,
   webhooksSilent,
   type AlertId,
+  type Attempt,
   type ChatLine,
   type ConnectTry,
   type Counts,
@@ -49,6 +52,8 @@ const REPORT_FROM_HOUR = 8;
 const TURN_MS = 5 * MIN;
 const TAKE = 10_000;
 const KIND = "watch";
+/** How long the messages may have been silent, shortest first: the fewer the shops, the longer it takes to be sure. */
+const SILENT_HOURS = [3, 6, 12];
 const LANGS = ["ckb", "ar", "en"] as const;
 
 type Window = { from: number; to: number };
@@ -61,18 +66,38 @@ const errName = (e: unknown): string => (e instanceof Error ? e.name : "unknown 
 
 async function publishHits(w: Window): Promise<{ hits: Hit[]; published: number }> {
   const [rows, published, scheduled] = await Promise.all([
-    db.auditLog.findMany({ where: { action: "app.publish_failed", createdAt: between(w) }, take: TAKE, select: { tenantId: true, metadata: true } }),
+    db.auditLog.findMany({ where: { action: "app.publish_failed", createdAt: between(w) }, take: TAKE, select: { tenantId: true, metadata: true, createdAt: true } }),
     db.auditLog.count({ where: { action: "app.publish", createdAt: between(w) } }),
     // A failed run that kept a result already left a row per platform above: only the ones that never got that far are new here.
     db.scheduledPost.findMany({ where: { status: "FAILED", updatedAt: between(w), result: { equals: Prisma.AnyNull } }, take: TAKE, select: { tenantId: true, surface: true } }),
   ]);
-  const hits: Hit[] = rows
+  const attempt = (r: { tenantId: string; metadata: unknown; createdAt: Date }): Attempt => {
+    const m = obj(r.metadata);
+    return { tenantId: r.tenantId, target: typeof m.target === "string" ? m.target : "?", account: typeof m.accountId === "string" ? m.accountId : null, at: r.createdAt?.getTime() };
+  };
+  const failed = rows
     .filter((r) => !notALostPost(r.metadata))
     .map((r) => {
       const m = obj(r.metadata);
-      const target = typeof m.target === "string" ? m.target : "?";
-      return { key: `${target}${m.surface === "STORY" ? " story" : m.reel ? " reel" : ""} ${classifyFailure(typeof m.error === "string" ? m.error : null)}`, at: r.tenantId };
+      return { ...attempt(r), kind: classifyFailure(typeof m.error === "string" ? m.error : null), shape: m.surface === "STORY" ? " story" : m.reel ? " reel" : "" };
     });
+  // A busy platform is asked again by the clock, and every try leaves a row: only the last answer is the post's.
+  const passing = failed.filter((f) => f.kind === "passes_by_itself");
+  const later = passing.length
+    ? await db.auditLog.findMany({
+        where: {
+          action: { in: ["app.publish", "app.publish_failed"] },
+          tenantId: { in: [...new Set(passing.map((f) => f.tenantId))] },
+          createdAt: { gte: new Date(Math.min(...passing.map((f) => f.at))), lt: new Date(w.to + TRIED_AGAIN_MS) },
+        },
+        take: TAKE,
+        select: { tenantId: true, metadata: true, createdAt: true },
+      })
+    : [];
+  const answers = later.map(attempt);
+  const hits: Hit[] = failed
+    .filter((f) => f.kind !== "passes_by_itself" || !triedAgain(f, answers))
+    .map((f) => ({ key: `${f.target}${f.shape} ${f.kind}`, at: f.tenantId }));
   hits.push(...scheduled.map((s) => ({ key: `scheduled${s.surface === "STORY" ? " story" : ""} not run`, at: s.tenantId })));
   return { hits, published };
 }
@@ -287,7 +312,10 @@ export async function urgentAlerts(now: number): Promise<{ id: AlertId; text: st
   };
   await look("publish", async () => {
     const [a, b] = [await publishHits({ from: now - HOUR, to: now }), await publishHits({ from: now - 25 * HOUR, to: now - HOUR })];
-    return sharpRise(a.hits.length, b.hits.length, new Set(a.hits.map((h) => h.at)).size) ? a.hits.length : null;
+    const places = new Set(a.hits.map((h) => h.at)).size;
+    if (!sharpRise(a.hits.length, b.hits.length, places)) return null;
+    const usual = await publishHits({ from: now - 26 * HOUR, to: now - 23 * HOUR });
+    return sharpRise(a.hits.length, b.hits.length, places, usual.hits.length) ? a.hits.length : null;
   });
   await look("chat", async () => {
     // The last hour that can be judged: a question of the last minutes may still get its answer.
@@ -297,13 +325,18 @@ export async function urgentAlerts(now: number): Promise<{ id: AlertId; text: st
     return sharpRise(bad(a).length, bad(b).length, new Set(bad(a).map((l) => l.tenantId)).size) ? bad(a).length : null;
   });
   await look("webhooks", async () => {
-    const arrived = (daysAgo: number) =>
-      db.conversationMessage.count({ where: { direction: "INBOUND", createdAt: between({ from: now - 3 * HOUR - daysAgo * DAY, to: now - daysAgo * DAY }), ...live } });
-    const lately = await arrived(0);
-    if (lately > 0) return null;
+    const arrived = (hours: number, daysAgo: number) =>
+      db.conversationMessage.count({ where: { direction: "INBOUND", createdAt: between({ from: now - hours * HOUR - daysAgo * DAY, to: now - daysAgo * DAY }), ...live } });
+    // The longest stretch that was silent: it says the most.
+    let silent = 0;
+    for (const hours of SILENT_HOURS) {
+      if ((await arrived(hours, 0)) > 0) break;
+      silent = hours;
+    }
+    if (!silent) return null;
     const past: number[] = [];
-    for (let d = 1; d <= 7; d++) past.push(await arrived(d));
-    return webhooksSilent(lately, past) ? lately : null;
+    for (let d = 1; d <= 7; d++) past.push(await arrived(silent, d));
+    return webhooksSilent(0, past) ? silent : null;
   });
   return out;
 }

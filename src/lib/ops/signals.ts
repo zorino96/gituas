@@ -142,18 +142,36 @@ export function unfinishedConnects(tries: readonly ConnectTry[], done: readonly 
   return [...new Map(left.map((t) => [`${t.tenantId} ${t.provider}`, { key: t.provider, at: t.tenantId }])).values()];
 }
 
-/**
- * A sharp rise: at least five in the last hour, three times the usual hour of the day before, and in two places or more (one shop with a
- * broken account is for the daily report, not for an alarm).
- */
-export function sharpRise(lastHour: number, dayBefore: number, places: number): boolean {
-  return lastHour >= 5 && places >= 2 && lastHour >= 3 * (dayBefore / 24);
+/** A post the clock tried again within this long is one post, not several (scheduled-run.ts: all its pauses fit in it). */
+export const TRIED_AGAIN_MS = 30 * 60_000;
+export interface Attempt {
+  tenantId: string;
+  target: string;
+  /** Null when the row does not say which account. */
+  account: string | null;
+  at: number;
+}
+/** True when the same post went to the same account again soon after: that later answer is the one that counts. */
+export function triedAgain(a: Attempt, later: readonly Attempt[]): boolean {
+  return later.some((b) => b.tenantId === a.tenantId && b.target === a.target && (!a.account || !b.account || a.account === b.account) && b.at > a.at && b.at - a.at <= TRIED_AGAIN_MS);
 }
 
-/** Nothing arrived now although this time of the day normally brings at least five messages (the median of the days before, so quiet nights never alarm). */
+/**
+ * A sharp rise: at least five in the last hour, three times the usual hour of the day before, twice what the same time of yesterday brought
+ * (two shops whose broken accounts fail at their posting hour every day are not news), and in two places or more (one shop with a broken
+ * account is for the daily report, not for an alarm).
+ */
+export function sharpRise(lastHour: number, dayBefore: number, places: number, sameTimeYesterday = 0): boolean {
+  return lastHour >= 5 && places >= 2 && lastHour >= 3 * (dayBefore / 24) && lastHour >= 2 * sameTimeYesterday;
+}
+
+/**
+ * Nothing arrived now although this stretch of the day normally brings at least twenty messages (the median of the days before). Fewer proves
+ * nothing: buyers write several messages in a row, so a healthy day with a few dozen messages has silent hours of its own.
+ */
 export function webhooksSilent(now: number, daysBefore: readonly number[]): boolean {
   const sorted = [...daysBefore].sort((a, b) => a - b);
-  return now === 0 && sorted.length > 0 && sorted[Math.floor(sorted.length / 2)] >= 5;
+  return now === 0 && sorted.length > 0 && sorted[Math.floor(sorted.length / 2)] >= 20;
 }
 
 export const MAIN_NUMBERS = {
@@ -195,6 +213,6 @@ export function reportOf(i: { day: string; found: readonly Finding[]; main: Part
 export const ALERTS = {
   publish: (n: number) => `لە کاتژمێری ڕابردوودا ${n} پۆست بڵاو نەبووەوە. ئەمە زۆر زیاترە لە ئاسایی.`,
   chat: (n: number) => `لە کاتژمێری ڕابردوودا ${n} پرسیاری چات وەڵامی دروستیان وەرنەگرت. ئەمە زۆر زیاترە لە ئاسایی.`,
-  webhooks: () => "لە سێ کاتژمێری ڕابردوودا هیچ نامە یان کۆمێنتێکی کڕیاران نەگەیشتووە، بەڵام لەم کاتەدا ئاسایی نامە دێت. لەوانەیە پەیوەندی لەگەڵ مێتا پچڕابێت.",
+  webhooks: (hours: number) => `لە ${hours} کاتژمێری ڕابردوودا هیچ نامە یان کۆمێنتێکی کڕیاران نەگەیشتووە، بەڵام لەم کاتەدا ئاسایی نامە دێت. لەوانەیە پەیوەندی لەگەڵ مێتا پچڕابێت.`,
 } as const;
 export type AlertId = keyof typeof ALERTS;

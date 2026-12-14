@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The life of a scheduled post on the clock, minute by minute: the real route and the real turns over a small table; only the platforms are played.
 
 type Any = Record<string, any>;
-const w = vi.hoisted(() => ({ posts: [] as any[], parked: [] as any[], publish: vi.fn(), tell: vi.fn(async (_p: any) => true), move: vi.fn(async (_p: any) => undefined) }));
+const w = vi.hoisted(() => ({ posts: [] as any[], afterRead: undefined as undefined | (() => Promise<void>), parked: [] as any[], publish: vi.fn(), tell: vi.fn(async (_p: any) => true), move: vi.fn(async (_p: any) => undefined) }));
 
 vi.mock("@/lib/cron-auth", () => ({ cronAuthorized: () => true }));
 vi.mock("@/lib/advideo/auto", () => ({ tickAdVideos: async () => ({}) }));
@@ -15,18 +15,26 @@ vi.mock("@/lib/chat/jobs", () => ({ settleChatJobs: async () => ({}), moveChatJo
 vi.mock("@/lib/merchant/publish-core", () => ({ publishForWorkspace: w.publish }));
 vi.mock("@/lib/db", () => {
   const hits = (r: Any, q: Any): boolean =>
-    Object.entries(q).every(([k, v]: [string, any]) => (v && typeof v === "object" && !(v instanceof Date) ? (!("lte" in v) || r[k] <= v.lte) && (!("lt" in v) || r[k] < v.lt) : r[k] === v));
-  const put = (r: Any, data: Any) => Object.assign(r, structuredClone(data), { updatedAt: new Date() });
+    Object.entries(q).every(([k, v]: [string, any]) => (v && typeof v === "object" && !(v instanceof Date) ? (!("lte" in v) || r[k] <= v.lte) && (!("lt" in v) || r[k] < v.lt) && (!("notIn" in v) || !v.notIn.includes(r[k])) : v instanceof Date ? +r[k] === +v : r[k] === v));
+  const put = (r: Any, data: Any) => Object.assign(r, { updatedAt: new Date() }, structuredClone(data));
   return {
     db: {
       scheduledPost: {
-        findMany: async (a: Any) => structuredClone(w.posts.filter((r) => hits(r, a.where))),
+        findMany: async (a: Any) => {
+          const read = structuredClone(w.posts.filter((r) => hits(r, a.where)));
+          if (a.where.status === "PENDING") await w.afterRead?.();
+          return read;
+        },
         updateMany: async (a: Any) => {
           const rows = w.posts.filter((r) => hits(r, a.where));
           rows.forEach((r) => put(r, a.data));
           return { count: rows.length };
         },
-        update: async (a: Any) => put(w.posts.find((r) => r.id === a.where.id), a.data),
+        update: async (a: Any) => {
+          const r = w.posts.find((x) => hits(x, a.where));
+          if (!r) throw new Error("P2025");
+          return put(r, a.data);
+        },
       },
       igPending: { findFirst: async (a: Any) => w.parked.find((r) => r.containerId === a.where.containerId && r.tenantId === a.where.tenantId) ?? null },
     },
@@ -34,7 +42,7 @@ vi.mock("@/lib/db", () => {
 });
 
 import { GET } from "@/app/api/cron/scheduled/route";
-import { hasBegun, RETRY_PAUSES_MS } from "@/lib/merchant/scheduled-run";
+import { hasBegun, postOf, RETRY_PAUSES_MS } from "@/lib/merchant/scheduled-run";
 import { CUT_OFF } from "@/lib/publishers/failure";
 
 const START = Date.parse("2026-12-14T15:00:00Z");
@@ -58,6 +66,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: START });
   w.posts = [{ id: "p1", tenantId: "t1", createdById: "u1", status: "PENDING", surface: "FEED", runAt: new Date(START), input: structuredClone(input), lastError: null, result: null, updatedAt: new Date(START - 1000) }];
   w.parked = [];
+  w.afterRead = undefined;
   w.publish.mockReset();
   w.tell.mockClear();
   w.move.mockClear();
@@ -204,5 +213,61 @@ describe("a run that was cut off in the middle", () => {
     await minutes(30);
     expect(w.publish).not.toHaveBeenCalled();
     expect(post()).toMatchObject({ status: "DONE", lastError: `IG: ${CUT_OFF}`, result: [fb, no("IG", CUT_OFF)] });
+  });
+});
+
+describe("calls of the clock that overlap", () => {
+  it("a call that read the post before another one sent it does not send it everywhere again", async () => {
+    w.publish.mockResolvedValueOnce([fb, no("IG", BUSY)]).mockResolvedValue([fb, ig]);
+    // The second call runs from start to end between the first one's read and its claim.
+    w.afterRead = async () => {
+      w.afterRead = undefined;
+      await GET(new Request("http://x/api/cron/scheduled"));
+    };
+    await GET(new Request("http://x/api/cron/scheduled"));
+    expect(w.publish).toHaveBeenCalledTimes(1);
+    expect(post()).toMatchObject({ status: "PENDING", runAt: new Date(START + RETRY_PAUSES_MS[0]) });
+  });
+
+  it("a run so slow that its post was closed as cut off never puts it back in the queue", async () => {
+    w.publish.mockImplementationOnce(async () => {
+      vi.setSystemTime(START + 16 * 60_000);
+      await GET(new Request("http://x/api/cron/scheduled"));
+      return [no("FB", "Facebook did not answer in time while uploading the photos — retry shortly."), no("IG", BUSY)];
+    });
+    await minutes(60);
+    expect(w.publish).toHaveBeenCalledTimes(1);
+    expect(post()).toMatchObject({ status: "FAILED", lastError: CUT_OFF });
+  });
+
+  it("but when it did go out, that is written down", async () => {
+    w.publish.mockImplementationOnce(async () => {
+      vi.setSystemTime(START + 16 * 60_000);
+      await GET(new Request("http://x/api/cron/scheduled"));
+      return [fb, ig];
+    });
+    await minutes(1);
+    expect(post()).toMatchObject({ status: "DONE", lastError: null, result: [fb, ig] });
+  });
+});
+
+describe("a waiting post and the version of the app before this clock", () => {
+  it("is refused there once a platform has or may have it, and is whole again here", async () => {
+    const { isFbVideoFormat } = await import("@/lib/publishers/reel-rules");
+    post().input.fbVideo = "REEL";
+    w.publish.mockResolvedValueOnce([fb, no("IG", BUSY)]).mockResolvedValueOnce([ig]);
+    await minutes(1);
+    // The old publish core answers such a post with an error before anything is sent.
+    expect(isFbVideoFormat(post().input.fbVideo)).toBe(false);
+    expect(postOf(post().input)).toEqual({ ...input, fbVideo: "REEL" });
+    await minutes(5);
+    expect(w.publish.mock.calls[1][1]).toMatchObject({ targets: ["IG"], fbVideo: "REEL" });
+    expect(post().input).toEqual({ ...input, fbVideo: "REEL", clock: { tries: 2 } });
+  });
+
+  it("goes on there when it is out nowhere", async () => {
+    w.publish.mockResolvedValueOnce([no("FB", BUSY), no("IG", BUSY)]);
+    await minutes(1);
+    expect(post().input.fbVideo).toBeUndefined();
   });
 });

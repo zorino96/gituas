@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({ creds: [] as any[], refused: null as any, posts: [
 vi.mock("@/lib/db", () => ({
   db: {
     oAuthCredential: { findMany: async (a: Any) => m.creds.filter((c) => a.where.provider.in.includes(c.provider) && a.where.tenantId === "t1") },
-    auditLog: { findFirst: async (a: Any) => (m.refused && m.refused.createdAt > a.where.createdAt.gt ? m.refused : null) },
+    auditLog: { findMany: async (a: Any) => (m.refused && m.refused.createdAt > a.where.createdAt.gt ? [m.refused] : []) },
     scheduledPost: { findMany: m.findMany, updateMany: m.updateMany },
   },
 }));
@@ -61,6 +61,17 @@ describe("postProblems", () => {
     expect(await postProblems("t1", post({ targets: ["IG"] }), at)).toEqual([]);
     m.refused.metadata.error = "Instagram did not answer while preparing the post — retry shortly";
     expect(await postProblems("t1", post({ targets: ["IG"] }), at, true)).toEqual([]);
+  });
+
+  it("the failure of another account, one that was removed, says nothing about the one that is left", async () => {
+    m.refused = { createdAt: new Date(NOW - 1000), metadata: { target: "IG", accountId: "i0", error: "This account is not connected any more — reconnect." } };
+    expect(await postProblems("t1", post({ targets: ["IG"] }), at, true)).toEqual([]);
+    m.refused.metadata.accountId = "i1";
+    expect(await postProblems("t1", post({ targets: ["IG"] }), at, true)).toEqual([{ target: "IG", kind: "reconnect" }]);
+  });
+
+  it("an account named twice is one account", async () => {
+    expect(await postProblems("t1", post({ accounts: { FB: ["f1", "f1"] } }), at)).toEqual([]);
   });
 
   it("says nothing at all when it cannot know", async () => {

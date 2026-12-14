@@ -46,7 +46,7 @@ describe("updateScheduledAction", () => {
 
   it("writes only over a post of this workspace that still waits and is not due within a minute", async () => {
     await updateScheduledAction("sp1", { caption: "x" });
-    expect(written().where).toEqual({ id: "sp1", tenantId: "t1", status: "PENDING", runAt: { gt: new Date(NOW.getTime() + 60_000) } });
+    expect(written().where).toEqual({ id: "sp1", tenantId: "t1", status: "PENDING", runAt: { equals: RUN_AT, gt: new Date(NOW.getTime() + 60_000) } });
     // The clock took it between the read and the write.
     m.updateMany.mockResolvedValue({ count: 0 });
     expect(await updateScheduledAction("sp1", { caption: "x" })).toEqual({ ok: false, error: en.chat.scheduledPost.gone });
@@ -115,6 +115,9 @@ describe("a post that has begun", () => {
     expect(await updateScheduledAction("sp1", { caption: "x" })).toEqual({ ok: false, error: en.chat.scheduledPost.gone });
     clock(held);
     expect(await updateScheduledAction("sp1", { caption: "x" })).toEqual({ ok: false, error: en.chat.scheduledPost.gone });
+    // May be out: a changed post is sent everywhere anew.
+    clock({ target: "FB", ok: false, error: "Facebook did not answer in time; the post may still have gone through." }, busy);
+    expect(await updateScheduledAction("sp1", { caption: "x" })).toEqual({ ok: false, error: en.chat.scheduledPost.gone });
     expect(m.updateMany).not.toHaveBeenCalled();
   });
 
@@ -142,5 +145,7 @@ describe("a post that has begun", () => {
   it("an ordinary waiting post is cancelled as before", async () => {
     expect(await cancelScheduledAction("sp1")).toEqual({ ok: true });
     expect(written().data).toEqual({ status: "CANCELLED" });
+    // Only the turn that was read: the clock may have sent it meanwhile and put it back to wait.
+    expect(written().where).toEqual({ id: "sp1", tenantId: "t1", status: "PENDING", runAt: RUN_AT });
   });
 });

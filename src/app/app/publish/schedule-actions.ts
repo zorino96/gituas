@@ -11,7 +11,7 @@ import type { PublishInput } from "@/lib/merchant/publish-core";
 import { isSkippedTime, localToUtc, scheduleProblem } from "@/lib/merchant/schedule";
 import { carouselProblem, mediaOfPost } from "@/lib/merchant/carousel";
 import { fileProblems, postProblems, type PostProblem } from "@/lib/merchant/precheck";
-import { hasBegun, type StoredPost } from "@/lib/merchant/scheduled-run";
+import { hasBegun, postOf, type StoredPost } from "@/lib/merchant/scheduled-run";
 import { storyProblem, surfaceOf } from "@/lib/merchant/story";
 import { dict, getLang, type Dict } from "@/lib/i18n";
 import { isTimeZone, zoneOf } from "@/lib/time-zone";
@@ -170,7 +170,8 @@ export async function updateScheduledAction(
   // Out on one platform already, or held by Instagram: what is there cannot be changed from here.
   if (hasBegun(row.input)) return gone;
 
-  const old = row.input as unknown as StoredPost;
+  const stored = row.input as unknown as StoredPost;
+  const old = postOf(stored);
   const input: PublishInput = { ...old, ...(row.surface === "STORY" ? { surface: "STORY" as const } : {}) };
   if (change.caption !== undefined) {
     input.caption = change.caption;
@@ -190,9 +191,10 @@ export async function updateScheduledAction(
   if (!post.ok) return post;
   if ((change.media || change.mediaList) && (await fileProblems(ws.id, post.stored).catch(() => [])).length) return { ok: false, error: t.actions.publish.badFile };
   const r = await db.scheduledPost.updateMany({
-    where: { id, tenantId: ws.id, status: "PENDING", runAt: { gt: new Date(Date.now() + CHANGE_LEAD_MS) } },
+    where: { id, tenantId: ws.id, status: "PENDING", runAt: { equals: row.runAt, gt: new Date(Date.now() + CHANGE_LEAD_MS) } },
+    // The same time as when it was read: a post the clock has sent meanwhile waits for another time, and its notes must not be overwritten.
     // Stored without the clock's notes: the changed post is looked at before its time and tried like a new one.
-    data: { input: post.stored as unknown as Prisma.InputJsonValue, runAt, ...(old.clock ? { lastError: null } : {}) },
+    data: { input: post.stored as unknown as Prisma.InputJsonValue, runAt, ...(stored.clock ? { lastError: null } : {}) },
   });
   return r.count === 1 ? { ok: true, runAt: runAt.toISOString() } : gone;
 }
@@ -203,9 +205,10 @@ export async function cancelScheduledAction(id: string): Promise<{ ok: true } | 
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   // Cancelling a queued post is a delete: owners and admins only (the chat refuses it to staff too).
   if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
-  const row = await db.scheduledPost.findFirst({ where: { id, tenantId: ws.id, status: "PENDING" }, select: { input: true } });
-  const { clock, ...input } = (row?.input ?? {}) as unknown as StoredPost;
-  const outcomes = clock?.outcomes ?? [];
+  const row = await db.scheduledPost.findFirst({ where: { id, tenantId: ws.id, status: "PENDING" }, select: { input: true, runAt: true } });
+  if (!row) return { ok: false, error: t.actions.publish.cantCancel };
+  const stored = (row.input ?? {}) as unknown as StoredPost;
+  const outcomes = stored.clock?.outcomes ?? [];
   // A video Instagram is still preparing would go out by itself: it is taken back first, and when it is going out this very moment nothing is called cancelled.
   for (const o of outcomes) {
     if (!o.pending || !o.containerId) continue;
@@ -213,8 +216,9 @@ export async function cancelScheduledAction(id: string): Promise<{ ok: true } | 
     if (held.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
   }
   const r = await db.scheduledPost.updateMany({
-    where: { id, tenantId: ws.id, status: "PENDING" },
-    data: { status: "CANCELLED", ...(outcomes.length ? { input: input as unknown as Prisma.InputJsonValue, result: outcomes as unknown as Prisma.InputJsonValue } : {}) },
+    // The same time as when it was read: a post the clock has sent meanwhile may have a video waiting at Instagram that was not taken back here.
+    where: { id, tenantId: ws.id, status: "PENDING", runAt: row.runAt },
+    data: { status: "CANCELLED", ...(outcomes.length ? { input: postOf(stored) as unknown as Prisma.InputJsonValue, result: outcomes as unknown as Prisma.InputJsonValue } : {}) },
   });
   if (r.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
   return { ok: true };

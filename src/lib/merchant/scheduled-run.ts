@@ -29,7 +29,14 @@ export interface PostClock {
   outcomes?: PublishOutcome[];
   /** The post was looked at before its time (precheck.ts). */
   checked?: true;
+  /** Set while a try waits and a platform may have the post already: the post's own Facebook video choice, whose place holds SEALED. */
+  sealed?: { fbVideo?: PublishInput["fbVideo"] };
 }
+/**
+ * The version of the app before this clock does not know `clock` and would send a waiting post to every platform again (after a rollback).
+ * It refuses a post with an unknown Facebook video format before anything is sent, so that is what such a row holds. postOf() takes it off.
+ */
+const SEALED = "WAITS_FOR_ITS_NEXT_TRY";
 export type StoredPost = PublishInput & { clock?: PostClock };
 
 export type Turn =
@@ -41,8 +48,8 @@ const failed = (o: PublishOutcome) => !o.ok && !o.pending;
 const passes = (o: PublishOutcome) => failed(o) && classifyFailure(o.error) === "passes_by_itself";
 const triesLeft = (tries: number) => tries <= RETRY_PAUSES_MS.length;
 
-/** A post that has begun: part of it is out, or Instagram holds it. It is not changed any more. */
-export const hasBegun = (input: unknown): boolean => ((input as StoredPost | null)?.clock?.outcomes ?? []).some((o) => o.ok || o.pending);
+/** A post that has begun: part of it is out or may be, or Instagram holds it. It is not changed any more (a changed post is sent everywhere anew). */
+export const hasBegun = (input: unknown): boolean => ((input as StoredPost | null)?.clock?.outcomes ?? []).some((o) => o.ok || o.pending || classifyFailure(o.error) === "maybe_published");
 
 /** What comes next, from the answers so far. */
 function next(outcomes: PublishOutcome[], tries: number, now: number): Turn {
@@ -68,8 +75,10 @@ async function settleParked(tenantId: string, o: PublishOutcome, now: number): P
 
 /** The post without the clock's notes, as the publish core takes it. */
 export function postOf(stored: StoredPost): PublishInput {
-  const { clock: _clock, ...post } = stored;
-  return post;
+  const { clock, ...post } = stored;
+  if (!clock?.sealed) return post;
+  const { fbVideo: _seal, ...rest } = post;
+  return { ...rest, ...(clock.sealed.fbVideo ? { fbVideo: clock.sealed.fbVideo } : {}) };
 }
 
 /** The post for these platforms and accounts only. */
@@ -129,12 +138,22 @@ export function cutOffTurn(input: unknown, now = Date.now()): Turn {
 export function turnData(input: unknown, turn: Turn): Prisma.ScheduledPostUpdateInput {
   const stored = input as StoredPost;
   const json = (v: unknown) => v as Prisma.InputJsonValue;
-  if (turn.wait) return { status: "PENDING", runAt: turn.at, lastError: turn.lastError, input: json({ ...stored, clock: { checked: true, tries: turn.tries, outcomes: turn.outcomes } }) };
+  const post = postOf(stored ?? ({} as StoredPost));
+  if (turn.wait) {
+    // Nothing is out anywhere when every platform was only busy: such a post may be sent whole by any version.
+    const seal = turn.outcomes.every(passes) ? {} : { sealed: post.fbVideo ? { fbVideo: post.fbVideo } : {} };
+    return {
+      status: "PENDING",
+      runAt: turn.at,
+      lastError: turn.lastError,
+      input: json({ ...post, ...(seal.sealed ? { fbVideo: SEALED } : {}), clock: { checked: true, tries: turn.tries, outcomes: turn.outcomes, ...seal } }),
+    };
+  }
   return {
     status: turn.status,
     lastError: turn.lastError,
     ...(turn.outcomes ? { result: json(turn.outcomes) } : {}),
     // The answers are the result now (the only place the YouTube clean-up looks); how often it was tried stays for the owner's message.
-    ...(stored?.clock ? { input: json({ ...stored, clock: { tries: turn.tries } }) } : {}),
+    ...(stored?.clock ? { input: json({ ...post, clock: { tries: turn.tries } }) } : {}),
   };
 }

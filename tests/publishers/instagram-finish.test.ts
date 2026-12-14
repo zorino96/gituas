@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // A parked Instagram post that does not go out is written on its row and in the log, with a text failure.ts can classify.
 
-const m = vi.hoisted(() => ({ findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn(), log: vi.fn() }));
-vi.mock("@/lib/db", () => ({ db: { igPending: { findMany: m.findMany, update: m.update, updateMany: m.updateMany }, auditLog: { create: m.log } } }));
+const m = vi.hoisted(() => ({ create: vi.fn(), findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn(), log: vi.fn() }));
+vi.mock("@/lib/db", () => ({ db: { igPending: { create: m.create, findMany: m.findMany, update: m.update, updateMany: m.updateMany }, auditLog: { create: m.log } } }));
 vi.mock("@/lib/publishers/instagram", async (orig) => ({ ...(await orig<typeof import("@/lib/publishers/instagram")>()), getIgCred: async () => ({ id: "c", igUserId: "123", token: "token", expiresAt: null }) }));
 vi.mock("@/lib/vault", () => ({ vaultDecrypt: () => "token", vaultEncrypt: () => "sealed" }));
 
 import { classifyFailure } from "@/lib/publishers/failure";
-import { finishPendingInstagram } from "@/lib/publishers/instagram-finish";
+import { finishPendingInstagram, parkInstagramContainer } from "@/lib/publishers/instagram-finish";
 
 let status = "FINISHED";
 let publish: () => Promise<Response>;
@@ -24,7 +24,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("finishPendingInstagram", () => {
-  const saved = () => m.update.mock.calls.at(-1)![0].data as { status: string; lastError: string };
+  const saved = () => m.updateMany.mock.calls.at(-1)![0].data as { status: string; lastError: string };
 
   it.each([
     ["a refusal", async () => Response.json({ error: { message: "x", code: 190 } }, { status: 400 }), "FAILED", "reconnect"],
@@ -37,6 +37,20 @@ describe("finishPendingInstagram", () => {
     expect(classifyFailure(saved().lastError)).toBe(kind);
     expect(m.log.mock.calls[0][0].data).toMatchObject({ tenantId: "t1", action: "app.publish_failed", metadata: { target: "IG", accountId: "123" } });
     expect(sent()).toBe(1);
+  });
+
+  it("what an overlapping call published meanwhile stands", async () => {
+    status = "PUBLISHED";
+    m.updateMany.mockResolvedValue({ count: 0 });
+    expect(await finishPendingInstagram()).toMatchObject({ failed: 0 });
+    expect(m.updateMany.mock.calls[0][0].where).toEqual({ id: "r1", status: "WAITING" });
+    expect(m.update).not.toHaveBeenCalled();
+    expect(m.log).not.toHaveBeenCalled();
+  });
+
+  it("a container that was parked although the answer was lost counts as parked", async () => {
+    m.create.mockRejectedValueOnce(new Error("connection lost")).mockRejectedValueOnce(Object.assign(new Error("unique"), { code: "P2002" }));
+    expect(await parkInstagramContainer({ tenantId: "t1", igUserId: "123", containerId: "c1" })).toBe(true);
   });
 
   it("a video Instagram could not process is a file problem and is never published", async () => {

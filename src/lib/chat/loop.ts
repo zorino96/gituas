@@ -417,7 +417,8 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         ledger,
         ownerWords: corpus,
         message: input.text,
-        seen: [JSON.stringify(snap.state), ...priorRows.filter((r) => r.role !== "user").map((r) => r.content), ...ledger.map((l) => l.content)].join("\n"),
+        seen: [JSON.stringify(snap.state), ...priorRows.filter((r) => r.role !== "user").map((r) => r.content), ...ledger.map((l) => l.content), ...(typeof seen.content === "string" ? [seen.content] : seen.content.flatMap((p) => (p.type === "text" ? [p.text] : [])))].join("\n"),
+        attached: input.attachments.length > 0,
         earlier: priorRows.filter((r) => r.role === "assistant").map((r) => r.content).reverse(),
         state: JSON.stringify(snap.state),
         written,
@@ -426,7 +427,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       },
       async (correction) => {
         if (deadline - deps.now() < LIMITS.minStepMs || costMicro > LIMITS.turnCostCapMicro) return null;
-        const r = await deps.step({ messages: [...messages, { role: "assistant", content: finalText }, { role: "user", content: correction }], tools: specs, meter: deps.meter, deadlineAt: deadline, allowFree: !tainted, kurdish: actor.lang === "ckb", model: stepModel, now: deps.now });
+        const r = await deps.step({ messages: [...messages, { role: "assistant", content: finalText }, { role: "user", content: correction }], tools: specs, meter: deps.meter, deadlineAt: Math.min(deadline, deps.now() + LIMITS.rewriteMs), allowFree: !tainted, kurdish: actor.lang === "ckb", model: stepModel, now: deps.now });
         steps++;
         costMicro += stepCostMicro(r);
         return r.finish === "screen" || r.toolCalls.length ? null : clean(r.text) || null;
