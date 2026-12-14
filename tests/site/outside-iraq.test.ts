@@ -48,7 +48,7 @@ describe("the website no longer says that Gituas is not for sellers outside Iraq
     expect(text(en.faq)).toContain("Which countries does Gituas work in?");
   });
 
-  it("has a "Works in any country" section with three steps in every language, and links it to /mcp", () => {
+  it("has a section on working in any country with three steps in every language, and links it to /mcp", () => {
     for (const lang of SITE_LANGS) {
       const l = landingFor(lang);
       expect(l.outside.steps, lang).toHaveLength(3);
@@ -67,7 +67,7 @@ describe("the website no longer says that Gituas is not for sellers outside Iraq
     for (const lang of SITE_LANGS) {
       expect(text(landingFor(lang)), `landing/${lang}`).not.toMatch(REGION);
       expect(text(factsFor(lang, 70)), `facts/${lang}`).not.toMatch(REGION);
-      for (const key of ["home", "facts", "about", "compare-gituas-vs-manychat"] as const) expect(text(aeoFor(lang, key)), `aeo ${key}/${lang}`).not.toMatch(REGION);
+      for (const key of ["home", "facts", "about", "compare/gituas-vs-manychat"] as const) expect(text(aeoFor(lang, key)), `aeo ${key}/${lang}`).not.toMatch(REGION);
     }
     for (const file of ["src/lib/site/chrome.ts", "src/lib/site/seo.ts", "src/lib/site/llms.ts", "src/app/layout.tsx", "src/app/manifest.ts", "src/app/opengraph-image.alt.txt", "scripts/render-og.mts"]) {
       expect(readFileSync(file, "utf8"), file).not.toMatch(REGION);
