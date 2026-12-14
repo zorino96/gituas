@@ -24,9 +24,9 @@ const KEYS: Key[] = ["home", "pricing", "guides", "mcp", "connect-ai", "facts"];
 /** The words on each picture: the page's name and one line about it, written in the page's own language (same words as the pages' titles). */
 const WORDS: Record<Key, Record<Lang, { title: string; line: string }>> = {
   home: {
-    en: { title: "AI replies for Facebook and Instagram in Kurdistan", line: "Answers comments and messages in Kurdish and Arabic, collects orders and makes video ads." },
-    ku: { title: "یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتی کوردستان و عێراق", line: "وەڵامی کۆمێنت و نامە بە کوردی و عەرەبی، کۆکردنەوەی داواکاری و ڤیدیۆی ڕیکلام." },
-    ar: { title: "ذكاء اصطناعي لمتاجر فيسبوك وإنستغرام في كردستان والعراق", line: "يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو." },
+    en: { title: "AI replies for Facebook and Instagram", line: "Answers comments and messages in Kurdish, Arabic and English, collects orders and makes video ads." },
+    ku: { title: "یاریدەدەری زیرەکیی دەستکرد بۆ فەیسبووک و ئینستاگرام", line: "وەڵامی کۆمێنت و نامە بە کوردی و عەرەبی و ئینگلیزی، کۆکردنەوەی داواکاری و ڤیدیۆی ڕیکلام." },
+    ar: { title: "ذكاء اصطناعي لمتاجر فيسبوك وإنستغرام", line: "يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو." },
   },
   pricing: {
     en: { title: "Gituas pricing", line: "AI plans, credit top-ups and MCP. All prices in US dollars." },
@@ -34,9 +34,9 @@ const WORDS: Record<Key, Record<Lang, { title: string; line: string }>> = {
     ar: { title: "أسعار Gituas", line: "خطط الذكاء الاصطناعي وشحن الرصيد وMCP. كل الأسعار بالدولار الأمريكي." },
   },
   guides: {
-    en: { title: "Guides", line: "Automatic replies, orders and video ads in Kurdistan and Iraq." },
-    ku: { title: "ڕێنمایی", line: "وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام لە کوردستان و عێراق." },
-    ar: { title: "الأدلة", line: "الردود التلقائية والطلبات وإعلانات الفيديو في كردستان والعراق." },
+    en: { title: "Guides", line: "Automatic replies, orders and video ads." },
+    ku: { title: "ڕێنمایی", line: "وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام." },
+    ar: { title: "الأدلة", line: "الردود التلقائية والطلبات وإعلانات الفيديو." },
   },
   mcp: {
     en: { title: "The Gituas MCP server", line: "Connect your AI app to your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts." },

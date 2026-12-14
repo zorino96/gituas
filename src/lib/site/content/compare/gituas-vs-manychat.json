@@ -1,19 +1,19 @@
 {
   "slug": "gituas-vs-manychat",
   "published": "2026-12-09",
-  "updated": "2026-12-09",
+  "updated": "2026-12-15",
   "en": {
     "slug": "gituas-vs-manychat",
     "metaTitle": "Gituas vs ManyChat: a neutral comparison, December 2026",
     "metaDescription": "A neutral comparison of Gituas and ManyChat from December 2026: what each does, the channels, how replies are set up, and where to see ManyChat's prices.",
     "h1": "Gituas vs ManyChat: what each one does and how they differ",
-    "answer": "ManyChat is a messaging-automation platform where you build your own conversation automations for channels such as Instagram, Messenger and WhatsApp; its plans and prices are on manychat.com/pricing. Gituas is an AI assistant for shops in Kurdistan and Iraq that replies in the buyer's language and script, with prices from your product data.",
+    "answer": "ManyChat is a messaging-automation platform where you build your own conversation automations for channels such as Instagram, Messenger and WhatsApp; its plans and prices are on manychat.com/pricing. Gituas is an AI assistant for shops that replies in the buyer's language and script, with prices from your product data.",
     "columns": { "aspect": "What differs", "bot": "ManyChat", "gituas": "Gituas" },
     "rows": [
       {
         "aspect": "What it is",
         "bot": "A platform for automating conversations on messaging channels, where you build the automations in a visual builder, as manychat.com describes it.",
-        "gituas": "An AI assistant for shops and creators in Kurdistan and Iraq: it answers comments and messages, collects orders, and makes posts, pictures and video ads."
+        "gituas": "An AI assistant for shops and creators: it answers comments and messages, collects orders, and makes posts, pictures and video ads."
       },
       {
         "aspect": "Channels",
@@ -52,7 +52,7 @@
       {
         "h2": "What does Gituas do?",
         "paragraphs": [
-          "Gituas is an AI assistant for shops and creators on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in the language and script the buyer used, takes the price from the product linked to the post, and checks every number in a reply before it is sent. Complaints, haggling, abuse and unclear messages go to a needs-you list instead of getting a guess.",
+          "Gituas is an AI assistant for shops and creators on Facebook and Instagram. It answers comments and messages in the language and script the buyer used, takes the price from the product linked to the post, and checks every number in a reply before it is sent. Complaints, haggling, abuse and unclear messages go to a needs-you list instead of getting a guess.",
           "It also asks for orders step by step in the chat (name, phone, city, address and product or size), makes video ads and pictures on paid plans, schedules posts to Facebook and Instagram, and has an MCP server, so an AI app such as Claude or ChatGPT can work on your connected accounts once you grant permissions."
         ]
       },
@@ -105,13 +105,13 @@
     "metaTitle": "گیتواس و ManyChat: بەراوردێکی بێلایەن، کانوونی یەکەمی ٢٠٢٦",
     "metaDescription": "بەراوردێکی بێلایەن لە کانوونی یەکەمی ٢٠٢٦: گیتواس و ManyChat چی دەکەن، کەناڵەکان، چۆنیەتی دانانی وەڵامەکان، و کوێ نرخی ManyChat ببینیت.",
     "h1": "گیتواس بەرامبەر ManyChat: هەریەکەیان چی دەکات و چۆن جیاوازن",
-    "answer": "ManyChat پلاتفۆرمێکی ئۆتۆماتکردنی نامەکانە و خۆت تێیدا ئۆتۆماتی گفتوگۆ بۆ کەناڵەکانی وەک ئینستاگرام، ماسنجەر و واتساپ دروست دەکەیت؛ پلان و نرخەکانی لە manychat.com/pricing دان. گیتواس یاریدەدەری AI یە بۆ دوکانەکانی کوردستان و عێراق، بە زمان و نووسینی کڕیار وەڵام دەداتەوە و نرخ لە زانیاری بەرهەمەکانتەوە وەردەگرێت.",
+    "answer": "ManyChat پلاتفۆرمێکی ئۆتۆماتکردنی نامەکانە و خۆت تێیدا ئۆتۆماتی گفتوگۆ بۆ کەناڵەکانی وەک ئینستاگرام، ماسنجەر و واتساپ دروست دەکەیت؛ پلان و نرخەکانی لە manychat.com/pricing دان. گیتواس یاریدەدەری AI یە بۆ دوکانەکان، بە زمان و نووسینی کڕیار وەڵام دەداتەوە و نرخ لە زانیاری بەرهەمەکانتەوە وەردەگرێت.",
     "columns": { "aspect": "چی جیاوازە", "bot": "ManyChat", "gituas": "گیتواس" },
     "rows": [
       {
         "aspect": "ئەوە چییە",
         "bot": "پلاتفۆرمێکە بۆ ئۆتۆماتکردنی گفتوگۆ لە کەناڵەکانی نامە، کە ئۆتۆماتەکان بە بیلدەرێکی بینراو دروست دەکەیت، وەک manychat.com باسی دەکات.",
-        "gituas": "یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە کوردستان و عێراق: وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە، و پۆست و وێنە و ڤیدیۆی ڕیکلام دروست دەکات."
+        "gituas": "یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک: وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە، و پۆست و وێنە و ڤیدیۆی ڕیکلام دروست دەکات."
       },
       {
         "aspect": "کەناڵەکان",
@@ -150,7 +150,7 @@
       {
         "h2": "گیتواس چی دەکات؟",
         "paragraphs": [
-          "گیتواس یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە فەیسبووک و ئینستاگرام لە کوردستان و عێراق. بە زمان و نووسینی کڕیار وەڵامی کۆمێنت و نامە دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەکی وەڵامەکە پێش ناردن دەپشکنێت. سکاڵا، گفتوگۆی نرخ، جنێو و نامەی نادیار دەچنە لیستی پێویستی بە تۆ، نەک گریمانە.",
+          "گیتواس یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە فەیسبووک و ئینستاگرام. بە زمان و نووسینی کڕیار وەڵامی کۆمێنت و نامە دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەکی وەڵامەکە پێش ناردن دەپشکنێت. سکاڵا، گفتوگۆی نرخ، جنێو و نامەی نادیار دەچنە لیستی پێویستی بە تۆ، نەک گریمانە.",
           "هەروەها لەناو چاتەکەدا هەنگاو بە هەنگاو داواکاری دەپرسێت (ناو، تەلەفۆن، شار، ناونیشان و بەرهەم یان قەبارە)، لە پلانە پارەدارەکاندا ڤیدیۆی ڕیکلام و وێنە دروست دەکات، پۆست بۆ فەیسبووک و ئینستاگرام کاتبەند دەکات، و سێرڤەری MCP ی هەیە، بۆ ئەوەی ئەپی AI وەک Claude یان ChatGPT لەسەر ئەکاونتە بەستراوەکانت کار بکات دوای ئەوەی مۆڵەتەکان دەدەیت."
         ]
       },
@@ -203,13 +203,13 @@
     "metaTitle": "Gituas مقابل ManyChat: مقارنة محايدة، كانون الأول ٢٠٢٦",
     "metaDescription": "مقارنة محايدة في كانون الأول ٢٠٢٦ بين Gituas وManyChat: ماذا يفعل كل منهما، والقنوات، وكيف تُضبط الردود، وأين تجد أسعار ManyChat الحالية.",
     "h1": "Gituas مقابل ManyChat: ماذا يفعل كل منهما وبماذا يختلفان",
-    "answer": "ManyChat منصة لأتمتة المحادثات تبني فيها بنفسك أتمتة لقنوات مثل إنستغرام وماسنجر وواتساب، وخططه وأسعاره على manychat.com/pricing. أما Gituas فمساعد ذكاء اصطناعي للمتاجر في كردستان والعراق يرد بلغة المشتري وكتابته ويأخذ السعر من بيانات منتجاتك.",
+    "answer": "ManyChat منصة لأتمتة المحادثات تبني فيها بنفسك أتمتة لقنوات مثل إنستغرام وماسنجر وواتساب، وخططه وأسعاره على manychat.com/pricing. أما Gituas فمساعد ذكاء اصطناعي للمتاجر يرد بلغة المشتري وكتابته ويأخذ السعر من بيانات منتجاتك.",
     "columns": { "aspect": "ما الفرق", "bot": "ManyChat", "gituas": "Gituas" },
     "rows": [
       {
         "aspect": "ما هو",
         "bot": "منصة لأتمتة المحادثات على قنوات المراسلة، تبني فيها الأتمتة بمحرر مرئي كما يصفها موقع manychat.com.",
-        "gituas": "مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى في كردستان والعراق: يرد على التعليقات والرسائل، ويجمع الطلبات، ويصنع المنشورات والصور والإعلانات المصورة."
+        "gituas": "مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى: يرد على التعليقات والرسائل، ويجمع الطلبات، ويصنع المنشورات والصور والإعلانات المصورة."
       },
       {
         "aspect": "القنوات",
@@ -248,7 +248,7 @@
       {
         "h2": "ماذا يفعل Gituas؟",
         "paragraphs": [
-          "Gituas مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويفحص كل رقم في الرد قبل إرساله. أما الشكاوى والمساومة والإساءة والرسائل غير الواضحة فتذهب إلى قائمة تحتاجك بدل التخمين.",
+          "Gituas مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى على فيسبوك وإنستغرام. يرد على التعليقات والرسائل بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويفحص كل رقم في الرد قبل إرساله. أما الشكاوى والمساومة والإساءة والرسائل غير الواضحة فتذهب إلى قائمة تحتاجك بدل التخمين.",
           "كما يسأل عن الطلب خطوة بخطوة داخل المحادثة (الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس)، ويصنع إعلانات مصورة وصوراً في الخطط المدفوعة، ويجدول المنشورات على فيسبوك وإنستغرام، ولديه خادم MCP ليعمل تطبيق ذكاء اصطناعي مثل Claude أو ChatGPT على حساباتك المربوطة بعد أن تمنحه الصلاحيات."
         ]
       },

@@ -1,6 +1,6 @@
 {
  "page": "pricing",
- "updated": "2026-12-09",
+ "updated": "2026-12-15",
  "en": {
   "blocks": [
    {
@@ -74,7 +74,7 @@
    },
    {
     "id": "how-to-pay",
-    "q": "How do I pay for Gituas in Iraq?",
+    "q": "How do I pay for Gituas?",
     "a": "You pay through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. Prices are in US dollars, and each paid plan lasts 30 days. If you do not renew, the workspace goes back to the Free plan, and your top-up balance stays.",
     "speakable": true
    }
@@ -179,7 +179,7 @@
    },
    {
     "id": "how-to-pay",
-    "q": "چۆن لە عێراق پارەی گیتواس بدەم؟",
+    "q": "چۆن پارەی گیتواس بدەم؟",
     "a": "پارەدان لە ڕێگەی Wayl ەوەیە کە FIB و ZainCash و QiCard و FastPay و کارت وەردەگرێت. نرخەکان بە دۆلاری ئەمریکین، و هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. ئەگەر نوێی نەکەیتەوە، دوکانەکە دەگەڕێتەوە سەر پلانی بەخۆڕایی، و باڵانسی پڕکردنەوەکەت دەمێنێتەوە.",
     "speakable": true
    }

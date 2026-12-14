@@ -3,7 +3,7 @@
  "en": {
   "slug": "automatic-replies-facebook-instagram-comments",
   "published": "2026-10-14",
-  "updated": "2026-12-09",
+  "updated": "2026-12-15",
   "title": "How to reply automatically to Facebook and Instagram comments in Kurdish and Arabic",
   "metaTitle": "Automatic Facebook and Instagram Comment Replies in Kurdish",
   "metaDescription": "How to reply to 'how much?' comments on Facebook and Instagram in Kurdish and Arabic, with a public reply, a private price message and set-up steps.",
@@ -18,7 +18,7 @@
    {
     "h2": "Why do price comments need a fast answer?",
     "paragraphs": [
-     "Because the buyer asks in public and then waits for the seller to answer. «نرخی چەندە؟» is one of the questions sellers in Kurdistan and Iraq get again and again, together with delivery to my city, size or colour, and address.",
+     "Because the buyer asks in public and then waits for the seller to answer. «نرخی چەندە؟» is one of the questions sellers get again and again, together with delivery to my city, size or colour, and address.",
      "Online selling in Kurdistan and Iraq runs largely through social media: a comment, then a direct message or WhatsApp, then cash on delivery. Industry estimates put the social-led share of Iraqi e-commerce at roughly 80 to 90 percent (estimates, not measured figures), and a 2020 survey of 150 online shoppers in Erbil found that 67.3% paid cash on delivery.",
      "A price question sits under the post, where other readers can see whether it was answered. Answering usually within about half a minute, around the clock, is what automatic replies are for.",
      "People often look for this as an Instagram auto-reply or a comment chatbot. Gituas covers both jobs: it answers the comment and moves the buyer to a direct message, using the product and prices you linked to the post."
@@ -77,7 +77,7 @@
     "h2": "How do you set it up in Gituas?",
     "paragraphs": [
      "Setup takes four steps: connect the shop, add the product with its prices, link the product to a post and switch on automatic replies. Have your prices and product photos ready first.",
-     "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. A workspace connects up to {cap:FREE} accounts per platform on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
+     "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI. A workspace connects up to {cap:FREE} accounts per platform on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
     ]
    },
    {
@@ -156,7 +156,7 @@
    {
     "h2": "بۆچی کۆمێنتی نرخ پێویستی بە وەڵامی خێرایە؟",
     "paragraphs": [
-     "چونکە کڕیار لە بەردەم هەموواندا دەپرسێت و پاشان چاوەڕێی وەڵامی فرۆشیار دەکات. «نرخی چەندە؟» یەکێکە لەو پرسیارانەی فرۆشیارانی کوردستان و عێراق دووبارە و دووبارە ڕووبەڕووی دەبنەوە، لەگەڵ پرسیاری گەیاندن بۆ شارەکەم، قیاس یان ڕەنگ، و ناونیشان.",
+     "چونکە کڕیار لە بەردەم هەموواندا دەپرسێت و پاشان چاوەڕێی وەڵامی فرۆشیار دەکات. «نرخی چەندە؟» یەکێکە لەو پرسیارانەی فرۆشیاران دووبارە و دووبارە ڕووبەڕووی دەبنەوە، لەگەڵ پرسیاری گەیاندن بۆ شارەکەم، قیاس یان ڕەنگ، و ناونیشان.",
      "فرۆشتن لە کوردستان و عێراقدا بە زۆری لە ڕێگەی سۆشیاڵ میدیاوە ئەنجام دەدرێت: کۆمێنت، پاشان نامە یان واتساپ، پاشان پارەدان لە کاتی گەیاندندا. خەمڵاندنەکانی پیشەسازی دەڵێن نزیکەی ٨٠ بۆ ٩٠ لە سەدای بازرگانیی ئەلیکترۆنیی عێراق بە سۆشیاڵ میدیاوە بەڕێوە دەچێت (خەمڵاندنن، نەک ژمارەی پێوراو)، و ڕاپرسییەکی ساڵی ٢٠٢٠ لەسەر ١٥٠ کڕیاری ئۆنلاین لە هەولێر دۆزییەوە کە ٦٧٫٣ لە سەدای وەڵامدەرەکان لە کاتی گەیاندندا پارەکەیان داوە.",
      "پرسیاری نرخ لە ژێر پۆستەکەدایە و خوێنەرانی دیکە دەبینن وەڵام دراوەتەوە یان نا. وەڵامدانەوە بە زۆری لە ماوەی نیو خولەکێکدا و شەو و ڕۆژ، ئەو کارەیە کە وەڵامی خۆکار بۆی دروست کراوە.",
      "خەڵک زۆرجار بەم شێوەیە بۆی دەگەڕێن: وەڵامی خۆکاری ئینستاگرام یان بۆتی کۆمێنت. گیتواس هەردوو کارەکە دەکات: وەڵامی کۆمێنتەکە دەداتەوە و کڕیار دەبات بۆ نامەی تایبەت، بە پشتبەستن بە بەرهەم و نرخەکانی کە بە پۆستەکەوە بەستراون."
@@ -215,7 +215,7 @@
     "h2": "چۆن لە گیتواس ڕێکی دەخەیت؟",
     "paragraphs": [
      "ڕێکخستنەکە چوار هەنگاوە: دوکانەکە ببەستەرەوە، بەرهەمەکە لەگەڵ نرخەکانی زیاد بکە، بەرهەمەکە بە پۆستێکەوە ببەستەرەوە، و وەڵامی خۆکار بکەرەوە. با پێشتر نرخەکان و وێنەی بەرهەمەکانت ئامادە بن.",
-     "گیتواس یاریدەدەرێکی ژیریی دەستکردە (AI) بۆ ئەو دوکان و بزنسانەی لە کوردستان و عێراق لەسەر فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی دەداتەوە، داواکاری کۆ دەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات. هەر شوێنی کارێک بۆ هەر پلاتفۆرمێک دەتوانێت تا {cap:FREE} ئەکاونت ببەستێتەوە لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
+     "گیتواس یاریدەدەرێکی ژیریی دەستکردە (AI) بۆ ئەو دوکان و بزنسانەی لەسەر فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی و ئینگلیزی دەداتەوە، داواکاری کۆ دەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات. هەر شوێنی کارێک بۆ هەر پلاتفۆرمێک دەتوانێت تا {cap:FREE} ئەکاونت ببەستێتەوە لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
     ]
    },
    {
@@ -294,7 +294,7 @@
    {
     "h2": "لماذا يحتاج سؤال السعر في التعليقات إلى رد سريع؟",
     "paragraphs": [
-     "لأن المشتري يسأل أمام الجميع ثم ينتظر رد البائع. «بكم؟» من الأسئلة التي يتلقاها البائعون في كردستان والعراق مراراً، مع سؤال التوصيل إلى مدينتي، والمقاس أو اللون، والعنوان.",
+     "لأن المشتري يسأل أمام الجميع ثم ينتظر رد البائع. «بكم؟» من الأسئلة التي يتلقاها البائعون مراراً، مع سؤال التوصيل إلى مدينتي، والمقاس أو اللون، والعنوان.",
      "يجري البيع في كردستان والعراق في الغالب عبر وسائل التواصل الاجتماعي: تعليق، ثم رسالة خاصة أو واتساب (WhatsApp)، ثم الدفع عند الاستلام. تشير تقديرات القطاع إلى أن حصة التجارة الإلكترونية في العراق التي تقودها وسائل التواصل تبلغ نحو ٨٠ إلى ٩٠ بالمئة (تقديرات وليست أرقاماً مقيسة)، ووجد استطلاع أُجري عام ٢٠٢٠ على ١٥٠ مشترياً عبر الإنترنت في أربيل أن ٦٧٫٣ بالمئة منهم دفعوا عند الاستلام.",
      "سؤال السعر يبقى تحت المنشور، حيث يرى القراء الآخرون هل أُجيب عنه أم لا. والرد عادةً خلال نحو نصف دقيقة وعلى مدار الساعة هو ما صُمّمت له الردود التلقائية.",
      "كثيراً ما يبحث الناس عن هذا باسم «رد تلقائي» على إنستغرام أو «بوت» للتعليقات، ويسميه بعضهم «رد آلي». يؤدي Gituas المهمتين معاً: يرد على التعليق وينقل المشتري إلى رسالة خاصة، اعتماداً على المنتج والأسعار التي ربطتها بالمنشور."
@@ -353,7 +353,7 @@
     "h2": "كيف تُعدّ الردود التلقائية في Gituas؟",
     "paragraphs": [
      "الإعداد في أربع خطوات: اربط المتجر، وأضف المنتج بأسعاره، واربط المنتج بمنشور، وفعّل الردود التلقائية. جهّز أسعارك وصور المنتجات أولاً.",
-     "Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي. تربط مساحة العمل حتى {cap:FREE} حساب لكل منصة في المجانية والأساسية، وحتى {cap:PRO} في الاحترافية، وحتى {cap:MAX} في ماكس."
+     "Gituas مساعد بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام. يرد على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي. تربط مساحة العمل حتى {cap:FREE} حساب لكل منصة في المجانية والأساسية، وحتى {cap:PRO} في الاحترافية، وحتى {cap:MAX} في ماكس."
     ]
    },
    {

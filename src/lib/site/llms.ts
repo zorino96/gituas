@@ -175,7 +175,7 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas (Kurdish: گیتواس) works with Facebook, Instagram, TikTok, YouTube and WhatsApp. It is built for Kurdistan and Iraq. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars and paid through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
+    `Gituas (Kurdish: گیتواس) works with Facebook, Instagram, TikTok, YouTube and WhatsApp. It works in any country. The interface and the replies are in Kurdish (Sorani), Arabic and English. Plans are priced per workspace per month in US dollars and paid through Wayl (FIB, ZainCash, QiCard, FastPay, card). Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     ...SITE_PAGES.map((p) => {

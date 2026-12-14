@@ -1,6 +1,6 @@
 {
  "page": "facts",
- "updated": "2026-12-09",
+ "updated": "2026-12-15",
  "en": {
   "definition": {
    "id": "definition",
@@ -9,7 +9,7 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube."
+   "text": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube."
   },
   "blocks": [
    {
@@ -31,7 +31,7 @@
    "alternateNames": [
     "Gituas"
    ],
-   "text": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەکاونت و بزنسەکانی کوردستان و عێراق کە لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە."
+   "text": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و بزنسانەی لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە."
   },
   "blocks": [
    {
@@ -54,7 +54,7 @@
     "جيتواس",
     "گیتواس"
    ],
-   "text": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب."
+   "text": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب."
   },
   "blocks": [
    {

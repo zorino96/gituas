@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-15",
  "en": {
   "metaTitle": "Gituas facts: plans, prices, platforms and limits",
   "metaDescription": "The verified facts about Gituas in one place: what it does, the plans and prices in US dollars, the MCP server, the platforms and the rules it follows.",
@@ -19,7 +19,7 @@
      },
      {
       "label": "What it is",
-      "value": "An AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI."
+      "value": "An AI assistant for creators and businesses on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI."
      },
      {
       "label": "Platforms",
@@ -138,7 +138,7 @@
      },
      {
       "label": "Who it fits",
-      "value": "Sellers and creators with a Facebook Page, an Instagram professional account, a WhatsApp Business number, a TikTok account or a YouTube channel, in Iraq and abroad. The app, the chat and the MCP connector work anywhere; automatic replies are written in Sorani, Badini, Arabic and English."
+      "value": "Sellers and creators with a Facebook Page, an Instagram professional account, a WhatsApp Business number, a TikTok account or a YouTube channel, in any country. The app, the chat and the MCP connector work anywhere; automatic replies are written in Sorani, Badini, Arabic and English."
      }
     ]
    }
@@ -146,7 +146,7 @@
   "faq": [
    {
     "q": "What is Gituas?",
-    "a": "An AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI."
+    "a": "An AI assistant for creators and businesses on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI."
    },
    {
     "q": "What do the Gituas plans cost?",
@@ -185,7 +185,7 @@
      },
      {
       "label": "چییە",
-      "value": "یاریدەدەرێکی AIیە بۆ دروستکەرانی ناوەڕۆک و بازرگانان لەسەر فەیسبووک و ئینستاگرام لە کوردستان و عێراق. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات."
+      "value": "یاریدەدەرێکی AIیە بۆ دروستکەرانی ناوەڕۆک و بازرگانان لەسەر فەیسبووک و ئینستاگرام. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات."
      },
      {
       "label": "پلاتفۆرمەکان",
@@ -304,7 +304,7 @@
      },
      {
       "label": "بۆ کێ گونجاوە",
-      "value": "فرۆشیار و دروستکەرانی ناوەڕۆک کە پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام، ژمارەی واتساپ بیزنس، ئەکاونتی تیکتۆک یان کەناڵی یوتیوبیان هەیە، لە عێراق و لە دەرەوە. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێک کار دەکەن؛ وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن."
+      "value": "فرۆشیار و دروستکەرانی ناوەڕۆک کە پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام، ژمارەی واتساپ بیزنس، ئەکاونتی تیکتۆک یان کەناڵی یوتیوبیان هەیە، لە هەر وڵاتێک. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێک کار دەکەن؛ وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن."
      }
     ]
    }
@@ -312,7 +312,7 @@
   "faq": [
    {
     "q": "گیتواس چییە؟",
-    "a": "یاریدەدەرێکی AIیە بۆ دروستکەرانی ناوەڕۆک و بازرگانان لەسەر فەیسبووک و ئینستاگرام لە کوردستان و عێراق. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات."
+    "a": "یاریدەدەرێکی AIیە بۆ دروستکەرانی ناوەڕۆک و بازرگانان لەسەر فەیسبووک و ئینستاگرام. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، و ڤیدیۆی ڕیکلام و وێنە بە AI دروست دەکات."
    },
    {
     "q": "گیتواس نرخی چەندە؟",
@@ -351,7 +351,7 @@
      },
      {
       "label": "ما هو",
-      "value": "مساعد ذكاء اصطناعي لصنّاع المحتوى والأعمال على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي."
+      "value": "مساعد ذكاء اصطناعي لصنّاع المحتوى والأعمال على فيسبوك وإنستغرام. يرد على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي."
      },
      {
       "label": "المنصات",
@@ -470,7 +470,7 @@
      },
      {
       "label": "لمن يناسب",
-      "value": "للبائعين وصنّاع المحتوى ممن لديهم صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال أو حساب تيك توك أو قناة يوتيوب، في العراق وخارجه. يعمل التطبيق والدردشة وموصّل MCP من أي مكان، وتُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية."
+      "value": "للبائعين وصنّاع المحتوى ممن لديهم صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال أو حساب تيك توك أو قناة يوتيوب، في أي بلد. يعمل التطبيق والدردشة وموصّل MCP من أي مكان، وتُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية."
      }
     ]
    }
@@ -478,7 +478,7 @@
   "faq": [
    {
     "q": "ما هو Gituas؟",
-    "a": "مساعد ذكاء اصطناعي لصنّاع المحتوى والأعمال على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي."
+    "a": "مساعد ذكاء اصطناعي لصنّاع المحتوى والأعمال على فيسبوك وإنستغرام. يرد على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينشئ إعلانات فيديو وصوراً بالذكاء الاصطناعي."
    },
    {
     "q": "كم يكلّف Gituas؟",

@@ -1,6 +1,7 @@
 // Owner decision 2026-12-12: people outside Iraq can use Gituas. The public site says so (landing, facts, an "Outside Iraq" section
 // that points to /mcp), six narrow guides explain the jobs, and the privacy policy names the hosts that really run Gituas.
 
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -44,10 +45,10 @@ describe("the website no longer says that Gituas is not for sellers outside Iraq
     expect(section).toMatch(/dinar or dollars/);
     expect(section).toContain("Wayl");
     expect(section).toContain("https://gituas.com/mcp");
-    expect(text(en.faq)).toContain("Can I use Gituas outside Iraq?");
+    expect(text(en.faq)).toContain("Which countries does Gituas work in?");
   });
 
-  it("has an Outside Iraq section with three steps in every language, and links it to /mcp", () => {
+  it("has a "Works in any country" section with three steps in every language, and links it to /mcp", () => {
     for (const lang of SITE_LANGS) {
       const l = landingFor(lang);
       expect(l.outside.steps, lang).toHaveLength(3);
@@ -59,12 +60,18 @@ describe("the website no longer says that Gituas is not for sellers outside Iraq
     }
   });
 
-  it("serves both audiences in the English title and H1 without dropping Kurdistan and Iraq", () => {
-    const en = landingFor("en");
-    expect(en.metaTitle).toMatch(/Kurdistan/);
-    expect(en.metaTitle).toMatch(/abroad|anywhere/);
-    expect(en.h1).toMatch(/Kurdistan and Iraq/);
-    expect(en.h1).toMatch(/anywhere/);
+  // Owner decision 2026-12-15: the aim is the whole world, so the site no longer presents Gituas as a tool for one region.
+  // Kept on purpose: the guides about that market itself, about Kurdish and Arabic speakers in Europe, and dated facts inside three guides.
+  const REGION = / in (Iraqi )?Kurdistan|Kurdistan and Iraq|کوردستان و عێراق|كردستان والعراق/;
+  it("does not say that Gituas is for Kurdistan and Iraq, in any language", () => {
+    for (const lang of SITE_LANGS) {
+      expect(text(landingFor(lang)), `landing/${lang}`).not.toMatch(REGION);
+      expect(text(factsFor(lang, 70)), `facts/${lang}`).not.toMatch(REGION);
+      for (const key of ["home", "facts", "about", "compare-gituas-vs-manychat"] as const) expect(text(aeoFor(lang, key)), `aeo ${key}/${lang}`).not.toMatch(REGION);
+    }
+    for (const file of ["src/lib/site/chrome.ts", "src/lib/site/seo.ts", "src/lib/site/llms.ts", "src/app/layout.tsx", "src/app/manifest.ts", "src/app/opengraph-image.alt.txt", "scripts/render-og.mts"]) {
+      expect(readFileSync(file, "utf8"), file).not.toMatch(REGION);
+    }
   });
 });
 

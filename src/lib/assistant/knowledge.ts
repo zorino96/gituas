@@ -125,7 +125,7 @@ function rulesSentence(): string {
 /** What Gituas does and where each thing is (the screens), without the plans. */
 export function product(f: KnowledgeFeatures): string {
   const makes = f.video || f.pictures ? ", makes AI " + [f.pictures ? "pictures" : "", f.video ? "video ads" : ""].filter(Boolean).join(" and ") : "";
-  return `Gituas is a tool for anyone who runs a Facebook Page or Instagram account in Iraqi Kurdistan and Iraq, whatever the purpose (a shop, a brand, a creator, a service). It answers followers' and buyers' comments and messages automatically, publishes posts${makes} and keeps the orders. One connected Facebook Page or Instagram account is one "shop"; a plan is bought per shop and covers Facebook, Instagram, TikTok and YouTube for it.
+  return `Gituas is a tool for anyone who runs a Facebook Page or Instagram account, in any country and whatever the purpose (a shop, a brand, a creator, a service). It answers followers' and buyers' comments and messages automatically, publishes posts${makes} and keeps the orders. One connected Facebook Page or Instagram account is one "shop"; a plan is bought per shop and covers Facebook, Instagram, TikTok and YouTube for it.
 
 On the phone: Gituas is a website that installs on the phone, and is not in the App Store or Google Play. To install it, open Gituas in the browser; on iPhone, in Safari: Share, then Add to Home Screen; on Android, in Chrome: the menu, then Install app. Its icon is then on the home screen.
 

@@ -30,7 +30,7 @@ const splineMono = Spline_Sans_Mono({
 // The defaults of every page that has none of its own (the website's pages set theirs: src/lib/site/seo.ts).
 export const metadata: Metadata = {
   metadataBase: new URL("https://gituas.com"),
-  title: "Gituas — AI replies, orders and video ads for shops in Kurdistan and Iraq",
+  title: "Gituas — AI replies, orders and video ads for shops and creators",
   description:
     "Gituas answers your Facebook and Instagram comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI. Free to start.",
   applicationName: "Gituas",

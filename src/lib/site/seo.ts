@@ -28,9 +28,9 @@ export const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
 export const LOGO_ID = `${SITE_ORIGIN}/#logo`;
 
 const OG_ALT: Record<SiteLang, string> = {
-  en: "Gituas: AI replies, orders and video ads for creators and businesses in Kurdistan and Iraq",
-  ku: "گیتواس: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانی کوردستان و عێراق",
-  ar: "Gituas: ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي لمتاجر كردستان والعراق",
+  en: "Gituas: AI replies, orders and video ads for creators and businesses",
+  ku: "گیتواس: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانت",
+  ar: "Gituas: ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي للمتاجر",
 };
 
 /** The page types that have their own share picture (public/og/<key>-<lang>.png, made by scripts/render-og.mts). */
@@ -115,7 +115,7 @@ export const organization = (): Json => ({
   image: { "@id": LOGO_ID },
   alternateName: ["گیتواس", "جيتواس"],
   description:
-    "Gituas is an AI assistant for shops, creators and businesses in Kurdistan and Iraq. It answers comments and messages, collects orders and makes posts and video ads for Facebook, Instagram, TikTok, YouTube and WhatsApp. On WhatsApp it replies inside the 24-hour window.",
+    "Gituas is an AI assistant for shops, creators and businesses. It answers comments and messages, collects orders and makes posts and video ads for Facebook, Instagram, TikTok, YouTube and WhatsApp. On WhatsApp it replies inside the 24-hour window.",
   email: "hello@gituas.com",
   ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
   contactPoint: {

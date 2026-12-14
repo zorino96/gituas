@@ -1,7 +1,7 @@
 {
   "slug": "gituas-vs-mangbot",
   "published": "2026-12-09",
-  "updated": "2026-12-09",
+  "updated": "2026-12-15",
   "en": {
     "slug": "gituas-vs-mangbot",
     "metaTitle": "Gituas vs MangBot: a neutral comparison, December 2026",
@@ -13,7 +13,7 @@
       {
         "aspect": "What it is",
         "bot": "It calls itself a no-code Facebook bot. It is made by MangBot Limited in Sulaymaniyah, and its interface is in English, Kurdish and Arabic.",
-        "gituas": "An AI assistant for shops and creators in Kurdistan and Iraq: it answers comments and messages, collects orders, and makes posts, pictures and video ads."
+        "gituas": "An AI assistant for shops and creators: it answers comments and messages, collects orders, and makes posts, pictures and video ads."
       },
       {
         "aspect": "Platforms",
@@ -57,7 +57,7 @@
       {
         "h2": "What does Gituas do?",
         "paragraphs": [
-          "Gituas is an AI assistant for shops and creators on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in the language and script the buyer used, takes the price from the product linked to the post, and checks every number in a reply before it is sent. Complaints, haggling, abuse and unclear messages go to a needs-you list instead of getting a guess.",
+          "Gituas is an AI assistant for shops and creators on Facebook and Instagram. It answers comments and messages in the language and script the buyer used, takes the price from the product linked to the post, and checks every number in a reply before it is sent. Complaints, haggling, abuse and unclear messages go to a needs-you list instead of getting a guess.",
           "It also asks for orders step by step in the chat (name, phone, city, address and product or size), makes video ads and pictures on paid plans, schedules posts to Facebook and Instagram, and has an MCP server, so an AI app such as Claude or ChatGPT can work on your connected accounts once you grant permissions."
         ]
       },
@@ -116,7 +116,7 @@
       {
         "aspect": "ئەوە چییە",
         "bot": "خۆی بە بۆتی فەیسبووکی بێ کۆد دەناسێنێت. MangBot Limited لە سلێمانی دروستی کردووە و ڕووکارەکەی بە ئینگلیزی، کوردی و عەرەبییە.",
-        "gituas": "یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە کوردستان و عێراق: وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە، و پۆست و وێنە و ڤیدیۆی ڕیکلام دروست دەکات."
+        "gituas": "یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک: وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە، و پۆست و وێنە و ڤیدیۆی ڕیکلام دروست دەکات."
       },
       {
         "aspect": "پلاتفۆرمەکان",
@@ -160,7 +160,7 @@
       {
         "h2": "گیتواس چی دەکات؟",
         "paragraphs": [
-          "گیتواس یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە فەیسبووک و ئینستاگرام لە کوردستان و عێراق. بە زمان و نووسینی کڕیار وەڵامی کۆمێنت و نامە دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەکی وەڵامەکە پێش ناردن دەپشکنێت. سکاڵا، گفتوگۆی نرخ، جنێو و نامەی نادیار دەچنە لیستی پێویستی بە تۆ، نەک گریمانە.",
+          "گیتواس یاریدەدەری AI یە بۆ دوکان و دروستکەرانی ناوەڕۆک لە فەیسبووک و ئینستاگرام. بە زمان و نووسینی کڕیار وەڵامی کۆمێنت و نامە دەداتەوە، نرخ لەو بەرهەمە وەردەگرێت کە بە پۆستەکەوە بەستراوە، و هەموو ژمارەیەکی وەڵامەکە پێش ناردن دەپشکنێت. سکاڵا، گفتوگۆی نرخ، جنێو و نامەی نادیار دەچنە لیستی پێویستی بە تۆ، نەک گریمانە.",
           "هەروەها لەناو چاتەکەدا هەنگاو بە هەنگاو داواکاری دەپرسێت (ناو، تەلەفۆن، شار، ناونیشان و بەرهەم یان قەبارە)، لە پلانە پارەدارەکاندا ڤیدیۆی ڕیکلام و وێنە دروست دەکات، پۆست بۆ فەیسبووک و ئینستاگرام کاتبەند دەکات، و سێرڤەری MCP ی هەیە، بۆ ئەوەی ئەپی AI وەک Claude یان ChatGPT لەسەر ئەکاونتە بەستراوەکانت کار بکات دوای ئەوەی مۆڵەتەکان دەدەیت."
         ]
       },
@@ -219,7 +219,7 @@
       {
         "aspect": "ما هو",
         "bot": "يصف نفسه بأنه بوت فيسبوك بلا برمجة. تصنعه شركة MangBot Limited في السليمانية، وواجهته بالإنجليزية والكردية والعربية.",
-        "gituas": "مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى في كردستان والعراق: يرد على التعليقات والرسائل، ويجمع الطلبات، ويصنع المنشورات والصور والإعلانات المصورة."
+        "gituas": "مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى: يرد على التعليقات والرسائل، ويجمع الطلبات، ويصنع المنشورات والصور والإعلانات المصورة."
       },
       {
         "aspect": "المنصات",
@@ -263,7 +263,7 @@
       {
         "h2": "ماذا يفعل Gituas؟",
         "paragraphs": [
-          "Gituas مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويفحص كل رقم في الرد قبل إرساله. أما الشكاوى والمساومة والإساءة والرسائل غير الواضحة فتذهب إلى قائمة تحتاجك بدل التخمين.",
+          "Gituas مساعد ذكاء اصطناعي للمتاجر وصنّاع المحتوى على فيسبوك وإنستغرام. يرد على التعليقات والرسائل بلغة المشتري وكتابته، ويأخذ السعر من المنتج المربوط بالمنشور، ويفحص كل رقم في الرد قبل إرساله. أما الشكاوى والمساومة والإساءة والرسائل غير الواضحة فتذهب إلى قائمة تحتاجك بدل التخمين.",
           "كما يسأل عن الطلب خطوة بخطوة داخل المحادثة (الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس)، ويصنع إعلانات مصورة وصوراً في الخطط المدفوعة، ويجدول المنشورات على فيسبوك وإنستغرام، ولديه خادم MCP ليعمل تطبيق ذكاء اصطناعي مثل Claude أو ChatGPT على حساباتك المربوطة بعد أن تمنحه الصلاحيات."
         ]
       },

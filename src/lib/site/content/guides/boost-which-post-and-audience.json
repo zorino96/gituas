@@ -3,7 +3,7 @@
  "en": {
   "slug": "boost-which-post-and-audience",
   "published": "2026-10-14",
-  "updated": "2026-12-09",
+  "updated": "2026-12-15",
   "title": "Which Post Should a Small Shop Boost, and Who Should See It?",
   "metaTitle": "Which Post to Boost and Who Should See It | Gituas",
   "metaDescription": "How a small shop picks the post to boost, the platform, the audience and a daily budget, using its own comments, messages and orders.",
@@ -81,7 +81,7 @@
     "h2": "What are the limits of Boost advice?",
     "paragraphs": [
      "Boost advice is a suggestion, not a guarantee, and it has four limits.",
-     "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI."
+     "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI."
     ],
     "bullets": [
      "Own data only. The cities and interests are learned from the shop's own messages and orders, so a shop with few of them gives the advice little to go on. The age range comes from Instagram follower data or a typical range for the platform.",
@@ -213,7 +213,7 @@
     "h2": "سنووری پێشنیاری بووست چییە؟",
     "paragraphs": [
      "پێشنیاری بووست پێشنیارە نەک گەرەنتی، و چوار سنووری هەیە.",
-     "گیتواس یاریدەدەرێکی زیرەکی دەستکردە بۆ ئەو دوکان و کار و بارانەی لە کوردستان و عێراق لەسەر فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی دەداتەوە، داواکاری کۆ دەکاتەوە، و بە زیرەکی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات."
+     "گیتواس یاریدەدەرێکی زیرەکی دەستکردە بۆ ئەو دوکان و کار و بارانەی لەسەر فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی و ئینگلیزی دەداتەوە، داواکاری کۆ دەکاتەوە، و بە زیرەکی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات."
     ],
     "bullets": [
      "تەنها داتای خودی دوکانەکە. گیتواس شار و حەز و خولیاکان لە نامە و داواکارییەکانی خودی دوکانەکە فێر دەبێت، بۆیە دوکانێک کە نامە و داواکاری کەمی هەیە، شتێکی کەم دەداتە پێشنیارەکە. ڕێژەی تەمەن لە داتای شوێنکەوتووانی ئینستاگرامەوە یان لە ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت.",
@@ -345,7 +345,7 @@
     "h2": "ما حدود اقتراحات الترويج؟",
     "paragraphs": [
      "اقتراحات الترويج مجرد اقتراحات وليست ضماناً، ولها أربعة حدود.",
-     "Gituas مساعد يعمل بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام في كردستان والعراق. يرد على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، ويصنع إعلانات فيديو وصوراً بالذكاء الاصطناعي."
+     "Gituas مساعد يعمل بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام. يرد على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، ويصنع إعلانات فيديو وصوراً بالذكاء الاصطناعي."
     ],
     "bullets": [
      "بيانات المتجر وحدها. يتعرّف Gituas على المدن والاهتمامات من رسائل المتجر وطلباته، فالمتجر الذي لديه القليل منها يعطي الاقتراح مادة قليلة. وتأتي الفئة العمرية من بيانات متابعي إنستغرام أو من نطاق شائع للمنصة.",

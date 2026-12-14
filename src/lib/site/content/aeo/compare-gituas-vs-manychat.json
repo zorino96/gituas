@@ -1,12 +1,12 @@
 {
   "page": "compare/gituas-vs-manychat",
-  "updated": "2026-12-09",
+  "updated": "2026-12-15",
   "en": {
     "blocks": [
       {
         "id": "which-fits-gituas-or-manychat",
         "q": "Should a shop choose Gituas or ManyChat?",
-        "a": "ManyChat suits people who want to build their own conversation automations for channels such as Instagram, Messenger and WhatsApp, while Gituas suits shops in Kurdistan and Iraq that want AI replies in the buyer's language and script, with prices taken from their own product data. Check manychat.com/pricing for ManyChat's current prices.",
+        "a": "ManyChat suits people who want to build their own conversation automations for channels such as Instagram, Messenger and WhatsApp, while Gituas suits shops that want AI replies in the buyer's language and script, with prices taken from their own product data. Check manychat.com/pricing for ManyChat's current prices.",
         "speakable": true,
         "link": {
           "path": "/features/kurdish-arabic-replies",
@@ -30,7 +30,7 @@
       {
         "id": "which-fits-gituas-or-manychat",
         "q": "دوکانێک گیتواس هەڵبژێرێت یان ManyChat؟",
-        "a": "ManyChat بۆ ئەوانە گونجاوە کە دەیانەوێت ئۆتۆماتی گفتوگۆی خۆیان بۆ کەناڵەکانی وەک ئینستاگرام، ماسنجەر و واتساپ دروست بکەن، و گیتواس بۆ ئەو دوکانانەی کوردستان و عێراق گونجاوە کە وەڵامی AI یان دەوێت بە زمان و نووسینی کڕیار و نرخ لە زانیاری بەرهەمەکانی خۆیانەوە وەربگیرێت. بۆ نرخە ئێستاکانی ManyChat، manychat.com/pricing ببینە.",
+        "a": "ManyChat بۆ ئەوانە گونجاوە کە دەیانەوێت ئۆتۆماتی گفتوگۆی خۆیان بۆ کەناڵەکانی وەک ئینستاگرام، ماسنجەر و واتساپ دروست بکەن، و گیتواس بۆ ئەو دوکانانە گونجاوە کە وەڵامی AI یان دەوێت بە زمان و نووسینی کڕیار و نرخ لە زانیاری بەرهەمەکانی خۆیانەوە وەربگیرێت. بۆ نرخە ئێستاکانی ManyChat، manychat.com/pricing ببینە.",
         "speakable": true,
         "link": {
           "path": "/features/kurdish-arabic-replies",
@@ -54,7 +54,7 @@
       {
         "id": "which-fits-gituas-or-manychat",
         "q": "هل أختار Gituas أم ManyChat لمتجري؟",
-        "a": "يناسب ManyChat من يريد بناء أتمتة محادثاته بنفسه لقنوات مثل إنستغرام وماسنجر وواتساب، ويناسب Gituas المتاجر في كردستان والعراق التي تريد ردوداً بالذكاء الاصطناعي بلغة المشتري وكتابته مع أخذ الأسعار من بيانات منتجاتها. وللأسعار الحالية لـ ManyChat راجع manychat.com/pricing.",
+        "a": "يناسب ManyChat من يريد بناء أتمتة محادثاته بنفسه لقنوات مثل إنستغرام وماسنجر وواتساب، ويناسب Gituas المتاجر التي تريد ردوداً بالذكاء الاصطناعي بلغة المشتري وكتابته مع أخذ الأسعار من بيانات منتجاتها. وللأسعار الحالية لـ ManyChat راجع manychat.com/pricing.",
         "speakable": true,
         "link": {
           "path": "/features/kurdish-arabic-replies",

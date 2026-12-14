@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Gituas",
     short_name: "Gituas",
-    description: "AI replies, orders and video ads for shops in Kurdistan and Iraq.",
+    description: "AI replies, orders and video ads for shops and creators.",
     start_url: "/app/assistant",
     scope: "/app",
     id: "/app/assistant",

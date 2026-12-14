@@ -124,8 +124,8 @@ const en: Chrome = {
   sections: { how: "How it works", features: "What Gituas does", audience: "Who it is for", faq: "Frequently asked questions", more: "See all plans and limits", plans: "Plans", read: "Read the guide" },
   guides: {
     title: "Guides",
-    metaTitle: "Guides: automatic replies, orders and video ads in Kurdistan",
-    intro: "Practical guides for creators and businesses that sell on Facebook and Instagram in Kurdistan and Iraq: replies, video ads, voice notes and boosting.",
+    metaTitle: "Guides: automatic replies, orders and video ads with AI",
+    intro: "Practical guides for creators and businesses that sell on Facebook and Instagram: replies, video ads, voice notes and boosting.",
     read: "Read the guide",
     keyFacts: "Key facts",
     steps: "Steps",
@@ -134,12 +134,12 @@ const en: Chrome = {
     updated: "Updated",
   },
   about: {
-    metaTitle: "About Gituas: an AI assistant for sellers in Kurdistan and Iraq",
-    metaDescription: "Who Gituas is for, how it works for sellers in Kurdistan and Iraq, how to contact the team, and which companies Gituas is not affiliated with.",
+    metaTitle: "About Gituas: an AI assistant for sellers",
+    metaDescription: "Who Gituas is for, how it works for sellers, how to contact the team, and which companies Gituas is not affiliated with.",
     title: "About Gituas",
     paragraphs: [
-      "Gituas (Kurdish: گیتواس) is an AI assistant for creators, shops and businesses on Facebook and Instagram in Kurdistan and Iraq. It answers comments and messages in Kurdish and Arabic, collects orders, and makes video ads and pictures with AI.",
-      "It is built for how selling works in Kurdistan and Iraq: a comment under a post, a direct message, then cash on delivery. The interface is in Kurdish (Sorani), Arabic and English, and plans are priced in US dollars and paid through Wayl.",
+      "Gituas (Kurdish: گیتواس) is an AI assistant for creators, shops and businesses on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI.",
+      "It is built for how selling on social media works: a comment under a post, a direct message, then an order. The interface is in Kurdish (Sorani), Arabic and English, and plans are priced in US dollars and paid through Wayl.",
       "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google. Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners.",
     ],
     contactTitle: "Contact",
@@ -150,7 +150,7 @@ const en: Chrome = {
     metaDescription: (f) => `Gituas starts free with no time limit. Basic is ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}. Pay with FIB, ZainCash, QiCard, FastPay or card.`,
     title: "Gituas pricing",
     intro: (f) =>
-      `Gituas, an AI assistant for creators and businesses on Facebook and Instagram in Kurdistan and Iraq, has four plans. Free has no time limit and a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies, whichever comes first. Basic costs ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}, and each one includes a monthly AI credit. When it is spent, your top-up balance takes over. MCP, for connecting your own AI app, is a separate plan. Prices are in US dollars and Wayl takes the payment.`,
+      `Gituas, an AI assistant for creators and businesses on Facebook and Instagram, has four plans. Free has no time limit and a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies, whichever comes first. Basic costs ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}, and each one includes a monthly AI credit. When it is spent, your top-up balance takes over. MCP, for connecting your own AI app, is a separate plan. Prices are in US dollars and Wayl takes the payment.`,
     perMonth: "per month",
     free: "Free",
     usd: enUsd,
@@ -220,7 +220,7 @@ const en: Chrome = {
     terms: "Terms",
     dataDeletion: "Data deletion",
     connectAi: "Connect your AI app",
-    tagline: "Gituas (گیتواس): AI replies, orders and video ads on Facebook and Instagram in Kurdistan and Iraq.",
+    tagline: "Gituas (گیتواس): AI replies, orders and video ads on Facebook and Instagram.",
     rights: "Gituas",
   },
   connectAi: {
@@ -273,7 +273,7 @@ const ku: Chrome = {
   guides: {
     title: "ڕێنماییەکان",
     metaTitle: "ڕێنمایی: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام | گیتواس",
-    intro: "ڕێنمایی کرداری بۆ ئەو ئەکاونتانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن: وەڵامدانەوە، ڕیکلامی ڤیدیۆ، نامەی دەنگی و بووست.",
+    intro: "ڕێنمایی کرداری بۆ ئەو ئەکاونتانەی لە فەیسبووک و ئینستاگرام دەفرۆشن: وەڵامدانەوە، ڕیکلامی ڤیدیۆ، نامەی دەنگی و بووست.",
     read: "ڕێنماییەکە بخوێنەوە",
     keyFacts: "خاڵە سەرەکییەکان",
     steps: "هەنگاوەکان",
@@ -282,12 +282,12 @@ const ku: Chrome = {
     updated: "نوێکراوەتەوە",
   },
   about: {
-    metaTitle: "دەربارەی گیتواس: یاریدەدەری AI بۆ ئەکاونتەکانی کوردستان و عێراق",
-    metaDescription: "گیتواس بۆ کێیە، بۆ فرۆشیارانی کوردستان و عێراق چۆن کار دەکات، چۆن پەیوەندی بە تیمەکەوە بکەیت، و بە کام کۆمپانیاکانەوە پەیوەست نییە.",
+    metaTitle: "دەربارەی گیتواس: یاریدەدەری AI بۆ ئەکاونتەکانت",
+    metaDescription: "گیتواس بۆ کێیە، بۆ فرۆشیاران چۆن کار دەکات، چۆن پەیوەندی بە تیمەکەوە بکەیت، و بە کام کۆمپانیاکانەوە پەیوەست نییە.",
     title: "دەربارەی گیتواس",
     paragraphs: [
-      "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و کارەکانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکاری کۆدەکاتەوە، و بە AI ڤیدیۆ و وێنەی ڕیکلام دروست دەکات.",
-      "بۆ شێوازی فرۆشتنی کوردستان و عێراق دروست کراوە: کۆمێنتێک لە ژێر پۆستێک، نامەیەکی تایبەت، دواتر پارە لە کاتی گەیاندن. ڕووکارەکەی بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە، و نرخی پلانەکان بە دۆلار دیاری کراوە و لە ڕێگای Wayl دەدرێت.",
+      "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و کارەکانەی لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکاری کۆدەکاتەوە، و بە AI ڤیدیۆ و وێنەی ڕیکلام دروست دەکات.",
+      "بۆ شێوازی فرۆشتن لە سۆشیاڵ میدیا دروست کراوە: کۆمێنتێک لە ژێر پۆستێک، نامەیەکی تایبەت، دواتر داواکاری. ڕووکارەکەی بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە، و نرخی پلانەکان بە دۆلار دیاری کراوە و لە ڕێگای Wayl دەدرێت.",
       "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب نیشانەی بازرگانی خاوەنەکانیانن.",
     ],
     contactTitle: "پەیوەندی",
@@ -298,7 +298,7 @@ const ku: Chrome = {
     metaDescription: (f) => `گیتواس بە بەخۆڕایی دەست پێدەکات. بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}. پارەدان لە ڕێگای FIB، زەین کاش، کی کارد، فاست پەی یان کارت.`,
     title: "نرخی گیتواس",
     intro: (f) =>
-      `گیتواس، یاریدەدەری AI بۆ ئەو ئەکاونتانەی لە کوردستان و عێراق لە فەیسبووک و ئینستاگرام دەفرۆشن، چوار پلانی هەیە. بەخۆڕایی کاتی دیاریکراوی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم ${numberIn("ku", f.plans[0].trialOrders)} داواکاری یان ${numberIn("ku", f.plans[0].trialReplies)} وەڵامی AI تێدایە (هەرکامیان زووتر تەواو بێت). بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. کاتێک تەواو دەبێت، باڵانسی زیادکراوت دەست پێدەکات. MCP، بۆ بەستنی ئەپی AI ی خۆت، پلانێکی جیایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت.`,
+      `گیتواس، یاریدەدەری AI بۆ ئەو ئەکاونتانەی لە فەیسبووک و ئینستاگرام دەفرۆشن، چوار پلانی هەیە. بەخۆڕایی کاتی دیاریکراوی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم ${numberIn("ku", f.plans[0].trialOrders)} داواکاری یان ${numberIn("ku", f.plans[0].trialReplies)} وەڵامی AI تێدایە (هەرکامیان زووتر تەواو بێت). بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. کاتێک تەواو دەبێت، باڵانسی زیادکراوت دەست پێدەکات. MCP، بۆ بەستنی ئەپی AI ی خۆت، پلانێکی جیایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت.`,
     perMonth: "مانگانە",
     free: "بەخۆڕایی",
     usd: kuUsd,
@@ -368,7 +368,7 @@ const ku: Chrome = {
     terms: "مەرجەکان",
     dataDeletion: "سڕینەوەی زانیاری",
     connectAi: "ئەپی ژیریی دەستکردەکەت بلکێنە",
-    tagline: "گیتواس (Gituas): وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانی کوردستان و عێراق.",
+    tagline: "گیتواس (Gituas): وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانت.",
     rights: "گیتواس",
   },
   connectAi: {
@@ -421,7 +421,7 @@ const ar: Chrome = {
   guides: {
     title: "الأدلة",
     metaTitle: "الأدلة: الردود التلقائية والطلبات وإعلانات الفيديو | Gituas",
-    intro: "أدلة عملية للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق: الردود وإعلانات الفيديو والرسائل الصوتية والترويج.",
+    intro: "أدلة عملية للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام: الردود وإعلانات الفيديو والرسائل الصوتية والترويج.",
     read: "اقرأ الدليل",
     keyFacts: "أهم النقاط",
     steps: "الخطوات",
@@ -430,12 +430,12 @@ const ar: Chrome = {
     updated: "آخر تحديث",
   },
   about: {
-    metaTitle: "حول Gituas: مساعد بالذكاء الاصطناعي لمتاجر كردستان والعراق",
-    metaDescription: "لمن يُستخدم Gituas، وكيف يعمل مع البائعين في كردستان والعراق، وكيف تتواصل مع الفريق، وما الشركات التي لا يرتبط بها Gituas.",
+    metaTitle: "حول Gituas: مساعد بالذكاء الاصطناعي للمتاجر",
+    metaDescription: "لمن يُستخدم Gituas، وكيف يعمل مع البائعين، وكيف تتواصل مع الفريق، وما الشركات التي لا يرتبط بها Gituas.",
     title: "حول Gituas",
     paragraphs: [
-      "Gituas (بالكردية: گیتواس) مساعد بالذكاء الاصطناعي للمبدعين والأعمال والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق. يردّ على التعليقات والرسائل بالكردية والعربية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
-      "صُمم لطريقة البيع في كردستان والعراق: تعليق تحت منشور، ثم رسالة خاصة، ثم الدفع عند الاستلام. الواجهة بالكردية (السورانية) والعربية والإنجليزية، والخطط مسعّرة بالدولار وتُدفع عبر Wayl.",
+      "Gituas (بالكردية: گیتواس) مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
+      "صُمم لطريقة البيع على مواقع التواصل: تعليق تحت منشور، ثم رسالة خاصة، ثم الطلب. الواجهة بالكردية (السورانية) والعربية والإنجليزية، والخطط مسعّرة بالدولار وتُدفع عبر Wayl.",
       "Gituas منتج مستقل. لا تصنعه Meta أو TikTok أو Google ولا ترعاه ولا تؤيده. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية لأصحابها.",
     ],
     contactTitle: "التواصل",
@@ -446,7 +446,7 @@ const ar: Chrome = {
     metaDescription: (f) => `يبدأ Gituas مجاناً. الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}. الدفع عبر FIB وزين كاش وكي كارد وفاست باي أو البطاقة.`,
     title: "أسعار Gituas",
     intro: (f) =>
-      `Gituas، مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام في كردستان والعراق، له أربع خطط. المجانية بلا مدة محددة وفيها تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رداً بالذكاء الاصطناعي (أيهما أسبق). الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}، وكل منها تشمل رصيداً شهرياً للذكاء الاصطناعي. وعندما ينفد يبدأ رصيد الشحن لديك. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة. الأسعار بالدولار ويتولى Wayl عملية الدفع.`,
+      `Gituas، مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام، له أربع خطط. المجانية بلا مدة محددة وفيها تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رداً بالذكاء الاصطناعي (أيهما أسبق). الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}، وكل منها تشمل رصيداً شهرياً للذكاء الاصطناعي. وعندما ينفد يبدأ رصيد الشحن لديك. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة. الأسعار بالدولار ويتولى Wayl عملية الدفع.`,
     perMonth: "شهرياً",
     free: "مجاني",
     usd: arUsd,
@@ -516,7 +516,7 @@ const ar: Chrome = {
     terms: "الشروط",
     dataDeletion: "حذف البيانات",
     connectAi: "اربط تطبيق الذكاء الاصطناعي",
-    tagline: "Gituas (گیتواس): ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي لمتاجر كردستان والعراق.",
+    tagline: "Gituas (گیتواس): ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي للمتاجر.",
     rights: "Gituas",
   },
   connectAi: {
