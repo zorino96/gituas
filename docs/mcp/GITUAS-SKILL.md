@@ -4,7 +4,7 @@ Instructions for an AI app (Claude, ChatGPT, OpenCode, Claude Code) that is conn
 
 ## What Gituas is
 
-Gituas is an assistant for shops in Kurdistan and Iraq that sell on Facebook and Instagram. Shops and creators outside Iraq use the app, the chat and MCP too. Through MCP you act for ONE workspace (one shop) that the owner approved. You can read the shop's accounts, comments, messages and numbers, and with the matching permission you can publish posts and send replies.
+Gituas is an assistant for shops and creators that sell on Facebook and Instagram. It works in any country. Through MCP you act for ONE workspace (one shop) that the owner approved. You can read the shop's accounts, comments, messages and numbers, and with the matching permission you can publish posts and send replies.
 
 ## Rules you must follow
 

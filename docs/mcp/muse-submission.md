@@ -14,7 +14,7 @@ The owner signs in, accepts the terms, gives the business evidence and presses S
 Name: Gituas. One line: `Answer buyers, reply to comments and publish posts for a shop on Facebook, Instagram, WhatsApp and YouTube.`
 
 ```
-Gituas helps small shops that sell through social media, mainly in Iraq and the Kurdistan Region, in Kurdish, Arabic and English. With this connector Muse can read the comments and messages nobody answered, reply to them, publish or schedule posts, send WhatsApp templates and order notices, and report how the shop did.
+Gituas helps small shops that sell through social media, in Kurdish, Arabic and English. With this connector Muse can read the comments and messages nobody answered, reply to them, publish or schedule posts, send WhatsApp templates and order notices, and report how the shop did.
 
 Better than the browser: one request covers several accounts. "Show me which buyers are still waiting on Facebook, Instagram and WhatsApp" returns one list, and the approved answers go out through each platform's official API, with the result of each one reported back. In a browser the owner opens several inboxes one after another.
 

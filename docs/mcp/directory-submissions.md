@@ -183,7 +183,7 @@ TikTok (5) and YouTube (3)
 - Description (max 2,000; counted below, line breaks as one character each):
 
 ```
-Gituas is an assistant for shops and creators that sell on Facebook, Instagram, TikTok, YouTube and WhatsApp, mainly in Kurdistan and Iraq. This connector lets Claude work with the Gituas workspace you choose. It has 76 tools, limited by the permissions you grant.
+Gituas is an assistant for shops and creators that sell on Facebook, Instagram, TikTok, YouTube and WhatsApp. This connector lets Claude work with the Gituas workspace you choose. It has 76 tools, limited by the permissions you grant.
 
 What Claude can do:
 - Read: accounts, scheduled posts, comments, buyer conversations, insights, WhatsApp templates and number health.
@@ -338,7 +338,7 @@ Order of work: items 8 to 11 are done in code (1.0.3) and need a deploy (`railwa
 `longDescription` (max 4,000; 2,526 chars; PASTE):
 
 ```
-Gituas helps shops and creators that sell on Facebook, Instagram, TikTok, YouTube and WhatsApp, mainly in Kurdistan and Iraq, work with their own accounts from ChatGPT.
+Gituas helps shops and creators that sell on Facebook, Instagram, TikTok, YouTube and WhatsApp work with their own accounts from ChatGPT.
 
 With the permissions you grant on a Gituas consent page, ChatGPT can:
 - Read your workspace: connected Facebook Pages, Instagram accounts, TikTok and YouTube channels, scheduled posts, comments, buyer conversations (Messenger, Instagram DM, WhatsApp) and insights such as reach, followers, messages and orders.
