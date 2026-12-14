@@ -255,7 +255,19 @@ describe("set_autopilot and set_daily_video", () => {
       expect(r?.fix).toContain("Tell the person");
       expect(r?.fix).toContain("mode=DRAFT");
       expect(r?.fix).not.toMatch(/with \./);
-      expect(queries()).toBe(1);
+      // The shop, and the workspace's AI plan.
+      expect(queries()).toBe(2);
+    });
+
+    it("is fine for publishing by itself when the workspace has a paid Gituas AI plan in force, and a problem again once its days ran out", async () => {
+      db.store.findMany.mockResolvedValue([{ ...FREE, fbPageId: "fb1" }]);
+      for (const gituasPlan of ["BASIC", "PRO", "MAX"]) {
+        db.tenant.findUnique.mockResolvedValue({ gituasPlan, gituasPaidUntil: new Date(Date.now() + 86_400_000) });
+        expect(await run("set_autopilot", { mode: "PUBLISH" })).toMatchObject({ status: "ok", problems: [] });
+      }
+      expect(whereOf(db.tenant.findUnique)).toEqual({ id: "t1" });
+      db.tenant.findUnique.mockResolvedValue({ gituasPlan: "PRO", gituasPaidUntil: ago(MIN) });
+      expect((await run("set_autopilot", { mode: "PUBLISH" }))?.problems[0]).toContain("on the free plan");
     });
 
     it("keeps the posts per day as its own line", async () => {
@@ -311,6 +323,18 @@ describe("set_autopilot and set_daily_video", () => {
       expect(await run("set_autopilot", { mode: "OFF" })).toMatchObject({ status: "ok", checked: ["Automatic posts: off"] });
       db.store.findMany.mockResolvedValue([store({ plan: "FREE", pausedReason: "token", videoAutoMode: "OFF" })]);
       expect(await run("set_daily_video", { mode: "OFF" })).toMatchObject({ status: "ok", checked: ["The daily video: off"] });
+    });
+
+    it("is fine for a daily video when the workspace has a paid Gituas AI plan in force, and a problem again once its days ran out", async () => {
+      for (const mode of ["DRAFT", "PUBLISH"]) {
+        db.store.findMany.mockResolvedValue([store({ plan: "FREE", videoAutoMode: mode, fbPageId: "fb1" })]);
+        for (const gituasPlan of ["BASIC", "PRO", "MAX"]) {
+          db.tenant.findUnique.mockResolvedValue({ gituasPlan, gituasPaidUntil: new Date(Date.now() + 86_400_000) });
+          expect(await run("set_daily_video", { mode })).toMatchObject({ status: "ok", problems: [] });
+        }
+        db.tenant.findUnique.mockResolvedValue({ gituasPlan: "PRO", gituasPaidUntil: ago(MIN) });
+        expect((await run("set_daily_video", { mode }))?.problems[0]).toContain("the free plan has no daily video");
+      }
     });
 
     it("is a problem for a daily video on the free plan, in either mode, since none is ever made", async () => {

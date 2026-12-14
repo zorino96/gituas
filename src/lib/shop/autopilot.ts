@@ -10,11 +10,13 @@ import { db } from "@/lib/db";
 import { isJpegPath, isOwnBlobUrl } from "@/lib/merchant/caption";
 import { publishForWorkspace, type PublishInput } from "@/lib/merchant/publish-core";
 import { loadAutopilotSignals } from "@/lib/orders/audience";
-import { effectiveMode, isDue, pickProduct, SLOT_GUARD_MS, slotHours } from "./autopilot-plan";
+import { effectiveMode, isDue, isShopAutoMode, pickProduct, SLOT_GUARD_MS, slotHours } from "./autopilot-plan";
 import { cityHashtags } from "@/lib/orders/hashtags";
 import { formatMoney } from "./money";
 import { hasLinkOrPhone, loadProfile, profileLines, type Profile } from "./profile";
 import { numbersIn } from "./smart";
+import { PLAN_SELECT } from "./plans";
+import { planInForce } from "./tenant-plans";
 
 /**
  * Stores posted per tick; the cron route has 60 seconds in all and one post can take ~40.
@@ -77,14 +79,14 @@ async function runStore(store: {
   id: string;
   tenantId: string;
   plan: string;
+  planPaidUntil: Date | null;
   autoMode: string;
   autoPerDay: number;
   autoLastAt: Date | null;
   fbPageId: string | null;
   igUserId: string | null;
 }, now: number): Promise<"skipped" | "drafted" | "published" | "failed"> {
-  const mode = effectiveMode(store.autoMode, store.plan);
-  if (mode === "OFF") return "skipped";
+  if (!isShopAutoMode(store.autoMode) || store.autoMode === "OFF") return "skipped";
   // Posted within the last slot: nothing to read yet. (This runs every minute for every store.)
   if (store.autoLastAt && now - store.autoLastAt.getTime() < SLOT_GUARD_MS) return "skipped";
   const profile = await loadAutopilotSignals(store.tenantId);
@@ -118,7 +120,9 @@ async function runStore(store: {
   const draft: AutoDraft = { productId: full.id, caption, media: { url, pathname: new URL(url).pathname.slice(1), type: "IMAGE" }, at: new Date(now).toISOString() };
   await db.product.update({ where: { id: full.id }, data: { autoPostedAt: new Date(now) } });
   await db.store.update({ where: { id: store.id }, data: { autoDraft: draft as unknown as Prisma.InputJsonValue } });
-  if (mode === "DRAFT") return "drafted";
+  // Read only now, for a store that really posts: this runs every minute for every store. A failed read counts as Free (a draft).
+  const mode = store.autoMode === "PUBLISH" ? effectiveMode(store.autoMode, (await planInForce(store)).name, null) : store.autoMode;
+  if (mode !== "PUBLISH") return "drafted";
 
   const targets = [store.fbPageId ? "FB" : null, store.igUserId ? "IG" : null].filter((x): x is "FB" | "IG" => !!x);
   if (!targets.length) return "drafted";
@@ -165,7 +169,7 @@ export async function runShopAutopilot(now = Date.now()): Promise<Record<string,
         ...(seen.length ? { id: { notIn: seen } } : {}),
       },
       orderBy: { autoLastAt: { sort: "asc", nulls: "first" } },
-      select: { id: true, tenantId: true, plan: true, autoMode: true, autoPerDay: true, autoLastAt: true, fbPageId: true, igUserId: true },
+      select: { id: true, tenantId: true, ...PLAN_SELECT, autoMode: true, autoPerDay: true, autoLastAt: true, fbPageId: true, igUserId: true },
       take: SCAN_PAGE,
     });
     for (const s of stores) {

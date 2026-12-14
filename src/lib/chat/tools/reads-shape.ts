@@ -691,7 +691,7 @@ const videoLangCode = (v: string | null | undefined): string => (v && VIDEO_LANG
 const storeName = (s: Pick<StoreRow, "name" | "igUsername">): string => s.name || (s.igUsername ? `@${s.igUsername}` : "—");
 
 /** The argument names are the ones set_shop_options takes (likeComments, autoHideSpam, aiReplies, expiryDays, defaultDm, deliveryFee, deliveryTime, aiBrief). */
-export function settingsForModel(s: StoreRow, areas: readonly SettingsArea[], opts: { primary: boolean; videoAvailable: boolean; now: number }): Record<string, unknown> {
+export function settingsForModel(s: StoreRow, areas: readonly SettingsArea[], opts: { primary: boolean; videoAvailable: boolean; now: number; /** The workspace's paid Gituas AI plan in force. */ aiPlan: string | null }): Record<string, unknown> {
   const out: Record<string, unknown> = compact({ id: s.id, name: modelText(storeName(s), 60), primary: opts.primary || undefined, plan: livePlan(s, opts.now) });
   if (areas.includes("replies")) {
     out.replies = compact({
@@ -707,7 +707,7 @@ export function settingsForModel(s: StoreRow, areas: readonly SettingsArea[], op
     });
   }
   if (areas.includes("autopilot")) {
-    out.autopilot = compact({ mode: s.autoMode, worksAs: effectiveMode(s.autoMode, livePlan(s, opts.now)), postsPerDay: s.autoPerDay, lastPostAt: localIso(s.autoLastAt) });
+    out.autopilot = compact({ mode: s.autoMode, worksAs: effectiveMode(s.autoMode, livePlan(s, opts.now), opts.aiPlan), postsPerDay: s.autoPerDay, lastPostAt: localIso(s.autoLastAt) });
   }
   if (areas.includes("video")) {
     out.dailyVideo = compact({
@@ -768,7 +768,7 @@ export function settingsView(
       if (s.defaultDm) items.push({ label: t.automation.defaultDm, value: clip(s.defaultDm, 300) });
     }
     if (areas.includes("autopilot")) {
-      items.push({ label: w.autopilot, value: `${mode(effectiveMode(s.autoMode, livePlan(s, now)))} · ${w.perDay(t.fmt.num(s.autoPerDay))}` });
+      items.push({ label: w.autopilot, value: `${mode(effectiveMode(s.autoMode, own, aiPlan))} · ${w.perDay(t.fmt.num(s.autoPerDay))}` });
     }
     if (areas.includes("video")) {
       items.push({ label: t.video.autoSec, value: `${videoMode(s.videoAutoMode)} · ${w.atHour(t.fmt.digits(`${String(s.videoAutoHour).padStart(2, "0")}:00`))}` });

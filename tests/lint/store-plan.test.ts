@@ -21,8 +21,6 @@ const ALLOWED: Record<string, string> = {
   "src/lib/billing/": "sells, extends, reminds about and ends the shop plan itself",
   "src/app/app/billing/": "the screen that sells and renews the shop plan itself",
   "src/lib/shop/redeem.ts": "gives and takes back the test code, which is stored in the shop plan",
-  "src/lib/shop/autopilot.ts": "being moved to the AI plan in a separate change of automatic posts (effectiveMode)",
-  "src/lib/chat/verify/shop.ts": "its check of automatic posts is part of that same separate change",
 };
 
 /** The code without its comments (a comment may name the column). Strings with "//" in them (links) are kept. */

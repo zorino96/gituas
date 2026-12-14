@@ -4,6 +4,7 @@ import Link from "next/link";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import type { AutoDraft } from "@/lib/shop/autopilot";
+import { effectiveMode } from "@/lib/shop/autopilot-plan";
 import { loadShopState } from "@/lib/shop/state";
 import { studioReadyFor } from "@/lib/studio/ready";
 import { loadConnections, requireWorkspace } from "../data";
@@ -41,7 +42,7 @@ export default async function AutopilotPage({ searchParams }: { searchParams: Pr
       key={store.id}
       store={storeView(store, ws.region, zoneOf(ws))}
       stores={await storeChoices(ws.id, state.stores, state.store.id)}
-      paid={state.usage.plan !== "FREE"}
+      paid={effectiveMode("PUBLISH", state.usage.plan, state.usage.aiPlan) === "PUBLISH"}
       lastDraft={draft?.media?.url ? { caption: draft.caption, thumb: draft.media.url, at: draft.at } : null}
       studio={studioReadyFor(ws.id)}
     />

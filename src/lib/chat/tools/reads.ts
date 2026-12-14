@@ -784,7 +784,7 @@ const get_settings = defineRead({
       data: compact({
         area: args.area,
         shops: rows.map((s) => {
-          const out = settingsForModel(s, areas, { primary: s.id === primary, videoAvailable, now });
+          const out = settingsForModel(s, areas, { primary: s.id === primary, videoAvailable, now, aiPlan });
           // The workspace's paid plan is the plan; a number of posts a day says nothing while automatic posts are off.
           if (aiPlan && out.plan !== "UNLIMITED") out.plan = aiPlan;
           if (out.autopilot && s.autoMode === "OFF") delete (out.autopilot as { postsPerDay?: number }).postsPerDay;
