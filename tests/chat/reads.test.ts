@@ -884,6 +884,25 @@ describe("settings and plan", () => {
     }
   });
 
+  it("says automatic posts really go out with a paid AI plan, and are only prepared on Free", async () => {
+    db.store.findMany.mockResolvedValue([{ ...store, plan: "FREE", planPaidUntil: null, autoMode: "PUBLISH" }]);
+    const look = async () => {
+      const r = await call("get_settings", { area: "autopilot" });
+      return { worksAs: (r.data as { shops: { autopilot: { worksAs: string } }[] }).shops[0].autopilot.worksAs, card: json(r.view) };
+    };
+    const free = await look();
+    expect(free.worksAs).toBe("DRAFT");
+    expect(free.card).toContain("Prepare only");
+    vi.mocked(aiPlanOf).mockResolvedValue("BASIC");
+    try {
+      const paid = await look();
+      expect(paid.worksAs).toBe("PUBLISH");
+      expect(paid.card).toContain("Post automatically");
+    } finally {
+      vi.mocked(aiPlanOf).mockResolvedValue(null);
+    }
+  });
+
   it("picks the shop of the connected account as the main one", () => {
     const stores = [
       { id: "a", fbPageId: "x", igUserId: null },

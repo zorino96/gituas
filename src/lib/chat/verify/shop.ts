@@ -27,6 +27,7 @@ import { currentZone } from "@/lib/zone-scope";
 import { effectiveMode } from "@/lib/shop/autopilot-plan";
 import { parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import { formatMoney } from "@/lib/shop/money";
+import { aiPlanOf } from "@/lib/shop/tenant-plans";
 import { attachmentsOf, clip, say, words, type Say, type Words } from "../tools/writes-common";
 import type { ToolCtx, VerifyFn, VerifyReport } from "../types";
 
@@ -260,8 +261,8 @@ const setAutoReplies: VerifyFn = async (ctx, args) => {
 
 /**
  * A mode that is saved but that the engine will not carry out as asked. The checks follow the engine itself: runShopAutopilot
- * (shop/autopilot.ts) skips a paused shop and turns PUBLISH into DRAFT on the free plan (effectiveMode), and with no Facebook page or
- * Instagram account it only prepares the post; runVideoAutomation (advideo/auto.ts) takes no free or paused shop, and posts the video
+ * (shop/autopilot.ts) skips a paused shop and turns PUBLISH into DRAFT when neither the shop nor the workspace has a paid plan (effectiveMode), and with no Facebook page or
+ * Instagram account it only prepares the post; runVideoAutomation (advideo/auto.ts) takes no paused shop and none without a paid plan (its own or the workspace's), and posts the video
  * only to the connected accounts. The plan is the stored one: a lapsed plan is set back to FREE by the billing cron.
  */
 interface NotHonoured {
@@ -290,11 +291,11 @@ const POSTS_NO_ACCOUNT = words(
   "Saved, but no Facebook or Instagram page is connected, so the posts are only prepared and do not go out by themselves.",
 );
 
-function postsNotHonoured(s: { autoMode: string; plan: string; pausedReason: string | null; fbPageId: string | null; igUserId: string | null }): NotHonoured | null {
+function postsNotHonoured(s: { autoMode: string; plan: string; pausedReason: string | null; fbPageId: string | null; igUserId: string | null }, aiPlan: string | null): NotHonoured | null {
   if (s.autoMode !== "DRAFT" && s.autoMode !== "PUBLISH") return null;
   if (s.pausedReason) return { line: POSTS_PAUSED, fix: REPAIR_PAUSED };
   if (s.autoMode !== "PUBLISH") return null;
-  if (effectiveMode(s.autoMode, s.plan) !== "PUBLISH") {
+  if (effectiveMode(s.autoMode, s.plan, aiPlan) !== "PUBLISH") {
     return { line: POSTS_FREE_PLAN, fix: "The free plan cannot publish by itself: the engine only prepares drafts. Do not call set_autopilot with PUBLISH again. Tell the person; offer mode=DRAFT (prepares posts for review) or a paid plan." };
   }
   if (!s.fbPageId && !s.igUserId) return { line: POSTS_NO_ACCOUNT, fix: `${NO_ACCOUNT}, so PUBLISH only prepares drafts. Do not call set_autopilot again: tell the person to connect a page first.` };
@@ -317,9 +318,9 @@ const VIDEO_NO_ACCOUNT = words(
   "Saved, but no Facebook or Instagram page is connected, so the video is made but not posted.",
 );
 
-function videoNotHonoured(s: { videoAutoMode: string; plan: string; pausedReason: string | null; fbPageId: string | null; igUserId: string | null }, plan?: VideoAutoPlan | null): NotHonoured | null {
+function videoNotHonoured(s: { videoAutoMode: string; plan: string; pausedReason: string | null; fbPageId: string | null; igUserId: string | null }, aiPlan: string | null, plan?: VideoAutoPlan | null): NotHonoured | null {
   if (s.videoAutoMode !== "DRAFT" && s.videoAutoMode !== "PUBLISH") return null;
-  if (s.plan === "FREE") {
+  if (s.plan === "FREE" && !aiPlan) {
     return { line: VIDEO_FREE_PLAN, fix: "The free plan makes no daily video, so nothing will be made. Do not call set_daily_video again. Tell the person; offer a paid plan, or mode=OFF to switch it off." };
   }
   if (s.pausedReason) return { line: VIDEO_PAUSED, fix: REPAIR_PAUSED };
@@ -337,7 +338,9 @@ const setAutopilot: VerifyFn = async (ctx, args) => {
   const s = await theStore(ctx);
   if (!s) return null;
   // Only when the stored mode is the asked one: a different mode is already a problem of its own.
-  const note = s.autoMode === mode ? postsNotHonoured(s) : null;
+  // The workspace's AI plan matters only for publishing by itself from a shop whose own plan is Free.
+  const aiPlan = mode === "PUBLISH" && s.plan === "FREE" ? await aiPlanOf(ctx.tenantId) : null;
+  const note = s.autoMode === mode ? postsNotHonoured(s, aiPlan) : null;
   const cmps: Cmp[] = note ? [] : [cmp(L.autopilot, s.autoMode === mode, POST_MODE[s.autoMode] ?? plain(s.autoMode), POST_MODE[mode], `mode=${mode}`)];
   if (typeof a.perDay === "number") cmps.push(cmp(L.perDay, s.autoPerDay === a.perDay, count(s.autoPerDay), count(a.perDay), `perDay=${a.perDay}`));
   return report(ctx.lang, cmps, {
@@ -420,7 +423,9 @@ const setDailyVideo: VerifyFn = async (ctx, args) => {
     else if (stored === null) planBad.push(PLAN_MISSING[ctx.lang]);
     else planCmps = planComparisons(a, stored);
   }
-  const note = mode && s.videoAutoMode === mode ? videoNotHonoured(s, stored) : null;
+  // A workspace's paid AI plan brings videos to a shop whose own plan is Free (advideo/auto.ts).
+  const aiPlan = mode && mode !== "OFF" && s.plan === "FREE" ? await aiPlanOf(ctx.tenantId) : null;
+  const note = mode && s.videoAutoMode === mode ? videoNotHonoured(s, aiPlan, stored) : null;
   const cmps: Cmp[] = !mode || note ? [] : [cmp(L.dailyVideo, s.videoAutoMode === mode, VIDEO_MODE[s.videoAutoMode] ?? plain(s.videoAutoMode), VIDEO_MODE[mode], `mode=${mode}`)];
   if (typeof a.hour === "number") {
     const hour = Math.round(a.hour);

@@ -14,10 +14,19 @@ const p = (id: string, name: string, postedDaysAgo: number | null, extra: Partia
 });
 
 it("autopilot: free shops only prepare; paid shops may publish; junk is off", () => {
-  expect(effectiveMode("PUBLISH", "FREE")).toBe("DRAFT");
-  expect(effectiveMode("PUBLISH", "MERCHANT")).toBe("PUBLISH");
-  expect(effectiveMode("PUBLISH", "PRO")).toBe("PUBLISH");
-  expect(effectiveMode("nope", "PRO")).toBe("OFF");
+  expect(effectiveMode("PUBLISH", "FREE", null)).toBe("DRAFT");
+  expect(effectiveMode("PUBLISH", "MERCHANT", null)).toBe("PUBLISH");
+  expect(effectiveMode("PUBLISH", "PRO", null)).toBe("PUBLISH");
+  expect(effectiveMode("nope", "PRO", null)).toBe("OFF");
+});
+
+it("autopilot: a paid Gituas AI plan publishes from a shop whose own plan is Free", () => {
+  for (const ai of ["BASIC", "PRO", "MAX"]) expect(effectiveMode("PUBLISH", "FREE", ai)).toBe("PUBLISH");
+  expect(effectiveMode("PUBLISH", "FREE", "FREE")).toBe("DRAFT");
+  // A paid plan never turns on what the shop did not choose.
+  expect(effectiveMode("DRAFT", "FREE", "PRO")).toBe("DRAFT");
+  expect(effectiveMode("OFF", "FREE", "PRO")).toBe("OFF");
+  expect(effectiveMode("nope", "FREE", "PRO")).toBe("OFF");
 });
 
 it("autopilot: slots use buyer hours, filled with evening defaults, capped at 3", () => {

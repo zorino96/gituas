@@ -23,10 +23,13 @@ export function isShopAutoMode(v: unknown): v is ShopAutoMode {
   return typeof v === "string" && (SHOP_AUTO_MODES as readonly string[]).includes(v);
 }
 
-/** Posting without a person is a paid feature; a free shop only gets the post prepared. */
-export function effectiveMode(mode: string, plan: StorePlan | string): ShopAutoMode {
+/**
+ * Posting without a person is a paid feature; a free shop only gets the post prepared. Paid is the shop's own plan or the
+ * workspace's Gituas AI plan in force (`aiPlan`, as aiPlanOf gives it: null when there is none or its days ran out).
+ */
+export function effectiveMode(mode: string, plan: StorePlan | string, aiPlan: string | null): ShopAutoMode {
   if (!isShopAutoMode(mode)) return "OFF";
-  return mode === "PUBLISH" && plan === "FREE" ? "DRAFT" : mode;
+  return mode === "PUBLISH" && plan === "FREE" && (!aiPlan || aiPlan === "FREE") ? "DRAFT" : mode;
 }
 
 /** The Baghdad hours to post at: the hours buyers write most, else the default evening slots. */
