@@ -40,6 +40,14 @@ export function clientFamily(redirectUris: readonly string[]): ClientFamily | un
   return isOpenAi ? "openai" : undefined;
 }
 
+/** True when the client registered with an address of Claude's own sites (claude.ai, the desktop and phone apps and Claude Code's account connectors all use it). */
+export function isClaudeClient(redirectUris: readonly string[]): boolean {
+  return redirectUris.some((uri) => {
+    const r = hostOf(uri);
+    return r?.scheme === "https" && onHosts(r.host, ["claude.ai", "claude.com"]);
+  });
+}
+
 /** The brand a client name imitates when its redirect address is not that brand's; null when nothing looks off. */
 export function imitatedBrand(clientName: string, redirectUri: string): string | null {
   const brand = BRANDS.find((b) => b.match.test(clientName));

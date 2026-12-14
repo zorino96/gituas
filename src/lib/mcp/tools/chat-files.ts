@@ -18,7 +18,7 @@ import { can } from "@/lib/workspace/roles";
 /** As many as one carousel holds. */
 export const MAX_CHAT_FILES = 10;
 /** The file passes through our memory here (an upload link goes straight to storage), so a very large video still takes the link. */
-const MAX_BYTES = 100 * 1024 * 1024;
+export const MAX_CHAT_FILE_BYTES = 100 * 1024 * 1024;
 const TOTAL_MS = 50_000;
 const HOPS = 4;
 const USE_LINK = "get_upload_link gives a personal link that takes larger files.";
@@ -28,7 +28,8 @@ export interface ChatFileDeps {
   now: () => number;
 }
 
-class FileProblem extends Error {}
+/** A reason the person may read. */
+export class FileProblem extends Error {}
 
 type Sort = { kind: "image" | "video"; type: string; ext: string };
 
@@ -52,7 +53,7 @@ async function download(raw: string, deps: ChatFileDeps, deadline: number): Prom
     if (url.protocol !== "https:") throw new FileProblem("The file address is not https.");
     const left = deadline - deps.now();
     if (left <= 0) throw new FileProblem(`The file took too long to arrive. ${USE_LINK}`);
-    const r = await deps.transport(url, { timeoutMs: left, maxBytes: MAX_BYTES });
+    const r = await deps.transport(url, { timeoutMs: left, maxBytes: MAX_CHAT_FILE_BYTES });
     const to = r.headers.location;
     if (r.status >= 300 && r.status < 400 && typeof to === "string") {
       url = checkUrl(to, url);
@@ -65,10 +66,27 @@ async function download(raw: string, deps: ChatFileDeps, deadline: number): Prom
   throw new FileProblem("The file address redirects too many times.");
 }
 
+/** A picture or video as it is stored: JPEG for every picture (Instagram and TikTok take nothing else), a video as it came. */
+export async function readyFile(body: Buffer): Promise<Sort & { body: Buffer }> {
+  const sort = sortOf(body);
+  if (!sort) throw new FileProblem("The file is not a JPEG, PNG or WebP picture or an MP4 or MOV video.");
+  if (sort.kind === "video" || sort.ext === "jpg") return { ...sort, body };
+  // A see-through picture gets a white ground instead of a black one.
+  return { kind: "image", type: "image/jpeg", ext: "jpg", body: await sharp(body).rotate().flatten({ background: "#ffffff" }).jpeg({ quality: 92 }).toBuffer() };
+}
+
 const PLAIN: Record<string, string> = {
   "Too many uploads today": "The workspace reached its number of uploads for today.",
   "Not allowed": "This workspace role may not use this tool.",
 };
+
+/** The sentence for the person; an unexpected error is logged in a few words, never with an address (it opens the person's file). */
+export function plainReason(e: unknown): string {
+  const m = e instanceof Error ? e.message : "";
+  if (e instanceof FileProblem) return m;
+  if (!PLAIN[m]) console.warn(`mcp add_chat_files: ${m.slice(0, 60).replace(/https?:\S+/g, "(address)")}`);
+  return PLAIN[m] ?? "The file could not be copied.";
+}
 
 const fileShape = z.object({
   download_url: z.string().max(8000).describe("The temporary address of the file, as the app supplies it."),
@@ -99,14 +117,7 @@ export function chatFilesTool(deps: ChatFileDeps = { transport: nodeTransport, n
       const media: { id: string; kind: string }[] = [];
       for (const [i, file] of parsed.data.entries()) {
         try {
-          let body = await download(file.download_url, deps, deadline);
-          let sort = sortOf(body);
-          if (!sort) throw new FileProblem("The file is not a JPEG, PNG or WebP picture or an MP4 or MOV video.");
-          if (sort.kind === "image" && sort.ext !== "jpg") {
-            // Instagram and TikTok take JPEG only; a see-through picture gets a white ground instead of a black one.
-            body = await sharp(body).rotate().flatten({ background: "#ffffff" }).jpeg({ quality: 92 }).toBuffer();
-            sort = { kind: "image", type: "image/jpeg", ext: "jpg" };
-          }
+          const { body, ...sort } = await readyFile(await download(file.download_url, deps, deadline));
           const key = withRandomSuffix(`merchant/${ws.id}/mcp/${sort.kind}.${sort.ext}`);
           const rule = await uploadRuleFor(ws, key);
           if (body.length > rule.max) throw new FileProblem(`The file is larger than the ${Math.round(rule.max / 1048576)} MB this plan takes.`);
@@ -119,10 +130,7 @@ export function chatFilesTool(deps: ChatFileDeps = { transport: nodeTransport, n
             throw e;
           }
         } catch (e) {
-          const m = e instanceof Error ? e.message : "";
-          // The reason in one word, never the address: it opens the person's file.
-          if (!(e instanceof FileProblem)) console.warn(`mcp add_chat_files: ${m.slice(0, 60).replace(/https?:\S+/g, "(address)")}`);
-          const why = e instanceof FileProblem ? m : (PLAIN[m] ?? "The file could not be copied.");
+          const why = plainReason(e);
           const done = media.length ? ` The ${media.length} before it were stored: ${JSON.stringify(media)}.` : "";
           return refuse(`File ${i + 1} of ${parsed.data.length} was not stored. ${why}${done}`);
         }

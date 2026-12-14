@@ -2,7 +2,7 @@
 // { userId, tenantId, role, scopes }. Cookies are never read. Only SHA-256 digests are looked up; the role is re-read from
 // Membership on every request, so a removed or demoted member loses access at once.
 import { db } from "@/lib/db";
-import { clientFamily, type ClientFamily } from "@/lib/mcp/client-trust";
+import { clientFamily, isClaudeClient, type ClientFamily } from "@/lib/mcp/client-trust";
 import { canUseAssistant, type Role } from "@/lib/workspace/roles";
 import { touchActive } from "@/lib/workspace/team-active";
 import { parseScopes, sha256hex, type McpScope } from "@/lib/mcp/tokens";
@@ -18,17 +18,21 @@ export interface McpAuth {
   scopes: McpScope[];
   /** Set when the token belongs to an OAuth client ChatGPT registered; left out for Claude, every other app and API keys. */
   client?: ClientFamily;
+  /** Set when the token belongs to an OAuth client Claude registered: only there can a file of the conversation be sent to us (claude-files.ts). */
+  fromClaude?: true;
   /** The workspace's time zone when it is not Baghdad's: the clock of every time a tool takes or returns. */
   zone?: string;
 }
 
-/** The app behind a grant, from the redirect addresses its OAuth client registered. Unknown or unreadable: undefined (the default wording). */
-async function familyOf(clientId: string): Promise<ClientFamily | undefined> {
+/** The app behind a grant, from the redirect addresses its OAuth client registered. Unknown or unreadable: nothing (the default wording). */
+async function appOf(clientId: string): Promise<Pick<McpAuth, "client" | "fromClaude">> {
   try {
     const client = await db.mcpClient.findUnique({ where: { clientId }, select: { redirectUris: true } });
-    return client ? clientFamily(client.redirectUris) : undefined;
+    const family = client ? clientFamily(client.redirectUris) : undefined;
+    if (family) return { client: family };
+    return client && isClaudeClient(client.redirectUris) ? { fromClaude: true } : {};
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -70,6 +74,6 @@ export async function authenticate(req: Request): Promise<McpAuth | null> {
   ).catch(() => undefined);
 
   const zone = zoneOf(m.tenant);
-  const client = found.clientId ? await familyOf(found.clientId) : undefined;
-  return { kind: found.kind, id: found.id, userId: found.userId, tenantId: found.tenantId, role: m.role, scopes: parseScopes(found.scopes), ...(client ? { client } : {}), ...(zone !== DEFAULT_ZONE ? { zone } : {}) };
+  const app = found.clientId ? await appOf(found.clientId) : {};
+  return { kind: found.kind, id: found.id, userId: found.userId, tenantId: found.tenantId, role: m.role, scopes: parseScopes(found.scopes), ...app, ...(zone !== DEFAULT_ZONE ? { zone } : {}) };
 }

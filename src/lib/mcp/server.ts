@@ -13,6 +13,7 @@ import { MCP_LOGO_URL, MCP_TITLE, mcpInfoUrl } from "@/lib/mcp/public-info";
 import { hasScope, type McpScope } from "@/lib/mcp/tokens";
 import { soonRule } from "@/lib/platform/coming-soon";
 import { mcpTools } from "@/lib/mcp/tools";
+import { claudeFilesFor, claudeFileTool } from "@/lib/mcp/claude-files";
 import { openAiTools } from "@/lib/mcp/tools/chat-files";
 import { openAiText } from "@/lib/mcp/tools/text";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
@@ -52,16 +53,18 @@ export function instructionsNow(env: Record<string, string | undefined> = proces
   return rule ? `${BASE_INSTRUCTIONS} ${rule}` : BASE_INSTRUCTIONS;
 }
 
-/** ChatGPT can hand over a file of the conversation itself, so the person is not sent to an upload page. */
+/** ChatGPT and Claude can hand over a file of the conversation itself, so the person is not sent to an upload page. */
 const CHAT_FILE_RULE =
   "add_chat_files before posting or sending a picture or video of this conversation, whether the user attached it or it was generated here: it returns the media_id, so do this yourself and do not send the user to an upload page. Only when add_chat_files fails or the file is not in the conversation: get_upload_link, then list_media.";
 
-/** Every tool one caller may be offered: ChatGPT has its own extra ones. */
-const offered = (auth: Pick<McpAuth, "client">): McpToolDef[] => (auth.client === "openai" ? [...mcpTools, ...openAiTools] : mcpTools);
+/** Every tool one caller may be offered: ChatGPT, and Claude where its file transfers are switched on, each have their own add_chat_files. */
+const offered = (auth: Pick<McpAuth, "client" | "fromClaude" | "tenantId">): McpToolDef[] =>
+  auth.client === "openai" ? [...mcpTools, ...openAiTools] : claudeFilesFor(auth) ? [...mcpTools, claudeFileTool] : mcpTools;
 
 /** The instructions for one caller. ChatGPT gets no payment link (plan-voice.ts), so its instructions name none; every other app reads instructionsNow() as it is. */
-export function instructionsFor(auth: Pick<McpAuth, "client">): string {
+export function instructionsFor(auth: Pick<McpAuth, "client" | "fromClaude" | "tenantId">): string {
   const text = instructionsNow();
+  if (claudeFilesFor(auth)) return text.replace(UPLOAD_RULE, CHAT_FILE_RULE);
   if (auth.client !== "openai") return text;
   return text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan.").replace(UPLOAD_RULE, CHAT_FILE_RULE);
 }

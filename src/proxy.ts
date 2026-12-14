@@ -106,5 +106,6 @@ function answer(request: NextRequest): NextResponse {
 
 export const config = {
   // Everything except build assets; routeFor itself lets APIs, media and files through.
-  matcher: ["/((?!_next/static|_next/image).*)"],
+  // api/mcp/file takes whole files: a body that passes through here is cut at 10 MB.
+  matcher: ["/((?!_next/static|_next/image|api/mcp/file).*)"],
 };

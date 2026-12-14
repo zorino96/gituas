@@ -5,6 +5,8 @@ import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { takeCall } from "@/lib/mcp/rate";
 import { mcpInfoUrl } from "@/lib/mcp/public-info";
+import { claudeFilesOn } from "@/lib/mcp/claude-files";
+import { handleModern, isModernRequest } from "@/lib/mcp/modern";
 import { handleMcp } from "@/lib/mcp/server";
 
 export const runtime = "nodejs";
@@ -26,6 +28,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!mcpTenantAllowed(auth.tenantId)) return off();
   const wait = takeCall(auth.id);
   if (wait > 0) return rpcError(429, -32002, "Too many calls. Try again in a minute.", { "retry-after": String(wait) });
+  if (claudeFilesOn() && (await isModernRequest(req))) return handleModern(req, auth);
   return handleMcp(req, auth);
 }
 

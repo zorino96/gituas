@@ -8,12 +8,12 @@ import { db } from "@/lib/db";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { randomToken, safeEqual, sha256hex } from "@/lib/mcp/tokens";
 
-export type McpLinkPurpose = "connect" | "upload" | "tiktok";
+export type McpLinkPurpose = "connect" | "upload" | "tiktok" | "chatfile" | "chatcall";
 export const LINK_TTL_MS = 15 * 60 * 1000;
 /** Links one workspace may ask for in an hour, per purpose (a brake on a runaway AI app). */
 export const LINKS_PER_HOUR = 10;
 
-const PATHS: Record<McpLinkPurpose, string> = { connect: "/mcp-link/connect", upload: "/mcp-link/upload", tiktok: "/mcp-link/tiktok" };
+const PATHS: Record<McpLinkPurpose, string> = { connect: "/mcp-link/connect", upload: "/mcp-link/upload", tiktok: "/mcp-link/tiktok", chatfile: "/api/mcp/file", chatcall: "" };
 
 function mac(purpose: McpLinkPurpose, rand: string, secret: string): string {
   const key = createHmac("sha256", secret).update("gituas-mcp-link-key").digest();
@@ -41,18 +41,22 @@ export async function linkRoom(tenantId: string, purpose: McpLinkPurpose, now = 
 
 /** Makes a link for this person and workspace. Returns the address to hand over (the only time the token exists in the clear). */
 export async function createLink(
-  o: { purpose: McpLinkPurpose; userId: string; tenantId: string; payload?: Prisma.InputJsonObject },
+  o: { purpose: McpLinkPurpose; userId: string; tenantId: string; payload?: Prisma.InputJsonObject; ttlMs?: number },
   now = new Date(),
-): Promise<{ url: string; expiresAt: Date }> {
+): Promise<{ id: string; url: string; expiresAt: Date }> {
   const secret = secretOrThrow();
   const rand = randomToken();
   const token = `${rand}.${mac(o.purpose, rand, secret)}`;
-  const expiresAt = new Date(now.getTime() + LINK_TTL_MS);
-  await db.mcpLink.create({
+  const expiresAt = new Date(now.getTime() + (o.ttlMs ?? LINK_TTL_MS));
+  const row = await db.mcpLink.create({
+    select: { id: true },
     data: { tokenHash: sha256hex(token), purpose: o.purpose, userId: o.userId, tenantId: o.tenantId, payload: o.payload ?? {}, expiresAt },
   });
-  return { url: `${SITE_ORIGIN}${PATHS[o.purpose]}?t=${token}`, expiresAt };
+  return { id: row?.id, url: `${SITE_ORIGIN}${PATHS[o.purpose]}?t=${token}`, expiresAt };
 }
+
+/** The token inside a link made above. */
+export const tokenIn = (url: string): string => url.slice(url.indexOf("?t=") + 3);
 
 export interface LinkInfo {
   id: string;
