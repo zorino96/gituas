@@ -74,5 +74,15 @@ describe("mcp tokens", () => {
     expect(redirectUriRegistered("https://claude.ai/cb", reg)).toBe(true);
     expect(redirectUriRegistered("https://claude.ai/cb/", reg)).toBe(false);
     expect(redirectUriRegistered("https://claude.ai/cb?x=1", reg)).toBe(false);
+    expect(redirectUriRegistered("https://claude.ai:8443/cb", reg)).toBe(false);
+  });
+
+  it("lets only the port of an address on the person's own computer differ", () => {
+    const reg = ["http://127.0.0.1:4100/callback", "https://antigravity.google/oauth-callback"];
+    expect(redirectUriRegistered("http://127.0.0.1:53219/callback", reg)).toBe(true);
+    expect(redirectUriRegistered("https://antigravity.google/oauth-callback", reg)).toBe(true);
+    for (const bad of ["http://127.0.0.1:53219/other", "http://localhost:53219/callback", "http://127.0.0.1.evil.com:4100/callback", "https://127.0.0.1:4100/callback", "http://127.0.0.1:4100/callback?x=1", "http://u@127.0.0.1:4100/callback"]) {
+      expect(redirectUriRegistered(bad, reg), bad).toBe(false);
+    }
   });
 });

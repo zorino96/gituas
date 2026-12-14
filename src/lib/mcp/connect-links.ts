@@ -32,15 +32,23 @@ export function opencodeCommand(url: string = MCP_URL): string {
 opencode mcp auth ${MCP_NAME}`;
 }
 
-/** Generic JSON snippet for OpenCode and other clients (OAuth sign-in; keys go in an Authorization header). */
+/** Gituas in Claude's own directory. Added from there it can receive the files of a conversation, which an address added by hand cannot. */
+export const CLAUDE_LISTING = "https://claude.ai/plugins/id/plugin_01GXsqJicC3hxrKVnL14qyvS?via=directory";
+
+/** Google Antigravity: the entry of its MCP config (the field is serverUrl there). The terminal version takes the command in the steps. */
+export function antigravitySnippet(url: string = MCP_URL): string {
+  return JSON.stringify({ mcpServers: { [MCP_NAME]: { serverUrl: url } } }, null, 2);
+}
+
+/** Generic JSON snippet in the form most apps read (OAuth sign-in; keys go in an Authorization header). */
 export function jsonSnippet(url: string = MCP_URL): string {
-  return JSON.stringify({ mcp: { [MCP_NAME]: { type: "remote", url, enabled: true } } }, null, 2);
+  return JSON.stringify({ mcpServers: { [MCP_NAME]: { type: "http", url } } }, null, 2);
 }
 
 /** Same snippet for a client without OAuth: the gk_ key is sent as a Bearer header (the user pastes their own key over the placeholder). */
 export function jsonSnippetWithKey(url: string = MCP_URL): string {
   return JSON.stringify(
-    { mcp: { [MCP_NAME]: { type: "remote", url, enabled: true, headers: { Authorization: "Bearer gk_YOUR_KEY" } } } },
+    { mcpServers: { [MCP_NAME]: { type: "http", url, headers: { Authorization: "Bearer gk_YOUR_KEY" } } } },
     null,
     2,
   );

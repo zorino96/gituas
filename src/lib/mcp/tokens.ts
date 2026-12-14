@@ -107,7 +107,21 @@ export function isValidRedirectUri(uri: string): boolean {
   return CUSTOM_SCHEME.test(scheme);
 }
 
-/** Authorize-time check: the redirect_uri must exactly equal a registered one. */
+/** An address on the person's own computer without its port, or null for any other address. */
+function loopbackWithoutPort(uri: string): string | null {
+  if (!isValidRedirectUri(uri)) return null;
+  const u = new URL(uri);
+  if (u.protocol !== "http:") return null;
+  u.port = "";
+  return u.href;
+}
+
+/**
+ * Authorize-time check: the redirect_uri must exactly equal a registered one. The one exception is RFC 8252 section 7.3: for an address on the person's own
+ * computer any port is allowed, because a desktop or terminal app (Antigravity, OpenCode, Codex) takes a free port at every sign-in. Host and path still match.
+ */
 export function redirectUriRegistered(uri: string, registered: readonly string[]): boolean {
-  return registered.some((r) => safeEqual(r, uri));
+  if (registered.some((r) => safeEqual(r, uri))) return true;
+  const local = loopbackWithoutPort(uri);
+  return local !== null && registered.some((r) => loopbackWithoutPort(r) === local);
 }

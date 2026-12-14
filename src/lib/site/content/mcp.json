@@ -52,7 +52,7 @@
     },
     {
      "q": "Which AI apps work with it?",
-     "a": "Claude, ChatGPT, OpenCode and Claude Code, and any other app that supports MCP with OAuth sign-in. An app that cannot use OAuth can use a personal API key."
+     "a": "Claude, ChatGPT, Google Antigravity, OpenCode, Cursor, VS Code and Claude Code, and any other app that supports MCP with OAuth sign-in. An app that cannot use OAuth can use a personal API key."
     },
     {
      "q": "Is there a free plan?",
@@ -119,7 +119,7 @@
     },
     {
      "q": "کام ئەپی AI لەگەڵیدا کار دەکات؟",
-     "a": "Claude، ChatGPT، OpenCode و Claude Code، و هەر ئەپێکی دیکە کە MCP لەگەڵ چوونەژوورەوەی OAuth پشتگیری بکات. ئەپێک کە OAuth بەکارنەهێنێت دەتوانێت کلیلی API ی کەسی بەکاربهێنێت."
+     "a": "Claude، ChatGPT، Google Antigravity، OpenCode، Cursor، VS Code و Claude Code، و هەر ئەپێکی دیکە کە MCP لەگەڵ چوونەژوورەوەی OAuth پشتگیری بکات. ئەپێک کە OAuth بەکارنەهێنێت دەتوانێت کلیلی API ی کەسی بەکاربهێنێت."
     },
     {
      "q": "ئایا پلانی بەخۆڕایی هەیە؟",
@@ -186,7 +186,7 @@
     },
     {
      "q": "أي تطبيقات الذكاء الاصطناعي تعمل معه؟",
-     "a": "Claude وChatGPT وOpenCode وClaude Code، وأي تطبيق آخر يدعم MCP مع تسجيل الدخول عبر OAuth. والتطبيق الذي لا يستطيع استخدام OAuth يمكنه استخدام مفتاح API شخصي."
+     "a": "Claude وChatGPT وGoogle Antigravity وOpenCode وCursor وVS Code وClaude Code، وأي تطبيق آخر يدعم MCP مع تسجيل الدخول عبر OAuth. والتطبيق الذي لا يستطيع استخدام OAuth يمكنه استخدام مفتاح API شخصي."
     },
     {
      "q": "هل توجد خطة مجانية؟",
