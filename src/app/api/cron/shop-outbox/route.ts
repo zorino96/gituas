@@ -2,6 +2,7 @@ import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
+import { tickWatch } from "@/lib/ops/watch";
 import { runJob } from "@/lib/shop/outbox";
 import { runShopAutopilot } from "@/lib/shop/autopilot";
 import { sweepMissed } from "@/lib/shop/missed";
@@ -21,6 +22,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const now = Date.now();
+  // The system watches itself (src/lib/ops/watch.ts): it works once an hour, beside the jobs below, and never throws.
+  void tickWatch(now);
   const due = await db.outboxJob.findMany({
     where: { status: "PENDING", nextAttemptAt: { lte: new Date(now) } },
     orderBy: { nextAttemptAt: "asc" },

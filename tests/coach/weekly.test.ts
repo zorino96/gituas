@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const db = vi.hoisted(() => ({ coachNote: { findUnique: vi.fn(), create: vi.fn() } }));
 const ai = vi.hoisted(() => ({ completeJson: vi.fn() }));
 const meter = vi.hoisted(() => ({ chooseTier: vi.fn(), spentOf: vi.fn() }));
-const plans = vi.hoisted(() => ({ plansOf: vi.fn() }));
+const plans = vi.hoisted(() => ({ subscribedOf: vi.fn() }));
 const facts = vi.hoisted(() => ({ collect: vi.fn() }));
 
 vi.mock("@/lib/db", () => ({ db }));
@@ -23,7 +23,7 @@ beforeEach(() => {
   db.coachNote.findUnique.mockResolvedValue(null);
   db.coachNote.create.mockResolvedValue({});
   facts.collect.mockResolvedValue(busyFacts());
-  plans.plansOf.mockResolvedValue(["MERCHANT"]);
+  plans.subscribedOf.mockResolvedValue(true);
   meter.chooseTier.mockResolvedValue("haiku");
   meter.spentOf.mockResolvedValueOnce({ total: 1_000, opus: 0 }).mockResolvedValueOnce({ total: 4_200, opus: 0 });
 });
@@ -52,7 +52,7 @@ describe("generateNote", () => {
   });
 
   it("writes the rules' note, with no AI call, for a Free workspace", async () => {
-    plans.plansOf.mockResolvedValue(["FREE", "FREE"]);
+    plans.subscribedOf.mockResolvedValue(false);
     const out = await generateNote("t1", NOW);
     expect(out).toEqual({ status: "created", week: "2026-W43", source: "rules", model: null, costMicro: null });
     expect(ai.completeJson).not.toHaveBeenCalled();
@@ -162,7 +162,7 @@ describe("generateNote", () => {
   });
 
   it("writes the note in the owner's language", async () => {
-    plans.plansOf.mockResolvedValue(["FREE"]);
+    plans.subscribedOf.mockResolvedValue(false);
     facts.collect.mockResolvedValue(busyFacts({ lang: "ar" }));
     await generateNote("t1", NOW);
     const data = db.coachNote.create.mock.calls[0][0].data;

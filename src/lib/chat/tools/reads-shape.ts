@@ -12,6 +12,7 @@ import type { CommentState, MConversation, MPost, Platform } from "@/lib/merchan
 import { cityLabel } from "@/lib/orders/cities";
 import { ordersByCity } from "@/lib/orders/stats";
 import { effectiveMode } from "@/lib/shop/autopilot-plan";
+import { planInForceFrom } from "@/lib/shop/plans";
 import { needsYou } from "@/lib/shop/forms";
 import { formatMoney } from "@/lib/shop/money";
 import { baseOf } from "../kinds";
@@ -672,9 +673,9 @@ export interface StoreRow {
   waPhoneNumberId: string | null;
 }
 
-/** The plan a store really works on: a plan whose days ran out works as Free from that day. */
+/** The shop's own (older) plan in force, without the workspace's AI plan: the callers add that. */
 export function livePlan(s: Pick<StoreRow, "plan" | "planPaidUntil">, now: number): string {
-  return s.plan !== "FREE" && s.planPaidUntil && s.planPaidUntil.getTime() < now ? "FREE" : s.plan;
+  return planInForceFrom(s, null, now).own;
 }
 
 /** The shop whose settings the app opens on: the one of a connected account, else the oldest (the same rule as the shop screens). */

@@ -3,6 +3,7 @@
 // removal (and, in a turn that read strangers' words, a private message to someone the owner did not name) is held as a card until the
 // person presses Confirm (see decide() in guard.ts). Every change is still checked, counted, run once and written to the audit log.
 
+import { guardAnswer, repairToolNames, type LedgerLine } from "./answer-guard";
 import { noCommentSourceIn, nothingConnectedIn, onlyVideoConnectedIn } from "./connect-first";
 import { parseToolArgs } from "./json-args";
 import { AUTO_MULTI_STEP } from "@/lib/ai/auto";
@@ -141,6 +142,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   const everyAttachment = attachmentsOf([...priorRows, userRow], priorRuns, actor.tenantId);
   const corpus = ownerCorpus([...priorRows.filter((r) => r.role === "user").map((r) => r.content), input.text], input.ownerFacts);
   const snap = await deps.snapshot();
+  const written = answerLanguageOf(input.text);
   const fileNote = input.attachments.length ? `\n[attached: ${input.attachments.map((a) => `${a.id} (${a.kind})`).join(", ")}]` : "";
   // What the model sees of THIS turn's files (pictures and PDFs for a chosen model that takes them, text files as labelled data).
   // Built for this call only: the saved message and the history stay plain text.
@@ -148,7 +150,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   if (seen.untrusted) tainted = readUntrusted = true;
   if (seen.unseen.length) emit({ t: "status", text: say("attachNotSeen", actor.lang) });
   const messages: ChatMsg[] = [
-    { role: "system", content: systemPrompt({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, written: answerLanguageOf(input.text), uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: wallClock(started, zone).slice(0, 16).replace("T", " "), zone }) },
+    { role: "system", content: systemPrompt({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, written, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: wallClock(started, zone).slice(0, 16).replace("T", " "), zone }) },
     ...buildHistory(priorRows, runMap),
     { role: "user", content: seen.content },
   ];
@@ -157,6 +159,9 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   /** The model's words to the person. The owner's own shop chat is free (no word swap, no cut at 3000 characters, links stripped only after a turn that read strangers' text); */
   const clean = (text: string): string => cleanAnswer(text, ANSWER_MAX, { free: true, links: tainted });
 
+  const labels = new Map(deps.tools.map((t) => [t.name, t.label(written ?? actor.lang)] as const));
+  // What every tool call of this turn came back with: the closing answer is compared with it (answer-guard.ts).
+  const ledger: LedgerLine[] = [];
   const proposed: ChatRun[] = [];
   let costMicro = 0;
   let steps = 0;
@@ -365,7 +370,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     }
     // Every call the model made must get a result back, but only a few are honoured in one step.
     messages.push({ role: "assistant", content: r.text || null, tool_calls: calls.map((c) => ({ id: c.id, type: "function" as const, function: { name: c.name, arguments: c.args } })) });
-    const asst = await appendMessage(thread.id, { role: "assistant", content: clean(r.text), toolCalls: calls, meta: { model: r.model } });
+    const asst = await appendMessage(thread.id, { role: "assistant", content: repairToolNames(clean(r.text), labels, corpus), toolCalls: calls, meta: { model: r.model } });
     const blocks: ViewBlock[] = [];
     const runIds: string[] = [];
     for (const [i, c] of calls.entries()) {
@@ -374,6 +379,8 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
           ? await handleCall(c)
           : err("skipped: too many tool calls in one step; call it again in the next step if it is still needed");
       messages.push({ role: "tool", tool_call_id: c.id, content: out.content });
+      const called = toolMap.get(c.name);
+      ledger.push({ tool: c.name, write: !!called && isWriteTool(called), args: c.args, content: out.content });
       await appendMessage(thread.id, { role: "tool", content: out.content, toolCallId: c.id, meta: out.runId ? { runId: out.runId } : { note: out.note } });
       blocks.push(...out.blocks);
       if (out.runId) runIds.push(out.runId);
@@ -399,7 +406,36 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     const ranText = [...proposed].reverse().map((p) => (p.status === "DONE" ? (p.result as { text?: unknown } | null)?.text : undefined)).find((t): t is string => typeof t === "string" && !!t);
     text = waiting ? say(choiceOfCard(waiting.card) ? "choiceWaiting" : "cardsWaiting", actor.lang) : (ranText ?? say("noAnswer", actor.lang));
   }
-  const closing = await appendMessage(thread.id, { role: "assistant", content: clean(text), tainted: readUntrusted, meta: { model, costMicro } });
+  text = clean(text);
+  let guard: string[] = [];
+  // The model's own words (never our fixed sentences) are compared with what really happened before anything of them is saved or shown: the
+  // screen gets whole messages only, so the person never sees the wrong version. A clean answer makes no further model call.
+  if (stop === "done" && finalText && !screened) {
+    const checked = await guardAnswer(
+      text,
+      {
+        ledger,
+        ownerWords: corpus,
+        message: input.text,
+        seen: [JSON.stringify(snap.state), ...priorRows.filter((r) => r.role !== "user").map((r) => r.content), ...ledger.map((l) => l.content)].join("\n"),
+        earlier: priorRows.filter((r) => r.role === "assistant").map((r) => r.content).reverse(),
+        state: JSON.stringify(snap.state),
+        written,
+        labels,
+        lines: dict(written ?? actor.lang).chat.guard,
+      },
+      async (correction) => {
+        if (deadline - deps.now() < LIMITS.minStepMs || costMicro > LIMITS.turnCostCapMicro) return null;
+        const r = await deps.step({ messages: [...messages, { role: "assistant", content: finalText }, { role: "user", content: correction }], tools: specs, meter: deps.meter, deadlineAt: deadline, allowFree: !tainted, kurdish: actor.lang === "ckb", model: stepModel, now: deps.now });
+        steps++;
+        costMicro += stepCostMicro(r);
+        return r.finish === "screen" || r.toolCalls.length ? null : clean(r.text) || null;
+      },
+    );
+    text = checked.text;
+    guard = checked.names;
+  }
+  const closing = await appendMessage(thread.id, { role: "assistant", content: text, tainted: readUntrusted, meta: { model, costMicro, ...(guard.length ? { guard } : {}) } });
   await setTaintedSeq(thread.id, readUntrusted ? closing.seq : 0);
   emit({ t: "message", message: messageToDto(closing, new Map(), deps.now())! });
   const pending = proposed.filter((p) => p.status === "PROPOSED").length;

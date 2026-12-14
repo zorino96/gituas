@@ -12,7 +12,9 @@ const db = vi.hoisted(() => ({
   $transaction: vi.fn(),
 }));
 const data = vi.hoisted(() => ({ loadAccountLists: vi.fn(), loadConnections: vi.fn() }));
+const plan = vi.hoisted(() => ({ ai: null as string | null }));
 vi.mock("@/lib/db", () => ({ db }));
+vi.mock("@/lib/shop/tenant-plans", () => ({ aiPlanOf: async () => plan.ai }));
 vi.mock("@/app/app/assistant/run-shop-tool", () => ({ cleanAttachments: () => [], runShopToolNamed: vi.fn(), resolveShop: vi.fn() }));
 vi.mock("@/app/app/data", () => data);
 vi.mock("@/lib/i18n", async () => {
@@ -441,6 +443,18 @@ describe("group_accounts: the card", () => {
       group({ id: "g2", name: "Pro group", igUserId: "8002", plan: "PRO" }),
     ]);
     expect(lineOf(await cardOf({ facebook: "The Secret File", instagram: "thesecretfile26" }), "Heads up")).toEqual([]);
+  });
+
+  it("has no lower plan to warn about when the workspace's AI plan covers both groups", async () => {
+    world([
+      group({ id: "g1", name: "Old plan", fbPageId: "9001", igUserId: "8001", igUsername: "hawalnoos", plan: "MERCHANT" }),
+      group({ id: "g2", name: "No plan", igUserId: "8002", plan: "FREE" }),
+    ]);
+    plan.ai = "PRO";
+    const covered = await cardOf({ facebook: "The Secret File", instagram: "thesecretfile26" });
+    plan.ai = null;
+    expect(lineOf(covered, "Heads up")).toEqual([]);
+    expect(lineOf(await cardOf({ facebook: "The Secret File", instagram: "thesecretfile26" }), "Heads up")[0]).toContain("lower plan");
   });
 
   it("uses `into` when both ways work", async () => {

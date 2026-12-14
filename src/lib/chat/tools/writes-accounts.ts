@@ -13,6 +13,8 @@ import { z } from "zod";
 
 import { loadAccountLists, type AccountLists, type AccountRef } from "@/app/app/data";
 import { db } from "@/lib/db";
+import { planInForceFrom, type AiPlan } from "@/lib/shop/plans";
+import { aiPlanOf } from "@/lib/shop/tenant-plans";
 import { healTenantStoreNames } from "@/lib/shop/store-names";
 import type { Lang } from "@/lib/i18n/lang";
 import { defineWrite, ToolRefusal, type Card, type CardLine, type ToolCtx, type WriteResult, type WriteTool } from "../types";
@@ -145,11 +147,13 @@ interface Situation {
   groups: GroupRow[];
   fb: AccountRef;
   ig: AccountRef;
+  /** The workspace's paid Gituas AI plan in force: it covers every group. */
+  aiPlan: AiPlan | null;
 }
 
 /** Both accounts, from the live data. A kind that was not named is taken only when the workspace has exactly one account of it. */
 async function resolveBoth(tenantId: string, args: { facebook?: string; instagram?: string }): Promise<Situation> {
-  const [lists, groups] = await Promise.all([loadAccountLists(tenantId), loadGroups(db, tenantId)]);
+  const [lists, groups, aiPlan] = await Promise.all([loadAccountLists(tenantId), loadGroups(db, tenantId), aiPlanOf(tenantId)]);
   const hints: Record<Slot, string | undefined> = { facebook: args.facebook?.trim() || undefined, instagram: args.instagram?.trim() || undefined };
   if (!hints.facebook && !hints.instagram) {
     return refuse("Name the Facebook Page and the Instagram account to put together (ask the owner; show_accounts lists their names).");
@@ -162,7 +166,7 @@ async function resolveBoth(tenantId: string, args: { facebook?: string; instagra
     if (!list.length) return refuse(`No ${KIND[slot]} is connected, so there is nothing to put together. The owner can connect one with the Connect button that show_accounts puts in the chat.`);
     return refuse(`Which ${KIND[slot]} should it be put together with? The connected ones are: ${candidates(list, slot, groups)}. Ask the owner and pass its name.`);
   };
-  return { lists, groups, fb: one("facebook"), ig: one("instagram") };
+  return { lists, groups, fb: one("facebook"), ig: one("instagram"), aiPlan };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -274,6 +278,12 @@ function switchesOf(lang: Lang, g: GroupRow): string {
   ].join(" · ");
 }
 
+/** Whether the account really gets lower limits in the other group: an AI plan that covers both can make the older plans not matter. */
+function lowerLimits(to: GroupRow, from: GroupRow, aiPlan: AiPlan | null): boolean {
+  const [a, b] = [planInForceFrom(to, aiPlan).caps, planInForceFrom(from, aiPlan).caps];
+  return (["repliesPerDay", "aiVaryPerMonth", "smartPerMonth", "voiceNotesPerDay"] as const).some((k) => a[k] < b[k]);
+}
+
 function cardOf(lang: Lang, s: Situation, mv: Move): Card {
   const page = pagePhrase(lang, nameOf(s.fb));
   const insta = instagramPhrase(lang, nameOf(s.ig));
@@ -281,7 +291,7 @@ function cardOf(lang: Lang, s: Situation, mv: Move): Card {
   const toLabel = groupLabel(mv.to, s.groups);
   const to = groupPhrase(lang, clip(toLabel, 60));
   const from = mv.from ? groupPhrase(lang, clip(groupLabel(mv.from, s.groups), 60)) : null;
-  const lower = !!mv.from && planRank(mv.to) < planRank(mv.from);
+  const lower = !!mv.from && lowerLimits(mv.to, mv.from, s.aiPlan);
   const lines: CardLine[] = [
     line(FIELD.together[lang], TEXT.together[lang](page, insta)),
     line(FIELD.moves[lang], moved),

@@ -9,7 +9,7 @@
 import type { OAuthProvider } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { AI_PLAN_LIMITS, isAiPlan } from "@/lib/shop/plans";
-import { aiPlanOf } from "@/lib/shop/tenant-plans";
+import { workspacePlan } from "@/lib/shop/tenant-plans";
 
 /** The providers whose accounts are counted (not ad accounts, WhatsApp numbers or the legacy ones). */
 const COUNTED: readonly string[] = ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE"];
@@ -49,8 +49,8 @@ export async function accountRoom(tenantId: string, provider: OAuthProvider, acc
   if (!COUNTED.includes(provider)) return { ok: true };
   const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { kind: true } });
   if (!tenant) return { ok: true };
-  const plans = (await db.store.findMany({ where: { tenantId }, select: { plan: true } })).map((s) => s.plan as string);
-  const cap = accountCap(tenant.kind, plans, await aiPlanOf(tenantId));
+  const plan = await workspacePlan(tenantId);
+  const cap = accountCap(tenant.kind, plan.shops, plan.ai);
   if (cap == null) return { ok: true };
   const rows = await db.oAuthCredential.findMany({ where: { tenantId, provider }, select: { providerAccountId: true } });
   const isAccount = (id: string) => id !== "unknown" && !id.startsWith("act_");
@@ -65,12 +65,12 @@ export async function accountRoom(tenantId: string, provider: OAuthProvider, acc
 export async function accountUsage(tenantId: string): Promise<{ cap: number | null; have: Record<string, number> } | null> {
   const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { kind: true } });
   if (!tenant) return null;
-  const plans = (await db.store.findMany({ where: { tenantId }, select: { plan: true } })).map((s) => s.plan as string);
+  const plan = await workspacePlan(tenantId);
   const rows = await db.oAuthCredential.findMany({ where: { tenantId, provider: { in: COUNTED as OAuthProvider[] } }, select: { provider: true, providerAccountId: true } });
   const have: Record<string, Set<string>> = {};
   for (const r of rows) {
     if (r.providerAccountId === "unknown" || r.providerAccountId.startsWith("act_")) continue;
     (have[r.provider] ??= new Set()).add(r.providerAccountId);
   }
-  return { cap: accountCap(tenant.kind, plans, await aiPlanOf(tenantId)), have: Object.fromEntries(COUNTED.map((p) => [p, have[p]?.size ?? 0])) };
+  return { cap: accountCap(tenant.kind, plan.shops, plan.ai), have: Object.fromEntries(COUNTED.map((p) => [p, have[p]?.size ?? 0])) };
 }

@@ -12,6 +12,7 @@ import { z } from "zod";
 import { loadAccountLists, loadConnections, type AccountLists, type AccountRef } from "@/app/app/data";
 import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
+import { PLAN_SELECT, planInForceFrom, type StorePlan } from "@/lib/shop/plans";
 import { can, type Role } from "@/lib/workspace/roles";
 import { defineRead, type ReadResult, type ReadTool, type ViewBlock } from "../types";
 import { isolateLtr, MODEL_ITEMS_MAX, modelText } from "./reads-shared";
@@ -45,8 +46,7 @@ export const GROUP_SELECT = {
   igUsername: true,
   fbPageId: true,
   igUserId: true,
-  plan: true,
-  planPaidUntil: true,
+  ...PLAN_SELECT,
   createdAt: true,
   automationEnabled: true,
   commentRepliesOff: true,
@@ -71,11 +71,10 @@ export function groupLabel(g: Pick<GroupRow, "name" | "igUsername" | "id">, all:
   return `#${at < 0 ? 1 : at + 1}`;
 }
 
-const PLAN_RANK: Record<string, number> = { FREE: 0, MERCHANT: 1, PRO: 2, MAX: 3, UNLIMITED: 4 };
-/** How big a group's plan is right now: a paid plan whose days ran out counts as Free, as it does everywhere else. */
+const PLAN_RANK: Record<StorePlan, number> = { FREE: 0, MERCHANT: 1, PRO: 2, MAX: 3, UNLIMITED: 4 };
+/** How big a group's OWN (older) plan is right now: what a group brings itself. The workspace's AI plan is the same for all its groups. */
 export function planRank(g: Pick<GroupRow, "plan" | "planPaidUntil">, now = Date.now()): number {
-  const lapsed = g.plan !== "FREE" && !!g.planPaidUntil && g.planPaidUntil.getTime() < now;
-  return lapsed ? 0 : (PLAN_RANK[g.plan] ?? 0);
+  return PLAN_RANK[planInForceFrom(g, null, now).own];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

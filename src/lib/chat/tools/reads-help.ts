@@ -23,17 +23,17 @@ export const get_gituas_help: ReadTool = defineRead({
   risk: "read",
   label: (lang) => WORKING[lang],
   async run(ctx, args): Promise<ReadResult> {
-    const [{ aiPlanFacts, planFacts, product }, { opusAvailable }, { maxPlanOpen }, { adVideoEnabled }, { imageEnabled }, { db }] = await Promise.all([
+    const [{ aiPlanFacts, planFacts, product }, { opusAvailable }, { maxPlanOpen }, { adVideoEnabled }, { imageEnabled }, { workspacePlan }] = await Promise.all([
       import("@/lib/assistant/knowledge"),
       import("@/lib/ai/models"),
       import("@/lib/billing/prices"),
       import("@/lib/advideo/enabled"),
       import("@/lib/ai/image"),
-      import("@/lib/db"),
+      import("@/lib/shop/tenant-plans"),
     ]);
-    // Max is described when it can be bought now, or when a shop of this workspace is on it already.
-    const onMax = await db.store.findFirst({ where: { tenantId: ctx.tenantId, plan: "MAX" }, select: { id: true } }).catch(() => null);
-    const features = { max: opusAvailable() && (maxPlanOpen() || !!onMax), video: adVideoEnabled(), pictures: imageEnabled() };
+    // Max is described when it can be bought now, or when this workspace is on it already (the AI plan, or the older plan of a shop).
+    const onMax = await workspacePlan(ctx.tenantId).then((p) => p.ai === "MAX" || p.shops.includes("MAX")).catch(() => false);
+    const features = { max: opusAvailable() && (maxPlanOpen() || onMax), video: adVideoEnabled(), pictures: imageEnabled() };
     const want = (t: (typeof TOPICS)[number]) => !args.topic || args.topic === t;
     const data: Record<string, unknown> = {
       ...(want("features") ? { features: product(features) } : {}),

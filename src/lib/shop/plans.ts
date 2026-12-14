@@ -1,4 +1,6 @@
 import { opusAvailable } from "@/lib/ai/models";
+import type { Prisma } from "@/generated/prisma/client";
+
 /** UNLIMITED is never sold or listed: a code the owner minted puts a test account on it (src/lib/shop/redeem.ts). */
 export type StorePlan = "FREE" | "MERCHANT" | "PRO" | "MAX" | "UNLIMITED";
 
@@ -146,6 +148,87 @@ export function storeCaps(plan: StorePlan, aiPlan: AiPlan | null): ShopLimits {
     aiVaryPerMonth: Math.max(own.aiVaryPerMonth, t.aiVaryPerMonth),
     smartPerMonth: Math.max(own.smartPerMonth, t.smartPerMonth),
     voiceNotesPerDay: Math.max(own.voiceNotesPerDay, tier.voiceNotesPerDay),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The plan in force
+//
+// A workspace can pay in two ways: the older plan of one shop (Store.plan) and the Gituas AI plan of the whole workspace
+// (Tenant.gituasPlan), which is what new customers buy; their shops stay FREE in Store.plan. Code that reads Store.plan by itself
+// therefore takes a paying customer for a Free one. Nothing outside the billing code may do that: read the columns with PLAN_SELECT and
+// ask planInForce(store) or workspacePlan(tenantId) (./tenant-plans.ts), or the pure functions below when the AI plan is already
+// loaded. tests/lint/store-plan.test.ts fails on a direct read.
+
+/** The columns of a store that the functions below need. */
+export const PLAN_SELECT = { plan: true, planPaidUntil: true } as const;
+
+export interface StoredPlan {
+  plan: string;
+  planPaidUntil: Date | null;
+}
+
+/** The name of a plan in force: a test code, a Gituas AI plan, an older shop plan, or FREE. */
+export type PlanName = StorePlan | AiPlan;
+
+export interface PlanInForce {
+  /** THE plan, the one to name: the test code, else the paid AI plan, else the shop's own plan whose days have not run out, else FREE. */
+  name: PlanName;
+  /** Whether anything above Free is in force: what a feature gate asks. */
+  paid: boolean;
+  /** The shop's own (older) plan in force. Only for naming it next to the AI plan, or for dailyCap. */
+  own: StorePlan;
+  /** The workspace's paid AI plan in force, or null. */
+  ai: AiPlan | null;
+  /** The shop's own plan was paid and its days have run out, and the daily sweep has not set it back to FREE yet. */
+  lapsed: boolean;
+  /** The limits: the higher of the two plans for each one. */
+  caps: ShopLimits;
+}
+
+/** The AI plan of a workspace row, or null: none, or its days have run out. */
+export function aiPlanInForce(t: { gituasPlan: string | null; gituasPaidUntil: Date | null } | null | undefined, now = Date.now()): Exclude<AiPlan, "FREE"> | null {
+  if (!t || !isAiPlan(t.gituasPlan) || t.gituasPlan === "FREE") return null;
+  return t.gituasPaidUntil && t.gituasPaidUntil.getTime() >= now ? t.gituasPlan : null;
+}
+
+/** The plan in force of a shop whose workspace has `aiPlan` in force (null = none). */
+export function planInForceFrom(store: StoredPlan, aiPlan: AiPlan | null, now = Date.now()): PlanInForce {
+  const stored: StorePlan = isStorePlan(store.plan) ? store.plan : "FREE";
+  // The daily sweep sets a plan whose days ran out to FREE; until it runs, the plan already follows the date. A test code has no days.
+  const lapsed = stored !== "FREE" && stored !== "UNLIMITED" && !!store.planPaidUntil && store.planPaidUntil.getTime() < now;
+  const own = lapsed ? "FREE" : stored;
+  const ai = aiPlan === "FREE" ? null : aiPlan;
+  const name = own === "UNLIMITED" ? own : ai ?? own;
+  return { name, paid: name !== "FREE", own, ai, lapsed, caps: storeCaps(own, ai) };
+}
+
+export interface WorkspacePlan {
+  name: PlanName;
+  paid: boolean;
+  ai: AiPlan | null;
+  /** The own plan in force of each shop. */
+  shops: StorePlan[];
+}
+
+/** The plan in force of a whole workspace: a test code on any shop, else the AI plan, else the best of the shops' own plans. */
+export function workspacePlanFrom(stores: readonly StoredPlan[], aiPlan: AiPlan | null, now = Date.now()): WorkspacePlan {
+  const order: readonly StorePlan[] = [...STORE_PLANS, "UNLIMITED"];
+  const shops = stores.map((s) => planInForceFrom(s, null, now).own);
+  const best = shops.reduce<StorePlan>((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a), "FREE");
+  const ai = aiPlan === "FREE" ? null : aiPlan;
+  const name = best === "UNLIMITED" ? best : ai ?? best;
+  return { name, paid: name !== "FREE", ai, shops };
+}
+
+/** Finds the shops with anything above Free in force: planInForce(store).paid as a database filter. */
+export function paidStoreWhere(now = Date.now()): Prisma.StoreWhereInput {
+  const at = new Date(now);
+  return {
+    OR: [
+      { plan: { not: "FREE" }, OR: [{ planPaidUntil: null }, { planPaidUntil: { gte: at } }] },
+      { tenant: { gituasPlan: { in: AI_PLANS.filter((p) => p !== "FREE") }, gituasPaidUntil: { gte: at } } },
+    ],
   };
 }
 

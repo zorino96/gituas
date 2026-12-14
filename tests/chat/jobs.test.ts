@@ -17,6 +17,7 @@ vi.mock("@/lib/db", () => ({
         return {};
       },
       findMany: async () => state.jobs.filter((j) => j.doneAt === null),
+      findFirst: async (a: Any) => state.jobs.find((j) => j.tenantId === a.where.tenantId && (a.where.jobId ? j.kind === a.where.kind && j.jobId === a.where.jobId : j.userId === a.where.userId)) ?? null,
       updateMany: async (a: Any) => {
         const hit = state.jobs.filter((j) => (a.where.jobId ? j.jobId === a.where.jobId && j.tenantId === a.where.tenantId && j.kind === a.where.kind : j.id === a.where.id) && (!("doneAt" in a.where) || j.doneAt === a.where.doneAt));
         for (const j of hit) Object.assign(j, a.data);
@@ -40,11 +41,14 @@ vi.mock("@/lib/chat/store", () => ({
   },
 }));
 
+const push = vi.fn(async (..._a: any[]) => 1);
+vi.mock("@/lib/push/send", () => ({ sendPush: (...a: any[]) => push(...a) }));
+
 import { ar } from "@/lib/i18n/ar";
 import { ckb } from "@/lib/i18n/ckb";
 import { en } from "@/lib/i18n/en";
 import { bulkMessage } from "@/lib/comments/batch-words";
-import { jobMessage, linkChatJob, moveChatJob, outcomeOf, settleChatJobs } from "@/lib/chat/jobs";
+import { jobMessage, linkChatJob, moveChatJob, outcomeOf, settleChatJobs, tellPostEnded, warnAboutPost } from "@/lib/chat/jobs";
 
 const NOW = Date.parse("2026-12-03T12:00:00Z");
 const notify = vi.fn(async () => true);
@@ -63,6 +67,7 @@ beforeEach(() => {
     { id: "th2", tenantId: "t2", userId: "u2", title: "Other" },
   ];
   notify.mockClear();
+  push.mockClear();
 });
 
 const link = (o: Partial<Parameters<typeof linkChatJob>[0]> = {}) => linkChatJob({ tenantId: "t1", userId: "u1", threadId: "th1", kind: "advideo", jobId: "v1", lang: "en", ...o });
@@ -149,6 +154,69 @@ describe("a scheduled post that did not go out", () => {
     state.posts = [{ id: "p1", tenantId: "t1", status: "FAILED", input: { caption: "Weekend offer", targets: ["IG"] }, lastError: "IG: Instagram not connected (or token expired — reconnect)" }];
     await settleChatJobs(deps);
     expect(state.appended[0].content).toBe(text("IG: Instagram not connected (or token expired — reconnect)"));
+  });
+});
+
+describe("a post that went out on one platform and not on the other", () => {
+  const input = { caption: "Weekend offer", targets: ["FB", "IG"] };
+  const fb = { target: "FB", ok: true };
+  const said = (outcome: "ready" | "failed", result: Any[], lang: "ckb" | "ar" | "en" = "en", more: Any = {}) => jobMessage("scheduled", outcome, lang, {}, { input: { ...input, ...more }, result, lastError: "x" }).text;
+
+  it("is reported as exactly that, in three languages", () => {
+    const lost = { target: "IG", ok: false, error: "Instagram publish quota reached (1/1 per 24h)" };
+    for (const [lang, d] of [["ckb", ckb], ["ar", ar], ["en", en]] as const) {
+      const j = d.chat.jobs;
+      expect(said("ready", [fb, lost], lang)).toBe([j.postOutOn("Weekend offer", d.platform.FB), j.postNotOutOn(d.platform.IG), j.postReason.limit(d.platform.IG)].join(" "));
+    }
+  });
+
+  it("a platform that may have taken it is not called missing", () => {
+    const doubt = { target: "IG", ok: false, error: "Instagram did not answer the publish call — check the account before posting again" };
+    expect(said("ready", [fb, doubt])).toBe(`The scheduled post “Weekend offer” went out on Facebook. ${en.chat.jobs.postReason.maybe("Instagram")}`);
+    expect(said("failed", [doubt])).toBe(`${en.chat.jobs.postUnsure("Weekend offer")} ${en.chat.jobs.postReason.maybe("Instagram")}`);
+  });
+
+  it("says that it was tried several times only when it was", () => {
+    const busy = { target: "IG", ok: false, error: "Instagram did not answer while preparing the post — retry shortly" };
+    expect(said("failed", [busy], "en", { clock: { tries: 4 } })).toContain("I tried several times.");
+    expect(said("failed", [busy])).not.toContain("several times");
+  });
+
+  it("names the account when there are several, and a post that is out everywhere is simply done", () => {
+    expect(said("ready", [{ target: "IG", ok: true, accountName: "shop" }, { target: "IG", ok: false, accountName: "outlet", error: "This account is not connected any more — reconnect." }])).toContain(en.chat.jobs.postNotOutOn("Instagram (outlet)"));
+    expect(said("ready", [fb, { target: "IG", ok: true }])).toBe(en.chat.jobs.postDone);
+  });
+});
+
+describe("the word to the owner outside of a finished job", () => {
+  const row = { id: "p1", tenantId: "t1", createdById: "u1", input: { caption: "Weekend offer", targets: ["IG"] } };
+  const broken = [{ target: "IG", kind: "reconnect" as const }];
+  const ended = { ...row, status: "FAILED" as const, lastError: "IG: Instagram publish quota reached (1/1 per 24h)" };
+
+  it("a warning goes into the chat the post was scheduled in, with a push, and leaves the job open", async () => {
+    await link({ kind: "scheduled", jobId: "p1" });
+    expect(await warnAboutPost(row, broken)).toBe(true);
+    const text = `${en.chat.jobs.postAhead("Weekend offer")} ${en.chat.jobs.postAheadFix.reconnect("Instagram")}`;
+    expect(state.appended).toEqual([{ threadId: "th1", role: "assistant", content: text }]);
+    expect(push).toHaveBeenCalledWith("u1", { title: "Scheduled post", body: text, url: "/app/assistant/th1", tag: "post-p1" }, { tenantId: "t1" });
+    expect(state.jobs[0].doneAt).toBeNull();
+  });
+
+  it("a post from the Publish screen has only the push, in the person's last language", async () => {
+    await link({ lang: "ar", jobId: "v7" });
+    await warnAboutPost(row, broken);
+    expect(state.appended).toHaveLength(0);
+    expect(push.mock.calls[0][1]).toMatchObject({ title: ar.chat.jobs.postTitle, url: "/app/publish" });
+    await tellPostEnded(ended);
+    expect(push.mock.calls[1][1].body).toContain(ar.chat.jobs.postReason.limit(ar.platform.IG));
+  });
+
+  it("the end of a post that has a chat is left to its job, and trouble never throws", async () => {
+    await link({ kind: "scheduled", jobId: "p1" });
+    expect(await tellPostEnded(ended)).toBe(false);
+    expect(push).not.toHaveBeenCalled();
+    push.mockRejectedValueOnce(new Error("down"));
+    expect(await tellPostEnded({ ...ended, id: "p2" })).toBe(false);
   });
 });
 

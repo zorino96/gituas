@@ -70,6 +70,14 @@ describe("accountRoom", () => {
     expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p3"])).toEqual({ ok: false, cap: SHOP_ACCOUNT_CAP.FREE, have: 2 });
   });
 
+  it("gives a buyer of the AI plan its cap, though the shops' own plan is FREE", async () => {
+    shop("FREE");
+    m.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", gituasPlan: "PRO", gituasPaidUntil: new Date("2999-01-01T00:00:00Z") });
+    have("p1", "p2", "p3", "p4", "p5");
+    expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p3"])).toEqual({ ok: true });
+    expect(await accountRoom("t1", "META_FACEBOOK" as OAuthProvider, ["p6"])).toEqual({ ok: false, cap: 5, have: 5 });
+  });
+
   it("always lets an account that is already connected be connected again", async () => {
     shop("MERCHANT");
     have("p1", "p2", "p3");

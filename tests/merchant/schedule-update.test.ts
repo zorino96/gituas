@@ -2,17 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Changing a post that still waits: in place, with the checks of a new one, and never one the clock may already have taken.
 
-const m = vi.hoisted(() => ({ findFirst: vi.fn(), updateMany: vi.fn(), create: vi.fn(), ws: {} as Record<string, unknown> }));
+const m = vi.hoisted(() => ({ findFirst: vi.fn(), updateMany: vi.fn(), create: vi.fn(), held: vi.fn(), ws: {} as Record<string, unknown> }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1" } }) }));
 vi.mock("@/lib/mcp/actor", () => ({ currentActor: () => undefined }));
-vi.mock("@/lib/db", () => ({ db: { scheduledPost: { findFirst: m.findFirst, updateMany: m.updateMany, create: m.create } } }));
+vi.mock("@/lib/db", () => ({ db: { scheduledPost: { findFirst: m.findFirst, updateMany: m.updateMany, create: m.create }, igPending: { updateMany: m.held } } }));
 vi.mock("@/lib/i18n", async () => {
   const { en } = await import("@/lib/i18n/en");
   return { dict: () => en, getLang: async () => "en" };
 });
 vi.mock("@/app/app/data", () => ({ currentWorkspace: async () => m.ws }));
 
-import { updateScheduledAction } from "@/app/app/publish/schedule-actions";
+import { cancelScheduledAction, updateScheduledAction } from "@/app/app/publish/schedule-actions";
 import { en } from "@/lib/i18n/en";
 
 const NOW = new Date("2026-12-14T10:00:00Z");
@@ -28,7 +28,12 @@ beforeEach(() => {
   m.ws = { id: "t1", role: "OWNER" };
   m.updateMany.mockResolvedValue({ count: 1 });
   row();
-  return () => vi.useRealTimers();
+  // Our storage: every file is there, and is what its name says.
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(new Uint8Array(url.endsWith(".mp4") ? [0, 0, 0, 32, 102, 116, 121, 112, 105, 115, 111, 109] : [0xff, 0xd8, 0xff, 0xe0]), { status: 206 })));
+  return () => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  };
 });
 
 describe("updateScheduledAction", () => {
@@ -67,6 +72,14 @@ describe("updateScheduledAction", () => {
     expect(m.updateMany).not.toHaveBeenCalled();
   });
 
+  it("refuses a new file that is not there", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 404 })));
+    expect(await updateScheduledAction("sp1", { media: file("2.jpg") })).toEqual({ ok: false, error: en.actions.publish.badFile });
+    expect(m.updateMany).not.toHaveBeenCalled();
+    // The words alone are changed without looking at the file.
+    expect((await updateScheduledAction("sp1", { caption: "New words" })).ok).toBe(true);
+  });
+
   it("gives a YouTube video its new description, and leaves one the person wrote separately", async () => {
     const youtube = { title: "Clip", description: "Old words", privacy: "public", madeForKids: false };
     row({ caption: "Old words", targets: ["YT"], media: file("1.mp4", "VIDEO"), youtube });
@@ -88,5 +101,46 @@ describe("updateScheduledAction", () => {
     m.ws = { id: "t1", role: "MEMBER" };
     expect(await updateScheduledAction("sp1", { caption: "x" })).toEqual({ ok: false, error: en.common.notAllowed });
     expect(m.findFirst).not.toHaveBeenCalled();
+  });
+});
+
+describe("a post that has begun", () => {
+  const fb = { target: "FB", ok: true, externalId: "fb1" };
+  const busy = { target: "IG", ok: false, error: "Instagram did not answer while preparing the post — retry shortly" };
+  const held = { target: "IG", ok: false, pending: true, containerId: "c1", error: "still preparing" };
+  const clock = (...outcomes: unknown[]) => row({ ...old, clock: { checked: true, tries: 1, outcomes } });
+
+  it("is not changed any more once a platform has it", async () => {
+    clock(fb, busy);
+    expect(await updateScheduledAction("sp1", { caption: "x" })).toEqual({ ok: false, error: en.chat.scheduledPost.gone });
+    clock(held);
+    expect(await updateScheduledAction("sp1", { caption: "x" })).toEqual({ ok: false, error: en.chat.scheduledPost.gone });
+    expect(m.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("can be changed while it is out nowhere, and starts fresh", async () => {
+    clock(busy);
+    expect((await updateScheduledAction("sp1", { caption: "New words" })).ok).toBe(true);
+    expect(written().data).toEqual({ input: { ...old, caption: "New words" }, runAt: RUN_AT, lastError: null });
+  });
+
+  it("cancelling keeps what is out in the result and takes back the video Instagram holds", async () => {
+    clock(fb, held);
+    m.held.mockResolvedValue({ count: 1 });
+    expect(await cancelScheduledAction("sp1")).toEqual({ ok: true });
+    expect(m.held.mock.calls[0][0].where).toEqual({ tenantId: "t1", containerId: "c1", status: "WAITING" });
+    expect(written().data).toEqual({ status: "CANCELLED", input: old, result: [fb, held] });
+  });
+
+  it("is not called cancelled when Instagram is publishing it this very moment", async () => {
+    clock(held);
+    m.held.mockResolvedValue({ count: 0 });
+    expect(await cancelScheduledAction("sp1")).toEqual({ ok: false, error: en.actions.publish.cantCancel });
+    expect(m.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("an ordinary waiting post is cancelled as before", async () => {
+    expect(await cancelScheduledAction("sp1")).toEqual({ ok: true });
+    expect(written().data).toEqual({ status: "CANCELLED" });
   });
 });

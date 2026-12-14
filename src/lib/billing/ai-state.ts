@@ -6,7 +6,7 @@
 import { allowanceOf } from "@/lib/ai/meter";
 import { db } from "@/lib/db";
 import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_REPLIES_PER_MONTH, MCP_MESSAGE_MONTH_METRIC, MCP_MONTH_METRIC, MCP_REPLY_MONTH_METRIC, mcpMonth, mcpUnlimited } from "@/lib/mcp/limits";
-import { isAiPlan, type AiPlan } from "@/lib/shop/plans";
+import { aiPlanInForce, type AiPlan } from "@/lib/shop/plans";
 
 export interface AiBillingState {
   /** The paid AI plan that has not lapsed, or null (Free). */
@@ -48,7 +48,7 @@ export async function loadAiBilling(tenantId: string, now = Date.now()): Promise
     safe(async () => db.usage.findUnique({ where: { tenantId_month_metric: { tenantId, month: mcpMonth(now), metric: MCP_MESSAGE_MONTH_METRIC } }, select: { count: true } })),
   ]);
   const live = (d: Date | null | undefined) => !!d && d.getTime() > now;
-  const aiPlan = t && isAiPlan(t.gituasPlan) && t.gituasPlan !== "FREE" && live(t.gituasPaidUntil) ? t.gituasPlan : null;
+  const aiPlan = aiPlanInForce(t, now);
   const mcpPlan = t?.mcpPlan === "UNLIMITED" && live(t.mcpPaidUntil) ? ("UNLIMITED" as const) : null;
   const unlimited = mcpUnlimited(t, now);
   return {

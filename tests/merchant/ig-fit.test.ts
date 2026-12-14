@@ -36,6 +36,18 @@ describe("the shape of an Instagram feed picture", () => {
     expect(put).toHaveBeenCalledTimes(1);
   });
 
+  it("writes a PNG named .jpg, and a picture over 8 MB, as a JPEG Instagram takes; a story keeps its shape", async () => {
+    const png = await sharp({ create: { width: 900, height: 900, channels: 3, background: "#c03030" } }).png().toBuffer();
+    expect(await sharp((await fitForInstagram(new Uint8Array(png)))!).metadata()).toMatchObject({ width: 900, height: 900, format: "jpeg" });
+    const noise = await sharp({ create: { width: 3000, height: 3000, channels: 3, background: "#808080", noise: { type: "gaussian", mean: 128, sigma: 60 } } }).jpeg({ quality: 100 }).toBuffer();
+    expect(noise.byteLength).toBeGreaterThan(8 * 1024 * 1024);
+    const small = (await fitForInstagram(new Uint8Array(noise)))!;
+    expect(small.byteLength).toBeLessThan(8 * 1024 * 1024);
+    const tall = new Uint8Array(await picture(614, 1107));
+    expect(await fitForInstagram(tall, true)).toBeNull();
+    expect(await fitForInstagram(tall)).not.toBeNull();
+  });
+
   it("never reads a foreign address and falls back to the original on any trouble", async () => {
     const f = vi.fn(async () => { throw new Error("down"); });
     vi.stubGlobal("fetch", f);

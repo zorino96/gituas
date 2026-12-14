@@ -17,10 +17,12 @@ vi.mock("@/lib/advideo/auto", () => ({ tickAdVideos: m.videos }));
 vi.mock("@/lib/publishers/instagram-finish", () => ({ finishPendingInstagram: m.ig }));
 vi.mock("@/lib/studio/jobs", () => ({ pollStudio: m.studio }));
 vi.mock("@/lib/comments/batch", () => ({ runCommentBatches: m.comments }));
-vi.mock("@/lib/chat/jobs", () => ({ settleChatJobs: m.chat }));
+vi.mock("@/lib/chat/jobs", () => ({ settleChatJobs: m.chat, moveChatJob: vi.fn(), tellPostEnded: vi.fn(async () => true) }));
+vi.mock("@/lib/merchant/precheck", () => ({ checkAhead: async () => ({ checked: 6, warned: 0 }) }));
 vi.mock("@/lib/merchant/publish-core", () => ({ publishForWorkspace: m.publish }));
 vi.mock("@/lib/db", () => ({
-  db: { scheduledPost: { updateMany: m.updateMany, findMany: m.findMany, update: m.update }, tenant: { findUnique: vi.fn(async () => ({ id: "t1", kind: "MERCHANT" })) } },
+  // The posts that were cut off are asked for first; these tests have none.
+  db: { scheduledPost: { updateMany: m.updateMany, findMany: async (a: { where: { status: string } }) => (a.where.status === "RUNNING" ? [] : m.findMany(a)), update: m.update } },
 }));
 
 import { GET } from "@/app/api/cron/scheduled/route";
@@ -40,7 +42,7 @@ describe("cron/scheduled", () => {
   it("runs every sub-job and keeps the response keys", async () => {
     const res = await GET(new Request("http://x/api/cron/scheduled"));
     const body = await res.json();
-    expect(Object.keys(body).sort()).toEqual(["chatJobs", "comments", "due", "instagram", "ran", "studio", "videos"]);
+    expect(Object.keys(body).sort()).toEqual(["ahead", "chatJobs", "comments", "due", "instagram", "ran", "studio", "videos"]);
     expect(body.videos).toEqual({ made: 1 });
     expect(body.instagram.published).toBe(2);
     expect(body.studio.checked).toBe(3);
@@ -61,7 +63,7 @@ describe("cron/scheduled", () => {
     expect(body.instagram.published).toBe(2);
     expect(body.studio).toEqual({ checked: 0 });
     expect(body.comments).toEqual({ checked: 0, finished: 0, parts: 0 });
-    expect(m.updateMany).toHaveBeenCalled();
+    expect(m.findMany).toHaveBeenCalled();
   });
 
   describe("stories", () => {

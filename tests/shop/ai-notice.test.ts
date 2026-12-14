@@ -28,7 +28,7 @@ vi.mock("@/lib/shop/meta-client", () => ({ accountFor: vi.fn(async () => null), 
 vi.mock("@/lib/shop/smart-glue", () => ({ smartTry }));
 vi.mock("@/lib/shop/vary", () => ({ varySample: vi.fn(async (s: string) => ({ text: s, ai: false })) }));
 vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 999_999), countAiVary: vi.fn() }));
-vi.mock("@/lib/shop/tenant-plans", () => ({ aiPlanOf: vi.fn(async () => null), capsOfStore: vi.fn(async () => ({ aiVaryPerMonth: 0, smartPerMonth: 100 })) }));
+vi.mock("@/lib/shop/tenant-plans", () => ({ planInForce: vi.fn(async () => ({ own: "FREE", ai: null, caps: { posts: 3 } })), capsOfStore: vi.fn(async () => ({ aiVaryPerMonth: 0, smartPerMonth: 100 })) }));
 vi.mock("@/lib/orders/auto", () => ({ openOrder: vi.fn(async () => null) }));
 vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 10 })) }));
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));

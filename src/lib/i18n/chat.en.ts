@@ -160,6 +160,12 @@ export const chatEn: typeof chatCkb = {
   },
   // Instead of the lead when nothing could be read.
   quickFailed: "This could not be read just now. Tap the button again in a moment.",
+  // Added under an answer that leaves out a change which waits, failed, or may not have gone through.
+  guard: {
+    waiting: "This is not done yet: it is waiting for your confirmation or choice on the screen.",
+    failed: "One of the changes you asked for did not work and was not made.",
+    unknown: "I am not sure that one of the changes went through. Check it before trying again.",
+  },
 
   errors: {
     signin: "Sign in again, then try once more.",
@@ -236,6 +242,19 @@ export const chatEn: typeof chatCkb = {
     // A scheduled post that did not go out: which one (the start of its caption), then why when that is known, else what to do.
     postNotOut: (about: string) => `The scheduled post${about ? ` “${about}”` : ""} could not be published and will not be tried again by itself.`,
     postAgain: "Check the page, then ask me to schedule it again.",
+    // It is out on some of its platforms: where it is, then where it is not (a platform that may have taken it is named in its reason).
+    postOutOn: (about: string, on: string) => `The scheduled post${about ? ` “${about}”` : ""} went out on ${on}.`,
+    postNotOutOn: (on: string) => `It did not go out on ${on} and will not be tried again there by itself.`,
+    postUnsure: (about: string) => `I could not confirm whether the scheduled post${about ? ` “${about}”` : ""} went out, so I will not repeat it by myself.`,
+    postTried: "I tried several times.",
+    postTitle: "Scheduled post",
+    // About an hour before the time: what would stop the post, and how to save it.
+    postAhead: (about: string) => `The scheduled post${about ? ` “${about}”` : ""} is due within the hour, but as it is now it will not go out.`,
+    postAheadFix: {
+      reconnect: (p: string) => `Gituas is not connected to ${p}. Connect it again under Accounts and the post goes out at its time.`,
+      account: (p: string) => `You have several ${p} accounts and this post does not say which one. Cancel it and schedule it again with the account you want.`,
+      file: (p: string) => `The file of the post is missing or ${p} cannot take it. Put in a JPG picture or an MP4 video before its time.`,
+    },
     postPlatform: "The platform",
     postReason: {
       maybe: (p: string) => `${p} did not confirm in time, so the post may be out after all. Look there first; if it is not there, ask me to schedule it again.`,

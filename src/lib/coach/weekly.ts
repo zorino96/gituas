@@ -13,7 +13,7 @@ import { chooseTier, spentOf } from "@/lib/ai/meter";
 import { completeJson } from "@/lib/ai/provider";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { plansOf } from "@/lib/shop/tenant-plans";
+import { subscribedOf } from "@/lib/shop/tenant-plans";
 import { collectFacts, numbersOf, type CoachFacts, type NoteLang } from "./facts";
 import { renderRules, validateAiNote, type NoteBody, type StoredBody } from "./text";
 import { isoWeekKey } from "./week";
@@ -64,8 +64,7 @@ const shapeOk = (d: unknown): Record<string, unknown> | null => (d && typeof d =
  * that comes back but fails the checks still cost something: it is returned with body null so the cost is stored.
  */
 async function wordWithAi(tenantId: string, facts: CoachFacts, rules: NoteBody): Promise<Worded | null> {
-  const plans = await plansOf(tenantId);
-  if (!plans.some((p) => p !== "FREE")) return null;
+  if (!(await subscribedOf(tenantId))) return null;
   const ai = await aiForTenant(tenantId);
   // The optional lane: it closes at 70 percent of the month's allowance. A count that cannot be read counts as closed.
   const open = await chooseTier(ai.meter, "haiku").catch(() => null);

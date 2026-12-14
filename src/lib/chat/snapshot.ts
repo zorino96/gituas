@@ -23,6 +23,6 @@ export async function snapshotFor(actor: Actor): Promise<Snapshot> {
   });
   const video = adVideoEnabled();
   const uiNames = uiNamesFor(actor.lang);
-  const hasMax = state.shops.some((s) => s.plan === "MAX");
+  const hasMax = state.activePlan === "MAX";
   return { state, uiNames, features: { max: opusAvailable() && (maxPlanOpen() || hasMax), video, pictures: imageEnabled() } };
 }

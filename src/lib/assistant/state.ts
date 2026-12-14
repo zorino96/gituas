@@ -13,7 +13,7 @@ import { REPLIES_MESSAGES_ONLY } from "@/lib/shop/reply-switches";
 import { db } from "@/lib/db";
 import { interviewDone, loadProfiles, profileEnabled, type Profile } from "@/lib/shop/profile";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
-import { STORE_PLANS } from "@/lib/shop/plans";
+import { PLAN_SELECT, planInForceFrom, workspacePlanFrom } from "@/lib/shop/plans";
 import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 
 export interface AssistantConnections {
@@ -24,9 +24,6 @@ export interface AssistantConnections {
 }
 
 const DAY = 86_400_000;
-
-/** A shop's own (older) plan in force: one whose days ran out works as Free from that day, whatever is stored until the daily sweep. */
-const planLapsed = (s: { plan: string; planPaidUntil: Date | null }, now: number): boolean => s.plan !== "FREE" && !!s.planPaidUntil && s.planPaidUntil.getTime() < now;
 
 /** What the assistant may read of a store's profile: short values in the owner's own words, no buyer data. */
 function businessOf(p: Profile | null) {
@@ -50,8 +47,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
     take: 15,
     select: {
       name: true,
-      plan: true,
-      planPaidUntil: true,
+      ...PLAN_SELECT,
       id: true,
       fbPageId: true,
       igUserId: true,
@@ -100,8 +96,6 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       return { plan, until: t?.gituasPaidUntil ?? null };
     }),
   ]);
-  const order: readonly string[] = [...STORE_PLANS, "UNLIMITED"];
-  const bestShopPlan = stores.map((s) => (planLapsed(s, now) ? "FREE" : s.plan)).reduce((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a), "FREE");
   const media = mediaNotInPlan(limits);
   const notInPlan = mediaNotInPlanNote(limits, { pictures: imageEnabled(), videos: video });
   return {
@@ -109,17 +103,16 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
     // Who the owner says they are (from their own answer to "how does your page earn for you?"): a creator is not spoken to as a seller.
     ownerType: profiles ? ownerTypeOf([...profiles.values()].map((p) => p.goal)) : "unknown",
     // THE plan of this workspace: the paid Gituas AI plan when there is one, else the best shop plan (a test code has no limits and stands above both).
-    activePlan: bestShopPlan === "UNLIMITED" ? bestShopPlan : ai?.plan ?? bestShopPlan,
+    activePlan: workspacePlanFrom(stores, ai?.plan ?? null, now).name,
     shops: stores.map((s) => {
-      const lapsed = planLapsed(s, now);
-      const own = lapsed ? "FREE" : s.plan;
-      const paid = own === "UNLIMITED" ? null : ai;
-      const until = paid ? paid.until : s.planPaidUntil;
+      const p = planInForceFrom(s, ai?.plan ?? null, now);
+      const byAi = p.name !== "UNLIMITED" && !!p.ai;
+      const until = byAi ? ai?.until : s.planPaidUntil;
       return {
         name: renamed.get(s.id) || s.name || (s.igUsername ? `@${s.igUsername}` : "(no name)"),
-        plan: paid?.plan ?? own,
-        olderShopPlan: paid && own !== "FREE" ? own : undefined,
-        planDaysRanOut: lapsed && !paid,
+        plan: p.name,
+        olderShopPlan: byAi && p.own !== "FREE" ? p.own : undefined,
+        planDaysRanOut: p.lapsed && !byAi,
         paidUntil: until ? until.toISOString().slice(0, 10) : null,
         facebookPageConnected: !!s.fbPageId,
         instagramConnected: !!s.igUserId,

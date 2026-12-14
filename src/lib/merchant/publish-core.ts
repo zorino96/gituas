@@ -21,6 +21,7 @@ import { tiktokMediaOrigin } from "@/lib/oauth/redirect-uri";
 import type { Role } from "@/lib/workspace/roles";
 import { publishToFacebookPage } from "@/lib/publishers/facebook";
 import { isFbVideoFormat, type FbVideoFormat } from "@/lib/publishers/reel-rules";
+import { ACCOUNT_GONE } from "@/lib/publishers/failure";
 import { publishToInstagram } from "@/lib/publishers/instagram";
 import { sanitizeIgOptions, type IgPostOptions } from "@/lib/publishers/instagram-options";
 import { parkInstagramContainer } from "@/lib/publishers/instagram-finish";
@@ -95,6 +96,8 @@ export interface PublishOutcome {
   accountId?: string;
   /** Instagram: still processing; published automatically within minutes (src/lib/publishers/instagram-finish.ts). */
   pending?: boolean;
+  /** Set with `pending`: the parked container, so the scheduled clock can tell what became of the post. */
+  containerId?: string;
   accountName?: string;
   ok: boolean;
   url?: string;
@@ -205,10 +208,8 @@ export async function publishForWorkspace(
       select: { providerAccountId: true, providerAccountName: true },
     });
     const known = asked.filter((id) => rows.some((r) => r.providerAccountId === id));
-    if (!known.length) {
-      unknownAccount.push({ target, ok: false, error: m.unknownTarget });
-      continue;
-    }
+    // An account that was chosen and is gone is reported like any other failure, never left out in silence.
+    for (const id of clampAccounts(asked, target)) if (!known.includes(id)) unknownAccount.push({ target, accountId: id, ok: false, error: ACCOUNT_GONE });
     // TikTok's own rules show one creator's settings per post: one account; the others are capped too.
     for (const id of clampAccounts(known, target)) {
       jobs.push({ target, accountId: id, accountName: rows.find((r) => r.providerAccountId === id)?.providerAccountName ?? undefined });
@@ -229,9 +230,9 @@ export async function publishForWorkspace(
       return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error, ...(r.reel ? { reel: r.reel } : {}) };
     }
     if (target === "IG") {
-      // A feed picture Instagram would refuse for its shape is put on an allowed canvas first (a story takes any shape).
+      // A picture Instagram would refuse (its shape, its size, no JPEG inside) is made to fit first; a story takes any shape.
       const started = Date.now();
-      const igItems = story ? items : await Promise.all(items.map(async (f) => ({ ...f, url: await igFeedUrl(f, ws.id) })));
+      const igItems = await Promise.all(items.map(async (f) => ({ ...f, url: await igFeedUrl(f, ws.id, story) })));
       const r = await publishToInstagram(
         ws.id,
         {
@@ -245,7 +246,7 @@ export async function publishForWorkspace(
         input.igDeadlineMs === undefined ? undefined : input.igDeadlineMs - (Date.now() - started),
       );
       if (!r.ok && r.pending && (await parkInstagramContainer({ tenantId: ws.id, igUserId: r.pending.accountId, containerId: r.pending.containerId }))) {
-        return { target, ok: false, pending: true, error: m.igProcessing };
+        return { target, ok: false, pending: true, containerId: r.pending.containerId, error: m.igProcessing };
       }
       return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error };
     }

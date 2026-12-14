@@ -325,6 +325,12 @@ describe("set_autopilot and set_daily_video", () => {
       }
     });
 
+    it("is no problem for a daily video of a shop on FREE whose workspace has a paid AI plan: the engine makes it", async () => {
+      db.store.findMany.mockResolvedValue([store({ plan: "FREE", videoAutoMode: "PUBLISH" })]);
+      db.tenant.findUnique.mockResolvedValue({ gituasPlan: "BASIC", gituasPaidUntil: new Date("2999-01-01T00:00:00Z") });
+      expect((await run("set_daily_video", { mode: "PUBLISH" }))?.status).toBe("ok");
+    });
+
     it("is a problem for a daily video of a paused shop, and for publishing the video with nothing connected", async () => {
       db.store.findMany.mockResolvedValue([store({ pausedReason: "token", videoAutoMode: "DRAFT" })]);
       expect((await run("set_daily_video", { mode: "DRAFT" }))?.problems).toEqual(["Saved, but the page's access has expired, so no video is made until the page is connected again."]);

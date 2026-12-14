@@ -19,6 +19,7 @@
 
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { aiPlanInForce, PLAN_SELECT, planInForceFrom } from "@/lib/shop/plans";
 import { rulesDryRun, rulesEnabled } from "@/lib/shop/rules/enabled";
 import { ar } from "@/lib/i18n/ar";
 import { ckb } from "@/lib/i18n/ckb";
@@ -582,19 +583,21 @@ export const settingsFinder: Finder = {
   area: "settings",
   async run(c) {
     const [tenant, stores] = await Promise.all([
-      db.tenant.findUnique({ where: { id: c.tenantId }, select: { whatsappNumber: true, unlimited: true } }),
-      db.store.findMany({ where: { tenantId: c.tenantId }, select: { automationEnabled: true, plan: true, planPaidUntil: true }, orderBy: { createdAt: "asc" }, take: 15 }),
+      db.tenant.findUnique({ where: { id: c.tenantId }, select: { whatsappNumber: true, unlimited: true, gituasPlan: true, gituasPaidUntil: true } }),
+      db.store.findMany({ where: { tenantId: c.tenantId }, select: { automationEnabled: true, ...PLAN_SELECT }, orderBy: { createdAt: "asc" }, take: 15 }),
     ]);
     const out: Finding[] = [];
     if (tenant && !tenant.whatsappNumber?.trim()) out.push(found(c, noWhatsapp, 0, "/app/settings"));
     const off = stores.filter((s) => !s.automationEnabled).length;
     if (off) out.push(found(c, repliesOff, off, "/app/automation"));
     if (!tenant?.unlimited) {
-      const paid = stores.filter((s) => s.plan !== "FREE" && s.plan !== "UNLIMITED" && s.planPaidUntil);
+      const now = c.now.getTime();
+      const ai = aiPlanInForce(tenant, now);
+      const left = stores.flatMap((s) => (s.planPaidUntil ? [{ ...planInForceFrom(s, ai, now), ms: s.planPaidUntil.getTime() - now }] : []));
       // The daily sweep sets a lapsed shop to FREE and keeps the date: Free with a recent past date is still "the plan ended" (for a month).
-      const lapsed = stores.filter((s) => s.plan === "FREE" && s.planPaidUntil && s.planPaidUntil.getTime() < c.now.getTime() && c.now.getTime() - s.planPaidUntil.getTime() <= 30 * DAY).length;
-      const ended = paid.filter((s) => s.planPaidUntil!.getTime() < c.now.getTime()).length + lapsed;
-      const soon = paid.filter((s) => s.planPaidUntil!.getTime() >= c.now.getTime() && s.planPaidUntil!.getTime() - c.now.getTime() <= 3 * DAY).length;
+      // A workspace on a paid AI plan is not on Free when an older shop plan ends, so nothing is said.
+      const ended = left.filter((p) => !p.paid && p.ms < 0 && (p.lapsed || p.ms >= -30 * DAY)).length;
+      const soon = left.filter((p) => p.own !== "FREE" && p.own !== "UNLIMITED" && p.ms <= 3 * DAY).length;
       if (ended) out.push(found(c, planEnded, ended, "/app/billing"));
       if (soon) out.push(found(c, planEnding, soon, "/app/billing"));
     }

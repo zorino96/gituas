@@ -120,7 +120,7 @@ const tenant = (id: string, over: Row = {}) => st.tenants.set(id, { id, kind: "M
 const store = (tenantId: string, plan = "FREE", over: Row = {}) => {
   const s = { id: `s-${tenantId}`, tenantId, plan, planPaidUntil: null, fbPageId: null, igUserId: null, waPhoneNumberId: null, ...over };
   st.stores.push(s);
-  return s as { id: string; tenantId: string; plan: string };
+  return s as { id: string; tenantId: string; plan: string; planPaidUntil: Date | null };
 };
 const fb = (externalId: string) => [{ platform: "FB_PAGE" as const, externalId }];
 const ig = (externalId: string) => [{ platform: "IG_USER" as const, externalId }];
@@ -185,7 +185,7 @@ describe("starting the trial", () => {
     // The backfill of the SQL claims the legacy workspace's accounts for it.
     st.ledger.push({ platform: "FB_PAGE", externalId: "OLDPAGE", firstTenantId: "old", trialClaimedByTenantId: "old" });
     expect(await claimTrial("new1", fb("OLDPAGE"))).toBe("denied");
-    expect(await smartGate({ id: "s", tenantId: "new1", plan: "FREE" })).toMatchObject({ kind: "blocked" });
+    expect(await smartGate({ id: "s", tenantId: "new1", plan: "FREE", planPaidUntil: null })).toMatchObject({ kind: "blocked" });
   });
 
   it("a test account never gets a trial", async () => {
@@ -322,7 +322,7 @@ describe("existing users are unchanged", () => {
     expect(await trialOf("new1")).toEqual({ kind: "off" });
     expect(await claimTrial("new1", fb("P"))).toBe("off");
     expect(await creditOf("new1")).toBeCloseTo(STARTER_CREDIT_USD);
-    expect(await smartGate({ id: "s-new1", tenantId: "new1", plan: "FREE" })).toMatchObject({ kind: "old" });
+    expect(await smartGate({ id: "s-new1", tenantId: "new1", plan: "FREE", planPaidUntil: null })).toMatchObject({ kind: "old" });
   });
 });
 

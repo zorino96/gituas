@@ -46,6 +46,7 @@ export interface SmartStore extends CardStore {
   tenantId: string;
   name: string;
   plan: string;
+  planPaidUntil: Date | null;
   aiReplies: boolean;
   aiBrief: string | null;
   defaultDm?: string | null;

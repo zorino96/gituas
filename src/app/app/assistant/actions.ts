@@ -93,7 +93,7 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
       settings: t.layout.settings,
       plan_and_billing: t.billing.title,
     };
-    const hasMax = state.shops.some((s) => s.plan === "MAX");
+    const hasMax = state.activePlan === "MAX";
     const infos: AttachmentInfo[] = attachments.map((x) => ({ id: x.id, kind: x.kind, name: x.name }));
     const answer = await askAssistant({
       tenantId: ws.id,

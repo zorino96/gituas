@@ -28,7 +28,7 @@ import { dict } from "@/lib/i18n";
 import { ordersByCity } from "@/lib/orders/stats";
 import { soonEntry } from "@/lib/platform/coming-soon";
 import { aiVaryUsed, smartUsed } from "@/lib/shop/quota";
-import { dailyCap, isStorePlan, STORE_PLANS, storeCaps, type StorePlan } from "@/lib/shop/plans";
+import { dailyCap, PLAN_SELECT, planInForceFrom, workspacePlanFrom } from "@/lib/shop/plans";
 import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
 import { AUDIENCE_MIN_FOLLOWERS, fetchIgDemographics, type IgBreakdown } from "@/lib/publishers/instagram-audience";
@@ -58,7 +58,6 @@ import {
   conversationItems,
   conversationsView,
   conversationView,
-  livePlan,
   messagesForModel,
   orderDetailForModel,
   orderForModel,
@@ -151,7 +150,7 @@ const get_account_state = defineRead({
     const replies = (s: string) => (s === "on" ? t.automation.switchOn : s === REPLIES_MESSAGES_ONLY ? t.automation.switchMessagesOnly : s.startsWith("paused") ? t.automation.paused : t.automation.switchOff);
     const items = [
       ...platforms.map(([label, connected, name]) => ({ label, value: connected ? (name ?? w.connected) : w.notConnected })),
-      ...state.shops.map((s) => ({ label: s.name, value: `${planLabel(s.plan, ctx.lang)} · ${replies(s.automaticReplies)}` })),
+      ...state.shops.map(({ plan, ...s }) => ({ label: s.name, value: `${planLabel(plan, ctx.lang)} · ${replies(s.automaticReplies)}` })),
       ...(state.aiAllowance ? [{ label: w.aiUsed, value: `${t.fmt.num(state.aiAllowance.percentUsed)}%` }] : []),
       ...(state.messagesWaitingForOwnerThisWeek ? [{ label: w.waitingForYou, value: t.fmt.num(state.messagesWaitingForOwnerThisWeek) }] : []),
     ];
@@ -728,8 +727,7 @@ const STORE_SELECT = {
   id: true,
   name: true,
   igUsername: true,
-  plan: true,
-  planPaidUntil: true,
+  ...PLAN_SELECT,
   fbPageId: true,
   igUserId: true,
   automationEnabled: true,
@@ -816,7 +814,7 @@ const get_plan_usage = defineRead({
       where: { tenantId: ctx.tenantId },
       orderBy: { createdAt: "asc" },
       take: 15,
-      select: { id: true, name: true, igUsername: true, plan: true, planPaidUntil: true, dailyCap: true },
+      select: { id: true, name: true, igUsername: true, ...PLAN_SELECT, dailyCap: true },
     });
     const dayStart = new Date(startOfBaghdadDay(now));
     const [allowance, videos, pictures, perShop, limits, accts, aiBilling, aiPlan] = await Promise.all([
@@ -840,31 +838,28 @@ const get_plan_usage = defineRead({
       aiPlanOf(ctx.tenantId),
     ]);
     const shops = stores.map((s, i) => {
-      const plan = livePlan(s, now);
-      const key: StorePlan = isStorePlan(plan) ? plan : "FREE";
-      const lim = storeCaps(key, aiPlan);
+      const p = planInForceFrom(s, aiPlan, now);
+      const lim = p.caps;
       const use = perShop[i];
-      // A test code has no limits, so it stands above a paid plan.
-      const paid = key === "UNLIMITED" ? null : aiPlan;
-      const until = paid ? aiBilling.aiPaidUntil : s.planPaidUntil;
+      const byAi = p.name !== "UNLIMITED" && !!p.ai;
+      const until = byAi ? aiBilling.aiPaidUntil : s.planPaidUntil;
       return {
         name: s.name || (s.igUsername ? `@${s.igUsername}` : "—"),
         // The plan in force: the workspace's paid Gituas AI plan when there is one, else the shop's own (older) plan.
-        plan: paid ?? key,
-        olderShopPlan: paid && key !== "FREE" ? key : undefined,
+        plan: p.name,
+        olderShopPlan: byAi && p.own !== "FREE" ? p.own : undefined,
         paidUntil: until ? (baghdadIso(until)?.slice(0, 10) ?? null) : null,
-        planDaysRanOut: !paid && key !== s.plan,
-        repliesToday: { used: use.sentToday, limit: dailyCap(key, s.dailyCap, aiPlan) },
+        planDaysRanOut: p.lapsed && !byAi,
+        repliesToday: { used: use.sentToday, limit: dailyCap(p.own, s.dailyCap, p.ai) },
         smartRepliesThisMonth: { used: use.smart, limit: lim.smartPerMonth },
         aiVariationsThisMonth: { used: use.aiVaried, limit: lim.aiVaryPerMonth },
         automatedPosts: { active: use.activePosts, limit: lim.posts ?? "all" },
       };
     });
-    const order: readonly string[] = [...STORE_PLANS, "UNLIMITED"];
-    const activePlan: string = shops.some((s) => s.plan === "UNLIMITED") ? "UNLIMITED" : aiPlan ?? shops.map((s) => s.plan).reduce<string>((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a), "FREE");
-    const view: ViewBlock[] = shops.map((s, i) => ({
+    const activePlan = workspacePlanFrom(stores, aiPlan, now).name;
+    const view: ViewBlock[] = shops.map(({ plan, ...s }, i) => ({
       kind: "stats" as const,
-      title: `${s.name} · ${planLabel(s.plan, ctx.lang)}${s.paidUntil ? ` · ${t.billing.activeUntil(kuDate(s.paidUntil, t))}` : ""}`,
+      title: `${s.name} · ${planLabel(plan, ctx.lang)}${s.paidUntil ? ` · ${t.billing.activeUntil(kuDate(s.paidUntil, t))}` : ""}`,
       items: [
         { label: w.repliesToday, value: `${t.fmt.num(s.repliesToday.used)} / ${t.fmt.num(s.repliesToday.limit)}` },
         { label: t.billing.features.label.shopSmart, value: `${t.fmt.num(s.smartRepliesThisMonth.used)} / ${t.fmt.num(s.smartRepliesThisMonth.limit)}` },

@@ -160,6 +160,12 @@ export const chatCkb = {
   },
   // Instead of the lead when nothing could be read.
   quickFailed: "ئێستا نەمتوانی ئەم زانیارییانە بخوێنمەوە. تکایە کەمێکی تر دووبارە دەستی لێ بدە.",
+  // Added under an answer that leaves out a change which waits, failed, or may not have gone through.
+  guard: {
+    waiting: "ئەمە هێشتا نەکراوە: چاوەڕێی ئەوەیە لەسەر شاشەکە پەسەندی بکەیت یان هەڵیبژێریت.",
+    failed: "یەکێک لەو گۆڕانکارییانەی داوات کرد سەرکەوتوو نەبوو و نەکرا.",
+    unknown: "دڵنیا نیم یەکێک لەو گۆڕانکارییانە ئەنجام درابێت. پێش دووبارەکردنەوە بپشکنە.",
+  },
 
   // One text for every ChatErrorCode, and "network" for a connection that broke on the way.
   errors: {
@@ -237,6 +243,19 @@ export const chatCkb = {
     // A scheduled post that did not go out: which one (the start of its caption), then why when that is known, else what to do.
     postNotOut: (about: string) => `پۆستە خشتەکراوەکە${about ? ` «${about}»` : ""} بڵاو نەبووەوە و خۆکار دووبارە ناکرێتەوە.`,
     postAgain: "پەڕەکە بپشکنە و ئینجا داوا بکە دیسان خشتەی بکەم.",
+    // It is out on some of its platforms: where it is, then where it is not (a platform that may have taken it is named in its reason).
+    postOutOn: (about: string, on: string) => `پۆستە خشتەکراوەکە${about ? ` «${about}»` : ""} لە ${on} بڵاو بووەوە.`,
+    postNotOutOn: (on: string) => `لە ${on} بڵاو نەبووەوە و لەوێ خۆکار دووبارە ناکرێتەوە.`,
+    postUnsure: (about: string) => `دڵنیا نیم پۆستە خشتەکراوەکە${about ? ` «${about}»` : ""} بڵاو بووبێتەوە، بۆیە خۆکار دووبارەی ناکەمەوە.`,
+    postTried: "چەند جارێک هەوڵم دا.",
+    postTitle: "پۆستی خشتەکراو",
+    // About an hour before the time: what would stop the post, and how to save it.
+    postAhead: (about: string) => `کاتی پۆستە خشتەکراوەکە${about ? ` «${about}»` : ""} کەمتر لە کاتژمێرێکی ماوە، بەڵام بەم شێوەیەی ئێستا بڵاو نابێتەوە.`,
+    postAheadFix: {
+      reconnect: (p: string) => `گیتواس بە ${p} پەیوەست نییە. لە بەشی ئەکاونتەکان دووبارە پەیوەستی بکەرەوە، پۆستەکە لە کاتی خۆیدا بڵاو دەبێتەوە.`,
+      account: (p: string) => `چەند ئەکاونتێکی ${p}ت هەیە و ئەم پۆستە دیاری ناکات بۆ کامیانە. هەڵیبوەشێنەوە و بەو ئەکاونتەی دەتەوێت دیسان خشتەی بکە.`,
+      file: (p: string) => `فایلی پۆستەکە نەماوە یان ${p} ناتوانێت وەریبگرێت. پێش کاتەکەی وێنەیەکی JPG یان ڤیدیۆیەکی MP4 ی بۆ دابنێ.`,
+    },
     postPlatform: "پلاتفۆرمەکە",
     postReason: {
       maybe: (p: string) => `${p} لە کاتی خۆیدا وەڵامی نەدایەوە، بۆیە لەوانەیە پۆستەکە بڵاو بووبێتەوە. سەرەتا لەوێ سەیر بکە؛ ئەگەر بڵاو نەبووبێتەوە، داوا بکە دیسان خشتەی بکەم.`,

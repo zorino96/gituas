@@ -10,6 +10,8 @@ import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, type Target, 
 import type { PublishInput } from "@/lib/merchant/publish-core";
 import { isSkippedTime, localToUtc, scheduleProblem } from "@/lib/merchant/schedule";
 import { carouselProblem, mediaOfPost } from "@/lib/merchant/carousel";
+import { fileProblems, postProblems, type PostProblem } from "@/lib/merchant/precheck";
+import { hasBegun, type StoredPost } from "@/lib/merchant/scheduled-run";
 import { storyProblem, surfaceOf } from "@/lib/merchant/story";
 import { dict, getLang, type Dict } from "@/lib/i18n";
 import { isTimeZone, zoneOf } from "@/lib/time-zone";
@@ -106,6 +108,11 @@ function checkedPost(
   return { ok: true, stored, story };
 }
 
+/** What would stop the post when its time comes, in words: said now, not at its hour. */
+function problemText(p: PostProblem, t: Dict): string {
+  return p.kind === "reconnect" ? t.assistant.errors.notConnected(t.platform[p.target]) : p.kind === "account" ? t.publish.blockPickAccount : t.actions.publish.badFile;
+}
+
 /**
  * Keep a post for later. It is validated as strictly as a live one, because
  * nobody is watching when the cron route publishes it. TikTok is never
@@ -129,6 +136,8 @@ export async function schedulePublishAction(
   const post = checkedPost(ws.id, input, t, (targets) => scheduleProblem(targets, runAt, new Date(), t.actions.publish, isSkippedTime(runAtLocal, zone)));
   if (!post.ok) return post;
   const { stored, story } = post;
+  const stop = (await postProblems(ws.id, stored, new Date()))?.[0];
+  if (stop) return { ok: false, error: problemText(stop, t) };
   const row = await db.scheduledPost.create({
     // A normal post leaves the column at its default, so scheduling works the same before and after the column exists.
     data: { tenantId: ws.id, createdById: userId, input: stored as unknown as Prisma.InputJsonValue, runAt, ...(story ? { surface: "STORY" } : {}) },
@@ -158,7 +167,10 @@ export async function updateScheduledAction(
   const row = await db.scheduledPost.findFirst({ where: { id, tenantId: ws.id, status: "PENDING" }, select: { input: true, runAt: true, surface: true } });
   if (!row) return gone;
 
-  const old = row.input as unknown as PublishInput;
+  // Out on one platform already, or held by Instagram: what is there cannot be changed from here.
+  if (hasBegun(row.input)) return gone;
+
+  const old = row.input as unknown as StoredPost;
   const input: PublishInput = { ...old, ...(row.surface === "STORY" ? { surface: "STORY" as const } : {}) };
   if (change.caption !== undefined) {
     input.caption = change.caption;
@@ -176,9 +188,11 @@ export async function updateScheduledAction(
   const runAt = local === undefined ? row.runAt : localToUtc(local, zone);
   const post = checkedPost(ws.id, input, t, (targets) => (local === undefined ? null : scheduleProblem(targets, runAt, new Date(), t.actions.publish, isSkippedTime(local, zone))));
   if (!post.ok) return post;
+  if ((change.media || change.mediaList) && (await fileProblems(ws.id, post.stored).catch(() => [])).length) return { ok: false, error: t.actions.publish.badFile };
   const r = await db.scheduledPost.updateMany({
     where: { id, tenantId: ws.id, status: "PENDING", runAt: { gt: new Date(Date.now() + CHANGE_LEAD_MS) } },
-    data: { input: post.stored as unknown as Prisma.InputJsonValue, runAt },
+    // Stored without the clock's notes: the changed post is looked at before its time and tried like a new one.
+    data: { input: post.stored as unknown as Prisma.InputJsonValue, runAt, ...(old.clock ? { lastError: null } : {}) },
   });
   return r.count === 1 ? { ok: true, runAt: runAt.toISOString() } : gone;
 }
@@ -189,7 +203,19 @@ export async function cancelScheduledAction(id: string): Promise<{ ok: true } | 
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   // Cancelling a queued post is a delete: owners and admins only (the chat refuses it to staff too).
   if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
-  const r = await db.scheduledPost.updateMany({ where: { id, tenantId: ws.id, status: "PENDING" }, data: { status: "CANCELLED" } });
+  const row = await db.scheduledPost.findFirst({ where: { id, tenantId: ws.id, status: "PENDING" }, select: { input: true } });
+  const { clock, ...input } = (row?.input ?? {}) as unknown as StoredPost;
+  const outcomes = clock?.outcomes ?? [];
+  // A video Instagram is still preparing would go out by itself: it is taken back first, and when it is going out this very moment nothing is called cancelled.
+  for (const o of outcomes) {
+    if (!o.pending || !o.containerId) continue;
+    const held = await db.igPending.updateMany({ where: { tenantId: ws.id, containerId: o.containerId, status: "WAITING" }, data: { status: "FAILED", lastError: "cancelled by the owner" } });
+    if (held.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
+  }
+  const r = await db.scheduledPost.updateMany({
+    where: { id, tenantId: ws.id, status: "PENDING" },
+    data: { status: "CANCELLED", ...(outcomes.length ? { input: input as unknown as Prisma.InputJsonValue, result: outcomes as unknown as Prisma.InputJsonValue } : {}) },
+  });
   if (r.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
   return { ok: true };
 }

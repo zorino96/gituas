@@ -7,8 +7,8 @@ import { WA_GRAPH } from "@/lib/whatsapp/cloud";
 import { STT_MAX_BYTES, transcribe } from "@/lib/voice/stt";
 import { accountFor } from "./meta-client";
 import { startOfShopDay } from "./pipeline";
-import { isStorePlan, storeCaps, type AiPlan } from "./plans";
-import { aiPlanOf } from "./tenant-plans";
+import { isStorePlan, PLAN_SELECT, storeCaps, type AiPlan } from "./plans";
+import { planInForce } from "./tenant-plans";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 
 export type VoiceSource =
@@ -98,13 +98,14 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
   const run = async (): Promise<string | null> => {
     const store = await db.store.findUnique({
       where: { id: storeId },
-      select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true, pausedReason: true, plan: true },
+      select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true, pausedReason: true, ...PLAN_SELECT },
     });
     if (!store) return null;
     const todayCount = await db.conversationMessage.count({
       where: { storeId, direction: "INBOUND", content: { startsWith: "[audio]" }, createdAt: { gte: startOfShopDay(new Date()) } },
     });
-    if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: store.pausedReason, plan: store.plan, todayCount, aiPlan: await aiPlanOf(store.tenantId) })) return null;
+    const { own, ai } = await planInForce(store);
+    if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: store.pausedReason, plan: own, todayCount, aiPlan: ai })) return null;
     const got = await download(store, src);
     if (!got) return null;
     // On a paid AI plan the note comes out of the AI credit (allowance first, then the top-up balance); a credit that cannot

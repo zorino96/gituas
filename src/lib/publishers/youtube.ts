@@ -14,6 +14,7 @@ import { db } from "@/lib/db";
 import { accountWhere } from "@/lib/oauth/account-scope";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { newestFirst, usableOrRefreshable } from "@/lib/oauth/pick";
+import { ACCOUNT_UNREAD } from "./failure";
 import type { PublishResult } from "./index";
 import { isShortsFit, withShortsTag } from "./youtube-shorts";
 import { openSource, resumableUpload } from "./youtube-resumable";
@@ -24,7 +25,7 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
  *  the stored one is (near) expired. Persists the refreshed token.
  *  Shared with the integrations probe (lib/integrations/probe.ts). */
 export async function validYouTubeToken(tenantId: string): Promise<string | null> {
-  return (await youTubeCredential(tenantId))?.token ?? null;
+  return (await youTubeCredential(tenantId).catch(() => null))?.token ?? null;
 }
 
 /** The connection to act with, and a live token for it (see validYouTubeToken). */
@@ -70,6 +71,8 @@ async function youTubeCredential(tenantId: string): Promise<{ id: string; token:
       grant_type: "refresh_token",
     }).toString(),
   });
+  // Google has trouble of its own: the connection is not broken, so the caller may ask again (only a clear refusal means "reconnect").
+  if (res.status >= 500 || res.status === 429) throw new Error("Google did not answer the token refresh");
   const j = await res.json().catch(() => null);
   if (!res.ok || !j?.access_token) return null;
 
@@ -125,7 +128,12 @@ export async function publishToYouTube(
   if (!content.videoUrl || !/^https:\/\//i.test(content.videoUrl)) {
     return { ok: false, error: "YouTube needs a public https video URL (sourceAssetType VIDEO)." };
   }
-  const cred = await youTubeCredential(tenantId);
+  let cred: Awaited<ReturnType<typeof youTubeCredential>>;
+  try {
+    cred = await youTubeCredential(tenantId);
+  } catch {
+    return { ok: false, error: ACCOUNT_UNREAD };
+  }
   if (!cred) return { ok: false, error: "YouTube not connected (or token refresh failed — reconnect)." };
   const token = cred.token;
 
@@ -145,9 +153,10 @@ export async function publishToYouTube(
 
     // Only the row that was used: touching every YouTube row gave them all the same updatedAt, and
     // the next pick could then land on an old, broken connection.
-    await db.oAuthCredential.update({ where: { id: cred.id }, data: { lastUsedAt: new Date() } });
+    await db.oAuthCredential.update({ where: { id: cred.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
     return { ok: true, externalId: String(j.id), permalinkUrl: `https://youtu.be/${j.id}`, ...(short ? { short: true } : {}) };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "YouTube call failed" };
+  } catch {
+    // Only opening the file and starting the session can throw (resumableUpload answers for everything after that): nothing was uploaded.
+    return { ok: false, error: "YouTube did not answer while preparing the upload — retry shortly" };
   }
 }

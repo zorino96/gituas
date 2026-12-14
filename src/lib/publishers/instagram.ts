@@ -25,6 +25,7 @@ import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
 import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
 import { igOptionParams, type IgPostOptions } from "./instagram-options";
+import { ACCOUNT_UNREAD, apiErrorText, NEVER_SENT, neverSent } from "./failure";
 import type { PublishResult } from "./index";
 
 export const HOST = "https://graph.instagram.com";
@@ -155,7 +156,12 @@ export async function publishToInstagram(
   const timeout = (most = CALL_TIMEOUT_MS) => AbortSignal.timeout(Math.max(1_000, Math.min(most, left())));
   const aside = () => timeout(until === Infinity ? CALL_TIMEOUT_MS : ASIDE_TIMEOUT_MS);
 
-  let cred = await loadCred(tenantId);
+  let cred: IgCred | null;
+  try {
+    cred = await loadCred(tenantId);
+  } catch {
+    return { ok: false, error: ACCOUNT_UNREAD };
+  }
   if (!cred) return { ok: false, error: "Instagram not connected (or token expired — reconnect)" };
   if (!/^https:\/\//i.test(content.mediaUrl)) {
     return { ok: false, error: "Instagram needs a public https media URL" };
@@ -241,7 +247,7 @@ export async function publishToInstagram(
             access_token: token,
           });
           const j = await res.json();
-          if (!res.ok || !j?.id) throw new CarouselStepError(`Instagram carousel item ${n + 1} ${res.status}: ${JSON.stringify(j?.error ?? j).slice(0, 250)}`);
+          if (!res.ok || !j?.id) throw new CarouselStepError(`Instagram carousel item ${n + 1} ${res.status}: ${apiErrorText(j)}`);
           return String(j.id);
         }),
       );
@@ -269,7 +275,7 @@ export async function publishToInstagram(
       if (!made.ok || !madeJson?.id) {
         return {
           ok: false,
-          error: `Instagram carousel container ${made.status}: ${JSON.stringify(madeJson?.error ?? madeJson).slice(0, 250)}${waiting.size ? " (a video was still processing)" : ""}`,
+          error: `Instagram carousel container ${made.status}: ${apiErrorText(madeJson)}${waiting.size ? " (a video was still processing)" : ""}`,
         };
       }
       containerId = String(madeJson.id);
@@ -279,7 +285,7 @@ export async function publishToInstagram(
       if (!containerRes.ok || !containerJson?.id) {
         return {
           ok: false,
-          error: `Instagram container ${containerRes.status}: ${JSON.stringify(containerJson?.error ?? containerJson).slice(0, 250)}`,
+          error: `Instagram container ${containerRes.status}: ${apiErrorText(containerJson)}`,
         };
       }
       containerId = String(containerJson.id);
@@ -340,7 +346,7 @@ export async function publishToInstagram(
       });
       pub = await pubRes.json();
       if (pubRes.ok && pub?.id) break;
-      if (!igNotReadyYet(pub?.error)) return { ok: false, error: `Instagram publish ${pubRes.status}: ${JSON.stringify(pub?.error ?? pub).slice(0, 250)}` };
+      if (!igNotReadyYet(pub?.error)) return { ok: false, error: `Instagram publish ${pubRes.status}: ${apiErrorText(pub)}` };
       if (n >= PUBLISH_TRIES || left() < POLL_EVERY_MS + PUBLISH_RESERVE_MS) {
         // Still not ready: the caller parks it and the cron publishes it.
         return {
@@ -352,7 +358,9 @@ export async function publishToInstagram(
       await new Promise((r) => setTimeout(r, POLL_EVERY_MS));
     }
     mediaId = String(pub.id);
-  } catch {
+  } catch (err) {
+    // No connection was made: the container is untouched, so the caller parks it like one that is not ready yet.
+    if (neverSent(err)) return { ok: false, error: `Instagram ${NEVER_SENT}`, pending: { containerId, accountId: cred.igUserId } };
     // The request was sent and no answer came: the post may be live all the same.
     return { ok: false, error: "Instagram did not answer the publish call — check the account before posting again" };
   }

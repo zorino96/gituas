@@ -2,8 +2,8 @@ import { db } from "@/lib/db";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
 import type { MetaPlatform } from "./meta-client";
 import { startOfShopDay } from "./pipeline";
-import { dailyCap, storeCaps, type StorePlan } from "./plans";
-import { aiPlanOf } from "./tenant-plans";
+import { dailyCap } from "./plans";
+import { planInForce } from "./tenant-plans";
 import { aiVaryUsed, smartUsed } from "./quota";
 import { smartGate } from "./smart-gate";
 
@@ -26,9 +26,8 @@ export async function loadShopState(tenantId: string, storeId?: string, preferAc
     aiVaryUsed(store.id),
     smartUsed(store.id),
   ]);
-  const plan = store.plan as StorePlan;
-  const aiPlan = await aiPlanOf(store.tenantId);
-  const caps = storeCaps(plan, aiPlan);
+  const plan = await planInForce(store);
+  const { caps } = plan;
   // ML-4: a new Free workspace has the trial (shown by the trial note) instead of the plan's monthly count of AI replies.
   const gate = await smartGate(store).catch(() => null);
   const smartTrial = !!gate && gate.kind !== "old";
@@ -38,7 +37,7 @@ export async function loadShopState(tenantId: string, storeId?: string, preferAc
     templates,
     products,
     posts,
-    usage: { plan, activePosts, postSlots: caps.posts, sentToday, cap: dailyCap(plan, store.dailyCap, aiPlan), aiUsed, aiLimit: caps.aiVaryPerMonth, smartUsed: smartCount, smartLimit: caps.smartPerMonth, smartTrial },
+    usage: { plan: plan.name, aiPlan: plan.ai, activePosts, postSlots: caps.posts, sentToday, cap: dailyCap(plan.own, store.dailyCap, plan.ai), aiUsed, aiLimit: caps.aiVaryPerMonth, smartUsed: smartCount, smartLimit: caps.smartPerMonth, smartTrial },
   } as const;
 }
 

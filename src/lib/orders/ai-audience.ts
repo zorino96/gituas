@@ -11,6 +11,7 @@ import { aiForTenant } from "@/lib/ai/for-store";
 import type { Prisma } from "@/generated/prisma/client";
 import { completeJson } from "@/lib/ai/provider";
 import { db } from "@/lib/db";
+import { paidStoreWhere } from "@/lib/shop/plans";
 
 export const MIN_MESSAGES = 20;
 const SAMPLE = 300;
@@ -119,7 +120,7 @@ export async function refreshAiAudience(tenantId: string): Promise<AiAudience | 
 /** The daily cron: shops whose insight is older than a week (or missing) and who have enough messages. A few per run. */
 export async function refreshStaleAudiences(now = Date.now(), max = 4, budgetMs = 40_000): Promise<number> {
   // Paid workspaces only: a free workspace's small allowance is for reading its buyers' messages.
-  const stores = await db.store.findMany({ where: { plan: { not: "FREE" } }, select: { tenantId: true }, distinct: ["tenantId"] });
+  const stores = await db.store.findMany({ where: paidStoreWhere(now), select: { tenantId: true }, distinct: ["tenantId"] });
   const started = Date.now();
   const fresh = new Set(
     (await db.audienceInsight.findMany({ where: { updatedAt: { gt: new Date(now - REFRESH_MS) } }, select: { tenantId: true } })).map((r) => r.tenantId),

@@ -12,6 +12,7 @@
 //  Nothing here touches the database. Pure fetch, so it is tested with a mocked fetch.
 
 import { videoInfoFromFile } from "./youtube-shorts";
+import { apiErrorText } from "./failure";
 import { probeMp4, type VideoInfo } from "./mp4-probe";
 
 const INIT_URL = "https://www.googleapis.com/upload/youtube/v3/videos";
@@ -69,7 +70,9 @@ export async function openSource(url: string): Promise<{ ok: true; source: ByteS
 
 export type UploadOutcome = { ok: true; json: { id?: string } & Record<string, unknown> } | { ok: false; error: string };
 
-const errText = (j: unknown, status: number): string => `YouTube upload ${status}: ${JSON.stringify((j as { error?: unknown } | null)?.error ?? j).slice(0, 250)}`;
+const errText = (j: unknown, status: number): string => `YouTube upload ${status}: ${apiErrorText(j)}`;
+const UNCONFIRMED = "YouTube did not confirm the upload. Check YouTube Studio before trying again.";
+const EXPIRED = "The YouTube upload session expired. Start the upload again.";
 const RETRYABLE = new Set([500, 502, 503, 504]);
 
 /** Where the session stands: the next byte YouTube wants, or the finished video (it answers the final response again). */
@@ -108,7 +111,7 @@ export async function resumableUpload(token: string, part: string, metadata: Rec
   });
   if (!init.ok) {
     const j = await init.json().catch(() => null);
-    return { ok: false, error: errText(j, init.status) };
+    return { ok: false, error: errText(j, init.status).replace("upload", "upload start") };
   }
   const session = init.headers.get("location");
   if (!session) return { ok: false, error: "YouTube did not start an upload session." };
@@ -117,11 +120,13 @@ export async function resumableUpload(token: string, part: string, metadata: Rec
   const chunk = Math.max(BLOCK, Math.floor(resumableTiming.chunkBytes / BLOCK) * BLOCK);
   let pos = 0;
   let failures = 0;
+  // The last bytes were sent and no clear answer came: the video may be on the channel, so no later failure may read as "nothing went out".
+  let sentAll = false;
   while (true) {
     if (pos >= total) {
       // Everything was sent but no final answer came: YouTube is asked once for it.
       const p = await askProgress(session, token, total);
-      return "done" in p && p.done && p.json.id ? { ok: true, json: p.json } : { ok: false, error: "YouTube did not confirm the upload. Check YouTube Studio before trying again." };
+      return "done" in p && p.done && p.json.id ? { ok: true, json: p.json } : { ok: false, error: UNCONFIRMED };
     }
     const end = Math.min(pos + chunk, total);
     let res: Response | null = null;
@@ -135,7 +140,7 @@ export async function resumableUpload(token: string, part: string, metadata: Rec
       });
     } catch (e) {
       // A video that cannot be read from its host is not a dropped upload: it will not get better by waiting.
-      if (e instanceof Error && /Could not read the video|different length/.test(e.message)) return { ok: false, error: e.message };
+      if (e instanceof Error && /Could not read the video|different length/.test(e.message)) return { ok: false, error: sentAll ? UNCONFIRMED : e.message };
       res = null;
     }
     if (res && (res.status === 200 || res.status === 201)) {
@@ -150,18 +155,22 @@ export async function resumableUpload(token: string, part: string, metadata: Rec
     }
     // A drop or a 5xx: wait, ask YouTube where it is, and go on from there.
     if (res === null || RETRYABLE.has(res.status)) {
-      if (++failures >= resumableTiming.tries) return { ok: false, error: "YouTube upload kept failing. Try again in a few minutes." };
-      await resumableTiming.sleep(Math.min(30_000, 500 * 2 ** failures));
+      if (end === total) sentAll = true;
+      const last = ++failures >= resumableTiming.tries;
+      if (!last) await resumableTiming.sleep(Math.min(30_000, 500 * 2 ** failures));
+      // Asked after the last try too: only YouTube's own "bytes are still missing" makes it certain that there is no video.
       const p = await askProgress(session, token, total);
       if ("done" in p) {
         if (p.done) return p.json.id ? { ok: true, json: p.json } : { ok: false, error: errText(p.json, 200) };
         pos = p.next;
+        sentAll = pos >= total;
       } else if (p.gone) {
-        return { ok: false, error: "The YouTube upload session expired. Start the upload again." };
+        return { ok: false, error: sentAll ? UNCONFIRMED : EXPIRED };
       }
+      if (last) return { ok: false, error: sentAll ? UNCONFIRMED : "YouTube upload kept failing. Try again in a few minutes." };
       continue;
     }
     const j = await res.json().catch(() => null);
-    return { ok: false, error: res.status === 404 ? "The YouTube upload session expired. Start the upload again." : errText(j, res.status) };
+    return { ok: false, error: sentAll ? UNCONFIRMED : res.status === 404 ? EXPIRED : errText(j, res.status) };
   }
 }

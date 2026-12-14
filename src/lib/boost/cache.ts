@@ -4,7 +4,7 @@
 
 import { createHmac } from "node:crypto";
 import { head, put } from "@/lib/storage";
-import { db } from "@/lib/db";
+import { workspacePlan } from "@/lib/shop/tenant-plans";
 import type { PostAdvice } from "@/lib/orders/post-advice";
 import type { TikTokBrief } from "@/lib/ads/tiktok-brief";
 import { DAILY_ANALYSES } from "./caps";
@@ -40,7 +40,7 @@ export interface BoostCache {
   tiktok?: Record<string, SavedTikTokBrief>;
 }
 
-/** Analyses a shop may run per day, by its best store plan: DAILY_ANALYSES (./caps). Only Free has a number. */
+/** Analyses a shop may run per day, by the plan in force: DAILY_ANALYSES (./caps). Only Free has a number. */
 /** A post analysed less than this long ago is shown from the cache; the button asks again only after it. */
 export const REANALYSE_MS = 6 * 60 * 60 * 1000;
 const KEEP = 120;
@@ -98,8 +98,7 @@ export async function writeBoostCache(tenantId: string, c: BoostCache): Promise<
   await put(cachePath(tenantId), JSON.stringify(c), { access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
 }
 
-/** The best plan among the workspace's stores decides how many analyses a day it gets. */
+/** The workspace's plan in force (its AI plan included) decides how many analyses a day it gets. */
 export async function dailyAllowance(tenantId: string): Promise<number> {
-  const stores = await db.store.findMany({ where: { tenantId }, select: { plan: true } });
-  return Math.max(DAILY_ANALYSES.FREE, ...stores.map((s) => DAILY_ANALYSES[s.plan] ?? DAILY_ANALYSES.FREE));
+  return DAILY_ANALYSES[(await workspacePlan(tenantId)).name];
 }

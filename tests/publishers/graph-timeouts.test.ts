@@ -4,7 +4,8 @@ vi.mock("@/lib/db", () => ({ db: { oAuthCredential: { findFirst: vi.fn(), update
 vi.mock("@/lib/vault", () => ({ vaultDecrypt: () => "token", vaultEncrypt: () => "sealed" }));
 
 import { db } from "@/lib/db";
-import { publishToFacebookPage } from "@/lib/publishers/facebook";
+import { publishToFacebookPage, watchInDoubt } from "@/lib/publishers/facebook";
+import { classifyFailure } from "@/lib/publishers/failure";
 import { publishToInstagram } from "@/lib/publishers/instagram";
 
 const m = db as unknown as Record<string, Record<string, ReturnType<typeof vi.fn>>>;
@@ -54,6 +55,38 @@ afterEach(() => {
 const count = (kind: string) => calls.filter((c) => c.kind === kind).length;
 const allTimed = () => calls.every((c) => c.init?.signal instanceof AbortSignal);
 const photo = { caption: "caption", mediaUrl: "https://blob.example/card.jpg", mediaType: "IMAGE" as const };
+
+describe("a publish that was cut off", () => {
+  const down = (code: string) => Object.assign(new TypeError("fetch failed"), { cause: { code } });
+  const failAt = (kind: string, err: Error) => {
+    const real = globalThis.fetch as unknown as (u: string, i?: RequestInit) => Promise<unknown>;
+    vi.stubGlobal("fetch", vi.fn(async (u: string, i?: RequestInit) => (kindOf(u, i) === kind ? Promise.reject(err) : real(u, i))));
+  };
+
+  it("Facebook: a dropped connection may have posted, one that never came up has not", async () => {
+    const box = { inDoubt: false };
+    failAt("fb-publish", down("ECONNRESET"));
+    const r = await watchInDoubt(box, () => publishToFacebookPage("t1", { message: "hi" }));
+    expect(classifyFailure(r.error)).toBe("maybe_published");
+    expect(box.inDoubt).toBe(true);
+    failAt("fb-publish", down("ECONNREFUSED"));
+    expect(classifyFailure((await publishToFacebookPage("t1", { message: "hi" })).error)).toBe("passes_by_itself");
+  });
+
+  it("Instagram: the same, and the untouched container is parked", async () => {
+    failAt("publish", down("ECONNRESET"));
+    const lost = (await timed(() => publishToInstagram("t1", photo))).result;
+    expect(classifyFailure(lost.error)).toBe("maybe_published");
+    expect(lost.pending).toBeUndefined();
+    failAt("publish", down("ENOTFOUND"));
+    expect((await timed(() => publishToInstagram("t1", photo))).result.pending).toEqual({ containerId: "c1", accountId: "123" });
+  });
+
+  it("an account that could not be read is no reason to connect again", async () => {
+    m.oAuthCredential.findFirst.mockRejectedValue(new Error("db down"));
+    for (const r of [await publishToFacebookPage("t1", { message: "hi" }), await publishToInstagram("t1", photo)]) expect(classifyFailure(r.error)).toBe("passes_by_itself");
+  });
+});
 
 /** Run the publish to its end on the fake clock; says how long it took on that clock. */
 async function timed<T>(work: () => Promise<T>): Promise<{ result: T; ms: number }> {

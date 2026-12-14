@@ -18,7 +18,7 @@ import { smartTry, type SmartContext } from "@/lib/shop/smart-glue";
 
 const m = db as unknown as Record<string, Record<string, ReturnType<typeof vi.fn>>>;
 const ctx = (): SmartContext => ({
-  store: { id: "s1", tenantId: "t1", name: "Botolio", plan: "FREE", aiReplies: true, aiBrief: "", deliveryFeeMinor: null, deliveryCurrency: "IQD", deliveryTime: null, deliveryCityFees: null },
+  store: { id: "s1", tenantId: "t1", name: "Botolio", plan: "FREE", planPaidUntil: null, aiReplies: true, aiBrief: "", deliveryFeeMinor: null, deliveryCurrency: "IQD", deliveryTime: null, deliveryCityFees: null },
   kind: "public",
   lang: "en",
   message: "How much?",

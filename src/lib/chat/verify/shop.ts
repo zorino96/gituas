@@ -29,6 +29,8 @@ import { parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import { formatMoney } from "@/lib/shop/money";
 import { attachmentsOf, clip, say, words, type Say, type Words } from "../tools/writes-common";
 import type { ToolCtx, VerifyFn, VerifyReport } from "../types";
+import { PLAN_SELECT } from "@/lib/shop/plans";
+import { planInForce } from "@/lib/shop/tenant-plans";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Small helpers
@@ -218,7 +220,7 @@ const STORE_PICK = {
   videoAutoMode: true,
   videoAutoHour: true,
   videoLang: true,
-  plan: true,
+  ...PLAN_SELECT,
   pausedReason: true,
   fbPageId: true,
   igUserId: true,
@@ -317,9 +319,9 @@ const VIDEO_NO_ACCOUNT = words(
   "Saved, but no Facebook or Instagram page is connected, so the video is made but not posted.",
 );
 
-function videoNotHonoured(s: { videoAutoMode: string; plan: string; pausedReason: string | null; fbPageId: string | null; igUserId: string | null }, plan?: VideoAutoPlan | null): NotHonoured | null {
+function videoNotHonoured(s: { videoAutoMode: string; paid: boolean; pausedReason: string | null; fbPageId: string | null; igUserId: string | null }, plan?: VideoAutoPlan | null): NotHonoured | null {
   if (s.videoAutoMode !== "DRAFT" && s.videoAutoMode !== "PUBLISH") return null;
-  if (s.plan === "FREE") {
+  if (!s.paid) {
     return { line: VIDEO_FREE_PLAN, fix: "The free plan makes no daily video, so nothing will be made. Do not call set_daily_video again. Tell the person; offer a paid plan, or mode=OFF to switch it off." };
   }
   if (s.pausedReason) return { line: VIDEO_PAUSED, fix: REPAIR_PAUSED };
@@ -420,7 +422,7 @@ const setDailyVideo: VerifyFn = async (ctx, args) => {
     else if (stored === null) planBad.push(PLAN_MISSING[ctx.lang]);
     else planCmps = planComparisons(a, stored);
   }
-  const note = mode && s.videoAutoMode === mode ? videoNotHonoured(s, stored) : null;
+  const note = mode && s.videoAutoMode === mode ? videoNotHonoured({ ...s, paid: mode === "OFF" || (await planInForce({ ...s, tenantId: ctx.tenantId })).paid }, stored) : null;
   const cmps: Cmp[] = !mode || note ? [] : [cmp(L.dailyVideo, s.videoAutoMode === mode, VIDEO_MODE[s.videoAutoMode] ?? plain(s.videoAutoMode), VIDEO_MODE[mode], `mode=${mode}`)];
   if (typeof a.hour === "number") {
     const hour = Math.round(a.hour);

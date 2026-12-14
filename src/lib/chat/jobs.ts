@@ -5,7 +5,10 @@
 import { db } from "@/lib/db";
 import { dict, type Dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
+import type { PublishOutcome } from "@/lib/merchant/publish-core";
+import { classifyFailure, isShapeRefusal, type FailureKind } from "@/lib/publishers/failure";
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
+import { sendPush } from "@/lib/push/send";
 import { bulkMessage, type BatchSummary } from "@/lib/comments/batch-words";
 import { chatLangOf } from "./language";
 import { appendMessage, attachmentsOf, loadMessages, nextAttachmentId, runsOfThread } from "./store";
@@ -79,51 +82,116 @@ function editText(outcome: "ready" | "failed", lang: Lang, x: EditExtra): string
   return [x.attachmentId ? j.editReady(x.attachmentId) : j.videoReady, extra].filter(Boolean).join(" ");
 }
 
-/** What the message about a scheduled post that did not go out is made from: the post itself and what the clock wrote down about it. */
+/** What the message about a scheduled post is made from: the post itself and what the clock wrote down about it. */
 export interface PostExtra {
   input?: unknown;
   lastError?: string | null;
+  /** The PublishOutcome[] of the run; a post that was refused or cut off as a whole has none. */
+  result?: unknown;
 }
 
 type PostReason = keyof Dict["chat"]["jobs"]["postReason"];
+const REASON: Record<FailureKind, PostReason | null> = { maybe_published: "maybe", reconnect: "access", limit: "limit", passes_by_itself: "busy", file: "file", unknown: null };
 
-/**
- * The known ways a scheduled post fails, by what the publishers, Meta and the scheduled clock write into lastError. First match wins: a post
- * that may be out after all comes first, because the person must look before it is scheduled again.
- */
-const POST_REASONS: readonly [PostReason, RegExp][] = [
-  // "کاتی تەواو بوو" begins the clock's own note on a post it found cut off in the middle (api/cron/scheduled).
-  ["maybe", /may still have gone through|did not answer the publish call|^کاتی تەواو بوو/i],
-  ["access", /not connected|token (?:expired|refresh failed)|access token|"code":190\b|session has (?:expired|been invalidated)/i],
-  ["shape", /aspect ratio|"code":36003\b|2207009/i],
-  ["limit", /quota reached|reached Facebook's limit|2207042|"code":(?:4|17|32|613)\b/i],
-  ["busy", /not ready|too late|still processing|did not answer|media id is not available|"code":9007\b|2207027/i],
-  ["file", /2207003|2207004|2207005|2207026|2207052|"code":(?:9004|352|36000|36001)\b|could not process the Reel|item \d+ status: ERROR|container status: ERROR/i],
-];
-
-/** The plain reasons in lastError ("IG: ... | FB: ...", or one sentence about the whole post), each once. What is not known gives nothing. */
-function postReasons(post: PostExtra, targets: string[], lang: Lang): string[] {
-  const t = dict(lang);
-  const j = t.chat.jobs;
-  const nameOf = (x: string) => (t.platform as Record<string, string>)[x] ?? "";
-  const out = (post.lastError ?? "").split(/ \| (?=(?:FB|IG|YT|TT): )/).flatMap((part) => {
-    const [, target, body] = /^(?:(FB|IG|YT|TT): )?([\s\S]*)$/.exec(part)!;
-    const why = POST_REASONS.find(([, known]) => known.test(body))?.[0];
-    const where = target ? nameOf(target) : targets.map(nameOf).filter(Boolean).join(" + ");
-    return why ? [j.postReason[why](where || j.postPlatform)] : [];
-  });
-  return [...new Set(out)];
+/** What one platform answered, as the message needs it. */
+interface PostPart {
+  name: string;
+  ok: boolean;
+  error: string;
 }
 
-/** A scheduled post that did not go out: which one, why when that is known, and what to do. The provider's own words are never shown. */
-function postFailedText(post: PostExtra, lang: Lang): string {
-  const j = dict(lang).chat.jobs;
-  const input = (post.input && typeof post.input === "object" ? post.input : {}) as { caption?: unknown; targets?: unknown; youtube?: { title?: unknown } | null };
+const joined = (names: string[]) => [...new Set(names)].filter(Boolean).join(" + ");
+
+/** The platforms of a post with their answers: from the stored result, or from lastError ("IG: ... | FB: ...", or one sentence about the whole post). */
+function partsOf(post: PostExtra, targets: string[], t: Dict): PostPart[] {
+  const nameOf = (x: string) => (t.platform as Record<string, string>)[x] ?? "";
+  if (Array.isArray(post.result) && post.result.length) {
+    const all = post.result as PublishOutcome[];
+    // The account is named only where the post went to several of one platform.
+    return all.map((o) => ({ name: all.filter((x) => x.target === o.target).length > 1 && o.accountName ? `${nameOf(o.target)} (${o.accountName})` : nameOf(o.target), ok: o.ok, error: o.error ?? "" }));
+  }
+  return (post.lastError ?? "").split(/ \| (?=(?:FB|IG|YT|TT): )/).map((part) => {
+    const [, target, body] = /^(?:(FB|IG|YT|TT): )?([\s\S]*)$/.exec(part)!;
+    return { name: target ? nameOf(target) : joined(targets.map(nameOf)), ok: false, error: body };
+  });
+}
+
+/** How a post is named to its owner: the start of its caption, or of a YouTube video's title. */
+function postName(input: { caption?: unknown; youtube?: { title?: unknown } | null }): string {
   const words = [input.caption, input.youtube?.title].find((x): x is string => typeof x === "string" && !!x.trim()) ?? "";
   const all = [...words.replace(/\s+/g, " ").trim()];
-  const start = all.length > 50 ? `${all.slice(0, 50).join("").trim()}…` : all.join("");
-  const reasons = postReasons(post, Array.isArray(input.targets) ? input.targets.map(String) : [], lang);
-  return [j.postNotOut(start), ...(reasons.length ? reasons : [j.postAgain])].join(" ");
+  return all.length > 50 ? `${all.slice(0, 50).join("").trim()}…` : all.join("");
+}
+
+type StoredInput = { caption?: unknown; targets?: unknown; youtube?: { title?: unknown } | null; clock?: { tries?: unknown } | null };
+const inputOf = (post: PostExtra): StoredInput => (post.input && typeof post.input === "object" ? post.input : {}) as StoredInput;
+
+/**
+ * A scheduled post that has ended: where it is out, where it is not, why when that is known, and what to do. A platform that may have
+ * taken it after all is called neither. The provider's own words are never shown.
+ */
+function postText(post: PostExtra, outcome: "ready" | "failed", lang: Lang): string {
+  const t = dict(lang);
+  const j = t.chat.jobs;
+  const input = inputOf(post);
+  const parts = partsOf(post, Array.isArray(input.targets) ? input.targets.map(String) : [], t).map((p) => ({ ...p, kind: classifyFailure(p.error) }));
+  const out = parts.filter((p) => p.ok);
+  const bad = parts.filter((p) => !p.ok);
+  if (outcome === "ready" && (!out.length || !bad.length)) return j.postDone;
+  const about = postName(input);
+  const lost = bad.filter((p) => p.kind !== "maybe_published");
+  const lead = out.length ? [j.postOutOn(about, joined(out.map((p) => p.name))), ...(lost.length ? [j.postNotOutOn(joined(lost.map((p) => p.name)))] : [])] : [lost.length ? j.postNotOut(about) : j.postUnsure(about)];
+  const tried = Number(input.clock?.tries ?? 0) > 1 && lost.some((p) => p.kind === "passes_by_itself") ? [j.postTried] : [];
+  const reasons = bad.map((p) => {
+    const why = isShapeRefusal(p.error) ? "shape" : REASON[p.kind];
+    return why ? j.postReason[why](p.name || j.postPlatform) : j.postAgain;
+  });
+  return [...lead, ...tried, ...new Set(reasons)].join(" ");
+}
+
+/** The word before the hour: what would stop the post, and what to do so that it still goes out. */
+function postAheadText(input: StoredInput, problems: readonly { target: string; kind: "reconnect" | "account" | "file" }[], lang: Lang): string {
+  const t = dict(lang);
+  const names = t.platform as Record<string, string>;
+  return [t.chat.jobs.postAhead(postName(input)), ...new Set(problems.map((p) => t.chat.jobs.postAheadFix[p.kind](names[p.target] ?? t.chat.jobs.postPlatform)))].join(" ");
+}
+
+type PostRow = { id: string; tenantId: string; createdById: string };
+
+/**
+ * Says something about a scheduled post to the person who scheduled it: in the chat it was scheduled in (message and push), or, for a post
+ * from the Publish screen or an AI app, as a push alone. Never throws; returns whether it was handed over.
+ */
+async function tellOwner(post: PostRow, say: (lang: Lang) => string, where: { chat: boolean }): Promise<boolean> {
+  try {
+    const job = await db.chatJob.findFirst({ where: { tenantId: post.tenantId, kind: "scheduled", jobId: post.id }, select: { threadId: true, userId: true, lang: true } });
+    if (job && !where.chat) return false;
+    const push = (lang: Lang, body: string, url: string) => sendPush(job?.userId ?? post.createdById, { title: dict(lang).chat.jobs.postTitle, body, url, tag: `post-${post.id}` }, { tenantId: post.tenantId });
+    const thread = job ? await db.chatThread.findFirst({ where: { id: job.threadId, tenantId: post.tenantId, userId: job.userId }, select: { id: true } }) : null;
+    if (thread) {
+      const text = say(await chatLangOf({ threadId: thread.id, lang: asLang(job!.lang) }));
+      await appendMessage(thread.id, { role: "assistant", content: text });
+      await push(asLang(job!.lang), say(asLang(job!.lang)), `/app/assistant/${encodeURIComponent(thread.id)}`);
+      return true;
+    }
+    // No chat of its own: the language of this person's last job in this workspace, else Sorani.
+    const last = job ?? (await db.chatJob.findFirst({ where: { tenantId: post.tenantId, userId: post.createdById }, orderBy: { createdAt: "desc" }, select: { lang: true } }));
+    const lang = asLang(last?.lang);
+    return (await push(lang, say(lang), "/app/publish")) > 0;
+  } catch {
+    return false;
+  }
+}
+
+/** A post that is due soon and would not go out as it is. The caller makes sure this is asked once for a post. */
+export function warnAboutPost(post: PostRow & { input: unknown }, problems: readonly { target: string; kind: "reconnect" | "account" | "file" }[]): Promise<boolean> {
+  return tellOwner(post, (lang) => postAheadText(inputOf(post), problems, lang), { chat: true });
+}
+
+/** A post that ended badly, or only partly well, and was not scheduled in a chat (settleChatJobs speaks for those): one push. */
+export function tellPostEnded(post: PostRow & { status: "DONE" | "FAILED"; input: unknown; lastError: string | null; outcomes?: unknown; tries?: number }): Promise<boolean> {
+  const extra: PostExtra = { input: { ...inputOf(post), clock: { tries: post.tries } }, lastError: post.lastError, result: post.outcomes };
+  return tellOwner(post, (lang) => postText(extra, post.status === "DONE" ? "ready" : "failed", lang), { chat: false });
 }
 
 /** The message that goes into the thread: a sentence in the person's language and one link. Never a provider's error text. */
@@ -131,7 +199,7 @@ export function jobMessage(kind: Exclude<JobKind, "comments">, outcome: "ready" 
   const j = dict(lang).chat.jobs;
   // An edited video: the finished file opens from the link and is in the chat as an attachment, ready to post.
   if (kind === "videoedit") return { text: editText(outcome, lang, edit), blocks: outcome === "ready" && edit.url ? [{ kind: "list", items: [{ title: j.openVideo, href: edit.url }] }] : [] };
-  const text = kind === "advideo" ? (outcome === "ready" ? j.videoReady : j.videoFailed) : outcome === "ready" ? j.postDone : postFailedText(post, lang);
+  const text = kind === "advideo" ? (outcome === "ready" ? j.videoReady : j.videoFailed) : postText(post, outcome, lang);
   // A ready video opens in the Video section; a post, in Publish. A failed video has nothing to open: the retry is a sentence in the chat.
   const link = kind === "advideo" ? (outcome === "ready" ? { title: j.openVideo, href: "/app/video" } : null) : { title: j.openPosts, href: "/app/publish" };
   return { text, blocks: link ? [{ kind: "list", items: [link] }] : [] };
@@ -198,7 +266,7 @@ export async function settleChatJobs(deps: SettleDeps = realDeps): Promise<Settl
           row = batch;
         } else if (kind === "advideo") row = await db.adVideo.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true } });
         else {
-          const found = await db.scheduledPost.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true, input: true, lastError: true } });
+          const found = await db.scheduledPost.findFirst({ where: { id: job.jobId, tenantId: job.tenantId }, select: { status: true, input: true, lastError: true, result: true } });
           if (found) post = found;
           row = found;
         }

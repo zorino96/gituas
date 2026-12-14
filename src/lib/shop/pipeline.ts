@@ -16,8 +16,8 @@ import { CANCELLED_TEXT, ORDER_WORDS, orderButtons, parseOrderTap } from "@/lib/
 import { productNamedIn, typedText } from "@/lib/whatsapp/webhook";
 import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } from "./meta-client";
 import { replyLang, type Lang } from "./money";
-import { dailyCap, storeCaps, type StorePlan } from "./plans";
-import { aiPlanOf, capsOfStore } from "./tenant-plans";
+import { dailyCap } from "./plans";
+import { capsOfStore, planInForce } from "./tenant-plans";
 import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE } from "./policy";
 import { runJob } from "./outbox";
 import { activePause } from "./pause";
@@ -207,8 +207,7 @@ async function planComment(msg: Msg, classify: Classify, carry: RuleCarry, sameP
     db.threadPause.count({ where: { tenantId: store.tenantId, platform, threadKey: { in: threadKeys } } }),
     sentToday(store.id, now),
   ]);
-  const plan = store.plan as StorePlan;
-  const aiPlan = await aiPlanOf(store.tenantId);
+  const plan = await planInForce(store);
   const g = gate({
     now,
     store,
@@ -216,11 +215,11 @@ async function planComment(msg: Msg, classify: Classify, carry: RuleCarry, sameP
     author: { id: msg.authorId, name: msg.authorHandle },
     post,
     newerAutomatedPosts: newer,
-    postSlots: storeCaps(plan, aiPlan).posts,
+    postSlots: plan.caps.posts,
     repliedToAuthorOnPostToday: repliedBefore > 0,
     threadPaused: paused > 0,
     sentToday: sent,
-    dailyCap: dailyCap(plan, store.dailyCap, aiPlan),
+    dailyCap: dailyCap(plan.own, store.dailyCap, plan.ai),
   });
   if (!g.ok && g.reason !== "author_limit") {
     await finish(msg.id, "SKIPPED", g.reason);
@@ -366,7 +365,8 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
     db.threadPause.count({ where: { tenantId: store.tenantId, platform, threadKey: senderId, ...activePause(now) } }),
     sentToday(store.id, now),
   ]);
-  const g = gateDm({ store, threadPaused: paused > 0, sentToday: sent, dailyCap: dailyCap(store.plan as StorePlan, store.dailyCap, await aiPlanOf(store.tenantId)) });
+  const plan = await planInForce(store);
+  const g = gateDm({ store, threadPaused: paused > 0, sentToday: sent, dailyCap: dailyCap(plan.own, store.dailyCap, plan.ai) });
   if (!g.ok) {
     await finish(msg.id, "SKIPPED", g.reason);
     return [];

@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { adVideoEnabled } from "./enabled";
 import { startOfShopDay } from "@/lib/shop/pipeline";
-import type { StorePlan } from "@/lib/shop/plans";
+import { paidStoreWhere } from "@/lib/shop/plans";
 import { giveBackAutoDay } from "./auto-day";
 import { AD_CLAIM_MS, AD_MAX_TRIES, createAdVideo, prepareQueued, type Target } from "./prepare";
 import { chooseTier } from "@/lib/ai/meter";
@@ -16,7 +16,7 @@ import { providersFor } from "@/lib/voice/tts";
 import { kindForGoal, langAndKindOf, storyConceptOf, storyFictionAsked, videoLangOf, voiceFor, type VideoKind, type VideoLang } from "./lang";
 import { parseVideoAutoPlan, type VideoAutoPlan } from "./plan";
 import { connectedVideoTargets } from "./targets";
-import { defaultTierFor, isVideoTier, PAID_FAILS_PER_DAY, paidFailuresToday, refundVideo, videosUsed, type VideoTier } from "./limits";
+import { isVideoTier, PAID_FAILS_PER_DAY, paidFailuresToday, refundVideo, videosUsed, type VideoTier } from "./limits";
 import { publishAdVideo } from "./publish";
 import { voiceWasPaid } from "./voice";
 
@@ -109,19 +109,11 @@ export function isVideoDue(store: { videoAutoHour: number; videoAutoLastAt: Date
  */
 export async function runVideoAutomation(now = Date.now()): Promise<Record<string, number>> {
   const where = { videoAutoMode: { in: ["DRAFT", "PUBLISH"] }, pausedReason: null } satisfies Prisma.StoreWhereInput;
-  const select = { id: true, tenantId: true, plan: true, videoAutoMode: true, videoAutoTier: true, videoAutoHour: true, videoAutoLastAt: true, videoLang: true, videoAutoPlan: true, fbPageId: true, igUserId: true, tenant: { select: { ownerId: true, region: true, timeZone: true } } } satisfies Prisma.StoreSelect;
+  const select = { id: true, tenantId: true, videoAutoMode: true, videoAutoTier: true, videoAutoHour: true, videoAutoLastAt: true, videoLang: true, videoAutoPlan: true, fbPageId: true, igUserId: true, tenant: { select: { ownerId: true, region: true, timeZone: true } } } satisfies Prisma.StoreSelect;
   const orderBy = { videoAutoLastAt: { sort: "asc", nulls: "first" } } satisfies Prisma.StoreOrderByWithRelationInput;
-  // A store on the free plan has no video allowance of its own: it must not sit at the front of the queue forever. The exception is a
-  // workspace with a paid Gituas AI plan, which brings videos (limitsOf decides, and a lapsed plan brings none). The columns may not
-  // be in the database yet: then the older query alone runs.
-  const stores = await db.store
-    .findMany({
-      where: { ...where, OR: [{ plan: { not: "FREE" } }, { tenant: { gituasPlan: { in: ["BASIC", "PRO", "MAX"] }, gituasPaidUntil: { gt: new Date(now) } } }] },
-      orderBy,
-      select,
-      take: 50,
-    })
-    .catch(() => db.store.findMany({ where: { ...where, plan: { not: "FREE" } }, orderBy, select, take: 50 }));
+  // Only a store with a paid plan in force (its own, or its workspace's AI plan): a Free one has no video allowance and must not sit at
+  // the front of the queue forever. limitsOf decides below how many videos the plan brings.
+  const stores = await db.store.findMany({ where: { ...where, ...paidStoreWhere(now) }, orderBy, select, take: 50 });
   // Only the stores whose video is due have their profile read (most minutes of the day none is): their goal decides the kind
   // of video, and a story follows what the page is about. (loadProfiles never throws: a failed read is no profile, so an ad.)
   const due = stores.filter((s) => isVideoDue(s, now, zoneOf(s.tenant)));
@@ -145,7 +137,7 @@ export async function runVideoAutomation(now = Date.now()): Promise<Record<strin
       // The tier follows the workspace's plans: Opus videos if it has the Opus plan, else Haiku.
       const lim = await limitsOf(s.tenantId);
       const wanted: VideoTier = isVideoTier(s.videoAutoTier) ? s.videoAutoTier : "LITE";
-      const tier: VideoTier = lim.videos[wanted] > 0 ? wanted : lim.videos.PRO + lim.videos.LITE > 0 ? (lim.videos.PRO > 0 ? "PRO" : "LITE") : defaultTierFor(s.plan as StorePlan);
+      const tier: VideoTier = lim.videos[wanted] > 0 ? wanted : lim.videos.PRO + lim.videos.LITE > 0 ? (lim.videos.PRO > 0 ? "PRO" : "LITE") : "LITE";
       if ((await videosUsed(s.tenantId, tier)) >= lim.videos[tier]) {
         bump("no_allowance");
         continue;

@@ -22,7 +22,7 @@ const store = (over: Partial<SmartStore> = {}): SmartStore => ({
   id: "s1",
   tenantId: "t1",
   name: "Botolio",
-  plan: "MERCHANT",
+  plan: "MERCHANT", planPaidUntil: null,
   aiReplies: true,
   aiBrief: "Be warm.",
   deliveryFeeMinor: 500000,

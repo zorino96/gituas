@@ -10,7 +10,7 @@ const spies = vi.hoisted(() => ({
   auditCreate: vi.fn(async () => ({})),
 }));
 
-vi.mock("@/lib/db", () => ({ db: { scheduledPost: { updateMany: spies.updateMany }, auditLog: { create: spies.auditCreate } } }));
+vi.mock("@/lib/db", () => ({ db: { scheduledPost: { findFirst: async () => ({ input: {} }), updateMany: spies.updateMany }, auditLog: { create: spies.auditCreate } } }));
 vi.mock("@/app/app/data", () => ({ currentWorkspace: vi.fn(async () => ws.current) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => ({ user: { id: "u1" } })), MAX_FAILURES: 5, WINDOW_MS: 1000 }));

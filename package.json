@@ -8,6 +8,7 @@
     "start": "next start",
     "postinstall": "prisma generate",
     "test": "vitest run",
+    "ship": "node scripts/ship.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "render-og": "npx tsx scripts/render-og.mts",
     "lint": "eslint ."

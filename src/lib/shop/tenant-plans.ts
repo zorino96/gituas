@@ -1,15 +1,30 @@
 import { db } from "@/lib/db";
-import { isAiPlan, isStorePlan, storeCaps, tenantLimits, type AiPlan, type ShopLimits, type StorePlan, type TenantLimits } from "./plans";
+import { aiPlanInForce, PLAN_SELECT, planInForceFrom, tenantLimits, workspacePlanFrom, type AiPlan, type PlanInForce, type ShopLimits, type StoredPlan, type StorePlan, type TenantLimits, type WorkspacePlan } from "./plans";
 
-/** The plans of a workspace's stores (an unknown value counts as FREE). */
+/**
+ * THE plan of a shop, for every limit, feature gate and label: the test code, else the workspace's paid AI plan, else the shop's own
+ * plan whose days have not run out, else FREE (planInForceFrom). Pass the store row (PLAN_SELECT and tenantId); one small query reads
+ * the AI plan, and none is made for a test account.
+ */
+export async function planInForce(store: StoredPlan & { tenantId: string }): Promise<PlanInForce> {
+  const own = planInForceFrom(store, null);
+  return own.name === "UNLIMITED" ? own : planInForceFrom(store, await aiPlanOf(store.tenantId));
+}
+
+/** THE plan of a workspace, for what belongs to the workspace and not to one shop. */
+export async function workspacePlan(tenantId: string): Promise<WorkspacePlan> {
+  const [stores, aiPlan] = await Promise.all([storedPlans(tenantId), aiPlanOf(tenantId)]);
+  return workspacePlanFrom(stores, aiPlan);
+}
+
+const storedPlans = (tenantId: string): Promise<StoredPlan[]> => db.store.findMany({ where: { tenantId }, select: PLAN_SELECT, take: 100 });
+
+/**
+ * The own (older) plans of a workspace's shops, without the AI plan: on its own this does not say whether a workspace pays
+ * (workspacePlan and subscribedOf do). An unknown value counts as FREE.
+ */
 export async function plansOf(tenantId: string): Promise<StorePlan[]> {
-  const rows = await db.store.findMany({ where: { tenantId }, select: { plan: true, planPaidUntil: true }, take: 100 });
-  const now = Date.now();
-  return rows.map((r) => {
-    const plan = isStorePlan(r.plan) ? r.plan : "FREE";
-    // The daily sweep downgrades a lapsed plan; until it runs, the allowance already follows the date.
-    return plan !== "FREE" && r.planPaidUntil && r.planPaidUntil.getTime() < now ? "FREE" : plan;
-  });
+  return workspacePlanFrom(await storedPlans(tenantId), null).shops;
 }
 
 /**
@@ -19,9 +34,7 @@ export async function plansOf(tenantId: string): Promise<StorePlan[]> {
 export async function aiPlanOf(tenantId: string): Promise<AiPlan | null> {
   try {
     const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { gituasPlan: true, gituasPaidUntil: true } });
-    if (!t || !isAiPlan(t.gituasPlan) || t.gituasPlan === "FREE") return null;
-    if (!t.gituasPaidUntil || t.gituasPaidUntil.getTime() < Date.now()) return null;
-    return t.gituasPlan;
+    return aiPlanInForce(t);
   } catch {
     return null;
   }
@@ -46,12 +59,7 @@ export async function limitsOf(tenantId: string): Promise<TenantLimits> {
   return tenantLimits(plans, aiPlan);
 }
 
-/**
- * The feature caps of one store: the higher of its own plan and the workspace's paid AI plan (storeCaps).
- * An unknown plan value counts as FREE; a missing or lapsed AI plan adds nothing.
- */
-export async function capsOfStore(store: { plan: string; tenantId: string }): Promise<ShopLimits> {
-  const plan: StorePlan = isStorePlan(store.plan) ? store.plan : "FREE";
-  // A test account keeps its limits: no need to ask for the AI plan.
-  return storeCaps(plan, plan === "UNLIMITED" ? null : await aiPlanOf(store.tenantId));
+/** The feature caps of one store: the higher of its own plan and the workspace's paid AI plan. */
+export async function capsOfStore(store: StoredPlan & { tenantId: string }): Promise<ShopLimits> {
+  return (await planInForce(store)).caps;
 }

@@ -7,6 +7,7 @@
 // goes out twice.
 import { db } from "@/lib/db";
 import { withAccounts } from "@/lib/oauth/account-scope";
+import { apiErrorText } from "./failure";
 import { getIgCred, igNotReadyYet, V } from "./instagram";
 
 /** Containers older than this are given up (Instagram expires them after about 24 h). */
@@ -35,6 +36,14 @@ async function graph(path: string, token: string, init?: RequestInit): Promise<R
   }
 }
 
+/** A parked post that will not go out (or may have): kept on its row for the clock, and in the log like every failed post, so nothing is lost in silence. */
+async function fail(row: { id: string; tenantId: string; igUserId: string }, lastError: string, status: "FAILED" | "UNKNOWN" = "FAILED"): Promise<void> {
+  await db.igPending.update({ where: { id: row.id }, data: { status, lastError } });
+  await db.auditLog.create({
+    data: { tenantId: row.tenantId, actor: "SYSTEM", action: "app.publish_failed", reasoning: "Failed to publish to IG after Instagram processed the post.", metadata: { target: "IG", accountId: row.igUserId, error: lastError, late: true } },
+  });
+}
+
 /** Finish what is ready; give up on what failed or waited too long. Never throws. */
 export async function finishPendingInstagram(now = Date.now()): Promise<{ published: number; failed: number; waiting: number }> {
   const out = { published: 0, failed: 0, waiting: 0 };
@@ -42,14 +51,14 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
     const rows = await db.igPending.findMany({ where: { status: "WAITING" }, orderBy: { createdAt: "asc" }, take: BATCH });
     for (const row of rows) {
       if (now - row.createdAt.getTime() > GIVE_UP_MS) {
-        await db.igPending.update({ where: { id: row.id }, data: { status: "FAILED", lastError: "still processing after 6 hours" } });
+        await fail(row, "still processing after 6 hours");
         out.failed++;
         continue;
       }
       await withAccounts({ META_INSTAGRAM: row.igUserId }, async () => {
         const cred = await getIgCred(row.tenantId);
         if (!cred || cred.igUserId !== row.igUserId) {
-          await db.igPending.update({ where: { id: row.id }, data: { status: "FAILED", lastError: "Instagram account no longer connected" } });
+          await fail(row, "Instagram account no longer connected");
           out.failed++;
           return;
         }
@@ -61,7 +70,7 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
           return;
         }
         if (status !== "FINISHED") {
-          await db.igPending.update({ where: { id: row.id }, data: { status: "FAILED", lastError: `container status ${status}` } });
+          await fail(row, `container status ${status}`);
           out.failed++;
           return;
         }
@@ -75,7 +84,7 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
         });
         if (!pub) {
           // No answer: the post may be live. Never sent again.
-          await db.igPending.update({ where: { id: row.id }, data: { status: "UNKNOWN", lastError: "no answer from media_publish" } });
+          await fail(row, "no answer from media_publish", "UNKNOWN");
           out.failed++;
           return;
         }
@@ -86,7 +95,7 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
           return;
         }
         if (typeof pub.id !== "string" && typeof pub.id !== "number") {
-          await db.igPending.update({ where: { id: row.id }, data: { status: "FAILED", lastError: JSON.stringify(pub.error ?? pub).slice(0, 300) } });
+          await fail(row, `Instagram publish: ${apiErrorText(pub)}`);
           out.failed++;
           return;
         }

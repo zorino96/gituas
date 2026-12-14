@@ -626,6 +626,14 @@ describe("settings", () => {
     expect(await run(settingsFinder)).toEqual([]);
   });
 
+  it("an older shop plan that ran out is no news while the workspace is on a paid AI plan: the shop does not work on Free", async () => {
+    db.store.findMany.mockResolvedValue([{ ...STORE, plan: "FREE", planPaidUntil: at(-3 * DAY) }]);
+    db.tenant.findUnique.mockResolvedValue({ whatsappNumber: "9647", gituasPlan: "BASIC", gituasPaidUntil: at(20 * DAY) });
+    expect(await run(settingsFinder)).toEqual([]);
+    db.tenant.findUnique.mockResolvedValue({ whatsappNumber: "9647", gituasPlan: "BASIC", gituasPaidUntil: at(-DAY) });
+    expect(await run(settingsFinder)).toHaveLength(1);
+  });
+
   it("reads this workspace's tenant row and stores", async () => {
     await run(settingsFinder);
     expect(db.tenant.findUnique.mock.calls[0][0].where).toEqual({ id: "t1" });

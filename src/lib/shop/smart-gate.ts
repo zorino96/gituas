@@ -10,8 +10,8 @@
 import { accountsOfStore, claimTrial, trialOf, type TrialState } from "@/lib/billing/free-trial";
 import { creditOf } from "@/lib/ai/credit";
 import { db } from "@/lib/db";
-import { SHOP_LIMITS } from "./plans";
-import { aiPlanOf, capsOfStore, plansOf } from "./tenant-plans";
+import { SHOP_LIMITS, type StoredPlan } from "./plans";
+import { capsOfStore, workspacePlan } from "./tenant-plans";
 
 export type SmartGateKind = "old" | "trial" | "credit" | "blocked";
 
@@ -22,11 +22,10 @@ export interface SmartGate {
 
 /** A workspace that pays for anything (a shop plan, a Gituas AI plan, the launch week of Pro) or is a test account: the Free trial is not for it. */
 export async function workspacePays(tenantId: string): Promise<boolean> {
-  const [plans, aiPlan] = await Promise.all([plansOf(tenantId), aiPlanOf(tenantId)]);
-  return !!aiPlan || plans.some((p) => p !== "FREE");
+  return (await workspacePlan(tenantId)).paid;
 }
 
-export async function smartGate(store: { id: string; tenantId: string; plan: string }): Promise<SmartGate> {
+export async function smartGate(store: StoredPlan & { id: string; tenantId: string }): Promise<SmartGate> {
   const caps = await capsOfStore(store);
   // A paid shop plan, a paid Gituas AI plan (or the launch week of Pro) or a test account has more than the Free plan's replies.
   // A workspace that pays for anything keeps the old rules for all its shops.

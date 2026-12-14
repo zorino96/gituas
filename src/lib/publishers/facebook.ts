@@ -31,6 +31,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { vaultDecrypt } from "@/lib/vault";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
 import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
+import { ACCOUNT_UNREAD, apiErrorText, NEVER_SENT, neverSent } from "./failure";
 import type { PublishResult } from "./index";
 import { probeMp4, type VideoInfo } from "./mp4-probe";
 import { REEL_DAILY_LIMIT, reelFit, reelRefusal, reelsEnabled, readReelStatus, type FbVideoFormat } from "./reel-rules";
@@ -127,7 +128,18 @@ async function permalinkOf(id: string, token: string): Promise<string | undefine
   }
 }
 
-const isTimeout = (err: unknown) => err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+/**
+ * What a publish that was cut off says. `last` is true once the call that makes the post live was sent: whatever happened to it then (a
+ * timeout, a dropped connection, an answer that cannot be read) it may have gone through, unless no connection was made at all.
+ */
+function cutOff(err: unknown, last: boolean, what: string, doing: string): PublishResult {
+  if (err instanceof StoryStepError) return { ok: false, error: err.message };
+  if (neverSent(err)) return { ok: false, error: `Facebook ${NEVER_SENT}` };
+  if (!last) return { ok: false, error: `Facebook did not answer in time while ${doing} — retry shortly.` };
+  const box = doubtStore.getStore();
+  if (box) box.inDoubt = true;
+  return { ok: false, error: `Facebook did not answer in time; the ${what} may still have gone through.` };
+}
 
 const FORM = { "Content-Type": "application/x-www-form-urlencoded" } as const;
 
@@ -139,7 +151,7 @@ async function storyCall(label: string, url: string, init: RequestInit, timeoutM
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   const j = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok || (j as { error?: unknown }).error) {
-    throw new StoryStepError(`Facebook ${what} ${label} ${res.status}: ${JSON.stringify((j as { error?: unknown }).error ?? j).slice(0, 250)}`);
+    throw new StoryStepError(`Facebook ${what} ${label} ${res.status}: ${apiErrorText(j)}`);
   }
   return j;
 }
@@ -209,15 +221,7 @@ async function publishFacebookStory(cred: FbCred, content: FbPublishInput): Prom
     const externalId = j.post_id ? String(j.post_id) : undefined;
     return { ok: true, externalId, permalinkUrl: externalId ? await permalinkOf(externalId, cred.token) : undefined };
   } catch (err) {
-    if (isTimeout(err)) {
-      if (finishing) {
-        const box = doubtStore.getStore();
-        if (box) box.inDoubt = true;
-        return { ok: false, error: "Facebook did not answer in time; the story may still have gone through." };
-      }
-      return { ok: false, error: "Facebook did not answer in time while preparing the story — retry shortly." };
-    }
-    return { ok: false, error: err instanceof Error ? err.message : "Facebook call failed" };
+    return cutOff(err, finishing, "story", "preparing the story");
   }
 }
 
@@ -272,15 +276,7 @@ async function publishFacebookPhotos(cred: FbCred, content: FbPublishInput, item
     await db.oAuthCredential.update({ where: { id: cred.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
     return { ok: true, externalId, permalinkUrl: await permalinkOf(externalId, cred.token) };
   } catch (err) {
-    if (isTimeout(err)) {
-      if (posting) {
-        const box = doubtStore.getStore();
-        if (box) box.inDoubt = true;
-        return { ok: false, error: "Facebook did not answer in time; the post may still have gone through." };
-      }
-      return { ok: false, error: "Facebook did not answer in time while uploading the photos — retry shortly." };
-    }
-    return { ok: false, error: err instanceof Error ? err.message : "Facebook call failed" };
+    return cutOff(err, posting, "post", "uploading the photos");
   }
 }
 
@@ -353,15 +349,7 @@ async function publishFacebookReel(cred: FbCred, content: FbPublishInput): Promi
     }
     return { ok: true, externalId: videoId, permalinkUrl: state === "PUBLISHED" ? await permalinkOf(videoId, cred.token) : undefined, reel: cred.pageId };
   } catch (err) {
-    if (isTimeout(err)) {
-      if (finishing) {
-        const box = doubtStore.getStore();
-        if (box) box.inDoubt = true;
-        return { ok: false, error: "Facebook did not answer in time; the Reel may still have gone through." };
-      }
-      return { ok: false, error: "Facebook did not answer in time while preparing the Reel — retry shortly." };
-    }
-    return { ok: false, error: err instanceof Error ? err.message : "Facebook call failed" };
+    return cutOff(err, finishing, "Reel", "preparing the Reel");
   }
 }
 
@@ -396,7 +384,12 @@ export async function publishToFacebookPage(
   tenantId: string,
   content: FbPublishInput,
 ): Promise<PublishResult> {
-  const cred = await loadFbCred(tenantId);
+  let cred: FbCred | null;
+  try {
+    cred = await loadFbCred(tenantId);
+  } catch {
+    return { ok: false, error: ACCOUNT_UNREAD };
+  }
   if (!cred) return { ok: false, error: "Facebook Page not connected (or token expired — reconnect)" };
 
   // Several photos: one post with all of them. A story is always one file, so a list never reaches the story path.
@@ -445,7 +438,7 @@ export async function publishToFacebookPage(
     // feed → {id}; photos → {id, post_id}; videos → {id}
     const externalId: string | undefined = j?.post_id ?? j?.id;
     if (!res.ok || !externalId) {
-      return { ok: false, error: `Facebook publish ${res.status}: ${JSON.stringify(j?.error ?? j).slice(0, 250)}` };
+      return { ok: false, error: `Facebook publish ${res.status}: ${apiErrorText(j)}` };
     }
 
     // The post is live from here on: nothing below may turn that into a reported failure.
@@ -456,11 +449,6 @@ export async function publishToFacebookPage(
 
     return { ok: true, externalId: String(externalId), permalinkUrl };
   } catch (err) {
-    if (isTimeout(err)) {
-      const box = doubtStore.getStore();
-      if (box) box.inDoubt = true;
-      return { ok: false, error: "Facebook did not answer in time; the post may still have gone through." };
-    }
-    return { ok: false, error: err instanceof Error ? err.message : "Facebook call failed" };
+    return cutOff(err, true, "post", "");
   }
 }

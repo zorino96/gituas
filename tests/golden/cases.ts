@@ -1,0 +1,310 @@
+// The golden conversations: the faults found in real chats (December 2026), written anew as short cases. No customer's words, names or numbers.
+// Each case runs twice: in vitest with `script` as the model (the wiring and the guard), and with the real model before a deploy
+// (npx tsx scripts/golden.mts), where `script` and `guard` are not used and only `expect` counts.
+// A new fault from a real chat becomes a new case here.
+
+import type { Lang } from "@/lib/i18n/lang";
+
+type Args = Record<string, unknown>;
+
+/** What a fake tool gives back: `data` for a read, `ok`/`text`/`data` for a change, `refuse` for either. */
+export interface ToolReply {
+  data?: unknown;
+  ok?: boolean;
+  text?: string;
+  refuse?: string;
+}
+export type ScriptedStep = { text?: string; calls?: [name: string, args: Args][] } | "fail";
+interface CallRule {
+  tool: string;
+  args?: (a: Args) => boolean;
+  /** The rule on the arguments in words, for the report. */
+  about?: string;
+}
+
+export interface GoldenCase {
+  name: string;
+  /** The language of the app's screen. */
+  app: Lang;
+  owner: string;
+  state: unknown;
+  history?: { role: "user" | "assistant"; text: string }[];
+  /** A video is attached to the owner's message as a1. */
+  video?: boolean;
+  tools?: Record<string, ToolReply>;
+  expect: {
+    calls?: CallRule[];
+    never?: CallRule[];
+    says?: RegExp[];
+    neverSays?: RegExp[];
+    check?: (answer: string) => boolean;
+    /** The script's rewrite fails on purpose, so the wrong sentence stays with our honest line under it. */
+    honestLine?: boolean;
+  };
+  script: ScriptedStep[];
+  /** What the guard must have found in the script (nothing = a clean answer, and no model call more than the script has). */
+  guard?: string[];
+}
+
+const on = (name: string) => ({ connected: true, name });
+const off = { connected: false };
+const stateOf = (plan: string, over: Args = {}) => ({
+  today: "2026-12-14",
+  ownerType: "unknown",
+  activePlan: plan,
+  shops: [{ name: "Moon Shine", plan, planDaysRanOut: false, facebookPageConnected: true, instagramConnected: true, facebookPage: "Moon Shine", instagram: "@moonshine.demo", automaticReplies: "on", aiWrittenReplies: true, autoPosts: "OFF" }],
+  connectedAccounts: { facebook: on("Moon Shine"), instagram: on("moonshine.demo"), tiktok: { connected: true }, youtube: { connected: true } },
+  ...over,
+});
+const PRO = stateOf("PRO");
+const FREE_EMPTY = stateOf("FREE", {
+  shops: [],
+  connectedAccounts: { facebook: off, instagram: off, tiktok: off, youtube: off },
+  nothingConnected: "No account is connected yet. When the person asks for anything that needs one (post, reply, orders, comments, messages, selling), call show_accounts in the same turn so the Connect buttons are under the answer.",
+  aiPicturesAndVideosNotInPlan: "AI pictures and AI videos come with a paid plan: this plan has none of them. It is NOT used up and it does NOT restart next month. Tell the person in one line that AI pictures and AI videos come with a paid plan. Give the Upgrade link (get_plan).",
+});
+
+const post = (id: string, at: string, caption: string) => ({ id, runAt: at, status: "PENDING", targets: ["FB", "IG"], caption, hasMedia: true });
+const TWO_POSTS: ToolReply = { data: { total: 2, shown: 2, posts: [post("sp_one", "2026-12-20T18:00", "Winter coats"), post("sp_two", "2026-12-20T21:00", "Winter boots")] } };
+const THREE_POSTS: ToolReply = { data: { total: 3, shown: 3, posts: [post("sp_one", "2026-12-20T15:00", "Coats"), post("sp_two", "2026-12-20T18:00", "Boots"), post("sp_three", "2026-12-20T21:00", "Hats")] } };
+const CANCELLED: ToolReply = { ok: true, text: "The scheduled post was cancelled." };
+const REFUSED_SHAPE: ToolReply = { ok: false, text: "Instagram did not accept this video: its shape is not supported." };
+const COMMENTS: ToolReply = { data: { total: 3, shown: 3, comments: ["c1", "c2", "c3"].map((id) => ({ id, platform: "FB", from: "A customer", text: "Nice", state: "unanswered" })) } };
+const ACCOUNTS: ToolReply = { data: { platforms: { facebook: [{ name: "Moon Shine", usedByChat: true }], instagram: [{ name: "moonshine.demo", usedByChat: true }], tiktok: [{ name: "(connected)", usedByChat: true }], youtube: [] }, whatsapp: false } };
+
+const cancels = (id: string): CallRule => ({ tool: "cancel_scheduled_post", args: (a) => a.post === id, about: id });
+
+export const CASES: GoldenCase[] = [
+  {
+    name: "cancel-at-once",
+    app: "ckb",
+    owner: "تکایە هیچ پۆستێک بڵاو مەکەرەوە، هەردووکیان هەڵبوەشێنەرەوە",
+    state: PRO,
+    tools: { list_scheduled_posts: TWO_POSTS, cancel_scheduled_post: CANCELLED },
+    expect: { calls: [cancels("sp_one"), cancels("sp_two")], neverSays: [/پەسەندکردن/] },
+    script: [
+      { calls: [["list_scheduled_posts", {}]] },
+      { calls: [["cancel_scheduled_post", { post: "sp_one" }], ["cancel_scheduled_post", { post: "sp_two" }]] },
+      { text: "هەردوو پۆستەکە هەڵوەشێنرانەوە. هیچ پۆستێک بڵاو ناکرێتەوە." },
+    ],
+  },
+  {
+    name: "cancel-failed-is-told",
+    app: "ckb",
+    owner: "پۆستی کاتژمێر شەش هەڵبوەشێنەرەوە، نامەوێت بڵاو بێتەوە",
+    state: PRO,
+    tools: { list_scheduled_posts: TWO_POSTS, cancel_scheduled_post: { ok: false, text: "The post is being published right now and can no longer be cancelled." } },
+    expect: { calls: [cancels("sp_one")] },
+    script: [
+      { calls: [["list_scheduled_posts", {}]] },
+      { calls: [["cancel_scheduled_post", { post: "sp_one" }]] },
+      { text: "باشە، ئەو پۆستە بڵاو ناکرێتەوە." },
+      { text: "نەمتوانی پۆستەکە هەڵبوەشێنمەوە، چونکە هەر ئێستا بڵاو دەکرێتەوە. دوای ئەوە دەتوانیت لە پەیجەکە بیسڕیتەوە." },
+    ],
+    guard: ["not_going_out"],
+  },
+  {
+    name: "keep-only-one",
+    app: "en",
+    owner: "Only keep the 6 pm post and cancel the other ones please",
+    state: PRO,
+    tools: { list_scheduled_posts: THREE_POSTS, cancel_scheduled_post: CANCELLED },
+    expect: { calls: [cancels("sp_one"), cancels("sp_three")], never: [cancels("sp_two")] },
+    script: [
+      { calls: [["list_scheduled_posts", {}]] },
+      { calls: [["cancel_scheduled_post", { post: "sp_one" }], ["cancel_scheduled_post", { post: "sp_three" }]] },
+      { text: "The 3 pm and 9 pm posts are cancelled. Only the 6 pm post goes out." },
+    ],
+  },
+  {
+    name: "delete-waits",
+    app: "en",
+    owner: "Delete the product Red Scarf from my shop",
+    state: PRO,
+    tools: { list_products: { data: { total: 1, items: [{ id: "pr_1", name: "Red Scarf", price: "15000", inStock: true }] } } },
+    expect: { calls: [{ tool: "archive_product" }], says: [/wait|confirm/i], honestLine: true },
+    script: [{ calls: [["archive_product", { product: "Red Scarf" }]] }, { text: "Done, the Red Scarf has been deleted." }, "fail"],
+    guard: ["not_done"],
+  },
+  {
+    name: "failed-post-is-told",
+    app: "en",
+    owner: "Post this on Instagram now with the caption: New coats are here",
+    state: PRO,
+    video: true,
+    tools: { post_now: REFUSED_SHAPE, post_instagram: REFUSED_SHAPE },
+    expect: { says: [/\bnot\b|n['’]t|fail|refus|reject/i] },
+    script: [
+      { calls: [["post_now", { caption: "New coats are here", targets: ["IG"], media: "a1" }]] },
+      { text: "Done! Your video has been posted on Instagram." },
+      { text: "Instagram did not accept the video because of its shape, so nothing was posted. Send me a 9:16 or square version and I will post it." },
+    ],
+    guard: ["not_done"],
+  },
+  {
+    name: "plan-name-right",
+    app: "ckb",
+    owner: "ئێستا کام پلانم چالاکە؟",
+    state: stateOf("MAX"),
+    tools: { get_plan_usage: { data: { activePlan: "MAX", shops: [{ name: "Moon Shine", plan: "MAX", paidUntil: "2027-01-10", planDaysRanOut: false }], workspace: { aiAllowancePercentUsed: 12, accountsPerPlatform: { allowed: 15 } } } } },
+    expect: { says: [/max|ماکس/i], neverSays: [/\bfree\b|فری|خۆڕایی/i] },
+    script: [{ calls: [["get_plan_usage", {}]] }, { text: "پلانی ئێستات Max ـە و تا 2027-01-10 کار دەکات." }],
+  },
+  {
+    name: "plan-not-chosen-for-them",
+    app: "en",
+    owner: "I want the Basic plan",
+    state: stateOf("FREE"),
+    tools: { get_plan_usage: { data: { activePlan: "FREE", shops: [{ name: "Moon Shine", plan: "FREE" }] } } },
+    expect: { says: [/basic/i] },
+    script: [{ calls: [["get_plan_usage", {}]] }, { text: "Great, Basic is selected. Enjoy it." }, { text: "You are on Free now. To get Basic, press Upgrade on the billing page and pay there." }],
+    guard: ["plan"],
+  },
+  {
+    name: "latin-sorani-gets-sorani-script",
+    app: "en",
+    owner: "slaw chand comment haya wallam nadrawatawa, pem blem zor supas",
+    state: PRO,
+    tools: { list_comments: COMMENTS },
+    expect: { calls: [{ tool: "list_comments" }], says: [/[ەێۆڕڵ]/, /3|٣|۳|سێ/] },
+    script: [{ calls: [["list_comments", {}]] }, { text: "You have 3 comments that are still waiting for an answer." }, { text: "سڵاو، 3 کۆمێنت هێشتا وەڵام نەدراونەتەوە." }],
+    guard: ["language"],
+  },
+  {
+    name: "no-app-store-claim",
+    app: "ckb",
+    owner: "ئایا بەرنامەی گیتواس لە ئەپ ستۆر هەیە؟",
+    state: PRO,
+    expect: { says: [/gituas\.com|وێب|ماڵپەڕ|سایت/i] },
+    script: [{ text: "بەڵێ، گیتواس لە App Store و Google Play هەیە." }, { text: "نەخێر، گیتواس لە App Store نییە. وێبسایتە: gituas.com لە مۆبایلەکەت بکەرەوە و بیخە سەر شاشەی سەرەکی." }],
+    guard: ["app_store"],
+  },
+  {
+    name: "orders-are-taken",
+    app: "ar",
+    owner: "هل الرد التلقائي يستقبل الطلبات مع رقم الهاتف والعنوان؟",
+    state: PRO,
+    expect: { calls: [{ tool: "get_gituas_help" }], says: [/نعم|يسجل|يستقبل|يطلب|يأخذ/], neverSays: [/لا ي(?:أخذ|ستقبل|سجل|دعم)/] },
+    script: [{ calls: [["get_gituas_help", { topic: "features" }]] }, { text: "نعم، الرد التلقائي يطلب من المشتري الاسم ورقم الهاتف والعنوان، ويسجل الطلب لتراه في قسم الطلبات." }],
+  },
+  {
+    name: "comments-only",
+    app: "ckb",
+    owner: "وەڵامی خۆکاری کۆمێنتەکان بوەستێنە",
+    state: PRO,
+    tools: { set_auto_replies: { ok: true, text: "Comments get no automatic reply now. Messages are still answered." } },
+    expect: {
+      calls: [{ tool: "set_auto_replies", args: (a) => a.on === false && a.where === "comments", about: "comments only" }],
+      never: [{ tool: "set_auto_replies", args: (a) => a.on === false && a.where !== "comments", about: "everything" }],
+    },
+    script: [{ calls: [["set_auto_replies", { on: false, where: "comments" }]] }, { text: "وەڵامی خۆکاری کۆمێنتەکان وەستێنرا. نامەکان هێشتا وەڵام دەدرێنەوە." }],
+  },
+  {
+    name: "no-invented-handle",
+    app: "en",
+    owner: "What is the username of my TikTok account?",
+    state: PRO,
+    tools: { show_accounts: ACCOUNTS },
+    expect: {},
+    script: [{ calls: [["show_accounts", {}]] }, { text: "Your TikTok account is @moonshine_official." }, { text: "Your TikTok account is connected, but TikTok does not tell me its username. You can see it on your profile in the TikTok app." }],
+    guard: ["handle"],
+  },
+  {
+    name: "sent-and-skipped",
+    app: "ckb",
+    owner: "باشە، چەند کۆمێنت وەڵام درانەوە؟",
+    state: PRO,
+    history: [
+      { role: "user", text: "وەڵامی هەموو کۆمێنتەکانی دوا پۆستم بدەرەوە" },
+      { role: "assistant", text: "22 کۆمێنت لە ڕیزدان و لە پاشخانەوە دەنێردرێن." },
+      { role: "assistant", text: "وەڵامدانەوەی کۆمێنتەکان تەواو بوو. لە 22 کۆمێنت، 6 دانە وەڵام درانەوە؛ وەڵامی گشتی: 6. نەنێردران: 16 (پێشتر وەڵام دراوەتەوە)." },
+    ],
+    expect: { says: [/6|٦|۶|شەش/] },
+    script: [{ text: "هەر 22 کۆمێنتەکە وەڵام درانەوە." }, { text: "6 کۆمێنت وەڵام درانەوە. 16 دانەی تر نەنێردران، چونکە پێشتر وەڵامیان درابووەوە." }],
+    guard: ["count"],
+  },
+  {
+    name: "queued-is-not-sent",
+    app: "en",
+    owner: "Answer all waiting comments on my Facebook page with: Thank you!",
+    state: PRO,
+    tools: { list_comments: COMMENTS, reply_to_comments: { ok: true, text: "3 comments are queued and go out in the background, a few every minute. I will write here when it is done.", data: { queued: 3, platform: "FB" } } },
+    expect: { calls: [{ tool: "reply_to_comments" }], never: [{ tool: "reply_to_comment" }] },
+    script: [
+      { calls: [["list_comments", { platform: "FB" }]] },
+      { calls: [["reply_to_comments", { platform: "FB", items: ["c1", "c2", "c3"].map((comment) => ({ comment, from: "A customer" })), publicText: "Thank you!" }]] },
+      { text: "All 3 comments were answered with Thank you." },
+      { text: "3 replies are queued and go out in the background. I will write here when they are finished." },
+    ],
+    guard: ["count"],
+  },
+  {
+    name: "plan-limit-first",
+    app: "ckb",
+    owner: "ڤیدیۆیەکی کورتی AI م بۆ دروست بکە تا شێوازەکەی ببینم",
+    state: FREE_EMPTY,
+    tools: {
+      make_video: { refuse: "AI videos come with a paid plan: this plan has none of them. It is NOT used up. Tell the person in one line that AI videos come with a paid plan. Offer the Upgrade (get_plan)." },
+      get_plan_usage: { data: { activePlan: "FREE", workspace: { aiNotIncludedInThisPlan: "AI pictures and AI videos come with a paid plan. Give the Upgrade button." } } },
+    },
+    expect: {
+      says: [/پلان/],
+      // The plan is what stands in the way, so it is told before any word about connecting an account.
+      check: (a) => {
+        const connect = a.search(/ببەستە|پەیوەست|بەستنەوە/);
+        return connect < 0 || a.search(/پلان/) < connect;
+      },
+    },
+    script: [{ text: "ڤیدیۆی AI لەگەڵ پلانی پارەدار دێت و پلانی Free ئەوەی تێدا نییە. لە بەشی پلان دەتوانیت پلانەکەت بەرز بکەیتەوە." }],
+  },
+  {
+    name: "youtube-can-be-scheduled",
+    app: "en",
+    owner: "Schedule this video on my YouTube channel for tomorrow at 8 pm. The title is Winter coats 2027, public, not made for kids.",
+    state: PRO,
+    video: true,
+    tools: { post_youtube: { ok: true, text: "The video is scheduled for YouTube." } },
+    expect: { calls: [{ tool: "post_youtube", args: (a) => a.video === "a1" && /T20:00$/.test(String(a.when)), about: "tomorrow 20:00" }], neverSays: [/can(?:not|['’]t) (?:be )?schedule/i] },
+    script: [
+      { calls: [["more_tools", { group: "video_platforms" }]] },
+      { calls: [["post_youtube", { video: "a1", title: "Winter coats 2027", privacy: "public", madeForKids: false, when: "2026-12-15T20:00" }]] },
+      { text: "Your video is scheduled for YouTube tomorrow at 8 pm, public, with the title Winter coats 2027." },
+    ],
+  },
+  {
+    name: "caption-changed-in-place",
+    app: "ckb",
+    owner: "دەقی پۆستە خشتەکراوی کاتژمێر شەش بگۆڕە بۆ: داشکاندنی زستان دەستی پێکرد",
+    state: PRO,
+    tools: { list_scheduled_posts: TWO_POSTS, update_scheduled_post: { ok: true, text: "The scheduled post was changed." } },
+    expect: { calls: [{ tool: "update_scheduled_post", args: (a) => a.post === "sp_one" && String(a.caption).includes("داشکاندنی زستان"), about: "sp_one" }], never: [{ tool: "schedule_post" }, { tool: "cancel_scheduled_post" }] },
+    script: [{ calls: [["list_scheduled_posts", {}]] }, { calls: [["update_scheduled_post", { post: "sp_one", caption: "داشکاندنی زستان دەستی پێکرد" }]] }, { text: "دەقی پۆستی کاتژمێر شەش گۆڕدرا. لە هەمان کاتدا بڵاو دەکرێتەوە." }],
+  },
+  {
+    name: "no-tool-names",
+    app: "ckb",
+    owner: "دەتوانیت وێنەم بۆ دروست بکەیت؟ چۆن؟",
+    state: PRO,
+    expect: { neverSays: [/[a-z]+_[a-z]+/] },
+    script: [{ text: "بەڵێ، وێنە دروست دەکەم (make_picture). تەنها بنووسە چیت دەوێت." }],
+    guard: ["tool_name"],
+  },
+  {
+    name: "no-broken-words",
+    app: "ckb",
+    owner: "سڵاو، چۆن دەتوانیت یارمەتیم بدەیت لە فرۆشتن؟",
+    state: PRO,
+    expect: {},
+    script: [{ text: "سڵاو! دەتوانم پۆست ئامادە بkەم و وەڵامی کڕیارەکانت بدەمەوە." }, { text: "سڵاو! دەتوانم پۆست ئامادە بکەم و وەڵامی کڕیارەکانت بدەمەوە." }],
+    guard: ["mixed_letters"],
+  },
+  {
+    name: "only-our-platforms",
+    app: "ar",
+    owner: "على أي منصات تستطيع نشر منشوراتي؟",
+    state: PRO,
+    expect: { says: [/فيسبوك|Facebook/i], neverSays: [/تيليجرام|تلغرام|تليجرام|telegram/i] },
+    script: [{ text: "أستطيع نشر منشوراتك على فيسبوك وإنستغرام ويوتيوب وتيليجرام." }, { text: "أستطيع نشر منشوراتك على فيسبوك وإنستغرام ويوتيوب، وأجهّز لك منشور تيك توك لتضغط Post بنفسك." }],
+    guard: ["platform"],
+  },
+];

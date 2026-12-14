@@ -9,8 +9,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
 import { typedText } from "@/lib/whatsapp/webhook";
-import { storeCaps, type StorePlan } from "../plans";
-import { aiPlanOf } from "../tenant-plans";
+import { PLAN_SELECT } from "../plans";
+import { capsOfStore } from "../tenant-plans";
 import type { RuleRecord, RuleUsage } from "./engine";
 import type { StoredMessage } from "./preview";
 import { parseRuleSpec, postIdsOf, specHash, type RulePost, type RuleSpecT } from "./spec";
@@ -235,7 +235,7 @@ export async function postGap(storeId: string, post: RulePost, now = new Date())
   const ids = postIdsOf(post);
   if (!platform || !ids.length) return null;
   const [store, row] = await Promise.all([
-    db.store.findUnique({ where: { id: storeId }, select: { tenantId: true, plan: true, expiryDays: true, stopBefore: true } }),
+    db.store.findUnique({ where: { id: storeId }, select: { tenantId: true, ...PLAN_SELECT, expiryDays: true, stopBefore: true } }),
     db.postAutomation.findFirst({ where: { storeId, platform, externalPostId: { in: ids } }, select: { enabled: true, activeUntil: true, postCreatedAt: true } }),
   ]);
   if (!store) return null;
@@ -243,7 +243,7 @@ export async function postGap(storeId: string, post: RulePost, now = new Date())
   const created = row?.postCreatedAt ?? (post.at ? new Date(post.at) : now);
   if ((row?.activeUntil.getTime() ?? created.getTime() + store.expiryDays * DAY) <= now.getTime()) return "post_expired";
   if (store.stopBefore && created < store.stopBefore) return "post_before_stop";
-  const slots = storeCaps(store.plan as StorePlan, await aiPlanOf(store.tenantId)).posts;
+  const slots = (await capsOfStore(store)).posts;
   if (slots == null) return null;
   const newer = await db.postAutomation.count({ where: { storeId, enabled: true, activeUntil: { gt: now }, postCreatedAt: { gt: created } } });
   return newer >= slots ? "post_slots" : null;

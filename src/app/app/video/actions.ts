@@ -44,7 +44,7 @@ async function ownedStore(storeId: string, role: "publish" | "configure") {
   const e = t.video.errors;
   if (!ws || !adVideoEnabled()) return { ok: false, error: e.signIn } as const;
   if (!can(ws.role, role)) return { ok: false, error: e.notAllowed } as const;
-  const store = await db.store.findFirst({ where: { id: storeId, tenantId: ws.id }, select: { id: true, plan: true, fbPageId: true, igUserId: true, videoLang: true } });
+  const store = await db.store.findFirst({ where: { id: storeId, tenantId: ws.id }, select: { id: true, fbPageId: true, igUserId: true, videoLang: true } });
   if (!store) return { ok: false, error: e.store } as const;
   return { ok: true, ws, store, e } as const;
 }

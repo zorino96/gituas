@@ -22,11 +22,6 @@ export function isVideoTier(v: unknown): v is VideoTier {
   return v === "LITE" || v === "PRO";
 }
 
-/** The tier a plan's videos are made in: Opus where the plan has videos in that tier, else Haiku. */
-export function defaultTierFor(plan: StorePlan): VideoTier {
-  return VIDEO_LIMITS[plan].PRO > 0 ? "PRO" : "LITE";
-}
-
 // Usage rows are keyed by a plain id string: here the workspace id.
 const metric = (tier: VideoTier) => `advideo_${tier.toLowerCase()}`;
 /** Videos started today (a plain count for the screens; it limits nothing). */

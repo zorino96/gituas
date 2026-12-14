@@ -167,6 +167,12 @@ export const chatAr: typeof chatCkb = {
   },
   // Instead of the lead when nothing could be read.
   quickFailed: "تعذّرت قراءة هذه المعلومات الآن. اضغط الزر مرة أخرى بعد قليل.",
+  // Added under an answer that leaves out a change which waits, failed, or may not have gone through.
+  guard: {
+    waiting: "هذا لم يتم بعد: ينتظر تأكيدك أو اختيارك على الشاشة.",
+    failed: "أحد التغييرات التي طلبتها لم ينجح ولم يُنفَّذ.",
+    unknown: "لست متأكداً من أن أحد التغييرات قد تم. تحقق منه قبل إعادة المحاولة.",
+  },
 
   errors: {
     signin: "سجّل الدخول من جديد ثم حاول مرة أخرى.",
@@ -243,6 +249,19 @@ export const chatAr: typeof chatCkb = {
     // A scheduled post that did not go out: which one (the start of its caption), then why when that is known, else what to do.
     postNotOut: (about: string) => `تعذّر نشر المنشور المجدول${about ? ` «${about}»` : ""} ولن تتم إعادة المحاولة تلقائياً.`,
     postAgain: "تحقق من الصفحة ثم اطلب مني جدولته مرة أخرى.",
+    // It is out on some of its platforms: where it is, then where it is not (a platform that may have taken it is named in its reason).
+    postOutOn: (about: string, on: string) => `نُشر المنشور المجدول${about ? ` «${about}»` : ""} على ${on}.`,
+    postNotOutOn: (on: string) => `لم يُنشر على ${on} ولن تتم إعادة المحاولة هناك تلقائياً.`,
+    postUnsure: (about: string) => `لم أتمكن من التأكد من نشر المنشور المجدول${about ? ` «${about}»` : ""}، لذلك لن أكرره تلقائياً.`,
+    postTried: "حاولت عدة مرات.",
+    postTitle: "منشور مجدول",
+    // About an hour before the time: what would stop the post, and how to save it.
+    postAhead: (about: string) => `موعد المنشور المجدول${about ? ` «${about}»` : ""} خلال أقل من ساعة، لكنه لن يُنشر بوضعه الحالي.`,
+    postAheadFix: {
+      reconnect: (p: string) => `Gituas غير متصل بـ${p}. أعد الربط من قسم الحسابات وسيُنشر المنشور في موعده.`,
+      account: (p: string) => `لديك أكثر من حساب على ${p} وهذا المنشور لا يحدد أيها. ألغه ثم جدوله من جديد مع الحساب الذي تريده.`,
+      file: (p: string) => `ملف المنشور مفقود أو لا يمكن لـ${p} استلامه. ضع صورة بصيغة JPG أو فيديو بصيغة MP4 قبل موعده.`,
+    },
     postPlatform: "التطبيق",
     postReason: {
       maybe: (p: string) => `لم يصل تأكيد من ${p} في الوقت المحدد، لذلك ربما نُشر المنشور. تحقق هناك أولاً، وإن لم يُنشر فاطلب مني جدولته مرة أخرى.`,
