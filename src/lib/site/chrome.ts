@@ -1,7 +1,7 @@
 // The words around the website's content: navigation, buttons, labels, the pricing and About pages' own text.
 // Hand-written in the three languages; the long-form copy is in content/*.json.
 
-import { mcpOfferLine } from "@/lib/billing/mcp-offer-words";
+import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import type { AiPlan } from "@/lib/shop/plans";
 
 import type { McpPlatform, SiteLang } from "./langs";
@@ -181,7 +181,7 @@ const en: Chrome = {
       intro: (f) => `MCP lets Claude, ChatGPT or another AI app work with your Gituas accounts. It is a separate plan from the AI plans. Free allows ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading your data is free up to a fair-use limit of ${f.mcp[0].readsPerDay} platform reads a day; reading your plan, accounts and uploads is never counted. Unlimited has no monthly cap, and Pro and Max include it.`,
       plans: {
         FREE: { name: "MCP Free", blurb: (r) => `${r.writesPerMonth} posts (scheduled posts included), ${r.repliesPerMonth} comment replies and ${r.messagesPerMonth} messages a month. Reading is free up to a fair-use limit of ${r.readsPerDay} platform reads a day.` },
-        UNLIMITED: { name: "MCP Unlimited", blurb: () => `No monthly cap on posts, comment replies and messages. Included in Pro and Max. ${mcpOfferLine("en", (n) => numberIn("en", n))}` },
+        UNLIMITED: { name: "MCP Unlimited", blurb: () => `No monthly cap on posts, comment replies and messages. Included in Pro and Max. ${mcpOfferLine("en", (n) => numberIn("en", n))} ${mcpYearLine("en", (n) => numberIn("en", n))}` },
       },
     },
     topup: {
@@ -329,7 +329,7 @@ const ku: Chrome = {
       intro: (f) => `MCP وا دەکات Claude، ChatGPT یان ئەپێکی تری AI لەگەڵ ئەکاونتەکانی گیتواسدا کار بکات. پلانێکی جیایە لە پلانەکانی AI. بەخۆڕایی لە مانگێکدا ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە ڕێگە پێدراوە، و خوێندنەوەی زانیارییەکانت بەخۆڕاییە تا سنووری بەکارهێنانی ئاسایی (${numberIn("ku", f.mcp[0].readsPerDay ?? 0)} خوێندنەوە لە پلاتفۆرمەکان لە ڕۆژێکدا)؛ خوێندنەوەی پلان و ئەکاونتەکان و فایلە بارکراوەکان هەرگیز ناژمێردرێت. بێ سنوور سنووری مانگانەی نییە، و پرۆ و ماکس لەخۆی دەگرن.`,
       plans: {
         FREE: { name: "MCP بەخۆڕایی", blurb: (r) => `${numberIn("ku", r.writesPerMonth ?? 0)} پۆست (پۆستی کاتداریش)، ${numberIn("ku", r.repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", r.messagesPerMonth ?? 0)} نامە لە مانگێکدا. خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی ئاسایی، ${numberIn("ku", r.readsPerDay ?? 0)} خوێندنەوە لە پلاتفۆرمەکان لە ڕۆژێکدا.` },
-        UNLIMITED: { name: "MCP بێ سنوور", blurb: () => `پۆست و وەڵامی کۆمێنت و نامە سنووری مانگانەیان نییە. لە پرۆ و ماکسدا تێدایە. ${mcpOfferLine("ku", (n) => numberIn("ku", n))}` },
+        UNLIMITED: { name: "MCP بێ سنوور", blurb: () => `پۆست و وەڵامی کۆمێنت و نامە سنووری مانگانەیان نییە. لە پرۆ و ماکسدا تێدایە. ${mcpOfferLine("ku", (n) => numberIn("ku", n))} ${mcpYearLine("ku", (n) => numberIn("ku", n))}` },
       },
     },
     topup: {
@@ -477,7 +477,7 @@ const ar: Chrome = {
       intro: (f) => `يتيح MCP لـ Claude أو ChatGPT أو أي تطبيق ذكاء اصطناعي آخر العمل مع حسابات Gituas الخاصة بك. وهو خطة منفصلة عن خطط الذكاء الاصطناعي. المجانية تسمح شهرياً بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة؛ وقراءة بياناتك مجانية ضمن حد الاستخدام العادل (${numberIn("ar", f.mcp[0].readsPerDay ?? 0)} قراءة من المنصات يومياً)، أما قراءة الخطة والحسابات والملفات المرفوعة فلا تُحتسب أبداً. وخطة بلا حدود لا سقف شهرياً لها، والاحترافية وماكس تشملانها.`,
       plans: {
         FREE: { name: "MCP مجاني", blurb: (r) => `${numberIn("ar", r.writesPerMonth ?? 0)} منشوراً (بما فيها المنشورات المجدولة) و${numberIn("ar", r.repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", r.messagesPerMonth ?? 0)} رسالة شهرياً. القراءة مجانية ضمن حد الاستخدام العادل: ${numberIn("ar", r.readsPerDay ?? 0)} قراءة من المنصات يومياً.` },
-        UNLIMITED: { name: "MCP بلا حدود", blurb: () => `لا سقف شهرياً للمنشورات والردود على التعليقات والرسائل. مشمولة في الاحترافية وماكس. ${mcpOfferLine("ar", (n) => numberIn("ar", n))}` },
+        UNLIMITED: { name: "MCP بلا حدود", blurb: () => `لا سقف شهرياً للمنشورات والردود على التعليقات والرسائل. مشمولة في الاحترافية وماكس. ${mcpOfferLine("ar", (n) => numberIn("ar", n))} ${mcpYearLine("ar", (n) => numberIn("ar", n))}` },
       },
     },
     topup: {

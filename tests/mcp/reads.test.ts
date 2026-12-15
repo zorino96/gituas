@@ -241,7 +241,7 @@ describe("get_plan and the plan line of list_accounts", () => {
     expect(t.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
     expect(t.title).toBe("Plan and usage");
     expect(t.description).toMatch(/plan and usage/);
-    expect(t.description).toMatch(/payment link for MCP Unlimited/);
+    expect(t.description).toMatch(/payment links for MCP Unlimited/);
     expect(t.description).toMatch(/never counted/);
     db.tenant.findUnique.mockResolvedValue({});
     db.usage.findUnique.mockResolvedValue(null);
@@ -322,7 +322,7 @@ describe("get_plan and the plan line of list_accounts", () => {
     expect(r.text).not.toContain("billing/confirm");
     db.usage.findUnique.mockResolvedValue({ count: 27 });
     r = await call("list_accounts");
-    expect(r.text).toContain(`Plan: Free, running low this month: 3 of 30 posts, 73 of 100 comment replies, 73 of 100 messages. Unlimited is $4 a month: ${LINK}`);
+    expect(r.text).toContain(`Plan: Free, running low this month: 3 of 30 posts, 73 of 100 comment replies, 73 of 100 messages. Unlimited is $4 a month, or $110 a year with one month free (yearly payment: ${LINK.replace("plan=UNLIMITED&", "plan=UNLIMITED_YEAR&")}): ${LINK}`);
     db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE", mcpPlan: "UNLIMITED", mcpPaidUntil: future });
     r = await call("list_accounts");
     expect(r.text).toContain("Plan: MCP Unlimited, no monthly limit.");

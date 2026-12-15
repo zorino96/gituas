@@ -36,6 +36,8 @@ const T = "t1";
 const setUsed = (n: number) => h.counters.set(`${T}|${mcpMonth()}|${MCP_MONTH_METRIC}`, n);
 const future = new Date(Date.now() + 10 * 86_400_000);
 const LINK = "https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1";
+const YEAR_LINK = "https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED_YEAR&ws=t1";
+const OFFER = "$4 a month, or $110 a year with one month free (yearly payment: https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED_YEAR&ws=t1)";
 
 beforeEach(() => {
   h.counters.clear();
@@ -65,17 +67,18 @@ describe("the refusal", () => {
     expect(r.sentence).toContain(monthResetsOn());
     expect(r.sentence).toContain("$4 a month");
     expect(r.sentence).not.toMatch(/pricing/);
-    expect(r.monthFull).toEqual({ kind: "post", limit: 30, used: 30, resetsOn: monthResetsOn(), payUrl: LINK, price: "$4/month" });
+    expect(r.monthFull).toEqual({ kind: "post", limit: 30, used: 30, resetsOn: monthResetsOn(), payUrl: LINK, price: "$4/month", yearPrice: "$110/year (one month free)", yearPayUrl: YEAR_LINK });
   });
 
   it("is in all three languages with the link unchanged", () => {
     for (const l of ["en", "ckb", "ar"] as const) {
       const w = mcpWords(l).refuse;
       for (const kind of ["post", "reply", "message"] as const) {
-        expect(w.monthFull(kind, 30, "2027-01-01", LINK)).toContain(LINK);
-        expect(w.monthLow(kind, 3, 30, "2027-01-01", LINK)).toContain(LINK);
+        expect(w.monthFull(kind, 30, "2027-01-01", LINK, OFFER)).toContain(LINK);
+        expect(w.monthFull(kind, 30, "2027-01-01", LINK, OFFER)).toContain(OFFER);
+        expect(w.monthLow(kind, 3, 30, "2027-01-01", LINK, OFFER)).toContain(LINK);
       }
-      expect(w.readsFull(300, LINK)).toContain(LINK);
+      expect(w.readsFull(300, LINK, OFFER)).toContain(LINK);
     }
   });
 });
@@ -86,7 +89,7 @@ describe("the soft warning", () => {
     for (let used = 25; used <= 30; used++) {
       const w = monthWarning(T, "post", used);
       expect(w?.free_left).toBe(30 - used);
-      expect(w?.sentence).toBe(`${30 - used} of 30 free posts left this month (restarts ${monthResetsOn()}). Unlimited is $4 a month: ${LINK}`);
+      expect(w?.sentence).toBe(`${30 - used} of 30 free posts left this month (restarts ${monthResetsOn()}). Unlimited is $4 a month, or $110 a year with one month free (yearly payment: ${YEAR_LINK}): ${LINK}`);
     }
   });
 
@@ -96,7 +99,7 @@ describe("the soft warning", () => {
     for (let used = 90; used <= 100; used++) {
       const w = monthWarning(T, "reply", used);
       expect(w?.free_left).toBe(100 - used);
-      expect(w?.sentence).toBe(`${100 - used} of 100 free comment replies left this month (restarts ${monthResetsOn()}). Unlimited is $4 a month: ${LINK}`);
+      expect(w?.sentence).toBe(`${100 - used} of 100 free comment replies left this month (restarts ${monthResetsOn()}). Unlimited is $4 a month, or $110 a year with one month free (yearly payment: ${YEAR_LINK}): ${LINK}`);
       expect(monthWarning(T, "message", used)?.sentence).toContain(`${100 - used} of 100 free messages left`);
     }
     expect(monthWarning(T, "change", 99)).toBeNull();
@@ -188,8 +191,8 @@ describe("the words say which plans include Unlimited", () => {
   it("names the Gituas AI PRO and MAX plans (a shop PRO does not include it) in all three languages", () => {
     for (const l of ["en", "ckb", "ar"] as const) {
       const m = mcpWords(l);
-      expect(m.refuse.monthFull("post", 30, "2027-01-01", LINK)).toContain("Gituas AI PRO");
-      expect(m.plan.free(3, 30, 40, 100, 50, 100, 7, 300, "2027-01-01", LINK)).toContain("Gituas AI PRO");
+      expect(m.refuse.monthFull("post", 30, "2027-01-01", LINK, OFFER)).toContain("Gituas AI PRO");
+      expect(m.plan.free(3, 30, 40, 100, 50, 100, 7, 300, "2027-01-01", LINK, OFFER)).toContain("Gituas AI PRO");
     }
   });
 });

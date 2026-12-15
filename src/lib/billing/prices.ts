@@ -22,7 +22,14 @@ export const SHOP_USD: Record<string, number> = { MERCHANT: 10, PRO: 16, MAX: 39
  */
 export const AI_USD: Record<string, number> = { BASIC: 9, PRO: 19, MAX: 39 };
 /** MCP plan (monthly, USD). Free MCP is 30 posts, 100 comment replies and 100 messages a month, with reading free up to a fair-use limit; PRO and MAX include Unlimited. */
-export const MCP_USD: Record<string, number> = { UNLIMITED: 4 };
+export const MCP_USD: Record<string, number> = { UNLIMITED: 4, UNLIMITED_YEAR: 110 };
+/** MCP Unlimited for a year (owner 2026-12-16): twelve months for the price of eleven at the later monthly price, $110, for everyone; the launch price is monthly only. */
+export const MCP_YEAR_PLAN = "UNLIMITED_YEAR";
+export const MCP_YEAR_DAYS = 365;
+/** The plan a paid MCP invoice puts on the workspace: a year is the same Unlimited plan, only longer. */
+export const mcpPlanOf = (invoicePlan: string): string => (invoicePlan === MCP_YEAR_PLAN ? "UNLIMITED" : invoicePlan);
+/** The days one paid MCP invoice adds. */
+export const mcpDaysOf = (invoicePlan: string): number => (invoicePlan === MCP_YEAR_PLAN ? MCP_YEAR_DAYS : PERIOD_DAYS);
 /** That is the launch price, for the first MCP_LAUNCH_SEATS workspaces that pay; after them it is MCP_LATER_USD (mcp-offer.ts decides at the checkout). */
 export const MCP_LAUNCH_SEATS = 100;
 export const MCP_LATER_USD = 10;
@@ -83,6 +90,7 @@ export const PLAN_LABEL: Record<string, string> = {
   CREDITS_10: "باڵانسی ١٠ دۆلار",
   CREDITS_25: "باڵانسی ٢٥ دۆلار",
   MCP_UNLIMITED: "MCP بێ سنوور",
+  MCP_UNLIMITED_YEAR: "MCP بێ سنوور (ساڵانە)",
 };
 
 /** The same names in Arabic, for the Arabic UI (they read after "باقة": "شراء باقة تاجر"). */
@@ -102,6 +110,7 @@ export const PLAN_LABEL_AR: Record<string, string> = {
   CREDITS_10: "رصيد 10 دولارات",
   CREDITS_25: "رصيد 25 دولاراً",
   MCP_UNLIMITED: "MCP بلا حدود",
+  MCP_UNLIMITED_YEAR: "MCP بلا حدود (سنوي)",
 };
 
 /** A plan's display name in `lang`; an unknown plan code is shown as it is. */
@@ -122,6 +131,7 @@ export const PLAN_LABEL_EN: Record<string, string> = {
   CREDITS_10: "Credit $10",
   CREDITS_25: "Credit $25",
   MCP_UNLIMITED: "MCP Unlimited",
+  MCP_UNLIMITED_YEAR: "MCP Unlimited (yearly)",
 };
 
 export function planLabel(plan: string, lang: "ckb" | "ar" | "en" = "ckb"): string {

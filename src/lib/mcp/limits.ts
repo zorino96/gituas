@@ -6,7 +6,10 @@
 // social platform have a fair-use limit per day on the Free plan only (300); a paid plan has none; reads that never leave Gituas are free and uncounted.
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { ACTIONS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
-import { MCP_PRICE_LABEL } from "@/lib/billing/pay-link";
+import { mcpMonthUsdLastKnown, mcpUsdFor } from "@/lib/billing/mcp-offer";
+import { mcpOfferPhrase } from "@/lib/billing/mcp-offer-words";
+import { MCP_YEAR_PRICE_LABEL, mcpPriceLabel, mcpYearPayLink } from "@/lib/billing/pay-link";
+import { MCP_USD } from "@/lib/billing/prices";
 import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { ClientFamily } from "@/lib/mcp/client-trust";
@@ -100,6 +103,9 @@ export interface MonthFullData {
   /** Not for ChatGPT, whose directory allows no payment link or price: it gets plansPage instead. */
   payUrl?: string;
   price?: string;
+  /** The yearly plan (twelve months for the price of eleven) and its own payment link; not for ChatGPT either. */
+  yearPrice?: string;
+  yearPayUrl?: string;
   plansPage?: string;
 }
 
@@ -109,13 +115,16 @@ export type TakeResult =
   // `monthFull` is set when the monthly allowance refused.
   | { ok: false; sentence: string; monthFull?: MonthFullData };
 
+/** The price phrase of the sentences (not ChatGPT's, whose words leave it out): this workspace's monthly price, the year and its payment link. */
+const offerOf = (tenantId: string, monthUsd: number): string => mcpOfferPhrase("en", monthUsd, mcpYearPayLink(tenantId));
+
 /** The soft warning after a successful Free write that leaves the bucket's warnAt or fewer (5 posts, 10 replies or messages); null when there is nothing to say (`used` is unset on an unlimited plan and for a change). */
 export function monthWarning(tenantId: string, kind: WriteKind, used: number | undefined, now = Date.now(), client?: ClientFamily): { free_left: number; kind: MonthKind; sentence: string } | null {
   if (used == null || !isMonthKind(kind)) return null;
   const b = MONTH_BUCKETS[kind];
   const left = Math.max(0, b.limit - used);
   if (left > b.warnAt) return null;
-  return { free_left: left, kind, sentence: planWords(client).refuse.monthLow(kind, left, b.limit, monthResetsOn(now), planLink(tenantId, client)) };
+  return { free_left: left, kind, sentence: planWords(client).refuse.monthLow(kind, left, b.limit, monthResetsOn(now), planLink(tenantId, client), offerOf(tenantId, mcpMonthUsdLastKnown())) };
 }
 
 /** Places given back for a call that did not happen. */
@@ -158,10 +167,11 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
       await giveBackSlots(tenantId, [{ metric: bucket.metric, month, ...(count > 1 ? { amount: count } : {}) }]);
       const url = planLink(tenantId, client);
       const resetsOn = monthResetsOn(now);
+      const monthUsd = await mcpUsdFor(tenantId);
       return {
         ok: false,
-        sentence: planWords(client).refuse.monthFull(kind, bucket.limit, resetsOn, url),
-        monthFull: { kind, limit: bucket.limit, used: bucket.limit, resetsOn, ...(client === "openai" ? { plansPage: url } : { payUrl: url, price: MCP_PRICE_LABEL }) },
+        sentence: planWords(client).refuse.monthFull(kind, bucket.limit, resetsOn, url, offerOf(tenantId, monthUsd)),
+        monthFull: { kind, limit: bucket.limit, used: bucket.limit, resetsOn, ...(client === "openai" ? { plansPage: url } : { payUrl: url, price: mcpPriceLabel(monthUsd), yearPrice: MCP_YEAR_PRICE_LABEL, yearPayUrl: mcpYearPayLink(tenantId) }) },
       };
     }
     monthUsed = used;
@@ -194,7 +204,7 @@ export async function takeRead(tenantId: string, now = Date.now(), client?: Clie
     if (await isUnlimited(tenantId, now)) return { ok: true, taken: [] };
     const cap = FREE_MCP_READS_PER_DAY;
     if ((await takeDaily(tenantId, MCP_READ_DAY_METRIC, 1, cap)) < 1) {
-      return { ok: false, sentence: planWords(client).refuse.readsFull(cap, planLink(tenantId, client)) };
+      return { ok: false, sentence: planWords(client).refuse.readsFull(cap, planLink(tenantId, client), offerOf(tenantId, await mcpUsdFor(tenantId))) };
     }
     return { ok: true, taken: [{ metric: MCP_READ_DAY_METRIC }] };
   } catch {
@@ -244,6 +254,10 @@ export interface PlanInfo {
   restartsOn: string | null;
   payUrl: string | null;
   price: string | null;
+  /** This workspace's monthly price in dollars, the yearly price and the yearly payment link (null on an unlimited plan). */
+  monthUsd: number | null;
+  yearPrice: string | null;
+  yearPayUrl: string | null;
 }
 
 const day = (d: Date): string => baghdadDay(d.getTime());
@@ -262,7 +276,7 @@ export async function readPlan(tenantId: string, now = Date.now()): Promise<Plan
       const ai = !!t?.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && live(t.gituasPaidUntil);
       const plan: PlanName = ai ? (t!.gituasPlan as "PRO" | "MAX") : "MCP Unlimited";
       const until = ai ? t!.gituasPaidUntil! : t!.mcpPaidUntil!;
-      return { plan, unlimited: true, paidUntil: day(until), lapsed: null, month, limit: null, used: null, left: null, buckets: null, reads: null, restartsOn: null, payUrl: null, price: null };
+      return { plan, unlimited: true, paidUntil: day(until), lapsed: null, month, limit: null, used: null, left: null, buckets: null, reads: null, restartsOn: null, payUrl: null, price: null, monthUsd: null, yearPrice: null, yearPayUrl: null };
     }
     // Free. A plan that ran out is named, so the AI can say "it ended on ...".
     const ended: { plan: PlanName; at: Date }[] = [];
@@ -283,6 +297,7 @@ export async function readPlan(tenantId: string, now = Date.now()): Promise<Plan
     };
     const buckets = { post: bucketOf("post"), reply: bucketOf("reply"), message: bucketOf("message") };
     const readsUsed = Math.min(FREE_MCP_READS_PER_DAY, readsToday);
+    const monthUsd = await mcpUsdFor(tenantId);
     return {
       plan: "Free",
       unlimited: false,
@@ -296,7 +311,10 @@ export async function readPlan(tenantId: string, now = Date.now()): Promise<Plan
       reads: { used: readsUsed, limit: FREE_MCP_READS_PER_DAY, left: FREE_MCP_READS_PER_DAY - readsUsed },
       restartsOn: monthResetsOn(now),
       payUrl: planLink(tenantId),
-      price: MCP_PRICE_LABEL,
+      price: mcpPriceLabel(monthUsd),
+      monthUsd,
+      yearPrice: MCP_YEAR_PRICE_LABEL,
+      yearPayUrl: mcpYearPayLink(tenantId),
     };
   } catch {
     return null;
@@ -313,7 +331,7 @@ export function planSentence(p: PlanInfo, client?: ClientFamily): string {
   const w = planWords(client).plan;
   if (p.unlimited) return w.unlimited(p.plan, p.paidUntil ?? "");
   const b = p.buckets ?? FALLBACK;
-  const free = w.free(b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit, p.reads?.used ?? 0, p.reads?.limit ?? FREE_MCP_READS_PER_DAY, p.restartsOn ?? "", linkOf(p, client));
+  const free = w.free(b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit, p.reads?.used ?? 0, p.reads?.limit ?? FREE_MCP_READS_PER_DAY, p.restartsOn ?? "", linkOf(p, client), mcpOfferPhrase("en", p.monthUsd ?? MCP_USD.UNLIMITED, p.yearPayUrl ?? ""));
   return p.lapsed ? `${w.lapsed(p.lapsed.plan, p.lapsed.on)} ${free}` : free;
 }
 
@@ -324,5 +342,5 @@ export function planLine(p: PlanInfo, client?: ClientFamily): string {
   const b = p.buckets ?? FALLBACK;
   const low = (Object.keys(MONTH_BUCKETS) as MonthKind[]).some((k) => b[k].left <= MONTH_BUCKETS[k].warnAt);
   const args = [b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit] as const;
-  return low ? w.lineFreeLow(...args, linkOf(p, client)) : w.lineFree(...args);
+  return low ? w.lineFreeLow(...args, linkOf(p, client), mcpOfferPhrase("en", p.monthUsd ?? MCP_USD.UNLIMITED, p.yearPayUrl ?? "")) : w.lineFree(...args);
 }

@@ -5,7 +5,7 @@ import { SHOP_ORIGIN } from "@/lib/hosts";
 import type { Lang } from "@/lib/i18n/lang";
 import { CHECKOUT_WORDS } from "./checkout-words";
 import { mcpUsdFor } from "./mcp-offer";
-import { checkoutPrice, formatUsdFixed, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, usdToIqd, type InvoiceProduct } from "./prices";
+import { checkoutPrice, extendPaidUntil, formatUsdFixed, mcpDaysOf, mcpPlanOf, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, usdToIqd, type InvoiceProduct } from "./prices";
 import { refillQuotas } from "./refill";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
@@ -50,7 +50,7 @@ export async function startCheckout(i: {
   }
   const listed = usdPriceFor(i.product, i.plan);
   // MCP Unlimited: the launch price for the first 100 paying workspaces, the later price after them.
-  const usd = i.product === "MCP" && listed != null ? await mcpUsdFor(i.tenantId) : listed;
+  const usd = i.product === "MCP" && listed != null ? await mcpUsdFor(i.tenantId, i.plan) : listed;
   const amount = i.product === "MCP" ? (usd == null ? null : usdToIqd(usd)) : checkoutPrice(i.product, i.plan, currentPlan);
   if (!amount) return { ok: false, error: w.badPlan };
   {
@@ -169,8 +169,12 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
           // A move to another plan while the paid one still runs keeps the paid days, converted at the price ratio (nextPaidUntil).
           carried = early && cur.plan !== inv.plan && (await paidFor(tx, { tenantId: inv.tenantId, product: inv.product, plan: cur.plan, storeId: null, exceptId: inv.id }));
           // An early renewal of the same plan refills and starts a fresh period from today (owner 2026-12-07): left days are not carried.
-          const until = nextPaidUntil(inv.product as InvoiceProduct, early && !carried ? { plan: cur.plan, paidUntil: null } : cur, inv.plan, now);
-          await tx.tenant.update({ where: { id: inv.tenantId }, data: ai ? { gituasPlan: inv.plan, gituasPaidUntil: until } : { mcpPlan: inv.plan, mcpPaidUntil: until } });
+          // MCP Unlimited has no quota to refill, so every payment (a month or a year, owner 2026-12-16) adds its days after what is still paid:
+          // a year never cuts a running month and a month never cuts a running year. A year is the same Unlimited plan, only longer.
+          const until = ai
+            ? nextPaidUntil(inv.product as InvoiceProduct, early && !carried ? { plan: cur.plan, paidUntil: null } : cur, inv.plan, now)
+            : extendPaidUntil(cur.paidUntil, now, mcpDaysOf(inv.plan));
+          await tx.tenant.update({ where: { id: inv.tenantId }, data: ai ? { gituasPlan: inv.plan, gituasPaidUntil: until } : { mcpPlan: mcpPlanOf(inv.plan), mcpPaidUntil: until } });
           applied = true;
         }
       } else if (inv.product === "CREDITS") {

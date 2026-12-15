@@ -281,7 +281,7 @@ const get_plan: McpToolDef = {
             buckets: { posts: p.buckets?.post, comment_replies: p.buckets?.reply, messages: p.buckets?.message },
             reads: { used_today: p.reads?.used, limit_per_day: p.reads?.limit, left_today: p.reads?.left },
             restarts_on: p.restartsOn,
-            ...(c.auth.client === "openai" ? { plans_page: PLANS_PAGE } : { pay_url: p.payUrl, price: p.price }),
+            ...(c.auth.client === "openai" ? { plans_page: PLANS_PAGE } : { pay_url: p.payUrl, price: p.price, year_price: p.yearPrice, year_pay_url: p.yearPayUrl }),
           }),
     };
     return out(data, planSentence(p, c.auth.client), false);

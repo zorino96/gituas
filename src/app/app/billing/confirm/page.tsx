@@ -1,9 +1,9 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 
-import { maxPlanOpen, formatUsdFixed, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
+import { maxPlanOpen, formatUsdFixed, MCP_YEAR_PLAN, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import { mcpUsdFor } from "@/lib/billing/mcp-offer";
-import { mcpOfferLine } from "@/lib/billing/mcp-offer-words";
+import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
@@ -56,7 +56,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   if (!product) return bad;
   const listed = usdPriceFor(product, plan);
   if (listed == null) return bad;
-  const usd = product === "MCP" ? await mcpUsdFor(ws.id) : listed;
+  const usd = product === "MCP" ? await mcpUsdFor(ws.id, plan) : listed;
 
   let storeId: string | null = null;
   if (product === "SHOP") {
@@ -82,7 +82,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     const models = planChatModelLabels(plan as AiPlan);
     if (models.length > 0) facts.push(a.chatModels(models.join(a.listSep)));
     if (aiPlanOpusUsd(plan as AiPlan) > 0) facts.push(a.opusPart(formatUsdFixed(aiPlanOpusUsd(plan as AiPlan)).replace(".00", "")));
-  } else if (product === "MCP") facts.push(c.mcpFact, ...(usd === listed ? [mcpOfferLine(lang)] : []));
+  } else if (product === "MCP") facts.push(c.mcpFact, ...(plan !== MCP_YEAR_PLAN && usd === listed ? [mcpOfferLine(lang)] : []));
   else if (product === "CREDITS") {
     const units = unitsFor(usd);
     facts.push(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos)), a.topUpHint);
@@ -99,7 +99,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       </p>
       <div className="gm-card">
         <p className="gm-plan-name kufi">{name}</p>
-        <p className="gm-hint" style={{ marginTop: 2 }}>{isPlan ? c.monthly : c.oneTime}</p>
+        <p className="gm-hint" style={{ marginTop: 2 }}>{product === "MCP" && plan === MCP_YEAR_PLAN ? mcpYearLine(lang, tr.fmt.num) : isPlan ? c.monthly : c.oneTime}</p>
         <p className="gm-pay-price gm-ltr" dir="ltr">{formatUsdFixed(usd)}</p>
         <p className="gm-hint">{c.payNote}</p>
         <ul className="gm-feats" style={{ marginTop: 14 }}>

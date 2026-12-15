@@ -4,8 +4,8 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { mcpOfferLine } from "@/lib/billing/mcp-offer-words";
-import { AI_USD, formatUsd, MCP_USD, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
+import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
+import { AI_USD, formatUsd, MCP_USD, MCP_YEAR_PLAN, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import type { Units } from "@/lib/billing/units";
 import { WELCOME_TOKENS } from "@/lib/billing/welcome";
 import { useLang, useT } from "@/lib/i18n/client";
@@ -195,6 +195,11 @@ export function AiBilling({ view }: { view: AiBillingView }) {
             {mcpUsdPrice === MCP_USD.UNLIMITED && <p className="gm-hint">{mcpOfferLine(lang)}</p>}
             <BuyLink product="MCP" code={mcpCode} className="gm-btn block">
               {view.mcpPlan ? b.renew(mcpName, mcpAmount) : b.buy(mcpName, mcpAmount)}
+            </BuyLink>
+            {/* The year (owner 2026-12-16): twelve months for the price of eleven, $110 for everyone; the launch price is monthly only. */}
+            <p className="gm-hint" style={{ marginTop: 10 }}>{mcpYearLine(lang, tr.fmt.num)}</p>
+            <BuyLink product="MCP" code={MCP_YEAR_PLAN} className="gm-btn block">
+              {`${planLabel(`MCP_${MCP_YEAR_PLAN}`, lang)} — ${price$(MCP_USD[MCP_YEAR_PLAN])}`}
             </BuyLink>
           </>
         )}

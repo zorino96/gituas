@@ -5,7 +5,7 @@ vi.mock("@/lib/db", () => ({ db: {} }));
 vi.mock("@/app/app/data", () => ({}));
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 
-import { MCP_PRICE_LABEL } from "@/lib/billing/pay-link";
+import { MCP_YEAR_PRICE_LABEL, mcpPriceLabel } from "@/lib/billing/pay-link";
 import { AI_USD, MCP_USD, TOPUP_USD } from "@/lib/billing/prices";
 import { unitsFor } from "@/lib/billing/units";
 import { CHROME } from "@/lib/site/chrome";
@@ -80,7 +80,7 @@ describe("the price line of the site", () => {
 
   it("keeps the dollar price of every plan unchanged", () => {
     expect(AI_USD).toEqual({ BASIC: 9, PRO: 19, MAX: 39 });
-    expect(MCP_USD).toEqual({ UNLIMITED: 4 });
+    expect(MCP_USD).toEqual({ UNLIMITED: 4, UNLIMITED_YEAR: 110 });
     expect(TOPUP_USD).toEqual({ CREDITS_5: 5, CREDITS_10: 10, CREDITS_25: 25 });
   });
 });
@@ -137,6 +137,8 @@ describe("llms.txt, structured data and the assistant's facts", () => {
   });
 
   it("tells an AI app the MCP price in dollars only", () => {
-    expect(MCP_PRICE_LABEL).toBe("$4/month");
+    expect(mcpPriceLabel(4)).toBe("$4/month");
+    expect(mcpPriceLabel(10)).toBe("$10/month");
+    expect(MCP_YEAR_PRICE_LABEL).toBe("$110/year (one month free)");
   });
 });

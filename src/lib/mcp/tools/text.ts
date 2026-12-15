@@ -18,7 +18,7 @@ const OWNER_TEXT_ONLY = "Links, phone numbers and @handles the owner did not wri
 const twoCalls = (does: string, action: string): string =>
   `Two calls: the first (without confirm_token) ${does} and returns a confirm_token; a second call with the same arguments plus that token ${action}.`;
 /** The end of get_plan's list of facts; openAiText words it without the price and the payment link. */
-const PLAN_PAYMENT_TEXT = "and the payment link for MCP Unlimited ($4 a month, `pay_url`)";
+const PLAN_PAYMENT_TEXT = "and the payment links for MCP Unlimited (monthly `price` with `pay_url`: $4 a month for the first 100 subscribers, then $10; yearly `year_price` with `year_pay_url`: $110 a year, one month free)";
 
 /** Every /mcp tool's description, by tool name. A tool without an entry fails at load (toolText) and in tests. */
 export const TOOL_TEXT: Record<string, string> = {

@@ -1,22 +1,28 @@
 // The direct payment link for MCP Unlimited, and the rule for which workspace a link may pay for. A Free workspace that has used its
 // monthly MCP allowance gets this link in its AI app's chat; the link opens the ordinary confirm page (Wayl stays the only provider).
-import { MCP_USD } from "@/lib/billing/prices";
+import { MCP_USD, MCP_YEAR_PLAN } from "@/lib/billing/prices";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { can, type Role } from "@/lib/workspace/roles";
 
-/** The price the AI app tells the user, from the same table the invoice uses: US dollars only. */
-export const MCP_PRICE_LABEL = `$${MCP_USD.UNLIMITED}/month`;
+/** The prices the AI app tells the user, from the same table the invoice uses: US dollars only. The monthly one is this workspace's (mcpUsdFor). */
+export const mcpPriceLabel = (monthUsd: number): string => `$${monthUsd}/month`;
+export const MCP_YEAR_PRICE_LABEL = `$${MCP_USD[MCP_YEAR_PLAN]}/year (one month free)`;
 
 export const CONFIRM_PATH = "/app/billing/confirm";
 
 /** The confirm page's path for MCP Unlimited, paying for one workspace (ws is only a request: the page checks it). */
-export function mcpPayPath(tenantId: string): string {
-  return `${CONFIRM_PATH}?product=MCP&plan=UNLIMITED&ws=${encodeURIComponent(tenantId)}`;
+export function mcpPayPath(tenantId: string, plan = "UNLIMITED"): string {
+  return `${CONFIRM_PATH}?product=MCP&plan=${plan}&ws=${encodeURIComponent(tenantId)}`;
 }
 
 /** The link an AI app shows the user: https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=<workspace>. */
 export function mcpPayLink(tenantId: string): string {
   return `${SHOP_ORIGIN}${mcpPayPath(tenantId)}`;
+}
+
+/** The same for a year of MCP Unlimited. */
+export function mcpYearPayLink(tenantId: string): string {
+  return `${SHOP_ORIGIN}${mcpPayPath(tenantId, MCP_YEAR_PLAN)}`;
 }
 
 /** The confirm page's own address (path and query) rebuilt from its query keys, so a signed-out visitor returns to the same page after signing in. */

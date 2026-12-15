@@ -16,7 +16,7 @@ describe("the approved AI plan table", () => {
     expect([AI_PLAN_LIMITS.FREE.aiUsd, AI_PLAN_LIMITS.BASIC.aiUsd, AI_PLAN_LIMITS.PRO.aiUsd, AI_PLAN_LIMITS.MAX.aiUsd]).toEqual([0, 4, 10, 25]);
     expect(STARTER_CREDIT_USD).toBe(0.25);
     expect(Object.values(TOPUP_USD)).toEqual([5, 10, 25]);
-    expect(MCP_USD).toEqual({ UNLIMITED: 4 });
+    expect(MCP_USD).toEqual({ UNLIMITED: 4, UNLIMITED_YEAR: 110 });
     expect(usdToIqd(9, 1530)).toBe(14_000);
   });
 
