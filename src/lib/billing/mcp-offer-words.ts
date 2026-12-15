@@ -5,7 +5,7 @@ import { MCP_LAUNCH_SEATS, MCP_LATER_USD, MCP_USD, MCP_YEAR_PLAN } from "./price
 
 export function mcpOfferLine(lang: Lang | "ku", num: (n: number) => string = String): string {
   const [seats, now, later] = [num(MCP_LAUNCH_SEATS), num(MCP_USD.UNLIMITED), num(MCP_LATER_USD)];
-  if (lang === "en") return `Launch price: the first ${seats} paying customers pay ${now} a month. After that it is ${later} a month.`;
+  if (lang === "en") return `Launch price: the first ${seats} paying customers pay $${now} a month. After that it is $${later} a month.`;
   if (lang === "ar") return `سعر الإطلاق: أول ${seats} مشترك يدفعون ${now} دولارات شهرياً، وبعدهم يصبح السعر ${later} دولارات شهرياً.`;
   return `نرخی دەستپێک: یەکەم ${seats} بەکارهێنەری پارەدەر مانگانە ${now} دۆلار دەدەن. دواتر نرخەکە دەبێتە ${later} دۆلار لە مانگێکدا.`;
 }
