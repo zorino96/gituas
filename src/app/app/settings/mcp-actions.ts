@@ -8,6 +8,7 @@ import { MCP_MAX_KEYS, mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { MCP_SCOPES, formatScopes, randomToken, sha256hex } from "@/lib/mcp/tokens";
 import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "../data";
+import { keyNameOf } from "@/lib/mcp/key-name";
 
 /** The workspace of the signed-in person, only when AI apps are on for it and the role may configure. */
 async function gate() {
@@ -27,10 +28,12 @@ export async function disconnectAppAction(clientId: string): Promise<{ ok: boole
 }
 
 /** Creates a personal key. The raw key is returned this once; only its hash is stored. */
-export async function createKeyAction(name: string): Promise<{ ok: true; key: string; id: string; name: string; prefix: string } | { ok: false; error: "limit" | "failed" }> {
+export async function createKeyAction(name: string): Promise<{ ok: true; key: string; id: string; name: string; prefix: string } | { ok: false; error: "limit" | "failed" | "name" }> {
   const g = await gate();
   if (!g) return { ok: false, error: "failed" };
-  const label = (typeof name === "string" ? name : "").replace(/[\x00-\x1f\x7f<>]/g, "").trim().slice(0, 60) || "API key";
+  const clean = keyNameOf(name);
+  if (clean === null) return { ok: false, error: "name" };
+  const label = clean || "API key";
   const live = await db.mcpApiKey.count({ where: { tenantId: g.tenantId, revokedAt: null } });
   if (live >= MCP_MAX_KEYS) return { ok: false, error: "limit" };
   const key = randomToken("gk_");

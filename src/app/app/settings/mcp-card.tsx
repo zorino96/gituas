@@ -6,6 +6,9 @@ import { useLang, useT } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { ago } from "../format";
 import { MCP_MAX_KEYS } from "@/lib/mcp/flags";
+import { MCP_URL } from "@/lib/mcp/connect-links";
+import { KEY_NAME_MAX, keyNameOf } from "@/lib/mcp/key-name";
+import { LANG_TO_SITE, sitePath } from "@/lib/site/langs";
 import { createKeyAction, disconnectAppAction, revokeKeyAction } from "./mcp-actions";
 
 export interface McpCardState {
@@ -36,10 +39,15 @@ export function McpCard({ initial }: { initial: McpCardState }) {
   function create(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
+    // A request to the AI or a pasted settings block is not a name: say what the field is for instead of making a key.
+    if (keyNameOf(name) === null) {
+      setErr(w.keyNameBad(KEY_NAME_MAX));
+      return;
+    }
     start(async () => {
       const r = await createKeyAction(name);
       if (!r.ok) {
-        setErr(r.error === "limit" ? w.keyLimit(MCP_MAX_KEYS) : mcpWords(lang).refuse.internal);
+        setErr(r.error === "limit" ? w.keyLimit(MCP_MAX_KEYS) : r.error === "name" ? w.keyNameBad(KEY_NAME_MAX) : mcpWords(lang).refuse.internal);
         return;
       }
       setFresh(r.key);
@@ -75,11 +83,27 @@ export function McpCard({ initial }: { initial: McpCardState }) {
 
       <div>
         <strong>{w.apiKeys}</strong>
-        <p className="gm-hint" style={{ margin: "4px 0 8px" }}>{w.apiKeysHint}</p>
+        <p className="gm-hint" style={{ margin: "4px 0 4px" }}>{w.apiKeysHint}</p>
+        <p className="gm-hint" style={{ margin: "0 0 4px" }}>
+          {w.noKeyNeeded}{" "}
+          <a href={sitePath(LANG_TO_SITE[lang], "/connect-ai")} target="_blank" rel="noopener">{w.connectGuide}</a>
+        </p>
+        <p className="gm-hint" style={{ margin: "0 0 8px" }}>{w.notChat}</p>
         {fresh && (
           <div className="gm-field">
             <p className="gm-ok" style={{ margin: 0 }}>{w.keyCreated}</p>
             <input className="gm-input gm-ltr" dir="ltr" readOnly value={fresh} onFocus={(e) => e.currentTarget.select()} aria-label={w.apiKeys} />
+            <p className="gm-hint" style={{ margin: "6px 0 2px" }}>{w.keyUse}</p>
+            <textarea
+              className="gm-input gm-ltr"
+              dir="ltr"
+              readOnly
+              rows={8}
+              style={{ fontFamily: "monospace", fontSize: 12 }}
+              value={JSON.stringify({ mcpServers: { gituas: { type: "http", url: MCP_URL, headers: { Authorization: `Bearer ${fresh}` } } } }, null, 2)}
+              onFocus={(e) => e.currentTarget.select()}
+              aria-label={w.keyUse}
+            />
           </div>
         )}
         {keys.map((k) => (
@@ -92,7 +116,7 @@ export function McpCard({ initial }: { initial: McpCardState }) {
           </div>
         ))}
         <form onSubmit={create} noValidate className="gm-row" style={{ flexWrap: "wrap", marginTop: 8 }}>
-          <input className="gm-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={w.keyName} aria-label={w.keyName} maxLength={60} />
+          <input className="gm-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={w.keyName} aria-label={w.keyName} maxLength={200} />
           <button type="submit" className="gm-btn small" disabled={pending}>{w.createKey}</button>
         </form>
         {err && <p className="gm-err">{err}</p>}
