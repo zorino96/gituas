@@ -269,12 +269,14 @@ export const TOOL_TEXT: Record<string, string> = {
     "Returns what the automatic rules did: counts by result and by reason, and the newest entries (when, which rule, the owner's keyword that matched, what happened, and why not when a limit or a safety rule held it back). It never contains a customer's words. rule: one rule's id or exact name (default: all rules). days: 1 to 30 (default 7). kind: acted, held_back or test. limit: 1 to 25 entries (default 10). Read only.",
   create_rule:
     "Creates a standing automatic rule for the shop and switches it on, for example: everyone who comments under one post gets the owner's private message. " +
+    "A rule is what a request for something that keeps happening by itself describes (\"always\", \"every time\", \"from now on\", \"whoever comments on this post\", \"whoever writes the word X\", \"answer everyone who ...\"); answering the comments that are already there, once, is not a rule. " +
     "spec is the whole rule: trigger (channel comment or dm, platforms, and posts: 1 to 5 of the shop's own posts by link or id; keywords, intents or types, which may all be left out when posts are given, so that ANY comment on those posts triggers it), " +
-    "actions (reply with the owner's own fixed texts, one default and optional ones per language, plus on comments a short standard public reply unless publicLine is none; and/or flag_owner), limits (perPersonPerDay 1 to 3, perDay 1 to 200) and examples (texts that should and should not match). " +
+    "actions (reply with the owner's own fixed texts, one default and optional ones per language, sent to a commenter as a private message; plus on comments a short standard public reply unless publicLine is none; and/or flag_owner), limits (perPersonPerDay 1 to 3, perDay 1 to 200) and examples (texts that should and should not match). " +
     "Once confirmed, the rule runs on Gituas's servers 24 hours a day, 7 days a week: the user's phone, computer and AI app do not need to stay open. " +
     "Safety the server keeps for every rule: the daily limits per person and per rule, at most 10 active rules and 30 rules per shop, no answer to complaints, insults, spam or orders (Gituas takes orders itself), nothing to a person who asked not to be messaged, and private replies to comments only within Meta's 7 days. " +
     "A text that can go to Instagram is at most 1000 bytes (a Sorani or Arabic letter is 2 bytes). " +
-    `${OWNER_TEXT_ONLY} shop: needed only when the workspace has several shops. ` +
+    "The public reply under a comment is only that standard sentence (publicLine standard) or nothing (none): it cannot carry the owner's own words. " +
+    "The texts are saved exactly as given, links, phone numbers and @handles included; the first call lists every link and phone number found in them on their own. shop: needed only when the workspace has several shops. " +
     twoCalls("saves nothing and returns the exact rule as it would run (trigger, posts or words, every text word for word, the public reply, the daily limits and what each example would get)", "saves it and switches it on at once") +
     " Managing rules never counts against the monthly post, reply or message allowance.",
   pause_rule:

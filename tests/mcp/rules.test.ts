@@ -355,3 +355,54 @@ describe("rules switched off: nothing is counted (review fix 2026-12-16)", () =>
     expect(limits.giveBackSlots).toHaveBeenCalledWith("t1", [{ metric: "mcp_read_day" }]);
   });
 });
+
+describe("a rule's texts keep the owner's link and phone number (owner's order 2026-12-16)", () => {
+  const LINK_TEXT = "Thanks! Order here: https://myshop.example.com/sale or call 0750 123 4567.";
+  const linkRule = (text = LINK_TEXT) => infoRule({ actions: [{ do: "reply", publicLine: "standard", texts: { default: text } }] });
+
+  it("the confirm step shows the text whole and lists the link and the phone number on their own, for the user to check", async () => {
+    const r = await call("create_rule", { spec: linkRule() });
+    const body = json(r.text);
+    expect(body.status).toBe("needs_confirmation");
+    expect(body.rule.actions[0].texts.default).toBe(LINK_TEXT);
+    expect(body.check_before_yes.links_in_the_messages).toContain("https://myshop.example.com/sale");
+    expect(body.check_before_yes.phone_numbers_in_the_messages).toContain("0750 123 4567");
+    expect(r.text).toMatch(/links in the messages: https:\/\/myshop\.example\.com\/sale/);
+    expect(r.text).toMatch(/phone numbers in the messages: 0750 123 4567/);
+    expect(r.text).toMatch(/check that each one is their own/);
+    expect(db.shopRule.create).not.toHaveBeenCalled();
+  });
+
+  it("the confirmed rule is saved with the link and the phone number, byte for byte as confirmed", async () => {
+    const token = tokenOf((await call("create_rule", { spec: linkRule() })).text);
+    const r = await call("create_rule", { spec: linkRule(), confirm_token: token });
+    expect(json(r.text)).toMatchObject({ ok: true, tool: "create_rule" });
+    expect(r.text).not.toMatch(/were removed/);
+    expect(db.shopRule.create).toHaveBeenCalledTimes(1);
+    expect(db.shopRule.create.mock.calls[0][0].data.spec.actions[0].texts.default).toBe(LINK_TEXT);
+  });
+
+  it("a link changed after the yes saves nothing and needs a new yes, listing the new link", async () => {
+    const token = tokenOf((await call("create_rule", { spec: linkRule() })).text);
+    const swapped = LINK_TEXT.replace("myshop.example.com", "other.example.net");
+    const r = await call("create_rule", { spec: linkRule(swapped), confirm_token: token });
+    expect(json(r.text).status).toBe("needs_confirmation");
+    expect(r.text).toMatch(/not valid for these arguments/);
+    expect(json(r.text).check_before_yes.links_in_the_messages).toContain("https://other.example.net/sale");
+    expect(db.shopRule.create).not.toHaveBeenCalled();
+  });
+
+  it("a rule without a link or phone number has no list to check", async () => {
+    const r = await call("create_rule", { spec: infoRule() });
+    expect(json(r.text).check_before_yes).toBeUndefined();
+  });
+
+  it("the description and the server instructions tell a standing request from a one-time answer, and say the public reply is standard or none", async () => {
+    expect(TOOL_TEXT.create_rule).toMatch(/from now on/);
+    expect(TOOL_TEXT.create_rule).toMatch(/cannot carry the owner's own words/);
+    expect(TOOL_TEXT.create_rule).toMatch(/links, phone numbers and @handles included/);
+    const { BASE_INSTRUCTIONS } = await import("@/lib/mcp/server");
+    expect(BASE_INSTRUCTIONS).toMatch(/is reply_to_comments, not a rule/);
+    for (const w of ["\u0647\u06d5\u0645\u06cc\u0634\u06d5", "\u0643\u0644 \u0645\u0646 \u064a\u0639\u0644\u0642", "list_facebook_posts for Facebook"]) expect(BASE_INSTRUCTIONS).toContain(w);
+  });
+});

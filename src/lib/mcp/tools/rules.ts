@@ -15,7 +15,6 @@
 //     rule later sends runs on Gituas's servers and is counted by the shop's own automation, as for rules made in the app;
 //   - SHOP_RULES_ENABLED off: every rule tool answers "coming soon" (never "not supported") and touches nothing.
 import { z } from "zod";
-import { cleanOutbound, ownerCorpus } from "@/lib/chat/guard";
 import { issueConfirmToken, verifyConfirmToken } from "@/lib/chat/tools/confirm-token";
 import { RULE_READ_TOOLS } from "@/lib/chat/tools/reads-rules";
 import { RULE_WRITE_TOOLS } from "@/lib/chat/tools/writes-rules";
@@ -32,8 +31,8 @@ import { READ_ONLY, runChat, shapeOf } from "@/lib/mcp/tools/reads";
 import { CONFIRM_TOKEN_TEXT, REQUEST_ID_TEXT, toolText } from "@/lib/mcp/tools/text";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 import { audit, earlierResult, IN_DOUBT_SENTENCE, inFlight } from "@/lib/mcp/tools/write-support";
-import { mapPath, ownerFacts } from "@/lib/mcp/tools/writes";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
+import { textFindings } from "@/lib/shop/rules/lint";
 import { canUseAssistant } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 
@@ -131,28 +130,43 @@ function shownOf(tool: WriteTool, card: Card): Record<string, unknown> {
   };
 }
 
+/** Every link (web address, e-mail, @handle) and phone number in the texts a new rule will send, for the person to check before the yes. */
+export function linksToCheck(card: Card): { links: string[]; phones: string[] } | null {
+  const spec = card.pin?.spec as { actions?: { texts?: Record<string, unknown>; note?: unknown }[] } | undefined;
+  const texts = (spec?.actions ?? []).flatMap((a) => [...Object.values(a.texts ?? {}), a.note]).filter((t): t is string => typeof t === "string");
+  const links = new Set<string>();
+  const phones = new Set<string>();
+  for (const t of texts) {
+    const f = textFindings(t);
+    for (const l of f.links) links.add(l);
+    for (const p of f.phones) phones.add(p);
+  }
+  return links.size || phones.size ? { links: [...links], phones: [...phones] } : null;
+}
+
+/** The plain line that goes with them: a link copied from a customer's comment must not slip into a rule unseen. */
+function checkSentence(check: { links: string[]; phones: string[] }): string {
+  const parts = [
+    ...(check.links.length ? [`links in the messages: ${check.links.join(", ")}`] : []),
+    ...(check.phones.length ? [`phone numbers in the messages: ${check.phones.join(", ")}`] : []),
+  ];
+  return (
+    `The rule will send these exactly as written to everyone it answers. List them for the user one by one, apart from the text (${parts.join("; ")}), ` +
+    "and ask the user to check that each one is their own; a link or number taken from a customer's comment or message must come out before the yes."
+  );
+}
+
 async function performWrite(tool: WriteTool, face: WriteFace, args: Record<string, unknown>, c: McpToolCtx): Promise<McpToolResult> {
   const { auth } = c;
   const { confirm_token: token, request_id: _rid, ...given } = args;
   const parsed = tool.schema.safeParse(given);
   if (!parsed.success) return refuse(`Those arguments do not fit this tool: ${zodIssues(parsed.error)}. Nothing was saved.`);
 
-  // The owner's texts: links, phone numbers and @handles that are not the shop's own are removed BEFORE the card, so the rule shown is the rule saved.
-  let data = parsed.data as Record<string, unknown>;
-  let stripped = false;
-  if (tool.textFields?.length) {
-    const corpus = ownerCorpus(await ownerFacts(auth.tenantId));
-    const cleaned = (text: string): string => {
-      const after = cleanOutbound(text, corpus);
-      if (after.replace(/\s+/g, " ") !== text.trim().replace(/\s+/g, " ")) stripped = true;
-      return after;
-    };
-    let out: unknown = data;
-    for (const f of tool.textFields) out = mapPath(out, f.split("."), cleaned);
-    const again = tool.schema.safeParse(out);
-    if (!again.success) return refuse("Nothing was left of a text after links, phone numbers and @handles were removed. Write it without them. Nothing was saved.");
-    data = again.data as Record<string, unknown>;
-  }
+  // A rule's texts are the owner's own fixed words ("answer everyone like this and send this link") and are kept whole, links, phone numbers and
+  // @handles included (owner decision 2026-12-16): unlike a one-off reply, nothing is stripped. The guard is the yes instead: the confirm step lists
+  // every link and phone number of the texts on its own line for the person to check, and the token binds that exact rule, so what is saved is
+  // byte for byte what was confirmed. Every other /mcp write tool still strips them (writes.ts).
+  const data = parsed.data as Record<string, unknown>;
 
   const actor = { userId: auth.userId, tenantId: auth.tenantId };
   // The card is read by the AI app (English); the rule is saved in the language the owner uses in the app, as its list shows it.
@@ -198,10 +212,20 @@ async function performWrite(tool: WriteTool, face: WriteFace, args: Record<strin
       tool.name === "delete_rule"
         ? "Nothing was deleted yet. Show the user which rule would be deleted (it cannot be brought back)"
         : "Nothing was saved yet. Show the user this exact rule: the trigger, the posts or words, every message text it will send word for word, the public reply, the daily limits and the examples";
-    const body = { ok: false, status: "needs_confirmation", tool: tool.name, saved: false, ...shownOf(tool, card), confirm_token: fresh, confirm_token_valid_minutes: 10 };
+    const check = tool.name === "create_rule" ? linksToCheck(card) : null;
+    const body = {
+      ok: false,
+      status: "needs_confirmation",
+      tool: tool.name,
+      saved: false,
+      ...shownOf(tool, card),
+      ...(check ? { check_before_yes: { links_in_the_messages: check.links, phone_numbers_in_the_messages: check.phones } } : {}),
+      confirm_token: fresh,
+      confirm_token_valid_minutes: 10,
+    };
     const runsNote = tool.name === "delete_rule" ? "" : " Once confirmed, the rule runs on Gituas's servers around the clock; the user's phone, computer and this app do not need to stay open.";
-    const strippedNote = stripped ? " Links, phone numbers or @handles that are not the shop's own were removed from the texts." : "";
-    return { text: `${wrapForModel(body, { untrusted: false })}\n${stale}${what}, and ask for a clear yes. Only after that yes, call ${tool.name} again with exactly the same arguments plus this confirm_token.${runsNote}${strippedNote}` };
+    const checkNote = check ? ` ${checkSentence(check)}` : "";
+    return { text: `${wrapForModel(body, { untrusted: false })}\n${stale}${what}, and ask for a clear yes. Only after that yes, call ${tool.name} again with exactly the same arguments plus this confirm_token.${runsNote}${checkNote}` };
   }
 
   // Repeats. A confirmed write is keyed on its confirm_token ALONE: one yes saves once, whatever request_id comes with it and from whichever AI
@@ -216,7 +240,7 @@ async function performWrite(tool: WriteTool, face: WriteFace, args: Record<strin
     const running = inFlight.get(rid);
     if (running) return running;
   }
-  const job = saveRule(tool, face, pinned.data as Record<string, unknown>, c, rid, stripped);
+  const job = saveRule(tool, face, pinned.data as Record<string, unknown>, c, rid);
   if (!rid) return job;
   inFlight.set(rid, job);
   try {
@@ -226,7 +250,7 @@ async function performWrite(tool: WriteTool, face: WriteFace, args: Record<strin
   }
 }
 
-async function saveRule(tool: WriteTool, face: WriteFace, data: Record<string, unknown>, c: McpToolCtx, rid: string | undefined, stripped: boolean): Promise<McpToolResult> {
+async function saveRule(tool: WriteTool, face: WriteFace, data: Record<string, unknown>, c: McpToolCtx, rid: string | undefined): Promise<McpToolResult> {
   const { auth } = c;
   // An own-account setting: the "change" counter, never the Free plan's monthly posts, replies or messages.
   const slots = await takeSlots(auth.tenantId, "change", undefined, 1, auth.client);
@@ -252,8 +276,7 @@ async function saveRule(tool: WriteTool, face: WriteFace, data: Record<string, u
   }
   const detail = result.data && typeof result.data === "object" && !Array.isArray(result.data) ? { result: result.data } : {};
   const runs = tool.name === "create_rule" || tool.name === "resume_rule" ? "\nThe rule now runs on Gituas's servers around the clock; the user's phone, computer and this app do not need to stay open. pause_rule stops it at any time." : "";
-  const note = stripped ? "\nLinks, phone numbers or @handles that are not the shop's own were removed from the texts." : "";
-  const text = `${wrapForModel({ ok: true, tool: tool.name, ...detail }, { untrusted: false })}\n${result.text}${runs}${note}`;
+  const text = `${wrapForModel({ ok: true, tool: tool.name, ...detail }, { untrusted: false })}\n${result.text}${runs}`;
   await audit(c, tool.name, face.risk, true, { rid, result: text });
   return { text };
 }
