@@ -34,7 +34,9 @@ export const MCP_VIA: Readonly<Record<string, string>> = {
  * read_message_file: the chat hears Instagram / Messenger voice notes inside get_conversation; a chat tool that shows a customer's picture is still to come. */
 export const MCP_ONLY: readonly string[] = ["list_media", "get_connect_link", "get_upload_link", "read_message_file"];
 
-/** What /mcp never offers, whatever the chat does: money, autopilot, disconnecting, order status, bulk and standing rules stay in the app. */
+/** What /mcp never offers, whatever the chat does: money, autopilot, disconnecting and order status stay in the app.
+ * "destructive" chat tools reach /mcp only with a confirm_token step (delete_facebook_post, delete_whatsapp_template, delete_rule).
+ * Standing rules (create_rule, resume_rule ...) ARE on /mcp since 2026-12-16 (owner's order), behind a confirm_token: src/lib/mcp/tools/rules.ts. */
 export const MCP_NEVER_RISKS: readonly string[] = ["money", "destructive"];
 
 /** The name /mcp gives a chat tool, or null when /mcp does not serve it as a tool of its own. */

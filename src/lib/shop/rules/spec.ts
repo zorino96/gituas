@@ -50,7 +50,7 @@ const Texts = z
 const Keywords = z
   .object({
     any: z.array(keyword).min(1).max(30).describe("Words that trigger the rule (1 to 30, each at most 40 characters). Write every spelling a buyer may use: Sorani, Badini, Arabic and Latin letters."),
-    none: z.array(keyword).max(20).default([]).describe("Words that stop the rule even when one of the above is there."),
+    none: z.array(keyword).max(20).default([]).describe("Words that keep the rule from acting even when one of the above is there."),
     /** word: whole words; prefix: words that start with it (Kurdish glues endings on); contains: anywhere in the text. */
     mode: z.enum(KEYWORD_MODES).default("prefix").describe("word: whole words only. prefix (default): a word may continue after the keyword, as Kurdish glues endings on. contains: anywhere in the text."),
   })
@@ -66,7 +66,7 @@ const postId = z.string().regex(/^\d{3,40}(_\d{3,40})?$/);
 const Post = z
   .object({
     // Not called "link": the chat's guard holds a write whose link the owner never wrote, and this one only names the owner's own post.
-    post: text(600).describe("The post's link exactly as the owner gave it, or the post's id (list_comments for one post and list_facebook_posts give it)."),
+    post: text(600).describe("The post's link exactly as the owner gave it, or the post's id as the comment list of one post or the Facebook post list gives it."),
     platform: z.enum(POST_PLATFORMS).optional().describe("Only together with a bare id."),
     id: postId.optional().describe("Never set: filled in when the post is found."),
     /** Other ids Meta uses for the very same post (a Facebook video or reel has an id of its own besides its post's). */
@@ -102,7 +102,7 @@ const Trigger = z
 
 const Action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("reply"), texts: Texts, publicLine: z.enum(["standard", "none"]).default("standard").describe("Comments only: standard adds the usual short public comment saying a message was sent.") }).strict(),
-  z.object({ do: z.literal("flag_owner"), note: text(200).optional().describe("Shown next to the message on the owner's Needs you list.") }).strict(),
+  z.object({ do: z.literal("flag_owner"), note: text(200).optional().describe("Shown next to the message on the owner's list of flagged messages.") }).strict(),
   z.object({ do: z.literal("pause_thread") }).strict(),
 ]);
 

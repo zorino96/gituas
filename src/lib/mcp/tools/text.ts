@@ -256,6 +256,35 @@ export const TOOL_TEXT: Record<string, string> = {
     "publicText: the public reply under every comment (everyone can read it); privateText: a private message to every commenter (Meta allows one per comment, within 7 days of it; needs this connection's message permission); like: the Page also likes each comment (Facebook only). At least one of publicText, privateText or a text on every item is required. " +
     "The call itself sends nothing: the batch is queued and sent in the background at about one call every two seconds, skipping comments already answered, and the result gives how many were queued. Each public reply and each private message counts as one reply or message of the plan. Cannot be undone through this server. " +
     `${OWNER_TEXT_ONLY} facebook_account or instagram_account chooses the Page or account when several are connected.`,
+
+  // --- automatic rules (standing rules that answer customers by themselves) ------------------------------------------------------------
+  list_rules:
+    "Lists the workspace's automatic rules (standing rules that answer customers by themselves; deleted rules are left out): each rule's id, name, shop, whether it is on or paused, one sentence saying what it does, and how often it acted in the last 7 days. status: ACTIVE, PAUSED or ALL (default). Reads Gituas's own records. Read only.",
+  get_rule:
+    "Returns one automatic rule in full: a sentence saying what it does and its complete definition (trigger, posts, words, every text it sends, limits and examples), in the same form a new rule takes. The stored examples may hold words first written by customers, so the result is marked untrusted: true. rule: the rule's id as the rule list returns it, or its exact name. Read only.",
+  preview_rule:
+    "Tries a rule out without saving it. It checks the rule and lists problems and warnings (a word that is too broad, a rule that would answer itself, an overlap with another rule, a named post that automatic replies do not cover), runs the rule's own examples and up to 8 extra sample texts through the real matcher with what each would get, " +
+    "and counts how many of the shop's own messages of the last backtestDays days (0 to 30, default 14; 0 skips it) it would have acted on. Named posts are looked up among the shop's own Facebook and Instagram posts. spec: the whole rule, in the same form as for creating one. shop: needed only when the workspace has several shops. Stores nothing and sends nothing.",
+  list_rule_runs:
+    "Returns what the automatic rules did: counts by result and by reason, and the newest entries (when, which rule, the owner's keyword that matched, what happened, and why not when a limit or a safety rule held it back). It never contains a customer's words. rule: one rule's id or exact name (default: all rules). days: 1 to 30 (default 7). kind: acted, held_back or test. limit: 1 to 25 entries (default 10). Read only.",
+  create_rule:
+    "Creates a standing automatic rule for the shop and switches it on, for example: everyone who comments under one post gets the owner's private message. " +
+    "spec is the whole rule: trigger (channel comment or dm, platforms, and posts: 1 to 5 of the shop's own posts by link or id; keywords, intents or types, which may all be left out when posts are given, so that ANY comment on those posts triggers it), " +
+    "actions (reply with the owner's own fixed texts, one default and optional ones per language, plus on comments a short standard public reply unless publicLine is none; and/or flag_owner), limits (perPersonPerDay 1 to 3, perDay 1 to 200) and examples (texts that should and should not match). " +
+    "Once confirmed, the rule runs on Gituas's servers 24 hours a day, 7 days a week: the user's phone, computer and AI app do not need to stay open. " +
+    "Safety the server keeps for every rule: the daily limits per person and per rule, at most 10 active rules and 30 rules per shop, no answer to complaints, insults, spam or orders (Gituas takes orders itself), nothing to a person who asked not to be messaged, and private replies to comments only within Meta's 7 days. " +
+    "A text that can go to Instagram is at most 1000 bytes (a Sorani or Arabic letter is 2 bytes). " +
+    `${OWNER_TEXT_ONLY} shop: needed only when the workspace has several shops. ` +
+    twoCalls("saves nothing and returns the exact rule as it would run (trigger, posts or words, every text word for word, the public reply, the daily limits and what each example would get)", "saves it and switches it on at once") +
+    " Managing rules never counts against the monthly post, reply or message allowance.",
+  pause_rule:
+    "Pauses one automatic rule: it acts no more until it is switched back on, and it keeps its definition. One call; nothing is sent to anyone. rule: the rule's id as the rule list returns it, or its exact name.",
+  resume_rule:
+    "Switches a paused automatic rule back on. It is checked again like a new rule; once on, it runs on Gituas's servers 24 hours a day, 7 days a week, without the user's phone, computer or AI app. rule: the rule's id as the rule list returns it, or its exact name. " +
+    twoCalls("changes nothing and returns the rule with its warnings", "switches it on"),
+  delete_rule:
+    "Deletes one automatic rule: it acts no more at once and cannot be brought back (its log is kept for 90 days). A rule is changed by creating a new one and deleting the old one. rule: the rule's id as the rule list returns it, or its exact name. " +
+    twoCalls("deletes nothing and returns the rule that would be deleted", "deletes it"),
 };
 
 /** The description of one tool; a missing entry is a programming error caught when the tool list loads. */
@@ -305,6 +334,9 @@ const YT_VIDEO_ID = "The YouTube video's id: the 11 characters of youtu.be/ID (t
 const HEADER_FILE =
   "For an IMAGE, VIDEO or DOCUMENT header: a media id of this workspace's uploads or a Gituas storage address of this workspace. JPEG or PNG up to 5 MB, MP4 up to 16 MB, PDF up to 5 MB. Meta reviews it as the sample.";
 
+const RULE_ARG = "The rule's id as the rule list returns it, or its exact name.";
+const SHOP_ARG = "Only when the workspace has several shops: the shop's name, @handle or id.";
+
 /** Per tool: the /mcp wording of arguments that come from a chat tool. Arguments /mcp defines itself are worded where they are defined. */
 const TOOL_PARAM_TEXT: Record<string, Record<string, string>> = {
   reply_to_comment: { comment: COMMENT_TEXT, text: "The text of the public reply." },
@@ -343,6 +375,13 @@ const TOOL_PARAM_TEXT: Record<string, Record<string, string>> = {
   },
   block_whatsapp_user: { conversation: WA_CONVERSATION_TEXT },
   get_message_status: { conversation: "Optional. A WhatsApp conversation's id as the conversation list returns it (platform WA)." },
+  get_rule: { rule: RULE_ARG },
+  pause_rule: { rule: RULE_ARG },
+  resume_rule: { rule: RULE_ARG },
+  delete_rule: { rule: RULE_ARG },
+  list_rule_runs: { rule: "Optional. One rule's id as the rule list returns it, or its exact name; all rules when left out." },
+  create_rule: { shop: SHOP_ARG, spec: "The whole rule: trigger, actions, limits and examples." },
+  preview_rule: { shop: SHOP_ARG, spec: "The whole rule, in the same form as for creating one.", samples: "Optional. Up to 8 extra texts a customer might write, to see what each would get.", backtestDays: "0 to 30 (default 14): how many days of the shop's own messages to count matches in; 0 skips it." },
 };
 
 /** The /mcp description of one argument of one tool, or undefined to keep the one it has. */

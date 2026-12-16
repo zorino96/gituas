@@ -95,7 +95,7 @@ export function mcpSentence(message: string): string {
 // --- who is calling -----------------------------------------------------------------------------------------------------------
 
 /** What the owner's own workspace says about itself: a number or handle from it is not a stranger's (as in the chat). */
-async function ownerFacts(tenantId: string): Promise<string[]> {
+export async function ownerFacts(tenantId: string): Promise<string[]> {
   try {
     const [tenant, stores] = await Promise.all([
       db.tenant.findUnique({ where: { id: tenantId }, select: { whatsappNumber: true } }),
@@ -211,11 +211,12 @@ export interface Spec {
   alsoScope?(args: Record<string, unknown>): McpScope | null;
 }
 
-/** The value at a path of a call's arguments ("items.*.text": every element's text), changed by `fn`. */
-function mapPath(node: unknown, segs: string[], fn: (text: string) => string): unknown {
+/** The value at a path of a call's arguments ("items.*.text": every element's text; "texts.*": every key of an object), changed by `fn`. */
+export function mapPath(node: unknown, segs: string[], fn: (text: string) => string): unknown {
   if (segs.length === 0) return typeof node === "string" ? fn(node) : node;
   const [head, ...rest] = segs;
   if (Array.isArray(node)) return head === "*" ? node.map((x) => mapPath(x, rest, fn)) : node;
+  if (head === "*" && node && typeof node === "object") return Object.fromEntries(Object.entries(node as Record<string, unknown>).map(([k, v]) => [k, mapPath(v, rest, fn)]));
   if (node && typeof node === "object" && head in (node as object)) return { ...(node as Record<string, unknown>), [head]: mapPath((node as Record<string, unknown>)[head], rest, fn) };
   return node;
 }

@@ -41,6 +41,15 @@ export const NAME_TO_PLATFORM: Record<string, P> = {
   hide_comment: "general",
   send_message: "general",
   private_reply: "general",
+  // The owner's automatic rules (any platform the shop is on).
+  list_rules: "general",
+  get_rule: "general",
+  preview_rule: "general",
+  list_rule_runs: "general",
+  create_rule: "general",
+  pause_rule: "general",
+  resume_rule: "general",
+  delete_rule: "general",
   // Facebook
   list_facebook_posts: "facebook",
   get_page_info: "facebook",

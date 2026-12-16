@@ -168,6 +168,8 @@ describe("registration", () => {
         "post_youtube", "set_youtube_thumbnail", "post_tiktok",
         // One read that is not named list_/get_: what a file a customer sent contains (a voice note's words, a picture). Changes nothing.
         "read_message_file",
+        // The owner's automatic rules (owner decision 2026-12-16): one shop's standing rules; create, resume and delete take a confirm_token. A rule answers ONE person who wrote first, within its daily caps.
+        "create_rule", "pause_rule", "resume_rule", "delete_rule", "preview_rule",
       ].sort(),
     );
     // AI-generated audio is chat only (owner decision 2026-12-11, Claude directory policy 4B): /mcp never lists the voice note.

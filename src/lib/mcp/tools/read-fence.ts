@@ -20,6 +20,9 @@ export const LOCAL_READS: ReadonlySet<string> = new Set([
   "get_order_notices", // the shop's notice settings, stored in Gituas
   "list_whatsapp_phone_contacts", // contacts imported into Gituas
   "get_tiktok_boost_brief", // an AI plan with its own daily analyses
+  "list_rules", // the owner's automatic rules, stored in Gituas
+  "get_rule",
+  "list_rule_runs", // the rules' own log
 ]);
 
 /** True for a read tool that calls a social platform, which the day's read count holds. */

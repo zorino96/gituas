@@ -33,6 +33,8 @@ const PLATFORM = [
   "get_whatsapp_health",
   "get_whatsapp_analytics",
   "get_message_status",
+  // may look a named post up on Meta
+  "preview_rule",
 ];
 const LOCAL = [
   "list_accounts",
@@ -45,6 +47,10 @@ const LOCAL = [
   "get_shop_location",
   "get_order_notices",
   "list_whatsapp_phone_contacts",
+  // the owner's automatic rules and their log, stored in Gituas
+  "list_rules",
+  "get_rule",
+  "list_rule_runs",
 ];
 
 describe("the read fence on the real tool list", () => {
