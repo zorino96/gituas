@@ -62,10 +62,19 @@ const scriptOfKeyword = (kw: string): "arabic" | "latin" | null => {
   return s.arabic ? "arabic" : s.latin ? "latin" : null;
 };
 
-const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"]+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|me|co|app|shop|store|iq|krd|info|biz|ly|link|xyz|site|online|tk)\b(?:\/[^\s<>"]*)?/gi;
+// A link the way a stranger hides one is found too: any top-level name followed by a path (evil.ru/pay, linktr.ee/x), a dot written as
+// "[.]", "(dot)" or a full-width or ideographic dot, letters of any script in the name (a Cyrillic look-alike), hidden format characters
+// inside it, and a bare IP address.
+const TLDS = "com|net|org|io|me|co|app|shop|store|iq|krd|info|biz|ly|link|xyz|site|online|tk|ru|su|de|uk|tr|ir|ae|sa|eg|jo|kw|qa|bh|om|lb|sy|fr|it|es|nl|pl|ua|in|cn|jp|kr|us|ca|au|eu|ee|gl|gg|cc|to|tv|ws|gd|page|dev|ai|so|top|club|live|pro|blog|news|click|vip|cloud|tech|space|fun|website|icu|cfd|sbs|bio";
+const DOT = String.raw`(?:[.\uFF0E\u3002\uFF61]|\s?[[(]\s?(?:\.|dot)\s?[\])]\s?)`;
+const LABEL = String.raw`[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}\p{Cf}-]*[\p{L}\p{N}\p{M}])?`;
+const URL_RE = new RegExp(
+  String.raw`(?:https?:\/\/|www\.)[^\s<>"]+|(?<![\p{L}\p{N}@/._-])${LABEL}(?:${DOT}${LABEL})*${DOT}(?:(?:${TLDS})(?![a-z0-9])|xn--[a-z0-9-]+|[a-z]{2,24}(?=/))(?:/[^\s<>"]*)?|(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])(?:[:/][^\s<>"]*)?`,
+  "giu",
+);
 const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
 const HANDLE_RE = /(?<![\w.@])@[a-z0-9_.]{2,}/gi;
-const PHONE_RE = /(?<!\d)(?:\+|00)?\d(?:[\s().-]?\d){6,}(?!\d)/g;
+const PHONE_RE = /(?<!\d)(?:\+|00|\()?\d(?:[\s().\-\u2010-\u2015\p{Cf}]{0,3}\d){6,}(?!\d)/gu;
 /** A number next to a currency word or sign ("5000 IQD", "٥ هەزار دینار", "$12"). */
 const PRICE_RE = /\d[\d.,]*\s*(?:iqd|usd|dinars?|dollars?|\$|د\.ع|دینار|دينار|دۆلار|دولار|هەزار|هزار|ألف|الف)|(?:iqd|usd|\$|د\.ع)\s*\d[\d.,]*/gi;
 
@@ -82,7 +91,7 @@ export function textFindings(text: string): { links: string[]; phones: string[];
   const links = longest(uniq([...(t.match(URL_RE) ?? []), ...(t.match(EMAIL_RE) ?? []), ...(t.match(HANDLE_RE) ?? [])]));
   const phones = (t.match(PHONE_RE) ?? []).filter((p) => {
     const d = digitsOf(p);
-    return d.length >= 10 || /^\s*(?:\+|0)/.test(p);
+    return d.length >= 10 || /^\s*\(?\s*(?:\+|0)/.test(p);
   });
   return { links, phones: uniq(phones), prices: uniq(t.match(PRICE_RE) ?? []) };
 }

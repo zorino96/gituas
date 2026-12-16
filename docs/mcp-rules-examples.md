@@ -30,8 +30,9 @@ Words such as "always", "every time", "from now on" or "whoever comments", and i
 
 - The rule in plain words: which posts or words start it, on which platform, and the daily limits (per person and per day).
 - Every message text word for word, exactly as it will be sent.
+- A link written with look-alike letters or a disguised dot is shown with the address it really goes to.
 - **Links and phone numbers on their own lines.** Check each one is yours. A link copied from a customer's comment must not go into a rule.
-- The public reply under the comment. It is only a short standard sentence (or nothing). Your own words cannot go there yet. For your own public reply to comments that are already there, ask for a one-time answer.
+- The public reply under the comment. It is the shop's usual short public reply (the standard sentence, or the public-reply wording you set in the Gituas app), the same for every rule, or nothing. A rule cannot have public words of its own yet. For your own public reply to comments that are already there, ask for a one-time answer.
 - Examples of what would and would not get the message, and how many of the last 14 days' messages it would have answered.
 
 Then it asks for a clear yes. Only after the yes is the rule saved, exactly as shown. If anything changes after that, for example the link, it asks again.

@@ -20,6 +20,7 @@ import { RULE_READ_TOOLS } from "@/lib/chat/tools/reads-rules";
 import { RULE_WRITE_TOOLS } from "@/lib/chat/tools/writes-rules";
 import { ToolRefusal, type Card, type ReadTool, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { withTimeout } from "@/lib/chat/util";
+import { stripInvisible } from "@/lib/chat/guard";
 import { wrapForModel } from "@/lib/chat/wrap";
 import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
@@ -131,7 +132,27 @@ function shownOf(tool: WriteTool, card: Card): Record<string, unknown> {
 }
 
 /** Every link (web address, e-mail, @handle) and phone number in the texts a new rule will send, for the person to check before the yes. */
-export function linksToCheck(card: Card): { links: string[]; phones: string[] } | null {
+export type LinkCheck = { links: string[]; phones: string[]; disguised: { link: string; goes_to: string }[] };
+
+const DOT_DISGUISE = /\s?[[(]\s?(?:\.|dot)\s?[\])]\s?|[\uFF0E\u3002\uFF61]/gi;
+
+/**
+ * Where a link written with a disguised dot, letters that are not plain Latin (a Cyrillic "р" looks like a Latin "p") or a hidden character
+ * really goes: its address in plain ASCII (punycode), or null for a link in plain letters and dots (it goes where it reads).
+ */
+export function plainAddress(link: string): string | null {
+  if (!/^https?:\/\//i.test(link) && link.includes("@")) return null;
+  const host = link.replace(/^https?:\/\//i, "").split(/[/?#:]/)[0];
+  const dotted = host.replace(DOT_DISGUISE, ".");
+  if (dotted === host && /^[\x21-\x7e]*$/.test(host)) return null;
+  try {
+    return new URL(`http://${dotted}`).hostname || "not a valid web address";
+  } catch {
+    return "not a valid web address";
+  }
+}
+
+export function linksToCheck(card: Card): LinkCheck | null {
   const spec = card.pin?.spec as { actions?: { texts?: Record<string, unknown>; note?: unknown }[] } | undefined;
   const texts = (spec?.actions ?? []).flatMap((a) => [...Object.values(a.texts ?? {}), a.note]).filter((t): t is string => typeof t === "string");
   const links = new Set<string>();
@@ -141,19 +162,45 @@ export function linksToCheck(card: Card): { links: string[]; phones: string[] } 
     for (const l of f.links) links.add(l);
     for (const p of f.phones) phones.add(p);
   }
-  return links.size || phones.size ? { links: [...links], phones: [...phones] } : null;
+  const disguised = [...links].flatMap((link) => {
+    const goes = plainAddress(link);
+    return goes ? [{ link, goes_to: goes }] : [];
+  });
+  return links.size || phones.size ? { links: [...links], phones: [...phones], disguised } : null;
 }
 
 /** The plain line that goes with them: a link copied from a customer's comment must not slip into a rule unseen. */
-function checkSentence(check: { links: string[]; phones: string[] }): string {
+function checkSentence(check: LinkCheck): string {
   const parts = [
     ...(check.links.length ? [`links in the messages: ${check.links.join(", ")}`] : []),
     ...(check.phones.length ? [`phone numbers in the messages: ${check.phones.join(", ")}`] : []),
   ];
+  const disguised = check.disguised.length
+    ? " WARNING: " +
+      check.disguised.map((d) => `${d.link} is not written in plain letters and dots; it really goes to ${d.goes_to}`).join("; ") +
+      ". Tell the user this plainly: it can look like their own address and lead somewhere else."
+    : "";
   return (
     `The rule will send these exactly as written to everyone it answers. List them for the user one by one, apart from the text (${parts.join("; ")}), ` +
-    "and ask the user to check that each one is their own; a link or number taken from a customer's comment or message must come out before the yes."
+    "and ask the user to check that each one is their own; a link or number taken from a customer's comment or message must come out before the yes." +
+    disguised
   );
+}
+
+/**
+ * A new rule's texts and note without the invisible marks the result shown to the AI app leaves out (direction marks such as U+200F, U+061C):
+ * what is saved is then what the person saw, and no hidden mark can sit inside a link. The joiners Sorani and emoji need stay.
+ */
+function visibleTexts(data: Record<string, unknown>): Record<string, unknown> {
+  const spec = data.spec as { actions?: Record<string, unknown>[] } | undefined;
+  if (!spec || !Array.isArray(spec.actions)) return data;
+  const clean = (v: unknown) => (typeof v === "string" ? stripInvisible(v) : v);
+  const actions = spec.actions.map((a) => ({
+    ...a,
+    ...(a.texts && typeof a.texts === "object" ? { texts: Object.fromEntries(Object.entries(a.texts as Record<string, unknown>).map(([k, v]) => [k, clean(v)])) } : {}),
+    ...("note" in a ? { note: clean(a.note) } : {}),
+  }));
+  return { ...data, spec: { ...spec, actions } };
 }
 
 async function performWrite(tool: WriteTool, face: WriteFace, args: Record<string, unknown>, c: McpToolCtx): Promise<McpToolResult> {
@@ -166,7 +213,7 @@ async function performWrite(tool: WriteTool, face: WriteFace, args: Record<strin
   // @handles included (owner decision 2026-12-16): unlike a one-off reply, nothing is stripped. The guard is the yes instead: the confirm step lists
   // every link and phone number of the texts on its own line for the person to check, and the token binds that exact rule, so what is saved is
   // byte for byte what was confirmed. Every other /mcp write tool still strips them (writes.ts).
-  const data = parsed.data as Record<string, unknown>;
+  const data = tool.name === "create_rule" ? visibleTexts(parsed.data as Record<string, unknown>) : (parsed.data as Record<string, unknown>);
 
   const actor = { userId: auth.userId, tenantId: auth.tenantId };
   // The card is read by the AI app (English); the rule is saved in the language the owner uses in the app, as its list shows it.
@@ -219,13 +266,18 @@ async function performWrite(tool: WriteTool, face: WriteFace, args: Record<strin
       tool: tool.name,
       saved: false,
       ...shownOf(tool, card),
-      ...(check ? { check_before_yes: { links_in_the_messages: check.links, phone_numbers_in_the_messages: check.phones } } : {}),
+      ...(check
+        ? { check_before_yes: { links_in_the_messages: check.links, phone_numbers_in_the_messages: check.phones, ...(check.disguised.length ? { not_what_they_look_like: check.disguised } : {}) } }
+        : {}),
       confirm_token: fresh,
       confirm_token_valid_minutes: 10,
     };
     const runsNote = tool.name === "delete_rule" ? "" : " Once confirmed, the rule runs on Gituas's servers around the clock; the user's phone, computer and this app do not need to stay open.";
     const checkNote = check ? ` ${checkSentence(check)}` : "";
-    return { text: `${wrapForModel(body, { untrusted: false })}\n${stale}${what}, and ask for a clear yes. Only after that yes, call ${tool.name} again with exactly the same arguments plus this confirm_token.${runsNote}${checkNote}` };
+    // Every text whole (a text is up to 900 characters, an emoji two UTF-16 units) and room for six of them twice (the rule and its card), so
+    // no text is cut and the confirm_token at the end is never trimmed away.
+    const shown = wrapForModel(body, { untrusted: false, stringMax: 2_000, maxChars: 40_000 });
+    return { text: `${shown}\n${stale}${what}, and ask for a clear yes. Only after that yes, call ${tool.name} again with exactly the same arguments plus this confirm_token.${runsNote}${checkNote}` };
   }
 
   // Repeats. A confirmed write is keyed on its confirm_token ALONE: one yes saves once, whatever request_id comes with it and from whichever AI

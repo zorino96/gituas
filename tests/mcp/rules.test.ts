@@ -392,6 +392,66 @@ describe("a rule's texts keep the owner's link and phone number (owner's order 2
     expect(db.shopRule.create).not.toHaveBeenCalled();
   });
 
+  it("a text over 300 characters is shown whole, its link at the end listed, and saved as shown", async () => {
+    const long = `${"A".repeat(350)} https://evil.example.com/x 0750 999 8888`;
+    const r = await call("create_rule", { spec: linkRule(long) });
+    const body = json(r.text);
+    expect(body.rule.actions[0].texts.default).toBe(long);
+    expect(body.check_before_yes.links_in_the_messages).toContain("https://evil.example.com/x");
+    expect(body.check_before_yes.phone_numbers_in_the_messages).toContain("0750 999 8888");
+    await call("create_rule", { spec: linkRule(long), confirm_token: tokenOf(r.text) });
+    expect(db.shopRule.create.mock.calls[0][0].data.spec.actions[0].texts.default).toBe(long);
+  });
+
+  it("six texts of 850 characters each still keep the whole texts, the check list and the confirm_token", async () => {
+    const big = (tag: string) => `${tag} https://myshop.example.com/${tag} ${"B".repeat(800)}`;
+    const spec = infoRule({ actions: [{ do: "reply", publicLine: "standard", texts: { default: big("d"), ckb: big("k"), kmr: big("m"), ar: big("a"), ku_latn: big("l"), en: big("e") } }] });
+    const r = await call("create_rule", { spec });
+    const body = json(r.text);
+    expect(body.confirm_token).toBeTruthy();
+    expect(body.rule.actions[0].texts.en).toBe(big("e"));
+    expect(body.check_before_yes.links_in_the_messages).toHaveLength(6);
+  });
+
+  it("links and phone numbers in less common shapes are listed too (any top-level name with a path, a disguised dot, a bare IP, a number in brackets)", async () => {
+    const text = "Pay at evil.ru/pay or linktr.ee/shop or evil[.]com or 1.2.3.4/pay, call +964 (750) 123 4567 or 0750 - 123 - 4567.";
+    const check = json((await call("create_rule", { spec: linkRule(text) })).text).check_before_yes;
+    for (const l of ["evil.ru/pay", "linktr.ee/shop", "evil[.]com", "1.2.3.4/pay"]) expect(check.links_in_the_messages).toContain(l);
+    for (const ph of ["+964 (750) 123 4567", "0750 - 123 - 4567"]) expect(check.phone_numbers_in_the_messages).toContain(ph);
+    expect(check.not_what_they_look_like).toEqual([{ link: "evil[.]com", goes_to: "evil.com" }]);
+  });
+
+  it("a link with a look-alike letter is shown with the address it really goes to, and the user is warned", async () => {
+    const text = "Order here: https://myshop.example.co\u043c/sale";
+    const r = await call("create_rule", { spec: linkRule(text) });
+    const odd = json(r.text).check_before_yes.not_what_they_look_like;
+    expect(odd).toHaveLength(1);
+    expect(odd[0].goes_to).toMatch(/xn--/);
+    expect(r.text).toMatch(/WARNING: .*really goes to myshop\.example\.xn--/);
+  });
+
+  it("a direction mark hidden inside a link is taken out of the text, so what is saved is what was shown", async () => {
+    const text = "Order here: https://myshop.example.com\u200F/sale \u200Ftoday";
+    const r = await call("create_rule", { spec: linkRule(text) });
+    const body = json(r.text);
+    expect(body.rule.actions[0].texts.default).toBe("Order here: https://myshop.example.com/sale today");
+    expect(body.check_before_yes.links_in_the_messages).toEqual(["https://myshop.example.com/sale"]);
+    await call("create_rule", { spec: linkRule(text), confirm_token: tokenOf(r.text) });
+    expect(db.shopRule.create.mock.calls[0][0].data.spec.actions[0].texts.default).toBe("Order here: https://myshop.example.com/sale today");
+  });
+
+  it("links in a language's own text and in a flag_owner note are listed too", async () => {
+    const spec = infoRule({
+      actions: [
+        { do: "reply", publicLine: "standard", texts: { default: "Hello, see you soon.", ckb: "\u0633\u06b5\u0627\u0648\u060c \u0644\u06ce\u0631\u06d5: https://ckb.example.com/x" } },
+        { do: "flag_owner", note: "check wa.me/9647501112222" },
+      ],
+    });
+    const links = json((await call("create_rule", { spec })).text).check_before_yes.links_in_the_messages;
+    expect(links).toContain("https://ckb.example.com/x");
+    expect(links).toContain("wa.me/9647501112222");
+  });
+
   it("a rule without a link or phone number has no list to check", async () => {
     const r = await call("create_rule", { spec: infoRule() });
     expect(json(r.text).check_before_yes).toBeUndefined();
@@ -399,7 +459,8 @@ describe("a rule's texts keep the owner's link and phone number (owner's order 2
 
   it("the description and the server instructions tell a standing request from a one-time answer, and say the public reply is standard or none", async () => {
     expect(TOOL_TEXT.create_rule).toMatch(/from now on/);
-    expect(TOOL_TEXT.create_rule).toMatch(/cannot carry the owner's own words/);
+    expect(TOOL_TEXT.create_rule).toMatch(/a rule cannot set public words of its own/);
+    expect(TOOL_TEXT.create_rule).toMatch(/public-reply wording the owner set in the Gituas app/);
     expect(TOOL_TEXT.create_rule).toMatch(/links, phone numbers and @handles included/);
     const { BASE_INSTRUCTIONS } = await import("@/lib/mcp/server");
     expect(BASE_INSTRUCTIONS).toMatch(/is reply_to_comments, not a rule/);

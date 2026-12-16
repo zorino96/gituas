@@ -275,7 +275,7 @@ export const TOOL_TEXT: Record<string, string> = {
     "Once confirmed, the rule runs on Gituas's servers 24 hours a day, 7 days a week: the user's phone, computer and AI app do not need to stay open. " +
     "Safety the server keeps for every rule: the daily limits per person and per rule, at most 10 active rules and 30 rules per shop, no answer to complaints, insults, spam or orders (Gituas takes orders itself), nothing to a person who asked not to be messaged, and private replies to comments only within Meta's 7 days. " +
     "A text that can go to Instagram is at most 1000 bytes (a Sorani or Arabic letter is 2 bytes). " +
-    "The public reply under a comment is only that standard sentence (publicLine standard) or nothing (none): it cannot carry the owner's own words. " +
+    "The public reply under a comment is the shop's usual short public reply, the same for every rule (the standard sentence, or the public-reply wording the owner set in the Gituas app; publicLine standard), or nothing (none): a rule cannot set public words of its own. " +
     "The texts are saved exactly as given, links, phone numbers and @handles included; the first call lists every link and phone number found in them on their own. shop: needed only when the workspace has several shops. " +
     twoCalls("saves nothing and returns the exact rule as it would run (trigger, posts or words, every text word for word, the public reply, the daily limits and what each example would get)", "saves it and switches it on at once") +
     " Managing rules never counts against the monthly post, reply or message allowance.",
