@@ -30,7 +30,7 @@ export const MCP_YEAR_DAYS = 365;
 export const mcpPlanOf = (invoicePlan: string): string => (invoicePlan === MCP_YEAR_PLAN ? "UNLIMITED" : invoicePlan);
 /** The days one paid MCP invoice adds. */
 export const mcpDaysOf = (invoicePlan: string): number => (invoicePlan === MCP_YEAR_PLAN ? MCP_YEAR_DAYS : PERIOD_DAYS);
-/** That is the launch price, for the first MCP_LAUNCH_SEATS workspaces that pay; after them it is MCP_LATER_USD (mcp-offer.ts decides at the checkout). */
+/** MCP_USD.UNLIMITED is the launch price: the FIRST month of the first MCP_LAUNCH_SEATS workspaces that pay (owner 2026-12-17). Every other month is MCP_LATER_USD, the list price (mcp-offer.ts decides at the checkout). */
 export const MCP_LAUNCH_SEATS = 100;
 export const MCP_LATER_USD = 10;
 /** Top-up packs: the USD paid is the USD added to the balance. The balance never expires. */
@@ -155,6 +155,12 @@ export function checkoutPrice(product: InvoiceProduct, plan: string, currentPlan
 }
 
 /** The dollar price shown for a plan that is for sale, or null. Studio packs are dinar amounts and have none. */
+/** The dollars an invoice was for. MCP Unlimited has two monthly prices under one plan name, told apart by the dinars charged. */
+export function usdOfInvoice(product: InvoiceProduct, plan: string, amountIqd: number): number | null {
+  if (product === "MCP" && plan === "UNLIMITED") return amountIqd / DEFAULT_USD_IQD_RATE > (MCP_USD.UNLIMITED + MCP_LATER_USD) / 2 ? MCP_LATER_USD : MCP_USD.UNLIMITED;
+  return usdPriceFor(product, plan);
+}
+
 export function usdPriceFor(product: InvoiceProduct, plan: string): number | null {
   if (product === "STUDIO") return null;
   const table = product === "SHOP" ? SHOP_USD : product === "AI" ? AI_USD : product === "MCP" ? MCP_USD : product === "CREDITS" ? TOPUP_USD : null;

@@ -1,6 +1,7 @@
 // /llms.txt and /llms-full.txt: the site in plain markdown for AI answer engines and agents (llmstxt.org).
 // Generated from the same reviewed content as the pages, so the two cannot disagree.
 
+import { mcpOfferLine } from "@/lib/billing/mcp-offer-words";
 import { aeoFor } from "./aeo";
 import type { AeoPageCopy, AeoPageKey, AeoTable } from "./aeo-types";
 import { CHROME } from "./chrome";
@@ -96,7 +97,7 @@ function mcpSection(full: boolean): string[] {
     `- Address: ${SITE_ORIGIN}/mcp (streamable HTTP, sign in with OAuth 2.1)`,
     `- Claude Directory: ${CLAUDE_DIRECTORY_URL} (Gituas is listed in the Claude connector directory: open the page, press Connect and sign in to Gituas)`,
     `- Permissions (scopes) a person can grant: ${MCP_SCOPES.join(", ")}`,
-    `- MCP Free: ${free.writesPerMonth} posts, ${free.repliesPerMonth} comment replies and ${free.messagesPerMonth} messages a month, with reading free up to a fair-use limit. MCP Unlimited: ${usd(unl.price)} per month with no monthly cap${included.length ? `, included in ${included.join(" and ")}` : ""}.`,
+    `- MCP Free: ${free.writesPerMonth} posts, ${free.repliesPerMonth} comment replies and ${free.messagesPerMonth} messages a month, with reading free up to a fair-use limit. MCP Unlimited: ${usd(unl.price)} per month with no monthly cap${included.length ? `, included in ${included.join(" and ")}` : ""}. ${mcpOfferLine("en")}`,
     `- Set-up guide: ${siteUrl("en", "/connect-ai")}${hasMcpPage ? `\n- MCP overview: ${siteUrl("en", "/mcp")}` : ""}`,
     ``,
     `${tools.length} tools, by platform:`,

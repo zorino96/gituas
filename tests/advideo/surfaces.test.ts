@@ -18,7 +18,7 @@ vi.mock("@/lib/db", () => ({
 }));
 vi.mock("@/app/app/data", () => ({ currentWorkspace: vi.fn(async () => ws.current) }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ aiUsd: paid.aiUsd })) }));
-vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn(async () => 1) }));
+vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn(async () => 1), takeMonthly: async () => true }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn(), NextResponse: { json: (body: unknown, init?: { status?: number }) => ({ body, status: init?.status ?? 200 }) } }));
 vi.mock("@/lib/i18n", async () => {

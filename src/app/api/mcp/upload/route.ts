@@ -9,7 +9,8 @@ import { consumeLink, peekLink, setLinkPayload, type LinkInfo } from "@/lib/mcp/
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { can, type Role } from "@/lib/workspace/roles";
 import { head, presignPut, publicUrl, withRandomSuffix } from "@/lib/storage";
-import { uploadRuleFor } from "@/lib/upload-rules";
+import { takeUploadSpace, uploadRuleFor } from "@/lib/upload-rules";
+import { DAY_FULL, MONTH_FULL } from "@/lib/upload-words";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,6 +62,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       const rule = await uploadRuleFor(ws, key);
       if (!rule.types.includes(contentType)) return fail("File type not allowed");
       if (size > rule.max) return fail("File too large");
+      await takeUploadSpace(ws.id, size);
       const uploadUrl = await presignPut(key, contentType, { size, expiresSec: 900 });
       // The link now remembers the one file it may turn into a media id.
       await setLinkPayload(link.id, { kind, pathname: key, contentType, size });
@@ -91,6 +93,6 @@ export async function POST(req: Request): Promise<NextResponse> {
   } catch (err) {
     // The messages of the shared rules are plain sentences; anything else stays inside.
     const m = err instanceof Error ? err.message : "";
-    return fail(["Too many uploads today", "File too large", "File type not allowed", "Not allowed"].includes(m) ? m : "Upload refused");
+    return fail([DAY_FULL, MONTH_FULL, "File too large", "File type not allowed", "Not allowed"].includes(m) ? m : "Upload refused");
   }
 }

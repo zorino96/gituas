@@ -11,7 +11,8 @@ import { wrapForModel } from "@/lib/chat/wrap";
 import { db } from "@/lib/db";
 import type { McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 import { del, put, withRandomSuffix } from "@/lib/storage";
-import { uploadRuleFor } from "@/lib/upload-rules";
+import { takeUploadSpace, uploadRuleFor } from "@/lib/upload-rules";
+import { DAY_FULL, MONTH_FULL, uploadRefusal } from "@/lib/upload-words";
 import { checkUrl, nodeTransport, type Transport } from "@/lib/web/read-page";
 import { can } from "@/lib/workspace/roles";
 
@@ -76,7 +77,8 @@ export async function readyFile(body: Buffer): Promise<Sort & { body: Buffer }> 
 }
 
 const PLAIN: Record<string, string> = {
-  "Too many uploads today": "The workspace reached its number of uploads for today.",
+  [DAY_FULL]: "The workspace reached its number of uploads for today.",
+  [MONTH_FULL]: uploadRefusal(MONTH_FULL, "en"),
   "Not allowed": "This workspace role may not use this tool.",
 };
 
@@ -121,6 +123,7 @@ export function chatFilesTool(deps: ChatFileDeps = { transport: nodeTransport, n
           const key = withRandomSuffix(`merchant/${ws.id}/mcp/${sort.kind}.${sort.ext}`);
           const rule = await uploadRuleFor(ws, key);
           if (body.length > rule.max) throw new FileProblem(`The file is larger than the ${Math.round(rule.max / 1048576)} MB this plan takes.`);
+          await takeUploadSpace(ws.id, body.length);
           const stored = await put(key, body, { contentType: sort.type });
           try {
             const row = await db.mcpMedia.create({ data: { tenantId: ws.id, userId: c.auth.userId, url: stored.url, pathname: stored.pathname, kind: sort.kind }, select: { id: true } });

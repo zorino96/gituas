@@ -6,7 +6,7 @@ vi.mock("@/app/app/data", () => ({}));
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 
 import { MCP_YEAR_PRICE_LABEL, mcpPriceLabel } from "@/lib/billing/pay-link";
-import { AI_USD, MCP_USD, TOPUP_USD } from "@/lib/billing/prices";
+import { AI_USD, MCP_LATER_USD, MCP_USD, TOPUP_USD } from "@/lib/billing/prices";
 import { unitsFor } from "@/lib/billing/units";
 import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
@@ -90,7 +90,7 @@ describe("the landing copy", () => {
     const f = pricingFacts();
     for (const lang of SITE_LANGS) {
       expect(fillFacts("{usd:PRO}", lang, f)).toBe(numberIn(lang, AI_USD.PRO));
-      expect(fillFacts("{usd:MCP}", lang, f)).toBe(numberIn(lang, MCP_USD.UNLIMITED));
+      expect(fillFacts("{usd:MCP}", lang, f)).toBe(numberIn(lang, MCP_LATER_USD));
       expect(fillFacts("{topup:MIN} {topup:MAX}", lang, f)).toBe(`${numberIn(lang, 5)} ${numberIn(lang, 25)}`);
       expect(fillFacts("{replies:BASIC} {videos:BASIC}", lang, f)).toBe(`${numberIn(lang, 16_666)} ${numberIn(lang, 36)}`);
       // The old dinar tokens are gone: they stay unfilled so a stray one is caught by the next test.
@@ -137,7 +137,7 @@ describe("llms.txt, structured data and the assistant's facts", () => {
   });
 
   it("tells an AI app the MCP price in dollars only", () => {
-    expect(mcpPriceLabel(4)).toBe("$4/month");
+    expect(mcpPriceLabel(4)).toBe("$4 for the first month, then $10/month");
     expect(mcpPriceLabel(10)).toBe("$10/month");
     expect(MCP_YEAR_PRICE_LABEL).toBe("$110/year (one month free)");
   });

@@ -5,7 +5,7 @@
 // The dinar a checkout charges is worked out at payment time (usdToIqd in src/lib/billing/prices.ts), never here.
 
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
-import { AI_USD, MCP_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
+import { AI_USD, MCP_LATER_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor, type Units } from "@/lib/billing/units";
 import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
@@ -105,7 +105,8 @@ export function planRows(): PlanRow[] {
 export function mcpRows(): McpRow[] {
   return [
     { plan: "FREE", price: 0, writesPerMonth: FREE_MCP_POSTS_PER_MONTH, repliesPerMonth: FREE_MCP_REPLIES_PER_MONTH, messagesPerMonth: FREE_MCP_MESSAGES_PER_MONTH, readsPerDay: FREE_MCP_READS_PER_DAY },
-    { plan: "UNLIMITED", price: MCP_USD.UNLIMITED, writesPerMonth: null, repliesPerMonth: null, messagesPerMonth: null, readsPerDay: null },
+    // The list price. The launch price ($4) is one first month only, so it is never shown as "a month"; mcpOfferLine says it in words.
+    { plan: "UNLIMITED", price: MCP_LATER_USD, writesPerMonth: null, repliesPerMonth: null, messagesPerMonth: null, readsPerDay: null },
   ];
 }
 

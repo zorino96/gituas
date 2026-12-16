@@ -255,7 +255,7 @@ describe("get_plan and the plan line of list_accounts", () => {
     const r = await call("get_plan");
     const j = json(r.text);
     expect(r.isError).toBeUndefined();
-    expect(j).toMatchObject({ plan: "Free", unlimited: false, paid_until: null, free_limit: 30, used_this_month: 12, left_this_month: 18, pay_url: LINK, price: "$4/month" });
+    expect(j).toMatchObject({ plan: "Free", unlimited: false, paid_until: null, free_limit: 30, used_this_month: 12, left_this_month: 18, pay_url: LINK, price: "$4 for the first month, then $10/month" });
     expect(j.restarts_on).toMatch(/^\d{4}-\d{2}-01$/);
     expect(db.usage.findUnique.mock.calls[0][0].where.tenantId_month_metric.tenantId).toBe("t1");
     expect(r.text).toContain("18 of 30 posts");
@@ -322,7 +322,7 @@ describe("get_plan and the plan line of list_accounts", () => {
     expect(r.text).not.toContain("billing/confirm");
     db.usage.findUnique.mockResolvedValue({ count: 27 });
     r = await call("list_accounts");
-    expect(r.text).toContain(`Plan: Free, running low this month: 3 of 30 posts, 73 of 100 comment replies, 73 of 100 messages. Unlimited is $4 a month, or $110 a year with one month free (yearly payment: ${LINK.replace("plan=UNLIMITED&", "plan=UNLIMITED_YEAR&")}): ${LINK}`);
+    expect(r.text).toContain(`Plan: Free, running low this month: 3 of 30 posts, 73 of 100 comment replies, 73 of 100 messages. Unlimited is $4 for the first month, then $10 a month, or $110 a year with one month free (yearly payment: ${LINK.replace("plan=UNLIMITED&", "plan=UNLIMITED_YEAR&")}): ${LINK}`);
     db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", plan: "FREE", mcpPlan: "UNLIMITED", mcpPaidUntil: future });
     r = await call("list_accounts");
     expect(r.text).toContain("Plan: MCP Unlimited, no monthly limit.");

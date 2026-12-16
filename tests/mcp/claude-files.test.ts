@@ -49,6 +49,7 @@ vi.mock("@/lib/storage", async (orig) => ({
   },
 }));
 vi.mock("@/lib/upload-rules", () => ({
+  takeUploadSpace: async () => undefined,
   uploadRuleFor: async (_w: unknown, _p: string, o: Row = {}) => {
     if (o.count !== false) {
       if (h.rule) throw h.rule;

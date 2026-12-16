@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // add_chat_files: a picture or video of the ChatGPT conversation goes straight into the workspace. The address comes from the caller, so the
 // refusals matter as much as the happy path. Storage, the database and the network are replaced; the address checks are the real ones.
 
-const h = vi.hoisted(() => ({ puts: [] as any[], rows: [] as any[], dels: [] as string[], max: 40 * 1024 * 1024, rule: null as Error | null, dbDown: false }));
+const h = vi.hoisted(() => ({ puts: [] as any[], rows: [] as any[], dels: [] as string[], max: 40 * 1024 * 1024, rule: null as Error | null, space: null as Error | null, dbDown: false }));
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));
 vi.mock("@/lib/db", () => ({
@@ -27,6 +27,9 @@ vi.mock("@/lib/storage", async (orig) => ({
   del: async (p: string) => void h.dels.push(p),
 }));
 vi.mock("@/lib/upload-rules", () => ({
+  takeUploadSpace: async () => {
+    if (h.space) throw h.space;
+  },
   uploadRuleFor: async () => {
     if (h.rule) throw h.rule;
     return { types: [], max: h.max };
@@ -145,6 +148,9 @@ describe("refusing", () => {
 
   it("holds to the role and the day's uploads, and leaves no stray file behind", async () => {
     expect((await run([file()], () => ok(mp4), { role: "VIEWER" })).isError).toBe(true);
+    h.space = new Error("Monthly upload space used up");
+    expect((await run([file()], () => ok(mp4))).text).toContain("upload space for this month");
+    h.space = null;
     h.rule = new Error("Too many uploads today");
     expect((await run([file()], () => ok(mp4))).text).toContain("number of uploads for today");
     h.rule = null;

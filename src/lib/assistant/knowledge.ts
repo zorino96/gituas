@@ -71,7 +71,7 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
   const packs = Object.values(TOPUP_USD).map(usd).join(", ");
   lines.push(`- Top-up credit: packs of ${packs} of AI, bought any time, never expire, spent only after the monthly allowance and charged at the AI cost plus ${Math.round(TOPUP_MARGIN * 100)} percent; it keeps the AI going when the allowance is used up.`);
   lines.push(modelPickerFacts());
-  lines.push(`- MCP Unlimited: ${usd(MCP_USD.UNLIMITED)} a month on its own, no monthly cap on posts, comment replies and messages, and no daily limit on platform reads (Pro and Max include it). The first ${MCP_LAUNCH_SEATS} paying customers pay that price; after them it is ${usd(MCP_LATER_USD)} a month. Yearly: ${usd(MCP_USD[MCP_YEAR_PLAN])} a year for everyone (one month free), paid on the Billing page.`);
+  lines.push(`- MCP Unlimited: ${usd(MCP_LATER_USD)} a month on its own, no monthly cap on posts, comment replies and messages, and no daily limit on platform reads (Pro and Max include it); only safety stops against a looping app: 3,000 calls in 24 hours, 300 customer files opened and 30 YouTube uploads a day. Uploaded files: 10 GB a month on the Free AI plan (also with MCP Unlimited alone), 50 GB on a paid AI plan. Launch price: the first ${MCP_LAUNCH_SEATS} paying customers pay ${usd(MCP_USD.UNLIMITED)} for their first month only; every month after it is ${usd(MCP_LATER_USD)}. Yearly: ${usd(MCP_USD[MCP_YEAR_PLAN])} a year for everyone (one month free), paid on the Billing page.`);
   return lines.join("\n");
 }
 

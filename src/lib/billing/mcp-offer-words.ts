@@ -1,13 +1,13 @@
-// The launch price of MCP Unlimited in words (owner, 2026-12-13): the first 100 paying customers pay $4 a month, later ones $10.
+// The launch price of MCP Unlimited in words (owner, 2026-12-17): the first 100 paying customers pay $4 for their first month, then $10 a month like everyone.
 // The numbers come from prices.ts; the checkout keeps to them (mcp-offer.ts).
 import type { Lang } from "@/lib/i18n/lang";
 import { MCP_LAUNCH_SEATS, MCP_LATER_USD, MCP_USD, MCP_YEAR_PLAN } from "./prices";
 
 export function mcpOfferLine(lang: Lang | "ku", num: (n: number) => string = String): string {
   const [seats, now, later] = [num(MCP_LAUNCH_SEATS), num(MCP_USD.UNLIMITED), num(MCP_LATER_USD)];
-  if (lang === "en") return `Launch price: the first ${seats} paying customers pay $${now} a month. After that it is $${later} a month.`;
-  if (lang === "ar") return `سعر الإطلاق: أول ${seats} مشترك يدفعون ${now} دولارات شهرياً، وبعدهم يصبح السعر ${later} دولارات شهرياً.`;
-  return `نرخی دەستپێک: یەکەم ${seats} بەکارهێنەری پارەدەر مانگانە ${now} دۆلار دەدەن. دواتر نرخەکە دەبێتە ${later} دۆلار لە مانگێکدا.`;
+  if (lang === "en") return `Launch price: the first ${seats} paying customers pay $${now} for their first month. After that it is $${later} a month.`;
+  if (lang === "ar") return `سعر الإطلاق: أول ${seats} مشترك يدفعون ${now} دولارات عن شهرهم الأول، وبعده يصبح السعر ${later} دولارات شهرياً.`;
+  return `نرخی دەستپێک: یەکەم ${seats} بەکارهێنەری پارەدەر بۆ مانگی یەکەمیان ${now} دۆلار دەدەن. دواتر نرخەکە دەبێتە ${later} دۆلار لە مانگێکدا.`;
 }
 
 /** The yearly plan in one line: twelve months for the price of eleven. */
@@ -18,10 +18,18 @@ export function mcpYearLine(lang: Lang | "ku", num: (n: number) => string = Stri
   return `ساڵانە: ${year} دۆلار بۆ ساڵێک، مانگێکی بەخۆڕایی.`;
 }
 
+/** The launch price on a price line or a button: never "a month", because only the first month costs it. */
+export function mcpFirstMonth(lang: Lang, price: string): string {
+  if (lang === "en") return `${price} for the first month`;
+  if (lang === "ar") return `${price} للشهر الأول`;
+  return `${price} بۆ مانگی یەکەم`;
+}
+
 /** The price phrase the AI-app sentences carry (MCP words): this workspace's monthly price, the yearly price and the yearly payment link. */
 export function mcpOfferPhrase(lang: Lang | "ku", monthUsd: number, yearUrl: string): string {
   const year = MCP_USD[MCP_YEAR_PLAN];
-  if (lang === "en") return `$${monthUsd} a month, or $${year} a year with one month free (yearly payment: ${yearUrl})`;
-  if (lang === "ar") return `${monthUsd} دولارات شهرياً، أو ${year} دولاراً سنوياً مع شهر مجاني (الدفع السنوي: ${yearUrl})`;
-  return `مانگی ${monthUsd} دۆلارە، یان ساڵی ${year} دۆلار بە مانگێکی بەخۆڕایی (پارەدانی ساڵانە: ${yearUrl})`;
+  const launch = monthUsd !== MCP_LATER_USD;
+  if (lang === "en") return `${launch ? `$${monthUsd} for the first month, then $${MCP_LATER_USD} a month` : `$${monthUsd} a month`}, or $${year} a year with one month free (yearly payment: ${yearUrl})`;
+  if (lang === "ar") return `${launch ? `${monthUsd} دولارات للشهر الأول ثم ${MCP_LATER_USD} دولارات شهرياً` : `${monthUsd} دولارات شهرياً`}، أو ${year} دولاراً سنوياً مع شهر مجاني (الدفع السنوي: ${yearUrl})`;
+  return `${launch ? `مانگی یەکەم ${monthUsd} دۆلارە و دواتر مانگی ${MCP_LATER_USD} دۆلار` : `مانگی ${monthUsd} دۆلارە`}، یان ساڵی ${year} دۆلار بە مانگێکی بەخۆڕایی (پارەدانی ساڵانە: ${yearUrl})`;
 }

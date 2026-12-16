@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { planFeatures, type PlanFeature } from "@/lib/billing/features";
-import { DEFAULT_USD_IQD_RATE, formatUsd, planLabel, priceFor, usdPriceFor, type BillingProduct, type InvoiceProduct } from "@/lib/billing/prices";
+import { DEFAULT_USD_IQD_RATE, formatUsd, planLabel, priceFor, usdOfInvoice, usdPriceFor, type BillingProduct, type InvoiceProduct } from "@/lib/billing/prices";
 import { useLang, useT } from "@/lib/i18n/client";
 import type { Dict } from "@/lib/i18n";
 import { formatMoney, type Lang } from "@/lib/shop/money";
@@ -46,7 +46,7 @@ export interface InvoiceRow {
 
 /** What an invoice row shows: the dollar price for Gituas products, the dinar amount for dinar-only packs and for products no longer sold. */
 function invoiceAmount(inv: InvoiceRow, page: BillingProduct, lang: Lang): string {
-  const usd = usdPriceFor((inv.product ?? page) as InvoiceProduct, inv.plan);
+  const usd = usdOfInvoice((inv.product ?? page) as InvoiceProduct, inv.plan, inv.amountIqd);
   return usd != null ? formatUsd(usd) : formatMoney(inv.amountIqd, "IQD", lang);
 }
 

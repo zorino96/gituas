@@ -124,7 +124,7 @@ export function monthWarning(tenantId: string, kind: WriteKind, used: number | u
   const b = MONTH_BUCKETS[kind];
   const left = Math.max(0, b.limit - used);
   if (left > b.warnAt) return null;
-  return { free_left: left, kind, sentence: planWords(client).refuse.monthLow(kind, left, b.limit, monthResetsOn(now), planLink(tenantId, client), offerOf(tenantId, mcpMonthUsdLastKnown())) };
+  return { free_left: left, kind, sentence: planWords(client).refuse.monthLow(kind, left, b.limit, monthResetsOn(now), planLink(tenantId, client), offerOf(tenantId, mcpMonthUsdLastKnown(tenantId))) };
 }
 
 /** Places given back for a call that did not happen. */

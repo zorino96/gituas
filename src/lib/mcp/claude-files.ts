@@ -13,7 +13,7 @@ import { MAX_CHAT_FILES, MAX_CHAT_FILE_BYTES, FileProblem, plainReason, readyFil
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { put, publicUrl, withRandomSuffix } from "@/lib/storage";
-import { uploadRuleFor } from "@/lib/upload-rules";
+import { takeUploadSpace, uploadRuleFor } from "@/lib/upload-rules";
 import { can } from "@/lib/workspace/roles";
 import { wrapForModel } from "@/lib/chat/wrap";
 
@@ -123,6 +123,7 @@ async function firstCall(auth: McpAuth, args: unknown, files: z.infer<typeof fil
       const max = Math.min(rule.max, MAX_CHAT_FILE_BYTES);
       if (f.size > max) return refuse(`A file is larger than the ${Math.round(max / 1048576)} MB this plan takes. get_upload_link gives a personal link for larger files.`);
     }
+    await takeUploadSpace(ws.id, files.reduce((n, f) => n + f.size, 0));
     // Counted here, not when the bytes land: a file that fails there gives Claude no reason to show.
     for (let i = 0; i < files.length; i++) await uploadRuleFor(ws, `merchant/${ws.id}/mcp/file`);
   } catch (e) {

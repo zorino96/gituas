@@ -71,11 +71,11 @@ export async function takeDaily(scope: string, metric: string, wanted: number, c
   return granted;
 }
 
-/** One unit of a per-month allowance: false when the month's `cap` is used up. Raised first and checked after, like takeDaily. */
-export async function takeMonthly(scope: string, metric: string, cap: number): Promise<boolean> {
+/** `wanted` units of a per-month allowance, all or nothing: false when they do not fit in the month's `cap`. Raised first and checked after, like takeDaily. */
+export async function takeMonthly(scope: string, metric: string, cap: number, wanted = 1): Promise<boolean> {
   const month = monthKey();
-  if ((await bump(scope, month, metric, 1)).count <= cap) return true;
-  await bump(scope, month, metric, -1);
+  if ((await bump(scope, month, metric, wanted)).count <= cap) return true;
+  await bump(scope, month, metric, -wanted);
   return false;
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
-import { AI_USD, MCP_USD, SHOP_USD, TOPUP_USD } from "@/lib/billing/prices";
+import { AI_USD, MCP_LATER_USD, SHOP_USD, TOPUP_USD } from "@/lib/billing/prices";
 import { aiPlanFacts, buildKnowledge, planFacts } from "@/lib/assistant/knowledge";
 import { AI_PLAN_LIMITS, SHOP_LIMITS, STORE_PLANS } from "@/lib/shop/plans";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
@@ -50,7 +50,7 @@ describe("the knowledge sheet", () => {
       expect(f).toContain(`${AI_USD[p]} US dollars per workspace per month`);
       expect(f).toContain(`up to ${AI_PLAN_LIMITS[p as "BASIC"].accounts} connected accounts`);
     }
-    expect(f).toContain(`${MCP_USD.UNLIMITED} US dollars a month`);
+    expect(f).toContain(`${MCP_LATER_USD} US dollars a month`);
     for (const usd of Object.values(TOPUP_USD)) expect(f).toContain(`${usd} US dollars`);
     expect(k).toContain("Older per-shop plans (not sold to new accounts");
     expect(k).toContain("Basic 2, Pro 5, Max 15");

@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
 
 import { currentWorkspace } from "@/app/app/data";
-import { uploadRuleFor } from "@/lib/upload-rules";
+import { getLang } from "@/lib/i18n";
+import { takeUploadSpace, uploadRuleFor } from "@/lib/upload-rules";
+import { uploadRefusal } from "@/lib/upload-words";
 import { presignPut, publicUrl, withRandomSuffix } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
 /** The types and size one upload to this path may have, after the checks of who may upload it (counted against the day). */
-async function ruleFor(pathname: string): Promise<{ types: string[]; max: number }> {
+async function ruleFor(pathname: string): Promise<{ types: string[]; max: number; tenantId: string }> {
   const ws = await currentWorkspace();
   if (!ws) throw new Error("Not signed in");
-  return uploadRuleFor(ws, pathname);
+  return { ...(await uploadRuleFor(ws, pathname)), tenantId: ws.id };
 }
 
 /**
@@ -34,10 +36,11 @@ export async function POST(req: Request): Promise<NextResponse> {
     const rule = await ruleFor(pathname);
     if (!rule.types.includes(contentType)) throw new Error("File type not allowed");
     if (size > rule.max) throw new Error("File too large");
+    await takeUploadSpace(rule.tenantId, size);
     const key = withRandomSuffix(pathname);
     const uploadUrl = await presignPut(key, contentType, { size, expiresSec: 3600 });
     return NextResponse.json({ uploadUrl, url: publicUrl(key), pathname: key });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Upload refused" }, { status: 400 });
+    return NextResponse.json({ error: err instanceof Error ? uploadRefusal(err.message, await getLang()) : "Upload refused" }, { status: 400 });
   }
 }

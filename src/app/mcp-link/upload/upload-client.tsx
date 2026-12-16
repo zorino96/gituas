@@ -4,14 +4,15 @@ import { useRef, useState } from "react";
 
 import { useLang } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
+import { uploadRefusal } from "@/lib/upload-words";
 
-type Phase = { s: "idle" } | { s: "busy"; pct: number } | { s: "done"; id: string } | { s: "failed" };
+type Phase = { s: "idle" } | { s: "busy"; pct: number } | { s: "done"; id: string } | { s: "failed"; why?: string };
 
 async function post(body: Record<string, unknown>): Promise<Record<string, unknown> | null> {
   try {
     const r = await fetch("/api/mcp/upload", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const j = (await r.json()) as Record<string, unknown>;
-    return r.ok ? j : null;
+    return j;
   } catch {
     return null;
   }
@@ -31,7 +32,8 @@ function put(url: string, file: File, onPct: (n: number) => void): Promise<boole
 }
 
 export function UploadClient({ token, kind }: { token: string; kind: "image" | "video" }) {
-  const words = mcpWords(useLang());
+  const lang = useLang();
+  const words = mcpWords(lang);
   const w = words.link;
   const input = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>({ s: "idle" });
@@ -40,7 +42,11 @@ export function UploadClient({ token, kind }: { token: string; kind: "image" | "
   async function send(file: File) {
     setPhase({ s: "busy", pct: 0 });
     const p = await post({ t: token, step: "presign", contentType: file.type, size: file.size });
-    if (!p || typeof p.uploadUrl !== "string") return setPhase({ s: "failed" });
+    if (!p || typeof p.uploadUrl !== "string") {
+      // A full day or month is said in words: trying again would not help.
+      const full = p && typeof p.error === "string" ? uploadRefusal(p.error, lang) : "";
+      return setPhase({ s: "failed", ...(full && full !== p?.error ? { why: full } : {}) });
+    }
     if (!(await put(p.uploadUrl, file, (pct) => setPhase({ s: "busy", pct })))) return setPhase({ s: "failed" });
     const c = await post({ t: token, step: "complete" });
     if (!c || typeof c.mediaId !== "string") return setPhase({ s: "failed" });
@@ -96,7 +102,7 @@ export function UploadClient({ token, kind }: { token: string; kind: "image" | "
           {phase.s === "busy" ? (
             <progress value={phase.pct} max={100} style={{ width: "100%" }} aria-label={w.uploading(phase.pct)} />
           ) : null}
-          {phase.s === "failed" ? <p className="gm-err">{w.uploadFailed}</p> : null}
+          {phase.s === "failed" ? <p className="gm-err">{phase.why ?? w.uploadFailed}</p> : null}
         </>
       )}
     </div>

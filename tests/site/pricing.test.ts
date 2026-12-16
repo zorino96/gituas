@@ -8,7 +8,7 @@ vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers
 
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
-import { AI_USD, MCP_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
+import { AI_USD, MCP_LATER_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
 import { SITE_LANGS } from "@/lib/site/langs";
@@ -60,7 +60,7 @@ describe("pricing rows", () => {
   it("has the MCP and top-up tables", () => {
     expect(mcpRows()).toEqual([
       { plan: "FREE", price: 0, writesPerMonth: FREE_MCP_POSTS_PER_MONTH, repliesPerMonth: FREE_MCP_REPLIES_PER_MONTH, messagesPerMonth: FREE_MCP_MESSAGES_PER_MONTH, readsPerDay: FREE_MCP_READS_PER_DAY },
-      { plan: "UNLIMITED", price: MCP_USD.UNLIMITED, writesPerMonth: null, repliesPerMonth: null, messagesPerMonth: null, readsPerDay: null },
+      { plan: "UNLIMITED", price: MCP_LATER_USD, writesPerMonth: null, repliesPerMonth: null, messagesPerMonth: null, readsPerDay: null },
     ]);
     expect(topupRows().map((t) => t.usd)).toEqual(Object.values(TOPUP_USD));
     expect(pricingFacts().marginPct).toBe(Math.round(TOPUP_MARGIN * 100));
@@ -74,7 +74,7 @@ describe("copy has no typed price", () => {
       const text = JSON.stringify(l.pricing) + JSON.stringify(l.faq) + JSON.stringify(l.audience);
       expect(text, lang).not.toMatch(/\{[A-Za-z:]+\}/);
       expect(text, lang).toContain(numberIn(lang, AI_USD.BASIC));
-      expect(text, lang).toContain(numberIn(lang, MCP_USD.UNLIMITED));
+      expect(text, lang).toContain(numberIn(lang, MCP_LATER_USD));
       expect(text, lang).toContain(numberIn(lang, TRIAL.orders));
       expect(text, lang).toContain(numberIn(lang, TRIAL.replies));
     }
@@ -99,19 +99,19 @@ describe("copy has no typed price", () => {
       expect(full).toContain(`${r.price} US dollars per month`);
       expect(short).toContain(`${r.price} US dollars per month`);
     }
-    expect(full).toContain(`${MCP_USD.UNLIMITED} US dollars per month`);
+    expect(full).toContain(`${MCP_LATER_USD} US dollars per month`);
     for (const t of f.topups) expect(full).toContain(`${t.usd} US dollars of AI credit`);
     const section = full.slice(full.indexOf("## Gituas pricing"), full.indexOf("## About"));
     expect(section).not.toMatch(/Merchant/);
     expect(short).not.toMatch(/Merchant/);
     const offers = (softwareApplication("en", landingFor("en"), f) as { offers: { offers: { price: string; priceCurrency: string }[] } }).offers.offers;
-    expect(offers.map((o) => o.price)).toEqual([...f.plans.map((p) => String(p.price)), String(MCP_USD.UNLIMITED)]);
+    expect(offers.map((o) => o.price)).toEqual([...f.plans.map((p) => String(p.price)), String(MCP_LATER_USD)]);
     expect(new Set(offers.map((o) => o.priceCurrency))).toEqual(new Set(["USD"]));
     for (const lang of SITE_LANGS) {
       const c = CHROME[lang].pricing;
       const text = [c.intro(f), c.metaDescription(f), ...c.faq(f).map((q) => q.a), ...c.notes(f)].join(" ");
       for (const r of f.plans.filter((p) => p.price > 0)) expect(text, lang).toContain(numberIn(lang, r.price));
-      expect(text, lang).toContain(numberIn(lang, MCP_USD.UNLIMITED));
+      expect(text, lang).toContain(numberIn(lang, MCP_LATER_USD));
       expect(c.metaDescription(f).length, lang).toBeLessThanOrEqual(200);
     }
   });

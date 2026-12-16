@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
+import { mcpFirstMonth, mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { AI_USD, formatUsd, MCP_USD, MCP_YEAR_PLAN, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
 import type { Units } from "@/lib/billing/units";
 import { WELCOME_TOKENS } from "@/lib/billing/welcome";
@@ -88,6 +88,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
   const mcpMessagesLeft = Math.max(0, view.mcpMessagesFreeLimit - view.mcpMessagesUsedThisMonth);
   const mcpCode = Object.keys(MCP_USD)[0];
   const mcpUsdPrice = mcpCode ? view.mcpUsd : null;
+  const mcpLaunch = mcpUsdPrice === MCP_USD.UNLIMITED;
   const mcpName = mcpCode ? planLabel(`MCP_${mcpCode}`, lang) : "";
   const mcpAmount = mcpUsdPrice != null ? price$(mcpUsdPrice) : "";
 
@@ -191,10 +192,10 @@ export function AiBilling({ view }: { view: AiBillingView }) {
         {!view.mcpUnlimited && <p className="gm-hint">{a.mcpFreeLine(tr.fmt.num(view.mcpFreeLimit), tr.fmt.num(view.mcpRepliesFreeLimit), tr.fmt.num(view.mcpMessagesFreeLimit))}</p>}
         {!view.mcpFromAiPlan && mcpCode && mcpUsdPrice != null && (
           <>
-            <p className="gm-plan-price">{b.perMonth(mcpAmount)}</p>
-            {mcpUsdPrice === MCP_USD.UNLIMITED && <p className="gm-hint">{mcpOfferLine(lang)}</p>}
+            <p className="gm-plan-price">{mcpLaunch ? mcpFirstMonth(lang, mcpAmount) : b.perMonth(mcpAmount)}</p>
+            {mcpLaunch && <p className="gm-hint">{mcpOfferLine(lang)}</p>}
             <BuyLink product="MCP" code={mcpCode} className="gm-btn block">
-              {view.mcpPlan ? b.renew(mcpName, mcpAmount) : b.buy(mcpName, mcpAmount)}
+              {mcpLaunch ? `${mcpName} — ${mcpFirstMonth(lang, mcpAmount)}` : view.mcpPlan ? b.renew(mcpName, mcpAmount) : b.buy(mcpName, mcpAmount)}
             </BuyLink>
             {/* The year (owner 2026-12-16): twelve months for the price of eleven, $110 for everyone; the launch price is monthly only. */}
             <p className="gm-hint" style={{ marginTop: 10 }}>{mcpYearLine(lang, tr.fmt.num)}</p>

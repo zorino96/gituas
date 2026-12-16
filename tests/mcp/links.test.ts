@@ -10,7 +10,7 @@ const h = vi.hoisted(() => ({
   members: [] as Row[],
   usage: { cap: 2 as number | null, have: { META_FACEBOOK: 0, META_INSTAGRAM: 0, TIKTOK: 0, YOUTUBE: 0 } as Record<string, number> },
   ai: 0.08,
-  daily: 1,
+  daily: 1, space: true,
   stored: null as null | { size: number; contentType: string },
   presigned: [] as string[],
   seq: 0,
@@ -49,7 +49,7 @@ vi.mock("@/lib/i18n", async () => {
   const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
   return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };
 });
-vi.mock("@/lib/ai/slots", () => ({ takeDaily: async () => h.daily }));
+vi.mock("@/lib/ai/slots", () => ({ takeDaily: async () => h.daily, takeMonthly: async () => h.space }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: async () => ({ aiUsd: h.ai }) }));
 vi.mock("@/lib/oauth/account-limit", () => ({ accountUsage: async () => h.usage }));
 vi.mock("@/lib/storage", () => ({
@@ -271,6 +271,9 @@ describe("upload link and /api/mcp/upload", () => {
     expect((await post({ t, step: "presign", contentType: "image/png", size: 41 * 1024 * 1024 })).status).toBe(400); // free plan: 40 MB
     h.ai = 99; // paid
     expect((await post({ t, step: "presign", contentType: "image/png", size: 41 * 1024 * 1024 })).status).toBe(200);
+    h.space = false;
+    expect((await (await post({ t, step: "presign", contentType: "image/png", size: 10 })).json()).error).toBe("Monthly upload space used up");
+    h.space = true;
     h.daily = 0;
     const r = await post({ t, step: "presign", contentType: "image/png", size: 10 });
     expect(r.status).toBe(400);

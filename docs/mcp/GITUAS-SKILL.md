@@ -40,7 +40,7 @@ Gituas is an assistant for shops and creators that sell on Facebook and Instagra
 | `get_order_notices` | Read | Whether automatic WhatsApp order notices are on, the template per status, and the latest results. |
 | `list_whatsapp_phone_contacts` | Read | Contacts imported from the owner's phone (names, last 4 digits of the number, `wrote_to_shop`). A phone contact is not consent. |
 | `list_media` | Read | Pictures and videos uploaded through an upload link, with media ids. |
-| `get_plan` | Read | Plan, paid until, free actions left this month, and the $4 MCP Unlimited pay link on Free. Use when the user asks about plan, limits or payment; show the link unchanged. |
+| `get_plan` | Read | Plan, paid until, free actions left this month, and the MCP Unlimited pay link on Free ($10 a month; $4 for the first month of the first 100 subscribers). Use when the user asks about plan, limits or payment; show the link unchanged. |
 | `get_connect_link` | Read | Personal link to connect Facebook, Instagram, TikTok, YouTube or WhatsApp to this workspace. |
 | `get_upload_link` | Create posts | Personal link to upload one picture or video (for a carousel, one link per file). |
 | `post_now` | Create posts | Publish to Facebook and/or Instagram now, or upload a video to YouTube (`youtube` needs a video, , `youtube_title`, `youtube_privacy` and `youtube_made_for_kids`, which you set yourself from the video (Gituas fills in none of them)). With several Pages, Instagram accounts or YouTube channels, pass `facebook_account` / `instagram_account` / `youtube_account` (an id from `list_accounts`), one Page per call. Add `surface: "story"` for a 24-hour Instagram / Facebook Story (see Stories below), or `media_ids` for a carousel (see Carousels below). |
@@ -108,7 +108,7 @@ Read tools return at most about 20 KB of text.
 
 - There are no daily or hourly count limits on posts, changes, replies or messages. Only the plan's allowance limits use.
 - Free plan, per calendar month (Baghdad): 30 posts (`post_now` and `schedule_post` both count; a carousel is one post), 100 public comment replies and 100 messages. Each kind has its own bucket, so a reply never uses a post. Reading Gituas's own data is free; reads that call a social platform are limited to 300 a day on the Free plan. `get_plan` shows what is left and the day the allowances restart.
-- A paid plan (MCP Unlimited, or a Gituas PRO or MAX AI plan) has no monthly or daily count on posts, replies, messages or platform reads.
+- A paid plan (MCP Unlimited, or a Gituas PRO or MAX AI plan) has no monthly or daily count on posts, replies, messages or platform reads. Safety stops for every plan: 3,000 calls in 24 hours, 300 customer files opened a day, 30 YouTube uploads a day, and the upload space of the month (10 GB on the Free AI plan, 50 GB on a paid AI plan).
 - Changes of settings and templates (`set_*`, `create_`, `edit_`, `delete_whatsapp_template`) never use the monthly allowance.
 - Still limited by the platforms or by cost: voice input (spoken voice notes are not offered through this connector), uploads, TikTok creates, and the platforms' own rules (for example WhatsApp's 24-hour window and Facebook's 30 Reels per Page per 24 hours).
 - Personal links (connect and upload): 15 minutes, work once, and are limited to 10 per hour per workspace for each kind.

@@ -242,7 +242,7 @@ describe("posting", () => {
     expect(r.text).toContain("https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
     expect(r.text).toContain("Tell the user in their language");
     expect(r.text).toContain('"error":"monthly_limit"');
-    expect(r.text).toContain('"price":"$4/month"');
+    expect(r.text).toContain('"price":"$4 for the first month, then $10/month"');
     expect(chat("post_now").execute).not.toHaveBeenCalled();
   });
 

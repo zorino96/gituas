@@ -1,5 +1,5 @@
 // MCP Unlimited for a year (owner 2026-12-16): $110 for everyone (twelve months at $10 less one), 365 days, the same Unlimited plan.
-// The launch price ($4, first 100 paying workspaces) is monthly only; after the seats the month is $10.
+// The launch price ($4, first 100 paying workspaces) is for the first month only; every other month is $10.
 import { describe, expect, it, vi } from "vitest";
 
 const groupBy = vi.fn();
@@ -61,14 +61,15 @@ describe("the monthly MCP price", () => {
   it("is the launch price while fewer than 100 have paid", async () => {
     groupBy.mockResolvedValueOnce(seats(2));
     expect(await mcpUsdFor("new")).toBe(4);
-    expect(mcpMonthUsdLastKnown()).toBe(4);
+    expect(mcpMonthUsdLastKnown("new")).toBe(4);
+    expect(mcpMonthUsdLastKnown("t1")).toBe(10);
   });
 
-  it("is $10 for a newcomer once the 100 seats are gone, and stays $4 for a seat holder", async () => {
+  it("is $10 for a newcomer once the 100 seats are gone, and for a seat holder who renews", async () => {
     groupBy.mockResolvedValueOnce(seats(100, "holder"));
     expect(await mcpUsdFor("new")).toBe(10);
-    expect(mcpMonthUsdLastKnown()).toBe(10);
+    expect(mcpMonthUsdLastKnown("new")).toBe(10);
     groupBy.mockResolvedValueOnce(seats(100, "holder"));
-    expect(await mcpUsdFor("holder")).toBe(4);
+    expect(await mcpUsdFor("holder")).toBe(10);
   });
 });
