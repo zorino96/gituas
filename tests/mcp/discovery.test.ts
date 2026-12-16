@@ -23,7 +23,7 @@ describe("MCP server card", () => {
     vi.stubEnv("MCP_ENABLED", "1");
     const card = await (await getCard()).json();
     expect(card.serverInfo.version).toBe("1.0.5");
-    expect(card.tools).toHaveLength(76);
+    expect(card.tools).toHaveLength(77);
     for (const t of card.tools) expect(t.annotations, t.name).toEqual(mcpTools.find((x) => x.name === t.name)!.annotations);
   });
   it("is not found while MCP is off", async () => {

@@ -2,7 +2,7 @@ import { SHOP_LIMITS } from "@/lib/shop/plans";
 import { describe, expect, it } from "vitest";
 
 import { parseEntry } from "@/lib/shop/webhook-parse";
-import { metaMediaUrl, voiceContent, voiceNoteAllowed } from "@/lib/shop/voice-note";
+import { metaMediaUrl, voiceContent, voiceNoteAllowed, voiceSourceOf, waAudioRef } from "@/lib/shop/voice-note";
 import { parseWaPayload, typedText } from "@/lib/whatsapp/webhook";
 import { attemptTimeout, cleanTranscript, STT_BUDGET_MS, sttOrder } from "@/lib/voice/stt";
 
@@ -83,5 +83,15 @@ describe("voice notes", () => {
     expect(attemptTimeout("gemini", 2_999)).toBeNull();
     // Worst case: Pawan hangs (10 s) and Gemini 3 hangs (14 s): 4 s are left for Gemini 2.5.
     expect(attemptTimeout("gemini", STT_BUDGET_MS - 10_000 - 14_000)).toBe(4_000);
+  });
+});
+
+describe("a kept voice-note source (read later by the AI apps)", () => {
+  it("a WhatsApp media id round-trips; a Meta CDN url is a url; anything else is nothing", () => {
+    expect(voiceSourceOf(waAudioRef("1234567890"))).toEqual({ kind: "wa", mediaId: "1234567890" });
+    expect(voiceSourceOf("https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=1")).toEqual({ kind: "url", url: "https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=1" });
+    expect(voiceSourceOf("https://evil.example.com/a.ogg")).toBeNull();
+    expect(voiceSourceOf("wa-media:../../x")).toBeNull();
+    expect(voiceSourceOf(null)).toBeNull();
   });
 });

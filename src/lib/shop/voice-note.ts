@@ -53,6 +53,29 @@ async function download(store: StoreRow, src: VoiceSource): Promise<{ audio: Buf
   return audio ? { audio, mime: (info.mime_type ?? "audio/ogg").split(";")[0] } : null;
 }
 
+/**
+ * A WhatsApp voice note's media id kept in the row's audioUrl column ("wa-media:<id>"), so a note that was not transcribed when it arrived
+ * (automation off, daily number reached) can still be read later from the AI apps (src/lib/chat/message-file.ts). WhatsApp keeps the
+ * media for 30 days. Not an address: the inbox never shows it (inboxMedia takes only https addresses of our storage).
+ */
+export const WA_AUDIO_REF = "wa-media:";
+export const waAudioRef = (mediaId: string): string => `${WA_AUDIO_REF}${mediaId}`;
+/** The voice source a stored audioUrl names: a Meta CDN url or a kept WhatsApp media id; null for anything else. */
+export function voiceSourceOf(audioUrl: string | null | undefined): VoiceSource | null {
+  if (!audioUrl) return null;
+  if (audioUrl.startsWith(WA_AUDIO_REF)) {
+    const id = audioUrl.slice(WA_AUDIO_REF.length);
+    return /^[\w.-]{1,128}$/.test(id) ? { kind: "wa", mediaId: id } : null;
+  }
+  return metaMediaUrl(audioUrl) ? { kind: "url", url: audioUrl } : null;
+}
+
+/** A voice note's audio for one store (its own WhatsApp token for a media id): null when it cannot be fetched or is too big. */
+export async function downloadVoiceOf(storeId: string, src: VoiceSource): Promise<{ audio: Buffer; mime: string } | null> {
+  const store = await db.store.findUnique({ where: { id: storeId }, select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true } });
+  return store ? download(store, src) : null;
+}
+
 /** "[audio] <words>", kept short enough for the inbox and the AI. */
 export function voiceContent(transcript: string): string {
   return `[audio] ${transcript.trim()}`.slice(0, 2000);
@@ -101,6 +124,12 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
       select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true, pausedReason: true, ...PLAN_SELECT },
     });
     if (!store) return null;
+    // The WhatsApp media id is kept first: a note that is not read now can still be read later from the AI apps.
+    if (src.kind === "wa") {
+      await Promise.resolve()
+        .then(() => db.conversationMessage.updateMany({ where: { id: messageId, storeId }, data: { audioUrl: waAudioRef(src.mediaId) } }))
+        .catch(() => undefined);
+    }
     const todayCount = await db.conversationMessage.count({
       where: { storeId, direction: "INBOUND", content: { startsWith: "[audio]" }, createdAt: { gte: startOfShopDay(new Date()) } },
     });

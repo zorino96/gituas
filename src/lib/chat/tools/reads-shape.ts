@@ -609,10 +609,20 @@ export function conversationsView(rows: ConversationItem[], total: number, onlyW
   ];
 }
 
+/**
+ * The id of a buyer's message that may carry a file (Meta gives a picture, video, sticker, file or voice note as a message with no text; a voice
+ * note then shows its words): what the message-file reader takes. Undefined for every other message.
+ */
+export function metaFileId(m: Pick<MConversation["messages"][number], "id" | "fromUs" | "text">): string | undefined {
+  if (m.fromUs || !m.id) return undefined;
+  const t = m.text.trim();
+  return !t || t.startsWith("[voice note") || t.startsWith("\u{1F3A4}") ? m.id : undefined;
+}
+
 /** The last messages of one conversation: who said it, what, when. */
 export function messagesForModel(c: MConversation, max = 12, kind: ChatKind = "shop"): Record<string, unknown>[] {
   const side = sides(kind);
-  return c.messages.slice(-max).map((m) => compact({ from: m.fromUs ? side.us : side.them, text: modelText(m.text), at: localIso(m.createdAt) }));
+  return c.messages.slice(-max).map((m) => compact({ from: m.fromUs ? side.us : side.them, text: modelText(m.text), at: localIso(m.createdAt), fileId: metaFileId(m) }));
 }
 
 export function conversationView(c: MConversation, lang: Lang, t: Dict, kind: ChatKind = "shop"): ViewBlock[] {

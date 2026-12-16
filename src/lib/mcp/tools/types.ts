@@ -10,6 +10,8 @@ export interface McpToolCtx {
 export interface McpToolResult {
   /** Compact JSON plus one plain sentence. */
   text: string;
+  /** Pictures sent with the text as MCP image content (base64), e.g. a picture a customer sent (read_message_file). */
+  images?: { data: string; mimeType: string }[];
   isError?: boolean;
   /** Set when the connection lacks this scope: ChatGPT is then told to offer the sign-in again (server.ts). */
   needsScope?: McpScope;

@@ -30,8 +30,9 @@ export const MCP_VIA: Readonly<Record<string, string>> = {
   send_message_media: "send_message",
 };
 
-/** /mcp tools that have no chat tool of the same capability on purpose: the chat does these with its own screens (accounts buttons, attachments). */
-export const MCP_ONLY: readonly string[] = ["list_media", "get_connect_link", "get_upload_link"];
+/** /mcp tools that have no chat tool of the same capability on purpose: the chat does these with its own screens (accounts buttons, attachments).
+ * read_message_file: the chat hears Instagram / Messenger voice notes inside get_conversation; a chat tool that shows a customer's picture is still to come. */
+export const MCP_ONLY: readonly string[] = ["list_media", "get_connect_link", "get_upload_link", "read_message_file"];
 
 /** What /mcp never offers, whatever the chat does: money, autopilot, disconnecting, order status, bulk and standing rules stay in the app. */
 export const MCP_NEVER_RISKS: readonly string[] = ["money", "destructive"];

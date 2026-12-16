@@ -12,6 +12,7 @@ import { isPlatformRead } from "@/lib/mcp/tools/read-fence";
 const PLATFORM = [
   "list_comments",
   "list_conversations",
+  "read_message_file",
   "get_insights",
   "get_post_insights",
   "get_tiktok_creator_info",

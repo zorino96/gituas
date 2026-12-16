@@ -57,10 +57,10 @@ function paramTexts(node: unknown, path = ""): [string, string][] {
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 describe("tool descriptions state facts only", () => {
-  it("the server lists all 76 tools, each with the description of text.ts", async () => {
+  it("the server lists all 77 tools, each with the description of text.ts", async () => {
     const tools = await listed();
-    expect(tools).toHaveLength(76);
-    expect(mcpTools).toHaveLength(76);
+    expect(tools).toHaveLength(77);
+    expect(mcpTools).toHaveLength(77);
     for (const t of tools) expect(t.description, t.name).toBe(TOOL_TEXT[t.name]);
     expect(Object.keys(TOOL_TEXT).sort()).toEqual(tools.map((t) => t.name).sort());
   });

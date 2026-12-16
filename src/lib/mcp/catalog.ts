@@ -27,6 +27,7 @@ export const NAME_TO_PLATFORM: Record<string, P> = {
   list_scheduled_posts: "general",
   list_comments: "general",
   list_conversations: "general",
+  read_message_file: "general",
   get_insights: "general",
   list_media: "general",
   get_plan: "general",

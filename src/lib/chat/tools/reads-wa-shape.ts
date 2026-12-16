@@ -87,10 +87,17 @@ export function waItems(chats: readonly WaChat[], orderBuyers: ReadonlySet<strin
   });
 }
 
+/** A buyer's WhatsApp line that carries a file (voice note, picture, sticker, video, document): its stored message id, which the message-file reader takes. */
+export function waFileId(l: Pick<WaLine, "id" | "from" | "text">): string | undefined {
+  if (l.from !== "them") return undefined;
+  const m = mediaToken(l.text);
+  return m && ["audio", "image", "sticker", "video", "document"].includes(m.type) ? l.id : undefined;
+}
+
 /** The last messages of one WhatsApp chat for the model: who said it, what, when. The owner's own and Gituas' automatic ones are both "shop". */
 export function waMessagesForModel(chat: Pick<WaChat, "lines">, max = 12): Record<string, unknown>[] {
   return chat.lines.slice(-max).map((l) =>
-    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), media: l.media, at: localIso(l.at) }),
+    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), media: l.media, at: localIso(l.at), fileId: waFileId(l) }),
   );
 }
 

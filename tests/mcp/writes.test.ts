@@ -166,6 +166,8 @@ describe("registration", () => {
         "react_to_message", "send_typing_or_seen", "edit_facebook_post", "delete_facebook_post", "set_messenger_profile", "update_page_info", "block_page_user", "like_page_comment", "edit_page_comment", "post_facebook_geo",
         // Batch 2, YouTube and TikTok (OC-3-YT-TT): a video upload with options, a thumbnail of the own channel's video, a TikTok link the person finishes. No campaign, no budget.
         "post_youtube", "set_youtube_thumbnail", "post_tiktok",
+        // One read that is not named list_/get_: what a file a customer sent contains (a voice note's words, a picture). Changes nothing.
+        "read_message_file",
       ].sort(),
     );
     // AI-generated audio is chat only (owner decision 2026-12-11, Claude directory policy 4B): /mcp never lists the voice note.

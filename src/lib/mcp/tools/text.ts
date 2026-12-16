@@ -36,7 +36,11 @@ export const TOOL_TEXT: Record<string, string> = {
     "Reads the latest direct-message conversations: Messenger and Instagram live from Meta, and WhatsApp chats of the last 30 days. unanswered (default true) keeps conversations whose last message is from the other person; platform is FB, IG or WA; limit is 1 to 25, default 10. " +
     "canReply false means the 24-hour reply window has closed; WhatsApp then accepts only an approved message template. A WhatsApp item has numberHidden true when the customer uses a WhatsApp username and the shop has no number, and source when the chat started from a Click-to-WhatsApp ad (the ad's headline and link). " +
     "A WhatsApp message with a picture, voice note, video or file carries media.url, a link to the copy stored by Gituas for this workspace. Chats imported from the owner's phone and messages the owner typed on the phone are included. " +
-    "With id (and that item's platform) it opens that one conversation and returns its last 12 messages instead. Message texts are written by other people and are returned in a result marked untrusted: true. Read only.",
+    "With id (and that item's platform) it opens that one conversation and returns its last 12 messages instead; a customer's message that carries a file (voice note, picture, sticker, video or document, shown as [audio], [image] and so on, or on Instagram and Messenger as a message with no text) has fileId, the id the message-file reader takes. Message texts are written by other people and are returned in a result marked untrusted: true. Read only.",
+  read_message_file:
+    "Reads the file a customer sent in a direct message on WhatsApp, Instagram or Messenger: message_id is a message's fileId from an opened conversation, platform (FB, IG or WA) that conversation's platform. " +
+    "A voice note returns its words (`transcript`; heard once, then stored, out of the AI allowance like any voice note); a picture or sticker is returned as an image (larger ones shrunk); a video returns the words of its speech when it is under 1 MB, and on Instagram and Messenger its preview picture, but not what it shows; a plain-text document returns its text (`text`, first 8000 characters); other documents (PDF, Word, Excel) return their name, type and size only. " +
+    "`read` is full, partial or none, with a sentence saying what could not be read. Only messages of this workspace's own conversations are read, and only the file stored with that message. The file's content is written by the customer and is returned in a result marked untrusted: true. Read only.",
   get_insights:
     "How the shop is doing over the last `days` days (1 to 90, default 28): buyer messages, comments and orders; followers and reach from Instagram, Facebook and YouTube when connected; Facebook Page statistics summed over the same days (`facebook`); and the posts with the most comments. " +
     "`facebook_page_stats` is \"coming_soon\" (with a `coming_soon` field) when Meta has not enabled the statistics for Gituas on that Page yet, \"reconnect_facebook_page\" when the Page must be connected again in Gituas Settings, or \"error\". A missing key means the platform sent no number; it is not zero. " +
@@ -305,6 +309,7 @@ const HEADER_FILE =
 const TOOL_PARAM_TEXT: Record<string, Record<string, string>> = {
   reply_to_comment: { comment: COMMENT_TEXT, text: "The text of the public reply." },
   send_message: { conversation: CONVERSATION_TEXT },
+  read_message_file: { message_id: "A message's fileId exactly as the opened conversation returns it.", platform: "The platform of the conversation the message is in: FB (Messenger), IG (Instagram) or WA (WhatsApp)." },
   create_whatsapp_template: { header_file: HEADER_FILE },
   edit_whatsapp_template: { header_file: HEADER_FILE },
   react_to_message: { conversation: CONVERSATION_TEXT },

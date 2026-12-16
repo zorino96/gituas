@@ -255,11 +255,11 @@ describe("the plan's limits, per AI app", () => {
 });
 
 describe("what tools/list says about signing in and risk", () => {
-  it("every tool (76, and add_chat_files for ChatGPT) names its OAuth scope in _meta.securitySchemes, for every app", async () => {
+  it("every tool (77, and add_chat_files for ChatGPT) names its OAuth scope in _meta.securitySchemes, for every app", async () => {
     const { mcpTools } = await import("@/lib/mcp/tools");
     for (const app of ["claude", "chatgpt"]) {
       const { tools } = await rpc(app, "tools/list");
-      expect(tools).toHaveLength(app === "chatgpt" ? 77 : 76);
+      expect(tools).toHaveLength(app === "chatgpt" ? 78 : 77);
       expect(tools.some((t: Row) => t.name === "add_chat_files")).toBe(app === "chatgpt");
       for (const t of tools.filter((x: Row) => x.name !== "add_chat_files")) expect(t._meta, t.name).toEqual({ securitySchemes: [{ type: "oauth2", scopes: [mcpTools.find((x) => x.name === t.name)!.scope] }] });
     }
