@@ -1659,7 +1659,12 @@ export const ckb = {
       showPassword: "پیشاندانی وشەی نهێنی",
       hidePassword: "شاردنەوەی وشەی نهێنی",
       orEmail: "یان بە ئیمەیڵ",
-      inAppGoogle: "چوونەژوورەوە بە Google لە ناو ئەپی فەیسبووک، ئینستاگرام یان تیکتۆکدا کار ناکات. ئەم پەڕەیە لە Chrome یان Safari بکەرەوە (مێنیوی ⋯ › Open in browser)، یان لە خوارەوە بە ئیمەیڵ خۆت تۆمار بکە.",
+      inAppGoogle: "چوونەژوورەوە بە Google لە براوسەری ئاسایی خۆتدا کار دەکات. یان لە خوارەوە بە ئیمەیڵ خۆت تۆمار بکە.",
+      openInChrome: "لە Chrome بیکەرەوە",
+      openInSafari: "لە Safari بیکەرەوە",
+      copyLink: "لینک کۆپی بکە",
+      linkCopied: "لینک کۆپی کرا",
+      inAppManual: "هێشتا لێرەیت؟ مێنیوی (••• یان ⋯) لە سەرەوە بکەرەوە، پاشان “Open in external browser”، یان لینکە کۆپیکراوەکە لە براوسەرەکەتدا پەیست بکە.",
       signIn: "بچۆ ژوورەوە",
       emailCode: "کۆدی ئیمەیڵ",
       /** Before the resend button. */

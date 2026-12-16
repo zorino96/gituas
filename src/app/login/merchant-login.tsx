@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 
 import { useT } from "@/lib/i18n/client";
 import { useInAppBrowser } from "./in-app";
+import { OpenInBrowser } from "./open-in-browser";
 
 /** Sign-in for the merchant app: email and password, Google when configured, and GitHub (the owner's own sign-in). */
 export function MerchantLogin({
@@ -57,7 +58,7 @@ export function MerchantLogin({
       <p className="gm-sub" style={{ marginTop: 4 }}>{subtitle}</p>
 
       <div className="gm-card" style={{ marginTop: 18 }}>
-        {googleEnabled && inApp && <p className="gm-sub" role="note" style={{ marginTop: 0, marginBottom: 12 }}>{t.auth.common.inAppGoogle}</p>}
+        {googleEnabled && inApp && <OpenInBrowser />}
         {googleEnabled && !inApp && (
           <>
             <button type="button" className="gm-btn block gm-google" onClick={() => signIn("google", { callbackUrl: next })}>
