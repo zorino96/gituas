@@ -44,7 +44,7 @@ export function withReadFence(tool: McpToolDef): McpToolDef {
         if (r.taken.length) await giveBackSlots(c.auth.tenantId, r.taken);
         throw e;
       }
-      if (res.isError && r.taken.length) await giveBackSlots(c.auth.tenantId, r.taken);
+      if ((res.isError || res.uncounted) && r.taken.length) await giveBackSlots(c.auth.tenantId, r.taken);
       return res;
     },
   };

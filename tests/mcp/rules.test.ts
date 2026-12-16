@@ -16,7 +16,7 @@ const db = vi.hoisted(() => ({
   mcpApiKey: { findUnique: vi.fn() },
 }));
 const seen = vi.hoisted(() => ({ shopTenants: [] as string[] }));
-const limits = vi.hoisted(() => ({ takeSlots: vi.fn(), giveBackSlots: vi.fn() }));
+const limits = vi.hoisted(() => ({ takeSlots: vi.fn(), giveBackSlots: vi.fn(), takeRead: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));
@@ -38,7 +38,7 @@ vi.mock("@/lib/i18n", async () => {
   const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
   return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };
 });
-vi.mock("@/lib/mcp/limits", async (orig) => ({ ...(await orig<typeof import("@/lib/mcp/limits")>()), takeSlots: limits.takeSlots, giveBackSlots: limits.giveBackSlots }));
+vi.mock("@/lib/mcp/limits", async (orig) => ({ ...(await orig<typeof import("@/lib/mcp/limits")>()), takeSlots: limits.takeSlots, giveBackSlots: limits.giveBackSlots, takeRead: limits.takeRead }));
 
 import { issueConfirmToken } from "@/lib/chat/tools/confirm-token";
 import type { McpAuth } from "@/lib/mcp/auth";
@@ -82,6 +82,7 @@ beforeEach(() => {
   db.mcpApiKey.findUnique.mockResolvedValue({ name: "Test key" });
   limits.takeSlots.mockResolvedValue({ ok: true, taken: [{ metric: "chat_action_day" }] });
   limits.giveBackSlots.mockResolvedValue(undefined);
+  limits.takeRead.mockResolvedValue({ ok: true, taken: [{ metric: "mcp_read_day" }] });
 });
 afterEach(() => {
   delete process.env.SHOP_RULES_ENABLED;
@@ -247,5 +248,110 @@ describe("the caller's own workspace only", () => {
     const r = await call("resume_rule", { rule: "r1", confirm_token: tokenOf(first.text) });
     expect(r.isError).toBeFalsy();
     expect(db.shopRule.updateMany.mock.calls[0][0]).toMatchObject({ where: { id: "r1", tenantId: "t1" }, data: { status: "ACTIVE" } });
+  });
+});
+
+/** The audit table as the replay lookup reads it: the latest row with this rid that went through. */
+function auditTable() {
+  const rows: Record<string, unknown>[] = [];
+  db.auditLog.create.mockImplementation(async (a: { data: { metadata: Record<string, unknown> } }) => {
+    rows.push(a.data.metadata);
+    return {};
+  });
+  db.auditLog.findFirst.mockImplementation(async (a: { where: { AND: { metadata: { equals: string } }[] } }) => {
+    const rid = a.where.AND[0].metadata.equals;
+    const m = [...rows].reverse().find((r) => r.rid === rid && r.ok === true);
+    return m ? { metadata: m } : null;
+  });
+}
+
+describe("one yes saves once (review fix 2026-12-16)", () => {
+  it("create_rule: the same token with a new request_id, or from another AI app, gives the first answer back and never saves a second rule", async () => {
+    auditTable();
+    const token = tokenOf((await call("create_rule", { spec: infoRule() })).text);
+    const first = await call("create_rule", { spec: infoRule(), confirm_token: token, request_id: "a" });
+    expect(json(first.text)).toMatchObject({ ok: true });
+    const retry = await call("create_rule", { spec: infoRule(), confirm_token: token, request_id: "b" });
+    expect(retry.text).toMatch(/already done/);
+    const otherApp = await call("create_rule", { spec: infoRule(), confirm_token: token, request_id: "c" }, auth({ client: "openai" } as Partial<McpAuth>));
+    expect(otherApp.text).toMatch(/already done/);
+    expect(db.shopRule.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("resume_rule: after the rule is paused again, the old token with a new request_id does not switch it back on", async () => {
+    auditTable();
+    db.shopRule.findFirst.mockResolvedValue(stored("r1", infoRule(), { status: "PAUSED" }));
+    const token = tokenOf((await call("resume_rule", { rule: "r1" })).text);
+    expect(json((await call("resume_rule", { rule: "r1", confirm_token: token, request_id: "a" })).text)).toMatchObject({ ok: true });
+    db.shopRule.findFirst.mockResolvedValue(stored("r1", infoRule()));
+    expect((await call("pause_rule", { rule: "r1", request_id: "p" })).isError).toBeFalsy();
+    db.shopRule.findFirst.mockResolvedValue(stored("r1", infoRule(), { status: "PAUSED" }));
+    const replay = await call("resume_rule", { rule: "r1", confirm_token: token, request_id: "b" });
+    expect(replay.text).toMatch(/already done/);
+    const active = db.shopRule.updateMany.mock.calls.filter((c) => (c[0] as { data: { status?: string } }).data.status === "ACTIVE");
+    expect(active).toHaveLength(1);
+  });
+
+  it("an expired token saves nothing and gives a fresh one", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(NOW);
+      const token = tokenOf((await call("create_rule", { spec: infoRule() })).text);
+      vi.setSystemTime(new Date(NOW.getTime() + 11 * 60_000));
+      const late = await call("create_rule", { spec: infoRule(), confirm_token: token });
+      expect(json(late.text).status).toBe("needs_confirmation");
+      expect(tokenOf(late.text)).not.toBe(token);
+      expect(db.shopRule.create).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("the confirm step is never a free preview (review fix 2026-12-16)", () => {
+  it("create_rule and resume_rule without a token take one place in the day's read count; delete_rule does not", async () => {
+    await call("create_rule", { spec: infoRule() });
+    expect(limits.takeRead).toHaveBeenCalledTimes(1);
+    db.shopRule.findFirst.mockResolvedValue(stored("r1", infoRule(), { status: "PAUSED" }));
+    await call("resume_rule", { rule: "r1" });
+    expect(limits.takeRead).toHaveBeenCalledTimes(2);
+    await call("delete_rule", { rule: "r1" });
+    expect(limits.takeRead).toHaveBeenCalledTimes(2);
+  });
+
+  it("when the day's reads are used up, the confirm step is refused before the rule is checked (no post lookup, no try-out)", async () => {
+    limits.takeRead.mockResolvedValue({ ok: false, sentence: "The 300 reads of today are used up." });
+    const r = await call("create_rule", { spec: infoRule() });
+    expect(r).toMatchObject({ isError: true, text: "The 300 reads of today are used up." });
+    expect(seen.shopTenants).toEqual([]);
+    expect(db.shopRule.count).not.toHaveBeenCalled();
+  });
+
+  it("a made-up token is counted like a first call; the confirmed save with a valid token is not counted as a read", async () => {
+    const token = tokenOf((await call("create_rule", { spec: infoRule() })).text);
+    limits.takeRead.mockClear();
+    await call("create_rule", { spec: infoRule(), confirm_token: `${Math.floor(Date.now() / 1000) + 600}.${"0".repeat(64)}` });
+    expect(limits.takeRead).toHaveBeenCalledTimes(1);
+    limits.takeRead.mockClear();
+    const saved = await call("create_rule", { spec: infoRule(), confirm_token: token });
+    expect(json(saved.text)).toMatchObject({ ok: true });
+    expect(limits.takeRead).not.toHaveBeenCalled();
+  });
+
+  it("a rule the checks refuse gives its read back", async () => {
+    db.shopRule.count.mockResolvedValue(30);
+    const r = await call("create_rule", { spec: infoRule() });
+    expect(r.isError).toBe(true);
+    expect(limits.giveBackSlots).toHaveBeenCalledWith("t1", [{ metric: "mcp_read_day" }]);
+  });
+});
+
+describe("rules switched off: nothing is counted (review fix 2026-12-16)", () => {
+  it("preview_rule's 'coming soon' gives the day's read back", async () => {
+    delete process.env.SHOP_RULES_ENABLED;
+    const r = await call("preview_rule", { spec: infoRule() });
+    expect(r.text).toContain(RULES_SOON);
+    expect(limits.takeRead).toHaveBeenCalledTimes(1);
+    expect(limits.giveBackSlots).toHaveBeenCalledWith("t1", [{ metric: "mcp_read_day" }]);
   });
 });

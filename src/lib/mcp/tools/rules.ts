@@ -26,7 +26,7 @@ import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { isLang, type Lang } from "@/lib/i18n/lang";
 import { withActor } from "@/lib/mcp/actor";
-import { giveBackSlots, takeSlots } from "@/lib/mcp/limits";
+import { giveBackSlots, takeRead, takeSlots, type Taken } from "@/lib/mcp/limits";
 import { hasScope, sha256hex } from "@/lib/mcp/tokens";
 import { READ_ONLY, runChat, shapeOf } from "@/lib/mcp/tools/reads";
 import { CONFIRM_TOKEN_TEXT, REQUEST_ID_TEXT, toolText } from "@/lib/mcp/tools/text";
@@ -49,7 +49,7 @@ const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: 
 export const RULES_SOON =
   "Automatic rules (standing rules such as \"whoever comments under this post gets this private message\") are coming soon for this workspace; nothing was read or changed. " +
   "Tell the user in their language that they are coming soon (never that Gituas cannot do it), and offer what works now: answer the waiting comments or messages once (list_comments, then reply_to_comments or private_reply), or switch the shop's automatic replies on in the Gituas app.";
-const soon = (): McpToolResult => ({ text: `${wrapForModel({ available: false, coming_soon: "automatic_rules" }, { untrusted: false })}\n${RULES_SOON}` });
+const soon = (): McpToolResult => ({ text: `${wrapForModel({ available: false, coming_soon: "automatic_rules" }, { untrusted: false })}\n${RULES_SOON}`, uncounted: true });
 
 /** The language the owner uses in the Gituas app (Sorani unless stored otherwise): the stored sentence of a rule is shown there. */
 async function appLang(tenantId: string): Promise<Lang> {
@@ -157,10 +157,22 @@ async function performWrite(tool: WriteTool, face: WriteFace, args: Record<strin
   const actor = { userId: auth.userId, tenantId: auth.tenantId };
   // The card is read by the AI app (English); the rule is saved in the language the owner uses in the app, as its list shows it.
   const cardCtx = ctxOf(c, "en");
+  // The confirm step of create_rule and resume_rule runs the full check (posts looked up on Meta, a 14-day try-out), as preview_rule does: it
+  // takes one place in the day's fair-use read count, so it is never a free preview. Without a token the place is taken before the check; with
+  // a token it is taken only when the token turns out not to fit (a confirmed save is never counted as a read).
+  const metered = face.confirm && tool.name !== "delete_rule";
+  const hasToken = typeof token === "string" && token.length > 0;
+  let read: Taken[] = [];
+  if (metered && !hasToken) {
+    const r = await takeRead(auth.tenantId, undefined, auth.client);
+    if (!r.ok) return refuse(r.sentence);
+    read = r.taken;
+  }
   let card: Card;
   try {
     card = await withTimeout(withActor(actor, () => tool.card(cardCtx, data)), WRITE_BUDGET_MS);
   } catch (e) {
+    if (read.length) await giveBackSlots(auth.tenantId, read);
     if (e instanceof ToolRefusal) return refuse(`${e.message} Nothing was saved.`);
     if (e instanceof Error && e.name === "TimeoutError") return refuse("Checking the rule took too long. Nothing was saved; try again in a moment.");
     console.error("[mcp] rule card failed:", tool.name, e instanceof Error ? e.name : "unknown");
@@ -168,11 +180,18 @@ async function performWrite(tool: WriteTool, face: WriteFace, args: Record<strin
   }
   // What is saved is exactly what the card checked: the rule with its found posts, its hash and the shop's id (or the rule's id).
   const pinned = tool.schema.safeParse({ ...data, ...(card.pin ?? {}) });
-  if (!pinned.success) return refuse(w.refuse.internal);
+  if (!pinned.success) {
+    if (read.length) await giveBackSlots(auth.tenantId, read);
+    return refuse(w.refuse.internal);
+  }
 
   // The token is bound to the workspace, the tool, the arguments and the checked rule: a changed rule or post needs a new yes.
   const binding = { args: given, pin: card.pin ?? null };
   if (face.confirm && !verifyConfirmToken(auth.tenantId, tool.name, binding, token)) {
+    if (metered && hasToken) {
+      const r = await takeRead(auth.tenantId, undefined, auth.client);
+      if (!r.ok) return refuse(r.sentence);
+    }
     const fresh = issueConfirmToken(auth.tenantId, tool.name, binding);
     const stale = typeof token === "string" && token.length > 0 ? "The confirm_token is not valid for these arguments or this rule, or it has expired. " : "";
     const what =
@@ -185,9 +204,11 @@ async function performWrite(tool: WriteTool, face: WriteFace, args: Record<strin
     return { text: `${wrapForModel(body, { untrusted: false })}\n${stale}${what}, and ask for a clear yes. Only after that yes, call ${tool.name} again with exactly the same arguments plus this confirm_token.${runsNote}${strippedNote}` };
   }
 
-  // Repeats: the same request_id (or, for a confirmed write, the same confirm_token) gives the first answer back and saves nothing twice.
-  const key = typeof args.request_id === "string" && args.request_id.trim() ? `rid:${args.request_id.trim()}` : face.confirm && typeof token === "string" ? `token:${token}` : "";
-  const rid = key ? sha256hex(`${auth.tenantId}:${tool.name}:${key}${auth.client ? `:${auth.client}` : ""}`) : undefined;
+  // Repeats. A confirmed write is keyed on its confirm_token ALONE: one yes saves once, whatever request_id comes with it and from whichever AI
+  // app of the workspace (a token sent again with a new request_id, e.g. a retry after a timeout, gives the first answer back; it never saves a
+  // second rule or switches a paused rule back on). pause_rule (no token) is keyed on its request_id, per AI app.
+  const key = face.confirm && typeof token === "string" ? `token:${token}` : typeof args.request_id === "string" && args.request_id.trim() ? `rid:${args.request_id.trim()}` : "";
+  const rid = key ? sha256hex(`${auth.tenantId}:${tool.name}:${key}${!face.confirm && auth.client ? `:${auth.client}` : ""}`) : undefined;
   if (rid) {
     const earlier = await earlierResult(auth.tenantId, rid);
     if (earlier?.kind === "unknown") return refuse(IN_DOUBT_SENTENCE);

@@ -15,6 +15,8 @@ export interface McpToolResult {
   isError?: boolean;
   /** Set when the connection lacks this scope: ChatGPT is then told to offer the sign-in again (server.ts). */
   needsScope?: McpScope;
+  /** Nothing was read (e.g. a "coming soon" answer): the day's read count gives back the place it took (read-fence.ts). */
+  uncounted?: boolean;
 }
 
 export interface McpToolDef {
