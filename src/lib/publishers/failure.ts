@@ -156,6 +156,8 @@ const RULES: readonly [FailureKind, RegExp][] = [
 
   ["reconnect", /not connected|no longer connected|token expired|token refresh failed/i],
   ["limit", /quota reached|reached Facebook's limit/i],
+  // The day's own YouTube stop (ytDayLimit in the three dictionaries).
+  ["limit", /uploaded to YouTube from this workspace today|ڤیدیۆ بۆ یوتیوب بارکراوە|فيديو إلى يوتيوب من هذه المساحة/],
 
   // Six hours were not enough, or the platform gave up on the file.
   ["file", /still processing after 6 hours|could not process the Reel|status:? ERROR/i],

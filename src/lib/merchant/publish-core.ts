@@ -25,11 +25,16 @@ import { ACCOUNT_GONE } from "@/lib/publishers/failure";
 import { publishToInstagram } from "@/lib/publishers/instagram";
 import { sanitizeIgOptions, type IgPostOptions } from "@/lib/publishers/instagram-options";
 import { parkInstagramContainer } from "@/lib/publishers/instagram-finish";
+import { takeDaily } from "@/lib/ai/slots";
 import { publishToYouTube } from "@/lib/publishers/youtube";
 import { getTikTokPostContext, publishPhotoToTikTok, publishToTikTok } from "@/lib/publishers/tiktok";
 import { tagPublishedPost } from "@/lib/shop/state";
 
 const APP_ORIGIN = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || SHOP_ORIGIN;
+
+/** YouTube uploads a workspace may start in a day, every plan. Google gives the whole app 300 a day, shared by every shop, and the video's bytes
+ *  pass through our server: one workspace in a loop must not use up everybody's day. A count that cannot be read never stops a post. */
+export const YT_UPLOADS_PER_DAY = 30;
 
 /** The connection provider behind each publish target. */
 const TARGET_PROVIDER = { FB: "META_FACEBOOK", IG: "META_INSTAGRAM", TT: "TIKTOK", YT: "YOUTUBE" } as const satisfies Record<Target, string>;
@@ -253,6 +258,9 @@ export async function publishForWorkspace(
     if (target === "YT") {
       // publishToYouTube downloads the video from its public Blob URL, then uploads it.
       const yt = input.youtube!;
+      if ((await takeDaily(ws.id, "yt_upload_day", 1, YT_UPLOADS_PER_DAY).catch(() => 1)) < 1) {
+        return { target, ok: false, error: m.ytDayLimit(YT_UPLOADS_PER_DAY) };
+      }
       const r = await publishToYouTube(ws.id, {
         title: yt.title.trim(),
         description: yt.description,

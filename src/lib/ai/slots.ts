@@ -71,6 +71,14 @@ export async function takeDaily(scope: string, metric: string, wanted: number, c
   return granted;
 }
 
+/** One unit of a per-month allowance: false when the month's `cap` is used up. Raised first and checked after, like takeDaily. */
+export async function takeMonthly(scope: string, metric: string, cap: number): Promise<boolean> {
+  const month = monthKey();
+  if ((await bump(scope, month, metric, 1)).count <= cap) return true;
+  await bump(scope, month, metric, -1);
+  return false;
+}
+
 /** Gives a place back (the picture could not be made), to the periods it was claimed in. */
 export async function refundSlot(scope: string, m: SlotMetric, at?: ClaimedSlot): Promise<void> {
   await db.usage.updateMany({ where: { tenantId: scope, month: at?.month ?? monthKey(), metric: m.month, count: { gt: 0 } }, data: { count: { decrement: 1 } } });

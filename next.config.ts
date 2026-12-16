@@ -20,6 +20,13 @@ const nextConfig: NextConfig = {
       { source: "/en/privacy", destination: "/privacy", permanent: true },
       { source: "/en/terms", destination: "/terms", permanent: true },
       { source: "/en/data-deletion", destination: "/data-deletion", permanent: true },
+      // Addresses people type by hand: a website page without its language (the saved language, else English), and the MCP address copied with the full stop of its sentence.
+      ...["pricing", "about", "features", "guides", "connect-ai", "compare", "answers", "facts"].flatMap((p) => [
+        { source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_lang", value: "ckb" }], destination: `/ku/${p}`, permanent: false },
+        { source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_lang", value: "ar" }], destination: `/ar/${p}`, permanent: false },
+        { source: `/${p}`, destination: `/en/${p}`, permanent: false },
+      ]),
+      { source: "/mcp.", destination: "/mcp", permanent: false },
     ];
   },
   // The website's pages say which language they are in with a header too (Bing reads it; the document element

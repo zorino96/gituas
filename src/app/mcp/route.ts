@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { authenticate } from "@/lib/mcp/auth";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { SITE_ORIGIN } from "@/lib/site/langs";
-import { takeCall } from "@/lib/mcp/rate";
+import { MCP_CALLS_PER_DAY, takeCall, takeWorkspaceCall } from "@/lib/mcp/rate";
 import { mcpInfoUrl } from "@/lib/mcp/public-info";
 import { claudeFilesOn } from "@/lib/mcp/claude-files";
 import { handleModern, isModernRequest } from "@/lib/mcp/modern";
@@ -28,6 +28,8 @@ export async function POST(req: Request): Promise<Response> {
   if (!mcpTenantAllowed(auth.tenantId)) return off();
   const wait = takeCall(auth.id);
   if (wait > 0) return rpcError(429, -32002, "Too many calls. Try again in a minute.", { "retry-after": String(wait) });
+  const rest = takeWorkspaceCall(auth.tenantId);
+  if (rest > 0) return rpcError(429, -32002, `This workspace has made ${MCP_CALLS_PER_DAY} calls in 24 hours, the most allowed; an AI app may be repeating itself. Try again later.`, { "retry-after": String(rest) });
   if (claudeFilesOn() && (await isModernRequest(req))) return handleModern(req, auth);
   return handleMcp(req, auth);
 }

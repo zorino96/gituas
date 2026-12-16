@@ -1580,6 +1580,7 @@ export const en: Dict = {
       igJpgOnly: "Instagram only accepts JPG photos.",
       ttNoSettings: "TikTok settings haven't been set.",
       igProcessing: "Instagram is still processing the video; it is published automatically within a few minutes.",
+      ytDayLimit: (n: number) => `${n} videos were uploaded to YouTube from this workspace today, the most in one day. You can continue tomorrow.`,
       ttIncomplete: (problems: string) => `TikTok settings are incomplete (${problems}).`,
       // Scheduling (src/lib/merchant/schedule.ts).
       noTiktokSchedule: "TikTok posts can't be scheduled — publish it now instead.",

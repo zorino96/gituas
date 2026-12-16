@@ -1601,6 +1601,7 @@ export const ckb = {
       igJpgOnly: "ئینستاگرام تەنها وێنەی JPG وەردەگرێت.",
       ttNoSettings: "ڕێکخستنەکانی تیکتۆک دیاری نەکراون.",
       igProcessing: "ئینستاگرام هێشتا ڤیدیۆکە ئامادە دەکات؛ لە چەند خولەکێکدا خۆکارانە بڵاو دەبێتەوە.",
+      ytDayLimit: (n: number) => `ئەمڕۆ ${n} ڤیدیۆ بۆ یوتیوب بارکراوە، کە زۆرترین ژمارەیە لە ڕۆژێکدا. سبەینێ دەتوانیت بەردەوام بیت.`,
       ttIncomplete: (problems: string) => `ڕێکخستنی تیکتۆک تەواو نییە (${problems}).`,
       // Scheduling (src/lib/merchant/schedule.ts).
       noTiktokSchedule: "بۆ تیکتۆک خشتەکردن نییە — ڕاستەوخۆ بڵاوی بکەرەوە.",

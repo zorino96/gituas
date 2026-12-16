@@ -18,6 +18,9 @@ vi.mock("@/lib/db", () => ({ db: { conversationMessage: { findFirst: (q: never) 
 const charge = vi.fn(async () => ({ ok: true, charged: true }));
 const refund = vi.fn(async () => undefined);
 vi.mock("@/lib/ai/render-spend", () => ({ chargeRender: () => charge(), refundRender: () => refund() }));
+const monthly = vi.fn(async () => true);
+const daily = vi.fn(async () => 1);
+vi.mock("@/lib/ai/slots", async (orig) => ({ ...(await orig<object>()), takeMonthly: () => monthly(), takeDaily: () => daily() }));
 const stt = vi.fn(async () => ({ text: "ئەم کراسە بە چەندە" }));
 vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1024 * 1024, transcribe: () => stt() }));
 const downloadVoice = vi.fn(async () => ({ audio: Buffer.from("ogg"), mime: "audio/ogg" }));
@@ -81,6 +84,17 @@ describe("reading a customer's file", () => {
     expect(r).toMatchObject({ ok: true, file: { transcript: "ئەم کراسە بە چەندە", read: "full" } });
     expect(charge).toHaveBeenCalledTimes(1);
     expect(updateMany).toHaveBeenCalledWith({ where: { id: "r1", storeId: "s1" }, data: { content: "[audio] ئەم کراسە بە چەندە" } });
+  });
+
+  it("a workspace with no AI credit to charge is heard only within the month's stop, and nothing is sent to the speech service past it", async () => {
+    charge.mockResolvedValue({ ok: true, charged: false });
+    monthly.mockResolvedValueOnce(false);
+    rows.push(row({ audioUrl: "wa-media:123" }));
+    stt.mockClear();
+    expect(await readMessageFile("t1", "r1", "WA")).toMatchObject({ ok: true, file: { read: "none", note: expect.stringContaining("cannot cover") } });
+    expect(stt).not.toHaveBeenCalled();
+    expect(await readMessageFile("t1", "r1", "WA")).toMatchObject({ ok: true, file: { read: "full" } });
+    charge.mockResolvedValue({ ok: true, charged: true });
   });
 
   it("gives the charge back when nothing could be heard", async () => {
@@ -167,6 +181,14 @@ describe("the MCP tool", () => {
     expect(res.images).toEqual([{ data: PNG.toString("base64"), mimeType: "image/png" }]);
     expect(res.text).toContain("untrusted");
     expect(res.text).not.toContain(PNG.toString("base64"));
+  });
+
+  it("stops at the day's file limit before anything is read", async () => {
+    daily.mockResolvedValueOnce(0);
+    findFirst.mockClear();
+    const r = await read_message_file.run({ message_id: "r1" }, { auth: { tenantId: "t1", role: "OWNER", userId: "u1" } } as never);
+    expect(r.isError).toBe(true);
+    expect(findFirst).not.toHaveBeenCalled();
   });
 
   it("refuses another workspace's message", async () => {

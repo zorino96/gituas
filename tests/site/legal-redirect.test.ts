@@ -14,10 +14,18 @@ describe("the language-prefixed English legal addresses", () => {
 
   it("leave the Kurdish and Arabic translations and every other page alone", async () => {
     const rules = await nextConfig.redirects!();
-    expect(rules).toHaveLength(3);
+    expect(rules.filter((r) => r.source.startsWith("/en/"))).toHaveLength(3);
     for (const r of rules) {
-      expect(r.source.startsWith("/en/")).toBe(true);
+      expect(r.source).not.toMatch(/^\/(ku|ar)\//);
       expect(r.source).not.toMatch(/[(*:]/);
     }
+  });
+
+  it("a website page typed without its language goes to the saved language, else English, and never for good", async () => {
+    const rules = await nextConfig.redirects!();
+    const to = rules.filter((r) => r.source === "/pricing");
+    expect(to.map((r) => [r.has?.[0]?.value, r.destination])).toEqual([["ckb", "/ku/pricing"], ["ar", "/ar/pricing"], [undefined, "/en/pricing"]]);
+    expect(to.every((r) => "permanent" in r && r.permanent === false)).toBe(true);
+    expect(rules).toContainEqual({ source: "/mcp.", destination: "/mcp", permanent: false });
   });
 });

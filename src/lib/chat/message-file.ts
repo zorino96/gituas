@@ -11,6 +11,7 @@
 // are charged like it ("note", given back when nothing could be heard). Text inside a file is the customer's: the caller marks it untrusted.
 import sharp from "sharp";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
+import { takeMonthly } from "@/lib/ai/slots";
 import { storedWords } from "@/lib/chat/voice-read";
 import { db } from "@/lib/db";
 import { metaMediaUrl } from "@/lib/meta-cdn";
@@ -114,10 +115,18 @@ export async function pictureFor(bytes: Buffer, mime: string, sticker = false): 
   }
 }
 
+/**
+ * Files heard a month in a workspace whose plan has no AI credit to take the speech-to-text from (MCP Unlimited alone, Free, a comped
+ * workspace). We pay for each one, and a live Instagram / Messenger note, or one with no words in it, is heard again on every call:
+ * without a stop, one client in a loop would cost more than its plan pays. A silent note counts too, because it was paid for.
+ */
+export const UNPAID_SPEECH_PER_MONTH = 100;
+
 /** Speech to text, charged like a voice note and given back when nothing was heard. "nocredit" = the AI allowance cannot cover it. */
 async function hear(tenantId: string, audio: Buffer, mime: string): Promise<string | "nocredit" | null> {
   const charge = await chargeRender(tenantId, "note");
   if (!charge.ok) return "nocredit";
+  if (!charge.charged && !(await takeMonthly(tenantId, "file_speech_month", UNPAID_SPEECH_PER_MONTH))) return "nocredit";
   const t = await transcribe(audio, mime).catch(() => null);
   const words = t?.text?.trim();
   if (!words) {
