@@ -477,8 +477,9 @@ describe("the shape of a story: vertical for Reels, wide 16:9 for YouTube", () =
     expect(isVideoFormat("square") || isVideoFormat(undefined) || isVideoFormat(169)).toBe(false);
   });
 
-  it("says in plain words, in every language, the ONE YouTube truth (a single video is downloaded and added in Publish or YouTube Studio; the daily plan can post to YouTube; uploads stay Private until Google's review ends) and that a wide video can still go to Facebook and Instagram", () => {
-    expect(en.video.formatHint).toMatch(/A single video is not uploaded to YouTube from here: download it and add it in Publish or in YouTube Studio \(YouTube keeps every upload Private until Google finishes reviewing Gituas\)/);
+  it("says in plain words, in every language, the ONE YouTube truth (a single video is downloaded and added in Publish or YouTube Studio; the daily plan can post to YouTube; no Private note now that YouTube uploads can be public) and that a wide video can still go to Facebook and Instagram", () => {
+    expect(en.video.formatHint).toMatch(/A single video is not uploaded to YouTube from here: download it and add it in Publish or in YouTube Studio\. /);
+    expect(en.video.formatHint).not.toMatch(/Private/);
     expect(en.video.formatHint).toMatch(/Your daily plan can post to YouTube by itself once you have said who can watch and whether it is made for kids/);
     expect(en.video.formatHint).not.toMatch(/Gituas does not upload to YouTube/);
     expect(en.video.formatHint).toMatch(/can still be posted to Facebook and Instagram/);
@@ -508,7 +509,7 @@ describe("the job card of a finished story: download, the caption with its credi
       expect(html).toContain(esc(v.youtubeNote));
       expect(html).toContain(esc(v.creditsTravel));
     }
-    expect(en.video.youtubeNote).toMatch(/download the video and add it in Publish or in YouTube Studio\. YouTube keeps every upload Private until Google finishes reviewing Gituas/);
+    expect(en.video.youtubeNote).toBe("To put it on YouTube: download the video and add it in Publish or in YouTube Studio.");
     expect(en.video.youtubeNote).not.toMatch(/Gituas does not post to YouTube/);
     expect(en.video.creditsTravel).toMatch(/photo credits must travel with the video/);
   });
@@ -619,7 +620,7 @@ describe("the words of this round, in every language", () => {
 
   it("states the attached-video line as the owner's own words and the honest one for pictures", () => {
     expect(en.assistant.done.videoNotUsedVideo).toBe("The attached video was not used in this new AI video, which follows only the pictures and the text. To change that video itself (cut, join, music, words), ask for an edit.");
-    expect(en.assistant.done.videoNotYouTube).toBe("This video was not sent to YouTube from here: download it and add it in Publish or in YouTube Studio. YouTube keeps every upload Private until Google finishes reviewing Gituas.");
+    expect(en.assistant.done.videoNotYouTube).toBe("This video was not sent to YouTube from here: download it and add it in Publish or in YouTube Studio.");
     expect(en.assistant.done.videoLengthStory).toBe("Length: about 60 to 70 seconds. If your idea asks for a short video, Gituas aims for about 30 seconds but cannot promise it.");
     expect(en.assistant.done.videoUsedAsWritten).toBe("Your idea was used exactly as you wrote it.");
     expect(en.assistant.done.videoFormatVertical).toBe("Format: vertical 9:16.");
@@ -666,8 +667,9 @@ describe("the daily plan on the Video screen: one plain line, with a way to swit
       expect(html).toContain(esc(v.routineExact));
       expect(html).toContain(esc(`${v.routineWhere}: Facebook + YouTube`));
       expect(html).toContain(esc(dicts[lang].publish.ytPrivacyOptions.public));
-      // YouTube keeps every upload Private until Google's review ends: said right there.
-      expect(html).toContain(esc(dicts[lang].publish.ytPrivate));
+      // The Private note is said only while Google's review keeps uploads Private (ytPrivate), and not now.
+      expect(html).not.toContain(esc(dicts[lang].publish.ytPrivate));
+      expect(render({ auto, dailyPlan: plan, ytPrivate: true }, lang)).toContain(esc(dicts[lang].publish.ytPrivate));
       // A way to switch the daily video off, and to remove the plan.
       expect(html).toContain(`>${esc(v.routineSwitchOff)}<`);
       expect(html).toContain(`>${esc(v.routineRemove)}<`);

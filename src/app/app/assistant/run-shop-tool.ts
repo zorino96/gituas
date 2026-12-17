@@ -6,6 +6,7 @@
 // Each tool goes through the same server action the app's own screens use, with that action's own checks and limits.
 
 import { adVideoEnabled } from "@/lib/advideo/enabled";
+import { isSoon } from "@/lib/platform/coming-soon";
 import { OWNER_PHOTOS_MAX } from "@/lib/advideo/owner-photos";
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
 import { excerptOf, resolveVideoPost, stripVoicePhrase } from "@/lib/advideo/source-post";
@@ -553,10 +554,10 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       if (!r.ok) return { ok: false, error: r.error };
       if (!plan) return { ok: true, text: a.done.setting };
       // What the saved plan really does, said once: it follows the owner's own plan, a general idea gets a different real case each day, a story told
-      // from memory or about a very recent case waits as a draft, and YouTube keeps every upload Private until Google's review ends.
+      // from memory or about a very recent case waits as a draft, and, while Google's review lasts, YouTube keeps every upload Private.
       const facts = [a.done.setting, a.done.dailyPlan, a.done.dailyCase];
       if (plan.kind === "story" && modeAfter === "PUBLISH") facts.push(a.done.dailyWaits);
-      if (plan.targets.includes("YT")) facts.push(t.publish.ytPrivate);
+      if (plan.targets.includes("YT") && isSoon("youtube_public")) facts.push(t.publish.ytPrivate);
       return { ok: true, text: facts.join("\n") };
     }
     default:

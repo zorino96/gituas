@@ -79,6 +79,7 @@ export function PublishClient({
   initial,
   scheduled: initialScheduled,
   ai,
+  ytPrivate = false,
 }: {
   workspaceId: string;
   accounts: Record<Target, string | null>;
@@ -90,6 +91,8 @@ export function PublishClient({
   scheduled: ScheduledRow[];
   /** AI pictures and videos in the composer. */
   ai?: AiMediaConfig | null;
+  /** True only while Google's review keeps every YouTube upload Private (coming-soon "youtube_public"); the note is shown only then. */
+  ytPrivate?: boolean;
 }) {
   const t = useT();
   const shortCopy = youtubeShortCopy(useLang());
@@ -109,6 +112,8 @@ export function PublishClient({
   const [caption, setCaption] = useState(initial?.caption ?? "");
   const [suggesting, startSuggest] = useTransition();
   const [captionError, setCaptionError] = useState<string | null>(null);
+  /** The draft an AI caption replaced, until the person undoes it or writes again. */
+  const [captionBefore, setCaptionBefore] = useState<string | null>(null);
 
   // shop product card — price questions on the published post get this product's card
   const [productId, setProductId] = useState(initial?.productId ?? "");
@@ -373,10 +378,14 @@ export function PublishClient({
 
   function suggest() {
     setCaptionError(null);
+    const before = caption;
     startSuggest(async () => {
-      const r = await suggestCaptionAction(caption);
-      if (r.ok) setCaption(r.caption);
-      else setCaptionError(friendlyError(r.error, t));
+      const r = await suggestCaptionAction(before);
+      if (r.ok) {
+        setCaption(r.caption);
+        // The person's own draft is never lost: one tap puts it back.
+        setCaptionBefore(before.trim() ? before : null);
+      } else setCaptionError(friendlyError(r.error, t));
     });
   }
 
@@ -777,7 +786,10 @@ export function PublishClient({
         rows={5}
         dir="auto"
         value={caption}
-        onChange={(e) => setCaption(e.target.value)}
+        onChange={(e) => {
+          setCaption(e.target.value);
+          setCaptionBefore(null);
+        }}
         placeholder={t.publish.captionPlaceholderShop}
         aria-label={t.publish.captionAria}
       />
@@ -788,6 +800,18 @@ export function PublishClient({
             <Sparkles size={14} aria-hidden="true" />
             {suggesting ? t.common.writing : t.publish.writeForMe}
           </button>
+          {captionBefore !== null && !suggesting && (
+            <button
+              type="button"
+              className="gm-btn quiet small"
+              onClick={() => {
+                setCaption(captionBefore);
+                setCaptionBefore(null);
+              }}
+            >
+              {t.publish.undoCaption}
+            </button>
+          )}
           <button type="button" className="gm-btn quiet small" onClick={() => setCaption((c) => mergeHashtags(c, CITY_TAGS))}>
             {t.publish.cityTags}
           </button>
@@ -928,7 +952,7 @@ export function PublishClient({
                 )}
               </div>
             )}
-            {tg === "YT" && !story && <p className="gm-hint">{t.publish.ytPrivate}</p>}
+            {tg === "YT" && !story && ytPrivate && <p className="gm-hint">{t.publish.ytPrivate}</p>}
             </Fragment>
           );
         })}

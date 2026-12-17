@@ -29,6 +29,7 @@ import { autoHold } from "./hold";
 import { subjectViewOf } from "./story-form";
 import { VideoClient, type VideoJobView } from "./video-client";
 import { zoneOf } from "@/lib/time-zone";
+import { isSoon } from "@/lib/platform/coming-soon";
 
 export const dynamic = "force-dynamic";
 // Starting a video runs its script and voice after the answer is sent (next/server after()); this is the room it has.
@@ -171,6 +172,7 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
       jobs={views}
       configure={can(ws.role, "configure")}
       workspaceId={ws.id}
+      ytPrivate={isSoon("youtube_public")}
       today={allow.today}
       aiPercent={aiState.percent}
       refs={refs.map((x) => ({ pathname: x.pathname, url: x.url, kind: x.kind, name: x.name, size: x.size }))}

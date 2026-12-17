@@ -4,6 +4,7 @@
 // in the chat, JPEG for Instagram, product matching, plan limits, the image and video switches) is the one and only copy.
 
 import { postProblem, storyAttachmentsNotUsed, storyPictures, type PostProblem } from "@/app/app/assistant/run-shop-tool";
+import { isSoon } from "@/lib/platform/coming-soon";
 import { videoChoice } from "@/app/app/video/choice";
 import { hasPlanArgs, ideaLength, mergeDailyPlan, PLAN_IDEA_MAX, type DailyArgs } from "@/app/app/video/daily-plan";
 import { storyTooShort, wantsWide } from "@/app/app/video/story-form";
@@ -302,7 +303,7 @@ async function dailyCard(ctx: ToolCtx, args: DailyArgs & { mode?: "OFF" | "DRAFT
     lines.push({ label: note, value: t.assistant.done.dailyCase });
     if ((args.mode ?? savedMode) === "PUBLISH") lines.push({ label: note, value: t.assistant.done.dailyWaits });
   }
-  if (plan.targets.includes("YT")) lines.push({ label: t.assistant.fields.youtube, value: t.publish.ytPrivate });
+  if (plan.targets.includes("YT") && isSoon("youtube_public")) lines.push({ label: t.assistant.fields.youtube, value: t.publish.ytPrivate });
   // What Confirm saves is what the card shows, even if the saved plan changes meanwhile: the whole plan is stored with the run.
   const pin: Record<string, unknown> = {
     idea: plan.brief,
@@ -619,7 +620,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "kind: \"story\" or \"ad\" (left out: what the page is for). format: \"vertical\" (default) or \"wide\" (16:9; a story only). review: true only when the owner asks Gituas to improve the idea first; left out or false, their words go straight to the video maker exactly as written. photos: false switches the Wikimedia Commons photographs off. " +
       "publishTo: where each day's video is posted by itself, a list of \"FB\", \"IG\", \"YT\" (the platforms the owner names; with none named and mode PUBLISH, every connected Facebook Page and Instagram account); mode PUBLISH needs it, DRAFT only makes the video and keeps it for the owner to read. " +
       "YouTube (YT) needs two answers that only the owner can give: youtubePrivacy (\"public\", \"unlisted\" or \"private\") and youtubeMadeForKids (true or false). When YT is wanted and the owner has not said them, ask ONE short question for both; never choose them. Everything else is act-first: decide it yourself and say it in one line. " +
-      "A story told from memory (its Wikipedia article could not be read) or about a very recent case is never posted by itself: it waits as a draft. YouTube keeps every upload Private until Google finishes reviewing Gituas. " + `${DAILY_VIDEO_RULE}`,
+      "A story told from memory (its Wikipedia article could not be read) or about a very recent case is never posted by itself: it waits as a draft. " + (isSoon("youtube_public") ? "YouTube keeps every upload Private until Google finishes reviewing Gituas. " : "") + `${DAILY_VIDEO_RULE}`,
     schema: SCHEMAS.set_daily_video,
     kinds: ["shop"],
     permission: "configure",

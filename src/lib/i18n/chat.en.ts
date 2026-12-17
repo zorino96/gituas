@@ -313,7 +313,7 @@ export const chatEn: typeof chatCkb = {
   settings: {
     sec:"Chat",
     title: "Chat and actions",
-    sub: "The chat does what you ask at once and tells you what it did. Only deleting something asks you to confirm first.",
+    sub: "The chat does what you ask at once and tells you what it did. Only deleting something asks you to confirm first. AI apps you connect (Claude, ChatGPT and others) work differently: they show you the exact text and wait for your yes before anything public.",
     levelsLabel: "How the chat acts",
     levels: {
       ASK: {

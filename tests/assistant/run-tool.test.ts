@@ -244,7 +244,7 @@ describe("runToolAction", () => {
       expect(lines).toContain("Photos: free ones from Wikimedia Commons where they are found.");
       expect(lines).toContain("Credits go in the caption and on the last scene.");
       expect(lines).toContain(en.assistant.done.videoNotYouTube);
-      expect(en.assistant.done.videoNotYouTube).toMatch(/not sent to YouTube from here: download it and add it in Publish or in YouTube Studio\. YouTube keeps every upload Private until Google finishes reviewing Gituas/);
+      expect(en.assistant.done.videoNotYouTube).toMatch(/not sent to YouTube from here: download it and add it in Publish or in YouTube Studio\.$/);
       // No review ran (the mocked action reports none): the result says the idea was used exactly as written.
       expect(lines.at(-1)).toBe(en.assistant.done.videoUsedAsWritten);
       expect(lines.join(" ")).not.toMatch(/vertical/);

@@ -13,6 +13,7 @@ import type { Prisma } from "@/generated/prisma/client";
 
 import { completeJson } from "@/lib/ai/provider";
 import { dict, getLang, type Dict } from "@/lib/i18n";
+import { CAPTION_LANG_NAME, captionLang } from "@/lib/merchant/caption-lang";
 import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "./data";
 import {
@@ -169,9 +170,11 @@ export async function suggestCaptionAction(
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   if (!can(ws.role, "draft")) return { ok: false, error: t.common.notAllowed };
   const ai = await aiForTenant(ws.id);
+  // The draft's own language, else the screen's: an English draft never comes back in Kurdish.
+  const lang = CAPTION_LANG_NAME[captionLang(notes, await getLang())];
   try {
     const caption = await aiText(
-      `Write a social media caption in Sorani Kurdish (Arabic script) for a small shop in Iraqi Kurdistan.
+      `Write a social media caption in ${lang} for a small shop.
 ${notes.trim() ? `What the merchant wrote about the post: """${notes.slice(0, 800)}"""` : "The merchant gave no notes; write a short, general, inviting caption."}
 Rules:
 - 2 to 4 short lines. A curiosity hook first.

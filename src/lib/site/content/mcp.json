@@ -60,7 +60,7 @@
     },
     {
      "q": "Can the AI post without asking me?",
-     "a": "No. It shows you the exact caption, reply or message and waits for your clear yes before anything public. Deleting a post and editing a published post need a second confirm."
+     "a": "No. It shows you the exact caption, reply or message and waits for your clear yes before anything public. Deleting a post and editing a published post need a second confirm. This is how the AI apps you connect (Claude, ChatGPT and others) work. The chat inside the Gituas app is different: it does what you ask at once and tells you what it did, and only deleting asks you first."
     },
     {
      "q": "Do I need to write any code?",
@@ -127,7 +127,7 @@
     },
     {
      "q": "ئایا AI دەتوانێت بێ پرسیارکردن پۆست بکات؟",
-     "a": "نەخێر. کەپشن و وەڵام و نامەی ورد پیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی. سڕینەوەی پۆست و دەستکاریکردنی پۆستێکی بڵاوکراوە پشتڕاستکردنەوەی دووەمیان دەوێت."
+     "a": "نەخێر. کەپشن و وەڵام و نامەی ورد پیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی. سڕینەوەی پۆست و دەستکاریکردنی پۆستێکی بڵاوکراوە پشتڕاستکردنەوەی دووەمیان دەوێت. ئەمە شێوازی کارکردنی ئەو ئەپانەی AIـیە کە دەیانبەستیتەوە (Claude، ChatGPT و ئەوانی تر). چاتی ناو ئەپی Gituas جیاوازە: ئەوەی داوای دەکەیت یەکسەر دەیکات و پێت دەڵێت چی کرد، و تەنها سڕینەوە پێشتر لێت دەپرسێت."
     },
     {
      "q": "ئایا پێویستە کۆد بنووسم؟",
@@ -194,7 +194,7 @@
     },
     {
      "q": "هل ينشر الذكاء الاصطناعي دون أن يسألني؟",
-     "a": "لا. يعرض عليك الوصف أو الرد أو الرسالة كما هي وينتظر موافقتك الواضحة قبل أي شيء علني. وحذف منشور وتعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ."
+     "a": "لا. يعرض عليك الوصف أو الرد أو الرسالة كما هي وينتظر موافقتك الواضحة قبل أي شيء علني. وحذف منشور وتعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ. هكذا تعمل تطبيقات الذكاء الاصطناعي التي تربطها (Claude وChatGPT وغيرها). أما المحادثة داخل تطبيق Gituas فمختلفة: تنفّذ ما تطلبه فورًا وتخبرك بما فعلت، والحذف وحده يسألك أولًا."
     },
     {
      "q": "هل أحتاج إلى كتابة كود؟",

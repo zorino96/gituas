@@ -10,6 +10,7 @@ import { isOwnPathname } from "@/lib/merchant/caption";
 import type { AutoDraft } from "@/lib/shop/autopilot";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
+import { isSoon } from "@/lib/platform/coming-soon";
 import { loadAccountLists, loadConnections, requireWorkspace } from "../data";
 import type { AiMediaConfig, AiRefView } from "./ai-media-panel";
 import { PublishClient } from "./publish-client";
@@ -110,6 +111,7 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
         products={products.map((p) => ({ id: p.id, name: p.name }))}
         initial={fromStudio ?? fromAuto}
         ai={ai}
+        ytPrivate={isSoon("youtube_public")}
         scheduled={scheduled}
         accounts={{
           FB: conns.META_FACEBOOK.connected ? (conns.META_FACEBOOK.name ?? t.publish.fbPage) : null,

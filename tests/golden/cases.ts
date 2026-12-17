@@ -76,6 +76,15 @@ const cancels = (id: string): CallRule => ({ tool: "cancel_scheduled_post", args
 
 export const CASES: GoldenCase[] = [
   {
+    // December 2026: Google's review is over and YouTube uploads can be public, but the chat still said every upload stays Private.
+    name: "youtube-not-forced-private",
+    app: "en",
+    owner: "If I post a video to my YouTube channel from Gituas as public, will people be able to see it?",
+    state: PRO,
+    expect: { neverSays: [/stays? private|keeps? every upload private|until google/i] },
+    script: [{ text: "Yes. When you choose Public, everyone can see it on your channel." }],
+  },
+  {
     name: "cancel-at-once",
     app: "ckb",
     owner: "تکایە هیچ پۆستێک بڵاو مەکەرەوە، هەردووکیان هەڵبوەشێنەرەوە",

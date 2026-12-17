@@ -63,9 +63,10 @@ describe("the knowledge sheet's video section", () => {
     expect(sheet).toMatch(/a video is vertical 9:16 \(for Reels, Stories and TikTok\) by default; a story can be made wide 16:9 for YouTube/);
     expect(sheet).toMatch(/an ad is always vertical/);
     // ONE YouTube truth: a single video is downloaded and added in Publish or YouTube Studio; the daily plan can post to YouTube by itself once the
-    // owner has said who may watch and whether it is made for kids; YouTube keeps every upload Private until Google's review ends.
+    // owner has said who may watch and whether it is made for kids.
     expect(sheet).toMatch(/A single AI video is not uploaded to YouTube from the Video section or the chat: the owner downloads the finished video in the Video section \(the Download and Copy caption buttons give the file and its caption with the photo credits\) and adds it in Publish \(YouTube needs a video\) or in YouTube Studio/);
-    expect(sheet).toMatch(/YouTube keeps every upload Private until Google finishes reviewing Gituas/);
+    // YouTube uploads can be public: the sheet no longer says Private (the chat's rules say it only while the review flag is on).
+    expect(sheet).not.toMatch(/Private until Google/);
     expect(sheet).toMatch(/The daily video plan below can post to YouTube by itself, once the owner has said who may watch and whether the videos are made for kids/);
     expect(sheet).not.toMatch(/Gituas does not upload to YouTube/);
     expect(sheet).toMatch(/A video the owner attaches in the chat is edited/);

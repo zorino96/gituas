@@ -114,6 +114,8 @@ interface Props {
   refLimits: { images: number; videos: number; imageMb: number; videoMb: number };
   plan: PlanView | null;
   notes: string;
+  /** True only while Google's review keeps every YouTube upload Private (coming-soon "youtube_public"). */
+  ytPrivate?: boolean;
 }
 
 /** Statuses in which something is still going on: the page refreshes itself. */
@@ -135,7 +137,7 @@ function LangControl({ value, onChange, label, disabled }: { value: VideoLang; o
 const AD_TOPIC_MAX = 300;
 const STORY_TOPIC_MAX = 1200;
 
-export function VideoClient({ storeId, stores, canFb, canIg, products, allowances, auto, dailyPlan, autoHold, defaultLang = "ckb", defaultKind = "ad", jobs, configure, workspaceId, today, aiPercent, refs, refLimits, plan, notes }: Props) {
+export function VideoClient({ storeId, stores, canFb, canIg, products, allowances, auto, dailyPlan, autoHold, defaultLang = "ckb", defaultKind = "ad", jobs, configure, workspaceId, today, aiPercent, refs, refLimits, plan, notes, ytPrivate = false }: Props) {
   const router = useRouter();
   const t = useT();
   const v = t.video;
@@ -378,7 +380,7 @@ export function VideoClient({ storeId, stores, canFb, canIg, products, allowance
 
       <RefsCard storeId={storeId} workspaceId={workspaceId} refs={refs} limits={refLimits} />
 
-      {configure && <AutoCard storeId={storeId} auto={auto} plan={dailyPlan ?? null} hold={autoHold ?? null} allowances={allowances} canPublish={canFb || canIg} />}
+      {configure && <AutoCard storeId={storeId} auto={auto} plan={dailyPlan ?? null} hold={autoHold ?? null} allowances={allowances} canPublish={canFb || canIg} ytPrivate={ytPrivate} />}
 
       <p className="gm-sec">{v.listSec}</p>
       {jobs.length === 0 ? (
@@ -632,7 +634,7 @@ const routineIdea = (text: string): string => {
  * (the daily video then goes back to the usual one the page decides). Where it is posted is only what the daily video really does: the plan's
  * platforms count when it posts by itself, otherwise it only keeps the video for the owner to read.
  */
-function RoutineLine({ storeId, plan, mode, saved, onOff }: { storeId: string; plan: VideoAutoPlan; mode: string; saved: Props["auto"]; onOff: () => void }) {
+function RoutineLine({ storeId, plan, mode, saved, onOff, ytPrivate }: { storeId: string; plan: VideoAutoPlan; mode: string; saved: Props["auto"]; onOff: () => void; ytPrivate: boolean }) {
   const t = useT();
   const v = t.video;
   const pub = t.publish;
@@ -662,7 +664,7 @@ function RoutineLine({ storeId, plan, mode, saved, onOff }: { storeId: string; p
         {posts && plan.youtube ? ` · YouTube: ${pub.ytPrivacyOptions[plan.youtube.privacy]}` : ""}
       </p>
       {mode === "OFF" && <p className="gm-hint" style={{ margin: 0 }}>{v.routineIsOff}</p>}
-      {posts && plan.targets.includes("YT") && <p className="gm-hint" style={{ margin: 0 }}>{pub.ytPrivate}</p>}
+      {posts && ytPrivate && plan.targets.includes("YT") && <p className="gm-hint" style={{ margin: 0 }}>{pub.ytPrivate}</p>}
       <div className="gm-row" style={{ flexWrap: "wrap", marginTop: 8 }}>
         {mode !== "OFF" && (
           <button type="button" className="gm-btn small" disabled={pending} onClick={() => run(() => saveVideoAutoAction(storeId, { mode: "OFF", tier: saved.tier, hour: saved.hour }), onOff)}>
@@ -678,7 +680,7 @@ function RoutineLine({ storeId, plan, mode, saved, onOff }: { storeId: string; p
   );
 }
 
-function AutoCard({ storeId, auto, plan, hold, allowances, canPublish }: { storeId: string; auto: Props["auto"]; plan: VideoAutoPlan | null; hold: AutoHold | null; allowances: Props["allowances"]; canPublish: boolean }) {
+function AutoCard({ storeId, auto, plan, hold, allowances, canPublish, ytPrivate }: { storeId: string; auto: Props["auto"]; plan: VideoAutoPlan | null; hold: AutoHold | null; allowances: Props["allowances"]; canPublish: boolean; ytPrivate: boolean }) {
   const t = useT();
   const v = t.video;
   const zone = useZone();
@@ -695,7 +697,7 @@ function AutoCard({ storeId, auto, plan, hold, allowances, canPublish }: { store
         <p className="gm-hint" style={{ marginTop: 0 }}>
           {v.autoSub}
         </p>
-        {plan && <RoutineLine storeId={storeId} plan={plan} mode={mode} saved={auto} onOff={() => setMode("OFF")} />}
+        {plan && <RoutineLine storeId={storeId} plan={plan} mode={mode} saved={auto} onOff={() => setMode("OFF")} ytPrivate={ytPrivate} />}
         {hold && (
           <p className="gm-note warn" role="status">
             {v.autoHold[hold]}
