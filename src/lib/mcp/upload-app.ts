@@ -54,7 +54,8 @@ button:disabled{opacity:.6;cursor:default}
   function send(m){window.parent.postMessage(m,"*")}
   function request(method,params){var id=nextId++;send({jsonrpc:"2.0",id:id,method:method,params:params||{}});return new Promise(function(res,rej){waiting[id]=[res,rej];setTimeout(function(){if(waiting[id]){delete waiting[id];rej(new Error("timeout"))}},30000)})}
   function notify(method,params){send({jsonrpc:"2.0",method:method,params:params||{}})}
-  function size(){notify("ui/notifications/size-changed",{width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight})}
+  // The box's own height: the document's would never shrink below the frame the host already gave it.
+  function size(){var b=$("box");notify("ui/notifications/size-changed",{width:b.offsetWidth,height:Math.ceil(b.getBoundingClientRect().height)})}
   function render(){
     $("title").textContent=kind==="video"?w.vid:w.img;
     if(!used){$("pick").textContent=t?(kind==="video"?w.pickVid:w.pickImg):w.wait;$("pick").disabled=!t}
@@ -105,7 +106,7 @@ button:disabled{opacity:.6;cursor:default}
     var c=(r&&r.hostContext)||{};if(c.locale)setLang(c.locale);notify("ui/notifications/initialized");
   }).catch(function(){fromOpenAi()});
   fromOpenAi();
-  new ResizeObserver(size).observe(document.body);
+  new ResizeObserver(size).observe($("box"));
 })();
 </script></body></html>`;
 }
