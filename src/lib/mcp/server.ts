@@ -69,12 +69,18 @@ const CHAT_FILE_RULE =
 const offered = (auth: Pick<McpAuth, "client" | "fromClaude" | "tenantId">): McpToolDef[] =>
   auth.client === "openai" ? [...mcpTools, ...openAiTools] : claudeFilesFor(auth) ? [...mcpTools, claudeFileTool] : mcpTools;
 
+/**
+ * The file rule first, and out of the long read-before-write sentence: an app reads the start of a long instruction list and may never reach its
+ * end, and this is the rule that saves the person an upload page. The upload rule it replaces stays for every other app.
+ */
+const fileRuleFirst = (text: string): string => `${CHAT_FILE_RULE} ${text.replace(`; ${UPLOAD_RULE}`, ".")}`;
+
 /** The instructions for one caller. ChatGPT gets no payment link (plan-voice.ts), so its instructions name none; every other app reads instructionsNow() as it is. */
 export function instructionsFor(auth: Pick<McpAuth, "client" | "fromClaude" | "tenantId">): string {
   const text = instructionsNow();
-  if (claudeFilesFor(auth)) return text.replace(UPLOAD_RULE, CHAT_FILE_RULE);
+  if (claudeFilesFor(auth)) return fileRuleFirst(text);
   if (auth.client !== "openai") return text;
-  return text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan.").replace(UPLOAD_RULE, CHAT_FILE_RULE);
+  return fileRuleFirst(text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan."));
 }
 
 /** What ChatGPT reads to show its sign-in again when the connection lacks a permission (its own key; no other app gets it). */
