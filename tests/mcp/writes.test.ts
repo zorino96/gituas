@@ -156,7 +156,7 @@ describe("registration", () => {
     // The four core writes, then the Batch 1 tools (G-33): every one acts on ONE customer who wrote first, or changes a setting the app's own screens change. No broadcast: the one batch tool, reply_to_comments, answers people who commented on the account's own posts (owner decision 2026-12-07: whatever the user asks must get done).
     expect(names.filter((n) => !/^(list_|get_)/.test(n)).sort()).toEqual(
       [
-        "create_whatsapp_template", "delete_whatsapp_template", "edit_whatsapp_template", "post_now", "private_reply", "reply_to_comment", "reply_to_comments", "request_whatsapp_phone", "schedule_post", "send_message", "send_order_notice", "send_shop_location",
+        "add_file_from_url", "create_whatsapp_template", "delete_whatsapp_template", "edit_whatsapp_template", "post_now", "private_reply", "reply_to_comment", "reply_to_comments", "request_whatsapp_phone", "schedule_post", "send_message", "send_order_notice", "send_shop_location",
         "send_whatsapp_template", "set_ice_breakers", "set_order_notices", "set_persistent_menu", "set_shop_location", "set_whatsapp_ice_breakers",
         // Batch 2, WhatsApp (OC-3-WA): one customer who wrote first each (a list, a contact, a reaction), block / unblock one customer, the public profile, a chat QR code. Nothing in bulk.
         "send_whatsapp_interactive", "send_whatsapp_extra", "block_whatsapp_user", "create_whatsapp_qr", "set_whatsapp_profile",

@@ -48,7 +48,7 @@ export function sortOf(b: Buffer): Sort | null {
   return null;
 }
 
-async function download(raw: string, deps: ChatFileDeps, deadline: number): Promise<Buffer> {
+export async function download(raw: string, deps: ChatFileDeps, deadline: number, notOpen = "The chat's file address did not open; it may have expired. Attaching the file again gives a new one."): Promise<Buffer> {
   let url = checkUrl(raw);
   for (let hop = 0; hop <= HOPS; hop++) {
     if (url.protocol !== "https:") throw new FileProblem("The file address is not https.");
@@ -60,7 +60,7 @@ async function download(raw: string, deps: ChatFileDeps, deadline: number): Prom
       url = checkUrl(to, url);
       continue;
     }
-    if (r.status !== 200) throw new FileProblem("The chat's file address did not open; it may have expired. Attaching the file again gives a new one.");
+    if (r.status !== 200) throw new FileProblem(notOpen);
     if (r.cut) throw new FileProblem(`The file is too large for this tool. ${USE_LINK}`);
     return r.body;
   }

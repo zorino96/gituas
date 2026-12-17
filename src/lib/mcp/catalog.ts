@@ -33,6 +33,7 @@ export const NAME_TO_PLATFORM: Record<string, P> = {
   get_plan: "general",
   get_connect_link: "general",
   get_upload_link: "general",
+  add_file_from_url: "general",
   get_coming_soon: "general",
   post_now: "general",
   schedule_post: "general",

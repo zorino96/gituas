@@ -255,11 +255,11 @@ describe("the plan's limits, per AI app", () => {
 });
 
 describe("what tools/list says about signing in and risk", () => {
-  it("every tool (85, and add_chat_files for ChatGPT) names its OAuth scope in _meta.securitySchemes, for every app", async () => {
+  it("every tool (86, and add_chat_files for ChatGPT) names its OAuth scope in _meta.securitySchemes, for every app", async () => {
     const { mcpTools } = await import("@/lib/mcp/tools");
     for (const app of ["claude", "chatgpt"]) {
       const { tools } = await rpc(app, "tools/list");
-      expect(tools).toHaveLength(app === "chatgpt" ? 86 : 85);
+      expect(tools).toHaveLength(app === "chatgpt" ? 87 : 86);
       expect(tools.some((t: Row) => t.name === "add_chat_files")).toBe(app === "chatgpt");
       for (const t of tools.filter((x: Row) => x.name !== "add_chat_files")) expect(t._meta, t.name).toEqual({ securitySchemes: [{ type: "oauth2", scopes: [mcpTools.find((x) => x.name === t.name)!.scope] }] });
     }
@@ -268,9 +268,9 @@ describe("what tools/list says about signing in and risk", () => {
   it("only these write tools are not destructive: they add something new or hand over a link", async () => {
     const { tools } = await rpc("claude", "tools/list");
     const writes = tools.filter((t: Row) => !t.annotations.readOnlyHint);
-    expect(writes).toHaveLength(48);
+    expect(writes).toHaveLength(49);
     // An automatic rule is added, paused or switched back on: nothing is lost, and it can be paused or deleted later (delete_rule is destructive).
-    expect(writes.filter((t: Row) => !t.annotations.destructiveHint).map((t: Row) => t.name).sort()).toEqual(["create_rule", "create_whatsapp_qr", "create_whatsapp_template", "get_connect_link", "get_upload_link", "pause_rule", "post_tiktok", "resume_rule", "schedule_post"]);
+    expect(writes.filter((t: Row) => !t.annotations.destructiveHint).map((t: Row) => t.name).sort()).toEqual(["add_file_from_url", "create_rule", "create_whatsapp_qr", "create_whatsapp_template", "get_connect_link", "get_upload_link", "pause_rule", "post_tiktok", "resume_rule", "schedule_post"]);
     for (const name of ["update_page_info", "set_messenger_profile", "set_persistent_menu", "set_ice_breakers", "set_whatsapp_ice_breakers", "set_whatsapp_profile", "set_shop_location", "set_order_notices", "set_instagram_comments", "set_youtube_thumbnail", "edit_whatsapp_template", "hide_comment", "send_typing_or_seen"]) {
       expect(tools.find((t: Row) => t.name === name).annotations, name).toMatchObject({ readOnlyHint: false, destructiveHint: true, openWorldHint: true });
     }

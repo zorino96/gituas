@@ -23,13 +23,13 @@ import { withZone } from "@/lib/zone-scope";
 export const SERVER_INFO = {
   name: "gituas",
   title: MCP_TITLE,
-  version: "1.0.5",
+  version: "1.0.6",
   websiteUrl: mcpInfoUrl(),
   icons: [{ src: MCP_LOGO_URL, mimeType: "image/png", sizes: ["512x512"] }],
 };
 
 const UPLOAD_RULE =
-  "get_upload_link, then list_media, for a file to post. When the file is on a computer where you can run commands, upload it yourself with the link's upload API (in the description of get_upload_link) and use the mediaId, instead of giving the user the link.";
+  "For a file to post: when the file has a public https address (a shared Drive or Dropbox link, or the address of a file another tool made), add_file_from_url returns its media_id, so do this yourself. Otherwise get_upload_link, then list_media. When the file is on a computer where you can run commands, upload it yourself with the link's upload API (in the description of get_upload_link) and use the mediaId, instead of giving the user the link.";
 
 /**
  * How the model should use the tools: the ONE place for behaviour rules. Tool descriptions state facts only (src/lib/mcp/tools/text.ts), as the
@@ -63,7 +63,7 @@ export function instructionsNow(env: Record<string, string | undefined> = proces
 
 /** ChatGPT and Claude can hand over a file of the conversation itself, so the person is not sent to an upload page. */
 const CHAT_FILE_RULE =
-  "add_chat_files before posting or sending a picture or video of this conversation, whether the user attached it or it was generated here: it returns the media_id, so do this yourself and do not send the user to an upload page. Only when add_chat_files fails or the file is not in the conversation: get_upload_link, then list_media.";
+  "add_chat_files before posting or sending a picture or video of this conversation, whether the user attached it or it was generated here: it returns the media_id, so do this yourself and do not send the user to an upload page. Only when add_chat_files fails or the file is not in the conversation: add_file_from_url for a public https address, else get_upload_link, then list_media.";
 
 /** Every tool one caller may be offered: ChatGPT, and Claude where its file transfers are switched on, each have their own add_chat_files. */
 const offered = (auth: Pick<McpAuth, "client" | "fromClaude" | "tenantId">): McpToolDef[] =>
