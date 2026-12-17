@@ -20,6 +20,7 @@ import type { McpToolDef } from "@/lib/mcp/tools/types";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { withZone } from "@/lib/zone-scope";
 import { UPLOAD_APP_MIME, UPLOAD_APP_URI, uploadAppHtml, uploadAppResourceMeta } from "@/lib/mcp/upload-app";
+import { GEMINI_FILE_RULE, geminiWaits } from "@/lib/mcp/file-hints";
 
 export const SERVER_INFO = {
   name: "gituas",
@@ -67,19 +68,22 @@ const CHAT_FILE_RULE =
   "add_chat_files before posting or sending a picture or video of this conversation, whether the user attached it or it was generated here: it returns the media_id, so do this yourself and do not send the user to an upload page. Only when add_chat_files fails or the file is not in the conversation: add_file_from_url for a public https address, else call get_upload_link right away without asking first (where the app can, it shows an upload box in the chat for the same file), then list_media.";
 
 /** Every tool one caller may be offered: ChatGPT, and Claude where its file transfers are switched on, each have their own add_chat_files. */
-const offered = (auth: Pick<McpAuth, "client" | "fromClaude" | "tenantId">): McpToolDef[] =>
+type Caller = Pick<McpAuth, "client" | "fromClaude" | "fromGemini" | "uploadDeclared" | "tenantId">;
+
+const offered = (auth: Caller): McpToolDef[] =>
   auth.client === "openai" ? [...mcpTools, ...openAiTools] : claudeFilesFor(auth) ? [...mcpTools, claudeFileTool] : mcpTools;
 
 /**
  * The file rule first, and out of the long read-before-write sentence: an app reads the start of a long instruction list and may never reach its
  * end, and this is the rule that saves the person an upload page. The upload rule it replaces stays for every other app.
  */
-const fileRuleFirst = (text: string): string => `${CHAT_FILE_RULE} ${text.replace(`; ${UPLOAD_RULE}`, ".")}`;
+const fileRuleFirst = (text: string, rule = CHAT_FILE_RULE): string => `${rule} ${text.replace(`; ${UPLOAD_RULE}`, ".")}`;
 
 /** The instructions for one caller. ChatGPT gets no payment link (plan-voice.ts), so its instructions name none; every other app reads instructionsNow() as it is. */
-export function instructionsFor(auth: Pick<McpAuth, "client" | "fromClaude" | "tenantId">): string {
+export function instructionsFor(auth: Caller): string {
   const text = instructionsNow();
   if (claudeFilesFor(auth)) return fileRuleFirst(text);
+  if (geminiWaits(auth)) return fileRuleFirst(text, GEMINI_FILE_RULE);
   if (auth.client !== "openai") return text;
   return fileRuleFirst(text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan."));
 }

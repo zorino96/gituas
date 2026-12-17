@@ -68,9 +68,21 @@ function serverFor(auth: McpAuth): Server {
   return server;
 }
 
+/** Whether this request's own _meta says the app can send files. Read from a copy of the body; a body that does not parse says no. */
+async function requestDeclaresUpload(req: Request): Promise<boolean> {
+  try {
+    const body = obj(await req.clone().json());
+    return declaresUpload(obj(obj(body.params)._meta));
+  } catch {
+    return false;
+  }
+}
+
 export async function handleModern(req: Request, auth: McpAuth): Promise<Response> {
+  // A Gemini request that declares file uploads gets add_chat_files and the chat-file rule (claude-files.ts), the rest the website note (file-hints.ts).
+  const who: McpAuth = auth.fromGemini && (await requestDeclaresUpload(req)) ? { ...auth, uploadDeclared: true } : auth;
   // No tool list ever changes while a person is connected, so no subscription stream is kept open.
-  const handler = createMcpHandler(() => serverFor(auth), { legacy: "reject", responseMode: "json", maxSubscriptions: 0 });
+  const handler = createMcpHandler(() => serverFor(who), { legacy: "reject", responseMode: "json", maxSubscriptions: 0 });
   const res = await handler.fetch(req);
   if (res.status === 400) console.warn("mcp 400 (2026-07-28)");
   return res;

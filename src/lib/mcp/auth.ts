@@ -2,7 +2,7 @@
 // { userId, tenantId, role, scopes }. Cookies are never read. Only SHA-256 digests are looked up; the role is re-read from
 // Membership on every request, so a removed or demoted member loses access at once.
 import { db } from "@/lib/db";
-import { clientFamily, isClaudeClient, type ClientFamily } from "@/lib/mcp/client-trust";
+import { clientFamily, isClaudeClient, isGeminiClient, type ClientFamily } from "@/lib/mcp/client-trust";
 import { canUseAssistant, type Role } from "@/lib/workspace/roles";
 import { touchActive } from "@/lib/workspace/team-active";
 import { parseScopes, sha256hex, type McpScope } from "@/lib/mcp/tokens";
@@ -20,16 +20,21 @@ export interface McpAuth {
   client?: ClientFamily;
   /** Set when the token belongs to an OAuth client Claude registered: only there can a file of the conversation be sent to us (claude-files.ts). */
   fromClaude?: true;
+  /** Set when the token belongs to an OAuth client the Gemini app registered (file-hints.ts tells its users to upload on the website). */
+  fromGemini?: true;
+  /** Set for one request whose app declared it can send files (MCP 2026-07-28 files extension; modern.ts). */
+  uploadDeclared?: true;
   /** The workspace's time zone when it is not Baghdad's: the clock of every time a tool takes or returns. */
   zone?: string;
 }
 
 /** The app behind a grant, from the redirect addresses its OAuth client registered. Unknown or unreadable: nothing (the default wording). */
-async function appOf(clientId: string): Promise<Pick<McpAuth, "client" | "fromClaude">> {
+async function appOf(clientId: string): Promise<Pick<McpAuth, "client" | "fromClaude" | "fromGemini">> {
   try {
     const client = await db.mcpClient.findUnique({ where: { clientId }, select: { redirectUris: true } });
     const family = client ? clientFamily(client.redirectUris) : undefined;
     if (family) return { client: family };
+    if (client && isGeminiClient(client.redirectUris)) return { fromGemini: true };
     return client && isClaudeClient(client.redirectUris) ? { fromClaude: true } : {};
   } catch {
     return {};

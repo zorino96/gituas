@@ -23,7 +23,9 @@ export const CLAUDE_FILE_TOOL = "add_chat_files";
 /** MCP_CLAUDE_FILES: unset = off (the endpoint speaks only the older protocol, as before); workspace ids = those only; * = every workspace. */
 const setting = () => (process.env.MCP_CLAUDE_FILES ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 export const claudeFilesOn = (): boolean => setting().length > 0;
-export const claudeFilesFor = (auth: Pick<McpAuth, "fromClaude" | "tenantId">): boolean => !!auth.fromClaude && (setting().includes("*") || setting().includes(auth.tenantId));
+/** Claude's connections; and a Gemini request that itself declares it can send files (the standard extension), so Gemini needs no change here once Google lets it. */
+export const claudeFilesFor = (auth: Pick<McpAuth, "fromClaude" | "fromGemini" | "uploadDeclared" | "tenantId">): boolean =>
+  (!!auth.fromClaude || (!!auth.fromGemini && !!auth.uploadDeclared)) && (setting().includes("*") || setting().includes(auth.tenantId));
 
 /** The file object, copied from Anthropic's page: a changed property or required list makes Claude stop recognising it. */
 const FILE_SCHEMA = {

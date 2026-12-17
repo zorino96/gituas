@@ -48,6 +48,14 @@ export function isClaudeClient(redirectUris: readonly string[]): boolean {
   });
 }
 
+/** True when the client registered with Google's connector sign-in address (the Gemini app's custom connected apps use oauth-redirect*.googleusercontent.com). */
+export function isGeminiClient(redirectUris: readonly string[]): boolean {
+  return redirectUris.some((uri) => {
+    const r = hostOf(uri);
+    return r?.scheme === "https" && /^oauth-redirect(-[a-z]+)?\.googleusercontent\.com$/.test(r.host);
+  });
+}
+
 /** The brand a client name imitates when its redirect address is not that brand's; null when nothing looks off. */
 export function imitatedBrand(clientName: string, redirectUri: string): string | null {
   const brand = BRANDS.find((b) => b.match.test(clientName));

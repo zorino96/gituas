@@ -78,7 +78,8 @@ import { db } from "@/lib/db";
 import { linkTools } from "@/lib/mcp/tools/links";
 import { mcpTools } from "@/lib/mcp/tools";
 import { readTools } from "@/lib/mcp/tools/reads";
-import { toolsFor } from "@/lib/mcp/server";
+import { instructionsFor, toolsFor } from "@/lib/mcp/server";
+import { isGeminiClient } from "@/lib/mcp/client-trust";
 
 const auth = (o: Partial<McpAuth> = {}): McpAuth => ({ kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read", "post"], ...o });
 const tool = (n: string) => linkTools.find((t) => t.name === n)!;
@@ -288,6 +289,32 @@ describe("upload link and /api/mcp/upload", () => {
     const pre = uploadOptions();
     expect(pre.status).toBe(204);
     expect(pre.headers.get("access-control-allow-methods")).toContain("PUT");
+  });
+
+  it("tells a Gemini user to upload on the website until Gemini itself declares it can send files", async () => {
+    process.env.MCP_CLAUDE_FILES = "*";
+    try {
+      const gem = await tool("get_upload_link").run({ kind: "video" }, { auth: auth({ fromGemini: true }) });
+      expect(gem.text).toContain("Gemini cannot send pictures or videos from its chat to Gituas yet");
+      expect(instructionsFor(auth({ fromGemini: true })).startsWith("A picture or video attached in this Gemini chat")).toBe(true);
+      expect(toolsFor(auth({ fromGemini: true })).some((t) => t.name === "add_chat_files")).toBe(false);
+      // The day Gemini declares file uploads, the note goes and the direct tool comes, with no change in Gituas.
+      const ready = auth({ fromGemini: true, uploadDeclared: true });
+      expect((await tool("get_upload_link").run({ kind: "video" }, { auth: ready })).text).not.toContain("Gemini cannot");
+      expect(instructionsFor(ready).startsWith("add_chat_files before posting")).toBe(true);
+      expect(toolsFor(ready).some((t) => t.name === "add_chat_files")).toBe(true);
+      // Every other app is untouched.
+      expect((await tool("get_upload_link").run({ kind: "image" }, { auth: auth() })).text).not.toContain("Gemini");
+      expect(instructionsFor(auth())).not.toContain("Gemini");
+    } finally {
+      delete process.env.MCP_CLAUDE_FILES;
+    }
+  });
+
+  it("knows Gemini's connector sign-in address and nothing that only looks like it", () => {
+    expect(isGeminiClient(["https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1"])).toBe(true);
+    expect(isGeminiClient(["https://oauth-redirect-sandbox.googleusercontent.com/a/x"])).toBe(true);
+    expect(isGeminiClient(["https://oauth-redirect.googleusercontent.com.evil.example/r/x", "http://oauth-redirect.googleusercontent.com/r/x", "https://evil.googleusercontent.com/r/x"])).toBe(false);
   });
 
   it("tells ChatGPT, and only ChatGPT, how an out-of-date connection gets the direct file tool", async () => {
