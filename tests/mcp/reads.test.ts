@@ -150,6 +150,15 @@ describe("list_media", () => {
     expect(q.where).toEqual({ tenantId: "tenant-B" });
     expect(Object.keys(q.select).sort()).toEqual(["createdAt", "id", "kind"]);
     expect(JSON.parse(r.text.split("\n")[0])).toEqual({ count: 1, media: [{ id: "m1", kind: "image", uploaded: "2026-12-01T10:00:00.000Z" }] });
+    // An earlier upload is never the picture of this chat (an app once posted an old picture with a new story).
+    expect(r.text).toContain("never post an earlier upload in its place");
+    expect(r.text).not.toContain("Refresh");
+  });
+
+  it("tells ChatGPT how an out-of-date connection gets the direct file tool", async () => {
+    db.mcpMedia.findMany.mockResolvedValue([]);
+    const r = await call("list_media", {}, auth({ client: "openai" }));
+    expect(r.text).toContain("add_chat_files is not among your Gituas tools");
   });
 });
 

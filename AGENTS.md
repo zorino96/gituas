@@ -20,3 +20,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - Deploy only with `npm run ship` (`npm run ship -- --check` runs every check without deploying). Never run `railway up` by hand.
 - Every fixed chat fault gets a golden case in `tests/golden/cases.ts` (`scripts/golden.mts` replays them with the real model), so the same fault cannot come back unseen.
+- A new or changed MCP tool reaches a ChatGPT connection only after the person refreshes it (ChatGPT keeps the tool list it saw when Gituas was added). Never let an everyday flow depend on a new tool alone: keep the old way working, and say the refresh step in a tool RESULT that old connections already call (results are live; see `src/lib/mcp/file-hints.ts`).

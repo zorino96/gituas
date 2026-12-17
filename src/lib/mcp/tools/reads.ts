@@ -17,6 +17,7 @@ import { can } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 import { soonNote, soonSentence } from "@/lib/platform/coming-soon";
 import { toolText } from "@/lib/mcp/tools/text";
+import { OLD_MEDIA_NOTE, OPENAI_REFRESH_HINT } from "@/lib/mcp/file-hints";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 
 /** The most characters of one result (about 20 KB). */
@@ -248,7 +249,9 @@ const list_media: McpToolDef = {
         select: { id: true, kind: true, createdAt: true },
       });
       const media = rows.map((m) => ({ id: m.id, kind: m.kind, uploaded: m.createdAt.toISOString() }));
-      return out({ count: media.length, media }, `${plural(media.length, "uploaded file")}.`, false);
+      const note = media.length ? ` ${OLD_MEDIA_NOTE}` : "";
+      const refresh = c.auth.client === "openai" ? ` ${OPENAI_REFRESH_HINT}` : "";
+      return out({ count: media.length, media }, `${plural(media.length, "uploaded file")}.${note}${refresh}`, false);
     } catch {
       return refuse("Could not read that right now. Try again in a moment.");
     }

@@ -248,6 +248,14 @@ describe("upload link and /api/mcp/upload", () => {
     expect(h.links[0]).toMatchObject({ purpose: "upload", tenantId: "t1", payload: { kind: "video" } });
   });
 
+  it("tells ChatGPT, and only ChatGPT, how an out-of-date connection gets the direct file tool", async () => {
+    const gpt = await tool("get_upload_link").run({ kind: "image" }, { auth: auth({ client: "openai" }) });
+    expect(gpt.text).toContain("add_chat_files is not among your Gituas tools");
+    expect(gpt.text).toContain("press Refresh");
+    const other = await tool("get_upload_link").run({ kind: "image" }, { auth: auth() });
+    expect(other.text).not.toContain("Refresh");
+  });
+
   it("presign then complete gives a media id once, for this workspace", async () => {
     const t = await mk("image");
     const p = await post({ t, step: "presign", contentType: "image/jpeg", size: 1000 });

@@ -11,6 +11,7 @@ import { soonEntry, soonNote } from "@/lib/platform/coming-soon";
 import { loadSoonFacts } from "@/lib/platform/coming-soon-facts";
 import { PLANS_PAGE, planWords } from "@/lib/mcp/plan-voice";
 import { toolText } from "@/lib/mcp/tools/text";
+import { uploadLinkHint } from "@/lib/mcp/file-hints";
 import type { McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 
 const w = mcpWords("en");
@@ -115,7 +116,7 @@ const get_upload_link: McpToolDef = {
       if ((await linkRoom(c.auth.tenantId, "upload")) < 1) return refuse(TOO_MANY_LINKS);
       const link = await createLink({ purpose: "upload", userId: c.auth.userId, tenantId: c.auth.tenantId, payload: { kind } });
       const data = { kind, link: link.url, expiresInMinutes: MINUTES };
-      return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.` };
+      return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.${uploadLinkHint(c.auth)}` };
     } catch {
       return refuse("Could not make the link right now. Try again in a moment.");
     }
