@@ -53,7 +53,10 @@ function serverFor(auth: McpAuth): Server {
     const ours = name === CLAUDE_FILE_TOOL && claudeFilesFor(auth) && toolsFor(auth).some((t) => t.name === name);
     if (!ours) return (await inner(auth, "tools/call", { name, arguments: args ?? {} })) as never;
     const state = ctx.mcpReq.requestState();
-    const r = await claudeFileCall(auth, args, { canUpload: declaresUpload(obj(ctx.mcpReq.envelope)), requestState: state === undefined ? undefined : String(state) });
+    const canUpload = declaresUpload(obj(ctx.mcpReq.envelope));
+    // One line per call (no ids, no file names): whether the app said it can upload, and which step this is.
+    console.warn(`mcp add_chat_files: upload=${canUpload ? "declared" : "not declared"} step=${state === undefined ? "first" : "second"}`);
+    const r = await claudeFileCall(auth, args, { canUpload, requestState: state === undefined ? undefined : String(state) });
     if (r.kind === "mismatch") throw new ProtocolError(-32602, "requestState does not belong to this call, or it has expired or was used.");
     if (r.kind === "unsupported") {
       throw new ProtocolError(-32021, "This app can't send files to this connector, so the tool didn't run.", { requiredCapabilities: { extensions: { [FILES_EXTENSION]: { upload: {} } } } });

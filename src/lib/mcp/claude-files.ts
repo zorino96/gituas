@@ -47,7 +47,8 @@ export const CLAUDE_FILE_INPUT = {
   required: ["files"],
 };
 
-const CANNOT = "This app cannot send files to this connector, so nothing was stored. get_upload_link gives a personal link for the file instead.";
+const CANNOT =
+  "This app cannot send files to this connector, so nothing was stored. Call get_upload_link now, without asking first: it shows an upload box in this chat where the user picks the same file with one tap, and a link where no box appears.";
 
 export const claudeFileTool: McpToolDef = {
   name: CLAUDE_FILE_TOOL,
@@ -59,8 +60,11 @@ export const claudeFileTool: McpToolDef = {
   scope: "post",
   inputSchema: { files: z.array(z.unknown().meta(FILE_SCHEMA)).min(1).max(MAX_CHAT_FILES).describe(FILES_TEXT) },
   annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
-  // A call of the older protocol has no way to carry the bytes.
-  run: async () => ({ text: CANNOT, isError: true }),
+  // A call of the older protocol has no way to carry the bytes. One line, so the logs tell an app on the older protocol from one that never calls.
+  run: async () => {
+    console.warn("mcp add_chat_files: called on the older protocol (no file transfer)");
+    return { text: CANNOT, isError: true };
+  },
 };
 
 const filesShape = z

@@ -64,7 +64,7 @@ export function instructionsNow(env: Record<string, string | undefined> = proces
 
 /** ChatGPT and Claude can hand over a file of the conversation itself, so the person is not sent to an upload page. */
 const CHAT_FILE_RULE =
-  "add_chat_files before posting or sending a picture or video of this conversation, whether the user attached it or it was generated here: it returns the media_id, so do this yourself and do not send the user to an upload page. Only when add_chat_files fails or the file is not in the conversation: add_file_from_url for a public https address, else get_upload_link, then list_media.";
+  "add_chat_files before posting or sending a picture or video of this conversation, whether the user attached it or it was generated here: it returns the media_id, so do this yourself and do not send the user to an upload page. Only when add_chat_files fails or the file is not in the conversation: add_file_from_url for a public https address, else call get_upload_link right away without asking first (where the app can, it shows an upload box in the chat for the same file), then list_media.";
 
 /** Every tool one caller may be offered: ChatGPT, and Claude where its file transfers are switched on, each have their own add_chat_files. */
 const offered = (auth: Pick<McpAuth, "client" | "fromClaude" | "tenantId">): McpToolDef[] =>
