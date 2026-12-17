@@ -2,13 +2,16 @@
 //   { t, step: "presign", contentType, size } -> { uploadUrl, pathname }   one file straight from the browser to storage (R2)
 //   { t, step: "complete" }                    -> { mediaId }               the link is used up and the file gets a media id
 // The link (15 min, single use) is the only credential: no cookies are read. The types, size and files a day are the ones of
-// /api/app/upload (shared in src/lib/upload-rules.ts). The file never passes through here or through the AI app.
+// /api/app/upload (shared in src/lib/upload-rules.ts). On these two steps the file never passes through here or through the AI app.
+// PUT /api/mcp/upload?t=... (the upload box inside an AI app's chat) is the one way the bytes come through here: see PUT below.
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { consumeLink, peekLink, setLinkPayload, type LinkInfo } from "@/lib/mcp/links";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { can, type Role } from "@/lib/workspace/roles";
-import { head, presignPut, publicUrl, withRandomSuffix } from "@/lib/storage";
+import { del, head, presignPut, publicUrl, put, withRandomSuffix } from "@/lib/storage";
+import { bytesOf } from "@/lib/mcp/claude-files";
+import { FileProblem, MAX_CHAT_FILE_BYTES, readyFile } from "@/lib/mcp/tools/chat-files";
 import { takeUploadSpace, uploadRuleFor } from "@/lib/upload-rules";
 import { DAY_FULL, MONTH_FULL } from "@/lib/upload-words";
 
@@ -17,8 +20,11 @@ export const dynamic = "force-dynamic";
 
 const KIND_TYPES = { image: ["image/jpeg", "image/png", "image/webp"], video: ["video/mp4", "video/quicktime"] } as const;
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov" };
-const NO_STORE = { "cache-control": "no-store" };
 
+// The upload box inside an AI app's chat (src/lib/mcp/upload-app.ts) runs on the app's own sandbox origin, so these answers may be read
+// from any origin. No cookie is ever read here: the link's token is the only credential, as on the upload page.
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, PUT, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "600" };
+const NO_STORE = { "cache-control": "no-store", ...CORS };
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status, headers: NO_STORE });
 const WHY: Record<string, [string, number]> = {
   invalid: ["This link is not valid.", 400],
@@ -92,6 +98,60 @@ export async function POST(req: Request): Promise<NextResponse> {
     return fail("Invalid request");
   } catch (err) {
     // The messages of the shared rules are plain sentences; anything else stays inside.
+    const m = err instanceof Error ? err.message : "";
+    return fail([DAY_FULL, MONTH_FULL, "File too large", "File type not allowed", "Not allowed"].includes(m) ? m : "Upload refused");
+  }
+}
+
+/** The browser of the in-chat upload box asks first (CORS preflight) before its PUT. */
+export function OPTIONS(): Response {
+  return new Response(null, { status: 204, headers: NO_STORE });
+}
+
+/**
+ * PUT /api/mcp/upload?t=...: the in-chat upload box (src/lib/mcp/upload-app.ts) sends the file itself, with its Content-Type and length.
+ * The chat's frame may not write to the storage host (its CORS lets only gituas.com in), so the bytes come here and are stored from here,
+ * read from their own bytes (readyFile: pictures as JPEG, videos as they are). The link is used up only once the file is stored, so a
+ * dropped connection can be tried again with the same box.
+ */
+export async function PUT(req: Request): Promise<NextResponse> {
+  if (!mcpEnabled()) return fail("Not found", 404);
+  const t = new URL(req.url).searchParams.get("t");
+  try {
+    const seen = await peekLink(t, "upload");
+    if (!seen.ok) {
+      const [msg, status] = WHY[seen.reason];
+      return fail(msg, status);
+    }
+    const link = seen.link;
+    if (!mcpTenantAllowed(link.tenantId)) return fail("Not found", 404);
+    const ws = await workspaceOf(link);
+    if (!ws) return fail("Not allowed", 403);
+    const kind = link.payload.kind === "video" ? "video" : "image";
+    const contentType = (req.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    if (!(KIND_TYPES[kind] as readonly string[]).includes(contentType)) return fail("File type not allowed");
+    const size = Number(req.headers.get("content-length") ?? "");
+    if (!Number.isInteger(size) || size <= 0) return fail("Invalid request");
+    const rule = await uploadRuleFor(ws, `merchant/${ws.id}/mcp/${kind}.${EXT[contentType]}`);
+    if (size > rule.max) return fail("File too large");
+    if (size > MAX_CHAT_FILE_BYTES) return fail(`This box takes files up to ${Math.round(MAX_CHAT_FILE_BYTES / 1048576)} MB. Use the upload page for a larger one.`, 413);
+    await takeUploadSpace(ws.id, size);
+    const body = await bytesOf(req, size);
+    if (!body) return fail("The file did not arrive. Try again.");
+    const ready = await readyFile(body);
+    if (ready.kind !== kind) return fail("File type not allowed");
+    const key = withRandomSuffix(`merchant/${ws.id}/mcp/${ready.kind}.${ready.ext}`);
+    const stored = await put(key, ready.body, { contentType: ready.type });
+    const used = await consumeLink(t, "upload", { userId: link.userId, tenantId: link.tenantId });
+    if (!used.ok) {
+      await del(key).catch(() => undefined);
+      const [msg, status] = WHY[used.reason];
+      return fail(msg, status);
+    }
+    const media = await db.mcpMedia.create({ data: { tenantId: ws.id, userId: link.userId, url: stored.url, pathname: stored.pathname, kind: ready.kind }, select: { id: true } });
+    return NextResponse.json({ mediaId: media.id, kind: ready.kind }, { headers: NO_STORE });
+  } catch (err) {
+    if (err instanceof FileProblem) return fail(err.message);
     const m = err instanceof Error ? err.message : "";
     return fail([DAY_FULL, MONTH_FULL, "File too large", "File type not allowed", "Not allowed"].includes(m) ? m : "Upload refused");
   }

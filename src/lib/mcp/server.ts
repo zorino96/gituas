@@ -19,6 +19,7 @@ import { openAiText } from "@/lib/mcp/tools/text";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { withZone } from "@/lib/zone-scope";
+import { UPLOAD_APP_MIME, UPLOAD_APP_URI, uploadAppHtml, uploadAppResourceMeta } from "@/lib/mcp/upload-app";
 
 export const SERVER_INFO = {
   name: "gituas",
@@ -120,10 +121,15 @@ export function buildServer(auth: McpAuth, tools: McpToolDef[] = offered(auth)):
       async (args: Record<string, unknown>) => {
         // The only way into a tool: as the token's person, in the token's workspace, on its clock.
         const r = await withZone(auth.zone, () => withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth })));
-        return { content: [{ type: "text" as const, text: r.text }, ...(r.images ?? []).map((i) => ({ type: "image" as const, data: i.data, mimeType: i.mimeType }))], ...(r.isError ? { isError: true } : {}), ...(r.needsScope && auth.client === "openai" ? { _meta: signInAgain(r.needsScope) } : {}) };
+        const meta = { ...(r.meta ?? {}), ...(r.needsScope && auth.client === "openai" ? signInAgain(r.needsScope) : {}) };
+        return { content: [{ type: "text" as const, text: r.text }, ...(r.images ?? []).map((i) => ({ type: "image" as const, data: i.data, mimeType: i.mimeType }))], ...(r.isError ? { isError: true } : {}), ...(Object.keys(meta).length ? { _meta: meta } : {}) };
       },
     );
   }
+  // The in-chat upload box that get_upload_link's listing names (MCP Apps); apps without MCP Apps never read it.
+  server.registerResource("gituas-upload", UPLOAD_APP_URI, { title: "Gituas upload", description: "A box in the chat to add a picture or video to Gituas.", mimeType: UPLOAD_APP_MIME }, async () => ({
+    contents: [{ uri: UPLOAD_APP_URI, mimeType: UPLOAD_APP_MIME, text: uploadAppHtml(), _meta: uploadAppResourceMeta() }],
+  }));
   return server;
 }
 

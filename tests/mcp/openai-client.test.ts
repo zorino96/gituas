@@ -261,7 +261,11 @@ describe("what tools/list says about signing in and risk", () => {
       const { tools } = await rpc(app, "tools/list");
       expect(tools).toHaveLength(app === "chatgpt" ? 87 : 86);
       expect(tools.some((t: Row) => t.name === "add_chat_files")).toBe(app === "chatgpt");
-      for (const t of tools.filter((x: Row) => x.name !== "add_chat_files")) expect(t._meta, t.name).toEqual({ securitySchemes: [{ type: "oauth2", scopes: [mcpTools.find((x) => x.name === t.name)!.scope] }] });
+      for (const t of tools.filter((x: Row) => x.name !== "add_chat_files")) {
+        const scheme = { securitySchemes: [{ type: "oauth2", scopes: [mcpTools.find((x) => x.name === t.name)!.scope] }] };
+        // get_upload_link also names the in-chat upload box (MCP Apps, upload-app.ts).
+        expect(t._meta, t.name).toEqual(t.name === "get_upload_link" ? { ...scheme, ui: { resourceUri: "ui://gituas/upload-v1.html" }, "openai/outputTemplate": "ui://gituas/upload-v1.html" } : scheme);
+      }
     }
   });
 

@@ -159,7 +159,7 @@ async function secondCall(auth: McpAuth, args: unknown, requestState: string): P
 }
 
 /** Reads a body of exactly `size` bytes, or null. */
-async function bytesOf(req: Request, size: number): Promise<Buffer | null> {
+export async function bytesOf(req: Request, size: number): Promise<Buffer | null> {
   if (!req.body) return null;
   const parts: Uint8Array[] = [];
   let got = 0;

@@ -37,7 +37,10 @@ function declaresUpload(envelope: Json): boolean {
 }
 
 function serverFor(auth: McpAuth): Server {
-  const server = new Server(SERVER_INFO, { capabilities: { tools: {}, extensions: { [FILES_EXTENSION]: { upload: {} } } }, instructions: instructionsFor(auth) });
+  const server = new Server(SERVER_INFO, { capabilities: { tools: {}, resources: {}, extensions: { [FILES_EXTENSION]: { upload: {} } } }, instructions: instructionsFor(auth) });
+  // The in-chat upload box (upload-app.ts) is a resource of the same inner server.
+  server.setRequestHandler("resources/list", async () => (await inner(auth, "resources/list", {})) as never);
+  server.setRequestHandler("resources/read", async (request) => (await inner(auth, "resources/read", { uri: request.params.uri })) as never);
   server.setRequestHandler("tools/list", async () => {
     const { tools } = (await inner(auth, "tools/list", {})) as { tools: Json[] };
     const out = tools.map((t) => (t.name === CLAUDE_FILE_TOOL && claudeFilesFor(auth) ? { ...t, inputSchema: CLAUDE_FILE_INPUT } : t));

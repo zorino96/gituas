@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   daily: 1, space: true,
   stored: null as null | { size: number; contentType: string },
   presigned: [] as string[],
+  puts: [] as Row[],
   seq: 0,
 }));
 
@@ -63,9 +64,14 @@ vi.mock("@/lib/storage", () => ({
     if (!h.stored) throw new Error("nf");
     return h.stored;
   },
+  put: async (pathname: string, body: Buffer, o: Row) => {
+    h.puts.push({ pathname, size: body.length, type: o.contentType });
+    return { url: `https://media.example/${pathname}`, pathname };
+  },
+  del: async () => undefined,
 }));
 
-import { POST as uploadRoute } from "@/app/api/mcp/upload/route";
+import { OPTIONS as uploadOptions, POST as uploadRoute, PUT as uploadPut } from "@/app/api/mcp/upload/route";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { consumeLink, createLink, LINK_TTL_MS, LINKS_PER_HOUR, linkTokenWellFormed, peekLink } from "@/lib/mcp/links";
 import { db } from "@/lib/db";
@@ -88,6 +94,7 @@ beforeEach(() => {
   h.links.length = 0;
   h.media.length = 0;
   h.presigned.length = 0;
+  h.puts.length = 0;
   h.members.length = 0;
   h.members.push({ userId: "u1", tenantId: "t1", role: "OWNER", tenant: { kind: "MERCHANT" } });
   h.usage = { cap: 2, have: { META_FACEBOOK: 0, META_INSTAGRAM: 0, TIKTOK: 0, YOUTUBE: 0 } };
@@ -246,6 +253,41 @@ describe("upload link and /api/mcp/upload", () => {
     const r = await tool("get_upload_link").run({ kind: "video" }, { auth: auth() });
     expect(r.isError).toBeFalsy();
     expect(h.links[0]).toMatchObject({ purpose: "upload", tenantId: "t1", payload: { kind: "video" } });
+  });
+
+  it("hands the in-chat upload box its link token in _meta, and names the box in the listing", async () => {
+    const r = await tool("get_upload_link").run({ kind: "image" }, { auth: auth() });
+    const m = r.meta?.["gituas/upload"] as Row;
+    expect(m).toMatchObject({ kind: "image" });
+    expect(m.t).toBe(tokenOf(linkIn(r.text)));
+    expect(tool("get_upload_link").meta).toMatchObject({ ui: { resourceUri: "ui://gituas/upload-v1.html" } });
+  });
+
+  it("the in-chat box: PUT stores the file once, as a picture of this workspace, readable from any origin", async () => {
+    const sharp = (await import("sharp")).default;
+    const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#16846e" } }).png().toBuffer();
+    const t = await mk("image");
+    const put = (body: Buffer, type = "image/png", token = t) =>
+      uploadPut(new Request(`https://gituas.com/api/mcp/upload?t=${encodeURIComponent(token)}`, { method: "PUT", body: new Uint8Array(body), headers: { "content-type": type, "content-length": String(body.length) } })) as unknown as Promise<Response>;
+    expect((await put(png, "video/mp4")).status).toBe(400);
+    const ok = await put(png);
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("access-control-allow-origin")).toBe("*");
+    const { mediaId, kind } = await ok.json();
+    expect(kind).toBe("image");
+    expect(h.media.find((x) => x.id === mediaId)).toMatchObject({ tenantId: "t1", userId: "u1", kind: "image" });
+    expect(h.puts).toEqual([expect.objectContaining({ type: "image/jpeg" })]);
+    expect(h.puts[0].pathname).toMatch(/^merchant\/t1\/mcp\/image-rand\.jpg$/);
+    // Used once: the same box cannot store a second file.
+    expect((await put(png)).status).toBe(410);
+    expect(h.puts).toHaveLength(1);
+    // Bytes that are no picture are refused and the link stays usable.
+    const t2 = await mk("image");
+    expect((await put(Buffer.from("<html>not a picture at all</html>"), "image/png", t2)).status).toBe(400);
+    expect((await put(png, "image/png", t2)).status).toBe(200);
+    const pre = uploadOptions();
+    expect(pre.status).toBe(204);
+    expect(pre.headers.get("access-control-allow-methods")).toContain("PUT");
   });
 
   it("tells ChatGPT, and only ChatGPT, how an out-of-date connection gets the direct file tool", async () => {

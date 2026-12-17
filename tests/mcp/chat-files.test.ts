@@ -82,6 +82,22 @@ describe("the listing", () => {
     expect(instructions).toContain("add_chat_files before posting");
   });
 
+  it("serves the in-chat upload box as an MCP Apps resource that may only talk to gituas.com", async () => {
+    const server = buildServer(auth({ client: "other" }));
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const c = new Client({ name: "scan", version: "1" });
+    await Promise.all([server.connect(b), c.connect(a)]);
+    const listed = (await c.listTools()).tools.find((x) => x.name === "get_upload_link") as any;
+    const uri = listed._meta.ui.resourceUri;
+    const r = (await c.readResource({ uri })).contents[0] as any;
+    expect(r.mimeType).toBe("text/html;profile=mcp-app");
+    expect(r._meta.ui.csp.connectDomains).toEqual(["https://gituas.com"]);
+    expect(r.text).toContain("ui/initialize");
+    expect(r.text).toContain("/api/mcp/upload?t=");
+    // No outside script or style: the strict default rules of every host allow it.
+    expect(r.text).not.toMatch(/<script[^>]+src=|<link[^>]+href=/i);
+  });
+
   it("is hidden from every other app, whose instructions do not name it", async () => {
     const { tools, instructions } = await list("other");
     expect(tools.some((x) => x.name === "add_chat_files")).toBe(false);

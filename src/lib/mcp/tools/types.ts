@@ -17,6 +17,8 @@ export interface McpToolResult {
   needsScope?: McpScope;
   /** Nothing was read (e.g. a "coming soon" answer): the day's read count gives back the place it took (read-fence.ts). */
   uncounted?: boolean;
+  /** The result's _meta: read by an app's in-chat view (upload-app.ts), not shown to the model. */
+  meta?: Record<string, unknown>;
 }
 
 export interface McpToolDef {

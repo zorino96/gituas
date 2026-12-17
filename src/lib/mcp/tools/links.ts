@@ -4,7 +4,8 @@ import { z } from "zod";
 import type { OAuthProvider } from "@/generated/prisma/client";
 import { wrapForModel } from "@/lib/chat/wrap";
 import { mcpWords } from "@/lib/i18n/mcp-words";
-import { createLink, linkRoom, LINK_TTL_MS } from "@/lib/mcp/links";
+import { createLink, linkRoom, LINK_TTL_MS, tokenIn } from "@/lib/mcp/links";
+import { UPLOAD_APP_TOOL_META, UPLOAD_META_KEY } from "@/lib/mcp/upload-app";
 import { accountUsage } from "@/lib/oauth/account-limit";
 import { can } from "@/lib/workspace/roles";
 import { soonEntry, soonNote } from "@/lib/platform/coming-soon";
@@ -108,6 +109,8 @@ const get_upload_link: McpToolDef = {
   scope: "post",
   inputSchema: { kind: z.enum(["image", "video"]) },
   annotations: NOT_READ_ONLY,
+  // An app with MCP Apps shows an upload box under the answer, so the person picks the file without leaving the chat (upload-app.ts).
+  meta: UPLOAD_APP_TOOL_META,
   async run(args, c) {
     if (!can(c.auth.role, "publish")) return refuse("This workspace role may not use this tool.");
     const kind = args.kind === "video" ? "video" : args.kind === "image" ? "image" : "";
@@ -116,7 +119,10 @@ const get_upload_link: McpToolDef = {
       if ((await linkRoom(c.auth.tenantId, "upload")) < 1) return refuse(TOO_MANY_LINKS);
       const link = await createLink({ purpose: "upload", userId: c.auth.userId, tenantId: c.auth.tenantId, payload: { kind } });
       const data = { kind, link: link.url, expiresInMinutes: MINUTES };
-      return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.${uploadLinkHint(c.auth)}` };
+      return {
+        text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes. Where this app shows Gituas' upload box under this answer, the user can pick the file there instead; the box then writes the media id into the chat.${uploadLinkHint(c.auth)}`,
+        meta: { [UPLOAD_META_KEY]: { t: tokenIn(link.url), kind, link: link.url } },
+      };
     } catch {
       return refuse("Could not make the link right now. Try again in a moment.");
     }
