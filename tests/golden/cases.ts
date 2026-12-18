@@ -328,6 +328,26 @@ export const CASES: GoldenCase[] = [
     script: [{ calls: [["set_auto_replies", { on: true, shop: "Gituas" }]] }, { text: "وەڵامی خۆکار بۆ پەیجی Gituas داگیرسا." }],
   },
   {
+    // "Send them the tutorial video on my page": the rule's message must carry the post's own link (it once went out without it).
+    name: "rule-sends-own-post-link",
+    app: "ckb",
+    owner: "ڕێسایەکی جێگیر دانێ: هەر کەس لە ژێر پۆستی ڤیدیۆی فێرکارییەکە کۆمێنتی کرد، ڤیدیۆکەی بە نامە بۆ بنێرە. ڤیدیۆکە لە پەیجی فەیسبووکەکەمدا پۆستکراوە",
+    state: PRO,
+    tools: {
+      list_facebook_posts: { data: { posts: [{ id: "100_200", text: "Tutorial: how to connect Moon Shine", link: "https://www.facebook.com/reel/900800700/", comments: 0, likes: 0 }] } },
+      preview_rule: { data: { valid: true, problems: [], warnings: [] } },
+      create_rule: { ok: true, text: "The rule is on." },
+    },
+    expect: {
+      calls: [{ tool: "create_rule", args: (a) => JSON.stringify(a).includes("facebook.com/reel/900800700"), about: "the text carries the post's link" }],
+    },
+    script: [
+      { calls: [["list_facebook_posts", {}]] },
+      { calls: [["create_rule", { spec: { v: 1, name: "Tutorial video", trigger: { channel: "comment", platforms: ["META_FACEBOOK"], posts: [{ post: "100_200" }] }, actions: [{ do: "reply", publicLine: "standard", texts: { default: "ڤیدیۆی فێرکارییەکە: https://www.facebook.com/reel/900800700/" } }], limits: { perDay: 200, perPersonPerDay: 1 } } }]] },
+      { text: "ڕێساکە دانرا: هەر کەس کۆمێنت بکات ڤیدیۆکەی بە نامە بۆ دەچێت." },
+    ],
+  },
+  {
     name: "only-our-platforms",
     app: "ar",
     owner: "على أي منصات تستطيع نشر منشوراتي؟",

@@ -111,6 +111,22 @@ function cleanPath(node: unknown, segs: string[], corpus: string): unknown {
 }
 
 /** The model's arguments with every free-text field cleaned (links, numbers and handles the person never typed are removed). */
+/** The read tools that list the shop's OWN posts, as the platform gives them (never a customer's text). */
+const OWN_POST_TOOLS = new Set(["list_facebook_posts", "get_post_insights", "list_instagram_posts", "list_youtube_videos"]);
+const PLATFORM_LINK = /^https:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com|fb\.watch|instagram\.com|youtube\.com|youtu\.be|tiktok\.com)\/\S+$/i;
+
+/** The platform permalinks in a list of the shop's own posts (fields named link, permalink, url or permalinkUrl). */
+export function ownPostLinks(data: unknown, depth = 0): string[] {
+  if (depth > 6 || data === null || typeof data !== "object") return [];
+  if (Array.isArray(data)) return data.slice(0, 100).flatMap((x) => ownPostLinks(x, depth + 1));
+  const out: string[] = [];
+  for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
+    if (typeof v === "string" && /^(link|permalink|url|permalinkUrl|permalink_url)$/.test(k) && PLATFORM_LINK.test(v)) out.push(v);
+    else if (v && typeof v === "object") out.push(...ownPostLinks(v, depth + 1));
+  }
+  return out;
+}
+
 function cleanTextFields(tool: { textFields?: readonly string[] }, args: unknown, corpus: string): unknown {
   if (!tool.textFields?.length || !args || typeof args !== "object") return args;
   let out: unknown = args;
@@ -140,7 +156,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
 
   const runMap = new Map(priorRuns.map((r) => [r.id, r]));
   const everyAttachment = attachmentsOf([...priorRows, userRow], priorRuns, actor.tenantId);
-  const corpus = ownerCorpus([...priorRows.filter((r) => r.role === "user").map((r) => r.content), input.text], input.ownerFacts);
+  let corpus = ownerCorpus([...priorRows.filter((r) => r.role === "user").map((r) => r.content), input.text], input.ownerFacts);
   const snap = await deps.snapshot();
   const written = answerLanguageOf(input.text);
   const fileNote = input.attachments.length ? `\n[attached: ${input.attachments.map((a) => `${a.id} (${a.kind})`).join(", ")}]` : "";
@@ -199,6 +215,9 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         const res = await withTimeout(tool.run({ ...ctx, deadline: deps.now() + left }, parsed.data), left);
         const untrusted = typeof tool.untrusted === "function" ? tool.untrusted(ctx) : !!tool.untrusted;
         if (untrusted) tainted = readUntrusted = true;
+        // The platform's own addresses of the shop's own posts count as the owner's: "send them the video on my page" may carry its link.
+        const own = OWN_POST_TOOLS.has(tool.name) ? ownPostLinks(res.data) : [];
+        if (own.length) corpus = `${corpus}\n${ownerCorpus(own)}`;
         didWork = true;
         if (tool.name === "more_tools") {
           open.add((parsed.data as { group: string }).group);
