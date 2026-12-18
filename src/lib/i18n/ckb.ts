@@ -770,7 +770,7 @@ export const ckb = {
 
     // media
     badType: "تەنیا وێنەی JPG/PNG/WEBP یان ڤیدیۆی MP4/MOV.",
-    tooBig: "فایلەکە لە ٢٥٠ مێگابایت گەورەترە.",
+    tooBig: "فایلەکە لە ١ گێگابایت گەورەترە.",
     uploadFailed: (msg: string) => `بارکردن سەرکەوتوو نەبوو: ${msg}`,
     uploadAria: "بارکردن",
     /** imageToJpeg (to-jpeg.ts) throws these when a PNG or WebP cannot be redrawn as JPEG. */
@@ -781,7 +781,7 @@ export const ckb = {
     uploading: (percent: number) => `بارکردن… ${num(percent)}٪`,
     remove: "لابردن",
     dropTitle: "وێنە یان ڤیدیۆ هەڵبژێرە",
-    dropHint: "JPG، PNG، MP4 — تا ٢٥٠ مێگابایت",
+    dropHint: "JPG، PNG، MP4 — تا ١ گێگابایت",
 
     // caption
     captionSec: "دەق",

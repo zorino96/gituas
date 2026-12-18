@@ -65,7 +65,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       if (!size) return fail("Invalid request");
       if (!(KIND_TYPES[kind] as readonly string[]).includes(contentType)) return fail("File type not allowed");
       const key = withRandomSuffix(`merchant/${ws.id}/mcp/${kind}.${EXT[contentType]}`);
-      const rule = await uploadRuleFor(ws, key);
+      const rule = await uploadRuleFor(ws, key, { direct: true });
       if (!rule.types.includes(contentType)) return fail("File type not allowed");
       if (size > rule.max) return fail("File too large");
       await takeUploadSpace(ws.id, size);
@@ -80,7 +80,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       if (!pathname || !pathname.startsWith(`merchant/${ws.id}/mcp/`)) return fail("Choose a file first.");
       // The file must really be there, with the type and size that were checked, before the link is used up.
       const stored = await head(pathname).catch(() => null);
-      const rule = await uploadRuleFor(ws, pathname, { count: false });
+      const rule = await uploadRuleFor(ws, pathname, { count: false, direct: true });
       if (!stored || stored.size !== link.payload.size || stored.contentType !== link.payload.contentType || stored.size > rule.max) {
         return fail("The file did not arrive. Try again.");
       }

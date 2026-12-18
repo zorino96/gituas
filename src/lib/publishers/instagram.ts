@@ -145,6 +145,26 @@ class CarouselStepError extends Error {}
  * post that goes out after the caller stopped listening would never be recorded. Without it
  * the publish waits for the container as it always did (up to about 45 s).
  */
+/** Instagram's own limits for a video sent by the API: a Reel up to 300 MB, a story up to 100 MB. */
+export const IG_REEL_MAX_BYTES = 300 * 1024 * 1024;
+export const IG_STORY_MAX_BYTES = 100 * 1024 * 1024;
+
+/**
+ * The sentence for a video Instagram would refuse for its size, said before any container is made; null when it fits or its size could
+ * not be read (Instagram then decides, as before).
+ */
+export async function igVideoTooBig(url: string, story: boolean, signal: AbortSignal): Promise<string | null> {
+  try {
+    const r = await fetch(url, { method: "HEAD", signal });
+    const size = Number(r.headers.get("content-length"));
+    const max = story ? IG_STORY_MAX_BYTES : IG_REEL_MAX_BYTES;
+    if (!r.ok || !Number.isFinite(size) || size <= max) return null;
+    return `This video is ${Math.round(size / 1048576)} MB, and Instagram takes a ${story ? "story" : "Reel"} video of at most ${max / 1048576} MB. Send a shorter or smaller video; Facebook, TikTok and YouTube take this one.`;
+  } catch {
+    return null;
+  }
+}
+
 export async function publishToInstagram(
   tenantId: string,
   content: IgPublishInput,
@@ -197,6 +217,10 @@ export async function publishToInstagram(
   //    A carousel: every item is a child container, then one CAROUSEL container holds them.
   const isVideo = !carousel && content.mediaType === "VIDEO";
   const isStory = content.surface === "STORY";
+  if (isVideo) {
+    const problem = await igVideoTooBig(content.mediaUrl, isStory, aside());
+    if (problem) return { ok: false, error: problem };
+  }
   const mediaType = isStory ? "STORIES" : isVideo ? "REELS" : undefined;
   const params: Record<string, string> = {
     [isVideo ? "video_url" : "image_url"]: content.mediaUrl,

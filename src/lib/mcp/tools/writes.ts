@@ -143,7 +143,7 @@ async function resolveMedia(args: Record<string, unknown>, c: McpToolCtx): Promi
   const kind = EXT_TYPE[/\.([a-z0-9]+)$/i.exec(pathname)?.[1]?.toLowerCase() ?? ""];
   if (!kind) return { ok: false, sentence: w.refuse.mediaType };
   try {
-    const rule = await uploadRuleFor({ id: c.auth.tenantId, kind: "MERCHANT", role: c.auth.role }, pathname, { count: false });
+    const rule = await uploadRuleFor({ id: c.auth.tenantId, kind: "MERCHANT", role: c.auth.role }, pathname, { count: false, direct: true });
     const stored = await head(pathname);
     if (!rule.types.includes(stored.contentType) || stored.contentType !== kind.type) return { ok: false, sentence: w.refuse.mediaType };
     if (stored.size > rule.max) return { ok: false, sentence: w.refuse.mediaSize(Math.round(rule.max / (1024 * 1024))) };

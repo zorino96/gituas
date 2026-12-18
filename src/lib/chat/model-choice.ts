@@ -18,7 +18,16 @@ import { aiPlanOf, plansOf } from "@/lib/shop/tenant-plans";
  * script on DeepSeek) hides the picker and ignores saved choices: chat turns and video writers then take the default orders.
  */
 export function modelPickerOn(env: Record<string, string | undefined> = process.env): boolean {
-  return env.AI_MODEL_PICKER?.trim() !== "0";
+  const v = env.AI_MODEL_PICKER?.trim();
+  return v !== "0" && v !== "auto";
+}
+
+/**
+ * AI_MODEL_PICKER=auto (the owner's choice, 2026-12-18): the picker is hidden, saved choices are ignored, and every chat turn and video
+ * writer of a shop takes Auto (src/lib/ai/auto.ts): the cheapest model that does the task well, from what the plan allows, in the background.
+ */
+export function autoOnly(env: Record<string, string | undefined> = process.env): boolean {
+  return env.AI_MODEL_PICKER?.trim() === "auto";
 }
 
 export type ModelChoices = { thread?: string | null; user?: string | null; workspace?: string | null };
@@ -94,14 +103,14 @@ export type ChatModelInput = {
  * model a cheap turn moves up to once it becomes multi-step work (the loop uses it from its third tool step). Never throws.
  */
 export async function chatModelPlanFor(i: ChatModelInput): Promise<{ model?: string; escalate?: string }> {
-  if (!modelPickerOn()) return {};
+  if (!modelPickerOn() && !autoOnly()) return {};
   try {
     const [t, u, access] = await Promise.all([
-      db.tenant.findUnique({ where: { id: i.tenantId }, select: { aiModel: true } }),
-      db.user.findUnique({ where: { id: i.userId }, select: { aiModel: true } }),
+      autoOnly() ? null : db.tenant.findUnique({ where: { id: i.tenantId }, select: { aiModel: true } }),
+      autoOnly() ? null : db.user.findUnique({ where: { id: i.userId }, select: { aiModel: true } }),
       modelAccessOf(i.tenantId, i.customerText),
     ]);
-    const choices = { thread: i.threadModel, user: u?.aiModel, workspace: t?.aiModel };
+    const choices: ModelChoices = autoOnly() ? { thread: AUTO_MODEL } : { thread: i.threadModel, user: u?.aiModel, workspace: t?.aiModel };
     const task: AutoTask = { kind: "chat", text: i.text, needs: i.needs, lang: i.lang };
     const model = chooseChatModel(choices, access, task);
     const auto = isAutoModel([choices.thread, choices.user, choices.workspace].find((x) => x && (isAutoModel(x) || resolveCatalogModel(x, access))));
@@ -124,6 +133,13 @@ export async function chatModelFor(i: ChatModelInput): Promise<string | undefine
  * undefined = no choice or none allowed: the AI-video order is then exactly as it always was. Never throws.
  */
 export async function videoModelFor(i: { tenantId: string; userId?: string | null; threadModel?: string | null; threadId?: string | null }): Promise<string | undefined> {
+  if (autoOnly()) {
+    try {
+      return chooseChatModel({ thread: AUTO_MODEL }, await modelAccessOf(i.tenantId), { kind: "video" }) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  }
   if (!modelPickerOn()) return undefined;
   try {
     const [t, u, th, access] = await Promise.all([

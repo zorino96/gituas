@@ -191,7 +191,7 @@ const en: Chrome = {
     },
     notes: (f) => [
       `The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The numbers of replies and videos are estimates at today's AI prices, rounded down, and they are alternatives: longer replies and longer videos use more. The plan's monthly credit is spent first, then your top-up balance. When both are spent, AI features pause until next month or until you top up, while fixed replies and rules keep answering.`,
-      `You pick the chat model in the chat. Claude Haiku is the default. The fast models open with the free trial or any credit, and each higher plan opens more, as listed in the table. Claude Opus is offered only while it is switched on.`,
+      `Gituas picks the model for each task by itself: a fast, low-cost model for everyday work and a stronger one for harder work, so your credit lasts longer. The fast models open with the free trial or any credit, and each higher plan opens more, as listed in the table. Claude Opus is used only while it is switched on.`,
       `Accounts are counted per platform (Facebook, Instagram, TikTok, YouTube). Free and Basic allow ${f.plans[0].accounts}, Pro ${price(f, "PRO", "accounts")} and Max ${price(f, "MAX", "accounts")}.`,
       `On the Free plan MCP counts posts, comment replies and messages separately each month, and platform reads each day. Paid plans have no daily or monthly count limit.`,
     ],
@@ -339,7 +339,7 @@ const ku: Chrome = {
     },
     notes: (f) => [
       `باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. ژمارەی وەڵام و ڤیدیۆکان خەمڵاندنێکن بە نرخی ئێستای AI و بەرەو خوار ڕێک خراون، و جێگرەوەی یەکترن: وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن. سەرەتا باڵانسی مانگانەی پلانەکەت بەکاردێت، پاشان باڵانسی زیادکراو. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس ڕادەوەستن، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.`,
-      `مۆدێلی چات لە خودی چاتەکەدا هەڵدەبژێریت. مۆدێلە خێراکان لەگەڵ تاقیکردنەوەی بەخۆڕایی یان هەر باڵانسێک دەکرێنەوە، و هەر پلانێکی بەرزتر مۆدێلی زیاتر دەکاتەوە، وەک لە خشتەکەدا هاتووە. Claude Opus تەنها کاتێک پێشکەش دەکرێت کە کراوەیە.`,
+      `گیتواس خۆی بۆ هەر کارێک مۆدێلی گونجاو هەڵدەبژێرێت: مۆدێلێکی خێرا و هەرزان بۆ کاری ڕۆژانە، و مۆدێلێکی بەهێزتر بۆ کاری قورس، تا باڵانسەکەت زیاتر بمێنێت. مۆدێلە خێراکان لەگەڵ تاقیکردنەوەی بەخۆڕایی یان هەر باڵانسێک دەکرێنەوە، و هەر پلانێکی بەرزتر مۆدێلی زیاتر دەکاتەوە، وەک لە خشتەکەدا هاتووە. Claude Opus تەنها کاتێک پێشکەش دەکرێت کە کراوەیە.`,
       `ئەکاونتەکان بۆ هەر پلاتفۆرمێک دەژمێردرێن (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب). بەخۆڕایی و بنەڕەت ${numberIn("ku", f.plans[0].accounts)} ڕێگە دەدەن، پرۆ ${numberIn("ku", price(f, "PRO", "accounts"))} و ماکس ${numberIn("ku", price(f, "MAX", "accounts"))}.`,
       `لە پلانی بەخۆڕاییدا MCP هەر مانگێک پۆست و وەڵامی کۆمێنت و نامە بە جیا دەژمێرێت، و خوێندنەوەی پلاتفۆرمەکانیش هەر ڕۆژێک. پلانی پارەدراو هیچ سنوورێکی ژمارەی ڕۆژانە و مانگانەی نییە.`,
     ],
@@ -487,7 +487,7 @@ const ar: Chrome = {
     },
     notes: (f) => [
       `رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. أعداد الردود والفيديوهات تقديرية بأسعار الذكاء الاصطناعي الحالية وتُقرَّب إلى الأسفل، وهي بدائل لبعضها: فالردود الأطول والفيديوهات الأطول تستهلك أكثر. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن. وعندما ينفدان تتوقف ميزات الذكاء الاصطناعي حتى الشهر القادم أو حتى تشحن، بينما تواصل الردود الثابتة والقواعد الإجابة.`,
-      `تختار نموذج الدردشة من الدردشة نفسها. تُفتح النماذج السريعة مع التجربة المجانية أو مع أي رصيد، وكل خطة أعلى تفتح نماذج أكثر كما في الجدول. ولا يُعرض Claude Opus إلا ما دام مفعّلاً.`,
+      `يختار Gituas النموذج المناسب لكل مهمة بنفسه: نموذجاً سريعاً منخفض التكلفة للعمل اليومي، وأقوى للعمل الأصعب، ليدوم رصيدك أطول. تُفتح النماذج السريعة مع التجربة المجانية أو مع أي رصيد، وكل خطة أعلى تفتح نماذج أكثر كما في الجدول. ولا يُعرض Claude Opus إلا ما دام مفعّلاً.`,
       `تُحتسب الحسابات لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب). المجانية والأساسية تسمحان بـ ${numberIn("ar", f.plans[0].accounts)} والاحترافية بـ ${numberIn("ar", price(f, "PRO", "accounts"))} وماكس بـ ${numberIn("ar", price(f, "MAX", "accounts"))}.`,
       `في الخطة المجانية يحتسب MCP المنشورات والردود على التعليقات والرسائل كلاً على حدة شهرياً، وقراءة المنصات يومياً. ولا حد يومياً ولا شهرياً للعدد في الخطط المدفوعة.`,
     ],

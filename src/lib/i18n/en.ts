@@ -762,7 +762,7 @@ export const en: Dict = {
 
     // media
     badType: "Only JPG/PNG/WEBP photos or MP4/MOV videos.",
-    tooBig: "The file is larger than 250 MB.",
+    tooBig: "The file is larger than 1 GB.",
     uploadFailed: (msg: string) => `Upload failed: ${msg}`,
     uploadAria: "Upload",
     canvasMissing: "Canvas isn't available.",
@@ -772,7 +772,7 @@ export const en: Dict = {
     uploading: (percent: number) => `Uploading… ${num(percent)}%`,
     remove: "Remove",
     dropTitle: "Choose a photo or video",
-    dropHint: "JPG, PNG, MP4 — up to 250 MB",
+    dropHint: "JPG, PNG, MP4 — up to 1 GB",
 
     // caption
     captionSec: "Caption",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chooseChatModel, modelPickerOn } from "@/lib/chat/model-choice";
+import { autoOnly, chooseChatModel, modelPickerOn } from "@/lib/chat/model-choice";
 
 const paid = { plan: "PRO" as const, hasCredit: false };
 const none = { plan: null, hasCredit: false };
@@ -17,6 +17,14 @@ describe("chooseChatModel", () => {
   it("null when nothing is chosen or the workspace has no plan and no credit", () => {
     expect(chooseChatModel({}, paid)).toBeNull();
     expect(chooseChatModel({ thread: "qwen/qwen3.7-flash" }, none)).toBeNull();
+  });
+});
+
+describe("autoOnly", () => {
+  it("AI_MODEL_PICKER=auto hides the picker and runs Auto in the background", () => {
+    expect(autoOnly({ AI_MODEL_PICKER: "auto" })).toBe(true);
+    expect(modelPickerOn({ AI_MODEL_PICKER: "auto" })).toBe(false);
+    expect(autoOnly({})).toBe(false);
   });
 });
 

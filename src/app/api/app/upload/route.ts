@@ -12,7 +12,7 @@ export const runtime = "nodejs";
 async function ruleFor(pathname: string): Promise<{ types: string[]; max: number; tenantId: string }> {
   const ws = await currentWorkspace();
   if (!ws) throw new Error("Not signed in");
-  return { ...(await uploadRuleFor(ws, pathname)), tenantId: ws.id };
+  return { ...(await uploadRuleFor(ws, pathname, { direct: true })), tenantId: ws.id };
 }
 
 /**

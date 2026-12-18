@@ -762,7 +762,7 @@ export const ar: Dict = {
     fbPage: "صفحة فيسبوك",
 
     badType: "الصور بصيغة JPG/PNG/WEBP أو الفيديو بصيغة MP4/MOV فقط.",
-    tooBig: "حجم الملف أكبر من ٢٥٠ ميغابايت.",
+    tooBig: "حجم الملف أكبر من ١ غيغابايت.",
     uploadFailed: (msg: string) => `فشل الرفع: ${msg}`,
     uploadAria: "الرفع",
     canvasMissing: "لوحة الرسم غير متاحة.",
@@ -772,7 +772,7 @@ export const ar: Dict = {
     uploading: (percent: number) => `جارٍ الرفع… ${num(percent)}٪`,
     remove: "إزالة",
     dropTitle: "اختر صورة أو فيديو",
-    dropHint: "JPG وPNG وMP4 — حتى ٢٥٠ ميغابايت",
+    dropHint: "JPG وPNG وMP4 — حتى ١ غيغابايت",
 
     captionSec: "النص",
     captionPlaceholderShop: "اكتب عن المنتج… أو اكتب بضع كلمات ويكتب لك الذكاء الاصطناعي النص.",

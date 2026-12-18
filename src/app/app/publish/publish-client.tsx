@@ -32,7 +32,7 @@ import { ytShortHint } from "./short-ui";
 import { youtubeShortCopy } from "@/lib/i18n/youtube-short";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
-const MAX_BYTES = 250 * 1024 * 1024;
+const MAX_BYTES = 1024 * 1024 * 1024;
 
 interface Media {
   url: string;

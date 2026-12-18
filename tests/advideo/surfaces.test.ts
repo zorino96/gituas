@@ -159,9 +159,9 @@ describe("the upload route's policy for reference files", () => {
     expect((await upload("merchant/t2/advideo-ref/s1/1.jpg")).status).toBe(400);
   });
 
-  it("leaves the other uploads as they were for a paying workspace", async () => {
-    expect((await upload("merchant/t1/photo-1.png", 250 * MB)).status).toBe(200);
-    expect((await upload("merchant/t1/photo-1.png", 250 * MB + 1)).status).toBe(400);
+  it("gives a paying workspace 1 GB for the other uploads (they go straight to storage)", async () => {
+    expect((await upload("merchant/t1/photo-1.png", 1024 * MB)).status).toBe(200);
+    expect((await upload("merchant/t1/photo-1.png", 1024 * MB + 1)).status).toBe(400);
   });
 
   it("gives a workspace that pays nothing smaller files, and everyone a number of files a day", async () => {
