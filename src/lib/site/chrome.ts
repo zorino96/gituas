@@ -138,8 +138,8 @@ const en: Chrome = {
     metaDescription: "Who Gituas is for, how it works for sellers, how to contact the team, and which companies Gituas is not affiliated with.",
     title: "About Gituas",
     paragraphs: [
-      "Gituas (Kurdish: گیتواس) is an AI assistant for creators, shops and businesses on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI.",
-      "It is built for how selling on social media works: a comment under a post, a direct message, then an order. The interface is in Kurdish (Sorani), Arabic and English, and plans are priced in US dollars and paid through Wayl.",
+      "Gituas is an AI social media manager for creators, shops and businesses in any country. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes pictures and video ads with AI, answers comments and messages, and collects orders. It works on the web and inside Claude, ChatGPT and other AI apps through MCP.",
+      "It is built for how selling on social media works: a comment under a post, a direct message, then an order. The interface and the automatic replies are in English, Arabic and Kurdish, and plans are priced in US dollars.",
       "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google. Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners.",
     ],
     contactTitle: "Contact",

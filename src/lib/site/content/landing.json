@@ -1,10 +1,10 @@
 {
  "en": {
-  "metaTitle": "Gituas: AI assistant for Facebook, Instagram and TikTok",
-  "metaDescription": "Gituas answers Facebook and Instagram comments in Kurdish, Arabic and English, and works with Claude through MCP anywhere. Free plan, priced in US dollars.",
+  "metaTitle": "Gituas: AI social media manager for businesses",
+  "metaDescription": "AI social media manager for businesses: posts and schedules, AI pictures and video ads, replies to comments and DMs. Works with Claude and ChatGPT. Free plan.",
   "h1": "Gituas, an AI assistant for your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts",
-  "lead": "Gituas (Kurdish: گیتواس) is an AI assistant for creators and businesses on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI. The app, the chat and the MCP connector work in any country: add Gituas to Claude, connect an account and ask it to post. A comment such as «نرخی چەندە؟» (“how much?”) under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
-  "definition": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram, and it works in any country. It answers comments and messages in Kurdish, Arabic and English, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube. On WhatsApp it replies inside the 24-hour window.",
+  "lead": "Gituas is an AI social media manager for creators and businesses. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes pictures and video ads with AI, answers comments and messages, and collects orders. Use it on the web, or add it to Claude, ChatGPT or another AI app through MCP and ask it to post. A comment such as “how much?” under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
+  "definition": "Gituas is an AI social media manager for businesses and creators, and it works in any country. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes AI pictures and video ads, answers comments and messages, and collects orders. It works on the web and inside Claude, ChatGPT and other AI apps through MCP. On WhatsApp it replies inside the 24-hour window.",
   "steps": [
    {
     "title": "Connect your Page or account",
@@ -22,7 +22,7 @@
   "features": [
    {
     "title": "Automatic replies to comments, 24/7",
-    "body": "A comment like «نرخی چەندە؟» gets a short public reply, and the price and details go by direct message, usually within about half a minute, on Facebook and Instagram. The reply uses the product you linked to the post."
+    "body": "A comment like “how much?” gets a short public reply, and the price and details go by direct message, usually within about half a minute, on Facebook and Instagram. The reply uses the product you linked to the post."
    },
    {
     "title": "Answers direct messages",
@@ -30,7 +30,7 @@
    },
    {
     "title": "Understands voice notes",
-    "body": "On paid plans, buyers' voice notes on Instagram and Messenger are read in Kurdish by speech recognition and answered. Speech recognition can mishear, so unclear notes are flagged."
+    "body": "On paid plans, buyers' voice notes on Instagram and Messenger are turned into text by speech recognition and answered. Speech recognition can mishear, so unclear notes are flagged."
    },
    {
     "title": "Collects orders in the chat",
@@ -66,7 +66,7 @@
    },
    {
     "title": "Languages, WhatsApp order link and payment",
-    "body": "The interface is in Kurdish (Sorani), Arabic and English. A WhatsApp order link with your number and a ready order message goes into replies and posts. Pay through Wayl with FIB, ZainCash, QiCard, FastPay or card."
+    "body": "The interface is in English, Arabic and Kurdish (Sorani). A WhatsApp order link with your number and a ready order message goes into replies and posts. Plans are priced in US dollars and can be paid by card or local wallets through Wayl."
    }
   ],
   "audience": [
@@ -91,7 +91,7 @@
    "title": "Selling on social media, and where Gituas fits",
    "paragraphs": [
     "Selling on social media often runs from a post to comments and direct messages, then to WhatsApp or the DM, and ends in an order.",
-    "The same questions return daily: price, delivery to my city, size or colour, and address. Many sellers put a WhatsApp number in the bio and hashtags in both scripts, such as #هەولێر with #hawler and #سلێمانی with #slemani.",
+    "The same questions return daily: price, delivery, size or colour, and address. Many sellers put a WhatsApp number in the bio and answer the rest by hand.",
     "Gituas sits at the front of that chain. It answers the comment and the DM, collects the order details, and gives you a copyable text for the courier. Gituas also answers on a connected WhatsApp Business number, within WhatsApp's 24-hour rule, and the WhatsApp order link stays in replies and posts. To connect, Gituas needs a Facebook Page, an Instagram professional account or a WhatsApp Business number. It works in any country (see below)."
    ]
   },
@@ -102,8 +102,12 @@
   },
   "faq": [
    {
-    "q": "Does Gituas reply in Kurdish?",
-    "a": "Yes. It replies in the language and script the buyer used (Sorani Kurdish, Badini Kurdish, Arabic or Kurdish in Latin letters), in the tone you set. Before a reply is sent, every number in it is checked against your product data and your instructions; a reply with any other number is dropped and handed to you. If your data holds a wrong price, the reply repeats it."
+    "q": "Which countries does Gituas work in?",
+    "a": "In any country: the app, the chat and the MCP connector work from anywhere. Automatic replies are written in English, Arabic and Kurdish, and plans are priced in US dollars. To start, add https://gituas.com/mcp in Claude or ChatGPT and connect an account."
+   },
+   {
+    "q": "Which languages does Gituas reply in?",
+    "a": "Automatic replies are written in English, Arabic and Kurdish, in the language and script the buyer used (Sorani, Badini, or Kurdish in Latin letters). Through Claude, ChatGPT or another AI app you can write posts and replies in any language. Before a reply is sent, every number in it is checked against your product data and your instructions; a reply with any other number is dropped and handed to you. If your data holds a wrong price, the reply repeats it."
    },
    {
     "q": "Does Gituas answer on WhatsApp automatically?",
@@ -150,10 +154,6 @@
     "a": "A Facebook Page, an Instagram professional account or a WhatsApp Business number; for posting only, a TikTok account or a YouTube channel is enough. Automatic replies come in Kurdish, Arabic or English."
    },
    {
-    "q": "Which countries does Gituas work in?",
-    "a": "In any country: the app, the chat and the MCP connector work from anywhere. Automatic replies are written in Sorani, Badini, Arabic and English, and orders and product prices are in dinar or dollars. Plans are priced in dollars and paid through Wayl, which charges in Iraqi dinar. To start, add https://gituas.com/mcp in Claude and connect an account."
-   },
-   {
     "q": "How do I contact Gituas?",
     "a": "Email hello@gituas.com, or write to support inside the app. Support is in Kurdish, Arabic or English."
    }
@@ -166,7 +166,7 @@
    "title": "Works in any country",
    "paragraphs": [
     "The app, the chat and the MCP connector work from anywhere, so a creator or a shop in any country can connect Facebook, Instagram, YouTube, TikTok or WhatsApp accounts, then use Claude or another AI app to post, schedule posts and answer comments.",
-    "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English. Orders and product prices are in dinar or dollars. Plans are priced in dollars and paid through Wayl, which charges in Iraqi dinar."
+    "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English. Product prices can be in dinar or dollars. Plans are priced in dollars and paid through Wayl, which charges in Iraqi dinar."
    ],
    "steps": [
     {
