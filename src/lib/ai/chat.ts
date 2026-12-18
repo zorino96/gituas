@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Lang } from "@/lib/i18n/lang";
 
-import { altConfigured, altModels } from "./alt";
+import { altConfigured, altHeaders, altModels } from "./alt";
 import { deepseekConfigured, deepseekModel } from "./deepseek";
 import { kurdggConfigured, kurdggHeaders, partsText } from "./kurdgg";
 import { billedCostUsd } from "./billed";
@@ -121,7 +121,7 @@ function deepseekTarget(): Target | null {
 function altTarget(model: string): Target | null {
   if (!altConfigured()) return null;
   const base = process.env.ALT_AI_BASE_URL!.trim().replace(/\/$/, "");
-  return { key: `alt:${model}`, url: `${base}/chat/completions`, headers: { Authorization: `Bearer ${process.env.ALT_AI_API_KEY!.trim()}`, "Content-Type": "application/json" }, model, extra: {} };
+  return { key: `alt:${model}`, url: `${base}/chat/completions`, headers: altHeaders(), model, extra: {} };
 }
 
 /** An OpenRouter model the user chose for this chat. Only built when OpenRouter is switched on (a key is set). */

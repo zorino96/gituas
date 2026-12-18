@@ -9,6 +9,16 @@ import { describeEmpty, extractJson, finishReason, MIN_MAX_TOKENS, partsText, re
 import { estimateTokens } from "./models";
 import type { JsonCall, JsonResult } from "./provider";
 
+/** The headers of a request to the alternative models. ALT_AI_WORKSPACE_ID names the workspace of an Anthropic key that is not tied to one. */
+export function altHeaders(): Record<string, string> {
+  const workspace = process.env.ALT_AI_WORKSPACE_ID?.trim();
+  return {
+    Authorization: `Bearer ${process.env.ALT_AI_API_KEY?.trim() ?? ""}`,
+    "Content-Type": "application/json",
+    ...(workspace ? { "anthropic-workspace-id": workspace } : {}),
+  };
+}
+
 export function altConfigured(): boolean {
   return !!process.env.ALT_AI_BASE_URL?.trim() && !!process.env.ALT_AI_API_KEY?.trim() && altModels().length > 0 && process.env.AI_FALLBACK_ENABLED?.trim() !== "0";
 }
@@ -45,7 +55,7 @@ export async function altJson(call: JsonCall, timeoutMs: number, model: string):
   // No temperature or response_format: gateways differ on both, and the prompt asks for JSON (extractJson cuts it out).
   const res = await fetch(`${base}/chat/completions`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.ALT_AI_API_KEY!.trim()}`, "Content-Type": "application/json" },
+    headers: altHeaders(),
     body: JSON.stringify({
       model,
       stream: false,
