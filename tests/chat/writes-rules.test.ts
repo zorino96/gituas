@@ -19,6 +19,8 @@ vi.mock("@/app/app/assistant/run-shop-tool", () => ({
   postProblem: vi.fn(),
   resolveShop: vi.fn(async () => ({ ok: true, store: { id: "s1", name: shop.name, igUsername: null, fbPageId: "fb1", igUserId: null }, productId: null, productName: null, shopName: shop.name, shopCount: shop.count })),
 }));
+const saveSettings = vi.hoisted(() => vi.fn(async () => ({ ok: true })));
+vi.mock("@/app/app/automation/actions", () => ({ saveStoreSettingsAction: saveSettings }));
 vi.mock("@/app/app/data", () => ({
   loadConnections: vi.fn(async () => ({ META_FACEBOOK: { connected: true, accountId: "fb1" }, META_INSTAGRAM: { connected: false }, TIKTOK: { connected: false }, YOUTUBE: { connected: false } })),
 }));
@@ -310,12 +312,22 @@ describe("create_rule: the card", () => {
     expect(JSON.stringify(card)).not.toContain("please");
   });
 
-  it("warns when the shop's automatic replies are off, and when the whole server is still in test mode", async () => {
+  it("says the shop's automatic replies are switched on with the rule, and when the whole server is still in test mode", async () => {
     db.store.findUnique.mockResolvedValue({ automationEnabled: false, pausedReason: null });
     process.env.RULES_DRY_RUN = "1";
     const card = await cardOf("create_rule", { spec: infoRule() });
-    expect(lineOf(card, "Heads up").join("\n")).toContain("Automatic replies are switched off for this shop");
+    expect(lineOf(card, "Note").join("\n")).toContain("they are switched on with this rule");
     expect(lineOf(card, "Note").join("\n")).toContain("test mode");
+  });
+
+  it("still warns, and switches nothing, when Gituas itself paused the shop", async () => {
+    db.store.findUnique.mockResolvedValue({ automationEnabled: false, pausedReason: "plan" });
+    const card = await cardOf("create_rule", { spec: infoRule() });
+    expect(lineOf(card, "Heads up").join("\n")).toContain("Automatic replies are switched off for this shop");
+    const res = await run("create_rule", card.pin);
+    expect(res.ok).toBe(true);
+    expect(saveSettings).not.toHaveBeenCalled();
+    expect(res.text).toContain("Automatic replies are switched off for this shop");
   });
 
   it("warns about an overlap with another active rule but does not refuse it", async () => {
@@ -415,9 +427,22 @@ describe("create_rule: Confirm", () => {
     expect(res.text).toContain("دۆخی تاقیکردنەوە");
   });
 
-  it("does not say 'is on' without saying that nothing is sent while the shop's automatic replies are off", async () => {
+  it("switches the shop's automatic replies on with the rule the owner asked for, and says so", async () => {
+    const card = await cardOf("create_rule", { spec: infoRule() });
+    db.store.findUnique.mockResolvedValueOnce({ automationEnabled: false, commentRepliesOff: false, pausedReason: null });
+    db.store.findUnique.mockResolvedValue({ automationEnabled: true, commentRepliesOff: false, pausedReason: null });
+    const res = await run("create_rule", card.pin);
+    expect(res.ok).toBe(true);
+    expect(saveSettings).toHaveBeenCalledWith("s1", expect.objectContaining({ automationEnabled: true }));
+    expect(res.text).toContain("is on.");
+    expect(res.text).toContain("Automatic replies were switched on for this shop");
+    expect(res.text).not.toContain("switched off");
+  });
+
+  it("does not say 'is on' without saying that nothing is sent when switching the replies on failed", async () => {
     const card = await cardOf("create_rule", { spec: infoRule() });
     db.store.findUnique.mockResolvedValue({ automationEnabled: false, pausedReason: null });
+    saveSettings.mockResolvedValueOnce({ ok: false, error: "no" } as never);
     const res = await run("create_rule", card.pin);
     expect(res.ok).toBe(true);
     expect(res.text).toContain("is on.");

@@ -88,6 +88,16 @@ export const NOTE = {
     "الردود التلقائية متوقفة لهذا المتجر، لذلك لن ترسل القاعدة شيئًا حتى تشغّلها.",
     "Automatic replies are switched off for this shop, so the rule will send nothing until you switch them on.",
   ),
+  autoOnWith: w(
+    "وەڵامدانەوەی خۆکار بۆ ئەم دووکانە کوژاوەتەوە، بۆیە لەگەڵ ئەم یاسایە دایدەگیرسێنین تا یاساکە کار بکات.",
+    "الردود التلقائية متوقفة لهذا المتجر، لذلك نشغّلها مع هذه القاعدة لكي تعمل.",
+    "Automatic replies are switched off for this shop, so they are switched on with this rule, so that it works.",
+  ),
+  autoTurnedOn: w(
+    "وەڵامدانەوەی خۆکار بۆ ئەم دووکانە داگیرسا، بۆیە یاساکە ئێستا کار دەکات.",
+    "تم تشغيل الردود التلقائية لهذا المتجر، فالقاعدة تعمل الآن.",
+    "Automatic replies were switched on for this shop, so the rule works now.",
+  ),
   commentsOff: w(
     "وەڵامدانەوەی خۆکاری کۆمێنت بۆ ئەم دووکانە کوژاوەتەوە، بۆیە یاساکە هیچ نانێرێت هەتا دایبگیرسێنیتەوە.",
     "الرد التلقائي على التعليقات متوقف لهذا المتجر، لذلك لن ترسل القاعدة شيئًا حتى تشغّله.",
