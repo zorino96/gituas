@@ -160,7 +160,8 @@ describe("what an upload declares (G-57, G-58)", () => {
     const plain = youTubeMetadata({ title: "T", description: "D", privacy: "private", madeForKids: false });
     expect(plain.resource.snippet).toEqual({ title: "T", description: "D" });
     const rich = youTubeMetadata({ title: "T", description: "D", privacy: "public", madeForKids: false, tags: ["shoes", "erbil"], categoryId: "26", defaultLanguage: "ckb", defaultAudioLanguage: "ar" });
-    expect(rich.resource.snippet).toEqual({ title: "T", description: "D", tags: ["shoes", "erbil"], categoryId: "26", defaultLanguage: "ckb", defaultAudioLanguage: "ar" });
+    // YouTube has no Kurdish code ("ckb" failed the whole upload): it is left out, a language YouTube has is kept.
+    expect(rich.resource.snippet).toEqual({ title: "T", description: "D", tags: ["shoes", "erbil"], categoryId: "26", defaultAudioLanguage: "ar" });
   });
 
   it("carries the choices into the real upload call", async () => {
