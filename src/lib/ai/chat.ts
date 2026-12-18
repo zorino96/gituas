@@ -128,7 +128,7 @@ function altTarget(model: string): Target | null {
 function openrouterTarget(model: string | undefined, scope: string | undefined): Target | null {
   const m = cleanModel(model);
   if (!m || !openrouterConfigured()) return null;
-  return { key: `or:${m}`, url: OPENROUTER_URL, headers: openrouterHeaders(), model: m, extra: openrouterExtra(scope), billed: true };
+  return { key: `or:${m}`, url: OPENROUTER_URL, headers: openrouterHeaders(), model: m, extra: openrouterExtra(scope, m), billed: true };
 }
 
 /**

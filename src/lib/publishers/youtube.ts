@@ -100,13 +100,32 @@ export interface YouTubeExtras {
   paidPromotion?: boolean;
 }
 
+/**
+ * The languages YouTube takes for a video (i18nLanguages, read 2026-12-18). It has no Kurdish code at all: an upload that named "ckb"
+ * was refused whole (400 INVALID_REQUEST_METADATA). A language it does not know is left out, which only drops the optional label.
+ */
+const YT_LANGS = new Set(
+  "af,am,ar,as,az,be,bg,bn,bs,ca,cs,da,de,el,en,en-GB,en-IN,es,es-419,es-US,et,eu,fa,fi,fil,fr,fr-CA,gl,gu,hi,hr,hu,hy,id,is,it,iw,ja,ka,kk,km,kn,ko,ky,lo,lt,lv,mk,ml,mn,mr,ms,my,ne,nl,no,or,pa,pl,pt,pt-PT,ro,ru,si,sk,sl,sq,sr,sr-Latn,sv,sw,ta,te,th,tr,uk,ur,uz,vi,zh-CN,zh-HK,zh-TW,zu".split(","),
+);
+/** The language as YouTube takes it (exactly, or its first part: "en-US" is "en", "he" is "iw"), or null when YouTube has none for it. */
+export function youTubeLanguage(lang: string | undefined): string | null {
+  const l = lang?.trim();
+  if (!l) return null;
+  if (YT_LANGS.has(l)) return l;
+  const base = l.split(/[-_]/)[0].toLowerCase();
+  const mapped = base === "he" ? "iw" : base;
+  return YT_LANGS.has(mapped) ? mapped : null;
+}
+
 /** The metadata of a videos.insert call: the parts it needs and the video resource. Pure, so it is tested without a network. */
 export function youTubeMetadata(content: { title: string; description: string; privacy: string; madeForKids: boolean } & YouTubeExtras): { part: string; resource: Record<string, unknown> } {
   const snippet: Record<string, unknown> = { title: content.title.trim(), description: content.description };
   if (content.tags?.length) snippet.tags = content.tags;
   if (content.categoryId) snippet.categoryId = content.categoryId;
-  if (content.defaultLanguage) snippet.defaultLanguage = content.defaultLanguage;
-  if (content.defaultAudioLanguage) snippet.defaultAudioLanguage = content.defaultAudioLanguage;
+  const lang = youTubeLanguage(content.defaultLanguage);
+  const audio = youTubeLanguage(content.defaultAudioLanguage);
+  if (lang) snippet.defaultLanguage = lang;
+  if (audio) snippet.defaultAudioLanguage = audio;
   return {
     part: "snippet,status,paidProductPlacementDetails",
     resource: {

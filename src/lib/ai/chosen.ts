@@ -67,7 +67,7 @@ export async function chosenJson(call: JsonCall, timeoutMs: number, model: strin
         { role: "system", content: systemText },
         { role: "user", content: images.length ? [{ type: "text", text: call.user }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))] : call.user },
       ],
-      ...openrouterExtra(scope),
+      ...openrouterExtra(scope, model),
     }),
     signal: AbortSignal.timeout(timeoutMs),
   });

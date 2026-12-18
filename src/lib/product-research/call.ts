@@ -75,7 +75,7 @@ export async function callResearchModel(c: ResearchCall): Promise<ResearchReply>
           { role: "user", content: images.length ? [{ type: "text", text: c.user }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))] : c.user },
         ],
         ...(c.web ? { plugins: [WEB_PLUGIN] } : {}),
-        ...openrouterExtra(c.scope),
+        ...openrouterExtra(c.scope, c.model),
       }),
       signal: AbortSignal.timeout(c.timeoutMs),
     });

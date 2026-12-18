@@ -55,9 +55,18 @@ export function openrouterHeaders(): Record<string, string> {
 }
 
 /** The extra body fields: usage accounting (so usage.cost comes back) and the opaque user id. */
-export function openrouterExtra(scope: string | undefined): Record<string, unknown> {
+export function openrouterExtra(scope: string | undefined, model?: string): Record<string, unknown> {
   const user = openrouterUser(scope);
-  return { usage: { include: true }, ...(user ? { user } : {}) };
+  return { usage: { include: true }, ...(user ? { user } : {}), ...reasoningFor(model) };
+}
+
+/**
+ * DeepSeek's V4 models think before they answer, and the thinking counts against max_tokens: measured 2026-12-18, a picture answer with
+ * 700 tokens came back empty 2 times in 3 (finish "length"), a web answer with 1800 tokens 1 in 3. With reasoning off: 5 of 5, two to
+ * three times faster. Only DeepSeek: other models keep their own default (some cannot switch it off).
+ */
+export function reasoningFor(model: string | undefined): Record<string, unknown> {
+  return model && /^deepseek\//i.test(model) ? { reasoning: { enabled: false } } : {};
 }
 
 /**
