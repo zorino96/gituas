@@ -10,6 +10,12 @@ describe("voice routing", () => {
     expect(providersFor("ckb", { ...both, TTS_SORANI: "gemini" })).toEqual(["gemini"]);
     expect(providersFor("ckb", { GOOGLE_AI_API_KEY: "g" })).toEqual([]);
   });
+  it("TTS_SORANI=eleven reads Sorani with ElevenLabs, Gemini behind it; other languages stay on Gemini", () => {
+    const all = { ...both, ELEVENLABS_API_KEY: "e", TTS_SORANI: "eleven" };
+    expect(providersFor("ckb", all)).toEqual(["eleven", "gemini"]);
+    expect(providersFor("ckb", { ...both, TTS_SORANI: "eleven" })).toEqual(["gemini"]);
+    expect(providersFor("ar", all)).toEqual(["gemini"]);
+  });
   it("never sends Arabic or English to Pawan", () => {
     expect(providersFor("ar", both)).toEqual(["gemini"]);
     expect(providersFor("en", { PAWAN_API_KEY: "p" })).toEqual([]);

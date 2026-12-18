@@ -1049,8 +1049,8 @@ function defaultAsk(input: ResolveInput): (system: string, user: string, budgetM
   return async (system, user, budgetMs) => {
     const r = await completeJson({
       system, user, strength: "fast", maxTokens: 300, budgetMs, meter: input.meter, tier: "haiku",
-      // A Sorani request is read best by the model Sorani text goes to first (the prompt itself is English).
-      ...(input.lang === "ckb" ? { prefer: "kurdish" as const } : {}),
+      // A video's own call: the video order (DeepSeek first, the owner's choice), in every language.
+      prefer: "video" as const,
     });
     return r.data;
   };

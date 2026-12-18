@@ -6,7 +6,7 @@
 import { allowanceOf } from "@/lib/ai/meter";
 import { db } from "@/lib/db";
 import { openrouterConfigured } from "@/lib/ai/openrouter";
-import { modelAccessOf, pickerDtoOf, setThreadModel } from "@/lib/chat/model-choice";
+import { modelAccessOf, modelPickerOn, pickerDtoOf, setThreadModel } from "@/lib/chat/model-choice";
 import type { ChatModelsDto } from "./chat-model";
 import { remainingOf } from "@/lib/chat/turn";
 import { actorFromSession } from "@/lib/chat/session";
@@ -88,7 +88,7 @@ export async function setThreadModelAction(input: { id: string; model: string | 
 export async function chatModelsAction(input: { id: string | null }): Promise<ChatModelsDto> {
   const off: ChatModelsDto = { enabled: false, current: null, models: [] };
   try {
-    if (!openrouterConfigured()) return off;
+    if (!openrouterConfigured() || !modelPickerOn()) return off;
     const who = await actorFromSession();
     if (!who.ok || who.actor.kind !== "shop") return off;
     const access = await modelAccessOf(who.actor.tenantId);

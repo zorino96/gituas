@@ -1221,9 +1221,9 @@ describe("the default model call", () => {
     await resolveStorySubject({ ...base, topic: "نهێنی", lang: "ckb", meter, fetchImpl: wiki.fetchImpl });
     await resolveStorySubject({ ...base, topic: "a mystery", lang: "en", meter, fetchImpl: wiki.fetchImpl });
     const [sorani, english] = vi.mocked(completeJson).mock.calls.map((c) => c[0]);
-    expect(sorani).toMatchObject({ strength: "fast", tier: "haiku", meter, prefer: "kurdish", maxTokens: 300 });
+    expect(sorani).toMatchObject({ strength: "fast", tier: "haiku", meter, prefer: "video", maxTokens: 300 });
     expect(english).toMatchObject({ strength: "fast", tier: "haiku", meter });
-    expect(english).not.toHaveProperty("prefer");
+    expect(english).toMatchObject({ prefer: "video" });
     // completeJson makes no provider call at all with less than about 5 s: the 3 s this used to give it never reached one.
     expect(english.budgetMs).toBeGreaterThanOrEqual(5_000);
     expect(english.budgetMs).toBeLessThanOrEqual(CLASSIFY_BUDGET_MS);

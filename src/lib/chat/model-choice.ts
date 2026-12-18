@@ -13,6 +13,14 @@ import { db } from "@/lib/db";
 import type { StorePlan } from "@/lib/shop/plans";
 import { aiPlanOf, plansOf } from "@/lib/shop/tenant-plans";
 
+/**
+ * Whether a person's model choice is used at all. AI_MODEL_PICKER=0 (the owner's choice, 2026-12-18: every chat on Haiku, every video
+ * script on DeepSeek) hides the picker and ignores saved choices: chat turns and video writers then take the default orders.
+ */
+export function modelPickerOn(env: Record<string, string | undefined> = process.env): boolean {
+  return env.AI_MODEL_PICKER?.trim() !== "0";
+}
+
 export type ModelChoices = { thread?: string | null; user?: string | null; workspace?: string | null };
 
 /**
@@ -86,6 +94,7 @@ export type ChatModelInput = {
  * model a cheap turn moves up to once it becomes multi-step work (the loop uses it from its third tool step). Never throws.
  */
 export async function chatModelPlanFor(i: ChatModelInput): Promise<{ model?: string; escalate?: string }> {
+  if (!modelPickerOn()) return {};
   try {
     const [t, u, access] = await Promise.all([
       db.tenant.findUnique({ where: { id: i.tenantId }, select: { aiModel: true } }),
@@ -115,6 +124,7 @@ export async function chatModelFor(i: ChatModelInput): Promise<string | undefine
  * undefined = no choice or none allowed: the AI-video order is then exactly as it always was. Never throws.
  */
 export async function videoModelFor(i: { tenantId: string; userId?: string | null; threadModel?: string | null; threadId?: string | null }): Promise<string | undefined> {
+  if (!modelPickerOn()) return undefined;
   try {
     const [t, u, th, access] = await Promise.all([
       db.tenant.findUnique({ where: { id: i.tenantId }, select: { aiModel: true } }),

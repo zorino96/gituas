@@ -4,14 +4,16 @@
 //
 //  Sorani goes to Pawan.krd only (pkrd/tts-ku, an OpenAI-compatible API; the
 //  owner has the provider's permission to use it and chose its voice). Arabic and English go to Gemini 2.5 Flash TTS. TTS_SORANI=gemini
-//  switches Sorani to Gemini (its samples were approved too) without a code change.
+//  switches Sorani to Gemini (its samples were approved too) without a code change. TTS_SORANI=eleven (the owner's choice, 2026-12-18)
+//  reads Sorani with ElevenLabs (ELEVENLABS_API_KEY; ELEVENLABS_MODEL, ELEVENLABS_VOICE_MALE / _FEMALE override the defaults), with
+//  Gemini behind it when ElevenLabs fails.
 //
 //  Never throws for a provider failure on its own: the next provider is tried,
 //  and SpeechUnavailable is thrown only when none produced audio.
 
 export type VoiceLang = "ckb" | "ar" | "en";
 export type VoiceGender = "male" | "female";
-export type VoiceProvider = "pawan" | "gemini";
+export type VoiceProvider = "pawan" | "gemini" | "eleven";
 
 export interface Speech {
   audio: Buffer;
@@ -63,6 +65,7 @@ export function providersFor(lang: VoiceLang, env: Record<string, string | undef
   const pawan = !!env.PAWAN_API_KEY;
   const gemini = !!env.GOOGLE_AI_API_KEY;
   if (lang !== "ckb") return gemini ? ["gemini"] : [];
+  if (env.TTS_SORANI === "eleven") return [...(env.ELEVENLABS_API_KEY?.trim() ? (["eleven"] as const) : []), ...(gemini ? (["gemini"] as const) : [])];
   // The owner wants Pawan's voice for Sorani; Gemini reads Sorani only when TTS_SORANI=gemini.
   if (env.TTS_SORANI === "gemini") return gemini ? ["gemini"] : [];
   return pawan ? ["pawan"] : [];
@@ -133,6 +136,38 @@ async function pawan(text: string, gender: VoiceGender, voice?: string, speed: n
   return { audio, mime: "audio/mpeg", provider: "pawan" };
 }
 
+const ELEVEN_MODEL = "eleven_v4";
+/** The voices of the owner's tutorial (male) and ElevenLabs' stock "Sarah" (female); the environment may name others. */
+const ELEVEN_VOICE: Record<VoiceGender, string> = { male: "JBFqnCBsd6RMkjVDRZzb", female: "EXAVITQu4vr4xnSDxMaL" };
+
+async function eleven(text: string, gender: VoiceGender, speed: number = SPEECH_SPEED.fallback): Promise<Speech> {
+  const voice = (gender === "female" ? process.env.ELEVENLABS_VOICE_FEMALE : process.env.ELEVENLABS_VOICE_MALE)?.trim() || ELEVEN_VOICE[gender];
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
+    method: "POST",
+    headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY?.trim() ?? "", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text,
+      model_id: process.env.ELEVENLABS_MODEL?.trim() || ELEVEN_MODEL,
+      language_code: "ckb",
+      voice_settings: { stability: 0.5, similarity_boost: 0.8, speed: Math.min(1.2, Math.max(0.7, cleanSpeed(speed))) },
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  const audio = Buffer.from(await res.arrayBuffer());
+  // A JSON body here is an error (its status and detail code only: the text could echo the request).
+  if (!res.ok || audio.length < 512 || /json/i.test(res.headers.get("content-type") ?? "")) {
+    let code = "";
+    try {
+      const j = JSON.parse(audio.toString("utf8")) as { detail?: { status?: string; code?: string } };
+      code = j.detail?.code ?? j.detail?.status ?? "";
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(`eleven ${res.status}${code ? ` ${code}` : ""}`);
+  }
+  return { audio, mime: "audio/mpeg", provider: "eleven" };
+}
+
 /** Gemini does not officially speak Kurdish and now and then answers without audio; a second try usually speaks. */
 const GEMINI_TRIES = 2;
 
@@ -197,7 +232,8 @@ export async function speak(input: { tenantId?: string; text: string; lang: Voic
   const reasons: string[] = [];
   for (const p of providersFor(input.lang, input.env)) {
     try {
-      return p === "pawan" ? await pawanOneAtATime(() => pawan(text, gender, input.voice, input.speed)) : await gemini(text, input.lang, gender, input.style);
+      if (p === "pawan") return await pawanOneAtATime(() => pawan(text, gender, input.voice, input.speed));
+      return p === "eleven" ? await eleven(text, gender, input.speed) : await gemini(text, input.lang, gender, input.style);
     } catch (e) {
       const why = e instanceof Error ? e.message : String(e);
       reasons.push(why);
