@@ -67,10 +67,32 @@ export async function download(raw: string, deps: ChatFileDeps, deadline: number
   throw new FileProblem("The file address redirects too many times.");
 }
 
+/**
+ * Whether an MP4/MOV file is whole: its top-level boxes (ftyp, moov, mdat, ...) end exactly at the end of the file. A body cut on the way
+ * (the proxy once kept only the first 10 MB) still starts like a video and plays its first seconds, but its last box runs past the end.
+ */
+export function boxesWhole(b: Buffer): boolean {
+  let at = 0;
+  while (at < b.length) {
+    if (b.length - at < 8) return false;
+    let size = b.readUInt32BE(at);
+    if (size === 1) {
+      if (b.length - at < 16) return false;
+      size = Number(b.readBigUInt64BE(at + 8));
+    } else if (size === 0) {
+      return true; // the last box runs to the end of the file by definition
+    }
+    if (size < 8 || at + size > b.length) return false;
+    at += size;
+  }
+  return at === b.length;
+}
+
 /** A picture or video as it is stored: JPEG for every picture (Instagram and TikTok take nothing else), a video as it came. */
 export async function readyFile(body: Buffer): Promise<Sort & { body: Buffer }> {
   const sort = sortOf(body);
   if (!sort) throw new FileProblem("The file is not a JPEG, PNG or WebP picture or an MP4 or MOV video.");
+  if (sort.kind === "video" && !boxesWhole(body)) throw new FileProblem("The video arrived cut short. Send it again, or use get_upload_link for a large video.");
   if (sort.kind === "video" || sort.ext === "jpg") return { ...sort, body };
   // A see-through picture gets a white ground instead of a black one.
   return { kind: "image", type: "image/jpeg", ext: "jpg", body: await sharp(body).rotate().flatten({ background: "#ffffff" }).jpeg({ quality: 92 }).toBuffer() };

@@ -106,6 +106,7 @@ function answer(request: NextRequest): NextResponse {
 
 export const config = {
   // Everything except build assets; routeFor itself lets APIs, media and files through.
-  // api/mcp/file takes whole files: a body that passes through here is cut at 10 MB.
-  matcher: ["/((?!_next/static|_next/image|api/mcp/file).*)"],
+  // api/mcp/file and api/mcp/upload (the in-chat upload box's PUT) take whole files: a body that passes through here is cut at 10 MB
+  // (proxyClientMaxBodySize) without any error, which once posted the first 12 seconds of a video.
+  matcher: ["/((?!_next/static|_next/image|api/mcp/file|api/mcp/upload).*)"],
 };
