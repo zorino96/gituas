@@ -93,7 +93,16 @@ export async function readyFile(body: Buffer): Promise<Sort & { body: Buffer }> 
   const sort = sortOf(body);
   if (!sort) throw new FileProblem("The file is not a JPEG, PNG or WebP picture or an MP4 or MOV video.");
   if (sort.kind === "video" && !boxesWhole(body)) throw new FileProblem("The video arrived cut short. Send it again, or use get_upload_link for a large video.");
-  if (sort.kind === "video" || sort.ext === "jpg") return { ...sort, body };
+  if (sort.kind === "video") return { ...sort, body };
+  if (sort.ext === "jpg") {
+    // A JPEG is kept as it came, so it is read to its end once: a cut one would post with its lower part grey.
+    try {
+      await sharp(body, { failOn: "truncated" }).stats();
+    } catch {
+      throw new FileProblem("The picture arrived cut short. Send it again.");
+    }
+    return { ...sort, body };
+  }
   // A see-through picture gets a white ground instead of a black one.
   return { kind: "image", type: "image/jpeg", ext: "jpg", body: await sharp(body).rotate().flatten({ background: "#ffffff" }).jpeg({ quality: 92 }).toBuffer() };
 }

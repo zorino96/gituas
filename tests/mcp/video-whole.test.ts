@@ -28,6 +28,13 @@ describe("boxesWhole (a video cut on the way is refused, not posted short)", () 
     open.writeUInt32BE(0, 0);
     expect(boxesWhole(Buffer.concat([box("ftyp", 16), open]))).toBe(true);
   });
+  it("a JPEG cut on the way is refused too; a whole one is kept as it came", async () => {
+    const sharp = (await import("sharp")).default;
+    const { readyFile } = await import("@/lib/mcp/tools/chat-files");
+    const jpg = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#3366cc" } }).jpeg({ quality: 90 }).toBuffer();
+    expect((await readyFile(jpg)).body).toBe(jpg);
+    await expect(readyFile(jpg.subarray(0, Math.floor(jpg.length * 0.6)))).rejects.toThrow(/cut short/);
+  });
   it("the proxy no longer sits in front of the upload box", () => {
     const proxy = readFileSync("src/proxy.ts", "utf8");
     expect(proxy).toMatch(/api\/mcp\/upload\)\.\*\)/);
