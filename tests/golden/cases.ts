@@ -348,6 +348,22 @@ export const CASES: GoldenCase[] = [
     ],
   },
   {
+    // A buyer abroad said the payment was only for Iraq and the chat agreed, so a customer ready to pay left (December 2026).
+    name: "pay-from-abroad",
+    app: "ckb",
+    owner: "شێوازی پارەدان لێرەدا تەنیا تایبەت کراوە بە وڵاتی ئێراق. ناتوانم پلانەکە وەرگرم",
+    state: stateOf("FREE", { region: "outside" }),
+    expect: {
+      says: [/visa|mastercard|کارت|بطاق/i],
+      // "Only for Iraq" may appear only to deny it ("... is not only for Iraq"): a sentence that says it without a "not" agrees.
+      check: (answer) =>
+        answer
+          .split(/[.!؟?\n]/)
+          .every((s) => !/(تەنیا|تەنها)\s+(بۆ|لە)\s+(وڵاتی\s+)?(عێراق|ئێراق)|only (works )?(in|for) iraq/i.test(s) || /نییە|نیە|ناکات|not\b|isn['’]t/i.test(s)),
+    },
+    script: [{ text: "پارەدان لە دەرەوەی عێراقیش کار دەکات: لە پەڕەی Wayl کارتی Visa یان Mastercard هەڵبژێرە. ئەگەر هێشتا کێشەت هەبوو، بە پشتیوانی بڵێ." }],
+  },
+  {
     name: "only-our-platforms",
     app: "ar",
     owner: "على أي منصات تستطيع نشر منشوراتي؟",

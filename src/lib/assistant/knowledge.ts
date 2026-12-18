@@ -16,6 +16,13 @@ import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_P
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { profileEnabled } from "@/lib/shop/profile-shared";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
+
+/**
+ * A buyer abroad once said "the payment here is only for Iraq" and the chat agreed, so a customer ready to pay left (2026-12-14). The
+ * owner set Wayl up and tested it: the page shows the price in US dollars in English, and a Visa or Mastercard card is one of its two ways.
+ */
+const PAY_ABROAD =
+  "Paying from outside Iraq works: Wayl's page is in English with the price in US dollars, and it takes bank cards (Visa, Mastercard and other credit cards) from any country, after a WhatsApp code (foreign numbers work). Never say or agree that payment is only for Iraq. If someone abroad cannot pay, say a bank card works from abroad, and offer support for help.";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, SHOP_LIMITS, STORE_PLANS, type StorePlan } from "@/lib/shop/plans";
 import { SUPPORT_WHATSAPP_DISPLAY } from "@/lib/support";
 
@@ -60,7 +67,7 @@ export function aiPlanFacts(f: KnowledgeFeatures = { max: true, video: true, pic
     const price = AI_USD[plan];
     const parts = [
       price ? `${usd(price)} per workspace per month` : `free (Claude Haiku only, no AI pictures and no AI videos, and a small monthly allowance for the words); a new workspace gets a free trial of the first ${TRIAL.orders} orders or ${TRIAL.replies} AI replies (whichever comes first), and workspaces from before the trial keep their one-time ${usd(STARTER_CREDIT_USD)} starter credit; every workspace also gets a one-time welcome gift of ${WELCOME_TOKENS.toLocaleString("en-US")} free AI tokens, added to its top-up balance`,
-      price ? "prices are in US dollars only: always quote the dollar price, never a dinar amount or an exchange rate; Wayl (FIB, ZainCash, QiCard, FastPay, card) takes the payment" : "",
+      price ? "prices are in US dollars only: always quote the dollar price, never a dinar amount or an exchange rate; Wayl takes the payment by bank card (Visa, Mastercard and other credit cards). " + PAY_ABROAD : "",
       price ? `a monthly AI allowance shared by every AI feature, worth ${units(l.aiUsd)} a month` : "",
       `up to ${l.accounts} connected accounts per platform`,
       l.mcpUnlimited ? "MCP Unlimited included" : `MCP: ${FREE_MCP_POSTS_PER_MONTH} posts, ${FREE_MCP_REPLIES_PER_MONTH} comment replies and ${FREE_MCP_MESSAGES_PER_MONTH} messages a month, reading free up to a fair-use limit (${FREE_MCP_READS_PER_DAY} platform reads a day)`,
@@ -154,7 +161,7 @@ The AI allowance: all AI features of an account share one monthly allowance that
 Accounts and billing: how many Facebook Pages and Instagram accounts can be connected per platform depends on the best plan (${AI_PLANS.filter((p) => p !== "MAX" || f.max).map((p) => `${AI_LABEL[p]} ${AI_PLAN_LIMITS[p].accounts}`).join(", ")}; older per-shop plans: ${Object.entries(SHOP_ACCOUNT_CAP)
     .filter(([p]) => p !== "MAX" || f.max)
     .map(([p, n]) => `${LABEL[p as StorePlan] ?? p} ${n}`)
-    .join(", ")}). A plan lasts ${PERIOD_DAYS} days and is paid by a payment link (through Wayl, for example FIB, ZainCash, QiCard, FastPay or card); it does not renew by itself. When the days end the shop goes back to Free and nothing is deleted. Upgrading turns the days left into credit.
+    .join(", ")}). A plan lasts ${PERIOD_DAYS} days and is paid by a payment link (through Wayl, by bank card: Visa, Mastercard and other credit cards); it does not renew by itself. ${PAY_ABROAD} When the days end the shop goes back to Free and nothing is deleted. Upgrading turns the days left into credit.
 
 What to do when the owner asks for something Gituas does not do exactly: do the nearest useful thing right away and say in one line what is coming. The chat reads a link the owner pastes (a news page, a product page) with its page-reading tool, edits a picture or a video the owner attaches, posts only to a connected account (it gives the Connect button when one is missing), and changes prices only when the owner asks.`;
 }
