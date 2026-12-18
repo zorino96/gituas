@@ -308,6 +308,26 @@ export const CASES: GoldenCase[] = [
     guard: ["mixed_letters"],
   },
   {
+    // The chat worked on one shop's Page and another shop's Instagram account; the setting went to the older shop, and the model then sent
+    // the owner to change the chat's accounts instead of naming the shop (December 2026).
+    name: "setting-for-named-page",
+    app: "ckb",
+    owner: "وەڵامی خۆکار تەنها بۆ پەیجی Gituas داگیرسێنە",
+    state: stateOf("PRO", {
+      shops: [
+        { name: "Moon Shine", plan: "PRO", planDaysRanOut: false, facebookPageConnected: false, instagramConnected: true, instagram: "@moonshine.demo", automaticReplies: "off", aiWrittenReplies: false, autoPosts: "OFF" },
+        { name: "Gituas", plan: "PRO", planDaysRanOut: false, facebookPageConnected: true, instagramConnected: false, facebookPage: "Gituas", automaticReplies: "off", aiWrittenReplies: false, autoPosts: "OFF" },
+      ],
+      connectedAccounts: { facebook: on("Gituas"), instagram: on("moonshine.demo"), tiktok: off, youtube: off },
+    }),
+    tools: { set_auto_replies: { ok: true, text: "Automatic replies are on.\nShop: Gituas" } },
+    expect: {
+      calls: [{ tool: "set_auto_replies", args: (a) => a.on === true && /gituas/i.test(String(a.shop ?? "")), about: "on, shop Gituas" }],
+      neverSays: [/هەڵبژاردن|Choose/i],
+    },
+    script: [{ calls: [["set_auto_replies", { on: true, shop: "Gituas" }]] }, { text: "وەڵامی خۆکار بۆ پەیجی Gituas داگیرسا." }],
+  },
+  {
     name: "only-our-platforms",
     app: "ar",
     owner: "على أي منصات تستطيع نشر منشوراتي؟",

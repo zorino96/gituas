@@ -38,6 +38,43 @@ import { chatLangOf } from "../language";
 import { withMediaModel } from "../media-choice";
 import { TIKTOK_TOOL_NOTE } from "../tiktok-words";
 import { attachmentsOf, clip, latestAttachmentIds, pinOf, platformName, refuse, runShop, shopFor } from "./writes-common";
+import { ruleShopFor } from "./reads-rules";
+
+/**
+ * The shop a setting (automatic replies, the shop's switches and texts) is for, pinned on the card so the change lands there. `hint`: the
+ * shop the owner named (its name, @handle, "#2" or id). Without one, a chat whose Facebook Page and Instagram account belong to two
+ * different shops is not guessed: the model is told which two, and to pass the one the owner meant (never to send the owner to change the
+ * chat's accounts, which is not needed).
+ */
+const SHOP_ARG =
+  "shop: which shop this is for when the workspace has several: its name or @handle, as show_accounts or get_settings name it (for example \"Gituas\"). When the owner names a Page or an account, pass that shop; it works for any shop of the workspace, whatever the chat's own accounts are. Left out, the chat's shop.";
+
+async function settingShopFor(ctx: ToolCtx, hint: unknown) {
+  const want = typeof hint === "string" ? hint.trim() : "";
+  if (want) {
+    const named = await ruleShopFor(ctx, want);
+    // The reply switches of that shop, which the rule lookup does not read.
+    const sw = await db.store.findUnique({ where: { id: named.store.id }, select: { automationEnabled: true, commentRepliesOff: true } });
+    const base = await shopFor(ctx);
+    return { ...base, shopName: named.shopName, shopCount: named.shopCount, store: { ...base.store, ...named.store, ...(sw ?? {}) }, pin: { shop: named.store.id } };
+  }
+  const shop = await shopFor(ctx);
+  if (shop.shopCount > 1) {
+    const fb = shop.conns.META_FACEBOOK.accountId;
+    const ig = shop.conns.META_INSTAGRAM.accountId;
+    if (fb && ig) {
+      const stores = await db.store.findMany({ where: { tenantId: ctx.tenantId, OR: [{ fbPageId: fb }, { igUserId: ig }] }, select: { id: true, name: true, igUsername: true, fbPageId: true } });
+      if (new Set(stores.map((s) => s.id)).size > 1) {
+        const label = (s: (typeof stores)[number]) => `"${clip(s.name || (s.igUsername ? `@${s.igUsername}` : s.id), 60)}" (${s.fbPageId === fb ? "its Facebook Page" : "its Instagram account"})`;
+        refuse(
+          `The chat's Facebook Page and Instagram account belong to two different shops: ${stores.map(label).join(" and ")}. Pass shop with the one the owner means; when the owner named a Page or account (for example "only the Gituas page"), that is the shop, so call this tool again with it now. Do not ask the owner to change the chat's accounts: that is not needed.`,
+        );
+      }
+    }
+  }
+  // No shop named: the run picks the shop by the same rule as this card, so nothing needs pinning.
+  return { ...shop, pin: undefined };
+}
 import { CARD, LABEL, NEW } from "./writes-words";
 import { chooseTier } from "@/lib/ai/meter";
 import { EDIT_NOTES, EDIT_WORDS, editCardLines, editDoesSomething, editProblem, type EditArgs, type EditSpec } from "@/lib/videoedit/spec";
@@ -574,7 +611,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     name: "set_auto_replies",
     description:
       "Switch the shop's automatic replies on (on: true) or off (on: false). where: \"comments\", \"messages\" or \"both\" (left out = both). When the owner names only comments, pass where \"comments\": comments then get no automatic reply, private reply, like or hiding, and messages are still answered. " +
-      "Messages cannot be stopped while comments go on: say so in one line and offer to stop both, or only the comments. {on: true, where: \"messages\"} turns the replies on for messages and leaves comments as they are (unanswered when everything was off).",
+      "Messages cannot be stopped while comments go on: say so in one line and offer to stop both, or only the comments. {on: true, where: \"messages\"} turns the replies on for messages and leaves comments as they are (unanswered when everything was off). " +
+      `${SHOP_ARG}`,
     schema: SCHEMAS.set_auto_replies,
     kinds: ["shop"],
     permission: "configure",
@@ -583,10 +621,10 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     riskFor: (args) => (args.on ? "standing" : "low"),
     label: (lang) => LABEL.setting[lang],
     async card(ctx, args) {
-      const shop = await shopFor(ctx);
+      const shop = await settingShopFor(ctx, args.shop);
       const next = replySwitches(shop.store, args);
       if (!next) return refuse("Not possible: the automatic replies cannot answer comments while messages are not answered. Nothing was changed. Say that in one line and offer the two things that work: stop only the comments (where \"comments\", on false), or switch both (leave where out).");
-      const card = cardOf(ctx, "set_auto_replies", args, shop);
+      const card = { ...cardOf(ctx, "set_auto_replies", args, shop), pin: shop.pin };
       if (!args.where || args.where === "both") return card;
       // One place only: the line says what is answered afterwards, not just "on: no".
       const a = dict(ctx.lang).automation;
@@ -643,7 +681,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       "Change the shop's own switches and texts; only the fields you give change. likeComments, autoHideSpam, aiReplies: true or false (aiReplies lets the AI write the replies to buyers). " +
       "expiryDays: 1 to 365, how many days a post keeps getting automatic replies. defaultDm: the default private message sent to a commenter. deliveryFee: IQD, digits only. " +
       "deliveryTime: free text such as \"1-2 days\". aiBrief: what the AI should know about the shop and how to talk to buyers. " +
-      "An empty string (\"\") clears that text or fee, and it is saved as cleared; send it only when the owner asked to remove it, and leave a field out to keep it as it is.",
+      "An empty string (\"\") clears that text or fee, and it is saved as cleared; send it only when the owner asked to remove it, and leave a field out to keep it as it is. " +
+      `${SHOP_ARG}`,
     schema: SCHEMAS.set_shop_options,
     kinds: ["shop"],
     permission: "configure",
@@ -658,8 +697,8 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     },
     label: (lang) => LABEL.setting[lang],
     async card(ctx, args) {
-      const shop = await shopFor(ctx);
-      return cardOf(ctx, "set_shop_options", args, shop);
+      const shop = await settingShopFor(ctx, args.shop);
+      return { ...cardOf(ctx, "set_shop_options", args, shop), pin: shop.pin };
     },
     execute: (ctx, args) => runShop(ctx, "set_shop_options", args),
   }),

@@ -63,6 +63,9 @@ const youtubePrivacy = z.enum(["public", "unlisted", "private"]);
 /** The model of a picture or a video (optional): checked again against the offered list when it runs, so anything else is ignored. */
 const pickModel = z.string().trim().max(80).optional();
 
+/** Which shop a setting is for, when the workspace has several: its name, @handle, "#2" or id (the card pins the id it resolved). */
+const shopHint = z.string().trim().min(1).max(120).optional();
+
 export const SCHEMAS = {
   make_picture: z.object({
     idea: z.string().trim().min(3).max(400),
@@ -140,7 +143,7 @@ export const SCHEMAS = {
         "When the new post goes out. To correct a post that is already scheduled (its words, time or file) call update_scheduled_post instead: never schedule a second post for it. A video for YouTube is scheduled with post_youtube and its when (more_tools, group video_platforms).",
     }),
   }),
-  set_auto_replies: z.object({ on: z.boolean(), where: z.enum(["comments", "messages", "both"]).optional() }),
+  set_auto_replies: z.object({ on: z.boolean(), where: z.enum(["comments", "messages", "both"]).optional(), shop: shopHint }),
   set_autopilot: z.object({ mode: z.enum(["OFF", "DRAFT", "PUBLISH"]), perDay: z.number().int().min(1).max(3).optional() }),
   // Every field is optional, but not all of them: a change of the language or of the hour alone keeps the daily video on or off as it was.
   // The daily plan: idea = the owner's own words, VERBATIM (an empty string = no idea of their own, the page's usual choice; at most 600 characters,
@@ -172,8 +175,9 @@ export const SCHEMAS = {
       deliveryFee: z.string().trim().max(12).regex(/^[0-9٠-٩۰-۹,. ]*$/).optional(),
       deliveryTime: z.string().trim().max(60).optional(),
       aiBrief: z.string().trim().max(1500).optional(),
+      shop: shopHint,
     })
-    .refine((o) => Object.values(o).some((v) => v !== undefined), { message: "nothing to change" }),
+    .refine((o) => Object.entries(o).some(([k, v]) => k !== "shop" && v !== undefined), { message: "nothing to change" }),
   add_product: z.object({
     name: z.string().trim().min(1).max(80),
     description: z.string().trim().max(500).default(""),

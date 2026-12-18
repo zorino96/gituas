@@ -166,13 +166,17 @@ export function cleanAttachments(raw: unknown, tenantId: string, max = 10): Chat
  * of products, and an id from list_products must work for every one of them. `shopCount` is how many shops the workspace has (up to
  * 15), so a result can name the shop it acted on when there are several.
  */
-export async function resolveShop(tenantId: string, connectedIds: string[], productHint: unknown) {
+export async function resolveShop(tenantId: string, connectedIds: string[], productHint: unknown, shopId?: unknown) {
   const hint = typeof productHint === "string" ? productHint.trim() : "";
   const [stores, found] = await Promise.all([
     db.store.findMany({ where: { tenantId }, orderBy: { createdAt: "asc" }, take: 15, select: { id: true, name: true, igUsername: true, fbPageId: true, igUserId: true, videoLang: true, automationEnabled: true, commentRepliesOff: true } }),
     hint ? findProduct(tenantId, hint) : Promise.resolve(null),
   ]);
-  let store = stores.find((s) => (!!s.fbPageId && connectedIds.includes(s.fbPageId)) || (!!s.igUserId && connectedIds.includes(s.igUserId))) ?? stores[0];
+  // A shop the card pinned (a setting for one named shop): that shop exactly, or none when it was removed since.
+  const pinned = typeof shopId === "string" && shopId.trim() ? shopId.trim() : "";
+  let store = pinned
+    ? stores.find((s) => s.id === pinned)
+    : (stores.find((s) => (!!s.fbPageId && connectedIds.includes(s.fbPageId)) || (!!s.igUserId && connectedIds.includes(s.igUserId))) ?? stores[0]);
   if (!store) return { ok: false as const, why: "noShop" as const };
   let productId: string | null = null;
   let productName: string | null = null;
@@ -326,7 +330,7 @@ export async function runShopToolNamed(input: ShopToolInput): Promise<ShopToolRu
   // The shop the action is for (the same rule as the card used to show it).
   const conns = await loadConnections(tenantId);
   const connectedIds = [conns.META_FACEBOOK.accountId, conns.META_INSTAGRAM.accountId].filter((id): id is string => !!id);
-  const shop = await resolveShop(tenantId, connectedIds, args.product);
+  const shop = await resolveShop(tenantId, connectedIds, args.product, args.shop);
   if (!shop.ok) return { result: { ok: false, error: t.assistant.errors[shop.why] }, shopName: "", shopCount: 0 };
   return { result: await perform(input, conns, shop), shopName: shop.shopName, shopCount: shop.shopCount };
 }

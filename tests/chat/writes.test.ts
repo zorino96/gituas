@@ -703,6 +703,20 @@ describe("a product named loosely is pinned to the exact id the card resolved", 
     expect((await cardOf("set_whatsapp_number", { number: "0770 123 4567" })).pin).toBeUndefined();
   });
 
+  it("pins the shop a setting names, and never guesses when the chat's Page and Instagram belong to two shops", async () => {
+    expect((await cardOf("set_auto_replies", { on: true, shop: "Shop one" })).pin).toEqual({ shop: "s1" });
+    expect((await cardOf("set_shop_options", { aiReplies: true, shop: "Shop two" })).pin).toEqual({ shop: "s2" });
+    // The chat works on Shop two's Page and Shop one's Instagram account: the old rule silently took the older shop.
+    shop.ig = { connected: true, accountId: "ig1", name: "one" };
+    db.store.findMany.mockResolvedValue([
+      { id: "s1", name: "Shop one", igUsername: "one", fbPageId: "other", igUserId: "ig1" },
+      { id: "s2", name: "Shop two", igUsername: null, fbPageId: "fb1", igUserId: null },
+    ]);
+    await expect(cardOf("set_auto_replies", { on: true })).rejects.toThrow(/two different shops.*Do not ask the owner to change/);
+    await expect(cardOf("set_shop_options", { aiReplies: true })).rejects.toThrow(/two different shops/);
+    expect((await cardOf("set_auto_replies", { on: true, shop: "Shop two" })).pin).toEqual({ shop: "s2" });
+  });
+
   it("makes Confirm act on the product the card showed even if the name changed in between", async () => {
     const card = await cardOf("archive_product", { product: "silver ring" });
     // The product is renamed before the person presses Confirm: the name in the model's arguments no longer finds it, the id does.
