@@ -176,7 +176,7 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas works with Facebook, Instagram, TikTok, YouTube and WhatsApp, on the web and inside Claude, ChatGPT and other AI apps through MCP. It works in any country. The interface and the automatic replies are in English, Arabic and Kurdish (Gituas is written گیتواس in Kurdish). Plans are priced per workspace per month in US dollars, paid by card or local wallets through Wayl. Content last reviewed ${date()}.`,
+    `Gituas works with Facebook, Instagram, TikTok, YouTube and WhatsApp, on the web and inside Claude, ChatGPT and other AI apps through MCP. It works in any country. The interface and the automatic replies are in English, Arabic and Kurdish (Gituas is written گیتواس in Kurdish). Plans are priced per workspace per month in US dollars, paid by bank card (Visa, Mastercard and other credit cards) through Wayl. Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     ...SITE_PAGES.map((p) => {

@@ -57,7 +57,7 @@
     "h2": "Which plans include AI video ads?",
     "paragraphs": [
      "Basic, Pro and Max include AI video ads; Free does not. Each plan sets how many AI video ads you can make in a month, and all AI features share the same credit; when it is used up they pause until next month or until you top up, while fixed replies and rules keep answering.",
-     "Plans are priced in US dollars. You pay through Wayl with FIB, ZainCash, QiCard, FastPay or card. A paid plan that is not renewed falls back to Free. The plans:"
+     "Plans are priced in US dollars. You pay through Wayl with a bank card (Visa, Mastercard or another credit card). A paid plan that is not renewed falls back to Free. The plans:"
     ],
     "bullets": [
      "Free, $0: no AI video ads. It has no time limit and a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first).",
@@ -210,7 +210,7 @@
     "h2": "کام پلانەکان ڤیدیۆی ڕیکلامی AIیان تێدایە؟",
     "paragraphs": [
      "بنەڕەت، پرۆ و ماکس ڤیدیۆی ڕیکلامی AIیان تێدایە؛ پلانی بەخۆڕایی نایانگرێتەوە. هەر پلانێک ژمارەیەکی مانگانە بۆ ڤیدیۆی ڕیکلامی AI دیاری دەکات، و هەموو بەشەکانی AI یەک باڵانس بەکار دەهێنن؛ کاتێک تەواو دەبێت تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن.",
-     "نرخی پلانەکان بە دۆلاری ئەمریکییە. پارە لە ڕێگەی Wayl دەدەیت بە FIB، ZainCash، QiCard، FastPay یان کارت. پلانێکی پارەدار کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ پلانی بەخۆڕایی. پلانەکان:"
+     "نرخی پلانەکان بە دۆلاری ئەمریکییە. پارە لە ڕێگەی Wayl دەدەیت بە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر). پلانێکی پارەدار کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ پلانی بەخۆڕایی. پلانەکان:"
     ],
     "bullets": [
      "بەخۆڕایی، ٠ دۆلار: ڤیدیۆی ڕیکلامی AI نییە. سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە.",
@@ -363,7 +363,7 @@
     "h2": "أي الخطط تتضمن إعلانات الفيديو بالذكاء الاصطناعي؟",
     "paragraphs": [
      "تتضمنها الأساسية والاحترافية وماكس، ولا تتضمنها الخطة المجانية. تحدد كل خطة عدد إعلانات الفيديو التي يمكنك صنعها في الشهر، وتتشارك كل ميزات الذكاء الاصطناعي الرصيد نفسه؛ وعند نفاده تتوقف حتى الشهر التالي أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة.",
-     "أسعار الخطط بالدولار الأمريكي. تدفع عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة. الخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية. الخطط:"
+     "أسعار الخطط بالدولار الأمريكي. تدفع عبر Wayl بواسطة بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). الخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية. الخطط:"
     ],
     "bullets": [
      "المجانية، ٠ دولار: لا إعلانات فيديو بالذكاء الاصطناعي. بلا مدة محددة ولها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق).",

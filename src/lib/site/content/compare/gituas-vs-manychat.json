@@ -38,7 +38,7 @@
       {
         "aspect": "Payment",
         "bot": "Billing and payment methods are on manychat.com/pricing.",
-        "gituas": "Through Wayl, with FIB, ZainCash, QiCard, FastPay or card. Each paid plan lasts 30 days."
+        "gituas": "Through Wayl, with a bank card (Visa, Mastercard or another credit card). Each paid plan lasts 30 days."
       }
     ],
     "details": [
@@ -136,7 +136,7 @@
       {
         "aspect": "پارەدان",
         "bot": "شێوازەکانی پارەدان و فاتورە لە manychat.com/pricing دان.",
-        "gituas": "لە ڕێگەی Wayl ەوە، بە FIB، ZainCash، QiCard، FastPay یان کارت. هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت."
+        "gituas": "لە ڕێگەی Wayl ەوە، بە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر). هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت."
       }
     ],
     "details": [
@@ -234,7 +234,7 @@
       {
         "aspect": "الدفع",
         "bot": "طرق الدفع والفوترة على manychat.com/pricing.",
-        "gituas": "عبر Wayl بواسطة FIB وZainCash وQiCard وFastPay أو البطاقة. وكل خطة مدفوعة مدتها ٣٠ يوماً."
+        "gituas": "عبر Wayl بواسطة بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). وكل خطة مدفوعة مدتها ٣٠ يوماً."
       }
     ],
     "details": [

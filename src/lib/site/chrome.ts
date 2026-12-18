@@ -147,7 +147,7 @@ const en: Chrome = {
   },
   pricing: {
     metaTitle: "Gituas pricing: AI plans, credit top-ups and MCP",
-    metaDescription: (f) => `Gituas starts free with no time limit. Basic is ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}. Pay with FIB, ZainCash, QiCard, FastPay or card.`,
+    metaDescription: (f) => `Gituas starts free with no time limit. Basic is ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}. Pay with a bank card (Visa, Mastercard or another credit card).`,
     title: "Gituas pricing",
     intro: (f) =>
       `Gituas, an AI assistant for creators and businesses on Facebook and Instagram, has four plans. Free has no time limit and a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies, whichever comes first. Basic costs ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}, and each one includes a monthly AI credit. When it is spent, your top-up balance takes over. MCP, for connecting your own AI app, is a separate plan. Prices are in US dollars and Wayl takes the payment.`,
@@ -204,13 +204,13 @@ const en: Chrome = {
       { q: "What happens when the credit is used up?", a: `Your top-up balance is used next. With none left, AI features pause until next month or until you top up. Fixed replies and rules keep answering.` },
       { q: "What does a top-up cost?", a: `Packs are ${enList(f.topups.map((t) => enMoney(f, t.usd)))}. The balance never expires, and AI used from it is charged at its cost plus ${f.marginPct} percent.` },
       { q: "What does MCP cost?", a: `Free allows ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading is free up to a fair-use limit. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month, and Pro and Max include it. ${mcpOfferLine("en", (n) => numberIn("en", n))}` },
-      { q: "How do I pay?", a: "Prices are in US dollars. Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days." },
+      { q: "How do I pay?", a: "Prices are in US dollars. Wayl takes the payment: a bank card (Visa, Mastercard or another credit card). Each paid plan lasts 30 days." },
       { q: "What happens if I do not renew?", a: "The workspace goes back to the Free plan. Your top-up balance stays." },
       { q: "What happens if I renew early?", a: "If you pay before your plan's 30 days end, the plan's monthly share is refilled and a fresh 30-day period starts from the day you pay. The days that were left are not added on." },
       { q: "Is there a yearly plan?", a: `Only for MCP Unlimited: ${mcpYearLine("en", (n) => numberIn("en", n))} It runs 365 days and is added after any days still paid. The AI plans last 30 days each, paid through Wayl in US dollars.` },
     ],
     payTitle: "Paying in Iraq",
-    payBody: "Prices are in US dollars; payment goes through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. There is nothing to pay to start on the Free plan.",
+    payBody: "Prices are in US dollars; payment goes through Wayl, which accepts a bank card (Visa, Mastercard or another credit card). There is nothing to pay to start on the Free plan.",
   },
   cta: { start: "Start free", startFree: "Start free, no card needed", read: "Read more" },
   footer: {
@@ -295,7 +295,7 @@ const ku: Chrome = {
   },
   pricing: {
     metaTitle: "نرخی گیتواس: پلانەکانی AI، زیادکردنی باڵانس و MCP",
-    metaDescription: (f) => `گیتواس بە بەخۆڕایی دەست پێدەکات. بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}. پارەدان لە ڕێگای FIB، زەین کاش، کی کارد، فاست پەی یان کارت.`,
+    metaDescription: (f) => `گیتواس بە بەخۆڕایی دەست پێدەکات. بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}. پارەدان لە ڕێگای کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر).`,
     title: "نرخی گیتواس",
     intro: (f) =>
       `گیتواس، یاریدەدەری AI بۆ ئەو ئەکاونتانەی لە فەیسبووک و ئینستاگرام دەفرۆشن، چوار پلانی هەیە. بەخۆڕایی کاتی دیاریکراوی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم ${numberIn("ku", f.plans[0].trialOrders)} داواکاری یان ${numberIn("ku", f.plans[0].trialReplies)} وەڵامی AI تێدایە (هەرکامیان زووتر تەواو بێت). بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. کاتێک تەواو دەبێت، باڵانسی زیادکراوت دەست پێدەکات. MCP، بۆ بەستنی ئەپی AI ی خۆت، پلانێکی جیایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت.`,
@@ -352,13 +352,13 @@ const ku: Chrome = {
       { q: "کاتێک باڵانسەکە تەواو دەبێت چی ڕوودەدات؟", a: `باڵانسی زیادکراوت دوای ئەوە بەکاردێت. ئەگەر نەمابوو، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس ڕادەوەستن. وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.` },
       { q: "زیادکردنی باڵانس بە چەندە؟", a: `پاکێجەکان ئەمانەن: ${kuList(f.topups.map((t) => kuMoney(f, t.usd)))}. باڵانسەکە هەرگیز بەسەر ناچێت، و AI ی لەسەری بەکاردێت بە نرخی خۆی زائید ${numberIn("ku", f.marginPct)} لەسەد دەژمێردرێت.` },
       { q: "MCP بە چەندە؟", a: `بەخۆڕایی لە مانگێکدا ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی ئاسایی. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)}، و پرۆ و ماکس لەخۆی دەگرن. ${mcpOfferLine("ku", (n) => numberIn("ku", n))}` },
-      { q: "چۆن پارە دەدەم؟", a: "نرخەکان بە دۆلارن. Wayl پارەدانەکە وەردەگرێت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
+      { q: "چۆن پارە دەدەم؟", a: "نرخەکان بە دۆلارن. Wayl پارەدانەکە وەردەگرێت: کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر). هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
       { q: "ئەگەر نوێی نەکەمەوە چی ڕوودەدات؟", a: "شوێنی کارەکەت دەگەڕێتەوە بۆ پلانی بەخۆڕایی. باڵانسی زیادکراوت دەمێنێتەوە." },
       { q: "ئەگەر زوو نوێی بکەمەوە چی ڕوودەدات؟", a: "ئەگەر پێش تەواوبوونی ٣٠ ڕۆژەکەی پلانەکەت پارە بدەیت، بەشی مانگانەی پلانەکە پڕ دەکرێتەوە و ماوەیەکی نوێی ٣٠ ڕۆژی لەو ڕۆژەوە دەست پێدەکات کە پارەکەت داوە. ئەو ڕۆژانەی ماونەتەوە زیاد ناکرێن." },
       { q: "ئایا پلانی ساڵانە هەیە؟", a: `تەنها بۆ MCP بێ سنوور: ${mcpYearLine("ku", (n) => numberIn("ku", n))} ٣٦٥ ڕۆژ دەخایەنێت و دوای ئەو ڕۆژانە زیاد دەکرێت کە هێشتا پارەیان دراوە. پلانەکانی AI هەر یەکەیان ٣٠ ڕۆژە و بە دۆلار لە ڕێگەی Wayl پارەیان دەدرێت.` },
     ],
     payTitle: "پارەدان لە عێراق",
-    payBody: "نرخەکان بە دۆلار دیاری کراون، پارەدانیش لە ڕێگای Wayl دەبێت، کە FIB، زەین کاش، کی کارد، فاست پەی و کارت وەردەگرێت. بۆ دەستپێکردن لەسەر پلانی بەخۆڕایی هیچ پارەیەک نادرێت.",
+    payBody: "نرخەکان بە دۆلار دیاری کراون، پارەدانیش لە ڕێگای Wayl دەبێت، کە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر) وەردەگرێت. بۆ دەستپێکردن لەسەر پلانی بەخۆڕایی هیچ پارەیەک نادرێت.",
   },
   cta: { start: "بەخۆڕایی دەست پێبکە", startFree: "بەخۆڕایی دەست پێبکە، بێ کارت", read: "زیاتر بخوێنەوە" },
   footer: {
@@ -443,7 +443,7 @@ const ar: Chrome = {
   },
   pricing: {
     metaTitle: "أسعار Gituas: خطط الذكاء الاصطناعي وشحن الرصيد وMCP",
-    metaDescription: (f) => `يبدأ Gituas مجاناً. الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}. الدفع عبر FIB وزين كاش وكي كارد وفاست باي أو البطاقة.`,
+    metaDescription: (f) => `يبدأ Gituas مجاناً. الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}. الدفع عبر بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى).`,
     title: "أسعار Gituas",
     intro: (f) =>
       `Gituas، مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام، له أربع خطط. المجانية بلا مدة محددة وفيها تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رداً بالذكاء الاصطناعي (أيهما أسبق). الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}، وكل منها تشمل رصيداً شهرياً للذكاء الاصطناعي. وعندما ينفد يبدأ رصيد الشحن لديك. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة. الأسعار بالدولار ويتولى Wayl عملية الدفع.`,
@@ -500,13 +500,13 @@ const ar: Chrome = {
       { q: "ماذا يحدث عندما ينفد الرصيد؟", a: `يُستخدم رصيد الشحن بعده. وإن لم يبق شيء تتوقف ميزات الذكاء الاصطناعي حتى الشهر القادم أو حتى تشحن. وتواصل الردود الثابتة والقواعد الإجابة.` },
       { q: "كم يكلّف شحن الرصيد؟", a: `الباقات ${arList(f.topups.map((t) => arMoney(f, t.usd)))}. الرصيد لا تنتهي صلاحيته، ويُحتسب الذكاء الاصطناعي المستهلك منه بتكلفته مضافاً إليها ${numberIn("ar", f.marginPct)} بالمئة.` },
       { q: "كم يكلّف MCP؟", a: `المجانية تسمح شهرياً بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة، والقراءة مجانية ضمن حد الاستخدام العادل. أما MCP بلا حدود فبسعر ${arMoney(f, f.mcp[1].price)} شهرياً، والاحترافية وماكس تشملانه. ${mcpOfferLine("ar", (n) => numberIn("ar", n))}` },
-      { q: "كيف أدفع؟", a: "الأسعار بالدولار. ويتولى Wayl عملية الدفع: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. كل خطة مدفوعة تدوم ٣٠ يوماً." },
+      { q: "كيف أدفع؟", a: "الأسعار بالدولار. ويتولى Wayl عملية الدفع: بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). كل خطة مدفوعة تدوم ٣٠ يوماً." },
       { q: "ماذا يحدث إن لم أجدّد؟", a: "تعود مساحة العمل إلى الخطة المجانية. ويبقى رصيد الشحن لديك." },
       { q: "ماذا يحدث إن جدّدت مبكراً؟", a: "إذا دفعت قبل انتهاء الأيام الثلاثين لخطتك، تُعاد تعبئة حصتها الشهرية وتبدأ فترة جديدة من 30 يوماً من يوم الدفع. ولا تُضاف الأيام المتبقية." },
       { q: "هل توجد خطة سنوية؟", a: `فقط لـ MCP بلا حدود: ${mcpYearLine("ar", (n) => numberIn("ar", n))} مدتها ٣٦٥ يوماً وتُضاف بعد الأيام المدفوعة المتبقية. أما خطط الذكاء الاصطناعي فمدة كل منها ٣٠ يوماً وتُدفع عبر Wayl بالدولار الأمريكي.` },
     ],
     payTitle: "الدفع في العراق",
-    payBody: "الأسعار محددة بالدولار، والدفع عبر Wayl الذي يقبل FIB وزين كاش وكي كارد وفاست باي والبطاقات. لا شيء يُدفع للبدء بالخطة المجانية.",
+    payBody: "الأسعار محددة بالدولار، والدفع عبر Wayl الذي يقبل بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). لا شيء يُدفع للبدء بالخطة المجانية.",
   },
   cta: { start: "ابدأ مجاناً", startFree: "ابدأ مجاناً بلا بطاقة", read: "اقرأ المزيد" },
   footer: {

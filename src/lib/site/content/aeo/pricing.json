@@ -75,12 +75,12 @@
    {
     "id": "how-to-pay",
     "q": "How do I pay for Gituas?",
-    "a": "You pay through Wayl, which accepts FIB, ZainCash, QiCard, FastPay and cards. Prices are in US dollars, and each paid plan lasts 30 days. If you do not renew, the workspace goes back to the Free plan, and your top-up balance stays.",
+    "a": "You pay through Wayl, which accepts a bank card (Visa, Mastercard or another credit card). Prices are in US dollars, and each paid plan lasts 30 days. If you do not renew, the workspace goes back to the Free plan, and your top-up balance stays.",
     "speakable": true
    }
   ],
   "howTo": {
-   "name": "How to pay for Gituas with FIB, ZainCash or QiCard",
+   "name": "How to pay for Gituas by bank card",
    "description": "Pay a plan in the Gituas app. Wayl takes the payment.",
    "steps": [
     {
@@ -97,7 +97,7 @@
     },
     {
      "name": "Choose how to pay",
-     "text": "On Wayl's page, choose FIB, ZainCash, QiCard, FastPay or a card, and finish the payment."
+     "text": "On Wayl's page, choose a bank card (Visa, Mastercard or another credit card) and finish the payment."
     },
     {
      "name": "Come back to Gituas",
@@ -180,12 +180,12 @@
    {
     "id": "how-to-pay",
     "q": "چۆن پارەی گیتواس بدەم؟",
-    "a": "پارەدان لە ڕێگەی Wayl ەوەیە کە FIB و ZainCash و QiCard و FastPay و کارت وەردەگرێت. نرخەکان بە دۆلاری ئەمریکین، و هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. ئەگەر نوێی نەکەیتەوە، دوکانەکە دەگەڕێتەوە سەر پلانی بەخۆڕایی، و باڵانسی پڕکردنەوەکەت دەمێنێتەوە.",
+    "a": "پارەدان لە ڕێگەی Wayl ەوەیە کە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر) وەردەگرێت. نرخەکان بە دۆلاری ئەمریکین، و هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. ئەگەر نوێی نەکەیتەوە، دوکانەکە دەگەڕێتەوە سەر پلانی بەخۆڕایی، و باڵانسی پڕکردنەوەکەت دەمێنێتەوە.",
     "speakable": true
    }
   ],
   "howTo": {
-   "name": "چۆن بە FIB، ZainCash یان QiCard پارەی گیتواس بدەیت",
+   "name": "چۆن بە کارتی بانکی پارەی گیتواس بدەیت",
    "description": "پلانێک لە ئەپی گیتواس بدە. Wayl پارەکە وەردەگرێت.",
    "steps": [
     {
@@ -202,7 +202,7 @@
     },
     {
      "name": "شێوازی پارەدان هەڵبژێرە",
-     "text": "لە لاپەڕەی Wayl، FIB یان ZainCash یان QiCard یان FastPay یان کارت هەڵبژێرە و پارەدانەکە تەواو بکە."
+     "text": "لە لاپەڕەی Wayl، کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر) هەڵبژێرە و پارەدانەکە تەواو بکە."
     },
     {
      "name": "بگەڕێوە بۆ گیتواس",
@@ -284,13 +284,13 @@
    },
    {
     "id": "how-to-pay",
-    "q": "كيف أدفع اشتراك Gituas بـ FIB أو ZainCash أو QiCard؟",
-    "a": "يتم الدفع عبر Wayl الذي يقبل FIB وZainCash وQiCard وFastPay والبطاقات. الأسعار بالدولار الأمريكي، وكل خطة مدفوعة مدتها ٣٠ يوماً. وإذا لم تجدد يعود المتجر إلى الخطة المجانية ويبقى رصيد الشحن.",
+    "q": "كيف أدفع اشتراك Gituas ببطاقة بنكية؟",
+    "a": "يتم الدفع عبر Wayl الذي يقبل بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). الأسعار بالدولار الأمريكي، وكل خطة مدفوعة مدتها ٣٠ يوماً. وإذا لم تجدد يعود المتجر إلى الخطة المجانية ويبقى رصيد الشحن.",
     "speakable": true
    }
   ],
   "howTo": {
-   "name": "كيف تدفع اشتراك Gituas بـ FIB أو ZainCash أو QiCard",
+   "name": "كيف تدفع اشتراك Gituas ببطاقة بنكية",
    "description": "ادفع الخطة من تطبيق Gituas، ويتولى Wayl استلام الدفع.",
    "steps": [
     {
@@ -307,7 +307,7 @@
     },
     {
      "name": "اختر طريقة الدفع",
-     "text": "في صفحة Wayl اختر FIB أو ZainCash أو QiCard أو FastPay أو بطاقة، وأكمل الدفع."
+     "text": "في صفحة Wayl اختر بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى)، وأكمل الدفع."
     },
     {
      "name": "ارجع إلى Gituas",

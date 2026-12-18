@@ -115,7 +115,7 @@
    {
     "h2": "How do you pay for Gituas in Iraq?",
     "paragraphs": [
-     "Prices are in US dollars and Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or a card. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, and each paid plan lasts 30 days. If you renew before the 30 days end, the plan's monthly share is refilled and a fresh 30-day period starts from the day you pay. If you do not renew, the workspace goes back to the Free plan and your top-up balance stays."
+     "Prices are in US dollars and Wayl takes the payment: a bank card (Visa, Mastercard or another credit card). Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, and each paid plan lasts 30 days. If you renew before the 30 days end, the plan's monthly share is refilled and a fresh 30-day period starts from the day you pay. If you do not renew, the workspace goes back to the Free plan and your top-up balance stays."
     ]
    }
   ],
@@ -164,7 +164,7 @@
    },
    {
     "q": "How do I pay for Gituas in Iraq?",
-    "a": "Prices are in US dollars and Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or a card. Each paid plan lasts 30 days. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}."
+    "a": "Prices are in US dollars and Wayl takes the payment: a bank card (Visa, Mastercard or another credit card). Each paid plan lasts 30 days. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}."
    },
    {
     "q": "Is Gituas a chatbot?",
@@ -295,7 +295,7 @@
    {
     "h2": "چۆن لە عێراق پارە بۆ گیتواس دەدەیت؟",
     "paragraphs": [
-     "نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}، و هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. ئەگەر پێش تەواوبوونی ٣٠ ڕۆژەکە نوێی بکەیتەوە، بەشی مانگانەی پلانەکە پڕ دەکرێتەوە و ماوەیەکی نوێی ٣٠ ڕۆژی لەو ڕۆژەوە دەست پێدەکات کە پارەت داوە. ئەگەر نوێی نەکەیتەوە، شوێنی کارەکەت دەگەڕێتەوە بۆ پلانی بەخۆڕایی و باڵانسی زیادکراوت دەمێنێتەوە."
+     "نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت: کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر). بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}، و هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. ئەگەر پێش تەواوبوونی ٣٠ ڕۆژەکە نوێی بکەیتەوە، بەشی مانگانەی پلانەکە پڕ دەکرێتەوە و ماوەیەکی نوێی ٣٠ ڕۆژی لەو ڕۆژەوە دەست پێدەکات کە پارەت داوە. ئەگەر نوێی نەکەیتەوە، شوێنی کارەکەت دەگەڕێتەوە بۆ پلانی بەخۆڕایی و باڵانسی زیادکراوت دەمێنێتەوە."
     ]
    }
   ],
@@ -344,7 +344,7 @@
    },
    {
     "q": "چۆن لە عێراق پارە بۆ گیتواس دەدەم؟",
-    "a": "نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت: FIB، زەین کاش، کی کارد، فاست پەی یان کارت. هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}."
+    "a": "نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت: کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر). هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}."
    },
    {
     "q": "ئایا گیتواس بۆتێکە؟",
@@ -475,7 +475,7 @@
    {
     "h2": "كيف تدفع لـ Gituas في العراق؟",
     "paragraphs": [
-     "الأسعار بالدولار ويتولى Wayl عملية الدفع: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}، وتدوم كل خطة مدفوعة ٣٠ يوماً. وإذا جدّدت قبل انتهاء الأيام الثلاثين تُعاد تعبئة الحصة الشهرية للخطة وتبدأ فترة جديدة من ٣٠ يوماً من يوم الدفع. وإن لم تجدّد تعود مساحة العمل إلى الخطة المجانية ويبقى رصيد الشحن لديك."
+     "الأسعار بالدولار ويتولى Wayl عملية الدفع: بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}، وتدوم كل خطة مدفوعة ٣٠ يوماً. وإذا جدّدت قبل انتهاء الأيام الثلاثين تُعاد تعبئة الحصة الشهرية للخطة وتبدأ فترة جديدة من ٣٠ يوماً من يوم الدفع. وإن لم تجدّد تعود مساحة العمل إلى الخطة المجانية ويبقى رصيد الشحن لديك."
     ]
    }
   ],
@@ -524,7 +524,7 @@
    },
    {
     "q": "كيف أدفع لـ Gituas في العراق؟",
-    "a": "الأسعار بالدولار ويتولى Wayl الدفع: FIB أو زين كاش أو كي كارد أو فاست باي أو البطاقة. وتدوم كل خطة مدفوعة ٣٠ يوماً. الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}."
+    "a": "الأسعار بالدولار ويتولى Wayl الدفع: بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). وتدوم كل خطة مدفوعة ٣٠ يوماً. الأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}."
    },
    {
     "q": "هل Gituas بوت؟",

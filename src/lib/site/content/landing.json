@@ -66,7 +66,7 @@
    },
    {
     "title": "Languages, WhatsApp order link and payment",
-    "body": "The interface is in English, Arabic and Kurdish (Sorani). A WhatsApp order link with your number and a ready order message goes into replies and posts. Plans are priced in US dollars and can be paid by card or local wallets through Wayl."
+    "body": "The interface is in English, Arabic and Kurdish (Sorani). A WhatsApp order link with your number and a ready order message goes into replies and posts. Plans are priced in US dollars and can be paid by a bank card (Visa, Mastercard or another credit card) through Wayl."
    }
   ],
   "audience": [
@@ -115,7 +115,7 @@
    },
    {
     "q": "How much does Gituas cost?",
-    "a": "Free costs nothing and has no time limit. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, each with a monthly AI credit included. MCP Unlimited is ${usd:MCP} a month and is included in Pro and Max. Prices are in US dollars, and Wayl takes the payment with FIB, ZainCash, QiCard, FastPay or card."
+    "a": "Free costs nothing and has no time limit. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, each with a monthly AI credit included. MCP Unlimited is ${usd:MCP} a month and is included in Pro and Max. Prices are in US dollars, and Wayl takes the payment with a bank card (Visa, Mastercard or another credit card)."
    },
    {
     "q": "What if Gituas cannot understand a message?",
@@ -251,7 +251,7 @@
    },
    {
     "title": "زمانەکان، لینکی داواکاریی واتساپ و پارەدان",
-    "body": "ڕووکاری ئەپەکە بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە. لینکی داواکاریی واتساپ لەگەڵ ژمارەکەت و نامەیەکی داواکاریی ئامادە دەخرێتە ناو وەڵام و پۆستەکان. پارەدان لە ڕێگەی Wayl بە FIB، ZainCash، QiCard، FastPay یان کارت."
+    "body": "ڕووکاری ئەپەکە بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە. لینکی داواکاریی واتساپ لەگەڵ ژمارەکەت و نامەیەکی داواکاریی ئامادە دەخرێتە ناو وەڵام و پۆستەکان. پارەدان لە ڕێگەی Wayl بە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر)."
    }
   ],
   "audience": [
@@ -296,7 +296,7 @@
    },
    {
     "q": "گیتواس بە چەندە؟",
-    "a": "بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. MCP بێ سنوور مانگانە {usd:MCP} دۆلارە و لە پرۆ و ماکسدا تێدایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت بە FIB، ZainCash، QiCard، FastPay یان کارت."
+    "a": "بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. MCP بێ سنوور مانگانە {usd:MCP} دۆلارە و لە پرۆ و ماکسدا تێدایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت بە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر)."
    },
    {
     "q": "ئەگەر گیتواس لە نامەیەک تێنەگات چی دەکات؟",
@@ -436,7 +436,7 @@
    },
    {
     "title": "اللغات ورابط طلب واتساب والدفع",
-    "body": "الواجهة بالكردية (السورانية) والعربية والإنجليزية. يوضع في الردود والمنشورات رابط طلب واتساب (WhatsApp) برقمك مع رسالة طلب جاهزة. الدفع عبر Wayl بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة."
+    "body": "الواجهة بالكردية (السورانية) والعربية والإنجليزية. يوضع في الردود والمنشورات رابط طلب واتساب (WhatsApp) برقمك مع رسالة طلب جاهزة. الدفع عبر Wayl بواسطة بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى)."
    }
   ],
   "audience": [
@@ -481,7 +481,7 @@
    },
    {
     "q": "كم تكلفة Gituas؟",
-    "a": "الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي. وMCP بلا حدود بسعر {usd:MCP} دولار شهرياً ومشمول في الاحترافية وماكس. الأسعار بالدولار ويتولى Wayl الدفع بواسطة FIB أو ZainCash أو QiCard أو FastPay أو البطاقة."
+    "a": "الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي. وMCP بلا حدود بسعر {usd:MCP} دولار شهرياً ومشمول في الاحترافية وماكس. الأسعار بالدولار ويتولى Wayl الدفع بواسطة بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى)."
    },
    {
     "q": "ماذا لو لم يفهم Gituas رسالة؟",

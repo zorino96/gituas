@@ -1327,7 +1327,7 @@ export const en: Dict = {
 
   billing: {
     title: "Plan & billing",
-    sub: "With FIB, ZainCash, QiCard, FastPay or card — through Wayl",
+    sub: "With a bank card (Visa, Mastercard or another credit card) — through Wayl",
     testMode: "Test mode — no real money is taken.",
     notReady: "Payments aren't ready yet.",
     result: {
@@ -1347,9 +1347,9 @@ export const en: Dict = {
       secure: "Secure payment",
       monthly: "Monthly, 30 days",
       oneTime: "One-time top-up",
-      payNote: "Prices are in US dollars. Wayl takes the payment: FIB, ZainCash, QiCard, FastPay or card.",
+      payNote: "Prices are in US dollars. Wayl takes the payment: a bank card (Visa, Mastercard or another credit card).",
       cont: "Continue to payment",
-      methods: "Visa · Mastercard · ZainCash · FIB · Qi",
+      methods: "Visa · Mastercard",
       goesToWayl: "You go to Wayl's page after this button",
       back: "Back to plans",
       invalid: "This plan or pack is not available.",
@@ -1768,7 +1768,7 @@ export const en: Dict = {
     lead: "Post once to Facebook, Instagram, TikTok and YouTube. Gituas answers comments and messages and collects your orders.",
     start: "Start free",
     signIn: "Sign in",
-    promise: "Start free — pay with FIB, ZainCash, QiCard or card",
+    promise: "Start free — pay by bank card",
     features: {
       publish: { title: "One post, every platform", body: "Pick a photo or video and publish it to Facebook, Instagram, TikTok and YouTube in one click, or schedule it." },
       ai: { title: "Captions written with AI", body: "Type a few words and Gituas writes a ready-to-post sales caption with city hashtags." },

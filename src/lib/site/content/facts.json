@@ -76,7 +76,7 @@
      },
      {
       "label": "Payment",
-      "value": "Through Wayl, with FIB, ZainCash, QiCard, FastPay or card. A paid plan that is not renewed falls back to Free."
+      "value": "Through Wayl, with a bank card (Visa, Mastercard or another credit card). A paid plan that is not renewed falls back to Free."
      }
     ]
    },
@@ -242,7 +242,7 @@
      },
      {
       "label": "پارەدان",
-      "value": "لە ڕێگەی Wayl، بە FIB، ZainCash، QiCard، FastPay یان کارت. پلانێکی پارەدراو کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ بەخۆڕایی."
+      "value": "لە ڕێگەی Wayl، بە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر). پلانێکی پارەدراو کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ بەخۆڕایی."
      }
     ]
    },
@@ -408,7 +408,7 @@
      },
      {
       "label": "الدفع",
-      "value": "عبر Wayl، بـ FIB أو ZainCash أو QiCard أو FastPay أو البطاقة. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
+      "value": "عبر Wayl، بـبطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
      }
     ]
    },

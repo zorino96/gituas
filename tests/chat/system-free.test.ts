@@ -35,7 +35,8 @@ describe("the owner's chat prompt", () => {
   });
 
   it("is short: no knowledge sheet, no style guide, no rule blocks", () => {
-    expect(prompt.length).toBeLessThan(3_000);
+    // 3 000 until the one line on paying from abroad (2026-12-19): a buyer was told "only for Iraq" and left.
+    expect(prompt.length).toBeLessThan(3_150);
     expect(prompt).not.toMatch(/KNOWLEDGE SHEET|STYLE|WORDS FOR THE OWNER|HOW YOU WORK/);
     expect(prompt).not.toContain("ui_names");
     expect(prompt).not.toMatch(/Plans \(what a new account can buy/);
