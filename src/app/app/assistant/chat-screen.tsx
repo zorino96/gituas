@@ -252,18 +252,14 @@ export function ChatScreen({
     if (!el || !inner || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => {
       if (!stick.current) return;
-      // An answer taller than the window is read from its first line, not its last: it is shown from its top (the button over the
-      // box, "jump to latest", goes to the end).
-      const messages = el.querySelectorAll<HTMLElement>(".ch-msg");
-      const last = messages[messages.length - 1];
-      let to = el.scrollHeight;
-      if (last?.classList.contains("bot") && last.offsetHeight > el.clientHeight * 0.85) {
-        to = last.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12;
-      }
+      // Always to the end, also under an answer taller than the window (owner, 2026-12-18: on a phone nearly every answer is, and
+      // stopping at its top left the latest lines and buttons out of sight).
       programmaticAt.current = performance.now();
-      el.scrollTop = to;
+      el.scrollTop = el.scrollHeight;
     });
     ro.observe(inner);
+    // The window itself shrinking (a phone's keyboard, the box growing to several lines) hides the end too.
+    ro.observe(el);
     return () => ro.disconnect();
   }, []);
   const onScroll = () => {
