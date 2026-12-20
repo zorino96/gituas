@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 const ws = vi.hoisted(() => ({ current: { id: "t1", role: "OWNER", kind: "MERCHANT" } as { id: string; role: string; kind: string } | null }));
 const db = vi.hoisted(() => ({
   store: { findMany: vi.fn(), findUnique: vi.fn() },
-  product: { findMany: vi.fn() },
+  product: { findMany: vi.fn(), findFirst: vi.fn() },
   brandKit: { findUnique: vi.fn() },
 }));
 
@@ -40,6 +40,8 @@ import { schedulePublishAction } from "@/app/app/publish/schedule-actions";
 import { createVideoAction, saveVideoAutoAction } from "@/app/app/video/actions";
 import { runToolAction } from "@/app/app/assistant/actions";
 import { en } from "@/lib/i18n/en";
+import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
+import { ToolRefusal, type ToolCtx } from "@/lib/chat/types";
 
 const OWN = "https://abc.public.blob.vercel-storage.com/merchant/t1/chat/1.jpg";
 const seen = new Set<string>();
@@ -512,6 +514,85 @@ describe("runToolAction", () => {
     ws.current = null;
     expect(await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "set_auto_replies", args: { on: true } })).toMatchObject({ ok: false });
     expect(saveStoreSettingsAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("runToolAction: update_product, sold out per size or colour", () => {
+  const SIZES = [
+    { label: "S", amountMinor: 25000, currency: "IQD", inStock: true },
+    { label: "L", amountMinor: 30000, currency: "IQD", inStock: true },
+  ];
+  const product = (over: Record<string, unknown> = {}) => ({ id: "p2", name: "Silver ring", description: "Pure silver", photos: [OWN], variants: [{ label: "", amountMinor: 25000, currency: "IQD", inStock: true }], ...over });
+  // update_product is a chat write tool (the classic screen's runToolAction does not know it): run it the way the chat loop does, schema then card then execute.
+  const ctx: ToolCtx = { tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en", threadId: "th1", attachments: [], review: true, deadline: Date.now() + 60_000 };
+  const tool = WRITE_TOOLS.find((x) => x.name === "update_product")!;
+  const update = async (args: Record<string, unknown>): Promise<{ ok: boolean; text: string }> => {
+    try {
+      const parsed = tool.schema.parse(args);
+      const card = await tool.card(ctx, parsed);
+      const r = await tool.execute(ctx, parsed);
+      return { ok: r.ok, text: [card.lines.map((l) => l.value).join(" | "), r.text].join(" // ") };
+    } catch (e) {
+      if (e instanceof ToolRefusal) return { ok: false, text: e.message };
+      throw e;
+    }
+  };
+  const saved = () => vi.mocked(saveProductAction).mock.calls[0];
+
+  beforeEach(() => {
+    vi.mocked(saveProductAction).mockResolvedValue({ ok: true, id: "p2" });
+    db.product.findFirst.mockResolvedValue(product());
+  });
+
+  it("old calls give the same result: a single-price product changes its price and its stock as before", async () => {
+    expect(await update({ product: "silver ring", price: "30000", inStock: false })).toMatchObject({ ok: true });
+    expect(saved()).toEqual(["s2", "p2", { name: "Silver ring", description: "Pure silver", photos: [OWN], variants: [{ label: "", price: "30000", currency: "IQD", inStock: false }] }]);
+  });
+
+  it("with a variant, only that size is switched off and every other size and price is written back as it was", async () => {
+    db.product.findFirst.mockResolvedValue(product({ variants: SIZES }));
+    expect(await update({ product: "silver ring", inStock: false, variant: "l" })).toMatchObject({ ok: true });
+    expect(saved()[2].variants).toEqual([
+      { label: "S", price: "25000", currency: "IQD", inStock: true },
+      { label: "L", price: "30000", currency: "IQD", inStock: false },
+    ]);
+    expect((await update({ product: "silver ring", inStock: false, variant: "S" })).text).toContain("Silver ring (S)");
+  });
+
+  it("with no variant on a product with several sizes, inStock false marks all of them sold out", async () => {
+    db.product.findFirst.mockResolvedValue(product({ variants: SIZES }));
+    expect(await update({ product: "silver ring", inStock: false })).toMatchObject({ ok: true });
+    expect(saved()[2].variants).toEqual([
+      { label: "S", price: "25000", currency: "IQD", inStock: false },
+      { label: "L", price: "30000", currency: "IQD", inStock: false },
+    ]);
+  });
+
+  it("with no variant, inStock true brings back every size even when only one of them was switched off", async () => {
+    db.product.findFirst.mockResolvedValue(product({ variants: [SIZES[0], { ...SIZES[1], inStock: false }] }));
+    expect(await update({ product: "silver ring", inStock: true })).toMatchObject({ ok: true });
+    expect(saved()[2].variants.map((v: { inStock: boolean }) => v.inStock)).toEqual([true, true]);
+  });
+
+  it("a price without a variant on a product with several sizes is still refused, and with one it changes only that size", async () => {
+    db.product.findFirst.mockResolvedValue(product({ variants: SIZES }));
+    expect(await update({ product: "silver ring", price: "35000" })).toMatchObject({ ok: false });
+    expect(saveProductAction).not.toHaveBeenCalled();
+    expect(await update({ product: "silver ring", price: "35000", variant: "S" })).toMatchObject({ ok: true });
+    expect(saved()[2].variants).toEqual([
+      { label: "S", price: "35000", currency: "IQD", inStock: true },
+      { label: "L", price: "30000", currency: "IQD", inStock: true },
+    ]);
+  });
+
+  it("an unknown size is refused with the real labels, and an already sold out product is not saved again", async () => {
+    db.product.findFirst.mockResolvedValue(product({ variants: SIZES }));
+    const bad = await update({ product: "silver ring", inStock: false, variant: "XL" });
+    expect(bad).toMatchObject({ ok: false });
+    expect(bad.text).toMatch(/S, L/);
+    db.product.findFirst.mockResolvedValue(product({ variants: SIZES.map((v) => ({ ...v, inStock: false })) }));
+    expect(await update({ product: "silver ring", inStock: false })).toMatchObject({ ok: false });
+    expect(saveProductAction).not.toHaveBeenCalled();
   });
 });
 

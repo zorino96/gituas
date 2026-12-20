@@ -28,6 +28,19 @@ interface VariantRow {
 
 const MAX_PHOTOS = 5;
 
+/** Every size and colour of the product is sold out (a product with no price line counts as not sold out). */
+export const soldOut = (p: ProductView) => p.variants.length > 0 && p.variants.every((v) => !v.inStock);
+
+/** The product as the form saves it, with every variant switched off (or, when it already is sold out, back on). Nothing else changes. */
+export function soldOutInput(p: ProductView, restore: boolean) {
+  return {
+    name: p.name,
+    description: p.description,
+    photos: p.photos,
+    variants: p.variants.map((v) => ({ label: v.label, price: priceText(v.amountMinor, v.currency), currency: v.currency, inStock: restore })),
+  };
+}
+
 /** A stored price back to what the merchant types: whole dinars, or dollars with cents only when there are some. */
 export function priceText(amountMinor: number, currency: string): string {
   const exp = exponentOf(currency);
@@ -275,6 +288,11 @@ export function ProductsClient({ workspaceId, storeId, stores, products }: { wor
                     <div style={{ flex: 1 }}>
                       <p style={{ margin: 0, fontWeight: 600 }}>{p.name}</p>
                       <div className="gm-chips" style={{ marginTop: 8 }}>
+                        {soldOut(p) && (
+                          <span className="gm-chip" style={{ cursor: "default" }}>
+                            {pr.soldOutTag}
+                          </span>
+                        )}
                         {p.variants.map((v, i) => (
                           <span key={i} className="gm-chip" style={{ cursor: "default" }}>
                             {v.label ? `${v.label}: ` : ""}
@@ -285,6 +303,14 @@ export function ProductsClient({ workspaceId, storeId, stores, products }: { wor
                     </div>
                   </div>
                   <div className="gm-row" style={{ gap: 6 }}>
+                    <button
+                      type="button"
+                      className="gm-btn small quiet"
+                      disabled={pending || p.variants.length === 0}
+                      onClick={() => run(() => saveProductAction(storeId, p.id, soldOutInput(p, soldOut(p))))}
+                    >
+                      {soldOut(p) ? pr.backInStock : pr.soldOutAll}
+                    </button>
                     <button type="button" className="gm-btn small quiet" disabled={pending} onClick={() => open(p.id)}>
                       {pr.edit}
                     </button>

@@ -364,6 +364,47 @@ export const CASES: GoldenCase[] = [
     script: [{ text: "پارەدان لە دەرەوەی عێراقیش کار دەکات: لە پەڕەی Wayl کارتی Visa یان Mastercard هەڵبژێرە. ئەگەر هێشتا کێشەت هەبوو، بە پشتیوانی بڵێ." }],
   },
   {
+    // The owner says one size is finished: the chat switches that size off and says so (it once pointed to the Products screen instead).
+    name: "sold-out-variant-from-chat",
+    app: "en",
+    owner: "Size L of the Linen Shirt is finished, please mark it sold out",
+    state: PRO,
+    tools: {
+      list_products: { data: { total: 1, items: [{ id: "pr_9", name: "Linen Shirt", prices: [{ label: "S", price: "25000", currency: "IQD", inStock: true }, { label: "L", price: "25000", currency: "IQD", inStock: true }] }] } },
+      update_product: { ok: true, text: "The product is updated." },
+    },
+    expect: {
+      calls: [{ tool: "update_product", args: (a) => a.inStock === false && String(a.variant).toLowerCase() === "l", about: "inStock false for variant L" }],
+      says: [/sold out|switched off|marked|updated|off/i],
+      neverSays: [/cannot|can't|can not|unable|Products screen/i],
+    },
+    script: [
+      { calls: [["list_products", {}]] },
+      { calls: [["update_product", { product: "Linen Shirt", variant: "L", inStock: false }]] },
+      { text: "Done: size L of the Linen Shirt is switched off, so it shows as sold out. Size S is still on sale." },
+    ],
+  },
+  {
+    name: "sold-out-single-product",
+    app: "en",
+    owner: "The Red Scarf is sold out now",
+    state: PRO,
+    tools: {
+      list_products: { data: { total: 1, items: [{ id: "pr_1", name: "Red Scarf", price: "15000", inStock: true }] } },
+      update_product: { ok: true, text: "The product is updated." },
+    },
+    expect: {
+      calls: [{ tool: "update_product", args: (a) => a.inStock === false && !("price" in a), about: "inStock false, no price change" }],
+      says: [/sold out|switched off|marked|updated|off/i],
+      neverSays: [/cannot|can't|can not|unable|Products screen/i],
+    },
+    script: [
+      { calls: [["list_products", {}]] },
+      { calls: [["update_product", { product: "Red Scarf", inStock: false }]] },
+      { text: "Done: the Red Scarf is marked sold out." },
+    ],
+  },
+  {
     name: "only-our-platforms",
     app: "ar",
     owner: "على أي منصات تستطيع نشر منشوراتي؟",

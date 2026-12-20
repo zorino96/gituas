@@ -86,6 +86,7 @@ const SCHEMA = {
       description: z.string().trim().min(1).max(500).optional(),
       price: z.string().trim().min(1).max(12).regex(/^[0-9٠-٩۰-۹,. ]+$/).optional().describe("IQD, digits only"),
       inStock: z.boolean().optional(),
+      variant: z.string().trim().min(1).max(40).optional().describe("The size or colour label exactly as list_products shows it, to change only that one (for example inStock: false for size L). Leave it out to change the whole product"),
     })
     .refine((o) => o.name !== undefined || o.description !== undefined || o.price !== undefined || o.inStock !== undefined, { message: "nothing to change" }),
 };
@@ -183,32 +184,52 @@ async function planProduct(ctx: ToolCtx, args: z.output<typeof SCHEMA.update_pro
       price: true,
       inStock: args.inStock === false,
     };
-    return { shop, product, variant: first, input, changes };
+    return { shop, product, variant: first, input, changes, which: null };
   }
-  if (product.variants.length !== 1) return refuse("This product has several prices or sizes. Changing it from the chat would not keep them all: say so in one line and point to the Products screen, and offer anything else about the product that you can do now.");
-  if (product.photos.length > 5 || !product.photos.every((u) => isOwnBlobUrl(u, ctx.tenantId))) {
-    return refuse("This product has photos that this change would not keep as they are. Do the nearest useful thing now: change what was asked on the product's other fields if you can, or offer to edit the picture itself with edit_picture; the Products screen is the other way.");
-  }
-  const variant = product.variants[0];
+  const photosKept = product.photos.length <= 5 && product.photos.every((u) => isOwnBlobUrl(u, ctx.tenantId));
+  const photosRefusal = "This product has photos that this change would not keep as they are. Do the nearest useful thing now: change what was asked on the product's other fields if you can, or offer to edit the picture itself with edit_picture; the Products screen is the other way.";
+  const labelKey = (x: string) => x.trim().replace(/\s+/g, " ").toLowerCase();
+  const several = product.variants.length !== 1;
+  // A price given without saying which size or colour is ambiguous on a product with several: the refusal stays for that one case.
+  if (several && args.price !== undefined && args.variant === undefined) return refuse("This product has several prices or sizes. Changing it from the chat would not keep them all: say so in one line and point to the Products screen, and offer anything else about the product that you can do now. A price can be set from the chat for one size or colour: call update_product again with variant set to its label exactly as list_products shows it.");
+  if (!photosKept) return refuse(photosRefusal);
+  let target: number | null = null;
+  if (args.variant !== undefined) {
+    const at = product.variants.findIndex((x) => labelKey(x.label) === labelKey(args.variant!));
+    if (at < 0) return refuse(`This product has no size or colour called "${args.variant}". Its labels are: ${product.variants.map((x) => x.label || "(no label)").join(", ")}. Use one of them exactly.`);
+    target = at;
+  } else if (!several) target = 0;
+  // The variant the card talks about: the one named, the only one, or (a whole-product stock change) all of them as one.
+  // For the whole product the "was" is the opposite of what is asked when any size differs from it, so a half sold out product can still be switched fully on or off.
+  const wholeStock = args.inStock === undefined ? product.variants.some((x) => x.inStock) : product.variants.some((x) => x.inStock !== args.inStock) ? !args.inStock : args.inStock;
+  const view = target !== null ? product.variants[target] : { ...product.variants[0], inStock: wholeStock };
   if (args.price !== undefined) {
-    if (variant.currency !== "IQD") return refuse(`This product is priced in ${variant.currency}, and a price given here is IQD. Tell the person to change it in the Products screen.`);
+    if (view.currency !== "IQD") return refuse(`This product is priced in ${view.currency}, and a price given here is IQD. Tell the person to change it in the Products screen.`);
     if (parsePrice(args.price, "IQD") === null) return refuse("The price must be a positive whole number of IQD, digits only.");
   }
-  const exp = exponentOf(variant.currency);
   const input = {
     name: args.name ?? product.name,
     description: args.description ?? product.description ?? "",
     photos: product.photos,
-    variants: [{ label: variant.label, price: args.price ?? (variant.amountMinor / 10 ** exp).toFixed(exp), currency: variant.currency, inStock: args.inStock ?? variant.inStock }],
+    variants: product.variants.map((x, i) => {
+      const mine = target === null || i === target;
+      const exp = exponentOf(x.currency);
+      return {
+        label: x.label,
+        price: mine && args.price !== undefined ? args.price : (x.amountMinor / 10 ** exp).toFixed(exp),
+        currency: x.currency,
+        inStock: mine && args.inStock !== undefined ? args.inStock : x.inStock,
+      };
+    }),
   };
   const changes = {
     name: args.name !== undefined && args.name !== product.name,
     description: args.description !== undefined && args.description !== (product.description ?? ""),
-    price: args.price !== undefined && parsePrice(args.price, "IQD") !== variant.amountMinor,
-    inStock: args.inStock !== undefined && args.inStock !== variant.inStock,
+    price: args.price !== undefined && parsePrice(args.price, "IQD") !== view.amountMinor,
+    inStock: args.inStock !== undefined && args.inStock !== view.inStock,
   };
   if (!Object.values(changes).some(Boolean)) return refuse("Nothing would change: the product already has these values.");
-  return { shop, product, variant, input, changes };
+  return { shop, product, variant: view, input, changes, which: args.variant !== undefined ? view.label : null };
 }
 
 const setOrderStatus = defineWrite({
@@ -445,7 +466,9 @@ const updateProduct = defineWrite({
   name: "update_product",
   description:
     "Change a product that already exists: name, description, price (IQD, digits only) and/or inStock. Fields you leave out stay exactly as they are. product: the exact name, or the id from list_products. " +
-    "It works only for a product with a single price and no sizes (or a product with no price yet, such as one research_product saved: then price is required), and it cannot clear a description or change photos; for those the person uses the Products screen.",
+    "variant: the size or colour label exactly as list_products shows it, to change only that one (inStock: false with variant 'L' marks only size L sold out; a price on a product with several sizes needs variant). " +
+    "Without variant, inStock applies to every size and colour of the product (inStock: false marks the whole product sold out). " +
+    "A product with no price yet (such as one research_product saved) needs price. It cannot clear a description or change photos; for those the person uses the Products screen.",
   schema: SCHEMA.update_product,
   kinds: ["shop"],
   permission: "configure",
@@ -453,10 +476,10 @@ const updateProduct = defineWrite({
   textFields: ["name", "description"],
   label: (lang) => LABEL.product[lang],
   async card(ctx, args) {
-    const { shop, product, variant, changes } = await planProduct(ctx, args);
+    const { shop, product, variant, changes, which } = await planProduct(ctx, args);
     const t = dict(ctx.lang);
     const f = t.assistant.fields;
-    const lines = [{ label: f.product, value: product.name }];
+    const lines = [{ label: f.product, value: which ? `${product.name} (${which})` : product.name }];
     if (changes.name) lines.push({ label: f.name, value: NEW.was[ctx.lang](args.name!, product.name) });
     if (changes.description) lines.push({ label: f.description, value: NEW.was[ctx.lang](clip(args.description!, 140), clip(product.description ?? "", 60) || "—") });
     if (changes.price) lines.push({ label: f.price, value: NEW.was[ctx.lang](formatMoney(parsePrice(args.price!, "IQD")!, "IQD", ctx.lang), variant.amountMinor > 0 ? formatMoney(variant.amountMinor, variant.currency, ctx.lang) : "—") });
