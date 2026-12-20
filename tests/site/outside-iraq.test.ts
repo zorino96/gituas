@@ -151,3 +151,35 @@ describe("the privacy policy names the hosts that really run Gituas", () => {
     expect(await bodies.ar()).toContain("12 كانون الأول 2026");
   });
 });
+
+describe("the homepage states the guardrail as a feature and frames Gituas worldwide (audit S4)", () => {
+  it("has none of the defensive phrases on the landing page or the answer-engine home copy, in any language", () => {
+    for (const lang of SITE_LANGS) {
+      const t = text(landingFor(lang)) + text(aeoFor(lang, "home"));
+      expect(t, lang).not.toMatch(/repeats it|mishear|Kurdistan and Iraq|Paying in Iraq|fair-use|دووبارەی دەکاتەوە|يكرره|سنووری بەکارهێنانی ئاسایی|الاستخدام العادل/);
+    }
+  });
+
+  it("shows a trust line linked to the no-invented-prices guide, and a 'wrong price' question, in every language", () => {
+    for (const lang of SITE_LANGS) {
+      const l = landingFor(lang);
+      const html = renderToStaticMarkup(createElement(LandingView, { lang, landing: l, facts: pricingFacts() }));
+      expect(html, lang).toContain(`href="/${lang}/guides/ai-replies-without-inventing-prices"`);
+      expect(l.faq.length, lang).toBe(landingFor("en").faq.length);
+    }
+    expect(landingFor("en").faq.map((f) => f.q)).toContain("Can Gituas give a wrong price?");
+  });
+
+  it("names the free MCP reads as a number, not as a fair-use limit", () => {
+    const f = pricingFacts();
+    const reads = f.mcp.find((r) => r.plan === "FREE")?.readsPerDay;
+    expect(reads).toBeGreaterThan(0);
+    for (const lang of SITE_LANGS) expect(landingFor(lang).pricing.intro, lang).not.toContain("{mcp");
+  });
+
+  it("serves the whole world in the organisation's structured data", async () => {
+    vi.resetModules();
+    const { organization } = await import("@/lib/site/seo");
+    expect((organization() as { areaServed: unknown }).areaServed).toEqual({ "@type": "Place", name: "Worldwide" });
+  });
+});

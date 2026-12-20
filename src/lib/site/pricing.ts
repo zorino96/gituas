@@ -5,6 +5,7 @@
 // The dinar a checkout charges is worked out at payment time (usdToIqd in src/lib/billing/prices.ts), never here.
 
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
+import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { AI_USD, MCP_LATER_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor, type Units } from "@/lib/billing/units";
@@ -151,6 +152,7 @@ export function fillFacts(text: string, lang: "en" | "ku" | "ar", f: PricingFact
     mcpFreeReplies: f.mcp.find((r) => r.plan === "FREE")?.repliesPerMonth ?? undefined,
     mcpFreeMessages: f.mcp.find((r) => r.plan === "FREE")?.messagesPerMonth ?? undefined,
     mcpFreeReads: f.mcp.find((r) => r.plan === "FREE")?.readsPerDay ?? undefined,
+    mcpReadsPerDay: f.mcp.find((r) => r.plan === "FREE")?.readsPerDay ?? undefined,
     margin: f.marginPct,
     "usd:MCP": f.mcp.find((r) => r.plan === "UNLIMITED")?.price,
     "topup:MIN": Math.min(...f.topups.map((t) => t.usd)),
@@ -163,7 +165,10 @@ export function fillFacts(text: string, lang: "en" | "ku" | "ar", f: PricingFact
     values[`videos:${r.plan}`] = r.units.videos;
     values[`cap:${r.plan}`] = r.accounts;
   }
+  // Two tokens are whole sentences, written by mcp-offer-words.ts from the price table: {mcpOffer} (the launch price) and {mcpYear} (the yearly plan).
+  const words: Record<string, string> = { mcpOffer: mcpOfferLine(lang, (n) => numberIn(lang, n)), mcpYear: mcpYearLine(lang, (n) => numberIn(lang, n)) };
   return text.replace(/\{([A-Za-z]+(?::[A-Z]+)?)\}/g, (whole, key: string) => {
+    if (key in words) return words[key];
     const v = values[key];
     return v === undefined ? whole : numberIn(lang, v);
   });

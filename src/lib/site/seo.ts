@@ -124,10 +124,7 @@ export const organization = (): Json => ({
     email: "hello@gituas.com",
     availableLanguage: ["Kurdish", "Arabic", "English"],
   },
-  areaServed: [
-    { "@type": "AdministrativeArea", name: "Kurdistan Region of Iraq" },
-    { "@type": "Country", name: "Iraq" },
-  ],
+  areaServed: { "@type": "Place", name: "Worldwide" },
 });
 
 export const website = (): Json => ({

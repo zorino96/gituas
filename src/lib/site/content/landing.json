@@ -3,8 +3,12 @@
   "metaTitle": "Gituas: AI social media manager for businesses",
   "metaDescription": "AI social media manager for businesses: posts and schedules, AI pictures and video ads, replies to comments and DMs. Works with Claude and ChatGPT. Free plan.",
   "h1": "Gituas, an AI assistant for your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts",
-  "lead": "Gituas is an AI social media manager for creators and businesses. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes pictures and video ads with AI, answers comments and messages, and collects orders. Use it on the web, or add it to Claude, ChatGPT or another AI app through MCP and ask it to post. A comment such as “how much?” under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
-  "definition": "Gituas is an AI social media manager for businesses and creators, and it works in any country. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes AI pictures and video ads, answers comments and messages, and collects orders. It works on the web and inside Claude, ChatGPT and other AI apps through MCP. On WhatsApp it replies inside the 24-hour window.",
+  "lead": "Gituas is an AI social media manager for creators and businesses. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes pictures and video ads with AI, answers comments and messages, and collects orders. Use it on the web, or ask Claude or ChatGPT to run your social media for you: write the post, schedule it, answer the comments. A comment such as “how much?” under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
+  "definition": "Gituas is an AI social media manager for businesses and creators, and it works in any country. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes AI pictures and video ads, answers comments and messages, and collects orders. It works on the web and inside Claude and ChatGPT. On WhatsApp it replies inside the 24-hour window.",
+  "mcpBlock": {
+   "title": "Run it from Claude or ChatGPT",
+   "body": "Add one address, sign in, and ask in plain words: schedule this week, reply to my comments, make a video ad. You approve every public post."
+  },
   "steps": [
    {
     "title": "Connect your Page or account",
@@ -26,15 +30,15 @@
    },
    {
     "title": "Answers direct messages",
-    "body": "Replies in the language and script the buyer used (Sorani or Badini Kurdish, Arabic, or Kurdish in Latin letters), in the tone and words you set. These are AI-written replies: the AI composes them in your words, and they are counted separately from automatic replies. Before a reply is sent, every number in it is checked against your product data and your instructions; a reply with any other number is dropped and handed to you. If your data holds a wrong price, the reply repeats it. Complaints, abuse, haggling and unclear messages go to you."
+    "body": "Replies in the language and script the buyer used (Sorani, Badini, Arabic, English, or Kurdish in Latin letters), in your tone and words. These are AI-written replies, counted separately from automatic replies. Prices come only from your product data: any reply with a number it cannot confirm goes to you instead of the buyer. Haggling, complaints and unclear messages go to you too."
    },
    {
     "title": "Understands voice notes",
-    "body": "On paid plans, buyers' voice notes on Instagram and Messenger are turned into text by speech recognition and answered. Speech recognition can mishear, so unclear notes are flagged."
+    "body": "Buyers' voice notes on Instagram and Messenger are turned into text and answered, in Kurdish (paid plans). Anything unclear is flagged for you, never guessed."
    },
    {
     "title": "Collects orders in the chat",
-    "body": "Asks step by step for name, phone, city, address and product or size, and keeps the orders in a list by city and status. It fits cash on delivery, and the courier text can be copied."
+    "body": "Asks step by step for name, phone, city, address and product or size, and keeps the orders in a list by city and status. Fits cash on delivery and prepaid orders, and the courier text can be copied."
    },
    {
     "title": "Keeps the page clean",
@@ -79,8 +83,8 @@
     "body": "Businesses whose comments and messages arrive after the staff go home."
    },
    {
-    "title": "Sellers who take cash on delivery",
-    "body": "Anyone who takes orders with city, phone and address, listed by status."
+    "title": "Sellers who take orders by DM",
+    "body": "Anyone who takes orders with city, phone and address, listed by status. Cash on delivery is one way to be paid."
    },
    {
     "title": "Owners of several accounts",
@@ -97,8 +101,8 @@
   },
   "pricing": {
    "title": "Gituas pricing: start free, then from ${usd:BASIC} a month",
-   "intro": "The Free plan has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first). Basic costs ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, paid through Wayl. Each plan includes a monthly AI credit: on Basic about {replies:BASIC} AI replies or about {videos:BASIC} AI videos, on Pro about {replies:PRO} replies or about {videos:PRO} videos, and on Max about {replies:MAX} replies or about {videos:MAX} videos. It is one budget, so these are alternatives, not both together. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. MCP, for your own AI app, is separate: Free allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month, with reading free up to a fair-use limit, and MCP Unlimited costs ${usd:MCP} a month.",
-   "note": "The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The numbers of replies and videos are estimates at today's AI prices, rounded down: longer replies and longer videos use more. The plan's monthly credit is spent first, then your top-up balance, and AI paid from the top-up balance is charged at its cost plus {margin} percent. When both are spent, AI features pause until next month or until you top up, while fixed replies and rules keep answering. Higher plans open more chat models; the pricing page lists them. A paid plan that is not renewed falls back to Free. Accounts per platform: {cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max."
+   "intro": "The Free plan has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first). Basic costs ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, paid through Wayl. Each plan includes a monthly AI credit: on Basic about {replies:BASIC} AI replies or about {videos:BASIC} AI videos, on Pro about {replies:PRO} replies or about {videos:PRO} videos, and on Max about {replies:MAX} replies or about {videos:MAX} videos. It is one budget, so these are alternatives, not both together. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. MCP, for your own AI app, is separate: Free allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month, with reading free up to {mcpReadsPerDay} platform reads a day, and MCP Unlimited costs ${usd:MCP} a month.",
+   "note": "Each plan includes a monthly AI credit, shown as about {replies:BASIC} replies or about {videos:BASIC} videos on Basic, and more on Pro and Max. Longer replies and longer videos use more."
   },
   "faq": [
    {
@@ -107,7 +111,7 @@
    },
    {
     "q": "Which languages does Gituas reply in?",
-    "a": "Automatic replies are written in English, Arabic and Kurdish, in the language and script the buyer used (Sorani, Badini, or Kurdish in Latin letters). Through Claude, ChatGPT or another AI app you can write posts and replies in any language. Before a reply is sent, every number in it is checked against your product data and your instructions; a reply with any other number is dropped and handed to you. If your data holds a wrong price, the reply repeats it."
+    "a": "Automatic replies are written in English, Arabic and Kurdish, in the language and script the buyer used (Sorani, Badini, or Kurdish in Latin letters). Through Claude, ChatGPT or another AI app you can write posts and replies in any language. Prices come only from your product data: any reply with a number it cannot confirm goes to you instead of the buyer."
    },
    {
     "q": "Does Gituas answer on WhatsApp automatically?",
@@ -122,8 +126,12 @@
     "a": "It hands the chat to you. Complaints, abuse, haggling and unclear messages go to a needs-you list instead of getting a guess."
    },
    {
+    "q": "Can Gituas give a wrong price?",
+    "a": "Only if the price in your product data or instructions is wrong. Gituas takes prices from them and checks every number in a reply against them before it is sent; a reply with any other number is dropped and handed to you. Keep your product data up to date. The guide on replies without invented prices explains the checks."
+   },
+   {
     "q": "Can Gituas read voice notes?",
-    "a": "Yes, on paid plans, in Kurdish on Instagram and Messenger. Speech recognition can mishear, so unclear notes are flagged."
+    "a": "Yes, on paid plans, in Kurdish on Instagram and Messenger. Anything unclear is flagged for you, never guessed."
    },
    {
     "q": "What does Gituas need to work?",
@@ -131,7 +139,7 @@
    },
    {
     "q": "Does Gituas buy Meta ads for me?",
-    "a": "No. It gives Boost advice, and you buy the ad in Meta's own tools. Paying for Meta ads in Iraq needs an international card."
+    "a": "No. It gives Boost advice, and you buy the ad in Meta's own tools. Paying for Meta ads needs a card Meta accepts; in some countries, such as Iraq, that means an international card."
    },
    {
     "q": "Can Gituas make video ads?",
@@ -166,7 +174,7 @@
    "title": "Works in any country",
    "paragraphs": [
     "The app, the chat and the MCP connector work from anywhere, so a creator or a shop in any country can connect Facebook, Instagram, YouTube, TikTok or WhatsApp accounts, then use Claude or another AI app to post, schedule posts and answer comments.",
-    "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English. Product prices can be in dinar or dollars. Plans are priced in dollars and paid through Wayl, which charges in Iraqi dinar."
+    "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English. Product prices can be in dinar or dollars. Plans are priced in dollars and paid by bank card through Wayl."
    ],
    "steps": [
     {
@@ -182,14 +190,22 @@
      "body": "Ask Claude to write and publish a post, to reply to comments or to schedule a post. It shows you the text and waits for your clear yes first."
     }
    ]
+  },
+  "trust": {
+   "text": "How Gituas keeps replies safe: it checks every number against your product data and hands anything uncertain to you.",
+   "link": "Read how the checks work"
   }
  },
  "ku": {
-  "metaTitle": "گیتواس: یاریدەدەری AI بۆ فەیسبووک، ئینستاگرام و تیکتۆک",
-  "metaDescription": "گیتواس لە فەیسبووک و ئینستاگرام بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامە دەداتەوە، داواکاری کۆدەکاتەوە و ڤیدیۆ دروست دەکات. پلانی بەخۆڕایی هەیە.",
+  "metaTitle": "گیتواس: بەڕێوەبەری سۆشیاڵ میدیای AI بۆ بزنسەکان",
+  "metaDescription": "بەڕێوەبەری سۆشیاڵ میدیای AI: پۆست و کاتبەندی، وێنە و ڤیدیۆی AI، وەڵامی کۆمێنت و نامە بە کوردی و عەرەبی و ئینگلیزی. لەگەڵ Claude و ChatGPT. پلانی بەخۆڕایی.",
   "h1": "گیتواس، یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتەکانی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ",
-  "lead": "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و بزنسانەی لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە و بە زیرەکیی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو وڵاتێک کار دەکەن: گیتواس لە Claude زیاد بکە، ئەکاونتێک ببەستەوە و داوای پۆست بکە.",
-  "definition": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و بزنسانەی لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە. لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. کۆنێکتەری MCP ـی گیتواس بۆ ئەکاونتەکانی هەموو شوێنێکیش کار دەکات.",
+  "lead": "گیتواس (Gituas) بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ دروستکەران و بزنسەکان لە هەموو شوێنێکی جیهان. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب پۆست دەکات و کاتبەندی دەکات، بە زیرەکیی دەستکرد وێنە و ڤیدیۆی ڕیکلام دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە و داواکارییەکان کۆدەکاتەوە. بە کوردی (سۆرانی، بادینی و کوردی بە پیتی لاتینی)، عەرەبی و ئینگلیزی وەڵام دەداتەوە، و پارەدان بە کارتی بانکی لە ڕێگەی Wayl ـەوەیە. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ. ئەپەکە و چاتەکە لە هەموو وڵاتێک کار دەکەن؛ یان لە Claude و ChatGPT داوا بکە سۆشیاڵ میدیاکەت بەڕێوە ببات: پۆستەکە بنووسێت، کاتبەندی بکات و وەڵامی کۆمێنتەکان بداتەوە.",
+  "definition": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب پۆست دەکات و کاتبەندی دەکات، وێنە و ڤیدیۆی ڕیکلام بە AI دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، کوردی بە پیتی لاتینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، و پارەدان بە Wayl ـە.",
+  "mcpBlock": {
+   "title": "لە Claude یان ChatGPT بەکاری بهێنە",
+   "body": "یەک ناونیشان زیاد بکە، بچۆ ژوورەوە و بە وشەی ئاسایی داوا بکە: ئەم هەفتەیەم کاتبەند بکە، وەڵامی کۆمێنتەکانم بدەرەوە، ڤیدیۆی ڕیکلام دروست بکە. تۆ هەموو پۆستێکی گشتی پەسەند دەکەیت."
+  },
   "steps": [
    {
     "title": "پەیج یان ئەکاونتەکەت ببەستەوە",
@@ -211,15 +227,15 @@
    },
    {
     "title": "وەڵامدانەوەی نامە تایبەتەکان",
-    "body": "بە زمان و ڕێنووسی کڕیار وەڵام دەداتەوە (کوردی سۆرانی یان بادینی، عەرەبی، یان کوردی بە پیتی لاتینی)، بەو شێواز و وشانەی تۆ دیاریان دەکەیت. ئەمانە وەڵامی بە AI نووسراون: زیرەکیی دەستکرد بە وشەکانی تۆ دەیاننووسێت و بە جیا لە وەڵامی خۆکار دەژمێردرێن. پێش ناردنی هەر وەڵامێک، هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاری بەرهەمەکانت و ڕێنماییەکانتدا دەپشکنرێت؛ ئەگەر ژمارەیەکی دیکەی تێدابێت دەسڕدرێتەوە و دەدرێتە دەست تۆ. ئەگەر نرخێکی هەڵە لە زانیارییەکانتدا هەبێت، وەڵامەکە دووبارەی دەکاتەوە. سکاڵا، سووکایەتی، گفتوگۆی نرخ و داشکاندن و نامە نەڕوونەکان دەچنە لای تۆ."
+    "body": "بە زمان و ڕێنووسی کڕیار وەڵام دەداتەوە (کوردی سۆرانی، بادینی، عەرەبی، ئینگلیزی، یان کوردی بە پیتی لاتینی)، بەو شێواز و وشانەی تۆ دیاریان دەکەیت. ئەمانە وەڵامی بە AI نووسراون و بە جیا لە وەڵامی خۆکار دەژمێردرێن. نرخ تەنیا لە زانیاری بەرهەمەکانتەوە دێت: هەر وەڵامێک ژمارەیەکی تێدابێت کە نەتوانرێت پشتڕاست بکرێتەوە، دەدرێتە دەست تۆ نەک بۆ کڕیار. داشکاندن، سکاڵا و نامە نەڕوونەکانیش دەچنە لای تۆ."
    },
    {
     "title": "تێگەیشتن لە نامەی دەنگی",
-    "body": "لە پلانە پارەدارەکاندا، نامە دەنگییەکانی کڕیارەکانت لە ئینستاگرام و مەسێنجەر بە ناسینەوەی دەنگ بە کوردی دەخوێندرێنەوە و وەڵام دەدرێنەوە. ناسینەوەی دەنگ ڕەنگە هەڵە بکات، بۆیە نامە نەڕوونەکان نیشانە دەکرێن."
+    "body": "نامە دەنگییەکانی کڕیار لە ئینستاگرام و مەسێنجەر دەگۆڕدرێن بۆ دەق و وەڵام دەدرێنەوە، بە کوردی (لە پلانە پارەدارەکاندا). هەرچی نەڕوون بێت بۆ تۆ نیشانە دەکرێت و هەرگیز بە گریمانە وەڵام نادرێتەوە."
    },
    {
     "title": "کۆکردنەوەی داواکاری لە چاتدا",
-    "body": "هەنگاو بە هەنگاو ناو، ژمارەی مۆبایل، شار، ناونیشان و بەرهەم یان قیاس دەپرسێت، و داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەپارێزێت. بۆ پارەدان لە کاتی گەیاندن گونجاوە، و دەقی ئامادە بۆ کەسی گەیاندن دەکرێت کۆپی بکرێت."
+    "body": "هەنگاو بە هەنگاو ناو، ژمارەی مۆبایل، شار، ناونیشان و بەرهەم یان قیاس دەپرسێت، و داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەپارێزێت. بۆ پارەدان لە کاتی گەیاندن و داواکاریی پێشوەختەش گونجاوە، و دەقی ئامادە بۆ کەسی گەیاندن دەکرێت کۆپی بکرێت."
    },
    {
     "title": "پاکڕاگرتنی پەیجەکە",
@@ -264,8 +280,8 @@
     "body": "ئەو بزنسانەی کۆمێنت و نامەکانیان دوای تەواوبوونی کاتی کار دێن."
    },
    {
-    "title": "فرۆشیارانی پارەدان لە کاتی گەیاندن",
-    "body": "ئەو ئەکاونتانەی پێویستیان بە داواکاری هەیە لەگەڵ شار و ژمارەی مۆبایل و ناونیشان، بەپێی دۆخ ڕیزکراو."
+    "title": "فرۆشیارانی وەرگرتنی داواکاری بە نامە",
+    "body": "ئەو ئەکاونتانەی داواکاری وەردەگرن لەگەڵ شار و ژمارەی مۆبایل و ناونیشان، بەپێی دۆخ ڕیزکراو. پارەدان لە کاتی گەیاندن یەکێکە لە ڕێگاکانی پارەدان."
    },
    {
     "title": "خاوەنی چەند ئەکاونتێک",
@@ -282,13 +298,13 @@
   },
   "pricing": {
    "title": "نرخی گیتواس: بەخۆڕایی دەست پێبکە، پاشان مانگانە لە {usd:BASIC} دۆلار",
-   "intro": "پلانی بەخۆڕایی سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، لە ڕێگەی Wayl دەدرێن. هەریەکەیان باڵانسی مانگانەی AI ی تێدایە: لە بنەڕەت نزیکەی {replies:BASIC} وەڵامی AI یان نزیکەی {videos:BASIC} ڤیدیۆی AI، لە پرۆ نزیکەی {replies:PRO} وەڵام یان نزیکەی {videos:PRO} ڤیدیۆ، و لە ماکس نزیکەی {replies:MAX} وەڵام یان نزیکەی {videos:MAX} ڤیدیۆ. ئەمە یەک باڵانسە، بۆیە ئەم ژمارانە جێگرەوەی یەکترن و پێکەوە نین. پاکێجی زیادکردنی باڵانس لە {topup:MIN} بۆ {topup:MAX} دۆلار هەرگیز بەسەر ناچێت. MCP، بۆ ئەپی AI ی خۆت، جیایە: بەخۆڕایی لە مانگێکدا {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە تا سنووری بەکارهێنانی ئاسایی، و بێ سنوور مانگانە {usd:MCP} دۆلارە.",
-   "note": "باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. ژمارەی وەڵام و ڤیدیۆکان خەمڵاندنێکن بە نرخی ئێستای AI و بەرەو خوار ڕێک خراون؛ وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن. سەرەتا باڵانسی مانگانەی پلانەکە بەکاردێت، پاشان باڵانسی زیادکراو، و AI ی لە باڵانسی زیادکراو بەکاردێت بە نرخی خۆی زائید {margin} لەسەد دەژمێردرێت. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI هەتا مانگی داهاتوو یان هەتا زیادکردنی باڵانس دەوەستن و وەڵامە نەگۆڕەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە. پلانی بەرزتر مۆدێلی چاتی زیاتر دەکاتەوە، و لە پەڕەی نرخەکاندا ڕیزکراون. ئەگەر پلانێکی پارەدار نوێ نەکرێتەوە، دەگەڕێتەوە بۆ بەخۆڕایی. ئەکاونت بۆ هەر پلاتفۆڕمێک: {cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس."
+   "intro": "پلانی بەخۆڕایی سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، لە ڕێگەی Wayl دەدرێن. هەریەکەیان باڵانسی مانگانەی AI ی تێدایە: لە بنەڕەت نزیکەی {replies:BASIC} وەڵامی AI یان نزیکەی {videos:BASIC} ڤیدیۆی AI، لە پرۆ نزیکەی {replies:PRO} وەڵام یان نزیکەی {videos:PRO} ڤیدیۆ، و لە ماکس نزیکەی {replies:MAX} وەڵام یان نزیکەی {videos:MAX} ڤیدیۆ. ئەمە یەک باڵانسە، بۆیە ئەم ژمارانە جێگرەوەی یەکترن و پێکەوە نین. پاکێجی زیادکردنی باڵانس لە {topup:MIN} بۆ {topup:MAX} دۆلار هەرگیز بەسەر ناچێت. MCP، بۆ ئەپی AI ی خۆت، جیایە: بەخۆڕایی لە مانگێکدا {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە تا {mcpReadsPerDay} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا، و بێ سنوور مانگانە {usd:MCP} دۆلارە.",
+   "note": "هەر پلانێک باڵانسێکی مانگانەی AI ی تێدایە، کە بە نزیکەی {replies:BASIC} وەڵام یان نزیکەی {videos:BASIC} ڤیدیۆ لە بنەڕەت نیشان دەدرێت، و لە پرۆ و ماکس زیاتر. وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن."
   },
   "faq": [
    {
     "q": "ئایا گیتواس بە کوردی وەڵام دەداتەوە؟",
-    "a": "بەڵێ. بە زمان و ڕێنووسی کڕیار وەڵام دەداتەوە (کوردی سۆرانی، کوردی بادینی، عەرەبی یان کوردی بە پیتی لاتینی)، بەو شێوازەی تۆ دیاریت کردووە. پێش ناردنی هەر وەڵامێک، هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵ زانیاری بەرهەمەکانت و ڕێنماییەکانتدا دەپشکنرێت؛ ئەگەر ژمارەیەکی دیکەی تێدابێت دەسڕدرێتەوە و دەدرێتە دەست تۆ. ئەگەر نرخێکی هەڵە لە زانیارییەکانتدا هەبێت، وەڵامەکە دووبارەی دەکاتەوە."
+    "a": "بەڵێ. بە زمان و ڕێنووسی کڕیار وەڵام دەداتەوە (کوردی سۆرانی، کوردی بادینی، عەرەبی یان کوردی بە پیتی لاتینی)، بەو شێوازەی تۆ دیاریت کردووە. نرخ تەنیا لە زانیاری بەرهەمەکانتەوە دێت: هەر وەڵامێک ژمارەیەکی تێدابێت کە نەتوانرێت پشتڕاست بکرێتەوە، دەدرێتە دەست تۆ نەک بۆ کڕیار."
    },
    {
     "q": "ئایا گیتواس بە خۆکاری لە واتساپ وەڵام دەداتەوە؟",
@@ -303,8 +319,12 @@
     "a": "چاتەکە دەداتە دەست تۆ. سکاڵا، سووکایەتی، گفتوگۆی نرخ و داشکاندن و نامە نەڕوونەکان دەچنە لیستی «پێویستی بە تۆ هەیە»، بەبێ ئەوەی گریمانە بکات."
    },
    {
+    "q": "ئایا گیتواس دەتوانێت نرخێکی هەڵە بدات؟",
+    "a": "تەنیا ئەگەر نرخەکە لە زانیاری بەرهەمەکانت یان ڕێنماییەکانتدا هەڵە بێت. گیتواس نرخ لەوانەوە وەردەگرێت و پێش ناردنی هەر وەڵامێک هەموو ژمارەیەکی ناو وەڵامەکە لەگەڵیاندا دەپشکنێت؛ ئەگەر ژمارەیەکی دیکەی تێدابێت دەسڕدرێتەوە و دەدرێتە دەست تۆ. زانیارییەکانت نوێ بهێڵەرەوە. ڕێنمایی «وەڵام بێ داهێنانی نرخ» پشکنینەکان ڕوون دەکاتەوە."
+   },
+   {
     "q": "ئایا گیتواس دەتوانێت نامەی دەنگی بخوێنێتەوە؟",
-    "a": "بەڵێ، لە پلانە پارەدارەکاندا، بە کوردی لە ئینستاگرام و مەسێنجەر. ناسینەوەی دەنگ ڕەنگە هەڵە بکات، بۆیە نامە نەڕوونەکان نیشانە دەکرێن."
+    "a": "بەڵێ، لە پلانە پارەدارەکاندا، بە کوردی لە ئینستاگرام و مەسێنجەر. هەرچی نەڕوون بێت بۆ تۆ نیشانە دەکرێت و هەرگیز بە گریمانە وەڵام نادرێتەوە."
    },
    {
     "q": "گیتواس پێویستی بە چییە بۆ ئەوەی کار بکات؟",
@@ -312,7 +332,7 @@
    },
    {
     "q": "ئایا گیتواس ڕیکلامی میتا بۆ من دەکڕێت؟",
-    "a": "نەخێر. پێشنیاری بووست دەدات، و ڕیکلامەکە تۆ لە ئامرازەکانی خودی میتادا دەکڕیت. بۆ پارەدانی ڕیکلامی میتا لە عێراق کارتێکی نێودەوڵەتی پێویستە."
+    "a": "نەخێر. پێشنیاری بووست دەدات، و ڕیکلامەکە تۆ لە ئامرازەکانی خودی میتادا دەکڕیت. بۆ پارەدانی ڕیکلامی میتا کارتێک پێویستە کە میتا قبووڵی بکات؛ لە هەندێک وڵات، وەک عێراق، ئەمە واتە کارتێکی نێودەوڵەتی."
    },
    {
     "q": "ئایا گیتواس دەتوانێت ڤیدیۆی ڕیکلام دروست بکات؟",
@@ -336,7 +356,7 @@
    },
    {
     "q": "گیتواس لە کام وڵاتانە کار دەکات؟",
-    "a": "لە هەموو وڵاتێک: ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن، و داواکاری و نرخی بەرهەمەکان بە دینار یان دۆلارن. نرخی پلانەکان بە دۆلارە و لە ڕێگەی Wayl ـەوە دەدرێن، کە بە دیناری عێراقی وەریدەگرێت. بۆ دەستپێکردن، https://gituas.com/mcp لە Claude زیاد بکە و ئەکاونتێک ببەستەوە."
+    "a": "لە هەموو وڵاتێک: ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن، و داواکاری و نرخی بەرهەمەکان بە دینار یان دۆلارن. نرخی پلانەکان بە دۆلارە و بە کارتی بانکی لە ڕێگەی Wayl ـەوە دەدرێن. بۆ دەستپێکردن، https://gituas.com/mcp لە Claude زیاد بکە و ئەکاونتێک ببەستەوە."
    },
    {
     "q": "چۆن پەیوەندی بە گیتواسەوە بکەم؟",
@@ -351,7 +371,7 @@
    "title": "لە هەموو وڵاتێک کار دەکات",
    "paragraphs": [
     "ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن، بۆیە دروستکەرێکی ناوەڕۆک یان دوکانێک لە هەر وڵاتێک دەتوانێت ئەکاونتەکانی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک یان واتساپ ببەستێتەوە، پاشان بە Claude یان ئەپێکی تری AI پۆست بکات، پۆست کاتبەند بکات و وەڵامی کۆمێنتەکان بداتەوە.",
-    "باشە بزانیت: وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. داواکاری و نرخی بەرهەمەکان بە دینار یان دۆلارن. نرخی پلانەکان بە دۆلارە و لە ڕێگەی Wayl ـەوە دەدرێن، کە بە دیناری عێراقی وەریدەگرێت."
+    "باشە بزانیت: وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. داواکاری و نرخی بەرهەمەکان بە دینار یان دۆلارن. نرخی پلانەکان بە دۆلارە و بە کارتی بانکی لە ڕێگەی Wayl ـەوە دەدرێن."
    ],
    "steps": [
     {
@@ -367,14 +387,22 @@
      "body": "لە Claude داوا بکە پۆستێک بنووسێت و بڵاوی بکاتەوە، وەڵامی کۆمێنتەکان بداتەوە یان پۆستێک کاتبەند بکات. پێش هەموو شتێک دەقەکە نیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات."
     }
    ]
+  },
+  "trust": {
+   "text": "گیتواس چۆن وەڵامەکان پارێزراو دەهێڵێتەوە: هەموو ژمارەیەک لەگەڵ زانیاری بەرهەمەکانت دەپشکنێت و هەرچی دڵنیا نەبێت دەیدات بە تۆ.",
+   "link": "بخوێنەوە پشکنینەکان چۆن کار دەکەن"
   }
  },
  "ar": {
-  "metaTitle": "Gituas: مساعد ذكاء اصطناعي لفيسبوك وإنستغرام وتيك توك",
-  "metaDescription": "يردّ Gituas على تعليقات ورسائل فيسبوك وإنستغرام بالكردية والعربية والإنجليزية، ويجمع الطلبات وينتج إعلانات فيديو. خطة مجانية وأسعار بالدولار.",
+  "metaTitle": "Gituas: مدير وسائل تواصل بالذكاء الاصطناعي للأعمال",
+  "metaDescription": "مدير وسائل تواصل بالذكاء الاصطناعي: نشر وجدولة على فيسبوك وإنستغرام وتيك توك ويوتيوب، صور وفيديو إعلاني، وردود على التعليقات والرسائل. خطة مجانية.",
   "h1": "Gituas، مساعد بالذكاء الاصطناعي لحساباتك على فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب",
-  "lead": "Gituas (جيتواس) مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك (Facebook) وإنستغرام (Instagram). يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً. ويعمل التطبيق والدردشة وموصّل MCP في أي بلد: أضف Gituas إلى Claude واربط حساباً واطلب منه النشر.",
-  "definition": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب. وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة. ويعمل موصّل MCP الخاص به لحسابات في أي مكان.",
+  "lead": "Gituas (جيتواس) مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي لصنّاع المحتوى والأعمال في أي بلد. ينشر ويجدول على فيسبوك (Facebook) وإنستغرام (Instagram) وتيك توك ويوتيوب، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. ويردّ أيضاً بالسورانية والبادينية والكردية بالحروف اللاتينية، وتُدفع الخطط ببطاقة مصرفية عبر Wayl. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً. ويعمل التطبيق والدردشة في أي بلد، ويمكنك أيضاً أن تطلب من Claude أو ChatGPT إدارة حساباتك: كتابة المنشور وجدولته والردّ على التعليقات.",
+  "definition": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام وتيك توك ويوتيوب، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة.",
+  "mcpBlock": {
+   "title": "شغّله من Claude أو ChatGPT",
+   "body": "أضف عنواناً واحداً، سجّل الدخول، واطلب بكلمات بسيطة: جدول لي هذا الأسبوع، ردّ على تعليقاتي، اصنع إعلاناً بالفيديو. أنت توافق على كل منشور عام."
+  },
   "steps": [
    {
     "title": "اربط صفحتك أو حسابك",
@@ -396,15 +424,15 @@
    },
    {
     "title": "يردّ على الرسائل الخاصة",
-    "body": "يردّ بلغة الزبون وبالحروف التي كتب بها (الكردية السورانية أو البادينية، أو العربية، أو الكردية بالحروف اللاتينية)، بالأسلوب والكلمات التي تحددها أنت. هذه ردود مكتوبة بالذكاء الاصطناعي: يصوغها الذكاء الاصطناعي بكلماتك وتُحسب بشكل منفصل عن الردود التلقائية. قبل إرسال أي رد يُفحص كل رقم فيه مقابل بيانات منتجاتك وتعليماتك؛ وإذا ورد رقم آخر يُسقَط الرد ويُحوَّل إليك. وإذا كان في بياناتك سعر خاطئ فسيكرره الرد. الشكاوى والإساءة والمساومة والرسائل غير الواضحة تُحوَّل إليك."
+    "body": "يردّ بلغة الزبون وبالحروف التي كتب بها (الكردية السورانية أو البادينية، العربية، الإنجليزية، أو الكردية بالحروف اللاتينية)، بالأسلوب والكلمات التي تحددها أنت. هذه ردود مكتوبة بالذكاء الاصطناعي وتُحسب بشكل منفصل عن الردود التلقائية. الأسعار تأتي من بيانات منتجاتك فقط: أي رد فيه رقم لا يمكن التأكد منه يصل إليك بدلاً من الزبون. والمساومة والشكاوى والرسائل غير الواضحة تصل إليك أيضاً."
    },
    {
     "title": "يفهم الرسائل الصوتية",
-    "body": "في الخطط المدفوعة تُقرأ الرسائل الصوتية للزبائن على إنستغرام وماسنجر (Messenger) بالكردية عبر التعرّف على الكلام، ثم يُردّ عليها. قد يخطئ التعرّف على الكلام، لذلك تُعلَّم الرسائل غير الواضحة."
+    "body": "تُحوَّل الرسائل الصوتية للزبائن على إنستغرام وماسنجر إلى نص ويُردّ عليها، بالكردية (في الخطط المدفوعة). وما لا يتضح يُعلَّم لك ولا يُخمَّن أبداً."
    },
    {
     "title": "يجمع الطلبات داخل المحادثة",
-    "body": "يسأل خطوة بخطوة عن الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس، ويحفظ الطلبات في قائمة حسب المدينة والحالة. يناسب الدفع عند الاستلام، ويمكن نسخ نص جاهز لمندوب التوصيل."
+    "body": "يسأل خطوة بخطوة عن الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس، ويحفظ الطلبات في قائمة حسب المدينة والحالة. يناسب الدفع عند الاستلام والطلبات المدفوعة مسبقاً، ويمكن نسخ نص جاهز لمندوب التوصيل."
    },
    {
     "title": "يُبقي الصفحة نظيفة",
@@ -449,8 +477,8 @@
     "body": "أعمال تصلها التعليقات والرسائل بعد أن يغادر الموظفون."
    },
    {
-    "title": "بائعو الدفع عند الاستلام",
-    "body": "متاجر تحتاج إلى طلبات فيها المدينة والهاتف والعنوان، مرتبة حسب الحالة."
+    "title": "بائعون يستقبلون الطلبات عبر الرسائل",
+    "body": "كل من يستقبل طلبات فيها المدينة والهاتف والعنوان، مرتبة حسب الحالة. والدفع عند الاستلام إحدى طرق الدفع."
    },
    {
     "title": "أصحاب حسابات متعددة",
@@ -467,13 +495,13 @@
   },
   "pricing": {
    "title": "أسعار Gituas: ابدأ مجاناً، ثم من {usd:BASIC} دولار شهرياً",
-   "intro": "الخطة المجانية بلا مدة محددة وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق). الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتُدفع عبر Wayl. وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي: في الأساسية حوالي {replies:BASIC} رداً بالذكاء الاصطناعي أو حوالي {videos:BASIC} فيديو بالذكاء الاصطناعي، وفي الاحترافية حوالي {replies:PRO} رداً أو حوالي {videos:PRO} فيديو، وفي ماكس حوالي {replies:MAX} رداً أو حوالي {videos:MAX} فيديو. إنه رصيد واحد، فهذه الأرقام بدائل لبعضها وليست معاً. وباقات شحن الرصيد من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. أما MCP، لتطبيق الذكاء الاصطناعي الخاص بك، فمنفصل: المجاني يسمح شهرياً بـ {mcpFree} منشوراً و{mcpFreeReplies} رداً على التعليقات و{mcpFreeMessages} رسالة، والقراءة مجانية ضمن حد الاستخدام العادل، وبلا حدود بسعر {usd:MCP} دولار شهرياً.",
-   "note": "رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. أعداد الردود والفيديوهات تقديرية بأسعار الذكاء الاصطناعي الحالية وتُقرَّب إلى الأسفل؛ فالردود الأطول والفيديوهات الأطول تستهلك أكثر. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن، ويُحتسب الذكاء الاصطناعي المستهلك من رصيد الشحن بتكلفته مضافاً إليها {margin} بالمئة. وعندما ينفد الاثنان تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي أو حتى تشحن، بينما تستمر الردود الثابتة والقواعد في الإجابة. كل خطة أعلى تفتح نماذج دردشة أكثر، وهي مبيّنة في صفحة الأسعار. الخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية. الحسابات لكل منصة: {cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس."
+   "intro": "الخطة المجانية بلا مدة محددة وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق). الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتُدفع عبر Wayl. وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي: في الأساسية حوالي {replies:BASIC} رداً بالذكاء الاصطناعي أو حوالي {videos:BASIC} فيديو بالذكاء الاصطناعي، وفي الاحترافية حوالي {replies:PRO} رداً أو حوالي {videos:PRO} فيديو، وفي ماكس حوالي {replies:MAX} رداً أو حوالي {videos:MAX} فيديو. إنه رصيد واحد، فهذه الأرقام بدائل لبعضها وليست معاً. وباقات شحن الرصيد من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. أما MCP، لتطبيق الذكاء الاصطناعي الخاص بك، فمنفصل: المجاني يسمح شهرياً بـ {mcpFree} منشوراً و{mcpFreeReplies} رداً على التعليقات و{mcpFreeMessages} رسالة، والقراءة مجانية حتى {mcpReadsPerDay} قراءة منصة في اليوم، وبلا حدود بسعر {usd:MCP} دولار شهرياً.",
+   "note": "تشمل كل خطة رصيداً شهرياً للذكاء الاصطناعي، يظهر بحوالي {replies:BASIC} رداً أو حوالي {videos:BASIC} فيديو في الأساسية، وأكثر في الاحترافية وماكس. الردود الأطول والفيديوهات الأطول تستهلك أكثر."
   },
   "faq": [
    {
     "q": "هل يردّ Gituas بالكردية؟",
-    "a": "نعم. يردّ بلغة الزبون وبالحروف التي كتب بها (الكردية السورانية أو البادينية أو العربية أو الكردية بالحروف اللاتينية)، بالأسلوب الذي تحدده. قبل إرسال أي رد يُفحص كل رقم فيه مقابل بيانات منتجاتك وتعليماتك؛ وإذا ورد رقم آخر يُسقَط الرد ويُحوَّل إليك. وإذا كان في بياناتك سعر خاطئ فسيكرره الرد."
+    "a": "نعم. يردّ بلغة الزبون وبالحروف التي كتب بها (الكردية السورانية أو البادينية أو العربية أو الكردية بالحروف اللاتينية)، بالأسلوب الذي تحدده. الأسعار تأتي من بيانات منتجاتك فقط: أي رد فيه رقم لا يمكن التأكد منه يصل إليك بدلاً من الزبون."
    },
    {
     "q": "هل يردّ Gituas على واتساب تلقائياً؟",
@@ -488,8 +516,12 @@
     "a": "يحوّل المحادثة إليك. الشكاوى والإساءة والمساومة والرسائل غير الواضحة تذهب إلى قائمة «بحاجة إليك» بدل التخمين."
    },
    {
+    "q": "هل يمكن أن يعطي Gituas سعراً خاطئاً؟",
+    "a": "فقط إذا كان السعر في بيانات منتجاتك أو تعليماتك خاطئاً. يأخذ Gituas الأسعار منها ويفحص كل رقم في الرد مقابلها قبل الإرسال؛ وإذا ورد رقم آخر يُسقَط الرد ويُحوَّل إليك. أبقِ بياناتك محدّثة. ويشرح دليل الردود دون أسعار مختلقة هذه الفحوص."
+   },
+   {
     "q": "هل يستطيع Gituas قراءة الرسائل الصوتية؟",
-    "a": "نعم، في الخطط المدفوعة، بالكردية على إنستغرام وماسنجر. قد يخطئ التعرّف على الكلام، لذلك تُعلَّم الرسائل غير الواضحة."
+    "a": "نعم، في الخطط المدفوعة، بالكردية على إنستغرام وماسنجر. وما لا يتضح يُعلَّم لك ولا يُخمَّن أبداً."
    },
    {
     "q": "ماذا يحتاج Gituas ليعمل؟",
@@ -497,7 +529,7 @@
    },
    {
     "q": "هل يشتري لي Gituas إعلانات Meta؟",
-    "a": "لا. يقدّم نصائح الترويج (Boost)، وتشتري أنت الإعلان من أدوات Meta نفسها. الدفع لإعلانات Meta في العراق يحتاج إلى بطاقة دولية."
+    "a": "لا. يقدّم نصائح الترويج (Boost)، وتشتري أنت الإعلان من أدوات Meta نفسها. الدفع لإعلانات Meta يحتاج إلى بطاقة تقبلها Meta؛ وفي بعض البلدان، مثل العراق، يعني ذلك بطاقة دولية."
    },
    {
     "q": "هل يستطيع Gituas إنتاج إعلانات فيديو؟",
@@ -521,7 +553,7 @@
    },
    {
     "q": "في أي بلدان يعمل Gituas؟",
-    "a": "في أي بلد: يعمل التطبيق والدردشة وموصّل MCP من أي مكان. تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية، والطلبات وأسعار المنتجات بالدينار أو بالدولار. وأسعار الخطط بالدولار وتُدفع عبر Wayl التي تحاسب بالدينار العراقي. للبدء أضف https://gituas.com/mcp في Claude واربط حساباً."
+    "a": "في أي بلد: يعمل التطبيق والدردشة وموصّل MCP من أي مكان. تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية، والطلبات وأسعار المنتجات بالدينار أو بالدولار. وأسعار الخطط بالدولار وتُدفع ببطاقة مصرفية عبر Wayl. للبدء أضف https://gituas.com/mcp في Claude واربط حساباً."
    },
    {
     "q": "كيف أتواصل مع Gituas؟",
@@ -536,7 +568,7 @@
    "title": "يعمل في أي بلد",
    "paragraphs": [
     "يعمل التطبيق والدردشة وموصّل MCP من أي مكان، فيستطيع صانع محتوى أو متجر في أي بلد أن يربط حسابات فيسبوك أو إنستغرام أو يوتيوب أو تيك توك أو واتساب، ثم يستخدم Claude أو تطبيق ذكاء اصطناعي آخر لينشر ويجدول المنشورات ويردّ على التعليقات.",
-    "للعلم: الردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية. والطلبات وأسعار المنتجات بالدينار أو بالدولار. وأسعار الخطط بالدولار وتُدفع عبر Wayl التي تحاسب بالدينار العراقي."
+    "للعلم: الردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية. والطلبات وأسعار المنتجات بالدينار أو بالدولار. وأسعار الخطط بالدولار وتُدفع ببطاقة مصرفية عبر Wayl."
    ],
    "steps": [
     {
@@ -552,6 +584,10 @@
      "body": "اطلب من Claude أن يكتب منشوراً وينشره، أو يردّ على التعليقات، أو يجدول منشوراً. وهو يعرض عليك النص وينتظر موافقتك الصريحة أولاً."
     }
    ]
+  },
+  "trust": {
+   "text": "كيف يحافظ Gituas على أمان الردود: يفحص كل رقم مقابل بيانات منتجاتك ويحوّل إليك كل ما فيه شك.",
+   "link": "اقرأ كيف تعمل الفحوص"
   }
  }
 }

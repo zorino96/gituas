@@ -35,7 +35,7 @@ const landing = landingJson as unknown as Record<SiteLang, Landing>;
 const guides = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
 
 /** The date the content was last reviewed (ISO), shown on guides and given to search engines. */
-export const CONTENT_UPDATED = "2026-12-14";
+export const CONTENT_UPDATED = "2026-12-21";
 /** The date the first version went live (kept when the content is reviewed again). */
 export const CONTENT_PUBLISHED = "2026-10-14";
 
@@ -107,14 +107,13 @@ export interface McpHubCopy {
 }
 
 const mcp = mcpJson as unknown as {
-  updated: string;
   hub: Record<SiteLang, McpHubCopy>;
   ui: Record<SiteLang, McpUi>;
   platforms: Record<McpPlatform, Record<SiteLang, McpPlatformCopy>>;
 };
 
 /** The date the /mcp pages were last edited (ISO). */
-export const MCP_UPDATED = mcp.updated;
+export const MCP_UPDATED = CONTENT_UPDATED;
 
 export const mcpHubFor = (lang: SiteLang): McpHubCopy => fillDeep(mcp.hub[lang], lang);
 export const mcpUiFor = (lang: SiteLang): McpUi => mcp.ui[lang];
@@ -122,10 +121,10 @@ export const mcpPlatformFor = (lang: SiteLang, platform: McpPlatform): McpPlatfo
 
 // ---- The /facts page (content/facts.json): the product's verified facts, with the prices and limits read from the product's own settings. ----
 
-const facts = factsJson as unknown as { updated: string } & Record<SiteLang, FactsCopy>;
+const facts = factsJson as unknown as Record<SiteLang, FactsCopy>;
 
 /** The date the /facts page was last edited (ISO). */
-export const FACTS_UPDATED = facts.updated;
+export const FACTS_UPDATED = CONTENT_UPDATED;
 
 /** The facts page in one language. `tools` is the number of MCP tools the server registers (the page passes it, so the text never states a stale count). */
 export const factsFor = (lang: SiteLang, tools: number): FactsCopy => {

@@ -13,6 +13,7 @@ import { numberIn, usdIn, type PricingFacts } from "@/lib/site/pricing";
 import type { Guide, Landing, Qa } from "@/lib/site/types";
 import { ku as kuDigits } from "@/lib/site/digits";
 import { AeoSection, Definition, RelatedAnswers } from "./aeo-views";
+import { DemoSlot, TestimonialCards, TrustBar } from "./proof-views";
 
 /** "14 October 2026" in the page's language, for an ISO date. */
 export const dateLabel = (lang: SiteLang, iso: string) =>
@@ -68,6 +69,9 @@ export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: Pri
 export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing: Landing; facts: PricingFacts }) {
   const c = CHROME[lang];
   const aeo = aeoFor(lang, "home");
+  // Landing-only block (plain words); /mcp and /connect-ai keep the technical text.
+  const mcpBlock = (landing as Landing & { mcpBlock?: { title: string; body: string } }).mcpBlock;
+  const trust = (landing as Landing & { trust?: { text: string; link: string } }).trust;
   return (
     <>
       <section className="site-hero">
@@ -85,6 +89,9 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
           </div>
         </div>
       </section>
+
+      <DemoSlot lang={lang} />
+      <TrustBar lang={lang} />
 
       {aeo.blocks.length > 0 && (
         <div className="site-section site-wrap">
@@ -138,11 +145,19 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
             );
           })}
         </div>
+        {trust && (
+          <p className="site-more">
+            {trust.text}{" "}
+            <Link href={sitePath(lang, "/guides/ai-replies-without-inventing-prices")} className="site-link">
+              {trust.link} →
+            </Link>
+          </p>
+        )}
       </section>
 
       <section className="site-section site-wrap" aria-labelledby="mcp-h">
-        <h2 id="mcp-h">{mcpHubFor(lang).title}</h2>
-        <p className="site-prose-lead">{mcpHubFor(lang).answer}</p>
+        <h2 id="mcp-h">{mcpBlock?.title ?? mcpHubFor(lang).title}</h2>
+        <p className="site-prose-lead">{mcpBlock?.body ?? mcpHubFor(lang).answer}</p>
         <p className="site-more">
           <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp} →</Link> <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi} →</Link> <Link href={sitePath(lang, "/facts")}>{c.nav.facts} →</Link>
         </p>
@@ -164,6 +179,8 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
           ))}
         </div>
       </section>
+
+      <TestimonialCards lang={lang} />
 
       <section className="site-section site-wrap" aria-labelledby="market">
         <h2 id="market">{landing.market.title}</h2>

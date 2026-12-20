@@ -1,5 +1,4 @@
 {
- "updated": "2026-12-14",
  "en": {
   "metaTitle": "Gituas facts: plans, prices, platforms and limits",
   "metaDescription": "The verified facts about Gituas in one place: what it does, the plans and prices in US dollars, the MCP server, the platforms and the rules it follows.",
@@ -105,7 +104,7 @@
      },
      {
       "label": "MCP Unlimited",
-      "value": "${usd:MCP} a month, with no monthly cap on posts, comment replies and messages. It is included in Pro and Max."
+      "value": "${usd:MCP} a month, with no monthly cap on posts, comment replies and messages. It is included in Pro and Max. {mcpOffer} {mcpYear}"
      }
     ]
    },
@@ -271,7 +270,7 @@
      },
      {
       "label": "MCPی بێ سنوور",
-      "value": "مانگانە {usd:MCP} دۆلار، بێ سنووری مانگانە بۆ پۆست و وەڵامی کۆمێنت و نامە. لە پرۆ و ماکسدا تێدایە."
+      "value": "مانگانە {usd:MCP} دۆلار، بێ سنووری مانگانە بۆ پۆست و وەڵامی کۆمێنت و نامە. لە پرۆ و ماکسدا تێدایە. {mcpOffer} {mcpYear}"
      }
     ]
    },
@@ -437,7 +436,7 @@
      },
      {
       "label": "MCP بلا حدود",
-      "value": "{usd:MCP} دولاراً شهرياً، بلا سقف شهري للمنشورات والردود على التعليقات والرسائل. وهي مشمولة في الاحترافية وماكس."
+      "value": "{usd:MCP} دولاراً شهرياً، بلا سقف شهري للمنشورات والردود على التعليقات والرسائل. وهي مشمولة في الاحترافية وماكس. {mcpOffer} {mcpYear}"
      }
     ]
    },

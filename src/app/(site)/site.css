@@ -194,3 +194,18 @@
 .site-feature-link { margin: 10px 0 0 !important; }
 .site-notes { max-width: 46rem; color: var(--muted); font-size: 0.95rem; padding-inline-start: 1.2em; list-style: disc; }
 .site-notes li { margin-bottom: 0.6em; }
+
+/* Proof slots (render only when real data is filled in src/lib/site/proof.ts) */
+.site-proof-video { display: block; width: 100%; max-width: 860px; aspect-ratio: 16 / 9; margin-inline: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.site-proof-caption { text-align: center; color: var(--muted); margin: 12px 0 0; }
+.site-proof-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); color: var(--muted); font-size: 0.95rem; text-align: center; }
+.site-proof-bar { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.site-proof-bar strong { display: block; font-size: 1.6rem; }
+.site-proof-bar small { display: block; color: var(--muted); margin-top: 4px; }
+.site-proof-quote { margin: 0; }
+.site-proof-quote blockquote { margin: 0 0 12px; padding-inline-start: 0; }
+.site-proof-quote figcaption { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.92rem; }
+.site-proof-quote img { border-radius: 50%; }
+@media (max-width: 900px) {
+  .site-proof-bar, .site-proof-steps { grid-template-columns: 1fr; }
+}

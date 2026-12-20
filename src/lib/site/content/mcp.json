@@ -1,10 +1,9 @@
 {
- "updated": "2026-12-09",
  "hub": {
   "en": {
    "title": "The Gituas MCP server",
    "metaTitle": "MCP server for Facebook, Instagram, TikTok, YouTube, WhatsApp",
-   "metaDescription": "One address connects Claude, ChatGPT, OpenCode or Claude Code to your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts. Free plan included.",
+   "metaDescription": "One address connects Claude or ChatGPT to your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts. Free plan included.",
    "h1": "MCP server for Facebook, Instagram, TikTok, YouTube and WhatsApp",
    "answer": "The Gituas MCP server is one address, https://gituas.com/mcp, that connects an AI app such as Claude or ChatGPT to the Facebook, Instagram, TikTok, YouTube and WhatsApp accounts you connected. After you sign in with OAuth and press Allow, the AI can read your data and, only with the permissions you give, publish posts and send replies.",
    "sections": [
@@ -26,7 +25,7 @@
     {
      "h2": "What it costs",
      "paragraphs": [
-      "The Free MCP plan allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month for all platforms together, and reading is free up to {mcpFreeReads} platform reads a day. MCP Unlimited has no monthly cap on posts, comment replies and messages. It costs ${usd:MCP} a month on its own and is included in the Pro and Max plans."
+      "The Free MCP plan allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month for all platforms together, and reading is free up to {mcpFreeReads} platform reads a day. MCP Unlimited has no monthly cap on posts, comment replies and messages. It costs ${usd:MCP} a month on its own and is included in the Pro and Max plans. {mcpOffer} {mcpYear}"
      ]
     },
     {
@@ -71,9 +70,9 @@
   "ku": {
    "title": "سێرڤەری MCPی گیتواس",
    "metaTitle": "سێرڤەری MCP بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ",
-   "metaDescription": "یەک ناونیشان Claude، ChatGPT، OpenCode یان Claude Code دەبەستێتەوە بە ئەکاونتەکانی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپی تۆوە. پلانی بەخۆڕایی هەیە.",
+   "metaDescription": "یەک ناونیشان Claude یان ChatGPT دەبەستێتەوە بە ئەکاونتەکانی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپی تۆوە. پلانی بەخۆڕایی هەیە.",
    "h1": "سێرڤەری MCP بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ",
-   "answer": "سێرڤەری MCPی گیتواس یەک ناونیشانە، https://gituas.com/mcp، کە ئەپێکی AI وەک Claude، ChatGPT، OpenCode یان Claude Code دەبەستێتەوە بەو ئەکاونتانەی فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و واتساپ کە بە گیتواسەوە بەستووتن. دوای ئەوەی بە OAuth دەچیتە ژوورەوە و Allow دەکەیت، AI دەتوانێت کۆمێنت و نامە و ژمارەکانت بخوێنێتەوە و، تەنها بەو ڕێپێدانانەی تۆ دەیدەیت، پۆست بڵاو بکاتەوە و وەڵام بنێرێت.",
+   "answer": "سێرڤەری MCPی گیتواس یەک ناونیشانە، https://gituas.com/mcp، کە ئەپێکی AI وەک Claude یان ChatGPT دەبەستێتەوە بەو ئەکاونتانەی فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و واتساپ کە بە گیتواسەوە بەستووتن. دوای ئەوەی بە OAuth دەچیتە ژوورەوە و Allow دەکەیت، AI دەتوانێت کۆمێنت و نامە و ژمارەکانت بخوێنێتەوە و، تەنها بەو ڕێپێدانانەی تۆ دەیدەیت، پۆست بڵاو بکاتەوە و وەڵام بنێرێت.",
    "sections": [
     {
      "h2": "سێرڤەری MCP چییە",
@@ -93,7 +92,7 @@
     {
      "h2": "نرخی چییە",
      "paragraphs": [
-      "پلانی MCPی بەخۆڕایی مانگانە {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە بۆ هەموو پلاتفۆرمەکان پێکەوە ڕێگە دەدات، و خوێندنەوە بەخۆڕاییە تا {mcpFreeReads} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا. MCPی بێ سنوور سنووری مانگانەی بۆ پۆست و وەڵامی کۆمێنت و نامە نییە. بە تەنها مانگانە {usd:MCP} دۆلارە و لە پلانەکانی پرۆ و ماکسدا تێدایە."
+      "پلانی MCPی بەخۆڕایی مانگانە {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە بۆ هەموو پلاتفۆرمەکان پێکەوە ڕێگە دەدات، و خوێندنەوە بەخۆڕاییە تا {mcpFreeReads} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا. MCPی بێ سنوور سنووری مانگانەی بۆ پۆست و وەڵامی کۆمێنت و نامە نییە. بە تەنها مانگانە {usd:MCP} دۆلارە و لە پلانەکانی پرۆ و ماکسدا تێدایە. {mcpOffer} {mcpYear}"
      ]
     },
     {
@@ -138,9 +137,9 @@
   "ar": {
    "title": "خادم MCP من Gituas",
    "metaTitle": "خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب",
-   "metaDescription": "عنوان واحد يربط Claude أو ChatGPT أو OpenCode أو Claude Code بحساباتك على فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب. تتوفر خطة مجانية.",
+   "metaDescription": "عنوان واحد يربط Claude أو ChatGPT بحساباتك على فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب، فتنشر وتردّ بكلمات بسيطة. تتوفر خطة مجانية.",
    "h1": "خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب",
-   "answer": "خادم MCP من Gituas هو عنوان واحد، https://gituas.com/mcp، يربط تطبيق ذكاء اصطناعي مثل Claude أو ChatGPT أو OpenCode أو Claude Code بحسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب التي ربطتها بـ Gituas. بعد تسجيل الدخول عبر OAuth والضغط على Allow يستطيع الذكاء الاصطناعي قراءة تعليقاتك ورسائلك وأرقامك، وبالأذونات التي تمنحها فقط، نشر المنشورات وإرسال الردود.",
+   "answer": "خادم MCP من Gituas هو عنوان واحد، https://gituas.com/mcp، يربط تطبيق ذكاء اصطناعي مثل Claude أو ChatGPT بحسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب التي ربطتها بـ Gituas. بعد تسجيل الدخول عبر OAuth والضغط على Allow يستطيع الذكاء الاصطناعي قراءة تعليقاتك ورسائلك وأرقامك، وبالأذونات التي تمنحها فقط، نشر المنشورات وإرسال الردود.",
    "sections": [
     {
      "h2": "ما هو خادم MCP",
@@ -160,7 +159,7 @@
     {
      "h2": "كم تكلفة الخدمة",
      "paragraphs": [
-      "تسمح خطة MCP المجانية بـ {mcpFree} منشوراً و{mcpFreeReplies} رداً على التعليقات و{mcpFreeMessages} رسالة شهرياً لكل المنصات معاً، والقراءة مجانية حتى {mcpFreeReads} قراءة للمنصات يومياً. أما MCP بلا حدود فلا سقف شهرياً فيها للمنشورات والردود على التعليقات والرسائل. وتكلّف {usd:MCP} دولاراً شهرياً وحدها، وهي مشمولة في خطتي الاحترافية وماكس."
+      "تسمح خطة MCP المجانية بـ {mcpFree} منشوراً و{mcpFreeReplies} رداً على التعليقات و{mcpFreeMessages} رسالة شهرياً لكل المنصات معاً، والقراءة مجانية حتى {mcpFreeReads} قراءة للمنصات يومياً. أما MCP بلا حدود فلا سقف شهرياً فيها للمنشورات والردود على التعليقات والرسائل. وتكلّف {usd:MCP} دولاراً شهرياً وحدها، وهي مشمولة في خطتي الاحترافية وماكس. {mcpOffer} {mcpYear}"
      ]
     },
     {
@@ -279,15 +278,15 @@
    "en": {
     "title": "Facebook MCP server",
     "metaTitle": "Facebook MCP server for Pages: posts, comments and Messenger",
-    "metaDescription": "Use Claude, ChatGPT or OpenCode with your Facebook Page through the Gituas MCP server: read and edit posts, answer comments and set up Messenger.",
-    "h1": "Facebook MCP server for Claude, ChatGPT and OpenCode",
+    "metaDescription": "Use Claude or ChatGPT with your Facebook Page through the Gituas MCP server: read and edit posts, answer comments and set up Messenger.",
+    "h1": "Facebook MCP server for Claude and ChatGPT",
     "intro": "The Gituas MCP server lets an AI app work with the Facebook Page you connected to Gituas. It can list the Page's posts, read the Page's details, shares, mentions and reviews, edit or delete a published post, change the Page's info, set the Messenger welcome message, menu and quick questions, like or edit the Page's own comments, and block or unblock a person. The tools that work across platforms reach Facebook too: publishing and scheduling a post, reading and hiding comments, replying to a comment in public and sending a private message.",
     "asks": [
      "List my Facebook posts from this week and tell me which ones have comments I have not answered.",
      "Reply in Sorani to every comment on my last post that asks for the price, and show me the replies before you send them.",
      "Schedule this picture for tomorrow evening with a caption in Kurdish and Arabic.",
      "Set a Messenger welcome message and three quick questions for my shop.",
-     "Publish a text post that only people in Iraq can see.",
+     "Publish a text post that only people in one country can see.",
      "Show me the shares, mentions and reviews of my Page."
     ],
     "limits": [
@@ -324,15 +323,15 @@
    "ku": {
     "title": "سێرڤەری MCPی فەیسبووک",
     "metaTitle": "سێرڤەری MCP بۆ پەیجی فەیسبووک: پۆست، کۆمێنت و مەسێنجەر",
-    "metaDescription": "Claude، ChatGPT یان OpenCode لەگەڵ پەیجی فەیسبووکت بەکاربهێنە بە سێرڤەری MCPی گیتواس: پۆست بخوێنەوە و دەستکاری بکە، وەڵامی کۆمێنت بدەرەوە و مەسێنجەر ڕێکبخە.",
-    "h1": "سێرڤەری MCPی فەیسبووک بۆ Claude، ChatGPT و OpenCode",
+    "metaDescription": "Claude یان ChatGPT لەگەڵ پەیجی فەیسبووکت بەکاربهێنە بە سێرڤەری MCPی گیتواس: پۆست بخوێنەوە و دەستکاری بکە، وەڵامی کۆمێنت بدەرەوە و مەسێنجەر ڕێکبخە.",
+    "h1": "سێرڤەری MCPی فەیسبووک بۆ Claude و ChatGPT",
     "intro": "سێرڤەری MCPی گیتواس ڕێگە دەدات ئەپێکی AI لەگەڵ ئەو پەیجی فەیسبووکەدا کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت پۆستەکانی پەیجەکە لیست بکات، زانیاری پەیجەکە و هاوبەشکردن و ناوهێنان و هەڵسەنگاندنەکانی بخوێنێتەوە، پۆستێکی بڵاوکراوە دەستکاری بکات یان بیسڕێتەوە، زانیاری پەیجەکە بگۆڕێت، نامەی بەخێرهاتن و مینیو و پرسیارە خێراکانی مەسێنجەر دابنێت، کۆمێنتەکانی خودی پەیجەکە لایک یان دەستکاری بکات، و کەسێک بلۆک یان ئازاد بکات. ئەو ئامرازانەی لەسەر هەموو پلاتفۆرمەکان کار دەکەن فەیسبووکیش دەگرنەوە: بڵاوکردنەوە و کاتدانانی پۆست، خوێندنەوە و شاردنەوەی کۆمێنت، وەڵامدانەوەی گشتی بۆ کۆمێنت و ناردنی نامەی تایبەت.",
     "asks": [
      "پۆستەکانی فەیسبووکی ئەم هەفتەیەم لیست بکە و پێم بڵێ کامیان کۆمێنتی بێوەڵامی تێدایە.",
      "بە سۆرانی وەڵامی هەموو ئەو کۆمێنتانە بدەرەوە لەسەر دوایین پۆستم کە نرخ دەپرسن، و پێش ناردن وەڵامەکانم پیشان بدە.",
      "ئەم وێنەیە بۆ ئەمشەوی بەیانی کاتی بۆ دابنێ، بە کەپشنێک بە کوردی و عەرەبی.",
      "نامەی بەخێرهاتن و سێ پرسیاری خێرا بۆ مەسێنجەری دوکانەکەم دابنێ.",
-     "پۆستێکی دەقی بڵاو بکەرەوە کە تەنها خەڵکی عێراق ببینن.",
+     "پۆستێکی دەقی بڵاو بکەرەوە کە تەنها خەڵکی یەک وڵات ببینن.",
      "هاوبەشکردن و ناوهێنان و هەڵسەنگاندنەکانی پەیجەکەم پیشان بدە."
     ],
     "limits": [
@@ -369,15 +368,15 @@
    "ar": {
     "title": "خادم MCP لفيسبوك",
     "metaTitle": "خادم MCP لصفحات فيسبوك: المنشورات والتعليقات وماسنجر",
-    "metaDescription": "استخدم Claude أو ChatGPT أو OpenCode مع صفحتك على فيسبوك عبر خادم MCP من Gituas: اقرأ المنشورات وعدّلها، وردّ على التعليقات، وأعدّ ماسنجر.",
-    "h1": "خادم MCP لفيسبوك مع Claude وChatGPT وOpenCode",
+    "metaDescription": "استخدم Claude أو ChatGPT مع صفحتك على فيسبوك عبر خادم MCP من Gituas: اقرأ المنشورات وعدّلها، وردّ على التعليقات، وأعدّ ماسنجر.",
+    "h1": "خادم MCP لفيسبوك مع Claude وChatGPT",
     "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي أن يعمل مع صفحة فيسبوك التي ربطتها بـ Gituas. يستطيع أن يعرض منشورات الصفحة، ويقرأ معلومات الصفحة ومشاركاتها وإشاراتها وتقييماتها، ويعدّل منشوراً سبق نشره أو يحذفه، ويغيّر معلومات الصفحة، ويضبط رسالة الترحيب والقائمة والأسئلة السريعة في ماسنجر، ويضع إعجاباً على تعليقات الصفحة نفسها أو يعدّلها، ويحظر شخصاً أو يرفع الحظر عنه. والأدوات العامة التي تعمل عبر المنصات تصل إلى فيسبوك أيضاً: نشر منشور وجدولته، وقراءة التعليقات وإخفاؤها، والرد علناً على تعليق، وإرسال رسالة خاصة.",
     "asks": [
      "اعرض منشوراتي على فيسبوك هذا الأسبوع وقل لي أيها فيها تعليقات لم أجب عنها.",
      "ردّ بالسورانية على كل تعليق في آخر منشور يسأل عن السعر، وأرني الردود قبل إرسالها.",
      "جدول هذه الصورة لمساء الغد مع وصف بالكردية والعربية.",
      "اضبط رسالة ترحيب في ماسنجر وثلاثة أسئلة سريعة لمتجري.",
-     "انشر منشوراً نصياً لا يراه إلا الأشخاص في العراق.",
+     "انشر منشوراً نصياً لا يراه إلا الأشخاص في بلد واحد.",
      "اعرض لي مشاركات صفحتي وإشاراتها وتقييماتها."
     ],
     "limits": [
@@ -416,8 +415,8 @@
    "en": {
     "title": "Instagram MCP server",
     "metaTitle": "Instagram MCP server: post, reply and read insights with AI",
-    "metaDescription": "Connect Claude, ChatGPT or OpenCode to your Instagram account through the Gituas MCP server: publish photos, Reels and Stories, reply and read insights.",
-    "h1": "Instagram MCP server for Claude, ChatGPT and OpenCode",
+    "metaDescription": "Connect Claude or ChatGPT to your Instagram account through the Gituas MCP server: publish photos, Reels and Stories, reply and read insights.",
+    "h1": "Instagram MCP server for Claude and ChatGPT",
     "intro": "The Gituas MCP server lets an AI app work with the Instagram professional account (business or creator) you connected to Gituas. It can publish a photo, a Reel or a 24-hour Story with the options Instagram offers: a Reel cover, up to three collaborators, tagged accounts, alt text, an AI-generated label, a place and a first comment. It can comment on your own posts, turn comments on or off for a post, delete a comment, reply to a mention, set the quick questions and the chat menu, and read how your posts, Stories and profile are doing and when your followers are online. The cross-platform tools cover comments, direct messages and scheduling.",
     "asks": [
      "Post this photo to Instagram with a Sorani caption and tag my partner shop's account.",
@@ -461,8 +460,8 @@
    "ku": {
     "title": "سێرڤەری MCPی ئینستاگرام",
     "metaTitle": "سێرڤەری MCPی ئینستاگرام: پۆست، وەڵام و ئامار بە AI",
-    "metaDescription": "Claude، ChatGPT یان OpenCode بە ئەکاونتی ئینستاگرامەکەتەوە ببەستەوە بە سێرڤەری MCPی گیتواس: وێنە و ڕیل و ستۆری بڵاو بکەرەوە، وەڵام بدەرەوە و ئامار بخوێنەوە.",
-    "h1": "سێرڤەری MCPی ئینستاگرام بۆ Claude، ChatGPT و OpenCode",
+    "metaDescription": "Claude یان ChatGPT بە ئەکاونتی ئینستاگرامەکەتەوە ببەستەوە بە سێرڤەری MCPی گیتواس: وێنە و ڕیل و ستۆری بڵاو بکەرەوە، وەڵام بدەرەوە و ئامار بخوێنەوە.",
+    "h1": "سێرڤەری MCPی ئینستاگرام بۆ Claude و ChatGPT",
     "intro": "سێرڤەری MCPی گیتواس ڕێگە دەدات ئەپێکی AI لەگەڵ ئەو ئەکاونتە پیشەییەی ئینستاگرامدا (بیزنس یان کریەیتەر) کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت وێنەیەک، ڕیلێک یان ستۆرییەکی ٢٤ کاتژمێری بڵاو بکاتەوە بە ئەو هەڵبژاردنانەی ئینستاگرام دەیدات: کۆڤەری ڕیل، تا سێ هاوبەش، ئەکاونتی تاگکراو، دەقی جێگرەوەی وێنە، نیشانەی دروستکراو بە AI، شوێن و یەکەم کۆمێنت. دەتوانێت کۆمێنت لەسەر پۆستەکانی خۆت بنووسێت، کۆمێنت بۆ پۆستێک بکاتەوە یان دابخات، کۆمێنتێک بسڕێتەوە، وەڵامی ئاماژەپێدانێک بداتەوە، پرسیارە خێراکان و مینیوی چات دابنێت، و بخوێنێتەوە پۆست و ستۆری و پرۆفایلەکەت چۆن بوون و شوێنکەوتووانت کەی ئۆنلاینن. ئەو ئامرازانەی لەسەر هەموو پلاتفۆرمەکان کار دەکەن کۆمێنت و نامەی تایبەت و کاتدانان دەگرنەوە.",
     "asks": [
      "ئەم وێنەیە لە ئینستاگرام بڵاو بکەرەوە بە کەپشنێکی سۆرانی و ئەکاونتی دوکانە هاوبەشەکەم تاگ بکە.",
@@ -506,8 +505,8 @@
    "ar": {
     "title": "خادم MCP لإنستغرام",
     "metaTitle": "خادم MCP لإنستغرام: انشر وردّ واقرأ الإحصاءات بالذكاء الاصطناعي",
-    "metaDescription": "اربط Claude أو ChatGPT أو OpenCode بحسابك على إنستغرام عبر خادم MCP من Gituas: انشر الصور والريلز والستوري، وردّ على التعليقات، واقرأ الإحصاءات.",
-    "h1": "خادم MCP لإنستغرام مع Claude وChatGPT وOpenCode",
+    "metaDescription": "اربط Claude أو ChatGPT بحسابك على إنستغرام عبر خادم MCP من Gituas: انشر الصور والريلز والستوري، وردّ على التعليقات، واقرأ الإحصاءات.",
+    "h1": "خادم MCP لإنستغرام مع Claude وChatGPT",
     "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي أن يعمل مع حساب إنستغرام الاحترافي (نشاط تجاري أو صانع محتوى) الذي ربطته بـ Gituas. يستطيع أن ينشر صورة أو ريلز أو ستوري لمدة ٢٤ ساعة بالخيارات التي يوفرها إنستغرام: غلاف الريلز، وحتى ثلاثة مشاركين في التأليف، والحسابات الموسومة، والنص البديل، ووسم المحتوى المولَّد بالذكاء الاصطناعي، والموقع، وأول تعليق. ويستطيع أن يعلّق على منشوراتك، ويفتح التعليقات أو يغلقها لمنشور، ويحذف تعليقاً، ويرد على إشارة، ويضبط الأسئلة السريعة وقائمة الدردشة، ويقرأ أداء منشوراتك وقصصك وملفك وأوقات وجود متابعيك على الإنترنت. أما الأدوات العامة العابرة للمنصات فتغطي التعليقات والرسائل الخاصة والجدولة.",
     "asks": [
      "انشر هذه الصورة على إنستغرام بوصف بالسورانية ووسم حساب المتجر الشريك.",
@@ -553,8 +552,8 @@
    "en": {
     "title": "WhatsApp MCP server",
     "metaTitle": "WhatsApp MCP server: templates, replies and order links",
-    "metaDescription": "Let Claude, ChatGPT or OpenCode work with your WhatsApp Business number through the Gituas MCP server: templates, quick questions, order notices and replies.",
-    "h1": "WhatsApp MCP server for Claude, ChatGPT and OpenCode",
+    "metaDescription": "Let Claude or ChatGPT work with your WhatsApp Business number through the Gituas MCP server: templates, quick questions, order notices and replies.",
+    "h1": "WhatsApp MCP server for Claude and ChatGPT",
     "intro": "The Gituas MCP server gives an AI app tools for the WhatsApp Business number you connected to Gituas. It can list, create, edit, delete and send message templates, set quick questions and slash commands, set and send the shop's map pin, manage and send automatic order notices, read the number's health, quality rating and message statistics, check the delivery status of sent messages, send lists, link buttons, contact cards, stickers and reactions, ask a customer for a phone number, and block or unblock a customer. A message that is not an approved template goes only inside WhatsApp's 24-hour window after the customer's last message. It can also make a QR code and a wa.me link that open a chat with your number and a ready-typed message, for a poster, a package or a bio.",
     "asks": [
      "List my WhatsApp message templates and tell me which ones I can send here.",
@@ -597,8 +596,8 @@
    "ku": {
     "title": "سێرڤەری MCPی واتساپ",
     "metaTitle": "سێرڤەری MCPی واتساپ: قاڵب، وەڵام و بەستەری داواکاری",
-    "metaDescription": "با Claude، ChatGPT یان OpenCode لەگەڵ ژمارەی واتساپ بیزنسەکەتدا کار بکات بە سێرڤەری MCPی گیتواس: قاڵب، پرسیاری خێرا، ئاگاداری داواکاری و وەڵامدانەوە.",
-    "h1": "سێرڤەری MCPی واتساپ بۆ Claude، ChatGPT و OpenCode",
+    "metaDescription": "با Claude یان ChatGPT لەگەڵ ژمارەی واتساپ بیزنسەکەتدا کار بکات بە سێرڤەری MCPی گیتواس: قاڵب، پرسیاری خێرا، ئاگاداری داواکاری و وەڵامدانەوە.",
+    "h1": "سێرڤەری MCPی واتساپ بۆ Claude و ChatGPT",
     "intro": "سێرڤەری MCPی گیتواس ئامراز دەدات بە ئەپێکی AI بۆ ئەو ژمارەی واتساپ بیزنسەی بە گیتواسەوە بەستووتەوە. دەتوانێت قاڵبی نامە لیست بکات، دروست بکات، دەستکاری بکات، بیسڕێتەوە و بینێرێت، پرسیارە خێراکان و فەرمانەکانی سلاش دابنێت، پینی نەخشەی دوکانەکە دابنێت و بینێرێت، ئاگادارکردنەوەکانی داواکاری ڕێکبخات و بینێرێت، تەندروستی ژمارەکە و ڕەتەی کوالیتی و ئاماری نامەکان بخوێنێتەوە، دۆخی گەیشتنی نامە نێردراوەکان بپشکنێت، لیست و دوگمەی بەستەر و کارتی پەیوەندی و ستیکەر و ڕیاکشن بنێرێت، ژمارەی مۆبایل لە کڕیارێک بخوازێت، و کڕیارێک بلۆک یان ئازاد بکات. نامەیەک کە قاڵبێکی پەسەندکراو نەبێت تەنها لەناو پەنجەرەی ٢٤ کاتژمێریی واتساپ دەنێردرێت دوای دوایین نامەی کڕیار. هەروەها دەتوانێت کۆدی QR و بەستەری wa.me دروست بکات کە چاتێک لەگەڵ ژمارەکەت و نامەیەکی ئامادەنووسراو دەکەنەوە، بۆ پۆستەر و پاکێت و بایۆ.",
     "asks": [
      "قاڵبەکانی نامەی واتساپەکەم لیست بکە و پێم بڵێ کامیان لێرەوە دەتوانم بینێرم.",
@@ -641,8 +640,8 @@
    "ar": {
     "title": "خادم MCP لواتساب",
     "metaTitle": "خادم MCP لواتساب: القوالب والردود وروابط الطلب",
-    "metaDescription": "دع Claude أو ChatGPT أو OpenCode يعمل مع رقم واتساب للأعمال عبر خادم MCP من Gituas: القوالب والأسئلة السريعة وإشعارات الطلب والردود.",
-    "h1": "خادم MCP لواتساب مع Claude وChatGPT وOpenCode",
+    "metaDescription": "دع Claude أو ChatGPT يعمل مع رقم واتساب للأعمال عبر خادم MCP من Gituas: القوالب والأسئلة السريعة وإشعارات الطلب والردود.",
+    "h1": "خادم MCP لواتساب مع Claude وChatGPT",
     "intro": "يمنح خادم MCP من Gituas تطبيق الذكاء الاصطناعي أدوات لرقم واتساب للأعمال الذي ربطته بـ Gituas. يستطيع أن يعرض قوالب الرسائل وينشئها ويعدّلها ويحذفها ويرسلها، ويضبط الأسئلة السريعة وأوامر الشرطة المائلة، ويضبط دبوس خريطة المتجر ويرسله، ويدير إشعارات الطلب التلقائية ويرسلها، ويقرأ سلامة الرقم وتقييم جودته وإحصاءات الرسائل، ويتحقق من حالة تسليم الرسائل المرسلة، ويرسل القوائم وأزرار الروابط وبطاقات الاتصال والملصقات والتفاعلات، ويطلب رقم هاتف من زبون، ويحظر زبوناً أو يرفع الحظر عنه. والرسالة التي ليست قالباً معتمداً تُرسل داخل نافذة واتساب البالغة ٢٤ ساعة بعد آخر رسالة للزبون فقط. ويستطيع أيضاً إنشاء رمز QR ورابط wa.me يفتحان محادثة مع رقمك مع رسالة مكتوبة جاهزة، للملصقات والطرود والنبذة التعريفية.",
     "asks": [
      "اعرض قوالب رسائل واتساب لدي وقل لي أيها أستطيع إرساله من هنا.",
@@ -687,8 +686,8 @@
    "en": {
     "title": "TikTok MCP server",
     "metaTitle": "TikTok MCP server: post and plan a boost with Claude or ChatGPT",
-    "metaDescription": "Use Claude, ChatGPT or OpenCode with your TikTok account through the Gituas MCP server: prepare a post, check TikTok's rules and write a boost plan.",
-    "h1": "TikTok MCP server for Claude, ChatGPT and OpenCode",
+    "metaDescription": "Use Claude or ChatGPT with your TikTok account through the Gituas MCP server: prepare a post, check TikTok's rules and write a boost plan.",
+    "h1": "TikTok MCP server for Claude and ChatGPT",
     "intro": "The Gituas MCP server lets an AI app work with the TikTok account you connected to Gituas. It can list your recent TikTok posts and read the status of a post, read the rules TikTok sets for your account (the privacy levels allowed, the longest video and which interactions you switched off), prepare a post, and write a boost plan for one post: the goal, the places, ages and interests from TikTok's own lists, a daily budget, the number of days and a short ad text. The cross-platform tools add the list of pictures and videos you uploaded and the upload link.",
     "asks": [
      "Prepare this video for TikTok with a Sorani caption and give me the link to finish it.",
@@ -732,8 +731,8 @@
    "ku": {
     "title": "سێرڤەری MCPی تیکتۆک",
     "metaTitle": "سێرڤەری MCPی تیکتۆک: پۆست و پلانی بووست بە Claude یان ChatGPT",
-    "metaDescription": "Claude، ChatGPT یان OpenCode لەگەڵ ئەکاونتی تیکتۆکەکەتدا بەکاربهێنە بە سێرڤەری MCPی گیتواس: پۆستێک ئامادە بکە، یاساکانی تیکتۆک بپشکنە و پلانی بووست بنووسە.",
-    "h1": "سێرڤەری MCPی تیکتۆک بۆ Claude، ChatGPT و OpenCode",
+    "metaDescription": "Claude یان ChatGPT لەگەڵ ئەکاونتی تیکتۆکەکەتدا بەکاربهێنە بە سێرڤەری MCPی گیتواس: پۆستێک ئامادە بکە، یاساکانی تیکتۆک بپشکنە و پلانی بووست بنووسە.",
+    "h1": "سێرڤەری MCPی تیکتۆک بۆ Claude و ChatGPT",
     "intro": "سێرڤەری MCPی گیتواس ڕێگە دەدات ئەپێکی AI لەگەڵ ئەو ئەکاونتی تیکتۆکەدا کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت دوایین پۆستەکانی تیکتۆکت لیست بکات و دۆخی پۆستێک بخوێنێتەوە، ئەو یاسایانە بخوێنێتەوە کە تیکتۆک بۆ ئەکاونتەکەت دایناوە (ئاستە ڕێپێدراوەکانی تایبەتمەندی، درێژترین ڤیدیۆ و کام کارلێکانت کوژاندووەتەوە)، پۆستێک ئامادە بکات، و پلانی بووست بۆ یەک پۆست بنووسێت: ئامانج، شوێن و تەمەن و حەزەکان لە لیستەکانی خودی تیکتۆکەوە، بودجەی ڕۆژانە، ژمارەی ڕۆژەکان و دەقێکی کورتی ڕیکلام. ئەو ئامرازانەی لەسەر هەموو پلاتفۆرمەکان کار دەکەن لیستی ئەو وێنە و ڤیدیۆیانەی بارتکردوون و بەستەری بارکردنیش دەخەنە سەر.",
     "asks": [
      "ئەم ڤیدیۆیە بۆ تیکتۆک ئامادە بکە بە کەپشنێکی سۆرانی و بەستەرەکەم بدەرێ بۆ تەواوکردنی.",
@@ -777,8 +776,8 @@
    "ar": {
     "title": "خادم MCP لتيك توك",
     "metaTitle": "خادم MCP لتيك توك: انشر وخطّط للترويج مع Claude أو ChatGPT",
-    "metaDescription": "استخدم Claude أو ChatGPT أو OpenCode مع حسابك على تيك توك عبر خادم MCP من Gituas: جهّز منشوراً، وافحص قواعد تيك توك، واكتب خطة ترويج.",
-    "h1": "خادم MCP لتيك توك مع Claude وChatGPT وOpenCode",
+    "metaDescription": "استخدم Claude أو ChatGPT مع حسابك على تيك توك عبر خادم MCP من Gituas: جهّز منشوراً، وافحص قواعد تيك توك، واكتب خطة ترويج.",
+    "h1": "خادم MCP لتيك توك مع Claude وChatGPT",
     "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي أن يعمل مع حساب تيك توك الذي ربطته بـ Gituas. يستطيع أن يعرض آخر منشوراتك على تيك توك ويقرأ حالة منشور، ويقرأ القواعد التي يضعها تيك توك لحسابك (مستويات الخصوصية المسموحة وأطول فيديو والتفاعلات التي أوقفتها)، ويجهّز منشوراً، ويكتب خطة ترويج لمنشور واحد: الهدف والأماكن والأعمار والاهتمامات من قوائم تيك توك نفسه، وميزانية يومية وعدد الأيام ونصاً إعلانياً قصيراً. وتضيف الأدوات العامة قائمة الصور والفيديوهات التي رفعتها ورابط الرفع.",
     "asks": [
      "جهّز هذا الفيديو لتيك توك بوصف بالسورانية وأعطني الرابط لإنهائه.",
@@ -824,8 +823,8 @@
    "en": {
     "title": "YouTube MCP server",
     "metaTitle": "YouTube MCP server: upload videos and set thumbnails",
-    "metaDescription": "Upload videos and set thumbnails on your YouTube channel from Claude, ChatGPT or OpenCode through the Gituas MCP server, and read your video statistics.",
-    "h1": "YouTube MCP server for Claude, ChatGPT and OpenCode",
+    "metaDescription": "Upload videos and set thumbnails on your YouTube channel from Claude or ChatGPT through the Gituas MCP server, and read your video statistics.",
+    "h1": "YouTube MCP server for Claude and ChatGPT",
     "intro": "The Gituas MCP server lets an AI app work with the YouTube channel you connected to Gituas. It can upload one video with a title, a description, a privacy setting (public, unlisted or private), tags, a category and languages, say whether the video is made for children and flag paid promotion, set a custom thumbnail, and read how your videos did: views, likes and comments. A vertical or square video of up to three minutes becomes a YouTube Short. The cross-platform tools add the list of files you uploaded and the upload link.",
     "asks": [
      "Upload this video to my channel as unlisted, with a Sorani title and description.",
@@ -868,8 +867,8 @@
    "ku": {
     "title": "سێرڤەری MCPی یوتیوب",
     "metaTitle": "سێرڤەری MCPی یوتیوب: ڤیدیۆ بار بکە و وێنەی بچووک دابنێ",
-    "metaDescription": "ڤیدیۆ بار بکە و وێنەی بچووک بۆ کەناڵی یوتیوبەکەت دابنێ لە Claude، ChatGPT یان OpenCode بە سێرڤەری MCPی گیتواس، و ئاماری ڤیدیۆکانت بخوێنەوە.",
-    "h1": "سێرڤەری MCPی یوتیوب بۆ Claude، ChatGPT و OpenCode",
+    "metaDescription": "ڤیدیۆ بار بکە و وێنەی بچووک بۆ کەناڵی یوتیوبەکەت دابنێ لە Claude یان ChatGPT بە سێرڤەری MCPی گیتواس، و ئاماری ڤیدیۆکانت بخوێنەوە.",
+    "h1": "سێرڤەری MCPی یوتیوب بۆ Claude و ChatGPT",
     "intro": "سێرڤەری MCPی گیتواس ڕێگە دەدات ئەپێکی AI لەگەڵ ئەو کەناڵی یوتیوبەدا کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت یەک ڤیدیۆ بار بکات بە ناونیشان، وەسف، ڕێکخستنی تایبەتمەندی (گشتی، لیست نەکراو یان تایبەت)، تاگ، پۆل و زمانەکان، بڵێت ئایا ڤیدیۆکە بۆ منداڵانە و ڕیکلامی پارەدراو نیشان بکات، وێنەیەکی بچووکی تایبەت دابنێت، و بخوێنێتەوە ڤیدیۆکانت چۆن بوون: بینین و لایک و کۆمێنت. ڤیدیۆیەکی ئەستوونی یان چوارگۆشە تا سێ خولەک دەبێتە Short ی یوتیوب. ئەو ئامرازانەی لەسەر هەموو پلاتفۆرمەکان کار دەکەن لیستی ئەو فایلانەی بارتکردوون و بەستەری بارکردنیش دەخەنە سەر.",
     "asks": [
      "ئەم ڤیدیۆیە بۆ کەناڵەکەم بار بکە وەک لیست نەکراو، بە ناونیشان و وەسفێکی سۆرانی.",
@@ -912,8 +911,8 @@
    "ar": {
     "title": "خادم MCP ليوتيوب",
     "metaTitle": "خادم MCP ليوتيوب: ارفع الفيديوهات واضبط الصور المصغرة",
-    "metaDescription": "ارفع الفيديوهات واضبط الصور المصغرة على قناتك في يوتيوب من Claude أو ChatGPT أو OpenCode عبر خادم MCP من Gituas، واقرأ إحصاءات فيديوهاتك.",
-    "h1": "خادم MCP ليوتيوب مع Claude وChatGPT وOpenCode",
+    "metaDescription": "ارفع الفيديوهات واضبط الصور المصغرة على قناتك في يوتيوب من Claude أو ChatGPT عبر خادم MCP من Gituas، واقرأ إحصاءات فيديوهاتك.",
+    "h1": "خادم MCP ليوتيوب مع Claude وChatGPT",
     "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي أن يعمل مع قناة يوتيوب التي ربطتها بـ Gituas. يستطيع أن يرفع فيديو واحداً بعنوان ووصف وإعداد خصوصية (عام أو غير مدرج أو خاص) ووسوم وفئة ولغات، ويحدد هل الفيديو مخصص للأطفال ويضع علامة الترويج المدفوع، ويضبط صورة مصغرة مخصصة، ويقرأ أداء فيديوهاتك: المشاهدات والإعجابات والتعليقات. والفيديو العمودي أو المربع الذي لا يتجاوز ثلاث دقائق يصبح Short على يوتيوب. وتضيف الأدوات العامة قائمة الملفات التي رفعتها ورابط الرفع.",
     "asks": [
      "ارفع هذا الفيديو إلى قناتي كفيديو غير مدرج، بعنوان ووصف بالسورانية.",

@@ -26,7 +26,7 @@ function planLines(): string[] {
         : `${usd(r.price)} per month, including an AI credit of ${usd(r.aiUsd)} every month (${p.credit(r.units)})`,
       `chat models: ${p.rows.models(r, i === 0 ? null : p.plans[f.plans[i - 1].plan].name)}`,
       `up to ${r.accounts} connected accounts per platform`,
-      r.mcpUnlimited ? "MCP Unlimited included" : `MCP Free (${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, reading free up to a fair-use limit)`,
+      r.mcpUnlimited ? "MCP Unlimited included" : `MCP Free (${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, reading free up to ${f.mcp[0].readsPerDay} platform reads a day)`,
     ];
     return `- ${p.plans[r.plan].name}: ${parts.join("; ")}.`;
   });
@@ -97,7 +97,7 @@ function mcpSection(full: boolean): string[] {
     `- Address: ${SITE_ORIGIN}/mcp (streamable HTTP, sign in with OAuth 2.1)`,
     `- Claude Directory: ${CLAUDE_DIRECTORY_URL} (Gituas is listed in the Claude connector directory: open the page, press Connect and sign in to Gituas)`,
     `- Permissions (scopes) a person can grant: ${MCP_SCOPES.join(", ")}`,
-    `- MCP Free: ${free.writesPerMonth} posts, ${free.repliesPerMonth} comment replies and ${free.messagesPerMonth} messages a month, with reading free up to a fair-use limit. MCP Unlimited: ${usd(unl.price)} per month with no monthly cap${included.length ? `, included in ${included.join(" and ")}` : ""}. ${mcpOfferLine("en")}`,
+    `- MCP Free: ${free.writesPerMonth} posts, ${free.repliesPerMonth} comment replies and ${free.messagesPerMonth} messages a month, with reading free up to ${free.readsPerDay} platform reads a day. MCP Unlimited: ${usd(unl.price)} per month with no monthly cap${included.length ? `, included in ${included.join(" and ")}` : ""}. ${mcpOfferLine("en")}`,
     `- Set-up guide: ${siteUrl("en", "/connect-ai")}${hasMcpPage ? `\n- MCP overview: ${siteUrl("en", "/mcp")}` : ""}`,
     ``,
     `${tools.length} tools, by platform:`,
