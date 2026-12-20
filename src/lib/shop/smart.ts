@@ -17,6 +17,12 @@ export interface SmartProduct {
   name: string;
   /** "M: 25,000 IQD", "Sold out" … exactly as the shop would show them. */
   lines: string[];
+  /** Labels of the variants that are out of stock right now (sizes, colours). */
+  soldOut?: string[];
+  /** Labels of the variants still in stock. */
+  available?: string[];
+  /** Every variant is out of stock: the product must not be offered. */
+  allSoldOut?: boolean;
 }
 
 export interface SmartFacts {
@@ -106,7 +112,7 @@ export function allowedNumbers(facts: SmartFacts, brief: string): Set<string> {
 
 /** The words the facts and the owner's instructions use: a number word may only be said when it is among them. */
 export function allowedWords(facts: SmartFacts, brief: string): Set<string> {
-  const text = [facts.shop, facts.tagline ?? "", ...facts.delivery, facts.ownerDm ?? "", ...confirmedLines(facts.profile), brief, ...(facts.asked ? [facts.asked.name, ...facts.asked.lines] : []), ...facts.catalog.flatMap((p) => [p.name, ...p.lines])].join(" ");
+  const text = [facts.shop, facts.tagline ?? "", ...facts.delivery, facts.ownerDm ?? "", ...confirmedLines(facts.profile), brief, ...(facts.asked ? [facts.asked.name, ...facts.asked.lines, ...(facts.asked.soldOut ?? [])] : []), ...facts.catalog.flatMap((p) => [p.name, ...p.lines, ...(p.soldOut ?? [])])].join(" ");
   return new Set(wordsIn(text));
 }
 
@@ -172,6 +178,7 @@ Hard rules:
 - Never invent or alter facts: prices, stock, sizes, colours, delivery fees or times, discounts, materials, guarantees, addresses. If something is not in the facts, say the team will confirm it shortly and set needsOwner to true.
 - Every number you write must already appear in the facts or in the owner's instructions. Write prices exactly as in the facts. No phone numbers, no other links, no handles.
 - Follow the owner's instructions; they override your own style. If they say not to mention the price, do not.
+- A size, colour or product listed as sold out must never be offered, confirmed or added to an order. If the buyer asks for it, say plainly it is not available now, suggest the in-stock options from the facts, and set needsOwner to true.
 ${i.aiNotice ? AI_TRUTH : "- Never pressure, insult or promise what you cannot keep, and never say you are an AI."}
 ${i.facts.profile?.length ? `- The "About the business" block only describes the shop and its usual customers: it is never a reason to turn a buyer away or to promise anything. Something it does not say, or a city or customer type it does not name, means the team will confirm it (needsOwner true). Only the lines under "The owner confirmed these facts" may be stated as the shop's policy. The Delivery lines and the owner's instructions override it, tone included.\n` : ""}- Understand before you answer. If you cannot tell what the buyer wants (words missing or garbled, or a voice note that speech recognition probably got wrong), do NOT guess: set clear to false and write one short, polite line asking them to say it again or type it.
 Reply with one JSON object only: {"text": "<the reply>", "needsOwner": true | false, "clear": true | false}`;
@@ -180,7 +187,18 @@ Reply with one JSON object only: {"text": "<the reply>", "needsOwner": true | fa
 /** A buyer's text can never close the block it sits in or start a line that looks like the owner's. */
 const fence = (s: string) => s.replace(/"""/g, "'''").replace(/[\r\n]+/g, " ");
 
-const line = (p: SmartProduct) => `- ${p.name}${p.lines.length ? ` (${p.lines.join("; ")})` : ""}`;
+const line = (p: SmartProduct) => `- ${p.name}${p.lines.length ? ` (${p.lines.join("; ")})` : ""}${p.allSoldOut ? " [SOLD OUT: never offer it]" : ""}`;
+
+/** Under the asked product: what is out of stock, and what the buyer can have instead. */
+function soldOutBlock(f: SmartFacts): string[] {
+  const a = f.asked;
+  if (!a || (!a.allSoldOut && !a.soldOut?.length)) return [];
+  const others = a.allSoldOut ? f.catalog.filter((p) => !p.allSoldOut).map((p) => p.name) : (a.available ?? []);
+  return [
+    `Sold out right now: ${a.allSoldOut ? `all of "${a.name}"` : a.soldOut!.join(", ")}`,
+    `In stock alternatives: ${others.length ? others.join(", ") : "none"}`,
+  ];
+}
 
 export function buildUser(i: SmartInput, problem?: string): string {
   const f = i.facts;
@@ -190,7 +208,7 @@ export function buildUser(i: SmartInput, problem?: string): string {
   if (f.profile?.length) parts.push(`About the business (confirmed by the owner):\n${f.profile.join("\n")}`);
   if (f.delivery.length) parts.push(`Delivery:\n${f.delivery.map((d) => `- ${d}`).join("\n")}`);
   if (f.ownerDm?.trim()) parts.push(`The owner's usual first message (for reference; follow its wording where it fits):\n"""\n${f.ownerDm.trim().slice(0, 600)}\n"""`);
-  parts.push(f.asked ? `Product this chat is about:\n${line(f.asked)}` : "Product this chat is about: not known yet");
+  parts.push(f.asked ? [`Product this chat is about:\n${line(f.asked)}`, ...soldOutBlock(f)].join("\n") : "Product this chat is about: not known yet");
   if (f.catalog.length) parts.push(`Other products on sale:\n${f.catalog.map(line).join("\n")}`);
   parts.push(`Order link: ${f.orderLink ?? "none"}`);
   if (i.history?.length) {

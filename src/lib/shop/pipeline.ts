@@ -403,7 +403,8 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
       const { reply, confirm } = await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock);
       const waButtons = whatsapp && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
       const ids = await createJobs(msg, lang, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }));
-      await finish(msg.id, "AUTO_REPLIED", null, { commentType: "ORDER", language: lang, boundProductId: cp?.id ?? null });
+      // The order step names a variant that is sold out: the shop owner is told (the buyer gets no extra message).
+      await finish(msg.id, "AUTO_REPLIED", cp && soldOutLabelIn(text, cp.variants) ? "needs_you" : null, { commentType: "ORDER", language: lang, boundProductId: cp?.id ?? null });
       return ids;
     }
   }
@@ -499,6 +500,8 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
   // A rule that answered settles the message (unless it also asked for the owner); a rule that flagged puts it on the owner's pile.
   if (rule.reply) flag = rule.flag ? "needs_you" : null;
   else if (rule.flag) flag = "needs_you";
+  // The buyer is asking about something sold out (the whole product, or a size or colour they name): the owner sees it, whatever the model said.
+  else if (c && SMART_TYPES.includes(c.type) && flag !== "unclear" && product && (fullySoldOut(product) || soldOutLabelIn(text, product.variants))) flag = "needs_you";
   const ids = await createJobs(msg, answerLang, specs, product?.id ?? null);
   // Answered a question but no order yet: one nudge in 20 h, cancelled if the buyer writes or orders first.
   if (!rule.reply && answer && product && c?.type === "QUESTION" && !(await db.order.count({ where: { storeId: store.id, buyerKey: senderId, status: { in: ["NEW", "CONFIRMED"] } } }))) {
@@ -519,6 +522,30 @@ const COLLECT_SELECT = {
 type CollectRow = CollectOrder & { id: string; productId: string | null };
 
 const inStockOf = (p: CardProduct | null) => (p?.variants ?? []).filter((v) => v.inStock);
+
+/** Every variant of the product is out of stock (a product with no variants is not "sold out"). */
+export const fullySoldOut = (p: CardProduct | null): boolean => !!p && p.variants.length > 0 && !inStockOf(p).length;
+
+const TOKEN = /[\p{L}\p{N}]+(?:['\u2019][\p{L}\p{N}]+)*/gu;
+const tokensOf = (s: string): string[] => s.normalize("NFKC").toLowerCase().match(TOKEN) ?? [];
+
+/**
+ * The buyer's text names a variant (a size, a colour) that is out of stock right now. A label of one word
+ * must be a word of the text ("M" is not found inside "I'm"); a label of several words must appear in order.
+ * A guess is harmless: it only puts the chat on the owner's pile.
+ */
+export function soldOutLabelIn(text: string, variants: CardProduct["variants"]): string | null {
+  const words = tokensOf(text);
+  if (!words.length) return null;
+  const padded = ` ${words.join(" ")} `;
+  const live = new Set(variants.filter((v) => v.inStock).map((v) => tokensOf(v.label).join(" ")));
+  for (const v of variants) {
+    if (v.inStock || !v.label.trim()) continue;
+    const label = tokensOf(v.label).join(" ");
+    if (label && !live.has(label) && padded.includes(` ${label} `)) return v.label.trim();
+  }
+  return null;
+}
 
 /** This buyer's order whose details the bot is still collecting, from the last day. */
 function collectingOrder(storeId: string, buyerKey: string, now: Date): Promise<CollectRow | null> {

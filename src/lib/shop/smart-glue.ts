@@ -16,13 +16,22 @@ import { smartReply, type SmartFacts, type SmartKind, type SmartOutput, type Sma
 
 const DAY = 86_400_000;
 const CATALOG_MAX = 10;
+/** More rows are read than shown, so that fully sold-out products only fill the places the in-stock ones leave. */
+const CATALOG_READ = 20;
 
 /** A product as the assistant is told about it: the name and the prices exactly as the shop shows them. */
 export function productFacts(p: CardProduct, lang: Lang): SmartProduct {
   const c = COPY[lang];
   const price = (v: CardProduct["variants"][number]) => (v.inStock ? formatMoney(v.amountMinor, v.currency, lang) : c.soldOut);
   const single = p.variants.length === 1 && !p.variants[0].label.trim();
-  return { name: p.name, lines: single ? [price(p.variants[0])] : p.variants.map((v) => `${v.label}: ${price(v)}`) };
+  const named = (inStock: boolean) => p.variants.filter((v) => v.inStock === inStock && v.label.trim()).map((v) => v.label.trim());
+  return {
+    name: p.name,
+    lines: single ? [price(p.variants[0])] : p.variants.map((v) => `${v.label}: ${price(v)}`),
+    soldOut: named(false),
+    available: named(true),
+    allSoldOut: p.variants.length > 0 && p.variants.every((v) => !v.inStock),
+  };
 }
 
 const cityLang = (lang: Lang) => (lang === "ar" ? "ar" : lang === "en" || lang === "ku_latn" ? "en" : "ckb");
@@ -75,12 +84,14 @@ async function catalog(storeId: string, exceptId: string | null, lang: Lang): Pr
   const rows = await db.product.findMany({
     where: { storeId, active: true, ...(exceptId ? { id: { not: exceptId } } : {}) },
     orderBy: { updatedAt: "desc" },
-    take: CATALOG_MAX,
+    take: CATALOG_READ,
     include: { variants: { orderBy: { position: "asc" } } },
   });
-  return rows.map((p) =>
+  const facts = rows.map((p) =>
     productFacts({ name: p.name, photos: [], variants: p.variants.map((v) => ({ label: v.label, amountMinor: v.amountMinor, currency: v.currency, inStock: v.inStock })) }, lang),
   );
+  // Products with something in stock first (newest first inside each group; the sort is stable), fully sold-out ones last and tagged.
+  return [...facts.filter((f) => !f.allSoldOut), ...facts.filter((f) => f.allSoldOut)].slice(0, CATALOG_MAX);
 }
 
 /** The earlier turns of this buyer's chat, oldest first: what they wrote and what the shop sent back. */
