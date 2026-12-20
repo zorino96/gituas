@@ -1,5 +1,6 @@
 import { storeLabelMap } from "@/lib/shop/store-labels";
 import { maxPlanOpen, usdIqdRate } from "@/lib/billing/prices";
+import { aiPlansOnSale } from "@/lib/billing/catalog";
 import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured, waylEnv } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
@@ -46,7 +47,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   // Shop plans are listed only for a workspace that holds one now or has paid for one before (so a lapsed payer can renew).
   const paidShopBefore = stores.some((s) => s.plan !== "FREE") || (await db.invoice.count({ where: { tenantId: ws.id, product: "SHOP", status: "PAID" } }).catch(() => 0)) > 0;
   const [ai, mcpUsd] = await Promise.all([loadAiBilling(ws.id), mcpUsdFor(ws.id)]);
-  const plans = (["BASIC", "PRO", "MAX"] as const satisfies readonly AiPlan[]).map((code) => ({
+  const plans = aiPlansOnSale().map((d) => d.code as AiPlan).map((code) => ({
     code,
     aiUsd: AI_PLAN_LIMITS[code].aiUsd,
     units: unitsFor(AI_PLAN_LIMITS[code].aiUsd),

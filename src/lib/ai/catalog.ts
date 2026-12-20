@@ -7,6 +7,7 @@
 // minPlan: "FREE" = any workspace that has top-up credit or starter credit left; BASIC/PRO/MAX = needs that
 // paid AI plan or better. A workspace with no paid plan and no credit only gets the default model.
 
+import { PLAN_RANK } from "@/lib/billing/catalog";
 import type { AiPlan } from "@/lib/shop/plans";
 
 import { activeFrom } from "./overlay-state";
@@ -57,8 +58,6 @@ export const MODEL_CATALOG: readonly CatalogModel[] = [
  * added). Synchronous and cheap; without an overlay it is MODEL_CATALOG itself. MODEL_CATALOG stays the static, reviewed list.
  */
 export const activeCatalog = (): readonly CatalogModel[] => activeFrom(MODEL_CATALOG);
-
-const PLAN_RANK: Record<AiPlan, number> = { FREE: 0, BASIC: 1, PRO: 2, MAX: 3 };
 
 export function catalogModel(id: string | null | undefined): CatalogModel | null {
   return (id && activeCatalog().find((m) => m.id === id)) || null;

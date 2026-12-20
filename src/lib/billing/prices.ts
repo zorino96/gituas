@@ -1,4 +1,5 @@
 import { opusAvailable } from "@/lib/ai/models";
+import { labelTable, mcpUsd, packUsdTable, usdTable } from "@/lib/billing/catalog";
 
 export type BillingProduct = "SHOP" | "STUDIO";
 /** Everything an invoice can be for: the three above plus the Gituas AI plan, the MCP plan and a credit top-up pack. */
@@ -12,7 +13,7 @@ const DAY = 86_400_000;
  * business (Facebook, Instagram, TikTok, YouTube). Wayl takes dinar only,
  * so a checkout charges `usdToIqd(price)` at the rate set on the server (USD_IQD_RATE).
  */
-export const SHOP_USD: Record<string, number> = { MERCHANT: 10, PRO: 16, MAX: 39 };
+export const SHOP_USD: Record<string, number> = usdTable("SHOP");
 
 
 /**
@@ -20,9 +21,9 @@ export const SHOP_USD: Record<string, number> = { MERCHANT: 10, PRO: 16, MAX: 39
  * MCP) is in AI_PLAN_LIMITS (src/lib/shop/plans.ts). Separate from SHOP_USD: shop plans are only renewed by
  * the workspaces that already hold one.
  */
-export const AI_USD: Record<string, number> = { BASIC: 9, PRO: 19, MAX: 39 };
+export const AI_USD: Record<string, number> = usdTable("AI");
 /** MCP plan (monthly, USD). Free MCP is 30 posts, 100 comment replies and 100 messages a month, with reading free up to a fair-use limit; PRO and MAX include Unlimited. */
-export const MCP_USD: Record<string, number> = { UNLIMITED: 4, UNLIMITED_YEAR: 110 };
+export const MCP_USD: Record<string, number> = { UNLIMITED: mcpUsd().launch, UNLIMITED_YEAR: mcpUsd().year };
 /** MCP Unlimited for a year (owner 2026-12-16): twelve months for the price of eleven at the later monthly price, $110, for everyone; the launch price is monthly only. */
 export const MCP_YEAR_PLAN = "UNLIMITED_YEAR";
 export const MCP_YEAR_DAYS = 365;
@@ -32,9 +33,9 @@ export const mcpPlanOf = (invoicePlan: string): string => (invoicePlan === MCP_Y
 export const mcpDaysOf = (invoicePlan: string): number => (invoicePlan === MCP_YEAR_PLAN ? MCP_YEAR_DAYS : PERIOD_DAYS);
 /** MCP_USD.UNLIMITED is the launch price: the FIRST month of the first MCP_LAUNCH_SEATS workspaces that pay (owner 2026-12-17). Every other month is MCP_LATER_USD, the list price (mcp-offer.ts decides at the checkout). */
 export const MCP_LAUNCH_SEATS = 100;
-export const MCP_LATER_USD = 10;
+export const MCP_LATER_USD = mcpUsd().later;
 /** Top-up packs: the USD paid is the USD added to the balance. The balance never expires. */
-export const TOPUP_USD: Record<string, number> = { CREDITS_5: 5, CREDITS_10: 10, CREDITS_25: 25 };
+export const TOPUP_USD: Record<string, number> = packUsdTable();
 /** AI spent from the top-up balance is charged at cost plus this share. */
 export const TOPUP_MARGIN = 0.3;
 /** The Free plan's one-time starter credit, granted once per workspace. */
@@ -74,65 +75,14 @@ export function formatUsdFixed(n: number): string {
 /** Studio top-ups: the IQD a shop adds to its prepaid Studio balance (one payment, no period). The balance itself is kept in dinar. */
 export const STUDIO_PACKS: Record<string, number> = { STUDIO_5K: 5000, STUDIO_10K: 10000, STUDIO_25K: 25000, STUDIO_50K: 50000 };
 
-export const PLAN_LABEL: Record<string, string> = {
-  FREE: "بەخۆڕایی",
-  MERCHANT: "بازرگان",
-  PRO: "پرۆ",
-  MAX: "ماکس",
-  UNLIMITED: "تاقیکردنەوە (بێ سنوور)",
-
-  STUDIO_5K: "باڵانسی ستۆدیۆ ٥٬٠٠٠",
-  STUDIO_10K: "باڵانسی ستۆدیۆ ١٠٬٠٠٠",
-  STUDIO_25K: "باڵانسی ستۆدیۆ ٢٥٬٠٠٠",
-  STUDIO_50K: "باڵانسی ستۆدیۆ ٥٠٬٠٠٠",
-  BASIC: "بنەڕەت",
-  CREDITS_5: "باڵانسی ٥ دۆلار",
-  CREDITS_10: "باڵانسی ١٠ دۆلار",
-  CREDITS_25: "باڵانسی ٢٥ دۆلار",
-  MCP_UNLIMITED: "MCP بێ سنوور",
-  MCP_UNLIMITED_YEAR: "MCP بێ سنوور (ساڵانە)",
-};
+export const PLAN_LABEL: Record<string, string> = labelTable("ckb");
 
 /** The same names in Arabic, for the Arabic UI (they read after "باقة": "شراء باقة تاجر"). */
-export const PLAN_LABEL_AR: Record<string, string> = {
-  FREE: "مجانية",
-  MERCHANT: "تاجر",
-  PRO: "احترافية",
-  MAX: "ماكس",
-  UNLIMITED: "اختبار (بلا حدود)",
-
-  STUDIO_5K: "رصيد الاستوديو 5,000",
-  STUDIO_10K: "رصيد الاستوديو 10,000",
-  STUDIO_25K: "رصيد الاستوديو 25,000",
-  STUDIO_50K: "رصيد الاستوديو 50,000",
-  BASIC: "أساسية",
-  CREDITS_5: "رصيد 5 دولارات",
-  CREDITS_10: "رصيد 10 دولارات",
-  CREDITS_25: "رصيد 25 دولاراً",
-  MCP_UNLIMITED: "MCP بلا حدود",
-  MCP_UNLIMITED_YEAR: "MCP بلا حدود (سنوي)",
-};
+export const PLAN_LABEL_AR: Record<string, string> = labelTable("ar");
 
 /** A plan's display name in `lang`; an unknown plan code is shown as it is. */
 /** The same names in English. */
-export const PLAN_LABEL_EN: Record<string, string> = {
-  FREE: "Free",
-  MERCHANT: "Merchant",
-  PRO: "Pro",
-  MAX: "Max",
-  UNLIMITED: "Test (no limits)",
-
-  STUDIO_5K: "Studio balance 5,000",
-  STUDIO_10K: "Studio balance 10,000",
-  STUDIO_25K: "Studio balance 25,000",
-  STUDIO_50K: "Studio balance 50,000",
-  BASIC: "Basic",
-  CREDITS_5: "Credit $5",
-  CREDITS_10: "Credit $10",
-  CREDITS_25: "Credit $25",
-  MCP_UNLIMITED: "MCP Unlimited",
-  MCP_UNLIMITED_YEAR: "MCP Unlimited (yearly)",
-};
+export const PLAN_LABEL_EN: Record<string, string> = labelTable("en");
 
 export function planLabel(plan: string, lang: "ckb" | "ar" | "en" = "ckb"): string {
   return (lang === "ar" ? PLAN_LABEL_AR : lang === "en" ? PLAN_LABEL_EN : PLAN_LABEL)[plan] ?? plan;

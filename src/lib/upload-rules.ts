@@ -4,6 +4,7 @@ import { takeDaily, takeMonthly } from "@/lib/ai/slots";
 import { DAY_FULL, MONTH_FULL } from "@/lib/upload-words";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { SHOP_LIMITS } from "@/lib/shop/plans";
+import { planDef } from "@/lib/billing/catalog";
 import { db } from "@/lib/db";
 import { REF_LIMITS, refKind, refStoreOf } from "@/lib/advideo/ref-paths";
 import { can, type Role } from "@/lib/workspace/roles";
@@ -19,7 +20,7 @@ const FREE_MAX_BYTES = 40 * 1024 * 1024;
 const FILES_PER_DAY = { free: 20, paid: 100, unlimited: 2000 };
 /** Gigabytes a month (owner 2026-12-17): nothing deletes a file, so without this one workspace could add about 750 GB a month for good.
  *  Free is also a workspace that pays for MCP alone. A test account (UNLIMITED) has no monthly space limit. */
-export const UPLOAD_GB_PER_MONTH = { free: 10, paid: 50 } as const;
+export const UPLOAD_GB_PER_MONTH = { free: planDef("AI", "FREE").uploadGb ?? 0, paid: planDef("AI", "BASIC").uploadGb ?? 0 } as { readonly free: number; readonly paid: number };
 
 
 /** Parent-directory steps, percent escapes and empty path segments ("//") are never part of a safe key. */

@@ -10,9 +10,10 @@
 import { z } from "zod";
 
 import { loadAccountLists, loadConnections, type AccountLists, type AccountRef } from "@/app/app/data";
+import { PLAN_RANK } from "@/lib/billing/catalog";
 import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
-import { PLAN_SELECT, planInForceFrom, type StorePlan } from "@/lib/shop/plans";
+import { PLAN_SELECT, planInForceFrom } from "@/lib/shop/plans";
 import { can, type Role } from "@/lib/workspace/roles";
 import { defineRead, type ReadResult, type ReadTool, type ViewBlock } from "../types";
 import { isolateLtr, MODEL_ITEMS_MAX, modelText } from "./reads-shared";
@@ -71,7 +72,6 @@ export function groupLabel(g: Pick<GroupRow, "name" | "igUsername" | "id">, all:
   return `#${at < 0 ? 1 : at + 1}`;
 }
 
-const PLAN_RANK: Record<StorePlan, number> = { FREE: 0, MERCHANT: 1, PRO: 2, MAX: 3, UNLIMITED: 4 };
 /** How big a group's OWN (older) plan is right now: what a group brings itself. The workspace's AI plan is the same for all its groups. */
 export function planRank(g: Pick<GroupRow, "plan" | "planPaidUntil">, now = Date.now()): number {
   return PLAN_RANK[planInForceFrom(g, null, now).own];

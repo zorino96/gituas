@@ -1,4 +1,5 @@
 import { opusAvailable } from "@/lib/ai/models";
+import { planDef } from "@/lib/billing/catalog";
 import type { Prisma } from "@/generated/prisma/client";
 
 /** UNLIMITED is never sold or listed: a code the owner minted puts a test account on it (src/lib/shop/redeem.ts). */
@@ -42,14 +43,17 @@ export interface ShopLimits {
  * gituas-private/2026-10-13-ai-economics.md and the check in src/lib/billing/economics.ts. Opus is a
  * plan feature, not a per-video choice.
  */
+// The AI dollars of each plan (aiUsd, aiOpusUsd) come from the plan catalog (src/lib/billing/catalog.ts); the counts are set here.
+const shopAi = (code: StorePlan): { aiUsd: number; aiOpusUsd: number } => ({ aiUsd: planDef("SHOP", code).aiUsd, aiOpusUsd: planDef("SHOP", code).opusUsd });
+
 export const SHOP_LIMITS: Record<StorePlan, ShopLimits> = {
-  FREE: { posts: 3, repliesPerDay: 100, aiVaryPerMonth: 10, smartPerMonth: 10, voiceNotesPerDay: 0, aiUsd: 0.08, aiOpusUsd: 0, videosPerMonth: 0, imagesPerMonth: 0 },
-  MERCHANT: { posts: 25, repliesPerDay: 1000, aiVaryPerMonth: 150, smartPerMonth: 400, voiceNotesPerDay: 4, aiUsd: 1.25, aiOpusUsd: 0, videosPerMonth: 16, imagesPerMonth: 6 },
-  PRO: { posts: null, repliesPerDay: 5000, aiVaryPerMonth: 300, smartPerMonth: 800, voiceNotesPerDay: 8, aiUsd: 2, aiOpusUsd: 0, videosPerMonth: 24, imagesPerMonth: 12 },
-  MAX: { posts: null, repliesPerDay: 5000, aiVaryPerMonth: 1000, smartPerMonth: 1500, voiceNotesPerDay: 12, aiUsd: 7.5, aiOpusUsd: 5, videosPerMonth: 30, imagesPerMonth: 30 },
+  FREE: { posts: 3, repliesPerDay: 100, aiVaryPerMonth: 10, smartPerMonth: 10, voiceNotesPerDay: 0, ...shopAi("FREE"), videosPerMonth: 0, imagesPerMonth: 0 },
+  MERCHANT: { posts: 25, repliesPerDay: 1000, aiVaryPerMonth: 150, smartPerMonth: 400, voiceNotesPerDay: 4, ...shopAi("MERCHANT"), videosPerMonth: 16, imagesPerMonth: 6 },
+  PRO: { posts: null, repliesPerDay: 5000, aiVaryPerMonth: 300, smartPerMonth: 800, voiceNotesPerDay: 8, ...shopAi("PRO"), videosPerMonth: 24, imagesPerMonth: 12 },
+  MAX: { posts: null, repliesPerDay: 5000, aiVaryPerMonth: 1000, smartPerMonth: 1500, voiceNotesPerDay: 12, ...shopAi("MAX"), videosPerMonth: 30, imagesPerMonth: 30 },
   // Test accounts: no limit anyone would meet while testing. The AI figures are a safety ceiling against a runaway loop, not a plan:
   // $100 a month in all, $60 of it on Opus, per workspace.
-  UNLIMITED: { posts: null, repliesPerDay: 100_000, aiVaryPerMonth: 100_000, smartPerMonth: 100_000, voiceNotesPerDay: 2_000, aiUsd: 100, aiOpusUsd: 60, videosPerMonth: 3_000, imagesPerMonth: 3_000 },
+  UNLIMITED: { posts: null, repliesPerDay: 100_000, aiVaryPerMonth: 100_000, smartPerMonth: 100_000, voiceNotesPerDay: 2_000, ...shopAi("UNLIMITED"), videosPerMonth: 3_000, imagesPerMonth: 3_000 },
 };
 
 export function isStorePlan(v: unknown): v is StorePlan {
@@ -83,11 +87,17 @@ export interface AiPlanLimits {
   mcpUnlimited: boolean;
 }
 
+const aiLimits = (code: AiPlan): AiPlanLimits => {
+  const d = planDef("AI", code);
+  return { aiUsd: d.aiUsd, aiOpusUsd: d.opusUsd, accounts: d.accounts, mcpUnlimited: d.mcp };
+};
+
+/** Derived from the plan catalog (src/lib/billing/catalog.ts): change a plan there. */
 export const AI_PLAN_LIMITS: Record<AiPlan, AiPlanLimits> = {
-  FREE: { aiUsd: 0, aiOpusUsd: 0, accounts: 2, mcpUnlimited: false },
-  BASIC: { aiUsd: 4, aiOpusUsd: 0, accounts: 2, mcpUnlimited: false },
-  PRO: { aiUsd: 10, aiOpusUsd: 4, accounts: 5, mcpUnlimited: true },
-  MAX: { aiUsd: 25, aiOpusUsd: 10, accounts: 15, mcpUnlimited: true },
+  FREE: aiLimits("FREE"),
+  BASIC: aiLimits("BASIC"),
+  PRO: aiLimits("PRO"),
+  MAX: aiLimits("MAX"),
 };
 
 export function isAiPlan(v: unknown): v is AiPlan {

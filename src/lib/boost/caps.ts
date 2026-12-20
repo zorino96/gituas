@@ -5,12 +5,16 @@
 // allowance (completeJson with its meter: src/lib/ai/meter.ts), so the allowance is the limit. The Free plan keeps its one analysis a day:
 // that number is part of what Free is.
 
+import { PLAN_DEFS } from "@/lib/billing/catalog";
 import type { PlanName } from "@/lib/shop/plans";
 
 /** "No daily count": a number no workspace reaches (same value as NO_CAP in src/lib/chat/budget.ts). */
 export const BOOST_NO_CAP = 1_000_000_000;
 
-export const DAILY_ANALYSES: Record<PlanName, number> = { FREE: 1, BASIC: BOOST_NO_CAP, MERCHANT: BOOST_NO_CAP, PRO: BOOST_NO_CAP, MAX: BOOST_NO_CAP, UNLIMITED: BOOST_NO_CAP };
+// Derived from the plan catalog (src/lib/billing/catalog.ts): a plan with no count there (null) is BOOST_NO_CAP here.
+export const DAILY_ANALYSES = Object.fromEntries(
+  PLAN_DEFS.flatMap((d) => (d.kind === "AI" || d.kind === "SHOP" ? [[d.code, d.dailyAnalyses ?? BOOST_NO_CAP] as const] : [])),
+) as Record<PlanName, number>;
 
 /** Whether an allowance (or what is left of it) means "no daily count", so the screens show no number. */
 export const boostUncapped = (n: number): boolean => n >= BOOST_NO_CAP / 2;

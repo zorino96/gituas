@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 
+import { shopPlansOnSale } from "@/lib/billing/catalog";
 import { planFeatures, type PlanFeature } from "@/lib/billing/features";
 import { DEFAULT_USD_IQD_RATE, formatUsd, planLabel, priceFor, usdOfInvoice, usdPriceFor, type BillingProduct, type InvoiceProduct } from "@/lib/billing/prices";
 import { useLang, useT } from "@/lib/i18n/client";
@@ -14,7 +15,7 @@ import type { PlatformChip } from "./chips";
 
 /** What can be bought for each product, in the order the buttons appear. */
 const PLANS: Record<BillingProduct, readonly string[]> = {
-  SHOP: ["MERCHANT", "PRO", "MAX"],
+  SHOP: shopPlansOnSale().map((d) => d.code),
 
   // Studio top-ups are bought on the Studio page.
   STUDIO: [],

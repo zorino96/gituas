@@ -8,14 +8,19 @@
 
 import type { OAuthProvider } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { subscriptionDefs } from "@/lib/billing/catalog";
 import { AI_PLAN_LIMITS, isAiPlan } from "@/lib/shop/plans";
 import { workspacePlan } from "@/lib/shop/tenant-plans";
 
 /** The providers whose accounts are counted (not ad accounts, WhatsApp numbers or the legacy ones). */
 const COUNTED: readonly string[] = ["META_FACEBOOK", "META_INSTAGRAM", "TIKTOK", "YOUTUBE"];
 
-/** Per platform, by the best plan among the workspace's stores. */
-export const SHOP_ACCOUNT_CAP: Record<string, number> = { FREE: 2, MERCHANT: 5, PRO: 15, MAX: 30, UNLIMITED: 100 };
+/**
+ * Per platform, by the best plan among the workspace's stores. Derived from the plan catalog (src/lib/billing/catalog.ts). These are the LEGACY
+ * per-shop plans (renew-only, not sold to new buyers): their caps are higher than the Gituas AI plans' (2 / 5 / 15, AI_PLAN_LIMITS), and
+ * accountCap() gives a workspace the best of both.
+ */
+export const SHOP_ACCOUNT_CAP: Record<string, number> = Object.fromEntries(subscriptionDefs("SHOP").map((d) => [d.code, d.accounts]));
 
 /** The cap for a workspace kind and its plan(s); null when the kind has none. */
 export function accountCap(kind: string, plans: readonly string[], aiPlan: string | null = null): number | null {
