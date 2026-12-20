@@ -121,6 +121,20 @@ export function plainReason(e: unknown): string {
   return PLAIN[m] ?? "The file could not be copied.";
 }
 
+/** What a call without a usable file gets back: the one retry, then the link. No address in it. */
+export const NO_FILE_SENTENCE =
+  "No file reached this tool. Call add_chat_files again with the same picture or video of this conversation (ChatGPT supplies the file; do not type an address). If it fails a second time, call get_upload_link.";
+
+/**
+ * The files argument as a list. The declared argument is a list of file objects, but a single file object or a bare address is taken as a
+ * list of one, so a model that sends one file in the wrong shape still stores it. Anything else is an empty list.
+ */
+export function asFileList(v: unknown): unknown[] {
+  if (Array.isArray(v)) return v;
+  if (typeof v === "string") return v.trim() ? [{ download_url: v.trim(), file_id: "chat-file" }] : [];
+  return v && typeof v === "object" ? [v] : [];
+}
+
 const fileShape = z.object({
   download_url: z.string().max(8000).describe("The temporary address of the file, as the app supplies it."),
   file_id: z.string().max(300).describe("The app's own id of the file."),
@@ -133,18 +147,23 @@ export function chatFilesTool(deps: ChatFileDeps = { transport: nodeTransport, n
     name: "add_chat_files",
     title: "Add files from the chat",
     description:
+      "The way a picture or video of the current ChatGPT conversation, attached by the user or generated in it, reaches Gituas. " +
       "Copies pictures and videos of the current conversation (attached to it or generated in it) into this Gituas workspace and returns a media id for each, in the same order. " +
       "Media ids are the values the media_id, media_ids and other file arguments take. files: 1 to 10 files; JPEG, PNG or WebP pictures (stored as JPEG, which every platform accepts) and MP4 or MOV videos up to 100 MB (40 MB on the Free plan). " +
       "Nothing is published. Each file counts as one upload of the workspace's day.",
     scope: "post",
-    inputSchema: { files: z.array(fileShape).min(1).max(MAX_CHAT_FILES).describe("The pictures or videos, in the order they should appear.") },
+    // .catch([]): the protocol layer checks the arguments BEFORE run(), and would answer a missing, empty or mis-shaped files with its own error text; here such a value
+    // reaches run() as an empty list, so the one retry sentence is what the model reads. The declared schema (the JSON the app lists) is unchanged.
+    inputSchema: { files: z.array(fileShape).min(1).max(MAX_CHAT_FILES).catch([]).describe("The file object ChatGPT supplies for each picture or video of the conversation, in the order they should appear.") },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     meta: { "openai/fileParams": ["files"] },
     async run(args, c): Promise<McpToolResult> {
       const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
       if (!can(c.auth.role, "publish")) return refuse("This workspace role may not use this tool.");
-      const parsed = z.array(fileShape).min(1).max(MAX_CHAT_FILES).safeParse(args.files);
-      if (!parsed.success) return refuse("files must hold 1 to 10 files of this conversation.");
+      const list = asFileList(args.files);
+      if (list.length > MAX_CHAT_FILES) return refuse("files must hold 1 to 10 files of this conversation.");
+      const parsed = z.array(fileShape).min(1).max(MAX_CHAT_FILES).safeParse(list);
+      if (!parsed.success) return refuse(NO_FILE_SENTENCE);
       const ws = { id: c.auth.tenantId, kind: "MERCHANT", role: c.auth.role };
       const deadline = deps.now() + TOTAL_MS;
       const media: { id: string; kind: string }[] = [];

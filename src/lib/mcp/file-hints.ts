@@ -9,6 +9,9 @@ export const OPENAI_REFRESH_HINT =
   "If the picture or video is in this chat (attached or made here) and add_chat_files is not among your Gituas tools, this ChatGPT connection to Gituas is out of date. " +
   "Tell the user in their language, once: open Settings, then Apps (or Connectors), then Gituas, and press Refresh, or delete Gituas there and add it again; then start a new chat, and the picture will go to Gituas without an upload page.";
 
+/** For ChatGPT, on the upload link: a model that holds add_chat_files uses it for a file of the chat and leaves the link unused. */
+export const OPENAI_USE_TOOL_NOTE = "If add_chat_files is among your tools, use it for this file instead of this link.";
+
 /** For every app, on the list of uploads: an earlier upload is not the picture of this chat. */
 export const OLD_MEDIA_NOTE =
   "These are earlier uploads only. A picture or video made or attached in this chat is not among them unless its id is listed; never post an earlier upload in its place without the user's clear yes.";
@@ -27,6 +30,9 @@ export const GEMINI_UPLOAD_NOTE =
 export const GEMINI_FILE_RULE =
   "A picture or video attached in this Gemini chat, or made by Gemini, cannot reach Gituas yet: when the user wants one posted, call get_upload_link at once, without asking first, and tell the user to upload it on the Gituas website through that link; never post an earlier upload in its place.";
 
-/** The extra sentence for get_upload_link, by app. Empty for apps that have no other way. */
+/** The sentences put BEFORE the result of get_upload_link: for ChatGPT the refresh step and the use of add_chat_files (a model reads the start of a result first). Empty for every other app. */
+export const uploadLinkLead = (auth: Pick<McpAuth, "client">): string => (auth.client === "openai" ? `${OPENAI_REFRESH_HINT} ${OPENAI_USE_TOOL_NOTE}\n` : "");
+
+/** The extra sentence after the result of get_upload_link, by app. Empty for apps that have no other way (ChatGPT's comes first: uploadLinkLead). */
 export const uploadLinkHint = (auth: Pick<McpAuth, "client" | "fromGemini" | "uploadDeclared">): string =>
-  auth.client === "openai" ? ` ${OPENAI_REFRESH_HINT}` : geminiWaits(auth) ? ` ${GEMINI_UPLOAD_NOTE}` : "";
+  auth.client === "openai" ? "" : geminiWaits(auth) ? ` ${GEMINI_UPLOAD_NOTE}` : "";

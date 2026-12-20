@@ -38,8 +38,9 @@ vi.mock("@/lib/upload-rules", () => ({
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { buildServer, toolsFor } from "@/lib/mcp/server";
-import { chatFilesTool, sortOf } from "@/lib/mcp/tools/chat-files";
+import { buildServer, handleMcp, toolsFor } from "@/lib/mcp/server";
+import { chatFilesTool, NO_FILE_SENTENCE, sortOf } from "@/lib/mcp/tools/chat-files";
+import { OPENAI_REFRESH_HINT, uploadLinkHint, uploadLinkLead } from "@/lib/mcp/file-hints";
 import type { RawResponse } from "@/lib/web/read-page";
 
 const auth = (over: object = {}) => ({ kind: "oauth", id: "i", userId: "u1", tenantId: "t1", scopes: ["read", "post"], role: "OWNER", client: "openai", ...over }) as never;
@@ -96,6 +97,29 @@ describe("the listing", () => {
     expect(r.text).toContain("/api/mcp/upload?t=");
     // No outside script or style: the strict default rules of every host allow it.
     expect(r.text).not.toMatch(/<script[^>]+src=|<link[^>]+href=/i);
+  });
+
+  it("lists add_chat_files first for ChatGPT and names it in get_upload_link, where other apps read the address tool instead", async () => {
+    const gpt = await list("openai");
+    expect(gpt.tools[0].name).toBe("add_chat_files");
+    expect(gpt.tools.find((x) => x.name === "get_upload_link").description).toContain("add_chat_files");
+    expect(gpt.tools.find((x) => x.name === "get_upload_link").description).not.toContain("Videos reach");
+    expect(gpt.tools[0].description.startsWith("The way a picture or video of the current ChatGPT conversation, attached by the user or generated in it, reaches Gituas.")).toBe(true);
+    expect(gpt.tools[0].inputSchema.properties.files.description).toContain("The file object ChatGPT supplies");
+    const other = (await list("other")).tools.find((x) => x.name === "get_upload_link");
+    expect(other.description).toContain("A file with a public https address does not need this link.");
+    expect(other.description).not.toMatch(/add_chat_files|Videos reach/);
+    for (const t of gpt.tools) expect(t.description, t.name).not.toMatch(/\byou(r)?\b|tell the user|ask the user/i);
+  });
+
+  it("tells ChatGPT to try add_chat_files twice, keeps the file rule first, and says how a picture made with code is passed", async () => {
+    const { instructions } = await list("openai");
+    expect(instructions.startsWith("add_chat_files before posting")).toBe(true);
+    expect(instructions).toContain("Try add_chat_files twice before get_upload_link.");
+    expect(instructions).toContain("/mnt/data");
+    expect(instructions).toContain("the last step, not the first");
+    expect(instructions.indexOf("Call list_accounts first")).toBeGreaterThan(instructions.indexOf("add_chat_files before posting"));
+    expect((await list("other")).instructions).not.toContain("/mnt/data");
   });
 
   it("is hidden from every other app, whose instructions do not name it", async () => {
@@ -179,10 +203,103 @@ describe("refusing", () => {
     expect((await run([], () => ok(mp4))).isError).toBe(true);
     expect((await run(Array.from({ length: 11 }, (_, i) => file(i)), () => ok(mp4))).isError).toBe(true);
   });
+
+  it("answers a call with no usable file with the one retry sentence, which holds no address", async () => {
+    for (const files of [undefined, null, [], "", "   ", 5, {}, [{ file_id: "x" }], [{ download_url: 7, file_id: "x" }]]) {
+      const r = await run(files, () => ok(mp4));
+      expect(r.isError, JSON.stringify(files)).toBe(true);
+      expect(r.text, JSON.stringify(files)).toBe(NO_FILE_SENTENCE);
+      expect(r.transport).not.toHaveBeenCalled();
+    }
+    expect(NO_FILE_SENTENCE).toBe(
+      "No file reached this tool. Call add_chat_files again with the same picture or video of this conversation (ChatGPT supplies the file; do not type an address). If it fails a second time, call get_upload_link.",
+    );
+    expect(NO_FILE_SENTENCE).not.toMatch(/https?:/);
+  });
+
+  it("also reaches the retry sentence through the protocol, whose own argument check would otherwise answer first", async () => {
+    const server = buildServer(auth());
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const c = new Client({ name: "scan", version: "1" });
+    await Promise.all([server.connect(b), c.connect(a)]);
+    for (const args of [{}, { files: [] }, { files: "" }, { files: "https://files.example.com/1" }, { files: file(1) }, { files: [{ file_id: "x" }] }]) {
+      const r = (await c.callTool({ name: "add_chat_files", arguments: args })) as any;
+      expect(r.isError, JSON.stringify(args)).toBe(true);
+      expect(r.content[0].text, JSON.stringify(args)).toBe(NO_FILE_SENTENCE);
+    }
+    // A well-formed list still reaches the copy step (here it is refused for another reason than a missing file).
+    const good = (await c.callTool({ name: "add_chat_files", arguments: { files: [file(1)] } })) as any;
+    expect(good.content[0].text).not.toBe(NO_FILE_SENTENCE);
+  });
+
+  it("takes a single file object or a bare address as a list of one", async () => {
+    const jpg = await picture("jpeg");
+    const one = await run(file(1), () => ok(jpg));
+    expect(one.isError).toBeUndefined();
+    expect(h.rows).toHaveLength(1);
+    const bare = await run("https://files.example.com/9?sig=secret", () => ok(jpg));
+    expect(bare.isError).toBeUndefined();
+    expect(h.rows).toHaveLength(2);
+    // A bare address goes through the same public-address checks.
+    const bad = await run("http://127.0.0.1/x", () => ok(jpg));
+    expect(bad.isError).toBe(true);
+    expect(bad.transport).not.toHaveBeenCalled();
+  });
+});
+
+describe("the log line of a tools/list", () => {
+  const rpc = (body: object, headers: Record<string, string> = {}) =>
+    new Request("https://gituas.com/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify(body) });
+  const listCall = { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} };
+
+  it("names the grant and whether add_chat_files is offered, for ChatGPT only, and no token", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    await handleMcp(rpc(listCall), auth({ id: "grant-1" }));
+    expect(info).toHaveBeenCalledWith("mcp tools/list client=openai grant=grant-1 add_chat_files=yes");
+    await handleMcp(rpc(listCall), auth({ id: "grant-2", scopes: ["read"] }));
+    expect(info).toHaveBeenCalledWith("mcp tools/list client=openai grant=grant-2 add_chat_files=no");
+    info.mockClear();
+    await handleMcp(rpc(listCall), auth({ id: "grant-3", client: undefined }));
+    expect(info).not.toHaveBeenCalled();
+  });
+
+  it("flags a caller with a ChatGPT-like user agent that was not told apart as ChatGPT", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await handleMcp(rpc(listCall, { "user-agent": "openai-mcp/1.0" }), auth({ id: "grant-4", client: undefined }));
+    expect(warn).toHaveBeenCalledWith("mcp tools/list client=none user-agent=chatgpt-like grant=grant-4");
+    warn.mockClear();
+    await handleMcp(rpc(listCall, { "user-agent": "curl/8" }), auth({ id: "grant-5", client: undefined }));
+    expect(warn.mock.calls.some((c) => String(c[0]).includes("chatgpt-like"))).toBe(false);
+  });
 });
 
 it("tells the types apart by their bytes", async () => {
   expect(sortOf(await picture("webp"))?.ext).toBe("webp");
   expect(sortOf(Buffer.from("\0\0\0\x18ftypheic0000", "latin1"))).toBeNull();
   expect(sortOf(Buffer.alloc(4))).toBeNull();
+});
+
+// The in-app golden cases (tests/golden/cases.ts) replay the Gituas chat, not ChatGPT, so the ChatGPT order "add_chat_files before get_upload_link" is pinned here.
+describe("ChatGPT is steered to add_chat_files before the upload link", () => {
+  it("puts the refresh step and the use of add_chat_files BEFORE the result of get_upload_link, for ChatGPT only", () => {
+    const lead = uploadLinkLead({ client: "openai" });
+    expect(lead.startsWith(OPENAI_REFRESH_HINT)).toBe(true);
+    expect(lead).toContain("If add_chat_files is among your tools, use it for this file instead of this link.");
+    expect(lead.endsWith("\n")).toBe(true);
+    expect(uploadLinkHint({ client: "openai" })).toBe("");
+    expect(uploadLinkLead({ client: undefined })).toBe("");
+    expect(uploadLinkHint({ client: undefined })).toBe("");
+  });
+
+  it("lists add_chat_files before every other tool and the instructions name it before the upload link", async () => {
+    const server = buildServer(auth());
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const c = new Client({ name: "scan", version: "1" });
+    await Promise.all([server.connect(b), c.connect(a)]);
+    const names = (await c.listTools()).tools.map((t) => t.name);
+    expect(names[0]).toBe("add_chat_files");
+    expect(names.indexOf("add_chat_files")).toBeLessThan(names.indexOf("get_upload_link"));
+    const text = c.getInstructions() ?? "";
+    expect(text.indexOf("add_chat_files")).toBeLessThan(text.indexOf("get_upload_link"));
+  });
 });

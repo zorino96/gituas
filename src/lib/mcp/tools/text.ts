@@ -145,7 +145,7 @@ export const TOOL_TEXT: Record<string, string> = {
     "When the plan's account limit for that platform is full, no link is made and the result gives the limit. While TikTok is still reviewing Gituas' login, platform tiktok returns a coming_soon field instead of a link. " +
     "WhatsApp is connected in the browser with Meta and needs the person's phone: a QR code scanned with the WhatsApp Business app (the number keeps working there), or a new number with the SMS code Meta sends; a shop holds one WhatsApp number, so connecting another replaces it.",
   get_upload_link:
-    "Returns a personal link (valid 15 minutes, single use) to a page where the person picks or takes ONE picture or video (kind: image or video) on their phone or computer; the file does not pass through the conversation. When the upload is done the page shows a media id, and the file is listed among the workspace's uploaded media. A carousel needs one link per file. Videos reach Gituas only through an upload. " +
+    "Returns a personal link (valid 15 minutes, single use) to a page where the person picks or takes ONE picture or video (kind: image or video) on their phone or computer; the file does not pass through the conversation. When the upload is done the page shows a media id, and the file is listed among the workspace's uploaded media. A carousel needs one link per file. A file with a public https address does not need this link. " +
     "The link carries a token t that also works with Gituas' upload API, for a client that already holds the file: POST https://gituas.com/api/mcp/upload with JSON {\"t\": t, \"step\": \"presign\", \"contentType\": \"video/mp4\" (or image/jpeg, image/png, image/webp, video/quicktime), \"size\": bytes} returns uploadUrl; a PUT of the file bytes to uploadUrl with that same Content-Type header stores it; POST {\"t\": t, \"step\": \"complete\"} returns mediaId.",
   add_file_from_url:
     "Fetches pictures and videos from public https addresses (a shared Google Drive or Dropbox link, a website or storage address, or the address of a file made by another tool) into this Gituas workspace and returns a media id for each, in the same order. " +
@@ -293,6 +293,10 @@ export const TOOL_TEXT: Record<string, string> = {
     twoCalls("deletes nothing and returns the rule that would be deleted", "deletes it"),
 };
 
+/** The sentence of get_upload_link that names the other way in; ChatGPT, which has add_chat_files, reads a different fact in its place (openAiText). */
+const UPLOAD_OTHER_WAY = "A file with a public https address does not need this link. ";
+const OPENAI_UPLOAD_FACT = "A picture or video that is in the current conversation does not need this link: add_chat_files copies it. A file with a public https address does not need it either. ";
+
 /** The description of one tool; a missing entry is a programming error caught when the tool list loads. */
 export function toolText(name: string): string {
   const text = TOOL_TEXT[name];
@@ -305,7 +309,9 @@ export function toolText(name: string): string {
  * ChatGPT connection `plans_page` instead of `pay_url` (plan-voice.ts). Undefined = the description every app gets.
  */
 export function openAiText(name: string): string | undefined {
-  return name === "get_plan" ? toolText(name).replace(PLAN_PAYMENT_TEXT, "and the page that describes the plans (`plans_page`)") : undefined;
+  if (name === "get_plan") return toolText(name).replace(PLAN_PAYMENT_TEXT, "and the page that describes the plans (`plans_page`)");
+  if (name === "get_upload_link") return toolText(name).replace(UPLOAD_OTHER_WAY, OPENAI_UPLOAD_FACT);
+  return undefined;
 }
 
 // --- arguments -------------------------------------------------------------------------------------------------------------------------

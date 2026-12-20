@@ -65,13 +65,17 @@ export function instructionsNow(env: Record<string, string | undefined> = proces
 
 /** ChatGPT and Claude can hand over a file of the conversation itself, so the person is not sent to an upload page. */
 const CHAT_FILE_RULE =
-  "add_chat_files before posting or sending a picture or video of this conversation, whether the user attached it or it was generated here: it returns the media_id, so do this yourself and do not send the user to an upload page. Only when add_chat_files fails or the file is not in the conversation: add_file_from_url for a public https address, else call get_upload_link right away without asking first (where the app can, it shows an upload box in the chat for the same file), then list_media.";
+  "add_chat_files before posting or sending a picture or video of this conversation, whether the user attached it or it was generated here: it returns the media_id, so do this yourself and do not send the user to an upload page. Try add_chat_files twice before get_upload_link. Only when add_chat_files has failed twice or the file is not in the conversation: add_file_from_url for a public https address, else call get_upload_link right away without asking first (where the app can, it shows an upload box in the chat for the same file), then list_media.";
+
+/** ChatGPT only: a picture made by an image tool may carry no file reference, and a picture made with code is a file the tool can take. */
+const OPENAI_FILE_RULE =
+  " A picture made by ChatGPT's image tool that gives no file reference cannot be passed to add_chat_files: for it the upload link is the last step, not the first. A picture made with code (Python) is saved in /mnt/data and can be passed as that file.";
 
 /** Every tool one caller may be offered: ChatGPT, and Claude where its file transfers are switched on, each have their own add_chat_files. */
 type Caller = Pick<McpAuth, "client" | "fromClaude" | "fromGemini" | "uploadDeclared" | "tenantId">;
 
 const offered = (auth: Caller): McpToolDef[] =>
-  auth.client === "openai" ? [...mcpTools, ...openAiTools] : claudeFilesFor(auth) ? [...mcpTools, claudeFileTool] : mcpTools;
+  auth.client === "openai" ? [...openAiTools, ...mcpTools] : claudeFilesFor(auth) ? [...mcpTools, claudeFileTool] : mcpTools;
 
 /**
  * The file rule first, and out of the long read-before-write sentence: an app reads the start of a long instruction list and may never reach its
@@ -85,7 +89,7 @@ export function instructionsFor(auth: Caller): string {
   if (claudeFilesFor(auth)) return fileRuleFirst(text);
   if (geminiWaits(auth)) return fileRuleFirst(text, GEMINI_FILE_RULE);
   if (auth.client !== "openai") return text;
-  return fileRuleFirst(text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan."));
+  return fileRuleFirst(text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan."), CHAT_FILE_RULE + OPENAI_FILE_RULE);
 }
 
 /** What ChatGPT reads to show its sign-in again when the connection lacks a permission (its own key; no other app gets it). */
@@ -147,6 +151,31 @@ function methodOf(text: string): string {
   }
 }
 
+/** What a request asks for, for the log: its method and, for tools/call, the tool's name. Never the arguments. */
+function peek(text: string): { method: string; tool: string } {
+  try {
+    const j = JSON.parse(text) as { method?: unknown; params?: { name?: unknown } } | null;
+    const tool = j?.params?.name;
+    return { method: methodOf(text), tool: typeof tool === "string" && /^[\w-]{1,64}$/.test(tool) ? tool : "" };
+  } catch {
+    return { method: "none", tool: "" };
+  }
+}
+
+/**
+ * One line per ChatGPT tools/list, so a connection that still lacks add_chat_files shows in the logs (grant id only, never a token or an address),
+ * and one line when a caller that is NOT known as ChatGPT sends a ChatGPT-like user agent to the list or to add_chat_files (a client that was not told apart).
+ */
+function logFileTool(req: Request, auth: McpAuth, tools: McpToolDef[], text: string): void {
+  const { method, tool } = peek(text);
+  if (auth.client === "openai") {
+    if (method === "tools/list") console.info(`mcp tools/list client=openai grant=${auth.id} add_chat_files=${toolsFor(auth, tools).some((t) => t.name === "add_chat_files") ? "yes" : "no"}`);
+    return;
+  }
+  const ua = req.headers.get("user-agent") ?? "";
+  if (/openai|chatgpt/i.test(ua) && (method === "tools/list" || (method === "tools/call" && tool === "add_chat_files"))) console.warn(`mcp ${method} client=none user-agent=chatgpt-like grant=${auth.id}${tool ? ` tool=${tool}` : ""}`);
+}
+
 /** Handles one authenticated JSON-RPC request and closes everything afterwards. */
 export async function handleMcp(req: Request, auth: McpAuth, tools: McpToolDef[] = offered(auth)): Promise<Response> {
   const server = buildServer(auth, tools);
@@ -155,6 +184,7 @@ export async function handleMcp(req: Request, auth: McpAuth, tools: McpToolDef[]
     await server.connect(transport);
     // The transport consumes the body, so keep a copy to name the method if the request is rejected.
     const text = await req.clone().text().catch(() => "");
+    logFileTool(req, auth, tools, text);
     const res = await transport.handleRequest(req);
     if (res.status === 400) {
       // One line: the SDK's fixed error message and the method. Never the body, headers or tokens.
