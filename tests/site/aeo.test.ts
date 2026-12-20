@@ -12,7 +12,8 @@ import { MCP_PLATFORMS, SITE_LANGS, type SiteLang } from "@/lib/site/langs";
 import { SITE_PAGES } from "@/lib/site/pages";
 
 const DIR = "src/lib/site/content/aeo";
-const today = new Date().toISOString().slice(0, 10);
+// Dates are written in Baghdad time (UTC+3), so "today" is the Baghdad date, not the UTC one (between 00:00 and 03:00 they differ).
+const today = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
 
 // CONTRACT section 3: the exact file names and the page key each one carries.
 const EXPECTED: Record<string, string> = {
