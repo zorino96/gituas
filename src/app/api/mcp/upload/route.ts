@@ -1,6 +1,7 @@
 // POST /api/mcp/upload: the two steps behind a personal upload link (E9's /mcp-link/upload page calls them).
 //   { t, step: "presign", contentType, size } -> { uploadUrl, pathname }   one file straight from the browser to storage (R2)
 //   { t, step: "complete" }                    -> { mediaId }               the link is used up and the file gets a media id
+//   { t, step: "fetch", url }                  -> { mediaId, kind }         ChatGPT's file library: the box hands over the file's temporary address, it is fetched here
 // The link (15 min, single use) is the only credential: no cookies are read. The types, size and files a day are the ones of
 // /api/app/upload (shared in src/lib/upload-rules.ts). On these two steps the file never passes through here or through the AI app.
 // PUT /api/mcp/upload?t=... (the upload box inside an AI app's chat) is the one way the bytes come through here: see PUT below.
@@ -11,9 +12,10 @@ import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { can, type Role } from "@/lib/workspace/roles";
 import { del, head, presignPut, publicUrl, put, withRandomSuffix } from "@/lib/storage";
 import { bytesOf } from "@/lib/mcp/claude-files";
-import { FileProblem, MAX_CHAT_FILE_BYTES, readyFile } from "@/lib/mcp/tools/chat-files";
+import { download, FileProblem, MAX_CHAT_FILE_BYTES, plainReason, readyFile } from "@/lib/mcp/tools/chat-files";
 import { takeUploadSpace, uploadRuleFor } from "@/lib/upload-rules";
 import { DAY_FULL, MONTH_FULL } from "@/lib/upload-words";
+import { nodeTransport, WebReadError } from "@/lib/web/read-page";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +28,8 @@ const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, PUT, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "600" };
 const NO_STORE = { "cache-control": "no-store", ...CORS };
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status, headers: NO_STORE });
+/** The whole fetch of a file from ChatGPT's library, as add_chat_files allows it. */
+const FETCH_MS = 50_000;
 const WHY: Record<string, [string, number]> = {
   invalid: ["This link is not valid.", 400],
   expired: ["This link has expired. Ask your AI app for a new one.", 410],
@@ -41,7 +45,7 @@ async function workspaceOf(link: LinkInfo): Promise<{ id: string; kind: string; 
 
 export async function POST(req: Request): Promise<NextResponse> {
   if (!mcpEnabled()) return fail("Not found", 404);
-  let body: { t?: unknown; step?: unknown; contentType?: unknown; size?: unknown };
+  let body: { t?: unknown; step?: unknown; contentType?: unknown; size?: unknown; url?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -95,9 +99,33 @@ export async function POST(req: Request): Promise<NextResponse> {
       });
       return NextResponse.json({ mediaId: media.id, kind }, { headers: NO_STORE });
     }
+    if (body.step === "fetch") {
+      // The same guarded steps as add_chat_files: the address must be a public https one (checkUrl at every hop), the file is read from its own
+      // bytes, the plan's size and day rules apply. The link is used up only once the file is stored, so a failure can be tried again.
+      const url = typeof body.url === "string" ? body.url : "";
+      if (!url || url.length > 8000) return fail("Invalid request");
+      const got = await download(url, { transport: nodeTransport, now: Date.now }, Date.now() + FETCH_MS);
+      const ready = await readyFile(got);
+      if (ready.kind !== kind) return fail("File type not allowed");
+      const key = withRandomSuffix(`merchant/${ws.id}/mcp/${ready.kind}.${ready.ext}`);
+      const rule = await uploadRuleFor(ws, key);
+      if (ready.body.length > rule.max) return fail("File too large");
+      await takeUploadSpace(ws.id, ready.body.length);
+      const stored = await put(key, ready.body, { contentType: ready.type });
+      const used = await consumeLink(body.t, "upload", { userId: link.userId, tenantId: link.tenantId });
+      if (!used.ok) {
+        await del(key).catch(() => undefined);
+        const [msg, status] = WHY[used.reason];
+        return fail(msg, status);
+      }
+      const media = await db.mcpMedia.create({ data: { tenantId: ws.id, userId: link.userId, url: stored.url, pathname: stored.pathname, kind: ready.kind }, select: { id: true } });
+      return NextResponse.json({ mediaId: media.id, kind: ready.kind }, { headers: NO_STORE });
+    }
     return fail("Invalid request");
   } catch (err) {
     // The messages of the shared rules are plain sentences; anything else stays inside.
+    if (err instanceof FileProblem) return fail(err.message);
+    if (err instanceof WebReadError) return fail(plainReason(err));
     const m = err instanceof Error ? err.message : "";
     return fail([DAY_FULL, MONTH_FULL, "File too large", "File type not allowed", "Not allowed"].includes(m) ? m : "Upload refused");
   }

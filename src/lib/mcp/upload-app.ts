@@ -35,6 +35,7 @@ button:disabled{opacity:.6;cursor:default}
   <div class="title" id="title">Gituas</div>
   <input id="file" type="file" hidden>
   <button id="pick" disabled>…</button>
+  <button class="quiet" id="gpt" hidden></button>
   <div class="bar" id="bar" hidden><i id="fill"></i></div>
   <p class="msg" id="msg"></p>
   <button class="quiet" id="page" hidden></button>
@@ -43,11 +44,11 @@ button:disabled{opacity:.6;cursor:default}
 (function(){
   var ORIGIN=${JSON.stringify(origin)};
   var W={
-    en:{img:"Add a picture to Gituas",vid:"Add a video to Gituas",pickImg:"Choose a picture",pickVid:"Choose a video",wait:"Getting ready…",busy:"Uploading… ",done:"Uploaded. Media id: ",said:"I uploaded the file to Gituas. Media id: ",again:"Try again",fail:"The upload did not finish.",used:"This upload box was already used or expired. Ask for a new one.",page:"Open the upload page instead"},
-    ckb:{img:"وێنەیەک بنێرە بۆ گیتواس",vid:"ڤیدیۆیەک بنێرە بۆ گیتواس",pickImg:"وێنە هەڵبژێرە",pickVid:"ڤیدیۆ هەڵبژێرە",wait:"ئامادە دەبێت…",busy:"دەنێردرێت… ",done:"نێردرا. ناسنامەی فایل: ",said:"فایلەکەم نارد بۆ گیتواس. ناسنامەی فایل: ",again:"دووبارە هەوڵ بدەرەوە",fail:"ناردنەکە تەواو نەبوو.",used:"ئەم بەشە پێشتر بەکارهاتووە یان کاتی بەسەرچووە. داوای نوێ بکە.",page:"لە جیاتی ئەمە پەڕەی ناردن بکەرەوە"},
-    ar:{img:"أضف صورة إلى Gituas",vid:"أضف فيديو إلى Gituas",pickImg:"اختر صورة",pickVid:"اختر فيديو",wait:"جارٍ التجهيز…",busy:"جارٍ الرفع… ",done:"تم الرفع. معرّف الملف: ",said:"رفعت الملف إلى Gituas. معرّف الملف: ",again:"أعد المحاولة",fail:"لم يكتمل الرفع.",used:"تم استخدام هذا المربع أو انتهت صلاحيته. اطلب مربعاً جديداً.",page:"افتح صفحة الرفع بدلاً من ذلك"}
+    en:{img:"Add a picture to Gituas",vid:"Add a video to Gituas",pickImg:"Choose a picture",pickVid:"Choose a video",wait:"Getting ready…",busy:"Uploading… ",done:"Uploaded. Media id: ",said:"I uploaded the file to Gituas. Media id: ",again:"Try again",fail:"The upload did not finish.",used:"This upload box was already used or expired. Ask for a new one.",page:"Open the upload page instead",gpt:"Choose from ChatGPT files",getting:"Getting the file from ChatGPT… "},
+    ckb:{img:"وێنەیەک بنێرە بۆ گیتواس",vid:"ڤیدیۆیەک بنێرە بۆ گیتواس",pickImg:"وێنە هەڵبژێرە",pickVid:"ڤیدیۆ هەڵبژێرە",wait:"ئامادە دەبێت…",busy:"دەنێردرێت… ",done:"نێردرا. ناسنامەی فایل: ",said:"فایلەکەم نارد بۆ گیتواس. ناسنامەی فایل: ",again:"دووبارە هەوڵ بدەرەوە",fail:"ناردنەکە تەواو نەبوو.",used:"ئەم بەشە پێشتر بەکارهاتووە یان کاتی بەسەرچووە. داوای نوێ بکە.",page:"لە جیاتی ئەمە پەڕەی ناردن بکەرەوە",gpt:"لە فایلەکانی ChatGPT هەڵبژێرە",getting:"فایلەکە لە ChatGPT وەردەگیرێت… "},
+    ar:{img:"أضف صورة إلى Gituas",vid:"أضف فيديو إلى Gituas",pickImg:"اختر صورة",pickVid:"اختر فيديو",wait:"جارٍ التجهيز…",busy:"جارٍ الرفع… ",done:"تم الرفع. معرّف الملف: ",said:"رفعت الملف إلى Gituas. معرّف الملف: ",again:"أعد المحاولة",fail:"لم يكتمل الرفع.",used:"تم استخدام هذا المربع أو انتهت صلاحيته. اطلب مربعاً جديداً.",page:"افتح صفحة الرفع بدلاً من ذلك",gpt:"اختر من ملفات ChatGPT",getting:"جارٍ جلب الملف من ChatGPT… "}
   };
-  var w=W.en,t=null,kind="image",link=null,nextId=1,waiting={},used=false;
+  var w=W.en,t=null,kind="image",link=null,nextId=1,waiting={},used=false,busy=false;
   var $=function(id){return document.getElementById(id)};
   function lang(l){l=String(l||"").toLowerCase();if(/^(ckb|ku)/.test(l))return"ckb";if(/^ar/.test(l))return"ar";return"en"}
   function setLang(l){var k=lang(l);w=W[k];document.documentElement.dir=k==="en"?"ltr":"rtl";render()}
@@ -58,9 +59,11 @@ button:disabled{opacity:.6;cursor:default}
   function size(){var b=$("box");notify("ui/notifications/size-changed",{width:b.offsetWidth,height:Math.ceil(b.getBoundingClientRect().height)})}
   function render(){
     $("title").textContent=kind==="video"?w.vid:w.img;
-    if(!used){$("pick").textContent=t?(kind==="video"?w.pickVid:w.pickImg):w.wait;$("pick").disabled=!t}
+    if(!used){$("pick").textContent=t?(kind==="video"?w.pickVid:w.pickImg):w.wait;$("pick").disabled=!t||busy}
     $("file").accept=kind==="video"?"video/mp4,video/quicktime":"image/jpeg,image/png,image/webp";
     if(link){$("page").hidden=false;$("page").textContent=w.page}
+    // The ChatGPT file library button exists only where ChatGPT's own bridge offers it; every other host never sees it.
+    var g=$("gpt");g.hidden=used||!hasLibrary();g.textContent=w.gpt;if(!used)g.disabled=!t||busy;
     size();
   }
   function take(r){
@@ -68,28 +71,52 @@ button:disabled{opacity:.6;cursor:default}
     if(m&&typeof m.t==="string"){t=m.t;kind=m.kind==="video"?"video":"image";link=typeof m.link==="string"?m.link:null;render()}
   }
   function msg(text,cls){var p=$("msg");p.textContent=text;p.className="msg"+(cls?" "+cls:"");size()}
+  function lock(on){busy=on;$("pick").disabled=on||!t;$("gpt").disabled=on||!t}
+  // The answer of the server for a stored file (a device upload or a ChatGPT file): the box is used up, the chat is told the media id.
+  function settle(status,j){
+    j=j||{};
+    if(status===200&&j.mediaId){
+      used=true;$("pick").hidden=true;$("gpt").hidden=true;$("bar").hidden=true;$("page").hidden=true;msg(w.done+j.mediaId,"done");
+      var note="The user uploaded a "+(j.kind||kind)+" to Gituas from the upload box. media_id: "+j.mediaId+". Use this media_id for the post; nothing was published yet.";
+      request("ui/update-model-context",{content:[{type:"text",text:note}]}).catch(function(){});
+      request("ui/message",{role:"user",content:[{type:"text",text:w.said+j.mediaId}]}).catch(function(){});
+      return;
+    }
+    if(status===410){used=true;$("pick").hidden=true;$("gpt").hidden=true;$("bar").hidden=true;return msg(w.used,"err")}
+    $("bar").hidden=true;lock(false);$("pick").textContent=w.again;msg(j.error||w.fail,"err");
+  }
+  function hasLibrary(){var o=window.openai;return !!(o&&typeof o.selectFiles==="function"&&typeof o.getFileDownloadUrl==="function")}
+  // ChatGPT only: pick a file from the person's ChatGPT files (a picture made there too), then Gituas fetches it from the temporary address.
+  function chooseFromChatGpt(){
+    if(!t||!hasLibrary())return;
+    var o=window.openai;lock(true);msg("");
+    Promise.resolve(o.selectFiles()).then(function(r){
+      var f=(Array.isArray(r)?r:(r&&r.files)||[])[0];
+      if(!f){lock(false);return null}
+      var id=f.fileId||f.file_id||f.id;
+      if(!id)throw new Error("no id");
+      msg(w.getting);
+      return Promise.resolve(o.getFileDownloadUrl({fileId:id})).then(function(d){
+        var url=typeof d==="string"?d:d&&(d.downloadUrl||d.download_url||d.url);
+        if(!url)throw new Error("no address");
+        return fetch(ORIGIN+"/api/mcp/upload",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({t:t,step:"fetch",url:url})}).then(function(res){
+          return res.json().catch(function(){return{}}).then(function(j){return{status:res.status,j:j}});
+        });
+      });
+    }).then(function(r){if(r)settle(r.status,r.j)}).catch(function(){lock(false);msg(w.fail,"err")});
+  }
   function upload(file){
-    $("pick").disabled=true;$("bar").hidden=false;$("fill").style.width="0";msg(w.busy+"0%");
+    lock(true);$("bar").hidden=false;$("fill").style.width="0";msg(w.busy+"0%");
     var x=new XMLHttpRequest();
     x.open("PUT",ORIGIN+"/api/mcp/upload?t="+encodeURIComponent(t));
     x.setRequestHeader("content-type",file.type||"application/octet-stream");
     x.upload.onprogress=function(e){if(e.lengthComputable){var p=Math.round(e.loaded/e.total*100);$("fill").style.width=p+"%";msg(w.busy+p+"%")}};
-    x.onload=function(){
-      var j={};try{j=JSON.parse(x.responseText)}catch(e){}
-      if(x.status===200&&j.mediaId){
-        used=true;$("pick").hidden=true;$("bar").hidden=true;$("page").hidden=true;msg(w.done+j.mediaId,"done");
-        var note="The user uploaded a "+(j.kind||kind)+" to Gituas from the upload box. media_id: "+j.mediaId+". Use this media_id for the post; nothing was published yet.";
-        request("ui/update-model-context",{content:[{type:"text",text:note}]}).catch(function(){});
-        request("ui/message",{role:"user",content:[{type:"text",text:w.said+j.mediaId}]}).catch(function(){});
-        return;
-      }
-      if(x.status===410){used=true;$("pick").hidden=true;$("bar").hidden=true;return msg(w.used,"err")}
-      $("bar").hidden=true;$("pick").disabled=false;$("pick").textContent=w.again;msg((j&&j.error)||w.fail,"err");
-    };
-    x.onerror=function(){$("bar").hidden=true;$("pick").disabled=false;$("pick").textContent=w.again;msg(w.fail,"err")};
+    x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){}settle(x.status,j)};
+    x.onerror=function(){$("bar").hidden=true;lock(false);$("pick").textContent=w.again;msg(w.fail,"err")};
     x.send(file);
   }
   $("pick").onclick=function(){if(t)$("file").click()};
+  $("gpt").onclick=chooseFromChatGpt;
   $("file").onchange=function(e){var f=e.target.files&&e.target.files[0];e.target.value="";if(f)upload(f)};
   $("page").onclick=function(){if(link)request("ui/open-link",{url:link}).catch(function(){})};
   window.addEventListener("message",function(e){
@@ -99,7 +126,7 @@ button:disabled{opacity:.6;cursor:default}
     if(d.method==="ui/notifications/host-context-changed"&&d.params&&d.params.locale)setLang(d.params.locale);
   });
   // ChatGPT's own bridge gives the result as window.openai.toolResponseMetadata / toolOutput.
-  function fromOpenAi(){var o=window.openai;if(o&&o.toolResponseMetadata&&!t)take({_meta:o.toolResponseMetadata})}
+  function fromOpenAi(){var o=window.openai;if(o&&o.toolResponseMetadata&&!t)take({_meta:o.toolResponseMetadata});render()}
   window.addEventListener("openai:set_globals",fromOpenAi);
   setLang(navigator.language);
   request("ui/initialize",{appCapabilities:{availableDisplayModes:["inline"]},appInfo:{name:"Gituas upload",version:"1.0.0"},protocolVersion:"2026-01-26"}).then(function(r){
