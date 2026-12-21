@@ -6,6 +6,12 @@ import { useLang } from "@/lib/i18n/client";
 import { telegramWords } from "@/lib/i18n/telegram";
 import { connectTelegramAction, disconnectTelegramAction } from "./actions";
 
+// "@BotFather" and "/newbot" inside Kurdish or Arabic text: isolate the Latin bits, or the browser
+// moves the @ and / to the wrong end ("BotFather@").
+function Ltr({ text }: { text: string }) {
+  return text.split(/([@/]?[A-Za-z][\w.]*)/).map((part, i) => (i % 2 ? <bdi key={i} dir="ltr">{part}</bdi> : part));
+}
+
 export function ConnectCard({ connected }: { connected: { username: string } | null }) {
   const w = telegramWords(useLang());
   const [token, setToken] = useState("");
@@ -35,7 +41,6 @@ export function ConnectCard({ connected }: { connected: { username: string } | n
 
   return (
     <div className="gm-card">
-      <h2>{w.title}</h2>
       <p className="gm-hint">{w.intro}</p>
       {connected ? (
         <>
@@ -48,9 +53,9 @@ export function ConnectCard({ connected }: { connected: { username: string } | n
         <>
           <p className="gm-hint">{w.stepsTitle}</p>
           <ol className="gm-hint">
-            <li>{w.step1}</li>
-            <li>{w.step2}</li>
-            <li>{w.step3}</li>
+            <li><Ltr text={w.step1} /></li>
+            <li><Ltr text={w.step2} /></li>
+            <li><Ltr text={w.step3} /></li>
           </ol>
           <div className="gm-field">
             <label htmlFor="tg-token">{w.tokenLabel}</label>
