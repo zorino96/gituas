@@ -19,6 +19,8 @@ import { soonNote, soonSentence } from "@/lib/platform/coming-soon";
 import { toolText } from "@/lib/mcp/tools/text";
 import { GEMINI_FILE_RULE, geminiWaits, OLD_MEDIA_NOTE, OPENAI_REFRESH_HINT } from "@/lib/mcp/file-hints";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
+import { telegramAccountEntry, withTelegramRefresh } from "@/lib/mcp/telegram-hints";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 
 /** The most characters of one result (about 20 KB). */
 export const MCP_RESULT_CHARS = 20_000;
@@ -134,11 +136,15 @@ const list_accounts: McpToolDef = {
       const plan = await readPlan(c.auth.tenantId);
       const planText = plan ? `
 ${planLine(plan, c.auth.client)}` : "";
+      // Telegram (flag on for this workspace only): its own key, and the one-time refresh sentence for a connection that predates the tools. Flag off: nothing added.
+      const tgOn = telegramEnabledFor(c.auth.tenantId);
+      if (tgOn) Object.assign(data, { telegram: await telegramAccountEntry(c.auth.tenantId) });
+      const tgNote = (r: McpToolResult) => (tgOn ? withTelegramRefresh(r, c.auth.client) : r);
       if (!total && !wa) {
         // Nothing connected: say so and hand over the ONE link to the page that lists every platform.
-        return out(data, `${await noAccountText({ tenantId: c.auth.tenantId, userId: c.auth.userId })}${planText}`, false);
+        return tgNote(out(data, `${await noAccountText({ tenantId: c.auth.tenantId, userId: c.auth.userId })}${planText}`, false));
       }
-      return out(data, `${plural(total, "account")} connected.${planText}`, false);
+      return tgNote(out(data, `${plural(total, "account")} connected.${planText}`, false));
     } catch {
       return refuse("Could not read that right now. Try again in a moment.");
     }

@@ -7,6 +7,7 @@ import { rememberWorkspace } from "@/app/app/data";
 import { db } from "@/lib/db";
 import { consumeLink, peekLink } from "@/lib/mcp/links";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { can } from "@/lib/workspace/roles";
 
 const PROVIDERS = new Set(["facebook", "instagram", "tiktok", "youtube", "whatsapp"]);
@@ -25,6 +26,7 @@ const START_NAME: Record<string, string> = { facebook: "meta_facebook", instagra
 export async function continueConnectAction(token: string, hubPlatform?: string): Promise<{ ok: false; soon?: true }> {
   const userId = (await auth())?.user?.id;
   if (!userId) return { ok: false };
+  if (hubPlatform === "telegram") return telegramHub(token, userId);
   if (hubPlatform !== undefined) return hubConnect(token, hubPlatform, userId);
   // A TikTok link is looked at first, so a still-coming-soon TikTok does not use it up.
   const peeked = await peekLink(token, "connect", { userId });
@@ -56,4 +58,18 @@ async function hubConnect(token: string, provider: string, userId: string): Prom
   // WhatsApp connects on its own page, so hand it the way back to this list (the page shows it only for a hub address).
   if (provider === "whatsapp") redirect(`${WHATSAPP_PAGE}&back=${encodeURIComponent(hub)}`);
   redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent(hub)}`);
+}
+
+/**
+ * Telegram is no OAuth either: the bot token is pasted on the /app/telegram page, never through the MCP flow. This only makes the link's workspace the
+ * active one and hands over to that page, and only for a hub link of a workspace that has Telegram on (flag off: refused like any unknown platform).
+ */
+async function telegramHub(token: string, userId: string): Promise<{ ok: false }> {
+  const seen = await peekLink(token, "connect", { userId });
+  if (!seen.ok || typeof seen.link.payload.platform === "string" || !telegramEnabledFor(seen.link.tenantId)) return { ok: false };
+  const { tenantId } = seen.link;
+  const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
+  if (!m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
+  await rememberWorkspace(tenantId);
+  redirect("/app/telegram");
 }

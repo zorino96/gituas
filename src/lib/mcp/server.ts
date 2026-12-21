@@ -23,6 +23,7 @@ import { UPLOAD_APP_MIME, UPLOAD_APP_URI, uploadAppHtml, uploadAppResourceMeta }
 import { GEMINI_FILE_RULE, geminiWaits } from "@/lib/mcp/file-hints";
 import { telegramTools } from "@/lib/mcp/tools/telegram";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { TELEGRAM_INSTRUCTION } from "@/lib/mcp/telegram-hints";
 
 export const SERVER_INFO = {
   name: "gituas",
@@ -93,12 +94,18 @@ const offered = (auth: Caller): McpToolDef[] => (telegramEnabledFor(auth.tenantI
 const fileRuleFirst = (text: string, rule = CHAT_FILE_RULE): string => `${rule} ${text.replace(`; ${UPLOAD_RULE}`, ".")}`;
 
 /** The instructions for one caller. ChatGPT gets no payment link (plan-voice.ts), so its instructions name none; every other app reads instructionsNow() as it is. */
-export function instructionsFor(auth: Caller): string {
+function baseInstructionsFor(auth: Caller): string {
   const text = instructionsNow();
   if (claudeFilesFor(auth)) return fileRuleFirst(text, CHAT_FILE_RULE + CLAUDE_FILE_RULE);
   if (geminiWaits(auth)) return fileRuleFirst(text, GEMINI_FILE_RULE);
   if (auth.client !== "openai") return text;
   return fileRuleFirst(text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan."), CHAT_FILE_RULE + OPENAI_FILE_RULE);
+}
+
+/** The instructions for one caller, plus ONE Telegram sentence when Telegram is on for the caller's workspace (flag off: the text above, unchanged for every client). */
+export function instructionsFor(auth: Caller): string {
+  const text = baseInstructionsFor(auth);
+  return telegramEnabledFor(auth.tenantId) ? `${text} ${TELEGRAM_INSTRUCTION}` : text;
 }
 
 /** What ChatGPT reads to show its sign-in again when the connection lacks a permission (its own key; no other app gets it). */

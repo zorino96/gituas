@@ -9,6 +9,8 @@ import { connectErrorNotice } from "@/app/app/assistant/chat-connect-error";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { peekLink } from "@/lib/mcp/links";
+import { TELEGRAM_HUB } from "@/lib/mcp/telegram-hints";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { can } from "@/lib/workspace/roles";
 import { ConnectButton } from "./connect-button";
@@ -59,6 +61,12 @@ export default async function ConnectLinkPage({ searchParams }: { searchParams: 
             <ConnectButton key={key} token={t} platform={key} label={name} soon={key === "tiktok" && tiktokSoon} />
           ))}
           <p className="gm-hint" style={{ margin: 0 }}>{w.link.whatsappHint}</p>
+          {telegramEnabledFor(seen.link.tenantId) ? (
+            <>
+              <ConnectButton token={t} platform="telegram" label={TELEGRAM_HUB[lang].name} />
+              <p className="gm-hint" style={{ margin: 0 }}>{TELEGRAM_HUB[lang].hint}</p>
+            </>
+          ) : null}
         </div>
       );
     }

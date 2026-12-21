@@ -165,10 +165,12 @@ describe("what tools/list shows", () => {
     expect(names.filter((n) => ALL.includes(n)).length).toBeLessThan(ALL.length);
   });
 
-  it("leaves the instructions alone", () => {
+  it("leaves the instructions alone, apart from the one Telegram sentence TP34 adds when the switch is on", () => {
     const off = instructionsFor(auth());
     vi.stubEnv("TELEGRAM_ENABLED", "1");
-    expect(instructionsFor(auth())).toBe(off);
+    const on = instructionsFor(auth());
+    expect(on.startsWith(off)).toBe(true);
+    expect(on.slice(off.length)).toMatch(/^ Telegram: list_telegram_chats before /);
   });
 });
 
