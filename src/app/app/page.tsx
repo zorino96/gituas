@@ -23,6 +23,8 @@ import { connectFirstMode } from "@/lib/chat/connect-first";
 import { TodayBadCod } from "./today-bad-cod";
 import { TodayCoach } from "./today-coach";
 import { TrialNote } from "./trial-note";
+import { TodayTelegram } from "./telegram/today-tile";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 
 export const maxDuration = 60;
 
@@ -126,6 +128,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <p className="gm-sub" style={{ margin: "4px 0 10px" }}>{t.home.connectHint}</p>
           <Link href="/app/settings" className="gm-btn">{t.home.connectBtn}</Link>
         </div>
+      )}
+
+      {/* TELEGRAM: "N chats need you", only while the flag is on and a bot is connected. */}
+      {ws.kind === "MERCHANT" && can(ws.role, "engage") && telegramEnabledFor(ws.id) && (
+        <Suspense fallback={null}>
+          <TodayTelegram tenantId={ws.id} lang={lang} />
+        </Suspense>
       )}
 
       <div className="gm-stats">

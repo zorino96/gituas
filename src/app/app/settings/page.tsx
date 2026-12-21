@@ -15,6 +15,8 @@ import { teamView } from "@/lib/workspace/team-view";
 import { SettingsClient } from "./settings-client";
 import type { McpCardState } from "./mcp-card";
 import { zoneOf, zoneOptions } from "@/lib/time-zone";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { checkBot } from "@/lib/telegram/health";
 
 export default async function SettingsPage({
   searchParams,
@@ -80,6 +82,15 @@ export default async function SettingsPage({
       ? await db.store.findFirst({ where: { tenantId: ws.id, waPhoneNumberId: { not: null } }, select: { waDisplayPhone: true } }).then((s) => (s ? { phone: s.waDisplayPhone ?? "" } : null), () => undefined)
       : undefined;
 
+  // TELEGRAM: the Telegram row (bot name, health) only while the flag is on for this workspace; owners and admins only.
+  const telegram =
+    ws.kind === "MERCHANT" && can(ws.role, "configure") && telegramEnabledFor(ws.id)
+      ? await db.store
+          .findFirst({ where: { tenantId: ws.id, tgBotId: { not: null } }, select: { id: true, tgBotUsername: true } })
+          .then(async (s) => (s ? { connected: true, username: s.tgBotUsername ?? "", state: (await checkBot(s.id)).state } : { connected: false, username: "", state: "off" as const }))
+          .catch(() => null)
+      : null;
+
   return (
     <SettingsClient
       mcp={mcp}
@@ -95,6 +106,7 @@ export default async function SettingsPage({
       slug={ws.slug}
       whatsappNumber={ws.whatsappNumber}
       waNumber={waNumber}
+      telegram={telegram}
       connected={sp.connected}
       connectError={sp.error}
       account={{ email: me?.email ?? null, hasPassword: !!me?.passwordHash }}

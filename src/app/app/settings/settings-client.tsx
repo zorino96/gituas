@@ -8,6 +8,7 @@ import { signOut } from "next-auth/react";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { disconnectAccountAction, saveWhatsAppAction } from "../actions";
 import { disconnectWhatsAppAction } from "../whatsapp/actions";
+import { TelegramSettingsRow, type TelegramSettings } from "../telegram/settings-row";
 import { useLang, useT } from "@/lib/i18n/client";
 import { ChatCard, type ChatCardState } from "./chat-card";
 import { LanguageCard } from "./language-card";
@@ -49,6 +50,7 @@ export function SettingsClient({
   slug,
   whatsappNumber,
   waNumber,
+  telegram = null,
   connections,
   connected,
   connectError,
@@ -69,6 +71,8 @@ export function SettingsClient({
   whatsappNumber: string | null;
   /** The connected WhatsApp Business number (null: none; undefined: the row is not shown). */
   waNumber?: { phone: string } | null;
+  /** The Telegram row (null = not shown: the Telegram flag is off for this workspace, or a role that may not configure). */
+  telegram?: TelegramSettings | null;
   connections: Conn[];
   connected?: string;
   connectError?: string;
@@ -305,6 +309,7 @@ export function SettingsClient({
             )}
           </>
         )}
+        {telegram ? <TelegramSettingsRow {...telegram} /> : null}
       </div>
       <p className="gm-hint">{s.igHint}</p>
 
