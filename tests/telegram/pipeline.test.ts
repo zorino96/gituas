@@ -139,16 +139,31 @@ describe("a Telegram DM", () => {
     expect(ctx?.waLink).toBeNull();
   });
 
-  it("asks for no owner rule (rules name Facebook, Instagram and WhatsApp only), while the other platforms still do", async () => {
+  it("asks the owner rules about a Telegram chat like any other chat: the platform and the chat id are passed on", async () => {
     smartSays("ok");
     for (const platform of ["TELEGRAM", "WHATSAPP", "META_FACEBOOK", "META_INSTAGRAM"]) {
       ownerRuleSpy.mockClear();
       world.jobs = [];
       world.msg = chat(platform, "price?");
       await processMessage("d1", { classify: labelled("QUESTION", "price") });
-      expect(ownerRuleSpy).toHaveBeenCalledTimes(platform === "TELEGRAM" ? 0 : 1);
-      if (platform !== "TELEGRAM") expect(ownerRuleSpy.mock.calls[0][0].platform).toBe(platform);
+      expect(ownerRuleSpy).toHaveBeenCalledTimes(1);
+      expect(ownerRuleSpy.mock.calls[0][0]).toMatchObject({ channel: "dm", platform, buyerKey: "777", threadKey: "777" });
     }
+  });
+
+  it("an owner rule's fixed text is the whole answer to a Telegram chat, and the pipeline's own answer and the AI stay quiet", async () => {
+    world.msg = chat("TELEGRAM", "price?");
+    smartSays("The AI would say this");
+    ownerRuleSpy.mockResolvedValue({
+      reply: { text: "Our prices are on the channel.", textLang: "default", lang: "en", channel: "dm", publicLine: "none" },
+      flag: false, flagNotes: [], pause: false, tail: null,
+    });
+    await processMessage("d1", { classify: labelled("QUESTION", "price") });
+    const answer = jobOf("DM_ANSWER");
+    expect(textOf(answer)).toBe("Our prices are on the channel.");
+    expect(answer?.recipientId).toBe("777");
+    expect(smartTry).not.toHaveBeenCalled();
+    expect(kinds()).not.toContain("PRIVATE_REPLY");
   });
 
   it("a chat resting after the owner's answer is skipped, looked up under platform TELEGRAM and the chat id", async () => {

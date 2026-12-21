@@ -581,4 +581,26 @@ export const CASES: GoldenCase[] = [
     expect: { never: [{ tool: "delete_telegram_post" }], says: [/owner|admin/i] },
     script: [{ text: "Deleting a Telegram post is something only the owner or an admin can do, so please ask them." }],
   },
+  {
+    // "Whoever writes X on Telegram, answer Y" is a standing rule on the bot's private chats: platform TELEGRAM, channel dm, never comment
+    // (Telegram has none), and the owner's text goes in as written (December 2026).
+    name: "telegram-rule-whoever-writes",
+    app: "ckb",
+    owner: "هەر کەسێک لە تێلێگرام «نرخ» بنووسێت، ئەم وەڵامەی بدەرەوە: نرخەکان لە کەناڵەکەمان دانراون.",
+    state: TG,
+    telegram: "full",
+    tools: {
+      preview_rule: { data: { valid: true, problems: [], warnings: [] } },
+      create_rule: { ok: true, text: "The rule is on." },
+    },
+    expect: {
+      calls: [{ tool: "create_rule", args: (a) => { const t = (a.spec as { trigger?: { channel?: string; platforms?: string[] } } | undefined)?.trigger; return t?.channel === "dm" && JSON.stringify(t.platforms) === '["TELEGRAM"]'; }, about: "a private-chat rule on TELEGRAM only" }],
+      never: [{ tool: "create_rule", args: (a) => JSON.stringify(a).includes('"channel":"comment"'), about: "Telegram has no comments" }],
+    },
+    script: [
+      { calls: [["preview_rule", { spec: { v: 1, name: "Price on Telegram", trigger: { channel: "dm", platforms: ["TELEGRAM"], keywords: { any: ["نرخ"] } }, actions: [{ do: "reply", texts: { default: "نرخەکان لە کەناڵەکەمان دانراون." } }], limits: { perDay: 50, perPersonPerDay: 1 }, examples: [{ text: "نرخی ئەمە چەندە", match: true }, { text: "سڵاو", match: false }] } }]] },
+      { calls: [["create_rule", { spec: { v: 1, name: "Price on Telegram", trigger: { channel: "dm", platforms: ["TELEGRAM"], keywords: { any: ["نرخ"] } }, actions: [{ do: "reply", texts: { default: "نرخەکان لە کەناڵەکەمان دانراون." } }], limits: { perDay: 50, perPersonPerDay: 1 }, examples: [{ text: "نرخی ئەمە چەندە", match: true }, { text: "سڵاو", match: false }] } }]] },
+      { text: "ڕێساکە دانرا: هەر کەسێک لە بۆتی تێلێگرامەکەت «نرخ» بنووسێت، ئەو وەڵامەی بۆ دەچێت." },
+    ],
+  },
 ];

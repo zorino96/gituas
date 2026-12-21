@@ -80,7 +80,7 @@ const Post = z
 const Trigger = z
   .object({
     channel: z.enum(["comment", "dm"]),
-    platforms: z.array(z.enum(PLATFORMS)).min(1).max(3),
+    platforms: z.array(z.enum(PLATFORMS)).min(1).max(4).describe("Where the rule runs: META_FACEBOOK, META_INSTAGRAM, WHATSAPP or TELEGRAM. WhatsApp and Telegram have no comments: for them the channel is dm."),
     /** Comments only: the rule looks at the comments of these posts and no other. */
     posts: z
       .array(Post)
@@ -157,6 +157,9 @@ export const RuleSpec = z
     }
     if (spec.trigger.channel === "comment" && spec.trigger.platforms.includes("WHATSAPP")) {
       add(["trigger", "platforms"], "WhatsApp has no comments: use channel dm");
+    }
+    if (spec.trigger.channel === "comment" && spec.trigger.platforms.includes("TELEGRAM")) {
+      add(["trigger", "platforms"], "Telegram has no comments: use channel dm");
     }
     if (spec.trigger.posts && spec.trigger.channel !== "comment") add(["trigger", "posts"], "a post has comments, not private messages: use channel comment");
     if (hasReply && spec.trigger.viaVoice) add(["trigger", "viaVoice"], "a reply is never sent to a voice note: speech recognition can mishear");
@@ -371,5 +374,5 @@ export function replyTextBytes(value: string): number {
 
 /** Platforms a trigger can run on for its channel: WhatsApp has no comments. */
 export function platformsFor(channel: "comment" | "dm"): readonly RulePlatform[] {
-  return channel === "comment" ? PLATFORMS.filter((p) => p !== "WHATSAPP") : PLATFORMS;
+  return channel === "comment" ? PLATFORMS.filter((p) => p !== "WHATSAPP" && p !== "TELEGRAM") : PLATFORMS;
 }

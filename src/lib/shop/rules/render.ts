@@ -53,6 +53,7 @@ const PLATFORM: Record<RulePlatform, Tri> = {
   META_FACEBOOK: tri("فەیسبووک", "فيسبوك", "Facebook"),
   META_INSTAGRAM: tri("ئینستاگرام", "إنستغرام", "Instagram"),
   WHATSAPP: tri("واتساپ", "واتساب", "WhatsApp"),
+  TELEGRAM: tri("تێلێگرام", "تيليغرام", "Telegram"),
 };
 
 const INTENT: Record<string, Tri> = {
@@ -353,9 +354,9 @@ const LINT: Record<LintCode, Say> = {
     () => "A question topic (price, delivery…) only exists on questions and order requests; the kinds you picked never have one.",
   ),
   platform_channel: says(
-    () => "واتساپ کۆمێنتی نییە؛ «نامەی تایبەت» هەڵبژێرە.",
-    () => "واتساب لا يحتوي على تعليقات؛ اختر «رسالة خاصة».",
-    () => "WhatsApp has no comments; pick private messages.",
+    (p) => (p.platform === "TELEGRAM" ? "تێلێگرام کۆمێنتی نییە؛ «نامەی تایبەت» هەڵبژێرە." : p.platform === "both" ? "واتساپ و تێلێگرام کۆمێنتیان نییە؛ «نامەی تایبەت» هەڵبژێرە." : "واتساپ کۆمێنتی نییە؛ «نامەی تایبەت» هەڵبژێرە."),
+    (p) => (p.platform === "TELEGRAM" ? "تيليغرام لا يحتوي على تعليقات؛ اختر «رسالة خاصة»." : p.platform === "both" ? "واتساب وتيليغرام لا يحتويان على تعليقات؛ اختر «رسالة خاصة»." : "واتساب لا يحتوي على تعليقات؛ اختر «رسالة خاصة»."),
+    (p) => (p.platform === "TELEGRAM" ? "Telegram has no comments; pick private messages." : p.platform === "both" ? "WhatsApp and Telegram have no comments; pick private messages." : "WhatsApp has no comments; pick private messages."),
   ),
   keyword_short: says(
     (p) => `وشەی «${s(p, "word")}» زۆر کورتە و لە زۆر نامەدا دەردەکەوێت؛ وشەیەکی درێژتر یان تایبەتتر بنووسە.`,

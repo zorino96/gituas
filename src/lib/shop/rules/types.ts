@@ -10,7 +10,8 @@ export type { UiLang, Lang };
 /** A sentence in the person's three languages (the screen speaks Sorani, Arabic and English). */
 export type Tri = Record<UiLang, string>;
 
-export const PLATFORMS = ["META_FACEBOOK", "META_INSTAGRAM", "WHATSAPP"] as const;
+// TELEGRAM is last on purpose: a rule's platforms are stored in this order, so every rule saved before it keeps its hash.
+export const PLATFORMS = ["META_FACEBOOK", "META_INSTAGRAM", "WHATSAPP", "TELEGRAM"] as const;
 export type RulePlatform = (typeof PLATFORMS)[number];
 
 export const CHANNELS = ["comment", "dm"] as const;

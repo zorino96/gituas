@@ -108,7 +108,10 @@ export function lintRule(spec: RuleSpecT, others: readonly OtherRule[] = [], con
 
   // --- the trigger itself
   if (!kw && !t.intents && !t.types && !t.posts) problem("trigger_empty");
-  if (t.channel === "comment" && t.platforms.includes("WHATSAPP")) problem("platform_channel");
+  if (t.channel === "comment" && (t.platforms.includes("WHATSAPP") || t.platforms.includes("TELEGRAM"))) {
+    // No params = WhatsApp (the old sentence, word for word); the params only name Telegram.
+    problem("platform_channel", t.platforms.includes("TELEGRAM") ? { platform: t.platforms.includes("WHATSAPP") ? "both" : "TELEGRAM" } : undefined);
+  }
   if (t.intents && t.types && !t.types.some((x) => x === "QUESTION" || x === "ORDER")) problem("intent_type_conflict");
   if (reply && t.types?.includes("ORDER")) problem("reply_on_order");
 
