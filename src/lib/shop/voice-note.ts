@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { metaMediaUrl } from "@/lib/meta-cdn";
 import { WA_GRAPH } from "@/lib/whatsapp/cloud";
 import { STT_MAX_BYTES, transcribe } from "@/lib/voice/stt";
+import { fileUrl, getFileInfo } from "@/lib/telegram/api";
+import { tgTokenFor } from "@/lib/telegram/account";
 import { accountFor } from "./meta-client";
 import { startOfShopDay } from "./pipeline";
 import { isStorePlan, PLAN_SELECT, storeCaps, type AiPlan } from "./plans";
@@ -15,7 +17,9 @@ export type VoiceSource =
   /** Instagram / Messenger: the attachment's CDN url (no token needed). */
   | { kind: "url"; url: string }
   /** WhatsApp: a media id the store's token can fetch. */
-  | { kind: "wa"; mediaId: string };
+  | { kind: "wa"; mediaId: string }
+  /** Telegram: a file id the store's bot token can fetch. */
+  | { kind: "tg"; fileId: string };
 
 export { metaMediaUrl };
 
@@ -35,9 +39,24 @@ export async function downloadMetaAudio(url: string): Promise<{ audio: Buffer; m
   return audio ? { audio, mime: (res.headers.get("content-type") ?? "audio/mp4").split(";")[0] } : null;
 }
 
-type StoreRow = { tenantId: string; fbPageId: string | null; igUserId: string | null; waPhoneNumberId: string | null };
+type StoreRow = { tenantId: string; fbPageId: string | null; igUserId: string | null; waPhoneNumberId: string | null; tgBotId?: string | null };
+
+/** Telegram's cloud Bot API lets a bot download at most 20 MB. */
+const TG_MAX_BYTES = 20 * 1024 * 1024;
+
+async function downloadTg(store: StoreRow, fileId: string): Promise<{ audio: Buffer; mime: string } | null> {
+  const token = await tgTokenFor({ tenantId: store.tenantId, tgBotId: store.tgBotId ?? null });
+  if (!token) return null;
+  const info = await getFileInfo(token, fileId);
+  if (!info.ok || (info.result.size ?? 0) > Math.min(STT_MAX_BYTES, TG_MAX_BYTES)) return null;
+  const res = await fetch(fileUrl(token, info.result.path), { signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) return null;
+  const audio = await readCapped(res);
+  return audio ? { audio, mime: (res.headers.get("content-type")?.startsWith("audio/") ? res.headers.get("content-type")! : "audio/ogg").split(";")[0] } : null;
+}
 
 async function download(store: StoreRow, src: VoiceSource): Promise<{ audio: Buffer; mime: string } | null> {
+  if (src.kind === "tg") return downloadTg(store, src.fileId);
   if (src.kind === "url") return downloadMetaAudio(src.url);
   const acc = await accountFor(store, "WHATSAPP");
   if (!acc) return null;
@@ -60,6 +79,9 @@ async function download(store: StoreRow, src: VoiceSource): Promise<{ audio: Buf
  */
 export const WA_AUDIO_REF = "wa-media:";
 export const waAudioRef = (mediaId: string): string => `${WA_AUDIO_REF}${mediaId}`;
+/** A Telegram voice note's file id kept in the row's audioUrl ("tg-file:<file_id>"), like WA_AUDIO_REF: not an address, the inbox never shows it. */
+export const TG_AUDIO_REF = "tg-file:";
+export const tgAudioRef = (fileId: string): string => `${TG_AUDIO_REF}${fileId}`;
 /** The voice source a stored audioUrl names: a Meta CDN url or a kept WhatsApp media id; null for anything else. */
 export function voiceSourceOf(audioUrl: string | null | undefined): VoiceSource | null {
   if (!audioUrl) return null;
@@ -67,12 +89,16 @@ export function voiceSourceOf(audioUrl: string | null | undefined): VoiceSource 
     const id = audioUrl.slice(WA_AUDIO_REF.length);
     return /^[\w.-]{1,128}$/.test(id) ? { kind: "wa", mediaId: id } : null;
   }
+  if (audioUrl.startsWith(TG_AUDIO_REF)) {
+    const id = audioUrl.slice(TG_AUDIO_REF.length);
+    return /^[\w-]{1,200}$/.test(id) ? { kind: "tg", fileId: id } : null;
+  }
   return metaMediaUrl(audioUrl) ? { kind: "url", url: audioUrl } : null;
 }
 
 /** A voice note's audio for one store (its own WhatsApp token for a media id): null when it cannot be fetched or is too big. */
 export async function downloadVoiceOf(storeId: string, src: VoiceSource): Promise<{ audio: Buffer; mime: string } | null> {
-  const store = await db.store.findUnique({ where: { id: storeId }, select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true } });
+  const store = await db.store.findUnique({ where: { id: storeId }, select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true } });
   return store ? download(store, src) : null;
 }
 
@@ -121,7 +147,7 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
   const run = async (): Promise<string | null> => {
     const store = await db.store.findUnique({
       where: { id: storeId },
-      select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true, pausedReason: true, ...PLAN_SELECT },
+      select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true, automationEnabled: true, pausedReason: true, ...PLAN_SELECT },
     });
     if (!store) return null;
     // The WhatsApp media id is kept first: a note that is not read now can still be read later from the AI apps.

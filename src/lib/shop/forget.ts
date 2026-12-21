@@ -4,10 +4,10 @@
 import { purgeBuyerData } from "@/lib/chat/store";
 import { db } from "@/lib/db";
 
-export type MessagePlatform = "META_FACEBOOK" | "META_INSTAGRAM" | "WHATSAPP";
+export type MessagePlatform = "META_FACEBOOK" | "META_INSTAGRAM" | "WHATSAPP" | "TELEGRAM";
 
 const storeSlot = (platform: MessagePlatform, accountId: string) =>
-  platform === "META_FACEBOOK" ? { fbPageId: accountId } : platform === "META_INSTAGRAM" ? { igUserId: accountId } : { waPhoneNumberId: accountId };
+  platform === "META_FACEBOOK" ? { fbPageId: accountId } : platform === "META_INSTAGRAM" ? { igUserId: accountId } : platform === "TELEGRAM" ? { tgBotId: accountId } : { waPhoneNumberId: accountId };
 
 /**
  * Delete the comments and messages stored from one account, with their send jobs. Call it before
