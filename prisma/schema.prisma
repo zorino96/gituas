@@ -468,8 +468,11 @@ model Tenant {
   /// The partner whose link brought this person to sign up. Set once, when the workspace is created, never changed; null for everyone else.
   referredByPartnerId   String?
   referredAt            DateTime?
+  /// The partner's own running number for this workspace ("Shop 3" on the partner page): set once at attribution, never reused or changed. Null = not numbered yet.
+  referralSeq           Int?
   referredByPartner     Partner?          @relation(fields: [referredByPartnerId], references: [id], onDelete: SetNull)
 
+  @@unique([referredByPartnerId, referralSeq])
   @@index([referredByPartnerId])
 }
 
@@ -485,6 +488,8 @@ model Partner {
   createdAt DateTime       @default(now())
   clicks    PartnerClick[]
   tenants   Tenant[]
+  earnings  PartnerEarning[]
+  payouts   PartnerPayout[]
 }
 
 /// One number per partner per day (Baghdad calendar day). No addresses, no browser details.
@@ -495,6 +500,46 @@ model PartnerClick {
   partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
 
   @@id([partnerId, day])
+}
+
+/// What a partner earned on one paid invoice, frozen once the invoice's paid period has ended (src/lib/partners/earnings-run.ts), so later code
+/// changes never rewrite history. Half of the PROFIT: revenue minus the payment fee minus what the customer cost us. No customer data: only the
+/// partner's own shop number. One row per invoice (invoiceId is unique); the invoice id is a plain string, the row outlives the invoice.
+model PartnerEarning {
+  id         String   @id @default(cuid())
+  partnerId  String
+  invoiceId  String   @unique
+  /// The partner's number for the workspace (Tenant.referralSeq) when this was frozen.
+  shopNo     Int
+  product    String
+  /// What the payment was for (an invoice's own plan code; not a shop's plan).
+  planCode   String
+  paidAt     DateTime
+  periodEnd  DateTime
+  revenueIqd Int
+  feeIqd     Int
+  costsIqd   Int
+  profitIqd  Int
+  shareIqd   Int
+  /// The cost parts with how each was known: [{ key, iqd, basis }].
+  parts      Json
+  frozenAt   DateTime @default(now())
+  partner    Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, paidAt])
+}
+
+/// Money the owner paid out to a partner, entered by hand on /app/partners ("mark paid"); never automatic. Balance = earned - paid out.
+model PartnerPayout {
+  id        String   @id @default(cuid())
+  partnerId String
+  amountIqd Int
+  paidAt    DateTime
+  note      String   @default("")
+  createdAt DateTime @default(now())
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, paidAt])
 }
 
 model User {
