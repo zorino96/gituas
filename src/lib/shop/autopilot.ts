@@ -17,6 +17,8 @@ import { hasLinkOrPhone, loadProfile, profileLines, type Profile } from "./profi
 import { numbersIn } from "./smart";
 import { PLAN_SELECT } from "./plans";
 import { planInForce } from "./tenant-plans";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { hashtagsForTelegram } from "@/lib/telegram/rules";
 
 /**
  * Stores posted per tick; the cron route has 60 seconds in all and one post can take ~40.
@@ -124,7 +126,14 @@ async function runStore(store: {
   const mode = store.autoMode === "PUBLISH" ? effectiveMode(store.autoMode, (await planInForce(store)).name, null) : store.autoMode;
   if (mode !== "PUBLISH") return "drafted";
 
+  // Telegram channels that asked for the autopilot posts (flag on only). Read before the FB/IG block; posted after it, on its own.
+  const tgChats = await autopostChannels(store);
   const targets = [store.fbPageId ? "FB" : null, store.igUserId ? "IG" : null].filter((x): x is "FB" | "IG" => !!x);
+  // A shop with a channel but no Facebook Page or Instagram account still posts to the channel; the run itself ends as it always did.
+  if (!targets.length && tgChats.length) {
+    await postToChannels(store, full, caption, tags, draft.media, tgChats);
+    return "drafted";
+  }
   if (!targets.length) return "drafted";
   const input: PublishInput = {
     caption,
@@ -145,7 +154,52 @@ async function runStore(store: {
       metadata: { productId: full.id, result: (Array.isArray(r) ? r : [r]) as unknown as Prisma.InputJsonValue },
     },
   });
+  if (tgChats.length) await postToChannels(store, full, caption, tags, draft.media, tgChats);
   return ok ? "published" : "failed";
+}
+
+/** Row ids of the channels that take the autopilot posts (at most 5). Empty with the flag off, and on any read error. Never throws. */
+async function autopostChannels(store: { id: string; tenantId: string }): Promise<string[]> {
+  if (!telegramEnabledFor(store.tenantId)) return [];
+  try {
+    const rows = await db.telegramChat.findMany({ where: { storeId: store.id, autopost: true, canPost: true }, select: { id: true }, orderBy: { createdAt: "asc" }, take: 5 });
+    return rows.map((r) => r.id);
+  } catch (e) {
+    console.error("[shop-autopilot] telegram channels failed:", e instanceof Error ? e.message : "unknown error");
+    return [];
+  }
+}
+
+/** The second, separate post to the channels: its own audit row, and its result never reaches the Facebook / Instagram outcome. Never throws. */
+async function postToChannels(
+  store: { tenantId: string },
+  full: { id: string; name: string },
+  caption: string,
+  cityTags: string,
+  media: AutoDraft["media"],
+  chatIds: string[],
+): Promise<void> {
+  try {
+    // Telegram's own hashtag form (letters, digits, underscores): the Facebook / Instagram ones can carry characters it would not link.
+    const body = cityTags && caption.endsWith(cityTags) ? caption.slice(0, caption.length - cityTags.length).trimEnd() : caption;
+    const tg = hashtagsForTelegram(cityTags.split(/\s+/).filter(Boolean)).join(" ");
+    const r = await publishForWorkspace(
+      { id: store.tenantId, role: "OWNER" },
+      { caption: [body, tg].filter(Boolean).join("\n\n"), targets: ["TG"], media, productId: full.id, accounts: { TG: chatIds } },
+    );
+    const ok = Array.isArray(r) && r.some((o) => o.ok);
+    await db.auditLog.create({
+      data: {
+        tenantId: store.tenantId,
+        actor: "SYSTEM",
+        action: ok ? "shop.autopilot_telegram" : "shop.autopilot_telegram_failed",
+        reasoning: ok ? `Autopilot posted "${full.name}" to Telegram.` : `Autopilot could not post "${full.name}" to Telegram.`,
+        metadata: { productId: full.id, result: (Array.isArray(r) ? r : [r]) as unknown as Prisma.InputJsonValue },
+      },
+    });
+  } catch (e) {
+    console.error("[shop-autopilot] telegram post failed:", e instanceof Error ? e.message : "unknown error");
+  }
 }
 
 /** Stores read per page, pages per tick, and the time the scan may take: stores that are not due never hide one that is. */
