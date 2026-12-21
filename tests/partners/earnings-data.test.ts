@@ -8,8 +8,9 @@ type I = { id: string; tenantId: string; product: string; plan: string; amountIq
 type U = { tenantId: string; month: string; metric: string; count: number };
 type E = { invoiceId: string; partnerId: string; shopNo: number; product: string; planCode: string; paidAt: Date; periodEnd: Date; revenueIqd: number; feeIqd: number; costsIqd: number; profitIqd: number; shareIqd: number; parts: unknown };
 type P = { id: string; partnerId: string; amountIqd: number; paidAt: Date; note: string };
+type V = { invoiceId: string; partnerId: string; reason: string };
 
-const store = { tenants: [] as T[], invoices: [] as I[], usage: [] as U[], earnings: [] as E[], payouts: [] as P[] };
+const store = { tenants: [] as T[], invoices: [] as I[], usage: [] as U[], earnings: [] as E[], payouts: [] as P[], voids: [] as V[] };
 const calls = vi.fn();
 const pick = <O extends object>(o: O, sel: Record<string, boolean>) => Object.fromEntries(Object.entries(sel).filter(([, v]) => v).map(([k]) => [k, (o as Record<string, unknown>)[k]]));
 
@@ -49,6 +50,9 @@ vi.mock("@/lib/db", () => ({
         }
         return { count };
       },
+    },
+    partnerVoid: {
+      findMany: async (a: { where: { invoiceId: { in: string[] } }; select: Record<string, boolean> }) => store.voids.filter((v) => a.where.invoiceId.in.includes(v.invoiceId)).map((v) => pick(v, a.select)),
     },
     partnerPayout: {
       findMany: async (a: { where: { partnerId: string | { in: string[] } }; select: Record<string, boolean> }) => {
@@ -93,6 +97,7 @@ beforeEach(() => {
   store.usage = [{ tenantId: "t1", month: "2026-10", metric: "ai_micro", count: 400_000 }];
   store.earnings = [];
   store.payouts = [];
+  store.voids = [];
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -226,5 +231,80 @@ describe("the daily freeze", () => {
   it("never throws: a database fault is a null, not an error", async () => {
     store.tenants = null as unknown as T[];
     await expect(freezePartnerEarnings(NOW)).resolves.toBeNull();
+  });
+});
+
+describe("a voided sale (a refunded customer)", () => {
+  const LATER = d("2026-12-20T00:00:00Z");
+
+  it("counts 0 everywhere: out of the partner's rows and totals, and out of the balance", async () => {
+    const before = await partnerEarnings("A", LATER, "en");
+    const i1 = before.sales.find((s) => s.revenueIqd === 15_500)!;
+    expect(i1.shareIqd).toBeGreaterThan(0);
+    store.voids = [{ invoiceId: "i1", partnerId: "A", reason: "refunded" }];
+    const after = await partnerEarnings("A", LATER, "en");
+    expect(after.sales.map((s) => s.revenueIqd)).toEqual([31_000]);
+    expect(after.totals.earnedIqd).toBe(before.totals.earnedIqd - i1.shareIqd);
+    expect(after.totals.balanceIqd).toBe(before.totals.balanceIqd - i1.shareIqd);
+    // the reason is the owner's note: it never reaches the partner
+    expect(JSON.stringify(after)).not.toContain("refunded");
+  });
+
+  it("a pending sale can be voided too", async () => {
+    store.voids = [{ invoiceId: "i2", partnerId: "A", reason: "refunded" }];
+    const e = await partnerEarnings("A", NOW, "en");
+    expect(e.totals.pendingIqd).toBe(0);
+    expect(e.sales.some((s) => s.revenueIqd === 31_000)).toBe(false);
+  });
+
+  it("the owner still sees it, marked voided with its reason, a share of 0 and not in the totals", async () => {
+    store.voids = [{ invoiceId: "i1", partnerId: "A", reason: "refunded in cash" }];
+    const all = await ownerEarnings(["A"], LATER, "en");
+    const a = all.get("A")!;
+    const row = a.sales.find((s) => s.ref === "i1")!;
+    expect(row).toMatchObject({ status: "voided", voidReason: "refunded in cash", shareIqd: 0, profitIqd: 0, revenueIqd: 15_500 });
+    expect(a.totals.earnedIqd).toBe(a.sales.filter((s) => s.status === "earned").reduce((n, s) => n + s.shareIqd, 0));
+  });
+
+  it("a voided sale is not frozen, and a frozen sale voided later reads as voided", async () => {
+    store.voids = [{ invoiceId: "i1", partnerId: "A", reason: "x" }];
+    await freezePartnerEarnings(LATER);
+    expect(store.earnings.some((e) => e.invoiceId === "i1")).toBe(false);
+    store.voids = [];
+    await freezePartnerEarnings(LATER);
+    expect(store.earnings.some((e) => e.invoiceId === "i1")).toBe(true);
+    store.voids = [{ invoiceId: "i1", partnerId: "A", reason: "late refund" }];
+    const e = await partnerEarnings("A", LATER, "en");
+    expect(e.sales.some((s) => s.revenueIqd === 15_500)).toBe(false);
+  });
+});
+
+describe("what the partner's own rows hold", () => {
+  it("no cost parts, no rest figure and no key to an invoice; the owner's rows have them", async () => {
+    const mine = await partnerEarnings("A", NOW, "en");
+    for (const s of mine.sales) {
+      expect(s.parts).toEqual([]);
+      expect(s.restIqd).toBe(0);
+      expect(s.ref).toBe("");
+      expect(s.costsIqd).toBeGreaterThan(0); // the one total stays
+    }
+    const owner = (await ownerEarnings(["A"], NOW, "en")).get("A")!;
+    for (const s of owner.sales) {
+      expect(s.parts.length).toBeGreaterThan(0);
+      expect(s.ref).toMatch(/^i\d$/);
+    }
+  });
+});
+
+describe("the daily freeze stores at most 500 sales a run", () => {
+  it("the oldest 500 first, the rest the next day", async () => {
+    store.tenants = [tenant("t1", "A", 1)];
+    store.usage = [];
+    store.invoices = Array.from({ length: 520 }, (_, k) => inv(`n${String(k).padStart(3, "0")}`, "t1", { paidAt: new Date(Date.UTC(2026, 0, 1) + k * 60_000) }));
+    expect(await freezePartnerEarnings(NOW)).toEqual({ due: 520, frozen: 500 });
+    expect(store.earnings).toHaveLength(500);
+    expect(store.earnings.some((e) => e.invoiceId === "n519")).toBe(false);
+    expect(await freezePartnerEarnings(NOW)).toEqual({ due: 20, frozen: 20 });
+    expect(store.earnings).toHaveLength(520);
   });
 });

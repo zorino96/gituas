@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { Lang } from "@/lib/i18n/lang";
 import { PARTNER_WORDS, partnerIqd, partnerNum } from "@/lib/i18n/partner-words";
 import type { CostKey } from "@/lib/partners/earnings-calc";
@@ -8,8 +10,23 @@ import { Ltr } from "./ltr";
  * The commission: half of the profit of every sale. Used by the partner's own page and by the owner's page, so both show the same numbers in the
  * same words. Only anonymous rows ("Shop 3", a plan, a date, amounts) come in; nothing here knows a customer's name, e-mail, phone or shop name.
  * Plain presentation (no hooks, no server code), so a server page and a client page can both render it.
+ *
+ * The partner's own page shows per sale only: shop number, plan, date, paid, fee, total costs, profit, their share and status. The owner's page
+ * (`owner`) also shows the cost parts of each sale and what `saleExtra` adds under it (the "void sale" form).
  */
-export function EarningsView({ lang, earnings, heading = "h2" }: { lang: Lang; earnings: PartnerEarnings; heading?: "h2" | "h3" }) {
+export function EarningsView({
+  lang,
+  earnings,
+  heading = "h2",
+  owner = false,
+  saleExtra,
+}: {
+  lang: Lang;
+  earnings: PartnerEarnings;
+  heading?: "h2" | "h3";
+  owner?: boolean;
+  saleExtra?: (s: SaleRow) => ReactNode;
+}) {
   const w = PARTNER_WORDS[lang].earn;
   const words = PARTNER_WORDS[lang].dash;
   const n = (v: number) => partnerNum(lang, v);
@@ -64,7 +81,7 @@ export function EarningsView({ lang, earnings, heading = "h2" }: { lang: Lang; e
             </thead>
             <tbody>
               {earnings.sales.map((s, i) => (
-                <SaleLine key={`${s.shopNo}-${s.paidOn}-${i}`} s={s} lang={lang} w={w} n={n} iqd={iqd} basis={basis} part={part} />
+                <SaleLine key={`${s.shopNo}-${s.paidOn}-${i}`} s={s} lang={lang} w={w} n={n} iqd={iqd} basis={basis} part={part} owner={owner} extra={saleExtra} />
               ))}
             </tbody>
           </table>
@@ -110,7 +127,11 @@ function SaleLine({
   iqd,
   basis,
   part,
+  owner,
+  extra,
 }: {
+  owner: boolean;
+  extra?: (s: SaleRow) => ReactNode;
   s: SaleRow;
   lang: Lang;
   w: (typeof PARTNER_WORDS)["en"]["earn"];
@@ -138,11 +159,13 @@ function SaleLine({
           <b>{iqd(s.shareIqd)}</b>
         </td>
         <td>
-          <span className={s.status === "earned" ? "gm-badge" : "gm-badge ghost"}>{s.status === "earned" ? w.statusEarned : w.statusPending}</span>
+          <span className={s.status === "earned" ? "gm-badge" : "gm-badge ghost"}>{s.status === "earned" ? w.statusEarned : s.status === "voided" ? w.statusVoided : w.statusPending}</span>
         </td>
       </tr>
+      {owner && (
       <tr>
         <td colSpan={9} style={{ paddingTop: 0 }}>
+          {s.status === "voided" && <p className="gm-hint" style={{ margin: "0 0 6px" }}>{w.voidedWhy(s.voidReason)}</p>}
           <details>
             <summary className="gm-hint">{w.detailsTitle}</summary>
             <p className="gm-hint" style={{ margin: "6px 0" }}>
@@ -157,8 +180,10 @@ function SaleLine({
               ))}
             </ul>
           </details>
+          {extra?.(s)}
         </td>
       </tr>
+      )}
     </>
   );
 }

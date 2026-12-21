@@ -9,8 +9,8 @@ import { Ltr } from "@/app/partner/ltr";
 import type { Lang } from "@/lib/i18n/lang";
 import { PARTNER_WORDS, partnerIqd, partnerNum } from "@/lib/i18n/partner-words";
 import { suggestCode } from "@/lib/partners/code";
-import type { PartnerEarnings } from "@/lib/partners/earnings";
-import { createPartnerAction, recordPayoutAction, setPartnerActiveAction } from "./actions";
+import type { PartnerEarnings, SaleRow } from "@/lib/partners/earnings";
+import { createPartnerAction, recordPayoutAction, setPartnerActiveAction, voidSaleAction } from "./actions";
 
 export interface OwnerRow {
   id: string;
@@ -31,6 +31,55 @@ export interface OwnerTotals {
   signups: number;
   paidCustomers: number;
   paidIqd: number;
+}
+
+/** "Void sale": the owner refunded this customer, so the sale earns the partner nothing. Asks for a short reason; the server writes it once. */
+function VoidSale({ lang, partnerId, sale }: { lang: Lang; partnerId: string; sale: SaleRow }) {
+  const w = PARTNER_WORDS[lang].earn;
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  if (sale.status === "voided" || !sale.ref) return null;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    start(async () => {
+      const r = await voidSaleAction({ partnerId, ref: sale.ref, reason });
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      setOpen(false);
+      router.refresh();
+    });
+  }
+
+  if (!open)
+    return (
+      <button type="button" className="gm-btn quiet small" style={{ marginTop: 6 }} onClick={() => setOpen(true)}>
+        {w.voidSale}
+      </button>
+    );
+  return (
+    <form className="gm-stack" onSubmit={submit} noValidate style={{ marginTop: 6 }}>
+      <div className="gm-field">
+        <label htmlFor={`vo-${sale.ref}`}>{w.voidReason}</label>
+        <input id={`vo-${sale.ref}`} className="gm-input" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} autoComplete="off" required />
+      </div>
+      {error && <p className="gm-err" role="alert" style={{ margin: 0 }}>{error}</p>}
+      <div className="gm-row">
+        <button type="submit" className="gm-btn danger small" disabled={pending || !reason.trim()}>
+          {pending ? w.voiding : w.voidConfirm}
+        </button>
+        <button type="button" className="gm-btn quiet small" disabled={pending} onClick={() => setOpen(false)}>
+          ×
+        </button>
+      </div>
+    </form>
+  );
 }
 
 /** "Mark paid": what the owner paid to one partner, written down by hand. The server refuses more than the balance. */
@@ -242,6 +291,7 @@ export function PartnersClient({ lang, rows, totals, earningsFailed = false }: {
         </div>
       )}
 
+      {rows.some((r) => r.earnings) && <p className="gm-note" style={{ marginTop: 12 }}>{PARTNER_WORDS[lang].earn.voidNote}</p>}
       {earningsFailed && <p className="gm-note warn" role="alert">{PARTNER_WORDS[lang].earn.unavailable}</p>}
       {rows.map((r) =>
         r.earnings ? (
@@ -249,7 +299,7 @@ export function PartnersClient({ lang, rows, totals, earningsFailed = false }: {
             <summary>
               <b>{r.name}</b> · {PARTNER_WORDS[lang].earn.owedNow}: {iqd(r.earnings.totals.balanceIqd)}
             </summary>
-            <EarningsView lang={lang} earnings={r.earnings} heading="h3" />
+            <EarningsView lang={lang} earnings={r.earnings} heading="h3" owner saleExtra={(s) => <VoidSale lang={lang} partnerId={r.id} sale={s} />} />
             <PayoutForm lang={lang} partnerId={r.id} balance={Math.max(0, r.earnings.totals.balanceIqd)} />
           </details>
         ) : null,

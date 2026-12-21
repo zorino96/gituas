@@ -117,6 +117,16 @@ export interface PartnerWords {
     tooMuch: (balance: string) => string;
     badDate: string;
     owedNow: string;
+    // The owner's "void sale" (a refunded customer).
+    statusVoided: string;
+    voidNote: string;
+    voidSale: string;
+    voidReason: string;
+    voidConfirm: string;
+    voiding: string;
+    voidDone: string;
+    badReason: string;
+    voidedWhy: (reason: string) => string;
   };
   /** The owner's page /app/partners (and its link in Settings). */
   owner: {
@@ -268,6 +278,15 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       tooMuch: (b) => `ئەم بڕە لە ماوە زیاترە. ماوە بۆ پێدان: ${b}.`,
       badDate: "بەروارەکە دروست نییە.",
       owedNow: "ماوە بۆ پێدان",
+      statusVoided: "هەڵوەشێنراوەتەوە",
+      voidNote: "ئەگەر پارەی کڕیارێکت گەڕاندەوە، فرۆشتنەکە لێرە هەڵبوەشێنەرەوە.",
+      voidSale: "هەڵوەشاندنەوەی فرۆشتن",
+      voidReason: "هۆکار (کورت)",
+      voidConfirm: "ئەم فرۆشتنە هەڵبوەشێنەرەوە",
+      voiding: "هەڵدەوەشێتەوە…",
+      voidDone: "فرۆشتنەکە هەڵوەشێنرایەوە.",
+      badReason: "هۆکارێکی کورت بنووسە.",
+      voidedWhy: (r) => `هەڵوەشێنراوەتەوە: ${r}`,
     },
     owner: {
       settingsSec: "هاوبەشەکان",
@@ -416,6 +435,15 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       tooMuch: (b) => `المبلغ أكبر من الرصيد. المتبقي للدفع: ${b}.`,
       badDate: "التاريخ غير صحيح.",
       owedNow: "المتبقي للدفع",
+      statusVoided: "ملغاة",
+      voidNote: "إذا أعدت المال لعميل، ألغِ البيع هنا.",
+      voidSale: "إلغاء البيع",
+      voidReason: "السبب (قصير)",
+      voidConfirm: "إلغاء هذا البيع",
+      voiding: "جارٍ الإلغاء…",
+      voidDone: "تم إلغاء البيع.",
+      badReason: "اكتب سببًا قصيرًا.",
+      voidedWhy: (r) => `ملغاة: ${r}`,
     },
     owner: {
       settingsSec: "الشركاء",
@@ -564,6 +592,15 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       tooMuch: (b) => `That is more than the balance. Left to pay: ${b}.`,
       badDate: "The date is not valid.",
       owedNow: "Left to pay",
+      statusVoided: "Voided",
+      voidNote: "If you refund a customer, void the sale here.",
+      voidSale: "Void sale",
+      voidReason: "Reason (short)",
+      voidConfirm: "Void this sale",
+      voiding: "Voiding…",
+      voidDone: "The sale is voided.",
+      badReason: "Write a short reason.",
+      voidedWhy: (r) => `Voided: ${r}`,
     },
     owner: {
       settingsSec: "Partners",

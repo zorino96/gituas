@@ -490,6 +490,7 @@ model Partner {
   tenants   Tenant[]
   earnings  PartnerEarning[]
   payouts   PartnerPayout[]
+  voids     PartnerVoid[]
 }
 
 /// One number per partner per day (Baghdad calendar day). No addresses, no browser details.
@@ -540,6 +541,19 @@ model PartnerPayout {
   partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
 
   @@index([partnerId, paidAt])
+}
+
+/// A sale the owner voided (a refunded customer), keyed by the paid invoice's id (plain text, like PartnerEarning). A voided sale counts 0 everywhere
+/// and is absent from the partner's own page. Written only by the owner's "void sale" action on /app/partners; never removed by code.
+model PartnerVoid {
+  id        String   @id @default(cuid())
+  partnerId String
+  invoiceId String   @unique
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId])
 }
 
 model User {
