@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest";
+
+import { ASSUMPTIONS, RENDER_USD, worstCaseCostUsd } from "@/lib/billing/economics";
+import { COST_KEYS, PARTNER_SHARE, computeSales, sumTotals, type MonthUsage, type SaleInvoice, type UsageByMonth } from "@/lib/partners/earnings-calc";
+
+const d = (s: string) => new Date(s);
+const RATE = ASSUMPTIONS.iqdPerUsd;
+const usage = (o: Record<string, Partial<MonthUsage>>): UsageByMonth =>
+  new Map(Object.entries(o).map(([m, u]) => [m, { aiMicro: 0, noshopMicro: 0, images: 0, videosLite: 0, videosPro: 0, ...u }]));
+const inv = (id: string, over: Partial<SaleInvoice> = {}): SaleInvoice => ({ id, product: "SHOP", plan: "MERCHANT", amountIqd: 15_500, paidAt: d("2026-10-01T00:00:00Z"), ...over });
+const part = (s: { parts: { key: string; iqd: number; basis: string }[] }, key: string) => s.parts.find((p) => p.key === key)!;
+const near = (a: number, b: number, tol = 2) => expect(Math.abs(a - b), `${a} vs ${b}`).toBeLessThanOrEqual(tol);
+
+// 2026-10-01 + 30 days ends 2026-10-31 00:00 UTC: the whole period is inside October, and "now" below is after it.
+const AFTER = d("2026-12-01T00:00:00Z");
+
+describe("one sale: half of the PROFIT, not of the revenue", () => {
+  it("revenue minus the payment fee minus every cost, then half", () => {
+    const [s] = computeSales([inv("a")], usage({ "2026-10": { aiMicro: 200_000, images: 2, videosLite: 1 } }), AFTER);
+    expect(s.status).toBe("earned");
+    expect(s.revenueIqd).toBe(15_500);
+    expect(s.feeIqd).toBe(Math.round(15_500 * ASSUMPTIONS.paymentFee));
+    expect(s.costsIqd).toBe(s.parts.reduce((n, p) => n + p.iqd, 0));
+    expect(s.profitIqd).toBe(s.revenueIqd - s.feeIqd - s.costsIqd);
+    expect(s.shareIqd).toBe(Math.round(s.profitIqd * PARTNER_SHARE));
+    // not half of the revenue, and clearly less than half of what is left after the fee alone
+    expect(s.shareIqd).toBeLessThan(Math.round(s.revenueIqd * 0.5));
+    expect(s.shareIqd).toBeLessThan(Math.round((s.revenueIqd - s.feeIqd) * 0.5));
+  });
+
+  it("profit is never below zero, whatever the customer cost", () => {
+    const [s] = computeSales([inv("a")], usage({ "2026-10": { aiMicro: 50_000_000, images: 400, videosPro: 400 } }), AFTER);
+    expect(s.costsIqd).toBeGreaterThan(s.revenueIqd);
+    expect(s.profitIqd).toBe(0);
+    expect(s.shareIqd).toBe(0);
+  });
+
+  it("every cost part is counted, with how it was known", () => {
+    const [s] = computeSales([inv("a")], usage({ "2026-10": { aiMicro: 300_000, noshopMicro: 20_000, images: 3, videosLite: 2, videosPro: 1 } }), AFTER);
+    expect(s.parts.map((p) => p.key)).toEqual([...COST_KEYS]);
+    const w = worstCaseCostUsd("MERCHANT");
+    // October has 31 days and the period covers 30 of them, so a part spread over the month shows 30/31 of it.
+    near(part(s, "ai").iqd, 0.32 * RATE * (30 / 31));
+    near(part(s, "pictures").iqd, 3 * RENDER_USD.image * RATE * (30 / 31));
+    near(part(s, "videos").iqd, 3 * RENDER_USD.video * RATE * (30 / 31));
+    near(part(s, "voice").iqd, w.notes * RATE);
+    near(part(s, "infra").iqd, w.infra * RATE);
+    expect(part(s, "ai").basis).toBe("recorded");
+    expect(part(s, "pictures").basis).toBe("counted");
+    expect(part(s, "videos").basis).toBe("counted");
+    expect(part(s, "voice").basis).toBe("assumed");
+    expect(part(s, "infra").basis).toBe("assumed");
+    for (const p of s.parts) expect(p.iqd, p.key).toBeGreaterThan(0);
+  });
+
+  it("on a paid AI plan the renders are already inside the AI figure (not counted twice)", () => {
+    const [s] = computeSales([inv("a", { product: "AI", plan: "PRO", amountIqd: 29_000 })], usage({ "2026-10": { aiMicro: 1_000_000, images: 5, videosLite: 5 } }), AFTER);
+    expect(part(s, "pictures")).toMatchObject({ iqd: 0, basis: "included" });
+    expect(part(s, "videos")).toMatchObject({ iqd: 0, basis: "included" });
+    expect(part(s, "voice")).toMatchObject({ iqd: 0, basis: "included" });
+    near(part(s, "ai").iqd, 1 * RATE * (30 / 31));
+  });
+
+  it("a month with no counters costs only the assumed parts, not nothing and not a crash", () => {
+    const [s] = computeSales([inv("a")], new Map(), AFTER);
+    expect(part(s, "ai").iqd).toBe(0);
+    expect(s.costsIqd).toBeGreaterThan(0);
+    expect(s.shareIqd).toBeGreaterThan(0);
+  });
+
+  it("a payment with no paid date is no sale", () => {
+    expect(computeSales([{ ...inv("a"), paidAt: null as unknown as Date }], new Map(), AFTER)).toEqual([]);
+  });
+});
+
+describe("overlapping periods of one workspace split the costs by time", () => {
+  it("two invoices that overlap share the overlap equally and the total is the month's cost once", () => {
+    // A: Oct 1 .. Oct 31, B: Oct 16 .. Nov 15. October's AI is $3.10, so $0.10 a day; November has none.
+    const u = usage({ "2026-10": { aiMicro: 3_100_000 } });
+    const [a, b] = computeSales([inv("a"), inv("b", { paidAt: d("2026-10-16T00:00:00Z") })], u, AFTER);
+    near(part(a, "ai").iqd, (1.5 + 0.75) * RATE); // 15 days alone + half of the 15 shared
+    near(part(b, "ai").iqd, (0.75 + 0.1) * RATE); // half of the 15 shared + Oct 31 alone
+    near(part(a, "ai").iqd + part(b, "ai").iqd, 3.1 * RATE); // all of October, once
+  });
+
+  it("the same invoice alone carries the whole cost of its days", () => {
+    const u = usage({ "2026-10": { aiMicro: 3_100_000 } });
+    const [a] = computeSales([inv("a")], u, AFTER);
+    near(part(a, "ai").iqd, 3.0 * RATE); // 30 of October's 31 days
+  });
+
+  it("infrastructure belongs to each invoice (each plan has its own share), the recorded costs are what is split", () => {
+    const [a, b] = computeSales([inv("a"), inv("b", { paidAt: d("2026-10-01T00:00:00Z"), id: "b" })], new Map(), AFTER);
+    near(part(a, "infra").iqd, worstCaseCostUsd("MERCHANT").infra * RATE);
+    near(part(b, "infra").iqd, worstCaseCostUsd("MERCHANT").infra * RATE);
+  });
+});
+
+describe("pending while the period runs, earned (final) once it ended", () => {
+  const u = usage({ "2026-10": { aiMicro: 600_000 } });
+
+  it("pending: the costs so far plus the rest of the period at the plan's expected rate", () => {
+    const now = d("2026-10-11T00:00:00Z"); // 10 of 30 days in
+    const [s] = computeSales([inv("a")], u, now);
+    expect(s.status).toBe("pending");
+    expect(s.periodEnd.toISOString()).toBe("2026-10-31T00:00:00.000Z");
+    // the running month is spread over the 10 days seen so far: all $0.60 belong to these 10 days
+    near(part(s, "ai").iqd, 0.6 * RATE + (worstCaseCostUsd("MERCHANT").ai * (20 / 30)) * RATE);
+    near(s.restIqd, worstCaseCostUsd("MERCHANT").total * (20 / 30) * RATE, 3);
+    expect(s.restIqd).toBeGreaterThan(0);
+    expect(s.restIqd).toBeLessThan(s.costsIqd);
+  });
+
+  it("the estimate shrinks to the real figure when the period has ended", () => {
+    const pending = computeSales([inv("a")], u, d("2026-10-11T00:00:00Z"))[0];
+    const earned = computeSales([inv("a")], u, AFTER)[0];
+    expect(earned.status).toBe("earned");
+    expect(earned.restIqd).toBe(0);
+    // the worst-case rest is far above what this customer really used
+    expect(earned.costsIqd).toBeLessThan(pending.costsIqd);
+    expect(earned.shareIqd).toBeGreaterThan(pending.shareIqd);
+  });
+
+  it("the end of the period is the status line: a moment before is pending, the moment itself is earned", () => {
+    expect(computeSales([inv("a")], u, d("2026-10-30T23:59:59Z"))[0].status).toBe("pending");
+    expect(computeSales([inv("a")], u, d("2026-10-31T00:00:00Z"))[0].status).toBe("earned");
+  });
+
+  it("an MCP year runs 365 days; an MCP month, a top-up and a shop plan run 30", () => {
+    const year = computeSales([inv("y", { product: "MCP", plan: "UNLIMITED_YEAR", amountIqd: 168_500 })], new Map(), d("2027-01-10T00:00:00Z"))[0];
+    expect(year.status).toBe("pending");
+    expect(year.periodEnd.toISOString()).toBe("2027-10-01T00:00:00.000Z");
+    for (const [product, plan] of [["MCP", "UNLIMITED"], ["CREDITS", "PACK_5"], ["SHOP", "PRO"]] as const) {
+      const s = computeSales([inv("x", { product, plan, amountIqd: 8000 })], new Map(), AFTER)[0];
+      expect(s.periodEnd.toISOString(), product).toBe("2026-10-31T00:00:00.000Z");
+    }
+  });
+});
+
+describe("totals and balance", () => {
+  it("pending and earned are kept apart, and the balance is earned minus paid out", () => {
+    const t = sumTotals(
+      [
+        { status: "earned", shareIqd: 5000 },
+        { status: "earned", shareIqd: 2500 },
+        { status: "pending", shareIqd: 4000 },
+      ],
+      [{ amountIqd: 3000 }, { amountIqd: 1000 }],
+    );
+    expect(t).toEqual({ pendingIqd: 4000, earnedIqd: 7500, paidIqd: 4000, balanceIqd: 3500 });
+  });
+
+  it("a pending share is never part of what can be paid out", () => {
+    expect(sumTotals([{ status: "pending", shareIqd: 9999 }], []).balanceIqd).toBe(0);
+  });
+});
