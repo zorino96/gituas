@@ -167,6 +167,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ botId: string 
     select: {
       id: true, tenantId: true, tgBotId: true, tgWebhookSecretHash: true, automationEnabled: true,
       name: true, videoLang: true, tgWelcome: true, aiNotice: true, tenant: { select: { region: true } },
+      tgOwnerChatId: true,
     },
   });
   if (!store) return notFound();
@@ -201,6 +202,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ botId: string 
     return received();
   }
   const event = ev;
+  // Owner alerts (PLAN-3): the shop owner's own linked chat is never a buyer. Flag off: one string compare, no import.
+  if (process.env.TELEGRAM_OWNER_ALERTS === "1" && (await import("@/lib/telegram/owner-gate").then((m) => m.handleOwnerChat(store, event)).catch(() => false))) return received();
 
   try {
     // Unlike Messenger, Telegram has no other inbox: Gituas is where the owner reads these chats,

@@ -69,6 +69,18 @@ describe("connectBot", () => {
     expect(data).not.toHaveProperty("pausedReason");
   });
 
+  it("a switch to a different bot drops the owner chat; the first connect and the same bot keep it", async () => {
+    const f = fetchBy({ getMe: () => ok({ id: 777, username: "shopbot" }) });
+    vi.stubGlobal("fetch", f);
+    h.store.findFirst.mockResolvedValueOnce({ id: "s1", tgBotId: "555" }).mockResolvedValueOnce(null);
+    await connectBot("s1", "t1", TOKEN);
+    expect(h.store.update.mock.calls[0][0].data).toMatchObject({ tgBotId: "777", tgOwnerChatId: null, tgOwnerLinkHash: null, tgOwnerLinkedAt: null });
+    h.store.update.mockClear();
+    h.store.findFirst.mockResolvedValueOnce({ id: "s1", tgBotId: "777" }).mockResolvedValueOnce(null);
+    await connectBot("s1", "t1", TOKEN);
+    expect(h.store.update.mock.calls[0][0].data).not.toHaveProperty("tgOwnerChatId");
+  });
+
   it("rejects a bad shape without calling Telegram", async () => {
     const f = vi.fn();
     vi.stubGlobal("fetch", f);
@@ -151,6 +163,11 @@ describe("disconnectBot", () => {
       tgWelcome: null,
       tgWebhookVer: null,
       tgOrderNotices: null,
+      tgOwnerChatId: null,
+      tgOwnerAlerts: null,
+      tgOwnerLinkHash: null,
+      tgOwnerLinkExp: null,
+      tgOwnerLinkedAt: null,
     });
     expect(h.telegramChatStat.deleteMany).toHaveBeenCalledWith({ where: { chatRowId: { in: ["c1"] } } });
     for (const m of [h.telegramChat, h.telegramContact, h.telegramStart, h.telegramBusinessConnection, h.telegramPost]) {

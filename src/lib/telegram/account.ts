@@ -28,6 +28,9 @@ const TOKEN_SHAPE = /^\d{5,16}:[A-Za-z0-9_-]{30,50}$/;
 
 const sha256hex = (s: string) => createHash("sha256").update(s).digest("hex");
 
+// Owner alerts (PLAN-3): the owner's chat belongs to ONE bot, so it goes with the bot. Already-null values with the flag off.
+const OWNER_RESET = { tgOwnerChatId: null, tgOwnerAlerts: null, tgOwnerLinkHash: null, tgOwnerLinkExp: null, tgOwnerLinkedAt: null } as const;
+
 const fail = (code: ConnectCode, message: string): { ok: false; code: ConnectCode; message: string } => ({
   ok: false,
   code,
@@ -94,6 +97,7 @@ export async function connectBot(storeId: string, tenantId: string, rawToken: st
         tgWebhookSecretHash: sha256hex(secret),
         tgWebhookVer: tgWebhookVersion(),
         webhooksAt: new Date(),
+        ...(store.tgBotId && store.tgBotId !== botId ? OWNER_RESET : {}),
       },
     });
   } catch (e) {
@@ -135,7 +139,7 @@ export async function disconnectBot(storeId: string, tenantId: string): Promise<
   await db.oAuthCredential.deleteMany({ where: { tenantId, provider: "TELEGRAM", providerAccountId: oldBotId } });
   await db.store.update({
     where: { id: storeId },
-    data: { tgBotId: null, tgBotUsername: null, tgWebhookSecretHash: null, tgWelcome: null, tgWebhookVer: null, tgOrderNotices: null },
+    data: { tgBotId: null, tgBotUsername: null, tgWebhookSecretHash: null, tgWelcome: null, tgWebhookVer: null, tgOrderNotices: null, ...OWNER_RESET },
   });
   // A person who disconnects asks to forget: drop everything Telegram phase 2 kept for this shop. Fails soft (a missing table must not block the disconnect).
   try {
