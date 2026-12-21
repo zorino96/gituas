@@ -235,7 +235,7 @@ const list_telegram_chats = defineRead({
         where: { storeId: store.id, platform: "TELEGRAM", createdAt: { gt: since } },
         orderBy: { createdAt: "desc" },
         take: 3000,
-        select: { direction: true, content: true, authorId: true, authorName: true, createdAt: true, outcomeReason: true },
+        select: { id: true, direction: true, content: true, authorId: true, authorName: true, createdAt: true, outcomeReason: true },
       }),
       db.telegramContact.findMany({ where: { storeId: store.id }, select: { chatId: true, handle: true, blockedBot: true, ownerBlocked: true } }),
       db.threadPause.findMany({ where: { tenantId: ctx.tenantId, platform: "TELEGRAM", ...activePause(now) }, select: { threadKey: true, until: true } }),
@@ -244,6 +244,7 @@ const list_telegram_chats = defineRead({
     const pauseOf = new Map(pauses.map((p) => [p.threadKey, p]));
     type Chat = { chat_id: string; name: string | null; handle: string | null; last_text: string; last_at: string; awaiting_answer: boolean; needs_you: boolean; bot: string; blocked_bot?: boolean; blocked_by_shop?: boolean };
     const byChat = new Map<string, Chat>();
+    const lastInbound = new Map<string, string>(); // chat id -> its newest message id, when that one is the buyer's
     for (const r of rows) {
       if (!r.authorId) continue;
       let c = byChat.get(r.authorId);
@@ -265,8 +266,15 @@ const list_telegram_chats = defineRead({
           ...(k?.ownerBlocked ? { blocked_by_shop: true } : {}),
         };
         byChat.set(r.authorId, c);
+        if (inbound) lastInbound.set(r.authorId, r.id);
       }
       if (r.direction === "INBOUND") c.name ??= r.authorName ? clip(r.authorName, 80) : null;
+    }
+    // The bot's own answers are send jobs, not message rows: a buyer message the bot already answered is not waiting.
+    if (lastInbound.size) {
+      const answered = await db.outboxJob.findMany({ where: { messageId: { in: [...lastInbound.values()] }, status: "SENT" }, select: { messageId: true } });
+      const done = new Set(answered.map((j) => j.messageId));
+      for (const [chatId, msgId] of lastInbound) if (done.has(msgId)) byChat.get(chatId)!.awaiting_answer = false;
     }
     let chats = [...byChat.values()].sort((a, b) => b.last_at.localeCompare(a.last_at));
     if (args.needs_you_only) chats = chats.filter((c) => c.needs_you);

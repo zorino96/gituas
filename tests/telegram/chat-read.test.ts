@@ -193,6 +193,15 @@ describe("chats", () => {
     expect(chats[1]).toMatchObject({ chat_id: "777", needs_you: false, awaiting_answer: false, bot: "off" });
   });
 
+  it("a buyer message the bot already answered is not awaiting an answer", async () => {
+    h.conversationMessage.findMany.mockResolvedValue([msg({ id: "m9", content: "سڵاو" }), msg({ id: "m8", authorId: "556", content: "hello" })]);
+    h.outboxJob.findMany.mockResolvedValue([{ messageId: "m9" }]);
+    const r = await run("list_telegram_chats");
+    const chats = (r.data as { chats: Record<string, unknown>[] }).chats;
+    expect(chats.find((c) => c.chat_id === "555")).toMatchObject({ awaiting_answer: false });
+    expect(chats.find((c) => c.chat_id === "556")).toMatchObject({ awaiting_answer: true });
+  });
+
   it("needs_you_only keeps only the chats left for the owner", async () => {
     h.conversationMessage.findMany.mockResolvedValue([msg({ outcomeReason: "unclear" }), msg({ authorId: "9", outcomeReason: null })]);
     const r = await run("list_telegram_chats", { needs_you_only: true });
