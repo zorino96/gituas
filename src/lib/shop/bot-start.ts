@@ -3,6 +3,7 @@
 
 import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 
 export interface BotOff {
   /** Different people whose comment or message got no automatic answer in the last 7 days because the switch is off. */
@@ -14,7 +15,13 @@ const offStores = (tenantId: string) => ({
   tenantId,
   automationEnabled: false,
   pausedReason: null,
-  OR: [{ fbPageId: { not: null } }, { igUserId: { not: null } }, { waPhoneNumberId: { not: null } }],
+  OR: [
+    { fbPageId: { not: null } },
+    { igUserId: { not: null } },
+    { waPhoneNumberId: { not: null } },
+    // A shop with only a Telegram bot is connected too, while Telegram is on for the workspace.
+    ...(telegramEnabledFor(tenantId) ? [{ tgBotId: { not: null } }] : []),
+  ],
 });
 
 /** Null when there is nothing to ask. A read that fails asks nothing. */

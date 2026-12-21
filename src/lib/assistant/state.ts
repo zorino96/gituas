@@ -11,6 +11,7 @@ import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { aiNotInPlan, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
 import { REPLIES_MESSAGES_ONLY } from "@/lib/shop/reply-switches";
 import { db } from "@/lib/db";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { interviewDone, loadProfiles, profileEnabled, type Profile } from "@/lib/shop/profile";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
 import { PLAN_SELECT, planInForceFrom, workspacePlanFrom } from "@/lib/shop/plans";
@@ -53,6 +54,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       igUserId: true,
       igUsername: true,
       waPhoneNumberId: true,
+      tgBotId: true,
       automationEnabled: true,
       commentRepliesOff: true,
       pausedReason: true,
@@ -63,6 +65,8 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
     },
   });
   const video = adVideoEnabled();
+  // A shop whose only account is a Telegram bot is connected (counted only while Telegram is on for this workspace).
+  const telegram = telegramEnabledFor(tenantId) && stores.some((s) => !!s.tgBotId);
   // The names of the Pages and Instagram accounts each group holds, so the chat can say "Facebook: The Secret File" instead of guessing.
   const named = await Promise.resolve()
     .then(() => db.oAuthCredential.findMany({ where: { tenantId, provider: { in: ["META_FACEBOOK", "META_INSTAGRAM"] } }, select: { provider: true, providerAccountId: true, providerAccountName: true } }))
@@ -130,8 +134,9 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       };
     }),
     connectedAccounts: connections,
+    ...(telegram ? { telegramConnected: true } : {}),
     // Nothing connected at all (no Page, Instagram, TikTok, YouTube, WhatsApp): the chat puts the Connect buttons under its answer.
-    ...(!connections.facebook.connected && !connections.instagram.connected && !connections.tiktok.connected && !connections.youtube.connected && !stores.some((s) => s.waPhoneNumberId)
+    ...(!connections.facebook.connected && !connections.instagram.connected && !connections.tiktok.connected && !connections.youtube.connected && !stores.some((s) => s.waPhoneNumberId) && !telegram
       ? { nothingConnected: "No account is connected yet. When the person asks for anything that needs one (post, reply, orders, comments, messages, selling), call show_accounts in the same turn so the Connect buttons are under your answer, and say in one or two sentences that they press Connect for Facebook, Instagram, TikTok or WhatsApp first. Never answer with only questions." }
       : {}),
     // The words allowance is real on every plan (Free has a small one) and can be used up. Only a workspace with no allowance at all reads as none.

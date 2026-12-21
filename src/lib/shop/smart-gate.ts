@@ -34,7 +34,7 @@ export async function smartGate(store: StoredPlan & { id: string; tenantId: stri
   let state = await trialOf(store.tenantId);
   if (state.kind === "none" && state.reason === "waiting") {
     // A new workspace whose account was connected but whose claim did not go through (a database hiccup): try once more.
-    const s = await db.store.findUnique({ where: { id: store.id }, select: { fbPageId: true, igUserId: true, waPhoneNumberId: true } }).catch(() => null);
+    const s = await db.store.findUnique({ where: { id: store.id }, select: { fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true } }).catch(() => null);
     if (s && accountsOfStore(s).length) {
       await claimTrial(store.tenantId, accountsOfStore(s));
       state = await trialOf(store.tenantId);

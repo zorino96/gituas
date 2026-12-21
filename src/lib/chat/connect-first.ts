@@ -8,6 +8,8 @@ export interface FirstScreenConnections {
   tiktok?: boolean;
   youtube?: boolean;
   whatsapp?: boolean;
+  /** A Telegram bot is connected (only ever set while Telegram is on for the workspace). */
+  telegram?: boolean;
   /** The shop has no store yet and the setup interview is on: the first Facebook or Instagram connection goes on to the interview. */
   setupFirst?: boolean;
   tiktokSoon?: boolean;
@@ -23,7 +25,7 @@ export type ConnectFirstMode = "none" | "meta" | null;
 
 export function connectFirstMode(c: FirstScreenConnections | null | undefined): ConnectFirstMode {
   if (!c) return null;
-  if (c.facebook || c.instagram || c.whatsapp) return null;
+  if (c.facebook || c.instagram || c.whatsapp || c.telegram) return null;
   return c.tiktok || c.youtube ? "meta" : "none";
 }
 
