@@ -78,6 +78,29 @@ function youTubeAnswer(text: string, status: number): FailureKind {
   return "unknown";
 }
 
+/**
+ * Telegram's answer, written by the Telegram publisher as "Telegram <code>: <description>" (code 0 = our own check or the network).
+ * A doubt about delivery is "maybe_published": a duplicate post in a channel is worse than a missed one.
+ */
+function telegramAnswer(text: string, code: number): FailureKind {
+  const d = text.replace(/^Telegram \d{1,3}: /, "");
+  if (code === 429) return "passes_by_itself"; // nothing was sent; Telegram says when to ask again
+  if (code === 0) {
+    if (/timeout|network|aborted/i.test(d)) return "maybe_published";
+    if (/too big|too long|local/i.test(d)) return "file"; // our own refusal, nothing was sent
+    return "unknown";
+  }
+  if (code >= 500) return "maybe_published";
+  if (code === 401 || code === 403) return "reconnect";
+  if (code === 400) {
+    // Editing or deleting a message that is not there any more: nothing to reconnect, only a person can decide.
+    if (/message to (?:edit|delete) not found|message can't be (?:deleted|edited)/i.test(d)) return "unknown";
+    if (/chat not found|not enough rights|have no rights to send|CHAT_WRITE_FORBIDDEN/i.test(d)) return "reconnect";
+    if (/file is too big|wrong file|failed to get HTTP URL content|wrong type of the web page content|PHOTO_INVALID_DIMENSIONS|message is too long|caption is too long|MESSAGE_TOO_LONG/i.test(d)) return "file";
+  }
+  return "unknown";
+}
+
 /** What each sentence of dict.errors.tiktok (the tag tiktokTagged adds) means. TikTok is never repeated by the clock, so no doubt is hidden here. */
 const TIKTOK: Record<string, FailureKind> = {
   unaudited: "unknown",
@@ -192,6 +215,8 @@ export function classOf(error: string): FailureKind | null {
   if (meta) return metaAnswer(text, Number(meta[3] ?? 0), !BEFORE_LIVE.test(meta[2]));
   const yt = /^YouTube upload (?:start )?(\d{3})\b/.exec(text);
   if (yt) return youTubeAnswer(text, Number(yt[1]));
+  const tg = /^Telegram (\d{1,3}): /.exec(text);
+  if (tg) return telegramAnswer(text, Number(tg[1]));
   return ownSentence(text) ?? RULES.find(([, known]) => known.test(text))?.[0] ?? null;
 }
 
