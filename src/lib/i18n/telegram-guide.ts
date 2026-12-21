@@ -34,6 +34,8 @@ export type GuideWords = {
   /** The one line under the token box. */
   consent: string;
   parts: Record<GuidePartId, GuidePart>;
+  /** The step "get alerts on your own Telegram" (owner alerts). Shown at the end of part `test` only while TELEGRAM_OWNER_ALERTS is on. */
+  ownerAlertsStep: GuideStep;
 };
 
 export const BOTFATHER_URL = "https://t.me/BotFather";
@@ -258,6 +260,10 @@ const en: GuideWords = {
       ],
     },
   },
+  ownerAlertsStep: {
+    title: "Get alerts on your own Telegram",
+    body: "On this page press Get alerts on my Telegram, open the link and press Start. The bot then tells you when a message is waiting for you, an order comes in or a connected account stops working. To try the bot as a buyer, write to it from another Telegram account.",
+  },
 };
 
 const ckb: GuideWords = {
@@ -479,6 +485,10 @@ const ckb: GuideWords = {
         },
       ],
     },
+  },
+  ownerAlertsStep: {
+    title: "ئاگاداری لە تێلێگرامی خۆتەوە وەربگرە",
+    body: "لەم لاپەڕەیە دوگمەی «ئاگاداری لە تێلێگرامەکەم وەربگرە» دابگرە، لینکەکە بکەرەوە و Start دابگرە. ئینجا بۆتەکە پێت دەڵێت کاتێک نامەیەک چاوەڕێی تۆیە، داواکارییەک دێت، یان ئەکاونتێکی بەستراو ڕادەوەستێت. بۆ تاقیکردنەوەی بۆتەکە وەک کڕیار، لە ئەکاونتێکی تری تێلێگرامەوە بۆی بنووسە.",
   },
 };
 
@@ -702,6 +712,10 @@ const ar: GuideWords = {
       ],
     },
   },
+  ownerAlertsStep: {
+    title: "استلم التنبيهات على تيليغرام الخاص بك",
+    body: "في هذه الصفحة اضغط زر «استلم التنبيهات على تيليغرام الخاص بي» وافتح الرابط واضغط Start. بعدها يخبرك البوت عندما تنتظرك رسالة أو يصل طلب أو يتوقف حساب مرتبط. لتجربة البوت كمشترٍ اكتب له من حساب تيليغرام آخر.",
+  },
 };
 
 const ALL: Record<Lang, GuideWords> = { en, ckb, ar };
@@ -710,6 +724,8 @@ export function telegramGuideWords(lang: Lang): GuideWords {
   return ALL[lang] ?? ckb;
 }
 
-export function stepsOf(words: GuideWords, part: GuidePartId): GuideStep[] {
-  return words.parts[part].steps;
+export function stepsOf(words: GuideWords, part: GuidePartId, ownerAlerts = false): GuideStep[] {
+  const steps = words.parts[part].steps;
+  // Owner alerts (PLAN-3): the step is added at the end of the test part only when the caller says the flag is on.
+  return ownerAlerts && part === "test" ? [...steps, words.ownerAlertsStep] : steps;
 }

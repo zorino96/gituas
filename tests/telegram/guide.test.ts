@@ -40,6 +40,18 @@ describe("telegram guide component", () => {
     expect(render("en", createElement(Guide, { part: "test", username: "shop_bot" }))).toContain('href="/app/automation"');
   });
 
+  it("the alerts step shows only with ownerAlerts, at the end of the test part, linking to the card", () => {
+    const w = telegramGuideWords("en");
+    const on = render("en", createElement(Guide, { part: "test", username: "shop_bot", ownerAlerts: true }));
+    const off = render("en", createElement(Guide, { part: "test", username: "shop_bot" }));
+    expect(on).toContain(w.ownerAlertsStep.title);
+    expect(on).toContain('href="/app/telegram#owner-alerts"');
+    expect(off).not.toContain(w.ownerAlertsStep.title);
+    expect(off).not.toContain("owner-alerts");
+    expect(render("en", createElement(ConnectCard, { connected: { username: "shop_bot" }, ownerAlerts: true }))).toContain(w.ownerAlertsStep.title);
+    expect(render("en", createElement(ConnectCard, { connected: { username: "shop_bot" } }))).not.toContain(w.ownerAlertsStep.title);
+  });
+
   it("connect card shows the create guide, the token callout and the consent line when not connected", () => {
     const w = telegramGuideWords("en");
     const html = render("en", createElement(ConnectCard, { connected: null }));

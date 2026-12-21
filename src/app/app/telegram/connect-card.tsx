@@ -9,7 +9,7 @@ import { connectTelegramAction, disconnectTelegramAction } from "./actions";
 import { Guide } from "./guide";
 import { Ltr } from "./ltr";
 
-export function ConnectCard({ connected }: { connected: { username: string } | null }) {
+export function ConnectCard({ connected, ownerAlerts = false }: { connected: { username: string } | null; ownerAlerts?: boolean }) {
   const lang = useLang();
   const w = telegramWords(lang);
   const g = telegramGuideWords(lang);
@@ -47,7 +47,7 @@ export function ConnectCard({ connected }: { connected: { username: string } | n
           <button type="button" className="gm-btn quiet" onClick={disconnect} disabled={pending}>
             {w.disconnect}
           </button>
-          <Guide part="test" username={connected.username} open={false} compact />
+          <Guide part="test" username={connected.username} open={false} compact ownerAlerts={ownerAlerts} />
           <Guide part="channel" username={connected.username} open={false} compact />
           <Guide part="help" username={connected.username} open={false} compact />
         </>

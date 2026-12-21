@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { useLang } from "@/lib/i18n/client";
 import { dirOf } from "@/lib/i18n/lang";
-import { BOTFATHER_URL, TELEGRAM_GUIDE_ORDER, telegramGuideWords, type GuidePartId } from "@/lib/i18n/telegram-guide";
+import { BOTFATHER_URL, stepsOf, TELEGRAM_GUIDE_ORDER, telegramGuideWords, type GuidePartId } from "@/lib/i18n/telegram-guide";
 import { Ltr } from "./ltr";
 
 export type GuideProps = {
@@ -15,6 +15,8 @@ export type GuideProps = {
   username?: string | null;
   /** Overrides "first part open when not connected" (a bot without a username is still connected). */
   open?: boolean;
+  /** Owner alerts are on for this workspace: the "alerts" step is added at the end of the test part. */
+  ownerAlerts?: boolean;
 };
 
 // The third step of the "test" part tells the person to turn Auto replies on: it links to that screen.
@@ -41,7 +43,7 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-export function Guide({ part = "all", compact = false, username = null, open }: GuideProps) {
+export function Guide({ part = "all", compact = false, username = null, open, ownerAlerts = false }: GuideProps) {
   const lang = useLang();
   const w = telegramGuideWords(lang);
   const ids: readonly GuidePartId[] = part === "all" ? TELEGRAM_GUIDE_ORDER : [part];
@@ -66,7 +68,7 @@ export function Guide({ part = "all", compact = false, username = null, open }: 
             </summary>
             {compact ? null : <p className="gm-hint">{p.intro}</p>}
             <ol>
-              {p.steps.map((s, i) => (
+              {stepsOf(w, id, ownerAlerts).map((s, i) => (
                 <li key={i}>
                   <b>
                     <Ltr text={s.title} />
@@ -92,6 +94,13 @@ export function Guide({ part = "all", compact = false, username = null, open }: 
                   {id === AUTO_REPLIES_STEP.part && i === AUTO_REPLIES_STEP.index ? (
                     <p>
                       <Link className="gm-btn small quiet" href="/app/automation" prefetch={false}>
+                        {s.title}
+                      </Link>
+                    </p>
+                  ) : null}
+                  {ownerAlerts && id === "test" && s === w.ownerAlertsStep ? (
+                    <p>
+                      <Link className="gm-btn small quiet" href="/app/telegram#owner-alerts" prefetch={false}>
                         {s.title}
                       </Link>
                     </p>

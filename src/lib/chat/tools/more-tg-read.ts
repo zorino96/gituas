@@ -176,12 +176,14 @@ const get_telegram_guide = defineRead({
   // The guide is words only and shows no private data, but Telegram stays hidden from a workspace the switch is off for.
   async run(ctx, args): Promise<ReadResult> {
     if (!telegramEnabledFor(ctx.tenantId)) return offResult(ctx);
-    const { telegramGuideWords, BOTFATHER_URL } = await import("@/lib/i18n/telegram-guide");
+    const { telegramGuideWords, stepsOf, BOTFATHER_URL } = await import("@/lib/i18n/telegram-guide");
     const g = telegramGuideWords(ctx.lang);
+    // Owner alerts (PLAN-3): one more step at the end of the test part, only while the flag is on for this workspace.
+    const ownerAlerts = process.env.TELEGRAM_OWNER_ALERTS === "1";
     const cta = { label: T.openPage[ctx.lang], href: PAGE };
     const safe = { token: `Never type or paste the bot token in this chat: it is pasted only on the Telegram page (${PAGE}).` };
     if (!args.part) {
-      const parts = GUIDE_PARTS.map((id) => ({ part: id, title: g.parts[id].title, intro: g.parts[id].intro, steps: g.parts[id].steps.length }));
+      const parts = GUIDE_PARTS.map((id) => ({ part: id, title: g.parts[id].title, intro: g.parts[id].intro, steps: stepsOf(g, id, ownerAlerts).length }));
       return {
         data: { title: g.title, intro: g.intro, botfather: BOTFATHER_URL, page: PAGE, parts, token_warning: g.tokenWarning.body, rule: safe.token },
         view: [{ kind: "list", title: g.title, items: parts.map((p) => ({ title: p.title, sub: p.intro })) }, { kind: "stats", items: [], cta }],
@@ -190,7 +192,7 @@ const get_telegram_guide = defineRead({
       };
     }
     const part = g.parts[args.part];
-    const steps = part.steps.map((s, i) => ({ n: i + 1, title: s.title, body: s.body, ...(s.tip ? { tip: s.tip } : {}), ...(s.warn ? { warning: s.warn } : {}), ...(s.copy ? { copy: s.copy } : {}) }));
+    const steps = stepsOf(g, args.part, ownerAlerts).map((s, i) => ({ n: i + 1, title: s.title, body: s.body, ...(s.tip ? { tip: s.tip } : {}), ...(s.warn ? { warning: s.warn } : {}), ...(s.copy ? { copy: s.copy } : {}) }));
     // Owner alerts (PLAN-3): after the test part, one hint while the owner's Telegram is not linked. Flag off: nothing is read or added.
     const alertsHint =
       args.part === "test" && process.env.TELEGRAM_OWNER_ALERTS === "1"

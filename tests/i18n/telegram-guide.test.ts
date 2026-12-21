@@ -48,6 +48,17 @@ describe("the Telegram guide words", () => {
     }
   });
 
+  it("the owner alerts step is short, and joins only the test part while the flag is on", () => {
+    for (const lang of LANGS) {
+      const w = telegramGuideWords(lang);
+      expect(w.ownerAlertsStep.body.length, lang).toBeLessThanOrEqual(400);
+      expect(w.ownerAlertsStep.body, lang).toContain("Start");
+      expect(stepsOf(w, "test"), lang).toBe(w.parts.test.steps);
+      expect(stepsOf(w, "test", true), lang).toEqual([...w.parts.test.steps, w.ownerAlertsStep]);
+      for (const id of TELEGRAM_GUIDE_ORDER.filter((x) => x !== "test")) expect(stepsOf(w, id, true), `${lang}.${id}`).toBe(w.parts[id].steps);
+    }
+  });
+
   it("the token example never looks like a real token", () => {
     for (const lang of LANGS) {
       for (const [path, text] of leaves(telegramGuideWords(lang))) {

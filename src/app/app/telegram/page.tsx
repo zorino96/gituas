@@ -85,7 +85,7 @@ export default async function TelegramPage() {
       {canConfigure && (notice?.ok ? <NoticeCard initialOn={notice.on} canConfigure /> : failed)}
       {canConfigure && businessEnabled() && <BusinessCard />}
       {threads ? <Inbox storeId={store.id} threads={threads} /> : failed}
-      {canConfigure ? <ConnectCard connected={connected} /> : <Guide part="all" username={connected.username} open={false} />}
+      {canConfigure ? <ConnectCard connected={connected} ownerAlerts={alertsOn} /> : <Guide part="all" username={connected.username} open={false} />}
     </>
   );
 }
