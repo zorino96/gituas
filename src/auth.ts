@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 
 import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
+import { attributeNewWorkspace } from "@/lib/partners/attribute";
 import { normalizeEmail, verifyPassword } from "@/lib/password";
 import { keepSignupSource, regionOfRequest } from "@/lib/workspace/birth";
 
@@ -203,8 +204,9 @@ export async function ensureWorkspace(userId: string, name?: string | null) {
     });
     return existing;
   }
+  let created: { id: string };
   try {
-    return await db.tenant.create({
+    created = await db.tenant.create({
       data: {
         name: name?.trim() || "هەژمارەکانم",
         slug: `t-${userId.slice(0, 8)}${userId.slice(-4)}`,
@@ -220,4 +222,11 @@ export async function ensureWorkspace(userId: string, name?: string | null) {
     if (again) return again;
     throw new Error("Could not create a workspace");
   }
+  // A partner's link that brought this person (flag off or no cookie: nothing happens). Never stops a sign-up.
+  try {
+    await attributeNewWorkspace(created.id, userId);
+  } catch {
+    // ignored
+  }
+  return created;
 }

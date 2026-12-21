@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { db } from "@/lib/db";
+import { attributeNewWorkspace } from "@/lib/partners/attribute";
 import { regionOfRequest } from "@/lib/workspace/birth";
 
 /**
@@ -10,7 +11,8 @@ import { regionOfRequest } from "@/lib/workspace/birth";
  */
 export async function ensureShop(userId: string): Promise<string> {
   const region = await regionOfRequest();
-  return db.$transaction(
+  let created = false;
+  const id = await db.$transaction(
     async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
       const owned = await tx.tenant.findMany({
@@ -21,7 +23,7 @@ export async function ensureShop(userId: string): Promise<string> {
       const shop = owned.find((t) => t.kindChosen);
       if (shop) return shop.id;
       const spare = owned.find((t) => !t.kindChosen);
-      const id = spare
+      const tenantId = spare
         ? (await tx.tenant.update({ where: { id: spare.id }, data: { kind: "MERCHANT", kindChosen: true }, select: { id: true } })).id
         : (
             await tx.tenant.create({
@@ -37,11 +39,21 @@ export async function ensureShop(userId: string): Promise<string> {
               select: { id: true },
             })
           ).id;
+      created = !spare;
       await tx.auditLog.create({
-        data: { tenantId: id, actor: "USER", action: "shop.created", reasoning: "Created a workspace for an account that had none.", metadata: { userId, reusedPlaceholder: !!spare } },
+        data: { tenantId, actor: "USER", action: "shop.created", reasoning: "Created a workspace for an account that had none.", metadata: { userId, reusedPlaceholder: !!spare } },
       });
-      return id;
+      return tenantId;
     },
     { timeout: 15_000 },
   );
+  // Only a workspace made just now can come from a partner's link (never a reused spare or an existing one). After the commit; never stops anything.
+  if (created) {
+    try {
+      await attributeNewWorkspace(id, userId);
+    } catch {
+      // ignored
+    }
+  }
+  return id;
 }
