@@ -3,6 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   store: { findFirst: vi.fn(), update: vi.fn() },
   oAuthCredential: { upsert: vi.fn(), deleteMany: vi.fn(), findFirst: vi.fn() },
+  telegramChat: { findMany: vi.fn(), deleteMany: vi.fn() },
+  telegramChatStat: { deleteMany: vi.fn() },
+  telegramContact: { deleteMany: vi.fn() },
+  telegramStart: { deleteMany: vi.fn() },
+  telegramBusinessConnection: { deleteMany: vi.fn() },
+  telegramPost: { deleteMany: vi.fn() },
 }));
 vi.mock("@/lib/db", () => ({ db: h }));
 vi.mock("@/lib/vault", () => ({
@@ -31,11 +37,12 @@ function fetchBy(map: Record<string, () => Response>) {
 beforeEach(() => {
   vi.stubEnv("TELEGRAM_ENABLED", "1");
   vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://gituas.com");
-  for (const m of [h.store, h.oAuthCredential]) for (const f of Object.values(m)) f.mockReset();
+  for (const m of [h.store, h.oAuthCredential, h.telegramChat, h.telegramChatStat, h.telegramContact, h.telegramStart, h.telegramBusinessConnection, h.telegramPost]) for (const f of Object.values(m)) f.mockReset();
   h.store.findFirst.mockResolvedValue({ id: "s1", tenantId: "t1", tgBotId: null });
   h.store.update.mockResolvedValue({});
   h.oAuthCredential.upsert.mockResolvedValue({});
   h.oAuthCredential.deleteMany.mockResolvedValue({ count: 1 });
+  h.telegramChat.findMany.mockResolvedValue([{ id: "c1" }]);
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -56,6 +63,8 @@ describe("connectBot", () => {
     expect(up.create.tokenEncrypted).toBe(`enc(${TOKEN})`);
     const data = h.store.update.mock.calls[0][0].data;
     expect(data.tgBotId).toBe("777");
+    expect(data.tgWebhookVer).toBe(2);
+    expect(hookBody.allowed_updates).toContain("my_chat_member");
     expect(data.tgWebhookSecretHash).toBe(createHash("sha256").update(hookBody.secret_token).digest("hex"));
     expect(data).not.toHaveProperty("pausedReason");
   });
@@ -124,7 +133,7 @@ describe("connectBot", () => {
 });
 
 describe("disconnectBot", () => {
-  it("deletes the webhook and credential, clears only the three columns, returns the old bot id", async () => {
+  it("deletes the webhook and credential, clears the Telegram columns and forgets phase 2 rows, returns the old bot id", async () => {
     const f = fetchBy({});
     vi.stubGlobal("fetch", f);
     h.store.findFirst.mockResolvedValueOnce({ id: "s1", tenantId: "t1", tgBotId: "777" });
@@ -135,7 +144,26 @@ describe("disconnectBot", () => {
     expect(h.oAuthCredential.deleteMany).toHaveBeenCalledWith({
       where: { tenantId: "t1", provider: "TELEGRAM", providerAccountId: "777" },
     });
-    expect(h.store.update.mock.calls[0][0].data).toEqual({ tgBotId: null, tgBotUsername: null, tgWebhookSecretHash: null });
+    expect(h.store.update.mock.calls[0][0].data).toEqual({
+      tgBotId: null,
+      tgBotUsername: null,
+      tgWebhookSecretHash: null,
+      tgWelcome: null,
+      tgWebhookVer: null,
+      tgOrderNotices: null,
+    });
+    expect(h.telegramChatStat.deleteMany).toHaveBeenCalledWith({ where: { chatRowId: { in: ["c1"] } } });
+    for (const m of [h.telegramChat, h.telegramContact, h.telegramStart, h.telegramBusinessConnection, h.telegramPost]) {
+      expect(m.deleteMany).toHaveBeenCalledWith({ where: { storeId: "s1" } });
+    }
+  });
+
+  it("still disconnects when the extra tables are missing", async () => {
+    vi.stubGlobal("fetch", fetchBy({}));
+    h.store.findFirst.mockResolvedValueOnce({ id: "s1", tenantId: "t1", tgBotId: "777" });
+    h.oAuthCredential.findFirst.mockResolvedValueOnce({ tokenEncrypted: `enc(${TOKEN})` });
+    h.telegramChat.findMany.mockRejectedValueOnce(new Error("relation does not exist"));
+    expect(await disconnectBot("s1", "t1")).toEqual({ ok: true, oldBotId: "777" });
   });
 
   it("is a no-op when no bot is connected", async () => {

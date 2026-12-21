@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { deleteWebhook, getMe, setWebhook, tgErrorText } from "./api";
 import { telegramEnabled } from "./flag";
+import { tgAllowedUpdates, tgWebhookVersion } from "./rules";
 
 export type ConnectCode =
   | "bad_format"
@@ -64,7 +65,11 @@ export async function connectBot(storeId: string, tenantId: string, rawToken: st
   if (taken) return fail("bot_in_use", "This bot is already connected to another shop.");
 
   const secret = randomBytes(32).toString("hex");
-  const hook = await setWebhook(token, { url: `${origin}/api/webhooks/telegram/${botId}`, secret });
+  const hook = await setWebhook(token, {
+    url: `${origin}/api/webhooks/telegram/${botId}`,
+    secret,
+    allowedUpdates: tgAllowedUpdates(),
+  });
   if (!hook.ok) return fail("webhook_failed", `Telegram refused the webhook: ${tgErrorText(hook, token)}`);
 
   const name = username ? `@${username}` : null;
@@ -83,7 +88,13 @@ export async function connectBot(storeId: string, tenantId: string, rawToken: st
     });
     await db.store.update({
       where: { id: storeId },
-      data: { tgBotId: botId, tgBotUsername: username, tgWebhookSecretHash: sha256hex(secret), webhooksAt: new Date() },
+      data: {
+        tgBotId: botId,
+        tgBotUsername: username,
+        tgWebhookSecretHash: sha256hex(secret),
+        tgWebhookVer: tgWebhookVersion(),
+        webhooksAt: new Date(),
+      },
     });
   } catch (e) {
     // A unique clash means another store won the race for this bot: its webhook is live, so leave it.
@@ -124,8 +135,20 @@ export async function disconnectBot(storeId: string, tenantId: string): Promise<
   await db.oAuthCredential.deleteMany({ where: { tenantId, provider: "TELEGRAM", providerAccountId: oldBotId } });
   await db.store.update({
     where: { id: storeId },
-    data: { tgBotId: null, tgBotUsername: null, tgWebhookSecretHash: null },
+    data: { tgBotId: null, tgBotUsername: null, tgWebhookSecretHash: null, tgWelcome: null, tgWebhookVer: null, tgOrderNotices: null },
   });
+  // A person who disconnects asks to forget: drop everything Telegram phase 2 kept for this shop. Fails soft (a missing table must not block the disconnect).
+  try {
+    const chats = await db.telegramChat.findMany({ where: { storeId }, select: { id: true } });
+    await db.telegramChatStat.deleteMany({ where: { chatRowId: { in: chats.map((c) => c.id) } } });
+    await db.telegramChat.deleteMany({ where: { storeId } });
+    await db.telegramContact.deleteMany({ where: { storeId } });
+    await db.telegramStart.deleteMany({ where: { storeId } });
+    await db.telegramBusinessConnection.deleteMany({ where: { storeId } });
+    await db.telegramPost.deleteMany({ where: { storeId } });
+  } catch {
+    // Nothing to forget yet, or the extra tables are not applied.
+  }
   return { ok: true, oldBotId };
 }
 
