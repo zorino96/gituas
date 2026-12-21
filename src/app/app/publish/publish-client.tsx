@@ -30,6 +30,8 @@ import { carouselBlock, moveItem, roomFor, withoutCarouselBlocked } from "./caro
 import { fbVideoHint } from "./reel-ui";
 import { ytShortHint } from "./short-ui";
 import { youtubeShortCopy } from "@/lib/i18n/youtube-short";
+import { telegramPublishWords } from "@/lib/i18n/telegram-publish";
+import { TelegramFields, TelegramRow, defaultChannels, telegramComposerProblems, telegramPayload, toggleChannel, useTelegramForm, type TgChannelView } from "./telegram-section";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime";
 const MAX_BYTES = 1024 * 1024 * 1024;
@@ -80,6 +82,7 @@ export function PublishClient({
   scheduled: initialScheduled,
   ai,
   ytPrivate = false,
+  telegramChannels,
 }: {
   workspaceId: string;
   accounts: Record<Target, string | null>;
@@ -93,9 +96,12 @@ export function PublishClient({
   ai?: AiMediaConfig | null;
   /** True only while Google's review keeps every YouTube upload Private (coming-soon "youtube_public"); the note is shown only then. */
   ytPrivate?: boolean;
+  /** The shop's Telegram channels; given only where Telegram is on for the workspace (it is what draws the Telegram row). */
+  telegramChannels?: TgChannelView[];
 }) {
   const t = useT();
   const shortCopy = youtubeShortCopy(useLang());
+  const tgw = telegramPublishWords(useLang());
 
   // media: the files of the post, in order. One file is a normal post; two to ten pictures and/or videos are a carousel (the first is the cover).
   const fileInput = useRef<HTMLInputElement>(null);
@@ -152,6 +158,8 @@ export function PublishClient({
   const chosenAccounts = (): Partial<Record<Target, string[]>> | undefined => {
     const out: Partial<Record<Target, string[]>> = {};
     for (const tg of ["FB", "IG", "TT", "YT"] as Target[]) if (on[tg] && multi(tg)) out[tg] = sel[tg];
+    // Telegram channels are TelegramChat ids; the server takes them even when there is only one.
+    if (telegramChannels && on.TG) out.TG = tgSel;
     return Object.keys(out).length ? out : undefined;
   };
   const toggleAccount = (tg: Target, id: string) =>
@@ -172,6 +180,10 @@ export function PublishClient({
   const [ytDescription, setYtDescription] = useState<string | null>(null);
   const [ytPrivacy, setYtPrivacy] = useState<YtPrivacy | null>(null);
   const [ytKids, setYtKids] = useState<boolean | null>(null);
+  // telegram — which channels, the post options, and the size of each video as picked (the files themselves are uploaded as before)
+  const [tgSel, setTgSel] = useState<string[]>(() => defaultChannels(telegramChannels ?? []));
+  const tgForm = useTelegramForm();
+  const [tgBytes, setTgBytes] = useState<Record<string, number>>({});
 
   // publish
   const [publishing, startPublish] = useTransition();
@@ -241,7 +253,7 @@ export function PublishClient({
       caption,
       media,
       ...(carousel ? { mediaList: list } : {}),
-      targets: (Object.keys(on) as Target[]).filter((k) => on[k]),
+      targets: (Object.keys(on) as Target[]).filter((k) => on[k] && k !== "TG"),
       productId,
       mode,
       runAtLocal,
@@ -259,6 +271,11 @@ export function PublishClient({
   useEffect(() => {
     if (story && (on.TT || on.YT)) setOn((o) => withoutStoryBlocked(o));
   }, [story, on.TT, on.YT]);
+
+  // Telegram has no stories for bots: a Story switches it off (the row says why).
+  useEffect(() => {
+    if (story && on.TG) setOn((o) => ({ ...o, TG: false }));
+  }, [story, on.TG]);
 
   // A carousel goes where it fits: Facebook and TikTok take pictures only, YouTube one video. Those switches go off and say why (below).
   const carouselBlockedOn = (["FB", "TT", "YT"] as Target[]).some((tg) => on[tg] && carouselBlock(tg, list));
@@ -325,6 +342,7 @@ export function PublishClient({
     const patch = (change: Partial<Slot>) => setSlots((s) => s.map((x) => (x.key === slot.key ? { ...x, ...change } : x)));
     const gone = () => !slotsRef.current.some((x) => x.key === slot.key);
     const type = slot.type;
+    if (telegramChannels && type === "VIDEO") setTgBytes((b) => ({ ...b, [slot.key]: file.size }));
     try {
       const info = type === "VIDEO" ? await readDuration(file) : undefined;
       const durationSec = info?.durationSec;
@@ -427,6 +445,15 @@ export function PublishClient({
   if (on.TT && ttIssues.includes("commercial")) blockers.push(t.publish.blockTtCommercial);
   if (on.TT && ttIssues.includes("branded-private")) blockers.push(t.publish.blockTtBranded);
   if (on.TT && ttIssues.includes("duration")) blockers.push(t.publish.blockTtDuration);
+  const tgProblems =
+    on.TG && !story
+      ? telegramComposerProblems(
+          { caption, count: list.length, split: tgForm.form.split, videoBytes: slots.flatMap((x) => (x.media && x.type === "VIDEO" && tgBytes[x.key] ? [tgBytes[x.key]] : [])) },
+          tgw,
+        )
+      : [];
+  if (on.TG && !tgSel.length) blockers.push(tgw.blockPickChannel);
+  blockers.push(...tgProblems);
   if (later && !runAtLocal) blockers.push(t.publish.blockPickTime);
 
   /** The Facebook video choice, sent only when it matters: a Facebook post of one video that is not a story. */
@@ -452,6 +479,7 @@ export function PublishClient({
               tiktok: on.TT ? { privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, branded } : undefined,
               accounts: chosenAccounts(),
               youtube: on.YT ? youtube : undefined,
+              ...(on.TG ? { telegram: telegramPayload(tgForm.form) } : {}),
 
               productId: productId || undefined,
               ...fbVideoFields(),
@@ -476,7 +504,7 @@ export function PublishClient({
       const r = await schedulePublishAction(
         story
           ? { caption: "", targets, media: media ?? undefined, accounts: chosenAccounts(), surface: "STORY" }
-          : { caption, targets, media: media ?? undefined, ...(carousel ? { mediaList: list } : {}), productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts(), ...fbVideoFields() },
+          : { caption, targets, media: media ?? undefined, ...(carousel ? { mediaList: list } : {}), productId: productId || undefined, youtube: on.YT ? youtube : undefined, accounts: chosenAccounts(), ...fbVideoFields(), ...(on.TG ? { telegram: telegramPayload(tgForm.form) } : {}) },
         runAtLocal,
         zone,
       );
@@ -542,6 +570,7 @@ export function PublishClient({
     setResults(null);
     setTtStatus(null);
     ttForm.reset();
+    tgForm.reset();
     setProductId("");
     setYtTitle(null);
     setYtDescription(null);
@@ -958,6 +987,19 @@ export function PublishClient({
             </Fragment>
           );
         })}
+        {telegramChannels && (
+          <TelegramRow
+            t={t}
+            w={tgw}
+            channels={telegramChannels}
+            account={accounts.TG}
+            on={on.TG}
+            storyBlocked={story}
+            selected={tgSel}
+            onToggle={() => setOn((o) => ({ ...o, TG: !o.TG }))}
+            onPick={(id) => setTgSel((x) => toggleChannel(x, id))}
+          />
+        )}
       </div>
 
       {/* youtube — the person sets title, description and privacy for every upload */}
@@ -1018,6 +1060,11 @@ export function PublishClient({
 
       {/* tiktok — the audited elements, all of them */}
       {on.TT && <TikTokFields t={t} tt={tt} error={ttError} isVideo={isVideo} form={ttForm.form} set={ttForm.set} />}
+
+      {/* telegram — silent, protect, pin, link preview, long text as a second message, and the live limits */}
+      {telegramChannels && on.TG && !story && (
+        <TelegramFields w={tgw} form={tgForm.form} set={tgForm.set} textLength={caption.trim().length} count={list.length} problems={tgProblems} />
+      )}
 
       {/* when */}
       <div className="gm-card" style={{ marginTop: 14 }}>

@@ -11,9 +11,12 @@ import type { AutoDraft } from "@/lib/shop/autopilot";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { isSoon } from "@/lib/platform/coming-soon";
+import { listChannels } from "@/lib/telegram/channels";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { loadAccountLists, loadConnections, requireWorkspace } from "../data";
 import type { AiMediaConfig, AiRefView } from "./ai-media-panel";
 import { PublishClient } from "./publish-client";
+import type { TgChannelView } from "./telegram-section";
 import { listScheduled } from "./schedule-actions";
 
 // Instagram video containers are polled for up to ~45 s before publishing.
@@ -31,7 +34,9 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
   }
   const { to, studio: studioId, auto } = await searchParams;
   // "?to=TT" or "?to=YT": open with only that platform on (the videos list's one-click links).
-  const targets = (typeof to === "string" ? to.split(",") : []).filter((x): x is "TT" | "YT" | "FB" | "IG" => ["TT", "YT", "FB", "IG"].includes(x));
+  const tgOn = telegramEnabledFor(ws.id);
+  // "?to=TG" is read only where Telegram is on; elsewhere it is ignored like any unknown value.
+  const targets = (typeof to === "string" ? to.split(",") : []).filter((x): x is "TT" | "YT" | "FB" | "IG" | "TG" => ["TT", "YT", "FB", "IG", ...(tgOn ? ["TG"] : [])].includes(x));
   const [lists, conns, products, scheduled, studio] = await Promise.all([
     loadAccountLists(ws.id),
     loadConnections(ws.id),
@@ -63,6 +68,17 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
         ...(targets.length ? { targets } : {}),
       }
     : undefined;
+
+  // Telegram channels of the workspace's shop (a TelegramChat row each); undefined keeps the page exactly as it was without Telegram.
+  let telegramChannels: TgChannelView[] | undefined;
+  if (tgOn) {
+    // Fails soft (no Telegram row) if the Telegram columns are not there yet.
+    const rows = await db.store
+      .findFirst({ where: { tenantId: ws.id, tgBotId: { not: null } }, orderBy: { createdAt: "asc" }, select: { id: true } })
+      .then((st) => (st ? listChannels(st.id) : []))
+      .catch(() => []);
+    telegramChannels = rows.map((c) => ({ id: c.id, name: c.title ?? (c.username ? `@${c.username}` : c.chatId), canPost: c.canPost }));
+  }
 
   // "Create it with AI": a picture or a video, for a shop. Offered by what the plans give.
   let ai: AiMediaConfig | null = null;
@@ -118,9 +134,10 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
           IG: conns.META_INSTAGRAM.connected ? (conns.META_INSTAGRAM.name ?? t.platform.IG) : null,
           TT: conns.TIKTOK.connected ? (conns.TIKTOK.name ?? t.platform.TT) : null,
           YT: conns.YOUTUBE.connected ? (conns.YOUTUBE.name ?? t.platform.YT) : null,
-          TG: null, // the Telegram chip comes with the composer (TP20)
+          TG: telegramChannels?.some((c) => c.canPost) ? telegramChannels.filter((c) => c.canPost).map((c) => c.name).join(t.fmt.listSep) : null,
         }}
         accountLists={{ FB: lists.META_FACEBOOK, IG: lists.META_INSTAGRAM, TT: lists.TIKTOK, YT: lists.YOUTUBE, TG: [] }}
+        {...(telegramChannels ? { telegramChannels } : {})}
       />
     </>
   );
