@@ -1005,6 +1005,12 @@ model Store {
   tgBotUsername     String?
   /// sha256 hex of the webhook secret token; the secret itself is never stored.
   tgWebhookSecretHash String?
+  /// Greeting text sent on /start (Telegram phase 2). Null = the default greeting.
+  tgWelcome         String?
+  /// Version of the allowed_updates list last set on the bot's webhook (Telegram phase 2).
+  tgWebhookVer      Int?
+  /// Order notices to buyers on Telegram (TP23). Null or false = off.
+  tgOrderNotices    Boolean?
   /// The number's two-step PIN set at registration, vault-encrypted.
   waPinEncrypted    String?
   /// The shop pin sent to buyers as a WhatsApp location message (G-21). Null = not set.
@@ -1829,4 +1835,102 @@ model ModelOverlay {
   updatedAt DateTime @updatedAt
 
   @@index([kind, createdAt])
+}
+
+/// Telegram phase 2: a group, supergroup or channel the store's bot is in.
+model TelegramChat {
+  id        String    @id @default(cuid())
+  storeId   String
+  tenantId  String
+  /// Telegram chat id as text (channels are negative, -100...).
+  chatId    String
+  /// channel | supergroup | group
+  kind      String
+  title     String?
+  username  String?
+  canPost   Boolean   @default(false)
+  autopost  Boolean   @default(false)
+  members   Int?
+  membersAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([storeId, chatId])
+  @@index([tenantId])
+}
+
+/// Daily member count of a TelegramChat, for the growth chart.
+model TelegramChatStat {
+  id        String   @id @default(cuid())
+  chatRowId String
+  /// YYYY-MM-DD
+  day       String
+  members   Int
+  createdAt DateTime @default(now())
+
+  @@unique([chatRowId, day])
+}
+
+/// A message the store posted to a Telegram chat (channel or group).
+model TelegramPost {
+  id              String    @id @default(cuid())
+  storeId         String
+  tenantId        String
+  chatId          String
+  messageId       String
+  /// text | photo | video | album | document | poll
+  kind            String
+  /// First 200 characters of the text.
+  preview         String?
+  /// Comma list of message ids for an album.
+  albumIds        String?
+  pinned          Boolean   @default(false)
+  deletedAt       DateTime?
+  scheduledPostId String?
+  publishedAt     DateTime  @default(now())
+
+  @@unique([storeId, chatId, messageId])
+  @@index([storeId, publishedAt])
+}
+
+/// A person who wrote to the store's Telegram bot in a private chat.
+model TelegramContact {
+  id           String   @id @default(cuid())
+  storeId      String
+  /// The private chat id (= the user id).
+  chatId       String
+  name         String?
+  handle       String?
+  lang         String?
+  startPayload String?
+  blockedBot   Boolean  @default(false)
+  ownerBlocked Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+
+  @@unique([storeId, chatId])
+}
+
+/// A /start deep-link payload a person opened the bot with (t.me/<bot>?start=<payload>).
+model TelegramStart {
+  id        String   @id @default(cuid())
+  storeId   String
+  chatId    String
+  payload   String
+  createdAt DateTime @default(now())
+
+  @@index([storeId, payload])
+}
+
+/// A Telegram Business connection (Phase 2 Business mode; TELEGRAM_BUSINESS=1).
+model TelegramBusinessConnection {
+  id           String   @id @default(cuid())
+  storeId      String
+  connectionId String   @unique
+  userChatId   String
+  canReply     Boolean  @default(false)
+  rights       Json?
+  isEnabled    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
