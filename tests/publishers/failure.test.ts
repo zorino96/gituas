@@ -132,6 +132,7 @@ const FILES = [
   "publishers/youtube-resumable.ts",
   "publishers/tiktok.ts",
   "publishers/tiktok-upload.ts",
+  "publishers/telegram.ts",
   "merchant/publish-core.ts",
 ];
 
