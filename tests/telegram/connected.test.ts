@@ -54,9 +54,13 @@ describe("trial accounts", () => {
     [{ waPhoneNumberId: "w" }, [{ platform: "WA_NUMBER", externalId: "w" }]],
     [{ fbPageId: "f", tgBotId: null }, [{ platform: "FB_PAGE", externalId: "f" }]],
     [{}, []],
-    [{ tgBotId: "123" }, [{ platform: "TG_BOT", externalId: "123" }]],
   ])("accountsOfStore(%j)", (s, out) => {
     expect(accountsOfStore(s)).toEqual(out);
+  });
+  it("a bot counts only while Telegram is on", () => {
+    expect(accountsOfStore({ tgBotId: "123" })).toEqual([]);
+    vi.stubEnv("TELEGRAM_ENABLED", "1");
+    expect(accountsOfStore({ tgBotId: "123" })).toEqual([{ platform: "TG_BOT", externalId: "123" }]);
   });
 });
 
