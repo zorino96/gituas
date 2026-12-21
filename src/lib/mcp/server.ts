@@ -71,6 +71,10 @@ const CHAT_FILE_RULE =
 const OPENAI_FILE_RULE =
   " A picture made by ChatGPT's image tool that gives no file reference cannot be passed to add_chat_files: for it the upload link is the last step, not the first. A picture made with code (Python) is saved in /mnt/data and can be passed as that file.";
 
+/** Claude only: it sends a chat's files only to a connector added from its directory; one added by its address is refused on Claude's side, before Gituas sees the call. */
+const CLAUDE_FILE_RULE =
+  " If Claude says files cannot be sent to this connector (not available from here, or the connector is custom), Gituas was added by its address: tell the user once, in their language, to remove Gituas in Settings, Connectors and add it again from Browse connectors (search Gituas), then start a new chat. For the file of this chat, call get_upload_link now.";
+
 /** Every tool one caller may be offered: ChatGPT, and Claude where its file transfers are switched on, each have their own add_chat_files. */
 type Caller = Pick<McpAuth, "client" | "fromClaude" | "fromGemini" | "uploadDeclared" | "tenantId">;
 
@@ -86,7 +90,7 @@ const fileRuleFirst = (text: string, rule = CHAT_FILE_RULE): string => `${rule} 
 /** The instructions for one caller. ChatGPT gets no payment link (plan-voice.ts), so its instructions name none; every other app reads instructionsNow() as it is. */
 export function instructionsFor(auth: Caller): string {
   const text = instructionsNow();
-  if (claudeFilesFor(auth)) return fileRuleFirst(text);
+  if (claudeFilesFor(auth)) return fileRuleFirst(text, CHAT_FILE_RULE + CLAUDE_FILE_RULE);
   if (geminiWaits(auth)) return fileRuleFirst(text, GEMINI_FILE_RULE);
   if (auth.client !== "openai") return text;
   return fileRuleFirst(text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan."), CHAT_FILE_RULE + OPENAI_FILE_RULE);

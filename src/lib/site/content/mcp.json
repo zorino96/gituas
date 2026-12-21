@@ -298,7 +298,7 @@
     "confirmNote": "Publishing, public replies, private messages and the other tools marked below act in public or reach a customer at once, and the connector cannot undo them. The AI has to show you the exact text and wait for your yes. Deleting a post, editing a published post and blocking a person work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your Facebook Page, and copy the address https://gituas.com/mcp.",
-     "Add that address as a custom connector in Claude, ChatGPT, OpenCode or Claude Code, choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Ask for something small first, such as listing your Facebook posts. Then ask for an action and read the text the AI shows you before you say yes."
     ],
     "faq": [
@@ -435,7 +435,7 @@
     "confirmNote": "Posting, commenting on a post, replying to a mention and deleting a comment are marked as destructive: they are public at once and the connector cannot undo them. The AI has to show you the caption and the settings and wait for your yes. Deleting a comment works in two steps: the first call only says what would be deleted, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your Instagram professional account, and copy the address https://gituas.com/mcp.",
-     "Add that address as a custom connector in Claude, ChatGPT, OpenCode or Claude Code, choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Start with a read, such as how your last posts did. Then ask for a post, and check the caption and the settings the AI shows you before you say yes."
     ],
     "faq": [
@@ -571,7 +571,7 @@
     "confirmNote": "Sending a template, a location, an order notice or any message reaches a real customer at once and cannot be unsent, so the AI shows you the filled text and waits for your yes. Deleting a template and blocking a customer work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your WhatsApp Business number, and copy the address https://gituas.com/mcp.",
-     "Add that address as a custom connector in Claude, ChatGPT, OpenCode or Claude Code, choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Start with a read, such as listing your templates or checking the number's health. Then ask for a message, and read the filled text before you say yes."
     ],
     "faq": [
@@ -706,7 +706,7 @@
     "confirmNote": "None of the TikTok tools publishes by itself. Reading a post's status, the rules of your account and a boost plan changes nothing. The prepared post is finished only when you open the personal link and press Post on TikTok's own page, so that step is your confirm.",
     "steps": [
      "Open Gituas, connect your TikTok account, and copy the address https://gituas.com/mcp.",
-     "Add that address as a custom connector in Claude, ChatGPT, OpenCode or Claude Code, choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Ask for a boost plan or the rules of your account first. Then ask for a prepared post, open the link the AI gives you and press Post when the settings are right."
     ],
     "faq": [
@@ -842,7 +842,7 @@
     "confirmNote": "Uploading a video changes what the public sees and cannot be undone through this connector, so the AI shows you the title and the settings and waits for your yes. Setting a thumbnail also changes what the public sees, so you confirm the picture first. Reading statistics changes nothing.",
     "steps": [
      "Open Gituas, connect your YouTube channel, and copy the address https://gituas.com/mcp.",
-     "Add that address as a custom connector in Claude, ChatGPT, OpenCode or Claude Code, choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Ask for your video statistics first. Then ask for the personal upload link, upload the file, and ask for the upload; check the title and the settings before you say yes."
     ],
     "faq": [
