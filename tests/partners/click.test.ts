@@ -7,6 +7,7 @@ const upsert = vi.fn(async (..._a: unknown[]) => ({}));
 vi.mock("@/lib/db", () => ({ db: { partner: { findUnique: (a: never) => findUnique(a) }, partnerClick: { upsert: (a: unknown) => upsert(a) } } }));
 
 import { GET, HEAD } from "@/app/r/[code]/route";
+import { resetSeenClicks, seenClicks, SEEN_MAX } from "@/lib/partners/click-guard";
 import { baghdadDay } from "@/lib/partners/cookies";
 
 const BROWSER = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile Safari/604.1";
@@ -17,6 +18,7 @@ function req(code: string, headers: Record<string, string> = {}, method = "GET")
 }
 
 beforeEach(() => {
+  resetSeenClicks();
   vi.stubEnv("PARTNERS_ENABLED", "1");
   for (const k of Object.keys(partners)) delete partners[k];
   partners.ahmad = { id: "p1", code: "ahmad", active: true };
@@ -106,6 +108,48 @@ describe("/r/<code>", () => {
     expect(head.status).toBe(302);
     expect(head.headers.get("set-cookie")).toBeNull();
     expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("a client that sends no cookie back counts once a day, not on every reload", async () => {
+    for (let i = 0; i < 5; i++) expect((await GET(...req("ahmad", { "x-real-ip": "5.5.5.5" }))).status).toBe(302);
+    expect(upsert).toHaveBeenCalledTimes(1);
+  });
+
+  it("another address, another browser or another partner's link counts separately", async () => {
+    await GET(...req("ahmad", { "x-real-ip": "5.5.5.5" }));
+    await GET(...req("ahmad", { "x-real-ip": "6.6.6.6" }));
+    await GET(...req("ahmad", { "x-real-ip": "5.5.5.5", "user-agent": BROWSER.replace("iPhone", "Pixel") }));
+    await GET(...req("zana", { "x-real-ip": "5.5.5.5" }));
+    expect(upsert).toHaveBeenCalledTimes(4);
+  });
+
+  it("only a GET from a browser-like user agent counts and sets cookies", async () => {
+    for (const ua of ["curl/8.4.0", "python-requests/2.31", "node-fetch/1.0", "Mozilla/5.0", "okhttp/4.9.0 Linux some-long-agent", "Mozilla/5.0 (compatible; Some Bot/1.0; +http://x.example) AppleWebKit/537.36", "x".repeat(600)]) {
+      const res = await GET(...req("ahmad", { "user-agent": ua }));
+      expect(res.status, ua).toBe(302);
+      expect(res.headers.get("set-cookie"), ua).toBeNull();
+    }
+    expect(upsert).not.toHaveBeenCalled();
+    expect(seenClicks()).toBe(0);
+    expect((await GET(...req("ahmad", { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0" }))).headers.get("set-cookie")).toMatch(/gituas_ref=ahmad/);
+    expect(upsert).toHaveBeenCalledTimes(1);
+  });
+
+  it("the in-memory set holds hashes only and stays capped", async () => {
+    for (let i = 0; i < 25; i++) await GET(...req("ahmad", { "x-real-ip": `8.8.${i}.1` }));
+    expect(seenClicks()).toBe(25);
+    expect(SEEN_MAX).toBeLessThanOrEqual(100_000);
+    const { firstClickToday } = await import("@/lib/partners/click-guard");
+    resetSeenClicks();
+    for (let i = 0; i < SEEN_MAX + 10; i++) firstClickToday(`ip${i}`, "ua", "2026-01-01", "ahmad");
+    expect(seenClicks()).toBe(SEEN_MAX);
+  });
+
+  it("a count that failed to save lets the same client count on its next visit", async () => {
+    upsert.mockRejectedValueOnce(new Error("db"));
+    await GET(...req("ahmad", { "x-real-ip": "5.5.5.5" }));
+    await GET(...req("ahmad", { "x-real-ip": "5.5.5.5" }));
+    expect(upsert).toHaveBeenCalledTimes(2);
   });
 
   it("a failing count still redirects, and the day marker is not set", async () => {

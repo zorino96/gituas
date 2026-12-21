@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
 import { publicUrl, rootLang } from "@/lib/hosts";
-import { isCrawler } from "@/lib/i18n/bots";
 import { LANG_COOKIE } from "@/lib/i18n/lang";
+import { browserLike, firstClickToday, forgetClick } from "@/lib/partners/click-guard";
 import { cleanCode } from "@/lib/partners/code";
 import { baghdadDay, REF_COOKIE, REF_DAY_COOKIE, refCookieOptions, refDayCookieOptions } from "@/lib/partners/cookies";
 import { partnersEnabled } from "@/lib/partners/flag";
@@ -30,8 +31,10 @@ async function visit(req: NextRequest, ctx: Ctx, counts: boolean): Promise<Respo
     if (!code) return res;
     const partner = await db.partner.findUnique({ where: { code }, select: { id: true, code: true, active: true } });
     if (!partner?.active) return res;
-    // Link-preview bots, crawlers and HEAD checks get the redirect only: they are not people.
-    if (!counts || isCrawler(req.headers.get("user-agent"))) return res;
+    // Only a GET from a browser-like user agent counts. Link-preview bots, crawlers, scripts and HEAD checks get the redirect only.
+    const ua = req.headers.get("user-agent") ?? "";
+    if (!counts || !browserLike(ua)) return res;
+    const ip = clientIp(req.headers);
 
     // First touch wins: the cookie is written only when the browser has no valid one (a known, active partner).
     const held = cleanCode(req.cookies.get(REF_COOKIE)?.value);
@@ -50,7 +53,8 @@ async function visit(req: NextRequest, ctx: Ctx, counts: boolean): Promise<Respo
 
     // One count per browser per Baghdad day, across all partners. A count that fails is simply lost; the visitor never sees it.
     const today = baghdadDay(new Date());
-    if (req.cookies.get(REF_DAY_COOKIE)?.value !== today) {
+    // Without the day cookie, this process still counts one client (ip + user agent, hashed in memory only) once a day.
+    if (req.cookies.get(REF_DAY_COOKIE)?.value !== today && firstClickToday(ip, ua, today, partner.code)) {
       try {
         const day = new Date(`${today}T00:00:00.000Z`);
         await db.partnerClick.upsert({
@@ -60,7 +64,7 @@ async function visit(req: NextRequest, ctx: Ctx, counts: boolean): Promise<Respo
         });
         res.cookies.set(REF_DAY_COOKIE, today, refDayCookieOptions());
       } catch {
-        // the redirect still happens
+        forgetClick(ip, ua, today, partner.code); // the count was lost: the same client may count on its next visit
       }
     }
   } catch {
