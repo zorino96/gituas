@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useLang } from "@/lib/i18n/client";
 import { telegramWords } from "@/lib/i18n/telegram";
 import { sendTelegramReplyAction, type TgLine } from "./inbox-actions";
+import { MediaBar } from "./media-bar";
 
 const MAX_TEXT = 4096;
 
@@ -60,6 +61,13 @@ export function Thread({ chatId, name, lines, onSent }: { chatId: string; name: 
       <button type="button" className="gm-btn" onClick={send} disabled={pending || !text.trim()}>
         {pending ? w.sending : w.send}
       </button>
+      <MediaBar
+        chatId={chatId}
+        onSent={() => {
+          setResting(true);
+          onSent();
+        }}
+      />
       {resting ? <p className="gm-ok">{w.sent} {w.botResting}</p> : <p className="gm-hint">{w.botResting}</p>}
       {error ? <p className="gm-err">{error}</p> : null}
     </div>
