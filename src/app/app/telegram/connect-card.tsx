@@ -4,16 +4,15 @@ import { useState, useTransition } from "react";
 
 import { useLang } from "@/lib/i18n/client";
 import { telegramWords } from "@/lib/i18n/telegram";
+import { telegramGuideWords } from "@/lib/i18n/telegram-guide";
 import { connectTelegramAction, disconnectTelegramAction } from "./actions";
-
-// "@BotFather" and "/newbot" inside Kurdish or Arabic text: isolate the Latin bits, or the browser
-// moves the @ and / to the wrong end ("BotFather@").
-function Ltr({ text }: { text: string }) {
-  return text.split(/([@/]?[A-Za-z][\w.]*)/).map((part, i) => (i % 2 ? <bdi key={i} dir="ltr">{part}</bdi> : part));
-}
+import { Guide } from "./guide";
+import { Ltr } from "./ltr";
 
 export function ConnectCard({ connected }: { connected: { username: string } | null }) {
-  const w = telegramWords(useLang());
+  const lang = useLang();
+  const w = telegramWords(lang);
+  const g = telegramGuideWords(lang);
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -48,15 +47,17 @@ export function ConnectCard({ connected }: { connected: { username: string } | n
           <button type="button" className="gm-btn quiet" onClick={disconnect} disabled={pending}>
             {w.disconnect}
           </button>
+          <Guide part="test" username={connected.username} open={false} compact />
+          <Guide part="channel" username={connected.username} open={false} compact />
+          <Guide part="help" username={connected.username} open={false} compact />
         </>
       ) : (
         <>
-          <p className="gm-hint">{w.stepsTitle}</p>
-          <ol className="gm-hint">
-            <li><Ltr text={w.step1} /></li>
-            <li><Ltr text={w.step2} /></li>
-            <li><Ltr text={w.step3} /></li>
-          </ol>
+          <Guide part="create" />
+          <div className="gm-note warn">
+            <b>{g.tokenWarning.title}</b>
+            <p><Ltr text={g.tokenWarning.body} /></p>
+          </div>
           <div className="gm-field">
             <label htmlFor="tg-token">{w.tokenLabel}</label>
             <input
@@ -73,7 +74,7 @@ export function ConnectCard({ connected }: { connected: { username: string } | n
           <button type="button" className="gm-btn" onClick={connect} disabled={pending || !token.trim()}>
             {pending ? w.connecting : w.connect}
           </button>
-          <p className="gm-hint">{w.privacy}</p>
+          <p className="gm-hint">{g.consent}</p>
         </>
       )}
       {error ? <p className="gm-err">{error}</p> : null}
