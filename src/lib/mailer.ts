@@ -35,37 +35,40 @@ export async function sendEmail(msg: { to: string; subject: string; text: string
 }
 
 type CodeCopy = { brand: string; subject: (code: string) => string; lead: Record<keyof typeof CODE_PURPOSES, string>; valid: string; ignore: Record<keyof typeof CODE_PURPOSES, string> };
-const CODE_PURPOSES = { signup: 1, reset: 1 } as const;
+const CODE_PURPOSES = { signup: 1, reset: 1, partner: 1 } as const;
 
 const CODE_COPY: Record<Lang, CodeCopy> = {
   ckb: {
     brand: "گیتواس",
     subject: (code) => `کۆدی گیتواس: ${code}`,
-    lead: { signup: "کۆدی دڵنیاکردنەوەی هەژمارەکەت", reset: "کۆدی دانانی وشەی نهێنیی نوێ" },
+    lead: { signup: "کۆدی دڵنیاکردنەوەی هەژمارەکەت", reset: "کۆدی دانانی وشەی نهێنیی نوێ", partner: "کۆدی کردنەوەی داشبۆردی هاوبەشی گیتواس" },
     valid: "ئەم کۆدە بۆ ١٠ خولەک کار دەکات.",
     ignore: {
       signup: "ئەگەر تۆ خۆت تۆمار نەکردووە، ئەم ئیمەیڵە پشتگوێ بخە.",
       reset: "ئەگەر تۆ داوای ئەمەت نەکردووە، ئەم ئیمەیڵە پشتگوێ بخە — وشەی نهێنییەکەت ناگۆڕدرێت.",
+      partner: "ئەگەر تۆ داوای ئەمەت نەکردووە، ئەم ئیمەیڵە پشتگوێ بخە.",
     },
   },
   ar: {
     brand: "Gituas",
     subject: (code) => `رمز Gituas: ${code}`,
-    lead: { signup: "رمز تأكيد حسابك", reset: "رمز تعيين كلمة مرور جديدة" },
+    lead: { signup: "رمز تأكيد حسابك", reset: "رمز تعيين كلمة مرور جديدة", partner: "رمز فتح لوحة شريك Gituas" },
     valid: "يعمل هذا الرمز لمدة ١٠ دقائق.",
     ignore: {
       signup: "إذا لم تسجّل بنفسك، تجاهل هذه الرسالة.",
       reset: "إذا لم تطلب ذلك، تجاهل هذه الرسالة — لن تتغير كلمة مرورك.",
+      partner: "إذا لم تطلب ذلك، تجاهل هذه الرسالة.",
     },
   },
   en: {
     brand: "Gituas",
     subject: (code) => `Your Gituas code: ${code}`,
-    lead: { signup: "Your code to confirm your account", reset: "Your code to set a new password" },
+    lead: { signup: "Your code to confirm your account", reset: "Your code to set a new password", partner: "Your code to open your Gituas partner dashboard" },
     valid: "This code works for 10 minutes.",
     ignore: {
       signup: "If you did not sign up yourself, ignore this email.",
       reset: "If you did not ask for this, ignore this email. Your password will not change.",
+      partner: "If you did not ask for this, ignore this email.",
     },
   },
 };

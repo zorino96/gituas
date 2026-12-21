@@ -24,7 +24,7 @@ describe("codeEmail follows the reader's language", () => {
     expect(m.html).not.toMatch(/[ۆێڕڵە]/);
   });
   it("always carries the code, large and left to right, in every language and purpose", () => {
-    for (const lang of ["ckb", "ar", "en"] as const) for (const p of ["signup", "reset"] as const) {
+    for (const lang of ["ckb", "ar", "en"] as const) for (const p of ["signup", "reset", "partner"] as const) {
       const m = codeEmail("246810", p, lang);
       expect(m.html).toContain('dir="ltr"');
       expect(m.html).toContain("246810");

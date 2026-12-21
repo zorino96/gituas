@@ -17,8 +17,8 @@ import { ckb, type Dict } from "@/lib/i18n/ckb";
 import type { Lang } from "@/lib/i18n/lang";
 import { codeEmail, sendEmail } from "@/lib/mailer";
 
-/** What a code proves: a new account's address, or the right to set a new password. */
-export type CodePurpose = "signup" | "reset";
+/** What a code proves: a new account's address, the right to set a new password, or a partner's right to open the partner dashboard. */
+export type CodePurpose = "signup" | "reset" | "partner";
 
 type Failure = { ok: false; error: string; field: "code" | "email" };
 
