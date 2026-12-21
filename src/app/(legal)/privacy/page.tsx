@@ -404,9 +404,13 @@ export default function PrivacyPage() {
       <H2>9. Cookies</H2>
       <P>
         We use essential cookies, to keep you signed in and to secure your session. We do not use
-        advertising or tracking cookies from other companies. Two exceptions. First, our own
+        advertising or tracking cookies from other companies. A few exceptions. First, our own
         first-party cookie that keeps where a sign-up came from (see &sect;2); it lasts at most 30 days
-        and is read only by Gituas. Second, the page where you connect a WhatsApp number
+        and is read only by Gituas. Second, our partner program: when you open a partner&rsquo;s link
+        (gituas.com/r/&hellip;) we set two first-party cookies, <Strong>gituas_ref</Strong> (60 days), which
+        remembers only which partner&rsquo;s link you used, and <Strong>gituas_ref_d</Strong> (one day), a marker that
+        this click was already counted today. A partner who signs in to their own dashboard also gets a
+        session cookie, <Strong>gituas_partner</Strong> (30 days); no one else receives it. Third, the page where you connect a WhatsApp number
         loads Meta&rsquo;s Facebook SDK to run Meta&rsquo;s sign-up window, and Meta may set its own
         cookies there under the{" "}
         <ExtLink href="https://www.facebook.com/privacy/policies/cookies/">Meta Cookies Policy</ExtLink>.
