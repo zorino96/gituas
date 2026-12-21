@@ -1,4 +1,4 @@
-// A buyer's photo or document on Telegram -> a copy in our own storage (the Telegram twin of storeWaMedia).
+// A buyer's photo, video or document on Telegram -> a copy in our own storage (the Telegram twin of storeWaMedia).
 // Telegram file ids stay valid, but the download link lives about an hour, so the file is fetched when the
 // message arrives and kept under tg-in/<store>/…; its address goes in the row's `audioUrl` column and the
 // inbox shows it. Nothing here sends anything, spends credits or reads the file with AI.
@@ -10,15 +10,16 @@ import { tgTokenFor } from "./account";
 
 const MB = 1024 * 1024;
 /** The most bytes kept per type; Telegram's own download limit is 20 MB. */
-export const TG_MEDIA_CAPS = { image: 5 * MB, document: 15 * MB } as const;
+export const TG_MEDIA_CAPS = { image: 5 * MB, document: 15 * MB, video: 20 * MB } as const;
 const TG_HARD_CAP = 20 * MB;
 /** Lookup + download together may take this long (the webhook's background work has 60 s). */
 export const TG_MEDIA_BUDGET_MS = 40_000;
 
-export type TgMediaRef = { type: "image" | "document"; fileId: string; mime: string | null; name?: string | null; size?: number | null };
+export type TgMediaRef = { type: "image" | "document" | "video"; fileId: string; mime: string | null; name?: string | null; size?: number | null };
 
 /** Photos arrive without a mime: Telegram re-encodes them as JPEG. */
-const mimeOf = (ref: TgMediaRef): string => (ref.type === "image" && !ref.mime ? "image/jpeg" : (ref.mime ?? "").split(";")[0].trim().toLowerCase());
+const mimeOf = (ref: TgMediaRef): string =>
+  !ref.mime && ref.type !== "document" ? (ref.type === "image" ? "image/jpeg" : "video/mp4") : (ref.mime ?? "").split(";")[0].trim().toLowerCase();
 
 async function readCapped(res: Response, cap: number): Promise<Uint8Array | null> {
   if (Number(res.headers.get("content-length") ?? 0) > cap) return null;

@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   store: { findUnique: vi.fn() },
-  conversationMessage: { create: vi.fn() },
+  conversationMessage: { create: vi.fn(), updateMany: vi.fn() },
+  product: { findFirst: vi.fn() },
+  telegramContact: { upsert: vi.fn() },
+  telegramStart: { create: vi.fn() },
+  threadPause: { count: vi.fn() },
+  recordMember: vi.fn(),
+  send: vi.fn(),
   processMessage: vi.fn(),
   transcribe: vi.fn(),
   storeMedia: vi.fn(),
@@ -20,6 +26,8 @@ vi.mock("@/lib/shop/voice-note", () => ({ transcribeVoiceNote: h.transcribe }));
 vi.mock("@/lib/ops-log", () => ({ opsLog: h.opsLog }));
 vi.mock("@/lib/telegram/media", () => ({ storeTgMedia: h.storeMedia }));
 vi.mock("@/lib/telegram/api", () => ({ answerCallbackQuery: h.answer }));
+vi.mock("@/lib/telegram/channels", () => ({ recordMyChatMember: h.recordMember }));
+vi.mock("@/lib/telegram/send", () => ({ sendTgMessage: h.send }));
 vi.mock("@/lib/telegram/account", async () => {
   const actual = await vi.importActual<typeof import("@/lib/telegram/account")>("@/lib/telegram/account");
   return { ...actual, tgTokenFor: h.tokenFor };
@@ -29,7 +37,10 @@ import { GET, POST } from "@/app/api/webhooks/telegram/[botId]/route";
 
 const SECRET = "s3cret_value";
 const HASH = createHash("sha256").update(SECRET).digest("hex");
-const STORE = { id: "s1", tenantId: "t1", tgBotId: "123456", tgWebhookSecretHash: HASH, automationEnabled: true };
+const STORE = {
+  id: "s1", tenantId: "t1", tgBotId: "123456", tgWebhookSecretHash: HASH, automationEnabled: true,
+  name: "Nawa", videoLang: null, tgWelcome: null, aiNotice: false, tenant: { region: "iraq" },
+};
 
 async function call(body: unknown, opts: { secret?: string | null; botId?: string; raw?: string } = {}) {
   const headers: Record<string, string> = { "content-type": "application/json" };
@@ -52,7 +63,10 @@ const textUpdate = (text = "salam", chatType = "private") => ({
 beforeEach(() => {
   vi.stubEnv("TELEGRAM_ENABLED", "1");
   vi.spyOn(console, "error").mockImplementation(() => {});
-  for (const f of [h.store.findUnique, h.conversationMessage.create, h.processMessage, h.transcribe, h.storeMedia, h.tokenFor, h.answer, h.opsLog]) f.mockReset();
+  for (const f of [
+    h.store.findUnique, h.conversationMessage.create, h.conversationMessage.updateMany, h.processMessage, h.transcribe, h.storeMedia, h.tokenFor,
+    h.answer, h.opsLog, h.product.findFirst, h.telegramContact.upsert, h.telegramStart.create, h.threadPause.count, h.recordMember, h.send,
+  ]) f.mockReset();
   h.order.length = 0;
   h.store.findUnique.mockResolvedValue(STORE);
   h.conversationMessage.create.mockResolvedValue({ id: "m1" });
@@ -60,6 +74,11 @@ beforeEach(() => {
   h.transcribe.mockImplementation(async () => void h.order.push("transcribe"));
   h.tokenFor.mockResolvedValue("123456:TEST");
   h.answer.mockResolvedValue({ ok: true, result: true });
+  h.telegramContact.upsert.mockResolvedValue({ ownerBlocked: false });
+  h.telegramStart.create.mockResolvedValue({});
+  h.threadPause.count.mockResolvedValue(0);
+  h.product.findFirst.mockResolvedValue(null);
+  h.send.mockResolvedValue({ ok: true, id: "1", recipientId: "555" });
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -178,5 +197,139 @@ describe("telegram webhook route", () => {
     expect((await call([1, 2, 3])).status).toBe(200);
     expect((await call({ update_id: 5, edited_message: {} })).status).toBe(200);
     expect(h.conversationMessage.create).not.toHaveBeenCalled();
+  });
+});
+
+const startUpdate = (text = "/start", id = 7) => ({
+  update_id: 1,
+  message: { message_id: id, date: 1, chat: { id: 555, type: "private" }, from: { id: 555, first_name: "Ava", username: "ava", language_code: "en" }, text },
+});
+const memberUpdate = (chat: object, status: string, extra: object = {}) => ({
+  update_id: 20, my_chat_member: { chat, from: { id: 555, first_name: "Ava" }, new_chat_member: { status, ...extra } },
+});
+
+describe("telegram webhook route: channels, edits, contacts, start", () => {
+  it("bot made admin of a channel: handed to the channel library, nothing stored as a message", async () => {
+    const update = memberUpdate({ id: -1001, type: "channel", title: "News" }, "administrator", { can_post_messages: true });
+    const res = await call(update);
+    expect(res.status).toBe(200);
+    expect(h.recordMember).toHaveBeenCalledWith("s1", "t1", update);
+    expect(h.conversationMessage.create).not.toHaveBeenCalled();
+    expect(h.processMessage).not.toHaveBeenCalled();
+  });
+
+  it("private chat kicked: the contact is marked blocked; member: unblocked", async () => {
+    await call(memberUpdate({ id: 555, type: "private" }, "kicked"));
+    expect(h.telegramContact.upsert.mock.calls[0][0]).toMatchObject({ where: { storeId_chatId: { storeId: "s1", chatId: "555" } }, update: { blockedBot: true } });
+    await call(memberUpdate({ id: 555, type: "private" }, "member"));
+    expect(h.telegramContact.upsert.mock.calls[1][0]).toMatchObject({ update: { blockedBot: false } });
+    expect(h.recordMember).not.toHaveBeenCalled();
+  });
+
+  it("a failing member update still answers 200", async () => {
+    h.recordMember.mockRejectedValue(new Error("db down"));
+    expect((await call(memberUpdate({ id: -1001, type: "channel" }, "kicked"))).status).toBe(200);
+  });
+
+  it("edit: only an unanswered received message changes", async () => {
+    const res = await call({ update_id: 30, edited_message: { message_id: 7, chat: { id: 555, type: "private" }, from: { id: 555, first_name: "Ava" }, text: "fixed" } });
+    expect(res.status).toBe(200);
+    expect(h.conversationMessage.updateMany).toHaveBeenCalledWith({
+      where: { storeId: "s1", platform: "TELEGRAM", externalMessageId: "555:7", direction: "INBOUND", status: "RECEIVED", outcome: null, outcomeReason: null },
+      data: { content: "fixed" },
+    });
+    expect(h.conversationMessage.create).not.toHaveBeenCalled();
+    expect(h.processMessage).not.toHaveBeenCalled();
+  });
+
+  it("a message upserts the contact and clears the blocked mark", async () => {
+    await call(textUpdate("salam"));
+    const arg = h.telegramContact.upsert.mock.calls[0][0];
+    expect(arg.create).toMatchObject({ storeId: "s1", chatId: "555", name: "Ava", handle: "@ava" });
+    expect(arg.update).toMatchObject({ blockedBot: false, name: "Ava" });
+    expect(h.telegramStart.create).not.toHaveBeenCalled();
+    expect(h.send).not.toHaveBeenCalled();
+  });
+
+  it("a failing contact write never stops the message", async () => {
+    h.telegramContact.upsert.mockRejectedValue(new Error("no table"));
+    await call(textUpdate("salam"));
+    expect(h.processMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("/start with a product of this store: start row, binding, no welcome", async () => {
+    h.product.findFirst.mockResolvedValue({ id: "prod1" });
+    await call(startUpdate("/start p_prod1"));
+    expect(h.product.findFirst).toHaveBeenCalledWith({ where: { id: "prod1", storeId: "s1", active: true }, select: { id: true } });
+    expect(h.conversationMessage.create.mock.calls[0][0].data.boundProductId).toBe("prod1");
+    expect(h.telegramStart.create).toHaveBeenCalledWith({ data: { storeId: "s1", chatId: "555", payload: "p_prod1" } });
+    expect(h.send).not.toHaveBeenCalled();
+    expect(h.processMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("/start with another store's product: start row, no binding, plain welcome", async () => {
+    h.product.findFirst.mockResolvedValue(null);
+    await call(startUpdate("/start p_other"));
+    expect(h.conversationMessage.create.mock.calls[0][0].data).not.toHaveProperty("boundProductId");
+    expect(h.telegramStart.create).toHaveBeenCalledTimes(1);
+    expect(h.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("bare /start: the standard welcome in the buyer's language, sent once; a redelivery sends nothing", async () => {
+    await call(startUpdate());
+    expect(h.send).toHaveBeenCalledTimes(1);
+    expect(h.send).toHaveBeenCalledWith("123456:TEST", "555", { text: expect.stringContaining("Welcome to Nawa") });
+    expect(h.telegramStart.create).not.toHaveBeenCalled();
+    h.conversationMessage.create.mockRejectedValue(Object.assign(new Error("dup"), { code: "P2002" }));
+    await call(startUpdate());
+    expect(h.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("the owner's own welcome text wins", async () => {
+    h.store.findUnique.mockResolvedValue({ ...STORE, tgWelcome: "  Hello from us  " });
+    await call(startUpdate());
+    expect(h.send).toHaveBeenCalledWith("123456:TEST", "555", { text: "Hello from us" });
+  });
+
+  it("a workspace outside Iraq puts the AI notice line first", async () => {
+    h.store.findUnique.mockResolvedValue({ ...STORE, tenant: { region: "outside" } });
+    await call(startUpdate());
+    const text = h.send.mock.calls[0][2].text as string;
+    expect(text.startsWith("This is an automatic AI reply from the shop.")).toBe(true);
+    expect(text).toContain("Welcome to Nawa");
+  });
+
+  it("an owner who switched the notice on gets it too; one who did not does not", async () => {
+    h.store.findUnique.mockResolvedValue({ ...STORE, aiNotice: true });
+    await call(startUpdate());
+    expect(h.send.mock.calls[0][2].text).toContain("automatic AI reply");
+    h.send.mockClear();
+    h.store.findUnique.mockResolvedValue(STORE);
+    await call(startUpdate("/start", 8));
+    expect(h.send.mock.calls[0][2].text).not.toContain("automatic AI reply");
+  });
+
+  it("silent when the bot is off, the chat rests, or the owner muted it; the row is still kept", async () => {
+    h.store.findUnique.mockResolvedValue({ ...STORE, automationEnabled: false });
+    await call(startUpdate());
+    h.store.findUnique.mockResolvedValue(STORE);
+    h.threadPause.count.mockResolvedValue(1);
+    await call(startUpdate("/start", 8));
+    h.threadPause.count.mockResolvedValue(0);
+    h.telegramContact.upsert.mockResolvedValue({ ownerBlocked: true });
+    await call(startUpdate("/start", 9));
+    expect(h.send).not.toHaveBeenCalled();
+    expect(h.conversationMessage.create).toHaveBeenCalledTimes(3);
+  });
+
+  it("a failed welcome never stops the processing", async () => {
+    h.send.mockRejectedValue(new Error("network"));
+    await call(startUpdate());
+    expect(h.processMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("a button tap whose label is /start gets no welcome", async () => {
+    await call({ update_id: 4, callback_query: { id: "cq9", from: { id: 555, first_name: "Ava" }, data: "gt:x", message: { message_id: 3, chat: { id: 555, type: "private" }, reply_markup: { inline_keyboard: [[{ text: "/start", callback_data: "gt:x" }]] } } } });
+    expect(h.send).not.toHaveBeenCalled();
   });
 });
