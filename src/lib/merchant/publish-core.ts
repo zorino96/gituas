@@ -15,6 +15,7 @@ import { carouselProblem, mediaOfPost, type PublishMedia } from "@/lib/merchant/
 import { igFeedUrl } from "@/lib/merchant/ig-fit";
 import { storyProblem, surfaceOf, type Surface } from "@/lib/merchant/story";
 import { tiktokProblems } from "@/lib/merchant/tiktok-rules";
+import { telegramProblem, type TgMediaItem } from "@/lib/merchant/telegram-rules";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { tiktokMediaOrigin } from "@/lib/oauth/redirect-uri";
 
@@ -29,6 +30,8 @@ import { takeDaily } from "@/lib/ai/slots";
 import { publishToYouTube } from "@/lib/publishers/youtube";
 import { getTikTokPostContext, publishPhotoToTikTok, publishToTikTok } from "@/lib/publishers/tiktok";
 import { tagPublishedPost } from "@/lib/shop/state";
+import { publishToTelegram } from "@/lib/publishers/telegram";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 
 const APP_ORIGIN = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || SHOP_ORIGIN;
 
@@ -37,7 +40,7 @@ const APP_ORIGIN = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || SHOP_O
 export const YT_UPLOADS_PER_DAY = 30;
 
 /** The connection provider behind each publish target. */
-const TARGET_PROVIDER = { FB: "META_FACEBOOK", IG: "META_INSTAGRAM", TT: "TIKTOK", YT: "YOUTUBE" } as const satisfies Record<Target, string>;
+const TARGET_PROVIDER = { FB: "META_FACEBOOK", IG: "META_INSTAGRAM", TT: "TIKTOK", YT: "YOUTUBE", TG: "TELEGRAM" } as const satisfies Record<Target, string>;
 
 export interface PublishInput {
   caption: string;
@@ -80,6 +83,12 @@ export interface PublishInput {
   aiGenerated?: boolean;
   /** Instagram only, one photo / Reel / Story: cover, collaborators, tags, alt text, AI label, location, trial Reel, audio name (instagram-options.ts). */
   igOptions?: IgPostOptions;
+  /**
+   * Telegram only (a channel or group the bot administers): silent = no notification sound, protect = no forwarding or saving, pin = pin the
+   * post, linkPreview = false turns the link preview off, splitCaption = the file goes without caption and the full text follows as a reply.
+   * `accounts.TG` holds TelegramChat row ids (not connection ids).
+   */
+  telegram?: { silent?: boolean; protect?: boolean; pin?: boolean; linkPreview?: boolean; splitCaption?: boolean };
   tiktok?: {
     privacy: string | null;
     allowComment: boolean;
@@ -116,6 +125,26 @@ export interface PublishOutcome {
   reel?: string;
   /** YouTube: set when the video went out as a Short (vertical or square, up to 3 minutes); #Shorts was added to the description. */
   short?: boolean;
+  /** Telegram: the chat the post went to (as the Bot API names it). */
+  chatId?: string;
+  /** Telegram: the post is live, but a second step (the pin, or the text after the file) did not work. */
+  warning?: string;
+}
+
+/** The picture or video as Telegram's rules see it. The size comes from our own storage; unknown (0) is never a reason to refuse. */
+async function telegramItemOf(f: PublishMedia): Promise<TgMediaItem> {
+  const ext = f.pathname.split(".").pop()?.toLowerCase() ?? "";
+  const mime =
+    ({ jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm" } as Record<string, string>)[ext] ??
+    (f.type === "VIDEO" ? "video/mp4" : "image/jpeg");
+  let size = 0;
+  try {
+    const res = await fetch(f.url, { method: "HEAD", signal: AbortSignal.timeout(8_000) });
+    size = res.ok ? Number(res.headers.get("content-length")) || 0 : 0;
+  } catch {
+    size = 0;
+  }
+  return { url: f.url, kind: f.type === "VIDEO" ? "video" : "photo", size, mime, ...(f.durationSec ? { duration: f.durationSec } : {}) };
 }
 
 async function audit(tenantId: string, action: string, reasoning: string, metadata: Prisma.InputJsonObject = {}) {
@@ -152,6 +181,14 @@ export async function publishForWorkspace(
     const storyMedia = list.length > 1 ? list : list.length === 1 ? list[0] : rawInput.media;
     const problem = storyProblem(targets, storyMedia, m);
     if (problem) return { error: problem };
+  }
+  // "TG" is a known target for every caller of isKnownTarget, so a workspace without Telegram is refused here, in the old words.
+  if (targets.includes("TG")) {
+    if (!telegramEnabledFor(ws.id)) return { error: m.unknownTarget };
+    if (story) {
+      const problem = telegramProblem({ surface: "story" });
+      if (problem) return { error: problem };
+    }
   }
   if (!targets.every(isKnownTarget)) return { error: m.unknownTarget };
   // The files of the post: the list when there is one, else the single media. From here `input.media` is the first file (so every
@@ -192,11 +229,33 @@ export async function publishForWorkspace(
   if (!story && captionProblems(caption, targets).length) return { error: t.publish.blockCaptionLong };
 
   // Which accounts each platform goes to: the chosen ones that are really this workspace's, or the default.
-  const jobs: { target: Target; accountId?: string; accountName?: string }[] = [];
+  const jobs: { target: Target; accountId?: string; accountName?: string; storeId?: string }[] = [];
   const unknownAccount: PublishOutcome[] = [];
   let lists: Awaited<ReturnType<typeof loadAccountLists>> | null = null;
   for (const target of targets) {
     const asked = [...new Set((input.accounts?.[target] ?? []).filter((x): x is string => typeof x === "string" && !!x))];
+    if (target === "TG") {
+      // Telegram channels are TelegramChat rows of this workspace's own shop, not OAuth connections.
+      const store = await db.store.findFirst({ where: { tenantId: ws.id, tgBotId: { not: null } }, select: { id: true } });
+      if (!store) {
+        unknownAccount.push({ target, ok: false, error: "Telegram 401: no bot connected" });
+        continue;
+      }
+      const rows = await db.telegramChat.findMany({
+        where: { storeId: store.id, ...(asked.length ? { id: { in: asked } } : {}) },
+        select: { id: true, title: true },
+      });
+      if (!asked.length) {
+        if (!rows.length) unknownAccount.push({ target, ok: false, error: "Telegram 400: chat not found" });
+        else if (rows.length > 1) unknownAccount.push({ target, ok: false, error: t.publish.blockPickAccount });
+        else jobs.push({ target, accountId: rows[0].id, accountName: rows[0].title ?? undefined, storeId: store.id });
+        continue;
+      }
+      const known = asked.filter((id) => rows.some((r) => r.id === id));
+      for (const id of clampAccounts(asked, target)) if (!known.includes(id)) unknownAccount.push({ target, accountId: id, ok: false, error: ACCOUNT_GONE });
+      for (const id of clampAccounts(known, target)) jobs.push({ target, accountId: id, accountName: rows.find((r) => r.id === id)?.title ?? undefined, storeId: store.id });
+      continue;
+    }
     if (!asked.length) {
       // With several accounts on a platform nobody gets a post they did not pick (an older scheduled
       // post, or a request that skipped the composer): it fails and says why.
@@ -221,7 +280,25 @@ export async function publishForWorkspace(
     }
   }
 
-  const runOne = async (target: Target): Promise<PublishOutcome> => {
+  const runOne = async (target: Target, job?: (typeof jobs)[number]): Promise<PublishOutcome> => {
+    if (target === "TG") {
+      if (!telegramEnabledFor(ws.id) || !job?.storeId) return { target, ok: false, error: m.unknownTarget };
+      const tgItems = await Promise.all(items.map(telegramItemOf));
+      const tg = input.telegram;
+      const problem = telegramProblem({ caption, items: tgItems, splitCaption: tg?.splitCaption === true, workspaceId: ws.id });
+      if (problem) return { target, ok: false, error: problem };
+      const r = await publishToTelegram(ws.id, job.storeId, {
+        chatRowId: job.accountId,
+        caption,
+        items: tgItems,
+        ...(tg?.silent ? { silent: true } : {}),
+        ...(tg?.protect ? { protect: true } : {}),
+        ...(tg?.pin ? { pin: true } : {}),
+        ...(tg?.linkPreview === false ? { linkPreview: false } : {}),
+        ...(tg?.splitCaption ? { splitCaption: true } : {}),
+      });
+      return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error, ...(r.chatId ? { chatId: r.chatId } : {}), ...(r.warning ? { warning: r.warning } : {}) };
+    }
     if (target === "FB") {
       const r = await publishToFacebookPage(ws.id, {
         message: caption,
@@ -319,7 +396,9 @@ export async function publishForWorkspace(
   };
 
   const run = async (job: (typeof jobs)[number]): Promise<PublishOutcome> => {
-    const outcome = job.accountId ? await withAccounts({ [TARGET_PROVIDER[job.target]]: job.accountId }, () => runOne(job.target)) : await runOne(job.target);
+    // A Telegram channel is a database row, not an OAuth account: there is nothing to scope.
+    const outcome =
+      job.accountId && job.target !== "TG" ? await withAccounts({ [TARGET_PROVIDER[job.target]]: job.accountId }, () => runOne(job.target)) : await runOne(job.target, job);
     return { ...outcome, ...(job.accountId ? { accountId: job.accountId, accountName: job.accountName } : {}) };
   };
   const settled = await Promise.allSettled(jobs.map(run));

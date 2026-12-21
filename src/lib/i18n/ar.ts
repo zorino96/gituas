@@ -29,7 +29,7 @@ export const ar: Dict = {
     listSep: "، ",
   },
 
-  platform: { FB: "فيسبوك", IG: "إنستغرام", TT: "تيك توك", YT: "يوتيوب" },
+  platform: { FB: "فيسبوك", IG: "إنستغرام", TT: "تيك توك", YT: "يوتيوب", TG: "تيليغرام" },
 
   common: {
     notAllowed: "هذا الإجراء للمالك والمدير فقط.",

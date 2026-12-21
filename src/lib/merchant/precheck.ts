@@ -17,7 +17,7 @@ export interface PostProblem {
   kind: "reconnect" | "account" | "file";
 }
 
-const PROVIDER = { FB: "META_FACEBOOK", IG: "META_INSTAGRAM", TT: "TIKTOK", YT: "YOUTUBE" } as const satisfies Record<Target, string>;
+const PROVIDER = { FB: "META_FACEBOOK", IG: "META_INSTAGRAM", TT: "TIKTOK", YT: "YOUTUBE", TG: "TELEGRAM" } as const satisfies Record<Target, string>;
 /** A post is looked at once it is due within this long. */
 export const AHEAD_MS = 60 * 60_000;
 /** Too late to fix anything: the post itself says how it went. */

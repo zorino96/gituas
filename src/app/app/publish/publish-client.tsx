@@ -135,8 +135,8 @@ export function PublishClient({
   // targets
   const [on, setOn] = useState<Record<Target, boolean>>(
     initial?.targets?.length
-      ? { FB: false, IG: false, TT: false, YT: false, ...Object.fromEntries(initial.targets.filter((k) => !!accounts[k]).map((k) => [k, true])) }
-      : { FB: !!accounts.FB, IG: !!initial && !!accounts.IG, TT: false, YT: false },
+      ? { FB: false, IG: false, TT: false, YT: false, TG: false, ...Object.fromEntries(initial.targets.filter((k) => !!accounts[k]).map((k) => [k, true])) }
+      : { FB: !!accounts.FB, IG: !!initial && !!accounts.IG, TT: false, YT: false, TG: false },
   );
 
   // tiktok
@@ -146,6 +146,7 @@ export function PublishClient({
     IG: accountLists.IG.slice(0, 1).map((a) => a.id),
     TT: accountLists.TT.slice(0, 1).map((a) => a.id),
     YT: accountLists.YT.slice(0, 1).map((a) => a.id),
+    TG: [],
   }));
   const multi = (tg: Target) => accountLists[tg].length > 1;
   const chosenAccounts = (): Partial<Record<Target, string[]>> | undefined => {
@@ -220,6 +221,7 @@ export function PublishClient({
         IG: d.targets.includes("IG") && !!accounts.IG && !!d.media,
         TT: d.targets.includes("TT") && !!accounts.TT && !!d.media && d.mode === "now",
         YT: d.targets.includes("YT") && !!accounts.YT && !d.mediaList && d.media?.type === "VIDEO",
+        TG: false,
       });
       setProductId(products.some((p) => p.id === d.productId) ? d.productId : "");
       setMode(d.mode);
@@ -549,7 +551,7 @@ export function PublishClient({
 
   function discardDraft() {
     reset();
-    setOn({ FB: !!accounts.FB, IG: false, TT: false, YT: false });
+    setOn({ FB: !!accounts.FB, IG: false, TT: false, YT: false, TG: false });
     setMode("now");
     setRunAtLocal("");
     clearDraft(browserStore(), workspaceId);

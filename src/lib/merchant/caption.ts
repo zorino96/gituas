@@ -1,7 +1,7 @@
 import { isStorageHost } from "@/lib/storage-host";
 
-/** Caption limits each platform enforces. Facebook's is effectively unbounded. YouTube's 5000 is the description limit. */
-export const CAPTION_LIMITS = { FB: 63206, IG: 2200, TT: 2200, YT: 5000 } as const;
+/** Caption limits each platform enforces. Facebook's is effectively unbounded. YouTube's 5000 is the description limit. Telegram's 4096 is a text message (the 1024 of a file's caption is checked in telegramProblem). */
+export const CAPTION_LIMITS = { FB: 63206, IG: 2200, TT: 2200, YT: 5000, TG: 4096 } as const;
 export type Target = keyof typeof CAPTION_LIMITS;
 
 /** True only for a platform we publish to. A plain `in` check would also let "toString" through. */

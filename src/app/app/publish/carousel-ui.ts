@@ -19,9 +19,9 @@ export function carouselBlock(tg: Target, items: readonly { type: "IMAGE" | "VID
 }
 
 /** The switches with every platform that cannot take this list turned off (never a silent drop at publish time: the screen says why). */
-export function withoutCarouselBlocked(on: Record<Target, boolean>, items: readonly { type: "IMAGE" | "VIDEO" }[]): Record<Target, boolean> {
+export function withoutCarouselBlocked<T extends Record<"FB" | "IG" | "TT" | "YT", boolean>>(on: T, items: readonly { type: "IMAGE" | "VIDEO" }[]): T {
   const out = { ...on };
-  for (const tg of ["FB", "IG", "TT", "YT"] as Target[]) if (carouselBlock(tg, items)) out[tg] = false;
+  for (const tg of ["FB", "IG", "TT", "YT"] as const) if (carouselBlock(tg, items)) out[tg] = false;
   return out;
 }
 

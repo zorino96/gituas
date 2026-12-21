@@ -33,6 +33,7 @@ export function platformToProvider(p: Platform): OAuthProvider | null {
     case "YOUTUBE": return "YOUTUBE";
     case "META_FACEBOOK": return "META_FACEBOOK";
     case "META_INSTAGRAM": return "META_INSTAGRAM";
+    case "TELEGRAM": return "TELEGRAM";
     default: return null;
   }
 }

@@ -7,6 +7,6 @@
 /** Accounts of one platform in one post. TikTok is always one (its rules show one creator's settings). */
 export const MAX_ACCOUNTS_PER_POST = 5;
 
-export function clampAccounts<T>(ids: T[], target: "FB" | "IG" | "TT" | "YT"): T[] {
+export function clampAccounts<T>(ids: T[], target: "FB" | "IG" | "TT" | "YT" | "TG"): T[] {
   return ids.slice(0, target === "TT" ? 1 : MAX_ACCOUNTS_PER_POST);
 }

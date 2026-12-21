@@ -23,7 +23,7 @@ export const en: Dict = {
     listSep: ", ",
   },
 
-  platform: { FB: "Facebook", IG: "Instagram", TT: "TikTok", YT: "YouTube" },
+  platform: { FB: "Facebook", IG: "Instagram", TT: "TikTok", YT: "YouTube", TG: "Telegram" },
 
   common: {
     notAllowed: "Only the owner and admins can do this.",

@@ -118,8 +118,9 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
           IG: conns.META_INSTAGRAM.connected ? (conns.META_INSTAGRAM.name ?? t.platform.IG) : null,
           TT: conns.TIKTOK.connected ? (conns.TIKTOK.name ?? t.platform.TT) : null,
           YT: conns.YOUTUBE.connected ? (conns.YOUTUBE.name ?? t.platform.YT) : null,
+          TG: null, // the Telegram chip comes with the composer (TP20)
         }}
-        accountLists={{ FB: lists.META_FACEBOOK, IG: lists.META_INSTAGRAM, TT: lists.TIKTOK, YT: lists.YOUTUBE }}
+        accountLists={{ FB: lists.META_FACEBOOK, IG: lists.META_INSTAGRAM, TT: lists.TIKTOK, YT: lists.YOUTUBE, TG: [] }}
       />
     </>
   );

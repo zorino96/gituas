@@ -14,6 +14,6 @@ export function storyVideoOutOfRange(media: { type: "IMAGE" | "VIDEO"; durationS
 }
 
 /** The switches with TikTok and YouTube off: a story goes to Facebook and Instagram only. */
-export function withoutStoryBlocked(on: Record<Target, boolean>): Record<Target, boolean> {
+export function withoutStoryBlocked<T extends Record<"FB" | "IG" | "TT" | "YT", boolean>>(on: T): T {
   return { ...on, TT: false, YT: false };
 }

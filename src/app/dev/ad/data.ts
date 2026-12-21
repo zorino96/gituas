@@ -461,8 +461,8 @@ export function sample(lang: Lang) {
   // ── publish ──
   const publish: PublishProps = {
     workspaceId: "dev-ad",
-    accounts: { FB: SHOP, IG: "@aso.shoes", TT: "@aso.shoes", YT: SHOP },
-    accountLists: { FB: [{ id: "f1", name: SHOP, avatarUrl: null }], IG: [{ id: "i1", name: "@aso.shoes", avatarUrl: null }], TT: [], YT: [] },
+    accounts: { FB: SHOP, IG: "@aso.shoes", TT: "@aso.shoes", YT: SHOP, TG: null },
+    accountLists: { FB: [{ id: "f1", name: SHOP, avatarUrl: null }], IG: [{ id: "i1", name: "@aso.shoes", avatarUrl: null }], TT: [], YT: [], TG: [] },
     products: [{ id: "pr1", name: x.product }],
     scheduled: [
       { id: "sc1", runAt: new Date(now + 15 * 3_600_000).toISOString(), caption: x.scheduled[0], targets: ["FB", "IG"], status: "PENDING", lastError: null },
