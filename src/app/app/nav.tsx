@@ -16,6 +16,7 @@ import {
   MessagesSquare,
   Package,
   Phone,
+  Send,
   Settings,
   ShoppingBag,
   Sparkles,
@@ -26,7 +27,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { telegramWords } from "@/lib/i18n/telegram";
 import { useOwnerType } from "./owner-type-context";
 import { useRole } from "./role-context";
 import { sectionAllowed } from "@/lib/workspace/team-ui";
@@ -51,9 +53,10 @@ const base = "/app";
  * The sections, in order, each marked active when the current path is inside it. `chat`: the chat is on, so the entry that opens
  * /app/assistant is "New chat" (the chat's own frame, with its history, takes over from there).
  */
-export function useSections(studio: boolean, video: boolean, chat = false): Section[] {
+export function useSections(studio: boolean, video: boolean, chat = false, telegram = false): Section[] {
   const path = usePathname();
   const t = useT();
+  const lang = useLang();
   // A creator does not sell: no Orders, no Products, no product autopilot in the menu (the pages are still there by address).
   const creator = useOwnerType() === "creator";
   const role = useRole();
@@ -66,6 +69,7 @@ export function useSections(studio: boolean, video: boolean, chat = false): Sect
     s(`${base}/messages`, t.nav.messages, MessageCircle, "inbox", true),
     ...(creator ? [] : [s(`${base}/orders`, t.nav.orders, Package, "inbox", true)]),
     s(`${base}/whatsapp`, t.wa.nav, Phone, "inbox"),
+    ...(telegram ? [s(`${base}/telegram`, telegramWords(lang).title, Send, "inbox")] : []),
     s(`${base}/publish`, t.nav.publish, SquarePlus, "create"),
     ...(video ? [s(`${base}/video`, t.nav.video, Clapperboard, "create")] : []),
     ...(studio ? [s(`${base}/studio`, t.studio.nav, Sparkles, "create")] : []),
@@ -82,10 +86,10 @@ export function useSections(studio: boolean, video: boolean, chat = false): Sect
  * used every day, then "More" with everything else. Eleven tabs on a phone were unreadable.
  * `studio`: show the Studio only once it can make pictures (src/lib/studio/ready.ts).
  */
-export function Tabs({ studio = false, video = false, chat = false, chatOnly = false }: { studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean }) {
+export function Tabs({ studio = false, video = false, chat = false, chatOnly = false, telegram = false }: { studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean; telegram?: boolean }) {
   const t = useT();
   const path = usePathname();
-  const sections = useSections(studio, video, chat);
+  const sections = useSections(studio, video, chat, telegram);
   const [open, setOpen] = useState(false);
   const primary = sections.filter((s) => s.primary);
   const rest = sections.filter((s) => !s.primary);
@@ -139,10 +143,10 @@ export function Tabs({ studio = false, video = false, chat = false, chatOnly = f
 }
 
 /** Desktop sidebar (hidden under 960px by CSS): brand and shop name, the sections in groups, settings at the bottom. */
-export function SideNav({ workspace, studio = false, video = false, chat = false, chatOnly = false }: { workspace: string; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean }) {
+export function SideNav({ workspace, studio = false, video = false, chat = false, chatOnly = false, telegram = false }: { workspace: string; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean; telegram?: boolean }) {
   const t = useT();
   const path = usePathname();
-  const sections = useSections(studio, video, chat);
+  const sections = useSections(studio, video, chat, telegram);
   const settingsHref = `${base}/settings`;
   const onSettings = path.startsWith(settingsHref);
   const groups: { group: Group; label: string | null }[] = [

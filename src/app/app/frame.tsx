@@ -29,6 +29,7 @@ export function AppFrame({
   workspaceId,
   studio,
   video,
+  telegram = false,
   chat,
   banner,
   switcher,
@@ -38,6 +39,8 @@ export function AppFrame({
   workspaceId: string;
   studio: boolean;
   video: boolean;
+  /** The Telegram entry in the menu (flag on for this workspace). */
+  telegram?: boolean;
   /** Null while the chat is switched off: every route then uses the classic frame. */
   chat: ChatFrameConfig | null;
   /** A notice above every screen (the renewal reminder), shown in the classic frame and in the chat frame. */
@@ -60,7 +63,7 @@ export function AppFrame({
 
   return (
     <>
-      <SideNav workspace={workspace} studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
+      <SideNav workspace={workspace} studio={studio} video={video} telegram={telegram} chat={!!chat} chatOnly={!!chat?.slim} />
       <div className="gm-shell">
         <header className="gm-head">
           <div>
@@ -87,7 +90,7 @@ export function AppFrame({
           {children}
         </main>
       </div>
-      <Tabs studio={studio} video={video} chat={!!chat} chatOnly={!!chat?.slim} />
+      <Tabs studio={studio} video={video} telegram={telegram} chat={!!chat} chatOnly={!!chat?.slim} />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { gmFontVars } from "./fonts";
 import { AppFrame } from "./frame";
 import { deleteThreadAction, listThreadsAction, pinThreadAction, renameThreadAction } from "./assistant/chat-actions";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { studioReadyFor } from "@/lib/studio/ready";
 import { dict, dirOf, getLang, type Lang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
@@ -78,7 +79,7 @@ async function Shell({ lang, mcp, children }: { lang: Lang; mcp: boolean; childr
         <RoleProvider value={ws.role}>
         {ws.role === "OWNER" && wantsTimeZone(ws) && <TimeZoneBeacon />}
         <ZoneProvider value={zoneOf(ws)}>
-        <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} chat={chat} switcher={switcher} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} remember={!mcp} />}>
+        <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} telegram={telegramEnabledFor(ws.id)} chat={chat} switcher={switcher} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} remember={!mcp} />}>
           {children}
         </AppFrame>
         </ZoneProvider>
