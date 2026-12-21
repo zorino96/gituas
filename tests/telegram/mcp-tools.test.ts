@@ -43,8 +43,10 @@ const WRITES = [
   "set_telegram_profile", "fill_telegram_profile_from_shop", "set_telegram_commands", "set_telegram_menu_button", "set_telegram_photo", "set_telegram_welcome",
   "add_telegram_channel", "remove_telegram_channel", "set_telegram_channel_autopost", "set_telegram_order_notices", "repair_telegram_webhook",
 ];
-const ALL = [...READS, ...WRITES];
-const LOCAL = ["list_telegram_chats", "list_telegram_channels", "list_telegram_posts", "list_telegram_scheduled", "get_telegram_guide", "get_telegram_links"];
+// The owner alert tools are in the list only when TELEGRAM_OWNER_ALERTS=1 was set at start (owner-tools.test.ts pins them on their own).
+const OWNER = process.env.TELEGRAM_OWNER_ALERTS === "1";
+const ALL = [...READS, ...WRITES, ...(OWNER ? ["get_telegram_owner_alerts", "set_telegram_owner_alerts", "get_telegram_owner_link"] : [])];
+const LOCAL = ["list_telegram_chats", "list_telegram_channels", "list_telegram_posts", "list_telegram_scheduled", "get_telegram_guide", "get_telegram_links", ...(OWNER ? ["get_telegram_owner_alerts"] : [])];
 
 const auth = (over: Partial<McpAuth> = {}): McpAuth => ({ kind: "key", id: "i", userId: "u", tenantId: "t1", scopes: ["read", "post", "reply", "message"], role: "OWNER", ...over }) as McpAuth;
 

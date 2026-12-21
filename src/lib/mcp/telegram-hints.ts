@@ -44,3 +44,29 @@ export const TELEGRAM_HUB: Record<Lang, { name: string; hint: string }> = {
   ckb: { name: "Telegram", hint: "تێلێگرام: بۆتەکەت لە تێلێگرام دروست بکە (نزیکەی ٣ خولەک)، پاشان تۆکنەکەی لە پەڕەی تێلێگرامی ئەپی گیتواس دابنێ. تۆکن لێرە ناچێتە ژوورەوە." },
   ar: { name: "Telegram", hint: "تيليغرام: أنشئ بوتك في تيليغرام (حوالي 3 دقائق)، ثم الصق رمزه في صفحة تيليغرام في تطبيق Gituas. لا يُدخل الرمز هنا." },
 };
+
+// Owner alerts (PLAN-3). Read only when TELEGRAM_OWNER_ALERTS=1: with the flag off no result carries any of this. telegram_status is a tool every
+// Telegram connection already calls and its result is live, so the one sentence that tells an out-of-date connection to press Refresh goes there.
+export const OWNER_ALERTS_SENTENCE =
+  "The owner can also get alerts in their own Telegram (a message waiting for them, a new order, a connected account that stopped working, a plan that ends): they link it on the Telegram page (/app/telegram#owner-alerts) or ask for a one-time link. If get_telegram_owner_link is not among your Gituas tools, this connection is out of date: open the connector settings, press Refresh, then start a new chat.";
+
+export interface OwnerAlertsStatus {
+  linked: boolean;
+  switches: Record<string, boolean>;
+  /** Only while the chat is not linked: what to tell the owner. */
+  sentence: string | null;
+}
+
+/** The owner-alert state of the workspace's bot shop for telegram_status and the guide. Never throws; null when it cannot be read. */
+export async function ownerAlertsStatus(tenantId: string): Promise<OwnerAlertsStatus | null> {
+  try {
+    const store = await db.store.findFirst({ where: { tenantId, tgBotId: { not: null } }, orderBy: { createdAt: "asc" }, select: { id: true } });
+    if (!store) return null;
+    const { ownerAlertState } = await import("@/lib/telegram/owner-link");
+    const s = await ownerAlertState(store.id);
+    if (!s) return null;
+    return { linked: s.linked, switches: s.kinds, sentence: s.linked ? null : OWNER_ALERTS_SENTENCE };
+  } catch {
+    return null;
+  }
+}

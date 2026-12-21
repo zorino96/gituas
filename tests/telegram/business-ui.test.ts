@@ -199,6 +199,7 @@ describe("the chat tools", () => {
   }
   it("are listed only while TELEGRAM_BUSINESS=1, and TELEGRAM_CHAT_TOOLS holds them then only", async () => {
     delete process.env.TELEGRAM_BUSINESS;
+    delete process.env.TELEGRAM_OWNER_ALERTS; // the owner alert tools have their own pin (owner-tools.test.ts)
     vi.resetModules();
     const off = await import("@/lib/chat/tools/more-tg-index");
     expect(off.TELEGRAM_TOOL_NAMES.has("telegram_business_status")).toBe(false);

@@ -88,6 +88,21 @@ const WRITES: WriteDef[] = [
   { name: "repair_telegram_webhook", title: "Repair the Telegram webhook", description: "Sets the bot's webhook again so that Telegram delivers the buyers' messages to Gituas. It changes nothing else.", scope: "message", kind: "change", annotations: SETTING },
 ];
 
+// Owner alert tools (PLAN-3): in the list only while TELEGRAM_OWNER_ALERTS=1 was set at start, the same variable more-tg-index.ts reads for the chat tools
+// (chatOf() throws on a missing tool, so both gates must agree). Off: READS, WRITES and the tool list are exactly what they were.
+const OWNER_ALERTS = process.env.TELEGRAM_OWNER_ALERTS === "1";
+const OWNER_READS: ReadDef[] = [
+  { name: "get_telegram_owner_alerts", title: "Telegram owner alerts", description: "Returns whether the shop owner's own Telegram is linked to the shop's bot for alerts, since when, and which alerts are on: a message waiting for the owner, a new order, a connected account that stopped working, a plan that ends or ended. The owner's chat id is never returned." },
+];
+const OWNER_WRITES: WriteDef[] = [
+  { name: "set_telegram_owner_alerts", title: "Switch Telegram owner alerts", description: "Switches single Telegram alerts of the shop owner on or off (needs_you, order, fault, plan), or unlinks the owner's Telegram chat so no alert is sent. At least one key is required; unlink cannot be combined with the others.", scope: "message", kind: "change", annotations: CHANGE },
+];
+const OWNER_LINK = {
+  name: "get_telegram_owner_link",
+  title: "Link the owner's Telegram for alerts",
+  description: "Makes a one-time link that links the shop owner's own Telegram to the shop's bot for alerts: opened in Telegram, then Start is pressed. The link works once and for 15 minutes, a new call replaces the old link, and it is returned only in this answer.",
+} as const;
+
 /** The wording of an argument over /mcp: facts only, no other tool's name. "tool.arg" wins over "arg". */
 const ARG: Record<string, string> = {
   chat_id: "The Telegram chat id of the buyer, as the chat list holds it.",
@@ -134,6 +149,11 @@ const ARG: Record<string, string> = {
   on: "true: on, false: off.",
   confirm_token: "Returned by the first call. Send it back with the same arguments to confirm.",
   request_id: REQUEST_ID_TEXT,
+  unlink: "true: remove the owner's Telegram chat from the alerts.",
+  needs_you: "true: alert when a buyer's message waits for the owner; false: no such alert.",
+  order: "true: alert on a new order; false: no such alert.",
+  fault: "true: alert when a connected account stops working; false: no such alert.",
+  plan: "true: alert when a plan is about to end or has ended; false: no such alert.",
 };
 
 const worded = (tool: string, shape: Record<string, z.ZodType>): Record<string, z.ZodType> =>
@@ -236,5 +256,23 @@ const writeFace = (d: WriteDef): McpToolDef => {
   };
 };
 
+/** The one-time link: a chat tool that only makes a code (owner or admin), shown over /mcp as a setting that adds something. Never audited with its text. */
+const linkFace = (): McpToolDef => {
+  const tool = chatOf(OWNER_LINK.name) as ReadTool;
+  return {
+    name: OWNER_LINK.name,
+    title: OWNER_LINK.title,
+    description: OWNER_LINK.description,
+    scope: "message",
+    inputSchema: {},
+    annotations: SETTING,
+    run: async (args, c) => (telegramEnabledFor(c.auth.tenantId) ? runChat(tool, args, c, null) : soon()),
+  };
+};
+
 /** The Telegram tools of /mcp, in the order of the plan. Offered only when telegramEnabledFor(tenant): server.ts offered(). */
-export const telegramTools: McpToolDef[] = [...READS.map(readFace), ...WRITES.map(writeFace)].map(withReadFence);
+export const telegramTools: McpToolDef[] = [
+  ...[...READS, ...(OWNER_ALERTS ? OWNER_READS : [])].map(readFace),
+  ...[...WRITES, ...(OWNER_ALERTS ? OWNER_WRITES : [])].map(writeFace),
+  ...(OWNER_ALERTS ? [linkFace()] : []),
+].map(withReadFence);

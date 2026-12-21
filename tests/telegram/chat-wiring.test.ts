@@ -42,7 +42,8 @@ describe("the registry and the Telegram tools", () => {
   it("has unique names (indexTools throws on a duplicate)", () => {
     expect(() => indexTools(ALL_TOOLS)).not.toThrow();
     expect(TELEGRAM_CHAT_TOOLS.length).toBe(TELEGRAM_TOOL_NAMES.size);
-    expect(TELEGRAM_TOOL_NAMES.size).toBe(37);
+    // 37 with TELEGRAM_OWNER_ALERTS unset; the three owner alert tools are added only when it is "1" at start (owner-tools.test.ts).
+    expect(TELEGRAM_TOOL_NAMES.size).toBe(process.env.TELEGRAM_OWNER_ALERTS === "1" ? 40 : 37);
   });
 
   it("offers a workspace with the flag off exactly today's list, byte for byte", () => {
@@ -76,7 +77,7 @@ describe("the registry and the Telegram tools", () => {
     const full = bytes({ telegram: true }) - off;
     console.info(`telegram tool specs: base +${base} bytes, full +${full} bytes (flag off ${off})`);
     expect(base).toBeLessThan(4_000);
-    expect(full).toBeLessThan(30_000);
+    expect(full).toBeLessThan(process.env.TELEGRAM_OWNER_ALERTS === "1" ? 32_000 : 30_000);
     expect(off + full).toBeLessThan(180_000);
   });
 

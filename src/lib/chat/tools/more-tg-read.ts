@@ -141,6 +141,8 @@ const telegram_status = defineRead({
       next_step: next,
       page: PAGE,
     };
+    // Owner alerts (PLAN-3): only with the flag on; off, the data and the note are exactly what they were.
+    const alerts = process.env.TELEGRAM_OWNER_ALERTS === "1" ? await import("@/lib/mcp/telegram-hints").then((m) => m.ownerAlertsStatus(ctx.tenantId)).catch(() => null) : null;
     const view: ViewBlock[] = [
       {
         kind: "stats",
@@ -152,6 +154,7 @@ const telegram_status = defineRead({
         cta: { label: T.openPage[ctx.lang], href: PAGE },
       },
     ];
+    if (alerts) return res({ ...data, owner_alerts: { linked: alerts.linked, switches: alerts.switches } }, alerts.sentence ? `${next} ${alerts.sentence}` : next, view);
     return res(data, next, view);
   },
 });
@@ -188,6 +191,11 @@ const get_telegram_guide = defineRead({
     }
     const part = g.parts[args.part];
     const steps = part.steps.map((s, i) => ({ n: i + 1, title: s.title, body: s.body, ...(s.tip ? { tip: s.tip } : {}), ...(s.warn ? { warning: s.warn } : {}), ...(s.copy ? { copy: s.copy } : {}) }));
+    // Owner alerts (PLAN-3): after the test part, one hint while the owner's Telegram is not linked. Flag off: nothing is read or added.
+    const alertsHint =
+      args.part === "test" && process.env.TELEGRAM_OWNER_ALERTS === "1"
+        ? await import("@/lib/mcp/telegram-hints").then((m) => m.ownerAlertsStatus(ctx.tenantId)).catch(() => null)
+        : null;
     return {
       data: {
         part: args.part,
@@ -198,6 +206,7 @@ const get_telegram_guide = defineRead({
         botfather: BOTFATHER_URL,
         page: PAGE,
         rule: safe.token,
+        ...(alertsHint?.sentence ? { owner_alerts: alertsHint.sentence } : {}),
       },
       view: [
         { kind: "list", title: part.title, items: steps.map((s) => ({ title: `${s.n}. ${s.title}`, sub: s.body })) },

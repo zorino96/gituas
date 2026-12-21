@@ -30,6 +30,7 @@ export const LOCAL_READS: ReadonlySet<string> = new Set([
   "list_telegram_scheduled",
   "get_telegram_guide",
   "get_telegram_links",
+  "get_telegram_owner_alerts", // the owner-alert switches, stored in Gituas
 ]);
 
 /** True for a read tool that calls a social platform, which the day's read count holds. */
