@@ -10,6 +10,7 @@ import { CHECKOUT_WORDS } from "@/lib/billing/checkout-words";
 import { planLabel } from "@/lib/billing/prices";
 import type { Lang } from "@/lib/i18n/lang";
 import { baghdadDay, baghdadMonth, lastMonths } from "@/lib/partners/cookies";
+import type { PartnerEarnings } from "@/lib/partners/earnings";
 
 export interface PaidLine {
   label: string;
@@ -18,7 +19,7 @@ export interface PaidLine {
   on: string;
 }
 export interface ReferredRow {
-  /** 1-based, by sign-up time: the page says "Shop 1". */
+  /** The partner's own number for the shop (Tenant.referralSeq, fixed at sign-up): the page says "Shop 1". */
   n: number;
   /** Baghdad day, YYYY-MM-DD. */
   joined: string;
@@ -46,6 +47,8 @@ export interface PartnerStats {
   perPlan: PlanRow[];
   months: MonthRow[];
   rows: ReferredRow[];
+  /** The commission (src/lib/partners/earnings.ts). Added by partnerStats only; null when it could not be loaded (the counts above still show). */
+  earnings?: PartnerEarnings | null;
 }
 
 export interface ClickInput {
@@ -55,6 +58,8 @@ export interface ClickInput {
 export interface TenantInput {
   id: string;
   referredAt: Date | null;
+  /** The partner's number for this workspace, set once at attribution; null/absent = not numbered yet. */
+  referralSeq?: number | null;
 }
 export interface InvoiceInput {
   tenantId: string;
@@ -71,6 +76,16 @@ export function partnerPlanLabel(product: string, plan: string, lang: Lang): str
   if (product === "CREDITS") return `AI ${CHECKOUT_WORDS[lang].credit}`;
   if (product === "AI") return `AI ${planLabel(plan, lang)}`;
   return planLabel(plan, lang);
+}
+
+/**
+ * The number each of ONE partner's workspaces goes by ("Shop 3"): its stored referralSeq, which never changes. A workspace that has no number
+ * yet (referred before the numbers were added and not backfilled) is numbered after the highest one, by sign-up time, so it never takes a stored number.
+ */
+export function shopNumbers(tenants: readonly TenantInput[]): Map<string, number> {
+  const order = [...tenants].sort((a, b) => (a.referralSeq ?? Infinity) - (b.referralSeq ?? Infinity) || (a.referredAt?.getTime() ?? 0) - (b.referredAt?.getTime() ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  let next = Math.max(0, ...order.map((t) => t.referralSeq ?? 0));
+  return new Map(order.map((t) => [t.id, t.referralSeq ?? ++next]));
 }
 
 const num = (n: unknown): number => (typeof n === "number" && Number.isFinite(n) ? n : 0);
@@ -90,7 +105,8 @@ export function buildPartnerStats(input: { clicks: ClickInput[]; tenants: Tenant
     if (b) b.clicks += n;
   }
 
-  const tenants = [...input.tenants].sort((a, b) => (a.referredAt?.getTime() ?? 0) - (b.referredAt?.getTime() ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const numbers = shopNumbers(input.tenants);
+  const tenants = [...input.tenants].sort((a, b) => numbers.get(a.id)! - numbers.get(b.id)!);
   const known = new Set(tenants.map((t) => t.id));
   const byTenant = new Map<string, InvoiceInput[]>();
   for (const inv of input.invoices) {
@@ -101,7 +117,7 @@ export function buildPartnerStats(input: { clicks: ClickInput[]; tenants: Tenant
   const plans = new Map<string, PlanRow>();
   let paidIqd = 0;
   let paidCustomers = 0;
-  const rows: ReferredRow[] = tenants.map((t, i) => {
+  const rows: ReferredRow[] = tenants.map((t) => {
     if (t.referredAt) {
       const b = bucket.get(baghdadMonth(t.referredAt));
       if (b) b.signups += 1;
@@ -125,7 +141,7 @@ export function buildPartnerStats(input: { clicks: ClickInput[]; tenants: Tenant
         return { label, iqd, on: baghdadDay(at) };
       });
     if (paid.length > 0) paidCustomers += 1;
-    return { n: i + 1, joined: t.referredAt ? baghdadDay(t.referredAt) : "", paid };
+    return { n: numbers.get(t.id)!, joined: t.referredAt ? baghdadDay(t.referredAt) : "", paid };
   });
   for (const [m, who] of monthPayers) bucket.get(m)!.paidCustomers = who.size;
 
@@ -150,12 +166,15 @@ const INVOICE_SELECT = Object.fromEntries(INVOICE_FIELDS.map((f) => [f, true])) 
 export async function partnerStats(partnerId: string, now: Date = new Date(), lang: Lang = "en"): Promise<PartnerStats> {
   const [clicks, tenants] = await Promise.all([
     db.partnerClick.findMany({ where: { partnerId }, select: { day: true, count: true } }),
-    db.tenant.findMany({ where: { referredByPartnerId: partnerId }, select: { id: true, referredAt: true }, orderBy: [{ referredAt: "asc" }, { id: "asc" }] }),
+    db.tenant.findMany({ where: { referredByPartnerId: partnerId }, select: { id: true, referredAt: true, referralSeq: true } }),
   ]);
   const invoices = tenants.length
     ? await db.invoice.findMany({ where: { tenantId: { in: tenants.map((t) => t.id) }, ...PAID_LIVE }, select: INVOICE_SELECT })
     : [];
-  return buildPartnerStats({ clicks, tenants, invoices, now, lang });
+  const stats = buildPartnerStats({ clicks, tenants, invoices, now, lang });
+  // The commission is its own read: if it fails the counts still show. (Loaded here, not imported at the top, because earnings.ts uses this file's helpers.)
+  const earnings = await import("@/lib/partners/earnings").then((m) => m.partnerEarnings(partnerId, now, lang)).catch(() => null);
+  return { ...stats, earnings };
 }
 
 export interface OwnerPartnerRow {
@@ -180,7 +199,7 @@ export async function ownerOverview(now: Date = new Date()): Promise<OwnerOvervi
   const [partners, clicks, tenants] = await Promise.all([
     db.partner.findMany({ select: { id: true, name: true, email: true, code: true, active: true, createdAt: true }, orderBy: { createdAt: "asc" } }),
     db.partnerClick.findMany({ select: { partnerId: true, day: true, count: true } }),
-    db.tenant.findMany({ where: { referredByPartnerId: { not: null } }, select: { id: true, referredByPartnerId: true, referredAt: true } }),
+    db.tenant.findMany({ where: { referredByPartnerId: { not: null } }, select: { id: true, referredByPartnerId: true, referredAt: true, referralSeq: true } }),
   ]);
   const invoices = tenants.length
     ? await db.invoice.findMany({ where: { tenantId: { in: tenants.map((t) => t.id) }, ...PAID_LIVE }, select: INVOICE_SELECT })
@@ -192,7 +211,7 @@ export async function ownerOverview(now: Date = new Date()): Promise<OwnerOvervi
     const ids = new Set(mine.map((t) => t.id));
     const s = buildPartnerStats({
       clicks: clicks.filter((c) => c.partnerId === p.id),
-      tenants: mine.map((t) => ({ id: t.id, referredAt: t.referredAt })),
+      tenants: mine.map((t) => ({ id: t.id, referredAt: t.referredAt, referralSeq: t.referralSeq })),
       invoices: invoices.filter((i) => ids.has(i.tenantId)),
       now,
       lang: "en",

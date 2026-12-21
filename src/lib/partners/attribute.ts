@@ -12,6 +12,22 @@ import { partnersEnabled } from "@/lib/partners/flag";
 /** A person only counts as "new" for this long after their account was made, so the backstop paths can never tag an old account. */
 const NEW_USER_WINDOW_MS = 60 * 60 * 1000;
 
+/**
+ * The partner's next number for a workspace ("Shop 4"): one statement that takes the partner's highest number plus one, only for a workspace
+ * that has none. The unique key (referredByPartnerId, referralSeq) makes it atomic: two sign-ups at the same moment cannot get the same number,
+ * the loser of the race is refused by the database and tries again with the new highest number.
+ */
+async function giveNumber(tenantId: string, partnerId: string): Promise<void> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      await db.$executeRaw`UPDATE "Tenant" SET "referralSeq" = (SELECT COALESCE(MAX(t."referralSeq"), 0) + 1 FROM "Tenant" t WHERE t."referredByPartnerId" = ${partnerId}) WHERE "id" = ${tenantId} AND "referredByPartnerId" = ${partnerId} AND "referralSeq" IS NULL`;
+      return;
+    } catch {
+      // a number taken a moment ago (unique key), or the column is not in the database yet: try again, then leave it (the pages number it by sign-up time)
+    }
+  }
+}
+
 export async function attributeNewWorkspace(tenantId: string, userId: string): Promise<void> {
   try {
     if (!partnersEnabled()) return;
@@ -30,6 +46,7 @@ export async function attributeNewWorkspace(tenantId: string, userId: string): P
       data: { referredByPartnerId: partner.id, referredAt: new Date() },
     });
     if (done.count !== 1) return;
+    await giveNumber(tenantId, partner.id);
     try {
       // Only a route handler or a server action may delete a cookie; anywhere else this throws and is skipped.
       jar.delete(REF_COOKIE);
