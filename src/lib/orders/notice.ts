@@ -169,6 +169,15 @@ export async function noticeOrderStatusChange(tenantId: string, orderId: string,
   } catch (e) {
     console.error("[order-notice]", orderId, e instanceof Error ? e.message : e);
   }
+  // Telegram has its own switch and fixed words (src/lib/telegram/order-notice.ts); it only acts on an order made in a Telegram chat. Flag off: nothing loads.
+  if (process.env.TELEGRAM_ENABLED === "1") {
+    try {
+      const { noticeTelegramStatusChange } = await import("@/lib/telegram/order-notice");
+      await noticeTelegramStatusChange(tenantId, orderId, from, to);
+    } catch (e) {
+      console.error("[order-notice-tg]", orderId, e instanceof Error ? e.message : "failed");
+    }
+  }
 }
 
 export interface NoticeRow {
