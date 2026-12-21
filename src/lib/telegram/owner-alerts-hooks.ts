@@ -101,11 +101,11 @@ export async function runOwnerPlanAlerts(now = new Date()): Promise<number> {
       select: { id: true, tenantId: true, tgOwnerAlerts: true },
       take: 500,
     });
-    const by = new Map<string, { id: string; plan: boolean }[]>();
-    for (const s of stores) by.set(s.tenantId, [...(by.get(s.tenantId) ?? []), { id: s.id, plan: kindsOf(s.tgOwnerAlerts).plan }]);
+    const by = new Map<string, { id: string; alert: boolean }[]>();
+    for (const s of stores) by.set(s.tenantId, [...(by.get(s.tenantId) ?? []), { id: s.id, alert: kindsOf(s.tgOwnerAlerts).plan }]);
     for (const [tenantId, linked] of by) {
       try {
-        if (!linked.some((s) => s.plan)) continue;
+        if (!linked.some((s) => s.alert)) continue;
         const items = await renewalItemsOf(tenantId, now);
         if (!items.length) continue;
         const lang = await ownerLangOf(tenantId);

@@ -73,6 +73,7 @@ const sentTexts = () => h.send.mock.calls.map((c) => (c[2] as { text: string }).
 
 beforeEach(() => {
   vi.stubEnv("TELEGRAM_ENABLED", "1");
+  vi.stubEnv("TELEGRAM_OWNER_ALERTS", "");
   vi.spyOn(console, "error").mockImplementation(() => {});
   for (const f of [h.store.findUnique, h.conversationMessage.create, h.processMessage, h.tokenFor, h.answer, h.telegramContact.upsert, h.telegramStart.create, h.threadPause.count, h.product.findFirst, h.send, h.consume, h.unlink]) f.mockReset();
   h.gateThrows = false;

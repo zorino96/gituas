@@ -14,6 +14,7 @@ const msg = { id: "m1", authorId: "u1", externalThreadId: "t", authorHandle: nul
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 beforeEach(() => {
+  delete process.env.TELEGRAM_OWNER_ALERTS;
   h.loaded = 0;
   vi.clearAllMocks();
   h.db.order.upsert.mockResolvedValue({ id: "o1" });

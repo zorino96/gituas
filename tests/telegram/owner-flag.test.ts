@@ -1,6 +1,9 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { kindsOf, ownerAlertsEnabled, ownerAlertsEnabledFor } from "@/lib/telegram/owner-flag";
 
+beforeEach(() => {
+  delete process.env.TELEGRAM_OWNER_ALERTS;
+});
 afterEach(() => {
   delete process.env.TELEGRAM_ENABLED;
   delete process.env.TELEGRAM_TENANTS;
