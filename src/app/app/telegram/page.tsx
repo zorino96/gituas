@@ -5,10 +5,12 @@ import { dict, getLang } from "@/lib/i18n";
 import { telegramWords } from "@/lib/i18n/telegram";
 import { telegramPageWords } from "@/lib/i18n/telegram-page";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { businessEnabled } from "@/lib/telegram/business-send";
 import { checkBot, type BotHealth } from "@/lib/telegram/health";
 import { telegramOrderNoticeState } from "@/lib/telegram/order-notice";
 import { can } from "@/lib/workspace/roles";
 import { requireWorkspace } from "../data";
+import { BusinessCard } from "./business-card";
 import { ChannelsCard } from "./channels";
 import { ConnectCard } from "./connect-card";
 import { Guide } from "./guide";
@@ -70,6 +72,7 @@ export default async function TelegramPage() {
       {canConfigure && <ProfileCard />}
       {canPublish && <ChannelsCard />}
       {canConfigure && (notice?.ok ? <NoticeCard initialOn={notice.on} canConfigure /> : failed)}
+      {canConfigure && businessEnabled() && <BusinessCard />}
       {threads ? <Inbox storeId={store.id} threads={threads} /> : failed}
       {canConfigure ? <ConnectCard connected={connected} /> : <Guide part="all" username={connected.username} open={false} />}
     </>
