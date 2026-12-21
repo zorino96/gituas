@@ -7,6 +7,9 @@ import { db } from "@/lib/db";
 import { dueToFreeze } from "@/lib/partners/earnings";
 import { partnersEnabled } from "@/lib/partners/flag";
 
+/** The most sales one daily run stores; the rest wait for the next run (they are still shown, computed live, until then). */
+export const MAX_FREEZE_PER_RUN = 500;
+
 export interface FreezeResult {
   due: number;
   frozen: number;
@@ -15,28 +18,29 @@ export interface FreezeResult {
 export async function freezePartnerEarnings(now: Date = new Date()): Promise<FreezeResult | null> {
   try {
     if (!partnersEnabled()) return null;
-    const due = await dueToFreeze(now);
-    if (due.length === 0) return { due: 0, frozen: 0 };
+    const all = await dueToFreeze(now);
+    if (all.length === 0) return { due: 0, frozen: 0 };
+    const due = all.slice(0, MAX_FREEZE_PER_RUN);
     // skipDuplicates + the unique invoiceId: a second run, or two at once, writes each sale once and never overwrites a stored row.
     const done = await db.partnerEarning.createMany({
       skipDuplicates: true,
-      data: due.map(({ partnerId, shopNo, sale: s }) => ({
+      data: due.map(({ partnerId, shopNo, sale }) => ({
         partnerId,
-        invoiceId: s.invoiceId,
+        invoiceId: sale.invoiceId,
         shopNo,
-        product: s.product,
-        planCode: s.plan,
-        paidAt: s.paidAt,
-        periodEnd: s.periodEnd,
-        revenueIqd: s.revenueIqd,
-        feeIqd: s.feeIqd,
-        costsIqd: s.costsIqd,
-        profitIqd: s.profitIqd,
-        shareIqd: s.shareIqd,
-        parts: s.parts.map((p) => ({ key: p.key, iqd: p.iqd, basis: p.basis })),
+        product: sale.product,
+        planCode: sale.plan,
+        paidAt: sale.paidAt,
+        periodEnd: sale.periodEnd,
+        revenueIqd: sale.revenueIqd,
+        feeIqd: sale.feeIqd,
+        costsIqd: sale.costsIqd,
+        profitIqd: sale.profitIqd,
+        shareIqd: sale.shareIqd,
+        parts: sale.parts.map((p) => ({ key: p.key, iqd: p.iqd, basis: p.basis })),
       })),
     });
-    return { due: due.length, frozen: done.count };
+    return { due: all.length, frozen: done.count };
   } catch {
     return null;
   }

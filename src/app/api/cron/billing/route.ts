@@ -49,8 +49,14 @@ export async function GET(req: Request) {
     .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
     .then((r) => r.count)
     .catch(() => -1);
-  // Partners: freeze what ended periods earned (flag off: nothing runs; never throws, never blocks the rest).
-  const partners = partnersEnabled() ? await freezePartnerEarnings().catch(() => null) : null;
+  // Partners: freeze what ended periods earned (flag off: nothing runs; never throws, never blocks the rest). At most 500 sales a run, and this
+  // call waits for it at most 20 s (the run itself carries on; what it did not store is picked up by the next run).
+  const partners = partnersEnabled()
+    ? await Promise.race([
+        freezePartnerEarnings().catch(() => null),
+        new Promise<string>((res) => setTimeout(() => res("still-running"), 20_000)),
+      ])
+    : null;
   // "Newest and best": the OpenRouter model scan, last so a slow model list can never delay the housekeeping above. It gates itself (a run
   // every 14 days at most) and never throws, so the clock needs no change; this call waits for it at most 25 s (the run itself carries on).
   const newestBest = await Promise.race([

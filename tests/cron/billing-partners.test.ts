@@ -50,4 +50,22 @@ describe("billing cron: partner earnings", () => {
     expect(res.status).toBe(200);
     expect((await res.json()).partners).toBeNull();
   });
+  it("a freeze that hangs is left after 20 s: the cron answers 200 and the rest of the day is not held up", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      freeze.mockReturnValue(new Promise(() => undefined));
+      const answer = call();
+      await vi.advanceTimersByTimeAsync(19_000);
+      let settled = false;
+      void answer.then(() => (settled = true));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(settled).toBe(false); // still inside the 20 s
+      await vi.advanceTimersByTimeAsync(2_000);
+      const res = await answer;
+      expect(res.status).toBe(200);
+      expect((await res.json()).partners).toBe("still-running");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
