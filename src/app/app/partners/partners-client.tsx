@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { CopyButton } from "@/app/partner/copy-button";
+import { EarningsView } from "@/app/partner/earnings-view";
 import { Ltr } from "@/app/partner/ltr";
 import type { Lang } from "@/lib/i18n/lang";
 import { PARTNER_WORDS, partnerIqd, partnerNum } from "@/lib/i18n/partner-words";
 import { suggestCode } from "@/lib/partners/code";
-import { createPartnerAction, setPartnerActiveAction } from "./actions";
+import type { PartnerEarnings } from "@/lib/partners/earnings";
+import { createPartnerAction, recordPayoutAction, setPartnerActiveAction } from "./actions";
 
 export interface OwnerRow {
   id: string;
@@ -21,6 +23,8 @@ export interface OwnerRow {
   signups: number;
   paidCustomers: number;
   paidIqd: number;
+  /** The commission of this partner (null when it could not be loaded). */
+  earnings: PartnerEarnings | null;
 }
 export interface OwnerTotals {
   clicks: number;
@@ -29,7 +33,60 @@ export interface OwnerTotals {
   paidIqd: number;
 }
 
-export function PartnersClient({ lang, rows, totals }: { lang: Lang; rows: OwnerRow[]; totals: OwnerTotals }) {
+/** "Mark paid": what the owner paid to one partner, written down by hand. The server refuses more than the balance. */
+function PayoutForm({ lang, partnerId, balance }: { lang: Lang; partnerId: string; balance: number }) {
+  const w = PARTNER_WORDS[lang].earn;
+  const router = useRouter();
+  const [today] = useState(() => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10)); // the Baghdad day when the form opened
+  const [amount, setAmount] = useState(balance > 0 ? String(balance) : "");
+  const [paidOn, setPaidOn] = useState(today);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [pending, start] = useTransition();
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setDone(false);
+    start(async () => {
+      const r = await recordPayoutAction({ partnerId, amountIqd: Number(amount.replace(/[^\d]/g, "")), paidOn, note });
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      setNote("");
+      setAmount("");
+      setDone(true);
+      router.refresh();
+    });
+  }
+
+  return (
+    <form className="gm-stack" onSubmit={submit} noValidate style={{ marginTop: 12 }}>
+      <p className="gm-sec">{w.markPaid}</p>
+      <div className="gm-field">
+        <label htmlFor={`po-amount-${partnerId}`}>{w.amount}</label>
+        <input id={`po-amount-${partnerId}`} className="gm-input gm-ltr" dir="ltr" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} autoComplete="off" required />
+      </div>
+      <div className="gm-field">
+        <label htmlFor={`po-date-${partnerId}`}>{w.paidOn}</label>
+        <input id={`po-date-${partnerId}`} type="date" className="gm-input gm-ltr" dir="ltr" value={paidOn} max={today} onChange={(e) => setPaidOn(e.target.value)} required />
+      </div>
+      <div className="gm-field">
+        <label htmlFor={`po-note-${partnerId}`}>{w.note}</label>
+        <input id={`po-note-${partnerId}`} className="gm-input" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
+      </div>
+      {error && <p className="gm-err" role="alert" style={{ margin: 0 }}>{error}</p>}
+      {done && !error && <p className="gm-ok" role="status" style={{ margin: 0 }}>{w.saved}</p>}
+      <button type="submit" className="gm-btn" disabled={pending || !amount.trim() || !paidOn}>
+        {pending ? w.saving : w.save}
+      </button>
+    </form>
+  );
+}
+
+export function PartnersClient({ lang, rows, totals, earningsFailed = false }: { lang: Lang; rows: OwnerRow[]; totals: OwnerTotals; earningsFailed?: boolean }) {
   const w = PARTNER_WORDS[lang].owner;
   const router = useRouter();
   const [name, setName] = useState("");
@@ -133,6 +190,7 @@ export function PartnersClient({ lang, rows, totals }: { lang: Lang; rows: Owner
                 <th scope="col" className="pt-num">{w.colSignups}</th>
                 <th scope="col" className="pt-num">{w.colPaying}</th>
                 <th scope="col" className="pt-num">{w.colAmount}</th>
+                <th scope="col" className="pt-num">{PARTNER_WORDS[lang].earn.owedNow}</th>
                 <th scope="col">{w.colStatus}</th>
                 <th scope="col" />
               </tr>
@@ -154,6 +212,7 @@ export function PartnersClient({ lang, rows, totals }: { lang: Lang; rows: Owner
                   <td className="pt-num">{n(r.signups)}</td>
                   <td className="pt-num">{n(r.paidCustomers)}</td>
                   <td className="pt-num">{iqd(r.paidIqd)}</td>
+                  <td className="pt-num">{r.earnings ? iqd(r.earnings.totals.balanceIqd) : "-"}</td>
                   <td>
                     <div className="gm-row">
                       <button type="button" role="switch" aria-checked={r.active} aria-label={`${r.name}: ${r.active ? w.active : w.off}`} className="gm-knob" disabled={pending} onClick={() => toggle(r)}>
@@ -175,11 +234,25 @@ export function PartnersClient({ lang, rows, totals }: { lang: Lang; rows: Owner
                 <th className="pt-num">{n(totals.signups)}</th>
                 <th className="pt-num">{n(totals.paidCustomers)}</th>
                 <th className="pt-num">{iqd(totals.paidIqd)}</th>
+                <th className="pt-num">{iqd(rows.reduce((sum, r) => sum + (r.earnings?.totals.balanceIqd ?? 0), 0))}</th>
                 <th colSpan={2} />
               </tr>
             </tfoot>
           </table>
         </div>
+      )}
+
+      {earningsFailed && <p className="gm-note warn" role="alert">{PARTNER_WORDS[lang].earn.unavailable}</p>}
+      {rows.map((r) =>
+        r.earnings ? (
+          <details key={r.id} className="gm-card" style={{ marginTop: 12 }}>
+            <summary>
+              <b>{r.name}</b> · {PARTNER_WORDS[lang].earn.owedNow}: {iqd(r.earnings.totals.balanceIqd)}
+            </summary>
+            <EarningsView lang={lang} earnings={r.earnings} heading="h3" />
+            <PayoutForm lang={lang} partnerId={r.id} balance={Math.max(0, r.earnings.totals.balanceIqd)} />
+          </details>
+        ) : null,
       )}
       <p className="gm-note" style={{ marginTop: 16 }}>{w.note}</p>
     </div>

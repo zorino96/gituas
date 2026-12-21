@@ -70,7 +70,7 @@ vi.mock("@/lib/workspace/birth", () => ({ regionOfRequest: async () => "unknown"
 
 import { ensureWorkspace } from "@/auth";
 import OwnerPartnersPage from "@/app/app/partners/page";
-import { createPartnerAction, setPartnerActiveAction } from "@/app/app/partners/actions";
+import { createPartnerAction, recordPayoutAction, setPartnerActiveAction } from "@/app/app/partners/actions";
 import { SettingsClient } from "@/app/app/settings/settings-client";
 import PartnerLayout from "@/app/partner/layout";
 import PartnerPage from "@/app/partner/page";
@@ -123,6 +123,7 @@ describe("PARTNERS_ENABLED unset", () => {
     await expect(OwnerPartnersPage()).rejects.toMatchObject(is404);
     expect((await createPartnerAction({ name: "A", email: "a@b.com", code: "abc" })).ok).toBe(false);
     expect((await setPartnerActiveAction("p0", false)).ok).toBe(false);
+    expect((await recordPayoutAction({ partnerId: "p0", amountIqd: 1000, paidOn: "2026-12-01", note: "" })).ok).toBe(false);
     expect(dbCall).not.toHaveBeenCalled();
   });
 

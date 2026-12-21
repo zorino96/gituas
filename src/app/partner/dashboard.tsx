@@ -3,6 +3,7 @@ import { PARTNER_WORDS, partnerIqd, partnerNum } from "@/lib/i18n/partner-words"
 import type { QrPath } from "@/lib/partners/qr";
 import type { PartnerStats } from "@/lib/partners/stats";
 import { CopyButton } from "./copy-button";
+import { EarningsView } from "./earnings-view";
 import { Ltr } from "./ltr";
 import { partnerLogoutAction } from "./actions";
 
@@ -39,6 +40,9 @@ export function PartnerDashboard({ lang, name, link, qr, stats }: { lang: Lang; 
           </svg>
         )}
       </section>
+
+      <h2 className="gm-sec">{PARTNER_WORDS[lang].earn.title}</h2>
+      {stats.earnings ? <EarningsView lang={lang} earnings={stats.earnings} /> : <p className="gm-note warn" role="alert">{PARTNER_WORDS[lang].earn.unavailable}</p>}
 
       <div className="gm-stats pt-stats" style={{ marginTop: 16 }}>
         <div className="gm-stat">

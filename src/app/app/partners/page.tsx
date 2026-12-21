@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { getLang } from "@/lib/i18n";
 import { PARTNER_WORDS } from "@/lib/i18n/partner-words";
 import { refLink } from "@/lib/partners/code";
+import { ownerEarnings, type PartnerEarnings } from "@/lib/partners/earnings";
 import { isPlatformOwnerUser } from "@/lib/partners/owner";
 import { ownerOverview, type OwnerOverview } from "@/lib/partners/stats";
 import { PartnersClient } from "./partners-client";
@@ -31,6 +32,13 @@ export default async function OwnerPartnersPage() {
       </div>
     );
   }
+  // The commission is its own read: if it fails the counts still show, and the page says so.
+  let earnings: Map<string, PartnerEarnings> | null = null;
+  try {
+    earnings = await ownerEarnings(overview.partners.map((p) => p.id), new Date(), lang);
+  } catch {
+    earnings = null;
+  }
   const rows = overview.partners.map((p) => ({
     id: p.id,
     name: p.name,
@@ -42,6 +50,7 @@ export default async function OwnerPartnersPage() {
     signups: p.signups,
     paidCustomers: p.paidCustomers,
     paidIqd: p.paidIqd,
+    earnings: earnings?.get(p.id) ?? null,
   }));
-  return <PartnersClient lang={lang} rows={rows} totals={overview.totals} />;
+  return <PartnersClient lang={lang} rows={rows} totals={overview.totals} earningsFailed={earnings === null} />;
 }

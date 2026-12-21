@@ -60,6 +60,64 @@ export interface PartnerWords {
     signOut: string;
     loadFailed: string;
   };
+  /** The commission (half of the profit of every sale): the same words on the partner's page and the owner's page. */
+  earn: {
+    title: string;
+    /** The one plain line: half of the profit, what that means. */
+    explain: string;
+    pending: string;
+    pendingHint: string;
+    earned: string;
+    earnedHint: string;
+    paidOut: string;
+    balance: string;
+    balanceHint: string;
+    salesTitle: string;
+    salesEmpty: string;
+    colShop: string;
+    colPlan: string;
+    colDate: string;
+    colRevenue: string;
+    colFee: string;
+    colCosts: string;
+    colProfit: string;
+    colShare: string;
+    colStatus: string;
+    statusPending: string;
+    statusEarned: string;
+    /** "Period ends 2026-12-30" */
+    endsOn: string;
+    detailsTitle: string;
+    partAi: string;
+    partPictures: string;
+    partVideos: string;
+    partVoice: string;
+    partInfra: string;
+    basisRecorded: string;
+    basisCounted: string;
+    basisAssumed: string;
+    basisIncluded: string;
+    /** "of which 1,200 IQD is the rest of the month at the plan's expected cost" */
+    restNote: (amount: string) => string;
+    estimateNote: string;
+    payoutsTitle: string;
+    payoutsEmpty: string;
+    colPaidOn: string;
+    colNote: string;
+    unavailable: string;
+    // The owner's payout form ("mark paid").
+    markPaid: string;
+    amount: string;
+    paidOn: string;
+    note: string;
+    save: string;
+    saving: string;
+    saved: string;
+    badAmount: string;
+    tooMuch: (balance: string) => string;
+    badDate: string;
+    owedNow: string;
+  };
   /** The owner's page /app/partners (and its link in Settings). */
   owner: {
     settingsSec: string;
@@ -154,9 +212,62 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       notPaid: "هێشتا پارەی نەداوە",
       rowsEmpty: "هێشتا کەس خۆی تۆمار نەکردووە. کە کرا، لێرە دەردەکەوێت.",
       iqd: "دینار",
-      privacy: "تەنها ژمارەکان دەبینیت. ناو، ئیمەیڵ، ژمارەی تەلەفۆن و ناوی دوکانی کڕیارەکان هەرگیز پیشان نادرێن.",
+      privacy: "تەنها ژمارە و بڕەکان دەبینیت. ناو، ئیمەیڵ، ژمارەی تەلەفۆن و ناوی دوکانی کڕیارەکان هەرگیز پیشان نادرێن.",
       signOut: "چوونەدەرەوە",
       loadFailed: "نەتوانرا ژمارەکان بهێنرێن. کەمێکی تر دووبارە هەوڵبدەوە.",
+    },
+    earn: {
+      title: "قازانجی تۆ",
+      explain: "تۆ نیوەی قازانج وەردەگریت: ئەوەی کڕیار داویەتی، کەم بکە لێی کارمزی پارەدان و ئەو تێچووەی ئەم کڕیارە بۆ ئێمەی هەبووە.",
+      pending: "چاوەڕوان",
+      pendingHint: "هێشتا کۆتایی نییە: مانگی پارەدراوی کڕیار هێشتا بەردەوامە.",
+      earned: "بەدەستهاتوو",
+      earnedHint: "کۆتایی بووە و گۆڕانی بەسەردا نایەت.",
+      paidOut: "پێدراوە",
+      balance: "ماوە بۆ پێدان",
+      balanceHint: "بەدەستهاتوو کەم بکە لەوەی پێدراوە.",
+      salesTitle: "فرۆشتنەکان و بەشی تۆ",
+      salesEmpty: "هێشتا هیچ فرۆشتنێک نییە.",
+      colShop: "دوکان",
+      colPlan: "پلان",
+      colDate: "بەروار",
+      colRevenue: "پارەی دراو",
+      colFee: "کارمزی پارەدان",
+      colCosts: "تێچوو",
+      colProfit: "قازانج",
+      colShare: "بەشی تۆ",
+      colStatus: "دۆخ",
+      statusPending: "بەردەوامە",
+      statusEarned: "کۆتایی",
+      endsOn: "مانگی پارەدراو کۆتایی دێت لە",
+      detailsTitle: "تێچووەکان چۆن ژمێردران",
+      partAi: "بەکارهێنانی AI",
+      partPictures: "وێنەی AI",
+      partVideos: "ڤیدیۆی AI",
+      partVoice: "نامەی دەنگی",
+      partInfra: "سێرڤەر و پشتگیری",
+      basisRecorded: "پێوراوە بۆ ئەم کڕیارە",
+      basisCounted: "ژمارەکەی ڕاستە، نرخی یەکە خەمڵێنراوە",
+      basisAssumed: "خەمڵێنراوە، بۆ هەر کڕیارێک نەپێوراوە",
+      basisIncluded: "لەناو بەکارهێنانی AI دایە",
+      restNote: (a) => `لەمەدا ${a} بەشی ماوەی مانگەکەیە بە تێچووی چاوەڕوانکراوی پلانەکە.`,
+      estimateNote: "بڕی چاوەڕوان خەمڵاندنە: تێچووی تا ئێستا کۆ دەکرێتەوە و ماوەی مانگەکە بە تێچووی چاوەڕوانکراوی پلانەکە دادەنرێت. کە مانگەکە تەواو بوو، دەبێتە کۆتایی.",
+      payoutsTitle: "ئەوەی پێت دراوە",
+      payoutsEmpty: "هێشتا هیچ پارەیەک نەدراوە.",
+      colPaidOn: "بەرواری پێدان",
+      colNote: "تێبینی",
+      unavailable: "نەتوانرا قازانجەکان بهێنرێن. کەمێکی تر دووبارە هەوڵبدەوە.",
+      markPaid: "پێدانی پارە",
+      amount: "بڕی پێدراو (دینار)",
+      paidOn: "بەرواری پێدان",
+      note: "تێبینی (دڵخوازانە)",
+      save: "تۆمارکردنی پێدان",
+      saving: "تۆمار دەکرێت…",
+      saved: "پێدان تۆمار کرا.",
+      badAmount: "بڕێکی دروست بنووسە (ژمارەی تەواو، لە سفر زیاتر).",
+      tooMuch: (b) => `ئەم بڕە لە ماوە زیاترە. ماوە بۆ پێدان: ${b}.`,
+      badDate: "بەروارەکە دروست نییە.",
+      owedNow: "ماوە بۆ پێدان",
     },
     owner: {
       settingsSec: "هاوبەشەکان",
@@ -193,7 +304,7 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       total: "کۆی گشتی",
       none: "هێشتا هیچ هاوبەشێک نییە.",
       loadFailed: "نەتوانرا ژمارەکان بهێنرێن.",
-      note: "کاتێک هاوبەشێک دەکوژێنیتەوە، لینکەکەی ناژمێرێت و کەسی نوێ بۆی تۆمار ناکرێت، بەڵام ژمارە کۆنەکان دەمێننەوە. ڕێژەی قازانج لێرە حساب ناکرێت.",
+      note: "کاتێک هاوبەشێک دەکوژێنیتەوە، لینکەکەی ناژمێرێت و کەسی نوێ بۆی تۆمار ناکرێت، بەڵام ژمارە کۆنەکان دەمێننەوە. بەشی هاوبەشەکان لە قازانج لە خوارەوە دەبینرێت و پارەدان بە دەست تۆمار دەکرێت.",
       iqd: "دینار",
     },
   },
@@ -249,9 +360,62 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       notPaid: "لم يدفع بعد",
       rowsEmpty: "لا توجد تسجيلات بعد. ستظهر هنا.",
       iqd: "دينار",
-      privacy: "ترى الأرقام فقط. لا تُعرض أبداً أسماء العملاء أو بريدهم أو هواتفهم أو أسماء متاجرهم.",
+      privacy: "ترى الأرقام والمبالغ فقط. لا تُعرض أبداً أسماء العملاء أو بريدهم أو هواتفهم أو أسماء متاجرهم.",
       signOut: "تسجيل الخروج",
       loadFailed: "تعذّر تحميل الأرقام. حاول بعد قليل.",
+    },
+    earn: {
+      title: "عمولتك",
+      explain: "تحصل على نصف الربح: ما دفعه العميل، مطروحاً منه رسوم الدفع وما كلّفه هذا العميل لنا.",
+      pending: "قيد الانتظار",
+      pendingHint: "ليس نهائياً بعد: شهر العميل المدفوع ما زال جارياً.",
+      earned: "مستحق",
+      earnedHint: "نهائي ولا يتغير.",
+      paidOut: "مدفوع لك",
+      balance: "الرصيد المتبقي",
+      balanceHint: "المستحق ناقص ما دُفع لك.",
+      salesTitle: "المبيعات وحصتك",
+      salesEmpty: "لا توجد مبيعات بعد.",
+      colShop: "المتجر",
+      colPlan: "الخطة",
+      colDate: "التاريخ",
+      colRevenue: "المدفوع",
+      colFee: "رسوم الدفع",
+      colCosts: "التكاليف",
+      colProfit: "الربح",
+      colShare: "حصتك",
+      colStatus: "الحالة",
+      statusPending: "جارٍ",
+      statusEarned: "نهائي",
+      endsOn: "ينتهي الشهر المدفوع في",
+      detailsTitle: "كيف حُسبت التكاليف",
+      partAi: "استخدام الذكاء الاصطناعي",
+      partPictures: "صور الذكاء الاصطناعي",
+      partVideos: "فيديوهات الذكاء الاصطناعي",
+      partVoice: "الرسائل الصوتية",
+      partInfra: "الاستضافة والدعم",
+      basisRecorded: "مقاس لهذا العميل",
+      basisCounted: "العدد فعلي وسعر الوحدة مفترض",
+      basisAssumed: "مفترض، غير مقاس لكل عميل",
+      basisIncluded: "مشمول في استخدام الذكاء الاصطناعي",
+      restNote: (a) => `منها ${a} هي باقي الشهر بالتكلفة المتوقعة للخطة.`,
+      estimateNote: "المبلغ قيد الانتظار تقدير: تُجمع التكاليف حتى الآن ويُحسب باقي الشهر بالتكلفة المتوقعة للخطة. عند انتهاء الشهر يصبح نهائياً.",
+      payoutsTitle: "ما دُفع لك",
+      payoutsEmpty: "لم يُدفع لك شيء بعد.",
+      colPaidOn: "تاريخ الدفع",
+      colNote: "ملاحظة",
+      unavailable: "تعذّر تحميل العمولة. حاول بعد قليل.",
+      markPaid: "تسجيل دفعة",
+      amount: "المبلغ المدفوع (دينار)",
+      paidOn: "تاريخ الدفع",
+      note: "ملاحظة (اختيارية)",
+      save: "حفظ الدفعة",
+      saving: "جارٍ الحفظ…",
+      saved: "تم تسجيل الدفعة.",
+      badAmount: "اكتب مبلغاً صحيحاً (عدد صحيح أكبر من صفر).",
+      tooMuch: (b) => `المبلغ أكبر من الرصيد. المتبقي للدفع: ${b}.`,
+      badDate: "التاريخ غير صحيح.",
+      owedNow: "المتبقي للدفع",
     },
     owner: {
       settingsSec: "الشركاء",
@@ -288,7 +452,7 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       total: "المجموع",
       none: "لا يوجد شركاء بعد.",
       loadFailed: "تعذّر تحميل الأرقام.",
-      note: "عند إيقاف شريك يتوقف رابطه عن العدّ وعن تسجيل أشخاص جدد له، وتبقى أرقامه القديمة. لا تُحسب العمولة هنا.",
+      note: "عند إيقاف شريك يتوقف رابطه عن العدّ وعن تسجيل أشخاص جدد له، وتبقى أرقامه القديمة. تظهر العمولة أدناه ويُسجَّل ما يُدفع يدوياً.",
       iqd: "دينار",
     },
   },
@@ -344,9 +508,62 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       notPaid: "Not paid yet",
       rowsEmpty: "No sign-ups yet. They will show up here.",
       iqd: "IQD",
-      privacy: "You see counts only. Customers' names, e-mails, phone numbers and shop names are never shown.",
+      privacy: "You see counts and amounts only. Customers' names, e-mails, phone numbers and shop names are never shown.",
       signOut: "Sign out",
       loadFailed: "The numbers could not be loaded. Try again in a moment.",
+    },
+    earn: {
+      title: "Your commission",
+      explain: "You get half of the profit: what the customer paid, minus the payment fee and what that customer cost us.",
+      pending: "Pending",
+      pendingHint: "Not final yet: the customer's paid month is still running.",
+      earned: "Earned",
+      earnedHint: "Final. It does not change any more.",
+      paidOut: "Paid out to you",
+      balance: "Balance",
+      balanceHint: "Earned minus what was paid out to you.",
+      salesTitle: "Sales and your share",
+      salesEmpty: "No sales yet.",
+      colShop: "Shop",
+      colPlan: "Plan",
+      colDate: "Date",
+      colRevenue: "Paid",
+      colFee: "Payment fee",
+      colCosts: "Costs",
+      colProfit: "Profit",
+      colShare: "Your share",
+      colStatus: "Status",
+      statusPending: "Running",
+      statusEarned: "Final",
+      endsOn: "The paid month ends on",
+      detailsTitle: "How the costs were counted",
+      partAi: "AI use",
+      partPictures: "AI pictures",
+      partVideos: "AI videos",
+      partVoice: "Voice notes",
+      partInfra: "Hosting and support",
+      basisRecorded: "measured for this customer",
+      basisCounted: "counted for this customer, unit price assumed",
+      basisAssumed: "assumed, not measured per customer",
+      basisIncluded: "included in AI use",
+      restNote: (a) => `Of this, ${a} is the rest of the month at the plan's expected cost.`,
+      estimateNote: "A pending amount is an estimate: the costs so far plus the rest of the month at the plan's expected cost. When the month ends it becomes final.",
+      payoutsTitle: "Paid out to you",
+      payoutsEmpty: "Nothing has been paid out yet.",
+      colPaidOn: "Paid on",
+      colNote: "Note",
+      unavailable: "The commission could not be loaded. Try again in a moment.",
+      markPaid: "Mark paid",
+      amount: "Amount paid (IQD)",
+      paidOn: "Paid on",
+      note: "Note (optional)",
+      save: "Save payout",
+      saving: "Saving…",
+      saved: "Payout saved.",
+      badAmount: "Write a valid amount (a whole number above zero).",
+      tooMuch: (b) => `That is more than the balance. Left to pay: ${b}.`,
+      badDate: "The date is not valid.",
+      owedNow: "Left to pay",
     },
     owner: {
       settingsSec: "Partners",
@@ -383,7 +600,7 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       total: "Total",
       none: "No partners yet.",
       loadFailed: "The numbers could not be loaded.",
-      note: "A partner who is switched off stops counting and stops being credited with new sign-ups; the old numbers stay. Commission is not calculated here.",
+      note: "A partner who is switched off stops counting and stops being credited with new sign-ups; the old numbers stay. Each partner's commission is shown below and payouts are entered by hand.",
       iqd: "IQD",
     },
   },
