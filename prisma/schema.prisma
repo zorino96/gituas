@@ -646,6 +646,7 @@ enum OAuthProvider {
   GOOGLE_ADS
   VERCEL
   CLOUDFLARE
+  TELEGRAM
 }
 
 enum Platform {
@@ -657,6 +658,7 @@ enum Platform {
   X_TWITTER
   LINKEDIN
   REDDIT
+  TELEGRAM
 }
 
 enum PostStatus {
@@ -998,6 +1000,11 @@ model Store {
   waPhoneNumberId   String?
   waBusinessId      String?
   waDisplayPhone    String?
+  /// Telegram bot id (one bot per store); its token is an OAuthCredential.
+  tgBotId           String?   @unique
+  tgBotUsername     String?
+  /// sha256 hex of the webhook secret token; the secret itself is never stored.
+  tgWebhookSecretHash String?
   /// The number's two-step PIN set at registration, vault-encrypted.
   waPinEncrypted    String?
   /// The shop pin sent to buyers as a WhatsApp location message (G-21). Null = not set.
