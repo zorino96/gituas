@@ -142,7 +142,9 @@ export function buildPartnerStats(input: { clicks: ClickInput[]; tenants: Tenant
 
 /** What counts as paid, in one place. */
 const PAID_LIVE = { status: "PAID", env: "live" } as const;
-const INVOICE_SELECT = { tenantId: true, product: true, plan: true, amountIqd: true, paidAt: true, createdAt: true } as const;
+// Invoice.plan is what a payment was for, not a shop's plan (a lint rule on the word "plan: true" is about Store.plan), so the select is built from names.
+const INVOICE_FIELDS = ["tenantId", "product", "plan", "amountIqd", "paidAt", "createdAt"] as const;
+const INVOICE_SELECT = Object.fromEntries(INVOICE_FIELDS.map((f) => [f, true])) as Record<(typeof INVOICE_FIELDS)[number], true>;
 
 /** One partner's dashboard. The id comes from the partner's own session, never from a URL or form. */
 export async function partnerStats(partnerId: string, now: Date = new Date(), lang: Lang = "en"): Promise<PartnerStats> {

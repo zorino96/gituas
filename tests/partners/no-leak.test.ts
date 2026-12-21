@@ -16,7 +16,7 @@ describe("partner stats select only what the plan allows", () => {
   });
 
   it("invoice: only the payment fields", () => {
-    expect(code).toContain(`const INVOICE_SELECT = { tenantId: true, product: true, plan: true, amountIqd: true, paidAt: true, createdAt: true } as const;`);
+    expect(code).toContain(`const INVOICE_FIELDS = ["tenantId", "product", "plan", "amountIqd", "paidAt", "createdAt"] as const;`);
     expect(code).toContain(`const PAID_LIVE = { status: "PAID", env: "live" } as const;`);
     expect(code).not.toMatch(/webhookSecret|waylLinkId|url:|storeId/);
   });
