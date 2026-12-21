@@ -465,6 +465,36 @@ model Tenant {
   region                String?
   /// IANA time zone, taken from the owner's browser at first use outside Iraq; null = Asia/Baghdad (read it with zoneOf, src/lib/time-zone.ts).
   timeZone              String?
+  /// The partner whose link brought this person to sign up. Set once, when the workspace is created, never changed; null for everyone else.
+  referredByPartnerId   String?
+  referredAt            DateTime?
+  referredByPartner     Partner?          @relation(fields: [referredByPartnerId], references: [id], onDelete: SetNull)
+
+  @@index([referredByPartnerId])
+}
+
+/// A marketing partner: a person with a referral link (gituas.com/r/<code>) and a read-only dashboard. Not a Gituas user.
+model Partner {
+  id        String         @id @default(cuid())
+  name      String
+  /// Always lowercased and trimmed; the one-time sign-in code goes here.
+  email     String         @unique
+  /// [a-z0-9-], 3 to 32 characters.
+  code      String         @unique
+  active    Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  clicks    PartnerClick[]
+  tenants   Tenant[]
+}
+
+/// One number per partner per day (Baghdad calendar day). No addresses, no browser details.
+model PartnerClick {
+  partnerId String
+  day       DateTime @db.Date
+  count     Int      @default(0)
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@id([partnerId, day])
 }
 
 model User {
