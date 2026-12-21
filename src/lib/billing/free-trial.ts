@@ -14,6 +14,7 @@
 // not the ones typed by hand), so nothing can count one twice and an owner's edits cannot move the number.
 
 import { db } from "@/lib/db";
+import { telegramEnabled } from "@/lib/telegram/flag";
 import { TRIAL, TRIAL_AI_CEILING_MICRO } from "./trial-limits";
 
 export { TRIAL, TRIAL_AI_CEILING_MICRO };
@@ -168,7 +169,7 @@ export function accountsOfStore(s: { fbPageId?: string | null; igUserId?: string
   if (s.igUserId) out.push({ platform: "IG_USER", externalId: s.igUserId });
   if (s.waPhoneNumberId) out.push({ platform: "WA_NUMBER", externalId: s.waPhoneNumberId });
   // A shop with only a Telegram bot is a connected shop too (the bot id is the account).
-  if (s.tgBotId) out.push({ platform: "TG_BOT", externalId: s.tgBotId });
+  if (s.tgBotId && telegramEnabled()) out.push({ platform: "TG_BOT", externalId: s.tgBotId });
   return out;
 }
 
