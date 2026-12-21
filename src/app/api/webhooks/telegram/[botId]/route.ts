@@ -15,6 +15,8 @@ import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
 import { answerCallbackQuery } from "@/lib/telegram/api";
 import { secretMatches, tgTokenFor } from "@/lib/telegram/account";
+import { handleBusinessUpdate, isBusinessUpdate } from "@/lib/telegram/business";
+import { businessEnabled } from "@/lib/telegram/business-send";
 import { recordMyChatMember } from "@/lib/telegram/channels";
 import { telegramEnabled } from "@/lib/telegram/flag";
 import { parseStartPayload } from "@/lib/telegram/links";
@@ -180,6 +182,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ botId: string 
     body = await req.json();
     ev = parseTgUpdate(body);
   } catch {
+    return received();
+  }
+  // Business mode (second flag): the four business update kinds have their own handler.
+  if (businessEnabled() && isBusinessUpdate(body)) {
+    await handleBusinessUpdate(store, body);
     return received();
   }
   if (!ev) return received();

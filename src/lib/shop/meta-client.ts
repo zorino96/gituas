@@ -9,6 +9,7 @@ import type { QuickReplyWire } from "./quick-replies";
 import { classifyMetaError, describeThrown, type MetaFailure } from "./meta-errors";
 import { sendWaMessage } from "@/lib/whatsapp/cloud";
 import { tgTokenFor } from "@/lib/telegram/account";
+import { isBusinessThread, sendBusinessThread } from "@/lib/telegram/business-send";
 import { sendTgMessage } from "@/lib/telegram/send";
 import type { MetaPlatform, ShopPlatform } from "./webhook-parse";
 
@@ -103,6 +104,8 @@ export function hideComment(acc: StoreAccount, commentId: string): Promise<SendR
 
 /** Inside the 24-hour window only (the buyer wrote to us). */
 export function sendDm(acc: StoreAccount, recipientId: string, message: MetaMessage): Promise<SendResult> {
+  // Telegram Business thread ("<connection>|<chat>"): answer through the owner's connection (TELEGRAM_BUSINESS only).
+  if (acc.platform === "TELEGRAM" && isBusinessThread(recipientId)) return sendBusinessThread(acc.token, recipientId, message);
   if (acc.platform === "TELEGRAM") return sendTgMessage(acc.token, recipientId, message);
   if (acc.platform === "WHATSAPP") return sendWaMessage(acc.accountId, acc.token, recipientId, message);
   const body = acc.platform === "META_FACEBOOK" ? { recipient: { id: recipientId }, messaging_type: "RESPONSE", message } : { recipient: { id: recipientId }, message };
