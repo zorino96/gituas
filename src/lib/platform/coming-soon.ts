@@ -8,7 +8,7 @@
 import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
 import type { Lang } from "@/lib/i18n/lang";
 
-export const SOON_IDS = ["facebook_insights", "youtube_public", "tiktok_ads_create", "meta_ads", "tiktok_schedule", "tiktok_connect", "whatsapp_broadcast"] as const;
+export const SOON_IDS = ["facebook_insights", "youtube_public", "tiktok_ads_create", "meta_ads", "tiktok_schedule", "tiktok_connect", "whatsapp_broadcast", "telegram_post_stats", "telegram_stories", "telegram_broadcast", "telegram_comments", "telegram_business"] as const;
 export type SoonId = (typeof SOON_IDS)[number];
 
 type Env = Record<string, string | undefined>;
@@ -21,6 +21,8 @@ export interface SoonFacts {
   tiktokSandboxAllowed?: boolean;
   /** This workspace may create TikTok campaigns before everyone (its id is in TIKTOK_ADS_CREATE_TENANTS). */
   tiktokAdsCreateAllowed?: boolean;
+  /** Telegram is on for this workspace (telegramEnabledFor). The Telegram entries show only then, so other workspaces see nothing new. */
+  telegram?: boolean;
 }
 
 export interface SoonText {
@@ -43,6 +45,12 @@ export const SOON_SWITCH: Record<SoonId, string> = {
   tiktok_connect: "TIKTOK_SANDBOX",
   // Marketing messages to a list of opted-in customers: not built yet. The switch ends the notice the day it is offered.
   whatsapp_broadcast: "WHATSAPP_BROADCAST",
+  // Telegram entries end only by a name no deployment sets (so an env var cannot end them by accident), except the Business mode switch.
+  telegram_post_stats: "TELEGRAM_POST_STATS_API",
+  telegram_stories: "TELEGRAM_STORIES_API",
+  telegram_broadcast: "TELEGRAM_BROADCAST_API",
+  telegram_comments: "TELEGRAM_COMMENTS_API",
+  telegram_business: "TELEGRAM_BUSINESS",
 };
 
 const on = (env: Env, key: string): boolean => env[key]?.trim() === "1";
@@ -64,6 +72,14 @@ export function isSoon(id: SoonId, env: Env = process.env, facts: SoonFacts = {}
     case "tiktok_connect":
       // Only while the sandbox app takes new connections; a workspace on the sandbox list can still connect.
       return on(env, "TIKTOK_SANDBOX") && !facts.tiktokSandboxAllowed;
+    // Telegram entries exist only for a workspace with Telegram on (facts.telegram); with no facts they are never listed.
+    case "telegram_post_stats":
+    case "telegram_stories":
+    case "telegram_broadcast":
+    case "telegram_comments":
+      return facts.telegram === true;
+    case "telegram_business":
+      return facts.telegram === true && !on(env, "TELEGRAM_BUSINESS");
     default:
       return !on(env, SOON_SWITCH[id]);
   }
@@ -192,6 +208,91 @@ export const SOON_TEXT: Record<SoonId, Record<Lang, SoonText>> = {
       name: "ناردنی نامەی بازاڕگەری بە کۆمەڵ لە واتسئەپ",
       soon: "ناردنی نامەی بازاڕگەری واتسئەپ بۆ لیستی کڕیاران بەم زووانە لە Gituas بەردەست دەبێت.",
       now: "لە ئێستادا نامەکە یان تێمپلەیتی پەسەندکراو بۆ یەک کڕیار دەنێردرێت جارێک، تەنها بۆ ئەوانەی سەرەتا نامەیان بۆ دوکان نووسیوە، و دوای STOP هیچ نانێردرێت.",
+    },
+  },
+  telegram_post_stats: {
+    en: {
+      name: "Telegram post views and reactions",
+      soon: "Views and reactions for each Telegram post are coming soon to Gituas, if Telegram opens them to bots.",
+      now: "For now Gituas shows the member count of your Telegram channels and how many people started your bot.",
+    },
+    ar: {
+      name: "مشاهدات وتفاعلات منشورات تيليجرام",
+      soon: "مشاهدات وتفاعلات كل منشور على تيليجرام ستتوفر قريباً في Gituas، إذا فتحتها تيليجرام للبوتات.",
+      now: "حالياً يعرض Gituas عدد أعضاء قنوات تيليجرام الخاصة بك وعدد من بدأوا محادثة مع البوت.",
+    },
+    ckb: {
+      name: "بینین و کارلێکی پۆستەکانی تێلیگرام",
+      soon: "بینین و کارلێکی هەر پۆستێکی تێلیگرام بەم زووانە لە Gituas بەردەست دەبێت، ئەگەر تێلیگرام بۆ بۆتەکان بکاتەوە.",
+      now: "لە ئێستادا Gituas ژمارەی ئەندامانی کەناڵەکانی تێلیگرامت و ژمارەی ئەو کەسانە پیشان دەدات کە بۆتەکەیان دەستپێکردووە.",
+    },
+  },
+  telegram_stories: {
+    en: {
+      name: "Telegram stories",
+      soon: "Posting Telegram stories is coming soon to Gituas, for a bot connected through Telegram Business.",
+      now: "For now Gituas posts photos and messages to your Telegram channels as normal posts.",
+    },
+    ar: {
+      name: "قصص تيليجرام",
+      soon: "نشر قصص تيليجرام سيتوفر قريباً في Gituas، لبوت مربوط عبر تيليجرام للأعمال.",
+      now: "حالياً ينشر Gituas الصور والرسائل إلى قنوات تيليجرام الخاصة بك كمنشورات عادية.",
+    },
+    ckb: {
+      name: "ستۆری تێلیگرام",
+      soon: "ناردنی ستۆری تێلیگرام بەم زووانە لە Gituas بەردەست دەبێت، بۆ بۆتێک کە لە ڕێگەی تێلیگرام بیزنێسەوە بەستراوە.",
+      now: "لە ئێستادا Gituas وێنە و نامە بۆ کەناڵەکانی تێلیگرامت وەک پۆستی ئاسایی دەنێرێت.",
+    },
+  },
+  telegram_broadcast: {
+    en: {
+      name: "Telegram broadcasts to everyone who pressed Start",
+      soon: "Sending one message to everyone who pressed Start in your Telegram bot is coming soon to Gituas, with an opt-out.",
+      now: "For now each message goes to one buyer at a time, only to people who started a chat with your bot first.",
+    },
+    ar: {
+      name: "رسائل جماعية على تيليجرام لمن ضغط Start",
+      soon: "إرسال رسالة واحدة إلى كل من ضغط Start في بوت تيليجرام الخاص بك سيتوفر قريباً في Gituas، مع إمكانية الإلغاء.",
+      now: "حالياً تُرسل كل رسالة إلى مشترٍ واحد في كل مرة، ولمن بدأ محادثة مع البوت أولاً فقط.",
+    },
+    ckb: {
+      name: "ناردنی نامەی کۆمەڵ بۆ ئەوانەی Start یان داوە",
+      soon: "ناردنی یەک نامە بۆ هەموو ئەوانەی لە بۆتی تێلیگرامەکەت Start یان داوە بەم زووانە لە Gituas بەردەست دەبێت، لەگەڵ هەڵبژاردنی ڕاگرتن.",
+      now: "لە ئێستادا هەر نامەیەک بۆ یەک کڕیار دەنێردرێت جارێک، تەنها بۆ ئەوانەی سەرەتا لەگەڵ بۆتەکەت چاتیان دەستپێکردووە.",
+    },
+  },
+  telegram_comments: {
+    en: {
+      name: "Comments under Telegram channel posts",
+      soon: "Comments under Telegram channel posts are coming soon to Gituas.",
+      now: "For now Gituas posts to the channel itself, and comments stay in Telegram's own app.",
+    },
+    ar: {
+      name: "التعليقات أسفل منشورات قنوات تيليجرام",
+      soon: "التعليقات أسفل منشورات قنوات تيليجرام ستتوفر قريباً في Gituas.",
+      now: "حالياً ينشر Gituas في القناة نفسها، وتبقى التعليقات في تطبيق تيليجرام.",
+    },
+    ckb: {
+      name: "کۆمێنتەکان لە ژێر پۆستەکانی کەناڵی تێلیگرام",
+      soon: "کۆمێنتەکان لە ژێر پۆستەکانی کەناڵی تێلیگرام بەم زووانە لە Gituas بەردەست دەبن.",
+      now: "لە ئێستادا Gituas لە خودی کەناڵەکە پۆست دەکات، و کۆمێنتەکان لە ناو بەرنامەی تێلیگرام دەمێننەوە.",
+    },
+  },
+  telegram_business: {
+    en: {
+      name: "Answering from your own Telegram account",
+      soon: "Answering customers from your own Telegram account is coming soon to Gituas; it needs Telegram Premium.",
+      now: "For now customers write to your Gituas bot, and Gituas answers them there.",
+    },
+    ar: {
+      name: "الرد من حسابك الشخصي على تيليجرام",
+      soon: "الرد على العملاء من حسابك الشخصي على تيليجرام سيتوفر قريباً في Gituas، ويحتاج إلى تيليجرام بريميوم.",
+      now: "حالياً يكتب العملاء إلى بوت Gituas الخاص بك، ويجيبهم Gituas هناك.",
+    },
+    ckb: {
+      name: "وەڵامدانەوە لە هەژماری تێلیگرامی خۆت",
+      soon: "وەڵامدانەوەی کڕیاران لە هەژماری تێلیگرامی خۆتەوە بەم زووانە لە Gituas بەردەست دەبێت، و پێویستی بە تێلیگرام پرێمیۆم هەیە.",
+      now: "لە ئێستادا کڕیاران بۆ بۆتی Gituas ی تۆ دەنووسن، و Gituas لەوێ وەڵامیان دەداتەوە.",
     },
   },
 };
