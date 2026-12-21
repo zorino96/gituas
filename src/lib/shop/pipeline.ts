@@ -18,7 +18,7 @@ import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } 
 import { replyLang, type Lang } from "./money";
 import { dailyCap } from "./plans";
 import { capsOfStore, planInForce } from "./tenant-plans";
-import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE } from "./policy";
+import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE, type DmAction } from "./policy";
 import { runJob } from "./outbox";
 import { activePause } from "./pause";
 import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, standardReplies } from "./quick-replies";
@@ -26,6 +26,7 @@ import { aiVaryUsed, countAiVary } from "./quota";
 import { commentDecisionWithRule, dmActionsWithRule, finishRules, NO_RULE, ownerRule, type RuleCarry } from "./rules/pipeline-hook";
 import { smartTry } from "./smart-glue";
 import { varySample } from "./vary";
+import { commandOf, commandRequest, showTyping, withTelegramButtons } from "@/lib/telegram/dm";
 
 const DAY = 86_400_000;
 /** The kinds of buyer message the assistant may answer in the owner's words (complaints and abuse stay with the owner). */
@@ -142,6 +143,8 @@ async function createJobs(msg: Msg, lang: Lang, planned: JobSpec[], productId: s
   const { id: messageId, store: { id: storeId } } = msg;
   // A comment's thread id is its post, so only a chat may fall back to it for the buyer.
   const specs = await tellBuyer(msg.store, msg.authorId ?? (msg.channelType === "DM" ? msg.externalThreadId : null), lang, planned);
+  // Telegram carries the order buttons as inline buttons (quick replies); the flags above built them in the WhatsApp shape.
+  if (msg.platform === "TELEGRAM") for (const s of specs) s.payload = withTelegramButtons(s.payload);
   const ids: string[] = [];
   for (const s of specs) {
     // reserved for the immediate run; the sweep only takes it if that run died
@@ -352,7 +355,48 @@ async function whatsappProduct(storeId: string, senderId: string, text: string, 
   return loadProduct(last?.boundProductId ?? null);
 }
 
+/** Telegram has no comment card to bind the thread: the product the buyer names, else the one this chat asked about in the last 7 days. */
+async function telegramProduct(storeId: string, senderId: string, text: string, now: Date) {
+  const products = await db.product.findMany({ where: { storeId, active: true }, select: { id: true, name: true } });
+  const named = productNamedIn(text, products);
+  if (named) return loadProduct(named);
+  const last = await db.conversationMessage.findFirst({
+    where: { storeId, platform: "TELEGRAM", authorId: senderId, boundProductId: { not: null }, createdAt: { gt: new Date(now.getTime() - PRIVATE_REPLY_WINDOW) } },
+    orderBy: { createdAt: "desc" },
+    select: { boundProductId: true },
+  });
+  return loadProduct(last?.boundProductId ?? null);
+}
+
+/**
+ * A bare /start. The webhook already sent the shop's welcome, so the assistant says nothing more, except after a product link
+ * (t.me/<bot>?start=p_<id>, the webhook set boundProductId): then the chat opens with that product's photos and price.
+ */
+async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<string[]> {
+  const store = msg.store;
+  const product = await loadProduct(msg.boundProductId ?? null);
+  if (!product) {
+    await finish(msg.id, "AUTO_REPLIED", null);
+    return [];
+  }
+  const lang = replyLang(await buyerLang(store.id, senderId, outside ? "en" : "ckb"), outside);
+  const photosSent = await db.outboxJob.count({ where: { id: `dmphotos_${store.id}_${senderId}_${product.id}` } });
+  let answer = answerText("price", product, store, lang, null);
+  if (answer && product.variants.length && !inStockOf(product).length) {
+    const alt = await alternativeProduct(store.id, product.id);
+    if (alt) answer = `${answer}\n\n${alternativeLine(alt, lang)}`;
+  }
+  const actions: DmAction[] = [...(photosSent === 0 && product.photos.length ? [{ kind: "DM_PHOTOS" as const }] : []), { kind: "DM_ANSWER", intent: "price", whatsapp: false }];
+  const quickReplies = answer && autoQuickRepliesOn() ? standardReplies(lang, REPLY_KINDS.filter((k) => k !== "price")) : undefined;
+  const specs = buildDmJobs({ actions, recipientId: senderId, photos: product.photos, answerText: answer, quickReplies });
+  const ids = await createJobs(msg, lang, specs, product.id);
+  await finish(msg.id, specs.length ? "AUTO_REPLIED" : "FLAGGED", fullySoldOut(product) ? "needs_you" : null, { commentType: "QUESTION", intent: "price", language: lang, boundProductId: product.id });
+  return ids;
+}
+
 async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: string | null = null, late = false): Promise<string[]> {
+  // The shop's /w/ page opens WhatsApp: a Telegram chat is never sent there, so no answer built below carries that link.
+  if (msg.platform === "TELEGRAM") msg = { ...msg, store: { ...msg.store, tenant: { ...msg.store.tenant, whatsappNumber: null } } };
   const store = msg.store;
   const now = new Date();
   const platform = msg.platform as ShopPlatform;
@@ -376,10 +420,17 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
   const outside = noticeRequired(store.tenant.region);
   // typedText: a media token's caption, or a voice note's transcript ("[audio] <words>"), on every platform.
   let text = typedText(msg.content ?? "").trim();
+  const telegram = platform === "TELEGRAM";
+  // Telegram commands: /products, /order, /contact, /location are plain requests; a bare /start is not a question for the assistant.
+  if (telegram) {
+    const request = commandRequest(text);
+    if (request) text = request;
+    else if (commandOf(text) === "start" && !payload) return planStart(msg, senderId, outside);
+  }
 
   // A tap on our "Confirm / Change address / Cancel order" buttons (WhatsApp) while the order's details are being collected.
   // Confirm is a plain "yes" turn; the other two are answered here, since their words alone would not tell the order flow what to do.
-  const tap = whatsapp ? parseOrderTap(payload) : null;
+  const tap = whatsapp || telegram ? parseOrderTap(payload) : null;
   const tapped = tap ? await collectingOrder(store.id, senderId, now) : null;
   if (tap && tapped) {
     if (tap.action === "ok") text = ORDER_WORDS[tap.lang].ok.says;
@@ -401,7 +452,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
     if (hasDetails(d) || isYes(text)) {
       const lang = replyLang(await buyerLang(store.id, senderId), outside);
       const { reply, confirm } = await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock);
-      const waButtons = whatsapp && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
+      const waButtons = (whatsapp || telegram) && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
       const ids = await createJobs(msg, lang, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }));
       // The order step names a variant that is sold out: the shop owner is told (the buyer gets no extra message).
       await finish(msg.id, "AUTO_REPLIED", cp && soldOutLabelIn(text, cp.variants) ? "needs_you" : null, { commentType: "ORDER", language: lang, boundProductId: cp?.id ?? null });
@@ -409,7 +460,8 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
     }
   }
 
-  const product = whatsapp ? await whatsappProduct(store.id, senderId, text, now) : await boundProduct(store.id, senderId, now);
+  const product = whatsapp ? await whatsappProduct(store.id, senderId, text, now) : telegram ? await telegramProduct(store.id, senderId, text, now) : await boundProduct(store.id, senderId, now);
+  if (telegram && text && store.aiReplies) showTyping(store, senderId);
   const photosSent = product ? await db.outboxJob.count({ where: { id: `dmphotos_${store.id}_${senderId}_${product.id}` } }) : 0;
   const c = text ? await classify(text, { channel: "dm", productName: product?.name, ai: aiFor(store) }) : null;
   const say = replyLang(c?.language ?? "ckb", outside);
@@ -449,7 +501,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
       }
       const step = await collectStep(store, order, d, text, say, msg.authorHandle, inStock);
       answer = step.reply;
-      if (whatsapp && step.confirm && autoQuickRepliesOn()) waButtons = orderButtons(say);
+      if ((whatsapp || telegram) && step.confirm && autoQuickRepliesOn()) waButtons = orderButtons(say);
     }
   }
   if (!answer && ans?.kind === "DM_ANSWER" && product && c) {
@@ -492,7 +544,7 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
   }
   // Instagram and Messenger only, and only where the deployment switched them on: the buttons for the questions not yet answered.
   const quickReplies =
-    !whatsapp && answer && product && c && autoQuickRepliesOn()
+    !whatsapp && !waButtons && answer && product && c && autoQuickRepliesOn()
       ? standardReplies(say, REPLY_KINDS.filter((k) => k !== c.intent && !(k === "order" && (ordering || collecting))))
       : undefined;
   const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer, quickReplies, waButtons: answer && !rule.reply ? waButtons : undefined });

@@ -4,19 +4,20 @@
 // one typed in Messenger or Instagram itself is not, and the bot would answer over it.
 
 import { db } from "@/lib/db";
+import { telegramEnabled } from "@/lib/telegram/flag";
 import { processMessage } from "./pipeline";
 
 const HOUR = 3_600_000;
 
 /** Answers the buyer's newest message when it was left because of the pause. `after`: the merchant's last answer. True when one was taken up. */
-export async function answerMissed(storeId: string, buyerKey: string, after: Date, now: Date = new Date()): Promise<boolean> {
+export async function answerMissed(storeId: string, buyerKey: string, after: Date, now: Date = new Date(), platform: "WHATSAPP" | "TELEGRAM" = "WHATSAPP"): Promise<boolean> {
   const last = await db.conversationMessage.findFirst({
-    where: { storeId, platform: "WHATSAPP", channelType: "DM", authorId: buyerKey, createdAt: { gt: after } },
+    where: { storeId, platform, channelType: "DM", authorId: buyerKey, createdAt: { gt: after } },
     orderBy: { createdAt: "desc" },
     select: { id: true, direction: true, outcome: true, outcomeReason: true, commentType: true, createdAt: true },
   });
   if (!last || last.direction !== "INBOUND" || last.outcome !== "SKIPPED" || last.outcomeReason !== "thread_paused" || last.commentType !== null) return false;
-  // WhatsApp's own window for a free message.
+  // WhatsApp's own window for a free message (Telegram has none, but an answer a day late is as stale there).
   if (now.getTime() - last.createdAt.getTime() > 23 * HOUR) return false;
   // The conditional update makes it once, when two sweeps meet.
   const taken = await db.conversationMessage.updateMany({ where: { id: last.id, outcome: "SKIPPED", outcomeReason: "thread_paused", commentType: null }, data: { outcome: null, outcomeReason: null } });
@@ -41,6 +42,24 @@ export async function sweepMissed(now: Date = new Date()): Promise<number> {
       if (store && (await answerMissed(store.id, p.threadKey, p.createdAt, now))) n++;
     } catch (e) {
       console.error("[missed] chat failed:", e instanceof Error ? e.message : "unknown error");
+    }
+  }
+  // Telegram chats: the same catch-up, only where the Telegram switch is on.
+  if (telegramEnabled()) {
+    const resting = await db.threadPause.findMany({
+      where: { platform: "TELEGRAM", until: { lte: now, gt: new Date(now.getTime() - HOUR) } },
+      orderBy: { until: "desc" },
+      take: 100,
+      select: { tenantId: true, threadKey: true, createdAt: true },
+    });
+    for (const p of resting) {
+      if (n >= 10) break;
+      try {
+        const store = await db.store.findFirst({ where: { tenantId: p.tenantId, tgBotId: { not: null }, automationEnabled: true }, select: { id: true } });
+        if (store && (await answerMissed(store.id, p.threadKey, p.createdAt, now, "TELEGRAM"))) n++;
+      } catch (e) {
+        console.error("[missed] telegram chat failed:", e instanceof Error ? e.message : "unknown error");
+      }
     }
   }
   return n;
