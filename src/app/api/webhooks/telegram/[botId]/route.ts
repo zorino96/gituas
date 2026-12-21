@@ -82,10 +82,17 @@ export async function POST(req: Request, ctx: { params: Promise<{ botId: string 
   const event = ev;
 
   try {
-    // Automation off: nothing will answer, so only voice notes are kept (for the owner's chat to read).
-    if (!store.automationEnabled && !event.audioRef) return received();
+    // Unlike Messenger, Telegram has no other inbox: Gituas is where the owner reads these chats,
+    // so every message is kept. With automation off nothing answers it (and no paid voice reading).
     const id = await ingest(store.id, event);
-    if (!id || !store.automationEnabled) return received();
+    if (!id) return received();
+    if (!store.automationEnabled) {
+      if (event.media) {
+        const media = event.media;
+        after(() => storeTgMedia(id, store.id, media));
+      }
+      return received();
+    }
 
     after(async () => {
       const token = await tgTokenFor(store);

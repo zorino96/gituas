@@ -163,12 +163,12 @@ describe("telegram webhook route", () => {
     expect(h.processMessage).not.toHaveBeenCalled();
   });
 
-  it("automation off: only voice notes are kept, nothing processed", async () => {
+  it("automation off: every message is kept for the inbox, nothing processed or transcribed", async () => {
     h.store.findUnique.mockResolvedValue({ ...STORE, automationEnabled: false });
     await call(textUpdate());
-    expect(h.conversationMessage.create).not.toHaveBeenCalled();
-    await call({ update_id: 2, message: { message_id: 8, date: 1, chat: { id: 555, type: "private" }, from: { id: 555, first_name: "Ava" }, voice: { file_id: "FILE1", duration: 3 } } });
     expect(h.conversationMessage.create).toHaveBeenCalledTimes(1);
+    await call({ update_id: 2, message: { message_id: 8, date: 1, chat: { id: 555, type: "private" }, from: { id: 555, first_name: "Ava" }, voice: { file_id: "FILE1", duration: 3 } } });
+    expect(h.conversationMessage.create).toHaveBeenCalledTimes(2);
     expect(h.processMessage).not.toHaveBeenCalled();
     expect(h.transcribe).not.toHaveBeenCalled();
   });
