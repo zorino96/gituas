@@ -112,8 +112,9 @@ export async function runOwnerPlanAlerts(now = new Date()): Promise<number> {
         for (const item of items) {
           const p = phaseOf(item.paidUntil, now);
           if (!p) continue;
-          // A shop plan goes to its own shop when that shop is linked, else (and for the workspace plans) to the oldest linked shop.
-          const target = (item.product === "SHOP" ? linked.find((s) => s.id === item.refId) : undefined) ?? linked[0];
+          // Only shops with the plan alert on: a shop plan goes to its own shop when that shop is linked, else (and for the workspace plans) to the oldest linked shop.
+          const on = linked.filter((s) => s.alert);
+          const target = (item.product === "SHOP" ? on.find((s) => s.id === item.refId) : undefined) ?? on[0];
           await sendOwnerAlert(target.id, "plan", {
             phase: p.phase,
             planName: renewName(item, lang),

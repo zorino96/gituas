@@ -28,7 +28,7 @@ const CONTROL = new RegExp(
 );
 // 7 or more digits (Latin, Arabic-Indic, Persian), possibly split by spaces, dots, dashes or brackets: a phone or card number.
 const D = `0-9${range(0x660, 0x669)}${range(0x6f0, 0x6f9)}`;
-const DIGIT_RUN = new RegExp(`[+(]?[${D}](?:[\\s.\\-()]?[${D}]){6,}`, "g");
+const DIGIT_RUN = new RegExp(`[+(]?[${D}](?:[\\s.\\-()]{0,3}[${D}]){6,}`, "g");
 
 export const CLIP_MAX = 100;
 
