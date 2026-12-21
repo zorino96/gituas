@@ -3,6 +3,7 @@
 // Buyer text is data: clipped, links and long digit runs removed, wrapped in isolates so it cannot disturb the line.
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import type { Lang } from "@/lib/i18n/lang";
+import { formatMoney } from "@/lib/shop/money";
 
 import type { OwnerAlertKind } from "./owner-flag";
 
@@ -93,7 +94,8 @@ export function inboxPath(platform: string, channelType?: string | null): string
 
 export type AlertData = {
   needs_you: { platform: string; channelType?: string | null; buyer?: string | null; text?: string | null; reason?: "needs_you" | "unclear" };
-  order: { platform?: string | null; ref: string; product?: string | null; total?: string | null };
+  /** `total` is ready-made text; else `amountMinor` + `currency` are formatted in the reader's language. */
+  order: { platform?: string | null; ref: string; product?: string | null; total?: string | null; amountMinor?: number; currency?: string };
   fault: { platform: string };
   /** `planName` and `when` come from the billing words (renewName, whenWords); `path` from renewPath. */
   plan: { phase: "D3" | "D1" | "ENDED"; planName: string; when?: string | null; path: string };
@@ -197,8 +199,9 @@ export function alertText<K extends OwnerAlertKind>(kind: K, lang: Lang, data: A
     const d = data as AlertData["order"];
     const first = `${w.order} ${ltrIso(d.ref)}${d.platform ? ` (${ltrIso(platformName(d.platform))})` : ""}`;
     const product = cleanName(d.product, 80);
+    const total = d.total ?? (d.amountMinor && d.amountMinor > 0 ? formatMoney(d.amountMinor, d.currency ?? "IQD", lang) : "");
     return fit(
-      [first, product ? `${w.item}: ${userIso(product)}` : "", d.total ? `${w.total}: ${ltrIso(d.total)}` : "", link("/app/orders")]
+      [first, product ? `${w.item}: ${userIso(product)}` : "", total ? `${w.total}: ${ltrIso(total)}` : "", link("/app/orders")]
         .filter(Boolean)
         .join("\n"),
     );

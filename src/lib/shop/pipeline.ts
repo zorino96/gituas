@@ -101,6 +101,7 @@ async function unlabelledReason(store: { tenantId: string }): Promise<"ai_limit"
 
 async function finish(id: string, outcome: "AUTO_REPLIED" | "FLAGGED" | "SKIPPED", reason: string | null, extra: Prisma.ConversationMessageUpdateInput = {}): Promise<void> {
   await db.conversationMessage.update({ where: { id }, data: { outcome, outcomeReason: reason, ...extra } });
+  if (process.env.TELEGRAM_OWNER_ALERTS === "1" && (reason === "needs_you" || reason === "unclear")) void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onNeedsYou(id)).catch(() => {});
 }
 
 function sentToday(storeId: string, now: Date): Promise<number> {

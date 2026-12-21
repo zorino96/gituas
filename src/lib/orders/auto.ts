@@ -92,6 +92,7 @@ export async function openOrder(msg: AutoOrderMessage, product: AutoOrderProduct
       if (dup) return dup.id;
     }
     const o = await db.order.upsert({ where: { sourceMessageId: msg.id }, create: data, update: {}, select: { id: true } });
+    if (process.env.TELEGRAM_OWNER_ALERTS === "1" && o?.id) void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onNewOrder(o.id)).catch(() => {});
     return o?.id ?? null;
   } catch (e) {
     console.error("[shop] open order failed:", e instanceof Error ? e.message : "unknown error");

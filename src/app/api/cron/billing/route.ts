@@ -29,6 +29,8 @@ export async function GET(req: Request) {
   // A shop whose test codes were all revoked or expired drops back to Free, the way a lapsed plan does.
   const codesEnded = await endLapsedCodes().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
   const billing = await expireOverdue();
+  // Telegram owner alerts (PLAN-3): plan reminders to the owner's own chat, then the dedupe rows' prune. Flag off: one string compare.
+  if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.runOwnerAlertsDaily(new Date())).catch(() => {});
   const youtube = await youtubeUpkeep().catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
   const igRefreshed = await igUpkeep().catch(() => null);
   const tiktok = await tiktokUpkeep().catch(() => null);

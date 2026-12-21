@@ -113,6 +113,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   if (!acc && now.getTime() - job.createdAt.getTime() > STALE_MS) return void (await skip("expired_waiting_for_token"));
   if (!acc) {
     await db.store.update({ where: { id: job.storeId }, data: { pausedReason: "token" } });
+    if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onFault(job.storeId, platform)).catch(() => {});
     await db.outboxJob.update({ where: { id: job.id }, data: { nextAttemptAt: new Date(Date.now() + HOUR), lastError: "no usable credential" } });
     return;
   }
@@ -124,11 +125,13 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
     await db.outboxJob.update({ where: { id: job.id }, data: { status: "SENT", sentId: r.id, recipientId: r.recipientId ?? job.recipientId, lastError: null, attempts: { increment: 1 } } });
     return;
   }
+  if (process.env.TELEGRAM_OWNER_ALERTS === "1" && r.failure === "token" && platform === "WHATSAPP") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onFault(job.storeId, platform)).catch(() => {});
   if (r.failure === "token" && platform === "WHATSAPP") return void (await skip(`token: ${r.error}`.slice(0, 300)));
   if (r.failure === "token" && platform === "TELEGRAM") return void (await skip(`token: ${r.error}`.slice(0, 300)));
   if (r.failure === "token" && now.getTime() - job.createdAt.getTime() > STALE_MS) return void (await skip(`expired: ${r.error}`.slice(0, 300)));
   if (r.failure === "token") {
     await db.store.update({ where: { id: job.storeId }, data: { pausedReason: "token" } });
+    if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onFault(job.storeId, platform)).catch(() => {});
     await db.outboxJob.update({ where: { id: job.id }, data: { nextAttemptAt: new Date(Date.now() + HOUR), lastError: r.error } });
     return;
   }
@@ -139,6 +142,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
     await db.outboxJob.update({ where: { id: job.id }, data: { status: "FAILED", attempts: { increment: 1 }, lastError: "too_long" } });
     if (job.kind === "PRIVATE_REPLY" || job.kind === "DM_ANSWER") {
       await db.conversationMessage.update({ where: { id: job.messageId }, data: { outcome: "FLAGGED", outcomeReason: "needs_you" } }).catch(() => undefined);
+      if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onNeedsYou(job.messageId)).catch(() => {});
     }
     return;
   }

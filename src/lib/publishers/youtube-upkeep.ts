@@ -156,6 +156,7 @@ export async function youtubeUpkeep(now: Date = new Date()): Promise<{ channels:
       await db.auditLog.create({
         data: { tenantId: c.tenantId, actor: "SYSTEM", action: "integrations.revoked", reasoning: "YouTube access was removed in the Google Account; the connection was deleted.", metadata: { provider: "YOUTUBE" } },
       });
+      if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onTenantFault(c.tenantId, "YOUTUBE")).catch(() => {});
       revoked++;
       continue;
     }
