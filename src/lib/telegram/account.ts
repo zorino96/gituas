@@ -1,6 +1,7 @@
 // Telegram connect/disconnect core: plain functions, no UI. The actions (TG10) and tests reuse them.
 // The bot token is a secret: it is never logged, never returned and never put in a message.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { deleteWebhook, getMe, setWebhook, tgErrorText } from "./api";
@@ -29,7 +30,7 @@ const TOKEN_SHAPE = /^\d{5,16}:[A-Za-z0-9_-]{30,50}$/;
 const sha256hex = (s: string) => createHash("sha256").update(s).digest("hex");
 
 // Owner alerts (PLAN-3): the owner's chat belongs to ONE bot, so it goes with the bot. Already-null values with the flag off.
-const OWNER_RESET = { tgOwnerChatId: null, tgOwnerAlerts: null, tgOwnerLinkHash: null, tgOwnerLinkExp: null, tgOwnerLinkedAt: null } as const;
+const OWNER_RESET = { tgOwnerChatId: null, tgOwnerAlerts: Prisma.DbNull, tgOwnerLinkHash: null, tgOwnerLinkExp: null, tgOwnerLinkedAt: null } as const;
 
 const fail = (code: ConnectCode, message: string): { ok: false; code: ConnectCode; message: string } => ({
   ok: false,

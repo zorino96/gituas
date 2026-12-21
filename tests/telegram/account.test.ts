@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
@@ -164,7 +165,7 @@ describe("disconnectBot", () => {
       tgWebhookVer: null,
       tgOrderNotices: null,
       tgOwnerChatId: null,
-      tgOwnerAlerts: null,
+      tgOwnerAlerts: Prisma.DbNull,
       tgOwnerLinkHash: null,
       tgOwnerLinkExp: null,
       tgOwnerLinkedAt: null,
