@@ -26,6 +26,21 @@ const TOO_LATE_MS = 3 * 60_000;
 const READ = 50;
 const BATCH = 10;
 
+/**
+ * Telegram: the channels of a post are TelegramChat rows of the shop (asked ids are row ids, not connection ids). reconnect: no bot, a channel
+ * that is gone, or (only for a post due within the hour) a channel the bot can no longer post to. account: several channels and none named.
+ */
+async function telegramKind(tenantId: string, post: PublishInput, at: Date): Promise<PostProblem["kind"] | null> {
+  const store = await db.store.findFirst({ where: { tenantId, tgBotId: { not: null } }, select: { id: true } });
+  if (!store) return "reconnect";
+  const asked = [...new Set(post.accounts?.TG ?? [])];
+  const rows = await db.telegramChat.findMany({ where: { storeId: store.id, ...(asked.length ? { id: { in: asked } } : {}) }, select: { id: true, canPost: true } });
+  if (!rows.length || rows.length < asked.length) return "reconnect";
+  if (!asked.length && rows.length > 1) return "account";
+  if (at.getTime() - Date.now() <= AHEAD_MS && rows.some((r) => !r.canPost)) return "reconnect";
+  return null;
+}
+
 /** The account problems of a post at the moment `at`. With `history`, a connection whose last post was refused for its access counts as broken too. */
 async function accountProblems(tenantId: string, post: PublishInput, at: Date, history: boolean): Promise<PostProblem[]> {
   const rows = (
@@ -36,6 +51,11 @@ async function accountProblems(tenantId: string, post: PublishInput, at: Date, h
   ).filter((r) => !r.providerAccountId.startsWith("act_") && r.providerAccountId !== "unknown");
   const out: PostProblem[] = [];
   for (const target of post.targets) {
+    if (target === "TG") {
+      const kind = await telegramKind(tenantId, post, at);
+      if (kind) out.push({ target, kind });
+      continue;
+    }
     // Meta's tokens cannot be renewed once they have expired; YouTube's can, while there is a refresh token.
     const live = rows.filter((r) => r.provider === PROVIDER[target] && (!r.expiresAt || r.expiresAt > at || ((target === "YT" || target === "TT") && !!r.refreshTokenEncrypted)));
     const asked = [...new Set(post.accounts?.[target] ?? [])];

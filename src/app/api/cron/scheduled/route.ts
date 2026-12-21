@@ -10,6 +10,8 @@ import { finishPendingInstagram } from "@/lib/publishers/instagram-finish";
 import { pollStudio } from "@/lib/studio/jobs";
 import { moveChatJob, settleChatJobs, tellPostEnded } from "@/lib/chat/jobs";
 import { runCommentBatches } from "@/lib/comments/batch";
+import { telegramEnabled } from "@/lib/telegram/flag";
+import { runTelegramTick } from "@/lib/telegram/tick";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,6 +57,9 @@ export async function GET(req: Request) {
   // Comment replies the chat or /mcp queued (many comments, one card): sent paced, for as long as this call has; never throws.
   const commentsP = runCommentBatches({ deadline: Date.now() + 50_000 }).catch(() => ({ checked: 0, finished: 0, parts: 0 }));
 
+  // Telegram's health check and recurring work: has its own time box, is off without the flag, and its result is not part of the answer.
+  const telegramP = telegramEnabled() ? runTelegramTick(new Date()).catch(() => undefined) : Promise.resolve();
+
   // Posts due within the hour: an account or a file that would stop them is told to the owner while there is time to fix it.
   const aheadP = checkAhead();
 
@@ -98,7 +103,7 @@ export async function GET(req: Request) {
   // The batches go first so a batch that just ended is announced in the same call.
   const comments = await commentsP;
   const chatJobs = await settleChatJobs().catch(() => ({ checked: 0, wrote: 0, closed: 0 }));
-  const [videos, instagram, studio, ahead] = await Promise.all([videosP, instagramP, studioP, aheadP]);
+  const [videos, instagram, studio, ahead] = await Promise.all([videosP, instagramP, studioP, aheadP, telegramP]);
 
   return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos, comments, chatJobs, ahead });
 }

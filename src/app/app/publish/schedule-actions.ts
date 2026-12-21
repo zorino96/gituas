@@ -14,6 +14,8 @@ import { fileProblems, postProblems, type PostProblem } from "@/lib/merchant/pre
 import { hasBegun, postOf, type StoredPost } from "@/lib/merchant/scheduled-run";
 import { storyProblem, surfaceOf } from "@/lib/merchant/story";
 import { dict, getLang, type Dict } from "@/lib/i18n";
+import { telegramProblem } from "@/lib/merchant/telegram-rules";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { isTimeZone, zoneOf } from "@/lib/time-zone";
 import { can } from "@/lib/workspace/roles";
 import { currentWorkspace } from "../data";
@@ -55,6 +57,14 @@ function checkedPost(
     const storyIssue = storyProblem(targets, storyMedia, m);
     if (storyIssue) return { ok: false, error: storyIssue };
   }
+  // "TG" is a known target for every caller of isKnownTarget, so a workspace without Telegram is refused here, in the old words.
+  if (targets.includes("TG")) {
+    if (!telegramEnabledFor(wsId)) return { ok: false, error: m.unknownTarget };
+    if (story) {
+      const tgStory = telegramProblem({ surface: "story" });
+      if (tgStory) return { ok: false, error: tgStory };
+    }
+  }
   if (!targets.every(isKnownTarget)) return { ok: false, error: m.unknownTarget };
   // The files of the post: the list when there is one, else the single media (a list of one is the single post).
   const files = mediaOfPost(input.media, input.mediaList);
@@ -87,6 +97,15 @@ function checkedPost(
     }
   }
   if (!story && captionProblems(caption, targets).length) return { ok: false, error: t.publish.blockCaptionLong };
+  // Telegram's own rules (a caption under a file is 1024, an album is 2 to 10 files) are said now, not at the post's hour. Sizes are not read here.
+  if (!story && targets.includes("TG")) {
+    const tgIssue = telegramProblem({
+      caption,
+      items: items.map((f) => ({ url: f.url, kind: f.type === "VIDEO" ? ("video" as const) : ("photo" as const), size: 0, mime: f.type === "VIDEO" ? "video/mp4" : "image/jpeg" })),
+      splitCaption: input.telegram?.splitCaption === true,
+    });
+    if (tgIssue) return { ok: false, error: tgIssue };
+  }
   if (targets.includes("YT") && input.youtube && youtubeOptionProblems(input.youtube).length) return { ok: false, error: t.publish.blockYtOptions };
 
   // Store only what publishing reads; TikTok's options never belong to a scheduled post.
@@ -100,6 +119,18 @@ function checkedPost(
     ...(input.productId ? { productId: input.productId } : {}),
     ...(input.youtube && targets.includes("YT") ? { youtube: input.youtube } : {}),
     ...(input.accounts ? { accounts: input.accounts } : {}),
+    // Telegram's five switches, coerced: nothing else of the input is kept. Posting reads `linkPreview === false` only.
+    ...(input.telegram && targets.includes("TG")
+      ? {
+          telegram: {
+            silent: input.telegram.silent === true,
+            protect: input.telegram.protect === true,
+            pin: input.telegram.pin === true,
+            linkPreview: input.telegram.linkPreview !== false,
+            splitCaption: input.telegram.splitCaption === true,
+          },
+        }
+      : {}),
     ...(story ? { surface } : {}),
     // The Facebook video choice (a Reel or a plain video) is kept only when it is not the default.
     ...(!story && targets.includes("FB") && input.fbVideo && input.fbVideo !== "AUTO" ? { fbVideo: input.fbVideo } : {}),
