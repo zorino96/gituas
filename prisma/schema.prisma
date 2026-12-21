@@ -1011,6 +1011,16 @@ model Store {
   tgWebhookVer      Int?
   /// Order notices to buyers on Telegram (TP23). Null or false = off.
   tgOrderNotices    Boolean?
+  /// Telegram owner alerts (PLAN-3): the shop owner's own private chat with the shop's bot. Null = no alerts linked.
+  tgOwnerChatId     String?
+  /// Per-kind switches {needs_you, order, fault, plan}; null or a missing key = on.
+  tgOwnerAlerts     Json?
+  /// sha256 hex of the one-time link code (the code itself is never stored).
+  tgOwnerLinkHash   String?
+  /// When that code stops working (15 minutes after it was made).
+  tgOwnerLinkExp    DateTime?
+  /// When the owner chat was linked.
+  tgOwnerLinkedAt   DateTime?
   /// The number's two-step PIN set at registration, vault-encrypted.
   waPinEncrypted    String?
   /// The shop pin sent to buyers as a WhatsApp location message (G-21). Null = not set.
