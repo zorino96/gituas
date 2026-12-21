@@ -157,3 +157,5 @@ Order: PA1 -> PA2 -> (PA3, PA4, PA5 in any order) -> PA6 -> PA7 -> PA8 -> PA9 ->
 ## Commission (later)
 
 No commission, rate, payout or balance logic is built; the owner decides that later. The data to do it is already kept: each referred workspace carries `referredByPartnerId` and `referredAt`, and every paid live invoice has `amountIqd`, `plan` and `paidAt`, so a rule such as "N percent of paid IQD for the first 12 months" can be computed from the same query in `src/lib/partners/stats.ts` without changing the tables. A payout record table would be a separate, additive change.
+
+Owner's stated direction (2026-12-22, not built): each partner would get 50 percent of the profit on every sale, profit and not revenue, so the cost of serving the customer (AI, video, payment fees) has to be subtracted first. When this is built, add a cost estimate per invoice next to `amountIqd` in `src/lib/partners/stats.ts` and a payout record table; the owner page `/app/partners` already lists every partner's paid total as the base.

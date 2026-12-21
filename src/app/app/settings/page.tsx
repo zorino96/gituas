@@ -18,6 +18,7 @@ import { zoneOf, zoneOptions } from "@/lib/time-zone";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { ownerAlertsEnabledFor } from "@/lib/telegram/owner-flag";
 import { checkBot } from "@/lib/telegram/health";
+import { isPlatformOwnerUser } from "@/lib/partners/owner";
 
 export default async function SettingsPage({
   searchParams,
@@ -102,12 +103,16 @@ export default async function SettingsPage({
           .catch(() => null)
       : null;
 
+  // The owner's Partners link: only the platform owner, only while PARTNERS_ENABLED is on (isPlatformOwnerUser answers false at once otherwise, no query).
+  const partners = await isPlatformOwnerUser(session?.user?.id);
+
   return (
     <SettingsClient
       mcp={mcp}
       zone={zone}
       igProfile={igProfile}
       redeem={redeem}
+      partners={partners}
       team={team ? { view: team, workspaceName: ws.name } : null}
       staff={!can(ws.role, "configure")}
       canBill={can(ws.role, "billing")}

@@ -60,6 +60,45 @@ export interface PartnerWords {
     signOut: string;
     loadFailed: string;
   };
+  /** The owner's page /app/partners (and its link in Settings). */
+  owner: {
+    settingsSec: string;
+    open: string;
+    title: string;
+    sub: string;
+    createTitle: string;
+    name: string;
+    email: string;
+    emailHint: string;
+    code: string;
+    codeHint: string;
+    add: string;
+    adding: string;
+    added: string;
+    badName: string;
+    badEmail: string;
+    badCode: string;
+    taken: string;
+    notAllowed: string;
+    failed: string;
+    colPartner: string;
+    colCode: string;
+    colVisits: string;
+    colSignups: string;
+    colPaying: string;
+    colAmount: string;
+    colStatus: string;
+    active: string;
+    off: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    total: string;
+    none: string;
+    loadFailed: string;
+    note: string;
+    iqd: string;
+  };
 }
 
 export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
@@ -119,6 +158,44 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       signOut: "چوونەدەرەوە",
       loadFailed: "نەتوانرا ژمارەکان بهێنرێن. کەمێکی تر دووبارە هەوڵبدەوە.",
     },
+    owner: {
+      settingsSec: "هاوبەشەکان",
+      open: "کردنەوەی هاوبەشەکان",
+      title: "هاوبەشەکان",
+      sub: "لینکێک بدە بە کەسێک و داشبۆردێکی بۆ دروست دەکرێت تا ببینێت چەند کەس هاتوون و چەند کەس پارەیان داوە. تەنها ژمارە دەبینن.",
+      createTitle: "زیادکردنی هاوبەش",
+      name: "ناو",
+      email: "ئیمەیڵ",
+      emailHint: "کۆدی چوونەژوورەوەی هاوبەش بۆ ئەم ئیمەیڵە دەچێت.",
+      code: "کۆدی لینک",
+      codeHint: "تەنها پیتی بچووکی ئینگلیزی، ژمارە و هێڵ (-)، لە ٣ بۆ ٣٢ پیت.",
+      add: "زیادکردن",
+      adding: "زیاد دەکرێت…",
+      added: "هاوبەش زیاد کرا.",
+      badName: "ناوەکە بنووسە (تا ٨٠ پیت).",
+      badEmail: "ئیمەیڵەکە دروست نییە.",
+      badCode: "کۆدەکە دروست نییە: ٣ بۆ ٣٢ پیت، تەنها a-z و ٠-٩ و هێڵ.",
+      taken: "ئەم کۆدە یان ئەم ئیمەیڵە پێشتر بەکارهاتووە.",
+      notAllowed: "ئەمە تەنها بۆ خاوەنی پلاتفۆرمە.",
+      failed: "نەکرا. دووبارە هەوڵبدەوە.",
+      colPartner: "هاوبەش",
+      colCode: "کۆد",
+      colVisits: "کردنەوە",
+      colSignups: "خۆتۆمارکردن",
+      colPaying: "پارەدەر",
+      colAmount: "کۆی پارە",
+      colStatus: "دۆخ",
+      active: "کارا",
+      off: "کوژاوە",
+      copy: "کۆپی کردنی لینک",
+      copied: "کۆپی کرا",
+      copyFailed: "کۆپی نەکرا",
+      total: "کۆی گشتی",
+      none: "هێشتا هیچ هاوبەشێک نییە.",
+      loadFailed: "نەتوانرا ژمارەکان بهێنرێن.",
+      note: "کاتێک هاوبەشێک دەکوژێنیتەوە، لینکەکەی ناژمێرێت و کەسی نوێ بۆی تۆمار ناکرێت، بەڵام ژمارە کۆنەکان دەمێننەوە. ڕێژەی قازانج لێرە حساب ناکرێت.",
+      iqd: "دینار",
+    },
   },
   ar: {
     brand: "Gituas · الشركاء",
@@ -176,6 +253,44 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       signOut: "تسجيل الخروج",
       loadFailed: "تعذّر تحميل الأرقام. حاول بعد قليل.",
     },
+    owner: {
+      settingsSec: "الشركاء",
+      open: "فتح الشركاء",
+      title: "الشركاء",
+      sub: "أعطِ رابطاً لشخص فتُنشأ له لوحة يرى فيها كم شخصاً جاء وكم دفع. يرى الأرقام فقط.",
+      createTitle: "إضافة شريك",
+      name: "الاسم",
+      email: "البريد الإلكتروني",
+      emailHint: "رمز دخول الشريك يُرسل إلى هذا البريد.",
+      code: "رمز الرابط",
+      codeHint: "أحرف إنجليزية صغيرة وأرقام وشرطة (-)، من 3 إلى 32 حرفاً.",
+      add: "إضافة",
+      adding: "جارٍ الإضافة…",
+      added: "تمت إضافة الشريك.",
+      badName: "اكتب الاسم (حتى 80 حرفاً).",
+      badEmail: "البريد الإلكتروني غير صالح.",
+      badCode: "الرمز غير صالح: من 3 إلى 32 حرفاً، a-z وأرقام وشرطة فقط.",
+      taken: "هذا الرمز أو هذا البريد مستخدم من قبل.",
+      notAllowed: "هذا لمالك المنصة فقط.",
+      failed: "لم ينجح. حاول مرة أخرى.",
+      colPartner: "الشريك",
+      colCode: "الرمز",
+      colVisits: "الزيارات",
+      colSignups: "التسجيلات",
+      colPaying: "دافعون",
+      colAmount: "إجمالي المبلغ",
+      colStatus: "الحالة",
+      active: "فعّال",
+      off: "متوقف",
+      copy: "نسخ الرابط",
+      copied: "تم النسخ",
+      copyFailed: "تعذّر النسخ",
+      total: "المجموع",
+      none: "لا يوجد شركاء بعد.",
+      loadFailed: "تعذّر تحميل الأرقام.",
+      note: "عند إيقاف شريك يتوقف رابطه عن العدّ وعن تسجيل أشخاص جدد له، وتبقى أرقامه القديمة. لا تُحسب العمولة هنا.",
+      iqd: "دينار",
+    },
   },
   en: {
     brand: "Gituas Partners",
@@ -232,6 +347,44 @@ export const PARTNER_WORDS: Record<Lang, PartnerWords> = {
       privacy: "You see counts only. Customers' names, e-mails, phone numbers and shop names are never shown.",
       signOut: "Sign out",
       loadFailed: "The numbers could not be loaded. Try again in a moment.",
+    },
+    owner: {
+      settingsSec: "Partners",
+      open: "Open Partners",
+      title: "Partners",
+      sub: "Give a link to someone and they get a dashboard that shows how many people came in and how many paid. They see counts only.",
+      createTitle: "Add a partner",
+      name: "Name",
+      email: "E-mail",
+      emailHint: "The partner's sign-in code is sent to this address.",
+      code: "Link code",
+      codeHint: "Lowercase English letters, digits and a hyphen (-), 3 to 32 characters.",
+      add: "Add partner",
+      adding: "Adding…",
+      added: "Partner added.",
+      badName: "Write a name (up to 80 characters).",
+      badEmail: "The e-mail address is not valid.",
+      badCode: "The code is not valid: 3 to 32 characters, a-z, 0-9 and hyphen only.",
+      taken: "This code or e-mail is already used.",
+      notAllowed: "This is for the platform owner only.",
+      failed: "That did not work. Try again.",
+      colPartner: "Partner",
+      colCode: "Code",
+      colVisits: "Visits",
+      colSignups: "Sign-ups",
+      colPaying: "Paying",
+      colAmount: "Total paid",
+      colStatus: "Status",
+      active: "Active",
+      off: "Off",
+      copy: "Copy link",
+      copied: "Copied",
+      copyFailed: "Could not copy",
+      total: "Total",
+      none: "No partners yet.",
+      loadFailed: "The numbers could not be loaded.",
+      note: "A partner who is switched off stops counting and stops being credited with new sign-ups; the old numbers stay. Commission is not calculated here.",
+      iqd: "IQD",
     },
   },
 };

@@ -24,6 +24,7 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { TikTokSoonChip } from "@/components/soon-chip";
 import { IceBreakersCard } from "./ice-breakers-card";
 import { iceWords } from "@/lib/i18n/ice-words";
+import { PARTNER_WORDS } from "@/lib/i18n/partner-words";
 
 interface Conn {
   provider: "META_FACEBOOK" | "META_INSTAGRAM" | "TIKTOK" | "YOUTUBE" | "TIKTOK_ADS";
@@ -65,6 +66,7 @@ export function SettingsClient({
   mcp = null,
   igProfile = null,
   zone = null,
+  partners = false,
 }: {
   account: { email: string | null; hasPassword: boolean };
   slug: string;
@@ -96,6 +98,8 @@ export function SettingsClient({
   igProfile?: { workspaceId: string } | null;
   /** The time zone card (null = not shown: a workspace opened in Iraq, or a role that may not configure). */
   zone?: { current: string; options: ZoneOption[] } | null;
+  /** The link to the owner's Partners page: true only for the platform owner while PARTNERS_ENABLED is on. */
+  partners?: boolean;
 }) {
   const t = useT();
   const lang = useLang();
@@ -368,6 +372,13 @@ export function SettingsClient({
         <>
           <p className="gm-sec">{s.redeemSec}</p>
           <RedeemCard unlimited={redeem.unlimited} />
+        </>
+      )}
+
+      {partners && (
+        <>
+          <p className="gm-sec">{PARTNER_WORDS[lang].owner.settingsSec}</p>
+          <Link href="/app/partners" className="gm-btn quiet">{PARTNER_WORDS[lang].owner.open}</Link>
         </>
       )}
 

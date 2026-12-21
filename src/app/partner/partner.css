@@ -29,3 +29,5 @@
   .pt-link { flex-direction: row; align-items: center; justify-content: space-between; }
   .pt-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+.pt-table tfoot th { font-size: 13px; font-weight: 700; text-align: start; background: var(--raised); border-top: 1px solid var(--line); }
+.pt-table tfoot th.pt-num { text-align: end; font-variant-numeric: tabular-nums; }
