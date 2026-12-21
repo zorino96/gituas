@@ -26,7 +26,8 @@
    {
     "h2": "What goes to you",
     "paragraphs": [
-     "Complaints, abuse, haggling and messages Gituas cannot make out are handed to a needs-you or unclear list instead of being guessed at. Before any reply is sent, every number in it is checked against your product data and instructions, and a reply with any other number is dropped and handed to you."
+     "Complaints, abuse, haggling and messages Gituas cannot make out are handed to a needs-you or unclear list instead of being guessed at. Before any reply is sent, every number in it is checked against your product data and instructions, and a reply with any other number is dropped and handed to you.",
+     "If you link your own Telegram to your Telegram bot, the bot also sends you a short alert there when a message is left for you, on any platform, so you see it without opening Gituas. Alerts reach only the chat that pressed Start, and only while the bot works."
     ]
    }
   ],
@@ -63,6 +64,10 @@
    {
     "q": "What does it cost?",
     "a": "Basic is ${usd:BASIC} a month with ${ai:BASIC} of AI credit, Pro ${usd:PRO} with ${ai:PRO} and Max ${usd:MAX} with ${ai:MAX}. Free has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies."
+   },
+   {
+    "q": "Can I get an alert when a message is waiting for me?",
+    "a": "Yes. Link your own Telegram to your Telegram bot on the Telegram page, and the bot sends you a short alert when a buyer's message is left for you on Facebook, Instagram, WhatsApp or Telegram, and when an order comes in. You press Start yourself, and the alerts reach only that chat."
    }
   ],
   "guide": "ai-replies-without-inventing-prices"
@@ -91,7 +96,8 @@
    {
     "h2": "چی دەگاتە تۆ",
     "paragraphs": [
-     "سکاڵا و جنێو و نرخ لێکردنەوە و ئەو نامانەی گیتواس تێیان ناگات دەدرێنە لیستی «پێویستی بە تۆیە» یان «نادیار» لە جیاتی خەمڵاندن. پێش ناردنی هەر وەڵامێک، هەموو ژمارەیەکی ناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت، و وەڵامێک بە هەر ژمارەیەکی دیکە فڕێ دەدرێت و دەدرێتە دەستی تۆ."
+     "سکاڵا و جنێو و نرخ لێکردنەوە و ئەو نامانەی گیتواس تێیان ناگات دەدرێنە لیستی «پێویستی بە تۆیە» یان «نادیار» لە جیاتی خەمڵاندن. پێش ناردنی هەر وەڵامێک، هەموو ژمارەیەکی ناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت، و وەڵامێک بە هەر ژمارەیەکی دیکە فڕێ دەدرێت و دەدرێتە دەستی تۆ.",
+     "ئەگەر تێلێگرامی خۆت بە بۆتی تێلێگرامەکەتەوە ببەستیتەوە، بۆتەکە لەوێ ئاگاداری کورتیشت بۆ دەنێرێت کاتێک نامەیەک بۆ تۆ جێدەهێڵرێت، لە هەر پلاتفۆرمێک، تا بەبێ کردنەوەی گیتواس ببینیت. ئاگاداریەکان تەنها دەگەنە ئەو چاتەی Start ی داگرتووە، و تەنها تا بۆتەکە کار بکات."
     ]
    }
   ],
@@ -128,6 +134,10 @@
    {
     "q": "نرخی چییە؟",
     "a": "بنەڕەت مانگانە {usd:BASIC} دۆلارە لەگەڵ {ai:BASIC} دۆلار کرێدیتی AI، پرۆ {usd:PRO} لەگەڵ {ai:PRO} و ماکس {usd:MAX} لەگەڵ {ai:MAX}. بەخۆڕایی سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕاییی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI تێدایە."
+   },
+   {
+    "q": "ئایا کاتێک نامەیەک چاوەڕێی منە ئاگاداری وەردەگرم؟",
+    "a": "بەڵێ. لە پەڕەی تێلێگرام تێلێگرامی خۆت بە بۆتی تێلێگرامەکەتەوە ببەستەوە، ئینجا بۆتەکە ئاگاداری کورتت بۆ دەنێرێت کاتێک نامەی کڕیارێک لە فەیسبووک، ئینستاگرام، واتساپ یان تێلێگرام بۆ تۆ جێدەهێڵرێت، و کاتێک داواکارییەک دێت. خۆت Start دادەگریت و ئاگاداریەکان تەنها دەگەنە ئەو چاتە."
    }
   ],
   "guide": "ai-replies-without-inventing-prices"
@@ -156,7 +166,8 @@
    {
     "h2": "ما الذي يصل إليك",
     "paragraphs": [
-     "الشكاوى والإساءة والمساومة والرسائل التي لا يفهمها Gituas تُسلَّم إلى قائمة «تحتاج إليك» أو «غير واضحة» بدل التخمين. وقبل إرسال أي رد يُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك، والرد الذي فيه أي رقم آخر يُسقَط ويُسلَّم إليك."
+     "الشكاوى والإساءة والمساومة والرسائل التي لا يفهمها Gituas تُسلَّم إلى قائمة «تحتاج إليك» أو «غير واضحة» بدل التخمين. وقبل إرسال أي رد يُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك، والرد الذي فيه أي رقم آخر يُسقَط ويُسلَّم إليك.",
+     "إذا ربطت تيليغرام الخاص بك ببوت تيليغرام، يرسل لك البوت أيضاً تنبيهاً قصيراً هناك عندما تُترك لك رسالة، على أي منصة، فتراها دون أن تفتح Gituas. تصل التنبيهات فقط إلى المحادثة التي ضغطت Start، وفقط ما دام البوت يعمل."
     ]
    }
   ],
@@ -171,7 +182,7 @@
    "لا يرسل رسالة تسويقية على واتساب إلى قائمة زبائن. وبث واتساب التسويقي سيتوفر قريباً.",
    "لا يتحقق من صحة بيانات منتجك. والسعر الخاطئ في البيانات سيتكرر.",
    "لا يفهم كل رسالة صوتية. فقد يخطئ التعرف على الكلام، وتُوسم الرسائل غير الواضحة.",
-  "لا يكتب أولاً لشخص على تيليغرام لم يبدأ البوت، ولا يرد في مجموعات تيليغرام."
+   "لا يكتب أولاً لشخص على تيليغرام لم يبدأ البوت، ولا يرد في مجموعات تيليغرام."
   ],
   "faq": [
    {
@@ -193,6 +204,10 @@
    {
     "q": "كم التكلفة؟",
     "a": "الأساسية {usd:BASIC} دولاراً شهرياً مع رصيد ذكاء اصطناعي قدره {ai:BASIC} دولاراً، والاحترافية {usd:PRO} مع {ai:PRO}، وماكس {usd:MAX} مع {ai:MAX}. والمجانية بلا حد زمني وفيها تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي."
+   },
+   {
+    "q": "هل أحصل على تنبيه عندما تنتظرني رسالة؟",
+    "a": "نعم. اربط تيليغرام الخاص بك ببوت تيليغرام في صفحة تيليغرام، فيرسل لك البوت تنبيهاً قصيراً عندما تُترك لك رسالة مشترٍ على فيسبوك أو إنستغرام أو واتساب أو تيليغرام، وعندما يصل طلب. تضغط Start بنفسك، وتصل التنبيهات إلى تلك المحادثة فقط."
    }
   ],
   "guide": "ai-replies-without-inventing-prices"

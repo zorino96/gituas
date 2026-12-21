@@ -12,6 +12,12 @@
      "path": "/answers/messaging-windows",
      "label": "Messaging windows explained"
     }
+   },
+   {
+    "id": "auto-reply-telegram-owner-alerts",
+    "q": "Can I get an alert when a message is waiting for me?",
+    "a": "Yes. Link your own Telegram to your Telegram bot on the Telegram page, and the bot sends you a short alert when a buyer's message is left for you on Facebook, Instagram, WhatsApp or Telegram, and when an order comes in. You press Start yourself, and the alerts reach only that chat.",
+    "speakable": true
    }
   ]
  },
@@ -26,6 +32,12 @@
      "path": "/answers/messaging-windows",
      "label": "پەنجەرەکانی نامە ڕوون کراونەتەوە"
     }
+   },
+   {
+    "id": "auto-reply-telegram-owner-alerts",
+    "q": "ئایا کاتێک نامەیەک چاوەڕێی منە ئاگاداری وەردەگرم؟",
+    "a": "بەڵێ. لە پەڕەی تێلێگرام تێلێگرامی خۆت بە بۆتی تێلێگرامەکەتەوە ببەستەوە، ئینجا بۆتەکە ئاگاداری کورتت بۆ دەنێرێت کاتێک نامەی کڕیارێک لە فەیسبووک، ئینستاگرام، واتساپ یان تێلێگرام بۆ تۆ جێدەهێڵرێت، و کاتێک داواکارییەک دێت. خۆت Start دادەگریت و ئاگاداریەکان تەنها دەگەنە ئەو چاتە.",
+    "speakable": true
    }
   ]
  },
@@ -40,6 +52,12 @@
      "path": "/answers/messaging-windows",
      "label": "نوافذ المراسلة موضحة"
     }
+   },
+   {
+    "id": "auto-reply-telegram-owner-alerts",
+    "q": "هل أحصل على تنبيه عندما تنتظرني رسالة؟",
+    "a": "نعم. اربط تيليغرام الخاص بك ببوت تيليغرام في صفحة تيليغرام، فيرسل لك البوت تنبيهاً قصيراً عندما تُترك لك رسالة مشترٍ على فيسبوك أو إنستغرام أو واتساب أو تيليغرام، وعندما يصل طلب. تضغط Start بنفسك، وتصل التنبيهات إلى تلك المحادثة فقط.",
+    "speakable": true
    }
   ]
  }

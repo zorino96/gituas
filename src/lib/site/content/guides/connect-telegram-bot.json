@@ -69,7 +69,8 @@
     "h2": "Order notices, the app's chat and AI apps",
     "paragraphs": [
      "Order notices are off until you switch them on. When they are on, a buyer who ordered through the bot gets a short fixed message each time the order's status changes, once per status, in Kurdish, Arabic or English. Nobody whose last message was stop receives one.",
-     "The chat in the Gituas app does what you ask on your Telegram: show the chats, answer a buyer, post to the channel, schedule a post, change the bot's profile, add a channel, switch the order notices. The Gituas MCP server, https://gituas.com/mcp, offers the same Telegram tools to Claude, ChatGPT and other AI apps. A ChatGPT connection made before Telegram was added may need a refresh: open Settings, Apps, Gituas, press Refresh, then start a new chat. A message to a buyer and a public post still wait for your clear yes."
+     "The chat in the Gituas app does what you ask on your Telegram: show the chats, answer a buyer, post to the channel, schedule a post, change the bot's profile, add a channel, switch the order notices. The Gituas MCP server, https://gituas.com/mcp, offers the same Telegram tools to Claude, ChatGPT and other AI apps. A ChatGPT connection made before Telegram was added may need a refresh: open Settings, Apps, Gituas, press Refresh, then start a new chat. A message to a buyer and a public post still wait for your clear yes.",
+     "Alerts for you are separate from order notices to buyers. On the Telegram page press Get alerts on my Telegram, open the one-time link (or scan its QR code) and press Start in Telegram. The bot then sends you a short message when a message is waiting for you on any platform, when an order comes in, when a connected account stops working and when your plan is about to end or has ended. You can switch each kind off, and send /stop in that chat or press Switch off alerts to stop them. Alerts reach only the chat that pressed Start, and only while the bot works. That chat is not a buyer chat: to try the bot as a buyer, write to it from another Telegram account."
     ]
    },
    {
@@ -124,6 +125,10 @@
    {
     "q": "What can an AI app do with my Telegram?",
     "a": "Through the Gituas MCP server an AI app can list your chats, answer a buyer, post or schedule a post to a channel, edit or delete a post, and change the bot's profile, each after your clear yes where a buyer or the public is reached. It never receives the token."
+   },
+   {
+    "q": "Can I get alerts about my shop on my own Telegram?",
+    "a": "Yes. Connect your bot, then on the Telegram page press Get alerts on my Telegram, open the one-time link and press Start. The bot then tells you in a short message when a message is waiting for you on any platform, when an order comes in, when a connected account stops working and when your plan ends. Alerts reach only the chat that pressed Start, and only while the bot works."
    }
   ],
   "related": [
@@ -151,6 +156,10 @@
    {
     "name": "Turn on replies and test",
     "text": "Turn on automatic replies, open your bot link, press Start and write a question."
+   },
+   {
+    "name": "Get alerts on your own Telegram",
+    "text": "On the Telegram page press Get alerts on my Telegram, open the link and press Start. The bot then sends you a short alert on Telegram."
    },
    {
     "name": "Add a channel",
@@ -227,7 +236,8 @@
     "h2": "ئاگادارکردنەوەی داواکاری، چاتی ئەپەکە و ئەپی AI",
     "paragraphs": [
      "ئاگادارکردنەوەی داواکاری کوژاوەیە تا خۆت دایدەگیرسێنیت. کاتێک کراوەیە، کڕیارێک کە لە ڕێگەی بۆتەکەوە داواکاری کردووە، هەر جارێک دۆخی داواکارییەکە بگۆڕێت نامەیەکی کورتی نەگۆڕ وەردەگرێت، یەک جار بۆ هەر دۆخێک، بە کوردی، عەرەبی یان ئینگلیزی. ئەو کەسەی کە دوایین نامەی stop بێت هیچ نامەیەک وەرناگرێت.",
-     "چاتی ئەپی گیتواس ئەوە دەکات کە لەسەر تێلێگرامەکەت داوای دەکەیت: چاتەکان پیشان بدات، وەڵامی کڕیار بداتەوە، لە کەناڵ بڵاو بکاتەوە، پۆست کاتبەند بکات، پرۆفایلی بۆتەکە بگۆڕێت، کەناڵ زیاد بکات و ئاگادارکردنەوەی داواکاری بگۆڕێت. سێرڤەری MCPی گیتواس، https://gituas.com/mcp، هەمان ئامرازەکانی تێلێگرام دەداتە Claude و ChatGPT و ئەپەکانی تری AI. لەوانەیە پەیوەندییەکی ChatGPT کە پێش زیادکردنی تێلێگرام دروست کرابێت پێویستی بە نوێکردنەوە بێت: ڕێکخستنەکان، Apps، Gituas بکەرەوە، Refresh دابگرە، پاشان چاتێکی نوێ دەست پێ بکە. نامەیەک بۆ کڕیار و پۆستێکی گشتی هێشتا چاوەڕێی بەڵێی ڕوونی تۆ دەکەن."
+     "چاتی ئەپی گیتواس ئەوە دەکات کە لەسەر تێلێگرامەکەت داوای دەکەیت: چاتەکان پیشان بدات، وەڵامی کڕیار بداتەوە، لە کەناڵ بڵاو بکاتەوە، پۆست کاتبەند بکات، پرۆفایلی بۆتەکە بگۆڕێت، کەناڵ زیاد بکات و ئاگادارکردنەوەی داواکاری بگۆڕێت. سێرڤەری MCPی گیتواس، https://gituas.com/mcp، هەمان ئامرازەکانی تێلێگرام دەداتە Claude و ChatGPT و ئەپەکانی تری AI. لەوانەیە پەیوەندییەکی ChatGPT کە پێش زیادکردنی تێلێگرام دروست کرابێت پێویستی بە نوێکردنەوە بێت: ڕێکخستنەکان، Apps، Gituas بکەرەوە، Refresh دابگرە، پاشان چاتێکی نوێ دەست پێ بکە. نامەیەک بۆ کڕیار و پۆستێکی گشتی هێشتا چاوەڕێی بەڵێی ڕوونی تۆ دەکەن.",
+     "ئاگادارییەکانی تۆ جیاوازن لە ئاگاداری داواکاری بۆ کڕیار. لە پەڕەی تێلێگرام دوگمەی «ئاگاداری لە تێلێگرامەکەم وەربگرە» دابگرە، لینکە تاکجارەکییەکە بکەرەوە (یان کۆدی QRەکەی سکان بکە) و لە تێلێگرام Start دابگرە. ئینجا بۆتەکە نامەیەکی کورتت بۆ دەنێرێت کاتێک نامەیەک لە هەر پلاتفۆرمێک چاوەڕێی تۆیە، داواکارییەک دێت، ئەکاونتێکی بەستراو ڕادەوەستێت، و کاتێک پلانەکەت نزیکە کۆتایی بێت یان کۆتایی هاتووە. دەتوانیت هەر جۆرێک بکوژێنیتەوە، و لەو چاتە /stop بنێرە یان «ئاگاداریەکان بکوژێنەوە» دابگرە بۆ ڕاگرتنیان. ئاگاداریەکان تەنها دەگەنە ئەو چاتەی Start ی داگرتووە، و تەنها تا بۆتەکە کار بکات. ئەو چاتە چاتی کڕیار نییە: بۆ تاقیکردنەوەی بۆتەکە وەک کڕیار، لە ئەکاونتێکی تری تێلێگرامەوە بۆی بنووسە."
     ]
    },
    {
@@ -282,6 +292,10 @@
    {
     "q": "ئەپێکی AI چی بکات لەگەڵ تێلێگرامەکەم؟",
     "a": "لە ڕێگەی سێرڤەری MCPی گیتواسەوە ئەپێکی AI دەتوانێت چاتەکانت لیست بکات، وەڵامی کڕیار بداتەوە، پۆست لە کەناڵ بڵاو یان کاتبەند بکات، پۆست دەستکاری یان بسڕێتەوە، و پرۆفایلی بۆتەکە بگۆڕێت، هەر یەکەیان دوای بەڵێی ڕوونی تۆ کاتێک کڕیار یان خەڵکی گشتی دەگاتێ. هەرگیز تۆکن وەرناگرێت."
+   },
+   {
+    "q": "ئایا دەتوانم ئاگاداری فرۆشگاکەم لە تێلێگرامی خۆمەوە وەربگرم؟",
+    "a": "بەڵێ. بۆتەکەت ببەستەوە، پاشان لە پەڕەی تێلێگرام دوگمەی «ئاگاداری لە تێلێگرامەکەم وەربگرە» دابگرە، لینکە تاکجارەکییەکە بکەرەوە و Start دابگرە. ئینجا بۆتەکە بە نامەیەکی کورت پێت دەڵێت کاتێک نامەیەک لە هەر پلاتفۆرمێک چاوەڕێی تۆیە، داواکارییەک دێت، ئەکاونتێکی بەستراو ڕادەوەستێت و کاتێک پلانەکەت کۆتایی دێت. ئاگاداریەکان تەنها دەگەنە ئەو چاتەی Start ی داگرتووە و تەنها تا بۆتەکە کار بکات."
    }
   ],
   "related": [
@@ -309,6 +323,10 @@
    {
     "name": "وەڵامی خۆکار بکەرەوە و تاقی بکەرەوە",
     "text": "وەڵامی خۆکار بکەرەوە، لینکی بۆتەکەت بکەرەوە، Start دابگرە و پرسیارێک بنووسە."
+   },
+   {
+    "name": "ئاگاداری لە تێلێگرامی خۆتەوە وەربگرە",
+    "text": "لە پەڕەی تێلێگرام دوگمەی «ئاگاداری لە تێلێگرامەکەم وەربگرە» دابگرە، لینکەکە بکەرەوە و Start دابگرە. ئینجا بۆتەکە ئاگاداری کورتت بۆ دەنێرێت."
    },
    {
     "name": "کەناڵێک زیاد بکە",
@@ -385,7 +403,8 @@
     "h2": "إشعارات الطلبات ودردشة التطبيق وتطبيقات الذكاء الاصطناعي",
     "paragraphs": [
      "إشعارات الطلبات متوقفة حتى تشغّلها. وعند تشغيلها يصل المشتري الذي طلب عبر البوت رسالة قصيرة ثابتة كلما تغيّرت حالة الطلب، مرة لكل حالة، بالكردية أو العربية أو الإنجليزية. ولا تصل أي رسالة لمن كانت آخر رسالة له stop.",
-     "تفعل الدردشة في تطبيق Gituas على تيليغرامك ما تطلبه: تعرض المحادثات، وترد على مشترٍ، وتنشر في القناة، وتجدول منشوراً، وتغيّر ملف البوت، وتضيف قناة، وتبدّل إشعارات الطلبات. ويقدّم خادم MCP من Gituas، https://gituas.com/mcp، أدوات تيليغرام نفسها إلى Claude وChatGPT وتطبيقات الذكاء الاصطناعي الأخرى. وقد يحتاج اتصال ChatGPT أُنشئ قبل إضافة تيليغرام إلى تحديث: افتح Settings ثم Apps ثم Gituas واضغط Refresh، ثم ابدأ محادثة جديدة. وتبقى الرسالة إلى مشترٍ والمنشور العام بانتظار موافقتك الصريحة."
+     "تفعل الدردشة في تطبيق Gituas على تيليغرامك ما تطلبه: تعرض المحادثات، وترد على مشترٍ، وتنشر في القناة، وتجدول منشوراً، وتغيّر ملف البوت، وتضيف قناة، وتبدّل إشعارات الطلبات. ويقدّم خادم MCP من Gituas، https://gituas.com/mcp، أدوات تيليغرام نفسها إلى Claude وChatGPT وتطبيقات الذكاء الاصطناعي الأخرى. وقد يحتاج اتصال ChatGPT أُنشئ قبل إضافة تيليغرام إلى تحديث: افتح Settings ثم Apps ثم Gituas واضغط Refresh، ثم ابدأ محادثة جديدة. وتبقى الرسالة إلى مشترٍ والمنشور العام بانتظار موافقتك الصريحة.",
+     "تنبيهاتك منفصلة عن إشعارات الطلب التي تصل المشتري. في صفحة تيليغرام اضغط «استلم التنبيهات على تيليغرام الخاص بي» وافتح الرابط لمرة واحدة (أو امسح رمز QR الخاص به) واضغط Start في تيليغرام. بعدها يرسل لك البوت رسالة قصيرة عندما تنتظرك رسالة على أي منصة، وعندما يصل طلب، وعندما يتوقف حساب مرتبط، وعندما تقترب خطتك من الانتهاء أو تنتهي. يمكنك إيقاف كل نوع على حدة، وإرسال /stop في تلك المحادثة أو الضغط على «إيقاف التنبيهات» لإيقافها. تصل التنبيهات فقط إلى المحادثة التي ضغطت Start، وفقط ما دام البوت يعمل. هذه المحادثة ليست محادثة مشترٍ: لتجربة البوت كمشترٍ اكتب له من حساب تيليغرام آخر."
     ]
    },
    {
@@ -440,6 +459,10 @@
    {
     "q": "ماذا يستطيع تطبيق ذكاء اصطناعي أن يفعل في تيليغرامي؟",
     "a": "عبر خادم MCP من Gituas يستطيع تطبيق ذكاء اصطناعي عرض محادثاتك، والرد على مشترٍ، والنشر في قناة أو جدولة منشور، وتعديل منشور أو حذفه، وتغيير ملف البوت، وكل ذلك بعد موافقتك الصريحة حين يصل إلى مشترٍ أو إلى العامة. ولا يتلقى الرمز أبداً."
+   },
+   {
+    "q": "هل أستطيع استلام تنبيهات متجري على تيليغرام الخاص بي؟",
+    "a": "نعم. اربط بوتك، ثم في صفحة تيليغرام اضغط «استلم التنبيهات على تيليغرام الخاص بي» وافتح الرابط لمرة واحدة واضغط Start. بعدها يخبرك البوت برسالة قصيرة عندما تنتظرك رسالة على أي منصة، وعندما يصل طلب، وعندما يتوقف حساب مرتبط، وعندما تنتهي خطتك. تصل التنبيهات فقط إلى المحادثة التي ضغطت Start، وفقط ما دام البوت يعمل."
    }
   ],
   "related": [
@@ -467,6 +490,10 @@
    {
     "name": "شغّل الردود وجرّب",
     "text": "شغّل الردود التلقائية وافتح رابط بوتك واضغط Start واكتب سؤالاً."
+   },
+   {
+    "name": "استلم التنبيهات على تيليغرام الخاص بك",
+    "text": "في صفحة تيليغرام اضغط «استلم التنبيهات على تيليغرام الخاص بي» وافتح الرابط واضغط Start. بعدها يرسل لك البوت تنبيهاً قصيراً على تيليغرام."
    },
    {
     "name": "أضف قناة",

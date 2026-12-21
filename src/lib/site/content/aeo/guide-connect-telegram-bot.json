@@ -23,6 +23,12 @@
     "q": "What works on Telegram in Gituas?",
     "a": "AI replies to buyers in their language, voice notes on paid plans, product pictures and orders, an owner inbox, posts and polls to channels, scheduled posts, a bot profile with product links and a QR code, order notices, the app's chat and MCP tools. Telegram gives no post views or read marks.",
     "speakable": true
+   },
+   {
+    "id": "telegram-owner-alerts",
+    "q": "Can I get alerts about my shop on my own Telegram?",
+    "a": "Yes. On the Telegram page press Get alerts on my Telegram, open the one-time link and press Start. The bot then sends a short message when a message waits for you, an order comes in, a connected account stops working or your plan ends. Alerts reach only the chat that pressed Start, while the bot works.",
+    "speakable": true
    }
   ]
  },
@@ -48,6 +54,12 @@
     "q": "چی لە تێلێگرام لە گیتواسدا کار دەکات؟",
     "a": "وەڵامی AI بۆ کڕیار بە زمانی خۆی، نامەی دەنگی لە پلانە پارەدارەکان، وێنەی بەرهەم و داواکاری، سندوقی نامە بۆ خاوەن دووکان، پۆست و ڕاپرسی بۆ کەناڵ، پۆستی کاتبەندکراو، پرۆفایلی بۆت لەگەڵ لینکی بەرهەم و کۆدی QR، ئاگادارکردنەوەی داواکاری، چاتی ئەپەکە و ئامرازەکانی MCP. تێلێگرام بینینی پۆست و نیشانەی خوێندنەوە نادات.",
     "speakable": true
+   },
+   {
+    "id": "telegram-owner-alerts",
+    "q": "ئایا دەتوانم ئاگاداری فرۆشگاکەم لە تێلێگرامی خۆمەوە وەربگرم؟",
+    "a": "بەڵێ. لە پەڕەی تێلێگرام دوگمەی «ئاگاداری لە تێلێگرامەکەم وەربگرە» دابگرە، لینکە تاکجارەکییەکە بکەرەوە و Start دابگرە. ئینجا بۆتەکە نامەیەکی کورتت بۆ دەنێرێت کاتێک نامەیەک لە هەر پلاتفۆرمێک چاوەڕێی تۆیە، داواکارییەک دێت، ئەکاونتێکی بەستراو ڕادەوەستێت و کاتێک پلانەکەت کۆتایی دێت. ئاگاداریەکان تەنها دەگەنە ئەو چاتەی Start ی داگرتووە، و تەنها تا بۆتەکە کار بکات.",
+    "speakable": true
    }
   ]
  },
@@ -72,6 +84,12 @@
     "id": "telegram-what-works",
     "q": "ما الذي يعمل على تيليغرام في Gituas؟",
     "a": "ردود بالذكاء الاصطناعي للمشترين بلغتهم، ورسائل صوتية في الخطط المدفوعة، وصور المنتجات والطلبات، وصندوق رسائل لصاحب المتجر، ومنشورات واستطلاعات للقنوات، ومنشورات مجدولة، وملف بوت مع روابط المنتجات ورمز QR، وإشعارات الطلبات، ودردشة التطبيق وأدوات MCP. ولا يعطي تيليغرام مشاهدات المنشورات ولا علامات القراءة.",
+    "speakable": true
+   },
+   {
+    "id": "telegram-owner-alerts",
+    "q": "هل أستطيع استلام تنبيهات متجري على تيليغرام الخاص بي؟",
+    "a": "نعم. في صفحة تيليغرام اضغط «استلم التنبيهات على تيليغرام الخاص بي» وافتح الرابط لمرة واحدة واضغط Start. بعدها يرسل لك البوت رسالة قصيرة عندما تنتظرك رسالة على أي منصة، وعندما يصل طلب، وعندما يتوقف حساب مرتبط، وعندما تنتهي خطتك. تصل التنبيهات فقط إلى المحادثة التي ضغطت Start، وفقط ما دام البوت يعمل.",
     "speakable": true
    }
   ]

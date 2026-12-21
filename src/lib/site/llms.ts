@@ -78,6 +78,10 @@ const PLATFORM_HEADS: Record<McpPlatform | "general", string> = {
 /** Telegram's tools are not in the public catalog (and so not in its count): they are listed after it, apart. */
 const TELEGRAM_HEAD = "Telegram (a separate set, offered to a workspace that has Telegram on)";
 
+/** Owner alerts on Telegram, as llms.txt says it: only what Telegram allows (the owner presses Start, alerts reach only that chat). */
+const TELEGRAM_ALERTS_LINE =
+  "A shop owner can also link their own Telegram to the shop's bot, from the Telegram page or with a one-time link that an AI app makes. The bot then sends the owner short alerts on Telegram: a message waiting on any platform, a new order, a connected account that stopped working, a plan that ends. The owner presses Start themselves, alerts reach only that chat and only while the bot works, and the bot never answers that chat as a buyer.";
+
 /** The first sentence of a tool's description, cut at a sentence end and kept short. */
 function firstSentence(text: string): string {
   const flat = text.replace(/\s+/g, " ").trim();
@@ -109,6 +113,8 @@ function mcpSection(full: boolean): string[] {
     ``,
     ...byPlatform.flatMap((g) => [`### ${PLATFORM_HEADS[g.p]}`, ...g.list.map(line), ``]),
     `${telegramTools.length} more tools, for Telegram (not counted above):`,
+    ``,
+    TELEGRAM_ALERTS_LINE,
     ``,
     `### ${TELEGRAM_HEAD}`,
     ...telegramTools.map(line),
@@ -186,7 +192,7 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas works with Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram, on the web and inside Claude, ChatGPT and other AI apps through MCP. It works in any country. The interface and the automatic replies are in English, Arabic and Kurdish (Gituas is written گیتواس in Kurdish). Plans are priced per workspace per month in US dollars, paid by bank card (Visa, Mastercard and other credit cards) through Wayl. Content last reviewed ${date()}.`,
+    `Gituas works with Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram, on the web and inside Claude, ChatGPT and other AI apps through MCP. A shop owner can get short alerts about the shop (a message waiting, a new order, a connected account that stopped working, a plan ending) in their own Telegram, once they link it to the shop's Telegram bot and press Start. It works in any country. The interface and the automatic replies are in English, Arabic and Kurdish (Gituas is written گیتواس in Kurdish). Plans are priced per workspace per month in US dollars, paid by bank card (Visa, Mastercard and other credit cards) through Wayl. Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     ...SITE_PAGES.map((p) => {

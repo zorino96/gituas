@@ -962,7 +962,7 @@
     "metaTitle": "Telegram MCP server: chats, channel posts, bot profile",
     "metaDescription": "Let Claude or ChatGPT read your Telegram bot's chats, answer buyers, post to your channels and set up the bot profile through the Gituas MCP server.",
     "h1": "Telegram MCP server for Claude and ChatGPT",
-    "intro": "The Gituas MCP server lets an AI app work with the Telegram bot you connected to Gituas. It can list the bot's chats and read one, and answer a buyer with text, a picture, a video, a file, buttons or a map location. It can react to a message, switch the bot off or on in one chat and block a person inside Gituas. For your channels it can post text, a picture, a video, an album or a poll, schedule a post for later, edit, delete, pin and unpin a post, add or remove a channel, switch automatic posting and read the member count. It can also change the bot's name, texts, command menu, menu button, picture and welcome message, switch the order notices and repair the connection. These Telegram tools are a set of their own, listed below, next to the cross-platform tools.",
+    "intro": "The Gituas MCP server lets an AI app work with the Telegram bot you connected to Gituas. It can list the bot's chats and read one, and answer a buyer with text, a picture, a video, a file, buttons or a map location. It can react to a message, switch the bot off or on in one chat and block a person inside Gituas. For your channels it can post text, a picture, a video, an album or a poll, schedule a post for later, edit, delete, pin and unpin a post, add or remove a channel, switch automatic posting and read the member count. It can also change the bot's name, texts, command menu, menu button, picture and welcome message, switch the order notices and repair the connection. These Telegram tools are a set of their own, listed below, next to the cross-platform tools. It can also make a one-time link that links your own Telegram to the bot for alerts, show which alerts are on and switch them, so the bot sends you a short message when a message waits for you on any platform, when an order comes in, when a connected account stops working or when your plan ends.",
     "asks": [
      "Show me the Telegram chats that are waiting for me.",
      "Answer this buyer with the price and send the product picture.",
@@ -970,7 +970,8 @@
      "Schedule this post for my channel tomorrow at 6 pm.",
      "Make a poll for my channel: which colour next, red or blue?",
      "Fill my bot's profile from my shop's name and set the welcome message.",
-     "How many members does my channel have?"
+     "How many members does my channel have?",
+     "Link my own Telegram so the bot tells me when a chat waits for me."
     ],
     "limits": [
      "The bot token is never given to an AI app and is never entered in a chat. It is pasted only on the Telegram page of the Gituas app, where the bot is also connected and disconnected.",
@@ -978,7 +979,8 @@
      "Telegram gives bots no views, reach or reactions per post and no read marks. The AI can read the channel's member count and the posts Gituas published, nothing more.",
      "An AI app does not send voice notes, Stories or Telegram ads, and the bot answers private chats, not groups.",
      "A picture, a video or a file reaches Telegram through your personal upload link. A picture can be up to {tgPhotoMb} MB, and a video or a file up to {tgFileMb} MB.",
-     "Telegram has no scheduling for bots, so a scheduled post waits in Gituas's own queue and is sent at its time."
+     "Telegram has no scheduling for bots, so a scheduled post waits in Gituas's own queue and is sent at its time.",
+     "Alerts to your own Telegram reach only the chat that pressed Start on your one-time link, only while the bot works, and at most 60 a day. The link works once and runs out after 15 minutes."
     ],
     "confirmNote": "Anything that reaches a buyer or the public changes what other people see and cannot be unsent through this connector, so the AI shows you the exact text, the buyer or channel and the settings and waits for your clear yes. Deleting a post and blocking a person need a second confirm. Reading chats, channels and the profile changes nothing.",
     "steps": [
@@ -1014,7 +1016,7 @@
     "metaTitle": "سێرڤەری MCPی تێلێگرام: چات، پۆستی کەناڵ و پرۆفایلی بۆت",
     "metaDescription": "با Claude یان ChatGPT چاتەکانی بۆتی تێلێگرامەکەت بخوێنێتەوە، وەڵامی کڕیار بداتەوە، لە کەناڵەکانت بڵاو بکاتەوە و پرۆفایلی بۆت ڕێک بخات.",
     "h1": "سێرڤەری MCPی تێلێگرام بۆ Claude و ChatGPT",
-    "intro": "سێرڤەری MCPی گیتواس وا دەکات ئەپێکی AI لەگەڵ ئەو بۆتەی تێلێگرام کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت چاتەکانی بۆتەکە لیست بکات و یەکێکیان بخوێنێتەوە، و وەڵامی کڕیار بداتەوە بە دەق، وێنە، ڤیدیۆ، فایل، دوگمە یان شوێنی نەخشە. دەتوانێت کاردانەوە بۆ نامەیەک بنێرێت، بۆتەکە لە یەک چات بکوژێنێتەوە یان دایبگیرسێنێت و کەسێک لەناو گیتواس بلۆک بکات. بۆ کەناڵەکانت دەتوانێت دەق، وێنە، ڤیدیۆ، ئەلبوم یان ڕاپرسی بڵاو بکاتەوە، پۆستێک بۆ دواتر کاتبەند بکات، پۆست دەستکاری بکات، بیسڕێتەوە، بیچەسپێنێت و لێی بکاتەوە، کەناڵ زیاد یان لاببات، بڵاوکردنەوەی خۆکار بگۆڕێت و ژمارەی ئەندامەکان بخوێنێتەوە. هەروەها دەتوانێت ناوی بۆتەکە، دەقەکان، لیستی فەرمانەکان، دوگمەی لیست، وێنە و نامەی بەخێرهاتن بگۆڕێت، ئاگادارکردنەوەی داواکاری بگۆڕێت و بەستنەوەکە چاک بکاتەوە. ئەم ئامرازانەی تێلێگرام کۆمەڵەیەکی تایبەتی خۆیانن، لە خوارەوە لیستکراون، لە تەنیشت ئامرازەکانی سەر هەموو پلاتفۆرمەکان.",
+    "intro": "سێرڤەری MCPی گیتواس وا دەکات ئەپێکی AI لەگەڵ ئەو بۆتەی تێلێگرام کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت چاتەکانی بۆتەکە لیست بکات و یەکێکیان بخوێنێتەوە، و وەڵامی کڕیار بداتەوە بە دەق، وێنە، ڤیدیۆ، فایل، دوگمە یان شوێنی نەخشە. دەتوانێت کاردانەوە بۆ نامەیەک بنێرێت، بۆتەکە لە یەک چات بکوژێنێتەوە یان دایبگیرسێنێت و کەسێک لەناو گیتواس بلۆک بکات. بۆ کەناڵەکانت دەتوانێت دەق، وێنە، ڤیدیۆ، ئەلبوم یان ڕاپرسی بڵاو بکاتەوە، پۆستێک بۆ دواتر کاتبەند بکات، پۆست دەستکاری بکات، بیسڕێتەوە، بیچەسپێنێت و لێی بکاتەوە، کەناڵ زیاد یان لاببات، بڵاوکردنەوەی خۆکار بگۆڕێت و ژمارەی ئەندامەکان بخوێنێتەوە. هەروەها دەتوانێت ناوی بۆتەکە، دەقەکان، لیستی فەرمانەکان، دوگمەی لیست، وێنە و نامەی بەخێرهاتن بگۆڕێت، ئاگادارکردنەوەی داواکاری بگۆڕێت و بەستنەوەکە چاک بکاتەوە. ئەم ئامرازانەی تێلێگرام کۆمەڵەیەکی تایبەتی خۆیانن، لە خوارەوە لیستکراون، لە تەنیشت ئامرازەکانی سەر هەموو پلاتفۆرمەکان. هەروەها دەتوانێت لینکێکی تاکجارەکی دروست بکات بۆ بەستنەوەی تێلێگرامی خۆت بە بۆتەکەوە بۆ ئاگاداری، پیشانی بدات کام ئاگاداری کراوەیە و بیگۆڕێت، تا بۆتەکە نامەیەکی کورتت بۆ بنێرێت کاتێک نامەیەک لە هەر پلاتفۆرمێک چاوەڕێی تۆیە، داواکارییەک دێت، ئەکاونتێکی بەستراو ڕادەوەستێت یان پلانەکەت کۆتایی دێت.",
     "asks": [
      "ئەو چاتانەی تێلێگرامم پیشان بدە کە چاوەڕێی منن.",
      "وەڵامی ئەم کڕیارە بدەرەوە بە نرخەکە و وێنەی بەرهەمەکەی بۆ بنێرە.",
@@ -1022,7 +1024,8 @@
      "ئەم پۆستە بۆ سبەی کاتژمێر ٦ ی ئێوارە بۆ کەناڵەکەم کاتبەند بکە.",
      "ڕاپرسییەک بۆ کەناڵەکەم دروست بکە: ڕەنگی داهاتوو سوور بێت یان شین؟",
      "پرۆفایلی بۆتەکەم لە ناوی دووکانەکەمەوە پڕ بکەرەوە و نامەی بەخێرهاتن دابنێ.",
-     "کەناڵەکەم چەند ئەندامی هەیە؟"
+     "کەناڵەکەم چەند ئەندامی هەیە؟",
+     "تێلێگرامی خۆم ببەستەرەوە تا بۆتەکە ئاگادارم بکاتەوە کاتێک چاتێک چاوەڕێی منە."
     ],
     "limits": [
      "تۆکنی بۆت هەرگیز نادرێتە ئەپێکی AI و هەرگیز لە چات دانانرێت. تەنها لە پەڕەی تێلێگرامی ئەپی گیتواس دادەنرێت، کە لەوێش بۆتەکە دەبەسترێتەوە و دەپچڕێت.",
@@ -1030,7 +1033,8 @@
      "تێلێگرام بۆ هەر پۆستێک بینین، گەیشتن و کاردانەوە و نیشانەی خوێندنەوە بە بۆتەکان نادات. AI تەنها ژمارەی ئەندامەکانی کەناڵ و ئەو پۆستانە دەخوێنێتەوە کە گیتواس بڵاوی کردوونەتەوە.",
      "ئەپێکی AI نامەی دەنگی، ستۆری یان ڕیکلامی تێلێگرام نانێرێت، و بۆتەکە وەڵامی چاتی تایبەت دەداتەوە نەک گروپ.",
      "وێنە، ڤیدیۆ یان فایل لە ڕێگەی لینکی بارکردنی تایبەتی خۆتەوە دەگاتە تێلێگرام. وێنە دەتوانێت تا {tgPhotoMb} MB بێت، و ڤیدیۆ یان فایل تا {tgFileMb} MB.",
-     "تێلێگرام کاتبەندی بۆ بۆتەکان نییە، بۆیە پۆستی کاتبەندکراو لە ڕیزی تایبەتی گیتواس دەمێنێتەوە و لە کاتی خۆی دەنێردرێت."
+     "تێلێگرام کاتبەندی بۆ بۆتەکان نییە، بۆیە پۆستی کاتبەندکراو لە ڕیزی تایبەتی گیتواس دەمێنێتەوە و لە کاتی خۆی دەنێردرێت.",
+     "ئاگاداری بۆ تێلێگرامی خۆت تەنها دەگاتە ئەو چاتەی لەسەر لینکە تاکجارەکییەکەت Start ی داگرتووە، تەنها تا بۆتەکە کار بکات، و بەرزترین ٦٠ لە ڕۆژێکدا. لینکەکە تەنها جارێک کار دەکات و دوای ١٥ خولەک بەسەردەچێت."
     ],
     "confirmNote": "هەرچی بگاتە کڕیار یان خەڵکی گشتی ئەوەی خەڵکی تر دەیبینن دەگۆڕێت و لە ڕێگەی ئەم کۆنێکتەرەوە ناگەڕێتەوە، بۆیە AI دەقە ڕاستەقینەکە، کڕیار یان کەناڵەکە و ڕێکخستنەکان پیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات. سڕینەوەی پۆست و بلۆککردنی کەس پشتڕاستکردنەوەیەکی دووەمی دەوێت. خوێندنەوەی چات و کەناڵ و پرۆفایل هیچ ناگۆڕێت.",
     "steps": [
@@ -1066,7 +1070,7 @@
     "metaTitle": "خادم MCP لتيليغرام: المحادثات ومنشورات القناة وملف البوت",
     "metaDescription": "دع Claude أو ChatGPT يقرأ محادثات بوت تيليغرام لديك ويرد على المشترين وينشر في قنواتك ويضبط ملف البوت عبر خادم MCP من Gituas.",
     "h1": "خادم MCP لتيليغرام مع Claude وChatGPT",
-    "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي العمل مع بوت تيليغرام الذي ربطته بـ Gituas. يستطيع عرض محادثات البوت وقراءة إحداها، والرد على مشترٍ بنص أو صورة أو فيديو أو ملف أو أزرار أو موقع على الخريطة. ويستطيع التفاعل مع رسالة، وإيقاف البوت أو تشغيله في محادثة واحدة، وحظر شخص داخل Gituas. وفي قنواتك يستطيع نشر نص أو صورة أو فيديو أو ألبوم أو استطلاع، وجدولة منشور لوقت لاحق، وتعديل منشور وحذفه وتثبيته وإلغاء تثبيته، وإضافة قناة أو إزالتها، وتبديل النشر التلقائي، وقراءة عدد الأعضاء. ويستطيع أيضاً تغيير اسم البوت ونصوصه وقائمة أوامره وزر القائمة وصورته ورسالة الترحيب، وتبديل إشعارات الطلبات، وإصلاح الاتصال. وأدوات تيليغرام هذه مجموعة مستقلة مدرجة أدناه، بجانب الأدوات العامة عبر المنصات.",
+    "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي العمل مع بوت تيليغرام الذي ربطته بـ Gituas. يستطيع عرض محادثات البوت وقراءة إحداها، والرد على مشترٍ بنص أو صورة أو فيديو أو ملف أو أزرار أو موقع على الخريطة. ويستطيع التفاعل مع رسالة، وإيقاف البوت أو تشغيله في محادثة واحدة، وحظر شخص داخل Gituas. وفي قنواتك يستطيع نشر نص أو صورة أو فيديو أو ألبوم أو استطلاع، وجدولة منشور لوقت لاحق، وتعديل منشور وحذفه وتثبيته وإلغاء تثبيته، وإضافة قناة أو إزالتها، وتبديل النشر التلقائي، وقراءة عدد الأعضاء. ويستطيع أيضاً تغيير اسم البوت ونصوصه وقائمة أوامره وزر القائمة وصورته ورسالة الترحيب، وتبديل إشعارات الطلبات، وإصلاح الاتصال. وأدوات تيليغرام هذه مجموعة مستقلة مدرجة أدناه، بجانب الأدوات العامة عبر المنصات. ويستطيع أيضاً إنشاء رابط لمرة واحدة يربط تيليغرام الخاص بك بالبوت للتنبيهات، وإظهار التنبيهات المفعّلة وتغييرها، فيرسل لك البوت رسالة قصيرة عندما تنتظرك رسالة على أي منصة أو يصل طلب أو يتوقف حساب مرتبط أو تنتهي خطتك.",
     "asks": [
      "اعرض لي محادثات تيليغرام التي تنتظرني.",
      "أجب هذا المشتري بالسعر وأرسل له صورة المنتج.",
@@ -1074,7 +1078,8 @@
      "جدول هذا المنشور لقناتي غداً في الساعة ٦ مساءً.",
      "أنشئ استطلاعاً لقناتي: أي لون نعرض بعد ذلك، الأحمر أم الأزرق؟",
      "املأ ملف بوتي من اسم متجري واضبط رسالة الترحيب.",
-     "كم عضواً في قناتي؟"
+     "كم عضواً في قناتي؟",
+     "اربط تيليغرام الخاص بي ليخبرني البوت عندما تنتظرني محادثة."
     ],
     "limits": [
      "لا يُعطى رمز البوت لتطبيق ذكاء اصطناعي ولا يُدخل في أي محادثة. يُلصق فقط في صفحة تيليغرام في تطبيق Gituas، وفيها أيضاً يُربط البوت ويُفصل.",
@@ -1082,7 +1087,8 @@
      "لا يعطي تيليغرام البوتات مشاهدات أو وصولاً أو تفاعلات لكل منشور ولا علامات قراءة. ويقرأ الذكاء الاصطناعي عدد أعضاء القناة والمنشورات التي نشرها Gituas فقط.",
      "لا يرسل تطبيق الذكاء الاصطناعي رسائل صوتية ولا ستوري ولا إعلانات تيليغرام، ويجيب البوت في المحادثات الخاصة لا في المجموعات.",
      "تصل الصورة أو الفيديو أو الملف إلى تيليغرام عبر رابط الرفع الشخصي. يمكن أن تبلغ الصورة {tgPhotoMb} ميغابايت، والفيديو أو الملف {tgFileMb} ميغابايت.",
-     "ليس لتيليغرام جدولة للبوتات، لذلك ينتظر المنشور المجدول في طابور Gituas الخاص ويُرسل في وقته."
+     "ليس لتيليغرام جدولة للبوتات، لذلك ينتظر المنشور المجدول في طابور Gituas الخاص ويُرسل في وقته.",
+     "تصل التنبيهات إلى تيليغرام الخاص بك فقط في المحادثة التي ضغطت Start على رابطك لمرة واحدة، وفقط ما دام البوت يعمل، وبحد أقصى 60 في اليوم. يعمل الرابط مرة واحدة وتنتهي مدته بعد 15 دقيقة."
     ],
     "confirmNote": "كل ما يصل إلى مشترٍ أو إلى العامة يغيّر ما يراه الآخرون ولا يمكن التراجع عنه عبر هذا الموصّل، لذلك يعرض عليك الذكاء الاصطناعي النص الدقيق والمشتري أو القناة والإعدادات وينتظر موافقتك الصريحة. وحذف منشور وحظر شخص يحتاجان إلى تأكيد ثانٍ. أما قراءة المحادثات والقنوات والملف فلا تغيّر شيئاً.",
     "steps": [

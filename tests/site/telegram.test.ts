@@ -12,7 +12,7 @@ import McpPlatformPage from "@/app/(site)/[lang]/mcp/[platform]/page";
 import { publicTools, toolCount } from "@/lib/mcp/catalog";
 import { aeoFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
-import { answerFor, factsFor, guideFor, guidesFor, landingFor, mcpHubFor, mcpPlatformFor } from "@/lib/site/content";
+import { answerFor, factsFor, featureFor, guideFor, guidesFor, landingFor, mcpHubFor, mcpPlatformFor } from "@/lib/site/content";
 import { MCP_PLATFORMS, SITE_LANGS, SITE_PLATFORMS, type SiteLang } from "@/lib/site/langs";
 import { llmsFullTxt, llmsTxt } from "@/lib/site/llms";
 import { SITE_PAGES } from "@/lib/site/pages";
@@ -135,5 +135,42 @@ describe("Telegram on the public site", () => {
     const page = SITE_PAGES.find((x) => x.path === "/mcp/telegram")!;
     expect(page.updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(aeoFor("en", "mcp/telegram").blocks.length).toBeGreaterThan(0);
+  });
+
+  it("suggests owner alerts on Telegram in the MCP page, the guide, the feature page and llms.txt, in every language, with no claim Telegram cannot back", () => {
+    const WORD: Record<SiteLang, RegExp> = { en: /alerts?/i, ku: /ئاگاداری/, ar: /تنبيه/ };
+    for (const lang of SITE_LANGS) {
+      const page = mcpPlatformFor(lang, "telegram")!;
+      const guide = guideFor(lang, "connect-telegram-bot")!;
+      const feature = featureFor(lang, "inbox-auto-reply")!;
+      expect(WORD[lang].test(page.intro), `${lang} mcp intro`).toBe(true);
+      expect(page.asks.some((a) => /my own Telegram|تێلێگرامی خۆم|تيليغرام الخاص/.test(a)), `${lang} mcp asks`).toBe(true);
+      expect(page.limits.some((l) => /60/.test(l) || /٦٠/.test(l)), `${lang} mcp limit`).toBe(true);
+      const steps = guide.steps ?? [];
+      expect(steps.length, `${lang} guide steps`).toBe(7);
+      expect(WORD[lang].test(steps[5].name + steps[5].text), `${lang} guide step`).toBe(true);
+      expect(guide.faq.some((f) => WORD[lang].test(f.a)), `${lang} guide faq`).toBe(true);
+      expect(WORD[lang].test(JSON.stringify(guide.sections)), `${lang} guide section`).toBe(true);
+      expect(WORD[lang].test(JSON.stringify(feature.details)), `${lang} feature details`).toBe(true);
+      expect(feature.faq.some((f) => WORD[lang].test(f.a)), `${lang} feature faq`).toBe(true);
+      for (const key of ["mcp/telegram", "guides/connect-telegram-bot", "features/inbox-auto-reply"] as const) {
+        const blocks = aeoFor(lang, key as never).blocks;
+        expect(blocks.some((b) => /owner-alerts/.test(b.id)), `${lang} ${key} aeo`).toBe(true);
+      }
+    }
+    expect(llmsTxt()).toMatch(/in their own Telegram/);
+    expect(llmsTxt()).toMatch(/links? their own Telegram/);
+    expect(llmsFullTxt()).toMatch(/owner can also link their own Telegram|link their own Telegram/);
+    // Claims to avoid: instant or guaranteed delivery, reaching a person who did not press Start, alerts with a revoked token, a price.
+    const all = [...strings(mcpPlatformFor("en", "telegram")), ...strings(guideFor("en", "connect-telegram-bot")), ...strings(featureFor("en", "inbox-auto-reply")), ...strings(aeoFor("en", "mcp/telegram")), llmsTxt()].join("\n");
+    for (const s of sentences(all).filter((x) => /alert/i.test(x))) {
+      expect(s, s).not.toMatch(/\b(instant|instantly|guaranteed|always arrives|immediately)\b/i);
+      expect(s, s).not.toMatch(/[$]\s?\d|\bfree of charge\b|\bper month\b/i);
+    }
+  });
+
+  it("keeps the public tool counts the same with owner alerts", () => {
+    expect(publicTools().length).toBe(toolCount());
+    expect(telegramPublicTools().length).toBe(telegramTools.length);
   });
 });

@@ -19,6 +19,12 @@
     "q": "Does the AI app get my Telegram bot token?",
     "a": "No. The token is pasted only on the Telegram page of the Gituas app, where it is stored encrypted. It is never entered in a chat or through MCP, and the Telegram tools do not need it. If a token leaks, revoke it in @BotFather and paste the new one on that page.",
     "speakable": true
+   },
+   {
+    "id": "telegram-mcp-owner-alerts",
+    "q": "Can I get alerts about my shop on my own Telegram?",
+    "a": "Yes. An AI app can make a one-time link that links your own Telegram to your bot, and show or switch your alerts. You press Start yourself. The bot then sends a short message when a message waits for you, an order comes in, an account stops working or your plan ends. Alerts reach only that chat.",
+    "speakable": true
    }
   ]
  },
@@ -40,6 +46,12 @@
     "q": "ئایا ئەپی AI تۆکنی بۆتی تێلێگرامەکەم وەردەگرێت؟",
     "a": "نەخێر. تۆکن تەنها لە پەڕەی تێلێگرامی ئەپی گیتواس دادەنرێت، کە بە شاراوەیی پاشەکەوت دەکرێت. هەرگیز لە چات یان لە ڕێگەی MCP نانێردرێت، و ئامرازەکانی تێلێگرام پێویستیان پێی نییە. ئەگەر تۆکن دەرچوو، لە @BotFather ڕەتی بکەرەوە و نوێیەکە لەو پەڕەیە دابنێ.",
     "speakable": true
+   },
+   {
+    "id": "telegram-mcp-owner-alerts",
+    "q": "ئایا دەتوانم ئاگاداری فرۆشگاکەم لە تێلێگرامی خۆمەوە وەربگرم؟",
+    "a": "بەڵێ. ئەپێکی AI دەتوانێت لینکێکی تاکجارەکی دروست بکات بۆ بەستنەوەی تێلێگرامی خۆت بە بۆتەکەتەوە، و پیشانی بدات یان بیگۆڕێت کام ئاگاداری وەردەگریت. خۆت Start دادەگریت. ئینجا بۆتەکە نامەیەکی کورت دەنێرێت کاتێک نامەیەک لە هەر پلاتفۆرمێک چاوەڕێی تۆیە، داواکارییەک دێت، ئەکاونتێکی بەستراو ڕادەوەستێت و کاتێک پلانەکەت کۆتایی دێت. ئاگاداریەکان تەنها دەگەنە ئەو چاتەی Start ی داگرتووە، و تەنها تا بۆتەکە کار بکات.",
+    "speakable": true
    }
   ]
  },
@@ -60,6 +72,12 @@
     "id": "telegram-mcp-token",
     "q": "هل يحصل تطبيق الذكاء الاصطناعي على رمز بوت تيليغرام لدي؟",
     "a": "لا. يُلصق الرمز فقط في صفحة تيليغرام في تطبيق Gituas، وهناك يُحفظ مشفراً. ولا يُدخل في محادثة ولا عبر MCP، ولا تحتاج إليه أدوات تيليغرام. وإن تسرّب الرمز فألغِه في @BotFather والصق الجديد في تلك الصفحة.",
+    "speakable": true
+   },
+   {
+    "id": "telegram-mcp-owner-alerts",
+    "q": "هل أستطيع استلام تنبيهات متجري على تيليغرام الخاص بي؟",
+    "a": "نعم. يستطيع تطبيق ذكاء اصطناعي إنشاء رابط لمرة واحدة يربط تيليغرام الخاص بك ببوتك، وإظهار التنبيهات التي تستلمها أو تغييرها. تضغط Start بنفسك. بعدها يرسل البوت رسالة قصيرة عندما تنتظرك رسالة على أي منصة، وعندما يصل طلب، وعندما يتوقف حساب مرتبط، وعندما تنتهي خطتك. تصل التنبيهات فقط إلى المحادثة التي ضغطت Start، وفقط ما دام البوت يعمل.",
     "speakable": true
    }
   ]
