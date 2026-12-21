@@ -8,15 +8,18 @@ import { useState, useTransition } from "react";
 
 import { useLang } from "@/lib/i18n/client";
 import { telegramWords } from "@/lib/i18n/telegram";
+import { telegramAlertsWords } from "@/lib/i18n/telegram-alerts";
 import { telegramPageWords, type PageStateKey } from "@/lib/i18n/telegram-page";
 import { disconnectTelegramAction } from "./actions";
 
-export type TelegramSettings = { connected: boolean; username: string; state: PageStateKey };
+// `alerts` is left out while owner alerts are off for the workspace: the line is then not shown.
+export type TelegramSettings = { connected: boolean; username: string; state: PageStateKey; alerts?: "linked" | "not_linked" };
 
-export function TelegramSettingsRow({ connected, username, state }: TelegramSettings) {
+export function TelegramSettingsRow({ connected, username, state, alerts }: TelegramSettings) {
   const lang = useLang();
   const p = telegramPageWords(lang);
   const w = telegramWords(lang);
+  const a = telegramAlertsWords(lang).settings;
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -52,6 +55,17 @@ export function TelegramSettingsRow({ connected, username, state }: TelegramSett
           <button type="button" className="gm-btn small quiet" disabled={pending} onClick={disconnect}>
             {w.disconnect}
           </button>
+        </div>
+      )}
+      {connected && alerts && (
+        <div className="gm-target" style={{ paddingInlineStart: 18 }}>
+          <small>
+            {a.line}{" "}
+            <span className={alerts === "linked" ? "gm-badge" : "gm-badge ghost"}>{alerts === "linked" ? a.linked : a.notLinked}</span>
+          </small>
+          <Link href="/app/telegram#owner-alerts" className="gm-btn small quiet">
+            {a.open}
+          </Link>
         </div>
       )}
       {error ? <p className="gm-err">{error}</p> : null}

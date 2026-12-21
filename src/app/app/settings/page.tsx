@@ -16,6 +16,7 @@ import { SettingsClient } from "./settings-client";
 import type { McpCardState } from "./mcp-card";
 import { zoneOf, zoneOptions } from "@/lib/time-zone";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { ownerAlertsEnabledFor } from "@/lib/telegram/owner-flag";
 import { checkBot } from "@/lib/telegram/health";
 
 export default async function SettingsPage({
@@ -86,8 +87,18 @@ export default async function SettingsPage({
   const telegram =
     ws.kind === "MERCHANT" && can(ws.role, "configure") && telegramEnabledFor(ws.id)
       ? await db.store
-          .findFirst({ where: { tenantId: ws.id, tgBotId: { not: null } }, select: { id: true, tgBotUsername: true } })
-          .then(async (s) => (s ? { connected: true, username: s.tgBotUsername ?? "", state: (await checkBot(s.id)).state } : { connected: false, username: "", state: "off" as const }))
+          .findFirst({ where: { tenantId: ws.id, tgBotId: { not: null } }, select: { id: true, tgBotUsername: true, ...(ownerAlertsEnabledFor(ws.id) ? { tgOwnerChatId: true } : {}) } })
+          .then(async (s) =>
+            s
+              ? {
+                  connected: true,
+                  username: s.tgBotUsername ?? "",
+                  state: (await checkBot(s.id)).state,
+                  // Owner alerts (PLAN-3): only while the flag is on for this workspace; otherwise the key is absent and the line is not shown.
+                  ...(ownerAlertsEnabledFor(ws.id) ? { alerts: s.tgOwnerChatId ? ("linked" as const) : ("not_linked" as const) } : {}),
+                }
+              : { connected: false, username: "", state: "off" as const },
+          )
           .catch(() => null)
       : null;
 

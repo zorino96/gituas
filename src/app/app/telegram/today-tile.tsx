@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
 import { telegramPageWords } from "@/lib/i18n/telegram-page";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { ownerAlertsEnabledFor } from "@/lib/telegram/owner-flag";
+import { AlertsTip } from "./alerts-tip";
 
 const NEEDS_YOU = new Set(["needs_you", "unclear", "ai_limit"]);
 const SINCE_MS = 30 * 86_400_000;
@@ -26,14 +28,18 @@ export async function countTelegramNeedYou(storeId: string): Promise<number> {
 export async function TodayTelegram({ tenantId, lang }: { tenantId: string; lang: Lang }) {
   if (!telegramEnabledFor(tenantId)) return null;
   let n: number;
+  let tip = false;
   try {
-    const store = await db.store.findFirst({ where: { tenantId, tgBotId: { not: null } }, select: { id: true } });
+    // Owner alerts (PLAN-3): the owner chat is read only while the flag is on for this workspace.
+    const alerts = ownerAlertsEnabledFor(tenantId);
+    const store = await db.store.findFirst({ where: { tenantId, tgBotId: { not: null } }, select: { id: true, ...(alerts ? { tgOwnerChatId: true } : {}) } });
     if (!store) return null;
     n = await countTelegramNeedYou(store.id);
+    tip = alerts && n > 0 && !store.tgOwnerChatId;
   } catch {
     return null;
   }
-  return (
+  const tile = (
     <div className="gm-stats" style={{ marginBottom: 14 }}>
       <Link href="/app/telegram" className={`gm-stat ${n ? "hot" : ""}`}>
         <span className="gm-stat-icon" aria-hidden="true"><Send /></span>
@@ -41,5 +47,12 @@ export async function TodayTelegram({ tenantId, lang }: { tenantId: string; lang
         <span>{telegramPageWords(lang).today.needYou}</span>
       </Link>
     </div>
+  );
+  if (!tip) return tile;
+  return (
+    <>
+      {tile}
+      <AlertsTip />
+    </>
   );
 }

@@ -8,8 +8,11 @@ import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { businessEnabled } from "@/lib/telegram/business-send";
 import { checkBot, type BotHealth } from "@/lib/telegram/health";
 import { telegramOrderNoticeState } from "@/lib/telegram/order-notice";
+import { ownerAlertsEnabledFor } from "@/lib/telegram/owner-flag";
+import { ownerAlertState } from "@/lib/telegram/owner-link";
 import { can } from "@/lib/workspace/roles";
 import { requireWorkspace } from "../data";
+import { AlertsCard } from "./alerts-card";
 import { BusinessCard } from "./business-card";
 import { ChannelsCard } from "./channels";
 import { ConnectCard } from "./connect-card";
@@ -50,6 +53,7 @@ export default async function TelegramPage() {
   const store =
     (await db.store.findFirst({ where: { tenantId: ws.id, tgBotId: { not: null } }, select: sel })) ??
     (await db.store.findFirst({ where: { tenantId: ws.id }, orderBy: { createdAt: "asc" }, select: sel }));
+  const alertsOn = canConfigure && ownerAlertsEnabledFor(ws.id);
   const connected = store?.tgBotId ? { username: store.tgBotUsername ?? "" } : null;
 
   if (!store || !connected) {
@@ -57,14 +61,16 @@ export default async function TelegramPage() {
       <>
         <h1>{w.title}</h1>
         {canConfigure ? <ConnectCard connected={null} /> : <p className="gm-note warn">{p.askOwner}</p>}
+        {alertsOn && <AlertsCard storeId={null} initial={null} />}
       </>
     );
   }
 
-  const [health, threads, notice] = await Promise.all([
+  const [health, threads, notice, alerts] = await Promise.all([
     safely<BotHealth>(() => checkBot(store.id)),
     safely<TgThread[]>(() => loadTelegramThreads(store.id)),
     canConfigure ? safely(() => telegramOrderNoticeState(ws.id)) : Promise.resolve(null),
+    alertsOn ? safely(() => ownerAlertState(store.id)) : Promise.resolve(null),
   ]);
   const failed = <p className="gm-note warn">{p.sectionFailed}</p>;
 
@@ -72,6 +78,7 @@ export default async function TelegramPage() {
     <>
       <h1>{w.title}</h1>
       {health ? <HealthStrip state={health.state} username={connected.username} canConfigure={canConfigure} /> : failed}
+      {alertsOn && (alerts ? <AlertsCard storeId={store.id} initial={{ linked: alerts.linked, kinds: alerts.kinds }} /> : failed)}
       <ShareCard />
       {canConfigure && <ProfileCard />}
       {canPublish && <ChannelsCard />}
