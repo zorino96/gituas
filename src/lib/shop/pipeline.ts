@@ -23,7 +23,7 @@ import { runJob } from "./outbox";
 import { activePause } from "./pause";
 import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, standardReplies } from "./quick-replies";
 import { aiVaryUsed, countAiVary } from "./quota";
-import { commentDecisionWithRule, dmActionsWithRule, finishRules, ownerRule, type RuleCarry } from "./rules/pipeline-hook";
+import { commentDecisionWithRule, dmActionsWithRule, finishRules, NO_RULE, ownerRule, type RuleCarry } from "./rules/pipeline-hook";
 import { smartTry } from "./smart-glue";
 import { varySample } from "./vary";
 
@@ -425,7 +425,8 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
 
   // The owner's rules (SHOP_RULES_ENABLED): after the order being collected had its turn, so a buyer giving an address is never
   // interrupted. Their fixed text replaces our answer; a flag goes to "needs you". Never throws: any failure is "no rule".
-  const rule = await ownerRule({
+  // Owner rules name Facebook, Instagram or WhatsApp only (rules/types.ts PLATFORMS): a Telegram chat has none, so none is asked for.
+  const rule = platform === "TELEGRAM" ? NO_RULE : await ownerRule({
     channel: "dm", tenantId: store.tenantId, storeId: store.id, messageId: msg.id, platform, buyerKey: senderId, threadKey: senderId,
     text, viaVoice: (msg.content ?? "").trimStart().startsWith("[audio]"), c, canPrivateReply: true, limited: false,
     hasProductCard: decision.actions.some((a) => a.kind === "DM_ANSWER"), orderInProgress: !!collecting,
