@@ -154,3 +154,79 @@ describe("totals and balance", () => {
     expect(sumTotals([{ status: "pending", shareIqd: 9999 }], []).balanceIqd).toBe(0);
   });
 });
+
+describe("a top-up pays its own cost and takes no share of the recorded costs", () => {
+  const PRO = (id = "pro") => inv(id, { product: "SHOP", plan: "PRO", amountIqd: 24_480 });
+  const TOPUP = (id = "top", over: Partial<SaleInvoice> = {}) => inv(id, { product: "CREDITS", plan: "PACK_1", amountIqd: 1_530, paidAt: d("2026-10-10T00:00:00Z"), ...over });
+  const AI20 = usage({ "2026-10": { aiMicro: 20_000_000 } });
+
+  it("the reviewer's case: a PRO month with $20 of AI on its own earns the partner nothing", () => {
+    const [s] = computeSales([PRO()], AI20, AFTER);
+    expect(s.profitIqd).toBe(0);
+    expect(s.shareIqd).toBe(0);
+  });
+
+  it("an overlapping tiny top-up does not take half of the AI cost: the PRO row still carries (nearly) all of it", () => {
+    const alone = computeSales([PRO()], AI20, AFTER)[0];
+    const [pro, top] = computeSales([PRO(), TOPUP()], AI20, AFTER);
+    expect(pro.invoiceId).toBe("pro");
+    expect(pro.shareIqd).toBe(0);
+    // its recorded AI cost is exactly what it carries alone: nothing went to the top-up
+    expect(part(pro, "ai").iqd).toBe(part(alone, "ai").iqd);
+    // the top-up: its own cost is the USD it buys (price / 1.3), the fee is taken as for any sale, no recorded cost, no assumed cost
+    const fee = Math.round(1_530 * ASSUMPTIONS.paymentFee);
+    expect(top.feeIqd).toBe(fee);
+    near(top.costsIqd, 1_530 / 1.3, 2);
+    expect(part(top, "ai")).toMatchObject({ basis: "counted" });
+    for (const k of ["pictures", "videos", "voice", "infra"]) expect(part(top, k).iqd, k).toBe(0);
+    near(top.shareIqd, 0.5 * (1_530 - fee - 1_530 / 1.3), 2);
+    expect(top.shareIqd).toBeGreaterThan(0);
+    expect(top.shareIqd).toBeLessThan(200);
+  });
+
+  it("a top-up's cost does not depend on the month's recorded usage", () => {
+    const quiet = computeSales([TOPUP()], new Map(), AFTER)[0];
+    const busy = computeSales([TOPUP()], AI20, AFTER)[0];
+    expect(busy.costsIqd).toBe(quiet.costsIqd);
+    expect(busy.shareIqd).toBe(quiet.shareIqd);
+  });
+
+  it("a STUDIO pack carries its own cost the same way, under pictures", () => {
+    const [s] = computeSales([inv("st", { product: "STUDIO", plan: "STUDIO_5K", amountIqd: 5_000 })], usage({ "2026-10": { aiMicro: 9_000_000, images: 50 } }), AFTER);
+    near(s.costsIqd, 5_000 / 1.3, 2);
+    expect(part(s, "pictures")).toMatchObject({ basis: "counted" });
+    expect(part(s, "ai").iqd).toBe(0);
+  });
+
+  it("two plan invoices split the recorded cost by their daily price, not equally", () => {
+    // A: 31,000 for Oct 1 .. Oct 31 (1,033/day). B: 3,100 for Oct 1 .. Oct 31 (103/day). All of October's $3.10 of AI falls in both.
+    const u = usage({ "2026-10": { aiMicro: 3_100_000 } });
+    const [a, b] = computeSales([inv("a", { amountIqd: 31_000 }), inv("b", { amountIqd: 3_100 })], u, AFTER);
+    const total = (30 / 31) * 3.1 * RATE;
+    near(part(a, "ai").iqd, (total * 10) / 11, 2);
+    near(part(b, "ai").iqd, total / 11, 2);
+    near(part(a, "ai").iqd + part(b, "ai").iqd, total, 2); // still counted once
+  });
+
+  it("recorded cost in a stretch with no plan invoice active is charged to no sale", () => {
+    // The only plan invoice ends Oct 31; November's AI belongs to nobody (the top-ups paid for it).
+    const u = usage({ "2026-10": { aiMicro: 3_100_000 }, "2026-11": { aiMicro: 50_000_000 } });
+    const [plan, top] = computeSales([inv("a"), TOPUP("t", { paidAt: d("2026-11-05T00:00:00Z") })], u, AFTER);
+    near(part(plan, "ai").iqd, 3.0 * RATE, 2);
+    expect(top.costsIqd).toBe(Math.round(1_530 / 1.3));
+  });
+
+  it("a top-up alone is final the day its own period ends and its cost is known while it runs", () => {
+    const running = computeSales([TOPUP()], new Map(), d("2026-10-12T00:00:00Z"))[0];
+    expect(running.status).toBe("pending");
+    expect(running.restIqd).toBe(0);
+    expect(running.costsIqd).toBe(Math.round(1_530 / 1.3));
+  });
+
+  it("the profit is never below zero, whatever the combination", () => {
+    for (const s of computeSales([PRO(), TOPUP(), TOPUP("t2", { amountIqd: 1_000 })], usage({ "2026-10": { aiMicro: 90_000_000, images: 900 } }), AFTER)) {
+      expect(s.profitIqd).toBeGreaterThanOrEqual(0);
+      expect(s.shareIqd).toBeGreaterThanOrEqual(0);
+    }
+  });
+});

@@ -23,14 +23,20 @@
 // "included" is a part that is zero because the AI figure already contains it.
 //
 // A month's recorded cost is spread evenly over the time that was observed (a closed month: all of it; the running month: up to now).
-// When invoices of one workspace overlap in time, the recorded costs of that stretch are split EQUALLY between them, so a cost is never
-// counted twice; the assumed parts belong to one invoice each (every plan has its own infrastructure share).
+// Two kinds of invoice, so the partner is never over-paid:
+//   - a PLAN invoice (SHOP, AI, MCP) is charged the recorded costs of the stretches it covers. When plan invoices of one workspace overlap
+//     in time, the recorded costs of that stretch are split between them in proportion to their daily price (amount / period days), so a
+//     cost is never counted twice and a cheap plan does not take half of an expensive plan's cost. The assumed parts belong to one invoice
+//     each (every plan has its own infrastructure share). A stretch with recorded cost but no plan invoice active is charged to no sale
+//     (the top-ups already paid for it).
+//   - a top-up (CREDITS) or a STUDIO pack carries its OWN cost: the USD it buys, amount / (1 + TOPUP_MARGIN), at ASSUMPTIONS.iqdPerUsd
+//     (shown under "ai" for a top-up, "pictures" for a pack), and takes NO share of the recorded costs.
 //
 // Status: "earned" once the period has ended (final: the daily run stores it, src/lib/partners/earnings-run.ts); "pending" while it runs,
 // with the costs so far plus the rest of the period at the plan's expected (worst-case) rate from economics.ts (`restIqd` is that rest).
 
 import { ASSUMPTIONS, RENDER_USD, aiPlanWorstCase, worstCaseCostUsd } from "@/lib/billing/economics";
-import { PERIOD_DAYS, mcpDaysOf } from "@/lib/billing/prices";
+import { PERIOD_DAYS, TOPUP_MARGIN, mcpDaysOf } from "@/lib/billing/prices";
 import { isAiPlan, isStorePlan } from "@/lib/shop/plans";
 
 /** The partner's share of the profit. */
@@ -97,6 +103,16 @@ const num = (n: unknown): number => (typeof n === "number" && Number.isFinite(n)
 /** Days one paid invoice covers. */
 export const periodDaysOf = (product: string, plan: string): number => (product === "MCP" ? mcpDaysOf(plan) : PERIOD_DAYS);
 
+/** Products that pay for their own cost and take no share of the recorded costs, and the cost part each one shows under. */
+const OWN_COST_PART: Readonly<Record<string, CostKey>> = { CREDITS: "ai", STUDIO: "pictures" };
+const hasOwnCost = (product: string): boolean => Object.hasOwn(OWN_COST_PART, product);
+
+/** What a top-up or a STUDIO pack cost us: the USD it buys (the price without the top-up margin), in dinar, before the payment fee. */
+export function ownCostIqd(amountIqd: number): number {
+  const usd = Math.max(0, num(amountIqd)) / ASSUMPTIONS.iqdPerUsd / (1 + TOPUP_MARGIN);
+  return usd * ASSUMPTIONS.iqdPerUsd;
+}
+
 const noParts = (): Record<CostKey, number> => ({ ai: 0, pictures: 0, videos: 0, voice: 0, infra: 0 });
 
 /** What one plan costs us in 30 days at the limits (the pessimistic figures of economics.ts), by part. */
@@ -127,6 +143,10 @@ interface Live {
   inv: SaleInvoice;
   start: number;
   end: number;
+  /** True for a top-up or a STUDIO pack: its own cost, no share of the recorded costs. */
+  own: boolean;
+  /** Daily price: the weight of a plan invoice when the recorded costs of an overlap are split. */
+  weight: number;
   usd: Record<CostKey, number>;
   restUsd: number;
   seen: Record<CostKey, Set<CostBasis>>;
@@ -148,16 +168,26 @@ export function computeSales(invoices: readonly SaleInvoice[], usage: UsageByMon
       inv,
       start: inv.paidAt.getTime(),
       end: inv.paidAt.getTime() + periodDaysOf(inv.product, inv.plan) * DAY,
+      own: hasOwnCost(inv.product),
+      weight: Math.max(0, num(inv.amountIqd)) / periodDaysOf(inv.product, inv.plan),
       usd: noParts(),
       restUsd: 0,
       seen: { ai: new Set(), pictures: new Set(), videos: new Set(), voice: new Set(), infra: new Set() },
     }));
 
-  if (lives.length > 0) {
-    const first = Math.min(...lives.map((l) => l.start));
-    const last = Math.max(...lives.map((l) => l.end));
+  for (const l of lives) {
+    if (!l.own) continue;
+    const key = OWN_COST_PART[l.inv.product];
+    l.usd[key] = ownCostIqd(l.inv.amountIqd) / rate;
+    l.seen[key].add("counted");
+  }
+
+  const plans = lives.filter((l) => !l.own);
+  if (plans.length > 0) {
+    const first = Math.min(...plans.map((l) => l.start));
+    const last = Math.max(...plans.map((l) => l.end));
     const cuts = new Set<number>([first, last]);
-    for (const l of lives) {
+    for (const l of plans) {
       cuts.add(l.start);
       cuts.add(l.end);
     }
@@ -169,7 +199,7 @@ export function computeSales(invoices: readonly SaleInvoice[], usage: UsageByMon
       const a = edges[k];
       const b = edges[k + 1];
       const span = b - a;
-      const active = lives.filter((l) => l.start <= a && l.end >= b);
+      const active = plans.filter((l) => l.start <= a && l.end >= b);
       if (span <= 0 || active.length === 0) continue;
 
       if (a >= nowMs) {
@@ -191,20 +221,21 @@ export function computeSales(invoices: readonly SaleInvoice[], usage: UsageByMon
       const from = monthStart(month);
       const observed = Math.min(nextMonthStart(from), nowMs) - from;
       const frac = observed > 0 ? span / observed : 0;
-      const n = active.length;
+      const totalWeight = active.reduce((sum, l) => sum + l.weight, 0);
+      const shareOf = (l: Live): number => (totalWeight > 0 ? l.weight / totalWeight : 1 / active.length);
       const covered = active.some((l) => l.inv.product === "AI"); // a paid AI plan pays renders out of ai_micro already
       const aiUsd = Math.max(0, num(u.aiMicro) + num(u.noshopMicro)) / 1e6;
       const picturesUsd = Math.max(0, num(u.images)) * RENDER_USD.image;
       const videosUsd = Math.max(0, num(u.videosLite) + num(u.videosPro)) * RENDER_USD.video;
       for (const l of active) {
-        l.usd.ai += (aiUsd * frac) / n;
+        l.usd.ai += aiUsd * frac * shareOf(l);
         l.seen.ai.add("recorded");
         if (covered) {
           l.seen.pictures.add("included");
           l.seen.videos.add("included");
         } else {
-          l.usd.pictures += (picturesUsd * frac) / n;
-          l.usd.videos += (videosUsd * frac) / n;
+          l.usd.pictures += picturesUsd * frac * shareOf(l);
+          l.usd.videos += videosUsd * frac * shareOf(l);
           l.seen.pictures.add("counted");
           l.seen.videos.add("counted");
         }
