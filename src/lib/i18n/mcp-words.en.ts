@@ -220,4 +220,9 @@ export const mcpEn: typeof mcpCkb = {
     noticeSent: "The WhatsApp notice was sent.",
     phoneAsked: "The customer was asked to share their phone number.",
   },
+
+  // Telegram (TP33): what a client with an old tool list gets when Telegram is not on for the workspace.
+  telegram: {
+    soon: "The Telegram tools are not available for this workspace yet. They are coming soon.",
+  },
 };

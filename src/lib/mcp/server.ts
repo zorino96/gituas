@@ -21,6 +21,8 @@ import { SITE_ORIGIN } from "@/lib/site/langs";
 import { withZone } from "@/lib/zone-scope";
 import { UPLOAD_APP_MIME, UPLOAD_APP_URI, uploadAppHtml, uploadAppResourceMeta } from "@/lib/mcp/upload-app";
 import { GEMINI_FILE_RULE, geminiWaits } from "@/lib/mcp/file-hints";
+import { telegramTools } from "@/lib/mcp/tools/telegram";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 
 export const SERVER_INFO = {
   name: "gituas",
@@ -78,8 +80,11 @@ const CLAUDE_FILE_RULE =
 /** Every tool one caller may be offered: ChatGPT, and Claude where its file transfers are switched on, each have their own add_chat_files. */
 type Caller = Pick<McpAuth, "client" | "fromClaude" | "fromGemini" | "uploadDeclared" | "tenantId">;
 
-const offered = (auth: Caller): McpToolDef[] =>
+const baseOffered = (auth: Caller): McpToolDef[] =>
   auth.client === "openai" ? [...openAiTools, ...mcpTools] : claudeFilesFor(auth) ? [...mcpTools, claudeFileTool] : mcpTools;
+
+/** The Telegram tools are offered only to a workspace that has Telegram on: with the switch off the list is exactly baseOffered (the same array). */
+const offered = (auth: Caller): McpToolDef[] => (telegramEnabledFor(auth.tenantId) ? [...baseOffered(auth), ...telegramTools] : baseOffered(auth));
 
 /**
  * The file rule first, and out of the long read-before-write sentence: an app reads the start of a long instruction list and may never reach its

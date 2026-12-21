@@ -220,4 +220,9 @@ export const mcpAr: typeof mcpCkb = {
     noticeSent: "تم إرسال إشعار واتساب.",
     phoneAsked: "طُلب من العميل مشاركة رقم هاتفه.",
   },
+
+  // Telegram (TP33): what a client with an old tool list gets when Telegram is not on for the workspace.
+  telegram: {
+    soon: "أدوات تيليجرام ليست متاحة لمساحة العمل هذه بعد. ستصل قريبًا.",
+  },
 };

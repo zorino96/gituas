@@ -23,6 +23,13 @@ export const LOCAL_READS: ReadonlySet<string> = new Set([
   "list_rules", // the owner's automatic rules, stored in Gituas
   "get_rule",
   "list_rule_runs", // the rules' own log
+  // Telegram (TP33): the lists and links Gituas keeps itself; the status, one chat, the channel numbers and the bot profile still ask Telegram or count like their neighbours
+  "list_telegram_chats",
+  "list_telegram_channels",
+  "list_telegram_posts",
+  "list_telegram_scheduled",
+  "get_telegram_guide",
+  "get_telegram_links",
 ]);
 
 /** True for a read tool that calls a social platform, which the day's read count holds. */

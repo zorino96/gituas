@@ -226,4 +226,9 @@ export const mcpCkb = {
     noticeSent: "ئاگادارکردنەوەی واتسئەپ نێردرا.",
     phoneAsked: "داوا لە کڕیار کرا ژمارەی مۆبایلەکەی هاوبەش بکات.",
   },
+
+  // Telegram (TP33): what a client with an old tool list gets when Telegram is not on for the workspace.
+  telegram: {
+    soon: "ئامرازەکانی تێلێگرام هێشتا بۆ ئەم شوێنکارە بەردەست نین. بەم زووانە دێن.",
+  },
 };
