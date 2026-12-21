@@ -20,11 +20,16 @@ vi.mock("@/lib/db", () => ({
     store: { findFirst: h.storeFind },
     conversationMessage: { findFirst: h.msgFind, findMany: h.msgFindMany, create: h.msgCreate },
     outboxJob: { findMany: h.jobFindMany },
+    // TP21 reads these for the chips of the list; this file has none.
+    telegramContact: { findMany: async () => [] },
+    threadPause: { findMany: async () => [] },
+    order: { findMany: async () => [] },
   },
 }));
+vi.mock("@/lib/shop/missed", () => ({ answerMissed: vi.fn() }));
 vi.mock("@/lib/i18n", () => ({ getLang: async () => "en" }));
 vi.mock("@/lib/workspace/audit-user", () => ({ auditUserId: async () => "u1" }));
-vi.mock("@/lib/shop/pause", () => ({ pauseThread: h.pause }));
+vi.mock("@/lib/shop/pause", () => ({ pauseThread: h.pause, resumeThread: vi.fn(), activePause: () => ({}) }));
 vi.mock("@/lib/telegram/account", () => ({ tgTokenFor: h.token }));
 vi.mock("@/lib/telegram/send", () => ({ sendTgOwnerText: h.send }));
 vi.mock("../../src/app/app/data", () => ({ currentWorkspace: async () => h.ws }));
