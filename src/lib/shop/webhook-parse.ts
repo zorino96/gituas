@@ -2,7 +2,7 @@ import { tapText } from "./quick-replies";
 
 export type MetaPlatform = "META_FACEBOOK" | "META_INSTAGRAM";
 /** Where the shop answers: Meta comments/DMs, plus WhatsApp DMs (src/lib/whatsapp). */
-export type ShopPlatform = MetaPlatform | "WHATSAPP";
+export type ShopPlatform = MetaPlatform | "WHATSAPP" | "TELEGRAM";
 
 export type ShopEvent =
   | {

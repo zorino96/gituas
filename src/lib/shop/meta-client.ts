@@ -8,6 +8,8 @@ import type { WaButton } from "@/lib/whatsapp/buttons";
 import type { QuickReplyWire } from "./quick-replies";
 import { classifyMetaError, describeThrown, type MetaFailure } from "./meta-errors";
 import { sendWaMessage } from "@/lib/whatsapp/cloud";
+import { tgTokenFor } from "@/lib/telegram/account";
+import { sendTgMessage } from "@/lib/telegram/send";
 import type { MetaPlatform, ShopPlatform } from "./webhook-parse";
 
 export type { MetaPlatform, ShopPlatform };
@@ -53,9 +55,15 @@ const post = (target: string, body?: unknown) => call(target, { method: "POST", 
 
 /** The store's token for one platform, or null when it must be reconnected. */
 export async function accountFor(
-  store: { tenantId: string; fbPageId: string | null; igUserId: string | null; waPhoneNumberId?: string | null },
+  store: { tenantId: string; fbPageId: string | null; igUserId: string | null; waPhoneNumberId?: string | null; tgBotId?: string | null },
   platform: ShopPlatform,
 ): Promise<StoreAccount | null> {
+  // A Telegram bot token lives in its own credential (provider TELEGRAM, no expiry); the Meta branches below stay as they were.
+  if (platform === "TELEGRAM") {
+    if (!store.tgBotId) return null;
+    const token = await tgTokenFor({ tenantId: store.tenantId, tgBotId: store.tgBotId });
+    return token ? { platform, accountId: store.tgBotId, token } : null;
+  }
   const accountId = platform === "META_FACEBOOK" ? store.fbPageId : platform === "WHATSAPP" ? store.waPhoneNumberId : store.igUserId;
   if (!accountId) return null;
   const cred = await db.oAuthCredential.findFirst({
@@ -95,6 +103,7 @@ export function hideComment(acc: StoreAccount, commentId: string): Promise<SendR
 
 /** Inside the 24-hour window only (the buyer wrote to us). */
 export function sendDm(acc: StoreAccount, recipientId: string, message: MetaMessage): Promise<SendResult> {
+  if (acc.platform === "TELEGRAM") return sendTgMessage(acc.token, recipientId, message);
   if (acc.platform === "WHATSAPP") return sendWaMessage(acc.accountId, acc.token, recipientId, message);
   const body = acc.platform === "META_FACEBOOK" ? { recipient: { id: recipientId }, messaging_type: "RESPONSE", message } : { recipient: { id: recipientId }, message };
   return post(url(acc, `${acc.accountId}/messages`), body);

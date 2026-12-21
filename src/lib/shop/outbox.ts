@@ -57,7 +57,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   const job = await db.outboxJob.findUnique({
     where: { id: jobId },
     include: {
-      store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, automationEnabled: true, commentRepliesOff: true, aiNotice: true, tenant: { select: { region: true } } } },
+      store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true, automationEnabled: true, commentRepliesOff: true, aiNotice: true, tenant: { select: { region: true } } } },
       message: { select: { platform: true, channelType: true } },
     },
   });
@@ -101,6 +101,8 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   const acc = await accountFor(job.store, platform);
   // A broken WhatsApp link must not pause the store's Facebook and Instagram replies.
   if (!acc && platform === "WHATSAPP") return void (await skip("whatsapp_disconnected"));
+  // Same for Telegram: a dead or removed bot never sets store.pausedReason.
+  if (!acc && platform === "TELEGRAM") return void (await skip("telegram_disconnected"));
   // The account was disconnected on purpose (its slot is empty): its waiting replies are dropped,
   // and the store's other platforms keep working.
   if (!acc && ((platform === "META_FACEBOOK" && !job.store.fbPageId) || (platform === "META_INSTAGRAM" && !job.store.igUserId))) {
@@ -123,6 +125,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
     return;
   }
   if (r.failure === "token" && platform === "WHATSAPP") return void (await skip(`token: ${r.error}`.slice(0, 300)));
+  if (r.failure === "token" && platform === "TELEGRAM") return void (await skip(`token: ${r.error}`.slice(0, 300)));
   if (r.failure === "token" && now.getTime() - job.createdAt.getTime() > STALE_MS) return void (await skip(`expired: ${r.error}`.slice(0, 300)));
   if (r.failure === "token") {
     await db.store.update({ where: { id: job.storeId }, data: { pausedReason: "token" } });
