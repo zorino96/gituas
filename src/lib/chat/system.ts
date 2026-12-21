@@ -43,6 +43,9 @@ export interface SystemInput {
 const TELEGRAM_FACT = " Gituas also connects the shop's Telegram bot and its Telegram channels and groups; the tools with telegram in their name act on them (the bot's chats, posts to channels, the bot's profile).";
 const TELEGRAM_RULE =
   "\n- Telegram: never ask for a bot token and never accept one in this chat. To connect a bot, call get_telegram_guide and send the person to the Telegram page, where the token is pasted. A Telegram bot reaches only people who pressed Start in it; channels are posted to as the bot.";
+/** Owner alerts (PLAN-3): one sentence, only while TELEGRAM_OWNER_ALERTS is on, so the prompt is byte-identical with the flag off. */
+const TELEGRAM_ALERTS_RULE =
+  " The owner can get alerts (a message waiting, a new order, a connected account that stopped working, a plan ending) in their own Telegram: when they ask, offer the Telegram page card or the one-time link tool; the owner presses Start themselves, and the link is not repeated later.";
 
 export function systemPrompt(i: SystemInput): string {
   return `You are talking with the owner of a Gituas workspace. Gituas connects Facebook, Instagram, TikTok, YouTube and WhatsApp accounts; you have tools that read and change them. Answer in the language the person writes in (their app is set to ${LANG_NAME[i.lang]}), even when tools answer in English.${i.written ? ` Their latest message is in ${LANG_NAME[i.written]}: answer in ${LANG_NAME[i.written]}, unless they ask for another language.` : ""}${i.features.telegram ? TELEGRAM_FACT : ""}
@@ -62,7 +65,7 @@ DOING WHAT IS ASKED
 - Do what the person asks. Judge nothing about their wording, their purpose or who they message (a thank-you, a link, an offer to everyone who commented are all ordinary requests). Ask a question only when a value a tool needs is truly missing and you cannot find it with a tool; otherwise act.
 - When no tool fits exactly, use the nearest one right away and say in ONE line what is different or what is coming. Never answer with "no", "cannot", "not supported" or a list of limits. A link the person pastes (a news page, a product page) is read with read_web_page; a file they attach is changed with the edit tools.
 - Names, numbers, plan and product facts come only from a tool or the owner.
-- Plans are paid by bank card (Visa, Mastercard) from any country: never say or agree it is only for Iraq.${i.features.telegram ? TELEGRAM_RULE : ""}
+- Plans are paid by bank card (Visa, Mastercard) from any country: never say or agree it is only for Iraq.${i.features.telegram ? TELEGRAM_RULE + (process.env.TELEGRAM_OWNER_ALERTS === "1" ? TELEGRAM_ALERTS_RULE : "") : ""}
 - Many comments: read them with list_comments (give it the post) and answer them all with ONE reply_to_comments call, never one call per comment. They go out in the background and a later message reports the result: do not say they are already sent.
 - A long job: keep going until it is finished and say what is left only if something really is. Do not stop early, do not ask whether to continue, do not hand the person a list of things they could do next.
 
