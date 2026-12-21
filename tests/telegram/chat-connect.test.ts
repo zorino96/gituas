@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type FC } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -29,6 +29,7 @@ import { loadChatConnections } from "@/app/app/assistant/chat-connections";
 import { ConnectFirst } from "@/app/app/assistant/connect-first";
 import { connectFirstButtons } from "@/lib/chat/connect-first";
 import { LangProvider } from "@/lib/i18n/client";
+import type { Lang } from "@/lib/i18n/lang";
 import { telegramConnectWords } from "@/lib/i18n/telegram-connect";
 
 const EMPTY = () => ({ META_FACEBOOK: [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] });
@@ -45,7 +46,7 @@ beforeEach(() => {
   data.loadConnections.mockResolvedValue(NOTHING);
   store.readChatAccounts.mockResolvedValue({});
   dbMock.store.findFirst.mockResolvedValue(null);
-  dbMock.store.count = vi.fn().mockResolvedValue(0);
+  (dbMock.store as Record<string, unknown>).count = vi.fn().mockResolvedValue(0);
   dbMock.telegramChat.count.mockResolvedValue(0);
 });
 afterEach(() => {
@@ -66,7 +67,7 @@ const state = (over: Partial<ChatAccountsState> = {}): ChatAccountsState => ({
   ...over,
 });
 const view = (s: ChatAccountsState, lang: "en" | "ckb" | "ar" = "en") =>
-  renderToStaticMarkup(createElement(LangProvider, { lang }, createElement(AccountsView, { state: s })));
+  renderToStaticMarkup(createElement(LangProvider as FC<{ lang: Lang }>, { lang }, createElement(AccountsView, { state: s })));
 
 describe("the Telegram state on the server", () => {
   it("flag off: no Telegram key and no Telegram query", async () => {
@@ -157,7 +158,7 @@ describe("connect first", () => {
 
   it("draws the Telegram link only when it is on", () => {
     const draw = (c: Record<string, unknown>) =>
-      renderToStaticMarkup(createElement(LangProvider, { lang: "en" }, createElement(ConnectFirst, { connections: { facebook: false, instagram: false, ...c } })));
+      renderToStaticMarkup(createElement(LangProvider as FC<{ lang: Lang }>, { lang: "en" }, createElement(ConnectFirst, { connections: { facebook: false, instagram: false, ...c } })));
     expect(draw({})).not.toContain("/app/telegram");
     const on = draw({ telegramOn: true });
     expect(on).toContain('href="/app/telegram"');
