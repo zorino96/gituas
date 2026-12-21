@@ -54,7 +54,10 @@ export function viewOf(row: { id: string; canReply: boolean; rights: unknown; is
 export async function businessState(tenantId: string): Promise<BusinessState> {
   if (!businessOn(tenantId)) return { ok: false, reason: "off" };
   try {
-    const store = await db.store.findFirst({ where: { tenantId }, select: { id: true, tgBotId: true, tgBotUsername: true, automationEnabled: true } });
+    const sel = { id: true, tgBotId: true, tgBotUsername: true, automationEnabled: true } as const;
+    const store =
+      (await db.store.findFirst({ where: { tenantId, tgBotId: { not: null } }, select: sel })) ??
+      (await db.store.findFirst({ where: { tenantId }, orderBy: { createdAt: "asc" }, select: sel }));
     if (!store) return { ok: false, reason: "no_store" };
     if (!store.tgBotId) return { ok: false, reason: "no_bot" };
     const rows = await db.telegramBusinessConnection.findMany({

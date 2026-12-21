@@ -45,7 +45,11 @@ export default async function TelegramPage() {
 
   const canConfigure = can(ws.role, "configure");
   const canPublish = can(ws.role, "publish");
-  const store = await db.store.findFirst({ where: { tenantId: ws.id }, select: { id: true, tgBotUsername: true, tgBotId: true } });
+  // A workspace can hold several shops: the one with the bot, else the oldest (the same shop connect would use).
+  const sel = { id: true, tgBotUsername: true, tgBotId: true } as const;
+  const store =
+    (await db.store.findFirst({ where: { tenantId: ws.id, tgBotId: { not: null } }, select: sel })) ??
+    (await db.store.findFirst({ where: { tenantId: ws.id }, orderBy: { createdAt: "asc" }, select: sel }));
   const connected = store?.tgBotId ? { username: store.tgBotUsername ?? "" } : null;
 
   if (!store || !connected) {
