@@ -1,12 +1,14 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
+import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
-import { clearEmailCodes, consumeEmailCode, issueEmailCode } from "@/lib/email-code-store";
+import { clearEmailCodes, issueEmailCode } from "@/lib/email-code-store";
 import { dict, getLang } from "@/lib/i18n";
 import { emailEnabled } from "@/lib/mailer";
 import { partnersEnabled } from "@/lib/partners/flag";
+import { checkPartnerCode } from "@/lib/partners/login-code";
 import { PARTNER_COOKIE, partnerCookieOptions, signPartnerSession } from "@/lib/partners/session";
 import { normalizeEmail } from "@/lib/password";
 
@@ -28,24 +30,37 @@ export async function requestPartnerCodeAction(input: { email: string }): Promis
     const email = normalizeEmail(String(input?.email ?? ""));
     if (!email) return { ok: false, field: "email", error: t.auth.common.badEmail };
     const partner = await db.partner.findUnique({ where: { email }, select: { id: true, active: true } });
-    if (partner?.active) await issueEmailCode(email, "partner", {}, t, lang); // refusals are not shown: same answer for everyone
+    // The mail is sent in the background and its outcome is never shown: a partner and a stranger get the same answer in the same
+    // time (one lookup each), so the form cannot be used to find out who a partner is.
+    if (partner?.active) void issueEmailCode(email, "partner", {}, t, lang).catch(() => undefined);
     return { ok: true, email };
   } catch {
     return { ok: false, field: "email", error: t.auth.common.unavailable };
   }
 }
 
-/** Check the code, then open the partner's session. A used, wrong or expired code, or a partner turned off meanwhile, fails. */
+/**
+ * Check the code, then open the partner's session. A wrong, used or expired code, an unknown address, too many tries and a partner
+ * turned off meanwhile all fail with the same one sentence, so the answer reveals nothing about who is a partner. Wrong tries are
+ * counted per requester (see src/lib/partners/login-code.ts), so a stranger cannot lock a real partner out.
+ */
 export async function verifyPartnerCodeAction(input: { email: string; code: string }): Promise<PartnerLoginResult> {
   const t = dict(await getLang());
   if (!partnersEnabled()) return { ok: false, error: t.auth.common.unavailable };
+  const refused: PartnerLoginResult = { ok: false, field: "code", error: `${t.auth.code.wrong} ${t.auth.common.newCode}` };
   try {
     const email = normalizeEmail(String(input?.email ?? ""));
     if (!email) return { ok: false, field: "email", error: t.auth.forgot.retry };
-    const r = await consumeEmailCode(email, "partner", String(input?.code ?? ""), t);
-    if (!r.ok) return r;
+    let requester = "unknown";
+    try {
+      requester = clientIp(await headers());
+    } catch {
+      // no request (scripts, tests): one shared requester
+    }
+    const r = await checkPartnerCode(email, String(input?.code ?? ""), requester);
+    if (!r.ok) return refused;
     const partner = await db.partner.findUnique({ where: { email }, select: { id: true, active: true } });
-    if (!partner?.active) return { ok: false, field: "code", error: t.auth.common.newCode };
+    if (!partner?.active) return refused;
     (await cookies()).set(PARTNER_COOKIE, signPartnerSession(partner.id), partnerCookieOptions());
     await clearEmailCodes(email, "partner");
     return { ok: true, email };
