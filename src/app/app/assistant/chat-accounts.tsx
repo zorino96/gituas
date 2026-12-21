@@ -11,7 +11,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { telegramConnectWords } from "@/lib/i18n/telegram-connect";
 import type { AccountItem, AccountPlatform, ChatAccountsResult, ChatAccountsState } from "./account-actions";
 
 /** What the Accounts screen needs from the server. In the app these are the server actions of account-actions.ts; the dev preview brings its own. */
@@ -34,6 +35,7 @@ export const lazyAccountsApi: AccountsApi = {
 
 // The WhatsApp page's own connect buttons (Embedded Signup, and the access-token form), loaded only when a card offers them.
 const WaConnect = lazy(() => import("../whatsapp/whatsapp-client").then((m) => ({ default: m.Connect })));
+const TelegramGuide = lazy(() => import("../telegram/guide").then((m) => ({ default: m.Guide })));
 const WaManualConnect = lazy(() => import("../whatsapp/whatsapp-client").then((m) => ({ default: m.ManualConnect })));
 
 const PLATFORMS: readonly AccountPlatform[] = ["FB", "IG", "TT", "YT"];
@@ -387,6 +389,49 @@ function WhatsAppGroup({
 }
 
 /**
+ * The Telegram card: whether a bot is connected, its channel count, the first guide part (create the bot) folded, and a link to the
+ * Telegram page, where the token is pasted. Drawn only when the server says Telegram is on for the workspace (`state.telegram` is set).
+ */
+function TelegramGroup({ state }: { state: ChatAccountsState }) {
+  const w = telegramConnectWords(useLang());
+  const headId = useId();
+  const tg = state.telegram;
+  if (tg === undefined) return null;
+  return (
+    <div className="ca-group" role="group" aria-labelledby={headId}>
+      <b id={headId} className="ca-head">
+        {w.title}
+      </b>
+      {tg ? (
+        <ul className="ca-opts">
+          <li className="ca-opt static">
+            <span className="ca-name" dir="auto">
+              {tg.username ? w.connectedAs(tg.username) : w.connectedNoName}
+            </span>
+            <span className="ch-pill ca-pill">{w.channels(tg.channels)}</span>
+          </li>
+        </ul>
+      ) : (
+        <>
+          <p className="ca-empty">{w.notConnected}</p>
+          {state.canConfigure && (
+            <Suspense fallback={null}>
+              <TelegramGuide part="create" compact username={null} open={false} />
+            </Suspense>
+          )}
+        </>
+      )}
+      <p className="ca-empty">{w.help}</p>
+      <div className="ca-actions">
+        <Link className="gm-btn small quiet" href="/app/telegram" prefetch={false}>
+          {w.open}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Draws the accounts it is given. Choosing is offered only when `onChoose` is given, the workspace is a shop, and only between Facebook
  * Pages and between Instagram accounts (the chat has no TikTok or YouTube tool).
  */
@@ -554,6 +599,7 @@ export function AccountsView({
       })}
 
       {shop && <WhatsAppGroup state={state} onConnected={onWhatsAppConnected} onDisconnect={onWhatsAppDisconnect} />}
+      {shop && state.telegram !== undefined && <TelegramGroup state={state} />}
     </div>
   );
 }

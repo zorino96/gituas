@@ -13,6 +13,7 @@ import type { Actor } from "@/lib/chat/confirm";
 import { actorFromSession } from "@/lib/chat/session";
 import type { ChatErrorCode, ChatKind } from "@/lib/chat/types";
 import { db } from "@/lib/db";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { can } from "@/lib/workspace/roles";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
 import { WA_APP_ID, WA_CONFIG_ID, WA_GRAPH } from "@/lib/whatsapp/cloud";
@@ -42,6 +43,11 @@ export interface ChatAccountsState {
   whatsapp?: { phone: string; name: string } | null;
   /** The Embedded Signup settings (public app and configuration ids), or null while signup is not open. Only with `whatsapp`. */
   waSdk?: { appId: string; configId: string; version: string } | null;
+  /**
+   * The shop's Telegram bot: its username (no token) and channel count, or null when none is connected. The key exists only while
+   * Telegram is on for the workspace (and the read worked), so the card is drawn only then.
+   */
+  telegram?: { username: string | null; channels: number } | null;
 }
 
 export type ChatAccountsResult = ChatAccountsState | { ok: false; code: ChatErrorCode };
@@ -101,6 +107,10 @@ async function stateOf(actor: Actor, choice?: AccountChoice): Promise<ChatAccoun
       state.whatsapp = wa;
       state.waSdk = WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null;
     }
+    if (telegramEnabledFor(actor.tenantId)) {
+      const tg = await telegramOf(actor.tenantId).catch(() => undefined);
+      if (tg !== undefined) state.telegram = tg;
+    }
   }
   return state;
 }
@@ -121,6 +131,14 @@ async function expiredOf(tenantId: string, live: Record<AccountPlatform, Account
     (out[p] ??= []).push({ id: r.providerAccountId, name: nameOf(r.providerAccountName ?? r.providerAccountId) });
   }
   return out;
+}
+
+/** The shop's Telegram bot as the Telegram page shows it: the username and how many channels it posts to. No token, no ids. */
+async function telegramOf(tenantId: string): Promise<{ username: string | null; channels: number } | null> {
+  const store = await db.store.findFirst({ where: { tenantId, tgBotId: { not: null } }, select: { id: true, tgBotUsername: true } });
+  if (!store) return null;
+  const channels = await db.telegramChat.count({ where: { storeId: store.id } }).catch(() => 0);
+  return { username: store.tgBotUsername ?? null, channels };
 }
 
 /** The shop's WhatsApp number as the WhatsApp page shows it: display phone and verified name. No token, no ids. */

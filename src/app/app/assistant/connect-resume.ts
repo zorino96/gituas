@@ -2,7 +2,7 @@
 // platform page) is told what to do next. Pure apart from the storage handed in, so it is tested as it is.
 import type { FirstButton, FirstScreenConnections } from "@/lib/chat/connect-first";
 
-export type StartedPlatform = Exclude<FirstButton, "WA">;
+export type StartedPlatform = Exclude<FirstButton, "WA" | "TG">;
 export const STARTED_KEY = "gm_connect_started";
 /** After this long the person is on a new visit; the note would only confuse. */
 export const STARTED_FOR_MS = 30 * 60_000;

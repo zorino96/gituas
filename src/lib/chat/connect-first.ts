@@ -10,6 +10,8 @@ export interface FirstScreenConnections {
   whatsapp?: boolean;
   /** A Telegram bot is connected (only ever set while Telegram is on for the workspace). */
   telegram?: boolean;
+  /** Telegram is on for the workspace (a key only then): the step may offer it when nothing is connected. */
+  telegramOn?: boolean;
   /** The shop has no store yet and the setup interview is on: the first Facebook or Instagram connection goes on to the interview. */
   setupFirst?: boolean;
   tiktokSoon?: boolean;
@@ -30,11 +32,13 @@ export function connectFirstMode(c: FirstScreenConnections | null | undefined): 
 }
 
 /** The buttons of the step, in order: [platform key, ...]. "WA" is a plain link to the WhatsApp page (it has its own sign-up). */
-export type FirstButton = "FB" | "IG" | "TT" | "WA" | "YT";
+export type FirstButton = "FB" | "IG" | "TT" | "WA" | "YT" | "TG";
 
 // Instagram first: it needs no Facebook Page, and more of the people who start it finish it.
 export function connectFirstButtons(mode: Exclude<ConnectFirstMode, null>, c: FirstScreenConnections): { main: FirstButton[]; more: FirstButton[] } {
   if (mode === "meta") return { main: ["IG", "FB", "WA"], more: [] };
+  // Telegram goes last, and only for a workspace it is on for: any other gets exactly the old buttons.
+  if (c.telegramOn) return { main: ["IG", "FB", ...(c.tiktok ? [] : (["TT"] as FirstButton[])), "WA"], more: [...(c.youtube ? [] : (["YT"] as FirstButton[])), "TG"] };
   return { main: ["IG", "FB", ...(c.tiktok ? [] : (["TT"] as FirstButton[])), "WA"], more: c.youtube ? [] : ["YT"] };
 }
 

@@ -10,7 +10,8 @@ import { useRouter } from "next/navigation";
 
 import { TikTokSoonChip } from "@/components/soon-chip";
 import { connectFirstButtons, connectFirstMode, type FirstButton, type FirstScreenConnections } from "@/lib/chat/connect-first";
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { telegramConnectWords } from "@/lib/i18n/telegram-connect";
 import { supportWhatsAppUrl } from "@/lib/support";
 import { connectHref } from "./chat-accounts";
 import { forgetStarted, rememberStarted, unfinishedIn, type StartedPlatform } from "./connect-resume";
@@ -19,7 +20,7 @@ import type { DeviceLink } from "./device-link-action";
 const ACK_KEY = "gm_authority_ack";
 
 /** The start link of one platform: back to `next`, and a Facebook or Instagram link goes on to the setup interview for a shop with no store yet. */
-export function connectFirstHref(platform: Exclude<FirstButton, "WA">, c: FirstScreenConnections, next = "/app/assistant"): string {
+export function connectFirstHref(platform: Exclude<FirstButton, "WA" | "TG">, c: FirstScreenConnections, next = "/app/assistant"): string {
   const base = connectHref(platform, "shop", true);
   const to = c.setupFirst && (platform === "FB" || platform === "IG") ? "/app/setup" : next;
   return base.replace("=/app/assistant", `=${to}`);
@@ -27,6 +28,7 @@ export function connectFirstHref(platform: Exclude<FirstButton, "WA">, c: FirstS
 
 export function ConnectFirst({ connections, compact = false, next = "/app/assistant" }: { connections: FirstScreenConnections; /** A slim bar (above a chat that has messages) instead of the whole step. */ compact?: boolean; next?: string }) {
   const all = useT();
+  const lang = useLang();
   const t = all.assistant.connectFirst;
   const [ack, setAck] = useState(false);
   const [needAck, setNeedAck] = useState(false);
@@ -61,7 +63,7 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
   const mode = connectFirstMode(connections);
   if (!mode) return null;
   const { main, more } = connectFirstButtons(mode, connections);
-  const label: Record<FirstButton, string> = { FB: t.facebook, IG: t.instagram, TT: t.tiktok, WA: t.whatsapp, YT: t.youtube };
+  const label: Record<FirstButton, string> = { FB: t.facebook, IG: t.instagram, TT: t.tiktok, WA: t.whatsapp, YT: t.youtube, TG: telegramConnectWords(lang).connectFirst };
 
   /** Not before the person said they own the account (or may manage it); then this browser remembers what was started. */
   const guard = (p: StartedPlatform) => (e: { preventDefault(): void }) => {
@@ -88,6 +90,14 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
       // The WhatsApp page has its own sign-up and its own confirmations.
       return (
         <a key={p} className={cls} href="/app/whatsapp">
+          {label[p]}
+        </a>
+      );
+    }
+    if (p === "TG") {
+      // The Telegram page has its own token box and guide; nothing is started from here.
+      return (
+        <a key={p} className={cls} href="/app/telegram">
           {label[p]}
         </a>
       );

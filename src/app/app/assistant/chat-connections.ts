@@ -32,7 +32,7 @@ export async function hasTelegramBot(tenantId: string): Promise<boolean> {
 export async function loadChatConnections(tenantId: string, conns?: Awaited<ReturnType<typeof loadConnections>>, opts: { light?: boolean } = {}): Promise<FirstScreenConnections> {
   const [c, whatsapp, telegram] = await Promise.all([conns ?? loadConnections(tenantId), hasWhatsAppNumber(tenantId), hasTelegramBot(tenantId)]);
   // `telegram` is a key only for a workspace with a bot, so every other workspace gets exactly the old object.
-  const base: FirstScreenConnections = { facebook: !!c.META_FACEBOOK.connected, instagram: !!c.META_INSTAGRAM.connected, tiktok: !!c.TIKTOK?.connected, youtube: !!c.YOUTUBE?.connected, whatsapp, ...(telegram ? { telegram } : {}) };
+  const base: FirstScreenConnections = { facebook: !!c.META_FACEBOOK.connected, instagram: !!c.META_INSTAGRAM.connected, tiktok: !!c.TIKTOK?.connected, youtube: !!c.YOUTUBE?.connected, whatsapp, ...(telegram ? { telegram } : {}), ...(telegramEnabledFor(tenantId) ? { telegramOn: true } : {}) };
   // A screen that only needs to know "is the connect step shown?" (a stored chat) stops here when something is connected: no more queries.
   if (opts.light && connectFirstMode(base) === null) return base;
   const [noStoreYet, tiktokSoon] = await Promise.all([
