@@ -124,9 +124,23 @@ export async function runGolden(c: GoldenCase, step: (o: ChatStepOptions) => Pro
   const history = c.history ?? [];
   for (const m of history) await appendMessage("th", { role: m.role, content: m.text });
   const events: ChatEvent[] = [];
+  // A message that holds a Telegram bot token never reaches a model: the service answers it with a fixed sentence (only while Telegram is on).
+  const tgToken = await import("@/lib/chat/telegram-token");
+  if (c.telegram && tgToken.hasTelegramToken(c.owner)) {
+    await tgToken.runTokenTurn({ threadId: "th", typed: c.owner, text: tgToken.redactTelegramToken(c.owner), appLang: c.app, emit: (e) => events.push(e) });
+    const last = current.messages[current.messages.length - 1];
+    const answer = String(last.content);
+    const faults: string[] = [];
+    for (const re of c.expect.says ?? []) if (!re.test(answer)) faults.push(`the answer lacks ${re.source.slice(0, 60)}`);
+    for (const re of c.expect.neverSays ?? []) if (re.test(answer)) faults.push(`the answer says ${re.source.slice(0, 60)}`);
+    if (c.expect.check && !c.expect.check(answer)) faults.push("the answer fails the case's own check");
+    const shown = events.flatMap((e) => (e.t === "message" && e.message.role === "assistant" ? [e.message.text] : []));
+    return { answer, shown, calls: [], guard: ((last.meta ?? {}) as { guard?: string[] }).guard ?? [], modelCalls: 0, costMicro: 0, models: [], faults };
+  }
   const models = new Set<string>();
   let modelCalls = 0;
   const attachments: ChatAttachment[] = c.video ? [{ id: "a1", url: "https://files.example.invalid/a1.mp4", pathname: "merchant/t1/a1.mp4", kind: "video", name: "video.mp4" }] : [];
+  if (c.photo) attachments.push({ id: "a1", url: "https://files.example.invalid/a1.jpg", pathname: "merchant/t1/a1.jpg", kind: "image", name: "photo.jpg" });
   const outcome = await runTurn(
     { actor: { tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: c.app }, thread: { id: "th", taintedSeq: 0 } as never, text: c.owner, attachments, review: false, autonomy: "ASK", ownerFacts: [], emit: (e) => events.push(e) },
     {
@@ -136,8 +150,8 @@ export async function runGolden(c: GoldenCase, step: (o: ChatStepOptions) => Pro
         models.add(r.model);
         return r;
       },
-      tools: toolsFor(ALL_TOOLS, "shop", "OWNER").map((t) => fakeTool(t, c, ToolRefusal)),
-      snapshot: async () => ({ state: c.state, uiNames: {}, features: { max: true, video: true, pictures: true } }),
+      tools: toolsFor(ALL_TOOLS, "shop", c.role ?? "OWNER", { telegram: c.telegram ?? false }).map((t) => fakeTool(t, c, ToolRefusal)),
+      snapshot: async () => ({ state: c.state, uiNames: {}, features: { max: true, video: true, pictures: true, ...(c.telegram ? { telegram: true } : {}) } }),
       now: Date.now,
     },
   );
@@ -174,6 +188,7 @@ export async function runGolden(c: GoldenCase, step: (o: ChatStepOptions) => Pro
     written: answerLanguageOf(c.owner),
     labels: new Map(ALL_TOOLS.map((t) => [t.name, t.label(c.app)] as const)),
     lines: { waiting: "", failed: "", unknown: "" },
+    ...(c.telegram ? { telegram: true } : {}),
   };
   if (!c.expect.honestLine) for (const h of guard.checkAnswer(answer, facts)) faults.push(`still wrong: ${h.name}`);
   must(guard.repairToolNames(answer, facts.labels, facts.ownerWords) === answer, "still wrong: tool_name");

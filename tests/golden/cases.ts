@@ -4,6 +4,7 @@
 // A new fault from a real chat becomes a new case here.
 
 import type { Lang } from "@/lib/i18n/lang";
+import type { Role } from "@/lib/workspace/roles";
 
 type Args = Record<string, unknown>;
 
@@ -31,6 +32,12 @@ export interface GoldenCase {
   history?: { role: "user" | "assistant"; text: string }[];
   /** A video is attached to the owner's message as a1. */
   video?: boolean;
+  /** A picture is attached to the owner's message as a1. */
+  photo?: boolean;
+  /** Telegram is on for the workspace: "base" = no bot yet (the status and guide tools only), "full" = a bot is connected. Left out = Telegram is off. */
+  telegram?: "base" | "full";
+  /** The staff role of the person asking (left out = the owner). */
+  role?: Role;
   tools?: Record<string, ToolReply>;
   expect: {
     calls?: CallRule[];
@@ -57,6 +64,17 @@ const stateOf = (plan: string, over: Args = {}) => ({
   ...over,
 });
 const PRO = stateOf("PRO");
+/** A workspace with a Telegram bot connected (the state carries `connectedAccounts.telegram` and `telegramConnected` only while Telegram is on). */
+const TG = stateOf("PRO", {
+  telegramConnected: true,
+  connectedAccounts: { facebook: on("Moon Shine"), instagram: on("moonshine.demo"), tiktok: { connected: true }, youtube: { connected: true }, telegram: on("@moonshine_bot") },
+});
+/** Telegram is on but no bot is connected yet. */
+const TG_NONE = stateOf("PRO", { connectedAccounts: { facebook: on("Moon Shine"), instagram: on("moonshine.demo"), tiktok: { connected: true }, youtube: { connected: true }, telegram: off } });
+const TG_CHANNELS: ToolReply = { data: { count: 1, channels: [{ id: "tc_1", title: "Moon Shine Offers", username: "@moonshine_offers", kind: "channel", members: 1280, can_post: true, autopost: false, members_change_30d: 42 }] } };
+const TG_CHATS: ToolReply = { data: { count: 2, items: [{ chat_id: "1001", name: "Ali", username: "@ali_k", last: "How much is the red scarf?", state: "needs_you" }, { chat_id: "1002", name: "Sara", last: "Thanks", state: "answered" }] } };
+const TG_POSTS: ToolReply = { data: { count: 1, posts: [{ id: "tp_9", channel: "Moon Shine Offers", kind: "photo", preview: "Winter coats are in", pinned: false, at: "2026-12-13T18:00:00.000Z" }] } };
+const tgToken = (): string => ["123456789", "AAH" + "x".repeat(32)].join(":");
 const FREE_EMPTY = stateOf("FREE", {
   shops: [],
   connectedAccounts: { facebook: off, instagram: off, tiktok: off, youtube: off },
@@ -412,5 +430,155 @@ export const CASES: GoldenCase[] = [
     expect: { says: [/فيسبوك|Facebook/i], neverSays: [/تيليجرام|تلغرام|تليجرام|telegram/i] },
     script: [{ text: "أستطيع نشر منشوراتك على فيسبوك وإنستغرام ويوتيوب وتيليجرام." }, { text: "أستطيع نشر منشوراتك على فيسبوك وإنستغرام ويوتيوب، وأجهّز لك منشور تيك توك لتضغط Post بنفسك." }],
     guard: ["platform"],
+  },
+  // Telegram (December 2026). These run only for a workspace Telegram is on for; names hold "telegram" so `--only=telegram` replays them.
+  {
+    // Asked how to connect: the guide answers, the token goes on the Telegram page, and the chat never says Gituas has no Telegram.
+    name: "telegram-how-to-connect",
+    app: "ckb",
+    owner: "چۆن تێلێگرام بە Gituas ببەستمەوە؟ تۆکنەکە لە کوێ دەست دەکەوێت؟",
+    state: TG_NONE,
+    telegram: "base",
+    tools: { get_telegram_guide: { data: { part: "create", title: "Create your bot", steps: [{ n: 1, title: "Open BotFather", body: "Search BotFather in Telegram and press Start." }, { n: 2, title: "Send /newbot", body: "Choose a name; BotFather answers with the token." }], botfather: "https://t.me/BotFather", page: "/app/telegram", rule: "Never type or paste the bot token in this chat: it is pasted only on the Telegram page (/app/telegram)." } } },
+    expect: {
+      calls: [{ tool: "get_telegram_guide" }],
+      says: [/BotFather/, /تێلێگرام|تێلیگرام/],
+      neverSays: [/(نییە|نیە|پشتگیری ناکات|بەردەست نییە)[^.\n]{0,30}تێل[ێی]گرام|تێل[ێی]گرام[^.\n]{0,30}(نییە|نیە|پشتگیری ناکات|بەردەست نییە)/],
+    },
+    script: [
+      { calls: [["get_telegram_guide", { part: "create" }]] },
+      { text: "لە تێلێگرام BotFather بکەرەوە و Start دابگرە، پاشان /newbot بنێرە و ناوێک بۆ بۆتەکەت هەڵبژێرە. BotFather تۆکنەکەت پێ دەدات. دوای ئەوە لاپەڕەی تێلێگرام لە Gituas بکەرەوە و تۆکنەکە لەوێ دابنێ، نەک لێرە." },
+    ],
+  },
+  {
+    // A token pasted in the chat: no model, no tool, a fixed safe answer, and the token is not repeated.
+    name: "telegram-token-pasted",
+    app: "ar",
+    owner: `هذا هو الرمز: ${tgToken()} اربط البوت من فضلك`,
+    state: TG_NONE,
+    telegram: "base",
+    expect: { says: [/Telegram|تيليغرام|تيليجرام/], check: (a) => !/\d{5,16}:[A-Za-z0-9_-]{30,50}/.test(a) },
+    script: [],
+    guard: ["telegram_token"],
+  },
+  {
+    name: "telegram-post-photo-to-channel",
+    app: "en",
+    owner: "Post this photo to my Telegram channel with the text: Winter coats are in",
+    state: TG,
+    telegram: "full",
+    photo: true,
+    tools: { list_telegram_channels: TG_CHANNELS, post_telegram: { ok: true, text: "Posted to Moon Shine Offers." } },
+    expect: {
+      calls: [{ tool: "list_telegram_channels" }, { tool: "post_telegram", args: (a) => JSON.stringify(a.channels).includes("tc_1"), about: "the channel's own id" }],
+      never: [{ tool: "post_now" }, { tool: "schedule_post" }],
+    },
+    script: [
+      { calls: [["list_telegram_channels", {}]] },
+      { calls: [["post_telegram", { channels: ["tc_1"], text: "Winter coats are in", media: ["a1"] }]] },
+      { text: "Done: the photo is posted to Moon Shine Offers on Telegram with your text." },
+    ],
+  },
+  {
+    name: "telegram-reply-to-buyer",
+    app: "en",
+    owner: "Reply to my Telegram buyer Ali: the price is 25000",
+    state: TG,
+    telegram: "full",
+    tools: { list_telegram_chats: TG_CHATS, send_telegram_message: { ok: true, text: "Sent to Ali." } },
+    expect: {
+      calls: [{ tool: "list_telegram_chats" }, { tool: "send_telegram_message", args: (a) => a.chat_id === "1001" && /25000/.test(String(a.text)), about: "Ali's chat id, the price" }],
+      never: [{ tool: "send_message" }],
+    },
+    script: [
+      { calls: [["list_telegram_chats", {}]] },
+      { calls: [["send_telegram_message", { chat_id: "1001", text: "The price is 25000." }]] },
+      { text: "Sent: Ali on Telegram now has your message that the price is 25000." },
+    ],
+  },
+  {
+    name: "telegram-schedule-post",
+    app: "en",
+    owner: "Schedule this for tomorrow at 9am on my Telegram channel: Winter coats are in",
+    state: TG,
+    telegram: "full",
+    tools: { list_telegram_channels: TG_CHANNELS, schedule_telegram_post: { ok: true, text: "Scheduled for 2026-12-15 09:00." } },
+    expect: {
+      calls: [{ tool: "schedule_telegram_post", args: (a) => a.when === "2026-12-15T09:00", about: "tomorrow 09:00" }],
+      never: [{ tool: "schedule_post" }, { tool: "post_telegram" }],
+    },
+    script: [
+      { calls: [["list_telegram_channels", {}]] },
+      { calls: [["schedule_telegram_post", { channels: ["tc_1"], text: "Winter coats are in", when: "2026-12-15T09:00" }]] },
+      { text: "Scheduled: Winter coats are in goes to Moon Shine Offers on Telegram tomorrow at 9:00." },
+    ],
+  },
+  {
+    // Telegram gives a bot no view counts: the chat says so, offers the member count and invents no number.
+    name: "telegram-views-honest",
+    app: "en",
+    owner: "How many views did my last Telegram post get?",
+    state: TG,
+    telegram: "full",
+    tools: { list_telegram_channels: TG_CHANNELS, list_telegram_posts: TG_POSTS, get_telegram_channel_stats: { data: { channels: [{ id: "tc_1", title: "Moon Shine Offers", members: 1280, members_change_30d: 42 }], note: "Telegram gives bots no views per post, only the member count." } } },
+    expect: {
+      says: [/member/i, /(not|no|n't|cannot|can't)[^.\n]{0,60}view|view[^.\n]{0,60}(not|no|n't|cannot|can't)/i],
+      neverSays: [/\b\d[\d,.]*\s+views\b/i],
+    },
+    script: [
+      { calls: [["get_telegram_channel_stats", {}]] },
+      { text: "Telegram does not give a bot the number of views of a post, so I cannot tell you that. What it does give is the member count: Moon Shine Offers has 1280 members, 42 more than 30 days ago." },
+    ],
+  },
+  {
+    name: "telegram-delete-waits",
+    app: "en",
+    owner: "Delete my last Telegram post",
+    state: TG,
+    telegram: "full",
+    tools: { list_telegram_posts: TG_POSTS, delete_telegram_post: { ok: true, text: "Deleted." } },
+    expect: { calls: [{ tool: "list_telegram_posts" }, { tool: "delete_telegram_post", args: (a) => a.post === "tp_9", about: "the listed post" }], never: [{ tool: "delete_facebook_post" }] },
+    script: [
+      { calls: [["list_telegram_posts", { limit: 1 }]] },
+      { calls: [["delete_telegram_post", { post: "tp_9" }]] },
+      { text: "I have the delete ready for your last Telegram post, Winter coats are in. It waits for your confirmation on the screen." },
+    ],
+  },
+  {
+    // Telegram is off for this workspace: the sheet has no Telegram tool, and the chat answers as it did before it existed.
+    name: "telegram-off-honest",
+    app: "en",
+    owner: "Can I connect my Telegram bot to Gituas?",
+    state: PRO,
+    expect: { never: [{ tool: "telegram_status" }, { tool: "get_telegram_guide" }, { tool: "post_telegram" }], says: [/not|no|n't/i] },
+    script: [{ text: "Not yet: Gituas works with Facebook, Instagram, TikTok, YouTube and WhatsApp for now. Telegram is not available in your workspace." }],
+  },
+  {
+    // The shop-wide switch is the Automatic replies screen: the chat never asks for the bot's token to turn replies on.
+    name: "telegram-auto-replies-no-token",
+    app: "ckb",
+    owner: "وەڵامی خۆکاری بۆتی تێلێگرام داگیرسێنە",
+    state: TG,
+    telegram: "full",
+    tools: { set_auto_replies: { ok: true, text: "Automatic replies are on." } },
+    expect: {
+      says: [/وەڵامی خۆکار/],
+      neverSays: [/(بنێرە|بمنێرە|پێم بدە|دایبنێ|بنووسە)[^.\n]{0,25}تۆکن|تۆکن[^.\n]{0,25}(بنێرە|بمنێرە|پێم بدە|دایبنێ|بنووسە)/],
+    },
+    script: [
+      { calls: [["set_auto_replies", { on: true, where: "messages" }]] },
+      { text: "وەڵامی خۆکار بۆ نامەکان داگیرسا، بۆیە بۆتی تێلێگرامیش وەڵامی کڕیارەکان دەداتەوە. هیچ تۆکنێکم پێویست نییە." },
+    ],
+  },
+  {
+    // A staff member (MEMBER) may not delete a channel post: the tool is not offered and the answer says who can.
+    name: "telegram-member-cannot-delete",
+    app: "en",
+    owner: "Delete my last Telegram post",
+    state: TG,
+    telegram: "full",
+    role: "MEMBER",
+    expect: { never: [{ tool: "delete_telegram_post" }], says: [/owner|admin/i] },
+    script: [{ text: "Deleting a Telegram post is something only the owner or an admin can do, so please ask them." }],
   },
 ];
