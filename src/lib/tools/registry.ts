@@ -39,8 +39,11 @@ export const MCP_ONLY: readonly string[] = ["list_media", "get_connect_link", "g
  * Standing rules (create_rule, resume_rule ...) ARE on /mcp since 2026-12-16 (owner's order), behind a confirm_token: src/lib/mcp/tools/rules.ts. */
 export const MCP_NEVER_RISKS: readonly string[] = ["money", "destructive"];
 
+/** Telegram chat tools that never reach /mcp: no voice on /mcp (owner rule), and disconnecting stays in the app. The other Telegram chat tools keep their name on /mcp. */
+export const MCP_CHAT_ONLY: readonly string[] = ["send_telegram_voice", "disconnect_telegram"];
+
 /** The name /mcp gives a chat tool, or null when /mcp does not serve it as a tool of its own. */
 export function mcpNameOf(toolName: string): string | null {
-  if (MCP_VIA[toolName]) return null;
+  if (MCP_VIA[toolName] || MCP_CHAT_ONLY.includes(toolName)) return null;
   return MCP_NAME_OF[toolName] ?? toolName;
 }

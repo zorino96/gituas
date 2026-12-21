@@ -5,6 +5,7 @@
 import { z } from "zod";
 import type { Lang } from "@/lib/i18n/lang";
 import { supportWhatsAppUrl } from "@/lib/support";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { uiNamesFor } from "../ui-names";
 import { defineRead, type ReadResult, type ReadTool } from "../types";
 
@@ -33,7 +34,8 @@ export const get_gituas_help: ReadTool = defineRead({
     ]);
     // Max is described when it can be bought now, or when this workspace is on it already (the AI plan, or the older plan of a shop).
     const onMax = await workspacePlan(ctx.tenantId).then((p) => p.ai === "MAX" || p.shops.includes("MAX")).catch(() => false);
-    const features = { max: opusAvailable() && (maxPlanOpen() || onMax), video: adVideoEnabled(), pictures: imageEnabled() };
+    const telegram = telegramEnabledFor(ctx.tenantId);
+    const features = { max: opusAvailable() && (maxPlanOpen() || onMax), video: adVideoEnabled(), pictures: imageEnabled(), ...(telegram ? { telegram } : {}) };
     const want = (t: (typeof TOPICS)[number]) => !args.topic || args.topic === t;
     const data: Record<string, unknown> = {
       ...(want("features") ? { features: product(features) } : {}),
@@ -43,7 +45,7 @@ export const get_gituas_help: ReadTool = defineRead({
             older_per_shop_plans: `Not sold to new accounts; only a workspace that already holds one renews it. ${planFacts(features)}`,
           }
         : {}),
-      ...(want("screens") ? { screens: uiNamesFor(ctx.lang) } : {}),
+      ...(want("screens") ? { screens: uiNamesFor(ctx.lang, { telegram }) } : {}),
       ...(want("support") ? { support_link: supportWhatsAppUrl() } : {}),
     };
     return { data, document: true };

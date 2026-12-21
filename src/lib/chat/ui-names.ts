@@ -3,8 +3,10 @@ import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 import { profileEnabled } from "@/lib/shop/profile-shared";
+import { telegramWords } from "@/lib/i18n/telegram";
 
-export function uiNamesFor(lang: Lang): Record<string, string> {
+/** `opts.telegram`: Telegram is on for the workspace, so its section is named (left out otherwise: the names are unchanged). */
+export function uiNamesFor(lang: Lang, opts?: { telegram?: boolean }): Record<string, string> {
   const t = dict(lang);
   return {
     today: t.nav.today,
@@ -12,6 +14,7 @@ export function uiNamesFor(lang: Lang): Record<string, string> {
     messages: t.nav.messages,
     orders: t.nav.orders,
     whatsapp: t.wa.nav,
+    ...(opts?.telegram ? { telegram: telegramWords(lang).title } : {}),
     publish: t.nav.publish,
     ...(adVideoEnabled() ? { ai_video: t.nav.video } : {}),
     auto_replies: t.nav.automation,

@@ -16,6 +16,11 @@ export const STAFF_DENIED_TOOLS: readonly string[] = [
   "block_whatsapp_user",
   "edit_page_comment",
   "set_instagram_comments",
+  // Telegram (these tools are offered only to a workspace that has Telegram on)
+  "delete_telegram_post",
+  "edit_telegram_post",
+  "block_telegram_user",
+  "remove_telegram_channel",
 ];
 
 /** True when this role may use the tool: its permission allows the role, and the role is not a staff role barred from that tool name. */

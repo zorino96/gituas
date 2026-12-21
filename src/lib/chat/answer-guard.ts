@@ -59,6 +59,8 @@ export interface AnswerFacts {
   lines: Record<OpenState, string>;
   /** Files came with this message: what is written in a picture or a PDF is not in `seen`. */
   attached?: boolean;
+  /** Telegram is on for this workspace: Gituas does work with it, so the answer may say so. */
+  telegram?: boolean;
 }
 
 export type OpenState = "waiting" | "failed" | "unknown";
@@ -302,8 +304,8 @@ const ADVICE = /suggest|recommend|advi[sc]e|پێشنیار|ئامۆژگاری|أ
 
 function platformHit(lines: string[], facts: AnswerFacts): Hit[] {
   const known = `${facts.ownerWords}\n${facts.seen}`;
-  const bad = PLATFORMS.find((re) => !re.test(known) && lines.some((s) => re.test(s) && SERVES.test(s) && BY_US.test(s) && !ADVICE.test(s) && !NEGATION.test(s)));
-  return bad ? [{ name: "platform", detail: "It names a platform Gituas does not have. Gituas works with Facebook, Instagram, TikTok, YouTube and WhatsApp only." }] : [];
+  const bad = PLATFORMS.find((re) => !(facts.telegram && re === PLATFORMS[0]) && !re.test(known) && lines.some((s) => re.test(s) && SERVES.test(s) && BY_US.test(s) && !ADVICE.test(s) && !NEGATION.test(s)));
+  return bad ? [{ name: "platform", detail: facts.telegram ? "It names a platform Gituas does not have. Gituas works with Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram only." : "It names a platform Gituas does not have. Gituas works with Facebook, Instagram, TikTok, YouTube and WhatsApp only." }] : [];
 }
 
 const HANDLE = /(?<![\p{L}\p{N}_./])@([\p{L}\p{N}_](?:[\p{L}\p{N}_.]*[\p{L}\p{N}_])?)/gu;

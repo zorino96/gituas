@@ -22,6 +22,9 @@ import { bookNoShop, NO_SHOP_AI_USD, noShopRoom, noShopSpentMicro, TITLE_MICRO }
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { toolsFor } from "./registry";
 import { snapshotFor } from "./snapshot";
+import type { TelegramTier } from "./telegram-gate";
+import { hasTelegramToken, redactTelegramToken, runTokenTurn } from "./telegram-token";
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import {
   attachmentsOf,
   countRunningThreads,
@@ -91,8 +94,8 @@ export interface ServiceDeps extends Pick<TurnDeps, "step" | "now"> {
   notify?: (who: { userId: string; tenantId: string; lang: Actor["lang"] }, thread: { id: string; title: string }, kind: NotifyKind) => Promise<unknown>;
 }
 
-export function defaultDeps(actor: Actor): ServiceDeps {
-  return { step: (o) => chatStep({ tenantId: actor.tenantId, lang: actor.lang, ...o }), now: Date.now, tools: toolsFor(ALL_TOOLS, actor.kind, actor.role), snapshot: () => snapshotFor(actor) };
+export function defaultDeps(actor: Actor, telegram: TelegramTier = false): ServiceDeps {
+  return { step: (o) => chatStep({ tenantId: actor.tenantId, lang: actor.lang, ...o }), now: Date.now, tools: toolsFor(ALL_TOOLS, actor.kind, actor.role, { telegram }), snapshot: () => snapshotFor(actor) };
 }
 
 /**
@@ -110,7 +113,10 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
   if (body.quick !== undefined && !quick) return fail("badrequest");
   // The weekly note's shortcut works only while the growth coach is switched on.
   if (quick === "coach" && !coachEnabled()) return fail("badrequest");
-  const text = body.text.replace(/\u0000/g, "").trim().slice(0, LIMITS.userTextChars);
+  const typed = body.text.replace(/\u0000/g, "").trim().slice(0, LIMITS.userTextChars);
+  // Telegram: a bot token pasted in the chat is cut out before anything stores, titles or reads it (telegram-token.ts). Only while Telegram is on.
+  const tokenTurn = !body.quick && actor.kind === "shop" && telegramEnabledFor(actor.tenantId) && hasTelegramToken(typed);
+  const text = tokenTurn ? redactTelegramToken(typed) : typed;
   if (!quick && !text) return fail("badrequest");
 
   let slot: Awaited<ReturnType<typeof claimSlot>> | null = null;
@@ -174,6 +180,9 @@ export async function executeChatRequest(actor: Actor, rawBody: unknown, emit: (
 
     if (quick) {
       await runQuick({ actor, thread, emit }, quick, quickPlanOf(actor.kind, quick), { tools: deps.tools, now: deps.now });
+    } else if (tokenTurn) {
+      await runTokenTurn({ threadId: thread.id, typed, text, appLang: actor.lang, emit });
+      await giveBackSlot(true);
     } else {
       const [messages, runs] = await Promise.all([loadMessages(thread.id), runsOfThread(thread.id)]);
       const attachments = cleanIncoming(body.attachments, actor.tenantId, attachmentsOf(messages, runs, actor.tenantId));

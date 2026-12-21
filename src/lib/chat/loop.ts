@@ -438,6 +438,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         message: input.text,
         seen: [JSON.stringify(snap.state), ...priorRows.filter((r) => r.role !== "user").map((r) => r.content), ...ledger.map((l) => l.content), ...(typeof seen.content === "string" ? [seen.content] : seen.content.flatMap((p) => (p.type === "text" ? [p.text] : [])))].join("\n"),
         attached: input.attachments.length > 0,
+        ...(snap.features.telegram ? { telegram: true } : {}),
         earlier: priorRows.filter((r) => r.role === "assistant").map((r) => r.content).reverse(),
         state: JSON.stringify(snap.state),
         written,

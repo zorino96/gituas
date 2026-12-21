@@ -1,0 +1,16 @@
+// The Telegram chat tools as one list, and their names. The registry (registry.ts) offers them only to a workspace that has Telegram on:
+// a workspace with no bot connected yet gets just the two base reads (status and guide), the rest appears once a bot is connected, which
+// keeps what a model is sent on every call small. This file registers nothing and does nothing at load.
+import type { ChatTool } from "../types";
+import { telegramPostTools } from "./more-tg-post";
+import { telegramProfileTools } from "./more-tg-profile";
+import { TELEGRAM_BASE_READ_NAMES, telegramReadTools } from "./more-tg-read";
+import { telegramSendTools } from "./more-tg-send";
+
+export const TELEGRAM_CHAT_TOOLS: ChatTool[] = [...telegramReadTools, ...telegramSendTools, ...telegramPostTools, ...telegramProfileTools];
+
+/** Every Telegram tool name: offered only when the Telegram switch is on for the workspace. */
+export const TELEGRAM_TOOL_NAMES: ReadonlySet<string> = new Set(TELEGRAM_CHAT_TOOLS.map((t) => t.name));
+
+/** The only Telegram tools of a workspace that has no bot yet. */
+export const TELEGRAM_BASE_NAMES: ReadonlySet<string> = new Set<string>(TELEGRAM_BASE_READ_NAMES);

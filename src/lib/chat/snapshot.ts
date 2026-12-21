@@ -10,6 +10,7 @@ import { maxPlanOpen } from "@/lib/billing/prices";
 import type { Actor } from "./confirm";
 import type { Snapshot } from "./loop";
 
+import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { uiNamesFor } from "./ui-names";
 
 export async function snapshotFor(actor: Actor): Promise<Snapshot> {
@@ -22,7 +23,8 @@ export async function snapshotFor(actor: Actor): Promise<Snapshot> {
     youtube: { connected: !!conns.YOUTUBE.connected },
   });
   const video = adVideoEnabled();
-  const uiNames = uiNamesFor(actor.lang);
+  const telegram = telegramEnabledFor(actor.tenantId);
+  const uiNames = uiNamesFor(actor.lang, { telegram });
   const hasMax = state.activePlan === "MAX";
-  return { state, uiNames, features: { max: opusAvailable() && (maxPlanOpen() || hasMax), video, pictures: imageEnabled() } };
+  return { state, uiNames, features: { max: opusAvailable() && (maxPlanOpen() || hasMax), video, pictures: imageEnabled(), ...(telegram ? { telegram } : {}) } };
 }

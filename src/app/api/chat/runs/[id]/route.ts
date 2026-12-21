@@ -6,6 +6,7 @@ import { decideRun } from "@/lib/chat/confirm";
 import { indexTools, toolsFor } from "@/lib/chat/registry";
 import { actorFromSession } from "@/lib/chat/session";
 import { errorText } from "@/lib/chat/text";
+import { telegramToolTier } from "@/lib/chat/telegram-gate";
 import { ALL_TOOLS } from "@/lib/chat/tools";
 import type { RunDecisionResponse } from "@/lib/chat/types";
 import { withZone } from "@/lib/zone-scope";
@@ -27,13 +28,14 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!parsed.success) return NextResponse.json({ ok: false, code: "badrequest", message: errorText("badrequest", actor.lang) });
   if (parsed.data.workspaceId !== actor.tenantId) return NextResponse.json({ ok: false, code: "workspace", message: errorText("workspace", actor.lang) });
   const { id } = await ctx.params;
+  const telegram = await telegramToolTier(actor.tenantId);
   // A card runs as the accounts the person chose in the chat, like the turn that proposed it.
   const result = await withZone(actor.zone, () => withChatAccounts(actor.tenantId, actor.kind, () =>
     decideRun({
       runId: id,
       action: parsed.data.action,
       actor,
-      tools: indexTools(toolsFor(ALL_TOOLS, actor.kind, actor.role)),
+      tools: indexTools(toolsFor(ALL_TOOLS, actor.kind, actor.role, { telegram })),
       review: parsed.data.review !== false,
       deadline: Date.now() + 57_000,
       model: parsed.data.model,

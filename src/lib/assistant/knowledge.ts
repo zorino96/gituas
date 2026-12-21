@@ -34,6 +34,8 @@ export interface KnowledgeFeatures {
   video: boolean;
   /** AI pictures can be made in Publish. */
   pictures: boolean;
+  /** Telegram is switched on for this workspace (left out while it is off, so the sheet is unchanged). */
+  telegram?: boolean;
 }
 
 const LABEL: Record<StorePlan, string> = { FREE: "Free", MERCHANT: "Merchant", PRO: "Pro", MAX: "Max", UNLIMITED: "Test (no limits)" };
@@ -128,6 +130,11 @@ function rulesSentence(): string {
   Automatic rules: the owner can ask the chat for a rule in plain words, such as "when someone comments info, send them the delivery details". A rule looks for the words the owner lists, or for the kind or topic of the message that Gituas already works out, and then sends the owner's own fixed text to the person who wrote (a private reply to a comment, or an answer in the chat) and/or puts the message under "needs you". A rule uses no AI of its own: no AI writes its text, and it only compares the message with the owner's words and with the labels Gituas already works out for automatic replies. It answers each person once within the limits shown on its card, never answers orders, complaints, abuse or spam, never answers a message that asks Gituas to stop writing, and works only while automatic replies are on. Where Gituas answers with the product card (a post or chat that has a product), a reply rule stays silent and the card goes out, unless the owner chooses that the rule's text is sent instead of the card; the chat asks which. On Instagram a rule's text may be at most 1,000 bytes (about 450 Sorani or Arabic letters), because Instagram rejects a longer message; a text that long is never cut short, the owner shortens it. With several shops the rule is made for the shop the owner names. It cannot wait for a timer, pause a conversation, write first or write to many people. The chat shows the rule with examples and starts it at once; it can be paused by asking, and deleting it asks for Confirm.`;
 }
 
+/** Only while Telegram is switched on for the workspace (KnowledgeFeatures.telegram). */
+function telegramSection(): string {
+  return `- Telegram: the owner connects the shop's own Telegram bot (made in the BotFather chat in Telegram, about 3 minutes). The bot's token is pasted on the Telegram page only, never in the chat. Buyers who press Start in the bot get the same automatic replies, product cards and order taking as on the other platforms, and the owner answers from that page's inbox. Channels and groups where the bot is an admin can be posted to (text, pictures, video, albums, polls), scheduled, edited, deleted and pinned, from Publish or from the chat; the bot's name, picture, greeting, commands and menu button are set on the page or by asking the chat. The chat can also read the Telegram chats, send replies, and show the channel member counts. Telegram gives bots no per-post view counts, only the member count. To connect, open the Telegram page (also a row in Settings) or ask the chat for the Telegram guide.\n`;
+}
+
 /** The product, section by section. */
 /** What Gituas does and where each thing is (the screens), without the plans. */
 export function product(f: KnowledgeFeatures): string {
@@ -142,7 +149,7 @@ Where things are (the names are in "ui_names"):
 - Comments and Messages: what buyers wrote. Whatever Gituas could not settle by itself waits there under "needs you", with the reason.
 - Orders: orders from comments and messages (the automatic reply asks the buyer for name, phone, city and address in the chat), or recorded by hand.
 - WhatsApp: connects the shop's WhatsApp Business number so buyers can write there.
-- Publish: write one post and choose Facebook, Instagram, TikTok, YouTube. Instagram and TikTok need a picture or video; YouTube needs a video; a text-only post goes to Facebook only. Facebook, Instagram and YouTube can be scheduled (from 10 minutes to 60 days ahead); TikTok is always posted at once. It suggests a caption and hashtags${f.pictures ? ", and can make an AI picture from an idea and reference pictures" : ""}${f.video ? " or an AI video" : ""}. Choosing a product tags the post, so the first comment already gets that product's card. One post goes to at most 5 accounts of a platform (TikTok 1).
+${f.telegram ? telegramSection() : ""}- Publish: write one post and choose Facebook, Instagram, TikTok, YouTube. Instagram and TikTok need a picture or video; YouTube needs a video; a text-only post goes to Facebook only. Facebook, Instagram and YouTube can be scheduled (from 10 minutes to 60 days ahead); TikTok is always posted at once. It suggests a caption and hashtags${f.pictures ? ", and can make an AI picture from an idea and reference pictures" : ""}${f.video ? " or an AI video" : ""}. Choosing a product tags the post, so the first comment already gets that product's card. One post goes to at most 5 accounts of a platform (TikTok 1).
 ${f.video ? videoSection(f) : ""}
 ${f.pictures || f.video ? `- "Gituas review": a switch under the idea box when making an AI picture or video. It rewrites the owner's idea with the brand's name, tagline and products in view, and shows what was asked. Switched off, the owner's words go through exactly as typed. If the review cannot be done, nothing is made or counted.` : ""}
 - Auto replies: automatic replies START OFF; the owner switches them on there. For each post the owner picks a product (and a reply template; a default private message can stand in when a post has no product). Products are opened from "Products" on this page: name, JPEG photos, price per variant, in stock.${rulesSentence()}

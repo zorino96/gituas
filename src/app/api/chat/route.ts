@@ -1,6 +1,7 @@
 import { withChatAccounts } from "@/lib/chat/accounts";
 import { errorText } from "@/lib/chat/text";
 import { actorFromSession } from "@/lib/chat/session";
+import { telegramToolTier } from "@/lib/chat/telegram-gate";
 import { defaultDeps, executeChatRequest } from "@/lib/chat/turn";
 import type { ChatErrorCode, ChatEvent } from "@/lib/chat/types";
 import { withZone } from "@/lib/zone-scope";
@@ -42,8 +43,9 @@ export async function POST(req: Request): Promise<Response> {
         }
       };
       try {
+        const telegram = await telegramToolTier(who.actor.tenantId);
         // Every tool of the turn acts as the Page / Instagram account / channel the person chose in the chat.
-        await withZone(who.actor.zone, () => withChatAccounts(who.actor.tenantId, who.actor.kind, () => executeChatRequest(who.actor, body, emit, { ...defaultDeps(who.actor), attached: () => !gone })));
+        await withZone(who.actor.zone, () => withChatAccounts(who.actor.tenantId, who.actor.kind, () => executeChatRequest(who.actor, body, emit, { ...defaultDeps(who.actor, telegram), attached: () => !gone })));
       } finally {
         try {
           controller.close();

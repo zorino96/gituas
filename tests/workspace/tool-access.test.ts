@@ -3,7 +3,7 @@ import { ALL_TOOLS } from "@/lib/chat/tools";
 import { toolsFor } from "@/lib/chat/registry";
 import { roleMayUse, STAFF_DENIED_TOOLS } from "@/lib/workspace/tool-access";
 
-const names = (role: "OWNER" | "ADMIN" | "MEMBER") => new Set(toolsFor(ALL_TOOLS, "shop", role).map((t) => t.name));
+const names = (role: "OWNER" | "ADMIN" | "MEMBER") => new Set(toolsFor(ALL_TOOLS, "shop", role, { telegram: true }).map((t) => t.name));
 
 describe("which chat tools each role gets", () => {
   it("only names real tools in the staff deny list (so it cannot drift)", () => {
