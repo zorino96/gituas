@@ -1,13 +1,13 @@
 {
  "slug": "connect-accounts",
  "published": "2026-12-09",
- "updated": "2026-12-12",
+ "updated": "2026-12-21",
  "en": {
   "slug": "connect-accounts",
   "metaTitle": "How to connect Facebook, Instagram and WhatsApp to Gituas",
   "metaDescription": "Connect a Facebook Page, an Instagram professional account and a WhatsApp Business number to Gituas in a few steps, and see what each platform needs.",
-  "h1": "How do I connect my Facebook Page, Instagram, WhatsApp, TikTok and YouTube to Gituas?",
-  "answer": "Open Settings in the Gituas app, confirm that you own the account or may manage it, and press Connect next to Facebook or Instagram, then choose your Page. WhatsApp connects from its own page with a Business number. TikTok and YouTube have their own Connect buttons and follow their own platform rules.",
+  "h1": "How do I connect my Facebook Page, Instagram, WhatsApp, Telegram, TikTok and YouTube to Gituas?",
+  "answer": "Open Settings in the Gituas app, confirm that you own the account or may manage it, and press Connect next to Facebook or Instagram, then choose your Page. WhatsApp connects with a Business number, and Telegram with a bot token pasted on the Telegram page. TikTok and YouTube have their own Connect buttons and rules.",
   "blocks": [
    {
     "id": "instagram-professional-account",
@@ -60,6 +60,11 @@
     "id": "what-tiktok-and-youtube-need",
     "q": "What do TikTok and YouTube need to connect?",
     "a": "Each needs its own account and follows its own platform rules. On TikTok, Gituas prepares the post and you check your account's settings and press Post yourself. On YouTube, every upload says whether the video is made for children, and only channels with a verified phone number can use custom thumbnails."
+   },
+   {
+    "id": "connect-telegram-bot",
+    "q": "How do I connect a Telegram bot?",
+    "a": "Create the bot yourself in Telegram's @BotFather, copy its token, then open the Telegram page in the Gituas app and paste the token there. Gituas checks it and shows the bot's link. Never send the token in a chat or to an AI app: it is accepted only on the Telegram page."
    }
   ],
   "faq": [
@@ -125,8 +130,8 @@
   "slug": "connect-accounts",
   "metaTitle": "چۆن فەیسبووک و ئینستاگرام و واتساپ بە گیتواسەوە ببەستمەوە",
   "metaDescription": "پەیجی فەیسبووک و ئەکاونتی پیشەیی ئینستاگرام و ژمارەی واتساپ بیزنس بە چەند هەنگاوێک بە گیتواسەوە ببەستەرەوە، و ببینە هەر پلاتفۆرمێک چی دەخوازێت.",
-  "h1": "چۆن پەیجی فەیسبووک و ئینستاگرام و واتساپ و تیکتۆک و یوتیوبەکەم بە گیتواسەوە ببەستمەوە؟",
-  "answer": "لە ئەپی گیتواسدا ڕێکخستنەکان بکەرەوە، پشتڕاست بکەرەوە ئەکاونتەکە هی خۆتە یان ڕێگەت پێدراوە بەڕێوەی ببەیت، و لە تەنیشت فەیسبووک یان ئینستاگرام Connect دابگرە، پاشان پەیجەکەت هەڵبژێرە. واتساپ لە پەڕەی خۆیەوە بە ژمارەیەکی بیزنس دەبەسترێتەوە. تیکتۆک و یوتیوب دوگمەی Connectی خۆیان هەیە و یاسای پلاتفۆرمەکەی خۆیان دەپارێزن.",
+  "h1": "چۆن پەیجی فەیسبووک و ئینستاگرام و واتساپ و تێلێگرام و تیکتۆک و یوتیوبەکەم بە گیتواسەوە ببەستمەوە؟",
+  "answer": "لە ئەپی گیتواسدا ڕێکخستنەکان بکەرەوە، پشتڕاست بکەرەوە ئەکاونتەکە هی خۆتە یان ڕێگەت پێدراوە بەڕێوەی ببەیت، و لە تەنیشت فەیسبووک یان ئینستاگرام Connect دابگرە، پاشان پەیجەکەت هەڵبژێرە. واتساپ لە پەڕەی خۆیەوە بە ژمارەیەکی بیزنس دەبەسترێتەوە، و تێلێگرام بە تۆکنی بۆتێک کە لە پەڕەی تێلێگرام دایدەنێیت. تیکتۆک و یوتیوب دوگمەی Connectی خۆیان هەیە و یاسای پلاتفۆرمەکەی خۆیان دەپارێزن.",
   "blocks": [
    {
     "id": "instagram-professional-account",
@@ -179,6 +184,11 @@
     "id": "what-tiktok-and-youtube-need",
     "q": "تیکتۆک و یوتیوب بۆ بەستنەوە چی دەخوازن؟",
     "a": "هەریەکەیان ئەکاونتی خۆی دەوێت و یاسای پلاتفۆرمەکەی خۆی دەپارێزێت. لە تیکتۆک گیتواس پۆستەکە ئامادە دەکات و تۆ ڕێکخستنەکانی ئەکاونتەکەت دەپشکنیت و خۆت Post دەکەیت. لە یوتیوب هەر بارکردنێک دەڵێت ئایا ڤیدیۆکە بۆ منداڵانە، و تەنها ئەو کەناڵانەی ژمارەی مۆبایلیان پشتڕاست کراوەتەوە دەتوانن وێنەی بچووکی تایبەت بەکاربهێنن."
+   },
+   {
+    "id": "connect-telegram-bot",
+    "q": "چۆن بۆتێکی تێلێگرام دەبەستمەوە؟",
+    "a": "بۆتەکە خۆت لە @BotFatherی تێلێگرام دروست بکە، تۆکنەکەی کۆپی بکە، پاشان پەڕەی تێلێگرام لە ئەپی گیتواس بکەرەوە و تۆکنەکە لەوێ دابنێ. گیتواس دەیپشکنێت و لینکی بۆتەکە پیشان دەدات. هەرگیز تۆکنەکە لە چات یان بۆ ئەپێکی AI مەنێرە: تەنها لە پەڕەی تێلێگرام وەردەگیرێت."
    }
   ],
   "faq": [
@@ -244,8 +254,8 @@
   "slug": "connect-accounts",
   "metaTitle": "كيف أربط فيسبوك وإنستغرام وواتساب بـ Gituas",
   "metaDescription": "اربط صفحة فيسبوك وحساب إنستغرام احترافياً ورقم واتساب للأعمال بـ Gituas بخطوات قليلة، وتعرّف على ما تحتاجه كل منصة قبل البدء.",
-  "h1": "كيف أربط صفحة فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب بـ Gituas؟",
-  "answer": "افتح الإعدادات في تطبيق Gituas، وأكّد أن الحساب لك أو أنك مخوّل بإدارته، واضغط Connect بجانب فيسبوك أو إنستغرام ثم اختر صفحتك. ويُربط واتساب من صفحته الخاصة برقم للأعمال. ولتيك توك ويوتيوب زر Connect خاص بكل منهما، ويلتزم كل منهما بقواعد منصته.",
+  "h1": "كيف أربط صفحة فيسبوك وإنستغرام وواتساب وتيليغرام وتيك توك ويوتيوب بـ Gituas؟",
+  "answer": "افتح الإعدادات في تطبيق Gituas، وأكّد أن الحساب لك أو أنك مخوّل بإدارته، واضغط Connect بجانب فيسبوك أو إنستغرام ثم اختر صفحتك. ويُربط واتساب من صفحته الخاصة برقم للأعمال، وتيليغرام برمز بوت يُلصق في صفحة تيليغرام. ولتيك توك ويوتيوب زر Connect خاص بكل منهما، ويلتزم كل منهما بقواعد منصته.",
   "blocks": [
    {
     "id": "instagram-professional-account",
@@ -298,6 +308,11 @@
     "id": "what-tiktok-and-youtube-need",
     "q": "ماذا يحتاج تيك توك ويوتيوب للربط؟",
     "a": "يحتاج كل منهما إلى حسابه الخاص ويلتزم بقواعد منصته. في تيك توك يجهّز Gituas المنشور وتفحص أنت إعدادات حسابك وتضغط Post بنفسك. وفي يوتيوب يذكر كل رفع هل الفيديو موجّه للأطفال، ولا تستخدم الصور المصغرة المخصصة إلا القنوات التي وُثّق رقم هاتفها."
+   },
+   {
+    "id": "connect-telegram-bot",
+    "q": "كيف أربط بوت تيليغرام؟",
+    "a": "أنشئ البوت بنفسك في @BotFather على تيليغرام وانسخ رمزه، ثم افتح صفحة تيليغرام في تطبيق Gituas والصق الرمز هناك. يتحقق Gituas منه ويعرض رابط البوت. لا ترسل الرمز أبداً في دردشة أو إلى تطبيق ذكاء اصطناعي: فهو لا يُقبل إلا في صفحة تيليغرام."
    }
   ],
   "faq": [

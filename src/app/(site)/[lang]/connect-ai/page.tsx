@@ -7,6 +7,7 @@ import { publicTools } from "@/lib/mcp/catalog";
 import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { isSiteLang, MCP_PLATFORMS, sitePath, siteUrl, SITE_LANGS } from "@/lib/site/langs";
+import { telegramPublicTools } from "@/lib/site/telegram-tools";
 import { pricingFacts } from "@/lib/site/pricing";
 import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
 import { AeoSection, RelatedAnswers } from "../../_components/aeo-views";
@@ -34,6 +35,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
   const c = chrome.connectAi;
   const url = siteUrl(lang, "/connect-ai");
   const tools = publicTools();
+  const telegramTools = telegramPublicTools();
   const faq = c.faq(pricingFacts());
   const aeo = aeoFor(lang, "connect-ai");
   return (
@@ -92,6 +94,14 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
             )}
           </section>
         ))}
+        <section>
+          <h3>{chrome.platforms.telegram}</h3>
+          <p>{c.telegramTools(telegramTools.length)}</p>
+          <ToolList lang={lang} tools={telegramTools} />
+          <p>
+            <Link href={sitePath(lang, "/mcp/telegram")}>{c.allTools(chrome.platforms.telegram)}</Link>
+          </p>
+        </section>
         <p>
           <Link href={sitePath(lang, "/mcp")}>{c.hubLink}</Link>
         </p>

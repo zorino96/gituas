@@ -23,7 +23,7 @@ import { publicTools } from "@/lib/mcp/catalog";
 import { answerSlugs, compareFor, compareSlugs, featureFor, featureSlugs, guideSlugs, guidesFor, landingFor, mcpPlatformFor } from "@/lib/site/content";
 import factsJson from "@/lib/site/content/facts.json";
 import mcpJson from "@/lib/site/content/mcp.json";
-import { MCP_PLATFORMS, SITE_LANGS, type SiteLang } from "@/lib/site/langs";
+import { SITE_PLATFORMS, SITE_LANGS, type SiteLang } from "@/lib/site/langs";
 import { SITE_PAGES } from "@/lib/site/pages";
 import { pricingFacts } from "@/lib/site/pricing";
 
@@ -38,7 +38,7 @@ async function renderAll(lang: SiteLang): Promise<Record<string, string>> {
   out["/connect-ai"] = html(await ConnectAiPage(p({ lang })));
   out["/mcp"] = html(await McpHubPage(p({ lang })));
   out["/facts"] = html(await FactsPage(p({ lang })));
-  for (const platform of MCP_PLATFORMS) out[`/mcp/${platform}`] = html(await McpPlatformPage(p({ lang, platform })));
+  for (const platform of SITE_PLATFORMS) out[`/mcp/${platform}`] = html(await McpPlatformPage(p({ lang, platform })));
   for (const slug of featureSlugs()) out[`/features/${slug}`] = html(await FeaturePageRoute(p({ lang, slug })));
   for (const slug of compareSlugs()) out[`/compare/${slug}`] = html(await ComparePage(p({ lang, slug })));
   for (const slug of guideSlugs()) out[`/guides/${slug}`] = html(await GuidePage(p({ lang, slug })));
@@ -53,8 +53,8 @@ async function renderAll(lang: SiteLang): Promise<Record<string, string>> {
 describe("MCP, facts and feature pages", () => {
   it("gives every platform page at least 350 words in each language, and the same sections everywhere", () => {
     const platforms = (mcpJson as unknown as { platforms: Record<string, Record<SiteLang, Record<string, unknown>>> }).platforms;
-    expect(Object.keys(platforms).sort()).toEqual([...MCP_PLATFORMS].sort());
-    for (const platform of MCP_PLATFORMS) {
+    expect(Object.keys(platforms).sort()).toEqual([...SITE_PLATFORMS].sort());
+    for (const platform of SITE_PLATFORMS) {
       for (const lang of SITE_LANGS) {
         const page = platforms[platform][lang];
         expect(wordsOf(page), `${platform}/${lang}`).toBeGreaterThanOrEqual(350);
@@ -84,9 +84,9 @@ describe("MCP, facts and feature pages", () => {
   it("lists every tool of a platform on that platform's page and on no other platform's page", async () => {
     const tools = publicTools();
     for (const lang of SITE_LANGS) {
-      const pages = Object.fromEntries(await Promise.all(MCP_PLATFORMS.map(async (platform) => [platform, html(await McpPlatformPage(p({ lang, platform })))] as const)));
+      const pages = Object.fromEntries(await Promise.all(SITE_PLATFORMS.map(async (platform) => [platform, html(await McpPlatformPage(p({ lang, platform })))] as const)));
       for (const t of tools.filter((x) => x.platform !== "general")) {
-        for (const platform of MCP_PLATFORMS) {
+        for (const platform of SITE_PLATFORMS) {
           const has = pages[platform].includes(`>${t.name}</code>`);
           expect(has, `${lang}: ${t.name} on ${platform}`).toBe(t.platform === platform);
         }
@@ -138,7 +138,7 @@ describe("MCP, facts and feature pages", () => {
 
   it("registers every new page, with a route file behind each registered address", () => {
     const paths = SITE_PAGES.map((x) => x.path);
-    for (const needed of ["/mcp", "/facts", "/connect-ai", ...MCP_PLATFORMS.map((x) => `/mcp/${x}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`), ...answerSlugs().map((s) => `/answers/${s}`)]) expect(paths, needed).toContain(needed);
+    for (const needed of ["/mcp", "/facts", "/connect-ai", ...SITE_PLATFORMS.map((x) => `/mcp/${x}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`), ...answerSlugs().map((s) => `/answers/${s}`)]) expect(paths, needed).toContain(needed);
     expect(new Set(paths).size).toBe(paths.length);
     const route = (path: string) => {
       const segs = path.split("/").filter(Boolean);
@@ -175,7 +175,7 @@ describe("MCP, facts and feature pages", () => {
     const slugs = guideSlugs();
     for (const [where, list] of Object.entries(PLATFORM_GUIDES)) for (const s of list) expect(slugs, where).toContain(s);
     for (const lang of SITE_LANGS) {
-      for (const platform of MCP_PLATFORMS) expect(mcpPlatformFor(lang, platform).faq.length).toBeGreaterThanOrEqual(4);
+      for (const platform of SITE_PLATFORMS) expect(mcpPlatformFor(lang, platform).faq.length).toBeGreaterThanOrEqual(4);
       expect(guidesFor(lang).length).toBe(slugs.length);
     }
   });
@@ -183,7 +183,7 @@ describe("MCP, facts and feature pages", () => {
   it("writes valid structured data on every new page: a web page, breadcrumbs and an FAQ, with unique ids", async () => {
     for (const lang of SITE_LANGS) {
       const pages = await renderAll(lang);
-      for (const path of ["/connect-ai", "/mcp", "/facts", ...MCP_PLATFORMS.map((x) => `/mcp/${x}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`), ...answerSlugs().map((s) => `/answers/${s}`)]) {
+      for (const path of ["/connect-ai", "/mcp", "/facts", ...SITE_PLATFORMS.map((x) => `/mcp/${x}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`), ...answerSlugs().map((s) => `/answers/${s}`)]) {
         const m = pages[path].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
         expect(m, `${lang}${path}`).toBeTruthy();
         const g = JSON.parse(m![1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'")) as { "@graph": { "@type": string; "@id"?: string }[] };

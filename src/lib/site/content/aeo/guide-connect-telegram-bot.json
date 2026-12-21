@@ -1,0 +1,79 @@
+{
+ "page": "guides/connect-telegram-bot",
+ "updated": "2026-12-21",
+ "en": {
+  "blocks": [
+   {
+    "id": "connect-telegram-bot",
+    "q": "How do I connect a Telegram bot to Gituas?",
+    "a": "Create a bot in @BotFather with /newbot, choose a name and a username that ends in bot, and copy the token. Open the Telegram page of the Gituas app, paste the token and press Connect. Then turn on automatic replies. To post, add the bot as an administrator of your channel. The token is pasted only on that page.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Send /newbot to @BotFather and copy the token.",
+      "Paste the token on the Telegram page of Gituas and press Connect.",
+      "Turn on automatic replies and test with your bot link.",
+      "Add the bot to your channel as an administrator to post."
+     ]
+    }
+   },
+   {
+    "id": "telegram-what-works",
+    "q": "What works on Telegram in Gituas?",
+    "a": "AI replies to buyers in their language, voice notes on paid plans, product pictures and orders, an owner inbox, posts and polls to channels, scheduled posts, a bot profile with product links and a QR code, order notices, the app's chat and MCP tools. Telegram gives no post views or read marks.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "connect-telegram-bot",
+    "q": "چۆن بۆتی تێلێگرام بە گیتواسەوە ببەستمەوە؟",
+    "a": "بە /newbot لە @BotFather بۆتێک دروست بکە، ناوێک و ناوی بەکارهێنەرێک هەڵبژێرە کە بە bot کۆتایی بێت، و تۆکنەکە کۆپی بکە. پەڕەی تێلێگرامی ئەپی گیتواس بکەرەوە، تۆکنەکە دابنێ و بەستنەوە دابگرە. پاشان وەڵامی خۆکار بکەرەوە. بۆ بڵاوکردنەوە، بۆتەکە وەک ئەدمینی کەناڵەکەت زیاد بکە. تۆکن تەنها لەو پەڕەیە دادەنرێت.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "/newbot بۆ @BotFather بنێرە و تۆکنەکە کۆپی بکە.",
+      "تۆکنەکە لە پەڕەی تێلێگرامی گیتواس دابنێ و بەستنەوە دابگرە.",
+      "وەڵامی خۆکار بکەرەوە و بە لینکی بۆتەکەت تاقی بکەرەوە.",
+      "بۆ بڵاوکردنەوە بۆتەکە وەک ئەدمین بخە ناو کەناڵەکەت."
+     ]
+    }
+   },
+   {
+    "id": "telegram-what-works",
+    "q": "چی لە تێلێگرام لە گیتواسدا کار دەکات؟",
+    "a": "وەڵامی AI بۆ کڕیار بە زمانی خۆی، نامەی دەنگی لە پلانە پارەدارەکان، وێنەی بەرهەم و داواکاری، سندوقی نامە بۆ خاوەن دووکان، پۆست و ڕاپرسی بۆ کەناڵ، پۆستی کاتبەندکراو، پرۆفایلی بۆت لەگەڵ لینکی بەرهەم و کۆدی QR، ئاگادارکردنەوەی داواکاری، چاتی ئەپەکە و ئامرازەکانی MCP. تێلێگرام بینینی پۆست و نیشانەی خوێندنەوە نادات.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "connect-telegram-bot",
+    "q": "كيف أربط بوت تيليغرام بـ Gituas؟",
+    "a": "أنشئ بوتاً في @BotFather بالأمر /newbot، واختر اسماً واسم مستخدم ينتهي بـ bot، وانسخ الرمز. افتح صفحة تيليغرام في تطبيق Gituas والصق الرمز واضغط ربط. ثم شغّل الردود التلقائية. وللنشر أضف البوت مشرفاً في قناتك. يُلصق الرمز في تلك الصفحة فقط.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "أرسل /newbot إلى @BotFather وانسخ الرمز.",
+      "الصق الرمز في صفحة تيليغرام في Gituas واضغط ربط.",
+      "شغّل الردود التلقائية وجرّب برابط بوتك.",
+      "للنشر أضف البوت مشرفاً في قناتك."
+     ]
+    }
+   },
+   {
+    "id": "telegram-what-works",
+    "q": "ما الذي يعمل على تيليغرام في Gituas؟",
+    "a": "ردود بالذكاء الاصطناعي للمشترين بلغتهم، ورسائل صوتية في الخطط المدفوعة، وصور المنتجات والطلبات، وصندوق رسائل لصاحب المتجر، ومنشورات واستطلاعات للقنوات، ومنشورات مجدولة، وملف بوت مع روابط المنتجات ورمز QR، وإشعارات الطلبات، ودردشة التطبيق وأدوات MCP. ولا يعطي تيليغرام مشاهدات المنشورات ولا علامات القراءة.",
+    "speakable": true
+   }
+  ]
+ }
+}

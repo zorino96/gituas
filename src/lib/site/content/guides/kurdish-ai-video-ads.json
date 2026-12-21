@@ -3,7 +3,7 @@
  "en": {
   "slug": "kurdish-ai-video-ads",
   "published": "2026-10-14",
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "title": "How AI Video Ads in Kurdish Work for a Small Shop",
   "metaTitle": "Kurdish AI Video Ads for a Small Shop: How It Works",
   "metaDescription": "How Gituas makes a 9:16 video ad in Kurdish for your shop: script, Kurdish voice, posting, the daily video, AI credit and honest limits.",
@@ -26,7 +26,7 @@
     "h2": "How does an AI video ad get made and posted?",
     "paragraphs": [
      "It moves through four stages: script, voice, video and posting.",
-     "Posting works through Gituas, which publishes to Facebook, Instagram, TikTok and YouTube from one place. TikTok and YouTube follow those platforms' own rules, so the owner approves each post there."
+     "Posting works through Gituas, which publishes to Facebook, Instagram, TikTok, YouTube and Telegram channels from one place. TikTok and YouTube follow those platforms' own rules, so the owner approves each post there."
     ],
     "bullets": [
      "Script: an AI writes the script of a short vertical video ad.",
@@ -156,7 +156,7 @@
  "ku": {
   "slug": "kurdish-ai-video-ads",
   "published": "2026-10-14",
-  "updated": "2026-12-09",
+  "updated": "2026-12-21",
   "title": "ڤیدیۆی ڕیکلامی کوردی بە زیرەکی دەستکرد چۆن کار دەکات بۆ دوکانێکی بچووک",
   "metaTitle": "ڤیدیۆی ڕیکلامی کوردی بە زیرەکی دەستکرد بۆ دوکانی بچووک",
   "metaDescription": "گیتواس چۆن ڤیدیۆی ڕیکلامی ٩:١٦ بە کوردی بۆ دوکانەکەت دروست دەکات: سکریپت، دەنگی کوردی، بڵاوکردنەوە، ڤیدیۆی ڕۆژانە، باڵانسی AI و سنوورەکان بە ڕاستگۆیی.",
@@ -179,7 +179,7 @@
     "h2": "ڤیدیۆی ڕیکلامی زیرەکی دەستکرد چۆن دروست دەکرێت و بڵاو دەکرێتەوە؟",
     "paragraphs": [
      "لە چوار قۆناغدا تێدەپەڕێت: سکریپت، دەنگ، ڤیدیۆ و بڵاوکردنەوە.",
-     "بڵاوکردنەوە لە ڕێگەی گیتواسەوە دەبێت، کە پۆست لە یەک شوێنەوە بۆ فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب بڵاو دەکاتەوە. تیکتۆک و یوتیوب یاساکانی خۆیان هەیە، بۆیە خاوەن دوکان لەوێ هەر پۆستێک خۆی پەسەند دەکات."
+     "بڵاوکردنەوە لە ڕێگەی گیتواسەوە دەبێت، کە پۆست لە یەک شوێنەوە بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و کەناڵەکانی تێلێگرام بڵاو دەکاتەوە. تیکتۆک و یوتیوب یاساکانی خۆیان هەیە، بۆیە خاوەن دوکان لەوێ هەر پۆستێک خۆی پەسەند دەکات."
     ],
     "bullets": [
      "سکریپت: زیرەکی دەستکرد سکریپتی ڤیدیۆیەکی ڕیکلامی کورتی ئەستوونی دەنووسێت.",
@@ -309,7 +309,7 @@
  "ar": {
   "slug": "kurdish-ai-video-ads",
   "published": "2026-10-14",
-  "updated": "2026-12-09",
+  "updated": "2026-12-21",
   "title": "كيف تعمل إعلانات الفيديو بالذكاء الاصطناعي بالكردية لمتجر صغير",
   "metaTitle": "إعلانات فيديو كردية بالذكاء الاصطناعي لمتجر صغير: كيف تعمل",
   "metaDescription": "كيف يصنع Gituas إعلان فيديو ٩:١٦ بالكردية لمتجرك: النص، الصوت الكردي، النشر، الفيديو اليومي، رصيد الذكاء الاصطناعي وحدود الخدمة بصراحة.",
@@ -332,7 +332,7 @@
     "h2": "كيف يُصنع إعلان الفيديو بالذكاء الاصطناعي ويُنشر؟",
     "paragraphs": [
      "يمر بأربع مراحل: النص والصوت والفيديو والنشر.",
-     "يجري النشر عبر Gituas، الذي ينشر على فيسبوك وإنستغرام وتيك توك (TikTok) ويوتيوب (YouTube) من مكان واحد. لدى تيك توك ويوتيوب قواعدهما الخاصة، لذلك يوافق صاحب المتجر على كل منشور هناك."
+     "يجري النشر عبر Gituas، الذي ينشر على فيسبوك وإنستغرام وتيك توك (TikTok) ويوتيوب (YouTube) وقنوات تيليغرام من مكان واحد. لدى تيك توك ويوتيوب قواعدهما الخاصة، لذلك يوافق صاحب المتجر على كل منشور هناك."
     ],
     "bullets": [
      "النص: يكتب الذكاء الاصطناعي نص إعلان فيديو عمودي قصير.",

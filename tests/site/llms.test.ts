@@ -17,9 +17,9 @@ const short = llmsTxt();
 const full = llmsFullTxt();
 
 describe("llms.txt", () => {
-  it("names the five platforms in its first paragraphs", () => {
+  it("names the six platforms in its first paragraphs", () => {
     const head = short.split("## Main pages")[0];
-    for (const p of ["Facebook", "Instagram", "TikTok", "YouTube", "WhatsApp"]) expect(head).toContain(p);
+    for (const p of ["Facebook", "Instagram", "TikTok", "YouTube", "WhatsApp", "Telegram"]) expect(head).toContain(p);
   });
 
   it("lists every registered page in its main pages, generated from the registry", () => {
@@ -85,7 +85,7 @@ describe("llms-full.txt: every page's answers", () => {
   it("carries the feature, comparison, facts, MCP platform and answer pages with their questions", async () => {
     const { answerFor, answerSlugs, compareFor, compareSlugs, factsFor, featureFor, featureSlugs, mcpPlatformFor } = await import("@/lib/site/content");
     const { AEO_KEYS, aeoFor } = await import("@/lib/site/aeo");
-    const { MCP_PLATFORMS } = await import("@/lib/site/langs");
+    const { SITE_PLATFORMS } = await import("@/lib/site/langs");
     for (const slug of featureSlugs()) {
       expect(full).toContain(siteUrl("en", `/features/${slug}`));
       for (const q of featureFor("en", slug)!.faq) expect(full).toContain(q.q);
@@ -96,7 +96,7 @@ describe("llms-full.txt: every page's answers", () => {
     }
     expect(full).toContain(siteUrl("en", "/facts"));
     for (const q of factsFor("en", publicTools().length).faq) expect(full).toContain(q.q);
-    for (const p of MCP_PLATFORMS) {
+    for (const p of SITE_PLATFORMS) {
       expect(full).toContain(siteUrl("en", `/mcp/${p}`));
       for (const q of mcpPlatformFor("en", p).faq) expect(full).toContain(q.q);
     }

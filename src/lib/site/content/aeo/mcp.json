@@ -1,11 +1,11 @@
 {
  "page": "mcp",
- "updated": "2026-12-09",
+ "updated": "2026-12-21",
  "en": {
   "definition": {
    "id": "definition",
    "term": "Gituas MCP server",
-   "text": "Gituas MCP server is one address, https://gituas.com/mcp, that lets an AI app such as Claude or ChatGPT read and act on the Facebook, Instagram, TikTok, YouTube and WhatsApp accounts you connected to Gituas, only with the permissions you grant."
+   "text": "Gituas MCP server is one address, https://gituas.com/mcp, that lets an AI app such as Claude or ChatGPT read and act on the Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram accounts you connected to Gituas, only with the permissions you grant."
   },
   "blocks": [
    {
@@ -88,7 +88,7 @@
   "definition": {
    "id": "definition",
    "term": "سێرڤەری MCPی گیتواس",
-   "text": "سێرڤەری MCPی گیتواس یەک ناونیشانە، https://gituas.com/mcp، کە وا دەکات ئەپێکی AI وەک Claude یان ChatGPT بتوانێت ئەکاونتەکانی فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و واتساپ بخوێنێتەوە و کاریان لەسەر بکات کە بە گیتواسەوە بەستووتنەوە، تەنها بەو مۆڵەتانەی تۆ دەیاندەیت."
+   "text": "سێرڤەری MCPی گیتواس یەک ناونیشانە، https://gituas.com/mcp، کە وا دەکات ئەپێکی AI وەک Claude یان ChatGPT بتوانێت ئەکاونتەکانی فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و واتساپ و تێلێگرام بخوێنێتەوە و کاریان لەسەر بکات کە بە گیتواسەوە بەستووتنەوە، تەنها بەو مۆڵەتانەی تۆ دەیاندەیت."
   },
   "blocks": [
    {
@@ -171,7 +171,7 @@
   "definition": {
    "id": "definition",
    "term": "خادم MCP من Gituas",
-   "text": "خادم MCP من Gituas هو عنوان واحد، https://gituas.com/mcp، يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT قراءة حسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب التي ربطتها بـ Gituas والعمل عليها، وفق الصلاحيات التي تمنحها فقط."
+   "text": "خادم MCP من Gituas هو عنوان واحد، https://gituas.com/mcp، يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT قراءة حسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام التي ربطتها بـ Gituas والعمل عليها، وفق الصلاحيات التي تمنحها فقط."
   },
   "blocks": [
    {

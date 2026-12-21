@@ -6,7 +6,8 @@ import { aeoFor } from "./aeo";
 import type { AeoPageCopy, AeoPageKey, AeoTable } from "./aeo-types";
 import { CHROME } from "./chrome";
 import { answerFor, answerSlugs, CONTENT_UPDATED, compareFor, compareSlugs, factsFor, featureFor, featureSlugs, guidesFor, landingFor, mcpHubFor, mcpPlatformFor } from "./content";
-import { MCP_PLATFORMS, SITE_LANG_NAMES, SITE_ORIGIN, siteUrl, type McpPlatform, type SiteLang, type SitePath } from "./langs";
+import { telegramPublicTools, type SiteTool } from "./telegram-tools";
+import { SITE_LANG_NAMES, SITE_ORIGIN, SITE_PLATFORMS, siteUrl, type McpPlatform, type SiteLang, type SitePath } from "./langs";
 import { SITE_PAGES } from "./pages";
 import { mcpRows, numberIn, planRows, pricingFacts } from "./pricing";
 import { publicTools, type PublicTool } from "@/lib/mcp/catalog";
@@ -74,6 +75,9 @@ const PLATFORM_HEADS: Record<McpPlatform | "general", string> = {
   youtube: "YouTube",
 };
 
+/** Telegram's tools are not in the public catalog (and so not in its count): they are listed after it, apart. */
+const TELEGRAM_HEAD = "Telegram (a separate set, offered to a workspace that has Telegram on)";
+
 /** The first sentence of a tool's description, cut at a sentence end and kept short. */
 function firstSentence(text: string): string {
   const flat = text.replace(/\s+/g, " ").trim();
@@ -87,8 +91,9 @@ function mcpSection(full: boolean): string[] {
   const unl = mcpRows().find((m) => m.plan === "UNLIMITED")!;
   const included = planRows().filter((r) => r.mcpUnlimited).map((r) => CHROME.en.pricing.plans[r.plan].name);
   const tools = publicTools();
+  const telegramTools = telegramPublicTools();
   const byPlatform = (Object.keys(PLATFORM_HEADS) as (McpPlatform | "general")[]).map((p) => ({ p, list: tools.filter((t) => t.platform === p) })).filter((g) => g.list.length);
-  const line = (t: PublicTool) => (full ? `- \`${t.name}\`: ${t.title}${t.readOnly ? " (read only)" : ""}. ${firstSentence(t.description)}` : `- \`${t.name}\`: ${t.title}${t.readOnly ? " (read only)" : ""}`);
+  const line = (t: SiteTool) => (full ? `- \`${t.name}\`: ${t.title}${t.readOnly ? " (read only)" : ""}. ${firstSentence(t.description)}` : `- \`${t.name}\`: ${t.title}${t.readOnly ? " (read only)" : ""}`);
   const hasMcpPage = SITE_PAGES.some((p) => p.path === "/mcp");
   return [
     `## MCP server`,
@@ -103,6 +108,11 @@ function mcpSection(full: boolean): string[] {
     `${tools.length} tools, by platform:`,
     ``,
     ...byPlatform.flatMap((g) => [`### ${PLATFORM_HEADS[g.p]}`, ...g.list.map(line), ``]),
+    `${telegramTools.length} more tools, for Telegram (not counted above):`,
+    ``,
+    `### ${TELEGRAM_HEAD}`,
+    ...telegramTools.map(line),
+    ``,
   ];
 }
 
@@ -176,7 +186,7 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas works with Facebook, Instagram, TikTok, YouTube and WhatsApp, on the web and inside Claude, ChatGPT and other AI apps through MCP. It works in any country. The interface and the automatic replies are in English, Arabic and Kurdish (Gituas is written گیتواس in Kurdish). Plans are priced per workspace per month in US dollars, paid by bank card (Visa, Mastercard and other credit cards) through Wayl. Content last reviewed ${date()}.`,
+    `Gituas works with Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram, on the web and inside Claude, ChatGPT and other AI apps through MCP. It works in any country. The interface and the automatic replies are in English, Arabic and Kurdish (Gituas is written گیتواس in Kurdish). Plans are priced per workspace per month in US dollars, paid by bank card (Visa, Mastercard and other credit cards) through Wayl. Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     ...SITE_PAGES.map((p) => {
@@ -244,7 +254,7 @@ export function llmsFullTxt(): string {
   out.push(`---`, ``, `## ${hub.h1}`, ``, `Source: ${siteUrl("en", "/mcp")}`, ``, hub.answer, ``, ...aeoLines("mcp"));
   for (const s of hub.sections) out.push(`### ${s.h2}`, ``, ...s.paragraphs.flatMap((p) => [p, ``]));
   out.push(`### Questions`, ``, ...hub.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
-  for (const platform of MCP_PLATFORMS) {
+  for (const platform of SITE_PLATFORMS) {
     const p = mcpPlatformFor("en", platform);
     out.push(`---`, ``, `## ${p.h1}`, ``, `Source: ${siteUrl("en", `/mcp/${platform}`)}`, ``, p.intro, ``, ...aeoLines(`mcp/${platform}`));
     out.push(`### ${CHROME.en.platforms[platform]}: what people ask their AI app to do`, ``, ...p.asks.map((x) => `- ${x}`), ``);

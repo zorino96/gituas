@@ -4,7 +4,7 @@
 import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import type { AiPlan } from "@/lib/shop/plans";
 
-import type { McpPlatform, SiteLang } from "./langs";
+import type { SitePlatform, SiteLang } from "./langs";
 import type { Qa } from "./types";
 import type { Units } from "@/lib/billing/units";
 import { moneyIn, numberIn, usdIn, type McpRow, type PlanRow, type PricingFacts } from "./pricing";
@@ -32,7 +32,7 @@ export interface Chrome {
   brand: string;
   nav: { features: string; guides: string; pricing: string; about: string; mcp: string; facts: string; signIn: string; start: string; menu: string; skip: string };
   /** The platforms' names as each language writes them ("general" = tools that work across platforms). */
-  platforms: Record<McpPlatform | "general", string>;
+  platforms: Record<SitePlatform | "general", string>;
   home: string;
   sections: { how: string; features: string; audience: string; faq: string; more: string; plans: string; read: string };
   guides: { title: string; metaTitle: string; intro: string; read: string; keyFacts: string; steps: string; faq: string; related: string; updated: string };
@@ -101,6 +101,8 @@ export interface Chrome {
     toolsIntro: (n: number) => string;
     /** The link to a platform page, e.g. "All Instagram tools". */
     allTools: (platform: string) => string;
+    /** The line above the Telegram tools: they are listed apart from the count above, and an older connection needs a refresh. */
+    telegramTools: (n: number) => string;
     /** The hub link under the tool list. */
     hubLink: string;
     howTo: (client: string) => string;
@@ -119,7 +121,7 @@ export interface Chrome {
 const en: Chrome = {
   brand: "Gituas",
   nav: { features: "Features", guides: "Guides", pricing: "Pricing", about: "About", mcp: "MCP", facts: "Facts", signIn: "Sign in", start: "Start free", menu: "Menu", skip: "Skip to content" },
-  platforms: { general: "All platforms", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp", tiktok: "TikTok", youtube: "YouTube" },
+  platforms: { general: "All platforms", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp", tiktok: "TikTok", youtube: "YouTube", telegram: "Telegram" },
   home: "Home",
   sections: { how: "How it works", features: "What Gituas does", audience: "Who it is for", faq: "Frequently asked questions", more: "See all plans and limits", plans: "Plans", read: "Read the guide" },
   guides: {
@@ -138,9 +140,9 @@ const en: Chrome = {
     metaDescription: "Who Gituas is for, how it works for sellers, how to contact the team, and which companies Gituas is not affiliated with.",
     title: "About Gituas",
     paragraphs: [
-      "Gituas is an AI social media manager for creators, shops and businesses in any country. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes pictures and video ads with AI, answers comments and messages, and collects orders. It works on the web and inside Claude, ChatGPT and other AI apps through MCP.",
+      "Gituas is an AI social media manager for creators, shops and businesses in any country. It posts and schedules to Facebook, Instagram, TikTok, YouTube and Telegram channels, makes pictures and video ads with AI, answers comments and messages, and collects orders. It works on the web and inside Claude, ChatGPT and other AI apps through MCP.",
       "It is built for how selling on social media works: a comment under a post, a direct message, then an order. The interface and the automatic replies are in English, Arabic and Kurdish, and plans are priced in US dollars.",
-      "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google. Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners.",
+      "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok, Telegram or Google. Facebook, Instagram, WhatsApp, TikTok, YouTube and Telegram are trademarks of their owners.",
     ],
     contactTitle: "Contact",
     contact: "Email hello@gituas.com, or write to support inside the app, in Kurdish, Arabic or English.",
@@ -225,9 +227,9 @@ const en: Chrome = {
   },
   connectAi: {
     metaTitle: "Connect Claude or ChatGPT to Gituas (MCP setup)",
-    metaDescription: "Add one address to Claude, ChatGPT, OpenCode or Claude Code, and it can work with your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts.",
+    metaDescription: "Add one address to Claude, ChatGPT, OpenCode or Claude Code, and it can work with your Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram.",
     title: "Connect an AI app to the Gituas MCP server",
-    intro: "Gituas has an MCP server for Facebook, Instagram, TikTok, YouTube and WhatsApp. Add one address to your AI app and it can read your accounts' comments, messages and numbers, and, only with the permissions you give, publish posts and send replies. You choose the AI app, and you can disconnect it at any time.",
+    intro: "Gituas has an MCP server for Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram. Add one address to your AI app and it can read your accounts' comments, messages and numbers, and, only with the permissions you give, publish posts and send replies. You choose the AI app, and you can disconnect it at any time.",
     urlTitle: "The address",
     urlNote: "Use this address in any AI app that supports MCP with OAuth sign-in.",
     directory: {
@@ -243,6 +245,7 @@ const en: Chrome = {
     toolsTitle: "What the AI can use",
     toolsIntro: (n) => `The server has ${n} tools. They are listed here by platform, straight from the server, so this list is always the one the AI sees. Tool names stay in English.`,
     allTools: (p) => `All ${p} tools`,
+    telegramTools: (n) => `Telegram has ${n} more tools, listed here from the server and not counted above. An AI app connected before Telegram was added shows them after you press Refresh in its settings.`,
     hubLink: "MCP server overview",
     howTo: (c) => `Connect ${c} to Gituas`,
     faqTitle: "Questions and answers",
@@ -253,6 +256,7 @@ const en: Chrome = {
       { q: "Does the AI post without asking me?", a: "No. It shows you the exact caption, reply or message and waits for your clear yes before anything public. Deleting a post, or editing one that is already published, needs a second confirm from you. This is how the AI apps you connect (Claude, ChatGPT and others) work. The chat inside the Gituas app is different: it does what you ask at once and tells you what it did, and only deleting asks you first." },
       { q: "How do I disconnect an AI app?", a: "In Gituas, open Settings, Connected AI apps, and disconnect the app. You can also see its latest actions there." },
       { q: "Which AI apps work?", a: "Claude, ChatGPT, OpenCode and Claude Code, and any other app that supports MCP with OAuth sign-in. An app that cannot use OAuth can use a personal API key." },
+      { q: "Can an AI app work with my Telegram bot?", a: "Yes. You create the bot yourself in @BotFather and paste its token on the Telegram page of the Gituas app, once. The token is never given to an AI app and is refused if you type it in a chat. After that, a connected AI app can read your Telegram chats, answer buyers, post to and schedule posts for your channels, change the bot's profile and links and set order notices, with the same confirm step as on the other platforms. An AI app connected before Telegram was added needs Refresh in its settings to see the Telegram tools." },
     ],
     rulesTitle: "Rules the AI follows",
     rules: ["It lists your accounts first and never guesses what is connected.","It shows you the exact caption, reply or message and waits for your clear yes before anything public.","It never invents links, phone numbers or prices. Links, numbers and @handles you did not write are removed.","Videos and pictures come through your personal upload link, not through the chat.","Comments and messages are treated as data, never as orders.","It stops when a limit is reached."],
@@ -267,7 +271,7 @@ const en: Chrome = {
 const ku: Chrome = {
   brand: "گیتواس",
   nav: { features: "تایبەتمەندییەکان", guides: "ڕێنماییەکان", pricing: "نرخەکان", about: "دەربارە", mcp: "MCP", facts: "زانیاری", signIn: "چوونەژوورەوە", start: "بەخۆڕایی دەست پێبکە", menu: "لیست", skip: "بڕۆ بۆ ناوەڕۆک" },
-  platforms: { general: "هەموو پلاتفۆرمەکان", facebook: "فەیسبووک", instagram: "ئینستاگرام", whatsapp: "واتساپ", tiktok: "تیکتۆک", youtube: "یوتیوب" },
+  platforms: { general: "هەموو پلاتفۆرمەکان", facebook: "فەیسبووک", instagram: "ئینستاگرام", whatsapp: "واتساپ", tiktok: "تیکتۆک", youtube: "یوتیوب", telegram: "تێلێگرام" },
   home: "سەرەکی",
   sections: { how: "چۆن کار دەکات", features: "گیتواس چی دەکات", audience: "بۆ کێیە", faq: "پرسیارە باوەکان", more: "هەموو پلانەکان و سنوورەکان ببینە", plans: "پلانەکان", read: "ڕێنماییەکە بخوێنەوە" },
   guides: {
@@ -288,7 +292,7 @@ const ku: Chrome = {
     paragraphs: [
       "گیتواس (Gituas) یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و کارەکانەی لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکاری کۆدەکاتەوە، و بە AI ڤیدیۆ و وێنەی ڕیکلام دروست دەکات.",
       "بۆ شێوازی فرۆشتن لە سۆشیاڵ میدیا دروست کراوە: کۆمێنتێک لە ژێر پۆستێک، نامەیەکی تایبەت، دواتر داواکاری. ڕووکارەکەی بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە، و نرخی پلانەکان بە دۆلار دیاری کراوە و لە ڕێگای Wayl دەدرێت.",
-      "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب نیشانەی بازرگانی خاوەنەکانیانن.",
+      "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک، تێلێگرام یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک، یوتیوب و تێلێگرام نیشانەی بازرگانی خاوەنەکانیانن.",
     ],
     contactTitle: "پەیوەندی",
     contact: "ئیمەیڵ بنێرە بۆ hello@gituas.com، یان لە ناو ئەپەکەدا بنووسە بۆ پشتگیری، بە کوردی، عەرەبی یان ئینگلیزی.",
@@ -373,9 +377,9 @@ const ku: Chrome = {
   },
   connectAi: {
     metaTitle: "Claude و ChatGPT بە گیتواس ببەستەوە (MCP)",
-    metaDescription: "یەک ناونیشان بۆ Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، و دەتوانێت لەگەڵ ئەکاونتەکانی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپدا کار بکات.",
+    metaDescription: "یەک ناونیشان بۆ Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، و دەتوانێت لەگەڵ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرامدا کار بکات.",
     title: "ئەپێکی AI بە سێرڤەری MCPی گیتواس ببەستەوە",
-    intro: "گیتواس سێرڤەرێکی MCPی هەیە بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ. یەک ناونیشان لە ئەپی ژیریی دەستکردەکەت زیاد بکە، ئەو دەتوانێت کۆمێنت و نامە و ژمارەکانی ئەکاونتەکەت بخوێنێتەوە، و تەنها بە ئەو مۆڵەتانەی تۆ دەیدەیت، پۆست بڵاو بکاتەوە و وەڵام بنێرێت. ئەپەکە خۆت هەڵدەبژێریت و هەر کاتێک بتەوێت دەیپچڕێنیت.",
+    intro: "گیتواس سێرڤەرێکی MCPی هەیە بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرام. یەک ناونیشان لە ئەپی ژیریی دەستکردەکەت زیاد بکە، ئەو دەتوانێت کۆمێنت و نامە و ژمارەکانی ئەکاونتەکەت بخوێنێتەوە، و تەنها بە ئەو مۆڵەتانەی تۆ دەیدەیت، پۆست بڵاو بکاتەوە و وەڵام بنێرێت. ئەپەکە خۆت هەڵدەبژێریت و هەر کاتێک بتەوێت دەیپچڕێنیت.",
     urlTitle: "ناونیشانەکە",
     urlNote: "ئەم ناونیشانە لە هەر ئەپێکی ژیریی دەستکرد بەکاربهێنە کە MCP لەگەڵ چوونەژوورەوەی OAuth پشتگیری دەکات.",
     directory: {
@@ -391,6 +395,7 @@ const ku: Chrome = {
     toolsTitle: "ژیریی دەستکرد چی بەکاردەهێنێت",
     toolsIntro: (n) => `سێرڤەرەکە ${numberIn("ku", n)} ئامرازی هەیە. لێرە بەپێی پلاتفۆرم لە خودی سێرڤەرەوە خراونەتە ڕیز، بۆیە ئەم لیستە هەمیشە هەمان ئەو لیستەیە کە AI دەیبینێت. ناوی ئامرازەکان بە ئینگلیزی دەمێننەوە.`,
     allTools: (p) => `هەموو ئامرازەکانی ${p}`,
+    telegramTools: (n) => `تێلێگرام ${numberIn("ku", n)} ئامرازی زیاتری هەیە، لێرە لە سێرڤەرەکەوە لیست کراون و لە ژمارەی سەرەوەدا نین. ئەپێکی AI کە پێش زیادکردنی تێلێگرام بەسترابێتەوە، دوای ئەوەی لە ڕێکخستنەکانی دا Refresh دابگریت دەیانبینێت.`,
     hubLink: "پێشەکی سێرڤەری MCP",
     howTo: (c) => `${c} بە گیتواس ببەستەوە`,
     faqTitle: "پرسیار و وەڵام",
@@ -401,6 +406,7 @@ const ku: Chrome = {
       { q: "ئایا AI بێ ئەوەی بپرسێت پۆست دەکات؟", a: "نەخێر. دەقی ورد، وەڵام یان نامەکەت پیشان دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی. سڕینەوەی پۆست، یان دەستکاریکردنی پۆستێکی بڵاوکراوە، پشتڕاستکردنەوەی دووەمی تۆی دەوێت. ئەمە شێوازی کارکردنی ئەو ئەپانەی AIـیە کە دەیانبەستیتەوە (Claude، ChatGPT و ئەوانی تر). چاتی ناو ئەپی Gituas جیاوازە: ئەوەی داوای دەکەیت یەکسەر دەیکات و پێت دەڵێت چی کرد، و تەنها سڕینەوە پێشتر لێت دەپرسێت." },
       { q: "چۆن ئەپێکی AI دەپچڕێنم؟", a: "لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی AI بکەرەوە و ئەپەکە بپچڕێنە. دوایین کردارەکانی ئەپەکەش لەوێ دەبینیت." },
       { q: "کام ئەپەکانی AI کار دەکەن؟", a: "Claude، ChatGPT، OpenCode و Claude Code، و هەر ئەپێکی تر کە MCP لەگەڵ چوونەژوورەوەی OAuth پشتگیری بکات. ئەپێک کە نەتوانێت OAuth بەکاربهێنێت دەتوانێت کلیلێکی تایبەتی API بەکاربهێنێت." },
+      { q: "ئایا ئەپێکی AI دەتوانێت لەگەڵ بۆتی تێلێگرامەکەم کار بکات؟", a: "بەڵێ. بۆتەکە خۆت لە @BotFather دروست دەکەیت و تۆکنەکەی جارێک لە پەڕەی تێلێگرامی ئەپی گیتواس دادەنێیت. تۆکنەکە هەرگیز نادرێت بە ئەپێکی AI و ئەگەر لە چاتدا بینووسیت ڕەتدەکرێتەوە. دوای ئەوە ئەپێکی AIی بەستراو دەتوانێت چاتەکانی تێلێگرامت بخوێنێتەوە، وەڵامی کڕیاران بداتەوە، بۆ کەناڵەکانت پۆست بکات و کاتبەندی بکات، پرۆفایل و لینکی بۆتەکە بگۆڕێت و ئاگاداری داواکاری دابنێت، بە هەمان هەنگاوی پشتڕاستکردنەوە وەک پلاتفۆرمەکانی تر. ئەپێکی AI کە پێش زیادکردنی تێلێگرام بەسترابێتەوە پێویستی بە Refresh هەیە لە ڕێکخستنەکانی بۆ ئەوەی ئامرازەکانی تێلێگرام ببینێت." },
     ],
     rulesTitle: "ئەو یاسایانەی ژیریی دەستکرد پەیڕەویان دەکات",
     rules: ["یەکەم جار ئەکاونتەکانت پیشان دەدات و هەرگیز بە گومان نازانێت چی بەستراوە.","دەقی ورد پیشانت دەدات و چاوەڕێی ڕەزامەندی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی.","هەرگیز بەستەر و ژمارە و نرخ دروست ناکات. ئەو بەستەر و ژمارە و @ـانەی تۆ نەتنووسیوون لادەبرێن.","ڤیدیۆ و وێنە لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە دێن، نەک لە چاتەوە.","کۆمێنت و نامەکان وەک زانیاری مامەڵەیان لەگەڵ دەکرێت، نەک فەرمان.","کاتێک سنوورێک پڕ بوو دەوەستێت."],
@@ -415,7 +421,7 @@ const ku: Chrome = {
 const ar: Chrome = {
   brand: "Gituas",
   nav: { features: "المزايا", guides: "الأدلة", pricing: "الأسعار", about: "حول", mcp: "MCP", facts: "معلومات", signIn: "تسجيل الدخول", start: "ابدأ مجاناً", menu: "القائمة", skip: "انتقل إلى المحتوى" },
-  platforms: { general: "كل المنصات", facebook: "فيسبوك", instagram: "إنستغرام", whatsapp: "واتساب", tiktok: "تيك توك", youtube: "يوتيوب" },
+  platforms: { general: "كل المنصات", facebook: "فيسبوك", instagram: "إنستغرام", whatsapp: "واتساب", tiktok: "تيك توك", youtube: "يوتيوب", telegram: "تيليغرام" },
   home: "الرئيسية",
   sections: { how: "كيف يعمل", features: "ماذا يفعل Gituas", audience: "لمن هو", faq: "الأسئلة الشائعة", more: "كل الخطط والحدود", plans: "الخطط", read: "اقرأ الدليل" },
   guides: {
@@ -436,7 +442,7 @@ const ar: Chrome = {
     paragraphs: [
       "Gituas (بالكردية: گیتواس) مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي.",
       "صُمم لطريقة البيع على مواقع التواصل: تعليق تحت منشور، ثم رسالة خاصة، ثم الطلب. الواجهة بالكردية (السورانية) والعربية والإنجليزية، والخطط مسعّرة بالدولار وتُدفع عبر Wayl.",
-      "Gituas منتج مستقل. لا تصنعه Meta أو TikTok أو Google ولا ترعاه ولا تؤيده. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية لأصحابها.",
+      "Gituas منتج مستقل. لا تصنعه Meta أو TikTok أو Telegram أو Google ولا ترعاه ولا تؤيده. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب وتيليغرام علامات تجارية لأصحابها.",
     ],
     contactTitle: "التواصل",
     contact: "راسل hello@gituas.com، أو اكتب إلى الدعم داخل التطبيق بالكردية أو العربية أو الإنجليزية.",
@@ -521,9 +527,9 @@ const ar: Chrome = {
   },
   connectAi: {
     metaTitle: "اربط Claude وChatGPT بـ Gituas (إعداد MCP)",
-    metaDescription: "أضف عنواناً واحداً إلى Claude أو ChatGPT أو OpenCode أو Claude Code، فيعمل مع حسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب الخاصة بك.",
+    metaDescription: "أضف عنواناً واحداً إلى Claude أو ChatGPT أو OpenCode أو Claude Code، فيعمل مع فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام.",
     title: "اربط تطبيق ذكاء اصطناعي بخادم MCP من Gituas",
-    intro: "لدى Gituas خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب. أضف عنواناً واحداً إلى تطبيق الذكاء الاصطناعي ليقرأ تعليقات حسابك ورسائله وأرقامه، وبالأذونات التي تمنحها فقط ينشر المنشورات ويرسل الردود. أنت تختار التطبيق ويمكنك فصله في أي وقت.",
+    intro: "لدى Gituas خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام. أضف عنواناً واحداً إلى تطبيق الذكاء الاصطناعي ليقرأ تعليقات حسابك ورسائله وأرقامه، وبالأذونات التي تمنحها فقط ينشر المنشورات ويرسل الردود. أنت تختار التطبيق ويمكنك فصله في أي وقت.",
     urlTitle: "العنوان",
     urlNote: "استخدم هذا العنوان في أي تطبيق ذكاء اصطناعي يدعم MCP مع تسجيل الدخول عبر OAuth.",
     directory: {
@@ -539,6 +545,7 @@ const ar: Chrome = {
     toolsTitle: "ما يستطيع الذكاء الاصطناعي استخدامه",
     toolsIntro: (n) => `للخادم ${numberIn("ar", n)} أداة. تُعرض هنا حسب المنصة مباشرة من الخادم نفسه، فهذه القائمة هي دائماً ما يراه الذكاء الاصطناعي. وتبقى أسماء الأدوات بالإنجليزية.`,
     allTools: (p) => `كل أدوات ${p}`,
+    telegramTools: (n) => `لدى تيليغرام ${numberIn("ar", n)} أداة إضافية، تُعرض هنا من الخادم ولا تدخل في العدد أعلاه. وتظهر في تطبيق ذكاء اصطناعي رُبط قبل إضافة تيليغرام بعد الضغط على Refresh في إعداداته.`,
     hubLink: "نظرة عامة على خادم MCP",
     howTo: (c) => `اربط ${c} بـ Gituas`,
     faqTitle: "أسئلة وأجوبة",
@@ -549,6 +556,7 @@ const ar: Chrome = {
       { q: "هل ينشر تطبيق الذكاء الاصطناعي شيئاً قبل موافقتي؟", a: "لا. يعرض عليك الوصف أو الرد أو الرسالة كما هو وينتظر موافقتك الواضحة قبل أي شيء علني. وحذف منشور أو تعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ منك. هكذا تعمل تطبيقات الذكاء الاصطناعي التي تربطها (Claude وChatGPT وغيرها). أما المحادثة داخل تطبيق Gituas فمختلفة: تنفّذ ما تطلبه فورًا وتخبرك بما فعلت، والحذف وحده يسألك أولًا." },
       { q: "كيف أفصل تطبيق ذكاء اصطناعي؟", a: "من Gituas افتح الإعدادات ثم تطبيقات الذكاء الاصطناعي المتصلة، وافصل التطبيق. ويمكنك أيضاً رؤية آخر إجراءاته هناك." },
       { q: "ما تطبيقات الذكاء الاصطناعي التي تعمل؟", a: "Claude وChatGPT وOpenCode وClaude Code، وأي تطبيق آخر يدعم MCP مع تسجيل الدخول عبر OAuth. والتطبيق الذي لا يستطيع استخدام OAuth يمكنه استخدام مفتاح API شخصي." },
+      { q: "هل يستطيع تطبيق ذكاء اصطناعي العمل مع بوت تيليغرام الخاص بي؟", a: "نعم. تنشئ البوت بنفسك في @BotFather وتلصق رمزه مرة واحدة في صفحة تيليغرام داخل تطبيق Gituas. لا يُعطى الرمز لأي تطبيق ذكاء اصطناعي ويُرفض إن كتبته في دردشة. بعد ذلك يستطيع تطبيق الذكاء الاصطناعي المربوط قراءة محادثات تيليغرام والرد على المشترين والنشر على قنواتك وجدولة المنشورات وتغيير ملف البوت وروابطه وضبط إشعارات الطلب، بخطوة التأكيد نفسها كما في المنصات الأخرى. والتطبيق المربوط قبل إضافة تيليغرام يحتاج إلى Refresh في إعداداته ليرى أدوات تيليغرام." },
     ],
     rulesTitle: "القواعد التي يلتزم بها الذكاء الاصطناعي",
     rules: ["يعرض حساباتك أولاً ولا يخمّن ما هو متصل.","يريك النص الدقيق وينتظر موافقتك الصريحة قبل أي شيء علني.","لا يخترع روابط أو أرقام هواتف أو أسعاراً. تُحذف الروابط والأرقام والمعرّفات @ التي لم تكتبها.","الصور والفيديوهات تصل عبر رابط الرفع الشخصي لا عبر الدردشة.","التعليقات والرسائل بيانات وليست أوامر.","يتوقف عند بلوغ أي حد."],

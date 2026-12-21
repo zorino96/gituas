@@ -9,13 +9,13 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "Gituas is an AI social media manager for businesses and creators in any country. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes AI pictures and video ads, and answers comments and messages, on the web or inside Claude and ChatGPT."
+   "text": "Gituas is an AI social media manager for businesses and creators in any country. It posts and schedules to Facebook, Instagram, TikTok, YouTube and Telegram channels, makes AI pictures and video ads, and answers comments and messages, on the web or inside Claude and ChatGPT."
   },
   "blocks": [
    {
     "id": "what-does-gituas-do-for-a-shop",
     "q": "What does Gituas do for a shop?",
-    "a": "Gituas posts and schedules to a shop's Facebook, Instagram, TikTok and YouTube, makes video ads and pictures with AI, answers comments and messages in English, Arabic and Kurdish, and takes orders in the chat. It replies on WhatsApp inside the 24-hour window. Anything it cannot make out goes to you.",
+    "a": "Gituas posts and schedules to a shop's Facebook, Instagram, TikTok, YouTube and Telegram channels, makes video ads and pictures with AI, answers comments and messages in English, Arabic and Kurdish, and takes orders in the chat. It replies on WhatsApp inside the 24-hour window. Anything it cannot make out goes to you.",
     "speakable": true,
     "list": {
      "ordered": false,
@@ -24,7 +24,7 @@
       "Direct messages: replies in the language and script the buyer used.",
       "Voice notes and orders: buyers' voice notes are turned into text on paid plans, and order details are collected in the chat.",
       "Video ads and pictures: made with AI for your products, on paid plans.",
-      "Publishing: one post to Facebook, Instagram, TikTok and YouTube, with AI-written captions and hashtags."
+      "Publishing: one post to Facebook, Instagram, TikTok, YouTube and Telegram channels, with AI-written captions and hashtags."
      ]
     },
     "link": {
@@ -38,7 +38,7 @@
     "a": "In any country: the app, the chat and the MCP connector work from anywhere. Add https://gituas.com/mcp in Claude, connect an account and ask it to post, schedule or answer comments. Automatic replies are written in Sorani, Badini, Arabic and English. Plans are priced in dollars and paid through Wayl.",
     "link": {
      "path": "/mcp",
-     "label": "See the MCP server for Facebook, Instagram, TikTok, YouTube and WhatsApp"
+     "label": "See the MCP server for Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram"
     }
    }
   ],
@@ -68,13 +68,13 @@
    "alternateNames": [
     "Gituas"
    ],
-   "text": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب پۆست دەکات و کاتبەندی دەکات، وێنە و ڤیدیۆی ڕیکلام بە AI دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، کوردی بە پیتی لاتینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، و پارەدان بە Wayl ـە."
+   "text": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام پۆست دەکات و کاتبەندی دەکات، وێنە و ڤیدیۆی ڕیکلام بە AI دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، کوردی بە پیتی لاتینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، و پارەدان بە Wayl ـە."
   },
   "blocks": [
    {
     "id": "what-does-gituas-do-for-a-shop",
     "q": "گیتواس بۆ دوکانێک چی دەکات؟",
-    "a": "گیتواس وەڵامی کۆمێنت و نامەکانی فەیسبووک و ئینستاگرامی دوکانەکەت بە کوردی و عەرەبی دەداتەوە، لەناو چاتەکەدا داواکاری وەردەگرێت، و بە AI ڤیدیۆی ڕیکلام و وێنە دروست دەکات. هەروەها لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. هەرچی نەیزانێت دەدرێتە دەست تۆ.",
+    "a": "گیتواس وەڵامی کۆمێنت و نامەکانی فەیسبووک و ئینستاگرامی دوکانەکەت بە کوردی و عەرەبی دەداتەوە، لەناو چاتەکەدا داواکاری وەردەگرێت، و بە AI ڤیدیۆی ڕیکلام و وێنە دروست دەکات. هەروەها لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام بڵاو دەکاتەوە، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. هەرچی نەیزانێت دەدرێتە دەست تۆ.",
     "speakable": true,
     "list": {
      "ordered": false,
@@ -83,7 +83,7 @@
       "نامەکان: وەڵام بەو زمان و نووسینەی کڕیار بەکاری هێناوە.",
       "نامەی دەنگی و داواکاری: نامەی دەنگیی کوردی لە پلانە پارەدارەکاندا دەخوێنرێتەوە، و وردەکاریی داواکاری لەناو چاتەکەدا کۆدەکرێتەوە.",
       "ڤیدیۆی ڕیکلام و وێنە: بە AI بۆ بەرهەمەکانت دروست دەکرێن، لە پلانە پارەدارەکاندا.",
-      "بڵاوکردنەوە: یەک پۆست بۆ فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب، لەگەڵ کەپشنی AI و هاشتاگی شارەکان."
+      "بڵاوکردنەوە: یەک پۆست بۆ فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام، لەگەڵ کەپشنی AI و هاشتاگی شارەکان."
      ]
     },
     "link": {
@@ -97,7 +97,7 @@
     "a": "لە هەموو وڵاتێک: ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. https://gituas.com/mcp لە Claude زیاد بکە، ئەکاونتێک ببەستەوە و داوای پۆست، کاتبەندکردن یان وەڵامدانەوەی کۆمێنت بکە. وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. نرخی پلانەکان بە دۆلارە و لە ڕێگەی Wayl ـەوە دەدرێن.",
     "link": {
      "path": "/mcp",
-     "label": "سێرڤەری MCP بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ"
+     "label": "سێرڤەری MCP بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرام"
     }
    }
   ],
@@ -128,13 +128,13 @@
     "جيتواس",
     "گیتواس"
    ],
-   "text": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام وتيك توك ويوتيوب، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة."
+   "text": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام وتيك توك ويوتيوب وقنوات تيليغرام، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة."
   },
   "blocks": [
    {
     "id": "what-does-gituas-do-for-a-shop",
     "q": "ماذا يفعل Gituas للمتجر؟",
-    "a": "يرد Gituas على تعليقات ورسائل فيسبوك وإنستغرام الخاصة بمتجرك بالكردية والعربية، ويجمع الطلبات داخل المحادثة، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. وينشر أيضاً على فيسبوك وإنستغرام وتيك توك ويوتيوب، ويرد على واتساب ضمن نافذة الـ٢٤ ساعة. وما لا يفهمه يصل إليك.",
+    "a": "يرد Gituas على تعليقات ورسائل فيسبوك وإنستغرام الخاصة بمتجرك بالكردية والعربية، ويجمع الطلبات داخل المحادثة، وينتج إعلانات فيديو وصوراً بالذكاء الاصطناعي. وينشر أيضاً على فيسبوك وإنستغرام وتيك توك ويوتيوب وقنوات تيليغرام، ويرد على واتساب ضمن نافذة الـ٢٤ ساعة. وما لا يفهمه يصل إليك.",
     "speakable": true,
     "list": {
      "ordered": false,
@@ -143,7 +143,7 @@
       "الرسائل المباشرة: ردود بلغة المشتري وكتابته.",
       "الرسائل الصوتية والطلبات: تُقرأ الرسائل الصوتية الكردية في الخطط المدفوعة، وتُجمع تفاصيل الطلب داخل المحادثة.",
       "إعلانات الفيديو والصور: تُصنع بالذكاء الاصطناعي لمنتجاتك، في الخطط المدفوعة.",
-      "النشر: منشور واحد إلى فيسبوك وإنستغرام وتيك توك ويوتيوب، مع وصف بالذكاء الاصطناعي ووسوم المدن."
+      "النشر: منشور واحد إلى فيسبوك وإنستغرام وتيك توك ويوتيوب وقنوات تيليغرام، مع وصف بالذكاء الاصطناعي ووسوم المدن."
      ]
     },
     "link": {
@@ -157,7 +157,7 @@
     "a": "في أي بلد: يعمل التطبيق والدردشة وموصّل MCP من أي مكان. أضف https://gituas.com/mcp في Claude واربط حساباً واطلب منه النشر أو الجدولة أو الردّ على التعليقات. تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية. وأسعار الخطط بالدولار وتُدفع عبر Wayl.",
     "link": {
      "path": "/mcp",
-     "label": "خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب"
+     "label": "خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام"
     }
    }
   ],

@@ -3,7 +3,7 @@
  "en": {
   "slug": "ai-replies-without-inventing-prices",
   "published": "2026-10-14",
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "title": "Can AI answer customers without making up prices?",
   "metaTitle": "Can AI Answer Customers Without Making Up Prices? | Gituas",
   "metaDescription": "How Gituas checks every number in an AI reply against your data and instructions, hands hard cases to you, keeps replies inside your plan and needs Confirm.",
@@ -38,7 +38,7 @@
     "paragraphs": [
      "Four kinds: complaints, abuse, haggling, and messages Gituas cannot make out. These are handed to the owner on a \"needs you\" or \"unclear\" list instead of being answered by guesswork.",
      "A complaint is about the relationship with a customer, and haggling is a decision about the owner's money. Both belong to the owner.",
-     "Voice notes are a related case. On paid plans, Gituas reads buyers' voice notes from Instagram and Messenger in Kurdish with speech recognition. Speech recognition can mishear, and unclear voice notes are flagged. The audio is sent to a speech-recognition service and only the text is kept (see the privacy policy). Gituas reads each message in order to answer it, and messages are processed by the AI providers named in the privacy policy.",
+     "Voice notes are a related case. On paid plans, Gituas reads buyers' voice notes from Instagram, Messenger and Telegram in Kurdish with speech recognition. Speech recognition can mishear, and unclear voice notes are flagged. The audio is sent to a speech-recognition service and only the text is kept (see the privacy policy). Gituas reads each message in order to answer it, and messages are processed by the AI providers named in the privacy policy.",
      "A message on that list is waiting for the owner, so someone has to read it. Gituas does not replace the owner's judgement. It only separates the routine questions from the ones that need it."
     ]
    },
@@ -123,7 +123,7 @@
  "ku": {
   "slug": "ai-replies-without-inventing-prices",
   "published": "2026-10-14",
-  "updated": "2026-12-09",
+  "updated": "2026-12-21",
   "title": "ئایا AI دەتوانێت وەڵامی کڕیاران بداتەوە بێ ئەوەی نرخ هەڵبەستێت؟",
   "metaTitle": "ئایا AI بێ هەڵبەستنی نرخ وەڵامی کڕیاران دەداتەوە؟ | گیتواس",
   "metaDescription": "گیتواس هەموو ژمارەیەکی وەڵامی AI لەگەڵ زانیاری و ڕێنماییەکانی تۆ دەپشکنێت، حاڵەتە قورسەکان دەداتە تۆ، وەڵامەکان لەناو پلانەکەتدا دەهێڵێتەوە.",
@@ -158,7 +158,7 @@
     "paragraphs": [
      "چوار جۆر: گلەیی، جنێو، نرخ شکاندن، و ئەو نامانەی گیتواس لێیان تێناگات. ئەمانە بۆ خاوەنەکە دەخرێنە لیستی «چاوەڕێی تۆن» یان «ڕوون نییە»، نەک بە حەدس وەڵام بدرێنەوە.",
      "گلەیی دەربارەی پەیوەندی لەگەڵ کڕیارە، و نرخ شکاندن بڕیارێکە دەربارەی پارەی خاوەنەکە. هەردووکیان دەکەونە ئەستۆی خاوەنەکە.",
-     "نامەی دەنگیش حاڵەتێکی نزیکە. لە پلانە بە پارەکاندا گیتواس بە ناسینەوەی دەنگ لە نامە دەنگییە کوردییەکانی کڕیاران لە ئینستاگرام و مەسێنجەر تێدەگات. ناسینەوەی دەنگ دەکرێت هەڵە بیبیستێت، و نامە دەنگییە ڕوون نەبووەکان نیشانە دەکرێن. دەنگەکە بۆ خزمەتگوزارییەکی ناسینەوەی دەنگ دەنێردرێت و تەنها دەقەکەی هەڵدەگیرێت (سیاسەتی تایبەتمەندی ببینە). گیتواس هەر نامەیەک دەخوێنێتەوە بۆ ئەوەی وەڵامی بداتەوە، و نامەکان لەلایەن دابینکەرانی AI کە ناویان لە سیاسەتی تایبەتمەندیدا هاتووە پرۆسێس دەکرێن.",
+     "نامەی دەنگیش حاڵەتێکی نزیکە. لە پلانە بە پارەکاندا گیتواس بە ناسینەوەی دەنگ لە نامە دەنگییە کوردییەکانی کڕیاران لە ئینستاگرام، مەسێنجەر و تێلێگرام تێدەگات. ناسینەوەی دەنگ دەکرێت هەڵە بیبیستێت، و نامە دەنگییە ڕوون نەبووەکان نیشانە دەکرێن. دەنگەکە بۆ خزمەتگوزارییەکی ناسینەوەی دەنگ دەنێردرێت و تەنها دەقەکەی هەڵدەگیرێت (سیاسەتی تایبەتمەندی ببینە). گیتواس هەر نامەیەک دەخوێنێتەوە بۆ ئەوەی وەڵامی بداتەوە، و نامەکان لەلایەن دابینکەرانی AI کە ناویان لە سیاسەتی تایبەتمەندیدا هاتووە پرۆسێس دەکرێن.",
      "نامەیەک لەو لیستەدا چاوەڕێی خاوەنەکەیە، بۆیە دەبێت کەسێک بیخوێنێتەوە. گیتواس شوێنی بڕیاردانی خاوەنەکە ناگرێتەوە. تەنها پرسیارە ئاساییەکان جیا دەکاتەوە لەوانەی پێویستیان بە خاوەنەکەیە."
     ]
    },
@@ -243,7 +243,7 @@
  "ar": {
   "slug": "ai-replies-without-inventing-prices",
   "published": "2026-10-14",
-  "updated": "2026-12-09",
+  "updated": "2026-12-21",
   "title": "هل يستطيع الذكاء الاصطناعي الرد على الزبائن دون اختلاق الأسعار؟",
   "metaTitle": "هل يجيب الذكاء الاصطناعي الزبائن دون اختلاق أسعار؟ | Gituas",
   "metaDescription": "كيف يفحص Gituas كل رقم في رد الذكاء الاصطناعي مقابل بياناتك وتعليماتك، ويحوّل الحالات الصعبة إليك، ويبقي الردود ضمن خطتك ويطلب «تأكيد».",
@@ -278,7 +278,7 @@
     "paragraphs": [
      "أربعة أنواع: الشكاوى، والإساءة، والمساومة على السعر، والرسائل التي لا يستطيع Gituas فهمها. تُسلَّم هذه إلى صاحب المتجر في قائمة «بانتظارك» أو «غير واضحة» بدل أن يُردّ عليها بالتخمين.",
      "الشكوى تتعلق بالعلاقة مع الزبون، والمساومة قرار يخص مال صاحب المتجر. وكلاهما من شأن صاحب المتجر.",
-     "الرسائل الصوتية حالة قريبة. في الخطط المدفوعة يفهم Gituas الرسائل الصوتية للمشترين على إنستغرام وماسنجر بالكردية باستخدام التعرّف على الكلام. وقد يخطئ التعرّف على الكلام في السماع، وتُعلَّم الرسائل غير الواضحة. يُرسَل الصوت إلى خدمة للتعرّف على الكلام ولا يُحتفظ إلا بالنص (راجع سياسة الخصوصية). ويقرأ Gituas كل رسالة ليردّ عليها، وتُعالَج الرسائل لدى مزوّدي الذكاء الاصطناعي المذكورين في سياسة الخصوصية.",
+     "الرسائل الصوتية حالة قريبة. في الخطط المدفوعة يفهم Gituas الرسائل الصوتية للمشترين على إنستغرام وماسنجر وتيليغرام بالكردية باستخدام التعرّف على الكلام. وقد يخطئ التعرّف على الكلام في السماع، وتُعلَّم الرسائل غير الواضحة. يُرسَل الصوت إلى خدمة للتعرّف على الكلام ولا يُحتفظ إلا بالنص (راجع سياسة الخصوصية). ويقرأ Gituas كل رسالة ليردّ عليها، وتُعالَج الرسائل لدى مزوّدي الذكاء الاصطناعي المذكورين في سياسة الخصوصية.",
      "الرسالة في تلك القائمة تنتظر صاحب المتجر، فلا بد أن يقرأها شخص. لا يحلّ Gituas محلّ حكم صاحب المتجر، بل يفصل الأسئلة الروتينية عن تلك التي تحتاجه."
     ]
    },

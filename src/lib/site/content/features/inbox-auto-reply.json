@@ -1,13 +1,13 @@
 {
  "slug": "inbox-auto-reply",
  "published": "2026-12-09",
- "updated": "2026-12-09",
+ "updated": "2026-12-21",
  "en": {
   "slug": "inbox-auto-reply",
-  "metaTitle": "AI inbox replies for Messenger, Instagram and WhatsApp",
-  "metaDescription": "Gituas answers direct messages on Messenger, Instagram and WhatsApp in the language the buyer used, collects the order and hands hard cases to you.",
-  "h1": "AI replies to direct messages on Messenger, Instagram and WhatsApp",
-  "answer": "Gituas answers direct messages on Messenger, Instagram and a connected WhatsApp Business number, in the language and script the buyer used: Sorani or Badini Kurdish, Arabic, or Kurdish in Latin letters. It collects the order step by step and hands complaints, haggling, abuse and unclear messages to you. Every number in a reply is checked first.",
+  "metaTitle": "AI inbox replies for Messenger, Instagram, WhatsApp, Telegram",
+  "metaDescription": "Gituas answers direct messages on Messenger, Instagram, WhatsApp and Telegram in the buyer's language, collects the order and hands hard cases to you.",
+  "h1": "AI replies to direct messages on Messenger, Instagram, WhatsApp and Telegram",
+  "answer": "Gituas answers direct messages on Messenger, Instagram, a connected WhatsApp Business number and a Telegram bot, in the language and script the buyer used: Sorani or Badini Kurdish, Arabic, or Kurdish in Latin letters. It collects the order step by step and hands complaints, haggling, abuse and unclear messages to you. Every number in a reply is checked first.",
   "details": [
    {
     "h2": "How a conversation goes",
@@ -19,8 +19,8 @@
    {
     "h2": "Rules of each channel",
     "paragraphs": [
-     "On Facebook and Instagram, Meta allows a free-form message only within 24 hours after the buyer's last message. On WhatsApp, Gituas answers within WhatsApp's 24-hour rule: a buyer's message opens a 24-hour window for replies. Gituas follows both rules, and Meta's current documentation applies if they change.",
-     "On paid plans, a buyer's voice note on Instagram or Messenger is read in Kurdish by speech recognition and answered. Speech recognition can mishear, so unclear notes are flagged for you."
+     "On Facebook and Instagram, Meta allows a free-form message only within 24 hours after the buyer's last message. On WhatsApp, Gituas answers within WhatsApp's 24-hour rule: a buyer's message opens a 24-hour window for replies. Gituas follows both rules, and Meta's current documentation applies if they change. Telegram has no 24-hour window, but a bot can write only to people who started a chat with it, in private chats, and it rests for 30 minutes after you answer a chat by hand.",
+     "On paid plans, a buyer's voice note on Instagram, Messenger or Telegram is read in Kurdish by speech recognition and answered. Speech recognition can mishear, so unclear notes are flagged for you."
     ]
    },
    {
@@ -31,7 +31,7 @@
    }
   ],
   "steps": [
-   "Connect your Facebook Page, Instagram professional account or WhatsApp Business number.",
+   "Connect your Facebook Page, Instagram professional account, WhatsApp Business number or Telegram bot.",
    "Add your products with their names, prices and sizes, and write how Gituas should talk, including how to speak about price and any delivery fee you want quoted.",
    "Turn on replies for the shop and watch the first conversations yourself.",
    "Open the needs-you list and the Orders list every day, because the routine is answered and the exceptions wait for you."
@@ -40,7 +40,8 @@
    "It does not message a buyer outside the 24-hour window with a free-form message.",
    "It does not send a WhatsApp marketing message to a list of customers. WhatsApp marketing broadcasts are coming soon.",
    "It does not check that your own product data is right. A wrong price in the data would be repeated.",
-   "It does not understand every voice note. Speech recognition can mishear, and unclear notes are flagged."
+   "It does not understand every voice note. Speech recognition can mishear, and unclear notes are flagged.",
+  "It does not write first to a person on Telegram who has not started the bot, and it does not answer in Telegram groups."
   ],
   "faq": [
    {
@@ -52,8 +53,12 @@
     "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule. Outside that window only an approved template can be sent, and only to a customer who wrote first."
    },
    {
+    "q": "Does it answer on Telegram?",
+    "a": "Yes, on a Telegram bot you create yourself in @BotFather and connect on the Telegram page. It answers private chats in the buyer's language, reads voice notes and pictures on paid plans, and hands hard cases to you. Telegram has no 24-hour window, but a bot can write only to people who started the chat."
+   },
+   {
     "q": "Can it read voice notes?",
-    "a": "Yes, on paid plans, in Kurdish on Instagram and Messenger. Speech recognition can mishear, so unclear notes are flagged."
+    "a": "Yes, on paid plans, in Kurdish on Instagram, Messenger and Telegram. Speech recognition can mishear, so unclear notes are flagged."
    },
    {
     "q": "What does it cost?",
@@ -64,10 +69,10 @@
  },
  "ku": {
   "slug": "inbox-auto-reply",
-  "metaTitle": "وەڵامی AI بۆ نامەکانی مەسێنجەر، ئینستاگرام و واتساپ",
-  "metaDescription": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و واتساپ دەداتەوە بەو زمانەی کڕیار بەکاری هێناوە، داواکارییەکە کۆدەکاتەوە و حاڵەتە قورسەکان دەداتە دەست تۆ.",
-  "h1": "وەڵامی AI بۆ نامەکانی مەسێنجەر، ئینستاگرام و واتساپ",
-  "answer": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و ژمارەی واتساپ بیزنسی بەستراو دەداتەوە، بەو زمان و نووسینەی کڕیار بەکاری هێناوە: کوردیی سۆرانی یان بادینی، عەرەبی، یان کوردی بە پیتی لاتینی. بە دەنگی تۆ دەنووسێت، وردەکارییەکانی داواکاری هەنگاو بە هەنگاو دەپرسێت، و سکاڵا و نرخ لێکردنەوە و جنێو و نامەی نادیار دەداتە دەست تۆ. هەموو ژمارەیەک لە وەڵامێکدا پێش ناردن بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
+  "metaTitle": "وەڵامی AI بۆ نامەکانی مەسێنجەر، ئینستاگرام، واتساپ و تێلێگرام",
+  "metaDescription": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و واتساپ و تێلێگرام دەداتەوە بە زمانی کڕیار، داواکارییەکە کۆدەکاتەوە و حاڵەتە قورسەکان دەداتە دەست تۆ.",
+  "h1": "وەڵامی AI بۆ نامەکانی مەسێنجەر، ئینستاگرام، واتساپ و تێلێگرام",
+  "answer": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و ژمارەی واتساپ بیزنسی بەستراو و بۆتێکی تێلێگرام دەداتەوە، بەو زمان و نووسینەی کڕیار بەکاری هێناوە: کوردیی سۆرانی یان بادینی، عەرەبی، یان کوردی بە پیتی لاتینی. بە دەنگی تۆ دەنووسێت، وردەکارییەکانی داواکاری هەنگاو بە هەنگاو دەپرسێت، و سکاڵا و نرخ لێکردنەوە و جنێو و نامەی نادیار دەداتە دەست تۆ. هەموو ژمارەیەک لە وەڵامێکدا پێش ناردن بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
   "details": [
    {
     "h2": "چۆن گفتوگۆیەک دەڕوات",
@@ -79,8 +84,8 @@
    {
     "h2": "یاساکانی هەر کەناڵێک",
     "paragraphs": [
-     "لە فەیسبووک و ئینستاگرام، میتا نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار ڕێگە دەدات. لە واتساپ، گیتواس لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپ وەڵام دەداتەوە: نامەی کڕیار پەنجەرەیەکی ٢٤ کاتژمێری بۆ وەڵام دەکاتەوە. گیتواس هەردوو یاساکە پەیڕەو دەکات، و ئەگەر بگۆڕدرێن بەڵگەنامەی ئێستای میتا جێبەجێ دەکرێت.",
-     "لە پلانە پارەدراوەکان، نامەی دەنگیی کڕیار لە ئینستاگرام یان مەسێنجەر بە کوردی بە ناسینەوەی قسە دەخوێنرێتەوە و وەڵام دەدرێتەوە. ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامە نادیارەکان بۆ تۆ نیشانە دەکرێن."
+     "لە فەیسبووک و ئینستاگرام، میتا نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار ڕێگە دەدات. لە واتساپ، گیتواس لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپ وەڵام دەداتەوە: نامەی کڕیار پەنجەرەیەکی ٢٤ کاتژمێری بۆ وەڵام دەکاتەوە. گیتواس هەردوو یاساکە پەیڕەو دەکات، و ئەگەر بگۆڕدرێن بەڵگەنامەی ئێستای میتا جێبەجێ دەکرێت. تێلێگرام پەنجەرەی ٢٤ کاتژمێری نییە، بەڵام بۆت تەنها دەتوانێت بنووسێت بۆ ئەو کەسانەی چاتیان لەگەڵی دەستپێکردووە، لە چاتی تایبەتدا، و دوای ئەوەی خۆت بە دەست چاتێک وەڵام دەدەیتەوە ٣٠ خولەک دەحەسێتەوە.",
+     "لە پلانە پارەدراوەکان، نامەی دەنگیی کڕیار لە ئینستاگرام، مەسێنجەر یان تێلێگرام بە کوردی بە ناسینەوەی قسە دەخوێنرێتەوە و وەڵام دەدرێتەوە. ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامە نادیارەکان بۆ تۆ نیشانە دەکرێن."
     ]
    },
    {
@@ -91,7 +96,7 @@
    }
   ],
   "steps": [
-   "پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام یان ژمارەی واتساپ بیزنسەکەت ببەستەوە.",
+   "پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام، ژمارەی واتساپ بیزنس یان بۆتی تێلێگرامەکەت ببەستەوە.",
    "بەرهەمەکانت بە ناو و نرخ و قەبارەوە زیاد بکە، و بنووسە گیتواس چۆن قسە بکات، لەوانە چۆن باسی نرخ بکات و هەر کرێی گەیاندنێک کە دەتەوێت بیڵێت.",
    "وەڵامدانەوە بۆ دوکانەکە بکەرەوە و یەکەم گفتوگۆکان خۆت چاودێری بکە.",
    "هەموو ڕۆژێک لیستی «پێویستی بە تۆیە» و لیستی داواکارییەکان بکەرەوە، چونکە ئەوەی ئاسایییە وەڵام دەدرێتەوە و ئەوەی جیاوازە چاوەڕێی تۆیە."
@@ -100,7 +105,8 @@
    "لە دەرەوەی پەنجەرەی ٢٤ کاتژمێر نامەی ئازاد بۆ کڕیار نانێرێت.",
    "نامەی بازاڕگەریی واتساپ بۆ لیستێک کڕیار نانێرێت. بڵاوکراوەی بازاڕگەریی واتساپ بەم زووانە دێت.",
    "ناپشکنێت ئایا داتای بەرهەمی خۆت ڕاستە. نرخێکی هەڵە لە داتاکەدا دووبارە دەکرێتەوە.",
-   "هەموو نامەیەکی دەنگی تێناگات. ناسینەوەی قسە دەتوانێت هەڵە بگات، و نامە نادیارەکان نیشانە دەکرێن."
+   "هەموو نامەیەکی دەنگی تێناگات. ناسینەوەی قسە دەتوانێت هەڵە بگات، و نامە نادیارەکان نیشانە دەکرێن.",
+  "لە تێلێگرام پێش ئەوەی کەسێک بۆتەکە دەستپێبکات بۆی نانووسێت، و لە گرووپەکانی تێلێگرام وەڵام نادات."
   ],
   "faq": [
    {
@@ -112,8 +118,12 @@
     "a": "بەڵێ، لەسەر ژمارەی واتساپ بیزنسی بەستراو، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپ. لە دەرەوەی ئەو پەنجەرەیە تەنها قاڵبی پەسەندکراو دەنێردرێت، و تەنها بۆ کڕیارێک کە سەرەتا نووسیبێتی."
    },
    {
+    "q": "ئایا لە تێلێگرام وەڵام دەداتەوە؟",
+    "a": "بەڵێ، لەسەر بۆتێکی تێلێگرام کە خۆت لە @BotFather دروستی دەکەیت و لە پەڕەی تێلێگرام دەیبەستیتەوە. لە چاتە تایبەتەکان بە زمانی کڕیار وەڵام دەداتەوە، لە پلانە پارەدارەکاندا نامە دەنگی و وێنە دەخوێنێتەوە، و حاڵەتە قورسەکان دەداتە دەست تۆ. تێلێگرام پەنجەرەی ٢٤ کاتژمێری نییە، بەڵام بۆت تەنها دەتوانێت بنووسێت بۆ ئەو کەسانەی چاتیان دەستپێکردووە."
+   },
+   {
     "q": "ئایا دەتوانێت نامەی دەنگی بخوێنێتەوە؟",
-    "a": "بەڵێ، لە پلانە پارەدراوەکان، بە کوردی لە ئینستاگرام و مەسێنجەر. ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامە نادیارەکان نیشانە دەکرێن."
+    "a": "بەڵێ، لە پلانە پارەدراوەکان، بە کوردی لە ئینستاگرام، مەسێنجەر و تێلێگرام. ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامە نادیارەکان نیشانە دەکرێن."
    },
    {
     "q": "نرخی چییە؟",
@@ -124,10 +134,10 @@
  },
  "ar": {
   "slug": "inbox-auto-reply",
-  "metaTitle": "ردود الذكاء الاصطناعي على رسائل ماسنجر وإنستغرام وواتساب",
-  "metaDescription": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وواتساب بلغة المشتري، ويجمع الطلب، ويسلّمك الحالات الصعبة بدل أن يخمّن.",
-  "h1": "ردود الذكاء الاصطناعي على الرسائل المباشرة في ماسنجر وإنستغرام وواتساب",
-  "answer": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وعلى رقم واتساب للأعمال المربوط، بلغة المشتري وكتابته: الكردية السورانية أو البادينية، أو العربية، أو الكردية بالحروف اللاتينية. يكتب بنبرتك، ويسأل عن تفاصيل الطلب خطوة خطوة، ويسلّمك الشكاوى والمساومة والإساءة والرسائل غير الواضحة. ويُتحقق من كل رقم في الرد مقابل بيانات منتجك وتعليماتك قبل إرساله.",
+  "metaTitle": "ردود ذكية على رسائل ماسنجر وإنستغرام وواتساب وتيليغرام",
+  "metaDescription": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وواتساب وتيليغرام بلغة المشتري، ويجمع الطلب، ويسلّمك الحالات الصعبة بدل أن يخمّن.",
+  "h1": "ردود الذكاء الاصطناعي على الرسائل المباشرة في ماسنجر وإنستغرام وواتساب وتيليغرام",
+  "answer": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وعلى رقم واتساب للأعمال المربوط وعلى بوت تيليغرام، بلغة المشتري وكتابته: الكردية السورانية أو البادينية، أو العربية، أو الكردية بالحروف اللاتينية. يكتب بنبرتك، ويسأل عن تفاصيل الطلب خطوة خطوة، ويسلّمك الشكاوى والمساومة والإساءة والرسائل غير الواضحة. ويُتحقق من كل رقم في الرد مقابل بيانات منتجك وتعليماتك قبل إرساله.",
   "details": [
    {
     "h2": "كيف تسير المحادثة",
@@ -139,8 +149,8 @@
    {
     "h2": "قواعد كل قناة",
     "paragraphs": [
-     "في فيسبوك وإنستغرام تسمح Meta برسالة حرة خلال ٢٤ ساعة فقط من آخر رسالة للمشتري. وفي واتساب يرد Gituas ضمن قاعدة الـ٢٤ ساعة في واتساب: رسالة المشتري تفتح نافذة ٢٤ ساعة للرد. ويلتزم Gituas بالقاعدتين، وتسري وثائق Meta الحالية إن تغيرتا.",
-     "وفي الخطط المدفوعة تُقرأ الرسالة الصوتية للمشتري على إنستغرام أو ماسنجر بالكردية بالتعرف على الكلام ويُردّ عليها. وقد يخطئ التعرف على الكلام في السماع، فتُوسم الرسائل غير الواضحة لتراجعها أنت."
+     "في فيسبوك وإنستغرام تسمح Meta برسالة حرة خلال ٢٤ ساعة فقط من آخر رسالة للمشتري. وفي واتساب يرد Gituas ضمن قاعدة الـ٢٤ ساعة في واتساب: رسالة المشتري تفتح نافذة ٢٤ ساعة للرد. ويلتزم Gituas بالقاعدتين، وتسري وثائق Meta الحالية إن تغيرتا. ولا توجد في تيليغرام نافذة ٢٤ ساعة، لكن البوت لا يكتب إلا للأشخاص الذين بدأوا المحادثة معه، في المحادثات الخاصة، ويستريح ٣٠ دقيقة بعد أن تجيب أنت على محادثة بيدك.",
+     "وفي الخطط المدفوعة تُقرأ الرسالة الصوتية للمشتري على إنستغرام أو ماسنجر أو تيليغرام بالكردية بالتعرف على الكلام ويُردّ عليها. وقد يخطئ التعرف على الكلام في السماع، فتُوسم الرسائل غير الواضحة لتراجعها أنت."
     ]
    },
    {
@@ -151,7 +161,7 @@
    }
   ],
   "steps": [
-   "اربط صفحة فيسبوك أو حساب إنستغرام الاحترافي أو رقم واتساب للأعمال.",
+   "اربط صفحة فيسبوك أو حساب إنستغرام الاحترافي أو رقم واتساب للأعمال أو بوت تيليغرام.",
    "أضف منتجاتك بأسمائها وأسعارها ومقاساتها، واكتب كيف يتحدث Gituas، بما في ذلك كيف يتكلم عن السعر وأي أجرة توصيل تريد ذكرها.",
    "فعّل الردود للمتجر وراقب المحادثات الأولى بنفسك.",
    "افتح قائمة «تحتاج إليك» وقائمة الطلبات كل يوم، فالروتيني يُجاب عنه والاستثناءات تنتظرك."
@@ -160,7 +170,8 @@
    "لا يراسل مشترياً برسالة حرة خارج نافذة الـ٢٤ ساعة.",
    "لا يرسل رسالة تسويقية على واتساب إلى قائمة زبائن. وبث واتساب التسويقي سيتوفر قريباً.",
    "لا يتحقق من صحة بيانات منتجك. والسعر الخاطئ في البيانات سيتكرر.",
-   "لا يفهم كل رسالة صوتية. فقد يخطئ التعرف على الكلام، وتُوسم الرسائل غير الواضحة."
+   "لا يفهم كل رسالة صوتية. فقد يخطئ التعرف على الكلام، وتُوسم الرسائل غير الواضحة.",
+  "لا يكتب أولاً لشخص على تيليغرام لم يبدأ البوت، ولا يرد في مجموعات تيليغرام."
   ],
   "faq": [
    {
@@ -172,8 +183,12 @@
     "a": "نعم، على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب. وخارج هذه النافذة لا يُرسل إلا قالب معتمد، ولزبون كتب أولاً فقط."
    },
    {
+    "q": "هل يرد على تيليغرام؟",
+    "a": "نعم، على بوت تيليغرام تنشئه بنفسك في @BotFather وتربطه في صفحة تيليغرام. يرد على المحادثات الخاصة بلغة المشتري، ويقرأ الرسائل الصوتية والصور في الخطط المدفوعة، ويسلّمك الحالات الصعبة. ولا توجد في تيليغرام نافذة ٢٤ ساعة، لكن البوت لا يكتب إلا لمن بدأ المحادثة."
+   },
+   {
     "q": "هل يستطيع قراءة الرسائل الصوتية؟",
-    "a": "نعم، في الخطط المدفوعة، بالكردية على إنستغرام وماسنجر. وقد يخطئ التعرف على الكلام، فتُوسم الرسائل غير الواضحة."
+    "a": "نعم، في الخطط المدفوعة، بالكردية على إنستغرام وماسنجر وتيليغرام. وقد يخطئ التعرف على الكلام، فتُوسم الرسائل غير الواضحة."
    },
    {
     "q": "كم التكلفة؟",

@@ -1,6 +1,6 @@
 {
  "page": "facts",
- "updated": "2026-12-14",
+ "updated": "2026-12-21",
  "en": {
   "definition": {
    "id": "definition",
@@ -9,13 +9,13 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok and YouTube."
+   "text": "Gituas is an AI assistant for creators and businesses on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, makes video ads and pictures, and posts to Facebook, Instagram, TikTok, YouTube and Telegram channels."
   },
   "blocks": [
    {
     "id": "what-is-gituas-mcp",
     "q": "What is the Gituas MCP server?",
-    "a": "The Gituas MCP server is one address, https://gituas.com/mcp, that lets an AI app such as Claude or ChatGPT use the Facebook, Instagram, TikTok, YouTube and WhatsApp accounts you connected. It has {tools} tools, signs in with OAuth, and acts only with the permissions you grant.",
+    "a": "The Gituas MCP server is one address, https://gituas.com/mcp, that lets an AI app such as Claude or ChatGPT use the Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram accounts you connected. It has {tools} tools, signs in with OAuth, and acts only with the permissions you grant.",
     "speakable": true,
     "link": {
      "path": "/mcp",
@@ -31,13 +31,13 @@
    "alternateNames": [
     "Gituas"
    ],
-   "text": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و بزنسانەی لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە."
+   "text": "گیتواس یاریدەدەرێکی زیرەکیی دەستکردە بۆ ئەو ئەکاونت و بزنسانەی لە فەیسبووک و ئینستاگرام دەفرۆشن. بە کوردی و عەرەبی و ئینگلیزی وەڵامی کۆمێنت و نامەکان دەداتەوە، داواکارییەکان کۆدەکاتەوە، ڤیدیۆی ڕیکلام و وێنە دروست دەکات، و لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام بڵاو دەکاتەوە."
   },
   "blocks": [
    {
     "id": "what-is-gituas-mcp",
     "q": "سێرڤەری MCPی گیتواس چییە؟",
-    "a": "سێرڤەری MCPی گیتواس یەک ناونیشانە، https://gituas.com/mcp، کە ئەپێکی AI وەک Claude یان ChatGPT دەتوانێت ئەو ئەکاونتانەی فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و واتساپ بەکاربهێنێت کە بەستووتنەوە. {tools} ئامرازی هەیە، بە OAuth دەچیتە ژوورەوە، و تەنها بەو مۆڵەتانە کار دەکات کە تۆ دەیاندەیت.",
+    "a": "سێرڤەری MCPی گیتواس یەک ناونیشانە، https://gituas.com/mcp، کە ئەپێکی AI وەک Claude یان ChatGPT دەتوانێت ئەو ئەکاونتانەی فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و واتساپ و تێلێگرام بەکاربهێنێت کە بەستووتنەوە. {tools} ئامرازی هەیە، بە OAuth دەچیتە ژوورەوە، و تەنها بەو مۆڵەتانە کار دەکات کە تۆ دەیاندەیت.",
     "speakable": true,
     "link": {
      "path": "/mcp",
@@ -54,13 +54,13 @@
     "جيتواس",
     "گیتواس"
    ],
-   "text": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب."
+   "text": "Gituas مساعد بالذكاء الاصطناعي لأصحاب الحسابات والمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام. يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو وصوراً، وينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب وقنوات تيليغرام."
   },
   "blocks": [
    {
     "id": "what-is-gituas-mcp",
     "q": "ما هو خادم MCP من Gituas؟",
-    "a": "خادم MCP من Gituas عنوان واحد، https://gituas.com/mcp، يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT استخدام حسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب التي ربطتها. فيه {tools} أداة، ويسجّل الدخول عبر OAuth، ولا يعمل إلا بالصلاحيات التي تمنحها.",
+    "a": "خادم MCP من Gituas عنوان واحد، https://gituas.com/mcp، يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT استخدام حسابات فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام التي ربطتها. فيه {tools} أداة، ويسجّل الدخول عبر OAuth، ولا يعمل إلا بالصلاحيات التي تمنحها.",
     "speakable": true,
     "link": {
      "path": "/mcp",

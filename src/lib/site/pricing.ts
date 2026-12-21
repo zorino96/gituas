@@ -9,6 +9,7 @@ import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { AI_USD, MCP_LATER_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { unitsFor, type Units } from "@/lib/billing/units";
+import { MAX_TG_CHANNELS, TG_ALBUM_MAX, TG_ALBUM_MIN, TG_DESC_MAX, TG_FILE_UPLOAD_MAX, TG_NAME_MAX, TG_PHOTO_UPLOAD_MAX, TG_SHORT_MAX } from "@/lib/telegram/rules";
 import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 
@@ -157,6 +158,15 @@ export function fillFacts(text: string, lang: "en" | "ku" | "ar", f: PricingFact
     "usd:MCP": f.mcp.find((r) => r.plan === "UNLIMITED")?.price,
     "topup:MIN": Math.min(...f.topups.map((t) => t.usd)),
     "topup:MAX": Math.max(...f.topups.map((t) => t.usd)),
+    // Telegram: the limits of src/lib/telegram/rules.ts, so no page types one of them.
+    tgChannels: MAX_TG_CHANNELS,
+    tgAlbumMin: TG_ALBUM_MIN,
+    tgAlbumMax: TG_ALBUM_MAX,
+    tgName: TG_NAME_MAX,
+    tgShort: TG_SHORT_MAX,
+    tgDesc: TG_DESC_MAX,
+    tgPhotoMb: TG_PHOTO_UPLOAD_MAX / (1024 * 1024),
+    tgFileMb: TG_FILE_UPLOAD_MAX / (1024 * 1024),
   };
   for (const r of f.plans) {
     values[`usd:${r.plan}`] = r.price;

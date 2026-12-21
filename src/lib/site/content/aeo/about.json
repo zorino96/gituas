@@ -1,12 +1,12 @@
 {
  "page": "about",
- "updated": "2026-12-14",
+ "updated": "2026-12-21",
  "en": {
   "blocks": [
    {
     "id": "who-makes-gituas",
     "q": "Who makes Gituas?",
-    "a": "Gituas is an independent product for sellers. It is not made, endorsed or sponsored by Meta, TikTok or Google, and Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners. To reach the team, email hello@gituas.com or write to support on WhatsApp, in Kurdish, Arabic or English.",
+    "a": "Gituas is an independent product for sellers. It is not made, endorsed or sponsored by Meta, TikTok, Telegram or Google, and Facebook, Instagram, WhatsApp, TikTok, YouTube and Telegram are trademarks of their owners. To reach the team, email hello@gituas.com or write to support on WhatsApp, in Kurdish, Arabic or English.",
     "speakable": true
    }
   ]
@@ -16,7 +16,7 @@
    {
     "id": "who-makes-gituas",
     "q": "گیتواس لەلایەن کێوە دروست کراوە؟",
-    "a": "گیتواس بەرهەمێکی سەربەخۆیە بۆ فرۆشیاران. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت، و فەیسبووک و ئینستاگرام و واتساپ و تیکتۆک و یوتیوب نیشانەی بازرگانیی خاوەنەکانیانن. بۆ پەیوەندیکردن بە تیمەکە، ئیمەیڵ بۆ hello@gituas.com بنێرە یان لە واتساپ بۆ پشتگیری بنووسە، بە کوردی، عەرەبی یان ئینگلیزی.",
+    "a": "گیتواس بەرهەمێکی سەربەخۆیە بۆ فرۆشیاران. لەلایەن میتا، تیکتۆک، تێلێگرام یان گووگڵەوە دروست نەکراوە و پشتگیری ناکرێت، و فەیسبووک و ئینستاگرام و واتساپ و تیکتۆک و یوتیوب و تێلێگرام نیشانەی بازرگانیی خاوەنەکانیانن. بۆ پەیوەندیکردن بە تیمەکە، ئیمەیڵ بۆ hello@gituas.com بنێرە یان لە واتساپ بۆ پشتگیری بنووسە، بە کوردی، عەرەبی یان ئینگلیزی.",
     "speakable": true
    }
   ]
@@ -26,7 +26,7 @@
    {
     "id": "who-makes-gituas",
     "q": "من يصنع Gituas؟",
-    "a": "Gituas منتج مستقل للبائعين. لم تصنعه Meta أو TikTok أو Google ولم تدعمه أو ترعه، وفيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية لأصحابها. للتواصل مع الفريق راسل hello@gituas.com أو اكتب إلى الدعم على واتساب، بالكردية أو العربية أو الإنجليزية.",
+    "a": "Gituas منتج مستقل للبائعين. لم تصنعه Meta أو TikTok أو Telegram أو Google ولم تدعمه أو ترعه، وفيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب وتيليغرام علامات تجارية لأصحابها. للتواصل مع الفريق راسل hello@gituas.com أو اكتب إلى الدعم على واتساب، بالكردية أو العربية أو الإنجليزية.",
     "speakable": true
    }
   ]

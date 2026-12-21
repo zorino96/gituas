@@ -1,12 +1,12 @@
 {
  "page": "guides/kurdish-voice-notes-and-orders",
- "updated": "2026-12-09",
+ "updated": "2026-12-21",
  "en": {
   "blocks": [
    {
     "id": "read-kurdish-voice-notes",
     "q": "Can AI read Kurdish voice notes from buyers?",
-    "a": "Yes, on the paid plans. Gituas turns a buyer's Kurdish voice note on Instagram or Messenger into text with speech recognition and answers it like a typed message. Speech recognition can mishear, so an unclear note is flagged for you instead of being guessed at. The Free plan reads no voice notes.",
+    "a": "Yes, on the paid plans. Gituas turns a buyer's Kurdish voice note on Instagram, Messenger or Telegram into text with speech recognition and answers it like a typed message. Speech recognition can mishear, so an unclear note is flagged for you instead of being guessed at. The Free plan reads no voice notes.",
     "speakable": true
    },
    {
@@ -31,7 +31,7 @@
    {
     "id": "read-kurdish-voice-notes",
     "q": "ئایا AI دەتوانێت نامەی دەنگیی کوردیی کڕیاران بخوێنێتەوە؟",
-    "a": "بەڵێ، لە پلانە پارەدارەکاندا. گیتواس نامەی دەنگیی کوردیی کڕیار لە ئینستاگرام یان مەسێنجەر بە ناسینەوەی دەنگ دەکات بە دەق و وەک نامەیەکی نووسراو وەڵامی دەداتەوە. ناسینەوەی دەنگ دەتوانێت هەڵە بیبیستێت، بۆیە نامەی نادیار بۆ تۆ نیشان دەکرێت نەک بە حەدس وەڵام بدرێتەوە. پلانی بەخۆڕایی هیچ نامەیەکی دەنگی ناخوێنێتەوە.",
+    "a": "بەڵێ، لە پلانە پارەدارەکاندا. گیتواس نامەی دەنگیی کوردیی کڕیار لە ئینستاگرام، مەسێنجەر یان تێلێگرام بە ناسینەوەی دەنگ دەکات بە دەق و وەک نامەیەکی نووسراو وەڵامی دەداتەوە. ناسینەوەی دەنگ دەتوانێت هەڵە بیبیستێت، بۆیە نامەی نادیار بۆ تۆ نیشان دەکرێت نەک بە حەدس وەڵام بدرێتەوە. پلانی بەخۆڕایی هیچ نامەیەکی دەنگی ناخوێنێتەوە.",
     "speakable": true
    },
    {
@@ -56,7 +56,7 @@
    {
     "id": "read-kurdish-voice-notes",
     "q": "هل يستطيع الذكاء الاصطناعي قراءة الرسائل الصوتية الكردية من المشترين؟",
-    "a": "نعم، في الخطط المدفوعة. يحوّل Gituas الرسالة الصوتية الكردية للمشتري على إنستغرام أو ماسنجر إلى نص بالتعرّف على الكلام ويردّ عليها كالرسالة المكتوبة. وقد يخطئ التعرّف على الكلام في السماع، لذلك تُوسم الرسالة غير الواضحة لك بدلاً من التخمين. والخطة المجانية لا تقرأ رسائل صوتية.",
+    "a": "نعم، في الخطط المدفوعة. يحوّل Gituas الرسالة الصوتية الكردية للمشتري على إنستغرام أو ماسنجر أو تيليغرام إلى نص بالتعرّف على الكلام ويردّ عليها كالرسالة المكتوبة. وقد يخطئ التعرّف على الكلام في السماع، لذلك تُوسم الرسالة غير الواضحة لك بدلاً من التخمين. والخطة المجانية لا تقرأ رسائل صوتية.",
     "speakable": true
    },
    {

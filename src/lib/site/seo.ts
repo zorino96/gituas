@@ -115,7 +115,7 @@ export const organization = (): Json => ({
   image: { "@id": LOGO_ID },
   alternateName: ["گیتواس", "جيتواس"],
   description:
-    "Gituas is an AI assistant for shops, creators and businesses. It answers comments and messages, collects orders and makes posts and video ads for Facebook, Instagram, TikTok, YouTube and WhatsApp. On WhatsApp it replies inside the 24-hour window.",
+    "Gituas is an AI assistant for shops, creators and businesses. It answers comments and messages, collects orders and makes posts and video ads for Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram. On WhatsApp it replies inside the 24-hour window.",
   email: "hello@gituas.com",
   ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
   contactPoint: {

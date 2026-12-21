@@ -1,7 +1,7 @@
 {
  "slug": "kurdish-arabic-replies",
  "published": "2026-12-09",
- "updated": "2026-12-09",
+ "updated": "2026-12-21",
  "en": {
   "metaTitle": "AI replies in Kurdish and Arabic for shops on Facebook",
   "metaDescription": "Gituas replies to Facebook and Instagram comments and messages in the language and script the buyer used: Sorani, Badini, Kurdish in Latin letters or Arabic.",
@@ -48,7 +48,7 @@
    {
     "h2": "What about voice notes and the interface?",
     "paragraphs": [
-     "On paid plans, a buyer's voice note on Instagram or Messenger is read in Kurdish by speech recognition and answered like a typed message. Speech recognition can mishear, so unclear notes are flagged for you instead of being guessed at.",
+     "On paid plans, a buyer's voice note on Instagram, Messenger or Telegram is read in Kurdish by speech recognition and answered like a typed message. Speech recognition can mishear, so unclear notes are flagged for you instead of being guessed at.",
      "The Gituas interface is in Kurdish (Sorani), Arabic and English, so you and your team can work in the language you prefer. Support answers in Kurdish, Arabic or English."
     ]
    },
@@ -108,7 +108,7 @@
    {
     "h2": "نامەی دەنگی و ڕووکار چۆنن؟",
     "paragraphs": [
-     "لە پلانە پارەدارەکاندا، نامەی دەنگیی کڕیار لە ئینستاگرام یان مەسێنجەر بە ناسینەوەی دەنگ بە کوردی دەخوێنرێتەوە و وەک نامەیەکی نووسراو وەڵام دەدرێتەوە. ناسینەوەی دەنگ دەتوانێت هەڵە بیبیستێت، بۆیە نامەی نادیار بۆ تۆ نیشان دەکرێت نەک بە حەدس وەڵام بدرێتەوە.",
+     "لە پلانە پارەدارەکاندا، نامەی دەنگیی کڕیار لە ئینستاگرام، مەسێنجەر یان تێلێگرام بە ناسینەوەی دەنگ بە کوردی دەخوێنرێتەوە و وەک نامەیەکی نووسراو وەڵام دەدرێتەوە. ناسینەوەی دەنگ دەتوانێت هەڵە بیبیستێت، بۆیە نامەی نادیار بۆ تۆ نیشان دەکرێت نەک بە حەدس وەڵام بدرێتەوە.",
      "ڕووکاری گیتواس بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە، بۆ ئەوەی تۆ و تیمەکەت بەو زمانە کار بکەن کە حەزتان لێیەتی. پشتگیری بە کوردی، عەرەبی یان ئینگلیزی وەڵام دەداتەوە."
     ]
    },
@@ -168,7 +168,7 @@
    {
     "h2": "ماذا عن الرسائل الصوتية والواجهة؟",
     "paragraphs": [
-     "في الخطط المدفوعة تُقرأ الرسالة الصوتية للمشتري على إنستغرام أو ماسنجر بالكردية عبر التعرّف على الكلام، ويُرد عليها كالرسالة المكتوبة. وقد يخطئ التعرّف على الكلام في السماع، لذلك تُوسم الرسائل غير الواضحة لك بدلاً من التخمين.",
+     "في الخطط المدفوعة تُقرأ الرسالة الصوتية للمشتري على إنستغرام أو ماسنجر أو تيليغرام بالكردية عبر التعرّف على الكلام، ويُرد عليها كالرسالة المكتوبة. وقد يخطئ التعرّف على الكلام في السماع، لذلك تُوسم الرسائل غير الواضحة لك بدلاً من التخمين.",
      "واجهة Gituas بالكردية (السورانية) والعربية والإنجليزية، فتعمل أنت وفريقك باللغة التي تفضلونها. ويرد الدعم بالكردية أو العربية أو الإنجليزية."
     ]
    },

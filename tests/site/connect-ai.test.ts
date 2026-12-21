@@ -13,7 +13,7 @@ import { CLAUDE_DIRECTORY_URL, GLAMA_URL, MCP_REGISTRY_URL } from "@/lib/mcp/pub
 import { publicTools } from "@/lib/mcp/catalog";
 import { CHROME } from "@/lib/site/chrome";
 import { pricingFacts } from "@/lib/site/pricing";
-import { MCP_PLATFORMS, SITE_LANGS } from "@/lib/site/langs";
+import { SITE_PLATFORMS, SITE_LANGS } from "@/lib/site/langs";
 import { llmsFullTxt, llmsTxt } from "@/lib/site/llms";
 import { softwareApplication } from "@/lib/site/seo";
 import { landingFor } from "@/lib/site/content";
@@ -35,7 +35,7 @@ describe("Connect your AI page and docs", () => {
   it("groups the tools by platform with a link to each platform page", async () => {
     for (const lang of SITE_LANGS) {
       const html = await render(lang);
-      for (const p of MCP_PLATFORMS) expect(html, `${lang}/${p}`).toContain(`href="/${lang}/mcp/${p}"`);
+      for (const p of SITE_PLATFORMS) expect(html, `${lang}/${p}`).toContain(`href="/${lang}/mcp/${p}"`);
       expect(html).toContain(`href="/${lang}/mcp"`);
     }
   });

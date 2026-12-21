@@ -22,7 +22,7 @@
      },
      {
       "label": "Platforms",
-      "value": "Facebook, Instagram, TikTok, YouTube and WhatsApp. It publishes to Facebook, Instagram, TikTok and YouTube, and on WhatsApp it replies inside WhatsApp's 24-hour window."
+      "value": "Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram. It publishes to Facebook, Instagram, TikTok, YouTube and Telegram channels, and on WhatsApp it replies inside WhatsApp's 24-hour window."
      },
      {
       "label": "Interface languages",
@@ -34,7 +34,7 @@
      },
      {
       "label": "Independence",
-      "value": "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google."
+      "value": "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok, Telegram or Google."
      },
      {
       "label": "Contact",
@@ -88,7 +88,7 @@
      },
      {
       "label": "Tools",
-      "value": "{tools} tools for Facebook, Instagram, WhatsApp, TikTok and YouTube, plus tools that work across platforms."
+      "value": "{tools} tools for Facebook, Instagram, WhatsApp, TikTok and YouTube, plus tools that work across platforms. Telegram has its own set of tools on top of that count."
      },
      {
       "label": "Permissions",
@@ -153,11 +153,11 @@
    },
    {
     "q": "How many tools does the Gituas MCP server have?",
-    "a": "{tools} tools, grouped by platform: Facebook, Instagram, WhatsApp, TikTok and YouTube, plus tools that work across platforms. The address is https://gituas.com/mcp."
+    "a": "{tools} tools, grouped by platform: Facebook, Instagram, WhatsApp, TikTok and YouTube, plus tools that work across platforms. Telegram has its own set of tools on top of that count. The address is https://gituas.com/mcp."
    },
    {
     "q": "Which platforms does Gituas work with?",
-    "a": "Facebook, Instagram, TikTok, YouTube and WhatsApp. TikTok and YouTube follow their own rules, so each post there is approved by the person."
+    "a": "Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram. TikTok and YouTube follow their own rules, so each post there is approved by the person. For Telegram the person creates a bot in @BotFather and pastes its token on the Telegram page."
    },
    {
     "q": "How do I contact Gituas?",
@@ -188,7 +188,7 @@
      },
      {
       "label": "پلاتفۆرمەکان",
-      "value": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ. بۆ فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب بڵاو دەکاتەوە، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریی واتساپ وەڵام دەداتەوە."
+      "value": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرام. بۆ فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام بڵاو دەکاتەوە، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریی واتساپ وەڵام دەداتەوە."
      },
      {
       "label": "زمانەکانی ڕووکار",
@@ -200,7 +200,7 @@
      },
      {
       "label": "سەربەخۆیی",
-      "value": "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری و سپۆنسەر نەکراوە."
+      "value": "گیتواس بەرهەمێکی سەربەخۆیە. لەلایەن میتا، تیکتۆک، تێلێگرام یان گووگڵەوە دروست نەکراوە و پشتگیری و سپۆنسەر نەکراوە."
      },
      {
       "label": "پەیوەندی",
@@ -254,7 +254,7 @@
      },
      {
       "label": "ئامرازەکان",
-      "value": "{tools} ئامراز بۆ فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب، لەگەڵ ئامرازەکانی سەر هەموو پلاتفۆرمەکان."
+      "value": "{tools} ئامراز بۆ فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب، لەگەڵ ئامرازەکانی سەر هەموو پلاتفۆرمەکان. تێلێگرام کۆمەڵە ئامرازێکی تایبەتی خۆی هەیە، سەرەڕای ئەو ژمارەیە."
      },
      {
       "label": "ڕێپێدانەکان",
@@ -319,11 +319,11 @@
    },
    {
     "q": "سێرڤەری MCPی گیتواس چەند ئامرازی هەیە؟",
-    "a": "{tools} ئامراز، دابەشکراو بەپێی پلاتفۆرم: فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب، لەگەڵ ئامرازەکانی سەر هەموو پلاتفۆرمەکان. ناونیشانەکەی: https://gituas.com/mcp"
+    "a": "{tools} ئامراز، دابەشکراو بەپێی پلاتفۆرم: فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب، لەگەڵ ئامرازەکانی سەر هەموو پلاتفۆرمەکان. تێلێگرام کۆمەڵە ئامرازێکی تایبەتی خۆی هەیە، سەرەڕای ئەو ژمارەیە. ناونیشانەکەی: https://gituas.com/mcp"
    },
    {
     "q": "گیتواس لەگەڵ کام پلاتفۆرمەکان کار دەکات؟",
-    "a": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ. تیکتۆک و یوتیوب یاسای خۆیان پەیڕەو دەکەن، بۆیە هەر پۆستێک لەوێ لەلایەن کەسەکەوە پەسەند دەکرێت."
+    "a": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرام. تیکتۆک و یوتیوب یاسای خۆیان پەیڕەو دەکەن، بۆیە هەر پۆستێک لەوێ لەلایەن کەسەکەوە پەسەند دەکرێت. بۆ تێلێگرام کەسەکە بۆتێک لە @BotFather دروست دەکات و تۆکنەکەی لە پەڕەی تێلێگرام دادەنێت."
    },
    {
     "q": "چۆن پەیوەندی بە گیتواسەوە بکەم؟",
@@ -354,7 +354,7 @@
      },
      {
       "label": "المنصات",
-      "value": "فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب. ينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب، ويرد على واتساب داخل نافذة واتساب البالغة ٢٤ ساعة."
+      "value": "فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام. ينشر على فيسبوك وإنستغرام وتيك توك ويوتيوب وقنوات تيليغرام، ويرد على واتساب داخل نافذة واتساب البالغة ٢٤ ساعة."
      },
      {
       "label": "لغات الواجهة",
@@ -366,7 +366,7 @@
      },
      {
       "label": "الاستقلالية",
-      "value": "Gituas منتج مستقل. لم تصنعه Meta أو تيك توك أو Google ولم ترعاه ولم تدعمه."
+      "value": "Gituas منتج مستقل. لم تصنعه Meta أو تيك توك أو Telegram أو Google ولم ترعاه ولم تدعمه."
      },
      {
       "label": "التواصل",
@@ -420,7 +420,7 @@
      },
      {
       "label": "الأدوات",
-      "value": "{tools} أداة لفيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب، إضافة إلى أدوات تعمل عبر المنصات."
+      "value": "{tools} أداة لفيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب، إضافة إلى أدوات تعمل عبر المنصات. ولتيليغرام مجموعة أدواته الخاصة فوق هذا العدد."
      },
      {
       "label": "الأذونات",
@@ -485,11 +485,11 @@
    },
    {
     "q": "كم أداة في خادم MCP من Gituas؟",
-    "a": "{tools} أداة، مجمّعة حسب المنصة: فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب، إضافة إلى أدوات تعمل عبر المنصات. والعنوان https://gituas.com/mcp."
+    "a": "{tools} أداة، مجمّعة حسب المنصة: فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب، إضافة إلى أدوات تعمل عبر المنصات. ولتيليغرام مجموعة أدواته الخاصة فوق هذا العدد. والعنوان https://gituas.com/mcp."
    },
    {
     "q": "مع أي المنصات يعمل Gituas؟",
-    "a": "فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب. وتيك توك ويوتيوب يتبعان قواعدهما، فيوافق الشخص على كل منشور هناك."
+    "a": "فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام. وتيك توك ويوتيوب يتبعان قواعدهما، فيوافق الشخص على كل منشور هناك. وفي تيليغرام ينشئ الشخص بوتاً في @BotFather ويلصق رمزه في صفحة تيليغرام."
    },
    {
     "q": "كيف أتواصل مع Gituas؟",

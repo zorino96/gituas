@@ -1,7 +1,7 @@
 // The shapes of the answer-engine copy (src/lib/site/content/aeo/*.json and content/answers/*.json): short question-and-answer
 // blocks, a one-sentence definition and a how-to, written once per language and rendered by src/app/(site)/_components/aeo-views.tsx.
 
-import type { McpPlatform } from "./langs";
+import type { SitePlatform } from "./langs";
 import type { Qa } from "./types";
 
 export interface AeoList {
@@ -52,7 +52,7 @@ export interface AeoPageCopy {
   howTo?: AeoHowTo;
 }
 
-export type AeoPageKey = "home" | "pricing" | "about" | "connect-ai" | "facts" | "mcp" | `mcp/${McpPlatform}` | `guides/${string}` | `features/${string}` | `compare/${string}`;
+export type AeoPageKey = "home" | "pricing" | "about" | "connect-ai" | "facts" | "mcp" | `mcp/${SitePlatform}` | `guides/${string}` | `features/${string}` | `compare/${string}`;
 
 export interface AeoFile {
   page: AeoPageKey;
@@ -74,7 +74,7 @@ export interface AnswerPageCopy {
   blocks: AnswerBlock[];
   howTo?: AeoHowTo;
   faq: Qa[];
-  related: { guides: string[]; features: string[]; mcp: McpPlatform[] };
+  related: { guides: string[]; features: string[]; mcp: SitePlatform[] };
 }
 
 export interface AnswerPageFile {

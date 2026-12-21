@@ -24,6 +24,7 @@ import a_guide_ai_replies_without_inventing_prices from "./content/aeo/guide-ai-
 import a_guide_automatic_replies_facebook_instagram_comments from "./content/aeo/guide-automatic-replies-facebook-instagram-comments.json";
 import a_guide_boost_which_post_and_audience from "./content/aeo/guide-boost-which-post-and-audience.json";
 import a_guide_connect_facebook_page_business_portfolio from "./content/aeo/guide-connect-facebook-page-business-portfolio.json";
+import a_guide_connect_telegram_bot from "./content/aeo/guide-connect-telegram-bot.json";
 import a_guide_reply_to_instagram_comments_with_claude from "./content/aeo/guide-reply-to-instagram-comments-with-claude.json";
 import a_guide_answer_facebook_page_comments_with_claude from "./content/aeo/guide-answer-facebook-page-comments-with-claude.json";
 import a_guide_upload_to_youtube_from_claude from "./content/aeo/guide-upload-to-youtube-from-claude.json";
@@ -37,6 +38,7 @@ import a_home from "./content/aeo/home.json";
 import a_mcp from "./content/aeo/mcp.json";
 import a_mcp_facebook from "./content/aeo/mcp-facebook.json";
 import a_mcp_instagram from "./content/aeo/mcp-instagram.json";
+import a_mcp_telegram from "./content/aeo/mcp-telegram.json";
 import a_mcp_tiktok from "./content/aeo/mcp-tiktok.json";
 import a_mcp_whatsapp from "./content/aeo/mcp-whatsapp.json";
 import a_mcp_youtube from "./content/aeo/mcp-youtube.json";
@@ -57,6 +59,7 @@ const FILES = {
   "guides/automatic-replies-facebook-instagram-comments": a_guide_automatic_replies_facebook_instagram_comments,
   "guides/boost-which-post-and-audience": a_guide_boost_which_post_and_audience,
   "guides/connect-facebook-page-business-portfolio": a_guide_connect_facebook_page_business_portfolio,
+  "guides/connect-telegram-bot": a_guide_connect_telegram_bot,
   "guides/reply-to-instagram-comments-with-claude": a_guide_reply_to_instagram_comments_with_claude,
   "guides/answer-facebook-page-comments-with-claude": a_guide_answer_facebook_page_comments_with_claude,
   "guides/upload-to-youtube-from-claude": a_guide_upload_to_youtube_from_claude,
@@ -70,6 +73,7 @@ const FILES = {
   "mcp": a_mcp,
   "mcp/facebook": a_mcp_facebook,
   "mcp/instagram": a_mcp_instagram,
+  "mcp/telegram": a_mcp_telegram,
   "mcp/tiktok": a_mcp_tiktok,
   "mcp/whatsapp": a_mcp_whatsapp,
   "mcp/youtube": a_mcp_youtube,

@@ -34,6 +34,7 @@ export const GUIDE_FEATURES: Record<string, string[]> = {
   "kurdish-voice-notes-and-orders": ["kurdish-arabic-replies"],
   "kurdish-ai-video-ads": ["schedule-posts"],
   "connect-facebook-page-business-portfolio": ["comment-auto-reply", "inbox-auto-reply"],
+  "connect-telegram-bot": ["inbox-auto-reply", "schedule-posts"],
   "reply-to-instagram-comments-with-claude": ["comment-auto-reply"],
   "answer-facebook-page-comments-with-claude": ["comment-auto-reply"],
   "send-whatsapp-messages-from-claude": ["inbox-auto-reply"],

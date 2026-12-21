@@ -2,9 +2,9 @@
  "en": {
   "metaTitle": "Gituas: AI social media manager for businesses",
   "metaDescription": "AI social media manager for businesses: posts and schedules, AI pictures and video ads, replies to comments and DMs. Works with Claude and ChatGPT. Free plan.",
-  "h1": "Gituas, an AI assistant for your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts",
-  "lead": "Gituas is an AI social media manager for creators and businesses. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes pictures and video ads with AI, answers comments and messages, and collects orders. Use it on the web, or ask Claude or ChatGPT to run your social media for you: write the post, schedule it, answer the comments. A comment such as “how much?” under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
-  "definition": "Gituas is an AI social media manager for businesses and creators, and it works in any country. It posts and schedules to Facebook, Instagram, TikTok and YouTube, makes AI pictures and video ads, answers comments and messages, and collects orders. It works on the web and inside Claude and ChatGPT. On WhatsApp it replies inside the 24-hour window.",
+  "h1": "Gituas, an AI assistant for your Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram accounts",
+  "lead": "Gituas is an AI social media manager for creators and businesses. It posts and schedules to Facebook, Instagram, TikTok, YouTube and Telegram channels, makes pictures and video ads with AI, answers comments and messages, and collects orders. Use it on the web, or ask Claude or ChatGPT to run your social media for you: write the post, schedule it, answer the comments. A comment such as “how much?” under a post gets a short public reply, and the price and details go by direct message, usually within about half a minute, day or night.",
+  "definition": "Gituas is an AI social media manager for businesses and creators, and it works in any country. It posts and schedules to Facebook, Instagram, TikTok, YouTube and Telegram channels, makes AI pictures and video ads, answers comments and messages, and collects orders. It works on the web and inside Claude and ChatGPT. On WhatsApp it replies inside the 24-hour window.",
   "mcpBlock": {
    "title": "Run it from Claude or ChatGPT",
    "body": "Add one address, sign in, and ask in plain words: schedule this week, reply to my comments, make a video ad. You approve every public post."
@@ -34,7 +34,7 @@
    },
    {
     "title": "Understands voice notes",
-    "body": "Buyers' voice notes on Instagram and Messenger are turned into text and answered, in Kurdish (paid plans). Anything unclear is flagged for you, never guessed."
+    "body": "Buyers' voice notes on Instagram, Messenger and Telegram are turned into text and answered, in Kurdish (paid plans). Anything unclear is flagged for you, never guessed."
    },
    {
     "title": "Collects orders in the chat",
@@ -54,7 +54,7 @@
    },
    {
     "title": "Publishing and scheduling",
-    "body": "Post once to Facebook, Instagram, TikTok and YouTube, now or scheduled, with AI-written captions and city hashtags in both Kurdish and Latin script. TikTok and YouTube follow their own rules, so you approve each post there."
+    "body": "Post once to Facebook, Instagram, TikTok, YouTube and Telegram channels, now or scheduled, with AI-written captions and city hashtags in both Kurdish and Latin script. TikTok and YouTube follow their own rules, so you approve each post there."
    },
    {
     "title": "Boost advice",
@@ -118,6 +118,10 @@
     "a": "Yes, on a connected WhatsApp Business number, within WhatsApp's 24-hour rule: a buyer's message opens a 24-hour window for replies. The WhatsApp order link with your number and a ready order message stays too."
    },
    {
+    "q": "Does Gituas work with Telegram?",
+    "a": "Yes, in any country. You create a bot yourself in @BotFather and paste its token on the Telegram page of the app, never in a chat. Gituas then answers the buyers who write to the bot, reads their voice notes and pictures on paid plans, posts to your channels and schedules posts, and sends order notices. Telegram gives no post views or read receipts, so Gituas shows none."
+   },
+   {
     "q": "How much does Gituas cost?",
     "a": "Free costs nothing and has no time limit. Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, each with a monthly AI credit included. MCP Unlimited is ${usd:MCP} a month and is included in Pro and Max. Prices are in US dollars, and Wayl takes the payment with a bank card (Visa, Mastercard or another credit card)."
    },
@@ -131,7 +135,7 @@
    },
    {
     "q": "Can Gituas read voice notes?",
-    "a": "Yes, on paid plans, in Kurdish on Instagram and Messenger. Anything unclear is flagged for you, never guessed."
+    "a": "Yes, on paid plans, in Kurdish on Instagram, Messenger and Telegram. Anything unclear is flagged for you, never guessed."
    },
    {
     "q": "What does Gituas need to work?",
@@ -154,12 +158,12 @@
     "a": "Yes. Gituas replies in the language and script the buyer used: Sorani Kurdish, Badini Kurdish, Arabic or Kurdish in Latin letters."
    },
    {
-    "q": "Is Gituas made by Meta, TikTok or Google?",
-    "a": "No. Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok or Google. Facebook, Instagram, WhatsApp, TikTok and YouTube are trademarks of their owners."
+    "q": "Is Gituas made by Meta, TikTok, Telegram or Google?",
+    "a": "No. Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok, Telegram or Google. Facebook, Instagram, WhatsApp, TikTok, YouTube and Telegram are trademarks of their owners."
    },
    {
     "q": "What do I need to start?",
-    "a": "A Facebook Page, an Instagram professional account or a WhatsApp Business number; for posting only, a TikTok account or a YouTube channel is enough. Automatic replies come in Kurdish, Arabic or English."
+    "a": "A Facebook Page, an Instagram professional account, a WhatsApp Business number or a Telegram bot you create yourself in @BotFather; for posting only, a TikTok account or a YouTube channel is enough. Automatic replies come in Kurdish, Arabic or English."
    },
    {
     "q": "How do I contact Gituas?",
@@ -173,7 +177,7 @@
   "outside": {
    "title": "Works in any country",
    "paragraphs": [
-    "The app, the chat and the MCP connector work from anywhere, so a creator or a shop in any country can connect Facebook, Instagram, YouTube, TikTok or WhatsApp accounts, then use Claude or another AI app to post, schedule posts and answer comments.",
+    "The app, the chat and the MCP connector work from anywhere, so a creator or a shop in any country can connect Facebook, Instagram, YouTube, TikTok, WhatsApp or Telegram accounts, then use Claude or another AI app to post, schedule posts and answer comments.",
     "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English. Product prices can be in dinar or dollars. Plans are priced in dollars and paid by bank card through Wayl."
    ],
    "steps": [
@@ -183,7 +187,7 @@
     },
     {
      "title": "Connect an account",
-     "body": "Ask Claude for a connect link, then connect your Facebook Page, Instagram, YouTube, TikTok or WhatsApp account."
+     "body": "Ask Claude for a connect link, then connect your Facebook Page, Instagram, YouTube, TikTok, WhatsApp or Telegram account."
     },
     {
      "title": "Post",
@@ -199,9 +203,9 @@
  "ku": {
   "metaTitle": "گیتواس: بەڕێوەبەری سۆشیاڵ میدیای AI بۆ بزنسەکان",
   "metaDescription": "بەڕێوەبەری سۆشیاڵ میدیای AI: پۆست و کاتبەندی، وێنە و ڤیدیۆی AI، وەڵامی کۆمێنت و نامە بە کوردی و عەرەبی و ئینگلیزی. لەگەڵ Claude و ChatGPT. پلانی بەخۆڕایی.",
-  "h1": "گیتواس، یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتەکانی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و واتساپ",
-  "lead": "گیتواس (Gituas) بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ دروستکەران و بزنسەکان لە هەموو شوێنێکی جیهان. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب پۆست دەکات و کاتبەندی دەکات، بە زیرەکیی دەستکرد وێنە و ڤیدیۆی ڕیکلام دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە و داواکارییەکان کۆدەکاتەوە. بە کوردی (سۆرانی، بادینی و کوردی بە پیتی لاتینی)، عەرەبی و ئینگلیزی وەڵام دەداتەوە، و پارەدان بە کارتی بانکی لە ڕێگەی Wayl ـەوەیە. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ. ئەپەکە و چاتەکە لە هەموو وڵاتێک کار دەکەن؛ یان لە Claude و ChatGPT داوا بکە سۆشیاڵ میدیاکەت بەڕێوە ببات: پۆستەکە بنووسێت، کاتبەندی بکات و وەڵامی کۆمێنتەکان بداتەوە.",
-  "definition": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب پۆست دەکات و کاتبەندی دەکات، وێنە و ڤیدیۆی ڕیکلام بە AI دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، کوردی بە پیتی لاتینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، و پارەدان بە Wayl ـە.",
+  "h1": "گیتواس، یاریدەدەری زیرەکیی دەستکرد بۆ ئەکاونتەکانی فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرام",
+  "lead": "گیتواس (Gituas) بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ دروستکەران و بزنسەکان لە هەموو شوێنێکی جیهان. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام پۆست دەکات و کاتبەندی دەکات، بە زیرەکیی دەستکرد وێنە و ڤیدیۆی ڕیکلام دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە و داواکارییەکان کۆدەکاتەوە. بە کوردی (سۆرانی، بادینی و کوردی بە پیتی لاتینی)، عەرەبی و ئینگلیزی وەڵام دەداتەوە، و پارەدان بە کارتی بانکی لە ڕێگەی Wayl ـەوەیە. کۆمێنتێکی وەک «نرخی چەندە؟» لەژێر پۆستێک وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، شەو و ڕۆژ. ئەپەکە و چاتەکە لە هەموو وڵاتێک کار دەکەن؛ یان لە Claude و ChatGPT داوا بکە سۆشیاڵ میدیاکەت بەڕێوە ببات: پۆستەکە بنووسێت، کاتبەندی بکات و وەڵامی کۆمێنتەکان بداتەوە.",
+  "definition": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام پۆست دەکات و کاتبەندی دەکات، وێنە و ڤیدیۆی ڕیکلام بە AI دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، کوردی بە پیتی لاتینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، و پارەدان بە Wayl ـە.",
   "mcpBlock": {
    "title": "لە Claude یان ChatGPT بەکاری بهێنە",
    "body": "یەک ناونیشان زیاد بکە، بچۆ ژوورەوە و بە وشەی ئاسایی داوا بکە: ئەم هەفتەیەم کاتبەند بکە، وەڵامی کۆمێنتەکانم بدەرەوە، ڤیدیۆی ڕیکلام دروست بکە. تۆ هەموو پۆستێکی گشتی پەسەند دەکەیت."
@@ -231,7 +235,7 @@
    },
    {
     "title": "تێگەیشتن لە نامەی دەنگی",
-    "body": "نامە دەنگییەکانی کڕیار لە ئینستاگرام و مەسێنجەر دەگۆڕدرێن بۆ دەق و وەڵام دەدرێنەوە، بە کوردی (لە پلانە پارەدارەکاندا). هەرچی نەڕوون بێت بۆ تۆ نیشانە دەکرێت و هەرگیز بە گریمانە وەڵام نادرێتەوە."
+    "body": "نامە دەنگییەکانی کڕیار لە ئینستاگرام، مەسێنجەر و تێلێگرام دەگۆڕدرێن بۆ دەق و وەڵام دەدرێنەوە، بە کوردی (لە پلانە پارەدارەکاندا). هەرچی نەڕوون بێت بۆ تۆ نیشانە دەکرێت و هەرگیز بە گریمانە وەڵام نادرێتەوە."
    },
    {
     "title": "کۆکردنەوەی داواکاری لە چاتدا",
@@ -251,7 +255,7 @@
    },
    {
     "title": "بڵاوکردنەوە و خشتەکردن",
-    "body": "یەک جار بۆ فەیسبووک، ئینستاگرام، تیکتۆک و یوتیوب بڵاو بکەرەوە، ئێستا یان بۆ کاتێکی دیاریکراو. دەقی پۆست بە زیرەکیی دەستکرد دەنووسرێت و هاشتاگی شارەکان بە هەردوو ڕێنووسی کوردی و لاتینی دەخرێنە سەری. تیکتۆک و یوتیوب ڕێساکانی خۆیان هەیە، بۆیە تۆ هەر پۆستێک لەوێ پەسەند دەکەیت."
+    "body": "یەک جار بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و کەناڵەکانی تێلێگرام بڵاو بکەرەوە، ئێستا یان بۆ کاتێکی دیاریکراو. دەقی پۆست بە زیرەکیی دەستکرد دەنووسرێت و هاشتاگی شارەکان بە هەردوو ڕێنووسی کوردی و لاتینی دەخرێنە سەری. تیکتۆک و یوتیوب ڕێساکانی خۆیان هەیە، بۆیە تۆ هەر پۆستێک لەوێ پەسەند دەکەیت."
    },
    {
     "title": "پێشنیاری بووست",
@@ -311,6 +315,10 @@
     "a": "بەڵێ، لەسەر ژمارەیەکی بەستراوی واتساپ بیزنس، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا: نامەی کڕیار پەنجەرەی ٢٤ کاتژمێری وەڵامدانەوە دەکاتەوە. لینکی داواکاریی واتساپ، لەگەڵ ژمارەکەت و نامەیەکی داواکاریی ئامادە، هەر دەمێنێتەوە."
    },
    {
+    "q": "ئایا گیتواس لەگەڵ تێلێگرام کار دەکات؟",
+    "a": "بەڵێ، لە هەر وڵاتێک. بۆتەکە خۆت لە @BotFather دروست دەکەیت و تۆکنەکەی تەنها لە پەڕەی تێلێگرامی ئەپەکە دادەنێیت، هەرگیز لە چاتدا. پاشان گیتواس وەڵامی ئەو کڕیارانە دەداتەوە کە بۆ بۆتەکە دەنووسن، لە پلانە پارەدارەکاندا نامە دەنگی و وێنەکانیان دەخوێنێتەوە، بۆ کەناڵەکانت پۆست دەکات و کاتبەندی دەکات، و ئاگاداری داواکاری دەنێرێت. تێلێگرام ژمارەی بینەری پۆست و نیشانەی خوێندنەوە نادات، بۆیە گیتواس هیچیان پیشان نادات."
+   },
+   {
     "q": "گیتواس بە چەندە؟",
     "a": "بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. MCP بێ سنوور مانگانە {usd:MCP} دۆلارە و لە پرۆ و ماکسدا تێدایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت بە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر)."
    },
@@ -324,7 +332,7 @@
    },
    {
     "q": "ئایا گیتواس دەتوانێت نامەی دەنگی بخوێنێتەوە؟",
-    "a": "بەڵێ، لە پلانە پارەدارەکاندا، بە کوردی لە ئینستاگرام و مەسێنجەر. هەرچی نەڕوون بێت بۆ تۆ نیشانە دەکرێت و هەرگیز بە گریمانە وەڵام نادرێتەوە."
+    "a": "بەڵێ، لە پلانە پارەدارەکاندا، بە کوردی لە ئینستاگرام، مەسێنجەر و تێلێگرام. هەرچی نەڕوون بێت بۆ تۆ نیشانە دەکرێت و هەرگیز بە گریمانە وەڵام نادرێتەوە."
    },
    {
     "q": "گیتواس پێویستی بە چییە بۆ ئەوەی کار بکات؟",
@@ -347,12 +355,12 @@
     "a": "بەڵێ. گیتواس بە هەمان زمان و ڕێنووسی کڕیار وەڵام دەداتەوە: کوردی سۆرانی، کوردی بادینی، عەرەبی یان کوردی بە پیتی لاتینی."
    },
    {
-    "q": "ئایا گیتواس لەلایەن میتا، تیکتۆک یان گووگڵەوە دروستکراوە؟",
-    "a": "نەخێر. گیتواس بەرهەمێکی سەربەخۆیە و لەلایەن میتا، تیکتۆک یان گووگڵەوە دروست نەکراوە و پشتگیری و سپۆنسەر نەکراوە. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک و یوتیوب نیشانەی بازرگانیی خاوەنەکانیانن."
+    "q": "ئایا گیتواس لەلایەن میتا، تیکتۆک، تێلێگرام یان گووگڵەوە دروستکراوە؟",
+    "a": "نەخێر. گیتواس بەرهەمێکی سەربەخۆیە و لەلایەن میتا، تیکتۆک، تێلێگرام یان گووگڵەوە دروست نەکراوە و پشتگیری و سپۆنسەر نەکراوە. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک، یوتیوب و تێلێگرام نیشانەی بازرگانیی خاوەنەکانیانن."
    },
    {
     "q": "بۆ دەستپێکردن پێویستم بە چییە؟",
-    "a": "پەیجێکی فەیسبووک، ئەکاونتێکی پیشەیی ئینستاگرام یان ژمارەیەکی واتساپ بیزنس؛ ئەگەر تەنها بۆ پۆستکردن بێت، ئەکاونتێکی تیکتۆک یان کەناڵێکی یوتیوب بەسە. وەڵامە خۆکارەکان بە کوردی، عەرەبی یان ئینگلیزین."
+    "a": "پەیجێکی فەیسبووک، ئەکاونتێکی پیشەیی ئینستاگرام، ژمارەیەکی واتساپ بیزنس یان بۆتێکی تێلێگرام کە خۆت لە @BotFather دروستی دەکەیت؛ ئەگەر تەنها بۆ پۆستکردن بێت، ئەکاونتێکی تیکتۆک یان کەناڵێکی یوتیوب بەسە. وەڵامە خۆکارەکان بە کوردی، عەرەبی یان ئینگلیزین."
    },
    {
     "q": "گیتواس لە کام وڵاتانە کار دەکات؟",
@@ -370,7 +378,7 @@
   "outside": {
    "title": "لە هەموو وڵاتێک کار دەکات",
    "paragraphs": [
-    "ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن، بۆیە دروستکەرێکی ناوەڕۆک یان دوکانێک لە هەر وڵاتێک دەتوانێت ئەکاونتەکانی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک یان واتساپ ببەستێتەوە، پاشان بە Claude یان ئەپێکی تری AI پۆست بکات، پۆست کاتبەند بکات و وەڵامی کۆمێنتەکان بداتەوە.",
+    "ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن، بۆیە دروستکەرێکی ناوەڕۆک یان دوکانێک لە هەر وڵاتێک دەتوانێت ئەکاونتەکانی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک، واتساپ یان تێلێگرام ببەستێتەوە، پاشان بە Claude یان ئەپێکی تری AI پۆست بکات، پۆست کاتبەند بکات و وەڵامی کۆمێنتەکان بداتەوە.",
     "باشە بزانیت: وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. داواکاری و نرخی بەرهەمەکان بە دینار یان دۆلارن. نرخی پلانەکان بە دۆلارە و بە کارتی بانکی لە ڕێگەی Wayl ـەوە دەدرێن."
    ],
    "steps": [
@@ -380,7 +388,7 @@
     },
     {
      "title": "ئەکاونتێک ببەستەوە",
-     "body": "لە Claude داوای لینکی بەستنەوە بکە، پاشان پەیجی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک یان واتساپەکەت ببەستەوە."
+     "body": "لە Claude داوای لینکی بەستنەوە بکە، پاشان پەیجی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک، واتساپ یان تێلێگرامەکەت ببەستەوە."
     },
     {
      "title": "پۆست بکە",
@@ -396,9 +404,9 @@
  "ar": {
   "metaTitle": "Gituas: مدير وسائل تواصل بالذكاء الاصطناعي للأعمال",
   "metaDescription": "مدير وسائل تواصل بالذكاء الاصطناعي: نشر وجدولة على فيسبوك وإنستغرام وتيك توك ويوتيوب، صور وفيديو إعلاني، وردود على التعليقات والرسائل. خطة مجانية.",
-  "h1": "Gituas، مساعد بالذكاء الاصطناعي لحساباتك على فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب",
-  "lead": "Gituas (جيتواس) مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي لصنّاع المحتوى والأعمال في أي بلد. ينشر ويجدول على فيسبوك (Facebook) وإنستغرام (Instagram) وتيك توك ويوتيوب، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. ويردّ أيضاً بالسورانية والبادينية والكردية بالحروف اللاتينية، وتُدفع الخطط ببطاقة مصرفية عبر Wayl. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً. ويعمل التطبيق والدردشة في أي بلد، ويمكنك أيضاً أن تطلب من Claude أو ChatGPT إدارة حساباتك: كتابة المنشور وجدولته والردّ على التعليقات.",
-  "definition": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام وتيك توك ويوتيوب، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة.",
+  "h1": "Gituas، مساعد بالذكاء الاصطناعي لحساباتك على فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام",
+  "lead": "Gituas (جيتواس) مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي لصنّاع المحتوى والأعمال في أي بلد. ينشر ويجدول على فيسبوك (Facebook) وإنستغرام (Instagram) وتيك توك ويوتيوب وقنوات تيليغرام، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. ويردّ أيضاً بالسورانية والبادينية والكردية بالحروف اللاتينية، وتُدفع الخطط ببطاقة مصرفية عبر Wayl. التعليق مثل «نرخی چەندە؟» (أي «كم السعر؟») تحت منشور يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، ليلاً ونهاراً. ويعمل التطبيق والدردشة في أي بلد، ويمكنك أيضاً أن تطلب من Claude أو ChatGPT إدارة حساباتك: كتابة المنشور وجدولته والردّ على التعليقات.",
+  "definition": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام وتيك توك ويوتيوب وقنوات تيليغرام، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة.",
   "mcpBlock": {
    "title": "شغّله من Claude أو ChatGPT",
    "body": "أضف عنواناً واحداً، سجّل الدخول، واطلب بكلمات بسيطة: جدول لي هذا الأسبوع، ردّ على تعليقاتي، اصنع إعلاناً بالفيديو. أنت توافق على كل منشور عام."
@@ -428,7 +436,7 @@
    },
    {
     "title": "يفهم الرسائل الصوتية",
-    "body": "تُحوَّل الرسائل الصوتية للزبائن على إنستغرام وماسنجر إلى نص ويُردّ عليها، بالكردية (في الخطط المدفوعة). وما لا يتضح يُعلَّم لك ولا يُخمَّن أبداً."
+    "body": "تُحوَّل الرسائل الصوتية للزبائن على إنستغرام وماسنجر وتيليغرام إلى نص ويُردّ عليها، بالكردية (في الخطط المدفوعة). وما لا يتضح يُعلَّم لك ولا يُخمَّن أبداً."
    },
    {
     "title": "يجمع الطلبات داخل المحادثة",
@@ -448,7 +456,7 @@
    },
    {
     "title": "النشر والجدولة",
-    "body": "انشر مرة واحدة على فيسبوك وإنستغرام وتيك توك (TikTok) ويوتيوب (YouTube)، الآن أو في موعد محدد، مع نصوص منشورات يكتبها الذكاء الاصطناعي وهاشتاغات المدن بالخطين الكردي واللاتيني. يتبع تيك توك ويوتيوب قواعدهما الخاصة، لذلك توافق أنت على كل منشور هناك."
+    "body": "انشر مرة واحدة على فيسبوك وإنستغرام وتيك توك (TikTok) ويوتيوب (YouTube) وقنوات تيليغرام، الآن أو في موعد محدد، مع نصوص منشورات يكتبها الذكاء الاصطناعي وهاشتاغات المدن بالخطين الكردي واللاتيني. يتبع تيك توك ويوتيوب قواعدهما الخاصة، لذلك توافق أنت على كل منشور هناك."
    },
    {
     "title": "نصائح الترويج (Boost)",
@@ -508,6 +516,10 @@
     "a": "نعم، على رقم واتساب للأعمال مربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب: رسالة المشتري تفتح نافذة ردّ مدتها ٢٤ ساعة. ويبقى رابط الطلب عبر واتساب برقمك ورسالة طلب جاهزة."
    },
    {
+    "q": "هل يعمل Gituas مع تيليغرام؟",
+    "a": "نعم، في أي بلد. تنشئ البوت بنفسك في @BotFather وتلصق رمزه في صفحة تيليغرام داخل التطبيق فقط، لا في أي دردشة. بعدها يرد Gituas على المشترين الذين يكتبون إلى البوت، ويقرأ رسائلهم الصوتية وصورهم في الخطط المدفوعة، وينشر على قنواتك ويجدول المنشورات، ويرسل إشعارات الطلب. لا يعطي تيليغرام عدد مشاهدات المنشور ولا علامات القراءة، لذلك لا يعرضها Gituas."
+   },
+   {
     "q": "كم تكلفة Gituas؟",
     "a": "الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي. وMCP بلا حدود بسعر {usd:MCP} دولار شهرياً ومشمول في الاحترافية وماكس. الأسعار بالدولار ويتولى Wayl الدفع بواسطة بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى)."
    },
@@ -521,7 +533,7 @@
    },
    {
     "q": "هل يستطيع Gituas قراءة الرسائل الصوتية؟",
-    "a": "نعم، في الخطط المدفوعة، بالكردية على إنستغرام وماسنجر. وما لا يتضح يُعلَّم لك ولا يُخمَّن أبداً."
+    "a": "نعم، في الخطط المدفوعة، بالكردية على إنستغرام وماسنجر وتيليغرام. وما لا يتضح يُعلَّم لك ولا يُخمَّن أبداً."
    },
    {
     "q": "ماذا يحتاج Gituas ليعمل؟",
@@ -544,12 +556,12 @@
     "a": "نعم. يردّ Gituas بلغة الزبون وبالحروف التي كتب بها: الكردية السورانية أو البادينية أو العربية أو الكردية بالحروف اللاتينية."
    },
    {
-    "q": "هل Gituas من إنتاج Meta أو تيك توك أو غوغل؟",
-    "a": "لا. Gituas منتج مستقل، وليس من إنتاج Meta أو تيك توك أو غوغل ولا برعايتها أو بتأييد منها. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب علامات تجارية تعود إلى أصحابها."
+    "q": "هل Gituas من إنتاج Meta أو تيك توك أو تيليغرام أو غوغل؟",
+    "a": "لا. Gituas منتج مستقل، وليس من إنتاج Meta أو تيك توك أو Telegram أو غوغل ولا برعايتها أو بتأييد منها. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب وتيليغرام علامات تجارية تعود إلى أصحابها."
    },
    {
     "q": "ماذا أحتاج لأبدأ؟",
-    "a": "صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال؛ وللنشر فقط يكفي حساب تيك توك أو قناة يوتيوب. تأتي الردود التلقائية بالكردية أو العربية أو الإنجليزية."
+    "a": "صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال أو بوت تيليغرام تنشئه بنفسك في @BotFather؛ وللنشر فقط يكفي حساب تيك توك أو قناة يوتيوب. تأتي الردود التلقائية بالكردية أو العربية أو الإنجليزية."
    },
    {
     "q": "في أي بلدان يعمل Gituas؟",
@@ -567,7 +579,7 @@
   "outside": {
    "title": "يعمل في أي بلد",
    "paragraphs": [
-    "يعمل التطبيق والدردشة وموصّل MCP من أي مكان، فيستطيع صانع محتوى أو متجر في أي بلد أن يربط حسابات فيسبوك أو إنستغرام أو يوتيوب أو تيك توك أو واتساب، ثم يستخدم Claude أو تطبيق ذكاء اصطناعي آخر لينشر ويجدول المنشورات ويردّ على التعليقات.",
+    "يعمل التطبيق والدردشة وموصّل MCP من أي مكان، فيستطيع صانع محتوى أو متجر في أي بلد أن يربط حسابات فيسبوك أو إنستغرام أو يوتيوب أو تيك توك أو واتساب أو تيليغرام، ثم يستخدم Claude أو تطبيق ذكاء اصطناعي آخر لينشر ويجدول المنشورات ويردّ على التعليقات.",
     "للعلم: الردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية. والطلبات وأسعار المنتجات بالدينار أو بالدولار. وأسعار الخطط بالدولار وتُدفع ببطاقة مصرفية عبر Wayl."
    ],
    "steps": [
@@ -577,7 +589,7 @@
     },
     {
      "title": "اربط حساباً",
-     "body": "اطلب من Claude رابط الربط، ثم اربط صفحة فيسبوك أو حساب إنستغرام أو يوتيوب أو تيك توك أو واتساب."
+     "body": "اطلب من Claude رابط الربط، ثم اربط صفحة فيسبوك أو حساب إنستغرام أو يوتيوب أو تيك توك أو واتساب أو تيليغرام."
     },
     {
      "title": "انشر",

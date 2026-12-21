@@ -1,6 +1,6 @@
 {
  "page": "features/schedule-posts",
- "updated": "2026-12-09",
+ "updated": "2026-12-21",
  "en": {
   "blocks": [
    {
@@ -33,7 +33,7 @@
    {
     "id": "schedule-by-platform",
     "q": "What can be scheduled on each platform?",
-    "a": "Facebook and Instagram take posts, carousels and Stories scheduled up to 30 days ahead. YouTube uploads are scheduled in the Gituas app. TikTok scheduling is coming soon. The table shows each platform, and every time is in your workspace's time zone, at least 10 minutes from now.",
+    "a": "Facebook and Instagram take posts, carousels and Stories scheduled up to 30 days ahead. YouTube uploads and Telegram channel posts are scheduled in the Gituas app. TikTok scheduling is coming soon. The table shows each platform, and every time is in your workspace's time zone, at least 10 minutes from now.",
     "table": {
      "caption": "What can be scheduled on each platform",
      "columns": [
@@ -61,6 +61,13 @@
        "cells": [
         "Yes, in the Gituas app",
         "No Stories on YouTube"
+       ]
+      },
+      {
+       "head": "Telegram",
+       "cells": [
+        "Yes, in the Gituas app and from an AI app",
+        "No Stories: a bot cannot post one"
        ]
       },
       {
@@ -107,7 +114,7 @@
    {
     "id": "schedule-by-platform",
     "q": "چی لەسەر هەر پلاتفۆرمێک کاتبەندی دەکرێت؟",
-    "a": "فەیسبووک و ئینستاگرام پۆست و کاروسێل و ستۆری وەردەگرن کە هەتا ٣٠ ڕۆژی داهاتوو کاتبەندی کرابن. بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت. خشتەکە هەر پلاتفۆرمێک پیشان دەدات، و هەموو کاتەکان بە ناوچەی کاتی هەژمارەکەتن، لانیکەم ١٠ خولەک لە ئێستاوە.",
+    "a": "فەیسبووک و ئینستاگرام پۆست و کاروسێل و ستۆری وەردەگرن کە هەتا ٣٠ ڕۆژی داهاتوو کاتبەندی کرابن. بارکردنی یوتیوب و پۆستی کەناڵی تێلێگرام لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت. خشتەکە هەر پلاتفۆرمێک پیشان دەدات، و هەموو کاتەکان بە ناوچەی کاتی هەژمارەکەتن، لانیکەم ١٠ خولەک لە ئێستاوە.",
     "table": {
      "caption": "چی لەسەر هەر پلاتفۆرمێک کاتبەندی دەکرێت",
      "columns": [
@@ -135,6 +142,13 @@
        "cells": [
         "بەڵێ، لە ئەپی گیتواسدا",
         "ستۆری لە یوتیوب نییە"
+       ]
+      },
+      {
+       "head": "تێلێگرام",
+       "cells": [
+        "بەڵێ، لە ئەپی گیتواس و لە ئەپێکی AIەوە",
+        "ستۆری نییە: بۆت ناتوانێت بڵاوی بکاتەوە"
        ]
       },
       {
@@ -181,7 +195,7 @@
    {
     "id": "schedule-by-platform",
     "q": "ما الذي يمكن جدولته على كل منصة؟",
-    "a": "تقبل فيسبوك وإنستغرام المنشورات والكاروسيل والستوري المجدولة حتى ٣٠ يوماً قادمة. ويُجدول رفع يوتيوب داخل تطبيق Gituas. وجدولة تيك توك قريباً. يعرض الجدول كل منصة، وكل الأوقات بالمنطقة الزمنية لحسابك وبعد ١٠ دقائق على الأقل من الآن.",
+    "a": "تقبل فيسبوك وإنستغرام المنشورات والكاروسيل والستوري المجدولة حتى ٣٠ يوماً قادمة. ويُجدول رفع يوتيوب ومنشورات قنوات تيليغرام داخل تطبيق Gituas. وجدولة تيك توك قريباً. يعرض الجدول كل منصة، وكل الأوقات بالمنطقة الزمنية لحسابك وبعد ١٠ دقائق على الأقل من الآن.",
     "table": {
      "caption": "ما الذي يمكن جدولته على كل منصة",
      "columns": [
@@ -209,6 +223,13 @@
        "cells": [
         "نعم، داخل تطبيق Gituas",
         "لا ستوري على يوتيوب"
+       ]
+      },
+      {
+       "head": "تيليغرام",
+       "cells": [
+        "نعم، في تطبيق Gituas ومن تطبيق ذكاء اصطناعي",
+        "لا ستوري: البوت لا ينشره"
        ]
       },
       {

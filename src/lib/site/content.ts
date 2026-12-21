@@ -14,6 +14,7 @@ import g10 from "./content/guides/upload-to-youtube-from-claude.json";
 import g11 from "./content/guides/schedule-instagram-facebook-posts-from-claude.json";
 import g12 from "./content/guides/send-whatsapp-messages-from-claude.json";
 import g13 from "./content/guides/kurdish-arabic-sellers-in-europe.json";
+import g14 from "./content/guides/connect-telegram-bot.json";
 import factsJson from "./content/facts.json";
 import feature1 from "./content/features/comment-auto-reply.json";
 import compare1 from "./content/compare/ai-replies-vs-keyword-bots.json";
@@ -27,12 +28,12 @@ import answer2 from "./content/answers/connect-accounts.json";
 import landingJson from "./content/landing.json";
 import mcpJson from "./content/mcp.json";
 import type { AnswerPageCopy } from "./aeo-types";
-import type { McpPlatform, SiteLang } from "./langs";
+import type { SitePlatform, SiteLang } from "./langs";
 import { fillFacts, numberIn } from "./pricing";
 import type { FactsCopy, FeaturePage, Guide, Landing, McpPageCopy, Qa } from "./types";
 
 const landing = landingJson as unknown as Record<SiteLang, Landing>;
-const guides = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
+const guides = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
 
 /** The date the content was last reviewed (ISO), shown on guides and given to search engines. */
 export const CONTENT_UPDATED = "2026-12-21";
@@ -100,7 +101,7 @@ export interface McpHubCopy {
   h1: string;
   answer: string;
   sections: { h2: string; paragraphs: string[] }[];
-  platformCards: Record<McpPlatform, string>;
+  platformCards: Record<SitePlatform, string>;
   generalTitle: string;
   generalText: string;
   faq: Qa[];
@@ -109,7 +110,7 @@ export interface McpHubCopy {
 const mcp = mcpJson as unknown as {
   hub: Record<SiteLang, McpHubCopy>;
   ui: Record<SiteLang, McpUi>;
-  platforms: Record<McpPlatform, Record<SiteLang, McpPlatformCopy>>;
+  platforms: Record<SitePlatform, Record<SiteLang, McpPlatformCopy>>;
 };
 
 /** The date the /mcp pages were last edited (ISO). */
@@ -117,7 +118,7 @@ export const MCP_UPDATED = CONTENT_UPDATED;
 
 export const mcpHubFor = (lang: SiteLang): McpHubCopy => fillDeep(mcp.hub[lang], lang);
 export const mcpUiFor = (lang: SiteLang): McpUi => mcp.ui[lang];
-export const mcpPlatformFor = (lang: SiteLang, platform: McpPlatform): McpPlatformCopy => fillDeep(mcp.platforms[platform][lang], lang);
+export const mcpPlatformFor = (lang: SiteLang, platform: SitePlatform): McpPlatformCopy => fillDeep(mcp.platforms[platform][lang], lang);
 
 // ---- The /facts page (content/facts.json): the product's verified facts, with the prices and limits read from the product's own settings. ----
 

@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { toolsFor } from "@/lib/mcp/catalog";
+import { telegramPublicTools } from "@/lib/site/telegram-tools";
 import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { mcpPlatformFor, MCP_UPDATED } from "@/lib/site/content";
-import { isSiteLang, MCP_PLATFORMS, siteUrl, SITE_LANGS, type McpPlatform } from "@/lib/site/langs";
+import { isSiteLang, siteUrl, SITE_LANGS, SITE_PLATFORMS, type SitePlatform } from "@/lib/site/langs";
 import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage, wordCount } from "@/lib/site/seo";
 import { McpPlatformView } from "../../../_components/mcp-views";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
-export const generateStaticParams = () => SITE_LANGS.flatMap((lang) => MCP_PLATFORMS.map((platform) => ({ lang, platform })));
+export const generateStaticParams = () => SITE_LANGS.flatMap((lang) => SITE_PLATFORMS.map((platform) => ({ lang, platform })));
 
-const isPlatform = (v: string): v is McpPlatform => (MCP_PLATFORMS as readonly string[]).includes(v);
+const isPlatform = (v: string): v is SitePlatform => (SITE_PLATFORMS as readonly string[]).includes(v);
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; platform: string }> }): Promise<Metadata> {
   const { lang, platform } = await params;
@@ -47,7 +48,7 @@ export default async function McpPlatformPage({ params }: { params: Promise<{ la
           ),
         }}
       />
-      <McpPlatformView lang={lang} platform={platform} tools={toolsFor(platform)} />
+      <McpPlatformView lang={lang} platform={platform} tools={platform === "telegram" ? telegramPublicTools() : toolsFor(platform)} />
     </>
   );
 }

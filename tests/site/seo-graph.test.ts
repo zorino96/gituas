@@ -21,7 +21,7 @@ import TermsKuAr from "@/app/(site)/[lang]/terms/page";
 import DeletionKuAr from "@/app/(site)/[lang]/data-deletion/page";
 import { AEO_KEYS, aeoFor, aeoUpdated } from "@/lib/site/aeo";
 import { answerFor, answerSlugs, compareSlugs, featureSlugs, guideSlugs } from "@/lib/site/content";
-import { DOC_LANG, MCP_PLATFORMS, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLang } from "@/lib/site/langs";
+import { DOC_LANG, SITE_PLATFORMS, SITE_LANGS, SITE_ORIGIN, siteUrl, type SiteLang } from "@/lib/site/langs";
 import { LEGAL_KEYS, legalGraph } from "@/lib/site/legal-i18n";
 import { pricingFacts } from "@/lib/site/pricing";
 import { SOCIAL_PROFILES } from "@/lib/site/profiles";
@@ -58,7 +58,7 @@ async function graphs(lang: SiteLang): Promise<[string, string, Node[]][]> {
   ];
   for (const slug of guideSlugs()) list.push([`guide ${slug}`, siteUrl(lang, `/guides/${slug}`), ldOf(await GuidePage({ params: Promise.resolve({ lang, slug }) }))]);
   list.push(["connect-ai", siteUrl(lang, "/connect-ai"), ldOf(await ConnectAiPage(ID_OPTS(lang)))], ["facts", siteUrl(lang, "/facts"), ldOf(await FactsPage(ID_OPTS(lang)))], ["mcp", siteUrl(lang, "/mcp"), ldOf(await McpHubPage(ID_OPTS(lang)))]);
-  for (const platform of MCP_PLATFORMS) list.push([`mcp/${platform}`, siteUrl(lang, `/mcp/${platform}`), ldOf(await McpPlatformPage({ params: Promise.resolve({ lang, platform }) }))]);
+  for (const platform of SITE_PLATFORMS) list.push([`mcp/${platform}`, siteUrl(lang, `/mcp/${platform}`), ldOf(await McpPlatformPage({ params: Promise.resolve({ lang, platform }) }))]);
   for (const slug of featureSlugs()) list.push([`features/${slug}`, siteUrl(lang, `/features/${slug}`), ldOf(await FeaturePageRoute({ params: Promise.resolve({ lang, slug }) }))]);
   for (const slug of compareSlugs()) list.push([`compare/${slug}`, siteUrl(lang, `/compare/${slug}`), ldOf(await ComparePage({ params: Promise.resolve({ lang, slug }) }))]);
   for (const slug of answerSlugs()) list.push([`answers/${slug}`, siteUrl(lang, `/answers/${slug}`), ldOf(await AnswerPageRoute({ params: Promise.resolve({ lang, slug }) }))]);
@@ -193,11 +193,11 @@ describe("structured data of every page, in every language", () => {
 });
 
 describe("the shared nodes", () => {
-  it("the organization has a logo image object, the five platforms and no sameAs until real profiles exist", () => {
+  it("the organization has a logo image object, the six platforms and no sameAs until real profiles exist", () => {
     const o = organization() as Node;
     expect(o.logo).toMatchObject({ "@type": "ImageObject", "@id": `${SITE_ORIGIN}/#logo`, width: 512, height: 512, caption: "Gituas" });
     expect(o.image).toEqual({ "@id": `${SITE_ORIGIN}/#logo` });
-    for (const p of ["Facebook", "Instagram", "TikTok", "YouTube", "WhatsApp"]) expect(String(o.description)).toContain(p);
+    for (const p of ["Facebook", "Instagram", "TikTok", "YouTube", "WhatsApp", "Telegram"]) expect(String(o.description)).toContain(p);
     expect(String(o.description)).toContain("24-hour window");
     expect(o.alternateName).toEqual(["گیتواس", "جيتواس"]);
     if (SOCIAL_PROFILES.length === 0) expect(o).not.toHaveProperty("sameAs");

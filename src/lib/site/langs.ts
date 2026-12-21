@@ -26,6 +26,13 @@ export const OG_LOCALE: Record<SiteLang, string> = { en: "en_US", ku: "cb_IQ", a
 export const MCP_PLATFORMS = ["facebook", "instagram", "whatsapp", "tiktok", "youtube"] as const;
 export type McpPlatform = (typeof MCP_PLATFORMS)[number];
 
+/**
+ * The platforms that have a page under /mcp: the catalog's five and Telegram. Telegram's tools are their own list (src/lib/mcp/tools/telegram.ts),
+ * not part of the public catalog, so MCP_PLATFORMS (which tests/mcp/catalog.test.ts holds to "every platform has a catalog tool") stays as it was.
+ */
+export const SITE_PLATFORMS = [...MCP_PLATFORMS, "telegram"] as const;
+export type SitePlatform = (typeof SITE_PLATFORMS)[number];
+
 export type SitePath =
   | ""
   | "/pricing"
@@ -37,7 +44,7 @@ export type SitePath =
   | "/data-deletion"
   | "/mcp"
   | "/facts"
-  | `/mcp/${McpPlatform}`
+  | `/mcp/${SitePlatform}`
   | `/guides/${string}`
   | `/features/${string}`
   | `/compare/${string}`

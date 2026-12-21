@@ -9,7 +9,8 @@ import { aeoFor, aeoUpdated, latestDate } from "@/lib/site/aeo";
 import type { AeoPageKey } from "@/lib/site/aeo-types";
 import { CHROME } from "@/lib/site/chrome";
 import { compareFor, compareSlugs, FACTS_UPDATED, factsFor, featureFor, featureSlugs, guidesFor, mcpHubFor, mcpPlatformFor, mcpUiFor, MCP_UPDATED } from "@/lib/site/content";
-import { MCP_PLATFORMS, sitePath, type McpPlatform, type SiteLang } from "@/lib/site/langs";
+import { sitePath, SITE_PLATFORMS, type SitePlatform, type SiteLang } from "@/lib/site/langs";
+import type { SiteTool } from "@/lib/site/telegram-tools";
 import type { PublicTool } from "@/lib/mcp/catalog";
 import { CLAUDE_DIRECTORY_URL, GLAMA_URL, MCP_REGISTRY_URL } from "@/lib/mcp/public-info";
 import { AeoSection, RelatedAnswers } from "./aeo-views";
@@ -48,19 +49,20 @@ export function AlsoListed({ lang }: { lang: SiteLang }) {
 }
 
 /** Guides that lead on from each platform's page (slugs are checked by tests/site/pages.test.ts). */
-export const PLATFORM_GUIDES: Record<McpPlatform | "hub", string[]> = {
+export const PLATFORM_GUIDES: Record<SitePlatform | "hub", string[]> = {
   hub: ["automatic-replies-facebook-instagram-comments", "ai-replies-without-inventing-prices", "kurdish-arabic-sellers-in-europe"],
   facebook: ["automatic-replies-facebook-instagram-comments", "answer-facebook-page-comments-with-claude", "schedule-instagram-facebook-posts-from-claude", "boost-which-post-and-audience"],
   instagram: ["automatic-replies-facebook-instagram-comments", "reply-to-instagram-comments-with-claude", "schedule-instagram-facebook-posts-from-claude", "boost-which-post-and-audience"],
   whatsapp: ["kurdish-voice-notes-and-orders", "send-whatsapp-messages-from-claude", "ai-replies-without-inventing-prices"],
   tiktok: ["boost-which-post-and-audience", "kurdish-ai-video-ads"],
   youtube: ["upload-to-youtube-from-claude", "kurdish-ai-video-ads", "sell-on-social-media-iraq-kurdistan"],
+  telegram: ["connect-telegram-bot", "ai-replies-without-inventing-prices", "kurdish-voice-notes-and-orders"],
 };
 
 const fill = (t: string, vars: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (w, k: string) => (k in vars ? String(vars[k]) : w));
 
 /** The tools of one group, each with its English name and what kind of action it is. */
-export function ToolList({ lang, tools }: { lang: SiteLang; tools: PublicTool[] }) {
+export function ToolList({ lang, tools }: { lang: SiteLang; tools: SiteTool[] }) {
   const ui = mcpUiFor(lang);
   return (
     <ul>
@@ -149,7 +151,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
       <section>
         <h2>{ui.platformsTitle}</h2>
         <ul>
-          {MCP_PLATFORMS.map((p) => (
+          {SITE_PLATFORMS.map((p) => (
             <li key={p}>
               <Link href={sitePath(lang, `/mcp/${p}`)}>{fill(ui.platformLink, { platform: c.platforms[p] })}</Link>: {hub.platformCards[p]}
             </li>
@@ -193,7 +195,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
   );
 }
 
-export function McpPlatformView({ lang, platform, tools }: { lang: SiteLang; platform: McpPlatform; tools: PublicTool[] }) {
+export function McpPlatformView({ lang, platform, tools }: { lang: SiteLang; platform: SitePlatform; tools: SiteTool[] }) {
   const c = CHROME[lang];
   const ui = mcpUiFor(lang);
   const p = mcpPlatformFor(lang, platform);

@@ -1,0 +1,67 @@
+{
+ "page": "mcp/telegram",
+ "updated": "2026-12-21",
+ "en": {
+  "definition": {
+   "id": "definition",
+   "term": "Telegram MCP server",
+   "text": "Telegram MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the Telegram bot you connected: read its chats, answer buyers, post and schedule to your channels, and change the bot's profile."
+  },
+  "blocks": [
+   {
+    "id": "telegram-mcp-abilities",
+    "q": "What can an AI app do with my Telegram through Gituas?",
+    "a": "An AI app can list your bot's chats and answer a buyer with text, a picture, a video, a file, buttons or a map pin. For your channels it can post, schedule, edit, delete and pin posts and send a poll. It can also change the bot's profile. Anything public or sent to a buyer waits for your clear yes.",
+    "speakable": true
+   },
+   {
+    "id": "telegram-mcp-token",
+    "q": "Does the AI app get my Telegram bot token?",
+    "a": "No. The token is pasted only on the Telegram page of the Gituas app, where it is stored encrypted. It is never entered in a chat or through MCP, and the Telegram tools do not need it. If a token leaks, revoke it in @BotFather and paste the new one on that page.",
+    "speakable": true
+   }
+  ]
+ },
+ "ku": {
+  "definition": {
+   "id": "definition",
+   "term": "سێرڤەری MCPی تێلێگرام",
+   "text": "سێرڤەری MCPی تێلێگرام لە گیتواس وا دەکات ئەپێکی AI وەک Claude یان ChatGPT لەگەڵ ئەو بۆتەی تێلێگرام کار بکات کە بەستووتەوە: چاتەکانی بخوێنێتەوە، وەڵامی کڕیار بداتەوە، لە کەناڵەکانت بڵاو بکاتەوە و کاتبەندی بکات، و پرۆفایلی بۆتەکە بگۆڕێت."
+  },
+  "blocks": [
+   {
+    "id": "telegram-mcp-abilities",
+    "q": "ئەپێکی AI لە ڕێگەی گیتواسەوە چی بکات لەگەڵ تێلێگرامەکەم؟",
+    "a": "ئەپێکی AI دەتوانێت چاتەکانی بۆتەکەت لیست بکات و وەڵامی کڕیار بداتەوە بە دەق، وێنە، ڤیدیۆ، فایل، دوگمە یان شوێنی نەخشە. بۆ کەناڵەکانت دەتوانێت پۆست بڵاو بکاتەوە، کاتبەند بکات، دەستکاری بکات، بیسڕێتەوە و بیچەسپێنێت و ڕاپرسی بنێرێت. هەروەها پرۆفایلی بۆتەکە دەگۆڕێت. هەرچی گشتی بێت یان بگاتە کڕیار چاوەڕێی بەڵێی ڕوونی تۆ دەکات.",
+    "speakable": true
+   },
+   {
+    "id": "telegram-mcp-token",
+    "q": "ئایا ئەپی AI تۆکنی بۆتی تێلێگرامەکەم وەردەگرێت؟",
+    "a": "نەخێر. تۆکن تەنها لە پەڕەی تێلێگرامی ئەپی گیتواس دادەنرێت، کە بە شاراوەیی پاشەکەوت دەکرێت. هەرگیز لە چات یان لە ڕێگەی MCP نانێردرێت، و ئامرازەکانی تێلێگرام پێویستیان پێی نییە. ئەگەر تۆکن دەرچوو، لە @BotFather ڕەتی بکەرەوە و نوێیەکە لەو پەڕەیە دابنێ.",
+    "speakable": true
+   }
+  ]
+ },
+ "ar": {
+  "definition": {
+   "id": "definition",
+   "term": "خادم MCP لتيليغرام",
+   "text": "خادم MCP لتيليغرام من Gituas يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT العمل مع بوت تيليغرام الذي ربطته: قراءة محادثاته، والرد على المشترين، والنشر والجدولة في قنواتك، وتغيير ملف البوت."
+  },
+  "blocks": [
+   {
+    "id": "telegram-mcp-abilities",
+    "q": "ماذا يستطيع تطبيق ذكاء اصطناعي أن يفعل في تيليغرامي عبر Gituas؟",
+    "a": "يستطيع تطبيق الذكاء الاصطناعي عرض محادثات بوتك والرد على مشترٍ بنص أو صورة أو فيديو أو ملف أو أزرار أو موقع على الخريطة. وفي قنواتك يستطيع النشر والجدولة والتعديل والحذف والتثبيت وإرسال استطلاع. ويغيّر أيضاً ملف البوت. وكل ما هو عام أو يصل إلى مشترٍ ينتظر موافقتك الصريحة.",
+    "speakable": true
+   },
+   {
+    "id": "telegram-mcp-token",
+    "q": "هل يحصل تطبيق الذكاء الاصطناعي على رمز بوت تيليغرام لدي؟",
+    "a": "لا. يُلصق الرمز فقط في صفحة تيليغرام في تطبيق Gituas، وهناك يُحفظ مشفراً. ولا يُدخل في محادثة ولا عبر MCP، ولا تحتاج إليه أدوات تيليغرام. وإن تسرّب الرمز فألغِه في @BotFather والصق الجديد في تلك الصفحة.",
+    "speakable": true
+   }
+  ]
+ }
+}

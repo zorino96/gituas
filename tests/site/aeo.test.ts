@@ -8,7 +8,7 @@ vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers
 import { AEO_KEYS, aeoFor, aeoKeyForPath, aeoUpdated, latestDate } from "@/lib/site/aeo";
 import type { AeoFile, AeoPageCopy, AnswerBlock } from "@/lib/site/aeo-types";
 import { answerFor, answerSlugs, compareSlugs, featureSlugs, guideSlugs } from "@/lib/site/content";
-import { MCP_PLATFORMS, SITE_LANGS, type SiteLang } from "@/lib/site/langs";
+import { SITE_PLATFORMS, SITE_LANGS, type SiteLang } from "@/lib/site/langs";
 import { SITE_PAGES } from "@/lib/site/pages";
 
 const DIR = "src/lib/site/content/aeo";
@@ -28,6 +28,8 @@ const EXPECTED: Record<string, string> = {
   "mcp-whatsapp.json": "mcp/whatsapp",
   "mcp-tiktok.json": "mcp/tiktok",
   "mcp-youtube.json": "mcp/youtube",
+  "mcp-telegram.json": "mcp/telegram",
+  "guide-connect-telegram-bot.json": "guides/connect-telegram-bot",
   "guide-automatic-replies-facebook-instagram-comments.json": "guides/automatic-replies-facebook-instagram-comments",
   "guide-sell-on-social-media-iraq-kurdistan.json": "guides/sell-on-social-media-iraq-kurdistan",
   "guide-kurdish-ai-video-ads.json": "guides/kurdish-ai-video-ads",
@@ -77,7 +79,7 @@ describe("answer-engine files", () => {
     for (const s of guideSlugs()) expect(keys.has(`guides/${s}`), s).toBe(true);
     for (const s of featureSlugs()) expect(keys.has(`features/${s}`), s).toBe(true);
     for (const s of compareSlugs()) expect(keys.has(`compare/${s}`), s).toBe(true);
-    for (const p of MCP_PLATFORMS) expect(keys.has(`mcp/${p}`), p).toBe(true);
+    for (const p of SITE_PLATFORMS) expect(keys.has(`mcp/${p}`), p).toBe(true);
   });
 
   it("returns an empty copy for an unknown key, and the newest of some dates", () => {
@@ -177,7 +179,7 @@ describe("answer-engine files", () => {
   });
 
   it("links only to pages that exist", () => {
-    const valid = new Set<string>(["", "/guides", ...SITE_PAGES.map((p) => p.path), ...guideSlugs().map((s) => `/guides/${s}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`), ...answerSlugs().map((s) => `/answers/${s}`), ...MCP_PLATFORMS.map((p) => `/mcp/${p}`)]);
+    const valid = new Set<string>(["", "/guides", ...SITE_PAGES.map((p) => p.path), ...guideSlugs().map((s) => `/guides/${s}`), ...featureSlugs().map((s) => `/features/${s}`), ...compareSlugs().map((s) => `/compare/${s}`), ...answerSlugs().map((s) => `/answers/${s}`), ...SITE_PLATFORMS.map((p) => `/mcp/${p}`)]);
     for (const [where, , , c] of all()) for (const b of c.blocks) if (b.link) expect(valid.has(b.link.path), `${where}#${b.id} links to ${b.link.path}`).toBe(true);
   });
 
@@ -213,7 +215,7 @@ describe("answer pages", () => {
         expect(a.related, `${w} related`).toEqual(en.related);
         for (const g of a.related.guides) expect(guideSlugs(), `${w} related guide`).toContain(g);
         for (const f of a.related.features) expect(featureSlugs(), `${w} related feature`).toContain(f);
-        for (const m of a.related.mcp) expect(MCP_PLATFORMS as readonly string[], `${w} related platform`).toContain(m);
+        for (const m of a.related.mcp) expect(SITE_PLATFORMS as readonly string[], `${w} related platform`).toContain(m);
         expect(a.metaTitle.length, `${w} title`).toBeGreaterThan(10);
         expect(a.metaTitle.length, `${w} title`).toBeLessThanOrEqual(64);
         expect(a.metaDescription.length, `${w} description`).toBeGreaterThanOrEqual(120);

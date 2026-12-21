@@ -1,0 +1,477 @@
+{
+ "slug": "connect-telegram-bot",
+ "en": {
+  "slug": "connect-telegram-bot",
+  "published": "2026-12-21",
+  "updated": "2026-12-21",
+  "title": "Connect a Telegram bot to Gituas",
+  "metaTitle": "Connect a Telegram bot to Gituas: BotFather, token, channel",
+  "metaDescription": "Create a bot in @BotFather, paste its token on the Telegram page of Gituas, and let AI answer buyers, take orders and post to your channel. Step by step.",
+  "answer": "Create a bot in Telegram with @BotFather (send /newbot, then choose a name and a username that ends in bot), copy the token it gives you, and paste the token on the Telegram page of the Gituas app. Gituas checks it and connects the bot by itself. Turn on automatic replies and the bot answers buyers who message it. To post to a channel, add the bot to the channel as an administrator. The token is pasted only on that page, never in a chat.",
+  "keyPoints": [
+   "You make the bot yourself in @BotFather, in about three minutes. Telegram does not let anyone else create it for you.",
+   "The token is a password for your bot. Paste it only on the Telegram page of the Gituas app, never in a chat, an e-mail or an AI app.",
+   "The bot writes only to people who pressed Start or wrote to it first, in private chats. It cannot message a stranger or a buyer who blocked it.",
+   "Telegram gives a bot no views, read receipts or delivery marks, so Gituas shows none. For a channel it shows the number of members."
+  ],
+  "sections": [
+   {
+    "h2": "What you need",
+    "paragraphs": [
+     "You need a Telegram account, a Gituas shop and about three minutes. Telegram is open to every Gituas workspace, in any country. A shop connects one bot, and the bot is yours: you create it in Telegram's own tool, @BotFather.",
+     "Gituas cannot create the bot for you, because Telegram lets only a person create a bot in @BotFather. What Gituas does is answer through the bot, post to your channels, and keep the inbox, the orders and the settings in one place."
+    ]
+   },
+   {
+    "h2": "Create the bot in @BotFather",
+    "paragraphs": [
+     "Open Telegram on your phone or computer and search for @BotFather. Check the blue tick next to the name, or open t.me/BotFather. Press Start, then send /newbot.",
+     "BotFather asks for two things. First a name, which is what buyers see at the top of the chat: spaces and Kurdish or Arabic letters are fine, and your shop name works well. Then a username, which your bot link is built from: Latin letters, digits and underscores, 5 to 32 characters, ending in bot, for example my_shop_bot. If it is taken, try another.",
+     "BotFather then sends a token, a long text that looks like 123456789:AA... after the words Use this token to access the HTTP API. Tap it to copy it."
+    ]
+   },
+   {
+    "h2": "Paste the token in Gituas",
+    "paragraphs": [
+     "Open the Telegram page of the Gituas app, paste the token in the box and press Connect. Gituas asks Telegram whether the token is real, stores it encrypted, and connects the bot so that buyers' messages reach Gituas. You set nothing else up by hand."
+    ],
+    "bullets": [
+     "The token is a password for your bot: whoever has it controls the bot. Never post it, e-mail it or send it to anyone.",
+     "Paste it only on the Telegram page. Gituas does not take a token in the app's chat or through MCP, and the Telegram tools of an AI app never need it.",
+     "If it leaks, open @BotFather, send /mybots, pick the bot, press API Token and revoke it. The old token stops working at once, so paste the new one on the Telegram page.",
+     "Only one service can receive a bot's messages. If another service already uses the bot, stop it there, then connect the bot in Gituas."
+    ]
+   },
+   {
+    "h2": "Turn on automatic replies and test the bot",
+    "paragraphs": [
+     "Automatic replies are off until you turn them on, so a new bot only keeps the messages for you. Open your bot link (t.me/ followed by the username), press Start and write a question about a price. The message shows in the Telegram inbox on the page.",
+     "With replies on, the bot answers in the buyer's language and script from your product data: price, delivery and availability. It sends product cards with pictures, collects the order step by step with buttons to confirm, change or cancel, and on paid plans it reads voice notes (speech recognition can mishear, so an unclear note goes to you). Each AI reply counts toward your plan's allowance, like replies on the other platforms.",
+     "When you answer from the inbox yourself, the bot rests in that chat for 30 minutes so you do not talk over each other, and anything it is unsure about goes to your needs-you list. From the inbox you can also send a picture, a video, a file, a voice note, buttons or a map location, search the chats, and switch the bot off or on for one chat."
+    ]
+   },
+   {
+    "h2": "Dress the bot and share its link",
+    "paragraphs": [
+     "The bot profile card on the Telegram page sets the bot's name (up to {tgName} characters), a short text (up to {tgShort}), a description of up to {tgDesc} characters that shows above the Start button, a picture, the command menu and the menu button, with a text for each language Telegram offers. One button fills it all from your shop's name and place. Telegram may refuse a picture change that comes through its bot interface. If so, set the picture in @BotFather with /setuserpic.",
+     "Your bot link is t.me/ followed by the username. Every product can have its own link: your bot link followed by ?start=p_ and the product, so a buyer who opens it lands on that product. The page also shows a QR code for packaging or a shop window. When someone presses Start they get your welcome text. Put the link in your Instagram bio, a Facebook Page button, a WhatsApp status, your ads and your packaging."
+    ]
+   },
+   {
+    "h2": "Post to a Telegram channel",
+    "paragraphs": [
+     "Create a channel in Telegram, open its settings, then Administrators, Add administrator, and pick your bot. Give it the rights to post, edit and delete messages. The channel appears in the Channels card by itself. If it does not, paste its @name or its t.me link there. Gituas checks with Telegram that the bot is an administrator who can post. A shop can have up to {tgChannels} channels.",
+     "From the post composer you can send text, a picture, a video, an album of {tgAlbumMin} to {tgAlbumMax} files, a file such as a price list in PDF, or a poll. You can post silently, protect the post from forwarding and saving, pin it, and switch off the link preview. A poll in a channel is anonymous.",
+     "Telegram has no scheduling of its own for bots, so Gituas keeps the post in its own queue and sends it at the time you set, in your workspace's time zone. A channel can also receive your automatic posts when you switch that on for it. Gituas lists the posts it published, and can edit, delete or pin them later."
+    ]
+   },
+   {
+    "h2": "Order notices, the app's chat and AI apps",
+    "paragraphs": [
+     "Order notices are off until you switch them on. When they are on, a buyer who ordered through the bot gets a short fixed message each time the order's status changes, once per status, in Kurdish, Arabic or English. Nobody whose last message was stop receives one.",
+     "The chat in the Gituas app does what you ask on your Telegram: show the chats, answer a buyer, post to the channel, schedule a post, change the bot's profile, add a channel, switch the order notices. The Gituas MCP server, https://gituas.com/mcp, offers the same Telegram tools to Claude, ChatGPT and other AI apps. A ChatGPT connection made before Telegram was added may need a refresh: open Settings, Apps, Gituas, press Refresh, then start a new chat. A message to a buyer and a public post still wait for your clear yes."
+    ]
+   },
+   {
+    "h2": "What Telegram does not allow",
+    "paragraphs": [
+     "These limits come from Telegram, not from Gituas:"
+    ],
+    "bullets": [
+     "A bot cannot start a chat. It writes only to someone who pressed Start or wrote first, and not to a buyer who blocked it.",
+     "A bot gets no views, reach or reactions per post and no read marks, so Gituas cannot show them. For a channel it shows the member count and the posts it published.",
+     "A bot cannot post Stories, and Gituas does not buy Telegram ads or boost posts.",
+     "Gituas answers private chats only and ignores groups. To stop people adding your bot to groups, send /setjoingroups to @BotFather and choose Disable.",
+     "Block in Gituas is a list inside Gituas: Telegram has no block for a bot, so the block works there only."
+    ]
+   },
+   {
+    "h2": "If something is wrong",
+    "paragraphs": [
+     "The common problems:"
+    ],
+    "bullets": [
+     "Token invalid or revoked: open @BotFather, send /mybots, pick the bot, press API Token and paste the new token on the Telegram page.",
+     "The bot is silent: automatic replies may be off, the bot may be resting for 30 minutes after your own reply, or the plan's allowance may be used up.",
+     "Channel not found or bot not an administrator: add the bot as an administrator with the right to post, then try again.",
+     "A buyer blocked the bot: you cannot write to that person until they press Start again.",
+     "The username is taken: send /newbot to @BotFather again and try another.",
+     "Too many requests: Telegram slows a bot that sends too much at once. Gituas waits and tries again."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "Does it cost anything to connect Telegram?",
+    "a": "Creating a bot in @BotFather is free. In Gituas, AI replies on Telegram use your plan's allowance and the Free plan's trial, like replies on the other platforms. The plans are on the pricing page."
+   },
+   {
+    "q": "Can I paste my bot token into Claude or ChatGPT?",
+    "a": "No. Paste it only on the Telegram page of the Gituas app. Gituas does not take a token in the app's chat or through MCP, and an AI app never needs it to use your Telegram."
+   },
+   {
+    "q": "Can the bot message people who never wrote to it?",
+    "a": "No. Telegram lets a bot write only to a person who pressed Start or wrote first. There is no message to strangers and no broadcast to a list."
+   },
+   {
+    "q": "Can Gituas show how many people saw a channel post?",
+    "a": "No. Telegram gives bots no views or reactions per post. Gituas shows the channel's member count and the posts it published."
+   },
+   {
+    "q": "Does the bot answer in groups?",
+    "a": "No. It answers private chats with one person. To stop people adding it to groups, send /setjoingroups to @BotFather and choose Disable."
+   },
+   {
+    "q": "What can an AI app do with my Telegram?",
+    "a": "Through the Gituas MCP server an AI app can list your chats, answer a buyer, post or schedule a post to a channel, edit or delete a post, and change the bot's profile, each after your clear yes where a buyer or the public is reached. It never receives the token."
+   }
+  ],
+  "related": [
+   "ai-replies-without-inventing-prices",
+   "kurdish-voice-notes-and-orders",
+   "schedule-instagram-facebook-posts-from-claude"
+  ],
+  "steps": [
+   {
+    "name": "Create the bot",
+    "text": "Open @BotFather in Telegram, press Start and send /newbot."
+   },
+   {
+    "name": "Name it",
+    "text": "Choose a name for buyers to see and a username that ends in bot."
+   },
+   {
+    "name": "Copy the token",
+    "text": "Copy the token BotFather sends. It is a password, so keep it private."
+   },
+   {
+    "name": "Paste it in Gituas",
+    "text": "Open the Telegram page of the Gituas app, paste the token and press Connect."
+   },
+   {
+    "name": "Turn on replies and test",
+    "text": "Turn on automatic replies, open your bot link, press Start and write a question."
+   },
+   {
+    "name": "Add a channel",
+    "text": "To post, add the bot as an administrator of your channel with the right to post."
+   }
+  ]
+ },
+ "ku": {
+  "slug": "connect-telegram-bot",
+  "published": "2026-12-21",
+  "updated": "2026-12-21",
+  "title": "بەستنەوەی بۆتی تێلێگرام بە گیتواسەوە",
+  "metaTitle": "بۆتی تێلێگرام بە گیتواسەوە ببەستەوە: BotFather و تۆکن",
+  "metaDescription": "لە @BotFather بۆتێک دروست بکە، تۆکنەکەی لە پەڕەی تێلێگرامی گیتواس دابنێ، با AI وەڵامی کڕیار بداتەوە، داواکاری وەربگرێت و لە کەناڵەکەت بڵاو بکاتەوە.",
+  "answer": "بە @BotFather لە تێلێگرام بۆتێک دروست بکە (/newbot بنێرە، پاشان ناوێک و ناوی بەکارهێنەرێک هەڵبژێرە کە بە bot کۆتایی بێت)، ئەو تۆکنە کۆپی بکە کە دەتدەنێ، و لە پەڕەی تێلێگرامی ئەپی گیتواس دایبنێ. گیتواس دەیپشکنێت و بۆتەکە خۆی دەبەستێتەوە. وەڵامی خۆکار بکەرەوە و بۆتەکە وەڵامی ئەو کڕیارانە دەداتەوە کە نامەی بۆ دەنێرن. بۆ بڵاوکردنەوە لە کەناڵ، بۆتەکە وەک ئەدمین بخە ناو کەناڵەکە. تۆکن تەنها لەو پەڕەیە دادەنرێت، هەرگیز لە چات.",
+  "keyPoints": [
+   "بۆتەکە خۆت لە @BotFather دروست دەکەیت، لە نزیکەی سێ خولەکدا. تێلێگرام ڕێگە نادات کەسی تر بۆت دروست بکات.",
+   "تۆکن وەک پاسوۆردی بۆتەکەتە. تەنها لە پەڕەی تێلێگرامی ئەپی گیتواس دایبنێ، هەرگیز لە چات، ئیمەیڵ یان ئەپێکی AI.",
+   "بۆتەکە تەنها لە چاتی تایبەتدا بۆ ئەو کەسانە دەنووسێت کە Startیان داگرتووە یان یەکەم جار خۆیان نووسیویانە. ناتوانێت نامە بۆ نەناسراو یان کڕیارێک بنێرێت کە بلۆکی کردووە.",
+   "تێلێگرام بۆ بۆت بینین، نیشانەی خوێندنەوە یان نیشانەی گەیشتن نادات، بۆیە گیتواس هیچیان پیشان نادات. بۆ کەناڵ ژمارەی ئەندامەکان پیشان دەدات."
+  ],
+  "sections": [
+   {
+    "h2": "چیت پێویستە",
+    "paragraphs": [
+     "ئەکاونتێکی تێلێگرام، دووکانێکی گیتواس و نزیکەی سێ خولەکت پێویستە. تێلێگرام بۆ هەموو شوێنێکی کاری گیتواس کراوەیە، لە هەر وڵاتێک. دووکانێک یەک بۆت دەبەستێتەوە، و بۆتەکە هی خۆتە: لە ئامرازی تایبەتی تێلێگرام، @BotFather، دروستی دەکەیت.",
+     "گیتواس ناتوانێت بۆتەکە بۆت دروست بکات، چونکە تێلێگرام تەنها ڕێگە دەدات مرۆڤێک لە @BotFather بۆت دروست بکات. ئەوەی گیتواس دەیکات ئەوەیە لە ڕێگەی بۆتەکەوە وەڵام دەداتەوە، لە کەناڵەکانت بڵاو دەکاتەوە، و سندوقی نامە و داواکارییەکان و ڕێکخستنەکان لە یەک شوێن دەهێڵێتەوە."
+    ]
+   },
+   {
+    "h2": "لە @BotFather بۆتەکە دروست بکە",
+    "paragraphs": [
+     "تێلێگرام لە مۆبایل یان کۆمپیوتەرەکەت بکەرەوە و بەدوای @BotFather بگەڕێ. تیکە شینەکەی تەنیشت ناوەکەی بپشکنە، یان t.me/BotFather بکەرەوە. Start دابگرە، پاشان /newbot بنێرە.",
+     "BotFather دوو شت دەپرسێت. سەرەتا ناوێک، کە کڕیار لە سەرەوەی چاتەکە دەیبینێت: بۆشایی و پیتی کوردی یان عەرەبی کێشە نییە، و ناوی دووکانەکەت باشە. پاشان ناوی بەکارهێنەرێک، کە لینکی بۆتەکەتی لێ دروست دەبێت: پیتی لاتینی، ژمارە و هێڵی ژێرەوە، لە ٥ تا ٣٢ پیت، و بە bot کۆتایی بێت، بۆ نموونە my_shop_bot. ئەگەر گیرابوو، یەکێکی تر تاقی بکەرەوە.",
+     "پاشان BotFather تۆکنێک دەنێرێت، دەقێکی درێژ وەک 123456789:AA... دوای ئەو دێڕەی Use this token to access the HTTP API. لەسەری دابگرە تا کۆپی ببێت."
+    ]
+   },
+   {
+    "h2": "تۆکنەکە لە گیتواس دابنێ",
+    "paragraphs": [
+     "پەڕەی تێلێگرامی ئەپی گیتواس بکەرەوە، تۆکنەکە لە خانەکە دابنێ و بەستنەوە دابگرە. گیتواس لە تێلێگرام دەپرسێت ئایا تۆکنەکە ڕاستە، بە شاراوەیی پاشەکەوتی دەکات، و بۆتەکە دەبەستێتەوە تا نامەی کڕیار بگاتە گیتواس. هیچ شتێکی تر بە دەست ڕێک ناخەیت."
+    ],
+    "bullets": [
+     "تۆکن وەک پاسوۆردی بۆتەکەتە: هەرکەسێک هەیبێت بۆتەکە کۆنترۆڵ دەکات. هەرگیز بڵاوی مەکەرەوە، بە ئیمەیڵ مەینێرە و بۆ کەسی مەنێرە.",
+     "تەنها لە پەڕەی تێلێگرام دایبنێ. گیتواس تۆکن لە چاتی ئەپەکە یان لە ڕێگەی MCP وەرناگرێت، و ئامرازەکانی تێلێگرامی ئەپێکی AI هەرگیز پێویستیان پێی نییە.",
+     "ئەگەر دەرچوو، @BotFather بکەرەوە، /mybots بنێرە، بۆتەکە هەڵبژێرە، API Token دابگرە و ڕەتی بکەرەوە. تۆکنە کۆنەکە یەکسەر کار ناکات، بۆیە نوێیەکە لە پەڕەی تێلێگرام دابنێ.",
+     "تەنها یەک خزمەتگوزاری دەتوانێت نامەکانی بۆتێک وەربگرێت. ئەگەر خزمەتگوزارییەکی تر پێشتر بۆتەکە بەکاردەهێنێت، لەوێ بیوەستێنە، پاشان بۆتەکە لە گیتواس ببەستەوە."
+    ]
+   },
+   {
+    "h2": "وەڵامی خۆکار بکەرەوە و بۆتەکە تاقی بکەرەوە",
+    "paragraphs": [
+     "وەڵامی خۆکار کوژاوەیە تا خۆت دایدەگیرسێنیت، بۆیە بۆتێکی نوێ تەنها نامەکان بۆ تۆ دەهێڵێتەوە. لینکی بۆتەکەت بکەرەوە (t.me/ و دوای ئەوە ناوی بەکارهێنەر)، Start دابگرە و پرسیارێک دەربارەی نرخ بنووسە. نامەکە لە سندوقی نامەی تێلێگرامی ئەو پەڕەیە دەردەکەوێت.",
+     "کاتێک وەڵامی خۆکار کراوەیە، بۆتەکە بە زمان و نووسینی کڕیار لە داتای بەرهەمەکانتەوە وەڵام دەداتەوە: نرخ، گەیاندن و بەردەستبوون. کارتی بەرهەم لەگەڵ وێنە دەنێرێت، داواکاری هەنگاو بە هەنگاو وەردەگرێت لەگەڵ دوگمە بۆ پشتڕاستکردنەوە، گۆڕین یان هەڵوەشاندنەوە، و لە پلانە پارەدارەکان نامەی دەنگی دەخوێنێتەوە (ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامەی نادیار دەدرێتە دەست تۆ). هەر وەڵامێکی AI لە بڕی پلانەکەت دەژمێردرێت، وەک وەڵامەکانی پلاتفۆرمەکانی تر.",
+     "کاتێک خۆت لە سندوقی نامەوە وەڵام دەدەیتەوە، بۆتەکە ٣٠ خولەک لەو چاتە پشوو دەدات تا بەسەر یەکدا قسە نەکەن، و هەرچی دڵنیا نەبێت دەچێتە لیستی پێویستی بە تۆ هەیە. لە سندوقی نامەوە دەتوانیت وێنە، ڤیدیۆ، فایل، نامەی دەنگی، دوگمە یان شوێنی نەخشە بنێریت، لە چاتەکان بگەڕێیت، و بۆتەکە بۆ یەک چات بکوژێنیتەوە یان دابگیرسێنیت."
+    ]
+   },
+   {
+    "h2": "بۆتەکە بڕازێنەرەوە و لینکەکەی هاوبەش بکە",
+    "paragraphs": [
+     "کارتی پرۆفایلی بۆت لە پەڕەی تێلێگرام ناوی بۆتەکە (تا {tgName} پیت)، دەقێکی کورت (تا {tgShort})، وەسفێک تا {tgDesc} پیت کە لە سەرووی دوگمەی Start پیشان دەدرێت، وێنە، لیستی فەرمانەکان و دوگمەی لیست ڕێک دەخات، بە دەقێک بۆ هەر زمانێک کە تێلێگرام پێشکەشی دەکات. یەک دوگمە هەمووی لە ناو و شوێنی دووکانەکەتەوە پڕ دەکاتەوە. لەوانەیە تێلێگرام گۆڕینی وێنە لە ڕێگەی ڕووکاری بۆتەوە ڕەت بکاتەوە. ئەگەر وابوو، وێنەکە لە @BotFather بە /setuserpic دابنێ.",
+     "لینکی بۆتەکەت t.me/ و دوای ئەوە ناوی بەکارهێنەرە. هەر بەرهەمێک دەتوانێت لینکی تایبەتی خۆی هەبێت: لینکی بۆتەکەت و دوای ئەوە ?start=p_ و بەرهەمەکە، بۆیە کڕیارێک کە دەیکاتەوە دەگاتە ئەو بەرهەمە. پەڕەکە کۆدی QRیش پیشان دەدات بۆ پاکێت یان پەنجەرەی دووکان. کاتێک کەسێک Start دادەگرێت دەقی بەخێرهاتنی تۆی بۆ دەنێردرێت. لینکەکە لە بایۆی ئینستاگرام، دوگمەی پەیجی فەیسبووک، ستۆری واتساپ، ڕیکلامەکانت و پاکێتەکانت دابنێ."
+    ]
+   },
+   {
+    "h2": "لە کەناڵی تێلێگرام بڵاو بکەرەوە",
+    "paragraphs": [
+     "لە تێلێگرام کەناڵێک دروست بکە، ڕێکخستنەکانی بکەرەوە، پاشان Administrators، Add administrator، و بۆتەکەت هەڵبژێرە. مافی ناردن و دەستکاریکردن و سڕینەوەی نامەی پێ بدە. کەناڵەکە خۆی لە کارتی کەناڵەکان دەردەکەوێت. ئەگەر دەرنەکەوت، @name یان لینکی t.me ی لەوێ دابنێ. گیتواس لە تێلێگرام دەپشکنێت کە بۆتەکە ئەدمینێکە و دەتوانێت بڵاو بکاتەوە. دووکانێک دەتوانێت تا {tgChannels} کەناڵی هەبێت.",
+     "لە شوێنی نووسینی پۆست دەتوانیت دەق، وێنە، ڤیدیۆ، ئەلبومێک لە {tgAlbumMin} تا {tgAlbumMax} فایل، فایلێک وەک لیستی نرخ بە PDF، یان ڕاپرسی بنێریت. دەتوانیت بێدەنگ بڵاوی بکەیتەوە، پۆستەکە لە ناردنەوە و پاشەکەوتکردن بپارێزیت، بیچەسپێنیت، و پێشبینینی لینک بکوژێنیتەوە. لە ڕاپرسی ناو کەناڵدا ناوی دەنگدەران نیشان نادرێت.",
+     "تێلێگرام بۆ بۆتەکان کاتبەندیی خۆی نییە، بۆیە گیتواس پۆستەکە لە ڕیزی خۆی دەهێڵێتەوە و لەو کاتەی دیاریت کردووە دەینێرێت، بە ناوچەی کاتی شوێنی کارەکەت. کەناڵیش دەتوانێت پۆستە خۆکارەکانت وەربگرێت ئەگەر بۆی دابگیرسێنیت. گیتواس ئەو پۆستانە لیست دەکات کە بڵاوی کردوونەتەوە، و دواتر دەتوانێت دەستکاری بکات، بیسڕێتەوە یان بیچەسپێنێت."
+    ]
+   },
+   {
+    "h2": "ئاگادارکردنەوەی داواکاری، چاتی ئەپەکە و ئەپی AI",
+    "paragraphs": [
+     "ئاگادارکردنەوەی داواکاری کوژاوەیە تا خۆت دایدەگیرسێنیت. کاتێک کراوەیە، کڕیارێک کە لە ڕێگەی بۆتەکەوە داواکاری کردووە، هەر جارێک دۆخی داواکارییەکە بگۆڕێت نامەیەکی کورتی نەگۆڕ وەردەگرێت، یەک جار بۆ هەر دۆخێک، بە کوردی، عەرەبی یان ئینگلیزی. ئەو کەسەی کە دوایین نامەی stop بێت هیچ نامەیەک وەرناگرێت.",
+     "چاتی ئەپی گیتواس ئەوە دەکات کە لەسەر تێلێگرامەکەت داوای دەکەیت: چاتەکان پیشان بدات، وەڵامی کڕیار بداتەوە، لە کەناڵ بڵاو بکاتەوە، پۆست کاتبەند بکات، پرۆفایلی بۆتەکە بگۆڕێت، کەناڵ زیاد بکات و ئاگادارکردنەوەی داواکاری بگۆڕێت. سێرڤەری MCPی گیتواس، https://gituas.com/mcp، هەمان ئامرازەکانی تێلێگرام دەداتە Claude و ChatGPT و ئەپەکانی تری AI. لەوانەیە پەیوەندییەکی ChatGPT کە پێش زیادکردنی تێلێگرام دروست کرابێت پێویستی بە نوێکردنەوە بێت: ڕێکخستنەکان، Apps، Gituas بکەرەوە، Refresh دابگرە، پاشان چاتێکی نوێ دەست پێ بکە. نامەیەک بۆ کڕیار و پۆستێکی گشتی هێشتا چاوەڕێی بەڵێی ڕوونی تۆ دەکەن."
+    ]
+   },
+   {
+    "h2": "ئەوەی تێلێگرام ڕێگە نادات",
+    "paragraphs": [
+     "ئەم سنوورانە لە تێلێگرامەوەن، نەک گیتواس:"
+    ],
+    "bullets": [
+     "بۆت ناتوانێت چات دەست پێ بکات. تەنها بۆ ئەو کەسە دەنووسێت کە Startی داگرتووە یان یەکەم جار نووسیویەتی، و بۆ ئەو کڕیارە نا کە بلۆکی کردووە.",
+     "تێلێگرام بۆ هەر پۆستێک بینین و گەیشتن و کاردانەوە و نیشانەی خوێندنەوە بە بۆت نادات، بۆیە گیتواس ناتوانێت پیشانیان بدات. بۆ کەناڵ ژمارەی ئەندامەکان و ئەو پۆستانە پیشان دەدات کە بڵاوی کردوونەتەوە.",
+     "بۆت ناتوانێت ستۆری بڵاو بکاتەوە، و گیتواس ڕیکلامی تێلێگرام ناکڕێت و پۆست بووست ناکات.",
+     "گیتواس تەنها چاتی تایبەت وەڵام دەداتەوە و گروپ پشتگوێ دەخات. بۆ ئەوەی خەڵک بۆتەکەت نەخەنە ناو گروپ، /setjoingroups بۆ @BotFather بنێرە و Disable هەڵبژێرە.",
+     "بلۆک لە گیتواس لیستێکە لەناو گیتواس: تێلێگرام بلۆکی بۆ بۆت نییە، بۆیە بلۆکەکە تەنها لەوێ کار دەکات."
+    ]
+   },
+   {
+    "h2": "ئەگەر شتێک هەڵەیە",
+    "paragraphs": [
+     "کێشە باوەکان:"
+    ],
+    "bullets": [
+     "تۆکن نادروستە یان هەڵوەشێنراوەتەوە: @BotFather بکەرەوە، /mybots بنێرە، بۆتەکە هەڵبژێرە، API Token دابگرە و تۆکنە نوێیەکە لە پەڕەی تێلێگرام دابنێ.",
+     "بۆتەکە بێدەنگە: لەوانەیە وەڵامی خۆکار کوژاوە بێت، بۆتەکە دوای وەڵامی خۆت ٣٠ خولەک پشوو بدات، یان بڕی پلانەکەت تەواو بووبێت.",
+     "کەناڵ نەدۆزرایەوە یان بۆت ئەدمین نییە: بۆتەکە وەک ئەدمین لەگەڵ مافی بڵاوکردنەوە زیاد بکە، پاشان دووبارە هەوڵ بدەرەوە.",
+     "کڕیارێک بۆتەکەی بلۆک کردووە: ناتوانیت نامە بۆ ئەو کەسە بنێریت تا دووبارە Start دابگرێت.",
+     "ناوی بەکارهێنەر گیراوە: دووبارە /newbot بۆ @BotFather بنێرە و یەکێکی تر تاقی بکەرەوە.",
+     "داواکاری زۆرە: کاتێک بۆتێک لە یەک کاتدا زۆر دەنێرێت تێلێگرام خاوی دەکاتەوە. گیتواس چاوەڕێ دەکات و دووبارە هەوڵ دەداتەوە."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "ئایا بەستنەوەی تێلێگرام پارەی دەوێت؟",
+    "a": "دروستکردنی بۆت لە @BotFather بەخۆڕاییە. لە گیتواس، وەڵامی AI لە تێلێگرام لە بڕی پلانەکەت و تاقیکردنەوەی پلانی بەخۆڕایی دەژمێردرێت، وەک وەڵامەکانی پلاتفۆرمەکانی تر. پلانەکان لە پەڕەی نرخەکانن."
+   },
+   {
+    "q": "دەتوانم تۆکنی بۆتەکەم لە Claude یان ChatGPT دابنێم؟",
+    "a": "نەخێر. تەنها لە پەڕەی تێلێگرامی ئەپی گیتواس دایبنێ. گیتواس تۆکن لە چاتی ئەپەکە یان لە ڕێگەی MCP وەرناگرێت، و ئەپێکی AI هەرگیز پێویستی پێی نییە بۆ بەکارهێنانی تێلێگرامەکەت."
+   },
+   {
+    "q": "ئایا بۆتەکە دەتوانێت نامە بۆ ئەو کەسانە بنێرێت کە هەرگیز بۆی نەنووسیوە؟",
+    "a": "نەخێر. تێلێگرام ڕێگە بە بۆت دەدات تەنها بۆ ئەو کەسە بنووسێت کە Startی داگرتووە یان یەکەم جار نووسیویەتی. نامە بۆ نەناسراو و بڵاوکراوە بۆ لیست نییە."
+   },
+   {
+    "q": "ئایا گیتواس دەتوانێت پیشانی بدات چەند کەس پۆستێکی کەناڵی بینیوە؟",
+    "a": "نەخێر. تێلێگرام بۆ هەر پۆستێک بینین یان کاردانەوە بە بۆتەکان نادات. گیتواس ژمارەی ئەندامەکانی کەناڵ و ئەو پۆستانە پیشان دەدات کە بڵاوی کردوونەتەوە."
+   },
+   {
+    "q": "ئایا بۆتەکە لە گروپ وەڵام دەداتەوە؟",
+    "a": "نەخێر. لە چاتی تایبەتی لەگەڵ یەک کەس وەڵام دەداتەوە. بۆ ئەوەی خەڵک بیخەنە ناو گروپ، /setjoingroups بۆ @BotFather بنێرە و Disable هەڵبژێرە."
+   },
+   {
+    "q": "ئەپێکی AI چی بکات لەگەڵ تێلێگرامەکەم؟",
+    "a": "لە ڕێگەی سێرڤەری MCPی گیتواسەوە ئەپێکی AI دەتوانێت چاتەکانت لیست بکات، وەڵامی کڕیار بداتەوە، پۆست لە کەناڵ بڵاو یان کاتبەند بکات، پۆست دەستکاری یان بسڕێتەوە، و پرۆفایلی بۆتەکە بگۆڕێت، هەر یەکەیان دوای بەڵێی ڕوونی تۆ کاتێک کڕیار یان خەڵکی گشتی دەگاتێ. هەرگیز تۆکن وەرناگرێت."
+   }
+  ],
+  "related": [
+   "ai-replies-without-inventing-prices",
+   "kurdish-voice-notes-and-orders",
+   "schedule-instagram-facebook-posts-from-claude"
+  ],
+  "steps": [
+   {
+    "name": "بۆتەکە دروست بکە",
+    "text": "@BotFather لە تێلێگرام بکەرەوە، Start دابگرە و /newbot بنێرە."
+   },
+   {
+    "name": "ناوی لێ بنێ",
+    "text": "ناوێک هەڵبژێرە کە کڕیار دەیبینێت و ناوی بەکارهێنەرێک کە بە bot کۆتایی بێت."
+   },
+   {
+    "name": "تۆکنەکە کۆپی بکە",
+    "text": "ئەو تۆکنە کۆپی بکە کە BotFather دەینێرێت. پاسوۆردە، بۆیە بیشارەوە."
+   },
+   {
+    "name": "لە گیتواس دایبنێ",
+    "text": "پەڕەی تێلێگرامی ئەپی گیتواس بکەرەوە، تۆکنەکە دابنێ و بەستنەوە دابگرە."
+   },
+   {
+    "name": "وەڵامی خۆکار بکەرەوە و تاقی بکەرەوە",
+    "text": "وەڵامی خۆکار بکەرەوە، لینکی بۆتەکەت بکەرەوە، Start دابگرە و پرسیارێک بنووسە."
+   },
+   {
+    "name": "کەناڵێک زیاد بکە",
+    "text": "بۆ بڵاوکردنەوە، بۆتەکە وەک ئەدمینی کەناڵەکەت لەگەڵ مافی بڵاوکردنەوە زیاد بکە."
+   }
+  ]
+ },
+ "ar": {
+  "slug": "connect-telegram-bot",
+  "published": "2026-12-21",
+  "updated": "2026-12-21",
+  "title": "ربط بوت تيليغرام بـ Gituas",
+  "metaTitle": "ربط بوت تيليغرام بـ Gituas: BotFather والرمز والقناة",
+  "metaDescription": "أنشئ بوتاً في @BotFather، والصق رمزه في صفحة تيليغرام في Gituas، ودع الذكاء الاصطناعي يرد على المشترين ويستقبل الطلبات وينشر في قناتك. خطوة بخطوة.",
+  "answer": "أنشئ بوتاً في تيليغرام عبر @BotFather (أرسل /newbot ثم اختر اسماً واسم مستخدم ينتهي بـ bot)، وانسخ الرمز الذي يعطيك إياه، والصقه في صفحة تيليغرام في تطبيق Gituas. يتحقق Gituas منه ويربط البوت بنفسه. شغّل الردود التلقائية فيرد البوت على المشترين الذين يراسلونه. وللنشر في قناة أضف البوت إلى القناة مشرفاً. يُلصق الرمز في تلك الصفحة فقط، وليس في أي محادثة.",
+  "keyPoints": [
+   "تنشئ البوت بنفسك في @BotFather خلال نحو ثلاث دقائق. فتيليغرام لا يسمح لغيرك بإنشائه نيابة عنك.",
+   "الرمز كلمة مرور بوتك. الصقه في صفحة تيليغرام في تطبيق Gituas فقط، وليس في محادثة أو بريد إلكتروني أو تطبيق ذكاء اصطناعي.",
+   "يكتب البوت في المحادثات الخاصة فقط إلى من ضغط Start أو كتب إليه أولاً. ولا يستطيع مراسلة غريب ولا مشترٍ حظره.",
+   "لا يعطي تيليغرام البوت عدد المشاهدات ولا علامات القراءة أو التسليم، فلا يعرضها Gituas. أما القناة فيعرض عدد أعضائها."
+  ],
+  "sections": [
+   {
+    "h2": "ما الذي تحتاج إليه",
+    "paragraphs": [
+     "تحتاج إلى حساب في تيليغرام ومتجر على Gituas ونحو ثلاث دقائق. تيليغرام متاح لكل مساحات العمل في Gituas، في أي بلد. يربط المتجر بوتاً واحداً، والبوت لك: تنشئه في أداة تيليغرام نفسها، @BotFather.",
+     "لا يستطيع Gituas إنشاء البوت نيابة عنك، لأن تيليغرام لا يسمح بإنشاء البوت في @BotFather إلا لشخص. أما ما يفعله Gituas فهو الرد عبر البوت، والنشر في قنواتك، وجمع صندوق الرسائل والطلبات والإعدادات في مكان واحد."
+    ]
+   },
+   {
+    "h2": "أنشئ البوت في @BotFather",
+    "paragraphs": [
+     "افتح تيليغرام على هاتفك أو حاسوبك وابحث عن @BotFather. تحقق من العلامة الزرقاء بجانب الاسم، أو افتح t.me/BotFather. اضغط Start ثم أرسل /newbot.",
+     "يطلب BotFather شيئين. أولاً اسماً، وهو ما يراه المشترون في أعلى المحادثة: المسافات والحروف الكردية أو العربية مقبولة، واسم متجرك مناسب. ثم اسم مستخدم يُبنى عليه رابط بوتك: حروف لاتينية وأرقام وشرطات سفلية، من ٥ إلى ٣٢ حرفاً، وينتهي بـ bot، مثل my_shop_bot. وإن كان محجوزاً فجرّب غيره.",
+     "بعد ذلك يرسل BotFather رمزاً، وهو نص طويل يشبه 123456789:AA... بعد عبارة Use this token to access the HTTP API. المسه لنسخه."
+    ]
+   },
+   {
+    "h2": "الصق الرمز في Gituas",
+    "paragraphs": [
+     "افتح صفحة تيليغرام في تطبيق Gituas، والصق الرمز في الخانة واضغط ربط. يسأل Gituas تيليغرام هل الرمز صحيح، ويحفظه مشفراً، ويربط البوت حتى تصل رسائل المشترين إلى Gituas. لا تضبط شيئاً آخر بيدك."
+    ],
+    "bullets": [
+     "الرمز كلمة مرور بوتك: من يملكه يتحكم بالبوت. لا تنشره ولا ترسله بالبريد ولا تعطه لأحد.",
+     "الصقه في صفحة تيليغرام فقط. لا يقبل Gituas الرمز في دردشة التطبيق ولا عبر MCP، ولا تحتاج إليه أدوات تيليغرام في تطبيق الذكاء الاصطناعي أبداً.",
+     "إن تسرّب فافتح @BotFather وأرسل /mybots واختر البوت واضغط API Token وألغِه. يتوقف الرمز القديم فوراً، فالصق الجديد في صفحة تيليغرام.",
+     "خدمة واحدة فقط تستطيع استقبال رسائل البوت. إن كانت خدمة أخرى تستخدم البوت فأوقفه هناك ثم اربطه في Gituas."
+    ]
+   },
+   {
+    "h2": "شغّل الردود التلقائية وجرّب البوت",
+    "paragraphs": [
+     "الردود التلقائية متوقفة حتى تشغّلها، فالبوت الجديد يحتفظ بالرسائل لك فقط. افتح رابط بوتك (t.me/ يتبعه اسم المستخدم) واضغط Start واكتب سؤالاً عن السعر. تظهر الرسالة في صندوق رسائل تيليغرام في تلك الصفحة.",
+     "وعند تشغيل الردود يجيب البوت بلغة المشتري وكتابته من بيانات منتجاتك: السعر والتوصيل والتوفر. ويرسل بطاقات المنتجات مع الصور، ويجمع الطلب خطوة خطوة مع أزرار للتأكيد أو التعديل أو الإلغاء، ويقرأ الرسائل الصوتية في الخطط المدفوعة (فقد يخطئ التعرف على الكلام، لذلك تصل الرسالة غير الواضحة إليك). ويُحتسب كل رد بالذكاء الاصطناعي من رصيد خطتك كما في المنصات الأخرى.",
+     "وحين تجيب بنفسك من صندوق الرسائل يرتاح البوت ٣٠ دقيقة في تلك المحادثة حتى لا تتحدثا معاً، وما لا يتأكد منه يذهب إلى قائمة «تحتاج إليك». ومن صندوق الرسائل تستطيع إرسال صورة أو فيديو أو ملف أو رسالة صوتية أو أزرار أو موقع على الخريطة، والبحث في المحادثات، وإيقاف البوت أو تشغيله في محادثة واحدة."
+    ]
+   },
+   {
+    "h2": "جهّز البوت وشارك رابطه",
+    "paragraphs": [
+     "تضبط بطاقة ملف البوت في صفحة تيليغرام اسم البوت (حتى {tgName} حرفاً) ونصاً قصيراً (حتى {tgShort}) ووصفاً حتى {tgDesc} حرفاً يظهر فوق زر Start وصورة وقائمة الأوامر وزر القائمة، مع نص لكل لغة يعرضها تيليغرام. ويملأ زر واحد ذلك كله من اسم متجرك ومكانه. وقد يرفض تيليغرام تغيير الصورة القادم عبر واجهة البوت. إن حدث ذلك فاضبط الصورة في @BotFather بالأمر /setuserpic.",
+     "رابط بوتك هو t.me/ يتبعه اسم المستخدم. ويمكن لكل منتج رابطه الخاص: رابط بوتك يتبعه ?start=p_ ثم المنتج، فيصل المشتري الذي يفتحه إلى ذلك المنتج. وتعرض الصفحة أيضاً رمز QR للعبوات أو واجهة المتجر. وحين يضغط أحدهم Start يصله نص الترحيب الخاص بك. ضع الرابط في نبذة إنستغرام، وزر صفحة فيسبوك، وحالة واتساب، وإعلاناتك، وعبواتك."
+    ]
+   },
+   {
+    "h2": "انشر في قناة تيليغرام",
+    "paragraphs": [
+     "أنشئ قناة في تيليغرام، وافتح إعداداتها ثم Administrators ثم Add administrator، واختر بوتك. امنحه صلاحية النشر والتعديل وحذف الرسائل. تظهر القناة في بطاقة القنوات تلقائياً. وإن لم تظهر فالصق اسمها @name أو رابط t.me هناك. يتحقق Gituas من تيليغرام أن البوت مشرف يستطيع النشر. ويستطيع المتجر الواحد امتلاك حتى {tgChannels} قنوات.",
+     "من شاشة كتابة المنشور تستطيع إرسال نص أو صورة أو فيديو أو ألبوم من {tgAlbumMin} إلى {tgAlbumMax} ملفات أو ملف مثل قائمة أسعار بصيغة PDF أو استطلاع. ويمكنك النشر بصمت، وحماية المنشور من إعادة التوجيه والحفظ، وتثبيته، وإيقاف معاينة الرابط. والاستطلاع في القناة مجهول الهوية.",
+     "ليس لتيليغرام جدولة خاصة بالبوتات، لذلك يحتفظ Gituas بالمنشور في طابوره الخاص ويرسله في الوقت الذي حددته، بالمنطقة الزمنية لمساحة عملك. وتستطيع القناة أيضاً استقبال منشوراتك التلقائية إذا فعّلت ذلك لها. ويعرض Gituas المنشورات التي نشرها، ويستطيع تعديلها أو حذفها أو تثبيتها لاحقاً."
+    ]
+   },
+   {
+    "h2": "إشعارات الطلبات ودردشة التطبيق وتطبيقات الذكاء الاصطناعي",
+    "paragraphs": [
+     "إشعارات الطلبات متوقفة حتى تشغّلها. وعند تشغيلها يصل المشتري الذي طلب عبر البوت رسالة قصيرة ثابتة كلما تغيّرت حالة الطلب، مرة لكل حالة، بالكردية أو العربية أو الإنجليزية. ولا تصل أي رسالة لمن كانت آخر رسالة له stop.",
+     "تفعل الدردشة في تطبيق Gituas على تيليغرامك ما تطلبه: تعرض المحادثات، وترد على مشترٍ، وتنشر في القناة، وتجدول منشوراً، وتغيّر ملف البوت، وتضيف قناة، وتبدّل إشعارات الطلبات. ويقدّم خادم MCP من Gituas، https://gituas.com/mcp، أدوات تيليغرام نفسها إلى Claude وChatGPT وتطبيقات الذكاء الاصطناعي الأخرى. وقد يحتاج اتصال ChatGPT أُنشئ قبل إضافة تيليغرام إلى تحديث: افتح Settings ثم Apps ثم Gituas واضغط Refresh، ثم ابدأ محادثة جديدة. وتبقى الرسالة إلى مشترٍ والمنشور العام بانتظار موافقتك الصريحة."
+    ]
+   },
+   {
+    "h2": "ما لا يسمح به تيليغرام",
+    "paragraphs": [
+     "هذه القيود من تيليغرام لا من Gituas:"
+    ],
+    "bullets": [
+     "لا يستطيع البوت بدء محادثة. فهو يكتب فقط لمن ضغط Start أو كتب أولاً، ولا يكتب لمشترٍ حظره.",
+     "لا يحصل البوت على مشاهدات أو وصول أو تفاعلات لكل منشور ولا على علامات القراءة، فلا يستطيع Gituas عرضها. أما القناة فيعرض عدد أعضائها والمنشورات التي نشرها.",
+     "لا يستطيع البوت نشر ستوري، ولا يشتري Gituas إعلانات تيليغرام ولا يروّج للمنشورات.",
+     "يرد Gituas في المحادثات الخاصة فقط ويتجاهل المجموعات. ولمنع الناس من إضافة بوتك إلى مجموعات أرسل /setjoingroups إلى @BotFather واختر Disable.",
+     "الحظر في Gituas قائمة داخل Gituas: ليس في تيليغرام حظر للبوت، فيعمل الحظر هناك فقط."
+    ]
+   },
+   {
+    "h2": "إذا حدث خطأ",
+    "paragraphs": [
+     "المشكلات الشائعة:"
+    ],
+    "bullets": [
+     "الرمز غير صالح أو ملغى: افتح @BotFather وأرسل /mybots واختر البوت واضغط API Token والصق الرمز الجديد في صفحة تيليغرام.",
+     "البوت صامت: قد تكون الردود التلقائية متوقفة، أو يرتاح البوت ٣٠ دقيقة بعد ردك بنفسك، أو انتهى رصيد خطتك.",
+     "القناة غير موجودة أو البوت ليس مشرفاً: أضف البوت مشرفاً مع صلاحية النشر ثم حاول مرة أخرى.",
+     "مشترٍ حظر البوت: لا يمكنك مراسلة هذا الشخص حتى يضغط Start من جديد.",
+     "اسم المستخدم محجوز: أرسل /newbot إلى @BotFather من جديد وجرّب اسماً آخر.",
+     "طلبات كثيرة: يبطئ تيليغرام البوت الذي يرسل الكثير دفعة واحدة. وينتظر Gituas ثم يعيد المحاولة."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "هل يكلّف ربط تيليغرام شيئاً؟",
+    "a": "إنشاء بوت في @BotFather مجاني. وفي Gituas تُحتسب ردود الذكاء الاصطناعي على تيليغرام من رصيد خطتك وتجربة الخطة المجانية، كما في المنصات الأخرى. والخطط في صفحة الأسعار."
+   },
+   {
+    "q": "هل ألصق رمز بوتي في Claude أو ChatGPT؟",
+    "a": "لا. الصقه في صفحة تيليغرام في تطبيق Gituas فقط. لا يقبل Gituas الرمز في دردشة التطبيق ولا عبر MCP، ولا يحتاج إليه تطبيق ذكاء اصطناعي لاستخدام تيليغرامك."
+   },
+   {
+    "q": "هل يراسل البوت أشخاصاً لم يكتبوا إليه قط؟",
+    "a": "لا. يسمح تيليغرام للبوت بالكتابة فقط لمن ضغط Start أو كتب أولاً. فلا رسائل إلى الغرباء ولا بث إلى قائمة."
+   },
+   {
+    "q": "هل يعرض Gituas كم شخصاً شاهد منشور القناة؟",
+    "a": "لا. لا يعطي تيليغرام البوتات مشاهدات أو تفاعلات لكل منشور. ويعرض Gituas عدد أعضاء القناة والمنشورات التي نشرها."
+   },
+   {
+    "q": "هل يجيب البوت في المجموعات؟",
+    "a": "لا. يجيب في المحادثات الخاصة مع شخص واحد. ولمنع الناس من إضافته إلى مجموعات أرسل /setjoingroups إلى @BotFather واختر Disable."
+   },
+   {
+    "q": "ماذا يستطيع تطبيق ذكاء اصطناعي أن يفعل في تيليغرامي؟",
+    "a": "عبر خادم MCP من Gituas يستطيع تطبيق ذكاء اصطناعي عرض محادثاتك، والرد على مشترٍ، والنشر في قناة أو جدولة منشور، وتعديل منشور أو حذفه، وتغيير ملف البوت، وكل ذلك بعد موافقتك الصريحة حين يصل إلى مشترٍ أو إلى العامة. ولا يتلقى الرمز أبداً."
+   }
+  ],
+  "related": [
+   "ai-replies-without-inventing-prices",
+   "kurdish-voice-notes-and-orders",
+   "schedule-instagram-facebook-posts-from-claude"
+  ],
+  "steps": [
+   {
+    "name": "أنشئ البوت",
+    "text": "افتح @BotFather في تيليغرام واضغط Start وأرسل /newbot."
+   },
+   {
+    "name": "سمِّه",
+    "text": "اختر اسماً يراه المشترون واسم مستخدم ينتهي بـ bot."
+   },
+   {
+    "name": "انسخ الرمز",
+    "text": "انسخ الرمز الذي يرسله BotFather. إنه كلمة مرور، فأبقه سرّاً."
+   },
+   {
+    "name": "الصقه في Gituas",
+    "text": "افتح صفحة تيليغرام في تطبيق Gituas والصق الرمز واضغط ربط."
+   },
+   {
+    "name": "شغّل الردود وجرّب",
+    "text": "شغّل الردود التلقائية وافتح رابط بوتك واضغط Start واكتب سؤالاً."
+   },
+   {
+    "name": "أضف قناة",
+    "text": "للنشر أضف البوت مشرفاً في قناتك مع صلاحية النشر."
+   }
+  ]
+ }
+}

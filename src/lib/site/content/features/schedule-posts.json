@@ -1,14 +1,14 @@
 {
  "slug": "schedule-posts",
  "published": "2026-12-09",
- "updated": "2026-12-09",
+ "updated": "2026-12-21",
  "en": {
   "metaTitle": "Schedule Facebook and Instagram posts and Stories",
   "metaDescription": "Schedule Facebook and Instagram posts, carousels and 24-hour Stories from 10 minutes to 30 days ahead, in your time zone, with captions and city hashtags.",
-  "h1": "Schedule posts to Facebook, Instagram and YouTube",
-  "answer": "Gituas schedules Facebook and Instagram posts, carousels of 2 to 10 files and 24-hour Stories, from 10 minutes to 30 days ahead, in your workspace's time zone (Baghdad time in Iraq). YouTube uploads are scheduled in the Gituas app. TikTok scheduling is coming soon: for now you open a link page with your time and post it yourself.",
+  "h1": "Schedule posts to Facebook, Instagram, YouTube and Telegram",
+  "answer": "Gituas schedules Facebook and Instagram posts, carousels of 2 to 10 files and 24-hour Stories, from 10 minutes to 30 days ahead, in your workspace's time zone (Baghdad time in Iraq). YouTube uploads and Telegram channel posts are scheduled in the Gituas app. TikTok scheduling is coming soon: for now you open a link page with your time and post it yourself.",
   "steps": [
-   "Connect the Facebook Page, Instagram account or YouTube channel you post to.",
+   "Connect the Facebook Page, Instagram account, YouTube channel or Telegram bot you post with.",
    "Write the caption, or let Gituas write it, and add the picture, the video or up to 10 files.",
    "Choose Later and set a date and time between 10 minutes and 30 days ahead, in your workspace's time zone (Baghdad time in Iraq).",
    "Press Schedule, then check the post in the scheduled list, where you can cancel it."
@@ -16,7 +16,8 @@
   "wontDo": [
    "It does not schedule TikTok posts yet. That is coming soon.",
    "It does not schedule a Story with a caption, or a Story on TikTok or YouTube.",
-   "It does not schedule a post less than 10 minutes or more than 30 days ahead."
+   "It does not schedule a post less than 10 minutes or more than 30 days ahead.",
+  "It does not schedule a Story on Telegram, because a bot cannot post one."
   ],
   "faq": [
    {
@@ -34,6 +35,10 @@
    {
     "q": "Can I cancel a scheduled post?",
     "a": "Yes. Scheduled posts are listed in the Gituas app, and you can cancel one before it goes out."
+   },
+   {
+    "q": "Can I schedule a Telegram channel post?",
+    "a": "Yes. Choose Later when you post to a Telegram channel, in the app or from an AI app, and Gituas's own clock sends it at that time. A Telegram Story cannot be scheduled, because a bot cannot post one."
    }
   ],
   "guide": "kurdish-ai-video-ads",
@@ -49,7 +54,7 @@
     "h2": "Which formats and platforms can be scheduled?",
     "paragraphs": [
      "On Facebook and Instagram a scheduled post can be a photo, a video or a carousel of 2 to 10 files. A 24-hour Story, one picture or video without a caption, can be scheduled on both. A vertical video of 3 to 90 seconds scheduled for Facebook becomes a Reel when it goes out.",
-     "YouTube uploads are scheduled in the Gituas app. An AI app connected through MCP can schedule Facebook and Instagram posts, and YouTube uploads there go out at once."
+     "YouTube uploads are scheduled in the Gituas app. An AI app connected through MCP can schedule Facebook and Instagram posts, and YouTube uploads there go out at once. A post to a Telegram channel is scheduled the same way, in the app or from an AI app: Gituas's own clock sends it at the time you chose, because Telegram itself has no scheduling for bots."
     ]
    },
    {
@@ -65,10 +70,10 @@
  "ku": {
   "metaTitle": "پۆست و ستۆری فەیسبووک و ئینستاگرام کاتبەندی بکە",
   "metaDescription": "پۆست و کاروسێل و ستۆری ٢٤ کاتژمێریی فەیسبووک و ئینستاگرام کاتبەندی بکە، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە ناوچەی کاتی خۆت، لەگەڵ کەپشن و هاشتاگی شار.",
-  "h1": "پۆست بۆ فەیسبووک و ئینستاگرام و یوتیوب کاتبەندی بکە",
-  "answer": "گیتواس پۆستی فەیسبووک و ئینستاگرام، کاروسێلی ٢ بۆ ١٠ فایل و ستۆری ٢٤ کاتژمێری کاتبەندی دەکات، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا). بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت: ئێستا پەڕەیەکی بەستەر دەکەیتەوە کە کاتەکەتی تێدایە و خۆت پۆستی دەکەیت.",
+  "h1": "پۆست بۆ فەیسبووک و ئینستاگرام و یوتیوب و تێلێگرام کاتبەندی بکە",
+  "answer": "گیتواس پۆستی فەیسبووک و ئینستاگرام، کاروسێلی ٢ بۆ ١٠ فایل و ستۆری ٢٤ کاتژمێری کاتبەندی دەکات، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا). بارکردنی یوتیوب و پۆستی کەناڵی تێلێگرام لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت: ئێستا پەڕەیەکی بەستەر دەکەیتەوە کە کاتەکەتی تێدایە و خۆت پۆستی دەکەیت.",
   "steps": [
-   "ئەو پەیجی فەیسبووک و ئەکاونتی ئینستاگرام یان کەناڵی یوتیوبە ببەستەوە کە پۆستی بۆ دەکەیت.",
+   "ئەو پەیجی فەیسبووک و ئەکاونتی ئینستاگرام، کەناڵی یوتیوب یان بۆتی تێلێگرامە ببەستەوە کە پۆستی پێ دەکەیت.",
    "کەپشنەکە بنووسە، یان با گیتواس بینووسێت، و وێنە، ڤیدیۆ یان هەتا ١٠ فایل زیاد بکە.",
    "«دواتر» هەڵبژێرە و ڕێکەوت و کاتێک دابنێ لە نێوان ١٠ خولەک و ٣٠ ڕۆژی داهاتوو، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا).",
    "دوگمەی کاتبەندیکردن دابگرە، پاشان پۆستەکە لە لیستی کاتبەندکراوەکاندا بپشکنە، کە دەتوانیت لەوێ هەڵیبوەشێنیتەوە."
@@ -76,7 +81,8 @@
   "wontDo": [
    "هێشتا پۆستی تیکتۆک کاتبەندی ناکات. ئەوە بەم زووانە دێت.",
    "ستۆری بە کەپشنەوە کاتبەندی ناکات، هەروەها ستۆری بۆ تیکتۆک یان یوتیوب کاتبەندی ناکات.",
-   "پۆستێک کەمتر لە ١٠ خولەک یان زیاتر لە ٣٠ ڕۆژی داهاتوو کاتبەندی ناکات."
+   "پۆستێک کەمتر لە ١٠ خولەک یان زیاتر لە ٣٠ ڕۆژی داهاتوو کاتبەندی ناکات.",
+  "ستۆری تێلێگرام کاتبەندی ناکات، چونکە بۆت ناتوانێت ستۆری بڵاو بکاتەوە."
   ],
   "faq": [
    {
@@ -94,6 +100,10 @@
    {
     "q": "ئایا دەتوانم پۆستێکی کاتبەندکراو هەڵبوەشێنمەوە؟",
     "a": "بەڵێ. پۆستە کاتبەندکراوەکان لە ئەپی گیتواسدا لیست دەکرێن، و دەتوانیت پێش بڵاوبوونەوەیان یەکێکیان هەڵبوەشێنیتەوە."
+   },
+   {
+    "q": "ئایا پۆستی کەناڵی تێلێگرام کاتبەند دەکرێت؟",
+    "a": "بەڵێ. کاتێک بۆ کەناڵی تێلێگرام پۆست دەکەیت «دواتر» هەڵبژێرە، لە ئەپ یان لە ئەپێکی AIەوە، و کاتژمێری خودی گیتواس لەو کاتەدا دەینێرێت. ستۆری تێلێگرام کاتبەند ناکرێت، چونکە بۆت ناتوانێت ستۆری بڵاو بکاتەوە."
    }
   ],
   "guide": "kurdish-ai-video-ads",
@@ -109,7 +119,7 @@
     "h2": "کام شێواز و پلاتفۆرم کاتبەندی دەکرێن؟",
     "paragraphs": [
      "لە فەیسبووک و ئینستاگرام پۆستێکی کاتبەندکراو دەتوانێت وێنەیەک، ڤیدیۆیەک یان کاروسێلێکی ٢ بۆ ١٠ فایل بێت. ستۆرییەکی ٢٤ کاتژمێری، یەک وێنە یان ڤیدیۆ بێ کەپشن، لەسەر هەردووکیان کاتبەندی دەکرێت. ڤیدیۆیەکی ئەستوونی ٣ بۆ ٩٠ چرکە کە بۆ فەیسبووک کاتبەندی کرابێت دەبێتە ڕیل کاتێک بڵاو دەبێتەوە.",
-     "بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. ئەپێکی AI کە بە MCP بەستراوە دەتوانێت پۆستی فەیسبووک و ئینستاگرام کاتبەندی بکات، و بارکردنی یوتیوب لەوێ یەکسەر دەچێت."
+     "بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. ئەپێکی AI کە بە MCP بەستراوە دەتوانێت پۆستی فەیسبووک و ئینستاگرام کاتبەندی بکات، و بارکردنی یوتیوب لەوێ یەکسەر دەچێت. پۆستێک بۆ کەناڵی تێلێگرام بە هەمان شێوە کاتبەند دەکرێت، لە ئەپ یان لە ئەپێکی AIەوە: کاتژمێری خودی گیتواس لەو کاتەدا دەینێرێت کە تۆ هەڵتبژاردووە، چونکە تێلێگرام خۆی کاتبەندی بۆ بۆت نییە."
     ]
    },
    {
@@ -125,10 +135,10 @@
  "ar": {
   "metaTitle": "جدولة منشورات وستوري فيسبوك وإنستغرام",
   "metaDescription": "جدول منشورات فيسبوك وإنستغرام والكاروسيل والستوري لمدة ٢٤ ساعة من ١٠ دقائق إلى ٣٠ يوماً قادمة، بمنطقتك الزمنية، مع الوصف ووسوم المدن.",
-  "h1": "جدولة المنشورات على فيسبوك وإنستغرام ويوتيوب",
-  "answer": "يجدول Gituas منشورات فيسبوك وإنستغرام والكاروسيل من ٢ إلى ١٠ ملفات والستوري لمدة ٢٤ ساعة، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق). ويُجدول رفع يوتيوب داخل تطبيق Gituas. وجدولة تيك توك قريباً: تفتح الآن صفحة رابط فيها وقتك وتنشر أنت بنفسك.",
+  "h1": "جدولة المنشورات على فيسبوك وإنستغرام ويوتيوب وتيليغرام",
+  "answer": "يجدول Gituas منشورات فيسبوك وإنستغرام والكاروسيل من ٢ إلى ١٠ ملفات والستوري لمدة ٢٤ ساعة، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق). ويُجدول رفع يوتيوب ومنشورات قنوات تيليغرام داخل تطبيق Gituas. وجدولة تيك توك قريباً: تفتح الآن صفحة رابط فيها وقتك وتنشر أنت بنفسك.",
   "steps": [
-   "اربط صفحة فيسبوك أو حساب إنستغرام أو قناة يوتيوب التي تنشر عليها.",
+   "اربط صفحة فيسبوك أو حساب إنستغرام أو قناة يوتيوب أو بوت تيليغرام الذي تنشر به.",
    "اكتب الوصف، أو دع Gituas يكتبه، وأضف الصورة أو الفيديو أو حتى ١٠ ملفات.",
    "اختر «لاحقاً» واضبط تاريخاً ووقتاً بين ١٠ دقائق و٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق).",
    "اضغط جدولة، ثم تحقق من المنشور في قائمة المجدول، حيث يمكنك إلغاؤه."
@@ -136,7 +146,8 @@
   "wontDo": [
    "لا يجدول منشورات تيك توك بعد. وهذا قريباً.",
    "لا يجدول ستوري بوصف، ولا ستوري على تيك توك أو يوتيوب.",
-   "لا يجدول منشوراً قبل أقل من ١٠ دقائق أو بعد أكثر من ٣٠ يوماً."
+   "لا يجدول منشوراً قبل أقل من ١٠ دقائق أو بعد أكثر من ٣٠ يوماً.",
+  "لا يجدول ستوري على تيليغرام لأن البوت لا ينشره."
   ],
   "faq": [
    {
@@ -154,6 +165,10 @@
    {
     "q": "هل أستطيع إلغاء منشور مجدول؟",
     "a": "نعم. تُعرض المنشورات المجدولة في تطبيق Gituas، ويمكنك إلغاء أي منها قبل نشره."
+   },
+   {
+    "q": "هل يمكن جدولة منشور على قناة تيليغرام؟",
+    "a": "نعم. اختر «لاحقاً» عند النشر على قناة تيليغرام، في التطبيق أو من تطبيق ذكاء اصطناعي، فتُرسله ساعة Gituas نفسها في ذلك الوقت. ولا يمكن جدولة ستوري على تيليغرام لأن البوت لا ينشره."
    }
   ],
   "guide": "kurdish-ai-video-ads",
@@ -169,7 +184,7 @@
     "h2": "ما الصيغ والمنصات التي يمكن جدولتها؟",
     "paragraphs": [
      "على فيسبوك وإنستغرام يمكن أن يكون المنشور المجدول صورة أو فيديو أو كاروسيل من ٢ إلى ١٠ ملفات. ويمكن جدولة ستوري لمدة ٢٤ ساعة، صورة واحدة أو فيديو واحد بلا وصف، على المنصتين. والفيديو العمودي من ٣ إلى ٩٠ ثانية المجدول لفيسبوك يصير ريلز عند نشره.",
-     "ويُجدول رفع يوتيوب داخل تطبيق Gituas. ويستطيع تطبيق ذكاء اصطناعي مربوط عبر MCP جدولة منشورات فيسبوك وإنستغرام، أما الرفع إلى يوتيوب من هناك فيتم فوراً."
+     "ويُجدول رفع يوتيوب داخل تطبيق Gituas. ويستطيع تطبيق ذكاء اصطناعي مربوط عبر MCP جدولة منشورات فيسبوك وإنستغرام، أما الرفع إلى يوتيوب من هناك فيتم فوراً. ويُجدول المنشور إلى قناة تيليغرام بالطريقة نفسها، في التطبيق أو من تطبيق ذكاء اصطناعي: تُرسله ساعة Gituas نفسها في الوقت الذي اخترته، لأن تيليغرام لا يوفّر الجدولة للبوتات."
     ]
    },
    {
