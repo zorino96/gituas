@@ -236,7 +236,7 @@ const setOrderStatus = defineWrite({
   name: "set_order_status",
   description:
     "Change an order's status. order: the order's id exactly as list_orders or get_order gives it. status: NEW, CONFIRMED (the shop accepted it), SENT (handed to delivery), DELIVERED, RETURNED or CANCELLED. " +
-    "This only records the status in Gituas; it does not message the buyer or the courier.",
+    "If the shop switched order notices on, a change into CONFIRMED, SENT or DELIVERED can also send the buyer an automatic message (WhatsApp, or Telegram for an order made in a Telegram chat). It never messages the courier.",
   schema: SCHEMA.set_order_status,
   kinds: ["shop"],
   permission: "engage",

@@ -11,6 +11,7 @@ import { can } from "@/lib/workspace/roles";
 import { canMarkCod, isCodOutcome, MARKABLE_STATUSES } from "@/lib/orders/bad-cod";
 import { isCityCode } from "@/lib/orders/cities";
 import { noticeOrderStatusChange } from "@/lib/orders/notice";
+import { changeOrderStatus } from "@/lib/orders/status";
 import { parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import type { ActionResult } from "../automation/actions";
 
@@ -122,10 +123,8 @@ export async function setOrderStatusAction(id: string, status: string): Promise<
   const r = await engagedWorkspace();
   if (r.error !== undefined) return { ok: false, error: r.error };
   if (!isStatus(status)) return { ok: false, error: r.m.badStatus };
-  const before = await db.order.findFirst({ where: { id, tenantId: r.ws.id }, select: { status: true } });
-  const { count } = await db.order.updateMany({ where: { id, tenantId: r.ws.id }, data: { status } });
-  if (!count) return { ok: false, error: r.m.notFound };
-  if (before && before.status !== status) fireNotice(r.ws.id, id, before.status, status);
+  const changed = await changeOrderStatus({ tenantId: r.ws.id, orderId: id, status });
+  if (!changed.ok) return { ok: false, error: r.m.notFound };
   return done(id);
 }
 
