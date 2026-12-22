@@ -156,6 +156,14 @@ describe("the owner's own links", () => {
     }
   });
 
+  it("compares the word as it is sent: folding and the order link never cut an owner's link out of a longer one", () => {
+    // U+00A8 folds to a space and a mark; unsplit, the whole thing opens evil.com (percent-encoded here).
+    const hidden = `https://gituas.com${mark(0xa8)}@%65%76%69%6C%2E%63%6F%6D`;
+    const allowed = new Set(["65", "76", "69", "6", "2", "63"]);
+    expect(checkReply(hidden, { allowed, orderLink: null, kind: "dm_first", ownerLinks: links })).toEqual({ ok: false, reason: "link" });
+    expect(check(`https://gituas.com${FACTS.orderLink}/x`)).toEqual({ ok: false, reason: "link" });
+  });
+
   it("never lets them into a public reply", () => {
     expect(check("See https://gituas.com", "public")).toEqual({ ok: false, reason: "link" });
   });

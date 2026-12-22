@@ -167,12 +167,13 @@ export function checkReply(
   const text = typeof raw === "string" ? raw.trim() : "";
   if (!text) return { ok: false, reason: "empty" };
   if (Array.from(text).length > MAX_LEN[o.kind]) return { ok: false, reason: "long" };
-  // Full-width and other look-alike characters are folded first, so "５０００" is the number it is.
-  const folded = (o.orderLink ? text.split(o.orderLink).join(" ") : text).normalize("NFKC");
-  // The owner's own links may go to a buyer in private. Each is compared as a whole word of the reply (never as a part of a
-  // longer one) and set aside, so its digits are not read as a price. Every other link stays in and is refused below.
+  // The owner's own links may go to a buyer in private. Each is compared as a whole word of the reply as it will be sent
+  // (never as a part of a longer one: not cut by the folding below or by taking the order link out) and set aside, so its
+  // digits are not read as a price. Every other link stays in and is refused below.
   const links = o.kind === "public" ? [] : (o.ownerLinks ?? []);
-  const withoutLink = links.length ? folded.replace(/(?:\S|\p{Cf})+/gu, (w) => (links.includes(linkKey(w)) ? " " : w)) : folded;
+  const rest = links.length ? text.replace(/(?:\S|\p{Cf})+/gu, (w) => (links.includes(linkKey(w.normalize("NFKC"))) ? " " : w)) : text;
+  // Full-width and other look-alike characters are folded first, so "５０００" is the number it is.
+  const withoutLink = (o.orderLink ? rest.split(o.orderLink).join(" ") : rest).normalize("NFKC");
   if (URL_LIKE.test(withoutLink)) return { ok: false, reason: "link" };
   // A digit of a script the shop does not use (Devanagari, Bengali ...) is never a price it gave.
   if (/[^\u0030-\u0039\u0660-\u0669\u06F0-\u06F9\P{Nd}]/u.test(withoutLink)) return { ok: false, reason: "number" };
