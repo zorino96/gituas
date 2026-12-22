@@ -5,6 +5,8 @@ import { coachEnabled } from "@/lib/coach/enabled";
 import { generateNote } from "@/lib/coach/weekly";
 import { baghdadClock, inCoachWindow, isoWeekKey } from "@/lib/coach/week";
 import { db } from "@/lib/db";
+import { playbookEnabled } from "@/lib/shop/playbook/flag";
+import { type PlaybookRun, runDuePlaybook } from "@/lib/shop/playbook/run";
 import { zoneOf } from "@/lib/time-zone";
 import { withZone } from "@/lib/zone-scope";
 
@@ -16,6 +18,27 @@ export const maxDuration = 60;
 const GUARD_MS = 40_000;
 /** How many due workspaces are looked at to pick one from. */
 const CANDIDATES = 5;
+/** The shop playbook gets the same time limit as one coach note. */
+const PLAYBOOK_GUARD_MS = 40_000;
+
+/**
+ * One due shop's playbook (PB5), in a minute the coach does not use. Flag off or `force`: nothing, no call, no field in the response.
+ * Never throws.
+ */
+async function playbookSlot(force: boolean, now: number): Promise<{ playbook?: PlaybookRun | "late" }> {
+  if (force || !playbookEnabled()) return {};
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<"late">((resolve) => {
+    timer = setTimeout(() => resolve("late"), PLAYBOOK_GUARD_MS);
+  });
+  try {
+    return { playbook: await Promise.race([runDuePlaybook(new Date(now)), late]) };
+  } catch {
+    return { playbook: "error" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * The weekly growth-coach note. The Cloudflare clock calls it every minute (cloudflare/clock/worker.js); it does nothing except on
@@ -35,8 +58,8 @@ export async function GET(req: Request) {
   const now = Date.now();
   const params = new URL(req.url).searchParams;
   const force = params.get("force") === "1";
-  if (!force && !inCoachWindow(now)) return NextResponse.json({ skipped: "window" });
-  if (!coachEnabled()) return NextResponse.json({ skipped: "off" });
+  if (!force && !inCoachWindow(now)) return NextResponse.json({ skipped: "window", ...(await playbookSlot(force, now)) });
+  if (!coachEnabled()) return NextResponse.json({ skipped: "off", ...(await playbookSlot(force, now)) });
 
   const week = isoWeekKey(now);
   const wanted = force ? params.get("tenant") : null;
