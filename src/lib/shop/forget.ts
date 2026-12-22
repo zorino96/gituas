@@ -1,6 +1,7 @@
 // Deleting what we stored from one connected account, when it is disconnected or the platform asks
 // us to delete a user's data (Meta Platform Terms 3(d)(i); our privacy policy promises it).
 
+import { Prisma } from "@/generated/prisma/client";
 import { purgeBuyerData } from "@/lib/chat/store";
 import { db } from "@/lib/db";
 
@@ -24,5 +25,11 @@ export async function forgetStoredMessages(tenantId: string, platform: MessagePl
   if (!left) count += (await db.conversationMessage.deleteMany({ where: { platform, project: { tenantId } } })).count;
   // What the chat kept of customers' words (tool results, the tables shown with answers) goes with them.
   await purgeBuyerData(tenantId).catch(() => undefined);
+  // What was learned from those chats goes too. A missing table must never break erasure.
+  try {
+    await db.shopPlaybook.updateMany({ where: { tenantId }, data: { data: Prisma.DbNull, resetAt: new Date() } });
+  } catch {
+    // nothing stored, or no table yet
+  }
   return count;
 }
