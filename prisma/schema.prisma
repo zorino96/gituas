@@ -1156,6 +1156,23 @@ model Store {
   shopRules         ShopRule[]
   waContacts        WaContact[]
   waMessageStatuses WaMessageStatus[]
+  playbook          ShopPlaybook?
+}
+
+/// Shop playbook (docs/orders-playbook-plan PB1): fixed codes about what buyers ask, one row per shop; never a buyer's words.
+model ShopPlaybook {
+  storeId     String    @id
+  tenantId    String
+  data        Json?
+  source      String?
+  basedOn     Int       @default(0)
+  generatedAt DateTime?
+  resetAt     DateTime?
+  nextAt      DateTime  @default(now())
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([nextAt])
+  @@index([tenantId])
 }
 
 model Product {
