@@ -12,7 +12,8 @@ import { tgTokenFor } from "./account";
 import { alertText, moreWaiting, type AlertData } from "./owner-alerts-text";
 import { kindsOf, ownerAlertsEnabled, type OwnerAlertKind } from "./owner-flag";
 import { baghdadDay, claimOnce, ownerLangOf } from "./owner-util";
-import { sendTgMessage } from "./send";
+import type { KeyboardRows } from "./order-buttons-view";
+import { sendTgKeyboard, sendTgMessage } from "./send";
 
 export const DAILY_CAP = 60;
 const TEN_MINUTES = 10 * 60_000;
@@ -23,6 +24,8 @@ export type OwnerAlertInput<K extends OwnerAlertKind> = AlertData[K] & {
   key?: string;
   /** 10 minutes (default), the Baghdad day, or once for ever. */
   window?: AlertWindow;
+  /** Buttons under the alert. Never part of the dedupe key, never on the "more is waiting" line. */
+  keyboard?: KeyboardRows;
 };
 
 const sha1 = (s: string) => createHash("sha1").update(s).digest("hex");
@@ -61,7 +64,11 @@ export async function sendOwnerAlert<K extends OwnerAlertKind>(storeId: string, 
     if (used.count > DAILY_CAP + 1) return;
 
     const chatId = store.tgOwnerChatId;
-    const r = await sendTgMessage(token, chatId, { text: used.count > DAILY_CAP ? moreWaiting(lang) : text });
+    const over = used.count > DAILY_CAP;
+    const r =
+      data.keyboard && !over
+        ? await sendTgKeyboard(token, chatId, text, data.keyboard)
+        : await sendTgMessage(token, chatId, { text: over ? moreWaiting(lang) : text });
     if (!r.ok && r.failure === "gone") {
       // The owner blocked the bot, or the chat is gone. Only clear it while it is still this chat: a newer link stays.
       await db.store.updateMany({ where: { id: store.id, tgOwnerChatId: chatId }, data: { tgOwnerChatId: null, tgOwnerLinkedAt: null } });
