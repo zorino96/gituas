@@ -202,6 +202,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ botId: string 
     return received();
   }
   const event = ev;
+  // A tap on an order button (owner alerts) is handled apart, whatever the flags say: never a buyer message, never answered by the AI.
+  if (event.callbackQueryId && event.payload?.startsWith("oa:")) {
+    await import("@/lib/telegram/order-buttons").then((m) => m.handleOrderTap(store, event)).catch(() => {});
+    return received();
+  }
   // Owner alerts (PLAN-3): the shop owner's own linked chat is never a buyer. Flag off: one string compare, no import.
   if (process.env.TELEGRAM_OWNER_ALERTS === "1" && (await import("@/lib/telegram/owner-gate").then((m) => m.handleOwnerChat(store, event)).catch(() => false))) return received();
 
