@@ -29,6 +29,7 @@ export type TgDmEvent = {
   media: TgMedia | null;
   callbackQueryId: string | null;
   startParam: string | null;
+  tapMessageId?: string; // message_id of the message whose button was tapped (callbacks only)
 };
 
 /** The bot's own membership changed (my_chat_member). In a private chat "kicked" = the person blocked the bot, "member" = they unblocked it. */
@@ -179,9 +180,11 @@ function parseCallback(updateId: number, q: Rec): TgDmEvent | null {
     }
   }
   const text = tapText(label, data) || data;
+  const tapMessageId = idStr(msg?.message_id);
   return {
     kind: "dm", updateId, chatId, messageId: `${chatId}:cb:${id}`, ...whoOf(from),
     text, payload: data, audioRef: null, media: null, callbackQueryId: id, startParam: null,
+    ...(tapMessageId ? { tapMessageId } : {}),
   };
 }
 

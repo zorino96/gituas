@@ -71,6 +71,19 @@ export async function sendTgMessage(token: string, chatId: string, message: Meta
   return last;
 }
 
+/** Plain text with an inline keyboard; each inner array is one row. Buttons whose callback data is over 64 bytes are left out, as in sendTgMessage. */
+export function sendTgKeyboard(
+  token: string,
+  chatId: string,
+  text: string,
+  rows: { text: string; callback_data: string }[][],
+): Promise<SendResult> {
+  const kept = rows
+    .map((row) => row.filter((b) => b.callback_data && Buffer.byteLength(b.callback_data, "utf8") <= MAX_CALLBACK_BYTES))
+    .filter((row) => row.length > 0);
+  return sendText(token, chatId, text, kept.length ? { inline_keyboard: kept } : undefined);
+}
+
 /** The owner's typed reply from the Gituas inbox: same path as the bot's own text. */
 export function sendTgOwnerText(token: string, chatId: string, text: string): Promise<SendResult> {
   return sendTgMessage(token, chatId, { text });

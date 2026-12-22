@@ -145,8 +145,19 @@ export function fileUrl(token: string, path: string): string {
   return `${API}/file/bot${token}/${path}`;
 }
 
-export function answerCallbackQuery(token: string, id: string): Promise<TgResult<boolean>> {
-  return tgCall<boolean>(token, "answerCallbackQuery", { callback_query_id: id });
+// Without opts the body is exactly {callback_query_id}. Text is clipped to Telegram's 200 characters.
+export function answerCallbackQuery(
+  token: string,
+  id: string,
+  opts?: { text?: string; showAlert?: boolean },
+): Promise<TgResult<boolean>> {
+  if (!opts) return tgCall<boolean>(token, "answerCallbackQuery", { callback_query_id: id });
+  const text = opts.text ? Array.from(opts.text).slice(0, 200).join("") : undefined;
+  return tgCall<boolean>(token, "answerCallbackQuery", {
+    callback_query_id: id,
+    ...(text ? { text } : {}),
+    ...(opts.showAlert !== undefined ? { show_alert: opts.showAlert } : {}),
+  });
 }
 
 export function sendChatAction(

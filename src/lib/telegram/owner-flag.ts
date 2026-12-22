@@ -6,6 +6,11 @@ export function ownerAlertsEnabled(): boolean {
   return telegramEnabled() && process.env.TELEGRAM_OWNER_ALERTS === "1";
 }
 
+// Order buttons on the new-order alert: off unless TELEGRAM_ORDER_BUTTONS=1 as well.
+export function orderButtonsEnabled(): boolean {
+  return ownerAlertsEnabled() && process.env.TELEGRAM_ORDER_BUTTONS === "1";
+}
+
 export function ownerAlertsEnabledFor(tenantId: string): boolean {
   return telegramEnabledFor(tenantId) && process.env.TELEGRAM_OWNER_ALERTS === "1";
 }
