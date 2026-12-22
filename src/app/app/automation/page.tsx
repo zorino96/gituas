@@ -4,6 +4,9 @@ import Link from "next/link";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { loadBuyerProfile } from "@/lib/orders/audience";
+import { playbookEnabled } from "@/lib/shop/playbook/flag";
+import { loadPlaybook } from "@/lib/shop/playbook/store";
+import { PLAYBOOK_WORDS } from "@/lib/shop/playbook/text";
 import { cityFees } from "@/lib/shop/compose";
 import { loadShopState } from "@/lib/shop/state";
 import { currentWorkspace, loadConnections, loadPosts, requireWorkspace } from "../data";
@@ -11,7 +14,7 @@ import { TrialNote } from "../trial-note";
 import { AutomationClient } from "./automation-client";
 import { storeView } from "./store-view";
 import type { PostAutoView, PostView } from "./shared";
-import { zoneOf } from "@/lib/time-zone";
+import { wallClock, zoneOf } from "@/lib/time-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +22,20 @@ const iso = (raw: string | undefined) => {
   const t = raw ? new Date(raw) : null;
   return t && !Number.isNaN(t.getTime()) ? t.toISOString() : null;
 };
+
+/** A shop's playbook in the reader's words; empty lists when there is none yet. */
+async function playbookView(tenantId: string, storeId: string, zone: string) {
+  const row = await loadPlaybook(tenantId, storeId);
+  const w = PLAYBOOK_WORDS[await getLang()];
+  const data = row?.data;
+  return {
+    questions: data?.questions.map((c) => w.questions[c]) ?? [],
+    styles: data?.styles.map((c) => w.styles[c]) ?? [],
+    peakHours: data?.peakHours.map((h) => `${String(h).padStart(2, "0")}:00`) ?? [],
+    tips: data?.tips.map((c) => w.tips[c]) ?? [],
+    updated: row?.generatedAt ? wallClock(row.generatedAt.getTime(), zone).slice(0, 10) : null,
+  };
+}
 
 export default async function AutomationPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
   const ws = await requireWorkspace();
@@ -61,6 +78,7 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
   }
   const recent: PostView[] = posts.map((p) => ({ platform: p.platform, id: p.id, caption: p.caption, thumbUrl: p.thumbUrl ?? null, permalink: p.permalink ?? null, createdAt: iso(p.createdAt) }));
   const audience = await loadBuyerProfile(ws.id);
+  const playbook = playbookEnabled() ? await playbookView(ws.id, store.id, zoneOf(ws)) : undefined;
 
   return (
     <>
@@ -83,6 +101,7 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
         postErrors={errors}
         usage={state.usage}
         audience={audience}
+        playbook={playbook}
       />
     </>
   );

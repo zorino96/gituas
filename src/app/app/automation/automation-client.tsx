@@ -8,6 +8,7 @@ import { planLabel } from "@/lib/billing/prices";
 import { useLang, useT } from "@/lib/i18n/client";
 
 import { saveStoreSettingsAction } from "./actions";
+import { PlaybookCard, type PlaybookView } from "./playbook-card";
 import { PostsSection } from "./posts-section";
 import type { BuyerProfile } from "@/lib/orders/stats";
 import { CommentsSection, DeliverySection, SmartRepliesSection } from "./settings-sections";
@@ -25,6 +26,8 @@ export interface AutomationProps {
   postErrors: { platform: "FB" | "IG"; message: string }[];
   usage: Usage;
   audience: BuyerProfile;
+  /** Only when the playbook is switched on. */
+  playbook?: PlaybookView;
 }
 
 function Check({ done, label, hint, action }: { done: boolean; label: string; hint?: string; action?: React.ReactNode }) {
@@ -41,7 +44,7 @@ function Check({ done, label, hint, action }: { done: boolean; label: string; hi
   );
 }
 
-export function AutomationClient({ store, stores, templates, products, postAutomations, posts, postErrors, usage, audience }: AutomationProps) {
+export function AutomationClient({ store, stores, templates, products, postAutomations, posts, postErrors, usage, audience, playbook }: AutomationProps) {
   const router = useRouter();
   const t = useT();
   const lang = useLang();
@@ -159,6 +162,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
 
       {/* Automatic posting has its own screen: /app/autopilot ("Auto posts"). */}
       <SmartRepliesSection settings={settings} save={save} usage={usage} noticeLocked={store.aiNoticeLocked} />
+      {playbook && <PlaybookCard storeId={store.id} view={playbook} smartOn={settings.aiReplies} />}
       <TemplatesSection storeId={store.id} templates={templates} defaultTemplateId={store.defaultTemplateId} />
       <div className="gm-cols-2">
         <div className="gm-section">
