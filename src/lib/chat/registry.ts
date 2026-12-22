@@ -7,6 +7,7 @@ import type { Role } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 import { coachEnabled } from "@/lib/coach/enabled";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
+import { playbookEnabled } from "@/lib/shop/playbook/flag";
 import { RULE_TOOL_NAMES } from "./tools/rules-words";
 import { TELEGRAM_BASE_NAMES, TELEGRAM_TOOL_NAMES } from "./tools/more-tg-index";
 import type { ChatKind, ChatTool, Risk, WriteTool } from "./types";
@@ -27,6 +28,7 @@ export function toolsFor(tools: ChatTool[], kind: ChatKind, role: Role, opts?: {
   // The rule tools are offered only while the owner rules are switched on: their specs are about 15 KB on every model call.
   const rules = rulesEnabled();
   const coach = coachEnabled();
+  const playbook = playbookEnabled();
   // Telegram tools only for a workspace that has Telegram on: "base" = no bot yet (status and guide only), true / "full" = a bot is connected.
   const tg = opts?.telegram === true ? "full" : opts?.telegram || false;
   return tools.filter(
@@ -35,6 +37,7 @@ export function toolsFor(tools: ChatTool[], kind: ChatKind, role: Role, opts?: {
       roleMayUse(role, t) &&
       (rules || !(RULE_TOOL_NAMES as readonly string[]).includes(t.name)) &&
       (coach || (t.name !== "get_coach_note" && t.name !== "get_business_picture")) &&
+      (playbook || (t.name !== "get_shop_playbook" && t.name !== "reset_shop_playbook")) &&
       (!TELEGRAM_TOOL_NAMES.has(t.name) || tg === "full" || (tg === "base" && TELEGRAM_BASE_NAMES.has(t.name))),
   );
 }

@@ -22,6 +22,8 @@ import { withZone } from "@/lib/zone-scope";
 import { UPLOAD_APP_MIME, UPLOAD_APP_URI, uploadAppHtml, uploadAppResourceMeta } from "@/lib/mcp/upload-app";
 import { GEMINI_FILE_RULE, geminiWaits } from "@/lib/mcp/file-hints";
 import { telegramTools } from "@/lib/mcp/tools/telegram";
+import { playbookTools } from "@/lib/mcp/tools/playbook";
+import { playbookEnabled } from "@/lib/shop/playbook/flag";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { TELEGRAM_INSTRUCTION } from "@/lib/mcp/telegram-hints";
 
@@ -85,7 +87,10 @@ const baseOffered = (auth: Caller): McpToolDef[] =>
   auth.client === "openai" ? [...openAiTools, ...mcpTools] : claudeFilesFor(auth) ? [...mcpTools, claudeFileTool] : mcpTools;
 
 /** The Telegram tools are offered only to a workspace that has Telegram on: with the switch off the list is exactly baseOffered (the same array). */
-const offered = (auth: Caller): McpToolDef[] => (telegramEnabledFor(auth.tenantId) ? [...baseOffered(auth), ...telegramTools] : baseOffered(auth));
+const withTelegram = (auth: Caller): McpToolDef[] => (telegramEnabledFor(auth.tenantId) ? [...baseOffered(auth), ...telegramTools] : baseOffered(auth));
+
+/** The shop playbook tools are added only while PLAYBOOK_ENABLED=1: with it off the list is exactly withTelegram's. */
+const offered = (auth: Caller): McpToolDef[] => (playbookEnabled() ? [...withTelegram(auth), ...playbookTools] : withTelegram(auth));
 
 /**
  * The file rule first, and out of the long read-before-write sentence: an app reads the start of a long instruction list and may never reach its
