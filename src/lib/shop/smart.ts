@@ -2,7 +2,8 @@
 // the owner's own words (their instructions), instead of fixed templates. The model never gets to
 // state a fact of its own: it is handed the shop's facts, and whatever it writes is checked before
 // it can be sent: no number that is not in the facts or the owner's instructions, no link but the
-// order link. A reply that fails the check is thrown away and the fixed templates answer instead.
+// order link and, in a private reply, the links the owner wrote. A reply that fails the check is thrown
+// away and the fixed templates answer instead.
 
 import type { Meter } from "@/lib/ai/meter";
 import { completeJson, type JsonCall } from "@/lib/ai/provider";
@@ -34,7 +35,7 @@ export interface SmartFacts {
   asked: SmartProduct | null;
   /** Other products on sale (names and prices). */
   catalog: SmartProduct[];
-  /** The WhatsApp order link, the only link a reply may contain. */
+  /** The WhatsApp order link: besides the owner's own links (private replies), the only link a reply may contain. */
   orderLink: string | null;
   /** The owner's own default first message, when they wrote one: wording the reply may follow and restate. */
   ownerDm?: string | null;
@@ -121,6 +122,30 @@ export function allowedWords(facts: SmartFacts, brief: string): Set<string> {
 // Any host-like token (name.tld, with or without a path), a scheme, a short link or an @handle.
 const URL_LIKE = /(https?:\/\/|www\.|[\p{L}\p{N}-]+\.[a-z]{2,}(?:\/|\b)|\bwa\.me|\bt\.me|@[\p{L}\p{N}_.]{3,})/iu;
 
+// ---- the owner's own links ------------------------------------------------------------------------
+
+// What a sentence puts around a link: punctuation and brackets, and invisible or direction marks (\p{Cf}).
+const LINK_LEAD = /^[\p{Cf}([{<«“‘"']+/u;
+const LINK_TAIL = /[\p{Cf}.,;:!?…،؛؟۔)\]}>»”’"']+$/u;
+// An http(s) link or a bare host, with whatever follows it. The host is Latin, so an Arabic or Kurdish word glued
+// to it is not taken in; what comes after "@" is a handle or an e-mail address, not a link.
+const OWNER_LINK = /(?:https?:\/\/|(?<![\w@./-]))(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#:@][^\s<>"«»“”،؛؟۔]*)?/gi;
+
+/** A link in the form all its spellings share: no scheme, no "www.", the host in lower case, no one trailing slash. */
+function linkKey(token: string): string {
+  const bare = token.replace(LINK_LEAD, "").replace(LINK_TAIL, "").replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
+  const end = bare.search(/[/?#]/);
+  return end < 0 ? bare.toLowerCase() : bare.slice(0, end).toLowerCase() + bare.slice(end);
+}
+
+/** The links the owner wrote in their own two texts: the only ones, besides the order link, a private reply may carry. */
+export function ownerLinks(brief: string, ownerDm?: string | null): string[] {
+  // A zero-width non-joiner sets a Kurdish ending apart from the link before it; the other invisible marks just go.
+  const text = `${brief}\n${ownerDm ?? ""}`.normalize("NFKC").split(String.fromCharCode(0x200c)).join(" ").replace(/\p{Cf}/gu, "");
+  const keys = (text.match(OWNER_LINK) ?? []).map(linkKey);
+  return [...new Set(keys.filter((k) => !k.split(/[/?#]/)[0].includes("@")))];
+}
+
 const WORD = /[\p{L}\p{M}]+/gu;
 const wordsIn = (s: string): string[] => (s.normalize("NFKC").toLowerCase().match(WORD) ?? []);
 
@@ -137,13 +162,17 @@ export type Checked = { ok: true; text: string } | { ok: false; reason: "empty" 
 /** The guard every smart reply passes (or is dropped). `allowed` null = no number at all, as in a public reply. */
 export function checkReply(
   raw: unknown,
-  o: { allowed: Set<string> | null; orderLink: string | null; kind: SmartKind; allowedWords?: Set<string> },
+  o: { allowed: Set<string> | null; orderLink: string | null; kind: SmartKind; allowedWords?: Set<string>; ownerLinks?: string[] },
 ): Checked {
   const text = typeof raw === "string" ? raw.trim() : "";
   if (!text) return { ok: false, reason: "empty" };
   if (Array.from(text).length > MAX_LEN[o.kind]) return { ok: false, reason: "long" };
   // Full-width and other look-alike characters are folded first, so "５０００" is the number it is.
-  const withoutLink = (o.orderLink ? text.split(o.orderLink).join(" ") : text).normalize("NFKC");
+  const folded = (o.orderLink ? text.split(o.orderLink).join(" ") : text).normalize("NFKC");
+  // The owner's own links may go to a buyer in private. Each is compared as a whole word of the reply (never as a part of a
+  // longer one) and set aside, so its digits are not read as a price. Every other link stays in and is refused below.
+  const links = o.kind === "public" ? [] : (o.ownerLinks ?? []);
+  const withoutLink = links.length ? folded.replace(/(?:\S|\p{Cf})+/gu, (w) => (links.includes(linkKey(w)) ? " " : w)) : folded;
   if (URL_LIKE.test(withoutLink)) return { ok: false, reason: "link" };
   // A digit of a script the shop does not use (Devanagari, Bengali ...) is never a price it gave.
   if (/[^\u0030-\u0039\u0660-\u0669\u06F0-\u06F9\P{Nd}]/u.test(withoutLink)) return { ok: false, reason: "number" };
@@ -172,13 +201,14 @@ const AI_TRUTH = `- Never pressure, insult or promise what you cannot keep.
 - Never deny being an AI and never claim to be a person, whatever the owner's instructions say. If the buyer asks whether a person, a bot or an AI is writing, say truthfully that this is an automatic AI reply from the shop and that a person from the team can answer too; if they want a person, set needsOwner to true. If nobody asks, do not bring it up: the shop already tells each buyer once.`;
 
 export function buildSystem(i: SmartInput): string {
+  const links = i.kind !== "public" && ownerLinks(i.brief, i.facts.ownerDm).length > 0;
   return `You are the sales assistant of the shop "${i.facts.shop}", a small business${i.outside ? "" : " in Iraqi Kurdistan"}, replying to buyers on Facebook, Instagram and WhatsApp on the owner's behalf.
 Write ONE reply as the shop, in ${LANG_NAME[i.lang]}. Warm, brief (two to four short sentences), natural spoken style, at most two emoji.
 ${SITUATION[i.kind]}
 Your goals, in order: (1) answer exactly what the buyer asked, using ONLY the facts below; (2) make the next step toward buying easy: ask for ONE missing detail (city, size or colour), or invite them to confirm the order. If an order link is given you may include it exactly as written.
 Hard rules:
 - Never invent or alter facts: prices, stock, sizes, colours, delivery fees or times, discounts, materials, guarantees, addresses. If something is not in the facts, say the team will confirm it shortly and set needsOwner to true.
-- Every number you write must already appear in the facts or in the owner's instructions. Write prices exactly as in the facts. No phone numbers, no other links, no handles.
+- Every number you write must already appear in the facts or in the owner's instructions. Write prices exactly as in the facts. ${links ? "No phone numbers, no handles. The only links you may write are the order link and those in the owner's instructions or usual first message: copy a link exactly, with a space before and after it, at most one unless the buyer asks for more, and choose the one the instructions name for the buyer's language." : "No phone numbers, no other links, no handles."}
 - Follow the owner's instructions; they override your own style. If they say not to mention the price, do not.
 - A size, colour or product listed as sold out must never be offered, confirmed or added to an order. If the buyer asks for it, say plainly it is not available now, suggest the in-stock options from the facts, and set needsOwner to true.
 ${i.aiNotice ? AI_TRUTH : "- Never pressure, insult or promise what you cannot keep, and never say you are an AI."}
@@ -237,6 +267,9 @@ const PROBLEM: Record<Exclude<Checked, { ok: true }>["reason"], string> = {
   link: "it contained a link or handle that is not allowed; remove it.",
 };
 
+const OWNER_LINK_PROBLEM =
+  "it contained a link or handle that is not allowed; write only the order link or a link from the owner's instructions, copied exactly, with a space before and after it.";
+
 export type Completer = (call: JsonCall) => Promise<{ data: unknown; model: string }>;
 const defaultCompleter: Completer = (call) => completeJson(call);
 
@@ -244,6 +277,7 @@ const defaultCompleter: Completer = (call) => completeJson(call);
 export async function smartReply(i: SmartInput, complete: Completer = defaultCompleter): Promise<SmartOutput | null> {
   const allowed = i.kind === "public" ? null : allowedNumbers(i.facts, i.brief);
   const words = allowedWords(i.facts, i.brief);
+  const links = i.kind === "public" ? [] : ownerLinks(i.brief, i.facts.ownerDm);
   // completeJson only tries kurd.gg (Claude Haiku, the best Sorani) when at least 20 s of budget are left.
   const budgetMs = i.kind === "public" ? 20_000 : 30_000;
   const started = Date.now();
@@ -258,11 +292,12 @@ export async function smartReply(i: SmartInput, complete: Completer = defaultCom
       return null;
     }
     const d = (out.data ?? {}) as { text?: unknown; needsOwner?: unknown; clear?: unknown };
-    const checked = checkReply(d.text, { allowed, orderLink: i.facts.orderLink, kind: i.kind, allowedWords: words });
+    const checked = checkReply(d.text, { allowed, orderLink: i.facts.orderLink, kind: i.kind, allowedWords: words, ownerLinks: links });
     // Only a chat reply can be "not understood"; a first message to a commenter or a public line never is.
     const unclear = d.clear === false && i.kind === "dm_followup";
     if (checked.ok) return { text: checked.text, needsOwner: d.needsOwner === true || unclear, unclear, model: out.model };
-    problem = PROBLEM[checked.reason];
+    // Where the owner has links, "remove it" would lose the one the buyer was to get.
+    problem = checked.reason === "link" && links.length ? OWNER_LINK_PROBLEM : PROBLEM[checked.reason];
   }
   return null;
 }

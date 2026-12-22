@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 
-import { allowedNumbers, buildSystem, buildUser, checkReply, numbersIn, smartReply, type Completer, type SmartFacts, type SmartInput } from "@/lib/shop/smart";
+import { allowedNumbers, buildSystem, buildUser, checkReply, numbersIn, ownerLinks, smartReply, type Completer, type SmartFacts, type SmartInput } from "@/lib/shop/smart";
 
 const FACTS: SmartFacts = {
   shop: "Botolio",
@@ -99,6 +99,90 @@ describe("checkReply", () => {
     expect(ok(undefined as unknown as string)).toEqual({ ok: false, reason: "empty" });
     expect(ok("x".repeat(601))).toEqual({ ok: false, reason: "long" });
     expect(ok("x".repeat(141), "public", null)).toEqual({ ok: false, reason: "long" });
+  });
+});
+
+// A chat fault: the owner's own link in their instructions was refused, so the buyer never got it. The golden harness
+// drives the owner's chat only, so the fault is held here.
+describe("the owner's own links", () => {
+  const reel = "https://www.facebook.com/reel/1147078131270638/";
+  const brief = `فيديو الشرح: ${reel}، و ادعوهم إلى https://gituas.com.`;
+  const links = ownerLinks(brief, null);
+  const check = (text: string, kind: "dm_first" | "dm_followup" | "public" = "dm_first") =>
+    checkReply(text, { allowed: allowedNumbers(FACTS, ""), orderLink: FACTS.orderLink, kind, ownerLinks: links });
+  const mark = (code: number) => String.fromCodePoint(code);
+
+  it("reads links and bare hosts from the instructions and the usual first message, not handles or addresses", () => {
+    expect(links).toEqual(["facebook.com/reel/1147078131270638", "gituas.com"]);
+    expect(ownerLinks("Call 07501234567, write to @shop.page or info@shop.com or first.last@shop.com", "See WWW.Gituas.com/Pricing and wa.me/9647501234567")).toEqual([
+      "gituas.com/Pricing",
+      "wa.me/9647501234567",
+    ]);
+    expect(ownerLinks(`ماڵپەڕ: gituas.com${mark(0x200c)}ە و (https://shop.example/a)؟`)).toEqual(["gituas.com", "shop.example/a"]);
+    expect(ownerLinks("Be warm.", undefined)).toEqual([]);
+  });
+
+  it("lets a private reply carry them, with the punctuation and marks a sentence puts around a link", () => {
+    for (const good of [
+      `شاهد الفيديو: ${reel}`,
+      "زورنا https://gituas.com، أهلاً",
+      "زورنا https://gituas.com؟",
+      "(gituas.com)",
+      "Visit WWW.GITUAS.COM/.",
+      `${mark(0x200f)}https://gituas.com${mark(0x200f)}.`,
+      `${reel} و ${FACTS.orderLink}`,
+    ]) {
+      expect(check(good), good).toEqual({ ok: true, text: good });
+      expect(check(good, "dm_followup").ok, good).toBe(true);
+    }
+  });
+
+  it("refuses look-alikes and every link the owner did not write", () => {
+    for (const bad of [
+      "https://evil-gituas.com",
+      "https://gituas.com.evil.com",
+      "https://gituas.com@evil.com",
+      "https://gituas.com/other-path",
+      "https://gituas.com?ref=1",
+      "https://gituas.com,https://evil.com",
+      `https://gituas.com${mark(0x200b)}.evil.com`,
+      `https://gituas.com${mark(0xfeff)}@evil.com`,
+      "https://www.facebook.com/reel/999/",
+      "facebook.com",
+      "https://gituas.com @someone_else",
+      "https://gituas.com wa.me/9647501234567",
+    ]) {
+      expect(check(bad), bad).toEqual({ ok: false, reason: "link" });
+    }
+  });
+
+  it("never lets them into a public reply", () => {
+    expect(check("See https://gituas.com", "public")).toEqual({ ok: false, reason: "link" });
+  });
+
+  it("does not read the digits of an accepted link as a number, and still reads every other digit", () => {
+    const facts = { ...FACTS, ownerDm: `Video: ${reel}` };
+    const only = checkReply(`Watch ${reel}`, { allowed: new Set(), orderLink: null, kind: "dm_first", ownerLinks: ownerLinks("", facts.ownerDm) });
+    expect(only.ok).toBe(true);
+    expect(check(`${reel} only 999 IQD`)).toEqual({ ok: false, reason: "number" });
+  });
+
+  it("sends the link with the first reply, and only tells the model about links in private", async () => {
+    const text = `أهلاً! هذا فيديو الشرح: ${reel}`;
+    const complete = vi.fn<Completer>(async () => ({ data: { text }, model: "m" }));
+    expect((await smartReply(input({ lang: "ar", brief }), complete))?.text).toBe(text);
+    expect(complete).toHaveBeenCalledTimes(1);
+    expect(buildSystem(input({ brief }))).toContain("The only links you may write");
+    expect(buildSystem(input({ brief }))).not.toContain("no other links");
+    expect(buildSystem(input({ kind: "public", brief }))).toBe(buildSystem(input({ kind: "public" })));
+    expect(buildSystem(input())).toContain("No phone numbers, no other links, no handles.");
+    expect(await smartReply(input({ kind: "public", brief }), complete)).toBeNull();
+  });
+
+  it("asks for the owner's link again, not for no link, when the first attempt got it wrong", async () => {
+    const complete = vi.fn<Completer>(async () => ({ data: { text: "https://gituas.com/other" }, model: "m" }));
+    expect(await smartReply(input({ brief }), complete)).toBeNull();
+    expect(complete.mock.calls[1][0].user).toContain("a link from the owner's instructions, copied exactly");
   });
 });
 
