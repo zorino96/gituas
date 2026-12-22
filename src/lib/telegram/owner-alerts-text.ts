@@ -228,3 +228,96 @@ export const invalidText = (lang: Lang): string => wordsOf(lang).invalid;
 export const stoppedText = (lang: Lang): string => wordsOf(lang).stopped;
 export const movedText = (lang: Lang): string => wordsOf(lang).moved;
 export const ownerChatHelp = (lang: Lang): string => wordsOf(lang).help;
+
+// ---- Order buttons on the new-order alert (words only; the keyboard is in order-buttons-view.ts). ----
+
+export type OrderStatusWord = "NEW" | "CONFIRMED" | "SENT" | "DELIVERED" | "RETURNED" | "CANCELLED";
+
+export type OrderWords = {
+  accept: string;
+  completed: string;
+  review: string;
+  out: string;
+  back: string;
+  ownerOnly: string;
+  saved: string;
+  already: string;
+  notPossible: string;
+  notFound: string;
+  sizeNotFound: string;
+  off: string;
+  status: string;
+  /** The same words as the orders page (dict.orders.status). */
+  statuses: Record<OrderStatusWord, string>;
+};
+
+const ORDER_W: Record<Lang, OrderWords> = {
+  en: {
+    accept: "Accept",
+    completed: "Mark completed",
+    review: "Needs review",
+    out: "Out of stock",
+    back: "Back in stock",
+    ownerOnly: "These buttons are for the shop owner only.",
+    saved: "Saved.",
+    already: "Already done.",
+    notPossible: "That is not possible now.",
+    notFound: "Order not found.",
+    sizeNotFound: "Size not found.",
+    off: "The buttons are off.",
+    status: "Status",
+    statuses: { NEW: "New", CONFIRMED: "Confirmed", SENT: "Sent", DELIVERED: "Delivered", RETURNED: "Returned", CANCELLED: "Canceled" },
+  },
+  ckb: {
+    accept: "وەرگرتن",
+    completed: "تەواو بوو",
+    review: "پێداچوونەوەی دەوێت",
+    out: "نەماوە",
+    back: "هاتەوە",
+    ownerOnly: "ئەم دوگمانە تەنها بۆ خاوەنی فرۆشگایە.",
+    saved: "پاشەکەوت کرا.",
+    already: "پێشتر کراوە.",
+    notPossible: "ئێستا ئەمە ناکرێت.",
+    notFound: "داواکارییەکە نەدۆزرایەوە.",
+    sizeNotFound: "قیاسەکە نەدۆزرایەوە.",
+    off: "دوگمەکان کوژێنراونەتەوە.",
+    status: "دۆخ",
+    statuses: { NEW: "نوێ", CONFIRMED: "پشتڕاستکراوە", SENT: "نێردراوە", DELIVERED: "گەیەندراوە", RETURNED: "گەڕاوەتەوە", CANCELLED: "هەڵوەشاوە" },
+  },
+  ar: {
+    accept: "قبول",
+    completed: "تم التسليم",
+    review: "يحتاج مراجعة",
+    out: "نفد",
+    back: "متوفر من جديد",
+    ownerOnly: "هذه الأزرار لصاحب المتجر فقط.",
+    saved: "تم الحفظ.",
+    already: "تم ذلك من قبل.",
+    notPossible: "لا يمكن ذلك الآن.",
+    notFound: "لم يتم العثور على الطلب.",
+    sizeNotFound: "لم يتم العثور على المقاس.",
+    off: "الأزرار متوقفة.",
+    status: "الحالة",
+    statuses: { NEW: "جديد", CONFIRMED: "مؤكد", SENT: "تم الإرسال", DELIVERED: "تم التسليم", RETURNED: "مرتجع", CANCELLED: "ملغي" },
+  },
+};
+
+export const orderWords = (lang: Lang): OrderWords => ORDER_W[lang] ?? ORDER_W.ckb;
+
+/** The line under the alert after a tap: where the order stands now. */
+export function stateLine(lang: Lang, status: OrderStatusWord): string {
+  const w = orderWords(lang);
+  return `${w.status}: ${w.statuses[status]}`;
+}
+
+/** The marker line written into the order note. The status does not change and the buyer is not messaged. */
+export const reviewMark = (lang: Lang): string => `[${orderWords(lang).review}]`;
+/** Every language's marker: a note that has any of them is already marked. */
+export const REVIEW_MARKS: string[] = (["en", "ckb", "ar"] as const).map(reviewMark);
+
+/** The stock line: sold out or back, with the size when one size is meant. */
+export function stockLine(lang: Lang, soldOut: boolean, size?: string | null): string {
+  const w = orderWords(lang);
+  const name = cleanName(size);
+  return `${soldOut ? w.out : w.back}${name ? `: ${userIso(name)}` : ""}`;
+}
