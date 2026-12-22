@@ -8,6 +8,8 @@ import { cityLabel } from "@/lib/orders/cities";
 import { noticeOn, noticeRequired } from "./ai-notice";
 import { COPY, cityTerms, cityTimes, deliveryLine, termCities, type CardProduct, type CardStore } from "./compose";
 import { formatMoney, type Lang } from "./money";
+import { playbookEnabled } from "./playbook/flag";
+import { playbookPromptLines } from "./playbook/store";
 import { capsOfStore } from "./tenant-plans";
 import { countSmart, smartUsed } from "./quota";
 import { loadProfile, profileLines } from "./profile";
@@ -162,9 +164,11 @@ export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
       profile: profileLines(biz, { lang: ctx.lang, audience: "buyer" }),
     };
     const turns = ctx.kind === "dm_followup" && ctx.senderId ? await history(store.id, ctx.senderId, ctx.messageId) : [];
+    // What the shop's past chats showed; a public line has no use for it.
+    const playbook = ctx.kind !== "public" && playbookEnabled() ? await playbookPromptLines(store.id) : [];
     // Inside the trial: Haiku, paid from the trial's own fence. Otherwise Opus when the store's plan includes it.
     const ai = trial ? trialAiFor(store) : aiFor(store, { opus: true });
-    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, viaVoice: ctx.viaVoice, ai, outside: noticeRequired(store.tenant?.region), aiNotice: noticeOn(store) });
+    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, ...(playbook.length ? { playbook } : {}), viaVoice: ctx.viaVoice, ai, outside: noticeRequired(store.tenant?.region), aiNotice: noticeOn(store) });
     if (out) {
       sent = true;
       await countSmart(store.id);
