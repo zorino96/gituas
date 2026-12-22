@@ -13,6 +13,7 @@ import { cleanSamples, parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import { accountFor, fetchPostCreatedAt } from "@/lib/shop/meta-client";
 import { AUTO_PER_DAY, isShopAutoMode } from "@/lib/shop/autopilot-plan";
 import { localToUtc } from "@/lib/merchant/schedule";
+import { setProductStock } from "@/lib/shop/stock";
 import { dayStart, DEFAULT_ZONE, zoneOf } from "@/lib/time-zone";
 import { currentWorkspace } from "@/app/app/data";
 
@@ -227,6 +228,15 @@ export async function saveProductAction(
     id = (await db.product.create({ data: { storeId: r.store.id, name, description, photos, variants: { create: variants } }, select: { id: true } })).id;
   }
   return done(id);
+}
+
+/** Every size of a product sold out, or back in stock. Nothing else about the product changes. */
+export async function setSoldOutAction(storeId: string, productId: string, soldOut: boolean): Promise<ActionResult> {
+  const r = await ownedStore(storeId);
+  if (r.error !== undefined) return { ok: false, error: r.error };
+  const res = await setProductStock({ tenantId: r.ws.id, storeId: r.store.id, productId, inStock: !soldOut });
+  if (!res.ok) return { ok: false, error: r.m.productNotFound };
+  return done(productId);
 }
 
 export async function archiveProductAction(storeId: string, productId: string): Promise<ActionResult> {

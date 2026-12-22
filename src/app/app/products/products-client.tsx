@@ -6,7 +6,7 @@ import { upload } from "@/lib/upload-client";
 
 import { useLang, useT } from "@/lib/i18n/client";
 import { exponentOf, formatMoney } from "@/lib/shop/money";
-import { archiveProductAction, saveProductAction } from "../automation/actions";
+import { archiveProductAction, saveProductAction, setSoldOutAction } from "../automation/actions";
 import { SaveMessage, useSaver } from "../automation/shared";
 import { imageToJpeg } from "../publish/to-jpeg";
 
@@ -30,16 +30,6 @@ const MAX_PHOTOS = 5;
 
 /** Every size and colour of the product is sold out (a product with no price line counts as not sold out). */
 export const soldOut = (p: ProductView) => p.variants.length > 0 && p.variants.every((v) => !v.inStock);
-
-/** The product as the form saves it, with every variant switched off (or, when it already is sold out, back on). Nothing else changes. */
-export function soldOutInput(p: ProductView, restore: boolean) {
-  return {
-    name: p.name,
-    description: p.description,
-    photos: p.photos,
-    variants: p.variants.map((v) => ({ label: v.label, price: priceText(v.amountMinor, v.currency), currency: v.currency, inStock: restore })),
-  };
-}
 
 /** A stored price back to what the merchant types: whole dinars, or dollars with cents only when there are some. */
 export function priceText(amountMinor: number, currency: string): string {
@@ -307,7 +297,7 @@ export function ProductsClient({ workspaceId, storeId, stores, products }: { wor
                       type="button"
                       className="gm-btn small quiet"
                       disabled={pending || p.variants.length === 0}
-                      onClick={() => run(() => saveProductAction(storeId, p.id, soldOutInput(p, soldOut(p))))}
+                      onClick={() => run(() => setSoldOutAction(storeId, p.id, !soldOut(p)))}
                     >
                       {soldOut(p) ? pr.backInStock : pr.soldOutAll}
                     </button>
