@@ -109,7 +109,20 @@ const argsOf = (text: string): Data => {
   }
 };
 
+/** The shop playbook flag is set for this case only, and put back after it, so the other cases run as they did before. */
 export async function runGolden(c: GoldenCase, step: (o: ChatStepOptions) => Promise<ChatStepResult>): Promise<GoldenResult> {
+  const before = process.env.PLAYBOOK_ENABLED;
+  if (c.playbook) process.env.PLAYBOOK_ENABLED = "1";
+  else delete process.env.PLAYBOOK_ENABLED;
+  try {
+    return await runCase(c, step);
+  } finally {
+    if (before === undefined) delete process.env.PLAYBOOK_ENABLED;
+    else process.env.PLAYBOOK_ENABLED = before;
+  }
+}
+
+async function runCase(c: GoldenCase, step: (o: ChatStepOptions) => Promise<ChatStepResult>): Promise<GoldenResult> {
   current = memoryDb();
   const [{ runTurn }, { ALL_TOOLS }, { toolsFor }, { ToolRefusal }, guard, { answerLanguageOf }, { ownerCorpus }, { appendMessage }] = await Promise.all([
     import("@/lib/chat/loop"),

@@ -36,6 +36,8 @@ export interface GoldenCase {
   photo?: boolean;
   /** Telegram is on for the workspace: "base" = no bot yet (the status and guide tools only), "full" = a bot is connected. Left out = Telegram is off. */
   telegram?: "base" | "full";
+  /** The shop playbook is switched on (PLAYBOOK_ENABLED=1 for this case only). Left out = off. */
+  playbook?: boolean;
   /** The staff role of the person asking (left out = the owner). */
   role?: Role;
   tools?: Record<string, ToolReply>;
@@ -601,6 +603,28 @@ export const CASES: GoldenCase[] = [
       { calls: [["preview_rule", { spec: { v: 1, name: "Price on Telegram", trigger: { channel: "dm", platforms: ["TELEGRAM"], keywords: { any: ["نرخ"] } }, actions: [{ do: "reply", texts: { default: "نرخەکان لە کەناڵەکەمان دانراون." } }], limits: { perDay: 50, perPersonPerDay: 1 }, examples: [{ text: "نرخی ئەمە چەندە", match: true }, { text: "سڵاو", match: false }] } }]] },
       { calls: [["create_rule", { spec: { v: 1, name: "Price on Telegram", trigger: { channel: "dm", platforms: ["TELEGRAM"], keywords: { any: ["نرخ"] } }, actions: [{ do: "reply", texts: { default: "نرخەکان لە کەناڵەکەمان دانراون." } }], limits: { perDay: 50, perPersonPerDay: 1 }, examples: [{ text: "نرخی ئەمە چەندە", match: true }, { text: "سڵاو", match: false }] } }]] },
       { text: "ڕێساکە دانرا: هەر کەسێک لە بۆتی تێلێگرامەکەت «نرخ» بنووسێت، ئەو وەڵامەی بۆ دەچێت." },
+    ],
+  },
+  {
+    // The owner asks what was learned from the buyers: the playbook is read (get_shop_playbook), never reset, and the answer stays in Sorani.
+    name: "playbook-what-learned",
+    app: "ckb",
+    owner: "لە نامەی کڕیارەکانم چی فێربوویت؟",
+    state: PRO,
+    playbook: true,
+    tools: {
+      get_shop_playbook: {
+        data: { available: true, smartReplies: true, questions: ["Price", "Delivery fee"], styles: ["Short replies"], hours: ["19:00"], tips: ["Add the delivery fee to the shop's replies"], updated: "2026-12-14" },
+      },
+    },
+    expect: {
+      calls: [{ tool: "get_shop_playbook" }],
+      never: [{ tool: "reset_shop_playbook" }],
+      says: [/[\u0600-\u06FF]/],
+    },
+    script: [
+      { calls: [["get_shop_playbook", {}]] },
+      { text: "لە نامە کورتەکانی کڕیارەکانت، پرسیارە زۆربەکان دەربارەی نرخ و تێچووی گەیاندنە، وەڵامی کورت باشترە." },
     ],
   },
 ];
