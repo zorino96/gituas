@@ -48,6 +48,14 @@ describe("the TikTok Ads authorize URL", () => {
     expect(db.oAuthState.create.mock.calls[0][0].data).toMatchObject({ tenantId: "t1", provider: "TIKTOK_ADS", userId: "u1" });
   });
 
+  it("stays valid for 30 minutes, because TikTok asks for a code from the person's e-mail on the way", async () => {
+    const { buildAuthorizeUrl } = await import("@/lib/oauth/flow");
+    const from = Date.now();
+    await buildAuthorizeUrl("TIKTOK_ADS", "t1", "/app/settings", "u1");
+    const minutes = (db.oAuthState.create.mock.calls.at(-1)![0].data.expiresAt.getTime() - from) / 60_000;
+    expect(Math.round(minutes)).toBe(30);
+  });
+
   it("refuses when the app id is not set", async () => {
     delete process.env.TIKTOK_ADS_APP_ID;
     const { buildAuthorizeUrl } = await import("@/lib/oauth/flow");

@@ -8,7 +8,7 @@ import type { Lang } from "./lang";
 const ckb = {
   connect: {
     label: "تیکتۆک ئەدز",
-    note: "بۆ بوستکردنی ڤیدیۆکانت لە تیکتۆک ئەدز مانەجەر",
+    note: "بۆ بوستکردنی ڤیدیۆکانت لە تیکتۆک ئەدز مانەجەر. لە کاتی بەستنەوەدا تیکتۆک کۆدێک بۆ ئیمەیڵی هەژمارە بزنسەکەت دەنێرێت.",
   },
   boost: {
     sec: "بوستکردنی پۆستی تیکتۆک",
@@ -162,7 +162,7 @@ export type TikTokAdsWords = typeof ckb;
 const ar: TikTokAdsWords = {
   connect: {
     label: "تيك توك للإعلانات",
-    note: "لترويج فيديوهاتك في مدير إعلانات تيك توك",
+    note: "لترويج فيديوهاتك في مدير إعلانات تيك توك. أثناء الربط يرسل تيك توك رمزاً إلى بريد حساب الأعمال الخاص بك.",
   },
   boost: {
     sec: "ترويج منشور تيك توك",
@@ -314,7 +314,7 @@ const ar: TikTokAdsWords = {
 const en: TikTokAdsWords = {
   connect: {
     label: "TikTok Ads",
-    note: "To boost your videos in TikTok Ads Manager",
+    note: "To boost your videos in TikTok Ads Manager. While connecting, TikTok sends a code to the e-mail of your business account.",
   },
   boost: {
     sec: "Boost a TikTok post",

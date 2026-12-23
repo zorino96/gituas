@@ -27,7 +27,8 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
     ? base64url(createHash("sha256").update(codeVerifier).digest())
     : null;
 
-  // Persist state for 10 minutes; the callback validates it
+  // Persist state for 10 minutes; the callback validates it. TikTok for Business stops the person in the middle to type a code
+  // from their e-mail, so that one gets 30.
   await db.oAuthState.create({
     data: {
       state,
@@ -36,7 +37,7 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
       userId: userId ?? null,
       provider,
       redirectTo,
-      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      expiresAt: new Date(Date.now() + (provider === "TIKTOK_ADS" ? 30 : 10) * 60 * 1000),
     },
   });
 
