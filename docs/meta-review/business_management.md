@@ -29,7 +29,7 @@ When the owner signs in with Facebook, Gituas calls:
 1. GET /me/businesses (fields id, name)
 2. GET /{business-id}/owned_pages and GET /{business-id}/client_pages (fields id, name, access_token)
 
-The Pages found are added to the list of Pages the owner can choose from. A Page found only through a portfolio is shown with the line "From the business portfolio: <name>". The owner picks the Page or Pages to connect. When there is only one Page in total, it is connected directly.
+The Pages found are added to the list of Pages the owner can choose from. A Page that Gituas finds in one of those portfolios is shown with the line "From the business portfolio: <name>". The owner picks the Page or Pages to connect. When there is only one Page in total, it is connected directly.
 
 That is the only use. Gituas sends only read requests for this permission. It does not create, edit or delete anything in the business portfolio, and it does not read ad accounts, people, roles, payment information or other business assets.
 
@@ -44,7 +44,7 @@ Data read
 
 How long it is kept
 - The selection list (Page IDs and names, portfolio names) and the person's sign-in token are kept in a temporary record only when there is more than one Page. The token is encrypted (AES-256-GCM). The record works for 10 minutes. It is deleted when the person connects a Page or cancels. A record that simply expired cannot be used and is erased the next time it is opened or another selection is started.
-- Only the chosen Page is saved: its ID, name, picture address, granted permissions and its Page access token (encrypted). This stays until the person disconnects the Page or deletes their Gituas account.
+- Of the Pages, only the chosen one is saved: its ID, name, picture address, granted permissions and its Page access token (encrypted). This stays until the person disconnects the Page or deletes their Gituas account.
 - Tokens of Pages that were not chosen are not saved.
 
 How it is removed
@@ -56,28 +56,28 @@ How it is removed
 
 ### For us: where the code supports each claim (do not paste)
 
-Line numbers are from commit `b131015d` (2026-12-23); they move when the files change.
+Line numbers are as of 2026-12-23, after the fix that followed commit `b131015d`; they move when the files change.
 
 | Claim | File and line |
 |---|---|
-| Portfolios are read with fields id, name (up to 25 asked, first 10 used) | `src/lib/oauth/flow.ts:215-219` |
-| Owned and client Pages with id, name, access_token (up to 100 each), read requests only | `src/lib/oauth/flow.ts:220-233` |
-| Used only to add Pages to the choice list; `/me/accounts` Pages come first | `src/lib/oauth/flow.ts:178-197` |
-| No other call to a business anywhere in `src` | `fetchBusinessPages`, `src/lib/oauth/flow.ts:204` (only caller: line 195) |
+| Portfolios are read with fields id, name (up to 25 asked, first 10 used) | `src/lib/oauth/flow.ts:220`, `223-224` |
+| Owned and client Pages with id, name, access_token (up to 100 each), read requests only | `src/lib/oauth/flow.ts:221-237` |
+| Used only to add Pages to the choice list and name their portfolio; `/me/accounts` Pages come first | `src/lib/oauth/flow.ts:192-200` |
+| No other call to a business anywhere in `src` | `fetchBusinessPages`, `src/lib/oauth/flow.ts:209` (only caller: line 196) |
 | Portfolio name is cleaned and cut to 60 characters | `src/lib/oauth/flow.ts:123-129` |
 | Line "From the business portfolio:" | `src/app/connect/facebook/page.tsx:87-92`, `src/lib/i18n/en.ts` (`fromPortfolio`) |
-| List only when there is more than one Page; it holds id, name, portfolio name | `src/lib/oauth/flow.ts:382-387` |
-| Sign-in token encrypted in the temporary record | `src/lib/oauth/flow.ts:556`, AES-256-GCM in `src/lib/vault.ts:3` |
-| 10 minutes; deleted on connect, cancel, opening after expiry, next selection | `src/lib/oauth/flow.ts:581, 701, 709, 646, 552` |
-| Page token saved encrypted, only for the chosen Page | `src/lib/oauth/flow.ts:603`, `684` |
-| Activity log line and shop record keep the Page name | `src/lib/oauth/flow.ts:619-632` |
+| List only when there is more than one Page; it holds id, name, portfolio name | `src/lib/oauth/flow.ts:387-391` |
+| Sign-in token encrypted in the temporary record | `src/lib/oauth/flow.ts:561`, AES-256-GCM in `src/lib/vault.ts:3` |
+| 10 minutes; deleted on connect, cancel, opening after expiry, next selection | `src/lib/oauth/flow.ts:586, 706, 714, 651, 557` |
+| Page token saved encrypted, only for the chosen Page | `src/lib/oauth/flow.ts:608`, `689` |
+| Activity log line and shop record keep the Page name | `src/lib/oauth/flow.ts:622-637` |
 | Disconnect deletes token, messages, link to the shop | `src/app/app/actions.ts:256-269` |
-| 30 days account deletion on request | `src/app/(legal)/privacy/page.tsx:383-390`, `src/app/(legal)/data-deletion/page.tsx` |
+| 30 days account deletion on request | `src/app/(legal)/privacy/page.tsx:388-395`, `src/app/(legal)/data-deletion/page.tsx` |
 | Who gets the new configuration | `src/lib/oauth/facebook-config.ts:42-45, 57-59` |
 
 ### For us: fix or know before submitting
 
-1. **Privacy policy:** section 4a of `src/app/(legal)/privacy/page.tsx` lists the Page permissions and does not name `business_management` or portfolio data. Add it and deploy before submitting.
+1. **Privacy policy:** section 4a now names `business_management` and the portfolio data (English, Kurdish, Arabic). It must be **deployed** before submitting. Check: https://gituas.com/privacy shows `business_management`.
 2. **Meta's data deletion callback** (`src/app/api/meta/data-deletion/route.ts:72-88`) matches only Instagram ids. It does not remove a Facebook-only connection. Do not claim that it does.
 3. **Fallback:** without this permission Gituas also tries to read the ticked Pages one by one (`flow.ts:160`). It works for some portfolio Pages and not for others. If a reviewer asks why the permission is needed: that fallback is not reliable, and the portfolio lists are the supported way.
 4. After approval, the "Facebook sent us no Page" screen still says Meta has not given the permission (`connectNoPage.portfolio.still` in the three language files). Update it then.
@@ -89,16 +89,16 @@ Line numbers are from commit `b131015d` (2026-12-23); they move when the files c
 ```
 What you need
 - A Facebook account that manages a business portfolio holding at least one Page. To see the Page selection screen, the account needs two Pages in total (for example one ordinary Page and one reached only through the portfolio).
-- A Gituas account. Signing up is free with your own email address.
+- The Gituas review account given with this submission (email and password).
 
 Steps
 1. Open https://gituas.com and press "Sign in". If a language screen appears, choose English.
-2. No account yet: open https://gituas.com/signup, enter a name, your email and a password of your choice, then enter the code we email to you.
-3. Send a mail to hello@gituas.com from that email address and we enable your workspace for this review. Wait for our answer.
+2. Sign in with the email and password of the review account. It is already enabled for this review.
+3. If a Facebook Page is already connected there, open https://gituas.com/app/settings and press "Disconnect" next to it first.
 4. Open https://gituas.com/app/settings. Under "Accounts", tick the box "I own the accounts I connect, or their owner has authorized me to manage them".
 5. In the "Facebook" row press "Connect".
 6. Sign in to Facebook. In Facebook's window allow the access to your business, choose your business portfolio and your Pages, and continue.
-7. Gituas shows "Which page should be connected?". A Page reached through a portfolio has the line "From the business portfolio: <name>" under it. Tick that Page only, then press "Connect the selected pages".
+7. Gituas shows "Which page should be connected?". A Page held in a business portfolio has the line "From the business portfolio: <name>" under it. Tick that Page only, then press "Connect the selected pages".
 8. Open https://gituas.com/app/settings again if you are on another screen. The "Facebook" row shows the connected Page.
 9. Open https://gituas.com/app/publish. Choose a photo, write a caption, keep "Facebook" switched on and "Now" selected, then press "Publish — Facebook".
 10. The screen "Publishing result" shows "Published.". Press "View" to see the post on the Facebook Page.
@@ -116,7 +116,7 @@ Steps
 3. Two Pages on that account:
    - **Page P**: in a business portfolio, and reached *only* through it. Your personal profile is not listed under the Page's direct "People with Facebook access" **(guess: how Meta names it)**.
    - **Page N**: an ordinary Page. Without a second Page, Gituas connects at once and the list never appears.
-   - Test: if Page P shows **without** the portfolio line in Gituas, Facebook still gives it as a normal Page. Fix its access and start again.
+   - Page N must not be in a portfolio. If Page P shows **without** the portfolio line in Gituas, it is not in the portfolio you chose, or the new configuration is not in use. Fix that and start again.
 4. In Facebook settings, Business Integrations, remove Gituas, so the full consent screens appear again **(guess: menu name)**.
 5. In Gituas, disconnect every Facebook Page in that workspace.
 6. Sign out of Gituas and of Facebook.
@@ -137,7 +137,7 @@ Steps
 | 6 | Continue (or "Edit settings") and go on **(guess: button names)** | The consent screen that names the **business** access **(guess: wording such as "Manage your business")**. Wait 3 seconds. | "Gituas asks for business_management to find Pages held in a business portfolio." |
 | 7 | Choose the business portfolio **(guess: screen layout)** | The test portfolio ticked | "The owner chooses the business portfolio." |
 | 8 | Choose Page P and Page N, then save | Both Pages ticked | "The owner chooses the Pages to share." |
-| 9 | Wait, do not click | "Which page should be connected?" and under Page P **"From the business portfolio: ..."**. Wait 5 seconds. | "This Page is reached only through the portfolio. Gituas found it with business_management." |
+| 9 | Wait, do not click | "Which page should be connected?" and under Page P **"From the business portfolio: ..."**. Wait 5 seconds. | "This Page is held in a business portfolio. Gituas read the portfolio with business_management." |
 | 10 | Untick Page N, tick Page P, press "Connect the selected pages" | The button shows "Connecting…" | "The owner connects only the portfolio Page." |
 | 11 | If a setup screen appears, go to `gituas.com/app/settings` | Facebook "1 connected" and Page P's name | "The portfolio Page is now connected." |
 | 12 | Go to `gituas.com/app/publish`, choose the photo, write a short caption | "Facebook" switched on with Page P's name, "Now" selected | "The owner writes a post for this Page." |
@@ -195,8 +195,9 @@ Menu names in Meta's dashboard are **(guess)**.
 - [ ] **Do not edit the two existing configurations.** Real customers use them. Adding the permission there shows them "Feature unavailable".
 - [ ] Copy the new **Configuration ID**.
 - [ ] In the server settings set `FACEBOOK_LOGIN_CONFIG_ID_BUSINESS` to that ID.
-- [ ] Set `BUSINESS_REVIEW_TENANTS` to the workspace ids of the recording workspace and of any reviewer workspace (comma separated). A test code does not open this configuration.
+- [ ] Make a review account for Meta: sign up at https://gituas.com/signup with an email you control. Type its email and password only into the form's test login fields **(guess: field name)**, never into this file.
+- [ ] Set `BUSINESS_REVIEW_TENANTS` to the workspace ids of the recording workspace and of the review account's workspace (comma separated). A test code does not open this configuration.
 - [ ] Leave `BUSINESS_FOR_ALL` empty until Meta approves. After approval set it to `1`.
 - [ ] App roles: the recording Facebook account is admin, developer or tester.
 - [ ] App Review > Permissions and features: request **Advanced Access** for `business_management` **(guess: menu name)**. Meta usually wants a successful API call with the permission first; the recording makes one, and the dashboard can take up to a day to show it **(guess)**.
-- [ ] Each time a reviewer writes to hello@gituas.com, add their workspace id to `BUSINESS_REVIEW_TENANTS` and answer them quickly.
+- [ ] Before submitting, sign in with the review account yourself and check that no Page is connected to it.

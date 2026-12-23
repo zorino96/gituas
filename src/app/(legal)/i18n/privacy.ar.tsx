@@ -5,7 +5,7 @@ export default function Body() {
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">سياسة الخصوصية</h1>
-      <Updated label="آخر تحديث" date="12 كانون الأول 2026" />
+      <Updated label="آخر تحديث" date="23 كانون الأول 2026" />
 
       <P>
         هذه الصفحة ترجمة مقدَّمة للتسهيل فقط. النسخة الإنكليزية هي النسخة الملزِمة قانونًا، وهي التي
@@ -157,7 +157,12 @@ export default function Body() {
         <code className="text-fg">instagram_business_content_publish</code>،{" "}
         <code className="text-fg">instagram_business_manage_comments</code>،{" "}
         <code className="text-fg">instagram_business_manage_messages</code> و{" "}
-        <code className="text-fg">instagram_business_manage_insights</code>. وتُستخدم الرسائل
+        <code className="text-fg">instagram_business_manage_insights</code>. وفقط عند تفعيل الربط عبر
+        محفظة الأعمال لمساحة عملك، نطلب أيضًا{" "}
+        <code className="text-fg">business_management</code>: فنقرأ معرّفات محافظ أعمالك وأسماءها، ومعرّفات
+        الصفحات الموجودة فيها وأسماءها ورموز الوصول إليها، فقط كي تختار صفحة لربطها. ولا ننشئ أي شيء في
+        المحفظة ولا نعدّله ولا نحذفه؛ ولا يُحفظ اسم المحفظة إلا مع قائمة الصفحات المؤقتة، ولا يُحفظ إلا رمز
+        الصفحة التي تربطها. وتُستخدم الرسائل
         المباشرة <Strong>فقط</Strong> للرد على من يراسلك أولًا أو يعلّق على منشوراتك، ضمن نافذة
         المراسلة التي تسمح بها المنصة؛ ولا نرسل رسائل غير مرغوب فيها أبدًا. ويلتزم استخدامنا
         للمعلومات الواردة من منصات Meta بـ{" "}

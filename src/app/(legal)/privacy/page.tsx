@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "privacy") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
       <Translations page="privacy" />
-      <Updated date="December 12, 2026" />
+      <Updated date="December 23, 2026" />
 
       <Lead>
         This policy covers Gituas (gituas.com), a tool for shops and creators to publish to their own
@@ -158,7 +158,12 @@ export default function PrivacyPage() {
         <code className="text-fg">instagram_business_content_publish</code>,{" "}
         <code className="text-fg">instagram_business_manage_comments</code>,{" "}
         <code className="text-fg">instagram_business_manage_messages</code> and{" "}
-        <code className="text-fg">instagram_business_manage_insights</code>. Direct messages are used{" "}
+        <code className="text-fg">instagram_business_manage_insights</code>. Only where the business
+        portfolio connection is enabled for your workspace, we also request{" "}
+        <code className="text-fg">business_management</code>: we read the IDs and names of your business
+        portfolios, and the IDs, names and access tokens of the Pages in them, only so that you can choose a
+        Page to connect. We create, edit and delete nothing in a portfolio; a portfolio&rsquo;s name is kept
+        only with the temporary Page list, and only the token of a Page you connect is saved. Direct messages are used{" "}
         <Strong>only</Strong> to respond to people who message you first or comment on your posts,
         within the platform&rsquo;s permitted messaging window; we never send unsolicited messages. Our
         use of information received from the Meta Platforms adheres to the{" "}

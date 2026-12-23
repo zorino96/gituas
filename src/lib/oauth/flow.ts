@@ -116,7 +116,7 @@ export interface TokenResult {
   metaUserId?: string;
 }
 
-/** A Page to pick from. `business` is the business portfolio it was reached through, when /me/accounts left it out. */
+/** A Page to pick from. `business` is the business portfolio it was found in, when Facebook let us read the portfolios. */
 type ChoicePage = { id: string; name: string; business?: string };
 type FacebookPage = ChoicePage & { access_token: string };
 
@@ -182,7 +182,7 @@ async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookP
   );
   const raw: unknown = await res.json().catch(() => null);
   const data = (raw as { data?: unknown } | null)?.data;
-  const pages = Array.isArray(data)
+  const pages: FacebookPage[] = Array.isArray(data)
     ? data.flatMap((p: { id?: unknown; name?: unknown; access_token?: unknown }) =>
         typeof p?.id === "string" && typeof p.access_token === "string"
           ? [{ id: p.id, name: typeof p.name === "string" && p.name ? p.name : p.id, access_token: p.access_token }]
@@ -190,9 +190,14 @@ async function fetchFacebookPages(userToken: string): Promise<{ pages: FacebookP
       )
     : [];
   // Pages a person reaches only through a business portfolio are left out of /me/accounts. With business_management
-  // granted they come from the portfolio's own Page lists; without it these calls fail and nothing changes.
+  // granted they come from the portfolio's own Page lists; without it these calls fail and nothing changes. A Page that is
+  // in both lists is named after its portfolio too: Facebook may list it here once the permission is granted.
   const seen = new Set(pages.map((p) => p.id));
-  for (const p of await fetchBusinessPages(userToken)) if (!seen.has(p.id)) (seen.add(p.id), pages.push(p));
+  for (const p of await fetchBusinessPages(userToken)) {
+    const known = pages.find((x) => x.id === p.id);
+    if (known) known.business ??= p.business;
+    else (seen.add(p.id), pages.push(p));
+  }
   const scopes = await granularScopes(userToken, `${process.env.FACEBOOK_APP_ID ?? ""}|${process.env.FACEBOOK_APP_SECRET ?? ""}`);
   let found = 0;
   for (const p of await fetchTickedPages(userToken, scopes)) if (!seen.has(p.id)) (seen.add(p.id), pages.push(p), found++);

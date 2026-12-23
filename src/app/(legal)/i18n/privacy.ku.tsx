@@ -6,7 +6,7 @@ export default function Body() {
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">سیاسەتی تایبەتمەندی</h1>
       {/* Same look as <Updated>, but with a Kurdish label and without letter-spacing (which breaks Arabic-script joining). */}
-      <p className="text-xs text-fg-dim mb-10">دوایین نوێکردنەوە · 12ی کانوونی یەکەمی 2026</p>
+      <p className="text-xs text-fg-dim mb-10">دوایین نوێکردنەوە · 23ی کانوونی یەکەمی 2026</p>
 
       <P>
         ئەمە وەرگێڕانێکە تەنها بۆ ئاسانکاری. وەشانی ئینگلیزیی ئەم سیاسەتە ئەو وەشانەیە کە لە ڕووی
@@ -166,7 +166,12 @@ export default function Body() {
         <code className="text-fg">instagram_business_content_publish</code>،{" "}
         <code className="text-fg">instagram_business_manage_comments</code>،{" "}
         <code className="text-fg">instagram_business_manage_messages</code> و{" "}
-        <code className="text-fg">instagram_business_manage_insights</code>. نامە ڕاستەوخۆکان{" "}
+        <code className="text-fg">instagram_business_manage_insights</code>. تەنها کاتێک بەستنەوە لە ڕێگەی
+        business portfolio بۆ شوێنی کارەکەت چالاککرابێت،{" "}
+        <code className="text-fg">business_management</code> ـیش داوا دەکەین: ID و ناوی business portfolio ـەکانت، و
+        ID، ناو و تۆکنی دەستگەیشتنی پەیجەکانی ناویان دەخوێنینەوە، تەنها بۆ ئەوەی بتوانیت پەیجێک بۆ بەستنەوە
+        هەڵبژێریت. هیچ شتێک لە portfolio دروست، دەستکاری یان سڕینەوە ناکەین؛ ناوی portfolio تەنها لەگەڵ لیستی
+        کاتیی پەیجەکان دەمێنێتەوە، و تەنها تۆکنی ئەو پەیجە هەڵدەگیرێت کە دەیبەستیتەوە. نامە ڕاستەوخۆکان{" "}
         <Strong>تەنها</Strong> بۆ وەڵامدانەوەی ئەو کەسانە بەکاردێن کە یەکەم جار نامەت بۆ دەنێرن یان
         کۆمێنت لەسەر پۆستەکانت دەکەن، لەناو ماوەی نامەناردنی ڕێگەپێدراوی پلاتفۆرمەکەدا؛ هەرگیز نامەی
         داواننەکراو نانێرین. بەکارهێنانی ئەو زانیارییانەی لە Meta Platforms وەریدەگرین پابەندە بە{" "}

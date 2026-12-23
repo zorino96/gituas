@@ -64,11 +64,11 @@ afterEach(() => {
 });
 
 describe("the portfolio name of a Page", () => {
-  it("is kept only for a Page that /me/accounts left out, with the permissions Facebook granted", async () => {
-    vi.stubGlobal("fetch", facebook([page("p1", "Mine")], portfolio("Bangasha", [page("p1", "Mine"), page("p2", "Theirs")])));
+  it("is kept for every Page found in a portfolio, also one that /me/accounts lists, with the permissions Facebook granted", async () => {
+    vi.stubGlobal("fetch", facebook([page("p1", "Mine"), page("p3", "Solo")], portfolio("Bangasha", [page("p1", "Mine"), page("p2", "Theirs")])));
     expect((await connect()).redirectTo).toBe("/connect/facebook?c=c1");
     const data = db.oAuthPageChoice.create.mock.calls[0][0].data;
-    expect(data.pages).toEqual([{ id: "p1", name: "Mine" }, { id: "p2", name: "Theirs", business: "Bangasha" }]);
+    expect(data.pages).toEqual([{ id: "p1", name: "Mine", business: "Bangasha" }, { id: "p3", name: "Solo" }, { id: "p2", name: "Theirs", business: "Bangasha" }]);
     expect(data.scopes).toEqual(["pages_show_list", "read_insights", "business_management"]);
   });
 
