@@ -58,8 +58,8 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
   let configId = cfg.configIdEnvKey ? process.env[cfg.configIdEnvKey] : undefined;
   let scopes = cfg.scopes;
   if (provider === "META_FACEBOOK") {
-    // Review and allowlisted workspaces connect through a second login config that also asks for read_insights;
-    // everybody else keeps today's one (so nobody sees "Feature unavailable").
+    // Review and allowlisted workspaces connect through a login config that also asks for read_insights (or for that and
+    // business_management); everybody else keeps today's one (so nobody sees "Feature unavailable").
     const facts = insightsConfigPossible(tenantId)
       ? await db.tenant.findUnique({ where: { id: tenantId }, select: { unlimited: true } }).catch(() => null)
       : null;
@@ -111,12 +111,21 @@ export interface TokenResult {
   /** Some providers (Instagram) return the account id with the token. */
   providerUserId?: string;
   /** Facebook, when the person runs several Pages: nothing is connected until they pick one. */
-  pageChoice?: { userToken: string; pages: { id: string; name: string }[] };
+  pageChoice?: { userToken: string; pages: ChoicePage[] };
   /** Facebook: the app-scoped id of the person who signed in (Graph /me), for the one-trial-per-person rule. */
   metaUserId?: string;
 }
 
-type FacebookPage = { id: string; name: string; access_token: string };
+/** A Page to pick from. `business` is the business portfolio it was reached through, when /me/accounts left it out. */
+type ChoicePage = { id: string; name: string; business?: string };
+type FacebookPage = ChoicePage & { access_token: string };
+
+/** A portfolio's name is somebody else's text: one line, no control or direction characters, at most 60 characters. */
+function portfolioName(name: unknown): string | undefined {
+  if (typeof name !== "string") return undefined;
+  const line = name.replace(/[\p{Cc}\p{Bidi_Control}]/gu, " ").replace(/\s+/g, " ").trim();
+  return Array.from(line).slice(0, 60).join("").trim() || undefined;
+}
 
 type GranularScope = { scope?: unknown; target_ids?: unknown };
 
@@ -203,17 +212,22 @@ export async function fetchBusinessPages(userToken: string, fetcher: typeof fetc
       return [];
     }
   };
-  const businesses = (await get(`https://graph.facebook.com/v25.0/me/businesses?fields=id&limit=25&access_token=${t}`)) as { id?: unknown }[];
+  const businesses = (await get(`https://graph.facebook.com/v25.0/me/businesses?fields=id,name&limit=25&access_token=${t}`)) as { id?: unknown; name?: unknown }[];
   const lists = await Promise.all(
     businesses
       .filter((b) => typeof b?.id === "string")
       .slice(0, 10)
-      .flatMap((b) => ["owned_pages", "client_pages"].map((edge) => get(`https://graph.facebook.com/v25.0/${b.id as string}/${edge}?fields=id,name,access_token&limit=100&access_token=${t}`))),
+      .flatMap((b) => {
+        const business = portfolioName(b.name);
+        return ["owned_pages", "client_pages"].map(async (edge) =>
+          (await get(`https://graph.facebook.com/v25.0/${b.id as string}/${edge}?fields=id,name,access_token&limit=100&access_token=${t}`)).map((p) => ({ p, business })),
+        );
+      }),
   );
-  return lists.flat().flatMap((p) => {
+  return lists.flat().flatMap(({ p, business }) => {
     const x = p as { id?: unknown; name?: unknown; access_token?: unknown };
     return typeof x?.id === "string" && typeof x.access_token === "string"
-      ? [{ id: x.id, name: typeof x.name === "string" && x.name ? x.name : x.id, access_token: x.access_token }]
+      ? [{ id: x.id, name: typeof x.name === "string" && x.name ? x.name : x.id, access_token: x.access_token, ...(business ? { business } : {}) }]
       : [];
   });
 }
@@ -369,7 +383,7 @@ async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: str
       return {
         access_token: "",
         scope: granted,
-        pageChoice: { userToken, pages: pages.map(({ id, name }) => ({ id, name })) },
+        pageChoice: { userToken, pages: pages.map(({ id, name, business }) => ({ id, name, ...(business ? { business } : {}) })) },
       };
     }
 
@@ -618,7 +632,7 @@ async function saveCredential(
   }
 }
 
-export type PendingPageChoice = { redirectTo: string; pages: { id: string; name: string }[] };
+export type PendingPageChoice = { redirectTo: string; pages: ChoicePage[] };
 
 type ChoiceRow = { tenantId: string; redirectTo: string; pages: unknown; scopes: string[]; userTokenEncrypted: string };
 
@@ -640,15 +654,17 @@ async function ownedChoice(choiceId: string, userId: string): Promise<ChoiceRow 
   return tenant?.ownerId === userId || (member && can(member.role, "configure")) ? choice : null;
 }
 
-function choicePages(pages: unknown): { id: string; name: string }[] {
+function choicePages(pages: unknown): ChoicePage[] {
   return Array.isArray(pages)
-    ? pages.flatMap((p: { id?: unknown; name?: unknown }) =>
-        typeof p?.id === "string" ? [{ id: p.id, name: typeof p.name === "string" ? p.name : p.id }] : [],
-      )
+    ? pages.flatMap((p: { id?: unknown; name?: unknown; business?: unknown }) => {
+        if (typeof p?.id !== "string") return [];
+        const business = portfolioName(p.business);
+        return [{ id: p.id, name: typeof p.name === "string" ? p.name : p.id, ...(business ? { business } : {}) }];
+      })
     : [];
 }
 
-/** What the chooser shows: the Page names only — never the token. */
+/** What the chooser shows: the Page and portfolio names only — never the token. */
 export async function loadPageChoice(choiceId: string, userId: string): Promise<PendingPageChoice | null> {
   const choice = await ownedChoice(choiceId, userId);
   return choice ? { redirectTo: choice.redirectTo, pages: choicePages(choice.pages) } : null;

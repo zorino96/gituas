@@ -1715,6 +1715,7 @@ export const ar: Dict = {
     cancel: "إلغاء",
     pickHint: "اختر صفحة واحدة أو أكثر.",
     connectSelected: "ربط الصفحات المختارة",
+    fromPortfolio: "من محفظة الأعمال:",
     missingHint: "لا تظهر كل صفحاتك؟ يرسل فيسبوك فقط الصفحات التي تم تحديدها. اضغط الزر أدناه، ثم في فيسبوك اضغط «Edit previous settings» أو «Edit settings»، واختر «Opt in to all current and future Pages» وتابع.",
     morePages: "اختيار صفحات أكثر على فيسبوك",
     connecting: "جارٍ الربط…",

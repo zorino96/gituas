@@ -84,7 +84,16 @@ export default async function ChooseFacebookPage({ searchParams }: { searchParam
                 {choice.pages.map((p, i) => (
                   <label key={p.id} className="gm-radio">
                     <input type="checkbox" name="page" value={p.id} defaultChecked={i === 0} />
-                    <span dir="auto">{p.name}</span>
+                    {p.business ? (
+                      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                        <span dir="auto">{p.name}</span>
+                        <span className="gm-hint" style={{ display: "block", margin: 0 }}>
+                          {cf.fromPortfolio} <bdi>{p.business}</bdi>
+                        </span>
+                      </span>
+                    ) : (
+                      <span dir="auto">{p.name}</span>
+                    )}
                   </label>
                 ))}
               </div>
