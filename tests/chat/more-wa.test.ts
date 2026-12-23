@@ -264,7 +264,7 @@ describe("send_voice_note", () => {
     h.chargeAllowance.mockResolvedValue({ ok: false });
     const r = await send_voice_note.execute(ctx(), args);
     expect(r.ok).toBe(false);
-    expect(r.text).toMatch(/allowance is used up/);
+    expect(r.text).toMatch(/part of the AI allowance that AI voice may use is used up/);
     expect(h.speak).not.toHaveBeenCalled();
     expect(h.sendWaFreeform).not.toHaveBeenCalled();
   });

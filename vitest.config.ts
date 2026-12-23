@@ -6,6 +6,9 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     environment: "node",
     setupFiles: ["tests/setup.ts"],
+    // A busy computer (a render or a build next to it) made slow file reads fail at the default 5 s; a hanging test still fails.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     // next-auth imports "next/server" without the .js extension; inline it so vite resolves it.
     server: { deps: { inline: ["next-auth", "@auth/core"] } },
   },

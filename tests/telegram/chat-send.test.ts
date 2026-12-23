@@ -367,7 +367,7 @@ describe("send_telegram_voice", () => {
 
   it("no allowance = no voice; no voice made = the allowance goes back; WAV is refused", async () => {
     h.chargeAllowance.mockResolvedValue({ ok: false });
-    expect((await exec("send_telegram_voice", { chat_id: CHAT, text: "Hello" })).text).toMatch(/allowance is used up/);
+    expect((await exec("send_telegram_voice", { chat_id: CHAT, text: "Hello" })).text).toMatch(/part of the AI allowance that AI voice may use is used up/);
     expect(h.speak).not.toHaveBeenCalled();
     h.chargeAllowance.mockResolvedValue({ ok: true });
     const { SpeechUnavailable } = await import("@/lib/voice/tts");

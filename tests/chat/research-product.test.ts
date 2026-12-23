@@ -280,10 +280,10 @@ describe("research_product: the workspace's AI allowance", () => {
 
   it("is refused politely when the allowance is empty: nothing is asked of any model and nothing is saved", async () => {
     meter.chooseTier.mockResolvedValue(null);
-    await expect(tool.card(ctxOf(), parse({ post: "1_90" }))).rejects.toThrow(/allowance is used up/);
+    await expect(tool.card(ctxOf(), parse({ post: "1_90" }))).rejects.toThrow(/AI allowance for web research is used up/);
     const r = await tool.execute(ctxOf(), parse({ post: "1_90" }));
     expect(r.ok).toBe(false);
-    expect(r.text).toContain("allowance is used up");
+    expect(r.text).toContain("AI allowance for web research is used up");
     expect(sent).toHaveLength(0);
     expect(meter.recordCostUsd).not.toHaveBeenCalled();
     expect(db.product.create).not.toHaveBeenCalled();
