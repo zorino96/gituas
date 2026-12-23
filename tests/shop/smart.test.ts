@@ -122,6 +122,14 @@ describe("the owner's own links", () => {
     expect(ownerLinks("Be warm.", undefined)).toEqual([]);
   });
 
+  it("does not take the word or emoji stuck to the end of a link into it", () => {
+    for (const after of [`${mark(0x200f)}شاهد`, `${mark(0x200b)}هنا`, `${mark(0x200c)}ە`, "🌷", "👇 شاهد", "🇮🇶"]) {
+      expect(ownerLinks(`https://gituas.com/pricing${after}`), after).toEqual(["gituas.com/pricing"]);
+    }
+    // A mark pasted inside a link does not cut it.
+    expect(ownerLinks(`https://${mark(0x200e)}gituas.com/a`)).toEqual(["gituas.com/a"]);
+  });
+
   it("does not take a typing slip, a file name or an e-mail address for a link, so those shops keep the same prompt", () => {
     const slips = "Be warm.Never discount. Reply fast.Thanks: send file.pdf or write to ahmad.ali_99@gmail.com";
     expect(ownerLinks(slips)).toEqual([]);

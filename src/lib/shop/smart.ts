@@ -128,8 +128,8 @@ const URL_LIKE = /(https?:\/\/|www\.|[\p{L}\p{N}-]+\.[a-z]{2,}(?:\/|\b)|\bwa\.me
 const LINK_LEAD = /^[\p{Cf}([{<«“‘"']+/u;
 const LINK_TAIL = /[\p{Cf}.,;:!?…،؛؟۔)\]}>»”’"']+$/u;
 // An http(s) link or a bare host, with whatever follows it. The host is Latin, so an Arabic or Kurdish word glued
-// to it is not taken in; what comes after "@" is a handle or an e-mail address, not a link.
-const OWNER_LINK = /(?:https?:\/\/|(?<![\w@./-]))(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#:@][^\s<>"«»“”،؛؟۔]*)?/gi;
+// to it is not taken in; what comes after "@" is a handle or an e-mail address, not a link. An emoji ends a link.
+const OWNER_LINK = /(?:https?:\/\/|(?<![\w@./-]))(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#:@][^\s<>"«»“”،؛؟۔\p{Extended_Pictographic}\p{Regional_Indicator}]*)?/giu;
 
 // "warm.Never" (no space after the full stop), "file.pdf" or the "ahmad.ali" of an e-mail address are not links: a bare name
 // with nothing after it needs an ending people use.
@@ -144,8 +144,14 @@ function linkKey(token: string): string {
 
 /** The links the owner wrote in their own two texts: the only ones, besides the order link, a private reply may carry. */
 export function ownerLinks(brief: string, ownerDm?: string | null): string[] {
-  // A zero-width non-joiner sets a Kurdish ending apart from the link before it; the other invisible marks just go.
-  const text = `${brief}\n${ownerDm ?? ""}`.normalize("NFKC").split(String.fromCharCode(0x200c)).join(" ").replace(/\p{Cf}/gu, "");
+  // A zero-width non-joiner sets a Kurdish ending apart from the link before it, and any invisible mark does so before a
+  // letter that is not Latin (a direction mark and then an Arabic word). The other invisible marks just go.
+  const text = `${brief}\n${ownerDm ?? ""}`
+    .normalize("NFKC")
+    .split(String.fromCharCode(0x200c))
+    .join(" ")
+    .replace(/\p{Cf}+(?![!-~\s]|\p{Cf}|$)/gu, " ")
+    .replace(/\p{Cf}/gu, "");
   const keys = (text.match(OWNER_LINK) ?? []).flatMap((found) => {
     const key = linkKey(found);
     const host = key.split(/[/?#]/)[0];
