@@ -131,6 +131,10 @@ const LINK_TAIL = /[\p{Cf}.,;:!?…،؛؟۔)\]}>»”’"']+$/u;
 // to it is not taken in; what comes after "@" is a handle or an e-mail address, not a link.
 const OWNER_LINK = /(?:https?:\/\/|(?<![\w@./-]))(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#:@][^\s<>"«»“”،؛؟۔]*)?/gi;
 
+// "warm.Never" (no space after the full stop), "file.pdf" or the "ahmad.ali" of an e-mail address are not links: a bare name
+// with nothing after it needs an ending people use.
+const BARE_ENDING = /\.(?:com|net|org|io|me|co|app|shop|store|iq|krd|info|biz|ly|link|xyz|site|online|tk|ru|su|de|uk|tr|ir|ae|sa|eg|jo|kw|qa|bh|om|lb|sy|fr|it|es|nl|pl|ua|in|cn|jp|kr|us|ca|au|eu|ee|gl|gg|cc|to|tv|ws|gd|page|dev|ai|so|top|club|live|pro|blog|news|click|vip|cloud|tech|space|fun|website|icu|cfd|sbs|bio)$/i;
+
 /** A link in the form all its spellings share: no scheme, no "www.", the host in lower case, no one trailing slash. */
 function linkKey(token: string): string {
   const bare = token.replace(LINK_LEAD, "").replace(LINK_TAIL, "").replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
@@ -142,8 +146,13 @@ function linkKey(token: string): string {
 export function ownerLinks(brief: string, ownerDm?: string | null): string[] {
   // A zero-width non-joiner sets a Kurdish ending apart from the link before it; the other invisible marks just go.
   const text = `${brief}\n${ownerDm ?? ""}`.normalize("NFKC").split(String.fromCharCode(0x200c)).join(" ").replace(/\p{Cf}/gu, "");
-  const keys = (text.match(OWNER_LINK) ?? []).map(linkKey);
-  return [...new Set(keys.filter((k) => !k.split(/[/?#]/)[0].includes("@")))];
+  const keys = (text.match(OWNER_LINK) ?? []).flatMap((found) => {
+    const key = linkKey(found);
+    const host = key.split(/[/?#]/)[0];
+    const written = /^(?:https?:\/\/|www\.)/i.test(found) || key !== host || BARE_ENDING.test(host);
+    return written && !host.includes("@") ? [key] : [];
+  });
+  return [...new Set(keys)];
 }
 
 const WORD = /[\p{L}\p{M}]+/gu;

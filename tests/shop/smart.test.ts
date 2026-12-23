@@ -122,6 +122,12 @@ describe("the owner's own links", () => {
     expect(ownerLinks("Be warm.", undefined)).toEqual([]);
   });
 
+  it("does not take a typing slip, a file name or an e-mail address for a link, so those shops keep the same prompt", () => {
+    const slips = "Be warm.Never discount. Reply fast.Thanks: send file.pdf or write to ahmad.ali_99@gmail.com";
+    expect(ownerLinks(slips)).toEqual([]);
+    expect(buildSystem(input({ brief: slips }))).toBe(buildSystem(input()));
+  });
+
   it("lets a private reply carry them, with the punctuation and marks a sentence puts around a link", () => {
     for (const good of [
       `شاهد الفيديو: ${reel}`,
