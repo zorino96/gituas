@@ -47,11 +47,12 @@ export interface SetupInitial {
 type StepId = "goal" | "what" | "who" | "where" | "facts" | "tone" | "review";
 
 /** The screens for this goal, in order: delivery and payment only for people who sell or take enquiries. */
-export function stepsFor(goal: Goal | null, hasFacts: boolean): StepId[] {
+export function stepsFor(goal: Goal | null, hasFacts: boolean, outside = false): StepId[] {
   // Only an owner who wants viewers and followers is spared the questions about buyers; every one of them can be skipped.
   const asksBuyers = !isAudienceGoal(goal);
   const out: StepId[] = ["goal", "what", "who"];
-  if (asksBuyers) out.push("where", "facts");
+  // The city question lists Iraq's governorates: a shop outside Iraq is not asked it.
+  if (asksBuyers) out.push(...(outside ? (["facts"] as const) : (["where", "facts"] as const)));
   out.push("tone");
   if (asksBuyers && hasFacts) out.push("review");
   return out;
@@ -61,7 +62,7 @@ const toggle = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x)
 
 const keyOf = (f: Pick<Fact, "k" | "v">) => `${f.k}:${f.v}`;
 
-export function SetupClient({ storeId, storeName, initial, initialStep = 0 }: { storeId: string; storeName: string; initial: SetupInitial; initialStep?: number }) {
+export function SetupClient({ storeId, storeName, initial, initialStep = 0, outside = false }: { storeId: string; storeName: string; initial: SetupInitial; initialStep?: number; outside?: boolean }) {
   const t = useT();
   const s = t.setup;
   const lang = useLang();
@@ -72,7 +73,7 @@ export function SetupClient({ storeId, storeName, initial, initialStep = 0 }: { 
   const [done, setDone] = useState(false);
   const [custom, setCustom] = useState("");
 
-  const steps = stepsFor(p.goal, p.facts.length > 0);
+  const steps = stepsFor(p.goal, p.facts.length > 0, outside);
   const step = steps[Math.min(i, steps.length - 1)];
   const label = (group: "cat" | "cust" | "pay" | "ret" | "tone" | "goal" | "lang", id: string): string => (s as unknown as Record<string, string>)[`${group}_${id}`] ?? id;
 
@@ -235,7 +236,11 @@ export function SetupClient({ storeId, storeName, initial, initialStep = 0 }: { 
             <p className="gm-sec" style={{ margin: 0 }}>{s.toneQ}</p>
             <div className="gm-chips">{TONES.map((v) => chip(v, label("tone", v), p.tone === v, () => setP((x) => ({ ...x, tone: x.tone === v ? null : v }))))}</div>
             <small className="gm-sub">{s.langQ}</small>
-            <div className="gm-chips">{PROFILE_LANGS.map((v) => chip(v, label("lang", v), p.language === v, () => setP((x) => ({ ...x, language: x.language === v ? null : v }))))}</div>
+            <div className="gm-chips">
+              {PROFILE_LANGS.map((v) => chip(v, label("lang", v), p.language === v, () => setP((x) => ({ ...x, language: x.language === v ? null : v }))))}
+              {/* Outside Iraq no choice means English (src/lib/shop/autopilot.ts), so English is that chip. */}
+              {outside && chip("en", label("lang", "en"), p.language === null, () => setP((x) => ({ ...x, language: null })))}
+            </div>
             <small className="gm-hint">{s.langHint}</small>
           </>
         )}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { waitsForOwner } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
 import { getLang } from "@/lib/i18n";
 import { telegramWords } from "@/lib/i18n/telegram";
@@ -54,7 +55,6 @@ const MAX_ROWS = 3000;
 const MAX_TEXT = 4096;
 const MAX_SEARCH = 80;
 const MAX_UNREAD = 99;
-const NEEDS_YOU = new Set(["needs_you", "unclear", "ai_limit"]);
 // A private chat id is the buyer's numeric Telegram id.
 const CHAT_ID = /^-?\d{1,20}$/;
 
@@ -131,7 +131,7 @@ export async function loadTelegramThreads(storeId: string, opts: { search?: stri
     rowChat.set(r.id, r.authorId);
     let t = byChat.get(r.authorId);
     if (!t) {
-      t = blank(r.authorId, r, r.direction === "INBOUND" && !!r.outcomeReason && NEEDS_YOU.has(r.outcomeReason));
+      t = blank(r.authorId, r, r.direction === "INBOUND" && waitsForOwner(r.outcomeReason));
       byChat.set(r.authorId, t);
     }
     if (r.direction === "INBOUND") {

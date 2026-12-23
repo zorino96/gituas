@@ -16,6 +16,12 @@ import { WELCOME_USD } from "./welcome";
 import { TRIAL } from "./trial-limits";
 import { AI_PLAN_LIMITS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
 
+/**
+ * What one speech reading takes from the allowance, in Haiku input tokens (src/lib/chat/transcribe.ts). The refund of a
+ * failed video edit (src/lib/videoedit/queue.ts) is worked out from the same number.
+ */
+export const READING_TOKENS_IN = 4_000;
+
 export const ASSUMPTIONS = {
   /** IQD for one US dollar at the Erbil market (the official rate is lower: this is the safer side). */
   iqdPerUsd: 1570,

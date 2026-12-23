@@ -15,6 +15,7 @@ import { isCityCode } from "./cities";
 import { AD_PLATFORMS, type AdPlatform, type Objective } from "./targeting";
 import { priceLine } from "@/lib/studio/price";
 import { metaMediaUrl } from "@/lib/meta-cdn";
+import { ownerUiLang } from "@/lib/workspace/outside";
 
 const OBJECTIVES: Objective[] = ["messages", "whatsapp_traffic", "video_views"];
 
@@ -33,8 +34,10 @@ export interface PostAdvice {
   /** 1–10, null when the AI could not see the media. */
   creativeScore: number | null;
   creativeNotes: string[];
-  /** For a published post: what its comments, likes, messages and buyers show (Sorani lines). */
+  /** For a published post: what its comments, likes, messages and buyers show (Sorani lines; outside Iraq the owner's language). */
   observations: string[];
+  /** Outside Iraq: dailyIqd and locations are not for this shop and are not to be shown. */
+  noBudget?: boolean;
 }
 
 const clampInt = (v: unknown, min: number, max: number, fallback: number) => {
@@ -89,6 +92,17 @@ Never describe or target religion, ethnicity, health, politics or sexuality. The
 Reply with JSON only:
 {"worthBoosting": true|false, "reason": "...", "bestPlatform": "FB|IG|TT|YT", "platformWhy": "...", "objective": "...", "ageMin": n, "ageMax": n, "gender": "all|women|men", "interests": [...], "locations": [city codes], "dailyIqd": [low, high], "creativeScore": n, "creativeNotes": [...], "observations": [...]}`;
 
+/** The same advisor for a shop outside Iraq: no country, city list or dinar budget, and the owner's own language. */
+export const outsideSystem = (language: string) =>
+  SYSTEM.replace(" in Iraqi Kurdistan, where buyers order by messaging the page and paying on delivery.", ", where buyers order by messaging the page.")
+    .replaceAll("Sorani", language)
+    .replace(", and which of the shop's buyer cities fit.", ". Leave \"locations\" empty.")
+    .replace("\n- A starting daily budget range in IQD (FB/IG/YT from 5,000; TikTok from 35,000).", "\n- No budget: leave \"dailyIqd\" out.")
+    .replace("which cities buy, ", "")
+    .replace('"locations": [city codes], "dailyIqd": [low, high], ', "");
+
+const LANGUAGE_NAME = { ckb: "Sorani Kurdish", ar: "Arabic", en: "English" } as const;
+
 export async function adviseForPost(i: {
   tenantId: string;
   caption: string;
@@ -101,7 +115,7 @@ export async function adviseForPost(i: {
   evidence?: string[];
 }): Promise<PostAdvice | null> {
   const [tenant, kit, product, signals, insight] = await Promise.all([
-    db.tenant.findUnique({ where: { id: i.tenantId }, select: { name: true } }),
+    db.tenant.findUnique({ where: { id: i.tenantId }, select: { name: true, region: true } }),
     db.brandKit.findUnique({ where: { tenantId: i.tenantId }, select: { tagline: true, deliveryNote: true } }),
     i.productId
       ? db.product.findFirst({ where: { id: i.productId, store: { tenantId: i.tenantId } }, select: { name: true, description: true, variants: { select: { amountMinor: true, currency: true, inStock: true } } } })
@@ -110,11 +124,13 @@ export async function adviseForPost(i: {
     db.audienceInsight.findUnique({ where: { tenantId: i.tenantId }, select: { data: true } }),
   ]);
   const ai = insight ? parseAiAudience(insight.data) : null;
+  const outside = tenant?.region === "outside";
+  const system = outside ? outsideSystem(LANGUAGE_NAME[await ownerUiLang(i.tenantId, "en")]) : SYSTEM;
   const context = [
     `SHOP: ${tenant?.name ?? ""}${kit?.tagline ? ` — ${kit.tagline}` : ""}${kit?.deliveryNote ? ` (${kit.deliveryNote})` : ""}`,
     product ? `PRODUCT: ${product.name}${product.description ? ` — ${product.description.slice(0, 300)}` : ""}${priceLine(product.variants) ? ` — ${priceLine(product.variants)}` : ""}` : "PRODUCT: (not chosen)",
     `BUYER CITIES (codes, most orders first): ${signals.cities.join(", ") || "unknown"}`,
-    `BUSIEST HOURS (Baghdad): ${signals.hours.join(", ") || "unknown"}`,
+    `BUSIEST HOURS (${outside ? "UTC+3" : "Baghdad"}): ${signals.hours.join(", ") || "unknown"}`,
     ai ? `WHAT BUYERS WRITE ABOUT: interests ${ai.interests.join(", ")}; lean ${ai.genderLean}` : "",
     `POST TYPE: ${i.mediaType ?? "text only"}`,
     `CAPTION: """${i.caption.slice(0, 1500)}"""`,
@@ -130,7 +146,7 @@ export async function adviseForPost(i: {
     (
       await completeJson<PostAdvice>(
         {
-          system: SYSTEM,
+          system,
           user: withPicture ? context : `${context}\n(The media could not be seen: leave creativeScore out.)`,
           ...(withPicture ? { images: [picture!] } : {}),
           strength: "strong",
@@ -139,7 +155,10 @@ export async function adviseForPost(i: {
           maxTokens: 1400,
           budgetMs,
         },
-        (d) => parseAdvice(d, signals.cities, withPicture),
+        (d) => {
+          const a = parseAdvice(d, signals.cities, withPicture);
+          return a && outside ? { ...a, locations: [], noBudget: true } : a;
+        },
       )
     ).data;
   const started = Date.now();

@@ -77,17 +77,26 @@ export async function resendSignupCodeAction(input: { email: string }): Promise<
   return sendCode(email, { name: pending.name, passwordHash: pending.passwordHash }, t);
 }
 
-/** Check the emailed code; on a match, create the account it was holding. */
-export async function verifySignupAction(input: { email: string; code: string }): Promise<SignupResult> {
+/**
+ * Check the emailed code; on a match, create the account. The password and name saved are the ones of the person entering
+ * the code (the form still holds them): the code row may hold what someone else typed for this address after them. A page
+ * opened before this sends neither, and the row's are used.
+ */
+export async function verifySignupAction(input: { email: string; code: string; name?: string; password?: string }): Promise<SignupResult> {
   const t = dict(await getLang({ mcpFlow: await inMcpFlowRequest() }));
   const email = normalizeEmail(input.email);
   if (!email) return { ok: false, field: "code", error: t.auth.signup.signUpAgain };
+  // Checked before the code is used up.
+  const problem = input.password ? passwordProblem(input.password) : null;
+  if (problem) return { ok: false, field: "password", error: problem === "too-short" ? t.auth.common.passwordShort : t.auth.common.passwordLong };
 
   const r = await consumeEmailCode(email, "signup", input.code, t);
   if (!r.ok) return r;
   if (!r.name || !r.passwordHash) return { ok: false, field: "code", error: t.auth.common.newCode };
 
-  if (!(await createAccount(email, r.name, r.passwordHash, true))) return { ok: false, field: "email", error: t.auth.signup.taken };
+  const name = input.name?.trim().slice(0, 60) || r.name;
+  const passwordHash = input.password ? await hashPassword(input.password) : r.passwordHash;
+  if (!(await createAccount(email, name, passwordHash, true))) return { ok: false, field: "email", error: t.auth.signup.taken };
   // The pending password hash has done its job; don't keep copies of it.
   await clearEmailCodes(email, "signup");
   return { ok: true, email, verify: false };

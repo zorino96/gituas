@@ -15,7 +15,7 @@ import { TrialNote } from "../trial-note";
 import { AiBilling } from "./ai-billing";
 import { BillingClient } from "./billing-client";
 import { storeChips } from "./chips";
-import { loadAccounts, loadInvoices, settleReturn } from "./load";
+import { loadAccounts, loadInvoices, settlePending, settleReturn } from "./load";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   // Confirm first, so the stores and invoices below already show the payment.
   const result = await settleReturn(ws.id, sp.invoice);
+  await settlePending(ws.id, sp.invoice);
   const [stores, invoices, accounts] = await Promise.all([
     db.store.findMany({ where: { tenantId: ws.id }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, fbPageId: true, igUserId: true, igUsername: true, plan: true, planPaidUntil: true } }),
     loadInvoices(ws.id),

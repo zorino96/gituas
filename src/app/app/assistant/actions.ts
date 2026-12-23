@@ -13,6 +13,8 @@ import { opusAvailable } from "@/lib/ai/models";
 import { maxPlanOpen } from "@/lib/billing/prices";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
+import { db } from "@/lib/db";
+import { feeCurrency, isOutsideShop } from "@/lib/workspace/outside";
 import type { ChatAttachment as SharedAttachment } from "@/lib/chat/types";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { randomUUID } from "node:crypto";
@@ -118,11 +120,22 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
         p.tool === "make_video" && shop?.ok
           ? await videoChoice(shop.store.id, shop.store.videoLang, { lang: (p.args as { language?: unknown }).language, kind: (p.args as { kind?: unknown }).kind, hasProduct: !!shop.productId }).catch(() => null)
           : null;
+      // Outside Iraq a new product's price is saved in dollars, and so is a delivery fee unless the store's fees are already in dinar:
+      // the card's labels say which.
+      let fields = a.fields;
+      const fee = p.tool === "set_shop_options" && typeof (p.args as { deliveryFee?: unknown }).deliveryFee === "string";
+      if ((p.tool === "add_product" || fee) && (await isOutsideShop(ws.id))) {
+        if (!fee) fields = { ...fields, price: fields.priceUsd };
+        else if (shop?.ok) {
+          const stored = await db.store.findUnique({ where: { id: shop.store.id }, select: { deliveryFeeMinor: true, deliveryCurrency: true, deliveryCityFees: true } });
+          if (feeCurrency(true, stored ?? {}, { fee: true }) === "USD") fields = { ...fields, opts: { ...fields.opts, deliveryFee: fields.opts.deliveryFeeUsd } };
+        }
+      }
       proposal = {
         tool: p.tool,
         args: p.args,
         title: (a.tools as Record<string, string>)[p.tool] ?? p.tool,
-        lines: proposalLines(p, { ...a.fields, when: inZone(a.fields.when, zone, t) }, { files, shop: shop?.ok ? shop.shopName : undefined, ...(video ? { video } : {}) }),
+        lines: proposalLines(p, { ...fields, when: inZone(a.fields.when, zone, t) }, { files, shop: shop?.ok ? shop.shopName : undefined, ...(video ? { video } : {}) }),
         nonce: randomUUID().replace(/-/g, "").slice(0, 16),
       };
     }

@@ -12,8 +12,8 @@ import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/month";
 import { RENDER_USD } from "@/lib/billing/economics";
 import { aiPlanOf, limitsOf, plansOf } from "@/lib/shop/tenant-plans";
-import { addCredit, creditCharge, creditOf, spendCredit } from "./credit";
-import { OPTIONAL_SHARE, spentOf, TOTAL } from "./meter";
+import { addCredit, creditCharge, creditOf } from "./credit";
+import { CREDIT_PAID, OPTIONAL_SHARE, spentOf, takeCredit, TOTAL } from "./meter";
 
 export type RenderKind = keyof typeof RENDER_USD;
 
@@ -36,7 +36,7 @@ export async function rendersSpendCredit(scope: string): Promise<boolean> {
  * allowance is spent does the top-up balance pay, and a balance that cannot cover the whole render refuses it.
  */
 export function decideRenderCharge(i: { allowanceUsd: number; spentMicro: number; creditUsd: number; costUsd: number }): { ok: true; creditUsd: number } | { ok: false } {
-  const full = i.allowanceUsd * 1e6;
+  const full = micro(i.allowanceUsd);
   const cost = micro(i.costUsd);
   let fromAllowance = 0;
   if (i.spentMicro < full) {
@@ -54,7 +54,7 @@ export type RenderCharge = { ok: true; charged: boolean } | { ok: false };
  * Takes one render's cost out of the workspace's credit, when the workspace is on a paid AI plan. `charged` says whether
  * anything was taken (false for every other workspace: nothing to give back later). `ok: false` means the credit cannot
  * cover it: the caller refuses with its existing limit message. Two renders at once can both pass the check; the balance
- * still stops at zero.
+ * part is taken only when all of it is there (takeCredit), so the second is refused if the first used the balance up.
  */
 export async function chargeRender(scope: string, kind: RenderKind): Promise<RenderCharge> {
   if (!(await rendersSpendCredit(scope))) return { ok: true, charged: false };
@@ -72,12 +72,23 @@ export async function chargeAllowance(scope: string, costUsd: number): Promise<R
   const d = decideRenderCharge({ allowanceUsd: limit.aiUsd, spentMicro: spent.total, creditUsd: credit, costUsd });
   if (!d.ok) return { ok: false };
   const cost = micro(costUsd);
-  await db.usage.upsert({
-    where: { tenantId_month_metric: { tenantId: scope, month: monthKey(), metric: TOTAL } },
-    create: { tenantId: scope, month: monthKey(), metric: TOTAL, count: cost },
-    update: { count: { increment: cost } },
-  });
-  if (d.creditUsd > 0) await spendCredit(scope, d.creditUsd);
+  // What the balance pays is not counted in the allowance (meter.ts). It is taken first, so a refused render counts nothing.
+  const overflow = d.creditUsd > 0 ? cost - Math.max(0, Math.min(cost, micro(limit.aiUsd) - spent.total)) : 0;
+  if (overflow > 0 && !(await takeCredit(scope, d.creditUsd))) return { ok: false };
+  const month = monthKey();
+  const bump = (metric: string, count: number) =>
+    db.usage.upsert({
+      where: { tenantId_month_metric: { tenantId: scope, month, metric } },
+      create: { tenantId: scope, month, metric, count },
+      update: { count: { increment: count } },
+    });
+  try {
+    await bump(TOTAL, cost - overflow);
+    if (overflow > 0) await bump(CREDIT_PAID, overflow);
+  } catch (e) {
+    if (overflow > 0) await addCredit(scope, d.creditUsd);
+    throw e;
+  }
   return { ok: true, charged: true };
 }
 
@@ -128,17 +139,32 @@ export async function refundRender(scope: string, kind: RenderKind, at: Date = n
   }
 }
 
-/** Gives back what chargeAllowance took (the call it paid for was never made or failed before the provider billed it). Never throws. */
+/**
+ * Takes up to `wanted` off one monthly counter and says how much was really taken. Never below zero, and the update only
+ * happens while that much is still there, so two refunds at once cannot take the same micro-dollars.
+ */
+async function takeCounted(scope: string, month: string, metric: string, wanted: number): Promise<number> {
+  for (let attempt = 0; wanted > 0 && attempt < 10; attempt++) {
+    const rows = await db.usage.findMany({ where: { tenantId: scope, month, metric: { in: [metric] } }, select: { metric: true, count: true } });
+    const take = Math.min(wanted, rows[0]?.count ?? 0);
+    if (take <= 0) return 0;
+    const done = await db.usage.updateMany({ where: { tenantId: scope, month, metric, count: { gte: take } }, data: { count: { decrement: take } } });
+    if (done.count === 1) return take;
+  }
+  return 0;
+}
+
+/**
+ * Gives back what chargeAllowance took (the call it paid for was never made or failed before the provider billed it). What the
+ * top-up balance paid this month goes back to the balance first, the rest comes off the allowance counter. Never throws.
+ */
 export async function refundAllowance(scope: string, costUsd: number, at: Date = new Date()): Promise<void> {
   try {
     const month = monthKey(at);
-    const [limit, spent] = await Promise.all([limitsOf(scope), spentOf(scope, month)]);
-    const back = Math.min(micro(costUsd), spent.total);
-    if (back <= 0) return;
-    const overflow = Math.max(0, spent.total - limit.aiUsd * 1e6);
-    await db.usage.updateMany({ where: { tenantId: scope, month, metric: TOTAL, count: { gt: 0 } }, data: { count: { decrement: back } } });
-    const toBalance = Math.min(back, overflow);
+    const cost = micro(costUsd);
+    const toBalance = await takeCounted(scope, month, CREDIT_PAID, cost);
     if (toBalance > 0) await addCredit(scope, creditCharge(toBalance / 1e6));
+    await takeCounted(scope, month, TOTAL, cost - toBalance);
   } catch {
     /* a refund that cannot be written is a few cents the customer keeps spent; never break the caller */
   }

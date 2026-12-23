@@ -50,6 +50,14 @@ async function giveBack(tx: Tx, p: Part): Promise<void> {
 
 const micro = (usd: number): number => Math.round(usd * 1e6);
 
+/**
+ * A plan was just paid for: what the top-up balance paid before it (src/lib/ai/meter.ts CREDIT_PAID) is closed, so a later
+ * failed render paid from the new allowance is not "given back" to the balance as money.
+ */
+export async function closeCreditPaid(tx: Tx, tenantId: string, now: Date): Promise<void> {
+  await giveBack(tx, { tenantId, month: monthKey(now), metric: "ai_micro_credit", by: null });
+}
+
 /** The parts of one paid plan: its share of the money allowance and of the workspace's monthly caps. Pure. */
 export function planShare(product: "SHOP" | "AI", plan: string): { aiUsd: number; aiOpusUsd: number; images: number; videosLite: number; videosPro: number } | null {
   if (product === "SHOP") {

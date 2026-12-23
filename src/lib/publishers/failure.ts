@@ -20,7 +20,7 @@ export const NEVER_SENT = "could not be reached; nothing was sent — retry shor
 /** An account the post was meant for is gone from the workspace. */
 export const ACCOUNT_GONE = "This account is not connected any more — reconnect.";
 /** The clock found a post cut off in the middle of publishing. */
-export const CUT_OFF = "کاتی تەواو بوو — پێش دووبارە بڵاوکردنەوە سەیری پلاتفۆرمەکە بکە.";
+export const CUT_OFF = ckb.actions.publish.cutOff;
 
 /** True when a failed fetch is certain to have sent nothing: no connection was made. A timeout or a reset gives no such certainty. */
 export function neverSent(err: unknown): boolean {
@@ -143,6 +143,8 @@ const PUBLISH_WORDS: Partial<Record<keyof Dict["actions"]["publish"], FailureKin
   storyNoYoutube: "unknown",
   storyNoWhatsapp: "unknown",
   noTiktokSchedule: "unknown",
+  // The clock's own word for a post cut off in the middle.
+  cutOff: "maybe_published",
   ttNoSettings: "unknown",
   // Instagram still prepares the video: the parked container goes out by itself, or the clock asks again.
   igProcessing: "passes_by_itself",

@@ -82,6 +82,7 @@ export function PublishClient({
   scheduled: initialScheduled,
   ai,
   ytPrivate = false,
+  outside = false,
   telegramChannels,
 }: {
   workspaceId: string;
@@ -96,6 +97,8 @@ export function PublishClient({
   ai?: AiMediaConfig | null;
   /** True only while Google's review keeps every YouTube upload Private (coming-soon "youtube_public"); the note is shown only then. */
   ytPrivate?: boolean;
+  /** A shop outside Iraq: no button for the hashtags of Iraqi cities. */
+  outside?: boolean;
   /** The shop's Telegram channels; given only where Telegram is on for the workspace (it is what draws the Telegram row). */
   telegramChannels?: TgChannelView[];
 }) {
@@ -843,9 +846,11 @@ export function PublishClient({
               {t.publish.undoCaption}
             </button>
           )}
-          <button type="button" className="gm-btn quiet small" onClick={() => setCaption((c) => mergeHashtags(c, CITY_TAGS))}>
-            {t.publish.cityTags}
-          </button>
+          {!outside && (
+            <button type="button" className="gm-btn quiet small" onClick={() => setCaption((c) => mergeHashtags(c, CITY_TAGS))}>
+              {t.publish.cityTags}
+            </button>
+          )}
           <button
             type="button"
             className="gm-btn quiet small"

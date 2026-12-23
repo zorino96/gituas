@@ -10,13 +10,17 @@ export function briefRows(b: TikTokBrief, lang: Lang): { label: string; value: s
   const w = tiktokAdsWords(lang).boost;
   const n = tiktokAdsWords(lang).names;
   const sep = lang === "en" ? ", " : "، ";
+  // Outside Iraq: no place to name and no budget, only the number of days.
+  const budget = b.noBudget
+    ? { label: tiktokAdsWords(lang).create.days, value: String(b.days) }
+    : { label: w.budget, value: w.budgetLine(formatMoney(b.dailyMinor!, b.currency, lang), b.days, formatMoney(b.totalMinor!, b.currency, lang)) };
   return [
     { label: w.goal, value: shownName(n.objective, b.objective, lang) },
-    { label: w.places, value: b.locations.map((l) => shownName(n.location, l, lang)).join(sep) },
+    { label: w.places, value: b.noBudget ? w.pickPlaces : b.locations.map((l) => shownName(n.location, l, lang)).join(sep) },
     { label: w.ages, value: b.ageBands.join(sep) },
     { label: w.gender, value: shownName(n.gender, b.gender, lang) },
     { label: w.interests, value: b.interests.length ? b.interests.join(sep) : w.noInterests },
-    { label: w.budget, value: w.budgetLine(formatMoney(b.dailyMinor, b.currency, lang), b.days, formatMoney(b.totalMinor, b.currency, lang)) },
+    budget,
     { label: w.adText, value: b.adText },
     ...(b.hashtags.length ? [{ label: w.hashtags, value: b.hashtags.join(" ") }] : []),
   ];

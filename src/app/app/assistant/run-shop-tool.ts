@@ -31,6 +31,7 @@ import { hasPlanArgs, ideaLength, mergeDailyPlan, PLAN_IDEA_MAX, type DailyArgs 
 import type { VideoFacts } from "../video/story-form";
 import { loadAccountLists, loadConnections, type AccountLists, type Connections } from "../data";
 import { inZone } from "@/lib/time-zone";
+import { isOutsideShop } from "@/lib/workspace/outside";
 import { currentZone } from "@/lib/zone-scope";
 
 export type ToolResult =
@@ -506,7 +507,8 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         name: String(args.name),
         description: String(args.description ?? ""),
         photos,
-        variants: [{ label: "", price: String(args.price), currency: "IQD", inStock: args.inStock !== false }],
+        // Dinar in Iraq; dollars for a shop outside Iraq, as on the Products screen.
+        variants: [{ label: "", price: String(args.price), currency: (await isOutsideShop(tenantId)) ? "USD" : "IQD", inStock: args.inStock !== false }],
       });
       return r.ok ? { ok: true, text: a.done.productAdded } : { ok: false, error: r.error };
     }

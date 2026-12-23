@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { currentWorkspace } from "@/app/app/data";
 import { normalizePhone } from "@/lib/merchant/phone";
+import { shownPhone } from "@/lib/orders/phone-shown";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { canMarkCod, isCodOutcome, MARKABLE_STATUSES } from "@/lib/orders/bad-cod";
@@ -65,8 +66,16 @@ export async function saveOrderAction(id: string | null, input: OrderInput): Pro
   if (!customerName) return { ok: false, error: m.customerName };
 
   let phone: string | null = null;
-  if (input.phone?.trim()) {
-    const p = normalizePhone(input.phone);
+  let typed = input.phone?.trim();
+  if (typed) {
+    const outside = ws.region === "outside";
+    // The edit form puts "+" before the stored number: a local one sent back that way is unchanged, not international.
+    if (outside && id && typed.startsWith("+")) {
+      const was = (await db.order.findFirst({ where: { id, tenantId: ws.id }, select: { phone: true } }))?.phone;
+      if (was && typed === `+${was}` && shownPhone(was) === was) typed = was;
+    }
+    // Outside Iraq a buyer's local number is kept as written.
+    const p = normalizePhone(typed, { outside, buyer: true });
     if (!p.ok) return { ok: false, error: m.badPhone };
     phone = p.digits;
   }

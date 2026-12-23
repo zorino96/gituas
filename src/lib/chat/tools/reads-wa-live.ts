@@ -8,6 +8,7 @@
 // Privacy: the buyer's WhatsApp id IS their phone number. It lives here as `buyerId`, is what the WhatsApp screen's send action takes,
 // and never leaves the server: the model is handed `ref`, an opaque reference, and send_message turns it back into `buyerId` itself.
 
+import { ownerFlag } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
 import { inboxMedia } from "@/lib/whatsapp/media";
 import { adOfThread, type WaThreadAd } from "@/lib/whatsapp/referral";
@@ -165,7 +166,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
       lines: [...c.lines].sort((a, b) => a.at.localeCompare(b.at)),
       lastInboundAt: c.lastInboundAt,
       lastInboundText: c.lastInboundText,
-      ...(c.reason === "needs_you" || c.reason === "unclear" ? { flag: c.reason } : {}),
+      ...(ownerFlag(c.reason) ? { flag: ownerFlag(c.reason) } : {}),
       ...(adOfThread(c.referrals) ? { ad: adOfThread(c.referrals)! } : {}),
     }))
     .sort((a, b) => b.lines[b.lines.length - 1].at.localeCompare(a.lines[a.lines.length - 1].at))

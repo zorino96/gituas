@@ -31,6 +31,7 @@ const db = vi.hoisted(() => {
     shopRule: { findMany: f() },
     ruleRun: { findMany: f(), create: f(), findUnique: f(), updateMany: f() },
     usage: { findMany: f() },
+    $transaction: f(), $queryRaw: f(),
   };
 });
 const slots = vi.hoisted(() => ({ takeDaily: vi.fn(), baghdadDay: vi.fn(() => "2026-10-19") }));
@@ -78,6 +79,7 @@ beforeEach(() => {
   delete process.env.SHOP_RULES_ENABLED;
   delete process.env.RULES_DRY_RUN;
 
+  db.$transaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) => fn(db));
   db.conversationMessage.findUnique.mockImplementation(async () => world.msg);
   db.conversationMessage.update.mockImplementation(async (a: { data: { outcome: string; outcomeReason: string | null } }) => void world.outcomes.push({ outcome: a.data.outcome, outcomeReason: a.data.outcomeReason }));
   db.conversationMessage.count.mockResolvedValue(0);

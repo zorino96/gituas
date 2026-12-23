@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { checkAhead } from "@/lib/merchant/precheck";
-import { cutOffTurn, runScheduledPost, turnData, type Turn } from "@/lib/merchant/scheduled-run";
+import { cutOffTurn, postWords, runScheduledPost, turnData, type Turn } from "@/lib/merchant/scheduled-run";
 import { tickAdVideos } from "@/lib/advideo/auto";
 import { finishPendingInstagram } from "@/lib/publishers/instagram-finish";
 import { pollStudio } from "@/lib/studio/jobs";
@@ -70,7 +70,7 @@ export async function GET(req: Request) {
   // Trouble here waits for the next call; it never holds up the posts that are due.
   try {
     for (const p of await db.scheduledPost.findMany({ where: stale, take: BATCH, select })) {
-      const turn = cutOffTurn(p.input);
+      const turn = cutOffTurn(p.input, Date.now(), (await postWords(p.tenantId)).actions.publish.cutOff);
       const c = await db.scheduledPost.updateMany({ where: { id: p.id, ...stale }, data: turnData(p.input, turn) as Prisma.ScheduledPostUpdateManyMutationInput });
       if (c.count === 1 && !turn.wait) await tellPostEnded({ ...p, ...turn });
     }

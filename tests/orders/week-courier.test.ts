@@ -23,3 +23,12 @@ it("courierSheets: one list per city, COD amount includes delivery", () => {
 it("alternativeLine: price from the card", () => {
   expect(alternativeLine({ name: "جانتا", photos: [], variants: [{ label: "", amountMinor: 15000, currency: "IQD", inStock: true }] }, "en")).toBe("We also have: جانتا — 15,000 IQD");
 });
+
+it("courierSheets: a local number of a buyer abroad gets no '+'", () => {
+  const base = { customerName: "Jane", address: "4 Baker Street", productName: "Dress", variantLabel: "", amountMinor: 100, deliveryFeeMinor: null, currency: "USD", cod: true, city: null };
+  const s = courierSheets([{ ...base, phone: "07911 123456" }, { ...base, phone: "555 1234567" }, { ...base, phone: "12125550199" }], (m) => `${m}`, { collect: "Collect", paid: "Paid" }, "en");
+  expect(s[0].text).toContain("1. Jane 07911 123456");
+  expect(s[0].text).toContain("2. Jane 555 1234567");
+  expect(s[0].text).toContain("3. Jane +12125550199");
+  expect(s[0].text).not.toContain("+07911");
+});

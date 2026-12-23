@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Send } from "lucide-react";
 
+import { waitsForOwner } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
 import { telegramPageWords } from "@/lib/i18n/telegram-page";
@@ -10,7 +11,6 @@ import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { ownerAlertsEnabledFor } from "@/lib/telegram/owner-flag";
 import { AlertsTip } from "./alerts-tip";
 
-const NEEDS_YOU = new Set(["needs_you", "unclear", "ai_limit"]);
 const SINCE_MS = 30 * 86_400_000;
 
 /** Chats whose last message is a buyer's message the bot sent to the "needs you" pile (same rule as the inbox). */
@@ -22,7 +22,7 @@ export async function countTelegramNeedYou(storeId: string): Promise<number> {
     take: 1000,
     select: { direction: true, outcomeReason: true },
   });
-  return rows.filter((r) => r.direction === "INBOUND" && !!r.outcomeReason && NEEDS_YOU.has(r.outcomeReason)).length;
+  return rows.filter((r) => r.direction === "INBOUND" && waitsForOwner(r.outcomeReason)).length;
 }
 
 export async function TodayTelegram({ tenantId, lang }: { tenantId: string; lang: Lang }) {

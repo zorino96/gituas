@@ -34,9 +34,11 @@ export type TikTokBrief = {
   gender: string;
   interests: string[];
   currency: "IQD";
-  /** Minor units of IQD (a dinar has no subunit, so these equal the dinar amounts). */
-  dailyMinor: number;
-  totalMinor: number;
+  /** Minor units of IQD (a dinar has no subunit, so these equal the dinar amounts). Left out with `noBudget`. */
+  dailyMinor?: number;
+  totalMinor?: number;
+  /** Outside Iraq: the plan names no place (the catalogue's are Iraqi) and no dinar budget. */
+  noBudget?: boolean;
   days: number;
   adText: string;
   hashtags: string[];
@@ -65,13 +67,13 @@ function keep(values: string[], allowed: string[], kind: string, dropped: string
 export type Validated = { ok: true; brief: TikTokBrief; dropped: string[] } | { ok: false };
 
 /** Nothing outside the catalogue reaches a brief. The model's own budget and length are kept inside sane bounds. */
-export function validateBrief(raw: unknown): Validated {
+export function validateBrief(raw: unknown, outside = false): Validated {
   if (!raw || typeof raw !== "object") return { ok: false };
   const r = raw as Record<string, unknown>;
   const adText = typeof r.adText === "string" ? r.adText.replace(/\s+/g, " ").trim().slice(0, 100) : "";
   if (!adText) return { ok: false };
   const dropped: string[] = [];
-  const locations = keep(strings(r.locations, 8, 40), labelsOf(LOCATIONS), "location", dropped);
+  const locations = outside ? [] : keep(strings(r.locations, 8, 40), labelsOf(LOCATIONS), "location", dropped);
   const ageBands = keep(strings(r.ageBands, 6, 12), labelsOf(AGE_BANDS), "age", dropped);
   const interests = keep(strings(r.interests, 8, 60), labelsOf(INTERESTS), "interest", dropped);
   const gender = labelsOf(GENDERS).find((g) => g.toLowerCase() === String(r.gender ?? "").trim().toLowerCase()) ?? "All";
@@ -85,13 +87,12 @@ export function validateBrief(raw: unknown): Validated {
     brief: {
       objective,
       // Nothing usable named: the whole country, which is a catalogue entry too.
-      locations: locations.length ? locations : [LOCATIONS[0].label],
+      locations: locations.length || outside ? locations : [LOCATIONS[0].label],
       ageBands: ageBands.length ? ageBands : labelsOf(AGE_BANDS),
       gender,
       interests,
       currency: "IQD",
-      dailyMinor,
-      totalMinor: dailyMinor * days,
+      ...(outside ? { noBudget: true } : { dailyMinor, totalMinor: dailyMinor * days }),
       days,
       adText,
       hashtags: strings(r.hashtags, 8, 40).map((h) => (h.startsWith("#") ? h : `#${h.replace(/\s+/g, "")}`)),
@@ -100,6 +101,6 @@ export function validateBrief(raw: unknown): Validated {
   };
 }
 
-/** Whole dinars for display (the brief stores minor units). */
-export const dailyIqd = (b: Pick<TikTokBrief, "dailyMinor">): number => fromMinor(b.dailyMinor, "IQD");
-export const totalIqd = (b: Pick<TikTokBrief, "totalMinor">): number => fromMinor(b.totalMinor, "IQD");
+/** Whole dinars for display (the brief stores minor units); 0 when the plan has no budget. */
+export const dailyIqd = (b: Pick<TikTokBrief, "dailyMinor">): number => fromMinor(b.dailyMinor ?? 0, "IQD");
+export const totalIqd = (b: Pick<TikTokBrief, "totalMinor">): number => fromMinor(b.totalMinor ?? 0, "IQD");

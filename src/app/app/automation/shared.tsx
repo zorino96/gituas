@@ -17,6 +17,10 @@ export interface StoreSettings {
   likeComments: boolean;
   autoHideSpam: boolean;
   deliveryFee: string;
+  /** The currency the fees are typed in ("IQD" | "USD"; left out = IQD). */
+  deliveryCurrency?: string;
+  /** Outside Iraq: the owner picks the currency of the fees. */
+  chooseCurrency?: boolean;
   deliveryTime: string;
   defaultDm: string;
   /** City code → fee as typed; a city left empty pays deliveryFee. */

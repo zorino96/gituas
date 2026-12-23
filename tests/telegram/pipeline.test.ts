@@ -26,6 +26,7 @@ const db = vi.hoisted(() => {
     shopRule: { findMany: f() },
     ruleRun: { findMany: f(), create: f(), findUnique: f(), updateMany: f() },
     usage: { findMany: f() },
+    $transaction: f(), $queryRaw: f(),
   };
 });
 const runJob = vi.hoisted(() => vi.fn());
@@ -84,6 +85,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   Object.assign(world, { msg: null, jobs: [], outcomes: [], products: [], bound: false, next: 0 });
   ownerRuleSpy.mockResolvedValue(NO_RULE);
+  db.$transaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) => fn(db));
   db.conversationMessage.findUnique.mockImplementation(async () => world.msg);
   db.conversationMessage.update.mockImplementation(async (a: { data: { outcome: string; outcomeReason: string | null } }) => void world.outcomes.push({ outcome: a.data.outcome, outcomeReason: a.data.outcomeReason }));
   db.conversationMessage.count.mockResolvedValue(0);
@@ -266,13 +268,12 @@ describe("the other platforms keep their own branches", () => {
     expect(db.conversationMessage.findFirst.mock.calls[0][0].where).toMatchObject({ platform: "WHATSAPP", authorId: "777" });
   });
 
-  it.each(["META_FACEBOOK", "META_INSTAGRAM"])("%s binds the product through the private-reply card we sent, not through the message text", async (platform) => {
+  it.each(["META_FACEBOOK", "META_INSTAGRAM"])("%s binds the product through the private-reply card we sent when the message names none", async (platform) => {
     world.bound = true;
     world.products = [dress([v("M", true)])];
     world.msg = chat(platform, "price?", { aiReplies: false });
     await processMessage("d1", { classify: labelled("QUESTION", "price") });
     expect(db.outboxJob.findFirst.mock.calls[0][0].where).toMatchObject({ kind: "PRIVATE_REPLY", recipientId: "777" });
-    expect(db.product.findMany).not.toHaveBeenCalled();
     expect(db.threadPause.count.mock.calls[0][0].where).toMatchObject({ platform, threadKey: "777" });
     expect(textOf(jobOf("DM_ANSWER"))).toContain("Red dress");
   });

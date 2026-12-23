@@ -9,6 +9,7 @@ import { normalizePhone } from "@/lib/merchant/phone";
 import { feeFor, type CardStore } from "@/lib/shop/compose";
 import { formatMoney, type Lang } from "@/lib/shop/money";
 import { cityIn, cityLabel, isCityCode } from "./cities";
+import { shownPhone } from "./phone-shown";
 
 export type Field = "name" | "phone" | "city" | "address" | "variant";
 export type Step = "ask" | "confirm" | "done";
@@ -91,7 +92,12 @@ const COPY: Record<Lang, { ask: string; fields: Record<Field, string>; badPhone:
 };
 
 const cityLang = (lang: Lang) => (lang === "ar" ? "ar" : lang === "en" || lang === "ku_latn" ? "en" : "ckb");
-const YES = /^(بەڵێ|بەلێ|بلێ|ئا|ئەرێ|ئەری|باشە|دروستە|بەڵی|نعم|اي|ايه|إي|أكيد|تمام|yes|yeah|yep|ok|okay|bele|bełê|ere|👍|✅)[\s.!🌷🙏❤️]*$/i;
+const YES_WORD = "بەڵێ|بەلێ|بلێ|ئا|ئەرێ|ئەری|باشە|دروستە|بەڵی|نعم|اي|ايه|إي|أكيد|تمام|yes|yeah|yep|ok|okay|bele|bełê|ere|👍|✅";
+/** Polite words that may follow a yes. Alone they confirm nothing. */
+const COURTESY = "زۆر سوپاس|سوپاس|سپاس|دەستت خۆش|دەستخۆش|شكرا|شكراً|شكرًا|شکرا|thank you|thanks|please";
+const SEP = "[\\s.!,،🌷🙏❤️]";
+/** The whole message: a yes, then only more yes and polite words. "Yes, but …" never matches. */
+const YES = new RegExp(`^(?:${YES_WORD})(?:${SEP}+(?:${YES_WORD}|${COURTESY}))*${SEP}*$`, "iu");
 
 /** The buyer agreed to the summary. */
 export function isYes(text: string): boolean {
@@ -99,18 +105,33 @@ export function isYes(text: string): boolean {
 }
 
 /** What the order still lacks. The name counts as missing while it is only the platform handle. */
-export function missingFields(o: CollectOrder, handle: string | null, inStock: InStock): Field[] {
+export function missingFields(o: CollectOrder, handle: string | null, inStock: InStock, outside = false): Field[] {
   const out: Field[] = [];
   if (!o.customerName.trim() || (handle && o.customerName === handle)) out.push("name");
   if (!o.phone) out.push("phone");
-  if (!o.city) out.push("city");
+  // `outside` Iraq there is no list of cities: the town is part of the full address.
+  if (!o.city && !outside) out.push("city");
   if (!o.address?.trim()) out.push("address");
   if (inStock.length > 1 && !inStock.some((v) => v.label === o.variantLabel)) out.push("variant");
   return out;
 }
 
+const westernDigits = (s: string) => s.replace(/[٠-٩۰-۹]/g, (c) => String(c.charCodeAt(0) & 0xf));
+
+/** A US postcode with its +4 and a date have as many digits as a phone number. */
+const NOT_A_PHONE = /^(\d{5}-\d{4}|\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}[-.]\d{1,2}[-.]\d{4})$/;
+
+/** The first run of 7 to 15 digits written like a phone number (a postcode or a house number is shorter). */
+function foreignPhoneIn(text: string): string | undefined {
+  const runs = westernDigits(text).match(/\+?\(?\d[\d \-.()]{5,22}\d/g) ?? [];
+  return runs.find((r) => {
+    const n = r.replace(/\D/g, "").length;
+    return n >= 7 && n <= 15 && !NOT_A_PHONE.test(r);
+  });
+}
+
 /** Validates the AI's extraction and adds what plain matching finds, so a dead AI still gets phone and city. */
-export function parseDetails(ai: unknown, text: string, inStock: InStock): Details {
+export function parseDetails(ai: unknown, text: string, inStock: InStock, outside = false): Details {
   const a = (ai && typeof ai === "object" ? ai : {}) as Record<string, unknown>;
   const s = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? Array.from(v.trim()).slice(0, max).join("") : undefined);
   const d: Details = {};
@@ -119,15 +140,16 @@ export function parseDetails(ai: unknown, text: string, inStock: InStock): Detai
   const address = s(a.address, 200);
   if (address) d.address = address;
 
-  const rawPhone = s(a.phone, 30) ?? text.match(/[+0٠۰]?[\d٠-٩۰-۹][\d٠-٩۰-۹\s-]{8,16}/)?.[0];
+  const rawPhone = s(a.phone, 30) ?? (outside ? foreignPhoneIn(text) : text.match(/[+0٠۰]?[\d٠-٩۰-۹][\d٠-٩۰-۹\s-]{8,16}/)?.[0]);
   if (rawPhone) {
-    const p = normalizePhone(rawPhone);
+    // Outside Iraq a local number is kept as the buyer wrote it, never given 964.
+    const p = normalizePhone(rawPhone, { outside, buyer: true });
     if (p.ok) d.phone = p.digits;
     else d.badPhone = true;
   }
 
   const aiCity = s(a.city, 40);
-  const city = aiCity && isCityCode(aiCity) ? aiCity : cityIn(aiCity ?? "") ?? cityIn(text);
+  const city = outside ? null : aiCity && isCityCode(aiCity) ? aiCity : cityIn(aiCity ?? "") ?? cityIn(text);
   if (city) d.city = city;
 
   const aiVariant = s(a.variant, 40)?.toLowerCase();
@@ -145,23 +167,31 @@ Return JSON only: {"name": string|null, "phone": string|null, "city": string|nul
 - variant: the size or colour they chose, matching one of the options given.
 Use null for anything they did not write. Never guess.`;
 
+const EXTRACT_SYSTEM_OUTSIDE = `A buyer is giving a small shop the details for an order, in any language.
+Return JSON only: {"name": string|null, "phone": string|null, "address": string|null, "variant": string|null}.
+- name: the person's own name, only when they state it. Never a product or a town.
+- phone: the phone number exactly as written. Never add a country code.
+- address: the whole delivery address as written: street, building, town or city, region, postcode and country.
+- variant: the size or colour they chose, matching one of the options given.
+Use null for anything they did not write. Never guess.`;
+
 export function hasDetails(d: Details): boolean {
   return !!(d.name || d.phone || d.city || d.address || d.variant || d.badPhone);
 }
 
 /** The fields in one buyer message. Never throws: a failed AI call falls back to plain matching. */
-export async function extractDetails(text: string, inStock: InStock, aiOpts?: AiOptions): Promise<Details> {
+export async function extractDetails(text: string, inStock: InStock, aiOpts?: AiOptions, outside = false): Promise<Details> {
   const t = text.trim().slice(0, 600);
   if (!t) return {};
   const options = inStock.map((v) => v.label).filter(Boolean);
   const user = `${options.length ? `Options: ${options.join(", ")}\n` : ""}"""${t}"""`;
   let ai: unknown = null;
   try {
-    ai = (await completeJson({ system: EXTRACT_SYSTEM, user, strength: "fast", tier: "haiku", meter: aiOpts?.meter, essential: true, maxTokens: 300, budgetMs: 20_000 })).data;
+    ai = (await completeJson({ system: outside ? EXTRACT_SYSTEM_OUTSIDE : EXTRACT_SYSTEM, user, strength: "fast", tier: "haiku", meter: aiOpts?.meter, essential: true, maxTokens: 300, budgetMs: 20_000 })).data;
   } catch {
     // plain matching below
   }
-  return parseDetails(ai, t, inStock);
+  return parseDetails(ai, t, inStock, outside);
 }
 
 /** The order with the new details on it. A variant choice also takes that variant's price. */
@@ -182,7 +212,7 @@ export function questionText(missing: Field[], lang: Lang, badPhone = false): st
   return [badPhone ? c.badPhone : null, c.ask, ...missing.map((f) => `• ${c.fields[f]}`)].filter(Boolean).join("\n");
 }
 
-export function summaryText(o: CollectOrder, store: CardStore, lang: Lang): string {
+export function summaryText(o: CollectOrder, store: CardStore, lang: Lang, outside = false): string {
   const c = COPY[lang];
   const fee = feeFor(store, o.city);
   const money = (m: number) => formatMoney(m, o.currency, lang);
@@ -191,8 +221,8 @@ export function summaryText(o: CollectOrder, store: CardStore, lang: Lang): stri
     c.summary,
     [o.productName, o.variantLabel].filter(Boolean).join(" — ") || null,
     `${c.fields.name}: ${o.customerName}`,
-    `${c.fields.phone}: +${o.phone}`,
-    `${c.fields.city}: ${cityLabel(o.city, cityLang(lang))}`,
+    `${c.fields.phone}: ${shownPhone(o.phone ?? "")}`,
+    outside ? null : `${c.fields.city}: ${cityLabel(o.city, cityLang(lang))}`,
     `${c.fields.address}: ${o.address}`,
     fee != null ? `${c.delivery}: ${formatMoney(fee, store.deliveryCurrency, lang)}` : null,
     o.amountMinor > 0 && fee != null && sameCurrency ? `${c.total}: ${money(o.amountMinor + fee)}` : o.amountMinor > 0 ? `${c.total}: ${money(o.amountMinor)}` : null,
@@ -229,14 +259,15 @@ export function nextStep(
   o: CollectOrder,
   d: Details,
   text: string,
-  ctx: { handle: string | null; inStock: InStock; store: CardStore; lang: Lang },
+  ctx: { handle: string | null; inStock: InStock; store: CardStore; lang: Lang; outside?: boolean },
 ): { order: CollectOrder; step: Step; reply: string } {
   const changed = hasDetails(d);
   // A new order was priced at the first variant in stock; with several, the buyer has to pick one.
   const start = o.collect == null && ctx.inStock.length > 1 && !d.variant ? { ...o, variantLabel: "", amountMinor: 0 } : o;
   const order = applyDetails(start, d, ctx.inStock);
-  const missing = missingFields(order, ctx.handle, ctx.inStock);
+  const missing = missingFields(order, ctx.handle, ctx.inStock, ctx.outside);
   if (missing.length) return { order: { ...order, collect: "ask" }, step: "ask", reply: questionText(missing, ctx.lang, d.badPhone) };
-  if (o.collect === "confirm" && !changed && isYes(text)) return { order: { ...order, collect: "done" }, step: "done", reply: doneText(ctx.lang) };
-  return { order: { ...order, collect: "confirm" }, step: "confirm", reply: summaryText(order, ctx.store, ctx.lang) };
+  // "done" here: a second message, handled at the same time, confirmed it first. A repeated yes must not reopen it.
+  if (!changed && (o.collect === "done" || (o.collect === "confirm" && isYes(text)))) return { order: { ...order, collect: "done" }, step: "done", reply: doneText(ctx.lang) };
+  return { order: { ...order, collect: "confirm" }, step: "confirm", reply: summaryText(order, ctx.store, ctx.lang, ctx.outside) };
 }

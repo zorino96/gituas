@@ -375,6 +375,14 @@ describe("runToolAction", () => {
     expect(saveWhatsAppAction).toHaveBeenCalledWith("07701234567");
   });
 
+  it("adds a product in dollars for a shop outside Iraq", async () => {
+    Object.assign(db, { tenant: { findUnique: vi.fn(async () => ({ region: "outside" })) } });
+    onTestFinished(() => void delete (db as { tenant?: unknown }).tenant);
+    vi.mocked(saveProductAction).mockResolvedValue({ ok: true, id: "p9" });
+    await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "add_product", args: { name: "Mug", price: "12.50" } });
+    expect(vi.mocked(saveProductAction).mock.calls[0][2]).toMatchObject({ variants: [{ label: "", price: "12.50", currency: "USD", inStock: true }] });
+  });
+
   it("schedules through the schedule action with the Baghdad time as given", async () => {
     vi.mocked(schedulePublishAction).mockResolvedValue({ ok: true, id: "x", runAt: "2026-10-20T16:30:00.000Z" });
     const r = await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "schedule_post", args: { caption: "Later", targets: ["FB"], when: "2026-10-20T19:30" } });

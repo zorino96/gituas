@@ -73,7 +73,7 @@ export function BoostClient({
       {igElsewhere && <IgElsewhere x={igElsewhere} />}
 
       <p className="gm-sec">{b.shopSec}</p>
-      <AudienceCard a={audience} />
+      <AudienceCard a={audience} outside={boost.targeting.FB.noBudget} />
       <BoostCard b={boost} />
 
       <p className="gm-sec">{b.postsSec}</p>

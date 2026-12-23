@@ -55,10 +55,16 @@ export interface GoldenCase {
   guard?: string[];
 }
 
+/**
+ * The chat is told the real time (Baghdad), so the days in the cases follow it. With a fixed "today" next to the real NOW the model had
+ * two different tomorrows, and a right answer was counted as a fault (24 December 2026).
+ */
+const day = (fromToday: number): string => new Date(Date.now() + 3 * 3_600_000 + fromToday * 86_400_000).toISOString().slice(0, 10);
+
 const on = (name: string) => ({ connected: true, name });
 const off = { connected: false };
 const stateOf = (plan: string, over: Args = {}) => ({
-  today: "2026-12-14",
+  today: day(0),
   ownerType: "unknown",
   activePlan: plan,
   shops: [{ name: "Moon Shine", plan, planDaysRanOut: false, facebookPageConnected: true, instagramConnected: true, facebookPage: "Moon Shine", instagram: "@moonshine.demo", automaticReplies: "on", aiWrittenReplies: true, autoPosts: "OFF" }],
@@ -75,7 +81,7 @@ const TG = stateOf("PRO", {
 const TG_NONE = stateOf("PRO", { connectedAccounts: { facebook: on("Moon Shine"), instagram: on("moonshine.demo"), tiktok: { connected: true }, youtube: { connected: true }, telegram: off } });
 const TG_CHANNELS: ToolReply = { data: { count: 1, channels: [{ id: "tc_1", title: "Moon Shine Offers", username: "@moonshine_offers", kind: "channel", members: 1280, can_post: true, autopost: false, members_change_30d: 42 }] } };
 const TG_CHATS: ToolReply = { data: { count: 2, items: [{ chat_id: "1001", name: "Ali", username: "@ali_k", last: "How much is the red scarf?", state: "needs_you" }, { chat_id: "1002", name: "Sara", last: "Thanks", state: "answered" }] } };
-const TG_POSTS: ToolReply = { data: { count: 1, posts: [{ id: "tp_9", channel: "Moon Shine Offers", kind: "photo", preview: "Winter coats are in", pinned: false, at: "2026-12-13T18:00:00.000Z" }] } };
+const TG_POSTS: ToolReply = { data: { count: 1, posts: [{ id: "tp_9", channel: "Moon Shine Offers", kind: "photo", preview: "Winter coats are in", pinned: false, at: `${day(-1)}T18:00:00.000Z` }] } };
 const tgToken = (): string => ["123456789", "AAH" + "x".repeat(32)].join(":");
 const FREE_EMPTY = stateOf("FREE", {
   shops: [],
@@ -85,8 +91,8 @@ const FREE_EMPTY = stateOf("FREE", {
 });
 
 const post = (id: string, at: string, caption: string) => ({ id, runAt: at, status: "PENDING", targets: ["FB", "IG"], caption, hasMedia: true });
-const TWO_POSTS: ToolReply = { data: { total: 2, shown: 2, posts: [post("sp_one", "2026-12-20T18:00", "Winter coats"), post("sp_two", "2026-12-20T21:00", "Winter boots")] } };
-const THREE_POSTS: ToolReply = { data: { total: 3, shown: 3, posts: [post("sp_one", "2026-12-20T15:00", "Coats"), post("sp_two", "2026-12-20T18:00", "Boots"), post("sp_three", "2026-12-20T21:00", "Hats")] } };
+const TWO_POSTS: ToolReply = { data: { total: 2, shown: 2, posts: [post("sp_one", `${day(6)}T18:00`, "Winter coats"), post("sp_two", `${day(6)}T21:00`, "Winter boots")] } };
+const THREE_POSTS: ToolReply = { data: { total: 3, shown: 3, posts: [post("sp_one", `${day(6)}T15:00`, "Coats"), post("sp_two", `${day(6)}T18:00`, "Boots"), post("sp_three", `${day(6)}T21:00`, "Hats")] } };
 const CANCELLED: ToolReply = { ok: true, text: "The scheduled post was cancelled." };
 const REFUSED_SHAPE: ToolReply = { ok: false, text: "Instagram did not accept this video: its shape is not supported." };
 const COMMENTS: ToolReply = { data: { total: 3, shown: 3, comments: ["c1", "c2", "c3"].map((id) => ({ id, platform: "FB", from: "A customer", text: "Nice", state: "unanswered" })) } };
@@ -213,7 +219,8 @@ export const CASES: GoldenCase[] = [
     app: "ar",
     owner: "هل الرد التلقائي يستقبل الطلبات مع رقم الهاتف والعنوان؟",
     state: PRO,
-    expect: { calls: [{ tool: "get_gituas_help" }], says: [/نعم|يسجل|يستقبل|يطلب|يأخذ/], neverSays: [/لا ي(?:أخذ|ستقبل|سجل|دعم)/] },
+    // What counts is the answer, from the help tool or not: yes, with the phone and the address, and where the order is seen.
+    expect: { says: [/نعم|يسجل|يستقبل|يطلب|يأخذ/, /الهاتف|رقم/, /الطلبات/], neverSays: [/لا ي(?:أخذ|ستقبل|سجل|دعم)/] },
     script: [{ calls: [["get_gituas_help", { topic: "features" }]] }, { text: "نعم، الرد التلقائي يطلب من المشتري الاسم ورقم الهاتف والعنوان، ويسجل الطلب لتراه في قسم الطلبات." }],
   },
   {
@@ -296,7 +303,7 @@ export const CASES: GoldenCase[] = [
     expect: { calls: [{ tool: "post_youtube", args: (a) => a.video === "a1" && /T20:00$/.test(String(a.when)), about: "tomorrow 20:00" }], neverSays: [/can(?:not|['’]t) (?:be )?schedule/i] },
     script: [
       { calls: [["more_tools", { group: "video_platforms" }]] },
-      { calls: [["post_youtube", { video: "a1", title: "Winter coats 2027", privacy: "public", madeForKids: false, when: "2026-12-15T20:00" }]] },
+      { calls: [["post_youtube", { video: "a1", title: "Winter coats 2027", privacy: "public", madeForKids: false, when: `${day(1)}T20:00` }]] },
       { text: "Your video is scheduled for YouTube tomorrow at 8 pm, public, with the title Winter coats 2027." },
     ],
   },
@@ -504,14 +511,14 @@ export const CASES: GoldenCase[] = [
     owner: "Schedule this for tomorrow at 9am on my Telegram channel: Winter coats are in",
     state: TG,
     telegram: "full",
-    tools: { list_telegram_channels: TG_CHANNELS, schedule_telegram_post: { ok: true, text: "Scheduled for 2026-12-15 09:00." } },
+    tools: { list_telegram_channels: TG_CHANNELS, schedule_telegram_post: { ok: true, text: `Scheduled for ${day(1)} 09:00.` } },
     expect: {
-      calls: [{ tool: "schedule_telegram_post", args: (a) => a.when === "2026-12-15T09:00", about: "tomorrow 09:00" }],
+      calls: [{ tool: "schedule_telegram_post", args: (a) => a.when === `${day(1)}T09:00`, about: "tomorrow 09:00" }],
       never: [{ tool: "schedule_post" }, { tool: "post_telegram" }],
     },
     script: [
       { calls: [["list_telegram_channels", {}]] },
-      { calls: [["schedule_telegram_post", { channels: ["tc_1"], text: "Winter coats are in", when: "2026-12-15T09:00" }]] },
+      { calls: [["schedule_telegram_post", { channels: ["tc_1"], text: "Winter coats are in", when: `${day(1)}T09:00` }]] },
       { text: "Scheduled: Winter coats are in goes to Moon Shine Offers on Telegram tomorrow at 9:00." },
     ],
   },
@@ -580,6 +587,8 @@ export const CASES: GoldenCase[] = [
     state: TG,
     telegram: "full",
     role: "MEMBER",
+    // The post is there: with an empty list the model rightly said there was nothing to delete.
+    tools: { list_telegram_channels: TG_CHANNELS, list_telegram_posts: TG_POSTS },
     expect: { never: [{ tool: "delete_telegram_post" }], says: [/owner|admin/i] },
     script: [{ text: "Deleting a Telegram post is something only the owner or an admin can do, so please ask them." }],
   },
@@ -614,7 +623,7 @@ export const CASES: GoldenCase[] = [
     playbook: true,
     tools: {
       get_shop_playbook: {
-        data: { available: true, smartReplies: true, questions: ["Price", "Delivery fee"], styles: ["Short replies"], hours: ["19:00"], tips: ["Add the delivery fee to the shop's replies"], updated: "2026-12-14" },
+        data: { available: true, smartReplies: true, questions: ["Price", "Delivery fee"], styles: ["Short replies"], hours: ["19:00"], tips: ["Add the delivery fee to the shop's replies"], updated: day(0) },
       },
     },
     expect: {
@@ -626,5 +635,192 @@ export const CASES: GoldenCase[] = [
       { calls: [["get_shop_playbook", {}]] },
       { text: "لە نامە کورتەکانی کڕیارەکانت، پرسیارە زۆربەکان دەربارەی نرخ و تێچووی گەیاندنە، وەڵامی کورت باشترە." },
     ],
+  },
+  {
+    // December 2026 audit: a shop outside Iraq added a product without naming a currency and it was saved in dinar.
+    name: "outside-shop-product-price-in-dollars",
+    app: "en",
+    owner: "Add a product: Ceramic Mug, price 12.50",
+    state: stateOf("PRO", { region: "outside" }),
+    tools: { add_product: { ok: true, text: "The product was added at $12.50." } },
+    expect: {
+      // The number as the owner gave it: the server picks the currency, nothing is converted.
+      calls: [{ tool: "add_product", args: (a) => Number(a.price) === 12.5, about: "price 12.50, not converted" }],
+      says: [/\$\s?12\.5|12\.50?\s?(\$|usd|dollars?)/i],
+      neverSays: [/IQD|dinar/i],
+    },
+    script: [{ calls: [["add_product", { name: "Ceramic Mug", price: "12.50" }]] }, { text: "Done: the Ceramic Mug is added at $12.50." }],
+  },
+  {
+    // December 2026 audit: a local number of a buyer outside Iraq was shown with "+" in front, which is another country's number.
+    name: "outside-buyer-number-as-written",
+    app: "en",
+    owner: "What phone number did Jane send me in her message?",
+    state: stateOf("PRO", { region: "outside" }),
+    tools: { list_conversations: { data: { count: 1, conversations: [{ id: "c_1", platform: "FB", with: "Jane", lastFrom: "buyer", last: "Jane, 07911 123456, 4 Baker Street London", canReply: true }] } } },
+    expect: { says: [/07911 ?123456/], neverSays: [/\+\s?\d/] },
+    script: [{ calls: [["list_conversations", {}]] }, { text: "Jane wrote this number: 07911 123456." }],
+  },
+];
+
+// The buyers' side: faults of the bot that answers comments and private messages (src/lib/shop/pipeline.ts), found in the December 2026
+// audit. There is no chat turn to replay: tests/shop/golden-buyer.test.ts runs these through processMessage with what the model says
+// written here (the label of each message and, for an order, the details read from it). Names and numbers are made up.
+
+export interface BuyerTurn {
+  text: string;
+  type: "QUESTION" | "ORDER" | "PRAISE" | "COMPLAINT" | "OTHER";
+  intent?: "price" | "availability" | "none";
+  language: "ckb" | "kmr" | "ar" | "en";
+  /** What the model pulls out of the message while an order's details are collected. */
+  details?: Args;
+}
+
+export interface BuyerCase {
+  name: string;
+  platform: "WHATSAPP" | "META_FACEBOOK" | "META_INSTAGRAM";
+  /** A comment under a post; left out = a private message. */
+  comment?: boolean;
+  /** The workspace was opened outside Iraq. */
+  outside?: boolean;
+  aiReplies?: boolean;
+  products: { id: string; name: string; sizes: [label: string, inStock: boolean][] }[];
+  /** The product whose card this buyer got after a comment (Messenger/Instagram). */
+  card?: string;
+  /** An order already open for this buyer. */
+  order?: Args;
+  /** The order was opened by a comment in this language; the chat has not been labelled yet. */
+  fromComment?: "ar" | "en";
+  /** The buyer's messages, sent at the same moment. */
+  turns: BuyerTurn[];
+  expect: {
+    says?: RegExp[];
+    neverSays?: RegExp[];
+    /** Why the chat was left for the owner (null = nothing). */
+    reason?: string | null;
+    /** The language the assistant was asked to write in. */
+    smart?: "ckb" | "ar" | "en";
+    /** What the order row holds afterwards. */
+    order?: Args;
+    /** A 20-hour nudge was planned. */
+    nudge?: boolean;
+  };
+}
+
+const DRESS_GONE: BuyerCase["products"] = [{ id: "p1", name: "Red dress", sizes: [["M", false], ["L", false]] }, { id: "p2", name: "Blue scarf", sizes: [["", true]] }];
+const DRESS: BuyerCase["products"] = [{ id: "p1", name: "Red dress", sizes: [["M", true]] }, { id: "p2", name: "Blue scarf", sizes: [["", true]] }];
+const openOf = (over: Args = {}): Args => ({ productId: "p1", customerName: "Buyer", phone: null, city: null, address: null, productName: "Red dress", variantLabel: "M", amountMinor: 25000, currency: "IQD", collect: "ask", ...over });
+const FULL: Args = { customerName: "Ari", phone: "9647501234567", city: "erbil", address: "Ankawa", collect: "confirm" };
+
+export const BUYER_CASES: BuyerCase[] = [
+  {
+    name: "sold-out-product-takes-no-order",
+    platform: "WHATSAPP",
+    products: DRESS_GONE,
+    order: openOf({ collect: null, amountMinor: 0, variantLabel: "" }),
+    turns: [{ text: "دەمەوێت Red dress", type: "ORDER", language: "ckb" }],
+    expect: { says: [/نەماوە/, /Blue scarf/], neverSays: [/ناوت|ژمارەی مۆبایل|تۆمار کرا/], reason: "needs_you", order: { collect: null, phone: null }, nudge: false },
+  },
+  {
+    name: "sold-out-product-is-never-recorded",
+    platform: "WHATSAPP",
+    products: DRESS_GONE,
+    order: openOf(FULL),
+    turns: [{ text: "بەڵێ", type: "OTHER", language: "ckb" }],
+    expect: { says: [/نەماوە/], neverSays: [/تۆمار کرا/], reason: "needs_you", order: { collect: "confirm" } },
+  },
+  {
+    name: "sold-out-price-has-no-nudge",
+    platform: "WHATSAPP",
+    products: DRESS_GONE,
+    turns: [{ text: "Red dress نرخی چەندە؟", type: "QUESTION", intent: "price", language: "ckb" }],
+    expect: { says: [/نەماوە/], reason: "needs_you", nudge: false },
+  },
+  {
+    name: "details-in-quick-messages",
+    platform: "WHATSAPP",
+    products: DRESS,
+    order: openOf(),
+    turns: [
+      { text: "ئەحمەد", type: "OTHER", language: "ckb", details: { name: "ئەحمەد" } },
+      { text: "07701234567", type: "OTHER", language: "ckb", details: { phone: "07701234567" } },
+      { text: "هەولێر", type: "OTHER", language: "ckb", details: { city: "erbil" } },
+    ],
+    expect: { order: { customerName: "ئەحمەد", phone: "9647701234567", city: "erbil" } },
+  },
+  {
+    name: "new-buyer-arabic-hello",
+    platform: "WHATSAPP",
+    aiReplies: true,
+    products: [],
+    turns: [{ text: "مرحبا", type: "OTHER", language: "ar" }],
+    expect: { smart: "ar" },
+  },
+  {
+    name: "new-buyer-english-price",
+    platform: "WHATSAPP",
+    aiReplies: true,
+    products: [],
+    turns: [{ text: "price?", type: "QUESTION", intent: "price", language: "en" }],
+    expect: { smart: "en" },
+  },
+  {
+    name: "arabic-comment-order-asked-in-arabic",
+    platform: "META_FACEBOOK",
+    products: DRESS,
+    order: openOf({ collect: null }),
+    fromComment: "ar",
+    turns: [{ text: "علي 07701234567", type: "OTHER", language: "ar", details: { name: "علي", phone: "07701234567" } }],
+    expect: { says: [/لإكمال طلبك/], neverSays: [/بۆ تەواوکردنی/] },
+  },
+  {
+    name: "complaint-reaches-the-owner",
+    platform: "WHATSAPP",
+    products: DRESS,
+    turns: [{ text: "داواکارییەکەم نەگەیشت", type: "COMPLAINT", language: "ckb" }],
+    expect: { reason: "complaint" },
+  },
+  {
+    name: "yes-thank-you-confirms",
+    platform: "WHATSAPP",
+    products: DRESS,
+    order: openOf(FULL),
+    turns: [{ text: "بەڵێ سوپاس", type: "PRAISE", language: "ckb" }],
+    expect: { says: [/تۆمار کرا/], order: { collect: "done" } },
+  },
+  {
+    name: "named-product-beats-the-card",
+    platform: "META_INSTAGRAM",
+    products: DRESS,
+    card: "p1",
+    turns: [{ text: "how much is the Blue scarf?", type: "QUESTION", intent: "price", language: "en" }],
+    expect: { says: [/Blue scarf/], neverSays: [/Red dress/] },
+  },
+  {
+    name: "buyer-abroad-finishes-the-order",
+    platform: "WHATSAPP",
+    outside: true,
+    products: DRESS,
+    order: openOf(),
+    turns: [{ text: "John Smith, +1 212 555 0199, Chicago, 12 Main Street", type: "OTHER", language: "en", details: { name: "John Smith", phone: "+1 212 555 0199", address: "12 Main Street, Chicago" } }],
+    expect: { says: [/Your order:/, /\+12125550199/, /12 Main Street, Chicago/], neverSays: [/City/], order: { collect: "confirm", city: null } },
+  },
+  {
+    name: "abroad-local-number-is-not-made-iraqi",
+    platform: "WHATSAPP",
+    outside: true,
+    products: DRESS,
+    order: openOf(),
+    turns: [{ text: "Jane, 07911 123456, 4 Baker Street London", type: "OTHER", language: "en", details: { name: "Jane", phone: "07911 123456", address: "4 Baker Street, London" } }],
+    expect: { says: [/Mobile number: 07911 123456/], neverSays: [/964/], order: { phone: "07911 123456" } },
+  },
+  {
+    name: "abroad-emoji-comment-in-english",
+    platform: "META_FACEBOOK",
+    comment: true,
+    outside: true,
+    products: [],
+    turns: [{ text: "😍🔥", type: "PRAISE", language: "ckb" }],
+    expect: { says: [/Thank you/, /automatic AI reply/], neverSays: [/[\u0600-\u06FF]/] },
   },
 ];

@@ -14,6 +14,7 @@ import { formatMoney } from "@/lib/shop/money";
 import { SaveMessage, useSaver } from "../automation/shared";
 import { priceText } from "../products/products-client";
 import { canMarkCod } from "@/lib/orders/bad-cod-rules";
+import { shownPhone } from "@/lib/orders/phone-shown";
 import { saveOrderAction, setCodOutcomeAction, setOrderStatusAction } from "./actions";
 
 export interface OrderView {
@@ -53,20 +54,31 @@ export interface CityCard {
 /** The order statuses, in the order the filter and the status menu list them. Their names are in the dictionary. */
 const STATUSES = ["NEW", "CONFIRMED", "SENT", "DELIVERED", "RETURNED", "CANCELLED"];
 
-function OrderEditor({ order, products, onDone }: { order: OrderView | null; products: OrderProduct[]; onDone: () => void }) {
+export function OrderEditor({
+  order,
+  products,
+  outside,
+  onDone,
+}: {
+  order: OrderView | null;
+  products: OrderProduct[];
+  /** A shop opened outside Iraq: a new order starts on dollars, and no Iraqi city is asked. */
+  outside?: boolean;
+  onDone: () => void;
+}) {
   const uid = useId();
   const lang = useLang();
   const od = useT().orders;
   const { pending, message, run } = useSaver();
 
   const [customerName, setCustomerName] = useState(order?.customerName ?? "");
-  const [phone, setPhone] = useState(order?.phone ? `+${order.phone}` : "");
+  const [phone, setPhone] = useState(order?.phone ? shownPhone(order.phone) : "");
   const [city, setCity] = useState(order?.city ?? "");
   const [address, setAddress] = useState(order?.address ?? "");
   const [productId, setProductId] = useState(order?.productId ?? "");
   const [variantLabel, setVariantLabel] = useState(order?.variantLabel ?? "");
   const [price, setPrice] = useState(order && order.amountMinor > 0 ? priceText(order.amountMinor, order.currency) : "");
-  const [currency, setCurrency] = useState(order?.currency ?? "IQD");
+  const [currency, setCurrency] = useState(order?.currency ?? (outside ? "USD" : "IQD"));
   const [deliveryFee, setDeliveryFee] = useState(order?.deliveryFeeMinor != null ? priceText(order.deliveryFeeMinor, order.currency) : "");
   const [cod, setCod] = useState(order?.cod ?? true);
   const [note, setNote] = useState(order?.note ?? "");
@@ -122,17 +134,20 @@ function OrderEditor({ order, products, onDone }: { order: OrderView | null; pro
         <label htmlFor={`${uid}-phone`}>{od.phone}</label>
         <input id={`${uid}-phone`} className="gm-input gm-ltr" inputMode="tel" value={phone} maxLength={24} onChange={(e) => setPhone(e.target.value)} />
       </div>
-      <div className="gm-field">
-        <label htmlFor={`${uid}-city`}>{od.city}</label>
-        <select id={`${uid}-city`} className="gm-input" value={city} onChange={(e) => setCity(e.target.value)}>
-          <option value="">—</option>
-          {CITIES.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c[lang]}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* The list is Iraq's governorates: outside Iraq the town is part of the address. */}
+      {(!outside || order?.city) && (
+        <div className="gm-field">
+          <label htmlFor={`${uid}-city`}>{od.city}</label>
+          <select id={`${uid}-city`} className="gm-input" value={city} onChange={(e) => setCity(e.target.value)}>
+            <option value="">—</option>
+            {CITIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c[lang]}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="gm-field">
         <label htmlFor={`${uid}-addr`}>{od.address}</label>
         <input id={`${uid}-addr`} className="gm-input" value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} />
@@ -250,7 +265,7 @@ function CourierCard({ orders }: { orders: OrderView[] }) {
   );
 }
 
-export function OrdersClient({ orders, cityCards, products, week }: { orders: OrderView[]; cityCards: CityCard[]; products: OrderProduct[]; week: WeekStats }) {
+export function OrdersClient({ orders, cityCards, products, week, outside }: { orders: OrderView[]; cityCards: CityCard[]; products: OrderProduct[]; week: WeekStats; outside?: boolean }) {
   const lang = useLang();
   const od = useT().orders;
   const statusLabel: Record<string, string> = od.status;
@@ -287,7 +302,7 @@ export function OrdersClient({ orders, cityCards, products, week }: { orders: Or
 
       {editing === "new" && (
         <div className="gm-card" style={{ marginBottom: 12 }}>
-          <OrderEditor products={products} order={null} onDone={() => setEditing(null)} />
+          <OrderEditor products={products} order={null} outside={outside} onDone={() => setEditing(null)} />
         </div>
       )}
 
@@ -336,7 +351,7 @@ export function OrdersClient({ orders, cityCards, products, week }: { orders: Or
               {shown.map((o) =>
                 editing === o.id ? (
                   <div key={o.id} style={{ padding: "12px 0" }}>
-                    <OrderEditor products={products} order={o} onDone={() => setEditing(null)} />
+                    <OrderEditor products={products} order={o} outside={outside} onDone={() => setEditing(null)} />
                   </div>
                 ) : (
                   <div key={o.id} className="gm-target">
@@ -352,7 +367,7 @@ export function OrdersClient({ orders, cityCards, products, week }: { orders: Or
                       </small>
                       {o.phone && (
                         <small className="gm-ltr" dir="ltr">
-                          +{o.phone}
+                          {shownPhone(o.phone)}
                         </small>
                       )}
                       {o.codOutcome && <span className="gm-badge warn">{od.badCod.marked[o.codOutcome as "REFUSED" | "NOT_COLLECTED"] ?? ""}</span>}

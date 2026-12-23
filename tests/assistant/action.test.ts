@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 const ws = vi.hoisted(() => ({ current: { id: "t1", role: "OWNER", kind: "MERCHANT" } as { id: string; role: string; kind: string } | null }));
 const plan = vi.hoisted(() => ({ aiUsd: 2 }));
@@ -36,6 +36,8 @@ vi.mock("@/lib/assistant/ask", async (orig) => ({ ...(await orig<typeof import("
 import { claimSlot, refundSlot, takeDaily } from "@/lib/ai/slots";
 import { askAssistant } from "@/lib/assistant/ask";
 import { askAssistantAction } from "@/app/app/assistant/actions";
+import { db } from "@/lib/db";
+import { en } from "@/lib/i18n/en";
 
 const ask = { workspaceId: "t1", messages: [{ role: "user" as const, text: "چۆن؟" }] };
 
@@ -73,6 +75,19 @@ describe("askAssistantAction", () => {
     expect(await askAssistantAction(ask)).toMatchObject({ ok: false, contact: true });
     expect(claimSlot).toHaveBeenCalledTimes(1);
     expect(budget.book).toHaveBeenCalledTimes(1);
+  });
+
+  it("names dollars on the price and delivery fee cards of a shop outside Iraq", async () => {
+    Object.assign(db, { tenant: { findUnique: vi.fn(async () => ({ region: "outside" })) } });
+    Object.assign(db.store, { findMany: vi.fn(async () => [{ id: "s1", name: "Shop" }]), findUnique: vi.fn(async () => ({ deliveryFeeMinor: null, deliveryCurrency: "IQD", deliveryCityFees: null })) });
+    onTestFinished(() => void delete (db as { tenant?: unknown }).tenant);
+    const labels = async (tool: "add_product" | "set_shop_options", args: Record<string, unknown>) => {
+      vi.mocked(askAssistant).mockResolvedValue({ reply: "ok", followups: [], action: { tool, args } });
+      const r = await askAssistantAction(ask);
+      return r.ok ? r.proposal!.lines.map((l) => l.label).join(" | ") : "";
+    };
+    expect(await labels("add_product", { name: "Mug", price: "12.50" })).toContain(en.assistant.fields.priceUsd);
+    expect(await labels("set_shop_options", { deliveryFee: "5" })).toContain(en.assistant.fields.opts.deliveryFeeUsd);
   });
 
   it("never books a shop with an allowance to the no-shop budget", async () => {

@@ -228,7 +228,9 @@ const get_tiktok_boost_brief: McpToolDef = {
   async run(args, c) {
     const r = await runChat(tiktokBrief, args, c, (d) =>
       d && typeof d === "object" && "goal" in d
-        ? "create_in_app" in d
+        ? "pick_places" in d && d.pick_places
+          ? `TikTok boost plan ready. Nothing was created at TikTok. ${String(d.pick_places)}`
+          : "create_in_app" in d
           ? `TikTok boost plan ready. Nothing was created at TikTok. The owner can create it paused in Gituas: ${String((d as { create_in_app: unknown }).create_in_app)}`
           : `TikTok boost plan ready. Nothing was created at TikTok. ${soonNote("tiktok_ads_create")}`.trim()
         : `${plural(countOf(d, "posts"), "TikTok post")}.`);

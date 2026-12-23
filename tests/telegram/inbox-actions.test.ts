@@ -115,6 +115,12 @@ describe("telegram inbox actions", () => {
     expect(h.pause).not.toHaveBeenCalled();
   });
 
+  it("marks a chat whose latest message is a complaint as needing the owner", async () => {
+    h.msgFindMany.mockResolvedValue([row("1", "INBOUND", "it never arrived", 5, "complaint", "Ava")]);
+    const list = await loadTelegramThreads("s1");
+    expect(list[0]).toMatchObject({ needsYou: true });
+  });
+
   it("groups threads by authorId, newest first, with the needs-you flag", async () => {
     // newest first, as the query returns them
     h.msgFindMany.mockResolvedValue([

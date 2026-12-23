@@ -42,10 +42,13 @@ function ProductEditor({
   workspaceId,
   storeId,
   product,
+  outside,
   onDone,
 }: {
   workspaceId: string;
   storeId: string;
+  /** A shop opened outside Iraq: a new price line starts on dollars. */
+  outside?: boolean;
   product: ProductView | null;
   onDone: () => void;
 }) {
@@ -54,7 +57,7 @@ function ProductEditor({
   const pr = t.products;
   const { pending, message, run } = useSaver();
   const nextKey = useRef(0);
-  const newRow = (): VariantRow => ({ key: nextKey.current++, label: "", price: "", currency: "IQD", inStock: true });
+  const newRow = (): VariantRow => ({ key: nextKey.current++, label: "", price: "", currency: outside ? (product?.variants[0]?.currency ?? "USD") : "IQD", inStock: true });
 
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
@@ -215,7 +218,7 @@ function ProductEditor({
   );
 }
 
-export function ProductsClient({ workspaceId, storeId, stores, products }: { workspaceId: string; storeId: string; stores: { id: string; name: string }[]; products: ProductView[] }) {
+export function ProductsClient({ workspaceId, storeId, stores, products, outside }: { workspaceId: string; storeId: string; stores: { id: string; name: string }[]; products: ProductView[]; outside?: boolean }) {
   const router = useRouter();
   const lang = useLang();
   const t = useT();
@@ -251,7 +254,7 @@ export function ProductsClient({ workspaceId, storeId, stores, products }: { wor
 
       {editing === "new" && (
         <div className="gm-card" style={{ marginBottom: 12 }}>
-          <ProductEditor workspaceId={workspaceId} storeId={storeId} product={null} onDone={() => setEditing(null)} />
+          <ProductEditor workspaceId={workspaceId} storeId={storeId} outside={outside} product={null} onDone={() => setEditing(null)} />
         </div>
       )}
 
@@ -267,7 +270,7 @@ export function ProductsClient({ workspaceId, storeId, stores, products }: { wor
           {products.map((p) => (
             <div key={p.id} className={editing === p.id ? "gm-card gm-span" : "gm-card"}>
               {editing === p.id ? (
-                <ProductEditor workspaceId={workspaceId} storeId={storeId} product={p} onDone={() => setEditing(null)} />
+                <ProductEditor workspaceId={workspaceId} storeId={storeId} outside={outside} product={p} onDone={() => setEditing(null)} />
               ) : (
                 <div className="gm-stack">
                   <div className="gm-row" style={{ gap: 12, alignItems: "flex-start" }}>

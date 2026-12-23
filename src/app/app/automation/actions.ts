@@ -8,6 +8,7 @@ import { isCityCode } from "@/lib/orders/cities";
 import { isOwnBlobUrl } from "@/lib/merchant/caption";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
+import { feeCurrency } from "@/lib/workspace/outside";
 import { noticeRequired } from "@/lib/shop/ai-notice";
 import { cleanSamples, parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import { accountFor, fetchPostCreatedAt } from "@/lib/shop/meta-client";
@@ -27,7 +28,7 @@ async function ownedStore(storeId: string) {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { error: t.actions.common.signIn } as const;
   if (!can(ws.role, "configure")) return { error: t.common.notAllowed } as const;
-  const store = await db.store.findFirst({ where: { id: storeId, tenantId: ws.id }, select: { id: true, tenantId: true, expiryDays: true, defaultTemplateId: true, fbPageId: true, igUserId: true } });
+  const store = await db.store.findFirst({ where: { id: storeId, tenantId: ws.id }, select: { id: true, tenantId: true, expiryDays: true, defaultTemplateId: true, fbPageId: true, igUserId: true, deliveryFeeMinor: true, deliveryCurrency: true, deliveryCityFees: true } });
   if (!store) return { error: t.actions.automation.storeNotFound } as const;
   return { ws, store, m: { ...t.actions.common, ...t.actions.automation } } as const;
 }
@@ -42,7 +43,7 @@ const done = (id?: string): ActionResult => {
 /** Saves only the settings that are present: each screen section sends its own fields, so two quick saves cannot undo each other. */
 export async function saveStoreSettingsAction(
   storeId: string,
-  input: Partial<{ aiReplies: boolean; aiBrief: string; aiNotice: boolean; automationEnabled: boolean; commentRepliesOff: boolean; expiryDays: number; stopBefore: string; likeComments: boolean; autoHideSpam: boolean; deliveryFee: string; deliveryTime: string; defaultDm: string; cityFees: Record<string, string>; cityTimes: Record<string, string>; autoMode: string; autoPerDay: number }>,
+  input: Partial<{ aiReplies: boolean; aiBrief: string; aiNotice: boolean; automationEnabled: boolean; commentRepliesOff: boolean; expiryDays: number; stopBefore: string; likeComments: boolean; autoHideSpam: boolean; deliveryFee: string; deliveryTime: string; defaultDm: string; cityFees: Record<string, string>; cityTimes: Record<string, string>; autoMode: string; autoPerDay: number; deliveryCurrency: string }>,
 ): Promise<ActionResult> {
   const r = await ownedStore(storeId);
   if (r.error !== undefined) return { ok: false, error: r.error };
@@ -79,16 +80,18 @@ export async function saveStoreSettingsAction(
       data.stopBefore = null;
     }
   }
+  // Dinar in Iraq; outside, what the form names (else dollars), and never a new currency over an amount this save leaves alone.
+  const currency = feeCurrency(r.ws.region === "outside", r.store, { fee: input.deliveryFee !== undefined, cities: input.cityFees !== undefined, currency: input.deliveryCurrency });
   if (input.deliveryFee !== undefined) {
     const fee = toWesternDigits(input.deliveryFee).trim();
     if (!fee) {
       data.deliveryFeeMinor = null;
     } else {
-      const minor = /^0+$/.test(fee) ? 0 : parsePrice(fee, "IQD");
+      const minor = /^0+$/.test(fee) ? 0 : parsePrice(fee, currency);
       if (minor == null) return { ok: false, error: r.m.badDeliveryFee };
       data.deliveryFeeMinor = minor;
     }
-    data.deliveryCurrency = "IQD";
+    data.deliveryCurrency = currency;
   }
   if (input.cityFees !== undefined) {
     const fees: Record<string, number> = {};
@@ -96,10 +99,11 @@ export async function saveStoreSettingsAction(
       const fee = toWesternDigits(String(raw)).trim();
       if (!fee) continue;
       if (!isCityCode(city)) return { ok: false, error: r.m.badDeliveryFee };
-      const minor = /^0+$/.test(fee) ? 0 : parsePrice(fee, "IQD");
+      const minor = /^0+$/.test(fee) ? 0 : parsePrice(fee, currency);
       if (minor == null) return { ok: false, error: r.m.badDeliveryFee };
       fees[city] = minor;
     }
+    data.deliveryCurrency = currency;
     data.deliveryCityFees = Object.keys(fees).length ? fees : Prisma.DbNull;
   }
   if (input.cityTimes !== undefined) {

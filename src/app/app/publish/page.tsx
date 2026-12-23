@@ -9,6 +9,7 @@ import { limitsOf } from "@/lib/shop/tenant-plans";
 import { isOwnPathname } from "@/lib/merchant/caption";
 import type { AutoDraft } from "@/lib/shop/autopilot";
 import { dict, getLang } from "@/lib/i18n";
+import { isOutsideShop } from "@/lib/workspace/outside";
 import { can } from "@/lib/workspace/roles";
 import { isSoon } from "@/lib/platform/coming-soon";
 import { listChannels } from "@/lib/telegram/channels";
@@ -37,7 +38,8 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
   const tgOn = telegramEnabledFor(ws.id);
   // "?to=TG" is read only where Telegram is on; elsewhere it is ignored like any unknown value.
   const targets = (typeof to === "string" ? to.split(",") : []).filter((x): x is "TT" | "YT" | "FB" | "IG" | "TG" => ["TT", "YT", "FB", "IG", ...(tgOn ? ["TG"] : [])].includes(x));
-  const [lists, conns, products, scheduled, studio] = await Promise.all([
+  const [outside, lists, conns, products, scheduled, studio] = await Promise.all([
+    isOutsideShop(ws.id),
     loadAccountLists(ws.id),
     loadConnections(ws.id),
 
@@ -128,6 +130,7 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
         initial={fromStudio ?? fromAuto}
         ai={ai}
         ytPrivate={isSoon("youtube_public")}
+        outside={outside}
         scheduled={scheduled}
         accounts={{
           FB: conns.META_FACEBOOK.connected ? (conns.META_FACEBOOK.name ?? t.publish.fbPage) : null,

@@ -376,7 +376,7 @@ export async function sendWhatsAppTemplateAction(rawTo: string, name: string, la
   const e = t.wa.errors;
   // A buyer WhatsApp shows only by business-scoped user id is addressed by it; anyone else by phone number.
   const bsuid = isBsuid(rawTo.trim()) ? rawTo.trim() : null;
-  const n = bsuid ? ({ ok: true, digits: bsuid } as const) : normalizePhone(rawTo);
+  const n = bsuid ? ({ ok: true, digits: bsuid } as const) : normalizePhone(rawTo, { outside: ws.region === "outside" });
   if (!n.ok) return { ok: false, error: e.badPhone };
   const r = await sendWaTemplateMessage({ tenantId: ws.id, to: n.digits, name, language, params });
   if (!r.ok) return { ok: false, error: waTemplateError(r, waTemplateCopy(await getLang()), e) };

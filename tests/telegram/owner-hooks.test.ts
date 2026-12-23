@@ -57,6 +57,14 @@ describe("needs you", () => {
     expect(worthAlert("ai_limit", "DM")).toBe(false);
     expect(worthAlert(null, "DM")).toBe(false);
   });
+  it("a complaint is worth an alert, in a chat and under a post", async () => {
+    expect(worthAlert("complaint", "DM")).toBe(true);
+    expect(worthAlert("complaint", "COMMENT")).toBe(true);
+    h.conversationMessage.findUnique.mockResolvedValue(MSG({ outcomeReason: "complaint", content: "it never arrived" }));
+    await onNeedsYou("m1");
+    expect(sent()).toHaveLength(1);
+    expect(sent()[0]).toContain("it never arrived");
+  });
   it("a DM left for the owner alerts with platform, buyer and clip", async () => {
     h.conversationMessage.findUnique.mockResolvedValue(MSG());
     await onNeedsYou("m1");

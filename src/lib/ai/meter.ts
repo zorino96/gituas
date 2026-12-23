@@ -4,14 +4,15 @@
 // keyed by the workspace id, in micro-dollars at the assumed list prices.
 //
 // When the monthly allowance is used up, a top-up balance (credit.ts) keeps Haiku calls going; it is
-// charged at cost plus the top-up margin and never goes below zero.
+// charged at cost plus the top-up margin and never goes below zero. What the balance paid is NOT counted
+// in the allowance (a plan bought or renewed afterwards must be whole): it is kept apart, under CREDIT_PAID.
 //
 // The allowance is the workspace's, not each connected account's: see tenantLimits (plans.ts).
 
 import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/month";
 import { limitsOf } from "@/lib/shop/tenant-plans";
-import { creditCharge, creditOf, spendCredit } from "./credit";
+import { creditCharge, creditOf } from "./credit";
 import { addTrialSpend, trialSpentMicro, TRIAL_AI_CEILING_MICRO } from "@/lib/billing/free-trial";
 import { microUsd, opusAvailable, type AiTier } from "./models";
 
@@ -33,6 +34,24 @@ export interface Meter {
 
 export const TOTAL = "ai_micro";
 const OPUS = "ai_micro_opus";
+/** The month's cost (micro-dollars) that the top-up balance really paid. A refund gives from it back to the balance first. */
+export const CREDIT_PAID = "ai_micro_credit";
+
+/** The allowance, or a share of it, in whole micro-dollars (plans summed as dollars leave float noise; the counters are integers). */
+const lineMicro = (aiUsd: number, share = 1): number => Math.round(Math.round(aiUsd * 1e6) * share);
+
+/**
+ * Takes `usd` off the top-up balance only when all of it is there, in one statement: true means exactly that much was taken,
+ * false means nothing was. So two calls at once never both count on the same money. Never throws.
+ */
+export async function takeCredit(tenantId: string, usd: number): Promise<boolean> {
+  try {
+    const n = await db.$executeRaw`UPDATE "Tenant" SET "aiCreditUsd" = GREATEST(0, COALESCE("aiCreditUsd", 0) - ${usd}::double precision) WHERE "id" = ${tenantId} AND COALESCE("aiCreditUsd", 0) >= ${usd}::double precision - 0.000000001`;
+    return n > 0;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * The share of the allowance that the features which can wait (smart replies, captions, analyses,
@@ -89,8 +108,8 @@ export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential
   // The Free trial's replies have their own fence and never Opus; the monthly allowance is not looked at.
   if (meter.trial) return (await trialSpentMicro(meter.scope)) < TRIAL_AI_CEILING_MICRO ? "haiku" : null;
   const [limit, s] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope)]);
-  const full = limit.aiUsd * 1e6;
-  const cap = full * (opts.essential ? 1 : OPTIONAL_SHARE);
+  const full = lineMicro(limit.aiUsd);
+  const cap = lineMicro(limit.aiUsd, opts.essential ? 1 : OPTIONAL_SHARE);
   if (s.total >= cap) {
     // Only when the whole allowance is spent does a top-up balance, if any, pay for Haiku (never Opus).
     // Past the optional share but under the whole allowance an optional call stops: that part is kept
@@ -100,6 +119,20 @@ export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential
   }
   if (wanted === "opus" && opusAvailable() && limit.aiOpusUsd > 0 && s.opus < limit.aiOpusUsd * 1e6) return "opus";
   return "haiku";
+}
+
+/**
+ * Takes what a call already made costs: all of `usd`, or else what is left of the balance. Says how much was really taken,
+ * which is all a later refund may give back.
+ */
+async function takeUpTo(tenantId: string, usd: number): Promise<number> {
+  if (await takeCredit(tenantId, usd)) return usd;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const part = Math.min(await creditOf(tenantId), usd);
+    if (!(part > 0)) return 0;
+    if (await takeCredit(tenantId, part)) return part;
+  }
+  return 0;
 }
 
 /** Adds one call's cost. Two calls at once can both pass the check; one call over is accepted. */
@@ -124,15 +157,20 @@ async function book(meter: Meter, cost: number, opus: boolean): Promise<number> 
   // The allowance is spent first; only what goes past it is charged to the top-up balance.
   const [limit, before] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope, month)]);
   // A creditPastShare call is paid by the balance past the optional share, and that part is not counted in the allowance.
-  const line = limit.aiUsd * 1e6 * (meter.creditPastShare ? OPTIONAL_SHARE : 1);
+  const line = lineMicro(limit.aiUsd, meter.creditPastShare ? OPTIONAL_SHARE : 1);
   const overflow = cost - Math.min(cost, Math.max(0, line - before.total));
-  const counted = meter.creditPastShare ? cost - overflow : cost;
-  const bump = (metric: string) =>
+  const charge = creditCharge(overflow / 1e6);
+  const taken = overflow > 0 ? await takeUpTo(meter.scope, charge) : 0;
+  // The micro-dollars the balance really paid (rounded down, so a refund never gives more than was taken).
+  const paid = taken >= charge ? overflow : Math.floor((taken / creditCharge(1)) * 1e6);
+  // What the balance did not pay stays counted; a creditPastShare call never counts its part past the share.
+  const counted = cost - (meter.creditPastShare ? overflow : paid);
+  const bump = (metric: string, count: number) =>
     db.usage.upsert({
       where: { tenantId_month_metric: { tenantId: meter.scope, month, metric } },
-      create: { tenantId: meter.scope, month, metric, count: counted },
-      update: { count: { increment: counted } },
+      create: { tenantId: meter.scope, month, metric, count },
+      update: { count: { increment: count } },
     });
-  await Promise.all([bump(TOTAL), ...(opus ? [bump(OPUS)] : []), ...(overflow > 0 ? [spendCredit(meter.scope, creditCharge(overflow / 1e6))] : [])]);
+  await Promise.all([bump(TOTAL, counted), ...(opus ? [bump(OPUS, counted)] : []), ...(paid > 0 ? [bump(CREDIT_PAID, paid)] : [])]);
   return cost;
 }

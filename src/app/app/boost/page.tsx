@@ -7,6 +7,7 @@ import { cityHashtags, workedHashtags } from "@/lib/orders/hashtags";
 import { targetingFor } from "@/lib/orders/targeting";
 import { parseAiAudience } from "@/lib/orders/ai-audience";
 import { cityFees } from "@/lib/shop/compose";
+import { isOutsideShop } from "@/lib/workspace/outside";
 import { fetchIgAudience, fetchIgPosts } from "@/lib/publishers/instagram-audience";
 import { loadBoostPosts } from "@/lib/boost/posts";
 import { dailyAllowance, postKey, readBoostCache } from "@/lib/boost/cache";
@@ -62,8 +63,10 @@ export default async function BoostPage({ searchParams }: { searchParams: Promis
     return { conns, list, ig, igPosts, store, igElsewhere };
   });
   const [tiktokPosts, tiktokAds] = await Promise.all([listPublishedTikTok(ws.id).catch(() => []), tiktokAdsConfigured() ? loadTikTokAds(ws.id).catch(() => []) : Promise.resolve([])]);
+  const outside = await isOutsideShop(ws.id);
   // Stage 2 (create the campaign at TikTok, paused): only with the gate open for this workspace, for the owner, with an ad account.
-  const createEnabled = tiktokAdsCreateAllowed(ws.id) && can(ws.role, "team") && tiktokAds.length > 0;
+  // Not outside Iraq: the create form offers Iraqi places only.
+  const createEnabled = !outside && tiktokAdsCreateAllowed(ws.id) && can(ws.role, "team") && tiktokAds.length > 0;
   const tiktokCampaigns = createEnabled ? await listTikTokCampaigns(ws.id).catch(() => []) : [];
   const [audience, insight, cache, allowance] = await Promise.all([
     loadBuyerProfile(ws.id, store?.id),
@@ -75,11 +78,11 @@ export default async function BoostPage({ searchParams }: { searchParams: Promis
   const deliverCities = [...new Set((store ? [store] : stores).flatMap((s) => Object.keys(cityFees({ ...s, deliveryTime: null }))))];
   const perPost = await ordersByPost(ws.id, igPosts.map((p) => p.id));
   const boost = {
-    targeting: targetingFor(audience, ig, deliverCities, ai),
+    targeting: targetingFor(audience, ig, deliverCities, ai, outside),
     ig,
     ai: ai ? { ...ai, basedOn: insight!.basedOn, updatedAt: insight!.updatedAt.toISOString() } : null,
     worked: workedHashtags(igPosts, perPost),
-    cityTags: cityHashtags(audience.cities),
+    cityTags: outside ? [] : cityHashtags(audience.cities),
   };
   const saved = Object.fromEntries(list.posts.map((p) => [postKey(p.platform, p.id), cache.posts[postKey(p.platform, p.id)] ?? null]).filter(([, v]) => v));
 

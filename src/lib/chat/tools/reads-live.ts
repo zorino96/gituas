@@ -13,6 +13,7 @@ import {
   type InsightsResult,
   type PostsResult,
 } from "@/app/app/data";
+import { ownerFlag } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
 import type { YouTubeBlock } from "@/lib/merchant/youtube-insights";
 import type { MConversation, MPost } from "@/lib/merchant/types";
@@ -141,7 +142,8 @@ export async function readConversations(tenantId: string, deadline: number): Pro
       if (!r.authorId || seen.has(r.authorId)) continue;
       seen.add(r.authorId);
       // Only the buyer's latest message counts: once a later one was answered, the chat is out of the pile.
-      if (r.outcomeReason === "unclear" || r.outcomeReason === "needs_you") flags[r.authorId] = r.outcomeReason;
+      const flag = ownerFlag(r.outcomeReason);
+      if (flag) flags[r.authorId] = flag;
     }
   }
   return { ok: true, conversations, unreadable, errors, flags, orderBuyers, accounts };

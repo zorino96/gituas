@@ -8,6 +8,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { useInAppBrowser } from "@/app/login/in-app";
 import { OpenInBrowser } from "@/app/login/open-in-browser";
+import { AgreeLine } from "@/app/login/agree-line";
 import { resendSignupCodeAction, signupAction, verifySignupAction } from "./actions";
 
 const RESEND_WAIT_S = 60;
@@ -73,7 +74,7 @@ export function SignupForm({
     if (!sentTo) return;
     setError(null);
     start(async () => {
-      const r = await verifySignupAction({ email: sentTo, code });
+      const r = await verifySignupAction({ email: sentTo, code, name, password });
       if (!r.ok) {
         setError({ field: r.field, text: r.error });
         return;
@@ -199,6 +200,7 @@ export function SignupForm({
             {pending ? t.auth.signup.submitting : t.auth.signup.submit}
           </button>
         </form>
+        <AgreeLine />
       </div>
 
       <p className="gm-sub" style={{ textAlign: "center", marginTop: 16 }}>

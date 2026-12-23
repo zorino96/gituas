@@ -38,7 +38,7 @@ export function useAudienceText(a: BuyerProfile): { rows: [string, string][]; te
   return { rows, text: rows.map(([k, v]) => `${k}: ${v}`).join("\n") };
 }
 
-export function AudienceCard({ a }: { a: BuyerProfile }) {
+export function AudienceCard({ a, outside }: { a: BuyerProfile; outside?: boolean }) {
   const au = useT().orders.audience;
   const [copied, setCopied] = useState(false);
   const { rows, text } = useAudienceText(a);
@@ -54,7 +54,8 @@ export function AudienceCard({ a }: { a: BuyerProfile }) {
       ))}
       {a.orders < MIN_AUDIENCE_ORDERS && <p className="gm-note">{au.thin}</p>}
       <ul className="gm-hint" style={{ paddingInlineStart: 18 }}>
-        {au.tips.map((t) => <li key={t}>{t}</li>)}
+        {/* The first tip is about Iraq. */}
+        {au.tips.slice(outside ? 1 : 0).map((t) => <li key={t}>{t}</li>)}
       </ul>
       <button type="button" className="gm-btn quiet small" onClick={() => navigator.clipboard.writeText(text).then(() => setCopied(true))}>
         {copied ? au.copied : au.copy}
@@ -86,7 +87,7 @@ export function BoostCard({ b }: { b: BoostView }) {
   const langName = (l: string) => t.orders.audience.lang[l as keyof typeof t.orders.audience.lang] ?? l;
   const rows: [string, string][] = [
     [bo.objective, bo.objectives[x.objective]],
-    [bo.locations, x.locations.map((c) => cityLabel(c, lang)).join("، ")],
+    [bo.locations, x.noBudget && !x.locations.length ? bo.pickPlaces : x.locations.map((c) => cityLabel(c, lang)).join("، ")],
     [bo.age, `${x.ageMin}–${x.ageMax}${x.fromFollowers ? ` (${bo.fromFollowers})` : ""}`],
     [bo.gender, `${bo.genders[x.gender]}${x.genderFromMessages ? ` (${bo.fromMessages})` : ""}`],
     [bo.language, x.languages.map(langName).join("، ")],
@@ -94,7 +95,7 @@ export function BoostCard({ b }: { b: BoostView }) {
     [bo.placements, x.placements.map((p) => bo.placementNames[p]).join("، ")],
     [bo.format, bo.formats[x.format]],
     [inZone(bo.hours, zone, t), hoursInZone(x.hours, zone, Date.now()).map((h) => `${String(h).padStart(2, "0")}:00`).join("، ")],
-    [bo.budget, `${iqd(x.dailyIqd[0])} – ${iqd(x.dailyIqd[1])}`],
+    ...(x.noBudget ? [] : [[bo.budget, `${iqd(x.dailyIqd[0])} – ${iqd(x.dailyIqd[1])}`] as [string, string]]),
   ];
   const copy = (key: string, text: string) => navigator.clipboard.writeText(text).then(() => setCopied(key));
   const tags = [...b.worked, ...b.cityTags].join(" ");
@@ -133,12 +134,17 @@ export function BoostCard({ b }: { b: BoostView }) {
         </>
       )}
 
-      <p className="gm-sub" style={{ margin: "14px 0 4px", fontWeight: 600 }}>{bo.tagsTitle}</p>
-      <p className="gm-hint" style={{ margin: 0 }} dir="auto">{tags}</p>
-      {b.worked.length === 0 && <p className="gm-hint" style={{ margin: 0 }}>{bo.tagsNoHistory}</p>}
-      <button type="button" className="gm-btn quiet small" style={{ marginTop: 6 }} onClick={() => copy("tags", tags)}>
-        {copied === "tags" ? t.orders.audience.copied : bo.copyTags}
-      </button>
+      {/* Empty only outside Iraq, before any post of the shop's own has worked: there are no city tags there. */}
+      {tags && (
+        <>
+          <p className="gm-sub" style={{ margin: "14px 0 4px", fontWeight: 600 }}>{bo.tagsTitle}</p>
+          <p className="gm-hint" style={{ margin: 0 }} dir="auto">{tags}</p>
+          {b.worked.length === 0 && <p className="gm-hint" style={{ margin: 0 }}>{bo.tagsNoHistory}</p>}
+          <button type="button" className="gm-btn quiet small" style={{ marginTop: 6 }} onClick={() => copy("tags", tags)}>
+            {copied === "tags" ? t.orders.audience.copied : bo.copyTags}
+          </button>
+        </>
+      )}
     </div>
   );
 }

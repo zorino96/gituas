@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The life of a scheduled post on the clock, minute by minute: the real route and the real turns over a small table; only the platforms are played.
 
 type Any = Record<string, any>;
-const w = vi.hoisted(() => ({ posts: [] as any[], afterRead: undefined as undefined | (() => Promise<void>), parked: [] as any[], publish: vi.fn(), tell: vi.fn(async (_p: any) => true), move: vi.fn(async (_p: any) => undefined) }));
+const w = vi.hoisted(() => ({ posts: [] as any[], afterRead: undefined as undefined | (() => Promise<void>), lang: null as string | null, parked: [] as any[], publish: vi.fn(), tell: vi.fn(async (_p: any) => true), move: vi.fn(async (_p: any) => undefined) }));
 
 vi.mock("@/lib/cron-auth", () => ({ cronAuthorized: () => true }));
 vi.mock("@/lib/advideo/auto", () => ({ tickAdVideos: async () => ({}) }));
@@ -36,6 +36,7 @@ vi.mock("@/lib/db", () => {
           return put(r, a.data);
         },
       },
+      tenantUiLang: { findUnique: async () => (w.lang ? { lang: w.lang } : null) },
       igPending: { findFirst: async (a: Any) => w.parked.find((r) => r.containerId === a.where.containerId && r.tenantId === a.where.tenantId) ?? null },
     },
   };
@@ -43,7 +44,11 @@ vi.mock("@/lib/db", () => {
 
 import { GET } from "@/app/api/cron/scheduled/route";
 import { hasBegun, postOf, RETRY_PAUSES_MS } from "@/lib/merchant/scheduled-run";
-import { CUT_OFF } from "@/lib/publishers/failure";
+import { classifyFailure, CUT_OFF } from "@/lib/publishers/failure";
+import { friendlyError } from "@/app/app/format";
+import { ar } from "@/lib/i18n/ar";
+import { ckb } from "@/lib/i18n/ckb";
+import { en } from "@/lib/i18n/en";
 
 const START = Date.parse("2026-12-14T15:00:00Z");
 const input = { caption: "Weekend offer", targets: ["FB", "IG"], media: { url: "https://media.gituas.com/merchant/t1/a.jpg", pathname: "merchant/t1/a.jpg", type: "IMAGE" } };
@@ -66,6 +71,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: START });
   w.posts = [{ id: "p1", tenantId: "t1", createdById: "u1", status: "PENDING", surface: "FEED", runAt: new Date(START), input: structuredClone(input), lastError: null, result: null, updatedAt: new Date(START - 1000) }];
   w.parked = [];
+  w.lang = null;
   w.afterRead = undefined;
   w.publish.mockReset();
   w.tell.mockClear();
@@ -269,5 +275,32 @@ describe("a waiting post and the version of the app before this clock", () => {
     w.publish.mockResolvedValueOnce([no("FB", BUSY), no("IG", BUSY)]);
     await minutes(1);
     expect(post().input.fbVideo).toBeUndefined();
+  });
+});
+
+// Audit D8: a failed post is explained in the language the owner uses.
+describe("the owner's language", () => {
+  it.each([["en", en], ["ar", ar], ["ckb", ckb]] as const)("words our own refusals in %s", async (lang, t) => {
+    w.lang = lang;
+    post().input = { ...structuredClone(input), targets: ["TT"] };
+    await minutes(1);
+    expect(post()).toMatchObject({ status: "FAILED", lastError: t.actions.publish.noTiktokSchedule });
+  });
+
+  it("is passed to the publisher, so its refusals come in it too", async () => {
+    w.lang = "en";
+    w.publish.mockResolvedValue([fb, ig]);
+    await minutes(1);
+    expect(w.publish.mock.calls[0][2]).toBe(en);
+  });
+
+  it.each([["en", en], ["ar", ar]] as const)("words a cut-off post in %s, still as one that may be out, and the screen shows it as written", async (lang, t) => {
+    w.lang = lang;
+    Object.assign(post(), { status: "RUNNING", updatedAt: new Date(START - 60 * 60_000) });
+    await minutes(1);
+    expect(post()).toMatchObject({ status: "FAILED", lastError: t.actions.publish.cutOff });
+    expect(classifyFailure(post().lastError)).toBe("maybe_published");
+    expect(friendlyError(post().lastError, t)).toBe(t.actions.publish.cutOff);
+    expect(friendlyError(t.actions.publish.carouselTooMany, t)).toBe(t.actions.publish.carouselTooMany);
   });
 });

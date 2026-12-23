@@ -10,6 +10,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { commentState } from "@/lib/merchant/state";
 import type { CommentState, MConversation, MPost, Platform } from "@/lib/merchant/types";
 import { cityLabel } from "@/lib/orders/cities";
+import { shownPhone } from "@/lib/orders/phone-shown";
 import { ordersByCity } from "@/lib/orders/stats";
 import { effectiveMode } from "@/lib/shop/autopilot-plan";
 import { planInForceFrom } from "@/lib/shop/plans";
@@ -25,7 +26,7 @@ import { DEFAULT_ZONE } from "@/lib/time-zone";
 const statusName = (t: Dict, s: string): string => (t.orders.status as Record<string, string>)[s] ?? s;
 // WhatsApp is not one of the dictionary's social platforms: its name is the WhatsApp screen's.
 const platformName = (t: Dict, p: string): string => (t.platform as Record<string, string>)[p] ?? (p === "WA" ? t.wa.nav : p);
-const phoneShown = (phone: string | null): string => (phone ? isolateLtr(`+${phone}`) : "—");
+const phoneShown = (phone: string | null): string => (phone ? isolateLtr(shownPhone(phone)) : "—");
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Orders
@@ -590,7 +591,7 @@ export function conversationsView(rows: ConversationItem[], total: number, onlyW
       title: t.messages.title,
       items: rows.map((c) => ({
         // A WhatsApp chat has no page to open: the person tells chats apart by name and number (their own data, on their own screen).
-        title: c.phone ? [c.name, isolateLtr(`+${c.phone}`)].filter(Boolean).join(" · ") : c.name || t.messages.customer,
+        title: c.phone ? [c.name, isolateLtr(shownPhone(c.phone))].filter(Boolean).join(" · ") : c.name || t.messages.customer,
         sub: `${c.lastFromUs ? t.messages.youPrefix : ""}${clip(c.lastView ?? c.lastText, 160) || t.common.mediaOrFile}`,
         badge:
           [

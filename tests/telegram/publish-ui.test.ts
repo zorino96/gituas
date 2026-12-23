@@ -42,6 +42,13 @@ function fixture(name: string, html: string) {
   return readFileSync(path, "utf8");
 }
 
+describe("Publish page, a shop outside Iraq", () => {
+  it.each([["en", "+ City hashtags"], ["ckb", "+ هاشتاگی شارەکان"], ["ar", "+ وسوم المدن"]] as const)("has no button for Iraqi city hashtags (%s)", (lang, label) => {
+    expect(draw(lang, { ...baseProps, outside: true })).not.toContain(label);
+    expect(draw(lang, baseProps)).toContain(label);
+  });
+});
+
 describe("Publish page, Telegram off", () => {
   it.each([["en"], ["ckb"], ["ar"]] as const)("draws the same markup as before (%s, accounts connected)", (lang) => {
     const html = draw(lang, baseProps);

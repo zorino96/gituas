@@ -35,6 +35,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       key={state.store.id}
       workspaceId={ws.id}
       storeId={state.store.id}
+      outside={ws.region === "outside"}
       stores={await storeChoices(ws.id, state.stores, state.store.id)}
       products={state.products.map((p) => ({
         id: p.id,

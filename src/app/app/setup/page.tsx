@@ -68,5 +68,5 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const savedStep = (row?.interview as { step?: unknown } | undefined)?.step;
   const initialStep = !initial.finished && typeof savedStep === "number" && Number.isInteger(savedStep) ? Math.max(0, Math.min(savedStep, 20)) : 0;
 
-  return <SetupClient key={store.id} storeId={store.id} storeName={store.name || (store.igUsername ? `@${store.igUsername}` : "")} initial={initial} initialStep={initialStep} />;
+  return <SetupClient key={store.id} storeId={store.id} storeName={store.name || (store.igUsername ? `@${store.igUsername}` : "")} initial={initial} initialStep={initialStep} outside={ws.region === "outside"} />;
 }

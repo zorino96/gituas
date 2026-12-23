@@ -70,6 +70,8 @@ export const get_tiktok_boost_brief = defineRead({
     const r = await runTikTokBrief({ tenantId: ctx.tenantId, lang: ctx.lang, post: args.post, link: args.link, about: args.about, force: args.refresh });
     if (!r.ok) throw new ToolRefusal(REFUSAL[r.error]);
     const b = r.saved.brief;
+    // A plan for a shop outside Iraq names no place and no budget, and Gituas' create form has Iraqi places only.
+    const pick = b.noBudget ? tiktokAdsWords("en").boost.pickPlaces : undefined;
     const view: ViewBlock[] = [
       { kind: "stats", title: w.boost.resultTitle, items: briefRows(b, ctx.lang), cta: open },
       ...(b.reasons.length ? [{ kind: "list" as const, title: w.boost.why, items: b.reasons.map((x) => ({ title: x })) }] : []),
@@ -81,7 +83,7 @@ export const get_tiktok_boost_brief = defineRead({
         saved_plan: r.cached,
         analyses_left_today: boostUncapped(r.left) ? undefined : r.left,
         goal: b.objective,
-        places: b.locations,
+        places: pick ? undefined : b.locations,
         ages: b.ageBands,
         gender: b.gender,
         interests: b.interests,
@@ -93,8 +95,11 @@ export const get_tiktok_boost_brief = defineRead({
         reasons: b.reasons,
         removed_not_in_tiktok: r.saved.dropped,
         coming_soon: isSoon("tiktok_ads_create", process.env, { tiktokAdsCreateAllowed: create }) ? soonEntry("tiktok_ads_create", ctx.lang) : undefined,
-        ...(create ? { plan_key: r.key, create_in_app: `${appOrigin()}/app/boost` } : {}),
-        next: create
+        ...(create && !pick ? { plan_key: r.key, create_in_app: `${appOrigin()}/app/boost` } : {}),
+        pick_places: pick,
+        next: pick
+          ? `The person enters this plan in TikTok Ads Manager with their own budget. ${pick}`
+          : create
           ? "Gituas created nothing at TikTok yet and no ad money was spent. The owner can now have it created PAUSED: in this chat with create_tiktok_campaign (ask the owner for the daily budget in the ad account's currency and the number of days first; then create it at once), or on the Boost page. It is switched on only by the owner in TikTok Ads Manager."
           : "The person copies this plan into TikTok Ads Manager (the button is on the screen). Gituas created nothing at TikTok and no ad money was spent; TikTok enforces its own minimum budget.",
       },

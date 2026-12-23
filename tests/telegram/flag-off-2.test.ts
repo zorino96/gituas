@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // names and a hash of their specs per role, the /mcp tool names, and a hash of the server instructions for each kind of client.
 // The Publish page (publish-ui.test.ts, fixtures publish-off-*.html), the Telegram tools over /mcp (mcp-tools.test.ts) and list_accounts (mcp-hints.test.ts)
 // have their own flag-off tests; this file adds the cross-cutting ones.
+// The OWNER and ADMIN spec hashes were pinned again on 2026-12-23 for the price-currency sentences of add_product, update_product and
+// set_shop_options (shops outside Iraq); nothing else in the specs differed.
 
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));

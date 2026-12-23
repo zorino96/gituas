@@ -16,6 +16,7 @@
 // the plain way to connect one. A bot token is never read, returned, or accepted here: it is pasted on the Telegram page only. The two tools
 // that return buyers' words are `untrusted`. Heavy modules load when a tool runs, so listing the tools stays light.
 import { z } from "zod";
+import { waitsForOwner } from "@/lib/chat/needs-you";
 import type { Lang } from "@/lib/i18n/lang";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { defineRead, type ChatTool, type ReadResult, type ToolCtx, type ViewBlock } from "../types";
@@ -27,7 +28,6 @@ export const TELEGRAM_BASE_READ_NAMES = ["telegram_status", "get_telegram_guide"
 const PAGE = "/app/telegram";
 const DAY = 86_400_000;
 const CHAT_ID = /^-?\d{1,20}$/;
-const NEEDS_YOU = new Set(["needs_you", "unclear", "ai_limit"]);
 const FLAG_DAYS = 3;
 const SINCE_DAYS = 30;
 
@@ -271,7 +271,7 @@ const list_telegram_chats = defineRead({
           last_text: clip(r.content, MODEL_TEXT_MAX),
           last_at: r.createdAt.toISOString(),
           awaiting_answer: inbound,
-          needs_you: inbound && fresh && !!r.outcomeReason && NEEDS_YOU.has(r.outcomeReason),
+          needs_you: inbound && fresh && waitsForOwner(r.outcomeReason),
           bot: !p ? "on" : p.until ? "resting" : "off",
           ...(k?.blockedBot ? { blocked_bot: true } : {}),
           ...(k?.ownerBlocked ? { blocked_by_shop: true } : {}),

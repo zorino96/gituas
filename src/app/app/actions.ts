@@ -238,8 +238,9 @@ export async function saveWhatsAppAction(raw: string): Promise<{ ok: true; digit
     revalidatePath("/app", "layout");
     return { ok: true, digits: null };
   }
-  const n = normalizePhone(raw);
-  if (!n.ok) return { ok: false, error: t.actions.settings.badWhatsapp };
+  const outside = ws.region === "outside";
+  const n = normalizePhone(raw, { outside });
+  if (!n.ok) return { ok: false, error: outside ? t.actions.settings.badWhatsappOutside : t.actions.settings.badWhatsapp };
   await db.tenant.update({ where: { id: ws.id }, data: { whatsappNumber: n.digits } });
   await audit(ws.id, "app.whatsapp_set", "Set the WhatsApp number.", {});
   revalidatePath("/app", "layout");

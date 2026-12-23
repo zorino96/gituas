@@ -7,11 +7,13 @@
 
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { ckb } from "@/lib/i18n/ckb";
+import { ar } from "@/lib/i18n/ar";
+import { ckb, type Dict } from "@/lib/i18n/ckb";
+import { en } from "@/lib/i18n/en";
 import { publishForWorkspace, type PublishInput, type PublishOutcome } from "@/lib/merchant/publish-core";
-import { SCHEDULE_NO_TIKTOK } from "@/lib/merchant/schedule";
 import { storyProblem } from "@/lib/merchant/story";
 import { ACCOUNT_UNREAD, classifyFailure, CUT_OFF } from "@/lib/publishers/failure";
+import { ownerUiLang } from "@/lib/workspace/outside";
 
 const MINUTE = 60_000;
 /** The pauses before the second, third and fourth try. All of them fit in half an hour: the health check counts a failure that was posted again within that time as fixed. */
@@ -89,17 +91,23 @@ function onlyFor(post: PublishInput, todo: PublishOutcome[]): PublishInput {
   return { ...rest, targets, ...(Object.keys(accounts).length ? { accounts } : {}) };
 }
 
+/** The words of the language the owner uses: a failed post is explained in it. Sorani when nothing is remembered. */
+export async function postWords(tenantId: string): Promise<Dict> {
+  return { ckb, ar, en }[await ownerUiLang(tenantId)];
+}
+
 /** Publishes what is still to be published and says whether the post is finished or goes on later. `surfaceColumn` wins over the input (old rows have neither). */
 export async function runScheduledPost(row: { tenantId: string; input: unknown; surface?: string | null }, now = Date.now()): Promise<Turn> {
   const stored = (row.input ?? {}) as StoredPost;
   const refuse = (lastError: string): Turn => ({ wait: false, status: "FAILED", lastError, tries: 0 });
   // The surface is passed through explicitly, so a Story row is published as a Story whichever of the two holds it.
   const post: PublishInput = row.surface === "STORY" || stored.surface === "STORY" ? { ...postOf(stored), surface: "STORY" } : postOf(stored);
-  if (!Array.isArray(post.targets)) return refuse(ckb.publish.blockPickTarget);
+  const t = await postWords(row.tenantId);
+  if (!Array.isArray(post.targets)) return refuse(t.publish.blockPickTarget);
   // A Story that cannot go out as one (TikTok / YouTube target, no media) fails here: it must never become a normal post.
-  const problem = post.surface === "STORY" ? storyProblem(post.targets, post.media, ckb.actions.publish) : null;
+  const problem = post.surface === "STORY" ? storyProblem(post.targets, post.media, t.actions.publish) : null;
   if (problem) return refuse(problem);
-  if (post.targets.includes("TT")) return refuse(SCHEDULE_NO_TIKTOK);
+  if (post.targets.includes("TT")) return refuse(t.actions.publish.noTiktokSchedule);
 
   const before = stored.clock?.outcomes ?? [];
   const tries = stored.clock?.tries ?? 0;
@@ -116,7 +124,7 @@ export async function runScheduledPost(row: { tenantId: string; input: unknown; 
   if (!todo.length) return next(known, tries, now);
 
   // The post was authorised when it was scheduled, so it runs as the owner.
-  const answer = await publishForWorkspace({ id: row.tenantId, role: "OWNER" }, known.length ? onlyFor(post, todo) : post).catch(
+  const answer = await publishForWorkspace({ id: row.tenantId, role: "OWNER" }, known.length ? onlyFor(post, todo) : post, ...(t === ckb ? ([] as const) : ([t] as const))).catch(
     // Everything that reaches a platform is settled inside the core, so a throw comes from before that: nothing was sent.
     (): PublishOutcome[] => todo.map((o) => ({ ...o, error: ACCOUNT_UNREAD })),
   );
@@ -128,10 +136,10 @@ export async function runScheduledPost(row: { tenantId: string; input: unknown; 
 }
 
 /** The turn that was cut off in the middle (the server stopped): what was being sent may be out, so it is never sent again. The rest stands. */
-export function cutOffTurn(input: unknown, now = Date.now()): Turn {
+export function cutOffTurn(input: unknown, now = Date.now(), words: string = CUT_OFF): Turn {
   const { outcomes = [], tries = 0 } = (input as StoredPost | null)?.clock ?? {};
-  if (!outcomes.length) return { wait: false, status: "FAILED", lastError: CUT_OFF, tries };
-  return next(outcomes.map((o) => (triesLeft(tries) && passes(o) ? { ...o, error: CUT_OFF } : o)), tries + 1, now);
+  if (!outcomes.length) return { wait: false, status: "FAILED", lastError: words, tries };
+  return next(outcomes.map((o) => (triesLeft(tries) && passes(o) ? { ...o, error: words } : o)), tries + 1, now);
 }
 
 /** A turn as the columns of its row. A post that waits is PENDING again with the time of its next turn. */

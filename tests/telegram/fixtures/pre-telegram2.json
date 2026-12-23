@@ -113,7 +113,7 @@
    "get_message_status",
    "research_product"
   ],
-  "specsSha": "481280f9fc7f6dfcc38dc5f513964d0120c8adc0500f2dd92ac9f541d4b14cb3"
+  "specsSha": "d6d91825f2a6dd6279c0d5509f5f4718f934be485be85b38292020a4de989eca"
  },
  "chat_ADMIN": {
   "names": [
@@ -228,7 +228,7 @@
    "get_message_status",
    "research_product"
   ],
-  "specsSha": "6a707e44e5173c89f94a5c262b2a453dbc89e29a3d4960d6184efbe75b08a7bc"
+  "specsSha": "49a2911ecff200ffd6d5a71d6e7b393bb16e0999c448ae676b4d05e2fb464556"
  },
  "chat_MEMBER": {
   "names": [

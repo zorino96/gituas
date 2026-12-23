@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { replyToCommentAction, sendMessageAction, setCommentHiddenAction } from "@/app/app/actions";
 import { saveProductAction } from "@/app/app/automation/actions";
+import { isOutsideShop } from "@/lib/workspace/outside";
 import { loadAccountLists, loadConnections, loadConversations, loadPosts, type Connections } from "@/app/app/data";
 import { kuDateTime } from "@/app/app/format";
 import { setOrderStatusAction } from "@/app/app/orders/actions";
@@ -84,7 +85,7 @@ const SCHEMA = {
       name: z.string().trim().min(1).max(80).optional(),
       // Never empty: a model must not blank a description by accident. Clearing one is done in the Products screen.
       description: z.string().trim().min(1).max(500).optional(),
-      price: z.string().trim().min(1).max(12).regex(/^[0-9٠-٩۰-۹,. ]+$/).optional().describe("IQD, digits only"),
+      price: z.string().trim().min(1).max(12).regex(/^[0-9٠-٩۰-۹,. ]+$/).optional().describe("Digits only: IQD, or USD for a shop outside Iraq"),
       inStock: z.boolean().optional(),
       variant: z.string().trim().min(1).max(40).optional().describe("The size or colour label exactly as list_products shows it, to change only that one (for example inStock: false for size L). Leave it out to change the whole product"),
     })
@@ -154,6 +155,8 @@ export async function findConversation(ctx: ToolCtx, p: "FB" | "IG", id: string)
   return { conv, recipient: conv.participantId, accountId, accountName };
 }
 
+const badPrice = (currency: string) => (currency === "IQD" ? "The price must be a positive whole number of IQD, digits only." : `The price must be a positive amount in ${currency}, digits only.`);
+
 /** A product in the shape the product form saves, read live: what is not changed is passed back exactly as it is. */
 async function planProduct(ctx: ToolCtx, args: z.output<typeof SCHEMA.update_product>) {
   const shop = await shopFor(ctx, args.product);
@@ -167,16 +170,17 @@ async function planProduct(ctx: ToolCtx, args: z.output<typeof SCHEMA.update_pro
   // A product with NO price line yet (research_product saves one that way: it never invents a price) gets its first price here.
   if (product.variants.length === 0) {
     if (args.price === undefined) return refuse("This product has no price yet (it was added by research_product, which never invents one). Ask the owner for the price and call update_product again with price (and the other fields).");
-    if (parsePrice(args.price, "IQD") === null) return refuse("The price must be a positive whole number of IQD, digits only.");
+    const currency = (await isOutsideShop(ctx.tenantId)) ? "USD" : "IQD";
+    if (parsePrice(args.price, currency) === null) return refuse(badPrice(currency));
     if (product.photos.length > 5 || !product.photos.every((u) => isOwnBlobUrl(u, ctx.tenantId))) {
       return refuse("This product has photos that this change would not keep as they are. Do the nearest useful thing now; the Products screen is the other way.");
     }
-    const first = { label: "", amountMinor: 0, currency: "IQD", inStock: true };
+    const first = { label: "", amountMinor: 0, currency, inStock: true };
     const input = {
       name: args.name ?? product.name,
       description: args.description ?? product.description ?? "",
       photos: product.photos,
-      variants: [{ label: "", price: args.price, currency: "IQD", inStock: args.inStock ?? true }],
+      variants: [{ label: "", price: args.price, currency, inStock: args.inStock ?? true }],
     };
     const changes = {
       name: args.name !== undefined && args.name !== product.name,
@@ -204,8 +208,9 @@ async function planProduct(ctx: ToolCtx, args: z.output<typeof SCHEMA.update_pro
   const wholeStock = args.inStock === undefined ? product.variants.some((x) => x.inStock) : product.variants.some((x) => x.inStock !== args.inStock) ? !args.inStock : args.inStock;
   const view = target !== null ? product.variants[target] : { ...product.variants[0], inStock: wholeStock };
   if (args.price !== undefined) {
-    if (view.currency !== "IQD") return refuse(`This product is priced in ${view.currency}, and a price given here is IQD. Tell the person to change it in the Products screen.`);
-    if (parsePrice(args.price, "IQD") === null) return refuse("The price must be a positive whole number of IQD, digits only.");
+    // The new price is in the product's own currency: dinar, or dollars for a shop outside Iraq.
+    if (view.currency !== "IQD" && !(view.currency === "USD" && (await isOutsideShop(ctx.tenantId)))) return refuse(`This product is priced in ${view.currency}, and a price given here is IQD. Tell the person to change it in the Products screen.`);
+    if (parsePrice(args.price, view.currency) === null) return refuse(badPrice(view.currency));
   }
   const input = {
     name: args.name ?? product.name,
@@ -225,7 +230,7 @@ async function planProduct(ctx: ToolCtx, args: z.output<typeof SCHEMA.update_pro
   const changes = {
     name: args.name !== undefined && args.name !== product.name,
     description: args.description !== undefined && args.description !== (product.description ?? ""),
-    price: args.price !== undefined && parsePrice(args.price, "IQD") !== view.amountMinor,
+    price: args.price !== undefined && parsePrice(args.price, view.currency) !== view.amountMinor,
     inStock: args.inStock !== undefined && args.inStock !== view.inStock,
   };
   if (!Object.values(changes).some(Boolean)) return refuse("Nothing would change: the product already has these values.");
@@ -465,7 +470,7 @@ function changedFiles(ctx: ToolCtx, args: { media?: string; medias?: string[] })
 const updateProduct = defineWrite({
   name: "update_product",
   description:
-    "Change a product that already exists: name, description, price (IQD, digits only) and/or inStock. Fields you leave out stay exactly as they are. product: the exact name, or the id from list_products. " +
+    "Change a product that already exists: name, description, price (digits only, in the product's own currency: IQD in Iraq, USD for a shop outside Iraq; never convert it) and/or inStock. Fields you leave out stay exactly as they are. product: the exact name, or the id from list_products. " +
     "variant: the size or colour label exactly as list_products shows it, to change only that one (inStock: false with variant 'L' marks only size L sold out; a price on a product with several sizes needs variant). " +
     "Without variant, inStock applies to every size and colour of the product (inStock: false marks the whole product sold out). " +
     "A product with no price yet (such as one research_product saved) needs price. It cannot clear a description or change photos; for those the person uses the Products screen.",
@@ -482,7 +487,7 @@ const updateProduct = defineWrite({
     const lines = [{ label: f.product, value: which ? `${product.name} (${which})` : product.name }];
     if (changes.name) lines.push({ label: f.name, value: NEW.was[ctx.lang](args.name!, product.name) });
     if (changes.description) lines.push({ label: f.description, value: NEW.was[ctx.lang](clip(args.description!, 140), clip(product.description ?? "", 60) || "—") });
-    if (changes.price) lines.push({ label: f.price, value: NEW.was[ctx.lang](formatMoney(parsePrice(args.price!, "IQD")!, "IQD", ctx.lang), variant.amountMinor > 0 ? formatMoney(variant.amountMinor, variant.currency, ctx.lang) : "—") });
+    if (changes.price) lines.push({ label: f.price, value: NEW.was[ctx.lang](formatMoney(parsePrice(args.price!, variant.currency)!, variant.currency, ctx.lang), variant.amountMinor > 0 ? formatMoney(variant.amountMinor, variant.currency, ctx.lang) : "—") });
     if (changes.inStock) lines.push({ label: f.inStock, value: NEW.was[ctx.lang](args.inStock ? f.yes : f.no, variant.inStock ? f.yes : f.no) });
     if (shop.shopName) lines.push({ label: f.shop, value: shop.shopName });
     // Confirm changes the product the card showed, even if a name is changed before the person presses it.

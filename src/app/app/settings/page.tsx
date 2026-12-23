@@ -121,6 +121,7 @@ export default async function SettingsPage({
       setupStores={setupStores.map((s) => ({ id: s.id, name: s.name || (s.igUsername ? `@${s.igUsername}` : "") }))}
       slug={ws.slug}
       whatsappNumber={ws.whatsappNumber}
+      outside={ws.region === "outside"}
       waNumber={waNumber}
       telegram={telegram}
       connected={sp.connected}

@@ -1,3 +1,4 @@
+import { ownerFlag } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { AccountSwitcher } from "../account-switcher";
@@ -30,7 +31,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       if (!r.authorId || seen.has(r.authorId)) continue;
       seen.add(r.authorId);
       // Only the buyer's latest message counts: once a later one was answered, the chat is out of the pile.
-      if (r.outcomeReason === "unclear" || r.outcomeReason === "needs_you") flags[r.authorId] = r.outcomeReason;
+      const flag = ownerFlag(r.outcomeReason);
+      if (flag) flags[r.authorId] = flag;
     }
   }
   return (

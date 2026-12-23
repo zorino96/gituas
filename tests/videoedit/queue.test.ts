@@ -87,7 +87,7 @@ describe("the claim", () => {
     expect(again.map((j) => j.id)).toEqual([job.id]);
     expect(state.refunds).toHaveLength(1);
     expect(state.refunds[0][0]).toBe("t1");
-    expect(state.refunds[0][1]).toBeCloseTo(0.012, 6);
+    expect(state.refunds[0][1]).toBeCloseTo(3 * 0.0004, 9);
     row.claimedAt = new Date(Date.now() - EDIT_STALE_MS - 1000);
     expect(await claimEdits()).toEqual([]);
     expect(row.status).toBe("FAILED");
@@ -139,7 +139,7 @@ describe("the runner's report", () => {
     state.rows[0].aiChunks = 5;
     await reportEdit("e1", { code: "failed" });
     expect(state.refunds).toHaveLength(1);
-    expect(state.refunds[0][1]).toBeCloseTo(0.02, 6);
+    expect(state.refunds[0][1]).toBeCloseTo(5 * 0.0004, 9);
     expect(state.rows[0].aiChunks).toBe(0);
   });
 });

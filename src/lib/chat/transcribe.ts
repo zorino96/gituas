@@ -3,6 +3,7 @@
 
 import { chooseTier, recordSpend } from "@/lib/ai/meter";
 import { takeDaily } from "@/lib/ai/slots";
+import { READING_TOKENS_IN } from "@/lib/billing/economics";
 import { subscribedOf } from "@/lib/shop/tenant-plans";
 import { STT_MAX_BYTES, transcribe, type Transcript } from "@/lib/voice/stt";
 
@@ -13,12 +14,6 @@ export const VOICE_MAX_SECONDS = 60;
  * charged to the allowance; without this count a recording of silence could be sent again and again at our cost.
  */
 export const VOICE_PER_DAY = 40;
-/**
- * What one reading is charged as, in Haiku tokens: 4,000 at $1 per million is $0.004, the same figure the plans are priced with
- * (ASSUMPTIONS.asrUsdPerNote in src/lib/billing/economics.ts). It counts against the essential part of the allowance.
- */
-const SPEND_TOKENS_IN = 4_000;
-
 export type VoiceFail = "type" | "size" | "length" | "limit" | "allowance" | "plan" | "empty" | "failed";
 export type VoiceResult = { ok: true; text: string } | { ok: false; code: VoiceFail };
 
@@ -37,7 +32,8 @@ export const realDeps: VoiceDeps = {
   transcribe: (a, m) => transcribe(a, m),
   take: takeDaily,
   tier: (scope) => chooseTier({ scope }, "haiku", { essential: true }),
-  spend: (scope) => recordSpend({ scope }, "haiku", SPEND_TOKENS_IN, 0),
+  // Booked as READING_TOKENS_IN Haiku input tokens, at Haiku's list price (src/lib/ai/models.ts), against the essential part of the allowance.
+  spend: (scope) => recordSpend({ scope }, "haiku", READING_TOKENS_IN, 0),
   subscribed: subscribedOf,
 };
 

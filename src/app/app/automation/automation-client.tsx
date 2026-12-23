@@ -59,6 +59,8 @@ export function AutomationClient({ store, stores, templates, products, postAutom
     likeComments: store.likeComments,
     autoHideSpam: store.autoHideSpam,
     deliveryFee: store.deliveryFee,
+    deliveryCurrency: store.deliveryCurrency,
+    chooseCurrency: store.chooseCurrency,
     deliveryTime: store.deliveryTime,
     defaultDm: store.defaultDm,
     cityFees: store.cityFees,

@@ -21,6 +21,7 @@ import { en } from "@/lib/i18n/en";
 import type { Lang } from "@/lib/i18n/lang";
 import { num } from "@/lib/i18n/num";
 import { normalizePhone } from "@/lib/merchant/phone";
+import { isOutsideShop } from "@/lib/workspace/outside";
 import { localToUtc } from "@/lib/merchant/schedule";
 import { DEFAULT_ZONE, wallClock, zoneCity } from "@/lib/time-zone";
 import { currentZone } from "@/lib/zone-scope";
@@ -230,6 +231,7 @@ const STORE_PICK = {
   expiryDays: true,
   defaultDm: true,
   deliveryFeeMinor: true,
+  deliveryCurrency: true,
   deliveryTime: true,
   aiBrief: true,
 } as const;
@@ -447,12 +449,12 @@ const setDailyVideo: VerifyFn = async (ctx, args) => {
   });
 };
 
-/** The delivery fee as the app stores it: nothing for an empty text, 0 for zeros, else the price in IQD (null when it cannot be read). */
-function feeMinor(raw: string): number | null | undefined {
+/** The delivery fee as the app stores it: nothing for an empty text, 0 for zeros, else the price in the store's currency (null when it cannot be read). */
+function feeMinor(raw: string, currency: string): number | null | undefined {
   const fee = toWesternDigits(raw).trim();
   if (!fee) return null;
   if (/^0+$/.test(fee)) return 0;
-  return parsePrice(fee, "IQD") ?? undefined;
+  return parsePrice(fee, currency) ?? undefined;
 }
 
 const OPTION_KINDS = { likeComments: "boolean", autoHideSpam: "boolean", aiReplies: "boolean", expiryDays: "number", defaultDm: "string", deliveryFee: "string", deliveryTime: "string", aiBrief: "string" } as const;
@@ -482,9 +484,10 @@ const setShopOptions: VerifyFn = async (ctx, args) => {
   }
   const rawFee = str(a.deliveryFee);
   if (rawFee !== undefined) {
-    const want = feeMinor(rawFee);
+    const currency = s.deliveryCurrency === "USD" ? "USD" : "IQD";
+    const want = feeMinor(rawFee, currency);
     if (want !== undefined) {
-      const money = (m: number | null): Words => (m === null ? NONE : plain(formatMoney(m, "IQD", lang)));
+      const money = (m: number | null): Words => (m === null ? NONE : plain(formatMoney(m, currency, lang)));
       cmps.push(cmp(L.deliveryFee, s.deliveryFeeMinor === want, money(s.deliveryFeeMinor), money(want), `deliveryFee=${JSON.stringify(rawFee.trim())}`));
     }
   }
@@ -495,7 +498,9 @@ const setWhatsappNumber: VerifyFn = async (ctx, args) => {
   const a = rec(args);
   const number = str(a?.number);
   if (!number) return null;
-  const want = normalizePhone(number);
+  // Outside accepts a subset of what Iraq does, so the region is read only for a number that could be valid.
+  if (!normalizePhone(number).ok) return null;
+  const want = normalizePhone(number, { outside: await isOutsideShop(ctx.tenantId) });
   if (!want.ok) return null;
   const t = await db.tenant.findUnique({ where: { id: ctx.tenantId }, select: { whatsappNumber: true } });
   if (!t) return null;
@@ -576,12 +581,14 @@ const addProduct: VerifyFn = async (ctx, args) => {
   const cmps: Cmp[] = [];
   const checked: string[] = [];
   const v = p.variants.length === 1 ? p.variants[0] : null;
-  const wantPrice = typeof a.price === "string" ? parsePrice(a.price, "IQD") : null;
+  // A shop outside Iraq adds its price in dollars; asked only when the saved price is not dinar.
+  const currency = v?.currency === "USD" && (await isOutsideShop(ctx.tenantId)) ? "USD" : "IQD";
+  const wantPrice = typeof a.price === "string" ? parsePrice(a.price, currency) : null;
   if (v && wantPrice !== null) {
-    if (v.amountMinor === wantPrice && v.currency === "IQD") checked.push(SAVED_AT[lang](shortName, formatMoney(v.amountMinor, v.currency, lang)));
+    if (v.amountMinor === wantPrice && v.currency === currency) checked.push(SAVED_AT[lang](shortName, formatMoney(v.amountMinor, v.currency, lang)));
     else {
       checked.push(SAVED[lang](shortName));
-      cmps.push(cmp(L.productPrice(shortName), false, plain(formatMoney(v.amountMinor, v.currency, lang)), plain(formatMoney(wantPrice, "IQD", lang)), `price=${wantPrice}`));
+      cmps.push(cmp(L.productPrice(shortName), false, plain(formatMoney(v.amountMinor, v.currency, lang)), plain(formatMoney(wantPrice, currency, lang)), `price=${currency === "IQD" ? wantPrice : a.price}`));
     }
   } else checked.push(SAVED[lang](shortName));
   if (v) {
@@ -625,9 +632,9 @@ const updateProduct: VerifyFn = async (ctx, args) => {
   const desc = str(a.description) ? norm(str(a.description)!, 500) : "";
   if (desc) cmps.push(cmp(L.productDesc(shortName), (p.description ?? "") === desc, shown(p.description), shown(desc), textFix("description", desc)));
   const v = p.variants.length === 1 ? p.variants[0] : null;
-  if (v && v.currency === "IQD" && typeof a.price === "string") {
-    const want = parsePrice(a.price, "IQD");
-    if (want !== null) cmps.push(cmp(L.productPrice(shortName), v.amountMinor === want, plain(formatMoney(v.amountMinor, "IQD", ctx.lang)), plain(formatMoney(want, "IQD", ctx.lang)), `price=${want}`));
+  if (v && typeof a.price === "string" && (v.currency === "IQD" || (v.currency === "USD" && (await isOutsideShop(ctx.tenantId))))) {
+    const want = parsePrice(a.price, v.currency);
+    if (want !== null) cmps.push(cmp(L.productPrice(shortName), v.amountMinor === want, plain(formatMoney(v.amountMinor, v.currency, ctx.lang)), plain(formatMoney(want, v.currency, ctx.lang)), `price=${v.currency === "IQD" ? want : a.price}`));
   }
   if (v && typeof a.inStock === "boolean") cmps.push(cmp(L.productStock(shortName), v.inStock === a.inStock, stock(v.inStock), stock(a.inStock), `inStock=${a.inStock}`));
   return report(ctx.lang, cmps, { fix: (bad) => `Call update_product with product=${p.id} and ${bad.map((c) => c.fix).join(", ")}.` });

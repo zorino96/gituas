@@ -13,9 +13,9 @@ import { REVIEW_MARKS } from "./owner-alerts-text";
 import { kindsOf, orderButtonsEnabled, ownerAlertsEnabled } from "./owner-flag";
 import { ownerLangOf } from "./owner-util";
 
-/** Which buyer messages are worth an alert: "needs you" on any channel, "unclear" in chats only (an ad can bring many unclear comments). */
+/** Which buyer messages are worth an alert: "needs you" and complaints on any channel, "unclear" in chats only (an ad can bring many unclear comments). */
 export function worthAlert(reason: string | null | undefined, channelType: string): boolean {
-  return reason === "needs_you" || (reason === "unclear" && channelType === "DM");
+  return reason === "needs_you" || reason === "complaint" || (reason === "unclear" && channelType === "DM");
 }
 
 /** A message was left for the owner (pipeline finish, or an answer too long to send). */

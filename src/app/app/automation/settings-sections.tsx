@@ -11,7 +11,7 @@ import { SaveMessage, SwitchRow, useSaver, type StoreSettings, type Usage } from
 type Save = (patch: Partial<StoreSettings>) => Promise<ActionResult>;
 
 /** One city's own delivery fee and time, side by side (they stack on a narrow phone through flex-wrap). */
-function CityTerms({ uid, city, fee, time, onFee, onTime }: { uid: string; city: City; fee: string; time: string; onFee: (v: string) => void; onTime: (v: string) => void }) {
+function CityTerms({ uid, city, fee, time, usd, onFee, onTime }: { uid: string; city: City; fee: string; time: string; usd: boolean; onFee: (v: string) => void; onTime: (v: string) => void }) {
   const a = useT().automation;
   const lang = useLang();
   const name = city[lang];
@@ -19,7 +19,7 @@ function CityTerms({ uid, city, fee, time, onFee, onTime }: { uid: string; city:
     <div className="gm-field">
       <label htmlFor={`${uid}-city-${city.code}`}>{name}</label>
       <div className="gm-row" style={{ gap: 8 }}>
-        <input id={`${uid}-city-${city.code}`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} inputMode="numeric" placeholder={a.cityFeeShort} value={fee} onChange={(e) => onFee(e.target.value)} />
+        <input id={`${uid}-city-${city.code}`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} inputMode={usd ? "decimal" : "numeric"} placeholder={usd ? a.cityFeeShortUsd : a.cityFeeShort} value={fee} onChange={(e) => onFee(e.target.value)} />
         <input className="gm-input" style={{ flex: 1, minWidth: 0 }} placeholder={a.cityTimeShort} aria-label={`${name}: ${a.deliveryTime}`} value={time} maxLength={60} onChange={(e) => onTime(e.target.value)} />
       </div>
     </div>
@@ -29,13 +29,20 @@ function CityTerms({ uid, city, fee, time, onFee, onTime }: { uid: string; city:
 /** Section "نامەی تایبەت و گەیاندن". */
 export function DeliverySection({ settings, save }: { settings: StoreSettings; save: Save }) {
   const uid = useId();
-  const a = useT().automation;
+  const t = useT();
+  const a = t.automation;
   const { pending, message, run } = useSaver();
+  const [currency, setCurrency] = useState(settings.deliveryCurrency ?? "IQD");
+  const usd = currency === "USD";
   const [defaultDm, setDefaultDm] = useState(settings.defaultDm);
   const [deliveryFee, setDeliveryFee] = useState(settings.deliveryFee);
   const [deliveryTime, setDeliveryTime] = useState(settings.deliveryTime);
   const [cityFees, setCityFees] = useState(settings.cityFees);
   const [cityTimes, setCityTimes] = useState(settings.cityTimes);
+  // The rows are Iraq's governorates: a shop outside Iraq has one fee, and sees them only while it still has an amount or a time there.
+  const abroad = !!settings.chooseCurrency;
+  const cityRows = !abroad || Object.keys(settings.cityFees).length + Object.keys(settings.cityTimes).length > 0;
+  const feeName = usd ? a.deliveryFeeUsd : a.deliveryFee;
 
   return (
     <>
@@ -45,31 +52,58 @@ export function DeliverySection({ settings, save }: { settings: StoreSettings; s
           <label htmlFor={`${uid}-dm`}>{a.defaultDm}</label>
           <textarea id={`${uid}-dm`} className="gm-textarea" value={defaultDm} maxLength={1000} onChange={(e) => setDefaultDm(e.target.value)} />
         </div>
-        <p className="gm-sec" style={{ margin: 0 }}>{a.cityFees}</p>
-        <small>{a.cityFeesHint}</small>
+        {cityRows && (
+          <>
+            <p className="gm-sec" style={{ margin: 0 }}>{a.cityFees}</p>
+            <small>{a.cityFeesHint}</small>
+          </>
+        )}
+        {settings.chooseCurrency && (
+          <div className="gm-field">
+            <label htmlFor={`${uid}-currency`}>{t.products.currency}</label>
+            <select
+              id={`${uid}-currency`}
+              className="gm-input gm-ltr"
+              value={currency}
+              onChange={(e) => {
+                // A typed amount is not the same money in another currency: 5000 dinar must never be saved as 5000 dollars.
+                // Back on the saved currency, the saved amounts return, so that a slip of the finger does not erase them.
+                const back = e.target.value === (settings.deliveryCurrency ?? "IQD");
+                setCurrency(e.target.value);
+                setDeliveryFee(back ? settings.deliveryFee : "");
+                setCityFees(back ? settings.cityFees : {});
+              }}
+            >
+              <option value="USD">USD</option>
+              <option value="IQD">IQD</option>
+            </select>
+          </div>
+        )}
         <div className="gm-stack">
-          {MAIN_CITIES.map((c) => (
-            <CityTerms key={c.code} uid={uid} city={c} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
+          {cityRows && MAIN_CITIES.map((c) => (
+            <CityTerms key={c.code} uid={uid} city={c} usd={usd} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
           ))}
           {/* "Other cities" is the shop's one general fee and time: every city left empty pays it. */}
           <div className="gm-field">
-            <label htmlFor={`${uid}-fee`}>{a.otherCitiesRow}</label>
+            <label htmlFor={`${uid}-fee`}>{cityRows ? a.otherCitiesRow : feeName}</label>
             <div className="gm-row" style={{ gap: 8 }}>
-              <input id={`${uid}-fee`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} inputMode="numeric" placeholder={a.cityFeeShort} aria-label={`${a.otherCitiesRow}: ${a.deliveryFee}`} value={deliveryFee} onChange={(e) => setDeliveryFee(e.target.value)} />
-              <input id={`${uid}-time`} className="gm-input" style={{ flex: 1, minWidth: 0 }} placeholder={a.cityTimeShort} aria-label={`${a.otherCitiesRow}: ${a.deliveryTime}`} value={deliveryTime} maxLength={60} onChange={(e) => setDeliveryTime(e.target.value)} />
+              <input id={`${uid}-fee`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} inputMode={usd ? "decimal" : "numeric"} placeholder={usd ? a.cityFeeShortUsd : a.cityFeeShort} aria-label={cityRows ? `${a.otherCitiesRow}: ${feeName}` : feeName} value={deliveryFee} onChange={(e) => setDeliveryFee(e.target.value)} />
+              <input id={`${uid}-time`} className="gm-input" style={{ flex: 1, minWidth: 0 }} placeholder={a.cityTimeShort} aria-label={cityRows ? `${a.otherCitiesRow}: ${a.deliveryTime}` : a.deliveryTime} value={deliveryTime} maxLength={60} onChange={(e) => setDeliveryTime(e.target.value)} />
             </div>
           </div>
         </div>
-        <details open={OTHER_CITIES.some((c) => cityFees[c.code] || cityTimes[c.code])}>
-          <summary>{a.moreCities}</summary>
-          <div className="gm-stack" style={{ marginTop: 8 }}>
-            {OTHER_CITIES.map((c) => (
-              <CityTerms key={c.code} uid={uid} city={c} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
-            ))}
-          </div>
-        </details>
+        {cityRows && (
+          <details open={OTHER_CITIES.some((c) => cityFees[c.code] || cityTimes[c.code])}>
+            <summary>{a.moreCities}</summary>
+            <div className="gm-stack" style={{ marginTop: 8 }}>
+              {OTHER_CITIES.map((c) => (
+                <CityTerms key={c.code} uid={uid} city={c} usd={usd} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
+              ))}
+            </div>
+          </details>
+        )}
         <div>
-          <button type="button" className="gm-btn" disabled={pending} onClick={() => run(() => save({ defaultDm, deliveryFee, deliveryTime, cityFees, cityTimes }))}>
+          <button type="button" className="gm-btn" disabled={pending} onClick={() => run(() => save({ defaultDm, deliveryFee, deliveryTime, cityFees, cityTimes, ...(settings.chooseCurrency ? { deliveryCurrency: currency } : {}) }))}>
             {a.save}
           </button>
           <SaveMessage message={message} />

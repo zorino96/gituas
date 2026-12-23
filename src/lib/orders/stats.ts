@@ -1,4 +1,5 @@
 import { cityLabel, type CityLang } from "./cities";
+import { shownPhone } from "./phone-shown";
 
 export const UNKNOWN_CITY = "نەزانراو";
 export const UNKNOWN_CITY_AR = "غير معروف";
@@ -116,7 +117,7 @@ export function courierSheets(orders: CourierOrder[], money: (minor: number, cur
         ...list.map((o, i) => {
           const due = o.amountMinor + (o.deliveryFeeMinor ?? 0);
           return [
-            `${i + 1}. ${o.customerName || "—"}${o.phone ? ` +${o.phone}` : ""}`,
+            `${i + 1}. ${o.customerName || "—"}${o.phone ? ` ${shownPhone(o.phone)}` : ""}`,
             o.address,
             [o.productName, o.variantLabel].filter(Boolean).join(" — "),
             o.cod ? `${labels.collect}: ${money(due, o.currency)}` : labels.paid,

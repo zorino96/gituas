@@ -1,4 +1,4 @@
-import { confirmInvoice } from "@/lib/billing/invoices";
+import { confirmInvoice, INVOICE_TTL_MS } from "@/lib/billing/invoices";
 import { db } from "@/lib/db";
 import { loadConnections } from "../data";
 import type { InvoiceRow } from "./billing-client";
@@ -16,6 +16,32 @@ export async function settleReturn(tenantId: string, invoiceId: unknown): Promis
   const r = await confirmInvoice(own.id).catch(() => "error" as const);
   if (r === "missing") return null;
   return r === "error" ? "pending" : r; // Wayl unreachable reads like pending: the buyer refreshes.
+}
+
+/** How long the billing page waits for Wayl about unsettled invoices; a slower check finishes by itself. */
+const PENDING_WAIT_MS = 4_000;
+
+/**
+ * A buyer whose webhook was missed and who did not come back by the return link: opening the billing page asks Wayl about this
+ * workspace's own newest unsettled invoices (at most 3, not older than the daily sweep's age). confirmInvoice applies a
+ * payment once only. Never throws.
+ */
+export async function settlePending(tenantId: string, returned?: unknown): Promise<void> {
+  try {
+    const rows = await db.invoice.findMany({
+      where: { tenantId, status: "PENDING", url: { not: null }, createdAt: { gte: new Date(Date.now() - INVOICE_TTL_MS) } },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: { id: true },
+    });
+    // The invoice of the return link was asked about already (settleReturn).
+    const checks = Promise.all(rows.filter((r) => r.id !== returned).map((r) => confirmInvoice(r.id).catch(() => undefined)));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([checks, new Promise((done) => (timer = setTimeout(done, PENDING_WAIT_MS)))]);
+    clearTimeout(timer);
+  } catch {
+    /* the page still shows; the webhook and the daily run settle it */
+  }
 }
 
 /** The workspace's last 10 invoices, newest first. */

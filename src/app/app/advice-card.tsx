@@ -25,8 +25,8 @@ export function AdviceCard({ a, onClose, title }: { a: PostAdvice; onClose?: () 
     [bo.age, `${a.ageMin}–${a.ageMax}`],
     [bo.gender, bo.genders[a.gender]],
     ...(a.interests.length ? [[bo.interests, a.interests.join(", ")] as [string, string]] : []),
-    [bo.locations, a.locations.map((c) => cityLabel(c, lang)).join("، ")],
-    [bo.budget, `${formatMoney(a.dailyIqd[0], "IQD", lang)} – ${formatMoney(a.dailyIqd[1], "IQD", lang)}`],
+    [bo.locations, a.noBudget ? bo.pickPlaces : a.locations.map((c) => cityLabel(c, lang)).join("، ")],
+    ...(a.noBudget ? [] : [[bo.budget, `${formatMoney(a.dailyIqd[0], "IQD", lang)} – ${formatMoney(a.dailyIqd[1], "IQD", lang)}`] as [string, string]]),
   ];
   return (
     <div className="gm-card" style={{ marginTop: 10 }}>

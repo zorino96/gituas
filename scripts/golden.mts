@@ -2,20 +2,23 @@
 //
 //   npx tsx scripts/golden.mts                    every case
 //   npx tsx scripts/golden.mts --only=comments    the cases whose name holds this word
+//   npx tsx scripts/golden.mts --shard=1/4        every fourth case, starting at the first: four of these side by side are the whole set
 //   npx tsx scripts/golden.mts --scripted         no model at all: checks this script itself, free
 //
 // The real system prompt, tool list and loop run with the chat's own model client. There is no database (a small one in memory) and the tools are
 // fakes: nothing is posted, sent, stored or charged to a workspace. A case that fails is tried once more. Exit 0 = all passed, 1 = a fault,
 // 2 = no key. Prints one line per case and the cost.
 //
-// Environment (names only): KURDGG_API_KEY; and as in production KURDGG_BASE_URL, KURDGG_MODEL, ANTHROPIC_WORKSPACE_ID.
+// Environment (names only): KURDGG_API_KEY; and as in production KURDGG_BASE_URL, KURDGG_MODEL, ANTHROPIC_WORKSPACE_ID and the on/off
+// switches (YOUTUBE_PUBLIC, TELEGRAM_ENABLED …): the prompt and the tool list follow them, so without them another product is tested.
 
 import { CASES } from "../tests/golden/cases";
 import { installMemoryDb, runGolden, scriptedModel, type GoldenResult } from "../tests/golden/harness";
 
 const scripted = process.argv.includes("--scripted");
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
-const cases = CASES.filter((c) => !only || c.name.includes(only));
+const shard = /^--shard=(\d+)\/(\d+)$/.exec(process.argv.find((a) => a.startsWith("--shard=")) ?? "");
+const cases = CASES.filter((c) => !only || c.name.includes(only)).filter((_, i) => !shard || i % Number(shard[2]) === Number(shard[1]) - 1);
 if (!cases.length) {
   console.error(`No case is named like "${only}".`);
   process.exit(1);

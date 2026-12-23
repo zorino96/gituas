@@ -58,7 +58,8 @@ export function termsLines(t: TikTokCampaignTerms, lang: Lang): { label: string;
     { label: c.who, value: who },
     ...(dropped.length ? [{ label: c.notAvailable, value: dropped.join(sep) }] : []),
     { label: c.post, value: `${t.post.caption || c.noCaption} (${t.via === "code" ? c.postCode : c.postLinked}: ${t.identity.name})` },
-    { label: w.boost.resultTitle, value: c.planSuggested(formatMoney(t.planDailyIqd, "IQD", lang)) },
+    // A plan made outside Iraq suggested no amount.
+    ...(t.planDailyIqd ? [{ label: w.boost.resultTitle, value: c.planSuggested(formatMoney(t.planDailyIqd, "IQD", lang)) }] : []),
   ];
 }
 

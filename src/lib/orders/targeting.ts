@@ -30,6 +30,8 @@ export interface PlatformTargeting {
   hours: number[];
   /** A sensible daily budget to start with, in IQD. */
   dailyIqd: [number, number];
+  /** Outside Iraq: dailyIqd is not for this shop and is not to be shown. */
+  noBudget?: boolean;
   /** True when the age range came from the shop's own Instagram followers. */
   fromFollowers: boolean;
   /** True when the gender came from the buyers' messages (no Instagram data). */
@@ -102,20 +104,27 @@ export function targetCities(buyerCities: string[], deliverCities: string[]): st
   return KRI;
 }
 
-export function targetingFor(profile: BuyerProfile, ig: IgAudience | null, deliverCities: string[], ai: AiAudience | null = null): Record<AdPlatform, PlatformTargeting> {
+export function targetingFor(
+  profile: BuyerProfile,
+  ig: IgAudience | null,
+  deliverCities: string[],
+  ai: AiAudience | null = null,
+  /** A shop opened outside Iraq gets no default place, language or dinar budget (`noBudget`). */
+  outside = false,
+): Record<AdPlatform, PlatformTargeting> {
   const ages = coreAges(ig?.ages);
   // Instagram's follower numbers win; without them, the buyers' messages when they make it plain.
   const igGender = coreGender(ig);
   const aiGender = ig?.women == null && (ai?.genderLean === "women" || ai?.genderLean === "men") ? ai.genderLean : null;
   const gender = igGender !== "all" ? igGender : (aiGender ?? "all");
   const interests = ai?.interests ?? [];
-  const locations = targetCities(profile.cities, deliverCities);
+  const locations = outside && !profile.cities.length && !deliverCities.length ? [] : targetCities(profile.cities, deliverCities);
   const hours = profile.hours.length ? profile.hours : DEFAULT_HOURS;
-  const languages = profile.languages.length ? profile.languages : ["ckb"];
+  const languages = profile.languages.length ? profile.languages : [outside ? "en" : "ckb"];
   const out = {} as Record<AdPlatform, PlatformTargeting>;
   for (const p of AD_PLATFORMS) {
     const [ageMin, ageMax] = ages ?? DEFAULT_AGE[p];
-    out[p] = { platform: p, ...PLATFORM[p], locations, ageMin, ageMax, gender, languages, interests, hours, fromFollowers: !!ages, genderFromMessages: gender === aiGender && aiGender !== null };
+    out[p] = { platform: p, ...PLATFORM[p], locations, ageMin, ageMax, gender, languages, interests, hours, fromFollowers: !!ages, genderFromMessages: gender === aiGender && aiGender !== null, ...(outside ? { noBudget: true } : {}) };
   }
   return out;
 }

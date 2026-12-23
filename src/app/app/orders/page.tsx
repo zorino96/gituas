@@ -54,6 +54,7 @@ export default async function OrdersPage() {
       orders={views}
       cityCards={stats.cityCards}
       week={stats.week}
+      outside={ws.region === "outside"}
       products={products.map((p) => ({
         id: p.id,
         name: p.name,

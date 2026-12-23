@@ -6,7 +6,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { CHECKOUT_WORDS } from "./checkout-words";
 import { mcpUsdFor } from "./mcp-offer";
 import { checkoutPrice, extendPaidUntil, formatUsdFixed, mcpDaysOf, mcpPlanOf, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, usdToIqd, type InvoiceProduct } from "./prices";
-import { refillQuotas } from "./refill";
+import { closeCreditPaid, refillQuotas } from "./refill";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
 
@@ -190,6 +190,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
     const refilled = applied && early && !carried && (inv.product === "SHOP" || inv.product === "AI" || inv.product === "MCP")
       ? (await refillQuotas(tx, { product: inv.product, plan: inv.plan, tenantId: inv.tenantId, storeId: inv.storeId, now })).refilled
       : false;
+    if (applied && (inv.product === "SHOP" || inv.product === "AI")) await closeCreditPaid(tx, inv.tenantId, now);
     await tx.auditLog.create({
       data: {
         tenantId: inv.tenantId,

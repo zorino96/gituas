@@ -188,6 +188,8 @@ export async function prepareTikTokCampaign(i: { tenantId: string; briefKey: str
   if (!saved) return { ok: false, error: "no_plan" };
   const brief = saved.brief;
   const form = formOf(brief, edits, "USD");
+  // A plan made outside Iraq names no place, and Gituas' create form has Iraqi ones only.
+  if (brief.noBudget && !form.places.length) return { ok: false, error: "gate" };
 
   const objectiveItem = itemOf(OBJECTIVES, form.objective);
   const objective = objectiveItem?.apiId as CreateObjective | undefined;

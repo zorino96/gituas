@@ -26,6 +26,27 @@ import { IceBreakersCard } from "./ice-breakers-card";
 import { iceWords } from "@/lib/i18n/ice-words";
 import { PARTNER_WORDS } from "@/lib/i18n/partner-words";
 
+/** The account's picture. Facebook's picture addresses expire: then the first letter of the name, never a broken image. */
+function AccountFace({ name, url }: { name: string; url: string | null }) {
+  const [broken, setBroken] = useState(false);
+  if (url && !broken) {
+    // The picture may have failed before this page's script ran, when onError was not listened to yet: the ref looks once.
+    const check = (el: HTMLImageElement | null) => {
+      if (el?.complete && el.naturalWidth === 0) setBroken(true);
+    };
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img ref={check} src={url} alt="" width={26} height={26} style={{ borderRadius: 13 }} referrerPolicy="no-referrer" onError={() => setBroken(true)} />;
+  }
+  return (
+    <span
+      aria-hidden="true"
+      style={{ display: "inline-grid", placeItems: "center", flex: "none", width: 26, height: 26, borderRadius: 13, background: "var(--sunken)", border: "1px solid var(--line)", color: "var(--muted)", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}
+    >
+      {Array.from(name.replace(/^[@/]+/, ""))[0] ?? "?"}
+    </span>
+  );
+}
+
 interface Conn {
   provider: "META_FACEBOOK" | "META_INSTAGRAM" | "TIKTOK" | "YOUTUBE" | "TIKTOK_ADS";
   label: string;
@@ -67,6 +88,7 @@ export function SettingsClient({
   igProfile = null,
   zone = null,
   partners = false,
+  outside = false,
 }: {
   account: { email: string | null; hasPassword: boolean };
   slug: string;
@@ -100,6 +122,8 @@ export function SettingsClient({
   zone?: { current: string; options: ZoneOption[] } | null;
   /** The link to the owner's Partners page: true only for the platform owner while PARTNERS_ENABLED is on. */
   partners?: boolean;
+  /** Opened outside Iraq: a WhatsApp number is written with + and the country code. */
+  outside?: boolean;
 }) {
   const t = useT();
   const lang = useLang();
@@ -127,7 +151,7 @@ export function SettingsClient({
     }
   };
   const connectHref = (provider: string) => `/api/oauth/${provider.toLowerCase()}/start?next=/app/${setupPending && (provider === "META_FACEBOOK" || provider === "META_INSTAGRAM") ? "setup" : "settings"}${ack ? "&ack=1" : ""}`;
-  const [raw, setRaw] = useState(whatsappNumber ? localForm(whatsappNumber) : "");
+  const [raw, setRaw] = useState(whatsappNumber ? (outside ? `+${whatsappNumber}` : localForm(whatsappNumber)) : "");
   const [saved, setSaved] = useState<string | null>(whatsappNumber);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const router = useRouter();
@@ -135,7 +159,7 @@ export function SettingsClient({
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
 
-  const preview = raw.trim() ? normalizePhone(raw) : null;
+  const preview = raw.trim() ? normalizePhone(raw, { outside }) : null;
   const handoff = origin ? `${origin}/w/${slug}` : `/w/${slug}`;
 
   function save() {
@@ -254,10 +278,7 @@ export function SettingsClient({
             {c.accounts.map((a) => (
               <div key={a.id} className="gm-target" style={{ paddingInlineStart: 18 }}>
                 <div className="gm-row" style={{ gap: 8 }}>
-                  {a.avatarUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.avatarUrl} alt="" width={26} height={26} style={{ borderRadius: 13 }} />
-                  )}
+                  <AccountFace name={a.name} url={a.avatarUrl} />
                   <small dir="auto">{a.name}</small>
                 </div>
                 <div className="gm-row" style={{ gap: 6 }}>
@@ -332,11 +353,11 @@ export function SettingsClient({
             setRaw(e.target.value);
             setMessage(null);
           }}
-          placeholder="0750 123 4567"
+          placeholder={outside ? "+1 555 010 0199" : "0750 123 4567"}
         />
         {preview && (
           <p className={`gm-hint gm-ltr ${preview.ok ? "" : "gm-err"}`}>
-            {preview.ok ? `wa.me/${preview.digits}` : s.numberInvalid}
+            {preview.ok ? `wa.me/${preview.digits}` : outside ? t.actions.settings.badWhatsappOutside : s.numberInvalid}
           </p>
         )}
       </div>

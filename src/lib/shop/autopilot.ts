@@ -5,6 +5,7 @@
 
 import { aiFor, type AiOptions } from "@/lib/ai/for-store";
 import type { Prisma } from "@/generated/prisma/client";
+import { isOutsideShop } from "@/lib/workspace/outside";
 import { completeJson } from "@/lib/ai/provider";
 import { db } from "@/lib/db";
 import { isJpegPath, isOwnBlobUrl } from "@/lib/merchant/caption";
@@ -34,15 +35,19 @@ export interface AutoDraft {
   at: string;
 }
 
-async function writeCaption(name: string, description: string | null, ai?: AiOptions, biz?: Profile | null): Promise<string> {
-  const about = profileLines(biz ?? null, { lang: biz?.language ?? "ckb", audience: "caption" });
-  const language = biz?.language === "ar" ? "Arabic (Iraqi, Arabic script)" : "Sorani Kurdish (Arabic script)";
+/** The language of an automatic post: the owner's choice; with none, English outside Iraq and Sorani in it. */
+type PostLang = "ckb" | "ar" | "en";
+
+async function writeCaption(name: string, description: string | null, lang: PostLang, outside: boolean, ai?: AiOptions, biz?: Profile | null): Promise<string> {
+  const about = profileLines(biz ?? null, { lang, audience: "caption" });
+  const language = lang === "en" ? "English" : lang === "ar" ? (outside ? "Arabic (Arabic script)" : "Arabic (Iraqi, Arabic script)") : "Sorani Kurdish (Arabic script)";
+  const shops = outside ? "small online shops" : "shops in Iraqi Kurdistan";
   // The call at the end follows what the owner wants from their page.
   const ending = biz?.goal === "grow" || biz?.goal === "monetize" ? "End with a call to follow the page." : "End with a call to message the page.";
   try {
     const { data } = await completeJson<{ text: string }>(
       {
-        system: 'You write short social media texts for shops in Iraqi Kurdistan. Reply with JSON only: {"text": "<the text>"}',
+        system: `You write short social media texts for ${shops}. Reply with JSON only: {"text": "<the text>"}`,
         user: `Write a ${language} caption for this product.
 Product: """${name.slice(0, 120)}"""
 ${description ? `About it: """${description.slice(0, 600)}"""` : ""}
@@ -69,12 +74,12 @@ ${about.length ? `About the business (confirmed by the owner):\n${about.join("\n
   return [name, description?.trim()].filter(Boolean).join("\n");
 }
 
-function priceLine(variants: { amountMinor: number; currency: string; inStock: boolean }[], lang: "ckb" | "ar" = "ckb"): string {
+function priceLine(variants: { amountMinor: number; currency: string; inStock: boolean }[], lang: PostLang = "ckb"): string {
   const live = variants.filter((v) => v.inStock && v.amountMinor > 0);
   if (!live.length) return "";
   const low = live.reduce((a, b) => (b.amountMinor < a.amountMinor ? b : a));
   const from = live.some((v) => v.currency === low.currency && v.amountMinor !== low.amountMinor);
-  return `💰 ${from ? (lang === "ar" ? "من " : "لە ") : ""}${formatMoney(low.amountMinor, low.currency, lang)}`;
+  return `💰 ${from ? (lang === "ar" ? "من " : lang === "en" ? "From " : "لە ") : ""}${formatMoney(low.amountMinor, low.currency, lang)}`;
 }
 
 async function runStore(store: {
@@ -115,10 +120,12 @@ async function runStore(store: {
   const full = usable.find((p) => p.id === product.id)!;
 
   const url = full.photos[0];
-  // Hashtags of the cities its buyers come from, in both scripts: how Kurdish shoppers find sellers.
-  const tags = cityHashtags(profile.cities).join(" ");
+  const outside = await isOutsideShop(store.tenantId);
+  // Hashtags of the cities its buyers come from, in both scripts: how Kurdish shoppers find sellers. None outside Iraq.
+  const tags = outside ? "" : cityHashtags(profile.cities).join(" ");
   const biz = await loadProfile(store.id);
-  const caption = [await writeCaption(full.name, full.description, aiFor(store), biz), priceLine(full.variants, biz?.language === "ar" ? "ar" : "ckb"), tags].filter(Boolean).join("\n\n");
+  const lang: PostLang = biz?.language ?? (outside ? "en" : "ckb");
+  const caption = [await writeCaption(full.name, full.description, lang, outside, aiFor(store), biz), priceLine(full.variants, lang), tags].filter(Boolean).join("\n\n");
   const draft: AutoDraft = { productId: full.id, caption, media: { url, pathname: new URL(url).pathname.slice(1), type: "IMAGE" }, at: new Date(now).toISOString() };
   await db.product.update({ where: { id: full.id }, data: { autoPostedAt: new Date(now) } });
   await db.store.update({ where: { id: store.id }, data: { autoDraft: draft as unknown as Prisma.InputJsonValue } });

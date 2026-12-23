@@ -66,3 +66,55 @@ it("knows yes in every language the shop answers in", () => {
   for (const y of ["بەڵێ", "باشە 🌷", "نعم", "تمام", "yes", "ok!", "👍"]) expect(isYes(y)).toBe(true);
   for (const n of ["نەخێر", "no", "بەڵێ بەڵام ناونیشانەکە گۆڕا"]) expect(isYes(n)).toBe(false);
 });
+
+// C6: a polite or doubled yes still confirms; a yes that goes on to change something never does.
+it("takes courtesy words and a second yes-word as part of the yes", () => {
+  for (const y of ["بەڵێ سوپاس", "بەڵێ دروستە", "بەڵێ، دەستت خۆش 🌷", "نعم شكرا", "نعم شكراً", "yes please", "Yes thank you!", "ok thanks 👍"]) expect(isYes(y), y).toBe(true);
+  for (const n of ["سوپاس", "thank you", "please", "بەڵێ بەڵام ناونیشانەکە گۆڕا", "yes but change the address", "yes, thanks, and one more", "no thanks"]) expect(isYes(n), n).toBe(false);
+});
+
+// C2: a second message handled at the same time finds the order already confirmed.
+it("keeps a confirmed order confirmed on a repeated yes", () => {
+  const confirmed = { ...fresh, customerName: "Aram", phone: "9647501234567", city: "erbil", address: "Ankawa", variantLabel: "L", collect: "done" };
+  const r = nextStep(confirmed, {}, "yes", ctx);
+  expect(r.step).toBe("done");
+  expect(r.order.collect).toBe("done");
+});
+
+// D1, D5: a buyer of a workspace opened outside Iraq.
+describe("an order outside Iraq", () => {
+  it("needs no city, shows none, and reaches done", () => {
+    const d = { name: "John", phone: "12125550199", address: "12 Main Street, Chicago", variant: "L" };
+    const r = nextStep({ ...fresh, collect: "ask" }, d, "...", { ...ctx, outside: true });
+    expect(r.step).toBe("confirm");
+    expect(r.reply).not.toContain("City");
+    expect(r.reply).toContain("Mobile number: +12125550199");
+    expect(nextStep(r.order, {}, "yes", { ...ctx, outside: true }).step).toBe("done");
+    expect(missingFields({ ...fresh, collect: "ask" }, "ari.shop", inStock, true)).toEqual(["name", "phone", "address"]);
+  });
+  it("never takes a date or a postcode with its +4 for the phone", () => {
+    expect(parseDetails({ phone: null }, "12 Main Street, Springfield 62704-1234", inStock, true).phone).toBeUndefined();
+    expect(parseDetails({ phone: null }, "please deliver on 2026-12-30", inStock, true).phone).toBeUndefined();
+    expect(parseDetails({ phone: null }, "Boston 02134-1000, 555-123-4567", inStock, true).phone).toBe("555-123-4567");
+  });
+  it("ignores Iraqi governorate names in the text", () => {
+    expect(parseDetails({ city: "babil" }, "Babil Road, London", inStock, true).city).toBeUndefined();
+  });
+  it.each([
+    ["07911 123456", "07911 123456"],
+    ["(212) 555-0199", "(212) 555-0199"],
+    ["5551234567", "555 1234567"],
+    ["+44 7911 123456", "447911123456"],
+    ["٠٧٩١١١٢٣٤٥٦", "07911123456"],
+  ])("keeps %s as %s, never with 964", (written, kept) => {
+    expect(parseDetails({ phone: written }, "", inStock, true)).toEqual({ phone: kept });
+    expect(parseDetails(null, written, inStock, true).phone).toBe(kept);
+  });
+  it("does not read a house number or a postcode as a phone", () => {
+    expect(parseDetails(null, "12 Main Street, 60601", inStock, true)).toEqual({});
+    expect(parseDetails({ phone: "12345" }, "", inStock, true)).toEqual({ badPhone: true });
+  });
+  it("leaves an Iraqi shop's numbers as they were", () => {
+    expect(parseDetails({ phone: "07911 123456" }, "", inStock).phone).toBe("9647911123456");
+  });
+});

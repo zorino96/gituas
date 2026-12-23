@@ -8,6 +8,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { useInAppBrowser } from "./in-app";
 import { OpenInBrowser } from "./open-in-browser";
+import { AgreeLine } from "./agree-line";
 
 /** Sign-in for the merchant app: email and password, Google when configured, and GitHub (the owner's own sign-in). */
 export function MerchantLogin({
@@ -101,6 +102,8 @@ export function MerchantLogin({
             {pending ? t.auth.login.submitting : t.auth.common.signIn}
           </button>
         </form>
+        {/* The Google and GitHub buttons here open an account for someone who has none. */}
+        <AgreeLine />
       </div>
 
       <p className="gm-sub" style={{ textAlign: "center", marginTop: 16 }}>
