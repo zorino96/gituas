@@ -49,14 +49,14 @@
     "paragraphs": [
      "It is one AI video ad that Gituas makes automatically once a day, so you do not have to start each one by hand. The automatic schedule is one video a day; videos you start yourself follow the plan's monthly number instead.",
      "An automatic video is also an AI video ad, so it is paid from the AI credit like the others. One video every day uses the credit faster, and it stops when the credit is used up.",
-     "Automatic videos draw on the same shared monthly AI allowance as the other AI features. When it is used up, AI features pause until next month, while fixed replies and rules keep answering.",
+     "Automatic videos draw on the same shared monthly AI allowance as the other AI features. When it is used up, AI features pause (renewing your plan or topping up your balance lets them go on at once), while fixed replies and rules keep answering.",
      "Check the daily videos the same way you check one you start yourself."
     ]
    },
    {
     "h2": "Which plans include AI video ads?",
     "paragraphs": [
-     "Basic, Pro and Max include AI video ads; Free does not. Each plan sets how many AI video ads you can make in a month, and all AI features share the same credit; when it is used up they pause until next month or until you top up, while fixed replies and rules keep answering.",
+     "Basic, Pro and Max include AI video ads; Free does not. Each plan sets how many AI video ads you can make in a month, and all AI features share the same credit; when it is used up they pause (renewing your plan or topping up your balance lets them go on at once), while fixed replies and rules keep answering.",
      "Plans are priced in US dollars. You pay through Wayl with a bank card (Visa, Mastercard or another credit card). A paid plan that is not renewed falls back to Free. The plans:"
     ],
     "bullets": [
@@ -137,7 +137,7 @@
    },
    {
     "q": "How many AI video ads can I make a month?",
-    "a": "It depends on your plan. Each paid plan has a monthly number of AI video ads, and every video also uses AI credit. When the credit is used up, AI features pause until next month or until you top up."
+    "a": "It depends on your plan. Each paid plan has a monthly number of AI video ads, and every video also uses AI credit. When the credit is used up, AI features pause (renewing your plan or topping up your balance lets them go on at once)."
    },
    {
     "q": "Can Gituas make a video every day?",
@@ -202,14 +202,14 @@
     "paragraphs": [
      "یەک ڤیدیۆی ڕیکلامی زیرەکی دەستکردە کە گیتواس بە خۆکاری ڕۆژانە جارێک دروستی دەکات، بۆ ئەوەی پێویست نەبێت هەر یەکێکیان خۆت دەستی پێ بکەیت. خشتەی خۆکارەکە ڕۆژانە یەک ڤیدیۆیە؛ ئەو ڤیدیۆیانەی خۆت دەستیان پێ دەکەیت بە ژمارەی مانگانەی پلانەکە دیاری دەکرێن.",
      "ڤیدیۆی خۆکاریش ڤیدیۆی ڕیکلامی AIیە، بۆیە وەک ئەوانی تر لە باڵانسی AI دەدرێت. ئەگەر هەموو ڕۆژێک یەکێک دروست بکرێت باڵانسەکە خێراتر بەکار دێت، و کاتێک تەواو بوو دەوەستێت.",
-     "ڤیدیۆ خۆکارەکانیش هەمان بڕی مانگانەی هاوبەشی زیرەکی دەستکرد بەکاردەهێنن کە بەشەکانی دیکەی زیرەکی دەستکرد بەکاری دەهێنن. کاتێک ئەو بڕە تەواو دەبێت، بەشەکانی زیرەکی دەستکرد هەتا مانگی داهاتوو دەوەستن، و وەڵامە جێگیرەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە.",
+     "ڤیدیۆ خۆکارەکانیش هەمان بڕی مانگانەی هاوبەشی زیرەکی دەستکرد بەکاردەهێنن کە بەشەکانی دیکەی زیرەکی دەستکرد بەکاری دەهێنن. کاتێک ئەو بڕە تەواو دەبێت، بەشەکانی زیرەکی دەستکرد دەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار)، و وەڵامە جێگیرەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە.",
      "ڤیدیۆکانی ڕۆژانەش بە هەمان شێوەی ئەوانەی خۆت دروستیان دەکەیت بپشکنە."
     ]
    },
    {
     "h2": "کام پلانەکان ڤیدیۆی ڕیکلامی AIیان تێدایە؟",
     "paragraphs": [
-     "بنەڕەت، پرۆ و ماکس ڤیدیۆی ڕیکلامی AIیان تێدایە؛ پلانی بەخۆڕایی نایانگرێتەوە. هەر پلانێک ژمارەیەکی مانگانە بۆ ڤیدیۆی ڕیکلامی AI دیاری دەکات، و هەموو بەشەکانی AI یەک باڵانس بەکار دەهێنن؛ کاتێک تەواو دەبێت تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن، لە کاتێکدا وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن.",
+     "بنەڕەت، پرۆ و ماکس ڤیدیۆی ڕیکلامی AIیان تێدایە؛ پلانی بەخۆڕایی نایانگرێتەوە. هەر پلانێک ژمارەیەکی مانگانە بۆ ڤیدیۆی ڕیکلامی AI دیاری دەکات، و هەموو بەشەکانی AI یەک باڵانس بەکار دەهێنن؛ کاتێک تەواو دەبێت دەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار)، لە کاتێکدا وەڵامە جێگیرەکان و یاساکان بەردەوام دەبن.",
      "نرخی پلانەکان بە دۆلاری ئەمریکییە. پارە لە ڕێگەی Wayl دەدەیت بە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر). پلانێکی پارەدار کە نوێ نەکرێتەوە دەگەڕێتەوە بۆ پلانی بەخۆڕایی. پلانەکان:"
     ],
     "bullets": [
@@ -290,7 +290,7 @@
    },
    {
     "q": "لە مانگێکدا چەند ڤیدیۆی ڕیکلامی زیرەکی دەستکرد دروست دەکرێت؟",
-    "a": "بەندە بە پلانەکەتەوە. هەر پلانێکی پارەدار ژمارەیەکی مانگانەی ڤیدیۆی ڕیکلامی AIی هەیە، و هەر ڤیدیۆیەکیش لە باڵانسی AI دەدرێت. کاتێک باڵانسەکە تەواو دەبێت تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن."
+    "a": "بەندە بە پلانەکەتەوە. هەر پلانێکی پارەدار ژمارەیەکی مانگانەی ڤیدیۆی ڕیکلامی AIی هەیە، و هەر ڤیدیۆیەکیش لە باڵانسی AI دەدرێت. کاتێک باڵانسەکە تەواو دەبێت تایبەتمەندییەکانی AI دەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار)."
    },
    {
     "q": "ئایا گیتواس ڕۆژانە ڤیدیۆ دروست دەکات؟",
@@ -355,14 +355,14 @@
     "paragraphs": [
      "هو إعلان فيديو واحد بالذكاء الاصطناعي يصنعه Gituas تلقائياً مرة في اليوم، فلا تحتاج إلى بدء كل واحد يدوياً. والجدول التلقائي فيديو واحد في اليوم؛ أما الفيديوهات التي تبدؤها بنفسك فيحدد عددها الشهري ما تتضمنه خطتك.",
      "الفيديو التلقائي هو أيضاً إعلان فيديو بالذكاء الاصطناعي، لذلك يُدفع من الرصيد كغيره. وصنع فيديو كل يوم يستهلك الرصيد أسرع، ويتوقف عند نفاده.",
-     "تستمد الفيديوهات التلقائية من حصة الذكاء الاصطناعي الشهرية المشتركة نفسها التي تستخدمها بقية ميزات الذكاء الاصطناعي. وعند انتهائها تتوقف ميزات الذكاء الاصطناعي إلى الشهر التالي، بينما تواصل الردود الثابتة والقواعد الإجابة.",
+     "تستمد الفيديوهات التلقائية من حصة الذكاء الاصطناعي الشهرية المشتركة نفسها التي تستخدمها بقية ميزات الذكاء الاصطناعي. وعند انتهائها تتوقف ميزات الذكاء الاصطناعي (ويعيدها فوراً تجديد خطتك أو شحن رصيدك)، بينما تواصل الردود الثابتة والقواعد الإجابة.",
      "راجع الفيديوهات اليومية بالطريقة نفسها التي تراجع بها فيديو بدأته بنفسك."
     ]
    },
    {
     "h2": "أي الخطط تتضمن إعلانات الفيديو بالذكاء الاصطناعي؟",
     "paragraphs": [
-     "تتضمنها الأساسية والاحترافية وماكس، ولا تتضمنها الخطة المجانية. تحدد كل خطة عدد إعلانات الفيديو التي يمكنك صنعها في الشهر، وتتشارك كل ميزات الذكاء الاصطناعي الرصيد نفسه؛ وعند نفاده تتوقف حتى الشهر التالي أو حتى تشحن رصيدك، بينما تواصل الردود الثابتة والقواعد الإجابة.",
+     "تتضمنها الأساسية والاحترافية وماكس، ولا تتضمنها الخطة المجانية. تحدد كل خطة عدد إعلانات الفيديو التي يمكنك صنعها في الشهر، وتتشارك كل ميزات الذكاء الاصطناعي الرصيد نفسه؛ وعند نفاده تتوقف (ويعيدها فوراً تجديد خطتك أو شحن رصيدك)، بينما تواصل الردود الثابتة والقواعد الإجابة.",
      "أسعار الخطط بالدولار الأمريكي. تدفع عبر Wayl بواسطة بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). الخطة المدفوعة التي لا تُجدَّد تعود إلى الخطة المجانية. الخطط:"
     ],
     "bullets": [
@@ -443,7 +443,7 @@
    },
    {
     "q": "كم إعلان فيديو بالذكاء الاصطناعي أستطيع صنعه في الشهر؟",
-    "a": "يعتمد على خطتك. لكل خطة مدفوعة عدد شهري من إعلانات الفيديو بالذكاء الاصطناعي، وكل فيديو يستهلك أيضاً من رصيد الذكاء الاصطناعي. وعند نفاد الرصيد تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي أو حتى تشحن رصيدك."
+    "a": "يعتمد على خطتك. لكل خطة مدفوعة عدد شهري من إعلانات الفيديو بالذكاء الاصطناعي، وكل فيديو يستهلك أيضاً من رصيد الذكاء الاصطناعي. وعند نفاد الرصيد تتوقف ميزات الذكاء الاصطناعي (ويعيدها فوراً تجديد خطتك أو شحن رصيدك)."
    },
    {
     "q": "هل يستطيع Gituas صنع فيديو كل يوم؟",

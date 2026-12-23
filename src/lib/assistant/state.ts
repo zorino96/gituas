@@ -8,7 +8,7 @@ import { workspaceVideos } from "@/lib/advideo/limits";
 import { imageEnabled } from "@/lib/ai/image";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
-import { aiNotInPlan, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
+import { aiNotInPlan, allowanceComesBack, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
 import { REPLIES_MESSAGES_ONLY } from "@/lib/shop/reply-switches";
 import { db } from "@/lib/db";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
@@ -140,7 +140,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       ? { nothingConnected: "No account is connected yet. When the person asks for anything that needs one (post, reply, orders, comments, messages, selling), call show_accounts in the same turn so the Connect buttons are under your answer, and say in one or two sentences that they press Connect for Facebook, Instagram, TikTok or WhatsApp first. Never answer with only questions." }
       : {}),
     // The words allowance is real on every plan (Free has a small one) and can be used up. Only a workspace with no allowance at all reads as none.
-    aiAllowance: allowance && !aiNotInPlan(allowance) ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100) } : null,
+    aiAllowance: allowance && !aiNotInPlan(allowance) ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100), fullAgain: allowanceComesBack(allowance) } : null,
     // AI pictures and videos are a separate question: a Free plan has none of them ("comes with a paid plan"), which is not "used up".
     aiPicturesAndVideosNotInPlan: notInPlan ? `${notInPlan} Give the Upgrade link (get_plan).` : undefined,
     aiVideos: media.videos ? undefined : videos ? { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left, blockedUntilTomorrow: videos.today.used >= videos.today.max ? true : undefined } : undefined,

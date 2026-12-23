@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { currentWorkspace, requireWorkspace } from "../data";
+import { mayBuyShopPlan } from "@/lib/billing/legacy-shop";
 import { mcpUsdFor } from "@/lib/billing/mcp-offer";
 import { loadAiBilling } from "@/lib/billing/ai-state";
 import { planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-models";
@@ -15,6 +16,7 @@ import { TrialNote } from "../trial-note";
 import { AiBilling } from "./ai-billing";
 import { BillingClient } from "./billing-client";
 import { storeChips } from "./chips";
+import { coversMoreThanAPeriod } from "./pay-note";
 import { loadAccounts, loadInvoices, settlePending, settleReturn } from "./load";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +48,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
 
   // Shop plans are listed only for a workspace that holds one now or has paid for one before (so a lapsed payer can renew).
-  const paidShopBefore = stores.some((s) => s.plan !== "FREE") || (await db.invoice.count({ where: { tenantId: ws.id, product: "SHOP", status: "PAID" } }).catch(() => 0)) > 0;
+  const paidShopBefore = await mayBuyShopPlan(ws.id).catch(() => stores.some((s) => s.plan !== "FREE"));
   const [ai, mcpUsd] = await Promise.all([loadAiBilling(ws.id), mcpUsdFor(ws.id)]);
   const plans = aiPlansOnSale().map((d) => d.code as AiPlan).map((code) => ({
     code,
@@ -68,6 +70,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           result,
           aiPlan: ai.aiPlan,
           aiPaidUntil: ai.aiPaidUntil ? ai.aiPaidUntil.toISOString() : null,
+          aiCovered: coversMoreThanAPeriod(ai.aiPaidUntil),
           mcpPlan: ai.mcpPlan,
           mcpUsd,
           mcpPaidUntil: ai.mcpPaidUntil ? ai.mcpPaidUntil.toISOString() : null,

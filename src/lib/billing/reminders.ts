@@ -73,7 +73,7 @@ export function isLowCredit(totalUsd: number, usedUsd: number, creditUsd: number
   return left < totalUsd * LOW_CREDIT_SHARE;
 }
 
-/** The end of the usage month (UTC, the same month key the AI meter uses): the "period" a low-credit reminder is once per. */
+/** The end of the usage month (UTC, the same month key the AI meter uses): the "period" a low-credit reminder is once per when the allowance came with no payment. */
 export function usageMonthEnd(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 }

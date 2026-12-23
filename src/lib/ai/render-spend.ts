@@ -1,6 +1,6 @@
 // What a render costs, taken out of the AI credit of a workspace on a paid Gituas AI plan: an AI video (voice and
 // storage), an AI picture and a buyer voice note read. It follows the AI plan's normal order (src/lib/ai/meter.ts):
-// the monthly allowance first, then the top-up balance at cost plus the top-up margin (credit.ts), never below zero.
+// the allowance first (meter.ts budgetOf), then the top-up balance at cost plus the top-up margin (credit.ts), never below zero.
 //
 // Only a workspace with a paid AI plan spends credit on renders. A workspace on a legacy store plan, a lapsed or Free
 // plan, or a test account (UNLIMITED) is left exactly as it was: its renders are limited by counts only, and its
@@ -11,9 +11,10 @@
 import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/month";
 import { RENDER_USD } from "@/lib/billing/economics";
-import { aiPlanOf, limitsOf, plansOf } from "@/lib/shop/tenant-plans";
+import { aiPlanOf, plansOf } from "@/lib/shop/tenant-plans";
 import { addCredit, creditCharge, creditOf } from "./credit";
-import { CREDIT_PAID, OPTIONAL_SHARE, spentOf, takeCredit, TOTAL } from "./meter";
+import { addSpend, budgetOf, CREDIT_PAID, OPTIONAL_SHARE, takeCredit, TOTAL } from "./meter";
+import { aiPeriodOf, PERIOD_CREDIT, PERIOD_TOTAL, periodKey } from "./period";
 
 export type RenderKind = keyof typeof RENDER_USD;
 
@@ -32,7 +33,7 @@ export async function rendersSpendCredit(scope: string): Promise<boolean> {
 /**
  * Whether a render of `costUsd` fits, and how much of it the top-up balance would pay (in USD, with the margin).
  * Pure, so the rule is tested without a database. Like an optional text call (chooseTier) a render stops at
- * OPTIONAL_SHARE of the monthly allowance, which keeps the rest for the work that must go on; only when the whole
+ * OPTIONAL_SHARE of the allowance, which keeps the rest for the work that must go on; only when the whole
  * allowance is spent does the top-up balance pay, and a balance that cannot cover the whole render refuses it.
  */
 export function decideRenderCharge(i: { allowanceUsd: number; spentMicro: number; creditUsd: number; costUsd: number }): { ok: true; creditUsd: number } | { ok: false } {
@@ -68,23 +69,15 @@ export async function chargeRender(scope: string, kind: RenderKind): Promise<Ren
  * when ok.
  */
 export async function chargeAllowance(scope: string, costUsd: number): Promise<RenderCharge> {
-  const [limit, spent, credit] = await Promise.all([limitsOf(scope), spentOf(scope), creditOf(scope)]);
-  const d = decideRenderCharge({ allowanceUsd: limit.aiUsd, spentMicro: spent.total, creditUsd: credit, costUsd });
+  const [budget, credit] = await Promise.all([budgetOf(scope), creditOf(scope)]);
+  const d = decideRenderCharge({ allowanceUsd: budget.aiUsd, spentMicro: budget.spent.total, creditUsd: credit, costUsd });
   if (!d.ok) return { ok: false };
   const cost = micro(costUsd);
   // What the balance pays is not counted in the allowance (meter.ts). It is taken first, so a refused render counts nothing.
-  const overflow = d.creditUsd > 0 ? cost - Math.max(0, Math.min(cost, micro(limit.aiUsd) - spent.total)) : 0;
+  const overflow = d.creditUsd > 0 ? cost - Math.max(0, Math.min(cost, micro(budget.aiUsd) - budget.spent.total)) : 0;
   if (overflow > 0 && !(await takeCredit(scope, d.creditUsd))) return { ok: false };
-  const month = monthKey();
-  const bump = (metric: string, count: number) =>
-    db.usage.upsert({
-      where: { tenantId_month_metric: { tenantId: scope, month, metric } },
-      create: { tenantId: scope, month, metric, count },
-      update: { count: { increment: count } },
-    });
   try {
-    await bump(TOTAL, cost - overflow);
-    if (overflow > 0) await bump(CREDIT_PAID, overflow);
+    await addSpend(scope, budget.period, { total: cost - overflow, credit: overflow });
   } catch (e) {
     if (overflow > 0) await addCredit(scope, d.creditUsd);
     throw e;
@@ -127,8 +120,8 @@ export async function refundVideoRender(scope: string, story: boolean, at: Date 
 }
 
 /**
- * Gives a render's cost back (it never came out and nothing was billed to us), to the month it was charged in.
- * What went past the monthly allowance is given back to the top-up balance first, at what it was charged.
+ * Gives a render's cost back (it never came out and nothing was billed to us), to the month or period it was charged in.
+ * What went past the allowance is given back to the top-up balance first, at what it was charged.
  */
 export async function refundRender(scope: string, kind: RenderKind, at: Date = new Date()): Promise<void> {
   try {
@@ -140,7 +133,7 @@ export async function refundRender(scope: string, kind: RenderKind, at: Date = n
 }
 
 /**
- * Takes up to `wanted` off one monthly counter and says how much was really taken. Never below zero, and the update only
+ * Takes up to `wanted` off one counter and says how much was really taken. Never below zero, and the update only
  * happens while that much is still there, so two refunds at once cannot take the same micro-dollars.
  */
 async function takeCounted(scope: string, month: string, metric: string, wanted: number): Promise<number> {
@@ -154,16 +147,38 @@ async function takeCounted(scope: string, month: string, metric: string, wanted:
   return 0;
 }
 
+/** The paid period that was running at `at`: the latest one that had started by then and in which anything was counted. */
+async function periodKeyAt(scope: string, at: Date): Promise<string | undefined> {
+  const rows = await db.usage.findMany({ where: { tenantId: scope, metric: { in: [PERIOD_TOTAL, PERIOD_CREDIT] } }, select: { month: true } });
+  return rows.map((r) => r.month).filter((m) => m <= periodKey(at)).sort().at(-1);
+}
+
 /**
  * Gives back what chargeAllowance took (the call it paid for was never made or failed before the provider billed it). What the
- * top-up balance paid this month goes back to the balance first, the rest comes off the allowance counter. Never throws.
+ * top-up balance paid goes back to the balance first, the rest comes off the allowance counter. `at` is when it was charged:
+ * inside the running paid period the period's rows are corrected with the month's; from before it (a renewal while the call ran),
+ * the balance gets back what it paid then and only the month's record is corrected, so a new allowance is never enlarged by an old
+ * charge. Never throws.
  */
 export async function refundAllowance(scope: string, costUsd: number, at: Date = new Date()): Promise<void> {
   try {
     const month = monthKey(at);
     const cost = micro(costUsd);
-    const toBalance = await takeCounted(scope, month, CREDIT_PAID, cost);
-    if (toBalance > 0) await addCredit(scope, creditCharge(toBalance / 1e6));
+    const period = await aiPeriodOf(scope);
+    if (period && at.getTime() < period.start.getTime()) {
+      const before = await periodKeyAt(scope, at);
+      const paid = before ? await takeCounted(scope, before, PERIOD_CREDIT, cost) : 0;
+      if (paid > 0) await addCredit(scope, creditCharge(paid / 1e6));
+      await takeCounted(scope, month, TOTAL, cost - paid);
+      return;
+    }
+    const toBalance = period ? await takeCounted(scope, period.key, PERIOD_CREDIT, cost) : await takeCounted(scope, month, CREDIT_PAID, cost);
+    if (toBalance > 0) {
+      await addCredit(scope, creditCharge(toBalance / 1e6));
+      // The month's row of what the balance paid goes down too, or it would be given back again once the period is over.
+      if (period) await takeCounted(scope, month, CREDIT_PAID, toBalance);
+    }
+    if (period) await takeCounted(scope, period.key, PERIOD_TOTAL, cost - toBalance);
     await takeCounted(scope, month, TOTAL, cost - toBalance);
   } catch {
     /* a refund that cannot be written is a few cents the customer keeps spent; never break the caller */

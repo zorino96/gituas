@@ -1,11 +1,13 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 
-import { maxPlanOpen, formatUsdFixed, MCP_YEAR_PLAN, planLabel, TOPUP_USD, usdPriceFor } from "@/lib/billing/prices";
+import { checkoutPrice, maxPlanOpen, formatUsdFixed, MCP_YEAR_PLAN, planLabel, TOPUP_USD, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
 import { mcpUsdFor } from "@/lib/billing/mcp-offer";
 import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { unitsFor } from "@/lib/billing/units";
 import { waylConfigured } from "@/lib/billing/wayl";
+import { mayBuyShopPlan } from "@/lib/billing/legacy-shop";
+import { whatPayingDoes } from "@/lib/billing/what-paying-does";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
@@ -13,6 +15,7 @@ import { planChatModelLabels, planChatsPerMonth } from "@/lib/billing/plan-model
 import { AI_PLAN_LIMITS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
 import { confirmNext, resolvePayWorkspace } from "@/lib/billing/pay-link";
 import { listWorkspaces, requireWorkspace } from "../../data";
+import { payNote } from "../pay-note";
 import { ConfirmButton } from "./confirm-button";
 
 export const dynamic = "force-dynamic";
@@ -59,13 +62,22 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const usd = product === "MCP" ? await mcpUsdFor(ws.id, plan) : listed;
 
   let storeId: string | null = null;
+  let storePlan: string | undefined;
   if (product === "SHOP") {
     const store = typeof sp.store === "string" && sp.store ? await db.store.findFirst({ where: { id: sp.store, tenantId: ws.id }, select: { id: true, plan: true } }).catch(() => null) : null;
-    if (!store || store.plan === "UNLIMITED") return bad;
+    if (!store || store.plan === "UNLIMITED" || !(await mayBuyShopPlan(ws.id).catch(() => false))) return bad;
     if (plan === "MAX" && !maxPlanOpen() && store.plan !== "MAX") return bad;
     storeId = store.id;
+    storePlan = store.plan;
   }
 
+  // What this payment does to what already runs, said before the money moves. A top-up runs for no period.
+  const preview = product === "CREDITS" ? null : await whatPayingDoes({ tenantId: ws.id, product, plan, storeId });
+  const note = product !== "CREDITS" && preview ? payNote(preview, product, plan, tr, lang) : null;
+  // Paid for longer than a new period: a payment now would only shorten it, so there is nothing to pay with.
+  const covered = preview?.kind === "covered";
+  // The dinar the card is charged, worked out exactly as startCheckout does it.
+  const iqd = product === "MCP" ? usdToIqd(usd) : checkoutPrice(product, plan, storePlan);
 
   const isPlan = product !== "CREDITS";
   const name = product === "MCP" ? planLabel(`MCP_${plan}`, lang) : product === "CREDITS" ? `${a.topUp} · ${formatUsdFixed(TOPUP_USD[plan])}` : planLabel(plan, lang);
@@ -101,6 +113,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
         <p className="gm-plan-name kufi">{name}</p>
         <p className="gm-hint" style={{ marginTop: 2 }}>{product === "MCP" && plan === MCP_YEAR_PLAN ? mcpYearLine(lang, tr.fmt.num) : isPlan ? c.monthly : c.oneTime}</p>
         <p className="gm-pay-price gm-ltr" dir="ltr">{formatUsdFixed(usd)}</p>
+        {!covered && iqd != null && <p className="gm-hint">{c.dinar(tr.fmt.num(iqd), formatUsdFixed(usd))}</p>}
         <p className="gm-hint">{c.payNote}</p>
         <ul className="gm-feats" style={{ marginTop: 14 }}>
           {facts.map((f) => (
@@ -109,9 +122,14 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
             </li>
           ))}
         </ul>
-        <ConfirmButton product={product as Product} plan={plan} storeId={storeId} tenantId={ws.id} disabled={!waylConfigured()} label={c.cont} notReady={b.notReady} />
-        <p className="gm-hint gm-pay-note">{c.methods}</p>
-        <p className="gm-hint gm-pay-note">{c.goesToWayl}</p>
+        {note && <p className="gm-note" style={{ marginTop: 12 }}>{note}</p>}
+        {!covered && (
+          <>
+            <ConfirmButton product={product as Product} plan={plan} storeId={storeId} tenantId={ws.id} disabled={!waylConfigured()} label={c.cont} notReady={b.notReady} />
+            <p className="gm-hint gm-pay-note">{c.methods}</p>
+            <p className="gm-hint gm-pay-note">{c.goesToWayl}</p>
+          </>
+        )}
       </div>
       {back}
     </div>

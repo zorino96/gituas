@@ -22,7 +22,8 @@ export const key = (metric: string, scope = "t1") => `${scope}|${monthKey()}|${m
 export const count = (metric: string) => st.usage.get(key(metric)) ?? 0;
 export const balance = () => st.tenant.aiCreditUsd as number;
 
-const tick = () => new Promise<void>((r) => setTimeout(r, 0));
+// setImmediate, not a timer: still one turn of the event loop, and fast enough for the random payment histories.
+const tick = () => new Promise<void>((r) => setImmediate(r));
 const at = (w: Row) => `${w.tenantId}|${w.month}|${w.metric}`;
 const matches = (row: Row, where: Row) =>
   Object.entries(where).every(([k, v]) => {
@@ -42,8 +43,9 @@ export function fakeDbModule() {
   const db = {
     usage: {
       findUnique: async () => ({ count: 1 }), // the welcome gift counts as already given
-      findMany: async ({ where }: { where: { tenantId: string; month: string; metric: { in: string[] } } }) => {
+      findMany: async ({ where }: { where: { tenantId: string; month?: string; metric: { in: string[] } } }) => {
         await tick();
+        if (!where.month) return [...st.usage].map(([k, count]) => ({ k: k.split("|"), count })).filter(({ k }) => k[0] === where.tenantId && where.metric.in.includes(k[2])).map(({ k, count }) => ({ month: k[1], metric: k[2], count }));
         return where.metric.in.map((metric) => ({ metric, k: at({ ...where, metric }) })).filter((r) => st.usage.has(r.k)).map((r) => ({ metric: r.metric, count: st.usage.get(r.k)! }));
       },
       upsert: async ({ where, create, update }: { where: { tenantId_month_metric: Row }; create: { count: number }; update: { count: { increment: number } } }) => {
@@ -71,6 +73,7 @@ export function fakeDbModule() {
     },
     store: {
       findMany: async () => st.stores.map((s) => ({ ...s })),
+      findFirst: async ({ where }: { where: { id?: string; plan?: { not: string } } }) => st.stores.find((s) => (where.id === undefined || s.id === where.id) && (!where.plan || s.plan !== where.plan.not)) ?? null,
       findUnique: async ({ where }: { where: { id: string } }) => st.stores.find((s) => s.id === where.id) ?? null,
       update: async ({ where, data }: { where: { id: string }; data: Row }) => void Object.assign(st.stores.find((s) => s.id === where.id)!, data),
     },

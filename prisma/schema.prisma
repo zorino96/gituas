@@ -452,6 +452,9 @@ model Tenant {
   gituasPlan            String?
   /// When the paid AI plan lapses; null = never paid. Past = back on Free.
   gituasPaidUntil       DateTime?
+  /// The stretch the last payment of the AI plan opened: one payment, one allowance (src/lib/ai/period.ts). Null = given by hand, the allowance follows the calendar month.
+  gituasPeriodStart     DateTime?
+  gituasPeriodEnd       DateTime?
   /// MCP plan code (UNLIMITED); null = Free (30 write actions a month).
   mcpPlan               String?
   mcpPaidUntil          DateTime?

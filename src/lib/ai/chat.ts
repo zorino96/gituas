@@ -62,10 +62,10 @@ export interface ChatStepResult {
   costUsd?: number | null;
 }
 
-/** The allowance of the month is used up (chat stops at the optional share of it). */
+/** The allowance is used up (chat stops at the optional share of it). */
 export class AllowanceExhausted extends Error {
   constructor() {
-    super("this month's AI allowance is used up");
+    super("the AI allowance is used up");
     this.name = "AllowanceExhausted";
   }
 }

@@ -19,7 +19,7 @@ vi.mock("@/lib/billing/wayl", async (original) => {
 vi.mock("@/app/app/data", () => ({ loadConnections: async () => [] }));
 
 import { settlePending } from "@/app/app/billing/load";
-import { chooseTier, CREDIT_PAID, recordCostUsd, TOTAL } from "@/lib/ai/meter";
+import { allowanceOf, chooseTier, CREDIT_PAID, recordCostUsd, TOTAL } from "@/lib/ai/meter";
 import { refundAllowance } from "@/lib/ai/render-spend";
 import { confirmInvoice, INVOICE_TTL_MS } from "@/lib/billing/invoices";
 import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
@@ -46,8 +46,9 @@ describe("a plan paid for after the balance was used (B1)", () => {
     await recordCostUsd(meter, AI_PLAN_LIMITS.BASIC.aiUsd);
     await recordCostUsd(meter, 7.7);
     expect(await confirmInvoice(invoice("a"))).toBe("paid");
-    // $7.70 with the margin is $10.01: the last cent was not paid, and only that stays counted.
-    expect(count(TOTAL)).toBe(7_700_000 - Math.floor((10 / 1.3) * 1e6));
+    // $7.70 with the margin is $10.01: the last cent was not paid, and only that is counted in the month's cost besides the plan.
+    expect(count(TOTAL)).toBe(FULL + 7_700_000 - Math.floor((10 / 1.3) * 1e6));
+    expect((await allowanceOf(meter)).usedUsd).toBe(0);
     expect(count(CREDIT_PAID)).toBe(0);
     expect(await chooseTier(meter, "haiku")).toBe("haiku");
   });
@@ -58,7 +59,7 @@ describe("a plan paid for after the balance was used (B1)", () => {
     st.usage.set(`t1|${new Date().toISOString().slice(0, 7)}|${TOTAL}`, 80_000); // Free allowance used up
     await recordCostUsd(meter, 5);
     await confirmInvoice(invoice("a"));
-    expect(count(TOTAL)).toBeLessThan(FULL * 0.1);
+    expect((await allowanceOf(meter)).usedUsd).toBe(0);
     expect(count(CREDIT_PAID)).toBe(0);
     expect(await chooseTier(meter, "haiku")).toBe("haiku");
   });
@@ -69,10 +70,12 @@ describe("a plan paid for after the balance was used (B1)", () => {
     await recordCostUsd(meter, 2);
     await confirmInvoice(invoice("a"));
     const left = balance();
+    const cost = count(TOTAL);
     await recordCostUsd(meter, 0.5);
     await refundAllowance("t1", 0.5);
     expect(balance()).toBe(left);
-    expect(count(TOTAL)).toBe(0);
+    expect(count(TOTAL)).toBe(cost);
+    expect((await allowanceOf(meter)).usedUsd).toBe(0);
   });
 });
 

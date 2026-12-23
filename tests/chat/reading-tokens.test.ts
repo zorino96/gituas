@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-// One speech reading is booked with the number billing/economics.ts holds (the video edit's refund uses the same one).
-vi.mock("@/lib/billing/economics", () => ({ READING_TOKENS_IN: 1234 }));
-const recordSpend = vi.hoisted(() => vi.fn(async () => 0));
-vi.mock("@/lib/ai/meter", () => ({ chooseTier: vi.fn(), recordSpend }));
+// A reading in the chat is booked at what the speech provider billed, not as a number of tokens of another model.
+const recordCostUsd = vi.hoisted(() => vi.fn(async () => 0));
+vi.mock("@/lib/ai/meter", () => ({ chooseTier: vi.fn(), recordCostUsd }));
 vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn() }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ subscribedOf: vi.fn() }));
 vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1, transcribe: vi.fn() }));
@@ -11,8 +10,8 @@ vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1, transcribe: vi.fn() }));
 import { realDeps } from "@/lib/chat/transcribe";
 
 describe("what one reading takes", () => {
-  it("is READING_TOKENS_IN Haiku input tokens", async () => {
-    await realDeps.spend("t1");
-    expect(recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 1234, 0);
+  it("is its real cost in dollars", async () => {
+    await realDeps.spend("t1", 0.0089);
+    expect(recordCostUsd).toHaveBeenCalledWith({ scope: "t1" }, 0.0089);
   });
 });

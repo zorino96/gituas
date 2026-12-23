@@ -12,7 +12,7 @@ const ERRORS: Record<ChatErrorCode, Table> = {
   badrequest: { ckb: "داواکارییەکە دروست نەبوو.", ar: "الطلب غير صالح.", en: "That request was not valid." },
   limit_day: { ckb: "ژمارەی چاتی ئەمڕۆت تەواو بوو. سبەینێ دووبارە هەوڵبدەرەوە.", ar: "انتهت محادثات اليوم. حاول غداً.", en: "Today's chat turns are used up. Try again tomorrow." },
   limit_month: { ckb: "ژمارەی چاتی ئەم مانگەت تەواو بوو.", ar: "انتهت محادثات هذا الشهر.", en: "This month's chat turns are used up." },
-  allowance: { ckb: "بڕی AI ی ئەم مانگە تەواو بووە.", ar: "نفدت حصة الذكاء الاصطناعي لهذا الشهر.", en: "This month's AI allowance is used up." },
+  allowance: { ckb: "بڕی AI ـەکەت تەواو بووە. بۆ ئەوەی ئێستا بەردەوام بیت، پلانێکی AI بکڕە یان نوێی بکەرەوە، یان باڵانس زیاد بکە.", ar: "انتهت حصة الذكاء الاصطناعي. للمتابعة الآن اشترك في باقة ذكاء اصطناعي أو جدّدها، أو اشحن رصيدك.", en: "Your AI allowance is used up. Buy or renew an AI plan, or top up your balance, to go on now." },
   busy: { ckb: "وەڵامی پێشوو هێشتا تەواو نەبووە. کەمێک چاوەڕێ بکە.", ar: "الرد السابق لم ينتهِ بعد. انتظر قليلاً.", en: "The last answer is still running. Wait a moment." },
   busy_workspace: { ckb: "چەند چاتێکی تر هێشتا کاردەکەن. کەمێک چاوەڕێ بکە تا یەکێکیان تەواو بێت.", ar: "هناك عدة محادثات قيد العمل الآن. انتظر حتى تنتهي إحداها.", en: "Several chats are still working. Wait until one of them finishes." },
   unavailable: { ckb: "AI ئێستا وەڵام نادات. دووبارە هەوڵبدەرەوە.", ar: "الذكاء الاصطناعي لا يرد الآن. حاول مجدداً.", en: "The AI is not answering now. Try again." },

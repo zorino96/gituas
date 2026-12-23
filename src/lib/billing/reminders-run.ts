@@ -151,7 +151,7 @@ export function buildDue(
   owner: { tenantId: string; email: string | null; lang: Lang },
   items: readonly RenewItem[],
   now: Date,
-  low: { totalUsd: number; usedUsd: number; creditUsd: number } | null,
+  low: { totalUsd: number; usedUsd: number; creditUsd: number; startsAgain?: Date } | null,
 ): Due[] {
   const { tenantId, email, lang } = owner;
   const out: Due[] = [];
@@ -186,7 +186,8 @@ export function buildDue(
       kind: "LOW_CREDIT",
       product: "AI",
       refId: "",
-      periodEnd: usageMonthEnd(now),
+      // Once per allowance: a payment made in the same month opens a new one, which may run low again.
+      periodEnd: low.startsAgain ?? usageMonthEnd(now),
       message: reminderEmail({ kind: "LOW_CREDIT", lang, name: "", when: "", endsOn: "", payUrl: `${SHOP_ORIGIN}${topUpPath(tenantId)}` }),
     });
   }
@@ -253,10 +254,10 @@ export async function runReminders(now = new Date()): Promise<ReminderRun> {
     const owner = { tenantId: t.id, email: t.owner.email, lang: isLang(l) ? l : ("ckb" as Lang) };
     const items = itemsFromRows(t, t.stores, paid, now);
     // Low credit: a live, paid AI plan only (the Free plan has no credit to run out of).
-    let low: { totalUsd: number; usedUsd: number; creditUsd: number } | null = null;
+    let low: { totalUsd: number; usedUsd: number; creditUsd: number; startsAgain?: Date } | null = null;
     if (paid.has(paidKey("AI", "")) && isAiPlan(t.gituasPlan) && t.gituasPlan !== "FREE" && t.gituasPaidUntil && t.gituasPaidUntil > now) {
       const a = await allowanceOf({ scope: t.id }).catch(() => null);
-      if (a) low = { totalUsd: a.totalUsd, usedUsd: a.usedUsd, creditUsd: a.creditUsd };
+      if (a) low = { totalUsd: a.totalUsd, usedUsd: a.usedUsd, creditUsd: a.creditUsd, startsAgain: a.startsAgain };
     }
     due.push(...buildDue(owner, items, now, low));
   }

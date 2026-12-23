@@ -3,9 +3,8 @@
 // Free inside the plan (only our own compute); the subtitles' speech reading is counted by transcribe.ts.
 
 import { db } from "@/lib/db";
-import { microUsd } from "@/lib/ai/models";
 import { refundAllowance } from "@/lib/ai/render-spend";
-import { READING_TOKENS_IN } from "@/lib/billing/economics";
+import { ASSUMPTIONS } from "@/lib/billing/economics";
 import type { Lang } from "@/lib/i18n/lang";
 import { isOwnPathname } from "@/lib/merchant/caption";
 import { SHOP_ORIGIN } from "@/lib/hosts";
@@ -21,8 +20,8 @@ export const EDIT_STALE_MS = 35 * 60_000;
 const UPLOAD_TOKEN_MS = 40 * 60_000;
 /** Edits one runner takes per call (one per workspace). */
 const PER_CALL = 2;
-/** What the speech reading of one piece took out of the allowance (src/lib/chat/transcribe.ts records READING_TOKENS_IN Haiku tokens). */
-export const SPEECH_PIECE_USD = microUsd("haiku", READING_TOKENS_IN, 0) / 1e6;
+/** What the speech reading of one piece takes out of the allowance (./transcribe.ts): one fixed price, so a count gives back what was taken. */
+export const SPEECH_PIECE_USD = ASSUMPTIONS.asrUsdPerPiece;
 
 export const editPathname = (tenantId: string, id: string): string => `merchant/${tenantId}/chat-edit/${id}.mp4`;
 

@@ -356,9 +356,9 @@ export const send_whatsapp_document = defineWrite({
 // --- send_voice_note (G-63) --------------------------------------------------------------------------------------------------------------------
 
 const VOICE_MAX = 600;
-/** The voice note's cost did not fit in what is left of the month's AI allowance (nor in the top-up balance). */
+/** The voice note's cost did not fit in what is left of the AI allowance (nor in the top-up balance). */
 export const VOICE_ALLOWANCE_USED =
-  "This month's AI allowance is used up, so no AI voice can be made now. Tell the person they can top up or upgrade the plan, or send the text as a normal message instead; do not retry.";
+  "The part of the AI allowance that AI voice may use is used up, so no AI voice can be made now. Tell the person they can buy or renew an AI plan (a top-up pays for a voice only after the whole allowance is used), or send the text as a normal message instead; do not retry.";
 
 export const send_voice_note = defineWrite({
   name: "send_voice_note",

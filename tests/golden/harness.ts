@@ -155,7 +155,7 @@ async function runCase(c: GoldenCase, step: (o: ChatStepOptions) => Promise<Chat
   const attachments: ChatAttachment[] = c.video ? [{ id: "a1", url: "https://files.example.invalid/a1.mp4", pathname: "merchant/t1/a1.mp4", kind: "video", name: "video.mp4" }] : [];
   if (c.photo) attachments.push({ id: "a1", url: "https://files.example.invalid/a1.jpg", pathname: "merchant/t1/a1.jpg", kind: "image", name: "photo.jpg" });
   const outcome = await runTurn(
-    { actor: { tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: c.app }, thread: { id: "th", taintedSeq: 0 } as never, text: c.owner, attachments, review: false, autonomy: "ASK", ownerFacts: [], emit: (e) => events.push(e) },
+    { actor: { tenantId: "t1", userId: "u1", role: c.role ?? "OWNER", kind: "shop", lang: c.app }, thread: { id: "th", taintedSeq: 0 } as never, text: c.owner, attachments, review: false, autonomy: "ASK", ownerFacts: [], emit: (e) => events.push(e) },
     {
       step: async (o) => {
         modelCalls++;

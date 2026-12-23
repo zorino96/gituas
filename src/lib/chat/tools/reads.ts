@@ -15,7 +15,7 @@ import { ownerJobError } from "@/lib/advideo/job-error";
 import { workspaceVideos } from "@/lib/advideo/limits";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
-import { aiNotInPlan, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
+import { aiNotInPlan, allowanceComesBack, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
 import { REPLIES_MESSAGES_ONLY } from "@/lib/shop/reply-switches";
 import { loadAssistantState } from "@/lib/assistant/state";
 import { loadAiBilling } from "@/lib/billing/ai-state";
@@ -892,7 +892,7 @@ const get_plan_usage = defineRead({
       title: t.aiPlan.title,
       items: [
         { label: t.aiPlan.planRow, value: planLabel(activePlan, ctx.lang) },
-        ...(al && al.totalUsd > 0 ? [{ label: t.aiPlan.usedRow, value: `${usd(al.usedUsd)} / ${usd(al.totalUsd)}` }] : []),
+        ...(al && al.totalUsd > 0 ? [{ label: al.perPayment ? t.aiPlan.usedPaidRow : t.aiPlan.usedRow, value: `${usd(al.usedUsd)} / ${usd(al.totalUsd)}` }] : []),
         ...(al ? [{ label: t.aiPlan.creditRow, value: usd(al.creditUsd) }] : []),
         { label: t.aiPlan.mcpRow, value: aiBilling.mcpUnlimited ? t.aiPlan.mcpUnlimited : t.aiPlan.mcpLeft(mcpLeft, mcpRepliesLeft, mcpMessagesLeft) },
       ],
@@ -911,6 +911,7 @@ const get_plan_usage = defineRead({
         workspace: compact({
           aiNotIncludedInThisPlan: mediaNote ? `${mediaNote} Give the Upgrade button.` : undefined,
           aiAllowancePercentUsed: noAllowance ? undefined : allowance?.percent,
+          aiAllowanceFullAgain: allowance && !noAllowance ? allowanceComesBack(allowance) : undefined,
           optionalAiFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100),
           aiVideosLeftThisMonth: media.videos ? undefined : videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,
           aiVideosBlockedUntilTomorrow: !media.videos && videos && videos.today.used >= videos.today.max ? true : undefined,

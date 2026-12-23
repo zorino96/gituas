@@ -1,4 +1,6 @@
-// The refill of a workspace's monthly quotas when a plan is paid for BEFORE its running period has ended.
+// The refill of a workspace's monthly quotas when a plan is paid for BEFORE its running period has ended. The AI plan's dollars are
+// not part of it: each of its payments opens a period with a whole allowance of its own (src/lib/ai/period.ts). The exception is a
+// workspace that also holds an older shop plan: it stays on the calendar month, so they are refilled here as before.
 //
 // Why it exists: the counters in `Usage` are kept per calendar month, so paying early used to change only paid-until and a
 // subscriber who had used the month's allowance in a few minutes still had to wait for the 1st. A subscriber is held to the
@@ -9,6 +11,7 @@
 // stores' plans and its AI plan (tenantLimits), so paying one plan gives back that plan's part and not the others'. The
 // counters are never taken below zero. Daily fences are not touched (they are platform-safety fences, not plan quotas).
 
+import { PERIOD_CREDIT, PERIOD_OPUS, PERIOD_TOTAL } from "@/lib/ai/period";
 import type { db } from "@/lib/db";
 import { baghdadDay } from "@/lib/ai/slots";
 import { monthKey } from "@/lib/billing/month";
@@ -79,13 +82,14 @@ export function planShare(product: "SHOP" | "AI", plan: string): { aiUsd: number
 }
 
 /**
- * Gives back the quotas of a plan paid for early. SHOP / AI: the plan's share of the AI allowance (and its Opus part), pictures,
- * and videos of this month (the workspace's). Chat turns and assistant questions are no longer a count limit for a shop (only the allowance is), so they are not touched, and for a shop its own smart-reply and variation
+ * Gives back the quotas of a plan paid for early. SHOP / AI: pictures and videos of this month (the workspace's). SHOP, and AI with
+ * `calendar`: the plan's share of the AI allowance (and its Opus part), for SHOP also inside a running AI `period` (its key). Never
+ * for another AI payment: the new period does that, and the month's counters stay the record of what the workspace cost. Chat turns and assistant questions are no longer a count limit for a shop (only the allowance is), so they are not touched, and for a shop its own smart-reply and variation
  * counters. MCP: the monthly buckets of the Free MCP plan (Baghdad month). Returns what it did, for the audit row.
  */
 export async function refillQuotas(
   tx: Tx,
-  i: { product: "SHOP" | "AI" | "MCP"; plan: string; tenantId: string; storeId: string | null; now: Date },
+  i: { product: "SHOP" | "AI" | "MCP"; plan: string; tenantId: string; storeId: string | null; now: Date; calendar?: boolean; period?: string | null },
 ): Promise<{ refilled: boolean }> {
   const parts: Part[] = [];
   if (i.product === "MCP") {
@@ -96,9 +100,21 @@ export async function refillQuotas(
     if (!s) return { refilled: false };
     const month = monthKey(i.now);
     const t = i.tenantId;
+    if (i.product === "SHOP" || i.calendar) {
+      parts.push(
+        { tenantId: t, month, metric: REFILL_METRICS.aiMicro, by: micro(s.aiUsd) },
+        { tenantId: t, month, metric: REFILL_METRICS.aiOpusMicro, by: micro(s.aiOpusUsd) },
+      );
+    }
+    if (i.product === "SHOP" && i.period) {
+      parts.push(
+        { tenantId: t, month: i.period, metric: PERIOD_TOTAL, by: micro(s.aiUsd) },
+        { tenantId: t, month: i.period, metric: PERIOD_OPUS, by: micro(s.aiOpusUsd) },
+        // As closeCreditPaid does for the month: what the balance paid before this payment is not given back to it later.
+        { tenantId: t, month: i.period, metric: PERIOD_CREDIT, by: null },
+      );
+    }
     parts.push(
-      { tenantId: t, month, metric: REFILL_METRICS.aiMicro, by: micro(s.aiUsd) },
-      { tenantId: t, month, metric: REFILL_METRICS.aiOpusMicro, by: micro(s.aiOpusUsd) },
       { tenantId: t, month, metric: REFILL_METRICS.images, by: s.images },
       { tenantId: t, month, metric: REFILL_METRICS.videosLite, by: s.videosLite },
       { tenantId: t, month, metric: REFILL_METRICS.videosPro, by: s.videosPro },

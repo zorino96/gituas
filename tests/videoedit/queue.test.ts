@@ -41,7 +41,7 @@ vi.mock("@/lib/ai/render-spend", () => ({ refundAllowance: async (...a: unknown[
 vi.mock("@/lib/storage", () => ({ presignPut: async (p: string) => `https://r2.example/${p}?sig=1`, publicUrl: (p: string) => `https://media.gituas.com/${p}` }));
 vi.mock("@/lib/hosts", () => ({ SHOP_ORIGIN: "https://gituas.com" }));
 
-import { claimEdits, EDIT_MAX_TRIES, EDIT_STALE_MS, reportEdit, startVideoEdit, waitingEdits } from "@/lib/videoedit/queue";
+import { claimEdits, EDIT_MAX_TRIES, EDIT_STALE_MS, reportEdit, SPEECH_PIECE_USD, startVideoEdit, waitingEdits } from "@/lib/videoedit/queue";
 
 const spec = { clips: [{ url: "https://media.gituas.com/merchant/t1/chat/1.mp4" }], text: [] };
 const start = (tenantId = "t1") => startVideoEdit({ tenantId, userId: "u1", threadId: "th1", lang: "ckb", spec });
@@ -87,7 +87,7 @@ describe("the claim", () => {
     expect(again.map((j) => j.id)).toEqual([job.id]);
     expect(state.refunds).toHaveLength(1);
     expect(state.refunds[0][0]).toBe("t1");
-    expect(state.refunds[0][1]).toBeCloseTo(3 * 0.0004, 9);
+    expect(state.refunds[0][1]).toBeCloseTo(3 * SPEECH_PIECE_USD, 9);
     row.claimedAt = new Date(Date.now() - EDIT_STALE_MS - 1000);
     expect(await claimEdits()).toEqual([]);
     expect(row.status).toBe("FAILED");
@@ -139,7 +139,7 @@ describe("the runner's report", () => {
     state.rows[0].aiChunks = 5;
     await reportEdit("e1", { code: "failed" });
     expect(state.refunds).toHaveLength(1);
-    expect(state.refunds[0][1]).toBeCloseTo(5 * 0.0004, 9);
+    expect(state.refunds[0][1]).toBeCloseTo(5 * SPEECH_PIECE_USD, 9);
     expect(state.rows[0].aiChunks).toBe(0);
   });
 });

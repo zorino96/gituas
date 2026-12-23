@@ -223,7 +223,7 @@ export async function completeJson<T = unknown>(
   if (call.meter) {
     // If the count cannot be read the call is made with Haiku: a counting fault must not stop the shop answering.
     const allowed = await chooseTier(call.meter, tier, { essential: call.essential }).catch((): AiTier => "haiku");
-    if (!allowed) throw new AiUnavailable("this month's AI allowance is used up");
+    if (!allowed) throw new AiUnavailable("the AI allowance is used up");
     tier = allowed;
   }
   // The careful DeepSeek model stands in for Opus; the fast one for Haiku.

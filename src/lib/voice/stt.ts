@@ -17,6 +17,8 @@
 //  STT_PROVIDER=old is the kill switch back to the old order alone. First engine that answers with text wins; null
 //  when none could. Never throws. Text to speech and voice cloning are not here (tts.ts, clone.ts).
 
+import { RENDER_USD } from "@/lib/billing/economics";
+
 export type SttEngine = "pawan-asr" | "whisper" | "gemini" | "gemini3" | "gemini38";
 
 export interface Transcript {
@@ -24,6 +26,16 @@ export interface Transcript {
   engine: SttEngine;
   model: string;
   ms: number;
+  /** What this reading cost us, in USD (billedUsd); from transcribe() also the engines before this one that answered with no words. */
+  costUsd: number;
+}
+
+/** A higher figure than this for one recording is a wrong answer, not a bill (four minutes measured $0.012). */
+const SILLY_COST_USD = 0.25;
+
+/** What one answered call is taken to have cost: the provider's own figure, else the pessimistic price of a note. */
+export function billedUsd(reported: unknown): number {
+  return typeof reported === "number" && reported >= 0 && reported <= SILLY_COST_USD ? reported : RENDER_USD.note;
 }
 
 /**
@@ -156,7 +168,7 @@ async function geminiDirect(audio: Buffer, mime: string, timeoutMs: number): Pro
 }
 
 /** Gemini 3.8 Flash with the audio inline: OpenRouter's "input_audio" part, or Google's generateContent when STT_MODEL is a bare id. */
-async function gemini38(audio: Buffer, mime: string, timeoutMs: number): Promise<string> {
+async function gemini38(audio: Buffer, mime: string, timeoutMs: number): Promise<{ text: string; cost?: unknown }> {
   const model = sttModel();
   if (!model.includes("/")) {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -170,7 +182,7 @@ async function gemini38(audio: Buffer, mime: string, timeoutMs: number): Promise
     });
     if (!res.ok) throw await failure(res, model);
     const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    return (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+    return { text: (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim() };
   }
   const res = await fetch(OPENROUTER_CHAT, {
     method: "POST",
@@ -197,11 +209,12 @@ async function gemini38(audio: Buffer, mime: string, timeoutMs: number): Promise
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw await failure(res, model);
-  const b = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+  const b = (await res.json()) as { choices?: { message?: { content?: unknown } }[]; usage?: { cost?: unknown } | null };
+  const cost = b.usage?.cost;
   const c = b.choices?.[0]?.message?.content;
-  if (typeof c === "string") return c.trim();
+  if (typeof c === "string") return { text: c.trim(), cost };
   // Some gateways answer the content as parts.
-  return Array.isArray(c) ? c.map((p) => (p && typeof (p as { text?: unknown }).text === "string" ? (p as { text: string }).text : "")).join("").trim() : "";
+  return { text: Array.isArray(c) ? c.map((p) => (p && typeof (p as { text?: unknown }).text === "string" ? (p as { text: string }).text : "")).join("").trim() : "", cost };
 }
 
 async function gemini3(audio: Buffer, mime: string, timeoutMs: number): Promise<string> {
@@ -238,6 +251,7 @@ export async function transcribeWith(engine: SttEngine, audio: Buffer, mime: str
   const t0 = Date.now();
   let text = "";
   let model = "";
+  let cost: unknown;
   if (engine === "pawan-asr") {
     model = "pkrd/asr-ku-large";
     text = await openAiTranscription(PAWAN_BASE, process.env.PAWAN_API_KEY!.trim(), model, audio, mime, timeoutMs);
@@ -249,12 +263,12 @@ export async function transcribeWith(engine: SttEngine, audio: Buffer, mime: str
     text = await geminiDirect(audio, mime, timeoutMs);
   } else if (engine === "gemini38") {
     model = sttModel();
-    text = await gemini38(audio, mime, timeoutMs);
+    ({ text, cost } = await gemini38(audio, mime, timeoutMs));
   } else {
     model = GEMINI3_MODEL();
     text = await gemini3(audio, mime, timeoutMs);
   }
-  return { text: cleanTranscript(text), engine, model, ms: Date.now() - t0 };
+  return { text: cleanTranscript(text), engine, model, ms: Date.now() - t0, costUsd: billedUsd(cost) };
 }
 
 /** Quotes, a "Transcript:" label or surrounding whitespace some models add are taken off. */
@@ -266,19 +280,30 @@ export function cleanTranscript(s: string): string {
     .trim();
 }
 
-/** The product path: the first engine in the configured order that hears words. */
+/** The product path: the first engine in the configured order that hears words, or null. */
 export async function transcribe(audio: Buffer, mime: string, env: Record<string, string | undefined> = process.env): Promise<Transcript | null> {
-  if (!audio.length || audio.length > STT_MAX_BYTES) return null;
+  return (await readAudio(audio, mime, env)).heard;
+}
+
+/**
+ * The same reading with what it cost either way: when no engine heard words, `unheardUsd` is what the ones that answered were paid
+ * (0 when none answered at all).
+ */
+export async function readAudio(audio: Buffer, mime: string, env: Record<string, string | undefined> = process.env): Promise<{ heard: Transcript | null; unheardUsd: number }> {
+  if (!audio.length || audio.length > STT_MAX_BYTES) return { heard: null, unheardUsd: 0 };
   const deadline = Date.now() + STT_BUDGET_MS;
+  // An engine that answered with no words was still paid: its cost goes with the reading that did hear them.
+  let unheardUsd = 0;
   for (const engine of sttOrder(env)) {
     const ms = attemptTimeout(engine, deadline - Date.now());
     if (ms == null) break;
     try {
       const t = await transcribeWith(engine, audio, mime, ms);
-      if (t.text) return t;
+      if (t.text) return { heard: { ...t, costUsd: t.costUsd + unheardUsd }, unheardUsd: 0 };
+      unheardUsd += t.costUsd;
     } catch (e) {
       console.error("[stt]", e instanceof Error ? e.message : "failed");
     }
   }
-  return null;
+  return { heard: null, unheardUsd };
 }

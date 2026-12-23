@@ -18,6 +18,15 @@ export interface MediaLimits {
 export const aiNotInPlan = (a: { totalUsd: number } | null | undefined): boolean => !!a && a.totalUsd <= 0;
 
 /**
+ * When the AI allowance is full again, for the model to repeat. One that came with a payment does not come back by itself on any day:
+ * only the next payment starts it again (src/lib/ai/period.ts). Every other one starts again with the calendar month.
+ */
+export const allowanceComesBack = (a: { perPayment?: boolean; startsAgain?: Date }): string | undefined =>
+  a.perPayment
+    ? "only when the AI plan is paid for again (paying early starts it again in full the same day). It does NOT come back on the first of the month or on any other day by itself. A top-up lets the owner go on without renewing"
+    : a.startsAgain && `on ${a.startsAgain.toISOString().slice(0, 10)}, by itself`;
+
+/**
  * Which of AI pictures and AI videos the plan does not include: the workspace's monthly picture number and video number (limitsOf) are 0,
  * whatever credit it holds and whatever it has used. Paid plans, a test code (UNLIMITED) and a Gituas AI plan bring both, so they are false
  * there, and a paid plan that has really spent its month keeps a positive number: it is "used up", not "not in the plan".

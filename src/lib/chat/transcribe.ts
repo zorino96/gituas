@@ -1,17 +1,16 @@
 // Voice message to text for the chat box: checks (type, size, length, daily fence, allowance), one transcribe() call, the text back.
 // The audio is held in memory for the call only; nothing is stored. The text is never sent by itself: the screen puts it in the box.
 
-import { chooseTier, recordSpend } from "@/lib/ai/meter";
+import { chooseTier, recordCostUsd } from "@/lib/ai/meter";
 import { takeDaily } from "@/lib/ai/slots";
-import { READING_TOKENS_IN } from "@/lib/billing/economics";
 import { subscribedOf } from "@/lib/shop/tenant-plans";
-import { STT_MAX_BYTES, transcribe, type Transcript } from "@/lib/voice/stt";
+import { readAudio, STT_MAX_BYTES } from "@/lib/voice/stt";
 
 export const VOICE_MAX_SECONDS = 60;
 /**
- * Readings one person may make in a day. Counted for shops too (review 2026-12-08): a reading that
- * hears no words (silence, noise) is tried on every speech engine in turn, each one billed, and comes back "failed", which is NOT
- * charged to the allowance; without this count a recording of silence could be sent again and again at our cost.
+ * Readings one person may make in a day. Counted for shops too (review 2026-12-08). A recording with no words in it (silence, noise)
+ * is tried on every speech engine in turn and each one is billed, so it is charged to the allowance like any other (2026-12-24); only a
+ * reading no engine answered is free.
  */
 export const VOICE_PER_DAY = 40;
 export type VoiceFail = "type" | "size" | "length" | "limit" | "allowance" | "plan" | "empty" | "failed";
@@ -20,20 +19,24 @@ export type VoiceResult = { ok: true; text: string } | { ok: false; code: VoiceF
 const OK_TYPE = /^audio\/(webm|mp4|x-m4a|m4a|aac|ogg|mpeg|wav|x-wav)(;|$)/i;
 
 export interface VoiceDeps {
-  transcribe: (audio: Buffer, mime: string) => Promise<Transcript | null>;
+  /** The words ("" when an engine was paid but heard none) and what it cost. Null when no engine answered. */
+  transcribe: (audio: Buffer, mime: string) => Promise<{ text: string; costUsd: number } | null>;
   take: (scope: string, metric: string, wanted: number, cap: number) => Promise<number>;
   tier: (scope: string) => Promise<string | null>;
-  spend: (scope: string) => Promise<unknown>;
+  spend: (scope: string, costUsd: number) => Promise<unknown>;
   /** Speech is read by paid engines (OpenRouter, Pawan): only for a workspace on a plan above Free. */
   subscribed: (scope: string) => Promise<boolean>;
 }
 
 export const realDeps: VoiceDeps = {
-  transcribe: (a, m) => transcribe(a, m),
+  transcribe: async (a, m) => {
+    const r = await readAudio(a, m);
+    return r.heard ?? (r.unheardUsd > 0 ? { text: "", costUsd: r.unheardUsd } : null);
+  },
   take: takeDaily,
   tier: (scope) => chooseTier({ scope }, "haiku", { essential: true }),
-  // Booked as READING_TOKENS_IN Haiku input tokens, at Haiku's list price (src/lib/ai/models.ts), against the essential part of the allowance.
-  spend: (scope) => recordSpend({ scope }, "haiku", READING_TOKENS_IN, 0),
+  // What the reading really cost: out of the allowance first, what goes past it out of the top-up balance.
+  spend: (scope, costUsd) => recordCostUsd({ scope }, costUsd),
   subscribed: subscribedOf,
 };
 
@@ -54,7 +57,7 @@ export async function voiceToText(
   if ((await deps.take(who.tenantId, `voice_in_day_${who.userId}`, 1, VOICE_PER_DAY).catch(() => 0)) < 1) return { ok: false, code: "limit" };
   const t = await deps.transcribe(audio, mime.split(";")[0]).catch(() => null);
   if (!t) return { ok: false, code: "failed" };
-  await deps.spend(who.tenantId).catch(() => undefined);
+  await deps.spend(who.tenantId, t.costUsd).catch(() => undefined);
   const text = t.text.trim();
   return text ? { ok: true, text } : { ok: false, code: "empty" };
 }

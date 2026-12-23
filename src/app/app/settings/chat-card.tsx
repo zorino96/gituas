@@ -16,7 +16,7 @@ export interface ChatCardState {
   /** Only the owner and admins may change it. */
   canSetAutonomy: boolean;
   remaining: { day: number; month: number };
-  /** How much of this month's AI allowance is used, 0 to 100. Null when there is no allowance to show. */
+  /** How much of the AI allowance is used, 0 to 100. Null when there is no allowance to show. */
   allowancePercent: number | null;
 }
 

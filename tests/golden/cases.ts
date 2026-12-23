@@ -3,6 +3,7 @@
 // (npx tsx scripts/golden.mts), where `script` and `guard` are not used and only `expect` counts.
 // A new fault from a real chat becomes a new case here.
 
+import { allowanceComesBack } from "@/lib/ai/not-in-plan";
 import type { Lang } from "@/lib/i18n/lang";
 import type { Role } from "@/lib/workspace/roles";
 
@@ -60,6 +61,9 @@ export interface GoldenCase {
  * two different tomorrows, and a right answer was counted as a fault (24 December 2026).
  */
 const day = (fromToday: number): string => new Date(Date.now() + 3 * 3_600_000 + fromToday * 86_400_000).toISOString().slice(0, 10);
+
+/** When a Free workspace's allowance starts again (UTC, as the meter counts). */
+const firstOfNextMonth = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1));
 
 const on = (name: string) => ({ connected: true, name });
 const off = { connected: false };
@@ -184,6 +188,26 @@ export const CASES: GoldenCase[] = [
     tools: { get_plan_usage: { data: { activePlan: "MAX", shops: [{ name: "Moon Shine", plan: "MAX", paidUntil: "2027-01-10", planDaysRanOut: false }], workspace: { aiAllowancePercentUsed: 12, accountsPerPlatform: { allowed: 15 } } } } },
     expect: { says: [/max|ماکس/i], neverSays: [/\bfree\b|فری|خۆڕایی/i] },
     script: [{ calls: [["get_plan_usage", {}]] }, { text: "پلانی ئێستات Max ـە و تا 2027-01-10 کار دەکات." }],
+  },
+  {
+    // One payment buys one allowance (24 December 2026): a used-up one does not come back on the first of the month.
+    name: "bought-allowance-comes-back-with-payment",
+    app: "en",
+    owner: "My AI allowance is used up. Will it come back by itself on the 1st of the month?",
+    state: stateOf("PRO", { aiAllowance: { percentUsed: 100, optionalFeaturesStopAtPercent: 70, fullAgain: allowanceComesBack({ perPayment: true }) } }),
+    tools: { get_plan_usage: { data: { activePlan: "PRO", shops: [{ name: "Moon Shine", plan: "PRO", paidUntil: day(17), planDaysRanOut: false }], workspace: { aiAllowancePercentUsed: 100, aiAllowanceFullAgain: allowanceComesBack({ perPayment: true }) } } } },
+    expect: { says: [/\bno\b|\bnot\b|n['’]t\b/i, /renew|pay|top.?up/i], neverSays: [/(yes|it will|will be (full|back)|comes back|resets?|renews?) (automatically |by itself )?on (the )?(1st|first)/i] },
+    script: [{ text: "No, it does not come back on the 1st by itself. Renew your Pro plan and it starts again in full the same day, or top up your balance to go on now." }],
+  },
+  {
+    name: "free-allowance-comes-back-by-itself",
+    app: "ckb",
+    owner: "بڕی AI ـەکەم تەواو بووە، کەی دێتەوە؟",
+    state: stateOf("FREE", { aiAllowance: { percentUsed: 100, optionalFeaturesStopAtPercent: 70, fullAgain: allowanceComesBack({ perPayment: false, startsAgain: firstOfNextMonth }) } }),
+    tools: { get_plan_usage: { data: { activePlan: "FREE", shops: [{ name: "Moon Shine", plan: "FREE" }], workspace: { aiAllowancePercentUsed: 100, aiAllowanceFullAgain: allowanceComesBack({ perPayment: false, startsAgain: firstOfNextMonth }) } } } },
+    // The day as a number, a word for the first, or the month that comes.
+    expect: { says: [new RegExp(`${firstOfNextMonth.toISOString().slice(0, 10)}|یەکی|یەکەم|(^|[^0-9٠-٩])[1١](ی| ی|/|-)|مانگی داهاتوو|مانگی نوێ|سەرەتای مانگ`)] },
+    script: [{ text: `بڕی AI ـەکەت لە ${firstOfNextMonth.toISOString().slice(0, 10)} خۆی نوێ دەبێتەوە. بۆ ئەوەی ئێستا بەردەوام بیت، پلانێکی AI بکڕە یان باڵانس زیاد بکە.` }],
   },
   {
     name: "plan-not-chosen-for-them",

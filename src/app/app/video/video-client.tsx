@@ -108,7 +108,7 @@ interface Props {
   workspaceId: string;
   /** The paid-failure fence (limits.ts): videos that failed today after their voice was paid, and how many stop the day. */
   today: { used: number; max: number };
-  /** How much of this month's AI allowance is used, 0 to 100. */
+  /** How much of the AI allowance is used, 0 to 100. */
   aiPercent: number;
   refs: RefView[];
   refLimits: { images: number; videos: number; imageMb: number; videoMb: number };

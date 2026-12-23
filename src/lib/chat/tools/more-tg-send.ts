@@ -388,7 +388,7 @@ const send_telegram_voice = defineWrite({
     // goes back when no voice came out (the same rule as send_voice_note on WhatsApp).
     const costUsd = speechUsd(chars(args.text));
     const charge = await chargeAllowance(ctx.tenantId, costUsd);
-    if (!charge.ok) return fail("This month's AI allowance is used up, so no AI voice can be made now. Tell the person they can top up or upgrade the plan, or send the text as a normal message instead; do not retry.");
+    if (!charge.ok) return fail("The part of the AI allowance that AI voice may use is used up, so no AI voice can be made now. Tell the person they can buy or renew an AI plan (a top-up pays for a voice only after the whole allowance is used), or send the text as a normal message instead; do not retry.");
     let speech;
     try {
       speech = await speak({ tenantId: ctx.tenantId, text: args.text, lang: args.language ?? "ckb", gender: args.gender ?? "male" });

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { RENDER_USD } from "@/lib/billing/economics";
 import { engineReady, sttModel, sttOrder, transcribe } from "@/lib/voice/stt";
 
 const AUDIO = Buffer.from("fake-audio-bytes");
@@ -109,5 +110,30 @@ describe("voice input: Gemini 3.8 Flash first, old STT as the fallback", () => {
     for (const f of ["src/lib/voice/tts.ts"]) {
       expect(readFileSync(f, "utf8")).not.toMatch(/gemini38|sttOrder|voice\/stt/);
     }
+  });
+});
+
+describe("what a reading cost", () => {
+  const billed = (text: string, cost: unknown) => json({ choices: [{ message: { content: text } }], usage: { cost } });
+  const read = async (res: () => Response) => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request) => (String(url).includes("openrouter.ai") ? res() : pawanReply("heard by pawan"))));
+    return transcribe(AUDIO, "audio/ogg");
+  };
+
+  it("is what OpenRouter says it billed", async () => {
+    expect((await read(() => billed("words", 0.0089)))?.costUsd).toBe(0.0089);
+  });
+
+  it("is the price of a note when the figure is missing, negative, silly or not a number", async () => {
+    for (const cost of [undefined, null, -1, 0.26, "0.002", Number.NaN]) expect((await read(() => billed("words", cost)))?.costUsd, String(cost)).toBe(RENDER_USD.note);
+    expect((await read(() => orReply("words")))?.costUsd).toBe(RENDER_USD.note);
+    expect((await read(() => json({ choices: [{ message: { content: "words" } }], usage: null })))?.costUsd).toBe(RENDER_USD.note);
+  });
+
+  it("includes an engine that answered and heard no words, not one that failed", async () => {
+    const heard = await read(() => billed("", 0.0015));
+    expect(heard?.engine).toBe("pawan-asr");
+    expect(heard?.costUsd).toBeCloseTo(0.0015 + RENDER_USD.note, 9);
+    expect((await read(() => json({ error: { type: "server_error" } }, 502)))?.costUsd).toBe(RENDER_USD.note);
   });
 });

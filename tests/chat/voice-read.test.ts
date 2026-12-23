@@ -6,6 +6,8 @@ vi.mock("@/lib/db", () => ({ db: { conversationMessage: { findMany: vi.fn(async 
 const charge = vi.fn(async () => ({ ok: true, charged: true }));
 const refund = vi.fn(async () => undefined);
 vi.mock("@/lib/ai/render-spend", () => ({ chargeRender: () => charge(), refundRender: () => refund() }));
+const settle = vi.fn(async () => undefined);
+vi.mock("@/lib/ai/note-cost", () => ({ settleNote: (...a: unknown[]) => settle(...(a as [])) }));
 const download = vi.fn(async () => ({ audio: Buffer.from("x"), mime: "audio/mp4" }));
 vi.mock("@/lib/shop/voice-note", () => ({ downloadMetaAudio: () => download(), voiceContent: (t: string) => `[audio] ${t}` }));
 const stt = vi.fn(async () => ({ text: "ئەم تابلۆیە بە چەندە" }));
@@ -36,6 +38,18 @@ describe("voice notes in the owner's chat", () => {
     expect(charge).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledTimes(1);
     expect(voiceText(out.get("m1")!)).toBe("[voice note] ئەم تابلۆیە بە چەندە");
+  });
+
+  it("hands a charged note's real cost over to be settled, and nothing for one that was not charged", async () => {
+    stt.mockResolvedValue({ text: "words", costUsd: 0.012 } as never);
+    rows.push({ id: "r1", externalMessageId: "m1", content: "[audio]", audioUrl: "https://x.fbsbx.com/a", createdAt: new Date() });
+    await readVoiceNotes("t", ["m1"], later());
+    expect(settle).toHaveBeenCalledWith("t", 0.012);
+    settle.mockClear();
+    charge.mockResolvedValueOnce({ ok: true, charged: false });
+    await readVoiceNotes("t", ["m1"], later());
+    expect(settle).not.toHaveBeenCalled();
+    stt.mockResolvedValue({ text: "ئەم تابلۆیە بە چەندە" });
   });
 
   it("refunds when nothing could be heard", async () => {

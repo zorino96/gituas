@@ -23,7 +23,7 @@ export function autoHold(i: {
   allowances: Record<Tier, { limit: number; left: number }>;
   /** The paid-failure fence (limits.ts): videos that failed today after their voice was paid, and how many stop the day. Not a count of videos made. */
   today: { used: number; max: number };
-  /** How much of this month's AI allowance is used, 0 to 100. */
+  /** How much of the AI allowance is used, 0 to 100. */
   aiPercent: number;
 }): AutoHold | null {
   if ((i.mode !== "DRAFT" && i.mode !== "PUBLISH") || !i.due) return null;

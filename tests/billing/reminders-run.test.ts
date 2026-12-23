@@ -119,6 +119,12 @@ describe("the e-mail due", () => {
     expect(ar.message.subject).toContain("الذكاء الاصطناعي");
   });
 
+  it("a low credit inside a paid period is once per that period: a payment in the same month may run low again", () => {
+    const due = (startsAgain: Date) => buildDue({ tenantId: "t1", email: "a@b.c", lang: "en" }, [], NOW, { totalUsd: 10, usedUsd: 9, creditUsd: 0, startsAgain })[0].periodEnd.toISOString();
+    expect(due(at("2027-01-05T10:00:00Z"))).toBe("2027-01-05T10:00:00.000Z");
+    expect(due(at("2027-01-17T10:00:00Z"))).toBe("2027-01-17T10:00:00.000Z");
+  });
+
   it("a low credit adds one reminder per usage month; a plenty-of-credit plan adds none", () => {
     const low = buildDue({ tenantId: "t1", email: "a@b.c", lang: "en" }, [], NOW, { totalUsd: 10, usedUsd: 9, creditUsd: 0 });
     expect(low).toHaveLength(1);

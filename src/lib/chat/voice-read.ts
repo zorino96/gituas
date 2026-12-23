@@ -3,6 +3,7 @@
 // from there. The webhook keeps every voice note with its audio url (even with automation off); this module finds
 // those rows by the message id the read API gave, transcribes the ones not yet read, and returns their words.
 import { db } from "@/lib/db";
+import { settleNote } from "@/lib/ai/note-cost";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 import { downloadMetaAudio, voiceContent } from "@/lib/shop/voice-note";
 import { transcribe } from "@/lib/voice/stt";
@@ -86,6 +87,7 @@ async function hear(tenantId: string, rowId: string, url: string): Promise<Voice
     if (charge.charged) await refundRender(tenantId, "note");
     return { state: "unheard" };
   }
+  if (charge.charged) void settleNote(tenantId, t.costUsd);
   await db.conversationMessage.update({ where: { id: rowId }, data: { content: voiceContent(t.text) } }).catch(() => undefined);
   return { state: "heard", text: t.text.trim() };
 }

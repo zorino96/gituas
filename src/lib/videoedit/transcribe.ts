@@ -1,12 +1,14 @@
 // The speech part of the chat's video editor: the runner (which holds no speech keys by design) sends the app one small audio piece at a time,
 // the app reads it (the same speech readers as a buyer's voice note) and counts the reading from the workspace's AI allowance, and the
-// subtitle lines can be translated with the cheapest text model. Only what is used is counted: a silent piece, a failed reading and a
-// month with nothing left cost nothing, and a failed edit gives its readings back (queue.ts giveBackSpeech).
+// subtitle lines can be translated with the cheapest text model. Only what we pay for is counted: a
+// silent piece was read, so it is; a reading no engine answered and a workspace with nothing left cost nothing, and a failed edit gives its
+// readings back (queue.ts giveBackSpeech).
 
 import { aiForTenant } from "@/lib/ai/for-store";
 import { completeJson } from "@/lib/ai/provider";
 import { takeDaily } from "@/lib/ai/slots";
 import { realDeps, voiceToText, type VoiceFail } from "@/lib/chat/transcribe";
+import { ASSUMPTIONS } from "@/lib/billing/economics";
 import type { Lang } from "@/lib/i18n/lang";
 
 /** Pieces one workspace may have read in a day: a five-minute video is about thirty, so this is about twenty videos. A fence against a loop, not a plan limit. */
@@ -24,7 +26,8 @@ export async function readSpeechPiece(who: { tenantId: string; userId: string },
     take: (scope) => takeDaily(scope, "videoedit_speech_day", 1, SPEECH_PIECES_PER_DAY),
     spend: async (scope) => {
       counted = true;
-      return realDeps.spend(scope);
+      // A piece's fixed price, not this reading's cost: a failed edit gives its pieces back by their number (queue.ts).
+      return realDeps.spend(scope, ASSUMPTIONS.asrUsdPerPiece);
     },
   });
   return r.ok ? { ok: true, text: r.text, counted } : { ok: false, code: r.code, counted };

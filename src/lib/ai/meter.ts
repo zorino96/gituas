@@ -1,9 +1,9 @@
-// A workspace's monthly AI allowance. Every model call made for a workspace names it (a `Meter`);
-// before the call the allowance is checked and the model chosen (Opus only while the plan's Opus
-// part lasts, else Haiku, else nothing), and after it the cost is added. Kept in the `Usage` table,
-// keyed by the workspace id, in micro-dollars at the assumed list prices.
+// A workspace's AI allowance: per calendar month, or per payment while a bought AI plan's period runs (period.ts). Every model
+// call made for a workspace names it (a `Meter`); before the call the allowance is checked and the model chosen (Opus only while
+// the plan's Opus part lasts, else Haiku, else nothing), and after it the cost is added. Kept in the `Usage` table, keyed by the
+// workspace id, in micro-dollars at the assumed list prices.
 //
-// When the monthly allowance is used up, a top-up balance (credit.ts) keeps Haiku calls going; it is
+// When the allowance is used up, a top-up balance (credit.ts) keeps Haiku calls going; it is
 // charged at cost plus the top-up margin and never goes below zero. What the balance paid is NOT counted
 // in the allowance (a plan bought or renewed afterwards must be whole): it is kept apart, under CREDIT_PAID.
 //
@@ -13,6 +13,7 @@ import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/month";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { creditCharge, creditOf } from "./credit";
+import { aiPeriodOf, PERIOD_CARRY, PERIOD_CREDIT, PERIOD_OPUS, PERIOD_TOTAL, type AiPeriod } from "./period";
 import { addTrialSpend, trialSpentMicro, TRIAL_AI_CEILING_MICRO } from "@/lib/billing/free-trial";
 import { microUsd, opusAvailable, type AiTier } from "./models";
 
@@ -71,6 +72,51 @@ export async function spentOf(scope: string, month = monthKey()): Promise<Spent>
   return { total: by.get(TOTAL) ?? 0, opus: by.get(OPUS) ?? 0 };
 }
 
+export interface Budget {
+  /** The allowance in USD, with what a change of plan carried into the period. */
+  aiUsd: number;
+  aiOpusUsd: number;
+  spent: Spent;
+  /** The paid period it is counted over; null = the calendar month. */
+  period: AiPeriod | null;
+}
+
+/** What every decision about the allowance reads: how much there is and how much of it is spent. */
+export async function budgetOf(scope: string): Promise<Budget> {
+  const [limit, period] = await Promise.all([limitsOf(scope), aiPeriodOf(scope)]);
+  if (!period) return { aiUsd: limit.aiUsd, aiOpusUsd: limit.aiOpusUsd, spent: await spentOf(scope), period };
+  const rows = await db.usage.findMany({ where: { tenantId: scope, month: period.key, metric: { in: [PERIOD_TOTAL, PERIOD_OPUS, PERIOD_CARRY] } }, select: { metric: true, count: true } });
+  const by = new Map(rows.map((r) => [r.metric, r.count]));
+  const carry = by.get(PERIOD_CARRY) ?? 0;
+  const aiUsd = carry ? (lineMicro(limit.aiUsd) + carry) / 1e6 : limit.aiUsd;
+  return { aiUsd, aiOpusUsd: limit.aiOpusUsd, spent: { total: by.get(PERIOD_TOTAL) ?? 0, opus: by.get(PERIOD_OPUS) ?? 0 }, period };
+}
+
+/**
+ * Counts one cost: in the calendar month (the record of what the workspace cost) and, inside a paid period, in the period's own
+ * rows too. `opus` left out: not an Opus call. `credit` is what the top-up balance paid.
+ */
+export async function addSpend(scope: string, period: AiPeriod | null, s: { total: number; opus?: number; credit: number }): Promise<void> {
+  const month = monthKey();
+  const rows: [string, string, number | undefined][] = [
+    [month, TOTAL, s.total],
+    [month, OPUS, s.opus],
+    [month, CREDIT_PAID, s.credit || undefined],
+  ];
+  if (period) rows.push([period.key, PERIOD_TOTAL, s.total], [period.key, PERIOD_OPUS, s.opus], [period.key, PERIOD_CREDIT, s.credit || undefined]);
+  await Promise.all(
+    rows.map(([month, metric, count]) =>
+      count === undefined
+        ? null
+        : db.usage.upsert({
+            where: { tenantId_month_metric: { tenantId: scope, month, metric } },
+            create: { tenantId: scope, month, metric, count },
+            update: { count: { increment: count } },
+          }),
+    ),
+  );
+}
+
 export interface Allowance {
   usedUsd: number;
   totalUsd: number;
@@ -80,22 +126,30 @@ export interface Allowance {
   percent: number;
   /** 0 to 100, of the part the optional features may use. */
   optionalPercent: number;
-  /** The top-up balance in USD (spent only after the monthly allowance). */
+  /** The top-up balance in USD (spent only after the allowance). */
   creditUsd: number;
+  /** True inside a paid period: the allowance belongs to that payment, not to the calendar month. */
+  perPayment: boolean;
+  /** When the count starts again: the end of the period, or the first of the next month (UTC). */
+  startsAgain: Date;
 }
 
+const nextMonth = (now = new Date()): Date => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+
 export async function allowanceOf(meter: Meter): Promise<Allowance> {
-  const [limit, s, creditUsd] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope), creditOf(meter.scope)]);
-  const usedUsd = s.total / 1e6;
+  const [b, creditUsd] = await Promise.all([budgetOf(meter.scope), creditOf(meter.scope)]);
+  const usedUsd = b.spent.total / 1e6;
   const pct = (used: number, cap: number) => (cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 100);
   return {
     usedUsd,
-    totalUsd: limit.aiUsd,
-    opusUsedUsd: s.opus / 1e6,
-    opusUsd: limit.aiOpusUsd,
-    percent: pct(usedUsd, limit.aiUsd),
-    optionalPercent: pct(usedUsd, limit.aiUsd * OPTIONAL_SHARE),
+    totalUsd: b.aiUsd,
+    opusUsedUsd: b.spent.opus / 1e6,
+    opusUsd: b.aiOpusUsd,
+    percent: pct(usedUsd, b.aiUsd),
+    optionalPercent: pct(usedUsd, b.aiUsd * OPTIONAL_SHARE),
     creditUsd,
+    perPayment: !!b.period,
+    startsAgain: b.period?.end ?? nextMonth(),
   };
 }
 
@@ -105,11 +159,11 @@ export async function allowanceOf(meter: Meter): Promise<Allowance> {
  * the whole allowance; an optional one stops at OPTIONAL_SHARE of it.
  */
 export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential?: boolean } = {}): Promise<AiTier | null> {
-  // The Free trial's replies have their own fence and never Opus; the monthly allowance is not looked at.
+  // The Free trial's replies have their own fence and never Opus; the allowance is not looked at.
   if (meter.trial) return (await trialSpentMicro(meter.scope)) < TRIAL_AI_CEILING_MICRO ? "haiku" : null;
-  const [limit, s] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope)]);
-  const full = lineMicro(limit.aiUsd);
-  const cap = lineMicro(limit.aiUsd, opts.essential ? 1 : OPTIONAL_SHARE);
+  const { aiUsd, aiOpusUsd, spent: s } = await budgetOf(meter.scope);
+  const full = lineMicro(aiUsd);
+  const cap = lineMicro(aiUsd, opts.essential ? 1 : OPTIONAL_SHARE);
   if (s.total >= cap) {
     // Only when the whole allowance is spent does a top-up balance, if any, pay for Haiku (never Opus).
     // Past the optional share but under the whole allowance an optional call stops: that part is kept
@@ -117,7 +171,7 @@ export async function chooseTier(meter: Meter, wanted: AiTier, opts: { essential
     const balancePays = s.total >= full || (!opts.essential && meter.creditPastShare === true);
     return balancePays && (await creditOf(meter.scope)) > 0 ? "haiku" : null;
   }
-  if (wanted === "opus" && opusAvailable() && limit.aiOpusUsd > 0 && s.opus < limit.aiOpusUsd * 1e6) return "opus";
+  if (wanted === "opus" && opusAvailable() && aiOpusUsd > 0 && s.opus < aiOpusUsd * 1e6) return "opus";
   return "haiku";
 }
 
@@ -153,24 +207,17 @@ async function book(meter: Meter, cost: number, opus: boolean): Promise<number> 
     await addTrialSpend(meter.scope, cost);
     return cost;
   }
-  const month = monthKey();
   // The allowance is spent first; only what goes past it is charged to the top-up balance.
-  const [limit, before] = await Promise.all([limitsOf(meter.scope), spentOf(meter.scope, month)]);
+  const budget = await budgetOf(meter.scope);
   // A creditPastShare call is paid by the balance past the optional share, and that part is not counted in the allowance.
-  const line = lineMicro(limit.aiUsd, meter.creditPastShare ? OPTIONAL_SHARE : 1);
-  const overflow = cost - Math.min(cost, Math.max(0, line - before.total));
+  const line = lineMicro(budget.aiUsd, meter.creditPastShare ? OPTIONAL_SHARE : 1);
+  const overflow = cost - Math.min(cost, Math.max(0, line - budget.spent.total));
   const charge = creditCharge(overflow / 1e6);
   const taken = overflow > 0 ? await takeUpTo(meter.scope, charge) : 0;
   // The micro-dollars the balance really paid (rounded down, so a refund never gives more than was taken).
   const paid = taken >= charge ? overflow : Math.floor((taken / creditCharge(1)) * 1e6);
   // What the balance did not pay stays counted; a creditPastShare call never counts its part past the share.
   const counted = cost - (meter.creditPastShare ? overflow : paid);
-  const bump = (metric: string, count: number) =>
-    db.usage.upsert({
-      where: { tenantId_month_metric: { tenantId: meter.scope, month, metric } },
-      create: { tenantId: meter.scope, month, metric, count },
-      update: { count: { increment: count } },
-    });
-  await Promise.all([bump(TOTAL, counted), ...(opus ? [bump(OPUS, counted)] : []), ...(paid > 0 ? [bump(CREDIT_PAID, paid)] : [])]);
+  await addSpend(meter.scope, budget.period, { total: counted, opus: opus ? counted : undefined, credit: paid });
   return cost;
 }

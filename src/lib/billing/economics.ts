@@ -3,28 +3,27 @@
 // still leaves a margin; this file is that arithmetic, and tests/billing/economics.test.ts fails
 // when a limit or a price is changed in a way that breaks it.
 //
-// One month of limits per payment is what is worked out. Limits reset with the calendar month while a
-// paid period runs 30 days, so a customer can use two months' allowances inside one paid period at most;
-// `worstCaseStraddleUsd` is that case, and it must stay below the whole price (a margin of zero or more).
+// One month of limits per payment is what is worked out. For a Gituas AI plan one payment buys exactly one
+// allowance (src/lib/ai/period.ts). Only on the older store plans, which nobody new can buy, do limits reset
+// with the calendar month while a paid period runs 30 days, so their customer can use two months' allowances
+// inside one paid period at most; `worstCaseStraddleUsd` is that case, and it must stay below the whole price
+// (a margin of zero or more). An AI plan bought next to a store plan is counted by calendar month like it.
 //
 // The numbers here are ASSUMPTIONS (the AI prices are the public list prices of the nearest model
 // tiers: see src/lib/ai/models.ts), written down in one place so they can be corrected in one place.
 // The working, with the reasoning, is in gituas-private/2026-10-13-ai-economics.md.
 
-import { AI_USD, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN } from "./prices";
+import { AI_USD, SHOP_USD, STARTER_CREDIT_USD, TOPUP_MARGIN, usdToIqd } from "./prices";
 import { WELCOME_USD } from "./welcome";
 import { TRIAL } from "./trial-limits";
 import { AI_PLAN_LIMITS, SHOP_LIMITS, type AiPlan, type StorePlan } from "@/lib/shop/plans";
 
-/**
- * What one speech reading takes from the allowance, in Haiku input tokens (src/lib/chat/transcribe.ts). The refund of a
- * failed video edit (src/lib/videoedit/queue.ts) is worked out from the same number.
- */
-export const READING_TOKENS_IN = 4_000;
-
 export const ASSUMPTIONS = {
-  /** IQD for one US dollar at the Erbil market (the official rate is lower: this is the safer side). */
-  iqdPerUsd: 1570,
+  /**
+   * IQD for one US dollar at the Erbil market, rounded up (about 1,683 on 23 December 2026; the official rate, 1,520, is lower: this
+   * is the safer side). What a dollar of cost is counted at, here and in the partners’ share of the profit.
+   */
+  iqdPerUsd: 1690,
   /** The payment provider and the bank, as a share of the price. */
   paymentFee: 0.03,
   /** Pawan's Sorani voice, USD per 1000 characters. */
@@ -36,8 +35,15 @@ export const ASSUMPTIONS = {
    * at the same 9 characters a word as the ad, so about twice an ad's voice.
    */
   charsPerStory: 1485,
-  /** Reading one buyer voice note (speech-to-text). */
+  /**
+   * Reading one buyer voice note (speech-to-text). Measured 2026-12-24 on our own recordings, google/gemini-3.8-flash through
+   * OpenRouter: 8 s $0.0015, 30 s $0.0019, 60 s $0.0022 to $0.0089 (the model's thinking varies), 4 minutes $0.012. Less thinking
+   * was cheaper but heard worse (word errors 10-47 % instead of 4-16 %). A dearer note is settled afterwards on an AI plan
+   * (src/lib/ai/note-cost.ts).
+   */
   asrUsdPerNote: 0.004,
+  /** Reading one piece (about ten seconds) of a video being edited: a fixed price, charged and given back alike. */
+  asrUsdPerPiece: 0.002,
   /**
    * One AI picture, worst case: OpenAI gpt-image-2, medium quality, portrait (about 1,600 output tokens
    * at $30 per million = $0.05) with four reference pictures read in (about 1,000 tokens each at $8 per
@@ -134,9 +140,8 @@ export function worstCaseStraddleUsd(plan: StorePlan): number {
   return 2 * (c.ai + c.videos + c.images + c.notes) + c.infra;
 }
 
-/** What the plan brings in a month after the payment fee, in USD. */
+/** What the plan brings in a month after the payment fee, in USD, at its dollar price (at the market rate: aiPlanNetAtMarketUsd). */
 export function netRevenueUsd(plan: StorePlan): number {
-  // Plans are priced in dollars; the dinar charged follows the rate, so the dollar price is what comes in.
   return (SHOP_USD[plan] ?? 0) * (1 - ASSUMPTIONS.paymentFee);
 }
 
@@ -165,6 +170,15 @@ export const aiPlanWorstCaseUsd = (plan: AiPlan): number => aiPlanWorstCase(plan
 /** What a Gituas AI plan brings in a month after the payment fee, in USD. */
 export function aiPlanNetUsd(plan: AiPlan): number {
   return (AI_USD[plan] ?? 0) * (1 - ASSUMPTIONS.paymentFee);
+}
+
+/**
+ * The same with the dinar counted at what a dollar costs us on the market. The card is charged in dinar at the rate of the checkout
+ * (usdToIqd), so while that is below the market a plan brings in less than its dollar price.
+ */
+export function aiPlanNetAtMarketUsd(plan: AiPlan): number {
+  const usd = AI_USD[plan] ?? 0;
+  return usd > 0 ? (usdToIqd(usd) / ASSUMPTIONS.iqdPerUsd) * (1 - ASSUMPTIONS.paymentFee) : 0;
 }
 
 /** The share of the net price an AI plan's worst case uses; Infinity for the Free plan. */

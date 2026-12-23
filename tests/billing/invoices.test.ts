@@ -50,6 +50,7 @@ vi.mock("@/lib/db", () => {
       update: vi.fn(async ({ data }: { data: Partial<Ten> }) => { Object.assign(ten(), data); return ten(); }),
     },
     store: {
+      findMany: vi.fn(async () => [...mem.stores.values()]),
       findUnique: vi.fn(async ({ where }: { where: { id: string } }) => mem.stores.get(where.id) ?? null),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => { Object.assign(mem.stores.get(where.id)!, data); }),
     },
@@ -275,7 +276,7 @@ describe("an early renewal refills the plan's quotas (once)", () => {
   const key = (scope: string, metric: string, m = month()) => `${scope}|${m}|${metric}`;
   const micro = (usd: number) => Math.round(usd * 1e6);
 
-  it("AI: paying while the plan still runs gives the plan's allowance back, not below zero; a fresh 30-day period starts from the payment", async () => {
+  it("AI: paying while the plan still runs gives pictures and videos back and keeps the month's cost; a fresh 30-day period starts from the payment", async () => {
     const running = Date.now() + 10 * DAY;
     Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(running) });
     const full = micro(AI_PLAN_LIMITS.PRO.aiUsd);
@@ -287,8 +288,9 @@ describe("an early renewal refills the plan's quotas (once)", () => {
     const id = addInvoice("AI", "PRO");
     expect(await confirmInvoice(id)).toBe("paid");
     expect(ten().gituasPaidUntil!.getTime()).toBeLessThan(running + 30 * DAY);
-    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(300_000); // only what was used beyond the plan stays (already paid from the top-up)
-    expect(mem.usage.get(key("t1", "ai_micro_opus"))).toBe(0);
+    // The month's counters are the record of what the workspace cost: the new period, not a refill, gives the new allowance.
+    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(full + 300_000);
+    expect(mem.usage.get(key("t1", "ai_micro_opus"))).toBe(micro(AI_PLAN_LIMITS.PRO.aiOpusUsd));
     expect(mem.usage.get(key("t1", "ai_image"))).toBe(0);
     expect(mem.usage.get(key("t1", videos))).toBe(0);
     expect(mem.audits.find((a) => a.action === "billing.paid")).toMatchObject({ metadata: { applied: true, refilled: true } });
@@ -296,15 +298,14 @@ describe("an early renewal refills the plan's quotas (once)", () => {
   it("a replayed webhook refills and extends only once", async () => {
     const running = Date.now() + 10 * DAY;
     Object.assign(ten(), { gituasPlan: "BASIC", gituasPaidUntil: new Date(running) });
-    const full = micro(AI_PLAN_LIMITS.BASIC.aiUsd);
-    mem.usage.set(key("t1", "ai_micro"), full);
+    mem.usage.set(key("t1", "ai_image"), 5);
     const id = addInvoice("AI", "BASIC");
     await confirmInvoice(id);
-    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(0);
-    mem.usage.set(key("t1", "ai_micro"), 123_456); // spent again after the refill
+    expect(mem.usage.get(key("t1", "ai_image"))).toBe(0);
+    mem.usage.set(key("t1", "ai_image"), 3); // made again after the refill
     expect(await confirmInvoice(id)).toBe("paid"); // webhook delivered again / return page
     expect(await confirmInvoice(id)).toBe("paid");
-    expect(mem.usage.get(key("t1", "ai_micro"))).toBe(123_456);
+    expect(mem.usage.get(key("t1", "ai_image"))).toBe(3);
     expect(ten().gituasPaidUntil!.getTime()).toBeLessThan(running + 30 * DAY);
     expect(ten().gituasPaidUntil!.getTime()).toBeGreaterThan(Date.now() + 29 * DAY);
     expect(mem.audits.filter((a) => a.action === "billing.paid")).toHaveLength(1);
@@ -388,7 +389,7 @@ describe("a plan change while the paid plan still runs keeps the paid days (pric
     expect(daysFromNow(ten().gituasPaidUntil!)).toBeCloseTo(30, 2);
     expect(mem.audits.find((a) => a.action === "billing.paid")).toMatchObject({ metadata: { carried: false } });
   });
-  it("SHOP upgrade Merchant to Pro keeps the Merchant days at 10/16; a same-plan renewal still starts fresh", async () => {
+  it("SHOP upgrade Merchant to Pro keeps the Merchant days at 10/16; a same-plan payment never cuts them, and a later renewal starts fresh", async () => {
     bought("SHOP", "MERCHANT", "s1");
     mem.stores.set("s1", { plan: "MERCHANT", planPaidUntil: new Date(Date.now() + 16 * DAY) });
     const up = addInvoice("SHOP", "PRO");
@@ -399,6 +400,11 @@ describe("a plan change while the paid plan still runs keeps the paid days (pric
     const again = addInvoice("SHOP", "PRO");
     inv().get(again)!.storeId = "s1";
     await confirmInvoice(again);
+    expect(daysFromNow(mem.stores.get("s1")!.planPaidUntil!)).toBeCloseTo(40, 2);
+    mem.stores.get("s1")!.planPaidUntil = new Date(Date.now() + 12 * DAY);
+    const later = addInvoice("SHOP", "PRO");
+    inv().get(later)!.storeId = "s1";
+    await confirmInvoice(later);
     expect(daysFromNow(mem.stores.get("s1")!.planPaidUntil!)).toBeCloseTo(30, 2);
   });
   it("SHOP downgrade Pro to Merchant keeps the Pro days at 16/10", async () => {

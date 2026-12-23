@@ -26,8 +26,8 @@ export interface AiBillingState {
   mcpRepliesFreeLimit: number;
   mcpMessagesUsedThisMonth: number;
   mcpMessagesFreeLimit: number;
-  /** From allowanceOf(): USD, or null when it could not be read. */
-  allowance: { usedUsd: number; totalUsd: number; creditUsd: number } | null;
+  /** From allowanceOf(): USD, or null when it could not be read. perPayment: it came with a payment, not with the calendar month. */
+  allowance: { usedUsd: number; totalUsd: number; creditUsd: number; perPayment: boolean } | null;
 }
 
 /** A read that fails or is not there reads as nothing. */
@@ -66,7 +66,7 @@ export async function loadAiBilling(tenantId: string, now = Date.now()): Promise
     mcpMessagesFreeLimit: FREE_MCP_MESSAGES_PER_MONTH,
     allowance:
       allowance && typeof allowance.totalUsd === "number"
-        ? { usedUsd: allowance.usedUsd ?? 0, totalUsd: allowance.totalUsd, creditUsd: allowance.creditUsd ?? 0 }
+        ? { usedUsd: allowance.usedUsd ?? 0, totalUsd: allowance.totalUsd, creditUsd: allowance.creditUsd ?? 0, perPayment: allowance.perPayment ?? false }
         : null,
   };
 }

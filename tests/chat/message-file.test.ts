@@ -18,6 +18,8 @@ vi.mock("@/lib/db", () => ({ db: { conversationMessage: { findFirst: (q: never) 
 const charge = vi.fn(async () => ({ ok: true, charged: true }));
 const refund = vi.fn(async () => undefined);
 vi.mock("@/lib/ai/render-spend", () => ({ chargeRender: () => charge(), refundRender: () => refund() }));
+const settle = vi.fn(async () => undefined);
+vi.mock("@/lib/ai/note-cost", () => ({ settleNote: (...a: unknown[]) => settle(...(a as [])) }));
 const monthly = vi.fn(async () => true);
 const daily = vi.fn(async () => 1);
 vi.mock("@/lib/ai/slots", async (orig) => ({ ...(await orig<object>()), takeMonthly: () => monthly(), takeDaily: () => daily() }));
@@ -95,6 +97,14 @@ describe("reading a customer's file", () => {
     expect(stt).not.toHaveBeenCalled();
     expect(await readMessageFile("t1", "r1", "WA")).toMatchObject({ ok: true, file: { read: "full" } });
     charge.mockResolvedValue({ ok: true, charged: true });
+  });
+
+  it("hands a charged note's real cost over to be settled", async () => {
+    stt.mockResolvedValueOnce({ text: "words", costUsd: 0.012 } as never);
+    rows.push(row({ audioUrl: "wa-media:123" }));
+    settle.mockClear();
+    await readMessageFile("t1", "r1", "WA");
+    expect(settle).toHaveBeenCalledWith("t1", 0.012);
   });
 
   it("gives the charge back when nothing could be heard", async () => {

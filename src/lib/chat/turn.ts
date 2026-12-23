@@ -9,7 +9,7 @@ import { claimSlot, refundSlot, slotsUsed, takeDaily } from "@/lib/ai/slots";
 import { plainName } from "@/lib/assistant/ask";
 import { db } from "@/lib/db";
 import { limitsOf } from "@/lib/shop/tenant-plans";
-import { OPTIONAL_SHARE, spentOf } from "@/lib/ai/meter";
+import { budgetOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { creditCharge, creditOf } from "@/lib/ai/credit";
 
 import { CHAT_QUICK_PER_DAY, CHAT_REFUNDS_PER_DAY, CHAT_SLOTS, chatCaps, LIMITS, maxParallel, NO_SHOP_CHAT_CAPS, NO_SHOP_QUICK_PER_DAY, TURN_COST_MICRO } from "./budget";
@@ -265,8 +265,12 @@ export async function remainingOf(tenantId: string, kind: ChatKind = "shop"): Pr
   // Never promise more turns than the rest of the allowance can pay for (chat stops at the optional share of it), plus what the
   // top-up balance (the welcome gift too) pays for after it, at cost plus the margin.
   if (limits.aiUsd > 0) {
-    const [spent, credit] = await Promise.all([spentOf(tenantId).catch(() => ({ total: 0, opus: 0 })), creditOf(tenantId).catch(() => 0)]);
-    const fromAllowance = Math.max(0, Math.floor((limits.aiUsd * 1e6 * OPTIONAL_SHARE - spent.total) / TURN_COST_MICRO));
+    // budgetOf counts over the paid period when one runs, else over the month; if it cannot be read, nothing is taken as spent.
+    const [budget, credit] = await Promise.all([
+      Promise.resolve().then(() => budgetOf(tenantId)).catch(() => ({ aiUsd: limits.aiUsd, spent: { total: 0 } })),
+      creditOf(tenantId).catch(() => 0),
+    ]);
+    const fromAllowance = Math.max(0, Math.floor((budget.aiUsd * 1e6 * OPTIONAL_SHARE - budget.spent.total) / TURN_COST_MICRO));
     const fromCredit = Math.floor((credit + 1e-9) / creditCharge(TURN_COST_MICRO / 1e6));
     month = Math.min(month, fromAllowance + fromCredit);
   } else {

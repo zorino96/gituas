@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { aiPlanCostShare, aiPlanNetUsd, aiPlanWorstCase, ASSUMPTIONS, costShare, netRevenueUsd, RENDER_USD, speechUsd, worstCaseCostUsd, worstCaseStoryCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
+import { aiPlanCostShare, aiPlanNetAtMarketUsd, aiPlanNetUsd, aiPlanWorstCase, aiPlanWorstCaseUsd, ASSUMPTIONS, costShare, netRevenueUsd, RENDER_USD, speechUsd, worstCaseCostUsd, worstCaseStoryCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
 import { AI_USD, checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
 import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, SHOP_LIMITS, STORE_PLANS, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
 
@@ -104,6 +104,14 @@ describe("an AI plan at full use, with the videos, pictures and voice notes it u
       const share = aiPlanCostShare(p);
       expect(share, `${p}: ${(share * 100).toFixed(1)}% of the net price (cost ${c.total.toFixed(2)} of ${aiPlanNetUsd(p).toFixed(2)})`).toBeLessThanOrEqual(ASSUMPTIONS.maxAiPlanCostShare);
     }
+  });
+
+  it("brings in more after the payment fee than one whole allowance plus infrastructure (one payment buys one allowance)", () => {
+    const paid = AI_PLANS.filter((p) => AI_USD[p]);
+    expect(paid).toEqual(["BASIC", "PRO", "MAX"]);
+    for (const p of paid) expect(aiPlanNetUsd(p), p).toBeGreaterThan(aiPlanWorstCaseUsd(p));
+    // Also when a dollar costs us the market rate while the checkout charges a lower one: at least a fifth is left.
+    for (const p of paid) expect(aiPlanWorstCaseUsd(p) / aiPlanNetAtMarketUsd(p), p).toBeLessThan(0.8);
   });
 
   it("is the credit plus infrastructure: the renders are paid out of the credit, not on top of it", () => {

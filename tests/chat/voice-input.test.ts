@@ -1,17 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/ai/meter", () => ({ chooseTier: vi.fn(), recordSpend: vi.fn() }));
+vi.mock("@/lib/ai/meter", () => ({ chooseTier: vi.fn(), recordCostUsd: vi.fn() }));
 vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn() }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ subscribedOf: vi.fn(async () => true) }));
-vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1024 * 1024, transcribe: vi.fn() }));
+const readAudio = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1024 * 1024, readAudio }));
 
-import { voiceToText, VOICE_PER_DAY, type VoiceDeps } from "@/lib/chat/transcribe";
+import { realDeps, voiceToText, VOICE_PER_DAY, type VoiceDeps } from "@/lib/chat/transcribe";
 import { errorOfCode } from "@/app/app/assistant/use-voice-input";
 
 const who = { tenantId: "t1", userId: "u1" };
 const audio = Buffer.from("abc");
 const deps = (over: Partial<VoiceDeps> = {}): VoiceDeps => ({
-  transcribe: vi.fn(async () => ({ text: "  hello  ", engine: "pawan-asr" as const, model: "m", ms: 1 })),
+  transcribe: vi.fn(async () => ({ text: "  hello  ", engine: "pawan-asr" as const, model: "m", ms: 1, costUsd: 0.0021 })),
   take: vi.fn(async () => 1),
   tier: vi.fn(async () => "haiku"),
   spend: vi.fn(async () => 1),
@@ -30,7 +31,7 @@ describe("voiceToText", () => {
   it("returns trimmed text and meters the spend", async () => {
     const d = deps();
     expect(await voiceToText(who, audio, "audio/webm;codecs=opus", 5, d)).toEqual({ ok: true, text: "hello" });
-    expect(d.spend).toHaveBeenCalledWith("t1");
+    expect(d.spend).toHaveBeenCalledWith("t1", 0.0021);
     expect(d.take).toHaveBeenCalledWith("t1", "voice_in_day_u1", 1, VOICE_PER_DAY);
   });
   it("rejects wrong type, oversize and over-length before any engine call", async () => {
@@ -47,7 +48,7 @@ describe("voiceToText", () => {
     const d2 = deps({ tier: vi.fn(async () => null) });
     expect(await voiceToText(who, audio, "audio/webm", 5, d2)).toEqual({ ok: false, code: "allowance" });
   });
-  it("keeps the daily fence for a shop too (a reading that hears nothing is billed by every engine and not charged), and stops at a used-up allowance", async () => {
+  it("keeps the daily fence for a shop too, and stops at a used-up allowance", async () => {
     const d = deps({ take: vi.fn(async () => 0) });
     expect(await voiceToText({ ...who, kind: "shop" }, audio, "audio/webm", 5, d)).toEqual({ ok: false, code: "limit" });
     expect(d.transcribe).not.toHaveBeenCalled();
@@ -56,10 +57,23 @@ describe("voiceToText", () => {
     expect(spent.transcribe).not.toHaveBeenCalled();
   });
   it("empty transcript is 'empty', engine failure is 'failed' and not metered", async () => {
-    expect(await voiceToText(who, audio, "audio/webm", 5, deps({ transcribe: vi.fn(async () => ({ text: "  ", engine: "pawan-asr" as const, model: "m", ms: 1 })) }))).toEqual({ ok: false, code: "empty" });
+    expect(await voiceToText(who, audio, "audio/webm", 5, deps({ transcribe: vi.fn(async () => ({ text: "  ", engine: "pawan-asr" as const, model: "m", ms: 1, costUsd: 0.0021 })) }))).toEqual({ ok: false, code: "empty" });
     const d = deps({ transcribe: vi.fn(async () => null) });
     expect(await voiceToText(who, audio, "audio/webm", 5, d)).toEqual({ ok: false, code: "failed" });
     expect(d.spend).not.toHaveBeenCalled();
+  });
+});
+
+describe("a recording with no words in it", () => {
+  it("was billed by the engines that read it, so it is charged; one no engine answered is not", async () => {
+    readAudio.mockResolvedValueOnce({ heard: null, unheardUsd: 0.0062 });
+    const d = deps({ transcribe: realDeps.transcribe });
+    expect(await voiceToText(who, audio, "audio/webm", 5, d)).toEqual({ ok: false, code: "empty" });
+    expect(d.spend).toHaveBeenCalledWith("t1", 0.0062);
+    readAudio.mockResolvedValueOnce({ heard: null, unheardUsd: 0 });
+    const none = deps({ transcribe: realDeps.transcribe });
+    expect(await voiceToText(who, audio, "audio/webm", 5, none)).toEqual({ ok: false, code: "failed" });
+    expect(none.spend).not.toHaveBeenCalled();
   });
 });
 

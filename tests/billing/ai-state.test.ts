@@ -26,7 +26,7 @@ describe("loadAiBilling", () => {
   it("a new account is Free: no plan, 30 free MCP actions, the numbers of allowanceOf()", async () => {
     const s = await loadAiBilling("t1", NOW);
     expect(s).toMatchObject({ aiPlan: null, mcpPlan: null, mcpUnlimited: false, mcpFromAiPlan: false, mcpUsedThisMonth: 0, mcpFreeLimit: 30 });
-    expect(s.allowance).toEqual({ usedUsd: 1.5, totalUsd: 4, creditUsd: 2.25 });
+    expect(s.allowance).toEqual({ usedUsd: 1.5, totalUsd: 4, creditUsd: 2.25, perPayment: false });
     expect(meter.allowanceOf).toHaveBeenCalledWith({ scope: "t1" });
   });
 
@@ -35,6 +35,11 @@ describe("loadAiBilling", () => {
     expect(await loadAiBilling("t1", NOW)).toMatchObject({ aiPlan: "PRO", mcpUnlimited: true, mcpFromAiPlan: true });
     db.tenant.findUnique.mockResolvedValue({ gituasPlan: "PRO", gituasPaidUntil: past, mcpPlan: null, mcpPaidUntil: null });
     expect(await loadAiBilling("t1", NOW)).toMatchObject({ aiPlan: null, aiPaidUntil: null, mcpUnlimited: false });
+  });
+
+  it("says when the allowance came with a payment, so the page does not call it this month's", async () => {
+    meter.allowanceOf.mockResolvedValue({ usedUsd: 1.5, totalUsd: 10, creditUsd: 0, percent: 15, perPayment: true, startsAgain: future });
+    expect((await loadAiBilling("t1", NOW)).allowance).toEqual({ usedUsd: 1.5, totalUsd: 10, creditUsd: 0, perPayment: true });
   });
 
   it("BASIC does not include MCP; the MCP plan is its own product", async () => {

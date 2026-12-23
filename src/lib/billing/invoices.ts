@@ -1,14 +1,20 @@
 import { randomBytes } from "node:crypto";
 
+import { kuDate } from "@/app/app/format";
+import { aiPeriodOf, PERIOD_CARRY, PERIOD_TOTAL, periodKey, type PeriodRow } from "@/lib/ai/period";
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
+import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
+import { AI_PLAN_LIMITS, isAiPlan } from "@/lib/shop/plans";
 import { CHECKOUT_WORDS } from "./checkout-words";
+import { mayBuyShopPlan } from "./legacy-shop";
 import { mcpUsdFor } from "./mcp-offer";
-import { checkoutPrice, extendPaidUntil, formatUsdFixed, mcpDaysOf, mcpPlanOf, nextPaidUntil, planLabel, TOPUP_USD, usdPriceFor, usdToIqd, type InvoiceProduct } from "./prices";
+import { checkoutPrice, formatUsdFixed, mcpPlanOf, planLabel, TOPUP_USD, usdPriceFor, usdToIqd, type InvoiceProduct } from "./prices";
 import { closeCreditPaid, refillQuotas } from "./refill";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
+import { effectOn, keepsCalendar, newPeriodEnd, runningPeriod, whatPayingDoes } from "./what-paying-does";
 
 const DAY = 86_400_000;
 /** Pending invoices older than this are expired by the daily cron. */
@@ -46,6 +52,7 @@ export async function startCheckout(i: {
     if (!store) return { ok: false, error: w.noStore };
     // A shop with a test code has no limits: nothing to buy, and a payment must never replace that plan.
     if (store.plan === "UNLIMITED") return { ok: false, error: w.unlimitedShop };
+    if (!(await mayBuyShopPlan(i.tenantId))) return { ok: false, error: w.badPlan };
     currentPlan = store.plan;
   }
   const listed = usdPriceFor(i.product, i.plan);
@@ -53,6 +60,11 @@ export async function startCheckout(i: {
   const usd = i.product === "MCP" && listed != null ? await mcpUsdFor(i.tenantId, i.plan) : listed;
   const amount = i.product === "MCP" ? (usd == null ? null : usdToIqd(usd)) : checkoutPrice(i.product, i.plan, currentPlan);
   if (!amount) return { ok: false, error: w.badPlan };
+  // Before any money moves: a month bought on top of a plan that already reaches further would add no day.
+  if (i.product === "AI" || i.product === "SHOP") {
+    const does = await whatPayingDoes({ tenantId: i.tenantId, product: i.product, plan: i.plan, storeId: i.storeId });
+    if (does?.kind === "covered" && does.currentUntil) return { ok: false, error: w.covered.replace("{date}", kuDate(does.currentUntil.toISOString(), dict(i.lang ?? "ckb"))) };
+  }
   {
     const storeId = i.product === "SHOP" ? i.storeId : null;
     const since = new Date(Date.now() - INVOICE_REUSE_MS);
@@ -128,6 +140,8 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
   }
   const applyPlan = inv.env === "live" || testTenants().includes(inv.tenantId);
   const now = new Date();
+  // Read outside the transaction (a failed read inside would abort it): a shop renewal also refills a running AI period.
+  const aiPeriod = inv.product === "SHOP" ? await aiPeriodOf(inv.tenantId, now) : null;
   await db.$transaction(async (tx) => {
     const claimed = await tx.invoice.updateMany({ where: { id: inv.id, status: { in: ["PENDING", "EXPIRED"] } }, data: { status: "PAID", paidAt: now } });
     if (claimed.count !== 1) return;
@@ -136,7 +150,12 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
     let early = false;
     // True when a plan change kept the paid days of the plan it replaces (then usage goes on counting: no refill on top of the credit).
     let carried = false;
+    // True for an AI payment of a workspace whose allowance stays with the calendar month: its dollars are refilled too.
+    let calendar = false;
     if (applyPlan) {
+      // One lock order for every payment of a workspace, its own row first: a shop payment and an AI payment confirmed at the same
+      // moment both touch the workspace's counters, and could otherwise wait for each other until the database stops one of them.
+      await tx.$queryRaw`SELECT 1 FROM "Tenant" WHERE "id" = ${inv.tenantId} FOR UPDATE`;
       if (inv.product === "SHOP" && inv.storeId) {
         // Lock the row so two payments at the same moment both count.
         await tx.$queryRaw`SELECT 1 FROM "Store" WHERE "id" = ${inv.storeId} FOR UPDATE`;
@@ -144,14 +163,15 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         // A shop that got a test code after this invoice was made keeps its plan: the payment is recorded and left for a refund
         // (applied stays false, so the audit row below says it was not applied).
         if (s && s.plan !== "UNLIMITED") {
-          early = s.plan !== "FREE" && !!s.planPaidUntil && s.planPaidUntil.getTime() > now.getTime();
-          // A move to another plan while the paid one still runs keeps the paid days, converted at the price ratio (nextPaidUntil).
-          carried = early && s.plan !== inv.plan && (await paidFor(tx, { tenantId: inv.tenantId, product: "SHOP", plan: s.plan, storeId: inv.storeId, exceptId: inv.id }));
+          // Owner 2026-12-07: an early renewal of the same plan refills it and starts a fresh period from today (left days are not carried), so each payment buys one share.
+          const does = await effectOn(tx, { tenantId: inv.tenantId, product: "SHOP", plan: inv.plan, storeId: inv.storeId, current: { plan: s.plan, paidUntil: s.planPaidUntil }, exceptId: inv.id }, now);
+          early = does.running;
+          carried = does.carried;
           await tx.store.update({
             where: { id: inv.storeId },
-            // Owner 2026-12-07: an early renewal of the same plan refills it and starts a fresh period from today (left days are not carried), so each payment buys one share.
-            data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: nextPaidUntil(inv.product as InvoiceProduct, { plan: s.plan, paidUntil: early && !carried ? null : s.planPaidUntil }, inv.plan, now) },
+            data: { plan: inv.plan as "MERCHANT" | "PRO" | "MAX", planPaidUntil: does.until },
           });
+          if (!does.running) await freeShopShare(tx, inv.tenantId, now);
           applied = true;
         }
       } else if (inv.product === "STUDIO") {
@@ -160,21 +180,31 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
         applied = true;
       } else if (inv.product === "AI" || inv.product === "MCP") {
         // The workspace-level AI or MCP plan: its own columns, never a store plan.
-        await tx.$queryRaw`SELECT 1 FROM "Tenant" WHERE "id" = ${inv.tenantId} FOR UPDATE`;
         const ai = inv.product === "AI";
-        const t = await tx.tenant.findUnique({ where: { id: inv.tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, mcpPlan: true, mcpPaidUntil: true } });
+        const t = await tx.tenant.findUnique({ where: { id: inv.tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, gituasPeriodStart: true, gituasPeriodEnd: true, mcpPlan: true, mcpPaidUntil: true } });
         if (t) {
-          const cur = ai ? { plan: t.gituasPlan ?? "", paidUntil: t.gituasPaidUntil } : { plan: t.mcpPlan ?? "", paidUntil: t.mcpPaidUntil };
-          early = !!cur.plan && cur.plan !== "FREE" && !!cur.paidUntil && cur.paidUntil.getTime() > now.getTime();
-          // A move to another plan while the paid one still runs keeps the paid days, converted at the price ratio (nextPaidUntil).
-          carried = early && cur.plan !== inv.plan && (await paidFor(tx, { tenantId: inv.tenantId, product: inv.product, plan: cur.plan, storeId: null, exceptId: inv.id }));
-          // An early renewal of the same plan refills and starts a fresh period from today (owner 2026-12-07): left days are not carried.
-          // MCP Unlimited has no quota to refill, so every payment (a month or a year, owner 2026-12-16) adds its days after what is still paid:
-          // a year never cuts a running month and a month never cuts a running year. A year is the same Unlimited plan, only longer.
-          const until = ai
-            ? nextPaidUntil(inv.product as InvoiceProduct, early && !carried ? { plan: cur.plan, paidUntil: null } : cur, inv.plan, now)
-            : extendPaidUntil(cur.paidUntil, now, mcpDaysOf(inv.plan));
-          await tx.tenant.update({ where: { id: inv.tenantId }, data: ai ? { gituasPlan: inv.plan, gituasPaidUntil: until } : { mcpPlan: mcpPlanOf(inv.plan), mcpPaidUntil: until } });
+          const current = ai ? { plan: t.gituasPlan, paidUntil: t.gituasPaidUntil } : { plan: t.mcpPlan, paidUntil: t.mcpPaidUntil };
+          // What happens to the running plan and its days: what-paying-does.ts.
+          const does = await effectOn(tx, { tenantId: inv.tenantId, product: ai ? "AI" : "MCP", plan: inv.plan, storeId: null, current, exceptId: inv.id }, now);
+          early = does.running;
+          carried = does.carried;
+          if (ai) {
+            // Each payment opens a period with a whole allowance. Where the days of the old one go on (converted, or left standing),
+            // what was unused of its allowance goes on too; a fresh period of the same plan carries nothing, as its days are not carried.
+            // With an older shop plan held too there is no period: the calendar month goes on counting (what-paying-does.ts).
+            calendar = await keepsCalendar(tx, inv.tenantId, now);
+            const carry = !calendar && (does.kind === "change" || does.kind === "covered") ? await unusedAllowance(tx, inv.tenantId, t, now) : 0;
+            // Its start names its rows (periodKey), so it is always later than the one it replaces, also when two payments are confirmed in the same instant.
+            const start = new Date(Math.max(now.getTime(), (t.gituasPeriodStart?.getTime() ?? 0) + 1));
+            const period = calendar ? { gituasPeriodStart: null, gituasPeriodEnd: null } : { gituasPeriodStart: start, gituasPeriodEnd: newPeriodEnd(t, does.until, now) };
+            await tx.tenant.update({ where: { id: inv.tenantId }, data: { gituasPlan: inv.plan, gituasPaidUntil: does.until, ...period } });
+            if (carry > 0) {
+              const row = { tenantId: inv.tenantId, month: periodKey(start), metric: PERIOD_CARRY };
+              await tx.usage.upsert({ where: { tenantId_month_metric: row }, create: { ...row, count: carry }, update: { count: { increment: carry } } });
+            }
+          } else {
+            await tx.tenant.update({ where: { id: inv.tenantId }, data: { mcpPlan: mcpPlanOf(inv.plan), mcpPaidUntil: does.until } });
+          }
           applied = true;
         }
       } else if (inv.product === "CREDITS") {
@@ -188,7 +218,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
     }
     // An early renewal gives the plan's quotas back (the claim above makes this once per payment; a replayed webhook never gets here).
     const refilled = applied && early && !carried && (inv.product === "SHOP" || inv.product === "AI" || inv.product === "MCP")
-      ? (await refillQuotas(tx, { product: inv.product, plan: inv.plan, tenantId: inv.tenantId, storeId: inv.storeId, now })).refilled
+      ? (await refillQuotas(tx, { product: inv.product, plan: inv.plan, tenantId: inv.tenantId, storeId: inv.storeId, now, calendar, period: aiPeriod?.key })).refilled
       : false;
     if (applied && (inv.product === "SHOP" || inv.product === "AI")) await closeCreditPaid(tx, inv.tenantId, now);
     await tx.auditLog.create({
@@ -255,13 +285,31 @@ async function expireStale(ids: string[]): Promise<number> {
 
 type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 
-/** Whether the plan now running was bought (a PAID invoice for it), not given (the launch week, a hand-set plan): only bought days are carried. */
-async function paidFor(tx: Tx, q: { tenantId: string; product: InvoiceProduct; plan: string; storeId: string | null; exceptId: string }): Promise<boolean> {
-  const row = await tx.invoice.findFirst({
-    where: { tenantId: q.tenantId, product: q.product, plan: q.plan, status: "PAID", id: { not: q.exceptId }, ...(q.storeId ? { storeId: q.storeId } : {}) },
-    select: { id: true },
-  });
-  return !!row;
+/** The running period's own allowance (the AI plan's with what it carried, never a shop plan's share) and what was spent in it, in whole micro-dollars. */
+async function periodMoney(tx: Tx, tenantId: string, row: PeriodRow, now: Date): Promise<{ key: string; allowance: number; spent: number } | null> {
+  const period = runningPeriod(row, now);
+  if (!period || !isAiPlan(row.gituasPlan)) return null;
+  const rows = await tx.usage.findMany({ where: { tenantId, month: period.key, metric: { in: [PERIOD_TOTAL, PERIOD_CARRY] } }, select: { metric: true, count: true } });
+  const by = new Map(rows.map((r) => [r.metric, r.count]));
+  const allowance = Math.round(AI_PLAN_LIMITS[row.gituasPlan].aiUsd * 1e6) + (by.get(PERIOD_CARRY) ?? 0);
+  return { key: period.key, allowance, spent: by.get(PERIOD_TOTAL) ?? 0 };
+}
+
+/** What is left unused of that allowance: never below zero, never more than it. */
+async function unusedAllowance(tx: Tx, tenantId: string, row: PeriodRow, now: Date): Promise<number> {
+  const m = await periodMoney(tx, tenantId, row, now);
+  return m ? Math.max(0, Math.min(m.allowance, m.allowance - m.spent)) : 0;
+}
+
+/**
+ * An older shop plan that comes back inside a running AI period brings its own share of AI. What was spent past the AI plan's own
+ * allowance came out of an earlier shop share, so it no longer counts, or the share just paid for would already read as used.
+ */
+async function freeShopShare(tx: Tx, tenantId: string, now: Date): Promise<void> {
+  const row = await tx.tenant.findUnique({ where: { id: tenantId }, select: { gituasPlan: true, gituasPaidUntil: true, gituasPeriodStart: true, gituasPeriodEnd: true } });
+  const m = row && (await periodMoney(tx, tenantId, row, now));
+  const over = m ? m.spent - m.allowance : 0;
+  if (m && over > 0) await tx.usage.updateMany({ where: { tenantId, month: m.key, metric: PERIOD_TOTAL, count: { gte: over } }, data: { count: { decrement: over } } });
 }
 
 /**

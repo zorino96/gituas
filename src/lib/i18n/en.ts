@@ -191,7 +191,7 @@ export const en: Dict = {
       voice: "The daily video is waiting: there is no voice for this language on this server right now. Choose another language, or try again later.",
       allowance: "The daily video is waiting: this month's videos of this kind are used up.",
       daily: "The daily video is waiting: a video failed today after its voice was made, so it carries on tomorrow.",
-      ai: "The daily video is waiting: this month's AI allowance is used up.",
+      ai: "The daily video is waiting: the part of your AI allowance for videos is used up (the rest is kept for replies to buyers). Buy or renew an AI plan to go on now.",
     },
     autoOff: "Off",
     autoDraft: "Make it and keep it for me",
@@ -218,8 +218,8 @@ export const en: Dict = {
     paidOnly: "AI video ads are on the paid plans. Choose a plan to start making videos.",
     seePlans: "See the plans",
     fenced: "A video failed today after its voice was already made, so a new video cannot start until tomorrow.",
-    aiAllowance: (percent: number) => `AI allowance used this month: ${percent}%`,
-    aiAllowanceDone: "This month's AI allowance is used up: smart replies and new scripts wait until next month.",
+    aiAllowance: (percent: number) => `AI allowance used: ${percent}%`,
+    aiAllowanceDone: "Your AI allowance is used up: smart replies and new scripts now come out of your top-up balance, and pause when it is empty. To go on, buy or renew an AI plan or top up your balance.",
     planSec: "Today's plan",
     planSub: "Every day the AI looks at your account (what people ask, what sells, the calendar and your notes) and decides what kind of video matters now.",
     planNone: "There is no plan for today yet. It is made when a video starts, or press the button.",
@@ -294,7 +294,7 @@ export const en: Dict = {
       failed: "Posting failed. Try again.",
       daily: "A video failed today after its voice was already made, so a new video cannot start until tomorrow. Try again tomorrow.",
       reviewFailed: "Gituas could not review the idea right now. Try again, or switch the review off.",
-      ai: "This month's AI allowance is used up, so a new video cannot be written until next month.",
+      ai: "The part of your AI allowance for new videos is used up (the rest is kept for replies to buyers), so a new video cannot be written. Buy or renew an AI plan to go on now.",
       credit: "Your remaining AI balance is not enough to make this video. A story video uses more voice than an ad: top up, upgrade, or make an ad video instead.",
       planFailed: "The AI could not make a new plan right now. The earlier plan stays; try again in a minute.",
       plainVideo: "A plain video: the AI could not write this one, so it was not posted by itself. Look at it first.",
@@ -715,7 +715,7 @@ export const en: Dict = {
       no_product: "No product card",
       private_window: "Too late for a private message",
       unclear: "Unclear",
-      ai_limit: "This month's AI allowance is used up",
+      ai_limit: "Your AI allowance is used up",
       needs_you: "Needs you",
       no_action: "Needs you",
     },
@@ -1298,12 +1298,12 @@ export const en: Dict = {
   /** The Gituas AI plans, top-up credit and the MCP plan. No prices here: the numbers come from src/lib/billing/prices.ts. */
   aiPlan: {
     title: "AI plan and balance",
-    sub: "AI for your accounts: a monthly allowance for your plan, then your top-up balance.",
+    sub: "AI for your accounts: your plan's allowance first, then your top-up balance.",
     free: "This plan is free. AI replies start with a free trial (workspaces from before it keep their one-time starter credit).",
     allowance: (usd: string) => `${usd} of AI credit a month`,
     creditsLeft: (usd: string) => `${usd} credit left`,
     topUp: "Top up",
-    topUpHint: "Top-up credit never expires. It is used only after this month's allowance is spent.",
+    topUpHint: "Top-up credit never expires. It is used only after your plan's allowance is spent.",
     /** The cheap chat models that top-up credit alone opens (names from MODEL_CATALOG). */
     /** Joins a list of model names. */
     listSep: ", ",
@@ -1313,6 +1313,9 @@ export const en: Dict = {
     mcpUnlimited: "Unlimited",
     planRow: "Plan",
     usedRow: "Used this month",
+    /** The same row when the allowance came with a payment (not by calendar month), and the line under it. */
+    usedPaidRow: "Used from this payment",
+    usedPaidNote: "A full new allowance starts each time you pay for your plan, even early.",
     creditRow: "Top-up balance",
     mcpRow: "MCP",
     mcpTitle: "MCP plan",
@@ -1329,6 +1332,7 @@ export const en: Dict = {
     allowanceUnits: (either: string) => `${either} a month`,
     allowanceNote: (usd: string) => `One shared ${usd} credit: replies or videos, not both`,
     leftUnits: (either: string) => `Left this month: ${either}`,
+    leftPaidUnits: (either: string) => `Left from this payment: ${either}`,
     perDollar: (either: string) => `Each dollar of top-up credit buys ${either}.`,
     legacyTitle: "Your earlier plans",
   },
@@ -1363,6 +1367,17 @@ export const en: Dict = {
       invalid: "This plan or pack is not available.",
       mcpFact: "Unlimited MCP write actions",
       shopFact: "One plan covers all the platforms of this business.",
+      /** What this payment does to what already runs (days null = none left; ai = a Gituas AI plan, not an older shop plan). */
+      renew: (plan: string, date: string, until: string, days: string | null, ai: boolean) =>
+        `Your ${plan} plan runs until ${date}. If you pay now, a new month starts today and ends on ${until}.` +
+        (days ? ` The days left (${days}) are not added${ai ? ", and your AI allowance starts again in full" : ""}.` : ai ? " Your AI allowance starts again in full." : ""),
+      change: (old: string, plan: string, until: string, days: string | null, ai: boolean) =>
+        `The days left of your ${old} plan${days ? ` (${days})` : ""} are converted: ${plan} runs until ${until}.` + (ai ? " What is left of your AI allowance is added to the new one. That one allowance is for the whole time until then." : ""),
+      replace: (old: string, plan: string, date: string, until: string) => `If you pay now, ${plan} replaces your ${old} plan (which runs until ${date}) and runs until ${until}. The days left of ${old} are not added.`,
+      stack: (date: string, until: string) => `MCP Unlimited is paid until ${date}. The new days are added after it, so it runs until ${until}.`,
+      covered: (plan: string, date: string) => `Your ${plan} plan already runs until ${date}, longer than a new month. There is nothing to pay now. If you need more AI before then, top up your balance.`,
+      /** The only line in the app that names dinar: what the card is really charged. */
+      dinar: (iqd: string, usd: string) => `The payment is taken in Iraqi dinar: ${iqd} IQD. A bank outside Iraq converts it at its own rate, so your statement can show more than ${usd}.`,
     },
     features: {
       label: {

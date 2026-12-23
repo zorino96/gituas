@@ -10,6 +10,7 @@
 // No address ever comes from the caller. A voice note's words are stored on the row ("[audio] words") once heard, like voice-note.ts does, and
 // are charged like it ("note", given back when nothing could be heard). Text inside a file is the customer's: the caller marks it untrusted.
 import sharp from "sharp";
+import { settleNote } from "@/lib/ai/note-cost";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 import { takeMonthly } from "@/lib/ai/slots";
 import { storedWords } from "@/lib/chat/voice-read";
@@ -133,6 +134,7 @@ async function hear(tenantId: string, audio: Buffer, mime: string): Promise<stri
     if (charge.charged) await refundRender(tenantId, "note");
     return null;
   }
+  if (charge.charged) void settleNote(tenantId, t!.costUsd);
   return words;
 }
 

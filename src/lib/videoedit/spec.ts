@@ -157,7 +157,7 @@ export function editCardLines(a: EditArgs, lang: Lang, o: { files: Record<string
 /** The note a card carries when the owner asked for something that is left out and why (said before Confirm, never in silence). */
 export const EDIT_NOTES = {
   noLogo: W("لۆگۆ لە تابی براندی دوکانەکەت نەمایە، بۆیە لۆگۆ زیاد ناکرێت. دەتوانیت لۆگۆکە لە تابی براند دابنێیت یان وێنەی لۆگۆ هاوپێچ بکەیت.", "لا يوجد شعار محفوظ في تبويب العلامة، فلن يُضاف شعار. احفظ الشعار هناك أو أرفق صورته.", "No logo is saved in your Brand tab, so no logo is added. Save one there or attach the logo picture."),
-  noSubtitles: W("پشکی AI ی ئەم مانگە تەواو بووە، بۆیە ژێرنووس زیاد ناکرێت و ڤیدیۆکە بێ ژێرنووس دەکرێت. بە پڕکردنەوەی پشک یان پلانێکی گەورەتر ژێرنووس دەکرێت.", "رصيد الذكاء الاصطناعي لهذا الشهر انتهى، فلن تُضاف الترجمة النصية وسيُجهَّز الفيديو بدونها. يمكنها العمل بعد شحن الرصيد.", "This month's AI allowance is used up, so subtitles are left out and the video is made without them. Top up to add them."),
+  noSubtitles: W("بڕی AI ـەکەت تەواو بووە، بۆیە ژێرنووس زیاد ناکرێت و ڤیدیۆکە بێ ژێرنووس دەکرێت. بە پلانێکی AI یان بە زیادکردنی باڵانس ژێرنووس دەکرێت.", "انتهت حصة الذكاء الاصطناعي، فلن تُضاف الترجمة النصية وسيُجهَّز الفيديو بدونها. يمكن إضافتها بباقة ذكاء اصطناعي أو بشحن الرصيد.", "Your AI allowance is used up, so subtitles are left out and the video is made without them. An AI plan or a top-up adds them."),
 };
 
 /** The reason codes a runner may report, and the words the owner gets (never provider text). */

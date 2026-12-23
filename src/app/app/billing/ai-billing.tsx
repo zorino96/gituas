@@ -18,6 +18,8 @@ export interface AiBillingView {
   result: "paid" | "paid_test" | "pending" | null;
   aiPlan: string | null;
   aiPaidUntil: string | null;
+  /** The running AI plan is paid for longer than one new period (coversMoreThanAPeriod). */
+  aiCovered: boolean;
   mcpPlan: string | null;
   /** What MCP Unlimited costs this workspace (the launch price or the later one). */
   mcpUsd: number;
@@ -30,11 +32,11 @@ export interface AiBillingView {
   mcpRepliesFreeLimit: number;
   mcpMessagesUsedThisMonth: number;
   mcpMessagesFreeLimit: number;
-  /** USD. Null when the numbers could not be read. */
-  allowance: { usedUsd: number; totalUsd: number; creditUsd: number } | null;
+  /** USD. Null when the numbers could not be read. perPayment: it came with a payment, not with the calendar month. */
+  allowance: { usedUsd: number; totalUsd: number; creditUsd: number; perPayment: boolean } | null;
   /** What each AI plan includes, from AI_PLAN_LIMITS (the Opus part already follows AI_OPUS_ENABLED). */
   plans: { code: string; aiUsd: number; units: Units; opusUsd: number; accounts: number; mcp: boolean; models: string[]; chats: number }[];
-  /** What the allowance still left this month and the top-up balance buy (rounded down), and what one dollar of top-up credit buys. */
+  /** What the allowance still has left and the top-up balance buy (rounded down), and what one dollar of top-up credit buys. */
   leftUnits?: Units | null;
   creditUnits?: Units | null;
   perDollar?: Units;
@@ -115,10 +117,11 @@ export function AiBilling({ view }: { view: AiBillingView }) {
           <div className="gm-stack" style={{ marginTop: 8 }}>
             {al.totalUsd > 0 && (
               <p className="gm-hint">
-                {a.usedRow}: <b>{usd(al.usedUsd)} / {usd(al.totalUsd)}</b>
+                {al.perPayment ? a.usedPaidRow : a.usedRow}: <b>{usd(al.usedUsd)} / {usd(al.totalUsd)}</b>
               </p>
             )}
-            {view.leftUnits && al.totalUsd > 0 && <p className="gm-hint">{a.leftUnits(either(view.leftUnits))}</p>}
+            {al.perPayment && al.totalUsd > 0 && <p className="gm-hint">{a.usedPaidNote}</p>}
+            {view.leftUnits && al.totalUsd > 0 && <p className="gm-hint">{(al.perPayment ? a.leftPaidUnits : a.leftUnits)(either(view.leftUnits))}</p>}
             <p className="gm-hint">
               {a.creditRow}: <b>{a.creditsLeft(usd(al.creditUsd))}</b>
               {view.creditUnits && al.creditUsd > 0 ? ` · ${either(view.creditUnits)}` : ""}
@@ -157,9 +160,15 @@ export function AiBilling({ view }: { view: AiBillingView }) {
                   </Feature>
                 )}
               </ul>
-              <BuyLink product="AI" code={p.code} className="gm-btn block">
-                {renewing ? b.renew(name, amount) : b.buy(name, amount)}
-              </BuyLink>
+              {renewing && view.aiCovered && view.aiPaidUntil ? (
+                <button type="button" className="gm-btn block" disabled>
+                  {b.activeUntil(kuDate(view.aiPaidUntil, tr))}
+                </button>
+              ) : (
+                <BuyLink product="AI" code={p.code} className="gm-btn block">
+                  {renewing ? b.renew(name, amount) : b.buy(name, amount)}
+                </BuyLink>
+              )}
             </div>
           );
         })}

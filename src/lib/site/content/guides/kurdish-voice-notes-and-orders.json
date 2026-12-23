@@ -36,7 +36,7 @@
     "h2": "Which plans read voice notes, and how are they paid?",
     "paragraphs": [
      "The Free plan reads no voice notes; Basic, Pro and Max do. Reading a voice note is an AI feature, so it is paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance. Basic includes ${ai:BASIC} a month, Pro ${ai:PRO} and Max ${ai:MAX}; Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first).",
-     "Voice-note reading shares one monthly AI allowance with the other AI features of the workspace. When the allowance is used up, AI features pause until next month, while fixed replies and rules keep answering.",
+     "Voice-note reading shares one monthly AI allowance with the other AI features of the workspace. When the allowance is used up, AI features pause (renewing your plan or topping up your balance lets them go on at once), while fixed replies and rules keep answering.",
      "Accounts per platform: {cap:FREE} on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max. A paid plan that is not renewed falls back to Free."
     ],
     "bullets": [
@@ -118,7 +118,7 @@
    },
    {
     "q": "What limits voice-note reading?",
-    "a": "The AI credit. The Free plan reads none. On the paid plans voice-note reading shares the workspace's AI credit with the other AI features, and when it is used up, AI features pause until next month or until you top up."
+    "a": "The AI credit. The Free plan reads none. On the paid plans voice-note reading shares the workspace's AI credit with the other AI features, and when it is used up, AI features pause (renewing your plan or topping up your balance lets them go on at once)."
    },
    {
     "q": "Does Gituas collect orders for cash on delivery?",
@@ -188,7 +188,7 @@
     "h2": "کام پلان نامەی دەنگی دەخوێنێتەوە و چۆن پارەی بۆ دەدرێت؟",
     "paragraphs": [
      "پلانی بەخۆڕایی هیچ نامەی دەنگی ناخوێنێتەوە؛ بنەڕەت، پرۆ و ماکس دەیخوێننەوە. خوێندنەوەی نامەی دەنگی تایبەتمەندیی AIیە، بۆیە لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو. بنەڕەت مانگانە {ai:BASIC} دۆلار، پرۆ {ai:PRO} و ماکس {ai:MAX} لەخۆ دەگرن؛ پلانی بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە.",
-     "خوێندنەوەی نامەی دەنگی لەگەڵ تایبەتمەندییەکانی تری AIی شوێنی کار یەک بڕی مانگانەی AI بەکار دێنێت. کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو دەوەستن، و وەڵامە جێگیرەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە.",
+     "خوێندنەوەی نامەی دەنگی لەگەڵ تایبەتمەندییەکانی تری AIی شوێنی کار یەک بڕی مانگانەی AI بەکار دێنێت. کاتێک ئەو بڕە تەواو دەبێت، تایبەتمەندییەکانی AI دەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار)، و وەڵامە جێگیرەکان و ڕێساکان بەردەوام دەبن لە وەڵامدانەوە.",
      "ئەکاونت بۆ هەر پلاتفۆرمێک: {cap:FREE} لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس. ئەگەر پلانێکی بە پارە نوێ نەکرێتەوە، دەگەڕێتەوە سەر پلانی بەخۆڕایی."
     ],
     "bullets": [
@@ -270,7 +270,7 @@
    },
    {
     "q": "چی خوێندنەوەی نامەی دەنگی سنووردار دەکات؟",
-    "a": "باڵانسی AI. پلانی بەخۆڕایی هیچ ناخوێنێتەوە. لە پلانە پارەدارەکان خوێندنەوەی نامەی دەنگی لەگەڵ تایبەتمەندییەکانی تری AI یەک باڵانس بەکار دێنێت، و کاتێک تەواو دەبێت، تایبەتمەندییەکانی AI تا مانگی داهاتوو یان تا زیادکردنی باڵانس دەوەستن."
+    "a": "باڵانسی AI. پلانی بەخۆڕایی هیچ ناخوێنێتەوە. لە پلانە پارەدارەکان خوێندنەوەی نامەی دەنگی لەگەڵ تایبەتمەندییەکانی تری AI یەک باڵانس بەکار دێنێت، و کاتێک تەواو دەبێت، تایبەتمەندییەکانی AI دەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار)."
    },
    {
     "q": "ئایا گیتواس داواکاری بۆ پارەدان لە کاتی گەیاندن کۆدەکاتەوە؟",
@@ -340,7 +340,7 @@
     "h2": "أي الخطط تقرأ الرسائل الصوتية وكيف تُدفع؟",
     "paragraphs": [
      "الخطة المجانية لا تقرأ رسائل صوتية؛ أما الأساسية والاحترافية وماكس فتقرأها. قراءة الرسالة الصوتية ميزة ذكاء اصطناعي، فتُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن. تشمل الأساسية {ai:BASIC} دولار شهرياً، والاحترافية {ai:PRO}، وماكس {ai:MAX}؛ وللمجانية تجربة لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي (أيهما أسبق).",
-     "تتشارك قراءة الرسائل الصوتية مع ميزات الذكاء الاصطناعي الأخرى في مساحة العمل حصة شهرية واحدة من الذكاء الاصطناعي. وعند استهلاك هذه الحصة تتوقف ميزات الذكاء الاصطناعي حتى الشهر التالي، بينما تواصل الردود الثابتة والقواعد الإجابة.",
+     "تتشارك قراءة الرسائل الصوتية مع ميزات الذكاء الاصطناعي الأخرى في مساحة العمل حصة شهرية واحدة من الذكاء الاصطناعي. وعند استهلاك هذه الحصة تتوقف ميزات الذكاء الاصطناعي (ويعيدها فوراً تجديد خطتك أو شحن رصيدك)، بينما تواصل الردود الثابتة والقواعد الإجابة.",
      "الحسابات لكل منصة: {cap:FREE} في المجانية والأساسية، و{cap:PRO} في الاحترافية، و{cap:MAX} في ماكس. والخطة المدفوعة التي لا تُجدَّد تعود إلى المجانية."
     ],
     "bullets": [
@@ -422,7 +422,7 @@
    },
    {
     "q": "ما الذي يحدّ قراءة الرسائل الصوتية؟",
-    "a": "رصيد الذكاء الاصطناعي. والخطة المجانية لا تقرأ أيّاً منها. وفي الخطط المدفوعة تتشارك قراءة الرسائل الصوتية رصيد مساحة العمل مع ميزات الذكاء الاصطناعي الأخرى، وعند نفاده تتوقف حتى الشهر التالي أو حتى تشحن رصيدك."
+    "a": "رصيد الذكاء الاصطناعي. والخطة المجانية لا تقرأ أيّاً منها. وفي الخطط المدفوعة تتشارك قراءة الرسائل الصوتية رصيد مساحة العمل مع ميزات الذكاء الاصطناعي الأخرى، وعند نفاده تتوقف (ويعيدها فوراً تجديد خطتك أو شحن رصيدك)."
    },
    {
     "q": "هل يجمع Gituas الطلبات للدفع عند الاستلام؟",

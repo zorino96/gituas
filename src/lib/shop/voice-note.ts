@@ -12,6 +12,7 @@ import { startOfShopDay } from "./pipeline";
 import { isStorePlan, PLAN_SELECT, storeCaps, type AiPlan } from "./plans";
 import { planInForce } from "./tenant-plans";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
+import { settleNote } from "@/lib/ai/note-cost";
 
 export type VoiceSource =
   /** Instagram / Messenger: the attachment's CDN url (no token needed). */
@@ -172,6 +173,8 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
       if (charge.charged) await refundRender(store.tenantId, "note");
       return null;
     }
+    // Not awaited: the buyer's reply does not wait for the book-keeping.
+    if (charge.charged) void settleNote(store.tenantId, t.costUsd);
     await db.conversationMessage.update({ where: { id: messageId }, data: { content: voiceContent(t.text) } });
     return t.text;
   };
