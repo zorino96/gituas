@@ -284,9 +284,11 @@ select.gm-input {
   -webkit-appearance: none; appearance: none; cursor: pointer; padding-inline-end: 36px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
-  /* the UI is always RTL, so the caret sits on the left (the inline end) */
+  /* the caret sits at the inline end: on the left in right-to-left (the default here) */
   background-position: left 14px center, left 19px center;
 }
+/* English runs left to right (dir on the .gm wrapper), so the inline end is the right */
+.gm[dir="ltr"] select.gm-input { background-position: right 19px center, right 14px center; }
 .gm-hint { font-size: 12.5px; color: var(--faint); margin-top: 6px; }
 .gm-ltr { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
 .gm-err { font-size: 13px; font-weight: 500; color: var(--danger); margin-top: 8px; }

@@ -1,12 +1,12 @@
 {
   "page": "compare/gituas-vs-mangbot",
-  "updated": "2026-12-09",
+  "updated": "2026-12-23",
   "en": {
     "blocks": [
       {
         "id": "which-fits-gituas-or-mangbot",
         "q": "Should a shop choose Gituas or MangBot?",
-        "a": "MangBot suits shops that mainly need fixed replies, tags, likes and private messages on Facebook post comments, set up post by post, while Gituas suits shops that want AI replies in the buyer's language and script, prices taken from their product data, and messages, orders and scheduling in one place. Check mangbot.com for MangBot's current plans.",
+        "a": "MangBot suits shops that mainly need fixed replies, tags, likes and private messages on Facebook post comments, set up post by post, while Gituas suits shops that want AI replies in the buyer's language, prices taken from their product data, and messages, orders and scheduling in one place. Check mangbot.com for MangBot's current plans.",
         "speakable": true,
         "link": {
           "path": "/features/comment-auto-reply",
@@ -30,7 +30,7 @@
       {
         "id": "which-fits-gituas-or-mangbot",
         "q": "دوکانێک گیتواس هەڵبژێرێت یان MangBot؟",
-        "a": "MangBot بۆ ئەو دوکانانە گونجاوە کە بەگشتی وەڵامی جێگیر، تاگ، لایک و نامەی تایبەتیان پێویستە لەسەر کۆمێنتی پۆستەکانی فەیسبووک، پۆست بە پۆست ڕێکخراو، و گیتواس بۆ ئەوانە گونجاوە کە وەڵامی AI یان دەوێت بە زمان و نووسینی کڕیار، نرخ لە زانیاری بەرهەمەکانیانەوە، و نامە و داواکاری و کاتبەندکردن لە یەک شوێن. بۆ پلانە ئێستاکانی MangBot، mangbot.com ببینە.",
+        "a": "MangBot بۆ ئەو دوکانانە گونجاوە کە بەگشتی وەڵامی جێگیر، تاگ، لایک و نامەی تایبەتیان پێویستە لەسەر کۆمێنتی پۆستەکانی فەیسبووک، پۆست بە پۆست ڕێکخراو، و گیتواس بۆ ئەوانە گونجاوە کە وەڵامی AI یان دەوێت بە زمانی کڕیار، نرخ لە زانیاری بەرهەمەکانیانەوە، و نامە و داواکاری و کاتبەندکردن لە یەک شوێن. بۆ پلانە ئێستاکانی MangBot، mangbot.com ببینە.",
         "speakable": true,
         "link": {
           "path": "/features/comment-auto-reply",
@@ -54,7 +54,7 @@
       {
         "id": "which-fits-gituas-or-mangbot",
         "q": "هل أختار Gituas أم MangBot لمتجري؟",
-        "a": "يناسب MangBot المتاجر التي تحتاج غالباً إلى ردود ثابتة ووسوم وإعجابات ورسائل خاصة على تعليقات منشورات فيسبوك، تُضبط منشوراً بمنشور، ويناسب Gituas من يريد ردوداً بالذكاء الاصطناعي بلغة المشتري وكتابته، وأسعاراً من بيانات منتجاته، والرسائل والطلبات والجدولة في مكان واحد. وللخطط الحالية لـ MangBot راجع mangbot.com.",
+        "a": "يناسب MangBot المتاجر التي تحتاج غالباً إلى ردود ثابتة ووسوم وإعجابات ورسائل خاصة على تعليقات منشورات فيسبوك، تُضبط منشوراً بمنشور، ويناسب Gituas من يريد ردوداً بالذكاء الاصطناعي بلغة المشتري، وأسعاراً من بيانات منتجاته، والرسائل والطلبات والجدولة في مكان واحد. وللخطط الحالية لـ MangBot راجع mangbot.com.",
         "speakable": true,
         "link": {
           "path": "/features/comment-auto-reply",

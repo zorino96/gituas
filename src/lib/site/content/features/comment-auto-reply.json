@@ -1,13 +1,13 @@
 {
  "slug": "comment-auto-reply",
  "published": "2026-12-09",
- "updated": "2026-12-09",
+ "updated": "2026-12-23",
  "en": {
   "slug": "comment-auto-reply",
   "metaTitle": "Auto-reply to Facebook and Instagram comments in Kurdish",
-  "metaDescription": "Gituas answers a 'how much?' comment on Facebook and Instagram in Kurdish or Arabic with a public reply and a private price message. Free plan included.",
+  "metaDescription": "Gituas answers 'how much?' comments on Facebook and Instagram in Kurdish, Arabic or English: a public reply and a private price message. Free plan included.",
   "h1": "Automatic replies to Facebook and Instagram comments",
-  "answer": "Gituas replies to Facebook and Instagram comments automatically, in Kurdish (Sorani) or Arabic. A comment such as «نرخی چەندە؟» gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, day and night. Every number in a reply is checked against your product data and instructions.",
+  "answer": "Gituas replies to Facebook and Instagram comments automatically, in Kurdish (Sorani), Arabic or English. A comment such as «نرخی چەندە؟» gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, day and night. Every number in a reply is checked against your product data and instructions.",
   "details": [
    {
     "h2": "What happens when someone comments",
@@ -45,7 +45,7 @@
   "faq": [
    {
     "q": "Does it reply to comments in Kurdish?",
-    "a": "Yes. The public reply and the private message are written in Kurdish (Sorani) or Arabic, in the tone and words you set."
+    "a": "Yes. The public reply and the private message are written in Kurdish (Sorani), Arabic or English, in the tone and words you set."
    },
    {
     "q": "Does it work on Instagram as well as Facebook?",
@@ -73,9 +73,9 @@
  "ku": {
   "slug": "comment-auto-reply",
   "metaTitle": "وەڵامی خۆکاری کۆمێنتی فەیسبووک و ئینستاگرام بە کوردی",
-  "metaDescription": "گیتواس وەڵامی کۆمێنتی «نرخی چەندە؟» لە فەیسبووک و ئینستاگرام دەداتەوە بە کوردی یان عەرەبی، بە وەڵامێکی گشتی و نامەیەکی تایبەتی نرخ. پلانی بەخۆڕایی هەیە.",
+  "metaDescription": "گیتواس وەڵامی کۆمێنتی «نرخی چەندە؟» لە فەیسبووک و ئینستاگرام دەداتەوە بە کوردی، عەرەبی یان ئینگلیزی، بە وەڵامی گشتی و نامەی تایبەتی نرخ. پلانی بەخۆڕایی هەیە.",
   "h1": "وەڵامی خۆکاری کۆمێنتەکانی فەیسبووک و ئینستاگرام",
-  "answer": "گیتواس بە شێوەی خۆکار وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام دەداتەوە، بە کوردی (سۆرانی) یان عەرەبی. کۆمێنتێک وەک «نرخی چەندە؟» وەڵامێکی گشتیی کورتی پێدەگات، و نرخ و وردەکارییەکان بە نامەیەکی تایبەت دەگەنە کڕیار، زۆربەی کات لە نزیکەی نیو خولەکدا، شەو و ڕۆژ. وەڵامەکە ئەو بەرهەمە بەکاردەهێنێت کە بە پۆستەکەوە بەستووتەوە، و هەموو ژمارەیەک لەناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
+  "answer": "گیتواس بە شێوەی خۆکار وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام دەداتەوە، بە کوردی (سۆرانی)، عەرەبی یان ئینگلیزی. کۆمێنتێک وەک «نرخی چەندە؟» وەڵامێکی گشتیی کورتی پێدەگات، و نرخ و وردەکارییەکان بە نامەیەکی تایبەت دەگەنە کڕیار، زۆربەی کات لە نزیکەی نیو خولەکدا، شەو و ڕۆژ. وەڵامەکە ئەو بەرهەمە بەکاردەهێنێت کە بە پۆستەکەوە بەستووتەوە، و هەموو ژمارەیەک لەناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
   "details": [
    {
     "h2": "کاتێک کەسێک کۆمێنت دەکات چی ڕوودەدات",
@@ -113,7 +113,7 @@
   "faq": [
    {
     "q": "ئایا بە کوردی وەڵامی کۆمێنت دەداتەوە؟",
-    "a": "بەڵێ. وەڵامی گشتی و نامەی تایبەت بە کوردی (سۆرانی) یان عەرەبی دەنووسرێن، بەو دەنگ و وشانەی تۆ دایدەنێیت."
+    "a": "بەڵێ. وەڵامی گشتی و نامەی تایبەت بە کوردی (سۆرانی)، عەرەبی یان ئینگلیزی دەنووسرێن، بەو دەنگ و وشانەی تۆ دایدەنێیت."
    },
    {
     "q": "ئایا وەک فەیسبووک لەسەر ئینستاگرامیش کار دەکات؟",
@@ -141,9 +141,9 @@
  "ar": {
   "slug": "comment-auto-reply",
   "metaTitle": "رد تلقائي على تعليقات فيسبوك وإنستغرام بالكردية والعربية",
-  "metaDescription": "يرد Gituas على تعليق «كم السعر؟» في فيسبوك وإنستغرام بالكردية أو العربية، برد علني ورسالة خاصة بالسعر. تتوفر خطة مجانية.",
+  "metaDescription": "يرد Gituas على تعليق «كم السعر؟» في فيسبوك وإنستغرام بالكردية أو العربية أو الإنجليزية، برد علني ورسالة خاصة بالسعر. تتوفر خطة مجانية.",
   "h1": "الردود التلقائية على تعليقات فيسبوك وإنستغرام",
-  "answer": "يرد Gituas تلقائياً على تعليقات فيسبوك وإنستغرام، بالكردية (السورانية) أو العربية. التعليق مثل «كم السعر؟» يحصل على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة، غالباً خلال نصف دقيقة تقريباً، ليلاً ونهاراً. ويستخدم الرد المنتج الذي ربطته بالمنشور، ويُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك.",
+  "answer": "يرد Gituas تلقائياً على تعليقات فيسبوك وإنستغرام، بالكردية (السورانية) أو العربية أو الإنجليزية. التعليق مثل «كم السعر؟» يحصل على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة، غالباً خلال نصف دقيقة تقريباً، ليلاً ونهاراً. ويستخدم الرد المنتج الذي ربطته بالمنشور، ويُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك.",
   "details": [
    {
     "h2": "ماذا يحدث حين يعلّق أحدهم",
@@ -181,7 +181,7 @@
   "faq": [
    {
     "q": "هل يرد على التعليقات بالكردية؟",
-    "a": "نعم. يُكتب الرد العلني والرسالة الخاصة بالكردية (السورانية) أو العربية، بالنبرة والكلمات التي تحددها."
+    "a": "نعم. يُكتب الرد العلني والرسالة الخاصة بالكردية (السورانية) أو العربية أو الإنجليزية، بالنبرة والكلمات التي تحددها."
    },
    {
     "q": "هل يعمل على إنستغرام كما يعمل على فيسبوك؟",

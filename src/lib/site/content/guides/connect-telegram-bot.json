@@ -3,7 +3,7 @@
  "en": {
   "slug": "connect-telegram-bot",
   "published": "2026-12-21",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "Connect a Telegram bot to Gituas",
   "metaTitle": "Connect a Telegram bot to Gituas: BotFather, token, channel",
   "metaDescription": "Create a bot in @BotFather, paste its token on the Telegram page of Gituas, and let AI answer buyers, take orders and post to your channel. Step by step.",
@@ -46,7 +46,7 @@
     "h2": "Turn on automatic replies and test the bot",
     "paragraphs": [
      "Automatic replies are off until you turn them on, so a new bot only keeps the messages for you. Open your bot link (t.me/ followed by the username), press Start and write a question about a price. The message shows in the Telegram inbox on the page.",
-     "With replies on, the bot answers in the buyer's language and script from your product data: price, delivery and availability. It sends product cards with pictures, collects the order step by step with buttons to confirm, change or cancel, and on paid plans it reads voice notes (speech recognition can mishear, so an unclear note goes to you). Each AI reply counts toward your plan's allowance, like replies on the other platforms.",
+     "With replies on, the bot answers in the buyer's language from your product data: price, delivery and availability. It sends product cards with pictures, collects the order step by step with buttons to confirm, change or cancel, and on paid plans it reads voice notes (speech recognition can mishear, so an unclear note goes to you). Each AI reply counts toward your plan's allowance, like replies on the other platforms.",
      "When you answer from the inbox yourself, the bot rests in that chat for 30 minutes so you do not talk over each other, and anything it is unsure about goes to your needs-you list. From the inbox you can also send a picture, a video, a file, a voice note, buttons or a map location, search the chats, and switch the bot off or on for one chat."
     ]
    },
@@ -170,7 +170,7 @@
  "ku": {
   "slug": "connect-telegram-bot",
   "published": "2026-12-21",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "بەستنەوەی بۆتی تێلێگرام بە گیتواسەوە",
   "metaTitle": "بۆتی تێلێگرام بە گیتواسەوە ببەستەوە: BotFather و تۆکن",
   "metaDescription": "لە @BotFather بۆتێک دروست بکە، تۆکنەکەی لە پەڕەی تێلێگرامی گیتواس دابنێ، با AI وەڵامی کڕیار بداتەوە، داواکاری وەربگرێت و لە کەناڵەکەت بڵاو بکاتەوە.",
@@ -213,7 +213,7 @@
     "h2": "وەڵامی خۆکار بکەرەوە و بۆتەکە تاقی بکەرەوە",
     "paragraphs": [
      "وەڵامی خۆکار کوژاوەیە تا خۆت دایدەگیرسێنیت، بۆیە بۆتێکی نوێ تەنها نامەکان بۆ تۆ دەهێڵێتەوە. لینکی بۆتەکەت بکەرەوە (t.me/ و دوای ئەوە ناوی بەکارهێنەر)، Start دابگرە و پرسیارێک دەربارەی نرخ بنووسە. نامەکە لە سندوقی نامەی تێلێگرامی ئەو پەڕەیە دەردەکەوێت.",
-     "کاتێک وەڵامی خۆکار کراوەیە، بۆتەکە بە زمان و نووسینی کڕیار لە داتای بەرهەمەکانتەوە وەڵام دەداتەوە: نرخ، گەیاندن و بەردەستبوون. کارتی بەرهەم لەگەڵ وێنە دەنێرێت، داواکاری هەنگاو بە هەنگاو وەردەگرێت لەگەڵ دوگمە بۆ پشتڕاستکردنەوە، گۆڕین یان هەڵوەشاندنەوە، و لە پلانە پارەدارەکان نامەی دەنگی دەخوێنێتەوە (ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامەی نادیار دەدرێتە دەست تۆ). هەر وەڵامێکی AI لە بڕی پلانەکەت دەژمێردرێت، وەک وەڵامەکانی پلاتفۆرمەکانی تر.",
+     "کاتێک وەڵامی خۆکار کراوەیە، بۆتەکە بە زمانی کڕیار لە داتای بەرهەمەکانتەوە وەڵام دەداتەوە: نرخ، گەیاندن و بەردەستبوون. کارتی بەرهەم لەگەڵ وێنە دەنێرێت، داواکاری هەنگاو بە هەنگاو وەردەگرێت لەگەڵ دوگمە بۆ پشتڕاستکردنەوە، گۆڕین یان هەڵوەشاندنەوە، و لە پلانە پارەدارەکان نامەی دەنگی دەخوێنێتەوە (ناسینەوەی قسە دەتوانێت هەڵە بگات، بۆیە نامەی نادیار دەدرێتە دەست تۆ). هەر وەڵامێکی AI لە بڕی پلانەکەت دەژمێردرێت، وەک وەڵامەکانی پلاتفۆرمەکانی تر.",
      "کاتێک خۆت لە سندوقی نامەوە وەڵام دەدەیتەوە، بۆتەکە ٣٠ خولەک لەو چاتە پشوو دەدات تا بەسەر یەکدا قسە نەکەن، و هەرچی دڵنیا نەبێت دەچێتە لیستی پێویستی بە تۆ هەیە. لە سندوقی نامەوە دەتوانیت وێنە، ڤیدیۆ، فایل، نامەی دەنگی، دوگمە یان شوێنی نەخشە بنێریت، لە چاتەکان بگەڕێیت، و بۆتەکە بۆ یەک چات بکوژێنیتەوە یان دابگیرسێنیت."
     ]
    },
@@ -337,7 +337,7 @@
  "ar": {
   "slug": "connect-telegram-bot",
   "published": "2026-12-21",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "ربط بوت تيليغرام بـ Gituas",
   "metaTitle": "ربط بوت تيليغرام بـ Gituas: BotFather والرمز والقناة",
   "metaDescription": "أنشئ بوتاً في @BotFather، والصق رمزه في صفحة تيليغرام في Gituas، ودع الذكاء الاصطناعي يرد على المشترين ويستقبل الطلبات وينشر في قناتك. خطوة بخطوة.",
@@ -380,7 +380,7 @@
     "h2": "شغّل الردود التلقائية وجرّب البوت",
     "paragraphs": [
      "الردود التلقائية متوقفة حتى تشغّلها، فالبوت الجديد يحتفظ بالرسائل لك فقط. افتح رابط بوتك (t.me/ يتبعه اسم المستخدم) واضغط Start واكتب سؤالاً عن السعر. تظهر الرسالة في صندوق رسائل تيليغرام في تلك الصفحة.",
-     "وعند تشغيل الردود يجيب البوت بلغة المشتري وكتابته من بيانات منتجاتك: السعر والتوصيل والتوفر. ويرسل بطاقات المنتجات مع الصور، ويجمع الطلب خطوة خطوة مع أزرار للتأكيد أو التعديل أو الإلغاء، ويقرأ الرسائل الصوتية في الخطط المدفوعة (فقد يخطئ التعرف على الكلام، لذلك تصل الرسالة غير الواضحة إليك). ويُحتسب كل رد بالذكاء الاصطناعي من رصيد خطتك كما في المنصات الأخرى.",
+     "وعند تشغيل الردود يجيب البوت بلغة المشتري من بيانات منتجاتك: السعر والتوصيل والتوفر. ويرسل بطاقات المنتجات مع الصور، ويجمع الطلب خطوة خطوة مع أزرار للتأكيد أو التعديل أو الإلغاء، ويقرأ الرسائل الصوتية في الخطط المدفوعة (فقد يخطئ التعرف على الكلام، لذلك تصل الرسالة غير الواضحة إليك). ويُحتسب كل رد بالذكاء الاصطناعي من رصيد خطتك كما في المنصات الأخرى.",
      "وحين تجيب بنفسك من صندوق الرسائل يرتاح البوت ٣٠ دقيقة في تلك المحادثة حتى لا تتحدثا معاً، وما لا يتأكد منه يذهب إلى قائمة «تحتاج إليك». ومن صندوق الرسائل تستطيع إرسال صورة أو فيديو أو ملف أو رسالة صوتية أو أزرار أو موقع على الخريطة، والبحث في المحادثات، وإيقاف البوت أو تشغيله في محادثة واحدة."
     ]
    },

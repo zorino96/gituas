@@ -26,7 +26,7 @@
     "h2": "How does an AI video ad get made and posted?",
     "paragraphs": [
      "It moves through four stages: script, voice, video and posting.",
-     "Posting works through Gituas, which publishes to Facebook, Instagram, TikTok, YouTube and Telegram channels from one place. TikTok and YouTube follow those platforms' own rules, so the owner approves each post there."
+     "Posting works through Gituas, which publishes to Facebook, Instagram, TikTok, YouTube and Telegram channels from one place. TikTok has its own rules, so the owner approves each TikTok post. A finished AI video ad can go from the video page to Facebook and Instagram; the daily automatic video can also go to YouTube, if you ask for that in the chat and say once who can see it and whether it is made for kids. For TikTok or Telegram, download the video and post it from Publish."
     ],
     "bullets": [
      "Script: an AI writes the script of a short vertical video ad.",
@@ -97,9 +97,9 @@
     "bullets": [
      "The voice is AI-generated. It is a computer-made Kurdish voice, not a person. Listen to the whole video for names, numbers and pronunciation.",
      "Check every video yourself. The AI can write a line that is off in tone or detail. Watch every video, including the daily ones.",
-     "Label AI content. TikTok, YouTube and Meta ask creators to label realistic AI-generated or altered content. Gituas does not set that label for you; set it yourself when you approve the post.",
+     "Label AI content. TikTok, YouTube and Meta ask creators to label realistic AI-generated or altered content. Gituas does not set that label on the videos it posts from the video page or the daily automation; set it yourself on the platform.",
      "No guaranteed results. Gituas makes the video; views, messages and orders depend on the product, the price and the audience.",
-     "Platform rules apply. TikTok and YouTube need your approval of each post. Meta's rules apply too, such as the 24-hour messaging window for direct messages. Paying for ads on Meta in Iraq needs an international card, and the ad is bought in Meta's own tools; Gituas gives Boost advice.",
+     "Platform rules apply. TikTok needs your approval of each post. Meta's rules apply too, such as the 24-hour messaging window for direct messages. Paying for ads on Meta in Iraq needs an international card, and the ad is bought in Meta's own tools; Gituas gives Boost advice.",
      "WhatsApp is an order link in replies and posts. Gituas also answers on a connected WhatsApp Business number, within WhatsApp's 24-hour rule."
     ]
    }
@@ -123,7 +123,7 @@
    },
    {
     "name": "Post it",
-    "text": "Post the video straight away, or let Gituas make one video a day automatically. On TikTok and YouTube, approve each post and set the AI-content label yourself."
+    "text": "Post the video to Facebook and Instagram straight away, or let Gituas make one video a day automatically, kept as a draft or posted by itself. TikTok needs your approval: download the video and post it from Publish. Set the AI-content label yourself."
    }
   ],
   "faq": [
@@ -179,7 +179,7 @@
     "h2": "ڤیدیۆی ڕیکلامی زیرەکی دەستکرد چۆن دروست دەکرێت و بڵاو دەکرێتەوە؟",
     "paragraphs": [
      "لە چوار قۆناغدا تێدەپەڕێت: سکریپت، دەنگ، ڤیدیۆ و بڵاوکردنەوە.",
-     "بڵاوکردنەوە لە ڕێگەی گیتواسەوە دەبێت، کە پۆست لە یەک شوێنەوە بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و کەناڵەکانی تێلێگرام بڵاو دەکاتەوە. تیکتۆک و یوتیوب یاساکانی خۆیان هەیە، بۆیە خاوەن دوکان لەوێ هەر پۆستێک خۆی پەسەند دەکات."
+     "بڵاوکردنەوە لە ڕێگەی گیتواسەوە دەبێت، کە پۆست لە یەک شوێنەوە بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و کەناڵەکانی تێلێگرام بڵاو دەکاتەوە. تیکتۆک ڕێساکانی خۆی هەیە، بۆیە خاوەن دوکان هەر پۆستێکی تیکتۆک خۆی پەسەند دەکات. ڤیدیۆی تەواوبوو دەتوانرێت لە پەڕەی ڤیدیۆوە بۆ فەیسبووک و ئینستاگرام بنێردرێت؛ ڤیدیۆی ڕۆژانەی خۆکار دەتوانێت بچێتە یوتیوبیش، ئەگەر لە چاتەکە داوای بکەیت و یەک جار بڵێیت کێ دەتوانێت بیبینێت و ئایا بۆ منداڵانە. بۆ تیکتۆک یان تێلێگرام، ڤیدیۆکە دابگرە و لە بەشی بڵاوکردنەوە بڵاوی بکەرەوە."
     ],
     "bullets": [
      "سکریپت: زیرەکی دەستکرد سکریپتی ڤیدیۆیەکی ڕیکلامی کورتی ئەستوونی دەنووسێت.",
@@ -250,9 +250,9 @@
     "bullets": [
      "دەنگەکە بە زیرەکی دەستکرد دروستکراوە. دەنگێکی کوردیی کۆمپیوتەر دروستی کردووە، مرۆڤ نییە. هەموو ڤیدیۆکە گوێ لێ بگرە بۆ ناو، ژمارە و شێوەی خوێندنەوەی وشەکان.",
      "هەموو ڤیدیۆیەک خۆت بپشکنە. زیرەکی دەستکرد دەکرێت دێڕێک بنووسێت کە لە شێواز یان وردەکارییەوە ڕێک نەبێت. هەموو ڤیدیۆکان ببینە، ڕۆژانەکانیش.",
-     "ناوەڕۆکی زیرەکی دەستکرد نیشان بکە. تیکتۆک و یوتیوب و میتا داوا لە دروستکەران دەکەن ناوەڕۆکی واقیعیی بە زیرەکی دەستکرد دروستکراو یان دەستکاریکراو نیشان بکەن. گیتواس ئەو نیشانەیە بۆ تۆ دانانێت؛ کاتێک پۆستەکە پەسەند دەکەیت خۆت دایبنێ.",
+     "ناوەڕۆکی زیرەکی دەستکرد نیشان بکە. تیکتۆک و یوتیوب و میتا داوا لە دروستکەران دەکەن ناوەڕۆکی واقیعیی بە زیرەکی دەستکرد دروستکراو یان دەستکاریکراو نیشان بکەن. گیتواس ئەو نیشانەیە لەسەر ئەو ڤیدیۆیانە دانانێت کە لە پەڕەی ڤیدیۆوە یان بە خۆکاری ڕۆژانە بڵاویان دەکاتەوە؛ خۆت لەسەر پلاتفۆرمەکە دایبنێ.",
      "ئەنجام گەرەنتی نییە. گیتواس ڤیدیۆکە دروست دەکات؛ بینین، نامە و داواکاری بەندن بە بەرهەمەکە، نرخەکە و بینەرەکان.",
-     "یاساکانی پلاتفۆرمەکان جێبەجێ دەبن. تیکتۆک و یوتیوب پێویستیان بە پەسەندکردنی تۆیە بۆ هەر پۆستێک. هەروەها یاساکانی میتا جێبەجێ دەبن، وەک پەنجەرەی ٢٤ کاتژمێری نامەی تایبەت. پارەدان بۆ ڕیکلام لە میتا لە عێراق پێویستی بە کارتی نێودەوڵەتی هەیە و ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕدرێت؛ گیتواس ئامۆژگاری بووست دەدات.",
+     "یاساکانی پلاتفۆرمەکان جێبەجێ دەبن. تیکتۆک بۆ هەر پۆستێک پێویستی بە پەسەندکردنی تۆیە. هەروەها یاساکانی میتا جێبەجێ دەبن، وەک پەنجەرەی ٢٤ کاتژمێری نامەی تایبەت. پارەدان بۆ ڕیکلام لە میتا لە عێراق پێویستی بە کارتی نێودەوڵەتی هەیە و ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕدرێت؛ گیتواس ئامۆژگاری بووست دەدات.",
      "واتساپ لینکی داواکارییە لە وەڵام و پۆستەکاندا. گیتواس لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا."
     ]
    }
@@ -276,7 +276,7 @@
    },
    {
     "name": "بڵاوی بکەرەوە",
-    "text": "ڤیدیۆکە دەستبەجێ بڵاو بکەرەوە، یان با گیتواس ڕۆژانە یەک ڤیدیۆ بە خۆکاری دروست بکات. لە تیکتۆک و یوتیوب هەر پۆستێک پەسەند بکە و نیشانەی ناوەڕۆکی زیرەکی دەستکرد خۆت دابنێ."
+    "text": "ڤیدیۆکە دەستبەجێ لە فەیسبووک و ئینستاگرام بڵاو بکەرەوە، یان با گیتواس ڕۆژانە یەک ڤیدیۆ بە خۆکاری دروست بکات، جا وەک ڕەشنووس بمێنێتەوە یان خۆی بڵاوی بکاتەوە. تیکتۆک پێویستی بە پەسەندکردنی تۆیە: ڤیدیۆکە دابگرە و لە بەشی بڵاوکردنەوە بڵاوی بکەرەوە. نیشانەی ناوەڕۆکی زیرەکی دەستکرد خۆت دابنێ."
    }
   ],
   "faq": [
@@ -332,7 +332,7 @@
     "h2": "كيف يُصنع إعلان الفيديو بالذكاء الاصطناعي ويُنشر؟",
     "paragraphs": [
      "يمر بأربع مراحل: النص والصوت والفيديو والنشر.",
-     "يجري النشر عبر Gituas، الذي ينشر على فيسبوك وإنستغرام وتيك توك (TikTok) ويوتيوب (YouTube) وقنوات تيليغرام من مكان واحد. لدى تيك توك ويوتيوب قواعدهما الخاصة، لذلك يوافق صاحب المتجر على كل منشور هناك."
+     "يجري النشر عبر Gituas، الذي ينشر على فيسبوك وإنستغرام وتيك توك (TikTok) ويوتيوب (YouTube) وقنوات تيليغرام من مكان واحد. ولتيك توك قواعده الخاصة، لذلك يوافق صاحب المتجر على كل منشور فيه. يمكن نشر الفيديو الجاهز من صفحة الفيديو على فيسبوك وإنستغرام؛ ويمكن للفيديو اليومي التلقائي أن يُنشر على يوتيوب أيضاً، إذا طلبت ذلك في الدردشة وحددت مرة واحدة من يمكنه مشاهدته وهل هو مخصص للأطفال. أما تيك توك أو تيليغرام فنزّل الفيديو وانشره من صفحة النشر."
     ],
     "bullets": [
      "النص: يكتب الذكاء الاصطناعي نص إعلان فيديو عمودي قصير.",
@@ -403,9 +403,9 @@
     "bullets": [
      "الصوت مولَّد بالذكاء الاصطناعي. هو صوت كردي صنعه الحاسوب، لا إنسان. استمع إلى الفيديو كله بحثاً عن الأسماء والأرقام والنطق.",
      "راجع كل فيديو بنفسك. قد يكتب الذكاء الاصطناعي سطراً غير مناسب في الأسلوب أو التفاصيل. شاهد كل فيديو، بما في ذلك الفيديوهات اليومية.",
-     "ضع وسم المحتوى المولَّد بالذكاء الاصطناعي بنفسك. يطلب تيك توك ويوتيوب وMeta من صانعي المحتوى وضع وسم على المحتوى الواقعي المولَّد أو المعدَّل بالذكاء الاصطناعي. لا يضع Gituas هذا الوسم نيابةً عنك؛ ضعه بنفسك عند الموافقة على المنشور.",
+     "ضع وسم المحتوى المولَّد بالذكاء الاصطناعي بنفسك. يطلب تيك توك ويوتيوب وMeta من صانعي المحتوى وضع وسم على المحتوى الواقعي المولَّد أو المعدَّل بالذكاء الاصطناعي. لا يضع Gituas هذا الوسم على الفيديوهات التي ينشرها من صفحة الفيديو أو عبر النشر اليومي التلقائي؛ ضعه بنفسك على المنصة.",
      "لا نتائج مضمونة. Gituas يصنع الفيديو؛ أما المشاهدات والرسائل والطلبات فتعتمد على المنتج والسعر والجمهور.",
-     "قواعد المنصات تنطبق. يحتاج تيك توك ويوتيوب إلى موافقتك على كل منشور. وتنطبق قواعد Meta أيضاً، مثل نافذة ٢٤ ساعة للرسائل الخاصة. والدفع للإعلانات على Meta في العراق يحتاج بطاقة دولية، ويُشترى الإعلان في أدوات Meta نفسها؛ ويقدم Gituas نصائح الترويج (Boost).",
+     "قواعد المنصات تنطبق. يحتاج تيك توك إلى موافقتك على كل منشور. وتنطبق قواعد Meta أيضاً، مثل نافذة ٢٤ ساعة للرسائل الخاصة. والدفع للإعلانات على Meta في العراق يحتاج بطاقة دولية، ويُشترى الإعلان في أدوات Meta نفسها؛ ويقدم Gituas نصائح الترويج (Boost).",
      "واتساب (WhatsApp) رابط طلب في الردود والمنشورات. ويرد Gituas أيضاً على رقم واتساب للأعمال المربوط، ضمن قاعدة الـ٢٤ ساعة في واتساب."
     ]
    }
@@ -429,7 +429,7 @@
    },
    {
     "name": "انشر",
-    "text": "انشر الفيديو فوراً، أو دع Gituas يصنع فيديو واحداً يومياً تلقائياً. وافق على كل منشور على تيك توك ويوتيوب، وضع وسم المحتوى المولَّد بالذكاء الاصطناعي بنفسك."
+    "text": "انشر الفيديو فوراً على فيسبوك وإنستغرام، أو دع Gituas يصنع فيديو واحداً يومياً تلقائياً، يبقى مسودة أو يُنشر من تلقاء نفسه. تيك توك يحتاج إلى موافقتك: نزّل الفيديو وانشره من صفحة النشر. وضع وسم المحتوى المولَّد بالذكاء الاصطناعي بنفسك."
    }
   ],
   "faq": [

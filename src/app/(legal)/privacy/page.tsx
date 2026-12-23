@@ -285,9 +285,14 @@ export default function PrivacyPage() {
           about buyers is blanked after one day, the tables shown with answers are removed after 30
           days, and a conversation nobody touched for 180 days is deleted. You can delete one
           conversation or all of them in the chat, and disconnecting an account removes what the chat
-          kept from its messages. Every change the chat makes for you is recorded with who confirmed it
-          and when, and the chat never makes a change that you have not confirmed unless you switched
-          that on in Settings.
+          kept from its messages. Every change the chat makes for you is recorded with the person
+          who asked for it, the time, whether it ran at once or after a tap to confirm, and whether
+          it worked. The chat does what you ask at once and tells you what it did. It asks you to
+          confirm first before it deletes a post, a comment, a message template or a rule, removes a
+          product, disconnects an account or blocks a person on WhatsApp or Telegram. Right after it
+          has read buyers&rsquo; words or a web page, it also asks before some private messages to
+          people you did not name and some contact details you did not write. Everything else you ask
+          for, small removals included, is done at once.
         </LI>
         <LI>
           <Strong>The model picker in the chat.</Strong> The standard model of the chat stays Claude

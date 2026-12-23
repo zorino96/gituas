@@ -11,7 +11,7 @@ export default function TermsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "terms") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Terms of Service</h1>
       <Translations page="terms" />
-      <Updated date="December 7, 2026" />
+      <Updated date="December 23, 2026" />
 
       <Lead>
         These Terms govern your access to and use of Gituas (gituas.com). By creating an account or
@@ -113,8 +113,9 @@ export default function TermsPage() {
         may be inaccurate, incomplete or out of date, and may differ from one request to the next.
         You are responsible for the prompts and instructions you give, including those you give in
         the in-app chat or through a connected AI app, and for reviewing any output before you rely on
-        it, publish it or send it. Gituas is not liable for decisions you take, or actions you
-        approve, on the basis of AI output, to the extent permitted by law.
+        it. The in-app chat publishes and sends what you ask for at once, so ask it to show you a text
+        first if you want to review it before it goes out, and check what it did. Gituas is not liable
+        for decisions you take, or actions you approve or ask the chat to carry out, on the basis of AI output, to the extent permitted by law.
       </P>
       <P>
         <Strong>Severe-content filter.</Strong> Before a message in the in-app chat is passed to an AI
@@ -122,8 +123,9 @@ export default function TermsPage() {
         or that the AI providers prohibit absolutely. A request that is caught may be blocked. We do
         this to keep the service available to every user, because a provider can suspend an access key
         that is used to send such content. Apart from this filter and the limits described in these
-        Terms, Gituas does not restrict the topics you may raise with the assistant, and the
-        confirmation step before a public or irreversible action remains.
+        Terms, Gituas does not restrict the topics you may raise with the assistant. The chat does
+        what you ask at once, publishing and sending included, and asks you to confirm only in the
+        cases named in the Privacy Policy, such as deleting a post or disconnecting an account.
       </P>
       <P>
         <Strong>Replies to your customers.</Strong> Automatic replies to your customers&rsquo; comments

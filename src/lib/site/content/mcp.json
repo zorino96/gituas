@@ -294,7 +294,7 @@
     ],
     "limits": [
      "Private messages go only within 24 hours of the customer's last message, and only to people who wrote to the Page first.",
-     "Facebook Page statistics are coming soon. Ask the AI to call get_coming_soon for the list as it stands today.",
+     "Facebook Page statistics need a permission that older connections do not have. If the numbers are missing, connect the Page once more in Settings. Ask the AI to call get_coming_soon for what is not available yet.",
      "Paid Facebook ads on your own ad account are coming soon. The AI can advise on audience, budget and text, and you start the ad with Meta's Boost button or Ads Manager.",
      "It reaches only the Pages you connected to Gituas, and only owners and admins of the Gituas workspace can approve an AI app."
     ],
@@ -339,7 +339,7 @@
     ],
     "limits": [
      "نامەی تایبەت تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار دەنێردرێت، و تەنها بۆ ئەو کەسانەی سەرەتا بۆ پەیجەکەیان نووسیوە.",
-     "ئامارەکانی پەیجی فەیسبووک بەم زووانە دێن. داوا لە AI بکە get_coming_soon بانگ بکات بۆ ئەو لیستەی ئەمڕۆ هەیە.",
+     "ئامارەکانی پەیجی فەیسبووک مۆڵەتێکیان دەوێت کە بەستنەوە کۆنەکان نییانە. ئەگەر ژمارەکان دەرنەکەوتن، جارێکی تر پەیجەکە لە ڕێکخستنەکان ببەستەوە. داوا لە AI بکە get_coming_soon بانگ بکات بۆ ئەو شتانەی هێشتا بەردەست نین.",
      "ڕیکلامی پارەدراوی فەیسبووک لەسەر ئەکاونتی ڕیکلامی خۆت بەم زووانە دێت. AI دەتوانێت ڕاوێژ بدات لەسەر بینەر و بودجە و دەق، و تۆ ڕیکلامەکە بە دوگمەی Boostی میتا یان Ads Manager دەست پێدەکەیت.",
      "تەنها ئەو پەیجانە دەگرێتەوە کە بە گیتواسەوە بەستووتن، و تەنها خاوەن و بەڕێوەبەری شوێنی کاری گیتواس دەتوانن ئەپێکی AI ڕێپێبدەن."
     ],
@@ -384,7 +384,7 @@
     ],
     "limits": [
      "تُرسل الرسائل الخاصة خلال ٢٤ ساعة من آخر رسالة للزبون فقط، ولمن كتب إلى الصفحة أولاً فقط.",
-     "إحصاءات صفحة فيسبوك ستتوفر قريباً. اطلب من الذكاء الاصطناعي استدعاء get_coming_soon ليعرض القائمة كما هي اليوم.",
+     "تحتاج إحصاءات صفحة فيسبوك إلى صلاحية لا تملكها عمليات الربط القديمة. إذا لم تظهر الأرقام، فاربط الصفحة مرة أخرى من الإعدادات. واطلب من الذكاء الاصطناعي استدعاء get_coming_soon ليعرض ما لم يتوفر بعد.",
      "الإعلانات المدفوعة على فيسبوك عبر حسابك الإعلاني ستتوفر قريباً. يستطيع الذكاء الاصطناعي أن يقترح الجمهور والميزانية والنص، وتبدأ أنت الإعلان بزر Boost من Meta أو Ads Manager.",
      "يصل فقط إلى الصفحات التي ربطتها بـ Gituas، ولا يستطيع الموافقة على تطبيق ذكاء اصطناعي إلا المالكون والمشرفون في مساحة عمل Gituas."
     ],

@@ -3,7 +3,7 @@
  "en": {
   "slug": "kurdish-arabic-sellers-in-europe",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-23",
   "title": "Gituas for Kurdish and Arabic-speaking sellers in Europe",
   "metaTitle": "Gituas for Kurdish and Arabic sellers in Europe | Gituas",
   "metaDescription": "Live in Europe and sell or post in Kurdish or Arabic? What works from abroad: Claude and MCP, languages, time zones, paying for Gituas, and what is untested.",
@@ -32,7 +32,7 @@
    {
     "h2": "Languages",
     "paragraphs": [
-     "The automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English, in the script the buyer used. The Gituas app is in Kurdish (Sorani), Arabic and English.",
+     "The automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English. Kurdish in Latin letters is understood too, and a shop outside Iraq answers it in Latin letters. The Gituas app is in Kurdish (Sorani), Arabic and English.",
      "When you work through Claude, you can ask for a reply in any language and you read it before it goes out. Tell Claude to answer each comment in the language of the comment if your followers write in several. A language outside the four above is not one of the languages the automatic replies are written in."
     ]
    },
@@ -98,7 +98,7 @@
  "ku": {
   "slug": "kurdish-arabic-sellers-in-europe",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-23",
   "title": "گیتواس بۆ فرۆشیارانی کوردی و عەرەبیزمان لە ئەورووپا",
   "metaTitle": "گیتواس بۆ فرۆشیارانی کورد و عەرەب لە ئەورووپا",
   "metaDescription": "لە ئەورووپا دەژیت و بە کوردی یان عەرەبی دەفرۆشیت یان پۆست دەکەیت؟ چی لە دەرەوە کار دەکات: Claude و MCP، زمان، ناوچەی کات، پارەدان، و ئەوەی تاقی نەکراوەتەوە.",
@@ -127,7 +127,7 @@
    {
     "h2": "زمانەکان",
     "paragraphs": [
-     "وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن، بەو ڕێنووسەی کڕیار بەکاری هێناوە. ئەپی گیتواس بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە.",
+     "وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. گیتواس لە کوردیی پیتی لاتینیش تێدەگات، و دوکانێک لە دەرەوەی عێراق بە پیتی لاتینی وەڵامی دەداتەوە. ئەپی گیتواس بە کوردی (سۆرانی)، عەرەبی و ئینگلیزییە.",
      "کاتێک لە ڕێگەی Claude کار دەکەیت، دەتوانیت وەڵامێک بە هەر زمانێک داوا بکەیت و پێش ناردنی دەیخوێنیتەوە. ئەگەر شوێنکەوتووانت بە چەند زمانێک دەنووسن، بە Claude بڵێ وەڵامی هەر کۆمێنتێک بە زمانی هەمان کۆمێنت بدات. زمانێک جگە لەو چوارە ئەو زمانانە نییە کە وەڵامە خۆکارەکان پێیان دەنووسرێن."
     ]
    },
@@ -193,7 +193,7 @@
  "ar": {
   "slug": "kurdish-arabic-sellers-in-europe",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-23",
   "title": "Gituas للبائعين الناطقين بالكردية والعربية في أوروبا",
   "metaTitle": "Gituas للبائعين بالكردية والعربية في أوروبا",
   "metaDescription": "تعيش في أوروبا وتبيع أو تنشر بالكردية أو العربية؟ ما الذي يعمل من الخارج: Claude وMCP واللغات والمناطق الزمنية والدفع لـ Gituas وما لم يُختبر.",
@@ -222,7 +222,7 @@
    {
     "h2": "اللغات",
     "paragraphs": [
-     "الردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية، وبالحروف التي كتب بها المشتري. وتطبيق Gituas بالكردية (السورانية) والعربية والإنجليزية.",
+     "الردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية. ويفهم Gituas الكردية بالحروف اللاتينية أيضاً، والمتجر خارج العراق يرد عليها بالحروف اللاتينية. وتطبيق Gituas بالكردية (السورانية) والعربية والإنجليزية.",
      "وعندما تعمل عبر Claude تستطيع طلب ردّ بأي لغة وتقرؤه قبل أن يخرج. وإذا كان متابعوك يكتبون بعدة لغات فقل لـ Claude أن يجيب عن كل تعليق بلغة التعليق نفسه. أما لغة خارج هذه الأربع فليست من اللغات التي تُكتب بها الردود التلقائية."
     ]
    },

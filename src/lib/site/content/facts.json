@@ -30,7 +30,7 @@
      },
      {
       "label": "Reply languages",
-      "value": "Sorani Kurdish, Badini Kurdish, Arabic and Kurdish in Latin letters: the language and script the buyer used."
+      "value": "Sorani Kurdish, Badini Kurdish, Arabic and English: the language the buyer used. A shop in Iraq answers Kurdish in Latin letters in Sorani script; a shop elsewhere answers in Latin letters."
      },
      {
       "label": "Independence",
@@ -129,7 +129,7 @@
      },
      {
       "label": "Before anything public",
-      "value": "The AI chat and the MCP tools show the exact text and wait for a clear yes before anything is published or sent."
+      "value": "AI apps connected through MCP (Claude, ChatGPT and others) are told by Gituas to show you the exact text and wait for a clear yes before anything is published or sent. The chat inside the Gituas app does what you ask at once and tells you what it did. It asks you to confirm before it deletes a post, comment, template or rule, removes a product, disconnects an account or blocks someone on WhatsApp or Telegram. Right after reading customers' words or a web page, it also asks before a private message to someone you did not name (answers to a list of comments excepted) or a phone number, e-mail or link you did not write in a contact field."
      },
      {
       "label": "Meta ads",
@@ -157,7 +157,7 @@
    },
    {
     "q": "Which platforms does Gituas work with?",
-    "a": "Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram. TikTok and YouTube follow their own rules, so each post there is approved by the person. For Telegram the person creates a bot in @BotFather and pastes its token on the Telegram page."
+    "a": "Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram. TikTok has its own rules, so the person approves each TikTok post. For Telegram the person creates a bot in @BotFather and pastes its token on the Telegram page."
    },
    {
     "q": "How do I contact Gituas?",
@@ -196,7 +196,7 @@
      },
      {
       "label": "زمانەکانی وەڵام",
-      "value": "کوردیی سۆرانی، کوردیی بادینی، عەرەبی و کوردی بە پیتی لاتینی: ئەو زمان و نووسینەی کڕیار بەکاریهێناوە."
+      "value": "کوردیی سۆرانی، کوردیی بادینی، عەرەبی و ئینگلیزی: ئەو زمانەی کڕیار بەکاریهێناوە. دوکانێک لە عێراق وەڵامی کوردیی پیتی لاتینی بە ڕێنووسی سۆرانی دەداتەوە؛ دوکانێک لە شوێنی تر بە پیتی لاتینی."
      },
      {
       "label": "سەربەخۆیی",
@@ -295,7 +295,7 @@
      },
      {
       "label": "پێش هەر شتێکی گشتی",
-      "value": "چاتی AI و ئامرازەکانی MCP دەقی ورد پیشان دەدەن و چاوەڕێی بەڵێی ڕوون دەکەن پێش بڵاوکردنەوە یان ناردنی هەر شتێک."
+      "value": "Gituas داوا لە ئەپەکانی AI دەکات کە لە ڕێگەی MCP بەستراون (Claude، ChatGPT و ئەوانی تر) پێش بڵاوکردنەوە یان ناردنی هەر شتێک دەقی وردت پیشان بدەن و چاوەڕێی بەڵێی ڕوونت بکەن. چاتی ناو ئەپی Gituas ئەوەی داوای دەکەیت یەکسەر دەیکات و پێت دەڵێت چی کرد. پێش سڕینەوەی پۆست، کۆمێنت، تێمپلەیت یان یاسایەک، لابردنی بەرهەمێک، پچڕاندنی هەژمارێک یان بلۆککردنی کەسێک لە واتساپ یان تێلێگرام داوای پشتڕاستکردنەوەت لێ دەکات. ڕاستەوخۆ دوای خوێندنەوەی قسەی کڕیاران یان لاپەڕەیەکی وێب، پێش نامەی تایبەت بۆ کەسێک کە تۆ ناوت نەهێناوە (جگە لە وەڵامدانەوەی کۆمەڵێک کۆمێنت بە یەکجار)، یان ژمارەی تەلەفۆن، ئیمەیڵ یان بەستەرێک لە خانەی پەیوەندیدا کە تۆ نەتنووسیوە، هەر دەپرسێت."
      },
      {
       "label": "ڕیکلامی میتا",
@@ -323,7 +323,7 @@
    },
    {
     "q": "گیتواس لەگەڵ کام پلاتفۆرمەکان کار دەکات؟",
-    "a": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرام. تیکتۆک و یوتیوب یاسای خۆیان پەیڕەو دەکەن، بۆیە هەر پۆستێک لەوێ لەلایەن کەسەکەوە پەسەند دەکرێت. بۆ تێلێگرام کەسەکە بۆتێک لە @BotFather دروست دەکات و تۆکنەکەی لە پەڕەی تێلێگرام دادەنێت."
+    "a": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرام. تیکتۆک ڕێساکانی خۆی هەیە، بۆیە کەسەکە خۆی هەر پۆستێکی تیکتۆک پەسەند دەکات. بۆ تێلێگرام کەسەکە بۆتێک لە @BotFather دروست دەکات و تۆکنەکەی لە پەڕەی تێلێگرام دادەنێت."
    },
    {
     "q": "چۆن پەیوەندی بە گیتواسەوە بکەم؟",
@@ -362,7 +362,7 @@
      },
      {
       "label": "لغات الردود",
-      "value": "الكردية السورانية والكردية البادينية والعربية والكردية بالحروف اللاتينية: لغة المشتري وكتابته."
+      "value": "الكردية السورانية والكردية البادينية والعربية والإنجليزية: لغة المشتري. المتجر الذي في العراق يرد على الكردية المكتوبة بالحروف اللاتينية بالكتابة السورانية، والمتجر خارج العراق يرد بالحروف اللاتينية."
      },
      {
       "label": "الاستقلالية",
@@ -461,7 +461,7 @@
      },
      {
       "label": "قبل أي شيء علني",
-      "value": "تعرض دردشة الذكاء الاصطناعي وأدوات MCP النص كما هو وتنتظر موافقة واضحة قبل نشر أي شيء أو إرساله."
+      "value": "يطلب Gituas من تطبيقات الذكاء الاصطناعي المربوطة عبر MCP (مثل Claude وChatGPT) أن تعرض عليك النص كما هو وتنتظر موافقتك الواضحة قبل نشر أي شيء أو إرساله. أما الدردشة داخل تطبيق Gituas فتنفّذ ما تطلبه فوراً وتخبرك بما فعلت. وتطلب تأكيدك قبل أن تحذف منشوراً أو تعليقاً أو قالباً أو قاعدة، أو تزيل منتجاً، أو تفصل حساباً، أو تحظر شخصاً على WhatsApp أو Telegram. ومباشرة بعد قراءة كلام الزبائن أو صفحة ويب تسألك أيضاً قبل رسالة خاصة إلى شخص لم تذكره (عدا الرد على مجموعة تعليقات دفعة واحدة)، أو رقم هاتف أو بريد إلكتروني أو رابط في خانة اتصال لم تكتبه أنت."
      },
      {
       "label": "إعلانات Meta",
@@ -489,7 +489,7 @@
    },
    {
     "q": "مع أي المنصات يعمل Gituas؟",
-    "a": "فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام. وتيك توك ويوتيوب يتبعان قواعدهما، فيوافق الشخص على كل منشور هناك. وفي تيليغرام ينشئ الشخص بوتاً في @BotFather ويلصق رمزه في صفحة تيليغرام."
+    "a": "فيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام. ولتيك توك قواعده الخاصة، فيوافق الشخص بنفسه على كل منشور فيه. وفي تيليغرام ينشئ الشخص بوتاً في @BotFather ويلصق رمزه في صفحة تيليغرام."
    },
    {
     "q": "كيف أتواصل مع Gituas؟",

@@ -3,7 +3,7 @@
  "en": {
   "slug": "automatic-replies-facebook-instagram-comments",
   "published": "2026-10-14",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "How to reply automatically to Facebook and Instagram comments in Kurdish and Arabic",
   "metaTitle": "Automatic Facebook and Instagram Comment Replies in Kurdish",
   "metaDescription": "How to reply to 'how much?' comments on Facebook and Instagram in Kurdish and Arabic, with a public reply, a private price message and set-up steps.",
@@ -116,7 +116,7 @@
    },
    {
     "name": "Switch on automatic replies",
-    "text": "Turn on automatic replies for the shop. You can also ask the in-app assistant in Kurdish; it acts only after you press Confirm."
+    "text": "Turn on automatic replies for the shop. You can also ask the in-app assistant in Kurdish; it does it at once and tells you what it did, and asks you to confirm first only in a few cases, such as deleting a post or disconnecting an account."
    }
   ],
   "faq": [
@@ -141,7 +141,7 @@
  "ku": {
   "slug": "automatic-replies-facebook-instagram-comments",
   "published": "2026-10-14",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "چۆن وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام بە شێوەی خۆکار بدەیتەوە، بە کوردی و عەرەبی",
   "metaTitle": "وەڵامی خۆکار بۆ کۆمێنتەکانی فەیسبووک و ئینستاگرام بە کوردی",
   "metaDescription": "چۆن وەڵامی کۆمێنتی «نرخی چەندە؟» لەسەر فەیسبووک و ئینستاگرام بە کوردی و عەرەبی بدەیتەوە: وەڵامی گشتی، نرخ بە نامەی تایبەت و هەنگاوەکانی ڕێکخستن.",
@@ -254,7 +254,7 @@
    },
    {
     "name": "وەڵامی خۆکار بکەرەوە",
-    "text": "وەڵامی خۆکار بۆ دوکانەکە بکەرەوە. دەشتوانیت بە کوردی داوا لە یاریدەدەری ناو ئەپەکە بکەیت؛ ئەو تەنها دوای ئەوەی کلیک لە «پەسەندکردن» دەکەیت کار دەکات."
+    "text": "وەڵامی خۆکار بۆ دوکانەکە بکەرەوە. دەشتوانیت بە کوردی داوا لە یاریدەدەری ناو ئەپەکە بکەیت؛ ئەو یەکسەر دەیکات و پێت دەڵێت چی کرد، و تەنها لە چەند حاڵەتێکی کەمدا پێشتر لێت دەپرسێت، وەک سڕینەوەی پۆستێک یان پچڕاندنی هەژمارێک."
    }
   ],
   "faq": [
@@ -279,7 +279,7 @@
  "ar": {
   "slug": "automatic-replies-facebook-instagram-comments",
   "published": "2026-10-14",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "كيف ترد تلقائياً على تعليقات فيسبوك وإنستغرام بالكردية والعربية",
   "metaTitle": "الردود التلقائية على تعليقات فيسبوك وإنستغرام بالكردية",
   "metaDescription": "كيف ترد تلقائياً على تعليقات «بكم؟» في فيسبوك وإنستغرام بالكردية والعربية: رد علني، ورسالة خاصة بالسعر، وخطوات الإعداد في Gituas.",
@@ -392,7 +392,7 @@
    },
    {
     "name": "فعّل الردود التلقائية",
-    "text": "شغّل الردود التلقائية للمتجر. ويمكنك أيضاً أن تطلب ذلك من المساعد داخل التطبيق بالكردية؛ فهو لا ينفّذ إلا بعد أن تضغط «تأكيد»."
+    "text": "شغّل الردود التلقائية للمتجر. ويمكنك أيضاً أن تطلب ذلك من المساعد داخل التطبيق بالكردية؛ فهو ينفّذ فوراً ويخبرك بما فعل، ولا يطلب تأكيدك أولاً إلا في حالات قليلة، مثل حذف منشور أو فصل حساب."
    }
   ],
   "faq": [

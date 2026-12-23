@@ -3,17 +3,17 @@
  "en": {
   "slug": "ai-replies-without-inventing-prices",
   "published": "2026-10-14",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "Can AI answer customers without making up prices?",
   "metaTitle": "Can AI Answer Customers Without Making Up Prices? | Gituas",
-  "metaDescription": "How Gituas checks every number in an AI reply against your data and instructions, hands hard cases to you, keeps replies inside your plan and needs Confirm.",
+  "metaDescription": "How Gituas checks every number in an AI reply against your data, hands hard cases to you, keeps replies inside your plan and asks before deleting.",
   "answer": "Before a reply is sent, Gituas checks every number in it against the shop's product data and the owner's instructions. A reply with any other number is dropped and handed to the owner, as are complaints, abuse, haggling and unclear messages. The check cannot tell whether the data is right, so a wrong price in your data would be repeated.",
   "keyPoints": [
    "Every number in a reply is checked against the shop's product data and the owner's instructions; a reply with any other number is dropped and handed to the owner.",
    "The owner writes how the assistant talks, including how it speaks about price.",
    "Complaints, abuse, haggling and unclear messages are handed to the owner instead of being answered.",
    "Automatic replies from your data, templates and rules do not use AI credit. AI-written replies are paid from the workspace's AI credit: the plan's monthly credit first, then the top-up balance.",
-   "The in-app assistant acts only after Confirm and cannot touch payments, plans, passwords or connected accounts."
+   "The in-app assistant acts at once, asks you to confirm before deleting a post or a product, disconnecting an account or blocking someone on WhatsApp or Telegram, and cannot pay, change your plan or touch passwords."
   ],
   "sections": [
    {
@@ -28,7 +28,7 @@
    {
     "h2": "Who decides how the assistant talks?",
     "paragraphs": [
-     "The owner does. The owner writes how it should talk, including the tone and how to speak about price. Replies to DMs come in Sorani Kurdish or Arabic, in the owner's own words.",
+     "The owner does. The owner writes how it should talk, including the tone and how to speak about price. Replies to DMs come in Sorani Kurdish, Arabic or English, in the owner's own words.",
      "A number the owner wants quoted, for example a delivery fee, belongs in those instructions. A number written there is the owner's own figure, so it passes the check. A number written nowhere does not, and the reply that carries it is dropped.",
      "Gituas follows the voice the owner writes down."
     ]
@@ -58,9 +58,9 @@
    {
     "h2": "What can the in-app assistant do, and what can it not touch?",
     "paragraphs": [
-     "The in-app assistant acts only after the owner presses Confirm. The owner writes in Kurdish what to do, for example \"make a picture\", \"post this tomorrow at 7\" or \"switch on automatic replies\".",
+     "The in-app assistant does what the owner asks at once and says what it did. It asks the owner to confirm before it deletes a post, comment, template or rule, removes a product, disconnects an account or blocks someone on WhatsApp or Telegram. Right after reading customers' words or a web page, it also asks before a private message to someone the owner did not name (answers to a list of comments excepted) or a phone number, e-mail or link the owner did not write in a contact field. The owner writes in Kurdish what to do, for example \"make a picture\", \"post this tomorrow at 7\" or \"switch on automatic replies\".",
      "It cannot touch payments, plans, passwords or connected accounts. Money and access to the shop's accounts stay outside what a chat message can change.",
-     "This is separate from customer replies. Once automatic replies are on, they go out without the owner approving each one. Confirm applies to what the owner asks the assistant to do, not to each message sent to a customer."
+     "This is separate from customer replies. Once automatic replies are on, they go out without the owner approving each one. The Confirm step concerns only what the owner asks the assistant to do, not each message sent to a customer."
     ]
    },
    {
@@ -81,7 +81,7 @@
    {
     "h2": "How do the parts fit together?",
     "paragraphs": [
-     "The design rests on five choices. Every number is checked against the shop's data and the owner's instructions. The owner sets the voice. Hard cases go to the owner. Caps limit volume. The assistant acts only after Confirm and cannot touch payments or accounts.",
+     "The design rests on five choices. Every number is checked against the shop's data and the owner's instructions. The owner sets the voice. Hard cases go to the owner. Caps limit volume. The assistant asks for Confirm before deleting and cannot pay or change the plan.",
      "None of them removes the need for the owner to look."
     ]
    },
@@ -104,7 +104,7 @@
    },
    {
     "q": "Can the assistant change my plan, payments or passwords?",
-    "a": "No. The in-app assistant acts only after the owner presses Confirm, and it cannot touch payments, plans, passwords or connected accounts."
+    "a": "No. It cannot pay, change the plan, touch passwords or connect an account by itself. It does what the owner asks at once and says what it did, and it asks the owner to confirm before it deletes a post, comment, template or rule, removes a product, disconnects an account or blocks someone on WhatsApp or Telegram."
    },
    {
     "q": "How do I check an AI reply before I trust it?",
@@ -123,7 +123,7 @@
  "ku": {
   "slug": "ai-replies-without-inventing-prices",
   "published": "2026-10-14",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "ئایا AI دەتوانێت وەڵامی کڕیاران بداتەوە بێ ئەوەی نرخ هەڵبەستێت؟",
   "metaTitle": "ئایا AI بێ هەڵبەستنی نرخ وەڵامی کڕیاران دەداتەوە؟ | گیتواس",
   "metaDescription": "گیتواس هەموو ژمارەیەکی وەڵامی AI لەگەڵ زانیاری و ڕێنماییەکانی تۆ دەپشکنێت، حاڵەتە قورسەکان دەداتە تۆ، وەڵامەکان لەناو پلانەکەتدا دەهێڵێتەوە.",
@@ -133,7 +133,7 @@
    "خاوەنەکە خۆی دەنووسێت یاریدەدەرەکە چۆن قسە بکات، لەوانەش چۆن باسی نرخ بکات.",
    "گلەیی، جنێو، نرخ شکاندن و نامە ڕوون نەبووەکان دەدرێنە دەست خاوەنەکە، نەک وەڵام بدرێنەوە.",
    "وەڵامی خۆکار لە زانیاری، قاڵب و یاساکانی خۆتەوە باڵانسی AI بەکار ناهێنێت. وەڵامی بە AI نووسراو لە باڵانسی AIی شوێنی کار دەدرێت: سەرەتا باڵانسی مانگانەی پلان، پاشان باڵانسی زیادکراو.",
-   "یاریدەدەری ناو ئەپەکە تەنها دوای «پەسەندکردن» کار دەکات و ناتوانێت دەستکاری پارەدان، پلان، وشەی نهێنی یان ئەکاونتە بەستراوەکان بکات."
+   "یاریدەدەری ناو ئەپەکە یەکسەر کار دەکات، پێش سڕینەوەی پۆست یان بەرهەم، پچڕاندنی هەژمارێک یان بلۆککردنی کەسێک لە واتساپ یان تێلێگرام داوای پشتڕاستکردنەوە دەکات، و ناتوانێت پارە بدات، پلانەکە بگۆڕێت یان دەست بۆ وشەی نهێنی ببات."
   ],
   "sections": [
    {
@@ -148,7 +148,7 @@
    {
     "h2": "کێ دیاری دەکات یاریدەدەرەکە چۆن قسە بکات؟",
     "paragraphs": [
-     "خاوەنەکە. خاوەنەکە دەنووسێت چۆن قسە بکات، لەوانەش شێواز و چۆنیەتی باسکردنی نرخ. وەڵامی نامە تایبەتەکان بە کوردی سۆرانی یان عەرەبی دەبن، بە وشەکانی خودی خاوەنەکە.",
+     "خاوەنەکە. خاوەنەکە دەنووسێت چۆن قسە بکات، لەوانەش شێواز و چۆنیەتی باسکردنی نرخ. وەڵامی نامە تایبەتەکان بە کوردی سۆرانی، عەرەبی یان ئینگلیزی دەبن، بە وشەکانی خودی خاوەنەکە.",
      "ئەو ژمارەیەی خاوەنەکە دەیەوێت بگوترێت، بۆ نموونە کرێی گەیاندن، دەبێت لە ڕێنماییەکاندا بنووسرێت. ئەو ژمارەیەی لەوێ نووسراوە ژمارەی خودی خاوەنەکەیە، بۆیە لە پشکنینەکە دەردەچێت. ئەو ژمارەیەی لە هیچ شوێنێک نەنووسراوە دەرناچێت، و ئەو وەڵامەی هەڵیدەگرێت دەسڕدرێتەوە.",
      "گیتواس شوێن ئەو دەنگ و شێوازە دەکەوێت کە خاوەنەکە دەینووسێت."
     ]
@@ -178,9 +178,9 @@
    {
     "h2": "یاریدەدەری ناو ئەپەکە چی دەتوانێت بکات، و ناتوانێت دەستکاری چی بکات؟",
     "paragraphs": [
-     "یاریدەدەری ناو ئەپەکە تەنها دوای ئەوەی خاوەنەکە «پەسەندکردن» دەکات کار دەکات. خاوەنەکە بە کوردی دەنووسێت چی بکات، بۆ نموونە «وێنەیەک دروست بکە»، «ئەمە سبەی کاتژمێر ٧ بڵاو بکەرەوە» یان «وەڵامی خۆکار چالاک بکە».",
+     "یاریدەدەری ناو ئەپەکە ئەوەی خاوەنەکە داوای دەکات یەکسەر دەیکات و دەڵێت چی کرد. پێش سڕینەوەی پۆست، کۆمێنت، تێمپلەیت یان یاسایەک، لابردنی بەرهەمێک، پچڕاندنی هەژمارێک یان بلۆککردنی کەسێک لە واتساپ یان تێلێگرام داوای پشتڕاستکردنەوە لە خاوەنەکە دەکات. ڕاستەوخۆ دوای خوێندنەوەی قسەی کڕیاران یان لاپەڕەیەکی وێب، پێش نامەی تایبەت بۆ کەسێک کە خاوەنەکە ناوی نەهێناوە (جگە لە وەڵامدانەوەی کۆمەڵێک کۆمێنت بە یەکجار)، یان ژمارەی تەلەفۆن، ئیمەیڵ یان بەستەرێک لە خانەی پەیوەندیدا کە خاوەنەکە نەینووسیوە، هەر دەپرسێت. خاوەنەکە بە کوردی دەنووسێت چی بکات، بۆ نموونە «وێنەیەک دروست بکە»، «ئەمە سبەی کاتژمێر ٧ بڵاو بکەرەوە» یان «وەڵامی خۆکار چالاک بکە».",
      "ناتوانێت دەستکاری پارەدان، پلان، وشەی نهێنی یان ئەکاونتە بەستراوەکان بکات. پارە و دەستڕاگەیشتن بە ئەکاونتەکانی دوکانەکە لە دەرەوەی ئەو شتانەن کە نامەیەکی ناو چات دەتوانێت بیانگۆڕێت.",
-     "ئەمە لە وەڵامی کڕیاران جیایە. کاتێک وەڵامی خۆکار چالاک کرابێت، وەڵامەکان بێ ئەوەی خاوەنەکە هەر یەکێکیان پەسەند بکات دەنێردرێن. «پەسەندکردن» بۆ ئەو شتانەیە کە خاوەنەکە داوا لە یاریدەدەرەکە دەکات، نەک بۆ هەر نامەیەک کە بۆ کڕیار دەنێردرێت."
+     "ئەمە لە وەڵامی کڕیاران جیایە. کاتێک وەڵامی خۆکار چالاک کرابێت، وەڵامەکان بێ ئەوەی خاوەنەکە هەر یەکێکیان پەسەند بکات دەنێردرێن. هەنگاوی «پەسەندکردن» تەنها پەیوەندی بەو شتانەوە هەیە کە خاوەنەکە داوا لە یاریدەدەرەکە دەکات، نەک بە هەر نامەیەک کە بۆ کڕیار دەنێردرێت."
     ]
    },
    {
@@ -201,7 +201,7 @@
    {
     "h2": "بەشەکان چۆن پێکەوە دەگونجێن؟",
     "paragraphs": [
-     "ئەم سیستەمە لەسەر پێنج هەڵبژاردن بنیاد نراوە. هەموو ژمارەیەک لەگەڵ زانیاری دوکانەکە و ڕێنماییەکانی خاوەنەکەدا دەپشکنرێت. خاوەنەکە شێوازی قسەکردن دیاری دەکات. حاڵەتە قورسەکان دەچنە لای خاوەنەکە. سنوورەکان بڕی وەڵامەکان سنووردار دەکەن. یاریدەدەرەکە تەنها دوای پەسەندکردن کار دەکات و دەستکاری پارەدان و ئەکاونتەکان ناکات.",
+     "ئەم سیستەمە لەسەر پێنج هەڵبژاردن بنیاد نراوە. هەموو ژمارەیەک لەگەڵ زانیاری دوکانەکە و ڕێنماییەکانی خاوەنەکەدا دەپشکنرێت. خاوەنەکە شێوازی قسەکردن دیاری دەکات. حاڵەتە قورسەکان دەچنە لای خاوەنەکە. سنوورەکان بڕی وەڵامەکان سنووردار دەکەن. یاریدەدەرەکە پێش سڕینەوە داوای پەسەندکردن دەکات و ناتوانێت پارە بدات یان پلانەکە بگۆڕێت.",
      "هیچ یەکێکیان ئەوە ناگۆڕێت کە خاوەنەکە هێشتا دەبێت چاودێری بکات."
     ]
    },
@@ -224,7 +224,7 @@
    },
    {
     "q": "ئایا یاریدەدەرەکە دەتوانێت پلان، پارەدان یان وشەی نهێنیم بگۆڕێت؟",
-    "a": "نەخێر. یاریدەدەری ناو ئەپەکە تەنها دوای ئەوەی خاوەنەکە «پەسەندکردن» دەکات کار دەکات، و ناتوانێت دەستکاری پارەدان، پلان، وشەی نهێنی یان ئەکاونتە بەستراوەکان بکات."
+    "a": "نەخێر. ناتوانێت پارە بدات، پلانەکە بگۆڕێت، دەست بۆ وشەی نهێنی ببات یان خۆی ئەکاونتێک ببەستێتەوە. ئەوەی خاوەنەکە داوای دەکات یەکسەر دەیکات و دەڵێت چی کرد، و پێش سڕینەوەی پۆست، کۆمێنت، تێمپلەیت یان یاسایەک، لابردنی بەرهەمێک، پچڕاندنی ئەکاونت یان بلۆککردنی کەسێک لە واتساپ یان تێلێگرام داوای پشتڕاستکردنەوە دەکات."
    },
    {
     "q": "چۆن وەڵامێکی AI بپشکنم پێش ئەوەی متمانەی پێ بکەم؟",
@@ -243,17 +243,17 @@
  "ar": {
   "slug": "ai-replies-without-inventing-prices",
   "published": "2026-10-14",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "title": "هل يستطيع الذكاء الاصطناعي الرد على الزبائن دون اختلاق الأسعار؟",
   "metaTitle": "هل يجيب الذكاء الاصطناعي الزبائن دون اختلاق أسعار؟ | Gituas",
-  "metaDescription": "كيف يفحص Gituas كل رقم في رد الذكاء الاصطناعي مقابل بياناتك وتعليماتك، ويحوّل الحالات الصعبة إليك، ويبقي الردود ضمن خطتك ويطلب «تأكيد».",
+  "metaDescription": "كيف يفحص Gituas كل رقم في رد الذكاء الاصطناعي مقابل بياناتك وتعليماتك، ويحوّل الحالات الصعبة إليك، ويبقي الردود ضمن خطتك ويسألك قبل الحذف.",
   "answer": "قبل إرسال أي رد، يفحص Gituas كل رقم فيه مقابل بيانات منتجات المتجر وتعليمات صاحبه. وإذا ورد رقم آخر يُسقَط الرد ويُحوَّل إلى صاحب المتجر، وكذلك الشكاوى والإساءة والمساومة والرسائل غير الواضحة. ولا يعرف الفحص إن كانت البيانات صحيحة، لذلك سيكرر الرد أي سعر خاطئ في بياناتك.",
   "keyPoints": [
    "يُفحص كل رقم في الرد مقابل بيانات منتجات المتجر وتعليمات صاحبه؛ والرد الذي يحتوي على أي رقم آخر يُسقَط ويُحوَّل إلى صاحب المتجر.",
    "صاحب المتجر هو من يكتب كيف يتحدث المساعد، بما في ذلك طريقة الحديث عن السعر.",
    "الشكاوى والإساءة والمساومة والرسائل غير الواضحة تُسلَّم إلى صاحب المتجر ولا يُردّ عليها.",
    "الردود التلقائية من بياناتك وقوالبك وقواعدك لا تستهلك رصيد الذكاء الاصطناعي. أما الردود المكتوبة بالذكاء الاصطناعي فتُدفع من رصيد مساحة العمل: رصيد الخطة الشهري أولاً، ثم رصيد الشحن.",
-   "المساعد داخل التطبيق لا ينفّذ إلا بعد «تأكيد»، ولا يستطيع المساس بالمدفوعات أو الخطط أو كلمات المرور أو الحسابات المربوطة."
+   "المساعد داخل التطبيق ينفّذ فوراً، ويطلب «موافقة» قبل أن يحذف منشوراً أو منتجاً، أو يفصل حساباً، أو يحظر شخصاً على WhatsApp أو Telegram، ولا يستطيع الدفع أو تغيير الخطة أو المساس بكلمات المرور."
   ],
   "sections": [
    {
@@ -268,7 +268,7 @@
    {
     "h2": "من يقرّر كيف يتحدث المساعد؟",
     "paragraphs": [
-     "صاحب المتجر. هو الذي يكتب كيف يجب أن يتحدث، بما في ذلك الأسلوب وطريقة الحديث عن السعر. وتأتي الردود على الرسائل الخاصة بالكردية السورانية أو العربية، وبكلمات صاحب المتجر نفسه.",
+     "صاحب المتجر. هو الذي يكتب كيف يجب أن يتحدث، بما في ذلك الأسلوب وطريقة الحديث عن السعر. وتأتي الردود على الرسائل الخاصة بالكردية السورانية أو العربية أو الإنجليزية، وبكلمات صاحب المتجر نفسه.",
      "الرقم الذي يريد صاحب المتجر ذكره، مثل أجرة التوصيل، مكانه في هذه التعليمات. والرقم المكتوب هناك هو رقم صاحب المتجر نفسه، لذلك يجتاز الفحص. أما الرقم غير المكتوب في أي مكان فلا يجتازه، ويُسقَط الرد الذي يحمله.",
      "يتبع Gituas الأسلوب الذي يكتبه صاحب المتجر."
     ]
@@ -298,9 +298,9 @@
    {
     "h2": "ماذا يستطيع المساعد داخل التطبيق أن يفعل، وما الذي لا يستطيع المساس به؟",
     "paragraphs": [
-     "لا ينفّذ المساعد داخل التطبيق شيئاً إلا بعد أن يضغط صاحب المتجر «تأكيد». يكتب صاحب المتجر بالكردية ما يريد تنفيذه، مثل «اصنع صورة» أو «انشر هذا غداً الساعة ٧» أو «شغّل الردود التلقائية».",
+     "ينفّذ المساعد داخل التطبيق ما يطلبه صاحب المتجر فوراً ويخبره بما فعل. ويطلب تأكيده قبل أن يحذف منشوراً أو تعليقاً أو قالباً أو قاعدة، أو يزيل منتجاً، أو يفصل حساباً، أو يحظر شخصاً على WhatsApp أو Telegram. ومباشرة بعد قراءة كلام الزبائن أو صفحة ويب يسأله أيضاً قبل رسالة خاصة إلى شخص لم يذكره صاحب المتجر (عدا الرد على مجموعة تعليقات دفعة واحدة)، أو رقم هاتف أو بريد إلكتروني أو رابط في خانة اتصال لم يكتبه. يكتب صاحب المتجر بالكردية ما يريد تنفيذه، مثل «اصنع صورة» أو «انشر هذا غداً الساعة ٧» أو «شغّل الردود التلقائية».",
      "لا يستطيع المساس بالمدفوعات أو الخطط أو كلمات المرور أو الحسابات المربوطة. فالمال والوصول إلى حسابات المتجر يبقيان خارج ما يمكن أن تغيّره رسالة في المحادثة.",
-     "هذا منفصل عن الردود على الزبائن. فعند تشغيل الردود التلقائية تخرج الردود دون أن يوافق صاحب المتجر على كل واحد منها. و«تأكيد» ينطبق على ما يطلبه صاحب المتجر من المساعد، لا على كل رسالة تُرسل إلى زبون."
+     "هذا منفصل عن الردود على الزبائن. فعند تشغيل الردود التلقائية تخرج الردود دون أن يوافق صاحب المتجر على كل واحد منها. وخطوة «موافقة» تخص ما يطلبه صاحب المتجر من المساعد فقط، لا كل رسالة تُرسل إلى زبون."
     ]
    },
    {
@@ -321,7 +321,7 @@
    {
     "h2": "كيف تتكامل الأجزاء معاً؟",
     "paragraphs": [
-     "يقوم التصميم على خمسة خيارات. يُفحص كل رقم مقابل بيانات المتجر وتعليمات صاحبه. وصاحب المتجر هو من يحدد الأسلوب. والحالات الصعبة تذهب إلى صاحب المتجر. والحدود تضبط عدد الردود. والمساعد لا ينفّذ إلا بعد «تأكيد» ولا يمس المدفوعات أو الحسابات.",
+     "يقوم التصميم على خمسة خيارات. يُفحص كل رقم مقابل بيانات المتجر وتعليمات صاحبه. وصاحب المتجر هو من يحدد الأسلوب. والحالات الصعبة تذهب إلى صاحب المتجر. والحدود تضبط عدد الردود. والمساعد يطلب «موافقة» قبل الحذف ولا يستطيع الدفع أو تغيير الخطة.",
      "ولا يلغي أي منها حاجة صاحب المتجر إلى المتابعة."
     ]
    },
@@ -344,7 +344,7 @@
    },
    {
     "q": "هل يستطيع المساعد تغيير خطتي أو مدفوعاتي أو كلمات المرور؟",
-    "a": "لا. المساعد داخل التطبيق لا ينفّذ إلا بعد أن يضغط صاحب المتجر «تأكيد»، ولا يستطيع المساس بالمدفوعات أو الخطط أو كلمات المرور أو الحسابات المربوطة."
+    "a": "لا. لا يستطيع الدفع، ولا تغيير الخطة، ولا المساس بكلمات المرور، ولا ربط حساب من تلقاء نفسه. وهو ينفّذ ما يطلبه صاحب المتجر فوراً ويخبره بما فعل، ويطلب تأكيده قبل أن يحذف منشوراً أو تعليقاً أو قالباً أو قاعدة، أو يزيل منتجاً، أو يفصل حساباً، أو يحظر شخصاً على WhatsApp أو Telegram."
    },
    {
     "q": "كيف أفحص ردّاً من الذكاء الاصطناعي قبل أن أثق به؟",

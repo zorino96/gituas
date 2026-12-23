@@ -1,18 +1,18 @@
 {
  "slug": "inbox-auto-reply",
  "published": "2026-12-09",
- "updated": "2026-12-21",
+ "updated": "2026-12-23",
  "en": {
   "slug": "inbox-auto-reply",
   "metaTitle": "AI inbox replies for Messenger, Instagram, WhatsApp, Telegram",
   "metaDescription": "Gituas answers direct messages on Messenger, Instagram, WhatsApp and Telegram in the buyer's language, collects the order and hands hard cases to you.",
   "h1": "AI replies to direct messages on Messenger, Instagram, WhatsApp and Telegram",
-  "answer": "Gituas answers direct messages on Messenger, Instagram, a connected WhatsApp Business number and a Telegram bot, in the language and script the buyer used: Sorani or Badini Kurdish, Arabic, or Kurdish in Latin letters. It collects the order step by step and hands complaints, haggling, abuse and unclear messages to you. Every number in a reply is checked first.",
+  "answer": "Gituas answers direct messages on Messenger, Instagram, a connected WhatsApp Business number and a Telegram bot, in the language the buyer used: Sorani or Badini Kurdish, Arabic or English. A shop in Iraq answers Kurdish in Latin letters in Sorani script; a shop elsewhere answers in Latin letters. It collects the order step by step and hands complaints, haggling, abuse and unclear messages to you. Every number in a reply is checked first.",
   "details": [
    {
     "h2": "How a conversation goes",
     "paragraphs": [
-     "The buyer writes, and Gituas answers in the buyer's language and script, using your product data and the way you told it to talk. When the buyer wants to order, it asks for the name, phone, city, address and the product or size, one step at a time. The orders are kept in a list by city and status, and the courier text can be copied.",
+     "The buyer writes, and Gituas answers in the buyer's language, using your product data and the way you told it to talk. When the buyer wants to order, it asks for the name, phone, city, address and the product or size, one step at a time. The orders are kept in a list by city and status, and the courier text can be copied.",
      "These replies are AI-written: the AI composes them in your words, and they are counted separately from automatic replies, which are fixed answers from your data, templates and rules."
     ]
    },
@@ -47,7 +47,7 @@
   "faq": [
    {
     "q": "Which languages does it reply in?",
-    "a": "The language and script the buyer used: Sorani Kurdish, Badini Kurdish, Arabic or Kurdish in Latin letters, in the tone you set."
+    "a": "The language the buyer used: Sorani Kurdish, Badini Kurdish, Arabic or English, in the tone you set. It also understands Kurdish in Latin letters."
    },
    {
     "q": "Does it answer on WhatsApp automatically?",
@@ -77,12 +77,12 @@
   "metaTitle": "وەڵامی AI بۆ نامەکانی مەسێنجەر، ئینستاگرام، واتساپ و تێلێگرام",
   "metaDescription": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و واتساپ و تێلێگرام دەداتەوە بە زمانی کڕیار، داواکارییەکە کۆدەکاتەوە و حاڵەتە قورسەکان دەداتە دەست تۆ.",
   "h1": "وەڵامی AI بۆ نامەکانی مەسێنجەر، ئینستاگرام، واتساپ و تێلێگرام",
-  "answer": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و ژمارەی واتساپ بیزنسی بەستراو و بۆتێکی تێلێگرام دەداتەوە، بەو زمان و نووسینەی کڕیار بەکاری هێناوە: کوردیی سۆرانی یان بادینی، عەرەبی، یان کوردی بە پیتی لاتینی. بە دەنگی تۆ دەنووسێت، وردەکارییەکانی داواکاری هەنگاو بە هەنگاو دەپرسێت، و سکاڵا و نرخ لێکردنەوە و جنێو و نامەی نادیار دەداتە دەست تۆ. هەموو ژمارەیەک لە وەڵامێکدا پێش ناردن بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
+  "answer": "گیتواس وەڵامی نامەکانی مەسێنجەر و ئینستاگرام و ژمارەی واتساپ بیزنسی بەستراو و بۆتێکی تێلێگرام دەداتەوە، بەو زمانەی کڕیار بەکاری هێناوە: کوردیی سۆرانی یان بادینی، عەرەبی یان ئینگلیزی. دوکانێک لە عێراق وەڵامی کوردیی پیتی لاتینی بە ڕێنووسی سۆرانی دەداتەوە؛ دوکانێک لە شوێنی تر بە پیتی لاتینی. گیتواس بە دەنگی تۆ دەنووسێت، وردەکارییەکانی داواکاری هەنگاو بە هەنگاو دەپرسێت، و سکاڵا و نرخ لێکردنەوە و جنێو و نامەی نادیار دەداتە دەست تۆ. هەموو ژمارەیەک لە وەڵامێکدا پێش ناردن بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
   "details": [
    {
     "h2": "چۆن گفتوگۆیەک دەڕوات",
     "paragraphs": [
-     "کڕیار دەنووسێت، و گیتواس بە زمان و نووسینی کڕیار وەڵام دەداتەوە، داتای بەرهەمەکانت و ئەو شێوازە بەکاردەهێنێت کە پێت وتووە قسە بکات. کاتێک کڕیار دەیەوێت داوا بکات، ناو و ژمارەی مۆبایل و شار و ناونیشان و بەرهەم یان قەبارە دەپرسێت، هەر جارەی یەک هەنگاو. داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەمێننەوە، و دەقی ئامادە بۆ کەسی گەیاندن دەکرێت کۆپی بکرێت.",
+     "کڕیار دەنووسێت، و گیتواس بە زمانی کڕیار وەڵام دەداتەوە، داتای بەرهەمەکانت و ئەو شێوازە بەکاردەهێنێت کە پێت وتووە قسە بکات. کاتێک کڕیار دەیەوێت داوا بکات، ناو و ژمارەی مۆبایل و شار و ناونیشان و بەرهەم یان قەبارە دەپرسێت، هەر جارەی یەک هەنگاو. داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەمێننەوە، و دەقی ئامادە بۆ کەسی گەیاندن دەکرێت کۆپی بکرێت.",
      "ئەم وەڵامانە AI نووسیویەتی: AI بە وشەکانی تۆ دایاندەڕێژێت، و جیا لە وەڵامە خۆکارەکان دەژمێردرێن، کە وەڵامی جێگیرن لە داتا و قاڵب و یاساکانی تۆ."
     ]
    },
@@ -117,7 +117,7 @@
   "faq": [
    {
     "q": "بە کام زمانەکان وەڵام دەداتەوە؟",
-    "a": "بەو زمان و نووسینەی کڕیار بەکاری هێناوە: کوردیی سۆرانی، کوردیی بادینی، عەرەبی یان کوردی بە پیتی لاتینی، بەو دەنگەی تۆ دایدەنێیت."
+    "a": "بەو زمانەی کڕیار بەکاری هێناوە: کوردیی سۆرانی، کوردیی بادینی، عەرەبی یان ئینگلیزی، بەو دەنگەی تۆ دایدەنێیت. لە کوردیی پیتی لاتینیش تێدەگات."
    },
    {
     "q": "ئایا لە واتساپ بە خۆکار وەڵام دەداتەوە؟",
@@ -147,12 +147,12 @@
   "metaTitle": "ردود ذكية على رسائل ماسنجر وإنستغرام وواتساب وتيليغرام",
   "metaDescription": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وواتساب وتيليغرام بلغة المشتري، ويجمع الطلب، ويسلّمك الحالات الصعبة بدل أن يخمّن.",
   "h1": "ردود الذكاء الاصطناعي على الرسائل المباشرة في ماسنجر وإنستغرام وواتساب وتيليغرام",
-  "answer": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وعلى رقم واتساب للأعمال المربوط وعلى بوت تيليغرام، بلغة المشتري وكتابته: الكردية السورانية أو البادينية، أو العربية، أو الكردية بالحروف اللاتينية. يكتب بنبرتك، ويسأل عن تفاصيل الطلب خطوة خطوة، ويسلّمك الشكاوى والمساومة والإساءة والرسائل غير الواضحة. ويُتحقق من كل رقم في الرد مقابل بيانات منتجك وتعليماتك قبل إرساله.",
+  "answer": "يرد Gituas على الرسائل المباشرة في ماسنجر وإنستغرام وعلى رقم واتساب للأعمال المربوط وعلى بوت تيليغرام، بلغة المشتري: الكردية السورانية أو البادينية، أو العربية، أو الإنجليزية. المتجر الذي في العراق يرد على الكردية المكتوبة بالحروف اللاتينية بالكتابة السورانية، والمتجر خارج العراق يرد بالحروف اللاتينية. ويكتب Gituas بنبرتك، ويسأل عن تفاصيل الطلب خطوة خطوة، ويسلّمك الشكاوى والمساومة والإساءة والرسائل غير الواضحة. ويُتحقق من كل رقم في الرد مقابل بيانات منتجك وتعليماتك قبل إرساله.",
   "details": [
    {
     "h2": "كيف تسير المحادثة",
     "paragraphs": [
-     "يكتب المشتري، فيرد Gituas بلغة المشتري وكتابته، مستخدماً بيانات منتجاتك والطريقة التي طلبت منه أن يتحدث بها. وحين يريد المشتري أن يطلب يسأل عن الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس، سؤالاً بعد سؤال. وتُحفظ الطلبات في قائمة حسب المدينة والحالة، ويمكن نسخ نص شركة التوصيل.",
+     "يكتب المشتري، فيرد Gituas بلغة المشتري، مستخدماً بيانات منتجاتك والطريقة التي طلبت منه أن يتحدث بها. وحين يريد المشتري أن يطلب يسأل عن الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس، سؤالاً بعد سؤال. وتُحفظ الطلبات في قائمة حسب المدينة والحالة، ويمكن نسخ نص شركة التوصيل.",
      "هذه الردود مكتوبة بالذكاء الاصطناعي: يصوغها بكلماتك، وتُحسب منفصلة عن الردود التلقائية، وهي إجابات ثابتة من بياناتك وقوالبك وقواعدك."
     ]
    },
@@ -187,7 +187,7 @@
   "faq": [
    {
     "q": "بأي لغات يرد؟",
-    "a": "بلغة المشتري وكتابته: الكردية السورانية أو البادينية أو العربية أو الكردية بالحروف اللاتينية، وبالنبرة التي تحددها."
+    "a": "بلغة المشتري: الكردية السورانية أو البادينية أو العربية أو الإنجليزية، وبالنبرة التي تحددها. ويفهم الكردية بالحروف اللاتينية أيضاً."
    },
    {
     "q": "هل يرد على واتساب تلقائياً؟",

@@ -207,6 +207,10 @@ export function PartnersClient({ lang, rows, totals, earningsFailed = false }: {
             dir="ltr"
             value={code}
             maxLength={32}
+            // The suggested code is selected on focus, so typing replaces it instead of adding to it.
+            onFocus={(e) => {
+              if (!codeTouched) e.target.select();
+            }}
             onChange={(e) => {
               setCodeTouched(true);
               setCode(e.target.value.toLowerCase());
