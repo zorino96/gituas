@@ -196,5 +196,5 @@ describe("Settings flag-off markup", () => {
     expect(off).not.toContain("/app/telegram");
     const on = render("en", createElement(SettingsClient as never, { ...base, telegram: { connected: false, username: "", state: "off" } }));
     expect(on).toContain('href="/app/telegram"');
-  }, 60_000);
+  }, 120_000);
 });

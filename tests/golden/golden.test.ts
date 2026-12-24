@@ -14,7 +14,7 @@ vi.stubGlobal("fetch", async () => {
 
 describe("golden conversations", () => {
   for (const c of CASES) {
-    it(c.name, { timeout: 30_000 }, async () => {
+    it(c.name, async () => {
       const model = scriptedModel(c.script);
       const r = await runGolden(c, model.step);
       expect(r.faults).toEqual([]);

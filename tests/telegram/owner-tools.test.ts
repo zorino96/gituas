@@ -42,7 +42,6 @@ const ctx = (over: Partial<ToolCtx> = {}): ToolCtx => ({
   tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en", threadId: "th1", attachments: [], review: true, deadline: Date.now() + 30_000, ...over,
 });
 const auth = (over: Partial<McpAuth> = {}): McpAuth => ({ kind: "key", id: "i", userId: "u", tenantId: "t1", scopes: ["read", "post", "reply", "message"], role: "OWNER", ...over }) as McpAuth;
-vi.setConfig({ testTimeout: 30_000 }); // each case loads the tool modules afresh
 const NAMES = ["get_telegram_owner_alerts", "set_telegram_owner_alerts", "get_telegram_owner_link"];
 
 async function load(flag: "1" | "") {

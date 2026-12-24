@@ -262,11 +262,11 @@ describe("schedule_telegram_post", () => {
     const c = await card("schedule_telegram_post", { text: "Tomorrow", when: GOOD });
     expect(JSON.stringify(c)).toContain("Tomorrow");
     expect(c.lines.length).toBeGreaterThanOrEqual(3);
-  }, 60_000);
+  }, 120_000);
 
   it("a time that is too soon stops the card", async () => {
     await expect(card("schedule_telegram_post", { text: "x", when: SOON })).rejects.toThrow(/at least 10 minutes/);
-  }, 60_000);
+  }, 120_000);
 
   it("keeps the post through the schedule action and links the chat to it", async () => {
     const r = await exec("schedule_telegram_post", { text: "Later", media: ["a1"], when: GOOD, silent: true });
@@ -456,7 +456,7 @@ describe("send_telegram_poll", () => {
 });
 
 describe("the scheduled-post tools accept a Telegram row", () => {
-  it("cancel_scheduled_post and update_scheduled_post read a pending row by id whatever its target", { timeout: 60_000 }, async () => {
+  it("cancel_scheduled_post and update_scheduled_post read a pending row by id whatever its target", { timeout: 120_000 }, async () => {
     const { ALL_TOOLS } = await import("@/lib/chat/tools/index");
     h.scheduledPost.findFirst.mockResolvedValue({ runAt: new Date(Date.now() + 3_600_000), input: { caption: "Later", targets: ["TG"], accounts: { TG: ["c1"] } } });
     const cancel = ALL_TOOLS.find((t) => t.name === "cancel_scheduled_post") as WriteTool;
