@@ -333,7 +333,8 @@ export default function PrivacyPage() {
           video, and a voice message that a shop asks the assistant to send: Sorani Kurdish is read by
           ElevenLabs, while Arabic and English are read by Google&rsquo;s Gemini 2.5 Flash text-to-speech,
           which we call directly through the Google AI API (not through OpenRouter). When one of the two does
-          not answer, the other one reads the text. They receive only the text that is read aloud.
+          not answer, the other one reads the text. A voice message is the exception: only ElevenLabs reads
+          it, in every language. They receive only the text that is read aloud.
         </LI>
         <LI>
           <Strong>Hosting and storage.</Strong> Railway runs the application, on servers in the United

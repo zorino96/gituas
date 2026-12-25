@@ -5,7 +5,8 @@ vi.mock("@/lib/db", () => ({ db: {} }));
 import { PERIOD_CARRY, PERIOD_END, PERIOD_TOTAL } from "@/lib/ai/period";
 import { ASSUMPTIONS, aiPlanWorstCase } from "@/lib/billing/economics";
 import { nextPaidUntil, priceFor } from "@/lib/billing/prices";
-import { computeSales, PERIOD_METRICS, type MonthUsage, type PeriodUse, type Sale, type SaleInvoice, type UsageByMonth, type UsageByPeriod } from "@/lib/partners/earnings-calc";
+import { GIVEN_BACK } from "@/lib/billing/refill";
+import { COST_METRICS, computeSales, GIVEN_BACK_METRIC, PERIOD_METRICS, type MonthUsage, type PeriodUse, type Sale, type SaleInvoice, type UsageByMonth, type UsageByPeriod } from "@/lib/partners/earnings-calc";
 import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
 
 // Each payment of an AI plan opens a period with a counter of its own (src/lib/ai/period.ts). A partner's share is worked out from that
@@ -248,6 +249,8 @@ describe("a change of plan", () => {
   });
 
   it("names the rows as the payment writes them", () => {
-    expect(PERIOD_METRICS).toEqual({ used: PERIOD_TOTAL, carried: PERIOD_CARRY, end: PERIOD_END });
+    expect(PERIOD_METRICS).toEqual({ used: PERIOD_TOTAL, givenBack: GIVEN_BACK[PERIOD_TOTAL], carried: PERIOD_CARRY, end: PERIOD_END });
+    expect(GIVEN_BACK).toEqual({ ai_micro: GIVEN_BACK_METRIC, [PERIOD_TOTAL]: PERIOD_METRICS.givenBack });
+    expect(COST_METRICS).toEqual(expect.arrayContaining(Object.values(GIVEN_BACK)));
   });
 });

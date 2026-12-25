@@ -16,6 +16,7 @@ import { baghdadDay } from "@/lib/partners/cookies";
 import {
   COST_KEYS,
   COST_METRICS,
+  GIVEN_BACK_METRIC,
   PERIOD_METRICS,
   computeSales,
   sumTotals,
@@ -98,7 +99,7 @@ export const usageOf = (rows: { month: string; metric: string; count: number }[]
   for (const r of rows) {
     if (!/^\d{4}-\d{2}$/.test(r.month)) continue; // daily counters keep a day in this column
     const u = by.get(r.month) ?? by.set(r.month, { aiMicro: 0, noshopMicro: 0, images: 0, videosLite: 0, videosPro: 0 }).get(r.month)!;
-    if (r.metric === "ai_micro") u.aiMicro += r.count;
+    if (r.metric === "ai_micro" || r.metric === GIVEN_BACK_METRIC) u.aiMicro += r.count;
     else if (r.metric === "ai_micro_noshop") u.noshopMicro += r.count;
     else if (r.metric === "ai_image") u.images += r.count;
     else if (r.metric === "advideo_lite") u.videosLite += r.count;
@@ -114,7 +115,7 @@ export const periodsOf = (rows: { month: string; metric: string; count: number }
     const at = r.month.startsWith("p") ? Date.parse(r.month.slice(1)) : NaN;
     if (!Number.isFinite(at)) continue;
     const p = by.get(at) ?? by.set(at, { usedMicro: null, carriedMicro: 0, endMs: null }).get(at)!;
-    if (r.metric === PERIOD_METRICS.used) p.usedMicro = r.count;
+    if (r.metric === PERIOD_METRICS.used || r.metric === PERIOD_METRICS.givenBack) p.usedMicro = (p.usedMicro ?? 0) + r.count;
     else if (r.metric === PERIOD_METRICS.carried) p.carriedMicro = r.count;
     else if (r.metric === PERIOD_METRICS.end) p.endMs = r.count * 60_000;
   }

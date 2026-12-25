@@ -70,7 +70,7 @@ export function providersFor(lang: VoiceLang, env: Record<string, string | undef
   return env.PAWAN_API_KEY ? ["pawan"] : [];
 }
 
-/** A service that twice in a row did not answer in time is left out for this long when another one can read: every call would wait again. */
+/** A service that twice in a row did not answer in time is asked last for this long, after the others have failed: every call would wait again. */
 const REST_MS = 3 * 60_000;
 const slow = new Map<VoiceProvider, { times: number; until: number }>();
 /** For tests: no service is resting. */
@@ -291,7 +291,7 @@ export async function speak(input: { tenantId?: string; text: string; lang: Voic
   const able = providersFor(input.lang, input.env).filter((p) => (!input.only || p === input.only) && !(input.mp3 && p === "gemini"));
   const awake = able.filter((p) => !isResting(p));
   if (input.only && able.length && !awake.length) reasons.push(`${input.only} is not answering`);
-  for (const p of awake.length || input.only ? awake : able) {
+  for (const p of input.only ? awake : [...awake, ...able.filter(isResting)]) {
     try {
       const made =
         p === "pawan"

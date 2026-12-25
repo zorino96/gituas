@@ -31,6 +31,12 @@ export const REFILL_METRICS = {
   storeSmart: "shop_ai_smart", // per store
 } as const;
 
+/**
+ * The two counters that are also the record of what a workspace cost, and the row beside each (same month or period) that keeps what a
+ * refill took off it. src/lib/partners/earnings.ts adds it back: a partner's share must see everything that was really used.
+ */
+export const GIVEN_BACK: Readonly<Record<string, string>> = { [REFILL_METRICS.aiMicro]: "ai_micro_given_back", [PERIOD_TOTAL]: "ai_period_given_back" };
+
 interface Part {
   tenantId: string;
   month: string;
@@ -47,8 +53,20 @@ async function giveBack(tx: Tx, p: Part): Promise<void> {
     return;
   }
   if (p.by <= 0) return;
-  const done = await tx.usage.updateMany({ where: { ...where, count: { gte: p.by } }, data: { count: { decrement: p.by } } });
-  if (done.count === 0) await tx.usage.updateMany({ where: { ...where, count: { gt: 0, lt: p.by } }, data: { count: 0 } });
+  const record = Object.hasOwn(GIVEN_BACK, p.metric) ? GIVEN_BACK[p.metric] : null;
+  const take = async (n: number): Promise<boolean> => {
+    if ((await tx.usage.updateMany({ where: { ...where, count: { gte: n } }, data: { count: { decrement: n } } })).count === 0) return false;
+    if (record) {
+      const row = { ...where, metric: record };
+      await tx.usage.upsert({ where: { tenantId_month_metric: row }, create: { ...row, count: n }, update: { count: { increment: n } } });
+    }
+    return true;
+  };
+  if (await take(p.by)) return;
+  // Less than the plan's share was used: all of it goes back. It is read first, so what is written down is what was taken.
+  const had = record ? ((await tx.usage.findUnique({ where: { tenantId_month_metric: where }, select: { count: true } }))?.count ?? 0) : 0;
+  if (had > 0 && had < p.by && (await take(had))) return;
+  await tx.usage.updateMany({ where: { ...where, count: { gt: 0, lt: p.by } }, data: { count: 0 } });
 }
 
 const micro = (usd: number): number => Math.round(usd * 1e6);

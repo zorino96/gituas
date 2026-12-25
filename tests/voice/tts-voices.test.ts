@@ -202,10 +202,12 @@ describe("speak", () => {
       const spoken = { candidates: [{ content: { parts: [{ inlineData: { data: Buffer.alloc(4_000).toString("base64") } }] } }] };
       const asked: string[] = [];
       let hangs = true;
+      let googleFails = false;
       vi.stubGlobal("fetch", vi.fn(async (url: string) => {
         const eleven = url.includes("elevenlabs");
         asked.push(eleven ? "eleven" : "google");
         if (eleven && hangs) throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+        if (!eleven && googleFails) return refused(429, { error: { message: "You exceeded your current quota" } });
         return eleven ? mp3() : new Response(JSON.stringify(spoken));
       }));
       const say = () => speak({ text: "سڵاو", lang: "ckb", env });
@@ -223,6 +225,20 @@ describe("speak", () => {
       await say();
       expect(asked).toEqual(["google"]);
       await expect(speak({ text: "سڵاو", lang: "ckb", env, only: "eleven" })).rejects.toBeInstanceOf(SpeechUnavailable);
+      expect(asked).toEqual(["google"]);
+      hangs = false;
+      // Google fails too: the resting one is asked after it, and it is back.
+      googleFails = true;
+      asked.length = 0;
+      expect((await say()).provider).toBe("eleven");
+      expect(asked).toEqual(["google", "eleven"]);
+      googleFails = false;
+      // An answer ends the rest; two more slow ones begin it again, and it is over after three minutes.
+      hangs = true;
+      await say();
+      await say();
+      asked.length = 0;
+      await say();
       expect(asked).toEqual(["google"]);
       hangs = false;
       vi.setSystemTime(Date.now() + 181_000);

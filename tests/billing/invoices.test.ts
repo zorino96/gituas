@@ -55,6 +55,10 @@ vi.mock("@/lib/db", () => {
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => { Object.assign(mem.stores.get(where.id)!, data); }),
     },
     usage: {
+      findUnique: async ({ where: { tenantId_month_metric: w } }: { where: { tenantId_month_metric: { tenantId: string; month: string; metric: string } } }) => {
+        const count = mem.usage.get(`${w.tenantId}|${w.month}|${w.metric}`);
+        return count === undefined ? null : { count };
+      },
       upsert: async ({ where, create, update }: { where: { tenantId_month_metric: { tenantId: string; month: string; metric: string } }; create: { count: number }; update: { count: { increment: number } } }) => {
         const w = where.tenantId_month_metric;
         const k = `${w.tenantId}|${w.month}|${w.metric}`;
@@ -120,7 +124,7 @@ vi.mock("@/lib/studio/wallet", () => ({ topUpWallet: vi.fn() }));
 import { confirmInvoice, expireOverdue, startCheckout } from "@/lib/billing/invoices";
 import { createLink } from "@/lib/billing/wayl";
 import { priceFor, usdToIqd } from "@/lib/billing/prices";
-import { planShare } from "@/lib/billing/refill";
+import { GIVEN_BACK, planShare } from "@/lib/billing/refill";
 import { monthKey } from "@/lib/billing/month";
 import { mcpMonth } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, SHOP_LIMITS } from "@/lib/shop/plans";
@@ -336,9 +340,22 @@ describe("an early renewal refills the plan's quotas (once)", () => {
     expect(await confirmInvoice(id)).toBe("paid");
     expect(mem.stores.get("s1")!.planPaidUntil!.getTime()).toBeLessThan(running + 30 * DAY);
     expect(mem.usage.get(key("t1", "ai_micro"))).toBe(micro(0.5));
+    // The counter is also the record of the cost: what came off it is kept beside it, for the partner's share.
+    expect(mem.usage.get(key("t1", GIVEN_BACK.ai_micro))).toBe(micro(SHOP_LIMITS.PRO.aiUsd));
     expect(mem.usage.get(key("s1", "shop_ai_smart"))).toBe(0);
     expect(mem.usage.get(key("s1", "shop_ai_vary"))).toBe(0);
     expect(mem.usage.get(key("s2", "shop_ai_smart"))).toBe(11);
+  });
+  it("SHOP: when less than the plan's share was used, all of it goes back, and exactly that is written down", async () => {
+    mem.stores.set("s1", { plan: "PRO", planPaidUntil: new Date(Date.now() + 5 * DAY) });
+    mem.usage.set(key("t1", "ai_micro"), 700_000);
+    for (let i = 1; i <= 2; i++) {
+      const id = addInvoice("SHOP", "PRO");
+      inv().get(id)!.storeId = "s1";
+      expect(await confirmInvoice(id)).toBe("paid");
+      expect(mem.usage.get(key("t1", "ai_micro"))).toBe(0);
+      expect(mem.usage.get(key("t1", GIVEN_BACK.ai_micro))).toBe(700_000);
+    }
   });
   it("SHOP: the first payment of a Free store refills nothing", async () => {
     mem.stores.set("s1", { plan: "FREE", planPaidUntil: null });

@@ -52,10 +52,14 @@ import { isAiPlan, isStorePlan } from "@/lib/shop/plans";
 /** The partner's share of the profit. */
 export const PARTNER_SHARE = 0.5;
 
-/** The rows of one payment's own period (period.ts PERIOD_TOTAL, PERIOD_CARRY, PERIOD_END; their Usage.month is "p" and the moment the period began). */
-export const PERIOD_METRICS = { used: "ai_period_micro", carried: "ai_period_carry", end: "ai_period_end" } as const;
+/**
+ * The rows of one payment's own period (period.ts PERIOD_TOTAL, PERIOD_CARRY, PERIOD_END; their Usage.month is "p" and the moment the period
+ * began). `givenBack` is what a refill took off `used` (billing/refill.ts GIVEN_BACK), as GIVEN_BACK_METRIC is for the month's ai_micro.
+ */
+export const PERIOD_METRICS = { used: "ai_period_micro", givenBack: "ai_period_given_back", carried: "ai_period_carry", end: "ai_period_end" } as const;
+export const GIVEN_BACK_METRIC = "ai_micro_given_back";
 /** The Usage.metric names the costs are read from (the code that counts them names them the same: meter.ts, no-shop-budget.ts, slots.ts, advideo/limits.ts). */
-export const COST_METRICS = ["ai_micro", "ai_micro_noshop", "ai_image", "advideo_lite", "advideo_pro", PERIOD_METRICS.used, PERIOD_METRICS.carried, PERIOD_METRICS.end] as const;
+export const COST_METRICS = ["ai_micro", GIVEN_BACK_METRIC, "ai_micro_noshop", "ai_image", "advideo_lite", "advideo_pro", ...Object.values(PERIOD_METRICS)] as const;
 
 export type CostKey = "ai" | "pictures" | "videos" | "voice" | "infra";
 export const COST_KEYS: readonly CostKey[] = ["ai", "pictures", "videos", "voice", "infra"];

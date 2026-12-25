@@ -230,13 +230,35 @@ describe("a workspace that also holds an older shop plan", () => {
     expect(await allowanceOf(meter)).toMatchObject({ perPayment: false });
   });
 
+  it("keeps the whole cost for the partner's share when an early renewal gives an allowance back", async () => {
+    shop("MERCHANT");
+    let spent = 0;
+    const use = async (usd: number) => (await bookUsd(usd), (spent += usd));
+    await pay("MAX");
+    await use(USD("MAX"));
+    later(DAY);
+    await pay("MAX"); // the month's counter goes down by the whole allowance
+    expect(calendarCost()).toBe(0);
+    await use(USD("MAX"));
+    later(120 * DAY);
+    const rows = [...st.usage].map(([k, count]) => ({ month: k.split("|")[1], metric: k.split("|")[2], count }));
+    const paid = st.invoices.map((i) => ({ id: i.id, product: "AI", plan: i.plan, amountIqd: priceFor("AI", i.plan as Paid)!, paidAt: i.paidAt })) as SaleInvoice[];
+    const sales = computeSales(paid, usageOf(rows), new Date(), periodsOf(rows));
+    const ai = sales.reduce((n, s) => n + s.parts.find((p) => p.key === "ai")!.iqd, 0);
+    expect(Math.abs(ai - spent * ASSUMPTIONS.iqdPerUsd)).toBeLessThanOrEqual(2);
+  });
+
   it("gets the shop's share back for an early shop renewal inside a period opened before the shop had a plan", async () => {
     await pay("PRO");
     shop("MERCHANT");
     await bookUsd(USD("PRO") + SHOP_LIMITS.MERCHANT.aiUsd);
     later(DAY);
+    const period = (await aiPeriodOf("t1"))!;
     await pay("MERCHANT", "SHOP", "s1");
     expect(await left()).toBe(SHOP_LIMITS.MERCHANT.aiUsd);
+    // The period still knows all that was used in it.
+    const rows = [...st.usage].map(([k, count]) => ({ month: k.split("|")[1], metric: k.split("|")[2], count }));
+    expect(periodsOf(rows).get(period.start.getTime())!.usedMicro).toBe(Math.round((USD("PRO") + SHOP_LIMITS.MERCHANT.aiUsd) * 1e6));
   });
 
   it("a shop plan that lapsed and is paid again inside the AI period brings its share, not one more", async () => {
