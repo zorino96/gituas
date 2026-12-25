@@ -60,9 +60,9 @@ const W = {
     "Web research for a product is not in the Free plan. Give me the product's name, description and price and I will add it, or choose a plan.",
   ),
   allowance: words(
-    "ئەو بەشەی بڕی AI ـەکەت کە بۆ گەڕانە لە ئینتەرنێت تەواو بووە، بۆیە ناتوانم بگەڕێم. پلانێکی AI بکڕە یان نوێی بکەرەوە، یان ناو و وەسف و نرخی بەرهەمەکە بڵێ تا زیادی بکەم.",
-    "استُنفد الجزء المخصص للبحث من حصة الذكاء الاصطناعي، لذلك لا يمكنني البحث في الإنترنت. اشترك في باقة ذكاء اصطناعي أو جدّدها، أو أعطني اسم المنتج ووصفه وسعره لأضيفه.",
-    "The part of your AI allowance for web research is used up, so I cannot search the web. Buy or renew an AI plan, or give me the product's name, description and price and I will add it.",
+    "ئەو بەشەی بڕی AI ـەکەت کە بۆ گەڕانە لە ئینتەرنێت تەواو بووە، بۆیە ناتوانم بگەڕێم. پلانێکی AI بکڕە یان نوێی بکەرەوە، یان باڵانس زیاد بکە، یان ناو و وەسف و نرخی بەرهەمەکە بڵێ تا زیادی بکەم.",
+    "استُنفد الجزء المخصص للبحث من حصة الذكاء الاصطناعي، لذلك لا يمكنني البحث في الإنترنت. اشترك في باقة ذكاء اصطناعي أو جدّدها، أو اشحن رصيدك، أو أعطني اسم المنتج ووصفه وسعره لأضيفه.",
+    "The part of your AI allowance for web research is used up, so I cannot search the web. Buy or renew an AI plan, or top up your balance, or give me the product's name, description and price and I will add it.",
   ),
   time: words(
     "کاتی ئەم گفتوگۆیە بەسەر چوو پێش ئەوەی لێکۆڵینەوەکە دەست پێ بکات. دووبارە داوای بکە.",

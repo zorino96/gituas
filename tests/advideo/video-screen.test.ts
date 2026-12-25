@@ -163,6 +163,28 @@ describe("the form of a new video", () => {
   });
 });
 
+// A story costs about twice an ad: on a plan whose AI credit is the limit the form says what the credit pays for of what is chosen.
+describe("videos left from the AI credit", () => {
+  const credit: Partial<Props> = { byCredit: true, allowances: { LITE: { limit: 3000, used: 1, left: 9 }, PRO: { limit: 0, used: 0, left: 0 } } };
+  const create = (html: string) => new RegExp(`<button[^>]*class="gm-btn"[^>]*>${en.video.create}<`).exec(html)?.[0] ?? "";
+
+  it("shows the number of stories while a story is chosen, and the number of ads for an ad", () => {
+    const story = render({ ...credit, storyLeft: 4, defaultKind: "story" });
+    expect(story).toContain(en.video.leftCredit(4));
+    expect(story).not.toContain(en.video.leftCredit(9));
+    expect(render({ ...credit, storyLeft: 4 })).toContain(en.video.leftCredit(9));
+  });
+
+  it("says none are left when the credit covers an ad but no story", () => {
+    const story = render({ ...credit, storyLeft: 0, defaultKind: "story" });
+    expect(story).toContain(en.video.noneLeftCredit);
+    expect(create(story)).toContain("disabled");
+    const ad = render({ ...credit, storyLeft: 0 });
+    expect(ad).toContain(en.video.leftCredit(9));
+    expect(create(ad)).not.toContain("disabled");
+  });
+});
+
 describe("the job cards", () => {
   it("name the language and the kind of each video; an old one is a Sorani ad", () => {
     const html = render({ jobs: [job({ id: "a", lang: "en", kind: "story", topic: "x".repeat(900) }), job({ id: "b" })] });
@@ -204,7 +226,7 @@ describe("why the daily video is waiting", () => {
     hasVoice: true,
     allowances: { LITE: { limit: 30, left: 29 }, PRO: { limit: 0, left: 0 } },
     today: { used: 0, max: 1 },
-    aiPercent: 10,
+    aiOpen: true,
   };
 
   it("words the reason on the card in the person's language, and says nothing when nothing holds it", () => {
@@ -231,7 +253,7 @@ describe("why the daily video is waiting", () => {
 
   it("says nothing while the daily video is off, or before its hour has come or after the day's video was made", () => {
     expect(autoHold(open)).toBeNull();
-    const blocked = { ...open, paused: true, hasVoice: false, allowances: { LITE: { limit: 30, left: 0 }, PRO: { limit: 0, left: 0 } }, today: { used: 1, max: 1 }, aiPercent: 100 };
+    const blocked = { ...open, paused: true, hasVoice: false, allowances: { LITE: { limit: 30, left: 0 }, PRO: { limit: 0, left: 0 } }, today: { used: 1, max: 1 }, aiOpen: false };
     expect(autoHold({ ...blocked, mode: "OFF" })).toBeNull();
     expect(autoHold({ ...blocked, due: false })).toBeNull();
     expect(autoHold(blocked)).toBe("paused");
@@ -241,8 +263,8 @@ describe("why the daily video is waiting", () => {
     expect(autoHold({ ...open, paused: true, hasVoice: false })).toBe("paused");
     expect(autoHold({ ...open, hasVoice: false, today: { used: 1, max: 1 } })).toBe("voice");
     expect(autoHold({ ...open, allowances: { LITE: { limit: 30, left: 0 }, PRO: { limit: 0, left: 0 } }, today: { used: 1, max: 1 } })).toBe("allowance");
-    expect(autoHold({ ...open, today: { used: 1, max: 1 }, aiPercent: 100 })).toBe("daily");
-    expect(autoHold({ ...open, aiPercent: 100 })).toBe("ai");
+    expect(autoHold({ ...open, today: { used: 1, max: 1 }, aiOpen: false })).toBe("daily");
+    expect(autoHold({ ...open, aiOpen: false })).toBe("ai");
     expect(autoHold({ ...open, mode: "PUBLISH" })).toBeNull();
   });
 
@@ -251,5 +273,43 @@ describe("why the daily video is waiting", () => {
     expect(autoHold({ ...open, allowances: opusOnly })).toBeNull();
     expect(autoHold({ ...open, allowances: { ...opusOnly, PRO: { limit: 30, left: 0 } } })).toBe("allowance");
     expect(autoHold({ ...open, tier: "PRO", allowances: { LITE: { limit: 30, left: 29 }, PRO: { limit: 0, left: 0 } } })).toBeNull();
+  });
+});
+
+// A paid AI plan has no monthly count of videos: the credit is the limit, so no screen says "N of M" or shows the runaway stop.
+describe("the Video screen of a paid AI plan", () => {
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+  const allowances = (left: number) => ({ LITE: { limit: 3000, used: 17, left }, PRO: { limit: 0, used: 0, left: 0 } });
+  const createDisabled = (html: string) => new RegExp(`disabled=""[^>]*>${en.video.create}<`).test(html);
+
+  it("says about how many more the AI credit pays for, never N of M and never the runaway stop", () => {
+    for (const [lang, d] of [["en", en], ["ar", ar], ["ckb", ckb]] as const) {
+      const html = render({ byCredit: true, allowances: allowances(12) }, lang);
+      expect(html).toContain(esc(d.video.leftCredit(12)));
+      expect(html).not.toContain("3000");
+    }
+    expect(createDisabled(render({ byCredit: true, allowances: allowances(12) }))).toBe(false);
+  });
+
+  it("says the credit does not cover another video, with top up or renew as the way on, and stops the button", () => {
+    const html = render({ byCredit: true, allowances: allowances(0) });
+    expect(html).toContain(esc(en.video.noneLeftCredit));
+    expect(html).not.toContain(esc(en.video.noneLeft));
+    expect(html).not.toContain("3000");
+    expect(createDisabled(html)).toBe(true);
+  });
+
+  it("says the part for videos is used up once it is, while the balance still pays, and the percent before that", () => {
+    expect(render({ aiPercent: 74, aiPartUsed: true })).toContain(esc(en.video.aiAllowanceDone));
+    expect(render({ aiPercent: 69 })).toContain(esc(en.video.aiAllowance(69)));
+  });
+
+  it("holds the daily video for the AI credit, not for a month's count", () => {
+    const open = { mode: "DRAFT", tier: "LITE" as const, due: true, paused: false, hasVoice: true, byCredit: true, today: { used: 0, max: 1 }, aiOpen: true };
+    const none = { LITE: { limit: 3000, left: 0 }, PRO: { limit: 0, left: 0 } };
+    expect(autoHold({ ...open, allowances: none })).toBe("ai");
+    expect(autoHold({ ...open, allowances: none, today: { used: 1, max: 1 } })).toBe("daily");
+    expect(autoHold({ ...open, allowances: allowances(3) })).toBeNull();
+    expect(autoHold({ ...open, allowances: allowances(3), aiOpen: false })).toBe("ai");
   });
 });

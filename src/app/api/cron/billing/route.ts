@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { maybeRunNewestBest } from "@/lib/ai/newest-best/run";
 import { db } from "@/lib/db";
+import { sweepAiRoom } from "@/lib/billing/ai-room";
 import { expireOverdue } from "@/lib/billing/invoices";
 import { runReminders } from "@/lib/billing/reminders-run";
 import { pruneChats } from "@/lib/chat/store";
@@ -31,6 +32,8 @@ export async function GET(req: Request) {
   // A shop whose test codes were all revoked or expired drops back to Free, the way a lapsed plan does.
   const codesEnded = await endLapsedCodes().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
   const billing = await expireOverdue();
+  // After the lapsed plans are dropped: owners whose AI is nearly used up or used up and were not told after a message.
+  const aiRoom = await sweepAiRoom().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
   // Telegram owner alerts (PLAN-3): plan reminders to the owner's own chat, then the dedupe rows' prune. Flag off: one string compare.
   if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.runOwnerAlertsDaily(new Date())).catch(() => {});
   const youtube = await youtubeUpkeep().catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
@@ -63,5 +66,5 @@ export async function GET(req: Request) {
     maybeRunNewestBest().then((r) => (r ? r.status : null)),
     new Promise<string>((res) => setTimeout(() => res("still-running"), 25_000)),
   ]).catch(() => null);
-  return NextResponse.json({ billing, codesEnded, partners, newestBest, reminders, youtube, igRefreshed, tiktok, audiences, chats, ruleRunsPruned, mcp, invitesPruned, statePurged });
+  return NextResponse.json({ billing, codesEnded, partners, newestBest, reminders, aiRoom, youtube, igRefreshed, tiktok, audiences, chats, ruleRunsPruned, mcp, invitesPruned, statePurged });
 }

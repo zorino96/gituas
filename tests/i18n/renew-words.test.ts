@@ -51,11 +51,10 @@ describe("reminderEmail", () => {
     expect(m.html).toContain("&lt;img");
   });
 
-  it("the low-credit mail is about the credit and links to a top-up, with no plan date", () => {
+  it("an e-mail has one button and no second link", () => {
     for (const lang of LANGS) {
-      const m = reminderEmail({ kind: "LOW_CREDIT", lang, name: "", when: "", endsOn: "", payUrl: "https://gituas.com/app/billing/confirm?product=CREDITS&plan=CREDITS_5&ws=t1" });
-      expect(m.subject, lang).toBe(RENEW_WORDS[lang].subjectLow);
-      expect(m.text, lang).toContain("CREDITS_5");
+      const m = reminderEmail({ kind: "D1", lang, ...base });
+      expect(m.html.match(/<a href=/g), lang).toHaveLength(1);
     }
   });
 });

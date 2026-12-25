@@ -6,7 +6,7 @@ export default function Body() {
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">سیاسەتی تایبەتمەندی</h1>
       {/* Same look as <Updated>, but with a Kurdish label and without letter-spacing (which breaks Arabic-script joining). */}
-      <p className="text-xs text-fg-dim mb-10">دوایین نوێکردنەوە · 23ی کانوونی یەکەمی 2026</p>
+      <p className="text-xs text-fg-dim mb-10">دوایین نوێکردنەوە · 26ی کانوونی یەکەمی 2026</p>
 
       <P>
         ئەمە وەرگێڕانێکە تەنها بۆ ئاسانکاری. وەشانی ئینگلیزیی ئەم سیاسەتە ئەو وەشانەیە کە لە ڕووی
@@ -344,9 +344,11 @@ export default function Body() {
         )}
         <LI>
           <Strong>گێڕانەوەی دەنگی (Voice-over).</Strong> text-to-speech سکریپتی
-          ڤیدیۆی ڕیکلامی AI ـی دوکانێک، بە دەنگ دەخوێنێتەوە: کوردیی سۆرانی لەلایەن Pawan.Krd ـەوە
-          دەخوێنرێتەوە، و عەرەبی و ئینگلیزی لەلایەن Gemini 2.5 Flash text-to-speech ـی Google ـەوە، کە ڕاستەوخۆ
-          لە ڕێگەی Google AI API ـەوە بانگی دەکەین (نەک لە ڕێگەی OpenRouter ـەوە).
+          ڤیدیۆی ڕیکلامی AI ـی دوکانێک، و ئەو نامە دەنگییەی دوکانێک داوا لە یاریدەدەرەکە دەکات بینێرێت، بە
+          دەنگ دەخوێنێتەوە: کوردیی سۆرانی لەلایەن ElevenLabs ـەوە دەخوێنرێتەوە، و عەرەبی و ئینگلیزی لەلایەن
+          Gemini 2.5 Flash text-to-speech ـی Google ـەوە، کە ڕاستەوخۆ لە ڕێگەی Google AI API ـەوە بانگی دەکەین
+          (نەک لە ڕێگەی OpenRouter ـەوە). ئەگەر یەکێکیان وەڵام نەداتەوە، ئەوی تریان دەقەکە دەخوێنێتەوە. تەنها
+          ئەو دەقە وەردەگرن کە بە دەنگ دەخوێنرێتەوە.
 
         </LI>
         <LI>

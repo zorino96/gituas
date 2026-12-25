@@ -4,6 +4,7 @@
 
 import { db } from "@/lib/db";
 import { refundAllowance } from "@/lib/ai/render-spend";
+import { takeMonthly } from "@/lib/ai/slots";
 import { ASSUMPTIONS } from "@/lib/billing/economics";
 import type { Lang } from "@/lib/i18n/lang";
 import { isOwnPathname } from "@/lib/merchant/caption";
@@ -22,6 +23,8 @@ const UPLOAD_TOKEN_MS = 40 * 60_000;
 const PER_CALL = 2;
 /** What the speech reading of one piece takes out of the allowance (./transcribe.ts): one fixed price, so a count gives back what was taken. */
 export const SPEECH_PIECE_USD = ASSUMPTIONS.asrUsdPerPiece;
+/** The reading of a failed edit was billed to us all the same: it is given back at most this often a month in one workspace. */
+export const SPEECH_GIVE_BACKS_PER_MONTH = 10;
 
 export const editPathname = (tenantId: string, id: string): string => `merchant/${tenantId}/chat-edit/${id}.mp4`;
 
@@ -91,9 +94,14 @@ export async function claimEdits(now = Date.now()): Promise<ClaimedEdit[]> {
   return jobs;
 }
 
-/** The speech reading of a failed (or retried) edit is given back to the allowance (the picture and the cuts cost nothing, so there is nothing else to return). */
+/**
+ * The speech reading of a failed (or retried) edit is given back to the allowance (the picture and the cuts cost nothing, so there is
+ * nothing else to return), SPEECH_GIVE_BACKS_PER_MONTH times a month; after that, or when the count cannot be kept, it stays counted.
+ */
 export async function giveBackSpeech(tenantId: string, chunks: number, at: Date): Promise<void> {
-  if (chunks > 0) await refundAllowance(tenantId, chunks * SPEECH_PIECE_USD, at);
+  if (chunks <= 0) return;
+  const kept = await takeMonthly(tenantId, "videoedit_speech_back", SPEECH_GIVE_BACKS_PER_MONTH).catch(() => false);
+  if (kept) await refundAllowance(tenantId, chunks * SPEECH_PIECE_USD, at);
 }
 
 export type Report = { ok: true } | { ok: false; status: number };

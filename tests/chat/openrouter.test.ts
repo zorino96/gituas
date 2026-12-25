@@ -131,7 +131,7 @@ describe("chatStep through OpenRouter", () => {
     expect(body).toMatchObject({ model: MODEL, usage: { include: true }, tool_choice: "auto", stream: false });
     expect(body.user).toBe(openrouterUser("t1"));
     expect(body.tools).toEqual(TOOL);
-    expect(spent()).toBe(10_000);
+    expect(spent()).toBe(10_550); // the reported 0.01 USD and OpenRouter's 5.5 % on the credit
   });
 
   it("spends the allowance up to the optional share first, then top-up credit at cost +30 % (the reserve is kept), never below zero", async () => {
@@ -139,9 +139,9 @@ describe("chatStep through OpenRouter", () => {
     st.usage.set(`t1|${monthKey()}|${TOTAL}`, 2_790_000); // just under the 70 % optional share of the $4 allowance
     vi.stubGlobal("fetch", vi.fn(async () => ok({ usage: { prompt_tokens: 1, completion_tokens: 1, cost: 0.1 }, choices: [{ message: { content: "x" } }] })));
     await ask();
-    // 100,000 micro: 10,000 from the allowance (up to the share), 90,000 micro (0.09 USD) from credit at +30 %, not from the reserve
+    // 105,500 micro (0.1 USD and the 5.5 % fee): 10,000 from the allowance (up to the share), 95,500 from credit at +30 %, not from the reserve
     expect(spent()).toBe(2_800_000);
-    expect(st.tenant.aiCreditUsd).toBeCloseTo(1 - 0.09 * (1 + TOPUP_MARGIN), 6);
+    expect(st.tenant.aiCreditUsd).toBeCloseTo(1 - 0.0955 * (1 + TOPUP_MARGIN), 6);
     // the whole allowance is spent: credit pays, and stops at zero
     st.usage.set(`t1|${monthKey()}|${TOTAL}`, 4_000_000);
     st.tenant.aiCreditUsd = 0.001;
@@ -230,7 +230,7 @@ describe("C-fix: calls that did not answer", () => {
       ),
     );
     await ask();
-    expect(spent()).toBe(2_000 + 15);
+    expect(spent()).toBe(2_110 + 15);
   });
 });
 

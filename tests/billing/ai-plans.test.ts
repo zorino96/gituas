@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { aiPlanCostShare, ASSUMPTIONS, freeAiWorstCaseUsd, topupMarginPerUsd, trialAiWorstCaseUsd } from "@/lib/billing/economics";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { WELCOME_USD } from "@/lib/billing/welcome";
-import { costPerReply } from "@/lib/billing/units";
 import { AI_USD, STARTER_CREDIT_USD, TOPUP_USD, MCP_USD, usdToIqd } from "@/lib/billing/prices";
 import { accountCap } from "@/lib/oauth/account-limit";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, SHOP_LIMITS, STORE_PLANS, tenantLimits, type StorePlan } from "@/lib/shop/plans";
@@ -46,16 +45,32 @@ describe("tenantLimits with only store plans", () => {
 });
 
 describe("tenantLimits with an AI plan", () => {
-  it("adds the plan's credit on top of the store plans, and brings the higher of the two for videos and pictures", () => {
+  it("adds the plan's credit on top of the store plans, and opens videos and pictures without a count: the credit is their limit", () => {
     const base = tenantLimits(["MERCHANT"]);
     const withPro = tenantLimits(["MERCHANT"], "PRO");
     expect(withPro.aiUsd).toBeCloseTo(base.aiUsd + AI_PLAN_LIMITS.PRO.aiUsd);
-    expect(withPro.videos.LITE + withPro.videos.PRO).toBe(SHOP_LIMITS.PRO.videosPerMonth);
-    expect(withPro.images).toBe(SHOP_LIMITS.PRO.imagesPerMonth);
+    // The runaway stop, not a number anybody is told (byCredit).
+    const stop = SHOP_LIMITS.UNLIMITED;
+    expect(withPro.byCredit).toBe(true);
+    // One kind stays open, the better one: the store plan's lesser kind closes beside it.
+    expect(aiPlanOpusUsd("PRO")).toBeGreaterThan(0);
+    expect(withPro.videos).toEqual({ LITE: 0, PRO: stop.videosPerMonth });
+    expect(withPro.images).toBe(stop.imagesPerMonth);
     const withBasic = tenantLimits(["MERCHANT"], "BASIC");
-    expect(withBasic.videos).toEqual(base.videos);
-    expect(withBasic.images).toBe(base.images);
+    expect(withBasic.videos).toEqual({ LITE: stop.videosPerMonth, PRO: 0 });
+    expect(withBasic.images).toBe(stop.imagesPerMonth);
+    expect(base.byCredit).toBeUndefined();
     expect(tenantLimits([], "BASIC").aiUsd).toBe(AI_PLAN_LIMITS.BASIC.aiUsd);
+  });
+
+  it("keeps one kind of video open: PRO with Opus money or an older plan's PRO, else LITE", () => {
+    const n = SHOP_LIMITS.UNLIMITED.videosPerMonth;
+    expect(tenantLimits(["MAX"], "BASIC").videos).toEqual({ LITE: 0, PRO: n });
+    expect(tenantLimits(["MAX", "MERCHANT"], "BASIC").videos).toEqual({ LITE: 0, PRO: n });
+    expect(tenantLimits(["MERCHANT"], "MAX").videos).toEqual({ LITE: 0, PRO: n });
+    expect(tenantLimits(["PRO"], "BASIC").videos).toEqual({ LITE: n, PRO: 0 });
+    vi.stubEnv("AI_OPUS_ENABLED", "0");
+    expect(tenantLimits(["MERCHANT"], "PRO").videos).toEqual({ LITE: n, PRO: 0 });
   });
 
   it("gives the Opus part only while Opus is switched on", () => {
@@ -90,8 +105,8 @@ describe("economics of the AI plans", () => {
     expect(STARTER_CREDIT_USD).toBeLessThanOrEqual(ASSUMPTIONS.maxFreeUsd + 0.05);
   });
 
-  it("keeps the trial's 300 replies inside its fence at the assumed price (a price rise must trip this)", () => {
-    expect(TRIAL.replies * costPerReply()).toBeLessThanOrEqual(TRIAL.aiCeilingUsd);
+  it("keeps the trial's 300 replies inside its fence at the measured price of a reply (the dearer of the two live shops)", () => {
+    expect(TRIAL.replies * 0.00046).toBeLessThanOrEqual(TRIAL.aiCeilingUsd);
   });
 
   it("earns on every top-up dollar spent (cost +30 % after the payment fee)", () => {

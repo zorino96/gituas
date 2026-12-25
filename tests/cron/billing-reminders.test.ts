@@ -11,6 +11,13 @@ vi.mock("@/lib/billing/reminders-run", () => ({
     return { due: 2, sent: 2, failed: 0, duplicates: 0, noEmail: 0 };
   }),
 }));
+vi.mock("@/lib/billing/ai-room", () => ({
+  sweepAiRoom: vi.fn(async () => {
+    m.order.push("aiRoom");
+    if (m.fail) throw new Error("tables missing");
+    return { checked: 1, sent: 1, failed: 0 };
+  }),
+}));
 vi.mock("@/lib/chat/store", () => ({ pruneChats: vi.fn(async () => 0) }));
 vi.mock("@/lib/mcp/cleanup", () => ({ pruneMcp: vi.fn(async () => ({})) }));
 vi.mock("@/lib/orders/ai-audience", () => ({ refreshStaleAudiences: vi.fn(async () => 0) }));
@@ -30,18 +37,18 @@ beforeEach(() => {
 });
 
 describe("the daily billing run and the renewal reminders", () => {
-  it("sends the reminders before it drops lapsed plans, and reports them", async () => {
+  it("sends the reminders before it drops lapsed plans and the AI notices after, and reports them", async () => {
     const res = await GET(req());
     expect(res.status).toBe(200);
-    expect(m.order).toEqual(["reminders", "expire"]);
-    expect((await res.json()).reminders).toMatchObject({ due: 2, sent: 2 });
+    expect(m.order).toEqual(["reminders", "expire", "aiRoom"]);
+    expect(await res.json()).toMatchObject({ reminders: { due: 2, sent: 2 }, aiRoom: { checked: 1, sent: 1 } });
   });
 
-  it("a failing reminder run never stops the day's other work", async () => {
+  it("a failing reminder run or AI notice sweep never stops the day's other work", async () => {
     m.fail = true;
     const res = await GET(req());
     expect(res.status).toBe(200);
-    expect(m.order).toEqual(["reminders", "expire"]);
-    expect((await res.json()).reminders).toEqual({ error: "tables missing" });
+    expect(m.order).toEqual(["reminders", "expire", "aiRoom"]);
+    expect(await res.json()).toMatchObject({ reminders: { error: "tables missing" }, aiRoom: { error: "tables missing" } });
   });
 });

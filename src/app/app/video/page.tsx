@@ -6,11 +6,12 @@ import { db } from "@/lib/db";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
+import { rendersLeft } from "@/lib/ai/render-spend";
 import { isVideoDue } from "@/lib/advideo/auto";
 import { creditsOf } from "@/lib/advideo/credits";
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
 import { ownerWaitNote } from "@/lib/advideo/wait-note";
-import { kindForGoal, langAndKindOf, videoLangOf } from "@/lib/advideo/lang";
+import { kindForGoal, langAndKindOf, storyConceptOf, videoLangOf } from "@/lib/advideo/lang";
 import { allowances } from "@/lib/advideo/prepare";
 import { listRefs, REF_LIMITS } from "@/lib/advideo/refs";
 import { postIdsOf } from "@/lib/advideo/signals";
@@ -75,6 +76,12 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
   ]);
   const productName = new Map(state.products.map((p) => [p.id, p.name]));
   const storeLang = videoLangOf(store.videoLang);
+  // A story costs about twice an ad: with no monthly count the form and the daily card must know what the credit pays for as STORIES.
+  // The daily video's kind is the engine's own choice (auto.ts).
+  const dailyPlan = parseVideoAutoPlan((store as { videoAutoPlan?: unknown }).videoAutoPlan);
+  const dailyStory = dailyPlan ? dailyPlan.kind === "story" : kindForGoal(profile?.goal ?? null) === "story" && !!storyConceptOf(profile);
+  const storyLeft = allow.byCredit ? await rendersLeft(ws.id, "story").catch(() => null) : null;
+  const noStory = dailyStory && storyLeft === 0;
   // Why the daily video has made nothing today, when it is late (nothing is stored about a skipped day: this reads the same limits the engine does).
   const hold = autoHold({
     mode: store.videoAutoMode,
@@ -82,10 +89,12 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
     due: isVideoDue(store, Date.now(), zoneOf(ws)),
     paused: !!store.pausedReason,
     hasVoice: storeLang === "ckb" || providersFor(storeLang).length > 0,
-    allowances: { LITE: allow.LITE, PRO: allow.PRO },
+    allowances: noStory ? { LITE: { ...allow.LITE, left: 0 }, PRO: { ...allow.PRO, left: 0 } } : { LITE: allow.LITE, PRO: allow.PRO },
+    byCredit: allow.byCredit,
     today: allow.today,
-    // The daily video is optional work: it stops at the optional share of the allowance (the engine's own gate), not at 100 %.
-    aiPercent: aiState.optionalPercent,
+    // The daily video is optional work: it goes on within the optional share of the allowance, and from there on only from a top-up
+    // balance (the engine's own gate), not up to 100 %.
+    aiOpen: aiState.optionalOpen,
   });
 
   // How the posted videos did: the comments and the orders that came from their posts.
@@ -165,7 +174,7 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
       products={state.products.map((p) => ({ id: p.id, name: p.name, hasPhoto: p.photos.length > 0 }))}
       allowances={{ LITE: allow.LITE, PRO: allow.PRO }}
       auto={{ mode: store.videoAutoMode, tier: store.videoAutoTier === "PRO" ? "PRO" : "LITE", hour: store.videoAutoHour, lang: storeLang }}
-      dailyPlan={parseVideoAutoPlan((store as { videoAutoPlan?: unknown }).videoAutoPlan)}
+      dailyPlan={dailyPlan}
       autoHold={hold}
       defaultLang={storeLang}
       defaultKind={kindForGoal(profile?.goal ?? null)}
@@ -174,7 +183,10 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
       workspaceId={ws.id}
       ytPrivate={isSoon("youtube_public")}
       today={allow.today}
+      byCredit={allow.byCredit}
+      storyLeft={storyLeft}
       aiPercent={aiState.percent}
+      aiPartUsed={aiState.optionalPercent >= 100}
       refs={refs.map((x) => ({ pathname: x.pathname, url: x.url, kind: x.kind, name: x.name, size: x.size }))}
       refLimits={{ images: REF_LIMITS.images, videos: REF_LIMITS.videos, imageMb: REF_LIMITS.imageBytes / 1048576, videoMb: REF_LIMITS.videoBytes / 1048576 }}
       plan={

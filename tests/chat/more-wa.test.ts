@@ -237,19 +237,24 @@ describe("send_voice_note", () => {
     h.uploadWaMedia.mockResolvedValue({ ok: true, id: "MEDIA9" });
     const r = await send_voice_note.execute(ctx(), args);
     expect(r).toMatchObject({ ok: true, data: { kind: "audio" } });
-    expect(h.speak).toHaveBeenCalledWith({ tenantId: "T1", text: args.text, lang: "ckb", gender: "male" });
+    expect(h.speak).toHaveBeenCalledWith({ tenantId: "T1", text: args.text, lang: "ckb", gender: "male", mp3: true });
     expect(h.uploadWaMedia).toHaveBeenCalledWith("PN1", "TOK", expect.objectContaining({ mime: "audio/mpeg" }));
     const req = h.sendWaFreeform.mock.calls[0][0];
     expect(req.body).toEqual({ type: "audio", audio: { id: "MEDIA9" } });
     expect(req.logText).toBe(`[audio] ${args.text}`);
   });
-  it("a WAV voice (Arabic, English) is refused honestly, nothing is uploaded", async () => {
-    h.speak.mockResolvedValue({ audio: Buffer.from([1]), mime: "audio/wav", provider: "gemini" });
+  it("Arabic and English ask for an MP3 voice too; when no service gives one, nothing is sent and the charge goes back", async () => {
+    const { SpeechUnavailable } = await import("@/lib/voice/tts");
+    h.speak.mockResolvedValueOnce({ audio: Buffer.from([1]), mime: "audio/mpeg", provider: "eleven" }).mockRejectedValueOnce(new SpeechUnavailable([]));
+    h.uploadWaMedia.mockResolvedValue({ ok: true, id: "MEDIA9" });
+    expect((await send_voice_note.execute(ctx(), { ...args, language: "ar" })).ok).toBe(true);
+    expect(h.speak.mock.calls[0][0]).toMatchObject({ lang: "ar", mp3: true });
+    expect(h.refundAllowance).not.toHaveBeenCalled();
     const r = await send_voice_note.execute(ctx(), { ...args, language: "en" });
     expect(r.ok).toBe(false);
-    expect(r.text).toMatch(/WAV/);
-    expect(h.uploadWaMedia).not.toHaveBeenCalled();
-    expect(h.sendWaFreeform).not.toHaveBeenCalled();
+    expect(h.refundAllowance).toHaveBeenCalledTimes(1);
+    expect(h.uploadWaMedia).toHaveBeenCalledTimes(1);
+    expect(h.sendWaFreeform).toHaveBeenCalledTimes(1);
   });
   it("charges the voice per character to the AI allowance BEFORE it is made", async () => {
     const { speechUsd } = await import("@/lib/billing/economics");

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", async () => (await import("../ai/fake-billing-db")).fakeDbModule());
-vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn(async () => 1) }));
+vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn(async () => 1), takeMonthly: vi.fn(async () => true) }));
 // A dear reading: a piece is still booked at its fixed price.
 const stt = vi.hoisted(() => ({ answer: null as unknown }));
 vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1024, readAudio: vi.fn(async () => stt.answer) }));

@@ -1,5 +1,5 @@
-// The top-up balance of a workspace (Tenant.aiCreditUsd, USD): bought in packs, never expires, spent only
-// after the monthly allowance (src/lib/ai/meter.ts). Never negative. Every failure (for example the columns
+// The top-up balance of a workspace (Tenant.aiCreditUsd, USD): bought in packs, never expires, spent only where a
+// call's part of the allowance ends (src/lib/ai/meter.ts). Never negative. Every failure (for example the columns
 // are not in the database yet) reads as an empty balance, so the AI never breaks because of it.
 
 import { db } from "@/lib/db";

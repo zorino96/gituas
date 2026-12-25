@@ -46,9 +46,13 @@ export interface ResearchReply {
   model: string;
 }
 
-/** The call failed (HTTP error, timeout, unreadable body). The message never quotes the provider's free text. */
+/**
+ * The call failed (HTTP error, timeout, unreadable body). The message never quotes the provider's free text. `billed` is what to
+ * book for a call that was paid for although it gave nothing (a time-out, an answer that could not be read); null for a refusal or
+ * no connection, which cost nothing.
+ */
 export class ResearchCallError extends Error {
-  constructor(message: string) {
+  constructor(message: string, readonly billed: Pick<ResearchReply, "costUsd" | "usage" | "model"> | null = null) {
     super(message);
     this.name = "ResearchCallError";
   }
@@ -61,6 +65,9 @@ export async function callResearchModel(c: ResearchCall): Promise<ResearchReply>
   await screenOrThrow(c.user, { surface: "json", tenantId: c.scope });
   const images = c.images?.slice(0, 2) ?? [];
   const guess = { in: estimateTokens(c.system + c.user) + images.length * 800, out: 0 };
+  // With no figure from the provider the cost is guessed as provider.ts does for a time-out: what was sent, and half the answer's room.
+  const paid = (costUsd: number | null = null, usage: ResearchReply["usage"] = { in: guess.in, out: Math.ceil(c.maxTokens / 2) }) => ({ costUsd, usage, model: c.model });
+  const slow = (e: unknown) => e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
   let res: Response;
   try {
     res = await fetch(OPENROUTER_URL, {
@@ -80,9 +87,15 @@ export async function callResearchModel(c: ResearchCall): Promise<ResearchReply>
       signal: AbortSignal.timeout(c.timeoutMs),
     });
   } catch (e) {
-    throw new ResearchCallError(e instanceof Error && e.name === "TimeoutError" ? "the model took too long" : "the model could not be reached");
+    throw new ResearchCallError(slow(e) ? "the model took too long" : "the model could not be reached", slow(e) ? paid() : null);
   }
-  const raw = await res.text();
+  let raw = "";
+  try {
+    raw = await res.text();
+  } catch {
+    // The answer had started and could not be taken in (the time limit counts for the body too).
+    if (res.ok) throw new ResearchCallError("the reply was not readable", paid());
+  }
   if (!res.ok) throw new ResearchCallError(`HTTP ${res.status}`);
   let body: {
     model?: string;
@@ -92,11 +105,14 @@ export async function callResearchModel(c: ResearchCall): Promise<ResearchReply>
   try {
     body = JSON.parse(raw);
   } catch {
-    throw new ResearchCallError("the reply was not readable");
+    throw new ResearchCallError("the reply was not readable", paid());
   }
   const msg = body?.choices?.[0]?.message;
   const text = partsText(msg?.content);
-  if (!text.trim()) throw new ResearchCallError("empty reply");
+  if (!text.trim()) {
+    const counted = { in: numOf(body?.usage?.prompt_tokens) || guess.in, out: numOf(body?.usage?.completion_tokens) || Math.ceil(c.maxTokens / 2) };
+    throw new ResearchCallError("empty reply", paid(readCostUsd(body?.usage?.cost), counted));
+  }
   const citations: Citation[] = [];
   for (const a of Array.isArray(msg?.annotations) ? msg.annotations : []) {
     const uc = (a as { type?: unknown; url_citation?: { url?: unknown; title?: unknown } } | null)?.url_citation;

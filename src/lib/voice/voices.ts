@@ -39,6 +39,14 @@ export function isPawanVoice(v: unknown): v is PawanVoice {
   return typeof v === "string" && (PAWAN_VOICES as readonly string[]).includes(v);
 }
 
+/** The names that are women's voices; the others are men's. */
+const WOMEN: ReadonlySet<string> = new Set(["female", "shilan", "lana", "rozhin", "shno", "hawnaz", "nazanin", "kazhal", "sozan", "gulala", "shirin"]);
+
+/** Whether a chosen name is a man's or a woman's voice, for a voice service that does not know the names (null: not one of the names). */
+export function voiceGender(v: unknown): "male" | "female" | null {
+  return isPawanVoice(v) ? (WOMEN.has(v) ? "female" : "male") : null;
+}
+
 export function cleanSpeed(v: unknown): number {
   const n = typeof v === "number" ? v : Number(v);
   if (!Number.isFinite(n)) return SPEECH_SPEED.fallback;

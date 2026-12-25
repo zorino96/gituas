@@ -126,13 +126,15 @@ export function AutomationClient({ store, stores, templates, products, postAutom
             <div className="gm-target">
               <p>{a.sentToday}</p>
               <span className="gm-ltr">
-                {t.fmt.num(usage.sentToday)} / {t.fmt.num(usage.cap)}
+                {t.fmt.num(usage.sentToday)}
+                {!usage.byCredit && ` / ${t.fmt.num(usage.cap)}`}
               </span>
             </div>
             <div className="gm-target">
               <p>{a.aiVaried}</p>
               <span className="gm-ltr">
-                {t.fmt.num(usage.aiUsed)} / {t.fmt.num(usage.aiLimit)}
+                {t.fmt.num(usage.aiUsed)}
+                {!usage.byCredit && ` / ${t.fmt.num(usage.aiLimit)}`}
               </span>
             </div>
             <small className="gm-hint" style={{ display: "block" }}>

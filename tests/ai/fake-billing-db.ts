@@ -42,7 +42,13 @@ const matches = (row: Row, where: Row) =>
 export function fakeDbModule() {
   const db = {
     usage: {
-      findUnique: async () => ({ count: 1 }), // the welcome gift counts as already given
+      findUnique: async ({ where }: { where: { tenantId_month_metric: Row } }) => {
+        await tick();
+        const w = where.tenantId_month_metric;
+        if (w.month === "welcome") return { count: 1 }; // the welcome gift counts as already given
+        const count = st.usage.get(at(w));
+        return count === undefined ? null : { count };
+      },
       findMany: async ({ where }: { where: { tenantId: string; month?: string; metric: { in: string[] } } }) => {
         await tick();
         if (!where.month) return [...st.usage].map(([k, count]) => ({ k: k.split("|"), count })).filter(({ k }) => k[0] === where.tenantId && where.metric.in.includes(k[2])).map(({ k, count }) => ({ month: k[1], metric: k[2], count }));
@@ -54,13 +60,13 @@ export function fakeDbModule() {
         const k = at(where.tenantId_month_metric);
         st.usage.set(k, st.usage.has(k) ? st.usage.get(k)! + update.count.increment : create.count);
       },
-      updateMany: async ({ where, data }: { where: Row & { count?: { gt?: number; gte?: number; lt?: number } }; data: { count: number | { decrement: number } } }) => {
+      updateMany: async ({ where, data }: { where: Row & { count?: { gt?: number; gte?: number; lt?: number; lte?: number } }; data: { count: number | { increment: number } | { decrement: number } } }) => {
         await tick();
         const k = at(where);
         const c = st.usage.get(k);
         const f = where.count ?? {};
-        if (c === undefined || (f.gt !== undefined && !(c > f.gt)) || (f.gte !== undefined && !(c >= f.gte)) || (f.lt !== undefined && !(c < f.lt))) return { count: 0 };
-        st.usage.set(k, typeof data.count === "number" ? data.count : c - data.count.decrement);
+        if (c === undefined || (f.gt !== undefined && !(c > f.gt)) || (f.gte !== undefined && !(c >= f.gte)) || (f.lt !== undefined && !(c < f.lt)) || (f.lte !== undefined && !(c <= f.lte))) return { count: 0 };
+        st.usage.set(k, typeof data.count === "number" ? data.count : "increment" in data.count ? c + data.count.increment : c - data.count.decrement);
         return { count: 1 };
       },
     },

@@ -1,8 +1,8 @@
-// One date for the public site (CONTENT_UPDATED), and one set of credit numbers (unitsFor): the facts, MCP and pricing pages
+// One date for the public site (CONTENT_UPDATED), and one set of credit numbers (planUnits): the facts, MCP and pricing pages
 // must not carry a hand-typed date or a typed credit number that can drift from the code.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { unitsFor } from "@/lib/billing/units";
+import { planUnits } from "@/lib/billing/units";
 import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
 import { CHROME } from "@/lib/site/chrome";
@@ -14,6 +14,10 @@ import { fillFacts, numberIn, pricingFacts } from "@/lib/site/pricing";
 describe("one content date", () => {
   it("is a real ISO date", () => {
     expect(CONTENT_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("is not older than the last change of the public numbers", () => {
+    expect(CONTENT_UPDATED >= "2026-12-26").toBe(true);
   });
 
   it("is the date of the facts page, the MCP pages and the home, pricing, MCP and facts entries of the sitemap", () => {
@@ -56,10 +60,10 @@ describe("the MCP offer sentences", () => {
 describe("credit numbers on the public pages", () => {
   const plans = ["BASIC", "PRO", "MAX"] as const;
 
-  it("are filled from unitsFor of each plan's credit, in every language", () => {
+  it("are filled from planUnits of each plan's credit, in every language", () => {
     for (const lang of SITE_LANGS) {
       for (const p of plans) {
-        const u = unitsFor(AI_PLAN_LIMITS[p].aiUsd);
+        const u = planUnits(AI_PLAN_LIMITS[p].aiUsd);
         expect(fillFacts(`{replies:${p}}|{videos:${p}}|{ai:${p}}`, lang), `${lang} ${p}`).toBe(`${numberIn(lang, u.replies)}|${numberIn(lang, u.videos)}|${numberIn(lang, AI_PLAN_LIMITS[p].aiUsd)}`);
       }
     }
@@ -73,7 +77,7 @@ describe("credit numbers on the public pages", () => {
       const text = [JSON.stringify(factsFor(lang, 1)), JSON.stringify(l.pricing), JSON.stringify(l.faq), c.intro(f), ...c.faq(f).map((q) => q.a), ...c.notes(f)].join(" ");
       expect(text, lang).not.toMatch(/\{[A-Za-z:]+\}/);
       for (const p of plans) {
-        const u = unitsFor(AI_PLAN_LIMITS[p].aiUsd);
+        const u = planUnits(AI_PLAN_LIMITS[p].aiUsd);
         expect(text, `${lang} ${p} replies`).toContain(numberIn(lang, u.replies));
         expect(text, `${lang} ${p} videos`).toContain(numberIn(lang, u.videos));
       }

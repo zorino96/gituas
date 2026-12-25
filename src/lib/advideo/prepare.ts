@@ -19,7 +19,7 @@ import { loadProfile } from "@/lib/shop/profile";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { providersFor } from "@/lib/voice/tts";
 import { chargeVideoRender } from "@/lib/ai/render-spend";
-import { claimVideoSlot, isVideoTier, refundVideo, workspaceVideos, type Allowance, type VideoTier } from "./limits";
+import { claimVideoSlot, isVideoTier, refundVideo, workspaceVideos, type VideoTier, type WorkspaceVideos } from "./limits";
 import { ownerPhotoItems, ownerPhotoPlan, ownerPhotoUrls, OWNER_PHOTOS_MAX } from "./owner-photos";
 import { OWNER_TEXT_MAX } from "./owner-source";
 import { refImagesForModel, listRefs } from "./refs";
@@ -150,7 +150,8 @@ const TOPIC_MAX = { ad: 300, story: 1200 } as const;
 
 /**
  * Queues one video, if the workspace's plans allow another one of this tier this month (there is no per-day count; "daily" is only
- * the paid-failure fence of limits.ts), and the AI allowance has room for the script. The place in the month is taken before the
+ * the paid-failure fence of limits.ts; on a paid AI plan there is no count at all and the credit is what allows it), and the AI allowance
+ * has room for the script. The place in the month is taken before the
  * row is made, in one step (claimVideoSlot), so parallel requests cannot all pass.
  */
 export async function createAdVideo(input: CreateInput): Promise<Created> {
@@ -181,8 +182,10 @@ export async function createAdVideo(input: CreateInput): Promise<Created> {
   // On a paid AI plan the video's voice and storage come out of the AI credit (allowance first, then the top-up balance);
   // other workspaces are not charged. A credit that cannot cover it gives the place back and refuses like a used-up allowance.
   // A story speaks about twice an ad's words, so it is charged as a story (RENDER_USD.story).
-  const paid = await chargeVideoRender(input.tenantId, story).catch(() => ({ ok: true, charged: false }) as const);
-  if (!paid.ok) {
+  // A charge that could not be made lets the video through where a count still bounds it. On a plan with no count the credit is the only
+  // bound, so there nothing is made unpaid: "not charged" is a refusal too (the plan could not be read).
+  const paid = await chargeVideoRender(input.tenantId, story, !!limits.byCredit).catch(() => (limits.byCredit ? ({ ok: false } as const) : ({ ok: true, charged: false } as const)));
+  if (!paid.ok || (limits.byCredit && !paid.charged)) {
     await refundVideo(input.tenantId, input.tier, new Date(), { credit: false }).catch(() => undefined);
     return { ok: false, error: "credit" };
   }
@@ -499,6 +502,11 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
   });
   if (took.count !== 1) return false;
   const tries = found.tries + 1;
+  // The lease is kept while this attempt works: a voice service that hangs can outlast it, and a second caller would then read (and pay
+  // for) the same scenes. A killed attempt stops renewing it, so the job is free again soon after.
+  const alive = setInterval(() => {
+    void db.adVideo.updateMany({ where: { id: found.id, status: "QUEUED", claimedAt: { not: null } }, data: { claimedAt: new Date() } }).catch(() => undefined);
+  }, AD_PREPARE_LEASE_MS / 3);
   // The stored photographs of this attempt that are not (yet) in a saved spec: removed if the job fails for good.
   let pendingPhotoUrls: string[] = [];
   try {
@@ -601,10 +609,13 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     // The cases this page's earlier stories were about: a story picked by the system is never one of them.
     const recentSubjects = story && !reuse ? await recentSubjectsOf(found.storeId, found.id) : undefined;
     // (the language and kind are written with it: a retry reads them back from this spec)
+    // The video is paid for by now (its place in the month and, on a paid AI plan, the credit), so its script may use the whole
+    // allowance: the video's own charge may just have crossed the line of the optional part, and the writer would then give the plain
+    // storyboard. Only the script: the day's plan and the voice keep the meter as it is.
     const written = reuse
       ? { spec: reuse as unknown as AdSpec, model: (found.model ?? "reused").replace(/ \(plain storyboard\)$/, ""), fallback: /plain storyboard/.test(found.model ?? "") }
       : await writeAdSpec({
-          tier, brief, topic: found.topic, plan, avoidLooks, recentHooks, images, meter: ai?.meter, chosenModel,
+          tier, brief, topic: found.topic, plan, avoidLooks, recentHooks, images, meter: ai && { ...ai.meter, essential: true }, chosenModel,
           seed: `${found.storeId}:${baghdadDate(now)}:${found.id}`,
           lang, kind, channel, deadline, mode, photos: photosOn,
           ...(story ? { recentSubjects, literal, ...(ownText ? { ownText: true } : {}), ...(ownerIdx.length ? { ownerPictures: ownerIdx.length } : {}) } : {}),
@@ -781,6 +792,8 @@ export async function prepareAdVideo(jobId: string, deadline: number = Date.now(
     if (last && stored.length) await deletePhotos(stored);
     console.error("[advideo] prepare failed:", error);
     return false;
+  } finally {
+    clearInterval(alive);
   }
 }
 
@@ -810,6 +823,6 @@ export async function prepareQueued(deadline: number, take = 3): Promise<number>
 }
 
 /** What a store's plan allows, for the page. */
-export async function allowances(tenantId: string): Promise<Record<VideoTier, Allowance> & { today: { used: number; max: number } }> {
+export async function allowances(tenantId: string): Promise<WorkspaceVideos> {
   return workspaceVideos(tenantId);
 }

@@ -37,7 +37,7 @@ export async function loadShopState(tenantId: string, storeId?: string, preferAc
     templates,
     products,
     posts,
-    usage: { plan: plan.name, aiPlan: plan.ai, activePosts, postSlots: caps.posts, sentToday, cap: dailyCap(plan.own, store.dailyCap, plan.ai), aiUsed, aiLimit: caps.aiVaryPerMonth, smartUsed: smartCount, smartLimit: caps.smartPerMonth, smartTrial },
+    usage: { plan: plan.name, aiPlan: plan.ai, activePosts, postSlots: caps.posts, sentToday, cap: dailyCap(plan.own, store.dailyCap, plan.ai), aiUsed, aiLimit: caps.aiVaryPerMonth, smartUsed: smartCount, smartLimit: caps.smartPerMonth, smartTrial, byCredit: caps.byCredit },
   } as const;
 }
 

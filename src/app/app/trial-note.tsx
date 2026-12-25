@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { creditOf } from "@/lib/ai/credit";
 import { trialOf } from "@/lib/billing/free-trial";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { dict, type Lang } from "@/lib/i18n";
@@ -9,12 +10,15 @@ import { workspacePays } from "@/lib/shop/smart-gate";
 /**
  * ML-4: where a new Free workspace stands in its trial (the first 15 orders or 300 AI replies). Shown on Today, the automation
  * screen and the billing screen. Nothing at all for a workspace that existed before the trial or a paid plan.
- * While the trial runs it is a quiet progress line; when it is over (or the account was already used) it says what still
- * works and offers the two ways to turn AI replies back on. A failure only hides the note.
+ * While the trial runs it is a quiet progress line; when it is over (or the account was already used) and AI replies have really
+ * stopped (no top-up balance pays for them) it says what still works and offers the two ways to turn them back on. A failure only
+ * hides the note.
  */
 export async function TrialNote({ tenantId, lang }: { tenantId: string; lang: Lang }) {
   const view = await trialView(tenantId).catch(() => null);
   if (!view) return null;
+  // The banner above the page already says the AI is used up, with the same ways on.
+  if (view.kind === "used" && (await bannerAlreadySays(tenantId))) return null;
   const w = TRIAL_WORDS[lang];
   const num = dict(lang).fmt.num;
 
@@ -42,5 +46,15 @@ async function trialView(tenantId: string): Promise<View | null> {
   if (state.kind === "off" || state.kind === "legacy" || (state.kind === "none" && state.reason === "waiting")) return null;
   if (await workspacePays(tenantId)) return null;
   if (state.kind === "active") return { kind: "active", orders: state.orders, replies: state.replies };
+  // With money in the balance the AI replies go on (smart-gate.ts): nothing has stopped.
+  if ((await creditOf(tenantId)) > 0) return null;
   return state.kind === "none" ? { kind: "denied" } : { kind: "used" };
+}
+
+async function bannerAlreadySays(tenantId: string): Promise<boolean> {
+  try {
+    return await (await import("./ai-room-banner")).bannerSaysUsedUp(tenantId);
+  } catch {
+    return false;
+  }
 }

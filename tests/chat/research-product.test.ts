@@ -267,8 +267,8 @@ describe("research_product: the workspace's AI allowance", () => {
   it("charges every call at its real cost, and a search that states none at the catalog price plus the fixed search amount", async () => {
     await run({ post: "1_90" });
     expect(meter.recordCostUsd).toHaveBeenCalledTimes(2);
-    expect(meter.recordCostUsd).toHaveBeenNthCalledWith(1, { scope: "t1" }, 0.0003);
-    expect(meter.recordCostUsd).toHaveBeenNthCalledWith(2, { scope: "t1" }, 0.0121);
+    expect(meter.recordCostUsd).toHaveBeenNthCalledWith(1, { scope: "t1" }, 0.0003, { openrouter: true });
+    expect(meter.recordCostUsd).toHaveBeenNthCalledWith(2, { scope: "t1" }, 0.0121, { openrouter: true });
     meter.recordCostUsd.mockClear();
     replies = [reply(JSON.stringify(IDENT), null), reply(JSON.stringify(RESEARCH), null, [cite(P1)])];
     await run({ post: "1_90" });
@@ -296,6 +296,59 @@ describe("research_product: the workspace's AI allowance", () => {
     expect(sent).toHaveLength(1);
     expect(meter.recordCostUsd).toHaveBeenCalledTimes(1);
     expect(db.product.create).not.toHaveBeenCalled();
+  });
+
+  // The first call identifies the product from the picture (no search), the second searches the web.
+  const answer = (body: string, status = 200) => () => new Response(body, { status });
+  const script = (...steps: (() => Response)[]) => {
+    const good = () => new Response(JSON.stringify({ model: "deepseek/deepseek-v4.1-flash", choices: [{ message: { content: JSON.stringify(IDENT) } }], usage: { cost: 0.0003 } }), { status: 200 });
+    const queue = [good, ...steps];
+    vi.stubGlobal("fetch", vi.fn(async () => queue.shift()!()));
+  };
+  const timeOut = (): Response => {
+    throw new DOMException("took too long", "TimeoutError");
+  };
+  const failedSearch = async () => {
+    const r = await tool.execute(ctxOf(), parse({ post: "1_90" }));
+    expect(r.ok).toBe(false);
+    expect(db.product.create).not.toHaveBeenCalled();
+    return meter.recordCostUsd.mock.calls.slice(1);
+  };
+
+  it.each([
+    ["times out", timeOut],
+    ["starts to answer and stops", () => ({ ok: true, status: 200, text: () => Promise.reject(new DOMException("aborted", "TimeoutError")) }) as unknown as Response],
+    ["answers something that is not readable", answer("<html>busy</html>")],
+    ["answers nothing and states no cost", answer(JSON.stringify({ choices: [] }))],
+  ])("books once a search that %s: it was paid for", async (_what, step) => {
+    script(step);
+    const booked = await failedSearch();
+    expect(booked).toHaveLength(1);
+    expect(booked[0][0]).toEqual({ scope: "t1" });
+    // The search itself plus the tokens of a guess (half of the answer's room), at the model's list price.
+    expect(booked[0][1]).toBeGreaterThan(WEB_FALLBACK_USD);
+    expect(booked[0][1]).toBeLessThan(WEB_FALLBACK_USD + 0.01);
+  });
+
+  it("books the cost an empty answer states", async () => {
+    script(answer(JSON.stringify({ choices: [{ message: { content: "" } }], usage: { cost: 0.0077 } })));
+    expect(await failedSearch()).toEqual([[{ scope: "t1" }, 0.0077, { openrouter: true }]]);
+  });
+
+  it.each([
+    ["is refused", answer("{}", 429)],
+    ["cannot be reached", (): Response => {
+      throw new TypeError("fetch failed");
+    }],
+  ])("books nothing for a search that %s", async (_what, step) => {
+    script(step);
+    expect(await failedSearch()).toHaveLength(0);
+  });
+
+  it("still says it failed when the cost of a failed call cannot be booked", async () => {
+    script(timeOut);
+    meter.recordCostUsd.mockResolvedValueOnce(1).mockRejectedValueOnce(new Error("db down"));
+    expect(await failedSearch()).toHaveLength(1);
   });
 
   it("a service that fails costs nothing and saves nothing, and says so in the owner's language", async () => {

@@ -113,7 +113,7 @@
    "get_message_status",
    "research_product"
   ],
-  "specsSha": "d6d91825f2a6dd6279c0d5509f5f4718f934be485be85b38292020a4de989eca"
+  "specsSha": "5e0bbcb5469f14b45ba759669c65af12adf4b97c0346d198166f0de55a0c622a"
  },
  "chat_ADMIN": {
   "names": [
@@ -228,7 +228,7 @@
    "get_message_status",
    "research_product"
   ],
-  "specsSha": "49a2911ecff200ffd6d5a71d6e7b393bb16e0999c448ae676b4d05e2fb464556"
+  "specsSha": "76b409f38cdaaa9e4510489c0ee932263bb4744b77f3fb5426520a0faa3905bd"
  },
  "chat_MEMBER": {
   "names": [
@@ -306,7 +306,7 @@
    "get_whatsapp_analytics",
    "get_message_status"
   ],
-  "specsSha": "018e62dad67d96a601cd11ec9b0c5ce4e2ed82dd16dfba86f651e98ba76adf33"
+  "specsSha": "3dd1d295a8da03a7ae4da155825736f1ce7b0a249da86b89f26e28965023c46d"
  },
  "mcpNames": [
   "list_accounts",

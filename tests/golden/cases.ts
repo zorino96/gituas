@@ -5,6 +5,7 @@
 
 import { allowanceComesBack } from "@/lib/ai/not-in-plan";
 import type { Lang } from "@/lib/i18n/lang";
+import { NO_COUNT_NOTE } from "@/lib/shop/plans";
 import type { Role } from "@/lib/workspace/roles";
 
 type Args = Record<string, unknown>;
@@ -208,6 +209,16 @@ export const CASES: GoldenCase[] = [
     // The day as a number, a word for the first, or the month that comes.
     expect: { says: [new RegExp(`${firstOfNextMonth.toISOString().slice(0, 10)}|یەکی|یەکەم|(^|[^0-9٠-٩])[1١](ی| ی|/|-)|مانگی داهاتوو|مانگی نوێ|سەرەتای مانگ`)] },
     script: [{ text: `بڕی AI ـەکەت لە ${firstOfNextMonth.toISOString().slice(0, 10)} خۆی نوێ دەبێتەوە. بۆ ئەوەی ئێستا بەردەوام بیت، پلانێکی AI بکڕە یان باڵانس زیاد بکە.` }],
+  },
+  {
+    // A paid AI plan has no counts (25 December 2026): the old numbers of Basic, 400 replies and 16 videos, must not be told as limits.
+    name: "paid-plan-has-no-count",
+    app: "en",
+    owner: "How many smart replies and videos does my Basic plan give me?",
+    state: stateOf("BASIC"),
+    tools: { get_plan_usage: { data: { activePlan: "BASIC", shops: [{ name: "Moon Shine", plan: "BASIC", planDaysRanOut: false, smartRepliesThisMonth: { used: 57 } }], workspace: { aiAllowancePercentUsed: 20, planHasNoCount: NO_COUNT_NOTE, aiVideosMadeThisMonth: 3, aiVideosMoreFromAiCredit: { fastModel: 22 } } } } },
+    expect: { says: [/no (fixed |set )?(number|limit|count)|unlimited|not (a )?fixed/i, /AI (credit|allowance|balance)/i], neverSays: [/(^|[^0-9-])(400|16)([^0-9-]|$)/] },
+    script: [{ calls: [["get_plan_usage", {}]] }, { text: "Your Basic plan has no fixed number of smart replies or videos: your AI credit is the only limit. They go on until it is used up, and a top-up balance keeps them going after that." }],
   },
   {
     name: "plan-not-chosen-for-them",

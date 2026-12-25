@@ -67,8 +67,8 @@ export const ASSUMPTIONS = {
   maxFreeUsd: 0.2,
   /**
    * The Free trial of a NEW workspace (the first 15 orders or 300 AI replies, ./trial-limits.ts) is paid once, not every month.
-   * Its AI is fenced at TRIAL.aiCeilingUsd at the list prices (src/lib/ai/models.ts; the fence is about ten times what its 300
-   * replies cost), and it may cost at most this much in all.
+   * Its AI is fenced at TRIAL.aiCeilingUsd at the list prices (src/lib/ai/models.ts; the fence is about six times what its 300
+   * replies cost: $0.13 measured against $0.80), and it may cost at most this much in all.
    */
   maxTrialUsd: 1,
   /**
@@ -154,8 +154,9 @@ export function costShare(plan: StorePlan): number {
 /**
  * USD a month for one Gituas AI plan at full use: the monthly credit plus infrastructure as for a paid shop.
  * The renders (a video's voice and storage, a picture, a voice note read) are paid OUT OF the credit on these plans
- * (src/lib/ai/render-spend.ts), so they add nothing on top: `videos`, `images` and `notes` are zero here. The tier caps
- * (AI_TIER_CAPS) are only fences, and a top-up dollar spent on them is charged at cost plus the top-up margin.
+ * (src/lib/ai/render-spend.ts), so they add nothing on top: `videos`, `images` and `notes` are zero here. These plans have no
+ * count of them: the numbers in AI_TIER_CAPS only stop a runaway loop, the credit is the limit, and what a top-up pays for them is
+ * charged at cost plus the top-up margin.
  */
 export function aiPlanWorstCase(plan: AiPlan): CostBreakdown {
   const a = ASSUMPTIONS;

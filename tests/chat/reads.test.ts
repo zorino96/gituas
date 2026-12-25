@@ -41,6 +41,7 @@ vi.mock("@/lib/advideo/limits", () => ({
 vi.mock("@/lib/ai/image-left", () => ({ imagesLeft: vi.fn(async () => ({ month: 5, day: 2 })) }));
 vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 31 })), OPTIONAL_SHARE: 0.7 }));
 vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 3), smartUsed: vi.fn(async () => 7) }));
+vi.mock("@/lib/shop/smart-room", () => ({ countUsedUp: vi.fn(async () => false) }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ aiUsd: 1.25, images: 6 })), aiPlanOf: vi.fn(async () => null) }));
 vi.mock("@/lib/billing/ai-state", async (real) => {
   const m = await real<typeof import("@/lib/billing/ai-state")>();
@@ -50,11 +51,14 @@ vi.mock("@/lib/shop/state", () => ({ loadCommentOutcomes: vi.fn(async () => ({})
 
 import { workspaceVideos } from "@/lib/advideo/limits";
 import { imagesLeft } from "@/lib/ai/image-left";
+import { en } from "@/lib/i18n/en";
 import { allowanceOf } from "@/lib/ai/meter";
 import { loadAssistantState } from "@/lib/assistant/state";
 import { loadAiBilling } from "@/lib/billing/ai-state";
 import { planLabel } from "@/lib/billing/prices";
 import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
+import { smartUsed } from "@/lib/shop/quota";
+import { countUsedUp } from "@/lib/shop/smart-room";
 import { ToolRefusal, type ToolCtx } from "@/lib/chat/types";
 import { READ_TOOLS } from "@/lib/chat/tools/reads";
 import {
@@ -913,6 +917,28 @@ describe("settings and plan", () => {
     expect(primaryStoreId([], ["fb1"])).toBeUndefined();
   });
 
+  it("says smart replies go on from the top-up balance when an older plan's count is used up and they do", async () => {
+    db.store.findMany.mockResolvedValue([{ id: "s1", name: "My shop", igUsername: null, plan: "FREE", planPaidUntil: null, dailyCap: null }]);
+    db.postAutomation.count.mockResolvedValue(0);
+    db.outboxJob.count.mockResolvedValue(0);
+    const shop = async () => ((await call("get_plan_usage")).data as { shops: Record<string, unknown>[] }).shops[0];
+    // Under the count of 10 nothing is asked and nothing is said.
+    expect(await shop()).not.toHaveProperty("smartRepliesGoOnFromTopUp");
+    expect(countUsedUp).not.toHaveBeenCalled();
+    const was = vi.mocked(smartUsed).getMockImplementation()!;
+    vi.mocked(smartUsed).mockImplementation(async () => 10);
+    try {
+      expect(await shop()).toMatchObject({ smartRepliesThisMonth: { used: 10, limit: 10 }, smartRepliesGoOnFromTopUp: true });
+      expect(countUsedUp).toHaveBeenLastCalledWith(expect.objectContaining({ id: "s1", tenantId: "t1" }));
+      vi.mocked(countUsedUp).mockResolvedValueOnce(true);
+      expect(await shop()).not.toHaveProperty("smartRepliesGoOnFromTopUp");
+      vi.mocked(countUsedUp).mockRejectedValueOnce(new Error("down"));
+      expect(await shop()).not.toHaveProperty("smartRepliesGoOnFromTopUp");
+    } finally {
+      vi.mocked(smartUsed).mockImplementation(was);
+    }
+  });
+
   it("reports the plan and what is used, per shop and for the workspace", async () => {
     db.store.findMany.mockResolvedValue([{ id: "s1", name: "My shop", igUsername: null, plan: "MERCHANT", planPaidUntil: new Date(Date.now() - 86_400_000), dailyCap: null }]);
     db.postAutomation.count.mockResolvedValue(4);
@@ -1208,6 +1234,58 @@ describe("a plan with no AI pictures or videos (Free) is told as 'comes with a p
       limits.mockImplementation(was.limits);
       videos.mockImplementation(was.videos);
       pictures.mockImplementation(was.pictures);
+    }
+  });
+});
+
+// A paid AI plan has no counts: the model is told what was used and what the AI credit still pays for, never "of N" or a fence number.
+describe("a paid AI plan is told without counts", () => {
+  const BY_CREDIT = { aiUsd: 1.25, aiOpusUsd: 0, videos: { LITE: 3000, PRO: 0 }, images: 3000, byCredit: true };
+  const videosLeft = (left: number) => ({ LITE: { limit: 3000, used: 17, left }, PRO: { limit: 0, used: 0, left: 0 }, today: { used: 0, max: 1 }, byCredit: true as const });
+
+  it("list_videos: how many were made and what the credit still pays for, on the card and for the model", async () => {
+    db.adVideo.findMany.mockResolvedValue([]);
+    vi.mocked(workspaceVideos).mockResolvedValueOnce(videosLeft(9));
+    const r = await call("list_videos");
+    expect(r.data).toMatchObject({ madeThisMonth: 17, moreFromAiCredit: { fastModel: 9 }, planHasNoCount: expect.stringMatching(/AI credit is the only limit/) });
+    expect(r.data).toMatchObject({ aStoryCostsAboutTwice: true });
+    expect((r.data as { leftThisMonth?: unknown }).leftThisMonth).toBeUndefined();
+    expect(json(r.view)).toContain(en.video.leftCredit(9));
+    expect(json(r)).not.toContain("3000");
+    vi.mocked(workspaceVideos).mockResolvedValueOnce(videosLeft(0));
+    expect(json((await call("list_videos")).view)).toContain(en.video.noneLeftCredit);
+  });
+
+  it("get_plan_usage: used numbers only, no limit fields, and the top-up balance that goes on past 70%", async () => {
+    const [limits, allowance, videos, pictures] = [vi.mocked(limitsOf), vi.mocked(allowanceOf), vi.mocked(workspaceVideos), vi.mocked(imagesLeft)];
+    const was = { limits: limits.getMockImplementation()!, allowance: allowance.getMockImplementation()!, videos: videos.getMockImplementation()!, pictures: pictures.getMockImplementation()! };
+    limits.mockImplementation(async () => BY_CREDIT as never);
+    allowance.mockImplementation(async () => ({ percent: 74, creditUsd: 2 }) as never);
+    videos.mockImplementation(async () => videosLeft(22));
+    pictures.mockImplementation(async () => ({ month: 40, used: 7, byCredit: true }));
+    vi.mocked(aiPlanOf).mockResolvedValue("BASIC");
+    try {
+      db.store.findMany.mockResolvedValue([{ id: "s1", name: "My shop", igUsername: null, plan: "FREE", planPaidUntil: null, dailyCap: null }]);
+      db.postAutomation.count.mockResolvedValue(0);
+      db.outboxJob.count.mockResolvedValue(0);
+      const r = await call("get_plan_usage");
+      const d = r.data as { shops: Record<string, unknown>[]; workspace: Record<string, unknown> };
+      expect(d.shops[0].repliesToday).toEqual({ used: expect.any(Number) });
+      expect(d.shops[0].smartRepliesThisMonth).toEqual({ used: 7 });
+      expect(d.shops[0].aiVariationsThisMonth).toEqual({ used: 3 });
+      expect(d.workspace).toMatchObject({ optionalFeaturesGoOnFromTopUp: true, aiVideosMadeThisMonth: 17, aiVideosMoreFromAiCredit: { fastModel: 22 }, aiPicturesMadeThisMonth: 7, aiPicturesMoreFromAiCredit: 40, aStoryCostsAboutTwice: true });
+      expect(String(d.workspace.planHasNoCount)).toMatch(/AI credit is the only limit/);
+      for (const k of ["aiVideosLeftThisMonth", "aiPicturesLeft", "aiPicturesPerMonth"]) expect(d.workspace[k], k).toBeUndefined();
+      // Neither the runaway stop nor the sending fence is anywhere, for the model or on the card.
+      for (const fence of ["3000", "3,000", "100000", "100,000", "5000", "5,000"]) expect(json(r), fence).not.toContain(fence);
+      expect(json(r.view)).toContain(en.video.leftCredit(22));
+      expect(json(r.view)).toContain(en.publish.ai.imagesLeftCredit(40));
+    } finally {
+      limits.mockImplementation(was.limits);
+      allowance.mockImplementation(was.allowance);
+      videos.mockImplementation(was.videos);
+      pictures.mockImplementation(was.pictures);
+      vi.mocked(aiPlanOf).mockResolvedValue(null);
     }
   });
 });

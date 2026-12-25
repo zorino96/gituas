@@ -7,11 +7,15 @@ const charge = vi.fn(async () => ({ ok: true, charged: true }));
 const refund = vi.fn(async () => undefined);
 vi.mock("@/lib/ai/render-spend", () => ({ chargeRender: () => charge(), refundRender: () => refund() }));
 const settle = vi.fn(async () => undefined);
-vi.mock("@/lib/ai/note-cost", () => ({ settleNote: (...a: unknown[]) => settle(...(a as [])) }));
+const unheard = vi.fn(async () => undefined);
+vi.mock("@/lib/ai/note-cost", () => ({ settleNote: (...a: unknown[]) => settle(...(a as [])), bookUnheard: (...a: unknown[]) => unheard(...(a as [])) }));
+vi.mock("@/lib/ai/slots", () => ({ takeMonthly: async () => true }));
 const download = vi.fn(async () => ({ audio: Buffer.from("x"), mime: "audio/mp4" }));
 vi.mock("@/lib/shop/voice-note", () => ({ downloadMetaAudio: () => download(), voiceContent: (t: string) => `[audio] ${t}` }));
 const stt = vi.fn(async () => ({ text: "ئەم تابلۆیە بە چەندە" }));
-vi.mock("@/lib/voice/stt", () => ({ transcribe: () => stt() }));
+// What the tries without words were paid, when `stt` answers nothing.
+let unheardUsd = 0;
+vi.mock("@/lib/voice/stt", () => ({ readAudio: async () => ({ heard: await stt(), unheardUsd }) }));
 
 import { readVoiceNotes, storedWords, voiceText } from "@/lib/chat/voice-read";
 
@@ -19,6 +23,7 @@ const later = () => Date.now() + 60_000;
 
 beforeEach(() => {
   rows.length = 0;
+  unheardUsd = 0;
   vi.clearAllMocks();
 });
 
@@ -58,6 +63,37 @@ describe("voice notes in the owner's chat", () => {
     const out = await readVoiceNotes("t", ["m1"], later());
     expect(out.get("m1")?.state).toBe("unheard");
     expect(refund).toHaveBeenCalledTimes(1);
+  });
+
+  const note = () => rows.push({ id: "r1", externalMessageId: "m1", content: "[audio]", audioUrl: "https://x.fbsbx.com/a", createdAt: new Date() });
+
+  it("nothing heard with a cost: the note's price goes back and the paid tries are booked", async () => {
+    stt.mockResolvedValueOnce(null as never);
+    unheardUsd = 0.008;
+    note();
+    await readVoiceNotes("t", ["m1"], later());
+    expect(refund).toHaveBeenCalledTimes(1);
+    expect(unheard).toHaveBeenCalledWith("t", 0.008);
+    expect(settle).not.toHaveBeenCalled();
+  });
+
+  it("nothing heard without a cost, and a reading that throws: given back, nothing to book", async () => {
+    stt.mockRejectedValueOnce(new Error("boom"));
+    unheardUsd = 0.008;
+    note();
+    expect((await readVoiceNotes("t", ["m1"], later())).get("m1")?.state).toBe("unheard");
+    expect(refund).toHaveBeenCalledTimes(1);
+    expect(unheard).toHaveBeenCalledWith("t", 0);
+  });
+
+  it("a workspace that is not charged for notes stays not charged when nothing is heard", async () => {
+    stt.mockResolvedValueOnce(null as never);
+    unheardUsd = 0.008;
+    charge.mockResolvedValueOnce({ ok: true, charged: false });
+    note();
+    await readVoiceNotes("t", ["m1"], later());
+    expect(refund).not.toHaveBeenCalled();
+    expect(unheard).not.toHaveBeenCalled();
   });
 
   it("does not start a transcription without time left, and caps the notes per step", async () => {

@@ -14,7 +14,7 @@ import { db } from "@/lib/db";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { interviewDone, loadProfiles, profileEnabled, type Profile } from "@/lib/shop/profile";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
-import { PLAN_SELECT, planInForceFrom, workspacePlanFrom } from "@/lib/shop/plans";
+import { NO_COUNT_NOTE, PLAN_SELECT, planInForceFrom, workspacePlanFrom } from "@/lib/shop/plans";
 import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 
 export interface AssistantConnections {
@@ -102,6 +102,8 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
   ]);
   const media = mediaNotInPlan(limits);
   const notInPlan = mediaNotInPlanNote(limits, { pictures: imageEnabled(), videos: video });
+  // A paid AI plan has no monthly counts: what is told is how many were made and, from the AI credit, about how many more it pays for.
+  const byCredit = !!limits?.byCredit;
   return {
     today: new Date(now).toISOString().slice(0, 10),
     // Who the owner says they are (from their own answer to "how does your page earn for you?"): a creator is not spoken to as a seller.
@@ -140,11 +142,13 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       ? { nothingConnected: "No account is connected yet. When the person asks for anything that needs one (post, reply, orders, comments, messages, selling), call show_accounts in the same turn so the Connect buttons are under your answer, and say in one or two sentences that they press Connect for Facebook, Instagram, TikTok or WhatsApp first. Never answer with only questions." }
       : {}),
     // The words allowance is real on every plan (Free has a small one) and can be used up. Only a workspace with no allowance at all reads as none.
-    aiAllowance: allowance && !aiNotInPlan(allowance) ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100), fullAgain: allowanceComesBack(allowance) } : null,
+    // The optional features stop there only without a top-up balance: with one they go on from it.
+    aiAllowance: allowance && !aiNotInPlan(allowance) ? { percentUsed: allowance.percent, optionalFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100), ...(allowance.creditUsd > 0 ? { optionalFeaturesGoOnFromTopUp: true } : {}), fullAgain: allowanceComesBack(allowance) } : null,
     // AI pictures and videos are a separate question: a Free plan has none of them ("comes with a paid plan"), which is not "used up".
     aiPicturesAndVideosNotInPlan: notInPlan ? `${notInPlan} Give the Upgrade link (get_plan).` : undefined,
-    aiVideos: media.videos ? undefined : videos ? { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left, blockedUntilTomorrow: videos.today.used >= videos.today.max ? true : undefined } : undefined,
-    aiPicturesLeft: media.pictures ? undefined : (images ?? undefined),
+    aiVideos: media.videos ? undefined : videos ? { ...(videos.byCredit ? { madeThisMonth: videos.LITE.used + videos.PRO.used, moreFromAiCredit: Math.max(videos.LITE.left, videos.PRO.left), aStoryCostsAboutTwice: true } : { leftThisMonthFastModel: videos.LITE.left, leftThisMonthStrongModel: videos.PRO.left }), blockedUntilTomorrow: videos.today.used >= videos.today.max ? true : undefined } : undefined,
+    aiPicturesLeft: media.pictures || !images ? undefined : images.byCredit ? { madeThisMonth: images.used, moreFromAiCredit: images.month } : images,
+    ...(byCredit ? { planHasNoCount: NO_COUNT_NOTE } : {}),
     messagesWaitingForOwnerThisWeek: waiting,
     automaticRules: rules ? { active: rules.filter((r) => r.status === "ACTIVE").reduce((n, r) => n + r._count._all, 0), paused: rules.filter((r) => r.status !== "ACTIVE").reduce((n, r) => n + r._count._all, 0) } : undefined,
     productNames: products.map((p) => p.name.slice(0, 80)),

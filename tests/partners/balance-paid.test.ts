@@ -14,8 +14,9 @@ describe("a referred workspace that used its plan and then its top-up", () => {
   it("charges the plan sale only the allowance part", async () => {
     reset({ ...onPlan("BASIC"), aiCreditUsd: 10 });
     const plan = AI_PLAN_LIMITS.BASIC.aiUsd;
-    await recordCostUsd({ scope: "t1" }, plan);
-    await recordCostUsd({ scope: "t1" }, 7.6);
+    // Essential work uses the whole allowance, then the balance.
+    await recordCostUsd({ scope: "t1", essential: true }, plan);
+    await recordCostUsd({ scope: "t1", essential: true }, 7.6);
 
     const month = monthKey();
     const usage = new Map([[month, { aiMicro: count(TOTAL), noshopMicro: 0, images: 0, videosLite: 0, videosPro: 0 }]]);
@@ -28,5 +29,12 @@ describe("a referred workspace that used its plan and then its top-up", () => {
     expect(cost).toBeLessThanOrEqual(Math.round(plan * ASSUMPTIONS.iqdPerUsd) + 1);
     expect(cost).toBeGreaterThan(plan * ASSUMPTIONS.iqdPerUsd * 0.9);
     expect(ai.shareIqd).toBeGreaterThan(0);
+  });
+
+  it("charges the plan sale only up to the optional share when optional work went on from the top-up", async () => {
+    reset({ ...onPlan("BASIC"), aiCreditUsd: 10 });
+    const plan = AI_PLAN_LIMITS.BASIC.aiUsd;
+    await recordCostUsd({ scope: "t1" }, plan);
+    expect(count(TOTAL)).toBe(Math.round(plan * 1e6 * 0.7));
   });
 });

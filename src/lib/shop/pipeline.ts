@@ -25,6 +25,7 @@ import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, stand
 import { aiVaryUsed, countAiVary } from "./quota";
 import { commentDecisionWithRule, dmActionsWithRule, finishRules, ownerRule, type RuleCarry } from "./rules/pipeline-hook";
 import { smartTry } from "./smart-glue";
+import { smartShortage } from "./smart-room";
 import { varySample } from "./vary";
 import { commandOf, commandRequest, showTyping, withTelegramButtons } from "@/lib/telegram/dm";
 
@@ -68,6 +69,8 @@ const load = (id: string) =>
 type Loaded = NonNullable<Awaited<ReturnType<typeof load>>>;
 type Msg = Loaded & { store: NonNullable<Loaded["store"]> };
 type Store = Msg["store"];
+/** What the planning of one message hands back besides its jobs. `short`: the AI was wanted and is used up. */
+type Carry = RuleCarry & { short?: boolean };
 
 /** Labels a buyer's message. The real one is classifyText; a test passes its own, so that no model is asked. */
 export type Classify = typeof classifyText;
@@ -88,7 +91,7 @@ export async function processMessage(messageId: string, opts: { delay?: boolean;
   const own = msg.channelType === "DM" ? parsePayload(opts.payload) : null;
   const classify: Classify = own ? async () => classificationFor(own) : base;
   // What the owner's rules decided travels with the message, so it can be settled after the jobs ran.
-  const carry: RuleCarry = {};
+  const carry: Carry = {};
   const jobIds = msg.channelType === "DM" ? await planDm(msg as Msg, classify, carry, opts.payload ?? null, opts.late) : await planComment(msg as Msg, classify, carry, opts.samePostId);
   if (jobIds.length) {
     if (opts.delay) await sleep(jitterMs());
@@ -96,12 +99,16 @@ export async function processMessage(messageId: string, opts: { delay?: boolean;
   }
   // A rule that only flagged the message has no job; its log row is settled (and a pause applied) here all the same.
   if (carry.tail) await finishRules(carry.tail);
+  // The owner is told when the AI runs low or out (src/lib/billing/ai-room.ts), also after a message that was only flagged.
+  // Loaded here and inside a catch: a fault there must never stop an answer.
+  const { tenantId } = msg.store;
+  await import("@/lib/billing/ai-room").then((m) => m.noteAiRoom(tenantId, { short: !!carry.short })).catch(() => {});
 }
 
-/** A message the AI could not label: said plainly when it is the month's allowance that ran out, so the owner knows why it waits. */
+/** A message the AI could not label: said plainly when the AI is used up (no allowance and no balance), so the owner knows why it waits. */
 async function unlabelledReason(store: { tenantId: string }): Promise<"ai_limit" | "unclear"> {
   try {
-    return (await allowanceOf({ scope: store.tenantId })).percent >= 100 ? "ai_limit" : "unclear";
+    return (await allowanceOf({ scope: store.tenantId })).essentialOpen === false ? "ai_limit" : "unclear";
   } catch {
     return "unclear";
   }
@@ -199,7 +206,7 @@ async function ensurePost(store: Store, platform: MetaPlatform, postId: string, 
   });
 }
 
-async function planComment(msg: Msg, classify: Classify, carry: RuleCarry, samePostId?: string): Promise<string[]> {
+async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostId?: string): Promise<string[]> {
   const store = msg.store;
   const now = new Date();
   const platform = msg.platform as MetaPlatform;
@@ -244,7 +251,9 @@ async function planComment(msg: Msg, classify: Classify, carry: RuleCarry, sameP
   const outside = noticeRequired(store.tenant.region);
   const c = wordless(await classify(msg.content ?? "", { channel: "comment", productName: product?.name, ai: aiFor(store) }), msg.content ?? "", outside);
   if (!c) {
-    await finish(msg.id, "FLAGGED", await unlabelledReason(store));
+    const why = await unlabelledReason(store);
+    carry.short = why === "ai_limit";
+    await finish(msg.id, "FLAGGED", why);
     return [];
   }
   const say = replyLang(c.language, outside);
@@ -423,7 +432,7 @@ async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<
   return ids;
 }
 
-async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: string | null = null, late = false): Promise<string[]> {
+async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: string | null = null, late = false): Promise<string[]> {
   // The shop's /w/ page opens WhatsApp: a Telegram chat is never sent there, so no answer built below carries that link.
   if (msg.platform === "TELEGRAM") msg = { ...msg, store: { ...msg.store, tenant: { ...msg.store.tenant, whatsappNumber: null } } };
   const store = msg.store;
@@ -578,6 +587,9 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
       // polite request to say it again, and the owner can listen to the voice note on the platform.
       smartFlag = s.unclear ? "unclear" : s.needsOwner ? "needs_you" : null;
       if (!actions.some((a) => a.kind === "DM_ANSWER")) actions = [...actions, { kind: "DM_ANSWER", intent: c.intent, whatsapp: false }];
+    } else {
+      // A reply was wanted and none came: whether the AI is used up, or the writing only failed this once.
+      carry.short = !!(await smartShortage(store));
     }
   }
   // Instagram and Messenger only, and only where the deployment switched them on: the buttons for the questions not yet answered.
@@ -587,7 +599,10 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
       : undefined;
   const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer, quickReplies, waButtons: answer && !rule.reply ? waButtons : undefined });
   let flag = smartFlag !== undefined ? smartFlag : decision.flag ?? (ans && !answer ? "needs_you" : null);
-  if (!c && text && flag === "unclear") flag = await unlabelledReason(store);
+  if (!c && text && (flag === "unclear" || flag === "no_product") && (await unlabelledReason(store)) === "ai_limit") {
+    flag = "ai_limit";
+    carry.short = true;
+  }
   // A rule that answered settles the message (unless it also asked for the owner); a rule that flagged puts it on the owner's pile.
   if (rule.reply) flag = rule.flag ? "needs_you" : null;
   else if (rule.flag) flag = "needs_you";
@@ -595,6 +610,8 @@ async function planDm(msg: Msg, classify: Classify, carry: RuleCarry, payload: s
   else if (c?.type === "COMPLAINT" && c.confidence >= MIN_CONFIDENCE) flag = "complaint";
   // The buyer is asking about something sold out (the whole product, or a size or colour they name): the owner sees it, whatever the model said.
   else if (c && SMART_TYPES.includes(c.type) && flag !== "unclear" && product && (fullySoldOut(product) || soldOutLabelIn(text, product.variants))) flag = "needs_you";
+  // No product card is not why this one waits when the AI, which answers without a card, is used up.
+  if (carry.short && flag === "no_product") flag = "ai_limit";
   const ids = await createJobs(msg, answerLang, specs, product?.id ?? null);
   // Answered a question but no order yet: one nudge in 20 h, cancelled if the buyer writes or orders first.
   if (!rule.reply && answer && product && !fullySoldOut(product) && c?.type === "QUESTION" && !(await db.order.count({ where: { storeId: store.id, buyerKey: senderId, status: { in: ["NEW", "CONFIRMED"] } } }))) {

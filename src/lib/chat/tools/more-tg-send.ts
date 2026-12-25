@@ -361,7 +361,7 @@ const send_telegram_voice = defineWrite({
   name: "send_telegram_voice",
   description:
     "Sends ONE Telegram buyer a spoken message: the text is read aloud by an AI voice and sent as a Telegram voice note (the buyer sees a voice note; the voice is AI-made, so never pass it off as the owner's own voice). " +
-    "text: up to 600 characters, written the way it should be spoken. language: ckb (Sorani Kurdish, the default) works today; ar and en only when that voice comes as MP3. chat_id from list_telegram_chats; only to a buyer who wrote first. It comes out of the month's AI allowance. Afterwards the automatic replies rest 30 minutes in that chat. It cannot be unsent.",
+    "text: up to 600 characters, written the way it should be spoken. language: ckb (Sorani Kurdish, the default), ar or en; when no voice is available the tool says so, then send the text as a normal message. chat_id from list_telegram_chats; only to a buyer who wrote first. It comes out of the month's AI allowance. Afterwards the automatic replies rest 30 minutes in that chat. It cannot be unsent.",
   schema: z
     .object({
       chat_id: chatArg,
@@ -388,17 +388,16 @@ const send_telegram_voice = defineWrite({
     // goes back when no voice came out (the same rule as send_voice_note on WhatsApp).
     const costUsd = speechUsd(chars(args.text));
     const charge = await chargeAllowance(ctx.tenantId, costUsd);
-    if (!charge.ok) return fail("The part of the AI allowance that AI voice may use is used up, so no AI voice can be made now. Tell the person they can buy or renew an AI plan (a top-up pays for a voice only after the whole allowance is used), or send the text as a normal message instead; do not retry.");
+    if (!charge.ok) return fail("The part of the AI allowance that AI voice may use is used up and the top-up balance does not cover it, so no AI voice can be made now. Tell the person they can buy or renew an AI plan or top up their balance, or send the text as a normal message instead; do not retry.");
     let speech;
     try {
-      speech = await speak({ tenantId: ctx.tenantId, text: args.text, lang: args.language ?? "ckb", gender: args.gender ?? "male" });
+      // Telegram takes MP3, M4A and OGG/Opus, not the WAV that Google's voice gives (there is no converter on the server).
+      speech = await speak({ tenantId: ctx.tenantId, text: args.text, lang: args.language ?? "ckb", gender: args.gender ?? "male", mp3: true });
     } catch (e) {
       await refundAllowance(ctx.tenantId, costUsd);
       if (e instanceof SpeechUnavailable) return fail("The AI voice is not available for this right now. Send the text as a normal message instead.");
       throw e;
     }
-    // Telegram takes MP3, M4A and OGG/Opus; the voice of Arabic and English may come as WAV, which it does not take (no converter on the server).
-    if (speech.mime !== "audio/mpeg") return fail("The voice for this language comes as a WAV file, which Telegram does not take. Voice notes work in Sorani Kurdish today; send the text as a normal message instead.");
     const [{ put }, { sendOwnerMedia }] = await Promise.all([import("@/lib/storage"), import("@/lib/telegram/owner-send")]);
     const file = await put(`merchant/${ctx.tenantId}/telegram-voice/voice.mp3`, new Uint8Array(speech.audio), { contentType: "audio/mpeg", addRandomSuffix: true });
     const r = await sendOwnerMedia(b.store.id, b.chatId, { kind: "voice", url: file.url });

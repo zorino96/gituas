@@ -14,9 +14,11 @@
 //
 //  transcribe() is what the product uses: the order in STT_ORDER when it is set; otherwise Gemini 3.8 Flash first
 //  (gemini38, else gemini3 through kurd.gg = the same model) and the old order (Pawan) behind it as the fallback;
-//  STT_PROVIDER=old is the kill switch back to the old order alone. First engine that answers with text wins; null
-//  when none could. Never throws. Text to speech and voice cloning are not here (tts.ts, clone.ts).
+//  STT_PROVIDER=old is the kill switch back to the old order alone. In the default order the Gemini that leads is tried a
+//  second time before the fallback (a failed try starts the next at once, a slow one gets the next beside it). The first
+//  answer with words wins; null when none could. Never throws. Text to speech and voice cloning are not here (tts.ts, clone.ts).
 
+import { OPENROUTER_FEE } from "@/lib/ai/models";
 import { RENDER_USD } from "@/lib/billing/economics";
 
 export type SttEngine = "pawan-asr" | "whisper" | "gemini" | "gemini3" | "gemini38";
@@ -26,16 +28,19 @@ export interface Transcript {
   engine: SttEngine;
   model: string;
   ms: number;
-  /** What this reading cost us, in USD (billedUsd); from transcribe() also the engines before this one that answered with no words. */
+  /**
+   * What this reading cost us, in USD (billedUsd); from transcribe() also every other try that was paid for: answered with no words,
+   * timed out, unreadable, or left behind when this one won.
+   */
   costUsd: number;
 }
 
 /** A higher figure than this for one recording is a wrong answer, not a bill (four minutes measured $0.012). */
 const SILLY_COST_USD = 0.25;
 
-/** What one answered call is taken to have cost: the provider's own figure, else the pessimistic price of a note. */
+/** What one answered call is taken to have cost: the provider's own figure (only OpenRouter gives one) with its fee, else the pessimistic price of a note. */
 export function billedUsd(reported: unknown): number {
-  return typeof reported === "number" && reported >= 0 && reported <= SILLY_COST_USD ? reported : RENDER_USD.note;
+  return typeof reported === "number" && reported >= 0 && reported <= SILLY_COST_USD ? reported * (1 + OPENROUTER_FEE) : RENDER_USD.note;
 }
 
 /**
@@ -51,6 +56,8 @@ export const STT_MAX_BYTES = 1024 * 1024;
 const ENGINE_TIMEOUT_MS: Record<SttEngine, number> = { "pawan-asr": 10_000, whisper: 10_000, gemini: 8_000, gemini3: 14_000, gemini38: 15_000 };
 export const STT_BUDGET_MS = 28_000;
 const MIN_ATTEMPT_MS = 3_000;
+/** A try that has not answered after this long gets the next one started beside it. */
+export const STT_SLOW_MS = 12_000;
 
 /** How long one engine may take given what is left of the overall budget; null when too little is left. */
 export function attemptTimeout(engine: SttEngine, leftMs: number): number | null {
@@ -127,6 +134,29 @@ async function failure(res: Response, what: string): Promise<Error> {
   return new Error(`${what} HTTP ${res.status}${code ? ` ${code}` : ""}`);
 }
 
+/** An answer came (HTTP 2xx) but no reading could be made of it: the provider billed it all the same. */
+class BadAnswer extends Error {
+  constructor(what: string, readonly reported?: unknown) {
+    super(`${what} answered without a transcript`);
+  }
+}
+
+/** Reads an answer that arrived: whatever goes wrong from here on was paid for. */
+async function reading<T>(what: string, read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (e) {
+    throw e instanceof BadAnswer ? e : new BadAnswer(what);
+  }
+}
+
+/** What a failed try cost: an unreadable answer and a time-out were paid for; a refusal or no connection was not. */
+function paidFor(e: unknown): number {
+  if (e instanceof BadAnswer) return billedUsd(e.reported);
+  const name = (e as { name?: unknown } | null)?.name;
+  return name === "TimeoutError" || name === "AbortError" ? RENDER_USD.note : 0;
+}
+
 function extFor(mime: string): string {
   if (/ogg|opus/.test(mime)) return "ogg";
   if (/mpeg|mp3/.test(mime)) return "mp3";
@@ -136,23 +166,24 @@ function extFor(mime: string): string {
   return "bin";
 }
 
-async function openAiTranscription(base: string, key: string, model: string, audio: Buffer, mime: string, timeoutMs: number): Promise<string> {
+async function openAiTranscription(base: string, key: string, model: string, audio: Buffer, mime: string, signal: AbortSignal): Promise<string> {
   const fd = new FormData();
   fd.append("file", new Blob([new Uint8Array(audio)], { type: mime }), `voice.${extFor(mime)}`);
   fd.append("model", model);
   fd.append("response_format", "json");
-  const res = await fetch(`${base}/audio/transcriptions`, { method: "POST", headers: { Authorization: `Bearer ${key}` }, body: fd, signal: AbortSignal.timeout(timeoutMs) });
+  const res = await fetch(`${base}/audio/transcriptions`, { method: "POST", headers: { Authorization: `Bearer ${key}` }, body: fd, signal });
   if (!res.ok) throw await failure(res, model);
-  const raw = await res.text();
+  const raw = await reading(model, () => res.text());
   try {
     const j = JSON.parse(raw) as { text?: unknown };
     if (typeof j.text === "string") return j.text;
   } catch {}
   // Some gateways answer plain text for response_format=json.
-  return raw.trim().startsWith("{") ? "" : raw.trim();
+  if (raw.trim().startsWith("{")) throw new BadAnswer(model);
+  return raw.trim();
 }
 
-async function geminiDirect(audio: Buffer, mime: string, timeoutMs: number): Promise<string> {
+async function geminiDirect(audio: Buffer, mime: string, signal: AbortSignal): Promise<string> {
   const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
     method: "POST",
     headers: { "x-goog-api-key": process.env.GOOGLE_AI_API_KEY ?? "", "Content-Type": "application/json" },
@@ -160,15 +191,18 @@ async function geminiDirect(audio: Buffer, mime: string, timeoutMs: number): Pro
       contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio.toString("base64") } }, { text: PROMPT }] }],
       generationConfig: { temperature: 0, thinkingConfig: { thinkingBudget: 0 } },
     }),
-    signal: AbortSignal.timeout(timeoutMs),
+    signal,
   });
   if (!res.ok) throw await failure(res, "gemini-2.5-flash");
-  const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-  return (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+  return reading("gemini-2.5-flash", async () => {
+    const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    if (!j.candidates?.length) throw new BadAnswer("gemini-2.5-flash");
+    return (j.candidates[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+  });
 }
 
 /** Gemini 3.8 Flash with the audio inline: OpenRouter's "input_audio" part, or Google's generateContent when STT_MODEL is a bare id. */
-async function gemini38(audio: Buffer, mime: string, timeoutMs: number): Promise<{ text: string; cost?: unknown }> {
+async function gemini38(audio: Buffer, mime: string, signal: AbortSignal): Promise<{ text: string; cost?: unknown }> {
   const model = sttModel();
   if (!model.includes("/")) {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -178,11 +212,14 @@ async function gemini38(audio: Buffer, mime: string, timeoutMs: number): Promise
         contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio.toString("base64") } }, { text: PROMPT38 }] }],
         generationConfig: { temperature: 0 },
       }),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal,
     });
     if (!res.ok) throw await failure(res, model);
-    const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    return { text: (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim() };
+    return reading(model, async () => {
+      const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      if (!j.candidates?.length) throw new BadAnswer(model);
+      return { text: (j.candidates[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim() };
+    });
   }
   const res = await fetch(OPENROUTER_CHAT, {
     method: "POST",
@@ -206,18 +243,22 @@ async function gemini38(audio: Buffer, mime: string, timeoutMs: number): Promise
         },
       ],
     }),
-    signal: AbortSignal.timeout(timeoutMs),
+    signal,
   });
   if (!res.ok) throw await failure(res, model);
-  const b = (await res.json()) as { choices?: { message?: { content?: unknown } }[]; usage?: { cost?: unknown } | null };
-  const cost = b.usage?.cost;
-  const c = b.choices?.[0]?.message?.content;
-  if (typeof c === "string") return { text: c.trim(), cost };
-  // Some gateways answer the content as parts.
-  return { text: Array.isArray(c) ? c.map((p) => (p && typeof (p as { text?: unknown }).text === "string" ? (p as { text: string }).text : "")).join("").trim() : "", cost };
+  return reading(model, async () => {
+    const b = (await res.json()) as { choices?: { message?: { content?: unknown } }[]; usage?: { cost?: unknown } | null };
+    const cost = b.usage?.cost;
+    // Some gateways report a failure inside a 200: no choice at all is not the same as a silent recording.
+    if (!b.choices?.length) throw new BadAnswer(model, cost);
+    const c = b.choices[0]?.message?.content;
+    if (typeof c === "string") return { text: c.trim(), cost };
+    // Some gateways answer the content as parts.
+    return { text: Array.isArray(c) ? c.map((p) => (p && typeof (p as { text?: unknown }).text === "string" ? (p as { text: string }).text : "")).join("").trim() : "", cost };
+  });
 }
 
-async function gemini3(audio: Buffer, mime: string, timeoutMs: number): Promise<string> {
+async function gemini3(audio: Buffer, mime: string, signal: AbortSignal): Promise<string> {
   const { sseContent } = await import("../ai/kurdgg");
   const res = await fetch(`${KURDGG_BASE()}/chat/completions`, {
     method: "POST",
@@ -236,37 +277,40 @@ async function gemini3(audio: Buffer, mime: string, timeoutMs: number): Promise<
         },
       ],
     }),
-    signal: AbortSignal.timeout(timeoutMs),
+    signal,
   });
   if (!res.ok) throw await failure(res, GEMINI3_MODEL());
-  const raw = await res.text();
-  if (raw.trimStart().startsWith("data:")) return sseContent(raw).content.trim();
-  const b = JSON.parse(raw) as { choices?: { message?: { content?: unknown } }[] };
-  const c = b.choices?.[0]?.message?.content;
-  return typeof c === "string" ? c.trim() : "";
+  return reading(GEMINI3_MODEL(), async () => {
+    const raw = await res.text();
+    if (raw.trimStart().startsWith("data:")) return sseContent(raw).content.trim();
+    const b = JSON.parse(raw) as { choices?: { message?: { content?: unknown } }[] };
+    if (!b.choices?.length) throw new BadAnswer(GEMINI3_MODEL());
+    const c = b.choices[0]?.message?.content;
+    return typeof c === "string" ? c.trim() : "";
+  });
 }
 
-/** One engine, for the comparison endpoint and for transcribe(). Throws on failure. */
-export async function transcribeWith(engine: SttEngine, audio: Buffer, mime: string, timeoutMs: number = ENGINE_TIMEOUT_MS[engine]): Promise<Transcript> {
+/** One engine, for the comparison endpoint and for transcribe(). Throws on failure. `signal` stops it; on its own it stops at `timeoutMs`. */
+export async function transcribeWith(engine: SttEngine, audio: Buffer, mime: string, timeoutMs: number = ENGINE_TIMEOUT_MS[engine], signal: AbortSignal = AbortSignal.timeout(timeoutMs)): Promise<Transcript> {
   const t0 = Date.now();
   let text = "";
   let model = "";
   let cost: unknown;
   if (engine === "pawan-asr") {
     model = "pkrd/asr-ku-large";
-    text = await openAiTranscription(PAWAN_BASE, process.env.PAWAN_API_KEY!.trim(), model, audio, mime, timeoutMs);
+    text = await openAiTranscription(PAWAN_BASE, process.env.PAWAN_API_KEY!.trim(), model, audio, mime, signal);
   } else if (engine === "whisper") {
     model = "openai/whisper-large-v3";
-    text = await openAiTranscription(PAWAN_BASE, process.env.PAWAN_API_KEY!.trim(), model, audio, mime, timeoutMs);
+    text = await openAiTranscription(PAWAN_BASE, process.env.PAWAN_API_KEY!.trim(), model, audio, mime, signal);
   } else if (engine === "gemini") {
     model = "gemini-2.5-flash";
-    text = await geminiDirect(audio, mime, timeoutMs);
+    text = await geminiDirect(audio, mime, signal);
   } else if (engine === "gemini38") {
     model = sttModel();
-    ({ text, cost } = await gemini38(audio, mime, timeoutMs));
+    ({ text, cost } = await gemini38(audio, mime, signal));
   } else {
     model = GEMINI3_MODEL();
-    text = await gemini3(audio, mime, timeoutMs);
+    text = await gemini3(audio, mime, signal);
   }
   return { text: cleanTranscript(text), engine, model, ms: Date.now() - t0, costUsd: billedUsd(cost) };
 }
@@ -285,25 +329,92 @@ export async function transcribe(audio: Buffer, mime: string, env: Record<string
   return (await readAudio(audio, mime, env)).heard;
 }
 
+/** gemini38 and gemini3 are the same model: one maker, so silence from it is not asked for again. */
+const makerOf = (e: SttEngine): string => (e.startsWith("gemini") ? "gemini" : e);
+
 /**
- * The same reading with what it cost either way: when no engine heard words, `unheardUsd` is what the ones that answered were paid
- * (0 when none answered at all).
+ * What a voice note is asked of, in turn: the order, with a Gemini that leads it asked a second time before the fallback.
+ * An STT_ORDER the owner wrote is followed as written.
  */
-export async function readAudio(audio: Buffer, mime: string, env: Record<string, string | undefined> = process.env): Promise<{ heard: Transcript | null; unheardUsd: number }> {
-  if (!audio.length || audio.length > STT_MAX_BYTES) return { heard: null, unheardUsd: 0 };
+function readingPlan(env: Record<string, string | undefined>): SttEngine[] {
+  const order = sttOrder(env);
+  const lead = order[0];
+  return !env.STT_ORDER?.trim() && (lead === "gemini38" || lead === "gemini3") ? [lead, ...order] : order;
+}
+
+/**
+ * The same reading with what it cost either way: when no engine heard words, `unheardUsd` is what the tries were paid
+ * (0 when none answered and none timed out). `silent` says an engine really answered with no words; without it the reading
+ * failed. A failed try starts the next one at once, a slow one gets the next beside it (sooner when waiting longer would
+ * cut the last engine's time), and all of them end inside STT_BUDGET_MS.
+ */
+export async function readAudio(audio: Buffer, mime: string, env: Record<string, string | undefined> = process.env): Promise<{ heard: Transcript | null; unheardUsd: number; silent: boolean }> {
+  if (!audio.length || audio.length > STT_MAX_BYTES) return { heard: null, unheardUsd: 0, silent: false };
   const deadline = Date.now() + STT_BUDGET_MS;
-  // An engine that answered with no words was still paid: its cost goes with the reading that did hear them.
-  let unheardUsd = 0;
-  for (const engine of sttOrder(env)) {
-    const ms = attemptTimeout(engine, deadline - Date.now());
-    if (ms == null) break;
-    try {
-      const t = await transcribeWith(engine, audio, mime, ms);
-      if (t.text) return { heard: { ...t, costUsd: t.costUsd + unheardUsd }, unheardUsd: 0 };
-      unheardUsd += t.costUsd;
-    } catch (e) {
-      console.error("[stt]", e instanceof Error ? e.message : "failed");
-    }
-  }
-  return { heard: null, unheardUsd };
+  const waiting = readingPlan(env);
+  // The full time of the engine asked last (Pawan in the default order), kept free for it.
+  const reserve = ENGINE_TIMEOUT_MS[waiting[waiting.length - 1]];
+  // The tries that have not answered yet, each as the call that stops it and its timers.
+  const open = new Set<() => void>();
+  const silent = new Set<string>();
+  // What the tries without words were paid: it goes with the reading that did hear them.
+  let spent = 0;
+  let done = false;
+
+  return new Promise((resolve) => {
+    const end = (heard: Transcript | null) => {
+      if (done) return;
+      done = true;
+      // The ones still running are stopped. They were asked, so they are counted.
+      for (const stop of open) {
+        stop();
+        spent += RENDER_USD.note;
+      }
+      open.clear();
+      const answeredSilent = silent.size > 0;
+      resolve(heard ? { heard: { ...heard, costUsd: heard.costUsd + spent }, unheardUsd: 0, silent: answeredSilent } : { heard: null, unheardUsd: spent, silent: answeredSilent });
+    };
+
+    const next = () => {
+      if (done) return;
+      let engine = waiting.shift();
+      while (engine && silent.has(makerOf(engine))) engine = waiting.shift();
+      const ms = engine ? attemptTimeout(engine, deadline - Date.now()) : null;
+      if (!engine || ms == null) {
+        if (!open.size) end(null);
+        return;
+      }
+      const ac = new AbortController();
+      const limit = setTimeout(() => ac.abort(new DOMException("no answer in time", "TimeoutError")), ms);
+      const slow = setTimeout(next, Math.min(STT_SLOW_MS, Math.max(0, deadline - Date.now() - reserve)));
+      const stop = () => {
+        clearTimeout(limit);
+        clearTimeout(slow);
+        ac.abort();
+      };
+      open.add(stop);
+      const stopped = new Promise<never>((_, reject) => ac.signal.addEventListener("abort", () => reject(ac.signal.reason), { once: true }));
+      const asked = engine;
+      // A try that is no longer in `open` was left behind and is already counted.
+      void Promise.race([transcribeWith(asked, audio, mime, ms, ac.signal), stopped]).then(
+        (t) => {
+          if (!open.delete(stop)) return;
+          stop();
+          if (t.text) return end(t);
+          spent += t.costUsd;
+          silent.add(makerOf(asked));
+          next();
+        },
+        (e) => {
+          if (!open.delete(stop)) return;
+          stop();
+          spent += paidFor(e);
+          console.error("[stt]", e instanceof Error ? e.message : "failed");
+          next();
+        },
+      );
+    };
+
+    next();
+  });
 }

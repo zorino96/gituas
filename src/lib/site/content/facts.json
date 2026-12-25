@@ -63,7 +63,7 @@
      },
      {
       "label": "How the credit counts",
-      "value": "The credit is one budget, so the replies and the videos are alternatives, not both together. The numbers are estimates at today's AI prices, rounded down."
+      "value": "The credit is one budget, so the replies and the videos are alternatives, not both together. The numbers of replies and videos are estimates, rounded down. The number of replies was measured in real shops, and each reply is counted together with the reading of the messages around it."
      },
      {
       "label": "Accounts per platform",
@@ -229,7 +229,7 @@
      },
      {
       "label": "کرێدیت چۆن دەژمێردرێت",
-      "value": "کرێدیتەکە یەک بودجەیە، بۆیە وەڵام و ڤیدیۆکان جێگرەوەی یەکترن، نەک هەردووکیان پێکەوە. ژمارەکان خەمڵاندنن بە نرخی ئەمڕۆی AI و بەرەو خوارەوە خڕ کراونەتەوە."
+      "value": "کرێدیتەکە یەک بودجەیە، بۆیە وەڵام و ڤیدیۆکان جێگرەوەی یەکترن، نەک هەردووکیان پێکەوە. ژمارەی وەڵام و ڤیدیۆکان خەمڵاندنن و بەرەو خوار ڕێک خراون. ژمارەی وەڵامەکان لە دوکانی ڕاستەقینەدا پێوراوە، و هەر وەڵامێک لەگەڵ خوێندنەوەی نامەکانی دەوروبەری هەژمار کراوە."
      },
      {
       "label": "ئەکاونت بۆ هەر پلاتفۆرمێک",
@@ -379,23 +379,23 @@
     "rows": [
      {
       "label": "المجانية",
-      "value": "٠ دولار، دون حد زمني، مع تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رداً بالذكاء الاصطناعي، أيهما أسبق."
+      "value": "٠ دولار، دون حد زمني، مع تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رد بالذكاء الاصطناعي، أيهما أسبق."
      },
      {
       "label": "الأساسية",
-      "value": "{usd:BASIC} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:BASIC} دولاراً: نحو {replies:BASIC} رداً بالذكاء الاصطناعي أو نحو {videos:BASIC} فيديو بالذكاء الاصطناعي."
+      "value": "{usd:BASIC} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:BASIC} دولاراً: نحو {replies:BASIC} رد بالذكاء الاصطناعي أو نحو {videos:BASIC} فيديو بالذكاء الاصطناعي."
      },
      {
       "label": "الاحترافية",
-      "value": "{usd:PRO} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:PRO} دولاراً: نحو {replies:PRO} رداً بالذكاء الاصطناعي أو نحو {videos:PRO} فيديو بالذكاء الاصطناعي."
+      "value": "{usd:PRO} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:PRO} دولاراً: نحو {replies:PRO} رد بالذكاء الاصطناعي أو نحو {videos:PRO} فيديو بالذكاء الاصطناعي."
      },
      {
       "label": "ماكس",
-      "value": "{usd:MAX} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:MAX} دولاراً: نحو {replies:MAX} رداً بالذكاء الاصطناعي أو نحو {videos:MAX} فيديو بالذكاء الاصطناعي."
+      "value": "{usd:MAX} دولاراً شهرياً، مع رصيد ذكاء اصطناعي شهري قدره {ai:MAX} دولاراً: نحو {replies:MAX} رد بالذكاء الاصطناعي أو نحو {videos:MAX} فيديو بالذكاء الاصطناعي."
      },
      {
       "label": "كيف يُحسب الرصيد",
-      "value": "الرصيد ميزانية واحدة، فالردود والفيديوهات بدائل لا مجموعان معاً. والأرقام تقديرات بأسعار الذكاء الاصطناعي اليوم ومقرّبة إلى الأسفل."
+      "value": "الرصيد ميزانية واحدة، فالردود والفيديوهات بدائل لا مجموعان معاً. أعداد الردود والفيديوهات تقديرية ومقرّبة إلى الأسفل. قيس عدد الردود في متاجر حقيقية، ويُحسب كل رد مع قراءة الرسائل المحيطة به."
      },
      {
       "label": "الحسابات لكل منصة",

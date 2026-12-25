@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // A story (a content video) and the other languages of a video: the script checks, the director's prompts, the plain
 // storyboard per language, the brief of a content page and the voice that reads Arabic and English.
@@ -14,7 +14,7 @@ vi.mock("@/lib/ai/kurdgg", () => ({ kurdggConfigured: () => false, kurdggJson: v
 vi.mock("@/lib/ai/proofread", () => ({ polishAdRaw: vi.fn(async (raw: unknown) => raw) }));
 vi.mock("@/lib/shop/brand-name", () => ({ brandNameOf: vi.fn(async (s: { name: string }) => s.name) }));
 vi.mock("@/lib/storage", () => ({ put: vi.fn(), head: vi.fn(), list: vi.fn(), del: vi.fn() }));
-vi.mock("@/lib/voice/tts", () => ({ speak: vi.fn() }));
+vi.mock("@/lib/voice/tts", async (orig) => ({ ...(await orig<typeof import("@/lib/voice/tts")>()), speak: vi.fn() }));
 
 import { db } from "@/lib/db";
 import { priceLineOf, loadAdBrief, type AdBrief } from "@/lib/advideo/brief";
@@ -653,15 +653,82 @@ describe("the voice of an Arabic or English video", () => {
     expect(asked).toContain("merchant/t1/advideo/j1/vo-0.wav");
   });
 
-  it("looks only for the MP3 of a Sorani clip and calls the voice with two arguments, as before", async () => {
+  it("looks for a Sorani clip of either kind (Google gives a WAV) and calls the voice with two arguments, as before", async () => {
     const asked: string[] = [];
     const args: unknown[][] = [];
     await voiceScenes({
       ...base, voice: "shilan", scenes: scenes.slice(0, 1), say: async (...a) => { args.push(a); return { audio: Buffer.from("x"), mime: "audio/mpeg" as const }; },
       existing: async (p) => { asked.push(p); return null; },
     });
-    expect(asked).toEqual(["merchant/t1/advideo/j1/vo-0.mp3"]);
+    expect(asked).toEqual(["merchant/t1/advideo/j1/vo-0.wav", "merchant/t1/advideo/j1/vo-0.mp3"]);
     expect(args[0]).toEqual(["line 0", "shilan"]);
+  });
+
+  describe("one video, one voice", () => {
+    const mp3 = (s: string) => ({ audio: Buffer.from(s), mime: "audio/mpeg" as const });
+    const wav = (s: string) => ({ audio: Buffer.from(s), mime: "audio/wav" as const });
+    beforeEach(() => {
+      vi.stubEnv("GOOGLE_AI_API_KEY", "g");
+      vi.stubEnv("ELEVENLABS_API_KEY", "e");
+      vi.stubEnv("TTS_SORANI", "eleven");
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("reads the earlier scenes again when the first voice stops halfway", async () => {
+      // Google reads the first English scene, then its daily limit is reached and ElevenLabs reads the others.
+      const said: unknown[][] = [];
+      const out = await voiceScenes({
+        ...base, voice: "male", scenes, lang: "en", kind: "story", store: async (p) => `https://blob/${p}`, existing: async () => null,
+        say: async (...a) => { said.push(a); return a[0] === "line 0" && a[3] !== "eleven" ? wav(a[0]) : mp3(a[0]); },
+      });
+      expect(out.map((o) => o.url.split(".").pop())).toEqual(["mp3", "mp3", "mp3", "mp3"]);
+      expect(out.map((o) => o.scene.voice)).toEqual(scenes.map((s) => s.voice));
+      expect(said).toHaveLength(5);
+      expect(said[4]).toEqual(["line 0", "male", { lang: "en", kind: "story" }, "eleven"]);
+    });
+
+    it("does the same for Sorani, where Google takes over, and uses a clip that is already there", async () => {
+      const said: unknown[][] = [];
+      const out = await voiceScenes({
+        ...base, voice: "shilan", scenes, store: async (p) => `https://blob/${p}`,
+        existing: async (p) => (p.endsWith("vo-1.wav") && said.length >= 4 ? "https://blob/old/vo-1.wav" : null),
+        say: async (...a) => { said.push(a); return a[3] === "gemini" || a[0] === "line 2" || a[0] === "line 3" ? wav(a[0]) : mp3(a[0]); },
+      });
+      expect(out.map((o) => o.url.split(".").pop())).toEqual(["wav", "wav", "wav", "wav"]);
+      expect(out[1].url).toBe("https://blob/old/vo-1.wav");
+      expect(said.slice(4)).toEqual([["line 0", "shilan", undefined, "gemini"]]);
+    });
+
+    it("a passing failure on one scene costs one more call of the first service, not a second reading by the other", async () => {
+      const said: unknown[][] = [];
+      let failed = false;
+      const out = await voiceScenes({
+        ...base, voice: "shilan", scenes, store: async (p) => `https://blob/${p}`, existing: async () => null,
+        // ElevenLabs did not answer once, on line 2: Google read that line.
+        say: async (...a) => { said.push(a); if (a[0] === "line 2" && !failed) { failed = true; return wav(a[0]); } return mp3(a[0]); },
+      });
+      expect(out.map((o) => o.url.split(".").pop())).toEqual(["mp3", "mp3", "mp3", "mp3"]);
+      expect(said.slice(4)).toEqual([["line 2", "shilan", undefined, "eleven"]]);
+    });
+
+    it("asks the other service when the one that read most cannot read the rest", async () => {
+      const out = await voiceScenes({
+        ...base, voice: "shilan", scenes, store: async (p) => `https://blob/${p}`, existing: async () => null,
+        // ElevenLabs read three scenes and is out of credit now; Google reads them all again.
+        say: async (t, _v, _c, only) => { if (only === "eleven") throw new Error("eleven 401 quota_exceeded"); return only === "gemini" || t === "line 3" ? wav(t) : mp3(t); },
+      });
+      expect(out.map((o) => o.url.split(".").pop())).toEqual(["wav", "wav", "wav", "wav"]);
+    });
+
+    it("keeps the video with two voices when the second one stops too", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const out = await voiceScenes({
+        ...base, voice: "male", scenes, lang: "en", kind: "story", store: async (p) => `https://blob/${p}`, existing: async () => null,
+        say: async (t, _v, _c, only) => { if (only) throw new Error("eleven 401 quota_exceeded"); return t === "line 0" ? wav(t) : mp3(t); },
+      });
+      expect(out).toHaveLength(4);
+      expect(out.map((o) => o.url.split(".").pop())).toEqual(["wav", "mp3", "mp3", "mp3"]);
+    });
   });
 
   it("fails a story whose beat can not be read, where an ad would drop the middle scene", async () => {

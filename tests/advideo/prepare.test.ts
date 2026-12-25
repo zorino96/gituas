@@ -475,6 +475,17 @@ describe("prepareAdVideo", () => {
     expect(vi.mocked(getDailyBrief).mock.calls[0][0].chosenModel).toBe("qwen/qwen3.7-flash");
   });
 
+  // The video's own charge may have crossed the line of the optional 70 %: the script of a paid video is essential work then,
+  // and only the script.
+  it("writes the script of the queued video with an essential meter, and nothing else with one", async () => {
+    m.adVideo.findUnique.mockResolvedValue(row());
+    m.adVideo.findMany.mockImplementation(async ({ where }: { where: { status?: string } }) => (where.status === "QUEUED" ? [{ id: "v1", tier: "LITE", spec: null }] : []));
+    expect(await prepareQueued(Date.now() + 60_000, 1)).toBe(1);
+    expect(vi.mocked(writeAdSpec).mock.calls[0][0].meter).toEqual({ scope: "t1", essential: true });
+    expect(vi.mocked(getDailyBrief).mock.calls[0][0].meter).toEqual({ scope: "t1" });
+    expect(vi.mocked(voiceScenes).mock.calls[0][0].meter).toEqual({ scope: "t1" });
+  });
+
   it("with no choice the writer and the planner are asked exactly as before", async () => {
     m.adVideo.findUnique.mockResolvedValue(row());
     vi.mocked(videoModelFor).mockResolvedValue(undefined);

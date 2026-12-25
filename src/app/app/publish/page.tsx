@@ -107,7 +107,7 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
         storeId: store.id,
         productStores: Object.fromEntries(products.map((p) => [p.id, p.storeId])),
         paid: lim.images > 0 || lim.videos.LITE + lim.videos.PRO > 0,
-        image: lim.images > 0 ? { on: imageEnabled(), configured: imageEnabled(), month: imgLeft.month } : null,
+        image: lim.images > 0 ? { on: imageEnabled(), configured: imageEnabled(), month: imgLeft.month, ...(imgLeft.byCredit ? { byCredit: true } : {}) } : null,
         video:
           adVideoEnabled() && lim.videos.LITE + lim.videos.PRO > 0
             ? {
@@ -115,6 +115,7 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
                 tier,
                 month: vids[tier].left,
                 day: Math.min(vids[tier].left, Math.max(0, vids.today.max - vids.today.used)),
+                ...(vids.byCredit ? { byCredit: true } : {}),
                 refs,
               }
             : null,

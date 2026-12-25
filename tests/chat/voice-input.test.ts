@@ -77,6 +77,17 @@ describe("a recording with no words in it", () => {
   });
 });
 
+describe("a recording no engine answered in time", () => {
+  it("is 'failed', not 'empty', and what the tries cost is still booked", async () => {
+    readAudio.mockResolvedValueOnce({ heard: null, unheardUsd: 0.012, silent: false });
+    const d = deps({ transcribe: realDeps.transcribe });
+    expect(await voiceToText(who, audio, "audio/webm", 5, d)).toEqual({ ok: false, code: "failed" });
+    expect(d.spend).toHaveBeenCalledWith("t1", 0.012);
+    readAudio.mockResolvedValueOnce({ heard: null, unheardUsd: 0.0062, silent: true });
+    expect(await voiceToText(who, audio, "audio/webm", 5, deps({ transcribe: realDeps.transcribe }))).toEqual({ ok: false, code: "empty" });
+  });
+});
+
 describe("errorOfCode", () => {
   it("maps server codes to screen messages", () => {
     expect(errorOfCode("empty")).toBe("empty");

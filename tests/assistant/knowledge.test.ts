@@ -1,9 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Only for the voice note number below: its module reads the database, the knowledge sheet itself does not.
+vi.mock("@/lib/db", () => ({ db: {} }));
 
 import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { AI_USD, MCP_LATER_USD, SHOP_USD, TOPUP_USD } from "@/lib/billing/prices";
 import { aiPlanFacts, buildKnowledge, planFacts } from "@/lib/assistant/knowledge";
-import { AI_PLAN_LIMITS, SHOP_LIMITS, STORE_PLANS } from "@/lib/shop/plans";
+import { AI_PLAN_LIMITS, AI_TIER_CAPS, SHOP_LIMITS, STORE_PLANS } from "@/lib/shop/plans";
+import { VOICE_NOTES_PER_BUYER_PER_DAY } from "@/lib/shop/voice-note";
 import { SHOP_ACCOUNT_CAP } from "@/lib/oauth/account-limit";
 import { SUPPORT_WHATSAPP, SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 
@@ -83,11 +87,53 @@ describe("the knowledge sheet", () => {
     expect(SHOP_LIMITS.FREE.videosPerMonth).toBe(0);
   });
 
-  it("carries the support number, the account caps and the allowance rule from the code", () => {
+  it("carries the support number, the account caps and the allowance rule from the code (from 70 percent a top-up balance pays)", () => {
     const k = buildKnowledge(ALL);
     expect(k).toContain(SUPPORT_WHATSAPP_DISPLAY);
     expect(k).toContain(`Merchant ${SHOP_ACCOUNT_CAP.MERCHANT}`);
-    expect(k).toContain("At 70 percent the optional ones stop");
+    expect(k).toContain("At 70 percent the optional ones go on only from a top-up balance, and stop without one");
+    expect(k).toContain("after that only from a top-up balance");
+    // The old rule, where only the chat could use a top-up before the whole allowance was gone, is not told any more.
+    expect(k).not.toMatch(/Until the whole allowance is used|top-up helps only this chat|spent only after the plan's allowance/);
+  });
+
+  it("gives a paid AI plan no counts: the credit is the limit, and the counts belong to the older shop plans", () => {
+    const paid = aiPlanFacts(ALL)
+      .split("\n")
+      .filter((l) => /^- (Basic|Pro|Max):/.test(l));
+    expect(paid).toHaveLength(3);
+    for (const line of paid) expect(line).toContain("no daily or monthly count of AI replies, videos, pictures, buyer voice notes: the AI credit is the only limit");
+    expect(aiPlanFacts(ALL)).not.toMatch(/Free:[^\n]*no daily or monthly count/);
+    // What is not switched on here is not named.
+    expect(aiPlanFacts({ max: true, video: false, pictures: false })).toContain("no daily or monthly count of AI replies, buyer voice notes");
+    const k = buildKnowledge(ALL);
+    expect(k).toContain("A paid Gituas AI plan (Basic, Pro, Max) has no monthly number either");
+    expect(k).toContain("below belong to these plans only: a paid Gituas AI plan has none of those counts, its AI credit is the limit.");
+    expect(k).toContain("On a paid Gituas AI plan every note is paid out of the AI credit");
+    expect(k).toContain(`at most ${VOICE_NOTES_PER_BUYER_PER_DAY} a day are read from the same buyer`);
+  });
+
+  it("keeps the newest-posts number for a paid AI plan: the heading over the older plans does not take it away", () => {
+    const newest = SHOP_LIMITS[AI_TIER_CAPS.BASIC.store].posts;
+    expect(SHOP_LIMITS[AI_TIER_CAPS.PRO.store].posts).toBeNull();
+    expect(buildKnowledge(ALL)).toContain(`The number of newest posts covered still applies to it: Basic covers the newest ${newest} posts, Pro and Max all posts.`);
+    expect(buildKnowledge({ max: false, video: true, pictures: true })).toContain(`Basic covers the newest ${newest} posts, Pro all posts.`);
+  });
+
+  it("says what stops at 70 percent: this assistant and buyers' voice notes do, the fixed replies do not", () => {
+    const k = buildKnowledge(ALL);
+    const optional = k.match(/stop without one \(([^)]*)\)/)![1];
+    expect(optional).toContain("reading buyers' voice notes");
+    expect(optional).toContain("this assistant"); // src/lib/ai/chat.ts books every call of the chat as optional work
+    expect(k).toContain("The fixed replies and the reading of buyers' typed messages go on until 100 percent, and after that only from a top-up balance.");
+    expect(k).not.toMatch(/[Tt]his assistant[^.]*until 100 percent/);
+    expect(k).toContain('From 70 percent without a balance, a message that needed an AI-written reply and has no product card also waits under "needs you" with the reason that the AI allowance is used up.');
+  });
+
+  it("names the flood stop of voice notes per shop, from the plans' own numbers", () => {
+    const n = (p: "BASIC" | "PRO" | "MAX") => AI_TIER_CAPS[p].voiceNotesPerDay.toLocaleString("en-US");
+    expect(buildKnowledge(ALL)).toContain(`reading ends for a shop at ${n("BASIC")} (Basic), ${n("PRO")} (Pro) or ${n("MAX")} (Max) notes in one day`);
+    expect(buildKnowledge({ max: false, video: true, pictures: true })).toContain(`reading ends for a shop at ${n("BASIC")} (Basic) or ${n("PRO")} (Pro) notes in one day`);
   });
 
   it("does not claim what the product does not do", () => {

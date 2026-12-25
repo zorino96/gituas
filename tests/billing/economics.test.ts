@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { aiPlanCostShare, aiPlanNetAtMarketUsd, aiPlanNetUsd, aiPlanWorstCase, aiPlanWorstCaseUsd, ASSUMPTIONS, costShare, netRevenueUsd, RENDER_USD, speechUsd, worstCaseCostUsd, worstCaseStoryCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
 import { AI_USD, checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
-import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, SHOP_LIMITS, STORE_PLANS, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
+import { countRenders } from "@/lib/ai/render-spend";
+import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, AI_VOICE_NOTES_PER_SHOP_PER_DAY, SHOP_LIMITS, STORE_PLANS, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
+
+// render-spend.ts is here for its pure counting only.
+vi.mock("@/lib/db", () => ({ db: {} }));
 
 describe("a store that uses every limit of its plan", () => {
   it("leaves a margin on every paid plan", () => {
@@ -129,36 +133,42 @@ describe("an AI plan at full use, with the videos, pictures and voice notes it u
     expect(aiPlanCostShare("MAX")).toBeLessThanOrEqual(0.7);
   });
 
-  it("gives every AI tier exactly the counts of its store twin (they are fences, the credit is the limit)", () => {
+  it("gives a paid AI tier no count of its own: the runaway stop of a test account and one sending fence a day; buyer voice notes have a lower flood stop per shop", () => {
+    const stop = SHOP_LIMITS.UNLIMITED;
     for (const [ai, twin] of [["BASIC", "MERCHANT"], ["PRO", "PRO"], ["MAX", "MAX"]] as const) {
       expect(AI_TIER_CAPS[ai]).toEqual({
         store: twin,
-        voiceNotesPerDay: SHOP_LIMITS[twin].voiceNotesPerDay,
-        videosPerMonth: SHOP_LIMITS[twin].videosPerMonth,
-        imagesPerMonth: SHOP_LIMITS[twin].imagesPerMonth,
+        repliesPerDay: SHOP_LIMITS.MAX.repliesPerDay,
+        aiVaryPerMonth: stop.aiVaryPerMonth,
+        smartPerMonth: stop.smartPerMonth,
+        voiceNotesPerDay: AI_VOICE_NOTES_PER_SHOP_PER_DAY[ai],
+        videosPerMonth: stop.videosPerMonth,
+        imagesPerMonth: stop.imagesPerMonth,
       });
     }
-    expect(AI_TIER_CAPS.FREE).toMatchObject({ voiceNotesPerDay: 0, videosPerMonth: 0, imagesPerMonth: 0 });
+    expect(AI_TIER_CAPS.FREE).toMatchObject({ smartPerMonth: 0, voiceNotesPerDay: 0, videosPerMonth: 0, imagesPerMonth: 0 });
   });
 
-  it("keeps a plan's own price above a full month of every render at the pessimistic unit costs plus its credit (the fences cannot out-spend the credit)", () => {
-    // Even if every render were paid by the shop alone (no credit), a full month of the twin's counts stays below the whole price.
+  it("never lets a plan's renders cost more than its credit, far under the runaway stop, and keeps the price above credit and infrastructure", () => {
     for (const p of ["BASIC", "PRO", "MAX"] as const) {
-      const t = AI_TIER_CAPS[p];
-      // Every video may be a story (the dearer one).
-      const renders = t.videosPerMonth * Math.max(RENDER_USD.video, RENDER_USD.story) + t.imagesPerMonth * RENDER_USD.image + t.voiceNotesPerDay * 30 * RENDER_USD.note;
-      expect(renders + aiPlanWorstCase(p).infra, p).toBeLessThan(AI_USD[p]);
+      const aiUsd = AI_PLAN_LIMITS[p].aiUsd;
+      // Each render is taken out of the credit before it is made (render-spend.ts), so the credit bounds them without a count.
+      const bought = (cost: number) => countRenders({ allowanceUsd: aiUsd, spentMicro: 0, creditUsd: 0, costUsd: cost });
+      for (const cost of Object.values(RENDER_USD)) expect(bought(cost) * cost, p).toBeLessThanOrEqual(aiUsd + 1e-9);
+      expect(bought(RENDER_USD.video), p).toBeLessThan(AI_TIER_CAPS[p].videosPerMonth);
+      expect(bought(RENDER_USD.image), p).toBeLessThan(AI_TIER_CAPS[p].imagesPerMonth);
+      expect(bought(RENDER_USD.note), p).toBeLessThan(AI_TIER_CAPS[p].voiceNotesPerDay * 30);
+      expect(aiPlanWorstCaseUsd(p), p).toBeLessThan(AI_USD[p]);
     }
   });
 
-  it("never gives an AI tier more of a feature than the store plan it stands for", () => {
+  it("gives an AI tier no less of anything than the store plan it stands for (its credit, not a count, is the limit)", () => {
     for (const p of ["BASIC", "PRO", "MAX"] as const) {
       const t = AI_TIER_CAPS[p];
       const s = SHOP_LIMITS[t.store];
-      expect(t.videosPerMonth).toBeLessThanOrEqual(s.videosPerMonth);
-      expect(t.imagesPerMonth).toBeLessThanOrEqual(s.imagesPerMonth);
-      expect(t.voiceNotesPerDay).toBeLessThanOrEqual(s.voiceNotesPerDay);
-      expect(t.videosPerMonth).toBeLessThanOrEqual(30);
+      for (const k of ["repliesPerDay", "aiVaryPerMonth", "smartPerMonth", "voiceNotesPerDay", "videosPerMonth", "imagesPerMonth"] as const) {
+        expect(t[k], `${p} ${k}`).toBeGreaterThanOrEqual(s[k]);
+      }
     }
   });
 });
@@ -189,22 +199,30 @@ describe("an AI voice note sent to a customer", () => {
 });
 
 describe("what a paid AI plan unlocks", () => {
-  it("brings the equivalent tier's caps to a Free store", () => {
-    expect(storeCaps("FREE", "BASIC")).toMatchObject({ posts: 25, repliesPerDay: 1000, aiVaryPerMonth: 150, smartPerMonth: 400, voiceNotesPerDay: AI_TIER_CAPS.BASIC.voiceNotesPerDay });
-    expect(storeCaps("FREE", "PRO")).toMatchObject({ posts: null, repliesPerDay: 5000, aiVaryPerMonth: 300, smartPerMonth: 800, voiceNotesPerDay: AI_TIER_CAPS.PRO.voiceNotesPerDay });
-    expect(storeCaps("FREE", "MAX").aiVaryPerMonth).toBe(1000);
+  it("brings the twin's posts to a Free store, and no count of what the credit pays for", () => {
+    expect(storeCaps("FREE", "BASIC")).toMatchObject({ posts: 25, repliesPerDay: 5000, byCredit: true });
+    expect(storeCaps("FREE", "PRO")).toMatchObject({ posts: null, repliesPerDay: 5000, byCredit: true });
+    for (const p of ["BASIC", "PRO", "MAX"] as const) {
+      const caps = storeCaps("FREE", p);
+      expect([caps.aiVaryPerMonth, caps.smartPerMonth, caps.voiceNotesPerDay]).toEqual([AI_TIER_CAPS[p].aiVaryPerMonth, AI_TIER_CAPS[p].smartPerMonth, AI_TIER_CAPS[p].voiceNotesPerDay]);
+    }
+    // 400 replies was the old count of BASIC: it goes past it now.
+    expect(storeCaps("FREE", "BASIC").smartPerMonth).toBeGreaterThan(401);
     expect(storeCaps("FREE", null)).toEqual(SHOP_LIMITS.FREE);
+    expect(storeCaps("MERCHANT", null).byCredit).toBeUndefined();
   });
 
   it("takes the higher of the store plan and the AI tier, never the sum", () => {
     expect(storeCaps("PRO", "BASIC").repliesPerDay).toBe(5000);
     expect(storeCaps("PRO", "BASIC").posts).toBeNull();
-    expect(storeCaps("MERCHANT", "PRO").smartPerMonth).toBe(800);
-    expect(storeCaps("MAX", "MAX").voiceNotesPerDay).toBe(SHOP_LIMITS.MAX.voiceNotesPerDay);
+    expect(storeCaps("MERCHANT", "PRO").smartPerMonth).toBe(AI_TIER_CAPS.PRO.smartPerMonth);
+    expect(storeCaps("MAX", "MAX").voiceNotesPerDay).toBe(AI_TIER_CAPS.MAX.voiceNotesPerDay);
     const both = tenantLimits(["MAX"], "MAX");
-    const alone = tenantLimits(["MAX"]);
-    expect(both.videos).toEqual(alone.videos);
-    expect(both.images).toBe(alone.images);
+    const own = planUsesOpus("MAX") ? "PRO" : "LITE";
+    expect(both.videos[own]).toBe(AI_TIER_CAPS.MAX.videosPerMonth);
+    expect(both.images).toBe(AI_TIER_CAPS.MAX.imagesPerMonth);
+    expect(both.byCredit).toBe(true);
+    expect(tenantLimits(["MAX"]).byCredit).toBeUndefined();
   });
 
   it("leaves a test account exactly as it was", () => {
@@ -218,14 +236,19 @@ describe("what a paid AI plan unlocks", () => {
     const l = tenantLimits(["FREE"], "PRO");
     expect(l.videos.LITE + l.videos.PRO).toBe(AI_TIER_CAPS.PRO.videosPerMonth);
     expect(l.images).toBe(AI_TIER_CAPS.PRO.imagesPerMonth);
+    expect(l.byCredit).toBe(true);
     const free = tenantLimits(["FREE"], null);
     expect(free.videos).toEqual({ LITE: 0, PRO: 0 });
     expect(free.images).toBe(0);
+    expect(free.byCredit).toBeUndefined();
   });
 
-  it("keeps the larger of two when a store plan has more than the AI tier", () => {
-    const l = tenantLimits(["PRO"], "BASIC");
-    expect(l.videos.LITE).toBe(SHOP_LIMITS.PRO.videosPerMonth);
-    expect(l.images).toBe(SHOP_LIMITS.PRO.imagesPerMonth);
+  it("keeps one kind of video open beside a store plan, the better one, so the daily video does not move down from Opus", () => {
+    // PRO as a store plan makes Haiku videos; an AI plan with Opus makes Opus ones: only the Opus kind is open, not counted.
+    const both = tenantLimits(["PRO"], "MAX");
+    const n = AI_TIER_CAPS.MAX.videosPerMonth;
+    expect(both.videos).toEqual(planUsesOpus("MAX") ? { LITE: 0, PRO: n } : { LITE: n, PRO: 0 });
+    expect(both.images).toBe(AI_TIER_CAPS.MAX.imagesPerMonth);
+    expect(tenantLimits(["PRO"], "BASIC").videos).toEqual({ LITE: AI_TIER_CAPS.BASIC.videosPerMonth, PRO: 0 });
   });
 });

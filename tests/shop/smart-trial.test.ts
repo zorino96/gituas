@@ -1,20 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({
-  db: { brandKit: { findUnique: vi.fn() }, product: { findMany: vi.fn() }, conversationMessage: { findMany: vi.fn() }, outboxJob: { findMany: vi.fn() } },
+  db: { brandKit: { findUnique: vi.fn() }, product: { findMany: vi.fn() }, conversationMessage: { findMany: vi.fn() }, outboxJob: { findMany: vi.fn() }, invoice: { findFirst: vi.fn() } },
 }));
 vi.mock("@/lib/shop/quota", () => ({ smartUsed: vi.fn(), countSmart: vi.fn() }));
 vi.mock("@/lib/shop/smart", async (orig) => ({ ...(await orig<typeof import("@/lib/shop/smart")>()), smartReply: vi.fn() }));
 vi.mock("@/lib/shop/smart-gate", () => ({ smartGate: vi.fn() }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ capsOfStore: vi.fn(async () => ({ smartPerMonth: 10 })) }));
 vi.mock("@/lib/billing/free-trial", () => ({ reserveTrialReply: vi.fn(), releaseTrialReply: vi.fn() }));
+vi.mock("@/lib/ai/credit", () => ({ creditOf: vi.fn() }));
 
+import { creditOf } from "@/lib/ai/credit";
 import { db } from "@/lib/db";
 import { releaseTrialReply, reserveTrialReply } from "@/lib/billing/free-trial";
 import { countSmart, smartUsed } from "@/lib/shop/quota";
 import { smartReply } from "@/lib/shop/smart";
 import { smartGate } from "@/lib/shop/smart-gate";
 import { smartTry, type SmartContext } from "@/lib/shop/smart-glue";
+import { capsOfStore } from "@/lib/shop/tenant-plans";
 
 const m = db as unknown as Record<string, Record<string, ReturnType<typeof vi.fn>>>;
 const ctx = (): SmartContext => ({
@@ -35,6 +38,7 @@ beforeEach(() => {
   m.conversationMessage.findMany.mockResolvedValue([]);
   m.outboxJob.findMany.mockResolvedValue([]);
   vi.mocked(smartUsed).mockResolvedValue(0);
+  vi.mocked(creditOf).mockResolvedValue(0);
   vi.mocked(reserveTrialReply).mockResolvedValue(true);
   vi.mocked(smartReply).mockResolvedValue(said);
 });
@@ -79,7 +83,7 @@ describe("smartTry and the Free trial", () => {
     expect(releaseTrialReply).not.toHaveBeenCalled();
   });
 
-  it("the old rules are unchanged: the plan's monthly count still stops a reply", async () => {
+  it("without a balance the plan's monthly count still stops a reply", async () => {
     gate("old");
     vi.mocked(smartUsed).mockResolvedValue(10);
     expect(await smartTry(ctx())).toBeNull();
@@ -87,6 +91,26 @@ describe("smartTry and the Free trial", () => {
     expect(await smartTry(ctx())).toEqual(said);
     expect(vi.mocked(smartReply).mock.calls[0][0].ai!.meter).toEqual({ scope: "t1" });
     expect(reserveTrialReply).not.toHaveBeenCalled();
+  });
+
+  it("a top-up balance lifts the monthly count of an older plan: the allowance or the balance pays for each reply", async () => {
+    gate("old");
+    vi.mocked(capsOfStore).mockResolvedValueOnce({ smartPerMonth: 400 } as Awaited<ReturnType<typeof capsOfStore>>);
+    vi.mocked(smartUsed).mockResolvedValue(400);
+    vi.mocked(creditOf).mockResolvedValue(0.5);
+    expect(await smartTry(ctx())).toEqual(said);
+    expect(countSmart).toHaveBeenCalledWith("s1");
+  });
+
+  it("the Free monthly count stays for a given balance, and is lifted for a bought one", async () => {
+    gate("old");
+    vi.mocked(smartUsed).mockResolvedValue(10);
+    vi.mocked(creditOf).mockResolvedValue(0.25);
+    m.invoice.findFirst.mockResolvedValue(null);
+    expect(await smartTry(ctx())).toBeNull();
+    expect(smartReply).not.toHaveBeenCalled();
+    m.invoice.findFirst.mockResolvedValue({ id: "i1" });
+    expect(await smartTry(ctx())).toEqual(said);
   });
 
   it("a top-up balance after the trial is paid per call, not stopped by the Free monthly count", async () => {

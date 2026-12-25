@@ -10,7 +10,7 @@ export const VOICE_MAX_SECONDS = 60;
 /**
  * Readings one person may make in a day. Counted for shops too (review 2026-12-08). A recording with no words in it (silence, noise)
  * is tried on every speech engine in turn and each one is billed, so it is charged to the allowance like any other (2026-12-24); only a
- * reading no engine answered is free.
+ * reading that was paid nothing (every engine refused or could not be reached) is free.
  */
 export const VOICE_PER_DAY = 40;
 export type VoiceFail = "type" | "size" | "length" | "limit" | "allowance" | "plan" | "empty" | "failed";
@@ -19,8 +19,8 @@ export type VoiceResult = { ok: true; text: string } | { ok: false; code: VoiceF
 const OK_TYPE = /^audio\/(webm|mp4|x-m4a|m4a|aac|ogg|mpeg|wav|x-wav)(;|$)/i;
 
 export interface VoiceDeps {
-  /** The words ("" when an engine was paid but heard none) and what it cost. Null when no engine answered. */
-  transcribe: (audio: Buffer, mime: string) => Promise<{ text: string; costUsd: number } | null>;
+  /** The words and what the reading cost; "" when paid but without words, `silent: false` when no engine really answered. Null when nothing was paid. */
+  transcribe: (audio: Buffer, mime: string) => Promise<{ text: string; costUsd: number; silent?: boolean } | null>;
   take: (scope: string, metric: string, wanted: number, cap: number) => Promise<number>;
   tier: (scope: string) => Promise<string | null>;
   spend: (scope: string, costUsd: number) => Promise<unknown>;
@@ -31,12 +31,12 @@ export interface VoiceDeps {
 export const realDeps: VoiceDeps = {
   transcribe: async (a, m) => {
     const r = await readAudio(a, m);
-    return r.heard ?? (r.unheardUsd > 0 ? { text: "", costUsd: r.unheardUsd } : null);
+    return r.heard ?? (r.unheardUsd > 0 ? { text: "", costUsd: r.unheardUsd, silent: r.silent } : null);
   },
   take: takeDaily,
-  tier: (scope) => chooseTier({ scope }, "haiku", { essential: true }),
+  tier: (scope) => chooseTier({ scope, essential: true }, "haiku"),
   // What the reading really cost: out of the allowance first, what goes past it out of the top-up balance.
-  spend: (scope, costUsd) => recordCostUsd({ scope }, costUsd),
+  spend: (scope, costUsd) => recordCostUsd({ scope, essential: true }, costUsd),
   subscribed: subscribedOf,
 };
 
@@ -59,5 +59,7 @@ export async function voiceToText(
   if (!t) return { ok: false, code: "failed" };
   await deps.spend(who.tenantId, t.costUsd).catch(() => undefined);
   const text = t.text.trim();
-  return text ? { ok: true, text } : { ok: false, code: "empty" };
+  if (text) return { ok: true, text };
+  // Paid tries that all timed out or were unreadable are a failed reading, not a silent recording.
+  return { ok: false, code: t.silent === false ? "failed" : "empty" };
 }

@@ -1,7 +1,7 @@
 import { storeLabelMap } from "@/lib/shop/store-labels";
 import { maxPlanOpen, usdIqdRate } from "@/lib/billing/prices";
 import { aiPlansOnSale } from "@/lib/billing/catalog";
-import { unitsFor } from "@/lib/billing/units";
+import { planUnits, topUpUnits } from "@/lib/billing/units";
 import { waylConfigured, waylEnv } from "@/lib/billing/wayl";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
@@ -53,7 +53,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const plans = aiPlansOnSale().map((d) => d.code as AiPlan).map((code) => ({
     code,
     aiUsd: AI_PLAN_LIMITS[code].aiUsd,
-    units: unitsFor(AI_PLAN_LIMITS[code].aiUsd),
+    units: planUnits(AI_PLAN_LIMITS[code].aiUsd),
     opusUsd: aiPlanOpusUsd(code),
     accounts: AI_PLAN_LIMITS[code].accounts,
     mcp: AI_PLAN_LIMITS[code].mcpUnlimited,
@@ -83,9 +83,9 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           mcpMessagesUsedThisMonth: ai.mcpMessagesUsedThisMonth,
           mcpMessagesFreeLimit: ai.mcpMessagesFreeLimit,
           allowance: ai.allowance,
-          leftUnits: ai.allowance ? unitsFor(Math.max(0, ai.allowance.totalUsd - ai.allowance.usedUsd)) : null,
-          creditUnits: ai.allowance ? unitsFor(ai.allowance.creditUsd) : null,
-          perDollar: unitsFor(1),
+          leftUnits: ai.allowance ? planUnits(ai.allowance.totalUsd, ai.allowance.usedUsd) : null,
+          creditUnits: ai.allowance ? topUpUnits(ai.allowance.creditUsd) : null,
+          perDollar: topUpUnits(1),
           plans,
         }}
       />

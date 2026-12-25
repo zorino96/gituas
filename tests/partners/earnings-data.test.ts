@@ -214,10 +214,12 @@ describe("the daily freeze", () => {
     expect((a?.frozen ?? 0) + (b?.frozen ?? 0)).toBe(2);
   });
 
-  it("a running sale becomes final the day its period ends", async () => {
+  it("a running sale becomes final when its period and the month it ended in are over", async () => {
     expect((await freezePartnerEarnings(d("2026-12-20T00:00:00Z")))?.due).toBe(2); // i1 and i6; i2 (paid 2026-11-25) ends 2026-12-25: not yet
     expect(store.earnings.some((e) => e.invoiceId === "i2")).toBe(false);
-    await freezePartnerEarnings(d("2026-12-26T00:00:00Z"));
+    await freezePartnerEarnings(d("2026-12-26T00:00:00Z")); // its period is over, but December's counters still move
+    expect(store.earnings.some((e) => e.invoiceId === "i2")).toBe(false);
+    await freezePartnerEarnings(d("2027-01-01T00:00:00Z"));
     expect(store.earnings.some((e) => e.invoiceId === "i2")).toBe(true);
   });
 

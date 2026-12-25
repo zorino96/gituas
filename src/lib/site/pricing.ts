@@ -8,7 +8,7 @@ import { MODEL_CATALOG } from "@/lib/ai/catalog";
 import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { AI_USD, MCP_LATER_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
-import { unitsFor, type Units } from "@/lib/billing/units";
+import { planUnits, topUpUnits, type Units } from "@/lib/billing/units";
 import { MAX_TG_CHANNELS, TG_ALBUM_MAX, TG_ALBUM_MIN, TG_DESC_MAX, TG_FILE_UPLOAD_MAX, TG_NAME_MAX, TG_PHOTO_UPLOAD_MAX, TG_SHORT_MAX } from "@/lib/telegram/rules";
 import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
@@ -93,7 +93,7 @@ export function planRows(): PlanRow[] {
       plan,
       price,
       aiUsd: l.aiUsd,
-      units: unitsFor(l.aiUsd),
+      units: planUnits(l.aiUsd),
       trialOrders: plan === "FREE" ? TRIAL.orders : 0,
       trialReplies: plan === "FREE" ? TRIAL.replies : 0,
       opusUsd: aiPlanOpusUsd(plan),
@@ -113,7 +113,7 @@ export function mcpRows(): McpRow[] {
 }
 
 export function topupRows(): TopupRow[] {
-  return Object.entries(TOPUP_USD).map(([code, usd]) => ({ code, usd, units: unitsFor(usd) }));
+  return Object.entries(TOPUP_USD).map(([code, usd]) => ({ code, usd, units: topUpUnits(usd) }));
 }
 
 /** The public pricing facts, all in US dollars. */

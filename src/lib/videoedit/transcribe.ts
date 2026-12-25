@@ -2,7 +2,7 @@
 // the app reads it (the same speech readers as a buyer's voice note) and counts the reading from the workspace's AI allowance, and the
 // subtitle lines can be translated with the cheapest text model. Only what we pay for is counted: a
 // silent piece was read, so it is; a reading no engine answered and a workspace with nothing left cost nothing, and a failed edit gives its
-// readings back (queue.ts giveBackSpeech).
+// readings back, a few times a month (queue.ts giveBackSpeech).
 
 import { aiForTenant } from "@/lib/ai/for-store";
 import { completeJson } from "@/lib/ai/provider";

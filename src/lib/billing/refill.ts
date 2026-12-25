@@ -70,6 +70,7 @@ export function planShare(product: "SHOP" | "AI", plan: string): { aiUsd: number
     return { aiUsd: l.aiUsd, aiOpusUsd: l.aiOpusUsd, images: l.imagesPerMonth, videosLite: opus ? 0 : l.videosPerMonth, videosPro: opus ? l.videosPerMonth : 0 };
   }
   if (!isAiPlan(plan) || plan === "FREE") return null;
+  // An AI plan has no counts (its numbers only stop a runaway loop), so giving them back simply starts the month's counters at zero.
   const opusUsd = aiPlanOpusUsd(plan);
   const tier = AI_TIER_CAPS[plan];
   return {

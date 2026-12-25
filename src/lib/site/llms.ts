@@ -33,7 +33,7 @@ function planLines(): string[] {
   });
   const mcp = f.mcp.map((m) => `- ${p.mcp.plans[m.plan].name}: ${m.price === 0 ? "free" : `${usd(m.price)} per month`}. ${p.mcp.plans[m.plan].blurb(m)}`);
   const top = f.topups.map((t) => `- Top-up pack: ${usd(t.usd)} of AI credit (${p.credit(t.units)}), never expires.`);
-  return [...plans, ``, `MCP plans:`, ...mcp, ``, `Top-ups (used after the monthly credit; AI used from them is charged at cost plus ${f.marginPct} percent):`, ...top];
+  return [...plans, ``, `MCP plans:`, ...mcp, ``, `Top-ups (the monthly credit is used first; when smart replies and videos have used their part of it, the top-up balance pays for them; AI used from a top-up is charged at cost plus ${f.marginPct} percent):`, ...top];
 }
 
 /** The newest real edit date across the registered pages and the guides (ISO). */

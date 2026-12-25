@@ -82,6 +82,8 @@ export interface Usage {
   smartLimit: number;
   /** A new Free workspace: its AI replies follow the Free trial (the note above), not the plan's monthly count. */
   smartTrial: boolean;
+  /** A paid AI plan: the AI credit is the limit. `cap`, `aiLimit` and `smartLimit` are then only stops for a runaway loop, never shown. */
+  byCredit?: boolean;
 }
 
 export type Message = { ok: boolean; text: string } | null;

@@ -10,16 +10,16 @@
 // No address ever comes from the caller. A voice note's words are stored on the row ("[audio] words") once heard, like voice-note.ts does, and
 // are charged like it ("note", given back when nothing could be heard). Text inside a file is the customer's: the caller marks it untrusted.
 import sharp from "sharp";
-import { settleNote } from "@/lib/ai/note-cost";
+import { bookUnheard, settleNote } from "@/lib/ai/note-cost";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 import { takeMonthly } from "@/lib/ai/slots";
-import { storedWords } from "@/lib/chat/voice-read";
+import { storedWords, UNPAID_SPEECH_PER_MONTH } from "@/lib/chat/voice-read";
 import { db } from "@/lib/db";
 import { metaMediaUrl } from "@/lib/meta-cdn";
 import { FB_V, loadFbCred } from "@/lib/publishers/facebook";
 import { getIgCred, V as IG_V } from "@/lib/publishers/instagram";
 import { downloadVoiceOf, voiceContent, voiceSourceOf } from "@/lib/shop/voice-note";
-import { STT_MAX_BYTES, transcribe } from "@/lib/voice/stt";
+import { STT_MAX_BYTES, readAudio } from "@/lib/voice/stt";
 import { inboxMedia, WA_MEDIA_CAPS } from "@/lib/whatsapp/media";
 import { mediaToken } from "@/lib/whatsapp/webhook";
 
@@ -116,22 +116,19 @@ export async function pictureFor(bytes: Buffer, mime: string, sticker = false): 
   }
 }
 
-/**
- * Files heard a month in a workspace whose plan has no AI credit to take the speech-to-text from (MCP Unlimited alone, Free, a comped
- * workspace). We pay for each one, and a live Instagram / Messenger note, or one with no words in it, is heard again on every call:
- * without a stop, one client in a loop would cost more than its plan pays. A silent note counts too, because it was paid for.
- */
-export const UNPAID_SPEECH_PER_MONTH = 100;
-
 /** Speech to text, charged like a voice note and given back when nothing was heard. "nocredit" = the AI allowance cannot cover it. */
 async function hear(tenantId: string, audio: Buffer, mime: string): Promise<string | "nocredit" | null> {
   const charge = await chargeRender(tenantId, "note");
   if (!charge.ok) return "nocredit";
   if (!charge.charged && !(await takeMonthly(tenantId, "file_speech_month", UNPAID_SPEECH_PER_MONTH))) return "nocredit";
-  const t = await transcribe(audio, mime).catch(() => null);
+  const { heard: t, unheardUsd } = await readAudio(audio, mime).catch(() => ({ heard: null, unheardUsd: 0 }));
   const words = t?.text?.trim();
   if (!words) {
-    if (charge.charged) await refundRender(tenantId, "note");
+    // The note's price goes back, but what the tries without words were paid stays in the books.
+    if (charge.charged) {
+      await refundRender(tenantId, "note");
+      void bookUnheard(tenantId, unheardUsd);
+    }
     return null;
   }
   if (charge.charged) void settleNote(tenantId, t!.costUsd);

@@ -55,6 +55,11 @@ vi.mock("@/lib/db", () => {
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => { Object.assign(mem.stores.get(where.id)!, data); }),
     },
     usage: {
+      upsert: async ({ where, create, update }: { where: { tenantId_month_metric: { tenantId: string; month: string; metric: string } }; create: { count: number }; update: { count: { increment: number } } }) => {
+        const w = where.tenantId_month_metric;
+        const k = `${w.tenantId}|${w.month}|${w.metric}`;
+        mem.usage.set(k, mem.usage.has(k) ? mem.usage.get(k)! + update.count.increment : create.count);
+      },
       // Just enough of Prisma's updateMany for the refill: filters on count (gt/gte/lt), data is a number or { decrement }.
       updateMany: vi.fn(async ({ where, data }: { where: { tenantId: string; month: string; metric: string; count?: { gt?: number; gte?: number; lt?: number } }; data: { count: number | { decrement: number } } }) => {
         const k = `${where.tenantId}|${where.month}|${where.metric}`;

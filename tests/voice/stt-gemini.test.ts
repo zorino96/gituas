@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { OPENROUTER_FEE } from "@/lib/ai/models";
 import { RENDER_USD } from "@/lib/billing/economics";
 import { engineReady, sttModel, sttOrder, transcribe } from "@/lib/voice/stt";
 
@@ -45,13 +46,13 @@ describe("voice input: Gemini 3.8 Flash first, old STT as the fallback", () => {
     expect(parts.find((p) => p.type === "text")?.text).toMatch(/empty string/);
   });
 
-  it("falls back to the old Pawan engine when Gemini fails", async () => {
+  it("asks Gemini a second time when it fails, and only then the old Pawan engine", async () => {
     const fetchMock = vi.fn(async (url: string | URL | Request) => (String(url).includes("openrouter.ai") ? json({ error: { type: "server_error" } }, 502) : pawanReply("hello there")));
     vi.stubGlobal("fetch", fetchMock);
     const t = await transcribe(AUDIO, "audio/ogg");
     expect(t?.engine).toBe("pawan-asr");
     expect(t?.text).toBe("hello there");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.map((c) => (String(c[0]).includes("openrouter.ai") ? "gemini" : "pawan"))).toEqual(["gemini", "gemini", "pawan"]);
   });
 
   it("falls back when Gemini times out", async () => {
@@ -92,10 +93,11 @@ describe("voice input: Gemini 3.8 Flash first, old STT as the fallback", () => {
     expect(sttOrder({ PAWAN_API_KEY: "p", OPENROUTER_API_KEY: "o", OPENROUTER_ENABLED: "0" })).toEqual(["pawan-asr"]);
   });
 
-  it("an empty answer (silence) is not a transcript from Gemini; the next engine is tried", async () => {
+  it("an empty answer (silence) is not a transcript from Gemini; the next maker is tried and Gemini is not asked again", async () => {
     const fetchMock = vi.fn(async (url: string | URL | Request) => (String(url).includes("openrouter.ai") ? orReply("") : pawanReply("")));
     vi.stubGlobal("fetch", fetchMock);
     expect(await transcribe(AUDIO, "audio/ogg")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("the size limit still applies and nothing is called", async () => {
@@ -121,7 +123,7 @@ describe("what a reading cost", () => {
   };
 
   it("is what OpenRouter says it billed", async () => {
-    expect((await read(() => billed("words", 0.0089)))?.costUsd).toBe(0.0089);
+    expect((await read(() => billed("words", 0.0089)))?.costUsd).toBeCloseTo(0.0089 * (1 + OPENROUTER_FEE), 9); // its figure leaves out its fee
   });
 
   it("is the price of a note when the figure is missing, negative, silly or not a number", async () => {
@@ -133,7 +135,7 @@ describe("what a reading cost", () => {
   it("includes an engine that answered and heard no words, not one that failed", async () => {
     const heard = await read(() => billed("", 0.0015));
     expect(heard?.engine).toBe("pawan-asr");
-    expect(heard?.costUsd).toBeCloseTo(0.0015 + RENDER_USD.note, 9);
+    expect(heard?.costUsd).toBeCloseTo(0.0015 * (1 + OPENROUTER_FEE) + RENDER_USD.note, 9);
     expect((await read(() => json({ error: { type: "server_error" } }, 502)))?.costUsd).toBe(RENDER_USD.note);
   });
 });

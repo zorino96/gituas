@@ -9,6 +9,7 @@ import { paidStoreWhere } from "@/lib/shop/plans";
 import { giveBackAutoDay } from "./auto-day";
 import { AD_CLAIM_MS, AD_MAX_TRIES, createAdVideo, prepareQueued, type Target } from "./prepare";
 import { chooseTier } from "@/lib/ai/meter";
+import { rendersLeft } from "@/lib/ai/render-spend";
 import { loadProfiles } from "@/lib/shop/profile";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { DEFAULT_ZONE, startOfDay, wallClock, zoneOf } from "@/lib/time-zone";
@@ -149,6 +150,12 @@ export async function runVideoAutomation(now = Date.now()): Promise<Record<strin
       }
       if (!(await chooseTier({ scope: s.tenantId }, "haiku").catch(() => "haiku" as const))) {
         bump("no_ai_allowance");
+        continue;
+      }
+      // On a paid AI plan there is no count to stop at: a video the credit does not cover is not started, or the day would be claimed,
+      // refused and tried again every minute, with the plan's idea reviewed (and paid for) each time.
+      if (lim.byCredit && (await rendersLeft(s.tenantId, kind === "story" ? "story" : "video")) === 0) {
+        bump("no_credit");
         continue;
       }
       // Claim the day first, so two overlapping ticks never make two videos.

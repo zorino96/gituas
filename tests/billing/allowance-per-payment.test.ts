@@ -15,17 +15,21 @@ vi.mock("@/lib/billing/wayl", async (original) => {
 });
 
 import { allowanceOf, chooseTier, CREDIT_PAID, recordCostUsd, spentOf, TOTAL } from "@/lib/ai/meter";
-import { aiPeriodOf, PERIOD_TOTAL, periodInForce, periodKey } from "@/lib/ai/period";
+import { aiPeriodOf, PERIOD_END, PERIOD_TOTAL, periodInForce, periodKey } from "@/lib/ai/period";
 import { chargeAllowance, refundAllowance } from "@/lib/ai/render-spend";
 import { confirmInvoice, startCheckout } from "@/lib/billing/invoices";
-import { TOPUP_MARGIN } from "@/lib/billing/prices";
+import { ASSUMPTIONS } from "@/lib/billing/economics";
+import { priceFor, TOPUP_MARGIN } from "@/lib/billing/prices";
 import { whatPayingDoes } from "@/lib/billing/what-paying-does";
 import { db } from "@/lib/db";
+import { computeSales, type Sale, type SaleInvoice } from "@/lib/partners/earnings-calc";
+import { periodsOf, usageOf } from "@/lib/partners/earnings";
 import { AI_PLAN_LIMITS, SHOP_LIMITS, type AiPlan } from "@/lib/shop/plans";
 import { balance, count, reset, st } from "../ai/fake-billing-db";
 
 const DAY = 86_400_000;
-const meter = { scope: "t1" };
+// Essential work, so that these cases use each allowance to its end (where optional work leaves it: tests/ai/optional-share.test.ts).
+const meter = { scope: "t1", essential: true };
 type Paid = Exclude<AiPlan, "FREE">;
 const USD = (p: Paid) => AI_PLAN_LIMITS[p].aiUsd;
 
@@ -79,9 +83,9 @@ describe("one payment, one allowance", () => {
     await bookUsd(USD("MAX"));
     at("2027-01-01T09:00:00Z");
     expect(await left()).toBe(0);
-    expect(await chooseTier(meter, "haiku", { essential: true })).toBeNull();
+    expect(await chooseTier(meter, "haiku")).toBeNull();
     st.tenant.aiCreditUsd = 1; // only the balance pays now
-    expect(await chooseTier(meter, "haiku", { essential: true })).toBe("haiku");
+    expect(await chooseTier(meter, "haiku")).toBe("haiku");
     await bookUsd(0.5);
     expect(balance()).toBeCloseTo(1 - 0.5 * (1 + TOPUP_MARGIN), 9);
     at("2027-01-05T10:00:00Z");
@@ -422,7 +426,7 @@ describe("over random histories of payments and spending", () => {
       /** Calls while they are allowed: all of them, or a random number. */
       const spend = async (all: boolean) => {
         let calls = all ? Infinity : Math.floor(r() * 6);
-        while (calls-- > 0 && (await chooseTier(meter, "haiku", { essential: true }))) spent += await bookUsd(step);
+        while (calls-- > 0 && (await chooseTier(meter, "haiku"))) spent += await bookUsd(step);
       };
       const moves = 2 + Math.floor(r() * 7);
       for (let m = 0; m < moves; m++) {
@@ -446,4 +450,73 @@ describe("over random histories of payments and spending", () => {
       expect(calendarCost(), `history ${h}`).toBe(spent);
     }
   }, 120_000);
+
+  it("a partner gets half of what the payments really left, whatever was changed, renewed or used late, and nothing stored was wrong", async () => {
+    const RATE = ASSUMPTIONS.iqdPerUsd;
+    let changes = 0;
+    for (let h = 1; h <= 200; h++) {
+      const r = rng(h * 6007);
+      at("2026-12-20T10:00:00Z");
+      reset();
+      const step = 0.2 + r() * 1.5;
+      let spent = 0;
+      /** What was used inside a paid time, the only use a payment has to carry. */
+      const spend = async () => {
+        let calls = r() < 0.3 ? 40 : Math.floor(r() * 6);
+        while (calls-- > 0 && (await aiPeriodOf("t1")) && (await chooseTier(meter, "haiku"))) spent += await bookUsd(step);
+      };
+      const sales = (): Sale[] => {
+        const rows = [...st.usage].map(([k, count]) => ({ month: k.split("|")[1], metric: k.split("|")[2], count }));
+        const paid = st.invoices.filter((i) => i.paidAt).map((i) => ({ id: i.id, product: "AI", plan: i.plan, amountIqd: priceFor("AI", i.plan as Paid)!, paidAt: i.paidAt })) as SaleInvoice[];
+        return computeSales(paid, usageOf(rows), new Date(), periodsOf(rows));
+      };
+      const stored = new Map<string, Sale>();
+      /** The daily run: a sale is stored once, the first day it is final. */
+      const day = () => {
+        for (const s of sales()) if (s.status === "earned" && !stored.has(s.invoiceId)) stored.set(s.invoiceId, s);
+      };
+      for (let m = 0; m < 3 + Math.floor(r() * 6); m++) {
+        if (m === 0 || r() < 0.6) {
+          const before = st.tenant.gituasPlan;
+          const plan = PLANS[Math.floor(r() * PLANS.length)];
+          await pay(plan);
+          if (before && before !== plan) changes++;
+        }
+        for (let d = 0, n = 1 + Math.floor(r() * 40); d < n; d++) {
+          if (r() < 0.2) await spend();
+          later(DAY);
+          day();
+        }
+      }
+      // Until everything is over: the longest converted time is a few hundred days, and it can be used to its last day.
+      for (let d = 0; d < 700 && stored.size < st.invoices.length; d++) {
+        if (r() < 0.05) await spend();
+        later(DAY);
+        day();
+      }
+      expect(stored.size, `history ${h}`).toBe(st.invoices.length);
+      expect([...stored.values()], `history ${h}: what was stored is still what the books say`).toEqual(sales());
+      const parts = (key: string) => [...stored.values()].reduce((n, s) => n + s.parts.find((p) => p.key === key)!.iqd, 0);
+      const total = (f: (s: Sale) => number) => [...stored.values()].reduce((n, s) => n + f(s), 0);
+      const tolerance = 2 * stored.size;
+      expect(Math.abs(parts("ai") - (spent / 1e6) * RATE), `history ${h}: every dollar is on one sale`).toBeLessThanOrEqual(tolerance);
+      const left = total((s) => s.revenueIqd - s.feeIqd) - parts("infra") - (spent / 1e6) * RATE;
+      expect(Math.abs(total((s) => s.shareIqd) - left / 2), `history ${h}: half of what is left`).toBeLessThanOrEqual(tolerance);
+    }
+    expect(changes).toBeGreaterThan(100);
+  }, 240_000);
+
+  it("writes down when the time of each payment ends, and its counter from the start", async () => {
+    await pay("BASIC");
+    const first = (await aiPeriodOf("t1"))!;
+    const row = (key: string, metric: string) => st.usage.get(`t1|${key}|${metric}`);
+    expect(row(first.key, PERIOD_TOTAL)).toBe(0);
+    expect(row(first.key, PERIOD_END)).toBe(Math.ceil(first.end.getTime() / 60_000));
+    later(DAY);
+    await pay("PRO"); // the days left of BASIC are converted: longer than a month
+    const second = (await aiPeriodOf("t1"))!;
+    expect(daysAhead(second.end)).toBeGreaterThan(31);
+    expect(row(second.key, PERIOD_END)).toBe(Math.ceil(second.end.getTime() / 60_000));
+    expect(row(first.key, PERIOD_END)).toBe(Math.ceil(first.end.getTime() / 60_000));
+  });
 });

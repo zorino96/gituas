@@ -65,23 +65,37 @@ async function createImageOpenRouter(key: string, prompt: string, shape: ImageSh
     throw new ImageError("failed");
   }
   let url: unknown = null;
+  let cost: unknown = null;
+  let answered = false;
   try {
-    const body = JSON.parse(raw) as { choices?: { message?: { images?: { image_url?: { url?: unknown } }[] } }[]; usage?: { cost?: unknown } };
-    url = body.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    const body = JSON.parse(raw) as { choices?: { error?: unknown; message?: { images?: { image_url?: { url?: unknown } }[] } }[]; usage?: { cost?: unknown } };
+    const choice = body.choices?.[0];
+    answered = !!choice?.message && !choice.error;
+    url = choice?.message?.images?.[0]?.image_url?.url;
+    cost = body.usage?.cost;
     console.info("[ai-image] usage", JSON.stringify({ via: "openrouter", model, shape, ...(edit ? { edit: edit.ratio } : {}), refs: refs.length, costUsd: body.usage?.cost ?? null }));
   } catch {
     url = null;
   }
   const m = typeof url === "string" ? /^data:image\/[a-z+.-]+;base64,(.+)$/i.exec(url) : null;
-  // No picture back is how these models refuse (they answer in text instead).
-  if (!m) throw new ImageError("refused");
+  if (!m) {
+    const reported = typeof cost === "number" && Number.isFinite(cost) && cost >= 0 ? cost : null;
+    // HTTP 200 with an error in the body (or with no readable body) is a provider in trouble: no model answered and nothing was billed.
+    if (!answered && !reported) throw new ImageError("busy");
+    // No picture back is how these models refuse (they answer in text instead). That answer is billed all the same.
+    throw new ImageError("refused", reported ?? UNREPORTED_REFUSAL_USD);
+  }
   return Buffer.from(m[1], "base64");
 }
 
 export type ImageFailure = "busy" | "refused" | "config" | "failed" | "timeout";
 
+/** What a text answer instead of a picture is taken to cost when OpenRouter does not say (US dollars). */
+export const UNREPORTED_REFUSAL_USD = 0.02;
+
 export class ImageError extends Error {
-  constructor(readonly kind: ImageFailure) {
+  /** billedUsd: what a request that gave no picture was billed all the same; unset when nothing was billed. */
+  constructor(readonly kind: ImageFailure, readonly billedUsd?: number) {
     super(`image ${kind}`);
     this.name = "ImageError";
   }

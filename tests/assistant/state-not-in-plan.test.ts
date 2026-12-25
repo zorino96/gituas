@@ -22,6 +22,8 @@ vi.mock("@/lib/advideo/limits", () => ({
   workspaceVideos: vi.fn(async () => ({ LITE: { limit: 16, used: 16, left: 0 }, PRO: { limit: 0, used: 0, left: 0 }, today: { used: 0, max: 1 } })),
 }));
 
+import { workspaceVideos } from "@/lib/advideo/limits";
+import { imagesLeft } from "@/lib/ai/image-left";
 import { loadAssistantState } from "@/lib/assistant/state";
 import { tenantLimits } from "@/lib/shop/plans";
 
@@ -120,5 +122,23 @@ describe("the snapshot's plan", () => {
     expect(s.shops[0].automaticReplies).toMatch(/^off .*starts off for a new shop/);
     expect(s.shops[0].automaticReplies).not.toContain("by the owner");
     expect(s.shops.map((x) => x.autoPostsPerDay)).toEqual([undefined, 2]);
+  });
+});
+
+// A paid AI plan has no counts, and past 70% of the allowance a top-up balance still pays: the snapshot says both.
+describe("the snapshot of a paid AI plan", () => {
+  it("tells what was made and what the AI credit still pays for, never a count of the plan", async () => {
+    plans.aiPlanOf.mockResolvedValue("BASIC");
+    db.tenant.findUnique.mockResolvedValue(null);
+    plans.limitsOf.mockResolvedValue(tenantLimits(["FREE"], "BASIC"));
+    meter.allowanceOf.mockResolvedValue({ percent: 74, totalUsd: 1, creditUsd: 3 });
+    vi.mocked(workspaceVideos).mockResolvedValueOnce({ LITE: { limit: 3000, used: 17, left: 22 }, PRO: { limit: 0, used: 0, left: 0 }, today: { used: 0, max: 1 }, byCredit: true });
+    vi.mocked(imagesLeft).mockResolvedValueOnce({ month: 40, used: 7, byCredit: true });
+    const s = await loadAssistantState("t1", conns);
+    expect(s.aiAllowance).toMatchObject({ percentUsed: 74, optionalFeaturesStopAtPercent: 70, optionalFeaturesGoOnFromTopUp: true });
+    expect(s.aiVideos).toEqual({ madeThisMonth: 17, moreFromAiCredit: 22, aStoryCostsAboutTwice: true });
+    expect(s.aiPicturesLeft).toEqual({ madeThisMonth: 7, moreFromAiCredit: 40 });
+    expect(s.planHasNoCount).toMatch(/AI credit is the only limit/);
+    expect(JSON.stringify(s)).not.toContain("3000");
   });
 });

@@ -38,6 +38,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 vi.mock("@/lib/ai/render-spend", () => ({ refundAllowance: async (...a: unknown[]) => void state.refunds.push(a) }));
+vi.mock("@/lib/ai/slots", () => ({ takeMonthly: async () => true }));
 vi.mock("@/lib/storage", () => ({ presignPut: async (p: string) => `https://r2.example/${p}?sig=1`, publicUrl: (p: string) => `https://media.gituas.com/${p}` }));
 vi.mock("@/lib/hosts", () => ({ SHOP_ORIGIN: "https://gituas.com" }));
 

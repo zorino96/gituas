@@ -34,15 +34,15 @@ export class ResearchStop extends Error {
 const SHOP_LANG_NAME = { ckb: "Central Kurdish (Sorani, Arabic script)", ar: "Arabic", en: "English" } as const;
 export type ShopLang = keyof typeof SHOP_LANG_NAME;
 
-/** The workspace may spend on a call: its AI allowance (or top-up balance) is not used up. */
+/** The workspace may spend on a call: the optional share of its AI allowance is not used up, or a top-up balance pays. */
 async function gate(scope: string): Promise<void> {
   if (!(await chooseTier({ scope }, "haiku"))) throw new ResearchStop("allowance");
 }
 
 /** What the call really cost goes against the allowance: its own usage.cost, else the catalog price, plus a fixed amount for a search that stated no cost. */
-async function book(scope: string, reply: ResearchReply, web: boolean): Promise<void> {
+async function book(scope: string, reply: Pick<ResearchReply, "costUsd" | "usage" | "model">, web: boolean): Promise<void> {
   const usd = reply.costUsd ?? billedCostUsd(reply.usage, null, reply.model) + (web ? WEB_FALLBACK_USD : 0);
-  await recordCostUsd({ scope }, usd);
+  await recordCostUsd({ scope }, usd, { openrouter: true });
 }
 
 /** Time left for a call, held back a little for the save and the answer; under 8 s the research does not start. */
@@ -59,8 +59,10 @@ async function call(scope: string, deadline: number, c: Omit<Parameters<typeof c
   try {
     reply = await callResearchModel({ ...c, scope, timeoutMs });
   } catch (e) {
-    if (e instanceof ResearchCallError) throw new ResearchStop("failed");
-    throw e;
+    if (!(e instanceof ResearchCallError)) throw e;
+    // A call that timed out or answered unreadably was paid for all the same: it is booked here, once.
+    if (e.billed) await book(scope, e.billed, !!c.web).catch(() => console.error("[research] the cost of a failed call was not booked"));
+    throw new ResearchStop("failed");
   }
   await book(scope, reply, !!c.web);
   return reply;

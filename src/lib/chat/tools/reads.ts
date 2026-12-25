@@ -12,7 +12,7 @@ import { friendlyError, kuDate } from "@/app/app/format";
 import { loadConnections } from "@/app/app/data";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { ownerJobError } from "@/lib/advideo/job-error";
-import { workspaceVideos } from "@/lib/advideo/limits";
+import { workspaceVideos, type WorkspaceVideos } from "@/lib/advideo/limits";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { aiNotInPlan, allowanceComesBack, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
@@ -28,7 +28,8 @@ import { dict } from "@/lib/i18n";
 import { ordersByCity } from "@/lib/orders/stats";
 import { soonEntry } from "@/lib/platform/coming-soon";
 import { aiVaryUsed, smartUsed } from "@/lib/shop/quota";
-import { dailyCap, PLAN_SELECT, planInForceFrom, workspacePlanFrom } from "@/lib/shop/plans";
+import { countUsedUp } from "@/lib/shop/smart-room";
+import { dailyCap, NO_COUNT_NOTE, PLAN_SELECT, planInForceFrom, workspacePlanFrom } from "@/lib/shop/plans";
 import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
 import { AUDIENCE_MIN_FOLLOWERS, fetchIgDemographics, type IgBreakdown } from "@/lib/publishers/instagram-audience";
@@ -659,6 +660,10 @@ const get_insights = defineRead({
   },
 });
 
+/** About how many more videos the AI credit pays for, by each kind the plan has (one credit for both, never added together). */
+const fromCredit = (v: WorkspaceVideos) => ({ ...(v.LITE.limit > 0 ? { fastModel: v.LITE.left } : {}), ...(v.PRO.limit > 0 ? { strongModel: v.PRO.left } : {}) });
+const videosMade = (v: WorkspaceVideos): number => v.LITE.used + v.PRO.used;
+
 const list_videos = defineRead({
   name: "list_videos",
   description:
@@ -698,11 +703,13 @@ const list_videos = defineRead({
     // A plan with no AI videos (Free) has no "left this month": that is "comes with a paid plan", never "0 left, back next month".
     const notInPlan = left ? mediaNotInPlanNote({ videos: { LITE: left.LITE.limit, PRO: left.PRO.limit } }) : undefined;
     if (left && !notInPlan) {
+      // Never "N of M" where the AI credit is the only limit.
+      const said = (a: { left: number; limit: number }) => (!left.byCredit ? t.video.left(a.left, a.limit) : a.left > 0 ? t.video.leftCredit(a.left) : t.video.noneLeftCredit);
       view.unshift({
         kind: "stats",
         items: [
-          ...(left.LITE.limit > 0 ? [{ label: t.video.lite, value: t.fmt.digits(t.video.left(left.LITE.left, left.LITE.limit)) }] : []),
-          ...(left.PRO.limit > 0 ? [{ label: t.video.pro, value: t.fmt.digits(t.video.left(left.PRO.left, left.PRO.limit)) }] : []),
+          ...(left.LITE.limit > 0 ? [{ label: t.video.lite, value: t.fmt.digits(said(left.LITE)) }] : []),
+          ...(left.PRO.limit > 0 ? [{ label: t.video.pro, value: t.fmt.digits(said(left.PRO)) }] : []),
         ],
       });
     }
@@ -710,7 +717,8 @@ const list_videos = defineRead({
       data: compact({
         available: true,
         aiVideosNotIncludedInThisPlan: notInPlan ? `${notInPlan} Offer the Upgrade (get_plan).` : undefined,
-        leftThisMonth: left && !notInPlan ? { fastModel: left.LITE.left, strongModel: left.PRO.left } : undefined,
+        leftThisMonth: left && !notInPlan && !left.byCredit ? { fastModel: left.LITE.left, strongModel: left.PRO.left } : undefined,
+        ...(left?.byCredit && !notInPlan ? { madeThisMonth: videosMade(left), moreFromAiCredit: fromCredit(left), aStoryCostsAboutTwice: true, planHasNoCount: NO_COUNT_NOTE } : {}),
         // Only when a video that failed after its voice was paid blocks new videos until tomorrow; there is no per-day count.
         blockedUntilTomorrow: left && !notInPlan && left.today.used >= left.today.max ? true : undefined,
         videos: rows.map((j) => videoForModel(toVideo(j, dict("en").video.errors))),
@@ -800,7 +808,7 @@ const get_settings = defineRead({
 const get_plan_usage = defineRead({
   name: "get_plan_usage",
   description:
-    "Reads the plan and how much of it is used: activePlan (THE plan of this workspace, the one to name) and its end date, replies sent today, smart replies and AI variations used this month, automatic posts, the AI allowance used (optional features stop at 70%), the Gituas AI plan with its top-up credit left, the MCP plan (30 posts, 100 comment replies and 100 messages a month on Free, reading free up to a fair-use limit), and the AI videos and pictures left. Use it when asked what the plan includes, how many accounts it allows, what is left of it, or why something stopped: the person gets a plan card with accounts used against allowed and an Upgrade button (the payment itself stays on the billing page). It takes no arguments.",
+    "Reads the plan and how much of it is used: activePlan (THE plan of this workspace, the one to name) and its end date, replies sent today, smart replies and AI variations used this month, automatic posts, the AI allowance used (without a top-up balance the optional features stop at 70%), the Gituas AI plan with its top-up credit left, the MCP plan (30 posts, 100 comment replies and 100 messages a month on Free, reading free up to a fair-use limit), and the AI videos and pictures left. Use it when asked what the plan includes, how many accounts it allows, what is left of it, or why something stopped: the person gets a plan card with accounts used against allowed and an Upgrade button (the payment itself stays on the billing page). It takes no arguments.",
   schema: noArgs,
   kinds: SHOP,
   permission: "configure",
@@ -837,6 +845,16 @@ const get_plan_usage = defineRead({
       loadAiBilling(ctx.tenantId),
       aiPlanOf(ctx.tenantId),
     ]);
+    // The older plans' monthly count of smart replies is used up, but a top-up balance pays for more: the two numbers alone read as stopped.
+    const smartGoesOn = await Promise.all(
+      stores.map(async (s, i) => {
+        const caps = planInForceFrom(s, aiPlan, now).caps;
+        if (caps.byCredit || perShop[i].smart < caps.smartPerMonth) return false;
+        return !(await countUsedUp({ ...s, tenantId: ctx.tenantId }).catch(() => true));
+      }),
+    );
+    const counted = (used: number, limit: number | undefined): { used: number; limit?: number } => (limit === undefined ? { used } : { used, limit });
+    const ofText = (c: { used: number; limit?: number }): string => (c.limit === undefined ? t.fmt.num(c.used) : `${t.fmt.num(c.used)} / ${t.fmt.num(c.limit)}`);
     const shops = stores.map((s, i) => {
       const p = planInForceFrom(s, aiPlan, now);
       const lim = p.caps;
@@ -850,9 +868,11 @@ const get_plan_usage = defineRead({
         olderShopPlan: byAi && p.own !== "FREE" ? p.own : undefined,
         paidUntil: until ? (baghdadIso(until)?.slice(0, 10) ?? null) : null,
         planDaysRanOut: p.lapsed && !byAi,
-        repliesToday: { used: use.sentToday, limit: dailyCap(p.own, s.dailyCap, p.ai) },
-        smartRepliesThisMonth: { used: use.smart, limit: lim.smartPerMonth },
-        aiVariationsThisMonth: { used: use.aiVaried, limit: lim.aiVaryPerMonth },
+        // On a paid AI plan these have no count (lim.byCredit): only what was used is told.
+        repliesToday: counted(use.sentToday, lim.byCredit ? undefined : dailyCap(p.own, s.dailyCap, p.ai)),
+        smartRepliesThisMonth: counted(use.smart, lim.byCredit ? undefined : lim.smartPerMonth),
+        ...(smartGoesOn[i] ? { smartRepliesGoOnFromTopUp: true } : {}),
+        aiVariationsThisMonth: counted(use.aiVaried, lim.byCredit ? undefined : lim.aiVaryPerMonth),
         automatedPosts: { active: use.activePosts, limit: lim.posts ?? "all" },
       };
     });
@@ -861,9 +881,9 @@ const get_plan_usage = defineRead({
       kind: "stats" as const,
       title: `${s.name} · ${planLabel(plan, ctx.lang)}${s.paidUntil ? ` · ${t.billing.activeUntil(kuDate(s.paidUntil, t))}` : ""}`,
       items: [
-        { label: w.repliesToday, value: `${t.fmt.num(s.repliesToday.used)} / ${t.fmt.num(s.repliesToday.limit)}` },
-        { label: t.billing.features.label.shopSmart, value: `${t.fmt.num(s.smartRepliesThisMonth.used)} / ${t.fmt.num(s.smartRepliesThisMonth.limit)}` },
-        { label: t.billing.features.label.shopAi, value: `${t.fmt.num(s.aiVariationsThisMonth.used)} / ${t.fmt.num(s.aiVariationsThisMonth.limit)}` },
+        { label: w.repliesToday, value: ofText(s.repliesToday) },
+        { label: t.billing.features.label.shopSmart, value: ofText(s.smartRepliesThisMonth) },
+        { label: t.billing.features.label.shopAi, value: ofText(s.aiVariationsThisMonth) },
         { label: t.automation.activePosts, value: `${t.fmt.num(perShop[i].activePosts)} / ${typeof s.automatedPosts.limit === "number" ? t.fmt.num(s.automatedPosts.limit) : t.automation.allPosts}` },
       ],
       href: "/app/billing",
@@ -873,10 +893,21 @@ const get_plan_usage = defineRead({
     const noAllowance = aiNotInPlan(allowance);
     const media = mediaNotInPlan(limits);
     const mediaNote = mediaNotInPlanNote(limits, { videos: adVideoEnabled() });
+    // A paid AI plan has no monthly counts: the videos and pictures left are what the AI credit still pays for.
+    const byCredit = !!limits.byCredit;
+    const videosFromCredit = videos?.byCredit ? Math.max(videos.LITE.left, videos.PRO.left) : 0;
     const wide = [
       ...(allowance && !noAllowance ? [{ label: w.aiUsed, value: `${t.fmt.num(allowance.percent)}%` }] : []),
-      ...(videos && !media.videos ? [{ label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }] : []),
-      ...(pictures && !media.pictures ? [{ label: w.picturesLeft, value: t.fmt.num(pictures.month) }] : []),
+      ...(videos && !media.videos
+        ? [videos.byCredit
+            ? { label: t.publish.ai.videoTab, value: t.fmt.digits(videosFromCredit > 0 ? t.video.leftCredit(videosFromCredit) : t.video.noneLeftCredit) }
+            : { label: w.videosLeft, value: `${t.fmt.num(videos.LITE.left + videos.PRO.left)}` }]
+        : []),
+      ...(pictures && !media.pictures
+        ? [pictures.byCredit
+            ? { label: t.publish.ai.imageTab, value: t.fmt.digits(pictures.month > 0 ? t.publish.ai.imagesLeftCredit(pictures.month) : t.publish.ai.errors.limitCredit) }
+            : { label: w.picturesLeft, value: t.fmt.num(pictures.month) }]
+        : []),
     ];
     const names: [string, string][] = [["META_FACEBOOK", "Facebook"], ["META_INSTAGRAM", "Instagram"], ["TIKTOK", "TikTok"], ["YOUTUBE", "YouTube"]];
     const cap = accts?.cap ?? null;
@@ -913,10 +944,18 @@ const get_plan_usage = defineRead({
           aiAllowancePercentUsed: noAllowance ? undefined : allowance?.percent,
           aiAllowanceFullAgain: allowance && !noAllowance ? allowanceComesBack(allowance) : undefined,
           optionalAiFeaturesStopAtPercent: Math.round(OPTIONAL_SHARE * 100),
-          aiVideosLeftThisMonth: media.videos ? undefined : videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,
+          // They stop there only without a top-up balance: with one they go on from it.
+          optionalFeaturesGoOnFromTopUp: allowance && allowance.creditUsd > 0 ? true : undefined,
+          planHasNoCount: byCredit ? NO_COUNT_NOTE : undefined,
+          aiVideosLeftThisMonth: media.videos || byCredit ? undefined : videos ? { fastModel: videos.LITE.left, strongModel: videos.PRO.left } : undefined,
+          aiVideosMadeThisMonth: !media.videos && videos?.byCredit ? videosMade(videos) : undefined,
+          aiVideosMoreFromAiCredit: !media.videos && videos?.byCredit ? fromCredit(videos) : undefined,
+          aStoryCostsAboutTwice: !media.videos && videos?.byCredit ? true : undefined,
           aiVideosBlockedUntilTomorrow: !media.videos && videos && videos.today.used >= videos.today.max ? true : undefined,
-          aiPicturesLeft: !media.pictures && pictures ? { thisMonth: pictures.month } : undefined,
-          aiPicturesPerMonth: limits.images || undefined,
+          aiPicturesLeft: !media.pictures && !byCredit && pictures ? { thisMonth: pictures.month } : undefined,
+          aiPicturesMadeThisMonth: !media.pictures && pictures?.byCredit ? pictures.used : undefined,
+          aiPicturesMoreFromAiCredit: !media.pictures && pictures?.byCredit ? pictures.month : undefined,
+          aiPicturesPerMonth: byCredit ? undefined : limits.images || undefined,
           aiMonthlyCreditUsd: al ? al.totalUsd : undefined,
           aiMonthlyCreditUsedUsd: al ? Math.round(al.usedUsd * 100) / 100 : undefined,
           aiTopUpBalanceUsd: al ? Math.round(al.creditUsd * 100) / 100 : undefined,

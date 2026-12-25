@@ -78,33 +78,45 @@ describe("spending: allowance first, then the balance", () => {
     expect((await allowanceOf({ scope: "t1" })).totalUsd).toBe(AI_PLAN_LIMITS.BASIC.aiUsd);
   });
 
-  it("charges only the part past the allowance, at cost plus the margin", async () => {
+  it("charges an essential call only for the part past the whole allowance, at cost plus the margin", async () => {
     onPlan("BASIC", 5);
     st.usage.set(key("ai_micro"), AI_PLAN_LIMITS.BASIC.aiUsd * 1e6 - 1000);
-    await recordSpend({ scope: "t1" }, "haiku", 20_000, 2000); // 3000 micro-dollars: 1000 inside, 2000 over
+    await recordSpend({ scope: "t1", essential: true }, "haiku", 20_000, 2000); // 3000 micro-dollars: 1000 inside, 2000 over
     expect(st.tenant.aiCreditUsd).toBeCloseTo(5 - (2000 / 1e6) * (1 + TOPUP_MARGIN), 9);
+  });
+
+  it("charges an optional call for the part past the optional share: the rest of the allowance stays for essential work", async () => {
+    onPlan("BASIC", 5);
+    const share = AI_PLAN_LIMITS.BASIC.aiUsd * 1e6 * 0.7;
+    st.usage.set(key("ai_micro"), share - 1000);
+    await recordSpend({ scope: "t1" }, "haiku", 20_000, 2000);
+    expect(st.tenant.aiCreditUsd).toBeCloseTo(5 - (2000 / 1e6) * (1 + TOPUP_MARGIN), 9);
+    expect(st.usage.get(key("ai_micro"))).toBe(share);
+    expect(st.usage.get(key("ai_micro_credit"))).toBe(2000);
   });
 
   it("keeps Haiku going on the balance after the allowance, never Opus, and stops at an empty balance", async () => {
     onPlan("MAX", 1);
     st.usage.set(key("ai_micro"), AI_PLAN_LIMITS.MAX.aiUsd * 1e6);
-    expect(await chooseTier({ scope: "t1" }, "opus", { essential: true })).toBe("haiku");
+    expect(await chooseTier({ scope: "t1", essential: true }, "opus")).toBe("haiku");
     st.tenant.aiCreditUsd = 0;
-    expect(await chooseTier({ scope: "t1" }, "haiku", { essential: true })).toBeNull();
+    expect(await chooseTier({ scope: "t1", essential: true }, "haiku")).toBeNull();
   });
 
-  it("keeps the essential reserve: a balance does not let optional calls past the optional share", async () => {
+  it("pays optional calls past the optional share from the balance alone: without one the rest is kept for essential work", async () => {
     onPlan("BASIC", 5);
     const full = AI_PLAN_LIMITS.BASIC.aiUsd * 1e6;
     st.usage.set(key("ai_micro"), full * 0.7 + 1);
-    expect(await chooseTier({ scope: "t1" }, "haiku")).toBeNull();
-    expect(await chooseTier({ scope: "t1" }, "haiku", { essential: true })).toBe("haiku");
-    // Once the whole allowance is spent the balance pays, for optional and essential calls alike.
-    st.usage.set(key("ai_micro"), full);
-    expect(await chooseTier({ scope: "t1" }, "haiku")).toBe("haiku");
-    expect(await chooseTier({ scope: "t1" }, "haiku", { essential: true })).toBe("haiku");
+    expect(await chooseTier({ scope: "t1" }, "haiku")).toBe("haiku"); // the balance pays
     st.tenant.aiCreditUsd = 0;
     expect(await chooseTier({ scope: "t1" }, "haiku")).toBeNull();
+    expect(await chooseTier({ scope: "t1", essential: true }, "haiku")).toBe("haiku"); // the allowance pays
+    // Once the whole allowance is spent only a balance pays, for optional and essential calls alike.
+    st.usage.set(key("ai_micro"), full);
+    expect(await chooseTier({ scope: "t1", essential: true }, "haiku")).toBeNull();
+    st.tenant.aiCreditUsd = 5;
+    expect(await chooseTier({ scope: "t1" }, "haiku")).toBe("haiku");
+    expect(await chooseTier({ scope: "t1", essential: true }, "haiku")).toBe("haiku");
   });
 
   it("never lets the balance go below zero", async () => {

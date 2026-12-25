@@ -24,11 +24,8 @@ export interface RenewWords {
   /** The e-mail. */
   brand: string;
   subjectEnds: (name: string, when: string) => string;
-  subjectLow: string;
   endsOn: (name: string, date: string) => string;
   renewLine: string;
-  lowLine: string;
-  lowHint: string;
   topUp: string;
   safe: string;
   why: string;
@@ -52,11 +49,8 @@ export const RENEW_WORDS: Record<Lang, RenewWords> = {
 
     brand: "گیتواس",
     subjectEnds: (name, when) => `${name} ${when} تەواو دەبێت — گیتواس`,
-    subjectLow: "باڵانسی AIی گیتواست نزیکە تەواو بێت",
     endsOn: (name, date) => `${name} لە ${date} تەواو دەبێت.`,
     renewLine: "بۆ ئەوەی بەردەوام بێت، بە یەک کرتە نوێی بکەرەوە.",
-    lowLine: "کەمتر لە ١٥٪ی باڵانسی AI ـەکەت ماوە.",
-    lowHint: "کە تەواو بوو، کارەکانی AI دەوەستن. بۆ ئەوەی ئێستا بەردەوام بیت، پلانی AI نوێ بکەرەوە یان بیگۆڕە، یان باڵانس زیاد بکە. بڵاوکردنەوە و داواکارییەکان هەر کار دەکەن.",
     topUp: "زیادکردنی باڵانس",
     safe: "ئەم بەستەرە تەنها لاپەڕەی پشتڕاستکردنەوە دەکاتەوە. هیچ پارەیەک وەرناگیرێت تا خۆت لەوێ پارەدان پشتڕاست بکەیتەوە.",
     why: "ئەمە ئاگادارکردنەوەی خزمەتگوزارییە بۆ پلانێک کە پارەت بۆ داوە، و بۆ هەر ماوەیەک تەنها جارێک دەنێردرێت.",
@@ -78,11 +72,8 @@ export const RENEW_WORDS: Record<Lang, RenewWords> = {
 
     brand: "Gituas",
     subjectEnds: (name, when) => `تنتهي ${name} ${when} — Gituas`,
-    subjectLow: "رصيد الذكاء الاصطناعي في Gituas يوشك على النفاد",
     endsOn: (name, date) => `تنتهي ${name} بتاريخ ${date}.`,
     renewLine: "لتستمر دون انقطاع، جدّدها بنقرة واحدة.",
-    lowLine: "تبقّى أقل من ١٥٪ من رصيد الذكاء الاصطناعي.",
-    lowHint: "عند نفاده تتوقف أعمال الذكاء الاصطناعي. للمتابعة الآن جدّد باقة الذكاء الاصطناعي أو غيّرها، أو اشحن رصيدك. النشر والطلبات تعمل كما هي.",
     topUp: "شحن رصيد",
     safe: "يفتح هذا الرابط صفحة التأكيد فقط. لن يُخصم أي مبلغ حتى تؤكد الدفع بنفسك هناك.",
     why: "هذه رسالة خدمة عن خطة دفعت ثمنها، وتُرسل مرة واحدة لكل فترة.",
@@ -104,11 +95,8 @@ export const RENEW_WORDS: Record<Lang, RenewWords> = {
 
     brand: "Gituas",
     subjectEnds: (name, when) => `Your ${name} ends ${when} — Gituas`,
-    subjectLow: "Your Gituas AI credit is running low",
     endsOn: (name, date) => `Your ${name} ends on ${date}.`,
     renewLine: "To keep it running, renew with one tap.",
-    lowLine: "Less than 15% of your AI credit is left.",
-    lowHint: "When it is used up, AI work pauses. Renew or change your AI plan, or top up your balance, to go on now. Posting and orders keep working.",
     topUp: "Top up",
     safe: "This link only opens the confirmation page. Nothing is charged until you confirm the payment there.",
     why: "This is a service notice about a plan you paid for. It is sent once for each period.",

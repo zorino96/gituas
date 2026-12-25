@@ -85,13 +85,13 @@ describe("the monthly allowance of a workspace", () => {
   it("lets a workspace with the Opus plan use Opus until its Opus part is gone, then Haiku, then nothing", async () => {
     as("MAX");
     const m = { scope: "t1" };
-    expect(await chooseTier(m, "opus", { essential: true })).toBe("opus");
+    expect(await chooseTier({ ...m, essential: true }, "opus")).toBe("opus");
     rows.set(key("t1", "ai_micro"), SHOP_LIMITS.MAX.aiOpusUsd * 1e6);
     rows.set(key("t1", "ai_micro_opus"), SHOP_LIMITS.MAX.aiOpusUsd * 1e6);
-    expect(await chooseTier(m, "opus", { essential: true })).toBe("haiku");
+    expect(await chooseTier({ ...m, essential: true }, "opus")).toBe("haiku");
     rows.set(key("t1", "ai_micro"), SHOP_LIMITS.MAX.aiUsd * 1e6);
-    expect(await chooseTier(m, "opus", { essential: true })).toBeNull();
-    expect(await chooseTier(m, "haiku", { essential: true })).toBeNull();
+    expect(await chooseTier({ ...m, essential: true }, "opus")).toBeNull();
+    expect(await chooseTier({ ...m, essential: true }, "haiku")).toBeNull();
   });
 
   it("never gives Opus to a workspace without the Opus plan", async () => {
@@ -109,9 +109,9 @@ describe("the monthly allowance of a workspace", () => {
     rows.set(key("t3", "ai_micro"), Math.ceil(cap * OPTIONAL_SHARE));
     expect(await chooseTier({ scope: "t3" }, "haiku")).toBeNull();
     // Labelling a buyer's message still goes on until the whole allowance is used.
-    expect(await chooseTier({ scope: "t3" }, "haiku", { essential: true })).toBe("haiku");
+    expect(await chooseTier({ scope: "t3", essential: true }, "haiku")).toBe("haiku");
     rows.set(key("t3", "ai_micro"), cap);
-    expect(await chooseTier({ scope: "t3" }, "haiku", { essential: true })).toBeNull();
+    expect(await chooseTier({ scope: "t3", essential: true }, "haiku")).toBeNull();
   });
 
   it("is the workspace's, not each store's: paid stores add up and free stores count once", async () => {

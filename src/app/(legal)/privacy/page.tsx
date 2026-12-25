@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "privacy") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
       <Translations page="privacy" />
-      <Updated date="December 23, 2026" />
+      <Updated date="December 26, 2026" />
 
       <Lead>
         This policy covers Gituas (gituas.com), a tool for shops and creators to publish to their own
@@ -329,10 +329,11 @@ export default function PrivacyPage() {
           </LI>
         )}
         <LI>
-          <Strong>Voice-over.</Strong> Text-to-speech reads the script of a
-          shop&rsquo;s AI ad video aloud: Sorani Kurdish is read by Pawan.Krd, while Arabic and English are
-          read by Google&rsquo;s Gemini 2.5 Flash text-to-speech, which we call directly through the Google AI API
-          (not through OpenRouter).
+          <Strong>Voice-over.</Strong> Text-to-speech reads aloud the script of a shop&rsquo;s AI ad
+          video, and a voice message that a shop asks the assistant to send: Sorani Kurdish is read by
+          ElevenLabs, while Arabic and English are read by Google&rsquo;s Gemini 2.5 Flash text-to-speech,
+          which we call directly through the Google AI API (not through OpenRouter). When one of the two does
+          not answer, the other one reads the text. They receive only the text that is read aloud.
         </LI>
         <LI>
           <Strong>Hosting and storage.</Strong> Railway runs the application, on servers in the United

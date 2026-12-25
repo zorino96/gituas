@@ -1,5 +1,6 @@
-// The daily step that freezes what partners earned. A sale whose paid period has ended is written once into PartnerEarning (keyed by the
-// invoice id), so a later change in the cost rules or in the price lists never rewrites what a partner was shown as final.
+// The daily step that freezes what partners earned. A sale whose figures are final (its paid period has ended, and for a sale that reads the
+// calendar counters the month it ended in is over, and nothing of it is still being used in a later plan: earnings-calc.ts, "Status") is written once into PartnerEarning, keyed by the invoice id, so a
+// later change in the cost rules or in the price lists never rewrites what a partner was shown as final.
 // Called from the billing cron, guarded by PARTNERS_ENABLED and never blocking: it never throws, and a failure only means the same sales
 // are tried again tomorrow (until then they are still shown, computed live).
 

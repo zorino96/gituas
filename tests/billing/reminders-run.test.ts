@@ -9,7 +9,6 @@ const m = vi.hoisted(() => ({
   reminders: [] as Row[],
   sent: [] as { to: string; subject: string; html: string }[],
   sendOk: true,
-  allowance: { totalUsd: 10, usedUsd: 0, creditUsd: 0 },
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -41,7 +40,6 @@ vi.mock("@/lib/mailer", async (orig) => ({
     return { ok: m.sendOk };
   }),
 }));
-vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => m.allowance) }));
 
 import { buildDue, itemsFromRows, renewalItemsOf, runReminders } from "@/lib/billing/reminders-run";
 
@@ -70,7 +68,6 @@ beforeEach(() => {
   m.reminders = [];
   m.sent = [];
   m.sendOk = true;
-  m.allowance = { totalUsd: 10, usedUsd: 0, creditUsd: 0 };
 });
 
 describe("which plans are reminded", () => {
@@ -110,28 +107,13 @@ describe("the e-mail due", () => {
       new Map([["AI|", "PRO"]]),
       NOW,
     );
-    const [en] = buildDue({ tenantId: "t1", email: "a@b.c", lang: "en" }, items, NOW, null);
+    const [en] = buildDue({ tenantId: "t1", email: "a@b.c", lang: "en" }, items, NOW);
     expect(en.kind).toBe("D3");
     expect(en.message.subject).toBe("Your AI plan (Pro) ends in 3 days — Gituas");
     expect(en.message.text).toContain("https://gituas.com/app/billing/confirm?product=AI&plan=PRO&ws=t1");
-    const [ar] = buildDue({ tenantId: "t1", email: "a@b.c", lang: "ar" }, items, NOW, null);
+    const [ar] = buildDue({ tenantId: "t1", email: "a@b.c", lang: "ar" }, items, NOW);
     expect(ar.message.html).toContain('lang="ar" dir="rtl"');
     expect(ar.message.subject).toContain("الذكاء الاصطناعي");
-  });
-
-  it("a low credit inside a paid period is once per that period: a payment in the same month may run low again", () => {
-    const due = (startsAgain: Date) => buildDue({ tenantId: "t1", email: "a@b.c", lang: "en" }, [], NOW, { totalUsd: 10, usedUsd: 9, creditUsd: 0, startsAgain })[0].periodEnd.toISOString();
-    expect(due(at("2027-01-05T10:00:00Z"))).toBe("2027-01-05T10:00:00.000Z");
-    expect(due(at("2027-01-17T10:00:00Z"))).toBe("2027-01-17T10:00:00.000Z");
-  });
-
-  it("a low credit adds one reminder per usage month; a plenty-of-credit plan adds none", () => {
-    const low = buildDue({ tenantId: "t1", email: "a@b.c", lang: "en" }, [], NOW, { totalUsd: 10, usedUsd: 9, creditUsd: 0 });
-    expect(low).toHaveLength(1);
-    expect(low[0].kind).toBe("LOW_CREDIT");
-    expect(low[0].periodEnd.toISOString()).toBe("2027-01-01T00:00:00.000Z");
-    expect(low[0].message.text).toContain("product=CREDITS&plan=CREDITS_5");
-    expect(buildDue({ tenantId: "t1", email: "a@b.c", lang: "en" }, [], NOW, { totalUsd: 10, usedUsd: 2, creditUsd: 0 })).toEqual([]);
   });
 });
 
@@ -216,7 +198,7 @@ describe("the daily run", () => {
     expect(m.sent[0].html).toContain('lang="ckb"');
   });
 
-  it("reminds a shop plan with the store in the link, and a low AI credit once a month", async () => {
+  it("reminds a shop plan with the store in the link; the AI credit has its own notice (ai-room.ts), not a reminder", async () => {
     m.tenants = [
       tenant({
         gituasPlan: "BASIC",
@@ -225,10 +207,9 @@ describe("the daily run", () => {
       }),
     ];
     m.invoices = [paidShop, { ...paidAi, plan: "BASIC" }];
-    m.allowance = { totalUsd: 4, usedUsd: 3.9, creditUsd: 0 };
     const r = await runReminders(NOW);
-    expect(r.sent).toBe(2);
-    expect(m.reminders.map((x) => `${x.kind}:${x.product}`).sort()).toEqual(["D1:SHOP", "LOW_CREDIT:AI"]);
+    expect(r.sent).toBe(1);
+    expect(m.reminders.map((x) => `${x.kind}:${x.product}`)).toEqual(["D1:SHOP"]);
     expect(m.sent.find((s) => s.subject.includes("Bazaar") || s.html.includes("Bazaar"))).toBeTruthy();
     expect((await runReminders(NOW)).sent).toBe(0);
   });

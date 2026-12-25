@@ -46,7 +46,7 @@ describe("completeJson", () => {
     vi.mocked(kg.kurdggJson).mockResolvedValue(ok());
     const m = { scope: "t1" };
     await completeJson({ ...call, tier: "opus", meter: m });
-    expect(meter.chooseTier).toHaveBeenCalledWith(m, "opus", { essential: undefined });
+    expect(meter.chooseTier).toHaveBeenCalledWith(m, "opus");
     expect(vi.mocked(kg.kurdggJson).mock.calls[0][2]).toBe("haiku");
     expect(meter.recordSpend).toHaveBeenCalledWith(m, "haiku", 1000, 100);
   });
@@ -83,11 +83,12 @@ describe("completeJson", () => {
     expect(meter.recordSpend).toHaveBeenCalledTimes(2);
   });
 
-  it("lets an essential call use the whole allowance", async () => {
+  it("lets an essential call use the whole allowance: the check and the booking are told on the same meter", async () => {
     vi.mocked(meter.chooseTier).mockResolvedValue("haiku");
     vi.mocked(kg.kurdggJson).mockResolvedValue(ok());
     await completeJson({ ...call, meter: { scope: "t1" }, essential: true });
-    expect(meter.chooseTier).toHaveBeenCalledWith({ scope: "t1" }, "haiku", { essential: true });
+    expect(meter.chooseTier).toHaveBeenCalledWith({ scope: "t1", essential: true }, "haiku");
+    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1", essential: true }, "haiku", 1000, 100);
   });
 
   it("never makes an Opus call that is not counted against a workspace", async () => {
@@ -148,12 +149,12 @@ describe("the DeepSeek stand-by", () => {
     expect(ds.deepseekJson).not.toHaveBeenCalled();
   });
 
-  it("counts what it cost as a Haiku call against the workspace's allowance", async () => {
+  it("counts it on the Haiku call's rows, at DeepSeek's own price", async () => {
     vi.mocked(meter.chooseTier).mockResolvedValue("haiku");
     down();
     vi.mocked(ds.deepseekJson).mockResolvedValue(dsOk());
     await completeJson({ ...call, meter: { scope: "t1" } });
-    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 400, 50);
+    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 400, 50, "deepseek-flash");
   });
 
   it("uses the careful model when the call was worth Opus", async () => {
@@ -208,7 +209,7 @@ describe("the DeepSeek stand-by", () => {
     vi.mocked(ds.deepseekJson).mockResolvedValue(dsOk({ wrong: true }));
     const needsA = (d: unknown) => ((d as { a?: number })?.a ? (d as { a: number }) : null);
     await expect(completeJson({ ...call, meter: { scope: "t1" } }, needsA)).rejects.toBeInstanceOf(AiUnavailable);
-    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 400, 50);
+    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 400, 50, "deepseek-flash");
   });
 
   it("answers after a kurd.gg timeout too, with the time that is left", async () => {
@@ -245,7 +246,7 @@ describe("the DeepSeek stand-by", () => {
     down();
     vi.mocked(ds.deepseekJson).mockRejectedValueOnce(new ds.DeepseekReplyError("empty reply", { in: 300, out: 900 }));
     await expect(completeJson({ ...call, meter: { scope: "t1" } })).rejects.toBeInstanceOf(AiUnavailable);
-    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 300, 900);
+    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 300, 900, "deepseek-flash");
     vi.mocked(meter.recordSpend).mockClear();
     resetAiCooling(); // the first failure left DeepSeek cooling
     vi.mocked(ds.deepseekJson).mockRejectedValueOnce(Object.assign(new Error("timed out"), { name: "TimeoutError" }));

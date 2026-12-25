@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
@@ -11,10 +13,14 @@ const db = vi.hoisted(() => ({
   outboxJob: { count: vi.fn() },
 }));
 vi.mock("@/lib/db", () => ({ db }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined, refresh: () => undefined }) }));
 vi.mock("@/lib/shop/smart-gate", () => ({ smartGate: vi.fn(async () => ({ kind: "old", state: { kind: "off" } })) }));
 vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 0), smartUsed: vi.fn(async () => 0), countAiVary: vi.fn() }));
 
+import { SmartRepliesSection } from "@/app/app/automation/settings-sections";
 import { BOOST_NO_CAP, dailyAllowance } from "@/lib/boost/cache";
+import { LangProvider } from "@/lib/i18n/client";
+import { en } from "@/lib/i18n/en";
 import { refreshStaleAudiences } from "@/lib/orders/ai-audience";
 import { aiPlanInForce, AI_PLANS, paidStoreWhere, PLAN_SELECT, planInForceFrom, SHOP_LIMITS, STORE_PLANS, storeCaps, workspacePlanFrom } from "@/lib/shop/plans";
 import { loadShopState } from "@/lib/shop/state";
@@ -87,8 +93,11 @@ describe("the plan in force", () => {
 describe("a buyer of the AI plan whose shops stay FREE in the database is never treated as Free", () => {
   beforeEach(() => void buys("BASIC"));
 
-  it("has the plan's limits, and the workspace counts as paying", async () => {
-    expect((await capsOfStore(store())).repliesPerDay).toBe(SHOP_LIMITS.MERCHANT.repliesPerDay);
+  it("has no count of what the credit pays for, the sending fence of replies a day, and the workspace counts as paying", async () => {
+    const caps = await capsOfStore(store());
+    expect(caps.repliesPerDay).toBe(SHOP_LIMITS.MAX.repliesPerDay);
+    expect(caps.byCredit).toBe(true);
+    expect(caps.smartPerMonth).toBeGreaterThan(SHOP_LIMITS.MERCHANT.smartPerMonth);
     expect(await workspacePlan("t1")).toMatchObject({ name: "BASIC", paid: true });
     expect(await subscribedOf("t1")).toBe(true);
   });
@@ -101,7 +110,8 @@ describe("a buyer of the AI plan whose shops stay FREE in the database is never 
 
   it("sees its own plan on the replies screen", async () => {
     const s = await loadShopState("t1");
-    expect(s.store && s.usage).toMatchObject({ plan: "BASIC", aiPlan: "BASIC", cap: SHOP_LIMITS.MERCHANT.repliesPerDay });
+    // byCredit: the screen shows what was used and no "of N".
+    expect(s.store && s.usage).toMatchObject({ plan: "BASIC", aiPlan: "BASIC", byCredit: true, cap: SHOP_LIMITS.MAX.repliesPerDay });
   });
 
   it("is found by the weekly reading of the audience", async () => {
@@ -116,5 +126,26 @@ describe("a buyer of the AI plan whose shops stay FREE in the database is never 
 
   it("is read with the two columns the function needs", () => {
     expect(PLAN_SELECT).toEqual({ plan: true, planPaidUntil: true });
+  });
+});
+
+describe("the replies screen's count of AI replies", () => {
+  const shown = (usage: object) =>
+    renderToStaticMarkup(
+      createElement(LangProvider, {
+        lang: "en",
+        children: createElement(SmartRepliesSection, { settings: { aiReplies: true, aiBrief: "", aiNotice: true } as never, save: vi.fn() as never, usage: usage as never, noticeLocked: false }),
+      }),
+    );
+
+  it("says only how many were used on a paid AI plan, never of how many", () => {
+    const html = shown({ smartUsed: 401, smartLimit: 100_000, byCredit: true, smartTrial: false });
+    expect(html).toContain(en.automation.smartUsedCredit(401));
+    expect(html).not.toContain("100,000");
+    expect(html).not.toContain("100000");
+  });
+
+  it("keeps used of the plan's number for the older plans", () => {
+    expect(shown({ smartUsed: 7, smartLimit: 800, smartTrial: false })).toContain(en.automation.smartUsage(7, 800));
   });
 });

@@ -30,6 +30,11 @@ export interface ShopLimits {
   videosPerMonth: number;
   /** Pictures made by the AI (OpenAI's image model) per month: each costs real money, a few cents. */
   imagesPerMonth: number;
+  /**
+   * Set only by storeCaps, for a workspace on a paid AI plan: what the AI credit pays for has no count there, the credit is the limit.
+   * The counts are then only a stop for a runaway loop: no screen or answer may show them.
+   */
+  byCredit?: true;
 }
 
 // Owner decision 2026-12-07: AI videos and AI pictures have no per-day count. The monthly numbers below (videosPerMonth,
@@ -110,54 +115,68 @@ export function aiPlanOpusUsd(plan: AiPlan): number {
 }
 
 /**
- * What a paid Gituas AI plan unlocks besides its credit: the feature caps of an equivalent store tier.
- * `store` is the tier whose posts covered, replies a day and AI variation / smart reply counts the plan brings.
- * The three counts below are the same as that store tier's, and on an AI plan they are only fences: a video's voice,
- * a picture and a voice note read are paid out of the plan's AI credit (src/lib/ai/render-spend.ts), so the credit
- * is the real limit and these only cap the number a day or a month. A holder of both a store plan and an AI plan
- * gets the higher of the two for every cap, never the sum. FREE brings nothing.
+ * What a paid Gituas AI plan unlocks besides its credit. `store` is the equivalent store tier: it says how many posts the plan covers.
+ *
+ * Everything the AI credit pays for has NO count on a paid AI plan (the pricing page says so): smart replies, rewordings, videos,
+ * pictures and buyer voice notes go on until the credit is used up (src/lib/ai/meter.ts and render-spend.ts, which take the money
+ * before a render is made). The numbers below are only a stop for a runaway loop, the same as a test account's, far above what any
+ * plan's credit can buy (voice notes have a lower flood stop, AI_VOICE_NOTES_PER_SHOP_PER_DAY); no screen shows them (`byCredit`
+ * in ShopLimits and TenantLimits). FREE brings nothing.
  */
 export interface AiTierCaps {
   store: StorePlan;
+  repliesPerDay: number;
+  aiVaryPerMonth: number;
+  smartPerMonth: number;
   voiceNotesPerDay: number;
   videosPerMonth: number;
   imagesPerMonth: number;
 }
 
-const twin = (store: StorePlan): AiTierCaps => ({
-  store,
-  voiceNotesPerDay: SHOP_LIMITS[store].voiceNotesPerDay,
-  videosPerMonth: SHOP_LIMITS[store].videosPerMonth,
-  imagesPerMonth: SHOP_LIMITS[store].imagesPerMonth,
-});
+/**
+ * Buyer voice notes read a day by one shop on a paid AI plan: a flood stop, not a plan number. Anyone can send a shop voice notes, and
+ * invented senders get round the number from one buyer, so they must not be able to empty a plan's credit in a day. At $0.004 a note,
+ * a whole day of it is under a third of the plan's optional share.
+ */
+export const AI_VOICE_NOTES_PER_SHOP_PER_DAY = { BASIC: 200, PRO: 500, MAX: 1_000 } as const;
+
+const byCredit = (store: StorePlan, voiceNotesPerDay: number): AiTierCaps => {
+  const { aiVaryPerMonth, smartPerMonth, videosPerMonth, imagesPerMonth } = SHOP_LIMITS.UNLIMITED;
+  // Replies a day is a sending fence (a flood of messages must not get the account blocked by Meta), the same one for every paid AI plan.
+  return { store, repliesPerDay: SHOP_LIMITS.MAX.repliesPerDay, aiVaryPerMonth, smartPerMonth, voiceNotesPerDay, videosPerMonth, imagesPerMonth };
+};
 
 export const AI_TIER_CAPS: Record<AiPlan, AiTierCaps> = {
-  FREE: { store: "FREE", voiceNotesPerDay: 0, videosPerMonth: 0, imagesPerMonth: 0 },
-  BASIC: twin("MERCHANT"),
-  PRO: twin("PRO"),
-  MAX: twin("MAX"),
+  FREE: { store: "FREE", repliesPerDay: 0, aiVaryPerMonth: 0, smartPerMonth: 0, voiceNotesPerDay: 0, videosPerMonth: 0, imagesPerMonth: 0 },
+  BASIC: byCredit("MERCHANT", AI_VOICE_NOTES_PER_SHOP_PER_DAY.BASIC),
+  PRO: byCredit("PRO", AI_VOICE_NOTES_PER_SHOP_PER_DAY.PRO),
+  MAX: byCredit("MAX", AI_VOICE_NOTES_PER_SHOP_PER_DAY.MAX),
 };
+
+/** What the chat's model is told with the numbers of a paid AI plan, so it never names a count of them as a limit. */
+export const NO_COUNT_NOTE = "This paid AI plan has no fixed number of smart replies, rewordings, videos, pictures or voice notes (only: at most 20 a day from one buyer): the AI credit is the only limit. Never give a number of them as the plan's limit.";
 
 /** `posts` null means all, which is the highest. */
 const higherPosts = (a: number | null, b: number | null): number | null => (a === null || b === null ? null : Math.max(a, b));
 
 /**
  * The per-store feature caps of a store on `plan` in a workspace with `aiPlan` (null = Free or lapsed): the higher of the
- * store plan and the AI tier for each cap. A test account (UNLIMITED) keeps its limits as they are. Only the caps that
- * belong to a store are merged here; videos and pictures are the workspace's (tenantLimits) and the AI dollars are added there.
+ * store plan and the AI tier for each cap, and `byCredit` when a paid AI plan's credit is the limit instead of a count. A test
+ * account (UNLIMITED) keeps its limits as they are. Only the caps that belong to a store are merged here; videos and pictures are
+ * the workspace's (tenantLimits) and the AI dollars are added there.
  */
 export function storeCaps(plan: StorePlan, aiPlan: AiPlan | null): ShopLimits {
   const own = SHOP_LIMITS[plan];
   if (!aiPlan || aiPlan === "FREE" || plan === "UNLIMITED") return own;
   const tier = AI_TIER_CAPS[aiPlan];
-  const t = SHOP_LIMITS[tier.store];
   return {
     ...own,
-    posts: higherPosts(own.posts, t.posts),
-    repliesPerDay: Math.max(own.repliesPerDay, t.repliesPerDay),
-    aiVaryPerMonth: Math.max(own.aiVaryPerMonth, t.aiVaryPerMonth),
-    smartPerMonth: Math.max(own.smartPerMonth, t.smartPerMonth),
+    posts: higherPosts(own.posts, SHOP_LIMITS[tier.store].posts),
+    repliesPerDay: Math.max(own.repliesPerDay, tier.repliesPerDay),
+    aiVaryPerMonth: Math.max(own.aiVaryPerMonth, tier.aiVaryPerMonth),
+    smartPerMonth: Math.max(own.smartPerMonth, tier.smartPerMonth),
     voiceNotesPerDay: Math.max(own.voiceNotesPerDay, tier.voiceNotesPerDay),
+    byCredit: true,
   };
 }
 
@@ -249,14 +268,16 @@ export interface TenantLimits {
   videos: { LITE: number; PRO: number };
   /** AI pictures a month. */
   images: number;
+  /** A paid AI plan: videos and pictures have no count, the AI credit is their limit (rendersLeft in src/lib/ai/render-spend.ts says how many are left). */
+  byCredit?: true;
 }
 
 /**
  * What a workspace may use in all: the AI and the videos belong to the workspace, not to each
  * connected account, so another Facebook Page or Instagram account does not bring another free
  * allowance. Every paid store brings its plan's allowance; free stores bring one allowance in all,
- * and only when there is no paid store. A paid Gituas AI plan adds its monthly credit on top, and unlocks its tier's videos
- * and pictures (the higher of the two, not the sum).
+ * and only when there is no paid store. A paid Gituas AI plan adds its monthly credit on top, and opens videos and pictures
+ * without a count: its credit pays for each one.
  */
 export function tenantLimits(plans: readonly StorePlan[], aiPlan: AiPlan | null = null): TenantLimits {
   const paid = plans.filter((p) => p !== "FREE");
@@ -282,13 +303,14 @@ export function tenantLimits(plans: readonly StorePlan[], aiPlan: AiPlan | null 
     // The AI plan's credit is added on top of the store plans (null = Free: nothing monthly).
     out.aiUsd += AI_PLAN_LIMITS[aiPlan].aiUsd;
     out.aiOpusUsd += aiPlanOpusUsd(aiPlan);
-    // Its videos and pictures are the higher of the store plans' and the AI tier's, never the sum. A test workspace keeps its own.
-    const tier = AI_TIER_CAPS[aiPlan];
-    if (!testSeen) {
-      if (tier.videosPerMonth > out.videos.LITE + out.videos.PRO) {
-        out.videos = aiPlanOpusUsd(aiPlan) > 0 ? { LITE: 0, PRO: tier.videosPerMonth } : { LITE: tier.videosPerMonth, PRO: 0 };
-      }
-      if (tier.imagesPerMonth > out.images) out.images = tier.imagesPerMonth;
+    // Its videos and pictures are paid out of the credit and not counted. One kind of video is open, the better one: PRO when the AI
+    // plan has Opus money or a store plan already opened it, else LITE. A test workspace keeps its own.
+    if (!testSeen && aiPlan !== "FREE") {
+      const tier = AI_TIER_CAPS[aiPlan];
+      const kind = aiPlanOpusUsd(aiPlan) > 0 || out.videos.PRO > 0 ? "PRO" : "LITE";
+      out.videos = { LITE: 0, PRO: 0, [kind]: Math.max(out.videos[kind], tier.videosPerMonth) };
+      out.images = Math.max(out.images, tier.imagesPerMonth);
+      out.byCredit = true;
     }
   }
   return out;

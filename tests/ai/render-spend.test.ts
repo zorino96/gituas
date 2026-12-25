@@ -17,9 +17,18 @@ vi.mock("@/lib/db", () => ({
         const k = key(where.tenantId_month_metric);
         st.usage.set(k, st.usage.has(k) ? st.usage.get(k)! + update.count.increment : create.count);
       }),
-      updateMany: vi.fn(async ({ where, data }: { where: { tenantId: string; month: string; metric: string }; data: { count: { decrement: number } } }) => {
+      findUnique: vi.fn(async ({ where }: { where: { tenantId_month_metric: { tenantId: string; month: string; metric: string } } }) => {
+        if (where.tenantId_month_metric.month === "welcome") return { count: 1 }; // the welcome gift counts as already given
+        const c = st.usage.get(key(where.tenantId_month_metric));
+        return c === undefined ? null : { count: c };
+      }),
+      // As in Postgres, the row is changed only while it meets the condition of the statement.
+      updateMany: vi.fn(async ({ where, data }: { where: { tenantId: string; month: string; metric: string; count: { gte?: number; lt?: number; lte?: number } }; data: { count: { increment?: number; decrement?: number } } }) => {
         const k = key(where);
-        if ((st.usage.get(k) ?? 0) > 0) st.usage.set(k, Math.max(0, st.usage.get(k)! - data.count.decrement));
+        const c = st.usage.get(k);
+        const f = where.count;
+        if (c === undefined || (f.gte !== undefined && !(c >= f.gte)) || (f.lt !== undefined && !(c < f.lt)) || (f.lte !== undefined && !(c <= f.lte))) return { count: 0 };
+        st.usage.set(k, c + (data.count.increment ?? 0) - (data.count.decrement ?? 0));
         return { count: 1 };
       }),
     },
@@ -28,6 +37,7 @@ vi.mock("@/lib/db", () => ({
     // The clamped spend and the top-up of credit.ts.
     $executeRaw: vi.fn(async (strings: TemplateStringsArray, ...v: unknown[]) => {
       const q = strings.join("?");
+      if (q.includes(">=") && (st.tenant.aiCreditUsd ?? 0) < (v[0] as number) - 1e-9) return 0; // takeCredit: all of it or nothing
       if (q.includes("GREATEST")) st.tenant.aiCreditUsd = Math.max(0, (st.tenant.aiCreditUsd ?? 0) - (v[0] as number));
       else st.tenant.aiCreditUsd = (st.tenant.aiCreditUsd ?? 0) + (v[0] as number);
       return 1;
@@ -56,8 +66,12 @@ describe("decideRenderCharge", () => {
     expect(decideRenderCharge({ allowanceUsd: 4, spentMicro: 0, creditUsd: 0, costUsd: 0.1 })).toEqual({ ok: true, creditUsd: 0 });
   });
 
-  it("stops at the optional share of the allowance, even with a balance (that part is kept for essential work)", () => {
-    expect(decideRenderCharge({ allowanceUsd: 4, spentMicro: 2.9e6, creditUsd: 5, costUsd: 0.1 })).toEqual({ ok: false });
+  it("leaves the rest of the allowance for essential work past the optional share: the balance pays the whole render, or it is refused", () => {
+    const d = decideRenderCharge({ allowanceUsd: 4, spentMicro: 2.9e6, creditUsd: 5, costUsd: 0.1 });
+    expect(d).toMatchObject({ ok: true });
+    if (d.ok) expect(d.creditUsd).toBeCloseTo(0.1 * (1 + TOPUP_MARGIN));
+    expect(decideRenderCharge({ allowanceUsd: 4, spentMicro: 2.9e6, creditUsd: 0, costUsd: 0.1 })).toEqual({ ok: false });
+    expect(decideRenderCharge({ allowanceUsd: 4, spentMicro: 2.8e6 - 1, creditUsd: 0, costUsd: 0.1 })).toEqual({ ok: true, creditUsd: 0 });
   });
 
   it("charges the top-up balance at cost plus the margin once the allowance is spent", () => {
@@ -96,11 +110,15 @@ describe("chargeRender", () => {
     expect(await spentUsd()).toBe(0);
   });
 
-  it("refuses once the optional part of the allowance is used, and the balance stays untouched", async () => {
+  it("past the optional part takes the whole render from the balance, and without a balance refuses it", async () => {
     st.tenant.aiCreditUsd = 3;
     st.usage.set(`${W}|${monthKey()}|ai_micro`, AI_PLAN_LIMITS.PRO.aiUsd * 0.7e6);
+    expect(await chargeRender(W, "image")).toEqual({ ok: true, charged: true });
+    expect(st.tenant.aiCreditUsd).toBeCloseTo(3 - RENDER_USD.image * (1 + TOPUP_MARGIN));
+    expect(await spentUsd()).toBeCloseTo(AI_PLAN_LIMITS.PRO.aiUsd * 0.7);
+    st.tenant.aiCreditUsd = 0;
     expect(await chargeRender(W, "image")).toEqual({ ok: false });
-    expect(st.tenant.aiCreditUsd).toBe(3);
+    expect(await spentUsd()).toBeCloseTo(AI_PLAN_LIMITS.PRO.aiUsd * 0.7);
   });
 
   it("spends the balance at cost +30 % after the allowance, then refuses at zero without going negative", async () => {
@@ -197,6 +215,14 @@ describe("chargeVideoRender (every story is paid for, on every plan)", () => {
     expect(await spentUsd()).toBeCloseTo(STORY_EXTRA_USD);
     await refundVideoRender(W, true);
     expect(await spentUsd()).toBeCloseTo(0);
+  });
+
+  it("takes nothing, and says so, when the caller read a plan with no count and it cannot be read again here", async () => {
+    st.tenant.gituasPlan = null; // the second read of the plan came back empty
+    st.plans = ["FREE"];
+    expect(await chargeVideoRender(W, true, true)).toEqual({ ok: true, charged: false });
+    expect(await chargeVideoRender(W, false, true)).toEqual({ ok: true, charged: false });
+    expect(await spentUsd()).toBe(0);
   });
 
   it("refuses a story on a store plan when what is left of the allowance cannot cover it, and takes nothing", async () => {

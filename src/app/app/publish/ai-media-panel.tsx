@@ -26,10 +26,11 @@ export interface AiMediaConfig {
   storeId: string;
   /** The plan has no AI media at all: the panel only says so. */
   paid: boolean;
-  image: { on: boolean; configured: boolean; month: number } | null;
+  /** `byCredit` (a paid AI plan): there is no monthly count, `month` is about how many the AI credit still pays for. */
+  image: { on: boolean; configured: boolean; month: number; byCredit?: boolean } | null;
   /** `refs`: the shop's saved reference files, by shop (a video uses the files of the shop of its product). */
   /** `day` is 0 only while a video that failed after its voice was paid fences the day (limits.ts); else it is the month's number. */
-  video: { on: boolean; tier: "LITE" | "PRO"; month: number; day: number; refs: Record<string, AiRefView[]> } | null;
+  video: { on: boolean; tier: "LITE" | "PRO"; month: number; day: number; byCredit?: boolean; refs: Record<string, AiRefView[]> } | null;
   /** Which shop each product belongs to: a video is made for the shop of the chosen product. */
   productStores: Record<string, string>;
 }
@@ -301,6 +302,16 @@ export function AiMediaPanel({
     setUsed(null);
   }
   const left = mode === "image" ? config.image : config.video;
+  // With no monthly count (byCredit) the number is what the AI credit still pays for, and nothing left is a matter of credit.
+  const leftText = !left
+    ? ""
+    : mode === "image"
+      ? left.byCredit
+        ? left.month > 0 ? a.imagesLeftCredit(left.month) : a.errors.limitCredit
+        : a.imagesLeft(left.month)
+      : left.byCredit
+        ? left.month > 0 ? a.videosLeftCredit(left.month) : t.video.noneLeftCredit
+        : a.videosLeft(left.month);
   const statusLabel = job ? (t.video.status as Record<string, string>)[job.status] ?? job.status : null;
 
   return (
@@ -430,7 +441,7 @@ export function AiMediaPanel({
       </div>
 
       {imageNotReady ? <p className="gm-note warn">{a.notReady}</p> : null}
-      {left && <p className="gm-hint">{mode === "image" ? a.imagesLeft(left.month) : a.videosLeft(left.month)}</p>}
+      {left && <p className="gm-hint">{leftText}</p>}
       {mode === "video" && config.video && config.video.month > 0 && config.video.day < 1 && <p className="gm-hint">{a.videoFenced}</p>}
 
       <div>

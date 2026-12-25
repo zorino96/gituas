@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { monthKey } from "@/lib/billing/month";
 import { limitsOf } from "@/lib/shop/tenant-plans";
-import { refundVideoRender } from "@/lib/ai/render-spend";
+import { refundVideoRender, rendersLeft } from "@/lib/ai/render-spend";
 import { SHOP_LIMITS, STORE_PLANS, planUsesOpus, type StorePlan } from "@/lib/shop/plans";
 
 /** LITE: the script is written by Claude Haiku. PRO: Claude Opus art-directs it (only a plan that includes Opus makes PRO videos). */
@@ -12,6 +12,7 @@ export const VIDEO_TIERS: readonly VideoTier[] = ["LITE", "PRO"];
  * Videos one store's plan brings per month. Each one costs a model call and about five voice lines
  * (the voice is the larger part of the cost). What a workspace may make is the sum over its paid
  * stores (tenantLimits). There is no per-day count (owner decision 2026-12-07): the month is the plan.
+ * (A paid AI plan has no count at all: its AI credit pays for each video, see workspaceVideos.)
  * Opus is the Opus plan's alone.
  */
 export const VIDEO_LIMITS = Object.fromEntries(
@@ -120,11 +121,28 @@ export function allowance(limit: number, used: number): Allowance {
   return { limit, used, left: Math.max(0, limit - used) };
 }
 
+export interface WorkspaceVideos {
+  LITE: Allowance;
+  PRO: Allowance;
+  today: { used: number; max: number };
+  /**
+   * A paid AI plan: there is no count, the AI credit is the limit. `left` is then about how many videos the credit still pays for (one
+   * credit for both kinds, so the two are not added together), and `limit` only says that the kind is in the plan: it is never shown.
+   */
+  byCredit?: true;
+}
+
 /**
  * What a workspace may make this month, with what it has used. `today` is the paid-failure fence, not a count of videos:
  * `used` videos failed today after their voice was paid, and at `max` no new video is started until tomorrow.
  */
-export async function workspaceVideos(scope: string): Promise<{ LITE: Allowance; PRO: Allowance; today: { used: number; max: number } }> {
+export async function workspaceVideos(scope: string): Promise<WorkspaceVideos> {
   const [lim, lite, pro, failed] = await Promise.all([limitsOf(scope), videosUsed(scope, "LITE"), videosUsed(scope, "PRO"), paidFailuresToday(scope)]);
-  return { LITE: allowance(lim.videos.LITE, lite), PRO: allowance(lim.videos.PRO, pro), today: { used: failed, max: PAID_FAILS_PER_DAY } };
+  const out: WorkspaceVideos = { LITE: allowance(lim.videos.LITE, lite), PRO: allowance(lim.videos.PRO, pro), today: { used: failed, max: PAID_FAILS_PER_DAY } };
+  if (!lim.byCredit) return out;
+  const credit = await rendersLeft(scope, "video");
+  // The plan is paid by its credit and that could not be read: a failed read like any other, never a number from the runaway stop above.
+  if (credit === null) throw new Error("the AI credit could not be read");
+  const capped = (a: Allowance): Allowance => ({ ...a, left: Math.min(a.left, credit) });
+  return { ...out, LITE: capped(out.LITE), PRO: capped(out.PRO), byCredit: true };
 }

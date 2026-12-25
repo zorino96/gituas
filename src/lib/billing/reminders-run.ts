@@ -7,7 +7,6 @@
 // is sent by phone: the e-mail's button only opens the confirm page, where the owner confirms the payment with Wayl.
 // Every read here fails soft: a missing table (the SQL not run yet) means no e-mail, never a broken page.
 
-import { allowanceOf } from "@/lib/ai/meter";
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { dict, isLang, type Lang } from "@/lib/i18n";
@@ -15,7 +14,7 @@ import { emailEnabled, reminderEmail, sendEmail } from "@/lib/mailer";
 import { AI_PLAN_LIMITS, isAiPlan } from "@/lib/shop/plans";
 import { kuDate } from "@/app/app/format";
 
-import { baghdadDayNo, emailKindOf, isLowCredit, phaseOf, renewName, renewPath, topUpPath, usageMonthEnd, whenWords, type ReminderKind, type RenewItem, type RenewProduct } from "./reminders";
+import { baghdadDayNo, emailKindOf, phaseOf, renewName, renewPath, whenWords, type ReminderKind, type RenewItem, type RenewProduct } from "./reminders";
 
 const DAY = 86_400_000;
 /** The e-mail run looks this far ahead (the D3 window reaches 3 Baghdad days, plus the day's rounding). */
@@ -147,12 +146,7 @@ interface Due {
 const isUnique = (e: unknown) => (e as { code?: string } | null)?.code === "P2002";
 
 /** The reminders due now, with their e-mails built. Pure given the rows. */
-export function buildDue(
-  owner: { tenantId: string; email: string | null; lang: Lang },
-  items: readonly RenewItem[],
-  now: Date,
-  low: { totalUsd: number; usedUsd: number; creditUsd: number; startsAgain?: Date } | null,
-): Due[] {
+export function buildDue(owner: { tenantId: string; email: string | null; lang: Lang }, items: readonly RenewItem[], now: Date): Due[] {
   const { tenantId, email, lang } = owner;
   const out: Due[] = [];
   const tr = dict(lang);
@@ -178,19 +172,6 @@ export function buildDue(
       }),
     });
   }
-  if (low && isLowCredit(low.totalUsd, low.usedUsd, low.creditUsd)) {
-    out.push({
-      tenantId,
-      email,
-      lang,
-      kind: "LOW_CREDIT",
-      product: "AI",
-      refId: "",
-      // Once per allowance: a payment made in the same month opens a new one, which may run low again.
-      periodEnd: low.startsAgain ?? usageMonthEnd(now),
-      message: reminderEmail({ kind: "LOW_CREDIT", lang, name: "", when: "", endsOn: "", payUrl: `${SHOP_ORIGIN}${topUpPath(tenantId)}` }),
-    });
-  }
   return out;
 }
 
@@ -211,7 +192,7 @@ async function deliver(d: Due): Promise<"sent" | "failed" | "duplicate"> {
 }
 
 /**
- * The daily run: finds the paid plans that end in the next days (and the AI plans whose credit is nearly used) and e-mails each
+ * The daily run: finds the paid plans that end in the next days and e-mails each
  * owner once per period. Without an e-mail key nothing is written, so the reminders start by themselves once it is set.
  */
 export async function runReminders(now = new Date()): Promise<ReminderRun> {
@@ -222,7 +203,7 @@ export async function runReminders(now = new Date()): Promise<ReminderRun> {
       kind: "MERCHANT",
       unlimited: false,
       OR: [
-        { gituasPaidUntil: { gt: now }, gituasPlan: { not: null } },
+        { gituasPaidUntil: { gt: now, lt: end }, gituasPlan: { not: null } },
         { mcpPaidUntil: { gt: now, lt: end }, mcpPlan: { not: null } },
         { stores: { some: { planPaidUntil: { gt: now, lt: end }, plan: { in: [...SHOP_PAID_PLANS] } } } },
       ],
@@ -253,13 +234,7 @@ export async function runReminders(now = new Date()): Promise<ReminderRun> {
     const l = langOf.get(t.id);
     const owner = { tenantId: t.id, email: t.owner.email, lang: isLang(l) ? l : ("ckb" as Lang) };
     const items = itemsFromRows(t, t.stores, paid, now);
-    // Low credit: a live, paid AI plan only (the Free plan has no credit to run out of).
-    let low: { totalUsd: number; usedUsd: number; creditUsd: number; startsAgain?: Date } | null = null;
-    if (paid.has(paidKey("AI", "")) && isAiPlan(t.gituasPlan) && t.gituasPlan !== "FREE" && t.gituasPaidUntil && t.gituasPaidUntil > now) {
-      const a = await allowanceOf({ scope: t.id }).catch(() => null);
-      if (a) low = { totalUsd: a.totalUsd, usedUsd: a.usedUsd, creditUsd: a.creditUsd, startsAgain: a.startsAgain };
-    }
-    due.push(...buildDue(owner, items, now, low));
+    due.push(...buildDue(owner, items, now));
   }
   run.due = due.length;
   if (!emailEnabled) {

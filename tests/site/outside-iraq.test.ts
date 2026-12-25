@@ -146,9 +146,9 @@ describe("the privacy policy names the hosts that really run Gituas", () => {
   }
 
   it("keeps the English original's date in step with the translations", async () => {
-    expect(await bodies.en()).toContain("December 23, 2026");
-    expect(await bodies.ku()).toContain("23ی کانوونی یەکەمی 2026");
-    expect(await bodies.ar()).toContain("23 كانون الأول 2026");
+    expect(await bodies.en()).toContain("December 26, 2026");
+    expect(await bodies.ku()).toContain("26ی کانوونی یەکەمی 2026");
+    expect(await bodies.ar()).toContain("26 كانون الأول 2026");
   });
 });
 

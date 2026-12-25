@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { kuDate } from "@/app/app/format";
-import { aiPeriodOf, PERIOD_CARRY, PERIOD_TOTAL, periodKey, type PeriodRow } from "@/lib/ai/period";
+import { aiPeriodOf, PERIOD_CARRY, PERIOD_END, PERIOD_TOTAL, periodKey, type PeriodRow } from "@/lib/ai/period";
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { dict } from "@/lib/i18n";
@@ -196,11 +196,17 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
             const carry = !calendar && (does.kind === "change" || does.kind === "covered") ? await unusedAllowance(tx, inv.tenantId, t, now) : 0;
             // Its start names its rows (periodKey), so it is always later than the one it replaces, also when two payments are confirmed in the same instant.
             const start = new Date(Math.max(now.getTime(), (t.gituasPeriodStart?.getTime() ?? 0) + 1));
-            const period = calendar ? { gituasPeriodStart: null, gituasPeriodEnd: null } : { gituasPeriodStart: start, gituasPeriodEnd: newPeriodEnd(t, does.until, now) };
+            const end = calendar ? does.until : newPeriodEnd(t, does.until, now);
+            const period = calendar ? { gituasPeriodStart: null, gituasPeriodEnd: null } : { gituasPeriodStart: start, gituasPeriodEnd: end };
             await tx.tenant.update({ where: { id: inv.tenantId }, data: { gituasPlan: inv.plan, gituasPaidUntil: does.until, ...period } });
-            if (carry > 0) {
-              const row = { tenantId: inv.tenantId, month: periodKey(start), metric: PERIOD_CARRY };
-              await tx.usage.upsert({ where: { tenantId_month_metric: row }, create: { ...row, count: carry }, update: { count: { increment: carry } } });
+            // The payment's own rows: when its time ends, its counter (there from the start, so that a payment nobody has used yet is not
+            // taken for one that is counted by the month) and what it took along.
+            const rows: [metric: string, count: number][] = [[PERIOD_END, Math.ceil(end.getTime() / 60_000)]];
+            if (!calendar) rows.push([PERIOD_TOTAL, 0]);
+            if (carry > 0) rows.push([PERIOD_CARRY, carry]);
+            for (const [metric, count] of rows) {
+              const row = { tenantId: inv.tenantId, month: periodKey(start), metric };
+              await tx.usage.upsert({ where: { tenantId_month_metric: row }, create: { ...row, count }, update: { count: { increment: metric === PERIOD_CARRY ? count : 0 } } });
             }
           } else {
             await tx.tenant.update({ where: { id: inv.tenantId }, data: { mcpPlan: mcpPlanOf(inv.plan), mcpPaidUntil: does.until } });

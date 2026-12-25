@@ -99,41 +99,67 @@ function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+type Mail = { subject: string; text: string; html: string };
+
+interface Notice {
+  lang: Lang;
+  subject: string;
+  /** The bold first line. */
+  lead: string;
+  lines: string[];
+  button: { label: string; url: string };
+  /** A plain link under the button. */
+  second?: { label: string; url: string };
+  /** Why this e-mail was sent: the last line. */
+  why: string;
+}
+
 /**
- * A renewal reminder (ML-5) in the owner's language: a paid plan ends soon (D3 / D1) or the AI credit is nearly used (LOW_CREDIT).
- * `name`, `when` and `endsOn` are already in the language (the plan's name, "tomorrow", the date). The button only opens the confirm
- * page; the email says so, because nothing is charged until the owner confirms the payment there. Names are user text, so they are escaped.
+ * The frame of the billing e-mails: a button that only opens the confirm page, and the line that says so, because nothing is charged
+ * until the owner confirms the payment there. Everything is escaped in the HTML (names are user text).
  */
-export function reminderEmail(input: { kind: "D3" | "D1" | "LOW_CREDIT"; lang: Lang; name: string; when: string; endsOn: string; payUrl: string }): { subject: string; text: string; html: string } {
-  const { kind, lang, name, when, endsOn, payUrl } = input;
-  const w = RENEW_WORDS[lang];
-  const low = kind === "LOW_CREDIT";
-  const subject = low ? w.subjectLow : w.subjectEnds(name, when);
-  const lead = low ? w.lowLine : w.endsOn(name, endsOn);
-  const hint = low ? w.lowHint : w.renewLine;
-  const button = low ? w.topUp : w.renew;
-  const dir = dirOf(lang);
+function noticeEmail(m: Notice): Mail {
+  const w = RENEW_WORDS[m.lang];
+  const dir = dirOf(m.lang);
   const align = dir === "rtl" ? "right" : "left";
+  const lines = m.lines.map((l) => `<p style="margin:0 0 20px;font-size:15px;line-height:1.7">${esc(l)}</p>`).join("\n");
+  const second = m.second ? `\n<p style="margin:0 0 20px;text-align:center;font-size:14px"><a href="${esc(m.second.url)}" style="color:#1f4fd6">${esc(m.second.label)}</a></p>` : "";
   return {
-    subject,
-    text: `${lead}
+    subject: m.subject,
+    text: `${m.lead}
 
-${hint}
+${m.lines.join("\n\n")}
 
-${button}: ${payUrl}
+${m.button.label}: ${m.button.url}${m.second ? `\n${m.second.label}: ${m.second.url}` : ""}
 
 ${w.safe}
-${w.why}`,
-    html: `<!doctype html><html lang="${lang}" dir="${dir}"><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Tahoma,Arial,sans-serif;color:#1c1b19">
+${m.why}`,
+    html: `<!doctype html><html lang="${m.lang}" dir="${dir}"><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Tahoma,Arial,sans-serif;color:#1c1b19">
 <div style="max-width:420px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;text-align:${align}">
 <p style="margin:0 0 6px;font-size:20px;font-weight:700">${w.brand}</p>
-<p style="margin:0 0 12px;font-size:15px;line-height:1.7;font-weight:700">${esc(lead)}</p>
-<p style="margin:0 0 20px;font-size:15px;line-height:1.7">${esc(hint)}</p>
-<p style="margin:0 0 20px;text-align:center"><a href="${esc(payUrl)}" style="display:inline-block;background:#1f4fd6;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">${esc(button)}</a></p>
+<p style="margin:0 0 12px;font-size:15px;line-height:1.7;font-weight:700">${esc(m.lead)}</p>
+${lines}
+<p style="margin:0 0 20px;text-align:center"><a href="${esc(m.button.url)}" style="display:inline-block;background:#1f4fd6;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">${esc(m.button.label)}</a></p>${second}
 <p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#6b6760">${esc(w.safe)}</p>
-<p style="margin:0;font-size:13px;line-height:1.7;color:#6b6760">${esc(w.why)}</p>
+<p style="margin:0;font-size:13px;line-height:1.7;color:#6b6760">${esc(m.why)}</p>
 </div></body></html>`,
   };
+}
+
+/**
+ * A renewal reminder (ML-5) in the owner's language: a paid plan ends soon (D3 / D1).
+ * `name`, `when` and `endsOn` are already in the language (the plan's name, "tomorrow", the date). The button only opens the confirm page.
+ */
+export function reminderEmail(input: { kind: "D3" | "D1"; lang: Lang; name: string; when: string; endsOn: string; payUrl: string }): Mail {
+  const { lang, name, when, endsOn, payUrl } = input;
+  const w = RENEW_WORDS[lang];
+  return noticeEmail({ lang, subject: w.subjectEnds(name, when), lead: w.endsOn(name, endsOn), lines: [w.renewLine], button: { label: w.renew, url: payUrl }, why: w.why });
+}
+
+/** The notice that the AI is nearly used up or used up (src/lib/billing/ai-room.ts), with its own words already in the language. */
+export function aiRoomEmail(input: Omit<Notice, "subject" | "lead"> & { title: string }): Mail {
+  const { title, ...rest } = input;
+  return noticeEmail({ ...rest, subject: title, lead: title });
 }
 
 type InviteCopy = { brand: string; subject: (workspace: string) => string; lead: (inviter: string, workspace: string) => string; role: Record<"ADMIN" | "MEMBER", string>; button: string; how: string; expires: string; ignore: string };

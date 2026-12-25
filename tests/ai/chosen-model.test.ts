@@ -50,7 +50,7 @@ describe("completeJson with a chosen model (AI-video writers)", () => {
   it("books the reply's own cost against the workspace, like a chat turn (never as a free call)", async () => {
     vi.mocked(chosenJson).mockResolvedValue(mine({ from: "chosen" }, 0.0004));
     await completeJson(call);
-    expect(meter.recordCostUsd).toHaveBeenCalledWith(m, 0.0004);
+    expect(meter.recordCostUsd).toHaveBeenCalledWith(m, 0.0004, { openrouter: true });
     expect(meter.recordSpend).not.toHaveBeenCalled();
   });
 
@@ -73,7 +73,7 @@ describe("completeJson with a chosen model (AI-video writers)", () => {
   it("falls through, and still pays, when the reply was unusable or has the wrong shape", async () => {
     vi.mocked(chosenJson).mockRejectedValueOnce(new ChosenReplyError("the reply was not JSON", { in: 900, out: 200 }, 0.0003));
     expect((await completeJson(call)).data).toEqual({ from: "deepseek" });
-    expect(meter.recordCostUsd).toHaveBeenLastCalledWith(m, 0.0003);
+    expect(meter.recordCostUsd).toHaveBeenLastCalledWith(m, 0.0003, { openrouter: true });
 
     vi.mocked(chosenJson).mockResolvedValue(mine({ nope: true }));
     resetAiCooling();

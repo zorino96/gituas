@@ -11,8 +11,8 @@ import { mcpPayPath } from "./pay-link";
 import { planLabel } from "./prices";
 
 export type RenewProduct = "AI" | "SHOP" | "MCP";
-/** D3: the plan ends in 2-3 days. D1: today or tomorrow. LOW_CREDIT: the AI credit of an AI plan is almost used. */
-export type ReminderKind = "D3" | "D1" | "LOW_CREDIT";
+/** D3: the plan ends in 2-3 days. D1: today or tomorrow. (The notice about the AI credit is its own: ./ai-room.ts.) */
+export type ReminderKind = "D3" | "D1";
 
 /** A paid plan that may need a reminder. */
 export interface RenewItem {
@@ -30,8 +30,6 @@ const HOUR = 3_600_000;
 const DAY = 86_400_000;
 /** How long after the end the in-app banner still tells the owner it ended. */
 export const ENDED_BANNER_DAYS = 7;
-/** Below this share of a plan month's AI credit left (allowance plus top-up) the low-credit reminder is due. */
-export const LOW_CREDIT_SHARE = 0.15;
 
 /** The Baghdad calendar day number of an instant. */
 export function baghdadDayNo(ms: number): number {
@@ -66,19 +64,7 @@ export function emailKindOf(paidUntil: Date, now: Date): "D3" | "D1" | null {
   return p && p.phase !== "ENDED" ? p.phase : null;
 }
 
-/** AI credit left is low: allowance still unspent plus the top-up balance, against the plan's month. A plan without credit never is. */
-export function isLowCredit(totalUsd: number, usedUsd: number, creditUsd: number): boolean {
-  if (!(totalUsd > 0)) return false;
-  const left = Math.max(0, totalUsd - usedUsd) + Math.max(0, creditUsd);
-  return left < totalUsd * LOW_CREDIT_SHARE;
-}
-
-/** The end of the usage month (UTC, the same month key the AI meter uses): the "period" a low-credit reminder is once per when the allowance came with no payment. */
-export function usageMonthEnd(now: Date): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
-}
-
-/** The confirm page's path for a reminder (a plan renewal or, for the low credit, the first top-up pack). The page checks everything again. */
+/** The confirm page's path for a plan renewal. The page checks everything again. */
 export function renewPath(item: { product: RenewProduct; plan: string; refId: string }, tenantId: string): string {
   if (item.product === "MCP") return mcpPayPath(tenantId);
   const q = new URLSearchParams({ product: item.product, plan: item.plan });
@@ -87,6 +73,7 @@ export function renewPath(item: { product: RenewProduct; plan: string; refId: st
   return `/app/billing/confirm?${q.toString()}`;
 }
 
+/** The confirm page of the first top-up pack. */
 export function topUpPath(tenantId: string): string {
   return `/app/billing/confirm?product=CREDITS&plan=CREDITS_5&ws=${encodeURIComponent(tenantId)}`;
 }

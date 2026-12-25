@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import "./app.css";
 import { claimKind, currentWorkspace, listWorkspaces } from "./data";
@@ -26,6 +27,7 @@ import { ZoneProvider } from "./zone-context";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { switcherChoices } from "@/lib/workspace/switcher";
 import { RenewalBanner } from "./renewal-banner";
+import { AiRoomBanner } from "./ai-room-banner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = dict(await getLang());
@@ -73,13 +75,23 @@ async function Shell({ lang, mcp, children }: { lang: Lang; mcp: boolean; childr
   const choices = switcherChoices(await listWorkspaces().catch(() => []), ws.id);
   const switcher = choices.length > 1 ? <WorkspaceSwitcher choices={choices} currentId={ws.id} /> : null;
 
+  // The billing notes above every screen. The one about the AI credit reads more, so it arrives on its own and never holds the page back.
+  const banner = (
+    <>
+      <Suspense fallback={null}>
+        <AiRoomBanner tenantId={ws.id} role={ws.role} lang={lang} />
+      </Suspense>
+      <RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} remember={!mcp} />
+    </>
+  );
+
   return (
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <OwnerTypeProvider value={ownerType}>
         <RoleProvider value={ws.role}>
         {ws.role === "OWNER" && wantsTimeZone(ws) && <TimeZoneBeacon />}
         <ZoneProvider value={zoneOf(ws)}>
-        <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} telegram={telegramEnabledFor(ws.id)} chat={chat} switcher={switcher} banner={<RenewalBanner tenantId={ws.id} role={ws.role} lang={lang} remember={!mcp} />}>
+        <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} telegram={telegramEnabledFor(ws.id)} chat={chat} switcher={switcher} banner={banner}>
           {children}
         </AppFrame>
         </ZoneProvider>

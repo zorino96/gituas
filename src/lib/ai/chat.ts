@@ -16,7 +16,7 @@ import { deepseekConfigured, deepseekModel } from "./deepseek";
 import { kurdggConfigured, kurdggHeaders, partsText } from "./kurdgg";
 import { billedCostUsd } from "./billed";
 import { chooseTier, recordCostUsd, recordSpend, type Meter } from "./meter";
-import { estimateTokens, microUsd, modelFor } from "./models";
+import { deepseekMicroUsd, estimateTokens, microUsd, modelFor, toolTokens } from "./models";
 import { cleanModel, isFreeOpenrouterModel, mayUseOpenrouter, openrouterConfigured, openrouterExtra, openrouterHeaders, OPENROUTER_URL, readCostUsd } from "./openrouter";
 import { AiUnavailable, coolStep, kurdishOrder, mainOrder, stepCooling } from "./provider";
 import { ScreenBlocked } from "./screen";
@@ -268,14 +268,28 @@ export function flattenToolHistory(messages: ChatMsg[]): ChatMsg[] {
 const IMAGE_TOKENS = 800;
 const FILE_TOKENS_MAX = 100_000;
 
+/**
+ * The estimate for a conversation's text. It is mostly English and JSON, which is 3 to 4 characters a token (3 leans high enough); letters of the
+ * Arabic script (Kurdish, Arabic) keep the 2.3 of estimateTokens. Counting everything at 2.3 called a prompt of 78,000 tokens 100,000: it was
+ * then shortened, or booked at the price of a long one, for nothing.
+ */
+function conversationTokens(text: string): number {
+  let arabic = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c >= 0x0600 && (c <= 0x077f || (c >= 0xfb50 && c <= 0xfeff))) arabic++;
+  }
+  return Math.ceil(arabic / 2.3 + (text.length - arabic) / 3);
+}
+
 /** A token estimate of a conversation that does not count base64 as text: a picture is about 800 tokens, a file by its size. */
 export function messagesTokens(messages: ChatMsg[]): number {
   let n = 0;
   for (const m of messages) {
     if (m.role === "user" && Array.isArray(m.content)) {
-      for (const p of m.content) n += p.type === "text" ? estimateTokens(p.text) : p.type === "image_url" ? IMAGE_TOKENS : Math.min(FILE_TOKENS_MAX, Math.ceil(p.file.file_data.length / 8));
+      for (const p of m.content) n += p.type === "text" ? conversationTokens(p.text) : p.type === "image_url" ? IMAGE_TOKENS : Math.min(FILE_TOKENS_MAX, Math.ceil(p.file.file_data.length / 8));
     } else {
-      n += estimateTokens(JSON.stringify(m));
+      n += conversationTokens(JSON.stringify(m));
     }
   }
   return n;
@@ -324,9 +338,10 @@ export function timeoutGuessUsd(model: string, usage: { in: number; out: number 
   return billedCostUsd(usage, null, model);
 }
 
-/** What one reply cost in micro-USD for the turn cost cap: the recorded cost of a billed provider, else the Haiku list price. */
+/** What one reply cost in micro-USD for the turn cost cap: the recorded cost of a billed provider, else DeepSeek's or the Haiku list price. */
 export function stepCostMicro(r: Pick<ChatStepResult, "usage" | "costUsd"> & { model?: string }): number {
-  return r.costUsd === undefined ? microUsd("haiku", r.usage.in, r.usage.out) : Math.ceil(billedCostUsd(r.usage, r.costUsd, r.model) * 1e6);
+  if (r.costUsd !== undefined) return Math.ceil(billedCostUsd(r.usage, r.costUsd, r.model) * 1e6);
+  return r.model?.startsWith("deepseek/") ? deepseekMicroUsd(r.model, r.usage.in, r.usage.out) : microUsd("haiku", r.usage.in, r.usage.out);
 }
 
 export interface ChatStepOptions {
@@ -364,7 +379,8 @@ export function chatOrderFor(opts: Pick<ChatStepOptions, "order" | "kurdish">): 
 }
 
 /**
- * One model call. The allowance is checked first (chat stops at the optional share of it, keeping the rest for buyers' messages);
+ * One model call. The allowance is checked first (chat uses the optional share of it, keeping the rest for buyers' messages, and goes on
+ * past it only when the top-up balance pays);
  * each provider gets one try; a provider that refuses the history with tool calls in it gets one more try with the history written
  * out as text. Throws AllowanceExhausted or AiUnavailable.
  */
@@ -379,21 +395,22 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
     throw e;
   }
   const now = opts.now ?? Date.now;
-  // Every chat call is an optional one: past the optional share the top-up balance (the welcome gift too) may still pay for it.
-  const meter = opts.meter && { ...opts.meter, creditPastShare: true };
+  // Every chat call is an optional one: past the optional share the top-up balance (the welcome gift too) pays for it.
+  const meter = opts.meter && { ...opts.meter, essential: false };
   // An OpenRouter call is always metered from its reply, so one without a meter, or from a workspace that may not pay, is not made.
   const orModel = opts.model && opts.meter && openrouterConfigured() && (await mayUseOpenrouter(opts.meter.scope)) ? opts.model : undefined;
   const targets = chatTargets(chatOrderFor(opts), opts.allowFree ?? true, { model: orModel, scope: opts.meter?.scope });
   if (!targets.length) throw new AiUnavailable("no AI provider is configured");
   if (meter) {
-    const allowed = await chooseTier(meter, "haiku", { essential: false }).catch((): "haiku" => "haiku");
+    const allowed = await chooseTier(meter, "haiku").catch((): "haiku" => "haiku");
     if (!allowed) throw new AllowanceExhausted();
   }
   // A billed provider is booked at the cost it reported; when it did not, at that model's catalog list price (Opus when it is not listed), never at 0.
-  const spend = async (usage: { in: number; out: number }, billed?: { costUsd?: number | null }, model?: string) => {
+  const spend = async (t: Target, usage: { in: number; out: number }, billed?: { costUsd?: number | null }) => {
     if (!meter) return;
     try {
-      if (billed) await recordCostUsd(meter, billedCostUsd(usage, billed.costUsd, model));
+      if (billed) await recordCostUsd(meter, billedCostUsd(usage, billed.costUsd, t.model), { openrouter: true });
+      else if (t.key === "deepseek") await recordSpend(meter, "haiku", usage.in, usage.out, t.model);
       else await recordSpend(meter, "haiku", usage.in, usage.out);
     } catch {
       /* the answer is kept; the month's count is one call short */
@@ -409,18 +426,18 @@ export async function chatStep(opts: ChatStepOptions): Promise<ChatStepResult> {
       const cutByDeadline = timeout < STEP_TIMEOUT_MS;
       try {
         const r = await request(t, flat ? flattenToolHistory(opts.messages) : opts.messages, opts.tools, opts.maxTokens ?? MAX_TOKENS, timeout);
-        await spend(r.usage, t.billed ? r : undefined, t.model);
+        await spend(t, r.usage, t.billed ? r : undefined);
         return r;
       } catch (e) {
         if (e instanceof EmptyChatReply) {
-          if (!e.unbilled) await spend(e.usage, t.billed ? e : undefined, t.model); // paid for all the same
+          if (!e.unbilled) await spend(t, e.usage, t.billed ? e : undefined); // paid for all the same
           errors.push(`${t.key}: empty reply`);
           break;
         }
         if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
           // A call that timed out may still have been generated and billed: a cautious guess is counted.
-          const guess = { in: messagesTokens(opts.messages), out: 800 };
-          await spend(guess, t.billed ? { costUsd: timeoutGuessUsd(t.model, guess) } : undefined);
+          const guess = { in: messagesTokens(opts.messages) + toolTokens(opts.tools), out: 800 };
+          await spend(t, guess, t.billed ? { costUsd: timeoutGuessUsd(t.model, guess) } : undefined);
           errors.push(`${t.key}: timeout`);
           if (!cutByDeadline) coolStep(t.key, now());
           break;

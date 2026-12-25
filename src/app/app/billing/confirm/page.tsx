@@ -4,7 +4,7 @@ import Link from "next/link";
 import { checkoutPrice, maxPlanOpen, formatUsdFixed, MCP_YEAR_PLAN, planLabel, TOPUP_USD, usdPriceFor, usdToIqd } from "@/lib/billing/prices";
 import { mcpUsdFor } from "@/lib/billing/mcp-offer";
 import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
-import { unitsFor } from "@/lib/billing/units";
+import { planUnits, topUpUnits } from "@/lib/billing/units";
 import { waylConfigured } from "@/lib/billing/wayl";
 import { mayBuyShopPlan } from "@/lib/billing/legacy-shop";
 import { whatPayingDoes } from "@/lib/billing/what-paying-does";
@@ -84,7 +84,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const facts: string[] = [];
   if (product === "AI" && Object.hasOwn(AI_PLAN_LIMITS, plan)) {
     const lim = AI_PLAN_LIMITS[plan as AiPlan];
-    const units = unitsFor(lim.aiUsd);
+    const units = planUnits(lim.aiUsd);
     facts.push(
       a.allowanceUnits(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos))),
       a.allowanceNote(formatUsdFixed(lim.aiUsd).replace(".00", "")),
@@ -96,7 +96,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     if (aiPlanOpusUsd(plan as AiPlan) > 0) facts.push(a.opusPart(formatUsdFixed(aiPlanOpusUsd(plan as AiPlan)).replace(".00", "")));
   } else if (product === "MCP") facts.push(c.mcpFact, ...(plan !== MCP_YEAR_PLAN && usd === listed ? [mcpOfferLine(lang)] : []));
   else if (product === "CREDITS") {
-    const units = unitsFor(usd);
+    const units = topUpUnits(usd);
     facts.push(a.unitsEither(tr.fmt.num(units.replies), tr.fmt.num(units.videos)), a.topUpHint);
     facts.push(a.usageNote);
   }

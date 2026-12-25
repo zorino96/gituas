@@ -4,7 +4,7 @@
 // invoice query only the payment fields; the usage query only counters. A workspace's name, slug, owner, e-mail, phone, store and page
 // names are never read, and ids never leave this file (a sale is only "Shop N" and an amount).
 //
-// A sale whose paid period has ended is read from its frozen PartnerEarning row (src/lib/partners/earnings-run.ts); every other sale
+// A sale whose figures are final is read from its frozen PartnerEarning row (src/lib/partners/earnings-run.ts); every other sale
 // (pending, or earned but not frozen yet) is computed live by computeSales.
 //
 // A sale the owner voided (a refunded customer, PartnerVoid) counts 0 everywhere: it is left out of every total and of the partner's own rows,
@@ -16,16 +16,19 @@ import { baghdadDay } from "@/lib/partners/cookies";
 import {
   COST_KEYS,
   COST_METRICS,
+  PERIOD_METRICS,
   computeSales,
   sumTotals,
   type CostBasis,
   type CostPart,
   type MonthUsage,
+  type PeriodUse,
   type Sale,
   type SaleInvoice,
   type SaleStatus,
   type Totals,
   type UsageByMonth,
+  type UsageByPeriod,
 } from "@/lib/partners/earnings-calc";
 import { partnerPlanLabel, shopNumbers } from "@/lib/partners/stats";
 
@@ -90,7 +93,7 @@ export function readParts(v: unknown): CostPart[] {
   });
 }
 
-const usageOf = (rows: { month: string; metric: string; count: number }[]): UsageByMonth => {
+export const usageOf = (rows: { month: string; metric: string; count: number }[]): UsageByMonth => {
   const by = new Map<string, MonthUsage>();
   for (const r of rows) {
     if (!/^\d{4}-\d{2}$/.test(r.month)) continue; // daily counters keep a day in this column
@@ -100,6 +103,20 @@ const usageOf = (rows: { month: string; metric: string; count: number }[]): Usag
     else if (r.metric === "ai_image") u.images += r.count;
     else if (r.metric === "advideo_lite") u.videosLite += r.count;
     else if (r.metric === "advideo_pro") u.videosPro += r.count;
+  }
+  return by;
+};
+
+/** The rows of the workspace's AI payments, by the moment each period began (Usage.month is "p" and that moment: src/lib/ai/period.ts). */
+export const periodsOf = (rows: { month: string; metric: string; count: number }[]): UsageByPeriod => {
+  const by = new Map<number, PeriodUse>();
+  for (const r of rows) {
+    const at = r.month.startsWith("p") ? Date.parse(r.month.slice(1)) : NaN;
+    if (!Number.isFinite(at)) continue;
+    const p = by.get(at) ?? by.set(at, { usedMicro: null, carriedMicro: 0, endMs: null }).get(at)!;
+    if (r.metric === PERIOD_METRICS.used) p.usedMicro = r.count;
+    else if (r.metric === PERIOD_METRICS.carried) p.carriedMicro = r.count;
+    else if (r.metric === PERIOD_METRICS.end) p.endMs = r.count * 60_000;
   }
   return by;
 };
@@ -190,7 +207,8 @@ function toSales(l: Loaded, now: Date): Map<string, Entry[]> {
   for (const t of l.tenants) {
     const mine = l.invoices.filter((i) => i.tenantId === t.id);
     if (mine.length === 0) continue;
-    const live = computeSales(mine, usageOf(l.usage.get(t.id) ?? []), now);
+    const counters = l.usage.get(t.id) ?? [];
+    const live = computeSales(mine, usageOf(counters), now, periodsOf(counters));
     for (const s of live) {
       const f = l.frozen.get(s.invoiceId);
       if (f) {
@@ -207,7 +225,7 @@ function toSales(l: Loaded, now: Date): Map<string, Entry[]> {
   return out;
 }
 
-/** What the daily run freezes: sales whose period has ended and that have no stored row yet (a voided sale is not stored), oldest payment first. */
+/** What the daily run freezes: sales whose figures are final and that have no stored row yet (a voided sale is not stored), oldest payment first. */
 export async function dueToFreeze(now: Date): Promise<{ partnerId: string; shopNo: number; sale: Sale }[]> {
   const l = await load(null);
   const due: { partnerId: string; shopNo: number; sale: Sale }[] = [];

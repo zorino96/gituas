@@ -3,19 +3,27 @@
 // from there. The webhook keeps every voice note with its audio url (even with automation off); this module finds
 // those rows by the message id the read API gave, transcribes the ones not yet read, and returns their words.
 import { db } from "@/lib/db";
-import { settleNote } from "@/lib/ai/note-cost";
+import { bookUnheard, settleNote } from "@/lib/ai/note-cost";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
+import { takeMonthly } from "@/lib/ai/slots";
 import { downloadMetaAudio, voiceContent } from "@/lib/shop/voice-note";
-import { transcribe } from "@/lib/voice/stt";
+import { readAudio } from "@/lib/voice/stt";
 
 /** At most this many notes are transcribed in one chat step; older ones say they were not read yet. */
 export const VOICE_READS_PER_CALL = 3;
 /** A transcription needs this much of the chat step's time left, or it is not started. */
 const MIN_LEFT_MS = 25_000;
+/**
+ * Files and voice notes heard a month in a workspace whose plan has no AI credit to take the speech-to-text from (MCP Unlimited alone,
+ * Free, a comped workspace). We pay for each one, and a note with no words in it (or a live one of message-file.ts) is heard again on
+ * every call: without a stop, one client in a loop would cost more than its plan pays. A silent note counts too, because it was paid for.
+ * One stop for both readers (this one and message-file.ts): the metric "file_speech_month".
+ */
+export const UNPAID_SPEECH_PER_MONTH = 100;
 
 export type VoiceRead =
   | { state: "heard"; text: string }
-  /** Kept, but not transcribed: no time left in this step, or the AI allowance could not cover it. */
+  /** Kept, but not transcribed: no time left in this step, the AI allowance could not cover it, or an uncharged workspace's monthly stop. */
   | { state: "later" }
   /** The audio could not be fetched or heard (expired link, silence, unsupported format). */
   | { state: "unheard" };
@@ -30,7 +38,7 @@ export function storedWords(content: string | null): string | null {
 /** What the model reads in place of the empty message. */
 export function voiceText(r: VoiceRead): string {
   if (r.state === "heard") return `[voice note] ${r.text}`;
-  if (r.state === "later") return "[voice note, not transcribed yet: ask again to read it]";
+  if (r.state === "later") return "[voice note, not transcribed yet: ask again to read it. If it stays unread, it cannot be read for now (the workspace's speech-to-text may be used up)]";
   return "[voice note that could not be heard: ask the customer to write it]";
 }
 
@@ -82,9 +90,15 @@ async function hear(tenantId: string, rowId: string, url: string): Promise<Voice
   // The same price as the shop's own voice-note reading: out of the workspace's AI allowance.
   const charge = await chargeRender(tenantId, "note");
   if (!charge.ok) return { state: "later" };
-  const t = await transcribe(got.audio, got.mime).catch(() => null);
+  // Not charged: the same monthly stop as the files read for the AI apps.
+  if (!charge.charged && !(await takeMonthly(tenantId, "file_speech_month", UNPAID_SPEECH_PER_MONTH))) return { state: "later" };
+  const { heard: t, unheardUsd } = await readAudio(got.audio, got.mime).catch(() => ({ heard: null, unheardUsd: 0 }));
   if (!t?.text?.trim()) {
-    if (charge.charged) await refundRender(tenantId, "note");
+    // The note's price goes back, but what the tries without words were paid stays in the books.
+    if (charge.charged) {
+      await refundRender(tenantId, "note");
+      void bookUnheard(tenantId, unheardUsd);
+    }
     return { state: "unheard" };
   }
   if (charge.charged) void settleNote(tenantId, t.costUsd);

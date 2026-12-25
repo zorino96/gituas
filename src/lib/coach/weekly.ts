@@ -6,10 +6,11 @@
 // (text.ts, bannedPhrase), which is a net and not a proof: the instructions below still tell the model not to write them.
 //
 // Cost: one optional-lane call a week for a paid workspace (the optional lane stops at 70 percent of the allowance, so the call can never
-// take what buyers' messages need), nothing at all for a Free workspace. The cost of the call is stored with the note.
+// take what buyers' messages need; past that it is made only when a top-up balance pays for it), nothing at all for a Free workspace.
+// The cost of the call, whoever of the two paid it, is stored with the note.
 
 import { aiForTenant } from "@/lib/ai/for-store";
-import { chooseTier, spentOf } from "@/lib/ai/meter";
+import { chooseTier, monthCostMicro } from "@/lib/ai/meter";
 import { completeJson } from "@/lib/ai/provider";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
@@ -66,10 +67,10 @@ const shapeOk = (d: unknown): Record<string, unknown> | null => (d && typeof d =
 async function wordWithAi(tenantId: string, facts: CoachFacts, rules: NoteBody): Promise<Worded | null> {
   if (!(await subscribedOf(tenantId))) return null;
   const ai = await aiForTenant(tenantId);
-  // The optional lane: it closes at 70 percent of the month's allowance. A count that cannot be read counts as closed.
+  // The optional lane: at 70 percent of the allowance it closes, unless a top-up balance pays. A count that cannot be read counts as closed.
   const open = await chooseTier(ai.meter, "haiku").catch(() => null);
   if (!open) return null;
-  const before = await spentOf(tenantId).catch(() => null);
+  const before = await monthCostMicro(tenantId).catch(() => null);
   let answer: { data: Record<string, unknown>; model: string };
   try {
     answer = await completeJson<Record<string, unknown>>(
@@ -79,8 +80,8 @@ async function wordWithAi(tenantId: string, facts: CoachFacts, rules: NoteBody):
   } catch {
     return null;
   }
-  const after = await spentOf(tenantId).catch(() => null);
-  const costMicro = before && after ? Math.max(0, after.total - before.total) : null;
+  const after = await monthCostMicro(tenantId).catch(() => null);
+  const costMicro = before !== null && after !== null ? Math.max(0, after - before) : null;
   return { body: validateAiNote(answer.data, { facts, rules }), model: answer.model, costMicro };
 }
 

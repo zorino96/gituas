@@ -21,7 +21,7 @@ const arMoney = (f: PricingFacts, usd: number) => moneyIn("ar", usd);
 // What a monthly AI credit buys, in plain units. Alternatives from one budget (replies OR videos), rounded down.
 const enEither = (u: Units) => `about ${numberIn("en", u.replies)} AI replies or about ${numberIn("en", u.videos)} AI videos`;
 const kuEither = (u: Units) => `نزیکەی ${numberIn("ku", u.replies)} وەڵامی AI یان نزیکەی ${numberIn("ku", u.videos)} ڤیدیۆی AI`;
-const arEither = (u: Units) => `حوالي ${numberIn("ar", u.replies)} رداً بالذكاء الاصطناعي أو حوالي ${numberIn("ar", u.videos)} فيديو بالذكاء الاصطناعي`;
+const arEither = (u: Units) => `حوالي ${numberIn("ar", u.replies)} رد بالذكاء الاصطناعي أو حوالي ${numberIn("ar", u.videos)} فيديو بالذكاء الاصطناعي`;
 const units = (f: PricingFacts, plan: AiPlan): Units => f.plans.find((r) => r.plan === plan)?.units ?? { replies: 0, videos: 0 };
 const joinList = (items: string[], and: string, comma: string) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(comma)}${and}${items[items.length - 1]}`);
 const enList = (items: string[]) => joinList(items, " and ", ", ");
@@ -48,7 +48,7 @@ export interface Chrome {
     usd: (n: number) => string;
     /** A price, in US dollars only. */
     money: (f: PricingFacts, usd: number) => string;
-    /** What a monthly AI credit buys, e.g. "about 16,666 AI replies or about 36 AI videos" (alternatives, rounded down). */
+    /** What a monthly AI credit buys, e.g. "about 3,000 AI replies or about 25 AI videos" (alternatives, rounded down). */
     credit: (u: Units) => string;
     compare: string;
     checked: (date: string) => string;
@@ -152,7 +152,7 @@ const en: Chrome = {
     metaDescription: (f) => `Gituas starts free with no time limit. Basic is ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}. Pay with a bank card (Visa, Mastercard or another credit card).`,
     title: "Gituas pricing",
     intro: (f) =>
-      `Gituas, an AI assistant for creators and businesses on Facebook and Instagram, has four plans. Free has no time limit and a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies, whichever comes first. Basic costs ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}, and each one includes a monthly AI credit. When it is spent, your top-up balance takes over. MCP, for connecting your own AI app, is a separate plan. Prices are in US dollars and Wayl takes the payment.`,
+      `Gituas, an AI assistant for creators and businesses on Facebook and Instagram, has four plans. Free has no time limit and a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies, whichever comes first. Basic costs ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}, and each one includes a monthly AI credit. When smart replies and videos have used their part of it, your top-up balance takes over. MCP, for connecting your own AI app, is a separate plan. Prices are in US dollars and Wayl takes the payment.`,
     perMonth: "per month",
     free: "Free",
     usd: enUsd,
@@ -188,11 +188,11 @@ const en: Chrome = {
     },
     topup: {
       title: "Top up your AI credit",
-      intro: (f) => `Top-up packs of ${enList(f.topups.map((t) => enMoney(f, t.usd)))} never expire. The balance is used only after the plan's monthly credit is spent, and AI used from it is charged at its cost plus ${f.marginPct} percent.`,
+      intro: (f) => `Top-up packs of ${enList(f.topups.map((t) => enMoney(f, t.usd)))} never expire. The plan's monthly credit is used first. When smart replies and videos have used their part of it, the balance pays for them, and the rest stays for reading buyers' messages. AI used from the balance is charged at its cost plus ${f.marginPct} percent.`,
       pack: (u) => `Adds ${u}.`,
     },
     notes: (f) => [
-      `The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The numbers of replies and videos are estimates at today's AI prices, rounded down, and they are alternatives: longer replies and longer videos use more. The plan's monthly credit is spent first, then your top-up balance. When both are spent, AI features pause (renewing your plan or topping up your balance lets them go on at once), while fixed replies and rules keep answering.`,
+      `The AI credit is the value of the AI work Gituas does for you: written replies, scripts and more. The numbers of replies and videos are estimates, rounded down. The number of replies was measured in real shops, and each reply is counted together with the reading of the messages around it. They are alternatives: longer replies and longer videos use more. The plan's monthly credit is used first. When smart replies and videos have used their part of it, your top-up balance pays for them, and the rest stays for reading buyers' messages. With no top-up balance they pause at that point (renewing your plan or topping up your balance lets them go on at once), while fixed replies and rules keep answering.`,
       `Gituas picks the model for each task by itself: a fast, low-cost model for everyday work and a stronger one for harder work, so your credit lasts longer. The fast models open with the free trial or any credit, and each higher plan opens more, as listed in the table. Claude Opus is used only while it is switched on.`,
       `Accounts are counted per platform (Facebook, Instagram, TikTok, YouTube). Free and Basic allow ${f.plans[0].accounts}, Pro ${price(f, "PRO", "accounts")} and Max ${price(f, "MAX", "accounts")}.`,
       `On the Free plan MCP counts posts, comment replies and messages separately each month, and platform reads each day. Paid plans have no daily or monthly count limit.`,
@@ -203,7 +203,7 @@ const en: Chrome = {
         a: `Free costs nothing and has no time limit. Basic is ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month and is included in Pro and Max. The price is in US dollars and is paid through Wayl; the payment page shows the exact amount before you pay.`,
       },
       { q: "What is the AI credit?", a: `It is the value of the AI work done for you. Every month, Basic includes ${enEither(units(f, "BASIC"))}, Pro ${enEither(units(f, "PRO"))} and Max ${enEither(units(f, "MAX"))}. It is one budget, so it is replies or videos, not both. Free has a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies instead, whichever comes first.` },
-      { q: "What happens when the credit is used up?", a: `Your top-up balance is used next. With none left, AI features pause (renewing your plan or topping up your balance lets them go on at once). Fixed replies and rules keep answering.` },
+      { q: "What happens when the credit is used up?", a: `When smart replies and videos have used their part of it, your top-up balance pays for them. With no top-up balance they pause (renewing your plan or topping up your balance lets them go on at once), and the rest of the credit stays for reading buyers' messages. Fixed replies and rules keep answering.` },
       { q: "What does a top-up cost?", a: `Packs are ${enList(f.topups.map((t) => enMoney(f, t.usd)))}. The balance never expires, and AI used from it is charged at its cost plus ${f.marginPct} percent.` },
       { q: "What does MCP cost?", a: `Free allows ${f.mcp[0].writesPerMonth} posts, ${f.mcp[0].repliesPerMonth} comment replies and ${f.mcp[0].messagesPerMonth} messages a month, and reading is free up to ${f.mcp[0].readsPerDay} platform reads a day. MCP Unlimited is ${enMoney(f, f.mcp[1].price)} a month, and Pro and Max include it. ${mcpOfferLine("en", (n) => numberIn("en", n))}` },
       { q: "How do I pay?", a: "Prices are in US dollars. Wayl takes the payment: a bank card (Visa, Mastercard or another credit card). Each paid plan lasts 30 days." },
@@ -302,7 +302,7 @@ const ku: Chrome = {
     metaDescription: (f) => `گیتواس بە بەخۆڕایی دەست پێدەکات. بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}. پارەدان لە ڕێگای کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر).`,
     title: "نرخی گیتواس",
     intro: (f) =>
-      `گیتواس، یاریدەدەری AI بۆ ئەو ئەکاونتانەی لە فەیسبووک و ئینستاگرام دەفرۆشن، چوار پلانی هەیە. بەخۆڕایی کاتی دیاریکراوی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم ${numberIn("ku", f.plans[0].trialOrders)} داواکاری یان ${numberIn("ku", f.plans[0].trialReplies)} وەڵامی AI تێدایە (هەرکامیان زووتر تەواو بێت). بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. کاتێک تەواو دەبێت، باڵانسی زیادکراوت دەست پێدەکات. MCP، بۆ بەستنی ئەپی AI ی خۆت، پلانێکی جیایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت.`,
+      `گیتواس، یاریدەدەری AI بۆ ئەو ئەکاونتانەی لە فەیسبووک و ئینستاگرام دەفرۆشن، چوار پلانی هەیە. بەخۆڕایی کاتی دیاریکراوی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم ${numberIn("ku", f.plans[0].trialOrders)} داواکاری یان ${numberIn("ku", f.plans[0].trialReplies)} وەڵامی AI تێدایە (هەرکامیان زووتر تەواو بێت). بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. کاتێک وەڵامی زیرەک و ڤیدیۆ بەشی خۆیان تەواو کرد، باڵانسی زیادکراوت دەست پێدەکات. MCP، بۆ بەستنی ئەپی AI ی خۆت، پلانێکی جیایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت.`,
     perMonth: "مانگانە",
     free: "بەخۆڕایی",
     usd: kuUsd,
@@ -338,11 +338,11 @@ const ku: Chrome = {
     },
     topup: {
       title: "باڵانسی AI زیاد بکە",
-      intro: (f) => `پاکێجی زیادکردن ${kuList(f.topups.map((t) => kuMoney(f, t.usd)))} هەرگیز بەسەر ناچێت. باڵانسەکە تەنها دوای تەواوبوونی باڵانسی مانگانەی پلانەکەت بەکاردێت، و AI ی لەسەری بەکاردێت بە نرخی خۆی زائید ${numberIn("ku", f.marginPct)} لەسەد دەژمێردرێت.`,
+      intro: (f) => `پاکێجی زیادکردن ${kuList(f.topups.map((t) => kuMoney(f, t.usd)))} هەرگیز بەسەر ناچێت. سەرەتا باڵانسی مانگانەی پلانەکەت بەکاردێت. کاتێک وەڵامی زیرەک و ڤیدیۆ بەشی خۆیان تەواو کرد، باڵانسی زیادکراو پارەیان دەدات، و ئەوەی دەمێنێتەوە بۆ خوێندنەوەی نامەی کڕیاران هەڵدەگیرێت. ئەو AI ـیەی لەسەر باڵانسی زیادکراو بەکاردێت، بە نرخی خۆی زائید ${numberIn("ku", f.marginPct)} لەسەد دەژمێردرێت.`,
       pack: (u) => `${u} زیاد دەکات.`,
     },
     notes: (f) => [
-      `باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. ژمارەی وەڵام و ڤیدیۆکان خەمڵاندنێکن بە نرخی ئێستای AI و بەرەو خوار ڕێک خراون، و جێگرەوەی یەکترن: وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن. سەرەتا باڵانسی مانگانەی پلانەکەت بەکاردێت، پاشان باڵانسی زیادکراو. کاتێک هەردووکیان تەواو دەبن، تایبەتمەندییەکانی AI ڕادەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار)، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.`,
+      `باڵانسی AI بەهای ئەو کارانەی AI ە کە گیتواس بۆتی دەکات: وەڵامی نووسراو، سکریپت و زیاتر. ژمارەی وەڵام و ڤیدیۆکان خەمڵاندنن و بەرەو خوار ڕێک خراون. ژمارەی وەڵامەکان لە دوکانی ڕاستەقینەدا پێوراوە، و هەر وەڵامێک لەگەڵ خوێندنەوەی نامەکانی دەوروبەری هەژمار کراوە. جێگرەوەی یەکترن: وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن. سەرەتا باڵانسی مانگانەی پلانەکەت بەکاردێت. کاتێک وەڵامی زیرەک و ڤیدیۆ بەشی خۆیان تەواو کرد، باڵانسی زیادکراو پارەیان دەدات، و ئەوەی دەمێنێتەوە بۆ خوێندنەوەی نامەی کڕیاران هەڵدەگیرێت. ئەگەر باڵانسی زیادکراو نەبوو، ئەوانە لەوێدا ڕادەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار)، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.`,
       `گیتواس خۆی بۆ هەر کارێک مۆدێلی گونجاو هەڵدەبژێرێت: مۆدێلێکی خێرا و هەرزان بۆ کاری ڕۆژانە، و مۆدێلێکی بەهێزتر بۆ کاری قورس، تا باڵانسەکەت زیاتر بمێنێت. مۆدێلە خێراکان لەگەڵ تاقیکردنەوەی بەخۆڕایی یان هەر باڵانسێک دەکرێنەوە، و هەر پلانێکی بەرزتر مۆدێلی زیاتر دەکاتەوە، وەک لە خشتەکەدا هاتووە. Claude Opus تەنها کاتێک پێشکەش دەکرێت کە کراوەیە.`,
       `ئەکاونتەکان بۆ هەر پلاتفۆرمێک دەژمێردرێن (فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب). بەخۆڕایی و بنەڕەت ${numberIn("ku", f.plans[0].accounts)} ڕێگە دەدەن، پرۆ ${numberIn("ku", price(f, "PRO", "accounts"))} و ماکس ${numberIn("ku", price(f, "MAX", "accounts"))}.`,
       `لە پلانی بەخۆڕاییدا MCP هەر مانگێک پۆست و وەڵامی کۆمێنت و نامە بە جیا دەژمێرێت، و خوێندنەوەی پلاتفۆرمەکانیش هەر ڕۆژێک. پلانی پارەدراو هیچ سنوورێکی ژمارەی ڕۆژانە و مانگانەی نییە.`,
@@ -353,7 +353,7 @@ const ku: Chrome = {
         a: `بەخۆڕایی هیچ نرخێکی نییە و کاتی دیاریکراوی نییە. بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)} و لە پرۆ و ماکسدا تێدایە. نرخی نیشاندراو بە دۆلارە و لە ڕێگای Wayl پارەی دەدرێت؛ لاپەڕەی پارەدان پێش ئەوەی پارە بدەیت بڕە وردەکە پیشان دەدات.`,
       },
       { q: "باڵانسی AI چییە؟", a: `بەهای ئەو کارانەی AI ە کە بۆت دەکرێن. هەر مانگ بنەڕەت ${kuEither(units(f, "BASIC"))}ی تێدایە، پرۆ ${kuEither(units(f, "PRO"))} و ماکس ${kuEither(units(f, "MAX"))}. ئەمە یەک باڵانسە، بۆیە وەڵام یان ڤیدیۆ، نەک هەردووکیان. بەخۆڕایی لە جیاتی ئەوە تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم ${numberIn("ku", f.plans[0].trialOrders)} داواکاری یان ${numberIn("ku", f.plans[0].trialReplies)} وەڵامی AI هەیە، هەرکامیان زووتر تەواو بێت.` },
-      { q: "کاتێک باڵانسەکە تەواو دەبێت چی ڕوودەدات؟", a: `باڵانسی زیادکراوت دوای ئەوە بەکاردێت. ئەگەر نەمابوو، تایبەتمەندییەکانی AI ڕادەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار). وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.` },
+      { q: "کاتێک باڵانسەکە تەواو دەبێت چی ڕوودەدات؟", a: `کاتێک وەڵامی زیرەک و ڤیدیۆ بەشی خۆیان تەواو کرد، باڵانسی زیادکراوت پارەیان دەدات. ئەگەر باڵانسی زیادکراو نەبوو، ڕادەوەستن (نوێکردنەوەی پلانەکەت یان زیادکردنی باڵانس یەکسەر دەیانخاتەوە کار)، و ئەوەی لە باڵانسی پلانەکە ماوە بۆ خوێندنەوەی نامەی کڕیاران هەڵدەگیرێت. وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.` },
       { q: "زیادکردنی باڵانس بە چەندە؟", a: `پاکێجەکان ئەمانەن: ${kuList(f.topups.map((t) => kuMoney(f, t.usd)))}. باڵانسەکە هەرگیز بەسەر ناچێت، و AI ی لەسەری بەکاردێت بە نرخی خۆی زائید ${numberIn("ku", f.marginPct)} لەسەد دەژمێردرێت.` },
       { q: "MCP بە چەندە؟", a: `بەخۆڕایی لە مانگێکدا ${numberIn("ku", f.mcp[0].writesPerMonth ?? 0)} پۆست، ${numberIn("ku", f.mcp[0].repliesPerMonth ?? 0)} وەڵامی کۆمێنت و ${numberIn("ku", f.mcp[0].messagesPerMonth ?? 0)} نامە ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە تا ${numberIn("ku", f.mcp[0].readsPerDay ?? 0)} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا. MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp[1].price)}، و پرۆ و ماکس لەخۆی دەگرن. ${mcpOfferLine("ku", (n) => numberIn("ku", n))}` },
       { q: "چۆن پارە دەدەم؟", a: "نرخەکان بە دۆلارن. Wayl پارەدانەکە وەردەگرێت: کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر). هەر پلانێکی پارەدراو ٣٠ ڕۆژ دەخایەنێت." },
@@ -452,7 +452,7 @@ const ar: Chrome = {
     metaDescription: (f) => `يبدأ Gituas مجاناً. الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}. الدفع عبر بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى).`,
     title: "أسعار Gituas",
     intro: (f) =>
-      `Gituas، مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام، له أربع خطط. المجانية بلا مدة محددة وفيها تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رداً بالذكاء الاصطناعي (أيهما أسبق). الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}، وكل منها تشمل رصيداً شهرياً للذكاء الاصطناعي. وعندما ينفد يبدأ رصيد الشحن لديك. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة. الأسعار بالدولار ويتولى Wayl عملية الدفع.`,
+      `Gituas، مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام، له أربع خطط. المجانية بلا مدة محددة وفيها تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رد بالذكاء الاصطناعي (أيهما أسبق). الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}، وكل منها تشمل رصيداً شهرياً للذكاء الاصطناعي. وعندما تستهلك الردود الذكية والفيديوهات نصيبها منه يبدأ رصيد الشحن لديك. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة. الأسعار بالدولار ويتولى Wayl عملية الدفع.`,
     perMonth: "شهرياً",
     free: "مجاني",
     usd: arUsd,
@@ -473,7 +473,7 @@ const ar: Chrome = {
       mcpUnlimited: "بلا حدود، مشمول",
     },
     plans: {
-      FREE: { name: "المجانية", blurb: (r) => `تجربة مجانية لأول ${numberIn("ar", r.trialOrders)} طلباً أو ${numberIn("ar", r.trialReplies)} رداً بالذكاء الاصطناعي، أيهما أسبق. والخطة نفسها بلا مدة محددة.` },
+      FREE: { name: "المجانية", blurb: (r) => `تجربة مجانية لأول ${numberIn("ar", r.trialOrders)} طلباً أو ${numberIn("ar", r.trialReplies)} رد بالذكاء الاصطناعي، أيهما أسبق. والخطة نفسها بلا مدة محددة.` },
       BASIC: { name: "الأساسية", blurb: (r) => `كل شهر: ${arEither(r.units)}، من رصيد واحد قيمته ${arUsd(r.aiUsd)}.` },
       PRO: { name: "الاحترافية", blurb: (r) => `كل شهر: ${arEither(r.units)}، من رصيد واحد قيمته ${arUsd(r.aiUsd)}${r.opusUsd > 0 ? "، وجزء منه لـ Claude Opus" : ""}. وحسابات أكثر، وMCP بلا حدود.` },
       MAX: { name: "ماكس", blurb: (r) => `كل شهر: ${arEither(r.units)}، من رصيد واحد قيمته ${arUsd(r.aiUsd)}${r.opusUsd > 0 ? "، وجزء أكبر منه لـ Claude Opus" : ""}. وأكبر عدد من الحسابات، وMCP بلا حدود.` },
@@ -488,11 +488,11 @@ const ar: Chrome = {
     },
     topup: {
       title: "اشحن رصيد الذكاء الاصطناعي",
-      intro: (f) => `باقات الشحن ${arList(f.topups.map((t) => arMoney(f, t.usd)))} لا تنتهي صلاحيتها. يُستخدم الرصيد بعد نفاد الرصيد الشهري للخطة فقط، ويُحتسب الذكاء الاصطناعي المستهلك منه بتكلفته مضافاً إليها ${numberIn("ar", f.marginPct)} بالمئة.`,
+      intro: (f) => `باقات الشحن ${arList(f.topups.map((t) => arMoney(f, t.usd)))} لا تنتهي صلاحيتها. يُستخدم الرصيد الشهري للخطة أولاً. وعندما تستهلك الردود الذكية والفيديوهات نصيبها منه يدفع رصيد الشحن عنها، ويبقى الباقي لقراءة رسائل الزبائن. ويُحتسب الذكاء الاصطناعي المستهلك من رصيد الشحن بتكلفته مضافاً إليها ${numberIn("ar", f.marginPct)} بالمئة.`,
       pack: (u) => `يضيف ${u}.`,
     },
     notes: (f) => [
-      `رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. أعداد الردود والفيديوهات تقديرية بأسعار الذكاء الاصطناعي الحالية وتُقرَّب إلى الأسفل، وهي بدائل لبعضها: فالردود الأطول والفيديوهات الأطول تستهلك أكثر. يُستهلك الرصيد الشهري للخطة أولاً ثم رصيد الشحن. وعندما ينفدان تتوقف ميزات الذكاء الاصطناعي (ويعيدها فوراً تجديد خطتك أو شحن رصيدك)، بينما تواصل الردود الثابتة والقواعد الإجابة.`,
+      `رصيد الذكاء الاصطناعي هو قيمة أعمال الذكاء الاصطناعي التي ينجزها Gituas لك: ردود مكتوبة ونصوص وغيرها. أعداد الردود والفيديوهات تقديرية ومقرّبة إلى الأسفل. قيس عدد الردود في متاجر حقيقية، ويُحسب كل رد مع قراءة الرسائل المحيطة به. وهي بدائل لبعضها: فالردود الأطول والفيديوهات الأطول تستهلك أكثر. يُستهلك الرصيد الشهري للخطة أولاً. وعندما تستهلك الردود الذكية والفيديوهات نصيبها منه يدفع رصيد الشحن عنها، ويبقى الباقي لقراءة رسائل الزبائن. وإن لم يكن لديك رصيد شحن تتوقف عند ذلك (ويعيدها فوراً تجديد خطتك أو شحن رصيدك)، بينما تواصل الردود الثابتة والقواعد الإجابة.`,
       `يختار Gituas النموذج المناسب لكل مهمة بنفسه: نموذجاً سريعاً منخفض التكلفة للعمل اليومي، وأقوى للعمل الأصعب، ليدوم رصيدك أطول. تُفتح النماذج السريعة مع التجربة المجانية أو مع أي رصيد، وكل خطة أعلى تفتح نماذج أكثر كما في الجدول. ولا يُعرض Claude Opus إلا ما دام مفعّلاً.`,
       `تُحتسب الحسابات لكل منصة (فيسبوك وإنستغرام وتيك توك ويوتيوب). المجانية والأساسية تسمحان بـ ${numberIn("ar", f.plans[0].accounts)} والاحترافية بـ ${numberIn("ar", price(f, "PRO", "accounts"))} وماكس بـ ${numberIn("ar", price(f, "MAX", "accounts"))}.`,
       `في الخطة المجانية يحتسب MCP المنشورات والردود على التعليقات والرسائل كلاً على حدة شهرياً، وقراءة المنصات يومياً. ولا حد يومياً ولا شهرياً للعدد في الخطط المدفوعة.`,
@@ -502,8 +502,8 @@ const ar: Chrome = {
         q: "اشكد سعر Gituas؟",
         a: `الخطة المجانية بلا مقابل وبلا مدة محددة. الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}. أما MCP بلا حدود فبسعر ${arMoney(f, f.mcp[1].price)} شهرياً وهو مشمول في الاحترافية وماكس. والسعر المعروض بالدولار ويُدفع عبر Wayl، وتعرض صفحة الدفع المبلغ الدقيق قبل أن تدفع.`,
       },
-      { q: "ما رصيد الذكاء الاصطناعي؟", a: `هو قيمة أعمال الذكاء الاصطناعي التي تُنجز لك. الأساسية تشمل كل شهر ${arEither(units(f, "BASIC"))}، والاحترافية ${arEither(units(f, "PRO"))}، وماكس ${arEither(units(f, "MAX"))}. وهو رصيد واحد، فهي بدائل لبعضها وليست معاً. وللخطة المجانية بدلاً من ذلك تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رداً بالذكاء الاصطناعي (أيهما أسبق).` },
-      { q: "ماذا يحدث عندما ينفد الرصيد؟", a: `يُستخدم رصيد الشحن بعده. وإن لم يبق شيء تتوقف ميزات الذكاء الاصطناعي (ويعيدها فوراً تجديد خطتك أو شحن رصيدك). وتواصل الردود الثابتة والقواعد الإجابة.` },
+      { q: "ما رصيد الذكاء الاصطناعي؟", a: `هو قيمة أعمال الذكاء الاصطناعي التي تُنجز لك. الأساسية تشمل كل شهر ${arEither(units(f, "BASIC"))}، والاحترافية ${arEither(units(f, "PRO"))}، وماكس ${arEither(units(f, "MAX"))}. وهو رصيد واحد، فهي بدائل لبعضها وليست معاً. وللخطة المجانية بدلاً من ذلك تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رد بالذكاء الاصطناعي (أيهما أسبق).` },
+      { q: "ماذا يحدث عندما ينفد الرصيد؟", a: `عندما تستهلك الردود الذكية والفيديوهات نصيبها منه يدفع رصيد الشحن عنها. وإن لم يكن لديك رصيد شحن تتوقف (ويعيدها فوراً تجديد خطتك أو شحن رصيدك)، ويبقى باقي الرصيد لقراءة رسائل الزبائن. وتواصل الردود الثابتة والقواعد الإجابة.` },
       { q: "كم يكلّف شحن الرصيد؟", a: `الباقات ${arList(f.topups.map((t) => arMoney(f, t.usd)))}. الرصيد لا تنتهي صلاحيته، ويُحتسب الذكاء الاصطناعي المستهلك منه بتكلفته مضافاً إليها ${numberIn("ar", f.marginPct)} بالمئة.` },
       { q: "كم يكلّف MCP؟", a: `المجانية تسمح شهرياً بـ ${numberIn("ar", f.mcp[0].writesPerMonth ?? 0)} منشوراً و${numberIn("ar", f.mcp[0].repliesPerMonth ?? 0)} رداً على التعليقات و${numberIn("ar", f.mcp[0].messagesPerMonth ?? 0)} رسالة، والقراءة مجانية حتى ${numberIn("ar", f.mcp[0].readsPerDay ?? 0)} قراءة للمنصات يومياً. أما MCP بلا حدود فبسعر ${arMoney(f, f.mcp[1].price)} شهرياً، والاحترافية وماكس تشملانه. ${mcpOfferLine("ar", (n) => numberIn("ar", n))}` },
       { q: "كيف أدفع؟", a: "الأسعار بالدولار. ويتولى Wayl عملية الدفع: بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى). كل خطة مدفوعة تدوم ٣٠ يوماً." },

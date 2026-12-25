@@ -4,15 +4,15 @@
 import { db } from "@/lib/db";
 import { metaMediaUrl } from "@/lib/meta-cdn";
 import { WA_GRAPH } from "@/lib/whatsapp/cloud";
-import { STT_MAX_BYTES, transcribe } from "@/lib/voice/stt";
+import { STT_MAX_BYTES, readAudio } from "@/lib/voice/stt";
 import { fileUrl, getFileInfo } from "@/lib/telegram/api";
 import { tgTokenFor } from "@/lib/telegram/account";
 import { accountFor } from "./meta-client";
 import { startOfShopDay } from "./pipeline";
 import { isStorePlan, PLAN_SELECT, storeCaps, type AiPlan } from "./plans";
-import { planInForce } from "./tenant-plans";
+import { planInForce, plansOf } from "./tenant-plans";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
-import { settleNote } from "@/lib/ai/note-cost";
+import { bookUnheard, settleNote } from "@/lib/ai/note-cost";
 
 export type VoiceSource =
   /** Instagram / Messenger: the attachment's CDN url (no token needed). */
@@ -109,13 +109,21 @@ export function voiceContent(transcript: string): string {
 }
 
 /**
+ * On a paid AI plan the shop has no daily count of voice notes: its AI credit pays for each one. Anyone can send a shop voice notes, so a
+ * stranger must not be able to spend that credit with a stream of them: only this many a day from the same buyer are read.
+ */
+export const VOICE_NOTES_PER_BUYER_PER_DAY = 20;
+
+/**
  * Whether a voice note is read at all. Reading costs speech-to-text credits and anyone can send a
  * voice note to a shop's page, so: only while the shop's automation is on and not paused, and only
- * up to the plan's daily number (`todayCount` already includes this note: it is stored first).
+ * up to the plan's daily number (`todayCount` already includes this note: it is stored first). On a paid AI plan that number is
+ * a flood stop for the whole shop (AI_VOICE_NOTES_PER_SHOP_PER_DAY), beside the number from one buyer (`buyerCount`, this note included).
  */
-export function voiceNoteAllowed(i: { automationEnabled: boolean; pausedReason: string | null; plan: string; todayCount: number; aiPlan?: AiPlan | null }): boolean {
+export function voiceNoteAllowed(i: { automationEnabled: boolean; pausedReason: string | null; plan: string; todayCount: number; aiPlan?: AiPlan | null; buyerCount?: number }): boolean {
   if (!i.automationEnabled || i.pausedReason) return false;
   const limits = storeCaps(isStorePlan(i.plan) ? i.plan : "FREE", i.aiPlan ?? null);
+  if (limits.byCredit && (i.buyerCount ?? 0) > VOICE_NOTES_PER_BUYER_PER_DAY) return false;
   return i.todayCount <= limits.voiceNotesPerDay;
 }
 
@@ -157,20 +165,32 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
         .then(() => db.conversationMessage.updateMany({ where: { id: messageId, storeId }, data: { audioUrl: waAudioRef(src.mediaId) } }))
         .catch(() => undefined);
     }
-    const todayCount = await db.conversationMessage.count({
-      where: { storeId, direction: "INBOUND", content: { startsWith: "[audio]" }, createdAt: { gte: startOfShopDay(new Date()) } },
-    });
-    const { own, ai } = await planInForce(store);
-    if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: store.pausedReason, plan: own, todayCount, aiPlan: ai })) return null;
+    const today = { storeId, direction: "INBOUND" as const, content: { startsWith: "[audio]" }, createdAt: { gte: startOfShopDay(new Date()) } };
+    const todayCount = await db.conversationMessage.count({ where: today });
+    const { own, ai, caps } = await planInForce(store);
+    let buyerCount: number | undefined;
+    if (caps.byCredit) {
+      // The same sender in the same store. Notes whose sender is not known are counted together.
+      const note = await db.conversationMessage.findFirst({ where: { id: messageId, storeId }, select: { authorId: true } });
+      buyerCount = await db.conversationMessage.count({ where: { ...today, authorId: note?.authorId ?? null } });
+    }
+    if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: store.pausedReason, plan: own, todayCount, aiPlan: ai, buyerCount })) return null;
     const got = await download(store, src);
     if (!got) return null;
     // On a paid AI plan the note comes out of the AI credit (allowance first, then the top-up balance); a credit that cannot
     // cover it leaves the message as "[audio]". Other workspaces are not charged.
     const charge = await chargeRender(store.tenantId, "note");
     if (!charge.ok) return null;
-    const t = await transcribe(got.audio, got.mime);
+    // With no count, "not charged" means the plan could not be read, and nothing else would stop free notes. A test workspace is not
+    // charged on purpose, and its other shops still get `byCredit` from storeCaps: its notes are read.
+    if (caps.byCredit && !charge.charged && !(await plansOf(store.tenantId)).includes("UNLIMITED")) return null;
+    const { heard: t, unheardUsd } = await readAudio(got.audio, got.mime).catch(() => ({ heard: null, unheardUsd: 0 }));
     if (!t) {
-      if (charge.charged) await refundRender(store.tenantId, "note");
+      // The note's price goes back, but what the tries without words were paid stays in the books.
+      if (charge.charged) {
+        await refundRender(store.tenantId, "note");
+        void bookUnheard(store.tenantId, unheardUsd);
+      }
       return null;
     }
     // Not awaited: the buyer's reply does not wait for the book-keeping.

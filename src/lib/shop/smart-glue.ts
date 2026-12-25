@@ -10,10 +10,10 @@ import { COPY, cityTerms, cityTimes, deliveryLine, termCities, type CardProduct,
 import { formatMoney, type Lang } from "./money";
 import { playbookEnabled } from "./playbook/flag";
 import { playbookPromptLines } from "./playbook/store";
-import { capsOfStore } from "./tenant-plans";
-import { countSmart, smartUsed } from "./quota";
+import { countSmart } from "./quota";
 import { loadProfile, profileLines } from "./profile";
 import { smartGate } from "./smart-gate";
+import { countUsedUp } from "./smart-room";
 import { smartReply, type SmartFacts, type SmartKind, type SmartOutput, type SmartProduct } from "./smart";
 
 const DAY = 86_400_000;
@@ -142,8 +142,9 @@ export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
   // If the gate cannot be read the old rules stand: a fault in the trial must never silence a shop.
   const gate = await smartGate(store).catch(() => ({ kind: "old" as const }));
   if (gate.kind === "blocked") return null;
-  // The monthly count belongs to the old rules; a top-up balance (credit) pays per call instead, and the trial has its own count.
-  if (gate.kind === "old" && (await smartUsed(store.id)) >= (await capsOfStore(store)).smartPerMonth) return null;
+  // The monthly count belongs to the old rules and stops nobody who has a top-up balance: the allowance or the balance pays for
+  // each reply. The trial has its own count.
+  if (gate.kind === "old" && (await countUsedUp(store))) return null;
   // The trial's reply is taken before the call, so two at once can never go past the last one; it is given back when nothing is sent.
   const trial = gate.kind === "trial";
   if (trial && !(await reserveTrialReply(store.tenantId))) return null;

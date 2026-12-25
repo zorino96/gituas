@@ -1,12 +1,13 @@
 // ---------------------------------------------------------------------------
-//  Text to speech for the shop's AI video ads.
+//  Text to speech for the shop's AI video ads and for a voice message the owner asks for.
 // ---------------------------------------------------------------------------
 //
-//  Sorani goes to Pawan.krd only (pkrd/tts-ku, an OpenAI-compatible API; the
-//  owner has the provider's permission to use it and chose its voice). Arabic and English go to Gemini 2.5 Flash TTS. TTS_SORANI=gemini
-//  switches Sorani to Gemini (its samples were approved too) without a code change. TTS_SORANI=eleven (the owner's choice, 2026-12-18)
-//  reads Sorani with ElevenLabs (ELEVENLABS_API_KEY; ELEVENLABS_MODEL, ELEVENLABS_VOICE_MALE / _FEMALE override the defaults), with
-//  Gemini behind it when ElevenLabs fails.
+//  Sorani: TTS_SORANI=eleven (the owner's choice, live since 2026-12-26 on the paid plan, which carries the commercial licence) reads
+//  it with ElevenLabs, with Gemini behind it; TTS_SORANI=gemini turns the two round; without it Pawan.krd alone reads Sorani
+//  (pkrd/tts-ku, an OpenAI-compatible API). Arabic and English go to Gemini 2.5 Flash TTS, with ElevenLabs behind it: Google's daily
+//  limit stopped two videos in December 2026.
+//  ElevenLabs: ELEVENLABS_API_KEY; ELEVENLABS_MODEL, ELEVENLABS_VOICE_MALE / _FEMALE override the defaults. Its plan is paid in advance
+//  and has no extra charge: when the month's credit is used up it refuses, and Google reads.
 //
 //  Never throws for a provider failure on its own: the next provider is tried,
 //  and SpeechUnavailable is thrown only when none produced audio.
@@ -34,7 +35,7 @@ const TIMEOUT_MS = 45_000;
 const PAWAN_URL = "https://api.pawan.krd/v1/audio/speech";
 const PAWAN_MODEL = "pkrd/tts-ku";
 import { ScreenBlocked, screenOrThrow } from "../ai/screen";
-import { cleanSpeed, isPawanVoice, SPEECH_SPEED } from "./voices";
+import { cleanSpeed, isPawanVoice, SPEECH_SPEED, voiceGender, type PawanVoice } from "./voices";
 
 export { cleanSpeed, isPawanVoice, PAWAN_VOICES, SPEECH_SPEED } from "./voices";
 
@@ -60,15 +61,27 @@ export function speechText(s: string): string {
   return end > SPEECH_MAX_CHARS / 2 ? cut.slice(0, end + 1) : cut;
 }
 
-/** Which providers to try, in order, given the keys that are set. Pawan.krd only speaks Kurdish. */
+/** Which providers to try, in order, given the keys that are set. Pawan.krd only speaks Kurdish, and reads it alone. */
 export function providersFor(lang: VoiceLang, env: Record<string, string | undefined> = process.env): VoiceProvider[] {
-  const pawan = !!env.PAWAN_API_KEY;
-  const gemini = !!env.GOOGLE_AI_API_KEY;
-  if (lang !== "ckb") return gemini ? ["gemini"] : [];
-  if (env.TTS_SORANI === "eleven") return [...(env.ELEVENLABS_API_KEY?.trim() ? (["eleven"] as const) : []), ...(gemini ? (["gemini"] as const) : [])];
-  // The owner wants Pawan's voice for Sorani; Gemini reads Sorani only when TTS_SORANI=gemini.
-  if (env.TTS_SORANI === "gemini") return gemini ? ["gemini"] : [];
-  return pawan ? ["pawan"] : [];
+  const gemini: VoiceProvider[] = env.GOOGLE_AI_API_KEY ? ["gemini"] : [];
+  const eleven: VoiceProvider[] = env.ELEVENLABS_API_KEY?.trim() ? ["eleven"] : [];
+  if (lang !== "ckb" || env.TTS_SORANI === "gemini") return [...gemini, ...eleven];
+  if (env.TTS_SORANI === "eleven") return [...eleven, ...gemini];
+  return env.PAWAN_API_KEY ? ["pawan"] : [];
+}
+
+/** A service that twice in a row did not answer in time is left out for this long when another one can read: every call would wait again. */
+const REST_MS = 3 * 60_000;
+const slow = new Map<VoiceProvider, { times: number; until: number }>();
+/** For tests: no service is resting. */
+export const resetVoiceRest = (): void => slow.clear();
+const isResting = (p: VoiceProvider): boolean => (slow.get(p)?.until ?? 0) > Date.now();
+const isTimeout = (e: unknown): boolean => e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+/** Only running out of time counts: any answer, a refusal too, shows that the service is there. */
+function noteOutcome(p: VoiceProvider, e?: unknown): void {
+  if (!isTimeout(e)) return void slow.delete(p);
+  const times = (slow.get(p)?.times ?? 0) + 1;
+  slow.set(p, { times, until: times >= 2 ? Date.now() + REST_MS : 0 });
 }
 
 /** 16-bit mono PCM (Gemini's output) wrapped as a WAV file. */
@@ -139,16 +152,57 @@ async function pawan(text: string, gender: VoiceGender, voice?: string, speed: n
 const ELEVEN_MODEL = "eleven_v4";
 /** The voices of the owner's tutorial (male) and ElevenLabs' stock "Sarah" (female); the environment may name others. */
 const ELEVEN_VOICE: Record<VoiceGender, string> = { male: "JBFqnCBsd6RMkjVDRZzb", female: "EXAVITQu4vr4xnSDxMaL" };
+/**
+ * The names a shop chooses from, each with a stock voice of its own (there are fewer women's voices than names, so three serve two names).
+ * "male", "female" and "shilan" (the name every video starts with) are the two defaults above. On 2026-12-26 each voice read a Sorani
+ * sentence that was then heard back right, 96 to 100 percent of its letters.
+ */
+const ELEVEN_BY_NAME: Partial<Record<PawanVoice, string>> = {
+  aram: "bIHbv24MWmeRgasZH58o", // Will
+  rebin: "TX3LPaxmHKxFdv7VOQHJ", // Liam
+  shwan: "IKne3meq5aSn9XLyUdCD", // Charlie
+  karwan: "cjVigY5qzO86Huf0OWal", // Eric
+  hemin: "onwK4e9ZLuTAKqWW03F9", // Daniel
+  soran: "iP95p4xoKVk53GoZ742B", // Chris
+  bakhtiyar: "nPczCjzI2devNBz1zQrb", // Brian
+  kamaran: "CwhRBWXzGAHq8TQ4Fs17", // Roger
+  dilshad: "pNInz6obpgDQGcFmaJgB", // Adam
+  rostam: "pqHfZKP75CvOlQylNhV4", // Bill
+  lana: "cgSgspJ2msm6clMCkdW9", // Jessica
+  rozhin: "FGY2WhTYpPnrIDTdsKH5", // Laura
+  shno: "hpp4J3VqNfWAUOO0d1Us", // Bella
+  hawnaz: "Xb7hH8MSUJpSbSDYk0k2", // Alice
+  nazanin: "pFZP5JQG7iQjIQuC4Bku", // Lily
+  kazhal: "XrExE9yKIg1WjnnlVkGX", // Matilda
+  sozan: "hpp4J3VqNfWAUOO0d1Us", // Bella
+  gulala: "cgSgspJ2msm6clMCkdW9", // Jessica
+  shirin: "FGY2WhTYpPnrIDTdsKH5", // Laura
+};
 
-async function eleven(text: string, gender: VoiceGender, speed: number = SPEECH_SPEED.fallback): Promise<Speech> {
-  const voice = (gender === "female" ? process.env.ELEVENLABS_VOICE_FEMALE : process.env.ELEVENLABS_VOICE_MALE)?.trim() || ELEVEN_VOICE[gender];
+/** The plan answers three calls at once: a call over that is refused with 429 and is made again after a short wait. No credit left is a 401. */
+const ELEVEN_BUSY_WAITS_MS = [1_500, 3_000, 5_000];
+
+async function eleven(text: string, lang: VoiceLang, gender: VoiceGender, name?: string, speed?: number): Promise<Speech> {
+  for (let i = 0; ; i++) {
+    try {
+      return await elevenOnce(text, lang, gender, name, speed);
+    } catch (e) {
+      if (i >= ELEVEN_BUSY_WAITS_MS.length || !(e instanceof Error && /^eleven 429\b/.test(e.message))) throw e;
+      await new Promise((r) => setTimeout(r, ELEVEN_BUSY_WAITS_MS[i] + Math.floor(Math.random() * 500)));
+    }
+  }
+}
+
+async function elevenOnce(text: string, lang: VoiceLang, gender: VoiceGender, name?: string, speed: number = SPEECH_SPEED.fallback): Promise<Speech> {
+  const own = isPawanVoice(name) ? ELEVEN_BY_NAME[name] : undefined;
+  const voice = own ?? ((gender === "female" ? process.env.ELEVENLABS_VOICE_FEMALE : process.env.ELEVENLABS_VOICE_MALE)?.trim() || ELEVEN_VOICE[gender]);
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY?.trim() ?? "", "Content-Type": "application/json" },
     body: JSON.stringify({
       text,
       model_id: process.env.ELEVENLABS_MODEL?.trim() || ELEVEN_MODEL,
-      language_code: "ckb",
+      language_code: lang,
       voice_settings: { stability: 0.5, similarity_boost: 0.8, speed: Math.min(1.2, Math.max(0.7, cleanSpeed(speed))) },
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -198,7 +252,10 @@ async function geminiOnce(text: string, lang: VoiceLang, gender: VoiceGender, st
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  const j = (await res.json().catch(() => null)) as {
+  const j = (await res.json().catch((e: unknown) => {
+    if (isTimeout(e)) throw e;
+    return null;
+  })) as {
     candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] }; finishReason?: string }[];
     error?: { message?: string };
   } | null;
@@ -224,17 +281,28 @@ async function screenSpeech(text: string, tenantId?: string): Promise<void> {
   }
 }
 
-export async function speak(input: { tenantId?: string; text: string; lang: VoiceLang; gender?: VoiceGender; voice?: string; speed?: number; style?: string; env?: Record<string, string | undefined> }): Promise<Speech> {
+export async function speak(input: { tenantId?: string; text: string; lang: VoiceLang; gender?: VoiceGender; voice?: string; speed?: number; style?: string; /** Only this provider: the voice the rest of a video already has. */ only?: VoiceProvider; /** Only a service that gives an MP3: a messenger does not take Google's WAV. */ mp3?: boolean; env?: Record<string, string | undefined> }): Promise<Speech> {
   const text = speechText(input.text);
-  const gender = input.gender ?? "male";
+  // A chosen name says whether it is a man's or a woman's voice; only Pawan and the table above know the names themselves.
+  const gender = input.gender ?? voiceGender(input.voice) ?? "male";
   if (!text) throw new SpeechUnavailable(["empty text"]);
   await screenSpeech(text, input.tenantId);
   const reasons: string[] = [];
-  for (const p of providersFor(input.lang, input.env)) {
+  const able = providersFor(input.lang, input.env).filter((p) => (!input.only || p === input.only) && !(input.mp3 && p === "gemini"));
+  const awake = able.filter((p) => !isResting(p));
+  if (input.only && able.length && !awake.length) reasons.push(`${input.only} is not answering`);
+  for (const p of awake.length || input.only ? awake : able) {
     try {
-      if (p === "pawan") return await pawanOneAtATime(() => pawan(text, gender, input.voice, input.speed));
-      return p === "eleven" ? await eleven(text, gender, input.speed) : await gemini(text, input.lang, gender, input.style);
+      const made =
+        p === "pawan"
+          ? await pawanOneAtATime(() => pawan(text, gender, input.voice, input.speed))
+          : p === "eleven"
+            ? await eleven(text, input.lang, gender, input.voice, input.speed)
+            : await gemini(text, input.lang, gender, input.style);
+      noteOutcome(p);
+      return made;
     } catch (e) {
+      noteOutcome(p, e);
       const why = e instanceof Error ? e.message : String(e);
       reasons.push(why);
       console.error("[voice]", why);

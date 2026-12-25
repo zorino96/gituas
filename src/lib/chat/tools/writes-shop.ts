@@ -439,7 +439,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
         pin.logo = undefined;
         notes.push({ label: NEW.field.note[lang], value: EDIT_NOTES.noLogo[lang] });
       }
-      const subtitlesAllowed = !a.subtitles || (await chooseTier({ scope: ctx.tenantId }, "haiku", { essential: true }).catch(() => null)) !== null;
+      const subtitlesAllowed = !a.subtitles || (await chooseTier({ scope: ctx.tenantId, essential: true }, "haiku").catch(() => null)) !== null;
       if (a.subtitles && !subtitlesAllowed) {
         pin.subtitles = false;
         pin.translateTo = undefined;

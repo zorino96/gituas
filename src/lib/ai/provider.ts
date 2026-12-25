@@ -11,7 +11,7 @@ import { AiUnavailable } from "./unavailable";
 import { altAllows, altJson, altModels, AltReplyError } from "./alt";
 import { billedCostUsd } from "./billed";
 import { chosenAllows, chosenJson, chosenKey, ChosenReplyError } from "./chosen";
-import { deepseekAllows, deepseekJson, DeepseekReplyError } from "./deepseek";
+import { deepseekAllows, deepseekJson, deepseekModel, DeepseekReplyError } from "./deepseek";
 import { kurdggConfigured, kurdggJson, KurdggReplyError, MIN_MAX_TOKENS } from "./kurdgg";
 import { chooseTier, recordCostUsd, recordSpend, type Meter } from "./meter";
 import { mayUseOpenrouter, openrouterConfigured } from "./openrouter";
@@ -220,9 +220,11 @@ export async function completeJson<T = unknown>(
   // workspace to count it against is never Opus.
   // With Opus switched off (AI_OPUS_ENABLED=0) every call is Haiku, whatever the call or the plan asks for.
   let tier: AiTier = !opusAvailable() ? "haiku" : call.meter ? (call.tier ?? "haiku") : call.opus === "always" ? "opus" : "haiku";
-  if (call.meter) {
+  // One meter for the check before the call and for every booking after it: an essential call may use the whole allowance.
+  const meter = call.meter && (call.essential ? { ...call.meter, essential: true } : call.meter);
+  if (meter) {
     // If the count cannot be read the call is made with Haiku: a counting fault must not stop the shop answering.
-    const allowed = await chooseTier(call.meter, tier, { essential: call.essential }).catch((): AiTier => "haiku");
+    const allowed = await chooseTier(meter, tier).catch((): AiTier => "haiku");
     if (!allowed) throw new AiUnavailable("the AI allowance is used up");
     tier = allowed;
   }
@@ -230,10 +232,10 @@ export async function completeJson<T = unknown>(
   const careful = tier === "opus";
   const standby = deepseekAllows(call);
 
-  const spend = async (usage: { in: number; out: number } | undefined, used: AiTier) => {
-    if (!call.meter || !usage) return;
+  const spend = async (usage: { in: number; out: number } | undefined, used: AiTier, deepseek?: string) => {
+    if (!meter || !usage) return;
     try {
-      await recordSpend(call.meter, used, usage.in, usage.out);
+      await (deepseek ? recordSpend(meter, used, usage.in, usage.out, deepseek) : recordSpend(meter, used, usage.in, usage.out));
     } catch {
       /* the answer is kept; the month's count is one call short */
     }
@@ -242,9 +244,10 @@ export async function completeJson<T = unknown>(
   const errors: string[] = [];
 
   // DeepSeek: a stand-by after the main provider has failed, or (call.prefer) the first choice with the main provider after it.
-  // Counted like a Haiku call (it costs less, so the allowance is never undercounted).
+  // Counted on the same rows as a Haiku call, at DeepSeek's own price (dearer than Haiku's).
   const runDeepseek = async (tries: number, reserveMs: number, announce: boolean): Promise<{ data: T; model: string } | null> => {
     if (cooling("deepseek")) return null;
+    const dsModel = deepseekModel(careful);
     for (let attempt = 0; attempt < tries; attempt++) {
       const timeout = Math.min(TIMEOUT[call.strength] * (careful ? OPUS_TIME : 1), remaining() - 500 - reserveMs);
       if (timeout < (attempt === 0 ? STANDBY_MIN_MS : MIN_RETRY_MS)) break;
@@ -252,15 +255,15 @@ export async function completeJson<T = unknown>(
       if (announce && attempt === 0) console.warn("[ai] kurd.gg did not answer; DeepSeek takes over:", errors.map((e) => /^HTTP \d{3}/.exec(e)?.[0] ?? "no usable reply").join(" | ") || "not configured");
       try {
         const result = await deepseekJson(call, timeout, careful);
-        await spend(result.usage, "haiku"); // paid for, whether or not the shape fits
+        await spend(result.usage, "haiku", dsModel); // paid for, whether or not the shape fits
         const data = validate(result.data);
         if (data !== null) return { data, model: result.model };
         errors.push("deepseek: the reply did not have the shape we need");
       } catch (e) {
         // A reply that arrived but could not be read was billed too; a call that timed out may have been: count a guess.
-        if (e instanceof DeepseekReplyError) await spend(e.usage, "haiku");
+        if (e instanceof DeepseekReplyError) await spend(e.usage, "haiku", dsModel);
         else if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
-          await spend({ in: estimateTokens(`${call.system}${call.user}`), out: Math.ceil(Math.max(call.maxTokens ?? 2000, MIN_MAX_TOKENS) / 2) }, "haiku");
+          await spend({ in: estimateTokens(`${call.system}${call.user}`), out: Math.ceil(Math.max(call.maxTokens ?? 2000, MIN_MAX_TOKENS) / 2) }, "haiku", dsModel);
         }
         errors.push(`deepseek: ${message(e)}`);
         if (!(e instanceof DeepseekReplyError)) cool("deepseek");
@@ -296,15 +299,14 @@ export async function completeJson<T = unknown>(
 
   // The person's own choice (call.chosenModel): one try, before every other step, billed at the reply's cost like a chat turn (also an
   // unusable reply, and a guess for a timeout). It needs a workspace to bill and one that may pay for an OpenRouter model.
-  if (chosenAllows(call, call.chosenModel) && call.meter && openrouterConfigured() && !cooling(chosenKey(call.chosenModel))) {
+  if (chosenAllows(call, call.chosenModel) && meter && openrouterConfigured() && !cooling(chosenKey(call.chosenModel))) {
     const model = call.chosenModel;
-    const meter = call.meter;
     // Time is kept back for the ordinary steps after it: half of what is left, at most 20 s.
     const timeout = Math.min(TIMEOUT[call.strength], remaining() - 500 - Math.min(20_000, remaining() / 2));
     if (timeout >= STANDBY_MIN_MS && (await mayUseOpenrouter(meter.scope))) {
       const book = async (usage: { in: number; out: number }, costUsd: number | null) => {
         try {
-          await recordCostUsd(meter, billedCostUsd(usage, costUsd, model));
+          await recordCostUsd(meter, billedCostUsd(usage, costUsd, model), { openrouter: true });
         } catch {
           /* the answer is kept; the month's count is one call short */
         }

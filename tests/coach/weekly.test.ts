@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({ coachNote: { findUnique: vi.fn(), create: vi.fn() } }));
 const ai = vi.hoisted(() => ({ completeJson: vi.fn() }));
-const meter = vi.hoisted(() => ({ chooseTier: vi.fn(), spentOf: vi.fn() }));
+const meter = vi.hoisted(() => ({ chooseTier: vi.fn(), monthCostMicro: vi.fn() }));
 const plans = vi.hoisted(() => ({ subscribedOf: vi.fn() }));
 const facts = vi.hoisted(() => ({ collect: vi.fn() }));
 
@@ -25,7 +25,8 @@ beforeEach(() => {
   facts.collect.mockResolvedValue(busyFacts());
   plans.subscribedOf.mockResolvedValue(true);
   meter.chooseTier.mockResolvedValue("haiku");
-  meter.spentOf.mockResolvedValueOnce({ total: 1_000, opus: 0 }).mockResolvedValueOnce({ total: 4_200, opus: 0 });
+  // What the workspace's calls cost this month, whoever paid (the allowance or the top-up balance), before and after the call.
+  meter.monthCostMicro.mockResolvedValueOnce(1_000).mockResolvedValueOnce(4_200);
 });
 
 const goodAnswer = {
@@ -74,6 +75,7 @@ describe("generateNote", () => {
     const call = ai.completeJson.mock.calls[0][0];
     expect(call).toMatchObject({ strength: "fast", tier: "haiku", meter: { scope: "t1" }, maxTokens: 700, budgetMs: 25_000 });
     // the optional lane: the call is not marked essential, so the allowance's last 30 percent stays for buyers' messages
+    // (past the 70 percent it is made only when a top-up balance pays for it: chooseTier's rule)
     expect(call.essential).toBeUndefined();
     expect(meter.chooseTier).toHaveBeenCalledWith({ scope: "t1" }, "haiku");
     const data = db.coachNote.create.mock.calls[0][0].data;
@@ -143,8 +145,8 @@ describe("generateNote", () => {
   });
 
   it("still writes a note when the cost cannot be read", async () => {
-    meter.spentOf.mockReset();
-    meter.spentOf.mockRejectedValue(new Error("db down"));
+    meter.monthCostMicro.mockReset();
+    meter.monthCostMicro.mockRejectedValue(new Error("db down"));
     ai.completeJson.mockResolvedValue(goodAnswer);
     const out = await generateNote("t1", NOW);
     expect(out).toMatchObject({ source: "ai", costMicro: null });

@@ -4,7 +4,6 @@ import {
   addDismissed,
   baghdadDate,
   emailKindOf,
-  isLowCredit,
   noticeKey,
   noticesFor,
   parseDismissed,
@@ -12,7 +11,6 @@ import {
   renewName,
   renewPath,
   topUpPath,
-  usageMonthEnd,
   whenWords,
   type RenewItem,
 } from "@/lib/billing/reminders";
@@ -54,25 +52,6 @@ describe("which window a plan's end falls in (Baghdad days)", () => {
   });
 });
 
-describe("low AI credit", () => {
-  it("is low below 15% of the plan month, allowance and top-up balance together", () => {
-    expect(isLowCredit(10, 5, 0)).toBe(false);
-    expect(isLowCredit(10, 8.6, 0)).toBe(true); // 1.4 left of 10
-    expect(isLowCredit(10, 8.5, 0)).toBe(false); // exactly 15%
-    expect(isLowCredit(10, 9.9, 2)).toBe(false); // the balance counts
-    expect(isLowCredit(10, 12, 0)).toBe(true); // over the allowance, no balance
-  });
-
-  it("a plan without credit (the Free plan) is never low", () => {
-    expect(isLowCredit(0, 0, 0)).toBe(false);
-  });
-
-  it("is once per usage month: the period ends on the 1st of the next month (UTC, like the meter)", () => {
-    expect(usageMonthEnd(at("2026-12-06T10:00:00Z")).toISOString()).toBe("2027-01-01T00:00:00.000Z");
-    expect(usageMonthEnd(at("2026-01-31T23:59:00Z")).toISOString()).toBe("2026-02-01T00:00:00.000Z");
-  });
-});
-
 describe("the one-tap link only opens the confirm page", () => {
   it("names the product, plan and workspace; a shop also names its store", () => {
     expect(renewPath(item({ plan: "PRO" }), "t1")).toBe("/app/billing/confirm?product=AI&plan=PRO&ws=t1");
@@ -80,7 +59,7 @@ describe("the one-tap link only opens the confirm page", () => {
     expect(renewPath(item({ product: "MCP", plan: "UNLIMITED" }), "t1")).toBe("/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1");
   });
 
-  it("the low-credit link is the first top-up pack, never a charge", () => {
+  it("the top-up link is the first pack, never a charge", () => {
     expect(topUpPath("t1")).toBe("/app/billing/confirm?product=CREDITS&plan=CREDITS_5&ws=t1");
   });
 });

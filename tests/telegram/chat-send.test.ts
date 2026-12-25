@@ -365,7 +365,7 @@ describe("send_telegram_voice", () => {
     expect(h.sendOwnerMedia).toHaveBeenCalledWith("s1", CHAT, { kind: "voice", url: "https://blob.example/merchant/t1/telegram-voice/voice-x.mp3" });
   });
 
-  it("no allowance = no voice; no voice made = the allowance goes back; WAV is refused", async () => {
+  it("no allowance = no voice; no voice made = the allowance goes back; only an MP3 voice is asked for", async () => {
     h.chargeAllowance.mockResolvedValue({ ok: false });
     expect((await exec("send_telegram_voice", { chat_id: CHAT, text: "Hello" })).text).toMatch(/part of the AI allowance that AI voice may use is used up/);
     expect(h.speak).not.toHaveBeenCalled();
@@ -374,9 +374,10 @@ describe("send_telegram_voice", () => {
     h.speak.mockRejectedValue(new SpeechUnavailable(["none"]));
     expect((await exec("send_telegram_voice", { chat_id: CHAT, text: "Hello" })).ok).toBe(false);
     expect(h.refundAllowance).toHaveBeenCalledTimes(1);
-    h.speak.mockResolvedValue({ audio: Buffer.from("wav"), mime: "audio/wav", provider: "gemini" });
-    expect((await exec("send_telegram_voice", { chat_id: CHAT, text: "Hello", language: "en" })).text).toMatch(/WAV/);
     expect(h.sendOwnerMedia).not.toHaveBeenCalled();
+    h.speak.mockResolvedValue({ audio: Buffer.from("mp3"), mime: "audio/mpeg", provider: "eleven" });
+    expect((await exec("send_telegram_voice", { chat_id: CHAT, text: "Hello", language: "en" })).ok).toBe(true);
+    expect(h.speak).toHaveBeenLastCalledWith(expect.objectContaining({ lang: "en", mp3: true }));
   });
 
   it("over 600 characters is refused in words", () => {

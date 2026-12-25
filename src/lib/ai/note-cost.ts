@@ -16,3 +16,15 @@ export async function settleNote(scope: string, costUsd: number): Promise<void> 
     console.error("[note-cost]", e instanceof Error ? e.message : "failed");
   }
 }
+
+/**
+ * For a charged note in which nothing was heard: its price is given back by the caller, but the tries that were paid for
+ * (`usd`, readAudio's unheardUsd) are still a cost and go in the books. Never throws.
+ */
+export async function bookUnheard(scope: string, usd: number): Promise<void> {
+  try {
+    if (usd > 0) await recordCostUsd({ scope }, usd);
+  } catch (e) {
+    console.error("[note-cost]", e instanceof Error ? e.message : "failed");
+  }
+}

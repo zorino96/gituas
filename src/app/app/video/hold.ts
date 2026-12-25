@@ -20,19 +20,24 @@ export function autoHold(i: {
   paused: boolean;
   /** A voice exists on this server for the store's video language (Sorani needs none of Gemini's, Arabic and English do). */
   hasVoice: boolean;
+  /** With `byCredit`, `left` is what the AI credit still pays for, and `limit` only says that the kind is in the plan. */
   allowances: Record<Tier, { limit: number; left: number }>;
+  /** A paid AI plan: there is no monthly count of videos, the AI credit is the limit. */
+  byCredit?: boolean;
   /** The paid-failure fence (limits.ts): videos that failed today after their voice was paid, and how many stop the day. Not a count of videos made. */
   today: { used: number; max: number };
-  /** How much of the AI allowance is used, 0 to 100. */
-  aiPercent: number;
+  /** Whether optional AI work goes on: its part of the allowance is not used up, or else a top-up balance pays (the engine's own gate). */
+  aiOpen: boolean;
 }): AutoHold | null {
   if ((i.mode !== "DRAFT" && i.mode !== "PUBLISH") || !i.due) return null;
   if (i.paused) return "paused";
   if (!i.hasVoice) return "voice";
   // The tier follows the plan, as the card and the engine do: a plan with Opus videos has no Haiku ones, and the others the other way round.
   const tier: Tier = i.allowances[i.tier].limit > 0 ? i.tier : i.allowances.PRO.limit > 0 ? "PRO" : "LITE";
-  if (i.allowances[tier].left <= 0) return "allowance";
+  const none = i.allowances[tier].left <= 0;
+  if (none && !i.byCredit) return "allowance";
   if (i.today.used >= i.today.max) return "daily";
-  if (i.aiPercent >= 100) return "ai";
+  // With no count, nothing left means the credit does not cover a video: the same reason as a used-up AI part, and the same way on.
+  if (!i.aiOpen || none) return "ai";
   return null;
 }

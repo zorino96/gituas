@@ -142,7 +142,7 @@ describe("the welcome gift", () => {
 });
 
 describe("a connected Free workspace's chat", () => {
-  const chat = { scope: "t1", creditPastShare: true } as const;
+  const chat = { scope: "t1" } as const; // the chat is optional work, as every meter that does not say essential
   beforeEach(() => {
     st.stores = [{ plan: "FREE", planPaidUntil: null }];
   });
@@ -150,7 +150,7 @@ describe("a connected Free workspace's chat", () => {
   it("runs ten typical turns on the Free allowance alone", async () => {
     for (let turn = 0; turn < 10; turn++) {
       for (let call = 0; call < 3; call++) {
-        expect(await chooseTier(chat, "haiku", { essential: false })).toBe("haiku");
+        expect(await chooseTier(chat, "haiku")).toBe("haiku");
         await recordSpend(chat, "haiku", 9000, 830);
       }
     }
@@ -160,21 +160,21 @@ describe("a connected Free workspace's chat", () => {
   it("goes on past the optional share on the welcome gift, without touching the part kept for buyers", async () => {
     const share = Math.round(SHOP_LIMITS.FREE.aiUsd * 1e6 * OPTIONAL_SHARE);
     st.usage.set(`t1|${monthKey()}|${TOTAL}`, share);
-    // Any other optional feature still stops at the share.
-    expect(await chooseTier({ scope: "t1" }, "haiku", { essential: false })).toBeNull();
-    expect(await chooseTier(chat, "haiku", { essential: false })).toBe("haiku");
-    expect(await chooseTier(chat, "opus", { essential: false })).toBe("haiku"); // never Opus from the balance
+    // Every optional feature goes on from the gift, not only the chat.
+    expect(await chooseTier({ scope: "t1" }, "haiku")).toBe("haiku");
+    expect(await chooseTier(chat, "haiku")).toBe("haiku");
+    expect(await chooseTier(chat, "opus")).toBe("haiku"); // never Opus from the balance
     await recordSpend(chat, "haiku", 900, 100); // 140 micro-dollars, paid by the gift
     expect(total()).toBe(share);
     expect(st.tenant.aiCreditUsd).toBeCloseTo(WELCOME_CREDIT_USD - creditCharge(140 / 1e6), 10);
     // The essential work still has the rest of the allowance.
-    expect(await chooseTier({ scope: "t1" }, "haiku", { essential: true })).toBe("haiku");
+    expect(await chooseTier({ scope: "t1", essential: true }, "haiku")).toBe("haiku");
   });
 
   it("spends exactly the gift's tokens and then stops", async () => {
     st.usage.set(`t1|${monthKey()}|${TOTAL}`, Math.round(SHOP_LIMITS.FREE.aiUsd * 1e6 * OPTIONAL_SHARE));
     let tokens = 0;
-    while ((await chooseTier(chat, "haiku", { essential: false })) && tokens < WELCOME_TOKENS * 10) {
+    while ((await chooseTier(chat, "haiku")) && tokens < WELCOME_TOKENS * 10) {
       await recordSpend(chat, "haiku", 900, 100);
       tokens += 1000;
     }

@@ -356,15 +356,15 @@ export const send_whatsapp_document = defineWrite({
 // --- send_voice_note (G-63) --------------------------------------------------------------------------------------------------------------------
 
 const VOICE_MAX = 600;
-/** The voice note's cost did not fit in what is left of the AI allowance (nor in the top-up balance). */
+/** The voice note's cost did not fit in the voice's part of the AI allowance, nor in the top-up balance. */
 export const VOICE_ALLOWANCE_USED =
-  "The part of the AI allowance that AI voice may use is used up, so no AI voice can be made now. Tell the person they can buy or renew an AI plan (a top-up pays for a voice only after the whole allowance is used), or send the text as a normal message instead; do not retry.";
+  "The part of the AI allowance that AI voice may use is used up and the top-up balance does not cover it, so no AI voice can be made now. Tell the person they can buy or renew an AI plan or top up their balance, or send the text as a normal message instead; do not retry.";
 
 export const send_voice_note = defineWrite({
   name: "send_voice_note",
   description:
     "Sends ONE WhatsApp customer a spoken message: the text is read aloud by an AI voice and sent as a WhatsApp audio message (the customer sees it is an audio message; the voice is AI-made, so never pass it off as the owner's own voice). " +
-    "text: up to 600 characters, written the way it should be spoken. language: ckb (Sorani Kurdish, the default) or ar / en when available. Voice notes work in Sorani Kurdish today; if the voice for another language is not available the tool says so, then send the text as a normal message. " +
+    "text: up to 600 characters, written the way it should be spoken. language: ckb (Sorani Kurdish, the default), ar or en. When no voice is available the tool says so; then send the text as a normal message. " +
     "conversation is the id from list_conversations (platform WA). Within 24 hours of the customer's last message only, never after STOP; it cannot be unsent.",
   schema: z.object({
     conversation,
@@ -395,14 +395,13 @@ export const send_voice_note = defineWrite({
     if (!charge.ok) return fail(VOICE_ALLOWANCE_USED);
     let speech;
     try {
-      speech = await speak({ tenantId: ctx.tenantId, text: args.text, lang: args.language ?? "ckb", gender: args.gender ?? "male" });
+      // WhatsApp takes MP3, AAC, AMR, M4A and Opus-in-Ogg, not the WAV that Google's voice gives (there is no converter on the server).
+      speech = await speak({ tenantId: ctx.tenantId, text: args.text, lang: args.language ?? "ckb", gender: args.gender ?? "male", mp3: true });
     } catch (e) {
       await refundAllowance(ctx.tenantId, costUsd);
       if (e instanceof SpeechUnavailable) return fail("The AI voice is not available for this right now. Send the text as a normal message instead.");
       throw e;
     }
-    // WhatsApp takes MP3, AAC, AMR, M4A and Opus-in-Ogg; the voice of Arabic and English comes as WAV, which it does not take (no converter on the server).
-    if (speech.mime !== "audio/mpeg") return fail("The voice for this language comes as a WAV file, which WhatsApp does not take. Voice notes work in Sorani Kurdish today; send the text as a normal message instead.");
     const up = await more.uploadWaMedia(store.waPhoneNumberId, store.acc.token, { bytes: new Uint8Array(speech.audio), mime: "audio/mpeg", name: "voice.mp3" });
     if (!up.ok) return fail((await waErrors(ctx)).failed(up.error));
     const { audioByIdBody, logLine } = await import("@/lib/whatsapp/rich-bodies");

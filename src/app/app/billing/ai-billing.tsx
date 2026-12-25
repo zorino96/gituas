@@ -121,7 +121,7 @@ export function AiBilling({ view }: { view: AiBillingView }) {
               </p>
             )}
             {al.perPayment && al.totalUsd > 0 && <p className="gm-hint">{a.usedPaidNote}</p>}
-            {view.leftUnits && al.totalUsd > 0 && <p className="gm-hint">{(al.perPayment ? a.leftPaidUnits : a.leftUnits)(either(view.leftUnits))}</p>}
+            {view.leftUnits && al.totalUsd > 0 && (view.leftUnits.replies > 0 || view.leftUnits.videos > 0) && <p className="gm-hint">{(al.perPayment ? a.leftPaidUnits : a.leftUnits)(either(view.leftUnits))}</p>}
             <p className="gm-hint">
               {a.creditRow}: <b>{a.creditsLeft(usd(al.creditUsd))}</b>
               {view.creditUnits && al.creditUsd > 0 ? ` · ${either(view.creditUnits)}` : ""}

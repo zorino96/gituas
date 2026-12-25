@@ -6,6 +6,7 @@ vi.mock("@/lib/db", () => ({ db: { store: { findMany: vi.fn(), updateMany: vi.fn
 vi.mock("@/lib/storage", () => ({ put: vi.fn(), head: vi.fn(), list: vi.fn(), del: vi.fn() }));
 vi.mock("@/lib/shop/pipeline", () => ({ startOfShopDay: (d: Date) => new Date(Math.floor((d.getTime() + 3 * 3_600_000) / 86_400_000) * 86_400_000 - 3 * 3_600_000) }));
 vi.mock("@/lib/ai/meter", () => ({ chooseTier: vi.fn(async () => "haiku"), recordSpend: vi.fn() }));
+vi.mock("@/lib/ai/render-spend", () => ({ rendersLeft: vi.fn(), refundVideoRender: vi.fn() }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ limitsOf: vi.fn(async () => ({ videos: { LITE: 10, PRO: 0 } })) }));
 vi.mock("@/lib/shop/profile", () => ({ loadProfiles: vi.fn(async () => new Map()) }));
 vi.mock("@/lib/advideo/limits", async (orig) => ({ ...(await orig<typeof import("@/lib/advideo/limits")>()), videosUsed: vi.fn(async () => 0), paidFailuresToday: vi.fn(async () => 0), refundVideo: vi.fn() }));
@@ -17,6 +18,8 @@ vi.mock("@/lib/ai/review-idea", () => ({ reviewIdea: vi.fn() }));
 
 import { db } from "@/lib/db";
 import { runVideoAutomation } from "@/lib/advideo/auto";
+import { rendersLeft } from "@/lib/ai/render-spend";
+import { limitsOf } from "@/lib/shop/tenant-plans";
 import { createAdVideo } from "@/lib/advideo/prepare";
 import { connectedVideoTargets } from "@/lib/advideo/targets";
 import { reviewIdea } from "@/lib/ai/review-idea";
@@ -43,6 +46,21 @@ describe("the daily video of a store", () => {
     vi.mocked(loadProfiles).mockResolvedValue(new Map());
   });
   afterEach(() => vi.unstubAllEnvs());
+
+  it("on a paid AI plan does not claim the day for a video the AI credit cannot cover (a story is asked for at its own price)", async () => {
+    vi.mocked(limitsOf).mockResolvedValue({ videos: { LITE: 3000, PRO: 0 }, byCredit: true } as never);
+    vi.mocked(rendersLeft).mockResolvedValue(0);
+    expect(await runVideoAutomation(NOW)).toEqual({ no_credit: 1 });
+    expect(rendersLeft).toHaveBeenLastCalledWith("t1", "video");
+    expect(m.store.updateMany).not.toHaveBeenCalled();
+    expect(createAdVideo).not.toHaveBeenCalled();
+    withProfiles(profile({ goal: "monetize", offerLine: "English mystery and crime stories" }));
+    expect(await runVideoAutomation(NOW)).toEqual({ no_credit: 1 });
+    expect(rendersLeft).toHaveBeenLastCalledWith("t1", "story");
+    vi.mocked(rendersLeft).mockResolvedValue(3);
+    expect(await runVideoAutomation(NOW)).toEqual({ queued: 1 });
+    vi.mocked(limitsOf).mockResolvedValue({ videos: { LITE: 10, PRO: 0 } } as never);
+  });
 
   it("reads each store's video language", async () => {
     await runVideoAutomation(NOW);

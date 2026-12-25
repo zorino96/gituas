@@ -103,7 +103,7 @@ describe("call.prefer = video (AI video scripts)", () => {
     vi.mocked(meter.chooseTier).mockResolvedValue("haiku");
     vi.mocked(ds.deepseekJson).mockResolvedValue(dsOk());
     await completeJson({ ...call, prefer: "video", meter: { scope: "t1" } });
-    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 400, 50);
+    expect(meter.recordSpend).toHaveBeenCalledWith({ scope: "t1" }, "haiku", 400, 50, "deepseek-flash");
     vi.mocked(meter.chooseTier).mockResolvedValue(null);
     await expect(completeJson({ ...call, prefer: "video", meter: { scope: "t1" } })).rejects.toThrow(/allowance/);
   });

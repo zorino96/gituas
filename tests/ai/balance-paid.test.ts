@@ -11,7 +11,8 @@ import { balance, count, key, onPlan, reset, st } from "./fake-billing-db";
 
 const FULL = AI_PLAN_LIMITS.BASIC.aiUsd * 1e6;
 const withMargin = (usd: number) => usd * (1 + TOPUP_MARGIN);
-const meter = { scope: "t1" };
+// Essential work: the allowance to its end, then the balance. (Optional work leaves it earlier: optional-share.test.ts.)
+const meter = { scope: "t1", essential: true };
 
 beforeEach(() => {
   reset({ ...onPlan("BASIC"), aiCreditUsd: 10 });
@@ -26,7 +27,7 @@ describe("what the balance pays is not counted in the allowance", () => {
     expect(count(CREDIT_PAID)).toBe(500_000);
     expect(balance()).toBeCloseTo(10 - withMargin(0.5), 9);
     expect((await allowanceOf(meter)).usedUsd).toBe(AI_PLAN_LIMITS.BASIC.aiUsd);
-    expect(await chooseTier(meter, "haiku", { essential: true })).toBe("haiku");
+    expect(await chooseTier(meter, "haiku")).toBe("haiku");
   });
 
   it("does the same for a render", async () => {

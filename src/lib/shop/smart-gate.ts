@@ -25,7 +25,8 @@ export async function workspacePays(tenantId: string): Promise<boolean> {
   return (await workspacePlan(tenantId)).paid;
 }
 
-export async function smartGate(store: StoredPlan & { id: string; tenantId: string }): Promise<SmartGate> {
+/** `claim: false` only reads: for asking why there is no reply (./smart-room.ts), which a page does too. */
+export async function smartGate(store: StoredPlan & { id: string; tenantId: string }, opts: { claim?: boolean } = {}): Promise<SmartGate> {
   const caps = await capsOfStore(store);
   // A paid shop plan, a paid Gituas AI plan (or the launch week of Pro) or a test account has more than the Free plan's replies.
   // A workspace that pays for anything keeps the old rules for all its shops.
@@ -36,6 +37,8 @@ export async function smartGate(store: StoredPlan & { id: string; tenantId: stri
     // A new workspace whose account was connected but whose claim did not go through (a database hiccup): try once more.
     const s = await db.store.findUnique({ where: { id: store.id }, select: { fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true } }).catch(() => null);
     if (s && accountsOfStore(s).length) {
+      // The next reply claims the trial before it decides, so nothing is refused yet.
+      if (opts.claim === false) return { kind: "trial", state };
       await claimTrial(store.tenantId, accountsOfStore(s));
       state = await trialOf(store.tenantId);
     }

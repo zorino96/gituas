@@ -70,7 +70,7 @@ describe("translated legal pages", () => {
     }
   });
 
-  it("the voice-over item of every language names both Pawan.Krd and Gemini", async () => {
+  it("the voice-over item of every language names the two services that read aloud, ElevenLabs and Google", async () => {
     const item = (html: string) => html.split("<li>").find((li) => li.includes("Voice-over")) ?? "";
     const pages = [await english("privacy")];
     for (const lang of LEGAL_LANGS) {
@@ -80,8 +80,9 @@ describe("translated legal pages", () => {
     for (const html of pages) {
       const li = item(html);
       expect(li).not.toBe("");
-      expect(li).toContain("Pawan.Krd");
-      expect(li).toContain("Gemini");
+      expect(li).toContain("ElevenLabs");
+      expect(li).toContain("Google");
+      expect(li).not.toContain("Pawan"); // it reads no video aloud any more (it still stands behind the reading of voice messages)
     }
   });
 

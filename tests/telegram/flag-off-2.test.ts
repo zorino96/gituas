@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // have their own flag-off tests; this file adds the cross-cutting ones.
 // The OWNER and ADMIN spec hashes were pinned again on 2026-12-23 for the price-currency sentences of add_product, update_product and
 // set_shop_options (shops outside Iraq); nothing else in the specs differed.
+// Pinned once more on 2026-12-25 for one sentence of get_plan_usage: the optional features stop at 70% only without a top-up balance.
+// And on 2026-12-26, for the engage roles too: send_voice_note speaks Sorani, Arabic and English (ElevenLabs gives an MP3 for each).
 
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));

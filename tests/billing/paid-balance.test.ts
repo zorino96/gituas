@@ -26,7 +26,8 @@ import { AI_PLAN_LIMITS } from "@/lib/shop/plans";
 import { balance, count, onPlan, reset, st } from "../ai/fake-billing-db";
 
 const FULL = AI_PLAN_LIMITS.BASIC.aiUsd * 1e6;
-const meter = { scope: "t1" };
+// Essential work, so that the whole allowance is used before the balance.
+const meter = { scope: "t1", essential: true };
 
 function invoice(id: string, over: Record<string, unknown> = {}): string {
   st.invoices.push({ id, tenantId: "t1", storeId: null, product: "AI", plan: "BASIC", amountIqd: 1000, status: "PENDING", env: "live", url: "https://wayl.example/x", paidAt: null, createdAt: new Date(), ...over });
@@ -76,6 +77,18 @@ describe("a plan paid for after the balance was used (B1)", () => {
     expect(balance()).toBe(left);
     expect(count(TOTAL)).toBe(cost);
     expect((await allowanceOf(meter)).usedUsd).toBe(0);
+  });
+});
+
+describe("a renewal after optional work went on from the balance", () => {
+  it("leaves the whole new allowance: what the balance paid past the optional share is not counted in it", async () => {
+    reset({ ...onPlan("BASIC"), aiCreditUsd: 10 });
+    await recordCostUsd({ scope: "t1" }, AI_PLAN_LIMITS.BASIC.aiUsd); // 70 % from the allowance, the rest from the balance
+    expect(count(TOTAL)).toBe(FULL * 0.7);
+    expect(count(CREDIT_PAID)).toBe(FULL * 0.3);
+    expect(await confirmInvoice(invoice("a"))).toBe("paid");
+    expect((await allowanceOf(meter)).usedUsd).toBe(0);
+    expect(count(CREDIT_PAID)).toBe(0);
   });
 });
 

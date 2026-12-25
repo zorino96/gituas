@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ASSUMPTIONS, RENDER_USD, worstCaseCostUsd } from "@/lib/billing/economics";
+import { usdIqdRate } from "@/lib/billing/prices";
 import { COST_KEYS, PARTNER_SHARE, computeSales, sumTotals, type MonthUsage, type SaleInvoice, type UsageByMonth } from "@/lib/partners/earnings-calc";
 
 const d = (s: string) => new Date(s);
@@ -39,10 +40,10 @@ describe("one sale: half of the PROFIT, not of the revenue", () => {
     const [s] = computeSales([inv("a")], usage({ "2026-10": { aiMicro: 300_000, noshopMicro: 20_000, images: 3, videosLite: 2, videosPro: 1 } }), AFTER);
     expect(s.parts.map((p) => p.key)).toEqual([...COST_KEYS]);
     const w = worstCaseCostUsd("MERCHANT");
-    // October has 31 days and the period covers 30 of them, so a part spread over the month shows 30/31 of it.
-    near(part(s, "ai").iqd, 0.32 * RATE * (30 / 31));
-    near(part(s, "pictures").iqd, 3 * RENDER_USD.image * RATE * (30 / 31));
-    near(part(s, "videos").iqd, 3 * RENDER_USD.video * RATE * (30 / 31));
+    // October has 31 days and the period covers 30 of them: the whole month's cost falls on the covered time.
+    near(part(s, "ai").iqd, 0.32 * RATE);
+    near(part(s, "pictures").iqd, 3 * RENDER_USD.image * RATE);
+    near(part(s, "videos").iqd, 3 * RENDER_USD.video * RATE);
     near(part(s, "voice").iqd, w.notes * RATE);
     near(part(s, "infra").iqd, w.infra * RATE);
     expect(part(s, "ai").basis).toBe("recorded");
@@ -58,7 +59,7 @@ describe("one sale: half of the PROFIT, not of the revenue", () => {
     expect(part(s, "pictures")).toMatchObject({ iqd: 0, basis: "included" });
     expect(part(s, "videos")).toMatchObject({ iqd: 0, basis: "included" });
     expect(part(s, "voice")).toMatchObject({ iqd: 0, basis: "included" });
-    near(part(s, "ai").iqd, 1 * RATE * (30 / 31));
+    near(part(s, "ai").iqd, 1 * RATE);
   });
 
   it("a month with no counters costs only the assumed parts, not nothing and not a crash", () => {
@@ -83,10 +84,10 @@ describe("overlapping periods of one workspace split the costs by time", () => {
     near(part(a, "ai").iqd + part(b, "ai").iqd, 3.1 * RATE); // all of October, once
   });
 
-  it("the same invoice alone carries the whole cost of its days", () => {
+  it("the same invoice alone carries the whole cost of the month, also of the day it does not cover", () => {
     const u = usage({ "2026-10": { aiMicro: 3_100_000 } });
     const [a] = computeSales([inv("a")], u, AFTER);
-    near(part(a, "ai").iqd, 3.0 * RATE); // 30 of October's 31 days
+    near(part(a, "ai").iqd, 3.1 * RATE);
   });
 
   it("infrastructure belongs to each invoice (each plan has its own share), the recorded costs are what is split", () => {
@@ -121,9 +122,10 @@ describe("pending while the period runs, earned (final) once it ended", () => {
     expect(earned.shareIqd).toBeGreaterThan(pending.shareIqd);
   });
 
-  it("the end of the period is the status line: a moment before is pending, the moment itself is earned", () => {
-    expect(computeSales([inv("a")], u, d("2026-10-30T23:59:59Z"))[0].status).toBe("pending");
-    expect(computeSales([inv("a")], u, d("2026-10-31T00:00:00Z"))[0].status).toBe("earned");
+  it("a sale that reads the calendar counters is earned when the month its period ended in is over, not a moment before", () => {
+    expect(computeSales([inv("a")], u, d("2026-10-31T00:00:00Z"))[0].status).toBe("pending"); // the period is over, October is not
+    expect(computeSales([inv("a")], u, d("2026-10-31T23:59:59Z"))[0].status).toBe("pending");
+    expect(computeSales([inv("a")], u, d("2026-11-01T00:00:00Z"))[0].status).toBe("earned");
   });
 
   it("an MCP year runs 365 days; an MCP month, a top-up and a shop plan run 30", () => {
@@ -173,13 +175,15 @@ describe("a top-up pays its own cost and takes no share of the recorded costs", 
     expect(pro.shareIqd).toBe(0);
     // its recorded AI cost is exactly what it carries alone: nothing went to the top-up
     expect(part(pro, "ai").iqd).toBe(part(alone, "ai").iqd);
-    // the top-up: its own cost is the USD it buys (price / 1.3), the fee is taken as for any sale, no recorded cost, no assumed cost
+    // the top-up: its own cost is the dollars it buys (an unknown pack code: the amount at the checkout rate, / 1.3) at the market
+    // rate, the fee is taken as for any sale, no recorded cost, no assumed cost
     const fee = Math.round(1_530 * ASSUMPTIONS.paymentFee);
+    const own = (1_530 / usdIqdRate() / 1.3) * RATE;
     expect(top.feeIqd).toBe(fee);
-    near(top.costsIqd, 1_530 / 1.3, 2);
+    near(top.costsIqd, own, 2);
     expect(part(top, "ai")).toMatchObject({ basis: "counted" });
     for (const k of ["pictures", "videos", "voice", "infra"]) expect(part(top, k).iqd, k).toBe(0);
-    near(top.shareIqd, 0.5 * (1_530 - fee - 1_530 / 1.3), 2);
+    near(top.shareIqd, 0.5 * (1_530 - fee - own), 2);
     expect(top.shareIqd).toBeGreaterThan(0);
     expect(top.shareIqd).toBeLessThan(200);
   });
@@ -202,25 +206,25 @@ describe("a top-up pays its own cost and takes no share of the recorded costs", 
     // A: 31,000 for Oct 1 .. Oct 31 (1,033/day). B: 3,100 for Oct 1 .. Oct 31 (103/day). All of October's $3.10 of AI falls in both.
     const u = usage({ "2026-10": { aiMicro: 3_100_000 } });
     const [a, b] = computeSales([inv("a", { amountIqd: 31_000 }), inv("b", { amountIqd: 3_100 })], u, AFTER);
-    const total = (30 / 31) * 3.1 * RATE;
+    const total = 3.1 * RATE;
     near(part(a, "ai").iqd, (total * 10) / 11, 2);
     near(part(b, "ai").iqd, total / 11, 2);
     near(part(a, "ai").iqd + part(b, "ai").iqd, total, 2); // still counted once
   });
 
-  it("recorded cost in a stretch with no plan invoice active is charged to no sale", () => {
+  it("recorded cost of a month that no plan invoice covers is charged to no sale", () => {
     // The only plan invoice ends Oct 31; November's AI belongs to nobody (the top-ups paid for it).
     const u = usage({ "2026-10": { aiMicro: 3_100_000 }, "2026-11": { aiMicro: 50_000_000 } });
     const [plan, top] = computeSales([inv("a"), TOPUP("t", { paidAt: d("2026-11-05T00:00:00Z") })], u, AFTER);
-    near(part(plan, "ai").iqd, 3.0 * RATE, 2);
-    expect(top.costsIqd).toBe(Math.round(1_530 / 1.3));
+    near(part(plan, "ai").iqd, 3.1 * RATE, 2);
+    expect(top.costsIqd).toBe(Math.round((1_530 / usdIqdRate() / 1.3) * RATE));
   });
 
   it("a top-up alone is final the day its own period ends and its cost is known while it runs", () => {
     const running = computeSales([TOPUP()], new Map(), d("2026-10-12T00:00:00Z"))[0];
     expect(running.status).toBe("pending");
     expect(running.restIqd).toBe(0);
-    expect(running.costsIqd).toBe(Math.round(1_530 / 1.3));
+    expect(running.costsIqd).toBe(Math.round((1_530 / usdIqdRate() / 1.3) * RATE));
   });
 
   it("the profit is never below zero, whatever the combination", () => {

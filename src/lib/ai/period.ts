@@ -15,6 +15,11 @@ export const PERIOD_OPUS = "ai_period_micro_opus";
 export const PERIOD_CREDIT = "ai_period_credit";
 /** What was left unused of the allowance before a change of plan, added to this one (micro-dollars). */
 export const PERIOD_CARRY = "ai_period_carry";
+/**
+ * When the time a payment paid for ends, in whole minutes since 1970. A change of plan converts the days left, so it can be months away.
+ * It stays here when the tenant's own columns have moved on to the next payment: what a partner earned is worked out from it.
+ */
+export const PERIOD_END = "ai_period_end";
 
 export interface AiPeriod {
   /** What the period's rows are kept under, in Usage.month. */

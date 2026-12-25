@@ -4,8 +4,8 @@
 //
 // Where it shows up:
 // - a workspace with no shop yet: its no-shop budget is never smaller than the gift (src/lib/chat/no-shop-budget.ts);
-// - a connected workspace: the gift is added to its top-up balance (Tenant.aiCreditUsd) once, which the chat may spend after the
-//   plan's own allowance (src/lib/ai/meter.ts, Meter.creditPastShare). Haiku only: the balance never pays for Opus.
+// - a connected workspace: the gift is added to its top-up balance (Tenant.aiCreditUsd) once, which pays where a call's part of the
+//   plan's own allowance ends (src/lib/ai/meter.ts, chooseTier). Haiku only: the balance never pays for Opus.
 
 import { LIST_PRICE_PER_MTOK } from "@/lib/ai/models";
 import { TOPUP_MARGIN } from "./prices";

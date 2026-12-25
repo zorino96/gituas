@@ -8,8 +8,9 @@ import { noCommentSourceIn, nothingConnectedIn, onlyVideoConnectedIn } from "./c
 import { parseToolArgs } from "./json-args";
 import { AUTO_MULTI_STEP } from "@/lib/ai/auto";
 import { turnContent } from "@/lib/ai/attachments";
-import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCall, chatStep as realChatStep, stepCostMicro } from "@/lib/ai/chat";
+import { AllowanceExhausted, type ChatMsg, type ChatStepResult, type ModelToolCall, chatStep as realChatStep, messagesTokens, stepCostMicro } from "@/lib/ai/chat";
 import type { Meter } from "@/lib/ai/meter";
+import { toolTokens } from "@/lib/ai/models";
 import type { KnowledgeFeatures } from "@/lib/assistant/knowledge";
 import { dict } from "@/lib/i18n";
 import { answerLanguageOf } from "./language";
@@ -19,6 +20,7 @@ import { cleanAnswer, cleanOutbound, decide, foreignContact, messageToOther, own
 import { recipientsOf } from "./recipients";
 import { buildHistory } from "./history";
 import { waitingQuestion } from "./media-choice";
+import { shortenToolResults } from "./prompt-size";
 import { indexTools, riskOf, toolSpecs } from "./registry";
 import {
   appendMessage,
@@ -165,7 +167,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   const seen = await turnContent(input.text + fileNote, input.attachments, { tenantId: actor.tenantId, model: deps.model });
   if (seen.untrusted) tainted = readUntrusted = true;
   if (seen.unseen.length) emit({ t: "status", text: say("attachNotSeen", actor.lang) });
-  const messages: ChatMsg[] = [
+  let messages: ChatMsg[] = [
     { role: "system", content: systemPrompt({ mayConfigure: can(actor.role, "configure"), lang: actor.lang, written, uiNames: snap.uiNames, state: snap.state, features: snap.features, attachments: everyAttachment, buttons: { confirm: dict(actor.lang).chat.runs.confirm, cancel: dict(actor.lang).chat.runs.cancel }, nowBaghdad: wallClock(started, zone).slice(0, 16).replace("T", " "), zone }) },
     ...buildHistory(priorRows, runMap),
     { role: "user", content: seen.content },
@@ -192,6 +194,19 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
   /** The OpenRouter model asked of the provider; dropped for the rest of the turn once one of its calls failed. */
   let stepModel = deps.model;
   let fellBack = false; // a model call failed: the turn stays on the default chain (an "auto" turn does not climb back to the strong model)
+
+  // What the provider counted for the last call's prompt, how much of the conversation that was, and the tool definitions sent then.
+  let counted = { tokens: 0, length: 0, tools: 0 };
+  /**
+   * The conversation as it is sent: near the dearer price of a long prompt the oldest tool results are read in short (prompt-size.ts). Only
+   * Haiku has that price: another model the person picked reads everything.
+   */
+  const fitted = (list: ChatMsg[], picked: string | undefined): ChatMsg[] => {
+    if (picked && !/haiku/i.test(picked)) return list;
+    const tools = toolTokens(specs);
+    const expected = counted.tokens ? counted.tokens + messagesTokens(list.slice(counted.length)) + Math.max(0, tools - counted.tools) : messagesTokens(list) + tools;
+    return shortenToolResults(list, expected);
+  };
 
   /** One tool call: returns what goes back to the model and what the person sees. */
   const handleCall = async (c: ModelToolCall): Promise<{ content: string; note: string; blocks: ViewBlock[]; runId?: string }> => {
@@ -350,6 +365,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     // Several tool steps in one turn is multi-step work: an "auto" turn that began on the cheap tier moves up (unless a call already failed and the turn is back on the default chain).
     if (deps.escalateModel && step >= AUTO_MULTI_STEP && stepModel === deps.model && !fellBack) stepModel = deps.escalateModel;
     let r: ChatStepResult;
+    messages = fitted(messages, stepModel);
     // One model call. A failing call (error, timeout, an answer with neither words nor a tool call) is tried once more on the default
     // chain (the model the person picked is left out), and the rest of the turn stays on that chain. The allowance stopping the turn
     // is final. Every call meters itself, so the retry is counted like any other.
@@ -370,6 +386,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
         stop = "error";
         break;
       }
+      messages = fitted(messages, undefined);
       try {
         r = await callModel(undefined);
       } catch (e2) {
@@ -378,6 +395,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       }
     }
     steps++;
+    counted = { tokens: r.usage.in, length: messages.length, tools: toolTokens(specs) };
     if (r.finish === "screen") screened = true;
     const calls = r.toolCalls.map((c, i) => ({ ...c, id: `t${userRow.seq}s${step}c${i}` }));
     model = r.model;
@@ -447,7 +465,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       },
       async (correction) => {
         if (deadline - deps.now() < LIMITS.minStepMs || costMicro > LIMITS.turnCostCapMicro) return null;
-        const r = await deps.step({ messages: [...messages, { role: "assistant", content: finalText }, { role: "user", content: correction }], tools: specs, meter: deps.meter, deadlineAt: Math.min(deadline, deps.now() + LIMITS.rewriteMs), allowFree: !tainted, kurdish: actor.lang === "ckb", model: stepModel, now: deps.now });
+        const r = await deps.step({ messages: fitted([...messages, { role: "assistant", content: finalText }, { role: "user", content: correction }], stepModel), tools: specs, meter: deps.meter, deadlineAt: Math.min(deadline, deps.now() + LIMITS.rewriteMs), allowFree: !tainted, kurdish: actor.lang === "ckb", model: stepModel, now: deps.now });
         steps++;
         costMicro += stepCostMicro(r);
         return r.finish === "screen" || r.toolCalls.length ? null : clean(r.text) || null;

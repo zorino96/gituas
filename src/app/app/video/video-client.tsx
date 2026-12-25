@@ -110,6 +110,12 @@ interface Props {
   today: { used: number; max: number };
   /** How much of the AI allowance is used, 0 to 100. */
   aiPercent: number;
+  /** The allowance's part for smart replies and videos is used up: from here on they come out of the top-up balance. */
+  aiPartUsed?: boolean;
+  /** A paid AI plan: there is no monthly count of videos, `allowances[tier].left` is what the AI credit still pays for. */
+  byCredit?: boolean;
+  /** With `byCredit`: about how many STORIES the AI credit still pays for (a story costs about twice an ad). Null or missing: not read. */
+  storyLeft?: number | null;
   refs: RefView[];
   refLimits: { images: number; videos: number; imageMb: number; videoMb: number };
   plan: PlanView | null;
@@ -137,7 +143,7 @@ function LangControl({ value, onChange, label, disabled }: { value: VideoLang; o
 const AD_TOPIC_MAX = 300;
 const STORY_TOPIC_MAX = 1200;
 
-export function VideoClient({ storeId, stores, canFb, canIg, products, allowances, auto, dailyPlan, autoHold, defaultLang = "ckb", defaultKind = "ad", jobs, configure, workspaceId, today, aiPercent, refs, refLimits, plan, notes, ytPrivate = false }: Props) {
+export function VideoClient({ storeId, stores, canFb, canIg, products, allowances, auto, dailyPlan, autoHold, defaultLang = "ckb", defaultKind = "ad", jobs, configure, workspaceId, today, aiPercent, aiPartUsed = false, byCredit = false, storyLeft = null, refs, refLimits, plan, notes, ytPrivate = false }: Props) {
   const router = useRouter();
   const t = useT();
   const v = t.video;
@@ -181,6 +187,10 @@ export function VideoClient({ storeId, stores, canFb, canIg, products, allowance
   // when the idea says fiction, an invented story. The switch for the photographs is only for a real case.
   const form = storyFormOf(kind, topic);
   const { story, realStory } = form;
+  // With no count, what is left while a story is chosen is what the credit pays for as stories.
+  const canMake = byCredit && story && storyLeft !== null ? Math.min(left.left, storyLeft) : left.left;
+  // What is said about the videos left: never "N of M" where the AI credit is the only limit.
+  const leftText = left.limit <= 0 ? v.noneLeft : !byCredit ? v.left(left.left, left.limit) : canMake > 0 ? v.leftCredit(canMake) : v.noneLeftCredit;
   const storyTooShort = story && tooShort(topic);
 
   // The voices differ by language (Kurdish voices for Sorani, a male or a female voice for the others), so a new language starts on its default.
@@ -263,9 +273,9 @@ export function VideoClient({ storeId, stores, canFb, canIg, products, allowance
             )}
           </div>
           <p className="gm-hint">
-            {tier === "LITE" ? v.liteHint : v.proHint} · {left.limit > 0 ? v.left(left.left, left.limit) : v.noneLeft}{today.used >= today.max ? ` · ${v.fenced}` : ""}
+            {tier === "LITE" ? v.liteHint : v.proHint} · {leftText}{today.used >= today.max ? ` · ${v.fenced}` : ""}
           </p>
-          <p className="gm-hint">{aiPercent >= 100 ? v.aiAllowanceDone : v.aiAllowance(aiPercent)}</p>
+          <p className="gm-hint">{aiPartUsed ? v.aiAllowanceDone : v.aiAllowance(aiPercent)}</p>
         </div>
 
         <div className="gm-field">
@@ -371,7 +381,7 @@ export function VideoClient({ storeId, stores, canFb, canIg, products, allowance
         )}
 
         <div>
-          <button type="button" className="gm-btn" disabled={pending || left.left < 1 || today.used >= today.max || (publish && !targets.length) || storyTooShort} onClick={create}>
+          <button type="button" className="gm-btn" disabled={pending || canMake < 1 || today.used >= today.max || (publish && !targets.length) || storyTooShort} onClick={create}>
             {v.create}
           </button>
           {note && <p className={note.ok ? "gm-ok" : "gm-err"}>{note.text}</p>}
