@@ -16,9 +16,12 @@ const RESEND_WAIT_S = 60;
 export function SignupForm({
   next,
   googleEnabled,
+  campaign,
 }: {
   next: string;
   googleEnabled: boolean;
+  /** The campaign tags of the first visit, as a query. */
+  campaign?: string;
 }) {
   const t = useT();
   const inApp = useInAppBrowser();
@@ -157,7 +160,7 @@ export function SignupForm({
       <p className="gm-sub" style={{ marginTop: 4 }}>{subtitle}</p>
 
       <div className="gm-card" style={{ marginTop: 18 }}>
-        {googleEnabled && inApp && <OpenInBrowser />}
+        {googleEnabled && inApp && <OpenInBrowser campaign={campaign} />}
         {googleEnabled && !inApp && (
           <>
             <button type="button" className="gm-btn block gm-google" onClick={() => signIn("google", { callbackUrl: next })}>

@@ -12,6 +12,7 @@ import { emailEnabled } from "@/lib/mailer";
 import { mcpFlowNext } from "@/lib/i18n/mcp-default";
 import { cameFromPaying, PAYER_WORDS } from "@/lib/i18n/open-payment-words";
 import { safeNext } from "@/lib/safe-next";
+import { campaignQuery, SOURCE_COOKIE } from "@/lib/signup-source";
 import { LoginCard } from "./login-card";
 import { MerchantLogin } from "./merchant-login";
 import { loginTitle, productFor } from "./product";
@@ -90,6 +91,7 @@ export default async function LoginPage({
             resetEnabled={emailEnabled}
             oauthError={sp.error}
             note={cameFromPaying(next) ? PAYER_WORDS[lang] : undefined}
+            campaign={campaignQuery((await cookies()).get(SOURCE_COOKIE)?.value)}
           />
         </LangProvider>
       </div>

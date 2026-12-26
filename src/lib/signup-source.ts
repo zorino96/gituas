@@ -73,6 +73,16 @@ export function parseSource(raw: string | null | undefined): SignupSource | null
   }
 }
 
+/** The cookie's campaign tags as a query ("utm_source=fb_ad&utm_campaign=mcp-ar"), for a page that is opened again in another browser; "" for none. */
+export function campaignQuery(raw: string | null | undefined): string {
+  const s = parseSource(raw);
+  const q = new URLSearchParams();
+  if (s?.source) q.set("utm_source", s.source);
+  if (s?.medium) q.set("utm_medium", s.medium);
+  if (s?.campaign) q.set("utm_campaign", s.campaign);
+  return q.toString();
+}
+
 function compact(s: SignupSource): SignupSource | null {
   const kept = Object.entries(s).filter(([, v]) => v);
   return kept.length ? (Object.fromEntries(kept) as SignupSource) : null;

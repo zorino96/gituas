@@ -17,6 +17,7 @@ export function MerchantLogin({
   resetEnabled,
   oauthError,
   note,
+  campaign,
 }: {
   next: string;
   googleEnabled: boolean;
@@ -24,6 +25,8 @@ export function MerchantLogin({
   oauthError?: string;
   /** A line above the card for someone who did not come here to sign in. */
   note?: string;
+  /** The campaign tags of the first visit, as a query. */
+  campaign?: string;
 }) {
   const t = useT();
   const inApp = useInAppBrowser();
@@ -63,7 +66,7 @@ export function MerchantLogin({
       {note && <p className="gm-note" style={{ margin: "18px 0 0" }}>{note}</p>}
 
       <div className="gm-card" style={{ marginTop: 18 }}>
-        {googleEnabled && inApp && <OpenInBrowser />}
+        {googleEnabled && inApp && <OpenInBrowser campaign={campaign} />}
         {googleEnabled && !inApp && (
           <>
             <button type="button" className="gm-btn block gm-google" onClick={() => signIn("google", { callbackUrl: next })}>

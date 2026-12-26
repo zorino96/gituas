@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import "@/app/app/app.css";
@@ -9,6 +10,7 @@ import { LangProvider } from "@/lib/i18n/client";
 import { mcpFlowNext } from "@/lib/i18n/mcp-default";
 import { LangSwitch } from "@/app/app/lang-switch";
 import { safeNext } from "@/lib/safe-next";
+import { campaignQuery, SOURCE_COOKIE } from "@/lib/signup-source";
 import { SignupForm } from "./signup-form";
 
 export async function generateMetadata({
@@ -30,7 +32,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <LangProvider lang={lang}>
         <LangSwitch mcp={mcp} />
-        <SignupForm next={next} googleEnabled={googleEnabled} />
+        <SignupForm next={next} googleEnabled={googleEnabled} campaign={campaignQuery((await cookies()).get(SOURCE_COOKIE)?.value)} />
       </LangProvider>
     </div>
   );

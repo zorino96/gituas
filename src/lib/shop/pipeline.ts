@@ -56,7 +56,7 @@ export function startOfUtcDay(d: Date): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 }
 /** A whole short message that can only be Arabic or English. Any other short word may be Kurdish, and stays with the Sorani default. */
-const OPENER_AR = /^(مرحبا|بيش|بكم|شكد|السعر|كم السعر)[\s?؟!.]*$/;
+const OPENER_AR = /^(مرحبا|[اأ]هلا|هلا عيني|شلونك|شلونكم|بيش|بيش هذا|بكم|شكد|شكد سعره|السعر|كم السعر|كم سعره|[اأ]ريد|مهتم|التفاصيل)[\s?؟!.]*$/;
 const OPENER_EN = /^(price|how much)[\s?!.]*$/i;
 const openerLang = (text: string): Lang | null => (OPENER_AR.test(text) ? "ar" : OPENER_EN.test(text) ? "en" : null);
 

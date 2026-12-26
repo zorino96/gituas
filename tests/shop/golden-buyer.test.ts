@@ -220,7 +220,7 @@ describe("the language of a new buyer's short first message", () => {
     return vi.mocked(smartTry).mock.calls[0]?.[0].lang;
   };
 
-  it.each(["مرحبا", "بيش؟", "بكم", "شكد", "السعر", "كم السعر؟"])("Arabic opener %s is answered in Arabic", async (t) => {
+  it.each(["مرحبا", "بيش؟", "بكم", "شكد", "السعر", "كم السعر؟", "اهلا", "هلا عيني", "شلونكم", "كم سعره؟", "أريد", "مهتم", "التفاصيل"])("Arabic opener %s is answered in Arabic", async (t) => {
     expect(await first(t, "ar")).toBe("ar");
   });
   it.each(["price", "Price?", "how much?"])("English opener %s is answered in English", async (t) => {

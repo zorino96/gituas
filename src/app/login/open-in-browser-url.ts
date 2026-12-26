@@ -6,6 +6,12 @@ export function platformOf(ua: string): InAppPlatform {
   return "other";
 }
 
+/** The page's query with the campaign tags added. A query that has a campaign tag of its own is kept as it is. */
+export function withCampaign(search: string, campaign: string): string {
+  if (!campaign || /[?&]utm_/.test(search)) return search;
+  return search.length > 1 ? `${search}&${campaign}` : `?${campaign}`;
+}
+
 /** Android: an intent link that opens the same page in Chrome (falls back to the https page). */
 export function chromeIntentUrl(loc: { host: string; pathname: string; search: string }): string {
   const path = `${loc.pathname}${loc.search}`;

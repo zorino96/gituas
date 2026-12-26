@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useT } from "@/lib/i18n/client";
-import { chromeIntentUrl, platformOf, safariUrl } from "./open-in-browser-url";
+import { chromeIntentUrl, platformOf, safariUrl, withCampaign } from "./open-in-browser-url";
 
-/** Shown only inside an app's built-in browser (Instagram, Facebook, TikTok): one tap to the real browser, plus copy link. */
-export function OpenInBrowser() {
+/** Shown only inside an app's built-in browser (Instagram, Facebook, TikTok): one tap to the real browser, plus copy link. The other browser has none of our cookies, so the campaign the person came from goes along in the address. */
+export function OpenInBrowser({ campaign = "" }: { campaign?: string }) {
   const t = useT();
   const c = t.auth.common;
   const [platform, setPlatform] = useState<"android" | "ios" | "other">("other");
@@ -20,7 +20,8 @@ export function OpenInBrowser() {
   }, []);
 
   function open() {
-    const loc = window.location;
+    const { host, pathname, search } = window.location;
+    const loc = { host, pathname, search: withCampaign(search, campaign) };
     if (platform === "android") {
       window.location.href = chromeIntentUrl(loc);
     } else if (platform === "ios") {
@@ -32,7 +33,8 @@ export function OpenInBrowser() {
   }
 
   async function copy() {
-    const url = window.location.href;
+    const { origin, pathname, search, hash } = window.location;
+    const url = `${origin}${pathname}${withCampaign(search, campaign)}${hash}`;
     try {
       await navigator.clipboard.writeText(url);
     } catch {

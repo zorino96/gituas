@@ -24,7 +24,7 @@ vi.mock("@/lib/i18n", async () => { const { en } = await import("@/lib/i18n/en")
 import "@/auth";
 import { signupAction } from "@/app/signup/actions";
 import { IRAQ_V4 } from "@/lib/i18n/iraq-ranges";
-import { parseSource, SOURCE_COOKIE, sourceOfVisit } from "@/lib/signup-source";
+import { campaignQuery, parseSource, SOURCE_COOKIE, sourceOfVisit } from "@/lib/signup-source";
 import { proxy } from "@/proxy";
 
 const visit = (path: string, referer?: string) => {
@@ -49,6 +49,19 @@ describe("what is remembered of a first visit", () => {
   it("cleans a cookie again when it is read back", () => {
     expect(parseSource(JSON.stringify({ source: "x".repeat(500), referrer: "evil host/<b>", landing: "/join/tok", extra: 1 }))).toEqual({ source: "x".repeat(80), landing: "/join" });
     for (const bad of [undefined, "", "{", "null", "3", "[]", '{"source":5}']) expect(parseSource(bad), String(bad)).toBeNull();
+  });
+});
+
+describe("the campaign that goes along to another browser", () => {
+  it("carries only the campaign tags, and the new browser remembers them", () => {
+    const first = JSON.stringify(sourceOfVisit({ path: "/ar/mcp", params: new URLSearchParams("utm_source=fb_ad&utm_campaign=mcp-ar&fbclid=x"), referer: "https://l.facebook.com/" }));
+    const q = campaignQuery(first);
+    expect(q).toBe("utm_source=fb_ad&utm_campaign=mcp-ar");
+    expect(sourceOfVisit({ path: "/signup", params: new URLSearchParams(`next=%2Fapp&${q}`) })).toEqual({ source: "fb_ad", campaign: "mcp-ar", landing: "/signup" });
+  });
+  it("is empty without a campaign, and safe inside an Android link", () => {
+    for (const none of [undefined, "", "{", JSON.stringify({ referrer: "google.com", landing: "/en" })]) expect(campaignQuery(none), String(none)).toBe("");
+    expect(campaignQuery(JSON.stringify({ source: "a;end#b&next=/x" }))).toBe("utm_source=a%3Bend%23b%26next%3D%2Fx");
   });
 });
 
