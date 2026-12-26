@@ -485,8 +485,11 @@ Only a demo Facebook Page is connected. The tools for Instagram, TikTok, YouTube
 ```text
 Version 1.0.0 was returned because the developer name did not match the verified identity. 1.0.1 uses the verified name, "Suli Sardam / Gituas".
 We also checked every tool again. Tools that spend AI allowance, replace a kept plan, schedule a post or start or stop a rule are now annotated that way. The upload component was removed, so the plugin has no iframe. The server instructions tell ChatGPT to show the exact text and wait for a clear yes before a tool publishes, messages a customer, blocks or deletes. Starting a rule, deleting a post or comment and blocking a person also need a confirm_token from a first call that changes nothing.
+The scan marks get_tiktok_boost_brief for further review. It only writes a boost plan as text and can replace the plan kept for the same post. It creates no ad and spends no money.
 The demo workspace has one Facebook Page. Tools for Instagram, TikTok, YouTube, WhatsApp and Telegram answer that the account is not connected.
 ```
+
+- **1.0.1 was submitted on 2026-12-26 at 21:48 (Baghdad), with the owner's yes to the six statements.** State then: site commit 2d218225, all 124 tools scanned, our log said `client=openai ... plugin=yes`, no blocking finding, one non-blocking one (get_tiktok_boost_brief). The demo Page has three unanswered sample comments from the Page "Gituas Test Shop" for the comment test: leave them unanswered until the review ends.
 
 ### 2.6 MCP connection and domain verification
 In the portal, **MCPs**, select the server, **Connect**: check **MCP Server URL** `https://gituas.com/mcp` and **Authentication** OAuth. Then domain verification:
