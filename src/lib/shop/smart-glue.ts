@@ -14,7 +14,7 @@ import { countSmart } from "./quota";
 import { loadProfile, profileLines } from "./profile";
 import { smartGate } from "./smart-gate";
 import { countUsedUp } from "./smart-room";
-import { smartReply, type SmartFacts, type SmartKind, type SmartOutput, type SmartProduct } from "./smart";
+import { smartReply, type SmartFacts, type SmartInput, type SmartKind, type SmartOutput, type SmartProduct } from "./smart";
 
 const DAY = 86_400_000;
 const CATALOG_MAX = 10;
@@ -80,6 +80,8 @@ export interface SmartContext {
   messageId?: string;
   /** The message is a voice note, read by speech recognition. */
   viaVoice?: boolean;
+  /** A post or picture the buyer sent (buyer-media.ts). */
+  shared?: SmartInput["shared"];
 }
 
 async function catalog(storeId: string, exceptId: string | null, lang: Lang): Promise<SmartProduct[]> {
@@ -169,7 +171,7 @@ export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
     const playbook = ctx.kind !== "public" && playbookEnabled() ? await playbookPromptLines(store.id) : [];
     // Inside the trial: Haiku, paid from the trial's own fence. Otherwise Opus when the store's plan includes it.
     const ai = trial ? trialAiFor(store) : aiFor(store, { opus: true });
-    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, ...(playbook.length ? { playbook } : {}), viaVoice: ctx.viaVoice, ai, outside: noticeRequired(store.tenant?.region), aiNotice: noticeOn(store) });
+    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, ...(playbook.length ? { playbook } : {}), viaVoice: ctx.viaVoice, ai, outside: noticeRequired(store.tenant?.region), aiNotice: noticeOn(store), ...(ctx.shared ? { shared: ctx.shared } : {}) });
     if (out) {
       sent = true;
       await countSmart(store.id);

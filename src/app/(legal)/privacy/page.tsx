@@ -401,6 +401,18 @@ export default function PrivacyPage() {
           connected AI app opens a voice message or a video a buyer sent, to hear what is said in it.
         </LI>
         <LI>
+          <Strong>Pictures and shared posts.</Strong> When a shop has automatic AI replies on, a picture a
+          buyer sends on WhatsApp, Messenger, Instagram or to your Telegram bot may be shown to the AI
+          provider of Claude Haiku named above (never to DeepSeek or to the free models) to answer the
+          buyer. Of what it shows, only a short description of the item is kept with the conversation; for
+          a payment slip, a document or a private picture no description is kept and the picture is left
+          for the shop to answer. This adds no copy of the picture (for the copies of WhatsApp and
+          Telegram files, see &sect;4c and &sect;4e). When a buyer shares a post of your shop, it is looked
+          up with your own connected account to know which product is meant; its caption and date are kept
+          with the message and may be given to the AI with it. The caption of a post that is not yours is
+          not kept.
+        </LI>
+        <LI>
           <Strong>AI pictures.</Strong> When you ask the post composer to make a picture, OpenAI&rsquo;s
           image service receives the idea you wrote, and the product photo and reference pictures
           you choose; never buyer messages, names or phone numbers. The picture it returns is kept

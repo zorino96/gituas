@@ -20,7 +20,7 @@ const world = vi.hoisted(() => ({
 const db = vi.hoisted(() => {
   const f = vi.fn;
   return {
-    conversationMessage: { findUnique: f(), update: f(), count: f(), findFirst: f() },
+    conversationMessage: { findUnique: f(), update: f(), updateMany: f(), count: f(), findFirst: f(), findMany: f() },
     postAutomation: { findUnique: f(), count: f(), upsert: f() },
     automationTemplate: { findUnique: f() },
     threadPause: { count: f(), create: f() },
@@ -52,7 +52,9 @@ vi.mock("@/lib/ai/provider", () => ({
 
 import { smartTry } from "@/lib/shop/smart-glue";
 import { processMessage, type Classify } from "@/lib/shop/pipeline";
+import { smartReply } from "@/lib/shop/smart";
 import { BUYER_CASES, type BuyerCase } from "../golden/cases";
+import { messageTable, type Row as MessageRow } from "./buyer-media-fake";
 
 const tick = () => new Promise((r) => setTimeout(r, 2));
 
@@ -73,6 +75,37 @@ function setUp(c: BuyerCase) {
     world.messages.set(`m${i}`, {
       id: `m${i}`, storeId: "s1", platform: c.platform, direction: "INBOUND", outcome: null, authorId: "964750", authorHandle: "Buyer", parentCommentId: null, createdAt: new Date(),
       channelType: c.comment ? "COMMENT" : "DM", externalThreadId: c.comment ? "post1" : "964750", externalMessageId: `mid${i}`, content: t.text, store: storeOf(c),
+      reasoning: null, outcomeReason: null, transcript: null, boundProductId: null,
+    });
+    if (t.media) read(c, `m${i}`, t.media);
+  });
+  if (c.turns.some((t) => t.media)) useTable();
+}
+
+/** What the webhook leaves in the row after reading a shared post or picture (buyer-media.ts). */
+function read(c: BuyerCase, id: string, m: NonNullable<BuyerCase["turns"][number]["media"]>) {
+  const { productId, daysOld, ...stored } = m;
+  const postedAt = daysOld === undefined ? undefined : new Date(Date.now() - daysOld * 86_400_000).toISOString();
+  Object.assign(world.messages.get(id)!, { transcript: JSON.stringify({ v: 1, state: "done", ...stored, postedAt }), boundProductId: productId ?? null });
+}
+
+/** With media, who answers for whom is decided against rows, so the message table answers for real. */
+function useTable() {
+  const table = messageTable([...world.messages.values()] as MessageRow[]);
+  db.conversationMessage.findFirst.mockImplementation(table.findFirst);
+  db.conversationMessage.findMany.mockImplementation(table.findMany);
+  db.conversationMessage.updateMany.mockImplementation(table.updateMany);
+}
+
+/** The smart reply through the real prompt and checks, with the case's scripted answers in place of the model. */
+function writer(c: BuyerCase, told: string[]) {
+  const answers = [...c.writes!];
+  const card = (p: (typeof world.products)[number]) => ({ name: p.name, lines: p.variants.map((v) => `${v.label} 25,000 IQD`.trim()) });
+  vi.mocked(smartTry).mockImplementation(async (ctx) => {
+    const facts = { shop: "Test shop", tagline: null, delivery: [], asked: null, catalog: world.products.map(card), orderLink: null };
+    return smartReply({ kind: ctx.kind, lang: ctx.lang, brief: "", facts, message: ctx.message, history: [], shared: ctx.shared }, async (call) => {
+      told.push(`${call.system}\n${call.user}`);
+      return { data: { text: answers.shift(), needsOwner: false, clear: true }, model: "scripted" };
     });
   });
 }
@@ -142,6 +175,9 @@ const textOf = (j: Job) => (j.payload.message as { text?: string } | undefined)?
 
 async function run(c: BuyerCase) {
   setUp(c);
+  vi.stubEnv("BUYER_MEDIA", c.turns.some((t) => t.media) ? "1" : "0");
+  const told: string[] = [];
+  if (c.writes) writer(c, told);
   const classify = (async (text: string) => {
     const t = c.turns.find((x) => x.text === text)!;
     return { type: t.type, intent: t.intent ?? "none", language: t.language, confidence: 0.9 };
@@ -151,6 +187,8 @@ async function run(c: BuyerCase) {
     said: world.jobs.filter((j) => j.kind !== "DM_FOLLOWUP").map(textOf).join("\n"),
     reason: world.messages.get("m0")!.outcomeReason,
     nudge: world.jobs.some((j) => j.kind === "DM_FOLLOWUP"),
+    answered: new Set(world.jobs.filter((j) => j.kind === "DM_ANSWER").map((j) => j.messageId)).size,
+    told: told.join("\n"),
   };
 }
 
@@ -164,6 +202,9 @@ describe("golden buyer conversations", () => {
       if (c.expect.smart) expect(vi.mocked(smartTry).mock.calls[0]?.[0].lang).toBe(c.expect.smart);
       if (c.expect.order) expect(world.order).toMatchObject(c.expect.order);
       if (c.expect.nudge !== undefined) expect(r.nudge).toBe(c.expect.nudge);
+      for (const re of c.expect.told ?? []) expect(r.told).toMatch(re);
+      // One answer for one thought.
+      if (c.turns.some((t) => t.media)) expect(r.answered).toBeLessThanOrEqual(1);
     });
   }
 

@@ -126,6 +126,28 @@ export async function fetchPostCreatedAt(acc: StoreAccount, postId: string): Pro
   }
 }
 
+/**
+ * A post, reel or story a buyer shared, asked with the shop's own token: Instagram gives `owner.id` only to the creator, Facebook
+ * names the Page in `from`. Null on any error: without proof it is not the shop's. `postIds`: the forms PostAutomation may know it by.
+ */
+export async function fetchSharedPost(acc: StoreAccount, id: string, reel: boolean, timeoutMs: number): Promise<{ caption: string | null; postedAt: string | null; postIds: string[] } | null> {
+  if (!/^\w{1,80}$/.test(id)) return null;
+  const ig = acc.platform === "META_INSTAGRAM";
+  const full = id.includes("_") ? id : `${acc.accountId}_${id}`;
+  const fields = ig ? "id,owner,caption,timestamp" : reel ? "from,description,created_time,post_id" : "id,from,message,created_time";
+  try {
+    const res = await fetch(url(acc, ig || reel ? id : full, { fields }), { signal: AbortSignal.timeout(Math.min(10_000, Math.max(1, timeoutMs))) });
+    const body = (await res.json().catch(() => ({}))) as { error?: unknown; owner?: { id?: string }; from?: { id?: string } } & Record<string, unknown>;
+    if (!res.ok || body.error || !(ig ? body.owner?.id : body.from?.id === acc.accountId)) return null;
+    const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+    const postId = str(body.post_id);
+    const postIds = ig ? [id] : [...new Set([full, id, ...(postId ? [postId, postId.includes("_") ? postId : `${acc.accountId}_${postId}`] : [])])];
+    return { caption: str(ig ? body.caption : reel ? body.description : body.message), postedAt: str(ig ? body.timestamp : body.created_time), postIds };
+  } catch {
+    return null;
+  }
+}
+
 /** Without this, Meta sends no comment or message webhooks for the account. */
 export function subscribeWebhooks(acc: StoreAccount): Promise<SendResult> {
   return acc.platform === "META_FACEBOOK"

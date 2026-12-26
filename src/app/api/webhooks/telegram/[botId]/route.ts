@@ -10,9 +10,11 @@ import { after } from "next/server";
 import { db } from "@/lib/db";
 import { opsLog } from "@/lib/ops-log";
 import { AI_NOTICE, noticeOn } from "@/lib/shop/ai-notice";
+import { buyerMediaOn, pendingMedia, readBuyerMedia } from "@/lib/shop/buyer-media";
 import { activePause } from "@/lib/shop/pause";
 import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
+import type { DmMedia } from "@/lib/shop/webhook-parse";
 import { answerCallbackQuery } from "@/lib/telegram/api";
 import { secretMatches, tgTokenFor } from "@/lib/telegram/account";
 import { handleBusinessUpdate, isBusinessUpdate } from "@/lib/telegram/business";
@@ -21,7 +23,7 @@ import { recordMyChatMember } from "@/lib/telegram/channels";
 import { telegramEnabled } from "@/lib/telegram/flag";
 import { parseStartPayload } from "@/lib/telegram/links";
 import { storeTgMedia } from "@/lib/telegram/media";
-import { parseTgUpdate, type TgDmEvent, type TgEditEvent, type TgEvent, type TgMemberEvent } from "@/lib/telegram/parse";
+import { parseTgUpdate, TG_OTHER, TG_VIDEO_BIG, type TgDmEvent, type TgEditEvent, type TgEvent, type TgMemberEvent } from "@/lib/telegram/parse";
 import { buildDefaults, type WordLang } from "@/lib/telegram/profile";
 import { sendTgMessage } from "@/lib/telegram/send";
 
@@ -38,7 +40,7 @@ export function GET() {
 }
 
 /** Store a buyer message once; Telegram redelivers, and the unique key makes the second copy a no-op. */
-async function ingest(storeId: string, ev: TgDmEvent, boundProductId: string | null): Promise<string | null> {
+async function ingest(storeId: string, ev: TgDmEvent, boundProductId: string | null, shared: DmMedia | null): Promise<string | null> {
   try {
     const row = await db.conversationMessage.create({
       data: {
@@ -55,6 +57,7 @@ async function ingest(storeId: string, ev: TgDmEvent, boundProductId: string | n
         authorHandle: ev.handle ?? ev.senderName ?? ev.chatId,
         authorName: ev.senderName,
         ...(boundProductId ? { boundProductId } : {}),
+        ...(shared ? { transcript: pendingMedia(shared) } : {}),
       },
       select: { id: true },
     });
@@ -63,6 +66,13 @@ async function ingest(storeId: string, ev: TgDmEvent, boundProductId: string | n
     if ((e as { code?: string }).code === "P2002") return null;
     throw e;
   }
+}
+
+/** What the message carries besides words and voice, as the pipeline knows it. */
+function sharedOf(ev: TgDmEvent): DmMedia | null {
+  if (ev.media) return { kind: ev.media.type === "document" ? "other" : ev.media.type };
+  if (ev.text.startsWith("[sticker")) return { kind: "sticker" };
+  return ev.text === TG_VIDEO_BIG ? { kind: "video" } : ev.text === TG_OTHER ? { kind: "other" } : null;
 }
 
 type StoreRow = {
@@ -214,7 +224,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ botId: string 
     // Unlike Messenger, Telegram has no other inbox: Gituas is where the owner reads these chats,
     // so every message is kept. With automation off nothing answers it (and no paid voice reading).
     const product = await productOfStart(store.id, event.startParam).catch(() => null);
-    const id = await ingest(store.id, event, product);
+    const mediaOn = store.automationEnabled && buyerMediaOn(store.tenantId);
+    const shared = mediaOn ? sharedOf(event) : null;
+    const id = await ingest(store.id, event, product, shared);
     if (!id) return received();
     const contact = await noteContact(store.id, event);
     const welcome = event.text === "/start" && !event.callbackQueryId && !product && (await mayWelcome(store, event, contact));
@@ -238,7 +250,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ botId: string 
           console.error("[telegram] voice failed:", errText(e)),
         );
       }
-      await processMessage(id, { delay: false, payload: event.payload }).catch((e) => console.error("[telegram] processing failed:", errText(e)));
+      // A picture is read from our own copy, once it is there.
+      if (shared) await readBuyerMedia(id, store.id, shared, { kept: kept ?? undefined });
+      await processMessage(id, { delay: false, payload: event.payload, ...(mediaOn ? { wait: true } : {}) }).catch((e) => console.error("[telegram] processing failed:", errText(e)));
       await kept;
     });
   } catch (e) {

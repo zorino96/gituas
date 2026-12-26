@@ -14,9 +14,10 @@ import { after, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 import { opsLog } from "@/lib/ops-log";
+import { buyerMediaOn, pendingMedia, readBuyerMedia } from "@/lib/shop/buyer-media";
 import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
-import { parseEntry, type ShopEvent } from "@/lib/shop/webhook-parse";
+import { parseEntry, type DmMedia, type ShopEvent } from "@/lib/shop/webhook-parse";
 import { parsePageSignals, recordSignals } from "@/lib/shop/webhook-signals";
 
 export const runtime = "nodejs";
@@ -106,14 +107,14 @@ async function storeForAccount(platform: "META_INSTAGRAM" | "META_FACEBOOK", acc
 }
 
 /** Store a shop event once; Meta redelivers, and the unique key makes the second copy a no-op. */
-async function ingestShop(storeId: string, ev: ShopEvent): Promise<string | null> {
+async function ingestShop(storeId: string, ev: ShopEvent, media?: DmMedia): Promise<string | null> {
   const fields =
     ev.kind === "comment"
       ? { channelType: "COMMENT" as const, externalMessageId: ev.commentId, externalThreadId: ev.postId, authorId: ev.authorId, authorHandle: ev.authorName ?? ev.authorId, parentCommentId: ev.parentCommentId }
       : { channelType: "DM" as const, externalMessageId: ev.messageId, externalThreadId: ev.senderId, authorId: ev.senderId, authorHandle: ev.senderId, parentCommentId: null };
   try {
     const row = await db.conversationMessage.create({
-      data: { storeId, platform: ev.platform, direction: "INBOUND", status: "RECEIVED", content: ev.text, audioUrl: ev.kind === "dm" ? ev.audioUrl : null, ...fields },
+      data: { storeId, platform: ev.platform, direction: "INBOUND", status: "RECEIVED", content: ev.text, audioUrl: ev.kind === "dm" ? ev.audioUrl : null, ...fields, ...(media ? { transcript: pendingMedia(media) } : {}) },
       select: { id: true },
     });
     return row.id;
@@ -163,8 +164,10 @@ export async function POST(req: Request) {
         for (const ev of parseEntry(body.object, entry)) if (ev.kind === "dm" && ev.audioUrl) await ingestShop(store.id, ev);
         continue;
       }
+      const mediaOn = buyerMediaOn(store.tenantId);
       for (const ev of parseEntry(body.object, entry)) {
-        const id = await ingestShop(store.id, ev);
+        const media = mediaOn && ev.kind === "dm" ? ev.media : undefined;
+        const id = await ingestShop(store.id, ev, media);
         if (id) {
           const audioUrl = ev.kind === "dm" ? ev.audioUrl : null;
           const payload = ev.kind === "dm" ? ev.payload : null;
@@ -172,7 +175,9 @@ export async function POST(req: Request) {
           after(async () => {
             // A voice note is read first, so the AI answers its words.
             if (audioUrl) await transcribeVoiceNote(id, store.id, { kind: "url", url: audioUrl });
-            await processMessage(id, { delay: ev.kind === "comment", payload, samePostId }).catch((e) =>
+            // A shared post or a picture is read first too.
+            if (media) await readBuyerMedia(id, store.id, media);
+            await processMessage(id, { delay: ev.kind === "comment", payload, samePostId, ...(mediaOn && ev.kind === "dm" ? { wait: true } : {}) }).catch((e) =>
               console.error("[shop] processing failed:", e instanceof Error ? e.message : "unknown error"),
             );
           });

@@ -15,9 +15,11 @@ import { after, NextResponse } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { opsLog } from "@/lib/ops-log";
+import { buyerMediaOn, pendingMedia, readBuyerMedia } from "@/lib/shop/buyer-media";
 import { pauseThread } from "@/lib/shop/pause";
 import { processMessage } from "@/lib/shop/pipeline";
 import { transcribeVoiceNote } from "@/lib/shop/voice-note";
+import type { DmMedia } from "@/lib/shop/webhook-parse";
 import { WA_VERIFY_TOKEN } from "@/lib/whatsapp/cloud";
 import { applyContacts, importHistory, recordEcho } from "@/lib/whatsapp/history-import";
 import { applyIdentityChange, resolveThreadKey } from "@/lib/whatsapp/identity";
@@ -47,7 +49,7 @@ function signatureValid(raw: string, header: string | null): boolean {
 }
 
 /** Store a buyer message once; Meta redelivers, and the unique key makes the second copy a no-op. */
-async function ingest(storeId: string, ev: Extract<WaEvent, { kind: "message" }>): Promise<string | null> {
+async function ingest(storeId: string, ev: Extract<WaEvent, { kind: "message" }>, shared: DmMedia | null): Promise<string | null> {
   // The thread key is the buyer's phone; a buyer WhatsApp shows only by BSUID is keyed on that (and joins its phone thread later).
   const key = await resolveThreadKey(storeId, { phone: ev.from, userId: ev.userId });
   if (!key) return null;
@@ -68,6 +70,7 @@ async function ingest(storeId: string, ev: Extract<WaEvent, { kind: "message" }>
         authorName: ev.name,
         // The Click-to-WhatsApp ad the buyer tapped, on the message that started the chat (null for every other message).
         ...(ev.referral ? { referral: ev.referral as unknown as Prisma.InputJsonValue } : {}),
+        ...(shared ? { transcript: pendingMedia(shared) } : {}),
       },
       select: { id: true },
     });
@@ -145,7 +148,9 @@ export async function POST(req: Request) {
       await applyIdentityChange(store.id, ev).catch((e) => console.error("[whatsapp] identity change failed:", e instanceof Error ? e.message : "unknown error"));
       continue;
     }
-    const id = await ingest(store.id, ev);
+    const mediaOn = buyerMediaOn(store.tenantId);
+    const shared: DmMedia | null = mediaOn && ev.media ? { kind: ev.media.type === "document" ? "other" : ev.media.type } : null;
+    const id = await ingest(store.id, ev, shared);
     if (id) {
       const audioId = ev.audioId;
       const media = ev.media;
@@ -156,7 +161,9 @@ export async function POST(req: Request) {
         const kept = media ? storeWaMedia(id, store.id, media) : null;
         // A voice note is read first, so the AI answers its words.
         if (audioId) await transcribeVoiceNote(id, store.id, { kind: "wa", mediaId: audioId });
-        await processMessage(id, { payload }).catch((e) => console.error("[shop] whatsapp processing failed:", e instanceof Error ? e.message : "unknown error"));
+        // A picture is read from our own copy, once it is there.
+        if (shared) await readBuyerMedia(id, store.id, shared, { kept: kept ?? undefined });
+        await processMessage(id, { payload, ...(mediaOn ? { wait: true } : {}) }).catch((e) => console.error("[shop] whatsapp processing failed:", e instanceof Error ? e.message : "unknown error"));
         await kept;
       });
     }

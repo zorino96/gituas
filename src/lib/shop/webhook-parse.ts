@@ -4,6 +4,14 @@ export type MetaPlatform = "META_FACEBOOK" | "META_INSTAGRAM";
 /** Where the shop answers: Meta comments/DMs, plus WhatsApp DMs (src/lib/whatsapp). */
 export type ShopPlatform = MetaPlatform | "WHATSAPP" | "TELEGRAM";
 
+/** What a message carries besides words and voice (buyer-media.ts). */
+export interface DmMedia {
+  kind: "post" | "reel" | "story" | "mention" | "image" | "video" | "sticker" | "other";
+  id?: string;
+  title?: string;
+  url?: string;
+}
+
 export type ShopEvent =
   | {
       kind: "comment";
@@ -34,11 +42,65 @@ export type ShopEvent =
       audioUrl: string | null;
       /** The payload of a tapped quick reply or postback button; null for a typed message. */
       payload: string | null;
+      /** Left out when the message carries none. */
+      media?: DmMedia;
     };
 
 type Obj = Record<string, unknown>;
 const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
 const text = (v: unknown): string => (typeof v === "string" ? v : "");
+/** An id as a string. A number past 2^53 already lost digits in JSON.parse: then the id is unknown, never a near one. */
+const idOf = (v: unknown): string | undefined => str(v) ?? (Number.isSafeInteger(v) ? String(v) : undefined);
+/** A name Meta chose (an attachment type or a payload key), safe to write to the log. */
+const logName = (v: unknown): string => (typeof v === "string" && /^[a-z_]{1,40}$/i.test(v) ? v : "?");
+
+function attachmentMedia(a: Obj): DmMedia {
+  const p = (a?.payload ?? {}) as Obj;
+  switch (a?.type) {
+    case "ig_post":
+    case "post":
+    case "share": {
+      const id = idOf(p.ig_post_media_id ?? p.id);
+      return { kind: "post", ...(id ? { id } : {}) };
+    }
+    case "ig_reel":
+    case "reel": {
+      const id = idOf(p.reel_video_id ?? p.id);
+      return { kind: "reel", ...(id ? { id } : {}) };
+    }
+    case "story_mention":
+      // The story itself is never stored or fetched.
+      return { kind: "mention" };
+    case "image": {
+      // A sticker or the Like thumb can arrive as a picture.
+      if (p.sticker_id) return { kind: "sticker" };
+      const url = str(p.url);
+      return { kind: "image", ...(url ? { url } : {}) };
+    }
+    case "sticker":
+    case "like_heart":
+      return { kind: "sticker" };
+    case "video":
+      return { kind: "video" };
+    default:
+      return { kind: "other" };
+  }
+}
+
+/** A message's one media: the first post or reel, else a picture, else a sticker, else the story it replies to. Voice wins over all. */
+function mediaOf(msg: Obj, attachments: Obj[]): DmMedia | undefined {
+  if (attachments.some((a) => a?.type === "audio")) return undefined;
+  if (msg.is_unsupported === true) return { kind: "other" };
+  const all = attachments.map(attachmentMedia);
+  const found = all.find((m) => m.kind === "post" || m.kind === "reel") ?? all.find((m) => m.kind === "image") ?? all.find((m) => m.kind === "sticker");
+  if (found) return found;
+  const story = ((msg.reply_to ?? {}) as Obj).story;
+  if (story && typeof story === "object") {
+    const id = idOf((story as Obj).id);
+    return { kind: "story", ...(id ? { id } : {}) };
+  }
+  return all[0];
+}
 
 /**
  * One webhook entry → the events the shop acts on. Only new comments (Facebook
@@ -102,12 +164,17 @@ export function parseEntry(object: string | undefined, entry: unknown): ShopEven
 
     const messageId = str(msg.mid);
     if (!messageId || msg.is_echo === true) continue;
-    const audio = (Array.isArray(msg.attachments) ? (msg.attachments as Obj[]) : []).find((a) => a?.type === "audio");
+    const attachments = Array.isArray(msg.attachments) ? (msg.attachments as Obj[]) : [];
+    const audio = attachments.find((a) => a?.type === "audio");
+    // The shape only (types and key names, never a value, id or address): Meta changes these without saying.
+    const other = attachments.filter((a) => a?.type !== "audio");
+    if (other.length) console.log(`[shop] attachment ${platform} ${other.map((a) => `${logName(a?.type)}(${Object.keys((a?.payload ?? {}) as Obj).map(logName).join(",")})`).join(" ")}`);
+    const media = mediaOf(msg, attachments);
     const audioUrl = audio ? str(((audio.payload ?? {}) as Obj).url) : null;
     const typed = text(msg.text);
     // A tapped quick reply arrives as an ordinary message (text = the button's title) that also carries the payload.
     const payload = str(((msg.quick_reply ?? {}) as Obj).payload);
-    out.push({ kind: "dm", platform, accountId, messageId, senderId, text: typed || (audioUrl ? "[audio]" : ""), audioUrl, payload });
+    out.push({ kind: "dm", platform, accountId, messageId, senderId, text: typed || (audioUrl ? "[audio]" : ""), audioUrl, payload, ...(media ? { media } : {}) });
   }
   return out;
 }

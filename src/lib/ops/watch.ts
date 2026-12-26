@@ -140,8 +140,8 @@ async function guardHits(w: Window): Promise<Hit[]> {
   });
 }
 
-/** Messages the bot was right to leave: the owner is answering, the plan's day is full, or it is not a new message. */
-const LEFT_ON_PURPOSE = ["thread_paused", "store_off", "store_paused", "self", "daily_cap", "history"];
+/** Messages the bot was right to leave: the owner is answering, the plan's day is full, it is not a new message, it is a sticker, or a newer message of the same buyer is answered for it. */
+const LEFT_ON_PURPOSE = ["thread_paused", "store_off", "store_paused", "self", "daily_cap", "history", "sticker", "with_next"];
 /** Old messages WhatsApp hands over when a number is connected are not traffic. (A plain NOT would also drop the rows without a reason.) */
 const live = { OR: [{ outcomeReason: null }, { outcomeReason: { not: "history" } }] };
 

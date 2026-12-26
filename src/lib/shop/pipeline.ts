@@ -5,6 +5,7 @@ import { openOrder } from "@/lib/orders/auto";
 import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
 import { noticeRequired, tellBuyer } from "./ai-notice";
+import { buyerMediaOn, canAsk, flagStickersAfter, isPaper, MEDIA_WAIT_MS, settleSticker, storedMedia, subjectOf, takeTurn, TEXT_WAIT_MS, wordsOf, type Turn } from "./buyer-media";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
 import { extractDetails, followupText, hasDetails, isYes, nextStep, questionText, type CollectOrder, type Details } from "@/lib/orders/collect";
@@ -18,7 +19,7 @@ import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } 
 import { replyLang, type Lang } from "./money";
 import { dailyCap } from "./plans";
 import { capsOfStore, planInForce } from "./tenant-plans";
-import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE, type DmAction } from "./policy";
+import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE, type Classification, type DmAction } from "./policy";
 import { runJob } from "./outbox";
 import { activePause } from "./pause";
 import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, standardReplies } from "./quick-replies";
@@ -34,6 +35,10 @@ const DAY = 86_400_000;
 const SMART_TYPES: readonly string[] = ["QUESTION", "NEGOTIATION", "OTHER", "ORDER"];
 /** What is still answered when the bot comes back to a chat the merchant had taken over. */
 const LATE_TYPES: readonly string[] = ["QUESTION", "NEGOTIATION", "ORDER"];
+/** A message shorter than this may be the second half of a thought ("price?" after a shared post). */
+const SHORT_TEXT = 60;
+/** What the classifier and the smart reply read of a message (classify.ts, smart.ts). */
+const MODEL_TEXT = 600;
 /** Before Meta's 24 h messaging window closes. */
 const FOLLOWUP_MS = 20 * 3_600_000;
 /** Meta allows a private reply only within 7 days of the comment. */
@@ -81,8 +86,9 @@ export type Classify = typeof classifyText;
  * again, and jobs are unique per (message, kind). `samePostId`: the second id Meta gave for the comment's
  * post (webhook-parse.ts); it is not stored, so a later re-run knows only the first.
  * `late`: the message waited while the bot rested (missed.ts); only a question, an order or a haggle is still answered.
+ * `wait`: the webhook's run, which may wait a few seconds for the rest of a burst (buyer-media.ts); the sweep never does.
  */
-export async function processMessage(messageId: string, opts: { delay?: boolean; classify?: Classify; payload?: string | null; samePostId?: string; late?: boolean } = {}): Promise<void> {
+export async function processMessage(messageId: string, opts: { delay?: boolean; classify?: Classify; payload?: string | null; samePostId?: string; late?: boolean; wait?: boolean } = {}): Promise<void> {
   const msg = await load(messageId);
   // Only what buyers sent: the shop's own manual sends and templates are stored too, and must never be "answered".
   if (!msg?.store || msg.outcome || msg.direction !== "INBOUND") return;
@@ -92,7 +98,7 @@ export async function processMessage(messageId: string, opts: { delay?: boolean;
   const classify: Classify = own ? async () => classificationFor(own) : base;
   // What the owner's rules decided travels with the message, so it can be settled after the jobs ran.
   const carry: Carry = {};
-  const jobIds = msg.channelType === "DM" ? await planDm(msg as Msg, classify, carry, opts.payload ?? null, opts.late) : await planComment(msg as Msg, classify, carry, opts.samePostId);
+  const jobIds = msg.channelType === "DM" ? await planDm(msg as Msg, classify, carry, opts.payload ?? null, opts.late, opts.wait) : await planComment(msg as Msg, classify, carry, opts.samePostId);
   if (jobIds.length) {
     if (opts.delay) await sleep(jitterMs());
     for (const id of jobIds) await runJob(id, { immediate: true });
@@ -102,6 +108,8 @@ export async function processMessage(messageId: string, opts: { delay?: boolean;
   // The owner is told when the AI runs low or out (src/lib/billing/ai-room.ts), also after a message that was only flagged.
   // Loaded here and inside a catch: a fault there must never stop an answer.
   const { tenantId } = msg.store;
+  const sender = msg.authorId ?? msg.externalThreadId;
+  if (msg.channelType === "DM" && sender && buyerMediaOn(tenantId)) await flagStickersAfter(msg, sender).catch(() => {});
   await import("@/lib/billing/ai-room").then((m) => m.noteAiRoom(tenantId, { short: !!carry.short })).catch(() => {});
 }
 
@@ -119,7 +127,7 @@ async function finish(id: string, outcome: "AUTO_REPLIED" | "FLAGGED" | "SKIPPED
   if (process.env.TELEGRAM_OWNER_ALERTS === "1" && (reason === "needs_you" || reason === "unclear" || reason === "complaint")) void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onNeedsYou(id)).catch(() => {});
 }
 
-function sentToday(storeId: string, now: Date): Promise<number> {
+export function sentToday(storeId: string, now: Date): Promise<number> {
   return db.outboxJob.count({
     // Replies waiting to go out count too: a burst of comments must not all pass the cap before the first is sent.
     where: { storeId, status: { in: ["SENT", "PENDING"] }, kind: { in: ["PUBLIC_REPLY", "PRIVATE_REPLY", "DM_ANSWER"] }, updatedAt: { gte: startOfShopDay(now) } },
@@ -358,22 +366,28 @@ async function boundProduct(storeId: string, senderId: string, now: Date) {
   return product ? { product, sentAt: bound!.updatedAt } : null;
 }
 
+const productNames = (storeId: string) => db.product.findMany({ where: { storeId, active: true }, select: { id: true, name: true } });
+
 /**
  * Messenger/Instagram, for a buyer who got a card: the product this message names, else the one their chat moved to since
- * that card, else the card's. A buyer who got no card is left without a product, as before.
+ * that card, else the card's. A buyer who got no card is left without a product, unless `noCard` (buyer-media.ts is on):
+ * then, as on WhatsApp, the product of their newest message of the last 7 days that had one (a shared post of the shop's).
  */
-async function metaProduct(storeId: string, platform: ShopPlatform, senderId: string, text: string, now: Date) {
+async function metaProduct(storeId: string, platform: ShopPlatform, senderId: string, text: string, now: Date, noCard = false) {
   const card = await boundProduct(storeId, senderId, now);
-  if (!card) return null;
-  const products = await db.product.findMany({ where: { storeId, active: true }, select: { id: true, name: true } });
-  const named = productNamedIn(text, products);
+  if (!card && !noCard) return null;
+  const lastSince = () =>
+    db.conversationMessage.findFirst({
+      where: { storeId, platform, channelType: "DM", authorId: senderId, boundProductId: { not: null }, createdAt: { gt: card?.sentAt ?? new Date(now.getTime() - PRIVATE_REPLY_WINDOW) } },
+      orderBy: { createdAt: "desc" },
+      select: { boundProductId: true },
+    });
+  const older = card ? null : await lastSince();
+  if (!card && !older) return null;
+  const named = productNamedIn(text, await productNames(storeId));
   if (named) return loadProduct(named);
-  const last = await db.conversationMessage.findFirst({
-    where: { storeId, platform, channelType: "DM", authorId: senderId, boundProductId: { not: null }, createdAt: { gt: card.sentAt ?? new Date(now.getTime() - PRIVATE_REPLY_WINDOW) } },
-    orderBy: { createdAt: "desc" },
-    select: { boundProductId: true },
-  });
-  return (await loadProduct(last?.boundProductId ?? null)) ?? card.product;
+  const last = card ? await lastSince() : older;
+  return (await loadProduct(last?.boundProductId ?? null)) ?? card?.product ?? null;
 }
 
 /**
@@ -432,7 +446,7 @@ async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<
   return ids;
 }
 
-async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: string | null = null, late = false): Promise<string[]> {
+async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: string | null = null, late = false, wait = false): Promise<string[]> {
   // The shop's /w/ page opens WhatsApp: a Telegram chat is never sent there, so no answer built below carries that link.
   if (msg.platform === "TELEGRAM") msg = { ...msg, store: { ...msg.store, tenant: { ...msg.store.tenant, whatsappNumber: null } } };
   const store = msg.store;
@@ -456,9 +470,17 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
 
   const whatsapp = platform === "WHATSAPP";
   const outside = noticeRequired(store.tenant.region);
+  // Shared posts and pictures (buyer-media.ts). Off: everything below is as it was.
+  const media = buyerMediaOn(store.tenantId);
+  const own = media ? storedMedia(msg.transcript) : null;
   // typedText: a media token's caption, or a voice note's transcript ("[audio] <words>"), on every platform.
-  let text = typedText(msg.content ?? "").trim();
+  let text = own ? wordsOf(msg.content, own) : typedText(msg.content ?? "").trim();
+  if (own?.kind === "sticker" && !text) {
+    await settleSticker(msg, senderId);
+    return [];
+  }
   const telegram = platform === "TELEGRAM";
+  const command = telegram && !!commandOf(text);
   // Telegram commands: /products, /order, /contact, /location are plain requests; a bare /start is not a question for the assistant.
   if (telegram) {
     const request = commandRequest(text);
@@ -481,12 +503,55 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     }
   }
 
+  const find = (words: string) =>
+    whatsapp ? whatsappProduct(store.id, senderId, words, now) : telegram ? telegramProduct(store.id, senderId, words, now) : metaProduct(store.id, platform, senderId, words, now, media && !!words);
+
+  // One answer for one thought: a message that is only media, or a short one about nothing known yet, waits a moment; if a newer
+  // one came, that one answers. Else this one answers, with what the unanswered ones before it said.
+  let turn: Turn | null = null;
+  let unsaid = false;
+  // What the models read: they keep the first 600 characters, so long earlier words are cut and never the newest message.
+  let read = text;
+  if (media) {
+    const plain = !payload && !command;
+    const short = plain && !!text && text.length < SHORT_TEXT;
+    const open = short ? await collectingOrder(store.id, senderId, now) : null;
+    // A "yes" to the order's summary, typed or tapped, is a turn of its own: nothing is put in front of it.
+    const yes = (!!open && isYes(text)) || !!(tap && tapped);
+    // What nobody can ask about (a payment slip, a picture that was not read, a video, a voice note without words) settles itself
+    // at once, as it does without the switch: it must never be lost behind the next message.
+    const slip = !!own && isPaper({ stored: own, productId: null });
+    const settles = slip || (!text && !(own && canAsk(own)));
+    const waitMs = !wait || settles ? 0 : !text ? MEDIA_WAIT_MS : short && !open && !(await find(text)) ? TEXT_WAIT_MS : 0;
+    turn = await takeTurn(msg, senderId, { wait, waitMs, yields: plain && !yes && !settles, alone: yes });
+    if (!turn) return [];
+    if (!yes) {
+      const before = turn.words.join("\n");
+      const room = Math.max(0, MODEL_TEXT - text.length - 1);
+      read = [room ? before.slice(-room) : "", text].filter(Boolean).join("\n");
+      text = [before, text].filter(Boolean).join("\n");
+    }
+    unsaid = yes && turn.words.length > 0;
+  }
+  // A payment slip, a paper or a private picture: the owner looks, and no AI writes about it.
+  const paper = !!turn?.media.some(isPaper);
+  // ... and so does whatever came along and is not answered: the answer below then carries the owner's mark.
+  // Two shared posts and one "price?": only the newest can be answered about.
+  const several = (turn?.media.filter((s) => s.stored.kind !== "story" && canAsk(s.stored)).length ?? 0) > 1;
+  const owed = paper || !!turn?.unseen || unsaid || several;
+  if (paper && !text) {
+    await finish(msg.id, "FLAGGED", "needs_you");
+    return [];
+  }
+  const shared = turn ? subjectOf(turn) : null;
+  const viaVoice = (msg.content ?? "").trimStart().startsWith("[audio]") || !!turn?.viaVoice;
+
   // A buyer in the middle of giving their order details (or whose order comment we answered privately): this message is the next answer.
   const collecting = text ? ((await collectingOrder(store.id, senderId, now)) ?? (whatsapp ? null : await commentOrder(store.id, senderId, now))) : null;
   if (collecting) {
     const cp = await loadProduct(collecting.productId);
     const inStock = inStockOf(cp);
-    const d = await extractDetails(text, inStock, aiFor(store), outside);
+    const d = await extractDetails(read, inStock, aiFor(store), outside);
     if (hasDetails(d) || isYes(text)) {
       // An order opened from a comment: its author id is not the chat id, so the comment's own language is what is known.
       const lang = replyLang(await buyerLang(store.id, senderId, collecting.sourceLang ?? (outside ? "en" : "ckb")), outside);
@@ -498,15 +563,27 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       const waButtons = (whatsapp || telegram) && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
       const ids = await createJobs(msg, lang, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }));
       // The order step names a variant that is sold out: the shop owner is told (the buyer gets no extra message).
-      await finish(msg.id, "AUTO_REPLIED", gone || (cp && soldOutLabelIn(text, cp.variants)) ? "needs_you" : null, { commentType: "ORDER", language: lang, boundProductId: cp?.id ?? null });
+      await finish(msg.id, "AUTO_REPLIED", owed || gone || (cp && soldOutLabelIn(text, cp.variants)) ? "needs_you" : null, { commentType: "ORDER", language: lang, boundProductId: cp?.id ?? null });
       return ids;
     }
   }
 
-  const product = whatsapp ? await whatsappProduct(store.id, senderId, text, now) : telegram ? await telegramProduct(store.id, senderId, text, now) : await metaProduct(store.id, platform, senderId, text, now);
+  let product = await find(text);
+  // What the buyer shared is what they ask about, unless their words name a product: never another product's price for it. Words
+  // under a story keep the chat's product (a story names no other), and so do all words where no smart reply can be written: the
+  // card then answers as it does without the switch.
+  if (shared && !(text && productNamedIn(text, await productNames(store.id)))) {
+    const tied = await loadProduct(shared.stored.kind === "image" ? null : shared.productId);
+    const keep = !!product && !!text && !tied && (shared.stored.kind === "story" || !store.aiReplies || !!(await smartShortage(store)));
+    if (!keep) product = tied;
+  }
   if (telegram && text && store.aiReplies) showTyping(store, senderId);
   const photosSent = product ? await db.outboxJob.count({ where: { id: `dmphotos_${store.id}_${senderId}_${product.id}` } }) : 0;
-  const c = text ? wordless(await classify(text, { channel: "dm", productName: product?.name, ai: aiFor(store) }), text, outside) : null;
+  // Nothing typed: what was shared is the question. A post of the shop's with a product is a question about its price.
+  const asks = !text && !!shared;
+  const c: Classification | null = text
+    ? wordless(await classify(read, { channel: "dm", productName: product?.name, ai: aiFor(store) }), text, outside)
+    : asks && product ? { type: "QUESTION", intent: "price", language: await buyerLang(store.id, senderId, outside ? "en" : "ckb"), confidence: 1 } : null;
   const say = replyLang(c?.language ?? "ckb", outside);
   // The type is stored, so the sweep does not look at (and pay for) this message again.
   if (late && !(c && c.confidence >= MIN_CONFIDENCE && LATE_TYPES.includes(c.type))) {
@@ -524,7 +601,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   // Owner rules cover Telegram chats too (rules/types.ts PLATFORMS, channel dm only: Telegram has no comments).
   const rule = await ownerRule({
     channel: "dm", tenantId: store.tenantId, storeId: store.id, messageId: msg.id, platform, buyerKey: senderId, threadKey: senderId,
-    text, viaVoice: (msg.content ?? "").trimStart().startsWith("[audio]"), c, canPrivateReply: true, limited: false,
+    text, viaVoice, c, canPrivateReply: true, limited: false,
     hasProductCard: decision.actions.some((a) => a.kind === "DM_ANSWER"), orderInProgress: !!collecting,
   });
   carry.tail = rule.tail;
@@ -540,7 +617,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     const order = await db.order.findUnique({ where: { id: orderId }, select: COLLECT_SELECT });
     if (order && order.collect !== "done") {
       const inStock = inStockOf(product);
-      const d = await extractDetails(text, inStock, aiFor(store), outside);
+      const d = await extractDetails(read, inStock, aiFor(store), outside);
       // On WhatsApp the sender id is the buyer's own number.
       if (whatsapp && !d.phone) {
         const p = normalizePhone(`+${senderId}`);
@@ -567,26 +644,32 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   // its own step-by-step answers.
   let actions = rule.reply ? dmActionsWithRule(decision.actions, c?.intent ?? "none") : decision.actions;
   let smartFlag: string | null | undefined;
+  let namedId: string | null = null;
   let answerLang: Lang = (c && say) ?? (outside ? "en" : "ckb");
   // A sender who already got many answers this hour (a bot on the other side, a flood) is left to the fixed rules.
-  const recentAnswers = store.aiReplies && text && !rule.reply
+  const recentAnswers = store.aiReplies && (text || asks) && !rule.reply
     ? await db.outboxJob.count({ where: { storeId: store.id, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, createdAt: { gt: new Date(now.getTime() - 3_600_000) } } })
     : 0;
-  if (store.aiReplies && !rule.reply && recentAnswers < 8 && text && c && c.confidence >= MIN_CONFIDENCE && SMART_TYPES.includes(c.type) && !(ordering && orderId && answer)) {
+  const wanted = asks || (!!text && !!c && c.confidence >= MIN_CONFIDENCE && SMART_TYPES.includes(c.type));
+  if (store.aiReplies && !rule.reply && !paper && recentAnswers < 8 && wanted && !(ordering && orderId && answer)) {
     const link = !whatsapp && product ? waUrl(store.tenant, waText(product, say)) : null;
-    // A voice note reaches here as its transcript ("[audio] <words>" is what is stored): speech recognition can mishear.
-    const viaVoice = (msg.content ?? "").trimStart().startsWith("[audio]");
     // A one-word message is no guide to the language: the buyer's earlier messages are.
     // A buyer who never wrote before is Sorani by default, but for a shop outside Iraq the label of this message is the better guess.
     const smartLang = text.length < 12 ? replyLang(await buyerLang(store.id, senderId, outside ? say : (openerLang(text) ?? "ckb")), outside) : say;
-    const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, message: text, product, waLink: link, senderId, messageId: msg.id, viaVoice });
+    // A voice note reaches here as its transcript ("[audio] <words>" is what is stored): speech recognition can mishear.
+    const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, message: read, product, waLink: link, senderId, messageId: msg.id, viaVoice, ...(shared ? { shared: shared.stored } : {}) });
     if (s) {
       answer = s.text;
       answerLang = smartLang;
       // "unclear" is the dashboard's pile for messages the assistant could not make sense of: the buyer got a
       // polite request to say it again, and the owner can listen to the voice note on the platform.
       smartFlag = s.unclear ? "unclear" : s.needsOwner ? "needs_you" : null;
-      if (!actions.some((a) => a.kind === "DM_ANSWER")) actions = [...actions, { kind: "DM_ANSWER", intent: c.intent, whatsapp: false }];
+      // "Is it the Blue scarf?": the chat is about that product now, or a later "price?" would be answered for an older one.
+      if (shared && !product) {
+        const named = (await productNames(store.id)).filter((p) => productNamedIn(s.text, [p]));
+        if (named.length === 1) namedId = named[0].id;
+      }
+      if (!actions.some((a) => a.kind === "DM_ANSWER")) actions = [...actions, { kind: "DM_ANSWER", intent: c?.intent ?? "none", whatsapp: false }];
     } else {
       // A reply was wanted and none came: whether the AI is used up, or the writing only failed this once.
       carry.short = !!(await smartShortage(store));
@@ -604,23 +687,27 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     carry.short = true;
   }
   // A rule that answered settles the message (unless it also asked for the owner); a rule that flagged puts it on the owner's pile.
-  if (rule.reply) flag = rule.flag ? "needs_you" : null;
+  if (rule.reply) flag = rule.flag || owed ? "needs_you" : null;
   else if (rule.flag) flag = "needs_you";
   // A complaint waits for the owner, with or without a product in the chat.
   else if (c?.type === "COMPLAINT" && c.confidence >= MIN_CONFIDENCE) flag = "complaint";
+  else if (paper) flag = "needs_you";
   // The buyer is asking about something sold out (the whole product, or a size or colour they name): the owner sees it, whatever the model said.
   else if (c && SMART_TYPES.includes(c.type) && flag !== "unclear" && product && (fullySoldOut(product) || soldOutLabelIn(text, product.variants))) flag = "needs_you";
+  if (owed && !flag) flag = "needs_you";
+  // A picture that was not read because the AI is used up waits for that reason.
+  if (!text && !shared && !product && store.aiReplies && turn?.media.some((m) => m.stored.kind === "image")) carry.short = !!(await smartShortage(store));
   // No product card is not why this one waits when the AI, which answers without a card, is used up.
   if (carry.short && flag === "no_product") flag = "ai_limit";
   const ids = await createJobs(msg, answerLang, specs, product?.id ?? null);
   // Answered a question but no order yet: one nudge in 20 h, cancelled if the buyer writes or orders first.
-  if (!rule.reply && answer && product && !fullySoldOut(product) && c?.type === "QUESTION" && !(await db.order.count({ where: { storeId: store.id, buyerKey: senderId, status: { in: ["NEW", "CONFIRMED"] } } }))) {
+  if (!rule.reply && !paper && answer && product && !fullySoldOut(product) && c?.type === "QUESTION" && !(await db.order.count({ where: { storeId: store.id, buyerKey: senderId, status: { in: ["NEW", "CONFIRMED"] } } }))) {
     await db.outboxJob.create({
       data: { storeId: store.id, messageId: msg.id, kind: "DM_FOLLOWUP", payload: { recipientId: senderId, message: { text: followupText(product.name, say) } }, recipientId: senderId, nextAttemptAt: new Date(now.getTime() + FOLLOWUP_MS) },
     }).catch((e: { code?: string }) => { if (e.code !== "P2002") throw e; });
   }
   await finish(msg.id, specs.length ? "AUTO_REPLIED" : "FLAGGED", flag, {
-    commentType: c?.type ?? null, intent: c?.intent ?? null, language: c?.language ?? null, confidence: c?.confidence ?? null, boundProductId: product?.id ?? null,
+    commentType: c?.type ?? null, intent: c?.intent ?? null, language: c?.language ?? null, confidence: c?.confidence ?? null, boundProductId: product?.id ?? namedId,
   });
   return ids;
 }
