@@ -90,7 +90,7 @@ describe("tool descriptions state facts only", () => {
   });
 
   it("every tool whose words are cleaned of links, numbers and @handles says so (or that they stay exactly as given)", () => {
-    const cleaned = new Set(ALL_TOOLS.filter((c) => c.textFields?.length).map((c) => c.name));
+    const cleaned = new Set(ALL_TOOLS.filter((c) => "textFields" in c && !!c.textFields?.length).map((c) => c.name));
     const silent = mcpTools.filter((m) => cleaned.has(m.name) && !/are removed|exactly as given/.test(m.description)).map((m) => m.name);
     expect(silent).toEqual([]);
   });
