@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ASSUMPTIONS, RENDER_USD, worstCaseCostUsd } from "@/lib/billing/economics";
+import { ASSUMPTIONS, paymentFeeIqdOf, RENDER_USD, worstCaseCostUsd } from "@/lib/billing/economics";
 import { usdIqdRate } from "@/lib/billing/prices";
 import { COST_KEYS, PARTNER_SHARE, computeSales, sumTotals, type MonthUsage, type SaleInvoice, type UsageByMonth } from "@/lib/partners/earnings-calc";
 
@@ -20,7 +20,7 @@ describe("one sale: half of the PROFIT, not of the revenue", () => {
     const [s] = computeSales([inv("a")], usage({ "2026-10": { aiMicro: 200_000, images: 2, videosLite: 1 } }), AFTER);
     expect(s.status).toBe("earned");
     expect(s.revenueIqd).toBe(15_500);
-    expect(s.feeIqd).toBe(Math.round(15_500 * ASSUMPTIONS.paymentFee));
+    expect(s.feeIqd).toBe(paymentFeeIqdOf(15_500));
     expect(s.costsIqd).toBe(s.parts.reduce((n, p) => n + p.iqd, 0));
     expect(s.profitIqd).toBe(s.revenueIqd - s.feeIqd - s.costsIqd);
     expect(s.shareIqd).toBe(Math.round(s.profitIqd * PARTNER_SHARE));
@@ -159,7 +159,7 @@ describe("totals and balance", () => {
 
 describe("a top-up pays its own cost and takes no share of the recorded costs", () => {
   const PRO = (id = "pro") => inv(id, { product: "SHOP", plan: "PRO", amountIqd: 24_480 });
-  const TOPUP = (id = "top", over: Partial<SaleInvoice> = {}) => inv(id, { product: "CREDITS", plan: "PACK_1", amountIqd: 1_530, paidAt: d("2026-10-10T00:00:00Z"), ...over });
+  const TOPUP = (id = "top", over: Partial<SaleInvoice> = {}) => inv(id, { product: "CREDITS", plan: "PACK_1", amountIqd: 7_750, paidAt: d("2026-10-10T00:00:00Z"), ...over });
   const AI20 = usage({ "2026-10": { aiMicro: 20_000_000 } });
 
   it("the reviewer's case: a PRO month with $20 of AI on its own earns the partner nothing", () => {
@@ -177,13 +177,14 @@ describe("a top-up pays its own cost and takes no share of the recorded costs", 
     expect(part(pro, "ai").iqd).toBe(part(alone, "ai").iqd);
     // the top-up: its own cost is the dollars it buys (an unknown pack code: the amount at the checkout rate, / 1.3) at the market
     // rate, the fee is taken as for any sale, no recorded cost, no assumed cost
-    const fee = Math.round(1_530 * ASSUMPTIONS.paymentFee);
-    const own = (1_530 / usdIqdRate() / 1.3) * RATE;
+    // 7,750 is the smallest pack sold: much below it the fee's fixed 600 IQD would leave no profit at all to share.
+    const fee = paymentFeeIqdOf(7_750);
+    const own = (7_750 / usdIqdRate() / 1.3) * RATE;
     expect(top.feeIqd).toBe(fee);
     near(top.costsIqd, own, 2);
     expect(part(top, "ai")).toMatchObject({ basis: "counted" });
     for (const k of ["pictures", "videos", "voice", "infra"]) expect(part(top, k).iqd, k).toBe(0);
-    near(top.shareIqd, 0.5 * (1_530 - fee - own), 2);
+    near(top.shareIqd, 0.5 * (7_750 - fee - own), 2);
     expect(top.shareIqd).toBeGreaterThan(0);
     expect(top.shareIqd).toBeLessThan(200);
   });
@@ -217,14 +218,14 @@ describe("a top-up pays its own cost and takes no share of the recorded costs", 
     const u = usage({ "2026-10": { aiMicro: 3_100_000 }, "2026-11": { aiMicro: 50_000_000 } });
     const [plan, top] = computeSales([inv("a"), TOPUP("t", { paidAt: d("2026-11-05T00:00:00Z") })], u, AFTER);
     near(part(plan, "ai").iqd, 3.1 * RATE, 2);
-    expect(top.costsIqd).toBe(Math.round((1_530 / usdIqdRate() / 1.3) * RATE));
+    expect(top.costsIqd).toBe(Math.round((7_750 / usdIqdRate() / 1.3) * RATE));
   });
 
   it("a top-up alone is final the day its own period ends and its cost is known while it runs", () => {
     const running = computeSales([TOPUP()], new Map(), d("2026-10-12T00:00:00Z"))[0];
     expect(running.status).toBe("pending");
     expect(running.restIqd).toBe(0);
-    expect(running.costsIqd).toBe(Math.round((1_530 / usdIqdRate() / 1.3) * RATE));
+    expect(running.costsIqd).toBe(Math.round((7_750 / usdIqdRate() / 1.3) * RATE));
   });
 
   it("the profit is never below zero, whatever the combination", () => {

@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { LINK_LIFE_DAYS } from "./link-life";
 
 // Wayl (wayl.io) payment links. Docs: https://wayl.io/docs, OpenAPI: https://api.thewayl.com/openapi.v1.json
 const BASE = "https://api.thewayl.com";
@@ -76,6 +77,7 @@ export async function createLink(i: {
       webhookUrl: i.webhookUrl,
       webhookSecret: i.webhookSecret,
       redirectionUrl: i.redirectionUrl,
+      linkExpiresIn: `${LINK_LIFE_DAYS}d`,
     }),
   });
   if (!r.ok) return { ok: false, error: `Wayl ${r.status}: ${JSON.stringify((r.body as { message?: unknown })?.message ?? r.body).slice(0, 200)}` };

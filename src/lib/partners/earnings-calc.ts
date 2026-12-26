@@ -4,7 +4,7 @@
 // referred workspace. Per sale:
 //
 //   revenue = the invoice's amountIqd
-//   fee     = revenue x ASSUMPTIONS.paymentFee                         (src/lib/billing/economics.ts)
+//   fee     = paymentFeeIqdOf(revenue): a share plus a fixed part      (src/lib/billing/economics.ts)
 //   costs   = what that workspace really cost us during the invoice's paid period (below), in dinar at ASSUMPTIONS.iqdPerUsd
 //   profit  = max(0, revenue - fee - costs)
 //   share   = round(profit x 0.5)
@@ -45,7 +45,7 @@
 // next plan's time is over. Until then "pending": the costs so far plus the rest of the period at the plan's expected (worst-case) rate
 // from economics.ts, or all that went along (`restIqd` is that rest).
 
-import { ASSUMPTIONS, RENDER_USD, aiPlanWorstCase, worstCaseCostUsd } from "@/lib/billing/economics";
+import { ASSUMPTIONS, RENDER_USD, aiPlanWorstCase, paymentFeeIqdOf, worstCaseCostUsd } from "@/lib/billing/economics";
 import { PERIOD_DAYS, TOPUP_MARGIN, TOPUP_USD, mcpDaysOf, usdIqdRate } from "@/lib/billing/prices";
 import { isAiPlan, isStorePlan } from "@/lib/shop/plans";
 
@@ -379,7 +379,7 @@ export function computeSales(invoices: readonly SaleInvoice[], usage: UsageByMon
     const parts: CostPart[] = COST_KEYS.map((key) => ({ key, iqd: Math.max(0, Math.round(l.usd[key] * rate)), basis: basisOf(l.seen[key]) }));
     const costsIqd = parts.reduce((s, p) => s + p.iqd, 0);
     const revenueIqd = Math.max(0, Math.round(num(l.inv.amountIqd)));
-    const feeIqd = Math.round(revenueIqd * ASSUMPTIONS.paymentFee);
+    const feeIqd = paymentFeeIqdOf(revenueIqd);
     const profitIqd = Math.max(0, revenueIqd - feeIqd - costsIqd);
     return {
       invoiceId: l.inv.id,

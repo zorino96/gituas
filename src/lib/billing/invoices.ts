@@ -9,6 +9,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { AI_PLAN_LIMITS, isAiPlan } from "@/lib/shop/plans";
 import { CHECKOUT_WORDS } from "./checkout-words";
 import { mayBuyShopPlan } from "./legacy-shop";
+import { LINK_LIFE_DAYS } from "./link-life";
 import { mcpUsdFor } from "./mcp-offer";
 import { checkoutPrice, formatUsdFixed, mcpPlanOf, planLabel, TOPUP_USD, usdPriceFor, usdToIqd, type InvoiceProduct } from "./prices";
 import { closeCreditPaid, refillQuotas } from "./refill";
@@ -18,7 +19,7 @@ import { effectOn, keepsCalendar, newPeriodEnd, runningPeriod, whatPayingDoes } 
 
 const DAY = 86_400_000;
 /** Pending invoices older than this are expired by the daily cron. */
-export const INVOICE_TTL_MS = 3 * DAY;
+export const INVOICE_TTL_MS = LINK_LIFE_DAYS * DAY;
 /** A pending invoice of the same workspace, product, plan and price younger than this is handed out again instead of a new link. */
 export const INVOICE_REUSE_MS = DAY;
 /** New payment links one workspace may make in 24 hours (reused links do not count): generous for people, a wall for a loop. */

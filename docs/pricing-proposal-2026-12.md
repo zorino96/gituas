@@ -25,19 +25,19 @@ Add-ons: extra 5 accounts $9 a month, extra 5 seats $5 a month, 20-video pack $4
 
 ## Margin math (worst case)
 
-Formula (same as `aiPlanCostShare` in `economics.ts`): (credit + infra) / (price x (1 - 0.03 payment fee)).
-Infra assumptions: $0.25 without Opus, $0.50 with Opus, $1 for Agency. Basic uses $0.25; Pro, Max and the Max options use $0.50 (Opus infra, the safer side; it gives Pro 57.0%). Limit: 70% (`ASSUMPTIONS.maxAiPlanCostShare`).
+Formula (same as `aiPlanCostShare` in `economics.ts`): (credit + infra) / (price - payment fee). The fee is 3.5% of the price plus 600 IQD per payment (`paymentFeeIqdOf`; the 600 IQD counted at `iqdPerUsd`).
+Infra assumptions: $0.25 without Opus, $0.50 with Opus, $1 for Agency. Basic uses $0.25; Pro, Max and the Max options use $0.50 (Opus infra, the safer side; it gives Pro 58.4%). Limit: 70% (`ASSUMPTIONS.maxAiPlanCostShare`).
 
 | Plan | Cost share |
 |---|---|
-| Basic | 48.7% |
-| Pro | 57.0% |
-| Max | 67.4% |
-| Max option A ($20 credit) | about 54% |
+| Basic | 51.0% |
+| Pro | 58.4% |
+| Max | 68.4% |
+| Max option A ($20 credit) | about 55% |
 | Max option B ($49, $25 credit) | about 54% |
-| Agency S | 47.9% |
-| Agency M | 46.0% |
-| Agency L | 46.6% |
+| Agency S | 48.3% |
+| Agency M | 46.3% |
+| Agency L | 46.9% |
 
 Annual Max is thin: a full year of full credit use against $390 is about 81% cost share. Recommend skipping annual Max or giving it a lower credit.
 

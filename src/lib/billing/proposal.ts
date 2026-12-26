@@ -3,6 +3,8 @@
 // no checkout, no catalog. It exists so the numbers can be reviewed and margin-tested (tests/billing/proposal-margins.test.ts).
 // Every number is a proposal. Current payers keep today's prices and entitlements (src/lib/billing/prices.ts stays the truth).
 
+import { netUsdAfterFee } from "./economics";
+
 export type ProposedPlan = {
   code: string;
   /** Monthly price in US dollars. */
@@ -19,8 +21,6 @@ export type ProposedPlan = {
   /** Who can buy it. */
   audience: "existing-unchanged" | "new-buyers-only" | "new-tier";
 };
-
-export const PAYMENT_FEE = 0.03;
 
 export const PROPOSED_PLANS: ProposedPlan[] = [
   { code: "BASIC", monthlyUsd: 9, annualUsd: 90, creditUsd: 4, accounts: 2, seats: null, infraUsd: 0.25, audience: "existing-unchanged" },
@@ -51,10 +51,10 @@ export const PROPOSED_MCP = { monthlyUsd: 10, annualUsd: 110 };
 
 /** Worst-case cost share: credit plus infra over the net price after the payment fee (same formula as aiPlanCostShare in economics.ts). */
 export function proposedCostShare(p: ProposedPlan): number {
-  return (p.creditUsd + p.infraUsd) / (p.monthlyUsd * (1 - PAYMENT_FEE));
+  return (p.creditUsd + p.infraUsd) / netUsdAfterFee(p.monthlyUsd);
 }
 
 /** The same for the annual price, spread over twelve months of full credit use. */
 export function proposedAnnualCostShare(p: ProposedPlan): number {
-  return ((p.creditUsd + p.infraUsd) * 12) / (p.annualUsd * (1 - PAYMENT_FEE));
+  return ((p.creditUsd + p.infraUsd) * 12) / netUsdAfterFee(p.annualUsd);
 }

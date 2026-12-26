@@ -24,8 +24,13 @@ export const ASSUMPTIONS = {
    * is the safer side). What a dollar of cost is counted at, here and in the partners’ share of the profit.
    */
   iqdPerUsd: 1690,
-  /** The payment provider and the bank, as a share of the price. */
-  paymentFee: 0.03,
+  /**
+   * The payment provider and the bank: a share of the price (paymentFee) and a fixed part of every payment (paymentFeeIqd), see
+   * paymentFeeIqdOf. Read in the merchant's account on 2026-12-26: 6,250 IQD paid by an Iraqi card left 5,494 (Wayl's commission 756 =
+   * 2.5 % + 600 IQD), and the payout to Qi Card took 1 % more (55), so 5,439 arrived. A card from outside Iraq costs one point more.
+   */
+  paymentFee: 0.035,
+  paymentFeeIqd: 600,
   /** Pawan's Sorani voice, USD per 1000 characters. */
   ttsUsdPer1kChars: 0.15,
   /** Spoken characters in the longest ad: 80 words are the aim, but only words and characters per scene are capped, so 720 is the safe figure. */
@@ -140,9 +145,20 @@ export function worstCaseStraddleUsd(plan: StorePlan): number {
   return 2 * (c.ai + c.videos + c.images + c.notes) + c.infra;
 }
 
+/** The whole fee of one payment in dinar: the share and the fixed part, never more than the payment itself. */
+export function paymentFeeIqdOf(amountIqd: number): number {
+  if (!(amountIqd > 0)) return 0;
+  return Math.min(amountIqd, Math.round(amountIqd * ASSUMPTIONS.paymentFee) + ASSUMPTIONS.paymentFeeIqd);
+}
+
+/** What one payment of a dollar price leaves after that fee, in USD (the fee's dinar counted at iqdPerUsd). */
+export function netUsdAfterFee(usd: number): number {
+  return usd > 0 ? usd - paymentFeeIqdOf(usd * ASSUMPTIONS.iqdPerUsd) / ASSUMPTIONS.iqdPerUsd : 0;
+}
+
 /** What the plan brings in a month after the payment fee, in USD, at its dollar price (at the market rate: aiPlanNetAtMarketUsd). */
 export function netRevenueUsd(plan: StorePlan): number {
-  return (SHOP_USD[plan] ?? 0) * (1 - ASSUMPTIONS.paymentFee);
+  return netUsdAfterFee(SHOP_USD[plan] ?? 0);
 }
 
 /** The share of the net price the worst case uses; Infinity for a plan that pays nothing. */
@@ -170,7 +186,7 @@ export const aiPlanWorstCaseUsd = (plan: AiPlan): number => aiPlanWorstCase(plan
 
 /** What a Gituas AI plan brings in a month after the payment fee, in USD. */
 export function aiPlanNetUsd(plan: AiPlan): number {
-  return (AI_USD[plan] ?? 0) * (1 - ASSUMPTIONS.paymentFee);
+  return netUsdAfterFee(AI_USD[plan] ?? 0);
 }
 
 /**
@@ -179,7 +195,9 @@ export function aiPlanNetUsd(plan: AiPlan): number {
  */
 export function aiPlanNetAtMarketUsd(plan: AiPlan): number {
   const usd = AI_USD[plan] ?? 0;
-  return usd > 0 ? (usdToIqd(usd) / ASSUMPTIONS.iqdPerUsd) * (1 - ASSUMPTIONS.paymentFee) : 0;
+  if (!(usd > 0)) return 0;
+  const iqd = usdToIqd(usd);
+  return (iqd - paymentFeeIqdOf(iqd)) / ASSUMPTIONS.iqdPerUsd;
 }
 
 /** The share of the net price an AI plan's worst case uses; Infinity for the Free plan. */
@@ -200,7 +218,19 @@ export const trialAiWorstCaseUsd = (): number => TRIAL.aiCeilingUsd;
  */
 export const freeAiWorstCaseUsd = (): number => Math.max(trialAiWorstCaseUsd(), STARTER_CREDIT_USD) + WELCOME_USD + AI_PLAN_LIMITS.FREE.aiUsd;
 
-/** What a top-up pack costs us per USD of balance spent: the AI cost is charged at cost plus the margin, so the margin is what is left after the payment fee. */
+/**
+ * What a top-up pack costs us per USD of balance spent: the AI cost is charged at cost plus the margin, so the margin is what is left
+ * after the payment fee's share. A dollar cannot hold the fixed part of the fee: a whole pack is topupPackLeftIqd.
+ */
 export function topupMarginPerUsd(): number {
   return (1 - ASSUMPTIONS.paymentFee) - 1 / (1 + TOPUP_MARGIN);
+}
+
+/**
+ * What a whole top-up pack leaves us, in dinar, when all of its balance is used: what the card is charged, minus the whole fee of that
+ * payment, minus what the balance costs us at the market rate.
+ */
+export function topupPackLeftIqd(packUsd: number): number {
+  const iqd = usdToIqd(packUsd);
+  return iqd - paymentFeeIqdOf(iqd) - (packUsd / (1 + TOPUP_MARGIN)) * ASSUMPTIONS.iqdPerUsd;
 }

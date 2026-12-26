@@ -1,6 +1,10 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { INVOICE_REUSE_MS, INVOICE_TTL_MS } from "@/lib/billing/invoices";
 import { createLink, getLink, invalidateIfPending, signatureValid, withUsdDisplay } from "@/lib/billing/wayl";
+
+// invoices.ts is here for its two times only.
+vi.mock("@/lib/db", () => ({ db: {} }));
 
 describe("signatureValid", () => {
   const raw = '{"referenceId":"inv1","paymentStatus":"Complete"}';
@@ -34,7 +38,20 @@ describe("Wayl requests", () => {
       env: "test", referenceId: "inv1", total: 8000, currency: "IQD", customParameter: "",
       lineItem: [{ label: "Gituas — بازرگان", amount: 8000, type: "increase" }],
       webhookUrl: "https://gituas.com/api/billing/wayl", webhookSecret: "s".repeat(32), redirectionUrl: "https://gituas.com/app/billing?invoice=inv1",
+      linkExpiresIn: "3d",
     });
+  });
+
+  it("asks for a link that lives as long as the pending invoice, so a link handed out again is never dead", async () => {
+    respond({ data: { id: "L1", url: "u" } }, 201);
+    await createLink({ referenceId: "inv1", total: 6250, label: "x", webhookUrl: "https://a", webhookSecret: "s".repeat(32), redirectionUrl: "https://b" });
+    const sent = String(JSON.parse(String(calls[0].init.body)).linkExpiresIn);
+    // Wayl's format: number + unit, from 1m to 30d.
+    expect(sent).toMatch(/^[1-9]\d*[mhd]$/);
+    const ms = Number(sent.slice(0, -1)) * { m: 60_000, h: 3_600_000, d: 86_400_000 }[sent.slice(-1) as "m" | "h" | "d"];
+    expect(ms).toBeLessThanOrEqual(30 * 86_400_000);
+    expect(ms).toBeGreaterThanOrEqual(INVOICE_REUSE_MS);
+    expect(ms).toBe(INVOICE_TTL_MS);
   });
 
   it("adds currency=usd to the returned link only when asked", async () => {

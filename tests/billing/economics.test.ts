@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { aiPlanCostShare, aiPlanNetAtMarketUsd, aiPlanNetUsd, aiPlanWorstCase, aiPlanWorstCaseUsd, ASSUMPTIONS, costShare, netRevenueUsd, RENDER_USD, speechUsd, worstCaseCostUsd, worstCaseStoryCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
-import { AI_USD, checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD } from "@/lib/billing/prices";
+import { aiPlanCostShare, aiPlanNetAtMarketUsd, aiPlanNetUsd, aiPlanWorstCase, aiPlanWorstCaseUsd, ASSUMPTIONS, costShare, netRevenueUsd, paymentFeeIqdOf, RENDER_USD, speechUsd, topupPackLeftIqd, worstCaseCostUsd, worstCaseStoryCostUsd, worstCaseStraddleUsd } from "@/lib/billing/economics";
+import { AI_USD, checkoutPrice, maxPlanOpen, planLabel, priceFor, SHOP_USD, TOPUP_USD, usdToIqd } from "@/lib/billing/prices";
+import { computeSales } from "@/lib/partners/earnings-calc";
 import { countRenders } from "@/lib/ai/render-spend";
 import { AI_PLAN_LIMITS, AI_PLANS, AI_TIER_CAPS, AI_VOICE_NOTES_PER_SHOP_PER_DAY, SHOP_LIMITS, STORE_PLANS, planUsesOpus, storeCaps, tenantLimits } from "@/lib/shop/plans";
 
@@ -128,7 +129,8 @@ describe("an AI plan at full use, with the videos, pictures and voice notes it u
   });
 
   it("leaves at least 30 % of the net price on every paid AI plan", () => {
-    expect(aiPlanCostShare("BASIC")).toBeLessThan(0.5);
+    // 51.0 % with the fee's fixed 600 IQD, which weighs most on the cheapest plan.
+    expect(aiPlanCostShare("BASIC")).toBeLessThan(0.52);
     expect(aiPlanCostShare("PRO")).toBeLessThan(0.6);
     expect(aiPlanCostShare("MAX")).toBeLessThanOrEqual(0.7);
   });
@@ -169,6 +171,30 @@ describe("an AI plan at full use, with the videos, pictures and voice notes it u
       for (const k of ["repliesPerDay", "aiVaryPerMonth", "smartPerMonth", "voiceNotesPerDay", "videosPerMonth", "imagesPerMonth"] as const) {
         expect(t[k], `${p} ${k}`).toBeGreaterThanOrEqual(s[k]);
       }
+    }
+  });
+});
+
+describe("the fee of one payment", () => {
+  it("is the share plus the fixed part, nothing on nothing and never more than the payment", () => {
+    // The real payment: 756 to Wayl and 55 to the payout (811); the model is a little above it.
+    expect(paymentFeeIqdOf(6_250)).toBe(819);
+    expect(paymentFeeIqdOf(0)).toBe(0);
+    expect(paymentFeeIqdOf(-250)).toBe(0);
+    expect(paymentFeeIqdOf(500)).toBe(500);
+  });
+});
+
+describe("a top-up pack whose balance is all used", () => {
+  it("leaves more than zero, also after a partner's half and with a foreign card's extra point", () => {
+    expect(Object.keys(TOPUP_USD).length).toBeGreaterThan(0);
+    for (const [pack, usd] of Object.entries(TOPUP_USD)) {
+      const amountIqd = usdToIqd(usd);
+      const left = topupPackLeftIqd(usd);
+      expect(left, pack).toBeGreaterThan(0);
+      const [sale] = computeSales([{ id: pack, product: "CREDITS", plan: pack, amountIqd, paidAt: new Date("2027-01-01T00:00:00Z") }], new Map(), new Date("2027-03-01T00:00:00Z"));
+      expect(Math.abs(sale.profitIqd - left), pack).toBeLessThanOrEqual(1);
+      expect(left - sale.shareIqd - amountIqd * 0.01, pack).toBeGreaterThan(0);
     }
   });
 });

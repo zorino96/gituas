@@ -1368,7 +1368,7 @@ export const en: Dict = {
       payNote: "Prices are in US dollars. Wayl takes the payment: a bank card (Visa, Mastercard or another credit card).",
       cont: "Continue to payment",
       methods: "Visa · Mastercard",
-      goesToWayl: "You go to Wayl's page after this button",
+      goesToWayl: "You go to Wayl's page after this button. It first asks for your phone number and sends you a code on WhatsApp.",
       back: "Back to plans",
       invalid: "This plan or pack is not available.",
       mcpFact: "Unlimited MCP write actions",
