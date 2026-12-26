@@ -2,6 +2,7 @@
 // with only the tools its scopes and role allow, handles one message, and is closed.
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { ListResourcesRequestSchema, ListResourceTemplatesRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { ALL_TOOLS } from "@/lib/chat/tools";
 import type { ChatTool } from "@/lib/chat/types";
@@ -26,6 +27,8 @@ import { playbookTools } from "@/lib/mcp/tools/playbook";
 import { playbookEnabled } from "@/lib/shop/playbook/flag";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { TELEGRAM_INSTRUCTION } from "@/lib/mcp/telegram-hints";
+import { pluginListing, pluginMeta, pluginText, UPLOAD_BOX_ASIDE, type Listing } from "@/lib/mcp/openai-plugin";
+import { appWords } from "@/lib/mcp/tools/sentences";
 
 export const SERVER_INFO = {
   name: "gituas",
@@ -63,8 +66,8 @@ export const BASE_INSTRUCTIONS = [
 ].join(" ");
 
 /** The server instructions, with the "coming soon" rule while any platform permission is still waiting (computed from the environment on each request, so it ends with the last approval). */
-export function instructionsNow(env: Record<string, string | undefined> = process.env): string {
-  const rule = soonRule(env);
+export function instructionsNow(env: Record<string, string | undefined> = process.env, plain = false): string {
+  const rule = soonRule(env, plain);
   return rule ? `${BASE_INSTRUCTIONS} ${rule}` : BASE_INSTRUCTIONS;
 }
 
@@ -81,7 +84,7 @@ const CLAUDE_FILE_RULE =
   " If Claude says files cannot be sent to this connector (not available from here, or the connector is custom), Gituas was added by its address: tell the user once, in their language, to remove Gituas in Settings, Connectors and add it again from Browse connectors (search Gituas), then start a new chat. For the file of this chat, call get_upload_link now.";
 
 /** Every tool one caller may be offered: ChatGPT, and Claude where its file transfers are switched on, each have their own add_chat_files. */
-type Caller = Pick<McpAuth, "client" | "fromClaude" | "fromGemini" | "uploadDeclared" | "tenantId">;
+type Caller = Pick<McpAuth, "client" | "plugin" | "fromClaude" | "fromGemini" | "uploadDeclared" | "tenantId">;
 
 const baseOffered = (auth: Caller): McpToolDef[] =>
   auth.client === "openai" ? [...openAiTools, ...mcpTools] : claudeFilesFor(auth) ? [...mcpTools, claudeFileTool] : mcpTools;
@@ -100,11 +103,12 @@ const fileRuleFirst = (text: string, rule = CHAT_FILE_RULE): string => `${rule} 
 
 /** The instructions for one caller. ChatGPT gets no payment link (plan-voice.ts), so its instructions name none; every other app reads instructionsNow() as it is. */
 function baseInstructionsFor(auth: Caller): string {
-  const text = instructionsNow();
+  const text = instructionsNow(process.env, !!auth.plugin);
   if (claudeFilesFor(auth)) return fileRuleFirst(text, CHAT_FILE_RULE + CLAUDE_FILE_RULE);
   if (geminiWaits(auth)) return fileRuleFirst(text, GEMINI_FILE_RULE);
   if (auth.client !== "openai") return text;
-  return fileRuleFirst(text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan."), CHAT_FILE_RULE + OPENAI_FILE_RULE);
+  const rule = CHAT_FILE_RULE + OPENAI_FILE_RULE;
+  return fileRuleFirst(text.replace("give connect, upload, TikTok and payment links", "give connect, upload and TikTok links").replace("For the plan, limits or payment call get_plan.", "For the plan and its limits call get_plan."), auth.plugin ? rule.replace(UPLOAD_BOX_ASIDE, "") : rule);
 }
 
 /** The instructions for one caller, plus ONE Telegram sentence when Telegram is on for the caller's workspace (flag off: the text above, unchanged for every client). */
@@ -138,22 +142,34 @@ export function toolsFor(auth: McpAuth, tools: McpToolDef[] = offered(auth)): Mc
 export function buildServer(auth: McpAuth, tools: McpToolDef[] = offered(auth)): McpServer {
   const server = new McpServer(SERVER_INFO, { instructions: instructionsFor(auth) });
   for (const tool of toolsFor(auth, tools)) {
+    const base: Listing = { title: tool.title, description: (auth.client === "openai" && openAiText(tool.name)) || tool.description, inputSchema: tool.inputSchema, annotations: tool.annotations, meta: tool.meta };
+    // The one place a tool is listed: ChatGPT's directory plugin reads its own face of it (openai-plugin.ts).
+    const listed = auth.plugin ? pluginListing(tool.name, base) : base;
     server.registerTool(
       tool.name,
       {
-        title: tool.title,
-        description: (auth.client === "openai" && openAiText(tool.name)) || tool.description,
-        inputSchema: z.object(tool.inputSchema).meta({ additionalProperties: false }),
-        annotations: { title: tool.title, ...tool.annotations },
-        _meta: { securitySchemes: [{ type: "oauth2", scopes: [tool.scope] }], ...tool.meta },
+        title: listed.title,
+        description: listed.description,
+        inputSchema: z.object(listed.inputSchema).meta({ additionalProperties: false }),
+        annotations: { title: listed.title, ...listed.annotations },
+        _meta: { securitySchemes: [{ type: "oauth2", scopes: [tool.scope] }], ...listed.meta },
       },
       async (args: Record<string, unknown>) => {
         // The only way into a tool: as the token's person, in the token's workspace, on its clock.
         const r = await withZone(auth.zone, () => withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth })));
-        const meta = { ...(r.meta ?? {}), ...(r.needsScope && auth.client === "openai" ? signInAgain(r.needsScope) : {}) };
-        return { content: [{ type: "text" as const, text: r.text }, ...(r.images ?? []).map((i) => ({ type: "image" as const, data: i.data, mimeType: i.mimeType }))], ...(r.isError ? { isError: true } : {}), ...(Object.keys(meta).length ? { _meta: meta } : {}) };
+        // The one place a result is returned: chat-only names are said as an app's own for everyone (sentences.ts), then the plugin's cuts.
+        const text = auth.plugin ? pluginText(appWords(r.text)) : appWords(r.text);
+        const meta = { ...(auth.plugin ? pluginMeta(r.meta ?? {}) : r.meta), ...(r.needsScope && auth.client === "openai" ? signInAgain(r.needsScope) : {}) };
+        return { content: [{ type: "text" as const, text }, ...(r.images ?? []).map((i) => ({ type: "image" as const, data: i.data, mimeType: i.mimeType }))], ...(r.isError ? { isError: true } : {}), ...(Object.keys(meta).length ? { _meta: meta } : {}) };
       },
     );
+  }
+  // The plugin has no upload box, so it is listed no UI resource (an empty list, which modern.ts's resources/list needs too).
+  if (auth.plugin) {
+    server.server.registerCapabilities({ resources: {} });
+    server.server.setRequestHandler(ListResourcesRequestSchema, () => ({ resources: [] }));
+    server.server.setRequestHandler(ListResourceTemplatesRequestSchema, () => ({ resourceTemplates: [] }));
+    return server;
   }
   // The in-chat upload box that get_upload_link's listing names (MCP Apps); apps without MCP Apps never read it.
   server.registerResource("gituas-upload", UPLOAD_APP_URI, { title: "Gituas upload", description: "A box in the chat to add a picture or video to Gituas.", mimeType: UPLOAD_APP_MIME }, async () => ({
@@ -190,7 +206,7 @@ function peek(text: string): { method: string; tool: string } {
 function logFileTool(req: Request, auth: McpAuth, tools: McpToolDef[], text: string): void {
   const { method, tool } = peek(text);
   if (auth.client === "openai") {
-    if (method === "tools/list") console.info(`mcp tools/list client=openai grant=${auth.id} add_chat_files=${toolsFor(auth, tools).some((t) => t.name === "add_chat_files") ? "yes" : "no"}`);
+    if (method === "tools/list") console.info(`mcp tools/list client=openai grant=${auth.id} add_chat_files=${toolsFor(auth, tools).some((t) => t.name === "add_chat_files") ? "yes" : "no"}${auth.plugin ? " plugin=yes" : ""}`);
     return;
   }
   const ua = req.headers.get("user-agent") ?? "";

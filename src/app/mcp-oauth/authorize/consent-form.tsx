@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { useLang } from "@/lib/i18n/client";
@@ -106,7 +107,7 @@ export function ConsentForm({
       </div>
       {imitated && <p className="gm-err" role="alert">{w.unverifiedApp(clientName, host)}</p>}
       <p className="gm-hint" style={{ margin: 0 }}>{w.afterAllow(host)}</p>
-      <p className="gm-hint" style={{ margin: 0 }}>{words.privacy}</p>
+      <p className="gm-hint" style={{ margin: 0 }}>{words.privacy} <Link href="/privacy" className="gm-link" target="_blank">{words.privacyLink}</Link></p>
       {failed && <p className="gm-err">{w.badRequest}</p>}
       <div className="gm-row" style={{ flexWrap: "wrap" }}>
         <button type="button" className="gm-btn" disabled={pending || done !== null || !tenantId} onClick={() => go(true)}>{w.allow}</button>

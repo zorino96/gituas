@@ -15,7 +15,7 @@ import { isWriteTool, type ChatTool, type ReadTool, type WriteTool } from "@/lib
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { withReadFence } from "@/lib/mcp/tools/read-fence";
 import { READ_LIVE, runChat, shapeOf } from "@/lib/mcp/tools/reads";
-import { REQUEST_ID_TEXT } from "@/lib/mcp/tools/text";
+import { OWNER_TEXT_ONLY, REQUEST_ID_TEXT } from "@/lib/mcp/tools/text";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 import type { Spec } from "@/lib/mcp/tools/writes";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
@@ -28,6 +28,10 @@ const SEND = { readOnlyHint: false, destructiveHint: true, openWorldHint: true }
 const CHANGE = { readOnlyHint: false, destructiveHint: true, openWorldHint: true } as const;
 /** Adds something and overwrites nothing. */
 const SETTING = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
+
+// What a send or a post uses of the plan, said without a price (ChatGPT's directory allows none).
+const ONE_MESSAGE = "Counts as one message of the plan.";
+const POST_COUNTS = "Counts against the workspace's monthly post allowance.";
 
 type Hints = McpToolDef["annotations"];
 type Kind = Spec["kind"];
@@ -48,42 +52,42 @@ interface WriteDef {
 }
 
 const READS: ReadDef[] = [
-  { name: "telegram_status", title: "Telegram bot status", description: "Returns whether the shop's Telegram bot is connected: its username, its link, whether the webhook works, and the number of chats waiting for the owner." },
+  { name: "telegram_status", title: "Telegram bot status", description: "Returns whether the shop's Telegram bot is connected: its username and link, the health of its token and webhook, the connected channels and groups and whether the bot may post in each, whether order notices are on, whether a custom welcome message is set, what is missing and the next step. A bot token is never returned." },
   { name: "get_telegram_guide", title: "Telegram setup guide", description: "Returns the steps to create a Telegram bot in BotFather, connect it on the Telegram page of the Gituas app, name it, share its link and add a channel. The bot token is only entered on that page." },
-  { name: "list_telegram_chats", title: "List Telegram chats", description: "Lists the Telegram chats of the shop's bot, newest first, with the buyer's name, the last message, whether the chat waits for the owner and whether the bot answers in it." },
-  { name: "get_telegram_chat", title: "Read one Telegram chat", description: "Returns the latest messages of one Telegram chat, with the ids of the buyer's messages and the marks of their files." },
+  { name: "list_telegram_chats", title: "List Telegram chats", description: "Lists the Telegram chats of the shop's bot that had a message in the last 30 days, newest first, with the buyer's name, the last message, whether the chat waits for the owner and whether the bot answers in it." },
+  { name: "get_telegram_chat", title: "Read one Telegram chat", description: "Returns the latest messages of one Telegram chat from the last 30 days, with the ids of the buyer's messages and the marks of their files. limit: 1 to 50, default 30." },
   { name: "list_telegram_channels", title: "List Telegram channels", description: "Lists the Telegram channels and groups the shop's bot can post to, with their ids, names and whether automatic posting is on." },
   { name: "get_telegram_channel_stats", title: "Telegram channel statistics", description: "Returns the member count of a Telegram channel and the shop's own post counts for it." },
   { name: "list_telegram_posts", title: "List Telegram posts", description: "Lists the posts the shop's bot published to its Telegram channels, newest first, with their ids, channel and first words." },
   { name: "get_telegram_profile", title: "Telegram bot profile", description: "Returns the bot's public profile as Telegram holds it: name, short text and description per language, the command menu and the menu button." },
-  { name: "get_telegram_links", title: "Telegram bot links", description: "Returns the bot's t.me link, the link with a start payload for each product, and the QR code address." },
+  { name: "get_telegram_links", title: "Telegram bot links", description: "Returns the bot's t.me link, a link for each of the newest active products (25 at most) that opens the bot on that product, and how many times Start was pressed through links with a start parameter in the last 30 days, in total and per listed product." },
   { name: "list_telegram_scheduled", title: "List scheduled Telegram posts", description: "Lists the Telegram posts waiting in Gituas's own queue, with their time and channel." },
 ];
 
 const WRITES: WriteDef[] = [
-  { name: "send_telegram_message", title: "Send a Telegram message", description: "Sends one text message from the shop's bot to one Telegram buyer who wrote to the bot first, with up to 13 buttons. The automatic replies rest 30 minutes in that chat unless keep_bot is true. It cannot be unsent.", scope: "message", kind: "message", annotations: SEND },
-  { name: "send_telegram_media", title: "Send a Telegram picture, video or file", description: "Sends one picture, video or file with an optional caption from the shop's bot to one Telegram buyer who wrote first. Pictures are JPEG, PNG or WebP up to 10 MB; videos MP4 or MOV and files up to 50 MB. It cannot be unsent.", scope: "message", kind: "message", annotations: SEND },
-  { name: "send_telegram_location", title: "Send a map location on Telegram", description: "Sends a map pin to one Telegram buyer who wrote first: the shop's saved location, or the latitude and longitude given with an optional title and address. It cannot be unsent.", scope: "message", kind: "message", annotations: SEND },
-  { name: "react_telegram_message", title: "React to a Telegram message", description: "Reacts with one of Telegram's reaction emojis to a buyer's message; without an emoji the reaction is removed. A reaction leaves the automatic replies running.", scope: "message", kind: "message", annotations: SEND },
+  { name: "send_telegram_message", title: "Send a Telegram message", description: `Sends one text message from the shop's bot to one Telegram buyer who wrote to the bot first, with up to 13 buttons. The automatic replies rest 30 minutes in that chat unless keep_bot is true. It cannot be unsent. ${OWNER_TEXT_ONLY} ${ONE_MESSAGE}`, scope: "message", kind: "message", annotations: SEND },
+  { name: "send_telegram_media", title: "Send a Telegram picture, video or file", description: `Sends one picture, video or file with an optional caption from the shop's bot to one Telegram buyer who wrote first. Pictures are JPEG, PNG or WebP up to 10 MB; videos MP4 or MOV and files up to 50 MB. Afterwards the automatic replies rest 30 minutes in that chat. It cannot be unsent. ${OWNER_TEXT_ONLY} ${ONE_MESSAGE}`, scope: "message", kind: "message", annotations: SEND },
+  { name: "send_telegram_location", title: "Send a map location on Telegram", description: `Sends a map pin to one Telegram buyer who wrote first: the shop's saved location, or the latitude and longitude given with an optional title and address. Afterwards the automatic replies rest 30 minutes in that chat. It cannot be unsent. ${OWNER_TEXT_ONLY} ${ONE_MESSAGE}`, scope: "message", kind: "message", annotations: SEND },
+  { name: "react_telegram_message", title: "React to a Telegram message", description: `Reacts with one of Telegram's reaction emojis to a buyer's message; without an emoji the reaction is removed. A reaction leaves the automatic replies running. ${ONE_MESSAGE}`, scope: "message", kind: "message", annotations: SEND },
   { name: "send_telegram_typing", title: "Show typing to a Telegram buyer", description: "Shows the typing indicator to one Telegram buyer for about five seconds. Nothing is sent and the automatic replies are not stopped.", scope: "message", kind: "change", annotations: SETTING },
-  { name: "set_telegram_chat_bot", title: "Set the bot in one Telegram chat", description: "Sets the automatic replies in one Telegram chat: on, rest (quiet for 30 minutes, then back) or off. It does not change the shop's automatic replies as a whole.", scope: "message", kind: "change", annotations: CHANGE },
+  { name: "set_telegram_chat_bot", title: "Set the bot in one Telegram chat", description: "Sets the automatic replies in one Telegram chat: on, rest (quiet for 30 minutes, then back) or off. With on, or when a rest ends, a message of the buyer that was left waiting may be answered automatically, and that answer cannot be unsent. It does not change the shop's automatic replies as a whole.", scope: "message", kind: "change", annotations: CHANGE },
   { name: "block_telegram_user", title: "Block or unblock a Telegram buyer", description: "Blocks or unblocks one Telegram buyer in the shop's own list: the bot never answers a blocked person and the shop's sends to them are refused. Telegram has no block for a bot, so it applies inside Gituas only. Two steps: the first call returns a confirm_token and blocks nothing; the second call with the same arguments and that token blocks.", scope: "message", kind: "change", annotations: SEND },
-  { name: "post_telegram", title: "Post to a Telegram channel", description: "Publishes a post to one or more Telegram channels: text, one picture or video, or an album of 2 to 10 files, with optional silent, protect, pin and link preview settings. The text is up to 4096 characters, or 1024 as a caption. It is public at once.", scope: "post", kind: "post", annotations: SEND },
-  { name: "schedule_telegram_post", title: "Schedule a Telegram post", description: "Queues a Telegram channel post for a later time on the workspace's clock, with the same text, files and settings as an immediate post. It publishes by itself at that time.", scope: "post", kind: "post", annotations: SEND },
-  { name: "edit_telegram_post", title: "Edit a Telegram post", description: "Replaces the text or caption of a post the bot published to a channel. Two steps: the first call returns a confirm_token and changes nothing; the second call with the same arguments and that token edits.", scope: "post", kind: "change", annotations: CHANGE },
+  { name: "post_telegram", title: "Post to a Telegram channel", description: `Publishes a post to one or more Telegram channels: text, one picture or video, or an album of 2 to 10 files, with optional silent, protect, pin and link preview settings. The text is up to 4096 characters, or 1024 as a caption. It is public at once. ${OWNER_TEXT_ONLY} ${POST_COUNTS}`, scope: "post", kind: "post", annotations: SEND },
+  { name: "schedule_telegram_post", title: "Schedule a Telegram post", description: `Queues a Telegram channel post for a later time on the workspace's clock, 10 minutes to 30 days ahead, with the same text, files and settings as an immediate post. It publishes by itself at that time; a scheduled post can be cancelled in the Gituas app. ${OWNER_TEXT_ONLY} ${POST_COUNTS}`, scope: "post", kind: "post", annotations: SEND },
+  { name: "edit_telegram_post", title: "Edit a Telegram post", description: `Replaces the text or caption of a post the bot published to a channel; a caption is up to 1024 characters. ${OWNER_TEXT_ONLY} Two steps: the first call returns a confirm_token and changes nothing; the second call with the same arguments and that token edits.`, scope: "post", kind: "change", annotations: CHANGE },
   { name: "delete_telegram_post", title: "Delete a Telegram post", description: "Deletes a post the bot published to a channel; an album is deleted as a whole. It cannot be undone. Two steps: the first call returns a confirm_token and deletes nothing; the second call with the same arguments and that token deletes.", scope: "post", kind: "change", annotations: SEND },
   { name: "pin_telegram_post", title: "Pin a Telegram post", description: "Pins a post of the bot in its channel, with or without a notification.", scope: "post", kind: "change", annotations: CHANGE },
   { name: "unpin_telegram_post", title: "Unpin a Telegram post", description: "Removes the pin from a post of the bot in its channel.", scope: "post", kind: "change", annotations: CHANGE },
-  { name: "send_telegram_poll", title: "Send a poll to a Telegram channel", description: "Publishes a poll to a Telegram channel: a question of up to 300 characters and 2 to 12 answers of up to 100. A quiz has one right answer. A poll in a channel is anonymous. It is public at once.", scope: "post", kind: "post", annotations: SEND },
-  { name: "set_telegram_profile", title: "Set the Telegram bot profile", description: "Changes the public profile of the bot for one language: name, short text and description. Only the fields given change; an empty text clears it. The profile is public.", scope: "message", kind: "change", annotations: CHANGE },
+  { name: "send_telegram_poll", title: "Send a poll to a Telegram channel", description: `Publishes a poll to a Telegram channel: a question of up to 300 characters and 2 to 12 answers of up to 100. A quiz has one right answer. A poll in a channel is anonymous. It is public at once. ${OWNER_TEXT_ONLY} ${POST_COUNTS}`, scope: "post", kind: "post", annotations: SEND },
+  { name: "set_telegram_profile", title: "Set the Telegram bot profile", description: `Changes the public profile of the bot for one language: name, short text and description. Only the fields given change; an empty text clears it. The profile is public. ${OWNER_TEXT_ONLY}`, scope: "message", kind: "change", annotations: CHANGE },
   { name: "fill_telegram_profile_from_shop", title: "Fill the Telegram bot profile from the shop", description: "Fills the whole bot profile from the shop's own name and place: name, short texts and descriptions, the standard commands, the menu button and the greeting. It replaces what is there now.", scope: "message", kind: "change", annotations: CHANGE },
-  { name: "set_telegram_commands", title: "Set the Telegram command menu", description: "Replaces the command menu of the bot for one language with up to 100 commands; an empty list clears the menu. The bot answers /start itself and treats /products, /order, /contact and /location as a plain request.", scope: "message", kind: "change", annotations: CHANGE },
+  { name: "set_telegram_commands", title: "Set the Telegram command menu", description: `Replaces the command menu of the bot for one language with up to 100 commands; an empty list clears the menu. The bot answers /start itself and treats /products, /order, /contact and /location as a plain request. ${OWNER_TEXT_ONLY}`, scope: "message", kind: "change", annotations: CHANGE },
   { name: "set_telegram_menu_button", title: "Set the Telegram menu button", description: "Shows the command menu as the button next to the message box of the bot's chats.", scope: "message", kind: "change", annotations: CHANGE },
   { name: "set_telegram_photo", title: "Set the Telegram bot picture", description: "Changes the bot's picture from a picture in the media library, cropped to a square, or removes it. Telegram may refuse the change through its bot interface; the answer then says the picture is set in BotFather.", scope: "message", kind: "change", annotations: CHANGE },
-  { name: "set_telegram_welcome", title: "Set the Telegram welcome message", description: "Sets the text the bot sends when a buyer presses Start. Up to 4096 characters.", scope: "message", kind: "change", annotations: CHANGE },
+  { name: "set_telegram_welcome", title: "Set the Telegram welcome message", description: `Sets the greeting a buyer receives when they press Start in the shop's Telegram bot: plain text up to 1000 characters. An empty text clears it, and the standard greeting is used again. ${OWNER_TEXT_ONLY}`, scope: "message", kind: "change", annotations: CHANGE },
   { name: "add_telegram_channel", title: "Add a Telegram channel", description: "Adds a channel or group to the shop by its @name or its id. The bot has to be an administrator there with the right to post. At most 5 channels per shop.", scope: "message", kind: "change", annotations: SETTING },
   { name: "remove_telegram_channel", title: "Remove a Telegram channel", description: "Removes a channel from the shop's list in Gituas. The channel and its posts stay in Telegram.", scope: "message", kind: "change", annotations: CHANGE },
-  { name: "set_telegram_channel_autopost", title: "Switch Telegram automatic posting", description: "Switches automatic posting of the shop's new products to one channel on or off.", scope: "message", kind: "change", annotations: CHANGE },
+  { name: "set_telegram_channel_autopost", title: "Switch Telegram automatic posting", description: "Switches one channel on or off for the posts of the Gituas autopilot. While on, the product posts the autopilot publishes by itself are also published to that channel; while it only prepares drafts, nothing is posted there.", scope: "message", kind: "change", annotations: CHANGE },
   { name: "set_telegram_order_notices", title: "Switch Telegram order notices", description: "Switches the order status notices on Telegram on or off for the shop. When on, a buyer who ordered through the bot is told each time the order's status changes, once per status.", scope: "message", kind: "change", annotations: CHANGE },
   { name: "repair_telegram_webhook", title: "Repair the Telegram webhook", description: "Sets the bot's webhook again so that Telegram delivers the buyers' messages to Gituas. It changes nothing else.", scope: "message", kind: "change", annotations: SETTING },
 ];
@@ -111,6 +115,8 @@ const ARG: Record<string, string> = {
   part: "Which part of the setup guide to return.",
   text: "The text. Up to 4096 characters, 1024 as a caption.",
   quick_replies: "Button titles shown under the message: up to 13, each up to 20 characters.",
+  "send_telegram_message.text": "The message text, up to 4096 characters.",
+  "set_telegram_welcome.text": "The greeting: plain text, up to 1000 characters. An empty text clears it.",
   keep_bot: "true: the automatic replies keep working in this chat after the send.",
   media: "The id of a file in the workspace's media library.",
   kind: "image, video or document.",
@@ -126,6 +132,12 @@ const ARG: Record<string, string> = {
   action: "block (default) or unblock.",
   channel: "The channel id as the channel list holds it. Left out when the shop has only one channel.",
   channels: "Channel ids as the channel list holds them. Left out when the shop has only one channel.",
+  // Here the channel is required, or leaving it out means every channel: not the sentence of the posting tools.
+  "send_telegram_poll.channel": "The channel id as the channel list holds it.",
+  "remove_telegram_channel.channel": "The channel id as the channel list holds it.",
+  "set_telegram_channel_autopost.channel": "The channel id as the channel list holds it.",
+  "get_telegram_channel_stats.channel": "The channel id as the channel list holds it. Left out: every channel.",
+  "list_telegram_posts.channel": "The channel id as the channel list holds it. Left out: the posts of every channel.",
   "add_telegram_channel.channel": "The channel's @name or its id.",
   post: "The post id as the post list holds it.",
   silent: "true: no notification sound.",
@@ -133,13 +145,13 @@ const ARG: Record<string, string> = {
   pin: "true: pin the post after it is published.",
   link_preview: "false: no link preview under a text post.",
   split_caption: "true: files go without caption and the text follows as its own message.",
-  when: "The time, as 2026-12-25T18:00 on the workspace's clock, or with an offset.",
+  when: "The time on the workspace's clock as YYYY-MM-DDTHH:mm, for example 2026-12-25T18:00.",
   question: "The question, up to 300 characters.",
   options: "The answers: 2 to 12, each up to 100 characters.",
   anonymous: "Groups only: false shows who voted.",
   quiz: "true: a quiz with one right answer.",
   correct_option: "Quiz only: the number of the right answer, counting from 1.",
-  explanation: "Quiz only: shown after the answer.",
+  explanation: "Quiz only: shown after the answer, up to 200 characters.",
   language: "default, ar or en: whose text to change. default is what everyone sees without a better match.",
   name: "The bot's name, up to 64 characters.",
   short: "The short text of the bot's profile page, up to 120 characters.",

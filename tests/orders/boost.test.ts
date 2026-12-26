@@ -15,11 +15,13 @@ describe("boost: one post's evidence", () => {
   });
 
   it("tells the AI what the post brought, and says when no product is linked", () => {
-    const e = evidenceLines({ createdAt: "2026-10-01", likes: 120, comments: ["نرخ؟"], commentCount: 7, messages: [], messageCount: 0, orders: 3, cities: ["SUL", "EBL"], productName: null });
+    const e = evidenceLines({ createdAt: "2026-10-01", likes: 120, comments: ["نرخ؟"], commentCount: 7, messageCount: 4, orders: 3, cities: ["SUL", "EBL"], productName: null });
     expect(e[0]).toBe("PUBLISHED: 2026-10-01; LIKES: 120; COMMENTS: 7");
     expect(e).toContain("LINKED PRODUCT: none (the shop has not linked a product to this post)");
     expect(e).toContain("- نرخ؟");
     expect(e.at(-1)).toBe("ORDERS FROM THIS POST OR ITS PRODUCT (last 90 days): 3; buyer cities: SUL, EBL");
+    // Private messages are counted, never quoted.
+    expect(e).toContain("BUYER MESSAGES ABOUT THIS PRODUCT (last 90 days): 4");
     expect(e.some((l) => l.startsWith("MESSAGES (sample"))).toBe(false);
   });
 

@@ -15,7 +15,7 @@ import { hoursInZone, inZone } from "@/lib/time-zone";
 import { useZone } from "../zone-context";
 
 // The shop-wide audience cards (moved here from Orders on 2026-10-12): who buys, ready-to-paste
-// boost settings per platform, and what the AI read in the buyers' messages.
+// boost settings per platform, and what the AI read in the buyers' comments.
 
 /** Below this many orders the profile is too thin to trust for targeting. */
 const MIN_AUDIENCE_ORDERS = 5;
@@ -149,7 +149,7 @@ export function BoostCard({ b }: { b: BoostView }) {
   );
 }
 
-/** What the AI read in the buyers' messages: who buys, ad angles, the questions an ad should answer. */
+/** What the AI read in the buyers' comments: who buys, ad angles, the questions an ad should answer. */
 function AiAudienceSection({ ai }: { ai: BoostView["ai"] }) {
   const t = useT();
   const a = t.orders.boost.ai;

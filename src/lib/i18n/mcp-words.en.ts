@@ -6,6 +6,7 @@ const NOUN_EN: Record<McpMonthKind, string> = { post: "posts", reply: "comment r
 export const mcpEn: typeof mcpCkb = {
   privacy:
     "If you connect Gituas to an AI app you choose (such as Claude or ChatGPT), the data its tools return, for example your comments and messages, is sent to that AI provider under that provider's own terms. You can disconnect it at any time in Settings.",
+  privacyLink: "Privacy policy",
 
   consent: {
     title: "Allow this AI app to use Gituas?",

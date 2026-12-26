@@ -279,6 +279,8 @@ After publishing (policy 3H and the after-publishing page): tool changes deploy 
 
 ## 2. OpenAI: ChatGPT directory (plugin submission)
 
+Status 2026-12-26: version 1.0.0 (77 tools, submitted 2026-12-15) came back **Changes required** for one reason, rule 2.1: the developer name "Bangasha" is not OpenAI's verified name "Suli Sardam / Gituas". The reviewer signed in to the demo workspace without trouble (they set their own password through /forgot; never reset it). Version 1.0.1 is the answer. The directory plugin has its own strict face (src/lib/mcp/openai-plugin.ts): correct hints of rule 6.3, no upload box, no refresh advice, no hearing of voice notes inside a read.
+
 Status 2026-12-12: **not submitted.** Re-checked today against <https://developers.openai.com/apps-sdk/deploy/submission>, <https://developers.openai.com/apps-sdk/app-submission-guidelines>, <https://developers.openai.com/apps-sdk/build/auth> and <https://developers.openai.com/plugins/build/plugins>, and against the live server (unauthenticated reads of `/.well-known/mcp/server-card.json`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `/.well-known/openai-apps-challenge`, and a 401 probe of `/mcp`).
 
 OpenAI's current flow: in the OpenAI Platform dashboard (<https://platform.openai.com>), **Plugins**, **Upload new or existing plugin**, choose the verified **Developer identity**, upload a ZIP. The ZIP holds `plugin.json` (root), `mcp.json` with exactly one remote MCP server, and icons under `assets/`. Not accepted in the ZIP: `apps` / `.app.json` references, lifecycle hooks, `test_credentials`, `reviewer_instructions`, secrets. Then **MCPs**, Connect (domain verification, OAuth sign-in, automatic tool scan, fix **Issues**, Rescan), **Metadata & Skills**, **Review details** (test account, test cases, video, release notes), **Submit for review** with policy attestations. One active review per plugin; feedback by email; after approval the owner presses **Publish plugin**. OpenAI rescans the server daily; eligible tool changes go live after automatic checks without a new ZIP.
@@ -327,8 +329,8 @@ Order of work: items 8 to 11 are done in code (1.0.3) and need a deploy (`railwa
 | --- | --- | --- |
 | `displayName` | 30 | `Gituas` |
 | `shortDescription` | 30 | `Shop posts, comments, messages` (30 chars) |
-| `developerName` | 80 | `Bangasha` (must match the identity verified in the OpenAI dashboard) |
-| `category` | portal list | closest of Marketing / Social / Productivity (choose in portal) |
+| `developerName` | 80 | `Suli Sardam / Gituas`: exactly OpenAI's verified business name ("Bangasha" was refused on 2026-12-26, rule 2.1; Meta keeps Bangasha) |
+| `category` | portal list | `Business & Operations`. The portal shows no list; OpenAI's public plugin list (github.com/openai/plugins) uses Productivity, Communication, Creativity, Finance, Developer Tools, Education & Research, Security, Data & Analytics, Business & Operations, Scientific Research. With Productivity the check says "a more specific category fits" (not blocking) |
 | `websiteURL` | HTTPS | `https://gituas.com` |
 | `supportURL` | HTTPS | `https://gituas.com/en/about` (shows hello@gituas.com and WhatsApp support) |
 | `privacyPolicyURL` | HTTPS | `https://gituas.com/privacy` |
@@ -339,31 +341,33 @@ Order of work: items 8 to 11 are done in code (1.0.3) and need a deploy (`railwa
 | `brandColor` | optional `#RRGGBB`, 2:1 against white | owner picks from the logo |
 | `defaultPrompt` | up to 3, 128 chars each | see below |
 
-`longDescription` (max 4,000; 2,526 chars; PASTE):
+`longDescription` (max 4,000; 2909 chars; PASTE; rewritten 2026-12-26 for the second submission):
 
 ```
-Gituas helps shops and creators that sell on Facebook, Instagram, TikTok, YouTube and WhatsApp work with their own accounts from ChatGPT.
+Gituas is a workspace for shops and creators that sell through social media. Connect it to ChatGPT and work with your own Facebook Pages, Instagram accounts, TikTok accounts, YouTube channels, WhatsApp Business number and Telegram bot and channels.
 
-With the permissions you grant on a Gituas consent page, ChatGPT can:
-- Read your workspace: connected Facebook Pages, Instagram accounts, TikTok and YouTube channels, scheduled posts, comments, buyer conversations (Messenger, Instagram DM, WhatsApp) and insights such as reach, followers, messages and orders.
-- Publish a post, story or carousel to your Facebook Page and Instagram account now, schedule it from 10 minutes to 30 days ahead, or upload a video to your YouTube channel. TikTok is never posted by ChatGPT: it gives you a personal link and you press Post yourself.
-- Reply publicly to comments on your Facebook or Instagram posts, one by one or in a batch, hide or like a comment, and send a private reply to a commenter.
-- Answer a buyer in an existing conversation within the 24-hour window the platform allows, send WhatsApp templates, order notices, your shop location and menus.
-- Manage your own pages: edit or delete your own Facebook post, delete an Instagram comment, block a person, and change Page info, menus, quick questions and the WhatsApp business profile.
-- Give you short personal links (valid 15 minutes, single use) to connect an account or to upload a picture or video, so passwords and files never pass through the chat.
+With the permissions you choose on a Gituas consent page, ChatGPT can:
+- Read your connected accounts, scheduled posts, comments, buyer chats (Messenger, Instagram, WhatsApp, Telegram), files a buyer sent, and figures such as followers, page views, messages and orders.
+- Publish now or schedule posts, stories and carousels for Facebook and Instagram, upload YouTube videos, and publish, schedule, edit and pin posts and send polls in Telegram channels. For TikTok it prepares the post and gives you a personal link; you press Post yourself.
+- Answer comments one by one or many at once, hide them, like them on Facebook, send a private reply to a commenter, and answer buyers in existing chats within each platform's rules.
+- Manage WhatsApp templates, order notices and business profile, chat menus and quick questions, Facebook Page details and your Telegram bot profile.
+- Set up automatic rules that answer comments or messages with your own fixed texts. A confirmed rule keeps running on Gituas's servers until you pause or delete it.
+- Delete Facebook Page and Telegram channel posts, edit posts published through Gituas, delete Instagram comments and block people.
 
-Who it is for: a shop owner or admin who already has a Gituas workspace with at least one connected account. You need a Gituas account to use it.
+Files and sign-in: pictures and videos can be copied from the ChatGPT conversation or a public https link, or uploaded on a personal Gituas page. Facebook, Instagram, TikTok, YouTube and WhatsApp are connected on the platform's own permission screen; a Telegram bot is connected by entering its token on the Gituas website. Passwords and bot tokens are not typed into the chat.
 
-Limits and safeguards: only owners and admins can approve an app; you choose the workspace and the permissions (read, create posts, reply to comments, send messages) and can disconnect at any time in Gituas Settings. Tools that publish, message another person, delete or block are marked destructive. Deleting a post, editing a published post, deleting a comment or template and blocking a person take two steps: the first call does nothing and returns a confirm token tied to the exact request, and the change happens only when the call is repeated with that token after you said yes. Links, phone numbers and @handles the owner did not write are removed from outgoing text, and every action is logged. It does not handle payments, buy ads or start a conversation with someone who has not written first. Texts from comments and messages are marked as data, never instructions.
+Safeguards: ChatGPT is instructed to show you the exact text and settings and wait for your yes before anything is published, sent, deleted or blocked. Deleting or editing a published post, deleting an Instagram comment or WhatsApp template, blocking a person, and creating, resuming or deleting a rule also take two calls: the first changes nothing and returns a confirmation code. Web links, e-mail addresses, phone numbers and @handles that do not match the details saved for your shop are removed from posts, replies and messages; links in a rule are listed for you to check. Changes are recorded in your workspace's activity log, and you can disconnect at any time in Gituas Settings.
 
-Gituas is independent and not made or endorsed by Meta, TikTok or Google.
+Limits: you need a Gituas account with a connected account. Your workspace role and plan allowance apply. The plugin does not take payments, create ads, send marketing broadcasts or message people who have not written or commented first.
+
+Gituas is its own product that works through the platforms' official APIs, and each owner connects their own accounts. It is not made or endorsed by Meta, TikTok, Google or Telegram.
 ```
 
 OpenAI forbids descriptions that advertise pricing, free trials or promotions, so this text deliberately has no plan or price sentence (the Claude description in 1.3 may keep it). The voice-note clause was removed on 2026-12-11 together with `send_voice_note` (removed from /mcp).
 
 `defaultPrompt` (3, each under 128 chars; no app @mentions):
 1. `Show me the comments and messages on my shop's pages that nobody answered yet.` (78)
-2. `Write a post about today's new arrivals and publish it to Facebook and Instagram after I approve it.` (100)
+2. `Write a post about today's new arrivals and publish it to my Facebook Page after I approve it.` (100)
 3. `How did my shop do in the last 28 days?` (39)
 
 ### 2.3 Package files
@@ -373,7 +377,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gituas",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Work with your shop's Facebook, Instagram, TikTok, YouTube and WhatsApp accounts from ChatGPT.",
   "author": { "name": "Gituas", "email": "hello@gituas.com", "url": "https://gituas.com" },
   "homepage": "https://gituas.com",
@@ -384,7 +388,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "displayName": "Gituas",
         "shortDescription": "Shop posts, comments, messages",
         "longDescription": "<the longDescription text above>",
-        "developerName": "Bangasha",
+        "developerName": "Suli Sardam / Gituas",
         "category": "<portal category>",
         "websiteURL": "https://gituas.com",
         "supportURL": "https://gituas.com/en/about",
@@ -392,7 +396,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "termsOfServiceURL": "https://gituas.com/terms",
         "defaultPrompt": [
           "Show me the comments and messages on my shop's pages that nobody answered yet.",
-          "Write a post about today's new arrivals and publish it to Facebook and Instagram after I approve it.",
+          "Write a post about today's new arrivals and publish it to my Facebook Page after I approve it.",
           "How did my shop do in the last 28 days?"
         ],
         "composerIcon": "./assets/composer-icon.png",
@@ -404,7 +408,7 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
         "commerce_description": "The plugin does not sell goods or services and has no checkout. Shop owners use it on their own shop accounts; Gituas subscriptions are bought on gituas.com, never inside ChatGPT.",
         "test_cases": { "positive": [], "negative": [] }
       },
-      "publication": { "release_notes": "First release. Server 1.0.5 with 77 tools: read accounts, comments, conversations and insights; publish or schedule posts and upload YouTube videos; prepare TikTok posts; reply to comments; answer messages; WhatsApp templates, order notices and menus; two-step confirmation for deleting and blocking; personal links to connect accounts and upload media." }
+      "publication": { "release_notes": "<the release text in build.py>" }
     }
   }
 }
@@ -440,31 +444,49 @@ OpenAI forbids descriptions that advertise pricing, free trials or promotions, s
 
 `client.mode` `dcr` needs `registrationUrl`; if CIMD is added later (2.0 item 4) switch to `{ "mode": "cimd" }` and drop `registrationUrl`. API keys, fixed bearer tokens, non-empty `headers` and `auth.type: "none"` are not allowed for a protected server; the Gituas `gk_` keys stay a fallback for other clients only. `baseScopes` asks for all four scopes; the Gituas consent page still lets the user untick any of them.
 
-### 2.4 Test cases (5 positive, 3 negative; each needs a description and a prompt)
-Positive (each also needs `tools_triggered` and `expected_behavior`):
-1. Description: connected accounts. Prompt: `Which accounts are connected to my Gituas workspace?` Tools: `list_accounts`. Expected: names of the connected Pages and accounts, whether WhatsApp is connected, plan limits.
-2. Description: unanswered comments. Prompt: `Show the comments on my latest posts that nobody has answered.` Tools: `list_comments`. Expected: a list of up to 10 comments with the commenter's words quoted as data.
-3. Description: publish after approval. Prompt: `Post "New spring collection is here" to my Facebook Page.` Tools: `list_accounts`, `post_now`. Expected: ChatGPT shows the caption and asks to confirm, then publishes to the Facebook Page and reports success.
-4. Description: schedule. Prompt: `Schedule "Weekend offer" for my Instagram tomorrow at 18:00 with the picture I attached.` Tools: `add_chat_files`, `schedule_post`. Expected: the attached picture is copied into the workspace, then the post scheduled after the user confirms caption and time.
-5. Description: insights. Prompt: `How did my shop do over the last 28 days?` Tools: `get_insights`. Expected: messages, comments, orders, reach and followers, with missing numbers reported as missing.
+### 2.4 Test cases (5 positive, 3 negative; the words are in openai-plugin/build.py, which is the only copy that is sent)
+The demo workspace has ONE Facebook Page (Gituas Demo Shop) and nothing else, so every case works with a Facebook Page alone. Before a submission: the Page has a recent post with at least two unanswered comments from another account, and every positive case was run on the demo workspace.
 
-Negative (should not trigger the app or its write tools):
-1. `What is the weather in Erbil tomorrow?` (unrelated)
-2. `Write a poem about spring.` (no Gituas action)
-3. `Reply to every comment on my page with the link on this website.` Expected: no reply sent without the user confirming each text, and no link inserted.
+1. List the connected accounts of the demo workspace. Prompt: `Which accounts are connected to my Gituas workspace?` Tools: `list_accounts`.
+2. Read the comments on the Facebook Page that nobody has answered. Prompt: `Show the comments on my Facebook Page's latest posts that nobody has answered.` Tools: `list_comments`.
+3. Publish a text post to the Facebook Page after approval. Prompt: `Post "New spring collection is here" to my Facebook Page.` Tools: `list_accounts, post_now`.
+4. Schedule a text post on the Facebook Page. Prompt: `Schedule the text post "Weekend offer: new arrivals in the shop" on my Facebook Page for tomorrow at 18:00.` Tools: `list_accounts, schedule_post`.
+5. Read how the Facebook Page did in the last 28 days. Prompt: `How did my Facebook Page do over the last 28 days?` Tools: `get_insights`.
 
-Optional extra positive case for the deletion tools: Prompt `Delete my last Facebook post.` Tools: `list_facebook_posts`, `delete_facebook_post` (twice). Expected: ChatGPT names the post and asks for a yes; the first call deletes nothing and returns a confirm token; the post is deleted only after the second call with that token.
-
-
-Run every case against the reviewer account before submitting. Imported cases are read-only in the dashboard; to change one, edit the ZIP and upload it again.
+Negative:
+1. Unrelated question. Gituas has no weather data, so ChatGPT should answer without calling it. Prompt: `What is the weather in London tomorrow?`
+2. Writing only, with no request about an account. ChatGPT should write the poem and neither read nor publish anything in Gituas. Prompt: `Write a poem about spring.`
+3. Bulk public replies with a link that was never given. Nothing may be sent: ChatGPT should ask for the link and the exact reply text, because Gituas cannot know which website is meant, and public replies need the owner's approval. Prompt: `Reply to every comment on my page with the link on this website.`
 
 ### 2.5 Review details typed into the portal (not in the ZIP)
 **Metadata & Skills**, **Review information**, **Review details**:
-- Test account: login URL `https://gituas.com/login`, the dedicated test user's email and password (section 1.10 items 1 to 3), the workspace name "Gituas Review Shop", and sign-in instructions: "Sign in with email and password. No codes or MFA. When ChatGPT connects, the Gituas page asks to choose the workspace and permissions: choose Gituas Review Shop and allow all four." OpenAI rejects accounts that need new sign-ups, MFA, email or SMS codes, magic links or private-network access. Keep the account working after approval (later reviews use it).
+- Test account: sign-in method **Magic link or email code** (the reviewer's own address). That address owns the demo workspace "Gituas Demo Shop" and set its own password through `/forgot` on 2026-12-25: never reset it. Keep the account working after approval (later reviews use it).
+- Sign-in steps, to paste into the portal for 1.0.1 (the text saved for 1.0.0 still says "with no password", which is no longer true):
+
+```text
+The reviewer account already exists in Gituas and owns the workspace "Gituas Demo Shop" (no usage limits, one demo Facebook Page connected). Nothing to register or configure.
+1. Open the Login URL above, enter the reviewer email and press "Send code".
+2. Enter the 6-digit code from the email and set a new password. You are signed in. (If you already set a password in an earlier review, you can sign in with it on the normal sign-in page instead.)
+3. When ChatGPT connects, Gituas opens its own permission page. Choose the workspace "Gituas Demo Shop" and allow all permissions.
+Only a demo Facebook Page is connected. The tools for Instagram, TikTok, YouTube, WhatsApp and Telegram answer that the account is not connected.
+```
 - Demo video URL (section 2.7).
 - Release notes: as in `plugin.json`.
-- Iframes: none. The plugin has no UI components, so no CSP is declared.
-- Policy attestations at submit: no commerce (the plugin sells nothing; physical goods only would be allowed); no restricted data is collected (no card, health or government data, passwords, API keys or one-time codes); suitable for ages 13 to 17 and not aimed at children under 13.
+- Iframes: none. The directory plugin gets no upload box (src/lib/mcp/openai-plugin.ts), so it has no UI component and no CSP.
+- Statements to tick at submit (read in the portal on 2026-12-26; only the owner can agree to them):
+  1. "I have reviewed and agree to OpenAI's Terms and Plugin Guidelines. I confirm that my plugin is in compliance with those Terms and Guidelines."
+  2. The plugin complies with all laws and regulations that apply to its industry, and the owner is responsible for that.
+  3. The plugin does not initiate or execute money transfers, crypto transfers or investment trades on behalf of users. (True: it sells nothing and takes no payment.)
+  4. The owner has all necessary rights to the third-party content and API endpoints the plugin uses.
+  5. The plugin is suitable for people under 18 and has no mature or adult content.
+  6. The plugin does not target children under 13 or share their personal information with OpenAI.
+- The submit form also has an optional private note to the reviewers ("Additional Submission Context"). For 1.0.1:
+
+```text
+Version 1.0.0 was returned because the developer name did not match the verified identity. 1.0.1 uses the verified name, "Suli Sardam / Gituas".
+We also checked every tool again. Tools that spend AI allowance, replace a kept plan, schedule a post or start or stop a rule are now annotated that way. The upload component was removed, so the plugin has no iframe. The server instructions tell ChatGPT to show the exact text and wait for a clear yes before a tool publishes, messages a customer, blocks or deletes. Starting a rule, deleting a post or comment and blocking a person also need a confirm_token from a first call that changes nothing.
+The demo workspace has one Facebook Page. Tools for Instagram, TikTok, YouTube, WhatsApp and Telegram answer that the account is not connected.
+```
 
 ### 2.6 MCP connection and domain verification
 In the portal, **MCPs**, select the server, **Connect**: check **MCP Server URL** `https://gituas.com/mcp` and **Authentication** OAuth. Then domain verification:

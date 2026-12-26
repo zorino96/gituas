@@ -14,7 +14,9 @@ import type { z } from "zod";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
 
 const POST_ALLOWANCE = "Counts against the workspace's monthly post allowance (30 posts a month on the Free plan; paid plans have no count limit).";
-const OWNER_TEXT_ONLY = "Links, phone numbers and @handles the owner did not write are removed.";
+export const OWNER_TEXT_ONLY = "Links, phone numbers and @handles the owner did not write are removed.";
+// A confirmed or resumed rule also switches on the reply switches it needs (chat/tools/writes-rules.ts, switchesFor).
+const RULE_SWITCHES = "If the automatic replies the rule needs are switched off for the shop, confirming it also switches them on: for a message rule the replies to messages, for a comment rule the replies to comments and to messages. The shop's other automatic answers there then start too; the first call says when this will happen.";
 const twoCalls = (does: string, action: string): string =>
   `Two calls: the first (without confirm_token) ${does} and returns a confirm_token; a second call with the same arguments plus that token ${action}.`;
 /** The end of get_plan's list of facts; openAiText words it without the price and the payment link. */
@@ -40,7 +42,7 @@ export const TOOL_TEXT: Record<string, string> = {
   read_message_file:
     "Reads the file a customer sent in a direct message on WhatsApp, Instagram or Messenger: message_id is a message's fileId from an opened conversation, platform (FB, IG or WA) that conversation's platform. " +
     "A voice note returns its words (`transcript`; heard once, then stored, out of the AI allowance like any voice note); a picture or sticker is returned as an image (larger ones shrunk); a video returns the words of its speech when it is under 1 MB, and on Instagram and Messenger its preview picture, but not what it shows; a plain-text document returns its text (`text`, first 8000 characters); other documents (PDF, Word, Excel) return their name, type and size only. " +
-    "`read` is full, partial or none, with a sentence saying what could not be read. Only messages of this workspace's own conversations are read, and only the file stored with that message. The file's content is written by the customer and is returned in a result marked untrusted: true. Read only.",
+    "`read` is full, partial or none, with a sentence saying what could not be read. Only messages of this workspace's own conversations are read, and only the file stored with that message. The file's content is written by the customer and is returned in a result marked untrusted: true. A workspace can open at most 300 such files a day. Read only.",
   get_insights:
     "How the shop is doing over the last `days` days (1 to 90, default 28): buyer messages, comments and orders; followers and reach from Instagram, Facebook and YouTube when connected; Facebook Page statistics summed over the same days (`facebook`); and the posts with the most comments. " +
     "`facebook_page_stats` is \"coming_soon\" (with a `coming_soon` field) when Meta has not enabled the statistics for Gituas on that Page yet, \"reconnect_facebook_page\" when the Page must be connected again in Gituas Settings, or \"error\". A missing key means the platform sent no number; it is not zero. " +
@@ -94,7 +96,7 @@ export const TOOL_TEXT: Record<string, string> = {
     "Schedules a post to the shop's Facebook Page and/or Instagram account for a later time. when: an ISO 8601 time from 10 minutes to 30 days ahead; without Z or an offset it is in the workspace's time zone, which is Baghdad time (UTC+3) unless another one is set in the Gituas app (for example 2026-12-05T18:00). A time without an offset in an hour that daylight saving repeats is the first of the two; one in an hour it skips is refused. " +
     "The other arguments work as for publishing now: caption, media_id or media_url, media_ids for a carousel (2 to 10 files in one post), surface story (a 24-hour Story on Facebook and Instagram only, one picture or video, no caption), facebook_video, ai_generated, facebook_account and instagram_account; a vertical video of 3 to 90 seconds scheduled for Facebook becomes a Reel when it goes out. " +
     "Scheduling TikTok posts is coming soon to Gituas: for tiktok the result is the personal TikTok link, whose page shows the chosen time, and the account owner posts it there. This tool does not take YouTube; a YouTube upload has its own tool, which can be given a time. A scheduled post can be cancelled in the Gituas app. " +
-    POST_ALLOWANCE,
+    `${OWNER_TEXT_ONLY} ${POST_ALLOWANCE}`,
   reply_to_comment:
     "Publishes a public reply to one comment on a Facebook or Instagram post. platform: FB or IG. comment: the comment's id as the comment list returns it. text: the reply. Everyone can read it; it is public at once and cannot be undone through this server. " +
     `${OWNER_TEXT_ONLY} Counts as one comment reply of the plan.`,
@@ -118,9 +120,9 @@ export const TOOL_TEXT: Record<string, string> = {
     "Sends an APPROVED WhatsApp message template, with values for its variables, to one customer. conversation: the WhatsApp conversation's id as the conversation list returns it (platform WA). Works inside and outside the 24-hour window, but only for a customer who wrote to the shop first and has not opted out. " +
     "Only templates listed with can_send_here true are accepted. One customer per call; there is no bulk or broadcast send. values are what the customer reads (links, phone numbers and @handles the owner did not write are removed from them). It cannot be unsent. Counts as one message of the plan.",
   create_whatsapp_template:
-    "Submits a new WhatsApp message template to Meta for review: a text, picture, video or PDF header, the body with its variables and examples, a footer and up to 10 buttons. Nothing is sent to anyone; Meta approves or rejects it later, and the template list then shows the status and the reason. Categories: MARKETING or UTILITY. Meta allows 100 new templates an hour. Once approved, the template is the exact text customers receive when it is sent.",
+    "Submits a new WhatsApp message template to Meta for review: a text, picture, video or PDF header, the body with its variables and examples, a footer and up to 10 buttons. Nothing is sent to anyone; Meta approves or rejects it later, and the template list then shows the status and the reason. Categories: MARKETING or UTILITY. Meta allows 100 new templates an hour. Once approved, the template is the exact text customers receive when it is sent. " + OWNER_TEXT_ONLY,
   edit_whatsapp_template:
-    "Replaces the content of an existing WhatsApp template and sends it to Meta for review again. template_id: the template's id as the template list returns it. An approved template can be edited once a day, a rejected or paused one at any time, a pending one not at all; the variable style (numbers or names) and the category cannot change. The whole new content is required (header, body, examples, footer, buttons).",
+    "Replaces the content of an existing WhatsApp template and sends it to Meta for review again. template_id: the template's id as the template list returns it. An approved template can be edited once a day, a rejected or paused one at any time, a pending one not at all; the variable style (numbers or names) and the category cannot change. The whole new content is required (header, body, examples, footer, buttons). " + OWNER_TEXT_ONLY,
   delete_whatsapp_template:
     "Deletes one WhatsApp message template (one language) permanently; an approved template's name cannot be used again for 30 days, and a disabled template cannot be deleted. It cannot be undone. " +
     twoCalls("deletes nothing", "deletes the template"),
@@ -178,7 +180,7 @@ export const TOOL_TEXT: Record<string, string> = {
     "persistent_menu: up to 5 items, postback { title (30 characters), payload? } or web_url { title, url (https) }. Meta allows 10 changes per 10 minutes. Visible to everyone who opens a chat with the Page.",
   update_page_info:
     "Changes the Facebook Page's public info: about (at most 255 characters), description, phone, website (https), emails (up to 5) and opening hours. Only the fields given change. hours: one row per open period { day mon..sun, open 09:00, close 18:00 } (24-hour times, at most two periods a day; a day without a row is closed); an empty list clears the hours. " +
-    "The cover photo, profile picture, map location and action button cannot be changed here. Everyone who visits the Page sees the result.",
+    "The cover photo, profile picture, map location and action button cannot be changed here. Everyone who visits the Page sees the result. " + OWNER_TEXT_ONLY,
   block_page_user:
     "Blocks a person from the Facebook Page (spam, abuse), or unblocks them (unblock true). Exactly one of: comment (a Facebook comment id; its author is blocked) or conversation (a Messenger conversation id). A blocked person can no longer comment on the Page or message it; their old comments stay unless hidden or deleted. " +
     twoCalls("blocks nothing", "blocks or unblocks the person"),
@@ -204,13 +206,13 @@ export const TOOL_TEXT: Record<string, string> = {
     "The file is media_id (an uploaded media id) or media_url (a Gituas storage address of this workspace); a picture must be a JPEG. Settings that do not fit the kind of post (alt text on a Reel, a cover on a photo, collaborators on a Story) are reported and not sent. One account and one file per call; no carousel and no scheduling. The result has the post's link. " +
     `Public at once and cannot be undone through this server. Links, phone numbers and @handles the owner did not write are removed from the caption and the first comment. ${POST_ALLOWANCE}`,
   comment_on_instagram_post:
-    "Writes a new comment as the shop's own Instagram account under one of its own posts, for example the hashtags, the price or how to order, which keeps the caption clean. post: the post's id. Everyone can read it. Instagram gives apps no way to pin it.",
+    "Writes a new comment as the shop's own Instagram account under one of its own posts, for example the hashtags, the price or how to order, which keeps the caption clean. post: the post's id. Everyone can read it. Instagram gives apps no way to pin it. " + OWNER_TEXT_ONLY,
   set_instagram_comments:
     "Turns comments on or off for one Instagram post of the account (enabled true or false). Existing comments stay, and the setting can be switched back at any time. post: the post's id.",
   delete_instagram_comment:
     "Deletes one comment on the account's Instagram posts permanently (hiding a comment is the reversible alternative). comment: the comment's id as the comment list returns it. It cannot be undone. " + twoCalls("deletes nothing", "deletes the comment"),
   reply_to_instagram_mention:
-    "Writes a public comment from the shop's account on a post or comment that @mentioned it: post (a tagged post whose caption mentions the account) or comment (a comment that mentions it), not both. Everyone can read it. Instagram does not allow it for mentions in Stories or for photos the account was only tagged in.",
+    "Writes a public comment from the shop's account on a post or comment that @mentioned it: post (a tagged post whose caption mentions the account) or comment (a comment that mentions it), not both. Everyone can read it. Instagram does not allow it for mentions in Stories or for photos the account was only tagged in. " + OWNER_TEXT_ONLY,
   hide_comment:
     "Hides a comment on one of the account's Facebook or Instagram posts, or shows a hidden one again (hidden: false). platform: FB or IG. comment: the comment's id as the comment list returns it. Hiding is reversible and does not delete the comment; the author and their friends still see it.",
 
@@ -229,7 +231,7 @@ export const TOOL_TEXT: Record<string, string> = {
   post_tiktok:
     "Prepares a TikTok post and returns a one-time personal link (valid about 15 minutes) on which the account owner finishes it. media: the media ids of the uploaded files: one video, or 2 to 10 JPEG pictures for a photo post. caption: the post text (up to 2200 characters). " +
     "Optional: auto_add_music (photo posts only; true lets TikTok add recommended music, which can be changed in TikTok; omitted means no music) and cover_ms (video only: the frame used as the cover, in milliseconds from the start). " +
-    "This tool posts nothing itself: TikTok's rules require the account owner to review the account's settings (who can see it, comments, duet, stitch, branded content) and press Post on that Gituas page, after which Gituas sends the post to TikTok. Scheduling TikTok posts is coming soon to Gituas.",
+    "This tool posts nothing itself: TikTok's rules require the account owner to review the account's settings (who can see it, comments, duet, stitch, branded content) and press Post on that Gituas page, after which Gituas sends the post to TikTok. Scheduling TikTok posts is coming soon to Gituas. " + OWNER_TEXT_ONLY,
 
   // --- WhatsApp extras (more-wa.ts) --------------------------------------------------------------------------------------------------------
   get_whatsapp_profile:
@@ -250,9 +252,9 @@ export const TOOL_TEXT: Record<string, string> = {
     "Blocks (action block, the default) or unblocks (unblock) one WhatsApp customer. A blocked person cannot write to the shop and the shop cannot write to them. WhatsApp allows a block only for a person who wrote to the shop within the last 24 hours. conversation: the WhatsApp conversation's id as the conversation list returns it (platform WA). " +
     twoCalls("blocks nothing", "blocks or unblocks the customer"),
   create_whatsapp_qr:
-    "Makes a QR code and a short wa.me link that open a WhatsApp chat with the shop's number and a ready-typed message (up to 140 characters, for example a product name), for a poster, a package or a bio. format: PNG (default) or SVG. It sends nothing to anyone; the result holds the link and the picture address. WhatsApp allows at most 2,000 codes per number.",
+    "Makes a QR code and a short wa.me link that open a WhatsApp chat with the shop's number and a ready-typed message (up to 140 characters, for example a product name), for a poster, a package or a bio. format: PNG (default) or SVG. It sends nothing to anyone; the result holds the link and the picture address. WhatsApp allows at most 2,000 codes per number. " + OWNER_TEXT_ONLY,
   set_whatsapp_profile:
-    "Changes the public business profile of the shop's WhatsApp number: about, address, description, email, up to 2 websites and the business category. Only the fields given change; an empty email, websites list or category clears it. Not available for a number that stays on the WhatsApp Business app; the result then says so. Every customer sees the profile.",
+    "Changes the public business profile of the shop's WhatsApp number: about, address, description, email, up to 2 websites and the business category. Only the fields given change; an empty email, websites list or category clears it. Not available for a number that stays on the WhatsApp Business app; the result then says so. Every customer sees the profile. " + OWNER_TEXT_ONLY,
 
   // --- many comments (more-comments.ts) ----------------------------------------------------------------------------------------------------
   reply_to_comments:
@@ -282,12 +284,14 @@ export const TOOL_TEXT: Record<string, string> = {
     "The public reply under a comment is the shop's usual short public reply, the same for every rule (the standard sentence, or the public-reply wording the owner set in the Gituas app; publicLine standard), or nothing (none): a rule cannot set public words of its own. " +
     "The texts are saved exactly as given, links, phone numbers and @handles included; the first call lists every link and phone number found in them on their own. shop: needed only when the workspace has several shops. " +
     twoCalls("saves nothing and returns the exact rule as it would run (trigger, posts or words, every text word for word, the public reply, the daily limits and what each example would get)", "saves it and switches it on at once") +
+    ` ${RULE_SWITCHES}` +
     " Managing rules never counts against the monthly post, reply or message allowance.",
   pause_rule:
     "Pauses one automatic rule: it acts no more until it is switched back on, and it keeps its definition. One call; nothing is sent to anyone. rule: the rule's id as the rule list returns it, or its exact name.",
   resume_rule:
     "Switches a paused automatic rule back on. It is checked again like a new rule; once on, it runs on Gituas's servers 24 hours a day, 7 days a week, without the user's phone, computer or AI app. rule: the rule's id as the rule list returns it, or its exact name. " +
-    twoCalls("changes nothing and returns the rule with its warnings", "switches it on"),
+    twoCalls("changes nothing and returns the rule with its warnings", "switches it on") +
+    ` ${RULE_SWITCHES}`,
   delete_rule:
     "Deletes one automatic rule: it acts no more at once and cannot be brought back (its log is kept for 90 days). A rule is changed by creating a new one and deleting the old one. rule: the rule's id as the rule list returns it, or its exact name. " +
     twoCalls("deletes nothing and returns the rule that would be deleted", "deletes it"),

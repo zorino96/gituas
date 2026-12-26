@@ -18,7 +18,7 @@ export default function Body({
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">حذف البيانات</h1>
-      <Updated label="آخر تحديث" date="10 تشرين الأول 2026" />
+      <Updated label="آخر تحديث" date="26 كانون الأول 2026" />
 
       <P>
         هذه الصفحة ترجمة مقدَّمة للتيسير فقط. النسخة الإنجليزية هي النسخة الملزمة قانونًا، وتسود على
@@ -52,6 +52,8 @@ export default function Body({
           Gituas: <ExtLink href="https://gituas.com/app/settings">gituas.com/app/settings</ExtLink> لصفحات
           Facebook وInstagram وTikTok وYouTube، و{" "}
           <ExtLink href="https://gituas.com/app/whatsapp">gituas.com/app/whatsapp</ExtLink> لرقم WhatsApp
+          الخاص بك، و{" "}
+          <ExtLink href="https://gituas.com/app/telegram">gituas.com/app/telegram</ExtLink> لبوت Telegram
           الخاص بك.
         </LI>
 
@@ -65,6 +67,17 @@ export default function Body({
         <ExtLink href="https://myaccount.google.com/permissions">أذونات حساب Google</ExtLink>
         ). عندئذٍ يتوقف الاتصال عن العمل فورًا؛ وللحذف الفعلي للبيانات التي خزّنّاها منه، افصله من
         الإعدادات أو اطلب ذلك منا.
+      </P>
+      <P>
+        <Strong>WhatsApp.</Strong> يؤدي فصل رقمك أيضًا إلى حذف جهات اتصال الهاتف والمحادثات المنقولة من
+        تطبيق WhatsApp Business. ولا يزيل نسخ الصور ومقاطع الفيديو والمستندات التي أرسلها المشترون؛
+        اطلب منا حذفها.
+      </P>
+      <P>
+        <Strong>Telegram.</Strong> يؤدي فصل البوت إلى حذف ما يلي فورًا: رمز البوت المخزَّن، والمحادثات مع
+        مشتريك، وسجلات الأشخاص الذين راسلوا البوت، وقائمة قنواتك ومجموعاتك وأعداد أعضائها، وسجلات
+        المنشورات التي نشرتها Gituas فيها، ورسالة الترحيب، ومحادثة التنبيهات الخاصة بك. ولا يزيل نسخ
+        الملفات التي أرسلها المشترون؛ اطلب منا حذفها. ولا يُحذف أي شيء من Telegram نفسه.
       </P>
 
       <H2>احذف حسابك بالكامل</H2>
@@ -81,9 +94,12 @@ export default function Body({
         <LI>الملف الشخصي لحسابك (الاسم والبريد الإلكتروني والصورة ومعرّفات تسجيل الدخول من Google أو GitHub).</LI>
         <LI>
           جميع رموز الحسابات المرتبطة وبيانات ملفاتها الشخصية: صفحات Facebook وInstagram وTikTok
-          وYouTube وWhatsApp، وفي الخطط الأقدم X وLinkedIn وReddit.
+          وYouTube وWhatsApp وTelegram، وفي الخطط الأقدم X وLinkedIn وReddit.
         </LI>
-        <LI>التعليقات والرسائل المباشرة ورسائل WhatsApp التي خزّنّاها من حساباتك.</LI>
+        <LI>
+          التعليقات والرسائل المباشرة ورسائل WhatsApp وTelegram التي خزّنّاها من حساباتك، والملفات التي
+          أرسلها المشترون معها، وجهات اتصال هاتفك في WhatsApp.
+        </LI>
         <LI>المنتجات والطلبات وبيانات المشترين في متجرك.</LI>
         <LI>
           المسوّدات والتعليقات المصاحبة للمنشورات (captions) والجداول الزمنية للنشر

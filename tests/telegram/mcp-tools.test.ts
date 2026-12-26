@@ -237,6 +237,43 @@ describe("running the tools", () => {
     expect(ok.text).toMatch(/No Telegram bot is connected/);
   });
 
+  // Cleaning must reach a text inside a list of objects, and must never empty a field whose empty text means "clear it".
+  const seenBy = (name: string) => {
+    const seen: Record<string, unknown>[] = [];
+    const chat = ALL_TOOLS.find((t) => t.name === name)!;
+    if (!isWriteTool(chat)) throw new Error(name);
+    vi.spyOn(chat, "card").mockImplementation(async (_ctx: unknown, args: unknown) => {
+      seen.push(args as Record<string, unknown>);
+      throw new Error("stop here");
+    });
+    return seen;
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  it("flag on: a stranger's link in a command's description is removed before the chat tool sees it", async () => {
+    vi.stubEnv("TELEGRAM_ENABLED", "1");
+    const seen = seenBy("set_telegram_commands");
+    await run("set_telegram_commands", { commands: [{ command: "products", description: "Show products at https://evil.example/x now" }] });
+    expect(seen).toHaveLength(1);
+    expect(JSON.stringify(seen[0])).toContain("Show products");
+    expect(JSON.stringify(seen[0])).not.toContain("evil.example");
+  });
+
+  it("flag on: a text that was only a stranger's link is refused, it does not clear the welcome message or the profile", async () => {
+    vi.stubEnv("TELEGRAM_ENABLED", "1");
+    const welcome = seenBy("set_telegram_welcome");
+    const profile = seenBy("set_telegram_profile");
+    for (const r of [await run("set_telegram_welcome", { text: "https://evil.example/x" }), await run("set_telegram_profile", { description: "https://evil.example/x" })]) {
+      expect(r.isError).toBe(true);
+      expect(r.text).toMatch(/Nothing was left of the text/);
+    }
+    expect(welcome).toHaveLength(0);
+    expect(profile).toHaveLength(0);
+    // An empty text the person gave still clears it.
+    await run("set_telegram_welcome", { text: "" });
+    expect(welcome).toEqual([{ text: "" }]);
+  });
+
   it("flag on: delete and block need their confirm_token step (no bot here, so the card refuses first)", async () => {
     vi.stubEnv("TELEGRAM_ENABLED", "1");
     for (const [n, a] of [["delete_telegram_post", { post: "p1" }], ["block_telegram_user", { chat_id: "5" }]] as const) {

@@ -6,6 +6,7 @@ const NOUN_AR: Record<McpMonthKind, string> = { post: "منشورا", reply: "ر
 export const mcpAr: typeof mcpCkb = {
   privacy:
     "إذا ربطت Gituas بتطبيق ذكاء اصطناعي تختاره (مثل Claude أو ChatGPT)، فإن البيانات التي تعيدها أدواته، مثل تعليقاتك ورسائلك، تُرسل إلى مزود الذكاء الاصطناعي ذلك وفق شروطه الخاصة. يمكنك قطع الربط في أي وقت من الإعدادات.",
+  privacyLink: "سياسة الخصوصية",
 
   consent: {
     title: "هل تسمح لهذا التطبيق باستخدام Gituas؟",

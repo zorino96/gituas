@@ -12,7 +12,7 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">سڕینەوەی داتا</h1>
-      <Updated label="دوایین نوێکردنەوە" date="10ی تشرینی یەکەمی 2026" />
+      <Updated label="دوایین نوێکردنەوە" date="26ی کانوونی یەکەمی 2026" />
 
       <P>
         ئەمە وەرگێڕانێکە تەنها بۆ ئاسانکاری. وەشانی ئینگلیزی (
@@ -46,7 +46,9 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
           Gituas: <ExtLink href="https://gituas.com/app/settings">gituas.com/app/settings</ExtLink> بۆ
           پەیجەکانی Facebook، Instagram، TikTok و YouTube، و{" "}
           <ExtLink href="https://gituas.com/app/whatsapp">gituas.com/app/whatsapp</ExtLink> بۆ
-          ژمارەی WhatsApp ی خۆت.
+          ژمارەی WhatsApp ی خۆت، و{" "}
+          <ExtLink href="https://gituas.com/app/telegram">gituas.com/app/telegram</ExtLink> بۆ بۆتی
+          Telegram ـت.
         </LI>
 
       </UL>
@@ -60,6 +62,18 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
         <ExtLink href="https://myaccount.google.com/permissions">ڕێپێدانەکانی ئەکاونتی Google</ExtLink>
         ی خۆت). پاشان پەیوەندییەکە دەستبەجێ کار ناکات؛ بۆ ئەوەی ئەو داتایانەی لێیەوە هەڵمانگرتوون
         بسڕدرێنەوە، لە ڕێکخستنەکاندا بیپچڕێنە، یان داوامان لێ بکە.
+      </P>
+      <P>
+        <Strong>WhatsApp.</Strong> پچڕاندنی ژمارەکەت ئەو کۆنتاکتی تەلەفۆن و چاتانەش دەسڕێتەوە کە لە ئەپی
+        WhatsApp Business ـەوە هێنراون. کۆپیی ئەو وێنە، ڤیدیۆ و بەڵگەنامانە ناسڕێتەوە کە کڕیاران
+        ناردوویانن؛ داوامان لێ بکە بیانسڕینەوە.
+      </P>
+      <P>
+        <Strong>Telegram.</Strong> پچڕاندنی بۆتەکەت دەستبەجێ ئەمانە دەسڕێتەوە: تۆکنە هەڵگیراوەکەی بۆتەکە،
+        گفتوگۆکان لەگەڵ کڕیارەکانت، تۆماری ئەو کەسانەی نامەیان بۆ بۆتەکە نووسیوە، لیستی کەناڵ و گرووپەکانت
+        و ژمارەی ئەندامەکانیان، تۆماری ئەو پۆستانەی Gituas لەوێ بڵاویکردوونەتەوە، نامەی بەخێرهاتن و چاتی
+        ئاگادارکردنەوەکەت. کۆپیی ئەو فایلانە ناسڕێتەوە کە کڕیاران ناردوویانن؛ داوامان لێ بکە بیانسڕینەوە.
+        هیچ شتێک لە خودی Telegram ـدا ناسڕێتەوە.
       </P>
 
       <H2>هەموو ئەکاونتەکەت بسڕەوە</H2>
@@ -77,9 +91,12 @@ export default function Body({ code = null, doneAt = null }: { code?: string | n
         <LI>پڕۆفایلی ئەکاونتەکەت (ناو، ئیمەیڵ، وێنە، و ناسنامەکانی چوونەژوورەوە لە Google یان GitHub).</LI>
         <LI>
           هەموو تۆکن و داتای پڕۆفایلی ئەکاونتە بەستراوەکان: پەیجەکانی Facebook، Instagram،
-          TikTok، YouTube، WhatsApp، و لە پلانە کۆنەکاندا X، LinkedIn و Reddit.
+          TikTok، YouTube، WhatsApp، Telegram، و لە پلانە کۆنەکاندا X، LinkedIn و Reddit.
         </LI>
-        <LI>کۆمێنت، نامە ڕاستەوخۆکان و نامەکانی WhatsApp کە لە ئەکاونتەکانتەوە هەڵمانگرتوون.</LI>
+        <LI>
+          کۆمێنت، نامە ڕاستەوخۆکان و نامەکانی WhatsApp و Telegram کە لە ئەکاونتەکانتەوە هەڵمانگرتوون،
+          ئەو فایلانەی کڕیاران لەگەڵیان ناردوویانن، و کۆنتاکتەکانی تەلەفۆنی WhatsApp ـت.
+        </LI>
         <LI>بەرهەم، داواکاری (order) و زانیاری کڕیارەکان لە دوکانەکەتدا.</LI>
         <LI>
           ڕەشنووس، کەپشن، خشتەی بڵاوکردنەوە، ڤیدیۆ، و ئەو وێنە و کلیپانەی

@@ -137,6 +137,10 @@ export async function disconnectBot(storeId: string, tenantId: string): Promise<
 
   const token = await tgTokenFor({ tenantId, tgBotId: oldBotId });
   if (token) await deleteWebhook(token).catch(() => undefined);
+  // The buyers' chats go with the bot, as the privacy policy promises. They are deleted here, by the shop's own id and before the bot's id is
+  // cleared: forgetStoredMessages, which the callers run afterwards for the rest, finds a shop by that id. If this fails, the bot is still
+  // connected here and the person can disconnect again.
+  await db.conversationMessage.deleteMany({ where: { storeId, platform: "TELEGRAM" } });
   await db.oAuthCredential.deleteMany({ where: { tenantId, provider: "TELEGRAM", providerAccountId: oldBotId } });
   await db.store.update({
     where: { id: storeId },

@@ -12,7 +12,7 @@ import { db } from "@/lib/db";
 import { dailyAllowance, readBoostCache, REANALYSE_MS, withTikTokBrief, writeBoostCache, type SavedTikTokBrief } from "@/lib/boost/cache";
 import type { Lang } from "@/lib/i18n/lang";
 import { CITIES } from "@/lib/orders/cities";
-import { parseAiAudience } from "@/lib/orders/ai-audience";
+import { keptAudience, parseAiAudience } from "@/lib/orders/ai-audience";
 import { loadAutopilotSignals } from "@/lib/orders/audience";
 import { isOutsideShop } from "@/lib/workspace/outside";
 import { BUDGET_IQD, DAYS, parseTikTokPostUrl, validateBrief, type TikTokBrief } from "./tiktok-brief";
@@ -86,7 +86,7 @@ async function context(tenantId: string, i: { about: string; handle: string | nu
     db.tenant.findUnique({ where: { id: tenantId }, select: { name: true } }),
     db.brandKit.findUnique({ where: { tenantId }, select: { tagline: true, deliveryNote: true } }),
     loadAutopilotSignals(tenantId),
-    db.audienceInsight.findUnique({ where: { tenantId }, select: { data: true } }),
+    db.audienceInsight.findUnique({ where: keptAudience(tenantId), select: { data: true } }),
   ]);
   const ai = insight ? parseAiAudience(insight.data) : null;
   const cityName = (code: string) => CITIES.find((c) => c.code === code)?.en ?? code;

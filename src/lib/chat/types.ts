@@ -53,6 +53,10 @@ export interface ToolCtx {
    * Confirm builds its own context), a tool that needs it reads the thread's last message itself (latestAttachmentIds in tools/writes-common.ts).
    */
   latestAttachments?: readonly string[];
+  /** false: opening a conversation hears no voice note, it shows only words already stored (/mcp for ChatGPT's directory plugin). Left out: it hears, as the chat does. */
+  hearVoice?: boolean;
+  /** false: a WhatsApp message with a file carries no link to it (same caller). Left out: it does. */
+  mediaLinks?: boolean;
   /** Epoch ms: the tool must be finished by then (the request has a 60 s limit). */
   deadline: number;
 }

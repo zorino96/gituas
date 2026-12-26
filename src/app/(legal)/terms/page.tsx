@@ -11,7 +11,7 @@ export default function TermsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "terms") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Terms of Service</h1>
       <Translations page="terms" />
-      <Updated date="December 23, 2026" />
+      <Updated date="December 26, 2026" />
 
       <Lead>
         These Terms govern your access to and use of Gituas (gituas.com). By creating an account or
@@ -21,7 +21,7 @@ export default function TermsPage() {
       <H2>1. The service</H2>
       <P>
         Gituas connects to the social accounts you authorize (Facebook Pages, Instagram, TikTok,
-        YouTube and WhatsApp Business), publishes the posts and videos you choose, and answers
+        YouTube, WhatsApp Business and your own Telegram bot), publishes the posts and videos you choose, and answers
         comments and messages from your buyers, by hand or automatically under the settings you
         configure. Gituas uses AI to help write content and replies.
       </P>
@@ -35,7 +35,7 @@ export default function TermsPage() {
 
       <H2>3. Connected third-party accounts</H2>
       <P>
-        When you connect a platform such as Facebook, Instagram, WhatsApp, TikTok or YouTube, you
+        When you connect a platform such as Facebook, Instagram, WhatsApp, Telegram, TikTok or YouTube, you
         authorize Gituas to act on your behalf within the scopes you grant. You remain bound by each
         platform&rsquo;s own terms — including the{" "}
         <ExtLink href="https://www.tiktok.com/legal/page/global/terms-of-service/en">
@@ -129,7 +129,7 @@ export default function TermsPage() {
       </P>
       <P>
         <Strong>Replies to your customers.</Strong> Automatic replies to your customers&rsquo; comments
-        and messages, on Facebook, Instagram and WhatsApp, are limited to the business of your shop.
+        and messages, on Facebook, Instagram, WhatsApp and Telegram, are limited to the business of your shop.
         Platform rules (Meta&rsquo;s and, for WhatsApp, the WhatsApp Business Solution Terms) require
         this, and it also protects your shop from instructions inserted into a customer&rsquo;s
         message. They do not form part of the open conversation you hold with the assistant.

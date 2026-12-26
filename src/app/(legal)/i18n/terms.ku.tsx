@@ -10,7 +10,7 @@ export default function Body() {
       {/* The shared <Updated> component prints an English label and uses letter-spacing
           (which breaks Arabic-script joining), so the same line is rendered here in Kurdish. */}
       <p className="font-mono text-xs text-fg-dim mb-10">
-        دوایین نوێکردنەوە · 23ی کانوونی یەکەمی 2026
+        دوایین نوێکردنەوە · 26ی کانوونی یەکەمی 2026
       </p>
 
       <P>
@@ -27,7 +27,7 @@ export default function Body() {
       <H2>1. خزمەتگوزارییەکە</H2>
       <P>
         Gituas دەبەسترێتەوە بەو هەژمارە کۆمەڵایەتییانەی تۆ مۆڵەتیان پێدەدەیت (پەڕەکانی Facebook،
-        Instagram، TikTok، YouTube و WhatsApp Business)، ئەو پۆست و ڤیدیۆیانە بڵاودەکاتەوە کە تۆ
+        Instagram، TikTok، YouTube، WhatsApp Business و بۆتی Telegram ـی خۆت)، ئەو پۆست و ڤیدیۆیانە بڵاودەکاتەوە کە تۆ
         هەڵیدەبژێریت، و وەڵامی کۆمێنت و پەیامەکانی کڕیارەکانت دەداتەوە، بە دەست یان بە شێوەی خۆکار بەپێی
         ئەو ڕێکخستنانەی تۆ دایدەنێیت. Gituas ژیری دەستکرد (AI) بەکاردەهێنێت بۆ یارمەتیدان لە نووسینی ناوەڕۆک و وەڵامەکان.
       </P>
@@ -41,7 +41,7 @@ export default function Body() {
 
       <H2>3. هەژمارە بەستراوەکانی لایەنی سێیەم</H2>
       <P>
-        کاتێک پلاتفۆرمێکی وەک Facebook، Instagram، WhatsApp، TikTok یان YouTube دەبەستیتەوە، مۆڵەت بە
+        کاتێک پلاتفۆرمێکی وەک Facebook، Instagram، WhatsApp، Telegram، TikTok یان YouTube دەبەستیتەوە، مۆڵەت بە
         Gituas دەدەیت بە ناوی تۆوە کار بکات لە چوارچێوەی ئەو مۆڵەتانەی پێیدەدەیت. تۆ هەر پابەندی مەرجەکانی
         خودی هەر پلاتفۆرمێک دەمێنیتەوە — لەوانە{" "}
         <ExtLink href="https://www.tiktok.com/legal/page/global/terms-of-service/en">
@@ -139,7 +139,7 @@ export default function Body() {
       </P>
       <P>
         <Strong>وەڵامدانەوەی کڕیارەکانت.</Strong> وەڵامە خۆکارەکان بۆ کۆمێنت و نامەی کڕیارەکانت لە
-        Facebook و Instagram و WhatsApp، سنووردارن بە کاروباری دوکانەکەت. ڕێساکانی پلاتفۆرم
+        Facebook و Instagram و WhatsApp و Telegram، سنووردارن بە کاروباری دوکانەکەت. ڕێساکانی پلاتفۆرم
         (ڕێساکانی Meta، و بۆ WhatsApp مەرجەکانی WhatsApp Business Solution) ئەمەیان داوا کردووە،
         هەروەها دوکانەکەت دەپارێزێت لەو ڕێنماییانەی لە نامەی کڕیارێکدا دەچێنرێن. ئەمانە بەشێک نین
         لەو گفتوگۆ کراوەیەی لەگەڵ یاریدەدەرەکە دەیکەیت.

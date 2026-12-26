@@ -40,6 +40,23 @@ export function clientFamily(redirectUris: readonly string[]): ClientFamily | un
   return isOpenAi ? "openai" : undefined;
 }
 
+/**
+ * True for OpenAI's directory plugin (its scanner, its reviewers, and everybody who adds Gituas from the directory): its OAuth client returns
+ * to https://chatgpt.com/connector/oauth/<id>. A person who added Gituas by its address returns to /connector_platform_oauth_redirect, and a
+ * client that registered both is not the plugin. Only the plugin gets the strict face (openai-plugin.ts).
+ */
+export function isOpenAiPlugin(redirectUris: readonly string[]): boolean {
+  const paths = redirectUris.flatMap((uri) => {
+    try {
+      const u = new URL(uri);
+      return u.protocol === "https:" && u.hostname === "chatgpt.com" ? [u.pathname] : [];
+    } catch {
+      return [];
+    }
+  });
+  return paths.some((p) => p.startsWith("/connector/oauth/")) && !paths.includes("/connector_platform_oauth_redirect");
+}
+
 /** True when the client registered with an address of Claude's own sites (claude.ai, the desktop and phone apps and Claude Code's account connectors all use it). */
 export function isClaudeClient(redirectUris: readonly string[]): boolean {
   return redirectUris.some((uri) => {

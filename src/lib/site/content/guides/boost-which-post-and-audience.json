@@ -7,10 +7,10 @@
   "title": "Which Post Should a Small Shop Boost, and Who Should See It?",
   "metaTitle": "Which Post to Boost and Who Should See It | Gituas",
   "metaDescription": "How a small shop picks the post to boost, the platform, the audience and a daily budget, using its own comments, messages and orders.",
-  "answer": "Boost a post that already draws comments, messages and orders, and show it to people who match your own buyers. Gituas (Kurdish: گیتواس) suggests the post, platform, audience and a daily budget, learning cities and interests from your own messages and orders. Age comes from Instagram follower data or a platform default. You buy the ad in Meta's own tools.",
+  "answer": "Boost a post that already draws comments, messages and orders, and show it to people who match your own buyers. Gituas (Kurdish: گیتواس) suggests the post, platform, audience and a daily budget, learning cities and interests from the public comments on your posts and your orders. Age comes from Instagram follower data or a platform default. You buy the ad in Meta's own tools.",
   "keyPoints": [
    "Boost a post that already draws comments, messages and orders.",
-   "The cities and interests are learned from the shop's own messages and orders, at group level only; the age range comes from Instagram follower data or a platform default.",
+   "The cities and interests are learned from the public comments on the shop's posts and its orders, at group level only; the age range comes from Instagram follower data or a platform default.",
    "Gituas suggests a platform and a daily budget.",
    "Boost analyses are AI features, paid from the workspace's AI credit: Basic, Pro and Max include ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} a month.",
    "The ad is bought in Meta's own tools, and paying for Meta ads in Iraq needs an international card."
@@ -40,10 +40,10 @@
    {
     "h2": "Who should see the boosted post?",
     "paragraphs": [
-     "People who look like the shop's own buyers. Gituas learns the cities and interests from the shop's own messages and orders, not from a general list.",
-     "From those messages and orders it builds a picture of the buyers: the cities they order from and the interests they show. The age range comes from your own Instagram followers when Instagram shares that data, and from a typical range for the platform otherwise.",
+     "People who look like the shop's own buyers. Gituas learns the cities and interests from the public comments on the shop's posts and its orders, not from a general list.",
+     "From those comments and orders it builds a picture of the buyers: the cities they order from and the interests they show. The age range comes from your own Instagram followers when Instagram shares that data, and from a typical range for the platform otherwise.",
      "The picture is at group level. It shows patterns across buyers, such as which cities stand out, and never a profile of one person.",
-     "The audience advice then names the cities, ages and interests to choose when the ad is set up. A shop with few messages and orders gives the advice little to learn from."
+     "The audience advice then names the cities, ages and interests to choose when the ad is set up. A shop with few comments and orders gives the advice little to learn from."
     ]
    },
    {
@@ -84,7 +84,7 @@
      "Gituas is an AI assistant for shops and businesses that sell on Facebook and Instagram. It answers comments and messages in Kurdish, Arabic and English, collects orders, and makes video ads and pictures with AI."
     ],
     "bullets": [
-     "Own data only. The cities and interests are learned from the shop's own messages and orders, so a shop with few of them gives the advice little to go on. The age range comes from Instagram follower data or a typical range for the platform.",
+     "Own data only. The cities and interests are learned from the public comments on the shop's posts and its orders, so a shop with few of them gives the advice little to go on. The age range comes from Instagram follower data or a typical range for the platform.",
      "No ad payment. Paying for ads on Meta in Iraq needs an international card, and the ad is bought in Meta's own tools.",
      "No promise of sales. The advice points to a post and an audience; it does not predict results or sales.",
      "The owner decides. Gituas does not replace the owner's judgement about what to boost and how much to spend."
@@ -98,7 +98,7 @@
    },
    {
     "q": "Does Gituas look at individual buyers?",
-    "a": "It reads each message to answer it, and, to build the audience picture, a batch of recent messages with phone numbers, @handles, links and emails removed. The picture it shows you is about groups (cities, interests, common questions); it never builds or shows a profile of one person. Messages are processed by the AI providers named in the privacy policy."
+    "a": "It reads each message to answer it. The audience picture is built from a batch of recent public comments, with phone numbers, @handles, links and emails removed, and never from the words of private messages. The picture it shows you is about groups (cities, interests, common questions); it never builds or shows a profile of one person. Messages and comments are processed by the AI providers named in the privacy policy."
    },
    {
     "q": "Can a shop on the Free plan use Boost advice?",
@@ -139,10 +139,10 @@
   "title": "دوکانێکی بچووک کام پۆست بووست بکات، و پۆستەکە بۆ کێ نیشان بدرێت؟",
   "metaTitle": "کام پۆست بووست بکرێت و بۆ کێ نیشان بدرێت | گیتواس",
   "metaDescription": "چۆن دوکانێکی بچووک پۆستی بووست، پلاتفۆرم، بینەر و بودجەی ڕۆژانە هەڵدەبژێرێت، بە پشتبەستن بە کۆمێنت و نامە و داواکارییەکانی خۆی.",
-  "answer": "پۆستێک بووست بکە کە پێشتر کۆمێنت و نامە و داواکاری بۆ هاتووە، و نیشانی ئەو کەسانە بدە کە لە کڕیارەکانی خۆت دەچن. گیتواس (Gituas) پۆست و پلاتفۆرم و بینەر و بودجەی ڕۆژانە پێشنیار دەکات، و شار و حەزەکان لە نامە و داواکارییەکانی خۆتەوە فێر دەبێت. ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامەوە یان ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت. ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
+  "answer": "پۆستێک بووست بکە کە پێشتر کۆمێنت و نامە و داواکاری بۆ هاتووە، و نیشانی ئەو کەسانە بدە کە لە کڕیارەکانی خۆت دەچن. گیتواس (Gituas) پۆست و پلاتفۆرم و بینەر و بودجەی ڕۆژانە پێشنیار دەکات، و شار و حەزەکان لە کۆمێنتی ژێر پۆستەکانت و داواکارییەکانتەوە فێر دەبێت. ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامەوە یان ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت. ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
   "keyPoints": [
    "پۆستێک بووست بکە کە پێشتر کۆمێنت و نامە و داواکاری بۆ هاتووە.",
-   "شار و حەز و خولیاکان لە نامە و داواکارییەکانی خودی دوکانەکە فێر دەبن، تەنها لەسەر ئاستی گرووپ، نەک کەسێک بە تەنها؛ ڕێژەی تەمەن لە داتای شوێنکەوتووانی ئینستاگرامەوە یان لە ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت.",
+   "شار و حەز و خولیاکان لە کۆمێنتی گشتی و داواکارییەکانی خودی دوکانەکە فێر دەبن، تەنها لەسەر ئاستی گرووپ، نەک کەسێک بە تەنها؛ ڕێژەی تەمەن لە داتای شوێنکەوتووانی ئینستاگرامەوە یان لە ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت.",
    "گیتواس پلاتفۆرمێک و بودجەیەکی ڕۆژانە پێشنیار دەکات.",
    "شیکاریی بووست تایبەتمەندیی AIیە و لە باڵانسی AIی شوێنی کار دەدرێت: بنەڕەت، پرۆ و ماکس مانگانە {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار لەخۆ دەگرن.",
    "ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕدرێت، و دانی پارەی ڕیکلامی میتا لە عێراق کارتی نێودەوڵەتی دەوێت."
@@ -172,10 +172,10 @@
    {
     "h2": "پۆستە بووستکراوەکە بۆ کێ نیشان بدرێت؟",
     "paragraphs": [
-     "بۆ ئەو کەسانەی لە کڕیارەکانی خودی دوکانەکە دەچن. گیتواس شار و حەز و خولیاکان لە نامە و داواکارییەکانی خودی دوکانەکەوە فێر دەبێت، نەک لە لیستێکی گشتییەوە.",
-     "لەو نامە و داواکاریانەوە وێنەیەکی گشتی لە کڕیاران دروست دەکات: ئەو شارانەی داواکارییان لێوە دێت و ئەو حەز و خولیایانەی نیشانیان دەدەن. ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام زانیاری دەدات، ئەگەرنا ڕێژەیەکی باوی ئەو پلاتفۆرمەیە.",
+     "بۆ ئەو کەسانەی لە کڕیارەکانی خودی دوکانەکە دەچن. گیتواس شار و حەز و خولیاکان لە کۆمێنتی گشتی و داواکارییەکانی خودی دوکانەکەوە فێر دەبێت، نەک لە لیستێکی گشتییەوە.",
+     "لەو کۆمێنت و داواکاریانەوە وێنەیەکی گشتی لە کڕیاران دروست دەکات: ئەو شارانەی داواکارییان لێوە دێت و ئەو حەز و خولیایانەی نیشانیان دەدەن. ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام زانیاری دەدات، ئەگەرنا ڕێژەیەکی باوی ئەو پلاتفۆرمەیە.",
      "ئەم وێنەیە لەسەر ئاستی گرووپە. شێوازە هاوبەشەکانی نێوان کڕیاران نیشان دەدات، وەک ئەوەی کام شار دیارترن، و هەرگیز پرۆفایلی یەک کەس نییە.",
-     "پاشان پێشنیاری بینەر ئەو شار و تەمەن و حەز و خولیایانە دیاری دەکات کە لە کاتی دانانی ڕیکلامەکەدا هەڵیان بژێریت. دوکانێک کە نامە و داواکاری کەمی هەیە، شتێکی کەم دەداتە پێشنیارەکە بۆ ئەوەی لێی فێر بێت."
+     "پاشان پێشنیاری بینەر ئەو شار و تەمەن و حەز و خولیایانە دیاری دەکات کە لە کاتی دانانی ڕیکلامەکەدا هەڵیان بژێریت. دوکانێک کە کۆمێنت و داواکاری کەمی هەیە، شتێکی کەم دەداتە پێشنیارەکە بۆ ئەوەی لێی فێر بێت."
     ]
    },
    {
@@ -216,7 +216,7 @@
      "گیتواس یاریدەدەرێکی زیرەکی دەستکردە بۆ ئەو دوکان و کار و بارانەی لەسەر فەیسبووک و ئینستاگرام دەفرۆشن. وەڵامی کۆمێنت و نامەکان بە کوردی و عەرەبی و ئینگلیزی دەداتەوە، داواکاری کۆ دەکاتەوە، و بە زیرەکی دەستکرد ڤیدیۆی ڕیکلام و وێنە دروست دەکات."
     ],
     "bullets": [
-     "تەنها داتای خودی دوکانەکە. گیتواس شار و حەز و خولیاکان لە نامە و داواکارییەکانی خودی دوکانەکە فێر دەبێت، بۆیە دوکانێک کە نامە و داواکاری کەمی هەیە، شتێکی کەم دەداتە پێشنیارەکە. ڕێژەی تەمەن لە داتای شوێنکەوتووانی ئینستاگرامەوە یان لە ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت.",
+     "تەنها داتای خودی دوکانەکە. گیتواس شار و حەز و خولیاکان لە کۆمێنتی گشتی و داواکارییەکانی خودی دوکانەکە فێر دەبێت، بۆیە دوکانێک کە کۆمێنت و داواکاری کەمی هەیە، شتێکی کەم دەداتە پێشنیارەکە. ڕێژەی تەمەن لە داتای شوێنکەوتووانی ئینستاگرامەوە یان لە ڕێژەیەکی باوی پلاتفۆرمەکەوە دێت.",
      "پارەی ڕیکلام لە گیتواسدا نادرێت. دانی پارەی ڕیکلام لە میتا لە عێراق کارتی نێودەوڵەتی دەوێت، و ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕدرێت.",
      "بەڵێنی فرۆشتن نییە. پێشنیارەکە پۆستێک و بینەرێک نیشان دەدات؛ ئەنجام و فرۆشتن پێشبینی ناکات.",
      "بڕیار لای خاوەن دوکانە. گیتواس شوێنی بڕیاری خاوەن دوکان ناگرێتەوە لەبارەی ئەوەی چی بووست بکرێت و چەند خەرج بکرێت."
@@ -230,7 +230,7 @@
    },
    {
     "q": "ئایا گیتواس تەماشای کڕیارە تاکەکان دەکات؟",
-    "a": "بۆ وەڵامدانەوە هەر نامەیەک دەخوێنێتەوە، و بۆ دروستکردنی وێنەی بینەر کۆمەڵێک نامەی نوێ دەخوێنێتەوە کە ژمارەی تەلەفۆن و ناوی @ و لینک و ئیمەیڵیان لێ لابراوە. ئەوەی نیشانی دەدات تەنها لەسەر ئاستی گرووپە (شار، حەز و خولیا، پرسیارە باوەکان) و هەرگیز پرۆفایلی یەک کەس دروست ناکات یان نیشان نادات. نامەکان لەلایەن دابینکەرانی زیرەکی دەستکرد کە لە سیاسەتی تایبەتمەندیدا ناوبراون پرۆسێس دەکرێن."
+    "a": "بۆ وەڵامدانەوە هەر نامەیەک دەخوێنێتەوە. بەڵام وێنەی بینەر تەنها لە کۆمەڵێک کۆمێنتی گشتیی نوێوە دروست دەکات، کە ژمارەی تەلەفۆن و ناوی @ و لینک و ئیمەیڵیان لێ لابراوە، و هەرگیز لە دەقی نامە تایبەتەکانەوە نا. ئەوەی نیشانی دەدات تەنها لەسەر ئاستی گرووپە (شار، حەز و خولیا، پرسیارە باوەکان) و هەرگیز پرۆفایلی یەک کەس دروست ناکات یان نیشان نادات. نامە و کۆمێنتەکان لەلایەن دابینکەرانی زیرەکی دەستکرد کە لە سیاسەتی تایبەتمەندیدا ناوبراون پرۆسێس دەکرێن."
    },
    {
     "q": "ئایا دوکانێک لەسەر پلانی بەخۆڕایی دەتوانێت پێشنیاری بووست بەکار بێنێت؟",
@@ -271,10 +271,10 @@
   "title": "أي منشور يجب أن يروّج له المتجر الصغير، ومن يجب أن يراه؟",
   "metaTitle": "ترويج منشور فيسبوك وإنستغرام: أي منشور ولمن يظهر؟",
   "metaDescription": "كيف يختار المتجر الصغير المنشور الذي يروّج له، والمنصة والجمهور والميزانية اليومية، اعتماداً على تعليقاته ورسائله وطلباته.",
-  "answer": "روّج لمنشور يجذب أصلاً تعليقات ورسائل وطلبات، واعرضه على أشخاص يشبهون زبائنك من حيث المدينة والاهتمامات، ضمن فئة عمرية مناسبة. يقترح Gituas أي منشور يستحق الترويج، والمنصة، والجمهور، وميزانية يومية. ويتعرّف على المدن والاهتمامات من رسائل المتجر وطلباته، أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. أما الإعلان فيُشترى من أدوات Meta نفسها.",
+  "answer": "روّج لمنشور يجذب أصلاً تعليقات ورسائل وطلبات، واعرضه على أشخاص يشبهون زبائنك من حيث المدينة والاهتمامات، ضمن فئة عمرية مناسبة. يقترح Gituas أي منشور يستحق الترويج، والمنصة، والجمهور، وميزانية يومية. ويتعرّف على المدن والاهتمامات من التعليقات العامة على منشورات المتجر ومن طلباته، أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. أما الإعلان فيُشترى من أدوات Meta نفسها.",
   "keyPoints": [
    "روّج لمنشور يجذب أصلاً تعليقات ورسائل وطلبات.",
-   "يتعرّف Gituas على المدن والاهتمامات من رسائل المتجر وطلباته، وعلى مستوى المجموعات فقط؛ وتأتي الفئة العمرية من بيانات متابعي إنستغرام أو من نطاق شائع للمنصة.",
+   "يتعرّف Gituas على المدن والاهتمامات من التعليقات العامة على منشورات المتجر ومن طلباته، وعلى مستوى المجموعات فقط؛ وتأتي الفئة العمرية من بيانات متابعي إنستغرام أو من نطاق شائع للمنصة.",
    "يقترح Gituas منصة وميزانية يومية.",
    "تحليلات الترويج ميزة ذكاء اصطناعي تُدفع من رصيد مساحة العمل: تشمل الأساسية والاحترافية وماكس {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار شهرياً.",
    "يُشترى الإعلان من أدوات Meta نفسها، ويحتاج دفع إعلانات Meta في العراق إلى بطاقة دولية."
@@ -304,10 +304,10 @@
    {
     "h2": "لمن يجب أن يظهر المنشور المروَّج؟",
     "paragraphs": [
-     "لأشخاص يشبهون زبائن المتجر الفعليين. يتعلم Gituas المدن والاهتمامات من رسائل المتجر وطلباته، لا من قائمة عامة.",
-     "من تلك الرسائل والطلبات يبني صورة عن الزبائن: المدن التي يطلبون منها والاهتمامات التي يُظهرونها. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّر إنستغرام هذه البيانات، وإلا فمن نطاق شائع للمنصة.",
+     "لأشخاص يشبهون زبائن المتجر الفعليين. يتعلم Gituas المدن والاهتمامات من التعليقات العامة على منشورات المتجر ومن طلباته، لا من قائمة عامة.",
+     "من تلك التعليقات والطلبات يبني صورة عن الزبائن: المدن التي يطلبون منها والاهتمامات التي يُظهرونها. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّر إنستغرام هذه البيانات، وإلا فمن نطاق شائع للمنصة.",
      "الصورة على مستوى المجموعات. تُظهر الأنماط بين الزبائن، مثل المدن التي تبرز، ولا تكوّن ملفاً عن شخص واحد أبداً.",
-     "ثم يحدد اقتراح الجمهور المدن والأعمار والاهتمامات التي تختارها عند إعداد الإعلان. والمتجر الذي لديه رسائل وطلبات قليلة يعطي الاقتراح مادة قليلة ليتعلم منها."
+     "ثم يحدد اقتراح الجمهور المدن والأعمار والاهتمامات التي تختارها عند إعداد الإعلان. والمتجر الذي لديه تعليقات وطلبات قليلة يعطي الاقتراح مادة قليلة ليتعلم منها."
     ]
    },
    {
@@ -348,7 +348,7 @@
      "Gituas مساعد يعمل بالذكاء الاصطناعي للمتاجر والأعمال التي تبيع على فيسبوك وإنستغرام. يرد على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، ويصنع إعلانات فيديو وصوراً بالذكاء الاصطناعي."
     ],
     "bullets": [
-     "بيانات المتجر وحدها. يتعرّف Gituas على المدن والاهتمامات من رسائل المتجر وطلباته، فالمتجر الذي لديه القليل منها يعطي الاقتراح مادة قليلة. وتأتي الفئة العمرية من بيانات متابعي إنستغرام أو من نطاق شائع للمنصة.",
+     "بيانات المتجر وحدها. يتعرّف Gituas على المدن والاهتمامات من التعليقات العامة على منشورات المتجر ومن طلباته، فالمتجر الذي لديه القليل منها يعطي الاقتراح مادة قليلة. وتأتي الفئة العمرية من بيانات متابعي إنستغرام أو من نطاق شائع للمنصة.",
      "لا يدفع Gituas ثمن الإعلان. دفع إعلانات Meta في العراق يحتاج إلى بطاقة دولية، ويُشترى الإعلان من أدوات Meta نفسها.",
      "لا وعد بالمبيعات. يشير الاقتراح إلى منشور وجمهور، ولا يتنبأ بالنتائج أو المبيعات.",
      "القرار لصاحب المتجر. لا يحل Gituas محل تقدير صاحب المتجر فيما يروّج له وكم ينفق."
@@ -362,7 +362,7 @@
    },
    {
     "q": "هل ينظر Gituas إلى كل زبون على حدة؟",
-    "a": "يقرأ كل رسالة ليردّ عليها، ولبناء صورة الجمهور يقرأ دفعة من الرسائل الحديثة بعد إزالة أرقام الهاتف والمعرّفات (@) والروابط والبريد الإلكتروني. والصورة التي يعرضها عن مجموعات (مدن واهتمامات وأسئلة شائعة)، ولا يبني ملفاً عن شخص واحد. تُعالَج الرسائل لدى مزوّدي الذكاء الاصطناعي المذكورين في سياسة الخصوصية."
+    "a": "يقرأ كل رسالة ليردّ عليها. أما صورة الجمهور فيبنيها من دفعة من التعليقات العامة الحديثة بعد إزالة أرقام الهاتف والمعرّفات (@) والروابط والبريد الإلكتروني، ولا يبنيها أبداً من نصوص الرسائل الخاصة. والصورة التي يعرضها عن مجموعات (مدن واهتمامات وأسئلة شائعة)، ولا يبني ملفاً عن شخص واحد. تُعالَج الرسائل والتعليقات لدى مزوّدي الذكاء الاصطناعي المذكورين في سياسة الخصوصية."
    },
    {
     "q": "هل يمكن لمتجر في الخطة المجانية استخدام اقتراحات الترويج؟",

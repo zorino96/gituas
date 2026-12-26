@@ -1,6 +1,7 @@
 // Analyse ONE published post for boosting: the AI sees the post itself (picture or video and its
-// caption) and how people reacted — likes, comments, buyer messages about its product, and the
-// buyers who already ordered from it — next to the shop's product, brand and buyer cities.
+// caption) and how people reacted — likes, comments, how many buyers wrote about its product, and the
+// buyers who already ordered from it — next to the shop's product, brand and buyer cities. Private
+// messages are only counted: the privacy policy says their words are not used for advertising.
 // Names, numbers and @handles are scrubbed from every text before it reaches the AI.
 
 import { db } from "@/lib/db";
@@ -28,14 +29,13 @@ export function sampleLines(texts: (string | null | undefined)[], max = SAMPLE):
 }
 
 /** The reaction block the AI reads as evidence. */
-export function evidenceLines(e: { createdAt: string | null; likes: number | null; comments: string[]; commentCount: number; messages: string[]; messageCount: number; orders: number; cities: string[]; productName: string | null }): string[] {
+export function evidenceLines(e: { createdAt: string | null; likes: number | null; comments: string[]; commentCount: number; messageCount: number; orders: number; cities: string[]; productName: string | null }): string[] {
   const block = (title: string, lines: string[]) => (lines.length ? [title, ...lines.map((l) => `- ${l}`)] : []);
   return [
     `PUBLISHED: ${e.createdAt ?? "unknown"}; LIKES: ${e.likes ?? "unknown"}; COMMENTS: ${e.commentCount}`,
     e.productName ? `LINKED PRODUCT: ${e.productName}` : "LINKED PRODUCT: none (the shop has not linked a product to this post)",
     ...block(`COMMENTS (sample of ${e.comments.length}, newest first):`, e.comments),
     `BUYER MESSAGES ABOUT THIS PRODUCT (last ${BOOST_DAYS} days): ${e.messageCount}`,
-    ...block("MESSAGES (sample):", e.messages),
     `ORDERS FROM THIS POST OR ITS PRODUCT (last ${BOOST_DAYS} days): ${e.orders}${e.cities.length ? `; buyer cities: ${e.cities.join(", ")}` : ""}`,
   ];
 }
@@ -91,16 +91,8 @@ export async function analyzePost(tenantId: string, platform: BoostPlatform, pos
   // Comments on this post that opened an order: there is no relation, so their ids are listed first.
   const postComments = await db.conversationMessage.findMany({ where: { store: { tenantId }, externalThreadId: postId, channelType: "COMMENT" }, select: { id: true }, take: 2000 });
   const commentIds = postComments.map((m) => m.id);
-  const [signals, dms, buyers] = await Promise.all([
+  const [signals, buyers] = await Promise.all([
     postSignals(tenantId, [postId]),
-    productId
-      ? db.conversationMessage.findMany({
-          where: { store: { tenantId }, direction: "INBOUND", channelType: "DM", boundProductId: productId, createdAt: { gt: since } },
-          orderBy: { createdAt: "desc" },
-          take: 60,
-          select: { content: true },
-        })
-      : Promise.resolve([]),
     db.order.findMany({
       where: { tenantId, createdAt: { gt: since }, OR: [...(productId ? [{ productId }] : []), ...(commentIds.length ? [{ sourceMessageId: { in: commentIds } }] : [])] },
       select: { city: true },
@@ -119,7 +111,7 @@ export async function analyzePost(tenantId: string, platform: BoostPlatform, pos
     mediaType,
     productId,
     remoteMedia: true,
-    evidence: evidenceLines({ createdAt, likes, comments, commentCount, messages: sampleLines(dms.map((d) => d.content), 20), messageCount: s.messages, orders: s.orders, cities, productName: s.productName }),
+    evidence: evidenceLines({ createdAt, likes, comments, commentCount, messageCount: s.messages, orders: s.orders, cities, productName: s.productName }),
   });
   if (!advice) return { ok: false, error: "ai" };
   return { ok: true, analysis: { at: new Date().toISOString(), advice, basedOn: { likes, comments: commentCount, messages: s.messages, orders: s.orders } } };

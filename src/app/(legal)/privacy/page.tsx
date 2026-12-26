@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       <H2>1. Who we are</H2>
       <P>
         Gituas lets a business connect its Facebook Pages, Instagram, TikTok and YouTube accounts and
-        its WhatsApp Business number, publish posts and videos to them, and answer comments and
+        its WhatsApp Business number and its Telegram bot, publish posts and videos to them, and answer comments and
         messages from buyers, by hand or automatically. We are the data
         controller for the information described below. For any privacy question, contact us at{" "}
         <ExtLink href="mailto:hello@gituas.com">hello@gituas.com</ExtLink>.
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           <Strong>Connected-account credentials.</Strong> When you connect an account (Facebook Page,
           Instagram, TikTok, YouTube, WhatsApp Business, and on older plans X, LinkedIn or Reddit), we
           receive and store the access and refresh tokens that platform issues. They are encrypted at
-          rest (see &sect;6).
+          rest (see &sect;6). For Telegram it is the bot token you paste in yourself, stored the same way.
         </LI>
         <LI>
           <Strong>Connected-account profile data.</Strong> The account&rsquo;s name, ID and picture, used
@@ -53,8 +53,8 @@ export default function PrivacyPage() {
         </LI>
         <LI>
           <Strong>Buyer comments and messages.</Strong> When you turn on comments, messages or shop
-          automation, we receive the comments on your posts and the direct messages and WhatsApp
-          messages people send to your accounts: the text, any media they attach, and the sender&rsquo;s
+          automation, we receive the comments on your posts and the direct messages, WhatsApp
+          messages and Telegram bot messages people send to your accounts: the text, any media they attach, and the sender&rsquo;s
           name, handle or phone number and ID. We use them to show you the conversation and to send the
           replies you or your automations authorize.
         </LI>
@@ -104,9 +104,29 @@ export default function PrivacyPage() {
         <LI>To communicate with you about your account and changes to the service.</LI>
       </UL>
       <P>
+        <Strong>What Gituas learns from past chats.</Strong> For a shop with smart replies switched on,
+        Gituas looks from time to time at the chats and orders of at most the last 30 days and keeps a
+        short summary: the questions buyers ask most, reply habits that work, the busiest hours, a few
+        tips and counts. The summary is made of fixed labels and numbers, never of anyone&rsquo;s words.
+        To make it, samples of the messages are sent to the AI providers in &sect;5, with links, e-mail
+        addresses, @names and long numbers removed first. It is used as a hint when automatic replies are
+        written. A workspace owner or administrator can erase it on the Auto replies page or in the chat:
+        chats from before that moment are not read for it again, and the chats themselves are kept.
+        Disconnecting a Facebook, Instagram, WhatsApp or
+        Telegram account erases it too.
+      </P>
+      <P>
         We do <Strong>not</Strong> sell personal information, and we never use platform data or buyer
         messages for advertising, profiling, or any purpose other than operating the features you
         turn on.
+      </P>
+      <P>
+        <Strong>Boost advice.</Strong> The Boost page suggests whom to show your own ad to. For that
+        Gituas reads the public comments on your posts, with phone numbers, links, e-mail addresses and
+        @names removed, together with your orders and your page&rsquo;s own figures, and sends them to the
+        AI providers in &sect;5 to write the advice. It describes your buyers only as a group, never one
+        person. The words of private messages are not read for it: only
+        how many there are, at what hours they come and in which language.
       </P>
       <P>
         <Strong>Severe-content filter.</Strong> Before a message in the in-app chat is sent to an AI
@@ -233,22 +253,84 @@ export default function PrivacyPage() {
         and the{" "}
         <ExtLink href="https://business.whatsapp.com/policy">WhatsApp Business Messaging Policy</ExtLink>.
       </P>
+      <P>
+        <Strong>A number that stays on the WhatsApp Business app.</Strong> When you connect such a number,
+        Gituas asks Meta to bring over, once, the contacts saved in that app and its chats of up to the
+        last 180 days: for a contact the name, phone number or WhatsApp ID and username; for a chat the
+        messages, the buyer&rsquo;s and yours, with their times. If you decline to share your chat history,
+        no chats are brought over. From then on Gituas also receives changes to those contacts and the
+        messages you type on your phone. The contacts are used only to show you names and a list; a
+        contact who has not written to you gets nothing from Gituas. Disconnecting the number deletes the
+        contacts and the messages.
+      </P>
+      <P>
+        <Strong>Files.</Strong> Gituas keeps a copy of pictures, videos and documents that buyers send to
+        the number. Disconnecting does not remove these copies; ask us to delete them (see{" "}
+        <InLink href="/data-deletion">Data Deletion</InLink>).
+      </P>
 
       <H2>4d. AI apps you connect (Claude, ChatGPT and others)</H2>
       <P>
         If you choose to connect an AI app such as Claude or ChatGPT to Gituas through our MCP server
         (gituas.com/mcp), you decide which workspace it can reach and which of four permissions it gets:
-        read your data, create posts, reply to comments, and send messages. Only a workspace owner or
-        administrator can allow it. We store the app&rsquo;s name, the permissions you granted and when it
+        read your data, create posts, reply to comments, and send messages. Anyone in your shop&rsquo;s workspace (owner,
+        administrator or staff) can allow it for that workspace, and the app can then do no more than
+        that person&rsquo;s role allows. We store the app&rsquo;s name, the permissions you granted and when it
         was last used, and an access token and a refresh token, kept only as one-way hashes. Access
         tokens last one hour and refresh tokens 30 days. When the app asks, we send it the data that
         permission allows: your connected account names, scheduled posts, comments, direct-message
-        conversations and numbers from your own accounts, never passwords or account tokens. From that moment that data is handled by the AI app under its own terms and privacy
+        conversations and numbers from your own accounts, never passwords or account tokens. Depending on what it asks for, this also
+        includes: the pictures, videos, voice messages and documents that buyers sent you on WhatsApp,
+        Instagram and Messenger; your Telegram chats, channels and posts; the names of the contacts in
+        your WhatsApp Business app, with only the last four digits of their numbers; and what Gituas
+        learned from your past chats (see &sect;3). Files you hand over from the AI app (from its
+        conversation, or through a link you give it) are copied into your workspace&rsquo;s file storage. From that moment that data is handled by the AI app under its own terms and privacy
         policy, not ours. When the app publishes a post, replies or sends a message for you, we keep a
         record of the action (the app, the tool, the time and the result) in your workspace&rsquo;s activity
         log, without the account tokens. Each app is limited only by the plan allowance of the workspace it is connected to (the Free plan has a monthly allowance of posts, comment replies and messages; a paid plan has no count limit).
-        You can disconnect any app, or revoke an API key, at any time in Settings, Connected AI apps; its
-        tokens stop working at once.
+        A workspace owner or administrator can disconnect any app, or revoke an API key, at any time in
+        Settings, Connected AI apps; its tokens stop working at once. Removing a person from the workspace
+        ends the apps and keys they connected.
+      </P>
+
+      <H2>4e. Telegram</H2>
+      <P>
+        You can connect your own Telegram bot by pasting the token that Telegram&rsquo;s BotFather gave
+        you. We store the token encrypted (see &sect;6), with the bot&rsquo;s ID and username. While the
+        bot is connected, Gituas receives and keeps:
+      </P>
+      <UL>
+        <LI>
+          the messages people write to the bot in private, with their pictures, videos, documents and
+          voice messages, and the person&rsquo;s name, username, Telegram ID and app language, the product
+          or campaign link they came from, and whether they blocked the bot. We may keep a copy of the
+          pictures, videos and documents in our file storage; a voice message may be turned into text
+          (see &sect;5), and we do not copy its audio;
+        </LI>
+        <LI>
+          the channels and groups you add the bot to: their ID, name, username and member count (at most
+          one figure a day), and for each post Gituas publishes there, its ID, kind and first 200
+          characters;
+        </LI>
+        <LI>
+          if you turn on alerts, the ID of your own Telegram chat, to send you alerts there (they can
+          quote a buyer&rsquo;s name and words);
+        </LI>
+        <LI>the welcome text and the settings you choose.</LI>
+      </UL>
+      <P>
+        We use this to show you the conversations, to answer them (by you or automatically), to publish
+        to your channels, and to send the order notices and alerts you switched on. It goes to Telegram
+        itself (what you send through the bot), to the AI providers named in &sect;5, and to an AI app
+        you connect (&sect;4d).
+      </P>
+      <P>
+        Disconnecting the bot (on the Telegram page of the app, or by asking the chat) deletes at once
+        the stored token, the conversations with your buyers, the records of the people who wrote to the
+        bot, the list of your channels and groups and their member figures, the records of the posts, the
+        welcome text and your alert chat, and stops Telegram from sending us new messages. Nothing is
+        deleted in Telegram itself. To have the copies of your buyers&rsquo; files deleted, ask us (see{" "}
+        <InLink href="/data-deletion">Data Deletion</InLink>).
       </P>
 
       <H2>5. Who processes your information</H2>
@@ -258,7 +340,8 @@ export default function PrivacyPage() {
           <Strong>AI text processing.</Strong> The Claude model Haiku, made by Anthropic: asked through
           kurd.gg (Pawan.Krd), an AI gateway that passes requests to it, and, when the gateway cannot
           answer, directly through Anthropic&rsquo;s own API. We send them: the text of buyer
-          comments, direct messages and WhatsApp messages, with your product names and prices, so
+          comments, direct messages (those to your Telegram bot included) and WhatsApp messages, with your
+          product names and prices, so
           they can tell what the buyer is asking and help word the reply; the content you are
           drafting; the pictures of your own products when an ad or a post is being planned; the
           questions you ask the in-app assistant, with a summary of your own settings (plan, which
@@ -306,14 +389,16 @@ export default function PrivacyPage() {
         </LI>
         <LI>
           <Strong>Voice messages and the chat microphone.</Strong> When a buyer sends a voice message
-          on WhatsApp, Messenger or Instagram, or when you speak into the microphone of the chat, the
+          on WhatsApp, Messenger, Instagram or to your Telegram bot, or when you speak into the
+          microphone of the chat, the
           audio is sent to Google (the Gemini model), through OpenRouter (openrouter.ai), to turn it
           into text, so the shop, its assistant and the chat can read it. If that service cannot
           answer, or if we switch back to the earlier service, the audio is sent to Pawan.Krd (speech recognition)
           instead. Gituas keeps only the text, not the audio; the text of a buyer&rsquo;s voice
           message is stored with that conversation, and the text from your microphone goes into the
           chat box for you to read and send. Those services handle the audio under their own terms,
-          and may be hosted outside the European Union and the United States.
+          and may be hosted outside the European Union and the United States. The same is done when a
+          connected AI app opens a voice message or a video a buyer sent, to hear what is said in it.
         </LI>
         <LI>
           <Strong>AI pictures.</Strong> When you ask the post composer to make a picture, OpenAI&rsquo;s
@@ -362,7 +447,7 @@ export default function PrivacyPage() {
         <LI><Strong>Payments.</Strong> Wayl processes plan payments.</LI>
         <LI>
           <Strong>Connected platforms.</Strong> Meta (Facebook, Instagram, WhatsApp), TikTok, YouTube,
-          and where connected X, LinkedIn and Reddit, to which we send the content and requests you
+          Telegram, and where connected X, LinkedIn and Reddit, to which we send the content and requests you
           authorize.
         </LI>
       </UL>
@@ -399,6 +484,17 @@ export default function PrivacyPage() {
         and YouTube data as described in &sect;4b. When you ask us to delete your account, we delete
         your personal data and connected-account data within 30 days (7 days for YouTube data), except
         limited records we must keep by law, such as invoices.
+      </P>
+      <P>
+        Disconnecting does not remove the copies of pictures, videos and documents that buyers sent on
+        WhatsApp or Telegram, and files handed over from an AI app are not removed automatically. To have
+        any of these deleted, ask us (see{" "}
+        <InLink href="/data-deletion">Data Deletion</InLink>).
+      </P>
+      <P>
+        A daily clean-up deletes the one-time codes and links of AI apps after they expire, the record of
+        an AI app connection 30 days after its refresh token ran out, and team invitations 30 days after
+        they were used, revoked or expired.
       </P>
 
       <H2>8. Your rights and choices</H2>

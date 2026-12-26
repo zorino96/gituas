@@ -21,7 +21,8 @@ const en = mcpWords("en");
 
 const OPENAI_REFUSE: Refuse = {
   monthFull: (kind, limit, resetsOn, url) => `Tell the user in their language: the free plan's ${limit} ${NOUN[kind]} for this month are used; nothing was sent; the allowance restarts on ${resetsOn}. ${about(url)}`,
-  monthLow: (kind, left, limit, resetsOn, url) => `${left} of ${limit} free ${NOUN[kind]} left this month (restarts ${resetsOn}). ${about(url)}`,
+  // No link while something is still left: a plans page added unasked reads as a nudge to upgrade. The "used up" sentences keep it.
+  monthLow: (kind, left, limit, resetsOn) => `${left} of ${limit} free ${NOUN[kind]} left this month (restarts ${resetsOn}).`,
   readsFull: (limit, url) => `Tell the user in their language: the free plan's fair-use limit of ${limit} platform reads for today is reached (nothing was lost, and reading the plan, accounts and uploads stays free); it restarts tomorrow. ${about(url)}`,
   planFull: (limit) => `This plan allows ${limit} connected accounts. ${about(PLANS_PAGE)}`,
 };
@@ -30,8 +31,8 @@ const OPENAI_PLAN: Words["plan"] = {
   ...en.plan,
   free: (leftPosts, limitPosts, leftReplies, limitReplies, leftMessages, limitMessages, readsUsed, readsLimit, resetsOn, url) =>
     `Plan: Free. Left this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages; each allowance restarts on ${resetsOn}. Reading is free up to a fair-use limit of ${readsLimit} platform reads a day (${readsUsed} used today); reading the plan, accounts and uploads is never counted. Tell the user in their language. ${about(url)}`,
-  lineFreeLow: (leftPosts, limitPosts, leftReplies, limitReplies, leftMessages, limitMessages, url) =>
-    `Plan: Free, running low this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages. ${about(url)}`,
+  lineFreeLow: (leftPosts, limitPosts, leftReplies, limitReplies, leftMessages, limitMessages) =>
+    `Plan: Free, running low this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages.`,
 };
 
 export function planWords(client?: ClientFamily): { refuse: Refuse; plan: Words["plan"] } {

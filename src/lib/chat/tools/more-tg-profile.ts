@@ -202,7 +202,8 @@ export const set_telegram_commands = defineWrite({
   kinds: ["shop"],
   permission: "configure",
   risk: "low",
-  textFields: ["commands"],
+  // The descriptions are public; a command's name can hold no link (letters, digits and _ only).
+  textFields: ["commands.*.description"],
   label: (l) => LABEL[l],
   async card(ctx, args) {
     await botStore(ctx);

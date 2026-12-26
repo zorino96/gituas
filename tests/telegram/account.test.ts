@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   telegramStart: { deleteMany: vi.fn() },
   telegramBusinessConnection: { deleteMany: vi.fn() },
   telegramPost: { deleteMany: vi.fn() },
+  conversationMessage: { deleteMany: vi.fn() },
 }));
 vi.mock("@/lib/db", () => ({ db: h }));
 vi.mock("@/lib/vault", () => ({
@@ -38,7 +39,7 @@ function fetchBy(map: Record<string, () => Response>) {
 beforeEach(() => {
   vi.stubEnv("TELEGRAM_ENABLED", "1");
   vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://gituas.com");
-  for (const m of [h.store, h.oAuthCredential, h.telegramChat, h.telegramChatStat, h.telegramContact, h.telegramStart, h.telegramBusinessConnection, h.telegramPost]) for (const f of Object.values(m)) f.mockReset();
+  for (const m of [h.store, h.oAuthCredential, h.telegramChat, h.telegramChatStat, h.telegramContact, h.telegramStart, h.telegramBusinessConnection, h.telegramPost, h.conversationMessage]) for (const f of Object.values(m)) f.mockReset();
   h.store.findFirst.mockResolvedValue({ id: "s1", tenantId: "t1", tgBotId: null });
   h.store.update.mockResolvedValue({});
   h.oAuthCredential.upsert.mockResolvedValue({});
@@ -174,6 +175,20 @@ describe("disconnectBot", () => {
     for (const m of [h.telegramChat, h.telegramContact, h.telegramStart, h.telegramBusinessConnection, h.telegramPost]) {
       expect(m.deleteMany).toHaveBeenCalledWith({ where: { storeId: "s1" } });
     }
+  });
+
+  it("deletes the buyers' chats of this shop before the bot's id is cleared, and keeps the bot when that fails", async () => {
+    vi.stubGlobal("fetch", fetchBy({}));
+    h.store.findFirst.mockResolvedValueOnce({ id: "s1", tenantId: "t1", tgBotId: "777" });
+    await disconnectBot("s1", "t1");
+    expect(h.conversationMessage.deleteMany).toHaveBeenCalledWith({ where: { storeId: "s1", platform: "TELEGRAM" } });
+    expect(h.conversationMessage.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(h.store.update.mock.invocationCallOrder[0]);
+
+    h.store.update.mockClear();
+    h.store.findFirst.mockResolvedValueOnce({ id: "s1", tenantId: "t1", tgBotId: "777" });
+    h.conversationMessage.deleteMany.mockRejectedValueOnce(new Error("db down"));
+    await expect(disconnectBot("s1", "t1")).rejects.toThrow("db down");
+    expect(h.store.update).not.toHaveBeenCalled();
   });
 
   it("still disconnects when the extra tables are missing", async () => {

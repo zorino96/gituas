@@ -26,7 +26,7 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "data-deletion") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Data Deletion</h1>
       <Translations page="data-deletion" />
-      <Updated date="October 10, 2026" />
+      <Updated date="December 26, 2026" />
 
       {code && (
         <div className="mt-8 rounded-lg border border-line p-5">
@@ -54,7 +54,9 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
           Gituas: <ExtLink href="https://gituas.com/app/settings">gituas.com/app/settings</ExtLink> for
           Facebook Pages, Instagram, TikTok and YouTube, and{" "}
           <ExtLink href="https://gituas.com/app/whatsapp">gituas.com/app/whatsapp</ExtLink> for your
-          WhatsApp number.
+          WhatsApp number, and{" "}
+          <ExtLink href="https://gituas.com/app/telegram">gituas.com/app/telegram</ExtLink> for your
+          Telegram bot.
         </LI>
       </UL>
       <P>
@@ -66,6 +68,18 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
         <ExtLink href="https://myaccount.google.com/permissions">Google account permissions</ExtLink>
         ). The connection then stops working at once; disconnect it in Settings, or ask us, to delete
         the data we stored from it.
+      </P>
+      <P>
+        <Strong>WhatsApp.</Strong> Disconnecting your number also deletes the phone contacts and chats
+        brought over from the WhatsApp Business app. It does not remove the copies of pictures, videos and
+        documents that buyers sent; ask us to delete them.
+      </P>
+      <P>
+        <Strong>Telegram.</Strong> Disconnecting your bot deletes at once the stored bot token, the
+        conversations with your buyers, the records of the people who wrote to the bot, the list of your
+        channels and groups and their member figures, the records of the posts Gituas published there, your
+        welcome text and your alert chat. It does not remove the copies of files that buyers sent; ask us
+        to delete them. Nothing is deleted in Telegram itself.
       </P>
 
       <H2>Delete your whole account</H2>
@@ -82,9 +96,12 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
         <LI>Your account profile (name, email, picture, and the sign-in IDs from Google or GitHub).</LI>
         <LI>
           All connected-account tokens and profile data: Facebook Pages, Instagram, TikTok, YouTube,
-          WhatsApp, and on older plans X, LinkedIn and Reddit.
+          WhatsApp, Telegram, and on older plans X, LinkedIn and Reddit.
         </LI>
-        <LI>Comments, direct messages and WhatsApp messages we stored from your accounts.</LI>
+        <LI>
+          Comments, direct messages, WhatsApp and Telegram messages we stored from your accounts, the
+          files buyers sent with them, and your WhatsApp phone contacts.
+        </LI>
         <LI>Products, orders and buyer details in your shop.</LI>
         <LI>
           Drafts, captions, schedules, videos, and the photos and clips you uploaded.

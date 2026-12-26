@@ -38,6 +38,7 @@ vi.mock("@/lib/shop/ensure-shop", () => ({ ensureShop: async () => "x" }));
 
 import { chooseWorkspaceAction, startConnectAction } from "@/app/mcp-oauth/authorize/actions";
 import { ConnectStep } from "@/app/mcp-oauth/authorize/connect-step";
+import { ConsentForm } from "@/app/mcp-oauth/authorize/consent-form";
 import { LangProvider } from "@/lib/i18n/client";
 import type { Lang } from "@/lib/i18n/lang";
 import { mcpWords } from "@/lib/i18n/mcp-words";
@@ -171,6 +172,12 @@ describe("the step on the page", () => {
       }) }),
     );
   }
+  it("the permission page links the whole privacy policy under its data notice", () => {
+    for (const lang of ["ckb", "ar", "en"] as const) {
+      const html = renderToStaticMarkup(createElement(LangProvider, { lang, children: createElement(ConsentForm, { fields: sp, clientName: "ChatGPT", host: "chatgpt.com", scopes: ["read"], workspaces: [{ id: "t1", name: "Moon Shop" }] }) }));
+      expect(html).toMatch(new RegExp(`<a[^>]*href="/privacy"[^>]*>${mcpWords(lang).privacyLink}</a>`));
+    }
+  });
   for (const lang of ["ckb", "ar", "en"] as const) {
     it(`${lang}: five platforms, a tick and name where connected, and the connect-later line`, () => {
       const html = render(lang);

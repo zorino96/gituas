@@ -80,7 +80,7 @@
     "paragraphs": [
      "The Orders list keeps every collected order by city and by status.",
      "Orders in Kurdistan and Iraq go to many cities, such as Erbil, Sulaymaniyah, Duhok, Kirkuk, Baghdad and Basra. Grouped by city, the list shows what has to be sent where. Status shows how far each order has come.",
-     "Insights shows the messages, comments and orders of the last weeks in one place. Boost advice learns the cities, interests and common questions of the shop's audience from its own buyers' messages and orders. The picture it shows is about groups, never a profile of one person."
+     "Insights shows the messages, comments and orders of the last weeks in one place. Boost advice learns the cities, interests and common questions of the shop's audience from its own buyers' public comments and orders. The picture it shows is about groups, never a profile of one person."
     ]
    },
    {
@@ -232,7 +232,7 @@
     "paragraphs": [
      "لیستی داواکارییەکان هەموو داواکارییە کۆکراوەکان بەپێی شار و بەپێی دۆخ دەپارێزێت.",
      "داواکارییەکانی کوردستان و عێراق بۆ چەندین شار دەچن، وەک هەولێر، سلێمانی، دهۆک، کەرکوک، بەغدا و بەسرە. کاتێک بە شار ڕیز دەکرێت، لیستەکە نیشان دەدات چی دەبێت بۆ کوێ بنێردرێت. دۆخیش نیشان دەدات هەر داواکارییەک تا کوێ گەیشتووە.",
-     "ئاماران (Insights) نامە، کۆمێنت و داواکارییەکانی هەفتە ڕابردووەکان لە یەک شوێندا نیشان دەدات. ڕاسپاردەی بووست شار، ئارەزوو و پرسیارە باوەکانی کۆمەڵی ئامانجی دوکانەکە لە نامە و داواکارییەکانی کڕیارەکانی خودی دوکانەکەوە فێر دەبێت. ئەو وێنەیەی نیشانی دەدات لەسەر ئاستی گرووپە و هەرگیز پرۆفایلی یەک کەس دروست ناکات یان نیشان نادات."
+     "ئاماران (Insights) نامە، کۆمێنت و داواکارییەکانی هەفتە ڕابردووەکان لە یەک شوێندا نیشان دەدات. ڕاسپاردەی بووست شار، ئارەزوو و پرسیارە باوەکانی کۆمەڵی ئامانجی دوکانەکە لە کۆمێنتی گشتی و داواکارییەکانی کڕیارەکانی خودی دوکانەکەوە فێر دەبێت. ئەو وێنەیەی نیشانی دەدات لەسەر ئاستی گرووپە و هەرگیز پرۆفایلی یەک کەس دروست ناکات یان نیشان نادات."
     ]
    },
    {
@@ -384,7 +384,7 @@
     "paragraphs": [
      "تحتفظ قائمة الطلبات بكل طلب جُمع حسب المدينة وحسب الحالة.",
      "تذهب الطلبات في كردستان والعراق إلى مدن كثيرة، مثل أربيل والسليمانية ودهوك وكركوك وبغداد والبصرة. وعند الترتيب حسب المدينة تُظهر القائمة ما يجب إرساله إلى كل مدينة. وتُظهر الحالة إلى أين وصل كل طلب.",
-     "تعرض لوحة الإحصاءات (Insights) الرسائل والتعليقات والطلبات في الأسابيع الأخيرة في مكان واحد. وتتعرّف نصائح الترويج (Boost) على مدن جمهور المتجر واهتماماته وأسئلته الشائعة من رسائل مشتري المتجر نفسه وطلباتهم. والصورة التي تعرضها عن مجموعات، ولا تبني ملفاً عن شخص واحد."
+     "تعرض لوحة الإحصاءات (Insights) الرسائل والتعليقات والطلبات في الأسابيع الأخيرة في مكان واحد. وتتعرّف نصائح الترويج (Boost) على مدن جمهور المتجر واهتماماته وأسئلته الشائعة من التعليقات العامة لمشتري المتجر نفسه ومن طلباتهم. والصورة التي تعرضها عن مجموعات، ولا تبني ملفاً عن شخص واحد."
     ]
    },
    {

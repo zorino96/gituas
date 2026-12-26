@@ -224,7 +224,10 @@ describe("the plan's limits, per AI app", () => {
   it("ChatGPT still gets the facts (used, left, reset day) and the plans page", async () => {
     const got = await all("chatgpt");
     const text = (name: string): string => (got[name] as Row).content[0].text;
-    for (const name of ["get_plan on Free", "get_plan after a plan ended", "list_accounts when running low", "post over the month", "reply over the month", "message over the month", "post that leaves few", "reply that leaves few", "platform reads over the day", "connect link over the account limit"]) expect(text(name), name).toContain(PLANS);
+    for (const name of ["get_plan on Free", "get_plan after a plan ended", "post over the month", "reply over the month", "message over the month", "platform reads over the day", "connect link over the account limit"]) expect(text(name), name).toContain(PLANS);
+    // While something is still left, no plans page is added unasked (it would read as a nudge to upgrade).
+    for (const name of ["list_accounts when running low", "post that leaves few", "reply that leaves few"]) expect(text(name), name).not.toContain(PLANS);
+    expect(text("list_accounts when running low")).toContain("Plan: Free, running low this month: 3 of 30 posts");
     expect(text("post over the month")).toContain("the free plan's 30 posts for this month are used; nothing was sent; the allowance restarts on 2027-01-01");
     expect(text("post over the month")).toContain(`"plansPage":"${PLANS}"`);
     expect(text("post that leaves few")).toContain("3 of 30 free posts left this month (restarts 2027-01-01)");

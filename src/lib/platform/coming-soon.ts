@@ -318,11 +318,16 @@ export function soonEntry(id: SoonId, lang: Lang = "en"): { id: SoonId; status: 
  * The coming-soon rule of the MCP server instructions (src/lib/mcp/server.ts), in English
  * because the models read it. Lists only what is still waiting, by the environment; "" when nothing is, so the rule ends with the last
  * approval. The per-workspace answer (a Page that already holds the permission) is what get_coming_soon returns.
+ * `plain`: for ChatGPT's directory plugin, the same list said as what is not available, with nothing that reads as an announcement or as an
+ * order never to say no.
  */
-export function soonRule(env: Env = process.env): string {
+export function soonRule(env: Env = process.env, plain = false): string {
   const ids = activeSoon(env);
   if (!ids.length) return "";
   const names = ids.map((id) => SOON_TEXT[id].en.name).join("; ");
+  if (plain) {
+    return `Not available yet (waiting for a platform permission): ${names}. When the user asks for one of these, say so plainly in the user's language and offer what works now. get_coming_soon has the current list and the wording (free, never counted).`;
+  }
   return (
     `Coming soon (waiting for a platform permission): ${names}. ` +
     "When the user asks for one of these, say in the user's language that it is coming soon and offer what works now; never answer \"not supported\" or \"impossible\". get_coming_soon has the current list and the wording (free, never counted)."

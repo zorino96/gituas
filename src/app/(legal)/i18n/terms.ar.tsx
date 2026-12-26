@@ -5,7 +5,7 @@ export default function Body() {
   return (
     <article>
       <h1 className="font-display text-4xl md:text-5xl leading-tight">شروط الخدمة</h1>
-      <Updated label="آخر تحديث" date="23 كانون الأول 2026" />
+      <Updated label="آخر تحديث" date="26 كانون الأول 2026" />
 
       <P>
         هذه الصفحة ترجمة مقدَّمة للتيسير فقط. النسخة الإنجليزية هي النسخة الملزِمة قانونًا، وهي التي
@@ -21,7 +21,7 @@ export default function Body() {
       <H2>1. الخدمة</H2>
       <P>
         تتصل Gituas بالحسابات الاجتماعية التي تأذن بها (صفحات Facebook وInstagram وTikTok وYouTube
-        وWhatsApp Business)، وتنشر المنشورات ومقاطع الفيديو التي تختارها، وترد على تعليقات
+        وWhatsApp Business وبوت Telegram الخاص بك)، وتنشر المنشورات ومقاطع الفيديو التي تختارها، وترد على تعليقات
         المشترين ورسائلهم، يدويًا أو تلقائيًا وفق الإعدادات التي تضبطها. وتستخدم Gituas الذكاء الاصطناعي للمساعدة في كتابة المحتوى والردود.
       </P>
 
@@ -34,7 +34,7 @@ export default function Body() {
 
       <H2>3. حسابات الأطراف الثالثة المرتبطة</H2>
       <P>
-        عند ربطك منصةً مثل Facebook أو Instagram أو WhatsApp أو TikTok أو YouTube، فإنك تفوّض
+        عند ربطك منصةً مثل Facebook أو Instagram أو WhatsApp أو Telegram أو TikTok أو YouTube، فإنك تفوّض
         Gituas بالتصرف نيابةً عنك ضمن الصلاحيات التي تمنحها. وتبقى ملزَمًا بشروط كل منصة على حدة،
         ومنها{" "}
         <ExtLink href="https://www.tiktok.com/legal/page/global/terms-of-service/en">
@@ -125,7 +125,7 @@ export default function Body() {
       </P>
       <P>
         <Strong>الرد على عملائك.</Strong> الردود التلقائية على تعليقات عملائك ورسائلهم في Facebook
-        وInstagram وWhatsApp مقصورة على نشاط متجرك التجاري. وتشترط ذلك قواعد المنصات (قواعد Meta
+        وInstagram وWhatsApp وTelegram مقصورة على نشاط متجرك التجاري. وتشترط ذلك قواعد المنصات (قواعد Meta
         و، بالنسبة إلى WhatsApp، شروط WhatsApp Business Solution)، كما يحمي متجرك من التعليمات
         المدسوسة في رسالة أحد العملاء. ولا تدخل هذه الردود في المحادثة المفتوحة التي تجريها مع المساعد.
       </P>

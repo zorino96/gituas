@@ -13,6 +13,8 @@ import { accountUsage } from "@/lib/oauth/account-limit";
 import { planLine, planSentence, readPlan } from "@/lib/mcp/limits";
 import { PLANS_PAGE } from "@/lib/mcp/plan-voice";
 import { noAccountText } from "@/lib/mcp/tools/links";
+import { pluginText } from "@/lib/mcp/openai-plugin";
+import { appData, appWords, mcpSentence } from "@/lib/mcp/tools/sentences";
 import { can } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 import { soonNote, soonSentence } from "@/lib/platform/coming-soon";
@@ -53,6 +55,8 @@ function chatCtx(c: McpToolCtx): ToolCtx {
     attachments: [],
     review: false,
     deadline: Date.now() + READ_BUDGET_MS,
+    // ChatGPT's directory plugin: a read hears no voice note (so it writes and charges nothing) and hands out no file link.
+    ...(c.auth.plugin ? { hearVoice: false, mediaLinks: false } : {}),
   };
 }
 
@@ -72,9 +76,11 @@ export async function runChat(tool: ReadTool, args: unknown, c: McpToolCtx, sent
     const untrusted = typeof tool.untrusted === "function" ? tool.untrusted(ctx) : !!tool.untrusted;
     // A part the MCP adds to the chat's data (the WhatsApp section of get_insights); it never fails the read.
     const data = extend ? await extend(r.data).catch(() => r.data) : r.data;
-    return out(data, r.note ?? (sentence ? sentence(data) : ""), untrusted);
+    // The chat's notes name its own tools and Connect button: said as what an AI app can do (sentences.ts).
+    const words = c.auth.plugin ? (text: string) => pluginText(appWords(text)) : appWords;
+    return out(appData(data, words), r.note ? appWords(r.note) : sentence ? sentence(data) : "", untrusted);
   } catch (e) {
-    if (e instanceof ToolRefusal) return refuse(e.message);
+    if (e instanceof ToolRefusal) return refuse(mcpSentence(e.message));
     return refuse("Could not read that right now. Try again in a moment.");
   }
 }
@@ -218,6 +224,15 @@ const get_insights: McpToolDef = {
 };
 
 const tiktokBrief = chatTool("get_tiktok_boost_brief");
+const BRIEF_NEXT_CREATE = "Gituas created nothing at TikTok yet and no ad money was spent. The owner can have it created PAUSED on the Boost page of the Gituas app (create_in_app). It is switched on only by the owner in TikTok Ads Manager.";
+
+/** The chat's `next` step talks to the chat (a tool that creates the campaign, a button on its screen): /mcp has neither. */
+async function briefForApps(data: unknown): Promise<unknown> {
+  if (!data || typeof data !== "object" || !("next" in data) || typeof data.next !== "string") return data;
+  // pick_places replaces the next step: nothing to create yet.
+  const create = "create_in_app" in data && !("pick_places" in data && data.pick_places);
+  return { ...data, next: create ? BRIEF_NEXT_CREATE : data.next.replace(" (the button is on the screen)", "") };
+}
 const get_tiktok_boost_brief: McpToolDef = {
   name: "get_tiktok_boost_brief",
   title: "TikTok boost plan",
@@ -233,7 +248,7 @@ const get_tiktok_boost_brief: McpToolDef = {
           : "create_in_app" in d
           ? `TikTok boost plan ready. Nothing was created at TikTok. The owner can create it paused in Gituas: ${String((d as { create_in_app: unknown }).create_in_app)}`
           : `TikTok boost plan ready. Nothing was created at TikTok. ${soonNote("tiktok_ads_create")}`.trim()
-        : `${plural(countOf(d, "posts"), "TikTok post")}.`);
+        : `${plural(countOf(d, "posts"), "TikTok post")}.`, briefForApps);
     // ChatGPT's directory allows no upgrade talk: the day's limit is told as it is.
     return r.isError && c.auth.client === "openai" ? { ...r, text: r.text.replace(" or upgrade the plan", "") } : r;
   },

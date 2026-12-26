@@ -34,7 +34,7 @@ export interface PlatformTargeting {
   noBudget?: boolean;
   /** True when the age range came from the shop's own Instagram followers. */
   fromFollowers: boolean;
-  /** True when the gender came from the buyers' messages (no Instagram data). */
+  /** True when the gender came from the buyers' comments (no Instagram data). */
   genderFromMessages: boolean;
 }
 
@@ -113,7 +113,7 @@ export function targetingFor(
   outside = false,
 ): Record<AdPlatform, PlatformTargeting> {
   const ages = coreAges(ig?.ages);
-  // Instagram's follower numbers win; without them, the buyers' messages when they make it plain.
+  // Instagram's follower numbers win; without them, the buyers' comments when they make it plain.
   const igGender = coreGender(ig);
   const aiGender = ig?.women == null && (ai?.genderLean === "women" || ai?.genderLean === "men") ? ai.genderLean : null;
   const gender = igGender !== "all" ? igGender : (aiGender ?? "all");

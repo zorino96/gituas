@@ -10,6 +10,7 @@ export const mcpCkb = {
   // The paragraph the owner pastes into the privacy and data-deletion pages, and the consent page shows as a short line.
   privacy:
     "ئەگەر Gituas بە ئەپێکی AI ببەستیتەوە کە خۆت هەڵتبژاردووە (وەک Claude یان ChatGPT)، ئەو داتایەی ئامرازەکانی دەیهێنن، بۆ نموونە کۆمێنت و نامەکانت، بۆ ئەو دابینکەرەی AI دەنێردرێت و بە مەرجەکانی خۆی. لە ڕێکخستنەکان لە هەر کاتێک دەتوانیت بەستنەوەکە ببڕیتەوە.",
+  privacyLink: "سیاسەتی تایبەتمەندی",
 
   consent: {
     title: "ڕێگە بدەیت ئەم ئەپە بە Gituas کار بکات؟",

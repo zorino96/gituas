@@ -22,6 +22,7 @@ import { withActor } from "@/lib/mcp/actor";
 import { giveBackSlots, leftToday, monthWarning, takeSlots, type Taken, type TakeResult, type WriteKind } from "@/lib/mcp/limits";
 import { hasScope, sha256hex, type McpScope } from "@/lib/mcp/tokens";
 import { mediaSendTool, wantsMedia } from "@/lib/mcp/tools/send-media";
+import { mcpSentence, SEVERAL } from "@/lib/mcp/tools/sentences";
 import { audit, earlierResult, IDEMPOTENCY_MS, IN_DOUBT_SENTENCE, inFlight } from "@/lib/mcp/tools/write-support";
 import { noAccountText } from "@/lib/mcp/tools/links";
 import { ACCOUNT_TEXT, MEDIA_URL_TEXT, REQUEST_ID_TEXT, toolText } from "@/lib/mcp/tools/text";
@@ -42,7 +43,7 @@ import { currentZone } from "@/lib/zone-scope";
 const w = mcpWords("en");
 /** A write must be finished within this time (a post to Instagram can take 30 s). */
 const WRITE_BUDGET_MS = 50_000;
-export { IDEMPOTENCY_MS };
+export { IDEMPOTENCY_MS, mcpSentence, SEVERAL };
 const MAX_WHEN_MS = 30 * 24 * 3_600_000;
 /** Additive write that can still be cancelled in the Gituas app (a scheduled post). */
 const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
@@ -73,24 +74,6 @@ function shapeOf(tool: WriteTool): Record<string, z.ZodType> {
 }
 
 const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
-
-export const SEVERAL =
-  "This workspace has several Facebook Pages or Instagram accounts, so Gituas will not guess which one to post as. Pass facebook_account and/or instagram_account with an id from list_accounts, then try again (to post on two Pages, call this tool once per Page).";
-
-/** The chat's refusals talk to its own screen ("the Connect button that show_accounts puts in the chat"); here the AI app has other ways. */
-export function mcpSentence(message: string): string {
-  if (/show_accounts/.test(message)) {
-    const not = /^(\w+) is not connected/.exec(message);
-    if (not) return w.refuse.notConnected(not[1]);
-    if (/several/i.test(message)) return SEVERAL;
-    return "No account is connected yet. Use get_connect_link with no platform: it gives ONE link to a page that lists every platform.";
-  }
-  // The chat has no templates; here the AI app has two tools for them (a customer who wrote STOP is refused first, with another sentence).
-  if (/Message templates are not part of the chat yet/.test(message)) {
-    return "The 24-hour window is closed: WhatsApp allows a free message only within 24 hours of the customer's last message. To reach this customer now, use list_whatsapp_templates and send_whatsapp_template (an approved template may go out outside the window), or wait until the customer writes again.";
-  }
-  return message.replace(/\s*(?:attached|attachment)\b[^.]*\./gi, " ").trim() || w.refuse.internal;
-}
 
 // --- who is calling -----------------------------------------------------------------------------------------------------------
 
@@ -460,11 +443,14 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     // Words the owner never typed (links, phone numbers, @handles: a customer's text can smuggle them into a caption) are removed.
     const corpus = ownerCorpus(await ownerFacts(auth.tenantId));
     const data = { ...(parsed.data as Record<string, unknown>) };
+    // For a setting an empty text means "clear it", so one that held only such words must not arrive empty.
+    let emptied = false;
     for (const f of spec.chat.textFields ?? []) {
       const before = data[f];
       const cleaned = (text: string): string => {
         const after = cleanOutbound(text, corpus);
         if (after.replace(/\s+/g, " ") !== text.trim().replace(/\s+/g, " ")) stripped = true;
+        if (text.trim() && !after.trim()) emptied = true;
         return after;
       };
       if (f.includes(".")) {
@@ -476,7 +462,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
       else if (Array.isArray(before) && before.every((x) => typeof x === "string")) data[f] = (before as string[]).map(cleaned);
     }
     const clean = stripped ? spec.chat.schema.safeParse(data) : parsed;
-    if (!clean.success) return refuse("Nothing was left of the text after links, phone numbers and @handles were removed. Write it without them.");
+    if (!clean.success || (emptied && spec.kind === "change")) return refuse("Nothing was left of the text after links, phone numbers and @handles were removed. Write it without them.");
     // Safety net: if the chat tool's schema drops the list, the post must not go out with only the first file.
     if (carousel) {
       const kept = (clean.data as Record<string, unknown>)[CHAT_LIST_ARG];

@@ -87,14 +87,14 @@
      "Voice notes: on paid plans it reads buyers' Kurdish voice notes on Instagram, Messenger and Telegram by speech recognition, paid from the AI credit. It may mishear, and unclear ones are flagged.",
      "Order: it collects name, phone, city, address and product or size in the chat, step by step, and keeps orders in a list by city and status. The courier handoff text can be copied.",
      "WhatsApp: a link with your number and a ready order message goes into replies and posts. On a connected WhatsApp Business number Gituas also answers automatically, within WhatsApp's 24-hour rule.",
-     "Boost advice: it names the post worth paying to boost, the platform, the cities, ages and interests, and a daily budget. Cities and interests are learned from your own buyers' messages and orders, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. The ad itself is bought in Meta's own tools.",
+     "Boost advice: it names the post worth paying to boost, the platform, the cities, ages and interests, and a daily budget. Cities and interests are learned from your own buyers' public comments and orders, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. The ad itself is bought in Meta's own tools.",
      "Insights: messages, comments and orders of the last weeks, with followers and reach, are in one place."
     ]
    },
    {
     "h2": "Which cities and ages should a boost aim at?",
     "paragraphs": [
-     "Start from your own buyers. For Facebook and Instagram, Gituas learns the cities and interests from the messages and orders linked to the post, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. You then buy the ad in Meta's own tools.",
+     "Start from your own buyers. For Facebook and Instagram, Gituas learns the cities and interests from the public comments and orders linked to the post, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. You then buy the ad in Meta's own tools.",
      "For a TikTok post, Gituas writes a boost brief that you enter in TikTok Ads Manager. Its places come from a fixed list: Iraq as a whole, Erbil, Sulaymaniyah, Duhok, Halabja, Kirkuk, Baghdad, Basra, Mosul, Najaf and Karbala. Its age bands are 18-24, 25-34, 35-44, 45-54 and 55+. The brief itself creates no ad and spends no money."
     ]
    },
@@ -267,14 +267,14 @@
      "نامەی دەنگی: لە پلانە پارەدارەکاندا نامە دەنگییە کوردییەکانی کڕیاران لە ئینستاگرام، مەسێنجەر و تێلێگرام بە ناسینەوەی دەنگ دەخوێنێتەوە، و لە باڵانسی AI دەدرێت. لەوانەیە هەڵە ببیستێت، و ئەوانەی ناڕوون بن نیشانە دەکرێن.",
      "داواکاری: ناو، ژمارەی مۆبایل، شار، ناونیشان و بەرهەم یان قەبارە لە گفتوگۆکەدا هەنگاو بە هەنگاو کۆدەکاتەوە، و داواکارییەکان بەپێی شار و دۆخ لە لیستێکدا دەپارێزێت. دەقی ڕادەستکردن بە کوریەر دەکرێت کۆپی بکرێت.",
      "واتساپ: بەستەرێک کە ژمارەی تۆ و نامەیەکی ئامادەی داواکاریی تێدایە دەخرێتە ناو وەڵامەکان و پۆستەکان. لەسەر ژمارەیەکی بەستراوی واتساپ بیزنسیش گیتواس بە خۆکاری وەڵام دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریدا.",
-     "ڕاوێژی بووست: ئەو پۆستە دیاری دەکات کە شایەنی ئەوەیە پارەی بۆ بدەیت و بووست بکرێت، هەروەها پلاتفۆرمەکە، شارەکان، تەمەنەکان و حەزەکان، و بودجەی ڕۆژانە. شار و حەزەکان لە نامە و داواکارییەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، لە ئاستی گروپدا و هەرگیز دەربارەی تاکەکەس. ماوەی تەمەنیش لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام ئەو زانیارییە دەدات، ئەگەرنا ماوەیەکی باوی ئەو پلاتفۆرمەیە. خودی ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
+     "ڕاوێژی بووست: ئەو پۆستە دیاری دەکات کە شایەنی ئەوەیە پارەی بۆ بدەیت و بووست بکرێت، هەروەها پلاتفۆرمەکە، شارەکان، تەمەنەکان و حەزەکان، و بودجەی ڕۆژانە. شار و حەزەکان لە کۆمێنتی گشتی و داواکارییەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، لە ئاستی گروپدا و هەرگیز دەربارەی تاکەکەس. ماوەی تەمەنیش لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام ئەو زانیارییە دەدات، ئەگەرنا ماوەیەکی باوی ئەو پلاتفۆرمەیە. خودی ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕدرێت.",
      "ئامار: نامە، کۆمێنت و داواکارییەکانی چەند هەفتەی ڕابردوو، لەگەڵ شوێنکەوتوان و گەیشتن، لە یەک شوێندا دەبینرێن."
     ]
    },
    {
     "h2": "بووست بۆ کام شار و تەمەنەکان ئامانج بگرێت؟",
     "paragraphs": [
-     "لە کڕیارەکانی خۆتەوە دەست پێبکە. بۆ فەیسبووک و ئینستاگرام، گیتواس شار و حەزەکان لەو نامە و داواکارییانەوە فێر دەبێت کە بە پۆستەکەوە بەستراون، لە ئاستی گروپدا و هەرگیز دەربارەی تاکەکەس. ماوەی تەمەنیش لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام ئەو زانیارییە دەدات، ئەگەرنا ماوەیەکی باوی ئەو پلاتفۆرمەیە. دواتر ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕیت.",
+     "لە کڕیارەکانی خۆتەوە دەست پێبکە. بۆ فەیسبووک و ئینستاگرام، گیتواس شار و حەزەکان لەو کۆمێنتە گشتی و داواکارییانەوە فێر دەبێت کە بە پۆستەکەوە بەستراون، لە ئاستی گروپدا و هەرگیز دەربارەی تاکەکەس. ماوەی تەمەنیش لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام ئەو زانیارییە دەدات، ئەگەرنا ماوەیەکی باوی ئەو پلاتفۆرمەیە. دواتر ڕیکلامەکە لە ئامرازەکانی خودی میتا دەکڕیت.",
      "بۆ پۆستێکی تیکتۆک، گیتواس بریفێکی بووست دەنووسێت کە لە TikTok Ads Manager دایدەنێیت. شوێنەکانی لە لیستێکی جێگیرن: هەموو عێراق، هەولێر، سلێمانی، دهۆک، هەڵەبجە، کەرکووک، بەغدا، بەسرە، مووسڵ، نەجەف و کەربەلا. پۆلەکانی تەمەنیش ١٨-٢٤، ٢٥-٣٤، ٣٥-٤٤، ٤٥-٥٤ و ٥٥ بە سەرەوەن. خودی بریفەکە هیچ ڕیکلامێک دروست ناکات و هیچ پارەیەک خەرج ناکات."
     ]
    },
@@ -447,14 +447,14 @@
      "الرسائل الصوتية: في الخطط المدفوعة يفهم الرسائل الصوتية الكردية للمشترين على إنستغرام وماسنجر وتيليغرام بالتعرف على الكلام، وتُدفع من رصيد الذكاء الاصطناعي. قد يخطئ في السماع، وتُعلَّم غير الواضحة.",
      "الطلب: يجمع الاسم والهاتف والمدينة والعنوان والمنتج أو المقاس داخل المحادثة خطوة بخطوة، ويحفظ الطلبات في قائمة حسب المدينة والحالة. ويمكن نسخ نص التسليم لمندوب التوصيل.",
      "واتساب: رابط يحمل رقمك ورسالة طلب جاهزة يوضع في الردود والمنشورات. وعلى رقم واتساب للأعمال المربوط يرد Gituas تلقائياً أيضاً، ضمن قاعدة الـ٢٤ ساعة.",
-     "نصائح الترويج (Boost): يحدد المنشور الجدير بالترويج المدفوع، والمنصة، والمدن والأعمار والاهتمامات، وميزانية يومية. وتُستخلص المدن والاهتمامات من رسائل المشترين لديك وطلباتهم، على مستوى المجموعات ولا يخص أفراداً. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. والإعلان نفسه يُشترى من أدوات ميتا.",
+     "نصائح الترويج (Boost): يحدد المنشور الجدير بالترويج المدفوع، والمنصة، والمدن والأعمار والاهتمامات، وميزانية يومية. وتُستخلص المدن والاهتمامات من التعليقات العامة للمشترين لديك ومن طلباتهم، على مستوى المجموعات ولا يخص أفراداً. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. والإعلان نفسه يُشترى من أدوات ميتا.",
      "الإحصاءات: الرسائل والتعليقات والطلبات خلال الأسابيع الماضية، مع المتابعين والوصول، في مكان واحد."
     ]
    },
    {
     "h2": "ما المدن والأعمار التي يستهدفها الترويج؟",
     "paragraphs": [
-     "ابدأ من مشتريك أنت. في فيسبوك وإنستغرام يتعرف Gituas على المدن والاهتمامات من الرسائل والطلبات المرتبطة بالمنشور، على مستوى المجموعات ولا يخص أفراداً. وتأتي الفئة العمرية من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. ثم تشتري الإعلان من أدوات ميتا نفسها.",
+     "ابدأ من مشتريك أنت. في فيسبوك وإنستغرام يتعرف Gituas على المدن والاهتمامات من التعليقات العامة والطلبات المرتبطة بالمنشور، على مستوى المجموعات ولا يخص أفراداً. وتأتي الفئة العمرية من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. ثم تشتري الإعلان من أدوات ميتا نفسها.",
      "أما منشور تيك توك فيكتب له Gituas موجز ترويج تدخله في TikTok Ads Manager. وتأتي الأماكن فيه من قائمة ثابتة: العراق كله، وأربيل، والسليمانية، ودهوك، وحلبجة، وكركوك، وبغداد، والبصرة، والموصل، والنجف، وكربلاء. وفئاته العمرية ١٨-٢٤ و٢٥-٣٤ و٣٥-٤٤ و٤٥-٥٤ و٥٥ فأكثر. والموجز نفسه لا ينشئ إعلاناً ولا ينفق مالاً."
     ]
    },

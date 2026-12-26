@@ -9,6 +9,7 @@ vi.mock("@/lib/auth", () => ({ auth: async () => null }));
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { ALL_TOOLS } from "@/lib/chat/tools";
 import { BASE_INSTRUCTIONS, buildServer, instructionsNow } from "@/lib/mcp/server";
 import { mcpTools } from "@/lib/mcp/tools";
 import { TOOL_TEXT, toolParamEntries } from "@/lib/mcp/tools/text";
@@ -86,6 +87,12 @@ describe("tool descriptions state facts only", () => {
       expect(t, tool).toBeDefined();
       expect(Object.keys(t!.inputSchema), `${tool}.${param}`).toContain(param);
     }
+  });
+
+  it("every tool whose words are cleaned of links, numbers and @handles says so (or that they stay exactly as given)", () => {
+    const cleaned = new Set(ALL_TOOLS.filter((c) => c.textFields?.length).map((c) => c.name));
+    const silent = mcpTools.filter((m) => cleaned.has(m.name) && !/are removed|exactly as given/.test(m.description)).map((m) => m.name);
+    expect(silent).toEqual([]);
   });
 
   it("the behaviour rules live in the server instructions instead", () => {

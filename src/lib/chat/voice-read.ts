@@ -25,6 +25,8 @@ export type VoiceRead =
   | { state: "heard"; text: string }
   /** Kept, but not transcribed: no time left in this step, the AI allowance could not cover it, or an uncharged workspace's monthly stop. */
   | { state: "later" }
+  /** Not heard, and this read does not hear (ToolCtx.hearVoice false): read_message_file of /mcp does. */
+  | { state: "unread" }
   /** The audio could not be fetched or heard (expired link, silence, unsupported format). */
   | { state: "unheard" };
 
@@ -39,14 +41,17 @@ export function storedWords(content: string | null): string | null {
 export function voiceText(r: VoiceRead): string {
   if (r.state === "heard") return `[voice note] ${r.text}`;
   if (r.state === "later") return "[voice note, not transcribed yet: ask again to read it. If it stays unread, it cannot be read for now (the workspace's speech-to-text may be used up)]";
+  // Starts with "[voice note" like the others, so the message keeps its fileId (reads-shape.ts metaFileId).
+  if (r.state === "unread") return "[voice note not heard yet: read_message_file hears it with this fileId]";
   return "[voice note that could not be heard: ask the customer to write it]";
 }
 
 /**
  * Voice notes among the given Meta message ids (the read API's ids are the webhook's `mid`), by message id.
  * Ids that are not voice notes are simply absent. Never throws: a failure leaves the message as it was.
+ * `listen` false: nothing is heard, charged or written; a note without stored words is "unread".
  */
-export async function readVoiceNotes(tenantId: string, messageIds: string[], deadline: number): Promise<Map<string, VoiceRead>> {
+export async function readVoiceNotes(tenantId: string, messageIds: string[], deadline: number, listen = true): Promise<Map<string, VoiceRead>> {
   const out = new Map<string, VoiceRead>();
   if (!messageIds.length) return out;
   try {
@@ -62,6 +67,10 @@ export async function readVoiceNotes(tenantId: string, messageIds: string[], dea
       if (words) out.set(r.externalMessageId, { state: "heard", text: words });
       else if (r.audioUrl) todo.push(r);
       else out.set(r.externalMessageId, { state: "unheard" });
+    }
+    if (!listen) {
+      for (const r of todo) out.set(r.externalMessageId!, { state: "unread" });
+      return out;
     }
     // Newest first; the rest wait for the next ask.
     const now = todo.slice(0, VOICE_READS_PER_CALL);

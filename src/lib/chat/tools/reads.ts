@@ -467,16 +467,16 @@ const get_conversation = defineRead({
       const t = dict(ctx.lang);
       const now = Date.now();
       const item = { ...waItems([one.chat], new Set(one.orderOpen ? [one.chat.buyerId] : []), now, t)[0], id: args.id };
-      return { data: { ...conversationForModel(item, ctx.kind), messages: waMessagesForModel(one.chat, 12) }, view: waConversationView(one.chat, now, t, ctx.lang) };
+      return { data: { ...conversationForModel(item, ctx.kind), messages: waMessagesForModel(one.chat, 12, ctx.mediaLinks !== false) }, view: waConversationView(one.chat, now, t, ctx.lang) };
     }
     const read = await readConversations(ctx.tenantId, ctx.deadline);
     if (!read.ok) return unreadable(read.reason, ctx.lang);
     // The conversations come from this workspace's own connected accounts: an id from anywhere else is simply not among them.
     const found = read.conversations.find((x) => x.id === args.id && (!args.platform || x.platform === args.platform));
     if (!found) throw new ToolRefusal("This workspace has no conversation with that id among its latest ones. Use an id from list_conversations.");
-    // Meta returns a voice note as an empty message: put its words (transcribed now if needed) in its place.
+    // Meta returns a voice note as an empty message: put its words (transcribed now if needed, unless this caller hears nothing) in its place.
     const empty = found.messages.filter((m) => !m.fromUs && !m.text.trim()).map((m) => m.id);
-    const voice = await readVoiceNotes(ctx.tenantId, empty, ctx.deadline);
+    const voice = await readVoiceNotes(ctx.tenantId, empty, ctx.deadline, ctx.hearVoice !== false);
     const c = voice.size ? { ...found, messages: found.messages.map((m) => (voice.has(m.id) ? { ...m, text: voiceText(voice.get(m.id)!) } : m)) } : found;
     const item = conversationItems([c], read.flags, read.orderBuyers)[0];
     return {

@@ -5,7 +5,7 @@ import { withAccounts } from "@/lib/oauth/account-scope";
 import { loadBuyerProfile, ordersByPost } from "@/lib/orders/audience";
 import { cityHashtags, workedHashtags } from "@/lib/orders/hashtags";
 import { targetingFor } from "@/lib/orders/targeting";
-import { parseAiAudience } from "@/lib/orders/ai-audience";
+import { keptAudience, parseAiAudience } from "@/lib/orders/ai-audience";
 import { cityFees } from "@/lib/shop/compose";
 import { isOutsideShop } from "@/lib/workspace/outside";
 import { fetchIgAudience, fetchIgPosts } from "@/lib/publishers/instagram-audience";
@@ -70,7 +70,7 @@ export default async function BoostPage({ searchParams }: { searchParams: Promis
   const tiktokCampaigns = createEnabled ? await listTikTokCampaigns(ws.id).catch(() => []) : [];
   const [audience, insight, cache, allowance] = await Promise.all([
     loadBuyerProfile(ws.id, store?.id),
-    db.audienceInsight.findUnique({ where: { tenantId: ws.id }, select: { data: true, basedOn: true, updatedAt: true } }),
+    db.audienceInsight.findUnique({ where: keptAudience(ws.id), select: { data: true, basedOn: true, updatedAt: true } }),
     readBoostCache(ws.id),
     dailyAllowance(ws.id),
   ]);

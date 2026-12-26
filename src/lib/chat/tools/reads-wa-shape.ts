@@ -94,10 +94,10 @@ export function waFileId(l: Pick<WaLine, "id" | "from" | "text">): string | unde
   return m && ["audio", "image", "sticker", "video", "document"].includes(m.type) ? l.id : undefined;
 }
 
-/** The last messages of one WhatsApp chat for the model: who said it, what, when. The owner's own and Gituas' automatic ones are both "shop". */
-export function waMessagesForModel(chat: Pick<WaChat, "lines">, max = 12): Record<string, unknown>[] {
+/** The last messages of one WhatsApp chat for the model: who said it, what, when. The owner's own and Gituas' automatic ones are both "shop". `links` false leaves out the address of a file, not its type or fileId. */
+export function waMessagesForModel(chat: Pick<WaChat, "lines">, max = 12, links = true): Record<string, unknown>[] {
   return chat.lines.slice(-max).map((l) =>
-    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), media: l.media, at: localIso(l.at), fileId: waFileId(l) }),
+    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), media: l.media && !links ? { type: l.media.type } : l.media, at: localIso(l.at), fileId: waFileId(l) }),
   );
 }
 

@@ -110,6 +110,8 @@ describe("the rule tools on /mcp", () => {
     expect(TOOL_TEXT.create_rule).toMatch(/phone, computer and AI app do not need to stay open/);
     expect(TOOL_TEXT.create_rule).toMatch(/the first \(without confirm_token\) saves nothing and returns the exact rule/);
     expect(TOOL_TEXT.create_rule).toMatch(/never counts against the monthly post, reply or message allowance/);
+    // Confirming a rule can switch the shop's automatic replies on: both writes say so.
+    for (const n of ["create_rule", "resume_rule"]) expect(TOOL_TEXT[n]).toMatch(/switched off for the shop, confirming it also switches them on/);
   });
 });
 
