@@ -2,11 +2,11 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.gituas/gituas",
   "title": "Gituas",
-  "description": "Read comments and messages, reply and post on Facebook, Instagram, TikTok, YouTube and WhatsApp.",
+  "description": "Post, answer comments and messages on Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram.",
   "version": "1.0.6",
   "websiteUrl": "https://gituas.com/en/mcp",
   "repository": {
-    "url": "https://github.com/zorino96/gituas",
+    "url": "https://github.com/zorino96/gituas-mcp",
     "source": "github"
   },
   "icons": [
