@@ -2,6 +2,7 @@
 // (src/lib/mcp/catalog.ts), so a page never lists a tool the AI does not see.
 
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { mcpOfferLine } from "@/lib/billing/mcp-offer-words";
 import { numberIn } from "@/lib/site/pricing";
@@ -12,7 +13,7 @@ import { compareFor, compareSlugs, FACTS_UPDATED, factsFor, featureFor, featureS
 import { sitePath, SITE_PLATFORMS, type SitePlatform, type SiteLang } from "@/lib/site/langs";
 import type { SiteTool } from "@/lib/site/telegram-tools";
 import type { PublicTool } from "@/lib/mcp/catalog";
-import { CLAUDE_DIRECTORY_URL, GLAMA_URL, MCP_REGISTRY_URL } from "@/lib/mcp/public-info";
+import { CLAUDE_DIRECTORY_URL, MCP_LISTS } from "@/lib/mcp/public-info";
 import { AeoSection, RelatedAnswers } from "./aeo-views";
 import { dateLabel, Faq } from "./views";
 
@@ -32,18 +33,19 @@ export function ClaudeDirectoryBadge({ lang }: { lang: SiteLang }) {
   );
 }
 
-/** One small line under the badge: the other public MCP lists that carry Gituas (Glama's rules ask for a link back from this site). */
+/** One small line under the badge: the other public MCP lists that carry Gituas (Glama and MCP Hunter ask for a followed link back from this site). */
 export function AlsoListed({ lang }: { lang: SiteLang }) {
   return (
     <p className="site-note">
       {CHROME[lang].connectAi.alsoListed}{" "}
-      <a href={MCP_REGISTRY_URL} target="_blank" rel="noopener">
-        <bdi>Official MCP Registry</bdi>
-      </a>
-      <span aria-hidden="true"> · </span>
-      <a href={GLAMA_URL} target="_blank" rel="noopener">
-        <bdi>Glama</bdi>
-      </a>
+      {MCP_LISTS.map((l, i) => (
+        <Fragment key={l.url}>
+          {i > 0 ? <span aria-hidden="true"> · </span> : null}
+          <a href={l.url} target="_blank" rel="noopener">
+            <bdi>{l.name}</bdi>
+          </a>
+        </Fragment>
+      ))}
     </p>
   );
 }

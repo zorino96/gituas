@@ -12,6 +12,16 @@ export const CLAUDE_DIRECTORY_URL = "https://claude.ai/directory/connectors/gitu
 /** Gituas's entries in the other public MCP lists. */
 export const MCP_REGISTRY_URL = "https://registry.modelcontextprotocol.io/?q=com.gituas";
 export const GLAMA_URL = "https://glama.ai/mcp/connectors/com.gituas/gituas";
+export const LOBEHUB_URL = "https://lobehub.com/mcp/gituas";
+/** Our own page there exists from the launch week on (January 2027); a followed link to the site moves the free launch forward. */
+export const MCP_HUNTER_URL = "https://mcp-hunter.com/";
+/** The lists the site names in one line, in this order. */
+export const MCP_LISTS = [
+  { name: "Official MCP Registry", url: MCP_REGISTRY_URL },
+  { name: "Glama", url: GLAMA_URL },
+  { name: "LobeHub", url: LOBEHUB_URL },
+  { name: "MCP Hunter", url: MCP_HUNTER_URL },
+] as const;
 export const MCP_DESCRIPTION =
   "Work with your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts from your AI app: read comments and messages, reply, and post, with your approval.";
 
