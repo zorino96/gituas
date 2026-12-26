@@ -10,6 +10,7 @@ import { dict, dirOf, getLang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n/client";
 import { emailEnabled } from "@/lib/mailer";
 import { mcpFlowNext } from "@/lib/i18n/mcp-default";
+import { cameFromPaying, PAYER_WORDS } from "@/lib/i18n/open-payment-words";
 import { safeNext } from "@/lib/safe-next";
 import { LoginCard } from "./login-card";
 import { MerchantLogin } from "./merchant-login";
@@ -88,6 +89,7 @@ export default async function LoginPage({
             googleEnabled={googleEnabled}
             resetEnabled={emailEnabled}
             oauthError={sp.error}
+            note={cameFromPaying(next) ? PAYER_WORDS[lang] : undefined}
           />
         </LangProvider>
       </div>

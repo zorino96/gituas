@@ -16,11 +16,14 @@ export function MerchantLogin({
   googleEnabled,
   resetEnabled,
   oauthError,
+  note,
 }: {
   next: string;
   googleEnabled: boolean;
   resetEnabled: boolean;
   oauthError?: string;
+  /** A line above the card for someone who did not come here to sign in. */
+  note?: string;
 }) {
   const t = useT();
   const inApp = useInAppBrowser();
@@ -57,6 +60,7 @@ export function MerchantLogin({
     <div className="gm-auth">
       <p className="gm-brand kufi">{brand}</p>
       <p className="gm-sub" style={{ marginTop: 4 }}>{subtitle}</p>
+      {note && <p className="gm-note" style={{ margin: "18px 0 0" }}>{note}</p>}
 
       <div className="gm-card" style={{ marginTop: 18 }}>
         {googleEnabled && inApp && <OpenInBrowser />}

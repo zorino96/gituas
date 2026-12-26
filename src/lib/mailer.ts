@@ -13,7 +13,7 @@ export const emailEnabled = !!process.env.RESEND_API_KEY || devLog;
 
 const FROM = process.env.EMAIL_FROM ?? "Gituas <no-reply@gituas.com>";
 
-export async function sendEmail(msg: { to: string; subject: string; text: string; html: string }): Promise<{ ok: boolean }> {
+export async function sendEmail(msg: { to: string; subject: string; text: string; html: string; replyTo?: string }): Promise<{ ok: boolean }> {
   if (!emailEnabled) return { ok: false };
   if (!process.env.RESEND_API_KEY) {
     console.log(`[mailer:dev] to=${msg.to} subject=${msg.subject}`);
@@ -23,7 +23,7 @@ export async function sendEmail(msg: { to: string; subject: string; text: string
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [msg.to], subject: msg.subject, text: msg.text, html: msg.html }),
+      body: JSON.stringify({ from: FROM, to: [msg.to], subject: msg.subject, text: msg.text, html: msg.html, ...(msg.replyTo ? { reply_to: msg.replyTo } : {}) }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) console.error("[mailer] send failed", res.status, (await res.text()).slice(0, 300));
@@ -112,14 +112,18 @@ interface Notice {
   second?: { label: string; url: string };
   /** Why this e-mail was sent: the last line. */
   why: string;
+  /** The line before `why`. Left out: "this link only opens the confirm page"; null: none, for a button that goes elsewhere. */
+  safe?: string | null;
 }
 
 /**
  * The frame of the billing e-mails: a button that only opens the confirm page, and the line that says so, because nothing is charged
- * until the owner confirms the payment there. Everything is escaped in the HTML (names are user text).
+ * until the owner confirms the payment there (a mail whose button goes elsewhere passes its own `safe`, or null). Everything is
+ * escaped in the HTML (names are user text).
  */
 function noticeEmail(m: Notice): Mail {
   const w = RENEW_WORDS[m.lang];
+  const safe = m.safe === undefined ? w.safe : m.safe;
   const dir = dirOf(m.lang);
   const align = dir === "rtl" ? "right" : "left";
   const lines = m.lines.map((l) => `<p style="margin:0 0 20px;font-size:15px;line-height:1.7">${esc(l)}</p>`).join("\n");
@@ -132,16 +136,14 @@ ${m.lines.join("\n\n")}
 
 ${m.button.label}: ${m.button.url}${m.second ? `\n${m.second.label}: ${m.second.url}` : ""}
 
-${w.safe}
-${m.why}`,
+${safe ? `${safe}\n` : ""}${m.why}`,
     html: `<!doctype html><html lang="${m.lang}" dir="${dir}"><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Tahoma,Arial,sans-serif;color:#1c1b19">
 <div style="max-width:420px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;text-align:${align}">
 <p style="margin:0 0 6px;font-size:20px;font-weight:700">${w.brand}</p>
 <p style="margin:0 0 12px;font-size:15px;line-height:1.7;font-weight:700">${esc(m.lead)}</p>
 ${lines}
 <p style="margin:0 0 20px;text-align:center"><a href="${esc(m.button.url)}" style="display:inline-block;background:#1f4fd6;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">${esc(m.button.label)}</a></p>${second}
-<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#6b6760">${esc(w.safe)}</p>
-<p style="margin:0;font-size:13px;line-height:1.7;color:#6b6760">${esc(m.why)}</p>
+${safe ? `<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#6b6760">${esc(safe)}</p>\n` : ""}<p style="margin:0;font-size:13px;line-height:1.7;color:#6b6760">${esc(m.why)}</p>
 </div></body></html>`,
   };
 }
@@ -160,6 +162,29 @@ export function reminderEmail(input: { kind: "D3" | "D1"; lang: Lang; name: stri
 export function aiRoomEmail(input: Omit<Notice, "subject" | "lead"> & { title: string }): Mail {
   const { title, ...rest } = input;
   return noticeEmail({ ...rest, subject: title, lead: title });
+}
+
+/** The "your payment was not finished" mail (src/lib/billing/half-paid.ts). Its button is the payment link itself, so it has no confirm-page line. */
+export function halfPaidEmail(input: Omit<Notice, "safe" | "second">): Mail {
+  return noticeEmail({ ...input, safe: null });
+}
+
+/** A short note to the platform owner: a bold first line and plain lines, no button. Everything is escaped in the HTML. */
+export function ownerNoteEmail(input: { lang: Lang; subject: string; lead: string; lines: string[] }): Mail {
+  const { lang, subject, lead, lines } = input;
+  const dir = dirOf(lang);
+  const align = dir === "rtl" ? "right" : "left";
+  return {
+    subject,
+    text: `${lead}
+
+${lines.join("\n")}`,
+    html: `<!doctype html><html lang="${lang}" dir="${dir}"><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Tahoma,Arial,sans-serif;color:#1c1b19">
+<div style="max-width:420px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;text-align:${align}">
+<p style="margin:0 0 12px;font-size:15px;line-height:1.7;font-weight:700">${esc(lead)}</p>
+${lines.map((l) => `<p style="margin:0 0 8px;font-size:15px;line-height:1.7">${esc(l)}</p>`).join("\n")}
+</div></body></html>`,
+  };
 }
 
 type InviteCopy = { brand: string; subject: (workspace: string) => string; lead: (inviter: string, workspace: string) => string; role: Record<"ADMIN" | "MEMBER", string>; button: string; how: string; expires: string; ignore: string };

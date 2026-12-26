@@ -116,6 +116,17 @@ describe("Railway's answers", () => {
     const printed = ["[mailer] send failed Error: no", ...Array.from({ length: 12 }, () => "    at send (/app/x.js:1:1)"), "at again (/app/y.js:1:1)", "  code: 'X'", "}"];
     expect(errorLines(printed.map((message) => JSON.stringify({ level: "error", message })).join("\n"))).toEqual({ n: 1, tags: { "[mailer]": 1 } });
   });
+  it("does not take an old open tab or a library's notice for an error of the new version", () => {
+    const noise = [
+      'Error: Failed to find Server Action "40320b". This request might be from an older or newer deployment. ',
+      "Read more: https://nextjs.org/docs/messages/failed-to-find-server-action",
+      "    at by (/app/.next/server/chunks/x.js:1:45271)",
+      "responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless",
+      "npm warn config production Use `--omit=dev` instead.",
+    ];
+    const real = ["Error: connect ECONNREFUSED", "[billing] Wayl link failed: Failed to find Server Action"];
+    expect(errorLines([...noise, ...noise, ...real].map((message) => JSON.stringify({ level: "error", message })).join("\n"))).toEqual({ n: 2, tags: { "(no tag)": 1, "[billing]": 1 } });
+  });
   it("prints the exact way back", () => {
     const text = rollbackSteps({ id: "dep-1", sha: SHA });
     expect(text).toContain("dep-1");

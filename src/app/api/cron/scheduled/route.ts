@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { checkAhead } from "@/lib/merchant/precheck";
 import { cutOffTurn, postWords, runScheduledPost, turnData, type Turn } from "@/lib/merchant/scheduled-run";
 import { tickAdVideos } from "@/lib/advideo/auto";
+import { runHalfPaid } from "@/lib/billing/half-paid";
 import { finishPendingInstagram } from "@/lib/publishers/instagram-finish";
 import { pollStudio } from "@/lib/studio/jobs";
 import { moveChatJob, settleChatJobs, tellPostEnded } from "@/lib/chat/jobs";
@@ -60,6 +61,13 @@ export async function GET(req: Request) {
   // Telegram's health check and recurring work: has its own time box, is off without the flag, and its result is not part of the answer.
   const telegramP = telegramEnabled() ? runTelegramTick(new Date()).catch(() => undefined) : Promise.resolve();
 
+  // Payments started and not finished half an hour ago: one e-mail with the same link; has its own time box, is not part of the answer.
+  const halfPaidP = runHalfPaid()
+    .then((r) => {
+      if (r.sent || r.failed) console.log(`[half-paid] sent=${r.sent} failed=${r.failed}`);
+    })
+    .catch(() => undefined);
+
   // Posts due within the hour: an account or a file that would stop them is told to the owner while there is time to fix it.
   const aheadP = checkAhead();
 
@@ -103,7 +111,7 @@ export async function GET(req: Request) {
   // The batches go first so a batch that just ended is announced in the same call.
   const comments = await commentsP;
   const chatJobs = await settleChatJobs().catch(() => ({ checked: 0, wrote: 0, closed: 0 }));
-  const [videos, instagram, studio, ahead] = await Promise.all([videosP, instagramP, studioP, aheadP, telegramP]);
+  const [videos, instagram, studio, ahead] = await Promise.all([videosP, instagramP, studioP, aheadP, telegramP, halfPaidP]);
 
   return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos, comments, chatJobs, ahead });
 }

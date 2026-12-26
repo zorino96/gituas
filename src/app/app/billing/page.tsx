@@ -1,4 +1,6 @@
 import { storeLabelMap } from "@/lib/shop/store-labels";
+import { invoiceLabel } from "@/lib/billing/invoices";
+import { loadOpenPayment } from "@/lib/billing/open-payment";
 import { maxPlanOpen, usdIqdRate } from "@/lib/billing/prices";
 import { aiPlansOnSale } from "@/lib/billing/catalog";
 import { planUnits, topUpUnits } from "@/lib/billing/units";
@@ -16,6 +18,7 @@ import { TrialNote } from "../trial-note";
 import { AiBilling } from "./ai-billing";
 import { BillingClient } from "./billing-client";
 import { storeChips } from "./chips";
+import { OpenPaymentCard } from "./open-payment-card";
 import { coversMoreThanAPeriod } from "./pay-note";
 import { loadAccounts, loadInvoices, settlePending, settleReturn } from "./load";
 
@@ -49,7 +52,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
   // Shop plans are listed only for a workspace that holds one now or has paid for one before (so a lapsed payer can renew).
   const paidShopBefore = await mayBuyShopPlan(ws.id).catch(() => stores.some((s) => s.plan !== "FREE"));
-  const [ai, mcpUsd] = await Promise.all([loadAiBilling(ws.id), mcpUsdFor(ws.id)]);
+  const [ai, mcpUsd, open] = await Promise.all([loadAiBilling(ws.id), mcpUsdFor(ws.id), loadOpenPayment(ws.id, ws.role)]);
   const plans = aiPlansOnSale().map((d) => d.code as AiPlan).map((code) => ({
     code,
     aiUsd: AI_PLAN_LIMITS[code].aiUsd,
@@ -63,6 +66,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="gm-stack">
       <TrialNote tenantId={ws.id} lang={await getLang()} />
+      {open && <OpenPaymentCard name={invoiceLabel(open.product, open.plan, null, await getLang())} usd={open.usd} url={open.url} />}
       <AiBilling
         view={{
           configured: waylConfigured(),

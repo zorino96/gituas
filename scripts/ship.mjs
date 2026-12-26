@@ -129,6 +129,12 @@ export function deploymentsOf(json) {
 
 export const deployState = (status) => (status === "SUCCESS" ? "up" : ["FAILED", "CRASHED", "REMOVED", "SKIPPED"].includes(status) ? "down" : "wait");
 
+/**
+ * Lines a healthy new version also writes: a page opened before the deploy presses a button of the old build (Next's own words and its "Read more"
+ * line), the MCP library's notice about its response mode, npm's own warnings. They come with every deploy and say nothing about this one.
+ */
+const HARMLESS = /^(?:(?:\[?Error\]?: )?Failed to find Server Action\b|Read more: https:\/\/nextjs\.org\/docs\/messages\/failed-to-find-server-action|responseMode: 'json' drops mid-call notifications|npm warn )/;
+
 /** How many error lines the new version wrote, by the [tag] in front: the lines themselves may hold data and are not printed. */
 export function errorLines(jsonl) {
   const tags = {};
@@ -143,6 +149,7 @@ export function errorLines(jsonl) {
     if (String(line?.level ?? line?.attributes?.level ?? "").toLowerCase() !== "error") continue;
     // The rest of a printed error (its stack, its fields) comes as lines of their own: one error is one, not a burst.
     if (/^(?:\s|at |[}\]]|$)/.test(String(line.message ?? ""))) continue;
+    if (HARMLESS.test(String(line.message ?? ""))) continue;
     n++;
     const tag = /\[[\w:-]{2,30}\]/.exec(String(line.message ?? ""))?.[0] ?? "(no tag)";
     tags[tag] = (tags[tag] ?? 0) + 1;
