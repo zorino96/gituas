@@ -31,8 +31,8 @@ describe("tiktok ads words", () => {
 
   it("shows a catalogue label in the person's language and TikTok's own after it", () => {
     const n = tiktokAdsWords("ar").names.location;
-    expect(shownName(n, "Erbil", "ar")).toBe("أربيل (Erbil)");
-    expect(shownName(n, "Erbil", "en")).toBe("Erbil");
+    expect(shownName(n, "Iraq", "ar")).toBe("العراق (Iraq)");
+    expect(shownName(n, "Iraq", "en")).toBe("Iraq");
     expect(shownName(n, "Unknown", "ar")).toBe("Unknown");
   });
 });

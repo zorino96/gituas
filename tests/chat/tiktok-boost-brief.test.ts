@@ -49,7 +49,7 @@ describe("get_tiktok_boost_brief", () => {
     m.runTikTokBrief.mockResolvedValue({ ok: true, key: "TT:1", saved, left: 2, cached: false });
     const r = await get_tiktok_boost_brief.run(ctx(), parse({ link: "https://www.tiktok.com/@a/video/1", about: "bag" }));
     expect(m.runTikTokBrief).toHaveBeenCalledWith({ tenantId: "t1", lang: "en", post: undefined, link: "https://www.tiktok.com/@a/video/1", about: "bag", force: undefined });
-    expect(r.data).toMatchObject({ goal: "Video views", places: ["Erbil"], daily_budget_usd: 40, total_usd: 200, daily_budget_iqd: 52_400, days: 5, total_iqd: 262_000, interests: ["Music"], removed_not_in_tiktok: ["interest: Crypto"] });
+    expect(r.data).toMatchObject({ goal: "Video views", places: ["Iraq"], daily_budget_usd: 40, total_usd: 200, daily_budget_iqd: 52_400, days: 5, total_iqd: 262_000, interests: ["Music"], removed_not_in_tiktok: ["interest: Crypto"] });
     expect(String((r.data as { next: string }).next)).toMatch(/created nothing at TikTok/);
     const stats = r.view?.find((b) => b.kind === "stats");
     expect(stats && "cta" in stats ? stats.cta?.href : null).toBe("https://ads.tiktok.com/i18n/dashboard");

@@ -1,7 +1,7 @@
 "use client";
 
 // Stage 2 of TikTok Ads on the Boost page: from the plan on screen, create the campaign at TikTok, PAUSED. Edit (budget in US
-// dollars, days, places, ages, the post) -> one confirm screen with the exact numbers -> Create (paused) -> the result
+// dollars, days, ages, the post) -> one confirm screen with the exact numbers -> Create (paused) -> the result
 // with a button to TikTok Ads Manager. There is no switch-on here: the owner does that in Ads Manager. Shown only when the server
 // says the gate is open for this workspace and an ad account is connected.
 
@@ -10,7 +10,7 @@ import { useState, useTransition } from "react";
 import { adsManagerUrl } from "@/lib/ads/tiktok-config";
 import type { CampaignView, FormDefaults } from "@/lib/ads/tiktok-create";
 import { budgetShown, termsLines } from "@/lib/ads/tiktok-create-view";
-import { AGE_BANDS, LOCATIONS, OBJECTIVES, labelsOf } from "@/lib/ads/tiktok-catalogue";
+import { AGE_BANDS, OBJECTIVES, labelsOf } from "@/lib/ads/tiktok-catalogue";
 import { usdToIqd } from "@/lib/ads/tiktok-limits";
 import type { TikTokCampaignTerms } from "@/lib/ads/tiktok-terms";
 import { useLang } from "@/lib/i18n/client";
@@ -39,7 +39,7 @@ export function TikTokCreate({ briefKey, advertiserId, onCreated }: { briefKey: 
   const [done, setDone] = useState<{ text: string; ok: boolean } | null>(null);
 
   const edits = (f: FormDefaults | null) =>
-    f ? { daily: f.daily, days: f.days, places: f.places, ages: f.ages, objective: f.objective, ...(code.trim() ? { adCode: code.trim() } : {}), ...(identityId ? { identityId } : {}) } : undefined;
+    f ? { daily: f.daily, days: f.days, ages: f.ages, objective: f.objective, ...(code.trim() ? { adCode: code.trim() } : {}), ...(identityId ? { identityId } : {}) } : undefined;
 
   function prepare(withEdits: boolean) {
     setError(null);
@@ -185,17 +185,9 @@ export function TikTokCreate({ briefKey, advertiserId, onCreated }: { briefKey: 
             <p className="gm-hint" style={{ fontWeight: 600 }}>{`${c.most}: ${formatMoney(Math.round(f.daily * 100) * f.days, f.currency, lang)}`}</p>
           )}
           <DinarHint daily={f.daily} days={f.days} rate={f.iqdPerUsd} />
-          <fieldset className="gm-field" style={{ border: 0, padding: 0, margin: "8px 0" }}>
-            <legend style={{ fontWeight: 600 }}>{c.places}</legend>
-            <div className="gm-row" style={{ gap: 10, flexWrap: "wrap" }}>
-              {labelsOf(LOCATIONS).map((l) => (
-                <label key={l} className="gm-row" style={{ gap: 4 }}>
-                  <input type="checkbox" checked={f.places.includes(l)} onChange={() => setForm({ ...f, places: toggle(f.places, l) })} />
-                  {shownName(w.names.location, l, lang)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <p className="gm-hint">
+            <strong>{`${c.places}: ${f.places.map((l) => shownName(w.names.location, l, lang)).join(lang === "en" ? ", " : "، ")}`}</strong> {c.wholeCountry}
+          </p>
           <fieldset className="gm-field" style={{ border: 0, padding: 0, margin: "8px 0" }}>
             <legend style={{ fontWeight: 600 }}>{c.ages}</legend>
             <div className="gm-row" style={{ gap: 10, flexWrap: "wrap" }}>

@@ -2,29 +2,21 @@
 // from these lists, so it cannot invent an interest the owner will never find in
 // the app. `label` is what the owner reads in TikTok's own UI; `apiId` is unused
 // in stage 1 and exists for the Marketing API in stage 2: the enum for objectives, ages and genders; places and interests have no
-// fixed id (their ids come from tool/region and tool/interest_category for each ad account, tiktok-targeting.ts), so places carry
-// the other spellings TikTok may use for them (`aliases`) instead.
+// fixed id (their ids come from tool/region and tool/interest_category for each ad account, tiktok-targeting.ts).
 
 export interface CatalogueItem {
   label: string;
   apiId?: string;
-  /** Other names the Marketing API may list the same place under (matched case-insensitively, in English). */
-  aliases?: string[];
 }
 
-export const LOCATIONS: CatalogueItem[] = [
-  { label: "Iraq" },
-  { label: "Erbil", aliases: ["Arbil", "Hawler", "Erbil Governorate", "Arbil Governorate"] },
-  { label: "Sulaymaniyah", aliases: ["Sulaimaniyah", "Sulaymaniya", "Sulaimani", "Slemani", "As Sulaymaniyah", "Sulaymaniyah Governorate"] },
-  { label: "Duhok", aliases: ["Dohuk", "Dahuk", "Duhok Governorate", "Dohuk Governorate"] },
-  { label: "Halabja", aliases: ["Halabja Governorate"] },
-  { label: "Kirkuk", aliases: ["Kirkuk Governorate", "At Ta'mim", "Tamim"] },
-  { label: "Baghdad", aliases: ["Baghdad Governorate"] },
-  { label: "Basra", aliases: ["Basrah", "Al Basrah", "Basra Governorate"] },
-  { label: "Mosul", aliases: ["Nineveh", "Ninawa", "Nineveh Governorate", "Ninawa Governorate"] },
-  { label: "Najaf", aliases: ["An Najaf", "Najaf Governorate"] },
-  { label: "Karbala", aliases: ["Karbala'", "Kerbala", "Karbala Governorate"] },
-];
+/**
+ * TikTok offers Iraq only as a whole country: its region list for an Iraqi ad account holds no governorate and no city (read at every
+ * level on 2026-12-27). A city offered here could never be found in Ads Manager.
+ */
+export const LOCATIONS: CatalogueItem[] = [{ label: "Iraq" }];
+
+/** A saved plan's places as they can be set today: plans made before 2026-12-27 name Iraqi cities. Empty stays empty (a shop outside Iraq). */
+export const planPlaces = (saved: string[]): string[] => (saved.length ? labelsOf(LOCATIONS) : []);
 
 export const AGE_BANDS: CatalogueItem[] = [
   { label: "18-24", apiId: "AGE_18_24" },

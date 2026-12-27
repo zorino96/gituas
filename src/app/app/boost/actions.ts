@@ -113,7 +113,6 @@ export async function tiktokBriefAction(input: { post?: string; link?: string; a
 export interface TikTokEditsInput {
   daily?: unknown;
   days?: unknown;
-  places?: unknown;
   ages?: unknown;
   objective?: unknown;
   adCode?: unknown;
@@ -131,8 +130,6 @@ function cleanEdits(e: TikTokEditsInput | undefined): Edits {
   if (daily !== undefined) out.daily = daily;
   const days = typeof e.days === "number" ? e.days : typeof e.days === "string" && e.days.trim() ? Number(e.days) : undefined;
   if (days !== undefined) out.days = days;
-  const places = labelList(e.places);
-  if (places) out.places = places;
   const ages = labelList(e.ages);
   if (ages) out.ages = ages;
   if (typeof e.objective === "string" && e.objective.trim()) out.objective = e.objective.trim().slice(0, 40);

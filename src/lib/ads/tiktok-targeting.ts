@@ -1,5 +1,5 @@
 // The real TikTok ids of the plan's places and interests for one ad account: tool/region and tool/interest_category, matched by
-// their English names to the catalogue (with the catalogue's aliases for places). The lists are kept in memory for a day per ad
+// their English names to the catalogue. The lists are kept in memory for a day per ad
 // account and goal. The matching itself is pure and tested on its own.
 
 import { ttGet, type ApiResult } from "./tiktok-api";
@@ -40,32 +40,16 @@ export function parseInterests(data: unknown): Interest[] {
     .filter((r) => r.id && r.name);
 }
 
-/**
- * The plan's places as TikTok location ids. Iraq is the country; a city that TikTok lists under another name is found through the
- * catalogue's aliases. When Iraq and a city are both chosen only Iraq is sent (TikTok refuses a parent with its own child).
- */
+/** The plan's places as TikTok location ids: a country of the list by its name (the catalogue holds Iraq only); the rest is dropped. */
 export function matchPlaces(regions: Region[], labels: string[]): { places: { label: string; id: string }[]; dropped: string[] } {
-  const byName = new Map<string, Region[]>();
-  for (const r of regions) byName.set(norm(r.name), [...(byName.get(norm(r.name)) ?? []), r]);
-  const iraq = (byName.get("iraq") ?? []).find((r) => !r.parentId || r.level.includes("COUNTRY")) ?? byName.get("iraq")?.[0] ?? null;
-  const out: { label: string; id: string }[] = [];
+  const places: { label: string; id: string }[] = [];
   const dropped: string[] = [];
-  for (const label of labels) {
-    const item = itemOf(LOCATIONS, label);
-    const names = [label, ...(item?.aliases ?? [])].map(norm);
-    let hit: Region | null = null;
-    if (norm(label) === "iraq") hit = iraq;
-    else {
-      const rows = names.flatMap((n) => byName.get(n) ?? []).filter((r) => r.id !== iraq?.id);
-      // Only a row inside Iraq, under any of the names: the same name can exist in another country, and a place abroad is never
-      // sent. Without Iraq in the list (never expected) the name alone decides.
-      hit = iraq ? (rows.find((r) => r.parentId === iraq.id) ?? null) : (rows[0] ?? null);
-    }
-    if (hit && !out.some((o) => o.id === hit!.id)) out.push({ label: item?.label ?? label, id: hit.id });
-    else if (!hit) dropped.push(label);
+  for (const label of new Set(labels)) {
+    const hit = itemOf(LOCATIONS, label) && regions.find((r) => norm(r.name) === norm(label) && (!r.parentId || r.parentId === "0" || r.level.includes("COUNTRY")));
+    if (hit) places.push({ label, id: hit.id });
+    else dropped.push(label);
   }
-  if (iraq && out.some((o) => o.id === iraq.id)) return { places: out.filter((o) => o.id === iraq.id), dropped };
-  return { places: out, dropped };
+  return { places, dropped };
 }
 
 export function matchInterests(list: Interest[], labels: string[]): { interests: { label: string; id: string }[]; dropped: string[] } {

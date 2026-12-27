@@ -14,7 +14,7 @@ import { readBoostCache, baghdadDay, type SavedTikTokBrief } from "@/lib/boost/c
 import { fetchTikTokPostStatus } from "@/lib/publishers/tiktok";
 import { loadAdsCred, reqId, ttGet, ttPost, type AdsCred, type ApiErrorKind, type ApiResult } from "./tiktok-api";
 import { dailyIqd, parseTikTokPostUrl, planDailyUsd } from "./tiktok-brief";
-import { AGE_BANDS, GENDERS, LOCATIONS, OBJECTIVES, itemOf } from "./tiktok-catalogue";
+import { AGE_BANDS, GENDERS, OBJECTIVES, itemOf, planPlaces } from "./tiktok-catalogue";
 import { tiktokAdsCreateAllowed } from "./tiktok-config";
 import { cleanCode, loadIdentities, loadPostOf, pickIdentity, useCode, type LinkedIdentity } from "./tiktok-identity";
 import { ATTEMPTS_PER_DAY, checkBudget, iqdPerUsd, startDailyUsd } from "./tiktok-limits";
@@ -74,7 +74,6 @@ export interface FormDefaults {
 export interface Edits {
   daily?: number;
   days?: number;
-  places?: string[];
   ages?: string[];
   objective?: string;
   adCode?: string;
@@ -120,13 +119,13 @@ const STUCK_MS = 5 * 60_000;
 const apiFail = (r: { kind: ApiErrorKind; message: string }): PrepareResult => ({ ok: false, error: r.kind, ...(r.kind === "other" ? { info: { message: r.message.slice(0, 200) } } : {}) });
 
 function formOf(brief: SavedTikTokBrief["brief"], edits: Edits): FormDefaults {
-  const inCatalogue = (list: string[] | undefined, items: typeof LOCATIONS) =>
+  const inCatalogue = (list: string[] | undefined, items: typeof AGE_BANDS) =>
     list ? [...new Set(list.map((l) => itemOf(items, l)?.label).filter((l): l is string => !!l))] : undefined;
   return {
     // Only a daily the owner left out takes the plan's; a cleared or unreadable one (NaN) goes on to checkBudget and is refused.
     daily: edits.daily === undefined ? startDailyUsd(planDailyUsd(brief)) : edits.daily,
     days: typeof edits.days === "number" ? edits.days : brief.days,
-    places: inCatalogue(edits.places, LOCATIONS) ?? brief.locations,
+    places: planPlaces(brief.locations),
     ages: inCatalogue(edits.ages, AGE_BANDS) ?? brief.ageBands,
     objective: (edits.objective && itemOf(OBJECTIVES, edits.objective)?.label) || brief.objective,
     currency: "USD",

@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { shownName, tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { formatMoney } from "@/lib/shop/money";
 import { planDailyUsd, type TikTokBrief } from "./tiktok-brief";
+import { planPlaces } from "./tiktok-catalogue";
 
 export function briefRows(b: TikTokBrief, lang: Lang): { label: string; value: string }[] {
   const w = tiktokAdsWords(lang).boost;
@@ -18,7 +19,7 @@ export function briefRows(b: TikTokBrief, lang: Lang): { label: string; value: s
     : { label: w.budget, value: w.budgetLine(dollars(usd), b.days, dollars(usd * b.days)) };
   return [
     { label: w.goal, value: shownName(n.objective, b.objective, lang) },
-    { label: w.places, value: b.noBudget ? w.pickPlaces : b.locations.map((l) => shownName(n.location, l, lang)).join(sep) },
+    { label: w.places, value: b.noBudget ? w.pickPlaces : planPlaces(b.locations).map((l) => shownName(n.location, l, lang)).join(sep) },
     { label: w.ages, value: b.ageBands.join(sep) },
     { label: w.gender, value: shownName(n.gender, b.gender, lang) },
     { label: w.interests, value: b.interests.length ? b.interests.join(sep) : w.noInterests },

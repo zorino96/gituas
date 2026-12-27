@@ -45,7 +45,7 @@ describe("parseTikTokPostUrl", () => {
 describe("validateBrief keeps every choice inside the catalogue", () => {
   const good = {
     objective: "community interaction",
-    locations: ["erbil", "Sulaymaniyah", "Atlantis", "Erbil"],
+    locations: ["iraq", "Erbil", "Atlantis", "Iraq"],
     ageBands: ["18-24", "99+", "25-34"],
     gender: "female",
     interests: ["Music", "Rocket science", "photography"],
@@ -61,11 +61,11 @@ describe("validateBrief keeps every choice inside the catalogue", () => {
     expect(v.ok).toBe(true);
     if (!v.ok) return;
     expect(v.brief.objective).toBe("Community interaction");
-    expect(v.brief.locations).toEqual(["Erbil", "Sulaymaniyah"]);
+    expect(v.brief.locations).toEqual(["Iraq"]);
     expect(v.brief.ageBands).toEqual(["18-24", "25-34"]);
     expect(v.brief.gender).toBe("Female");
     expect(v.brief.interests).toEqual(["Music", "Photography"]);
-    expect(v.dropped).toEqual(["location: Atlantis", "age: 99+", "interest: Rocket science"]);
+    expect(v.dropped).toEqual(["location: Erbil", "location: Atlantis", "age: 99+", "interest: Rocket science"]);
     expect(v.brief.hashtags).toEqual(["#jantay_nwe", "#هەولێر"]);
     expect(v.brief.adText).toBe("جانتای نوێ، گەیاندن بۆ هەموو شوێنێک");
   });
@@ -118,7 +118,9 @@ describe("briefRows", () => {
     const v = validateBrief({ objective: "Reach", locations: ["Erbil"], ageBands: ["18-24"], gender: "All", interests: [], dailyUsd: 30, days: 3, adText: "x", hashtags: [] });
     if (!v.ok) throw new Error("brief");
     const ckb = briefRows(v.brief, "ckb");
-    expect(ckb.find((r) => r.value.includes("Erbil"))?.value).toBe("هەولێر (Erbil)");
+    expect(ckb.find((r) => r.value.includes("Iraq"))?.value).toBe("عێراق (Iraq)");
+    // A plan saved while Gituas still offered cities reads as what TikTok can really target.
+    expect(briefRows({ ...v.brief, locations: ["Erbil", "Sulaymaniyah"] }, "en").find((r) => r.label === "Places")?.value).toBe("Iraq");
     expect(ckb.length).toBe(7);
     const en = briefRows(v.brief, "en");
     expect(en[0].value).toBe("Reach");

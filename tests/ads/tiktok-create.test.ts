@@ -56,7 +56,7 @@ import { validateBrief } from "@/lib/ads/tiktok-brief";
 import { clearTargetingCache } from "@/lib/ads/tiktok-targeting";
 import { db } from "@/lib/db";
 
-const v = validateBrief({ objective: "Video views", locations: ["Erbil", "Duhok"], ageBands: ["18-24", "25-34"], gender: "All", interests: ["Music"], dailyUsd: 27, days: 7, adText: "New bag", hashtags: [], reasons: [] });
+const v = validateBrief({ objective: "Video views", locations: ["Iraq"], ageBands: ["18-24", "25-34"], gender: "All", interests: ["Music"], dailyUsd: 27, days: 7, adText: "New bag", hashtags: [], reasons: [] });
 if (!v.ok) throw new Error("brief");
 const brief = { at: "2026-12-04T10:00:00.000Z", source: { kind: "post" as const, ref: "pub1" }, about: "", lang: "en", brief: v.brief, dropped: [] };
 const NOW = Date.UTC(2026, 11, 4, 10, 0, 0);
@@ -148,7 +148,7 @@ describe("TikTok campaign create (stage 2)", () => {
       days: 7,
       totalMinor: 17500,
       objective: "VIDEO_VIEWS",
-      places: [{ label: "Erbil", id: "1001" }, { label: "Duhok", id: "1002" }],
+      places: [{ label: "Iraq", id: "99237" }],
       ageGroups: ["AGE_18_24", "AGE_25_34"],
       interests: [{ label: "Music", id: "25" }],
       identity: { type: "TT_USER", id: "id1" },
@@ -244,11 +244,11 @@ describe("TikTok campaign create (stage 2)", () => {
 
   it("returns new terms instead of creating when they changed since the confirmation", async () => {
     const p = await prep();
-    answers["tool/region/"] = ok({ region_info: [{ location_id: "99237", name: "Iraq" }, { location_id: "1001", name: "Arbil", parent_id: "99237" }] });
+    answers["tool/region/"] = ok({ region_info: [{ location_id: "99238", name: "Iraq", parent_id: "0", level: "COUNTRY" }] });
     clearTargetingCache();
     const r = await create(p.hash);
     expect(r).toMatchObject({ ok: false, error: "changed" });
-    expect(r.ok ? null : r.fresh?.terms.places).toEqual([{ label: "Erbil", id: "1001" }]);
+    expect(r.ok ? null : r.fresh?.terms.places).toEqual([{ label: "Iraq", id: "99238" }]);
     expect(creates()).toHaveLength(0);
     expect(m.rows).toHaveLength(0);
   });
@@ -339,6 +339,13 @@ describe("TikTok campaign create (stage 2)", () => {
     expect(await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", edits: { daily: 25, adCode: "#abcDEFghi123" }, now: NOW })).toMatchObject({ ok: false, error: "code_expires", info: { date: "2026-12-08", days: 7 } });
   });
 
+  it("runs a plan saved with Iraqi cities in all of Iraq: TikTok offers no city there", async () => {
+    m.cache = { "TT:pub1": { ...brief, brief: { ...brief.brief, locations: ["Erbil", "Sulaymaniyah"] } } };
+    const p = await prep();
+    expect(p.form.places).toEqual(["Iraq"]);
+    expect(p.terms).toMatchObject({ places: [{ label: "Iraq", id: "99237" }], droppedPlaces: [] });
+  });
+
   it("refuses a Traffic plan with a goal picker", async () => {
     m.cache = { "TT:pub1": { ...brief, brief: { ...brief.brief, objective: "Traffic" } } };
     expect(await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", now: NOW })).toMatchObject({ ok: false, error: "traffic", form: { objective: "Traffic" } });
@@ -388,7 +395,7 @@ describe("an ad account billed in Iraqi dinar", () => {
       adgroup_name: "Gituas · 2026-12-05",
       placement_type: "PLACEMENT_TYPE_NORMAL",
       placements: ["PLACEMENT_TIKTOK"],
-      location_ids: ["1001", "1002"],
+      location_ids: ["99237"],
       age_groups: ["AGE_18_24", "AGE_25_34"],
       gender: "GENDER_UNLIMITED",
       interest_category_ids: ["25"],

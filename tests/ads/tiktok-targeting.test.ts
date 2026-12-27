@@ -15,30 +15,17 @@ const regions = parseRegions({
 });
 
 describe("tiktok places", () => {
-  it("matches the catalogue's places through their aliases", () => {
-    expect(matchPlaces(regions, ["Erbil", "Duhok", "Mosul"])).toEqual({
-      places: [
-        { label: "Erbil", id: "1001" },
-        { label: "Duhok", id: "1002" },
-        { label: "Mosul", id: "1003" },
-      ],
-      dropped: [],
-    });
+  it("sends Iraq by its TikTok id, however the list marks a country", () => {
+    expect(matchPlaces(regions, ["Iraq"])).toEqual({ places: [{ label: "Iraq", id: "99237" }], dropped: [] });
+    // As TikTok answered on 2026-12-27: parent "0" and no children.
+    const live = parseRegions({ region_info: [{ location_id: "99237", name: "Iraq", parent_id: "0", level: "COUNTRY", region_code: "IQ" }] });
+    expect(matchPlaces(live, ["Iraq"]).places).toEqual([{ label: "Iraq", id: "99237" }]);
   });
 
-  it("takes the place inside Iraq when the same name exists elsewhere, and never a place abroad", () => {
-    expect(matchPlaces(regions, ["Basra"]).places).toEqual([{ label: "Basra", id: "1004" }]);
-    const abroad = parseRegions({ region_info: [{ location_id: "99237", name: "Iraq" }, { location_id: "5555", name: "Kirkuk", parent_id: "77" }] });
-    expect(matchPlaces(abroad, ["Kirkuk"])).toEqual({ places: [], dropped: ["Kirkuk"] });
-  });
-
-  it("sends only Iraq when Iraq and a city are both chosen", () => {
-    expect(matchPlaces(regions, ["Erbil", "Iraq"]).places).toEqual([{ label: "Iraq", id: "99237" }]);
-  });
-
-  it("reports what TikTok does not have, and returns nothing to send when nothing matched", () => {
-    expect(matchPlaces(regions, ["Halabja", "Erbil"])).toEqual({ places: [{ label: "Erbil", id: "1001" }], dropped: ["Halabja"] });
-    expect(matchPlaces(regions, ["Halabja"]).places).toEqual([]);
+  it("never sends a city, nor a place of that name inside another country", () => {
+    expect(matchPlaces(regions, ["Erbil"])).toEqual({ places: [], dropped: ["Erbil"] });
+    const inside = parseRegions({ region_info: [{ location_id: "5", name: "Iraq", parent_id: "77", level: "CITY" }] });
+    expect(matchPlaces(inside, ["Iraq"])).toEqual({ places: [], dropped: ["Iraq"] });
   });
 
   it("matches interests by name and drops the rest", () => {

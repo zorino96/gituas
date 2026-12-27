@@ -157,8 +157,8 @@ describe("tiktok terms", () => {
   });
 
   it("shows dropped places in the reader's language, and names the ad account's zone when it is not Baghdad time", () => {
-    const ckb = termsLines(terms({ droppedPlaces: ["Halabja"], droppedInterests: ["Music"] }), "ckb");
-    expect(ckb.find((l) => l.value.includes("Music"))?.value).toBe("هەڵەبجە (Halabja)، Music");
+    const ckb = termsLines(terms({ droppedPlaces: ["Iraq"], droppedInterests: ["Music"] }), "ckb");
+    expect(ckb.find((l) => l.value.includes("Music"))?.value).toBe("عێراق (Iraq)، Music");
     expect(termsLines(terms(), "en").find((l) => l.value.includes("Baghdad time"))).toBeTruthy();
     const dubai = terms({ zone: "Asia/Dubai", timezone: "Asia/Dubai", ...schedule(Date.UTC(2026, 11, 4, 10, 0, 0), 7, "Asia/Dubai") });
     expect(termsLines(dubai, "en").find((l) => l.value.includes("ad account time: Asia/Dubai"))).toBeTruthy();

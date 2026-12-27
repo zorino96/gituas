@@ -9,6 +9,7 @@
 import { z } from "zod";
 
 import { planDailyUsd, planReasons } from "@/lib/ads/tiktok-brief";
+import { planPlaces } from "@/lib/ads/tiktok-catalogue";
 import { briefRows } from "@/lib/ads/tiktok-view";
 import { TIKTOK_ADS_MANAGER_URL, tiktokAdsCreateAllowed } from "@/lib/ads/tiktok-config";
 import { loadTikTokBoost, runTikTokBrief, type BriefError } from "@/lib/ads/tiktok-boost";
@@ -86,7 +87,7 @@ export const get_tiktok_boost_brief = defineRead({
         saved_plan: r.cached,
         analyses_left_today: boostUncapped(r.left) ? undefined : r.left,
         goal: b.objective,
-        places: pick ? undefined : b.locations,
+        places: pick ? undefined : planPlaces(b.locations),
         ages: b.ageBands,
         gender: b.gender,
         interests: b.interests,
