@@ -25,7 +25,7 @@ const GOALS = ["Reach", "Video views", "Community interaction"] as const;
 const schema = z
   .object({
     plan: z.string().trim().min(1).max(300).optional().describe("Which saved plan: the publish id or TikTok link given to get_tiktok_boost_brief, or its plan_key. Left out: the latest saved plan."),
-    daily: z.number().positive().max(100_000).describe("Budget a day in the ad account's currency (USD), as the owner said it. Never choose it yourself."),
+    daily: z.number().positive().max(100_000).describe("Budget a day in US dollars, as the owner said it, also when the ad account is billed in Iraqi dinar (Gituas converts it for TikTok): never pass a dinar amount. Never choose it yourself."),
     days: z.number().int().min(1).max(30).describe("How many days it runs, as the owner said it."),
     places: z.array(z.string().trim().min(1).max(40)).min(1).max(12).optional().describe("Places from the plan's list (Iraq, Erbil, Sulaymaniyah, Duhok, Halabja, Kirkuk, Baghdad, Basra, Mosul, Najaf, Karbala) when the owner changes them"),
     ages: z.array(z.string().trim().min(1).max(12)).min(1).max(5).optional().describe('Age bands ("18-24", "25-34", "35-44", "45-54", "55+") when the owner changes them'),
@@ -80,7 +80,7 @@ const create_tiktok_campaign = defineWrite({
   name: "create_tiktok_campaign",
   description:
     "Creates the TikTok campaign of a saved boost plan (get_tiktok_boost_brief) at TikTok, PAUSED: campaign, ad group and a Spark Ad of the owner's own post, all switched off, so nothing can spend until the owner switches it on in TikTok Ads Manager (this chat cannot switch it on). " +
-    "Only when get_tiktok_boost_brief's result has create_in_app and the owner asks to create it. Ask the owner for the daily budget in the ad account's currency (USD) and the number of days; never choose them yourself. " +
+    "Only when get_tiktok_boost_brief's result has create_in_app and the owner asks to create it. Ask the owner for the daily budget in US dollars and the number of days; never choose them yourself. " +
     "It is created at once (paused), and the answer names the exact money, dates, audience and post: say them back. If the answer says the post is not on a linked TikTok account, the owner either links it in Ads Manager or pastes a Spark ad code (ad_code).",
   schema,
   kinds: ["shop"],

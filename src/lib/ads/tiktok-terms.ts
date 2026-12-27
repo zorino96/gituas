@@ -18,7 +18,7 @@ export type SparkIdentityType = "TT_USER" | "BC_AUTH_TT" | "AUTH_CODE";
 export interface TikTokCampaignTerms {
   advertiserId: string;
   advertiserName: string;
-  /** The ad account's own currency (only USD for now). */
+  /** The ad account's own currency: "USD" or "IQD". */
   currency: string;
   /** The ad account's time zone, as TikTok reports it (shown). */
   timezone: string;
@@ -28,7 +28,7 @@ export interface TikTokCampaignTerms {
   objective: CreateObjective;
   /** The catalogue label of the goal ("Video views"). */
   objectiveLabel: string;
-  /** Minor units of `currency` (cents). */
+  /** Minor units of `currency`: cents for USD, whole dinars for IQD. */
   dailyMinor: number;
   days: number;
   /** dailyMinor x days: the ad group's lifetime budget, the most it can ever spend. */
@@ -57,8 +57,12 @@ export interface TikTokCampaignTerms {
   post: { caption: string; cover: string | null };
   /** Used in the campaign's name. */
   shopName: string;
-  /** The plan's own daily budget in dinar, shown as "Plan suggested about ...". */
+  /** The plan's own daily budget in dinar (0: none), shown in dollars as "Plan suggested about ...". */
   planDailyIqd: number;
+  /** The daily budget in US cents, as the owner reads and types it. Older snapshots lack it (all USD, where it equals dailyMinor). */
+  dailyUsdCents?: number;
+  /** IQD ad accounts only: the dinars per dollar dailyMinor was worked out with. */
+  iqdPerUsd?: number;
 }
 
 /** Exactly what the owner agreed to: money, dates, audience, account and post. Covers and captions are left out on purpose. */

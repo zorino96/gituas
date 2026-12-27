@@ -4,16 +4,18 @@
 import type { Lang } from "@/lib/i18n/lang";
 import { shownName, tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { formatMoney } from "@/lib/shop/money";
-import type { TikTokBrief } from "./tiktok-brief";
+import { planDailyUsd, type TikTokBrief } from "./tiktok-brief";
 
 export function briefRows(b: TikTokBrief, lang: Lang): { label: string; value: string }[] {
   const w = tiktokAdsWords(lang).boost;
   const n = tiktokAdsWords(lang).names;
   const sep = lang === "en" ? ", " : "، ";
+  const usd = planDailyUsd(b);
+  const dollars = (n: number) => formatMoney(n * 100, "USD", lang);
   // Outside Iraq: no place to name and no budget, only the number of days.
   const budget = b.noBudget
     ? { label: tiktokAdsWords(lang).create.days, value: String(b.days) }
-    : { label: w.budget, value: w.budgetLine(formatMoney(b.dailyMinor!, b.currency, lang), b.days, formatMoney(b.totalMinor!, b.currency, lang)) };
+    : { label: w.budget, value: w.budgetLine(dollars(usd), b.days, dollars(usd * b.days)) };
   return [
     { label: w.goal, value: shownName(n.objective, b.objective, lang) },
     { label: w.places, value: b.noBudget ? w.pickPlaces : b.locations.map((l) => shownName(n.location, l, lang)).join(sep) },

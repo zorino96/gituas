@@ -1,24 +1,46 @@
 import { describe, expect, it } from "vitest";
 
-import { checkBudget, maxDaily, startDailyUsd, HARD_MAX_DAILY } from "@/lib/ads/tiktok-limits";
-import { schedule, termsHash, adgroupBody, campaignBody, adBody, type TikTokCampaignTerms } from "@/lib/ads/tiktok-terms";
+import { checkBudget, currencySupported, maxDaily, startDailyUsd, usdToIqd, HARD_MAX_DAILY } from "@/lib/ads/tiktok-limits";
+import { schedule, termsHash, adgroupBody, apiAmount, campaignBody, adBody, type TikTokCampaignTerms } from "@/lib/ads/tiktok-terms";
+import { planDailyUsd } from "@/lib/ads/tiktok-brief";
 import { classify, cleanMessage, reqId, buildGetUrl } from "@/lib/ads/tiktok-api";
 import { adsManagerUrl, tiktokAdsCreateAllowed, tiktokAdsCreateTenants } from "@/lib/ads/tiktok-config";
-import { termsLines } from "@/lib/ads/tiktok-create-view";
+import { budgetShown, termsLines } from "@/lib/ads/tiktok-create-view";
 
 describe("tiktok money limits", () => {
   it("refuses below TikTok's 20 USD a day and above the maximum, and takes what is between", () => {
     expect(checkBudget({ currency: "USD", daily: 19.99, days: 7 }, {})).toMatchObject({ ok: false, error: "below_min", min: 20 });
     expect(checkBudget({ currency: "USD", daily: 51, days: 7 }, {})).toMatchObject({ ok: false, error: "above_max", max: 50 });
-    expect(checkBudget({ currency: "USD", daily: 25, days: 7 }, {})).toEqual({ ok: true, dailyMinor: 2500, totalMinor: 17500, days: 7 });
+    expect(checkBudget({ currency: "USD", daily: 25, days: 7 }, {})).toEqual({ ok: true, dailyMinor: 2500, totalMinor: 17500, days: 7, dailyUsdCents: 2500 });
     expect(checkBudget({ currency: "USD", daily: 100, days: 7 }, { TIKTOK_ADS_MAX_DAILY: "120" })).toMatchObject({ ok: true });
   });
 
-  it("refuses 0 and 31 days, a non-number and any currency but USD", () => {
+  it("refuses 0 and 31 days, a non-number and any currency but USD and IQD", () => {
     expect(checkBudget({ currency: "USD", daily: 25, days: 0 }, {})).toMatchObject({ ok: false, error: "days" });
     expect(checkBudget({ currency: "USD", daily: 25, days: 31 }, {})).toMatchObject({ ok: false, error: "days" });
     expect(checkBudget({ currency: "USD", daily: Number.NaN, days: 3 }, {})).toMatchObject({ ok: false, error: "invalid" });
-    expect(checkBudget({ currency: "IQD", daily: 50_000, days: 3 }, {})).toMatchObject({ ok: false, error: "currency" });
+    expect(checkBudget({ currency: "EUR", daily: 25, days: 3 }, {})).toMatchObject({ ok: false, error: "currency", currency: "EUR" });
+    expect([currencySupported("usd"), currencySupported("IQD"), currencySupported("AED")]).toEqual([true, true, false]);
+  });
+
+  it("takes dollars for a dinar account and turns them into whole dinars", () => {
+    expect(checkBudget({ currency: "IQD", daily: 25, days: 7 }, {})).toEqual({ ok: true, dailyMinor: 32_750, totalMinor: 229_250, days: 7, dailyUsdCents: 2500, iqdPerUsd: 1310 });
+    // The limits stay in dollars, and so does what an error says.
+    expect(checkBudget({ currency: "IQD", daily: 19.99, days: 7 }, {})).toMatchObject({ ok: false, error: "below_min", min: 20, currency: "USD" });
+    expect(checkBudget({ currency: "IQD", daily: 51, days: 7 }, {})).toMatchObject({ ok: false, error: "above_max", max: 50, currency: "USD" });
+    // A dinar number typed into the dollar field can never be sent.
+    expect(checkBudget({ currency: "IQD", daily: 38_000, days: 7 }, {})).toMatchObject({ ok: false, error: "above_max" });
+    // Rounded to whole dinars once a day; the total is that day times the days.
+    const odd = checkBudget({ currency: "IQD", daily: 25, days: 7 }, { TIKTOK_ADS_IQD_PER_USD: "1500.5" });
+    expect(odd).toMatchObject({ dailyMinor: 37_513, totalMinor: 37_513 * 7, iqdPerUsd: 1500.5 });
+    expect(usdToIqd(25.55, 1310)).toBe(33_471);
+  });
+
+  it("takes a rate only between 1000 and 3000 dinars a dollar, so a rate per 100 dollars never multiplies the money", () => {
+    for (const bad of ["131000", "1.31", "999", "3001", "x", ""]) {
+      expect(checkBudget({ currency: "IQD", daily: 50, days: 30 }, { TIKTOK_ADS_IQD_PER_USD: bad })).toMatchObject({ ok: true, dailyMinor: 65_500, totalMinor: 1_965_000 });
+    }
+    expect(checkBudget({ currency: "IQD", daily: 50, days: 1 }, { TIKTOK_ADS_IQD_PER_USD: "1530" })).toMatchObject({ ok: true, dailyMinor: 76_500 });
   });
 
   it("reads the maximum: default 50, bad values 50, never above the hard ceiling", () => {
@@ -28,11 +50,20 @@ describe("tiktok money limits", () => {
     expect(maxDaily({ TIKTOK_ADS_MAX_DAILY: "999999" })).toBe(HARD_MAX_DAILY);
   });
 
-  it("starts the form from the plan's dinar budget, clamped into [min, max]", () => {
-    expect(startDailyUsd(35_000, {})).toBe(27);
-    expect(startDailyUsd(1_000, {})).toBe(20);
-    expect(startDailyUsd(400_000, {})).toBe(50);
-    expect(startDailyUsd(26_200, { TIKTOK_ADS_IQD_PER_USD: "1000" })).toBe(26);
+  it("gives a plan's dollars a day, from the dinar amount for a plan saved before dailyUsd", () => {
+    expect(planDailyUsd({ dailyUsd: 30, dailyMinor: 39_300 })).toBe(30);
+    expect(planDailyUsd({ dailyMinor: 35_000 })).toBe(27);
+    expect(planDailyUsd({ dailyMinor: 1_000 })).toBe(20);
+    expect(planDailyUsd({ dailyMinor: 400_000 })).toBe(305);
+    expect(planDailyUsd({})).toBe(0);
+  });
+
+  it("starts the form from the plan's dollars, clamped into [min, max]", () => {
+    expect(startDailyUsd(27, {})).toBe(27);
+    expect(startDailyUsd(0, {})).toBe(20);
+    expect(startDailyUsd(Number.NaN, {})).toBe(20);
+    expect(startDailyUsd(305, {})).toBe(50);
+    expect(startDailyUsd(45, { TIKTOK_ADS_MAX_DAILY: "40" })).toBe(40);
   });
 });
 
@@ -139,6 +170,37 @@ describe("tiktok terms", () => {
     expect(termsHash(terms({ dailyMinor: 2600 }))).not.toBe(h);
     expect(termsHash(terms({ places: [{ label: "Duhok", id: "1002" }] }))).not.toBe(h);
     expect(termsHash(terms({ itemId: "7300000000000000002" }))).not.toBe(h);
+  });
+
+  const iqd = (over: Partial<TikTokCampaignTerms> = {}) => terms({ currency: "IQD", dailyMinor: 32_750, totalMinor: 229_250, dailyUsdCents: 2500, iqdPerUsd: 1310, ...over });
+
+  it("sends a dinar account whole dinars, and a changed rate needs a new confirmation", () => {
+    expect(apiAmount(229_250, "IQD")).toBe(229_250);
+    expect(adgroupBody(iqd(), "c1", "2").budget).toBe(229_250);
+    expect(termsHash(iqd({ dailyMinor: 35_000, totalMinor: 245_000, iqdPerUsd: 1400 }))).not.toBe(termsHash(iqd()));
+  });
+
+  it("shows dollars, and for a dinar account one more line with the dinars TikTok gets and the rate", () => {
+    const usd = termsLines(terms({ dailyUsdCents: 2500 }), "en");
+    expect(usd.find((l) => l.label === "Most it can spend")?.value).toBe("$175");
+    expect(JSON.stringify(usd)).not.toMatch(/IQD|dinar/);
+    const en = termsLines(iqd(), "en");
+    expect(en.find((l) => l.label === "Budget")?.value).toBe("$25 a day for 7 days");
+    expect(en.find((l) => l.label === "Most it can spend")?.value).toBe("$175");
+    expect(en.find((l) => l.label === "At TikTok, in dinar")?.value).toBe("32,750 IQD a day, 229,250 IQD in all (1 US dollar = 1,310 IQD)");
+    expect(en.find((l) => l.value.startsWith("The plan suggested"))?.value).toBe("The plan suggested about $27 a day.");
+    for (const lang of ["ckb", "ar"] as const) {
+      const text = JSON.stringify(termsLines(iqd(), lang));
+      expect(text, lang).toContain("٢٥ $");
+      expect(text, lang).toContain("٣٢٬٧٥٠ د.ع");
+      expect(text, lang).toContain("٢٢٩٬٢٥٠ د.ع");
+      expect(text, lang).toContain("١٬٣١٠");
+    }
+  });
+
+  it("shows a kept campaign in dollars when its amount was saved, else in the account's currency", () => {
+    expect(budgetShown({ currency: "IQD", dailyMinor: 32_750, totalMinor: 229_250, days: 7, dailyUsdCents: 2500 })).toEqual({ currency: "USD", dailyMinor: 2500, totalMinor: 17500 });
+    expect(budgetShown({ currency: "USD", dailyMinor: 2500, totalMinor: 17500, days: 7 })).toEqual({ currency: "USD", dailyMinor: 2500, totalMinor: 17500 });
   });
 
   it("builds every create body paused, with a lifetime budget equal to the confirmed total", () => {

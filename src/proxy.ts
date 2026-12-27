@@ -62,7 +62,7 @@ function answer(request: NextRequest): NextResponse {
     userAgent: request.headers.get("user-agent"),
     internalFetch: request.headers.has("rsc") || request.headers.has("next-router-prefetch") || request.headers.has("next-action"),
   };
-  // Outside Iraq nobody is asked: English (or the website language they came from) is saved now and this very page already reads it.
+  // Nobody is asked whose language is already plain (the address's ?lang=, the Kurdish or Arabic website they came from, or English outside Iraq): it is saved now and this very page already reads it.
   const given = isGateHost(hostHeader)
     ? languageWithoutAsking({ ...visit, place: ipPlace(clientIp(request.headers)), acceptLanguage: request.headers.get("accept-language"), referer: request.headers.get("referer") })
     : null;

@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { useT } from "@/lib/i18n/client";
-import { chromeIntentUrl, platformOf, safariUrl, withCampaign } from "./open-in-browser-url";
+import { useLang, useT } from "@/lib/i18n/client";
+import { chromeIntentUrl, platformOf, safariUrl, withCampaign, withLang } from "./open-in-browser-url";
 
-/** Shown only inside an app's built-in browser (Instagram, Facebook, TikTok): one tap to the real browser, plus copy link. The other browser has none of our cookies, so the campaign the person came from goes along in the address. */
+/** Shown only inside an app's built-in browser (Instagram, Facebook, TikTok): one tap to the real browser, plus copy link. The other browser has none of our cookies, so the campaign the person came from and the page's language go along in the address. */
 export function OpenInBrowser({ campaign = "" }: { campaign?: string }) {
   const t = useT();
   const c = t.auth.common;
+  const lang = useLang();
+  const carried = (search: string) => withLang(withCampaign(search, campaign), lang);
   const [platform, setPlatform] = useState<"android" | "ios" | "other">("other");
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
@@ -21,7 +23,7 @@ export function OpenInBrowser({ campaign = "" }: { campaign?: string }) {
 
   function open() {
     const { host, pathname, search } = window.location;
-    const loc = { host, pathname, search: withCampaign(search, campaign) };
+    const loc = { host, pathname, search: carried(search) };
     if (platform === "android") {
       window.location.href = chromeIntentUrl(loc);
     } else if (platform === "ios") {
@@ -34,7 +36,7 @@ export function OpenInBrowser({ campaign = "" }: { campaign?: string }) {
 
   async function copy() {
     const { origin, pathname, search, hash } = window.location;
-    const url = `${origin}${pathname}${withCampaign(search, campaign)}${hash}`;
+    const url = `${origin}${pathname}${carried(search)}${hash}`;
     try {
       await navigator.clipboard.writeText(url);
     } catch {

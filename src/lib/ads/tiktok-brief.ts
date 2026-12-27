@@ -23,8 +23,12 @@ export function parseTikTokPostUrl(raw: string): ParsedPost {
   return { ok: false, error: "invalid" };
 }
 
-/** A budget in IQD the brief may suggest: TikTok enforces its own minimum, this is only a sane starting range. */
-export const BUDGET_IQD = { min: 35_000, max: 400_000 } as const;
+/** The daily budget in US dollars a brief may suggest: TikTok enforces its own minimum, this is only a sane starting range. */
+export const BUDGET_USD = { min: 25, max: 50 } as const;
+/** TikTok's minimum per day for an ad group, in US dollars. */
+export const MIN_DAILY_USD = 20;
+/** Dinars per US dollar when TIKTOK_ADS_IQD_PER_USD is not set. A plan's dinar fields are always filled at this rate. */
+export const DEFAULT_IQD_PER_USD = 1310;
 export const DAYS = { min: 1, max: 30 } as const;
 
 export type TikTokBrief = {
@@ -34,10 +38,15 @@ export type TikTokBrief = {
   gender: string;
   interests: string[];
   currency: "IQD";
-  /** Minor units of IQD (a dinar has no subunit, so these equal the dinar amounts). Left out with `noBudget`. */
+  /** The daily budget the AI proposed, in whole US dollars: what the person reads. Left out with `noBudget`, and by plans saved before it. */
+  dailyUsd?: number;
+  /**
+   * Minor units of IQD (a dinar has no subunit, so these equal the dinar amounts): dailyUsd at DEFAULT_IQD_PER_USD. Saved plans
+   * and the /mcp tool use these fields. Left out with `noBudget`.
+   */
   dailyMinor?: number;
   totalMinor?: number;
-  /** Outside Iraq: the plan names no place (the catalogue's are Iraqi) and no dinar budget. */
+  /** Outside Iraq: the plan names no place (the catalogue's are Iraqi) and no budget. */
   noBudget?: boolean;
   days: number;
   adText: string;
@@ -79,8 +88,8 @@ export function validateBrief(raw: unknown, outside = false): Validated {
   const gender = labelsOf(GENDERS).find((g) => g.toLowerCase() === String(r.gender ?? "").trim().toLowerCase()) ?? "All";
   const objective = labelsOf(OBJECTIVES).find((o) => o.toLowerCase() === String(r.objective ?? "").trim().toLowerCase()) ?? OBJECTIVES[0].label;
   const days = clampInt(r.days, DAYS.min, DAYS.max, DEFAULTS.days);
-  const daily = clampInt(r.dailyIqd, BUDGET_IQD.min, BUDGET_IQD.max, BUDGET_IQD.min);
-  const dailyMinor = toMinor(daily, "IQD");
+  const dailyUsd = clampInt(r.dailyUsd, BUDGET_USD.min, BUDGET_USD.max, BUDGET_USD.min);
+  const dailyMinor = toMinor(dailyUsd * DEFAULT_IQD_PER_USD, "IQD");
   return {
     ok: true,
     dropped,
@@ -92,7 +101,7 @@ export function validateBrief(raw: unknown, outside = false): Validated {
       gender,
       interests,
       currency: "IQD",
-      ...(outside ? { noBudget: true } : { dailyMinor, totalMinor: dailyMinor * days }),
+      ...(outside ? { noBudget: true } : { dailyUsd, dailyMinor, totalMinor: dailyMinor * days }),
       days,
       adText,
       hashtags: strings(r.hashtags, 8, 40).map((h) => (h.startsWith("#") ? h : `#${h.replace(/\s+/g, "")}`)),
@@ -104,3 +113,20 @@ export function validateBrief(raw: unknown, outside = false): Validated {
 /** Whole dinars for display (the brief stores minor units); 0 when the plan has no budget. */
 export const dailyIqd = (b: Pick<TikTokBrief, "dailyMinor">): number => fromMinor(b.dailyMinor ?? 0, "IQD");
 export const totalIqd = (b: Pick<TikTokBrief, "totalMinor">): number => fromMinor(b.totalMinor ?? 0, "IQD");
+
+/**
+ * A plan's budget in US dollars a day: `dailyUsd`, or for a plan saved before it (dinar only) the dinar amount at
+ * DEFAULT_IQD_PER_USD in whole dollars, never under TikTok's minimum. 0 when the plan has no budget.
+ */
+export function planDailyUsd(b: Pick<TikTokBrief, "dailyUsd" | "dailyMinor">): number {
+  if (b.dailyUsd) return b.dailyUsd;
+  const iqd = dailyIqd(b);
+  return iqd ? Math.max(MIN_DAILY_USD, Math.round(iqd / DEFAULT_IQD_PER_USD)) : 0;
+}
+
+const DINAR = /دینار|دينار|د\.ع|\bIQD\b|\bdinars?\b/i;
+
+/** The plan's reasons to show. A plan saved before `dailyUsd` may name its budget in dinar beside a budget now shown in dollars: those sentences are left out. */
+export function planReasons(b: Pick<TikTokBrief, "dailyUsd" | "reasons">): string[] {
+  return b.dailyUsd ? b.reasons : b.reasons.filter((x) => !DINAR.test(x));
+}

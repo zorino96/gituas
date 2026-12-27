@@ -13,11 +13,11 @@ import { db } from "@/lib/db";
 import { readBoostCache, baghdadDay, type SavedTikTokBrief } from "@/lib/boost/cache";
 import { fetchTikTokPostStatus } from "@/lib/publishers/tiktok";
 import { loadAdsCred, reqId, ttGet, ttPost, type AdsCred, type ApiErrorKind, type ApiResult } from "./tiktok-api";
-import { dailyIqd, parseTikTokPostUrl } from "./tiktok-brief";
+import { dailyIqd, parseTikTokPostUrl, planDailyUsd } from "./tiktok-brief";
 import { AGE_BANDS, GENDERS, LOCATIONS, OBJECTIVES, itemOf } from "./tiktok-catalogue";
 import { tiktokAdsCreateAllowed } from "./tiktok-config";
 import { cleanCode, loadIdentities, loadPostOf, pickIdentity, useCode, type LinkedIdentity } from "./tiktok-identity";
-import { ATTEMPTS_PER_DAY, checkBudget, startDailyUsd } from "./tiktok-limits";
+import { ATTEMPTS_PER_DAY, checkBudget, iqdPerUsd, startDailyUsd } from "./tiktok-limits";
 import { loadInterests, loadRegions, matchInterests, matchPlaces } from "./tiktok-targeting";
 import { CREATE_OBJECTIVES, DEFAULT_ZONE, adBody, adgroupBody, campaignBody, schedule, termsHash, validZone, type CreateObjective, type TikTokCampaignTerms } from "./tiktok-terms";
 
@@ -57,14 +57,17 @@ export interface ErrorInfo {
   message?: string;
 }
 
-/** What the edit step starts from: the plan, with the budget in the ad account's currency. */
+/** What the edit step starts from: the plan, with the budget in US dollars. */
 export interface FormDefaults {
+  /** US dollars a day, whatever the ad account is billed in. */
   daily: number;
   days: number;
   places: string[];
   ages: string[];
   objective: string;
-  currency: string;
+  currency: "USD";
+  /** Set for an ad account billed in dinar: dinars per dollar, for the form's hint (the browser has no server settings). */
+  iqdPerUsd?: number;
 }
 
 /** What the owner may change before confirming. */
@@ -97,6 +100,8 @@ export interface CampaignView {
   dailyMinor: number;
   days: number;
   totalMinor: number;
+  /** The daily budget in US cents, when the attempt's saved terms have it (a dinar account's row is in dinar). */
+  dailyUsdCents?: number;
   objective: string;
   startDay: string | null;
   endDay: string | null;
@@ -114,17 +119,17 @@ const STUCK_MS = 5 * 60_000;
 
 const apiFail = (r: { kind: ApiErrorKind; message: string }): PrepareResult => ({ ok: false, error: r.kind, ...(r.kind === "other" ? { info: { message: r.message.slice(0, 200) } } : {}) });
 
-function formOf(brief: SavedTikTokBrief["brief"], edits: Edits, currency: string): FormDefaults {
+function formOf(brief: SavedTikTokBrief["brief"], edits: Edits): FormDefaults {
   const inCatalogue = (list: string[] | undefined, items: typeof LOCATIONS) =>
     list ? [...new Set(list.map((l) => itemOf(items, l)?.label).filter((l): l is string => !!l))] : undefined;
   return {
     // Only a daily the owner left out takes the plan's; a cleared or unreadable one (NaN) goes on to checkBudget and is refused.
-    daily: edits.daily === undefined ? startDailyUsd(dailyIqd(brief)) : edits.daily,
+    daily: edits.daily === undefined ? startDailyUsd(planDailyUsd(brief)) : edits.daily,
     days: typeof edits.days === "number" ? edits.days : brief.days,
     places: inCatalogue(edits.places, LOCATIONS) ?? brief.locations,
     ages: inCatalogue(edits.ages, AGE_BANDS) ?? brief.ageBands,
     objective: (edits.objective && itemOf(OBJECTIVES, edits.objective)?.label) || brief.objective,
-    currency,
+    currency: "USD",
   };
 }
 
@@ -187,16 +192,21 @@ export async function prepareTikTokCampaign(i: { tenantId: string; briefKey: str
   const saved = cache.tiktok?.[i.briefKey];
   if (!saved) return { ok: false, error: "no_plan" };
   const brief = saved.brief;
-  const form = formOf(brief, edits, "USD");
+  const form = formOf(brief, edits);
   // A plan made outside Iraq names no place, and Gituas' create form has Iraqi ones only.
   if (brief.noBudget && !form.places.length) return { ok: false, error: "gate" };
 
+  // Stopped before the account is read below: the form still tells the owner of a dinar account what TikTok will get.
+  const early = async (error: "traffic" | "bad_code"): Promise<PrepareResult> => {
+    const a = await advertiserInfo(cred, timeoutMs);
+    return { ok: false, error, form: a.ok && a.data?.currency === "IQD" ? { ...form, iqdPerUsd: iqdPerUsd() } : form };
+  };
   const objectiveItem = itemOf(OBJECTIVES, form.objective);
   const objective = objectiveItem?.apiId as CreateObjective | undefined;
-  if (!objective || !(CREATE_OBJECTIVES as readonly string[]).includes(objective)) return { ok: false, error: "traffic", form };
+  if (!objective || !(CREATE_OBJECTIVES as readonly string[]).includes(objective)) return early("traffic");
 
   const code = edits.adCode ? cleanCode(edits.adCode) : null;
-  if (edits.adCode && !code) return { ok: false, error: "bad_code", form };
+  if (edits.adCode && !code) return early("bad_code");
 
   const [info, regions, interests, ids, itemId, tenant, organic] = await Promise.all([
     advertiserInfo(cred, timeoutMs),
@@ -213,10 +223,10 @@ export async function prepareTikTokCampaign(i: { tenantId: string; briefKey: str
   // Never assume: an answer without the currency or the status is refused (a bare number would be sent in an unknown currency).
   const currency = info.data.currency;
   if (!currency) return { ok: false, error: "currency", form };
-  const withCur = { ...form, currency };
+  const withCur: FormDefaults = { ...form, ...(currency === "IQD" ? { iqdPerUsd: iqdPerUsd() } : {}) };
   if (info.data.status !== "STATUS_ENABLE") return { ok: false, error: "account_inactive", form: withCur };
   const budget = checkBudget({ currency, daily: form.daily, days: form.days });
-  if (!budget.ok) return { ok: false, error: budget.error, info: { min: budget.min, max: budget.max, currency }, form: withCur };
+  if (!budget.ok) return { ok: false, error: budget.error, info: { min: budget.min, max: budget.max, currency: budget.currency }, form: withCur };
 
   if (!regions.ok) return { ...apiFail(regions), form: withCur } as PrepareResult;
   const where = matchPlaces(regions.data, form.places);
@@ -275,6 +285,8 @@ export async function prepareTikTokCampaign(i: { tenantId: string; briefKey: str
     dailyMinor: budget.dailyMinor,
     days: budget.days,
     totalMinor: budget.totalMinor,
+    dailyUsdCents: budget.dailyUsdCents,
+    ...(budget.iqdPerUsd ? { iqdPerUsd: budget.iqdPerUsd } : {}),
     ...sched,
     places: where.places,
     droppedPlaces: where.dropped,
@@ -330,6 +342,7 @@ export function viewOf(r: Row, now = Date.now()): CampaignView {
     dailyMinor: r.dailyMinor,
     days: r.days,
     totalMinor: r.totalMinor,
+    ...(typeof snap.terms?.dailyUsdCents === "number" ? { dailyUsdCents: snap.terms.dailyUsdCents } : {}),
     objective: r.objective,
     startDay: snap.terms?.startDay ?? null,
     endDay: snap.terms?.endDay ?? null,

@@ -6,7 +6,7 @@ const db = vi.hoisted(() => ({ oAuthState: { findUnique: vi.fn() } }));
 const completeOAuth = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => (state.user ? { user: state.user } : null)) }));
-vi.mock("@/lib/oauth/flow", () => ({ completeOAuth }));
+vi.mock("@/lib/oauth/flow", () => ({ completeOAuth, NoAdAccountError: class extends Error {} }));
 vi.mock("@/app/app/fonts", () => ({ gmFontVars: "" }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (state.cookies[name] ? { name, value: state.cookies[name] } : undefined) }),

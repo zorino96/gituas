@@ -19,7 +19,7 @@ vi.mock("@/lib/boost/cache", async (orig) => ({ ...(await orig<typeof import("@/
 
 import { listPublishedTikTok, runTikTokBrief } from "@/lib/ads/tiktok-boost";
 
-const reply = { objective: "Reach", locations: ["Erbil"], ageBands: ["18-24"], gender: "All", interests: [], dailyIqd: 40_000, days: 3, adText: "ad", hashtags: [], reasons: [] };
+const reply = { objective: "Reach", locations: ["Erbil"], ageBands: ["18-24"], gender: "All", interests: [], dailyUsd: 30, days: 3, adText: "ad", hashtags: [], reasons: [] };
 const audit = (publishId: string, at = "2026-12-03T09:00:00.000Z") => ({ createdAt: new Date(at), metadata: { target: "TT", publishId } });
 const day = () => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
 
@@ -57,6 +57,12 @@ describe("runTikTokBrief", () => {
     // The AI is told the ad text language and given the catalogue only.
     expect(m.completeJson.mock.calls[0][0].system).toContain("in English");
     expect(m.completeJson.mock.calls[0][0].system).toContain('"Community interaction"');
+    // The budget is asked and kept in dollars; the dinar fields are still filled for saved plans and /mcp.
+    expect(m.completeJson.mock.calls[0][0].system).toContain("dailyUsd: a daily budget in US dollars, a whole number from 25 to 50");
+    expect(m.completeJson.mock.calls[0][0].system).toContain('write any amount of money only in US dollars');
+    expect(m.completeJson.mock.calls[0][0].system).toContain('"dailyUsd":0');
+    expect(m.completeJson.mock.calls[0][0].system).not.toContain("dailyIqd");
+    expect(written.tiktok["TT:99"].brief).toMatchObject({ dailyUsd: 30, dailyMinor: 39_300, totalMinor: 117_900 });
   });
 
   it("returns a plan from the last hours for the same post, words and language for free", async () => {

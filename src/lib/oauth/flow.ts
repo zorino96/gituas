@@ -12,6 +12,13 @@ import { connectStore } from "@/lib/shop/store";
 import type { TrialClaimant } from "@/lib/billing/free-trial";
 import type { OAuthProvider } from "@/generated/prisma/client";
 
+/** TikTok for Business let the person in, but there is no ad account: nothing is saved, and the callback sends them back with its own words. */
+export class NoAdAccountError extends Error {
+  constructor() {
+    super("no_ad_account");
+  }
+}
+
 function base64url(buf: Buffer): string {
   return buf.toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
@@ -481,21 +488,6 @@ async function fetchProviderAccount(cfg: ProviderConfig, accessToken: string): P
         avatarUrl: u?.avatar_url ?? undefined,
       };
     }
-    if (cfg.provider === "TIKTOK_ADS") {
-      // The Marketing API authenticates with an `Access-Token` header, not a Bearer, and advertiser/get also wants app_id and secret
-      // in the query string. It lists every ad account the token reaches; the credential is named after the first one.
-      const r = await fetch(
-        "https://business-api.tiktok.com/open_api/v1.3/oauth2/advertiser/get/?" +
-          new URLSearchParams({ app_id: process.env.TIKTOK_ADS_APP_ID ?? "", secret: process.env.TIKTOK_ADS_SECRET ?? "" }).toString(),
-        { headers: { "Access-Token": accessToken } },
-      );
-      const j = await r.json();
-      const first = j?.data?.list?.[0];
-      return {
-        id: first?.advertiser_id != null ? String(first.advertiser_id) : "unknown",
-        name: first?.advertiser_name ?? "tiktok ads",
-      };
-    }
     if (cfg.provider === "X_TWITTER") {
       const r = await fetch("https://api.twitter.com/2/users/me", { headers: { Authorization: auth } });
       const j = await r.json();
@@ -528,6 +520,28 @@ async function fetchProviderAccount(cfg: ProviderConfig, accessToken: string): P
     /* fall through */
   }
   return { id: "unknown", name: cfg.label };
+}
+
+/**
+ * The ad account a TikTok Ads connect is saved under: the first one advertiser/get lists. The Marketing API authenticates with an
+ * `Access-Token` header, not a Bearer, and this call also wants app_id and secret in the query string. A successful answer that lists none
+ * ends the connect (NoAdAccountError). A call that fails says nothing about that: the first id of the token exchange stands in, and without
+ * one the connect fails. The error carries the status and code only, never TikTok's words.
+ */
+async function fetchTikTokAdsAccount(accessToken: string, exchangedId?: string): Promise<{ id: string; name: string }> {
+  const res = await fetch(
+    "https://business-api.tiktok.com/open_api/v1.3/oauth2/advertiser/get/?" +
+      new URLSearchParams({ app_id: process.env.TIKTOK_ADS_APP_ID ?? "", secret: process.env.TIKTOK_ADS_SECRET ?? "" }).toString(),
+    { headers: { "Access-Token": accessToken } },
+  ).catch(() => null);
+  const j = (res ? await res.json().catch(() => null) : null) as { code?: unknown; data?: { list?: { advertiser_id?: unknown; advertiser_name?: string }[] } } | null;
+  if (res?.ok && j?.code === 0) {
+    const first = j.data?.list?.[0];
+    if (first?.advertiser_id == null) throw new NoAdAccountError();
+    return { id: String(first.advertiser_id), name: first.advertiser_name ?? "tiktok ads" };
+  }
+  if (exchangedId) return { id: exchangedId, name: "tiktok ads" };
+  throw new Error(`TikTok Ads advertiser lookup failed (http ${res?.status ?? "none"}, code ${String(j?.code).slice(0, 10)})`);
 }
 
 export async function completeOAuth(provider: OAuthProvider, code: string, state: string, userId: string | null): Promise<{ redirectTo: string }> {
@@ -573,7 +587,8 @@ export async function completeOAuth(provider: OAuthProvider, code: string, state
     return { redirectTo: `${from}/connect/facebook?c=${choice.id}` };
   }
 
-  const account = await fetchProviderAccount(cfg, token.access_token);
+  const account: { id: string; name: string; avatarUrl?: string } =
+    provider === "TIKTOK_ADS" ? await fetchTikTokAdsAccount(token.access_token, token.providerUserId) : await fetchProviderAccount(cfg, token.access_token);
   // Instagram's /me lookup can be flaky right after auth — the token exchange
   // already carries the account id, so fall back to it.
   if (account.id === "unknown" && token.providerUserId) account.id = token.providerUserId;
@@ -616,8 +631,9 @@ async function saveCredential(
     update: { ...fields, lastUsedAt: null },
   });
   // A workspace may connect several YouTube channels. A row whose channel could not be read
-  // ("unknown", e.g. a suspended YouTube) is dropped whenever a channel connects.
-  if (provider === "YOUTUBE") {
+  // ("unknown", e.g. a suspended YouTube) is dropped whenever a channel connects. So is the "unknown"
+  // TikTok Ads row an earlier connect without a readable ad account left behind.
+  if (provider === "YOUTUBE" || provider === "TIKTOK_ADS") {
     await db.oAuthCredential.deleteMany({ where: { tenantId, provider, providerAccountId: "unknown" } });
   }
   await db.auditLog.create({

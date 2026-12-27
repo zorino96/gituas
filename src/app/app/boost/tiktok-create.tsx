@@ -1,7 +1,7 @@
 "use client";
 
-// Stage 2 of TikTok Ads on the Boost page: from the plan on screen, create the campaign at TikTok, PAUSED. Edit (budget in the ad
-// account's currency, days, places, ages, the post) -> one confirm screen with the exact numbers -> Create (paused) -> the result
+// Stage 2 of TikTok Ads on the Boost page: from the plan on screen, create the campaign at TikTok, PAUSED. Edit (budget in US
+// dollars, days, places, ages, the post) -> one confirm screen with the exact numbers -> Create (paused) -> the result
 // with a button to TikTok Ads Manager. There is no switch-on here: the owner does that in Ads Manager. Shown only when the server
 // says the gate is open for this workspace and an ad account is connected.
 
@@ -9,8 +9,9 @@ import { useState, useTransition } from "react";
 
 import { adsManagerUrl } from "@/lib/ads/tiktok-config";
 import type { CampaignView, FormDefaults } from "@/lib/ads/tiktok-create";
-import { termsLines } from "@/lib/ads/tiktok-create-view";
+import { budgetShown, termsLines } from "@/lib/ads/tiktok-create-view";
 import { AGE_BANDS, LOCATIONS, OBJECTIVES, labelsOf } from "@/lib/ads/tiktok-catalogue";
+import { usdToIqd } from "@/lib/ads/tiktok-limits";
 import type { TikTokCampaignTerms } from "@/lib/ads/tiktok-terms";
 import { useLang } from "@/lib/i18n/client";
 import { shownName, tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
@@ -52,7 +53,9 @@ export function TikTokCreate({ briefKey, advertiserId, onCreated }: { briefKey: 
           setStep(withEdits ? "confirm" : "edit");
           return;
         }
-        if (r.form) setForm(r.form);
+        // An error found before the ad account was read carries no rate: keep the one already known.
+        const next = r.form;
+        if (next) setForm((prev) => ({ ...next, iqdPerUsd: next.iqdPerUsd ?? prev?.iqdPerUsd }));
         if (r.identities?.length) setIdentities(r.identities);
         if (r.code === "traffic") setNeedGoal(true);
         setError(r.error);
@@ -78,6 +81,7 @@ export function TikTokCreate({ briefKey, advertiserId, onCreated }: { briefKey: 
         if ("fresh" in r && r.fresh) {
           // Something changed at TikTok: the new numbers are shown for a fresh confirmation; nothing was created.
           setPrepared({ terms: r.fresh.terms, hash: r.fresh.hash, nonce: r.fresh.nonce });
+          setForm(r.fresh.form);
           setError(r.error);
           return;
         }
@@ -180,6 +184,7 @@ export function TikTokCreate({ briefKey, advertiserId, onCreated }: { briefKey: 
           {Number.isFinite(f.daily) && Number.isFinite(f.days) && f.daily > 0 && f.days > 0 && (
             <p className="gm-hint" style={{ fontWeight: 600 }}>{`${c.most}: ${formatMoney(Math.round(f.daily * 100) * f.days, f.currency, lang)}`}</p>
           )}
+          <DinarHint daily={f.daily} days={f.days} rate={f.iqdPerUsd} />
           <fieldset className="gm-field" style={{ border: 0, padding: 0, margin: "8px 0" }}>
             <legend style={{ fontWeight: 600 }}>{c.places}</legend>
             <div className="gm-row" style={{ gap: 10, flexWrap: "wrap" }}>
@@ -229,6 +234,15 @@ export function TikTokCreate({ briefKey, advertiserId, onCreated }: { briefKey: 
   );
 }
 
+/** For an ad account billed in dinar: the dinar amounts TikTok will get for the dollars typed. Nothing for a dollar account. */
+export function DinarHint({ daily, days, rate }: { daily: number; days: number; rate?: number }) {
+  const lang = useLang();
+  const c = tiktokAdsWords(lang).create;
+  if (!rate || !(daily > 0) || !(days > 0)) return null;
+  const iqd = usdToIqd(daily, rate);
+  return <p className="gm-hint">{`${c.dinarLabel}: ${c.dinarAmounts(formatMoney(iqd, "IQD", lang), formatMoney(iqd * days, "IQD", lang))}`}</p>;
+}
+
 /** The workspace's last create attempts with their state at TikTok. */
 export function TikTokCampaignList({ campaigns, advertiserId }: { campaigns: CampaignView[]; advertiserId: string | null }) {
   const lang = useLang();
@@ -238,13 +252,16 @@ export function TikTokCampaignList({ campaigns, advertiserId }: { campaigns: Cam
     <div className="gm-card" style={{ marginTop: 10 }}>
       <p style={{ margin: "0 0 6px", fontWeight: 700 }}>{c.listTitle}</p>
       <div className="gm-stack">
-        {campaigns.map((r) => (
-          <div key={r.id} dir="auto">
-            <strong>{c.status[r.status] ?? r.status}</strong>
-            <small className="gm-hint">{` · ${r.startDay ?? r.createdAt.slice(0, 10)} · ${c.budgetLine(formatMoney(r.dailyMinor, r.currency, lang), r.days)} · ${c.most}: ${formatMoney(r.totalMinor, r.currency, lang)}`}</small>
-            {r.campaignId && <div className="gm-hint gm-ltr" dir="ltr">{c.idsLine(r.campaignId, r.adgroupId ?? "-", r.adId ?? "-")}</div>}
-          </div>
-        ))}
+        {campaigns.map((r) => {
+          const b = budgetShown(r);
+          return (
+            <div key={r.id} dir="auto">
+              <strong>{c.status[r.status] ?? r.status}</strong>
+              <small className="gm-hint">{` · ${r.startDay ?? r.createdAt.slice(0, 10)} · ${c.budgetLine(formatMoney(b.dailyMinor, b.currency, lang), r.days)} · ${c.most}: ${formatMoney(b.totalMinor, b.currency, lang)}`}</small>
+              {r.campaignId && <div className="gm-hint gm-ltr" dir="ltr">{c.idsLine(r.campaignId, r.adgroupId ?? "-", r.adId ?? "-")}</div>}
+            </div>
+          );
+        })}
       </div>
       <a className="gm-btn small" style={{ marginTop: 8 }} href={adsManagerUrl(advertiserId)} target="_blank" rel="noopener noreferrer">{c.openManager}</a>
     </div>

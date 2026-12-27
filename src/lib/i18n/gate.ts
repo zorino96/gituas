@@ -1,5 +1,6 @@
 // The language gate: the first time a person opens the shop (gituas.com) with no saved language, they are sent to a page
-// where they pick Kurdish, Arabic or English, and the whole product (screens, payments, e-mails) then follows that choice.
+// where they pick Kurdish, Arabic or English, and the whole product (screens, payments, e-mails) then follows that choice. Where the language
+// is already plain (see languageWithoutAsking) it is saved without asking.
 // Pure functions, so the proxy stays thin and every rule is table-tested (tests/i18n/gate.test.ts).
 //
 // The gate is deliberately narrow. It only asks a HUMAN who is NAVIGATING (GET/HEAD for an HTML page) to one of the
@@ -70,15 +71,20 @@ export function needsLanguageChoice(i: GateInput): boolean {
 }
 
 /**
- * The language to give a first-time visitor without asking, or null to ask (or leave the request as it is). Owner's rule, 2026-12-12: the
- * chooser is for Iraq; everyone else gets English at once, and the switch on the page changes it. Two exceptions: a phone
- * set to Kurdish or Arabic is still asked, and someone who came from the Kurdish or Arabic website keeps the language they were reading.
- * An address we cannot place is asked, as before. Links inside the site count too: they never pass the chooser.
+ * The language to give a first-time visitor without asking, or null to ask (or leave the request as it is).
+ * Everywhere, Iraq too: a `lang` in the page's own address (the "open in Chrome / Safari / copy link" buttons of an app's built-in browser
+ * carry it, because that other browser has none of our cookies), else the Kurdish or Arabic website page they came from.
+ * Otherwise, owner's rule, 2026-12-12: the chooser is for Iraq; everyone else gets English at once, and the switch on the page changes it,
+ * except that a phone set to Kurdish or Arabic is still asked. In Iraq, or at an address we cannot place, they are asked.
+ * Links inside the site count too: they never pass the chooser.
  */
 export function languageWithoutAsking(i: GateInput & { place: IpPlace; acceptLanguage?: string | null; referer?: string | null }): Lang | null {
-  if (i.place !== "outside" || !firstEntrance(i)) return null;
+  if (!firstEntrance(i)) return null;
+  const carried = new URLSearchParams(i.search ?? "").get("lang");
+  if (isLang(carried)) return carried;
   const reading = /^https?:\/\/(?:www\.)?gituas\.com\/(ku|ar)(?:[/?#]|$)/.exec(i.referer ?? "")?.[1];
   if (reading) return reading === "ku" ? "ckb" : "ar";
+  if (i.place !== "outside") return null;
   return detectLang({ acceptLanguage: i.acceptLanguage, publicSite: true }) === "en" ? "en" : null;
 }
 

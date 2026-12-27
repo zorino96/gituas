@@ -1078,6 +1078,7 @@ export const en: Dict = {
       oauth_failed: "Connecting on the platform didn't go through — please try again.",
       scope_not_authorized: "The permissions needed weren't granted. Allow them on TikTok and try again.",
       no_pages: "Facebook did not give us any Page. Try again, tap \"Edit settings\" in the Facebook window and select your Page. Sign in with your personal profile (not the Page's own profile), and you must be an admin of the Page. No Facebook Page yet? Create one free at facebook.com/pages/create, then connect again, or connect Instagram, TikTok or WhatsApp instead.",
+      no_ad_account: "TikTok let us in, but this TikTok for Business account has no ad account yet. Create one at ads.tiktok.com (choose US dollars as its currency), then connect again.",
     },
     billingLink: "Plan & billing",
     authorityAck: "I own the accounts I connect, or their owner has authorized me to manage them (for example a client's Page, with their permission).",

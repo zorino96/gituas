@@ -108,6 +108,20 @@ describe("create_tiktok_campaign", () => {
     expect(() => parse({ daily: 25, days: 7, ...card.pin })).not.toThrow();
   });
 
+  it("asks for the budget in US dollars", () => {
+    expect(tool.description).toContain("daily budget in US dollars");
+    expect(tool.description).not.toContain("account's currency");
+    expect((tool.schema as unknown as { shape: { daily: { description?: string } } }).shape.daily.description).toContain("Budget a day in US dollars");
+  });
+
+  it("shows a dinar account's card in dollars, with the dinars TikTok gets", async () => {
+    m.prepareTikTokCampaign.mockResolvedValue({ ok: true, terms: { ...terms, currency: "IQD", dailyMinor: 32_750, totalMinor: 229_250, dailyUsdCents: 2500, iqdPerUsd: 1310 }, hash: HASH, form: {} });
+    const text = JSON.stringify((await tool.card(ctx(), parse({ daily: 25, days: 7 }))).lines);
+    expect(text).toContain("$25 a day for 7 days");
+    expect(text).toContain("$175");
+    expect(text).toContain("32,750 IQD a day, 229,250 IQD in all (1 US dollar = 1,310 IQD)");
+  });
+
   it("creates with the pinned plan and hash, once per thread and terms", async () => {
     m.createTikTokCampaign.mockResolvedValue({ ok: true, replay: false, row: { status: "CREATED", campaignId: "c1", adgroupId: "g1", adId: "a1", advertiserId: "7001" } });
     const args = parse({ daily: 25, days: 7, plan: "TT:pub1", terms_hash: HASH });

@@ -1,10 +1,12 @@
+import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
 import { isCrawler } from "@/lib/i18n/bots";
-import { afterChoice, chooserUrl, isGateHost, needsLanguageChoice, resolveChoice } from "@/lib/i18n/gate";
+import { afterChoice, chooserUrl, isGateHost, languageWithoutAsking, needsLanguageChoice, resolveChoice } from "@/lib/i18n/gate";
 import { ERROR_WORDS } from "@/lib/i18n/error-words";
 import { LEGAL_CHROME } from "@/lib/i18n/legal-chrome";
 import { CHECKOUT_WORDS } from "@/lib/billing/checkout-words";
+import { proxy } from "@/proxy";
 
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 const HTML = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
@@ -84,6 +86,60 @@ describe("language gate: who is sent to choose", () => {
   it("belongs to the shop's own domain and a local run only", () => {
     for (const h of ["gituas.com", "www.gituas.com", "GITUAS.com:443", "localhost:3000", "127.0.0.1:3000"]) expect(isGateHost(h), h).toBe(true);
     for (const h of ["hawalnoos.com", "www.hawalnoos.com", "gituas.vercel.app", "evil-gituas.com", ""]) expect(isGateHost(h), h).toBe(false);
+  });
+});
+
+describe("language gate: a language that goes along", () => {
+  type In = Parameters<typeof languageWithoutAsking>[0];
+  const give = (path: string, over: Partial<In> = {}) => {
+    const q = path.indexOf("?");
+    const [p, search] = q < 0 ? [path, ""] : [path.slice(0, q), path.slice(q)];
+    return languageWithoutAsking({ method: "GET", accept: HTML, path: p, search, userAgent: CHROME, place: "iraq", acceptLanguage: "en-US", ...over });
+  };
+
+  it.each(["iraq", "outside", "unknown"] as const)("takes the address's own lang without asking (%s)", (place) => {
+    for (const lang of ["ckb", "ar", "en"]) expect(give(`/signup?next=%2Fapp&lang=${lang}`, { place, acceptLanguage: "ar" })).toBe(lang);
+  });
+
+  it.each(["iraq", "outside", "unknown"] as const)("keeps the language of the Kurdish or Arabic website page (%s)", (place) => {
+    expect(give("/signup", { place, referer: "https://gituas.com/ku/mcp" })).toBe("ckb");
+    expect(give("/signup", { place, referer: "https://www.gituas.com/ar" })).toBe("ar");
+  });
+
+  it("puts the address before the website page", () => {
+    expect(give("/signup?lang=en", { referer: "https://gituas.com/ar/mcp" })).toBe("en");
+  });
+
+  it("still asks in Iraq and at an unknown address when nothing says the language", () => {
+    for (const place of ["iraq", "unknown"] as const) {
+      expect(give("/signup", { place })).toBeNull();
+      expect(give("/signup", { place, referer: "https://gituas.com/en/mcp" })).toBeNull();
+      expect(give("/signup", { place, referer: "https://evil.test/ku" })).toBeNull();
+    }
+    expect(give("/signup", { place: "outside" })).toBe("en");
+  });
+
+  it("ignores a lang that is not ours, and one inside next", () => {
+    for (const path of ["/signup?lang=ku", "/signup?lang=AR", "/signup?lang=", "/signup?ui=1&next=%2Fapp%3Flang%3Dar", "/signup?next=/app%3Flang=ar"]) expect(give(path), path).toBeNull();
+    expect(give("/signup?lang=xx", { referer: "https://gituas.com/ar" })).toBe("ar");
+  });
+
+  it("never wins over a saved language, and only counts on a person's own entrance", () => {
+    expect(give("/signup?lang=ar", { cookie: "ckb" })).toBeNull();
+    expect(give("/signup?lang=ar", { userAgent: "facebookexternalhit/1.1" })).toBeNull();
+    expect(give("/signup?lang=ar", { method: "POST" })).toBeNull();
+    for (const path of ["/en/mcp?lang=ar", "/?lang=ar", "/api/x?lang=ar", "/icon.png?lang=ar", "/mcp-oauth/authorize?lang=ar", "/signup?next=%2Fmcp-oauth%2Fauthorize&lang=ar"]) {
+      expect(give(path, { referer: "https://gituas.com/ar" }), path).toBeNull();
+    }
+  });
+});
+
+describe("language gate: the other browser after an app's built-in one", () => {
+  it("is served the page in the carried language and remembers it, without the chooser", () => {
+    const r = proxy(new NextRequest("https://gituas.com/signup?next=%2Fapp&lang=ar", { headers: { host: "gituas.com", accept: HTML, "user-agent": CHROME } }));
+    expect(r.headers.get("location")).toBeNull();
+    expect(r.cookies.get("gm_lang")?.value).toBe("ar");
+    expect(r.headers.get("x-middleware-request-cookie")).toContain("gm_lang=ar");
   });
 });
 

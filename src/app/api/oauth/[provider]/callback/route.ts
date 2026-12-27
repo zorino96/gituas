@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { auth } from "@/auth";
 import { isAppOrigin, publicUrl } from "@/lib/hosts";
 import { recordConnectStep } from "@/lib/oauth/connect-steps";
-import { completeOAuth } from "@/lib/oauth/flow";
+import { completeOAuth, NoAdAccountError } from "@/lib/oauth/flow";
 import { providerErrorCode } from "@/lib/oauth/callback-error";
 import { AccountLimitError } from "@/lib/oauth/account-limit";
 import { oauthReturnTo } from "@/lib/oauth/return-to";
@@ -65,6 +65,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
     console.error(`[oauth:${provider}] callback failed:`, msg);
     const code = err instanceof AccountLimitError
       ? "account_limit"
+      : err instanceof NoAdAccountError
+      ? "no_ad_account"
       : /no page token returned/i.test(msg)
       ? "no_pages"
       : /state/i.test(msg)

@@ -4,6 +4,7 @@
 import type { Lang } from "@/lib/i18n/lang";
 import { shownName, tiktokAdsWords } from "@/lib/i18n/tiktok-ads-words";
 import { formatMoney } from "@/lib/shop/money";
+import { planDailyUsd } from "./tiktok-brief";
 import type { CampaignView, CreateError, ErrorInfo } from "./tiktok-create";
 import type { TikTokCampaignTerms } from "./tiktok-terms";
 import { DEFAULT_ZONE, validZone, zoneOffsetMs } from "./tiktok-zone";
@@ -32,12 +33,32 @@ export function createErrorText(lang: Lang, error: CreateError, info: ErrorInfo 
   }
 }
 
-/** The confirm screen's lines: every number final, in the ad account's currency only. */
+/** A campaign's budget as the owner reads it: US dollars when that amount was kept, else the ad account's currency (older rows). */
+export function budgetShown(r: { currency: string; dailyMinor: number; totalMinor: number; days: number; dailyUsdCents?: number }): { currency: string; dailyMinor: number; totalMinor: number } {
+  return r.dailyUsdCents === undefined
+    ? { currency: r.currency, dailyMinor: r.dailyMinor, totalMinor: r.totalMinor }
+    : { currency: "USD", dailyMinor: r.dailyUsdCents, totalMinor: r.dailyUsdCents * r.days };
+}
+
+const rateText = (rate: number, lang: Lang) =>
+  new Intl.NumberFormat(lang === "en" ? "en-US" : "ar-IQ", { numberingSystem: lang === "en" ? "latn" : "arab", maximumFractionDigits: 6 }).format(rate);
+
+/**
+ * The confirm screen's lines: every number final. Money is in US dollars; for an ad account billed in dinar one more line names
+ * the exact dinar amounts TikTok gets and the rate.
+ */
 export function termsLines(t: TikTokCampaignTerms, lang: Lang): { label: string; value: string }[] {
   const w = tiktokAdsWords(lang);
   const c = w.create;
   const sep = lang === "en" ? ", " : "، ";
-  const daily = formatMoney(t.dailyMinor, t.currency, lang);
+  const shown = budgetShown(t);
+  const daily = formatMoney(shown.dailyMinor, shown.currency, lang);
+  const dinar =
+    t.currency === "IQD" && t.iqdPerUsd
+      ? `${c.dinarAmounts(formatMoney(t.dailyMinor, "IQD", lang), formatMoney(t.totalMinor, "IQD", lang))} (${c.dinarRate(rateText(t.iqdPerUsd, lang))})`
+      : null;
+  // A plan made outside Iraq suggested no amount.
+  const suggested = planDailyUsd({ dailyMinor: t.planDailyIqd });
   const who = [
     t.places.map((p) => shownName(w.names.location, p.label, lang)).join(sep),
     `${w.boost.ages}: ${t.ages.join(sep)}`,
@@ -53,13 +74,13 @@ export function termsLines(t: TikTokCampaignTerms, lang: Lang): { label: string;
     { label: c.adAccount, value: `${t.advertiserName} (${t.currency})` },
     { label: c.goal, value: shownName(w.names.objective, t.objectiveLabel, lang) },
     { label: c.budgetLabel, value: c.budgetLine(daily, t.days) },
-    { label: c.most, value: formatMoney(t.totalMinor, t.currency, lang) },
+    { label: c.most, value: formatMoney(shown.totalMinor, shown.currency, lang) },
+    ...(dinar ? [{ label: c.dinarLabel, value: dinar }] : []),
     { label: c.dates, value: c.datesLine(t.startDay, t.endDay, baghdad ? undefined : t.timezone || zone) },
     { label: c.who, value: who },
     ...(dropped.length ? [{ label: c.notAvailable, value: dropped.join(sep) }] : []),
     { label: c.post, value: `${t.post.caption || c.noCaption} (${t.via === "code" ? c.postCode : c.postLinked}: ${t.identity.name})` },
-    // A plan made outside Iraq suggested no amount.
-    ...(t.planDailyIqd ? [{ label: w.boost.resultTitle, value: c.planSuggested(formatMoney(t.planDailyIqd, "IQD", lang)) }] : []),
+    ...(suggested ? [{ label: w.boost.resultTitle, value: c.planSuggested(formatMoney(suggested * 100, "USD", lang)) }] : []),
   ];
 }
 

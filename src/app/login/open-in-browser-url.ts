@@ -1,3 +1,5 @@
+import type { Lang } from "@/lib/i18n/lang";
+
 export type InAppPlatform = "android" | "ios" | "other";
 
 export function platformOf(ua: string): InAppPlatform {
@@ -10,6 +12,12 @@ export function platformOf(ua: string): InAppPlatform {
 export function withCampaign(search: string, campaign: string): string {
   if (!campaign || /[?&]utm_/.test(search)) return search;
   return search.length > 1 ? `${search}&${campaign}` : `?${campaign}`;
+}
+
+/** The page's query with the language it is shown in: the other browser has no saved language, and would be asked. A `lang` already there is replaced: the person may have switched the language since. */
+export function withLang(search: string, lang: Lang): string {
+  if (/[?&]lang=/.test(search)) return search.replace(/([?&])lang=[^&]*/g, `$1lang=${lang}`);
+  return search.length > 1 ? `${search}&lang=${lang}` : `?lang=${lang}`;
 }
 
 /** Android: an intent link that opens the same page in Chrome (falls back to the https page). */

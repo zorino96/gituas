@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { TIKTOK_ADS_MANAGER_URL } from "@/lib/ads/tiktok-config";
-import { parseTikTokPostUrl } from "@/lib/ads/tiktok-brief";
+import { parseTikTokPostUrl, planReasons } from "@/lib/ads/tiktok-brief";
 import { briefRows } from "@/lib/ads/tiktok-view";
 import type { PublishedTikTok } from "@/lib/ads/tiktok-boost";
 import type { CampaignView } from "@/lib/ads/tiktok-create";
@@ -160,6 +160,7 @@ function PlanCard({ saved, create }: { saved: SavedTikTokBrief; create: { briefK
   const lang = useLang();
   const w = tiktokAdsWords(lang).boost;
   const rows = briefRows(saved.brief, lang);
+  const reasons = planReasons(saved.brief);
   return (
     <div className="gm-card" style={{ marginTop: 10 }}>
       <p style={{ margin: "0 0 2px", fontWeight: 700 }}>{w.resultTitle}</p>
@@ -172,11 +173,11 @@ function PlanCard({ saved, create }: { saved: SavedTikTokBrief; create: { briefK
           </div>
         ))}
       </dl>
-      {saved.brief.reasons.length > 0 && (
+      {reasons.length > 0 && (
         <>
           <p className="gm-hint" style={{ fontWeight: 600, margin: "10px 0 2px" }}>{w.why}</p>
           <ul dir="auto" style={{ margin: 0, paddingInlineStart: 18 }}>
-            {saved.brief.reasons.map((x, i) => (
+            {reasons.map((x, i) => (
               <li key={i}>{x}</li>
             ))}
           </ul>

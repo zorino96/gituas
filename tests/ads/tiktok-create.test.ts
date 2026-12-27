@@ -51,12 +51,12 @@ vi.mock("@/lib/boost/cache", () => ({
 vi.mock("@/lib/publishers/tiktok", () => ({ fetchTikTokPostStatus: async () => m.status }));
 
 import { createTikTokCampaign, prepareTikTokCampaign } from "@/lib/ads/tiktok-create";
-import { createErrorText } from "@/lib/ads/tiktok-create-view";
+import { createErrorText, termsLines } from "@/lib/ads/tiktok-create-view";
 import { validateBrief } from "@/lib/ads/tiktok-brief";
 import { clearTargetingCache } from "@/lib/ads/tiktok-targeting";
 import { db } from "@/lib/db";
 
-const v = validateBrief({ objective: "Video views", locations: ["Erbil", "Duhok"], ageBands: ["18-24", "25-34"], gender: "All", interests: ["Music"], dailyIqd: 35_000, days: 7, adText: "New bag", hashtags: [], reasons: [] });
+const v = validateBrief({ objective: "Video views", locations: ["Erbil", "Duhok"], ageBands: ["18-24", "25-34"], gender: "All", interests: ["Music"], dailyUsd: 27, days: 7, adText: "New bag", hashtags: [], reasons: [] });
 if (!v.ok) throw new Error("brief");
 const brief = { at: "2026-12-04T10:00:00.000Z", source: { kind: "post" as const, ref: "pub1" }, about: "", lang: "en", brief: v.brief, dropped: [] };
 const NOW = Date.UTC(2026, 11, 4, 10, 0, 0);
@@ -144,6 +144,7 @@ describe("TikTok campaign create (stage 2)", () => {
     expect(p.terms).toMatchObject({
       currency: "USD",
       dailyMinor: 2500,
+      dailyUsdCents: 2500,
       days: 7,
       totalMinor: 17500,
       objective: "VIDEO_VIEWS",
@@ -232,10 +233,11 @@ describe("TikTok campaign create (stage 2)", () => {
     expect(r).toMatchObject({ ok: false, error: "unsure", row: { status: "PARTIAL" } });
   });
 
-  it("refuses a non-USD ad account before creating anything", async () => {
+  it("refuses an ad account that is neither USD nor IQD before creating anything", async () => {
     answers["advertiser/info/"] = ok({ list: [{ currency: "EUR", status: "STATUS_ENABLE", name: "x" }] });
     const p = await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", edits: { daily: 25 }, now: NOW });
     expect(p).toMatchObject({ ok: false, error: "currency", info: { currency: "EUR" } });
+    expect(p.ok ? "" : createErrorText("en", p.error, p.info)).toBe("Your ad account uses EUR. Gituas can create campaigns only for US dollar (USD) or Iraqi dinar (IQD) accounts.");
     expect(await create("0".repeat(64))).toMatchObject({ ok: false, error: "currency" });
     expect(creates()).toHaveLength(0);
   });
@@ -340,6 +342,11 @@ describe("TikTok campaign create (stage 2)", () => {
   it("refuses a Traffic plan with a goal picker", async () => {
     m.cache = { "TT:pub1": { ...brief, brief: { ...brief.brief, objective: "Traffic" } } };
     expect(await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", now: NOW })).toMatchObject({ ok: false, error: "traffic", form: { objective: "Traffic" } });
+    // A dinar account's rate comes with the form already here, so the goal picker shows the dinar hint too.
+    const dollars = answers["advertiser/info/"];
+    answers["advertiser/info/"] = ok({ list: [{ currency: "IQD", timezone: "Asia/Baghdad", status: "STATUS_ENABLE", name: "Shop Ads" }] });
+    expect(await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", now: NOW })).toMatchObject({ ok: false, error: "traffic", form: { currency: "USD", iqdPerUsd: 1310 } });
+    answers["advertiser/info/"] = dollars;
     expect((await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", edits: { daily: 25, objective: "Reach" }, now: NOW })).ok).toBe(true);
   });
 
@@ -356,5 +363,90 @@ describe("TikTok campaign create (stage 2)", () => {
     const kinds = ["gate", "not_connected", "no_plan", "account_inactive", "currency", "traffic", "invalid", "below_min", "above_max", "days", "no_places", "no_ages", "need_code", "bad_code", "code_expires", "not_on_account", "choose_identity", "post_private", "attempts", "changed", "unsure", "token", "permission", "budget", "targeting", "identity", "rate", "server", "other"] as const;
     for (const lang of ["ckb", "ar", "en"] as const) for (const k of kinds) expect(createErrorText(lang, k, { min: 20, max: 50, currency: "USD", date: "2026-12-08", days: 7, message: "x" }).length, `${lang} ${k}`).toBeGreaterThan(5);
     expect(createErrorText("en", "below_min", { min: 20, currency: "USD" })).toBe("TikTok needs at least $20 a day.");
+  });
+});
+
+describe("an ad account billed in Iraqi dinar", () => {
+  beforeEach(() => {
+    answers["advertiser/info/"] = ok({ list: [{ currency: "IQD", timezone: "Asia/Baghdad", status: "STATUS_ENABLE", name: "Shop Ads" }] });
+  });
+
+  it("takes the budget in dollars and prepares the terms in whole dinars", async () => {
+    const p = await prep();
+    expect(p.terms).toMatchObject({ currency: "IQD", dailyMinor: 32_750, totalMinor: 229_250, dailyUsdCents: 2500, iqdPerUsd: 1310 });
+    expect(p.form).toMatchObject({ daily: 25, currency: "USD", iqdPerUsd: 1310 });
+    expect(creates()).toHaveLength(0);
+  });
+
+  it("sends TikTok exactly the confirmed dinar total as the ad group's budget", async () => {
+    const p = await prep();
+    const r = await create(p.hash);
+    expect(r).toMatchObject({ ok: true, row: { currency: "IQD", dailyMinor: 32_750, totalMinor: 229_250, dailyUsdCents: 2500 } });
+    expect(calls.find((c) => c.path === "adgroup/create/")!.body).toStrictEqual({
+      advertiser_id: "7001",
+      campaign_id: "c1",
+      adgroup_name: "Gituas · 2026-12-05",
+      placement_type: "PLACEMENT_TYPE_NORMAL",
+      placements: ["PLACEMENT_TIKTOK"],
+      location_ids: ["1001", "1002"],
+      age_groups: ["AGE_18_24", "AGE_25_34"],
+      gender: "GENDER_UNLIMITED",
+      interest_category_ids: ["25"],
+      budget_mode: "BUDGET_MODE_TOTAL",
+      budget: 229_250,
+      schedule_type: "SCHEDULE_START_END",
+      schedule_start_time: "2026-12-04 21:00:00",
+      schedule_end_time: "2026-12-11 21:00:00",
+      optimization_goal: "ENGAGED_VIEW",
+      billing_event: "CPV",
+      bid_type: "BID_TYPE_NO_BID",
+      pacing: "PACING_MODE_SMOOTH",
+      operation_status: "DISABLE",
+      request_id: expect.stringMatching(/^\d{16}$/),
+    });
+  });
+
+  it("asks for a new confirmation when the dinar rate changed", async () => {
+    const p = await prep();
+    vi.stubEnv("TIKTOK_ADS_IQD_PER_USD", "1400");
+    const r = await create(p.hash);
+    expect(r).toMatchObject({ ok: false, error: "changed" });
+    expect(r.ok ? null : r.fresh?.terms).toMatchObject({ dailyMinor: 35_000, totalMinor: 245_000, iqdPerUsd: 1400 });
+    expect(creates()).toHaveLength(0);
+    expect(m.rows).toHaveLength(0);
+  });
+
+  it("states the limits in dollars", async () => {
+    const low = await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", edits: { daily: 10 }, now: NOW });
+    expect(low).toMatchObject({ ok: false, error: "below_min", info: { min: 20, currency: "USD" }, form: { daily: 10, iqdPerUsd: 1310 } });
+    expect(low.ok ? "" : createErrorText("en", low.error, low.info)).toBe("TikTok needs at least $20 a day.");
+  });
+
+  it("starts an old saved plan (dinar only) in dollars", async () => {
+    const old = { ...brief.brief, dailyMinor: 40_000, totalMinor: 280_000 };
+    delete old.dailyUsd;
+    m.cache = { "TT:pub1": { ...brief, brief: old } };
+    // The plan's own dollars do not move with the rate TikTok is paid at.
+    vi.stubEnv("TIKTOK_ADS_IQD_PER_USD", "1000");
+    const p = await prepareTikTokCampaign({ tenantId: "t1", briefKey: "TT:pub1", now: NOW });
+    if (!p.ok) throw new Error(p.error);
+    expect(p.form).toMatchObject({ daily: 31, currency: "USD", iqdPerUsd: 1000 });
+    expect(p.terms).toMatchObject({ dailyUsdCents: 3100, dailyMinor: 31_000, planDailyIqd: 40_000 });
+    expect(termsLines(p.terms, "en").map((l) => l.value)).toContain("The plan suggested about $31 a day.");
+  });
+
+  it("says to raise the daily budget when TikTok refuses the dinar amount", async () => {
+    answers["adgroup/create/"] = { code: 40002, message: "The budget must be no less than 40000 IQD" };
+    const p = await prep();
+    const r = await create(p.hash);
+    expect(r).toMatchObject({ ok: false, error: "budget", row: { status: "FAILED" } });
+    expect(r.ok ? "" : createErrorText("en", r.error, r.info)).toBe("TikTok did not accept the budget. Raise the daily budget.");
+  });
+
+  it("adds no dinar to a dollar account's terms or form", async () => {
+    answers["advertiser/info/"] = ok({ list: [{ currency: "USD", timezone: "Asia/Baghdad", status: "STATUS_ENABLE", name: "Shop Ads" }] });
+    const p = await prep();
+    expect(p.terms.iqdPerUsd).toBeUndefined();
+    expect(p.form.iqdPerUsd).toBeUndefined();
   });
 });

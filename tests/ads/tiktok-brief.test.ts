@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { fromMinor, minorExponent, toMinor } from "@/lib/ads/minor";
-import { BUDGET_IQD, DAYS, parseTikTokPostUrl, validateBrief } from "@/lib/ads/tiktok-brief";
+import { BUDGET_USD, DAYS, DEFAULT_IQD_PER_USD, parseTikTokPostUrl, planReasons, validateBrief } from "@/lib/ads/tiktok-brief";
 import { AGE_BANDS, GENDERS, INTERESTS, LOCATIONS, OBJECTIVES, labelsOf } from "@/lib/ads/tiktok-catalogue";
 import { tiktokAdsConfigured } from "@/lib/ads/tiktok-config";
 import { briefRows } from "@/lib/ads/tiktok-view";
@@ -49,7 +49,7 @@ describe("validateBrief keeps every choice inside the catalogue", () => {
     ageBands: ["18-24", "99+", "25-34"],
     gender: "female",
     interests: ["Music", "Rocket science", "photography"],
-    dailyIqd: 50_000,
+    dailyUsd: 40,
     days: 5,
     adText: "  جانتای نوێ، گەیاندن بۆ هەموو شوێنێک  ",
     hashtags: ["jantay_nwe", "#هەولێر"],
@@ -83,13 +83,15 @@ describe("validateBrief keeps every choice inside the catalogue", () => {
     for (const x of v.brief.interests) expect(labelsOf(INTERESTS)).toContain(x);
   });
 
-  it("keeps the budget and days inside sane bounds and states them in minor units of IQD", () => {
-    const v = validateBrief({ ...good, dailyIqd: 1, days: 400 });
-    expect(v.ok && v.brief.dailyMinor).toBe(BUDGET_IQD.min);
+  it("keeps the budget and days inside sane bounds, in dollars and still in minor units of IQD", () => {
+    const v = validateBrief({ ...good, dailyUsd: 1, days: 400 });
+    expect(v.ok && v.brief.dailyUsd).toBe(BUDGET_USD.min);
+    expect(v.ok && v.brief.dailyMinor).toBe(BUDGET_USD.min * DEFAULT_IQD_PER_USD);
     expect(v.ok && v.brief.days).toBe(DAYS.max);
-    expect(v.ok && v.brief.totalMinor).toBe(BUDGET_IQD.min * DAYS.max);
-    const w = validateBrief({ ...good, dailyIqd: 9_999_999, days: "x" });
-    expect(w.ok && w.brief.dailyMinor).toBe(BUDGET_IQD.max);
+    expect(v.ok && v.brief.totalMinor).toBe(BUDGET_USD.min * DEFAULT_IQD_PER_USD * DAYS.max);
+    const w = validateBrief({ ...good, dailyUsd: 9_999_999, days: "x" });
+    expect(w.ok && w.brief.dailyUsd).toBe(BUDGET_USD.max);
+    expect(w.ok && w.brief.dailyMinor).toBe(65_500);
     expect(w.ok && w.brief.days).toBe(7);
     expect(w.ok && w.brief.currency).toBe("IQD");
   });
@@ -113,14 +115,32 @@ describe("minor units", () => {
 
 describe("briefRows", () => {
   it("shows the catalogue label in the person's language with TikTok's own after it", () => {
-    const v = validateBrief({ objective: "Reach", locations: ["Erbil"], ageBands: ["18-24"], gender: "All", interests: [], dailyIqd: 40_000, days: 3, adText: "x", hashtags: [] });
+    const v = validateBrief({ objective: "Reach", locations: ["Erbil"], ageBands: ["18-24"], gender: "All", interests: [], dailyUsd: 30, days: 3, adText: "x", hashtags: [] });
     if (!v.ok) throw new Error("brief");
     const ckb = briefRows(v.brief, "ckb");
     expect(ckb.find((r) => r.value.includes("Erbil"))?.value).toBe("هەولێر (Erbil)");
     expect(ckb.length).toBe(7);
     const en = briefRows(v.brief, "en");
     expect(en[0].value).toBe("Reach");
-    expect(en.find((r) => r.label === "Budget")?.value).toContain("40,000 IQD");
+    expect(en.find((r) => r.label === "Budget")?.value).toBe("$30 a day for 3 days, $90 in all");
+    expect(JSON.stringify(ckb)).toContain("٣٠ $");
+    expect(JSON.stringify([ckb, en])).not.toMatch(/IQD|د\.ع/);
+  });
+
+  it("shows a plan saved before dailyUsd (dinar only) in dollars too", () => {
+    const v = validateBrief({ objective: "Reach", locations: ["Erbil"], ageBands: ["18-24"], gender: "All", interests: [], days: 3, adText: "x", hashtags: [] });
+    if (!v.ok) throw new Error("brief");
+    const old = { ...v.brief, dailyMinor: 40_000, totalMinor: 120_000 };
+    delete old.dailyUsd;
+    expect(briefRows(old, "en").find((r) => r.label === "Budget")?.value).toBe("$31 a day for 3 days, $93 in all");
+  });
+});
+
+describe("planReasons", () => {
+  it("leaves out the dinar sentences of a plan saved before dailyUsd, and keeps a new plan's reasons as they are", () => {
+    const reasons = ["Video views fit.", "A 50000 IQD daily budget is modest.", "ڕۆژانە 40,000 دینار بەسە.", "ميزانية 40,000 دينار تكفي.", "40,000 د.ع"];
+    expect(planReasons({ reasons })).toEqual(["Video views fit."]);
+    expect(planReasons({ dailyUsd: 30, reasons })).toEqual(reasons);
   });
 });
 

@@ -10,7 +10,7 @@ import { validateBrief } from "@/lib/ads/tiktok-brief";
 const ctx = (over: Partial<ToolCtx> = {}): ToolCtx => ({ tenantId: "t1", userId: "u1", role: "OWNER", kind: "shop", lang: "en", threadId: "th", attachments: [], review: true, deadline: Date.now() + 50_000, ...over });
 const parse = (a: unknown) => get_tiktok_boost_brief.schema.parse(a);
 
-const v = validateBrief({ objective: "Video views", locations: ["Erbil"], ageBands: ["18-24", "25-34"], gender: "All", interests: ["Music"], dailyIqd: 40_000, days: 5, adText: "New bag", hashtags: ["bag"], reasons: ["Short videos sell here."] });
+const v = validateBrief({ objective: "Video views", locations: ["Erbil"], ageBands: ["18-24", "25-34"], gender: "All", interests: ["Music"], dailyUsd: 40, days: 5, adText: "New bag", hashtags: ["bag"], reasons: ["Short videos sell here."] });
 if (!v.ok) throw new Error("brief");
 const saved = { at: "2026-12-04T10:00:00.000Z", source: { kind: "link" as const, ref: "https://www.tiktok.com/@a/video/1" }, about: "", lang: "en", brief: v.brief, dropped: ["interest: Crypto"] };
 
@@ -49,10 +49,19 @@ describe("get_tiktok_boost_brief", () => {
     m.runTikTokBrief.mockResolvedValue({ ok: true, key: "TT:1", saved, left: 2, cached: false });
     const r = await get_tiktok_boost_brief.run(ctx(), parse({ link: "https://www.tiktok.com/@a/video/1", about: "bag" }));
     expect(m.runTikTokBrief).toHaveBeenCalledWith({ tenantId: "t1", lang: "en", post: undefined, link: "https://www.tiktok.com/@a/video/1", about: "bag", force: undefined });
-    expect(r.data).toMatchObject({ goal: "Video views", places: ["Erbil"], daily_budget_iqd: 40_000, days: 5, total_iqd: 200_000, interests: ["Music"], removed_not_in_tiktok: ["interest: Crypto"] });
+    expect(r.data).toMatchObject({ goal: "Video views", places: ["Erbil"], daily_budget_usd: 40, total_usd: 200, daily_budget_iqd: 52_400, days: 5, total_iqd: 262_000, interests: ["Music"], removed_not_in_tiktok: ["interest: Crypto"] });
     expect(String((r.data as { next: string }).next)).toMatch(/created nothing at TikTok/);
     const stats = r.view?.find((b) => b.kind === "stats");
     expect(stats && "cta" in stats ? stats.cta?.href : null).toBe("https://ads.tiktok.com/i18n/dashboard");
+  });
+
+  it("gives an old saved plan (dinar only) its dollars beside the dinar", async () => {
+    const old = { ...v.brief, dailyMinor: 40_000, totalMinor: 200_000 };
+    delete old.dailyUsd;
+    m.runTikTokBrief.mockResolvedValue({ ok: true, key: "TT:1", saved: { ...saved, brief: old }, left: 2, cached: true });
+    const r = await get_tiktok_boost_brief.run(ctx(), parse({ link: "https://www.tiktok.com/@a/video/1" }));
+    expect(r.data).toMatchObject({ daily_budget_usd: 31, total_usd: 155, daily_budget_iqd: 40_000, total_iqd: 200_000 });
+    expect(get_tiktok_boost_brief.description).toContain("a daily budget in US dollars");
   });
 
   it("refuses with a plain reason for the model on every failure", async () => {
@@ -73,6 +82,7 @@ describe("get_tiktok_boost_brief", () => {
       expect(open).toMatchObject({ plan_key: "TT:1", coming_soon: undefined });
       expect(String(open.create_in_app)).toMatch(/\/app\/boost$/);
       expect(String(open.next)).toMatch(/PAUSED/);
+      expect(String(open.next)).toContain("daily budget in US dollars");
       const shut = (await get_tiktok_boost_brief.run(ctx({ tenantId: "t2" }), parse({ link: "https://www.tiktok.com/@a/video/1" }))).data as Record<string, unknown>;
       expect(shut.create_in_app).toBeUndefined();
       expect(shut.coming_soon).toMatchObject({ id: "tiktok_ads_create" });

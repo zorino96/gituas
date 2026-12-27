@@ -8,6 +8,7 @@
 
 import { z } from "zod";
 
+import { planDailyUsd, planReasons } from "@/lib/ads/tiktok-brief";
 import { briefRows } from "@/lib/ads/tiktok-view";
 import { TIKTOK_ADS_MANAGER_URL, tiktokAdsCreateAllowed } from "@/lib/ads/tiktok-config";
 import { loadTikTokBoost, runTikTokBrief, type BriefError } from "@/lib/ads/tiktok-boost";
@@ -31,7 +32,7 @@ const appOrigin = () => process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") || 
 export const get_tiktok_boost_brief = defineRead({
   name: "get_tiktok_boost_brief",
   description:
-    "Writes a boost plan for ONE TikTok post that the person enters in TikTok Ads Manager: goal (Reach, Traffic, Video views or Community interaction), places, ages, gender and interests from TikTok's own lists, a daily budget in Iraqi dinar with the number of days, a short ad text in the person's language and hashtags; it creates nothing at TikTok and spends no ad money (creating the campaign: when the result has create_in_app, the owner can have it created PAUSED with create_tiktok_campaign or on the Boost page; otherwise it is coming soon: say so when asked). Pass `post` (a publish id from the list this tool returns when called with no arguments) or `link` (a TikTok post link the person gave), and optionally `about` (what the video is about, in the person's own words); with neither it lists the TikTok posts Gituas published and the plans already saved. A new plan uses one of the day's analyses (shared with the Boost page) and a plan made in the last hours for the same post comes back free unless `refresh` is true. Use it when the person asks to boost, promote or advertise a TikTok post.",
+    "Writes a boost plan for ONE TikTok post that the person enters in TikTok Ads Manager: goal (Reach, Traffic, Video views or Community interaction), places, ages, gender and interests from TikTok's own lists, a daily budget in US dollars with the number of days, a short ad text in the person's language and hashtags; it creates nothing at TikTok and spends no ad money (creating the campaign: when the result has create_in_app, the owner can have it created PAUSED with create_tiktok_campaign or on the Boost page; otherwise it is coming soon: say so when asked). Pass `post` (a publish id from the list this tool returns when called with no arguments) or `link` (a TikTok post link the person gave), and optionally `about` (what the video is about, in the person's own words); with neither it lists the TikTok posts Gituas published and the plans already saved. A new plan uses one of the day's analyses (shared with the Boost page) and a plan made in the last hours for the same post comes back free unless `refresh` is true. Use it when the person asks to boost, promote or advertise a TikTok post.",
   schema: z
     .object({
       post: z.string().trim().min(1).max(120).optional(),
@@ -70,11 +71,13 @@ export const get_tiktok_boost_brief = defineRead({
     const r = await runTikTokBrief({ tenantId: ctx.tenantId, lang: ctx.lang, post: args.post, link: args.link, about: args.about, force: args.refresh });
     if (!r.ok) throw new ToolRefusal(REFUSAL[r.error]);
     const b = r.saved.brief;
+    const reasons = planReasons(b);
+    const usd = planDailyUsd(b);
     // A plan for a shop outside Iraq names no place and no budget, and Gituas' create form has Iraqi places only.
     const pick = b.noBudget ? tiktokAdsWords("en").boost.pickPlaces : undefined;
     const view: ViewBlock[] = [
       { kind: "stats", title: w.boost.resultTitle, items: briefRows(b, ctx.lang), cta: open },
-      ...(b.reasons.length ? [{ kind: "list" as const, title: w.boost.why, items: b.reasons.map((x) => ({ title: x })) }] : []),
+      ...(reasons.length ? [{ kind: "list" as const, title: w.boost.why, items: reasons.map((x) => ({ title: x })) }] : []),
       ...(r.saved.dropped.length ? [{ kind: "note" as const, text: `${w.boost.dropped} ${r.saved.dropped.join(", ")}`, tone: "info" as const }] : []),
       { kind: "note", text: r.cached ? `${w.chat.cachedNote} ${w.boost.nextSteps}` : w.boost.nextSteps, tone: "info" },
     ];
@@ -87,12 +90,13 @@ export const get_tiktok_boost_brief = defineRead({
         ages: b.ageBands,
         gender: b.gender,
         interests: b.interests,
+        ...(usd ? { daily_budget_usd: usd, total_usd: usd * b.days } : {}),
         daily_budget_iqd: b.dailyMinor,
         days: b.days,
         total_iqd: b.totalMinor,
         ad_text: b.adText,
         hashtags: b.hashtags,
-        reasons: b.reasons,
+        reasons,
         removed_not_in_tiktok: r.saved.dropped,
         coming_soon: isSoon("tiktok_ads_create", process.env, { tiktokAdsCreateAllowed: create }) ? soonEntry("tiktok_ads_create", ctx.lang) : undefined,
         ...(create && !pick ? { plan_key: r.key, create_in_app: `${appOrigin()}/app/boost` } : {}),
@@ -100,7 +104,7 @@ export const get_tiktok_boost_brief = defineRead({
         next: pick
           ? `The person enters this plan in TikTok Ads Manager with their own budget. ${pick}`
           : create
-          ? "Gituas created nothing at TikTok yet and no ad money was spent. The owner can now have it created PAUSED: in this chat with create_tiktok_campaign (ask the owner for the daily budget in the ad account's currency and the number of days first; then create it at once), or on the Boost page. It is switched on only by the owner in TikTok Ads Manager."
+          ? "Gituas created nothing at TikTok yet and no ad money was spent. The owner can now have it created PAUSED: in this chat with create_tiktok_campaign (ask the owner for the daily budget in US dollars and the number of days first; then create it at once), or on the Boost page. It is switched on only by the owner in TikTok Ads Manager."
           : "The person copies this plan into TikTok Ads Manager (the button is on the screen). Gituas created nothing at TikTok and no ad money was spent; TikTok enforces its own minimum budget.",
       },
       view,
