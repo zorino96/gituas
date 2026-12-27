@@ -10,6 +10,8 @@ vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers
 import { GET as getMcp, POST as postMcp } from "@/app/mcp/route";
 import { GET as getCard } from "@/app/.well-known/mcp/server-card.json/route";
 import { GET as getCardShort } from "@/app/.well-known/mcp.json/route";
+import { GET as getCatalog } from "@/app/.well-known/ai-catalog.json/route";
+import { GET as getStandardCard } from "@/app/mcp/server-card/route";
 import { protectedResourceMetadata } from "@/lib/mcp/oauth";
 import { MCP_DESCRIPTION, MCP_ENDPOINT, mcpInfoUrl } from "@/lib/mcp/public-info";
 import { SERVER_INFO } from "@/lib/mcp/server";
@@ -17,6 +19,37 @@ import { MCP_SCOPES } from "@/lib/mcp/tokens";
 import { mcpTools } from "@/lib/mcp/tools";
 
 afterEach(() => vi.unstubAllEnvs());
+
+describe("AI catalog and the standard server card", () => {
+  it("the catalog's one entry points to a card that keeps the v1 schema's rules", async () => {
+    vi.stubEnv("MCP_ENABLED", "1");
+    const res = getCatalog();
+    expect(res.headers.get("content-type")).toBe("application/ai-catalog+json");
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    const catalog = await res.json();
+    expect(catalog.specVersion).toBe("1.0");
+    expect(catalog.entries).toEqual([expect.objectContaining({ identifier: "urn:air:gituas.com:mcp:gituas", type: "application/mcp-server-card+json", url: `${MCP_ENDPOINT}/server-card` })]);
+
+    const cardRes = getStandardCard();
+    expect(cardRes.headers.get("content-type")).toBe("application/mcp-server-card+json");
+    const card = await cardRes.json();
+    expect(card).toMatchObject({
+      $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+      name: "com.gituas/gituas",
+      version: SERVER_INFO.version,
+      websiteUrl: mcpInfoUrl(),
+      remotes: [{ type: "streamable-http", url: MCP_ENDPOINT }],
+    });
+    expect(card.name).toMatch(/^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/);
+    expect(card.description.length).toBeLessThanOrEqual(100);
+    expect(card.tools).toBeUndefined();
+  });
+
+  it("neither is found while MCP is off", () => {
+    vi.stubEnv("MCP_ENABLED", "");
+    expect([getCatalog().status, getStandardCard().status]).toEqual([404, 404]);
+  });
+});
 
 describe("MCP server card", () => {
   it("is version 1.0.6 and prints all three hints of every tool", async () => {

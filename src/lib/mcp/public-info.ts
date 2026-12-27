@@ -25,5 +25,12 @@ export const MCP_LISTS = [
 export const MCP_DESCRIPTION =
   "Work with your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts from your AI app: read comments and messages, reply, and post, with your approval.";
 
+/** The name in the official MCP Registry, and the one line shown there (the card standard allows 100 characters). */
+export const MCP_NAME = "com.gituas/gituas";
+export const MCP_SHORT_DESCRIPTION = "Post, answer comments and messages on Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram.";
+export const MCP_REPOSITORY_URL = "https://github.com/zorino96/gituas-mcp";
+/** The standard server card (SEP-2127), which the site's AI catalog points to. */
+export const MCP_CARD_URL = `${MCP_ENDPOINT}/server-card`;
+
 /** The page that explains the server: the MCP overview once the website has it, else the connect guide (which exists today). */
 export const mcpInfoUrl = (): string => siteUrl("en", SITE_PAGES.some((p) => p.path === "/mcp") ? "/mcp" : "/connect-ai");
