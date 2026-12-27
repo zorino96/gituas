@@ -407,7 +407,8 @@ export function PublishClient({
       if (r.ok) {
         setCaption(r.caption);
         // The person's own draft is never lost: one tap puts it back.
-        setCaptionBefore(before.trim() ? before : null);
+        // A second press keeps the first original, not the AI's earlier answer.
+        setCaptionBefore((kept) => kept ?? (before.trim() ? before : null));
       } else setCaptionError(friendlyError(r.error, t));
     });
   }
@@ -567,6 +568,7 @@ export function PublishClient({
   function reset() {
     clearMedia();
     setCaption("");
+    setCaptionBefore(null);
     setSurface("FEED");
     setFbVideo("AUTO");
     setAiMade(false);
@@ -820,6 +822,7 @@ export function PublishClient({
         rows={5}
         dir="auto"
         value={caption}
+        readOnly={suggesting}
         onChange={(e) => {
           setCaption(e.target.value);
           setCaptionBefore(null);
