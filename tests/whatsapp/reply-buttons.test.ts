@@ -110,7 +110,8 @@ describe("order buttons", () => {
         expect(isStopWord(ORDER_WORDS[lang][a].title)).toBe(false);
         expect(isStopWord(ORDER_WORDS[lang][a].says)).toBe(false);
       }
-      expect(isYes(ORDER_WORDS[lang].ok.says)).toBe(true);
+      // "sí" and "sim" are a yes only for a shop outside Iraq.
+      expect(isYes(ORDER_WORDS[lang].ok.says, lang === "es" || lang === "pt")).toBe(true);
     }
   });
   it("parseOrderTap ignores ids it did not write", () => {

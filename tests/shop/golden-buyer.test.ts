@@ -12,6 +12,7 @@ const world = vi.hoisted(() => ({
   order: null as Record<string, unknown> | null,
   card: null as string | null,
   fromComment: false,
+  stored: null as string | null,
   jobs: [] as Job[],
   details: {} as Record<string, unknown>,
   lock: Promise.resolve() as Promise<void>,
@@ -53,6 +54,7 @@ vi.mock("@/lib/ai/provider", () => ({
 import { smartTry } from "@/lib/shop/smart-glue";
 import { processMessage, type Classify } from "@/lib/shop/pipeline";
 import { smartReply } from "@/lib/shop/smart";
+import { formatMoney } from "@/lib/shop/money";
 import { BUYER_CASES, type BuyerCase } from "../golden/cases";
 import { messageTable, type Row as MessageRow } from "./buyer-media-fake";
 
@@ -61,13 +63,13 @@ const tick = () => new Promise((r) => setTimeout(r, 2));
 const storeOf = (c: BuyerCase) => ({
   id: "s1", tenantId: "t1", name: "Test shop", plan: "FREE", dailyCap: null, automationEnabled: true, pausedReason: null, stopBefore: null, expiryDays: 30,
   fbPageId: null, igUserId: null, igUsername: null, likeComments: false, autoHideSpam: false, aiReplies: !!c.aiReplies, defaultDm: null,
-  defaultTemplateId: null, deliveryFeeMinor: null, deliveryCurrency: "IQD", deliveryTime: null, deliveryCityFees: null, waPhoneNumberId: null,
+  defaultTemplateId: null, deliveryFeeMinor: c.delivery?.fee ?? null, deliveryCurrency: c.delivery?.currency ?? c.currency ?? "IQD", deliveryTime: null, deliveryCityFees: null, waPhoneNumberId: null,
   tenant: { slug: "shop", whatsappNumber: null, region: c.outside ? "outside" : "IQ" },
 });
 
 function setUp(c: BuyerCase) {
-  Object.assign(world, { messages: new Map(), jobs: [], details: {}, lock: Promise.resolve(), card: c.card ?? null, fromComment: !!c.fromComment });
-  world.products = c.products.map((p) => ({ id: p.id, active: true, name: p.name, photos: [], variants: p.sizes.map(([label, inStock]) => ({ label, inStock, amountMinor: 25000, currency: "IQD" })) }));
+  Object.assign(world, { messages: new Map(), jobs: [], details: {}, lock: Promise.resolve(), card: c.card ?? null, fromComment: !!c.fromComment, stored: c.stored ?? null });
+  world.products = c.products.map((p) => ({ id: p.id, active: true, name: p.name, photos: [], variants: p.sizes.map(([label, inStock]) => ({ label, inStock, amountMinor: 25000, currency: c.currency ?? "IQD" })) }));
   world.order = c.order ? { id: "o1", ...c.order } : null;
   if (c.fromComment) world.messages.set("src1", { id: "src1", language: c.fromComment });
   c.turns.forEach((t, i) => {
@@ -100,10 +102,11 @@ function useTable() {
 /** The smart reply through the real prompt and checks, with the case's scripted answers in place of the model. */
 function writer(c: BuyerCase, told: string[]) {
   const answers = [...c.writes!];
-  const card = (p: (typeof world.products)[number]) => ({ name: p.name, lines: p.variants.map((v) => `${v.label} 25,000 IQD`.trim()) });
   vi.mocked(smartTry).mockImplementation(async (ctx) => {
+    const price = c.currency ? formatMoney(25000, c.currency, ctx.lang) : "25,000 IQD";
+    const card = (p: (typeof world.products)[number]) => ({ name: p.name, lines: p.variants.map((v) => `${v.label} ${price}`.trim()) });
     const facts = { shop: "Test shop", tagline: null, delivery: [], asked: null, catalog: world.products.map(card), orderLink: null };
-    return smartReply({ kind: ctx.kind, lang: ctx.lang, brief: "", facts, message: ctx.message, history: [], shared: ctx.shared }, async (call) => {
+    return smartReply({ kind: ctx.kind, lang: ctx.lang, tongue: ctx.tongue, brief: "", facts, message: ctx.message, history: [], shared: ctx.shared }, async (call) => {
       told.push(`${call.system}\n${call.user}`);
       return { data: { text: answers.shift(), needsOwner: false, clear: true }, model: "scripted" };
     });
@@ -116,7 +119,8 @@ beforeEach(() => {
   db.conversationMessage.findUnique.mockImplementation(async (a: { where: { id: string } }) => world.messages.get(a.where.id) ?? null);
   db.conversationMessage.update.mockImplementation(async (a: { where: { id: string }; data: Row }) => void Object.assign(world.messages.get(a.where.id)!, a.data));
   db.conversationMessage.count.mockResolvedValue(0);
-  db.conversationMessage.findFirst.mockResolvedValue(null);
+  // The buyer's earlier message, for the language it was stored in.
+  db.conversationMessage.findFirst.mockImplementation(async (a: { where: { language?: unknown } }) => (a.where.language && world.stored ? { language: world.stored } : null));
   db.postAutomation.findUnique.mockImplementation(async () => ({ id: "pa", enabled: true, productId: null, templateId: null, postCreatedAt: new Date(), activeUntil: new Date(Date.now() + 86_400_000) }));
   db.postAutomation.count.mockResolvedValue(0);
   db.threadPause.count.mockResolvedValue(0);
@@ -179,8 +183,9 @@ async function run(c: BuyerCase) {
   const told: string[] = [];
   if (c.writes) writer(c, told);
   const classify = (async (text: string) => {
-    const t = c.turns.find((x) => x.text === text)!;
-    return { type: t.type, intent: t.intent ?? "none", language: t.language, confidence: 0.9 };
+    // A Telegram command is labelled by the sentence that stands for it, which no case writes out.
+    const t = c.turns.find((x) => x.text === text) ?? c.turns[0];
+    return { type: t.type, intent: t.intent ?? "none", language: t.language, tongue: t.tongue, confidence: 0.9 };
   }) as unknown as Classify;
   await Promise.all(c.turns.map((_, i) => processMessage(`m${i}`, { classify })));
   return {
@@ -200,6 +205,8 @@ describe("golden buyer conversations", () => {
       for (const re of c.expect.neverSays ?? []) expect(r.said).not.toMatch(re);
       if (c.expect.reason !== undefined) expect(r.reason).toBe(c.expect.reason);
       if (c.expect.smart) expect(vi.mocked(smartTry).mock.calls[0]?.[0].lang).toBe(c.expect.smart);
+      if (c.expect.tongue) expect(vi.mocked(smartTry).mock.calls[0]?.[0].tongue).toBe(c.expect.tongue);
+      if (c.expect.language) expect(world.messages.get("m0")!.language).toBe(c.expect.language);
       if (c.expect.order) expect(world.order).toMatchObject(c.expect.order);
       if (c.expect.nudge !== undefined) expect(r.nudge).toBe(c.expect.nudge);
       for (const re of c.expect.told ?? []) expect(r.told).toMatch(re);

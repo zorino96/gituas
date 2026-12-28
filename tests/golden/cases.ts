@@ -706,7 +706,9 @@ export interface BuyerTurn {
   text: string;
   type: "QUESTION" | "ORDER" | "PRAISE" | "COMPLAINT" | "OTHER";
   intent?: "price" | "availability" | "none";
-  language: "ckb" | "kmr" | "ar" | "en";
+  language: "ckb" | "kmr" | "ar" | "en" | "es" | "pt";
+  /** The buyer's own language when there are no fixed phrases for it (`language` is then "en"). */
+  tongue?: string;
   /** What the model pulls out of the message while an order's details are collected. */
   details?: Args;
   /** A shared post or picture sent with it, as buyer-media.ts read it: `sees` and `sort` are what the model said about a picture. */
@@ -715,12 +717,18 @@ export interface BuyerTurn {
 
 export interface BuyerCase {
   name: string;
-  platform: "WHATSAPP" | "META_FACEBOOK" | "META_INSTAGRAM";
+  platform: "WHATSAPP" | "META_FACEBOOK" | "META_INSTAGRAM" | "TELEGRAM";
   /** A comment under a post; left out = a private message. */
   comment?: boolean;
   /** The workspace was opened outside Iraq. */
   outside?: boolean;
   aiReplies?: boolean;
+  /** The money of the products (left out = IQD). */
+  currency?: string;
+  /** The shop's delivery fee (left out = none). */
+  delivery?: { fee: number; currency: string };
+  /** The language code stored on the buyer's earlier message. */
+  stored?: string;
   products: { id: string; name: string; sizes: [label: string, inStock: boolean][] }[];
   /** The product whose card this buyer got after a comment (Messenger/Instagram). */
   card?: string;
@@ -738,7 +746,11 @@ export interface BuyerCase {
     /** Why the chat was left for the owner (null = nothing). */
     reason?: string | null;
     /** The language the assistant was asked to write in. */
-    smart?: "ckb" | "ar" | "en";
+    smart?: "ckb" | "ar" | "en" | "es";
+    /** The buyer's own language the assistant was asked to write in. */
+    tongue?: string;
+    /** The language code stored on the first message. */
+    language?: string;
     /** What the order row holds afterwards. */
     order?: Args;
     /** A 20-hour nudge was planned. */
@@ -752,6 +764,7 @@ const DRESS_GONE: BuyerCase["products"] = [{ id: "p1", name: "Red dress", sizes:
 const DRESS: BuyerCase["products"] = [{ id: "p1", name: "Red dress", sizes: [["M", true]] }, { id: "p2", name: "Blue scarf", sizes: [["", true]] }];
 const openOf = (over: Args = {}): Args => ({ productId: "p1", customerName: "Buyer", phone: null, city: null, address: null, productName: "Red dress", variantLabel: "M", amountMinor: 25000, currency: "IQD", collect: "ask", ...over });
 const FULL: Args = { customerName: "Ari", phone: "9647501234567", city: "erbil", address: "Ankawa", collect: "confirm" };
+const ABROAD_FULL: Args = { customerName: "Ana", phone: "+34612345678", city: null, address: "Calle Mayor 1, Madrid", collect: "confirm" };
 
 export const BUYER_CASES: BuyerCase[] = [
   {
@@ -863,6 +876,150 @@ export const BUYER_CASES: BuyerCase[] = [
     products: [],
     turns: [{ text: "😍🔥", type: "PRAISE", language: "ckb" }],
     expect: { says: [/Thank you/, /automatic AI reply/], neverSays: [/[\u0600-\u06FF]/] },
+  },
+  // Buyers outside Iraq who write Spanish, Portuguese or a language with no fixed phrases (the world job, December 2026).
+  {
+    name: "abroad-spanish-price-in-spanish",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    products: DRESS,
+    turns: [{ text: "¿Cuánto cuesta el Red dress?", type: "QUESTION", intent: "price", language: "es" }],
+    expect: { says: [/US\$250/, /respuesta automática de IA/], neverSays: [/[\u0600-\u06FF]/, /automatic AI reply/], language: "es" },
+  },
+  {
+    name: "abroad-portuguese-order-asked-and-summarised",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "BRL",
+    stored: "pt",
+    products: DRESS,
+    order: openOf({ currency: "BRL" }),
+    turns: [
+      { text: "Meu nome é Maria", type: "OTHER", language: "pt", details: { name: "Maria" } },
+      { text: "(11) 91234-5678, Rua das Flores 10, São Paulo", type: "OTHER", language: "pt", details: { phone: "(11) 91234-5678", address: "Rua das Flores 10, São Paulo" } },
+    ],
+    expect: { says: [/Para finalizar seu pedido/, /Seu pedido:/, /R\$ 250/, /responda "sim"/], neverSays: [/Your order|[\u0600-\u06FF]/], order: { customerName: "Maria", collect: "confirm" } },
+  },
+  {
+    name: "abroad-sim-confirms",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "BRL",
+    stored: "pt",
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "BRL" }),
+    turns: [{ text: "sim", type: "OTHER", language: "pt" }],
+    expect: { says: [/Seu pedido foi registrado/], order: { collect: "done" }, language: "pt" },
+  },
+  {
+    name: "abroad-si-confirms",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "USD" }),
+    turns: [{ text: "Sí, gracias", type: "PRAISE", language: "es" }],
+    expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" }, language: "es" },
+  },
+  {
+    name: "abroad-cep-is-not-a-phone",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "BRL",
+    stored: "pt",
+    products: DRESS,
+    order: openOf({ customerName: "Maria", currency: "BRL" }),
+    turns: [{ text: "Rua das Flores 10, CEP 01310-100", type: "OTHER", language: "pt", details: { address: "Rua das Flores 10, 01310-100" } }],
+    expect: { says: [/Celular ou WhatsApp/], order: { phone: null, collect: "ask" } },
+  },
+  {
+    name: "abroad-french-smart-reply",
+    platform: "WHATSAPP",
+    outside: true,
+    aiReplies: true,
+    currency: "EUR",
+    products: DRESS,
+    turns: [{ text: "Bonjour, la Red dress est disponible ?", type: "QUESTION", intent: "availability", language: "en", tongue: "fr" }],
+    writes: ["Oui, la Red dress est disponible. Vous la voulez ?"],
+    expect: { says: [/Oui, la Red dress/, /réponse automatique de l/], neverSays: [/automatic AI reply/], told: [/in French/], smart: "en", tongue: "fr", language: "fr" },
+  },
+  {
+    name: "abroad-spanish-price-in-words-is-refused",
+    platform: "WHATSAPP",
+    outside: true,
+    aiReplies: true,
+    currency: "USD",
+    products: DRESS,
+    turns: [{ text: "¿Cuánto cuesta el Red dress?", type: "QUESTION", intent: "price", language: "es" }],
+    writes: ["Cuesta cincuenta dólares.", "¿Te interesa el Red dress? El equipo te lo confirma."],
+    expect: { says: [/¿Te interesa el Red dress\?/], neverSays: [/cincuenta/], smart: "es" },
+  },
+  {
+    name: "abroad-short-message-in-a-new-language",
+    platform: "META_INSTAGRAM",
+    outside: true,
+    aiReplies: true,
+    currency: "USD",
+    stored: "en",
+    products: DRESS,
+    card: "p1",
+    turns: [{ text: "¿precio?", type: "QUESTION", intent: "price", language: "es" }],
+    expect: { says: [/US\$250/, /respuesta automática/], smart: "es", language: "es" },
+  },
+  {
+    name: "abroad-short-word-keeps-the-stored-language",
+    platform: "WHATSAPP",
+    outside: true,
+    aiReplies: true,
+    currency: "USD",
+    stored: "es",
+    products: DRESS,
+    turns: [{ text: "ok?", type: "OTHER", language: "en" }],
+    writes: ["Claro, ¿quieres pedirlo?"],
+    expect: { says: [/quieres pedirlo/, /respuesta automática/], smart: "es", language: "es" },
+  },
+  {
+    name: "abroad-stored-french-order-in-english",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "fr",
+    products: DRESS,
+    order: openOf({ currency: "USD" }),
+    turns: [{ text: "Jean Martin, +1 212 555 0199, 12 Main Street, Chicago", type: "OTHER", language: "en", details: { name: "Jean Martin", phone: "+1 212 555 0199", address: "12 Main Street, Chicago" } }],
+    expect: { says: [/Your order:/, /réponse automatique de l/], order: { collect: "confirm" }, language: "fr" },
+  },
+  {
+    name: "abroad-german-comment-keeps-its-language",
+    platform: "META_FACEBOOK",
+    comment: true,
+    outside: true,
+    products: [],
+    turns: [{ text: "Wie schön", type: "PRAISE", language: "en", tongue: "de" }],
+    expect: { says: [/Thank you/, /KI-Antwort/], language: "de" },
+  },
+  {
+    name: "abroad-telegram-command-keeps-the-language",
+    platform: "TELEGRAM",
+    outside: true,
+    stored: "es",
+    products: DRESS,
+    turns: [{ text: "/products", type: "QUESTION", language: "en" }],
+    expect: { language: "es" },
+  },
+  {
+    name: "abroad-fee-in-another-money-stays-off-the-order",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "EUR",
+    delivery: { fee: 500, currency: "USD" },
+    stored: "es",
+    products: DRESS,
+    order: openOf({ currency: "EUR" }),
+    turns: [{ text: "Ana, +34 612 345 678, Calle Mayor 1, Madrid", type: "OTHER", language: "es", details: { name: "Ana", phone: "+34 612 345 678", address: "Calle Mayor 1, Madrid" } }],
+    expect: { says: [/Tu pedido:/], order: { currency: "EUR", deliveryFeeMinor: null, collect: "confirm" } },
   },
   // Shared posts and pictures (docs/buyer-media/BRIEF.md). A post with no words is what most of them are.
   {
