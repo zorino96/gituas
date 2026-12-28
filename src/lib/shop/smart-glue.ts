@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { cityLabel } from "@/lib/orders/cities";
 import { noticeOn, noticeRequired } from "./ai-notice";
 import { COPY, cityTerms, cityTimes, deliveryLine, termCities, type CardProduct, type CardStore } from "./compose";
-import { formatMoney, type Lang } from "./money";
+import { cityLangOf, formatMoney, type Lang } from "./money";
 import { playbookEnabled } from "./playbook/flag";
 import { playbookPromptLines } from "./playbook/store";
 import { countSmart } from "./quota";
@@ -36,8 +36,6 @@ export function productFacts(p: CardProduct, lang: Lang): SmartProduct {
   };
 }
 
-const cityLang = (lang: Lang) => (lang === "ar" ? "ar" : lang === "en" || lang === "ku_latn" ? "en" : "ckb");
-
 /** The shop's delivery terms as lines: the general fee and time, then each city that has its own fee or time. */
 export function deliveryFacts(s: CardStore, lang: Lang): string[] {
   const out: string[] = [];
@@ -47,7 +45,7 @@ export function deliveryFacts(s: CardStore, lang: Lang): string[] {
   for (const city of termCities(s)) {
     // A city with its own fee but no own time keeps the old line: the general time is already in the general line.
     const text = city in times ? cityTerms(s, lang, city) : cityTerms({ ...s, deliveryTime: null }, lang, city);
-    if (text) out.push(`${cityLabel(city, cityLang(lang))}: ${text}`);
+    if (text) out.push(`${cityLabel(city, cityLangOf(lang))}: ${text}`);
   }
   return out;
 }
@@ -69,6 +67,8 @@ export interface SmartContext {
   store: SmartStore;
   kind: SmartKind;
   lang: Lang;
+  /** The buyer's own language when there are no fixed phrases for it: the reply is written in it, and `lang` is "en". */
+  tongue?: string;
   /** The buyer's comment or message. */
   message: string;
   product: (CardProduct & { id: string }) | null;
@@ -171,7 +171,7 @@ export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
     const playbook = ctx.kind !== "public" && playbookEnabled() ? await playbookPromptLines(store.id) : [];
     // Inside the trial: Haiku, paid from the trial's own fence. Otherwise Opus when the store's plan includes it.
     const ai = trial ? trialAiFor(store) : aiFor(store, { opus: true });
-    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, ...(playbook.length ? { playbook } : {}), viaVoice: ctx.viaVoice, ai, outside: noticeRequired(store.tenant?.region), aiNotice: noticeOn(store), ...(ctx.shared ? { shared: ctx.shared } : {}) });
+    const out = await smartReply({ kind: ctx.kind, lang: ctx.lang, ...(ctx.tongue ? { tongue: ctx.tongue } : {}), brief: store.aiBrief ?? "", facts, message: ctx.message, history: turns, ...(playbook.length ? { playbook } : {}), viaVoice: ctx.viaVoice, ai, outside: noticeRequired(store.tenant?.region), aiNotice: noticeOn(store), ...(ctx.shared ? { shared: ctx.shared } : {}) });
     if (out) {
       sent = true;
       await countSmart(store.id);

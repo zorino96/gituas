@@ -132,8 +132,24 @@ describe("smartTry", () => {
     expect(countSmart).not.toHaveBeenCalled();
   });
 
+  it("hands the buyer's own language to the writer, and none when there is none", async () => {
+    vi.mocked(smartReply).mockResolvedValue({ text: "Bonjour", needsOwner: false, unclear: false, model: "m" });
+    await smartTry(ctx({ tongue: "fr" }));
+    await smartTry(ctx());
+    const [theirs, plain] = vi.mocked(smartReply).mock.calls.slice(-2).map((c) => c[0]);
+    expect(theirs.tongue).toBe("fr");
+    expect("tongue" in plain).toBe(false);
+  });
+
   it("is null, not an error, when the database fails", async () => {
     m.brandKit.findUnique.mockRejectedValue(new Error("db down"));
     expect(await smartTry(ctx())).toBeNull();
+  });
+});
+
+describe("another language", () => {
+  it("writes city names in Latin letters for Spanish and Portuguese", () => {
+    const terms = { deliveryFeeMinor: 500, deliveryCurrency: "USD", deliveryTime: null, deliveryCityFees: { erbil: 0 }, deliveryCityTimes: null };
+    for (const l of ["es", "pt"] as const) expect(deliveryFacts(terms, l).join(" "), l).toContain("Erbil");
   });
 });

@@ -13,19 +13,25 @@ const LANG_NAME: Record<Lang, string> = {
   ar: "Iraqi Arabic",
   ku_latn: "Kurdish written in Latin letters",
   en: "English",
+  es: "Spanish",
+  pt: "Portuguese",
 };
+
+const TONGUES = new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
 
 const defaultCompleter: Completer = async (call) => (await completeJson(call)).data;
 
 /**
  * Rewrite one of the merchant's samples so repeated replies do not read as a
  * bot (and are not flagged as spam). The rewrite must pass the guard — no
- * digits, at most MAX_REPLY characters — or the sample goes out verbatim.
+ * digits, at most MAX_REPLY characters — or the sample goes out verbatim. `tongue` is
+ * the buyer's own language when there are no fixed phrases for it ("fr").
  */
-export async function varySample(sample: string, lang: Lang, complete: Completer = defaultCompleter, ai?: AiOptions): Promise<{ text: string; ai: boolean }> {
+export async function varySample(sample: string, lang: Lang, complete: Completer = defaultCompleter, ai?: AiOptions, tongue?: string): Promise<{ text: string; ai: boolean }> {
+  const language = (tongue && /^[a-z]{2,3}$/.test(tongue) && TONGUES.of(tongue)) || LANG_NAME[lang];
   try {
     const data = await complete({
-      system: `You rewrite a short reply that a shop posts on social media. Write it in ${LANG_NAME[lang]}. Keep the meaning and the warm tone, change the wording. One or two short sentences, at most one emoji. Never write any number, price, size or phone number. Return JSON {"text": "..."}.`,
+      system: `You rewrite a short reply that a shop posts on social media. Write it in ${language}. Keep the meaning and the warm tone, change the wording. One or two short sentences, at most one emoji. Never write any number, price, size or phone number. Return JSON {"text": "..."}.`,
       user: `"""${sample.slice(0, MAX_REPLY)}"""`,
       strength: "fast",
       tier: "haiku",

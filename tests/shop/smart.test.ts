@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 
 import { allowedNumbers, buildSystem, buildUser, checkReply, numbersIn, ownerLinks, smartReply, type Completer, type SmartFacts, type SmartInput } from "@/lib/shop/smart";
+import { varySample } from "@/lib/shop/vary";
 
 const FACTS: SmartFacts = {
   shop: "Botolio",
@@ -311,5 +312,56 @@ describe("smartReply", () => {
   it("never lets a number into a public reply", async () => {
     const out = await smartReply(input({ kind: "public" }), completer({ text: "Price 25,000" }, { text: "Check your messages 🌷" }));
     expect(out?.text).toBe("Check your messages 🌷");
+  });
+});
+
+describe("a reply in another language", () => {
+  const ok = (text: string, lang: string, said: string[] = []) => checkReply(text, { allowed: new Set(), orderLink: null, kind: "dm_followup", lang, allowedWords: new Set(said) }).ok;
+
+  it("refuses a price said in words, in the language of the reply only", () => {
+    expect(ok("La mochila cuesta cincuenta dólares.", "es")).toBe(false);
+    expect(ok("A bolsa custa cinquenta.", "pt")).toBe(false);
+    expect(ok("Le sac coûte cinquante euros.", "fr")).toBe(false);
+    expect(ok("Die Tasche kostet fünfzig Euro.", "de")).toBe(false);
+    expect(ok("Die Tasche kostet Fünfundzwanzig Euro.", "de")).toBe(false);
+    expect(ok("La borsa costa venticinque euro.", "it")).toBe(false);
+    expect(ok("Fiyatı ELLİ lira.", "tr")).toBe(false);
+    expect(ok("La mochila cuesta cincuenta dólares.", "en")).toBe(true);
+    expect(ok("A bolsa custa cinquenta.", "es")).toBe(true);
+    // A word the shop's own text uses may be said.
+    expect(ok("Tiene dos años de garantía.", "es", ["dos"])).toBe(true);
+  });
+
+  it("keeps articles and everyday words", () => {
+    expect(ok("Tenemos uno de los colores, una maravilla.", "es")).toBe(true);
+    expect(ok("Sei que uma das cores dos sapatos está disponível.", "pt")).toBe(true);
+    expect(ok("On a un sac neuf pour une amie.", "fr")).toBe(true);
+    expect(ok("Ein einzig schöner Rucksack, Achtung.", "de")).toBe(true);
+    expect(ok("Sei il benvenuto, uno zaino per te.", "it")).toBe(true);
+    expect(ok("Bir çanta, yüz güldürür.", "tr")).toBe(true);
+  });
+
+  it("asks for the buyer's own language, and English when the code means nothing", () => {
+    expect(buildSystem(input({ lang: "es" }))).toContain("in Spanish.");
+    expect(buildSystem(input({ lang: "pt" }))).toContain("in Portuguese.");
+    expect(buildSystem(input({ lang: "en", tongue: "fr" }))).toContain("in French.");
+    expect(buildSystem(input({ lang: "en", tongue: "zz" }))).toContain("in English.");
+    expect(buildSystem(input({ lang: "en", tongue: "x" }))).toContain("in English.");
+  });
+
+  it("checks what comes back in the buyer's own language", async () => {
+    const complete: Completer = vi.fn(async () => ({ data: { text: "Il coûte cinquante euros.", needsOwner: false, clear: true }, model: "m" }));
+    expect(await smartReply(input({ lang: "en", tongue: "fr" }), complete)).toBeNull();
+    expect(await smartReply(input({ lang: "en" }), complete)).not.toBeNull();
+  });
+
+  it("rewrites a sample in that language too", async () => {
+    const asked: string[] = [];
+    const complete = async (call: { system: string }) => (asked.push(call.system), { text: "Merci 🌷" });
+    await varySample("Thank you 🌷", "es", complete);
+    await varySample("Thank you 🌷", "pt", complete);
+    await varySample("Thank you 🌷", "en", complete, undefined, "fr");
+    await varySample("Thank you 🌷", "en", complete, undefined, "zz");
+    expect(asked.map((s) => /Write it in (\w+)\./.exec(s)?.[1])).toEqual(["Spanish", "Portuguese", "French", "English"]);
   });
 });

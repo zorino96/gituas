@@ -57,6 +57,8 @@ export interface SharedThing {
 export interface SmartInput {
   kind: SmartKind;
   lang: Lang;
+  /** The buyer's own language when there are no fixed phrases for it ("fr"): the reply is written in it, and `lang` is "en". */
+  tongue?: string;
   /** The owner's instructions (may be empty). */
   brief: string;
   facts: SmartFacts;
@@ -92,7 +94,13 @@ const LANG_NAME: Record<Lang, string> = {
   ar: "Iraqi Arabic",
   ku_latn: "Kurdish written in Latin letters",
   en: "English",
+  es: "Spanish",
+  pt: "Portuguese",
 };
+
+const TONGUES = new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
+/** The language a prompt names: the buyer's own when its code is known, else the one of the fixed phrases. */
+const languageName = (i: SmartInput): string => (i.tongue && /^[a-z]{2,3}$/.test(i.tongue) && TONGUES.of(i.tongue)) || LANG_NAME[i.lang];
 
 const MAX_LEN: Record<SmartKind, number> = { dm_first: 700, dm_followup: 600, public: 140 };
 
@@ -184,12 +192,43 @@ const NUMBER_WORDS = new Set(
     "یەک دوو سێ چوار پێنج شەش حەوت هەشت نۆ دە یازدە دوازدە سێزدە چواردە پازدە شازدە حەڤدە هەژدە نۆزدە بیست سی چل پەنجا شەست حەفتا هەشتا نەوەد سەد هەزار ملیۆن لەسەد لەسەدا").split(" "),
 );
 
+const wordSet = (s: string) => new Set(s.split(" "));
+
+/**
+ * Number words of the other languages a reply may be written in. Each list is read for a reply in that language only: Portuguese "dos"
+ * means "of the", English "once" and French "on" are no numbers. Words that are also articles or everyday words are left out
+ * (un, una, um, uma, ein, eine, uno, bir, sei, neuf, yüz).
+ */
+const MORE_NUMBER_WORDS = new Map<string, Set<string>>([
+  ["es", wordSet(
+    "cero dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintiuna veintiún veintidós veintidos veintitrés veintitres veinticuatro veinticinco veintiséis veintiseis veintisiete veintiocho veintinueve " +
+    "treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos doscientas trescientos trescientas cuatrocientos cuatrocientas quinientos quinientas seiscientos seiscientas setecientos setecientas ochocientos ochocientas novecientos novecientas mil miles millón millon millones",
+  )],
+  ["pt", wordSet(
+    "dois duas três tres quatro cinco seis sete oito nove dez onze doze treze catorze quatorze quinze dezesseis dezasseis dezessete dezassete dezoito dezenove dezanove vinte trinta quarenta cinquenta cinqüenta sessenta setenta oitenta noventa " +
+    "cem cento duzentos duzentas trezentos trezentas quatrocentos quatrocentas quinhentos quinhentas seiscentos seiscentas setecentos setecentas oitocentos oitocentas novecentos novecentas mil milhão milhao milhões milhoes",
+  )],
+  ["fr", wordSet("deux trois quatre cinq sept huit dix onze douze treize quatorze quinze seize vingt vingts trente quarante cinquante soixante septante nonante cent cents mille millions")],
+  ["de", wordSet("zwei zwo drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn zwanzig dreißig dreissig vierzig fünfzig sechzig siebzig achtzig neunzig hundert tausend millionen")],
+  ["it", wordSet("due tre quattro cinque sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove venti trenta quaranta cinquanta sessanta settanta ottanta novanta cento mille mila milione milioni")],
+  ["tr", wordSet("sıfır iki üç dört beş altı yedi sekiz dokuz on yirmi otuz kırk elli altmış yetmiş seksen doksan bin milyon")],
+]);
+
+/** German and Italian write a whole number as one word ("fünfundzwanzig", "cinquantamila"): a word made of number parts only. */
+const COMPOUND_NUMBERS = new Map<string, RegExp>([
+  ["de", /^(?=.*(?:zig|ßig|ssig|hundert|tausend))(?:ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|sech|sieb|zwanzig|dreißig|dreissig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig|hundert|tausend|und|eins)+$/],
+  ["it", /^(?=.*(?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant|cent|mil))(?:uno|un|due|tre|tré|quattro|cinque|sei|sette|otto|nove|venti|vent|trenta|trent|quaranta|quarant|cinquanta|cinquant|sessanta|sessant|settanta|settant|ottanta|ottant|novanta|novant|cento|cent(?=ott)|mille|mila)+$/],
+]);
+
 export type Checked = { ok: true; text: string } | { ok: false; reason: "empty" | "long" | "number" | "link" };
 
-/** The guard every smart reply passes (or is dropped). `allowed` null = no number at all, as in a public reply. */
+/**
+ * The guard every smart reply passes (or is dropped). `allowed` null = no number at all, as in a public reply. `lang` is the language
+ * the reply was asked for, which decides what else counts as a number said in words.
+ */
 export function checkReply(
   raw: unknown,
-  o: { allowed: Set<string> | null; orderLink: string | null; kind: SmartKind; allowedWords?: Set<string>; ownerLinks?: string[] },
+  o: { allowed: Set<string> | null; orderLink: string | null; kind: SmartKind; lang?: string; allowedWords?: Set<string>; ownerLinks?: string[] },
 ): Checked {
   const text = typeof raw === "string" ? raw.trim() : "";
   if (!text) return { ok: false, reason: "empty" };
@@ -208,8 +247,16 @@ export function checkReply(
     if (o.allowed === null || !o.allowed.has(n)) return { ok: false, reason: "number" };
   }
   const said = o.allowedWords ?? new Set<string>();
+  const unsaid = (w: string) => o.allowed === null || !said.has(w);
   for (const w of wordsIn(withoutLink)) {
-    if (NUMBER_WORDS.has(w) && (o.allowed === null || !said.has(w))) return { ok: false, reason: "number" };
+    if (NUMBER_WORDS.has(w) && unsaid(w)) return { ok: false, reason: "number" };
+  }
+  const more = MORE_NUMBER_WORDS.get(o.lang ?? "");
+  if (more) {
+    const compound = COMPOUND_NUMBERS.get(o.lang ?? "");
+    // Turkish has a dotted and a dotless i, so its capitals are lowered its own way.
+    const theirs = o.lang === "tr" ? (withoutLink.toLocaleLowerCase("tr").match(WORD) ?? []) : wordsIn(withoutLink);
+    if (theirs.some((w) => (more.has(w) || compound?.test(w)) && unsaid(w))) return { ok: false, reason: "number" };
   }
   return { ok: true, text };
 }
@@ -231,7 +278,7 @@ const AI_TRUTH = `- Never pressure, insult or promise what you cannot keep.
 export function buildSystem(i: SmartInput): string {
   const links = i.kind !== "public" && ownerLinks(i.brief, i.facts.ownerDm).length > 0;
   return `You are the sales assistant of the shop "${i.facts.shop}", a small business${i.outside ? "" : " in Iraqi Kurdistan"}, replying to buyers on Facebook, Instagram and WhatsApp on the owner's behalf.
-Write ONE reply as the shop, in ${LANG_NAME[i.lang]}. Warm, brief (two to four short sentences), natural spoken style, at most two emoji.
+Write ONE reply as the shop, in ${languageName(i)}. Warm, brief (two to four short sentences), natural spoken style, at most two emoji.
 ${SITUATION[i.kind]}
 Your goals, in order: (1) answer exactly what the buyer asked, using ONLY the facts below; (2) make the next step toward buying easy: ask for ONE missing detail (city, size or colour), or invite them to confirm the order. If an order link is given you may include it exactly as written.
 Hard rules:
@@ -347,7 +394,7 @@ export async function smartReply(i: SmartInput, complete: Completer = defaultCom
       return null;
     }
     const d = (out.data ?? {}) as { text?: unknown; needsOwner?: unknown; clear?: unknown };
-    const checked = checkReply(d.text, { allowed, orderLink: i.facts.orderLink, kind: i.kind, allowedWords: words, ownerLinks: links });
+    const checked = checkReply(d.text, { allowed, orderLink: i.facts.orderLink, kind: i.kind, lang: i.tongue ?? i.lang, allowedWords: words, ownerLinks: links });
     // Only a chat reply can be "not understood"; a first message to a commenter or a public line never is.
     const unclear = d.clear === false && i.kind === "dm_followup" && (wordsTyped || !i.shared);
     if (checked.ok) return { text: checked.text, needsOwner: d.needsOwner === true || unclear, unclear, model: out.model };
