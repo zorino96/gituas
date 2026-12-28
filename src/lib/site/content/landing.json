@@ -107,11 +107,11 @@
   "faq": [
    {
     "q": "Which countries does Gituas work in?",
-    "a": "In any country: the app, the chat and the MCP connector work from anywhere. Automatic replies are written in English, Spanish, Portuguese, Arabic and Kurdish, and plans are priced in US dollars. To start, add https://gituas.com/mcp in Claude or ChatGPT and connect an account."
+    "a": "In any country: the app, the chat and the MCP connector work from anywhere. Automatic replies are written in English, Spanish, Portuguese, Arabic and Kurdish (Spanish and Portuguese for shops outside Iraq), and plans are priced in US dollars. To start, add https://gituas.com/mcp in Claude or ChatGPT and connect an account."
    },
    {
     "q": "Which languages does Gituas reply in?",
-    "a": "Automatic replies are written in English, Spanish, Portuguese, Arabic and Kurdish, in the language the buyer used (Kurdish means Sorani or Badini; Kurdish in Latin letters is understood too). Through Claude, ChatGPT or another AI app you can write posts and replies in any language. Prices come only from your product data: any reply with a number it cannot confirm goes to you instead of the buyer."
+    "a": "Automatic replies are written in English, Spanish, Portuguese, Arabic and Kurdish, in the language the buyer used (Kurdish means Sorani or Badini; Kurdish in Latin letters is understood too). Spanish and Portuguese are for shops outside Iraq. Through Claude, ChatGPT or another AI app you can write posts and replies in any language. Prices come only from your product data: any reply with a number it cannot confirm goes to you instead of the buyer."
    },
    {
     "q": "Does Gituas answer on WhatsApp automatically?",
@@ -155,7 +155,7 @@
    },
    {
     "q": "Does Gituas understand Badini and Kurdish typed in Latin letters?",
-    "a": "Yes. Gituas understands both and replies in the language the buyer used: English, Spanish, Portuguese, Arabic, Sorani Kurdish or Badini Kurdish."
+    "a": "Yes. Gituas understands both and replies in the language the buyer used: English, Spanish, Portuguese, Arabic, Sorani Kurdish or Badini Kurdish. Spanish and Portuguese are for shops outside Iraq."
    },
    {
     "q": "Is Gituas made by Meta, TikTok, Telegram or Google?",
@@ -163,7 +163,7 @@
    },
    {
     "q": "What do I need to start?",
-    "a": "A Facebook Page, an Instagram professional account, a WhatsApp Business number or a Telegram bot you create yourself in @BotFather; for posting only, a TikTok account or a YouTube channel is enough. Automatic replies come in English, Spanish, Portuguese, Arabic or Kurdish."
+    "a": "A Facebook Page, an Instagram professional account, a WhatsApp Business number or a Telegram bot you create yourself in @BotFather; for posting only, a TikTok account or a YouTube channel is enough. Automatic replies come in English, Spanish, Portuguese, Arabic or Kurdish; Spanish and Portuguese are for shops outside Iraq."
    },
    {
     "q": "How do I contact Gituas?",

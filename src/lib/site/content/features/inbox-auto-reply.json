@@ -5,14 +5,14 @@
  "en": {
   "slug": "inbox-auto-reply",
   "metaTitle": "AI inbox replies for Messenger, Instagram, WhatsApp, Telegram",
-  "metaDescription": "Gituas answers direct messages on Messenger, Instagram, WhatsApp and Telegram in the buyer's language, collects the order and hands hard cases to you.",
+  "metaDescription": "Gituas answers Messenger, Instagram, WhatsApp and Telegram messages in English, Spanish, Portuguese, Arabic or Kurdish, and collects the order.",
   "h1": "AI replies to direct messages on Messenger, Instagram, WhatsApp and Telegram",
   "answer": "Gituas answers direct messages on Messenger, Instagram, a connected WhatsApp Business number and a Telegram bot, in the language the buyer used: English, Spanish, Portuguese, Arabic or Kurdish (Sorani or Badini). A shop in Iraq answers Kurdish in Latin letters in Sorani script; a shop elsewhere answers in Latin letters. It collects the order step by step and hands complaints, haggling, abuse and unclear messages to you. Every number in a reply is checked first.",
   "details": [
    {
     "h2": "How a conversation goes",
     "paragraphs": [
-     "The buyer writes, and Gituas answers in the buyer's language, using your product data and the way you told it to talk. When the buyer wants to order, it asks for the name, phone, city, address and the product or size, one step at a time. The orders are kept in a list by city and status, and the courier text can be copied.",
+     "The buyer writes, and Gituas answers in the buyer's language, when it is English, Spanish, Portuguese, Arabic or Kurdish, using your product data and the way you told it to talk. When the buyer wants to order, it asks for the name, phone, city, address and the product or size, one step at a time. The orders are kept in a list by city and status, and the courier text can be copied.",
      "These replies are AI-written: the AI composes them in your words, and they are counted separately from automatic replies, which are fixed answers from your data, templates and rules."
     ]
    },
@@ -47,7 +47,7 @@
   "faq": [
    {
     "q": "Which languages does it reply in?",
-    "a": "The language the buyer used: English, Spanish, Portuguese, Arabic or Kurdish (Sorani or Badini), in the tone you set. It also understands Kurdish in Latin letters."
+    "a": "The language the buyer used: English, Spanish, Portuguese, Arabic or Kurdish (Sorani or Badini), in the tone you set. Spanish and Portuguese are for shops outside Iraq. It also understands Kurdish in Latin letters."
    },
    {
     "q": "Does it answer on WhatsApp automatically?",
@@ -55,7 +55,7 @@
    },
    {
     "q": "Does it answer on Telegram?",
-    "a": "Yes, on a Telegram bot you create yourself in @BotFather and connect on the Telegram page. It answers private chats in the buyer's language, reads voice notes and pictures on paid plans, and hands hard cases to you. Telegram has no 24-hour window, but a bot can write only to people who started the chat."
+    "a": "Yes, on a Telegram bot you create yourself in @BotFather and connect on the Telegram page. It answers private chats in the same languages as other messages, reads voice notes and pictures on paid plans, and hands hard cases to you. Telegram has no 24-hour window, but a bot can write only to people who started the chat."
    },
    {
     "q": "Can it read voice notes?",
