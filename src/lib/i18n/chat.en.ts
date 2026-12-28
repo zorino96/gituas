@@ -117,7 +117,7 @@ export const chatEn: typeof chatCkb = {
 
   empty: {
     hello: "Hi! What can I do for you today?",
-    sub: "Tell me what you need in your own words. I do it and tell you what I did; I only ask before deleting something.",
+    sub: "Tell me what you need in your own words. I do it and tell you what I did; I ask first before I remove something, for example deleting a post or disconnecting an account.",
     examples: [
       "How many orders came in today?",
       "Show me the comments I have not answered",
@@ -313,7 +313,7 @@ export const chatEn: typeof chatCkb = {
   settings: {
     sec:"Chat",
     title: "Chat and actions",
-    sub: "The chat does what you ask at once and tells you what it did. Only deleting something asks you to confirm first. AI apps you connect (Claude, ChatGPT and others) work differently: they show you the exact text and wait for your yes before anything public.",
+    sub: "The chat does what you ask at once and tells you what it did. It asks you to confirm first before it removes something, for example deleting a post or disconnecting an account. AI apps you connect (Claude, ChatGPT and others) work differently: they are told to show you the exact text and wait for your yes before anything public.",
     levelsLabel: "How the chat acts",
     levels: {
       ASK: {

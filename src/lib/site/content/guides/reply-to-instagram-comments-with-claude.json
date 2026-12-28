@@ -7,7 +7,7 @@
   "title": "Reply to Instagram comments with Claude",
   "metaTitle": "Reply to Instagram comments with Claude | Gituas",
   "metaDescription": "Ask Claude to read the unanswered comments on your Instagram posts, draft replies in your words and publish them after you say yes. What it can and cannot do.",
-  "answer": "Connect your Instagram professional account to Gituas, add https://gituas.com/mcp in Claude, then ask it to list the unanswered comments on a post. Claude drafts replies and shows them to you, and publishes each public reply only after your clear yes. It works when you ask. It does not watch your account.",
+  "answer": "Connect your Instagram professional account to Gituas, add https://gituas.com/mcp in Claude, then ask it to list the unanswered comments on a post. Claude drafts replies and shows them to you, and is told to publish each public reply only after your clear yes. It works when you ask. It does not watch your account.",
   "keyPoints": [
    "Claude reads the comments live from Instagram and drafts replies. You read them before anything becomes public.",
    "A public reply cannot be undone through the connector, so check names, prices and numbers first.",
@@ -116,7 +116,7 @@
   "title": "وەڵامدانەوەی کۆمێنتەکانی ئینستاگرام بە Claude",
   "metaTitle": "وەڵامی کۆمێنتی ئینستاگرام بە Claude | گیتواس",
   "metaDescription": "داوا لە Claude بکە کۆمێنتە بێوەڵامەکانی پۆستەکانی ئینستاگرامەکەت بخوێنێتەوە، بە ووشەی خۆت وەڵام ئامادە بکات و دوای بەڵێی تۆ بڵاوی بکاتەوە.",
-  "answer": "ئەکاونتی پیشەیی ئینستاگرامەکەت بە گیتواسەوە ببەستەوە، https://gituas.com/mcp لە Claude زیاد بکە، پاشان داوای لیستی کۆمێنتە بێوەڵامەکانی پۆستێک بکە. Claude وەڵام ئامادە دەکات و نیشانت دەدات، و هەر وەڵامێکی گشتی تەنها دوای بەڵێی ڕوونی تۆ بڵاو دەکاتەوە. کاتێک داوای دەکەیت کار دەکات؛ چاودێریی ئەکاونتەکەت ناکات.",
+  "answer": "ئەکاونتی پیشەیی ئینستاگرامەکەت بە گیتواسەوە ببەستەوە، https://gituas.com/mcp لە Claude زیاد بکە، پاشان داوای لیستی کۆمێنتە بێوەڵامەکانی پۆستێک بکە. Claude وەڵام ئامادە دەکات و نیشانت دەدات، و پێی دەوترێت هەر وەڵامێکی گشتی تەنها دوای بەڵێی ڕوونی تۆ بڵاو بکاتەوە. کاتێک داوای دەکەیت کار دەکات؛ چاودێریی ئەکاونتەکەت ناکات.",
   "keyPoints": [
    "Claude کۆمێنتەکان ڕاستەوخۆ لە ئینستاگرامەوە دەخوێنێتەوە و وەڵام ئامادە دەکات. پێش ئەوەی هیچ شتێک ببێتە گشتی، تۆ دەیخوێنیتەوە.",
    "وەڵامی گشتی بەم کۆنێکتەرە ناگەڕێندرێتەوە، بۆیە پێشتر ناو و نرخ و ژمارەکان بپشکنە.",
@@ -225,7 +225,7 @@
   "title": "الردّ على تعليقات إنستغرام مع Claude",
   "metaTitle": "الردّ على تعليقات إنستغرام مع Claude | Gituas",
   "metaDescription": "اطلب من Claude قراءة التعليقات غير المجاب عنها على منشورات إنستغرام، وصياغة الردود بكلماتك ونشرها بعد موافقتك. ما يفعله وما لا يفعله.",
-  "answer": "اربط حساب إنستغرام الاحترافي بـ Gituas وأضف https://gituas.com/mcp في Claude، ثم اطلب منه عرض التعليقات غير المجاب عنها على منشور. يصيغ Claude الردود ويعرضها عليك، ولا ينشر أي ردّ علني إلا بعد موافقتك الصريحة. يعمل عندما تطلب منه، ولا يراقب حسابك.",
+  "answer": "اربط حساب إنستغرام الاحترافي بـ Gituas وأضف https://gituas.com/mcp في Claude، ثم اطلب منه عرض التعليقات غير المجاب عنها على منشور. يصيغ Claude الردود ويعرضها عليك، ويُطلب منه ألا ينشر أي ردّ علني إلا بعد موافقتك الصريحة. يعمل عندما تطلب منه، ولا يراقب حسابك.",
   "keyPoints": [
    "يقرأ Claude التعليقات مباشرة من إنستغرام ويصيغ الردود. وتقرؤها أنت قبل أن يصبح أي شيء علنياً.",
    "لا يمكن التراجع عن ردّ علني عبر الموصّل، لذلك تحقق من الأسماء والأسعار والأرقام أولاً.",

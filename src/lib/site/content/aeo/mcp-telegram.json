@@ -11,7 +11,7 @@
    {
     "id": "telegram-mcp-abilities",
     "q": "What can an AI app do with my Telegram through Gituas?",
-    "a": "An AI app can list your bot's chats and answer a buyer with text, a picture, a video, a file, buttons or a map pin. For your channels it can post, schedule, edit, delete and pin posts and send a poll. It can also change the bot's profile. Anything public or sent to a buyer waits for your clear yes.",
+    "a": "An AI app can list your bot's chats and answer a buyer with text, a picture, a video, a file, buttons or a map pin. For your channels it can post, schedule, edit, delete and pin posts and send a poll. It can also change the bot's profile. It is told to wait for your yes before posting or sending.",
     "speakable": true
    },
    {
@@ -38,7 +38,7 @@
    {
     "id": "telegram-mcp-abilities",
     "q": "ئەپێکی AI لە ڕێگەی گیتواسەوە چی بکات لەگەڵ تێلێگرامەکەم؟",
-    "a": "ئەپێکی AI دەتوانێت چاتەکانی بۆتەکەت لیست بکات و وەڵامی کڕیار بداتەوە بە دەق، وێنە، ڤیدیۆ، فایل، دوگمە یان شوێنی نەخشە. بۆ کەناڵەکانت دەتوانێت پۆست بڵاو بکاتەوە، کاتبەند بکات، دەستکاری بکات، بیسڕێتەوە و بیچەسپێنێت و ڕاپرسی بنێرێت. هەروەها پرۆفایلی بۆتەکە دەگۆڕێت. هەرچی گشتی بێت یان بگاتە کڕیار چاوەڕێی بەڵێی ڕوونی تۆ دەکات.",
+    "a": "ئەپێکی AI دەتوانێت چاتەکانی بۆتەکەت لیست بکات و وەڵامی کڕیار بداتەوە بە دەق، وێنە، ڤیدیۆ، فایل، دوگمە یان شوێنی نەخشە. بۆ کەناڵەکانت دەتوانێت پۆست بڵاو بکاتەوە، کاتبەند بکات، دەستکاری بکات، بیسڕێتەوە و بیچەسپێنێت و ڕاپرسی بنێرێت. هەروەها پرۆفایلی بۆتەکە دەگۆڕێت. گیتواس پێی دەڵێت پێش هەر شتێکی گشتی یان هەر شتێک کە دەگاتە کڕیار، چاوەڕێی بەڵێی ڕوونی تۆ بکات.",
     "speakable": true
    },
    {
@@ -65,7 +65,7 @@
    {
     "id": "telegram-mcp-abilities",
     "q": "ماذا يستطيع تطبيق ذكاء اصطناعي أن يفعل في تيليغرامي عبر Gituas؟",
-    "a": "يستطيع تطبيق الذكاء الاصطناعي عرض محادثات بوتك والرد على مشترٍ بنص أو صورة أو فيديو أو ملف أو أزرار أو موقع على الخريطة. وفي قنواتك يستطيع النشر والجدولة والتعديل والحذف والتثبيت وإرسال استطلاع. ويغيّر أيضاً ملف البوت. وكل ما هو عام أو يصل إلى مشترٍ ينتظر موافقتك الصريحة.",
+    "a": "يستطيع تطبيق الذكاء الاصطناعي عرض محادثات بوتك والرد على مشترٍ بنص أو صورة أو فيديو أو ملف أو أزرار أو موقع على الخريطة. وفي قنواتك يستطيع النشر والجدولة والتعديل والحذف والتثبيت وإرسال استطلاع. ويغيّر أيضاً ملف البوت. ويطلب منه Gituas أن ينتظر موافقتك الصريحة قبل أي شيء عام أو يصل إلى مشترٍ.",
     "speakable": true
    },
    {

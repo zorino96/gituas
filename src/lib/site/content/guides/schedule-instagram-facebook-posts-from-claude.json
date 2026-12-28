@@ -25,7 +25,7 @@
    {
     "h2": "Schedule a post in one request",
     "paragraphs": [
-     "Tell Claude what to post, where and when: for example, schedule this picture to my Facebook Page and Instagram tomorrow at 19:00 with a caption in Sorani. Claude shows you the caption, the accounts and the exact time, and schedules the post only after your clear yes.",
+     "Tell Claude what to post, where and when: for example, schedule this picture to my Facebook Page and Instagram tomorrow at 19:00 with a caption in Sorani. Claude is told to show you the caption, the accounts and the exact time, and to schedule the post only after your clear yes.",
      "The time can be from 10 minutes to 30 days ahead. Claude writes it as an ISO 8601 time, such as 2026-12-20T19:00. With no time zone, Gituas reads it in your workspace's time zone, which is Baghdad time (UTC+3) unless Settings in the Gituas app shows another one. For a time in a different zone, ask Claude to write it with its offset."
     ]
    },
@@ -132,7 +132,7 @@
    {
     "h2": "پۆستێک بە یەک داواکاری کاتبەند بکە",
     "paragraphs": [
-     "بە Claude بڵێ چی بڵاو بکاتەوە، لە کوێ و کەی: بۆ نموونە، ئەم وێنەیە سبەی کاتژمێر ١٩:٠٠ بۆ پەیجی فەیسبووک و ئینستاگرامەکەم کاتبەند بکە، بە کاپشنێکی سۆرانی. Claude کاپشن و ئەکاونتەکان و کاتی ورد نیشان دەدات، و تەنها دوای بەڵێی ڕوونی تۆ پۆستەکە کاتبەند دەکات.",
+     "بە Claude بڵێ چی بڵاو بکاتەوە، لە کوێ و کەی: بۆ نموونە، ئەم وێنەیە سبەی کاتژمێر ١٩:٠٠ بۆ پەیجی فەیسبووک و ئینستاگرامەکەم کاتبەند بکە، بە کاپشنێکی سۆرانی. بە Claude وتراوە کاپشن و ئەکاونتەکان و کاتی ورد نیشان بدات، و تەنها دوای بەڵێی ڕوونی تۆ پۆستەکە کاتبەند بکات.",
      "کاتەکە دەکرێت لە ١٠ خولەکەوە تا ٣٠ ڕۆژ پێشوەخت بێت. Claude وەک کاتی ISO 8601 دەینووسێت، وەک 2026-12-20T19:00. بەبێ ناوچەی کات، گیتواس بە ناوچەی کاتی هەژمارەکەت دەیخوێنێتەوە، کە کاتی بەغدایە (UTC+3) مەگەر ڕێکخستنەکانی ئەپی گیتواس ناوچەیەکی تر نیشان بدەن. بۆ کاتێک لە ناوچەیەکی تردا، داوا لە Claude بکە لەگەڵ ئۆفسێتەکەی بینووسێت."
     ]
    },
@@ -239,7 +239,7 @@
    {
     "h2": "جدولة منشور بطلب واحد",
     "paragraphs": [
-     "قل لـ Claude ما الذي سينشره وأين ومتى: مثلاً، جدول هذه الصورة على صفحتي في فيسبوك وإنستغرام غداً الساعة ١٩:٠٠ بنص سوراني. يعرض Claude النص والحسابات والوقت بدقة، ولا يجدول المنشور إلا بعد موافقتك الصريحة.",
+     "قل لـ Claude ما الذي سينشره وأين ومتى: مثلاً، جدول هذه الصورة على صفحتي في فيسبوك وإنستغرام غداً الساعة ١٩:٠٠ بنص سوراني. يُطلب من Claude أن يعرض النص والحسابات والوقت بدقة، وألا يجدول المنشور إلا بعد موافقتك الصريحة.",
      "يمكن أن يكون الوقت من ١٠ دقائق إلى ٣٠ يوماً مقدماً. يكتبه Claude بصيغة ISO 8601 مثل 2026-12-20T19:00. وإذا لم تكن فيه منطقة زمنية يقرؤه Gituas بالمنطقة الزمنية لحسابك، وهي توقيت بغداد (UTC+3) ما لم تظهر منطقة أخرى في إعدادات تطبيق Gituas. ولوقت في منطقة أخرى اطلب من Claude كتابته مع فرقه عن التوقيت العالمي."
     ]
    },

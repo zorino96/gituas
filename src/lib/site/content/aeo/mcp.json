@@ -17,7 +17,7 @@
    {
     "id": "ai-asks-before-posting",
     "q": "Does the AI post without my approval?",
-    "a": "No. The AI shows you the exact caption, reply or message and waits for your clear yes before anything public or anything that reaches a customer. Deleting a post and editing a published post need a second confirm from you. Links, phone numbers and @handles you did not write are removed from the text.",
+    "a": "It should not. Gituas tells the AI app to show the exact text and wait for your clear yes before anything public or sent to a customer. Deleting or editing a published post needs a second confirm. Links, phone numbers and @handles you did not write are removed. The in-app chat acts at once, but asks before removing things.",
     "speakable": true
    },
    {
@@ -100,7 +100,7 @@
    {
     "id": "ai-asks-before-posting",
     "q": "ئایا AI بێ پرسیار پۆست دەکات؟",
-    "a": "نەخێر. AI دەقی ڕاستەقینەی کەپشن یان وەڵام یان نامەکە پیشانت دەدات و چاوەڕێی بەڵێیەکی ڕوون دەکات پێش ئەوەی هەرچییەک بڵاو بکرێتەوە یان بگات بە کڕیار. سڕینەوەی پۆست و دەستکاریکردنی پۆستی بڵاوکراوە پشتڕاستکردنەوەی دووەمی تۆیان دەوێت. ئەو لینک و ژمارەی تەلەفۆن و @ناوانەی تۆ نەتنووسیون لە دەقەکە لادەبرێن.",
+    "a": "نابێت بیکات. گیتواس بە ئەپی AI دەڵێت دەقی ڕاستەقینەی کەپشن یان وەڵام یان نامەکە پیشانت بدات و چاوەڕێی بەڵێیەکی ڕوون بکات پێش ئەوەی هەرچییەک بڵاو بکرێتەوە یان بگات بە کڕیار. سڕینەوەی پۆست و دەستکاریکردنی پۆستی بڵاوکراوە پشتڕاستکردنەوەی دووەمی تۆیان دەوێت. ئەو لینک و ژمارەی تەلەفۆن و @ناوانەی تۆ نەتنووسیون لە دەقەکە لادەبرێن. چاتی ناو ئەپی Gituas یەکسەر کار دەکات، بەڵام پێش لابردنی شتێک دەپرسێت.",
     "speakable": true
    },
    {
@@ -183,7 +183,7 @@
    {
     "id": "ai-asks-before-posting",
     "q": "هل ينشر الذكاء الاصطناعي بدون موافقتي؟",
-    "a": "لا. يعرض عليك الذكاء الاصطناعي النص الدقيق للوصف أو الرد أو الرسالة وينتظر موافقتك الصريحة قبل أي شيء علني أو أي شيء يصل إلى زبون. وحذف منشور أو تعديل منشور منشور يحتاجان إلى تأكيد ثانٍ منك. وتُحذف من النص الروابط وأرقام الهواتف وأسماء @ التي لم تكتبها أنت.",
+    "a": "لا ينبغي له ذلك. يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك النص الدقيق للوصف أو الرد أو الرسالة، وأن ينتظر موافقتك الصريحة قبل أي شيء علني أو أي شيء يصل إلى زبون. وحذف منشور أو تعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ منك. وتُحذف من النص الروابط وأرقام الهواتف وأسماء @ التي لم تكتبها أنت. أما المحادثة داخل تطبيق Gituas فتنفّذ فورًا، وتسأل قبل إزالة أي شيء.",
     "speakable": true
    },
    {

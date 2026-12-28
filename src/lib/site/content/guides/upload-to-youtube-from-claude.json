@@ -25,7 +25,7 @@
     "h2": "The first upload, step by step",
     "paragraphs": [
      "Ask Claude for an upload link and open it on your phone or computer. Pick the video there. The page shows a media id when the upload is done, and the file is then listed among your uploaded media. The upload is sent in parts, so a dropped connection carries on.",
-     "Then ask Claude to upload the video. It shows you the title, the description and the settings, and waits for your yes. The result has the video's link. A client that already holds the file on your computer, such as Claude Code, can send it with Gituas's upload address using the link's token, instead of opening the page."
+     "Then ask Claude to upload the video. It is told to show you the title, the description and the settings, and to wait for your yes. The result has the video's link. A client that already holds the file on your computer, such as Claude Code, can send it with Gituas's upload address using the link's token, instead of opening the page."
     ]
    },
    {
@@ -135,7 +135,7 @@
     "h2": "یەکەم بارکردن، هەنگاو بە هەنگاو",
     "paragraphs": [
      "لە Claude لینکی بارکردن داوا بکە و لەسەر تەلەفۆن یان کۆمپیوتەرەکەت بیکەرەوە. ڤیدیۆکە لەوێ هەڵبژێرە. کاتێک بارکردنەکە تەواو دەبێت پەڕەکە ژمارەی ناسێنەری میدیا نیشان دەدات، و فایلەکە دواتر لەناو میدیا بارکراوەکانتدا لیست دەکرێت. بارکردنەکە بە بەش دەنێردرێت، بۆیە ئەگەر پەیوەندی بپچڕێت بەردەوام دەبێت.",
-     "پاشان داوا لە Claude بکە ڤیدیۆکە بار بکات. ناونیشان و پێناسە و ڕێکخستنەکانت نیشان دەدات و چاوەڕێی بەڵێی تۆ دەکات. ئەنجامەکە لینکی ڤیدیۆکەی تێدایە. کلاینتێک کە فایلەکەی لەسەر کۆمپیوتەرەکەت هەیە، وەک Claude Code، دەتوانێت بە تۆکنی لینکەکە لە ڕێگەی ناونیشانی بارکردنی گیتواسەوە بینێرێت، لەجیاتی کردنەوەی پەڕەکە."
+     "پاشان داوا لە Claude بکە ڤیدیۆکە بار بکات. پێی دەوترێت ناونیشان و پێناسە و ڕێکخستنەکانت نیشان بدات و چاوەڕێی بەڵێی تۆ بکات. ئەنجامەکە لینکی ڤیدیۆکەی تێدایە. کلاینتێک کە فایلەکەی لەسەر کۆمپیوتەرەکەت هەیە، وەک Claude Code، دەتوانێت بە تۆکنی لینکەکە لە ڕێگەی ناونیشانی بارکردنی گیتواسەوە بینێرێت، لەجیاتی کردنەوەی پەڕەکە."
     ]
    },
    {
@@ -245,7 +245,7 @@
     "h2": "أول رفع، خطوة بخطوة",
     "paragraphs": [
      "اطلب من Claude رابط رفع وافتحه على هاتفك أو حاسوبك. اختر الفيديو هناك. تُظهر الصفحة معرّف وسائط عند انتهاء الرفع، ثم يظهر الملف بين وسائطك المرفوعة. يُرسل الملف على أجزاء، فإن انقطع الاتصال يكمل من حيث توقف.",
-     "ثم اطلب من Claude رفع الفيديو. يعرض عليك العنوان والوصف والإعدادات وينتظر موافقتك. وفي النتيجة رابط الفيديو. أما عميل يملك الملف أصلاً على حاسوبك، مثل Claude Code، فيستطيع إرساله عبر عنوان الرفع في Gituas باستخدام رمز الرابط بدل فتح الصفحة."
+     "ثم اطلب من Claude رفع الفيديو. ويُطلب منه أن يعرض عليك العنوان والوصف والإعدادات وأن ينتظر موافقتك. وفي النتيجة رابط الفيديو. أما عميل يملك الملف أصلاً على حاسوبك، مثل Claude Code، فيستطيع إرساله عبر عنوان الرفع في Gituas باستخدام رمز الرابط بدل فتح الصفحة."
     ]
    },
    {

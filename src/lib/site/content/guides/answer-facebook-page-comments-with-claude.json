@@ -6,8 +6,8 @@
   "updated": "2026-12-12",
   "title": "Answer Facebook Page comments with Claude",
   "metaTitle": "Answer Facebook Page comments with Claude | Gituas",
-  "metaDescription": "Let Claude list unanswered comments on your Facebook Page and draft replies in your language. It replies, likes or hides only after your yes.",
-  "answer": "Connect your Facebook Page to Gituas and add https://gituas.com/mcp in Claude. Ask it to list the unanswered comments on your Page's posts and tell it how to answer. It drafts the replies, and each public reply, like, edit or private message happens only after your yes. It works when you ask, not on its own.",
+  "metaDescription": "Let Claude list unanswered comments on your Facebook Page and draft replies in your language. It is told to reply, like or hide only after your yes.",
+  "answer": "Connect your Facebook Page to Gituas and add https://gituas.com/mcp in Claude. Ask it to list the unanswered comments on your Page's posts and tell it how to answer. It drafts the replies, and Gituas tells it to wait for your yes before each public reply, like, edit or private message. It works when you ask, not on its own.",
   "keyPoints": [
    "Replies go out as your Page, not as your personal profile, so the Page must be connected to Gituas.",
    "Beyond replying, the Page can like a comment, edit its own earlier reply, hide a comment and block a person.",
@@ -110,7 +110,7 @@
    },
    {
     "name": "Say yes",
-    "text": "Claude replies, likes or hides only what you approved."
+    "text": "Claude is told to reply, like or hide only what you approved."
    }
   ]
  },
@@ -120,8 +120,8 @@
   "updated": "2026-12-12",
   "title": "وەڵامدانەوەی کۆمێنتەکانی پەیجی فەیسبووک بە Claude",
   "metaTitle": "وەڵامی کۆمێنتی پەیجی فەیسبووک بە Claude | گیتواس",
-  "metaDescription": "با Claude کۆمێنتە بێوەڵامەکانی پەیجی فەیسبووکەکەت لیست بکات، بە زمانی خۆت وەڵام ئامادە بکات، و دوای بەڵێی تۆ وەڵام بداتەوە، لایک بکات یان بیشارێتەوە.",
-  "answer": "پەیجی فەیسبووکەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوای لیستی کۆمێنتە بێوەڵامەکانی پۆستەکانی پەیجەکەت بکە و بڵێ چۆن وەڵام بدرێتەوە. وەڵامەکان ئامادە دەکات، و هەر وەڵامێکی گشتی، لایکێک، دەستکارییەک یان نامەیەکی تایبەت تەنها دوای بەڵێی تۆ ڕوودەدات. کاتێک داوای دەکەیت کار دەکات، نەک بە خۆی.",
+  "metaDescription": "با Claude کۆمێنتە بێوەڵامەکانی پەیجی فەیسبووکت لیست بکات، بە زمانی خۆت وەڵام ئامادە بکات، و پێی وتراوە دوای بەڵێی تۆ وەڵام بداتەوە، لایک بکات یان بیشارێتەوە.",
+  "answer": "پەیجی فەیسبووکەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوای لیستی کۆمێنتە بێوەڵامەکانی پۆستەکانی پەیجەکەت بکە و بڵێ چۆن وەڵام بدرێتەوە. وەڵامەکان ئامادە دەکات، و گیتواس پێی دەڵێت پێش هەر وەڵامێکی گشتی، لایکێک، دەستکارییەک یان نامەیەکی تایبەت چاوەڕێی بەڵێی تۆ بکات. کاتێک داوای دەکەیت کار دەکات، نەک بە خۆی.",
   "keyPoints": [
    "وەڵامەکان وەک پەیجەکەت دەچن، نەک وەک پرۆفایلی کەسیت، بۆیە پەیجەکە دەبێت بە گیتواسەوە بەستراو بێت.",
    "جگە لە وەڵامدانەوە، پەیجەکە دەتوانێت کۆمێنتێک لایک بکات، وەڵامی پێشووی خۆی دەستکاری بکات، کۆمێنتێک بشارێتەوە و کەسێک بلۆک بکات.",
@@ -224,7 +224,7 @@
    },
    {
     "name": "بڵێ بەڵێ",
-    "text": "Claude تەنها ئەوە وەڵام دەداتەوە، لایک دەکات یان دەشارێتەوە کە ڕەزامەندیت لەسەر داوە."
+    "text": "بە Claude وتراوە تەنها ئەوە وەڵام بداتەوە، لایک بکات یان بشارێتەوە کە ڕەزامەندیت لەسەر داوە."
    }
   ]
  },
@@ -234,8 +234,8 @@
   "updated": "2026-12-12",
   "title": "الردّ على تعليقات صفحة فيسبوك مع Claude",
   "metaTitle": "الردّ على تعليقات صفحة فيسبوك مع Claude | Gituas",
-  "metaDescription": "دع Claude يعرض التعليقات غير المجاب عنها على صفحتك في فيسبوك ويصيغ الردود بلغتك، ثم يردّ أو يضع إعجاباً أو يخفي بعد موافقتك. كيف يعمل وحدوده.",
-  "answer": "اربط صفحة فيسبوك بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب عرض التعليقات غير المجاب عنها على منشورات صفحتك وقل له كيف يجيب. يصيغ الردود، ولا يحدث أي ردّ علني أو إعجاب أو تعديل أو رسالة خاصة إلا بعد موافقتك. يعمل عندما تطلب، لا من تلقاء نفسه.",
+  "metaDescription": "دع Claude يعرض التعليقات غير المجاب عنها على صفحتك في فيسبوك ويصيغ الردود بلغتك، ويُطلب منه أن ينتظر موافقتك قبل الرد أو الإعجاب أو الإخفاء. كيف يعمل وحدوده.",
+  "answer": "اربط صفحة فيسبوك بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب عرض التعليقات غير المجاب عنها على منشورات صفحتك وقل له كيف يجيب. يصيغ الردود، ويطلب منه Gituas أن ينتظر موافقتك قبل أي ردّ علني أو إعجاب أو تعديل أو رسالة خاصة. يعمل عندما تطلب، لا من تلقاء نفسه.",
   "keyPoints": [
    "تخرج الردود باسم صفحتك لا باسم ملفك الشخصي، لذلك يجب أن تكون الصفحة مربوطة بـ Gituas.",
    "إلى جانب الردّ، تستطيع الصفحة الإعجاب بتعليق وتعديل ردّها السابق وإخفاء تعليق وحظر شخص.",
@@ -338,7 +338,7 @@
    },
    {
     "name": "قل نعم",
-    "text": "يردّ Claude أو يعجب أو يخفي ما وافقت عليه فقط."
+    "text": "يُطلب من Claude أن يردّ أو يعجب أو يخفي ما وافقت عليه فقط."
    }
   ]
  }

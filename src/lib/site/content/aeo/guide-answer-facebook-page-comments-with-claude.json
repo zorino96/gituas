@@ -6,7 +6,7 @@
    {
     "id": "answer-facebook-page-comments",
     "q": "How do I answer Facebook Page comments with Claude?",
-    "a": "Connect your Facebook Page to Gituas and add https://gituas.com/mcp in Claude. Ask it to list the unanswered comments, tell it the language and the price, and read the drafts. Claude replies, likes or hides a comment only after your clear yes, and only when you ask.",
+    "a": "Connect your Facebook Page to Gituas and add https://gituas.com/mcp in Claude. Ask it to list the unanswered comments, tell it the language and the price, and read the drafts. Claude is told to reply, like or hide only after your clear yes, and works only when you ask.",
     "speakable": true,
     "list": {
      "ordered": true,
@@ -25,7 +25,7 @@
    {
     "id": "answer-facebook-page-comments",
     "q": "چۆن بە Claude وەڵامی کۆمێنتەکانی پەیجی فەیسبووک بدەمەوە؟",
-    "a": "پەیجی فەیسبووکەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوای لیستی کۆمێنتە بێوەڵامەکان بکە، زمان و نرخ بدە، و پێشنووسەکان بخوێنەوە. Claude تەنها دوای بەڵێی ڕوونی تۆ وەڵام دەداتەوە، لایک دەکات یان کۆمێنتێک دەشارێتەوە، و تەنها کاتێک داوای دەکەیت.",
+    "a": "پەیجی فەیسبووکەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوای لیستی کۆمێنتە بێوەڵامەکان بکە، زمان و نرخ بدە، و پێشنووسەکان بخوێنەوە. بە Claude وتراوە تەنها دوای بەڵێی ڕوونی تۆ وەڵام بداتەوە، لایک بکات یان کۆمێنتێک بشارێتەوە، و تەنها کاتێک داوای دەکەیت کار دەکات.",
     "speakable": true,
     "list": {
      "ordered": true,
@@ -44,7 +44,7 @@
    {
     "id": "answer-facebook-page-comments",
     "q": "كيف أردّ على تعليقات صفحة فيسبوك مع Claude؟",
-    "a": "اربط صفحة فيسبوك بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب عرض التعليقات غير المجاب عنها، وحدّد اللغة والسعر، واقرأ المسودات. ولا يردّ Claude ولا يعجب ولا يخفي تعليقاً إلا بعد موافقتك الصريحة، ولا يعمل إلا عندما تطلب.",
+    "a": "اربط صفحة فيسبوك بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب عرض التعليقات غير المجاب عنها، وحدّد اللغة والسعر، واقرأ المسودات. ويُطلب من Claude ألا يردّ أو يعجب أو يخفي تعليقاً إلا بعد موافقتك الصريحة، ولا يعمل إلا عندما تطلب.",
     "speakable": true,
     "list": {
      "ordered": true,

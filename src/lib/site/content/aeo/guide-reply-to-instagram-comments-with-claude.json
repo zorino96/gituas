@@ -6,7 +6,7 @@
    {
     "id": "reply-to-instagram-comments-with-claude",
     "q": "How do I reply to Instagram comments with Claude?",
-    "a": "Connect your Instagram professional account to Gituas and add https://gituas.com/mcp in Claude. Ask for the unanswered comments on a post, tell Claude how to answer, and read the drafted replies. It publishes each public reply only after your clear yes, and only when you ask.",
+    "a": "Connect your Instagram professional account to Gituas and add https://gituas.com/mcp in Claude. Ask for the unanswered comments on a post, tell Claude how to answer, and read the drafted replies. It is told to publish a public reply only after your clear yes, and works only when you ask.",
     "speakable": true,
     "list": {
      "ordered": true,
@@ -25,7 +25,7 @@
    {
     "id": "reply-to-instagram-comments-with-claude",
     "q": "چۆن بە Claude وەڵامی کۆمێنتەکانی ئینستاگرام بدەمەوە؟",
-    "a": "ئەکاونتی پیشەیی ئینستاگرامەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوای کۆمێنتە بێوەڵامەکانی پۆستێک بکە، بە Claude بڵێ چۆن وەڵام بدرێتەوە، و وەڵامە ئامادەکراوەکان بخوێنەوە. هەر وەڵامێکی گشتی تەنها دوای بەڵێی ڕوونی تۆ بڵاو دەبێتەوە، و تەنها کاتێک داوای دەکەیت.",
+    "a": "ئەکاونتی پیشەیی ئینستاگرامەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. داوای کۆمێنتە بێوەڵامەکانی پۆستێک بکە، بە Claude بڵێ چۆن وەڵام بدرێتەوە، و وەڵامە ئامادەکراوەکان بخوێنەوە. پێی دەوترێت هەر وەڵامێکی گشتی تەنها دوای بەڵێی ڕوونی تۆ بڵاو بکاتەوە، و تەنها کاتێک داوای دەکەیت کار دەکات.",
     "speakable": true,
     "list": {
      "ordered": true,
@@ -44,7 +44,7 @@
    {
     "id": "reply-to-instagram-comments-with-claude",
     "q": "كيف أردّ على تعليقات إنستغرام مع Claude؟",
-    "a": "اربط حساب إنستغرام الاحترافي بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب التعليقات غير المجاب عنها على منشور، وقل لـ Claude كيف يجيب، واقرأ الردود المصاغة. ولا ينشر أي ردّ علني إلا بعد موافقتك الصريحة، ولا يعمل إلا عندما تطلب.",
+    "a": "اربط حساب إنستغرام الاحترافي بـ Gituas وأضف https://gituas.com/mcp في Claude. اطلب التعليقات غير المجاب عنها على منشور، وقل لـ Claude كيف يجيب، واقرأ الردود المصاغة. ويُطلب منه ألا ينشر أي ردّ علني إلا بعد موافقتك الصريحة، ولا يعمل إلا عندما تطلب.",
     "speakable": true,
     "list": {
      "ordered": true,

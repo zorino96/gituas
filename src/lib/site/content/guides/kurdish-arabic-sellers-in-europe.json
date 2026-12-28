@@ -25,7 +25,7 @@
    {
     "h2": "What works the same from abroad",
     "paragraphs": [
-     "Add https://gituas.com/mcp in Claude, sign in to Gituas, press Allow and connect your accounts. Then Claude can post to your Facebook Page and Instagram account, schedule posts, answer comments, upload a video to YouTube and write to a WhatsApp customer. It shows you each text first and acts only after your clear yes.",
+     "Add https://gituas.com/mcp in Claude, sign in to Gituas, press Allow and connect your accounts. Then Claude can post to your Facebook Page and Instagram account, schedule posts, answer comments, upload a video to YouTube and write to a WhatsApp customer. Gituas tells it to show you each text first and to act only after your clear yes.",
      "The platforms' own rules are the same wherever you live: WhatsApp allows a free-form message only within 24 hours of the customer's last message, and Meta allows one private reply per comment, within 7 days."
     ]
    },
@@ -120,7 +120,7 @@
    {
     "h2": "ئەوەی لە دەرەوە وەک یەک کار دەکات",
     "paragraphs": [
-     "https://gituas.com/mcp لە Claude زیاد بکە، بچۆ ژوورەوە بۆ گیتواس، Allow دابگرە و ئەکاونتەکانت ببەستەوە. پاشان Claude دەتوانێت لە پەیجی فەیسبووک و ئەکاونتی ئینستاگرامەکەت پۆست بکات، پۆست کاتبەند بکات، وەڵامی کۆمێنت بداتەوە، ڤیدیۆ بۆ یوتیوب بار بکات، و بۆ کڕیارێکی واتساپ بنووسێت. هەر دەقێک سەرەتا نیشانت دەدات و تەنها دوای بەڵێی ڕوونی تۆ کار دەکات.",
+     "https://gituas.com/mcp لە Claude زیاد بکە، بچۆ ژوورەوە بۆ گیتواس، Allow دابگرە و ئەکاونتەکانت ببەستەوە. پاشان Claude دەتوانێت لە پەیجی فەیسبووک و ئەکاونتی ئینستاگرامەکەت پۆست بکات، پۆست کاتبەند بکات، وەڵامی کۆمێنت بداتەوە، ڤیدیۆ بۆ یوتیوب بار بکات، و بۆ کڕیارێکی واتساپ بنووسێت. گیتواس پێی دەڵێت هەر دەقێک سەرەتا نیشانت بدات و تەنها دوای بەڵێی ڕوونی تۆ کار بکات.",
      "ڕێساکانی خودی پلاتفۆرمەکان لە هەر شوێنێک بژیت وەک یەکن: واتساپ نامەی ئازاد تەنها لە ماوەی ٢٤ کاتژمێری دوایین نامەی کڕیاردا ڕێگە دەدات، و Meta بۆ هەر کۆمێنتێک یەک وەڵامی تایبەت ڕێگە دەدات، لە ماوەی ٧ ڕۆژدا."
     ]
    },
@@ -215,7 +215,7 @@
    {
     "h2": "ما الذي يعمل بالطريقة نفسها من الخارج",
     "paragraphs": [
-     "أضف https://gituas.com/mcp في Claude، وسجّل الدخول إلى Gituas، واضغط Allow، واربط حساباتك. عندها يستطيع Claude النشر على صفحة فيسبوك وحساب إنستغرام، وجدولة المنشورات، والردّ على التعليقات، ورفع فيديو إلى يوتيوب، والكتابة إلى عميل على واتساب. ويعرض عليك كل نص أولاً ولا يتصرف إلا بعد موافقتك الصريحة.",
+     "أضف https://gituas.com/mcp في Claude، وسجّل الدخول إلى Gituas، واضغط Allow، واربط حساباتك. عندها يستطيع Claude النشر على صفحة فيسبوك وحساب إنستغرام، وجدولة المنشورات، والردّ على التعليقات، ورفع فيديو إلى يوتيوب، والكتابة إلى عميل على واتساب. ويطلب منه Gituas أن يعرض عليك كل نص أولاً وألا يتصرف إلا بعد موافقتك الصريحة.",
      "وقواعد المنصات نفسها واحدة أينما أقمت: يسمح واتساب برسالة حرة خلال ٢٤ ساعة فقط من آخر رسالة للعميل، وتسمح Meta بردّ خاص واحد لكل تعليق خلال ٧ أيام."
     ]
    },

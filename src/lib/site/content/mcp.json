@@ -18,7 +18,7 @@
      "h2": "You stay in control",
      "paragraphs": [
       "You decide what the AI may do. There are four permissions: read your data (accounts, comments, messages, insights), create posts, reply to comments, and send messages. The AI lists your accounts first and never guesses what is connected.",
-      "It shows you the exact caption, reply or message and waits for your clear yes before anything public or anything that reaches a customer. Links, phone numbers and @handles that you did not write are removed from the text. Deleting a post and editing a published post need a second confirm from you.",
+      "Gituas tells the AI app to show you the exact caption, reply or message and to wait for your clear yes before anything public or anything that reaches a customer. Links, phone numbers and @handles that you did not write are removed from the text. Deleting a post and editing a published post need a second confirm from you.",
       "You can disconnect an AI app at any time in Gituas, Settings, Connected AI apps, and see its latest actions there."
      ]
     },
@@ -60,7 +60,7 @@
     },
     {
      "q": "Can the AI post without asking me?",
-     "a": "No. It shows you the exact caption, reply or message and waits for your clear yes before anything public. Deleting a post and editing a published post need a second confirm. This is how the AI apps you connect (Claude, ChatGPT and others) work. The chat inside the Gituas app is different: it does what you ask at once and tells you what it did, and only deleting asks you first."
+     "a": "It should not. Gituas tells the AI app to show you the exact caption, reply or message and to wait for your clear yes before anything public. Deleting a post and editing a published post need a second confirm. This is how the AI apps you connect (Claude, ChatGPT and others) work. The chat inside the Gituas app is different: it does what you ask at once and tells you what it did, and it asks first before it removes something, such as deleting a post or disconnecting an account."
     },
     {
      "q": "Do I need to write any code?",
@@ -86,7 +86,7 @@
      "h2": "کۆنترۆڵ لە دەستی تۆدایە",
      "paragraphs": [
       "تۆ بڕیار دەدەیت AI چی بکات. چوار ڕێپێدان هەن: خوێندنەوەی داتاکانت (ئەکاونت، کۆمێنت، نامە، ئامار)، دروستکردنی پۆست، وەڵامدانەوەی کۆمێنت، و ناردنی نامە. AI سەرەتا ئەکاونتەکانت لیست دەکات و هەرگیز نایزانێت چی بەستراوە.",
-      "کەپشن و وەڵام و نامەی ورد پیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی یان هەر شتێک کە دەگاتە کڕیار. ئەو بەستەر و ژمارەی مۆبایل و @انەی تۆ نەتنووسیوون لە دەقەکە لادەبرێن. سڕینەوەی پۆست و دەستکاریکردنی پۆستێکی بڵاوکراوە پشتڕاستکردنەوەی دووەمی تۆیان دەوێت.",
+      "گیتواس بە ئەپی AI دەڵێت کەپشن و وەڵام و نامەی ورد پیشانت بدات و چاوەڕێی بەڵێی ڕوونی تۆ بکات پێش هەر شتێکی گشتی یان هەر شتێک کە دەگاتە کڕیار. ئەو بەستەر و ژمارەی مۆبایل و @انەی تۆ نەتنووسیوون لە دەقەکە لادەبرێن. سڕینەوەی پۆست و دەستکاریکردنی پۆستێکی بڵاوکراوە پشتڕاستکردنەوەی دووەمی تۆیان دەوێت.",
       "دەتوانیت هەر کاتێک ئەپێکی AI لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی AI دابپچڕێنیت و دوایین کارەکانی ئەو ئەپە لەوێ ببینیت."
      ]
     },
@@ -128,7 +128,7 @@
     },
     {
      "q": "ئایا AI دەتوانێت بێ پرسیارکردن پۆست بکات؟",
-     "a": "نەخێر. کەپشن و وەڵام و نامەی ورد پیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات پێش هەر شتێکی گشتی. سڕینەوەی پۆست و دەستکاریکردنی پۆستێکی بڵاوکراوە پشتڕاستکردنەوەی دووەمیان دەوێت. ئەمە شێوازی کارکردنی ئەو ئەپانەی AIـیە کە دەیانبەستیتەوە (Claude، ChatGPT و ئەوانی تر). چاتی ناو ئەپی Gituas جیاوازە: ئەوەی داوای دەکەیت یەکسەر دەیکات و پێت دەڵێت چی کرد، و تەنها سڕینەوە پێشتر لێت دەپرسێت."
+     "a": "نابێت بیکات. گیتواس بە ئەپی AI دەڵێت کەپشن و وەڵام و نامەی ورد پیشانت بدات و چاوەڕێی بەڵێی ڕوونی تۆ بکات پێش هەر شتێکی گشتی. سڕینەوەی پۆست و دەستکاریکردنی پۆستێکی بڵاوکراوە پشتڕاستکردنەوەی دووەمیان دەوێت. ئەمە شێوازی کارکردنی ئەو ئەپانەی AIـیە کە دەیانبەستیتەوە (Claude، ChatGPT و ئەوانی تر). چاتی ناو ئەپی Gituas جیاوازە: ئەوەی داوای دەکەیت یەکسەر دەیکات و پێت دەڵێت چی کرد، و پێش ئەوەی شتێک لاببات، وەک سڕینەوەی پۆستێک یان پچڕاندنی ئەکاونتێک، سەرەتا لێت دەپرسێت."
     },
     {
      "q": "ئایا پێویستە کۆد بنووسم؟",
@@ -154,7 +154,7 @@
      "h2": "التحكم بيدك",
      "paragraphs": [
       "أنت تقرر ما يفعله الذكاء الاصطناعي. هناك أربعة أذونات: قراءة بياناتك (الحسابات والتعليقات والرسائل والإحصاءات)، وإنشاء المنشورات، والرد على التعليقات، وإرسال الرسائل. ويعرض حساباتك أولاً ولا يخمّن ما هو مربوط.",
-      "يعرض عليك الوصف أو الرد أو الرسالة كما هي وينتظر موافقتك الواضحة قبل أي شيء علني أو أي شيء يصل إلى زبون. وتُحذف من النص الروابط وأرقام الهاتف وأسماء @ التي لم تكتبها أنت. أما حذف منشور وتعديل منشور سبق نشره فيحتاجان إلى تأكيد ثانٍ منك.",
+      "يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك الوصف أو الرد أو الرسالة كما هي، وأن ينتظر موافقتك الواضحة قبل أي شيء علني أو أي شيء يصل إلى زبون. وتُحذف من النص الروابط وأرقام الهاتف وأسماء @ التي لم تكتبها أنت. أما حذف منشور وتعديل منشور سبق نشره فيحتاجان إلى تأكيد ثانٍ منك.",
       "تستطيع في أي وقت فصل أي تطبيق ذكاء اصطناعي من Gituas، الإعدادات، تطبيقات الذكاء الاصطناعي المتصلة، ورؤية آخر ما فعله هناك."
      ]
     },
@@ -196,7 +196,7 @@
     },
     {
      "q": "هل ينشر الذكاء الاصطناعي دون أن يسألني؟",
-     "a": "لا. يعرض عليك الوصف أو الرد أو الرسالة كما هي وينتظر موافقتك الواضحة قبل أي شيء علني. وحذف منشور وتعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ. هكذا تعمل تطبيقات الذكاء الاصطناعي التي تربطها (Claude وChatGPT وغيرها). أما المحادثة داخل تطبيق Gituas فمختلفة: تنفّذ ما تطلبه فورًا وتخبرك بما فعلت، والحذف وحده يسألك أولًا."
+     "a": "لا ينبغي له ذلك. يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك الوصف أو الرد أو الرسالة كما هي، وأن ينتظر موافقتك الواضحة قبل أي شيء علني. وحذف منشور وتعديل منشور سبق نشره يحتاجان إلى تأكيد ثانٍ. هكذا تعمل تطبيقات الذكاء الاصطناعي التي تربطها (Claude وChatGPT وغيرها). أما المحادثة داخل تطبيق Gituas فمختلفة: تنفّذ ما تطلبه فورًا وتخبرك بما فعلت، وتسألك أولًا قبل أن تزيل شيئًا، مثل حذف منشور أو فصل حساب."
     },
     {
      "q": "هل أحتاج إلى كتابة كود؟",
@@ -298,7 +298,7 @@
      "Paid Facebook ads on your own ad account are coming soon. The AI can advise on audience, budget and text, and you start the ad with Meta's Boost button or Ads Manager.",
      "It reaches only the Pages you connected to Gituas, and only owners and admins of the Gituas workspace can approve an AI app."
     ],
-    "confirmNote": "Publishing, public replies, private messages and the other tools marked below act in public or reach a customer at once, and the connector cannot undo them. The AI has to show you the exact text and wait for your yes. Deleting a post, editing a published post and blocking a person work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
+    "confirmNote": "Publishing, public replies, private messages and the other tools marked below act in public or reach a customer at once, and the connector cannot undo them. Gituas tells the AI to show you the exact text and to wait for your yes. Deleting a post, editing a published post and blocking a person work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your Facebook Page, and copy the address https://gituas.com/mcp.",
      "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
@@ -307,7 +307,7 @@
     "faq": [
      {
       "q": "Can the AI post to my Facebook Page without asking me?",
-      "a": "No. It shows you the exact text, link and time and waits for a clear yes before anything is published. Links, phone numbers and @handles that you did not write are removed from the text."
+      "a": "It should not. Gituas tells the AI app to show you the exact text, link and time and to wait for a clear yes before anything is published. Links, phone numbers and @handles that you did not write are removed from the text."
      },
      {
       "q": "Which Facebook tools ask for a second confirm?",
@@ -343,7 +343,7 @@
      "ڕیکلامی پارەدراوی فەیسبووک لەسەر ئەکاونتی ڕیکلامی خۆت بەم زووانە دێت. AI دەتوانێت ڕاوێژ بدات لەسەر بینەر و بودجە و دەق، و تۆ ڕیکلامەکە بە دوگمەی Boostی میتا یان Ads Manager دەست پێدەکەیت.",
      "تەنها ئەو پەیجانە دەگرێتەوە کە بە گیتواسەوە بەستووتن، و تەنها خاوەن و بەڕێوەبەری شوێنی کاری گیتواس دەتوانن ئەپێکی AI ڕێپێبدەن."
     ],
-    "confirmNote": "بڵاوکردنەوە، وەڵامی گشتی، نامەی تایبەت و ئەو ئامرازانەی خوارەوە کە نیشانە کراون یەکسەر لە گشتیدا کار دەکەن یان دەگەنە کڕیار، و پەیوەندییەکە ناتوانێت پاشگەزیان بکاتەوە. AI دەبێت دەقی ورد پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی پۆست، دەستکاریکردنی پۆستێکی بڵاوکراوە و بلۆککردنی کەسێک بە دوو هەنگاو کار دەکەن: بانگی یەکەم تەنها دەڵێت چی ڕوودەدات، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
+    "confirmNote": "بڵاوکردنەوە، وەڵامی گشتی، نامەی تایبەت و ئەو ئامرازانەی خوارەوە کە نیشانە کراون یەکسەر لە گشتیدا کار دەکەن یان دەگەنە کڕیار، و پەیوەندییەکە ناتوانێت پاشگەزیان بکاتەوە. گیتواس بە AI دەڵێت دەقی ورد پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی پۆست، دەستکاریکردنی پۆستێکی بڵاوکراوە و بلۆککردنی کەسێک بە دوو هەنگاو کار دەکەن: بانگی یەکەم تەنها دەڵێت چی ڕوودەدات، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
     "steps": [
      "گیتواس بکەرەوە، پەیجی فەیسبووکەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
      "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
@@ -352,7 +352,7 @@
     "faq": [
      {
       "q": "ئایا AI دەتوانێت بێ پرسیارکردن لە پەیجی فەیسبووکەکەم پۆست بکات؟",
-      "a": "نەخێر. دەقی ورد، بەستەر و کات پیشان دەدات و چاوەڕێی بەڵێی ڕوون دەکات پێش بڵاوکردنەوەی هەر شتێک. ئەو بەستەر و ژمارە و @انەی تۆ نەتنووسیوون لە دەقەکە لادەبرێن."
+      "a": "نابێت بیکات. گیتواس بە ئەپی AI دەڵێت دەقی ورد، بەستەر و کات پیشان بدات و چاوەڕێی بەڵێی ڕوون بکات پێش بڵاوکردنەوەی هەر شتێک. ئەو بەستەر و ژمارە و @انەی تۆ نەتنووسیوون لە دەقەکە لادەبرێن."
      },
      {
       "q": "کام ئامرازەکانی فەیسبووک پشتڕاستکردنەوەی دووەم دەخوازن؟",
@@ -388,7 +388,7 @@
      "الإعلانات المدفوعة على فيسبوك عبر حسابك الإعلاني ستتوفر قريباً. يستطيع الذكاء الاصطناعي أن يقترح الجمهور والميزانية والنص، وتبدأ أنت الإعلان بزر Boost من Meta أو Ads Manager.",
      "يصل فقط إلى الصفحات التي ربطتها بـ Gituas، ولا يستطيع الموافقة على تطبيق ذكاء اصطناعي إلا المالكون والمشرفون في مساحة عمل Gituas."
     ],
-    "confirmNote": "النشر والردود العلنية والرسائل الخاصة والأدوات الأخرى الموسومة أدناه تعمل علناً أو تصل إلى الزبون فوراً، ولا يستطيع الموصل التراجع عنها. وعلى الذكاء الاصطناعي أن يعرض عليك النص كما هو وينتظر موافقتك. أما حذف منشور وتعديل منشور سبق نشره وحظر شخص فتعمل على خطوتين: الاستدعاء الأول يذكر فقط ما سيحدث، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
+    "confirmNote": "النشر والردود العلنية والرسائل الخاصة والأدوات الأخرى الموسومة أدناه تعمل علناً أو تصل إلى الزبون فوراً، ولا يستطيع الموصل التراجع عنها. ويطلب Gituas من الذكاء الاصطناعي أن يعرض عليك النص كما هو وأن ينتظر موافقتك. أما حذف منشور وتعديل منشور سبق نشره وحظر شخص فتعمل على خطوتين: الاستدعاء الأول يذكر فقط ما سيحدث، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
     "steps": [
      "افتح Gituas واربط صفحة فيسبوك، ثم انسخ العنوان https://gituas.com/mcp.",
      "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
@@ -397,7 +397,7 @@
     "faq": [
      {
       "q": "هل ينشر الذكاء الاصطناعي على صفحتي في فيسبوك دون أن يسألني؟",
-      "a": "لا. يعرض عليك النص والرابط والموعد كما هي وينتظر موافقة واضحة قبل نشر أي شيء. وتُحذف من النص الروابط وأرقام الهاتف وأسماء @ التي لم تكتبها أنت."
+      "a": "لا ينبغي له ذلك. يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك النص والرابط والموعد كما هي، وأن ينتظر موافقة واضحة قبل نشر أي شيء. وتُحذف من النص الروابط وأرقام الهاتف وأسماء @ التي لم تكتبها أنت."
      },
      {
       "q": "أي أدوات فيسبوك تطلب تأكيداً ثانياً؟",
@@ -435,7 +435,7 @@
      "A picture or video comes through your personal upload link, not through the chat. The link works once and lasts 15 minutes.",
      "Facebook and Instagram paid ads on your own ad account are coming soon. The AI can advise on audience, budget and text, and you buy the ad in Meta's tools."
     ],
-    "confirmNote": "Posting, commenting on a post, replying to a mention and deleting a comment are marked as destructive: they are public at once and the connector cannot undo them. The AI has to show you the caption and the settings and wait for your yes. Deleting a comment works in two steps: the first call only says what would be deleted, and the AI repeats the call after you confirm.",
+    "confirmNote": "Posting, commenting on a post, replying to a mention and deleting a comment are marked as destructive: they are public at once and the connector cannot undo them. Gituas tells the AI to show you the caption and the settings and to wait for your yes. Deleting a comment works in two steps: the first call only says what would be deleted, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your Instagram professional account, and copy the address https://gituas.com/mcp.",
      "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
@@ -480,7 +480,7 @@
      "وێنە یان ڤیدیۆ لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە دێت، نەک لە چاتەوە. بەستەرەکە یەک جار کار دەکات و ١٥ خولەک دەمێنێت.",
      "ڕیکلامی پارەدراوی فەیسبووک و ئینستاگرام لەسەر ئەکاونتی ڕیکلامی خۆت بەم زووانە دێت. AI دەتوانێت ڕاوێژ بدات لەسەر بینەر و بودجە و دەق، و تۆ ڕیکلامەکە لە ئامرازەکانی میتا دەکڕیت."
     ],
-    "confirmNote": "بڵاوکردنەوە، کۆمێنتکردن لەسەر پۆست، وەڵامدانەوەی ئاماژەپێدان و سڕینەوەی کۆمێنت وەک ئامرازی تێکدەر نیشانە کراون: یەکسەر گشتین و پەیوەندییەکە ناتوانێت پاشگەزیان بکاتەوە. AI دەبێت کەپشن و هەڵبژاردنەکان پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی کۆمێنت بە دوو هەنگاو کار دەکات: بانگی یەکەم تەنها دەڵێت چی دەسڕدرێتەوە، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
+    "confirmNote": "بڵاوکردنەوە، کۆمێنتکردن لەسەر پۆست، وەڵامدانەوەی ئاماژەپێدان و سڕینەوەی کۆمێنت وەک ئامرازی تێکدەر نیشانە کراون: یەکسەر گشتین و پەیوەندییەکە ناتوانێت پاشگەزیان بکاتەوە. گیتواس بە AI دەڵێت کەپشن و هەڵبژاردنەکان پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی کۆمێنت بە دوو هەنگاو کار دەکات: بانگی یەکەم تەنها دەڵێت چی دەسڕدرێتەوە، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
     "steps": [
      "گیتواس بکەرەوە، ئەکاونتی پیشەیی ئینستاگرامەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
      "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
@@ -525,7 +525,7 @@
      "تصل الصورة أو الفيديو عبر رابط الرفع الشخصي الخاص بك لا عبر الدردشة. ويعمل الرابط مرة واحدة ويدوم ١٥ دقيقة.",
      "الإعلانات المدفوعة على فيسبوك وإنستغرام عبر حسابك الإعلاني ستتوفر قريباً. يستطيع الذكاء الاصطناعي أن يقترح الجمهور والميزانية والنص، وتشتري أنت الإعلان من أدوات Meta."
     ],
-    "confirmNote": "النشر والتعليق على منشور والرد على إشارة وحذف تعليق موسومة كأدوات مدمّرة: فهي علنية فوراً ولا يستطيع الموصل التراجع عنها. وعلى الذكاء الاصطناعي أن يعرض عليك الوصف والإعدادات وينتظر موافقتك. أما حذف التعليق فيعمل على خطوتين: الاستدعاء الأول يذكر فقط ما سيُحذف، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
+    "confirmNote": "النشر والتعليق على منشور والرد على إشارة وحذف تعليق موسومة كأدوات مدمّرة: فهي علنية فوراً ولا يستطيع الموصل التراجع عنها. ويطلب Gituas من الذكاء الاصطناعي أن يعرض عليك الوصف والإعدادات وأن ينتظر موافقتك. أما حذف التعليق فيعمل على خطوتين: الاستدعاء الأول يذكر فقط ما سيُحذف، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
     "steps": [
      "افتح Gituas واربط حساب إنستغرام الاحترافي، ثم انسخ العنوان https://gituas.com/mcp.",
      "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
@@ -571,7 +571,7 @@
      "One customer per call. There is no bulk send, and WhatsApp marketing broadcasts are coming soon.",
      "WhatsApp's own rules can limit a number: the health tool shows its quality rating and its daily limit of new conversations."
     ],
-    "confirmNote": "Sending a template, a location, an order notice or any message reaches a real customer at once and cannot be unsent, so the AI shows you the filled text and waits for your yes. Deleting a template and blocking a customer work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
+    "confirmNote": "Sending a template, a location, an order notice or any message reaches a real customer at once and cannot be unsent, so Gituas tells the AI to show you the filled text and to wait for your yes. Deleting a template and blocking a customer work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your WhatsApp Business number, and copy the address https://gituas.com/mcp.",
      "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
@@ -615,7 +615,7 @@
      "لە هەر بانگێکدا یەک کڕیار. ناردنی بە کۆمەڵ نییە، و بڵاوکراوەی بازاڕگەری واتساپ بەم زووانە دێت.",
      "یاساکانی خودی واتساپ دەتوانن سنووری ژمارەیەک دابنێن: ئامرازی تەندروستی ڕەتەی کوالیتی و سنووری ڕۆژانەی گفتوگۆی نوێ پیشان دەدات."
     ],
-    "confirmNote": "ناردنی قاڵب، شوێن، ئاگاداری داواکاری یان هەر نامەیەک یەکسەر دەگاتە کڕیارێکی ڕاستەقینە و ناگەڕێتەوە، بۆیە AI دەقی پڕکراو پیشانت دەدات و چاوەڕێی بەڵێی تۆ دەکات. سڕینەوەی قاڵب و بلۆککردنی کڕیار بە دوو هەنگاو کار دەکەن: بانگی یەکەم تەنها دەڵێت چی ڕوودەدات، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
+    "confirmNote": "ناردنی قاڵب، شوێن، ئاگاداری داواکاری یان هەر نامەیەک یەکسەر دەگاتە کڕیارێکی ڕاستەقینە و ناگەڕێتەوە، بۆیە گیتواس بە AI دەڵێت دەقی پڕکراو پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی قاڵب و بلۆککردنی کڕیار بە دوو هەنگاو کار دەکەن: بانگی یەکەم تەنها دەڵێت چی ڕوودەدات، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
     "steps": [
      "گیتواس بکەرەوە، ژمارەی واتساپ بیزنسەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
      "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
@@ -659,7 +659,7 @@
      "زبون واحد في كل استدعاء. لا يوجد إرسال جماعي، وبث واتساب التسويقي سيتوفر قريباً.",
      "قد تحدّ قواعد واتساب نفسها من رقم ما: وتعرض أداة السلامة تقييم جودته وحده اليومي للمحادثات الجديدة."
     ],
-    "confirmNote": "إرسال قالب أو موقع أو إشعار طلب أو أي رسالة يصل إلى زبون حقيقي فوراً ولا يمكن سحبه، لذلك يعرض عليك الذكاء الاصطناعي النص بعد تعبئته وينتظر موافقتك. أما حذف قالب وحظر زبون فيعملان على خطوتين: الاستدعاء الأول يذكر فقط ما سيحدث، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
+    "confirmNote": "إرسال قالب أو موقع أو إشعار طلب أو أي رسالة يصل إلى زبون حقيقي فوراً ولا يمكن سحبه، لذلك يطلب Gituas من الذكاء الاصطناعي أن يعرض عليك النص بعد تعبئته وأن ينتظر موافقتك. أما حذف قالب وحظر زبون فيعملان على خطوتين: الاستدعاء الأول يذكر فقط ما سيحدث، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
     "steps": [
      "افتح Gituas واربط رقم واتساب للأعمال، ثم انسخ العنوان https://gituas.com/mcp.",
      "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
@@ -842,7 +842,7 @@
      "The numbers are lifetime totals as YouTube reports them now. Numbers for a day or a week need YouTube Analytics, which Gituas does not have.",
      "YouTube lets only channels that verified their phone number use custom thumbnails, and a new Short takes a thumbnail only after YouTube has finished processing it."
     ],
-    "confirmNote": "Uploading a video changes what the public sees and cannot be undone through this connector, so the AI shows you the title and the settings and waits for your yes. Setting a thumbnail also changes what the public sees, so you confirm the picture first. Reading statistics changes nothing.",
+    "confirmNote": "Uploading a video changes what the public sees and cannot be undone through this connector, so Gituas tells the AI to show you the title and the settings and to wait for your yes. Setting a thumbnail also changes what the public sees, so you confirm the picture first. Reading statistics changes nothing.",
     "steps": [
      "Open Gituas, connect your YouTube channel, and copy the address https://gituas.com/mcp.",
      "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
@@ -886,7 +886,7 @@
      "ژمارەکان کۆی تەمەنن وەک یوتیوب ئێستا ڕایدەگەیەنێت. ژمارەی ڕۆژێک یان هەفتەیەک پێویستی بە YouTube Analytics هەیە، کە گیتواس نییەتی.",
      "یوتیوب تەنها ئەو کەناڵانە ڕێگە دەدات وێنەی بچووکی تایبەت بەکاربهێنن کە ژمارەی مۆبایلیان پشتڕاست کردووەتەوە، و Shortێکی نوێ تەنها دوای ئەوەی یوتیوب پرۆسێسی تەواو دەکات وێنەی بچووک وەردەگرێت."
     ],
-    "confirmNote": "بارکردنی ڤیدیۆ ئەوە دەگۆڕێت کە خەڵک دەیبینن و لەم پەیوەندییەوە ناگەڕێتەوە، بۆیە AI ناونیشان و ڕێکخستنەکان پیشانت دەدات و چاوەڕێی بەڵێی تۆ دەکات. دانانی وێنەی بچووکیش ئەوە دەگۆڕێت کە خەڵک دەیبینن، بۆیە تۆ سەرەتا وێنەکە پشتڕاست دەکەیتەوە. خوێندنەوەی ئامار هیچ ناگۆڕێت.",
+    "confirmNote": "بارکردنی ڤیدیۆ ئەوە دەگۆڕێت کە خەڵک دەیبینن و لەم پەیوەندییەوە ناگەڕێتەوە، بۆیە گیتواس بە AI دەڵێت ناونیشان و ڕێکخستنەکان پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. دانانی وێنەی بچووکیش ئەوە دەگۆڕێت کە خەڵک دەیبینن، بۆیە تۆ سەرەتا وێنەکە پشتڕاست دەکەیتەوە. خوێندنەوەی ئامار هیچ ناگۆڕێت.",
     "steps": [
      "گیتواس بکەرەوە، کەناڵی یوتیوبەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
      "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
@@ -930,7 +930,7 @@
      "الأرقام إجماليات منذ البداية كما يبلغ عنها يوتيوب الآن. وأرقام يوم أو أسبوع تحتاج إلى YouTube Analytics وهو ليس لدى Gituas.",
      "يسمح يوتيوب بالصور المصغرة المخصصة للقنوات التي وثّقت رقم هاتفها فقط، ولا يقبل الـ Short الجديد صورة مصغرة إلا بعد أن ينتهي يوتيوب من معالجته."
     ],
-    "confirmNote": "رفع فيديو يغيّر ما يراه الجمهور ولا يمكن التراجع عنه عبر هذا الموصل، لذلك يعرض الذكاء الاصطناعي العنوان والإعدادات وينتظر موافقتك. وضبط صورة مصغرة يغيّر ما يراه الجمهور أيضاً، فتؤكد الصورة أولاً. أما قراءة الإحصاءات فلا تغيّر شيئاً.",
+    "confirmNote": "رفع فيديو يغيّر ما يراه الجمهور ولا يمكن التراجع عنه عبر هذا الموصل، لذلك يطلب Gituas من الذكاء الاصطناعي أن يعرض العنوان والإعدادات وأن ينتظر موافقتك. وضبط صورة مصغرة يغيّر ما يراه الجمهور أيضاً، فتؤكد الصورة أولاً. أما قراءة الإحصاءات فلا تغيّر شيئاً.",
     "steps": [
      "افتح Gituas واربط قناة يوتيوب، ثم انسخ العنوان https://gituas.com/mcp.",
      "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
@@ -982,7 +982,7 @@
      "Telegram has no scheduling for bots, so a scheduled post waits in Gituas's own queue and is sent at its time.",
      "Alerts to your own Telegram reach only the chat that pressed Start on your one-time link, only while the bot works, and at most 60 a day. The link works once and runs out after 15 minutes."
     ],
-    "confirmNote": "Anything that reaches a buyer or the public changes what other people see and cannot be unsent through this connector, so the AI shows you the exact text, the buyer or channel and the settings and waits for your clear yes. Deleting a post and blocking a person need a second confirm. Reading chats, channels and the profile changes nothing.",
+    "confirmNote": "Anything that reaches a buyer or the public changes what other people see and cannot be unsent through this connector, so Gituas tells the AI to show you the exact text, the buyer or channel and the settings and to wait for your clear yes. Deleting a post and blocking a person need a second confirm. Reading chats, channels and the profile changes nothing.",
     "steps": [
      "Open the Telegram page of the Gituas app, create your bot in @BotFather and paste its token there. Then copy the address https://gituas.com/mcp.",
      "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
@@ -999,7 +999,7 @@
      },
      {
       "q": "Can the AI post to my channel without asking me?",
-      "a": "No. It shows you the exact text, the channel and the settings and waits for your clear yes. Deleting a post needs a second confirm."
+      "a": "It should not. Gituas tells the AI app to show you the exact text, the channel and the settings and to wait for your clear yes. Deleting a post needs a second confirm."
      },
      {
       "q": "Does the Free plan include Telegram?",
@@ -1036,7 +1036,7 @@
      "تێلێگرام کاتبەندی بۆ بۆتەکان نییە، بۆیە پۆستی کاتبەندکراو لە ڕیزی تایبەتی گیتواس دەمێنێتەوە و لە کاتی خۆی دەنێردرێت.",
      "ئاگاداری بۆ تێلێگرامی خۆت تەنها دەگاتە ئەو چاتەی لەسەر لینکە تاکجارەکییەکەت Start ی داگرتووە، تەنها تا بۆتەکە کار بکات، و بەرزترین ٦٠ لە ڕۆژێکدا. لینکەکە تەنها جارێک کار دەکات و دوای ١٥ خولەک بەسەردەچێت."
     ],
-    "confirmNote": "هەرچی بگاتە کڕیار یان خەڵکی گشتی ئەوەی خەڵکی تر دەیبینن دەگۆڕێت و لە ڕێگەی ئەم کۆنێکتەرەوە ناگەڕێتەوە، بۆیە AI دەقە ڕاستەقینەکە، کڕیار یان کەناڵەکە و ڕێکخستنەکان پیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات. سڕینەوەی پۆست و بلۆککردنی کەس پشتڕاستکردنەوەیەکی دووەمی دەوێت. خوێندنەوەی چات و کەناڵ و پرۆفایل هیچ ناگۆڕێت.",
+    "confirmNote": "هەرچی بگاتە کڕیار یان خەڵکی گشتی ئەوەی خەڵکی تر دەیبینن دەگۆڕێت و لە ڕێگەی ئەم کۆنێکتەرەوە ناگەڕێتەوە، بۆیە گیتواس بە AI دەڵێت دەقە ڕاستەقینەکە، کڕیار یان کەناڵەکە و ڕێکخستنەکان پیشانت بدات و چاوەڕێی بەڵێی ڕوونی تۆ بکات. سڕینەوەی پۆست و بلۆککردنی کەس پشتڕاستکردنەوەیەکی دووەمی دەوێت. خوێندنەوەی چات و کەناڵ و پرۆفایل هیچ ناگۆڕێت.",
     "steps": [
      "پەڕەی تێلێگرامی ئەپی گیتواس بکەرەوە، بۆتەکەت لە @BotFather دروست بکە و تۆکنەکەی لەوێ دابنێ. پاشان ناونیشانی https://gituas.com/mcp کۆپی بکە.",
      "لە Claude، گیتواس لە ڕێکخستنەکان، Connectors، Browse connectors زیاد بکە (تەنها ئەو کۆنێکتەرەی لەو لیستەوە زیاد کرابێت وێنە و ڤیدیۆی چاتەکە وەردەگرێت). لە ChatGPT و OpenCode و Claude Code ئەو ناونیشانە وەک کۆنێکتەری تایبەت زیاد بکە. چوونە ژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە.",
@@ -1053,7 +1053,7 @@
      },
      {
       "q": "ئایا AI دەتوانێت بێ پرسیارکردن لە کەناڵەکەم بڵاو بکاتەوە؟",
-      "a": "نەخێر. دەقە ڕاستەقینەکە، کەناڵەکە و ڕێکخستنەکان پیشانت دەدات و چاوەڕێی بەڵێی ڕوونی تۆ دەکات. سڕینەوەی پۆست پشتڕاستکردنەوەیەکی دووەمی دەوێت."
+      "a": "نابێت بیکات. گیتواس بە ئەپی AI دەڵێت دەقە ڕاستەقینەکە، کەناڵەکە و ڕێکخستنەکان پیشانت بدات و چاوەڕێی بەڵێی ڕوونی تۆ بکات. سڕینەوەی پۆست پشتڕاستکردنەوەیەکی دووەمی دەوێت."
      },
      {
       "q": "ئایا پلانی بەخۆڕایی تێلێگرامی تێدایە؟",
@@ -1090,7 +1090,7 @@
      "ليس لتيليغرام جدولة للبوتات، لذلك ينتظر المنشور المجدول في طابور Gituas الخاص ويُرسل في وقته.",
      "تصل التنبيهات إلى تيليغرام الخاص بك فقط في المحادثة التي ضغطت Start على رابطك لمرة واحدة، وفقط ما دام البوت يعمل، وبحد أقصى 60 في اليوم. يعمل الرابط مرة واحدة وتنتهي مدته بعد 15 دقيقة."
     ],
-    "confirmNote": "كل ما يصل إلى مشترٍ أو إلى العامة يغيّر ما يراه الآخرون ولا يمكن التراجع عنه عبر هذا الموصّل، لذلك يعرض عليك الذكاء الاصطناعي النص الدقيق والمشتري أو القناة والإعدادات وينتظر موافقتك الصريحة. وحذف منشور وحظر شخص يحتاجان إلى تأكيد ثانٍ. أما قراءة المحادثات والقنوات والملف فلا تغيّر شيئاً.",
+    "confirmNote": "كل ما يصل إلى مشترٍ أو إلى العامة يغيّر ما يراه الآخرون ولا يمكن التراجع عنه عبر هذا الموصّل، لذلك يطلب Gituas من الذكاء الاصطناعي أن يعرض عليك النص الدقيق والمشتري أو القناة والإعدادات وأن ينتظر موافقتك الصريحة. وحذف منشور وحظر شخص يحتاجان إلى تأكيد ثانٍ. أما قراءة المحادثات والقنوات والملف فلا تغيّر شيئاً.",
     "steps": [
      "افتح صفحة تيليغرام في تطبيق Gituas، وأنشئ بوتك في @BotFather والصق رمزه هناك. ثم انسخ العنوان https://gituas.com/mcp.",
      "في Claude أضف Gituas من الإعدادات ثم Connectors ثم Browse connectors (فلا يتلقى الصور والفيديوهات من المحادثة إلا موصّل أُضيف من تلك القائمة). وفي ChatGPT أو OpenCode أو Claude Code أضف العنوان موصّلاً مخصصاً. اختر تسجيل الدخول بـ OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
@@ -1107,7 +1107,7 @@
      },
      {
       "q": "هل ينشر الذكاء الاصطناعي في قناتي دون أن يسألني؟",
-      "a": "لا. يعرض عليك النص الدقيق والقناة والإعدادات وينتظر موافقتك الصريحة. وحذف منشور يحتاج إلى تأكيد ثانٍ."
+      "a": "لا ينبغي له ذلك. يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك النص الدقيق والقناة والإعدادات، وأن ينتظر موافقتك الصريحة. وحذف منشور يحتاج إلى تأكيد ثانٍ."
      },
      {
       "q": "هل تشمل الخطة المجانية تيليغرام؟",
