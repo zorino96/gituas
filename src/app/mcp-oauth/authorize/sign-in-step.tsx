@@ -12,7 +12,8 @@ import { beginConsentAction } from "./actions";
 
 /**
  * The sign-in step of the consent page, for a visitor with no session. It names the app, where they return to and what it
- * can do, and the two buttons are the person's own click: pressing either signs them in and allows this one request. The
+ * can do, and the two buttons are the person's own click: pressing either signs them in and allows this one request (with
+ * nothing connected yet, the page shows the connect buttons first and the grant waits for a connect or for Allow). The
  * server action re-checks the request, leaves a signed single-use ten-minute cookie that names exactly it, and only then
  * sign-in starts (Google comes back to this very authorize request; email goes to the shop sign-in with it as ?next).
  * Nothing here takes an address from the user: the return path is computed by the server and checked again against safeNext.

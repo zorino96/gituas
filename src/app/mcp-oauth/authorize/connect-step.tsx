@@ -28,9 +28,11 @@ const PLATFORMS: { key: ConnectedKey; label: string }[] = [
  * rebuilds it from the checked fields). Optional: Allow works with none.
  */
 export function ConnectStep({
-  fields, tenantId, activeId, connections, tiktokSoon, wa, failed, errorCode,
+  fields, appName, tenantId, activeId, connections, tiktokSoon, wa, failed, errorCode,
 }: {
   fields: Record<string, string>;
+  /** The AI app, to say why connecting now helps while this workspace has nothing connected. */
+  appName?: string;
   tenantId: string;
   /** The workspace the server already treats as the current one (cookie). */
   activeId: string;
@@ -92,7 +94,7 @@ export function ConnectStep({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }} data-connect-step>
       <p className="gm-sec" style={{ marginTop: 0 }}>{w.connectTitle}</p>
-      <p className="gm-hint" style={{ margin: 0 }}>{w.connectHint}</p>
+      <p className="gm-hint" style={{ margin: 0 }}>{appName && Object.keys(mine).length === 0 ? w.connectWhy(appName) : w.connectHint}</p>
 
       <label className="gm-row" style={{ gap: 8, alignItems: "flex-start" }}>
         <input

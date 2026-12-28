@@ -12,6 +12,19 @@ import { consentRequestHash, consumePending, PENDING_COOKIE, PENDING_COOKIE_PATH
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { canUseAssistant } from "@/lib/workspace/roles";
 
+/**
+ * The person answered on the Allow page, so an earlier "continue and allow" click is spent. Without this a Deny (or an Allow)
+ * followed by a connect or a reload could still be finished by that older click.
+ */
+async function dropPendingClick() {
+  try {
+    const jar = await cookies();
+    if (jar.get(PENDING_COOKIE)) jar.delete({ name: PENDING_COOKIE, path: PENDING_COOKIE_PATH });
+  } catch {
+    /* no request cookies here: there is no click to drop */
+  }
+}
+
 /** Allow or Deny. Everything is checked again from the posted fields; the result is the address to send the person to. */
 export async function decideAction(
   fields: Record<string, string>,
@@ -22,6 +35,7 @@ export async function decideAction(
   for (const k of ["client_id", "redirect_uri", "code_challenge", "scope", "state"]) safe[k] = typeof fields?.[k] === "string" ? fields[k] : "";
   const req = await parseAuthorize({ ...safe, response_type: "code", code_challenge_method: "S256" });
   if (!req) return { ok: false };
+  await dropPendingClick();
   if (!allow) return { ok: true, url: returnUrl(req.redirectUri, { error: "access_denied", state: req.state }) };
   const userId = (await auth())?.user?.id;
   const tid = typeof tenantId === "string" ? tenantId : "";

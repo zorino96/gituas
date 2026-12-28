@@ -91,6 +91,7 @@ export function ConsentForm({
       {connections && (
         <ConnectStep
           fields={fields}
+          appName={clientName}
           tenantId={tenantId}
           activeId={activeId ?? tenantId}
           connections={connections}

@@ -195,6 +195,23 @@ describe("the step on the page", () => {
     expect(render("en", "t2")).not.toContain("data-tick");
     expect(render("en", "t1", true)).toContain(mcpWords("en").consent.connectFailed);
   });
+  it("says why to connect now while nothing is connected, and Allow stays usable", () => {
+    for (const lang of ["ckb", "ar", "en"] as const) {
+      const w = mcpWords(lang).consent;
+      const form = (connections: Record<string, Record<string, string>>) =>
+        renderToStaticMarkup(createElement(LangProvider, { lang, children: createElement(ConsentForm, {
+          fields: sp, clientName: "ChatGPT", host: "chatgpt.com", scopes: ["read"], workspaces: [{ id: "t1", name: "Moon Shop" }], connections,
+        }) }));
+      const empty = form({ t1: {} });
+      expect(empty).toContain(w.connectWhy("ChatGPT"));
+      expect(empty).not.toContain(w.connectHint);
+      expect(empty).toContain(">Facebook<");
+      expect(empty).toMatch(new RegExp(`<button type="button" class="gm-btn">${w.allow}</button>`));
+      const some = form({ t1: { facebook: "Moon Shop" } });
+      expect(some).toContain(w.connectHint);
+      expect(some).not.toContain(w.connectWhy("ChatGPT"));
+    }
+  });
   it("has the same keys in all three languages", () => {
     const k = (l: Lang) => Object.keys(mcpWords(l).consent).sort().join();
     expect(k("ar")).toBe(k("ckb"));

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // One click = sign in + allow. The sign-in step leaves a signed, single-use, ten-minute cookie that names exactly one authorize
-// request; coming back signed in with one workspace finishes the grant through the same code path as the Allow button.
+// request; coming back signed in with one workspace finishes the grant through the same code path as the Allow button. With
+// nothing connected yet the page shows the connect buttons first and no code is issued until a connect works or Allow is pressed.
 
 const h = vi.hoisted(() => ({
   userId: "u1" as string | null,
@@ -11,6 +12,8 @@ const h = vi.hoisted(() => ({
   deleted: [] as unknown[],
   issued: [] as Record<string, unknown>[],
   remembered: [] as string[],
+  connected: false,
+  redirected: [] as string[],
 }));
 
 vi.mock("@/auth", () => ({ auth: async () => (h.userId ? { user: { id: h.userId } } : null) }));
@@ -21,8 +24,15 @@ vi.mock("next/headers", () => ({
     delete: (o: { name: string }) => { h.deleted.push(o); h.jar.delete(o.name); },
   }),
 }));
-vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("NEXT_REDIRECT"); } }));
+vi.mock("next/navigation", () => ({ redirect: (to: string) => { h.redirected.push(to); throw new Error("NEXT_REDIRECT"); } }));
+vi.mock("next-auth/react", () => ({ signIn: vi.fn() }));
+vi.mock("@/app/app/app.css", () => ({}));
+vi.mock("@/app/app/fonts", () => ({ gmFontVars: "" }));
+vi.mock("@/app/app/lang-switch", () => ({ LangSwitch: () => null }));
+vi.mock("@/lib/i18n", () => ({ getLang: async () => "en", dirOf: () => "ltr" }));
+vi.mock("@/lib/platform/tiktok-soon", () => ({ tiktokConnectSoon: async () => false }));
 vi.mock("@/app/app/data", () => ({
+  loadAccountLists: async () => ({ META_FACEBOOK: h.connected ? [{ id: "p1", name: "Moon Shop" }] : [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] }),
   rememberWorkspace: async (id: string) => { h.remembered.push(id); },
   currentWorkspace: async () => ({ id: "t1" }),
 }));
@@ -37,11 +47,18 @@ vi.mock("@/lib/db", () => ({
         return r ? { role: r.role, tenant: { kind: "MERCHANT" } } : null;
       },
     },
+    store: { findMany: async () => [] },
+    mcpGrant: { findMany: async () => [] },
     mcpAuthCode: { create: async ({ data }: { data: Record<string, unknown> }) => { h.issued.push(data); return data; } },
   },
 }));
 
-import { autoConsentAction, beginConsentAction, decideAction } from "@/app/mcp-oauth/authorize/actions";
+import { isValidElement, type ReactNode } from "react";
+
+import { autoConsentAction, beginConsentAction, decideAction, startConnectAction } from "@/app/mcp-oauth/authorize/actions";
+import { AutoConsent } from "@/app/mcp-oauth/authorize/auto-consent";
+import { ConsentForm } from "@/app/mcp-oauth/authorize/consent-form";
+import AuthorizePage from "@/app/mcp-oauth/authorize/page";
 import {
   consentRequestHash, consumePending, PENDING_COOKIE, PENDING_COOKIE_PATH, PENDING_TTL_SEC, pendingIsValid, readPending, resetSpentPending, signPending,
 } from "@/lib/mcp/pending-consent";
@@ -62,8 +79,20 @@ beforeEach(() => {
   h.userId = "u1";
   h.rows = [{ tenantId: "t1", role: "OWNER", tenant: { name: "Shop", kindChosen: true } }];
   h.jar.clear(); h.setOpts.length = 0; h.deleted.length = 0; h.issued.length = 0; h.remembered.length = 0;
+  h.connected = false; h.redirected.length = 0;
   resetSpentPending();
 });
+
+/** Which of the two the page chose, read from the element tree it returns (nothing is rendered, so no effect runs). */
+function shows(node: ReactNode, type: unknown): boolean {
+  if (Array.isArray(node)) return node.some((n) => shows(n, type));
+  if (!isValidElement<{ children?: ReactNode }>(node)) return false;
+  return node.type === type || shows(node.props.children, type);
+}
+const page = async (sp: Record<string, string> = base) => {
+  const el = await AuthorizePage({ searchParams: Promise.resolve(sp) });
+  return { auto: shows(el, AutoConsent), form: shows(el, ConsentForm) };
+};
 
 describe("the request hash", () => {
   it("is stable across key order, junk parameters, a trailing slash on resource and spacing in scope", () => {
@@ -248,6 +277,47 @@ describe("autoConsentAction (back from sign-in)", () => {
   it("a role that cannot configure gives no workspace, so no code", async () => {
     h.rows = [{ tenantId: "t1", role: "VIEWER", tenant: { name: "A", kindChosen: true } }];
     await click();
+    expect((await autoConsentAction(fields)).ok).toBe(false);
+    expect(h.issued).toHaveLength(0);
+  });
+});
+
+describe("the page after the click: connect first when nothing is connected", () => {
+  it("nothing connected: the Allow page with its connect buttons, and no code until Allow", async () => {
+    await beginConsentAction(fields, "google");
+    const value = h.jar.get(PENDING_COOKIE);
+    expect(await page()).toEqual({ auto: false, form: true });
+    expect(h.issued).toHaveLength(0);
+    expect(h.jar.get(PENDING_COOKIE)).toBe(value);
+    expect((await decideAction(fields, "t1", true)).ok).toBe(true);
+    expect(h.issued).toHaveLength(1);
+    expect(h.jar.has(PENDING_COOKIE)).toBe(false);
+  });
+  it("one account connected: finishes by itself, but only after the click", async () => {
+    h.connected = true;
+    expect(await page()).toEqual({ auto: false, form: true });
+    await beginConsentAction(fields, "google");
+    expect(await page()).toEqual({ auto: true, form: false });
+    expect(await page({ ...base, error: "oauth_failed" })).toEqual({ auto: false, form: true });
+    expect(h.issued).toHaveLength(0);
+  });
+  it("a connect round trip comes back to the same request and then finishes once", async () => {
+    await beginConsentAction(fields, "google");
+    await expect(startConnectAction(fields, "t1", "facebook", true)).rejects.toThrow("NEXT_REDIRECT");
+    const next = new URL(h.redirected[0], "https://gituas.com").searchParams.get("next")!;
+    const back = Object.fromEntries(new URL(next, "https://gituas.com").searchParams);
+    expect(consentRequestHash(back)).toBe(consentRequestHash(base));
+    h.connected = true;
+    expect(await page({ ...back, connected: "meta_facebook" })).toEqual({ auto: true, form: false });
+    expect((await autoConsentAction(fields)).ok).toBe(true);
+    expect((await autoConsentAction(fields)).ok).toBe(false);
+    expect(h.issued).toHaveLength(1);
+  });
+  it("Deny spends the click: a later connect or reload finishes nothing", async () => {
+    await beginConsentAction(fields, "google");
+    expect((await decideAction(fields, "t1", false)).ok).toBe(true);
+    h.connected = true;
+    expect(await page()).toEqual({ auto: false, form: true });
     expect((await autoConsentAction(fields)).ok).toBe(false);
     expect(h.issued).toHaveLength(0);
   });

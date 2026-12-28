@@ -76,38 +76,43 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
       (await rememberedWorkspaceId(req, userId!, workspaces))
     ) {
       body = <AutoConsent fields={fields} clientName={req.clientName} host={host} remembered />;
-    } else if (
-      // One click: this person pressed "continue and allow" for exactly this request a moment ago and has one workspace.
-      // Several workspaces, a platform round trip coming back, or no (valid) cookie all show the normal Allow page.
-      workspaces.length === 1 &&
-      !sp.error &&
-      pendingIsValid((await cookies()).get(PENDING_COOKIE)?.value, consentRequestHash(sp))
-    ) {
-      body = <AutoConsent fields={fields} clientName={req.clientName} host={host} />;
     } else {
-      // After a platform sends the person back, the workspace they were working in is the one shown.
-      const active = (await currentWorkspace().catch(() => null))?.id ?? "";
-      const initial = workspaces.some((x) => x.id === active) ? active : workspaces[0].id;
       const connections = await consentConnections(workspaces.map((x) => x.id));
-      const tiktokSoon: Record<string, boolean> = Object.fromEntries(
-        await Promise.all(workspaces.map(async (x) => [x.id, await tiktokConnectSoon(x.id).catch(() => true)] as const)),
-      );
-      body = (
-        <ConsentForm
-          fields={fields}
-          clientName={req.clientName}
-          host={host}
-          scopes={req.scopes}
-          workspaces={workspaces}
-          initialTenantId={initial}
-          activeId={active}
-          connections={connections}
-          tiktokSoon={tiktokSoon}
-          wa={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
-          connectFailed={!!sp.error}
-          connectError={typeof sp.error === "string" ? sp.error : undefined}
-        />
-      );
+      if (
+        // One click: this person pressed "continue and allow" for exactly this request a moment ago and has one workspace.
+        // Several workspaces, a platform round trip coming back with an error, or no (valid) cookie show the normal Allow page.
+        // So does a workspace with nothing connected: the app would return to an empty one, so the connect buttons come first.
+        // The cookie stays unused there, so a connect that works finishes by itself.
+        workspaces.length === 1 &&
+        Object.keys(connections[workspaces[0].id] ?? {}).length > 0 &&
+        !sp.error &&
+        pendingIsValid((await cookies()).get(PENDING_COOKIE)?.value, consentRequestHash(sp))
+      ) {
+        body = <AutoConsent fields={fields} clientName={req.clientName} host={host} />;
+      } else {
+        // After a platform sends the person back, the workspace they were working in is the one shown.
+        const active = (await currentWorkspace().catch(() => null))?.id ?? "";
+        const initial = workspaces.some((x) => x.id === active) ? active : workspaces[0].id;
+        const tiktokSoon: Record<string, boolean> = Object.fromEntries(
+          await Promise.all(workspaces.map(async (x) => [x.id, await tiktokConnectSoon(x.id).catch(() => true)] as const)),
+        );
+        body = (
+          <ConsentForm
+            fields={fields}
+            clientName={req.clientName}
+            host={host}
+            scopes={req.scopes}
+            workspaces={workspaces}
+            initialTenantId={initial}
+            activeId={active}
+            connections={connections}
+            tiktokSoon={tiktokSoon}
+            wa={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
+            connectFailed={!!sp.error}
+            connectError={typeof sp.error === "string" ? sp.error : undefined}
+          />
+        );
+      }
     }
   }
 
