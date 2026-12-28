@@ -1,18 +1,18 @@
 // The Portuguese (Brazil) words around the website's content, for the pages that exist in Portuguese (coverage.ts).
 // The app, the e-mails and the payment page are in English, and the pages say so.
 
-import { MCP_LAUNCH_SEATS, MCP_LATER_USD, MCP_USD, MCP_YEAR_PLAN } from "@/lib/billing/prices";
+import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import type { Units } from "@/lib/billing/units";
 import type { McpWords } from "@/lib/i18n/mcp-words";
 import type { AiPlan } from "@/lib/shop/plans";
 
 import type { AeoUi } from "./aeo-ui";
 import type { Chrome } from "./chrome";
-import type { PlanRow, PricingFacts } from "./pricing";
+import { numberIn, usdIn, type PlanRow, type PricingFacts } from "./pricing";
 
-// "US$", never a bare $: a reader in Brazil thinks in reais.
-const num = (n: number) => n.toLocaleString("pt-BR");
-const usd = (n: number) => `US$${num(n)}`;
+// Numbers and "US$" as the rest of the site writes them in this language (pricing.ts).
+const num = (n: number) => numberIn("pt", n);
+const usd = (n: number) => usdIn("pt", n);
 const money = (_f: PricingFacts, n: number) => usd(n);
 const price = (f: PricingFacts, plan: AiPlan, field: "price" | "accounts" = "price"): number => f.plans.find((r) => r.plan === plan)?.[field] ?? 0;
 // What a monthly AI credit buys: replies or videos, from one budget.
@@ -20,8 +20,9 @@ const either = (u: Units) => `cerca de ${num(u.replies)} respostas de IA ou cerc
 const units = (f: PricingFacts, plan: AiPlan): Units => f.plans.find((r) => r.plan === plan)?.units ?? { replies: 0, videos: 0 };
 const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} e ${items[items.length - 1]}`);
 
-const offerLine = `Preço de lançamento: os primeiros ${num(MCP_LAUNCH_SEATS)} clientes pagantes pagam ${usd(MCP_USD.UNLIMITED)} no primeiro mês. Depois são ${usd(MCP_LATER_USD)} por mês.`;
-const yearLine = `Anual: ${usd(MCP_USD[MCP_YEAR_PLAN])} por ano, com um mês grátis.`;
+// The launch price and the yearly plan are written once, in mcp-offer-words.ts.
+const offerLine = mcpOfferLine("pt", num);
+const yearLine = mcpYearLine("pt", num);
 
 const PLAN_NAMES: Record<AiPlan, string> = { FREE: "Grátis", BASIC: "Basic", PRO: "Pro", MAX: "Max" };
 

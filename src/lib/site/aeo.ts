@@ -6,10 +6,12 @@ import { toolCount } from "@/lib/mcp/catalog";
 
 import type { AeoFile, AeoPageCopy, AeoPageKey } from "./aeo-types";
 import { CONTENT_UPDATED, fillDeep } from "./content";
-import { SITE_LANGS, type SiteLang, type SitePath } from "./langs";
+import { isSiteLang, SITE_LANGS, type PartialLang, type PublicLang, type SitePath } from "./langs";
 import { SITE_PAGES } from "./pages";
 import { numberIn } from "./pricing";
 
+import a_es from "./content/es/aeo.json";
+import a_pt from "./content/pt/aeo.json";
 import a_about from "./content/aeo/about.json";
 import a_compare_ai_replies_vs_keyword_bots from "./content/aeo/compare-ai-replies-vs-keyword-bots.json";
 import a_compare_gituas_vs_manychat from "./content/aeo/compare-gituas-vs-manychat.json";
@@ -80,6 +82,9 @@ const FILES = {
   "pricing": a_pricing,
 } as unknown as Record<string, AeoFile>;
 
+/** Spanish and Portuguese: one file per language, only for the pages they have. */
+const PARTIAL = { es: a_es, pt: a_pt } as unknown as Record<PartialLang, Record<string, AeoPageCopy>>;
+
 /** Every page key that has an answer-engine file. */
 export const AEO_KEYS = Object.keys(FILES) as AeoPageKey[];
 
@@ -92,13 +97,13 @@ export const aeoKeyForPath = (path: SitePath): AeoPageKey | null => {
 const cache = new Map<string, AeoPageCopy>();
 
 /** The answer-engine copy of a page in one language, with every {token} filled. Unknown keys give an empty copy. */
-export function aeoFor(lang: SiteLang, key: AeoPageKey): AeoPageCopy {
+export function aeoFor(lang: PublicLang, key: AeoPageKey): AeoPageCopy {
   const id = `${lang}:${key}`;
   let copy = cache.get(id);
   if (!copy) {
-    const file = FILES[key];
-    if (!file) return { blocks: [] };
-    const filled = fillDeep(file[lang], lang);
+    const source = isSiteLang(lang) ? FILES[key]?.[lang] : PARTIAL[lang][key];
+    if (!source) return { blocks: [] };
+    const filled = fillDeep(source, lang);
     copy = JSON.parse(JSON.stringify(filled).replaceAll("{tools}", numberIn(lang, toolCount()))) as AeoPageCopy;
     cache.set(id, copy);
   }

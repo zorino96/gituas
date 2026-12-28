@@ -1,10 +1,12 @@
 // The words around the website's content: navigation, buttons, labels, the pricing and About pages' own text.
-// Hand-written in the three languages; the long-form copy is in content/*.json.
+// Hand-written in the three languages here, Spanish and Portuguese in chrome.es.ts and chrome.pt.ts; the long-form copy is in content/*.json.
 
 import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import type { AiPlan } from "@/lib/shop/plans";
 
-import type { SitePlatform, SiteLang } from "./langs";
+import { CHROME_ES } from "./chrome.es";
+import { CHROME_PT } from "./chrome.pt";
+import type { PublicLang, SitePlatform } from "./langs";
 import type { Qa } from "./types";
 import type { Units } from "@/lib/billing/units";
 import { moneyIn, numberIn, usdIn, type McpRow, type PlanRow, type PricingFacts } from "./pricing";
@@ -116,6 +118,10 @@ export interface Chrome {
     start: string;
   };
   langName: string;
+  /** Spanish and Portuguese only: what is still in English (the app, the e-mails, the payment page). */
+  appNote?: string;
+  /** Spanish and Portuguese only: the legal pages are published in English. */
+  legalNote?: string;
 }
 
 const en: Chrome = {
@@ -568,4 +574,4 @@ const ar: Chrome = {
   langName: "العربية",
 };
 
-export const CHROME: Record<SiteLang, Chrome> = { en, ku, ar };
+export const CHROME: Record<PublicLang, Chrome> = { en, ku, ar, es: CHROME_ES, pt: CHROME_PT };

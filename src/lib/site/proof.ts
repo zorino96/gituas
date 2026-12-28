@@ -2,12 +2,15 @@
 // sends real data (with written permission for quotes and a date for numbers). A made-up number or quote is worse than none:
 // the components in proof-views.tsx render nothing while a list is empty or a required field is blank.
 
-import type { SiteLang } from "./langs";
+import type { PartialLang, PublicLang, SiteLang } from "./langs";
 
-export type DemoVideo = { src?: string; poster?: string; captions?: Partial<Record<SiteLang, string>> };
+/** A text in the three full languages; Spanish and Portuguese may be left out, and the piece is then not shown there. */
+export type ProofText = Record<SiteLang, string> & Partial<Record<PartialLang, string>>;
+
+export type DemoVideo = { src?: string; poster?: string; captions?: Partial<Record<PublicLang, string>> };
 
 export type Testimonial = {
-  quote: Record<SiteLang, string>;
+  quote: ProofText;
   name: string;
   role: string;
   business?: string;
@@ -16,12 +19,12 @@ export type Testimonial = {
   permission: true;
 };
 
-export type TrustMetric = { id: string; value: string; label: Record<SiteLang, string>; asOf: string };
+export type TrustMetric = { id: string; value: string; label: ProofText; asOf: string };
 
 export type CaseStudy = {
   id: string;
-  title: Record<SiteLang, string>;
-  summary: Record<SiteLang, string>;
+  title: ProofText;
+  summary: ProofText;
   business: string;
   asOf: string;
   permission: true;

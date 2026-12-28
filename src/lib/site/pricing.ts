@@ -9,6 +9,7 @@ import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { AI_USD, MCP_LATER_USD, TOPUP_MARGIN, TOPUP_USD } from "@/lib/billing/prices";
 import { TRIAL } from "@/lib/billing/trial-limits";
 import { planUnits, topUpUnits, type Units } from "@/lib/billing/units";
+import type { PublicLang } from "./langs";
 import { MAX_TG_CHANNELS, TG_ALBUM_MAX, TG_ALBUM_MIN, TG_DESC_MAX, TG_FILE_UPLOAD_MAX, TG_NAME_MAX, TG_PHOTO_UPLOAD_MAX, TG_SHORT_MAX } from "@/lib/telegram/rules";
 import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, SHOP_LIMITS, type AiPlan } from "@/lib/shop/plans";
@@ -124,16 +125,19 @@ export function pricingFacts(): PricingFacts {
   return { plans: planRows(), mcp: mcpRows(), topups: topupRows(), marginPct: Math.round(TOPUP_MARGIN * 100) };
 }
 
-/** A price or count as the page's language writes it: Sorani and Arabic pages read Arabic-Indic digits and the decimal "٫". */
-export function numberIn(lang: "en" | "ku" | "ar", n: number): string {
+/** A price or count as the page's language writes it: Sorani and Arabic pages read Arabic-Indic digits and the decimal "٫"; Spanish and Portuguese their own separators. */
+export function numberIn(lang: PublicLang, n: number): string {
+  if (lang === "es") return n.toLocaleString("es-MX");
+  if (lang === "pt") return n.toLocaleString("pt-BR");
   const s = Number.isInteger(n) ? n.toLocaleString("en-US") : String(n);
   if (lang === "en") return s;
   return s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]).replace(/,/g, "٬").replace(/\./g, "٫");
 }
 
-/** A dollar amount in the page's language: "$19", "١٩ دۆلار", "١٩ دولاراً". */
-export function usdIn(lang: "en" | "ku" | "ar", n: number): string {
+/** A dollar amount in the page's language: "$19", "١٩ دۆلار", "١٩ دولاراً", and "US$19" in Spanish and Portuguese (a bare $ reads as pesos in much of Latin America). */
+export function usdIn(lang: PublicLang, n: number): string {
   if (lang === "en") return `$${numberIn("en", n)}`;
+  if (lang === "es" || lang === "pt") return `US$${numberIn(lang, n)}`;
   if (lang === "ku") return `${numberIn("ku", n)} دۆلار`;
   return `${numberIn("ar", n)} ${Number.isInteger(n) ? (n >= 3 && n <= 10 ? "دولارات" : "دولاراً") : "دولار"}`;
 }
@@ -147,7 +151,7 @@ export const moneyIn = usdIn;
  * {usd:BASIC|PRO|MAX|MCP} price in dollars, {ai:BASIC|PRO|MAX} monthly AI credit in dollars,
  * {replies:BASIC|PRO|MAX} / {videos:BASIC|PRO|MAX} what that credit buys (alternatives, rounded down), {trialOrders} / {trialReplies} (the Free trial), {mcpFree} (posts) / {mcpFreeReplies} / {mcpFreeMessages} / {mcpFreeReads} (reads a day), {cap:FREE|BASIC|PRO|MAX}, {margin}, {topup:MIN|MAX} (dollars).
  */
-export function fillFacts(text: string, lang: "en" | "ku" | "ar", f: PricingFacts = pricingFacts()): string {
+export function fillFacts(text: string, lang: PublicLang, f: PricingFacts = pricingFacts()): string {
   const plan = (p: string) => f.plans.find((r) => r.plan === p);
   const values: Record<string, number | undefined> = {
     trialOrders: plan("FREE")?.trialOrders,
