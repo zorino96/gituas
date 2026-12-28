@@ -40,14 +40,33 @@ const toSet = (xs: string[]) => new Set(xs.map(clean));
 const SETS = { ckb: toSet(PRICE_CKB), ar: toSet(PRICE_AR), en: toSet(PRICE_EN) };
 const FILLERS = new Set(FILLER.map(clean));
 
+/** Outside Iraq, the bare price question in Spanish and Portuguese, written without accents. "valor" is as much Spanish as Portuguese: left to the model. */
+const PRICE_ES = new Set(["precio", "cuanto", "cuanto cuesta", "cuanto vale"]);
+const PRICE_PT = new Set(["preco", "quanto", "quanto custa", "qual o preco"]);
+/** Their courtesy words. "por" and "favor" go only together: "precio por mayor" asks something else. */
+const HELLO_ES_PT = /(^| )(hola|oi|ola|por favor|porfa)(?= |$)/g;
+
+function iberianPrice(raw: string): "es" | "pt" | null {
+  const rest = clean(raw)
+    .normalize("NFD")
+    .replace(/\p{Mn}|[¿¡]/gu, "")
+    .replace(HELLO_ES_PT, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return PRICE_ES.has(rest) ? "es" : PRICE_PT.has(rest) ? "pt" : null;
+}
+
 /** Friendly reactions: anything else (a laugh, an eye-roll, a question mark, money) is for the model. */
 const FRIENDLY = new Set(
   [..."❤🧡💛💚💙💜🖤🤍🤎💕💖💗💘💝💞💓💟😍🥰😘😊😁😃😀🙂😇🤩😻👍👏🙌🔥✨💯🌹🌸🌷💐🎉👌🙏🤝💪⭐🌟😎"],
 );
 const STRIP = /[‍️\s.!~*_+=-]|\p{Emoji_Modifier}/gu;
 
-/** A label for a message that is plainly one of the two kinds, else null (the model, or the owner, decides). */
-export function classifyByRules(text: string): Classification | null {
+/**
+ * A label for a message that is plainly one of the two kinds, else null (the model, or the owner, decides). Only a shop `outside` Iraq
+ * also has Spanish and Portuguese price questions read here.
+ */
+export function classifyByRules(text: string, outside = false): Classification | null {
   const raw = text.trim();
   if (!raw || raw.length > 60) return null;
 
@@ -56,6 +75,9 @@ export function classifyByRules(text: string): Classification | null {
   if (marks !== "" && [...marks].every((ch) => FRIENDLY.has(ch))) {
     return { type: "PRAISE", intent: "none", language: "ckb", confidence: 0.9 };
   }
+
+  const iberian = outside ? iberianPrice(raw) : null;
+  if (iberian) return { type: "QUESTION", intent: "price", language: iberian, confidence: 0.85 };
 
   // Nothing but a price question (and courtesy words).
   const words = clean(raw).split(" ").filter((w) => w && !FILLERS.has(w));

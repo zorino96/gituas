@@ -46,3 +46,22 @@ describe("classifyByRules", () => {
     expect(c.confidence).toBeGreaterThanOrEqual(0.6);
   });
 });
+
+describe("classifyByRules outside Iraq", () => {
+  it("reads a bare price question in Spanish and Portuguese", () => {
+    for (const t of ["precio", "Precio?", "¿Cuánto cuesta?", "cuanto vale", "¿Cuánto?", "Hola, precio por favor", "precio porfa"]) expect(classifyByRules(t, true), t).toEqual(price("es"));
+    for (const t of ["preço", "preco?", "Quanto custa?", "quanto", "Qual o preço?", "Oi, quanto custa?", "Olá, preço por favor"]) expect(classifyByRules(t, true), t).toEqual(price("pt"));
+  });
+
+  it("leaves a longer question, and a word two languages or Kurdish share, to the model", () => {
+    for (const t of ["precio por mayor", "¿Cuánto cuesta el envío?", "quanto custa o frete?", "valor?", "pare", "para", "pare çende", "si", "ja", "once", "dos", "hola", "por favor", "está muy caro el precio"]) {
+      expect(classifyByRules(t, true), t).toBeNull();
+    }
+  });
+
+  it("keeps the other rules, and none of this in Iraq", () => {
+    expect(classifyByRules("price?", true)).toEqual(price("en"));
+    expect(classifyByRules("چەندە؟", true)).toEqual(price("ckb"));
+    for (const t of ["precio", "¿Cuánto cuesta?", "Quanto custa?", "preço"]) expect(classifyByRules(t), t).toBeNull();
+  });
+});
