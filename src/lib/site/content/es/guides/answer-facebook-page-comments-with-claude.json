@@ -16,7 +16,7 @@
     {
       "h2": "Lo que necesitas",
       "paragraphs": [
-        "Una página de Facebook conectada a Gituas. Un perfil personal no se puede conectar. Si tu página está dentro de un portafolio comercial y no aparece en Gituas, revisa que la hayas marcado en la ventana de Facebook y que tu rol en el portafolio permita manejarla.",
+        "Una página de Facebook conectada a Gituas. Un perfil personal no se puede conectar. Si tu página está dentro de un portafolio comercial y no aparece en Gituas, primero asegúrate de que tu perfil personal tenga control total de la página y vuelve a conectar marcándola. Esto puede ayudar, pero no funciona con todas las páginas.",
         "También necesitas una app de IA compatible con MCP, como Claude. Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow. Da el permiso para leer tus datos y para responder comentarios, y el de enviar mensajes si además quieres mensajes privados."
       ]
     },
