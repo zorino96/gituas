@@ -17,6 +17,7 @@ import a_compare_ai_replies_vs_keyword_bots from "./content/aeo/compare-ai-repli
 import a_compare_gituas_vs_manychat from "./content/aeo/compare-gituas-vs-manychat.json";
 import a_compare_gituas_vs_mangbot from "./content/aeo/compare-gituas-vs-mangbot.json";
 import a_compare_gituas_vs_metricool_mcp from "./content/aeo/compare-gituas-vs-metricool-mcp.json";
+import a_compare_gituas_vs_buffer_mcp from "./content/aeo/compare-gituas-vs-buffer-mcp.json";
 import a_connect_ai from "./content/aeo/connect-ai.json";
 import a_facts from "./content/aeo/facts.json";
 import a_feature_comment_auto_reply from "./content/aeo/feature-comment-auto-reply.json";
@@ -55,6 +56,7 @@ const FILES = {
   "compare/gituas-vs-manychat": a_compare_gituas_vs_manychat,
   "compare/gituas-vs-mangbot": a_compare_gituas_vs_mangbot,
   "compare/gituas-vs-metricool-mcp": a_compare_gituas_vs_metricool_mcp,
+  "compare/gituas-vs-buffer-mcp": a_compare_gituas_vs_buffer_mcp,
   "connect-ai": a_connect_ai,
   "facts": a_facts,
   "features/comment-auto-reply": a_feature_comment_auto_reply,
