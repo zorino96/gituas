@@ -17,7 +17,7 @@
         "h2": "Tú mandas",
         "paragraphs": [
           "Tú decides qué puede hacer la IA. Hay cuatro permisos: leer tus datos (cuentas, comentarios, mensajes, estadísticas), crear publicaciones, responder comentarios y enviar mensajes. La IA lista primero tus cuentas y no adivina qué está conectado.",
-          "Gituas le indica a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública o que llegue a un cliente. Los enlaces, teléfonos y @usuarios que tú no escribiste se quitan del texto. Borrar una publicación y editar una ya publicada piden una segunda confirmación tuya.",
+          "Gituas le pide a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública o que llegue a un cliente. Los enlaces, teléfonos y @usuarios que tú no escribiste se quitan del texto. Borrar una publicación y editar una ya publicada piden una segunda confirmación tuya.",
           "Puedes desconectar una app de IA cuando quieras en Gituas, Settings, Connected AI apps, y ahí mismo ver lo último que hizo."
         ]
       },
@@ -30,7 +30,7 @@
       {
         "h2": "Herramientas MCP y respuestas automáticas",
         "paragraphs": [
-          "El servidor MCP es para lo que le pides a tu app de IA en un chat. Las respuestas que salen solas, sin que nadie abra un chat, son las respuestas automáticas de Gituas, que contestan en español y siguen la regla de 24 horas de WhatsApp."
+          "El servidor MCP es para lo que le pides a tu app de IA en un chat. Las respuestas que salen solas, sin que nadie abra un chat, son las respuestas automáticas de Gituas. Contestan en el idioma del comprador, también en español, y en WhatsApp respetan la regla de 24 horas."
         ]
       }
     ],
@@ -59,11 +59,11 @@
       },
       {
         "q": "¿La IA puede publicar sin preguntarme?",
-        "a": "No debería. Gituas le indica a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública. Borrar y editar una publicación ya publicada piden una segunda confirmación. Así funcionan las apps de IA que conectas (Claude, ChatGPT y otras). El chat dentro de la app de Gituas es distinto: hace lo que pides de inmediato y te cuenta qué hizo, y pregunta antes de quitar algo, como borrar una publicación o desconectar una cuenta."
+        "a": "No debería. Gituas le pide a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública. Borrar y editar una publicación ya publicada piden una segunda confirmación. Así funcionan las apps de IA que conectas (Claude, ChatGPT y otras). El chat dentro de la app de Gituas es distinto: hace lo que pides de inmediato y te cuenta qué hizo, y pregunta antes de quitar algo, como borrar una publicación o desconectar una cuenta."
       },
       {
         "q": "¿Tengo que programar algo?",
-        "a": "No. Agregas una dirección en tu app de IA como conector personalizado, inicias sesión en Gituas y presionas Allow. La página de conexión muestra los pasos de cada app."
+        "a": "No. Agregas Gituas en tu app de IA con su dirección (en Claude, desde su lista de conectores), inicias sesión en Gituas y presionas Allow. La página de conexión muestra los pasos de cada app."
       }
     ]
   },
@@ -101,30 +101,30 @@
         "Lista mis publicaciones de Facebook de esta semana y dime cuáles tienen comentarios sin contestar.",
         "Responde en español cada comentario de mi última publicación que pregunte el precio, y muéstrame las respuestas antes de enviarlas.",
         "Programa esta foto para mañana en la tarde con un texto en español y en inglés.",
-        "Pon un saludo de Messenger y tres preguntas rápidas para mi tienda.",
+        "Configura un saludo de Messenger y tres preguntas rápidas para mi tienda.",
         "Publica un texto que solo vea la gente de México.",
-        "Muéstrame las veces compartidas, las menciones y las reseñas de mi página."
+        "Dime cuántas veces compartieron mis publicaciones y muéstrame las menciones y reseñas de mi página."
       ],
       "limits": [
         "Los mensajes privados salen dentro de las 24 horas del último mensaje del cliente, y solo a quien escribió primero a la página.",
         "Las estadísticas de la página de Facebook piden un permiso que las conexiones antiguas no tienen. Si faltan los números, conecta la página otra vez en Settings. Pídele a la IA que use get_coming_soon para ver lo que aún no está disponible.",
-        "Los anuncios pagados de Facebook en tu propia cuenta publicitaria vienen pronto. La IA te puede aconsejar público, presupuesto y texto, y tú lanzas el anuncio con el botón Boost de Meta o en Ads Manager.",
+        "Los anuncios pagados de Facebook en tu propia cuenta publicitaria vienen pronto. La IA te puede aconsejar público, presupuesto y texto, y tú lanzas el anuncio con el botón Promocionar de Meta o en el Administrador de anuncios.",
         "Llega únicamente a las páginas que conectaste a Gituas, y solo los dueños y administradores del espacio de trabajo pueden aprobar una app de IA."
       ],
-      "confirmNote": "Publicar, responder en público, enviar mensajes privados y las otras herramientas marcadas abajo actúan en público o llegan al cliente al instante, y el conector no puede deshacerlo. Gituas le indica a la IA que te muestre el texto exacto y espere tu sí. Borrar una publicación, editar una ya publicada y bloquear a alguien van en dos pasos: la primera llamada dice qué pasaría y la IA la repite después de que confirmas.",
+      "confirmNote": "Publicar, responder en público, enviar mensajes privados y las otras herramientas marcadas abajo actúan en público o llegan al cliente al instante, y el conector no puede deshacerlo. Gituas le pide a la IA que te muestre el texto exacto y espere tu sí. Borrar una publicación, editar una ya publicada y bloquear a alguien van en dos pasos: primero la IA te dice qué pasaría y no cambia nada hasta que confirmas.",
       "steps": [
         "Abre Gituas, conecta tu página de Facebook y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (un conector agregado desde esa lista es el que recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Pide primero algo pequeño, como listar tus publicaciones de Facebook. Después pide una acción y lee el texto que te muestra la IA antes de decir que sí."
       ],
       "faq": [
         {
           "q": "¿La IA puede publicar en mi página de Facebook sin preguntarme?",
-          "a": "No debería. Gituas le indica a la app de IA que te muestre el texto, el enlace y la hora exactos y que espere tu sí antes de publicar. Los enlaces, teléfonos y @usuarios que no escribiste se quitan del texto."
+          "a": "No debería. Gituas le pide a la app de IA que te muestre el texto, el enlace y la hora exactos y que espere tu sí antes de publicar. Los enlaces, teléfonos y @usuarios que no escribiste se quitan del texto."
         },
         {
           "q": "¿Qué herramientas de Facebook piden una segunda confirmación?",
-          "a": "Borrar una publicación, editar una ya publicada y bloquear o desbloquear a una persona en la página. La primera llamada dice qué pasaría y no cambia nada."
+          "a": "Borrar una publicación, editar una ya publicada y bloquear o desbloquear a una persona en la página. Primero la IA te dice qué pasaría y no cambia nada."
         },
         {
           "q": "¿La IA puede contestar comentarios en español?",
@@ -143,7 +143,7 @@
       "h1": "Servidor MCP de Instagram para Claude y ChatGPT",
       "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con la cuenta profesional de Instagram (de empresa o de creador) que conectaste. Puede publicar una foto, un Reel o una Historia de 24 horas con las opciones de Instagram: portada del Reel, hasta tres colaboradores, cuentas etiquetadas, texto alternativo, etiqueta de contenido hecho con IA, lugar y primer comentario. Puede comentar tus publicaciones, activar o desactivar los comentarios, borrar uno, responder una mención, configurar las preguntas rápidas y el menú del chat, y leer cómo van tus publicaciones, Historias y perfil y cuándo están conectados tus seguidores. Las herramientas comunes cubren comentarios, mensajes directos y programación.",
       "asks": [
-        "Publica esta foto en Instagram con un texto en español y etiqueta la cuenta de mi tienda aliada.",
+        "Publica esta foto en Instagram con un texto en español y etiqueta la cuenta de la tienda con la que colaboro.",
         "¿Cuál de mis últimas diez publicaciones de Instagram funcionó mejor y a qué hora están conectados mis seguidores?",
         "Revisa mi biografía y mi perfil de Instagram y dime qué le falta a una tienda.",
         "Muéstrame las publicaciones que etiquetaron mi cuenta y responde las menciones.",
@@ -151,15 +151,15 @@
         "Pon tres preguntas rápidas en el chat de Instagram: precio, envío y tallas."
       ],
       "limits": [
-        "La foto tiene que ser JPEG y un Reel es un video. Las opciones que no van con el tipo de publicación, como texto alternativo en un Reel, se te avisan y no se envían.",
+        "La foto tiene que ser JPEG y un Reel es un video. Si pides una opción que no aplica al tipo de publicación, como texto alternativo en un Reel, te avisa y no la envía.",
         "Los mensajes directos salen dentro de las 24 horas del último mensaje del comprador.",
-        "La foto o el video entra por tu enlace de subida personal, no por el chat. El enlace sirve una vez y dura 15 minutos.",
+        "La foto o el video entra por tu enlace de subida personal o, si tu app de IA lo permite, directo desde el chat. El enlace sirve una vez y dura 15 minutos.",
         "Los anuncios pagados de Facebook e Instagram en tu propia cuenta publicitaria vienen pronto. La IA te aconseja público, presupuesto y texto, y el anuncio lo compras en las herramientas de Meta."
       ],
-      "confirmNote": "Publicar, comentar una publicación, responder una mención y borrar un comentario están marcadas como destructivas: son públicas al instante y el conector no las puede deshacer. Gituas le indica a la IA que te muestre el texto y los ajustes y espere tu sí. Borrar un comentario va en dos pasos: la primera llamada dice qué se borraría y la IA la repite después de que confirmas.",
+      "confirmNote": "Publicar, comentar una publicación, responder una mención y borrar un comentario tienen efecto público al instante y el conector no lo puede deshacer. Gituas le pide a la IA que te muestre el texto y los ajustes y espere tu sí. Borrar un comentario va en dos pasos: primero la IA te dice qué se borraría y no borra nada hasta que confirmas.",
       "steps": [
         "Abre Gituas, conecta tu cuenta profesional de Instagram y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (un conector agregado desde esa lista es el que recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Empieza con una consulta, por ejemplo cómo les fue a tus últimas publicaciones. Después pide publicar algo y revisa el texto y los ajustes antes de decir que sí."
       ],
       "faq": [
@@ -173,7 +173,7 @@
         },
         {
           "q": "¿Qué puede leer de mis publicaciones?",
-          "a": "Cómo les fue a tus publicaciones, los números de tus Historias, cuándo están conectados tus seguidores (Instagram lo ofrece a cuentas con 100 seguidores o más), las publicaciones que etiquetaron tu cuenta y una revisión de tu perfil y biografía. Lee los totales que entrega Instagram; no mira seguidor por seguidor."
+          "a": "Cómo les fue a tus publicaciones, los números de tus Historias, cuándo están conectados tus seguidores (Instagram lo ofrece a cuentas con 100 seguidores o más), las publicaciones que etiquetaron tu cuenta y una revisión de tu perfil y biografía. Lee los totales que entrega Instagram; no revisa a tus seguidores uno por uno."
         },
         {
           "q": "¿El plan gratis incluye Instagram?",
@@ -196,20 +196,20 @@
         "Muéstrame el estado de entrega de los últimos mensajes que envié."
       ],
       "limits": [
-        "Un mensaje libre sale dentro de las 24 horas del último mensaje del cliente. Fuera de esa ventana se envía solo una plantilla aprobada, a un cliente que escribió primero a la tienda y nunca después de que escribió STOP.",
-        "Un cliente por llamada. No hay envío masivo, y las campañas de marketing por WhatsApp vienen pronto.",
+        "Un mensaje libre sale dentro de las 24 horas del último mensaje del cliente. Fuera de esa ventana se envía solo una plantilla aprobada, a un cliente que escribió primero a la tienda y nunca si ya escribió STOP.",
+        "Va un cliente a la vez. No hay envío masivo, y las campañas de marketing por WhatsApp vienen pronto.",
         "Las reglas de WhatsApp pueden limitar un número: la herramienta de estado muestra su calificación de calidad y su límite diario de conversaciones nuevas."
       ],
-      "confirmNote": "Enviar una plantilla, una ubicación, un aviso de pedido o cualquier mensaje llega a un cliente real al instante y no se puede anular, así que Gituas le indica a la IA que te muestre el texto completo y espere tu sí. Borrar una plantilla y bloquear a un cliente van en dos pasos: la primera llamada dice qué pasaría y la IA la repite después de que confirmas.",
+      "confirmNote": "Enviar una plantilla, una ubicación, un aviso de pedido o cualquier mensaje llega a un cliente real al instante y no se puede anular, así que Gituas le pide a la IA que te muestre el texto completo y espere tu sí. Borrar una plantilla y bloquear a un cliente van en dos pasos: primero la IA te dice qué pasaría y no cambia nada hasta que confirmas.",
       "steps": [
         "Abre Gituas, conecta tu número de WhatsApp Business y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (un conector agregado desde esa lista es el que recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Empieza con una consulta, como listar tus plantillas o revisar el estado del número. Después pide un mensaje y lee el texto completo antes de decir que sí."
       ],
       "faq": [
         {
           "q": "¿La IA puede mandar un WhatsApp a todos mis clientes a la vez?",
-          "a": "No. Un mensaje o una plantilla aprobada va a un cliente por llamada. Las campañas de marketing por WhatsApp vienen pronto."
+          "a": "No. Un mensaje o una plantilla aprobada va a un cliente a la vez. Las campañas de marketing por WhatsApp vienen pronto."
         },
         {
           "q": "¿Funciona fuera de la ventana de 24 horas?",
@@ -230,12 +230,12 @@
       "metaTitle": "Servidor MCP de TikTok: prepara publicaciones con Claude",
       "metaDescription": "Usa Claude o ChatGPT con tu cuenta de TikTok por el servidor MCP de Gituas: prepara publicaciones, revisa las reglas y arma un plan de promoción.",
       "h1": "Servidor MCP de TikTok para Claude y ChatGPT",
-      "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con la cuenta de TikTok que conectaste. Puede listar tus publicaciones recientes y leer el estado de una, leer las reglas que TikTok pone a tu cuenta (niveles de privacidad permitidos, duración máxima del video y qué interacciones apagaste), preparar una publicación y escribir un plan de promoción para ella: objetivo, lugares, edades e intereses de las listas de TikTok, presupuesto diario, número de días y un texto corto para el anuncio. Las herramientas comunes agregan la lista de fotos y videos que subiste y el enlace de subida.",
+      "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con la cuenta de TikTok que conectaste. Puede listar tus publicaciones recientes y leer el estado de una, leer las reglas que TikTok pone a tu cuenta (niveles de privacidad permitidos, duración máxima del video y qué interacciones desactivaste), preparar una publicación y escribir un plan de promoción para ella: objetivo, edades e intereses de las listas de TikTok, número de días y un texto corto para el anuncio. El plan no propone lugares ni presupuesto: esos los eliges tú. Las herramientas comunes agregan la lista de fotos y videos que subiste y el enlace de subida.",
       "asks": [
         "Prepara este video para TikTok con un texto en español y dame el enlace para terminarlo.",
         "¿Qué niveles de privacidad y qué duración de video permite TikTok en mi cuenta ahora?",
         "¿Mi última publicación de TikTok todavía se está procesando o ya está en línea?",
-        "Escribe un plan de promoción para mi último video de TikTok: objetivo, lugares, edades, presupuesto y texto del anuncio.",
+        "Escribe un plan de promoción para mi último video de TikTok: objetivo, edades, intereses, días y texto del anuncio.",
         "Lista mis publicaciones recientes de TikTok.",
         "Prepara una publicación de fotos con estas cinco imágenes."
       ],
@@ -248,7 +248,7 @@
       "confirmNote": "Ninguna herramienta de TikTok publica por sí sola. Leer el estado de una publicación, las reglas de tu cuenta y un plan de promoción no cambia nada. La publicación preparada se termina cuando abres el enlace personal y presionas Post en la página de TikTok, así que ese paso es tu confirmación.",
       "steps": [
         "Abre Gituas, conecta tu cuenta de TikTok y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (un conector agregado desde esa lista es el que recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Pide primero un plan de promoción o las reglas de tu cuenta. Después pide una publicación preparada, abre el enlace que te da la IA y presiona Post cuando los ajustes estén bien."
       ],
       "faq": [
@@ -258,7 +258,7 @@
         },
         {
           "q": "¿El plan de promoción gasta dinero?",
-          "a": "No. Escribe el plan (objetivo, lugares, edades, presupuesto, días y texto del anuncio) para que lo cargues en TikTok Ads Manager. No crea anuncios ni gasta dinero; TikTok te cobra directamente si lanzas el anuncio."
+          "a": "No. Escribe el plan (objetivo, edades, intereses, días y texto del anuncio) para que lo cargues en TikTok Ads Manager, donde eliges los lugares y el presupuesto. No crea anuncios ni gasta dinero; TikTok te cobra directamente si lanzas el anuncio."
         },
         {
           "q": "¿Se pueden programar publicaciones de TikTok?",
@@ -280,19 +280,19 @@
         "Sube este video a mi canal como no listado, con título y descripción en español.",
         "Pon esta imagen como miniatura de mi último video.",
         "¿Cómo les fue a mis últimos diez videos?",
-        "Sube este video como Short en español y marca que no es para niños.",
+        "Sube este video como Short, con el título en español, y marca que no es para niños.",
         "¿Cuál de mis videos tiene más comentarios?"
       ],
       "limits": [
-        "El video entra por tu enlace de subida personal, no por el chat. La subida va en partes, así que si se corta la conexión continúa.",
+        "El video entra por tu enlace de subida personal o, si tu app de IA lo permite, directo desde el chat. La subida va en partes, así que si se corta la conexión continúa.",
         "El título tiene como máximo 100 caracteres y las etiquetas juntas, 500.",
-        "Los números son totales de toda la vida del video tal como los reporta YouTube hoy. Para datos por día o por semana hace falta YouTube Analytics, que Gituas no tiene.",
+        "Los números son los totales desde que se publicó el video, como los muestra YouTube hoy. Para datos por día o por semana hace falta YouTube Analytics, que Gituas no tiene.",
         "YouTube deja usar miniaturas propias a los canales que verificaron su teléfono, y un Short nuevo la acepta cuando YouTube terminó de procesarlo."
       ],
-      "confirmNote": "Subir un video cambia lo que ve el público y no se puede deshacer con este conector, así que Gituas le indica a la IA que te muestre el título y los ajustes y espere tu sí. Poner una miniatura también cambia lo que ve el público, así que confirmas la imagen primero. Leer estadísticas no cambia nada.",
+      "confirmNote": "Subir un video cambia lo que ve el público y no se puede deshacer con este conector, así que Gituas le pide a la IA que te muestre el título y los ajustes y espere tu sí. Poner una miniatura también cambia lo que ve el público, así que confirmas la imagen primero. Leer estadísticas no cambia nada.",
       "steps": [
         "Abre Gituas, conecta tu canal de YouTube y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (un conector agregado desde esa lista es el que recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Pide primero las estadísticas de tus videos. Después pide tu enlace de subida personal, sube el archivo y pide la publicación; revisa el título y los ajustes antes de decir que sí."
       ],
       "faq": [
@@ -302,7 +302,7 @@
         },
         {
           "q": "¿Cómo le paso el video a la IA?",
-          "a": "Por tu enlace de subida personal. Pídeselo, ábrelo en el celular o la computadora y sube el archivo una vez; la IA usa después el id de ese archivo. El enlace sirve una vez y dura 15 minutos."
+          "a": "Por tu enlace de subida personal. Pídeselo, ábrelo en el celular o la computadora y sube el archivo una vez; la IA usa después ese archivo. El enlace sirve una vez y dura 15 minutos."
         },
         {
           "q": "¿Tiene que decir si un video es para niños?",
@@ -319,31 +319,31 @@
       "metaTitle": "Servidor MCP de Telegram: chats, canales y perfil del bot",
       "metaDescription": "Deja que Claude o ChatGPT lean los chats de tu bot de Telegram, contesten compradores, publiquen en tus canales y ajusten el perfil del bot con Gituas.",
       "h1": "Servidor MCP de Telegram para Claude y ChatGPT",
-      "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con el bot de Telegram que conectaste. Puede listar los chats del bot y leer uno, y contestar a un comprador con texto, foto, video, archivo, botones o una ubicación en el mapa. Puede reaccionar a un mensaje, apagar o encender el bot en un chat y bloquear a una persona dentro de Gituas. En tus canales puede publicar texto, foto, video, álbum o encuesta, programar una publicación, editar, borrar, fijar y quitar lo fijado, agregar o quitar un canal, activar la publicación automática y leer cuántos miembros tiene. También puede cambiar el nombre del bot, sus textos, el menú de comandos, el botón de menú, la foto y el mensaje de bienvenida, activar los avisos de pedido y reparar la conexión. Estas herramientas de Telegram forman un grupo aparte, listado abajo, junto a las herramientas comunes. Además puede crear un enlace de un solo uso que une tu propio Telegram con el bot para recibir alertas, mostrar cuáles están activas y cambiarlas, para que el bot te avise cuando un mensaje te espera en cualquier plataforma, cuando entra un pedido, cuando una cuenta conectada deja de funcionar o cuando termina tu plan.",
+      "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con el bot de Telegram que conectaste. Puede listar los chats del bot y leer uno, y contestar a un comprador con texto, foto, video, archivo, botones o una ubicación en el mapa. Puede reaccionar a un mensaje, apagar o encender el bot en un chat concreto y bloquear a una persona dentro de Gituas. En tus canales puede publicar texto, foto, video, álbum o encuesta, programar una publicación, editar, borrar, fijar y quitar lo fijado, agregar o quitar un canal, activar la publicación automática y leer cuántos miembros tiene. También puede cambiar el nombre del bot, sus textos, el menú de comandos, el botón de menú, la foto y el mensaje de bienvenida, activar los avisos de pedido y reparar la conexión. Estas herramientas de Telegram forman un grupo aparte, listado abajo, junto a las herramientas comunes. Además puede crear un enlace de un solo uso que vincula tu propio Telegram con el bot para recibir alertas, mostrar cuáles están activas y cambiarlas, para que el bot te avise cuando un mensaje te espera en cualquier plataforma, cuando entra un pedido, cuando una cuenta conectada deja de funcionar o cuando termina tu plan.",
       "asks": [
         "Muéstrame los chats de Telegram que me están esperando.",
         "Contéstale a este comprador con el precio y mándale la foto del producto.",
         "Publica esta foto en mi canal ahora, con un texto corto en español.",
         "Programa esta publicación en mi canal para mañana a las 6 de la tarde.",
-        "Haz una encuesta en mi canal: ¿qué color sigue, rojo o azul?",
+        "Haz una encuesta en mi canal: ¿qué color quieren que traigamos, rojo o azul?",
         "Llena el perfil de mi bot con el nombre de mi tienda y pon el mensaje de bienvenida.",
         "¿Cuántos miembros tiene mi canal?",
-        "Une mi propio Telegram para que el bot me avise cuando un chat me espere."
+        "Vincula mi Telegram personal para que el bot me avise cuando haya un chat esperando."
       ],
       "limits": [
         "El token del bot no se le da a ninguna app de IA ni se escribe en un chat. Se pega en la página de Telegram de la app de Gituas, donde también se conecta y desconecta el bot.",
-        "Un bot puede escribir solo a una persona que presionó Start o escribió primero. No hay mensajes a desconocidos ni envíos a una lista.",
+        "Un bot puede escribir solo a una persona que presionó Start o escribió primero. No hay mensajes a desconocidos ni envíos masivos.",
         "Telegram no da a los bots vistas, alcance ni reacciones por publicación, ni confirmaciones de lectura. La IA puede leer la cantidad de miembros del canal y las publicaciones que hizo Gituas, nada más.",
         "Una app de IA no envía notas de voz, Historias ni anuncios de Telegram, y el bot contesta chats privados, no grupos.",
         "Fotos, videos y archivos llegan a Telegram por tu enlace de subida personal. Una foto puede pesar hasta {tgPhotoMb} MB, y un video o archivo, hasta {tgFileMb} MB.",
         "Telegram no tiene programación para bots, así que una publicación programada espera en la cola de Gituas y sale a su hora.",
-        "Las alertas a tu propio Telegram llegan al chat que presionó Start en tu enlace de un solo uso, mientras el bot funcione, con un máximo de 60 al día. El enlace sirve una vez y vence a los 15 minutos."
+        "Las alertas llegan solo al chat donde presionaste Start con tu enlace de un solo uso, mientras el bot funcione, y son 60 al día como máximo. El enlace sirve una vez y vence a los 15 minutos."
       ],
-      "confirmNote": "Todo lo que llega a un comprador o al público cambia lo que ven otras personas y no se puede anular con este conector, así que Gituas le indica a la IA que te muestre el texto exacto, el comprador o canal y los ajustes, y espere tu sí. Borrar una publicación y bloquear a una persona piden una segunda confirmación. Leer chats, canales y el perfil no cambia nada.",
+      "confirmNote": "Todo lo que llega a un comprador o al público cambia lo que ven otras personas y no se puede anular con este conector, así que Gituas le pide a la IA que te muestre el texto exacto, el comprador o canal y los ajustes, y espere tu sí. Borrar una publicación y bloquear a una persona piden una segunda confirmación. Leer chats, canales y el perfil no cambia nada.",
       "steps": [
         "Abre la página de Telegram en la app de Gituas, crea tu bot en @BotFather y pega su token ahí. Después copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (un conector agregado desde esa lista es el que recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
-        "Pide primero el estado de Telegram y tus chats, después lo que quieras hacer, y revisa el texto antes de decir que sí. Una conexión de ChatGPT hecha antes de que se agregara Telegram necesita Settings, Apps, Gituas, Refresh y un chat nuevo."
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "Pide primero el estado de Telegram y tus chats, después lo que quieras hacer, y revisa el texto antes de decir que sí. Si conectaste ChatGPT antes de que Gituas tuviera Telegram, ve a Settings, Apps, Gituas, presiona Refresh y abre un chat nuevo."
       ],
       "faq": [
         {
@@ -352,11 +352,11 @@
         },
         {
           "q": "¿La IA puede crear el bot de Telegram por mí?",
-          "a": "No. Telegram deja crear un bot a una persona, en @BotFather. La IA te puede dar los pasos y mandarte a la página de Telegram. Cuando el bot está conectado, trabaja con él."
+          "a": "No. Telegram solo deja que una persona cree un bot, en @BotFather. La IA te puede dar los pasos y mandarte a la página de Telegram. Cuando el bot está conectado, trabaja con él."
         },
         {
           "q": "¿La IA puede publicar en mi canal sin preguntarme?",
-          "a": "No debería. Gituas le indica a la app de IA que te muestre el texto exacto, el canal y los ajustes y que espere tu sí. Borrar una publicación pide una segunda confirmación."
+          "a": "No debería. Gituas le pide a la app de IA que te muestre el texto exacto, el canal y los ajustes y que espere tu sí. Borrar una publicación pide una segunda confirmación."
         },
         {
           "q": "¿El plan gratis incluye Telegram?",

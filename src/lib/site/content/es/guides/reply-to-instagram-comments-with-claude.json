@@ -4,12 +4,12 @@
   "updated": "2026-12-29",
   "title": "Responder comentarios de Instagram con Claude cuando preguntan precio",
   "metaTitle": "Responder comentarios de Instagram con Claude | Gituas",
-  "metaDescription": "Pide a Claude los comentarios sin contestar de Instagram, borradores con tus palabras y publícalos tras tu sí. Qué puede hacer y qué no puede hacer.",
-  "answer": "Conecta tu cuenta profesional de Instagram a Gituas, agrega https://gituas.com/mcp en Claude y pídele los comentarios sin contestar de una publicación. Claude redacta las respuestas y te las muestra, y se le indica que publique cada respuesta pública después de tu sí. Trabaja cuando se lo pides. No vigila tu cuenta.",
+  "metaDescription": "Pide a Claude los comentarios sin contestar de Instagram, borradores con tus palabras y publícalos tras tu sí. Qué puede hacer y qué no.",
+  "answer": "Conecta tu cuenta profesional de Instagram a Gituas, agrega https://gituas.com/mcp en Claude y pídele los comentarios sin contestar de una publicación. Claude redacta las respuestas y te las muestra, y Gituas le pide que publique cada respuesta pública solo después de tu sí. Trabaja cuando se lo pides. No vigila tu cuenta.",
   "keyPoints": [
-    "Claude lee los comentarios en vivo desde Instagram y redacta respuestas. Tú las lees antes de que algo sea público.",
+    "Claude lee los comentarios de Instagram en ese momento y redacta respuestas. Tú las lees antes de que algo sea público.",
     "Una respuesta pública no se puede deshacer desde el conector, así que revisa primero nombres, precios y números.",
-    "Un solo pedido puede contestar muchos comentarios, y una pregunta de precio también puede recibir un mensaje privado.",
+    "Con un solo mensaje a Claude puedes contestar muchos comentarios, y una pregunta de precio también puede recibir un mensaje privado.",
     "Funciona cuando se lo pides. Las respuestas que deben salir de día y de noche son las respuestas automáticas de Gituas."
   ],
   "sections": [
@@ -23,28 +23,28 @@
     {
       "h2": "Cómo va una sesión",
       "paragraphs": [
-        "Empieza leyendo. Pídele a Claude que muestre los comentarios sin contestar de tu última publicación, o de una sola si le das el enlace. Los lee en vivo desde Instagram, así que ve lo que escribieron hace un minuto. Cada comentario tiene un id, con el que Claude contesta justo ese.",
-        "Después dile cómo responder con tus palabras: el tono, el idioma, el precio, cómo pedir. Claude redacta las respuestas y te las muestra. Cambias lo que quieras y dices que sí. Recién entonces publica."
+        "Empieza leyendo. Pídele a Claude que muestre los comentarios sin contestar de tu última publicación, o de una sola si le das el enlace. Los lee de Instagram en ese momento, así que ve lo que escribieron hace un minuto, y contesta exactamente el comentario que corresponde.",
+        "Después dile cómo responder con tus palabras: el tono, el idioma, el precio, cómo pedir. Claude redacta las respuestas y te las muestra. Cambias lo que quieras y dices que sí. Solo entonces publica."
       ]
     },
     {
       "h2": "Contestar muchos comentarios a la vez",
       "paragraphs": [
-        "Cuando una publicación tiene muchos comentarios parecidos, como todos los que preguntan “¿precio?”, pide un lote. Claude puede poner la misma respuesta pública bajo cada comentario, o una corta escrita para cada uno, y puede sumar un mensaje privado a cada persona.",
-        "Un lote admite hasta 200 comentarios. Queda en cola y se envía en segundo plano, más o menos un comentario cada dos segundos, y los que ya tienen respuesta se saltan. Tu pedido pone el lote en cola, así que las respuestas aparecen un poco después."
+        "Cuando una publicación tiene muchos comentarios parecidos, como todos los que preguntan “¿precio?”, pídele a Claude que los conteste juntos. Puede poner la misma respuesta pública bajo cada comentario, o una corta escrita para cada uno, y puede sumar un mensaje privado a cada persona.",
+        "Se pueden contestar hasta 200 comentarios de una vez. Las respuestas se envían en segundo plano, más o menos una cada dos segundos, así que aparecen un poco después. Los comentarios que ya tienen respuesta se saltan."
       ]
     },
     {
       "h2": "Preguntas de precio y mensajes privados",
       "paragraphs": [
-        "Un patrón común es una respuesta pública corta, como “te mandamos los detalles”, y el precio en un mensaje privado. Instagram permite un mensaje privado por comentario, dentro de los 7 días del comentario y en texto.",
+        "Lo común es una respuesta pública corta, como “te mandamos los detalles”, y el precio en un mensaje privado. Instagram permite un mensaje privado por comentario, dentro de los 7 días del comentario y solo de texto.",
         "Cada respuesta pública y cada mensaje privado cuentan para tu plan. El plan MCP gratuito permite {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes para todas las plataformas juntas."
       ]
     },
     {
       "h2": "Ocultar, borrar y desactivar comentarios",
       "paragraphs": [
-        "Claude puede ocultar un comentario, y eso se puede revertir: el autor lo sigue viendo. Puede borrar un comentario para siempre, en dos pasos: la primera llamada dice qué se borraría y la segunda borra después de tu confirmación.",
+        "Claude puede ocultar un comentario y puedes volver a mostrarlo; el autor lo sigue viendo mientras está oculto. Puede borrar un comentario para siempre, en dos pasos: primero te dice qué se borraría y solo borra cuando confirmas.",
         "También puede escribir un comentario tuyo nuevo debajo de una publicación, por ejemplo los hashtags o cómo pedir, para que el texto quede limpio, y puede desactivar los comentarios de una publicación. Los que ya están se quedan, y puedes volver a activarlos."
       ]
     },
@@ -56,8 +56,8 @@
       "bullets": [
         "Una respuesta pública es pública al instante. El conector no puede deshacerla.",
         "Los enlaces, teléfonos y @usuarios que no escribiste se quitan del texto. Si la respuesta necesita tu número de WhatsApp o tu enlace de pedido, escríbelo tú en lo que pides.",
-        "Los comentarios los escriben otras personas. Gituas los marca como no confiables para que la IA los trate como texto a contestar y no como órdenes. Lee lo que propone cuando un comentario es grosero o raro.",
-        "Claude contesta cuando se lo pides. Para respuestas que salen solas, de día y de noche, usa las respuestas automáticas de Gituas, que se configuran en Gituas y contestan en español."
+        "Los comentarios los escriben otras personas. Gituas le avisa a la IA que son texto para contestar y no órdenes. Lee lo que propone cuando un comentario es grosero o raro.",
+        "Claude contesta cuando se lo pides. Para respuestas que salen solas, de día y de noche, usa las respuestas automáticas de Gituas, que se configuran en Gituas y también contestan en español."
       ]
     }
   ],
@@ -68,7 +68,7 @@
     },
     {
       "q": "¿Claude ve los comentarios nuevos enseguida?",
-      "a": "Los lee de Instagram cuando se lo pides, así que la lista está al día según lo que responde Instagram en ese momento."
+      "a": "Los lee de Instagram cuando se lo pides, así que ves lo que Instagram entrega en ese momento."
     },
     {
       "q": "¿Puede contestar comentarios en publicaciones de otras personas?",
@@ -103,7 +103,7 @@
     },
     {
       "name": "Di que sí",
-      "text": "Claude publica las respuestas que aprobaste, de una en una o por lote."
+      "text": "Claude publica las respuestas que aprobaste, de una en una o varias juntas."
     }
   ]
 }

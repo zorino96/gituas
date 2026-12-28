@@ -9,7 +9,7 @@
   "keyPoints": [
     "Una hora sin zona horaria se lee en la de tu espacio de trabajo, la que aparece en Settings en la app de Gituas.",
     "Facebook e Instagram se pueden programar. Claude no puede programar YouTube: eso se hace en la app de Gituas. Programar TikTok viene pronto.",
-    "Puedes listar las publicaciones en espera desde Claude, pero la cancelas en la app de Gituas.",
+    "Puedes listar las publicaciones en espera desde Claude, pero para cancelar una vas a la app de Gituas.",
     "Cada publicación programada cuenta dentro del cupo mensual de publicaciones de tu plan."
   ],
   "sections": [
@@ -17,14 +17,14 @@
       "h2": "Lo que necesitas",
       "paragraphs": [
         "Una página de Facebook o una cuenta profesional de Instagram conectada a Gituas y una app de IA compatible con MCP, como Claude. Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow, con el permiso de crear publicaciones.",
-        "La foto o el video llega a Gituas por tu enlace de subida personal, no por el chat. Pídele el enlace a Claude, ábrelo y elige el archivo. El enlace sirve una vez y dura 15 minutos, así que un carrusel necesita un enlace por archivo. La foto para Instagram tiene que ser JPEG."
+        "La foto o el video llega a Gituas por tu enlace de subida personal o, si tu app de IA lo permite, directo desde el chat. Pídele el enlace a Claude, ábrelo y elige el archivo. El enlace sirve una vez y dura 15 minutos, así que un carrusel necesita un enlace por archivo. La foto para Instagram tiene que ser JPEG."
       ]
     },
     {
-      "h2": "Programar en un solo pedido",
+      "h2": "Programar con un solo mensaje",
       "paragraphs": [
-        "Dile a Claude qué publicar, dónde y cuándo: por ejemplo, programa esta foto en mi página de Facebook y en Instagram mañana a las 19:00 con un texto en español. A Claude se le indica que te muestre el texto, las cuentas y la hora exacta, y que programe después de tu sí.",
-        "La hora puede ser de 10 minutos a 30 días antes. Claude la escribe en formato ISO 8601, como 2027-01-20T19:00. Sin zona horaria, Gituas la lee en la de tu espacio de trabajo, la que muestra Settings en la app. Si quieres otra zona, pídele a Claude que la escriba con su diferencia horaria."
+        "Dile a Claude qué publicar, dónde y cuándo: por ejemplo, programa esta foto en mi página de Facebook y en Instagram mañana a las 19:00 con un texto en español. Gituas le pide a Claude que te muestre el texto, las cuentas y la hora exacta, y que programe solo después de tu sí.",
+        "La hora puede ser de 10 minutos a 30 días antes. Claude la escribe así: 2027-01-20T19:00. Si no dices la zona horaria, Gituas usa la de tu espacio de trabajo, la que muestra Settings en la app. Si quieres otra zona, pídele a Claude que la escriba con su diferencia horaria."
       ]
     },
     {
@@ -55,14 +55,14 @@
       "h2": "Elige una hora que le sirva a tu público",
       "paragraphs": [
         "Claude puede leer cuándo están conectados tus seguidores de Instagram: el promedio de conectados en cada hora del día y las tres horas con más gente. Instagram lo ofrece a cuentas con 100 seguidores o más, no a todas, y no indica la zona horaria de esas horas, así que tómalas como aproximadas.",
-        "Después haz la cuenta. Cada publicación programada cuenta en tu cupo. El plan MCP gratuito permite {mcpFree} publicaciones al mes para todas las plataformas juntas; MCP Unlimited no tiene tope mensual, cuesta US${usd:MCP} al mes y viene incluido en los planes Pro y Max."
+        "Ten presente tu cupo, porque cada publicación programada cuenta. El plan MCP gratuito permite {mcpFree} publicaciones al mes para todas las plataformas juntas; MCP Unlimited no tiene tope mensual, cuesta US${usd:MCP} al mes y viene incluido en los planes Pro y Max."
       ]
     }
   ],
   "faq": [
     {
       "q": "¿En qué zona horaria se programa?",
-      "a": "Una hora sin zona se toma en la zona de tu espacio de trabajo, la que muestra Settings en la app de Gituas. Si das la diferencia horaria o una Z, se usa esa. Las listas de programadas también usan la zona del espacio de trabajo."
+      "a": "Una hora sin zona se toma en la zona de tu espacio de trabajo, la que muestra Settings en la app de Gituas. Si dices la zona horaria o la diferencia horaria, se usa esa. Las listas de programadas también usan la zona del espacio de trabajo."
     },
     {
       "q": "¿Con cuánta anticipación puedo programar?",

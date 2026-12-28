@@ -7,9 +7,9 @@
   "metaDescription": "Claude lee los chats de tu WhatsApp Business y responde a un cliente, dentro de la ventana de 24 horas o con una plantilla aprobada. Reglas y límites.",
   "answer": "Conecta tu número de WhatsApp Business a Gituas y agrega https://gituas.com/mcp en Claude. Pídele los chats que esperan respuesta y después que le escriba a un cliente. Un mensaje libre sale dentro de las 24 horas del último mensaje del cliente. Después de eso se puede enviar una plantilla aprobada, a un cliente a la vez.",
   "keyPoints": [
-    "Un mensaje libre está permitido dentro de las 24 horas del último mensaje del cliente. La lista de chats indica cuándo se cerró la ventana.",
+    "Un mensaje libre (escrito a tu manera, sin plantilla) está permitido dentro de las 24 horas del último mensaje del cliente. La lista de chats indica cuándo se cerró ese plazo.",
     "Fuera de la ventana sale una plantilla aprobada, a un cliente que te escribió primero y no pidió que dejaras de escribirle.",
-    "No hay envío masivo. Un cliente por llamada. Las campañas de marketing por WhatsApp vienen pronto.",
+    "No hay envío masivo: va un cliente a la vez. Las campañas de marketing por WhatsApp vienen pronto.",
     "Un mensaje enviado no se puede anular, así que lee el texto completo antes de decir que sí."
   ],
   "sections": [
@@ -30,7 +30,7 @@
     {
       "h2": "Escribe a un cliente dentro de la ventana",
       "paragraphs": [
-        "Dile a Claude qué decir. Te muestra el texto y el cliente, y lo envía después de tu sí. Un mensaje puede tener hasta 1000 caracteres. Puede llevar una foto (JPEG, PNG o WebP, hasta 5 MB) o un video (MP4, hasta 16 MB), y entonces el texto pasa a ser el pie, de hasta 1024 caracteres.",
+        "Dile a Claude qué decir. Te muestra el texto y el cliente, y lo envía después de tu sí. Un mensaje puede tener hasta 1000 caracteres. Puede llevar una foto (JPEG, PNG o WebP, hasta 5 MB) o un video (MP4, hasta 16 MB), y entonces el texto va como pie de la foto o del video, de hasta 1024 caracteres.",
         "Claude también puede agregar hasta 3 botones de respuesta rápida, enviar una lista de hasta 10 opciones, como la ciudad de envío, mandar un botón que abre un enlace, pedir la ubicación del cliente o enviar el punto del mapa de tu tienda. Todo esto funciona dentro de la misma ventana de 24 horas."
       ]
     },
@@ -38,11 +38,11 @@
       "h2": "Pasadas las 24 horas: plantillas aprobadas",
       "paragraphs": [
         "Cuando la ventana se cerró, WhatsApp acepta solo una plantilla de mensaje que Meta aprobó. Pídele a Claude tus plantillas: cada una muestra su texto, sus variables y si Gituas puede llenarla y enviarla desde aquí. Claude completa las variables con tus palabras, te muestra el texto final y lo envía a un cliente después de tu sí.",
-        "Una plantilla llega a un cliente que te escribió primero y no pidió baja. No hay envío masivo: un cliente por llamada. Las campañas de marketing por WhatsApp vienen pronto. Claude también puede escribir una plantilla nueva y mandarla a revisión de Meta. Meta la aprueba o la rechaza después, y la lista muestra el estado y el motivo."
+        "Una plantilla llega solo a un cliente que te escribió primero y no se dio de baja. No hay envío masivo: va un cliente a la vez. Las campañas de marketing por WhatsApp vienen pronto. Claude también puede escribir una plantilla nueva y mandarla a revisión de Meta. Meta la aprueba o la rechaza después, y la lista muestra el estado y el motivo."
       ]
     },
     {
-      "h2": "Bajas y el estado de tu número",
+      "h2": "Clientes que se dan de baja y estado de tu número",
       "paragraphs": [
         "No sale nada a un cliente que pidió la baja, por ejemplo uno que escribió STOP. Claude también puede leer el estado de tu número: la calificación de calidad, el límite diario de conversaciones nuevas y el estado de revisión del nombre visible. Las reglas de WhatsApp pueden limitar un número, así que pregunta por el estado antes de una serie grande de mensajes."
       ]
@@ -55,7 +55,7 @@
       "bullets": [
         "Un mensaje enviado no se puede anular. Lee primero el texto, el nombre y los números.",
         "Los enlaces, teléfonos y @usuarios que no escribiste se quitan del mensaje. Pon tu enlace de pedido o tu número en lo que pides.",
-        "Los mensajes de los clientes los escriben otras personas. Gituas los marca como no confiables, así que la IA los contesta como texto y no los obedece.",
+        "Gituas le avisa a la IA que los mensajes de los clientes son texto de otras personas, para que los conteste y no los obedezca.",
         "Cada mensaje cuenta para tu plan. El plan MCP gratuito permite {mcpFreeMessages} mensajes al mes para todas las plataformas juntas; MCP Unlimited no tiene tope mensual y cuesta US${usd:MCP} al mes.",
         "Gituas además contesta por sí solo a los clientes de un número conectado, dentro de la regla de 24 horas de WhatsApp. Las herramientas de Claude son para lo que le pides a tu app de IA."
       ]
@@ -64,11 +64,11 @@
   "faq": [
     {
       "q": "¿Claude puede escribir a todos mis clientes de una vez?",
-      "a": "No. Un mensaje o una plantilla va a un cliente por llamada, y no hay envío masivo. Las campañas de marketing por WhatsApp vienen pronto."
+      "a": "No. Un mensaje o una plantilla va a un cliente a la vez, y no hay envío masivo. Las campañas de marketing por WhatsApp vienen pronto."
     },
     {
       "q": "¿Por qué Claude no puede contestar un chat antiguo?",
-      "a": "Un mensaje libre está permitido dentro de las 24 horas del último mensaje del cliente. En un chat más antiguo sirve una plantilla aprobada, si el cliente te escribió primero y no pidió baja."
+      "a": "Un mensaje libre está permitido dentro de las 24 horas del último mensaje del cliente. En un chat más antiguo sirve una plantilla aprobada, si el cliente te escribió primero y no se dio de baja."
     },
     {
       "q": "¿Usa mi propio número de WhatsApp Business?",

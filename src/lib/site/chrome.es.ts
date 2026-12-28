@@ -20,14 +20,14 @@ const either = (u: Units) => `unas ${num(u.replies)} respuestas con IA o unos ${
 const units = (f: PricingFacts, plan: AiPlan): Units => f.plans.find((r) => r.plan === plan)?.units ?? { replies: 0, videos: 0 };
 const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`);
 
-const offerLine = `Precio de lanzamiento: los primeros ${num(MCP_LAUNCH_SEATS)} clientes que pagan dan ${usd(MCP_USD.UNLIMITED)} por su primer mes. Después son ${usd(MCP_LATER_USD)} al mes.`;
+const offerLine = `Precio de lanzamiento: los primeros ${num(MCP_LAUNCH_SEATS)} negocios que lo contraten pagan ${usd(MCP_USD.UNLIMITED)} por el primer mes. Después son ${usd(MCP_LATER_USD)} al mes.`;
 const yearLine = `Anual: ${usd(MCP_USD[MCP_YEAR_PLAN])} al año, con un mes gratis.`;
 
 const PLAN_NAMES: Record<AiPlan, string> = { FREE: "Gratis", BASIC: "Básico", PRO: "Pro", MAX: "Max" };
 
 /** The honest note about what is not in Spanish: under the main button, on pricing and on the connect page. */
 const appNote =
-  "Este sitio está en español; por ahora la aplicación, los correos y la página de pago están en inglés. El bot automático sí contesta comentarios y mensajes en español y portugués. Desde Claude o ChatGPT puedes pedir y publicar en español.";
+  "Este sitio está en español; por ahora la aplicación, los correos y la página de pago están en inglés. Las respuestas automáticas a comentarios y mensajes sí salen en español y portugués. Con Claude o ChatGPT puedes pedir las cosas y publicar en español.";
 const legalNote = "La política de privacidad, los términos y la eliminación de datos están publicados en inglés.";
 
 export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
@@ -51,7 +51,7 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
   },
   about: {
     metaTitle: "Acerca de Gituas: un asistente de IA para vendedores",
-    metaDescription: "Para quién es Gituas, cómo ayuda a quienes venden por redes sociales, cómo contactar al equipo y con qué empresas no tiene relación ni respaldo.",
+    metaDescription: "Para quién es Gituas, cómo ayuda a quienes venden por redes sociales, cómo contactar al equipo y de qué grandes empresas es independiente.",
     title: "Acerca de Gituas",
     paragraphs: [
       "Gituas es una herramienta con IA para manejar las redes sociales de creadores, tiendas y negocios de cualquier país. Publica y programa en Facebook, Instagram, TikTok, YouTube y canales de Telegram, en su app crea imágenes con IA, contesta comentarios y mensajes y toma pedidos. Funciona en la web y dentro de Claude, ChatGPT y otras apps de IA por medio de MCP.",
@@ -63,10 +63,10 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
   },
   pricing: {
     metaTitle: "Precios de Gituas: planes de IA, recargas y MCP",
-    metaDescription: (f) => `Gituas empieza gratis y sin límite de tiempo. Básico ${usd(price(f, "BASIC"))} al mes, Pro ${usd(price(f, "PRO"))} y Max ${usd(price(f, "MAX"))}. Paga con tarjeta Visa, Mastercard u otra de crédito.`,
+    metaDescription: (f) => `Gituas tiene un plan gratis sin límite de tiempo. Básico ${usd(price(f, "BASIC"))} al mes, Pro ${usd(price(f, "PRO"))} y Max ${usd(price(f, "MAX"))}. Paga con tarjeta Visa, Mastercard u otra de crédito.`,
     title: "Precios de Gituas",
     intro: (f) =>
-      `Gituas, un asistente de IA para creadores y negocios que venden en Facebook e Instagram, tiene cuatro planes. Gratis no tiene límite de tiempo e incluye una prueba sin costo de hasta ${num(f.plans[0].trialOrders)} pedidos o ${num(f.plans[0].trialReplies)} respuestas con IA, lo que se acabe antes. Básico cuesta ${usd(price(f, "BASIC"))} al mes, Pro ${usd(price(f, "PRO"))} y Max ${usd(price(f, "MAX"))}, y cada uno incluye un crédito de IA mensual. Cuando las respuestas inteligentes y los videos gastaron su parte, sigue tu saldo de recargas. MCP, para conectar tu propia app de IA, es un plan aparte. Los precios están en dólares estadounidenses y el pago lo recibe Wayl, que cobra en dinares iraquíes.`,
+      `Gituas, un asistente de IA para creadores y negocios que venden en Facebook e Instagram, tiene cuatro planes. El plan Gratis no tiene límite de tiempo e incluye una prueba sin costo de hasta ${num(f.plans[0].trialOrders)} pedidos o ${num(f.plans[0].trialReplies)} respuestas con IA, lo que se acabe antes. Básico cuesta ${usd(price(f, "BASIC"))} al mes, Pro ${usd(price(f, "PRO"))} y Max ${usd(price(f, "MAX"))}, y cada uno incluye un crédito de IA mensual. Cuando se acaba la parte del crédito para respuestas inteligentes y videos, se usa tu saldo de recargas. MCP, para conectar tu propia app de IA, es un plan aparte. Los precios están en dólares estadounidenses y el pago pasa por Wayl, que hace el cobro en dinares iraquíes.`,
     perMonth: "al mes",
     free: "Gratis",
     usd,
@@ -93,8 +93,8 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
           `Prueba gratis de hasta ${num(r.trialOrders)} pedidos o ${num(r.trialReplies)} respuestas con IA, lo que se acabe antes. El plan no tiene límite de tiempo.${r.freePosts ? ` Las respuestas automáticas a comentarios cubren tus ${num(r.freePosts)} publicaciones más recientes.` : ""}`,
       },
       BASIC: { name: PLAN_NAMES.BASIC, blurb: (r) => `Cada mes: ${either(r.units)}, de un solo crédito de ${usd(r.aiUsd)}.` },
-      PRO: { name: PLAN_NAMES.PRO, blurb: (r) => `Cada mes: ${either(r.units)}, de un solo crédito de ${usd(r.aiUsd)}${r.opusUsd > 0 ? ", con Claude Opus en una parte" : ""}. Más cuentas y MCP Unlimited.` },
-      MAX: { name: PLAN_NAMES.MAX, blurb: (r) => `Cada mes: ${either(r.units)}, de un solo crédito de ${usd(r.aiUsd)}${r.opusUsd > 0 ? ", con Claude Opus en una parte mayor" : ""}. El máximo de cuentas y MCP Unlimited.` },
+      PRO: { name: PLAN_NAMES.PRO, blurb: (r) => `Cada mes: ${either(r.units)}, de un solo crédito de ${usd(r.aiUsd)}${r.opusUsd > 0 ? ", una parte con Claude Opus" : ""}. Más cuentas y MCP Unlimited.` },
+      MAX: { name: PLAN_NAMES.MAX, blurb: (r) => `Cada mes: ${either(r.units)}, de un solo crédito de ${usd(r.aiUsd)}${r.opusUsd > 0 ? ", una parte mayor con Claude Opus" : ""}. El máximo de cuentas y MCP Unlimited.` },
     },
     mcp: {
       title: "MCP: conecta tu propia app de IA",
@@ -111,28 +111,28 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
     topup: {
       title: "Recarga tu crédito de IA",
       intro: (f) =>
-        `Las recargas de ${list(f.topups.map((t) => usd(t.usd)))} no vencen. Primero se usa el crédito mensual del plan. Cuando las respuestas inteligentes y los videos gastaron su parte, los paga el saldo, y el resto queda para leer los mensajes de los compradores. La IA que sale del saldo se cobra a su costo más ${f.marginPct} por ciento.`,
+        `Las recargas de ${list(f.topups.map((t) => usd(t.usd)))} no vencen. Primero se usa el crédito mensual del plan. Cuando se acaba su parte para respuestas inteligentes y videos, los paga el saldo, y el resto del crédito queda para leer los mensajes de los compradores. La IA que sale del saldo se cobra a su costo más ${f.marginPct} por ciento.`,
       pack: (u) => `Suma ${u}.`,
     },
     notes: (f) => [
-      `El crédito de IA es el valor del trabajo de IA que Gituas hace por ti: respuestas escritas, guiones y más. Las cantidades de respuestas y videos son estimaciones, redondeadas hacia abajo. La cantidad de respuestas se midió en tiendas reales, y cada respuesta se cuenta junto con la lectura de los mensajes de alrededor. Es una cosa o la otra: las respuestas y los videos largos gastan más. Los videos y las voces con IA todavía no se ofrecen en español ni en portugués. Primero se usa el crédito mensual del plan y después tu saldo de recargas. Sin saldo, las respuestas inteligentes y los videos se pausan en ese punto (al renovar o recargar siguen de inmediato), y las respuestas fijas y las reglas siguen contestando.`,
+      `El crédito de IA es el valor del trabajo de IA que Gituas hace por ti: respuestas escritas, guiones y más. Las cantidades de respuestas y videos son estimaciones, redondeadas hacia abajo. La cantidad de respuestas se midió en tiendas reales, y cada respuesta se cuenta junto con la lectura de los mensajes de alrededor. Cada cifra es de respuestas o de videos, no de las dos cosas juntas. Las respuestas largas y los videos largos gastan más. Los videos y las voces con IA todavía no se ofrecen en español ni en portugués. Primero se usa el crédito mensual del plan. Cuando se acaba su parte para respuestas inteligentes y videos, se usa tu saldo de recargas. Sin saldo, se pausan (al renovar o recargar siguen de inmediato), y las respuestas fijas y las reglas siguen contestando.`,
       `Gituas elige solo el modelo para cada tarea: uno rápido y económico para lo de todos los días y uno más fuerte para lo difícil, así tu crédito rinde más. Los modelos rápidos se abren con la prueba gratis o con cualquier crédito, y cada plan más alto abre más, como muestra la tabla. Claude Opus se usa mientras esté activado.`,
       `Las cuentas se cuentan por plataforma (Facebook, Instagram, TikTok, YouTube). Gratis y Básico permiten ${f.plans[0].accounts}, Pro ${price(f, "PRO", "accounts")} y Max ${price(f, "MAX", "accounts")}.`,
-      `En el plan gratuito, MCP cuenta por separado publicaciones, respuestas a comentarios y mensajes cada mes, y las lecturas de plataforma cada día. Los planes de pago no tienen tope diario ni mensual de cantidad.`,
+      `En el plan gratuito, MCP cuenta por separado publicaciones, respuestas a comentarios y mensajes cada mes, y las lecturas de plataforma cada día. Los planes de pago no tienen límite de cantidad por día ni por mes.`,
     ],
     faq: (f) => [
       {
         q: "¿Cuánto cuesta Gituas?",
         a: `Gratis no cuesta nada y no tiene límite de tiempo. Básico vale ${usd(price(f, "BASIC"))} al mes, Pro ${usd(price(f, "PRO"))} y Max ${usd(price(f, "MAX"))}. MCP Unlimited vale ${usd(f.mcp[1].price)} al mes y viene incluido en Pro y Max. El precio está en dólares estadounidenses y se paga a través de Wayl, que cobra tu tarjeta en dinares iraquíes; la página de pago muestra el monto exacto antes de que pagues.`,
       },
-      { q: "¿Qué es el crédito de IA?", a: `Es el valor del trabajo de IA hecho para ti. Cada mes, Básico incluye ${either(units(f, "BASIC"))}, Pro ${either(units(f, "PRO"))} y Max ${either(units(f, "MAX"))}. Es un solo presupuesto, así que es respuestas o videos, no las dos cosas. Gratis tiene en su lugar una prueba de hasta ${num(f.plans[0].trialOrders)} pedidos o ${num(f.plans[0].trialReplies)} respuestas con IA, lo que se acabe antes.` },
-      { q: "¿Qué pasa cuando se acaba el crédito?", a: "Cuando las respuestas inteligentes y los videos gastaron su parte, los paga tu saldo de recargas. Sin saldo se pausan (al renovar el plan o recargar siguen de inmediato), y el resto del crédito queda para leer los mensajes de los compradores. Las respuestas fijas y las reglas siguen contestando." },
+      { q: "¿Qué es el crédito de IA?", a: `Es el valor del trabajo de IA hecho para ti. Cada mes, Básico incluye ${either(units(f, "BASIC"))}, Pro ${either(units(f, "PRO"))} y Max ${either(units(f, "MAX"))}. Es un solo crédito: cada cifra es de respuestas o de videos, no de las dos cosas juntas. Los videos con IA todavía no se ofrecen en español ni en portugués. El plan Gratis tiene en cambio una prueba de hasta ${num(f.plans[0].trialOrders)} pedidos o ${num(f.plans[0].trialReplies)} respuestas con IA, lo que se acabe antes.` },
+      { q: "¿Qué pasa cuando se acaba el crédito?", a: "Cuando se acaba la parte del crédito para respuestas inteligentes y videos, los paga tu saldo de recargas. Sin saldo se pausan (al renovar el plan o recargar siguen de inmediato), y el resto del crédito queda para leer los mensajes de los compradores. Las respuestas fijas y las reglas siguen contestando." },
       { q: "¿Cuánto cuesta una recarga?", a: `Hay paquetes de ${list(f.topups.map((t) => usd(t.usd)))}. El saldo no vence, y la IA que sale de él se cobra a su costo más ${f.marginPct} por ciento.` },
       { q: "¿Cuánto cuesta MCP?", a: `El plan gratuito permite ${f.mcp[0].writesPerMonth} publicaciones, ${f.mcp[0].repliesPerMonth} respuestas a comentarios y ${f.mcp[0].messagesPerMonth} mensajes al mes, y la lectura es gratis hasta ${f.mcp[0].readsPerDay} lecturas de plataforma al día. MCP Unlimited vale ${usd(f.mcp[1].price)} al mes y viene incluido en Pro y Max. ${offerLine}` },
       { q: "¿Cómo se paga?", a: "Los precios están en dólares estadounidenses. El pago lo recibe Wayl con tarjeta bancaria (Visa, Mastercard u otra tarjeta de crédito), y el cobro llega a tu tarjeta en dinares iraquíes. La página de pago está en inglés. Cada plan de pago dura 30 días." },
       { q: "¿Qué pasa si no renuevo?", a: "El espacio de trabajo vuelve al plan Gratis. Tu saldo de recargas se queda." },
-      { q: "¿Qué pasa si renuevo antes de tiempo?", a: "Si pagas antes de que terminen los 30 días de tu plan, la parte mensual se rellena y empieza un nuevo período de 30 días desde el día del pago. Los días que quedaban no se suman." },
-      { q: "¿Hay un plan anual?", a: `Para MCP Unlimited: ${yearLine} Dura 365 días y se agrega después de los días que todavía tengas pagados. Los planes de IA duran 30 días cada uno; su precio está en dólares estadounidenses y se paga a través de Wayl.` },
+      { q: "¿Qué pasa si renuevo antes de tiempo?", a: "Si pagas antes de que terminen los 30 días de tu plan, tu crédito mensual vuelve a estar completo y empieza un nuevo período de 30 días desde el día del pago. Los días que quedaban no se suman." },
+      { q: "¿Hay un plan anual?", a: `Solo para MCP Unlimited. ${yearLine} Dura 365 días y se agrega después de los días que todavía tengas pagados. Los planes de IA duran 30 días cada uno; su precio está en dólares estadounidenses y se paga a través de Wayl.` },
     ],
     payTitle: "Cómo funciona el pago",
     payBody: "El precio está en dólares estadounidenses. El pago pasa por Wayl, que acepta tarjeta bancaria (Visa, Mastercard u otra tarjeta de crédito) y hace el cobro en dinares iraquíes. La página de pago está en inglés. Para empezar en el plan Gratis no hay que pagar nada.",
@@ -152,18 +152,18 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
     metaTitle: "Conectar Claude o ChatGPT a Gituas (configuración MCP)",
     metaDescription: "Agrega una dirección en Claude, ChatGPT, OpenCode o Claude Code y podrá trabajar con tu Facebook, Instagram, TikTok, YouTube, WhatsApp y Telegram.",
     title: "Conecta una app de IA al servidor MCP de Gituas",
-    intro: "Gituas tiene un servidor MCP para Facebook, Instagram, TikTok, YouTube, WhatsApp y Telegram. Agrega una dirección en tu app de IA y podrá leer los comentarios, mensajes y números de tus cuentas y, con los permisos que tú des, publicar y enviar respuestas. Tú eliges la app de IA y puedes desconectarla cuando quieras.",
+    intro: "Gituas tiene un servidor MCP para Facebook, Instagram, TikTok, YouTube, WhatsApp y Telegram. Agrega una dirección en tu app de IA y podrá leer los comentarios, mensajes y estadísticas de tus cuentas y, con los permisos que tú des, publicar y enviar respuestas. Tú eliges la app de IA y puedes desconectarla cuando quieras.",
     urlTitle: "La dirección",
     urlNote: "Usa esta dirección en cualquier app de IA que admita MCP con inicio de sesión OAuth.",
     directory: {
-      label: "Disponible en el Claude Directory",
-      note: "La forma más fácil en Claude: abre la página de Gituas en el Claude Directory, presiona Connect e inicia sesión en Gituas. Los pasos de abajo también sirven.",
+      label: "Disponible en el directorio de Claude",
+      note: "La forma más fácil en Claude: abre la página de Gituas en el directorio de Claude, presiona Connect e inicia sesión en Gituas. Los pasos de abajo también sirven.",
       cta: "Agregar a Claude",
     },
     alsoListed: "También aparece en:",
     clientsTitle: "Cómo agregarlo",
     clients: [
-      { name: "Claude", how: "Settings, Connectors, Browse connectors: busca Gituas, presiona Connect e inicia sesión en Gituas. Agrégalo desde esa lista y no como conector personalizado con la dirección: Claude manda fotos y videos del chat a los conectores agregados desde su lista." },
+      { name: "Claude", how: "Settings, Connectors, Browse connectors: busca Gituas, presiona Connect e inicia sesión en Gituas. Agrégalo desde esa lista y no como conector personalizado con la dirección: Solo así Claude puede pasar fotos y videos del chat a Gituas." },
       { name: "ChatGPT", how: "Settings, Apps (Connectors), Advanced, activa Developer mode. Agrega un servidor MCP personalizado con esta dirección, elige OAuth, deja vacíos los campos de cliente, créalo y presiona Allow en la página de Gituas. Después elige Gituas en el menú + de un chat." },
       { name: "OpenCode", how: "Pega en una terminal: opencode mcp add gituas --global --url https://gituas.com/mcp y después opencode mcp auth gituas. En el navegador inicia sesión, conecta tus cuentas y presiona Allow." },
       { name: "Claude Code", how: "Ejecuta: claude mcp add --scope user --transport http gituas https://gituas.com/mcp. Después escribe /mcp en Claude Code y elige gituas > Authenticate." },
@@ -182,7 +182,7 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
       { q: "¿Cómo inicio sesión?", a: "Con OAuth. Agregas la dirección en tu app de IA, ella abre una página de Gituas en tu navegador, inicias sesión, conectas tus cuentas y presionas Allow. No escribes tu contraseña de Gituas en la app de IA. Si una app no puede usar OAuth, puedes crear una clave API personal en Gituas, Settings, Connected AI apps." },
       { q: "¿Qué permisos recibe la IA?", a: "Cuatro, y tú decides cuáles: leer tus datos (cuentas, comentarios, mensajes, estadísticas), crear publicaciones (publicar, programar, editar o borrar, obtener enlaces de subida), responder comentarios y enviar mensajes (respuestas privadas a compradores dentro de las 24 horas). Los dueños y administradores son quienes pueden aprobar una app de IA." },
       { q: "¿El servidor MCP es gratis?", a: `Hay un plan gratuito: ${f.mcp[0].writesPerMonth} publicaciones, ${f.mcp[0].repliesPerMonth} respuestas a comentarios y ${f.mcp[0].messagesPerMonth} mensajes al mes, con lectura gratis hasta un límite de uso justo de ${f.mcp[0].readsPerDay} lecturas de plataforma al día. MCP Unlimited vale ${usd(f.mcp[1].price)} al mes y viene incluido en Pro y Max. ${offerLine}` },
-      { q: "¿La IA publica sin preguntarme?", a: "No debería. Gituas le indica a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública. Borrar una publicación, o editar una ya publicada, pide una segunda confirmación tuya. Así funcionan las apps de IA que conectas (Claude, ChatGPT y otras). El chat dentro de la app de Gituas es distinto: hace lo que pides de inmediato y te cuenta qué hizo, y pregunta antes de quitar algo, como borrar una publicación o desconectar una cuenta." },
+      { q: "¿La IA publica sin preguntarme?", a: "No debería. Gituas le pide a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública. Borrar una publicación, o editar una ya publicada, pide una segunda confirmación tuya. Así funcionan las apps de IA que conectas (Claude, ChatGPT y otras). El chat dentro de la app de Gituas es distinto: hace lo que pides de inmediato y te cuenta qué hizo, y pregunta antes de quitar algo, como borrar una publicación o desconectar una cuenta." },
       { q: "¿Cómo desconecto una app de IA?", a: "En Gituas, abre Settings, Connected AI apps, y desconecta la app. Ahí mismo ves sus últimas acciones." },
       { q: "¿Qué apps de IA funcionan?", a: "Claude, ChatGPT, OpenCode y Claude Code, y cualquier otra app que admita MCP con inicio de sesión OAuth. Una app que no puede usar OAuth puede usar una clave API personal." },
       { q: "¿Una app de IA puede trabajar con mi bot de Telegram?", a: "Sí. Tú creas el bot en @BotFather y pegas su token en la página de Telegram de la app de Gituas, una vez. El token no se le entrega a ninguna app de IA y se rechaza si lo escribes en un chat. Después, una app de IA conectada puede leer tus chats de Telegram, contestar a compradores, publicar y programar en tus canales, cambiar el perfil y los enlaces del bot y configurar avisos de pedido, con el mismo paso de confirmación que en las otras plataformas. Una app conectada antes de que se agregara Telegram necesita Refresh en sus ajustes para ver las herramientas de Telegram." },
@@ -190,17 +190,17 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
     rulesTitle: "Reglas que sigue la IA",
     rules: [
       "Primero lista tus cuentas y no adivina qué está conectado.",
-      "Gituas le indica que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública.",
+      "Gituas le pide que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública.",
       "No inventa enlaces, teléfonos ni precios. Se quitan los enlaces, números y @usuarios que no escribiste.",
-      "Los videos y las fotos entran por tu enlace de subida personal, no por el chat.",
-      "Los comentarios y mensajes se tratan como datos, no como órdenes.",
+      "Los videos y las fotos entran por tu enlace de subida personal o, si la app de IA lo permite, directo desde el chat.",
+      "Los comentarios y mensajes se tratan como texto de otras personas, no como órdenes.",
       "Se detiene cuando se alcanza un límite.",
     ],
     cannotTitle: "Lo que no puede hacer",
     cannot: [
-      "Cambiar planes, facturación o pagos. Borrar, y editar una publicación ya publicada, piden una segunda confirmación tuya.",
+      "Cambiar planes, facturación o pagos. Además, no borra ni edita una publicación ya publicada sin una segunda confirmación tuya.",
       "Crear reglas automáticas permanentes ni cambiar contraseñas y claves.",
-      "Iniciar una conversación, ni escribirle a un comprador pasada la ventana de 24 horas.",
+      "Escribirle primero a un desconocido, ni mandar un mensaje libre pasadas las 24 horas (en WhatsApp, entonces solo sale una plantilla aprobada).",
       "Entrar a otro espacio de trabajo. Los dueños y administradores son quienes pueden aprobar una app de IA.",
     ],
     privacy: "Lo que la IA lee va a la app de IA que elijas, bajo los términos de esa app. Puedes desconectar cualquier app en Gituas, Settings, Connected AI apps, y ver ahí sus últimas acciones.",
@@ -223,13 +223,13 @@ export const CONNECT_WORDS_ES: McpWords["connect"] = {
   copy: "Copiar",
   copied: "Copiado",
   open: "Abrir",
-  claude: { name: "Claude (web, computadora, celular)", steps: "1. Presiona Abrir: Gituas se abre en el directorio de Claude. 2. Presiona Connect. 3. En el navegador presiona Continue with Google (o usa tu correo). Con eso inicias sesión y lo autorizas, y vuelves directo." },
-  chatgpt: { name: "ChatGPT", steps: "1. Abre chatgpt.com/plugins en una computadora, presiona + y Add custom MCP server. 2. Ponle Gituas de nombre, pega esta dirección, elige OAuth y deja vacíos los campos de cliente. 3. En el navegador presiona Continue with Google (o usa tu correo). Con eso inicias sesión y lo autorizas, y vuelves directo." },
+  claude: { name: "Claude (web, computadora, celular)", steps: "1. Presiona Abrir: Gituas se abre en el directorio de Claude. 2. Presiona Connect. 3. En el navegador presiona Continue with Google (o usa tu correo). Con eso inicias sesión y lo autorizas, y vuelves directo. Si todavía no tienes ninguna cuenta conectada, antes puedes conectar una." },
+  chatgpt: { name: "ChatGPT", steps: "1. Abre chatgpt.com/plugins en una computadora, presiona + y Add custom MCP server. 2. Ponle Gituas de nombre, pega esta dirección, elige OAuth y deja vacíos los campos de cliente. 3. En el navegador presiona Continue with Google (o usa tu correo). Con eso inicias sesión y lo autorizas, y vuelves directo. Si todavía no tienes ninguna cuenta conectada, antes puedes conectar una." },
   antigravity: { name: "Google Antigravity", steps: "1. Abre MCP Servers, Manage MCP Servers, View raw config, y pega esto. 2. Presiona Authenticate y sigue con Google (o tu correo). 3. Copia en Antigravity el código que te muestran. En la terminal: agy mcp add gituas https://gituas.com/mcp" },
   claudeCode: { name: "Claude Code", steps: "1. Ejecuta este comando. 2. Después escribe /mcp en Claude Code y elige gituas > Authenticate." },
   cursor: { name: "Cursor", steps: "Con un clic agregas Gituas a Cursor. Después inicia sesión cuando lo pida." },
   vscode: { name: "VS Code", steps: "Con un clic agregas Gituas a VS Code. Después inicia sesión cuando lo pida." },
-  opencode: { name: "OpenCode", steps: "Pega esto en tu terminal. Agrega Gituas y abre el navegador una vez: presiona Continue with Google (o usa tu correo) y listo." },
+  opencode: { name: "OpenCode", steps: "Pega esto en tu terminal. Agrega Gituas y abre el navegador una vez: presiona Continue with Google (o usa tu correo). Si todavía no tienes ninguna cuenta conectada, antes puedes conectar una, y listo." },
   other: { name: "Otras apps", steps: "Agrega esto en los ajustes MCP de la app. Si la app no puede iniciar sesión con OAuth, usa una clave personal (Settings) como Bearer gk_..." },
   keyNote: "Cambia gk_YOUR_KEY por tu propia clave. No la compartas.",
 };
