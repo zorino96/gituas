@@ -7,7 +7,7 @@
   "definition": "Gituas is an AI social media manager for businesses and creators, and it works in any country. It posts and schedules to Facebook, Instagram, TikTok, YouTube and Telegram channels, makes AI pictures and video ads, answers comments and messages, and collects orders. It works on the web and inside Claude and ChatGPT. On WhatsApp it replies inside the 24-hour window.",
   "mcpBlock": {
    "title": "Run it from Claude or ChatGPT",
-   "body": "Add one address, sign in, and ask in plain words: schedule this week, reply to my comments, make a video ad. Claude and ChatGPT are told to show you each post and wait for your yes."
+   "body": "Add one address, sign in, and ask in plain words: schedule this week, reply to my comments, write a caption for this video. Claude and ChatGPT are told to show you each post and wait for your yes."
   },
   "steps": [
    {
@@ -208,7 +208,7 @@
   "definition": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام پۆست دەکات و کاتبەندی دەکات، وێنە و ڤیدیۆی ڕیکلام بە AI دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، لە کوردیی پیتی لاتینیش تێدەگات، و پارەدان بە Wayl ـە.",
   "mcpBlock": {
    "title": "لە Claude یان ChatGPT بەکاری بهێنە",
-   "body": "یەک ناونیشان زیاد بکە، بچۆ ژوورەوە و بە وشەی ئاسایی داوا بکە: ئەم هەفتەیەم کاتبەند بکە، وەڵامی کۆمێنتەکانم بدەرەوە، ڤیدیۆی ڕیکلام دروست بکە. بە Claude و ChatGPT وتراوە هەر پۆستێکت پێشتر پیشان بدەن و چاوەڕێی «بەڵێ»ی تۆ بکەن."
+   "body": "یەک ناونیشان زیاد بکە، بچۆ ژوورەوە و بە وشەی ئاسایی داوا بکە: ئەم هەفتەیەم کاتبەند بکە، وەڵامی کۆمێنتەکانم بدەرەوە، دەقێک بۆ ئەم ڤیدیۆیە بنووسە. بە Claude و ChatGPT وتراوە هەر پۆستێکت پێشتر پیشان بدەن و چاوەڕێی «بەڵێ»ی تۆ بکەن."
   },
   "steps": [
    {
@@ -409,7 +409,7 @@
   "definition": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام وتيك توك ويوتيوب وقنوات تيليغرام، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة.",
   "mcpBlock": {
    "title": "شغّله من Claude أو ChatGPT",
-   "body": "أضف عنواناً واحداً، سجّل الدخول، واطلب بكلمات بسيطة: جدول لي هذا الأسبوع، ردّ على تعليقاتي، اصنع إعلاناً بالفيديو. ويُطلب من Claude وChatGPT أن يعرضا عليك كل منشور وينتظرا موافقتك."
+   "body": "أضف عنواناً واحداً، سجّل الدخول، واطلب بكلمات بسيطة: جدول لي هذا الأسبوع، ردّ على تعليقاتي، اكتب نصاً لهذا الفيديو. ويُطلب من Claude وChatGPT أن يعرضا عليك كل منشور وينتظرا موافقتك."
   },
   "steps": [
    {

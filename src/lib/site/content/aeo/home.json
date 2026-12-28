@@ -1,6 +1,6 @@
 {
  "page": "home",
- "updated": "2026-12-23",
+ "updated": "2026-12-28",
  "en": {
   "definition": {
    "id": "definition",
@@ -9,7 +9,7 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "Gituas is an AI social media manager for businesses and creators in any country. It posts and schedules to Facebook, Instagram, TikTok, YouTube and Telegram channels, makes AI pictures and video ads, and answers comments and messages, on the web or inside Claude and ChatGPT."
+   "text": "Gituas is an AI social media manager for businesses and creators in any country. It posts and schedules to Facebook, Instagram, TikTok, YouTube and Telegram channels and answers comments and messages, on the web or inside Claude and ChatGPT. AI pictures and video ads are made in the Gituas app."
   },
   "blocks": [
    {
