@@ -16,7 +16,7 @@
   {
    "h2": "O que você precisa",
    "paragraphs": [
-    "Você precisa de uma Página do Facebook conectada ao Gituas. Perfil pessoal não pode ser conectado. Se a Página está em um portfólio empresarial e não aparece no Gituas, confira se a sua conta tem acesso a ela no portfólio e se você a marcou na janela do Facebook.",
+    "Você precisa de uma Página do Facebook conectada ao Gituas. Perfil pessoal não pode ser conectado. Se a Página está em um portfólio de negócios da Meta e não aparece no Gituas, confira se a sua conta tem acesso a ela no portfólio e se você a marcou na janela do Facebook.",
     "Você também precisa de um aplicativo de IA com suporte a MCP, como o Claude. Adicione https://gituas.com/mcp como conector, entre no Gituas e clique em Allow. Dê a permissão de ler seus dados e de responder comentários, e a de enviar mensagens só se quiser também as mensagens privadas."
    ]
   },
@@ -28,10 +28,10 @@
    ]
   },
   {
-   "h2": "Responder, curtir e atender em lote",
+   "h2": "Responder e curtir muitos comentários de uma vez",
    "paragraphs": [
-    "A resposta pública aparece embaixo do comentário, assinada pela Página. Num post em que muita gente perguntou a mesma coisa, peça um lote de até 200 comentários. O Claude pode mandar a mesma resposta pública para todos, somar uma mensagem privada e fazer a Página curtir cada comentário, o que avisa quem comentou. Curtir é uma opção do Facebook; o lote do Instagram não tem.",
-    "O lote entra em uma fila e sai em segundo plano, mais ou menos um comentário a cada dois segundos, e os comentários que já têm resposta são pulados."
+    "A resposta pública aparece embaixo do comentário, assinada pela Página. Num post em que muita gente perguntou a mesma coisa, o Claude pode responder até 200 comentários de uma vez. Ele pode mandar a mesma resposta pública para todos, mandar também uma mensagem privada e fazer a Página curtir cada comentário, o que avisa quem comentou. Curtir vale só no Facebook, não no Instagram.",
+    "As respostas entram em uma fila e saem aos poucos, mais ou menos uma a cada dois segundos. Comentários que já têm resposta são pulados."
    ]
   },
   {
@@ -81,7 +81,7 @@
   },
   {
    "q": "Quanto custa?",
-   "a": "O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas. O MCP Unlimited não tem teto mensal, custa US${usd:MCP} por mês e já vem nos planos Pro e Max."
+   "a": "O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas. O MCP Unlimited não tem limite mensal, custa US${usd:MCP} por mês e já vem nos planos Pro e Max."
   }
  ],
  "related": [

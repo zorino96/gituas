@@ -24,7 +24,7 @@
    {
     "h2": "Quanto custa",
     "paragraphs": [
-     "O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês, somando todas as plataformas, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia. O MCP Unlimited não tem teto mensal de posts, respostas a comentários e mensagens. Ele custa US${usd:MCP} por mês avulso e já vem nos planos Pro e Max. {mcpOffer} {mcpYear}"
+     "O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês, somando todas as plataformas, e consultar seus dados é grátis até {mcpFreeReads} consultas às redes por dia. O MCP Unlimited não tem limite mensal de posts, respostas a comentários e mensagens. Ele custa US${usd:MCP} por mês avulso e já vem nos planos Pro e Max. {mcpOffer} {mcpYear}"
     ]
    },
    {
@@ -43,7 +43,7 @@
    "telegram": "Conversas, posts e enquetes no canal, perfil e links do bot, avisos de pedido."
   },
   "generalTitle": "Ferramentas que valem para várias plataformas",
-  "generalText": "Estas ferramentas funcionam em todas as plataformas que você conectou, ou no próprio espaço de trabalho: listar suas contas, ler comentários e conversas, publicar ou programar um post, responder um comentário em público, ocultar um comentário, enviar mensagem privada, gerar um link para subir foto ou vídeo, ler os números, ver o seu plano e perguntar o que vem por aí.",
+  "generalText": "Estas ferramentas funcionam em todas as plataformas que você conectou, ou no próprio espaço de trabalho: listar suas contas, ler comentários e conversas, publicar ou agendar um post, responder um comentário em público, ocultar um comentário, enviar mensagem privada, gerar um link para subir foto ou vídeo, ler os números, ver o seu plano e perguntar o que vem por aí.",
   "faq": [
    {
     "q": "O que é um servidor MCP para redes sociais?",
@@ -55,7 +55,7 @@
    },
    {
     "q": "Tem plano grátis?",
-    "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia."
+    "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês, e consultar seus dados é grátis até {mcpFreeReads} consultas às redes por dia."
    },
    {
     "q": "A IA pode publicar sem me perguntar?",
@@ -63,7 +63,7 @@
    },
    {
     "q": "Preciso escrever código?",
-    "a": "Não. Você adiciona um endereço como conector personalizado no seu aplicativo de IA, entra no Gituas e clica em Allow. A página de conexão mostra o passo a passo de cada aplicativo."
+    "a": "Não. Você adiciona o Gituas no seu aplicativo de IA (no Claude, pela lista de conectores), entra na sua conta e clica em Allow. A página de conexão mostra o passo a passo de cada aplicativo."
    }
   ]
  },
@@ -96,18 +96,18 @@
    "metaTitle": "MCP para Página do Facebook: posts, comentários e Messenger",
    "metaDescription": "Use o Claude ou o ChatGPT na sua Página do Facebook com o servidor MCP do Gituas: ler e editar posts, responder comentários e configurar o Messenger.",
    "h1": "Servidor MCP do Facebook para Claude e ChatGPT",
-   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com a Página do Facebook que você conectou ao Gituas. Ele lista os posts da Página, lê os dados, compartilhamentos, menções e avaliações, edita ou apaga um post publicado, muda as informações da Página, define a mensagem de boas-vindas, o menu e as perguntas rápidas do Messenger, curte ou edita os comentários da própria Página e bloqueia ou desbloqueia uma pessoa. As ferramentas que valem para várias plataformas também chegam ao Facebook: publicar e programar um post, ler e ocultar comentários, responder um comentário em público e enviar mensagem privada.",
+   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com a Página do Facebook que você conectou ao Gituas. Ele lista os posts da Página, lê os dados da Página, os compartilhamentos, as menções e as avaliações, edita ou apaga um post publicado, muda as informações da Página, define a mensagem de boas-vindas, o menu e as perguntas rápidas do Messenger, curte ou edita os comentários da própria Página e bloqueia ou desbloqueia uma pessoa. As ferramentas que valem para várias plataformas também chegam ao Facebook: publicar e agendar um post, ler e ocultar comentários, responder um comentário em público e enviar mensagem privada.",
    "asks": [
     "Liste os posts desta semana no Facebook e diga quais têm comentários sem resposta.",
     "Responda em português todo comentário do último post que perguntar o preço, e me mostre as respostas antes de enviar.",
-    "Programe esta foto para amanhã à noite, com uma legenda em português.",
+    "Agende esta foto para amanhã à noite, com uma legenda em português.",
     "Defina uma mensagem de boas-vindas no Messenger e três perguntas rápidas para a minha loja.",
     "Publique um post de texto que só apareça para quem está no Brasil.",
     "Mostre os compartilhamentos, menções e avaliações da minha Página."
    ],
    "limits": [
-    "Mensagens privadas só saem até 24 horas depois da última mensagem do cliente, e só para quem escreveu antes para a Página.",
-    "As estatísticas da Página do Facebook pedem uma permissão que conexões antigas não têm. Se os números não aparecerem, conecte a Página de novo em Settings. Peça à IA para chamar get_coming_soon e ver o que ainda não está disponível.",
+    "No Messenger, a mensagem só sai até 24 horas depois da última mensagem da pessoa, e só para quem escreveu antes para a Página. A resposta privada a um comentário é outra regra: uma por comentário, em até 7 dias.",
+    "As estatísticas da Página do Facebook pedem uma permissão que conexões antigas não têm. Se os números não aparecerem, conecte a Página de novo em Settings. Pergunte à IA o que ainda não está disponível.",
     "Anúncios pagos do Facebook na sua própria conta de anúncios vêm em breve. A IA pode sugerir público, orçamento e texto, e você começa o anúncio com o botão de impulsionar da Meta ou no Gerenciador de Anúncios.",
     "Ele alcança só as Páginas que você conectou ao Gituas, e só donos e administradores do espaço de trabalho podem aprovar um aplicativo de IA."
    ],
@@ -132,7 +132,7 @@
     },
     {
      "q": "O plano grátis inclui o Facebook?",
-     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia."
+     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e consultar seus dados é grátis até {mcpFreeReads} consultas às redes por dia."
     }
    ]
   },
@@ -151,9 +151,9 @@
     "Defina três perguntas rápidas para o chat do Instagram: preço, frete e tamanhos."
    ],
    "limits": [
-    "A foto precisa ser JPEG, e um Reel é um vídeo. Opções que não servem para o tipo de post, como texto alternativo em um Reel, são avisadas e não são enviadas.",
-    "Mensagens diretas só saem até 24 horas depois da última mensagem do cliente.",
-    "Foto ou vídeo entram pelo seu link pessoal de envio, não pelo chat. O link funciona uma vez e dura 15 minutos.",
+    "A foto precisa ser JPEG, e um Reel é um vídeo. Se uma opção não vale para aquele tipo de post, como texto alternativo em um Reel, o Gituas avisa e não envia essa opção.",
+    "Mensagens no Direct só saem até 24 horas depois da última mensagem do cliente. A resposta privada a um comentário é outra regra: uma por comentário, em até 7 dias.",
+    "Foto ou vídeo entram pelo seu link pessoal de envio ou por um endereço público (https); alguns aplicativos de IA também mandam o arquivo direto do chat. O link de envio funciona uma vez e dura 15 minutos.",
     "Anúncios pagos no Facebook e no Instagram pela sua conta de anúncios vêm em breve. A IA pode sugerir público, orçamento e texto, e você compra o anúncio nas ferramentas da Meta."
    ],
    "confirmNote": "Publicar, comentar num post, responder uma menção e apagar um comentário são marcados como ações sem volta: ficam públicos na hora e o conector não desfaz. O Gituas orienta a IA a mostrar a legenda e as configurações e a esperar o seu sim. Apagar um comentário funciona em dois passos: a primeira chamada só diz o que seria apagado, e a IA repete depois que você confirma.",
@@ -177,7 +177,7 @@
     },
     {
      "q": "O plano grátis inclui o Instagram?",
-     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia."
+     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e consultar seus dados é grátis até {mcpFreeReads} consultas às redes por dia."
     }
    ]
   },
@@ -186,7 +186,7 @@
    "metaTitle": "MCP para WhatsApp Business: modelos, respostas e pedidos",
    "metaDescription": "Deixe o Claude ou o ChatGPT trabalhar no seu WhatsApp Business com o servidor MCP do Gituas: modelos, perguntas rápidas, avisos de pedido e respostas.",
    "h1": "Servidor MCP do WhatsApp para Claude e ChatGPT",
-   "intro": "O servidor MCP do Gituas dá a um aplicativo de IA ferramentas para o número do WhatsApp Business que você conectou ao Gituas. Ele lista, cria, edita, apaga e envia modelos de mensagem, define perguntas rápidas e comandos, define e envia o ponto da loja no mapa, cuida dos avisos automáticos de pedido, lê a saúde do número, a avaliação de qualidade e as estatísticas, confere se as mensagens foram entregues, envia listas, botões com link, cartões de contato, figurinhas e reações, pede o telefone ao cliente e bloqueia ou desbloqueia um cliente. Uma mensagem que não é um modelo aprovado só sai dentro da janela de 24 horas do WhatsApp depois da última mensagem do cliente. Ele também cria um QR code e um link wa.me que abrem a conversa com o seu número e uma mensagem já escrita, para um cartaz, uma embalagem ou a bio.",
+   "intro": "O servidor MCP do Gituas dá a um aplicativo de IA ferramentas para o número do WhatsApp Business que você conectou ao Gituas. Ele lista, cria, edita, apaga e envia modelos de mensagem, define perguntas rápidas e comandos, salva e envia a localização da loja no mapa, cuida dos avisos automáticos de pedido, lê a saúde do número, a avaliação de qualidade e as estatísticas, confere se as mensagens foram entregues, envia listas, botões com link, cartões de contato, figurinhas e reações, pede o telefone ao cliente e bloqueia ou desbloqueia um cliente. Uma mensagem que não é um modelo aprovado só sai dentro da janela de 24 horas do WhatsApp depois da última mensagem do cliente. Ele também cria um QR code e um link wa.me que abrem a conversa com o seu número e uma mensagem já escrita, para um cartaz, uma embalagem ou a bio.",
    "asks": [
     "Liste meus modelos de mensagem do WhatsApp e diga quais posso enviar por aqui.",
     "Crie um modelo que avisa o cliente que o pedido saiu para entrega.",
@@ -221,7 +221,7 @@
     },
     {
      "q": "O plano grátis inclui o WhatsApp?",
-     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia."
+     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e consultar seus dados é grátis até {mcpFreeReads} consultas às redes por dia."
     }
    ]
   },
@@ -230,19 +230,19 @@
    "metaTitle": "MCP para TikTok: prepare posts com Claude ou ChatGPT",
    "metaDescription": "Use o Claude ou o ChatGPT na sua conta do TikTok com o servidor MCP do Gituas: preparar um post, ver as regras e montar um plano de impulsionamento.",
    "h1": "Servidor MCP do TikTok para Claude e ChatGPT",
-   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com a conta do TikTok que você conectou ao Gituas. Ele lista seus posts recentes e lê o status de um post, lê as regras que o TikTok define para a sua conta (níveis de privacidade permitidos, duração máxima do vídeo e interações desligadas), prepara um post e escreve um plano de impulsionamento para um post: objetivo, lugares, idades e interesses das listas do próprio TikTok, orçamento diário, número de dias e um texto curto de anúncio. As ferramentas gerais somam a lista de fotos e vídeos enviados e o link de envio.",
+   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com a conta do TikTok que você conectou ao Gituas. Ele lista os posts recentes que você enviou pelo Gituas e lê o status de um post, lê as regras que o TikTok define para a sua conta (níveis de privacidade permitidos, duração máxima do vídeo e interações desligadas), prepara um post e escreve um plano de impulsionamento para um post: objetivo, lugares, idades e interesses das listas do próprio TikTok, orçamento diário, número de dias e um texto curto de anúncio. As ferramentas gerais acrescentam a lista de fotos e vídeos enviados e o link de envio.",
    "asks": [
     "Prepare este vídeo para o TikTok com legenda em português e me dê o link para finalizar.",
     "Quais níveis de privacidade e qual duração de vídeo o TikTok permite na minha conta agora?",
     "Meu último post no TikTok ainda está processando ou já está no ar?",
     "Monte um plano de impulsionamento para meu vídeo mais recente: objetivo, lugares, idades, orçamento e texto do anúncio.",
-    "Liste meus posts recentes do TikTok.",
-    "Prepare um post de fotos com estas cinco imagens."
+    "Liste os posts que enviei ao TikTok pelo Gituas.",
+    "Prepare um post com fotos com estas cinco imagens."
    ],
    "limits": [
     "A IA não consegue apertar Post. Ela prepara o post e entrega um link pessoal de uso único que funciona por uns 15 minutos. As regras do TikTok pedem que você confira as configurações da conta e aperte Post você mesmo nessa página.",
     "O plano de impulsionamento não cria anúncio nem gasta dinheiro, e o TikTok cobra você direto se você rodar um. Nenhuma ferramenta MCP cria ou liga uma campanha.",
-    "Programar um post no TikTok vem em breve. Por enquanto, você aperta Post no link na hora que quiser.",
+    "Agendar um post no TikTok vem em breve. Por enquanto, você aperta Post no link na hora que quiser.",
     "A legenda vai até 2.200 caracteres, e um post é um vídeo ou de 2 a 10 fotos JPEG."
    ],
    "confirmNote": "Nenhuma ferramenta do TikTok publica sozinha. Ler o status de um post, as regras da conta e um plano de impulsionamento não muda nada. O post preparado só termina quando você abre o link pessoal e aperta Post na página do próprio TikTok, então esse passo é a sua confirmação.",
@@ -261,12 +261,12 @@
      "a": "Não. Ele escreve o plano (objetivo, lugares, idades, orçamento, dias e texto do anúncio) para você colocar no TikTok Ads Manager. Não cria anúncio nem gasta; o TikTok cobra você direto se rodar o anúncio."
     },
     {
-     "q": "Dá para programar posts no TikTok?",
-     "a": "Ainda não. Programar um post no TikTok vem em breve. Posts do Facebook e do Instagram já podem ser programados."
+     "q": "Dá para agendar posts no TikTok?",
+     "a": "Ainda não. Agendar um post no TikTok vem em breve. Posts do Facebook e do Instagram já podem ser agendados."
     },
     {
      "q": "O plano grátis inclui o TikTok?",
-     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia."
+     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e consultar seus dados é grátis até {mcpFreeReads} consultas às redes por dia."
     }
    ]
   },
@@ -275,7 +275,7 @@
    "metaTitle": "MCP para YouTube: enviar vídeos pelo Claude ou ChatGPT",
    "metaDescription": "Envie vídeos e defina miniaturas no seu canal do YouTube pelo Claude ou ChatGPT com o servidor MCP do Gituas, e veja as estatísticas dos vídeos.",
    "h1": "Servidor MCP do YouTube para Claude e ChatGPT",
-   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com o canal do YouTube que você conectou ao Gituas. Ele envia um vídeo com título, descrição, privacidade (público, não listado ou privado), tags, categoria e idiomas, informa se o vídeo é feito para crianças e marca promoção paga, define uma miniatura própria e mostra como foram seus vídeos: visualizações, curtidas e comentários. Um vídeo vertical ou quadrado de até três minutos vira um Short. As ferramentas gerais somam a lista de arquivos enviados e o link de envio.",
+   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com o canal do YouTube que você conectou ao Gituas. Ele envia um vídeo com título, descrição, privacidade (público, não listado ou privado), tags, categoria e idiomas, informa se o vídeo é feito para crianças e marca promoção paga, define uma miniatura própria e mostra como foram seus vídeos: visualizações, curtidas e comentários. O vídeo pode sair na hora ou no dia e horário que você marcar. Um vídeo vertical ou quadrado de até três minutos vira um Short. As ferramentas gerais acrescentam a lista de arquivos enviados e o link de envio.",
    "asks": [
     "Envie este vídeo para o meu canal como não listado, com título e descrição em português.",
     "Use esta imagem como miniatura do meu vídeo mais recente.",
@@ -284,7 +284,7 @@
     "Qual dos meus vídeos tem mais comentários?"
    ],
    "limits": [
-    "O vídeo entra pelo seu link pessoal de envio, não pelo chat. O envio é feito em partes, então uma queda de conexão continua de onde parou.",
+    "O vídeo entra pelo seu link pessoal de envio ou por um endereço público (https); alguns aplicativos de IA também mandam o arquivo direto do chat. No link, o envio é feito em partes, então uma queda de conexão continua de onde parou.",
     "O título tem no máximo 100 caracteres, e as tags juntas no máximo 500.",
     "Os números são totais de toda a vida do vídeo, como o YouTube informa agora. Números por dia ou por semana precisam do YouTube Analytics, que o Gituas não tem.",
     "O YouTube só libera miniatura própria para canais com o telefone verificado, e um Short novo só aceita miniatura depois que o YouTube termina de processar."
@@ -310,7 +310,7 @@
     },
     {
      "q": "O plano grátis inclui o YouTube?",
-     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia."
+     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e consultar seus dados é grátis até {mcpFreeReads} consultas às redes por dia."
     }
    ]
   },
@@ -319,12 +319,12 @@
    "metaTitle": "MCP para Telegram: conversas, posts no canal e perfil do bot",
    "metaDescription": "Deixe o Claude ou o ChatGPT ler as conversas do seu bot do Telegram, responder clientes, postar nos canais e ajustar o perfil pelo MCP do Gituas.",
    "h1": "Servidor MCP do Telegram para Claude e ChatGPT",
-   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com o bot do Telegram que você conectou ao Gituas. Ele lista as conversas do bot e abre uma, e responde o cliente com texto, foto, vídeo, arquivo, botões ou um ponto no mapa. Pode reagir a uma mensagem, desligar ou ligar o bot em uma conversa e bloquear uma pessoa dentro do Gituas. Nos seus canais, publica texto, foto, vídeo, álbum ou enquete, programa um post, edita, apaga, fixa e desafixa, adiciona ou remove um canal, liga a publicação automática e lê o número de membros. Também muda o nome do bot, os textos, o menu de comandos, o botão de menu, a foto e a mensagem de boas-vindas, liga os avisos de pedido e repara a conexão. Essas ferramentas do Telegram são um conjunto próprio, listado abaixo, ao lado das ferramentas gerais. Ele ainda cria um link de uso único que liga o seu próprio Telegram ao bot para alertas, mostra quais alertas estão ativos e liga ou desliga cada um: o bot manda uma mensagem curta quando há uma conversa esperando você em qualquer plataforma, quando chega um pedido, quando uma conta conectada para de funcionar ou quando o seu plano acaba.",
+   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com o bot do Telegram que você conectou ao Gituas. Ele lista as conversas do bot e abre uma, e responde o cliente com texto, foto, vídeo, arquivo, botões ou um ponto no mapa. Pode reagir a uma mensagem, desligar ou ligar o bot em uma conversa e bloquear uma pessoa dentro do Gituas. Nos seus canais, publica texto, foto, vídeo, álbum ou enquete, agenda um post, edita, apaga, fixa e desafixa, adiciona ou remove um canal, liga a publicação automática e lê o número de membros. Também muda o nome do bot, os textos, o menu de comandos, o botão de menu, a foto e a mensagem de boas-vindas, liga os avisos de pedido e repara a conexão. Essas ferramentas do Telegram são um conjunto próprio, listado abaixo, ao lado das ferramentas gerais. Ele ainda cria um link de uso único que liga o seu próprio Telegram ao bot para alertas, mostra quais alertas estão ativos e liga ou desliga cada um: o bot manda uma mensagem curta quando há uma conversa esperando você em qualquer plataforma, quando chega um pedido, quando uma conta conectada para de funcionar ou quando o seu plano acaba.",
    "asks": [
     "Mostre as conversas do Telegram que estão me esperando.",
     "Responda este cliente com o preço e mande a foto do produto.",
     "Poste esta foto no meu canal agora, com uma legenda curta em português.",
-    "Programe este post para o meu canal amanhã às 18h.",
+    "Agende este post para o meu canal amanhã às 18h.",
     "Faça uma enquete no canal: qual cor vem agora, vermelho ou azul?",
     "Preencha o perfil do bot com o nome da minha loja e defina a mensagem de boas-vindas.",
     "Quantos membros tem o meu canal?",
@@ -335,8 +335,8 @@
     "Um bot só escreve para quem apertou Start ou escreveu antes. Não há mensagem para desconhecidos nem disparo para uma lista.",
     "O Telegram não dá aos bots visualizações, alcance ou reações por post, nem confirmação de leitura. A IA lê o número de membros do canal e os posts que o Gituas publicou, nada além disso.",
     "Um aplicativo de IA não envia áudios, Stories nem anúncios do Telegram, e o bot responde conversas privadas, não grupos.",
-    "Foto, vídeo ou arquivo chegam ao Telegram pelo seu link pessoal de envio. A foto pode ter até {tgPhotoMb} MB, e o vídeo ou arquivo até {tgFileMb} MB.",
-    "O Telegram não tem agendamento para bots, então um post programado espera na fila do próprio Gituas e sai no horário.",
+    "Foto, vídeo ou arquivo chegam ao Telegram pelo seu link pessoal de envio ou por um endereço público (https); alguns aplicativos de IA também mandam o arquivo direto do chat. A foto pode ter até {tgPhotoMb} MB, e o vídeo ou arquivo até {tgFileMb} MB.",
+    "O Telegram não tem agendamento para bots, então um post agendado espera na fila do próprio Gituas e sai no horário.",
     "Os alertas para o seu Telegram chegam só na conversa que apertou Start no seu link de uso único, só enquanto o bot funciona, e no máximo 60 por dia. O link funciona uma vez e vence em 15 minutos."
    ],
    "confirmNote": "Tudo o que chega a um cliente ou ao público muda o que outras pessoas veem e não dá para desfazer por este conector, por isso o Gituas orienta a IA a mostrar o texto exato, o cliente ou canal e as configurações e a esperar o seu sim. Apagar um post e bloquear uma pessoa pedem uma segunda confirmação. Ler conversas, canais e o perfil não muda nada.",
@@ -360,7 +360,7 @@
     },
     {
      "q": "O plano grátis inclui o Telegram?",
-     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia."
+     "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e consultar seus dados é grátis até {mcpFreeReads} consultas às redes por dia."
     },
     {
      "q": "Por que não vejo as ferramentas do Telegram no ChatGPT?",

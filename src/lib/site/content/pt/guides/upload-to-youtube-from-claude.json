@@ -4,12 +4,12 @@
  "updated": "2026-12-29",
  "title": "Enviar vídeos ao YouTube pelo Claude",
  "metaTitle": "Enviar vídeos ao YouTube pelo Claude | Gituas",
- "metaDescription": "O Claude envia um vídeo ao seu canal do YouTube com título, privacidade e a opção para crianças. Como programar e o que dizem as regras de produção em massa.",
- "answer": "Conecte o seu canal do YouTube ao Gituas e adicione https://gituas.com/mcp no Claude. Suba o vídeo pelo seu link pessoal de envio e peça ao Claude para enviá-lo com título, descrição e privacidade. O conector não programa envios: escolha um horário no aplicativo do Gituas ou use uma tarefa agendada no seu aplicativo de IA.",
+ "metaDescription": "O Claude envia um vídeo ao seu canal do YouTube com título, privacidade e a opção para crianças. Como agendar e o que o YouTube diz sobre vídeos em massa.",
+ "answer": "Conecte o seu canal do YouTube ao Gituas e adicione https://gituas.com/mcp no Claude. Suba o vídeo pelo seu link pessoal de envio e peça ao Claude para enviá-lo com título, descrição e privacidade. Para o vídeo sair depois, diga o dia e a hora: o envio fica agendado, de 10 minutos a 30 dias à frente.",
  "keyPoints": [
-  "O vídeo só chega ao Gituas por um envio: o seu link pessoal funciona uma vez e dura 15 minutos. Depois, o Claude usa o id de mídia do vídeo.",
+  "O vídeo chega ao Gituas pelo seu link pessoal de envio, que funciona uma vez e dura 15 minutos, por um endereço público (https) ou, em alguns aplicativos, direto do chat. Depois, o Claude usa o id de mídia do vídeo.",
   "Todo envio precisa de um título de até 100 caracteres, uma privacidade e a resposta sobre ser feito para crianças.",
-  "O Claude não consegue deixar um envio do YouTube para depois pelo Gituas. Programe no aplicativo do Gituas, use uma tarefa agendada no seu aplicativo de IA ou envie como privado e marque a data no YouTube Studio.",
+  "Para publicar depois, peça o envio com dia e hora, agende no aplicativo do Gituas ou envie como privado e marque a data no YouTube Studio.",
   "O Gituas não faz o canal ganhar dinheiro. Quem decide são as regras do YouTube sobre conteúdo produzido em massa."
  ],
  "sections": [
@@ -48,10 +48,10 @@
    ]
   },
   {
-   "h2": "Programar: três caminhos",
+   "h2": "Como agendar um vídeo",
    "paragraphs": [
-    "Pelo conector, o envio vai para o YouTube na hora: o conector não programa. Se você quer que um vídeo saia amanhã às 18h, há três caminhos. Programe no aplicativo do Gituas: adicione o vídeo na tela de criar post, escolha YouTube e Later. Envie como privado e marque a data no YouTube Studio. Ou crie uma tarefa agendada no seu aplicativo de IA, se ele tiver essa função: no horário marcado, a tarefa pede ao Gituas para enviar um vídeo que você já mandou pelo link de envio.",
-    "Uma tarefa agendada roda sem você na frente, então escreva nela exatamente o que pode ser publicado sem perguntar: qual vídeo, qual título, qual privacidade. Não vai ter ninguém para dizer sim na hora. Quem decide quando a tarefa roda é o aplicativo de IA, não o Gituas, então ele precisa estar ativo no horário."
+    "Peça ao Claude o envio com dia e hora, por exemplo amanhã às 18h. O Gituas guarda o vídeo e envia ao YouTube nesse horário, de 10 minutos a 30 dias à frente. Sem fuso informado, vale o do seu espaço de trabalho. Você também pode agendar no aplicativo do Gituas (na tela de criar post, escolha YouTube e Later) ou enviar como privado e marcar a data no YouTube Studio. Para cancelar um envio agendado no Gituas, abra o aplicativo.",
+    "Tarefas agendadas do seu aplicativo de IA, se ele tiver essa função, também servem. Mas uma tarefa roda sem você na frente, então escreva nela exatamente o que pode ser publicado sem perguntar: qual vídeo, qual título, qual privacidade. Quem decide quando a tarefa roda é o aplicativo de IA, não o Gituas."
    ]
   },
   {
@@ -65,7 +65,7 @@
  "faq": [
   {
    "q": "O Claude pode enviar ao YouTube enquanto eu durmo?",
-   "a": "Só se você criar uma tarefa agendada no seu aplicativo de IA pedindo o envio em um horário, com um vídeo que você já mandou. A tarefa precisa dizer o que pode ser publicado sem perguntar a você. Sem o Claude, dá para programar o envio no aplicativo do Gituas."
+   "a": "Sim. Confirme antes um envio com dia e hora, e o Gituas envia o vídeo no horário. Outra opção é uma tarefa agendada no seu aplicativo de IA; nesse caso, ela precisa dizer o que pode ser publicado sem perguntar a você."
   },
   {
    "q": "O Gituas faz meu canal ganhar dinheiro?",

@@ -30,8 +30,8 @@
   {
    "h2": "Responder muitos comentários de uma vez",
    "paragraphs": [
-    "Quando um post tem muitos comentários parecidos, como todo mundo perguntando “quanto custa?”, peça um lote. O Claude pode pôr a mesma resposta pública em cada comentário, ou uma resposta curta escrita para cada um, e somar uma mensagem privada para quem comentou.",
-    "Um lote vai até 200 comentários. Ele entra em uma fila e sai em segundo plano, mais ou menos um comentário a cada dois segundos, e os que já têm resposta são pulados. O pedido só coloca o lote na fila, então as respostas aparecem um pouco depois."
+    "Quando um post tem muitos comentários parecidos, como todo mundo perguntando “quanto custa?”, peça para o Claude responder todos de uma vez. Ele pode pôr a mesma resposta pública em cada comentário, ou uma resposta curta escrita para cada um, e também mandar uma mensagem privada a quem comentou.",
+    "Dá para responder até 200 comentários de uma vez. As respostas entram em uma fila e saem aos poucos, mais ou menos uma a cada dois segundos, e os comentários que já têm resposta são pulados. Por isso elas aparecem um pouco depois do pedido."
    ]
   },
   {
@@ -76,7 +76,7 @@
   },
   {
    "q": "Quanto custa?",
-   "a": "O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas. O MCP Unlimited não tem teto mensal, custa US${usd:MCP} por mês e já vem nos planos Pro e Max."
+   "a": "O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas. O MCP Unlimited não tem limite mensal, custa US${usd:MCP} por mês e já vem nos planos Pro e Max."
   }
  ],
  "related": [
@@ -103,7 +103,7 @@
   },
   {
    "name": "Diga sim",
-   "text": "O Claude publica as respostas que você aprovou, uma a uma ou em lote."
+   "text": "O Claude publica as respostas que você aprovou, uma por uma ou várias de uma vez."
   }
  ]
 }

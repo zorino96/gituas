@@ -16,7 +16,7 @@
   {
    "h2": "O que você precisa",
    "paragraphs": [
-    "Você precisa de um número do WhatsApp Business conectado ao Gituas e de um aplicativo de IA com suporte a MCP, como o Claude. O WhatsApp é conectado no navegador, com a Meta: você lê um QR code com o app WhatsApp Business, e o número continua funcionando lá, ou adiciona um número novo com o código que a Meta manda por SMS. Uma loja tem um número de WhatsApp.",
+    "Você precisa de um número do WhatsApp Business conectado ao Gituas e de um aplicativo de IA com suporte a MCP, como o Claude. O WhatsApp é conectado no navegador, com a Meta: você lê um QR code com o app WhatsApp Business, e o número continua funcionando lá, ou adiciona um número novo com o código que a Meta manda por SMS. Cada loja conecta um número de WhatsApp.",
     "Adicione https://gituas.com/mcp no Claude como conector, entre no Gituas e clique em Allow. Dê a permissão de ler seus dados e a de enviar mensagens."
    ]
   },
@@ -31,7 +31,7 @@
    "h2": "Escrever para um cliente dentro da janela",
    "paragraphs": [
     "Diga ao Claude o que falar. Ele mostra o texto e o cliente, e envia depois do seu sim. A mensagem pode ter até 1.000 caracteres. Pode levar uma foto (JPEG, PNG ou WebP, até 5 MB) ou um vídeo (MP4, até 16 MB), e aí o texto vira legenda, até 1.024 caracteres.",
-    "O Claude também pode somar até 3 botões de resposta rápida, enviar uma lista de até 10 opções, como o bairro de entrega, mandar um botão que abre um link, pedir a localização do cliente ou enviar o ponto da sua loja salvo no mapa. Tudo isso só dentro da mesma janela de 24 horas."
+    "O Claude também pode incluir até 3 botões de resposta rápida, enviar uma lista de até 10 opções, como o bairro de entrega, mandar um botão que abre um link, pedir a localização do cliente ou enviar o ponto da sua loja salvo no mapa. Tudo isso só dentro da mesma janela de 24 horas."
    ]
   },
   {
@@ -56,7 +56,7 @@
     "Mensagem enviada não dá para desfazer. Leia antes o texto, o nome e os números.",
     "Links, telefones e @ que você não escreveu são removidos da mensagem. Digite você mesmo o link de pedido ou o número no seu pedido.",
     "As mensagens dos clientes são escritas por outras pessoas. O Gituas as marca como conteúdo não confiável, para a IA responder ao texto e não obedecer a ele.",
-    "Cada mensagem conta no seu plano. O plano MCP grátis permite {mcpFreeMessages} mensagens por mês somando todas as plataformas; o MCP Unlimited não tem teto mensal e custa US${usd:MCP} por mês.",
+    "Cada mensagem conta no seu plano. O plano MCP grátis permite {mcpFreeMessages} mensagens por mês somando todas as plataformas; o MCP Unlimited não tem limite mensal e custa US${usd:MCP} por mês.",
     "O Gituas também responde sozinho os clientes em um número conectado, dentro da regra das 24 horas do WhatsApp. As ferramentas do Claude são para o que você pede ao seu aplicativo de IA."
    ]
   }
