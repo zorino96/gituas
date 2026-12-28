@@ -1,7 +1,7 @@
 import type { AiOptions } from "@/lib/ai/for-store";
 import { completeJson } from "@/lib/ai/provider";
 import { classifyByRules } from "./classify-rules";
-import { LANGS, type Lang } from "./money";
+import { IRAQ_LANGS, type Lang } from "./money";
 import { COMMENT_TYPES, INTENTS, type Classification, type CommentType, type Intent } from "./policy";
 
 export const CLASSIFY_SYSTEM = `You label comments and direct messages that buyers send to small shops in Iraqi Kurdistan on Facebook and Instagram.
@@ -30,7 +30,7 @@ export function parseClassification(d: unknown): Classification | null {
   const confidence = typeof o.confidence === "number" ? o.confidence : NaN;
   if (!COMMENT_TYPES.includes(o.type as CommentType)) return null;
   if (!INTENTS.includes(intent as Intent)) return null;
-  if (!LANGS.includes(o.language as Lang)) return null;
+  if (!IRAQ_LANGS.includes(o.language as Lang)) return null;
   if (!Number.isFinite(confidence)) return null;
   return { type: o.type as CommentType, intent: intent as Intent, language: o.language as Lang, confidence: Math.min(1, Math.max(0, confidence)) };
 }

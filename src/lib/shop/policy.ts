@@ -9,6 +9,8 @@ export interface Classification {
   type: CommentType;
   intent: Intent;
   language: Lang;
+  /** The buyer's own language (ISO 639 code) when there are no fixed phrases for it; `language` is then "en". */
+  tongue?: string;
   confidence: number;
 }
 
