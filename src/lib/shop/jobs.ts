@@ -18,6 +18,8 @@ export interface JobPayload {
   requiresPrivate?: boolean;
   /** The text begins with the AI notice (./ai-notice.ts): once such a job is SENT, this buyer has been told. */
   aiNotice?: boolean;
+  /** The one repeated request for the order's yes (pipeline.ts): it is not sent twice in a row. */
+  yesAsked?: boolean;
 }
 
 export interface JobSpec {

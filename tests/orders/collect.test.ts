@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 
-const { followupText, isYes, missingFields, nextStep, parseDetails, summaryText } = await import("@/lib/orders/collect");
+const { followupText, isBareNo, isYes, missingFields, nextStep, parseDetails, refusalOf, summaryText } = await import("@/lib/orders/collect");
 
 it("the nudge names the product and carries no number", () => {
   for (const l of ["ckb", "kmr", "ar", "ku_latn", "en"] as const) {
@@ -178,4 +178,66 @@ describe("Spanish and Portuguese", () => {
     expect(parseDetails(null, "Rua X 10, CEP 01310-100, (11) 91234-5678", usd, true).phone).toBe("(11) 91234-5678");
     expect(parseDetails(null, "11 91234-5678", usd, true).phone).toBe("11 91234-5678");
   });
+});
+
+describe("a sum or an ID number is not a phone (outside Iraq)", () => {
+  const read = (text: string) => parseDetails(null, text, [], true).phone;
+  // The number is stored in the form normalizePhone gives it; only its digits are compared here.
+  const digits = (s?: string) => s?.replace(/\D/g, "");
+  it.each([
+    "$1.265.000 con envío?", "mi cédula es 1.023.456.789", "mi cédula es 1023456789", "Precio 1265000?", "1265000 COP", "son 1 500 000", "total: 1265000", "US$ 1265000",
+    "1500000 pesos", "1265000 en total", "o valor é 1500000", "CPF 12345678909", "my ID is 123456789", "il totale è 1500000", "le prix est 1500000 ?", "Der Preis ist 1500000",
+    "DNI: 12345678", "Passport no. 123456789", "1265000 €", "R$ 1.265.000",
+  ])("%s", (text) => expect(read(text)).toBeUndefined());
+  it.each([
+    ["612 345 678", "612 345 678"],
+    ["+57 300 123 4567", "+57 300 123 4567"],
+    ["(11) 91234-5678", "(11) 91234-5678"],
+    ["mi número es 3001234567", "3001234567"],
+    ["cédula 1023456789, celular 3001234567", "3001234567"],
+    ["Tel: 5551234567 DNI 12345678Z", "5551234567"],
+    ["El total está bien, mi número: 612345678", "612345678"],
+    ["total 30€ 612345678", "612345678"],
+    ["612345678 $30", "612345678"],
+    ["212.555.0199", "212.555.0199"],
+  ])("%s keeps the phone", (text, phone) => expect(digits(read(text))).toBe(digits(phone)));
+
+  it("never replaces the order's phone with a guess when the model answered and gave none", () => {
+    const has = { ...fresh, customerName: "Ana", phone: "34612345678", address: "Calle 1", collect: "confirm" };
+    const guess = parseDetails({ address: "Calle 2" }, "Calle 2, 987654321", [], true);
+    expect(nextStep(has, guess, "Calle 2, 987654321", { ...ctx, inStock: [], outside: true }).order.phone).toBe("34612345678");
+    // No phone yet: the guess is used. A dead model leaves plain matching as the only reading.
+    expect(nextStep({ ...has, phone: null }, guess, "x", { ...ctx, inStock: [], outside: true }).order.phone).toBe(guess.phone);
+    expect(nextStep(has, parseDetails(null, "987654321", [], true), "987654321", { ...ctx, inStock: [], outside: true }).order.phone).toBe(guess.phone);
+  });
+});
+
+describe("a refusal in words (outside Iraq)", () => {
+  it.each([
+    "no, ya no lo quiero", "ya no quiero, gracias", "Ya no.", "cancelar", "Cancela mi pedido", "cancélalo", "quiero cancelar el pedido", "no gracias", "no quiero",
+    "não quero mais", "nao quero mais, obrigado", "Cancele meu pedido", "pode cancelar", "annulla l'ordine", "non lo voglio più",
+    "no, cancela", "annulez ma commande", "je n'en veux plus", "je ne le veux plus", "je veux annuler", "stornieren", "Bitte die Bestellung stornieren", "ich möchte es nicht mehr",
+    "iptal", "İptal edin lütfen", "artık istemiyorum", "vazgeçtim", "I don't want it anymore", "I don’t want it anymore 🙏", "cancel my order", "please cancel", "no longer want it", "no thanks",
+  ])("%s", (text) => expect(refusalOf(text)).not.toBeNull());
+  it.each([
+    "no", "não", "no, mejor en azul", "no quiero azul, quiero rojo", "cancelar?", "¿puedo cancelar?", "cancelar suscripción", "não quero azul", "cancel the blue one and send red",
+    "I don't want the blue one", "não cancela", "no cancela", "no es el número correcto", "não, o endereço é outro", "annulla la M e manda la L", "gracias", "sí", "yes", "stop", "ya no vivo ahí", "ich will es nicht in Blau",
+  ])("%s is not one", (text) => expect(refusalOf(text)).toBeNull());
+  it("says which language the words are", () => {
+    expect([refusalOf("ya no"), refusalOf("não quero mais"), refusalOf("annulla l'ordine"), refusalOf("je n'en veux plus"), refusalOf("stornieren"), refusalOf("iptal"), refusalOf("cancel it")]).toEqual(["es", "pt", "it", "fr", "de", "tr", "en"]);
+  });
+  it("tells a bare no from the rest", () => {
+    for (const t of ["no", "No.", "não", "nao", "non", "nein", "hayır", "nope", "no 🙏"]) expect(isBareNo(t), t).toBe(true);
+    for (const t of ["no?", "no gracias", "no, en azul", "yes"]) expect(isBareNo(t), t).toBe(false);
+  });
+});
+
+it("hears a longer yes outside Iraq, and only as a whole message", () => {
+  const yes = [
+    "sí, está bien", "sí todo bien", "sí, está correcto", "todo correcto", "de acuerdo", "sim, pode confirmar", "sim, tudo certo", "isso mesmo", "tudo certo",
+    "yes, correct", "yes, all good", "that's right", "that’s right", "oui c'est bon", "d'accord", "c'est bon", "ja, passt", "ja, stimmt", "passt", "va bene", "tutto ok", "evet doğru", "doğru",
+  ];
+  for (const y of yes) expect(isYes(y, true), y).toBe(true);
+  for (const y of yes) expect(isYes(y), y).toBe(false);
+  for (const n of ["está bien, pero en azul", "está bien", "todo bien", "all good", "tudo certo?", "passt nicht", "c'est pas bon", "va bene ma in blu", "not correct"]) expect(isYes(n, true), n).toBe(false);
 });

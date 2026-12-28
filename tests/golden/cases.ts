@@ -718,6 +718,8 @@ export interface BuyerTurn {
 }
 
 export interface BuyerCase {
+  /** The messages arrive one after another, not at the same moment. */
+  inOrder?: boolean;
   name: string;
   platform: "WHATSAPP" | "META_FACEBOOK" | "META_INSTAGRAM" | "TELEGRAM";
   /** A comment under a post; left out = a private message. */
@@ -765,6 +767,10 @@ export interface BuyerCase {
     order?: Args;
     /** A 20-hour nudge was planned. */
     nudge?: boolean;
+    /** No order was opened. */
+    noOrder?: boolean;
+    /** These words were sent exactly this many times. */
+    times?: [RegExp, number];
     /** What the model writing the reply was told. */
     told?: RegExp[];
   };
@@ -1264,5 +1270,180 @@ export const BUYER_CASES: BuyerCase[] = [
     turns: [{ text: "", type: "OTHER", language: "ckb", media: { kind: "image", sort: "receipt" } }],
     writes: ["Payment received, thank you."],
     expect: { neverSays: [/./], reason: "needs_you", nudge: false },
+  },
+  // Buyer faults outside Iraq found in review: a sum or an ID number taken for the phone, a refusal nobody heard, a yes nobody
+  // understood, and a product with no price.
+  ...(["$1.265.000 con envío?", "mi cédula es 1.023.456.789", "precio 1265000?"] as const).map(
+    (text): BuyerCase => ({
+      name: `abroad-a-sum-or-an-id-is-not-the-phone: ${text}`,
+      platform: "WHATSAPP",
+      outside: true,
+      currency: "COP",
+      stored: "es",
+      products: DRESS,
+      order: openOf({ ...ABROAD_FULL, currency: "COP" }),
+      turns: [{ text, type: "QUESTION", intent: "price", language: "es" }],
+      expect: { order: { phone: "+34612345678", collect: "confirm" } },
+    }),
+  ),
+  {
+    name: "abroad-a-guessed-number-never-replaces-the-phone",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "USD" }),
+    turns: [{ text: "el pedido anterior era el 987654321", type: "OTHER", language: "es" }],
+    expect: { order: { phone: "+34612345678" }, neverSays: [/987654321/] },
+  },
+  ...([
+    ["es", "no, ya no lo quiero", /Tu pedido quedó cancelado/],
+    ["es", "ya no quiero, gracias", /Tu pedido quedó cancelado/],
+    ["es", "cancelar", /Tu pedido quedó cancelado/],
+    ["pt", "não quero mais", /Seu pedido foi cancelado/],
+    ["it", "annulla l'ordine", /Your order is cancelled/],
+    ["en", "I don't want it anymore", /Your order is cancelled/],
+    ["fr", "je n’en veux plus", /Your order is cancelled/],
+    ["de", "bitte stornieren", /Your order is cancelled/],
+    ["tr", "İptal edin lütfen", /Your order is cancelled/],
+  ] as const).map(
+    ([stored, text, told]): BuyerCase => ({
+      name: `abroad-a-refusal-in-words-cancels: ${text}`,
+      platform: "WHATSAPP",
+      outside: true,
+      currency: "USD",
+      stored,
+      products: DRESS,
+      order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW" }),
+      turns: [{ text, type: "OTHER", language: "en" }],
+      expect: { says: [told], neverSays: [/[\u0600-\u06FF]/], order: { status: "CANCELLED", collect: "done" }, reason: "needs_you", language: stored, nudge: false },
+    }),
+  ),
+  {
+    name: "abroad-ok-after-a-cancel-confirms-nothing",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    inOrder: true,
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW", collect: "ask" }),
+    turns: [
+      { text: "ya no quiero", type: "OTHER", language: "es" },
+      { text: "ok", type: "OTHER", language: "en" },
+    ],
+    expect: { neverSays: [/registrado/], order: { status: "CANCELLED", collect: "done" } },
+  },
+  {
+    name: "abroad-no-alone-asks-what-to-change",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    inOrder: true,
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW" }),
+    // The "ok" after it shows the summary again: the one they said no to is never recorded by it.
+    turns: [
+      { text: "no", type: "OTHER", language: "en" },
+      { text: "ok", type: "OTHER", language: "en" },
+    ],
+    expect: { says: [/¿Qué quieres cambiar\?/, /Tu pedido:/], neverSays: [/registrado|cancelado/], order: { status: "NEW", collect: "confirm" } },
+  },
+  {
+    name: "abroad-a-change-is-not-a-cancel",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW" }),
+    turns: [{ text: "no, mejor en azul", type: "OTHER", language: "es" }],
+    expect: { neverSays: [/cancelado|registrado/], order: { status: "NEW", collect: "confirm" } },
+  },
+  ...([
+    "sí, está bien", "sí todo bien", "sí, está correcto", "todo correcto", "de acuerdo", "sim, pode confirmar", "sim, tudo certo", "isso mesmo", "tudo certo",
+    "yes, correct", "yes, all good", "that's right", "oui c'est bon", "d’accord", "c'est bon", "ja, passt", "ja, stimmt", "passt", "va bene", "tutto ok", "evet doğru", "doğru",
+  ] as const).map(
+    (yes): BuyerCase => ({
+      name: `abroad-a-longer-yes-confirms: ${yes}`,
+      platform: "WHATSAPP",
+      outside: true,
+      currency: "USD",
+      stored: "es",
+      products: DRESS,
+      order: openOf({ ...ABROAD_FULL, currency: "USD" }),
+      turns: [{ text: yes, type: "OTHER", language: "es" }],
+      expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" } },
+    }),
+  ),
+  {
+    name: "abroad-an-unclear-answer-asks-for-the-yes-once",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    inOrder: true,
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "USD" }),
+    turns: [
+      { text: "mmm", type: "OTHER", language: "en" },
+      { text: "mmm ya veo", type: "OTHER", language: "es" },
+    ],
+    expect: { times: [/Si todo está bien, responde "sí"\./g, 1], order: { collect: "confirm" }, language: "es" },
+  },
+  {
+    name: "abroad-a-complaint-is-not-asked-for-a-yes",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "USD" }),
+    turns: [{ text: "esto es un desastre", type: "COMPLAINT", language: "es" }],
+    expect: { neverSays: [/Si todo está bien/], reason: "complaint" },
+  },
+  {
+    name: "abroad-product-without-a-price-sends-no-card",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    products: [{ id: "p1", name: "Red dress", sizes: [] }],
+    turns: [{ text: "Is the Red dress available?", type: "QUESTION", intent: "availability", language: "en", product: "p1" }],
+    expect: { neverSays: [/Sold out|Red dress|\$/], reason: "needs_you", nudge: false },
+  },
+  {
+    name: "abroad-product-without-a-price-takes-no-order",
+    platform: "WHATSAPP",
+    outside: true,
+    opens: true,
+    currency: "USD",
+    products: [{ id: "p1", name: "Red dress", sizes: [] }],
+    turns: [{ text: "I want the Red dress", type: "ORDER", language: "en" }],
+    expect: { neverSays: [/Sold out|\$|To complete your order/], reason: "needs_you", noOrder: true },
+  },
+  {
+    name: "abroad-product-without-a-price-is-never-confirmed-at-zero",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "en",
+    products: [{ id: "p1", name: "Red dress", sizes: [] }],
+    order: openOf({ ...ABROAD_FULL, variantLabel: "", amountMinor: 0, currency: "USD" }),
+    turns: [{ text: "yes", type: "OTHER", language: "en" }],
+    expect: { neverSays: [/recorded/], reason: "needs_you", order: { collect: "confirm" } },
+  },
+  {
+    name: "abroad-comment-order-for-a-product-without-a-price",
+    platform: "META_FACEBOOK",
+    comment: true,
+    outside: true,
+    opens: true,
+    card: "p1",
+    currency: "USD",
+    products: [{ id: "p1", name: "Red dress", sizes: [] }],
+    turns: [{ text: "I want it", type: "ORDER", language: "en" }],
+    expect: { neverSays: [/Sold out|\$/], noOrder: true },
   },
 ];

@@ -8,11 +8,11 @@ import { noticeRequired, tellBuyer } from "./ai-notice";
 import { buyerMediaOn, canAsk, flagStickersAfter, isPaper, MEDIA_WAIT_MS, settleSticker, storedMedia, subjectOf, takeTurn, TEXT_WAIT_MS, wordsOf, type Turn } from "./buyer-media";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
-import { extractDetails, followupText, hasDetails, isYes, nextStep, questionText, quotedFeeNote, type CollectOrder, type Details } from "@/lib/orders/collect";
+import { changeText, confirmText, extractDetails, followupText, hasDetails, isBareNo, isYes, keepPhone, nextStep, questionText, quotedFeeNote, refusalOf, type CollectOrder, type Details } from "@/lib/orders/collect";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { alternativeLine, answerText, COPY, DEFAULT_SAMPLES, dmText, fbCardElements, feeFor, waText, type CardProduct } from "./compose";
 import { gate, gateDm } from "./gate";
-import { buildCommentJobs, buildDmJobs, type JobSpec } from "./jobs";
+import { buildCommentJobs, buildDmJobs, type JobPayload, type JobSpec } from "./jobs";
 import { CANCELLED_TEXT, ORDER_WORDS, orderButtons, parseOrderTap } from "@/lib/whatsapp/buttons";
 import { productNamedIn, typedText } from "@/lib/whatsapp/webhook";
 import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } from "./meta-client";
@@ -262,6 +262,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
 
   const product = await loadProduct(post.productId);
   const outside = noticeRequired(store.tenant.region);
+  const noPrice = unpriced(outside, product);
   let c = await classify(msg.content ?? "", { channel: "comment", productName: product?.name, ai: aiFor(store), ...(outside ? { outside } : {}) });
   // Outside Iraq a comment with no letters is answered in the language the buyer wrote before; with none, in English that is not stored.
   let unworded: Known | null = null;
@@ -354,16 +355,16 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   if (limited && !decision.flag && !specs.length && !rule.flag) {
     await finish(msg.id, "SKIPPED", "author_limit", { commentType: c.type, intent: c.intent, language, confidence: c.confidence });
     // No second reply for this buyer today, but an order is still an order.
-    if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE) await openOrder(msg, product);
+    if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice) await openOrder(msg, product);
     return [];
   }
   const replied = specs.some((s) => s.kind === "PUBLIC_REPLY" || s.kind === "PRIVATE_REPLY");
-  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
+  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || (noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
     commentType: c.type, intent: c.intent, language, confidence: c.confidence, boundProductId: product?.id ?? null,
   });
   // A buyer asking to order is an order whatever the shop answered, even when it only flagged the comment for the merchant.
   // Low confidence is a guess, and a guess must not open an order the merchant then has to sort out.
-  if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE) await openOrder(msg, product);
+  if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice) await openOrder(msg, product);
   return ids;
 }
 
@@ -441,6 +442,11 @@ async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<
   const product = await loadProduct(msg.boundProductId ?? null);
   if (!product) {
     await finish(msg.id, "AUTO_REPLIED", null);
+    return [];
+  }
+  // Outside Iraq a product with no price gets no card: the owner is told instead.
+  if (unpriced(outside, product)) {
+    await finish(msg.id, "FLAGGED", "needs_you", { commentType: "QUESTION", intent: "price", boundProductId: product.id });
     return [];
   }
   const known = await buyerLang(store.id, senderId, outside, null, true);
@@ -535,8 +541,8 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     const plain = !payload && !command;
     const short = plain && !!text && text.length < SHORT_TEXT;
     const open = short ? await collectingOrder(store.id, senderId, now) : null;
-    // A "yes" to the order's summary, typed or tapped, is a turn of its own: nothing is put in front of it.
-    const yes = (!!open && isYes(text, outside)) || !!(tap && tapped);
+    // A "yes" to the order's summary, typed or tapped, is a turn of its own: nothing is put in front of it. Outside Iraq so is a "no".
+    const yes = (!!open && (isYes(text, outside) || (outside && (isBareNo(text) || !!refusalOf(text))))) || !!(tap && tapped);
     // What nobody can ask about (a payment slip, a picture that was not read, a video, a voice note without words) settles itself
     // at once, as it does without the switch: it must never be lost behind the next message.
     const slip = !!own && isPaper({ stored: own, productId: null });
@@ -567,11 +573,31 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
 
   // A buyer in the middle of giving their order details (or whose order comment we answered privately): this message is the next answer.
   const collecting = text ? ((await collectingOrder(store.id, senderId, now)) ?? (whatsapp ? null : await commentOrder(store.id, senderId, now))) : null;
+  // Outside Iraq an order waiting for details or a yes can be refused in words, and a bare "no" to the summary asks what to change.
+  if (outside && collecting && (collecting.collect === "ask" || collecting.collect === "confirm")) {
+    const refused = refusalOf(text);
+    if (refused || (collecting.collect === "confirm" && isBareNo(text))) {
+      const known = await buyerLang(store.id, senderId, outside, collecting.sourceLang ?? refused, telegram);
+      const lang = replyLang(known.lang, outside);
+      // A refusal closes the order as the Cancel button does. After a "no" the summary is shown again before any yes records it.
+      await db.order.update({ where: { id: collecting.id }, data: refused ? { status: "CANCELLED", collect: "done" } : { collect: "ask" } });
+      const reply = refused ? CANCELLED_TEXT[lang] : changeText(lang);
+      const ids = await createJobs(msg, lang, [{ kind: "DM_ANSWER", payload: { recipientId: senderId, message: { text: reply } }, recipientId: senderId }], null, known.tongue);
+      // A cancelled order is the owner's to see.
+      await finish(msg.id, "AUTO_REPLIED", refused || owed ? "needs_you" : null, { commentType: "ORDER", language: known.code, boundProductId: collecting.productId ?? null });
+      return ids;
+    }
+  }
   if (collecting) {
     const cp = await loadProduct(collecting.productId);
     const inStock = inStockOf(cp);
-    const d = await extractDetails(read, inStock, aiFor(store), outside);
+    const d = keepPhone(await extractDetails(read, inStock, aiFor(store), outside), collecting);
     if (hasDetails(d) || isYes(text, outside)) {
+      // Outside Iraq an order of 0 for a product with no price is never recorded: the owner prices it.
+      if (unpriced(outside, cp) && !collecting.amountMinor) {
+        await finish(msg.id, "FLAGGED", "needs_you", { commentType: "ORDER", boundProductId: collecting.productId });
+        return [];
+      }
       // An order opened from a comment: its author id is not the chat id, so the comment's own language is what is known.
       const known = await buyerLang(store.id, senderId, outside, collecting.sourceLang, telegram);
       const lang = replyLang(known.lang, outside);
@@ -623,7 +649,8 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const ordering = c?.type === "ORDER" && c.confidence >= MIN_CONFIDENCE;
   // Iraq's governorates say nothing about a buyer abroad ("Babil Road, London").
   const city = outside ? null : cityIn(text);
-  const orderId = ordering ? await openOrder(msg, product, { city, deliveryFeeMinor: feeFor(store, city) }) : null;
+  const noPrice = unpriced(outside, product);
+  const orderId = ordering && !noPrice ? await openOrder(msg, product, { city, deliveryFeeMinor: feeFor(store, city) }) : null;
 
   // The owner's rules (SHOP_RULES_ENABLED): after the order being collected had its turn, so a buyer giving an address is never
   // interrupted. Their fixed text replaces our answer; a flag goes to "needs you". Never throws: any failure is "no rule".
@@ -657,7 +684,8 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       if ((whatsapp || telegram) && step.confirm && autoQuickRepliesOn()) waButtons = orderButtons(say);
     }
   }
-  if (!answer && ans?.kind === "DM_ANSWER" && product && c) {
+  // With no price there is no card to send; only what delivery costs can still be said.
+  if (!answer && ans?.kind === "DM_ANSWER" && product && c && !(noPrice && ans.intent !== "delivery")) {
     // Inside WhatsApp a "message us on WhatsApp" link points back at the same chat.
     const wa = ans.whatsapp && !whatsapp ? waUrl(store.tenant, waText(product, say)) : null;
     answer = answerText(ans.intent, product, store, say, wa, city);
@@ -718,14 +746,31 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       carry.short = !!(await smartShortage(store));
     }
   }
+  // Outside Iraq an order waiting for its yes is not met with silence: the request for the yes goes once more, never twice in a
+  // row. A chat the owner took over never gets here (gateDm).
+  let reasked = false;
+  if (outside && !late && collecting?.collect === "confirm" && !answer && !paper && !rule.reply && !rule.flag && !["COMPLAINT", "ABUSE", "SPAM"].includes(c?.type ?? "")) {
+    const last = await db.outboxJob.findFirst({ where: { storeId: store.id, recipientId: senderId, kind: "DM_ANSWER" }, orderBy: { createdAt: "desc" }, select: { payload: true } });
+    if (!(last?.payload as JobPayload | undefined)?.yesAsked) {
+      const known = await buyerLang(store.id, senderId, outside, collecting.sourceLang, telegram);
+      reasked = true;
+      answerLang = replyLang(known.lang, outside);
+      answerTongue = known.tongue;
+      answer = confirmText(answerLang);
+      if (known.code && (!c || (say === "en" && !c.tongue))) keptCode = known.tongue ?? known.lang;
+      if ((whatsapp || telegram) && autoQuickRepliesOn()) waButtons = orderButtons(answerLang);
+      if (!actions.some((a) => a.kind === "DM_ANSWER")) actions = [...actions, { kind: "DM_ANSWER", intent: "none", whatsapp: false }];
+    }
+  }
   // Instagram and Messenger only, and only where the deployment switched them on: the buttons for the questions not yet answered.
   // Outside Iraq the buttons and the nudge follow the language the answer was written in.
   const fixedLang = outside ? answerLang : say;
   const quickReplies =
-    !whatsapp && !waButtons && answer && product && c && !answerTongue && autoQuickRepliesOn()
+    !whatsapp && !waButtons && answer && product && c && !answerTongue && !noPrice && !reasked && autoQuickRepliesOn()
       ? standardReplies(fixedLang, REPLY_KINDS.filter((k) => k !== c.intent && !(k === "order" && (ordering || collecting))))
       : undefined;
   const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer, quickReplies, waButtons: answer && !rule.reply ? waButtons : undefined });
+  if (reasked) for (const s of specs) if (s.kind === "DM_ANSWER") s.payload.yesAsked = true;
   let flag = smartFlag !== undefined ? smartFlag : decision.flag ?? (ans && !answer ? "needs_you" : null);
   if (!c && text && (flag === "unclear" || flag === "no_product") && (await unlabelledReason(store)) === "ai_limit") {
     flag = "ai_limit";
@@ -738,7 +783,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   else if (c?.type === "COMPLAINT" && c.confidence >= MIN_CONFIDENCE) flag = "complaint";
   else if (paper) flag = "needs_you";
   // The buyer is asking about something sold out (the whole product, or a size or colour they name): the owner sees it, whatever the model said.
-  else if (c && SMART_TYPES.includes(c.type) && flag !== "unclear" && product && (fullySoldOut(product) || soldOutLabelIn(text, product.variants))) flag = "needs_you";
+  else if (c && SMART_TYPES.includes(c.type) && flag !== "unclear" && product && (noPrice || fullySoldOut(product) || soldOutLabelIn(text, product.variants))) flag = "needs_you";
   if (owed && !flag) flag = "needs_you";
   // A picture that was not read because the AI is used up waits for that reason.
   if (!text && !shared && !product && store.aiReplies && turn?.media.some((m) => m.stored.kind === "image")) carry.short = !!(await smartShortage(store));
@@ -746,7 +791,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   if (carry.short && flag === "no_product") flag = "ai_limit";
   const ids = await createJobs(msg, answerLang, specs, product?.id ?? null, answerTongue);
   // Answered a question but no order yet: one nudge in 20 h, cancelled if the buyer writes or orders first.
-  if (!rule.reply && !paper && answer && product && !fullySoldOut(product) && c?.type === "QUESTION" && !(await db.order.count({ where: { storeId: store.id, buyerKey: senderId, status: { in: ["NEW", "CONFIRMED"] } } }))) {
+  if (!rule.reply && !paper && !reasked && !noPrice && answer && product && !fullySoldOut(product) && c?.type === "QUESTION" && !(await db.order.count({ where: { storeId: store.id, buyerKey: senderId, status: { in: ["NEW", "CONFIRMED"] } } }))) {
     await db.outboxJob.create({
       data: { storeId: store.id, messageId: msg.id, kind: "DM_FOLLOWUP", payload: { recipientId: senderId, message: { text: followupText(product.name, fixedLang) } }, recipientId: senderId, nextAttemptAt: new Date(now.getTime() + FOLLOWUP_MS) },
     }).catch((e: { code?: string }) => { if (e.code !== "P2002") throw e; });
@@ -774,6 +819,9 @@ const inStockOf = (p: CardProduct | null) => (p?.variants ?? []).filter((v) => v
 
 /** Every variant of the product is out of stock (a product with no variants is not "sold out"). */
 export const fullySoldOut = (p: CardProduct | null): boolean => !!p && p.variants.length > 0 && !inStockOf(p).length;
+
+/** A product saved with no price at all, which is not "sold out". Outside Iraq it gets no price card and no order of 0. */
+const unpriced = (outside: boolean, p: CardProduct | null): boolean => outside && !!p && p.variants.length === 0;
 
 const TOKEN = /[\p{L}\p{N}]+(?:['\u2019][\p{L}\p{N}]+)*/gu;
 const tokensOf = (s: string): string[] => s.normalize("NFKC").toLowerCase().match(TOKEN) ?? [];

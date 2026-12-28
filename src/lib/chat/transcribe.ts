@@ -5,6 +5,7 @@ import { chooseTier, recordCostUsd } from "@/lib/ai/meter";
 import { takeDaily } from "@/lib/ai/slots";
 import { subscribedOf } from "@/lib/shop/tenant-plans";
 import { readAudio, STT_MAX_BYTES } from "@/lib/voice/stt";
+import { isOutsideShop } from "@/lib/workspace/outside";
 
 export const VOICE_MAX_SECONDS = 60;
 /**
@@ -20,7 +21,7 @@ const OK_TYPE = /^audio\/(webm|mp4|x-m4a|m4a|aac|ogg|mpeg|wav|x-wav)(;|$)/i;
 
 export interface VoiceDeps {
   /** The words and what the reading cost; "" when paid but without words, `silent: false` when no engine really answered. Null when nothing was paid. */
-  transcribe: (audio: Buffer, mime: string) => Promise<{ text: string; costUsd: number; silent?: boolean } | null>;
+  transcribe: (audio: Buffer, mime: string, scope: string) => Promise<{ text: string; costUsd: number; silent?: boolean } | null>;
   take: (scope: string, metric: string, wanted: number, cap: number) => Promise<number>;
   tier: (scope: string) => Promise<string | null>;
   spend: (scope: string, costUsd: number) => Promise<unknown>;
@@ -29,8 +30,9 @@ export interface VoiceDeps {
 }
 
 export const realDeps: VoiceDeps = {
-  transcribe: async (a, m) => {
-    const r = await readAudio(a, m);
+  transcribe: async (a, m, scope) => {
+    // Outside Iraq the speaker's own language is asked for, not Kurdish.
+    const r = await readAudio(a, m, process.env, { outside: await isOutsideShop(scope) });
     return r.heard ?? (r.unheardUsd > 0 ? { text: "", costUsd: r.unheardUsd, silent: r.silent } : null);
   },
   take: takeDaily,
@@ -55,7 +57,7 @@ export async function voiceToText(
   if ((await deps.tier(who.tenantId).catch(() => null)) === null) return { ok: false, code: "allowance" };
   // Per person per day, for every workspace (VOICE_PER_DAY says why shops keep it): the counter is the workspace's, the metric names the person.
   if ((await deps.take(who.tenantId, `voice_in_day_${who.userId}`, 1, VOICE_PER_DAY).catch(() => 0)) < 1) return { ok: false, code: "limit" };
-  const t = await deps.transcribe(audio, mime.split(";")[0]).catch(() => null);
+  const t = await deps.transcribe(audio, mime.split(";")[0], who.tenantId).catch(() => null);
   if (!t) return { ok: false, code: "failed" };
   await deps.spend(who.tenantId, t.costUsd).catch(() => undefined);
   const text = t.text.trim();

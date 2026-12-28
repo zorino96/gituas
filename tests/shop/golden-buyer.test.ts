@@ -135,12 +135,16 @@ beforeEach(() => {
   db.conversationMessage.count.mockResolvedValue(0);
   // The buyer's earlier message, for the language it was stored in.
   db.conversationMessage.findFirst.mockImplementation(async (a: { where: { language?: unknown } }) => (a.where.language && world.stored ? { language: world.stored } : null));
-  db.postAutomation.findUnique.mockImplementation(async () => ({ id: "pa", enabled: true, productId: null, templateId: null, postCreatedAt: new Date(), activeUntil: new Date(Date.now() + 86_400_000) }));
+  db.postAutomation.findUnique.mockImplementation(async () => ({ id: "pa", enabled: true, productId: world.card, templateId: null, postCreatedAt: new Date(), activeUntil: new Date(Date.now() + 86_400_000) }));
   db.postAutomation.count.mockResolvedValue(0);
   db.threadPause.count.mockResolvedValue(0);
   db.outboxJob.count.mockResolvedValue(0);
   db.outboxJob.create.mockImplementation(async (a: { data: Job }) => ({ id: `job${world.jobs.push(a.data)}` }));
-  db.outboxJob.findFirst.mockImplementation(async () => (world.card || world.fromComment ? { messageId: "src1", updatedAt: new Date(Date.now() - 60_000), message: { boundProductId: world.card } } : null));
+  db.outboxJob.findFirst.mockImplementation(async (a: { where: { kind?: string } }) => {
+    // The newest answer sent in this chat, else the private reply that carried a card or an order comment.
+    if (a.where.kind === "DM_ANSWER") return [...world.jobs].reverse().find((j) => j.kind === "DM_ANSWER") ?? null;
+    return world.card || world.fromComment ? { messageId: "src1", updatedAt: new Date(Date.now() - 60_000), message: { boundProductId: world.card } } : null;
+  });
   db.outboxJob.findMany.mockResolvedValue([]);
   db.product.findMany.mockImplementation(async () => world.products.map((p) => ({ id: p.id, name: p.name })));
   db.product.findUnique.mockImplementation(async (a: { where: { id: string } }) => world.products.find((p) => p.id === a.where.id) ?? null);
@@ -204,7 +208,8 @@ async function run(c: BuyerCase) {
     const t = c.turns.find((x) => x.text === text) ?? c.turns[0];
     return { type: t.type, intent: t.intent ?? "none", language: t.language, tongue: t.tongue, confidence: 0.9 };
   }) as unknown as Classify;
-  await Promise.all(c.turns.map((_, i) => processMessage(`m${i}`, { classify })));
+  if (c.inOrder) for (const i of c.turns.keys()) await processMessage(`m${i}`, { classify });
+  else await Promise.all(c.turns.map((_, i) => processMessage(`m${i}`, { classify })));
   return {
     said: world.jobs.filter((j) => j.kind !== "DM_FOLLOWUP").map(textOf).join("\n"),
     reason: world.messages.get("m0")!.outcomeReason,
@@ -229,6 +234,8 @@ describe("golden buyer conversations", () => {
       if (c.expect.order) expect(world.order).toMatchObject(c.expect.order);
       if (c.expect.nudge !== undefined) expect(r.nudge).toBe(c.expect.nudge);
       for (const re of c.expect.told ?? []) expect(r.told).toMatch(re);
+      if (c.expect.noOrder) expect(world.order).toBeNull();
+      if (c.expect.times) expect(r.said.match(c.expect.times[0]) ?? []).toHaveLength(c.expect.times[1]);
       // One answer for one thought.
       if (c.turns.some((t) => t.media)) expect(r.answered).toBeLessThanOrEqual(1);
     });

@@ -5,6 +5,8 @@ vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn() }));
 vi.mock("@/lib/shop/tenant-plans", () => ({ subscribedOf: vi.fn(async () => true) }));
 const readAudio = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1024 * 1024, readAudio }));
+const isOutsideShop = vi.hoisted(() => vi.fn(async () => false));
+vi.mock("@/lib/workspace/outside", () => ({ isOutsideShop }));
 
 import { realDeps, voiceToText, VOICE_PER_DAY, type VoiceDeps } from "@/lib/chat/transcribe";
 import { errorOfCode } from "@/app/app/assistant/use-voice-input";
@@ -85,6 +87,18 @@ describe("a recording no engine answered in time", () => {
     expect(d.spend).toHaveBeenCalledWith("t1", 0.012);
     readAudio.mockResolvedValueOnce({ heard: null, unheardUsd: 0.0062, silent: true });
     expect(await voiceToText(who, audio, "audio/webm", 5, deps({ transcribe: realDeps.transcribe }))).toEqual({ ok: false, code: "empty" });
+  });
+});
+
+describe("the owner's own voice", () => {
+  it("is read in the speaker's own language for a shop outside Iraq, and as before in Iraq", async () => {
+    for (const outside of [true, false]) {
+      isOutsideShop.mockResolvedValueOnce(outside);
+      readAudio.mockResolvedValueOnce({ heard: { text: "hola", costUsd: 0.001 }, unheardUsd: 0, silent: false });
+      expect(await voiceToText(who, audio, "audio/webm", 5, deps({ transcribe: realDeps.transcribe }))).toEqual({ ok: true, text: "hola" });
+      expect(isOutsideShop).toHaveBeenLastCalledWith("t1");
+      expect(readAudio).toHaveBeenLastCalledWith(audio, "audio/webm", process.env, { outside });
+    }
   });
 });
 
