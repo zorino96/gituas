@@ -11,7 +11,7 @@ import { accountFor } from "@/lib/shop/meta-client";
 import { pauseThread } from "@/lib/shop/pause";
 import { listTemplates, sendWaTemplate, sendWaTemplateObject, type WaTemplate } from "@/lib/whatsapp/cloud";
 import { buildTemplate, type WaTemplateShape } from "@/lib/whatsapp/template-rules";
-import { isStopWord } from "@/lib/whatsapp/webhook";
+import { askedToStopShop } from "@/lib/whatsapp/stop";
 
 export type WaTemplateReason =
   | "not_connected"
@@ -75,7 +75,7 @@ export async function sendWaTemplateMessage(req: WaTemplateRequest): Promise<WaT
     select: { content: true },
   });
   if (!latest) return { ok: false, reason: "not_opted_in" };
-  if (isStopWord(latest.content ?? "")) return { ok: false, reason: "opted_out" };
+  if (await askedToStopShop(req.tenantId, latest.content ?? "")) return { ok: false, reason: "opted_out" };
 
   const values = req.params ?? [];
   const listed = await listTemplates(c.wabaId, c.acc.token);

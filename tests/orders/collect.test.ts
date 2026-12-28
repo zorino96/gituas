@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 
-const { followupText, isBareNo, isYes, missingFields, nextStep, parseDetails, refusalOf, summaryText } = await import("@/lib/orders/collect");
+const { followupText, isBareNo, isYes, missingFields, nextStep, parseDetails, summaryText } = await import("@/lib/orders/collect");
 
 it("the nudge names the product and carries no number", () => {
   for (const l of ["ckb", "kmr", "ar", "ku_latn", "en"] as const) {
@@ -95,7 +95,7 @@ describe("an order outside Iraq", () => {
   it("never takes a date or a postcode with its +4 for the phone", () => {
     expect(parseDetails({ phone: null }, "12 Main Street, Springfield 62704-1234", inStock, true).phone).toBeUndefined();
     expect(parseDetails({ phone: null }, "please deliver on 2026-12-30", inStock, true).phone).toBeUndefined();
-    expect(parseDetails({ phone: null }, "Boston 02134-1000, 555-123-4567", inStock, true).phone).toBe("555-123-4567");
+    expect(parseDetails(null, "Boston 02134-1000, 555-123-4567", inStock, true).phone).toBe("555-123-4567");
   });
   it("ignores Iraqi governorate names in the text", () => {
     expect(parseDetails({ city: "babil" }, "Babil Road, London", inStock, true).city).toBeUndefined();
@@ -202,34 +202,21 @@ describe("a sum or an ID number is not a phone (outside Iraq)", () => {
     ["212.555.0199", "212.555.0199"],
   ])("%s keeps the phone", (text, phone) => expect(digits(read(text))).toBe(digits(phone)));
 
-  it("never replaces the order's phone with a guess when the model answered and gave none", () => {
+  it("never guesses when the model answered and gave none: the order keeps its phone, or the bot asks", () => {
     const has = { ...fresh, customerName: "Ana", phone: "34612345678", address: "Calle 1", collect: "confirm" };
-    const guess = parseDetails({ address: "Calle 2" }, "Calle 2, 987654321", [], true);
-    expect(nextStep(has, guess, "Calle 2, 987654321", { ...ctx, inStock: [], outside: true }).order.phone).toBe("34612345678");
-    // No phone yet: the guess is used. A dead model leaves plain matching as the only reading.
-    expect(nextStep({ ...has, phone: null }, guess, "x", { ...ctx, inStock: [], outside: true }).order.phone).toBe(guess.phone);
-    expect(nextStep(has, parseDetails(null, "987654321", [], true), "987654321", { ...ctx, inStock: [], outside: true }).order.phone).toBe(guess.phone);
+    const read1 = parseDetails({ address: "Calle 2" }, "Calle 2, 987654321", [], true);
+    expect(read1.phone).toBeUndefined();
+    const away = { ...ctx, inStock: [], outside: true };
+    expect(nextStep(has, read1, "Calle 2, 987654321", away).order.phone).toBe("34612345678");
+    expect(nextStep({ ...has, phone: null }, read1, "x", away).step).toBe("ask");
+    // A dead model leaves plain matching as the only reading.
+    expect(nextStep(has, parseDetails(null, "987654321", [], true), "987654321", away).order.phone).toBe("987 654321");
   });
 });
 
-describe("a refusal in words (outside Iraq)", () => {
-  it.each([
-    "no, ya no lo quiero", "ya no quiero, gracias", "Ya no.", "cancelar", "Cancela mi pedido", "cancélalo", "quiero cancelar el pedido", "no gracias", "no quiero",
-    "não quero mais", "nao quero mais, obrigado", "Cancele meu pedido", "pode cancelar", "annulla l'ordine", "non lo voglio più",
-    "no, cancela", "annulez ma commande", "je n'en veux plus", "je ne le veux plus", "je veux annuler", "stornieren", "Bitte die Bestellung stornieren", "ich möchte es nicht mehr",
-    "iptal", "İptal edin lütfen", "artık istemiyorum", "vazgeçtim", "I don't want it anymore", "I don’t want it anymore 🙏", "cancel my order", "please cancel", "no longer want it", "no thanks",
-  ])("%s", (text) => expect(refusalOf(text)).not.toBeNull());
-  it.each([
-    "no", "não", "no, mejor en azul", "no quiero azul, quiero rojo", "cancelar?", "¿puedo cancelar?", "cancelar suscripción", "não quero azul", "cancel the blue one and send red",
-    "I don't want the blue one", "não cancela", "no cancela", "no es el número correcto", "não, o endereço é outro", "annulla la M e manda la L", "gracias", "sí", "yes", "stop", "ya no vivo ahí", "ich will es nicht in Blau",
-  ])("%s is not one", (text) => expect(refusalOf(text)).toBeNull());
-  it("says which language the words are", () => {
-    expect([refusalOf("ya no"), refusalOf("não quero mais"), refusalOf("annulla l'ordine"), refusalOf("je n'en veux plus"), refusalOf("stornieren"), refusalOf("iptal"), refusalOf("cancel it")]).toEqual(["es", "pt", "it", "fr", "de", "tr", "en"]);
-  });
-  it("tells a bare no from the rest", () => {
-    for (const t of ["no", "No.", "não", "nao", "non", "nein", "hayır", "nope", "no 🙏"]) expect(isBareNo(t), t).toBe(true);
-    for (const t of ["no?", "no gracias", "no, en azul", "yes"]) expect(isBareNo(t), t).toBe(false);
-  });
+it("tells a bare no from the rest", () => {
+  for (const t of ["no", "No.", "não", "nao", "non", "nein", "hayır", "nope", "no 🙏"]) expect(isBareNo(t), t).toBe(true);
+  for (const t of ["no?", "no gracias", "no, en azul", "yes"]) expect(isBareNo(t), t).toBe(false);
 });
 
 it("hears a longer yes outside Iraq, and only as a whole message", () => {

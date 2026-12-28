@@ -64,6 +64,8 @@ export interface PickInput {
   hasProductCard: boolean;
   /** The buyer is in the middle of giving their order details. */
   orderInProgress: boolean;
+  /** A shop outside Iraq: its buyers also ask to be left alone in Spanish and Portuguese. */
+  outside?: boolean;
   /** By rule id. A rule missing here has not acted yet. */
   usage: Readonly<Record<string, RuleUsage | undefined>>;
   /** Rule replies already sent to this sender in the last hour, over all rules. */
@@ -218,7 +220,7 @@ export function pickRule(input: PickInput, rules: readonly RuleRecord[]): PickRe
     const reasons: ReasonCode[] = [];
 
     if (reply) {
-      const block = replyBlock(rule, input, (optedOut ??= isStopRequest(text)));
+      const block = replyBlock(rule, input, (optedOut ??= isStopRequest(text, input.outside)));
       if (block) reasons.push(block);
       else if (result.reply) reasons.push("reply_taken");
       else {

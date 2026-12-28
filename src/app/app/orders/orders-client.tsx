@@ -363,7 +363,7 @@ export function OrdersClient({ orders, cityCards, products, week, outside, shopM
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p>
                         {o.customerName || "—"} {sourceLabel[o.source] && <span className="gm-badge ghost">{sourceLabel[o.source]}</span>}{" "}
-                        {o.collect && <span className={`gm-badge${o.collect === "done" ? "" : " warn"}`}>{od.collect[o.collect as "ask" | "confirm" | "done"]}</span>}
+                        {o.collect && o.collect !== "left" && <span className={`gm-badge${o.collect === "done" ? "" : " warn"}`}>{od.collect[o.collect as "ask" | "confirm" | "done"]}</span>}
                       </p>
                       <small>{[cityLabel(o.city, lang), [o.productName, o.variantLabel].filter(Boolean).join(" — ")].filter(Boolean).join(" · ") || "—"}</small>
                       <small>

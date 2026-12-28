@@ -111,7 +111,11 @@ describe("isStopWord", () => {
     for (const w of ["STOP", "stop.", "Unsubscribe", "وەستان", "توقف", "إلغاء!"]) expect(isStopWord(w)).toBe(true);
   });
   it("knows Spanish and Portuguese only when the whole message says it in full", () => {
-    for (const w of ["No me escribas más.", "darme de baja", "Não me mande mais mensagens", "descadastrar"]) expect(isStopWord(w), w).toBe(true);
+    for (const w of ["No me escribas más.", "darme de baja", "Não me mande mais mensagens", "descadastrar"]) {
+      expect(isStopWord(w, true), w).toBe(true);
+      // A shop in Iraq hears exactly what it heard before.
+      expect(isStopWord(w), w).toBe(false);
+    }
     for (const w of ["pare", "para", "baja", "sair", "cancelar", "Cancelar pedido", "Cancela mi pedido", "Cancele meu pedido"]) expect(isStopWord(w), w).toBe(false);
   });
   it("does not read a normal message as a stop", () => {

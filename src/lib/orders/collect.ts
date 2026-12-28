@@ -34,9 +34,15 @@ export interface Details {
   variant?: string;
   /** A phone number was written but is not a valid mobile. */
   badPhone?: boolean;
-  /** Outside Iraq: the number was found by plain matching although the model answered and gave none. */
-  phoneGuessed?: boolean;
+  /** Outside Iraq: what the model says the message means for the order. Left out when it saw nothing of the kind. */
+  stance?: Stance;
+  /** Outside Iraq: the model could not be asked, so only plain matching and the fixed phrases count. */
+  failed?: boolean;
 }
+
+/** "yes": agrees to the order as summed up. "keep": says not to cancel it, or only comments on it. */
+const STANCES = ["yes", "cancel", "change", "keep", "question"] as const;
+export type Stance = (typeof STANCES)[number];
 
 type InStock = { label: string; amountMinor: number; currency: string }[];
 
@@ -162,7 +168,9 @@ export function isYes(text: string, outside = false): boolean {
   return OUTSIDE_YES.test(t) && !LAUGH.test(t);
 }
 
-// ---- A refusal in words (outside Iraq) ------------------------------------------------------------------------------
+// ---- Yes and cancel outside Iraq ------------------------------------------------------------------------------------
+// The model reads what a message means for the order (its "stance"). Fixed lists only take whole messages: word lists for
+// "yes" and "cancel" in seven languages never ended ("no quiero cancelar" cancelled an order).
 
 /** Lower case, without emoji and outer punctuation. "?" stays: "cancelar?" is a question, not a cancel. */
 const plainWords = (text: string) =>
@@ -178,42 +186,58 @@ const plainWords = (text: string) =>
 const BARE_NO = /^(?:no|não|nao|non|nein|nope|hayır|hayir)$/u;
 export const isBareNo = (text: string): boolean => BARE_NO.test(plainWords(text));
 
-/** Words that may stand before a refusal ("no, ya no lo quiero") and after it ("ya no quiero, gracias"). */
-const BEFORE_NO = "(?:(?:no|não|nao|non|nein|nope|hayır|hayir|sorry|perdón|perdon|desculpa|scusa|désolé|pardon|lo siento|al final|mejor|por favor|please|bitte) )*";
-const AFTER_NO = "(?: (?:(?:muchas )?gracias|por favor|porfa|thanks|thank you|please|obrigad[oa]|merci|s'il (?:vous|te) plaît|danke|bitte|grazie|per favore|teşekkürler|teşekkür ederim|lütfen|sorry))*";
+/** Whole messages that can only mean "cancel the order". Nothing is added here to hear more phrasings: that is the model's job. */
+const SURE_CANCELS: readonly (readonly [code: string, phrases: readonly string[]])[] = [
+  ["es", ["cancelar", "cancelar pedido", "cancelar el pedido", "cancelar mi pedido", "cancela el pedido", "cancela mi pedido", "cancélalo", "quiero cancelar", "quiero cancelar el pedido", "quiero cancelar mi pedido", "ya no lo quiero"]],
+  ["pt", ["cancelar o pedido", "cancelar meu pedido", "cancele meu pedido", "cancela meu pedido", "quero cancelar", "quero cancelar meu pedido", "não quero mais"]],
+  ["it", ["annulla l'ordine", "annulla il mio ordine", "annullare l'ordine"]],
+  ["fr", ["annuler", "annuler la commande", "annuler ma commande", "annulez ma commande"]],
+  ["de", ["stornieren", "storno", "bestellung stornieren", "bitte stornieren", "bitte die bestellung stornieren"]],
+  ["tr", ["iptal", "iptal edin", "siparişi iptal et", "siparişimi iptal edin"]],
+  ["en", ["cancel", "cancel it", "cancel order", "cancel the order", "cancel my order"]],
+];
+const POLITE_BEFORE = ["", "please ", "por favor ", "bitte "];
+const POLITE_AFTER = ["", " please", " por favor", " bitte", " lütfen"];
+const SURE_CANCEL = new Map(
+  SURE_CANCELS.flatMap(([code, phrases]) => phrases.flatMap((p) => POLITE_BEFORE.flatMap((b) => POLITE_AFTER.map((a) => [`${b}${p}${a}`, code] as const)))),
+);
 
-/** The whole message refuses or cancels, by the language of its words. */
-const REFUSALS: readonly (readonly [code: string, re: RegExp])[] = (
-  [
-    ["es", "(?:ya )?no (?:(?:lo|la|los|las) )?(?:quiero|voy a querer)(?: ya| más| mas| nada| el pedido| mi pedido)?|ya no"],
-    ["es", "(?:(?:quiero|quisiera|deseo) )?(?:canc[eé]l(?:a|e|en|ar)|an[uú]l(?:a|e|en|ar))(?:lo|la)?(?: (?:el|mi|este|ese|la|todo))?(?: pedido| compra| orden)?"],
-    ["pt", "(?:já )?(?:não|nao) (?:(?:o|a) )?(?:quero|vou querer)(?: mais)?(?: o pedido| isso| esse pedido)?|desisti|desisto"],
-    ["pt", "(?:(?:quero|gostaria de|pode) )?cancel(?:a|e|ar)(?: (?:o|a))?(?: (?:meu|minha))?(?: pedido| compra)?"],
-    ["it", "(?:(?:voglio|vorrei) )?(?:annull(?:a|are|ate|alo)|cancella(?:re)?)(?: (?:l'ordine|il mio ordine|l'ordinazione|ordine|tutto))?|non (?:(?:lo|la|li|le) )?voglio(?: più| piu)?"],
-    // "j'en veux plus" is left out: it can also ask for more.
-    ["fr", "(?:je (?:veux|voudrais|souhaite) )?annul(?:er|ez|e)(?: (?:la|ma))?(?: commande)?|je (?:ne (?:(?:le|la|les) )?veux (?:plus|pas)|n'en veux (?:plus|pas)|(?:(?:le|la|les) )?veux pas)|j'en veux pas"],
-    ["de", "(?:stornieren|storniere|storno|abbrechen)(?: sie)?|(?:die |meine )?bestellung (?:bitte )?(?:stornieren|abbrechen)|ich (?:möchte|will) (?:(?:es|das|sie|ihn|die bestellung|meine bestellung) )?(?:(?:doch )?nicht(?: mehr)?|stornieren)|doch nicht"],
-    ["tr", "(?:sipariş(?:i|imi) )?iptal(?: (?:et|edin|edelim|ediyorum|etmek istiyorum))?|(?:artık )?istemiyorum(?: artık)?|vazgeçtim"],
-    ["en", "(?:(?:i (?:want|need|would like) to|i'd like to) )?cancel(?: (?:it|that|this|my order|the order|order))?|i (?:don't|dont|do not) want (?:it|this|that|them|the order|my order)(?: anymore| any more| any longer)?|(?:i )?no longer want (?:it|this|that|them|the order)"],
-    ["es", "no (?:muchas )?gracias"],
-    ["en", "no (?:thanks|thank you)"],
-    ["pt", "(?:não|nao) obrigad[oa]"],
-    ["fr", "non merci"],
-    ["de", "nein danke"],
-    ["it", "no grazie"],
-    ["tr", "(?:hayır|hayir) (?:teşekkürler|teşekkür ederim)"],
-  ] as const
-).map(([code, core]) => [code, new RegExp(`^${BEFORE_NO}(?:${core})${AFTER_NO}$`, "u")] as const);
+/** The language of a whole message that is unmistakably a cancel, else null. */
+export function sureCancelOf(text: string): string | null {
+  return SURE_CANCEL.get(plainWords(text).replace(/[\s,;:.!…]+/g, " ").trim()) ?? null;
+}
 
-/** "no cancela", "não cancela": do not cancel. With a comma after the "no" it is a refusal. */
-const DO_NOT_CANCEL = /^(?:no|não|nao|non|nein)\s+(?:(?:lo|la)\s+)?(?:canc|anu|annu|storn)/u;
+/** What one buyer message says about the order, as read for a shop outside Iraq. */
+export interface Reading {
+  text: string;
+  /** The whole message is one of the fixed yes phrases (isYes). */
+  yes: boolean;
+  /** The whole message is an unmistakable cancel (sureCancelOf). */
+  cancel: boolean;
+  /** undefined: the model was not asked or failed. null: it answered and saw none of the five. */
+  stance: Stance | null | undefined;
+  /** The model or plain matching found a detail in the message. */
+  newDetail: boolean;
+}
 
-/** The language of a whole message that refuses or cancels the order, else null. A sentence that also changes something never matches. */
-export function refusalOf(text: string): string | null {
-  const t = plainWords(text);
-  if (DO_NOT_CANCEL.test(t)) return null;
-  const words = t.replace(/[\s,;:.!…]+/g, " ").trim();
-  return REFUSALS.find(([, re]) => re.test(words))?.[0] ?? null;
+/**
+ * "confirm": record the order. "cancel": as the Cancel button does. "summary": show the summary again, record nothing.
+ * "again": the phrases and the model disagree, so nothing is done and the buyer is asked once more. "none": neither.
+ */
+export type Verdict = "confirm" | "cancel" | "summary" | "again" | "none";
+
+const QUESTION = /[?？؟¿]/u;
+/** A longer message says more than yes. */
+const YES_MAX = 60;
+
+/** The one table that decides. Where the phrases and the model disagree, nothing is confirmed and nothing is cancelled. */
+export function verdictOf(r: Reading): Verdict {
+  if (r.yes) return !r.stance || r.stance === "yes" ? "confirm" : "again";
+  const question = QUESTION.test(r.text);
+  if (r.cancel && !question) return r.stance === undefined || r.stance === "cancel" ? "cancel" : "again";
+  if (r.stance === "cancel") return question ? "none" : "cancel";
+  if (r.stance !== "yes") return "none";
+  return !question && !r.newDetail && !/\p{Nd}/u.test(r.text) && Array.from(r.text).length <= YES_MAX ? "confirm" : "summary";
 }
 
 /** What the order still lacks. The name counts as missing while it is only the platform handle. */
@@ -234,6 +258,11 @@ const westernDigits = (s: string) => s.replace(/[٠-٩۰-۹]/g, (c) => String(c.
 const NOT_A_PHONE = /^(\d{5}-\d{4}|\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}[-.]\d{1,2}[-.]\d{4})$/;
 /** A Brazilian postcode (CEP, also written 01.310-100) and tax number (CPF). Taken out first, so a house number next to one is not glued to it. */
 const BRAZIL_NUMBERS = /(?<![\d.-])(?:\d{5}-\d{3}|\d{2}\.\d{3}-\d{3}|\d{3}\.\d{3}\.\d{3}-\d{2})(?![\d-])/g;
+
+/** A Portuguese postcode (1000-205). */
+const PORTUGAL_NUMBERS = /(?<![\d.-])\d{4}-\d{3}(?![\d-])/g;
+/** A house number and the postcode after it ("12 28013"). Only beside words: alone it is a number the buyer sent as their own. */
+const HOUSE_AND_POSTCODE = /^\d{1,4}(?: | - )\d{4,5}$/;
 
 /** A sum or an ID number written in thousands (1.265.000, 1.023.456.789, 1 500 000) has as many digits as a phone. Taken out first. */
 const THOUSANDS = /(?<![\d.+])(?:\d{1,3}(?:\.\d{3})+(?!\d|\.\d)|\d{1,2}(?: \d{3})* 000(?! ?\d))/g;
@@ -257,11 +286,11 @@ const CODE_AFTER = new RegExp(`^ ?${CAPITAL_CODES}(?! ?\\d)`, "u");
 
 /** The first run of 7 to 15 digits written like a phone number (a postcode or a house number is shorter). */
 function foreignPhoneIn(text: string): string | undefined {
-  const flat = westernDigits(text).replace(BRAZIL_NUMBERS, "|").replace(THOUSANDS, "|");
+  const flat = westernDigits(text).replace(BRAZIL_NUMBERS, "|").replace(PORTUGAL_NUMBERS, "|").replace(THOUSANDS, "|");
   for (const m of flat.matchAll(/\+?\(?\d[\d \-.()]{5,22}\d/g)) {
     const r = m[0];
     const n = r.replace(/\D/g, "").length;
-    if (n < 7 || n > 15 || NOT_A_PHONE.test(r)) continue;
+    if (n < 7 || n > 15 || NOT_A_PHONE.test(r) || (HOUSE_AND_POSTCODE.test(r) && /\p{L}/u.test(flat))) continue;
     const before = flat.slice(0, m.index);
     const after = flat.slice(m.index + r.length);
     if (LABEL_BEFORE.test(before) || CODE_BEFORE.test(before) || LABEL_AFTER.test(after) || CODE_AFTER.test(after)) continue;
@@ -270,7 +299,10 @@ function foreignPhoneIn(text: string): string | undefined {
   return undefined;
 }
 
-/** Validates the AI's extraction and adds what plain matching finds, so a dead AI still gets phone and city. */
+/**
+ * Validates the AI's extraction and adds what plain matching finds, so a dead AI still gets phone and city. Outside Iraq a phone is
+ * guessed by plain matching only when the AI did not answer: what it did not call a phone is a house number, a sum or an ID.
+ */
 export function parseDetails(ai: unknown, text: string, inStock: InStock, outside = false): Details {
   const a = (ai && typeof ai === "object" ? ai : {}) as Record<string, unknown>;
   const s = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? Array.from(v.trim()).slice(0, max).join("") : undefined);
@@ -281,9 +313,8 @@ export function parseDetails(ai: unknown, text: string, inStock: InStock, outsid
   if (address) d.address = address;
 
   const given = s(a.phone, 30);
-  const rawPhone = given ?? (outside ? foreignPhoneIn(text) : text.match(/[+0٠۰]?[\d٠-٩۰-۹][\d٠-٩۰-۹\s-]{8,16}/)?.[0]);
+  const rawPhone = given ?? (!outside ? text.match(/[+0٠۰]?[\d٠-٩۰-۹][\d٠-٩۰-۹\s-]{8,16}/)?.[0] : ai && typeof ai === "object" ? undefined : foreignPhoneIn(text));
   if (rawPhone) {
-    if (outside && !given && ai && typeof ai === "object") d.phoneGuessed = true;
     // Outside Iraq a local number is kept as the buyer wrote it, never given 964.
     const p = normalizePhone(rawPhone, { outside, buyer: true });
     if (p.ok) d.phone = p.digits;
@@ -297,6 +328,7 @@ export function parseDetails(ai: unknown, text: string, inStock: InStock, outsid
   const aiVariant = s(a.variant, 40)?.toLowerCase();
   const variant = inStock.find((v) => v.label && (v.label.toLowerCase() === aiVariant || new RegExp(`(^|\\s)${v.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`, "i").test(text)));
   if (variant) d.variant = variant.label;
+  if (outside && (STANCES as readonly unknown[]).includes(a.stance)) d.stance = a.stance as Stance;
   return d;
 }
 
@@ -310,35 +342,44 @@ Return JSON only: {"name": string|null, "phone": string|null, "city": string|nul
 Use null for anything they did not write. Never guess.`;
 
 const EXTRACT_SYSTEM_OUTSIDE = `A buyer is giving a small shop the details for an order, in any language.
-Return JSON only: {"name": string|null, "phone": string|null, "address": string|null, "variant": string|null}.
+Return JSON only: {"name": string|null, "phone": string|null, "address": string|null, "variant": string|null, "stance": "yes"|"cancel"|"change"|"keep"|"question"|null}.
 - name: the person's own name, only when they state it. Never a product or a town.
-- phone: the phone number exactly as written. Never add a country code.
+- phone: the phone number exactly as written. Never add a country code. A house number, a postcode, a price or an ID number is not a phone number.
 - address: the whole delivery address as written: street, building, town or city, region, postcode and country.
 - variant: the size or colour they chose, matching one of the options given.
+- stance: what the message says about the order itself. "yes": they agree to the order as the shop summed it up and want it placed. "cancel": they do not want the order any more. "change": they want something different in it. "keep": they say not to cancel it, or only comment on it or thank. "question": they ask something. null: none of these, for example only details.
+Answer "yes" only when the shop has just shown the summary and they agree to all of it as it is. When you are not sure of "yes" or "cancel", do not use it.
 Use null for anything they did not write. Never guess.`;
 
 export function hasDetails(d: Details): boolean {
   return !!(d.name || d.phone || d.city || d.address || d.variant || d.badPhone);
 }
 
-/** A guessed number never replaces the phone the order already has. */
-export function keepPhone(d: Details, o: { phone: string | null }): Details {
-  return d.phoneGuessed && o.phone ? { ...d, phone: undefined, badPhone: undefined, phoneGuessed: undefined } : d;
+/** What the model reading a buyer's answer (outside Iraq) is told about the shop's side: what it last asked for. */
+export function shopAsked(collect: string | null | undefined, missing: Field[]): string {
+  if (collect === "confirm") return `The shop just showed the buyer the summary of their order and asked: ${COPY.en.confirm}`;
+  // With nothing missing, "ask" is what follows a bare "no" to the summary.
+  if (collect === "ask") return missing.length ? `The shop asked the buyer: ${questionText(missing, "en").split("\n• ").join("; ")}` : "The shop asked the buyer what to change in their order.";
+  return "The buyer asked to order in a comment and the shop answered them in a private message. No summary of the order was shown yet.";
 }
 
-/** The fields in one buyer message. Never throws: a failed AI call falls back to plain matching. */
-export async function extractDetails(text: string, inStock: InStock, aiOpts?: AiOptions, outside = false): Promise<Details> {
+/**
+ * The fields in one buyer message. Never throws: a failed AI call falls back to plain matching. `asked` (outside Iraq): shopAsked,
+ * so that the model knows what a "yes" or a "no" would answer.
+ */
+export async function extractDetails(text: string, inStock: InStock, aiOpts?: AiOptions, outside = false, asked?: string): Promise<Details> {
   const t = text.trim().slice(0, 600);
   if (!t) return {};
   const options = inStock.map((v) => v.label).filter(Boolean);
-  const user = `${options.length ? `Options: ${options.join(", ")}\n` : ""}"""${t}"""`;
+  const user = `${options.length ? `Options: ${options.join(", ")}\n` : ""}${asked ? `${asked}\n` : ""}"""${t}"""`;
   let ai: unknown = null;
   try {
     ai = (await completeJson({ system: outside ? EXTRACT_SYSTEM_OUTSIDE : EXTRACT_SYSTEM, user, strength: "fast", tier: "haiku", meter: aiOpts?.meter, essential: true, maxTokens: 300, budgetMs: 20_000 })).data;
   } catch {
     // plain matching below
   }
-  return parseDetails(ai, t, inStock, outside);
+  const d = parseDetails(ai, t, inStock, outside);
+  return outside && !(ai && typeof ai === "object") ? { ...d, failed: true } : d;
 }
 
 /** The order with the new details on it. A variant choice also takes that variant's price. */
@@ -410,6 +451,17 @@ export function quotedFeeNote(note: string | null | undefined, fee: number | nul
   return kept.join("\n").trim() || null;
 }
 
+/** The chosen size sold out before the order was recorded (outside Iraq only): what is left. */
+const SIZE_GONE: Record<Lang, (gone: string, left: string) => string> = {
+  ckb: (g, l) => `${g} نەماوە. ئەوەی ماوە: ${l}. کامەیان دەتەوێت؟ بۆمان بنووسە.`,
+  kmr: (g, l) => `${g} نەمایە. یێ مایی: ${l}. کیژ تە دڤێت؟ بۆ مە بنڤیسە.`,
+  ar: (g, l) => `${g} نفد. المتوفر: ${l}. أيها تريد؟ اكتبه لنا.`,
+  ku_latn: (g, l) => `${g} nemawe. Ewey mawe: ${l}. Kameyan detewêt? Boman binûse.`,
+  en: (g, l) => `${g} is sold out. Still available: ${l}. Which one would you like? Please write it.`,
+  es: (g, l) => `${g} se agotó. Todavía hay: ${l}. ¿Cuál quieres? Escríbelo, por favor.`,
+  pt: (g, l) => `${g} esgotou. Ainda temos: ${l}. Qual você quer? Escreva, por favor.`,
+};
+
 /** The one line that asks for the yes. */
 export const confirmText = (lang: Lang): string => COPY[lang].confirm;
 
@@ -433,21 +485,29 @@ export function doneText(lang: Lang): string {
  * One step of the conversation: the order after this message, the next state, and
  * what to send. New details always come first, so "yes, but the address is …" updates
  * the order and shows the summary again instead of confirming the old one.
+ * Outside Iraq `yes` is what the pipeline decided (verdictOf), and `gone` are the product's sizes that are sold out.
  */
 export function nextStep(
   o: CollectOrder,
-  read: Details,
+  d: Details,
   text: string,
-  ctx: { handle: string | null; inStock: InStock; store: CardStore; lang: Lang; outside?: boolean },
-): { order: CollectOrder; step: Step; reply: string } {
-  const d = keepPhone(read, o);
+  ctx: { handle: string | null; inStock: InStock; store: CardStore; lang: Lang; outside?: boolean; yes?: boolean; gone?: string[] },
+): { order: CollectOrder; step: Step; reply: string; soldOut?: boolean } {
   const changed = hasDetails(d);
   // A new order was priced at the first variant in stock; with several, the buyer has to pick one.
   const start = o.collect == null && ctx.inStock.length > 1 && !d.variant ? { ...o, variantLabel: "", amountMinor: 0 } : o;
   const order = applyDetails(start, d, ctx.inStock);
   const missing = missingFields(order, ctx.handle, ctx.inStock, ctx.outside);
+  // The chosen size sold out while the order was waiting: it is never recorded. The order keeps its name until another is picked.
+  const label = order.variantLabel;
+  if (ctx.outside && o.collect !== "done" && label && ctx.gone?.includes(label) && !ctx.inStock.some((v) => v.label === label)) {
+    const rest = missing.filter((f) => f !== "variant");
+    const left = ctx.inStock.map((v) => v.label).filter(Boolean).join(", ");
+    const reply = [SIZE_GONE[ctx.lang](label, left), rest.length ? questionText(rest, ctx.lang, d.badPhone) : null].filter(Boolean).join("\n");
+    return { order: { ...order, collect: "ask" }, step: "ask", reply, soldOut: true };
+  }
   if (missing.length) return { order: { ...order, collect: "ask" }, step: "ask", reply: questionText(missing, ctx.lang, d.badPhone) };
   // "done" here: a second message, handled at the same time, confirmed it first. A repeated yes must not reopen it.
-  if (!changed && (o.collect === "done" || (o.collect === "confirm" && isYes(text, ctx.outside)))) return { order: { ...order, collect: "done" }, step: "done", reply: doneText(ctx.lang) };
+  if (!changed && (o.collect === "done" || (o.collect === "confirm" && (ctx.yes ?? isYes(text, ctx.outside))))) return { order: { ...order, collect: "done" }, step: "done", reply: doneText(ctx.lang) };
   return { order: { ...order, collect: "confirm" }, step: "confirm", reply: summaryText(order, ctx.store, ctx.lang, ctx.outside) };
 }

@@ -12,6 +12,8 @@ import { ownerFlag } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
 import { inboxMedia } from "@/lib/whatsapp/media";
 import { adOfThread, type WaThreadAd } from "@/lib/whatsapp/referral";
+import { isStopWord } from "@/lib/whatsapp/webhook";
+import { isOutsideShop } from "@/lib/workspace/outside";
 import { withinDeadline } from "./reads-shared";
 
 const DAY = 86_400_000;
@@ -62,6 +64,8 @@ export interface WaChat {
   lastInboundAt: string | null;
   /** The buyer's newest message as stored, to see whether it is a STOP. */
   lastInboundText: string;
+  /** Set when the shop is outside Iraq and that message is a stop request only there (Spanish, Portuguese). */
+  outside?: boolean;
   /** Why the assistant left the buyer's last message for the owner. */
   flag?: "needs_you" | "unclear";
   /**
@@ -171,6 +175,10 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
     }))
     .sort((a, b) => b.lines[b.lines.length - 1].at.localeCompare(a.lines[a.lines.length - 1].at))
     .slice(0, WA_CHATS_MAX);
+
+  // Spanish and Portuguese stop words count outside Iraq only: the region is read only when some chat ends in one.
+  const abroadOnly = (c: WaChat) => !isStopWord(c.lastInboundText) && isStopWord(c.lastInboundText, true);
+  if (chats.some(abroadOnly) && (await isOutsideShop(store.tenantId))) for (const c of chats) if (abroadOnly(c)) c.outside = true;
 
   // The bot's pauses, for the chats that are listed only. The webhook pauses a buyer's thread when the owner answers on the phone and
   // stores no message for it, so the pause is the only sign that such a chat was answered. Pauses are kept per workspace.

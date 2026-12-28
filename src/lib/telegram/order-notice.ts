@@ -69,8 +69,8 @@ function noticeText(lang: NoticeLang, status: NoticeStatusKey, o: { ref: string;
   return [w.head[status](o.ref), o.product ? `${w.item}: ${o.product}` : "", o.total ? `${w.total}: ${o.total}` : ""].filter(Boolean).join("\n");
 }
 
-/** "/stop" and "stop" both count; the WhatsApp stop words (English, Sorani, Arabic) are the list. */
-const stopped = (text: string | null): boolean => isStopWord((text ?? "").trim().replace(/^\/+/, ""));
+/** "/stop" and "stop" both count; the WhatsApp stop words are the list (Spanish and Portuguese only outside Iraq). */
+const stopped = (text: string | null, outside: boolean): boolean => isStopWord((text ?? "").trim().replace(/^\/+/, ""), outside);
 
 export async function sendTelegramOrderNotice(args: { tenantId: string; orderId: string; status: string }): Promise<TgNoticeResult> {
   try {
@@ -138,7 +138,7 @@ async function attempt(
     orderBy: { createdAt: "desc" },
     select: { content: true },
   });
-  if (stopped(latest?.content ?? null)) return { ok: false, reason: "opted_out" };
+  if (stopped(latest?.content ?? null, store.tenant?.region === "outside")) return { ok: false, reason: "opted_out" };
 
   const token = await tgTokenFor(store);
   if (!token) return { ok: false, reason: "no_token" };

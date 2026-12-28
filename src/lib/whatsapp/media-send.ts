@@ -14,7 +14,7 @@ import { pauseThread } from "@/lib/shop/pause";
 import { head } from "@/lib/storage";
 import { sendWa } from "@/lib/whatsapp/cloud";
 import { checkWaMedia, cleanWaCaption, waMediaBody, waMediaLogText, type WaSendKind } from "@/lib/whatsapp/media-rules";
-import { isStopWord } from "@/lib/whatsapp/webhook";
+import { askedToStopShop } from "@/lib/whatsapp/stop";
 
 const DAY = 86_400_000;
 
@@ -69,7 +69,7 @@ export async function sendWaMedia(req: WaMediaRequest): Promise<WaMediaSend> {
   });
   const now = req.now ?? Date.now();
   if (!last || now - last.createdAt.getTime() > DAY) return { ok: false, reason: "outside_window" };
-  if (isStopWord(last.content ?? "")) return { ok: false, reason: "opted_out" };
+  if (await askedToStopShop(req.tenantId, last.content ?? "")) return { ok: false, reason: "opted_out" };
 
   let url: string;
   let pathname: string | null;

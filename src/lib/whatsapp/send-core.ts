@@ -10,7 +10,7 @@ import { pauseThread } from "@/lib/shop/pause";
 import { head } from "@/lib/storage";
 import { sendWa } from "@/lib/whatsapp/cloud";
 import { documentBody, DOCUMENT_TYPES, logLine, STICKER_MAX_BYTES, STICKER_TYPE, stickerBody } from "@/lib/whatsapp/rich-bodies";
-import { isStopWord } from "@/lib/whatsapp/webhook";
+import { askedToStopShop } from "@/lib/whatsapp/stop";
 
 const DAY = 86_400_000;
 const DOCUMENT_MAX_BYTES = 12 * 1024 * 1024;
@@ -75,7 +75,7 @@ export async function sendWaFreeform(req: FreeformRequest): Promise<FreeformResu
   const last = await lastInbound(s.id, req.to);
   const now = req.now ?? Date.now();
   if (!last || now - last.at.getTime() > DAY) return { ok: false, reason: "outside_window" };
-  if (isStopWord(last.content)) return { ok: false, reason: "opted_out" };
+  if (await askedToStopShop(req.tenantId, last.content)) return { ok: false, reason: "opted_out" };
 
   const built = typeof req.body === "function" ? req.body({ messageId: last.messageId }) : req.body;
   if (!built) return { ok: false, reason: "missing" };

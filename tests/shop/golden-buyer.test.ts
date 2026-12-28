@@ -17,6 +17,11 @@ const world = vi.hoisted(() => ({
   opens: false,
   jobs: [] as Job[],
   details: {} as Record<string, unknown>,
+  down: new Set<string>(),
+  asked: 0,
+  resting: false,
+  others: [] as Record<string, unknown>[],
+  hand: null as Date | null,
   lock: Promise.resolve() as Promise<void>,
 }));
 
@@ -26,10 +31,10 @@ const db = vi.hoisted(() => {
     conversationMessage: { findUnique: f(), update: f(), updateMany: f(), count: f(), findFirst: f(), findMany: f() },
     postAutomation: { findUnique: f(), count: f(), upsert: f() },
     automationTemplate: { findUnique: f() },
-    threadPause: { count: f(), create: f() },
+    threadPause: { count: f(), create: f(), findFirst: f() },
     outboxJob: { count: f(), create: f(), findFirst: f(), findMany: f() },
     product: { findUnique: f(), findMany: f(), findFirst: f() },
-    order: { count: f(), findFirst: f(), findUnique: f(), update: f() },
+    order: { count: f(), findFirst: f(), findUnique: f(), update: f(), updateMany: f() },
     shopRule: { findMany: f() },
     ruleRun: { findMany: f(), create: f(), findUnique: f(), updateMany: f() },
     usage: { findMany: f() },
@@ -60,7 +65,12 @@ vi.mock("@/lib/orders/auto", async (original) => {
 vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 10 })) }));
 // The order collection's own model call: the details the case wrote for the message inside the prompt.
 vi.mock("@/lib/ai/provider", () => ({
-  completeJson: vi.fn(async (a: { user: string }) => ({ data: world.details[a.user.split('"""')[1]] ?? {} })),
+  completeJson: vi.fn(async (a: { user: string }) => {
+    const text = a.user.split('"""')[1];
+    world.asked++;
+    if (world.down.has(text)) throw new Error("the model is down");
+    return { data: world.details[text] ?? {} };
+  }),
 }));
 
 import { smartTry } from "@/lib/shop/smart-glue";
@@ -82,12 +92,14 @@ const storeOf = (c: BuyerCase) => ({
 });
 
 function setUp(c: BuyerCase) {
+  Object.assign(world, { down: new Set(), asked: 0, others: (c.others ?? []).map((o) => ({ ...o })), hand: c.hand ? new Date(Date.now() - 60_000) : null, resting: c.hand === "resting" });
   Object.assign(world, { messages: new Map(), jobs: [], details: {}, lock: Promise.resolve(), card: c.card ?? null, fromComment: !!c.fromComment, stored: c.stored ?? null, appLang: c.appLang ?? null, opens: !!c.opens });
   world.products = c.products.map((p) => ({ id: p.id, active: true, name: p.name, photos: [], variants: p.sizes.map(([label, inStock]) => ({ label, inStock, amountMinor: 25000, currency: c.currency ?? "IQD" })) }));
   world.order = c.order ? { id: "o1", ...c.order } : null;
   if (c.fromComment) world.messages.set("src1", { id: "src1", language: c.fromComment });
   c.turns.forEach((t, i) => {
     world.details[t.text] = t.details ?? {};
+    if (t.down) world.down.add(t.text);
     world.messages.set(`m${i}`, {
       id: `m${i}`, storeId: "s1", platform: c.platform, direction: "INBOUND", outcome: null, authorId: "964750", authorHandle: "Buyer", parentCommentId: null, createdAt: new Date(),
       channelType: c.comment ? "COMMENT" : "DM", externalThreadId: c.comment ? "post1" : "964750", externalMessageId: `mid${i}`, content: t.text, store: storeOf(c),
@@ -137,7 +149,14 @@ beforeEach(() => {
   db.conversationMessage.findFirst.mockImplementation(async (a: { where: { language?: unknown } }) => (a.where.language && world.stored ? { language: world.stored } : null));
   db.postAutomation.findUnique.mockImplementation(async () => ({ id: "pa", enabled: true, productId: world.card, templateId: null, postCreatedAt: new Date(), activeUntil: new Date(Date.now() + 86_400_000) }));
   db.postAutomation.count.mockResolvedValue(0);
-  db.threadPause.count.mockResolvedValue(0);
+  db.threadPause.count.mockImplementation(async () => (world.resting ? 1 : 0));
+  db.threadPause.findFirst.mockImplementation(async () => (world.hand ? { createdAt: world.hand } : null));
+  // The buyer's other unfinished orders stop collecting.
+  db.order.updateMany.mockImplementation(async (a: { where: { id: { not: string } }; data: Row }) => {
+    const hit = [world.order, ...world.others].filter((o): o is Row => !!o && o.id !== a.where.id.not && (o.collect === "ask" || o.collect === "confirm"));
+    for (const o of hit) Object.assign(o, a.data);
+    return { count: hit.length };
+  });
   db.outboxJob.count.mockResolvedValue(0);
   db.outboxJob.create.mockImplementation(async (a: { data: Job }) => ({ id: `job${world.jobs.push(a.data)}` }));
   db.outboxJob.findFirst.mockImplementation(async (a: { where: { kind?: string } }) => {
@@ -145,7 +164,8 @@ beforeEach(() => {
     if (a.where.kind === "DM_ANSWER") return [...world.jobs].reverse().find((j) => j.kind === "DM_ANSWER") ?? null;
     return world.card || world.fromComment ? { messageId: "src1", updatedAt: new Date(Date.now() - 60_000), message: { boundProductId: world.card } } : null;
   });
-  db.outboxJob.findMany.mockResolvedValue([]);
+  // Asked with a date: the answers sent since then (those of this run).
+  db.outboxJob.findMany.mockImplementation(async (a: { where: { kind?: unknown; createdAt?: unknown } }) => (a.where.kind === "DM_ANSWER" && a.where.createdAt ? world.jobs.filter((j) => j.kind === "DM_ANSWER") : []));
   db.product.findMany.mockImplementation(async () => world.products.map((p) => ({ id: p.id, name: p.name })));
   db.product.findUnique.mockImplementation(async (a: { where: { id: string } }) => world.products.find((p) => p.id === a.where.id) ?? null);
   db.product.findFirst.mockImplementation(async (a: { where: { id: { not: string } } }) => {
@@ -154,11 +174,10 @@ beforeEach(() => {
   });
   db.order.count.mockResolvedValue(0);
   db.order.findFirst.mockImplementation(async (a: { where: { collect?: unknown } }) => {
-    const o = world.order;
-    if (!o) return null;
-    // collect null: the order opened from a comment. Otherwise: the one whose details are being collected.
-    const wanted = a.where.collect === null ? o.collect === null : o.collect === "ask" || o.collect === "confirm";
-    return wanted ? { ...o } : null;
+    // collect null: the order opened from a comment. Otherwise: the one whose details are being collected, the case's own first.
+    const open = (o: Row) => o.status !== "CANCELLED" && (o.collect === "ask" || o.collect === "confirm");
+    const o = a.where.collect === null ? (world.order?.collect === null ? world.order : null) : [world.order, ...world.others].find((x): x is Row => !!x && open(x as Row));
+    return o ? { ...o } : null;
   });
   db.order.findUnique.mockImplementation(async () => {
     const copy = world.order ? { ...world.order } : null;
@@ -208,8 +227,9 @@ async function run(c: BuyerCase) {
     const t = c.turns.find((x) => x.text === text) ?? c.turns[0];
     return { type: t.type, intent: t.intent ?? "none", language: t.language, tongue: t.tongue, confidence: 0.9 };
   }) as unknown as Classify;
-  if (c.inOrder) for (const i of c.turns.keys()) await processMessage(`m${i}`, { classify });
-  else await Promise.all(c.turns.map((_, i) => processMessage(`m${i}`, { classify })));
+  const send = (i: number) => processMessage(`m${i}`, { classify, payload: c.turns[i].tap ?? null });
+  if (c.inOrder) for (const i of c.turns.keys()) await send(i);
+  else await Promise.all(c.turns.map((_, i) => send(i)));
   return {
     said: world.jobs.filter((j) => j.kind !== "DM_FOLLOWUP").map(textOf).join("\n"),
     reason: world.messages.get("m0")!.outcomeReason,
@@ -232,6 +252,8 @@ describe("golden buyer conversations", () => {
       if (c.expect.language !== undefined) expect(world.messages.get("m0")!.language ?? null).toBe(c.expect.language);
       if (c.expect.note) expect(world.order?.note).toMatch(c.expect.note);
       if (c.expect.order) expect(world.order).toMatchObject(c.expect.order);
+      if (c.expect.others) expect(world.others).toMatchObject(c.expect.others);
+      if (c.expect.asked !== undefined) expect(world.asked).toBe(c.expect.asked);
       if (c.expect.nudge !== undefined) expect(r.nudge).toBe(c.expect.nudge);
       for (const re of c.expect.told ?? []) expect(r.told).toMatch(re);
       if (c.expect.noOrder) expect(world.order).toBeNull();

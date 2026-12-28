@@ -37,6 +37,8 @@ export interface RuleInput {
   /** The pipeline's OWN answer to this message is a product card. */
   hasProductCard: boolean;
   orderInProgress: boolean;
+  /** A shop outside Iraq (engine.ts PickInput.outside). */
+  outside?: boolean;
   now?: Date;
 }
 
@@ -122,6 +124,7 @@ async function decide(i: RuleInput & { buyerKey: string }): Promise<Readonly<Rul
     limited: i.limited,
     hasProductCard: i.hasProductCard,
     orderInProgress: i.orderInProgress,
+    outside: i.outside,
     usage,
     senderRepliesLastHour,
   };

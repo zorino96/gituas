@@ -20,6 +20,8 @@ export interface JobPayload {
   aiNotice?: boolean;
   /** The one repeated request for the order's yes (pipeline.ts): it is not sent twice in a row. */
   yesAsked?: boolean;
+  /** The text is an order's summary waiting for its yes (outside Iraq, pipeline.ts). */
+  summary?: boolean;
 }
 
 export interface JobSpec {

@@ -715,6 +715,10 @@ export interface BuyerTurn {
   media?: { kind: "post" | "reel" | "image"; own?: boolean; productId?: string; caption?: string; daysOld?: number; sees?: string; sort?: "product" | "receipt" };
   /** The product of the t.me link the buyer opened (the webhook binds it to the message). */
   product?: string;
+  /** The model that reads the details and the stance cannot be reached for this message. */
+  down?: boolean;
+  /** A button under the summary the buyer tapped (its id). */
+  tap?: string;
 }
 
 export interface BuyerCase {
@@ -744,6 +748,10 @@ export interface BuyerCase {
   card?: string;
   /** An order already open for this buyer. */
   order?: Args;
+  /** This buyer's other unfinished orders, older than `order`. */
+  others?: Args[];
+  /** The owner answered this chat by hand after the bot's last summary; `resting`: and the bot still stays out. */
+  hand?: "answered" | "resting";
   /** The order was opened by a comment in this language; the chat has not been labelled yet. */
   fromComment?: "ar" | "en";
   /** The buyer's messages, sent at the same moment. */
@@ -773,6 +781,10 @@ export interface BuyerCase {
     times?: [RegExp, number];
     /** What the model writing the reply was told. */
     told?: RegExp[];
+    /** How the other orders end up. */
+    others?: Args[];
+    /** How many times the details model was asked. */
+    asked?: number;
   };
 }
 
@@ -781,6 +793,16 @@ const DRESS: BuyerCase["products"] = [{ id: "p1", name: "Red dress", sizes: [["M
 const openOf = (over: Args = {}): Args => ({ productId: "p1", customerName: "Buyer", phone: null, city: null, address: null, productName: "Red dress", variantLabel: "M", amountMinor: 25000, currency: "IQD", collect: "ask", ...over });
 const FULL: Args = { customerName: "Ari", phone: "9647501234567", city: "erbil", address: "Ankawa", collect: "confirm" };
 const ABROAD_FULL: Args = { customerName: "Ana", phone: "+34612345678", city: null, address: "Calle Mayor 1, Madrid", collect: "confirm" };
+
+/** A shop outside Iraq whose buyer was just shown the summary of their order. */
+const SUMMED_UP = {
+  platform: "WHATSAPP" as const,
+  outside: true,
+  currency: "USD",
+  stored: "es",
+  products: DRESS,
+  order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW" }),
+};
 
 /**
  * The greeting of a shop abroad (telegram/profile.ts abroadWelcome), which the pipeline never sends. Portuguese puts no contraction
@@ -1316,7 +1338,7 @@ export const BUYER_CASES: BuyerCase[] = [
       stored,
       products: DRESS,
       order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW" }),
-      turns: [{ text, type: "OTHER", language: "en" }],
+      turns: [{ text, type: "OTHER", language: "en", details: { stance: "cancel" } }],
       expect: { says: [told], neverSays: [/[\u0600-\u06FF]/], order: { status: "CANCELLED", collect: "done" }, reason: "needs_you", language: stored, nudge: false },
     }),
   ),
@@ -1330,7 +1352,7 @@ export const BUYER_CASES: BuyerCase[] = [
     products: DRESS,
     order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW", collect: "ask" }),
     turns: [
-      { text: "ya no quiero", type: "OTHER", language: "es" },
+      { text: "ya no quiero", type: "OTHER", language: "es", details: { stance: "cancel" } },
       { text: "ok", type: "OTHER", language: "en" },
     ],
     expect: { neverSays: [/registrado/], order: { status: "CANCELLED", collect: "done" } },
@@ -1445,5 +1467,152 @@ export const BUYER_CASES: BuyerCase[] = [
     products: [{ id: "p1", name: "Red dress", sizes: [] }],
     turns: [{ text: "I want it", type: "ORDER", language: "en" }],
     expect: { neverSays: [/Sold out|\$/], noOrder: true },
+  },
+  // Yes and cancel outside Iraq are read by the model beside a few fixed phrases: word lists in seven languages never ended
+  // ("no quiero cancelar" cancelled an order, "Ja, passt so" was not heard).
+  ...(["Ja, passt so", "dale, mandalo así", "beleza, pode mandar"] as const).map(
+    (yes): BuyerCase => ({
+      name: `abroad-the-model-hears-a-yes: ${yes}`,
+      ...SUMMED_UP,
+      turns: [{ text: yes, type: "OTHER", language: "es", details: { stance: "yes" } }],
+      expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" }, asked: 1 },
+    }),
+  ),
+  {
+    name: "abroad-an-exact-yes-asks-no-model",
+    ...SUMMED_UP,
+    turns: [{ text: "sí", type: "OTHER", language: "es" }],
+    expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" }, asked: 0 },
+  },
+  ...(["ok, pero 2 unidades", "dale, me lo mandas hoy?", "sí claro, y cuando llegue lo pago todo junto con lo del otro pedido que hice ayer"] as const).map(
+    (text): BuyerCase => ({
+      name: `abroad-a-doubtful-yes-shows-the-summary-again: ${text}`,
+      ...SUMMED_UP,
+      turns: [{ text, type: "QUESTION", language: "es", details: { stance: "yes" } }],
+      expect: { says: [/Tu pedido:/], neverSays: [/registrado/], order: { collect: "confirm" } },
+    }),
+  ),
+  {
+    name: "abroad-do-not-cancel-does-not-cancel",
+    ...SUMMED_UP,
+    turns: [{ text: "no quiero cancelar", type: "OTHER", language: "es", details: { stance: "keep" } }],
+    expect: { neverSays: [/cancelado|registrado/], order: { status: "NEW", collect: "confirm" }, asked: 1 },
+  },
+  {
+    name: "abroad-a-question-about-cancelling-does-not-cancel",
+    ...SUMMED_UP,
+    turns: [{ text: "puedo cancelar despues?", type: "QUESTION", language: "es", details: { stance: "cancel" } }],
+    expect: { neverSays: [/cancelado|registrado/], order: { status: "NEW", collect: "confirm" } },
+  },
+  {
+    name: "abroad-phrase-and-model-disagree-asks-once",
+    ...SUMMED_UP,
+    inOrder: true,
+    turns: [
+      { text: "cancelar", type: "OTHER", language: "es", details: { stance: "keep" } },
+      { text: "cancelar pedido", type: "OTHER", language: "es", details: { stance: "change" } },
+    ],
+    expect: { times: [/Si todo está bien, responde "sí"\./g, 1], neverSays: [/cancelado|registrado/], order: { status: "NEW", collect: "confirm" }, reason: "needs_you" },
+  },
+  {
+    name: "abroad-dead-model-only-a-sure-cancel",
+    ...SUMMED_UP,
+    turns: [{ text: "cancelar", type: "OTHER", language: "es", down: true }],
+    expect: { says: [/Tu pedido quedó cancelado/], order: { status: "CANCELLED", collect: "done" } },
+  },
+  {
+    name: "abroad-dead-model-does-not-guess-a-cancel",
+    ...SUMMED_UP,
+    turns: [{ text: "ya no quiero, gracias", type: "OTHER", language: "es", down: true }],
+    expect: { neverSays: [/cancelado|registrado/], order: { status: "NEW", collect: "confirm" } },
+  },
+  {
+    name: "abroad-no-phone-is-guessed-when-the-model-answered",
+    ...SUMMED_UP,
+    order: openOf({ ...ABROAD_FULL, currency: "USD", phone: null, collect: "ask" }),
+    turns: [{ text: "Calle Mayor 12 28013 Madrid", type: "OTHER", language: "es", details: { address: "Calle Mayor 12 28013 Madrid" } }],
+    expect: { says: [/Celular o WhatsApp/], order: { phone: null, collect: "ask" } },
+  },
+  {
+    name: "abroad-a-cancel-drops-the-other-orders",
+    ...SUMMED_UP,
+    inOrder: true,
+    others: [{ id: "o2", ...openOf({ ...ABROAD_FULL, currency: "USD", productId: "p2", productName: "Blue scarf", variantLabel: "" }) }],
+    turns: [
+      { text: "mejor no, cancela todo", type: "OTHER", language: "es", details: { stance: "cancel" } },
+      { text: "ok", type: "OTHER", language: "en" },
+    ],
+    expect: { neverSays: [/registrado/], order: { status: "CANCELLED" }, others: [{ collect: "left" }] },
+  },
+  {
+    name: "abroad-a-new-order-drops-the-older-one",
+    ...SUMMED_UP,
+    inOrder: true,
+    order: undefined,
+    opens: true,
+    others: [{ id: "o2", ...openOf({ ...ABROAD_FULL, currency: "USD" }) }],
+    turns: [
+      { text: "quiero la Blue scarf", type: "ORDER", language: "es" },
+      { text: "ok", type: "OTHER", language: "en" },
+    ],
+    // One model call a message, also when the message leaves the old order and opens a new one.
+    expect: { others: [{ collect: "left" }], asked: 2 },
+  },
+  {
+    name: "abroad-bare-yes-after-the-owner-wrote-shows-the-summary",
+    ...SUMMED_UP,
+    hand: "answered",
+    turns: [{ text: "sí", type: "OTHER", language: "es" }],
+    expect: { says: [/Tu pedido:/], neverSays: [/registrado/], order: { collect: "confirm" } },
+  },
+  {
+    name: "abroad-yes-to-the-summary-shown-again-records",
+    ...SUMMED_UP,
+    hand: "answered",
+    inOrder: true,
+    turns: [
+      { text: "sí", type: "OTHER", language: "es" },
+      { text: "sí gracias", type: "OTHER", language: "es" },
+    ],
+    expect: { says: [/Tu pedido:/, /Tu pedido quedó registrado/], order: { collect: "done" } },
+  },
+  {
+    name: "abroad-cancel-while-the-owner-has-the-chat",
+    ...SUMMED_UP,
+    hand: "resting",
+    turns: [{ text: "ya no lo quiero", type: "OTHER", language: "es", details: { stance: "cancel" } }],
+    expect: { neverSays: [/./], reason: "needs_you", order: { status: "NEW", collect: "confirm" }, note: /cancel/i },
+  },
+  {
+    name: "abroad-thanks-while-the-owner-has-the-chat",
+    ...SUMMED_UP,
+    hand: "resting",
+    turns: [{ text: "gracias", type: "OTHER", language: "es", details: { stance: "keep" } }],
+    expect: { neverSays: [/./], reason: "thread_paused" },
+  },
+  {
+    name: "abroad-the-chosen-size-sold-out-before-the-yes",
+    ...SUMMED_UP,
+    products: [{ id: "p1", name: "Red dress", sizes: [["M", false], ["L", true]] }],
+    turns: [{ text: "sí", type: "OTHER", language: "es" }],
+    expect: { says: [/M se agotó[^]*L/], neverSays: [/registrado/], reason: "needs_you", order: { collect: "ask" } },
+  },
+  {
+    name: "abroad-a-refusal-after-a-comment-order",
+    platform: "META_INSTAGRAM",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    fromComment: "en",
+    products: DRESS,
+    order: openOf({ collect: null, currency: "USD", status: "NEW" }),
+    turns: [{ text: "no gracias, no me interesa", type: "OTHER", language: "es", details: { stance: "cancel" } }],
+    expect: { says: [/Tu pedido quedó cancelado/], order: { status: "CANCELLED", collect: "done" }, reason: "needs_you" },
+  },
+  {
+    name: "abroad-a-tapped-confirm-asks-no-model",
+    ...SUMMED_UP,
+    turns: [{ text: "Confirmar", type: "OTHER", language: "es", tap: "gt:ok:es" }],
+    expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" }, asked: 0 },
   },
 ];

@@ -452,10 +452,13 @@ export function parseWaPayload(body: unknown): WaEvent[] {
   return out;
 }
 
-/** A buyer asking not to be messaged again (English, Sorani, Arabic; Spanish and Portuguese only when the whole message says it in full). */
-export function isStopWord(text: string): boolean {
+/**
+ * A buyer asking not to be messaged again (English, Sorani, Arabic; for a shop `outside` Iraq also Spanish and Portuguese, when
+ * the whole message says it in full). Where the shop is not known yet, ask askedToStopShop (stop.ts).
+ */
+export function isStopWord(text: string, outside = false): boolean {
   const typed = typedText(text);
-  return /^(stop|unsubscribe|cancel|وەستان|بوەستە|ڕاگرتن|توقف|الغاء|إلغاء)$/i.test(typed.trim().replace(/[.!؟?]+$/, "")) || isFullStopMessage(typed);
+  return /^(stop|unsubscribe|cancel|وەستان|بوەستە|ڕاگرتن|توقف|الغاء|إلغاء)$/i.test(typed.trim().replace(/[.!؟?]+$/, "")) || (outside && isFullStopMessage(typed));
 }
 
 const normalize = (s: string): string =>

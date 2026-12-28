@@ -44,7 +44,7 @@ import { createRichTemplate, deleteWaTemplate, editRichTemplate } from "@/lib/wh
 import { saveNoticeSettings, sendOrderNotice } from "@/lib/orders/notice";
 import { waOrderNoticeCopy, waOrderNoticeError } from "@/lib/i18n/wa-order-notice";
 import { sendShopLocation, setShopPin } from "@/lib/whatsapp/shop-location-send";
-import { isStopWord } from "@/lib/whatsapp/webhook";
+import { askedToStopShop } from "@/lib/whatsapp/stop";
 import { iceBreakersOf, saveIceBreakers } from "@/lib/whatsapp/ice-breaker-core";
 import { waIceBreakerCopy, waIceBreakerError } from "@/lib/whatsapp/ice-breaker-copy";
 import type { IceBreakers } from "@/lib/whatsapp/ice-breakers";
@@ -292,7 +292,7 @@ export async function sendWhatsAppButtonsAction(to: string, text: string, button
     select: { createdAt: true, content: true },
   });
   if (!last || Date.now() - last.createdAt.getTime() > DAY) return { ok: false, error: e.outsideWindow };
-  if (isStopWord(last.content ?? "")) return { ok: false, error: e.optedOut };
+  if (await askedToStopShop(ws.id, last.content ?? "")) return { ok: false, error: e.optedOut };
 
   const r = await sendWa(c.acc.accountId, c.acc.token, to, wire);
   if (!r.ok) return { ok: false, error: r.failure === "window" ? e.outsideWindow : e.failed(r.error) };
@@ -322,7 +322,7 @@ export async function requestContactInfoAction(to: string): Promise<Result> {
     select: { createdAt: true, content: true },
   });
   if (!last || Date.now() - last.createdAt.getTime() > DAY) return { ok: false, error: e.outsideWindow };
-  if (isStopWord(last.content ?? "")) return { ok: false, error: e.optedOut };
+  if (await askedToStopShop(ws.id, last.content ?? "")) return { ok: false, error: e.optedOut };
   const text = t.wa.askPhoneBody;
   const r = await requestContactInfo(c.acc.accountId, c.acc.token, to, text);
   if (!r.ok) return { ok: false, error: r.failure === "window" ? e.outsideWindow : e.failed(r.error) };

@@ -78,10 +78,11 @@ function hasRun(haystack: readonly string[], needle: readonly string[]): boolean
 }
 
 /** True when the message tells the shop to stop writing to the person. */
-export function isStopRequest(text: string | FoldedText): boolean {
+export function isStopRequest(text: string | FoldedText, outside = false): boolean {
   const folded = typeof text === "string" ? fold(text) : text.folded;
   if (!folded) return false;
-  if (WHOLE.has(folded) || FULL.has(folded)) return true;
+  // Spanish and Portuguese only for a shop outside Iraq: a shop in Iraq hears what it heard before.
+  if (WHOLE.has(folded) || (outside && FULL.has(folded))) return true;
   const toks = typeof text === "string" ? tokens(folded) : text.tokens;
   return PHRASES.some((p) => hasRun(toks, p));
 }

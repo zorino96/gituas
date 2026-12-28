@@ -8,7 +8,7 @@ import { accountFor } from "@/lib/shop/meta-client";
 import { pauseThread } from "@/lib/shop/pause";
 import { sendWaLocation } from "@/lib/whatsapp/cloud";
 import { cleanShopPlace, parseShopPin, type ShopPin } from "@/lib/whatsapp/shop-location";
-import { isStopWord } from "@/lib/whatsapp/webhook";
+import { askedToStopShop } from "@/lib/whatsapp/stop";
 
 const DAY = 86_400_000;
 
@@ -65,7 +65,7 @@ export async function sendShopLocation(req: { tenantId: string; to: string; logT
   });
   const now = req.now ?? Date.now();
   if (!last || now - last.createdAt.getTime() > DAY) return { ok: false, reason: "outside_window" };
-  if (isStopWord(last.content ?? "")) return { ok: false, reason: "opted_out" };
+  if (await askedToStopShop(req.tenantId, last.content ?? "")) return { ok: false, reason: "opted_out" };
 
   const pin: ShopPin = { lat: store.shopLat, lng: store.shopLng, place: store.shopPlace ?? null };
   const r = await sendWaLocation(acc.accountId, acc.token, req.to, pin);

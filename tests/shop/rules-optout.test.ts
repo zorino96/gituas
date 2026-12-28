@@ -48,7 +48,9 @@ describe("isStopRequest: who is asking to be left alone", () => {
       "No me escribas más", "no me escribas mas!!", "¡No me manden más mensajes, por favor!", "darme de baja", "Cancelar suscripción", "cancelar suscripcion",
       "Não me mande mais mensagens", "nao me mande mais mensagens.", "Por favor não me escreva mais", "descadastrar", "Cancelar inscrição",
     ]) {
-      expect(isStopRequest(t), t).toBe(true);
+      expect(isStopRequest(t, true), t).toBe(true);
+      // Only for a shop outside Iraq.
+      expect(isStopRequest(t), t).toBe(false);
     }
   });
 
@@ -57,7 +59,7 @@ describe("isStopRequest: who is asking to be left alone", () => {
       "pare", "para", "baja", "sair", "parar", "cancelar", "Cancelar pedido", "Cancela mi pedido", "Cancele meu pedido", "¿se puede cancelar la suscripción de la caja mensual?",
       "no me escribas más tarde de las 9", "pare çende", "para",
     ]) {
-      expect(isStopRequest(t), t).toBe(false);
+      expect(isStopRequest(t, true), t).toBe(false);
     }
   });
 

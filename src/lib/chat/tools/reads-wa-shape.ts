@@ -36,7 +36,7 @@ export function waPlain(line: Pick<WaLine, "text" | "photos">): string {
 }
 
 /** The buyer's newest message asks not to be messaged again (STOP): nothing may be sent to them. */
-export const askedToStop = (chat: Pick<WaChat, "lastInboundText">): boolean => !!chat.lastInboundText && isStopWord(chat.lastInboundText);
+export const askedToStop = (chat: Pick<WaChat, "lastInboundText" | "outside">): boolean => !!chat.lastInboundText && isStopWord(chat.lastInboundText, chat.outside);
 
 /** The buyer wrote within the last 24 hours. */
 export const windowOpen = (chat: Pick<WaChat, "lastInboundAt">, now: number): boolean => chat.lastInboundAt !== null && now - Date.parse(chat.lastInboundAt) <= WA_WINDOW_MS;
