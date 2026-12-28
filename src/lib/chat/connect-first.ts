@@ -15,6 +15,8 @@ export interface FirstScreenConnections {
   /** The shop has no store yet and the setup interview is on: the first Facebook or Instagram connection goes on to the interview. */
   setupFirst?: boolean;
   tiktokSoon?: boolean;
+  /** A shop opened outside Iraq (a key only then): the step numbers itself, says what each platform asks for and offers e-mail help. */
+  outside?: boolean;
 }
 
 /**

@@ -4,6 +4,7 @@
 // buttons that start the existing connect flows (Facebook, Instagram, TikTok through /api/oauth/…/start; WhatsApp through the WhatsApp page,
 // which has its own sign-up). It is drawn in the chat (a new chat, and a slim bar above any stored chat) and on the Today page, and
 // it is not drawn at all once a Facebook Page, an Instagram account or a WhatsApp number is connected (see connectFirstMode).
+// Outside Iraq (connections.outside) the step is numbered, says what each platform asks for and offers e-mail help before anything fails.
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -12,7 +13,7 @@ import { TikTokSoonChip } from "@/components/soon-chip";
 import { connectFirstButtons, connectFirstMode, type FirstButton, type FirstScreenConnections } from "@/lib/chat/connect-first";
 import { useLang, useT } from "@/lib/i18n/client";
 import { telegramConnectWords } from "@/lib/i18n/telegram-connect";
-import { supportWhatsAppUrl } from "@/lib/support";
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, supportWhatsAppUrl } from "@/lib/support";
 import { connectHref } from "./chat-accounts";
 import { forgetStarted, rememberStarted, unfinishedIn, type StartedPlatform } from "./connect-resume";
 import type { DeviceLink } from "./device-link-action";
@@ -63,6 +64,8 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
   const mode = connectFirstMode(connections);
   if (!mode) return null;
   const { main, more } = connectFirstButtons(mode, connections);
+  // The slim bar above a chat stays as small as it was; only the whole step is numbered.
+  const steps = connections.outside && !compact ? t.outside : null;
   const label: Record<FirstButton, string> = { FB: t.facebook, IG: t.instagram, TT: t.tiktok, WA: t.whatsapp, YT: t.youtube, TG: telegramConnectWords(lang).connectFirst };
 
   /** Not before the person said they own the account (or may manage it); then this browser remembers what was started. */
@@ -118,8 +121,16 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
   return (
     <section className={`cf${compact ? " compact" : ""}`} aria-label={t.title} data-mode={mode}>
       <b className="cf-title kufi">{t.title}</b>
-      <p className="cf-why">{compact ? (mode === "none" ? t.bar : t.barMeta) : mode === "none" ? t.why : t.whyMeta}</p>
-      <label className="ch-ack cf-ack">
+      {steps ? (
+        <>
+          {mode === "meta" && <p className="cf-why">{t.barMeta}</p>}
+          <p className="cf-how">{steps.how}</p>
+          <p className="cf-nopage">{steps.needs}</p>
+        </>
+      ) : (
+        <p className="cf-why">{compact ? (mode === "none" ? t.bar : t.barMeta) : mode === "none" ? t.why : t.whyMeta}</p>
+      )}
+      <label className={`ch-ack cf-ack${steps ? " cf-step" : ""}`}>
         <input
           type="checkbox"
           checked={ack}
@@ -133,6 +144,7 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
             }
           }}
         />
+        {steps && <span className="cf-num" aria-hidden="true">1</span>}
         <small>{all.settings.authorityAck}</small>
       </label>
       {needAck && !ack && (
@@ -152,6 +164,11 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
             <a className="gm-btn small quiet" href={supportWhatsAppUrl(t.stopped.helpText(all.chat.accounts.kind[stopped]))} target="_blank" rel="noopener noreferrer">
               {t.stopped.help}
             </a>
+            {connections.outside && (
+              <a className="gm-btn small quiet" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t.stopped.helpText(all.chat.accounts.kind[stopped]))}`}>
+                {SUPPORT_EMAIL}
+              </a>
+            )}
             <button
               type="button"
               className="gm-btn small quiet"
@@ -169,8 +186,23 @@ export function ConnectFirst({ connections, compact = false, next = "/app/assist
           </div>
         </div>
       )}
+      {steps && (
+        <p className="cf-press">
+          <span className="cf-num" aria-hidden="true">2</span>
+          {steps.press}
+        </p>
+      )}
       <div className="cf-buttons">{main.map((p) => button(p, true))}</div>
       {more.length > 0 && <div className="cf-more">{more.map((p) => button(p, false))}</div>}
+      {steps && (
+        <p className="cf-nopage cf-help">
+          {steps.help} <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          {" · "}
+          <a href={supportWhatsAppUrl()} target="_blank" rel="noopener noreferrer">
+            WhatsApp <bdi dir="ltr">{SUPPORT_WHATSAPP_DISPLAY}</bdi>
+          </a>
+        </p>
+      )}
       {(!compact || stopped) && <OtherDevice />}
       {iphone && main.includes("FB") && <p className="cf-nopage">{t.iphone}</p>}
       {!compact && mode === "none" && <p className="cf-nopage">{t.noPage}</p>}

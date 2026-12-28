@@ -84,9 +84,25 @@ describe("the ConnectFirst panel", () => {
     expect(html).toContain("cf compact");
     expect(html).not.toContain("cf-nopage");
   });
+  it("outside Iraq: says what to press and what is needed, numbers the box and the buttons, and offers e-mail before anything fails", () => {
+    const html = renderToStaticMarkup(createElement(ConnectFirst, { connections: { ...none, outside: true } }));
+    const t = ckb.assistant.connectFirst.outside; // no provider: the app's default language
+    for (const line of [t.how, t.needs, t.press]) expect(html).toContain(line);
+    expect(html).not.toContain(ckb.assistant.connectFirst.why);
+    // The ownership box stays, in front of the buttons, and the buttons still carry ack=1.
+    expect(html.indexOf(ckb.settings.authorityAck)).toBeLessThan(html.indexOf("/api/oauth/meta_instagram/start?next=/app/assistant&amp;ack=1"));
+    expect(hrefs(html)).toContain("mailto:hello@gituas.com");
+  });
+  it("in Iraq the step is as it was", () => {
+    const html = renderToStaticMarkup(createElement(ConnectFirst, { connections: none }));
+    expect(html).not.toContain("mailto:");
+    expect(html).not.toContain("cf-num");
+    expect(html).toContain('<label class="ch-ack cf-ack">');
+  });
   it("has its words in all three languages", () => {
     for (const d of [en, ckb, ar]) {
       const t = d.assistant.connectFirst;
+      for (const k of ["how", "needs", "press", "help"] as const) expect(t.outside[k].length).toBeGreaterThan(3);
       for (const k of ["title", "why", "whyMeta", "noPage", "facebook", "instagram", "tiktok", "whatsapp", "youtube", "bar", "barMeta", "noComments", "noMessages"] as const) expect(t[k].length).toBeGreaterThan(3);
     }
     // the Kurdish title is an instruction, not "your accounts were connected"

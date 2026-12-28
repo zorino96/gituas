@@ -494,6 +494,12 @@ button.gm-tab { background: none; border: 0; font-family: inherit; cursor: point
 .cf-device svg { flex: none; border-radius: 8px; }
 .cf-device-text { flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px; }
 .cf-device-text small { font-size: 12px; color: var(--muted); }
+.cf-how { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.7; }
+.cf-step { padding: 10px 12px; border: 1px solid var(--ink); border-radius: 12px; }
+.cf-ack.cf-step input { inline-size: 20px; block-size: 20px; margin: 1px 0 0; }
+.cf-num { flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 22px; block-size: 22px; border-radius: 999px; background: var(--ink); color: var(--raised); font-size: 12px; font-weight: 700; }
+.cf-press { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 700; }
+.cf-help a { color: var(--ink); text-decoration: underline; white-space: nowrap; }
 .cf.compact { gap: 6px; padding: 10px 12px; margin-bottom: 12px; }
 .cf.compact .cf-title { font-size: 14px; }
 .cf.compact .cf-why { font-size: 13px; line-height: 1.6; }

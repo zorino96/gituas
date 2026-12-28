@@ -472,6 +472,13 @@ export const en: Dict = {
       why: "Gituas works on your Facebook, Instagram, TikTok and WhatsApp. Until one is connected, nothing can be posted, and no comment, message or order can come in or be answered.",
       whyMeta: "Replies, comments and orders come from Facebook, Instagram or WhatsApp. TikTok and YouTube alone can only post. Connect one of them to use the rest.",
       noPage: "No Facebook Page? Create one free at facebook.com/pages/create and come back, or start with Instagram, TikTok or WhatsApp.",
+      /** Outside Iraq only: what to press, what each platform asks for, and help before anything fails. */
+      outside: {
+        how: "Tick the box, press a Connect button and approve it on that site. Then you are back in Gituas, ready to go.",
+        needs: "Instagram needs a Business or Creator account (switching is free). Facebook needs a Page you manage.",
+        press: "Press a button",
+        help: "Stuck? Write to us:",
+      },
       iphone: "On iPhone: Facebook opens in the browser and may ask for your Facebook email or number and password, even if you are signed in to the app. If the Facebook app opens, come back here and press again.",
       facebook: "Connect Facebook",
       instagram: "Connect Instagram",
