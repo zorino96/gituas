@@ -7,7 +7,7 @@ import type { AiOptions } from "@/lib/ai/for-store";
 import { completeJson } from "@/lib/ai/provider";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { feeFor, type CardStore } from "@/lib/shop/compose";
-import { formatMoney, type Lang } from "@/lib/shop/money";
+import { cityLangOf, formatMoney, type Lang } from "@/lib/shop/money";
 import { cityIn, cityLabel, isCityCode } from "./cities";
 import { shownPhone } from "./phone-shown";
 
@@ -38,7 +38,20 @@ export interface Details {
 
 type InStock = { label: string; amountMinor: number; currency: string }[];
 
-const COPY: Record<Lang, { ask: string; fields: Record<Field, string>; badPhone: string; summary: string; total: string; delivery: string; confirm: string; done: string }> = {
+interface Copy {
+  ask: string;
+  fields: Record<Field, string>;
+  /** The address line of the summary, where the question's field name carries a hint that does not belong there. */
+  addressLabel?: string;
+  badPhone: string;
+  summary: string;
+  total: string;
+  delivery: string;
+  confirm: string;
+  done: string;
+}
+
+const COPY: Record<Lang, Copy> = {
   ckb: {
     ask: "بۆ تەواوکردنی داواکارییەکەت تکایە ئەمانەمان بۆ بنووسە:",
     fields: { name: "ناوت", phone: "ژمارەی مۆبایل", city: "شار", address: "ناونیشانی وورد", variant: "قیاس/ڕەنگ" },
@@ -89,9 +102,30 @@ const COPY: Record<Lang, { ask: string; fields: Record<Field, string>; badPhone:
     confirm: "If everything is right, reply \"yes\".",
     done: "Thank you! Your order is recorded and we'll contact you soon 🌷",
   },
+  es: {
+    ask: "Para completar tu pedido, envíanos:",
+    fields: { name: "Tu nombre", phone: "Celular o WhatsApp", city: "Ciudad", address: "Dirección completa (calle, número, ciudad, código postal)", variant: "Talla/color" },
+    addressLabel: "Dirección",
+    badPhone: "Ese número no es válido. Escríbelo otra vez, por favor.",
+    summary: "Tu pedido:",
+    total: "Total",
+    delivery: "Envío",
+    confirm: "Si todo está bien, responde \"sí\".",
+    done: "¡Gracias! Tu pedido quedó registrado y pronto te contactaremos 🌷",
+  },
+  pt: {
+    ask: "Para finalizar seu pedido, envie pra gente:",
+    fields: { name: "Seu nome", phone: "Celular ou WhatsApp", city: "Cidade", address: "Endereço completo (rua, número, cidade, CEP)", variant: "Tamanho/cor" },
+    addressLabel: "Endereço",
+    badPhone: "Esse número não é válido. Pode escrever de novo, por favor?",
+    summary: "Seu pedido:",
+    total: "Total",
+    delivery: "Entrega",
+    confirm: "Se estiver tudo certo, responda \"sim\".",
+    done: "Obrigado! Seu pedido foi registrado e logo entraremos em contato 🌷",
+  },
 };
 
-const cityLang = (lang: Lang) => (lang === "ar" ? "ar" : lang === "en" || lang === "ku_latn" ? "en" : "ckb");
 const YES_WORD = "بەڵێ|بەلێ|بلێ|ئا|ئەرێ|ئەری|باشە|دروستە|بەڵی|نعم|اي|ايه|إي|أكيد|تمام|yes|yeah|yep|ok|okay|bele|bełê|ere|👍|✅";
 /** Polite words that may follow a yes. Alone they confirm nothing. */
 const COURTESY = "زۆر سوپاس|سوپاس|سپاس|دەستت خۆش|دەستخۆش|شكرا|شكراً|شكرًا|شکرا|thank you|thanks|please";
@@ -99,9 +133,19 @@ const SEP = "[\\s.!,،🌷🙏❤️]";
 /** The whole message: a yes, then only more yes and polite words. "Yes, but …" never matches. */
 const YES = new RegExp(`^(?:${YES_WORD})(?:${SEP}+(?:${YES_WORD}|${COURTESY}))*${SEP}*$`, "iu");
 
+// A shop `outside` Iraq also hears the yes of other languages. Never in Iraq: there these are not answers to the summary.
+const YES_ABROAD = `${YES_WORD}|si|sí|claro|vale|correcto|confirmo|confirmar|sim|isso|certo|oui|ja|evet|tamam`;
+const COURTESY_ABROAD = `${COURTESY}|gracias|obrigado|obrigada|merci|danke|grazie|por favor`;
+const OUTSIDE_YES = new RegExp(`^(?:${YES_ABROAD})(?:${SEP}+(?:${YES_ABROAD}|${COURTESY_ABROAD}))*${SEP}*$`, "iu");
+/** "ja ja ja" is a Spanish buyer laughing, not agreeing: an order is money, so a repeated "ja" confirms nothing. */
+const LAUGH = /(?<!\p{L})ja(?!\p{L}).*(?<!\p{L})ja(?!\p{L})/isu;
+
 /** The buyer agreed to the summary. */
-export function isYes(text: string): boolean {
-  return YES.test(text.trim());
+export function isYes(text: string, outside = false): boolean {
+  if (!outside) return YES.test(text.trim());
+  // A phone may send "sí" as a letter plus a separate accent, and Spanish opens an exclamation with "¡".
+  const t = text.normalize("NFC").trim().replace(/^¡+\s*/, "");
+  return OUTSIDE_YES.test(t) && !LAUGH.test(t);
 }
 
 /** What the order still lacks. The name counts as missing while it is only the platform handle. */
@@ -120,10 +164,12 @@ const westernDigits = (s: string) => s.replace(/[٠-٩۰-۹]/g, (c) => String(c.
 
 /** A US postcode with its +4 and a date have as many digits as a phone number. */
 const NOT_A_PHONE = /^(\d{5}-\d{4}|\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}[-.]\d{1,2}[-.]\d{4})$/;
+/** A Brazilian postcode (CEP, also written 01.310-100) and tax number (CPF). Taken out first, so a house number next to one is not glued to it. */
+const BRAZIL_NUMBERS = /(?<![\d.-])(?:\d{5}-\d{3}|\d{2}\.\d{3}-\d{3}|\d{3}\.\d{3}\.\d{3}-\d{2})(?![\d-])/g;
 
 /** The first run of 7 to 15 digits written like a phone number (a postcode or a house number is shorter). */
 function foreignPhoneIn(text: string): string | undefined {
-  const runs = westernDigits(text).match(/\+?\(?\d[\d \-.()]{5,22}\d/g) ?? [];
+  const runs = westernDigits(text).replace(BRAZIL_NUMBERS, "|").match(/\+?\(?\d[\d \-.()]{5,22}\d/g) ?? [];
   return runs.find((r) => {
     const n = r.replace(/\D/g, "").length;
     return n >= 7 && n <= 15 && !NOT_A_PHONE.test(r);
@@ -222,8 +268,8 @@ export function summaryText(o: CollectOrder, store: CardStore, lang: Lang, outsi
     [o.productName, o.variantLabel].filter(Boolean).join(" — ") || null,
     `${c.fields.name}: ${o.customerName}`,
     `${c.fields.phone}: ${shownPhone(o.phone ?? "")}`,
-    outside ? null : `${c.fields.city}: ${cityLabel(o.city, cityLang(lang))}`,
-    `${c.fields.address}: ${o.address}`,
+    outside ? null : `${c.fields.city}: ${cityLabel(o.city, cityLangOf(lang))}`,
+    `${c.addressLabel ?? c.fields.address}: ${o.address}`,
     fee != null ? `${c.delivery}: ${formatMoney(fee, store.deliveryCurrency, lang)}` : null,
     o.amountMinor > 0 && fee != null && sameCurrency ? `${c.total}: ${money(o.amountMinor + fee)}` : o.amountMinor > 0 ? `${c.total}: ${money(o.amountMinor)}` : null,
     "",
@@ -239,6 +285,8 @@ const FOLLOWUP: Record<Lang, (product: string) => string> = {
   ar: (p) => `مرحباً 🌷 هل ما زلت مهتماً بـ ${p}؟ إذا أردت الطلب اكتب فقط «أريد».`,
   ku_latn: (p) => `Silaw 🌷 Hêshta hezit le ${p} heye? Eger bitewêt dawa bikeyt, tenha binûse "demewêt".`,
   en: (p) => `Hi 🌷 Still interested in ${p}? If you'd like to order, just reply "I want it".`,
+  es: (p) => `Hola 🌷 ¿Todavía te interesa ${p}? Si quieres pedirlo, solo responde "lo quiero".`,
+  pt: (p) => `Oi 🌷 Você ainda tem interesse em ${p}? Se quiser pedir, é só responder "eu quero".`,
 };
 
 /** The one nudge to a buyer who asked about a product and went quiet. */
@@ -268,6 +316,6 @@ export function nextStep(
   const missing = missingFields(order, ctx.handle, ctx.inStock, ctx.outside);
   if (missing.length) return { order: { ...order, collect: "ask" }, step: "ask", reply: questionText(missing, ctx.lang, d.badPhone) };
   // "done" here: a second message, handled at the same time, confirmed it first. A repeated yes must not reopen it.
-  if (!changed && (o.collect === "done" || (o.collect === "confirm" && isYes(text)))) return { order: { ...order, collect: "done" }, step: "done", reply: doneText(ctx.lang) };
+  if (!changed && (o.collect === "done" || (o.collect === "confirm" && isYes(text, ctx.outside)))) return { order: { ...order, collect: "done" }, step: "done", reply: doneText(ctx.lang) };
   return { order: { ...order, collect: "confirm" }, step: "confirm", reply: summaryText(order, ctx.store, ctx.lang, ctx.outside) };
 }

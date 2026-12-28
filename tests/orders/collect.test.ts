@@ -118,3 +118,41 @@ describe("an order outside Iraq", () => {
     expect(parseDetails({ phone: "07911 123456" }, "", inStock).phone).toBe("9647911123456");
   });
 });
+
+describe("Spanish and Portuguese", () => {
+  const usd = [{ label: "", amountMinor: 1250, currency: "USD" }];
+  const away = { deliveryFeeMinor: 500, deliveryCurrency: "USD", deliveryTime: null };
+  const full = { ...fresh, customerName: "Ana", phone: "5215512345678", address: "Calle 5 10, Puebla, 72000", productName: "Bolso", variantLabel: "", amountMinor: 1250, currency: "USD", collect: "confirm" };
+
+  it("takes a clear yes only from a buyer outside Iraq", () => {
+    const yes = ["si", "sí", "Sí!", "¡Sí!", "SÍ", "si\u0301", "claro", "vale", "correcto", "confirmo", "sim", "isso", "certo", "oui", "ja", "evet", "tamam", "sí, gracias", "sim, obrigada 🌷", "ja danke", "sí por favor", "yes", "ok"];
+    for (const y of yes) expect(isYes(y, true), y).toBe(true);
+    for (const y of ["si", "sí", "sim", "claro", "oui", "ja", "evet", "vale", "certo"]) expect(isYes(y), y).toBe(false);
+  });
+  it("never confirms on anything that is not clearly a yes", () => {
+    const no = [
+      "sí, pero cambia la dirección", "sim, mas troca o endereço", "si no", "si?", "¿sí?", "sim?", "no", "não", "no, gracias", "gracias", "obrigado", "por favor", "claro que no", "vale la pena?",
+      "isso não", "ja ja", "ja ja ja", "jajaja", "Cancela mi pedido", "Cancele meu pedido", "cancelar", "lo quiero", "eu quero", "já não quero",
+    ];
+    for (const n of no) expect(isYes(n, true), n).toBe(false);
+  });
+  it("summarises and confirms in the buyer's language", () => {
+    for (const [lang, say, word] of [["es", "sí", "Dirección: "], ["pt", "sim", "Endereço: "]] as const) {
+      const shown = nextStep({ ...full, collect: "ask" }, { name: "Ana" }, "Ana", { ...ctx, inStock: usd, store: away, lang, outside: true });
+      expect(shown.step).toBe("confirm");
+      expect(shown.reply).toContain("US$");
+      expect(shown.reply).toContain(word);
+      expect(shown.reply).toContain(`"${say}"`);
+      expect(shown.reply).not.toMatch(/\p{Script=Arabic}/u);
+      expect(nextStep(full, {}, say, { ...ctx, inStock: usd, store: away, lang, outside: true }).step).toBe("done");
+      // In Iraq the same word does not confirm.
+      expect(nextStep({ ...full, city: "erbil" }, {}, say, { ...ctx, inStock: usd, store: away, lang }).step).toBe("confirm");
+      expect(followupText("Bolso", lang)).not.toMatch(/\d/);
+    }
+  });
+  it("does not take a Brazilian postcode or tax number for the phone", () => {
+    for (const t of ["Rua X 10, CEP 01310-100", "Av. Paulista 1000 - 01310-100", "CEP 01.310-100", "CPF 123.456.789-09"]) expect(parseDetails(null, t, usd, true).phone, t).toBeUndefined();
+    expect(parseDetails(null, "Rua X 10, CEP 01310-100, (11) 91234-5678", usd, true).phone).toBe("(11) 91234-5678");
+    expect(parseDetails(null, "11 91234-5678", usd, true).phone).toBe("11 91234-5678");
+  });
+});
