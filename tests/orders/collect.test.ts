@@ -107,12 +107,12 @@ describe("an order outside Iraq", () => {
     ["+44 7911 123456", "447911123456"],
     ["٠٧٩١١١٢٣٤٥٦", "07911123456"],
   ])("keeps %s as %s, never with 964", (written, kept) => {
-    expect(parseDetails({ phone: written }, "", inStock, true)).toEqual({ phone: kept });
+    expect(parseDetails({ phone: written }, written, inStock, true)).toEqual({ phone: kept });
     expect(parseDetails(null, written, inStock, true).phone).toBe(kept);
   });
   it("does not read a house number or a postcode as a phone", () => {
     expect(parseDetails(null, "12 Main Street, 60601", inStock, true)).toEqual({});
-    expect(parseDetails({ phone: "12345" }, "", inStock, true)).toEqual({ badPhone: true });
+    expect(parseDetails({ phone: "12345" }, "12345", inStock, true)).toEqual({ badPhone: true });
   });
   it("leaves an Iraqi shop's numbers as they were", () => {
     expect(parseDetails({ phone: "07911 123456" }, "", inStock).phone).toBe("9647911123456");

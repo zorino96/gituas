@@ -8,7 +8,7 @@ import { noticeRequired, tellBuyer } from "./ai-notice";
 import { buyerMediaOn, canAsk, flagStickersAfter, isPaper, MEDIA_WAIT_MS, settleSticker, storedMedia, subjectOf, takeTurn, TEXT_WAIT_MS, wordsOf, type Turn } from "./buyer-media";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
-import { changeText, confirmText, extractDetails, followupText, hasDetails, isBareNo, isYes, missingFields, nextStep, parseDetails, questionText, quotedFeeNote, shopAsked, sureCancelOf, verdictOf, type CollectOrder, type Details, type Field } from "@/lib/orders/collect";
+import { cancelHowText, changeText, confirmText, extractDetails, followupText, hasDetails, isBareNo, isYes, missingFields, nextStep, parseDetails, questionText, quotedFeeNote, shopAsked, sureCancelOf, verdictOf, type CollectOrder, type Details, type Field } from "@/lib/orders/collect";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { alternativeLine, answerText, COPY, DEFAULT_SAMPLES, dmText, fbCardElements, feeFor, waText, type CardProduct } from "./compose";
 import { gate, gateDm } from "./gate";
@@ -580,12 +580,16 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   // Outside Iraq: an order just taken up from a comment is the only one this buyer's next "yes" may record.
   if (outside && collecting && collecting.collect == null) await leaveOthers(store.id, senderId, collecting.id);
   /** A fixed reply about the order being collected, in the buyer's language. */
-  const tellOrder = async (order: CollectRow, say: (lang: Lang) => string, more: { flag: boolean; yesAsked?: boolean }) => {
+  const tellOrder = async (order: CollectRow, say: (lang: Lang) => string, more: { flag: boolean; yesAsked?: boolean; cancelAsked?: boolean }) => {
     const known = await buyerLang(store.id, senderId, outside, order.sourceLang ?? sureCancelOf(text), telegram);
     const lang = replyLang(known.lang, outside);
-    const waButtons = more.yesAsked && order.collect === "confirm" && (whatsapp || telegram) && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
+    const waButtons = (more.yesAsked || more.cancelAsked) && order.collect === "confirm" && (whatsapp || telegram) && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
     const specs = buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: say(lang), waButtons });
-    if (more.yesAsked) for (const s of specs) if (s.kind === "DM_ANSWER") s.payload.yesAsked = true;
+    for (const s of specs) {
+      if (s.kind !== "DM_ANSWER") continue;
+      if (more.yesAsked) s.payload.yesAsked = true;
+      if (more.cancelAsked) s.payload.cancelAsked = true;
+    }
     const ids = await createJobs(msg, lang, specs, null, known.tongue);
     await finish(msg.id, "AUTO_REPLIED", more.flag || owed ? "needs_you" : null, { commentType: "ORDER", language: known.code, boundProductId: order.productId ?? null });
     return ids;
@@ -604,23 +608,44 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     const exact = isYes(text, outside);
     const missing = outside ? missingFields(collecting, msg.authorHandle, inStock, true) : [];
     // Outside Iraq an exact yes to the summary needs no model.
-    const d: Details = outside && exact && collecting.collect === "confirm" ? {} : await extractDetails(read, inStock, aiFor(store), outside, outside ? shopAsked(collecting.collect, missing) : undefined);
+    const got: Details = outside && exact && collecting.collect === "confirm" ? {} : await extractDetails(read, inStock, aiFor(store), outside, outside ? shopAsked(collecting.collect, missing) : undefined);
+    // Outside Iraq with a dead model the phone is only a guess (a parcel or order number looks like one): it never replaces
+    // the one the order has, and the owner is told either way.
+    const guessed = outside && !!got.failed && !!got.phone;
+    const kept = guessed && !!collecting.phone && got.phone !== collecting.phone;
+    const d: Details = guessed && collecting.phone ? { ...got, phone: undefined } : got;
     seen = d;
     let verdict = outside ? verdictOf({ text, yes: exact, cancel: !!sureCancelOf(text), stance: d.failed ? undefined : (d.stance ?? null), newDetail: hasDetails(d) }) : null;
+    // Outside Iraq: a cancel is in the air, and what was last sent to this buyer says what their answer is an answer to.
+    const sure = outside ? sureCancelOf(text) : null;
+    const cancelSeen = !!sure || d.stance === "cancel";
+    const last = verdict === "again" || verdict === "confirm" ? await lastSent(store.id, senderId) : null;
+    // We told them which word cancels: that word does, whatever the model makes of it.
+    if (verdict === "again" && sure && last?.cancelAsked) verdict = "cancel";
     if (verdict === "cancel") {
       // As the Cancel button does. A cancelled order is the owner's to see.
       await db.order.update({ where: { id: collecting.id }, data: { status: "CANCELLED", collect: "done" } });
       await leaveOthers(store.id, senderId, collecting.id);
       return tellOrder(collecting, (lang) => CANCELLED_TEXT[lang], { flag: true });
     }
+    // A yes records only what the bot showed last: after its own answer, question or private reply to another post, the
+    // summary is shown again. A tapped button names what it confirms.
+    if (collecting.collect === "confirm" && !tapped && !cancelSeen && (verdict === "confirm" || verdict === "again") && last?.stale) verdict = "summary";
+    // Nothing is missing and no summary is waiting ("nothing to change"): it is shown, not asked about.
+    if (verdict === "again" && !cancelSeen && collecting.collect !== "confirm" && !missing.length) verdict = "summary";
     if (verdict === "again" && !hasDetails(d)) {
-      // The phrases and the model disagree: nothing is recorded or cancelled. Asked once more, never twice in a row.
-      if (await yesJustAsked(store.id, senderId)) {
+      // Nothing is recorded or cancelled. Asked once more, never twice in a row.
+      if (cancelSeen ? last?.cancelAsked : await yesJustAsked(store.id, senderId)) {
         await finish(msg.id, "FLAGGED", "needs_you", { commentType: "ORDER", boundProductId: collecting.productId });
         return [];
       }
-      return tellOrder(collecting, (lang) => (collecting.collect !== "confirm" && missing.length ? questionText(missing, lang) : confirmText(lang)), { flag: true, yesAsked: true });
+      if (cancelSeen) {
+        return tellOrder(collecting, (lang) => [cancelHowText(lang), collecting.collect === "confirm" ? confirmText(lang) : null].filter(Boolean).join("\n"), { flag: true, cancelAsked: true });
+      }
+      return tellOrder(collecting, (lang) => (missing.length && collecting.collect !== "confirm" ? questionText(missing, lang) : confirmText(lang)), { flag: true, yesAsked: true });
     }
+    // The number set aside above: the buyer sees what the order holds.
+    if (kept) verdict = "summary";
     // The owner wrote to this buyer after the summary: a yes may answer the owner, so the summary is shown again first.
     if (verdict === "confirm" && collecting.collect === "confirm" && (await handSinceSummary(store, platform, senderId))) verdict = "summary";
     if (hasDetails(d) || (outside ? verdict === "confirm" || verdict === "summary" : exact)) {
@@ -643,7 +668,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       const ids = await createJobs(msg, lang, specs, null, known.tongue);
       // The order step names a variant that is sold out: the shop owner is told (the buyer gets no extra message).
       // Outside Iraq only a language that is known is stored: a phone number or an address is no guide to it.
-      await finish(msg.id, "AUTO_REPLIED", owed || gone || soldOut || (cp && soldOutLabelIn(text, cp.variants)) ? "needs_you" : null, { commentType: "ORDER", language: outside ? known.code : lang, boundProductId: cp?.id ?? null });
+      await finish(msg.id, "AUTO_REPLIED", owed || guessed || cancelSeen || gone || soldOut || (cp && soldOutLabelIn(text, cp.variants)) ? "needs_you" : null, { commentType: "ORDER", language: outside ? known.code : lang, boundProductId: cp?.id ?? null });
       return ids;
     }
   }
@@ -896,6 +921,17 @@ function markSummary(specs: JobSpec[]): void {
 async function yesJustAsked(storeId: string, senderId: string): Promise<boolean> {
   const last = await db.outboxJob.findFirst({ where: { storeId, recipientId: senderId, kind: "DM_ANSWER" }, orderBy: { createdAt: "desc" }, select: { payload: true } });
   return !!(last?.payload as JobPayload | undefined)?.yesAsked;
+}
+
+/**
+ * What the bot last sent this buyer (outside Iraq). `stale`: something else came after the order's summary, so a "yes" would
+ * answer that. The repeated request for the yes is no such thing. `cancelAsked`: the newest message said how to cancel.
+ */
+async function lastSent(storeId: string, senderId: string): Promise<{ stale: boolean; cancelAsked: boolean }> {
+  const jobs = await db.outboxJob.findMany({ where: { storeId, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] } }, orderBy: { createdAt: "desc" }, take: 5, select: { payload: true } });
+  const payloads = jobs.map((j) => (j.payload ?? {}) as JobPayload);
+  const shown = payloads.find((p) => !p.yesAsked);
+  return { stale: !!shown && !shown.summary, cancelAsked: !!payloads[0]?.cancelAsked };
 }
 
 /** The owner wrote in this chat by hand (the pause says when) and no summary was shown since. */

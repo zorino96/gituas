@@ -170,7 +170,8 @@ export function isYes(text: string, outside = false): boolean {
 
 // ---- Yes and cancel outside Iraq ------------------------------------------------------------------------------------
 // The model reads what a message means for the order (its "stance"). Fixed lists only take whole messages: word lists for
-// "yes" and "cancel" in seven languages never ended ("no quiero cancelar" cancelled an order).
+// "yes" and "cancel" in seven languages never ended ("no quiero cancelar" cancelled an order). An order is money, so the
+// model alone neither records nor cancels one: a wrong "yes" recorded "no, gracias" and a wrong "cancel" took "don't cancel".
 
 /** Lower case, without emoji and outer punctuation. "?" stays: "cancelar?" is a question, not a cancel. */
 const plainWords = (text: string) =>
@@ -222,7 +223,8 @@ export interface Reading {
 
 /**
  * "confirm": record the order. "cancel": as the Cancel button does. "summary": show the summary again, record nothing.
- * "again": the phrases and the model disagree, so nothing is done and the buyer is asked once more. "none": neither.
+ * "again": the words do not prove what the model heard, or the two disagree: nothing is done, the buyer is asked for the
+ * word and the owner is told. "none": neither.
  */
 export type Verdict = "confirm" | "cancel" | "summary" | "again" | "none";
 
@@ -235,9 +237,9 @@ export function verdictOf(r: Reading): Verdict {
   if (r.yes) return !r.stance || r.stance === "yes" ? "confirm" : "again";
   const question = QUESTION.test(r.text);
   if (r.cancel && !question) return r.stance === undefined || r.stance === "cancel" ? "cancel" : "again";
-  if (r.stance === "cancel") return question ? "none" : "cancel";
+  if (r.stance === "cancel") return question ? "none" : "again";
   if (r.stance !== "yes") return "none";
-  return !question && !r.newDetail && !/\p{Nd}/u.test(r.text) && Array.from(r.text).length <= YES_MAX ? "confirm" : "summary";
+  return !question && !r.newDetail && !/\p{Nd}/u.test(r.text) && Array.from(r.text).length <= YES_MAX ? "again" : "summary";
 }
 
 /** What the order still lacks. The name counts as missing while it is only the platform handle. */
@@ -299,20 +301,65 @@ function foreignPhoneIn(text: string): string | undefined {
   return undefined;
 }
 
+/** Lower case without accents, so that "José García" is found in "jose garcia". */
+const folded = (s: string) => westernDigits(s).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+/** Scripts that put no spaces between words. */
+const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+
+/** Outside Iraq: the buyer wrote this name or address: every number in it and most of its words are in their message. */
+function written(value: string, text: string): boolean {
+  if (/^(?:null|none|n\/a)$/i.test(value)) return false;
+  const [v, t] = [folded(value), folded(text)];
+  const numbers = new Set(t.match(/\d+/g) ?? []);
+  if (!(v.match(/\d+/g) ?? []).every((n) => numbers.has(n))) return false;
+  const words = new Set(t.match(/\p{L}+/gu) ?? []);
+  const theirs = v.match(/\p{L}+/gu) ?? [];
+  if (!theirs.length) return /\d/.test(v);
+  return theirs.filter((w) => words.has(w) || (NO_SPACES.test(w) && t.includes(w))).length * 2 > theirs.length;
+}
+
+/**
+ * Outside Iraq: the model's phone is one the buyer wrote, and not what the plain guess would pass over: a postcode, a sum, a
+ * date, a number after a word for a price or an ID, or the house number and postcode of the address it read.
+ */
+function writtenPhone(phone: string, text: string, address: string | undefined): boolean {
+  const flat = westernDigits(text);
+  const all = westernDigits(phone).replace(/\D/g, "");
+  const digits = all.replace(/^00/, "");
+  if (!digits || !flat.replace(/\D/g, "").includes(digits)) return false;
+  // Where the number stands in the message, however it is spaced.
+  const at = (n: string) => [...flat.matchAll(new RegExp(`\\+?\\(?${n.split("").join("[ \\-.()/]*")}`, "g"))];
+  let found = at(all);
+  if (!found.length) found = at(digits);
+  if (!found.length) return true;
+  const bars = (m: string) => "|".repeat(m.length);
+  const masked = flat.replace(BRAZIL_NUMBERS, bars).replace(PORTUGAL_NUMBERS, bars).replace(THOUSANDS, bars);
+  return found.some((m) => {
+    const r = m[0];
+    const before = flat.slice(0, m.index);
+    const after = flat.slice(m.index + r.length);
+    if (masked.slice(m.index, m.index + r.length) !== r || NOT_A_PHONE.test(r)) return false;
+    if (HOUSE_AND_POSTCODE.test(r) && address && westernDigits(address).includes(r)) return false;
+    return !(LABEL_BEFORE.test(before) || CODE_BEFORE.test(before) || LABEL_AFTER.test(after) || CODE_AFTER.test(after));
+  });
+}
+
 /**
  * Validates the AI's extraction and adds what plain matching finds, so a dead AI still gets phone and city. Outside Iraq a phone is
  * guessed by plain matching only when the AI did not answer: what it did not call a phone is a house number, a sum or an ID.
+ * There, too, nothing the AI read is kept unless the buyer wrote it: an invented phone or address is never put on an order.
  */
 export function parseDetails(ai: unknown, text: string, inStock: InStock, outside = false): Details {
   const a = (ai && typeof ai === "object" ? ai : {}) as Record<string, unknown>;
   const s = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? Array.from(v.trim()).slice(0, max).join("") : undefined);
   const d: Details = {};
   const name = s(a.name, 60);
-  if (name) d.name = name;
+  if (name && (!outside || written(name, text))) d.name = name;
   const address = s(a.address, 200);
-  if (address) d.address = address;
+  if (address && (!outside || written(address, text))) d.address = address;
 
-  const given = s(a.phone, 30);
+  const read = s(a.phone, 30);
+  const given = read && (!outside || writtenPhone(read, text, address)) ? read : undefined;
   const rawPhone = given ?? (!outside ? text.match(/[+0٠۰]?[\d٠-٩۰-۹][\d٠-٩۰-۹\s-]{8,16}/)?.[0] : ai && typeof ai === "object" ? undefined : foreignPhoneIn(text));
   if (rawPhone) {
     // Outside Iraq a local number is kept as the buyer wrote it, never given 964.
@@ -343,13 +390,13 @@ Use null for anything they did not write. Never guess.`;
 
 const EXTRACT_SYSTEM_OUTSIDE = `A buyer is giving a small shop the details for an order, in any language.
 Return JSON only: {"name": string|null, "phone": string|null, "address": string|null, "variant": string|null, "stance": "yes"|"cancel"|"change"|"keep"|"question"|null}.
-- name: the person's own name, only when they state it. Never a product or a town.
+- name: the person's own name, only when they state it, in their own letters. Never a product or a town.
 - phone: the phone number exactly as written. Never add a country code. A house number, a postcode, a price or an ID number is not a phone number.
-- address: the whole delivery address as written: street, building, town or city, region, postcode and country.
+- address: the whole delivery address as written: street, building, town or city, region, postcode and country. Copy the buyer's own words: never translate, complete or correct them.
 - variant: the size or colour they chose, matching one of the options given.
-- stance: what the message says about the order itself. "yes": they agree to the order as the shop summed it up and want it placed. "cancel": they do not want the order any more. "change": they want something different in it. "keep": they say not to cancel it, or only comment on it or thank. "question": they ask something. null: none of these, for example only details.
+- stance: what the message says about the order itself. "yes": they agree to the order as the shop summed it up and want it placed. "cancel": they give the whole order up. "change": they want something different in it, for example another size or address. "keep": they say not to cancel it, or only comment on it or thank. "question": they ask something. null: none of these, for example only details.
 Answer "yes" only when the shop has just shown the summary and they agree to all of it as it is. When you are not sure of "yes" or "cancel", do not use it.
-Use null for anything they did not write. Never guess.`;
+Use null, not the word "null", for anything they did not write. Never guess.`;
 
 export function hasDetails(d: Details): boolean {
   return !!(d.name || d.phone || d.city || d.address || d.variant || d.badPhone);
@@ -464,6 +511,18 @@ const SIZE_GONE: Record<Lang, (gone: string, left: string) => string> = {
 
 /** The one line that asks for the yes. */
 export const confirmText = (lang: Lang): string => COPY[lang].confirm;
+
+/** Outside Iraq, when only the model heard a cancel: nothing is cancelled, and this word does (SURE_CANCELS hears it). */
+const HOW_TO_CANCEL: Record<Lang, string> = {
+  ckb: "بۆ هەڵوەشاندنەوەی داواکارییەکە بنووسە \"cancel\".",
+  kmr: "بۆ هەلوەشاندنا داخوازیێ بنڤیسە \"cancel\".",
+  ar: "لإلغاء الطلب اكتب \"cancel\".",
+  ku_latn: "Bo helweshandinewey dawakariyeke binûse \"cancel\".",
+  en: "To cancel the order, reply \"cancel\".",
+  es: "Para cancelar el pedido, responde \"cancelar\".",
+  pt: "Para cancelar o pedido, responda \"cancelar\".",
+};
+export const cancelHowText = (lang: Lang): string => HOW_TO_CANCEL[lang];
 
 /** After a bare "no" to the summary (outside Iraq only). */
 const CHANGE: Record<Lang, string> = {

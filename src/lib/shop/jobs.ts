@@ -22,6 +22,8 @@ export interface JobPayload {
   yesAsked?: boolean;
   /** The text is an order's summary waiting for its yes (outside Iraq, pipeline.ts). */
   summary?: boolean;
+  /** The text says how to cancel the order (outside Iraq, pipeline.ts): the word it asks for then cancels. */
+  cancelAsked?: boolean;
 }
 
 export interface JobSpec {

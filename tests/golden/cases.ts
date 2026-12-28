@@ -750,6 +750,8 @@ export interface BuyerCase {
   order?: Args;
   /** This buyer's other unfinished orders, older than `order`. */
   others?: Args[];
+  /** What was already sent to this buyer, oldest first; `summary`: it was the order's summary. */
+  sent?: { kind: "DM_ANSWER" | "PRIVATE_REPLY"; summary?: boolean }[];
   /** The owner answered this chat by hand after the bot's last summary; `resting`: and the bot still stays out. */
   hand?: "answered" | "resting";
   /** The order was opened by a comment in this language; the chat has not been labelled yet. */
@@ -1320,13 +1322,9 @@ export const BUYER_CASES: BuyerCase[] = [
     expect: { order: { phone: "+34612345678" }, neverSays: [/987654321/] },
   },
   ...([
-    ["es", "no, ya no lo quiero", /Tu pedido quedó cancelado/],
-    ["es", "ya no quiero, gracias", /Tu pedido quedó cancelado/],
     ["es", "cancelar", /Tu pedido quedó cancelado/],
     ["pt", "não quero mais", /Seu pedido foi cancelado/],
     ["it", "annulla l'ordine", /Your order is cancelled/],
-    ["en", "I don't want it anymore", /Your order is cancelled/],
-    ["fr", "je n’en veux plus", /Your order is cancelled/],
     ["de", "bitte stornieren", /Your order is cancelled/],
     ["tr", "İptal edin lütfen", /Your order is cancelled/],
   ] as const).map(
@@ -1342,6 +1340,125 @@ export const BUYER_CASES: BuyerCase[] = [
       expect: { says: [told], neverSays: [/[\u0600-\u06FF]/], order: { status: "CANCELLED", collect: "done" }, reason: "needs_you", language: stored, nudge: false },
     }),
   ),
+  // Only the model says it is a cancel: nothing is cancelled, the buyer is told how to, and the owner is told.
+  ...([
+    ["es", "no, ya no lo quiero", /Para cancelar el pedido, responde "cancelar"\./],
+    ["es", "ya no quiero, gracias", /Para cancelar el pedido, responde "cancelar"\./],
+    ["en", "I don't want it anymore", /To cancel the order, reply "cancel"\./],
+    ["fr", "je n’en veux plus", /To cancel the order, reply "cancel"\./],
+    ["en", "don't cancel", /To cancel the order, reply "cancel"\./],
+    ["es", "no lo cancelen, lo quiero", /Para cancelar el pedido/],
+    ["pt", "sim, está ótimo", /Para cancelar o pedido/],
+    ["es", "puedo cancelar después", /Para cancelar el pedido/],
+  ] as const).map(
+    ([stored, text, told]): BuyerCase => ({
+      name: `abroad-the-model-alone-never-cancels: ${text}`,
+      platform: "WHATSAPP",
+      outside: true,
+      currency: "USD",
+      stored,
+      products: DRESS,
+      order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW" }),
+      turns: [{ text, type: "OTHER", language: "en", details: { stance: "cancel" } }],
+      expect: { says: [told], neverSays: [/cancelado|is cancelled|registrado|recorded/], order: { status: "NEW", collect: "confirm" }, reason: "needs_you" },
+    }),
+  ),
+  {
+    name: "abroad-cancel-after-being-told-how-cancels",
+    ...SUMMED_UP,
+    inOrder: true,
+    turns: [
+      { text: "no, ya no lo quiero", type: "OTHER", language: "es", details: { stance: "cancel" } },
+      // The model may read the one word as anything: we asked for it.
+      { text: "cancelar", type: "OTHER", language: "es", details: { stance: "keep" } },
+    ],
+    expect: { says: [/Para cancelar el pedido/, /Tu pedido quedó cancelado/], order: { status: "CANCELLED", collect: "done" } },
+  },
+  {
+    name: "abroad-a-yes-after-a-doubtful-cancel-shows-the-summary-first",
+    ...SUMMED_UP,
+    inOrder: true,
+    turns: [
+      { text: "je n’en veux plus", type: "OTHER", language: "es", details: { stance: "cancel" } },
+      { text: "ok", type: "OTHER", language: "en" },
+    ],
+    expect: { says: [/Para cancelar el pedido/, /Tu pedido:/], neverSays: [/registrado|cancelado/], order: { status: "NEW", collect: "confirm" } },
+  },
+  {
+    name: "abroad-cancel-the-old-address-changes-it",
+    ...SUMMED_UP,
+    turns: [{ text: "cancel the old address, send to 5 Oak Road Leeds", type: "OTHER", language: "en", details: { stance: "cancel", address: "5 Oak Road Leeds" } }],
+    expect: { says: [/5 Oak Road Leeds/], neverSays: [/cancelado|is cancelled|registrado/], reason: "needs_you", order: { status: "NEW", collect: "confirm", address: "5 Oak Road Leeds" } },
+  },
+  {
+    name: "abroad-cancel-one-size-takes-the-other",
+    ...SUMMED_UP,
+    products: [{ id: "p1", name: "Red dress", sizes: [["M", true], ["L", true]] }],
+    turns: [{ text: "cancela la talla M, la quiero en L", type: "OTHER", language: "es", details: { stance: "cancel", variant: "L" } }],
+    expect: { says: [/Red dress — L/], neverSays: [/cancelado|registrado/], order: { status: "NEW", collect: "confirm", variantLabel: "L" } },
+  },
+  // Only the model says it is a yes: nothing is recorded.
+  ...(["no, gracias", "Nein danke", "ok cancel it", "todavía no, espera", "ist mir zu teuer", "cuánto cuesta el envío", "👎", "jajaja no", "ja ja ja", "oui mais pas maintenant"] as const).map(
+    (text): BuyerCase => ({
+      name: `abroad-the-model-alone-never-records: ${text}`,
+      ...SUMMED_UP,
+      turns: [{ text, type: "OTHER", language: "es", details: { stance: "yes" } }],
+      expect: { says: [/responde "sí"/], neverSays: [/registrado|cancelado/], order: { status: "NEW", collect: "confirm" }, reason: "needs_you" },
+    }),
+  ),
+  // The model's phone, address and name are taken only when the buyer wrote them.
+  ...([
+    ["gracias!", { phone: "+1 555 010 9999" }],
+    ["thanks", { address: "221B Baker Street, London" }],
+    ["merci", { name: "Jean Dupont" }],
+    ["danke", { name: "null", address: "null" }],
+    ["meu CEP é 01310-100", { phone: "01310-100" }],
+    ["pago 1.265.000 pesos", { phone: "1.265.000" }],
+  ] as const).map(
+    ([text, details]): BuyerCase => ({
+      name: `abroad-an-invented-detail-is-never-kept: ${text}`,
+      ...SUMMED_UP,
+      inOrder: true,
+      turns: [{ text, type: "OTHER", language: "es", details }, { text: "sí", type: "OTHER", language: "es" }],
+      expect: { says: [/Tu pedido quedó registrado/], order: { phone: "+34612345678", address: "Calle Mayor 1, Madrid", customerName: "Ana", collect: "done" } },
+    }),
+  ),
+  {
+    name: "abroad-an-invented-phone-is-asked-for-again",
+    ...SUMMED_UP,
+    order: openOf({ ...ABROAD_FULL, currency: "USD", phone: null, collect: "ask" }),
+    turns: [{ text: "hola", type: "OTHER", language: "es", details: { phone: "600111222" } }],
+    expect: { neverSays: [/600111222|registrado/], order: { phone: null } },
+  },
+  {
+    name: "abroad-dead-model-never-puts-a-guess-over-the-phone",
+    ...SUMMED_UP,
+    turns: [{ text: "where is parcel 00340434161094", type: "QUESTION", language: "en", down: true }],
+    expect: { says: [/Tu pedido:/], neverSays: [/340434161094|registrado/], reason: "needs_you", order: { phone: "+34612345678", collect: "confirm" } },
+  },
+  // A yes records only what the bot showed last.
+  {
+    name: "abroad-yes-to-a-later-question-of-the-bot-shows-the-summary",
+    ...SUMMED_UP,
+    sent: [{ kind: "DM_ANSWER", summary: true }, { kind: "DM_ANSWER" }],
+    turns: [{ text: "sí", type: "OTHER", language: "es" }],
+    expect: { says: [/Tu pedido:/], neverSays: [/registrado/], order: { status: "NEW", collect: "confirm" } },
+  },
+  {
+    name: "abroad-yes-to-a-newer-private-reply-records-no-older-order",
+    ...SUMMED_UP,
+    platform: "META_INSTAGRAM",
+    sent: [{ kind: "DM_ANSWER", summary: true }, { kind: "PRIVATE_REPLY" }],
+    turns: [{ text: "sí", type: "OTHER", language: "es" }],
+    expect: { says: [/Tu pedido:/], neverSays: [/registrado/], order: { status: "NEW", collect: "confirm" } },
+  },
+  {
+    name: "abroad-yes-under-the-summary-records",
+    ...SUMMED_UP,
+    sent: [{ kind: "DM_ANSWER" }, { kind: "DM_ANSWER", summary: true }],
+    turns: [{ text: "sí", type: "OTHER", language: "es" }],
+    expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" } },
+  },
   {
     name: "abroad-ok-after-a-cancel-confirms-nothing",
     platform: "WHATSAPP",
@@ -1352,7 +1469,7 @@ export const BUYER_CASES: BuyerCase[] = [
     products: DRESS,
     order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW", collect: "ask" }),
     turns: [
-      { text: "ya no quiero", type: "OTHER", language: "es", details: { stance: "cancel" } },
+      { text: "ya no lo quiero", type: "OTHER", language: "es", details: { stance: "cancel" } },
       { text: "ok", type: "OTHER", language: "en" },
     ],
     expect: { neverSays: [/registrado/], order: { status: "CANCELLED", collect: "done" } },
@@ -1472,10 +1589,11 @@ export const BUYER_CASES: BuyerCase[] = [
   // ("no quiero cancelar" cancelled an order, "Ja, passt so" was not heard).
   ...(["Ja, passt so", "dale, mandalo así", "beleza, pode mandar"] as const).map(
     (yes): BuyerCase => ({
-      name: `abroad-the-model-hears-a-yes: ${yes}`,
+      name: `abroad-the-model-hears-a-yes-and-asks-for-the-word: ${yes}`,
       ...SUMMED_UP,
-      turns: [{ text: yes, type: "OTHER", language: "es", details: { stance: "yes" } }],
-      expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" }, asked: 1 },
+      inOrder: true,
+      turns: [{ text: yes, type: "OTHER", language: "es", details: { stance: "yes" } }, { text: "sí", type: "OTHER", language: "es" }],
+      expect: { says: [/responde "sí"/, /Tu pedido quedó registrado/], order: { collect: "done" }, asked: 1 },
     }),
   ),
   {
@@ -1507,12 +1625,13 @@ export const BUYER_CASES: BuyerCase[] = [
   {
     name: "abroad-phrase-and-model-disagree-asks-once",
     ...SUMMED_UP,
+    order: openOf({ ...ABROAD_FULL, currency: "USD", status: "NEW", collect: "ask", phone: null }),
     inOrder: true,
     turns: [
-      { text: "cancelar", type: "OTHER", language: "es", details: { stance: "keep" } },
-      { text: "cancelar pedido", type: "OTHER", language: "es", details: { stance: "change" } },
+      { text: "sí", type: "OTHER", language: "es", details: { stance: "question" } },
+      { text: "sí claro", type: "OTHER", language: "es", details: { stance: "change" } },
     ],
-    expect: { times: [/Si todo está bien, responde "sí"\./g, 1], neverSays: [/cancelado|registrado/], order: { status: "NEW", collect: "confirm" }, reason: "needs_you" },
+    expect: { times: [/Celular o WhatsApp/g, 1], neverSays: [/cancelado|registrado/], order: { status: "NEW", collect: "ask" }, reason: "needs_you" },
   },
   {
     name: "abroad-dead-model-only-a-sure-cancel",
@@ -1540,6 +1659,7 @@ export const BUYER_CASES: BuyerCase[] = [
     others: [{ id: "o2", ...openOf({ ...ABROAD_FULL, currency: "USD", productId: "p2", productName: "Blue scarf", variantLabel: "" }) }],
     turns: [
       { text: "mejor no, cancela todo", type: "OTHER", language: "es", details: { stance: "cancel" } },
+      { text: "cancelar", type: "OTHER", language: "es", details: { stance: "cancel" } },
       { text: "ok", type: "OTHER", language: "en" },
     ],
     expect: { neverSays: [/registrado/], order: { status: "CANCELLED" }, others: [{ collect: "left" }] },
@@ -1607,7 +1727,7 @@ export const BUYER_CASES: BuyerCase[] = [
     products: DRESS,
     order: openOf({ collect: null, currency: "USD", status: "NEW" }),
     turns: [{ text: "no gracias, no me interesa", type: "OTHER", language: "es", details: { stance: "cancel" } }],
-    expect: { says: [/Tu pedido quedó cancelado/], order: { status: "CANCELLED", collect: "done" }, reason: "needs_you" },
+    expect: { says: [/Para cancelar el pedido, responde "cancelar"\./], neverSays: [/cancelado|registrado|responde "sí"/], order: { status: "NEW" }, reason: "needs_you" },
   },
   {
     name: "abroad-a-tapped-confirm-asks-no-model",

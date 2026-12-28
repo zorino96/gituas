@@ -7,7 +7,7 @@ vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: {} }));
 
 import { completeJson } from "@/lib/ai/provider";
-import { extractDetails, isYes, nextStep, parseDetails, shopAsked, sureCancelOf, verdictOf, type Reading, type Verdict } from "@/lib/orders/collect";
+import { cancelHowText, extractDetails, isYes, nextStep, parseDetails, shopAsked, sureCancelOf, verdictOf, type Reading, type Verdict } from "@/lib/orders/collect";
 
 const ai = vi.mocked(completeJson);
 beforeEach(() => {
@@ -27,17 +27,17 @@ describe("the decision table", () => {
     ["an exact yes, the model says keep", { text: "sí", yes: true, stance: "keep" }, "again"],
     ["an exact yes, the model says question", { text: "sí", yes: true, stance: "question" }, "again"],
     // Stance yes.
-    ["stance yes on a short plain message", { text: "Ja, passt so", stance: "yes" }, "confirm"],
+    ["stance yes on a short plain message: the model alone never records", { text: "Ja, passt so", stance: "yes" }, "again"],
     ["stance yes with a question mark", { text: "Ja, passt so?", stance: "yes" }, "summary"],
     ["stance yes with an Arabic question mark", { text: "ماشي الحال؟", stance: "yes" }, "summary"],
     ["stance yes with a Spanish opening mark", { text: "¿mandalo", stance: "yes" }, "summary"],
     ["stance yes with a digit", { text: "mandame 2", stance: "yes" }, "summary"],
     ["stance yes with an Arabic digit", { text: "ابعت ٢", stance: "yes" }, "summary"],
-    ["stance yes of 60 characters", { text: "a".repeat(60), stance: "yes" }, "confirm"],
+    ["stance yes of 60 characters", { text: "a".repeat(60), stance: "yes" }, "again"],
     ["stance yes of 61 characters", { text: "a".repeat(61), stance: "yes" }, "summary"],
     ["stance yes with a new detail", { stance: "yes", newDetail: true }, "summary"],
     // Stance cancel.
-    ["stance cancel", { text: "ach nee, lass mal", stance: "cancel" }, "cancel"],
+    ["stance cancel: the model alone never cancels", { text: "ach nee, lass mal", stance: "cancel" }, "again"],
     ["stance cancel on a question", { text: "puedo cancelar?", stance: "cancel" }, "none"],
     // The short list of unmistakable cancels.
     ["a sure cancel, the model failed", { text: "cancelar", cancel: true, stance: undefined }, "cancel"],
@@ -55,6 +55,77 @@ describe("the decision table", () => {
     ["the model failed and no phrase", { stance: undefined }, "none"],
   ];
   it.each(lines)("%s", (_name, over, verdict) => expect(verdictOf(reading(over))).toBe(verdict));
+
+  // What a wrong model did in the review: each of these recorded an order.
+  it.each([
+    "no, gracias", "no thanks", "Nein danke", "non merci", "no grazie", "não, obrigado", "hayır teşekkürler", "todavía no, espera", "ok cancel it", "sí, cancela", "oui mais pas maintenant",
+    "warte noch", "no no", "não quero", "ok pero en color rojo", "non confermo", "I don't want it anymore", "cuánto cuesta el envío", "ist mir zu teuer", "👎", "jajaja no", "ja ja ja",
+  ])("a wrong stance yes records nothing: %s", (text) => {
+    expect(verdictOf(reading({ text, yes: isYes(text, true), cancel: !!sureCancelOf(text), stance: "yes" }))).not.toBe("confirm");
+  });
+  // ... and each of these cancelled one.
+  it.each([
+    "no quiero cancelar", "don't cancel", "não cancele, por favor", "bitte nicht stornieren", "surtout n'annulez pas", "non annullare l'ordine", "sakın iptal etmeyin",
+    "no lo cancelen, lo quiero", "sim, está ótimo", "puedo cancelar después", "cancel the old address, send to 5 Oak Road Leeds", "cancela la talla M, la quiero en L",
+  ])("a wrong stance cancel cancels nothing: %s", (text) => {
+    expect(verdictOf(reading({ text, yes: isYes(text, true), cancel: !!sureCancelOf(text), stance: "cancel" }))).not.toBe("cancel");
+  });
+});
+
+describe("how to cancel, told to a buyer the model heard cancelling", () => {
+  it.each(["ckb", "kmr", "ar", "ku_latn", "en", "es", "pt"] as const)("in %s the quoted word is a sure cancel", (lang) => {
+    const word = cancelHowText(lang).match(/"([^"]+)"/)![1];
+    expect(sureCancelOf(word)).not.toBeNull();
+  });
+});
+
+describe("what the model says the buyer wrote, outside Iraq", () => {
+  const read = (ai: Record<string, unknown>, text: string) => parseDetails(ai, text, [], true);
+
+  it.each([
+    ["gracias!", { phone: "+1 555 010 9999" }],
+    ["hola", { phone: "600111222" }],
+    ["thanks", { address: "221B Baker Street, London" }],
+    ["oi", { address: "Rua das Flores 10, Lisboa" }],
+    ["merci", { name: "Jean Dupont" }],
+    ["danke", { name: "null", address: "null", phone: "null" }],
+    ["danke", { name: "None", address: "N/A" }],
+    ["soy Ana", { name: "Ana García López" }],
+    ["Calle Mayor, Madrid", { address: "Calle Mayor 14, Madrid" }],
+  ])("is not taken when they did not write it: %s %o", (text, ai) => expect(read(ai, text)).toEqual({}));
+
+  it.each([
+    ["soy jose garcia", { name: "José García" }],
+    ["calle mayor 1 madrid", { address: "Calle Mayor 1, Madrid" }],
+    ["اسمي علي، العنوان شارع ٥ دبي", { name: "علي", address: "شارع 5 دبي" }],
+    ["İstiklal Caddesi 5, İstanbul", { address: "Istiklal Caddesi 5, Istanbul" }],
+    ["我的地址是北京路5号", { address: "北京路5号" }],
+    ["send to 5 Oak Road Leeds please", { address: "5 Oak Road, Leeds, UK" }],
+  ])("is taken in the buyer's own words: %s", (text, ai) => expect(read(ai, text)).toEqual(ai));
+
+  it.each([
+    ["call me on +44 7911 123456", "+447911123456", "447911123456"],
+    ["0034 612 345 678", "+34612345678", "34612345678"],
+    ["my number is 555 1234", "555 1234", "555 1234"],
+    ["Tel: 0171/2345678", "0171 2345678", "0171 2345678"],
+  ])("keeps the phone of %s", (text, phone, kept) => expect(read({ phone }, text)).toEqual({ phone: kept }));
+
+  it.each([
+    ["meu CEP é 01310-100", "01310-100"],
+    ["pago 1.265.000 pesos", "1.265.000"],
+    ["CPF 123.456.789-09", "123.456.789-09"],
+    ["zip 62704-1234", "62704-1234"],
+    ["el total es 1265000", "1265000"],
+    ["mi cédula es 1023456789", "1023456789"],
+    ["deliver on 2026-12-30", "2026-12-30"],
+  ])("a number that is something else is no phone, even when the model says so: %s", (text, phone) => expect(read({ phone }, text)).toEqual({}));
+
+  it("a house number and postcode that belong to the address are no phone", () => {
+    expect(read({ phone: "12 28013", address: "Calle Mayor 12 28013 Madrid" }, "Calle Mayor 12 28013 Madrid")).toEqual({ address: "Calle Mayor 12 28013 Madrid" });
+  });
+  it("leaves an Iraqi shop's reading as it was", () => {
+    expect(parseDetails({ name: "Aram", address: "Ankawa", phone: "07501234567" }, "سڵاو", [])).toEqual({ name: "Aram", address: "Ankawa", phone: "9647501234567" });
+  });
 });
 
 describe("the unmistakable cancels", () => {

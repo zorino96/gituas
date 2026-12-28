@@ -3962,13 +3962,13 @@ Use null for anything they did not write. Never guess.",
     "strength": "fast",
     "system": "A buyer is giving a small shop the details for an order, in any language.
 Return JSON only: {"name": string|null, "phone": string|null, "address": string|null, "variant": string|null, "stance": "yes"|"cancel"|"change"|"keep"|"question"|null}.
-- name: the person's own name, only when they state it. Never a product or a town.
+- name: the person's own name, only when they state it, in their own letters. Never a product or a town.
 - phone: the phone number exactly as written. Never add a country code. A house number, a postcode, a price or an ID number is not a phone number.
-- address: the whole delivery address as written: street, building, town or city, region, postcode and country.
+- address: the whole delivery address as written: street, building, town or city, region, postcode and country. Copy the buyer's own words: never translate, complete or correct them.
 - variant: the size or colour they chose, matching one of the options given.
-- stance: what the message says about the order itself. "yes": they agree to the order as the shop summed it up and want it placed. "cancel": they do not want the order any more. "change": they want something different in it. "keep": they say not to cancel it, or only comment on it or thank. "question": they ask something. null: none of these, for example only details.
+- stance: what the message says about the order itself. "yes": they agree to the order as the shop summed it up and want it placed. "cancel": they give the whole order up. "change": they want something different in it, for example another size or address. "keep": they say not to cancel it, or only comment on it or thank. "question": they ask something. null: none of these, for example only details.
 Answer "yes" only when the shop has just shown the summary and they agree to all of it as it is. When you are not sure of "yes" or "cancel", do not use it.
-Use null for anything they did not write. Never guess.",
+Use null, not the word "null", for anything they did not write. Never guess.",
     "tier": "haiku",
     "user": "Options: M, XL
 """221B Baker Street, London"""",
