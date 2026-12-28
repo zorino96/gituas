@@ -50,6 +50,7 @@ const EXPECTED: Record<string, string> = {
   "compare-ai-replies-vs-keyword-bots.json": "compare/ai-replies-vs-keyword-bots",
   "compare-gituas-vs-manychat.json": "compare/gituas-vs-manychat",
   "compare-gituas-vs-mangbot.json": "compare/gituas-vs-mangbot",
+  "compare-gituas-vs-metricool-mcp.json": "compare/gituas-vs-metricool-mcp",
 };
 
 const raw = (file: string): AeoFile => JSON.parse(readFileSync(`${DIR}/${file}`, "utf8")) as AeoFile;

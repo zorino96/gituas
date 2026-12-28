@@ -365,6 +365,18 @@ export function FeatureView({ lang, slug }: { lang: SiteLang; slug: string }) {
   );
 }
 
+/** A source address written in a paragraph becomes a link, so a reader can check a competitor's page. */
+const withLinks = (text: string) =>
+  text.split(/(https:\/\/\S+)/).map((part, i) =>
+    i % 2 ? (
+      <a key={i} href={part} rel="noopener nofollow" dir="ltr" style={{ overflowWrap: "anywhere" }}>
+        {part.slice("https://".length)}
+      </a>
+    ) : (
+      part
+    ),
+  );
+
 /** A comparison page: the direct answer, a table of what differs, and when the simpler tool is enough. */
 export function CompareView({ lang, slug }: { lang: SiteLang; slug: string }) {
   const c = CHROME[lang];
@@ -406,7 +418,7 @@ export function CompareView({ lang, slug }: { lang: SiteLang; slug: string }) {
         <section key={d.h2}>
           <h2>{d.h2}</h2>
           {d.paragraphs.map((x) => (
-            <p key={x}>{x}</p>
+            <p key={x}>{withLinks(x)}</p>
           ))}
         </section>
       ))}

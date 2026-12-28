@@ -1,0 +1,76 @@
+{
+  "page": "compare/gituas-vs-metricool-mcp",
+  "updated": "2026-12-29",
+  "en": {
+    "blocks": [
+      {
+        "id": "metricool-mcp-comments",
+        "q": "Can the Metricool MCP reply to comments?",
+        "a": "No. Metricool's help page, checked on 29 December 2026, says comments are not available through its MCP server. You can still answer comments by hand in the Metricool inbox. To answer Facebook and Instagram comments from Claude, you need a server with comment tools, and Gituas has them.",
+        "speakable": true,
+        "link": {
+          "path": "/mcp/facebook",
+          "label": "What Claude can do on a Facebook Page"
+        }
+      },
+      {
+        "id": "metricool-with-gituas",
+        "q": "Can you keep Metricool and still answer comments from Claude?",
+        "a": "Yes. Keep Metricool for reports and planning, and add Gituas in Claude for comments and messages on Facebook and Instagram. Gituas has a free plan with {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month through MCP. Let only one of the two tools send automatic replies on each account.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "Gituas plans and prices"
+        }
+      }
+    ]
+  },
+  "ku": {
+    "blocks": [
+      {
+        "id": "metricool-mcp-comments",
+        "q": "ئایا MCP ـی Metricool دەتوانێت وەڵامی کۆمێنت بداتەوە؟",
+        "a": "نەخێر. لاپەڕەی یارمەتیی Metricool، کە لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنرا، دەڵێت کۆمێنت لە ڕێگەی ڕاژەکاری MCP ـیەوە بەردەست نییە. هێشتا دەتوانیت بە دەستی خۆت لە سندوقی نامەی Metricool وەڵام بدەیتەوە. بۆ وەڵامدانەوە لە Claude ـەوە ڕاژەکارێکت دەوێت کە ئامرازی کۆمێنتی هەبێت، و گیتواس هەیەتی.",
+        "speakable": true,
+        "link": {
+          "path": "/mcp/facebook",
+          "label": "Claude لەسەر پەیجی فەیسبووک چی دەکات"
+        }
+      },
+      {
+        "id": "metricool-with-gituas",
+        "q": "ئایا دەتوانیت Metricool بهێڵیتەوە و لە Claude ـەوە وەڵامی کۆمێنت بدەیتەوە؟",
+        "a": "بەڵێ. Metricool بۆ ڕاپۆرت و پلاندانان بهێڵەوە، و گیتواس لە Claude زیاد بکە بۆ کۆمێنت و نامەی فەیسبووک و ئینستاگرام. پلانی بەخۆڕایی گیتواس مانگانە {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە لە ڕێگەی MCP ـەوە هەیە. بۆ هەر ئەکاونتێک تەنها یەکێکیان وەڵامی خۆکار بنێرێت.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "پلان و نرخەکانی گیتواس"
+        }
+      }
+    ]
+  },
+  "ar": {
+    "blocks": [
+      {
+        "id": "metricool-mcp-comments",
+        "q": "هل يستطيع MCP في Metricool الرد على التعليقات؟",
+        "a": "لا. صفحة المساعدة في Metricool، التي فُحصت في ٢٩ كانون الأول ٢٠٢٦، تقول إن التعليقات غير متاحة عبر خادم MCP لديها. ما زال بإمكانك الرد بيدك من صندوق الوارد في Metricool. وللرد على تعليقات فيسبوك وإنستغرام من Claude تحتاج إلى خادم فيه أدوات للتعليقات، وGituas فيه ذلك.",
+        "speakable": true,
+        "link": {
+          "path": "/mcp/facebook",
+          "label": "ما يفعله Claude في صفحة فيسبوك"
+        }
+      },
+      {
+        "id": "metricool-with-gituas",
+        "q": "هل يمكنك إبقاء Metricool والرد على التعليقات من Claude؟",
+        "a": "نعم. أبقِ Metricool للتقارير والتخطيط، وأضف Gituas في Claude للتعليقات والرسائل على فيسبوك وإنستغرام. خطة Gituas المجانية فيها شهرياً {mcpFreeReplies} رداً على تعليق و{mcpFreeMessages} رسالة عبر MCP. واجعل أداة واحدة فقط ترسل الردود التلقائية لكل حساب.",
+        "speakable": true,
+        "link": {
+          "path": "/pricing",
+          "label": "خطط Gituas وأسعاره"
+        }
+      }
+    ]
+  }
+}

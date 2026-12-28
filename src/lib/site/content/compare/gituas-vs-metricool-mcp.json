@@ -1,0 +1,419 @@
+{
+  "slug": "gituas-vs-metricool-mcp",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "en": {
+    "slug": "gituas-vs-metricool-mcp",
+    "metaTitle": "Metricool MCP and comment replies: what to use",
+    "metaDescription": "Metricool's help page says comments are not in its MCP server. What its app does instead, what Gituas does from Claude, and what each one costs.",
+    "h1": "Metricool MCP and comment replies: what each tool can do",
+    "answer": "The Metricool MCP server does not handle comments: Metricool's own help page said so when checked on 29 December 2026. You can answer them inside the Metricool app. If you want to read and answer Facebook and Instagram comments from Claude, Gituas does that. Metricool is stronger at reports and covers more networks.",
+    "columns": {
+      "aspect": "What differs",
+      "bot": "Metricool",
+      "gituas": "Gituas"
+    },
+    "rows": [
+      {
+        "aspect": "What it is",
+        "bot": "A social media management app with planning, publishing, reports, ad results, an inbox and an MCP server.",
+        "gituas": "A tool for shops and creators: an MCP server for publishing, comments and messages, plus automatic replies and orders in its own app."
+      },
+      {
+        "aspect": "Comments from Claude",
+        "bot": "Not in the MCP server, according to its help page.",
+        "gituas": "Reads Facebook and Instagram comments, replies, hides, and sends one private message per comment within 7 days of it."
+      },
+      {
+        "aspect": "Comments in the app",
+        "bot": "An inbox that includes Facebook, Instagram, YouTube, TikTok (business accounts) and LinkedIn comments, and Google reviews.",
+        "gituas": "Automatic replies to Facebook and Instagram comments, with hard cases listed for you. No TikTok, YouTube or LinkedIn comments."
+      },
+      {
+        "aspect": "Direct messages from Claude",
+        "bot": "Its MCP page lists no message tool.",
+        "gituas": "Reads Messenger, Instagram and WhatsApp conversations and replies inside the 24-hour window. Telegram bot chats too."
+      },
+      {
+        "aspect": "Replies while Claude is closed",
+        "bot": "The paid Flows add-on automates replies on Instagram, TikTok and X. Its page does not name Facebook.",
+        "gituas": "Rules you set from Claude and confirm, and automatic replies set in the app. The shop plan decides which posts are covered."
+      },
+      {
+        "aspect": "Publishing",
+        "bot": "Facebook, Instagram, TikTok, YouTube, Pinterest, LinkedIn, X, Threads, Bluesky and more. Some need a paid plan or add-on.",
+        "gituas": "Facebook, Instagram, TikTok, YouTube and Telegram. On TikTok you press Post yourself."
+      },
+      {
+        "aspect": "Reports",
+        "bot": "Analytics across networks, competitor profiles and ad campaign results.",
+        "gituas": "Basic account numbers and numbers for recent Instagram posts. No competitor tracking and no ad reports."
+      },
+      {
+        "aspect": "Free plan",
+        "bot": "1 brand, 20 scheduled posts a month and 30 days of analytics, with the MCP server included.",
+        "gituas": "{cap:FREE} accounts per platform, and through MCP {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month."
+      },
+      {
+        "aspect": "Paid plans",
+        "bot": "Starter for up to 5 brands is $25 a month, or $20 a month billed yearly, without VAT. Flows is extra, from $12 a month.",
+        "gituas": "MCP Unlimited is ${usd:MCP} a month and removes the monthly MCP counts. Pro (${usd:PRO}) and Max (${usd:MAX}) include it."
+      }
+    ],
+    "details": [
+      {
+        "h2": "Does the Metricool MCP read or answer comments?",
+        "paragraphs": [
+          "No. Metricool's help article about its inbox states that \"comments are not available through the Metricool MCP, only through the API\". The same article describes an API route that returns comments, so you can pass them to an AI tool yourself, on plans with API access (Advanced and Custom).",
+          "Metricool's MCP page lists tools for brands, analytics, posting times, scheduling, ad campaigns and competitors. It lists none for comments or direct messages. Both pages were checked on 29 December 2026, and Metricool can add tools at any time."
+        ]
+      },
+      {
+        "h2": "Can you answer comments elsewhere in Metricool?",
+        "paragraphs": [
+          "Yes, by hand in its app. The Metricool inbox brings together comments and private messages from Facebook and Instagram, comments from YouTube, TikTok business accounts and LinkedIn, and Google Business Profile reviews. LinkedIn needs a paid plan. If you like to answer in a browser yourself, that may be all you need.",
+          "For replies that go out by themselves there is Flows, a paid add-on on paid plans: $12 a month for 2500 runs when checked. Its page describes comment-to-message and keyword replies on Instagram, comment replies and hiding on TikTok, and replies on X."
+        ]
+      },
+      {
+        "h2": "What is Metricool much better at?",
+        "paragraphs": [
+          "Reports and planning. Metricool is built around analytics for many networks: competitor profiles, results of Facebook, Google and TikTok ad campaigns, suggested posting times and, on paid plans, longer history and exportable reports. Its MCP server lets Claude ask questions about those numbers and schedule posts.",
+          "It also covers networks Gituas does not, including LinkedIn, X, Pinterest, Threads and Bluesky, and its higher plans add team roles and post approval. Its website is offered in Spanish, Portuguese, French, German, Italian and Dutch. The Gituas app is in English, Kurdish and Arabic."
+        ]
+      },
+      {
+        "h2": "What does Gituas do from Claude?",
+        "paragraphs": [
+          "You connect your Facebook Page and Instagram professional account once, then add Gituas in Claude. Ask for the comments nobody has answered, on your latest posts or on one post by its link, including posts you published outside Gituas. Claude drafts the answers and is told to show you the text and wait for your yes before anything is sent.",
+          "It can reply to one comment or a batch of them, hide a comment, send the price in one private message within 7 days of the comment, and answer Messenger, Instagram and WhatsApp messages inside the 24-hour window.",
+          "For something that should keep happening, you can set a rule from Claude, for example a private message to everyone who asks the price under your post. You see the exact words and confirm them. Rules run on Gituas's servers with Claude closed. Checking comments for a rule uses the shop's AI allowance, and on the free shop plan comment rules reach only a few of your newest posts. MCP Unlimited does not change that."
+        ]
+      },
+      {
+        "h2": "Can you use Metricool and Gituas together?",
+        "paragraphs": [
+          "Yes, if each has its own job: Metricool for reports and the content calendar, Gituas for reading and answering comments and messages from Claude. Both are MCP servers, so Claude can have both connected. Gituas is in Claude's connector list. How many custom connectors you can add depends on your Claude plan.",
+          "Do not let two tools answer the same thing by themselves. If Metricool Flows and a Gituas rule or automatic reply both watch one Instagram account, one person may get two answers. Give automatic replies to one of them."
+        ]
+      },
+      {
+        "h2": "Where do these facts come from?",
+        "paragraphs": [
+          "Comments, inbox and API, checked on 29 December 2026: https://help.metricool.com/en/article/inbox-manager-how-to-manage-messages-and-comments-from-metricool-18u2vcy/",
+          "The tools of the Metricool MCP server: https://metricool.com/mcp/",
+          "Plans and prices: https://metricool.com/pricing/",
+          "The Flows add-on: https://metricool.com/metricool-flows-dm-automation-tool/",
+          "Networks and the inbox: https://metricool.com/what-is-metricool/",
+          "Facts about Gituas come from its own product and limits. This page is written by Gituas, so check Metricool's pages before you decide."
+        ]
+      }
+    ],
+    "whenBot": [
+      "You mainly want reports, competitor profiles and ad results in one place.",
+      "You publish to LinkedIn, X, Pinterest, Threads or Bluesky.",
+      "You prefer to answer comments by hand in one inbox, including YouTube, TikTok and LinkedIn.",
+      "You work for several brands or a team that needs roles and approvals."
+    ],
+    "whenTitle": "When Metricool may fit better",
+    "faq": [
+      {
+        "q": "Can the Metricool MCP reply to Instagram comments?",
+        "a": "No. Metricool's help page, checked on 29 December 2026, says comments are not available through its MCP server. You can answer them in the Metricool inbox."
+      },
+      {
+        "q": "Can Gituas replace Metricool?",
+        "a": "Not for reports, competitor tracking, ad results or networks such as LinkedIn and X. It covers a different job: publishing to a few platforms and answering comments and messages from Claude."
+      },
+      {
+        "q": "What does it cost to answer comments from Claude with Gituas?",
+        "a": "The free plan includes {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month through MCP. MCP Unlimited has no monthly cap. {mcpOffer} Your Claude plan is paid to Anthropic separately."
+      },
+      {
+        "q": "Will Claude reply without asking me?",
+        "a": "Claude is told to show you the text and wait for your yes before it replies. A rule is different: once you confirm its words, it sends them by itself until you pause or delete it."
+      },
+      {
+        "q": "Is Gituas connected to Metricool?",
+        "a": "No. Gituas is an independent product and is not connected to Metricool, Anthropic, Meta, TikTok or Google."
+      }
+    ],
+    "guide": "answer-facebook-page-comments-with-claude"
+  },
+  "ku": {
+    "slug": "gituas-vs-metricool-mcp",
+    "metaTitle": "Metricool MCP و وەڵامی کۆمێنت: کامیان بەکاربهێنیت",
+    "metaDescription": "لاپەڕەی یارمەتیی Metricool دەڵێت کۆمێنت لە ڕاژەکاری MCP ـیدا نییە. ئەپەکەی چی دەکات، گیتواس لە Claude ـەوە چی دەکات و هەریەکەیان چەندی تێدەچێت.",
+    "h1": "Metricool MCP و وەڵامی کۆمێنت: هەر ئامرازێک چی دەتوانێت",
+    "answer": "ڕاژەکاری MCP ـی Metricool کار لەسەر کۆمێنت ناکات: لاپەڕەی یارمەتیی خۆی وا دەڵێت، کە لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنرا. دەتوانیت لەناو ئەپی Metricool وەڵامیان بدەیتەوە. ئەگەر دەتەوێت لە Claude ـەوە کۆمێنتی فەیسبووک و ئینستاگرام بخوێنیتەوە و وەڵام بدەیتەوە، گیتواس ئەوە دەکات. Metricool لە ڕاپۆرتدا بەهێزترە و تۆڕی زیاتر دەگرێتەوە.",
+    "columns": {
+      "aspect": "چی جیاوازە",
+      "bot": "Metricool",
+      "gituas": "گیتواس"
+    },
+    "rows": [
+      {
+        "aspect": "ئەوە چییە",
+        "bot": "ئەپی بەڕێوەبردنی سۆشیال میدیایە: پلاندانان، بڵاوکردنەوە، ڕاپۆرت، ئەنجامی ڕیکلام، سندوقی نامە و ڕاژەکاری MCP.",
+        "gituas": "ئامرازێکە بۆ دوکان و دروستکەرانی ناوەڕۆک: ڕاژەکاری MCP بۆ بڵاوکردنەوە و کۆمێنت و نامە، لەگەڵ وەڵامی خۆکار و داواکاری لە ئەپی خۆیدا."
+      },
+      {
+        "aspect": "کۆمێنت لە Claude ـەوە",
+        "bot": "بەپێی لاپەڕەی یارمەتیی خۆی، لە ڕاژەکاری MCP دا نییە.",
+        "gituas": "کۆمێنتی فەیسبووک و ئینستاگرام دەخوێنێتەوە، وەڵام دەداتەوە، دەیانشارێتەوە، و بۆ هەر کۆمێنتێک یەک نامەی تایبەت لە ماوەی ٧ ڕۆژدا دەنێرێت."
+      },
+      {
+        "aspect": "کۆمێنت لە ئەپەکەدا",
+        "bot": "سندوقی نامەیەک کە کۆمێنتی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک (ئەکاونتی بازرگانی) و LinkedIn و هەڵسەنگاندنەکانی Google دەگرێتەوە.",
+        "gituas": "وەڵامی خۆکاری کۆمێنتی فەیسبووک و ئینستاگرام، و حاڵەتە قورسەکان بۆ تۆ ڕیز دەکرێن. کۆمێنتی تیکتۆک، یوتیوب و LinkedIn نییە."
+      },
+      {
+        "aspect": "نامەی تایبەت لە Claude ـەوە",
+        "bot": "لاپەڕەی MCP ـی هیچ ئامرازێکی نامە ناژمێرێت.",
+        "gituas": "گفتوگۆکانی مەسێنجەر، ئینستاگرام و واتساپ دەخوێنێتەوە و لە ماوەی پەنجەرەی ٢٤ کاتژمێردا وەڵام دەداتەوە. گفتوگۆی بۆتی تێلیگرامیش."
+      },
+      {
+        "aspect": "وەڵام کاتێک Claude داخراوە",
+        "bot": "زیادکراوی پارەدار بە ناوی Flows وەڵام لەسەر ئینستاگرام، تیکتۆک و X ئۆتۆمات دەکات. لاپەڕەکەی ناوی فەیسبووک ناهێنێت.",
+        "gituas": "ڕێسایەک کە لە Claude ـەوە دایدەنێیت و پشتڕاستی دەکەیتەوە، و وەڵامی خۆکار کە لە ئەپەکەدا ڕێکدەخرێت. پلانی دوکان دیاری دەکات کام پۆستانە دەگرێتەوە."
+      },
+      {
+        "aspect": "بڵاوکردنەوە",
+        "bot": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، Pinterest، LinkedIn، X، Threads، Bluesky و ئی تر. هەندێکیان پلانی پارەدار یان زیادکراویان دەوێت.",
+        "gituas": "فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب و تێلیگرام. لە تیکتۆک خۆت دوگمەی بڵاوکردنەوە دادەگریت."
+      },
+      {
+        "aspect": "ڕاپۆرت",
+        "bot": "شیکاریی چەند تۆڕێک، پڕۆفایلی ڕکابەرەکان و ئەنجامی کەمپەینی ڕیکلام.",
+        "gituas": "ژمارە سەرەکییەکانی ئەکاونت و ژمارەی پۆستە تازەکانی ئینستاگرام. بەدواداچوونی ڕکابەر و ڕاپۆرتی ڕیکلام نییە."
+      },
+      {
+        "aspect": "پلانی بەخۆڕایی",
+        "bot": "١ براند، ٢٠ پۆستی کاتبەندکراو لە مانگێکدا و شیکاریی ٣٠ ڕۆژ، لەگەڵ ڕاژەکاری MCP.",
+        "gituas": "{cap:FREE} ئەکاونت بۆ هەر پلاتفۆرمێک، و لە ڕێگەی MCP ـەوە مانگانە {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە."
+      },
+      {
+        "aspect": "پلانە پارەدارەکان",
+        "bot": "پلانی Starter بۆ تا ٥ براند مانگی ٢٥ دۆلارە، یان مانگی ٢٠ دۆلار ئەگەر ساڵانە بدرێت، بەبێ باجی VAT. زیادکراوی Flows جیایە و لە مانگی ١٢ دۆلارەوە دەستپێدەکات.",
+        "gituas": "MCP Unlimited مانگی {usd:MCP} دۆلارە و ژماردنی مانگانەی MCP لادەبات. پلانی پرۆ ({usd:PRO} دۆلار) و ماکس ({usd:MAX} دۆلار) لەخۆی دەگرن."
+      }
+    ],
+    "details": [
+      {
+        "h2": "ئایا MCP ـی Metricool کۆمێنت دەخوێنێتەوە یان وەڵامیان دەداتەوە؟",
+        "paragraphs": [
+          "نەخێر. وتاری یارمەتیی Metricool دەربارەی سندوقی نامە دەڵێت کۆمێنت لە ڕێگەی MCP ـیەوە بەردەست نییە و تەنها لە ڕێگەی API ـیەوەیە. هەمان وتار ڕێگەیەکی API باس دەکات کە کۆمێنت دەگەڕێنێتەوە، بۆ ئەوەی خۆت بیاندەیت بە ئامرازێکی AI، لەو پلانانەی دەستگەیشتنی API یان هەیە (Advanced و Custom).",
+          "لاپەڕەی MCP ـی Metricool ئامرازەکانی براند، شیکاری، کاتی بڵاوکردنەوە، کاتبەندکردن، کەمپەینی ڕیکلام و ڕکابەرەکان دەژمێرێت. هیچ ئامرازێک بۆ کۆمێنت یان نامەی تایبەت ناژمێرێت. هەردوو لاپەڕە لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنران، و Metricool دەتوانێت هەر کاتێک ئامرازی تازە زیاد بکات."
+        ]
+      },
+      {
+        "h2": "ئایا دەتوانیت لە شوێنێکی تری Metricool وەڵامی کۆمێنت بدەیتەوە؟",
+        "paragraphs": [
+          "بەڵێ، بە دەستی خۆت لە ئەپەکەیدا. سندوقی نامەی Metricool کۆمێنت و نامەی تایبەتی فەیسبووک و ئینستاگرام، کۆمێنتی یوتیوب، ئەکاونتی بازرگانیی تیکتۆک و LinkedIn، و هەڵسەنگاندنەکانی Google Business Profile کۆدەکاتەوە. LinkedIn پلانی پارەداری دەوێت. ئەگەر حەزت لێیە خۆت لە وێبگەڕەوە وەڵام بدەیتەوە، ڕەنگە ئەمە بەس بێت.",
+          "بۆ وەڵامێک کە خۆی بچێت Flows هەیە، کە زیادکراوێکی پارەدارە لەسەر پلانە پارەدارەکان: لە کاتی پشکنیندا مانگی ١٢ دۆلار بۆ ٢٥٠٠ جار کارکردن. لاپەڕەکەی لە ئینستاگرام ناردنی نامە دوای کۆمێنت و وەڵامی وشەی دیاریکراو، لە تیکتۆک وەڵام و شاردنەوەی کۆمێنت، و لە X وەڵام باس دەکات."
+        ]
+      },
+      {
+        "h2": "Metricool لە چیدا زۆر باشترە؟",
+        "paragraphs": [
+          "ڕاپۆرت و پلاندانان. Metricool لەسەر شیکاریی چەند تۆڕێک دروستکراوە: پڕۆفایلی ڕکابەرەکان، ئەنجامی ڕیکلامی فەیسبووک، Google و تیکتۆک، کاتی پێشنیارکراوی بڵاوکردنەوە، و لە پلانە پارەدارەکاندا مێژووی درێژتر و ڕاپۆرتی هەناردەکراو. ڕاژەکاری MCP ـیەکەی ڕێگە دەدات Claude پرسیار دەربارەی ئەو ژمارانە بکات و پۆست کاتبەند بکات.",
+          "تۆڕی تریش دەگرێتەوە کە گیتواس نایانگرێتەوە، وەک LinkedIn، X، Pinterest، Threads و Bluesky، و پلانە بەرزترەکانی ڕۆڵی تیم و پەسەندکردنی پۆست زیاد دەکەن. ماڵپەڕەکەی بە ئیسپانی، پورتوگالی، فەڕەنسی، ئەڵمانی، ئیتاڵی و هۆڵەندیش هەیە. ئەپی گیتواس بە ئینگلیزی، کوردی و عەرەبییە."
+        ]
+      },
+      {
+        "h2": "گیتواس لە Claude ـەوە چی دەکات؟",
+        "paragraphs": [
+          "یەک جار پەیجی فەیسبووک و ئەکاونتی پیشەیی ئینستاگرامەکەت دەبەستیتەوە، پاشان گیتواس لە Claude زیاد دەکەیت. داوای ئەو کۆمێنتانە بکە کە کەس وەڵامی نەداونەتەوە، لە تازەترین پۆستەکانت یان لە یەک پۆست بە لینکەکەی، تەنانەت ئەو پۆستانەی لە دەرەوەی گیتواس بڵاوتکردوونەتەوە. Claude ڕەشنووسی وەڵامەکان دەنووسێت و پێی دەوترێت دەقەکەت پیشان بدات و چاوەڕێی بەڵێی تۆ بکات پێش ناردنی هەر شتێک.",
+          "دەتوانێت وەڵامی یەک کۆمێنت یان کۆمەڵێکیان بداتەوە، کۆمێنتێک بشارێتەوە، نرخەکە بە یەک نامەی تایبەت لە ماوەی ٧ ڕۆژی کۆمێنتەکەدا بنێرێت، و لە پەنجەرەی ٢٤ کاتژمێردا وەڵامی نامەکانی مەسێنجەر، ئینستاگرام و واتساپ بداتەوە.",
+          "بۆ شتێک کە دەبێت بەردەوام ڕووبدات، دەتوانیت لە Claude ـەوە ڕێسایەک دابنێیت، بۆ نموونە نامەیەکی تایبەت بۆ هەرکەسێک لەژێر پۆستەکەت نرخ بپرسێت. وشەکان وەک خۆیان دەبینیت و پشتڕاستیان دەکەیتەوە. ڕێساکان لەسەر ڕاژەکاری گیتواس کار دەکەن و پێویست ناکات Claude کراوە بێت. پشکنینی کۆمێنت بۆ ڕێسا لە باڵانسی AI ی دوکانەکە دەبات، و لە پلانی بەخۆڕایی دوکاندا ڕێسای کۆمێنت تەنها چەند پۆستێکی تازەت دەگرێتەوە. MCP Unlimited ئەمە ناگۆڕێت."
+        ]
+      },
+      {
+        "h2": "ئایا دەتوانیت Metricool و گیتواس پێکەوە بەکاربهێنیت؟",
+        "paragraphs": [
+          "بەڵێ، ئەگەر هەریەکەیان کاری خۆی هەبێت: Metricool بۆ ڕاپۆرت و ڕۆژژمێری ناوەڕۆک، و گیتواس بۆ خوێندنەوە و وەڵامدانەوەی کۆمێنت و نامە لە Claude ـەوە. هەردووکیان ڕاژەکاری MCP ـن، بۆیە Claude دەتوانێت هەردووکیانی پێوە بەسترابێت. گیتواس لە لیستی بەستنەوەکانی Claude دایە. ژمارەی ئەو بەستنەوە تایبەتانەی دەتوانیت زیادیان بکەیت بە پلانی Claude ـەکەتەوە بەستراوە.",
+          "مەهێڵە دوو ئامراز خۆکارانە وەڵامی هەمان شت بدەنەوە. ئەگەر Flows ـی Metricool و ڕێسا یان وەڵامی خۆکاری گیتواس هەردووکیان چاودێری یەک ئەکاونتی ئینستاگرام بکەن، ڕەنگە کەسێک دوو وەڵامی پێبگات. وەڵامی خۆکار بدە بە یەکێکیان."
+        ]
+      },
+      {
+        "h2": "ئەم زانیارییانە لە کوێوە هاتوون؟",
+        "paragraphs": [
+          "کۆمێنت، سندوقی نامە و API، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراون: https://help.metricool.com/en/article/inbox-manager-how-to-manage-messages-and-comments-from-metricool-18u2vcy/",
+          "ئامرازەکانی ڕاژەکاری MCP ـی Metricool: https://metricool.com/mcp/",
+          "پلان و نرخەکان: https://metricool.com/pricing/",
+          "زیادکراوی Flows: https://metricool.com/metricool-flows-dm-automation-tool/",
+          "تۆڕەکان و سندوقی نامە: https://metricool.com/what-is-metricool/",
+          "زانیارییەکانی گیتواس لە بەرهەم و سنوورەکانی خۆیەوەن. ئەم لاپەڕەیە گیتواس نووسیویەتی، بۆیە پێش بڕیاردان لاپەڕەکانی Metricool بپشکنە."
+        ]
+      }
+    ],
+    "whenBot": [
+      "بەگشتی ڕاپۆرت، پڕۆفایلی ڕکابەر و ئەنجامی ڕیکلامت لە یەک شوێندا دەوێت.",
+      "لە LinkedIn، X، Pinterest، Threads یان Bluesky بڵاو دەکەیتەوە.",
+      "حەزت لێیە بە دەستی خۆت لە یەک سندوقی نامەدا وەڵامی کۆمێنت بدەیتەوە، لەنێویاندا یوتیوب، تیکتۆک و LinkedIn.",
+      "بۆ چەند براندێک یان تیمێک کار دەکەیت کە ڕۆڵ و پەسەندکردنی دەوێت."
+    ],
+    "whenTitle": "کەی Metricool ڕەنگە گونجاوتر بێت",
+    "faq": [
+      {
+        "q": "ئایا MCP ـی Metricool دەتوانێت وەڵامی کۆمێنتی ئینستاگرام بداتەوە؟",
+        "a": "نەخێر. لاپەڕەی یارمەتیی Metricool، کە لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنرا، دەڵێت کۆمێنت لە ڕێگەی ڕاژەکاری MCP ـیەوە بەردەست نییە. دەتوانیت لە سندوقی نامەی Metricool وەڵامیان بدەیتەوە."
+      },
+      {
+        "q": "ئایا گیتواس دەتوانێت جێگەی Metricool بگرێتەوە؟",
+        "a": "بۆ ڕاپۆرت، بەدواداچوونی ڕکابەر، ئەنجامی ڕیکلام و تۆڕەکانی وەک LinkedIn و X نەخێر. کارێکی جیاواز دەکات: بڵاوکردنەوە بۆ چەند پلاتفۆرمێک و وەڵامدانەوەی کۆمێنت و نامە لە Claude ـەوە."
+      },
+      {
+        "q": "وەڵامدانەوەی کۆمێنت لە Claude ـەوە بە گیتواس چەندی تێدەچێت؟",
+        "a": "پلانی بەخۆڕایی مانگانە {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە لە ڕێگەی MCP ـەوە لەخۆ دەگرێت. MCP Unlimited سنووری مانگانەی نییە. {mcpOffer} پلانی Claude ـەکەت جیاواز بە Anthropic دەدرێت."
+      },
+      {
+        "q": "ئایا Claude بەبێ پرسینی من وەڵام دەداتەوە؟",
+        "a": "بە Claude دەوترێت دەقەکەت پیشان بدات و پێش وەڵامدانەوە چاوەڕێی بەڵێی تۆ بکات. ڕێسا جیاوازە: دوای پشتڕاستکردنەوەی وشەکانی، خۆی دەیاننێرێت تا ڕایدەگریت یان دەیسڕیتەوە."
+      },
+      {
+        "q": "ئایا گیتواس بە Metricool ـەوە بەستراوە؟",
+        "a": "نەخێر. گیتواس بەرهەمێکی سەربەخۆیە و پەیوەندی بە Metricool، Anthropic، Meta، TikTok یان Google ـەوە نییە."
+      }
+    ],
+    "guide": "answer-facebook-page-comments-with-claude"
+  },
+  "ar": {
+    "slug": "gituas-vs-metricool-mcp",
+    "metaTitle": "Metricool MCP والرد على التعليقات: ماذا تستخدم",
+    "metaDescription": "صفحة المساعدة في Metricool تقول إن التعليقات ليست ضمن خادم MCP لديها. ماذا يفعل تطبيقها بدلاً من ذلك، وماذا يفعل Gituas من Claude، وكم يكلف كل منهما.",
+    "h1": "Metricool MCP والرد على التعليقات: ماذا تستطيع كل أداة",
+    "answer": "خادم MCP في Metricool لا يتعامل مع التعليقات: هذا ما تقوله صفحة المساعدة لديها، وقد فُحصت في ٢٩ كانون الأول ٢٠٢٦. يمكنك الرد عليها داخل تطبيق Metricool. وإذا أردت قراءة تعليقات فيسبوك وإنستغرام والرد عليها من Claude، فهذا ما يفعله Gituas. أما Metricool فأقوى في التقارير ويغطي شبكات أكثر.",
+    "columns": {
+      "aspect": "ما الفرق",
+      "bot": "Metricool",
+      "gituas": "Gituas"
+    },
+    "rows": [
+      {
+        "aspect": "ما هو",
+        "bot": "تطبيق لإدارة وسائل التواصل: تخطيط ونشر وتقارير ونتائج إعلانات وصندوق وارد وخادم MCP.",
+        "gituas": "أداة للمتاجر وصنّاع المحتوى: خادم MCP للنشر والتعليقات والرسائل، مع ردود تلقائية وطلبات في تطبيقه."
+      },
+      {
+        "aspect": "التعليقات من Claude",
+        "bot": "ليست ضمن خادم MCP، بحسب صفحة المساعدة لديها.",
+        "gituas": "يقرأ تعليقات فيسبوك وإنستغرام ويرد عليها ويخفيها، ويرسل رسالة خاصة واحدة لكل تعليق خلال ٧ أيام منه."
+      },
+      {
+        "aspect": "التعليقات في التطبيق",
+        "bot": "صندوق وارد يشمل تعليقات فيسبوك وإنستغرام ويوتيوب وتيك توك (الحسابات التجارية) وLinkedIn، وتقييمات Google.",
+        "gituas": "ردود تلقائية على تعليقات فيسبوك وإنستغرام، وتُدرج الحالات الصعبة في قائمة لك. لا يشمل تعليقات تيك توك ويوتيوب وLinkedIn."
+      },
+      {
+        "aspect": "الرسائل الخاصة من Claude",
+        "bot": "لا تذكر صفحة MCP لديها أي أداة للرسائل.",
+        "gituas": "يقرأ محادثات ماسنجر وإنستغرام وواتساب ويرد داخل نافذة ٢٤ ساعة. ومحادثات بوت تيليغرام أيضاً."
+      },
+      {
+        "aspect": "الردود وClaude مغلق",
+        "bot": "إضافة Flows المدفوعة تؤتمت الردود على إنستغرام وتيك توك وX. ولا تذكر صفحتها فيسبوك.",
+        "gituas": "قواعد تضعها من Claude وتؤكدها، وردود تلقائية تُضبط في التطبيق. وخطة المتجر تحدد المنشورات المشمولة."
+      },
+      {
+        "aspect": "النشر",
+        "bot": "فيسبوك وإنستغرام وتيك توك ويوتيوب وPinterest وLinkedIn وX وThreads وBluesky وغيرها. بعضها يحتاج خطة مدفوعة أو إضافة.",
+        "gituas": "فيسبوك وإنستغرام وتيك توك ويوتيوب وتيليغرام. وفي تيك توك تضغط زر النشر بنفسك."
+      },
+      {
+        "aspect": "التقارير",
+        "bot": "تحليلات لعدة شبكات وملفات المنافسين ونتائج الحملات الإعلانية.",
+        "gituas": "أرقام الحساب الأساسية وأرقام منشورات إنستغرام الأخيرة. لا تتبع للمنافسين ولا تقارير إعلانات."
+      },
+      {
+        "aspect": "الخطة المجانية",
+        "bot": "علامة تجارية واحدة، و٢٠ منشوراً مجدولاً في الشهر، وتحليلات ٣٠ يوماً، مع خادم MCP.",
+        "gituas": "{cap:FREE} حساب لكل منصة، وعبر MCP شهرياً {mcpFree} منشوراً و{mcpFreeReplies} رداً على تعليق و{mcpFreeMessages} رسالة."
+      },
+      {
+        "aspect": "الخطط المدفوعة",
+        "bot": "خطة Starter لما يصل إلى ٥ علامات تجارية بسعر ٢٥ دولاراً شهرياً، أو ٢٠ دولاراً شهرياً عند الدفع سنوياً، دون ضريبة VAT. وإضافة Flows منفصلة وتبدأ من ١٢ دولاراً شهرياً.",
+        "gituas": "MCP Unlimited بسعر {usd:MCP} دولارات شهرياً ويزيل العد الشهري في MCP. وتتضمنه الخطتان الاحترافية ({usd:PRO} دولار) وماكس ({usd:MAX} دولار)."
+      }
+    ],
+    "details": [
+      {
+        "h2": "هل يقرأ MCP في Metricool التعليقات أو يرد عليها؟",
+        "paragraphs": [
+          "لا. يذكر مقال المساعدة في Metricool عن صندوق الوارد أن التعليقات غير متاحة عبر خادم MCP لديها، وأنها متاحة عبر واجهة API فقط. ويصف المقال نفسه طريقة عبر API تعيد التعليقات، لتمررها بنفسك إلى أداة ذكاء اصطناعي، في الخطط التي تتضمن الوصول إلى API (وهي Advanced وCustom).",
+          "تعدد صفحة MCP في Metricool أدوات للعلامات التجارية والتحليلات وأوقات النشر والجدولة والحملات الإعلانية والمنافسين. ولا تعدد أي أداة للتعليقات أو الرسائل الخاصة. فُحصت الصفحتان في ٢٩ كانون الأول ٢٠٢٦، ويمكن أن تضيف Metricool أدوات في أي وقت."
+        ]
+      },
+      {
+        "h2": "هل يمكنك الرد على التعليقات في مكان آخر داخل Metricool؟",
+        "paragraphs": [
+          "نعم، بيدك داخل تطبيقها. يجمع صندوق الوارد في Metricool التعليقات والرسائل الخاصة من فيسبوك وإنستغرام، وتعليقات يوتيوب وحسابات تيك توك التجارية وLinkedIn، وتقييمات Google Business Profile. ويحتاج LinkedIn إلى خطة مدفوعة. إذا كنت تفضل الرد بنفسك من المتصفح، فقد يكفيك هذا.",
+          "وللردود التي تخرج وحدها توجد Flows، وهي إضافة مدفوعة على الخطط المدفوعة: ١٢ دولاراً شهرياً مقابل ٢٥٠٠ عملية وقت الفحص. وتصف صفحتها في إنستغرام إرسال رسالة بعد التعليق والرد على كلمات محددة، وفي تيك توك الرد على التعليقات وإخفاءها، والرد في X."
+        ]
+      },
+      {
+        "h2": "بماذا يتفوق Metricool بوضوح؟",
+        "paragraphs": [
+          "التقارير والتخطيط. بُني Metricool حول تحليلات شبكات كثيرة: ملفات المنافسين، ونتائج حملات فيسبوك وGoogle وتيك توك الإعلانية، وأوقات نشر مقترحة، وفي الخطط المدفوعة سجل أطول وتقارير قابلة للتصدير. ويتيح خادم MCP لديها أن يسأل Claude عن تلك الأرقام وأن يجدول المنشورات.",
+          "كما يغطي شبكات لا يغطيها Gituas، منها LinkedIn وX وPinterest وThreads وBluesky، وتضيف خططه الأعلى أدوار الفريق والموافقة على المنشورات. وموقعه متاح بالإسبانية والبرتغالية والفرنسية والألمانية والإيطالية والهولندية. أما تطبيق Gituas فبالإنجليزية والكردية والعربية."
+        ]
+      },
+      {
+        "h2": "ماذا يفعل Gituas من Claude؟",
+        "paragraphs": [
+          "تربط صفحتك على فيسبوك وحسابك المهني على إنستغرام مرة واحدة، ثم تضيف Gituas في Claude. اطلب التعليقات التي لم يرد عليها أحد، في أحدث منشوراتك أو في منشور واحد برابطه، حتى المنشورات التي نشرتها خارج Gituas. يكتب Claude مسودات الردود، ويُطلب منه أن يعرض عليك النص وينتظر موافقتك قبل إرسال أي شيء.",
+          "يستطيع الرد على تعليق واحد أو على مجموعة، وإخفاء تعليق، وإرسال السعر في رسالة خاصة واحدة خلال ٧ أيام من التعليق، والرد على رسائل ماسنجر وإنستغرام وواتساب داخل نافذة ٢٤ ساعة.",
+          "ولما تريد أن يتكرر، يمكنك وضع قاعدة من Claude، مثل رسالة خاصة لكل من يسأل عن السعر تحت منشورك. ترى الكلمات كما هي وتؤكدها. تعمل القواعد على خوادم Gituas دون أن يبقى Claude مفتوحاً. ويستهلك فحص التعليقات للقاعدة من رصيد الذكاء الاصطناعي للمتجر، وفي خطة المتجر المجانية لا تشمل قواعد التعليقات إلا عدداً قليلاً من أحدث منشوراتك. ولا يغير MCP Unlimited ذلك."
+        ]
+      },
+      {
+        "h2": "هل يمكنك استخدام Metricool وGituas معاً؟",
+        "paragraphs": [
+          "نعم، إذا كان لكل منهما عمله: Metricool للتقارير وتقويم المحتوى، وGituas لقراءة التعليقات والرسائل والرد عليها من Claude. كلاهما خادم MCP، فيمكن ربطهما معاً في Claude. وGituas موجود في قائمة موصلات Claude. أما عدد الموصلات المخصصة التي يمكنك إضافتها فيعتمد على خطتك في Claude.",
+          "لا تدع أداتين تردان تلقائياً على الشيء نفسه. إذا كانت Flows في Metricool وقاعدة أو رد تلقائي في Gituas تراقبان حساب إنستغرام واحداً، فقد يصل إلى شخص واحد ردان. اجعل الردود التلقائية لواحدة منهما."
+        ]
+      },
+      {
+        "h2": "من أين جاءت هذه المعلومات؟",
+        "paragraphs": [
+          "التعليقات وصندوق الوارد وAPI، فُحصت في ٢٩ كانون الأول ٢٠٢٦: https://help.metricool.com/en/article/inbox-manager-how-to-manage-messages-and-comments-from-metricool-18u2vcy/",
+          "أدوات خادم MCP في Metricool: https://metricool.com/mcp/",
+          "الخطط والأسعار: https://metricool.com/pricing/",
+          "إضافة Flows: https://metricool.com/metricool-flows-dm-automation-tool/",
+          "الشبكات وصندوق الوارد: https://metricool.com/what-is-metricool/",
+          "معلومات Gituas مأخوذة من منتجه وحدوده. هذه الصفحة كتبها Gituas، فافحص صفحات Metricool قبل أن تقرر."
+        ]
+      }
+    ],
+    "whenBot": [
+      "تريد في الأساس التقارير وملفات المنافسين ونتائج الإعلانات في مكان واحد.",
+      "تنشر على LinkedIn أو X أو Pinterest أو Threads أو Bluesky.",
+      "تفضل الرد على التعليقات بيدك من صندوق وارد واحد، ومنها يوتيوب وتيك توك وLinkedIn.",
+      "تعمل لعدة علامات تجارية أو لفريق يحتاج إلى أدوار وموافقات."
+    ],
+    "whenTitle": "متى قد يناسبك Metricool أكثر",
+    "faq": [
+      {
+        "q": "هل يستطيع MCP في Metricool الرد على تعليقات إنستغرام؟",
+        "a": "لا. صفحة المساعدة في Metricool، التي فُحصت في ٢٩ كانون الأول ٢٠٢٦، تقول إن التعليقات غير متاحة عبر خادم MCP لديها. يمكنك الرد عليها من صندوق الوارد في Metricool."
+      },
+      {
+        "q": "هل يغني Gituas عن Metricool؟",
+        "a": "ليس في التقارير وتتبع المنافسين ونتائج الإعلانات وشبكات مثل LinkedIn وX. فهو يؤدي عملاً مختلفاً: النشر على عدة منصات والرد على التعليقات والرسائل من Claude."
+      },
+      {
+        "q": "كم يكلف الرد على التعليقات من Claude مع Gituas؟",
+        "a": "تتضمن الخطة المجانية شهرياً {mcpFreeReplies} رداً على تعليق و{mcpFreeMessages} رسالة عبر MCP. وMCP Unlimited بلا سقف شهري. {mcpOffer} وخطة Claude تُدفع إلى Anthropic بشكل منفصل."
+      },
+      {
+        "q": "هل يرد Claude دون أن يسألني؟",
+        "a": "يُطلب من Claude أن يعرض عليك النص وينتظر موافقتك قبل أن يرد. أما القاعدة فمختلفة: بعد أن تؤكد كلماتها، ترسلها وحدها إلى أن توقفها أو تحذفها."
+      },
+      {
+        "q": "هل Gituas مرتبط بـ Metricool؟",
+        "a": "لا. Gituas منتج مستقل وغير مرتبط بـ Metricool أو Anthropic أو Meta أو TikTok أو Google."
+      }
+    ],
+    "guide": "answer-facebook-page-comments-with-claude"
+  }
+}

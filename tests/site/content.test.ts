@@ -10,6 +10,7 @@ import { answerFor, answerSlugs, guideSlugs, guideFor } from "@/lib/site/content
 import compare1 from "@/lib/site/content/compare/ai-replies-vs-keyword-bots.json";
 import compare2 from "@/lib/site/content/compare/gituas-vs-manychat.json";
 import compare3 from "@/lib/site/content/compare/gituas-vs-mangbot.json";
+import compareMetricool from "@/lib/site/content/compare/gituas-vs-metricool-mcp.json";
 import factsJson from "@/lib/site/content/facts.json";
 import feature1 from "@/lib/site/content/features/comment-auto-reply.json";
 import feature2 from "@/lib/site/content/features/inbox-auto-reply.json";
@@ -30,7 +31,7 @@ const textOf = (v: unknown): string => (typeof v === "string" ? v : Array.isArra
 // The new pages' text is read raw (with its {tokens}), like the landing copy, so a price or count is never matched as a typed number.
 const mcp = mcpJson as unknown as { hub: Record<SiteLang, unknown>; ui: Record<SiteLang, unknown>; platforms: Record<string, Record<SiteLang, unknown>> };
 const facts = factsJson as unknown as Record<SiteLang, unknown>;
-const features = [feature1, feature2, feature3, feature4, compare1, compare2, compare3] as unknown as ({ slug: string } & Record<SiteLang, unknown>)[];
+const features = [feature1, feature2, feature3, feature4, compare1, compare2, compare3, compareMetricool] as unknown as ({ slug: string } & Record<SiteLang, unknown>)[];
 
 const everything: { where: string; lang: SiteLang; text: string }[] = [
   ...SITE_LANGS.map((lang) => ({ where: `landing/${lang}`, lang, text: textOf(landing[lang]) })),

@@ -20,6 +20,7 @@ import feature1 from "./content/features/comment-auto-reply.json";
 import compare1 from "./content/compare/ai-replies-vs-keyword-bots.json";
 import compare2 from "./content/compare/gituas-vs-manychat.json";
 import compare3 from "./content/compare/gituas-vs-mangbot.json";
+import compareMetricool from "./content/compare/gituas-vs-metricool-mcp.json";
 import esG1 from "./content/es/guides/reply-to-instagram-comments-with-claude.json";
 import esG2 from "./content/es/guides/answer-facebook-page-comments-with-claude.json";
 import esG3 from "./content/es/guides/upload-to-youtube-from-claude.json";
@@ -193,7 +194,7 @@ export interface CompareCopy {
   updated: string;
 }
 
-const compares = [compare1, compare2, compare3] as unknown as ({ slug: string; published: string; updated: string } & Record<SiteLang, Omit<CompareCopy, "published" | "updated">>)[];
+const compares = [compare1, compare2, compare3, compareMetricool] as unknown as ({ slug: string; published: string; updated: string } & Record<SiteLang, Omit<CompareCopy, "published" | "updated">>)[];
 
 export const compareSlugs = (): string[] => compares.map((c) => c.slug);
 
