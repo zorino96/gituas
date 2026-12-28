@@ -16,7 +16,7 @@ import { buildCommentJobs, buildDmJobs, type JobSpec } from "./jobs";
 import { CANCELLED_TEXT, ORDER_WORDS, orderButtons, parseOrderTap } from "@/lib/whatsapp/buttons";
 import { productNamedIn, typedText } from "@/lib/whatsapp/webhook";
 import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } from "./meta-client";
-import { replyLang, type Lang } from "./money";
+import { phraseLang, replyLang, tongueOf, type Lang } from "./money";
 import { dailyCap } from "./plans";
 import { capsOfStore, planInForce } from "./tenant-plans";
 import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE, type Classification, type DmAction } from "./policy";
@@ -61,7 +61,7 @@ const OPENER_EN = /^(price|how much)[\s?!.]*$/i;
 const openerLang = (text: string): Lang | null => (OPENER_AR.test(text) ? "ar" : OPENER_EN.test(text) ? "en" : null);
 
 /** A message with no letters (emoji only) is labelled Sorani; a shop outside Iraq answers it in English. */
-const wordless = <T extends { language: Lang }>(c: T | null, text: string, outside: boolean): T | null => (c && outside && !/\p{L}/u.test(text) ? { ...c, language: "en" } : c);
+const wordless = <T extends { language: Lang; tongue?: string }>(c: T | null, text: string, outside: boolean): T | null => (c && outside && !/\p{L}/u.test(text) ? { ...c, language: "en", tongue: undefined } : c);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pickOne = <T>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
@@ -155,18 +155,21 @@ function waUrl(tenant: Store["tenant"], text: string): string | null {
   return tenant.whatsappNumber ? `${SHOP_ORIGIN}/w/${tenant.slug}?t=${encodeURIComponent(text)}` : null;
 }
 
-async function vary(store: Store, sample: string, lang: Lang): Promise<string> {
+async function vary(store: Store, sample: string, lang: Lang, tongue?: string): Promise<string> {
   if ((await aiVaryUsed(store.id)) >= (await capsOfStore(store)).aiVaryPerMonth) return sample;
-  const r = await varySample(sample, lang, undefined, aiFor(store));
+  const r = await varySample(sample, lang, undefined, aiFor(store), tongue);
   if (r.ai) await countAiVary(store.id);
   return r.text;
 }
 
-/** Every automatic reply is queued here (the 20-hour nudge only ever follows one), so the AI notice is added here too. `lang` is the reply's language. */
-async function createJobs(msg: Msg, lang: Lang, planned: JobSpec[], productId: string | null = null): Promise<string[]> {
+/**
+ * Every automatic reply is queued here (the 20-hour nudge only ever follows one), so the AI notice is added here too. `lang` is the
+ * reply's language, `tongue` the buyer's own when there are no fixed phrases for it.
+ */
+async function createJobs(msg: Msg, lang: Lang, planned: JobSpec[], productId: string | null = null, tongue?: string): Promise<string[]> {
   const { id: messageId, store: { id: storeId } } = msg;
   // A comment's thread id is its post, so only a chat may fall back to it for the buyer.
-  const specs = await tellBuyer(msg.store, msg.authorId ?? (msg.channelType === "DM" ? msg.externalThreadId : null), lang, planned);
+  const specs = await tellBuyer(msg.store, msg.authorId ?? (msg.channelType === "DM" ? msg.externalThreadId : null), lang, planned, tongue);
   // Telegram carries the order buttons as inline buttons (quick replies); the flags above built them in the WhatsApp shape.
   if (msg.platform === "TELEGRAM") for (const s of specs) s.payload = withTelegramButtons(s.payload);
   const ids: string[] = [];
@@ -257,7 +260,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
 
   const product = await loadProduct(post.productId);
   const outside = noticeRequired(store.tenant.region);
-  const c = wordless(await classify(msg.content ?? "", { channel: "comment", productName: product?.name, ai: aiFor(store) }), msg.content ?? "", outside);
+  const c = wordless(await classify(msg.content ?? "", { channel: "comment", productName: product?.name, ai: aiFor(store), ...(outside ? { outside } : {}) }), msg.content ?? "", outside);
   if (!c) {
     const why = await unlabelledReason(store);
     carry.short = why === "ai_limit";
@@ -303,12 +306,12 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   let smartPublic: string | null = null;
   if (store.aiReplies && priv?.kind === "PRIVATE_REPLY" && !rule.reply) {
     const link = product && priv.whatsapp ? waUrl(store.tenant, waText(product, say)) : null;
-    const s = await smartTry({ store, kind: "dm_first", lang: say, message: msg.content ?? "", product, waLink: link });
+    const s = await smartTry({ store, kind: "dm_first", lang: say, tongue: c.tongue, message: msg.content ?? "", product, waLink: link });
     if (s) {
       smartNeedsOwner = s.needsOwner;
       smartDm = s.text;
       if (pub?.kind === "PUBLIC_REPLY") {
-        const sp = await smartTry({ store, kind: "public", lang: say, message: msg.content ?? "", product, waLink: null });
+        const sp = await smartTry({ store, kind: "public", lang: say, tongue: c.tongue, message: msg.content ?? "", product, waLink: null });
         if (sp) smartPublic = sp.text;
       }
     }
@@ -320,7 +323,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     else {
       const own = pub.style === "answer" ? template?.publicSamples : template?.thanksSamples;
       const samples = own?.length ? own : DEFAULT_SAMPLES[pub.style][say];
-      publicText = await vary(store, pickOne(samples), say);
+      publicText = await vary(store, pickOne(samples), say, c.tongue);
     }
   }
 
@@ -330,7 +333,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
       card = { text: smartDm, elements: [] };
     } else {
       const wa = priv.whatsapp ? waUrl(store.tenant, waText(product, say)) : null;
-      const greeting = template?.dmGreeting === false ? COPY[say].hello : await vary(store, COPY[say].hello, say);
+      const greeting = template?.dmGreeting === false ? COPY[say].hello : await vary(store, COPY[say].hello, say, c.tongue);
       card = { text: dmText({ greeting, product, store, lang: say, waUrl: wa }), elements: fbCardElements(product, store, say, wa) };
     }
   } else if (priv?.kind === "PRIVATE_REPLY" && priv.content === "default_dm" && smartDm !== null) {
@@ -338,16 +341,16 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   }
 
   const specs = buildCommentJobs({ decision, platform, commentId, authorName: msg.authorHandle, publicText, card, defaultDm });
-  const ids = await createJobs(msg, say, specs);
+  const ids = await createJobs(msg, say, specs, null, c.tongue);
   if (limited && !decision.flag && !specs.length && !rule.flag) {
-    await finish(msg.id, "SKIPPED", "author_limit", { commentType: c.type, intent: c.intent, language: c.language, confidence: c.confidence });
+    await finish(msg.id, "SKIPPED", "author_limit", { commentType: c.type, intent: c.intent, language: c.tongue ?? c.language, confidence: c.confidence });
     // No second reply for this buyer today, but an order is still an order.
     if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE) await openOrder(msg, product);
     return [];
   }
   const replied = specs.some((s) => s.kind === "PUBLIC_REPLY" || s.kind === "PRIVATE_REPLY");
   await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
-    commentType: c.type, intent: c.intent, language: c.language, confidence: c.confidence, boundProductId: product?.id ?? null,
+    commentType: c.type, intent: c.intent, language: c.tongue ?? c.language, confidence: c.confidence, boundProductId: product?.id ?? null,
   });
   // A buyer asking to order is an order whatever the shop answered, even when it only flagged the comment for the merchant.
   // Low confidence is a guess, and a guess must not open an order the merchant then has to sort out.
@@ -431,7 +434,8 @@ async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<
     await finish(msg.id, "AUTO_REPLIED", null);
     return [];
   }
-  const lang = replyLang(await buyerLang(store.id, senderId, outside ? "en" : "ckb"), outside);
+  const known = await buyerLang(store.id, senderId, outside);
+  const lang = replyLang(known.lang, outside);
   const photosSent = await db.outboxJob.count({ where: { id: `dmphotos_${store.id}_${senderId}_${product.id}` } });
   let answer = answerText("price", product, store, lang, null);
   if (answer && product.variants.length && !inStockOf(product).length) {
@@ -439,10 +443,11 @@ async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<
     if (alt) answer = `${answer}\n\n${alternativeLine(alt, lang)}`;
   }
   const actions: DmAction[] = [...(photosSent === 0 && product.photos.length ? [{ kind: "DM_PHOTOS" as const }] : []), { kind: "DM_ANSWER", intent: "price", whatsapp: false }];
-  const quickReplies = answer && autoQuickRepliesOn() ? standardReplies(lang, REPLY_KINDS.filter((k) => k !== "price")) : undefined;
+  // The buttons are fixed phrases: a buyer whose language has none gets no buttons in another one.
+  const quickReplies = answer && !known.tongue && autoQuickRepliesOn() ? standardReplies(lang, REPLY_KINDS.filter((k) => k !== "price")) : undefined;
   const specs = buildDmJobs({ actions, recipientId: senderId, photos: product.photos, answerText: answer, quickReplies });
-  const ids = await createJobs(msg, lang, specs, product.id);
-  await finish(msg.id, specs.length ? "AUTO_REPLIED" : "FLAGGED", fullySoldOut(product) ? "needs_you" : null, { commentType: "QUESTION", intent: "price", language: lang, boundProductId: product.id });
+  const ids = await createJobs(msg, lang, specs, product.id, known.tongue);
+  await finish(msg.id, specs.length ? "AUTO_REPLIED" : "FLAGGED", fullySoldOut(product) ? "needs_you" : null, { commentType: "QUESTION", intent: "price", language: known.tongue ?? lang, boundProductId: product.id });
   return ids;
 }
 
@@ -482,10 +487,13 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const telegram = platform === "TELEGRAM";
   const command = telegram && !!commandOf(text);
   // Telegram commands: /products, /order, /contact, /location are plain requests; a bare /start is not a question for the assistant.
+  let requested = false;
   if (telegram) {
     const request = commandRequest(text);
-    if (request) text = request;
-    else if (commandOf(text) === "start" && !payload) return planStart(msg, senderId, outside);
+    if (request) {
+      text = request;
+      requested = true;
+    } else if (commandOf(text) === "start" && !payload) return planStart(msg, senderId, outside);
   }
 
   // A tap on our "Confirm / Change address / Cancel order" buttons (WhatsApp) while the order's details are being collected.
@@ -497,8 +505,10 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     else {
       const reply = tap.action === "cancel" ? CANCELLED_TEXT[tap.lang] : questionText(["address"], tap.lang);
       await db.order.update({ where: { id: tapped.id }, data: tap.action === "cancel" ? { status: "CANCELLED", collect: "done" } : { address: null, collect: "ask" } });
-      const ids = await createJobs(msg, tap.lang, [{ kind: "DM_ANSWER", payload: { recipientId: senderId, message: { text: reply } }, recipientId: senderId }]);
-      await finish(msg.id, "AUTO_REPLIED", null, { commentType: "ORDER", language: tap.lang, boundProductId: tapped.productId ?? null });
+      // An English button may belong to a buyer whose language has none: that language is kept.
+      const tongue = outside && tap.lang === "en" ? (await buyerLang(store.id, senderId, outside)).tongue : undefined;
+      const ids = await createJobs(msg, tap.lang, [{ kind: "DM_ANSWER", payload: { recipientId: senderId, message: { text: reply } }, recipientId: senderId }], null, tongue);
+      await finish(msg.id, "AUTO_REPLIED", null, { commentType: "ORDER", language: tongue ?? tap.lang, boundProductId: tapped.productId ?? null });
       return ids;
     }
   }
@@ -517,7 +527,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     const short = plain && !!text && text.length < SHORT_TEXT;
     const open = short ? await collectingOrder(store.id, senderId, now) : null;
     // A "yes" to the order's summary, typed or tapped, is a turn of its own: nothing is put in front of it.
-    const yes = (!!open && isYes(text)) || !!(tap && tapped);
+    const yes = (!!open && isYes(text, outside)) || !!(tap && tapped);
     // What nobody can ask about (a payment slip, a picture that was not read, a video, a voice note without words) settles itself
     // at once, as it does without the switch: it must never be lost behind the next message.
     const slip = !!own && isPaper({ stored: own, productId: null });
@@ -552,18 +562,19 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     const cp = await loadProduct(collecting.productId);
     const inStock = inStockOf(cp);
     const d = await extractDetails(read, inStock, aiFor(store), outside);
-    if (hasDetails(d) || isYes(text)) {
+    if (hasDetails(d) || isYes(text, outside)) {
       // An order opened from a comment: its author id is not the chat id, so the comment's own language is what is known.
-      const lang = replyLang(await buyerLang(store.id, senderId, collecting.sourceLang ?? (outside ? "en" : "ckb")), outside);
+      const known = await buyerLang(store.id, senderId, outside, collecting.sourceLang);
+      const lang = replyLang(known.lang, outside);
       // Sold out: nothing is collected or confirmed; the buyer is told, with what the shop does have.
       const gone = cp && fullySoldOut(cp) ? cp : null;
       const { reply, confirm } = gone
         ? { reply: await withAlternative(store.id, gone.id, answerText("availability", gone, store, lang, null)!, lang), confirm: false }
         : await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock);
       const waButtons = (whatsapp || telegram) && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
-      const ids = await createJobs(msg, lang, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }));
+      const ids = await createJobs(msg, lang, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }), null, known.tongue);
       // The order step names a variant that is sold out: the shop owner is told (the buyer gets no extra message).
-      await finish(msg.id, "AUTO_REPLIED", owed || gone || (cp && soldOutLabelIn(text, cp.variants)) ? "needs_you" : null, { commentType: "ORDER", language: lang, boundProductId: cp?.id ?? null });
+      await finish(msg.id, "AUTO_REPLIED", owed || gone || (cp && soldOutLabelIn(text, cp.variants)) ? "needs_you" : null, { commentType: "ORDER", language: known.tongue ?? lang, boundProductId: cp?.id ?? null });
       return ids;
     }
   }
@@ -581,9 +592,15 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const photosSent = product ? await db.outboxJob.count({ where: { id: `dmphotos_${store.id}_${senderId}_${product.id}` } }) : 0;
   // Nothing typed: what was shared is the question. A post of the shop's with a product is a question about its price.
   const asks = !text && !!shared;
-  const c: Classification | null = text
-    ? wordless(await classify(read, { channel: "dm", productName: product?.name, ai: aiFor(store) }), text, outside)
-    : asks && product ? { type: "QUESTION", intent: "price", language: await buyerLang(store.id, senderId, outside ? "en" : "ckb"), confidence: 1 } : null;
+  const kept = asks && product ? await buyerLang(store.id, senderId, outside) : null;
+  let c: Classification | null = text
+    ? wordless(await classify(read, { channel: "dm", productName: product?.name, ai: aiFor(store), ...(outside ? { outside } : {}) }), text, outside)
+    : kept ? { type: "QUESTION", intent: "price", language: kept.lang, tongue: kept.tongue, confidence: 1 } : null;
+  // Outside Iraq the English sentence that stands for a Telegram command says nothing about the buyer's language.
+  if (c && outside && requested) {
+    const known = await buyerLang(store.id, senderId, outside);
+    c = { ...c, language: known.lang, tongue: known.tongue };
+  }
   const say = replyLang(c?.language ?? "ckb", outside);
   // The type is stored, so the sweep does not look at (and pay for) this message again.
   if (late && !(c && c.confidence >= MIN_CONFIDENCE && LATE_TYPES.includes(c.type))) {
@@ -646,6 +663,9 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   let smartFlag: string | null | undefined;
   let namedId: string | null = null;
   let answerLang: Lang = (c && say) ?? (outside ? "en" : "ckb");
+  let answerTongue = c?.tongue;
+  // Outside Iraq: the buyer's stored language, when a short message answered in it did not show it. It is stored again.
+  let keptCode: string | undefined;
   // A sender who already got many answers this hour (a bot on the other side, a flood) is left to the fixed rules.
   const recentAnswers = store.aiReplies && (text || asks) && !rule.reply
     ? await db.outboxJob.count({ where: { storeId: store.id, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, createdAt: { gt: new Date(now.getTime() - 3_600_000) } } })
@@ -653,14 +673,25 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const wanted = asks || (!!text && !!c && c.confidence >= MIN_CONFIDENCE && SMART_TYPES.includes(c.type));
   if (store.aiReplies && !rule.reply && !paper && recentAnswers < 8 && wanted && !(ordering && orderId && answer)) {
     const link = !whatsapp && product ? waUrl(store.tenant, waText(product, say)) : null;
-    // A one-word message is no guide to the language: the buyer's earlier messages are.
-    // A buyer who never wrote before is Sorani by default, but for a shop outside Iraq the label of this message is the better guess.
-    const smartLang = text.length < 12 ? replyLang(await buyerLang(store.id, senderId, outside ? say : (openerLang(text) ?? "ckb")), outside) : say;
+    // A one-word message is no guide to the language: the buyer's earlier messages are. A buyer who never wrote before is Sorani by
+    // default. Outside Iraq a short message labelled with another language than English is a guide by itself.
+    let smartLang = say;
+    let smartTongue = c?.tongue;
+    let stored = false;
+    if (text.length < 12 && !outside) smartLang = replyLang((await buyerLang(store.id, senderId, outside, openerLang(text) ?? "ckb")).lang, outside);
+    else if (text.length < 12 && (!c || (say === "en" && !c.tongue))) {
+      const known = await buyerLang(store.id, senderId, outside);
+      smartLang = replyLang(known.lang, outside);
+      smartTongue = known.tongue;
+      stored = !!c;
+    }
     // A voice note reaches here as its transcript ("[audio] <words>" is what is stored): speech recognition can mishear.
-    const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, message: read, product, waLink: link, senderId, messageId: msg.id, viaVoice, ...(shared ? { shared: shared.stored } : {}) });
+    const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, tongue: smartTongue, message: read, product, waLink: link, senderId, messageId: msg.id, viaVoice, ...(shared ? { shared: shared.stored } : {}) });
     if (s) {
       answer = s.text;
       answerLang = smartLang;
+      answerTongue = smartTongue;
+      if (stored) keptCode = smartTongue ?? smartLang;
       // "unclear" is the dashboard's pile for messages the assistant could not make sense of: the buyer got a
       // polite request to say it again, and the owner can listen to the voice note on the platform.
       smartFlag = s.unclear ? "unclear" : s.needsOwner ? "needs_you" : null;
@@ -676,9 +707,11 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     }
   }
   // Instagram and Messenger only, and only where the deployment switched them on: the buttons for the questions not yet answered.
+  // Outside Iraq the buttons and the nudge follow the language the answer was written in.
+  const fixedLang = outside ? answerLang : say;
   const quickReplies =
-    !whatsapp && !waButtons && answer && product && c && autoQuickRepliesOn()
-      ? standardReplies(say, REPLY_KINDS.filter((k) => k !== c.intent && !(k === "order" && (ordering || collecting))))
+    !whatsapp && !waButtons && answer && product && c && !answerTongue && autoQuickRepliesOn()
+      ? standardReplies(fixedLang, REPLY_KINDS.filter((k) => k !== c.intent && !(k === "order" && (ordering || collecting))))
       : undefined;
   const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer, quickReplies, waButtons: answer && !rule.reply ? waButtons : undefined });
   let flag = smartFlag !== undefined ? smartFlag : decision.flag ?? (ans && !answer ? "needs_you" : null);
@@ -699,15 +732,15 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   if (!text && !shared && !product && store.aiReplies && turn?.media.some((m) => m.stored.kind === "image")) carry.short = !!(await smartShortage(store));
   // No product card is not why this one waits when the AI, which answers without a card, is used up.
   if (carry.short && flag === "no_product") flag = "ai_limit";
-  const ids = await createJobs(msg, answerLang, specs, product?.id ?? null);
+  const ids = await createJobs(msg, answerLang, specs, product?.id ?? null, answerTongue);
   // Answered a question but no order yet: one nudge in 20 h, cancelled if the buyer writes or orders first.
   if (!rule.reply && !paper && answer && product && !fullySoldOut(product) && c?.type === "QUESTION" && !(await db.order.count({ where: { storeId: store.id, buyerKey: senderId, status: { in: ["NEW", "CONFIRMED"] } } }))) {
     await db.outboxJob.create({
-      data: { storeId: store.id, messageId: msg.id, kind: "DM_FOLLOWUP", payload: { recipientId: senderId, message: { text: followupText(product.name, say) } }, recipientId: senderId, nextAttemptAt: new Date(now.getTime() + FOLLOWUP_MS) },
+      data: { storeId: store.id, messageId: msg.id, kind: "DM_FOLLOWUP", payload: { recipientId: senderId, message: { text: followupText(product.name, fixedLang) } }, recipientId: senderId, nextAttemptAt: new Date(now.getTime() + FOLLOWUP_MS) },
     }).catch((e: { code?: string }) => { if (e.code !== "P2002") throw e; });
   }
   await finish(msg.id, specs.length ? "AUTO_REPLIED" : "FLAGGED", flag, {
-    commentType: c?.type ?? null, intent: c?.intent ?? null, language: c?.language ?? null, confidence: c?.confidence ?? null, boundProductId: product?.id ?? namedId,
+    commentType: c?.type ?? null, intent: c?.intent ?? null, language: keptCode ?? c?.tongue ?? c?.language ?? null, confidence: c?.confidence ?? null, boundProductId: product?.id ?? namedId,
   });
   return ids;
 }
@@ -716,8 +749,8 @@ const COLLECT_SELECT = {
   id: true, productId: true, customerName: true, phone: true, city: true, address: true, productName: true,
   variantLabel: true, amountMinor: true, currency: true, collect: true,
 } as const;
-/** `sourceLang`: the language of the comment the order came from. */
-type CollectRow = CollectOrder & { id: string; productId: string | null; sourceLang?: Lang | null };
+/** `sourceLang`: the stored language code of the comment the order came from. */
+type CollectRow = CollectOrder & { id: string; productId: string | null; sourceLang?: string | null };
 
 /** The sold-out answer, with another product of the shop that is in stock when there is one. */
 async function withAlternative(storeId: string, notId: string, answer: string, lang: Lang): Promise<string> {
@@ -776,13 +809,18 @@ async function commentOrder(storeId: string, senderId: string, now: Date): Promi
   if (!o) return null;
   await db.order.update({ where: { id: o.id }, data: { buyerKey: senderId } });
   const source = await db.conversationMessage.findUnique({ where: { id: priv.messageId }, select: { language: true } });
-  return { ...o, sourceLang: (source?.language as Lang | null | undefined) ?? null };
+  return { ...o, sourceLang: source?.language ?? null };
 }
 
-/** The language this buyer last wrote in. */
-async function buyerLang(storeId: string, authorId: string, unknown: Lang = "ckb"): Promise<Lang> {
+/**
+ * The language this buyer last wrote in, else `unknown`: the language of the fixed phrases and, outside Iraq, their own code when there
+ * are none for it. A stored code is free text and is never used as a table key as it is.
+ */
+async function buyerLang(storeId: string, authorId: string, outside: boolean, unknown?: string | null): Promise<{ lang: Lang; tongue?: string }> {
   const m = await db.conversationMessage.findFirst({ where: { storeId, authorId, language: { not: null } }, orderBy: { createdAt: "desc" }, select: { language: true } });
-  return (m?.language as Lang | null) ?? unknown;
+  const fallback: Lang = outside ? "en" : "ckb";
+  const code = m?.language ?? unknown ?? fallback;
+  return { lang: phraseLang(code, fallback), tongue: outside ? tongueOf(code) : undefined };
 }
 
 /** Saves what the buyer gave and returns the next message: a question, the summary, or the thank-you. */
@@ -799,7 +837,8 @@ async function collectStep(store: Store, order: CollectRow, d: Details, text: st
       data: {
         customerName: next.customerName, phone: next.phone, city: next.city, address: next.address,
         variantLabel: next.variantLabel, amountMinor: next.amountMinor, currency: next.currency,
-        deliveryFeeMinor: feeFor(store, next.city), collect: next.collect,
+        // Outside Iraq a fee saved in another money than the price is left off: the order holds one currency (orders/auto.ts).
+        deliveryFeeMinor: outside && store.deliveryCurrency !== next.currency ? null : feeFor(store, next.city), collect: next.collect,
       },
     });
     return { reply, confirm: step === "confirm" };
