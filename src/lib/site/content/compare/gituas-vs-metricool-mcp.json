@@ -36,7 +36,7 @@
       },
       {
         "aspect": "Replies while Claude is closed",
-        "bot": "The paid Flows add-on automates replies on Instagram, TikTok and X. Its page does not name Facebook.",
+        "bot": "The paid Flows add-on automates replies on Instagram, TikTok and X. Its page describes no Facebook automation.",
         "gituas": "Rules you set from Claude and confirm, and automatic replies set in the app. The shop plan decides which posts are covered."
       },
       {
@@ -174,7 +174,7 @@
       },
       {
         "aspect": "وەڵام کاتێک Claude داخراوە",
-        "bot": "زیادکراوی پارەدار بە ناوی Flows وەڵام لەسەر ئینستاگرام، تیکتۆک و X ئۆتۆمات دەکات. لاپەڕەکەی ناوی فەیسبووک ناهێنێت.",
+        "bot": "زیادکراوی پارەدار بە ناوی Flows وەڵام لەسەر ئینستاگرام، تیکتۆک و X ئۆتۆمات دەکات. لاپەڕەکەی هیچ ئۆتۆماتێکی فەیسبووک باس ناکات.",
         "gituas": "ڕێسایەک کە لە Claude ـەوە دایدەنێیت و پشتڕاستی دەکەیتەوە، و وەڵامی خۆکار کە لە ئەپەکەدا ڕێکدەخرێت. پلانی دوکان دیاری دەکات کام پۆستانە دەگرێتەوە."
       },
       {
@@ -312,7 +312,7 @@
       },
       {
         "aspect": "الردود وClaude مغلق",
-        "bot": "إضافة Flows المدفوعة تؤتمت الردود على إنستغرام وتيك توك وX. ولا تذكر صفحتها فيسبوك.",
+        "bot": "إضافة Flows المدفوعة تؤتمت الردود على إنستغرام وتيك توك وX. ولا تصف صفحتها أي أتمتة على فيسبوك.",
         "gituas": "قواعد تضعها من Claude وتؤكدها، وردود تلقائية تُضبط في التطبيق. وخطة المتجر تحدد المنشورات المشمولة."
       },
       {

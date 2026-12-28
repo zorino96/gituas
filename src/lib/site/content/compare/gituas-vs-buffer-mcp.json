@@ -42,11 +42,11 @@
       {
         "aspect": "Publishing from Claude",
         "bot": "Save a draft, add to the queue, pick an exact time or publish now, and rewrite, reschedule or delete queued posts.",
-        "gituas": "Publish now, or schedule Facebook and Instagram from 10 minutes to 30 days ahead. A queued post is cancelled in the app, not from Claude. On TikTok you press Post yourself."
+        "gituas": "Publish now, or schedule Facebook and Instagram from 10 minutes to 30 days ahead. Telegram posts and YouTube uploads can be given a time too. A queued post is cancelled in the app, not from Claude. On TikTok you press Post yourself."
       },
       {
         "aspect": "Free plan",
-        "bot": "Up to 3 channels, 10 scheduled posts per channel at a time, the comment inbox and the MCP server (buffer.com/pricing).",
+        "bot": "Up to 3 channels, 10 scheduled posts per channel at a time, the comment inbox and the MCP server (buffer.com/pricing, buffer.com/mcp).",
         "gituas": "Accounts per platform: {cap:FREE}. Through AI apps, {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month."
       },
       {
@@ -83,7 +83,7 @@
           "You connect your Facebook Page or Instagram professional account to Gituas, then add Gituas in Claude from Settings, Connectors, Browse connectors. Ask which comments are still unanswered and Claude reads them live from Meta: on your latest posts, or on one post when you give its link. The posts do not have to be published through Gituas, because it reads the account itself.",
           "Claude drafts the replies. Gituas tells it to show you the text and wait for your yes before anything is sent. It can answer many comments in one batch, hide a comment, or send the commenter one private message, which Meta allows within 7 days of the comment. Messages on Messenger, Instagram and WhatsApp can be answered within 24 hours of the person's last message.",
           "For answers that should go on while Claude is closed, there are automatic replies and rules that run on Gituas's servers. Claude shows you a rule word for word before you confirm it. On the Free plan these cover only your newest posts, and the AI that sorts incoming comments and messages for them draws on a small monthly allowance.",
-          "Two limits to know first: a reply sent this way cannot be undone through Gituas, and Gituas may remove links, phone numbers and @handles from text written through an AI app."
+          "Two things to know first: a reply is public the moment it is sent, so read the draft before you say yes, and Gituas may remove links, phone numbers and @handles from text written through an AI app."
         ]
       },
       {
@@ -185,11 +185,11 @@
       {
         "aspect": "بڵاوکردنەوە لە Claude ـەوە",
         "bot": "پاشەکەوتکردنی ڕەشنووس، زیادکردن بۆ ڕیز، دیاریکردنی کاتێکی ورد یان بڵاوکردنەوەی دەستبەجێ، و دووبارە نووسینەوە، گۆڕینی کات یان سڕینەوەی پۆستی ناو ڕیز.",
-        "gituas": "دەستبەجێ بڵاویبکەرەوە، یان پۆستی فەیسبووک و ئینستاگرام لە ١٠ خولەکەوە تا ٣٠ ڕۆژ پێشوەخت کاتبەند بکە. پۆستی ناو ڕیز لە ئەپەکەدا هەڵدەوەشێنرێتەوە، نەک لە Claude ـەوە. لە تیکتۆک خۆت دوگمەی Post دادەگریت."
+        "gituas": "دەستبەجێ بڵاویبکەرەوە، یان پۆستی فەیسبووک و ئینستاگرام لە ١٠ خولەکەوە تا ٣٠ ڕۆژ پێشوەخت کاتبەند بکە. پۆستی تێلیگرام و ڤیدیۆی یوتیوبیش دەتوانرێت کاتیان بۆ دابنرێت. پۆستی ناو ڕیز لە ئەپەکەدا هەڵدەوەشێنرێتەوە، نەک لە Claude ـەوە. لە تیکتۆک خۆت دوگمەی Post دادەگریت."
       },
       {
         "aspect": "پلانی بەخۆڕایی",
-        "bot": "تا ٣ کەناڵ، ١٠ پۆستی کاتبەندکراو بۆ هەر کەناڵێک لە یەک کاتدا، سندووقی کۆمێنت و سێرڤەری MCP (buffer.com/pricing).",
+        "bot": "تا ٣ کەناڵ، ١٠ پۆستی کاتبەندکراو بۆ هەر کەناڵێک لە یەک کاتدا، سندووقی کۆمێنت و سێرڤەری MCP (buffer.com/pricing، buffer.com/mcp).",
         "gituas": "ئەکاونت بۆ هەر پلاتفۆرمێک: {cap:FREE}. لە ئەپی AI ـەوە مانگانە {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە."
       },
       {
@@ -216,7 +216,7 @@
       {
         "h2": "Buffer چی لە گیتواس باشتر دەکات؟",
         "paragraphs": [
-          "Buffer تۆڕی زیاتر دەگرێتەوە: LinkedIn، X، Threads، Pinterest، Bluesky، Mastodon، Google Business Profile و Substack لە گیتواسدا نین. لە ئەپی AI ـەوە دەتوانێت پۆستی ناو ڕیز دووبارە بنووسێتەوە، کاتیان بگۆڕێت و بیانسڕێتەوە، تەختەی بیرۆکە و قاڵبی پۆست ڕابگرێت، و لەسەر کەناڵێک بۆ ماوەی تا ٣٦٥ ڕۆژ ڕاپۆرت بدات. لە پلانی بەخۆڕاییدا ئەو ماوەیە دەبێت لە ٣١ ڕۆژی ڕابردووەوە دەستپێبکات. گیتواس تەختەی بیرۆکە و قاڵبی پۆستی نییە، و هێشتا ناتوانێت پۆستی تیکتۆک کاتبەند بکات.",
+          "Buffer تۆڕی زیاتر دەگرێتەوە: LinkedIn، X، Threads، Pinterest، Bluesky، Mastodon، Google Business Profile و Substack لە گیتواسدا نین. لە ئەپی AI ـەوە دەتوانێت پۆستی ناو ڕیز دووبارە بنووسێتەوە، کاتیان بگۆڕێت و بیانسڕێتەوە، تەختەی بیرۆکە و قاڵبی پۆست ڕابگرێت، و لەسەر کەناڵێک بۆ ماوەی تا ٣٦٥ ڕۆژ ڕاپۆرت بدات. لە پلانی بەخۆڕاییدا ئەو ماوەیە دەبێت لە ناو ٣١ ڕۆژی ڕابردوودا دەست پێ بکات. گیتواس تەختەی بیرۆکە و قاڵبی پۆستی نییە، و هێشتا ناتوانێت پۆستی تیکتۆک کاتبەند بکات.",
           "سندووقی کۆمێنتی Buffer شوێنی زیاتریش دەگرێتەوە. گیتواس کۆمێنتی فەیسبووک و ئینستاگرام دەخوێنێتەوە و وەڵامیان دەداتەوە. کۆمێنتی تیکتۆک، یوتیوب و LinkedIn ناخوێنێتەوە و وەڵامیان ناداتەوە."
         ]
       },
@@ -226,7 +226,7 @@
           "پەیجی فەیسبووک یان ئەکاونتی پیشەیی ئینستاگرامەکەت بە گیتواسەوە دەبەستیتەوە، پاشان لە Claude ـدا لە Settings، Connectors، Browse connectors گیتواس زیاد دەکەیت. بپرسە کام کۆمێنتانە هێشتا بێوەڵامن، و Claude ڕاستەوخۆ لە Meta دەیانخوێنێتەوە: لە نوێترین پۆستەکانت، یان لە یەک پۆست کاتێک لینکەکەی دەدەیت. مەرج نییە پۆستەکان بە گیتواس بڵاوکرابنەوە، چونکە خودی ئەکاونتەکە دەخوێنێتەوە.",
           "Claude وەڵامەکان ئامادە دەکات. گیتواس پێی دەڵێت دەقەکەت پیشان بدات و پێش ناردنی هەر شتێک چاوەڕێی بەڵێی تۆ بکات. دەتوانێت بە یەک کۆمەڵ وەڵامی زۆر کۆمێنت بداتەوە، کۆمێنتێک بشارێتەوە، یان یەک نامەی تایبەت بۆ کۆمێنتنووس بنێرێت، کە Meta تەنها لە ماوەی ٧ ڕۆژی دوای کۆمێنتەکە ڕێگەی پێ دەدات. نامەکانی ماسنجەر، ئینستاگرام و واتساپ لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کەسەکە وەڵام دەدرێنەوە.",
           "بۆ ئەو وەڵامانەی دەبێت کاتێک Claude داخراوە بەردەوام بن، وەڵامی خۆکار و یاساکان هەن کە لەسەر سێرڤەرەکانی گیتواس کار دەکەن. Claude پێش ئەوەی پشتڕاستی بکەیتەوە، یاساکە وشە بە وشە پیشان دەدات. لە پلانی بەخۆڕاییدا ئەمانە تەنها نوێترین پۆستەکانت دەگرنەوە، و ئەو AI ـەی کۆمێنت و نامە هاتووەکان بۆیان پۆلێن دەکات لە بڕێکی بچووکی مانگانە خەرج دەکات.",
-          "دوو سنوور کە پێشوەخت بیزانیت: وەڵامێک کە بەم ڕێگایە نێردرا لە گیتواسەوە ناگەڕێندرێتەوە، و گیتواس ڕەنگە لینک، ژمارەی مۆبایل و @ناو لە دەقێک لاببات کە لە ئەپی AI ـەوە نووسراوە."
+          "دوو شت کە پێشوەخت بیزانیت: وەڵام هەر کە نێردرا بۆ هەمووان دیارە، بۆیە پێش ئەوەی بڵێیت بەڵێ دەقەکە بخوێنەوە، و گیتواس ڕەنگە لینک، ژمارەی مۆبایل و @ناو لە دەقێک لاببات کە لە ئەپی AI ـەوە نووسراوە."
         ]
       },
       {
@@ -328,11 +328,11 @@
       {
         "aspect": "النشر من Claude",
         "bot": "حفظ مسودة، أو إضافة إلى الطابور، أو تحديد وقت دقيق، أو النشر الآن، وإعادة كتابة المنشورات المنتظرة أو تغيير موعدها أو حذفها.",
-        "gituas": "النشر الآن، أو جدولة فيسبوك وإنستغرام من ١٠ دقائق إلى ٣٠ يوماً مقدماً. المنشور المنتظر يُلغى من التطبيق لا من Claude. وعلى تيك توك تضغط زر Post بنفسك."
+        "gituas": "النشر الآن، أو جدولة فيسبوك وإنستغرام من ١٠ دقائق إلى ٣٠ يوماً مقدماً. ويمكن تحديد موعد لمنشورات تيليغرام ومقاطع يوتيوب أيضاً. المنشور المنتظر يُلغى من التطبيق لا من Claude. وعلى تيك توك تضغط زر Post بنفسك."
       },
       {
         "aspect": "الخطة المجانية",
-        "bot": "حتى ٣ قنوات، و١٠ منشورات مجدولة لكل قناة في الوقت الواحد، وصندوق التعليقات وخادم MCP (buffer.com/pricing).",
+        "bot": "حتى ٣ قنوات، و١٠ منشورات مجدولة لكل قناة في الوقت الواحد، وصندوق التعليقات وخادم MCP (buffer.com/pricing وbuffer.com/mcp).",
         "gituas": "الحسابات لكل منصة: {cap:FREE}. ومن تطبيقات الذكاء الاصطناعي شهرياً {mcpFree} منشوراً و{mcpFreeReplies} رداً على تعليق و{mcpFreeMessages} رسالة."
       },
       {
@@ -369,7 +369,7 @@
           "تربط صفحة فيسبوك أو حساب إنستغرام الاحترافي بـ Gituas، ثم تضيف Gituas في Claude من Settings ثم Connectors ثم Browse connectors. اسأل عن التعليقات التي لم يُرد عليها، فيقرؤها Claude مباشرة من Meta: على أحدث منشوراتك، أو على منشور واحد حين تعطيه رابطه. لا يشترط أن تكون المنشورات قد نُشرت عبر Gituas، لأنه يقرأ الحساب نفسه.",
           "يصوغ Claude الردود. ويطلب منه Gituas أن يعرض عليك النص وينتظر موافقتك قبل إرسال أي شيء. ويستطيع الرد على تعليقات كثيرة دفعة واحدة، وإخفاء تعليق، أو إرسال رسالة خاصة واحدة لصاحب التعليق، وتسمح بها Meta خلال ٧ أيام من التعليق. أما رسائل ماسنجر وإنستغرام وواتساب فيمكن الرد عليها خلال ٢٤ ساعة من آخر رسالة للشخص.",
           "وللردود التي يجب أن تستمر وClaude مغلق، هناك ردود تلقائية وقواعد تعمل على خوادم Gituas. يعرض عليك Claude القاعدة كلمة كلمة قبل أن تؤكدها. في الخطة المجانية لا تشمل هذه سوى أحدث منشوراتك، والذكاء الاصطناعي الذي يصنّف التعليقات والرسائل الواردة لها يستهلك من رصيد شهري صغير.",
-          "وحدّان يجب أن تعرفهما: الرد المرسل بهذه الطريقة لا يمكن التراجع عنه عبر Gituas، وقد يحذف Gituas الروابط وأرقام الهواتف وأسماء @ من نص كُتب عبر تطبيق ذكاء اصطناعي."
+          "وأمران يجب أن تعرفهما: يصبح الرد علنياً لحظة إرساله، فاقرأ المسودة قبل أن توافق، وقد يحذف Gituas الروابط وأرقام الهواتف وأسماء @ من نص كُتب عبر تطبيق ذكاء اصطناعي."
         ]
       },
       {

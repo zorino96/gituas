@@ -82,7 +82,8 @@
   "related": [
     "answer-facebook-page-comments-with-claude",
     "send-whatsapp-messages-from-claude",
-    "schedule-instagram-facebook-posts-from-claude"
+    "schedule-instagram-facebook-posts-from-claude",
+    "reply-to-instagram-dms-with-claude"
   ],
   "steps": [
     {

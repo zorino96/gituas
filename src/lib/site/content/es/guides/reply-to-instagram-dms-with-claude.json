@@ -40,10 +40,10 @@
     {
       "h2": "Cómo va una sesión",
       "paragraphs": [
-        "Empieza leyendo: «¿Quién espera respuesta en Instagram?» Claude lista las últimas conversaciones cuyo último mensaje es de la otra persona, hasta 25 por vez, y dice cuáles ya pasaron las 24 horas. Pídele que abra una para leer sus mensajes recientes.",
+        "Empieza leyendo: «¿Quién espera respuesta en Instagram?» Claude lee los diez chats de Instagram más recientes, lista aquellos cuyo último mensaje es de la otra persona y dice cuáles ya pasaron las 24 horas. Pídele que abra una para leer sus mensajes recientes.",
         "Después dile qué contestar con tus palabras: «Dile que el azul está disponible, dale el precio y pregúntale en qué ciudad está.» Claude escribe un borrador en el idioma del cliente y te lo muestra. Cambias lo que quieras. Cuando dices que sí, lo envía.",
         "Un cliente puede mandar una nota de voz o una foto. Pídele a Claude que la abra: la nota de voz vuelve como texto (usa un poco del cupo de IA de tu plan) y la foto se le muestra a Claude. Una publicación compartida o una respuesta a una historia puede no traer nada que abrir, así que míralas en Instagram.",
-        "Puedes enviar texto de hasta 1.000 caracteres, hasta 13 botones de respuesta rápida, una foto o un video que subiste, o una publicación tuya como tarjeta. Gituas puede quitar enlaces, teléfonos y @usuarios de un mensaje enviado así, incluso los que tú escribiste, así que manda tu enlace de pedido desde Instagram o desde el chat dentro de la app de Gituas."
+        "Puedes enviar texto de unos 1.000 caracteres como máximo, hasta 13 botones de respuesta rápida, una foto o un video que subiste, o una publicación tuya como tarjeta. Gituas puede quitar enlaces, teléfonos y @usuarios de un mensaje enviado así, incluso los que tú escribiste, así que manda tu enlace de pedido desde Instagram o desde el chat dentro de la app de Gituas."
       ]
     },
     {
