@@ -7,17 +7,21 @@ import { aeoFor, aeoUpdated, guideAllowsAeoHowTo, latestDate } from "@/lib/site/
 import { CLAUDE_DIRECTORY_URL } from "@/lib/mcp/public-info";
 import { CHROME } from "@/lib/site/chrome";
 import { CONTENT_UPDATED, featureFor, guidesFor, mcpHubFor, mcpUiFor } from "@/lib/site/content";
+import { hasPage } from "@/lib/site/coverage";
 import { FEATURE_GUIDE, FEATURE_PAGE, GUIDE_FEATURES } from "@/lib/site/feature-guides";
-import { sitePath, type SiteLang } from "@/lib/site/langs";
+import { isSiteLang, sitePath, type PublicLang } from "@/lib/site/langs";
 import { numberIn, usdIn, type PricingFacts } from "@/lib/site/pricing";
 import type { Guide, Landing, Qa } from "@/lib/site/types";
 import { ku as kuDigits } from "@/lib/site/digits";
 import { AeoSection, Definition, RelatedAnswers } from "./aeo-views";
+import { PageLink, signupHref } from "./page-link";
 import { DemoSlot, TestimonialCards, TrustBar } from "./proof-views";
 
+const DATE_LOCALE: Record<PublicLang, string> = { en: "en-GB", ku: "ckb-IQ", ar: "ar-IQ", es: "es-419", pt: "pt-BR" };
+
 /** "14 October 2026" in the page's language, for an ISO date. */
-export const dateLabel = (lang: SiteLang, iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === "en" ? "en-GB" : lang === "ku" ? "ckb-IQ" : "ar-IQ", {
+export const dateLabel = (lang: PublicLang, iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(DATE_LOCALE[lang], {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -25,7 +29,10 @@ export const dateLabel = (lang: SiteLang, iso: string) =>
   });
 
 /** The date the prices and limits on the page were last checked. */
-const checkedDate = (lang: SiteLang) => dateLabel(lang, CONTENT_UPDATED);
+const checkedDate = (lang: PublicLang) => dateLabel(lang, CONTENT_UPDATED);
+
+/** A step's number: Arabic-Indic digits only where the page is written in that script. */
+const stepDigit = (lang: PublicLang, n: number) => (lang === "ku" || lang === "ar" ? kuDigits(String(n)) : n);
 
 export function Faq({ title, items }: { title: string; items: Qa[] }) {
   return (
@@ -44,11 +51,11 @@ export function Faq({ title, items }: { title: string; items: Qa[] }) {
 }
 
 /** A price on a card: US dollars only. */
-function Price({ lang, usd }: { lang: SiteLang; usd: number }) {
+function Price({ lang, usd }: { lang: PublicLang; usd: number }) {
   return <strong>{usdIn(lang, usd)}</strong>;
 }
 
-export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: PricingFacts; compact?: boolean }) {
+export function PlanCards({ lang, facts, compact }: { lang: PublicLang; facts: PricingFacts; compact?: boolean }) {
   const c = CHROME[lang].pricing;
   return (
     <div className={`site-plans${compact ? " compact" : ""}`}>
@@ -66,7 +73,7 @@ export function PlanCards({ lang, facts, compact }: { lang: SiteLang; facts: Pri
   );
 }
 
-export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing: Landing; facts: PricingFacts }) {
+export function LandingView({ lang, landing, facts }: { lang: PublicLang; landing: Landing; facts: PricingFacts }) {
   const c = CHROME[lang];
   const aeo = aeoFor(lang, "home");
   // Landing-only block (plain words); /mcp and /connect-ai keep the technical text.
@@ -80,13 +87,14 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
           <p className="site-lead">{landing.lead}</p>
           {aeo.definition ? <Definition def={aeo.definition} /> : <p className="site-definition" id="definition">{landing.definition}</p>}
           <div className="site-cta">
-            <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
+            <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
               {c.cta.start}
             </Link>
-            <Link href={sitePath(lang, "/pricing")} className="site-btn quiet big">
+            <PageLink lang={lang} path="/pricing" className="site-btn quiet big">
               {c.nav.pricing}
-            </Link>
+            </PageLink>
           </div>
+          {c.appNote && <p className="site-note">{c.appNote}</p>}
         </div>
       </section>
 
@@ -105,7 +113,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
           {landing.steps.map((s, i) => (
             <li key={s.title}>
               <span className="site-step-n" aria-hidden="true">
-                {lang === "en" ? i + 1 : kuDigits(String(i + 1))}
+                {stepDigit(lang, i + 1)}
               </span>
               <h3>{s.title}</h3>
               <p>{s.body}</p>
@@ -119,8 +127,8 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
         <h2 id="features-h">{c.sections.features}</h2>
         <div className="site-features">
           {landing.features.map((f, i) => {
-            const slug = FEATURE_GUIDE[i];
-            const page = FEATURE_PAGE[i];
+            const slug = FEATURE_GUIDE[i] && hasPage(lang, `/guides/${FEATURE_GUIDE[i]}`) ? FEATURE_GUIDE[i] : null;
+            const page = FEATURE_PAGE[i] && hasPage(lang, `/features/${FEATURE_PAGE[i]}`) ? FEATURE_PAGE[i] : null;
             return (
               <article key={f.title} className="site-feature">
                 <h3>{f.title}</h3>
@@ -145,7 +153,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
             );
           })}
         </div>
-        {trust && (
+        {trust && hasPage(lang, "/guides/ai-replies-without-inventing-prices") && (
           <p className="site-more">
             {trust.text}{" "}
             <Link href={sitePath(lang, "/guides/ai-replies-without-inventing-prices")} className="site-link">
@@ -159,7 +167,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
         <h2 id="mcp-h">{mcpBlock?.title ?? mcpHubFor(lang).title}</h2>
         <p className="site-prose-lead">{mcpBlock?.body ?? mcpHubFor(lang).answer}</p>
         <p className="site-more">
-          <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp} →</Link> <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi} →</Link> <Link href={sitePath(lang, "/facts")}>{c.nav.facts} →</Link>
+          <PageLink lang={lang} path="/mcp">{c.nav.mcp} →</PageLink> <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi} →</PageLink> <PageLink lang={lang} path="/facts">{c.nav.facts} →</PageLink>
         </p>
         <p className="site-more">
           <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener" className="site-directory-chip" data-claude-directory="">
@@ -190,7 +198,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
           ))}
         </div>
         <p className="site-more">
-          <Link href={sitePath(lang, "/guides")}>{c.nav.guides} →</Link>
+          <PageLink lang={lang} path="/guides">{c.nav.guides} →</PageLink>
         </p>
       </section>
 
@@ -205,7 +213,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
           {landing.outside.steps.map((s, i) => (
             <li key={s.title}>
               <span className="site-step-n" aria-hidden="true">
-                {lang === "en" ? i + 1 : kuDigits(String(i + 1))}
+                {stepDigit(lang, i + 1)}
               </span>
               <h3>{s.title}</h3>
               <p>{s.body}</p>
@@ -213,7 +221,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
           ))}
         </ol>
         <p className="site-more">
-          <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp} →</Link> <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi} →</Link>
+          <PageLink lang={lang} path="/mcp">{c.nav.mcp} →</PageLink> <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi} →</PageLink>
         </p>
       </section>
 
@@ -224,7 +232,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
         <p className="site-note">{landing.pricing.note}</p>
         <p className="site-note">{c.pricing.checked(checkedDate(lang))}</p>
         <p className="site-more">
-          <Link href={sitePath(lang, "/pricing")}>{c.sections.more} →</Link>
+          <PageLink lang={lang} path="/pricing">{c.sections.more} →</PageLink>
         </p>
       </section>
 
@@ -236,7 +244,7 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
         <div className="site-wrap">
           <h2>{landing.closing.title}</h2>
           <p>{landing.closing.body}</p>
-          <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
+          <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
             {c.cta.startFree}
           </Link>
         </div>
@@ -245,9 +253,9 @@ export function LandingView({ lang, landing, facts }: { lang: SiteLang; landing:
   );
 }
 
-export function GuidesIndexView({ lang }: { lang: SiteLang }) {
+export function GuidesIndexView({ lang }: { lang: PublicLang }) {
   const c = CHROME[lang];
-  const guides = guidesFor(lang);
+  const guides = guidesFor(lang).filter((g) => hasPage(lang, `/guides/${g.slug}`));
   return (
     <section className="site-section site-wrap">
       <h1>{c.guides.title}</h1>
@@ -269,16 +277,20 @@ export function GuidesIndexView({ lang }: { lang: SiteLang }) {
   );
 }
 
-export function GuideView({ lang, guide }: { lang: SiteLang; guide: Guide }) {
+export function GuideView({ lang, guide }: { lang: PublicLang; guide: Guide }) {
   const c = CHROME[lang];
-  const related = guidesFor(lang).filter((g) => guide.related.includes(g.slug));
+  const related = guidesFor(lang).filter((g) => guide.related.includes(g.slug) && hasPage(lang, `/guides/${g.slug}`));
+  // Feature pages exist only in the full languages.
+  const features = isSiteLang(lang)
+    ? (GUIDE_FEATURES[guide.slug] ?? []).filter((s) => hasPage(lang, `/features/${s}`)).map((slug) => ({ slug, h1: featureFor(lang, slug)?.h1 }))
+    : [];
   const aeo = aeoFor(lang, `guides/${guide.slug}`);
   const updated = latestDate(guide.updated ?? CONTENT_UPDATED, aeoUpdated(`guides/${guide.slug}`));
   const date = dateLabel(lang, updated);
   return (
     <article className="site-section site-wrap site-article">
       <nav className="site-crumbs" aria-label="Breadcrumb">
-        <Link href={sitePath(lang)}>{c.home}</Link> <span aria-hidden="true">/</span> <Link href={sitePath(lang, "/guides")}>{c.guides.title}</Link>
+        <PageLink lang={lang} path="">{c.home}</PageLink> <span aria-hidden="true">/</span> <PageLink lang={lang} path="/guides">{c.guides.title}</PageLink>
       </nav>
       <h1>{guide.title}</h1>
       <p className="site-updated">
@@ -343,22 +355,26 @@ export function GuideView({ lang, guide }: { lang: SiteLang; guide: Guide }) {
       <section>
         <h2>{mcpUiFor(lang).moreTitle}</h2>
         <ul>
-          {(GUIDE_FEATURES[guide.slug] ?? []).map((slug) => (
-            <li key={slug}>
-              <Link href={sitePath(lang, `/features/${slug}`)}>{featureFor(lang, slug)?.h1}</Link>
+          {features.map((f) => (
+            <li key={f.slug}>
+              <Link href={sitePath(lang, `/features/${f.slug}`)}>{f.h1}</Link>
             </li>
           ))}
-          <li>
-            <Link href={sitePath(lang, "/mcp")}>{mcpHubFor(lang).title}</Link>
-          </li>
-          <li>
-            <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi}</Link>
-          </li>
+          {hasPage(lang, "/mcp") && (
+            <li>
+              <Link href={sitePath(lang, "/mcp")}>{mcpHubFor(lang).title}</Link>
+            </li>
+          )}
+          {hasPage(lang, "/connect-ai") && (
+            <li>
+              <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi}</Link>
+            </li>
+          )}
         </ul>
       </section>
 
       <div className="site-article-cta">
-        <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
+        <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
           {c.cta.startFree}
         </Link>
       </div>
@@ -366,7 +382,7 @@ export function GuideView({ lang, guide }: { lang: SiteLang; guide: Guide }) {
   );
 }
 
-export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFacts }) {
+export function PricingView({ lang, facts }: { lang: PublicLang; facts: PricingFacts }) {
   const c = CHROME[lang].pricing;
   const r = c.rows;
   const plans = facts.plans;
@@ -383,6 +399,7 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
       <section className="site-section site-wrap">
         <h1>{c.title}</h1>
         <p className="site-lead">{c.intro(facts)}</p>
+        {CHROME[lang].appNote && <p className="site-note">{CHROME[lang].appNote}</p>}
         <AeoSection lang={lang} aeo={aeoFor(lang, "pricing")} />
         <h2 className="site-visually-hidden">{CHROME[lang].sections.plans}</h2>
         <PlanCards lang={lang} facts={facts} />
@@ -451,7 +468,7 @@ export function PricingView({ lang, facts }: { lang: SiteLang; facts: PricingFac
       </div>
       <section className="site-closing">
         <div className="site-wrap">
-          <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
+          <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
             {CHROME[lang].cta.startFree}
           </Link>
         </div>

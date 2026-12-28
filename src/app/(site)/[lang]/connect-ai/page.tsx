@@ -59,6 +59,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
       <section className="site-section site-wrap site-article">
         <h1>{c.title}</h1>
         <p>{c.intro}</p>
+        {chrome.appNote && <p className="site-note">{chrome.appNote}</p>}
         {chrome.appNote && <p>{chrome.appNote}</p>}
         <ClaudeDirectoryBadge lang={lang} />
         <AlsoListed lang={lang} />

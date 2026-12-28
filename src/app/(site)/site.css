@@ -25,7 +25,9 @@
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-.site[data-lang="en"] {
+.site[data-lang="en"],
+.site[data-lang="es"],
+.site[data-lang="pt"] {
   --sans: var(--font-instrument), system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: var(--font-fraunces), Georgia, "Times New Roman", serif;
 }
@@ -66,6 +68,10 @@
   .site-nav { order: 5; width: 100%; margin: 0; justify-content: space-between; }
   .site-langs { margin-inline-start: 0; }
   .site-head-cta { margin-inline-start: auto; }
+  /* five language names are wider than a phone: tighter, and a second line on the narrowest ones */
+  .site-langs { flex-wrap: wrap; }
+  .site-langs:has(a:nth-child(4)) { gap: 2px; }
+  .site-langs:has(a:nth-child(4)) a { padding-inline: 6px; }
 }
 
 /* buttons */

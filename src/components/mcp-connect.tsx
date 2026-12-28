@@ -3,14 +3,15 @@
 import { useState } from "react";
 
 import type { Lang } from "@/lib/i18n/lang";
-import { mcpWords } from "@/lib/i18n/mcp-words";
+import { mcpWords, type McpWords } from "@/lib/i18n/mcp-words";
 import { antigravitySnippet, CLAUDE_LISTING, claudeCodeCommand, cursorLink, opencodeCommand, jsonSnippet, jsonSnippetWithKey, MCP_URL, vscodeLink } from "@/lib/mcp/connect-links";
 
 type Item = { id: string; name: string; steps: string; value?: string; open?: string; note?: string };
 
 /** "Connect your AI" block: one row per app with a copy or one-click open button. Shared by the public guide and Settings. */
-export function McpConnect({ lang, btn = "site-btn quiet", headingTag = "h2" }: { lang: Lang; btn?: string; headingTag?: "h2" | "p" }) {
-  const w = mcpWords(lang).connect;
+export function McpConnect({ lang, words, btn = "site-btn quiet", headingTag = "h2" }: { lang: Lang; words?: McpWords["connect"]; btn?: string; headingTag?: "h2" | "p" }) {
+  // Spanish and Portuguese are website languages only, so their pages hand the words in.
+  const w = words ?? mcpWords(lang).connect;
   const [done, setDone] = useState<string | null>(null);
   const Heading = headingTag;
 

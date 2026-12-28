@@ -4,15 +4,21 @@ import "@/app/(site)/site.css";
 import { gmFontVars } from "@/app/app/fonts";
 import { dirOf } from "@/lib/i18n/lang";
 import { CHROME } from "@/lib/site/chrome";
-import { DOC_LANG, SITE_TO_LANG, sitePath, type SiteLang } from "@/lib/site/langs";
+import { hasPage } from "@/lib/site/coverage";
+import { DOC_LANG, isSiteLang, SITE_TO_LANG, sitePath, type PublicLang } from "@/lib/site/langs";
 import { SOCIAL_PROFILES } from "@/lib/site/profiles";
 import { HtmlLang } from "./html-lang";
 import { LangLinks } from "./lang-links";
+import { PageLink, signupHref } from "./page-link";
 
 /** The frame of every public page: header with the language links, the page, a footer with the legal links. */
-export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.ReactNode }) {
+export function SiteFrame({ lang, children }: { lang: PublicLang; children: React.ReactNode }) {
   const c = CHROME[lang];
   const home = sitePath(lang);
+  // The legal pages are published in English at the root; only Kurdish and Arabic have translations.
+  const full = isSiteLang(lang);
+  const legal = (path: "/privacy" | "/terms" | "/data-deletion") => (lang === "en" || !full ? path : sitePath(lang, path));
+  const legalLang = full ? undefined : "en";
 
   return (
     <div className={`site ${gmFontVars}`} dir={dirOf(SITE_TO_LANG[lang])} lang={DOC_LANG[lang]} data-lang={lang}>
@@ -28,17 +34,17 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
             <span>{c.brand}</span>
           </Link>
           <nav className="site-nav" aria-label="Main">
-            <Link href={`${home}#features`}>{c.nav.features}</Link>
-            <Link href={sitePath(lang, "/guides")}>{c.nav.guides}</Link>
-            <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp}</Link>
-            <Link href={sitePath(lang, "/pricing")}>{c.nav.pricing}</Link>
+            {hasPage(lang, "") && <Link href={`${home}#features`}>{c.nav.features}</Link>}
+            <PageLink lang={lang} path="/guides">{c.nav.guides}</PageLink>
+            <PageLink lang={lang} path="/mcp">{c.nav.mcp}</PageLink>
+            <PageLink lang={lang} path="/pricing">{c.nav.pricing}</PageLink>
           </nav>
           <LangLinks current={lang} />
           <div className="site-head-cta">
             <Link href="/login?next=/app" className="site-btn quiet" prefetch={false}>
               {c.nav.signIn}
             </Link>
-            <Link href="/signup?next=/app" className="site-btn" prefetch={false}>
+            <Link href={signupHref(lang)} className="site-btn" prefetch={false}>
               {c.nav.start}
             </Link>
           </div>
@@ -55,19 +61,26 @@ export function SiteFrame({ lang, children }: { lang: SiteLang; children: React.
           </div>
           <nav aria-label={c.footer.product}>
             <p className="site-foot-h">{c.footer.product}</p>
-            <Link href={`${home}#features`}>{c.nav.features}</Link>
-            <Link href={sitePath(lang, "/guides")}>{c.nav.guides}</Link>
-            <Link href={sitePath(lang, "/pricing")}>{c.nav.pricing}</Link>
-            <Link href={sitePath(lang, "/about")}>{c.nav.about}</Link>
-            <Link href={sitePath(lang, "/mcp")}>{c.nav.mcp}</Link>
-            <Link href={sitePath(lang, "/connect-ai")}>{c.footer.connectAi}</Link>
-            <Link href={sitePath(lang, "/facts")}>{c.nav.facts}</Link>
+            {hasPage(lang, "") && <Link href={`${home}#features`}>{c.nav.features}</Link>}
+            <PageLink lang={lang} path="/guides">{c.nav.guides}</PageLink>
+            <PageLink lang={lang} path="/pricing">{c.nav.pricing}</PageLink>
+            <PageLink lang={lang} path="/about">{c.nav.about}</PageLink>
+            <PageLink lang={lang} path="/mcp">{c.nav.mcp}</PageLink>
+            <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi}</PageLink>
+            <PageLink lang={lang} path="/facts">{c.nav.facts}</PageLink>
           </nav>
           <nav aria-label={c.footer.legal}>
             <p className="site-foot-h">{c.footer.legal}</p>
-            <Link href={lang === "en" ? "/privacy" : sitePath(lang, "/privacy")}>{c.footer.privacy}</Link>
-            <Link href={lang === "en" ? "/terms" : sitePath(lang, "/terms")}>{c.footer.terms}</Link>
-            <Link href={lang === "en" ? "/data-deletion" : sitePath(lang, "/data-deletion")}>{c.footer.dataDeletion}</Link>
+            <Link href={legal("/privacy")} hrefLang={legalLang}>
+              {c.footer.privacy}
+            </Link>
+            <Link href={legal("/terms")} hrefLang={legalLang}>
+              {c.footer.terms}
+            </Link>
+            <Link href={legal("/data-deletion")} hrefLang={legalLang}>
+              {c.footer.dataDeletion}
+            </Link>
+            {c.legalNote && <p className="site-foot-note">{c.legalNote}</p>}
           </nav>
         </div>
         {SOCIAL_PROFILES.length > 0 && (

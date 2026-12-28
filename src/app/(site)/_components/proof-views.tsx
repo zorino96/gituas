@@ -3,14 +3,18 @@
 // No structured data (Review, AggregateRating) is written for any of this.
 
 import { DEMO_VIDEO, TESTIMONIALS, TRUST_METRICS, type DemoVideo, type Testimonial, type TrustMetric } from "@/lib/site/proof";
-import type { SiteLang } from "@/lib/site/langs";
+import { DEMO_STEPS_ES } from "@/lib/site/chrome.es";
+import { DEMO_STEPS_PT } from "@/lib/site/chrome.pt";
+import type { PublicLang } from "@/lib/site/langs";
 
 const filled = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
-const STEPS: Record<SiteLang, string[]> = {
+const STEPS: Record<PublicLang, string[]> = {
   en: ["A comment comes in", "The reply goes out", "A voice note is understood", "The order is saved"],
   ku: ["کۆمێنتێک دێت", "وەڵام دەنێردرێت", "نامەی دەنگی دەناسرێتەوە", "داواکارییەکە پاشەکەوت دەکرێت"],
   ar: ["يصل تعليق", "يُرسل الرد", "تُفهم الرسالة الصوتية", "يُحفظ الطلب"],
+  es: DEMO_STEPS_ES,
+  pt: DEMO_STEPS_PT,
 };
 
 const youtubeId = (src: string) => {
@@ -24,7 +28,7 @@ const youtubeId = (src: string) => {
   return null;
 };
 
-export function DemoSlot({ lang, demo = DEMO_VIDEO }: { lang: SiteLang; demo?: DemoVideo }) {
+export function DemoSlot({ lang, demo = DEMO_VIDEO }: { lang: PublicLang; demo?: DemoVideo }) {
   if (!filled(demo.src) || !/^(https:\/\/|\/(?!\/))/.test(demo.src.trim())) return null;
   const yt = youtubeId(demo.src);
   const caption = demo.captions?.[lang];
@@ -45,7 +49,7 @@ export function DemoSlot({ lang, demo = DEMO_VIDEO }: { lang: SiteLang; demo?: D
   );
 }
 
-export function TrustBar({ lang, metrics = TRUST_METRICS }: { lang: SiteLang; metrics?: TrustMetric[] }) {
+export function TrustBar({ lang, metrics = TRUST_METRICS }: { lang: PublicLang; metrics?: TrustMetric[] }) {
   const ok = metrics.filter((m) => filled(m.id) && filled(m.value) && filled(m.asOf) && filled(m.label?.[lang]));
   if (ok.length === 0) return null;
   return (
@@ -63,7 +67,7 @@ export function TrustBar({ lang, metrics = TRUST_METRICS }: { lang: SiteLang; me
   );
 }
 
-export function TestimonialCards({ lang, items = TESTIMONIALS }: { lang: SiteLang; items?: Testimonial[] }) {
+export function TestimonialCards({ lang, items = TESTIMONIALS }: { lang: PublicLang; items?: Testimonial[] }) {
   const ok = items.filter((t) => t.permission === true && filled(t.name) && filled(t.role) && filled(t.quote?.[lang]));
   if (ok.length === 0) return null;
   return (

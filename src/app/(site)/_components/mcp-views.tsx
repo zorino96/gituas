@@ -10,17 +10,19 @@ import { aeoFor, aeoUpdated, latestDate } from "@/lib/site/aeo";
 import type { AeoPageKey } from "@/lib/site/aeo-types";
 import { CHROME } from "@/lib/site/chrome";
 import { compareFor, compareSlugs, FACTS_UPDATED, factsFor, featureFor, featureSlugs, guidesFor, mcpHubFor, mcpPlatformFor, mcpUiFor, MCP_UPDATED } from "@/lib/site/content";
-import { sitePath, SITE_PLATFORMS, type SitePlatform, type SiteLang } from "@/lib/site/langs";
+import { hasPage } from "@/lib/site/coverage";
+import { sitePath, SITE_PLATFORMS, type PublicLang, type SitePlatform, type SiteLang } from "@/lib/site/langs";
 import type { SiteTool } from "@/lib/site/telegram-tools";
 import type { PublicTool } from "@/lib/mcp/catalog";
 import { CLAUDE_DIRECTORY_URL, MCP_LISTS } from "@/lib/mcp/public-info";
 import { AeoSection, RelatedAnswers } from "./aeo-views";
+import { PageLink, signupHref } from "./page-link";
 import { dateLabel, Faq } from "./views";
 
 export const MCP_URL = "https://gituas.com/mcp";
 
 /** "Available in the Claude Directory": the one-click way to add Gituas to Claude. Opens the listing in a new tab. */
-export function ClaudeDirectoryBadge({ lang }: { lang: SiteLang }) {
+export function ClaudeDirectoryBadge({ lang }: { lang: PublicLang }) {
   const d = CHROME[lang].connectAi.directory;
   return (
     <aside className="site-directory" aria-label={d.label}>
@@ -34,7 +36,7 @@ export function ClaudeDirectoryBadge({ lang }: { lang: SiteLang }) {
 }
 
 /** One small line under the badge: the other public MCP lists that carry Gituas (Glama and MCP Hunter ask for a followed link back from this site). */
-export function AlsoListed({ lang }: { lang: SiteLang }) {
+export function AlsoListed({ lang }: { lang: PublicLang }) {
   return (
     <p className="site-note">
       {CHROME[lang].connectAi.alsoListed}{" "}
@@ -64,7 +66,7 @@ export const PLATFORM_GUIDES: Record<SitePlatform | "hub", string[]> = {
 const fill = (t: string, vars: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (w, k: string) => (k in vars ? String(vars[k]) : w));
 
 /** The tools of one group, each with its English name and what kind of action it is. */
-export function ToolList({ lang, tools }: { lang: SiteLang; tools: SiteTool[] }) {
+export function ToolList({ lang, tools }: { lang: PublicLang; tools: SiteTool[] }) {
   const ui = mcpUiFor(lang);
   return (
     <ul>
@@ -77,11 +79,11 @@ export function ToolList({ lang, tools }: { lang: SiteLang; tools: SiteTool[] })
   );
 }
 
-export function Crumbs({ lang, items }: { lang: SiteLang; items: { href?: string; name: string }[] }) {
+export function Crumbs({ lang, items }: { lang: PublicLang; items: { href?: string; name: string }[] }) {
   const c = CHROME[lang];
   return (
     <nav className="site-crumbs" aria-label="Breadcrumb">
-      <Link href={sitePath(lang)}>{c.home}</Link>
+      <PageLink lang={lang} path="">{c.home}</PageLink>
       {items.map((i) => (
         <span key={i.name}>
           {" "}
@@ -92,9 +94,9 @@ export function Crumbs({ lang, items }: { lang: SiteLang; items: { href?: string
   );
 }
 
-function RelatedGuides({ lang, slugs }: { lang: SiteLang; slugs: string[] }) {
+function RelatedGuides({ lang, slugs }: { lang: PublicLang; slugs: string[] }) {
   const ui = mcpUiFor(lang);
-  const guides = guidesFor(lang).filter((g) => slugs.includes(g.slug));
+  const guides = guidesFor(lang).filter((g) => slugs.includes(g.slug) && hasPage(lang, `/guides/${g.slug}`));
   if (guides.length === 0) return null;
   return (
     <section>
@@ -113,7 +115,7 @@ function RelatedGuides({ lang, slugs }: { lang: SiteLang; slugs: string[] }) {
 /** The date of the last real edit of an MCP page: the newer of the MCP copy and the page's answer-engine copy. */
 const mcpDate = (key: AeoPageKey) => latestDate(MCP_UPDATED, aeoUpdated(key));
 
-function Updated({ lang, date }: { lang: SiteLang; date: string }) {
+function Updated({ lang, date }: { lang: PublicLang; date: string }) {
   const ui = mcpUiFor(lang);
   return (
     <p className="site-updated">
@@ -122,7 +124,7 @@ function Updated({ lang, date }: { lang: SiteLang; date: string }) {
   );
 }
 
-export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[] }) {
+export function McpHubView({ lang, tools }: { lang: PublicLang; tools: PublicTool[] }) {
   const c = CHROME[lang];
   const ui = mcpUiFor(lang);
   const hub = mcpHubFor(lang);
@@ -153,7 +155,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
       <section>
         <h2>{ui.platformsTitle}</h2>
         <ul>
-          {SITE_PLATFORMS.map((p) => (
+          {SITE_PLATFORMS.filter((p) => hasPage(lang, `/mcp/${p}`)).map((p) => (
             <li key={p}>
               <Link href={sitePath(lang, `/mcp/${p}`)}>{fill(ui.platformLink, { platform: c.platforms[p] })}</Link>: {hub.platformCards[p]}
             </li>
@@ -180,7 +182,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
           ))}
         </ol>
         <p>
-          <Link href={sitePath(lang, "/connect-ai")}>{ui.connectLink}</Link>
+          <PageLink lang={lang} path="/connect-ai">{ui.connectLink}</PageLink>
         </p>
       </section>
 
@@ -189,7 +191,7 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
       <RelatedAnswers lang={lang} pageKey="mcp" />
 
       <div className="site-article-cta">
-        <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
+        <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
           {c.cta.startFree}
         </Link>
       </div>
@@ -197,14 +199,14 @@ export function McpHubView({ lang, tools }: { lang: SiteLang; tools: PublicTool[
   );
 }
 
-export function McpPlatformView({ lang, platform, tools }: { lang: SiteLang; platform: SitePlatform; tools: SiteTool[] }) {
+export function McpPlatformView({ lang, platform, tools }: { lang: PublicLang; platform: SitePlatform; tools: SiteTool[] }) {
   const c = CHROME[lang];
   const ui = mcpUiFor(lang);
   const p = mcpPlatformFor(lang, platform);
   const name = c.platforms[platform];
   return (
     <article className="site-section site-wrap site-article">
-      <Crumbs lang={lang} items={[{ href: sitePath(lang, "/mcp"), name: c.nav.mcp }, { name }]} />
+      <Crumbs lang={lang} items={[{ href: hasPage(lang, "/mcp") ? sitePath(lang, "/mcp") : undefined, name: c.nav.mcp }, { name }]} />
       <h1>{p.h1}</h1>
       <Updated lang={lang} date={mcpDate(`mcp/${platform}`)} />
       <p className="site-answer">{p.intro}</p>
@@ -252,7 +254,7 @@ export function McpPlatformView({ lang, platform, tools }: { lang: SiteLang; pla
           ))}
         </ol>
         <p>
-          <Link href={sitePath(lang, "/connect-ai")}>{ui.connectLink}</Link> · <Link href={sitePath(lang, "/mcp")}>{ui.hubLink}</Link>
+          <PageLink lang={lang} path="/connect-ai">{ui.connectLink}</PageLink> · <PageLink lang={lang} path="/mcp">{ui.hubLink}</PageLink>
         </p>
       </section>
 
@@ -261,7 +263,7 @@ export function McpPlatformView({ lang, platform, tools }: { lang: SiteLang; pla
       <RelatedAnswers lang={lang} pageKey={`mcp/${platform}`} />
 
       <div className="site-article-cta">
-        <Link href="/signup?next=/app" className="site-btn big" prefetch={false}>
+        <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
           {c.cta.startFree}
         </Link>
       </div>

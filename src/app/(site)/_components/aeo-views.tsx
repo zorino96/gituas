@@ -7,7 +7,8 @@ import { ANSWER_LINKS } from "@/lib/site/feature-guides";
 import { answerFor } from "@/lib/site/content";
 import { AEO_UI } from "@/lib/site/aeo-ui";
 import type { AeoDefinition, AeoHowTo, AeoPageCopy, AeoTable, AnswerBlock } from "@/lib/site/aeo-types";
-import { sitePath, type SiteLang, type SitePath } from "@/lib/site/langs";
+import { hasPage } from "@/lib/site/coverage";
+import { isSiteLang, sitePath, type PublicLang, type SitePath } from "@/lib/site/langs";
 
 /** "<dfn>Term</dfn> is …": the term is wrapped where the text names it, never repeated. */
 export function Definition({ def }: { def: AeoDefinition }) {
@@ -57,7 +58,7 @@ export function DataTable({ table }: { table: AeoTable }) {
   );
 }
 
-function Block({ lang, block }: { lang: SiteLang; block: AnswerBlock }) {
+function Block({ lang, block }: { lang: PublicLang; block: AnswerBlock }) {
   const items = block.list?.items ?? [];
   return (
     <section className="site-aeo" aria-labelledby={block.id}>
@@ -78,7 +79,7 @@ function Block({ lang, block }: { lang: SiteLang; block: AnswerBlock }) {
           </ul>
         ))}
       {block.table && <DataTable table={block.table} />}
-      {block.link && (
+      {block.link && hasPage(lang, block.link.path as SitePath) && (
         <p className="site-more">
           <Link href={sitePath(lang, block.link.path as SitePath)}>{block.link.label} →</Link>
         </p>
@@ -88,7 +89,7 @@ function Block({ lang, block }: { lang: SiteLang; block: AnswerBlock }) {
 }
 
 /** The question-and-answer sections of a page: each is an H2 question with its anchor and a direct answer under it. */
-export function AnswerBlocks({ lang, blocks }: { lang: SiteLang; blocks: AnswerBlock[] }) {
+export function AnswerBlocks({ lang, blocks }: { lang: PublicLang; blocks: AnswerBlock[] }) {
   return (
     <>
       {blocks.map((b) => (
@@ -115,7 +116,7 @@ export function AeoHowToList({ howTo }: { howTo: AeoHowTo }) {
 }
 
 /** The definition, the answer blocks and the how-to of a page, in that order. `howTo={false}` leaves the how-to out (the page has its own). */
-export function AeoSection({ lang, aeo, howTo = true, definition = true }: { lang: SiteLang; aeo: AeoPageCopy; howTo?: boolean; definition?: boolean }) {
+export function AeoSection({ lang, aeo, howTo = true, definition = true }: { lang: PublicLang; aeo: AeoPageCopy; howTo?: boolean; definition?: boolean }) {
   return (
     <>
       {definition && aeo.definition && <Definition def={aeo.definition} />}
@@ -126,11 +127,14 @@ export function AeoSection({ lang, aeo, howTo = true, definition = true }: { lan
 }
 
 /** The short answer pages that a page of the given key links to (feature-guides.ts ANSWER_LINKS), as a heading and a list. */
-export function RelatedAnswers({ lang, pageKey, plain }: { lang: SiteLang; pageKey: string; plain?: boolean }) {
-  const items = (ANSWER_LINKS[pageKey] ?? []).flatMap((slug) => {
-    const a = answerFor(lang, slug);
-    return a ? [{ slug, h1: a.h1 }] : [];
-  });
+export function RelatedAnswers({ lang, pageKey, plain }: { lang: PublicLang; pageKey: string; plain?: boolean }) {
+  // Answer pages exist only in the full languages.
+  const items = isSiteLang(lang)
+    ? (ANSWER_LINKS[pageKey] ?? []).flatMap((slug) => {
+        const a = answerFor(lang, slug);
+        return a && hasPage(lang, `/answers/${slug}`) ? [{ slug, h1: a.h1 }] : [];
+      })
+    : [];
   if (items.length === 0) return null;
   if (plain)
     return (
