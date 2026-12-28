@@ -2,6 +2,8 @@
 // Payload: { object: "whatsapp_business_account", entry: [{ changes: [{ field, value }] }] }
 // Docs: https://developers.facebook.com/docs/whatsapp/cloud-api/webhooks/components
 
+import { isFullStopMessage } from "@/lib/shop/rules/optout";
+
 export type WaEvent =
   | {
       kind: "message";
@@ -450,9 +452,10 @@ export function parseWaPayload(body: unknown): WaEvent[] {
   return out;
 }
 
-/** A buyer asking not to be messaged again (English, Sorani, Arabic). */
+/** A buyer asking not to be messaged again (English, Sorani, Arabic; Spanish and Portuguese only when the whole message says it in full). */
 export function isStopWord(text: string): boolean {
-  return /^(stop|unsubscribe|cancel|وەستان|بوەستە|ڕاگرتن|توقف|الغاء|إلغاء)$/i.test(typedText(text).trim().replace(/[.!؟?]+$/, ""));
+  const typed = typedText(text);
+  return /^(stop|unsubscribe|cancel|وەستان|بوەستە|ڕاگرتن|توقف|الغاء|إلغاء)$/i.test(typed.trim().replace(/[.!؟?]+$/, "")) || isFullStopMessage(typed);
 }
 
 const normalize = (s: string): string =>

@@ -1,5 +1,5 @@
 // Does this message tell the shop to stop writing to the person? Pure: a short list of phrases in Sorani, Arabic, Kurdish in Latin
-// letters (Badini and Sorani) and English, matched on the folded text (fold.ts), so a keyboard's spelling differences are erased on
+// letters (Badini and Sorani), English, Spanish and Portuguese, matched on the folded text (fold.ts), so a keyboard's spelling differences are erased on
 // both sides exactly as they are for the owner's keywords.
 //
 // Why it exists: a buyer who writes "stop messaging me about the price" matches a rule on "price", and a rule that answers it with a
@@ -43,6 +43,22 @@ const ALONE: readonly string[] = [
   "bes", "bas", "bese", "bes e", "bas e",
 ];
 
+/**
+ * Spanish and Portuguese count only as a whole message that says it in full. No single word does: "pare" and "para" are Kurdish
+ * for money, "cancelar" cancels an order, and "baja" and "sair" are ordinary words.
+ */
+const IN_FULL: readonly string[] = [
+  "no me escribas más", "no me escriba más", "no me escriban más", "no me mandes más mensajes", "no me manden más mensajes",
+  "no me envíes más mensajes", "no me envíen más mensajes", "deja de escribirme", "deja de enviarme mensajes",
+  "darme de baja", "quiero darme de baja", "cancelar suscripción", "cancelar la suscripción",
+  "não me mande mais mensagens", "não me mande mais mensagem", "não me mande mensagem", "não me envie mais mensagens",
+  "não me escreva mais", "pare de me mandar mensagens", "descadastrar", "quero me descadastrar", "cancelar inscrição",
+];
+const FULL: ReadonlySet<string> = new Set(IN_FULL.flatMap((p) => [p, `${p} por favor`, `por favor ${p}`]).map(fold));
+
+/** The whole message is a Spanish or Portuguese request to stop, accents and punctuation aside. */
+export const isFullStopMessage = (text: string): boolean => FULL.has(fold(text));
+
 const PHRASES: readonly string[][] = [...new Set(ANYWHERE.map(fold))].filter(Boolean).map(tokens);
 const WHOLE: ReadonlySet<string> = new Set(ALONE.map(fold).filter(Boolean));
 
@@ -65,7 +81,7 @@ function hasRun(haystack: readonly string[], needle: readonly string[]): boolean
 export function isStopRequest(text: string | FoldedText): boolean {
   const folded = typeof text === "string" ? fold(text) : text.folded;
   if (!folded) return false;
-  if (WHOLE.has(folded)) return true;
+  if (WHOLE.has(folded) || FULL.has(folded)) return true;
   const toks = typeof text === "string" ? tokens(folded) : text.tokens;
   return PHRASES.some((p) => hasRun(toks, p));
 }

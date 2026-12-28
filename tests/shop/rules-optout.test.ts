@@ -43,6 +43,24 @@ describe("isStopRequest: who is asking to be left alone", () => {
     }
   });
 
+  it("hears it in Spanish and Portuguese when the whole message says it, with or without the accents", () => {
+    for (const t of [
+      "No me escribas más", "no me escribas mas!!", "¡No me manden más mensajes, por favor!", "darme de baja", "Cancelar suscripción", "cancelar suscripcion",
+      "Não me mande mais mensagens", "nao me mande mais mensagens.", "Por favor não me escreva mais", "descadastrar", "Cancelar inscrição",
+    ]) {
+      expect(isStopRequest(t), t).toBe(true);
+    }
+  });
+
+  it("does not take one Spanish or Portuguese word, an order to cancel, or a longer sentence for it", () => {
+    for (const t of [
+      "pare", "para", "baja", "sair", "parar", "cancelar", "Cancelar pedido", "Cancela mi pedido", "Cancele meu pedido", "¿se puede cancelar la suscripción de la caja mensual?",
+      "no me escribas más tarde de las 9", "pare çende", "para",
+    ]) {
+      expect(isStopRequest(t), t).toBe(false);
+    }
+  });
+
   it("does not hear it in an ordinary sentence: a common word counts only as the whole message", () => {
     for (const t of [
       "bus stop near the shop", "non-stop delivery?", "stop by tomorrow", "does the shop stop selling it?", "I cannot stop looking at this dress", "enough stock?",
