@@ -2,9 +2,10 @@
 // ours) are sent on to it with a permanent redirect. gituas.vercel.app, previews and
 // localhost serve everything as before (platform OAuth callbacks come back there).
 
-import { detectLang } from "@/lib/i18n/detect";
+import { acceptedLanguages, detectLang } from "@/lib/i18n/detect";
 import { isLang } from "@/lib/i18n/lang";
-import { LANG_TO_SITE, type SiteLang } from "@/lib/site/langs";
+import { hasPage } from "@/lib/site/coverage";
+import { LANG_TO_SITE, PARTIAL_LANGS, type PartialLang, type PublicLang } from "@/lib/site/langs";
 
 export const SHOP_ORIGIN = "https://gituas.com";
 
@@ -39,7 +40,7 @@ export function routeFor(hostHeader: string, path: string, search: string): Rout
   if (host !== "gituas.com") return { kind: "redirect", url: `${SHOP_ORIGIN}${path}${search}`, permanent: true };
   // /welcome is the root's internal page (the proxy rewrites "/" to it): asked for directly, it is the root.
   if (path === "/welcome") return { kind: "redirect", url: `${SHOP_ORIGIN}/${search}`, permanent: true };
-  // Its root is the public welcome page; that page sends signed-in people on to /app. The proxy sends signed-out visitors on to /en, /ku or /ar (see rootLang).
+  // Its root is the public welcome page; that page sends signed-in people on to /app. The proxy sends signed-out visitors on to their language's home (see rootLang).
   if (path === "/") return { kind: "rewrite", path: "/welcome" };
   // MCP clients and their discovery requests pass through untouched (no sign-in rewrite, no language rule).
   if (MCP_PATHS.test(path)) return NEXT;
@@ -53,7 +54,7 @@ export function routeFor(hostHeader: string, path: string, search: string): Rout
   return NEXT;
 }
 
-const PUBLIC_DUPLICATE_PATHS = /^\/((en|ku|ar|welcome|privacy|terms|data-deletion)(\/|$))/;
+const PUBLIC_DUPLICATE_PATHS = /^\/((en|ku|ar|es|pt|welcome|privacy|terms|data-deletion)(\/|$))/;
 
 /**
  * Whether a response must carry `X-Robots-Tag: noindex`: the public pages served from any host that is not gituas.com
@@ -73,13 +74,28 @@ export function hasSessionCookie(names: Iterable<string>): boolean {
   return false;
 }
 
+/** The website's own cookie for a Spanish or Portuguese reader: the app has neither language, so gm_lang holds "en" beside it. */
+export const SITE_COOKIE = "gm_site";
+
+/** The value as a partial language whose home page is published, so "/" never sends anyone to a 404. */
+const liveHome = (v: unknown): PartialLang | undefined => PARTIAL_LANGS.find((l) => l === v && hasPage(l, ""));
+
 /**
  * The website language a signed-out visitor of "/" is sent to: the language they chose before (gm_lang cookie), else the
  * browser's (Accept-Language; English for the world and for crawlers, Arabic for an Arabic browser in Iraq; rules in
- * src/lib/i18n/detect.ts). Never the user agent.
+ * src/lib/i18n/detect.ts). Never the user agent. Spanish and Portuguese exist only outside Iraq and only once their home
+ * page is published: the gm_site cookie wins over an "en" gm_lang, and with no cookie the browser's order decides.
  */
-export function rootLang(o: { cookie?: string | null; acceptLanguage?: string | null; country?: string | null }): SiteLang {
+export function rootLang(o: { cookie?: string | null; site?: string | null; acceptLanguage?: string | null; country?: string | null }): PublicLang {
+  const outside = o.country?.toUpperCase() !== "IQ";
+  const chosen = outside && (!isLang(o.cookie) || o.cookie === "en") ? liveHome(o.site) : undefined;
+  if (chosen) return chosen;
   if (isLang(o.cookie)) return LANG_TO_SITE[o.cookie];
+  if (outside) {
+    const first = acceptedLanguages(o.acceptLanguage).find((l) => ["ku", "ckb", "ar", "en"].includes(l) || liveHome(l));
+    const partial = liveHome(first);
+    if (partial) return partial;
+  }
   return LANG_TO_SITE[detectLang({ acceptLanguage: o.acceptLanguage, country: o.country, publicSite: true })];
 }
 

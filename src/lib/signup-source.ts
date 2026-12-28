@@ -43,7 +43,7 @@ function otherHost(referer: string | null | undefined): string | undefined {
 /** The public website's pages are kept as they are; of any other page only the first part, since the rest can hold a private token (/join/…). */
 function landingOf(path: unknown): string | undefined {
   if (typeof path !== "string" || !/^\/[\w%.~/-]*$/.test(path)) return undefined;
-  return (/^\/(en|ku|ar)(\/|$)/.test(path) ? path : `/${path.split("/")[1]}`).slice(0, 200);
+  return (/^\/(en|ku|ar|es|pt)(\/|$)/.test(path) ? path : `/${path.split("/")[1]}`).slice(0, 200);
 }
 
 /** Pages that are not a visit to Gituas itself: files, plumbing, and a shop's own order link (/w/…), which its buyers open. */

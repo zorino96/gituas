@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { hasSessionCookie, noindexFor, routeFor, rootLang, SHOP_ORIGIN } from "@/lib/hosts";
+import { hasSessionCookie, noindexFor, routeFor, rootLang, SHOP_ORIGIN, SITE_COOKIE } from "@/lib/hosts";
 import { clientIp } from "@/lib/client-ip";
 import { chooserUrl, isGateHost, languageWithoutAsking, needsLanguageChoice } from "@/lib/i18n/gate";
 import { ipPlace } from "@/lib/i18n/ip-place";
@@ -45,7 +45,7 @@ function answer(request: NextRequest): NextResponse {
   }
   // The shop domain's root: a signed-out visitor goes to the website in their language (the saved choice, else the browser's; English for crawlers and everyone we cannot read). A signed-in person keeps the rewrite, and the welcome page sends them on to /app.
   if (route.kind === "rewrite" && route.path === "/welcome" && (request.method === "GET" || request.method === "HEAD") && !hasSessionCookie(request.cookies.getAll().map((c) => c.name))) {
-    const lang = rootLang({ cookie: request.cookies.get(LANG_COOKIE)?.value, acceptLanguage: request.headers.get("accept-language"), country: request.headers.get("cf-ipcountry") });
+    const lang = rootLang({ cookie: request.cookies.get(LANG_COOKIE)?.value, site: request.cookies.get(SITE_COOKIE)?.value, acceptLanguage: request.headers.get("accept-language"), country: request.headers.get("cf-ipcountry") });
     const res = NextResponse.redirect(`${SHOP_ORIGIN}/${lang}${search}`, 302);
     // The answer depends on the visitor's language and cookie: never reuse it for someone else.
     res.headers.set("Vary", "Accept-Language, Cookie");

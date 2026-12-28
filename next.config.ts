@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       { source: "/en/privacy", destination: "/privacy", permanent: true },
       { source: "/en/terms", destination: "/terms", permanent: true },
       { source: "/en/data-deletion", destination: "/data-deletion", permanent: true },
+      // The Spanish and Portuguese website has no legal pages of its own: the English originals, not for good (a translation may follow).
+      ...["es", "pt"].flatMap((l) => ["privacy", "terms", "data-deletion"].map((p) => ({ source: `/${l}/${p}`, destination: `/${p}`, permanent: false }))),
       // Addresses people type by hand: a website page without its language (the saved language, else English), and the MCP address copied with the full stop of its sentence.
       ...["pricing", "about", "features", "guides", "connect-ai", "compare", "answers", "facts"].flatMap((p) => [
         { source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_lang", value: "ckb" }], destination: `/ku/${p}`, permanent: false },
@@ -48,6 +50,8 @@ const nextConfig: NextConfig = {
       { source: "/en/:path*", headers: [{ key: "Content-Language", value: "en" }] },
       { source: "/ku/:path*", headers: [{ key: "Content-Language", value: "ckb" }] },
       { source: "/ar/:path*", headers: [{ key: "Content-Language", value: "ar" }] },
+      { source: "/es/:path*", headers: [{ key: "Content-Language", value: "es-419" }] },
+      { source: "/pt/:path*", headers: [{ key: "Content-Language", value: "pt-BR" }] },
       // Share pictures and brand files: a file keeps its name for a week at least. (Names are versioned by hand when a picture changes; Facebook and others re-fetch on their own schedule.)
       { source: "/og/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, immutable" }] },
       { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, immutable" }] },

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
-import { publicUrl, rootLang } from "@/lib/hosts";
+import { publicUrl, rootLang, SITE_COOKIE } from "@/lib/hosts";
 import { LANG_COOKIE } from "@/lib/i18n/lang";
 import { browserLike, firstClickToday, forgetClick } from "@/lib/partners/click-guard";
 import { cleanCode } from "@/lib/partners/code";
@@ -16,7 +16,7 @@ import { partnersEnabled } from "@/lib/partners/flag";
 type Ctx = { params: Promise<{ code: string }> };
 
 function home(req: NextRequest): NextResponse {
-  const lang = rootLang({ cookie: req.cookies.get(LANG_COOKIE)?.value, acceptLanguage: req.headers.get("accept-language"), country: req.headers.get("cf-ipcountry") });
+  const lang = rootLang({ cookie: req.cookies.get(LANG_COOKIE)?.value, site: req.cookies.get(SITE_COOKIE)?.value, acceptLanguage: req.headers.get("accept-language"), country: req.headers.get("cf-ipcountry") });
   const res = NextResponse.redirect(`${publicUrl(req).origin}/${lang}`, 302);
   res.headers.set("Cache-Control", "private, no-store");
   res.headers.set("Vary", "Cookie, Accept-Language");

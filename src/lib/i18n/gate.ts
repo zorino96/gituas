@@ -5,7 +5,7 @@
 //
 // The gate is deliberately narrow. It only asks a HUMAN who is NAVIGATING (GET/HEAD for an HTML page) to one of the
 // product's own entrances. It never touches the API, files, webhooks, the MCP endpoints and their pages, the public
-// website (/en /ku /ar, and its front page) or the legal pages platform reviewers read, and crawlers read the page in the visitor-rule language.
+// website (/en /ku /ar /es /pt, and its front page) or the legal pages platform reviewers read, and crawlers read the page in the visitor-rule language.
 
 import { safeNext } from "@/lib/safe-next";
 import { isCrawler } from "./bots";
@@ -73,7 +73,8 @@ export function needsLanguageChoice(i: GateInput): boolean {
 /**
  * The language to give a first-time visitor without asking, or null to ask (or leave the request as it is).
  * Everywhere, Iraq too: a `lang` in the page's own address (the "open in Chrome / Safari / copy link" buttons of an app's built-in browser
- * carry it, because that other browser has none of our cookies), else the Kurdish or Arabic website page they came from.
+ * carry it, because that other browser has none of our cookies), else the Kurdish or Arabic website page they came from (a Spanish or
+ * Portuguese page gives English: the app has neither).
  * Otherwise, owner's rule, 2026-12-12: the chooser is for Iraq; everyone else gets English at once, and the switch on the page changes it,
  * except that a phone set to Kurdish or Arabic is still asked. In Iraq, or at an address we cannot place, they are asked.
  * Links inside the site count too: they never pass the chooser.
@@ -82,8 +83,8 @@ export function languageWithoutAsking(i: GateInput & { place: IpPlace; acceptLan
   if (!firstEntrance(i)) return null;
   const carried = new URLSearchParams(i.search ?? "").get("lang");
   if (isLang(carried)) return carried;
-  const reading = /^https?:\/\/(?:www\.)?gituas\.com\/(ku|ar)(?:[/?#]|$)/.exec(i.referer ?? "")?.[1];
-  if (reading) return reading === "ku" ? "ckb" : "ar";
+  const reading = /^https?:\/\/(?:www\.)?gituas\.com\/(ku|ar|es|pt)(?:[/?#]|$)/.exec(i.referer ?? "")?.[1];
+  if (reading) return reading === "ku" ? "ckb" : reading === "ar" ? "ar" : "en";
   if (i.place !== "outside") return null;
   return detectLang({ acceptLanguage: i.acceptLanguage, publicSite: true }) === "en" ? "en" : null;
 }
