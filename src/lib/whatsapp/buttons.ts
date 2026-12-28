@@ -90,6 +90,16 @@ export const ORDER_WORDS: Record<Lang, Record<OrderAction, { title: string; says
     address: { title: "Change address", says: "I want to change the address" },
     cancel: { title: "Cancel order", says: "Cancel my order" },
   },
+  es: {
+    ok: { title: "Confirmar", says: "sí" },
+    address: { title: "Cambiar dirección", says: "Quiero cambiar la dirección" },
+    cancel: { title: "Cancelar pedido", says: "Cancela mi pedido" },
+  },
+  pt: {
+    ok: { title: "Confirmar", says: "sim" },
+    address: { title: "Alterar endereço", says: "Quero alterar o endereço" },
+    cancel: { title: "Cancelar pedido", says: "Cancele meu pedido" },
+  },
 };
 
 export const orderId = (action: OrderAction, lang: Lang): string => `gt:${action}:${lang}`;
@@ -119,4 +129,6 @@ export const CANCELLED_TEXT: Record<Lang, string> = {
   ar: "تم إلغاء طلبك. اكتب لنا متى شئت 🌷",
   ku_latn: "Dawaya te hate rewtkirin. Her demek te bwêt dubare binûse 🌷",
   en: "Your order is cancelled. Write to us any time 🌷",
+  es: "Tu pedido quedó cancelado. Escríbenos cuando quieras 🌷",
+  pt: "Seu pedido foi cancelado. É só chamar quando quiser 🌷",
 };

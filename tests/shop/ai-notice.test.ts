@@ -38,7 +38,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { saveStoreSettingsAction } from "@/app/app/automation/actions";
 import { storeView } from "@/app/app/automation/store-view";
-import { AI_NOTICE, noticeOn, withNotice } from "@/lib/shop/ai-notice";
+import { AI_NOTICE, noticeOn, tellBuyer, withNotice } from "@/lib/shop/ai-notice";
 import { LANGS } from "@/lib/shop/money";
 import { processMessage, type Classify } from "@/lib/shop/pipeline";
 import { buildSystem, type SmartInput } from "@/lib/shop/smart";
@@ -157,6 +157,23 @@ describe("the line itself", () => {
     for (const l of LANGS) expect(AI_NOTICE[l].length > 20 && AI_NOTICE[l].length <= 110 && !AI_NOTICE[l].includes("\n"), l).toBe(true);
     const buttons = [{ content_type: "text" as const, title: "Price", payload: "x" }];
     expect(withNotice({ kind: "DM_ANSWER", payload: { recipientId: "u", message: { text: "Hi", quick_replies: buttons } } }, "en").payload.message).toEqual({ text: `${AI_NOTICE.en}\n\nHi`, quick_replies: buttons });
+  });
+});
+
+describe("a language with no fixed phrases", () => {
+  const job = { kind: "DM_ANSWER" as const, payload: { recipientId: "u", message: { text: "Bonjour" } } };
+  const said = async (tongue?: string) => {
+    const [out] = await tellBuyer(shop("outside"), null, "en", [job], tongue);
+    return (out.payload.message as { text: string }).text.split("\n\n")[0];
+  };
+  it("gets the line in its own language when there is one, else in English", async () => {
+    expect(await said("fr")).toMatch(/^Ceci est une réponse automatique/);
+    expect(await said("de")).toMatch(/^Dies ist/);
+    expect(await said("it")).toMatch(/^Questa è/);
+    expect(await said("tr")).toMatch(/^Bu, mağazanın/);
+    expect(await said("nl")).toBe(AI_NOTICE.en);
+    expect(await said()).toBe(AI_NOTICE.en);
+    for (const t of ["fr", "de", "it", "tr"]) expect((await said(t)).length, t).toBeLessThanOrEqual(110);
   });
 });
 

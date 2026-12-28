@@ -82,6 +82,18 @@ export const REPLY_WORDS: Record<Lang, Record<ReplyKind, { title: string; asks: 
     availability: { title: "Is it available?", asks: "Is it available?" },
     order: { title: "I want to order", asks: "I want to order" },
   },
+  es: {
+    price: { title: "¿Precio?", asks: "¿Cuánto cuesta?" },
+    delivery: { title: "Envío", asks: "¿Cómo es el envío?" },
+    availability: { title: "¿Está disponible?", asks: "¿Está disponible?" },
+    order: { title: "Quiero pedir", asks: "Quiero hacer un pedido" },
+  },
+  pt: {
+    price: { title: "Preço?", asks: "Quanto custa?" },
+    delivery: { title: "Entrega", asks: "Como funciona a entrega?" },
+    availability: { title: "Tem disponível?", asks: "Tem disponível?" },
+    order: { title: "Quero pedir", asks: "Quero fazer um pedido" },
+  },
 };
 
 export const payloadFor = (kind: ReplyKind, lang: Lang): string => `gt:${kind}:${lang}`;
