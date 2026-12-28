@@ -180,7 +180,7 @@ function ProductEditor({
             <div className="gm-field">
               <label htmlFor={`${uid}-cur-${r.key}`}>{pr.currency}</label>
               <select id={`${uid}-cur-${r.key}`} className="gm-input" value={r.currency} onChange={(e) => patchRow(r.key, { currency: e.target.value })}>
-                {(outside ? SHOP_CURRENCIES : (["IQD", "USD"] as const)).map((c) => (
+                {((outside ? SHOP_CURRENCIES : ["IQD", "USD"]) as readonly string[]).map((c) => (
                   <option key={c} value={c}>
                     {c === "IQD" ? pr.iqd : c === "USD" ? pr.usd : c}
                   </option>

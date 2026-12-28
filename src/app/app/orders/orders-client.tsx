@@ -184,7 +184,7 @@ export function OrderEditor({
         <div className="gm-field">
           <label htmlFor={`${uid}-cur`}>{od.currency}</label>
           <select id={`${uid}-cur`} className="gm-input" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {(outside ? SHOP_CURRENCIES : (["IQD", "USD"] as const)).map((c) => (
+            {((outside ? SHOP_CURRENCIES : ["IQD", "USD"]) as readonly string[]).map((c) => (
               <option key={c} value={c}>
                 {c === "IQD" ? od.iqd : c === "USD" ? od.usd : c}
               </option>
