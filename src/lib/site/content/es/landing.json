@@ -1,27 +1,172 @@
 {
-  "metaTitle": "Gituas: responde “¿precio?” en Instagram y toma pedidos",
-  "metaDescription": "Contesta automáticamente comentarios y mensajes en Instagram y Facebook cuando preguntan el precio, toma pedidos y programa publicaciones. Plan gratis.",
-  "h1": "Gituas, un asistente de IA para tus cuentas de Facebook, Instagram, TikTok, YouTube, WhatsApp y Telegram",
-  "lead": "Gituas es una herramienta con IA para manejar las redes sociales de tu negocio o de tu marca personal. Publica y programa en Facebook, Instagram, YouTube y canales de Telegram, publica en TikTok, crea imágenes con IA, contesta comentarios y mensajes en español y toma pedidos. Úsala en la web o pídele a Claude o a ChatGPT que escriban tu publicación, la programen y contesten tus comentarios. Cuando alguien comenta “¿precio?”, Gituas le deja una respuesta pública corta y le manda el precio y los detalles por mensaje directo. Suele tardar más o menos medio minuto, también de madrugada.",
-  "definition": "Gituas es una herramienta con IA para manejar las redes sociales de negocios y creadores en cualquier país. Publica y programa en Facebook, Instagram, YouTube y canales de Telegram, publica en TikTok, contesta comentarios y mensajes y toma pedidos; en su app crea imágenes publicitarias. Funciona en la web y dentro de Claude y ChatGPT. En WhatsApp responde dentro de la ventana de 24 horas.",
-  "mcpBlock": {
-    "title": "Manéjalo desde Claude o ChatGPT",
-    "body": "Agrega una dirección, inicia sesión y pide las cosas con tus palabras: programa las publicaciones de la semana, responde mis comentarios, escribe el texto para este video. Gituas les pide a Claude y ChatGPT que te muestren cada publicación y esperen tu sí."
+  "metaTitle": "TODO(es) Gituas MCP: run your social accounts from Claude",
+  "metaDescription": "TODO(es) Connect Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube to Claude: post, schedule, reply, set rules. Plus a shop bot and orders.",
+  "h1": "TODO(es) Say it once in Claude. Gituas keeps doing it.",
+  "lead": "TODO(es) Connect your accounts and ask Claude, or another AI app, in plain words. On Facebook and Instagram it publishes, schedules, replies to comments and messages and reads your numbers. On WhatsApp it answers chats, on Telegram it posts to your channels and answers your bot, on YouTube it uploads videos, and on TikTok it prepares a post that you finish yourself.",
+  "definition": "TODO(es) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads.",
+  "buttons": {
+    "start": "TODO(es) Connect your AI, free",
+    "mcp": "TODO(es) See what the MCP server does"
   },
+  "mcpFeatures": [
+    "TODO(es) Claude and other AI apps through MCP",
+    "TODO(es) Publish and schedule from the chat",
+    "TODO(es) Reply to comments and messages from the chat",
+    "TODO(es) Standing rules that keep running",
+    "TODO(es) Read your accounts' numbers"
+  ],
   "steps": [
     {
-      "title": "Conecta tu página o cuenta",
-      "body": "Conecta una página de Facebook o una cuenta profesional de Instagram (de empresa o de creador). Queda como una cuenta dentro de Gituas."
+      "title": "TODO(es) Add Gituas to Claude",
+      "body": "TODO(es) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
     },
     {
-      "title": "Agrega tu producto",
-      "body": "Crea el producto con su nombre, fotos, precios y tallas, vincúlalo a una publicación y escribe cómo quieres que hable Gituas, también al dar el precio."
+      "title": "TODO(es) Connect your accounts",
+      "body": "TODO(es) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
     },
     {
-      "title": "Activa las respuestas automáticas",
-      "body": "Un comentario que pregunta el precio recibe una respuesta pública corta y los detalles por mensaje directo. Los mensajes que Gituas no entiende te llegan a ti."
+      "title": "TODO(es) Ask, then say yes",
+      "body": "TODO(es) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
     }
   ],
+  "say": {
+    "title": "TODO(es) What you can say",
+    "items": [
+      {
+        "say": "TODO(es) Post this photo to my Instagram and my Facebook Page with a short caption.",
+        "happens": "TODO(es) You add the picture in the chat or through your personal upload link. The AI writes the caption and shows it with the accounts. After your yes it is published."
+      },
+      {
+        "say": "TODO(es) Schedule it for Friday at 18:00.",
+        "happens": "TODO(es) Gituas keeps the post and sends it at that time on your workspace's clock, up to {schedDays} days ahead. Your computer can be off. TikTok cannot be scheduled."
+      },
+      {
+        "say": "TODO(es) Answer the comments that ask about the price. It is 25 euros.",
+        "happens": "TODO(es) The AI reads the comments, drafts a reply for each and shows you the list. After your yes they are posted."
+      },
+      {
+        "say": "TODO(es) From now on, whoever comments GUIDE on this post gets my link by private message.",
+        "happens": "TODO(es) The AI shows you the rule and the exact message. After your yes, Gituas runs it, even with the chat closed."
+      },
+      {
+        "say": "TODO(es) Which messages are waiting? Draft the answers.",
+        "happens": "TODO(es) It lists your conversations and drafts the replies. An ordinary reply can be sent while the platform's reply window is open."
+      },
+      {
+        "say": "TODO(es) Which of my last ten Instagram posts reached the most people?",
+        "happens": "TODO(es) It reads the numbers from Instagram and answers in plain words. Nothing is changed."
+      },
+      {
+        "say": "TODO(es) Upload this video to YouTube on Saturday at 10:00.",
+        "happens": "TODO(es) Gituas keeps the video and uploads it at that time with your title and description. You can cancel it in the app."
+      },
+      {
+        "say": "TODO(es) Get this video ready for TikTok.",
+        "happens": "TODO(es) Gituas prepares the post and gives you a personal link. You check the settings and press Post yourself, as TikTok requires."
+      }
+    ]
+  },
+  "rules": {
+    "title": "TODO(es) Say it once: standing rules",
+    "intro": "TODO(es) A standing rule is a word in a comment or a message, and the answer you wrote. You set it in a chat, and Gituas runs it on its own servers, so your AI app does not have to stay open.",
+    "points": [
+      "TODO(es) Before it is saved you see the trigger and every message word for word. It is saved after your yes.",
+      "TODO(es) Comment rules work on Facebook and Instagram, and a comment gets one private message, within 7 days.",
+      "TODO(es) With MCP Unlimited (also in Pro and Max) they answer on all your posts. On the Free plan they answer on your {freePosts} newest posts, up to {postDays} days old.",
+      "TODO(es) Message rules work on Messenger, Instagram, WhatsApp and private Telegram chats, inside each platform's reply window.",
+      "TODO(es) You can have {ruleCount} rules running at once. Without a Basic, Pro or Max plan, automatic replies stop at {rulesPerDay} a day.",
+      "TODO(es) Gituas reads an incoming message with AI to match a rule, within your monthly AI allowance. When that is used up, rules wait, except for plain price questions.",
+      "TODO(es) A rule does not answer complaints, insults or spam, and someone who asks you to stop gets no rule reply.",
+      "TODO(es) Saving a comment rule also switches your automatic replies on, including likes and thanks for praise. You can change this in the app.",
+      "TODO(es) To pause or delete a rule, say so."
+    ]
+  },
+  "platforms": {
+    "title": "TODO(es) What works where",
+    "caption": "TODO(es) What your AI app can do on each platform through Gituas",
+    "columns": [
+      "TODO(es) Platform",
+      "TODO(es) Publish",
+      "TODO(es) Comments",
+      "TODO(es) Private messages",
+      "TODO(es) Numbers",
+      "TODO(es) Standing rules"
+    ],
+    "rows": [
+      {
+        "id": "facebook",
+        "cells": [
+          "TODO(es) Posts and Stories, now or scheduled",
+          "TODO(es) Read, reply, hide, like",
+          "TODO(es) Messenger, and one private reply to a comment",
+          "TODO(es) Page statistics",
+          "TODO(es) Comments and messages"
+        ]
+      },
+      {
+        "id": "instagram",
+        "cells": [
+          "TODO(es) Photos, Reels, Stories and carousels",
+          "TODO(es) Read, reply, hide, delete",
+          "TODO(es) Direct messages, and one private reply to a comment",
+          "TODO(es) Posts, Stories, profile, follower hours",
+          "TODO(es) Comments and messages"
+        ]
+      },
+      {
+        "id": "whatsapp",
+        "cells": [
+          "TODO(es) No posts",
+          "TODO(es) No comments",
+          "TODO(es) Replies in the reply window, approved templates outside it",
+          "TODO(es) Number health and message statistics",
+          "TODO(es) Messages"
+        ]
+      },
+      {
+        "id": "telegram",
+        "cells": [
+          "TODO(es) Channel posts and polls, now or scheduled",
+          "TODO(es) No comments",
+          "TODO(es) People who wrote to your bot",
+          "TODO(es) Member count and posts Gituas published",
+          "TODO(es) Messages to your bot"
+        ]
+      },
+      {
+        "id": "tiktok",
+        "cells": [
+          "TODO(es) Prepares a post that you finish",
+          "TODO(es) No",
+          "TODO(es) No",
+          "TODO(es) Status of your posts",
+          "TODO(es) No"
+        ]
+      },
+      {
+        "id": "youtube",
+        "cells": [
+          "TODO(es) Videos, now or at a set time",
+          "TODO(es) No",
+          "TODO(es) No",
+          "TODO(es) Views, likes and comment counts",
+          "TODO(es) No"
+        ]
+      }
+    ],
+    "note": "TODO(es) TikTok scheduling is coming soon."
+  },
+  "plans": {
+    "title": "TODO(es) For Claude and other AI apps",
+    "intro": "TODO(es) The MCP server has two plans. Start on Free and move to MCP Unlimited when you need more.",
+    "rulesFree": "TODO(es) Standing rules on comments cover your {freePosts} newest posts.",
+    "rulesUnlimited": "TODO(es) Standing rules answer comments on all your posts.",
+    "note": "TODO(es) Replies sent by a standing rule do not use your monthly MCP numbers. Your AI app has its own price. Prices are in US dollars, paid by bank card through Wayl."
+  },
+  "also": {
+    "title": "TODO(es) Also in Gituas",
+    "intro": "TODO(es) Gituas also has its own app for selling, which works without an AI app. Connect a Page or an Instagram professional account, link a product to a post with its name, photos, prices and sizes, write how Gituas should talk, and switch on automatic replies."
+  },
   "features": [
     {
       "title": "Respuestas automáticas a los comentarios",
@@ -98,11 +243,44 @@
       "Gituas entra al principio de ese camino. Contesta el comentario y el mensaje, junta los datos del pedido y te deja un texto listo para copiar y mandar al repartidor. También responde en un número de WhatsApp Business conectado, dentro de la regla de 24 horas de WhatsApp, y el enlace de pedido sigue apareciendo en las respuestas y publicaciones. Funciona en cualquier país (mira más abajo)."
     ]
   },
+  "outside": {
+    "title": "Funciona en cualquier país",
+    "paragraphs": [
+      "La app, el chat y la conexión con Claude y ChatGPT (MCP) funcionan desde cualquier lugar: un creador o una tienda en México, Colombia, Argentina, España o Estados Unidos puede conectar sus cuentas de Facebook, Instagram, YouTube, TikTok, WhatsApp o Telegram y usar Claude u otra app de IA para publicar, programar (no en TikTok) y contestar comentarios.",
+      "Conviene saber: las respuestas automáticas, las que salen sin que nadie abra un chat, se escriben en español, portugués, inglés, árabe y kurdo. La app, los correos y la página de pago están en inglés por ahora. Los precios de tus productos pueden ir en varias monedas, como pesos mexicanos o colombianos, euros o dólares. Los planes tienen precio en dólares y se pagan con tarjeta a través de Wayl."
+    ]
+  },
   "pricing": {
     "title": "Precios de Gituas: empieza gratis y sigue desde US${usd:BASIC} al mes",
     "intro": "El plan Gratis no tiene límite de tiempo e incluye una prueba sin costo de hasta {trialOrders} pedidos o {trialReplies} respuestas con IA (lo que se acabe antes). Básico cuesta US${usd:BASIC} al mes, Pro US${usd:PRO} y Max US${usd:MAX}, y se pagan a través de Wayl. Cada plan de pago incluye un crédito de IA mensual: en Básico, unas {replies:BASIC} respuestas con IA o unos {videos:BASIC} videos con IA; en Pro, unas {replies:PRO} respuestas o unos {videos:PRO} videos; y en Max, unas {replies:MAX} respuestas o unos {videos:MAX} videos. Es un solo crédito: cada cifra es de respuestas o de videos, no de las dos cosas juntas. Los videos con IA todavía no se ofrecen en español. Las recargas, de US${topup:MIN} a US${topup:MAX}, no vencen. MCP, la conexión con tu propia app de IA, se cobra aparte: el plan gratuito permite {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes, con lectura gratis hasta {mcpReadsPerDay} lecturas de plataforma al día, y MCP Unlimited cuesta US${usd:MCP} al mes.",
     "note": "Cada plan de pago incluye un crédito de IA mensual, que equivale a unas {replies:BASIC} respuestas o unos {videos:BASIC} videos en Básico, y a más en Pro y Max. Las respuestas y los videos largos gastan más. Los videos con IA todavía no se ofrecen en español."
   },
+  "mcpFaq": [
+    {
+      "q": "TODO(es) What do I need to use Gituas with Claude?",
+      "a": "TODO(es) An AI app that can use MCP connectors, such as Claude, and one connected account. Instagram must be a professional (business or creator) account."
+    },
+    {
+      "q": "TODO(es) Does it work with Claude and ChatGPT?",
+      "a": "TODO(es) Gituas is listed in the Claude connector directory. In ChatGPT you add the address yourself as a custom MCP server, on the web, where your ChatGPT plan allows it. Free and Go cannot add it."
+    },
+    {
+      "q": "TODO(es) Can the AI post without asking me?",
+      "a": "TODO(es) Gituas tells the AI app to show you the text and wait for your yes. Deleting or editing a published post needs a second confirmation. A standing rule you confirmed sends its messages by itself."
+    },
+    {
+      "q": "TODO(es) Do rules run when my computer is off?",
+      "a": "TODO(es) Yes. A confirmed rule runs on Gituas's servers, so your phone, your computer and the AI app can be closed."
+    },
+    {
+      "q": "TODO(es) Does the AI app get my passwords?",
+      "a": "TODO(es) No. You sign in on each platform's own page, and a Telegram bot token stays in Gituas. You can disconnect an AI app at any time in Settings."
+    },
+    {
+      "q": "TODO(es) What does the Gituas MCP server cost?",
+      "a": "TODO(es) Free costs nothing: {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month. MCP Unlimited is ${usd:MCP} a month. {mcpOffer} {mcpYear}"
+    }
+  ],
   "faq": [
     {
       "q": "¿En qué países funciona Gituas?",
@@ -153,16 +331,8 @@
       "a": "Sí. Un negocio puede enviar un mensaje libre dentro de las 24 horas siguientes al último mensaje del comprador, y una respuesta privada por comentario, dentro de 7 días. Gituas sigue estas reglas; revisa la documentación de Meta para ver las vigentes."
     },
     {
-      "q": "¿Contesta un comentario que solo dice “precio?”?",
-      "a": "Sí. Si el producto está vinculado a la publicación, el comentario recibe una respuesta pública corta y el precio va por mensaje directo. Cuando Gituas no entiende qué pide la persona, te lo pasa a ti."
-    },
-    {
       "q": "¿Gituas es de Meta, TikTok, Telegram o Google?",
       "a": "No. Gituas es un producto independiente. No está hecho, avalado ni patrocinado por Meta, TikTok, Telegram o Google. Facebook, Instagram, WhatsApp, TikTok, YouTube y Telegram son marcas de sus propietarios."
-    },
-    {
-      "q": "¿Qué necesito para empezar?",
-      "a": "Basta con una página de Facebook, una cuenta profesional de Instagram, un número de WhatsApp Business o un bot de Telegram que crees en @BotFather. Si solo quieres publicar, te sirve una cuenta de TikTok o un canal de YouTube. La app está en inglés, y las respuestas automáticas salen en español si el comprador escribe en español."
     },
     {
       "q": "¿Cómo contacto a Gituas?",
@@ -170,28 +340,7 @@
     }
   ],
   "closing": {
-    "title": "Empieza gratis",
-    "body": "Conecta una página de Facebook o una cuenta de Instagram en el plan Gratis y mira cómo Gituas contesta tu próximo comentario. Pásate a un plan de pago cuando necesites más publicaciones, respuestas o imágenes."
-  },
-  "outside": {
-    "title": "Funciona en cualquier país",
-    "paragraphs": [
-      "La app, el chat y la conexión con Claude y ChatGPT (MCP) funcionan desde cualquier lugar: un creador o una tienda en México, Colombia, Argentina, España o Estados Unidos puede conectar sus cuentas de Facebook, Instagram, YouTube, TikTok, WhatsApp o Telegram y usar Claude u otra app de IA para publicar, programar (no en TikTok) y contestar comentarios.",
-      "Conviene saber: las respuestas automáticas, las que salen sin que nadie abra un chat, se escriben en español, portugués, inglés, árabe y kurdo. La app, los correos y la página de pago están en inglés por ahora. Los precios de tus productos pueden ir en varias monedas, como pesos mexicanos o colombianos, euros o dólares. Los planes tienen precio en dólares y se pagan con tarjeta a través de Wayl."
-    ],
-    "steps": [
-      {
-        "title": "Agrega Gituas en Claude",
-        "body": "Agrega la dirección del conector https://gituas.com/mcp en los ajustes de Claude, inicia sesión en Gituas y presiona Allow."
-      },
-      {
-        "title": "Conecta una cuenta",
-        "body": "Pídele a Claude un enlace de conexión y conecta tu página de Facebook, Instagram, YouTube, TikTok, WhatsApp o Telegram."
-      },
-      {
-        "title": "Publica",
-        "body": "Pídele a Claude que escriba y publique algo, que conteste comentarios o que programe una publicación. Gituas le pide a Claude que te muestre el texto y espere tu sí antes de publicar."
-      }
-    ]
+    "title": "TODO(es) Start free",
+    "body": "TODO(es) Connect one account and ask your AI app for your next post. The shop bot, orders and video ads are in the same workspace when you want them."
   }
 }

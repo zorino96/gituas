@@ -66,9 +66,17 @@
 /* five language names need the room: slimmer pills on every screen, and Kurdish then keeps one row on a desktop */
 .site-langs:has(a:nth-child(4)) { gap: 2px; }
 .site-langs:has(a:nth-child(4)) a { padding-inline: 6px; }
-/* a tablet is too narrow for one row: two aligned ones, the buttons above the language names */
-@media (min-width: 761px) and (max-width: 1100px) {
-  .site-head-row { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "brand cta" "nav langs"; row-gap: 4px; }
+/* six menu items do not fit beside the buttons: two aligned rows, the menu under the brand */
+@media (min-width: 800px) {
+  .site-head-row { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "brand langs cta" "nav nav nav"; row-gap: 4px; }
+  .site-brand { grid-area: brand; justify-self: start; }
+  .site-head-cta { grid-area: cta; justify-self: end; }
+  .site-nav { grid-area: nav; margin: 0; }
+  .site-langs { grid-area: langs; justify-self: end; margin: 0; }
+}
+/* a narrow tablet: the language names take a row of their own */
+@media (min-width: 761px) and (max-width: 799px) {
+  .site-head-row { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "brand cta" "langs langs" "nav nav"; row-gap: 4px; }
   .site-brand { grid-area: brand; justify-self: start; }
   .site-head-cta { grid-area: cta; justify-self: end; }
   .site-nav { grid-area: nav; margin: 0; }
@@ -76,7 +84,7 @@
 }
 @media (max-width: 760px) {
   .site-head { position: static; }
-  .site-nav { order: 5; width: 100%; margin: 0; justify-content: space-between; }
+  .site-nav { order: 5; width: 100%; margin: 0; flex-wrap: wrap; gap: 6px 18px; white-space: nowrap; }
   .site-langs { margin-inline-start: 0; }
   .site-head-cta { margin-inline-start: auto; }
   /* five language names are wider than a phone: tighter, and a second line on the narrowest ones */
@@ -131,7 +139,9 @@
 /* plans */
 .site-plans { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 22px 0 8px; }
 .site-plan { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
-.site-plan[data-plan="PRO"] { border-color: rgba(227, 178, 60, 0.55); box-shadow: 0 0 0 1px rgba(227, 178, 60, 0.12) inset; }
+.site-plan[data-plan="PRO"], .site-plan[data-plan="MCP_UNLIMITED"] { border-color: rgba(227, 178, 60, 0.55); box-shadow: 0 0 0 1px rgba(227, 178, 60, 0.12) inset; }
+.site-plan[data-plan="MCP_FREE"] { border-color: rgba(227, 178, 60, 0.3); }
+.site-plans.mcp .site-plan-blurb + .site-plan-blurb { margin-top: 10px; color: var(--ink); }
 .site-plan h3 { margin-bottom: 4px; }
 .site-plan-price { margin: 0; font-size: 1.1rem; }
 .site-plan-price strong { font-size: 1.9rem; font-family: var(--display); color: var(--gold); }
@@ -144,6 +154,8 @@
 .site-table thead th { font-family: var(--display); color: var(--gold); }
 .site-table tbody th { font-weight: 500; color: var(--muted); }
 .site-table tr:last-child th, .site-table tr:last-child td { border-bottom: 0; }
+.site-table.wide { min-width: 780px; font-size: 0.92rem; }
+.site-table.wide th, .site-table.wide td { padding: 10px 12px; }
 
 /* faq */
 .site-faq { display: grid; gap: 14px; margin-top: 18px; }
@@ -224,3 +236,13 @@
 @media (max-width: 900px) {
   .site-proof-bar, .site-proof-steps { grid-template-columns: 1fr; }
 }
+
+/* the home page: what to say to the AI app, and the parts that open on a tap */
+.site-say h3 { font-size: 1.05rem; }
+.site-notes.wide { max-width: 60rem; }
+.site-fold summary { cursor: pointer; display: flex; align-items: center; gap: 10px; list-style: none; }
+.site-fold summary::-webkit-details-marker { display: none; }
+.site-fold summary h2 { margin: 0; font-size: 1.3rem; }
+.site-fold summary::after { content: "+"; margin-inline-start: auto; color: var(--gold); font-size: 1.5rem; }
+.site-fold[open] summary::after { content: "−"; }
+.site-fold + .site-fold { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }

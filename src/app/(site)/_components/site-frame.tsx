@@ -34,10 +34,12 @@ export function SiteFrame({ lang, children }: { lang: PublicLang; children: Reac
             <span>{c.brand}</span>
           </Link>
           <nav className="site-nav" aria-label="Main">
+            <PageLink lang={lang} path="/mcp">{c.nav.mcp}</PageLink>
+            <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi}</PageLink>
             {hasPage(lang, "") && <Link href={`${home}#features`}>{c.nav.features}</Link>}
             <PageLink lang={lang} path="/guides">{c.nav.guides}</PageLink>
-            <PageLink lang={lang} path="/mcp">{c.nav.mcp}</PageLink>
             <PageLink lang={lang} path="/pricing">{c.nav.pricing}</PageLink>
+            <PageLink lang={lang} path="/about">{c.nav.about}</PageLink>
           </nav>
           <LangLinks current={lang} />
           <div className="site-head-cta">
@@ -61,12 +63,12 @@ export function SiteFrame({ lang, children }: { lang: PublicLang; children: Reac
           </div>
           <nav aria-label={c.footer.product}>
             <p className="site-foot-h">{c.footer.product}</p>
+            <PageLink lang={lang} path="/mcp">{c.nav.mcp}</PageLink>
+            <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi}</PageLink>
             {hasPage(lang, "") && <Link href={`${home}#features`}>{c.nav.features}</Link>}
             <PageLink lang={lang} path="/guides">{c.nav.guides}</PageLink>
             <PageLink lang={lang} path="/pricing">{c.nav.pricing}</PageLink>
             <PageLink lang={lang} path="/about">{c.nav.about}</PageLink>
-            <PageLink lang={lang} path="/mcp">{c.nav.mcp}</PageLink>
-            <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi}</PageLink>
             <PageLink lang={lang} path="/facts">{c.nav.facts}</PageLink>
           </nav>
           <nav aria-label={c.footer.legal}>

@@ -3,8 +3,11 @@
     "definition": {
       "id": "definition",
       "term": "Gituas",
-      "alternateNames": ["گیتواس", "جيتواس"],
-      "text": "Gituas es una herramienta con IA para las redes de negocios y creadores en cualquier país. Publica y programa en Facebook, Instagram, YouTube y canales de Telegram, publica en TikTok y contesta comentarios y mensajes, en la web o en Claude y ChatGPT. Las imágenes se crean en su app."
+      "alternateNames": [
+        "گیتواس",
+        "جيتواس"
+      ],
+      "text": "TODO(es) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
     },
     "blocks": [
       {
@@ -26,38 +29,86 @@
           "path": "/mcp",
           "label": "Ver el servidor MCP de Gituas"
         }
-      },
-      {
-        "id": "gituas-outside-iraq",
-        "q": "¿En qué países funciona Gituas?",
-        "a": "En cualquier país: la app, el chat y la conexión con Claude (MCP) funcionan desde donde estés. Agrega https://gituas.com/mcp en Claude, conecta una cuenta y pide que publique, programe o conteste comentarios. Las respuestas automáticas salen en español, portugués, inglés, árabe y kurdo. Los planes tienen precio en dólares y se pagan por Wayl.",
-        "link": {
-          "path": "/mcp",
-          "label": "Ver el servidor MCP para Facebook, Instagram, TikTok, YouTube, WhatsApp y Telegram"
-        }
       }
     ],
     "howTo": {
-      "name": "Cómo empezar con Gituas",
-      "description": "Tres pasos, desde conectar tu página o cuenta hasta activar las respuestas automáticas.",
+      "name": "TODO(es) How to use Gituas with Claude",
+      "description": "TODO(es) Three steps from adding the connector to the first post.",
       "steps": [
         {
-          "name": "Conecta tu página o cuenta",
-          "text": "Conecta una página de Facebook o una cuenta profesional de Instagram (de empresa o de creador). Queda como una cuenta dentro de Gituas."
+          "name": "TODO(es) Add Gituas to Claude",
+          "text": "TODO(es) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
         },
         {
-          "name": "Agrega tu producto",
-          "text": "Crea el producto con su nombre, fotos, precios y tallas, vincúlalo a una publicación y escribe cómo quieres que hable Gituas, también al dar el precio."
+          "name": "TODO(es) Connect your accounts",
+          "text": "TODO(es) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
         },
         {
-          "name": "Activa las respuestas automáticas",
-          "text": "Un comentario que pregunta el precio recibe una respuesta pública corta y los detalles por mensaje directo. Los mensajes que Gituas no entiende te llegan a ti."
+          "name": "TODO(es) Ask, then say yes",
+          "text": "TODO(es) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
         }
       ]
     }
   },
   "pricing": {
     "blocks": [
+      {
+        "id": "what-does-mcp-cost",
+        "q": "¿Cuánto cuesta el servidor MCP de Gituas?",
+        "a": "MCP Free permite {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes, y la lectura es gratis hasta {mcpFreeReads} lecturas de plataforma al día. MCP Unlimited no tiene tope mensual de publicaciones, respuestas ni mensajes. Cuesta US${usd:MCP} al mes y viene incluido en Pro y Max.",
+        "table": {
+          "caption": "MCP Free y MCP Unlimited comparados",
+          "columns": [
+            "",
+            "MCP Free",
+            "MCP Unlimited"
+          ],
+          "rows": [
+            {
+              "head": "Precio",
+              "cells": [
+                "Gratis",
+                "US${usd:MCP} al mes"
+              ]
+            },
+            {
+              "head": "Publicaciones al mes",
+              "cells": [
+                "{mcpFree}",
+                "Sin tope mensual"
+              ]
+            },
+            {
+              "head": "Respuestas a comentarios al mes",
+              "cells": [
+                "{mcpFreeReplies}",
+                "Sin tope mensual"
+              ]
+            },
+            {
+              "head": "Mensajes al mes",
+              "cells": [
+                "{mcpFreeMessages}",
+                "Sin tope mensual"
+              ]
+            },
+            {
+              "head": "Lecturas de plataforma",
+              "cells": [
+                "Gratis hasta {mcpFreeReads} al día",
+                "Sin límite diario"
+              ]
+            },
+            {
+              "head": "Incluido en",
+              "cells": [
+                "Gratis y Básico",
+                "Pro y Max"
+              ]
+            }
+          ]
+        }
+      },
       {
         "id": "how-much-does-gituas-cost",
         "q": "¿Cuánto cuesta Gituas?",
@@ -69,41 +120,6 @@
         "q": "¿Hay un plan gratis?",
         "a": "Sí. El plan Gratis no cuesta nada y no tiene límite de tiempo. Incluye una prueba de hasta {trialOrders} pedidos o {trialReplies} respuestas con IA, lo que se acabe antes, y hasta {cap:FREE} cuentas por plataforma. Después de la prueba, las funciones de IA necesitan un plan de pago o una recarga, y las respuestas fijas y las reglas siguen contestando.",
         "speakable": true
-      },
-      {
-        "id": "what-does-mcp-cost",
-        "q": "¿Cuánto cuesta el servidor MCP de Gituas?",
-        "a": "MCP Free permite {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes, y la lectura es gratis hasta {mcpFreeReads} lecturas de plataforma al día. MCP Unlimited no tiene tope mensual de publicaciones, respuestas ni mensajes. Cuesta US${usd:MCP} al mes y viene incluido en Pro y Max.",
-        "table": {
-          "caption": "MCP Free y MCP Unlimited comparados",
-          "columns": ["", "MCP Free", "MCP Unlimited"],
-          "rows": [
-            {
-              "head": "Precio",
-              "cells": ["Gratis", "US${usd:MCP} al mes"]
-            },
-            {
-              "head": "Publicaciones al mes",
-              "cells": ["{mcpFree}", "Sin tope mensual"]
-            },
-            {
-              "head": "Respuestas a comentarios al mes",
-              "cells": ["{mcpFreeReplies}", "Sin tope mensual"]
-            },
-            {
-              "head": "Mensajes al mes",
-              "cells": ["{mcpFreeMessages}", "Sin tope mensual"]
-            },
-            {
-              "head": "Lecturas de plataforma",
-              "cells": ["Gratis hasta {mcpFreeReads} al día", "Sin límite diario"]
-            },
-            {
-              "head": "Incluido en",
-              "cells": ["Gratis y Básico", "Pro y Max"]
-            }
-          ]
-        }
       },
       {
         "id": "how-to-pay",

@@ -40,7 +40,7 @@ export default async function SiteHome({ params }: { params: Promise<{ lang: str
             webPage({ lang, path: "", name: landing.metaTitle, description: landing.metaDescription, mainEntityId: `${url}#faq`, breadcrumbId: false, dateModified: modifiedFor("", "home"), speakable: speak }),
             ...aeoNodes({ lang, url, aeo, allowHowTo: false }),
             howToFrom({ id: `${url}#howto`, name: aeo.howTo?.name ?? CHROME[lang].sections.how, description: aeo.howTo?.description, steps: landing.steps.map((s) => ({ name: s.title, text: s.body })), lang }),
-            faqPage(landing.faq, `${url}#faq`),
+            faqPage([...landing.mcpFaq, ...landing.faq], `${url}#faq`),
           ),
         }}
       />

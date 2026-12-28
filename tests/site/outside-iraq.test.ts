@@ -44,16 +44,15 @@ describe("the website no longer says that Gituas is not for sellers outside Iraq
     expect(section).toContain("Sorani, Badini, Arabic and English");
     expect(section).toMatch(/currencies such as euros, pounds/);
     expect(section).toContain("Wayl");
-    expect(section).toContain("https://gituas.com/mcp");
+    expect(en.steps[0].body).toContain("https://gituas.com/mcp");
     expect(text(en.faq)).toContain("Which countries does Gituas work in?");
   });
 
-  it("has a section on working in any country with three steps in every language, and links it to /mcp", () => {
+  it("has a section on working in any country in every language, with the MCP address in the first step and a link to /mcp", () => {
     for (const lang of SITE_LANGS) {
       const l = landingFor(lang);
-      expect(l.outside.steps, lang).toHaveLength(3);
       expect(l.outside.paragraphs.length, lang).toBeGreaterThanOrEqual(2);
-      expect(l.outside.steps[0].body, lang).toContain("https://gituas.com/mcp");
+      expect(l.steps[0].body, lang).toContain("https://gituas.com/mcp");
       const html = renderToStaticMarkup(createElement(LandingView, { lang, landing: l, facts: pricingFacts() }));
       expect(html, lang).toContain(`aria-labelledby="outside"`);
       expect(html, lang).toContain(`href="/${lang}/mcp"`);

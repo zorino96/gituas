@@ -52,7 +52,7 @@ describe("Telegram on the public site", () => {
       const n = NAME[lang];
       const landing = landingFor(lang);
       for (const [where, text] of Object.entries({
-        h1: landing.h1,
+        // The headline is a sentence about Claude; the line under it names the platforms.
         lead: landing.lead,
         definition: landing.definition,
         mcpHub: mcpHubFor(lang).answer,

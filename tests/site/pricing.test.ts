@@ -105,7 +105,7 @@ describe("copy has no typed price", () => {
     expect(section).not.toMatch(/Merchant/);
     expect(short).not.toMatch(/Merchant/);
     const offers = (softwareApplication("en", landingFor("en"), f) as { offers: { offers: { price: string; priceCurrency: string }[] } }).offers.offers;
-    expect(offers.map((o) => o.price)).toEqual([...f.plans.map((p) => String(p.price)), String(MCP_LATER_USD)]);
+    expect(offers.map((o) => o.price)).toEqual([String(MCP_LATER_USD), ...f.plans.map((p) => String(p.price))]);
     expect(new Set(offers.map((o) => o.priceCurrency))).toEqual(new Set(["USD"]));
     for (const lang of SITE_LANGS) {
       const c = CHROME[lang].pricing;

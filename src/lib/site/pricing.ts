@@ -13,6 +13,12 @@ import type { PublicLang } from "./langs";
 import { MAX_TG_CHANNELS, TG_ALBUM_MAX, TG_ALBUM_MIN, TG_DESC_MAX, TG_FILE_UPLOAD_MAX, TG_NAME_MAX, TG_PHOTO_UPLOAD_MAX, TG_SHORT_MAX } from "@/lib/telegram/rules";
 import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
 import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, SHOP_LIMITS, type AiPlan } from "@/lib/shop/plans";
+import { MAX_ACTIVE_RULES } from "@/lib/shop/rules/types";
+
+/** How old a post may be for a Free standing rule: the database default (prisma/schema.prisma, expiryDays); a test holds them equal. */
+export const RULE_POST_DAYS = 30;
+/** How far ahead the MCP server schedules a post (mcp/tools/writes.ts, MAX_WHEN_MS); a test holds them equal. */
+export const SCHEDULE_DAYS = 30;
 
 export interface PlanRow {
   plan: AiPlan;
@@ -162,6 +168,12 @@ export function fillFacts(text: string, lang: PublicLang, f: PricingFacts = pric
     mcpFreeReads: f.mcp.find((r) => r.plan === "FREE")?.readsPerDay ?? undefined,
     mcpReadsPerDay: f.mcp.find((r) => r.plan === "FREE")?.readsPerDay ?? undefined,
     margin: f.marginPct,
+    // Standing rules and scheduling, as the pages state them.
+    freePosts: plan("FREE")?.freePosts,
+    postDays: RULE_POST_DAYS,
+    ruleCount: MAX_ACTIVE_RULES,
+    rulesPerDay: SHOP_LIMITS.FREE.repliesPerDay ?? undefined,
+    schedDays: SCHEDULE_DAYS,
     "usd:MCP": f.mcp.find((r) => r.plan === "UNLIMITED")?.price,
     "topup:MIN": Math.min(...f.topups.map((t) => t.usd)),
     "topup:MAX": Math.max(...f.topups.map((t) => t.usd)),

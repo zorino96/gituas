@@ -154,8 +154,8 @@ const en: Chrome = {
     contact: "Email hello@gituas.com, or write to support inside the app, in Kurdish, Arabic or English.",
   },
   pricing: {
-    metaTitle: "Gituas pricing: AI plans, credit top-ups and MCP",
-    metaDescription: (f) => `Gituas starts free with no time limit. Basic is ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}. Pay with a bank card (Visa, Mastercard or another credit card).`,
+    metaTitle: "Gituas pricing: MCP for Claude, AI plans and top-ups",
+    metaDescription: (f) => `MCP Free costs nothing and MCP Unlimited is ${enMoney(f, f.mcp.find((m) => m.plan === "UNLIMITED")!.price)} a month. The shop bot: Basic ${enMoney(f, price(f, "BASIC"))}, Pro ${enMoney(f, price(f, "PRO"))}, Max ${enMoney(f, price(f, "MAX"))}. Pay with a bank card.`,
     title: "Gituas pricing",
     intro: (f) =>
       `Gituas, an AI assistant for creators and businesses on Facebook and Instagram, has four plans. Free has no time limit and a free trial of the first ${numberIn("en", f.plans[0].trialOrders)} orders or ${numberIn("en", f.plans[0].trialReplies)} AI replies, whichever comes first. Basic costs ${enMoney(f, price(f, "BASIC"))} a month, Pro ${enMoney(f, price(f, "PRO"))} and Max ${enMoney(f, price(f, "MAX"))}, and each one includes a monthly AI credit. When smart replies and videos have used their part of it, your top-up balance takes over. MCP, for connecting your own AI app, is a separate plan. Prices are in US dollars and Wayl takes the payment.`,
@@ -228,7 +228,7 @@ const en: Chrome = {
     terms: "Terms",
     dataDeletion: "Data deletion",
     connectAi: "Connect your AI app",
-    tagline: "Gituas (گیتواس): AI replies, orders and video ads on Facebook and Instagram.",
+    tagline: "Gituas (گیتواس): your social accounts in Claude, with replies, orders and video ads.",
     rights: "Gituas",
   },
   connectAi: {

@@ -1,5 +1,7 @@
 // The shapes of the website's written content (src/lib/site/content/*.json), one object per language.
 
+import type { SitePlatform } from "./langs";
+
 export interface TitleBody {
   title: string;
   body: string;
@@ -17,13 +19,31 @@ export interface Landing {
   lead: string;
   /** The one-sentence definition of the product, quoted by answer engines. */
   definition: string;
+  /** The hero's two buttons: connect (sign up) and the /mcp page. */
+  buttons: { start: string; mcp: string };
+  /** What the MCP server does, short, for the structured data. */
+  mcpFeatures: string[];
+  /** Three steps from adding the connector to the first post. */
   steps: TitleBody[];
+  /** Things to say to the AI app, with what happens then. */
+  say: { title: string; items: { say: string; happens: string }[] };
+  /** Standing rules and their limits. */
+  rules: { title: string; intro: string; points: string[] };
+  /** What works on each platform: `cells` follow `columns` after the first (the platform's name). */
+  platforms: { title: string; caption: string; columns: string[]; rows: { id: SitePlatform; cells: string[] }[]; note: string };
+  /** The two MCP plans. */
+  plans: { title: string; intro: string; rulesFree: string; rulesUnlimited: string; note: string };
+  /** The section about the app itself (bot, orders, video), below the MCP. */
+  also: { title: string; intro: string };
   features: TitleBody[];
   audience: TitleBody[];
   market: { title: string; paragraphs: string[] };
-  /** The short "Outside Iraq" section: what works anywhere, what stays local, and three steps to start through /mcp. */
-  outside: { title: string; paragraphs: string[]; steps: TitleBody[] };
+  /** The short "Outside Iraq" section: what works anywhere and what stays local. */
+  outside: { title: string; paragraphs: string[] };
+  trust: { text: string; link: string };
   pricing: { title: string; intro: string; note: string };
+  /** The questions about the MCP, shown before `faq`. */
+  mcpFaq: Qa[];
   faq: Qa[];
   closing: { title: string; body: string };
 }

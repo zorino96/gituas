@@ -17,7 +17,7 @@ import { MCP_SCOPES } from "@/lib/mcp/tokens";
 
 const usd = (n: number) => `${n} US dollars`;
 
-/** One line per AI plan, then the MCP plans and the top-up packs: every number comes from pricingFacts(). */
+/** The MCP plans first, then one line per AI plan and the top-up packs: every number comes from pricingFacts(). */
 function planLines(): string[] {
   const f = pricingFacts();
   const p = CHROME.en.pricing;
@@ -34,7 +34,7 @@ function planLines(): string[] {
   });
   const mcp = f.mcp.map((m) => `- ${p.mcp.plans[m.plan].name}: ${m.price === 0 ? "free" : `${usd(m.price)} per month`}. ${p.mcp.plans[m.plan].blurb(m)}`);
   const top = f.topups.map((t) => `- Top-up pack: ${usd(t.usd)} of AI credit (${p.credit(t.units)}), never expires.`);
-  return [...plans, ``, `MCP plans:`, ...mcp, ``, `Top-ups (the monthly credit is used first; when smart replies and videos have used their part of it, the top-up balance pays for them; AI used from a top-up is charged at cost plus ${f.marginPct} percent):`, ...top];
+  return [`MCP plans (for Claude and other AI apps):`, ...mcp, ``, `The app's own plans:`, ...plans, ``, `Top-ups (the monthly credit is used first; when smart replies and videos have used their part of it, the top-up balance pays for them; AI used from a top-up is charged at cost plus ${f.marginPct} percent):`, ...top];
 }
 
 /** The newest real edit date across the registered pages and the guides (ISO). */
@@ -214,7 +214,7 @@ export function llmsTxt(): string {
     ``,
     `> ${l.definition}`,
     ``,
-    `Gituas works with Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram, on the web and inside Claude, ChatGPT and other AI apps through MCP. A shop owner can get short alerts about the shop (a message waiting, a new order, a connected account that stopped working, a plan ending) in their own Telegram, once they link it to the shop's Telegram bot and press Start. It works in any country. The interface and the automatic replies are in English, Arabic and Kurdish (Gituas is written گیتواس in Kurdish). Plans are priced per workspace per month in US dollars, paid by bank card (Visa, Mastercard and other credit cards) through Wayl. Content last reviewed ${date()}.`,
+    `Gituas connects Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram to Claude, ChatGPT and other AI apps through MCP, so a person can post, schedule, reply and set standing rules from a chat. It also has its own app on the web, with automatic replies, orders and video ads. A shop owner can get short alerts about the shop (a message waiting, a new order, a connected account that stopped working, a plan ending) in their own Telegram, once they link it to the shop's Telegram bot and press Start. It works in any country. The interface and the automatic replies are in English, Arabic and Kurdish (Gituas is written گیتواس in Kurdish). Plans are priced per workspace per month in US dollars, paid by bank card (Visa, Mastercard and other credit cards) through Wayl. Content last reviewed ${date()}.`,
     ``,
     `## Main pages`,
     ...SITE_PAGES.map((p) => {
@@ -222,13 +222,13 @@ export function llmsTxt(): string {
       return `- [${x.title}](${siteUrl("en", p.path)}): ${x.description}`;
     }),
     ``,
+    ...mcpSection(false),
     `## Guides (English)`,
     ...guideLinks("en"),
     ``,
     `## Plans (per workspace per month; each paid plan includes a monthly AI credit)`,
     ...planLines(),
     ``,
-    ...mcpSection(false),
     ...(["ku", "ar"] as const).flatMap((x) => [
       `## ${SITE_LANG_NAMES[x]} (${x === "ku" ? "Sorani Kurdish" : "Arabic"})`,
       `- [${CHROME[x].home}](${siteUrl(x)})`,
@@ -252,33 +252,25 @@ export function llmsFullTxt(): string {
   const c = CHROME.en;
   const out: string[] = [`# Gituas`, ``, `> ${l.definition}`, ``, `Source: ${siteUrl("en")} · content last reviewed ${date()}`, ``];
   out.push(`## ${l.h1}`, ``, l.lead, ``);
-  out.push(...aeoLines("home"));
   out.push(`### How it works`, ``, ...l.steps.map((s, i) => `${i + 1}. **${s.title}** ${s.body}`), ``);
+  out.push(`### ${l.say.title}`, ``, ...l.say.items.map((s) => `- **${s.say}** ${s.happens}`), ``);
+  out.push(`### ${l.rules.title}`, ``, l.rules.intro, ``, ...l.rules.points.map((x) => `- ${x}`), ``);
+  out.push(`### ${l.platforms.title}`, ``, ...tableLines({ caption: l.platforms.caption, columns: l.platforms.columns, rows: l.platforms.rows.map((r) => ({ head: CHROME.en.platforms[r.id], cells: r.cells })) }), l.platforms.note, ``);
+  out.push(`### ${l.plans.title}`, ``, l.plans.intro, ``, l.plans.rulesFree, ``, l.plans.rulesUnlimited, ``, l.plans.note, ``);
+  out.push(`### Questions about the MCP server`, ``, ...l.mcpFaq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
+  out.push(`## ${l.also.title}`, ``, l.also.intro, ``);
+  out.push(...aeoLines("home"));
   out.push(`### What Gituas does`, ``, ...l.features.map((f) => `- **${f.title}** ${f.body}`), ``);
   out.push(`### Who it is for`, ``, ...l.audience.map((a) => `- **${a.title}** ${a.body}`), ``);
   out.push(`### ${l.market.title}`, ``, ...l.market.paragraphs.flatMap((p) => [p, ``]));
-  out.push(`### ${l.outside.title}`, ``, ...l.outside.paragraphs.flatMap((p) => [p, ``]), ...l.outside.steps.map((s, i) => `${i + 1}. **${s.title}** ${s.body}`), ``);
+  out.push(`### ${l.outside.title}`, ``, ...l.outside.paragraphs.flatMap((p) => [p, ``]));
   out.push(`### Frequently asked questions`, ``, ...l.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
-
-  out.push(`---`, ``, `## ${c.pricing.title}`, ``, `Source: ${siteUrl("en", "/pricing")}`, ``, c.pricing.intro(pricingFacts()), ``, ...aeoLines("pricing"), c.pricing.checked(date()), ``, ...planLines(), ``);
-  out.push(...c.pricing.notes(pricingFacts()).flatMap((n) => [n, ``]));
-  out.push(`### Questions`, ``, ...c.pricing.faq(pricingFacts()).flatMap((f) => [`**${f.q}**`, f.a, ``]));
-
-  out.push(`---`, ``, `## ${c.about.title}`, ``, `Source: ${siteUrl("en", "/about")}`, ``, ...c.about.paragraphs.flatMap((p) => [p, ``]), ...aeoLines("about"), c.about.contact, ``);
 
   out.push(`---`, ``, ...mcpSection(true));
   out.push(...connectAiSection());
   out.push(...aeoLines("connect-ai"));
 
-  for (const g of guidesFor("en")) {
-    out.push(`---`, ``, `## ${g.title}`, ``, `Source: ${siteUrl("en", `/guides/${g.slug}`)}`, ``, g.answer, ``, ...aeoLines(`guides/${g.slug}`));
-    out.push(`Key points:`, ...g.keyPoints.map((k) => `- ${k}`), ``);
-    for (const s of g.sections) out.push(`### ${s.h2}`, ``, ...s.paragraphs.flatMap((p) => [p, ``]), ...(s.bullets?.length ? [...s.bullets.map((b) => `- ${b}`), ``] : []));
-    if (g.steps?.length) out.push(`### Steps`, ``, ...g.steps.map((s, i) => `${i + 1}. **${s.name}** ${s.text}`), ``);
-    out.push(`### Questions`, ``, ...g.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
-  }
-
-  // The pages that are not guides: the MCP overview and each platform's page, the feature pages, the comparison, the facts and the answer pages.
+  // The MCP server first: its tools, the set-up page, the overview and each platform's page.
   const hub = mcpHubFor("en");
   out.push(`---`, ``, `## ${hub.h1}`, ``, `Source: ${siteUrl("en", "/mcp")}`, ``, hub.answer, ``, ...aeoLines("mcp"));
   for (const s of hub.sections) out.push(`### ${s.h2}`, ``, ...s.paragraphs.flatMap((p) => [p, ``]));
@@ -290,6 +282,21 @@ export function llmsFullTxt(): string {
     out.push(`### Limits`, ``, ...p.limits.map((x) => `- ${x}`), ``);
     out.push(`### Questions`, ``, ...p.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
   }
+  out.push(`---`, ``, `## ${c.pricing.title}`, ``, `Source: ${siteUrl("en", "/pricing")}`, ``, c.pricing.intro(pricingFacts()), ``, ...aeoLines("pricing"), c.pricing.checked(date()), ``, ...planLines(), ``);
+  out.push(...c.pricing.notes(pricingFacts()).flatMap((n) => [n, ``]));
+  out.push(`### Questions`, ``, ...c.pricing.faq(pricingFacts()).flatMap((f) => [`**${f.q}**`, f.a, ``]));
+
+  out.push(`---`, ``, `## ${c.about.title}`, ``, `Source: ${siteUrl("en", "/about")}`, ``, ...c.about.paragraphs.flatMap((p) => [p, ``]), ...aeoLines("about"), c.about.contact, ``);
+
+  for (const g of guidesFor("en")) {
+    out.push(`---`, ``, `## ${g.title}`, ``, `Source: ${siteUrl("en", `/guides/${g.slug}`)}`, ``, g.answer, ``, ...aeoLines(`guides/${g.slug}`));
+    out.push(`Key points:`, ...g.keyPoints.map((k) => `- ${k}`), ``);
+    for (const s of g.sections) out.push(`### ${s.h2}`, ``, ...s.paragraphs.flatMap((p) => [p, ``]), ...(s.bullets?.length ? [...s.bullets.map((b) => `- ${b}`), ``] : []));
+    if (g.steps?.length) out.push(`### Steps`, ``, ...g.steps.map((s, i) => `${i + 1}. **${s.name}** ${s.text}`), ``);
+    out.push(`### Questions`, ``, ...g.faq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
+  }
+
+  // Then the other pages that are not guides: the facts, the feature pages, the comparison and the answer pages.
   const facts = factsFor("en", publicTools().length);
   out.push(`---`, ``, `## ${facts.h1}`, ``, `Source: ${siteUrl("en", "/facts")}`, ``, facts.intro, ``, ...aeoLines("facts"));
   for (const sec of facts.sections) out.push(`### ${sec.h2}`, ``, ...sec.rows.map((r) => `- **${r.label}**: ${r.value}`), ``);

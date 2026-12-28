@@ -45,7 +45,7 @@ export default async function WelcomePage() {
           __html: pageGraph(
             softwareApplication(lang, landing, facts),
             webPage({ lang, path: "", name: landing.metaTitle, description: landing.metaDescription, mainEntityId: `${url}#faq`, breadcrumbId: false }),
-            faqPage(landing.faq, `${url}#faq`),
+            faqPage([...landing.mcpFaq, ...landing.faq], `${url}#faq`),
           ),
         }}
       />

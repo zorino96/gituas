@@ -1,6 +1,6 @@
 {
  "page": "home",
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "en": {
   "definition": {
    "id": "definition",
@@ -9,7 +9,7 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "Gituas is an AI social media manager for businesses and creators anywhere. It posts and schedules to Facebook, Instagram, YouTube and Telegram channels, posts to TikTok and answers comments and messages, on the web or inside Claude and ChatGPT. AI pictures and video ads are made in the Gituas app."
+   "text": "Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
   },
   "blocks": [
    {
@@ -31,32 +31,23 @@
      "path": "/facts",
      "label": "See the Gituas facts: plans, platforms and rules"
     }
-   },
-   {
-    "id": "gituas-outside-iraq",
-    "q": "Which countries does Gituas work in?",
-    "a": "In any country: the app, the chat and the MCP connector work from anywhere. Add https://gituas.com/mcp in Claude, connect an account and ask it to post, schedule or answer comments. Automatic replies are written in Sorani, Badini, Arabic and English. Plans are priced in dollars and paid through Wayl.",
-    "link": {
-     "path": "/mcp",
-     "label": "See the MCP server for Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram"
-    }
    }
   ],
   "howTo": {
-   "name": "How to start with Gituas",
-   "description": "Three steps from connecting your Page or account to switching on automatic replies.",
+   "name": "How to use Gituas with Claude",
+   "description": "Three steps from adding the connector to the first post.",
    "steps": [
     {
-     "name": "Connect your Page or account",
-     "text": "Connect a Facebook Page or an Instagram professional (business or creator) account. It becomes one account in Gituas."
+     "name": "Add Gituas to Claude",
+     "text": "Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
     },
     {
-     "name": "Set up the product",
-     "text": "Link a product to a post with its name, photos, prices and sizes, and write how Gituas should talk, including about price."
+     "name": "Connect your accounts",
+     "text": "Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
     },
     {
-     "name": "Switch on automatic replies",
-     "text": "A price comment gets a short public reply and the details by direct message. Messages Gituas cannot make out go to you."
+     "name": "Ask, then say yes",
+     "text": "Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
     }
    ]
   }
@@ -68,7 +59,7 @@
    "alternateNames": [
     "Gituas"
    ],
-   "text": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و یوتیوب و کەناڵەکانی تێلێگرام پۆست دەکات و کاتبەندی دەکات، لە تیکتۆکیش پۆست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. وێنە و ڤیدیۆی ڕیکلامی AI تەنها لەناو ئەپی گیتواس و بە پلانی پارەدار دروست دەکرێن. گیتواس لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، لە کوردیی پیتی لاتینیش تێدەگات، و پارەدان بە Wayl ـە."
+   "text": "TODO(ku) گیتواس: Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
   },
   "blocks": [
    {
@@ -90,32 +81,23 @@
      "path": "/facts",
      "label": "زانیارییەکانی گیتواس ببینە: پلان و پلاتفۆرم و یاساکان"
     }
-   },
-   {
-    "id": "gituas-outside-iraq",
-    "q": "گیتواس لە کام وڵاتانە کار دەکات؟",
-    "a": "لە هەموو وڵاتێک: ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. https://gituas.com/mcp لە Claude زیاد بکە، ئەکاونتێک ببەستەوە و داوای پۆست، کاتبەندکردن یان وەڵامدانەوەی کۆمێنت بکە. وەڵامە خۆکارەکان بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. نرخی پلانەکان بە دۆلارە و لە ڕێگەی Wayl ـەوە دەدرێن.",
-    "link": {
-     "path": "/mcp",
-     "label": "سێرڤەری MCP بۆ فەیسبووک، ئینستاگرام، تیکتۆک، یوتیوب، واتساپ و تێلێگرام"
-    }
    }
   ],
   "howTo": {
-   "name": "چۆن بە گیتواس دەست پێبکەیت",
-   "description": "سێ هەنگاو لە بەستنەوەی پەیج یان ئەکاونتەوە هەتا چالاککردنی وەڵامی خۆکار.",
+   "name": "TODO(ku) How to use Gituas with Claude",
+   "description": "TODO(ku) Three steps from adding the connector to the first post.",
    "steps": [
     {
-     "name": "پەیج یان ئەکاونتەکەت ببەستەوە",
-     "text": "پەیجێکی فەیسبووک یان ئەکاونتێکی پڕۆفیشناڵی ئینستاگرام (بیزنس یان کریەیتەر) ببەستەوە. لە گیتواس دەبێتە یەک ئەکاونت."
+     "name": "TODO(ku) Add Gituas to Claude",
+     "text": "TODO(ku) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
     },
     {
-     "name": "بەرهەمەکە ئامادە بکە",
-     "text": "بەرهەمێک بە پۆستێکەوە ببەستەوە، لەگەڵ ناو و وێنە و نرخ و قیاسەکانی، و بنووسە گیتواس چۆن قسە بکات، بەتایبەتی دەربارەی نرخ."
+     "name": "TODO(ku) Connect your accounts",
+     "text": "TODO(ku) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
     },
     {
-     "name": "وەڵامی خۆکار چالاک بکە",
-     "text": "کۆمێنتی نرخ وەڵامێکی کورتی گشتی وەردەگرێت و وردەکارییەکان بە نامەی تایبەت دەنێردرێن. ئەو نامانەی گیتواس تێیان ناگات دەچنە لای تۆ."
+     "name": "TODO(ku) Ask, then say yes",
+     "text": "TODO(ku) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
     }
    ]
   }
@@ -128,7 +110,7 @@
     "جيتواس",
     "گیتواس"
    ],
-   "text": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام ويوتيوب وقنوات تيليغرام، وينشر على تيك توك، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. أما صور وإعلانات الفيديو بالذكاء الاصطناعي فتُصنع داخل تطبيق Gituas وفي الخطط المدفوعة. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة."
+   "text": "TODO(ar) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
   },
   "blocks": [
    {
@@ -150,32 +132,23 @@
      "path": "/facts",
      "label": "اطّلع على معلومات Gituas: الخطط والمنصات والقواعد"
     }
-   },
-   {
-    "id": "gituas-outside-iraq",
-    "q": "في أي بلدان يعمل Gituas؟",
-    "a": "في أي بلد: يعمل التطبيق والدردشة وموصّل MCP من أي مكان. أضف https://gituas.com/mcp في Claude واربط حساباً واطلب منه النشر أو الجدولة أو الردّ على التعليقات. تُكتب الردود التلقائية بالسورانية والبادينية والعربية والإنجليزية. وأسعار الخطط بالدولار وتُدفع عبر Wayl.",
-    "link": {
-     "path": "/mcp",
-     "label": "خادم MCP لفيسبوك وإنستغرام وتيك توك ويوتيوب وواتساب وتيليغرام"
-    }
    }
   ],
   "howTo": {
-   "name": "كيف تبدأ مع Gituas",
-   "description": "ثلاث خطوات من ربط صفحتك أو حسابك إلى تشغيل الردود التلقائية.",
+   "name": "TODO(ar) How to use Gituas with Claude",
+   "description": "TODO(ar) Three steps from adding the connector to the first post.",
    "steps": [
     {
-     "name": "اربط صفحتك أو حسابك",
-     "text": "اربط صفحة فيسبوك أو حساب إنستغرام احترافي (تجاري أو منشئ محتوى). يُحتسب ذلك حساباً واحداً في Gituas."
+     "name": "TODO(ar) Add Gituas to Claude",
+     "text": "TODO(ar) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
     },
     {
-     "name": "جهّز المنتج",
-     "text": "اربط منتجاً بمنشور مع اسمه وصوره وأسعاره ومقاساته، واكتب كيف يجب أن يتحدث Gituas، بما في ذلك الحديث عن السعر."
+     "name": "TODO(ar) Connect your accounts",
+     "text": "TODO(ar) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
     },
     {
-     "name": "شغّل الردود التلقائية",
-     "text": "يحصل تعليق السعر على ردّ عام قصير وتصل التفاصيل برسالة خاصة. الرسائل التي لا يفهمها Gituas تصل إليك."
+     "name": "TODO(ar) Ask, then say yes",
+     "text": "TODO(ar) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
     }
    ]
   }

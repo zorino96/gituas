@@ -7,7 +7,7 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "O Gituas é um assistente de redes sociais com IA para lojas e criadores de qualquer país. Ele publica e agenda posts no Facebook, Instagram, YouTube e canais do Telegram, publica no TikTok e responde comentários e mensagens, na web ou dentro do Claude e do ChatGPT. Imagens e anúncios em vídeo com IA são feitos no aplicativo do Gituas."
+   "text": "TODO(pt) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
   },
   "blocks": [
    {
@@ -29,50 +29,29 @@
      "path": "/mcp",
      "label": "Veja as plataformas e ferramentas do Gituas"
     }
-   },
-   {
-    "id": "gituas-outside-iraq",
-    "q": "Em quais países o Gituas funciona?",
-    "a": "Em qualquer país: o aplicativo, o chat e o conector MCP funcionam de onde você estiver. Adicione https://gituas.com/mcp no Claude, conecte uma conta e peça para publicar, agendar ou responder comentários. As respostas automáticas saem em português, espanhol, inglês, árabe e curdo. Os planos têm preço em dólar e são pagos pela Wayl.",
-    "link": {
-     "path": "/mcp",
-     "label": "Servidor MCP para Facebook, Instagram, TikTok, YouTube, WhatsApp e Telegram"
-    }
    }
   ],
   "howTo": {
-   "name": "Como começar a usar o Gituas",
-   "description": "Três passos, de conectar a Página ou a conta até ligar as respostas automáticas.",
+   "name": "TODO(pt) How to use Gituas with Claude",
+   "description": "TODO(pt) Three steps from adding the connector to the first post.",
    "steps": [
     {
-     "name": "Conecte sua Página ou conta",
-     "text": "Conecte uma Página do Facebook ou uma conta profissional do Instagram (comercial ou de criador). Ela vira uma conta dentro do Gituas."
+     "name": "TODO(pt) Add Gituas to Claude",
+     "text": "TODO(pt) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
     },
     {
-     "name": "Cadastre o produto",
-     "text": "Ligue um produto a um post, com nome, fotos, preços e tamanhos, e escreva como o Gituas deve falar, inclusive sobre preço."
+     "name": "TODO(pt) Connect your accounts",
+     "text": "TODO(pt) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
     },
     {
-     "name": "Ligue as respostas automáticas",
-     "text": "O comentário que pergunta o preço recebe uma resposta pública curta e os detalhes no privado. O que o Gituas não entende vai para você."
+     "name": "TODO(pt) Ask, then say yes",
+     "text": "TODO(pt) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
     }
    ]
   }
  },
  "pricing": {
   "blocks": [
-   {
-    "id": "how-much-does-gituas-cost",
-    "q": "Quanto custa o Gituas?",
-    "a": "O Gituas tem um plano grátis sem prazo, o Basic por US${usd:BASIC} por mês, o Pro por US${usd:PRO} e o Max por US${usd:MAX}, tudo em dólar. Cada plano pago inclui um crédito de IA mensal. O MCP, para usar o seu próprio aplicativo de IA, é um plano à parte de US${usd:MCP} por mês, incluído no Pro e no Max.",
-    "speakable": true
-   },
-   {
-    "id": "is-there-a-free-plan",
-    "q": "Existe plano grátis?",
-    "a": "Sim. O plano grátis não custa nada e não tem prazo. Ele inclui um teste com {trialOrders} pedidos ou {trialReplies} respostas de IA, o que acabar antes, e até {cap:FREE} contas por plataforma. Depois do teste, os recursos de IA precisam de um plano pago ou de uma recarga, e as respostas fixas e regras continuam respondendo.",
-    "speakable": true
-   },
    {
     "id": "what-does-mcp-cost",
     "q": "Quanto custa o servidor MCP do Gituas?",
@@ -129,6 +108,18 @@
       }
      ]
     }
+   },
+   {
+    "id": "how-much-does-gituas-cost",
+    "q": "Quanto custa o Gituas?",
+    "a": "O Gituas tem um plano grátis sem prazo, o Basic por US${usd:BASIC} por mês, o Pro por US${usd:PRO} e o Max por US${usd:MAX}, tudo em dólar. Cada plano pago inclui um crédito de IA mensal. O MCP, para usar o seu próprio aplicativo de IA, é um plano à parte de US${usd:MCP} por mês, incluído no Pro e no Max.",
+    "speakable": true
+   },
+   {
+    "id": "is-there-a-free-plan",
+    "q": "Existe plano grátis?",
+    "a": "Sim. O plano grátis não custa nada e não tem prazo. Ele inclui um teste com {trialOrders} pedidos ou {trialReplies} respostas de IA, o que acabar antes, e até {cap:FREE} contas por plataforma. Depois do teste, os recursos de IA precisam de um plano pago ou de uma recarga, e as respostas fixas e regras continuam respondendo.",
+    "speakable": true
    },
    {
     "id": "how-to-pay",

@@ -24,17 +24,17 @@ const KEYS: Key[] = ["home", "pricing", "guides", "mcp", "connect-ai", "facts"];
 /** The words on each picture: the page's name and one line about it, written in the page's own language (same words as the pages' titles). */
 const WORDS: Record<Key, Record<Lang, { title: string; line: string }>> = {
   home: {
-    en: { title: "AI replies for Facebook and Instagram", line: "Answers comments and messages in Kurdish, Arabic and English, collects orders and makes video ads." },
+    en: { title: "Say it once in Claude. Gituas keeps doing it.", line: "Post, schedule, reply and set rules on your social accounts. Plus a shop bot, orders and video ads." },
     ku: { title: "یاریدەدەری زیرەکیی دەستکرد بۆ فەیسبووک و ئینستاگرام", line: "وەڵامی کۆمێنت و نامە بە کوردی و عەرەبی و ئینگلیزی، کۆکردنەوەی داواکاری و ڤیدیۆی ڕیکلام." },
     ar: { title: "ذكاء اصطناعي لمتاجر فيسبوك وإنستغرام", line: "يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو." },
   },
   pricing: {
-    en: { title: "Gituas pricing", line: "AI plans, credit top-ups and MCP. All prices in US dollars." },
+    en: { title: "Gituas pricing", line: "MCP Free and MCP Unlimited for your AI app, then AI plans. All prices in US dollars." },
     ku: { title: "نرخی گیتواس", line: "پلانەکانی AI، زیادکردنی باڵانس و MCP. هەموو نرخەکان بە دۆلاری ئەمریکی." },
     ar: { title: "أسعار Gituas", line: "خطط الذكاء الاصطناعي وشحن الرصيد وMCP. كل الأسعار بالدولار الأمريكي." },
   },
   guides: {
-    en: { title: "Guides", line: "Automatic replies, orders and video ads." },
+    en: { title: "Guides", line: "The MCP server, automatic replies, orders and video ads." },
     ku: { title: "ڕێنمایی", line: "وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام." },
     ar: { title: "الأدلة", line: "الردود التلقائية والطلبات وإعلانات الفيديو." },
   },

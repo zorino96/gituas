@@ -280,8 +280,8 @@
   "facebook": {
    "en": {
     "title": "Facebook MCP server",
-    "metaTitle": "Facebook MCP server for Pages: posts, comments and Messenger",
-    "metaDescription": "Use Claude or ChatGPT with your Facebook Page through the Gituas MCP server: read and edit posts, answer comments and set up Messenger.",
+    "metaTitle": "Facebook MCP server: run your Page from Claude",
+    "metaDescription": "Connect a Facebook Page to Claude with the Gituas MCP server: publish and schedule posts, answer comments and Messenger, read stats. Free plan.",
     "h1": "Facebook MCP server for Claude and ChatGPT",
     "intro": "The Gituas MCP server lets an AI app work with the Facebook Page you connected to Gituas. It can list the Page's posts, read the Page's details, shares, mentions and reviews, edit or delete a published post, change the Page's info, set the Messenger welcome message, menu and quick questions, like or edit the Page's own comments, and block or unblock a person. The tools that work across platforms reach Facebook too: publishing and scheduling a post, reading and hiding comments, replying to a comment in public and sending a private message.",
     "asks": [
@@ -417,8 +417,8 @@
   "instagram": {
    "en": {
     "title": "Instagram MCP server",
-    "metaTitle": "Instagram MCP server: post, reply and read insights with AI",
-    "metaDescription": "Connect Claude or ChatGPT to your Instagram account through the Gituas MCP server: publish photos, Reels and Stories, reply and read insights.",
+    "metaTitle": "Instagram MCP server: post and reply from Claude",
+    "metaDescription": "Connect Instagram to Claude with the Gituas MCP server: publish photos, Reels and Stories, answer comments and DMs, read insights. Free plan.",
     "h1": "Instagram MCP server for Claude and ChatGPT",
     "intro": "The Gituas MCP server lets an AI app work with the Instagram professional account (business or creator) you connected to Gituas. It can publish a photo, a Reel or a 24-hour Story with the options Instagram offers: a Reel cover, up to three collaborators, tagged accounts, alt text, an AI-generated label, a place and a first comment. It can comment on your own posts, turn comments on or off for a post, delete a comment, reply to a mention, set the quick questions and the chat menu, and read how your posts, Stories and profile are doing and when your followers are online. The cross-platform tools cover comments, direct messages and scheduling.",
     "asks": [
@@ -554,8 +554,8 @@
   "whatsapp": {
    "en": {
     "title": "WhatsApp MCP server",
-    "metaTitle": "WhatsApp MCP server: templates, replies and order links",
-    "metaDescription": "Let Claude or ChatGPT work with your WhatsApp Business number through the Gituas MCP server: templates, quick questions, order notices and replies.",
+    "metaTitle": "WhatsApp MCP server: replies and templates in Claude",
+    "metaDescription": "Connect a WhatsApp Business number to Claude with the Gituas MCP server: answer chats, send approved templates, check number health. Free plan.",
     "h1": "WhatsApp MCP server for Claude and ChatGPT",
     "intro": "The Gituas MCP server gives an AI app tools for the WhatsApp Business number you connected to Gituas. It can list, create, edit, delete and send message templates, set quick questions and slash commands, set and send the shop's map pin, manage and send automatic order notices, read the number's health, quality rating and message statistics, check the delivery status of sent messages, send lists, link buttons, contact cards, stickers and reactions, ask a customer for a phone number, and block or unblock a customer. A message that is not an approved template goes only inside WhatsApp's 24-hour window after the customer's last message. It can also make a QR code and a wa.me link that open a chat with your number and a ready-typed message, for a poster, a package or a bio.",
     "asks": [

@@ -31,7 +31,7 @@ export const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
 export const LOGO_ID = `${SITE_ORIGIN}/#logo`;
 
 const OG_ALT: Record<PublicLang, string> = {
-  en: "Gituas: AI replies, orders and video ads for creators and businesses",
+  en: "Gituas: run your social accounts from Claude, with replies, orders and video ads",
   ku: "گیتواس: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانت",
   ar: "Gituas: ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي للمتاجر",
   es: OG_ALT_ES,
@@ -120,7 +120,7 @@ export const organization = (): Json => ({
   image: { "@id": LOGO_ID },
   alternateName: ["گیتواس", "جيتواس"],
   description:
-    "Gituas is an AI assistant for shops, creators and businesses. It answers comments and messages, collects orders and makes posts and video ads for Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram. On WhatsApp it replies inside the 24-hour window.",
+    "Gituas connects Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram to Claude and other AI apps through MCP. Its own app answers comments and messages, collects orders and makes video ads for shops, creators and businesses. On WhatsApp it replies inside the 24-hour window.",
   email: "hello@gituas.com",
   ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
   contactPoint: {
@@ -172,7 +172,7 @@ export function softwareApplication(lang: PublicLang, landing: Landing, facts: P
     operatingSystem: "Web",
     isAccessibleForFree: true,
     inLanguage: LIVE_LANGS.map((l) => DOC_LANG[l]),
-    featureList: landing.features.map((f) => f.title),
+    featureList: [...landing.mcpFeatures, ...landing.features.map((f) => f.title)],
     // The product's own listing in the Claude connector directory (the Gituas MCP server).
     sameAs: [CLAUDE_DIRECTORY_URL],
     publisher: { "@id": ORG_ID },
@@ -183,7 +183,7 @@ export function softwareApplication(lang: PublicLang, landing: Landing, facts: P
       highPrice: String(Math.max(...facts.plans.map((p) => p.price))),
       priceCurrency: "USD",
       offerCount: planOffers.length + mcpOffers.length,
-      offers: [...planOffers, ...mcpOffers],
+      offers: [...mcpOffers, ...planOffers],
     },
   };
 }

@@ -4,18 +4,6 @@
  "en": {
   "blocks": [
    {
-    "id": "how-much-does-gituas-cost",
-    "q": "How much does Gituas cost?",
-    "a": "Gituas has a Free plan with no time limit, Basic at ${usd:BASIC} a month, Pro at ${usd:PRO} and Max at ${usd:MAX}, all in US dollars. Each paid plan includes a monthly AI credit. MCP, for connecting your own AI app, is a separate plan at ${usd:MCP} a month, included in Pro and Max.",
-    "speakable": true
-   },
-   {
-    "id": "is-there-a-free-plan",
-    "q": "Is there a free plan?",
-    "a": "Yes. The Free plan costs nothing and has no time limit. It includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first, and up to {cap:FREE} accounts per platform. After the trial, AI features need a paid plan or a top-up, while fixed replies and rules keep answering.",
-    "speakable": true
-   },
-   {
     "id": "what-does-mcp-cost",
     "q": "What does the Gituas MCP server cost?",
     "a": "MCP Free allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month, and reading is free up to {mcpFreeReads} platform reads a day. MCP Unlimited has no monthly cap on posts, comment replies and messages. It costs ${usd:MCP} a month and is included in Pro and Max.",
@@ -73,6 +61,18 @@
     }
    },
    {
+    "id": "how-much-does-gituas-cost",
+    "q": "How much does Gituas cost?",
+    "a": "Gituas has a Free plan with no time limit, Basic at ${usd:BASIC} a month, Pro at ${usd:PRO} and Max at ${usd:MAX}, all in US dollars. Each paid plan includes a monthly AI credit. MCP, for connecting your own AI app, is a separate plan at ${usd:MCP} a month, included in Pro and Max.",
+    "speakable": true
+   },
+   {
+    "id": "is-there-a-free-plan",
+    "q": "Is there a free plan?",
+    "a": "Yes. The Free plan costs nothing and has no time limit. It includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first, and up to {cap:FREE} accounts per platform. After the trial, AI features need a paid plan or a top-up, while fixed replies and rules keep answering.",
+    "speakable": true
+   },
+   {
     "id": "how-to-pay",
     "q": "How do I pay for Gituas?",
     "a": "You pay through Wayl, which accepts a bank card (Visa, Mastercard or another credit card). Prices are in US dollars, and each paid plan lasts 30 days. If you do not renew, the workspace goes back to the Free plan, and your top-up balance stays.",
@@ -108,18 +108,6 @@
  },
  "ku": {
   "blocks": [
-   {
-    "id": "how-much-does-gituas-cost",
-    "q": "گیتواس بە چەندە؟",
-    "a": "گیتواس پلانێکی بەخۆڕایی هەیە بێ سنووری کات، بنەڕەت بە {usd:BASIC} دۆلار لە مانگێکدا، پرۆ بە {usd:PRO} دۆلار و ماکس بە {usd:MAX} دۆلار. هەموو نرخەکان بە دۆلاری ئەمریکین. هەر پلانێکی پارەدار باڵانسی مانگانەی AI ی تێدایە. MCP، بۆ بەستنەوەی ئەپی AI ی خۆت، پلانێکی جیایە بە {usd:MCP} دۆلار لە مانگێکدا و لە پرۆ و ماکسدا هەیە.",
-    "speakable": true
-   },
-   {
-    "id": "is-there-a-free-plan",
-    "q": "ئایا پلانێکی بەخۆڕایی هەیە؟",
-    "a": "بەڵێ. پلانی بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. تاقیکردنەوەی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI لەخۆ دەگرێت، هەرکامیان پێشتر بێت، و هەتا {cap:FREE} ئەکاونت بۆ هەر پلاتفۆرمێک. دوای تاقیکردنەوەکە، تایبەتمەندییەکانی AI پێویستیان بە پلانێکی پارەدار یان پڕکردنەوەی باڵانس هەیە، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.",
-    "speakable": true
-   },
    {
     "id": "what-does-mcp-cost",
     "q": "سێرڤەری MCPی گیتواس بە چەندە؟",
@@ -178,6 +166,18 @@
     }
    },
    {
+    "id": "how-much-does-gituas-cost",
+    "q": "گیتواس بە چەندە؟",
+    "a": "گیتواس پلانێکی بەخۆڕایی هەیە بێ سنووری کات، بنەڕەت بە {usd:BASIC} دۆلار لە مانگێکدا، پرۆ بە {usd:PRO} دۆلار و ماکس بە {usd:MAX} دۆلار. هەموو نرخەکان بە دۆلاری ئەمریکین. هەر پلانێکی پارەدار باڵانسی مانگانەی AI ی تێدایە. MCP، بۆ بەستنەوەی ئەپی AI ی خۆت، پلانێکی جیایە بە {usd:MCP} دۆلار لە مانگێکدا و لە پرۆ و ماکسدا هەیە.",
+    "speakable": true
+   },
+   {
+    "id": "is-there-a-free-plan",
+    "q": "ئایا پلانێکی بەخۆڕایی هەیە؟",
+    "a": "بەڵێ. پلانی بەخۆڕایی هیچ نرخێکی نییە و سنووری کاتی نییە. تاقیکردنەوەی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI لەخۆ دەگرێت، هەرکامیان پێشتر بێت، و هەتا {cap:FREE} ئەکاونت بۆ هەر پلاتفۆرمێک. دوای تاقیکردنەوەکە، تایبەتمەندییەکانی AI پێویستیان بە پلانێکی پارەدار یان پڕکردنەوەی باڵانس هەیە، و وەڵامە جێگیرەکان و یاساکان هەر وەڵام دەدەنەوە.",
+    "speakable": true
+   },
+   {
     "id": "how-to-pay",
     "q": "چۆن پارەی گیتواس بدەم؟",
     "a": "پارەدان لە ڕێگەی Wayl ەوەیە کە کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر) وەردەگرێت. نرخەکان بە دۆلاری ئەمریکین، و هەر پلانێکی پارەدار ٣٠ ڕۆژ دەخایەنێت. ئەگەر نوێی نەکەیتەوە، دوکانەکە دەگەڕێتەوە سەر پلانی بەخۆڕایی، و باڵانسی پڕکردنەوەکەت دەمێنێتەوە.",
@@ -213,18 +213,6 @@
  },
  "ar": {
   "blocks": [
-   {
-    "id": "how-much-does-gituas-cost",
-    "q": "كم يكلف Gituas؟",
-    "a": "لدى Gituas خطة مجانية بلا مدة محددة، والأساسية بسعر {usd:BASIC} دولار شهرياً، والاحترافية بسعر {usd:PRO} دولار، وماكس بسعر {usd:MAX} دولار، وكلها بالدولار الأمريكي. تتضمن كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة بسعر {usd:MCP} دولار شهرياً، ومشمولة في الاحترافية وماكس.",
-    "speakable": true
-   },
-   {
-    "id": "is-there-a-free-plan",
-    "q": "هل توجد خطة مجانية؟",
-    "a": "نعم. الخطة المجانية بلا مقابل وبلا مدة محددة. وتشمل تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رد بالذكاء الاصطناعي، أيهما أسبق، وحتى {cap:FREE} حساب لكل منصة. وبعد التجربة تحتاج ميزات الذكاء الاصطناعي إلى خطة مدفوعة أو شحن رصيد، بينما تستمر الردود الثابتة والقواعد في العمل.",
-    "speakable": true
-   },
    {
     "id": "what-does-mcp-cost",
     "q": "كم يكلف خادم MCP من Gituas؟",
@@ -281,6 +269,18 @@
       }
      ]
     }
+   },
+   {
+    "id": "how-much-does-gituas-cost",
+    "q": "كم يكلف Gituas؟",
+    "a": "لدى Gituas خطة مجانية بلا مدة محددة، والأساسية بسعر {usd:BASIC} دولار شهرياً، والاحترافية بسعر {usd:PRO} دولار، وماكس بسعر {usd:MAX} دولار، وكلها بالدولار الأمريكي. تتضمن كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة بسعر {usd:MCP} دولار شهرياً، ومشمولة في الاحترافية وماكس.",
+    "speakable": true
+   },
+   {
+    "id": "is-there-a-free-plan",
+    "q": "هل توجد خطة مجانية؟",
+    "a": "نعم. الخطة المجانية بلا مقابل وبلا مدة محددة. وتشمل تجربة مجانية لأول {trialOrders} طلباً أو {trialReplies} رد بالذكاء الاصطناعي، أيهما أسبق، وحتى {cap:FREE} حساب لكل منصة. وبعد التجربة تحتاج ميزات الذكاء الاصطناعي إلى خطة مدفوعة أو شحن رصيد، بينما تستمر الردود الثابتة والقواعد في العمل.",
+    "speakable": true
    },
    {
     "id": "how-to-pay",

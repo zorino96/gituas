@@ -6,7 +6,7 @@ import Link from "next/link";
 import { aeoFor, aeoUpdated, guideAllowsAeoHowTo, latestDate } from "@/lib/site/aeo";
 import { CLAUDE_DIRECTORY_URL } from "@/lib/mcp/public-info";
 import { CHROME } from "@/lib/site/chrome";
-import { CONTENT_UPDATED, featureFor, guidesFor, mcpHubFor, mcpUiFor } from "@/lib/site/content";
+import { CONTENT_UPDATED, featureFor, guidesFor, landingFor, mcpHubFor, mcpUiFor } from "@/lib/site/content";
 import { hasPage } from "@/lib/site/coverage";
 import { FEATURE_GUIDE, FEATURE_PAGE, GUIDE_FEATURES } from "@/lib/site/feature-guides";
 import { isSiteLang, sitePath, type PublicLang } from "@/lib/site/langs";
@@ -73,12 +73,31 @@ export function PlanCards({ lang, facts, compact }: { lang: PublicLang; facts: P
   );
 }
 
+/** Free and MCP Unlimited, for the home page and the pricing page. `lines` adds what each plan gives the standing rules. */
+function McpPlanCards({ lang, facts, lines }: { lang: PublicLang; facts: PricingFacts; lines: { FREE: string; UNLIMITED: string } }) {
+  const c = CHROME[lang].pricing;
+  return (
+    <div className="site-plans mcp">
+      {facts.mcp.map((m) => (
+        <article key={m.plan} className="site-plan" data-plan={`MCP_${m.plan}`}>
+          <h3>{c.mcp.plans[m.plan].name}</h3>
+          <p className="site-plan-price">
+            {m.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} usd={m.price} />}
+          </p>
+          {m.price > 0 ? <p className="site-plan-per">{c.perMonth}</p> : null}
+          <p className="site-plan-blurb">{c.mcp.plans[m.plan].blurb(m)}</p>
+          <p className="site-plan-blurb">{lines[m.plan]}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+/** The home page: the MCP first (what to say, standing rules, platforms, its two plans), then the app's own features under "Also in Gituas". */
 export function LandingView({ lang, landing, facts }: { lang: PublicLang; landing: Landing; facts: PricingFacts }) {
   const c = CHROME[lang];
   const aeo = aeoFor(lang, "home");
-  // Landing-only block (plain words); /mcp and /connect-ai keep the technical text.
-  const mcpBlock = (landing as Landing & { mcpBlock?: { title: string; body: string } }).mcpBlock;
-  const trust = (landing as Landing & { trust?: { text: string; link: string } }).trust;
+  const rulesLines = { FREE: landing.plans.rulesFree, UNLIMITED: landing.plans.rulesUnlimited };
   return (
     <>
       <section className="site-hero">
@@ -88,24 +107,23 @@ export function LandingView({ lang, landing, facts }: { lang: PublicLang; landin
           {aeo.definition ? <Definition def={aeo.definition} /> : <p className="site-definition" id="definition">{landing.definition}</p>}
           <div className="site-cta">
             <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
-              {c.cta.start}
+              {landing.buttons.start}
             </Link>
-            <PageLink lang={lang} path="/pricing" className="site-btn quiet big">
-              {c.nav.pricing}
+            <PageLink lang={lang} path="/mcp" className="site-btn quiet big">
+              {landing.buttons.mcp}
             </PageLink>
           </div>
+          <p className="site-more">
+            <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener" className="site-directory-chip" data-claude-directory="">
+              {c.connectAi.directory.label} <span aria-hidden="true">↗</span>
+            </a>
+          </p>
           {c.appNote && <p className="site-note">{c.appNote}</p>}
         </div>
       </section>
 
       <DemoSlot lang={lang} />
       <TrustBar lang={lang} />
-
-      {aeo.blocks.length > 0 && (
-        <div className="site-section site-wrap">
-          <AeoSection lang={lang} aeo={aeo} definition={false} howTo={false} />
-        </div>
-      )}
 
       <section className="site-section site-wrap" aria-labelledby="how">
         <h2 id="how">{c.sections.how}</h2>
@@ -120,11 +138,85 @@ export function LandingView({ lang, landing, facts }: { lang: PublicLang; landin
             </li>
           ))}
         </ol>
+        <p className="site-more">
+          <PageLink lang={lang} path="/mcp">{c.nav.mcp} →</PageLink> <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi} →</PageLink> <PageLink lang={lang} path="/facts">{c.nav.facts} →</PageLink>
+        </p>
         <RelatedAnswers lang={lang} pageKey="home" plain />
       </section>
 
+      <section className="site-section site-wrap" aria-labelledby="say">
+        <h2 id="say">{landing.say.title}</h2>
+        <div className="site-features two">
+          {landing.say.items.map((s) => (
+            <article key={s.say} className="site-feature site-say">
+              <h3>{s.say}</h3>
+              <p>{s.happens}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="site-section site-wrap" aria-labelledby="rules">
+        <h2 id="rules">{landing.rules.title}</h2>
+        <p className="site-prose-lead">{landing.rules.intro}</p>
+        <ul className="site-notes wide">
+          {landing.rules.points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="site-section site-wrap" aria-labelledby="platforms">
+        <h2 id="platforms">{landing.platforms.title}</h2>
+        <div className="site-table-wrap">
+          <table className="site-table wide">
+            <caption>{landing.platforms.caption}</caption>
+            <thead>
+              <tr>
+                {landing.platforms.columns.map((h) => (
+                  <th key={h} scope="col">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {landing.platforms.rows.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row">
+                    {hasPage(lang, `/mcp/${r.id}`) ? (
+                      <Link href={sitePath(lang, `/mcp/${r.id}`)} className="site-link">
+                        {c.platforms[r.id]}
+                      </Link>
+                    ) : (
+                      c.platforms[r.id]
+                    )}
+                  </th>
+                  {r.cells.map((v, i) => (
+                    <td key={`${r.id}-${i}`}>{v}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="site-note">{landing.platforms.note}</p>
+      </section>
+
+      <section className="site-section site-wrap" aria-labelledby="mcp-plans">
+        <h2 id="mcp-plans">{landing.plans.title}</h2>
+        <p className="site-prose-lead">{landing.plans.intro}</p>
+        <McpPlanCards lang={lang} facts={facts} lines={rulesLines} />
+        <p className="site-note">{landing.plans.note}</p>
+        <p className="site-more">
+          <PageLink lang={lang} path="/pricing">{c.sections.more} →</PageLink>
+        </p>
+      </section>
+
       <section className="site-section site-wrap" id="features" aria-labelledby="features-h">
-        <h2 id="features-h">{c.sections.features}</h2>
+        <h2 id="features-h">{landing.also.title}</h2>
+        <p className="site-prose-lead">{landing.also.intro}</p>
+        <AeoSection lang={lang} aeo={aeo} definition={false} howTo={false} />
         <div className="site-features">
           {landing.features.map((f, i) => {
             const slug = FEATURE_GUIDE[i] && hasPage(lang, `/guides/${FEATURE_GUIDE[i]}`) ? FEATURE_GUIDE[i] : null;
@@ -153,76 +245,14 @@ export function LandingView({ lang, landing, facts }: { lang: PublicLang; landin
             );
           })}
         </div>
-        {trust && hasPage(lang, "/guides/ai-replies-without-inventing-prices") && (
+        {hasPage(lang, "/guides/ai-replies-without-inventing-prices") && (
           <p className="site-more">
-            {trust.text}{" "}
+            {landing.trust.text}{" "}
             <Link href={sitePath(lang, "/guides/ai-replies-without-inventing-prices")} className="site-link">
-              {trust.link} →
+              {landing.trust.link} →
             </Link>
           </p>
         )}
-      </section>
-
-      <section className="site-section site-wrap" aria-labelledby="mcp-h">
-        <h2 id="mcp-h">{mcpBlock?.title ?? mcpHubFor(lang).title}</h2>
-        <p className="site-prose-lead">{mcpBlock?.body ?? mcpHubFor(lang).answer}</p>
-        <p className="site-more">
-          <PageLink lang={lang} path="/mcp">{c.nav.mcp} →</PageLink> <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi} →</PageLink> <PageLink lang={lang} path="/facts">{c.nav.facts} →</PageLink>
-        </p>
-        <p className="site-more">
-          <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener" className="site-directory-chip" data-claude-directory="">
-            {c.connectAi.directory.label} <span aria-hidden="true">↗</span>
-          </a>
-        </p>
-      </section>
-
-      <section className="site-section site-wrap" aria-labelledby="audience">
-        <h2 id="audience">{c.sections.audience}</h2>
-        <div className="site-features two">
-          {landing.audience.map((a) => (
-            <article key={a.title} className="site-feature">
-              <h3>{a.title}</h3>
-              <p>{a.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <TestimonialCards lang={lang} />
-
-      <section className="site-section site-wrap" aria-labelledby="market">
-        <h2 id="market">{landing.market.title}</h2>
-        <div className="site-prose">
-          {landing.market.paragraphs.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </div>
-        <p className="site-more">
-          <PageLink lang={lang} path="/guides">{c.nav.guides} →</PageLink>
-        </p>
-      </section>
-
-      <section className="site-section site-wrap" aria-labelledby="outside">
-        <h2 id="outside">{landing.outside.title}</h2>
-        <div className="site-prose">
-          {landing.outside.paragraphs.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </div>
-        <ol className="site-steps">
-          {landing.outside.steps.map((s, i) => (
-            <li key={s.title}>
-              <span className="site-step-n" aria-hidden="true">
-                {stepDigit(lang, i + 1)}
-              </span>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="site-more">
-          <PageLink lang={lang} path="/mcp">{c.nav.mcp} →</PageLink> <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi} →</PageLink>
-        </p>
       </section>
 
       <section className="site-section site-wrap" aria-labelledby="pricing">
@@ -236,8 +266,56 @@ export function LandingView({ lang, landing, facts }: { lang: PublicLang; landin
         </p>
       </section>
 
+      <TestimonialCards lang={lang} />
+
+      {/* Who it is for, the local market and other countries: one line each until opened, so the page stays short. */}
+      <section className="site-section site-wrap" aria-labelledby="audience">
+        <details className="site-fold">
+          <summary>
+            <h2 id="audience">{c.sections.audience}</h2>
+          </summary>
+          <div className="site-features two">
+            {landing.audience.map((a) => (
+              <article key={a.title} className="site-feature">
+                <h3>{a.title}</h3>
+                <p>{a.body}</p>
+              </article>
+            ))}
+          </div>
+        </details>
+        <details className="site-fold">
+          <summary>
+            <h2 id="market">{landing.market.title}</h2>
+          </summary>
+          <div className="site-prose">
+            {landing.market.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          <p className="site-more">
+            <PageLink lang={lang} path="/guides">{c.nav.guides} →</PageLink>
+          </p>
+        </details>
+      </section>
+
+      <section className="site-section site-wrap" aria-labelledby="outside">
+        <details className="site-fold">
+          <summary>
+            <h2 id="outside">{landing.outside.title}</h2>
+          </summary>
+          <div className="site-prose">
+            {landing.outside.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          <p className="site-more">
+            <PageLink lang={lang} path="/mcp">{c.nav.mcp} →</PageLink> <PageLink lang={lang} path="/connect-ai">{c.footer.connectAi} →</PageLink>
+          </p>
+        </details>
+      </section>
+
       <div className="site-wrap">
-        <Faq title={c.sections.faq} items={landing.faq} />
+        <Faq title={c.sections.faq} items={[...landing.mcpFaq, ...landing.faq]} />
       </div>
 
       <section className="site-closing">
@@ -384,6 +462,7 @@ export function GuideView({ lang, guide }: { lang: PublicLang; guide: Guide }) {
 
 export function PricingView({ lang, facts }: { lang: PublicLang; facts: PricingFacts }) {
   const c = CHROME[lang].pricing;
+  const landing = landingFor(lang);
   const r = c.rows;
   const plans = facts.plans;
   const money = (n: number) => c.money(facts, n);
@@ -398,10 +477,15 @@ export function PricingView({ lang, facts }: { lang: PublicLang; facts: PricingF
     <>
       <section className="site-section site-wrap">
         <h1>{c.title}</h1>
-        <p className="site-lead">{c.intro(facts)}</p>
+        <p className="site-lead">{landing.definition}</p>
         {CHROME[lang].appNote && <p className="site-note">{CHROME[lang].appNote}</p>}
+        <h2 id="mcp-plans">{landing.plans.title}</h2>
+        <p className="site-prose-lead">{c.mcp.intro(facts)}</p>
+        <McpPlanCards lang={lang} facts={facts} lines={{ FREE: landing.plans.rulesFree, UNLIMITED: landing.plans.rulesUnlimited }} />
+        <p className="site-note">{landing.plans.note}</p>
         <AeoSection lang={lang} aeo={aeoFor(lang, "pricing")} />
-        <h2 className="site-visually-hidden">{CHROME[lang].sections.plans}</h2>
+        <h2 id="app-plans">{landing.also.title}</h2>
+        <p className="site-prose-lead">{c.intro(facts)}</p>
         <PlanCards lang={lang} facts={facts} />
         <p className="site-note">{c.checked(checkedDate(lang))}</p>
         <h2 id="compare-plans">{c.compare}</h2>
@@ -428,20 +512,6 @@ export function PricingView({ lang, facts }: { lang: PublicLang; facts: PricingF
               ))}
             </tbody>
           </table>
-        </div>
-        <h2>{c.mcp.title}</h2>
-        <p className="site-prose-lead">{c.mcp.intro(facts)}</p>
-        <div className="site-plans">
-          {facts.mcp.map((m) => (
-            <article key={m.plan} className="site-plan" data-plan={`MCP_${m.plan}`}>
-              <h3>{c.mcp.plans[m.plan].name}</h3>
-              <p className="site-plan-price">
-                {m.price === 0 ? <strong>{c.free}</strong> : <Price lang={lang} usd={m.price} />}
-              </p>
-              {m.price > 0 ? <p className="site-plan-per">{c.perMonth}</p> : null}
-              <p className="site-plan-blurb">{c.mcp.plans[m.plan].blurb(m)}</p>
-            </article>
-          ))}
         </div>
         <h2>{c.topup.title}</h2>
         <p className="site-prose-lead">{c.topup.intro(facts)}</p>
