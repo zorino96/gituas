@@ -114,16 +114,15 @@ describe("translated legal pages", () => {
     for (const html of await all("data-deletion")) expect(html).toContain('href="https://gituas.com/app/telegram"');
   });
 
-  it("the three pages carry the date of 26 December 2026 in every language", async () => {
-    for (const key of LEGAL_KEYS) {
-      const [en] = await all(key);
-      expect(en).toContain("December 26, 2026");
-    }
+  it("each page carries the day of its last change (December 2026) in every language", async () => {
+    // The terms: 29 December, when the promise to show refund terms before a purchase was taken out (none are shown).
+    const day = { privacy: 26, terms: 29, "data-deletion": 26 } as const;
     // The Sorani privacy, terms and data deletion bodies print their own date line.
     for (const key of LEGAL_KEYS) {
-      const [, ku, ar] = await all(key);
-      expect(ku).toContain("26ی کانوونی یەکەمی 2026");
-      expect(ar).toContain("26 كانون الأول 2026");
+      const [en, ku, ar] = await all(key);
+      expect(en).toContain(`December ${day[key]}, 2026`);
+      expect(ku).toContain(`${day[key]}ی کانوونی یەکەمی 2026`);
+      expect(ar).toContain(`${day[key]} كانون الأول 2026`);
     }
   });
 

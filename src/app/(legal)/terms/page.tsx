@@ -11,7 +11,7 @@ export default function TermsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "terms") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Terms of Service</h1>
       <Translations page="terms" />
-      <Updated date="December 26, 2026" />
+      <Updated date="December 29, 2026" />
 
       <Lead>
         These Terms govern your access to and use of Gituas (gituas.com). By creating an account or
@@ -149,8 +149,7 @@ export default function TermsPage() {
 
       <H2>7. Fees</H2>
       <P>
-        If a paid plan applies, the fees, billing cycle, and refund terms will be presented to you
-        before purchase. Payments are processed by Wayl. Failure to pay may result in suspension of the service.
+        If a paid plan applies, the fees and billing cycle will be presented to you before purchase. Payments are processed by Wayl. Failure to pay may result in suspension of the service.
       </P>
 
       <H2>8. Disclaimers</H2>

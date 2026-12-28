@@ -10,7 +10,7 @@ export default function Body() {
       {/* The shared <Updated> component prints an English label and uses letter-spacing
           (which breaks Arabic-script joining), so the same line is rendered here in Kurdish. */}
       <p className="font-mono text-xs text-fg-dim mb-10">
-        دوایین نوێکردنەوە · 26ی کانوونی یەکەمی 2026
+        دوایین نوێکردنەوە · 29ی کانوونی یەکەمی 2026
       </p>
 
       <P>
@@ -159,8 +159,7 @@ export default function Body() {
 
       <H2>7. کرێکان</H2>
       <P>
-        ئەگەر پلانێکی پارەدار جێبەجێ بێت، کرێکان، خولی پارەدان و مەرجەکانی گەڕاندنەوەی پارە پێش کڕین
-        پێشکەشت دەکرێن. پارەدانەکان لەلایەن Wayl ەوە پڕۆسێس دەکرێن. نەدانی پارە لەوانەیە ببێتە هۆی
+        ئەگەر پلانێکی پارەدار جێبەجێ بێت، کرێکان و خولی پارەدان پێش کڕین پێشکەشت دەکرێن. پارەدانەکان لەلایەن Wayl ەوە پڕۆسێس دەکرێن. نەدانی پارە لەوانەیە ببێتە هۆی
         ڕاگرتنی خزمەتگوزارییەکە.
       </P>
 
