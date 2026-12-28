@@ -375,6 +375,8 @@ export const en: Dict = {
       description: "Description",
       price: "Price (IQD)",
       priceUsd: "Price (USD)",
+      priceIn: (currency: string) => `Price (${currency})`,
+      deliveryFeeIn: (currency: string) => `Delivery fee (${currency})`,
       inStock: "In stock",
       number: "Number",
       photos: "Photos",

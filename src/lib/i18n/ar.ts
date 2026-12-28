@@ -385,6 +385,8 @@ export const ar: Dict = {
       description: "الوصف",
       price: "السعر (دينار)",
       priceUsd: "السعر (دولار)",
+      priceIn: (currency: string) => `السعر (${currency})`,
+      deliveryFeeIn: (currency: string) => `أجرة التوصيل (${currency})`,
       inStock: "متوفر",
       number: "الرقم",
       photos: "الصور",

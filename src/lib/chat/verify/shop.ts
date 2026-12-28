@@ -21,7 +21,7 @@ import { en } from "@/lib/i18n/en";
 import type { Lang } from "@/lib/i18n/lang";
 import { num } from "@/lib/i18n/num";
 import { normalizePhone } from "@/lib/merchant/phone";
-import { isOutsideShop } from "@/lib/workspace/outside";
+import { isOutsideShop, isShopCurrency } from "@/lib/workspace/outside";
 import { localToUtc } from "@/lib/merchant/schedule";
 import { DEFAULT_ZONE, wallClock, zoneCity } from "@/lib/time-zone";
 import { currentZone } from "@/lib/zone-scope";
@@ -454,7 +454,8 @@ function feeMinor(raw: string, currency: string): number | null | undefined {
   const fee = toWesternDigits(raw).trim();
   if (!fee) return null;
   if (/^0+$/.test(fee)) return 0;
-  return parsePrice(fee, currency) ?? undefined;
+  // The dinar is the only currency of a shop in Iraq, so anything else was typed by a shop outside it.
+  return parsePrice(fee, currency, currency !== "IQD") ?? undefined;
 }
 
 const OPTION_KINDS = { likeComments: "boolean", autoHideSpam: "boolean", aiReplies: "boolean", expiryDays: "number", defaultDm: "string", deliveryFee: "string", deliveryTime: "string", aiBrief: "string" } as const;
@@ -484,7 +485,7 @@ const setShopOptions: VerifyFn = async (ctx, args) => {
   }
   const rawFee = str(a.deliveryFee);
   if (rawFee !== undefined) {
-    const currency = s.deliveryCurrency === "USD" ? "USD" : "IQD";
+    const currency = isShopCurrency(s.deliveryCurrency) ? s.deliveryCurrency : "IQD";
     const want = feeMinor(rawFee, currency);
     if (want !== undefined) {
       const money = (m: number | null): Words => (m === null ? NONE : plain(formatMoney(m, currency, lang)));
@@ -581,9 +582,9 @@ const addProduct: VerifyFn = async (ctx, args) => {
   const cmps: Cmp[] = [];
   const checked: string[] = [];
   const v = p.variants.length === 1 ? p.variants[0] : null;
-  // A shop outside Iraq adds its price in dollars; asked only when the saved price is not dinar.
-  const currency = v?.currency === "USD" && (await isOutsideShop(ctx.tenantId)) ? "USD" : "IQD";
-  const wantPrice = typeof a.price === "string" ? parsePrice(a.price, currency) : null;
+  // A shop outside Iraq adds its price in its own currency; asked only when the saved price is not dinar.
+  const currency = v && v.currency !== "IQD" && isShopCurrency(v.currency) && (await isOutsideShop(ctx.tenantId)) ? v.currency : "IQD";
+  const wantPrice = typeof a.price === "string" ? parsePrice(a.price, currency, currency !== "IQD") : null;
   if (v && wantPrice !== null) {
     if (v.amountMinor === wantPrice && v.currency === currency) checked.push(SAVED_AT[lang](shortName, formatMoney(v.amountMinor, v.currency, lang)));
     else {
@@ -632,8 +633,8 @@ const updateProduct: VerifyFn = async (ctx, args) => {
   const desc = str(a.description) ? norm(str(a.description)!, 500) : "";
   if (desc) cmps.push(cmp(L.productDesc(shortName), (p.description ?? "") === desc, shown(p.description), shown(desc), textFix("description", desc)));
   const v = p.variants.length === 1 ? p.variants[0] : null;
-  if (v && typeof a.price === "string" && (v.currency === "IQD" || (v.currency === "USD" && (await isOutsideShop(ctx.tenantId))))) {
-    const want = parsePrice(a.price, v.currency);
+  if (v && typeof a.price === "string" && (v.currency === "IQD" || (isShopCurrency(v.currency) && (await isOutsideShop(ctx.tenantId))))) {
+    const want = parsePrice(a.price, v.currency, v.currency !== "IQD");
     if (want !== null) cmps.push(cmp(L.productPrice(shortName), v.amountMinor === want, plain(formatMoney(v.amountMinor, v.currency, ctx.lang)), plain(formatMoney(want, v.currency, ctx.lang)), `price=${v.currency === "IQD" ? want : a.price}`));
   }
   if (v && typeof a.inStock === "boolean") cmps.push(cmp(L.productStock(shortName), v.inStock === a.inStock, stock(v.inStock), stock(a.inStock), `inStock=${a.inStock}`));

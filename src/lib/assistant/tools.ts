@@ -181,7 +181,7 @@ export const SCHEMAS = {
   add_product: z.object({
     name: z.string().trim().min(1).max(80),
     description: z.string().trim().max(500).default(""),
-    /** Digits, in the shop's currency: IQD, or USD outside Iraq. */
+    /** Digits, in the shop's currency: IQD, or the shop's own outside Iraq. */
     price: z.string().trim().min(1).max(12).regex(/^[0-9٠-٩۰-۹,. ]+$/),
     inStock: z.boolean().default(true),
     photos: z.array(attId).max(5).default([]),
@@ -253,7 +253,7 @@ export const TOOL_HELP = `Tools (you may propose ONE per answer, in "action": {"
 - set_autopilot {mode: "OFF"|"DRAFT"|"PUBLISH", perDay?: 1-3}: the automatic posts (DRAFT = prepare only).
 - set_daily_video {mode?: "OFF"|"DRAFT"|"PUBLISH", hour?: 0-23, language?: "ckb"|"ar"|"en", idea?: "<the owner's words, verbatim>", kind?: "ad"|"story", format?: "vertical"|"wide", review?: boolean, photos?: boolean, publishTo?: ["FB"|"IG"|"YT"], youtubePrivacy?: "public"|"unlisted"|"private", youtubeMadeForKids?: boolean}: a video made every day, in the shop's video language, from the owner's own plan. Give at least one field; mode left out keeps the daily video as it is (on or off), so a change of only the language or the hour does not switch it. language saves the shop's video language: pass it only when the owner explicitly names it (the language of their message says nothing about it). idea is the owner's own prompt, copied word for word (at most 600 characters), made again every day: with no case named in it, a different real case is chosen each day. PUBLISH posts every day's video to publishTo by itself (the platforms the owner named; with none named, every connected Facebook Page and Instagram account); DRAFT only makes it and keeps it for the owner to read. YouTube (YT) needs youtubePrivacy and youtubeMadeForKids, which are the owner's own declarations: when YT is wanted and the owner has not said them, ask ONE short question for both; everything else is decided without asking.
 - set_shop_options {likeComments?, autoHideSpam?, aiReplies?, expiryDays?: 1-365, defaultDm?, deliveryFee?: "digits", deliveryTime?, aiBrief?}: change the shop's own switches and texts (only those given). aiBrief = what the AI should know about the shop.
-- add_product {name, description?, price: "digits", inStock?, photos?: ["a1"]}: add a product with one price. price and deliveryFee are in the shop's currency (IQD in Iraq, USD for a shop outside Iraq): give the number the owner said, never convert it.
+- add_product {name, description?, price: "digits", inStock?, photos?: ["a1"]}: add a product with one price. price and deliveryFee are in the shop's currency (IQD in Iraq; outside Iraq the shop's own currency): give the number the owner said, never convert it.
 - archive_product {product: "<exact name>"}: hide a product (it can be added again).
 - set_whatsapp_number {number}: the shop's WhatsApp number used in order links.
 "a1", "a2"... are the files the owner attached (see "attachments"). Use only those ids; never invent one.`;
@@ -350,6 +350,15 @@ export interface FieldLabels {
   ytWho?: string;
   ytWhoOptions?: Record<string, string>;
   ytKids?: string;
+}
+
+type MoneyLabels = { price: string; priceUsd: string; priceIn: (currency: string) => string; deliveryFeeIn: (currency: string) => string; opts: { deliveryFee: string; deliveryFeeUsd: string } };
+
+/** The labels of a price and a delivery fee typed in `currency`: the plain ones name the dinar. */
+export function moneyLabels<F extends MoneyLabels>(f: F, currency: string): F {
+  if (currency === "IQD") return f;
+  const usd = currency === "USD";
+  return { ...f, price: usd ? f.priceUsd : f.priceIn(currency), opts: { ...f.opts, deliveryFee: usd ? f.opts.deliveryFeeUsd : f.deliveryFeeIn(currency) } };
 }
 
 export function proposalLines(

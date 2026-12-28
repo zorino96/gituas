@@ -383,6 +383,8 @@ export const ckb = {
       description: "وەسف",
       price: "نرخ (دینار)",
       priceUsd: "نرخ (دۆلار)",
+      priceIn: (currency: string) => `نرخ (${currency})`,
+      deliveryFeeIn: (currency: string) => `کرێی گەیاندن (${currency})`,
       inStock: "لە بەردەستە",
       number: "ژمارە",
       photos: "وێنەکان",

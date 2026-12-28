@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // And on 2026-12-26, for the engage roles too: send_voice_note speaks Sorani, Arabic and English (ElevenLabs gives an MP3 for each).
 // And on 2026-12-27, for every role: get_tiktok_boost_brief and create_tiktok_campaign speak of US dollars, whatever the ad account is billed in.
 // The same day once more, for OWNER: create_tiktok_campaign takes no places (TikTok offers Iraq only as a whole country).
+// On 2026-12-29, OWNER and ADMIN: add_product, update_product and set_shop_options name the shop's own currency outside Iraq, not USD.
 
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));

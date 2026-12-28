@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Audit D3 and D5 from the chat: a price added outside Iraq is in dollars, and a WhatsApp number needs its country code.
 
-const db = vi.hoisted(() => ({ tenant: { findUnique: vi.fn() }, product: { findFirst: vi.fn() }, store: { findMany: vi.fn(async () => [{ id: "s1", name: "S" }]) } }));
+const db = vi.hoisted(() => ({ tenant: { findUnique: vi.fn() }, productVariant: { findFirst: vi.fn(async (): Promise<{ currency: string } | null> => null) }, product: { findFirst: vi.fn() }, store: { findMany: vi.fn(async () => [{ id: "s1", name: "S" }]) } }));
 const save = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => ({ ok: true })));
 vi.mock("@/lib/db", () => ({ db }));
 // What the shared runner reads before it saves (add_product runs through it, as on the classic screen).
@@ -58,6 +58,27 @@ describe("add_product", () => {
     expect(card.lines.map((l) => l.label)).toContain("Price (USD)");
     await tool(SHOP_WRITE_TOOLS, "add_product").execute(ctx, args);
     expect(savedPrice()).toEqual({ label: "", price: "12.50", currency: "USD", inStock: true });
+  });
+});
+
+describe("a shop outside Iraq that sells in euros", () => {
+  const args = { name: "Mug", description: "", price: "12,50", inStock: true, photos: [] };
+
+  it("adds the next product in euros, and the card says so", async () => {
+    region("outside");
+    db.productVariant.findFirst.mockResolvedValue({ currency: "EUR" });
+    const card = await tool(SHOP_WRITE_TOOLS, "add_product").card(ctx, args);
+    expect(card.lines.map((l) => l.label)).toContain("Price (EUR)");
+    await tool(SHOP_WRITE_TOOLS, "add_product").execute(ctx, args);
+    expect(savedPrice()).toEqual({ label: "", price: "12,50", currency: "EUR", inStock: true });
+    db.productVariant.findFirst.mockResolvedValue(null);
+  });
+
+  it("reads a comma as cents when it changes a price", async () => {
+    region("outside");
+    product([{ label: "", amountMinor: 1000, currency: "EUR", inStock: true }]);
+    const card = await tool(NEW_WRITE_TOOLS, "update_product").card(ctx, { product: "Dress", price: "12,50" });
+    expect(card.lines.map((l) => l.value).join(" ")).toContain("€12.50");
   });
 });
 

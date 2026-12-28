@@ -17,10 +17,10 @@ import { excerptOf, resolveVideoPost, stripVoicePhrase } from "@/lib/advideo/sou
 import { imageEnabled } from "@/lib/ai/image";
 import { addedWords } from "@/lib/assistant/added-words";
 import { plainName } from "@/lib/assistant/ask";
-import { CAROUSEL_POST_ARGS, DAILY_VIDEO_RULE, proposalLines, SCHEMAS, STORY_POST_ARGS, STORY_VIDEO_ARGS, STORY_VIDEO_RULES, VIDEO_HONESTY_RULE, type ToolName } from "@/lib/assistant/tools";
+import { CAROUSEL_POST_ARGS, DAILY_VIDEO_RULE, moneyLabels, proposalLines, SCHEMAS, STORY_POST_ARGS, STORY_VIDEO_ARGS, STORY_VIDEO_RULES, VIDEO_HONESTY_RULE, type ToolName } from "@/lib/assistant/tools";
 import { defineWrite, type Card, type CardLine, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { db } from "@/lib/db";
-import { feeCurrency, isOutsideShop } from "@/lib/workspace/outside";
+import { feeCurrency, isOutsideShop, shopCurrency } from "@/lib/workspace/outside";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
 import { captionProblems, type Target } from "@/lib/merchant/caption";
@@ -100,8 +100,8 @@ function cardOf(
    * (null: unknown, nothing is claimed about attachments); `wideAuto`: Gituas itself set the shape to wide because the owner's words say YouTube.
    */
   video?: { lang: string; kind: string; format: string; latest?: readonly string[] | null; wideAuto?: boolean },
-  /** The price or delivery fee is in dollars (a shop outside Iraq): the labels say so. */
-  usd?: boolean,
+  /** The currency of the price or delivery fee when it is not the dinar (a shop outside Iraq): the labels say so. */
+  money = "IQD",
 ): Card {
   const t = dict(ctx.lang);
   const files = Object.fromEntries(attachmentsOf(ctx).map((x) => [x.id, plainName(x.name) || x.kind]));
@@ -121,7 +121,7 @@ function cardOf(
     }
   }
   const f = t.assistant.fields;
-  const fields = usd ? { ...f, price: f.priceUsd, opts: { ...f.opts, deliveryFee: f.opts.deliveryFeeUsd } } : f;
+  const fields = moneyLabels(f, money);
   const lines = proposalLines({ tool, args: shown }, { ...fields, when: inZone(t.assistant.fields.when, currentZone(), t) }, { files, shop: shop.shopName });
   if (video?.kind === "story") {
     // Every story is told from a real documented case (the one the idea names, or one Gituas chooses), or, when the idea says fiction, invented
@@ -684,7 +684,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     name: "set_shop_options",
     description:
       "Change the shop's own switches and texts; only the fields you give change. likeComments, autoHideSpam, aiReplies: true or false (aiReplies lets the AI write the replies to buyers). " +
-      "expiryDays: 1 to 365, how many days a post keeps getting automatic replies. defaultDm: the default private message sent to a commenter. deliveryFee: digits only, in the shop's currency (IQD for a shop in Iraq; outside Iraq USD, or IQD when its fees are already saved in IQD). " +
+      "expiryDays: 1 to 365, how many days a post keeps getting automatic replies. defaultDm: the default private message sent to a commenter. deliveryFee: digits only, in the shop's currency (IQD for a shop in Iraq; outside Iraq the currency its fees are saved in, else the shop's own). " +
       "deliveryTime: free text such as \"1-2 days\". aiBrief: what the AI should know about the shop and how to talk to buyers. " +
       "An empty string (\"\") clears that text or fee, and it is saved as cleared; send it only when the owner asked to remove it, and leave a field out to keep it as it is. " +
       `${SHOP_ARG}`,
@@ -703,20 +703,20 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     label: (lang) => LABEL.setting[lang],
     async card(ctx, args) {
       const shop = await settingShopFor(ctx, args.shop);
-      let usd = false;
+      let money = "IQD";
       if (args.deliveryFee !== undefined && (await isOutsideShop(ctx.tenantId))) {
         // The same rule as the save: fees of other cities already stored in dinar keep the shop on dinar.
         const stored = await db.store.findUnique({ where: { id: shop.store.id }, select: { deliveryFeeMinor: true, deliveryCurrency: true, deliveryCityFees: true } });
-        usd = feeCurrency(true, stored ?? {}, { fee: true }) === "USD";
+        money = feeCurrency(true, stored ?? {}, { fee: true }, await shopCurrency(ctx.tenantId));
       }
-      return { ...cardOf(ctx, "set_shop_options", args, shop, undefined, usd), pin: shop.pin };
+      return { ...cardOf(ctx, "set_shop_options", args, shop, undefined, money), pin: shop.pin };
     },
     execute: (ctx, args) => runShop(ctx, "set_shop_options", args),
   }),
   defineWrite({
     name: "add_product",
     description:
-      "Add a new product with one price. name (up to 80 characters), description (optional), price: digits only, in the shop's currency (IQD for a shop in Iraq, USD for a shop outside Iraq; give the number the person said, never convert it), inStock (default true), photos: ids of attached pictures, for example [\"a1\"]. " +
+      "Add a new product with one price. name (up to 80 characters), description (optional), price: digits only, in the shop's currency (IQD for a shop in Iraq, the shop's own currency for a shop outside Iraq; give the number the person said, never convert it), inStock (default true), photos: ids of attached pictures, for example [\"a1\"]. " +
       "To change a product that already exists use update_product instead.",
     schema: SCHEMAS.add_product,
     kinds: ["shop"],
@@ -726,10 +726,11 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     label: (lang) => LABEL.product[lang],
     async card(ctx, args) {
       needFiles(ctx, args.photos, "a product photo", "image");
-      const usd = await isOutsideShop(ctx.tenantId);
-      if (parsePrice(args.price, usd ? "USD" : "IQD") === null) refuse(usd ? "The price must be a positive amount in USD, digits only." : "The price must be a positive whole number of IQD, digits only.");
+      // Only a shop outside Iraq has another currency than the dinar.
+      const money = await shopCurrency(ctx.tenantId);
+      if (parsePrice(args.price, money, money !== "IQD") === null) refuse(money === "IQD" ? "The price must be a positive whole number of IQD, digits only." : `The price must be a positive amount in ${money}, digits only.`);
       const shop = await shopFor(ctx);
-      return cardOf(ctx, "add_product", args, shop, undefined, usd);
+      return cardOf(ctx, "add_product", args, shop, undefined, money);
     },
     execute: (ctx, args) => runShop(ctx, "add_product", args),
   }),

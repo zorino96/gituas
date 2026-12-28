@@ -8,13 +8,13 @@ import { assistantCaps, ASSISTANT_SLOTS, NO_SHOP_CAPS, REFUNDS_PER_DAY } from "@
 import { loadAssistantState } from "@/lib/assistant/state";
 import { ACTIONS_PER_DAY, POSTS_PER_DAY } from "@/lib/chat/budget";
 import { ASSISTANT_QUESTION_MICRO, bookNoShop, noShopRoom } from "@/lib/chat/no-shop-budget";
-import { parseProposal, proposalLines, type ToolName } from "@/lib/assistant/tools";
+import { moneyLabels, parseProposal, proposalLines, type ToolName } from "@/lib/assistant/tools";
 import { opusAvailable } from "@/lib/ai/models";
 import { maxPlanOpen } from "@/lib/billing/prices";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { db } from "@/lib/db";
-import { feeCurrency, isOutsideShop } from "@/lib/workspace/outside";
+import { feeCurrency, isOutsideShop, shopCurrency } from "@/lib/workspace/outside";
 import type { ChatAttachment as SharedAttachment } from "@/lib/chat/types";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { randomUUID } from "node:crypto";
@@ -120,15 +120,16 @@ export async function askAssistantAction(input: { workspaceId: string; messages:
         p.tool === "make_video" && shop?.ok
           ? await videoChoice(shop.store.id, shop.store.videoLang, { lang: (p.args as { language?: unknown }).language, kind: (p.args as { kind?: unknown }).kind, hasProduct: !!shop.productId }).catch(() => null)
           : null;
-      // Outside Iraq a new product's price is saved in dollars, and so is a delivery fee unless the store's fees are already in dinar:
+      // Outside Iraq a new product's price is saved in the shop's currency, and a delivery fee in the one its fees are already in:
       // the card's labels say which.
       let fields = a.fields;
       const fee = p.tool === "set_shop_options" && typeof (p.args as { deliveryFee?: unknown }).deliveryFee === "string";
       if ((p.tool === "add_product" || fee) && (await isOutsideShop(ws.id))) {
-        if (!fee) fields = { ...fields, price: fields.priceUsd };
+        const own = await shopCurrency(ws.id);
+        if (!fee) fields = moneyLabels(fields, own);
         else if (shop?.ok) {
           const stored = await db.store.findUnique({ where: { id: shop.store.id }, select: { deliveryFeeMinor: true, deliveryCurrency: true, deliveryCityFees: true } });
-          if (feeCurrency(true, stored ?? {}, { fee: true }) === "USD") fields = { ...fields, opts: { ...fields.opts, deliveryFee: fields.opts.deliveryFeeUsd } };
+          fields = moneyLabels(fields, feeCurrency(true, stored ?? {}, { fee: true }, own));
         }
       }
       proposal = {
