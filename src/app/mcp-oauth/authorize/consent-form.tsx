@@ -13,7 +13,7 @@ import { ConnectStep } from "./connect-step";
 
 /** Allow / Deny. On success the browser goes to the app's own address (it may be an app scheme, so not a server redirect). */
 export function ConsentForm({
-  fields, clientName, host, scopes, workspaces, initialTenantId, activeId, connections, tiktokSoon, wa, connectFailed, connectError,
+  fields, clientName, host, scopes, workspaces, initialTenantId, activeId, connections, telegram, tiktokSoon, wa, connectFailed, connectError,
 }: {
   fields: Record<string, string>;
   clientName: string;
@@ -25,6 +25,8 @@ export function ConsentForm({
   activeId?: string;
   /** Connected accounts per workspace; absent hides the "Connect your accounts" step. */
   connections?: ConsentConnections;
+  /** Per workspace id: a Telegram bot is connected there. */
+  telegram?: Record<string, boolean>;
   /** Per workspace id: connecting a new TikTok account is still coming soon there. */
   tiktokSoon?: Record<string, boolean>;
   wa?: { appId: string; configId: string; version: string } | null;
@@ -95,6 +97,7 @@ export function ConsentForm({
           tenantId={tenantId}
           activeId={activeId ?? tenantId}
           connections={connections}
+          telegram={telegram}
           tiktokSoon={tiktokSoon}
           wa={wa ?? null}
           failed={connectFailed === true}

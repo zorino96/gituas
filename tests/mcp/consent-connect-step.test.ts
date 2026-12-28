@@ -207,6 +207,12 @@ describe("the step on the page", () => {
       expect(empty).not.toContain(w.connectHint);
       expect(empty).toContain(">Facebook<");
       expect(empty).toMatch(new RegExp(`<button type="button" class="gm-btn">${w.allow}</button>`));
+      // A Telegram bot has no button here, but the workspace is not empty.
+      const bot = renderToStaticMarkup(createElement(LangProvider, { lang, children: createElement(ConsentForm, {
+        fields: sp, clientName: "ChatGPT", host: "chatgpt.com", scopes: ["read"], workspaces: [{ id: "t1", name: "Moon Shop" }], connections: { t1: {} }, telegram: { t1: true },
+      }) }));
+      expect(bot).toContain(w.connectHint);
+      expect(bot).not.toContain(w.connectWhy("ChatGPT"));
       const some = form({ t1: { facebook: "Moon Shop" } });
       expect(some).toContain(w.connectHint);
       expect(some).not.toContain(w.connectWhy("ChatGPT"));

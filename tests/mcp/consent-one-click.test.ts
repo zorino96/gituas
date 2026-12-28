@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   issued: [] as Record<string, unknown>[],
   remembered: [] as string[],
   connected: false,
+  telegram: false,
   redirected: [] as string[],
 }));
 
@@ -47,7 +48,8 @@ vi.mock("@/lib/db", () => ({
         return r ? { role: r.role, tenant: { kind: "MERCHANT" } } : null;
       },
     },
-    store: { findMany: async () => [] },
+    // findFirst: the Telegram bot; findMany: the WhatsApp numbers.
+    store: { findMany: async () => [], findFirst: async () => (h.telegram ? { id: "s1" } : null) },
     mcpGrant: { findMany: async () => [] },
     mcpAuthCode: { create: async ({ data }: { data: Record<string, unknown> }) => { h.issued.push(data); return data; } },
   },
@@ -79,7 +81,8 @@ beforeEach(() => {
   h.userId = "u1";
   h.rows = [{ tenantId: "t1", role: "OWNER", tenant: { name: "Shop", kindChosen: true } }];
   h.jar.clear(); h.setOpts.length = 0; h.deleted.length = 0; h.issued.length = 0; h.remembered.length = 0;
-  h.connected = false; h.redirected.length = 0;
+  h.connected = false; h.telegram = false; h.redirected.length = 0;
+  process.env.TELEGRAM_ENABLED = "1"; delete process.env.TELEGRAM_TENANTS;
   resetSpentPending();
 });
 
@@ -88,6 +91,12 @@ function shows(node: ReactNode, type: unknown): boolean {
   if (Array.isArray(node)) return node.some((n) => shows(n, type));
   if (!isValidElement<{ children?: ReactNode }>(node)) return false;
   return node.type === type || shows(node.props.children, type);
+}
+/** The props the page gave to one of its parts. */
+function find(node: ReactNode, type: unknown): Record<string, unknown> | null {
+  if (Array.isArray(node)) return node.map((n) => find(n, type)).find(Boolean) ?? null;
+  if (!isValidElement<{ children?: ReactNode }>(node)) return null;
+  return node.type === type ? (node.props as Record<string, unknown>) : find(node.props.children, type);
 }
 const page = async (sp: Record<string, string> = base) => {
   const el = await AuthorizePage({ searchParams: Promise.resolve(sp) });
@@ -300,6 +309,21 @@ describe("the page after the click: connect first when nothing is connected", ()
     expect(await page()).toEqual({ auto: true, form: false });
     expect(await page({ ...base, error: "oauth_failed" })).toEqual({ auto: false, form: true });
     expect(h.issued).toHaveLength(0);
+  });
+  it("a Telegram bot is a connected account: one click with a valid cookie, and no line asking to connect", async () => {
+    h.telegram = true;
+    await beginConsentAction(fields, "google");
+    expect(await page()).toEqual({ auto: true, form: false });
+    const el = await AuthorizePage({ searchParams: Promise.resolve({ ...base, error: "oauth_failed" }) });
+    expect(find(el, ConsentForm)?.telegram).toEqual({ t1: true });
+    expect((await autoConsentAction(fields)).ok).toBe(true);
+    expect(h.issued).toHaveLength(1);
+  });
+  it("a bot left over while Telegram is off counts for nothing", async () => {
+    h.telegram = true;
+    process.env.TELEGRAM_ENABLED = "0";
+    await beginConsentAction(fields, "google");
+    expect(await page()).toEqual({ auto: false, form: true });
   });
   it("a connect round trip comes back to the same request and then finishes once", async () => {
     await beginConsentAction(fields, "google");

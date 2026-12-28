@@ -28,7 +28,7 @@ const PLATFORMS: { key: ConnectedKey; label: string }[] = [
  * rebuilds it from the checked fields). Optional: Allow works with none.
  */
 export function ConnectStep({
-  fields, appName, tenantId, activeId, connections, tiktokSoon, wa, failed, errorCode,
+  fields, appName, tenantId, activeId, connections, telegram, tiktokSoon, wa, failed, errorCode,
 }: {
   fields: Record<string, string>;
   /** The AI app, to say why connecting now helps while this workspace has nothing connected. */
@@ -37,6 +37,8 @@ export function ConnectStep({
   /** The workspace the server already treats as the current one (cookie). */
   activeId: string;
   connections: ConsentConnections;
+  /** Per workspace id: a Telegram bot is connected there (it has no button here, but the workspace is not empty). */
+  telegram?: Record<string, boolean>;
   /** Per workspace id: connecting a new TikTok account is still coming soon there (the button becomes a note). */
   tiktokSoon?: Record<string, boolean>;
   wa: { appId: string; configId: string; version: string } | null;
@@ -71,6 +73,7 @@ export function ConnectStep({
   }, [tenantId]);
 
   const mine = connections[tenantId] ?? {};
+  const nothing = Object.keys(mine).length === 0 && !telegram?.[tenantId];
   // Only the error that came back with the page (not a refusal from a button pressed since) has a code.
   const [pressed, setPressed] = useState(false);
   const notice = errorCode ? connectErrorNotice(errorCode, all) : null;
@@ -94,7 +97,7 @@ export function ConnectStep({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }} data-connect-step>
       <p className="gm-sec" style={{ marginTop: 0 }}>{w.connectTitle}</p>
-      <p className="gm-hint" style={{ margin: 0 }}>{appName && Object.keys(mine).length === 0 ? w.connectWhy(appName) : w.connectHint}</p>
+      <p className="gm-hint" style={{ margin: 0 }}>{appName && nothing ? w.connectWhy(appName) : w.connectHint}</p>
 
       <label className="gm-row" style={{ gap: 8, alignItems: "flex-start" }}>
         <input

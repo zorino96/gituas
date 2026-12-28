@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
 import "@/app/app/app.css";
+import { hasTelegramBot } from "@/app/app/assistant/chat-connections";
 import { auth, googleEnabled } from "@/auth";
 import { currentWorkspace } from "@/app/app/data";
 import { gmFontVars } from "@/app/app/fonts";
@@ -78,13 +79,17 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
       body = <AutoConsent fields={fields} clientName={req.clientName} host={host} remembered />;
     } else {
       const connections = await consentConnections(workspaces.map((x) => x.id));
+      // A Telegram bot is a connected account too, and the list above does not carry it.
+      const telegram: Record<string, boolean> = Object.fromEntries(
+        await Promise.all(workspaces.map(async (x) => [x.id, await hasTelegramBot(x.id)] as const)),
+      );
       if (
         // One click: this person pressed "continue and allow" for exactly this request a moment ago and has one workspace.
         // Several workspaces, a platform round trip coming back with an error, or no (valid) cookie show the normal Allow page.
         // So does a workspace with nothing connected: the app would return to an empty one, so the connect buttons come first.
         // The cookie stays unused there, so a connect that works finishes by itself.
         workspaces.length === 1 &&
-        Object.keys(connections[workspaces[0].id] ?? {}).length > 0 &&
+        (Object.keys(connections[workspaces[0].id] ?? {}).length > 0 || telegram[workspaces[0].id]) &&
         !sp.error &&
         pendingIsValid((await cookies()).get(PENDING_COOKIE)?.value, consentRequestHash(sp))
       ) {
@@ -106,6 +111,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
             initialTenantId={initial}
             activeId={active}
             connections={connections}
+            telegram={telegram}
             tiktokSoon={tiktokSoon}
             wa={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
             connectFailed={!!sp.error}
