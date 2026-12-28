@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { upload } from "@/lib/upload-client";
 
 import { useLang, useT } from "@/lib/i18n/client";
-import { exponentOf, formatMoney } from "@/lib/shop/money";
+import { exponentOf, formatMoney, SHOP_CURRENCIES } from "@/lib/shop/money";
 import { archiveProductAction, saveProductAction, setSoldOutAction } from "../automation/actions";
 import { SaveMessage, useSaver } from "../automation/shared";
 import { imageToJpeg } from "../publish/to-jpeg";
@@ -43,12 +43,14 @@ function ProductEditor({
   storeId,
   product,
   outside,
+  shopMoney,
   onDone,
 }: {
   workspaceId: string;
   storeId: string;
-  /** A shop opened outside Iraq: a new price line starts on dollars. */
+  /** A shop opened outside Iraq: every currency is offered, and a new price line starts on the shop's own (shopMoney). */
   outside?: boolean;
+  shopMoney?: string;
   product: ProductView | null;
   onDone: () => void;
 }) {
@@ -57,7 +59,8 @@ function ProductEditor({
   const pr = t.products;
   const { pending, message, run } = useSaver();
   const nextKey = useRef(0);
-  const newRow = (): VariantRow => ({ key: nextKey.current++, label: "", price: "", currency: outside ? (product?.variants[0]?.currency ?? "USD") : "IQD", inStock: true });
+  // `like`: the line above, so that a second size is priced in the same money as the first.
+  const newRow = (like?: string): VariantRow => ({ key: nextKey.current++, label: "", price: "", currency: outside ? (like ?? product?.variants[0]?.currency ?? shopMoney ?? "USD") : "IQD", inStock: true });
 
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
@@ -177,8 +180,11 @@ function ProductEditor({
             <div className="gm-field">
               <label htmlFor={`${uid}-cur-${r.key}`}>{pr.currency}</label>
               <select id={`${uid}-cur-${r.key}`} className="gm-input" value={r.currency} onChange={(e) => patchRow(r.key, { currency: e.target.value })}>
-                <option value="IQD">{pr.iqd}</option>
-                <option value="USD">{pr.usd}</option>
+                {(outside ? SHOP_CURRENCIES : (["IQD", "USD"] as const)).map((c) => (
+                  <option key={c} value={c}>
+                    {c === "IQD" ? pr.iqd : c === "USD" ? pr.usd : c}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -200,7 +206,7 @@ function ProductEditor({
         </div>
       ))}
       <div>
-        <button type="button" className="gm-btn quiet small" disabled={rows.length >= 20 || pending} onClick={() => setRows((rs) => [...rs, newRow()])}>
+        <button type="button" className="gm-btn quiet small" disabled={rows.length >= 20 || pending} onClick={() => setRows((rs) => [...rs, newRow(rs.at(-1)?.currency)])}>
           {pr.addVariant}
         </button>
       </div>
@@ -218,7 +224,7 @@ function ProductEditor({
   );
 }
 
-export function ProductsClient({ workspaceId, storeId, stores, products, outside }: { workspaceId: string; storeId: string; stores: { id: string; name: string }[]; products: ProductView[]; outside?: boolean }) {
+export function ProductsClient({ workspaceId, storeId, stores, products, outside, shopMoney }: { workspaceId: string; storeId: string; stores: { id: string; name: string }[]; products: ProductView[]; outside?: boolean; shopMoney?: string }) {
   const router = useRouter();
   const lang = useLang();
   const t = useT();
@@ -254,7 +260,7 @@ export function ProductsClient({ workspaceId, storeId, stores, products, outside
 
       {editing === "new" && (
         <div className="gm-card" style={{ marginBottom: 12 }}>
-          <ProductEditor workspaceId={workspaceId} storeId={storeId} outside={outside} product={null} onDone={() => setEditing(null)} />
+          <ProductEditor workspaceId={workspaceId} storeId={storeId} outside={outside} shopMoney={shopMoney} product={null} onDone={() => setEditing(null)} />
         </div>
       )}
 
@@ -270,7 +276,7 @@ export function ProductsClient({ workspaceId, storeId, stores, products, outside
           {products.map((p) => (
             <div key={p.id} className={editing === p.id ? "gm-card gm-span" : "gm-card"}>
               {editing === p.id ? (
-                <ProductEditor workspaceId={workspaceId} storeId={storeId} outside={outside} product={p} onDone={() => setEditing(null)} />
+                <ProductEditor workspaceId={workspaceId} storeId={storeId} outside={outside} shopMoney={shopMoney} product={p} onDone={() => setEditing(null)} />
               ) : (
                 <div className="gm-stack">
                   <div className="gm-row" style={{ gap: 12, alignItems: "flex-start" }}>

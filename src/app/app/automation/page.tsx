@@ -15,6 +15,7 @@ import { AutomationClient } from "./automation-client";
 import { storeView } from "./store-view";
 import type { PostAutoView, PostView } from "./shared";
 import { wallClock, zoneOf } from "@/lib/time-zone";
+import { shopCurrency } from "@/lib/workspace/outside";
 
 export const dynamic = "force-dynamic";
 
@@ -79,13 +80,15 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
   const recent: PostView[] = posts.map((p) => ({ platform: p.platform, id: p.id, caption: p.caption, thumbUrl: p.thumbUrl ?? null, permalink: p.permalink ?? null, createdAt: iso(p.createdAt) }));
   const audience = await loadBuyerProfile(ws.id);
   const playbook = playbookEnabled() ? await playbookView(ws.id, store.id, zoneOf(ws)) : undefined;
+  // Outside Iraq fees that were never saved start in the shop's own currency.
+  const shopMoney = ws.region === "outside" ? await shopCurrency(ws.id) : undefined;
 
   return (
     <>
       <TrialNote tenantId={ws.id} lang={await getLang()} />
       <AutomationClient
         key={store.id}
-        store={storeView(store, ws.region, zoneOf(ws))}
+        store={storeView(store, ws.region, zoneOf(ws), shopMoney)}
         stores={await storeChoices(ws.id, state.stores, state.store.id)}
         templates={state.templates.map((t) => ({
           id: t.id,

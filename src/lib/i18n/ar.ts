@@ -1233,6 +1233,8 @@ export const ar: Dict = {
     moreCities: "محافظات أخرى",
     cityFeeShort: "الأجرة (دينار)",
     cityFeeShortUsd: "الأجرة (دولار)",
+    deliveryFeeIn: (currency: string) => `أجرة التوصيل (${currency}، 0 = مجاناً)`,
+    cityFeeShortIn: (currency: string) => `الأجرة (${currency})`,
     cityTimeShort: "المدة (مثلاً ١-٢ يوم)",
     commentsSec: "التعليقات",
     smartSec: "الردود الذكية",

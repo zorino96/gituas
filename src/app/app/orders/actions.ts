@@ -14,6 +14,7 @@ import { isCityCode } from "@/lib/orders/cities";
 import { noticeOrderStatusChange } from "@/lib/orders/notice";
 import { changeOrderStatus } from "@/lib/orders/status";
 import { parsePrice, toWesternDigits } from "@/lib/shop/forms";
+import { SHOP_CURRENCIES } from "@/lib/shop/money";
 import type { ActionResult } from "../automation/actions";
 
 const CURRENCIES = ["IQD", "USD"] as const;
@@ -65,10 +66,10 @@ export async function saveOrderAction(id: string | null, input: OrderInput): Pro
   const customerName = clip(input.customerName, 80);
   if (!customerName) return { ok: false, error: m.customerName };
 
+  const outside = ws.region === "outside";
   let phone: string | null = null;
   let typed = input.phone?.trim();
   if (typed) {
-    const outside = ws.region === "outside";
     // The edit form puts "+" before the stored number: a local one sent back that way is unchanged, not international.
     if (outside && id && typed.startsWith("+")) {
       const was = (await db.order.findFirst({ where: { id, tenantId: ws.id }, select: { phone: true } }))?.phone;
@@ -86,12 +87,13 @@ export async function saveOrderAction(id: string | null, input: OrderInput): Pro
   const status = input.status || "NEW";
   if (!isStatus(status)) return { ok: false, error: m.badStatus };
 
-  const currency = CURRENCIES.includes(input.currency as (typeof CURRENCIES)[number]) ? input.currency : "IQD";
+  const currencies: readonly string[] = outside ? SHOP_CURRENCIES : CURRENCIES;
+  const currency = currencies.includes(input.currency) ? input.currency : "IQD";
   const priceRaw = toWesternDigits(input.price ?? "").trim();
-  const amountMinor = !priceRaw || /^0+$/.test(priceRaw) ? 0 : parsePrice(priceRaw, currency);
+  const amountMinor = !priceRaw || /^0+$/.test(priceRaw) ? 0 : parsePrice(priceRaw, currency, outside);
   if (amountMinor == null) return { ok: false, error: m.badPrice };
   const feeRaw = toWesternDigits(input.deliveryFee ?? "").trim();
-  const deliveryFeeMinor = !feeRaw ? null : /^0+$/.test(feeRaw) ? 0 : parsePrice(feeRaw, currency);
+  const deliveryFeeMinor = !feeRaw ? null : /^0+$/.test(feeRaw) ? 0 : parsePrice(feeRaw, currency, outside);
   if (feeRaw && deliveryFeeMinor == null) return { ok: false, error: m.badDeliveryFee };
 
   // A product must be one of this workspace's own, whichever store it sits in.

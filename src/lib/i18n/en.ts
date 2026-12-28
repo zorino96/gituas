@@ -1234,6 +1234,8 @@ export const en: Dict = {
     moreCities: "More cities",
     cityFeeShort: "Fee (IQD)",
     cityFeeShortUsd: "Fee (USD)",
+    deliveryFeeIn: (currency: string) => `Delivery fee (${currency}, 0 = free)`,
+    cityFeeShortIn: (currency: string) => `Fee (${currency})`,
     cityTimeShort: "Time (for example 1-2 days)",
     commentsSec: "Comments",
     smartSec: "Smart replies",

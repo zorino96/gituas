@@ -17,7 +17,7 @@ export interface StoreSettings {
   likeComments: boolean;
   autoHideSpam: boolean;
   deliveryFee: string;
-  /** The currency the fees are typed in ("IQD" | "USD"; left out = IQD). */
+  /** The currency the fees are typed in (left out = IQD; outside Iraq one of SHOP_CURRENCIES). */
   deliveryCurrency?: string;
   /** Outside Iraq: the owner picks the currency of the fees. */
   chooseCurrency?: boolean;

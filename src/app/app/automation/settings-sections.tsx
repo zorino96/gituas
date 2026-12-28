@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 
 import { useLang, useT } from "@/lib/i18n/client";
 import { MAIN_CITIES, OTHER_CITIES, type City } from "@/lib/orders/cities";
+import { exponentOf, SHOP_CURRENCIES } from "@/lib/shop/money";
 
 import type { ActionResult } from "./actions";
 import { SaveMessage, SwitchRow, useSaver, type StoreSettings, type Usage } from "./shared";
@@ -11,7 +12,10 @@ import { SaveMessage, SwitchRow, useSaver, type StoreSettings, type Usage } from
 type Save = (patch: Partial<StoreSettings>) => Promise<ActionResult>;
 
 /** One city's own delivery fee and time, side by side (they stack on a narrow phone through flex-wrap). */
-function CityTerms({ uid, city, fee, time, usd, onFee, onTime }: { uid: string; city: City; fee: string; time: string; usd: boolean; onFee: (v: string) => void; onTime: (v: string) => void }) {
+/** How a fee box asks for its amount: cents or not, and the currency in its hint. */
+type FeeBox = { inputMode: "decimal" | "numeric"; placeholder: string };
+
+function CityTerms({ uid, city, fee, time, box, onFee, onTime }: { uid: string; city: City; fee: string; time: string; box: FeeBox; onFee: (v: string) => void; onTime: (v: string) => void }) {
   const a = useT().automation;
   const lang = useLang();
   const name = city[lang];
@@ -19,7 +23,7 @@ function CityTerms({ uid, city, fee, time, usd, onFee, onTime }: { uid: string; 
     <div className="gm-field">
       <label htmlFor={`${uid}-city-${city.code}`}>{name}</label>
       <div className="gm-row" style={{ gap: 8 }}>
-        <input id={`${uid}-city-${city.code}`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} inputMode={usd ? "decimal" : "numeric"} placeholder={usd ? a.cityFeeShortUsd : a.cityFeeShort} value={fee} onChange={(e) => onFee(e.target.value)} />
+        <input id={`${uid}-city-${city.code}`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} {...box} value={fee} onChange={(e) => onFee(e.target.value)} />
         <input className="gm-input" style={{ flex: 1, minWidth: 0 }} placeholder={a.cityTimeShort} aria-label={`${name}: ${a.deliveryTime}`} value={time} maxLength={60} onChange={(e) => onTime(e.target.value)} />
       </div>
     </div>
@@ -33,7 +37,6 @@ export function DeliverySection({ settings, save }: { settings: StoreSettings; s
   const a = t.automation;
   const { pending, message, run } = useSaver();
   const [currency, setCurrency] = useState(settings.deliveryCurrency ?? "IQD");
-  const usd = currency === "USD";
   const [defaultDm, setDefaultDm] = useState(settings.defaultDm);
   const [deliveryFee, setDeliveryFee] = useState(settings.deliveryFee);
   const [deliveryTime, setDeliveryTime] = useState(settings.deliveryTime);
@@ -42,7 +45,11 @@ export function DeliverySection({ settings, save }: { settings: StoreSettings; s
   // The rows are Iraq's governorates: a shop outside Iraq has one fee, and sees them only while it still has an amount or a time there.
   const abroad = !!settings.chooseCurrency;
   const cityRows = !abroad || Object.keys(settings.cityFees).length + Object.keys(settings.cityTimes).length > 0;
-  const feeName = usd ? a.deliveryFeeUsd : a.deliveryFee;
+  const box: FeeBox = {
+    inputMode: exponentOf(currency) ? "decimal" : "numeric",
+    placeholder: currency === "IQD" ? a.cityFeeShort : currency === "USD" ? a.cityFeeShortUsd : a.cityFeeShortIn(currency),
+  };
+  const feeName = currency === "IQD" ? a.deliveryFee : currency === "USD" ? a.deliveryFeeUsd : a.deliveryFeeIn(currency);
 
   return (
     <>
@@ -74,20 +81,23 @@ export function DeliverySection({ settings, save }: { settings: StoreSettings; s
                 setCityFees(back ? settings.cityFees : {});
               }}
             >
-              <option value="USD">USD</option>
-              <option value="IQD">IQD</option>
+              {SHOP_CURRENCIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
             </select>
           </div>
         )}
         <div className="gm-stack">
           {cityRows && MAIN_CITIES.map((c) => (
-            <CityTerms key={c.code} uid={uid} city={c} usd={usd} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
+            <CityTerms key={c.code} uid={uid} city={c} box={box} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
           ))}
           {/* "Other cities" is the shop's one general fee and time: every city left empty pays it. */}
           <div className="gm-field">
             <label htmlFor={`${uid}-fee`}>{cityRows ? a.otherCitiesRow : feeName}</label>
             <div className="gm-row" style={{ gap: 8 }}>
-              <input id={`${uid}-fee`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} inputMode={usd ? "decimal" : "numeric"} placeholder={usd ? a.cityFeeShortUsd : a.cityFeeShort} aria-label={cityRows ? `${a.otherCitiesRow}: ${feeName}` : feeName} value={deliveryFee} onChange={(e) => setDeliveryFee(e.target.value)} />
+              <input id={`${uid}-fee`} className="gm-input gm-ltr" style={{ flex: 1, minWidth: 0 }} {...box} aria-label={cityRows ? `${a.otherCitiesRow}: ${feeName}` : feeName} value={deliveryFee} onChange={(e) => setDeliveryFee(e.target.value)} />
               <input id={`${uid}-time`} className="gm-input" style={{ flex: 1, minWidth: 0 }} placeholder={a.cityTimeShort} aria-label={cityRows ? `${a.otherCitiesRow}: ${a.deliveryTime}` : a.deliveryTime} value={deliveryTime} maxLength={60} onChange={(e) => setDeliveryTime(e.target.value)} />
             </div>
           </div>
@@ -97,7 +107,7 @@ export function DeliverySection({ settings, save }: { settings: StoreSettings; s
             <summary>{a.moreCities}</summary>
             <div className="gm-stack" style={{ marginTop: 8 }}>
               {OTHER_CITIES.map((c) => (
-                <CityTerms key={c.code} uid={uid} city={c} usd={usd} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
+                <CityTerms key={c.code} uid={uid} city={c} box={box} fee={cityFees[c.code] ?? ""} time={cityTimes[c.code] ?? ""} onFee={(v) => setCityFees((f) => ({ ...f, [c.code]: v }))} onTime={(v) => setCityTimes((f) => ({ ...f, [c.code]: v }))} />
               ))}
             </div>
           </details>

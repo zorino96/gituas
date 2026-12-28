@@ -3,6 +3,7 @@ import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { loadBadCod, priorBadCodCount } from "@/lib/orders/bad-cod";
 import { loadOrderStats } from "@/lib/orders/page-stats";
+import { shopCurrency } from "@/lib/workspace/outside";
 import { currentWorkspace, requireWorkspace } from "../data";
 import { OrdersClient, type OrderView } from "./orders-client";
 
@@ -55,6 +56,7 @@ export default async function OrdersPage() {
       cityCards={stats.cityCards}
       week={stats.week}
       outside={ws.region === "outside"}
+      shopMoney={ws.region === "outside" ? await shopCurrency(ws.id) : undefined}
       products={products.map((p) => ({
         id: p.id,
         name: p.name,

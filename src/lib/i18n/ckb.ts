@@ -1251,6 +1251,8 @@ export const ckb = {
     moreCities: "شارەکانی تری عێراق",
     cityFeeShort: "کرێ (دینار)",
     cityFeeShortUsd: "کرێ (دۆلار)",
+    deliveryFeeIn: (currency: string) => `کرێی گەیاندن (${currency}، 0 = بەخۆڕایی)`,
+    cityFeeShortIn: (currency: string) => `کرێ (${currency})`,
     cityTimeShort: "ماوە (بۆ نموونە ١-٢ ڕۆژ)",
     commentsSec: "کۆمێنت",
     smartSec: "وەڵامی زیرەک",

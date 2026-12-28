@@ -4,6 +4,7 @@ import Link from "next/link";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { loadShopState } from "@/lib/shop/state";
+import { shopCurrency } from "@/lib/workspace/outside";
 import { currentWorkspace, loadConnections, requireWorkspace } from "../data";
 import { ProductsClient } from "./products-client";
 
@@ -36,6 +37,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       workspaceId={ws.id}
       storeId={state.store.id}
       outside={ws.region === "outside"}
+      shopMoney={ws.region === "outside" ? await shopCurrency(ws.id) : undefined}
       stores={await storeChoices(ws.id, state.stores, state.store.id)}
       products={state.products.map((p) => ({
         id: p.id,

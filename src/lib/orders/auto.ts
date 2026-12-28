@@ -9,7 +9,7 @@ interface AutoOrderMessage {
   externalThreadId?: string | null;
   authorHandle: string | null;
   channelType: string;
-  store: { id: string; tenantId: string };
+  store: { id: string; tenantId: string; deliveryCurrency?: string; tenant?: { region?: string | null } | null };
 }
 
 interface AutoOrderProduct {
@@ -54,11 +54,15 @@ export function duplicateOrderWhere(
  */
 export function autoOrderData(msg: AutoOrderMessage, product: AutoOrderProduct | null, delivery: AutoOrderDelivery = {}): Prisma.OrderUncheckedCreateInput {
   const variant = product?.variants.find((v) => v.inStock);
+  // Outside Iraq a fee saved in another money than the price is left off: the order holds one currency, and the two would be
+  // added up as if they were the same.
+  const feeCurrency = msg.store.tenant?.region === "outside" ? msg.store.deliveryCurrency : undefined;
+  const otherMoney = !!variant && !!feeCurrency && feeCurrency !== variant.currency;
   return {
     tenantId: msg.store.tenantId,
     storeId: msg.store.id,
     city: delivery.city ?? null,
-    deliveryFeeMinor: delivery.deliveryFeeMinor ?? null,
+    deliveryFeeMinor: otherMoney ? null : (delivery.deliveryFeeMinor ?? null),
     customerName: msg.authorHandle ?? "",
     productId: product?.id ?? null,
     productName: product?.name ?? "",

@@ -1,18 +1,18 @@
 import { cityFees, cityTimes } from "@/lib/shop/compose";
 import type { loadShopState } from "@/lib/shop/state";
 import { noticeRequired } from "@/lib/shop/ai-notice";
-import { exponentOf } from "@/lib/shop/money";
+import { exponentOf, SHOP_CURRENCIES } from "@/lib/shop/money";
 import { DEFAULT_ZONE, wallClock } from "@/lib/time-zone";
 import type { StoreView } from "./shared";
 
 type Store = NonNullable<Awaited<ReturnType<typeof loadShopState>>["store"]>;
 
 /** A store's settings as the Auto replies and Auto posts screens edit them. */
-export function storeView(store: Store, region?: string | null, zone: string = DEFAULT_ZONE): StoreView {
+export function storeView(store: Store, region?: string | null, zone: string = DEFAULT_ZONE, shopMoney: string = "USD"): StoreView {
   const outside = region === "outside";
-  // A saved amount is shown in the currency it was saved in; with none saved, a shop outside Iraq starts on dollars.
+  // A saved amount is shown in the currency it was saved in; with none saved, a shop outside Iraq starts on its own (shopCurrency).
   const saved = store.deliveryFeeMinor != null || Object.keys(cityFees(store)).length > 0;
-  const currency = !outside ? "IQD" : !saved || store.deliveryCurrency === "USD" ? "USD" : "IQD";
+  const currency = !outside ? "IQD" : !saved ? shopMoney : (SHOP_CURRENCIES as readonly string[]).includes(store.deliveryCurrency) ? store.deliveryCurrency : "IQD";
   const typed = (minor: number) => {
     const exp = exponentOf(currency);
     const value = minor / 10 ** exp;

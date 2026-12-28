@@ -10,7 +10,7 @@ import type { IgAudience } from "@/lib/publishers/instagram-audience";
 import type { AiAudience } from "@/lib/orders/ai-audience";
 import { useRouter } from "next/navigation";
 import { refreshAudienceAction } from "./audience-action";
-import { formatMoney } from "@/lib/shop/money";
+import { formatMoney, SHOP_CURRENCIES } from "@/lib/shop/money";
 import { SaveMessage, useSaver } from "../automation/shared";
 import { priceText } from "../products/products-client";
 import { canMarkCod } from "@/lib/orders/bad-cod-rules";
@@ -58,12 +58,14 @@ export function OrderEditor({
   order,
   products,
   outside,
+  shopMoney,
   onDone,
 }: {
   order: OrderView | null;
   products: OrderProduct[];
-  /** A shop opened outside Iraq: a new order starts on dollars, and no Iraqi city is asked. */
+  /** A shop opened outside Iraq: a new order starts on the shop's own currency (shopMoney), and no Iraqi city is asked. */
   outside?: boolean;
+  shopMoney?: string;
   onDone: () => void;
 }) {
   const uid = useId();
@@ -78,7 +80,7 @@ export function OrderEditor({
   const [productId, setProductId] = useState(order?.productId ?? "");
   const [variantLabel, setVariantLabel] = useState(order?.variantLabel ?? "");
   const [price, setPrice] = useState(order && order.amountMinor > 0 ? priceText(order.amountMinor, order.currency) : "");
-  const [currency, setCurrency] = useState(order?.currency ?? (outside ? "USD" : "IQD"));
+  const [currency, setCurrency] = useState(order?.currency ?? (outside ? (shopMoney ?? "USD") : "IQD"));
   const [deliveryFee, setDeliveryFee] = useState(order?.deliveryFeeMinor != null ? priceText(order.deliveryFeeMinor, order.currency) : "");
   const [cod, setCod] = useState(order?.cod ?? true);
   const [note, setNote] = useState(order?.note ?? "");
@@ -182,8 +184,11 @@ export function OrderEditor({
         <div className="gm-field">
           <label htmlFor={`${uid}-cur`}>{od.currency}</label>
           <select id={`${uid}-cur`} className="gm-input" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            <option value="IQD">{od.iqd}</option>
-            <option value="USD">{od.usd}</option>
+            {(outside ? SHOP_CURRENCIES : (["IQD", "USD"] as const)).map((c) => (
+              <option key={c} value={c}>
+                {c === "IQD" ? od.iqd : c === "USD" ? od.usd : c}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -265,7 +270,7 @@ function CourierCard({ orders }: { orders: OrderView[] }) {
   );
 }
 
-export function OrdersClient({ orders, cityCards, products, week, outside }: { orders: OrderView[]; cityCards: CityCard[]; products: OrderProduct[]; week: WeekStats; outside?: boolean }) {
+export function OrdersClient({ orders, cityCards, products, week, outside, shopMoney }: { orders: OrderView[]; cityCards: CityCard[]; products: OrderProduct[]; week: WeekStats; outside?: boolean; shopMoney?: string }) {
   const lang = useLang();
   const od = useT().orders;
   const statusLabel: Record<string, string> = od.status;
@@ -302,7 +307,7 @@ export function OrdersClient({ orders, cityCards, products, week, outside }: { o
 
       {editing === "new" && (
         <div className="gm-card" style={{ marginBottom: 12 }}>
-          <OrderEditor products={products} order={null} outside={outside} onDone={() => setEditing(null)} />
+          <OrderEditor products={products} order={null} outside={outside} shopMoney={shopMoney} onDone={() => setEditing(null)} />
         </div>
       )}
 
@@ -321,7 +326,7 @@ export function OrdersClient({ orders, cityCards, products, week, outside }: { o
               <div key={card.currency}>
                 {cityCards.length > 1 && (
                   <p className="gm-hint" style={{ marginTop: 10 }}>
-                    {card.currency === "USD" ? od.usd : od.iqd}
+                    {card.currency === "USD" ? od.usd : card.currency === "IQD" ? od.iqd : card.currency}
                   </p>
                 )}
                 {card.rows.map((r) => (
@@ -351,7 +356,7 @@ export function OrdersClient({ orders, cityCards, products, week, outside }: { o
               {shown.map((o) =>
                 editing === o.id ? (
                   <div key={o.id} style={{ padding: "12px 0" }}>
-                    <OrderEditor products={products} order={o} outside={outside} onDone={() => setEditing(null)} />
+                    <OrderEditor products={products} order={o} outside={outside} shopMoney={shopMoney} onDone={() => setEditing(null)} />
                   </div>
                 ) : (
                   <div key={o.id} className="gm-target">

@@ -6,9 +6,10 @@ import { db } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { isCityCode } from "@/lib/orders/cities";
 import { isOwnBlobUrl } from "@/lib/merchant/caption";
+import { SHOP_CURRENCIES } from "@/lib/shop/money";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
-import { feeCurrency } from "@/lib/workspace/outside";
+import { feeCurrency, shopCurrency } from "@/lib/workspace/outside";
 import { noticeRequired } from "@/lib/shop/ai-notice";
 import { cleanSamples, parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import { accountFor, fetchPostCreatedAt } from "@/lib/shop/meta-client";
@@ -80,14 +81,17 @@ export async function saveStoreSettingsAction(
       data.stopBefore = null;
     }
   }
-  // Dinar in Iraq; outside, what the form names (else dollars), and never a new currency over an amount this save leaves alone.
-  const currency = feeCurrency(r.ws.region === "outside", r.store, { fee: input.deliveryFee !== undefined, cities: input.cityFees !== undefined, currency: input.deliveryCurrency });
+  // Dinar in Iraq; outside, what the form names (else the stored or the shop's currency), and never a new currency over an amount
+  // this save leaves alone.
+  const outside = r.ws.region === "outside";
+  const feesSent = input.deliveryFee !== undefined || input.cityFees !== undefined;
+  const currency = feeCurrency(outside, r.store, { fee: input.deliveryFee !== undefined, cities: input.cityFees !== undefined, currency: input.deliveryCurrency }, outside && feesSent ? await shopCurrency(r.ws.id) : undefined);
   if (input.deliveryFee !== undefined) {
     const fee = toWesternDigits(input.deliveryFee).trim();
     if (!fee) {
       data.deliveryFeeMinor = null;
     } else {
-      const minor = /^0+$/.test(fee) ? 0 : parsePrice(fee, currency);
+      const minor = /^0+$/.test(fee) ? 0 : parsePrice(fee, currency, outside);
       if (minor == null) return { ok: false, error: r.m.badDeliveryFee };
       data.deliveryFeeMinor = minor;
     }
@@ -99,7 +103,7 @@ export async function saveStoreSettingsAction(
       const fee = toWesternDigits(String(raw)).trim();
       if (!fee) continue;
       if (!isCityCode(city)) return { ok: false, error: r.m.badDeliveryFee };
-      const minor = /^0+$/.test(fee) ? 0 : parsePrice(fee, currency);
+      const minor = /^0+$/.test(fee) ? 0 : parsePrice(fee, currency, outside);
       if (minor == null) return { ok: false, error: r.m.badDeliveryFee };
       fees[city] = minor;
     }
@@ -210,9 +214,11 @@ export async function saveProductAction(
   if (!photos.every((u) => isOwnBlobUrl(u, r.ws.id))) return { ok: false, error: r.m.badPhoto };
   if (!input.variants.length || input.variants.length > 20) return { ok: false, error: r.m.needPrice };
   const variants = [];
+  const outside = r.ws.region === "outside";
+  const currencies: readonly string[] = outside ? SHOP_CURRENCIES : CURRENCIES;
   for (const [i, v] of input.variants.entries()) {
-    const currency = CURRENCIES.includes(v.currency as (typeof CURRENCIES)[number]) ? v.currency : "IQD";
-    const amountMinor = parsePrice(v.price, currency);
+    const currency = currencies.includes(v.currency) ? v.currency : "IQD";
+    const amountMinor = parsePrice(v.price, currency, outside);
     if (amountMinor == null) return { ok: false, error: r.m.badRowPrice(i + 1) };
     const label = Array.from(v.label.trim()).slice(0, 40).join("");
     if (!label && input.variants.length > 1) return { ok: false, error: r.m.rowLabel(i + 1) };
