@@ -9,6 +9,9 @@ export const PARTIAL_PAGES: Record<PartialLang, ReadonlySet<SitePath>> = {
   pt: new Set<SitePath>(),
 };
 
+/** The day each partial language went online (ISO): no sitemap entry of it is dated earlier. Set it on the day of release. */
+export const PARTIAL_RELEASED: Record<PartialLang, string> = { es: "2026-12-29", pt: "2026-12-29" };
+
 export const hasPage = (lang: PublicLang, path: SitePath): boolean => isSiteLang(lang) || PARTIAL_PAGES[lang].has(path);
 
 /** The languages one page exists in, the full ones first. */

@@ -10,8 +10,11 @@ import type { Metadata } from "next";
 
 import type { AeoDefinition, AeoPageCopy } from "./aeo-types";
 import { CHROME } from "./chrome";
+import { OG_ALT_ES } from "./chrome.es";
+import { OG_ALT_PT } from "./chrome.pt";
 import { CONTENT_PUBLISHED, CONTENT_UPDATED } from "./content";
-import { DOC_LANG, HREFLANG, OG_LOCALE, SITE_LANGS, SITE_ORIGIN, siteUrl, type SitePath, type SiteLang } from "./langs";
+import { LIVE_LANGS, pageLangs } from "./coverage";
+import { DOC_LANG, HREFLANG, OG_LOCALE, SITE_ORIGIN, siteUrl, type PublicLang, type SitePath } from "./langs";
 import { SITE_PAGES } from "./pages";
 import type { PricingFacts } from "./pricing";
 import { SOCIAL_PROFILES } from "./profiles";
@@ -27,10 +30,12 @@ export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 export const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
 export const LOGO_ID = `${SITE_ORIGIN}/#logo`;
 
-const OG_ALT: Record<SiteLang, string> = {
+const OG_ALT: Record<PublicLang, string> = {
   en: "Gituas: AI replies, orders and video ads for creators and businesses",
   ku: "گیتواس: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانت",
   ar: "Gituas: ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي للمتاجر",
+  es: OG_ALT_ES,
+  pt: OG_ALT_PT,
 };
 
 /** The page types that have their own share picture (public/og/<key>-<lang>.png, made by scripts/render-og.mts). */
@@ -62,23 +67,23 @@ const hasOgFile = (file: string): boolean => {
 };
 
 /** The share picture of a page type in a language; the general picture until that file has been rendered. */
-export const ogImage = (lang: SiteLang, key: OgKey = "home") => {
+export const ogImage = (lang: PublicLang, key: OgKey = "home") => {
   const file = `${key}-${lang}.png`;
   return { url: hasOgFile(file) ? `${SITE_ORIGIN}/og/${file}` : DEFAULT_OG, width: 1200, height: 630, alt: OG_ALT[lang] };
 };
 
-/** Canonical + hreflang alternates for one page in every language (x-default is English). */
-export function alternatesFor(lang: SiteLang, path: SitePath): { canonical: string; languages: Record<string, string> } {
+/** Canonical + hreflang alternates for one page in every language it exists in (x-default is English). */
+export function alternatesFor(lang: PublicLang, path: SitePath): { canonical: string; languages: Record<string, string> } {
   return {
     canonical: siteUrl(lang, path),
     languages: {
-      ...Object.fromEntries(SITE_LANGS.map((l) => [HREFLANG[l], siteUrl(l, path)])),
+      ...Object.fromEntries(pageLangs(path).map((l) => [HREFLANG[l], siteUrl(l, path)])),
       "x-default": siteUrl("en", path),
     },
   };
 }
 
-export function pageMetadata(o: { lang: SiteLang; path: SitePath; title: string; description: string; type?: "website" | "article"; og?: OgKey }): Metadata {
+export function pageMetadata(o: { lang: PublicLang; path: SitePath; title: string; description: string; type?: "website" | "article"; og?: OgKey }): Metadata {
   const url = siteUrl(o.lang, o.path);
   const image = ogImage(o.lang, o.og ?? ogKeyFor(o.path));
   return {
@@ -93,7 +98,7 @@ export function pageMetadata(o: { lang: SiteLang; path: SitePath; title: string;
       title: o.title,
       description: o.description,
       locale: OG_LOCALE[o.lang],
-      alternateLocale: SITE_LANGS.filter((l) => l !== o.lang).map((l) => OG_LOCALE[l]),
+      alternateLocale: pageLangs(o.path).filter((l) => l !== o.lang).map((l) => OG_LOCALE[l]),
       images: [image],
     },
     twitter: { card: "summary_large_image", title: o.title, description: o.description, images: [image.url] },
@@ -134,14 +139,14 @@ export const website = (): Json => ({
   name: SITE_NAME,
   alternateName: ["گیتواس", "جيتواس"],
   publisher: { "@id": ORG_ID },
-  inLanguage: SITE_LANGS.map((l) => DOC_LANG[l]),
+  inLanguage: LIVE_LANGS.map((l) => DOC_LANG[l]),
 });
 
 /** A pointer to the product's node, for pages that are about it. */
 export const softwareRef = (): Json => ({ "@id": SOFTWARE_ID });
 
 // The schema price is in US dollars, the only price shown anywhere.
-const offer = (lang: SiteLang, name: string, blurb: string, price: number, extra: Json = {}): Json => ({
+const offer = (lang: PublicLang, name: string, blurb: string, price: number, extra: Json = {}): Json => ({
   "@type": "Offer",
   name,
   description: blurb,
@@ -153,7 +158,7 @@ const offer = (lang: SiteLang, name: string, blurb: string, price: number, extra
   ...extra,
 });
 
-export function softwareApplication(lang: SiteLang, landing: Landing, facts: PricingFacts): Json {
+export function softwareApplication(lang: PublicLang, landing: Landing, facts: PricingFacts): Json {
   const planOffers = facts.plans.map((p) => offer(lang, CHROME[lang].pricing.plans[p.plan].name, CHROME[lang].pricing.plans[p.plan].blurb(p), p.price));
   const mcpOffers = facts.mcp.filter((m) => m.price > 0).map((m) => offer(lang, CHROME[lang].pricing.mcp.plans[m.plan].name, CHROME[lang].pricing.mcp.plans[m.plan].blurb(m), m.price, { category: "add-on" }));
   return {
@@ -166,7 +171,7 @@ export function softwareApplication(lang: SiteLang, landing: Landing, facts: Pri
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     isAccessibleForFree: true,
-    inLanguage: SITE_LANGS.map((l) => DOC_LANG[l]),
+    inLanguage: LIVE_LANGS.map((l) => DOC_LANG[l]),
     featureList: landing.features.map((f) => f.title),
     // The product's own listing in the Claude connector directory (the Gituas MCP server).
     sameAs: [CLAUDE_DIRECTORY_URL],
@@ -202,7 +207,7 @@ export const breadcrumbs = (items: { name: string; url: string }[], id?: string)
  * FAQ by @id. Its name and description are the page's own, in the page's language.
  */
 export function webPage(o: {
-  lang: SiteLang;
+  lang: PublicLang;
   path: SitePath;
   name: string;
   description: string;
@@ -252,7 +257,7 @@ export function aeoSpeakable(aeo: AeoPageCopy | null | undefined, o: { answerWor
 export const wordCount = (t: string): number => t.split(/\s+/).filter(Boolean).length;
 
 /** The definition of a term on a page: a DefinedTerm that is the page's `#definition`. */
-export function definedTerm(o: { lang: SiteLang; url: string; def: AeoDefinition }): Json {
+export function definedTerm(o: { lang: PublicLang; url: string; def: AeoDefinition }): Json {
   return {
     "@type": "DefinedTerm",
     "@id": `${o.url}#definition`,
@@ -266,7 +271,7 @@ export function definedTerm(o: { lang: SiteLang; url: string; def: AeoDefinition
 }
 
 /** A HowTo with named steps (the answer-engine how-tos and the home page's "How it works"). */
-export function howToFrom(o: { id: string; name: string; description?: string; steps: { name: string; text: string }[]; lang: SiteLang; og?: OgKey }): Json {
+export function howToFrom(o: { id: string; name: string; description?: string; steps: { name: string; text: string }[]; lang: PublicLang; og?: OgKey }): Json {
   return {
     "@type": "HowTo",
     "@id": o.id,
@@ -279,7 +284,7 @@ export function howToFrom(o: { id: string; name: string; description?: string; s
 }
 
 /** The extra nodes of a page's answer-engine copy: its DefinedTerm and, where the page has no HowTo of its own, its HowTo. */
-export function aeoNodes(o: { lang: SiteLang; url: string; aeo: AeoPageCopy; allowHowTo: boolean }): Json[] {
+export function aeoNodes(o: { lang: PublicLang; url: string; aeo: AeoPageCopy; allowHowTo: boolean }): Json[] {
   const nodes: Json[] = [];
   if (o.aeo.definition) nodes.push(definedTerm({ lang: o.lang, url: o.url, def: o.aeo.definition }));
   if (o.allowHowTo && o.aeo.howTo) nodes.push(howToFrom({ id: `${o.url}#howto`, lang: o.lang, ...o.aeo.howTo }));
@@ -287,7 +292,7 @@ export function aeoNodes(o: { lang: SiteLang; url: string; aeo: AeoPageCopy; all
 }
 
 /** A HowTo made of plain sentences (the feature pages). The @id is the caller's, for example `<url>#howto`. */
-export function howToSteps(o: { id: string; name: string; steps: string[]; lang: SiteLang }): Json {
+export function howToSteps(o: { id: string; name: string; steps: string[]; lang: PublicLang }): Json {
   return {
     "@type": "HowTo",
     "@id": o.id,
@@ -298,7 +303,7 @@ export function howToSteps(o: { id: string; name: string; steps: string[]; lang:
   };
 }
 
-export function article(lang: SiteLang, g: Guide): Json {
+export function article(lang: PublicLang, g: Guide): Json {
   const url = siteUrl(lang, `/guides/${g.slug}`);
   return {
     "@type": "Article",
@@ -316,7 +321,7 @@ export function article(lang: SiteLang, g: Guide): Json {
   };
 }
 
-export const howTo = (lang: SiteLang, g: Guide): Json | null =>
+export const howTo = (lang: PublicLang, g: Guide): Json | null =>
   g.steps?.length
     ? {
         "@type": "HowTo",

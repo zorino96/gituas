@@ -7,7 +7,8 @@ import type { AeoPageCopy, AeoPageKey, AeoTable } from "./aeo-types";
 import { CHROME } from "./chrome";
 import { answerFor, answerSlugs, CONTENT_UPDATED, compareFor, compareSlugs, factsFor, featureFor, featureSlugs, guidesFor, landingFor, mcpHubFor, mcpPlatformFor } from "./content";
 import { telegramPublicTools, type SiteTool } from "./telegram-tools";
-import { SITE_LANG_NAMES, SITE_ORIGIN, SITE_PLATFORMS, siteUrl, type McpPlatform, type SiteLang, type SitePath } from "./langs";
+import { hasPage } from "./coverage";
+import { PARTIAL_LANGS, SITE_LANG_NAMES, SITE_ORIGIN, SITE_PLATFORMS, siteUrl, type McpPlatform, type PublicLang, type SitePath } from "./langs";
 import { SITE_PAGES } from "./pages";
 import { mcpRows, numberIn, planRows, pricingFacts } from "./pricing";
 import { publicTools, type PublicTool } from "@/lib/mcp/catalog";
@@ -180,8 +181,29 @@ function copyLines(a: AeoPageCopy): string[] {
 }
 const aeoLines = (key: AeoPageKey): string[] => copyLines(aeoFor("en", key));
 
-function guideLinks(lang: SiteLang): string[] {
-  return guidesFor(lang).map((g) => `- [${g.title}](${siteUrl(lang, `/guides/${g.slug}`)}): ${g.metaDescription}`);
+function guideLinks(lang: PublicLang): string[] {
+  return guidesFor(lang)
+    .filter((g) => hasPage(lang, `/guides/${g.slug}`))
+    .map((g) => `- [${g.title}](${siteUrl(lang, `/guides/${g.slug}`)}): ${g.metaDescription}`);
+}
+
+/** Spanish and Portuguese have only some pages: only those are listed, and a language with none has no section. */
+function partialSections(): string[] {
+  return PARTIAL_LANGS.flatMap((x) => {
+    const c = CHROME[x];
+    const main = (
+      [
+        ["", c.home],
+        ["/pricing", c.nav.pricing],
+        ["/about", c.nav.about],
+        ["/connect-ai", c.footer.connectAi],
+      ] as const
+    )
+      .filter(([path]) => hasPage(x, path))
+      .map(([path, title]) => `- [${title}](${siteUrl(x, path)})`);
+    const lines = [...main, ...guideLinks(x)];
+    return lines.length ? [`## ${SITE_LANG_NAMES[x]} (${x === "es" ? "Spanish" : "Portuguese"})`, ...lines, ``] : [];
+  });
 }
 
 export function llmsTxt(): string {
@@ -216,6 +238,7 @@ export function llmsTxt(): string {
       ...guideLinks(x),
       ``,
     ]),
+    ...partialSections(),
     `## Optional`,
     `- [Full text of the English pages](${SITE_ORIGIN}/llms-full.txt)`,
     `- [Privacy policy](${SITE_ORIGIN}/privacy)`,

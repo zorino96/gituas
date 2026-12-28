@@ -6,26 +6,30 @@ import { telegramPublicTools } from "@/lib/site/telegram-tools";
 import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { mcpPlatformFor, MCP_UPDATED } from "@/lib/site/content";
-import { isSiteLang, siteUrl, SITE_LANGS, SITE_PLATFORMS, type SitePlatform } from "@/lib/site/langs";
+import { hasPage, LIVE_LANGS } from "@/lib/site/coverage";
+import { isPublicLang, siteUrl, SITE_PLATFORMS, type SitePlatform } from "@/lib/site/langs";
 import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage, wordCount } from "@/lib/site/seo";
 import { McpPlatformView } from "../../../_components/mcp-views";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
-export const generateStaticParams = () => SITE_LANGS.flatMap((lang) => SITE_PLATFORMS.map((platform) => ({ lang, platform })));
+export const generateStaticParams = () =>
+  LIVE_LANGS.flatMap((lang) =>
+    SITE_PLATFORMS.filter((platform) => hasPage(lang, `/mcp/${platform}`)).map((platform) => ({ lang, platform })),
+  );
 
 const isPlatform = (v: string): v is SitePlatform => (SITE_PLATFORMS as readonly string[]).includes(v);
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; platform: string }> }): Promise<Metadata> {
   const { lang, platform } = await params;
-  if (!isSiteLang(lang) || !isPlatform(platform)) return {};
+  if (!isPublicLang(lang) || !isPlatform(platform) || !hasPage(lang, `/mcp/${platform}`)) return {};
   const p = mcpPlatformFor(lang, platform);
   return pageMetadata({ lang, path: `/mcp/${platform}`, title: p.metaTitle, description: p.metaDescription, og: "mcp" });
 }
 
 export default async function McpPlatformPage({ params }: { params: Promise<{ lang: string; platform: string }> }) {
   const { lang, platform } = await params;
-  if (!isSiteLang(lang) || !isPlatform(platform)) notFound();
+  if (!isPublicLang(lang) || !isPlatform(platform) || !hasPage(lang, `/mcp/${platform}`)) notFound();
   const c = CHROME[lang];
   const p = mcpPlatformFor(lang, platform);
   const url = siteUrl(lang, `/mcp/${platform}`);

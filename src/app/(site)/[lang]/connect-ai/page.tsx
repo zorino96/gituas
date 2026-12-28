@@ -6,7 +6,8 @@ import { McpConnect } from "@/components/mcp-connect";
 import { publicTools } from "@/lib/mcp/catalog";
 import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
-import { isSiteLang, MCP_PLATFORMS, sitePath, siteUrl, SITE_LANGS } from "@/lib/site/langs";
+import { hasPage, pageLangs } from "@/lib/site/coverage";
+import { isPublicLang, isSiteLang, MCP_PLATFORMS, SITE_TO_LANG, sitePath, siteUrl } from "@/lib/site/langs";
 import { telegramPublicTools } from "@/lib/site/telegram-tools";
 import { pricingFacts } from "@/lib/site/pricing";
 import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage } from "@/lib/site/seo";
@@ -16,11 +17,11 @@ import { AlsoListed, ClaudeDirectoryBadge, MCP_URL, ToolList } from "../../_comp
 
 export const revalidate = 3600;
 export const dynamicParams = false;
-export const generateStaticParams = () => SITE_LANGS.map((lang) => ({ lang }));
+export const generateStaticParams = () => pageLangs("/connect-ai").map((lang) => ({ lang }));
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isSiteLang(lang)) return {};
+  if (!isPublicLang(lang) || !hasPage(lang, "/connect-ai")) return {};
   const c = CHROME[lang].connectAi;
   return pageMetadata({ lang, path: "/connect-ai", title: c.metaTitle, description: c.metaDescription, og: "connect-ai" });
 }
@@ -30,7 +31,7 @@ const stepsOf = (how: string): string[] => how.split(/(?<=[.؛۔])\s+/).map((s) 
 
 export default async function ConnectAiPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isSiteLang(lang)) notFound();
+  if (!isPublicLang(lang) || !hasPage(lang, "/connect-ai")) notFound();
   const chrome = CHROME[lang];
   const c = chrome.connectAi;
   const url = siteUrl(lang, "/connect-ai");
@@ -58,6 +59,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
       <section className="site-section site-wrap site-article">
         <h1>{c.title}</h1>
         <p>{c.intro}</p>
+        {chrome.appNote && <p>{chrome.appNote}</p>}
         <ClaudeDirectoryBadge lang={lang} />
         <AlsoListed lang={lang} />
         <AeoSection lang={lang} aeo={aeo} howTo={false} />
@@ -66,7 +68,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
           <code>{MCP_URL}</code>
         </p>
         <p>{c.urlNote}</p>
-        <McpConnect lang={lang === "ku" ? "ckb" : lang} />
+        <McpConnect lang={SITE_TO_LANG[lang]} />
         <h2>{c.clientsTitle}</h2>
         <ul>
           {c.clients.map((x) => (
@@ -87,7 +89,7 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
           <section key={p}>
             <h3>{chrome.platforms[p]}</h3>
             <ToolList lang={lang} tools={tools.filter((t) => t.platform === p)} />
-            {p !== "general" && (
+            {p !== "general" && hasPage(lang, `/mcp/${p}`) && (
               <p>
                 <Link href={sitePath(lang, `/mcp/${p}`)}>{c.allTools(chrome.platforms[p])}</Link>
               </p>
@@ -98,13 +100,17 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
           <h3>{chrome.platforms.telegram}</h3>
           <p>{c.telegramTools(telegramTools.length)}</p>
           <ToolList lang={lang} tools={telegramTools} />
-          <p>
-            <Link href={sitePath(lang, "/mcp/telegram")}>{c.allTools(chrome.platforms.telegram)}</Link>
-          </p>
+          {hasPage(lang, "/mcp/telegram") && (
+            <p>
+              <Link href={sitePath(lang, "/mcp/telegram")}>{c.allTools(chrome.platforms.telegram)}</Link>
+            </p>
+          )}
         </section>
-        <p>
-          <Link href={sitePath(lang, "/mcp")}>{c.hubLink}</Link>
-        </p>
+        {hasPage(lang, "/mcp") && (
+          <p>
+            <Link href={sitePath(lang, "/mcp")}>{c.hubLink}</Link>
+          </p>
+        )}
         <h2>{c.rulesTitle}</h2>
         <ul>
           {c.rules.map((p) => (
@@ -121,7 +127,8 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
         <RelatedAnswers lang={lang} pageKey="connect-ai" />
         <p>{c.privacy}</p>
         <p>
-          <a href="/login">{c.start}</a>
+          {/* The app has no Spanish or Portuguese: the sign-in page is asked for English. */}
+          <a href={isSiteLang(lang) ? "/login" : `/login?lang=${SITE_TO_LANG[lang]}`}>{c.start}</a>
         </p>
       </section>
     </>

@@ -4,25 +4,26 @@ import { notFound } from "next/navigation";
 import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { landingFor } from "@/lib/site/content";
-import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
+import { hasPage, pageLangs } from "@/lib/site/coverage";
+import { isPublicLang, siteUrl } from "@/lib/site/langs";
 import { pricingFacts } from "@/lib/site/pricing";
 import { aeoNodes, aeoSpeakable, faqPage, howToFrom, pageGraph, pageMetadata, softwareApplication, webPage } from "@/lib/site/seo";
 import { LandingView } from "../_components/views";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
-export const generateStaticParams = () => SITE_LANGS.map((lang) => ({ lang }));
+export const generateStaticParams = () => pageLangs("").map((lang) => ({ lang }));
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isSiteLang(lang)) return {};
+  if (!isPublicLang(lang) || !hasPage(lang, "")) return {};
   const l = landingFor(lang);
   return pageMetadata({ lang, path: "", title: l.metaTitle, description: l.metaDescription });
 }
 
 export default async function SiteHome({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isSiteLang(lang)) notFound();
+  if (!isPublicLang(lang) || !hasPage(lang, "")) notFound();
   const landing = landingFor(lang);
   const facts = pricingFacts();
   const url = siteUrl(lang);

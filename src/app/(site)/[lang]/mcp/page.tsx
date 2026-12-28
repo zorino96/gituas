@@ -5,24 +5,25 @@ import { publicTools } from "@/lib/mcp/catalog";
 import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
 import { mcpHubFor, mcpUiFor, MCP_UPDATED } from "@/lib/site/content";
-import { isSiteLang, siteUrl, SITE_LANGS } from "@/lib/site/langs";
+import { hasPage, pageLangs } from "@/lib/site/coverage";
+import { isPublicLang, siteUrl } from "@/lib/site/langs";
 import { aeoNodes, aeoSpeakable, breadcrumbs, faqPage, howToSteps, pageGraph, pageMetadata, webPage, wordCount } from "@/lib/site/seo";
 import { McpHubView } from "../../_components/mcp-views";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
-export const generateStaticParams = () => SITE_LANGS.map((lang) => ({ lang }));
+export const generateStaticParams = () => pageLangs("/mcp").map((lang) => ({ lang }));
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isSiteLang(lang)) return {};
+  if (!isPublicLang(lang) || !hasPage(lang, "/mcp")) return {};
   const h = mcpHubFor(lang);
   return pageMetadata({ lang, path: "/mcp", title: h.metaTitle, description: h.metaDescription, og: "mcp" });
 }
 
 export default async function McpHubPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isSiteLang(lang)) notFound();
+  if (!isPublicLang(lang) || !hasPage(lang, "/mcp")) notFound();
   const c = CHROME[lang];
   const h = mcpHubFor(lang);
   const url = siteUrl(lang, "/mcp");
