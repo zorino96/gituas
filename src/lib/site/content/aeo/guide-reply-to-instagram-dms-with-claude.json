@@ -1,0 +1,61 @@
+{
+ "page": "guides/reply-to-instagram-dms-with-claude",
+ "updated": "2026-12-29",
+ "en": {
+  "blocks": [
+   {
+    "id": "reply-to-instagram-dms-with-claude",
+    "q": "How do I reply to Instagram DMs with Claude?",
+    "a": "Connect your Instagram professional account to Gituas and add Gituas in Claude. Ask who is waiting, say how to answer, and read the drafts. Claude is told to send only after your clear yes. In most cases a message can go only within 24 hours of the person's last one.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Connect Instagram in Gituas and allow access to messages.",
+      "Add Gituas in Claude and press Allow.",
+      "Ask who is waiting for an answer.",
+      "Read the draft and say yes."
+     ]
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "reply-to-instagram-dms-with-claude",
+    "q": "چۆن بە Claude وەڵامی نامەکانی ئینستاگرام بدەمەوە؟",
+    "a": "ئەکاونتی پیشەیی ئینستاگرامەکەت بە گیتواسەوە ببەستەوە و گیتواس لە Claude زیاد بکە. بپرسە کێ چاوەڕێی وەڵامە، بڵێ چۆن وەڵام بدرێتەوە، و دەقە ئامادەکراوەکان بخوێنەوە. بە Claude دەوترێت تەنها دوای بەڵێی ڕوونی تۆ بنێرێت. زۆربەی کات نامە تەنها لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کەسەکە دەچێت.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "ئینستاگرام لە گیتواس ببەستەوە و ڕێگە بە نامەکان بدە.",
+      "گیتواس لە Claude زیاد بکە و Allow دابگرە.",
+      "بپرسە کێ چاوەڕێی وەڵامە.",
+      "دەقە ئامادەکراوەکە بخوێنەوە و بڵێ بەڵێ."
+     ]
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "reply-to-instagram-dms-with-claude",
+    "q": "كيف أردّ على رسائل إنستغرام الخاصة مع Claude؟",
+    "a": "اربط حساب إنستغرام الاحترافي بـ Gituas وأضف Gituas في Claude. اسأل من ينتظر، وقل كيف يجيب، واقرأ النصوص المصاغة. يُطلب من Claude ألا يرسل إلا بعد موافقتك الصريحة. وفي معظم الحالات لا تُرسل الرسالة إلا خلال ٢٤ ساعة من آخر رسالة للشخص.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "اربط إنستغرام في Gituas واسمح بالوصول إلى الرسائل.",
+      "أضف Gituas في Claude واضغط Allow.",
+      "اسأل من ينتظر رداً.",
+      "اقرأ النص المصاغ وقل نعم."
+     ]
+    }
+   }
+  ]
+ }
+}

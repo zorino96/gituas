@@ -38,6 +38,7 @@ const EXPECTED: Record<string, string> = {
   "guide-ai-replies-without-inventing-prices.json": "guides/ai-replies-without-inventing-prices",
   "guide-connect-facebook-page-business-portfolio.json": "guides/connect-facebook-page-business-portfolio",
   "guide-reply-to-instagram-comments-with-claude.json": "guides/reply-to-instagram-comments-with-claude",
+  "guide-reply-to-instagram-dms-with-claude.json": "guides/reply-to-instagram-dms-with-claude",
   "guide-answer-facebook-page-comments-with-claude.json": "guides/answer-facebook-page-comments-with-claude",
   "guide-upload-to-youtube-from-claude.json": "guides/upload-to-youtube-from-claude",
   "guide-schedule-instagram-facebook-posts-from-claude.json": "guides/schedule-instagram-facebook-posts-from-claude",

@@ -472,5 +472,24 @@
         }
       }
     ]
+  },
+  "guides/reply-to-instagram-dms-with-claude": {
+    "blocks": [
+      {
+        "id": "reply-to-instagram-dms-with-claude",
+        "q": "¿Cómo respondo los mensajes de Instagram con Claude?",
+        "a": "Conecta tu cuenta profesional de Instagram a Gituas y agrega Gituas en Claude. Pregunta quién espera, di cómo responder y lee los borradores. Gituas le pide a Claude que envíe solo después de tu sí. En la mayoría de los casos el mensaje sale dentro de las 24 horas del último de la persona.",
+        "speakable": true,
+        "list": {
+          "ordered": true,
+          "items": [
+            "Conecta Instagram en Gituas y permite el acceso a los mensajes.",
+            "Agrega Gituas en Claude y presiona Allow.",
+            "Pregunta quién espera respuesta.",
+            "Lee el borrador y di que sí."
+          ]
+        }
+      }
+    ]
   }
 }

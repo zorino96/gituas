@@ -29,6 +29,7 @@ import a_guide_boost_which_post_and_audience from "./content/aeo/guide-boost-whi
 import a_guide_connect_facebook_page_business_portfolio from "./content/aeo/guide-connect-facebook-page-business-portfolio.json";
 import a_guide_connect_telegram_bot from "./content/aeo/guide-connect-telegram-bot.json";
 import a_guide_reply_to_instagram_comments_with_claude from "./content/aeo/guide-reply-to-instagram-comments-with-claude.json";
+import a_guide_reply_to_instagram_dms_with_claude from "./content/aeo/guide-reply-to-instagram-dms-with-claude.json";
 import a_guide_answer_facebook_page_comments_with_claude from "./content/aeo/guide-answer-facebook-page-comments-with-claude.json";
 import a_guide_upload_to_youtube_from_claude from "./content/aeo/guide-upload-to-youtube-from-claude.json";
 import a_guide_schedule_instagram_facebook_posts_from_claude from "./content/aeo/guide-schedule-instagram-facebook-posts-from-claude.json";
@@ -66,6 +67,7 @@ const FILES = {
   "guides/connect-facebook-page-business-portfolio": a_guide_connect_facebook_page_business_portfolio,
   "guides/connect-telegram-bot": a_guide_connect_telegram_bot,
   "guides/reply-to-instagram-comments-with-claude": a_guide_reply_to_instagram_comments_with_claude,
+  "guides/reply-to-instagram-dms-with-claude": a_guide_reply_to_instagram_dms_with_claude,
   "guides/answer-facebook-page-comments-with-claude": a_guide_answer_facebook_page_comments_with_claude,
   "guides/upload-to-youtube-from-claude": a_guide_upload_to_youtube_from_claude,
   "guides/schedule-instagram-facebook-posts-from-claude": a_guide_schedule_instagram_facebook_posts_from_claude,

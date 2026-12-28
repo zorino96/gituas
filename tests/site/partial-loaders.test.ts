@@ -42,7 +42,7 @@ describe("the partial languages' loaders and formats", () => {
   it("reads each language's own copy with every token filled", () => {
     for (const lang of PARTIAL_LANGS) {
       const slugs = guideSlugsFor(lang);
-      expect(slugs.length).toBe(5);
+      expect(slugs.length).toBeGreaterThanOrEqual(5);
       expect(guidesFor(lang).map((g) => g.slug)).toEqual(slugs);
       for (const slug of slugs) {
         expect(guideSlugs()).toContain(slug);

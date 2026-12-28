@@ -1,0 +1,393 @@
+{
+  "slug": "reply-to-instagram-dms-with-claude",
+  "en": {
+    "slug": "reply-to-instagram-dms-with-claude",
+    "published": "2026-12-29",
+    "updated": "2026-12-29",
+    "title": "Reply to Instagram DMs with Claude, step by step",
+    "metaTitle": "Reply to Instagram DMs with Claude, step by step | Gituas",
+    "metaDescription": "Read and answer Instagram messages from Claude through Meta's official API. No password sharing, Claude is told to wait for your yes, free allowance.",
+    "answer": "Claude cannot open your Instagram inbox by itself. Connect your professional account to Gituas, which uses Meta's official Instagram API, and add Gituas in Claude. Then ask who is waiting, let Claude draft the answers, and approve them before they are sent. In most cases you can answer only within 24 hours of the person's last message.",
+    "keyPoints": [
+      "You sign in on Instagram's own page. Gituas never receives your Instagram password.",
+      "It works with a professional account (business or creator). No Facebook Page is needed.",
+      "Claude is told to show you the text and wait for your yes. A sent message cannot be unsent from Claude.",
+      "The Free MCP plan includes {mcpFreeMessages} messages a month, for all platforms together."
+    ],
+    "sections": [
+      {
+        "h2": "Can Claude see your Instagram DMs on its own?",
+        "paragraphs": [
+          "No. Claude needs a connector: a bridge you add once, which lets it use a set of named actions on the accounts you chose. Gituas is such a connector (an MCP server). When you ask, it reads your messages through Meta's official Instagram API.",
+          "Do not hand your Instagram password to a tool that offers to log in for you. With the official connection you sign in on Instagram's own page, see which permissions you are giving, and can take them back later."
+        ]
+      },
+      {
+        "h2": "What you need",
+        "paragraphs": [
+          "An Instagram professional account, business or creator. A personal account cannot be connected this way. You do not need a Facebook Page for Instagram.",
+          "In the Instagram app, allow connected tools to see your messages: Settings, Messages and story replies, Message controls, Connected tools, Allow access to messages. Without this switch your messages do not arrive in Gituas.",
+          "A Claude account. Anthropic's help page says custom connectors work on Free and paid plans, and that Free accounts are limited to one (support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp, checked on 29 December 2026). Gituas is also in Claude's own connector list, so you do not have to type an address."
+        ]
+      },
+      {
+        "h2": "Set it up once",
+        "paragraphs": [
+          "Create a Gituas account on gituas.com. In Settings, press Connect next to Instagram and sign in with your professional account.",
+          "In Claude, open Settings, Connectors, Browse connectors, and search for Gituas. You can also add https://gituas.com/mcp as a custom connector, but only the listed connector can take pictures and videos straight from the chat.",
+          "Sign in to Gituas, choose the permissions and press Allow. Sending private messages is a permission of its own: leave it off if Claude should only read. Then ask Claude which accounts are connected, to check that yours is there."
+        ]
+      },
+      {
+        "h2": "What a session looks like",
+        "paragraphs": [
+          "Start with a read: \"Who is waiting for an answer on Instagram?\" Claude lists the latest conversations whose last message is from the other person, up to 25 at a time, and says which ones are already past the 24 hours. Ask it to open one to read its recent messages.",
+          "Then say what to answer, in your own words: \"Tell her the blue one is in stock, give the price and ask which city she is in.\" Claude writes a draft in the customer's language and shows it. Change what you want. When you say yes, it sends.",
+          "A customer may send a voice note or a photo. Ask Claude to open it: a voice note comes back as words (this uses a little of your plan's AI allowance), and a photo is shown to Claude. A shared post or a story reply may carry nothing that can be opened, so look at those in Instagram.",
+          "You can send text of up to 1,000 characters, up to 13 tap-to-answer buttons, a picture or video you uploaded, or one of your own posts as a card. Gituas may remove links, phone numbers and @handles from a message sent this way, even ones you typed, so send your order link from Instagram or from the chat inside the Gituas app."
+        ]
+      },
+      {
+        "h2": "The 24-hour window and message requests",
+        "paragraphs": [
+          "Meta lets your account message a person only after they have written to you, and for most messages the window stays open for 24 hours (developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/messaging-api, checked on 29 December 2026). Gituas sends inside those 24 hours. After that, answer in the Instagram app yourself.",
+          "The same page says that new conversations from people who do not follow you appear in the Requests folder, and that messages there which have not been active for 30 days are not returned to apps. So open your Requests folder in Instagram now and then.",
+          "Meta also says that an app can get the details of no more than the 20 most recent messages of a conversation (developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/conversations-api, checked on 29 December 2026). Gituas is for answering what is new, not for searching old chats."
+        ]
+      },
+      {
+        "h2": "Turn a comment into one private message",
+        "paragraphs": [
+          "Someone writes \"price?\" under your post but has never sent you a message. Claude can answer under the comment and also send that person one private message. Meta allows one, within 7 days of the comment; more can follow only if they answer, and then within 24 hours of their answer (developers.facebook.com/docs/instagram-platform/private-replies, checked on 29 December 2026).",
+          "For example: \"Reply under every price comment on my last post and send each person the price privately.\" Claude reads the comments, shows you the texts and waits for your yes."
+        ]
+      },
+      {
+        "h2": "When you are not at your computer",
+        "paragraphs": [
+          "Claude works when you ask. It does not watch your inbox for you.",
+          "For something that should happen every time, such as \"whoever writes price gets this message\", ask Claude to make a rule. It shows you the exact text first. After you confirm, the rule runs on Gituas's servers with your computer off, by default once per person per day. It reads messages with AI, out of your plan's allowance.",
+          "Gituas also has automatic replies that answer buyers with your own product prices. You switch them on and set them up in the Gituas app."
+        ]
+      },
+      {
+        "h2": "Limits and price",
+        "paragraphs": [
+          "The Free MCP plan allows {mcpFreeMessages} messages, {mcpFreeReplies} comment replies and {mcpFree} posts a month for all platforms together, up to {mcpFreeReads} platform reads a day and {cap:FREE} accounts per platform. MCP Unlimited has no monthly cap, costs ${usd:MCP} a month and is included in the Pro and Max plans. Claude's own plan is separate and is paid to Anthropic.",
+          "What it does not do:"
+        ],
+        "bullets": [
+          "It cannot write to someone who never messaged you or commented.",
+          "It does not send a mass message to your followers.",
+          "It cannot unsend a message.",
+          "With more than one Instagram account connected, the message list reads one of them, the newest one."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can Claude answer my Instagram DMs automatically?",
+        "a": "Not by itself. Claude acts when you ask it. For answers that should go out without you, ask Claude to make a rule with your own fixed text, or switch on Gituas's automatic replies in the app."
+      },
+      {
+        "q": "Do I have to give my Instagram password?",
+        "a": "Not to Gituas. You sign in on Instagram's own page and approve the permissions there. Gituas connects through Meta's official Instagram API. No tool can promise how Instagram will treat an account, so send people only what is useful to them."
+      },
+      {
+        "q": "Can Claude message someone first?",
+        "a": "No. The one opening is a comment: you may send that person one private message within 7 days of their comment."
+      },
+      {
+        "q": "What does it cost?",
+        "a": "The Free MCP plan allows {mcpFreeMessages} messages a month for all platforms together. MCP Unlimited has no monthly cap and costs ${usd:MCP} a month; it is included in the Pro and Max plans."
+      }
+    ],
+    "related": [
+      "reply-to-instagram-comments-with-claude",
+      "answer-facebook-page-comments-with-claude",
+      "schedule-instagram-facebook-posts-from-claude"
+    ],
+    "steps": [
+      {
+        "name": "Connect Instagram",
+        "text": "In Gituas, connect your Instagram professional account and allow access to messages in the Instagram app."
+      },
+      {
+        "name": "Add Gituas in Claude",
+        "text": "Add Gituas from Claude's connector list, or add https://gituas.com/mcp, then sign in and press Allow."
+      },
+      {
+        "name": "Ask who is waiting",
+        "text": "For example: who is waiting for an answer on Instagram?"
+      },
+      {
+        "name": "Say what to answer",
+        "text": "Give the facts in your own words and read the draft Claude shows you."
+      },
+      {
+        "name": "Say yes",
+        "text": "Claude sends the message you approved."
+      }
+    ]
+  },
+  "ku": {
+    "slug": "reply-to-instagram-dms-with-claude",
+    "published": "2026-12-29",
+    "updated": "2026-12-29",
+    "title": "وەڵامدانەوەی نامەکانی ئینستاگرام بە Claude، هەنگاو بە هەنگاو",
+    "metaTitle": "وەڵامدانەوەی نامەی ئینستاگرام بە Claude | Gituas",
+    "metaDescription": "نامەکانی ئینستاگرام لە Claude بخوێنەوە و وەڵام بدەرەوە، لە ڕێگەی API ـی فەرمیی Meta. بەبێ دانی وشەی نهێنی، بە پلانێکی بێبەرامبەریشەوە.",
+    "answer": "Claude خۆی ناتوانێت سندووقی نامەی ئینستاگرامەکەت بکاتەوە. ئەکاونتی پیشەییەکەت بە گیتواسەوە ببەستەوە، کە API ـی فەرمیی ئینستاگرامی Meta بەکاردەهێنێت، و گیتواس لە Claude زیاد بکە. پاشان بپرسە کێ چاوەڕێی وەڵامە، با Claude وەڵامەکان ئامادە بکات، و پێش ناردن پەسندیان بکە. زۆربەی کات تەنها لە ماوەی ٢٤ کاتژمێر دوای دوایین نامەی کەسەکە دەتوانیت وەڵام بدەیتەوە.",
+    "keyPoints": [
+      "لە پەڕەی خودی ئینستاگرام دەچیتە ژوورەوە. وشەی نهێنیی ئینستاگرامەکەت هەرگیز ناگاتە گیتواس.",
+      "لەگەڵ ئەکاونتی پیشەیی (بیزنس یان کریەیتەر) کار دەکات. پێویستت بە پەیجی فەیسبووک نییە.",
+      "بە Claude دەوترێت دەقەکەت نیشان بدات و چاوەڕێی بەڵێی تۆ بکات. نامەی نێردراو لە Claude ـەوە ناگەڕێندرێتەوە.",
+      "پلانی MCP ـی بێبەرامبەر مانگانە {mcpFreeMessages} نامەی تێدایە، بۆ هەموو پلاتفۆرمەکان پێکەوە."
+    ],
+    "sections": [
+      {
+        "h2": "ئایا Claude خۆی نامەکانی ئینستاگرامت دەبینێت؟",
+        "paragraphs": [
+          "نەخێر. Claude پێویستی بە کۆنێکتەرێکە: پردێک کە جارێک زیادی دەکەیت و ڕێگەی دەدات کۆمەڵێک کاری دیاریکراو لەسەر ئەو ئەکاونتانە بکات کە خۆت هەڵتبژاردوون. گیتواس کۆنێکتەرێکی لەو جۆرەیە (سێرڤەری MCP). کاتێک داوای دەکەیت، نامەکانت لە ڕێگەی API ـی فەرمیی ئینستاگرامی Meta ـەوە دەخوێنێتەوە.",
+          "وشەی نهێنیی ئینستاگرامەکەت مەدە بە ئامرازێک کە دەڵێت لە جیاتی تۆ دەچێتە ژوورەوە. بە پەیوەندیی فەرمی لە پەڕەی خودی ئینستاگرام دەچیتە ژوورەوە، دەبینیت چ مۆڵەتێک دەدەیت، و دواتریش دەتوانیت وەریبگریتەوە."
+        ]
+      },
+      {
+        "h2": "چی پێویستە",
+        "paragraphs": [
+          "ئەکاونتێکی پیشەیی ئینستاگرام، بیزنس یان کریەیتەر. ئەکاونتی کەسی بەم شێوەیە نابەسترێتەوە. بۆ ئینستاگرام پێویستت بە پەیجی فەیسبووک نییە.",
+          "لە ئەپی ئینستاگرام ڕێگە بدە ئامرازە بەستراوەکان نامەکانت ببینن: Settings، Messages and story replies، Message controls، Connected tools، Allow access to messages. بەبێ ئەم دوگمەیە نامەکانت ناگەنە گیتواس.",
+          "ئەکاونتێکی Claude. پەڕەی یارمەتیی Anthropic دەڵێت کۆنێکتەری تایبەت لە پلانی بێبەرامبەر و پارەدار کار دەکات، و ئەکاونتی بێبەرامبەر تەنها یەکی هەیە (support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراوە). گیتواس لە لیستی کۆنێکتەرەکانی خودی Claude ـیشدا هەیە، بۆیە پێویست ناکات ناونیشانێک بنووسیت."
+        ]
+      },
+      {
+        "h2": "یەک جار ڕێکی بخە",
+        "paragraphs": [
+          "لە gituas.com ئەکاونتی گیتواس دروست بکە. لە Settings دوگمەی Connect ـی تەنیشت Instagram دابگرە و بە ئەکاونتی پیشەییەکەت بچۆ ژوورەوە.",
+          "لە Claude بڕۆ بۆ Settings، Connectors، Browse connectors و بگەڕێ بۆ Gituas. دەتوانیت https://gituas.com/mcp وەک کۆنێکتەری تایبەتیش زیاد بکەیت، بەڵام تەنها ئەوەی ناو لیستەکە وێنە و ڤیدیۆ ڕاستەوخۆ لە چاتەوە وەردەگرێت.",
+          "بچۆ ژوورەوە بۆ گیتواس، مۆڵەتەکان هەڵبژێرە و Allow دابگرە. ناردنی نامەی تایبەت مۆڵەتێکی سەربەخۆیە: ئەگەر دەتەوێت Claude تەنها بخوێنێتەوە، دایمەگرە. پاشان لە Claude بپرسە کام ئەکاونتانە بەستراونەتەوە، بۆ دڵنیابوون."
+        ]
+      },
+      {
+        "h2": "دانیشتنێک چۆن دەڕوات",
+        "paragraphs": [
+          "بە خوێندنەوە دەست پێبکە: «لە ئینستاگرام کێ چاوەڕێی وەڵامە؟» Claude دوایین گفتوگۆکان دەهێنێت کە دوایین نامەیان هی بەرامبەرە، هەر جارە تا ٢٥ دانە، و دەڵێت کامیان ٢٤ کاتژمێرەکەیان تێپەڕیوە. داوای لێ بکە یەکێکیان بکاتەوە تا نامە نوێیەکانی ببینیت.",
+          "پاشان بە وشەی خۆت بڵێ چی وەڵام بدرێتەوە: «پێی بڵێ شینەکە بەردەستە، نرخەکەی بڵێ و بپرسە لە کام شارە.» Claude بە زمانی کڕیارەکە دەقێک ئامادە دەکات و نیشانت دەدات. ئەوەی دەتەوێت بیگۆڕە. کە وتت بەڵێ، دەینێرێت.",
+          "لەوانەیە کڕیار نامەی دەنگی یان وێنە بنێرێت. داوا لە Claude بکە بیکاتەوە: نامەی دەنگی وەک وشە دەگەڕێتەوە (کەمێک لە کرێدیتی AI ـی پلانەکەت دەبات)، و وێنەکە نیشانی Claude دەدرێت. پۆستی هاوبەشکراو یان وەڵامی ستۆری لەوانەیە هیچی تێدا نەبێت بکرێتەوە، بۆیە ئەوانە لە ئینستاگرام ببینە.",
+          "دەتوانیت دەقێک تا ١٬٠٠٠ پیت، تا ١٣ دوگمەی وەڵامی خێرا، وێنە یان ڤیدیۆیەک کە بارت کردووە، یان یەکێک لە پۆستەکانی خۆت وەک کارت بنێریت. گیتواس لەوانەیە لینک و ژمارە تەلەفۆن و @ لە نامەیەک لاببات کە بەم ڕێگەیە دەنێردرێت، تەنانەت ئەوانەش کە خۆت نووسیوتن؛ بۆیە لینکی داواکردنەکەت لە ئینستاگرام یان لە چاتی ناو ئەپی گیتواسەوە بنێرە."
+        ]
+      },
+      {
+        "h2": "ماوەی ٢٤ کاتژمێر و داواکاریی نامە",
+        "paragraphs": [
+          "Meta تەنها دوای ئەوەی کەسێک نامەی بۆت ناردووە ڕێگە دەدات ئەکاونتەکەت نامەی بۆ بنێرێت، و بۆ زۆربەی نامەکان ئەم ماوەیە ٢٤ کاتژمێرە (developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/messaging-api، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراوە). گیتواس لەناو ئەو ٢٤ کاتژمێرەدا دەنێرێت. دوای ئەوە خۆت لە ئەپی ئینستاگرام وەڵام بدەرەوە.",
+          "هەمان پەڕە دەڵێت گفتوگۆی نوێی ئەو کەسانەی فۆلۆت ناکەن دەچێتە فۆڵدەری Requests، و نامەکانی ئەوێ کە ٣٠ ڕۆژە هیچ جووڵەیەکیان نەبووە بۆ ئەپەکان ناگەڕێندرێنەوە. بۆیە ناوە ناوە لە ئینستاگرام سەیری Requests بکە.",
+          "Meta هەروەها دەڵێت ئەپێک تەنها دەتوانێت وردەکاریی ٢٠ نوێترین نامەی گفتوگۆیەک وەربگرێت (developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/conversations-api، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراوە). گیتواس بۆ وەڵامدانەوەی نامە نوێیەکانە، نەک گەڕان لە گفتوگۆ کۆنەکان."
+        ]
+      },
+      {
+        "h2": "کۆمێنتێک بکە بە یەک نامەی تایبەت",
+        "paragraphs": [
+          "کەسێک لەژێر پۆستەکەت دەنووسێت «نرخی چەندە؟» بەڵام هەرگیز نامەی بۆ نەناردوویت. Claude دەتوانێت وەڵامی کۆمێنتەکە بداتەوە و یەک نامەی تایبەتیش بۆ ئەو کەسە بنێرێت. Meta یەک نامە ڕێگە دەدات، لە ماوەی ٧ ڕۆژی کۆمێنتەکەدا؛ نامەی تر تەنها ئەگەر وەڵامی دایەوە، ئەوەش لە ماوەی ٢٤ کاتژمێر دوای وەڵامەکەی (developers.facebook.com/docs/instagram-platform/private-replies، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراوە).",
+          "بۆ نموونە: «وەڵامی هەموو پرسیارەکانی نرخ لەژێر دوایین پۆستم بدەرەوە و نرخەکە بە تایبەت بۆ هەر یەکێکیان بنێرە.» Claude کۆمێنتەکان دەخوێنێتەوە، دەقەکانت نیشان دەدات و چاوەڕێی بەڵێی تۆ دەکات."
+        ]
+      },
+      {
+        "h2": "کاتێک لای کۆمپیوتەرەکەت نیت",
+        "paragraphs": [
+          "Claude کاتێک کار دەکات کە داوای دەکەیت. چاودێریی سندووقی نامەکانت ناکات.",
+          "بۆ شتێک کە هەموو جارێک ڕووبدات، وەک «هەر کەسێک نووسیی نرخ، ئەم نامەیەی بۆ بچێت»، داوا لە Claude بکە یاسایەک دروست بکات. سەرەتا دەقە ورد و تەواوەکە نیشانت دەدات. دوای پشتڕاستکردنەوەت، یاساکە لەسەر سێرڤەرەکانی گیتواس کار دەکات هەرچەندە کۆمپیوتەرەکەت کوژابێتەوە، بە بنەڕەتی ڕۆژانە یەک جار بۆ هەر کەسێک. نامەکان بە AI دەخوێنێتەوە، لە کرێدیتی پلانەکەت.",
+          "گیتواس وەڵامی خۆکاریشی هەیە کە بە نرخی بەرهەمەکانی خۆت وەڵامی کڕیار دەداتەوە. لە ئەپی گیتواس دایدەگیرسێنیت و ڕێکی دەخەیت."
+        ]
+      },
+      {
+        "h2": "سنوور و نرخ",
+        "paragraphs": [
+          "پلانی MCP ـی بێبەرامبەر بۆ هەموو پلاتفۆرمەکان پێکەوە مانگانە {mcpFreeMessages} نامە، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFree} پۆست ڕێگە دەدات، ڕۆژانە تا {mcpFreeReads} خوێندنەوە لە پلاتفۆرمەکان و تا {cap:FREE} ئەکاونت بۆ هەر پلاتفۆرمێک. MCP Unlimited سنووری مانگانەی نییە، مانگانە {usd:MCP} دۆلارە و لە پلانەکانی پرۆ و ماکسدا هەیە. پلانی خودی Claude جیایە و پارەکەی بە Anthropic دەدرێت.",
+          "ئەوەی ناتوانێت بیکات:"
+        ],
+        "bullets": [
+          "ناتوانێت نامە بۆ کەسێک بنێرێت کە هەرگیز نامە یان کۆمێنتی نەناردووە.",
+          "نامەی بەکۆمەڵ بۆ فۆلۆوەرەکانت نانێرێت.",
+          "ناتوانێت نامە بگەڕێنێتەوە.",
+          "ئەگەر زیاتر لە یەک ئەکاونتی ئینستاگرامت بەستبێت، لیستی نامەکان یەکێکیان دەخوێنێتەوە، نوێترینەکەیان."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "ئایا Claude دەتوانێت خۆکارانە وەڵامی نامەکانی ئینستاگرامم بداتەوە؟",
+        "a": "بە خۆی نا. Claude کاتێک کار دەکات کە داوای دەکەیت. بۆ وەڵامێک کە بەبێ تۆ بڕوات، داوا لە Claude بکە یاسایەک بە دەقی جێگیری خۆت دروست بکات، یان وەڵامی خۆکاری گیتواس لە ئەپەکە دابگیرسێنە."
+      },
+      {
+        "q": "دەبێت وشەی نهێنیی ئینستاگرامم بدەم؟",
+        "a": "نا بە گیتواس. لە پەڕەی خودی ئینستاگرام دەچیتە ژوورەوە و مۆڵەتەکان لەوێ پەسند دەکەیت. گیتواس لە ڕێگەی API ـی فەرمیی ئینستاگرامی Meta ـەوە دەبەسترێتەوە. هیچ ئامرازێک ناتوانێت بەڵێن بدات ئینستاگرام چۆن مامەڵە لەگەڵ ئەکاونتێک دەکات، بۆیە تەنها ئەوە بۆ خەڵک بنێرە کە سوودی بۆیان هەیە."
+      },
+      {
+        "q": "ئایا Claude دەتوانێت سەرەتا نامە بۆ کەسێک بنێرێت؟",
+        "a": "نەخێر. تەنها ڕێگەکە کۆمێنتە: دەتوانیت لە ماوەی ٧ ڕۆژی کۆمێنتەکەیدا یەک نامەی تایبەت بۆ ئەو کەسە بنێریت."
+      },
+      {
+        "q": "نرخەکەی چەندە؟",
+        "a": "پلانی MCP ـی بێبەرامبەر بۆ هەموو پلاتفۆرمەکان پێکەوە مانگانە {mcpFreeMessages} نامە ڕێگە دەدات. MCP Unlimited سنووری مانگانەی نییە و مانگانە {usd:MCP} دۆلارە؛ لە پلانەکانی پرۆ و ماکسدا هەیە."
+      }
+    ],
+    "related": [
+      "reply-to-instagram-comments-with-claude",
+      "answer-facebook-page-comments-with-claude",
+      "schedule-instagram-facebook-posts-from-claude"
+    ],
+    "steps": [
+      {
+        "name": "ئینستاگرام ببەستەوە",
+        "text": "لە گیتواس ئەکاونتی پیشەیی ئینستاگرامەکەت ببەستەوە و لە ئەپی ئینستاگرام ڕێگە بە دەستگەیشتن بە نامەکان بدە."
+      },
+      {
+        "name": "گیتواس لە Claude زیاد بکە",
+        "text": "گیتواس لە لیستی کۆنێکتەرەکانی Claude زیاد بکە، یان https://gituas.com/mcp زیاد بکە، پاشان بچۆ ژوورەوە و Allow دابگرە."
+      },
+      {
+        "name": "بپرسە کێ چاوەڕێیە",
+        "text": "بۆ نموونە: لە ئینستاگرام کێ چاوەڕێی وەڵامە؟"
+      },
+      {
+        "name": "بڵێ چی وەڵام بدرێتەوە",
+        "text": "زانیارییەکان بە وشەی خۆت بڵێ و ئەو دەقە بخوێنەوە کە Claude نیشانت دەدات."
+      },
+      {
+        "name": "بڵێ بەڵێ",
+        "text": "Claude ئەو نامەیە دەنێرێت کە پەسندت کردووە."
+      }
+    ]
+  },
+  "ar": {
+    "slug": "reply-to-instagram-dms-with-claude",
+    "published": "2026-12-29",
+    "updated": "2026-12-29",
+    "title": "الردّ على رسائل إنستغرام الخاصة مع Claude خطوة بخطوة",
+    "metaTitle": "الردّ على رسائل إنستغرام مع Claude | Gituas",
+    "metaDescription": "اقرأ رسائل إنستغرام وأجب عنها من Claude عبر واجهة Meta الرسمية. دون مشاركة كلمة المرور، ويُطلب من Claude انتظار موافقتك، مع خطة مجانية.",
+    "answer": "لا يستطيع Claude فتح صندوق رسائلك في إنستغرام من تلقاء نفسه. اربط حسابك الاحترافي بـ Gituas، الذي يستخدم واجهة إنستغرام الرسمية من Meta، وأضف Gituas في Claude. ثم اسأل من ينتظر، ودع Claude يصيغ الردود، ووافق عليها قبل إرسالها. وفي معظم الحالات لا يمكنك الرد إلا خلال ٢٤ ساعة من آخر رسالة للشخص.",
+    "keyPoints": [
+      "تسجّل الدخول في صفحة إنستغرام نفسها. لا تصل كلمة مرور إنستغرام إلى Gituas أبداً.",
+      "يعمل مع حساب احترافي (تجاري أو منشئ محتوى). ولا تحتاج إلى صفحة فيسبوك.",
+      "يُطلب من Claude أن يعرض عليك النص وينتظر موافقتك. ولا يمكن سحب رسالة مُرسلة من داخل Claude.",
+      "تتضمن خطة MCP المجانية {mcpFreeMessages} رسالة في الشهر لكل المنصات معاً."
+    ],
+    "sections": [
+      {
+        "h2": "هل يرى Claude رسائل إنستغرام من تلقاء نفسه؟",
+        "paragraphs": [
+          "لا. يحتاج Claude إلى موصّل: جسر تضيفه مرة واحدة، يتيح له استخدام مجموعة من الأوامر المحددة على الحسابات التي اخترتها. وGituas موصّل من هذا النوع (خادم MCP). عندما تطلب، يقرأ رسائلك عبر واجهة إنستغرام الرسمية من Meta.",
+          "لا تعطِ كلمة مرور إنستغرام لأداة تعرض أن تسجّل الدخول بدلاً عنك. مع الربط الرسمي تسجّل الدخول في صفحة إنستغرام نفسها، وترى الأذونات التي تمنحها، ويمكنك سحبها لاحقاً."
+        ]
+      },
+      {
+        "h2": "ما الذي تحتاجه",
+        "paragraphs": [
+          "حساب إنستغرام احترافي، تجاري أو منشئ محتوى. لا يمكن ربط حساب شخصي بهذه الطريقة. ولا تحتاج إلى صفحة فيسبوك من أجل إنستغرام.",
+          "في تطبيق إنستغرام اسمح للأدوات المرتبطة برؤية رسائلك: Settings ثم Messages and story replies ثم Message controls ثم Connected tools ثم Allow access to messages. دون هذا المفتاح لا تصل رسائلك إلى Gituas.",
+          "حساب Claude. تقول صفحة المساعدة لدى Anthropic إن الموصّلات المخصصة تعمل في الخطة المجانية والمدفوعة، وإن الحساب المجاني محدود بموصّل واحد (support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp، تم التحقق في ٢٩ كانون الأول ٢٠٢٦). وGituas موجود أيضاً في قائمة موصّلات Claude، فلا تحتاج إلى كتابة أي عنوان."
+        ]
+      },
+      {
+        "h2": "الإعداد مرة واحدة",
+        "paragraphs": [
+          "أنشئ حساباً في gituas.com. من Settings اضغط Connect بجانب Instagram وسجّل الدخول بحسابك الاحترافي.",
+          "في Claude افتح Settings ثم Connectors ثم Browse connectors وابحث عن Gituas. يمكنك أيضاً إضافة https://gituas.com/mcp موصّلاً مخصصاً، لكن الموصّل المدرج في القائمة وحده يستقبل الصور والفيديو مباشرة من المحادثة.",
+          "سجّل الدخول إلى Gituas، واختر الأذونات، واضغط Allow. إرسال الرسائل الخاصة إذن مستقل: اتركه مغلقاً إذا أردت أن يقرأ Claude فقط. ثم اسأل Claude عن الحسابات المربوطة لتتأكد من وجود حسابك."
+        ]
+      },
+      {
+        "h2": "كيف تسير الجلسة",
+        "paragraphs": [
+          "ابدأ بالقراءة: «من ينتظر رداً على إنستغرام؟» يعرض Claude أحدث المحادثات التي آخر رسالة فيها من الطرف الآخر، حتى ٢٥ في المرة، ويذكر أيها تجاوز مهلة ٢٤ ساعة. اطلب منه فتح واحدة لقراءة رسائلها الأخيرة.",
+          "ثم قل ماذا تجيب، بكلماتك أنت: «أخبرها أن الأزرق متوفر، واذكر السعر، واسألها في أي مدينة هي.» يصيغ Claude نصاً بلغة الزبون ويعرضه. عدّل ما تريد. وعندما تقول نعم يرسله.",
+          "قد يرسل الزبون رسالة صوتية أو صورة. اطلب من Claude فتحها: تعود الرسالة الصوتية كلمات (وتستهلك قليلاً من رصيد الذكاء الاصطناعي في خطتك)، وتُعرض الصورة على Claude. أما المنشور المشارَك أو الرد على ستوري فقد لا يحمل ما يمكن فتحه، فانظر إليه في إنستغرام.",
+          "يمكنك إرسال نص حتى ١٬٠٠٠ حرف، وحتى ١٣ زر رد سريع، وصورة أو فيديو رفعته، أو أحد منشوراتك على شكل بطاقة. قد يحذف Gituas الروابط وأرقام الهواتف و@ من رسالة تُرسل بهذه الطريقة، حتى التي كتبتها بنفسك، فأرسل رابط الطلب من إنستغرام أو من المحادثة داخل تطبيق Gituas."
+        ]
+      },
+      {
+        "h2": "مهلة ٢٤ ساعة وطلبات المراسلة",
+        "paragraphs": [
+          "لا تسمح Meta لحسابك بمراسلة شخص إلا بعد أن يكتب إليك، وتبقى المهلة لمعظم الرسائل ٢٤ ساعة (developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/messaging-api، تم التحقق في ٢٩ كانون الأول ٢٠٢٦). يرسل Gituas داخل هذه المهلة. بعدها أجب بنفسك من تطبيق إنستغرام.",
+          "تقول الصفحة نفسها إن المحادثات الجديدة من أشخاص لا يتابعونك تظهر في مجلد Requests، وإن رسائله التي لم تشهد نشاطاً منذ ٣٠ يوماً لا تُعاد إلى التطبيقات. فافتح مجلد Requests في إنستغرام من وقت لآخر.",
+          "وتقول Meta أيضاً إن التطبيق لا يحصل على تفاصيل أكثر من أحدث ٢٠ رسالة في المحادثة (developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/conversations-api، تم التحقق في ٢٩ كانون الأول ٢٠٢٦). Gituas للرد على الجديد، لا للبحث في المحادثات القديمة."
+        ]
+      },
+      {
+        "h2": "حوّل تعليقاً إلى رسالة خاصة واحدة",
+        "paragraphs": [
+          "يكتب شخص «كم السعر؟» تحت منشورك ولم يراسلك من قبل. يستطيع Claude أن يرد على التعليق ويرسل لهذا الشخص رسالة خاصة واحدة أيضاً. تسمح Meta برسالة واحدة خلال ٧ أيام من التعليق؛ ولا تتبعها رسائل إلا إذا أجاب، وعندها خلال ٢٤ ساعة من جوابه (developers.facebook.com/docs/instagram-platform/private-replies، تم التحقق في ٢٩ كانون الأول ٢٠٢٦).",
+          "مثلاً: «رد تحت كل تعليق يسأل عن السعر في آخر منشور لي وأرسل السعر لكل شخص في الخاص.» يقرأ Claude التعليقات، ويعرض عليك النصوص، وينتظر موافقتك."
+        ]
+      },
+      {
+        "h2": "عندما لا تكون أمام حاسوبك",
+        "paragraphs": [
+          "يعمل Claude عندما تطلب منه. ولا يراقب صندوق رسائلك.",
+          "لما يجب أن يحدث في كل مرة، مثل «كل من يكتب السعر تصله هذه الرسالة»، اطلب من Claude إنشاء قاعدة. يعرض عليك النص الدقيق أولاً. بعد تأكيدك تعمل القاعدة على خوادم Gituas وحاسوبك مطفأ، مرة واحدة لكل شخص في اليوم ما لم تغيّر ذلك. وهي تقرأ الرسائل بالذكاء الاصطناعي من رصيد خطتك.",
+          "وفي Gituas أيضاً ردود تلقائية تجيب المشترين بأسعار منتجاتك أنت. تشغّلها وتضبطها داخل تطبيق Gituas."
+        ]
+      },
+      {
+        "h2": "الحدود والسعر",
+        "paragraphs": [
+          "تسمح خطة MCP المجانية بـ {mcpFreeMessages} رسالة و{mcpFreeReplies} ردّاً على تعليق و{mcpFree} منشوراً في الشهر لكل المنصات معاً، وحتى {mcpFreeReads} قراءة من المنصات في اليوم، و{cap:FREE} حسابات لكل منصة. وMCP Unlimited بلا سقف شهري، وتكلّف {usd:MCP} دولارات في الشهر، وهي مشمولة في خطتي Pro وMax. أما خطة Claude نفسها فمنفصلة وتُدفع لشركة Anthropic.",
+          "ما لا يفعله:"
+        ],
+        "bullets": [
+          "لا يستطيع الكتابة إلى شخص لم يراسلك ولم يعلّق قط.",
+          "لا يرسل رسالة جماعية إلى متابعيك.",
+          "لا يستطيع سحب رسالة.",
+          "إذا ربطت أكثر من حساب إنستغرام، تقرأ قائمة الرسائل واحداً منها، وهو الأحدث."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "هل يستطيع Claude الرد على رسائل إنستغرام تلقائياً؟",
+        "a": "ليس من تلقاء نفسه. يعمل Claude عندما تطلب. وللردود التي تخرج دونك، اطلب من Claude إنشاء قاعدة بنصك الثابت، أو شغّل الردود التلقائية في تطبيق Gituas."
+      },
+      {
+        "q": "هل يجب أن أعطي كلمة مرور إنستغرام؟",
+        "a": "ليس لـ Gituas. تسجّل الدخول في صفحة إنستغرام نفسها وتوافق على الأذونات هناك. يتصل Gituas عبر واجهة إنستغرام الرسمية من Meta. ولا تستطيع أي أداة أن تعدك بكيفية تعامل إنستغرام مع حساب، فأرسل للناس ما ينفعهم فقط."
+      },
+      {
+        "q": "هل يستطيع Claude أن يبدأ بمراسلة شخص؟",
+        "a": "لا. المدخل الوحيد هو التعليق: يمكنك إرسال رسالة خاصة واحدة لصاحبه خلال ٧ أيام من تعليقه."
+      },
+      {
+        "q": "كم تكلّف؟",
+        "a": "تسمح خطة MCP المجانية بـ {mcpFreeMessages} رسالة في الشهر لكل المنصات معاً. وMCP Unlimited بلا سقف شهري وتكلّف {usd:MCP} دولارات في الشهر، وهي مشمولة في خطتي Pro وMax."
+      }
+    ],
+    "related": [
+      "reply-to-instagram-comments-with-claude",
+      "answer-facebook-page-comments-with-claude",
+      "schedule-instagram-facebook-posts-from-claude"
+    ],
+    "steps": [
+      {
+        "name": "اربط إنستغرام",
+        "text": "في Gituas اربط حساب إنستغرام الاحترافي، واسمح بالوصول إلى الرسائل في تطبيق إنستغرام."
+      },
+      {
+        "name": "أضف Gituas في Claude",
+        "text": "أضف Gituas من قائمة موصّلات Claude، أو أضف https://gituas.com/mcp، ثم سجّل الدخول واضغط Allow."
+      },
+      {
+        "name": "اسأل من ينتظر",
+        "text": "مثلاً: من ينتظر رداً على إنستغرام؟"
+      },
+      {
+        "name": "قل ماذا تجيب",
+        "text": "اذكر المعلومات بكلماتك واقرأ النص الذي يعرضه Claude."
+      },
+      {
+        "name": "قل نعم",
+        "text": "يرسل Claude الرسالة التي وافقت عليها."
+      }
+    ]
+  }
+}

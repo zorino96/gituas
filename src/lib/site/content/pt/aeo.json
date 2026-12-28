@@ -503,5 +503,24 @@
     }
    }
   ]
- }
+ },
+  "guides/reply-to-instagram-dms-with-claude": {
+    "blocks": [
+      {
+        "id": "reply-to-instagram-dms-with-claude",
+        "q": "Como responder o direct do Instagram com o Claude?",
+        "a": "Conecte a sua conta profissional do Instagram ao Gituas e adicione o Gituas no Claude. Pergunte quem está esperando, diga como responder e leia os rascunhos. O Gituas pede ao Claude que envie só depois do seu sim. Na maioria dos casos a mensagem sai dentro de 24 horas da última da pessoa.",
+        "speakable": true,
+        "list": {
+          "ordered": true,
+          "items": [
+            "Conecte o Instagram no Gituas e permita o acesso às mensagens.",
+            "Adicione o Gituas no Claude e clique em Allow.",
+            "Pergunte quem está esperando resposta.",
+            "Leia o rascunho e diga sim."
+          ]
+        }
+      }
+    ]
+  }
 }

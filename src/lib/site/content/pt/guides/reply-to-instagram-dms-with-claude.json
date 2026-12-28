@@ -1,0 +1,131 @@
+{
+  "slug": "reply-to-instagram-dms-with-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "Responder o direct do Instagram com o Claude, passo a passo",
+  "metaTitle": "Responder direct do Instagram com o Claude | Gituas",
+  "metaDescription": "Leia e responda o direct do Instagram pelo Claude com a API oficial da Meta. Sem passar a senha, o Claude deve esperar o seu sim e há plano grátis.",
+  "answer": "O Claude não abre o seu direct do Instagram sozinho. Conecte a sua conta profissional ao Gituas, que usa a API oficial do Instagram da Meta, e adicione o Gituas no Claude. Depois pergunte quem está esperando, deixe o Claude escrever os rascunhos e aprove antes do envio. Na maioria dos casos, só dá para responder dentro de 24 horas da última mensagem da pessoa.",
+  "keyPoints": [
+    "Você entra na própria página do Instagram. O Gituas nunca recebe a sua senha do Instagram.",
+    "Funciona com conta profissional (comercial ou de criador). Não precisa de Página do Facebook.",
+    "O Gituas pede ao Claude que mostre o texto e espere o seu sim. Mensagem enviada não dá para desfazer pelo Claude.",
+    "O plano MCP grátis inclui {mcpFreeMessages} mensagens por mês, somando todas as plataformas."
+  ],
+  "sections": [
+    {
+      "h2": "O Claude vê o seu direct sozinho?",
+      "paragraphs": [
+        "Não. O Claude precisa de um conector: uma ponte que você adiciona uma vez e que permite usar um conjunto de ações definidas nas contas que você escolheu. O Gituas é um conector desse tipo (um servidor MCP). Quando você pede, ele lê as mensagens pela API oficial do Instagram da Meta.",
+        "Não entregue a senha do Instagram a uma ferramenta que se oferece para entrar no seu lugar. Na conexão oficial você entra na própria página do Instagram, vê quais permissões está dando e pode retirá-las depois."
+      ]
+    },
+    {
+      "h2": "O que você precisa",
+      "paragraphs": [
+        "Uma conta profissional do Instagram, comercial ou de criador. Conta pessoal não pode ser conectada assim. Para o Instagram você não precisa de Página do Facebook.",
+        "No app do Instagram, permita que as ferramentas conectadas vejam as mensagens: Settings, Messages and story replies, Message controls, Connected tools, Allow access to messages. Sem essa chave, as mensagens não chegam ao Gituas.",
+        "Uma conta no Claude. A ajuda da Anthropic diz que conectores personalizados funcionam nos planos grátis e pagos, e que a conta grátis aceita um só (support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp, conferido em 29 de dezembro de 2026). O Gituas também está na lista de conectores do Claude, então você não precisa digitar endereço nenhum.",
+        "Por enquanto o app do Gituas, os e-mails e a página de pagamento são em inglês. Com o Claude você fala em português."
+      ]
+    },
+    {
+      "h2": "Configure uma vez",
+      "paragraphs": [
+        "Crie uma conta em gituas.com. Em Settings, clique em Connect ao lado de Instagram e entre com a sua conta profissional.",
+        "No Claude, abra Settings, Connectors, Browse connectors e procure Gituas. Você também pode adicionar https://gituas.com/mcp como conector personalizado, mas só o conector da lista recebe fotos e vídeos direto da conversa.",
+        "Entre no Gituas, escolha as permissões e clique em Allow. Enviar mensagem privada é uma permissão separada: deixe desligada se o Claude deve apenas ler. Depois pergunte quais contas estão conectadas, para conferir se a sua está lá."
+      ]
+    },
+    {
+      "h2": "Como é uma sessão",
+      "paragraphs": [
+        "Comece lendo: «Quem está esperando resposta no Instagram?» O Claude lista as últimas conversas em que a última mensagem é da outra pessoa, até 25 por vez, e diz quais já passaram das 24 horas. Peça para abrir uma e ler as mensagens recentes.",
+        "Depois diga o que responder, com as suas palavras: «Diga que o azul está disponível, informe o preço e pergunte em que cidade ela está.» O Claude escreve um rascunho no idioma do cliente e mostra. Você muda o que quiser. Quando você diz sim, ele envia.",
+        "O cliente pode mandar um áudio ou uma foto. Peça ao Claude para abrir: o áudio volta como texto (usa um pouco da cota de IA do seu plano) e a foto é mostrada ao Claude. Um post compartilhado ou uma resposta a um story pode não ter nada para abrir, então veja esses no Instagram.",
+        "Dá para enviar texto de até 1.000 caracteres, até 13 botões de resposta rápida, uma foto ou vídeo que você subiu, ou um post seu como cartão. O Gituas pode remover links, telefones e @ de uma mensagem enviada assim, mesmo os que você digitou, então mande o link do pedido pelo Instagram ou pelo chat dentro do app do Gituas."
+      ]
+    },
+    {
+      "h2": "A janela de 24 horas e as solicitações de mensagem",
+      "paragraphs": [
+        "A Meta só deixa a sua conta escrever a uma pessoa depois que ela escreveu para você, e para a maioria das mensagens a janela dura 24 horas (developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/messaging-api, conferido em 29 de dezembro de 2026). O Gituas envia dentro dessas 24 horas. Depois disso, responda você mesmo pelo app do Instagram.",
+        "A mesma página diz que conversas novas de quem não segue você aparecem na pasta de solicitações (Requests), e que mensagens dessa pasta sem atividade há 30 dias não são entregues aos aplicativos. Por isso vale abrir as solicitações no Instagram de vez em quando.",
+        "A Meta também diz que um aplicativo não consegue os detalhes de mais do que as 20 mensagens mais recentes de uma conversa (developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/conversations-api, conferido em 29 de dezembro de 2026). O Gituas serve para responder o que é novo, não para procurar em conversas antigas."
+      ]
+    },
+    {
+      "h2": "Transforme um comentário em uma mensagem privada",
+      "paragraphs": [
+        "Alguém escreve «quanto custa?» no seu post e nunca mandou mensagem. O Claude pode responder o comentário e também enviar a essa pessoa uma mensagem privada. A Meta permite uma, dentro de 7 dias do comentário; outras só se a pessoa responder, e aí dentro de 24 horas da resposta dela (developers.facebook.com/docs/instagram-platform/private-replies, conferido em 29 de dezembro de 2026).",
+        "Por exemplo: «Responda cada pergunta de preço no meu último post e mande o preço no privado para cada pessoa.» O Claude lê os comentários, mostra os textos e espera o seu sim."
+      ]
+    },
+    {
+      "h2": "Quando você não está no computador",
+      "paragraphs": [
+        "O Claude trabalha quando você pede. Ele não fica vigiando o seu direct.",
+        "Para algo que deve acontecer sempre, como «quem escrever preço recebe esta mensagem», peça ao Claude uma regra. Primeiro ele mostra o texto exato. Depois que você confirma, a regra roda nos servidores do Gituas com o seu computador desligado, por padrão uma vez por pessoa por dia. Ela lê as mensagens com IA, usando a cota do seu plano.",
+        "O Gituas também tem respostas automáticas que atendem os compradores com os preços dos seus produtos, inclusive em português. Você liga e configura no app do Gituas."
+      ]
+    },
+    {
+      "h2": "Limites e preço",
+      "paragraphs": [
+        "O plano MCP grátis permite {mcpFreeMessages} mensagens, {mcpFreeReplies} respostas a comentários e {mcpFree} posts por mês somando todas as plataformas, até {mcpFreeReads} leituras nas plataformas por dia e {cap:FREE} contas por plataforma. O MCP Unlimited não tem limite mensal, custa US${usd:MCP} por mês e já vem nos planos Pro e Max. O plano do Claude é à parte e é pago à Anthropic.",
+        "O que ele não faz:"
+      ],
+      "bullets": [
+        "Não escreve para quem nunca mandou mensagem nem comentou.",
+        "Não dispara mensagem em massa para seus seguidores.",
+        "Não desfaz uma mensagem enviada.",
+        "Com mais de uma conta do Instagram conectada, a lista de mensagens lê uma delas, a mais nova."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O Claude responde meu direct automaticamente?",
+      "a": "Sozinho, não. O Claude age quando você pede. Para respostas que saiam sem você, peça uma regra com o seu texto fixo ou ligue as respostas automáticas no app do Gituas."
+    },
+    {
+      "q": "Preciso passar a minha senha do Instagram?",
+      "a": "Para o Gituas, não. Você entra na própria página do Instagram e aprova as permissões lá. O Gituas se conecta pela API oficial do Instagram da Meta. Nenhuma ferramenta pode prometer como o Instagram vai tratar uma conta, então mande às pessoas só o que é útil para elas."
+    },
+    {
+      "q": "O Claude pode escrever primeiro para alguém?",
+      "a": "Não. A única porta é um comentário: você pode enviar a essa pessoa uma mensagem privada dentro de 7 dias do comentário."
+    },
+    {
+      "q": "Quanto custa?",
+      "a": "O plano MCP grátis permite {mcpFreeMessages} mensagens por mês somando todas as plataformas. O MCP Unlimited não tem limite mensal, custa US${usd:MCP} por mês e já vem nos planos Pro e Max."
+    }
+  ],
+  "related": [
+    "reply-to-instagram-comments-with-claude",
+    "answer-facebook-page-comments-with-claude",
+    "schedule-instagram-facebook-posts-from-claude"
+  ],
+  "steps": [
+    {
+      "name": "Conecte o Instagram",
+      "text": "No Gituas, conecte a sua conta profissional e permita o acesso às mensagens no app do Instagram."
+    },
+    {
+      "name": "Adicione o Gituas no Claude",
+      "text": "Adicione pela lista de conectores do Claude, ou adicione https://gituas.com/mcp, entre e clique em Allow."
+    },
+    {
+      "name": "Pergunte quem está esperando",
+      "text": "Por exemplo: quem está esperando resposta no Instagram?"
+    },
+    {
+      "name": "Diga o que responder",
+      "text": "Passe as informações com as suas palavras e leia o rascunho que o Claude mostrar."
+    },
+    {
+      "name": "Diga sim",
+      "text": "O Claude envia a mensagem que você aprovou."
+    }
+  ]
+}
