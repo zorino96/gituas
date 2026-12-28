@@ -5,17 +5,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // "Shall I turn your bot on?": who is asked, what one tap changes, and the card's words.
 
 const db = vi.hoisted(() => ({
-  store: { findMany: vi.fn(), update: vi.fn() },
+  store: { findMany: vi.fn(), findFirst: vi.fn(), update: vi.fn() },
+  tenant: { findUnique: vi.fn() },
   conversationMessage: { groupBy: vi.fn() },
   auditLog: { create: vi.fn() },
 }));
 const data = vi.hoisted(() => ({ currentWorkspace: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/app/app/data", () => data);
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+const cache = vi.hoisted(() => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => cache);
 vi.mock("@/lib/i18n", () => ({ getLang: async () => "ckb" }));
 
 import { BotStart } from "@/app/app/assistant/bot-start";
+import { FIRST_RESULT_WORDS } from "@/lib/i18n/first-result-words";
+import { SHOP_LIMITS } from "@/lib/shop/plans";
 import { startBotAction } from "@/app/app/assistant/bot-start-actions";
 import { botOffOf, startBot } from "@/lib/shop/bot-start";
 
@@ -43,6 +47,50 @@ describe("botOffOf", () => {
     expect(await botOffOf("t1")).toBeNull();
     db.store.findMany.mockRejectedValueOnce(new Error("down"));
     expect(await botOffOf("t1")).toBeNull();
+  });
+});
+
+describe("outside Iraq", () => {
+  const outside = () => {
+    db.tenant.findUnique.mockResolvedValue({ region: "outside", gituasPlan: null, gituasPaidUntil: null });
+    db.store.findFirst.mockResolvedValue({ id: "s1" });
+    db.store.findMany.mockResolvedValue([{ id: "s1", defaultDm: null, plan: "FREE", planPaidUntil: null }]);
+  };
+
+  it("says how many posts Free answers, read from the plan", async () => {
+    outside();
+    expect(await botOffOf("t1")).toEqual({ waiting: 2, first: { posts: SHOP_LIMITS.FREE.posts } });
+    expect(db.store.findFirst.mock.calls[0][0].where.OR).toEqual([{ fbPageId: { not: null } }, { igUserId: { not: null } }]);
+  });
+
+  it("names no cap on a paid plan, and offers no comment test with nothing to comment on", async () => {
+    outside();
+    db.store.findMany.mockResolvedValue([{ id: "s1", plan: "PRO", planPaidUntil: null }]);
+    expect(await botOffOf("t1")).toEqual({ waiting: 2, first: { posts: null } });
+    db.store.findFirst.mockResolvedValue(null);
+    expect(await botOffOf("t1")).toEqual({ waiting: 2 });
+  });
+
+  it("asks an Iraqi shop exactly as before", async () => {
+    db.tenant.findUnique.mockResolvedValue({ region: "iraq" });
+    expect(await botOffOf("t1")).toEqual({ waiting: 2 });
+    expect(db.store.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("does not draw the page again after yes, so the test card stays", async () => {
+    data.currentWorkspace.mockResolvedValue({ id: "t1", kind: "MERCHANT", role: "OWNER", region: "outside" });
+    expect(await startBotAction("t1")).toEqual({ ok: true });
+    expect(cache.revalidatePath).not.toHaveBeenCalled();
+    data.currentWorkspace.mockResolvedValue({ id: "t1", kind: "MERCHANT", role: "OWNER", region: "iraq" });
+    await startBotAction("t1");
+    expect(cache.revalidatePath).toHaveBeenCalledWith("/app/automation");
+  });
+
+  it("has the card's words in all three languages, with the number filled in", () => {
+    for (const w of Object.values(FIRST_RESULT_WORDS)) {
+      for (const line of [w.test, w.see, w.firstPost]) expect(line.length).toBeGreaterThan(5);
+      expect(w.cap(7)).toContain("7");
+    }
   });
 });
 

@@ -3,11 +3,19 @@
 
 import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
+import { SHOP_LIMITS } from "@/lib/shop/plans";
+import { workspacePlan } from "@/lib/shop/tenant-plans";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { isOutsideShop } from "@/lib/workspace/outside";
 
 export interface BotOff {
   /** Different people whose comment or message got no automatic answer in the last 7 days because the switch is off. */
   waiting: number;
+  /**
+   * Outside Iraq only, with a Page or an Instagram account to comment on: after "yes" the card says how to see the first answer.
+   * `posts` is how many of the newest posts the Free plan answers; null when the plan is not Free.
+   */
+  first?: { posts: number | null };
 }
 
 /** Connected shops of the workspace whose switch is off. A paused one is left out: it has to be reconnected, not switched on. */
@@ -24,6 +32,15 @@ const offStores = (tenantId: string) => ({
   ],
 });
 
+async function firstResultOf(tenantId: string): Promise<BotOff["first"]> {
+  if (!(await isOutsideShop(tenantId))) return undefined;
+  // A WhatsApp number or a Telegram bot alone has no post to comment under.
+  const commented = await db.store.findFirst({ where: { ...offStores(tenantId), OR: [{ fbPageId: { not: null } }, { igUserId: { not: null } }] }, select: { id: true } });
+  if (!commented) return undefined;
+  const plan = await workspacePlan(tenantId).catch(() => null);
+  return { posts: plan?.name === "FREE" ? SHOP_LIMITS.FREE.posts : null };
+}
+
 /** Null when there is nothing to ask. A read that fails asks nothing. */
 export async function botOffOf(tenantId: string, now = Date.now()): Promise<BotOff | null> {
   try {
@@ -35,7 +52,8 @@ export async function botOffOf(tenantId: string, now = Date.now()): Promise<BotO
         where: { storeId: { in: stores.map((s) => s.id) }, direction: "INBOUND", outcomeReason: "store_off", authorId: { not: null }, createdAt: { gt: new Date(now - 7 * 86_400_000) } },
       })
       .catch(() => []);
-    return { waiting: people.length };
+    const first = await firstResultOf(tenantId).catch(() => undefined);
+    return { waiting: people.length, ...(first ? { first } : {}) };
   } catch {
     return null;
   }

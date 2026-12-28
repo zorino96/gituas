@@ -19,7 +19,8 @@ export async function startBotAction(workspaceId: string): Promise<{ ok: boolean
         .create({ data: { tenantId: ws.id, actor: "USER", action: "app.bot_start", reasoning: `Turned the bot on (${n} shop).`, metadata: { stores: n } } })
         .catch(() => undefined);
     }
-    revalidatePath("/app/automation");
+    // Outside Iraq the page is not drawn again: that would take the card away before the person reads how to see the first answer.
+    if (ws.region !== "outside") revalidatePath("/app/automation");
     return { ok: true };
   } catch (e) {
     console.error("[bot-start] failed:", e instanceof Error ? e.message.slice(0, 120) : "unknown error");

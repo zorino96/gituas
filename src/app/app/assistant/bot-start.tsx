@@ -1,21 +1,26 @@
 "use client";
 
 // "Shall I turn your bot on?" One tap turns the automatic replies on (see src/lib/shop/bot-start.ts). Drawn in the chat and on the Today page
-// for a shop that connected an account and never switched them on. "Not now" hides it on this device for a day.
+// for a shop that connected an account and never switched them on. "Not now" hides it on this device for a day. Outside Iraq the card
+// that follows says how to see the first answer (off.first).
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { FIRST_RESULT_WORDS } from "@/lib/i18n/first-result-words";
 import type { BotOff } from "@/lib/shop/bot-start";
 import { startBotAction } from "./bot-start-actions";
 
 const DAY = 86_400_000;
+// The chat draws the card in another place once the first message is sent: the test card must not turn back into the question.
+const turnedOn = new Set<string>();
 
 export function BotStart({ workspaceId, off, compact = false }: { workspaceId: string; off: BotOff; /** Above a chat that has messages. */ compact?: boolean }) {
   const t = useT().assistant.botStart;
+  const w = FIRST_RESULT_WORDS[useLang()];
   const key = `gm_bot_later_${workspaceId}`;
-  const [state, setState] = useState<"ask" | "later" | "on" | "failed">("ask");
+  const [state, setState] = useState<"ask" | "later" | "on" | "failed">(off.first && turnedOn.has(workspaceId) ? "on" : "ask");
   const [pending, start] = useTransition();
   useEffect(() => {
     try {
@@ -26,6 +31,18 @@ export function BotStart({ workspaceId, off, compact = false }: { workspaceId: s
   }, [key]);
 
   if (state === "later") return null;
+  if (state === "on" && off.first)
+    return (
+      <section className={`cf${compact ? " compact" : ""}`} role="status">
+        <b className="cf-title kufi">{t.done}</b>
+        <p className="cf-why">{w.test}</p>
+        <div className="cf-more">
+          <Link className="gm-btn small" href="/app/comments" prefetch={false}>{w.see}</Link>
+          <Link className="gm-btn small quiet" href="/app/publish" prefetch={false}>{w.firstPost}</Link>
+        </div>
+        {off.first.posts != null && <p className="cf-nopage">{w.cap(off.first.posts)}</p>}
+      </section>
+    );
   if (state === "on")
     return (
       <section className={`cf${compact ? " compact" : ""}`} role="status">
@@ -50,6 +67,7 @@ export function BotStart({ workspaceId, off, compact = false }: { workspaceId: s
           onClick={() =>
             start(async () => {
               const r = await startBotAction(workspaceId).catch(() => ({ ok: false }));
+              if (r.ok) turnedOn.add(workspaceId);
               setState(r.ok ? "on" : "failed");
             })
           }
