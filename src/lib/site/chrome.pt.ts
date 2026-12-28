@@ -200,7 +200,7 @@ export const CHROME_PT: Chrome & { appNote: string; legalNote: string } = {
     ],
     cannotTitle: "O que ela não faz",
     cannot: [
-      "Mudar plano, cobrança ou pagamento. Apagar um post e editar um post publicado sempre pedem uma segunda confirmação sua.",
+      "Mudar plano, cobrança ou pagamento. Também não apaga nem edita um post publicado sem uma segunda confirmação sua.",
       "Mudar senhas e chaves, nem conectar ou desconectar uma conta no seu lugar.",
       "Começar uma conversa com quem nunca escreveu, nem escrever depois de 24 horas sem um modelo aprovado do WhatsApp.",
       "Entrar em outro espaço de trabalho. Só donos e administradores podem aprovar um aplicativo de IA.",

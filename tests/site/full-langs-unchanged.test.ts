@@ -2,6 +2,8 @@
 // fixtures/full-langs.json holds a hash of each rendered page (with its head data), taken before that work began.
 // A real change to these pages renews it: SITE_SNAPSHOT=write. To see what moved, SITE_SNAPSHOT_DUMP=<folder> writes
 // every page out, so a run before and a run after can be compared.
+// Publishing a partial language adds its links to these pages (partial-langs.test.ts checks those), so this test
+// renders them with none published: it goes on catching every other change.
 
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -26,7 +28,11 @@ import * as mcpHub from "@/app/(site)/[lang]/mcp/page";
 import * as home from "@/app/(site)/[lang]/page";
 import * as pricing from "@/app/(site)/[lang]/pricing/page";
 import { SiteFrame } from "@/app/(site)/_components/site-frame";
-import { SITE_LANGS, type SiteLang } from "@/lib/site/langs";
+import { LIVE_LANGS, PARTIAL_PAGES } from "@/lib/site/coverage";
+import { PARTIAL_LANGS, SITE_LANGS, type PublicLang, type SiteLang, type SitePath } from "@/lib/site/langs";
+
+for (const lang of PARTIAL_LANGS) (PARTIAL_PAGES[lang] as Set<SitePath>).clear();
+(LIVE_LANGS as PublicLang[]).splice(SITE_LANGS.length);
 
 const FIXTURE = path.join(__dirname, "fixtures", "full-langs.json");
 

@@ -19,8 +19,8 @@ const files = (dir: string): string[] =>
     return statSync(p).isDirectory() ? files(p) : [p];
   });
 
-/** "Next month" in the three languages, and the allowance named as this month's. */
-const STALE = [/next month/i, /مانگی داهاتوو/, /الشهر (القادم|التالي|المقبل)/, /this month's (AI )?(allowance|credit)/i, /(بڕی|بەشی|پشکی|باڵانسی) AI ?ی ئەم مانگ/, /(حصة|رصيد) الذكاء الاصطناعي لهذا الشهر/];
+/** "Next month" in every language of the site, and the allowance named as this month's. */
+const STALE = [/pr[óo]ximo mes\b|mes que viene|mes siguiente/i, /pr[óo]ximo m[êe]s|m[êe]s que vem|m[êe]s seguinte/i, /(cr[ée]dito|saldo|cupo)( de IA)? de este mes/i, /(cr[ée]dito|saldo|cota)( de IA)? deste m[êe]s/i, /next month/i, /مانگی داهاتوو/, /الشهر (القادم|التالي|المقبل)/, /this month's (AI )?(allowance|credit)/i, /(بڕی|بەشی|پشکی|باڵانسی) AI ?ی ئەم مانگ/, /(حصة|رصيد) الذكاء الاصطناعي لهذا الشهر/];
 
 describe("words about the AI allowance", () => {
   it("never promises it for next month, on any screen or public page", () => {

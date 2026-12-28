@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({ db: {} }));
 
+import { pageLangs } from "@/lib/site/coverage";
 import { HREFLANG, isSiteLang, SITE_LANGS, SITE_TO_LANG, LANG_TO_SITE, siteUrl } from "@/lib/site/langs";
 import { alternatesFor, breadcrumbs, faqPage, graph, howTo, pageMetadata } from "@/lib/site/seo";
 import type { Guide } from "@/lib/site/types";
@@ -25,7 +26,7 @@ describe("alternates", () => {
     expect(a.languages.ku).toBe("https://gituas.com/ku/pricing");
     expect(a.languages.ar).toBe("https://gituas.com/ar/pricing");
     expect(a.languages["x-default"]).toBe("https://gituas.com/en/pricing");
-    expect(Object.keys(a.languages).sort()).toEqual([...SITE_LANGS.map((l) => HREFLANG[l]), "x-default"].sort());
+    expect(Object.keys(a.languages).sort()).toEqual([...pageLangs("/pricing").map((l) => HREFLANG[l]), "x-default"].sort());
   });
 
   it("builds page metadata with Open Graph in the page's language", () => {
