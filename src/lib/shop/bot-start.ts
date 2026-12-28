@@ -14,8 +14,9 @@ export interface BotOff {
   /**
    * Outside Iraq only, with a Page or an Instagram account to comment on: after "yes" the card says how to see the first answer.
    * `posts` is how many of the newest posts the Free plan answers; null when the plan is not Free.
+   * `days` is how old a post may be and still get automatic replies.
    */
-  first?: { posts: number | null };
+  first?: { posts: number | null; days: number };
 }
 
 /** Connected shops of the workspace whose switch is off. A paused one is left out: it has to be reconnected, not switched on. */
@@ -35,10 +36,11 @@ const offStores = (tenantId: string) => ({
 async function firstResultOf(tenantId: string): Promise<BotOff["first"]> {
   if (!(await isOutsideShop(tenantId))) return undefined;
   // A WhatsApp number or a Telegram bot alone has no post to comment under.
-  const commented = await db.store.findFirst({ where: { ...offStores(tenantId), OR: [{ fbPageId: { not: null } }, { igUserId: { not: null } }] }, select: { id: true } });
+  // With several such shops the shortest time is said, so the post works whichever Page it is on.
+  const commented = await db.store.findFirst({ where: { ...offStores(tenantId), OR: [{ fbPageId: { not: null } }, { igUserId: { not: null } }] }, orderBy: { expiryDays: "asc" }, select: { expiryDays: true } });
   if (!commented) return undefined;
   const plan = await workspacePlan(tenantId).catch(() => null);
-  return { posts: plan?.name === "FREE" ? SHOP_LIMITS.FREE.posts : null };
+  return { posts: plan?.name === "FREE" ? SHOP_LIMITS.FREE.posts : null, days: commented.expiryDays };
 }
 
 /** Null when there is nothing to ask. A read that fails asks nothing. */

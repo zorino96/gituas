@@ -53,20 +53,22 @@ describe("botOffOf", () => {
 describe("outside Iraq", () => {
   const outside = () => {
     db.tenant.findUnique.mockResolvedValue({ region: "outside", gituasPlan: null, gituasPaidUntil: null });
-    db.store.findFirst.mockResolvedValue({ id: "s1" });
+    db.store.findFirst.mockResolvedValue({ expiryDays: 30 });
     db.store.findMany.mockResolvedValue([{ id: "s1", defaultDm: null, plan: "FREE", planPaidUntil: null }]);
   };
 
-  it("says how many posts Free answers, read from the plan", async () => {
+  it("says how many posts Free answers, read from the plan, and the days, read from the shop", async () => {
     outside();
-    expect(await botOffOf("t1")).toEqual({ waiting: 2, first: { posts: SHOP_LIMITS.FREE.posts } });
+    db.store.findFirst.mockResolvedValue({ expiryDays: 14 });
+    expect(await botOffOf("t1")).toEqual({ waiting: 2, first: { posts: SHOP_LIMITS.FREE.posts, days: 14 } });
+    expect(db.store.findFirst.mock.calls[0][0].orderBy).toEqual({ expiryDays: "asc" });
     expect(db.store.findFirst.mock.calls[0][0].where.OR).toEqual([{ fbPageId: { not: null } }, { igUserId: { not: null } }]);
   });
 
   it("names no cap on a paid plan, and offers no comment test with nothing to comment on", async () => {
     outside();
     db.store.findMany.mockResolvedValue([{ id: "s1", plan: "PRO", planPaidUntil: null }]);
-    expect(await botOffOf("t1")).toEqual({ waiting: 2, first: { posts: null } });
+    expect(await botOffOf("t1")).toEqual({ waiting: 2, first: { posts: null, days: 30 } });
     db.store.findFirst.mockResolvedValue(null);
     expect(await botOffOf("t1")).toEqual({ waiting: 2 });
   });
@@ -86,11 +88,14 @@ describe("outside Iraq", () => {
     expect(cache.revalidatePath).toHaveBeenCalledWith("/app/automation");
   });
 
-  it("has the card's words in all three languages, with the number filled in", () => {
+  it("has the card's words in all three languages, with the numbers filled in", () => {
     for (const w of Object.values(FIRST_RESULT_WORDS)) {
-      for (const line of [w.test, w.see, w.firstPost]) expect(line.length).toBeGreaterThan(5);
-      expect(w.cap(7)).toContain("7");
+      for (const line of [w.see, w.firstPost, w.publish]) expect(line.length).toBeGreaterThan(5);
+      for (const line of [w.test(14), w.none(14), w.cap(14)]) expect(line).toContain("14");
     }
+    expect(FIRST_RESULT_WORDS.en.test(1)).toContain("the last day.");
+    expect(FIRST_RESULT_WORDS.ar.test(7)).toContain("7 أيام");
+    expect(FIRST_RESULT_WORDS.ar.test(30)).toContain("30 يوماً");
   });
 });
 

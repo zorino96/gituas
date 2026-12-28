@@ -16,7 +16,14 @@ const DAY = 86_400_000;
 // The chat draws the card in another place once the first message is sent: the test card must not turn back into the question.
 const turnedOn = new Set<string>();
 
-export function BotStart({ workspaceId, off, compact = false }: { workspaceId: string; off: BotOff; /** Above a chat that has messages. */ compact?: boolean }) {
+export function BotStart({ workspaceId, off, compact = false, newestPostAt }: {
+  workspaceId: string;
+  off: BotOff;
+  /** Above a chat that has messages. */
+  compact?: boolean;
+  /** When the screen already read the posts: the newest one's time, null for none. Left out where it is not known. */
+  newestPostAt?: string | null;
+}) {
   const t = useT().assistant.botStart;
   const w = FIRST_RESULT_WORDS[useLang()];
   const key = `gm_bot_later_${workspaceId}`;
@@ -31,18 +38,23 @@ export function BotStart({ workspaceId, off, compact = false }: { workspaceId: s
   }, [key]);
 
   if (state === "later") return null;
-  if (state === "on" && off.first)
+  if (state === "on" && off.first) {
+    const { days, posts } = off.first;
+    // Automatic replies cover only posts of the last `days` days. Undefined: nobody here knows how old the newest one is.
+    const recent = newestPostAt === undefined ? undefined : newestPostAt !== null && Date.now() - Date.parse(newestPostAt) < days * DAY;
     return (
       <section className={`cf${compact ? " compact" : ""}`} role="status">
         <b className="cf-title kufi">{t.done}</b>
-        <p className="cf-why">{w.test}</p>
+        <p className="cf-why">{recent === false ? w.none(days) : w.test(days)}</p>
         <div className="cf-more">
-          <Link className="gm-btn small" href="/app/comments" prefetch={false}>{w.see}</Link>
-          <Link className="gm-btn small quiet" href="/app/publish" prefetch={false}>{w.firstPost}</Link>
+          {recent === false && <Link className="gm-btn small" href="/app/publish" prefetch={false}>{w.publish}</Link>}
+          <Link className={`gm-btn small${recent === false ? " quiet" : ""}`} href="/app/comments" prefetch={false}>{w.see}</Link>
+          {recent === undefined && <Link className="gm-btn small quiet" href="/app/publish" prefetch={false}>{w.firstPost}</Link>}
         </div>
-        {off.first.posts != null && <p className="cf-nopage">{w.cap(off.first.posts)}</p>}
+        {posts != null && <p className="cf-nopage">{w.cap(posts)}</p>}
       </section>
     );
+  }
   if (state === "on")
     return (
       <section className={`cf${compact ? " compact" : ""}`} role="status">

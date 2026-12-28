@@ -42,7 +42,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const botOff = ws.kind === "MERCHANT" && can(ws.role, "configure") ? await botOffOf(ws.id) : null;
   const connectFirst = firstConns && connectFirstMode(firstConns) ? firstConns : null;
 
-  const [{ posts }, { conversations }, insights, promo] = await Promise.all([
+  const [{ posts, errors: postErrors }, { conversations }, insights, promo] = await Promise.all([
     loadPosts(ws.id, conns),
     loadConversations(ws.id, conns),
     loadInsights(ws.id, conns),
@@ -83,7 +83,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {botOff && (
         <div style={{ marginBottom: 14 }}>
-          <BotStart workspaceId={ws.id} off={botOff} />
+          {/* The posts are read above anyway; a read that failed says nothing about their age. */}
+          <BotStart workspaceId={ws.id} off={botOff} newestPostAt={anyConnected && !postErrors.length ? posts[0]?.createdAt ?? null : undefined} />
         </div>
       )}
 
