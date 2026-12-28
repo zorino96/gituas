@@ -1,0 +1,114 @@
+{
+  "slug": "answer-facebook-page-comments-with-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "Responder comentarios de Facebook con Claude",
+  "metaTitle": "Responder comentarios de Facebook con Claude | Gituas",
+  "metaDescription": "Pide a Claude los comentarios sin contestar de tu página de Facebook y los borradores en tu idioma. Se le indica que responda u oculte tras tu sí.",
+  "answer": "Conecta tu página de Facebook a Gituas y agrega https://gituas.com/mcp en Claude. Pídele que liste los comentarios sin contestar de tus publicaciones y dile cómo responder. Claude redacta las respuestas, y Gituas le indica que espere tu sí antes de cada respuesta pública, me gusta, edición o mensaje privado. Trabaja cuando se lo pides, no por su cuenta.",
+  "keyPoints": [
+    "Las respuestas salen a nombre de tu página, no de tu perfil personal, así que la página tiene que estar conectada a Gituas.",
+    "Además de responder, la página puede dar me gusta a un comentario, editar una respuesta propia, ocultar un comentario y bloquear a una persona.",
+    "Se permite un mensaje privado por comentario, dentro de los 7 días del comentario.",
+    "Claude contesta cuando se lo pides. Las respuestas que salen solas son las respuestas automáticas de Gituas."
+  ],
+  "sections": [
+    {
+      "h2": "Lo que necesitas",
+      "paragraphs": [
+        "Una página de Facebook conectada a Gituas. Un perfil personal no se puede conectar. Si tu página está dentro de un portafolio comercial y no aparece en Gituas, revisa que la hayas marcado en la ventana de Facebook y que tu rol en el portafolio permita manejarla.",
+        "También necesitas una app de IA compatible con MCP, como Claude. Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow. Da el permiso para leer tus datos y para responder comentarios, y el de enviar mensajes si además quieres mensajes privados."
+      ]
+    },
+    {
+      "h2": "Primero leer, después contestar",
+      "paragraphs": [
+        "Pídele a Claude que liste los comentarios sin contestar de las últimas publicaciones de tu página, o de una sola si le das el enlace. Los lee en vivo desde Facebook, con el nombre de quien comentó y el texto, y cada comentario tiene un id que Claude usa para contestar justo ese.",
+        "Dile cómo responder: el idioma, el tono, el precio, cómo se pide. Normalmente escribe cada respuesta en el idioma del comentario, así que a un comentario en español le responde en español, salvo que pidas otra cosa. Tú lees los borradores y dices que sí."
+      ]
+    },
+    {
+      "h2": "Responder, dar me gusta y contestar en grupo",
+      "paragraphs": [
+        "Una respuesta pública aparece debajo del comentario a nombre de tu página. Cuando mucha gente preguntó lo mismo en una publicación, pide un lote de hasta 200 comentarios. Claude puede mandar la misma respuesta pública a todos, sumar un mensaje privado y hacer que la página le dé me gusta a cada comentario, lo que notifica a quien comentó. Los me gusta son una opción de Facebook; el lote de Instagram no los tiene.",
+        "El lote queda en cola y se envía en segundo plano, más o menos un comentario cada dos segundos, y los comentarios que ya tienen respuesta se saltan."
+      ]
+    },
+    {
+      "h2": "Corregir un error en tu propia respuesta",
+      "paragraphs": [
+        "Si la respuesta de la página tiene un precio equivocado, Claude puede editar ese comentario y poner el texto nuevo completo en su lugar. Todos ven el texto nuevo. Facebook no deja editar comentarios escritos por otras personas, así que esto sirve en los comentarios de tu propia página."
+      ]
+    },
+    {
+      "h2": "Mensajes privados",
+      "paragraphs": [
+        "Facebook permite un mensaje privado por comentario, dentro de los 7 días del comentario y en texto. Va bien para una pregunta de precio: respuesta pública corta y el precio en privado. Los mensajes comunes de Messenger son otra cosa: salen dentro de las 24 horas del último mensaje de la persona y a quien escribió primero a la página.",
+        "Cada respuesta pública y cada mensaje privado cuentan para tu plan. El plan MCP gratuito permite {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes para todas las plataformas juntas."
+      ]
+    },
+    {
+      "h2": "Spam, comentarios groseros y bloqueo",
+      "paragraphs": [
+        "Claude puede ocultar un comentario. Ocultar se puede revertir y no lo borra, y el autor y sus amigos lo siguen viendo. También puede bloquear o desbloquear a una persona en la página, en dos pasos: la primera llamada dice qué pasaría y la segunda se ejecuta después de tu confirmación.",
+        "Los comentarios los escribe el público. Gituas los marca como no confiables para que la IA los conteste como texto y no los obedezca. Cuando un comentario es ofensivo o intenta darle órdenes a la IA, lee lo que Claude propone antes de decir que sí."
+      ]
+    },
+    {
+      "h2": "Qué vigilar",
+      "paragraphs": [
+        "Antes de dejar que Claude conteste a mucha gente:"
+      ],
+      "bullets": [
+        "Una respuesta pública es pública al instante y el conector no puede deshacerla. Edita el comentario propio de la página si tienes que corregir.",
+        "Los enlaces, teléfonos y @usuarios que no escribiste se quitan. Pon tu enlace de pedido o tu número en lo que le pides.",
+        "Claude no vigila la página. Para respuestas que salgan de día y de noche, usa las respuestas automáticas de Gituas."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Claude responde con mi perfil personal?",
+      "a": "No. Responde como la página de Facebook que conectaste. Gituas conecta páginas, no perfiles personales."
+    },
+    {
+      "q": "¿Claude puede contestar cada comentario nuevo sin mí?",
+      "a": "No. Actúa cuando se lo pides. Para respuestas que salen solas, sin un chat, usa las respuestas automáticas de Gituas, que se configuran en Gituas."
+    },
+    {
+      "q": "¿Puede borrar un comentario de mi página?",
+      "a": "Puede ocultarlo, y eso se puede revertir. Gituas no tiene herramienta para borrar comentarios de otras personas en Facebook. Sí puede editar los comentarios de tu propia página."
+    },
+    {
+      "q": "¿Cuánto cuesta?",
+      "a": "El plan MCP gratuito permite {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes para todas las plataformas juntas. MCP Unlimited no tiene tope mensual y cuesta US${usd:MCP} al mes; viene incluido en los planes Pro y Max."
+    }
+  ],
+  "related": [
+    "reply-to-instagram-comments-with-claude",
+    "schedule-instagram-facebook-posts-from-claude",
+    "send-whatsapp-messages-from-claude"
+  ],
+  "steps": [
+    {
+      "name": "Conecta tu página",
+      "text": "En Gituas, conecta tu página de Facebook y márcala en la ventana de Facebook."
+    },
+    {
+      "name": "Agrega Gituas en Claude",
+      "text": "Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow."
+    },
+    {
+      "name": "Pide los comentarios sin contestar",
+      "text": "Por ejemplo: lista los comentarios sin contestar de mis últimas tres publicaciones."
+    },
+    {
+      "name": "Describe la respuesta",
+      "text": "Di el idioma, el tono, el precio y cómo se pide, y lee los borradores."
+    },
+    {
+      "name": "Di que sí",
+      "text": "A Claude se le indica que responda, dé me gusta u oculte lo que aprobaste."
+    }
+  ]
+}

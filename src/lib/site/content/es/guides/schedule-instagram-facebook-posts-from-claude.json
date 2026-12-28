@@ -1,0 +1,107 @@
+{
+  "slug": "schedule-instagram-facebook-posts-from-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "Publicar y programar en Instagram y Facebook desde Claude",
+  "metaTitle": "Publicar y programar en Instagram desde Claude | Gituas",
+  "metaDescription": "Pide a Claude programar fotos, videos, carruseles o Historias en Facebook e Instagram, de 10 minutos a 30 días antes. Zonas horarias y límites.",
+  "answer": "Conecta tu página de Facebook o tu cuenta de Instagram a Gituas, agrega https://gituas.com/mcp en Claude, sube la foto por tu enlace personal y dile a Claude el texto, las cuentas y la hora. Te muestra todo y programa la publicación después de tu sí. Se puede programar de 10 minutos a 30 días antes.",
+  "keyPoints": [
+    "Una hora sin zona horaria se lee en la de tu espacio de trabajo, la que aparece en Settings en la app de Gituas.",
+    "Facebook e Instagram se pueden programar. Claude no puede programar YouTube: eso se hace en la app de Gituas. Programar TikTok viene pronto.",
+    "Puedes listar las publicaciones en espera desde Claude, pero la cancelas en la app de Gituas.",
+    "Cada publicación programada cuenta dentro del cupo mensual de publicaciones de tu plan."
+  ],
+  "sections": [
+    {
+      "h2": "Lo que necesitas",
+      "paragraphs": [
+        "Una página de Facebook o una cuenta profesional de Instagram conectada a Gituas y una app de IA compatible con MCP, como Claude. Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow, con el permiso de crear publicaciones.",
+        "La foto o el video llega a Gituas por tu enlace de subida personal, no por el chat. Pídele el enlace a Claude, ábrelo y elige el archivo. El enlace sirve una vez y dura 15 minutos, así que un carrusel necesita un enlace por archivo. La foto para Instagram tiene que ser JPEG."
+      ]
+    },
+    {
+      "h2": "Programar en un solo pedido",
+      "paragraphs": [
+        "Dile a Claude qué publicar, dónde y cuándo: por ejemplo, programa esta foto en mi página de Facebook y en Instagram mañana a las 19:00 con un texto en español. A Claude se le indica que te muestre el texto, las cuentas y la hora exacta, y que programe después de tu sí.",
+        "La hora puede ser de 10 minutos a 30 días antes. Claude la escribe en formato ISO 8601, como 2027-01-20T19:00. Sin zona horaria, Gituas la lee en la de tu espacio de trabajo, la que muestra Settings en la app. Si quieres otra zona, pídele a Claude que la escriba con su diferencia horaria."
+      ]
+    },
+    {
+      "h2": "Qué se puede programar",
+      "paragraphs": [
+        "Todo lo que puedes publicar ahora, con estas reglas:"
+      ],
+      "bullets": [
+        "Una foto o un video solo, o un carrusel de 2 a 10 archivos en una publicación.",
+        "Una Historia, que dura 24 horas en Facebook e Instagram, lleva exactamente una foto o un video y no tiene texto.",
+        "Un video vertical de 3 a 90 segundos programado para Facebook sale como Reel.",
+        "La opción de marcar la publicación como hecha con IA y la de elegir qué página o cuenta de Instagram, si hay varias conectadas."
+      ]
+    },
+    {
+      "h2": "Ver la cola y cancelar",
+      "paragraphs": [
+        "Pídele a Claude que liste tus publicaciones programadas. Muestra las que esperan, la más cercana primero, y las que fallaron en las últimas dos semanas, con las horas en la zona de tu espacio de trabajo. Para cancelar una, abre la app de Gituas: Claude puede listar y crear programadas, y la app es donde se quitan."
+      ]
+    },
+    {
+      "h2": "Qué no se puede programar",
+      "paragraphs": [
+        "Claude no puede programar una subida a YouTube con Gituas: hazlo en la app de Gituas, en Later dentro del editor de publicaciones. La guía de YouTube muestra las otras formas. Programar TikTok viene pronto: por ahora Claude prepara la publicación y te da un enlace personal de TikTok cuya página muestra la hora que elegiste, y tú presionas Post ahí. WhatsApp no tiene publicaciones programadas."
+      ]
+    },
+    {
+      "h2": "Elige una hora que le sirva a tu público",
+      "paragraphs": [
+        "Claude puede leer cuándo están conectados tus seguidores de Instagram: el promedio de conectados en cada hora del día y las tres horas con más gente. Instagram lo ofrece a cuentas con 100 seguidores o más, no a todas, y no indica la zona horaria de esas horas, así que tómalas como aproximadas.",
+        "Después haz la cuenta. Cada publicación programada cuenta en tu cupo. El plan MCP gratuito permite {mcpFree} publicaciones al mes para todas las plataformas juntas; MCP Unlimited no tiene tope mensual, cuesta US${usd:MCP} al mes y viene incluido en los planes Pro y Max."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿En qué zona horaria se programa?",
+      "a": "Una hora sin zona se toma en la zona de tu espacio de trabajo, la que muestra Settings en la app de Gituas. Si das la diferencia horaria o una Z, se usa esa. Las listas de programadas también usan la zona del espacio de trabajo."
+    },
+    {
+      "q": "¿Con cuánta anticipación puedo programar?",
+      "a": "De 10 minutos a 30 días antes."
+    },
+    {
+      "q": "¿Claude puede programar un video de TikTok o YouTube?",
+      "a": "No. Programar TikTok viene pronto, y tú presionas Post en la página de TikTok. Una subida a YouTube se programa en la app de Gituas, no desde Claude."
+    },
+    {
+      "q": "¿En qué se diferencia de programar dentro de Gituas?",
+      "a": "En la app de Gituas programas en el editor de publicaciones. Con Claude lo haces en un chat. En los dos casos la publicación queda con las demás programadas y la cancelas en la app."
+    }
+  ],
+  "related": [
+    "upload-to-youtube-from-claude",
+    "reply-to-instagram-comments-with-claude",
+    "answer-facebook-page-comments-with-claude"
+  ],
+  "steps": [
+    {
+      "name": "Conecta tus cuentas",
+      "text": "En Gituas, conecta tu página de Facebook o tu cuenta de Instagram."
+    },
+    {
+      "name": "Agrega Gituas en Claude",
+      "text": "Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow."
+    },
+    {
+      "name": "Manda la foto o el video",
+      "text": "Pídele a Claude un enlace de subida, ábrelo y elige el archivo."
+    },
+    {
+      "name": "Di el texto, las cuentas y la hora",
+      "text": "Indica dónde y cuándo. Agrega la zona horaria si no es la de tu espacio de trabajo."
+    },
+    {
+      "name": "Di que sí",
+      "text": "Claude programa la publicación. Pídele la lista de programadas para revisar."
+    }
+  ]
+}

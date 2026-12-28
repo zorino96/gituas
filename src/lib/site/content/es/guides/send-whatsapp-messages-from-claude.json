@@ -1,0 +1,109 @@
+{
+  "slug": "send-whatsapp-messages-from-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "Responder mensajes de WhatsApp con Claude para tu negocio",
+  "metaTitle": "Responder mensajes de WhatsApp con Claude para tu negocio",
+  "metaDescription": "Claude lee los chats de tu WhatsApp Business y responde a un cliente, dentro de la ventana de 24 horas o con una plantilla aprobada. Reglas y límites.",
+  "answer": "Conecta tu número de WhatsApp Business a Gituas y agrega https://gituas.com/mcp en Claude. Pídele los chats que esperan respuesta y después que le escriba a un cliente. Un mensaje libre sale dentro de las 24 horas del último mensaje del cliente. Después de eso se puede enviar una plantilla aprobada, a un cliente a la vez.",
+  "keyPoints": [
+    "Un mensaje libre está permitido dentro de las 24 horas del último mensaje del cliente. La lista de chats indica cuándo se cerró la ventana.",
+    "Fuera de la ventana sale una plantilla aprobada, a un cliente que te escribió primero y no pidió que dejaras de escribirle.",
+    "No hay envío masivo. Un cliente por llamada. Las campañas de marketing por WhatsApp vienen pronto.",
+    "Un mensaje enviado no se puede anular, así que lee el texto completo antes de decir que sí."
+  ],
+  "sections": [
+    {
+      "h2": "Lo que necesitas",
+      "paragraphs": [
+        "Un número de WhatsApp Business conectado a Gituas y una app de IA compatible con MCP, como Claude. WhatsApp se conecta en el navegador con Meta: escaneas un código QR con la app WhatsApp Business y el número sigue funcionando ahí, o agregas un número nuevo con el código SMS que envía Meta. Una tienda tiene un número de WhatsApp.",
+        "Agrega https://gituas.com/mcp en Claude como conector, inicia sesión en Gituas y presiona Allow. Da el permiso para leer tus datos y el permiso para enviar mensajes."
+      ]
+    },
+    {
+      "h2": "Encuentra los chats que esperan respuesta",
+      "paragraphs": [
+        "Pídele a Claude los chats de WhatsApp que esperan respuesta. Muestra los chats de los últimos 30 días, incluidos los importados de tu celular y los mensajes que escribiste allí. Cada chat indica si todavía puedes contestar: si la ventana de 24 horas se cerró, no se puede mandar un mensaje libre.",
+        "Algunos clientes usan un nombre de usuario de WhatsApp, así que la tienda no ve su número. El chat lo indica como número oculto. Para un pedido con pago contra entrega, Claude puede enviarle a ese cliente el botón de datos de contacto de WhatsApp, que le pide compartir el número."
+      ]
+    },
+    {
+      "h2": "Escribe a un cliente dentro de la ventana",
+      "paragraphs": [
+        "Dile a Claude qué decir. Te muestra el texto y el cliente, y lo envía después de tu sí. Un mensaje puede tener hasta 1000 caracteres. Puede llevar una foto (JPEG, PNG o WebP, hasta 5 MB) o un video (MP4, hasta 16 MB), y entonces el texto pasa a ser el pie, de hasta 1024 caracteres.",
+        "Claude también puede agregar hasta 3 botones de respuesta rápida, enviar una lista de hasta 10 opciones, como la ciudad de envío, mandar un botón que abre un enlace, pedir la ubicación del cliente o enviar el punto del mapa de tu tienda. Todo esto funciona dentro de la misma ventana de 24 horas."
+      ]
+    },
+    {
+      "h2": "Pasadas las 24 horas: plantillas aprobadas",
+      "paragraphs": [
+        "Cuando la ventana se cerró, WhatsApp acepta solo una plantilla de mensaje que Meta aprobó. Pídele a Claude tus plantillas: cada una muestra su texto, sus variables y si Gituas puede llenarla y enviarla desde aquí. Claude completa las variables con tus palabras, te muestra el texto final y lo envía a un cliente después de tu sí.",
+        "Una plantilla llega a un cliente que te escribió primero y no pidió baja. No hay envío masivo: un cliente por llamada. Las campañas de marketing por WhatsApp vienen pronto. Claude también puede escribir una plantilla nueva y mandarla a revisión de Meta. Meta la aprueba o la rechaza después, y la lista muestra el estado y el motivo."
+      ]
+    },
+    {
+      "h2": "Bajas y el estado de tu número",
+      "paragraphs": [
+        "No sale nada a un cliente que pidió la baja, por ejemplo uno que escribió STOP. Claude también puede leer el estado de tu número: la calificación de calidad, el límite diario de conversaciones nuevas y el estado de revisión del nombre visible. Las reglas de WhatsApp pueden limitar un número, así que pregunta por el estado antes de una serie grande de mensajes."
+      ]
+    },
+    {
+      "h2": "Qué vigilar",
+      "paragraphs": [
+        "Antes de dejar que Claude escriba a tus clientes:"
+      ],
+      "bullets": [
+        "Un mensaje enviado no se puede anular. Lee primero el texto, el nombre y los números.",
+        "Los enlaces, teléfonos y @usuarios que no escribiste se quitan del mensaje. Pon tu enlace de pedido o tu número en lo que pides.",
+        "Los mensajes de los clientes los escriben otras personas. Gituas los marca como no confiables, así que la IA los contesta como texto y no los obedece.",
+        "Cada mensaje cuenta para tu plan. El plan MCP gratuito permite {mcpFreeMessages} mensajes al mes para todas las plataformas juntas; MCP Unlimited no tiene tope mensual y cuesta US${usd:MCP} al mes.",
+        "Gituas además contesta por sí solo a los clientes de un número conectado, dentro de la regla de 24 horas de WhatsApp. Las herramientas de Claude son para lo que le pides a tu app de IA."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Claude puede escribir a todos mis clientes de una vez?",
+      "a": "No. Un mensaje o una plantilla va a un cliente por llamada, y no hay envío masivo. Las campañas de marketing por WhatsApp vienen pronto."
+    },
+    {
+      "q": "¿Por qué Claude no puede contestar un chat antiguo?",
+      "a": "Un mensaje libre está permitido dentro de las 24 horas del último mensaje del cliente. En un chat más antiguo sirve una plantilla aprobada, si el cliente te escribió primero y no pidió baja."
+    },
+    {
+      "q": "¿Usa mi propio número de WhatsApp Business?",
+      "a": "Sí. Usa el número que conectaste a Gituas. Si lo conectaste con un código QR, el número sigue funcionando también en la app WhatsApp Business."
+    },
+    {
+      "q": "¿Puede enviar notas de voz?",
+      "a": "No. Envía texto, fotos, videos, botones, listas, pedidos de ubicación, tarjetas de contacto y plantillas."
+    }
+  ],
+  "related": [
+    "reply-to-instagram-comments-with-claude",
+    "answer-facebook-page-comments-with-claude",
+    "schedule-instagram-facebook-posts-from-claude"
+  ],
+  "steps": [
+    {
+      "name": "Conecta WhatsApp",
+      "text": "En Gituas, conecta tu número de WhatsApp Business con un código QR o con un número nuevo."
+    },
+    {
+      "name": "Agrega Gituas en Claude",
+      "text": "Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow."
+    },
+    {
+      "name": "Lista los chats",
+      "text": "Pide a Claude los chats que esperan respuesta y revisa qué ventanas siguen abiertas."
+    },
+    {
+      "name": "Describe el mensaje",
+      "text": "Di a Claude qué escribir, o qué plantilla aprobada usar si la ventana se cerró."
+    },
+    {
+      "name": "Di que sí",
+      "text": "Lee el texto completo. Claude lo envía a ese cliente."
+    }
+  ]
+}

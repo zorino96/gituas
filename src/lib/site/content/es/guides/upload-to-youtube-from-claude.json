@@ -1,0 +1,110 @@
+{
+  "slug": "upload-to-youtube-from-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "Subir videos a YouTube desde Claude",
+  "metaTitle": "Subir videos a YouTube desde Claude | Gituas",
+  "metaDescription": "Que Claude suba un video a tu canal de YouTube con título, privacidad y aviso de niños. Cómo programarlo y qué dicen las reglas sobre contenido masivo.",
+  "answer": "Conecta tu canal de YouTube a Gituas y agrega https://gituas.com/mcp en Claude. Manda el video por tu enlace de subida personal y pídele a Claude que lo publique con título, descripción y privacidad. El conector no programa subidas a YouTube: elige una hora en la app de Gituas o usa una tarea programada de tu app de IA.",
+  "keyPoints": [
+    "El video llega a Gituas mediante una subida: tu enlace personal sirve una vez y dura 15 minutos. Después, Claude usa el id del video.",
+    "Cada subida necesita un título de hasta 100 caracteres, una privacidad y la respuesta sobre si el video es para niños.",
+    "Claude no puede dejarle a Gituas una subida a YouTube para más tarde. Prográmala en la app de Gituas, usa una tarea programada en tu app de IA o súbela como privada y pon la fecha en YouTube Studio.",
+    "Gituas no hace que un canal gane dinero. Las reglas de YouTube sobre contenido producido en masa deciden qué puede monetizar."
+  ],
+  "sections": [
+    {
+      "h2": "Lo que necesitas",
+      "paragraphs": [
+        "Un canal de YouTube conectado a Gituas y una app de IA compatible con MCP, como Claude. Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow. Da el permiso para leer tus datos y para crear publicaciones, porque una subida es una publicación."
+      ]
+    },
+    {
+      "h2": "La primera subida, paso a paso",
+      "paragraphs": [
+        "Pídele a Claude un enlace de subida y ábrelo en el celular o la computadora. Elige ahí el video. La página muestra un id cuando termina, y el archivo queda en tu lista de archivos subidos. La subida va en partes, así que si se corta la conexión continúa.",
+        "Después pídele a Claude que suba el video. Se le indica que te muestre el título, la descripción y los ajustes, y que espere tu sí. El resultado trae el enlace del video. Un programa que ya tiene el archivo en tu computadora, como Claude Code, puede enviarlo a la dirección de subida de Gituas con la clave del enlace, sin abrir la página."
+      ]
+    },
+    {
+      "h2": "Los ajustes que propone Claude",
+      "paragraphs": [
+        "Claude los propone según tu video y lo que pides, y puedes cambiarlos antes de decir que sí:"
+      ],
+      "bullets": [
+        "Título, de hasta 100 caracteres, y descripción.",
+        "Privacidad: público, no listado o privado. En el primer video, privado o no listado te deja ver cómo queda antes de que lo vea otra persona.",
+        "Para niños: se marca sí cuando el video está hecho para niños. Cada subida indica una cosa o la otra.",
+        "Etiquetas (hasta 500 caracteres en total), categoría, idioma del título y la descripción e idioma hablado en el video.",
+        "Promoción pagada: se marca cuando un patrocinador te pagó por mencionar un producto.",
+        "Un video vertical o cuadrado de máximo 3 minutos se vuelve un Short de YouTube. Los más largos o apaisados son videos normales."
+      ]
+    },
+    {
+      "h2": "Miniatura y números",
+      "paragraphs": [
+        "Claude puede poner una miniatura propia con un JPEG o PNG que hayas subido. YouTube permite miniaturas propias a canales con teléfono verificado, y un Short la acepta cuando YouTube terminó de procesarlo.",
+        "También puede leer cómo les fue a tus videos: vistas, me gusta y comentarios. Son totales de toda la vida del video tal como los reporta YouTube hoy. Los datos por día o semana necesitan YouTube Analytics, que Gituas no usa."
+      ]
+    },
+    {
+      "h2": "Programar: tres caminos",
+      "paragraphs": [
+        "Por el conector, la subida sale a YouTube de inmediato: el conector no la programa. Si quieres que un video salga mañana a las 18:00, hay tres caminos. Prográmalo en la app de Gituas: agrega el video en el editor de publicaciones, elige YouTube y marca Later. Súbelo como privado y pon la fecha de publicación en YouTube Studio. O crea una tarea programada en tu app de IA, si tiene esa función: a la hora que pongas, la tarea le pide a Gituas subir un video que ya mandaste por el enlace.",
+        "Una tarea programada corre sin que tú la mires, así que escribe en ella exactamente qué puede publicar sin preguntar: qué video, qué título, qué privacidad. Nadie va a estar para decir que sí en ese momento. La app de IA, y no Gituas, decide cuándo corre la tarea, así que debe estar en marcha cuando llegue la hora."
+      ]
+    },
+    {
+      "h2": "Las reglas de YouTube y el dinero",
+      "paragraphs": [
+        "YouTube paga a canales que están en su Programa para Socios y cumplen sus reglas. Su política de monetización sobre contenido no auténtico abarca los videos producidos en masa y repetitivos: a un canal que sube muchos videos casi iguales hechos con una plantilla, con poco aporte propio, se le puede negar o quitar la monetización. Subir más rápido con una app de IA no cambia esa regla.",
+        "Gituas publica lo que tú le dices. No hace ganar dinero a un canal ni puede decir cuánto pagará YouTube. Pon tus ideas, tu voz y tu edición en cada video. YouTube también pide a los creadores señalar el contenido realista alterado o hecho con IA. La herramienta de subida no tiene campo para esa etiqueta, así que márcala en YouTube Studio."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Claude puede subir a YouTube mientras duermo?",
+      "a": "Si configuras una tarea programada en tu app de IA que pida la subida a una hora fija, con un video que ya enviaste. La tarea debe decir qué puede publicar sin preguntarte. Sin Claude, puedes programar la subida en la app de Gituas."
+    },
+    {
+      "q": "¿Gituas hace ganar dinero a mi canal?",
+      "a": "No. YouTube decide a quién paga según las reglas de su Programa para Socios, y Gituas no puede predecir ingresos. Los canales que suben muchos videos casi iguales y producidos en masa corren el riesgo de quedarse sin monetización."
+    },
+    {
+      "q": "¿Puedo subirlo primero como privado?",
+      "a": "Sí. La privacidad es público, no listado o privado, y Claude hace lo que le pidas. Para cambiarla después, usa YouTube Studio."
+    },
+    {
+      "q": "¿El plan gratis incluye YouTube?",
+      "a": "Sí. El plan MCP gratuito permite {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes para todas las plataformas juntas, y una subida cuenta como publicación. MCP Unlimited cuesta US${usd:MCP} al mes y viene incluido en los planes Pro y Max."
+    }
+  ],
+  "related": [
+    "schedule-instagram-facebook-posts-from-claude",
+    "reply-to-instagram-comments-with-claude",
+    "answer-facebook-page-comments-with-claude"
+  ],
+  "steps": [
+    {
+      "name": "Conecta tu canal",
+      "text": "En Gituas, conecta tu canal de YouTube."
+    },
+    {
+      "name": "Agrega Gituas en Claude",
+      "text": "Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow."
+    },
+    {
+      "name": "Manda el video",
+      "text": "Pídele a Claude un enlace de subida, ábrelo y elige el video. La página muestra un id."
+    },
+    {
+      "name": "Pide la subida",
+      "text": "Claude muestra título, descripción y ajustes. Cambia lo que quieras."
+    },
+    {
+      "name": "Di que sí",
+      "text": "Claude sube el video y te da su enlace. Revísalo en YouTube Studio."
+    }
+  ]
+}
