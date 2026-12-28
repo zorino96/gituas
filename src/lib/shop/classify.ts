@@ -31,7 +31,7 @@ Return JSON only: {"type": "...", "intent": "...", "language": "...", "confidenc
 
 type:
 - QUESTION: asks about the product — price, size, colour, delivery, where the shop is, whether it is available. e.g. "price?", "¿precio?", "quanto custa?", "do you ship to Berlin?"
-- ORDER: wants to buy or asks how to order. e.g. "I want one", "lo quiero", "eu quero", "je le prends"
+- ORDER: wants to buy or asks how to order. e.g. "I want one", "lo quiero" (es), "eu quero" (pt), "lo voglio" (it), "je le prends" (fr)
 - PRAISE: praise, thanks, emoji only, or tagging a friend with no question. e.g. "so nice", "😍😍", "@anna"
 - NEGOTIATION: asks for a discount or haggles. e.g. "any discount?", "¿me haces un descuento?"
 - COMPLAINT: a problem with an order or the shop, or doubts that the product is genuine.
@@ -41,7 +41,7 @@ type:
 
 intent — for QUESTION and ORDER only, otherwise "none": price | delivery | size_colour | address | hours | availability | none
 
-language: the language of the buyer's message itself, not of the product name. ckb = Central Kurdish (Sorani) in Arabic script; kmr = Badini (Northern Kurdish) in Arabic script; ar = Arabic; ku_latn = Kurdish in Latin letters; en = English; es = Spanish; pt = Portuguese; any other language = its ISO 639-1 two-letter code, e.g. fr, de, it, tr. Use ku_latn only when the message really is Kurdish: a short word that another language also has does not make it Kurdish. Emoji only: "en".
+language: the language of the buyer's message itself, not of the product name. ckb = Central Kurdish (Sorani) in Arabic script; kmr = Badini (Northern Kurdish) in Arabic script; ar = Arabic; ku_latn = Kurdish in Latin letters; en = English; es = Spanish; pt = Portuguese; any other language = its ISO 639-1 two-letter code, e.g. fr, de, it, tr. Tell close languages apart by their own words: "lo voglio" is Italian; "lo quiero" and "me la quedo" are Spanish; "eu quero" is Portuguese. Use ku_latn only when the message really is Kurdish: a short word that another language also has does not make it Kurdish. Emoji only: "en".
 
 confidence: how sure you are about "type".`;
 

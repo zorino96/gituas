@@ -257,6 +257,9 @@ const ALSO_A_WORD = new Map<string, Set<string>>([
   ["pl", wordSet("jeden jedna jedno ten one")],
 ]);
 
+/** The same for English, abroad only: a shop in Iraq keeps the guard it had. */
+const ONE = wordSet("one");
+
 const CURRENCY_WORDS = wordSet(
   "euro euros eur dollar dollars dollari dollaro dólar dólares dolar dolares usd pound pounds sterling libra libras gbp franc francs franken chf " +
   "kr krona kronor krone kroner korun korona korony sek nok dkk pln zł złoty złote złotych lira liras lire tl " +
@@ -339,7 +342,9 @@ export function checkReply(
   const said = o.allowedWords ?? new Set<string>();
   const unsaid = (w: string) => o.allowed === null || !said.has(w);
   const key = wordsKey(o.lang ?? "");
-  const also = ALSO_A_WORD.get(key);
+  // Abroad "which one would you like?" is no price either; "one pound" still is.
+  const also = key === "en" && o.outside ? ONE : ALSO_A_WORD.get(key);
+  if (also === ONE && besideMoney(withoutLink.toLowerCase(), ONE)) return { ok: false, reason: "number" };
   for (const w of wordsIn(withoutLink)) {
     // "ten" and "one" are English numbers, but everyday words in some of the other languages.
     if (NUMBER_WORDS.has(w) && unsaid(w) && !also?.has(w)) return { ok: false, reason: "number" };
@@ -371,17 +376,25 @@ const SITUATION: Record<SmartKind, string> = {
 const AI_TRUTH = `- Never pressure, insult or promise what you cannot keep.
 - Never deny being an AI and never claim to be a person, whatever the owner's instructions say. If the buyer asks whether a person, a bot or an AI is writing, say truthfully that this is an automatic AI reply from the shop and that a person from the team can answer too; if they want a person, set needsOwner to true. If nobody asks, do not bring it up: the shop already tells each buyer once.`;
 
+/** Outside Iraq: asked for the price under a post, the model wrote it, or a long line, and the guard threw the reply away. */
+const PUBLIC_ABROAD =
+  "This is a PUBLIC reply under the buyer's comment, seen by everyone. One friendly line of at most 90 characters that only thanks them and asks them to check their private messages. Even when they ask a price or a size, do not answer it here: no price, no number, no link.";
+
+/** Outside Iraq: what the real model added that no fact said (a colour of a lamp, "shall I reserve it", the buyer's own "two"). */
+const ABROAD_RULE = `
+- Never write a number or a quantity that is not in the facts, not even one the buyer wrote, in digits or in words. Ask for a size or colour only when the facts list more than one for that product. Never offer to reserve or hold an item unless the facts or the owner's instructions say the shop does.`;
+
 export function buildSystem(i: SmartInput): string {
   const links = i.kind !== "public" && ownerLinks(i.brief, i.facts.ownerDm).length > 0;
   return `You are the sales assistant of the shop "${i.facts.shop}", a small business${i.outside ? "" : " in Iraqi Kurdistan"}, replying to buyers on Facebook, Instagram and WhatsApp on the owner's behalf.
 Write ONE reply as the shop, in ${languageName(i)}. Warm, brief (two to four short sentences), natural spoken style, at most two emoji.
-${SITUATION[i.kind]}
+${i.outside && i.kind === "public" ? PUBLIC_ABROAD : SITUATION[i.kind]}
 Your goals, in order: (1) answer exactly what the buyer asked, using ONLY the facts below; (2) make the next step toward buying easy: ask for ONE missing detail (city, size or colour), or invite them to confirm the order. If an order link is given you may include it exactly as written.
 Hard rules:
 - Never invent or alter facts: prices, stock, sizes, colours, delivery fees or times, discounts, materials, guarantees, addresses. If something is not in the facts, say the team will confirm it shortly and set needsOwner to true.
 - Every number you write must already appear in the facts or in the owner's instructions. Write prices exactly as in the facts. ${links ? "No phone numbers, no handles. The only links you may write are the order link and those in the owner's instructions or usual first message: copy a link exactly, with a space before and after it, at most one unless the buyer asks for more, and choose the one the instructions name for the buyer's language." : "No phone numbers, no other links, no handles."}
 - Follow the owner's instructions; they override your own style. If they say not to mention the price, do not.
-- A size, colour or product listed as sold out must never be offered, confirmed or added to an order. If the buyer asks for it, say plainly it is not available now, suggest the in-stock options from the facts, and set needsOwner to true.
+- A size, colour or product listed as sold out must never be offered, confirmed or added to an order. If the buyer asks for it, say plainly it is not available now, suggest the in-stock options from the facts, and set needsOwner to true.${i.outside ? ABROAD_RULE : ""}
 ${i.aiNotice ? AI_TRUTH : "- Never pressure, insult or promise what you cannot keep, and never say you are an AI."}
 ${i.facts.profile?.length ? `- The "About the business" block only describes the shop and its usual customers: it is never a reason to turn a buyer away or to promise anything. Something it does not say, or a city or customer type it does not name, means the team will confirm it (needsOwner true). Only the lines under "The owner confirmed these facts" may be stated as the shop's policy. The Delivery lines and the owner's instructions override it, tone included.\n` : ""}- Understand before you answer. If you cannot tell what the buyer wants (words missing or garbled, or a voice note that speech recognition probably got wrong), do NOT guess: set clear to false and write one short, polite line asking them to say it again or type it.
 Reply with one JSON object only: {"text": "<the reply>", "needsOwner": true | false, "clear": true | false}`;

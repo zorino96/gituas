@@ -373,7 +373,11 @@ export function parseDetails(ai: unknown, text: string, inStock: InStock, outsid
   if (city) d.city = city;
 
   const aiVariant = s(a.variant, 40)?.toLowerCase();
-  const variant = inStock.find((v) => v.label && (v.label.toLowerCase() === aiVariant || new RegExp(`(^|\\s)${v.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`, "i").test(text)));
+  const wordOf = (label: string) => new RegExp(`(^|\\s)${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`, "i");
+  // Outside Iraq the size the model read comes first: "L, not M" names both, and the first in the list is the old one.
+  // When it named a size that is not in stock, another size in the message is not taken in its place.
+  const named = outside ? inStock.find((v) => v.label && v.label.toLowerCase() === aiVariant) : undefined;
+  const variant = named ?? inStock.find((v) => v.label && (v.label.toLowerCase() === aiVariant || (wordOf(v.label).test(text) && (!outside || !aiVariant || wordOf(v.label).test(aiVariant)))));
   if (variant) d.variant = variant.label;
   if (outside && (STANCES as readonly unknown[]).includes(a.stance)) d.stance = a.stance as Stance;
   return d;
@@ -404,7 +408,8 @@ export function hasDetails(d: Details): boolean {
 
 /** What the model reading a buyer's answer (outside Iraq) is told about the shop's side: what it last asked for. */
 export function shopAsked(collect: string | null | undefined, missing: Field[]): string {
-  if (collect === "confirm") return `The shop just showed the buyer the summary of their order and asked: ${COPY.en.confirm}`;
+  // The real model took "no, I'll leave it, thanks" for keeping the order.
+  if (collect === "confirm") return `The shop just showed the buyer the summary of their order and asked: ${COPY.en.confirm} A polite way of not taking it after all ("no, I'll leave it, thanks") is "cancel", not "keep".`;
   // With nothing missing, "ask" is what follows a bare "no" to the summary.
   if (collect === "ask") return missing.length ? `The shop asked the buyer: ${questionText(missing, "en").split("\n• ").join("; ")}` : "The shop asked the buyer what to change in their order.";
   return "The buyer asked to order in a comment and the shop answered them in a private message. No summary of the order was shown yet.";
