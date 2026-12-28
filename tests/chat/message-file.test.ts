@@ -13,7 +13,8 @@ const findFirst = vi.fn(async (q: { where: { store: { tenantId: string }; OR: { 
   const id = q.where.OR[0].id;
   return rows.find((r) => r.tenantId === q.where.store.tenantId && (r.id === id || r.externalMessageId === id) && (!q.where.platform || r.platform === q.where.platform)) ?? null;
 });
-vi.mock("@/lib/db", () => ({ db: { conversationMessage: { findFirst: (q: never) => findFirst(q), updateMany: (...a: unknown[]) => updateMany(...(a as [])) } } }));
+const tenant = vi.fn(async (): Promise<{ region: string | null } | null> => null);
+vi.mock("@/lib/db", () => ({ db: { conversationMessage: { findFirst: (q: never) => findFirst(q), updateMany: (...a: unknown[]) => updateMany(...(a as [])) }, tenant: { findUnique: () => tenant() } } }));
 
 const charge = vi.fn(async () => ({ ok: true, charged: true }));
 const refund = vi.fn(async () => undefined);
@@ -27,7 +28,8 @@ vi.mock("@/lib/ai/slots", async (orig) => ({ ...(await orig<object>()), takeMont
 const stt = vi.fn(async () => ({ text: "ئەم کراسە بە چەندە" }));
 // What the tries without words were paid, when `stt` answers nothing.
 let unheardUsd = 0;
-vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1024 * 1024, readAudio: async () => ({ heard: await stt(), unheardUsd }) }));
+const sttOptions = vi.fn();
+vi.mock("@/lib/voice/stt", () => ({ STT_MAX_BYTES: 1024 * 1024, readAudio: async (...a: unknown[]) => (sttOptions(a[3]), { heard: await stt(), unheardUsd }) }));
 const downloadVoice = vi.fn(async () => ({ audio: Buffer.from("ogg"), mime: "audio/ogg" }));
 vi.mock("@/lib/shop/voice-note", () => ({
   downloadVoiceOf: () => downloadVoice(),
@@ -82,6 +84,16 @@ describe("reading a customer's file", () => {
     expect(downloadVoice).not.toHaveBeenCalled();
     expect(stt).not.toHaveBeenCalled();
     expect(charge).not.toHaveBeenCalled();
+  });
+
+  it("tells the reading whether the shop is outside Iraq", async () => {
+    for (const [region, outside] of [["outside", true], ["iraq", false], [null, false]] as const) {
+      tenant.mockResolvedValueOnce({ region });
+      rows.length = 0;
+      rows.push(row({ audioUrl: "wa-media:123" }));
+      await readMessageFile("t1", "r1", "WA");
+      expect(sttOptions).toHaveBeenLastCalledWith({ outside });
+    }
   });
 
   it("hears a kept WhatsApp voice note once: charged, and its words stored on the row", async () => {

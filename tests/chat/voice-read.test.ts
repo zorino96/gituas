@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const rows: { id: string; externalMessageId: string; content: string; audioUrl: string | null; createdAt: Date }[] = [];
 const update = vi.fn(async () => ({}));
-vi.mock("@/lib/db", () => ({ db: { conversationMessage: { findMany: vi.fn(async () => rows), update: (...a: unknown[]) => update(...(a as [])) } } }));
+const tenant = vi.fn(async (): Promise<{ region: string | null } | null> => null);
+vi.mock("@/lib/db", () => ({ db: { conversationMessage: { findMany: vi.fn(async () => rows), update: (...a: unknown[]) => update(...(a as [])) }, tenant: { findUnique: () => tenant() } } }));
 const charge = vi.fn(async () => ({ ok: true, charged: true }));
 const refund = vi.fn(async () => undefined);
 vi.mock("@/lib/ai/render-spend", () => ({ chargeRender: () => charge(), refundRender: () => refund() }));
@@ -15,7 +16,8 @@ vi.mock("@/lib/shop/voice-note", () => ({ downloadMetaAudio: () => download(), v
 const stt = vi.fn(async () => ({ text: "ئەم تابلۆیە بە چەندە" }));
 // What the tries without words were paid, when `stt` answers nothing.
 let unheardUsd = 0;
-vi.mock("@/lib/voice/stt", () => ({ readAudio: async () => ({ heard: await stt(), unheardUsd }) }));
+const sttOptions = vi.fn();
+vi.mock("@/lib/voice/stt", () => ({ readAudio: async (...a: unknown[]) => (sttOptions(a[3]), { heard: await stt(), unheardUsd }) }));
 
 import { readVoiceNotes, storedWords, voiceText } from "@/lib/chat/voice-read";
 
@@ -110,6 +112,22 @@ describe("voice notes in the owner's chat", () => {
     charge.mockResolvedValueOnce({ ok: false, charged: false } as never);
     rows.push({ id: "r1", externalMessageId: "m1", content: "[audio]", audioUrl: "https://x.fbsbx.com/a", createdAt: new Date() });
     expect((await readVoiceNotes("t", ["m1"], later())).get("m1")?.state).toBe("later");
+  });
+
+  it("tells the reading whether the shop is outside Iraq", async () => {
+    for (const [row, outside] of [[{ region: "outside" }, true], [{ region: "iraq" }, false], [{ region: null }, false], [null, false]] as const) {
+      tenant.mockResolvedValueOnce(row);
+      rows.length = 0;
+      note();
+      await readVoiceNotes("t", ["m1"], later());
+      expect(sttOptions).toHaveBeenLastCalledWith({ outside });
+    }
+    // A region that cannot be read is Iraq, and the note is still heard.
+    tenant.mockRejectedValueOnce(new Error("db down"));
+    rows.length = 0;
+    note();
+    expect((await readVoiceNotes("t", ["m1"], later())).get("m1")?.state).toBe("heard");
+    expect(sttOptions).toHaveBeenLastCalledWith({ outside: false });
   });
 
   it("storedWords only takes real words", () => {

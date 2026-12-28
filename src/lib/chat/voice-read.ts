@@ -8,6 +8,7 @@ import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 import { takeMonthly } from "@/lib/ai/slots";
 import { downloadMetaAudio, voiceContent } from "@/lib/shop/voice-note";
 import { readAudio } from "@/lib/voice/stt";
+import { isOutsideShop } from "@/lib/workspace/outside";
 
 /** At most this many notes are transcribed in one chat step; older ones say they were not read yet. */
 export const VOICE_READS_PER_CALL = 3;
@@ -101,7 +102,8 @@ async function hear(tenantId: string, rowId: string, url: string): Promise<Voice
   if (!charge.ok) return { state: "later" };
   // Not charged: the same monthly stop as the files read for the AI apps.
   if (!charge.charged && !(await takeMonthly(tenantId, "file_speech_month", UNPAID_SPEECH_PER_MONTH))) return { state: "later" };
-  const { heard: t, unheardUsd } = await readAudio(got.audio, got.mime).catch(() => ({ heard: null, unheardUsd: 0 }));
+  const outside = await isOutsideShop(tenantId);
+  const { heard: t, unheardUsd } = await readAudio(got.audio, got.mime, process.env, { outside }).catch(() => ({ heard: null, unheardUsd: 0 }));
   if (!t?.text?.trim()) {
     // The note's price goes back, but what the tries without words were paid stays in the books.
     if (charge.charged) {

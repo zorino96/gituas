@@ -22,6 +22,7 @@ import { downloadVoiceOf, voiceContent, voiceSourceOf } from "@/lib/shop/voice-n
 import { STT_MAX_BYTES, readAudio } from "@/lib/voice/stt";
 import { inboxMedia, WA_MEDIA_CAPS } from "@/lib/whatsapp/media";
 import { mediaToken } from "@/lib/whatsapp/webhook";
+import { isOutsideShop } from "@/lib/workspace/outside";
 
 const MB = 1024 * 1024;
 /** A picture is sent to the AI app as it is up to this size (when its type is one the apps show); bigger ones are shrunk first. */
@@ -121,7 +122,8 @@ async function hear(tenantId: string, audio: Buffer, mime: string): Promise<stri
   const charge = await chargeRender(tenantId, "note");
   if (!charge.ok) return "nocredit";
   if (!charge.charged && !(await takeMonthly(tenantId, "file_speech_month", UNPAID_SPEECH_PER_MONTH))) return "nocredit";
-  const { heard: t, unheardUsd } = await readAudio(audio, mime).catch(() => ({ heard: null, unheardUsd: 0 }));
+  const outside = await isOutsideShop(tenantId);
+  const { heard: t, unheardUsd } = await readAudio(audio, mime, process.env, { outside }).catch(() => ({ heard: null, unheardUsd: 0 }));
   const words = t?.text?.trim();
   if (!words) {
     // The note's price goes back, but what the tries without words were paid stays in the books.
