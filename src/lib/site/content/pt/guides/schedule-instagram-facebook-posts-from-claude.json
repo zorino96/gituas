@@ -1,0 +1,107 @@
+{
+ "slug": "schedule-instagram-facebook-posts-from-claude",
+ "published": "2026-12-29",
+ "updated": "2026-12-29",
+ "title": "Agendar posts no Instagram e no Facebook com o Claude",
+ "metaTitle": "Agendar posts no Instagram com o Claude | Gituas",
+ "metaDescription": "Peça ao Claude para programar foto, vídeo, carrossel ou Story no Facebook e Instagram, de 10 minutos a 30 dias à frente. Fuso, limites e cancelamento.",
+ "answer": "Conecte a Página do Facebook ou o Instagram ao Gituas, adicione https://gituas.com/mcp no Claude, suba a imagem pelo seu link pessoal e diga ao Claude a legenda, as contas e o horário. Ele mostra tudo e programa o post depois do seu sim. O post pode ser marcado de 10 minutos a 30 dias à frente.",
+ "keyPoints": [
+  "Um horário sem fuso é lido no fuso do seu espaço de trabalho, o que aparece em Settings no aplicativo do Gituas.",
+  "Dá para programar Facebook e Instagram. O Claude não programa YouTube: isso é feito no aplicativo do Gituas. Programar TikTok vem em breve.",
+  "Você lista os posts na fila pelo Claude, mas cancela no aplicativo do Gituas.",
+  "Cada post programado conta na cota mensal de posts do seu plano."
+ ],
+ "sections": [
+  {
+   "h2": "O que você precisa",
+   "paragraphs": [
+    "Você precisa de uma Página do Facebook ou de uma conta profissional do Instagram conectada ao Gituas e de um aplicativo de IA com suporte a MCP, como o Claude. Adicione https://gituas.com/mcp como conector, entre no Gituas e clique em Allow, com a permissão de criar posts.",
+    "A foto ou o vídeo chegam ao Gituas pelo seu link pessoal de envio, não pelo chat. Peça o link ao Claude, abra e escolha o arquivo. O link funciona uma vez e dura 15 minutos, então um carrossel precisa de um link por arquivo. Foto para o Instagram precisa ser JPEG."
+   ]
+  },
+  {
+   "h2": "Programar um post em um pedido só",
+   "paragraphs": [
+    "Diga ao Claude o que publicar, onde e quando: por exemplo, programe esta foto na minha Página do Facebook e no Instagram amanhã às 19h, com legenda em português. O Claude é orientado a mostrar a legenda, as contas e o horário exato e a programar só depois do seu sim.",
+    "O horário pode ser de 10 minutos a 30 dias à frente. O Claude o escreve no formato ISO 8601, como 2027-01-20T19:00. Sem fuso, o Gituas lê no fuso do seu espaço de trabalho, que aparece em Settings no aplicativo. Para um horário em outro fuso, peça ao Claude para escrever com o deslocamento."
+   ]
+  },
+  {
+   "h2": "O que dá para programar",
+   "paragraphs": [
+    "Tudo o que você publica na hora, com estas regras:"
+   ],
+   "bullets": [
+    "Uma foto ou um vídeo, ou um carrossel de 2 a 10 arquivos em um só post.",
+    "Um Story, que dura 24 horas no Facebook e no Instagram, leva exatamente uma foto ou um vídeo e não tem legenda.",
+    "Um vídeo vertical de 3 a 90 segundos programado para o Facebook sai como Reel.",
+    "Uma opção para marcar o post como feito com IA, e a escolha da Página ou conta do Instagram quando há várias conectadas."
+   ]
+  },
+  {
+   "h2": "Ver a fila e cancelar",
+   "paragraphs": [
+    "Peça ao Claude para listar os posts programados. Ele mostra os que estão esperando, do mais próximo ao mais distante, e os que falharam nas duas últimas semanas, com horários no fuso do seu espaço de trabalho. Para cancelar, abra o aplicativo do Gituas: o Claude lista e cria posts programados, e é no aplicativo que você remove."
+   ]
+  },
+  {
+   "h2": "O que não dá para programar",
+   "paragraphs": [
+    "O Claude não programa envio de YouTube pelo Gituas: faça isso no aplicativo do Gituas, em Later, na tela de criar post. O guia de envio mostra os outros caminhos. Programar TikTok vem em breve: por enquanto o Claude prepara o post e entrega um link pessoal do TikTok cuja página mostra o horário que você escolheu, e você aperta Post lá. O WhatsApp não tem posts programados."
+   ]
+  },
+  {
+   "h2": "Escolha um horário bom para os seus seguidores",
+   "paragraphs": [
+    "O Claude consegue ler quando seus seguidores do Instagram estão online: a média de pessoas online em cada hora do dia e as três horas mais cheias. O Instagram só informa isso para contas com 100 seguidores ou mais, não para todas, e não diz o fuso dessas horas, então trate como aproximação.",
+    "Depois, faça a conta. Cada post programado entra na cota. O plano MCP grátis permite {mcpFree} posts por mês somando todas as plataformas; o MCP Unlimited não tem teto mensal, custa US${usd:MCP} por mês e já vem nos planos Pro e Max."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "Qual fuso vale para o horário programado?",
+   "a": "Um horário sem fuso vale no fuso do seu espaço de trabalho, mostrado em Settings no aplicativo do Gituas. Se você informar um deslocamento ou um Z, é ele que vale. As listas de posts programados também usam o fuso do espaço."
+  },
+  {
+   "q": "Com quanta antecedência posso programar?",
+   "a": "De 10 minutos a 30 dias à frente."
+  },
+  {
+   "q": "O Claude programa vídeo no TikTok ou no YouTube?",
+   "a": "Não. Programar TikTok vem em breve, e você aperta Post na página do TikTok. Envio ao YouTube é programado no aplicativo do Gituas, não pelo Claude."
+  },
+  {
+   "q": "Qual a diferença para programar dentro do Gituas?",
+   "a": "No aplicativo do Gituas, você programa na tela de criar post. Com o Claude, você faz isso em um chat. Nos dois casos o post aparece com os outros programados, e o cancelamento é no aplicativo."
+  }
+ ],
+ "related": [
+  "upload-to-youtube-from-claude",
+  "reply-to-instagram-comments-with-claude",
+  "answer-facebook-page-comments-with-claude"
+ ],
+ "steps": [
+  {
+   "name": "Conecte suas contas",
+   "text": "No Gituas, conecte a Página do Facebook ou a conta do Instagram."
+  },
+  {
+   "name": "Adicione o Gituas no Claude",
+   "text": "Adicione https://gituas.com/mcp como conector, entre no Gituas e clique em Allow."
+  },
+  {
+   "name": "Envie a foto ou o vídeo",
+   "text": "Peça ao Claude um link de envio, abra e escolha o arquivo."
+  },
+  {
+   "name": "Diga legenda, contas e horário",
+   "text": "Informe onde e quando. Acrescente o fuso se não for o do seu espaço de trabalho."
+  },
+  {
+   "name": "Diga sim",
+   "text": "O Claude programa o post. Peça a lista dos posts programados para conferir."
+  }
+ ]
+}

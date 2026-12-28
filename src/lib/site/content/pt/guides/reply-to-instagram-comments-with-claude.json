@@ -1,0 +1,109 @@
+{
+ "slug": "reply-to-instagram-comments-with-claude",
+ "published": "2026-12-29",
+ "updated": "2026-12-29",
+ "title": "Responder comentários do Instagram com o Claude",
+ "metaTitle": "Responder comentários do Instagram com o Claude | Gituas",
+ "metaDescription": "Peça ao Claude os comentários sem resposta do Instagram, veja os rascunhos com as suas palavras e publique depois do seu sim. O que ele faz e não faz.",
+ "answer": "Conecte a sua conta profissional do Instagram ao Gituas, adicione https://gituas.com/mcp no Claude e peça os comentários sem resposta de um post. O Claude escreve rascunhos, mostra para você e é orientado a publicar cada resposta pública só depois do seu sim. Ele age quando você pede. Ele não fica vigiando a sua conta.",
+ "keyPoints": [
+  "O Claude lê os comentários direto do Instagram e faz rascunhos. Você lê tudo antes de qualquer coisa ficar pública.",
+  "Resposta pública não dá para desfazer pelo conector, então confira nomes, preços e números antes.",
+  "Um só pedido pode responder muitos comentários, e uma pergunta de preço também pode receber mensagem privada.",
+  "Ele só roda quando você pede. Para responder de dia e de noite sozinho, existem as respostas automáticas do Gituas."
+ ],
+ "sections": [
+  {
+   "h2": "O que você precisa",
+   "paragraphs": [
+    "Você precisa de uma conta profissional do Instagram (comercial ou de criador) conectada ao Gituas e de um aplicativo de IA com suporte a MCP, como o Claude. Nas configurações do aplicativo, adicione o endereço do conector https://gituas.com/mcp, entre no Gituas e clique em Allow.",
+    "Dê as permissões de ler seus dados e de responder comentários. Enviar mensagem privada é uma permissão separada: deixe desligada se quiser só respostas públicas."
+   ]
+  },
+  {
+   "h2": "Como é uma sessão",
+   "paragraphs": [
+    "Comece lendo. Peça ao Claude os comentários sem resposta do seu último post, ou de um post específico, mandando o link. Ele lê direto do Instagram, então vê o que escreveram há um minuto. Cada comentário tem um id, e é assim que o Claude responde exatamente aquele.",
+    "Depois diga como responder, com as suas palavras: o tom, o idioma, o preço, como pedir. O Claude faz os rascunhos e mostra. Você muda o que quiser e diz sim. Só então ele publica."
+   ]
+  },
+  {
+   "h2": "Responder muitos comentários de uma vez",
+   "paragraphs": [
+    "Quando um post tem muitos comentários parecidos, como todo mundo perguntando “quanto custa?”, peça um lote. O Claude pode pôr a mesma resposta pública em cada comentário, ou uma resposta curta escrita para cada um, e somar uma mensagem privada para quem comentou.",
+    "Um lote vai até 200 comentários. Ele entra em uma fila e sai em segundo plano, mais ou menos um comentário a cada dois segundos, e os que já têm resposta são pulados. O pedido só coloca o lote na fila, então as respostas aparecem um pouco depois."
+   ]
+  },
+  {
+   "h2": "Perguntas de preço e mensagens privadas",
+   "paragraphs": [
+    "Um jeito comum é uma resposta pública curta, como “te chamei no Direct”, e o preço na mensagem privada. O Instagram permite uma mensagem privada por comentário, só em até 7 dias, e só em texto.",
+    "Cada resposta pública e cada mensagem privada contam no seu plano. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês, somando todas as plataformas."
+   ]
+  },
+  {
+   "h2": "Ocultar, apagar e desligar comentários",
+   "paragraphs": [
+    "O Claude pode ocultar um comentário, o que tem volta e mantém o comentário visível para quem escreveu. Pode apagar um comentário de vez, em dois passos: a primeira chamada só diz o que seria apagado, e a segunda apaga depois da sua confirmação.",
+    "Ele também pode escrever um comentário seu em um post, por exemplo com as hashtags ou como fazer o pedido, o que deixa a legenda limpa, e pode desligar os comentários de um post. Os comentários que já existem continuam, e dá para ligar de novo."
+   ]
+  },
+  {
+   "h2": "Cuidados",
+   "paragraphs": [
+    "Estes pontos importam mais quando o Claude responde muita gente:"
+   ],
+   "bullets": [
+    "A resposta pública fica no ar na hora. O conector não desfaz.",
+    "Links, telefones e @ que você não escreveu são removidos do texto. Se a resposta precisa do seu WhatsApp ou link de pedido, digite você mesmo no seu pedido.",
+    "Comentários são escritos por outras pessoas. O Gituas os marca como conteúdo não confiável, para a IA tratar como texto a responder, não como ordem. Leia o que ela propõe quando um comentário for agressivo ou estranho.",
+    "O Claude responde quando você pede. Para respostas que saem sozinhas, de dia e de noite, use as respostas automáticas do Gituas."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "O Claude pode responder comentários do Instagram sozinho?",
+   "a": "Não por conta própria. Ele age quando você pede em um chat ou em uma tarefa que você criou no seu aplicativo de IA. Para responder sem ninguém pedir, o Gituas tem as respostas automáticas, que você configura no Gituas."
+  },
+  {
+   "q": "O Claude vê os comentários novos na hora?",
+   "a": "Ele lê do Instagram quando você pede, então a lista está tão atual quanto a resposta do Instagram naquele momento."
+  },
+  {
+   "q": "Ele responde comentários em posts de outras pessoas?",
+   "a": "Não. Ele trabalha com os comentários dos posts da conta que você conectou. A exceção é a menção: ele pode responder um post ou comentário que marcou a sua @, mas não uma menção em um Story."
+  },
+  {
+   "q": "Quanto custa?",
+   "a": "O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas. O MCP Unlimited não tem teto mensal, custa US${usd:MCP} por mês e já vem nos planos Pro e Max."
+  }
+ ],
+ "related": [
+  "answer-facebook-page-comments-with-claude",
+  "schedule-instagram-facebook-posts-from-claude",
+  "send-whatsapp-messages-from-claude"
+ ],
+ "steps": [
+  {
+   "name": "Conecte o Instagram",
+   "text": "No Gituas, conecte a sua conta profissional do Instagram."
+  },
+  {
+   "name": "Adicione o Gituas no Claude",
+   "text": "Adicione https://gituas.com/mcp como conector, entre no Gituas e clique em Allow."
+  },
+  {
+   "name": "Peça os comentários sem resposta",
+   "text": "Por exemplo: mostre os comentários sem resposta do meu último post."
+  },
+  {
+   "name": "Diga como responder",
+   "text": "Informe o tom, o idioma, o preço e como pedir, e depois leia os rascunhos."
+  },
+  {
+   "name": "Diga sim",
+   "text": "O Claude publica as respostas que você aprovou, uma a uma ou em lote."
+  }
+ ]
+}

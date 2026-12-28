@@ -1,0 +1,478 @@
+{
+ "home": {
+  "definition": {
+   "id": "definition",
+   "term": "Gituas",
+   "alternateNames": [
+    "گیتواس",
+    "جيتواس"
+   ],
+   "text": "O Gituas é um assistente de redes sociais com IA para lojas e criadores de qualquer país. Ele publica e programa posts no Facebook, Instagram, TikTok, YouTube e canais do Telegram e responde comentários e mensagens, na web ou dentro do Claude e do ChatGPT. Imagens e anúncios em vídeo com IA são feitos no aplicativo do Gituas."
+  },
+  "blocks": [
+   {
+    "id": "what-does-gituas-do-for-a-shop",
+    "q": "O que o Gituas faz por uma loja?",
+    "a": "O Gituas publica e programa posts no Facebook, Instagram, TikTok, YouTube e canais do Telegram da loja, cria imagens com IA, responde comentários e mensagens em português e anota pedidos na conversa. No WhatsApp, responde dentro da janela de 24 horas. O que ele não entende vai para você.",
+    "speakable": true,
+    "list": {
+     "ordered": false,
+     "items": [
+      "Comentários: uma resposta pública curta e o preço no privado.",
+      "Mensagens diretas: respostas no idioma que o cliente usou.",
+      "Áudios e pedidos: nos planos pagos, o áudio do cliente vira texto, e os dados do pedido são anotados na conversa.",
+      "Vídeos e imagens: feitos com IA para os seus produtos, nos planos pagos (vídeos ainda sem versão em português).",
+      "Publicação: um post para Facebook, Instagram, TikTok, YouTube e canais do Telegram, com legendas e hashtags escritas com IA."
+     ]
+    },
+    "link": {
+     "path": "/mcp",
+     "label": "Veja as plataformas e ferramentas do Gituas"
+    }
+   },
+   {
+    "id": "gituas-outside-iraq",
+    "q": "Em quais países o Gituas funciona?",
+    "a": "Em qualquer país: o aplicativo, o chat e o conector MCP funcionam de qualquer lugar. Adicione https://gituas.com/mcp no Claude, conecte uma conta e peça para publicar, programar ou responder comentários. As respostas automáticas saem em português, espanhol, inglês, árabe e curdo. Os planos têm preço em dólar e são pagos pela Wayl.",
+    "link": {
+     "path": "/mcp",
+     "label": "Servidor MCP para Facebook, Instagram, TikTok, YouTube, WhatsApp e Telegram"
+    }
+   }
+  ],
+  "howTo": {
+   "name": "Como começar a usar o Gituas",
+   "description": "Três passos, de conectar a Página ou a conta até ligar as respostas automáticas.",
+   "steps": [
+    {
+     "name": "Conecte sua Página ou conta",
+     "text": "Conecte uma Página do Facebook ou uma conta profissional do Instagram (comercial ou de criador). Ela vira uma conta dentro do Gituas."
+    },
+    {
+     "name": "Cadastre o produto",
+     "text": "Ligue um produto a um post, com nome, fotos, preços e tamanhos, e escreva como o Gituas deve falar, inclusive sobre preço."
+    },
+    {
+     "name": "Ligue as respostas automáticas",
+     "text": "O comentário que pergunta o preço recebe uma resposta pública curta e os detalhes no privado. O que o Gituas não entende vai para você."
+    }
+   ]
+  }
+ },
+ "pricing": {
+  "blocks": [
+   {
+    "id": "how-much-does-gituas-cost",
+    "q": "Quanto custa o Gituas?",
+    "a": "O Gituas tem um plano grátis sem prazo, o Basic por US${usd:BASIC} por mês, o Pro por US${usd:PRO} e o Max por US${usd:MAX}, tudo em dólar. Cada plano pago inclui um crédito de IA mensal. O MCP, para usar o seu próprio aplicativo de IA, é um plano à parte de US${usd:MCP} por mês, incluído no Pro e no Max.",
+    "speakable": true
+   },
+   {
+    "id": "is-there-a-free-plan",
+    "q": "Existe plano grátis?",
+    "a": "Sim. O plano grátis não custa nada e não tem prazo. Ele inclui um teste com {trialOrders} pedidos ou {trialReplies} respostas de IA, o que acabar antes, e até {cap:FREE} contas por plataforma. Depois do teste, os recursos de IA pedem um plano pago ou uma recarga, e as respostas fixas e regras continuam respondendo.",
+    "speakable": true
+   },
+   {
+    "id": "what-does-mcp-cost",
+    "q": "Quanto custa o servidor MCP do Gituas?",
+    "a": "O MCP Free permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês, e a leitura é grátis até {mcpFreeReads} leituras de plataforma por dia. O MCP Unlimited não tem teto mensal de posts, respostas e mensagens. Ele custa US${usd:MCP} por mês e já vem no Pro e no Max.",
+    "table": {
+     "caption": "MCP Free e MCP Unlimited lado a lado",
+     "columns": [
+      "",
+      "MCP Free",
+      "MCP Unlimited"
+     ],
+     "rows": [
+      {
+       "head": "Preço",
+       "cells": [
+        "Grátis",
+        "US${usd:MCP} por mês"
+       ]
+      },
+      {
+       "head": "Posts por mês",
+       "cells": [
+        "{mcpFree}",
+        "Sem teto mensal"
+       ]
+      },
+      {
+       "head": "Respostas a comentários por mês",
+       "cells": [
+        "{mcpFreeReplies}",
+        "Sem teto mensal"
+       ]
+      },
+      {
+       "head": "Mensagens por mês",
+       "cells": [
+        "{mcpFreeMessages}",
+        "Sem teto mensal"
+       ]
+      },
+      {
+       "head": "Leituras das plataformas",
+       "cells": [
+        "Grátis até {mcpFreeReads} por dia",
+        "Sem limite diário"
+       ]
+      },
+      {
+       "head": "Incluído em",
+       "cells": [
+        "Grátis e Basic",
+        "Pro e Max"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "how-to-pay",
+    "q": "Como pago o Gituas?",
+    "a": "O pagamento é pela Wayl, com cartão (Visa, Mastercard ou outro cartão de crédito). O preço é definido em dólar, e a Wayl cobra o cartão em dinar iraquiano. Cada plano pago dura 30 dias. Se você não renovar, o espaço volta para o plano grátis, e o saldo de recarga continua lá.",
+    "speakable": true
+   }
+  ],
+  "howTo": {
+   "name": "Como pagar o Gituas com cartão",
+   "description": "Pague um plano no aplicativo do Gituas. A Wayl recebe o pagamento.",
+   "steps": [
+    {
+     "name": "Abra Plan and billing",
+     "text": "No aplicativo do Gituas, que está em inglês, abra Plan and billing e aperte o botão do plano que quer: Basic, Pro ou Max."
+    },
+    {
+     "name": "Confira o plano",
+     "text": "Na página de confirmação, confira o plano e o preço em dólar. Um plano pago vale por 30 dias."
+    },
+    {
+     "name": "Siga para o pagamento",
+     "text": "Aperte Continue to payment. Você vai para a página de pagamento da própria Wayl, em inglês, onde a cobrança é feita."
+    },
+    {
+     "name": "Pague com o cartão",
+     "text": "Na página da Wayl, escolha cartão (Visa, Mastercard ou outro cartão de crédito) e termine o pagamento."
+    },
+    {
+     "name": "Volte para o Gituas",
+     "text": "Quando o pagamento é concluído, o Gituas mostra que deu certo e o plano fica ativo. Se ainda aparecer pendente, atualize a página depois de alguns minutos."
+    }
+   ]
+  }
+ },
+ "about": {
+  "blocks": [
+   {
+    "id": "who-makes-gituas",
+    "q": "Quem faz o Gituas?",
+    "a": "O Gituas é um produto independente para quem vende. Não é feito, aprovado nem patrocinado pela Meta, TikTok, Telegram ou Google, e Facebook, Instagram, WhatsApp, TikTok, YouTube e Telegram são marcas de seus donos. Para falar com a equipe, escreva para hello@gituas.com ou chame o suporte no WhatsApp, em inglês, árabe ou curdo.",
+    "speakable": true
+   }
+  ]
+ },
+ "connect-ai": {
+  "blocks": [
+   {
+    "id": "connect-in-3-steps",
+    "q": "Como conecto o Claude ou o ChatGPT ao Instagram e ao Facebook?",
+    "a": "Adicione o endereço https://gituas.com/mcp no seu aplicativo de IA como conector personalizado, entre no Gituas com OAuth, conecte as contas, clique em Allow e peça com suas palavras, em português. Claude, ChatGPT, OpenCode e Claude Code funcionam, e você desconecta quando quiser em Settings.",
+    "list": {
+     "ordered": true,
+     "items": [
+      "Adicione https://gituas.com/mcp como conector personalizado no seu aplicativo de IA.",
+      "Entre no Gituas com OAuth, escolha contas e permissões e clique em Allow.",
+      "Peça com suas palavras, por exemplo: liste meus posts do Facebook desta semana."
+     ]
+    },
+    "link": {
+     "path": "/mcp",
+     "label": "Visão geral do servidor MCP"
+    }
+   }
+  ]
+ },
+ "mcp": {
+  "definition": {
+   "id": "definition",
+   "term": "Servidor MCP do Gituas",
+   "text": "Servidor MCP do Gituas é um endereço, https://gituas.com/mcp, que deixa um aplicativo de IA como o Claude ou o ChatGPT ler e agir nas contas de Facebook, Instagram, TikTok, YouTube, WhatsApp e Telegram que você conectou, só com as permissões que você der."
+  },
+  "blocks": [
+   {
+    "id": "what-is-an-mcp-server",
+    "q": "O que é um servidor MCP?",
+    "a": "Um servidor MCP é um serviço que deixa um aplicativo de IA usar ferramentas de fora pelo MCP, o Model Context Protocol, um padrão aberto. Nas redes sociais, isso quer dizer que o Claude ou o ChatGPT pode listar seus comentários, ler seus números ou publicar um post nas contas que você conectou.",
+    "speakable": true
+   },
+   {
+    "id": "ai-asks-before-posting",
+    "q": "A IA publica sem a minha aprovação?",
+    "a": "Não deveria. O Gituas orienta o aplicativo de IA a mostrar o texto exato e esperar o seu sim antes de algo público ou enviado a um cliente. Apagar ou editar um post publicado pede uma segunda confirmação. Links, telefones e @ que você não escreveu são removidos. O chat do aplicativo age na hora, mas pergunta antes de remover.",
+    "speakable": true
+   },
+   {
+    "id": "what-can-the-ai-do-on-each-platform",
+    "q": "O que um aplicativo de IA faz em cada plataforma?",
+    "a": "No Facebook e no Instagram, um aplicativo de IA pode publicar, programar, ler e responder comentários, enviar mensagens privadas e ler resultados. No WhatsApp, trabalha com modelos, mensagens e avisos de pedido; no TikTok, prepara um post que você finaliza; e no YouTube, envia vídeos. A tabela mostra cada plataforma.",
+    "table": {
+     "caption": "O que um aplicativo de IA faz em cada plataforma",
+     "columns": [
+      "Plataforma",
+      "Publicar",
+      "Comentários",
+      "Mensagens",
+      "Números"
+     ],
+     "rows": [
+      {
+       "head": "Facebook",
+       "cells": [
+        "Posts, Stories, agendamento; editar ou apagar um post",
+        "Ler, responder, ocultar, curtir",
+        "Respostas no Messenger e respostas privadas, em até 24 horas",
+        "Estatísticas da Página"
+       ]
+      },
+      {
+       "head": "Instagram",
+       "cells": [
+        "Fotos, Reels, Stories, carrosséis, agendamento",
+        "Ler, responder, ocultar, apagar, desligar em um post",
+        "Direct em até 24 horas; respostas a menções",
+        "Posts, Stories, perfil, horários dos seguidores online"
+       ]
+      },
+      {
+       "head": "WhatsApp",
+       "cells": [
+        "Não publica; QR code e link de pedido",
+        "Não há",
+        "Mensagens na janela de 24 horas, modelos, avisos de pedido",
+        "Saúde do número e estatísticas de mensagens"
+       ]
+      },
+      {
+       "head": "TikTok",
+       "cells": [
+        "Prepara um post que você finaliza; agendamento em breve",
+        "Não há no servidor",
+        "Não há no servidor",
+        "Status do post, regras da conta, plano de impulsionamento"
+       ]
+      },
+      {
+       "head": "YouTube",
+       "cells": [
+        "Envios com miniatura; agendamento no aplicativo do Gituas",
+        "Não há no servidor",
+        "Não há no servidor",
+        "Visualizações, curtidas e comentários por vídeo"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "mcp/facebook": {
+  "definition": {
+   "id": "definition",
+   "term": "Servidor MCP do Facebook",
+   "text": "Servidor MCP do Facebook, do Gituas, deixa o Claude ou o ChatGPT trabalhar com a Página que você conectou: listar e editar posts, publicar e programar, ler e responder comentários e configurar o Messenger; a IA é orientada a pedir o seu sim antes de algo público."
+  },
+  "blocks": [
+   {
+    "id": "what-can-claude-do-on-a-facebook-page",
+    "q": "O que o Claude ou o ChatGPT faz em uma Página do Facebook?",
+    "a": "Pelo servidor MCP do Gituas, o Claude ou o ChatGPT lista os posts da Página, publica ou programa um post, lê e responde comentários, envia mensagens privadas a quem escreveu antes e edita ou apaga um post publicado. O Gituas orienta a IA a esperar o seu sim antes de algo público ou enviado a um cliente.",
+    "speakable": true
+   }
+  ]
+ },
+ "mcp/instagram": {
+  "definition": {
+   "id": "definition",
+   "term": "Servidor MCP do Instagram",
+   "text": "Servidor MCP do Instagram, do Gituas, deixa o Claude ou o ChatGPT trabalhar com a conta profissional que você conectou: publicar fotos, Reels e Stories, ler comentários e menções, responder e ver como vão os posts; a IA é orientada a perguntar antes de publicar."
+  },
+  "blocks": [
+   {
+    "id": "chatgpt-claude-post-instagram",
+    "q": "O ChatGPT ou o Claude consegue postar no Instagram?",
+    "a": "Sim. Depois de conectar uma conta profissional do Instagram ao Gituas e adicionar o endereço MCP no ChatGPT ou no Claude, a IA publica foto, Reel ou Story de 24 horas. O Gituas orienta a IA a mostrar a legenda e as configurações antes e só publicar depois do seu sim.",
+    "speakable": true
+   }
+  ]
+ },
+ "mcp/whatsapp": {
+  "definition": {
+   "id": "definition",
+   "term": "Servidor MCP do WhatsApp",
+   "text": "Servidor MCP do WhatsApp, do Gituas, deixa o Claude ou o ChatGPT trabalhar com o número do WhatsApp Business que você conectou: cuidar dos modelos, enviar mensagens e avisos de pedido e ver a saúde do número, um cliente por vez."
+  },
+  "blocks": [
+   {
+    "id": "whatsapp-after-24-hours-mcp",
+    "q": "Um aplicativo de IA pode escrever a clientes no WhatsApp depois de 24 horas?",
+    "a": "Só com um modelo de mensagem aprovado, e só para quem escreveu antes para o seu número. Até 24 horas depois da última mensagem do cliente, um aplicativo de IA pelo servidor MCP do Gituas envia uma mensagem normal. Fora dessa janela, ele lista os modelos e envia um aprovado, a um cliente por vez.",
+    "speakable": true
+   }
+  ]
+ },
+ "mcp/tiktok": {
+  "definition": {
+   "id": "definition",
+   "term": "Servidor MCP do TikTok",
+   "text": "Servidor MCP do TikTok, do Gituas, deixa o Claude ou o ChatGPT trabalhar com a conta que você conectou: listar posts, ler as regras da conta e o status de um post, montar um plano de impulsionamento e preparar um post que você finaliza no TikTok."
+  },
+  "blocks": [
+   {
+    "id": "can-ai-post-to-tiktok",
+    "q": "O Claude ou o ChatGPT consegue postar no TikTok por mim?",
+    "a": "Sozinho, não. Pelo servidor MCP do Gituas, um aplicativo de IA prepara o post e escreve a legenda, e depois entrega um link pessoal de uso único que funciona por uns 15 minutos. Você confere as configurações e aperta Post na página do próprio TikTok. Programar no TikTok vem em breve.",
+    "speakable": true
+   }
+  ]
+ },
+ "mcp/youtube": {
+  "definition": {
+   "id": "definition",
+   "term": "Servidor MCP do YouTube",
+   "text": "Servidor MCP do YouTube, do Gituas, deixa o Claude ou o ChatGPT trabalhar com o canal que você conectou: enviar um vídeo com título, descrição e privacidade, definir a miniatura e ler visualizações, curtidas e comentários; a IA é orientada a perguntar antes."
+  },
+  "blocks": [
+   {
+    "id": "can-ai-upload-to-youtube",
+    "q": "O Claude ou o ChatGPT consegue enviar um vídeo ao YouTube?",
+    "a": "Sim. Pelo servidor MCP do Gituas, um aplicativo de IA envia um vídeo ao seu canal com título, descrição, privacidade pública, não listada ou privada e a resposta sobre ser para crianças. Você sobe o arquivo uma vez por um link pessoal, e a IA é orientada a enviar só depois que você confirmar.",
+    "speakable": true
+   }
+  ]
+ },
+ "mcp/telegram": {
+  "definition": {
+   "id": "definition",
+   "term": "Servidor MCP do Telegram",
+   "text": "Servidor MCP do Telegram, do Gituas, deixa o Claude ou o ChatGPT trabalhar com o bot que você conectou: ler as conversas, responder clientes, publicar e programar posts nos seus canais e mudar o perfil do bot."
+  },
+  "blocks": [
+   {
+    "id": "telegram-mcp-abilities",
+    "q": "O que um aplicativo de IA faz no meu Telegram pelo Gituas?",
+    "a": "Um aplicativo de IA lista as conversas do bot e responde um cliente com texto, foto, vídeo, arquivo, botões ou um ponto no mapa. Nos seus canais, publica, programa, edita, apaga e fixa posts e envia enquetes. Também muda o perfil do bot. Ele é orientado a esperar o seu sim antes de publicar ou enviar.",
+    "speakable": true
+   },
+   {
+    "id": "telegram-mcp-token",
+    "q": "O aplicativo de IA recebe o token do meu bot do Telegram?",
+    "a": "Não. O token é colado só na página do Telegram do aplicativo do Gituas, onde fica guardado criptografado. Ele nunca é digitado em um chat nem passa pelo MCP, e as ferramentas do Telegram não precisam dele. Se um token vazar, revogue no @BotFather e cole o novo nessa página.",
+    "speakable": true
+   },
+   {
+    "id": "telegram-mcp-owner-alerts",
+    "q": "Posso receber alertas da loja no meu próprio Telegram?",
+    "a": "Sim. Um aplicativo de IA cria um link de uso único que liga o seu Telegram ao bot e mostra ou muda os alertas. Você mesmo aperta Start. Depois o bot manda uma mensagem curta quando uma conversa espera você, chega um pedido, uma conta para de funcionar ou o plano acaba.",
+    "speakable": true
+   }
+  ]
+ },
+ "guides/answer-facebook-page-comments-with-claude": {
+  "blocks": [
+   {
+    "id": "answer-facebook-page-comments",
+    "q": "Como responder comentários da Página do Facebook com o Claude?",
+    "a": "Conecte a sua Página do Facebook ao Gituas e adicione https://gituas.com/mcp no Claude. Peça a lista de comentários sem resposta, diga o idioma e o preço e leia os rascunhos. O Claude é orientado a responder, curtir ou ocultar só depois do seu sim, e age quando você pede.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Conecte a sua Página no Gituas.",
+      "Adicione o conector no Claude.",
+      "Peça os comentários sem resposta.",
+      "Leia os rascunhos e diga sim."
+     ]
+    }
+   }
+  ]
+ },
+ "guides/reply-to-instagram-comments-with-claude": {
+  "blocks": [
+   {
+    "id": "reply-to-instagram-comments-with-claude",
+    "q": "Como responder comentários do Instagram com o Claude?",
+    "a": "Conecte a sua conta profissional do Instagram ao Gituas e adicione https://gituas.com/mcp no Claude. Peça os comentários sem resposta de um post, diga ao Claude como responder e leia os rascunhos. Ele é orientado a publicar uma resposta pública só depois do seu sim, e age quando você pede.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Conecte o Instagram no Gituas.",
+      "Adicione o conector no Claude e clique em Allow.",
+      "Peça os comentários sem resposta de um post.",
+      "Leia os rascunhos e diga sim."
+     ]
+    }
+   }
+  ]
+ },
+ "guides/schedule-instagram-facebook-posts-from-claude": {
+  "blocks": [
+   {
+    "id": "schedule-instagram-facebook-posts",
+    "q": "Como agendar um post no Instagram ou no Facebook com o Claude?",
+    "a": "Conecte a Página ou o Instagram ao Gituas e adicione https://gituas.com/mcp no Claude. Suba a imagem pelo seu link pessoal e diga ao Claude a legenda, as contas e o horário. Sem fuso informado, vale o do seu espaço de trabalho. Ele programa depois do seu sim, de 10 minutos a 30 dias à frente.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Conecte suas contas no Gituas.",
+      "Envie a foto ou o vídeo pelo seu link de envio.",
+      "Diga ao Claude a legenda, as contas e o horário.",
+      "Confira os detalhes e diga sim."
+     ]
+    }
+   }
+  ]
+ },
+ "guides/send-whatsapp-messages-from-claude": {
+  "blocks": [
+   {
+    "id": "send-whatsapp-messages-from-claude",
+    "q": "Como mandar mensagem no WhatsApp a um cliente pelo Claude?",
+    "a": "Conecte o seu número do WhatsApp Business ao Gituas e adicione https://gituas.com/mcp no Claude. Peça as conversas que esperam resposta e diga o que escrever para um cliente. Uma mensagem livre só sai até 24 horas depois da última mensagem dele. Depois disso, só um modelo aprovado.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Conecte o WhatsApp no Gituas.",
+      "Peça ao Claude as conversas que esperam resposta.",
+      "Descreva a mensagem e confira a janela.",
+      "Leia o texto final e diga sim."
+     ]
+    }
+   }
+  ]
+ },
+ "guides/upload-to-youtube-from-claude": {
+  "blocks": [
+   {
+    "id": "upload-to-youtube-from-claude",
+    "q": "Como enviar um vídeo ao YouTube pelo Claude?",
+    "a": "Conecte o seu canal do YouTube ao Gituas e adicione https://gituas.com/mcp no Claude. Peça o link de envio, suba o vídeo uma vez e peça ao Claude para enviá-lo com título, privacidade e a resposta sobre crianças. Para publicar depois, programe no aplicativo do Gituas ou use uma tarefa agendada no seu aplicativo de IA.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Conecte o seu canal no Gituas.",
+      "Adicione o conector no Claude.",
+      "Envie o vídeo pelo seu link de envio.",
+      "Confira o título e as configurações e diga sim."
+     ]
+    }
+   }
+  ]
+ }
+}

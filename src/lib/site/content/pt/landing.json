@@ -1,0 +1,197 @@
+{
+ "metaTitle": "Gituas: responde “quanto custa?” no Instagram e anota pedidos",
+ "metaDescription": "Robô para loja pequena: responde “quanto custa?” nos comentários e no Direct, anota pedidos e programa posts. Funciona com Claude e ChatGPT. Plano grátis.",
+ "h1": "Gituas, o assistente de IA para o Facebook, Instagram, TikTok, YouTube, WhatsApp e Telegram da sua loja",
+ "lead": "Perguntam “quanto custa?” o dia inteiro? O Gituas é um assistente de redes sociais com IA para lojas pequenas e criadores. Ele publica e programa posts no Facebook, Instagram, TikTok, YouTube e canais do Telegram, cria imagens com IA, responde comentários e mensagens em português e anota pedidos. Use pela web ou peça ao Claude ou ao ChatGPT para cuidar das redes com você: escrever o post, programar, responder os comentários. Quem comenta “quanto custa?” recebe uma resposta pública curta, e o preço e os detalhes chegam no privado, em geral em cerca de meio minuto, de dia ou de noite.",
+ "definition": "O Gituas é um assistente de redes sociais com IA para lojas e criadores, e funciona em qualquer país. Ele publica e programa posts no Facebook, Instagram, TikTok, YouTube e canais do Telegram, cria imagens e anúncios em vídeo com IA, responde comentários e mensagens e anota pedidos. Funciona na web e dentro do Claude e do ChatGPT. No WhatsApp, responde dentro da janela de 24 horas.",
+ "mcpBlock": {
+  "title": "Comande pelo Claude ou pelo ChatGPT",
+  "body": "Adicione um endereço, entre na sua conta e peça com suas palavras, em português: programe os posts da semana, responda meus comentários, escreva a legenda deste vídeo. O Claude e o ChatGPT são orientados a mostrar cada post e esperar o seu sim."
+ },
+ "steps": [
+  {
+   "title": "Conecte sua Página ou conta",
+   "body": "Conecte uma Página do Facebook ou uma conta profissional do Instagram (comercial ou de criador). Ela vira uma conta dentro do Gituas."
+  },
+  {
+   "title": "Cadastre o produto",
+   "body": "Ligue um produto a um post, com nome, fotos, preços e tamanhos, e escreva como o Gituas deve falar, inclusive sobre preço."
+  },
+  {
+   "title": "Ligue as respostas automáticas",
+   "body": "O comentário que pergunta o preço recebe uma resposta pública curta e os detalhes no privado. As mensagens que o Gituas não entende vão para você."
+  }
+ ],
+ "features": [
+  {
+   "title": "Respostas automáticas nos comentários",
+   "body": "Um comentário como “quanto custa?” recebe uma resposta pública curta, e o preço e os detalhes vão no privado, em geral em cerca de meio minuto, no Facebook e no Instagram. A resposta usa o produto que você ligou ao post."
+  },
+  {
+   "title": "Responde o Direct e o Messenger",
+   "body": "Responde no idioma do cliente (português, espanhol, inglês, árabe ou curdo), no seu tom e com as suas palavras. São respostas escritas por IA, contadas à parte das respostas automáticas. O preço vem só dos dados do seu produto: uma resposta com um número que não dá para confirmar vai para você, e não para o cliente. Pechincha, reclamação e mensagem confusa também vão para você."
+  },
+  {
+   "title": "Entende áudios",
+   "body": "Os áudios que os clientes mandam no Instagram, no Messenger e no Telegram viram texto e são respondidos (planos pagos). O que não fica claro é marcado para você, nunca adivinhado."
+  },
+  {
+   "title": "Anota pedidos na conversa",
+   "body": "Pergunta passo a passo o nome, o telefone, o endereço completo e o produto ou tamanho, e guarda os pedidos em uma lista por status. Serve para pagamento na entrega e para pedido pago antes, e você copia o texto para mandar ao entregador."
+  },
+  {
+   "title": "Deixa a página limpa",
+   "body": "Oculta spam e comentários repetidos, e pode curtir comentários."
+  },
+  {
+   "title": "Anúncios em vídeo com IA",
+   "body": "Nos planos pagos, a IA escreve o roteiro de um anúncio curto na vertical e monta o vídeo com as fotos do seu produto e o seu logo. Atenção: ainda não oferecemos narração nem vídeo com IA em português. Hoje os vídeos saem em inglês, árabe ou curdo."
+  },
+  {
+   "title": "Imagens com IA",
+   "body": "Nos planos pagos, uma ideia curta vira uma imagem de propaganda do seu produto. Você pode anexar fotos de referência, e uma etapa opcional melhora a ideia antes de a imagem ser criada."
+  },
+  {
+   "title": "Publicar e programar posts",
+   "body": "Publique uma vez no Facebook, Instagram, TikTok, YouTube e canais do Telegram, na hora ou com data marcada, com legendas e hashtags escritas com IA. No Claude ou no ChatGPT, você pede a legenda em português. O TikTok tem regras próprias, então você aprova cada post do TikTok."
+  },
+  {
+   "title": "Dicas para impulsionar",
+   "body": "Diz qual post vale a pena impulsionar, em qual plataforma, para quais cidades, idades e interesses, e com quanto por dia. Cidades e interesses são aprendidos com os pedidos e comentários públicos dos seus próprios clientes, em grupo e nunca pessoa por pessoa. A faixa de idade vem dos seus seguidores do Instagram, quando o Instagram informa; senão, de uma faixa típica da plataforma. O anúncio você compra nas ferramentas da própria Meta."
+  },
+  {
+   "title": "Números da loja",
+   "body": "Mensagens, comentários, pedidos, seguidores e alcance das últimas semanas em um só lugar."
+  },
+  {
+   "title": "Assistente dentro do aplicativo",
+   "body": "No assistente do aplicativo, que está em inglês por enquanto, você escreve o que quer, como “post this tomorrow at 7” (publique isto amanhã às 7). Ele faz na hora e conta o que fez, e pede confirmação antes de apagar um post ou produto, desconectar uma conta ou bloquear alguém no WhatsApp ou no Telegram. Ele não paga, não troca seu plano, não mexe em senha nem conecta conta sozinho."
+  },
+  {
+   "title": "Idiomas, link de pedido no WhatsApp e pagamento",
+   "body": "O aplicativo está em inglês, árabe e curdo (sorani); em português, ainda não. Um link de pedido no WhatsApp, com o seu número e uma mensagem pronta, entra nas respostas e nos posts. Os planos têm preço em dólar e são pagos com cartão (Visa, Mastercard ou outro cartão de crédito) pela Wayl, que cobra em dinar iraquiano."
+  }
+ ],
+ "audience": [
+  {
+   "title": "Lojas no Instagram e no Facebook",
+   "body": "Quem responde todo dia as mesmas perguntas de preço, frete e tamanho, como uma loja de roupas em Curitiba ou uma doceria em Recife."
+  },
+  {
+   "title": "Equipes sem ninguém à noite",
+   "body": "Negócios que recebem comentários e mensagens depois que a equipe já foi para casa."
+  },
+  {
+   "title": "Quem vende pelo Direct",
+   "body": "Quem anota pedido com telefone e endereço e quer tudo em uma lista por status. O pagamento na entrega é uma das formas de receber."
+  },
+  {
+   "title": "Quem cuida de várias contas",
+   "body": "Por plataforma (Facebook, Instagram, TikTok, YouTube), um espaço de trabalho conecta até {cap:FREE} contas nos planos grátis e Basic, {cap:PRO} no Pro e {cap:MAX} no Max, conforme o plano do espaço."
+  }
+ ],
+ "market": {
+  "title": "Vender pelas redes sociais e onde o Gituas entra",
+  "paragraphs": [
+   "Numa loja pequena, a venda costuma sair de um post para os comentários e o Direct, depois para o WhatsApp, e termina em um pedido.",
+   "As mesmas perguntas voltam todo dia: quanto custa, quanto é o frete, tem no tamanho M, qual o endereço. Muita loja põe o WhatsApp na bio e responde o resto na mão.",
+   "O Gituas fica no começo desse caminho. Ele responde o comentário e o Direct, anota os dados do pedido e entrega um texto pronto para você mandar ao entregador. Também responde em um número do WhatsApp Business conectado, dentro da regra das 24 horas do WhatsApp, e o link de pedido continua nas respostas e nos posts. Para conectar, o Gituas precisa de uma Página do Facebook, uma conta profissional do Instagram ou um número do WhatsApp Business. Funciona em qualquer país (veja abaixo)."
+  ]
+ },
+ "pricing": {
+  "title": "Preços do Gituas: comece grátis, depois a partir de US${usd:BASIC}",
+  "intro": "O plano grátis não tem prazo e traz um teste com {trialOrders} pedidos ou {trialReplies} respostas de IA (o que acabar antes). O Basic custa US${usd:BASIC} por mês, o Pro US${usd:PRO} e o Max US${usd:MAX}, pagos pela Wayl. Cada plano pago inclui um crédito de IA mensal: no Basic, cerca de {replies:BASIC} respostas de IA ou cerca de {videos:BASIC} vídeos de IA; no Pro, cerca de {replies:PRO} respostas ou cerca de {videos:PRO} vídeos; e no Max, cerca de {replies:MAX} respostas ou cerca de {videos:MAX} vídeos. É um único orçamento, então é uma coisa ou outra, não as duas somadas (os vídeos ainda não saem em português). Pacotes de recarga de US${topup:MIN} a US${topup:MAX} não vencem. O MCP, para usar o seu próprio aplicativo de IA, é à parte: o grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês, com leitura grátis até {mcpReadsPerDay} leituras de plataforma por dia, e o MCP Unlimited custa US${usd:MCP} por mês.",
+  "note": "Cada plano pago inclui um crédito de IA mensal, mostrado como cerca de {replies:BASIC} respostas ou cerca de {videos:BASIC} vídeos no Basic, e mais no Pro e no Max. Respostas e vídeos mais longos gastam mais."
+ },
+ "faq": [
+  {
+   "q": "Em quais países o Gituas funciona?",
+   "a": "Em qualquer país: o aplicativo, o chat e o conector MCP funcionam de qualquer lugar. As respostas automáticas saem em português, espanhol, inglês, árabe e curdo, e os planos têm preço em dólar. Para começar, adicione https://gituas.com/mcp no Claude ou no ChatGPT e conecte uma conta."
+  },
+  {
+   "q": "Em que idiomas o Gituas responde?",
+   "a": "As respostas automáticas saem em português, espanhol, inglês, árabe e curdo, no idioma que o cliente usou. Pelo Claude, ChatGPT ou outro aplicativo de IA, você escreve posts e respostas em qualquer idioma. O preço vem só dos dados do seu produto: uma resposta com um número que não dá para confirmar vai para você, e não para o cliente."
+  },
+  {
+   "q": "O Gituas responde no WhatsApp automaticamente?",
+   "a": "Sim, em um número do WhatsApp Business conectado, dentro da regra das 24 horas do WhatsApp: a mensagem do cliente abre uma janela de 24 horas para responder. O link de pedido no WhatsApp, com o seu número e a mensagem pronta, também continua."
+  },
+  {
+   "q": "O Gituas funciona com o Telegram?",
+   "a": "Sim, em qualquer país. Você mesmo cria um bot no @BotFather e cola o token na página do Telegram do aplicativo, nunca em um chat. Depois o Gituas responde os clientes que escrevem ao bot, lê os áudios e as fotos deles nos planos pagos, publica nos seus canais, programa posts e envia avisos de pedido. O Telegram não informa visualizações nem confirmação de leitura, então o Gituas não mostra."
+  },
+  {
+   "q": "Quanto custa o Gituas?",
+   "a": "O plano grátis não custa nada e não tem prazo. O Basic é US${usd:BASIC} por mês, o Pro US${usd:PRO} e o Max US${usd:MAX}, cada um com um crédito de IA mensal. O MCP Unlimited é US${usd:MCP} por mês e já vem no Pro e no Max. Os preços são em dólar, e a Wayl cobra no cartão (Visa, Mastercard ou outro cartão de crédito), em dinar iraquiano."
+  },
+  {
+   "q": "E se o Gituas não entender uma mensagem?",
+   "a": "Ele passa a conversa para você. Reclamação, ofensa, pechincha e mensagem confusa vão para uma lista do que precisa de você, em vez de receber um chute."
+  },
+  {
+   "q": "O Gituas pode passar um preço errado?",
+   "a": "Só se o preço nos dados do produto ou nas instruções estiver errado. O Gituas tira os preços de lá e confere cada número da resposta antes de enviar; uma resposta com qualquer outro número é descartada e passada para você. Mantenha os dados do produto em dia."
+  },
+  {
+   "q": "O Gituas entende áudio?",
+   "a": "Sim, nos planos pagos, no Instagram, no Messenger e no Telegram. O que não fica claro é marcado para você, nunca adivinhado."
+  },
+  {
+   "q": "Do que o Gituas precisa para funcionar?",
+   "a": "De uma Página do Facebook ou de uma conta profissional do Instagram (comercial ou de criador) conectada ao Gituas. As regras da Meta valem, inclusive a janela de 24 horas para mensagens diretas."
+  },
+  {
+   "q": "O Gituas compra anúncios da Meta por mim?",
+   "a": "Não. Ele dá dicas do que impulsionar, e você compra o anúncio nas ferramentas da própria Meta, pagando à Meta com um cartão que ela aceite."
+  },
+  {
+   "q": "O Gituas faz anúncios em vídeo?",
+   "a": "Sim, mas ainda não em português: hoje o roteiro e a voz saem em inglês, árabe ou curdo. O vídeo curto na vertical é montado com as fotos do seu produto e o seu logo. O que dá para fazer depende do plano: no Basic, Pro e Max, o limite é o crédito de IA do plano."
+  },
+  {
+   "q": "O Gituas segue as regras de mensagens da Meta?",
+   "a": "Sim. Uma empresa só pode mandar mensagem livre até 24 horas depois da última mensagem do cliente, e uma única resposta privada por comentário, em até 7 dias. O Gituas segue essas regras; consulte a documentação da Meta para ver as atuais."
+  },
+  {
+   "q": "E se o meu cliente escrever em espanhol?",
+   "a": "O Gituas responde em espanhol. A resposta automática vai no idioma em que o cliente escreveu: português, espanhol, inglês, árabe ou curdo."
+  },
+  {
+   "q": "O Gituas é da Meta, TikTok, Telegram ou Google?",
+   "a": "Não. O Gituas é um produto independente. Não é feito, aprovado nem patrocinado pela Meta, TikTok, Telegram ou Google. Facebook, Instagram, WhatsApp, TikTok, YouTube e Telegram são marcas de seus donos."
+  },
+  {
+   "q": "Do que eu preciso para começar?",
+   "a": "De uma Página do Facebook, uma conta profissional do Instagram, um número do WhatsApp Business ou um bot do Telegram criado por você no @BotFather; para só publicar, basta uma conta do TikTok ou um canal do YouTube. O aplicativo, os e-mails e a página de pagamento estão em inglês por enquanto."
+  },
+  {
+   "q": "Como falo com o Gituas?",
+   "a": "Escreva para hello@gituas.com ou fale com o suporte dentro do aplicativo. O suporte atende em inglês, árabe ou curdo."
+  }
+ ],
+ "closing": {
+  "title": "Comece grátis",
+  "body": "Conecte uma Página do Facebook ou uma conta do Instagram no plano grátis e veja como o Gituas responde o próximo comentário. Passe para um plano pago quando precisar de mais posts, vídeos ou imagens."
+ },
+ "outside": {
+  "title": "Funciona em qualquer país",
+  "paragraphs": [
+   "O aplicativo, o chat e o conector MCP funcionam de qualquer lugar. Uma loja ou um criador no Brasil, em Portugal ou em outro país conecta contas do Facebook, Instagram, YouTube, TikTok, WhatsApp ou Telegram e usa o Claude ou outro aplicativo de IA para publicar, programar posts e responder comentários.",
+   "Bom saber: as respostas automáticas, aquelas que saem sem ninguém abrir um chat, são escritas em português, espanhol, inglês, árabe e curdo. O aplicativo, os e-mails e a página de pagamento estão em inglês por enquanto. Os planos têm preço em dólar e são pagos com cartão pela Wayl, que cobra em dinar iraquiano."
+  ],
+  "steps": [
+   {
+    "title": "Adicione o Gituas no Claude",
+    "body": "Adicione o endereço do conector, https://gituas.com/mcp, nas configurações do Claude, entre no Gituas e clique em Allow (permitir)."
+   },
+   {
+    "title": "Conecte uma conta",
+    "body": "Peça ao Claude um link de conexão e conecte a sua Página do Facebook, o Instagram, o YouTube, o TikTok, o WhatsApp ou o Telegram."
+   },
+   {
+    "title": "Publique",
+    "body": "Peça ao Claude para escrever e publicar um post, responder comentários ou programar um post. O Claude é orientado a mostrar o texto e esperar o seu sim antes."
+   }
+  ]
+ }
+}

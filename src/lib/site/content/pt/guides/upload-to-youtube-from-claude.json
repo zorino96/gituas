@@ -1,0 +1,110 @@
+{
+ "slug": "upload-to-youtube-from-claude",
+ "published": "2026-12-29",
+ "updated": "2026-12-29",
+ "title": "Enviar vídeos ao YouTube pelo Claude",
+ "metaTitle": "Enviar vídeos ao YouTube pelo Claude | Gituas",
+ "metaDescription": "O Claude envia um vídeo ao seu canal do YouTube com título, privacidade e a opção para crianças. Como programar e o que dizem as regras de produção em massa.",
+ "answer": "Conecte o seu canal do YouTube ao Gituas e adicione https://gituas.com/mcp no Claude. Suba o vídeo pelo seu link pessoal de envio e peça ao Claude para enviá-lo com título, descrição e privacidade. O conector não programa envios: escolha um horário no aplicativo do Gituas ou use uma tarefa agendada no seu aplicativo de IA.",
+ "keyPoints": [
+  "O vídeo só chega ao Gituas por um envio: o seu link pessoal funciona uma vez e dura 15 minutos. Depois, o Claude usa o id de mídia do vídeo.",
+  "Todo envio precisa de um título de até 100 caracteres, uma privacidade e a resposta sobre ser feito para crianças.",
+  "O Claude não consegue deixar um envio do YouTube para depois pelo Gituas. Programe no aplicativo do Gituas, use uma tarefa agendada no seu aplicativo de IA ou envie como privado e marque a data no YouTube Studio.",
+  "O Gituas não faz o canal ganhar dinheiro. Quem decide são as regras do YouTube sobre conteúdo produzido em massa."
+ ],
+ "sections": [
+  {
+   "h2": "O que você precisa",
+   "paragraphs": [
+    "Você precisa de um canal do YouTube conectado ao Gituas e de um aplicativo de IA com suporte a MCP, como o Claude. Adicione https://gituas.com/mcp como conector, entre no Gituas e clique em Allow. Dê a permissão de ler seus dados e de criar posts, porque um envio é um post."
+   ]
+  },
+  {
+   "h2": "O primeiro envio, passo a passo",
+   "paragraphs": [
+    "Peça ao Claude um link de envio e abra no celular ou no computador. Escolha o vídeo ali. A página mostra um id de mídia quando o envio termina, e o arquivo passa a aparecer entre as suas mídias. O envio é feito em partes, então uma queda de conexão continua de onde parou.",
+    "Depois peça ao Claude para enviar o vídeo. Ele é orientado a mostrar o título, a descrição e as configurações e a esperar o seu sim. O resultado traz o link do vídeo. Um aplicativo que já tem o arquivo no seu computador, como o Claude Code, pode mandá-lo pelo endereço de envio do Gituas com o token do link, sem abrir a página."
+   ]
+  },
+  {
+   "h2": "As configurações que o Claude escolhe",
+   "paragraphs": [
+    "O Claude propõe estas a partir do seu vídeo e do que você quer, e você muda antes de dizer sim:"
+   ],
+   "bullets": [
+    "Título, de até 100 caracteres, e descrição.",
+    "Privacidade: público, não listado ou privado. No primeiro vídeo, privado ou não listado deixa você conferir antes de outras pessoas verem.",
+    "Feito para crianças: sim só para vídeo feito para crianças. Todo envio informa uma das duas respostas.",
+    "Tags (até 500 caracteres no total), categoria, idioma do título e da descrição e idioma falado no vídeo.",
+    "Promoção paga: sim quando um patrocinador pagou pela menção a um produto.",
+    "Um vídeo vertical ou quadrado de no máximo 3 minutos vira um YouTube Short. Vídeos mais longos ou deitados são vídeos comuns."
+   ]
+  },
+  {
+   "h2": "Miniatura e números",
+   "paragraphs": [
+    "O Claude pode definir uma miniatura própria a partir de um JPEG ou PNG que você enviou. O YouTube só libera miniatura própria para canais com telefone verificado, e um Short só aceita depois que o YouTube termina de processar.",
+    "Ele também lê como foram os vídeos: visualizações, curtidas e comentários. São totais de toda a vida do vídeo, como o YouTube informa agora. Números por dia ou por semana precisam do YouTube Analytics, que o Gituas não usa."
+   ]
+  },
+  {
+   "h2": "Programar: três caminhos",
+   "paragraphs": [
+    "Pelo conector, o envio vai para o YouTube na hora: o conector não programa. Se você quer que um vídeo saia amanhã às 18h, há três caminhos. Programe no aplicativo do Gituas: adicione o vídeo na tela de criar post, escolha YouTube e Later. Envie como privado e marque a data no YouTube Studio. Ou crie uma tarefa agendada no seu aplicativo de IA, se ele tiver essa função: no horário marcado, a tarefa pede ao Gituas para enviar um vídeo que você já mandou pelo link de envio.",
+    "Uma tarefa agendada roda sem você na frente, então escreva nela exatamente o que pode ser publicado sem perguntar: qual vídeo, qual título, qual privacidade. Não vai ter ninguém para dizer sim na hora. Quem decide quando a tarefa roda é o aplicativo de IA, não o Gituas, então ele precisa estar ativo no horário."
+   ]
+  },
+  {
+   "h2": "As regras do YouTube e o dinheiro",
+   "paragraphs": [
+    "O YouTube paga só os canais que estão no Programa de Parcerias e seguem as regras dele. A política de monetização sobre conteúdo não autêntico vale para vídeos repetitivos e feitos em massa: um canal que envia muitos vídeos quase iguais, saídos de um modelo, com pouca criação própria, pode ter a monetização negada ou perdida. Enviar mais rápido com um aplicativo de IA não muda essa regra.",
+    "O Gituas publica o que você manda. Ele não faz o canal ganhar dinheiro e não sabe dizer quanto o YouTube vai pagar. Coloque as suas ideias, a sua voz e a sua edição em cada vídeo. O YouTube também pede que criadores avisem quando um conteúdo realista foi alterado ou feito com IA. A ferramenta de envio não tem campo para esse aviso, então marque no YouTube Studio."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "O Claude pode enviar ao YouTube enquanto eu durmo?",
+   "a": "Só se você criar uma tarefa agendada no seu aplicativo de IA pedindo o envio em um horário, com um vídeo que você já mandou. A tarefa precisa dizer o que pode ser publicado sem perguntar a você. Sem o Claude, dá para programar o envio no aplicativo do Gituas."
+  },
+  {
+   "q": "O Gituas faz meu canal ganhar dinheiro?",
+   "a": "Não. Quem decide o pagamento é o YouTube, pelas regras do Programa de Parcerias, e o Gituas não prevê ganhos. Canais que enviam muitos vídeos quase iguais, feitos em massa, correm o risco de ter a monetização negada."
+  },
+  {
+   "q": "Posso enviar como privado primeiro?",
+   "a": "Sim. A privacidade é pública, não listada ou privada, e o Claude segue o que você pedir. Para mudar depois, use o YouTube Studio."
+  },
+  {
+   "q": "O plano grátis inclui o YouTube?",
+   "a": "Sim. O plano MCP grátis permite {mcpFree} posts, {mcpFreeReplies} respostas a comentários e {mcpFreeMessages} mensagens por mês somando todas as plataformas, e um envio conta como um post. O MCP Unlimited custa US${usd:MCP} por mês e já vem nos planos Pro e Max."
+  }
+ ],
+ "related": [
+  "schedule-instagram-facebook-posts-from-claude",
+  "reply-to-instagram-comments-with-claude",
+  "answer-facebook-page-comments-with-claude"
+ ],
+ "steps": [
+  {
+   "name": "Conecte o seu canal",
+   "text": "No Gituas, conecte o seu canal do YouTube."
+  },
+  {
+   "name": "Adicione o Gituas no Claude",
+   "text": "Adicione https://gituas.com/mcp como conector, entre no Gituas e clique em Allow."
+  },
+  {
+   "name": "Envie o vídeo",
+   "text": "Peça ao Claude um link de envio, abra e escolha o vídeo. A página mostra um id de mídia."
+  },
+  {
+   "name": "Peça o envio",
+   "text": "O Claude mostra o título, a descrição e as configurações. Mude o que quiser."
+  },
+  {
+   "name": "Diga sim",
+   "text": "O Claude envia o vídeo e passa o link. Confira no YouTube Studio."
+  }
+ ]
+}
