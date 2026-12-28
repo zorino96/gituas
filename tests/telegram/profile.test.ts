@@ -173,6 +173,19 @@ describe("defaults", () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it("outside Iraq the text everyone reads is English, unless the shop works in Arabic", async () => {
+    for (const [videoLang, start] of [[null, "Welcome to"], ["ckb", "Welcome to"], ["ar", "أهلاً"]] as const) {
+      h.store.findFirst.mockResolvedValue({ ...STORE, videoLang, tenant: { region: "outside" } });
+      const r = await defaultsFromShop("s1");
+      if (!r.ok) throw new Error("gate");
+      expect(r.defaults.welcome).toContain(start);
+    }
+    h.store.findFirst.mockResolvedValue({ ...STORE, videoLang: null, tenant: { region: "iraq" } });
+    const home = await defaultsFromShop("s1");
+    if (!home.ok) throw new Error("gate");
+    expect(home.defaults.welcome).toContain("بەخێربێیت");
+  });
+
   it("COMMAND_TEXT has plain requests and no start", () => {
     expect(COMMAND_TEXT.products).toBe("show my products");
     expect(COMMAND_TEXT.start).toBeUndefined();

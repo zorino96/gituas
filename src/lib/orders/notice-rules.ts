@@ -5,7 +5,7 @@
 // same send core as every other template (opt-in, STOP, approval and count checks stay there).
 
 import { cityLabel } from "@/lib/orders/cities";
-import { formatMoney, type Lang } from "@/lib/shop/money";
+import { cityLangOf, formatMoney, type Lang } from "@/lib/shop/money";
 
 /** The statuses that send a notice. NEW, RETURNED and CANCELLED never do. */
 export const NOTICE_STATUSES = ["CONFIRMED", "SENT", "DELIVERED"] as const;
@@ -56,10 +56,18 @@ export function cleanSettings(raw: unknown): NoticeSettings {
   return { enabled: o.enabled === true, events };
 }
 
-/** The language a template's values are written in: a template under "ar" is read in Arabic script, "en"/"en_US" in English. */
-export function valueLang(language: string): Lang {
+/**
+ * The language a template's values are written in: a template under "ar" is read in Arabic script, "en"/"en_US" in English, and
+ * any other in Sorani. Outside Iraq "es" and "pt_BR" are their own, and any other language but Kurdish is read in English.
+ */
+export function valueLang(language: string, outside = false): Lang {
   const l = language.toLowerCase();
-  return l.startsWith("en") ? "en" : l.startsWith("ar") ? "ar" : "ckb";
+  if (l.startsWith("en")) return "en";
+  if (l.startsWith("ar")) return "ar";
+  if (!outside) return "ckb";
+  if (l.startsWith("es")) return "es";
+  if (l.startsWith("pt")) return "pt";
+  return l.startsWith("ku") || l.startsWith("ckb") ? "ckb" : "en";
 }
 
 export interface NoticeOrder {
@@ -89,13 +97,13 @@ export function fieldValue(field: NoticeField, o: NoticeOrder, lang: Lang): stri
     case "price": v = o.amountMinor > 0 ? formatMoney(o.amountMinor, o.currency, lang) : ""; break;
     case "total": v = o.amountMinor + (o.deliveryFeeMinor ?? 0) > 0 ? formatMoney(o.amountMinor + (o.deliveryFeeMinor ?? 0), o.currency, lang) : ""; break;
     case "address": v = o.address ?? ""; break;
-    case "city": v = cityLabel(o.city, lang === "ar" ? "ar" : lang === "en" ? "en" : "ckb"); break;
+    case "city": v = cityLabel(o.city, cityLangOf(lang)); break;
   }
   return v.replace(/\s+/g, " ").trim() || "-";
 }
 
-export function noticeValues(fields: readonly NoticeField[], o: NoticeOrder, language: string): string[] {
-  const lang = valueLang(language);
+export function noticeValues(fields: readonly NoticeField[], o: NoticeOrder, language: string, outside = false): string[] {
+  const lang = valueLang(language, outside);
   return fields.map((f) => fieldValue(f, o, lang));
 }
 

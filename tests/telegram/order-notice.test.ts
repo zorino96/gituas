@@ -138,6 +138,26 @@ describe("Telegram order notice", () => {
     expect(h.sendTgOwnerText.mock.calls[0][2]).toContain("تم تأكيد طلبك");
   });
 
+  it("outside Iraq writes in Spanish or Portuguese, and in English when it has no words for the language", async () => {
+    h.store.findFirst.mockResolvedValue({ ...STORE, tenant: { region: "outside" } });
+    const cases = [["es", "Tu pedido", "Producto: Shoes 42"], ["pt", "Seu pedido", "Produto: Shoes 42"], ["fr", "Your order", "Item: Shoes 42"], [null, "Your order", "Item: Shoes 42"]] as const;
+    for (const [language, head, item] of cases) {
+      h.sendTgOwnerText.mockClear();
+      h.conversationMessage.findUnique.mockResolvedValue({ ...MSG, language });
+      await send();
+      const text = h.sendTgOwnerText.mock.calls[0][2] as string;
+      expect(text, String(language)).toContain(head);
+      expect(text).toContain(item);
+      expect(text).not.toContain("undefined");
+    }
+  });
+
+  it("in Iraq a message with no language is still told in Sorani", async () => {
+    h.conversationMessage.findUnique.mockResolvedValue({ ...MSG, language: null });
+    await send();
+    expect(h.sendTgOwnerText.mock.calls[0][2]).toContain("داواکارییەکەت");
+  });
+
   it("flag off or tenant outside the canary list: no database call", async () => {
     delete process.env.TELEGRAM_ENABLED;
     expect(await send()).toEqual({ ok: false, reason: "off" });

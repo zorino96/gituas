@@ -225,6 +225,17 @@ const WORDS: Record<WordLang, Words> = {
 
 const ORDER = ["start", "products", "order", "contact", "location"] as const;
 const clip = (s: string, max: number) => [...s].slice(0, max).join("");
+const shopName = (name: string) => clip(name.trim() || "Shop", TG_NAME_MAX);
+
+/** The /start greeting in the two languages of buyers abroad. Telegram has no profile slot for them, so only the greeting exists. */
+export const ABROAD_WELCOME: Record<"es" | "pt", (name: string) => string> = {
+  es: (n) => `Te damos la bienvenida a ${n}. Escribe aquí el nombre de un producto, una pregunta sobre el precio o tu pedido.`,
+  pt: (n) => `Boas-vindas à ${n}. Escreva aqui o nome de um produto, uma pergunta sobre o preço ou o seu pedido.`,
+};
+
+export function abroadWelcome(name: string, lang: "es" | "pt"): string {
+  return clip(ABROAD_WELCOME[lang](shopName(name)), TG_WELCOME_MAX);
+}
 
 export type ShopDefaults = {
   name: Record<ProfileLang, string>;
@@ -236,7 +247,7 @@ export type ShopDefaults = {
 
 /** Pure: the default slot "" carries `main` (Kurdish unless the shop works in another language), "ar" and "en" their own. */
 export function buildDefaults(shop: { name: string; place?: string | null }, main: WordLang = "ckb"): ShopDefaults {
-  const name = clip(shop.name.trim() || "Shop", TG_NAME_MAX);
+  const name = shopName(shop.name);
   const place = shop.place?.trim() || "";
   const out: ShopDefaults = { name: { "": name, ar: name, en: name }, short: { "": "", ar: "", en: "" }, description: { "": "", ar: "", en: "" }, welcome: "", commands: { "": [], ar: [], en: [] } };
   for (const lang of PROFILE_LANGS) {
@@ -256,10 +267,11 @@ export function buildDefaults(shop: { name: string; place?: string | null }, mai
 }
 
 export async function defaultsFromShop(storeId: string): Promise<({ ok: true; defaults: ShopDefaults }) | ProfileGate> {
-  const store = await db.store.findFirst({ where: { id: storeId }, select: { tenantId: true, name: true, videoLang: true, shopPlace: true } });
+  const store = await db.store.findFirst({ where: { id: storeId }, select: { tenantId: true, name: true, videoLang: true, shopPlace: true, tenant: { select: { region: true } } } });
   if (!store) return gate("no_store", "store not found");
   if (!telegramEnabledFor(store.tenantId)) return gate("flag_off", "telegram is off");
-  const main: WordLang = store.videoLang === "ar" || store.videoLang === "en" ? store.videoLang : "ckb";
+  // Outside Iraq the text everyone without a better match reads is English, not Sorani.
+  const main: WordLang = store.videoLang === "ar" || store.videoLang === "en" ? store.videoLang : store.tenant?.region === "outside" ? "en" : "ckb";
   return { ok: true, defaults: buildDefaults({ name: store.name, place: store.shopPlace }, main) };
 }
 

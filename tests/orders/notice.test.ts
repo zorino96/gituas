@@ -106,6 +106,19 @@ describe("notice rules", () => {
     expect(valueLang("ar")).toBe("ar");
   });
 
+  it("outside Iraq fills a Spanish or Portuguese template in its own language, with Western digits", () => {
+    for (const language of ["es", "es_MX", "pt_BR"]) {
+      // In Iraq such a template was read in Sorani, and still is.
+      expect(valueLang(language)).toBe("ckb");
+      expect(noticeValues(["total"], { ...ORDER, currency: "USD", amountMinor: 1250, deliveryFeeMinor: null }, language, true)[0]).toMatch(/^US\$ ?12[.,]50$/);
+    }
+    expect(valueLang("es_MX", true)).toBe("es");
+    expect(valueLang("pt_BR", true)).toBe("pt");
+    expect(valueLang("fr", true)).toBe("en");
+    expect(valueLang("ku", true)).toBe("ckb");
+    expect(valueLang("ar", true)).toBe("ar");
+  });
+
   it("tries the order phone, then the chat id, once each", () => {
     expect(buyerCandidates({ phone: "1", buyerKey: "1" })).toEqual(["1"]);
     expect(buyerCandidates({ phone: "1", buyerKey: "2" })).toEqual(["1", "2"]);

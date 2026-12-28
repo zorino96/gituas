@@ -34,6 +34,7 @@ vi.mock("@/lib/telegram/account", async () => {
 });
 
 import { GET, POST } from "@/app/api/webhooks/telegram/[botId]/route";
+import { buildDefaults } from "@/lib/telegram/profile";
 
 const SECRET = "s3cret_value";
 const HASH = createHash("sha256").update(SECRET).digest("hex");
@@ -297,6 +298,31 @@ describe("telegram webhook route: channels, edits, contacts, start", () => {
     const text = h.send.mock.calls[0][2].text as string;
     expect(text.startsWith("This is an automatic AI reply from the shop.")).toBe(true);
     expect(text).toContain("Welcome to Nawa");
+  });
+
+  it("outside Iraq a Spanish or Portuguese phone gets the greeting in its language, any other language reads English", async () => {
+    h.store.findUnique.mockResolvedValue({ ...STORE, tenant: { region: "outside" } });
+    const hello = async (language_code: string | undefined, id: number) => {
+      const u = startUpdate("/start", id);
+      (u.message.from as { language_code?: string }).language_code = language_code;
+      h.send.mockClear();
+      await call(u);
+      return h.send.mock.calls[0][2].text as string;
+    };
+    const es = await hello("es-419", 11);
+    expect(es).toContain("Te damos la bienvenida a Nawa.");
+    expect(es).not.toContain("undefined");
+    const pt = await hello("pt-br", 12);
+    expect(pt).toContain("Boas-vindas à Nawa.");
+    expect(pt).not.toContain("undefined");
+    for (const [code, id] of [["fr", 13], [undefined, 14]] as const) expect(await hello(code, id)).toContain("Welcome to Nawa");
+  });
+
+  it("in Iraq a Spanish phone gets what it always got", async () => {
+    const u = startUpdate();
+    (u.message.from as { language_code?: string }).language_code = "es";
+    await call(u);
+    expect(h.send.mock.calls[0][2].text).toBe(buildDefaults({ name: "Nawa" }, "ckb").welcome);
   });
 
   it("an owner who switched the notice on gets it too; one who did not does not", async () => {

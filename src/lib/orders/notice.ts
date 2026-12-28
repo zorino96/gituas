@@ -86,7 +86,7 @@ export async function saveNoticeSettings(tenantId: string, raw: unknown): Promis
 export async function sendOrderNotice(args: { tenantId: string; orderId: string; status?: string; mode: "auto" | "manual"; force?: boolean }): Promise<NoticeSend> {
   const order = await db.order.findFirst({
     where: { id: args.orderId, tenantId: args.tenantId },
-    select: { id: true, status: true, phone: true, buyerKey: true, customerName: true, productName: true, variantLabel: true, amountMinor: true, deliveryFeeMinor: true, currency: true, address: true, city: true },
+    select: { id: true, status: true, phone: true, buyerKey: true, customerName: true, productName: true, variantLabel: true, amountMinor: true, deliveryFeeMinor: true, currency: true, address: true, city: true, tenant: { select: { region: true } } },
   });
   if (!order) return { ok: false, reason: "order_not_found" };
   const status = args.status ?? order.status;
@@ -134,7 +134,7 @@ export async function sendOrderNotice(args: { tenantId: string; orderId: string;
 
 async function attempt(
   tenantId: string,
-  order: Parameters<typeof noticeValues>[1] & { phone: string | null; buyerKey: string | null },
+  order: Parameters<typeof noticeValues>[1] & { phone: string | null; buyerKey: string | null; tenant?: { region: string | null } | null },
   event: { name: string; language: string; fields: Parameters<typeof noticeValues>[0] },
 ): Promise<{ ok: true; id: string | null } | { ok: false; reason: NoticeReason; error?: string; expected?: number }> {
   // A marketing template is never sent automatically, whatever the settings say (Meta may also re-categorise a template later).
@@ -146,7 +146,7 @@ async function attempt(
 
   const candidates = buyerCandidates(order);
   if (candidates.length === 0) return { ok: false, reason: "no_buyer" };
-  const params = noticeValues(event.fields, order, event.language);
+  const params = noticeValues(event.fields, order, event.language, order.tenant?.region === "outside");
   let last: { ok: false; reason: NoticeReason; error?: string; expected?: number } = { ok: false, reason: "not_opted_in" };
   for (const to of candidates) {
     const r = await sendWaTemplateMessage({ tenantId, to, name: event.name, language: event.language, params, automatic: true });

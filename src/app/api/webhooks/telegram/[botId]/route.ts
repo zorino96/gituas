@@ -24,7 +24,7 @@ import { telegramEnabled } from "@/lib/telegram/flag";
 import { parseStartPayload } from "@/lib/telegram/links";
 import { storeTgMedia } from "@/lib/telegram/media";
 import { parseTgUpdate, TG_OTHER, TG_VIDEO_BIG, type TgDmEvent, type TgEditEvent, type TgEvent, type TgMemberEvent } from "@/lib/telegram/parse";
-import { buildDefaults, type WordLang } from "@/lib/telegram/profile";
+import { abroadWelcome, buildDefaults, type WordLang } from "@/lib/telegram/profile";
 import { sendTgMessage } from "@/lib/telegram/send";
 
 export const runtime = "nodejs";
@@ -139,20 +139,28 @@ async function noteContact(storeId: string, ev: TgDmEvent): Promise<{ ownerBlock
   }
 }
 
-/** The buyer's language for our own fixed words: their Telegram language when it is one of ours, else the shop's. */
-function wordLang(buyer: string | null, shop: string | null): WordLang {
+/**
+ * The buyer's language for our own fixed words: their Telegram language when it is one of ours, else the shop's.
+ * Outside Iraq Spanish and Portuguese are ours too, and every other language reads English, never Sorani.
+ */
+function wordLang(buyer: string | null, shop: string | null, outside: boolean): WordLang | "es" | "pt" {
   const b = (buyer ?? "").toLowerCase();
   if (b.startsWith("ar")) return "ar";
   if (b === "ku" || b.startsWith("ku-") || b.startsWith("ckb")) return "ckb";
   if (b.startsWith("en")) return "en";
+  if (outside) {
+    const base = b.split(/[-_]/)[0];
+    return base === "es" || base === "pt" ? base : "en";
+  }
   return shop === "ar" || shop === "en" ? shop : "ckb";
 }
 
 /** The greeting after a bare /start: the owner's own words, else the standard greeting; the AI notice line goes first where the shop must (or chose to) tell buyers. */
 function welcomeText(store: StoreRow, ev: TgDmEvent): string {
-  const lang = wordLang(ev.lang, store.videoLang);
+  const lang = wordLang(ev.lang, store.videoLang, store.tenant?.region === "outside");
   const custom = store.tgWelcome?.trim();
-  const body = custom || buildDefaults({ name: store.name ?? "" }, lang).welcome;
+  const name = store.name ?? "";
+  const body = custom || (lang === "es" || lang === "pt" ? abroadWelcome(name, lang) : buildDefaults({ name }, lang).welcome);
   return noticeOn({ aiNotice: store.aiNotice, tenant: { region: store.tenant?.region } }) ? `${AI_NOTICE[lang]}\n\n${body}` : body;
 }
 

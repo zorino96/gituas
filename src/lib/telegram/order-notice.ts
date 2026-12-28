@@ -37,10 +37,36 @@ const SKIPPED: ReadonlySet<TgNoticeReason> = new Set(["blocked", "opted_out"]);
 
 const isUnique = (e: unknown) => typeof e === "object" && e !== null && (e as { code?: string }).code === "P2002";
 
-/** Sorani, Arabic or English: the three languages of the notice. The buyer's message language wins, Sorani is the default. */
-function noticeLang(messageLang: string | null | undefined): "ckb" | "ar" | "en" {
-  const l = (LANGS as readonly string[]).includes(messageLang ?? "") ? (messageLang as Lang) : "ckb";
-  return l === "ar" ? "ar" : l === "en" ? "en" : "ckb";
+type NoticeLang = "ckb" | "ar" | "en" | "es" | "pt";
+
+/**
+ * The buyer's message language wins. In Iraq the notice is Sorani, Arabic or English, Sorani by default. Outside Iraq it is
+ * Spanish or Portuguese too, and English for a language we have no words for.
+ */
+function noticeLang(messageLang: string | null | undefined, outside: boolean): NoticeLang {
+  const l = (LANGS as readonly string[]).includes(messageLang ?? "") ? (messageLang as Lang) : outside ? "en" : "ckb";
+  if (l === "ar" || l === "en") return l;
+  return outside && (l === "es" || l === "pt") ? l : "ckb";
+}
+
+/** Spanish and Portuguese are only for buyers, so they stay here: the dictionary of telegram-notice.ts also words the owner's card. */
+const ABROAD: Record<"es" | "pt", { head: Record<NoticeStatusKey, (ref: string) => string>; item: string; total: string }> = {
+  es: {
+    head: { CONFIRMED: (r) => `Tu pedido ${r} está confirmado.`, SENT: (r) => `Tu pedido ${r} va en camino.`, DELIVERED: (r) => `Tu pedido ${r} fue entregado. ¡Gracias!` },
+    item: "Producto",
+    total: "Total",
+  },
+  pt: {
+    head: { CONFIRMED: (r) => `Seu pedido ${r} está confirmado.`, SENT: (r) => `Seu pedido ${r} está a caminho.`, DELIVERED: (r) => `Seu pedido ${r} foi entregue. Obrigado!` },
+    item: "Produto",
+    total: "Total",
+  },
+};
+
+function noticeText(lang: NoticeLang, status: NoticeStatusKey, o: { ref: string; product: string; total: string }): string {
+  if (lang !== "es" && lang !== "pt") return telegramNoticeWords(lang).message(status, o);
+  const w = ABROAD[lang];
+  return [w.head[status](o.ref), o.product ? `${w.item}: ${o.product}` : "", o.total ? `${w.total}: ${o.total}` : ""].filter(Boolean).join("\n");
 }
 
 /** "/stop" and "stop" both count; the WhatsApp stop words (English, Sorani, Arabic) are the list. */
@@ -117,9 +143,9 @@ async function attempt(
   const token = await tgTokenFor(store);
   if (!token) return { ok: false, reason: "no_token" };
 
-  const lang = noticeLang(messageLang);
+  const lang = noticeLang(messageLang, store.tenant?.region === "outside");
   const total = order.amountMinor + (order.deliveryFeeMinor ?? 0);
-  let text = telegramNoticeWords(lang).message(status, {
+  let text = noticeText(lang, status, {
     ref: orderRef(order.id),
     product: [order.productName, order.variantLabel].filter(Boolean).join(" "),
     total: total > 0 ? formatMoney(total, order.currency, lang) : "",
