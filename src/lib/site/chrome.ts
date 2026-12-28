@@ -173,7 +173,7 @@ const en: Chrome = {
       mcpUnlimited: "Unlimited, included",
     },
     plans: {
-      FREE: { name: "Free", blurb: (r) => `A free trial of the first ${numberIn("en", r.trialOrders)} orders or ${numberIn("en", r.trialReplies)} AI replies, whichever comes first. No time limit on the plan.` },
+      FREE: { name: "Free", blurb: (r) => `A free trial of the first ${numberIn("en", r.trialOrders)} orders or ${numberIn("en", r.trialReplies)} AI replies, whichever comes first. No time limit on the plan.${r.freePosts ? ` Automatic comment replies cover your ${numberIn("en", r.freePosts)} newest posts.` : ""}` },
       BASIC: { name: "Basic", blurb: (r) => `Every month: ${enEither(r.units)}, from one ${enUsd(r.aiUsd)} credit.` },
       PRO: { name: "Pro", blurb: (r) => `Every month: ${enEither(r.units)}, from one ${enUsd(r.aiUsd)} credit${r.opusUsd > 0 ? ", with Claude Opus for part of it" : ""}. More accounts, and MCP Unlimited.` },
       MAX: { name: "Max", blurb: (r) => `Every month: ${enEither(r.units)}, from one ${enUsd(r.aiUsd)} credit${r.opusUsd > 0 ? ", with Claude Opus for more of it" : ""}. The most accounts, and MCP Unlimited.` },
@@ -323,7 +323,7 @@ const ku: Chrome = {
       mcpUnlimited: "بێ سنوور، تێیدایە",
     },
     plans: {
-      FREE: { name: "بەخۆڕایی", blurb: (r) => `تاقیکردنەوەی بەخۆڕایی بۆ یەکەم ${numberIn("ku", r.trialOrders)} داواکاری یان ${numberIn("ku", r.trialReplies)} وەڵامی AI، هەرکامیان زووتر تەواو بێت. پلانەکە کاتی دیاریکراوی نییە.` },
+      FREE: { name: "بەخۆڕایی", blurb: (r) => `تاقیکردنەوەی بەخۆڕایی بۆ یەکەم ${numberIn("ku", r.trialOrders)} داواکاری یان ${numberIn("ku", r.trialReplies)} وەڵامی AI، هەرکامیان زووتر تەواو بێت. پلانەکە کاتی دیاریکراوی نییە.${r.freePosts ? ` وەڵامی خۆکاری کۆمێنت تەنها ${numberIn("ku", r.freePosts)} نوێترین پۆست دەگرێتەوە.` : ""}` },
       BASIC: { name: "بنەڕەت", blurb: (r) => `هەر مانگ ${kuEither(r.units)}، لە یەک باڵانسی ${kuUsd(r.aiUsd)}.` },
       PRO: { name: "پرۆ", blurb: (r) => `هەر مانگ ${kuEither(r.units)}، لە یەک باڵانسی ${kuUsd(r.aiUsd)}${r.opusUsd > 0 ? "، بەشێکی بۆ Claude Opus" : ""}. ئەکاونتی زیاتر، و MCP بێ سنوور.` },
       MAX: { name: "ماکس", blurb: (r) => `هەر مانگ ${kuEither(r.units)}، لە یەک باڵانسی ${kuUsd(r.aiUsd)}${r.opusUsd > 0 ? "، بەشێکی زیاتر بۆ Claude Opus" : ""}. زۆرترین ئەکاونت، و MCP بێ سنوور.` },
@@ -473,7 +473,7 @@ const ar: Chrome = {
       mcpUnlimited: "بلا حدود، مشمول",
     },
     plans: {
-      FREE: { name: "المجانية", blurb: (r) => `تجربة مجانية لأول ${numberIn("ar", r.trialOrders)} طلباً أو ${numberIn("ar", r.trialReplies)} رد بالذكاء الاصطناعي، أيهما أسبق. والخطة نفسها بلا مدة محددة.` },
+      FREE: { name: "المجانية", blurb: (r) => `تجربة مجانية لأول ${numberIn("ar", r.trialOrders)} طلباً أو ${numberIn("ar", r.trialReplies)} رد بالذكاء الاصطناعي، أيهما أسبق. والخطة نفسها بلا مدة محددة.${r.freePosts ? ` والردود التلقائية على التعليقات تشمل أحدث ${numberIn("ar", r.freePosts)} منشورات فقط.` : ""}` },
       BASIC: { name: "الأساسية", blurb: (r) => `كل شهر: ${arEither(r.units)}، من رصيد واحد قيمته ${arUsd(r.aiUsd)}.` },
       PRO: { name: "الاحترافية", blurb: (r) => `كل شهر: ${arEither(r.units)}، من رصيد واحد قيمته ${arUsd(r.aiUsd)}${r.opusUsd > 0 ? "، وجزء منه لـ Claude Opus" : ""}. وحسابات أكثر، وMCP بلا حدود.` },
       MAX: { name: "ماكس", blurb: (r) => `كل شهر: ${arEither(r.units)}، من رصيد واحد قيمته ${arUsd(r.aiUsd)}${r.opusUsd > 0 ? "، وجزء أكبر منه لـ Claude Opus" : ""}. وأكبر عدد من الحسابات، وMCP بلا حدود.` },

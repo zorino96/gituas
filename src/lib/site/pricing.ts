@@ -11,7 +11,7 @@ import { TRIAL } from "@/lib/billing/trial-limits";
 import { planUnits, topUpUnits, type Units } from "@/lib/billing/units";
 import { MAX_TG_CHANNELS, TG_ALBUM_MAX, TG_ALBUM_MIN, TG_DESC_MAX, TG_FILE_UPLOAD_MAX, TG_NAME_MAX, TG_PHOTO_UPLOAD_MAX, TG_SHORT_MAX } from "@/lib/telegram/rules";
 import { FREE_MCP_MESSAGES_PER_MONTH, FREE_MCP_POSTS_PER_MONTH, FREE_MCP_READS_PER_DAY, FREE_MCP_REPLIES_PER_MONTH } from "@/lib/mcp/limits";
-import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, type AiPlan } from "@/lib/shop/plans";
+import { AI_PLAN_LIMITS, AI_PLANS, aiPlanOpusUsd, SHOP_LIMITS, type AiPlan } from "@/lib/shop/plans";
 
 export interface PlanRow {
   plan: AiPlan;
@@ -25,6 +25,8 @@ export interface PlanRow {
   trialOrders: number;
   /** ... or this many AI replies, whichever comes first (Free only, 0 on paid plans). */
   trialReplies: number;
+  /** How many of the newest posts get automatic comment replies on Free (plans.ts, enforced by shop/gate.ts); 0 on paid plans, where it is not said. */
+  freePosts: number;
   /** The part of the monthly credit that may go to Claude Opus; 0 while Opus is switched off. */
   opusUsd: number;
   /** Accounts per platform. */
@@ -96,6 +98,7 @@ export function planRows(): PlanRow[] {
       units: planUnits(l.aiUsd),
       trialOrders: plan === "FREE" ? TRIAL.orders : 0,
       trialReplies: plan === "FREE" ? TRIAL.replies : 0,
+      freePosts: plan === "FREE" ? (SHOP_LIMITS.FREE.posts ?? 0) : 0,
       opusUsd: aiPlanOpusUsd(plan),
       accounts: l.accounts,
       mcpUnlimited: l.mcpUnlimited,
