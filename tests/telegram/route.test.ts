@@ -313,7 +313,7 @@ describe("telegram webhook route: channels, edits, contacts, start", () => {
     expect(es).toContain("Te damos la bienvenida a Nawa.");
     expect(es).not.toContain("undefined");
     const pt = await hello("pt-br", 12);
-    expect(pt).toContain("Boas-vindas à Nawa.");
+    expect(pt).toContain("Boas-vindas! Aqui é Nawa.");
     expect(pt).not.toContain("undefined");
     for (const [code, id] of [["fr", 13], [undefined, 14]] as const) expect(await hello(code, id)).toContain("Welcome to Nawa");
   });

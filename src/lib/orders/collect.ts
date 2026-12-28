@@ -46,6 +46,8 @@ interface Copy {
   badPhone: string;
   summary: string;
   total: string;
+  /** The product's price on its own, where the delivery fee is in another money and the two make no total (outside Iraq). */
+  price: string;
   delivery: string;
   confirm: string;
   done: string;
@@ -58,6 +60,7 @@ const COPY: Record<Lang, Copy> = {
     badPhone: "ژمارەی مۆبایلەکە دروست نییە، تکایە دووبارە بینووسەوە.",
     summary: "داواکارییەکەت:",
     total: "کۆی گشتی",
+    price: "نرخ",
     delivery: "گەیاندن",
     confirm: "ئەگەر هەمووی دروستە بنووسە «بەڵێ».",
     done: "سوپاس! داواکارییەکەت تۆمار کرا و بەم زووانە پەیوەندیت پێوە دەکەین 🌷",
@@ -68,6 +71,7 @@ const COPY: Record<Lang, Copy> = {
     badPhone: "ژمارا مۆبایلێ نە دروستە، هیڤییە دووبارە بنڤیسە.",
     summary: "داخوازیا تە:",
     total: "کۆم",
+    price: "بها",
     delivery: "گەهاندن",
     confirm: "ئەگەر هەمی دروستن بنڤیسە «بەلێ».",
     done: "سوپاس! داخوازیا تە هاتە تۆمارکرن و دێ زوو پەیوەندیێ ب تە کەین 🌷",
@@ -78,6 +82,7 @@ const COPY: Record<Lang, Copy> = {
     badPhone: "رقم الموبايل غير صحيح، يرجى كتابته مرة أخرى.",
     summary: "طلبك:",
     total: "المجموع",
+    price: "السعر",
     delivery: "التوصيل",
     confirm: "إذا كان كل شيء صحيحاً اكتب «نعم».",
     done: "شكراً! تم تسجيل طلبك وسنتواصل معك قريباً 🌷",
@@ -88,6 +93,7 @@ const COPY: Record<Lang, Copy> = {
     badPhone: "Jimarey mobayleke durust nîye, tikaye dubare bînûsewe.",
     summary: "Dawakariyeket:",
     total: "Koy gishtî",
+    price: "Nirx",
     delivery: "Geyandin",
     confirm: "Eger hemûy durste binûse \"bełê\".",
     done: "Spas! Dawakariyeket tomar kira 🌷",
@@ -98,6 +104,7 @@ const COPY: Record<Lang, Copy> = {
     badPhone: "That mobile number isn't valid, please write it again.",
     summary: "Your order:",
     total: "Total",
+    price: "Price",
     delivery: "Delivery",
     confirm: "If everything is right, reply \"yes\".",
     done: "Thank you! Your order is recorded and we'll contact you soon 🌷",
@@ -109,6 +116,7 @@ const COPY: Record<Lang, Copy> = {
     badPhone: "Ese número no es válido. Escríbelo otra vez, por favor.",
     summary: "Tu pedido:",
     total: "Total",
+    price: "Precio",
     delivery: "Envío",
     confirm: "Si todo está bien, responde \"sí\".",
     done: "¡Gracias! Tu pedido quedó registrado y pronto te contactaremos 🌷",
@@ -120,6 +128,7 @@ const COPY: Record<Lang, Copy> = {
     badPhone: "Esse número não é válido. Pode escrever de novo, por favor?",
     summary: "Seu pedido:",
     total: "Total",
+    price: "Preço",
     delivery: "Entrega",
     confirm: "Se estiver tudo certo, responda \"sim\".",
     done: "Obrigado! Seu pedido foi registrado e logo entraremos em contato 🌷",
@@ -134,8 +143,8 @@ const SEP = "[\\s.!,،🌷🙏❤️]";
 const YES = new RegExp(`^(?:${YES_WORD})(?:${SEP}+(?:${YES_WORD}|${COURTESY}))*${SEP}*$`, "iu");
 
 // A shop `outside` Iraq also hears the yes of other languages. Never in Iraq: there these are not answers to the summary.
-const YES_ABROAD = `${YES_WORD}|si|sí|claro|vale|correcto|confirmo|confirmar|sim|isso|certo|oui|ja|evet|tamam`;
-const COURTESY_ABROAD = `${COURTESY}|gracias|obrigado|obrigada|merci|danke|grazie|por favor`;
+const YES_ABROAD = `${YES_WORD}|si|sí|sì|claro|vale|correcto|confirmo|confirmar|confermo|sim|isso|certo|oui|ja|evet|tamam`;
+const COURTESY_ABROAD = `${COURTESY}|gracias|obrigado|obrigada|merci|danke|grazie|por favor|bitte|gerne|lütfen|s['’]il\\s+(?:vous|te)\\s+pla[iî]t`;
 const OUTSIDE_YES = new RegExp(`^(?:${YES_ABROAD})(?:${SEP}+(?:${YES_ABROAD}|${COURTESY_ABROAD}))*${SEP}*$`, "iu");
 /** "ja ja ja" is a Spanish buyer laughing, not agreeing: an order is money, so a repeated "ja" confirms nothing. */
 const LAUGH = /(?<!\p{L})ja(?!\p{L}).*(?<!\p{L})ja(?!\p{L})/isu;
@@ -143,8 +152,8 @@ const LAUGH = /(?<!\p{L})ja(?!\p{L}).*(?<!\p{L})ja(?!\p{L})/isu;
 /** The buyer agreed to the summary. */
 export function isYes(text: string, outside = false): boolean {
   if (!outside) return YES.test(text.trim());
-  // A phone may send "sí" as a letter plus a separate accent, and Spanish opens an exclamation with "¡".
-  const t = text.normalize("NFC").trim().replace(/^¡+\s*/, "");
+  // A phone may send "sí" as a letter plus a separate accent, a thumb with a skin tone, and Spanish opens an exclamation with "¡".
+  const t = text.normalize("NFC").replace(/\p{Emoji_Modifier}/gu, "").trim().replace(/^¡+\s*/, "");
   return OUTSIDE_YES.test(t) && !LAUGH.test(t);
 }
 
@@ -263,6 +272,8 @@ export function summaryText(o: CollectOrder, store: CardStore, lang: Lang, outsi
   const fee = feeFor(store, o.city);
   const money = (m: number) => formatMoney(m, o.currency, lang);
   const sameCurrency = o.currency === store.deliveryCurrency;
+  // Outside Iraq a fee in another money makes no total: the price is called the price, and stands above the fee.
+  const apart = outside && !!fee && !sameCurrency;
   return [
     c.summary,
     [o.productName, o.variantLabel].filter(Boolean).join(" — ") || null,
@@ -270,8 +281,9 @@ export function summaryText(o: CollectOrder, store: CardStore, lang: Lang, outsi
     `${c.fields.phone}: ${shownPhone(o.phone ?? "")}`,
     outside ? null : `${c.fields.city}: ${cityLabel(o.city, cityLangOf(lang))}`,
     `${c.addressLabel ?? c.fields.address}: ${o.address}`,
+    apart && o.amountMinor > 0 ? `${c.price}: ${money(o.amountMinor)}` : null,
     fee != null ? `${c.delivery}: ${formatMoney(fee, store.deliveryCurrency, lang)}` : null,
-    o.amountMinor > 0 && fee != null && sameCurrency ? `${c.total}: ${money(o.amountMinor + fee)}` : o.amountMinor > 0 ? `${c.total}: ${money(o.amountMinor)}` : null,
+    apart ? null : o.amountMinor > 0 && fee != null && sameCurrency ? `${c.total}: ${money(o.amountMinor + fee)}` : o.amountMinor > 0 ? `${c.total}: ${money(o.amountMinor)}` : null,
     "",
     c.confirm,
   ]
@@ -292,6 +304,18 @@ const FOLLOWUP: Record<Lang, (product: string) => string> = {
 /** The one nudge to a buyer who asked about a product and went quiet. */
 export function followupText(product: string, lang: Lang): string {
   return FOLLOWUP[lang](product);
+}
+
+const QUOTED_FEE = "Delivery fee told to the buyer:";
+
+/**
+ * The owner's note on an order outside Iraq. A fee in another money than the price is not on the order (it holds one money), so
+ * the note keeps what the buyer was told, or the parcel is sent without it. Our own line is replaced; the owner's words stay.
+ */
+export function quotedFeeNote(note: string | null | undefined, fee: number | null, feeCurrency: string, orderCurrency: string): string | null {
+  const kept = (note ?? "").split("\n").filter((l) => !l.startsWith(QUOTED_FEE));
+  if (fee && feeCurrency !== orderCurrency) kept.push(`${QUOTED_FEE} ${formatMoney(fee, feeCurrency, "en")} (another currency than the price, so it is not in the order's total).`);
+  return kept.join("\n").trim() || null;
 }
 
 export function doneText(lang: Lang): string {

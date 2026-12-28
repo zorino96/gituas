@@ -230,7 +230,8 @@ const shopName = (name: string) => clip(name.trim() || "Shop", TG_NAME_MAX);
 /** The /start greeting in the two languages of buyers abroad. Telegram has no profile slot for them, so only the greeting exists. */
 export const ABROAD_WELCOME: Record<"es" | "pt", (name: string) => string> = {
   es: (n) => `Te damos la bienvenida a ${n}. Escribe aquí el nombre de un producto, una pregunta sobre el precio o tu pedido.`,
-  pt: (n) => `Boas-vindas à ${n}. Escreva aqui o nome de um produto, uma pergunta sobre o preço ou o seu pedido.`,
+  // No "à" or "na" before the name: a contraction takes a gender the shop's name may not have.
+  pt: (n) => `Boas-vindas! Aqui é ${n}. Escreva aqui o nome de um produto, uma pergunta sobre o preço ou o seu pedido.`,
 };
 
 export function abroadWelcome(name: string, lang: "es" | "pt"): string {

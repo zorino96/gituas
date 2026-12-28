@@ -13,6 +13,8 @@ const world = vi.hoisted(() => ({
   card: null as string | null,
   fromComment: false,
   stored: null as string | null,
+  appLang: null as string | null,
+  opens: false,
   jobs: [] as Job[],
   details: {} as Record<string, unknown>,
   lock: Promise.resolve() as Promise<void>,
@@ -31,6 +33,7 @@ const db = vi.hoisted(() => {
     shopRule: { findMany: f() },
     ruleRun: { findMany: f(), create: f(), findUnique: f(), updateMany: f() },
     usage: { findMany: f() },
+    telegramContact: { findUnique: f() },
     $transaction: f(),
     $queryRaw: f(),
   };
@@ -44,7 +47,16 @@ vi.mock("@/lib/shop/meta-client", () => ({ accountFor: vi.fn(async () => null), 
 vi.mock("@/lib/shop/smart-glue", () => ({ smartTry: vi.fn(async () => null) }));
 vi.mock("@/lib/shop/vary", () => ({ varySample: vi.fn(async (s: string) => ({ text: s, ai: false })) }));
 vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 999_999), countAiVary: vi.fn(async () => undefined) }));
-vi.mock("@/lib/orders/auto", () => ({ openOrder: vi.fn(async () => (world.order?.id as string) ?? null) }));
+// The order is the case's own, unless the case wants the one the pipeline would open (`opens`).
+vi.mock("@/lib/orders/auto", async (original) => {
+  const real = await original<typeof import("@/lib/orders/auto")>();
+  return {
+    openOrder: vi.fn(async (...a: Parameters<typeof real.openOrder>) => {
+      if (world.opens) world.order ??= { id: "o1", ...real.autoOrderData(...a) };
+      return (world.order?.id as string) ?? null;
+    }),
+  };
+});
 vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 10 })) }));
 // The order collection's own model call: the details the case wrote for the message inside the prompt.
 vi.mock("@/lib/ai/provider", () => ({
@@ -55,7 +67,9 @@ import { smartTry } from "@/lib/shop/smart-glue";
 import { processMessage, type Classify } from "@/lib/shop/pipeline";
 import { smartReply } from "@/lib/shop/smart";
 import { formatMoney } from "@/lib/shop/money";
-import { BUYER_CASES, type BuyerCase } from "../golden/cases";
+import { classifyByRules } from "@/lib/shop/classify-rules";
+import { abroadWelcome } from "@/lib/telegram/profile";
+import { ABROAD_GREETINGS, BUYER_CASES, type BuyerCase } from "../golden/cases";
 import { messageTable, type Row as MessageRow } from "./buyer-media-fake";
 
 const tick = () => new Promise((r) => setTimeout(r, 2));
@@ -68,7 +82,7 @@ const storeOf = (c: BuyerCase) => ({
 });
 
 function setUp(c: BuyerCase) {
-  Object.assign(world, { messages: new Map(), jobs: [], details: {}, lock: Promise.resolve(), card: c.card ?? null, fromComment: !!c.fromComment, stored: c.stored ?? null });
+  Object.assign(world, { messages: new Map(), jobs: [], details: {}, lock: Promise.resolve(), card: c.card ?? null, fromComment: !!c.fromComment, stored: c.stored ?? null, appLang: c.appLang ?? null, opens: !!c.opens });
   world.products = c.products.map((p) => ({ id: p.id, active: true, name: p.name, photos: [], variants: p.sizes.map(([label, inStock]) => ({ label, inStock, amountMinor: 25000, currency: c.currency ?? "IQD" })) }));
   world.order = c.order ? { id: "o1", ...c.order } : null;
   if (c.fromComment) world.messages.set("src1", { id: "src1", language: c.fromComment });
@@ -77,7 +91,7 @@ function setUp(c: BuyerCase) {
     world.messages.set(`m${i}`, {
       id: `m${i}`, storeId: "s1", platform: c.platform, direction: "INBOUND", outcome: null, authorId: "964750", authorHandle: "Buyer", parentCommentId: null, createdAt: new Date(),
       channelType: c.comment ? "COMMENT" : "DM", externalThreadId: c.comment ? "post1" : "964750", externalMessageId: `mid${i}`, content: t.text, store: storeOf(c),
-      reasoning: null, outcomeReason: null, transcript: null, boundProductId: null,
+      reasoning: null, outcomeReason: null, transcript: null, boundProductId: t.product ?? null,
     });
     if (t.media) read(c, `m${i}`, t.media);
   });
@@ -173,6 +187,7 @@ beforeEach(() => {
   db.shopRule.findMany.mockResolvedValue([]);
   db.ruleRun.findMany.mockResolvedValue([]);
   db.usage.findMany.mockResolvedValue([]);
+  db.telegramContact.findUnique.mockImplementation(async () => (world.appLang ? { lang: world.appLang } : null));
 });
 
 const textOf = (j: Job) => (j.payload.message as { text?: string } | undefined)?.text ?? (j.payload.text as string | undefined) ?? "";
@@ -182,7 +197,9 @@ async function run(c: BuyerCase) {
   vi.stubEnv("BUYER_MEDIA", c.turns.some((t) => t.media) ? "1" : "0");
   const told: string[] = [];
   if (c.writes) writer(c, told);
-  const classify = (async (text: string) => {
+  const classify = (async (text: string, ctx: { outside?: boolean }) => {
+    const quick = c.rules ? classifyByRules(text, ctx.outside) : null;
+    if (quick) return quick;
     // A Telegram command is labelled by the sentence that stands for it, which no case writes out.
     const t = c.turns.find((x) => x.text === text) ?? c.turns[0];
     return { type: t.type, intent: t.intent ?? "none", language: t.language, tongue: t.tongue, confidence: 0.9 };
@@ -206,7 +223,9 @@ describe("golden buyer conversations", () => {
       if (c.expect.reason !== undefined) expect(r.reason).toBe(c.expect.reason);
       if (c.expect.smart) expect(vi.mocked(smartTry).mock.calls[0]?.[0].lang).toBe(c.expect.smart);
       if (c.expect.tongue) expect(vi.mocked(smartTry).mock.calls[0]?.[0].tongue).toBe(c.expect.tongue);
-      if (c.expect.language) expect(world.messages.get("m0")!.language).toBe(c.expect.language);
+      // A language that was never written is as good as none.
+      if (c.expect.language !== undefined) expect(world.messages.get("m0")!.language ?? null).toBe(c.expect.language);
+      if (c.expect.note) expect(world.order?.note).toMatch(c.expect.note);
       if (c.expect.order) expect(world.order).toMatchObject(c.expect.order);
       if (c.expect.nudge !== undefined) expect(r.nudge).toBe(c.expect.nudge);
       for (const re of c.expect.told ?? []) expect(r.told).toMatch(re);
@@ -214,6 +233,11 @@ describe("golden buyer conversations", () => {
       if (c.turns.some((t) => t.media)) expect(r.answered).toBeLessThanOrEqual(1);
     });
   }
+
+  it.each(ABROAD_GREETINGS)("greeting abroad in $lang", ({ lang, says, neverSays }) => {
+    expect(abroadWelcome("Nawa", lang)).toMatch(says);
+    expect(abroadWelcome("Nawa", lang)).not.toMatch(neverSays);
+  });
 
   it("each has its own name", () => {
     expect(new Set(BUYER_CASES.map((c) => c.name)).size).toBe(BUYER_CASES.length);

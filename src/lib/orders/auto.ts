@@ -55,7 +55,7 @@ export function duplicateOrderWhere(
 export function autoOrderData(msg: AutoOrderMessage, product: AutoOrderProduct | null, delivery: AutoOrderDelivery = {}): Prisma.OrderUncheckedCreateInput {
   const variant = product?.variants.find((v) => v.inStock);
   // Outside Iraq a fee saved in another money than the price is left off: the order holds one currency, and the two would be
-  // added up as if they were the same.
+  // added up as if they were the same. With no price yet the order is in the fee's money, or its cents would be filed as dinars.
   const feeCurrency = msg.store.tenant?.region === "outside" ? msg.store.deliveryCurrency : undefined;
   const otherMoney = !!variant && !!feeCurrency && feeCurrency !== variant.currency;
   return {
@@ -68,7 +68,7 @@ export function autoOrderData(msg: AutoOrderMessage, product: AutoOrderProduct |
     productName: product?.name ?? "",
     variantLabel: variant?.label ?? "",
     amountMinor: variant?.amountMinor ?? 0,
-    currency: variant?.currency ?? "IQD",
+    currency: variant?.currency ?? (feeCurrency || "IQD"),
     source: msg.channelType === "DM" ? "DM" : "COMMENT",
     sourceMessageId: msg.id,
     buyerKey: buyerKeyOf(msg),

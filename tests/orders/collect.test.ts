@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 
-const { followupText, isYes, missingFields, nextStep, parseDetails } = await import("@/lib/orders/collect");
+const { followupText, isYes, missingFields, nextStep, parseDetails, summaryText } = await import("@/lib/orders/collect");
 
 it("the nudge names the product and carries no number", () => {
   for (const l of ["ckb", "kmr", "ar", "ku_latn", "en"] as const) {
@@ -136,6 +136,29 @@ describe("Spanish and Portuguese", () => {
     ];
     for (const n of no) expect(isYes(n, true), n).toBe(false);
   });
+  it("hears the yes of an Italian, German, French or Turkish buyer, and a thumb with a skin tone", () => {
+    const yes = ["Sì", "Sì, confermo", "si\u0300", "Ja, bitte", "Ja gerne", "Oui s'il vous plaît", "Oui s’il vous plaît", "Oui, s'il te plaît", "Oui, s’il te plaît", "Evet lütfen", "👍🏻", "👍🏿", "Sí 👍🏻"];
+    for (const y of yes) expect(isYes(y, true), y).toBe(true);
+    // In Iraq none of them answers the summary.
+    for (const y of yes) expect(isYes(y), y).toBe(false);
+    const no = ["ja ja ja", "s'il vous plaît", "bitte", "gerne", "lütfen", "confermo?", "sì, ma in blu", "Ja, aber in blau", "oui mais en bleu", "evet ama mavi", "sí, pero en azul", "sim, mas quero outro", "👎🏻", "🏻"];
+    for (const n of no) expect(isYes(n, true), n).toBe(false);
+  });
+
+  it("does not call the price the total when the fee is in another money", () => {
+    const two = { deliveryFeeMinor: 500, deliveryCurrency: "EUR", deliveryTime: null };
+    for (const [lang, price, fee] of [["en", "Price: $12.50", "Delivery: €5"], ["es", "Precio: US$12.50", "Envío: 5 €"], ["pt", "Preço: US$ 12,50", "Entrega: 5 €"]] as const) {
+      const text = summaryText(full, two, lang, true);
+      expect(text).toContain(`\n${price}\n${fee}\n`);
+      expect(text).not.toContain("Total");
+    }
+    // Free delivery is in no money, and one money adds up.
+    expect(summaryText(full, { ...two, deliveryFeeMinor: 0 }, "en", true)).toContain("Total: $12.50");
+    expect(summaryText(full, away, "en", true)).toContain("Total: $17.50");
+    // Iraq keeps its summary as it is.
+    expect(summaryText(full, two, "en")).toContain("Total: $12.50");
+  });
+
   it("summarises and confirms in the buyer's language", () => {
     for (const [lang, say, word] of [["es", "sí", "Dirección: "], ["pt", "sim", "Endereço: "]] as const) {
       const shown = nextStep({ ...full, collect: "ask" }, { name: "Ana" }, "Ana", { ...ctx, inStock: usd, store: away, lang, outside: true });

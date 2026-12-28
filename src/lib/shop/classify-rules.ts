@@ -40,9 +40,9 @@ const toSet = (xs: string[]) => new Set(xs.map(clean));
 const SETS = { ckb: toSet(PRICE_CKB), ar: toSet(PRICE_AR), en: toSet(PRICE_EN) };
 const FILLERS = new Set(FILLER.map(clean));
 
-/** Outside Iraq, the bare price question in Spanish and Portuguese, written without accents. "valor" is as much Spanish as Portuguese: left to the model. */
+/** Outside Iraq, the bare price question in Spanish and Portuguese, written without accents. "valor" and a bare "quanto" (Italian too) are not one language's alone: left to the model. */
 const PRICE_ES = new Set(["precio", "cuanto", "cuanto cuesta", "cuanto vale"]);
-const PRICE_PT = new Set(["preco", "quanto", "quanto custa", "qual o preco"]);
+const PRICE_PT = new Set(["preco", "quanto custa", "qual o preco"]);
 /** Their courtesy words. "por" and "favor" go only together: "precio por mayor" asks something else. */
 const HELLO_ES_PT = /(^| )(hola|oi|ola|por favor|porfa)(?= |$)/g;
 

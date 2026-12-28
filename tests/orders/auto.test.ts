@@ -42,6 +42,16 @@ describe("autoOrderData", () => {
     });
   });
 
+  it("outside Iraq an order with no variant takes the fee's money, so cents are never filed under dinars", () => {
+    const abroad = { ...msg, store: { ...msg.store, deliveryCurrency: "USD", tenant: { region: "outside" } } };
+    expect(autoOrderData(abroad, null, { deliveryFeeMinor: 500 })).toMatchObject({ currency: "USD", amountMinor: 0, deliveryFeeMinor: 500 });
+    const gone = { ...product, variants: [{ label: "S", amountMinor: 1_999, currency: "EUR", inStock: false }] };
+    expect(autoOrderData(abroad, gone, { deliveryFeeMinor: 500 })).toMatchObject({ currency: "USD", deliveryFeeMinor: 500 });
+    // In Iraq nothing changes, whatever the fee is saved in.
+    const iraq = { ...msg, store: { ...msg.store, deliveryCurrency: "USD", tenant: { region: "iraq" } } };
+    expect(autoOrderData(iraq, null, { deliveryFeeMinor: 500 })).toMatchObject({ currency: "IQD", deliveryFeeMinor: 500 });
+  });
+
   it("keeps the buyer's city and its delivery fee", () => {
     expect(autoOrderData(msg, product, { city: "erbil", deliveryFeeMinor: 3000 })).toMatchObject({ city: "erbil", deliveryFeeMinor: 3000 });
   });

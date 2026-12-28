@@ -8,7 +8,7 @@ import { noticeRequired, tellBuyer } from "./ai-notice";
 import { buyerMediaOn, canAsk, flagStickersAfter, isPaper, MEDIA_WAIT_MS, settleSticker, storedMedia, subjectOf, takeTurn, TEXT_WAIT_MS, wordsOf, type Turn } from "./buyer-media";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
-import { extractDetails, followupText, hasDetails, isYes, nextStep, questionText, type CollectOrder, type Details } from "@/lib/orders/collect";
+import { extractDetails, followupText, hasDetails, isYes, nextStep, questionText, quotedFeeNote, type CollectOrder, type Details } from "@/lib/orders/collect";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { alternativeLine, answerText, COPY, DEFAULT_SAMPLES, dmText, fbCardElements, feeFor, waText, type CardProduct } from "./compose";
 import { gate, gateDm } from "./gate";
@@ -60,8 +60,10 @@ const OPENER_AR = /^(مرحبا|[اأ]هلا|هلا عيني|شلونك|شلون
 const OPENER_EN = /^(price|how much)[\s?!.]*$/i;
 const openerLang = (text: string): Lang | null => (OPENER_AR.test(text) ? "ar" : OPENER_EN.test(text) ? "en" : null);
 
-/** A message with no letters (emoji only) is labelled Sorani; a shop outside Iraq answers it in English. */
-const wordless = <T extends { language: Lang; tongue?: string }>(c: T | null, text: string, outside: boolean): T | null => (c && outside && !/\p{L}/u.test(text) ? { ...c, language: "en", tongue: undefined } : c);
+/** A Telegram message that carries no words of its own is written as a marker ("[sticker 😀]", "[location 1,2] <map>"). */
+const MARKER = /^\[(?:sticker|location|contact|message|video|photo|document)\b[^\]]*\](?:\s+https:\/\/maps\.google\.com\/\S*)?$/;
+/** Emoji, "?", a number or a sticker: nothing that says which language the buyer writes. */
+const wordless = (text: string) => !/\p{L}/u.test(text.trim().replace(MARKER, ""));
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pickOne = <T>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
@@ -260,7 +262,13 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
 
   const product = await loadProduct(post.productId);
   const outside = noticeRequired(store.tenant.region);
-  const c = wordless(await classify(msg.content ?? "", { channel: "comment", productName: product?.name, ai: aiFor(store), ...(outside ? { outside } : {}) }), msg.content ?? "", outside);
+  let c = await classify(msg.content ?? "", { channel: "comment", productName: product?.name, ai: aiFor(store), ...(outside ? { outside } : {}) });
+  // Outside Iraq a comment with no letters is answered in the language the buyer wrote before; with none, in English that is not stored.
+  let unworded: Known | null = null;
+  if (c && outside && wordless(msg.content ?? "")) {
+    unworded = msg.authorId ? await buyerLang(store.id, msg.authorId, outside) : { lang: "en", code: null };
+    c = { ...c, language: unworded.lang, tongue: unworded.tongue };
+  }
   if (!c) {
     const why = await unlabelledReason(store);
     carry.short = why === "ai_limit";
@@ -342,15 +350,16 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
 
   const specs = buildCommentJobs({ decision, platform, commentId, authorName: msg.authorHandle, publicText, card, defaultDm });
   const ids = await createJobs(msg, say, specs, null, c.tongue);
+  const language = unworded ? unworded.code : (c.tongue ?? c.language);
   if (limited && !decision.flag && !specs.length && !rule.flag) {
-    await finish(msg.id, "SKIPPED", "author_limit", { commentType: c.type, intent: c.intent, language: c.tongue ?? c.language, confidence: c.confidence });
+    await finish(msg.id, "SKIPPED", "author_limit", { commentType: c.type, intent: c.intent, language, confidence: c.confidence });
     // No second reply for this buyer today, but an order is still an order.
     if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE) await openOrder(msg, product);
     return [];
   }
   const replied = specs.some((s) => s.kind === "PUBLIC_REPLY" || s.kind === "PRIVATE_REPLY");
   await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
-    commentType: c.type, intent: c.intent, language: c.tongue ?? c.language, confidence: c.confidence, boundProductId: product?.id ?? null,
+    commentType: c.type, intent: c.intent, language, confidence: c.confidence, boundProductId: product?.id ?? null,
   });
   // A buyer asking to order is an order whatever the shop answered, even when it only flagged the comment for the merchant.
   // Low confidence is a guess, and a guess must not open an order the merchant then has to sort out.
@@ -434,7 +443,7 @@ async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<
     await finish(msg.id, "AUTO_REPLIED", null);
     return [];
   }
-  const known = await buyerLang(store.id, senderId, outside);
+  const known = await buyerLang(store.id, senderId, outside, null, true);
   const lang = replyLang(known.lang, outside);
   const photosSent = await db.outboxJob.count({ where: { id: `dmphotos_${store.id}_${senderId}_${product.id}` } });
   let answer = answerText("price", product, store, lang, null);
@@ -447,7 +456,7 @@ async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<
   const quickReplies = answer && !known.tongue && autoQuickRepliesOn() ? standardReplies(lang, REPLY_KINDS.filter((k) => k !== "price")) : undefined;
   const specs = buildDmJobs({ actions, recipientId: senderId, photos: product.photos, answerText: answer, quickReplies });
   const ids = await createJobs(msg, lang, specs, product.id, known.tongue);
-  await finish(msg.id, specs.length ? "AUTO_REPLIED" : "FLAGGED", fullySoldOut(product) ? "needs_you" : null, { commentType: "QUESTION", intent: "price", language: known.tongue ?? lang, boundProductId: product.id });
+  await finish(msg.id, specs.length ? "AUTO_REPLIED" : "FLAGGED", fullySoldOut(product) ? "needs_you" : null, { commentType: "QUESTION", intent: "price", language: outside ? known.code : lang, boundProductId: product.id });
   return ids;
 }
 
@@ -564,7 +573,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     const d = await extractDetails(read, inStock, aiFor(store), outside);
     if (hasDetails(d) || isYes(text, outside)) {
       // An order opened from a comment: its author id is not the chat id, so the comment's own language is what is known.
-      const known = await buyerLang(store.id, senderId, outside, collecting.sourceLang);
+      const known = await buyerLang(store.id, senderId, outside, collecting.sourceLang, telegram);
       const lang = replyLang(known.lang, outside);
       // Sold out: nothing is collected or confirmed; the buyer is told, with what the shop does have.
       const gone = cp && fullySoldOut(cp) ? cp : null;
@@ -574,7 +583,8 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       const waButtons = (whatsapp || telegram) && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
       const ids = await createJobs(msg, lang, buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons }), null, known.tongue);
       // The order step names a variant that is sold out: the shop owner is told (the buyer gets no extra message).
-      await finish(msg.id, "AUTO_REPLIED", owed || gone || (cp && soldOutLabelIn(text, cp.variants)) ? "needs_you" : null, { commentType: "ORDER", language: known.tongue ?? lang, boundProductId: cp?.id ?? null });
+      // Outside Iraq only a language that is known is stored: a phone number or an address is no guide to it.
+      await finish(msg.id, "AUTO_REPLIED", owed || gone || (cp && soldOutLabelIn(text, cp.variants)) ? "needs_you" : null, { commentType: "ORDER", language: outside ? known.code : lang, boundProductId: cp?.id ?? null });
       return ids;
     }
   }
@@ -592,14 +602,16 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const photosSent = product ? await db.outboxJob.count({ where: { id: `dmphotos_${store.id}_${senderId}_${product.id}` } }) : 0;
   // Nothing typed: what was shared is the question. A post of the shop's with a product is a question about its price.
   const asks = !text && !!shared;
-  const kept = asks && product ? await buyerLang(store.id, senderId, outside) : null;
+  const kept = asks && product ? await buyerLang(store.id, senderId, outside, null, telegram) : null;
   let c: Classification | null = text
-    ? wordless(await classify(read, { channel: "dm", productName: product?.name, ai: aiFor(store), ...(outside ? { outside } : {}) }), text, outside)
+    ? await classify(read, { channel: "dm", productName: product?.name, ai: aiFor(store), ...(outside ? { outside } : {}) })
     : kept ? { type: "QUESTION", intent: "price", language: kept.lang, tongue: kept.tongue, confidence: 1 } : null;
-  // Outside Iraq the English sentence that stands for a Telegram command says nothing about the buyer's language.
-  if (c && outside && requested) {
-    const known = await buyerLang(store.id, senderId, outside);
-    c = { ...c, language: known.lang, tongue: known.tongue };
+  // Outside Iraq some messages say nothing about the buyer's language: what was shared with no words, emoji or a number, and a
+  // Telegram command (its English sentence is ours). The language known from before answers, and only that one is stored.
+  let unworded: Known | null = outside ? kept : null;
+  if (c && outside && text && (command || wordless(text))) {
+    unworded = await buyerLang(store.id, senderId, outside, null, telegram);
+    c = { ...c, language: unworded.lang, tongue: unworded.tongue };
   }
   const say = replyLang(c?.language ?? "ckb", outside);
   // The type is stored, so the sweep does not look at (and pay for) this message again.
@@ -679,7 +691,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     let smartTongue = c?.tongue;
     let stored = false;
     if (text.length < 12 && !outside) smartLang = replyLang((await buyerLang(store.id, senderId, outside, openerLang(text) ?? "ckb")).lang, outside);
-    else if (text.length < 12 && (!c || (say === "en" && !c.tongue))) {
+    else if (!unworded && text.length < 12 && (!c || (say === "en" && !c.tongue))) {
       const known = await buyerLang(store.id, senderId, outside);
       smartLang = replyLang(known.lang, outside);
       smartTongue = known.tongue;
@@ -740,7 +752,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     }).catch((e: { code?: string }) => { if (e.code !== "P2002") throw e; });
   }
   await finish(msg.id, specs.length ? "AUTO_REPLIED" : "FLAGGED", flag, {
-    commentType: c?.type ?? null, intent: c?.intent ?? null, language: keptCode ?? c?.tongue ?? c?.language ?? null, confidence: c?.confidence ?? null, boundProductId: product?.id ?? namedId,
+    commentType: c?.type ?? null, intent: c?.intent ?? null, language: unworded ? unworded.code : (keptCode ?? c?.tongue ?? c?.language ?? null), confidence: c?.confidence ?? null, boundProductId: product?.id ?? namedId,
   });
   return ids;
 }
@@ -813,14 +825,32 @@ async function commentOrder(storeId: string, senderId: string, now: Date): Promi
 }
 
 /**
- * The language this buyer last wrote in, else `unknown`: the language of the fixed phrases and, outside Iraq, their own code when there
- * are none for it. A stored code is free text and is never used as a table key as it is.
+ * The buyer's Telegram app language (language_code, kept on the contact by the webhook), for a chat of a shop outside Iraq that has no
+ * language yet: es, pt, ar or ckb. Any other reads English, and that is not stored, so a command never pins a chat to English.
  */
-async function buyerLang(storeId: string, authorId: string, outside: boolean, unknown?: string | null): Promise<{ lang: Lang; tongue?: string }> {
+async function telegramAppLang(storeId: string, chatId: string): Promise<Lang | null> {
+  try {
+    const row = await db.telegramContact.findUnique({ where: { storeId_chatId: { storeId, chatId } }, select: { lang: true } });
+    const base = (row?.lang ?? "").toLowerCase().split(/[-_]/)[0];
+    if (base === "ku" || base === "ckb") return "ckb";
+    return base === "es" || base === "pt" || base === "ar" ? base : null;
+  } catch {
+    return null;
+  }
+}
+
+/** `code` is the language that is known (stored, or given), null when `lang` is only the fallback. */
+type Known = { lang: Lang; tongue?: string; code: string | null };
+
+/**
+ * The language this buyer last wrote in, else `unknown`, else (outside Iraq, in a `telegramChat`) their app's: the language of the fixed
+ * phrases and, outside Iraq, their own code when there are none for it. A stored code is free text and is never used as a table key as it is.
+ */
+async function buyerLang(storeId: string, authorId: string, outside: boolean, unknown?: string | null, telegramChat = false): Promise<Known> {
   const m = await db.conversationMessage.findFirst({ where: { storeId, authorId, language: { not: null } }, orderBy: { createdAt: "desc" }, select: { language: true } });
   const fallback: Lang = outside ? "en" : "ckb";
-  const code = m?.language ?? unknown ?? fallback;
-  return { lang: phraseLang(code, fallback), tongue: outside ? tongueOf(code) : undefined };
+  const code = m?.language ?? unknown ?? (outside && telegramChat ? await telegramAppLang(storeId, authorId) : null);
+  return { lang: phraseLang(code, fallback), tongue: outside ? tongueOf(code) : undefined, code };
 }
 
 /** Saves what the buyer gave and returns the next message: a question, the summary, or the thank-you. */
@@ -830,15 +860,19 @@ async function collectStep(store: Store, order: CollectRow, d: Details, text: st
   // adds to what the others saved instead of writing its old copy over it.
   // Database work only between the lock and the commit: no AI call and no send (timeouts: src/lib/db.ts).
   const save = async (tx: Prisma.TransactionClient) => {
-    const fresh = (await tx.order.findUnique({ where: { id: order.id }, select: COLLECT_SELECT })) ?? order;
+    const fresh: CollectOrder & { note?: string | null } = (await tx.order.findUnique({ where: { id: order.id }, select: { ...COLLECT_SELECT, note: true } })) ?? order;
     const { order: next, reply, step } = nextStep(fresh, d, text, { handle, inStock, store, lang, outside });
+    const fee = feeFor(store, next.city);
+    const note = outside ? quotedFeeNote(fresh.note, fee, store.deliveryCurrency, next.currency) : null;
     await tx.order.update({
       where: { id: order.id },
       data: {
         customerName: next.customerName, phone: next.phone, city: next.city, address: next.address,
         variantLabel: next.variantLabel, amountMinor: next.amountMinor, currency: next.currency,
-        // Outside Iraq a fee saved in another money than the price is left off: the order holds one currency (orders/auto.ts).
-        deliveryFeeMinor: outside && store.deliveryCurrency !== next.currency ? null : feeFor(store, next.city), collect: next.collect,
+        // Outside Iraq a fee saved in another money than the price is left off: the order holds one currency (orders/auto.ts),
+        // and the fee the buyer was told goes into the note, which is written only when that changes it.
+        deliveryFeeMinor: outside && store.deliveryCurrency !== next.currency ? null : fee, collect: next.collect,
+        ...(outside && note !== (fresh.note || null) ? { note } : {}),
       },
     });
     return { reply, confirm: step === "confirm" };

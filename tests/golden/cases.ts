@@ -713,6 +713,8 @@ export interface BuyerTurn {
   details?: Args;
   /** A shared post or picture sent with it, as buyer-media.ts read it: `sees` and `sort` are what the model said about a picture. */
   media?: { kind: "post" | "reel" | "image"; own?: boolean; productId?: string; caption?: string; daysOld?: number; sees?: string; sort?: "product" | "receipt" };
+  /** The product of the t.me link the buyer opened (the webhook binds it to the message). */
+  product?: string;
 }
 
 export interface BuyerCase {
@@ -729,6 +731,12 @@ export interface BuyerCase {
   delivery?: { fee: number; currency: string };
   /** The language code stored on the buyer's earlier message. */
   stored?: string;
+  /** The language of the buyer's Telegram app (language_code), as the webhook keeps it on the contact. */
+  appLang?: string;
+  /** Labelled by the free rules when they can, as classifyText does, before the label written here. */
+  rules?: boolean;
+  /** No order yet: the one the pipeline opens is built by the real autoOrderData. */
+  opens?: boolean;
   products: { id: string; name: string; sizes: [label: string, inStock: boolean][] }[];
   /** The product whose card this buyer got after a comment (Messenger/Instagram). */
   card?: string;
@@ -746,11 +754,13 @@ export interface BuyerCase {
     /** Why the chat was left for the owner (null = nothing). */
     reason?: string | null;
     /** The language the assistant was asked to write in. */
-    smart?: "ckb" | "ar" | "en" | "es";
+    smart?: "ckb" | "ar" | "en" | "es" | "pt";
     /** The buyer's own language the assistant was asked to write in. */
     tongue?: string;
-    /** The language code stored on the first message. */
-    language?: string;
+    /** The language code stored on the first message (null = none: nothing is known, so nothing is guessed). */
+    language?: string | null;
+    /** The owner's note on the order. */
+    note?: RegExp;
     /** What the order row holds afterwards. */
     order?: Args;
     /** A 20-hour nudge was planned. */
@@ -765,6 +775,15 @@ const DRESS: BuyerCase["products"] = [{ id: "p1", name: "Red dress", sizes: [["M
 const openOf = (over: Args = {}): Args => ({ productId: "p1", customerName: "Buyer", phone: null, city: null, address: null, productName: "Red dress", variantLabel: "M", amountMinor: 25000, currency: "IQD", collect: "ask", ...over });
 const FULL: Args = { customerName: "Ari", phone: "9647501234567", city: "erbil", address: "Ankawa", collect: "confirm" };
 const ABROAD_FULL: Args = { customerName: "Ana", phone: "+34612345678", city: null, address: "Calle Mayor 1, Madrid", collect: "confirm" };
+
+/**
+ * The greeting of a shop abroad (telegram/profile.ts abroadWelcome), which the pipeline never sends. Portuguese puts no contraction
+ * before the shop's name: "à" or "na" takes a gender the name may not have.
+ */
+export const ABROAD_GREETINGS: { lang: "es" | "pt"; says: RegExp; neverSays: RegExp }[] = [
+  { lang: "es", says: /Nawa/, neverSays: /undefined/ },
+  { lang: "pt", says: /Nawa/, neverSays: /(?<!\p{L})(à|ao|às|aos|da|do|na|no|pela|pelo) Nawa/u },
+];
 
 export const BUYER_CASES: BuyerCase[] = [
   {
@@ -1019,7 +1038,169 @@ export const BUYER_CASES: BuyerCase[] = [
     products: DRESS,
     order: openOf({ currency: "EUR" }),
     turns: [{ text: "Ana, +34 612 345 678, Calle Mayor 1, Madrid", type: "OTHER", language: "es", details: { name: "Ana", phone: "+34 612 345 678", address: "Calle Mayor 1, Madrid" } }],
-    expect: { says: [/Tu pedido:/], order: { currency: "EUR", deliveryFeeMinor: null, collect: "confirm" } },
+    // Two moneys: the price is not called the total, and the owner reads the fee on the order, so nobody ships without it.
+    expect: {
+      says: [/Tu pedido:/, /Precio: 250 €\nEnvío: US\$5\n/], neverSays: [/Total/],
+      order: { currency: "EUR", deliveryFeeMinor: null, collect: "confirm" }, note: /Delivery fee told to the buyer: \$5 /,
+    },
+  },
+  // A message with no letters says nothing about the language: what the buyer wrote before stands, and nothing new is pinned.
+  {
+    name: "abroad-question-marks-answered-in-the-stored-language",
+    platform: "META_INSTAGRAM",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    products: DRESS,
+    card: "p1",
+    turns: [{ text: "??", type: "QUESTION", intent: "price", language: "en" }],
+    expect: { says: [/US\$250/, /respuesta automática/], neverSays: [/automatic AI reply/], language: "es" },
+  },
+  {
+    name: "abroad-emoji-comment-keeps-the-stored-language",
+    platform: "META_FACEBOOK",
+    comment: true,
+    outside: true,
+    stored: "fr",
+    products: [],
+    turns: [{ text: "😍", type: "PRAISE", language: "en" }],
+    expect: { says: [/Thank you/, /réponse automatique de l/], language: "fr" },
+  },
+  {
+    name: "abroad-emoji-first-message-stores-no-language",
+    platform: "WHATSAPP",
+    outside: true,
+    products: DRESS,
+    turns: [{ text: "👍", type: "OTHER", language: "en" }],
+    expect: { language: null },
+  },
+  {
+    name: "abroad-number-comment-stores-no-language",
+    platform: "META_FACEBOOK",
+    comment: true,
+    outside: true,
+    products: [],
+    turns: [{ text: "100", type: "PRAISE", language: "en" }],
+    expect: { language: null },
+  },
+  {
+    name: "abroad-question-marks-smart-reply-pins-nothing",
+    platform: "WHATSAPP",
+    outside: true,
+    aiReplies: true,
+    currency: "USD",
+    products: DRESS,
+    turns: [{ text: "??", type: "OTHER", language: "en" }],
+    writes: ["Tell us what you are looking for."],
+    expect: { says: [/what you are looking for/], smart: "en", language: null },
+  },
+  {
+    name: "abroad-telegram-sticker-keeps-the-language",
+    platform: "TELEGRAM",
+    outside: true,
+    stored: "es",
+    products: DRESS,
+    turns: [{ text: "[sticker 😀]", type: "OTHER", language: "en" }],
+    expect: { language: "es" },
+  },
+  {
+    name: "abroad-phone-number-alone-pins-no-language",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    products: DRESS,
+    order: openOf({ currency: "USD" }),
+    turns: [{ text: "+34 612 345 678", type: "OTHER", language: "en", details: { phone: "+34 612 345 678" } }],
+    expect: { says: [/To complete your order/], language: null },
+  },
+  // The yes of an Italian, German, French or Turkish buyer, and a thumb with a skin tone.
+  ...(["Sì, confermo", "Ja, bitte", "Oui, s’il vous plaît", "Evet lütfen", "Sí 👍🏻"] as const).map(
+    (yes): BuyerCase => ({
+      name: `abroad-yes-confirms: ${yes}`,
+      platform: "WHATSAPP",
+      outside: true,
+      currency: "USD",
+      stored: "es",
+      products: DRESS,
+      order: openOf({ ...ABROAD_FULL, currency: "USD" }),
+      turns: [{ text: yes, type: "OTHER", language: "es" }],
+      expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" } },
+    }),
+  ),
+  {
+    name: "abroad-yes-with-a-change-confirms-nothing",
+    platform: "WHATSAPP",
+    outside: true,
+    currency: "USD",
+    stored: "es",
+    products: DRESS,
+    order: openOf({ ...ABROAD_FULL, currency: "USD" }),
+    turns: [{ text: "sí, pero en azul", type: "OTHER", language: "es" }],
+    expect: { neverSays: [/registrado/], order: { collect: "confirm" } },
+  },
+  // A new Telegram buyer who only tapped a command or a product link: their app's language answers, and English is not pinned.
+  {
+    name: "abroad-telegram-product-link-in-the-app-language",
+    platform: "TELEGRAM",
+    outside: true,
+    currency: "BRL",
+    appLang: "pt-br",
+    products: DRESS,
+    turns: [{ text: "/start", type: "OTHER", language: "en", product: "p1" }],
+    expect: { says: [/R\$ 250/, /resposta automática/], neverSays: [/automatic AI reply/], language: "pt" },
+  },
+  {
+    name: "abroad-telegram-command-in-the-app-language",
+    platform: "TELEGRAM",
+    outside: true,
+    aiReplies: true,
+    currency: "USD",
+    appLang: "es",
+    products: DRESS,
+    turns: [{ text: "/products", type: "QUESTION", language: "en" }],
+    writes: ["Tenemos Red dress y Blue scarf."],
+    expect: { says: [/Tenemos Red dress/, /respuesta automática/], smart: "es", language: "es" },
+  },
+  {
+    name: "abroad-telegram-command-pins-no-english",
+    platform: "TELEGRAM",
+    outside: true,
+    aiReplies: true,
+    appLang: "fr",
+    products: DRESS,
+    turns: [{ text: "/order", type: "ORDER", language: "en" }],
+    writes: ["Which product would you like?"],
+    expect: { smart: "en", language: null },
+  },
+  {
+    name: "abroad-telegram-unknown-command-pins-no-english",
+    platform: "TELEGRAM",
+    outside: true,
+    products: DRESS,
+    turns: [{ text: "/help", type: "OTHER", language: "en" }],
+    expect: { language: null },
+  },
+  {
+    name: "abroad-order-without-a-product-takes-the-fee-currency",
+    platform: "WHATSAPP",
+    outside: true,
+    opens: true,
+    delivery: { fee: 500, currency: "USD" },
+    products: [],
+    turns: [{ text: "I want to order", type: "ORDER", language: "en" }],
+    expect: { order: { amountMinor: 0, currency: "USD", deliveryFeeMinor: 500 } },
+  },
+  {
+    name: "abroad-bare-quanto-goes-to-the-model",
+    platform: "WHATSAPP",
+    outside: true,
+    aiReplies: true,
+    rules: true,
+    currency: "EUR",
+    products: DRESS,
+    turns: [{ text: "quanto", type: "QUESTION", intent: "price", language: "en", tongue: "it" }],
+    writes: ["Quale prodotto ti interessa?"],
+    expect: { says: [/Quale prodotto/], smart: "en", tongue: "it", language: "it" },
   },
   // Shared posts and pictures (docs/buyer-media/BRIEF.md). A post with no words is what most of them are.
   {
