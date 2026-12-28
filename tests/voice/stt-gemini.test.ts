@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OPENROUTER_FEE } from "@/lib/ai/models";
 import { RENDER_USD } from "@/lib/billing/economics";
-import { engineReady, sttModel, sttOrder, transcribe } from "@/lib/voice/stt";
+import { engineReady, readAudio, readingPlan, sttModel, sttOrder, transcribe } from "@/lib/voice/stt";
 
 const AUDIO = Buffer.from("fake-audio-bytes");
 const KEYS = ["OPENROUTER_API_KEY", "OPENROUTER_ENABLED", "PAWAN_API_KEY", "KURDGG_API_KEY", "GOOGLE_AI_API_KEY", "STT_PROVIDER", "STT_MODEL", "STT_ORDER"];
@@ -62,6 +62,35 @@ describe("voice input: Gemini 3.8 Flash first, old STT as the fallback", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     expect((await transcribe(AUDIO, "audio/ogg"))?.engine).toBe("pawan-asr");
+  });
+
+  it("outside Iraq the speaker's own language is asked for and Pawan's Kurdish model is not; in Iraq nothing changed", async () => {
+    const env = { OPENROUTER_API_KEY: "o", PAWAN_API_KEY: "p" };
+    expect(readingPlan(env)).toEqual(["gemini38", "gemini38", "pawan-asr"]);
+    expect(readingPlan(env, true)).toEqual(["gemini38", "gemini38"]);
+    expect(readingPlan({ ...env, STT_ORDER: "pawan-asr,whisper" }, true)).toEqual(["whisper"]);
+    expect(readingPlan({ PAWAN_API_KEY: "p" }, true)).toEqual([]);
+
+    const fetchMock = vi.fn(async (_url: string | URL | Request) => json({ error: { type: "server_error" } }, 502));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await readAudio(AUDIO, "audio/ogg", process.env, { outside: true })).heard).toBeNull();
+    expect(fetchMock.mock.calls.map((c) => String(c[0]).includes("openrouter.ai"))).toEqual([true, true]);
+    const asked = (i: number) => {
+      const [, init] = fetchMock.mock.calls[i] as unknown as [string, RequestInit];
+      return (JSON.parse(String(init.body)).messages[0].content as { type: string; text?: string }[]).find((p) => p.type === "text")!.text!;
+    };
+    expect(asked(0)).toMatch(/original language and script/);
+    expect(asked(0)).not.toMatch(/Kurd|Sorani/);
+    await readAudio(AUDIO, "audio/ogg", process.env);
+    expect(asked(2)).toMatch(/Sorani/);
+  });
+
+  it("outside Iraq, with Pawan as the only engine, the note is not read at all", async () => {
+    delete process.env.OPENROUTER_API_KEY;
+    const fetchMock = vi.fn(async () => pawanReply("x"));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await readAudio(AUDIO, "audio/ogg", process.env, { outside: true })).toEqual({ heard: null, unheardUsd: 0, silent: false });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("STT_PROVIDER=old never calls Gemini", async () => {

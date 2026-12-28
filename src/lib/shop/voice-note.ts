@@ -156,7 +156,7 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
   const run = async (): Promise<string | null> => {
     const store = await db.store.findUnique({
       where: { id: storeId },
-      select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true, automationEnabled: true, pausedReason: true, ...PLAN_SELECT },
+      select: { tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true, automationEnabled: true, pausedReason: true, tenant: { select: { region: true } }, ...PLAN_SELECT },
     });
     if (!store) return null;
     // The WhatsApp media id is kept first: a note that is not read now can still be read later from the AI apps.
@@ -184,7 +184,8 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
     // With no count, "not charged" means the plan could not be read, and nothing else would stop free notes. A test workspace is not
     // charged on purpose, and its other shops still get `byCredit` from storeCaps: its notes are read.
     if (caps.byCredit && !charge.charged && !(await plansOf(store.tenantId)).includes("UNLIMITED")) return null;
-    const { heard: t, unheardUsd } = await readAudio(got.audio, got.mime).catch(() => ({ heard: null, unheardUsd: 0 }));
+    const outside = store.tenant?.region === "outside";
+    const { heard: t, unheardUsd } = await readAudio(got.audio, got.mime, process.env, { outside }).catch(() => ({ heard: null, unheardUsd: 0 }));
     if (!t) {
       // The note's price goes back, but what the tries without words were paid stays in the books.
       if (charge.charged) {

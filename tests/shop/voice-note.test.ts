@@ -149,6 +149,15 @@ describe("voice notes of a paid AI plan", () => {
     expect(mem.chargeRender).toHaveBeenCalledWith("t1", "note");
   });
 
+  it("tells the reading whether the shop is outside Iraq", async () => {
+    sent.set("buyer-a", 1);
+    await read();
+    expect(mem.readAudio.mock.calls.at(-1)?.[3]).toEqual({ outside: false });
+    mem.db.store.findUnique.mockResolvedValue({ tenantId: "t1", automationEnabled: true, pausedReason: null, plan: "FREE", planPaidUntil: null, tenant: { region: "outside" } });
+    await read();
+    expect(mem.readAudio.mock.calls.at(-1)?.[3]).toEqual({ outside: true });
+  });
+
   it("does not read the 21st note of one buyer, and reads the first of another", async () => {
     expect(VOICE_NOTES_PER_BUYER_PER_DAY).toBe(20);
     shopToday = 22;

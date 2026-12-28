@@ -231,6 +231,13 @@ describe("backtestRule: the shop's stored messages, labels already on them", () 
     expect(backtestIssue(b)).toMatchObject({ code: "backtest_too_broad", level: "problem", params: { share: 100 } });
   });
 
+  it("keeps the label of a message stored in Spanish or in a language with no phrases of ours", () => {
+    const price = { type: "QUESTION", intent: "price" };
+    const b = backtestRule(PRICE_RULE, [stored("1", "combien ?", { ...price, language: "fr" }), stored("2", "¿y este?", { ...price, language: "es" }), stored("3", "combien ?", { ...price, language: "??" })]);
+    expect(b.matched).toBe(2);
+    expect(b.unjudged).toBe(1); // nonsense is not a language: that row has no usable label
+  });
+
   it("uses the free classifier for an unlabelled message, so a rule that reads the topic is judged on it", () => {
     const bare = { type: null, intent: null, language: null, confidence: null };
     const b = backtestRule(PRICE_RULE, [stored("1", "چەندە؟", bare), stored("2", "price?", bare), stored("3", "so beautiful", bare)]);

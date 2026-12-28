@@ -87,6 +87,17 @@ const PROMPT =
   "If it is Badini/Kurmanji, write it in the Kurdish Arabic script too. If it is Arabic or English, write it in that language. " +
   "Output only the transcript, nothing else.";
 
+/** For a shop outside Iraq, on every Gemini engine: nothing is assumed about the language, or a Spanish note comes back in Kurdish letters. */
+const PROMPT_OUTSIDE =
+  "Transcribe this audio verbatim, in the original language and script of the speaker. Do not translate, summarise, explain or add anything. " +
+  "If the speaker mixes languages keep each word in its own language. Output only the transcript. " +
+  "If there is silence, noise or no speech at all, output an empty string.";
+
+/** `outside`: the shop is outside Iraq, so the speaker's own language is asked for and Pawan's Kurdish model is not. */
+export interface SttOptions {
+  outside?: boolean;
+}
+
 /**
  * The default order, from the 2026-10-12 comparison (10 WhatsApp-quality Sorani voice notes, read by a
  * Pawan voice and a Gemini voice, live keys): Pawan pkrd/asr-ku-large 98 % of characters right in
@@ -183,12 +194,12 @@ async function openAiTranscription(base: string, key: string, model: string, aud
   return raw.trim();
 }
 
-async function geminiDirect(audio: Buffer, mime: string, signal: AbortSignal): Promise<string> {
+async function geminiDirect(audio: Buffer, mime: string, signal: AbortSignal, prompt: string): Promise<string> {
   const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
     method: "POST",
     headers: { "x-goog-api-key": process.env.GOOGLE_AI_API_KEY ?? "", "Content-Type": "application/json" },
     body: JSON.stringify({
-      contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio.toString("base64") } }, { text: PROMPT }] }],
+      contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio.toString("base64") } }, { text: prompt }] }],
       generationConfig: { temperature: 0, thinkingConfig: { thinkingBudget: 0 } },
     }),
     signal,
@@ -202,14 +213,14 @@ async function geminiDirect(audio: Buffer, mime: string, signal: AbortSignal): P
 }
 
 /** Gemini 3.8 Flash with the audio inline: OpenRouter's "input_audio" part, or Google's generateContent when STT_MODEL is a bare id. */
-async function gemini38(audio: Buffer, mime: string, signal: AbortSignal): Promise<{ text: string; cost?: unknown }> {
+async function gemini38(audio: Buffer, mime: string, signal: AbortSignal, prompt: string): Promise<{ text: string; cost?: unknown }> {
   const model = sttModel();
   if (!model.includes("/")) {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "x-goog-api-key": process.env.GOOGLE_AI_API_KEY ?? "", "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio.toString("base64") } }, { text: PROMPT38 }] }],
+        contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio.toString("base64") } }, { text: prompt }] }],
         generationConfig: { temperature: 0 },
       }),
       signal,
@@ -237,7 +248,7 @@ async function gemini38(audio: Buffer, mime: string, signal: AbortSignal): Promi
         {
           role: "user",
           content: [
-            { type: "text", text: PROMPT38 },
+            { type: "text", text: prompt },
             { type: "input_audio", input_audio: { data: audio.toString("base64"), format: extFor(mime) } },
           ],
         },
@@ -258,7 +269,7 @@ async function gemini38(audio: Buffer, mime: string, signal: AbortSignal): Promi
   });
 }
 
-async function gemini3(audio: Buffer, mime: string, signal: AbortSignal): Promise<string> {
+async function gemini3(audio: Buffer, mime: string, signal: AbortSignal, prompt: string): Promise<string> {
   const { sseContent } = await import("../ai/kurdgg");
   const res = await fetch(`${KURDGG_BASE()}/chat/completions`, {
     method: "POST",
@@ -271,7 +282,7 @@ async function gemini3(audio: Buffer, mime: string, signal: AbortSignal): Promis
         {
           role: "user",
           content: [
-            { type: "text", text: PROMPT },
+            { type: "text", text: prompt },
             { type: "input_audio", input_audio: { data: audio.toString("base64"), format: extFor(mime) } },
           ],
         },
@@ -291,7 +302,7 @@ async function gemini3(audio: Buffer, mime: string, signal: AbortSignal): Promis
 }
 
 /** One engine, for the comparison endpoint and for transcribe(). Throws on failure. `signal` stops it; on its own it stops at `timeoutMs`. */
-export async function transcribeWith(engine: SttEngine, audio: Buffer, mime: string, timeoutMs: number = ENGINE_TIMEOUT_MS[engine], signal: AbortSignal = AbortSignal.timeout(timeoutMs)): Promise<Transcript> {
+export async function transcribeWith(engine: SttEngine, audio: Buffer, mime: string, timeoutMs: number = ENGINE_TIMEOUT_MS[engine], signal: AbortSignal = AbortSignal.timeout(timeoutMs), { outside }: SttOptions = {}): Promise<Transcript> {
   const t0 = Date.now();
   let text = "";
   let model = "";
@@ -304,13 +315,13 @@ export async function transcribeWith(engine: SttEngine, audio: Buffer, mime: str
     text = await openAiTranscription(PAWAN_BASE, process.env.PAWAN_API_KEY!.trim(), model, audio, mime, signal);
   } else if (engine === "gemini") {
     model = "gemini-2.5-flash";
-    text = await geminiDirect(audio, mime, signal);
+    text = await geminiDirect(audio, mime, signal, outside ? PROMPT_OUTSIDE : PROMPT);
   } else if (engine === "gemini38") {
     model = sttModel();
-    ({ text, cost } = await gemini38(audio, mime, signal));
+    ({ text, cost } = await gemini38(audio, mime, signal, outside ? PROMPT_OUTSIDE : PROMPT38));
   } else {
     model = GEMINI3_MODEL();
-    text = await gemini3(audio, mime, signal);
+    text = await gemini3(audio, mime, signal, outside ? PROMPT_OUTSIDE : PROMPT);
   }
   return { text: cleanTranscript(text), engine, model, ms: Date.now() - t0, costUsd: billedUsd(cost) };
 }
@@ -334,10 +345,11 @@ const makerOf = (e: SttEngine): string => (e.startsWith("gemini") ? "gemini" : e
 
 /**
  * What a voice note is asked of, in turn: the order, with a Gemini that leads it asked a second time before the fallback.
- * An STT_ORDER the owner wrote is followed as written.
+ * An STT_ORDER the owner wrote is followed as written. Outside Iraq Pawan's model is left out, since it hears everything as
+ * Kurdish: with no other engine the note is not read, and the owner listens to it.
  */
-function readingPlan(env: Record<string, string | undefined>): SttEngine[] {
-  const order = sttOrder(env);
+export function readingPlan(env: Record<string, string | undefined>, outside = false): SttEngine[] {
+  const order = sttOrder(env).filter((e) => !outside || e !== "pawan-asr");
   const lead = order[0];
   return !env.STT_ORDER?.trim() && (lead === "gemini38" || lead === "gemini3") ? [lead, ...order] : order;
 }
@@ -348,10 +360,10 @@ function readingPlan(env: Record<string, string | undefined>): SttEngine[] {
  * failed. A failed try starts the next one at once, a slow one gets the next beside it (sooner when waiting longer would
  * cut the last engine's time), and all of them end inside STT_BUDGET_MS.
  */
-export async function readAudio(audio: Buffer, mime: string, env: Record<string, string | undefined> = process.env): Promise<{ heard: Transcript | null; unheardUsd: number; silent: boolean }> {
+export async function readAudio(audio: Buffer, mime: string, env: Record<string, string | undefined> = process.env, opts: SttOptions = {}): Promise<{ heard: Transcript | null; unheardUsd: number; silent: boolean }> {
   if (!audio.length || audio.length > STT_MAX_BYTES) return { heard: null, unheardUsd: 0, silent: false };
   const deadline = Date.now() + STT_BUDGET_MS;
-  const waiting = readingPlan(env);
+  const waiting = readingPlan(env, opts.outside);
   // The full time of the engine asked last (Pawan in the default order), kept free for it.
   const reserve = ENGINE_TIMEOUT_MS[waiting[waiting.length - 1]];
   // The tries that have not answered yet, each as the call that stops it and its timers.
@@ -396,7 +408,7 @@ export async function readAudio(audio: Buffer, mime: string, env: Record<string,
       const stopped = new Promise<never>((_, reject) => ac.signal.addEventListener("abort", () => reject(ac.signal.reason), { once: true }));
       const asked = engine;
       // A try that is no longer in `open` was left behind and is already counted.
-      void Promise.race([transcribeWith(asked, audio, mime, ms, ac.signal), stopped]).then(
+      void Promise.race([transcribeWith(asked, audio, mime, ms, ac.signal, opts), stopped]).then(
         (t) => {
           if (!open.delete(stop)) return;
           stop();

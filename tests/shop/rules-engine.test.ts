@@ -81,6 +81,9 @@ describe("pickRule: which text, in which language", () => {
     expect(pickText(texts, "en")).toEqual({ text: "E", textLang: "en" });
     expect(pickText(texts, "ckb")).toEqual({ text: "C", textLang: "ckb" });
   });
+  it("has no text of the owner's for Spanish or Portuguese: the default", () => {
+    for (const lang of ["es", "pt"] as const) expect(pickText(texts, lang)).toEqual({ text: "D", textLang: "default" });
+  });
   it("gives a Badini reader the Sorani text, else the default", () => {
     expect(pickText(texts, "kmr")).toEqual({ text: "C", textLang: "ckb" });
     expect(pickText({ default: "D", ar: "A" }, "kmr")).toEqual({ text: "D", textLang: "default" });

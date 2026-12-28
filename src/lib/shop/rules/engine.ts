@@ -145,7 +145,8 @@ export function orderRules(rules: readonly RuleRecord[]): RuleRecord[] {
  */
 export function pickText(texts: RuleTexts, lang: Lang | null | undefined): { text: string; textLang: Lang | "default" } {
   if (lang) {
-    const own = texts[lang];
+    // The owner writes texts in five languages only: a Spanish or Portuguese reader gets the default.
+    const own = (texts as Partial<Record<Lang, string>>)[lang];
     if (own) return { text: own, textLang: lang };
     if (lang === "kmr" && texts.ckb) return { text: texts.ckb, textLang: "ckb" };
   }
