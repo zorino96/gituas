@@ -103,6 +103,16 @@ describe("helpers", () => {
   it("names the product and first in-stock price for WhatsApp", () => {
     expect(waText(hoodie, "en")).toBe("Hoodie — 25,000 IQD");
   });
+  it("writes a card in Spanish and in Portuguese, with no Arabic letters", () => {
+    const bag: CardProduct = { name: "Bolso", photos: [], variants: [{ label: "", amountMinor: 1250, currency: "USD", inStock: true }] };
+    const away: CardStore = { deliveryFeeMinor: 0, deliveryCurrency: "USD", deliveryTime: null };
+    expect(answerText("price", bag, away, "es", WA)).toBe(`Bolso\nPrecio: US$12.50\nPara pedir: ${WA}`);
+    expect(answerText("price", bag, away, "pt", WA)).toBe(`Bolso\nPreço: US$ 12,50\nPara pedir: ${WA}`);
+    for (const lang of ["es", "pt"] as const) {
+      const all = [dmText({ greeting: COPY[lang].hello, product: bag, store: away, lang, waUrl: WA }), answerText("delivery", bag, away, lang, null)].join("\n");
+      expect(all).not.toMatch(/\p{Script=Arabic}/u);
+    }
+  });
   it("ships default samples and greetings for every language, none with digits", () => {
     for (const lang of LANGS) {
       expect(DEFAULT_SAMPLES.answer[lang].length).toBeGreaterThan(0);

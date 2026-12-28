@@ -1,5 +1,5 @@
 import { cityLabel, isCityCode } from "@/lib/orders/cities";
-import { formatMoney, type Lang } from "./money";
+import { cityLangOf, formatMoney, type Lang } from "./money";
 import type { Intent } from "./policy";
 
 export interface CardVariant {
@@ -49,6 +49,8 @@ export const COPY: Record<Lang, Copy> = {
   ar: { hello: "أهلاً! هذه التفاصيل:", price: "السعر", available: "متوفر", soldOut: "نفد", delivery: "التوصيل", freeDelivery: "توصيل مجاني", otherCities: "باقي المحافظات", order: "للطلب:", orderButton: "اطلب الآن", comma: "، " },
   ku_latn: { hello: "Silaw! Eme zanyariyekane:", price: "Nirx", available: "Berdeste", soldOut: "Nemawe", delivery: "Geyandin", freeDelivery: "Geyandin bexorayî", otherCities: "Sharekanî tir", order: "Bo daway kirdin:", orderButton: "Daway bike", comma: ", " },
   en: { hello: "Hi! Here are the details:", price: "Price", available: "Available", soldOut: "Sold out", delivery: "Delivery", freeDelivery: "Free delivery", otherCities: "Other cities", order: "To order:", orderButton: "Order now", comma: ", " },
+  es: { hello: "¡Hola! Estos son los detalles:", price: "Precio", available: "Disponible", soldOut: "Agotado", delivery: "Envío", freeDelivery: "Envío gratis", otherCities: "Otras ciudades", order: "Para pedir:", orderButton: "Pedir ahora", comma: ", " },
+  pt: { hello: "Oi! Seguem os detalhes:", price: "Preço", available: "Disponível", soldOut: "Esgotado", delivery: "Entrega", freeDelivery: "Entrega grátis", otherCities: "Outras cidades", order: "Para pedir:", orderButton: "Pedir agora", comma: ", " },
 };
 
 /** Used when the store has not written its own samples yet. */
@@ -59,6 +61,8 @@ export const DEFAULT_SAMPLES: Record<"answer" | "thanks", Record<Lang, string[]>
     ar: ["أرسلنا لك التفاصيل على الخاص 🌷", "تفقد رسائلك، أرسلنا لك كل التفاصيل 🙏"],
     ku_latn: ["Nameman bot nard, seyrî nameket bike 🌷"],
     en: ["We sent you the details in a message 🌷"],
+    es: ["Te enviamos los detalles por mensaje 🌷", "Revisa tus mensajes, ahí te mandamos todo 🙏"],
+    pt: ["Enviamos os detalhes por mensagem para você 🌷", "Dá uma olhada nas suas mensagens, mandamos tudo por lá 🙏"],
   },
   thanks: {
     ckb: ["زۆر سوپاس 🌷", "دەستت خۆش بێت 🙏"],
@@ -66,6 +70,8 @@ export const DEFAULT_SAMPLES: Record<"answer" | "thanks", Record<Lang, string[]>
     ar: ["شكراً جزيلاً 🌷", "تسلم 🙏"],
     ku_latn: ["Zor spas 🌷"],
     en: ["Thank you so much 🌷"],
+    es: ["¡Muchas gracias! 🌷", "¡Gracias por tu apoyo! 🙏"],
+    pt: ["Muito obrigado pelo carinho 🌷", "A gente agradece! 🙏"],
   },
 };
 
@@ -126,13 +132,11 @@ export function timeFor(s: CardStore, city: string | null | undefined): string |
   return (city && city in times ? times[city] : s.deliveryTime) || null;
 }
 
-const cityLang = (lang: Lang) => (lang === "ar" ? "ar" : lang === "en" || lang === "ku_latn" ? "en" : "ckb");
-
 export function deliveryLine(s: CardStore, lang: Lang, city?: string | null): string | null {
   const c = COPY[lang];
   const minor = feeFor(s, city);
   const time = timeFor(s, city);
-  const where = city && (city in cityFees(s) || city in cityTimes(s)) ? ` (${cityLabel(city, cityLang(lang))})` : "";
+  const where = city && (city in cityFees(s) || city in cityTimes(s)) ? ` (${cityLabel(city, cityLangOf(lang))})` : "";
   if (minor == null) return time ? `${c.delivery}${where}: ${time}` : null;
   const fee = minor === 0 ? `${c.freeDelivery}${where}` : `${c.delivery}${where}: ${formatMoney(minor, s.deliveryCurrency, lang)}`;
   return time ? `${fee} — ${time}` : fee;
@@ -153,7 +157,7 @@ function cityFeeLines(s: CardStore, lang: Lang): string[] {
   const hasTimes = Object.keys(cityTimes(s)).length > 0;
   // Without per-city times the one general time is not repeated on every city: it closes the list, as before.
   const base = hasTimes ? s : { ...s, deliveryTime: null };
-  const lines = termCities(s).map((city) => `• ${cityLabel(city, cityLang(lang))}: ${cityTerms(base, lang, city)}`);
+  const lines = termCities(s).map((city) => `• ${cityLabel(city, cityLangOf(lang))}: ${cityTerms(base, lang, city)}`);
   if (s.deliveryFeeMinor != null || (hasTimes && s.deliveryTime)) lines.push(`• ${c.otherCities}: ${cityTerms(base, lang, null)}`);
   return [c.delivery, ...lines, ...(!hasTimes && s.deliveryTime ? [s.deliveryTime] : [])];
 }
@@ -195,7 +199,7 @@ export function fbCardElements(p: CardProduct, s: CardStore, lang: Lang, waUrl: 
   return photos.map((url) => ({ title: truncate(p.name, 80), subtitle: sub, image_url: url, buttons }));
 }
 
-const ALSO_HAVE: Record<Lang, string> = { ckb: "ئەمەشمان هەیە", kmr: "ئەڤەژی مە هەیە", ar: "متوفر لدينا أيضاً", ku_latn: "Emeşman heye", en: "We also have" };
+const ALSO_HAVE: Record<Lang, string> = { ckb: "ئەمەشمان هەیە", kmr: "ئەڤەژی مە هەیە", ar: "متوفر لدينا أيضاً", ku_latn: "Emeşman heye", en: "We also have", es: "También tenemos", pt: "Também temos" };
 
 /** When the asked product is sold out: one in-stock product from the same shop, priced from its card. */
 export function alternativeLine(p: CardProduct, lang: Lang): string {
