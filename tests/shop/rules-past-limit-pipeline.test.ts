@@ -217,3 +217,60 @@ describe("past the limits, what still holds", () => {
     expect(last()?.outcome).toBe("AUTO_REPLIED");
   });
 });
+
+describe("past the limits, a label is only paid for when a rule could still act", () => {
+  const skippedUnasked = async () => {
+    const classify = label();
+    await processMessage("m1", { classify });
+    expect(classify).not.toHaveBeenCalled();
+    expect(world.jobs).toEqual([]);
+    expect(last()).toEqual({ outcome: "SKIPPED", outcomeReason: "post_slots" });
+  };
+  const usedToday = (count: number) => db.usage.findMany.mockResolvedValue([{ tenantId: "rule:r1", count }]);
+  const logged = () => world.runs.map((r) => [r.status, r.reason]);
+
+  it("a comment older than the 7 days of a private message, for a rule that only replies", async () => {
+    world.msg = { ...aComment(), createdAt: ago(8) };
+    await skippedUnasked();
+  });
+
+  it("a message asking us to stop, for a rule that only replies", async () => {
+    world.msg = aComment("info, but stop messaging me");
+    await skippedUnasked();
+  });
+
+  it("a rule that also flags still acts on both", async () => {
+    world.rules = [rule(named({ actions: [...infoRule().actions, { do: "flag_owner" }] }))];
+    world.msg = aComment("info, but stop messaging me");
+    await processMessage("m1", { classify: label() });
+    expect(world.jobs).toEqual([]);
+    expect(last()).toEqual({ outcome: "FLAGGED", outcomeReason: "needs_you" });
+  });
+
+  it("a rule at its limit for the day, and the log still says so", async () => {
+    usedToday(50);
+    await skippedUnasked();
+    expect(logged()).toEqual([["SKIPPED", "cap_rule_day"]]);
+  });
+
+  it("a rule that already answered this person today, and the log still says so", async () => {
+    db.ruleRun.findMany.mockImplementation(async (a: { where: { buyerKey?: string; ruleId?: unknown } }) => (a.where.buyerKey && a.where.ruleId ? [{ ruleId: "r1" }] : []));
+    await skippedUnasked();
+    expect(logged()).toEqual([["SKIPPED", "cap_person"]]);
+  });
+
+  it("a second rule with room left is still asked about", async () => {
+    world.rules = [rule(named()), { ...rule(infoRule()), id: "r2" }];
+    usedToday(50);
+    await processMessage("m1", { classify: label() });
+    expect(kinds()).toEqual(["PRIVATE_REPLY", "PUBLIC_REPLY"]);
+  });
+
+  it("a second run of a message a rule has already decided does what the first one decided, limit or not", async () => {
+    usedToday(50);
+    const prior = { id: "run0", ruleId: "r1", ruleVersion: 1, status: "CLAIMED", matched: "info", reason: null, actions: [{ do: "reply", channel: "private", text: "Decided before", textLang: "default", lang: "en", publicLine: "none" }] };
+    db.ruleRun.findMany.mockImplementation(async (a: { where: { messageId?: string } }) => (a.where.messageId ? [prior] : []));
+    await processMessage("m1", { classify: label() });
+    expect(textOf("PRIVATE_REPLY")).toBe("Decided before");
+  });
+});

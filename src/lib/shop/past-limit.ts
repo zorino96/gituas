@@ -5,6 +5,7 @@
 import { gate, type GateInput, type GateReason } from "./gate";
 import type { RuleRecord } from "./rules/engine";
 import { matchKeywords, namedPost } from "./rules/match";
+import { isStopRequest } from "./rules/optout";
 import { actionsOf } from "./rules/spec";
 import type { RulePlatform } from "./rules/types";
 
@@ -36,12 +37,16 @@ export interface PastComment {
   postIds: readonly string[];
   text: string;
   limited: boolean;
+  /** The comment is older than Meta's 7 days for a private reply. */
+  privateClosed?: boolean;
+  /** A shop outside Iraq (rules/optout.ts). */
+  outside?: boolean;
 }
 
 /**
  * Whether an ACTIVE rule could act on this comment, judged by what costs nothing: the channel, the platform, the named post, the
- * owner's words, and something left to do (a reply is never sent twice to a limited author). A rule that also asks for a kind or a
- * topic may still say no after the AI has labelled the comment; a comment that no rule could meet is never labelled at all.
+ * owner's words, and something left to do (no reply goes to a limited author, after the private reply's 7 days, or to a person who
+ * asks us to stop). A rule that also asks for a kind or a topic may still say no after the AI has labelled the comment.
  */
 export function couldAct(rule: Pick<RuleRecord, "spec">, c: PastComment): boolean {
   const t = rule.spec.trigger;
@@ -49,5 +54,5 @@ export function couldAct(rule: Pick<RuleRecord, "spec">, c: PastComment): boolea
   if (t.posts && !namedPost(t, c.platform, c.postIds)) return false;
   if (t.keywords && !matchKeywords(c.text, t.keywords).matched) return false;
   const { reply, flag } = actionsOf(rule.spec);
-  return !!flag || (!!reply && !c.limited);
+  return !!flag || (!!reply && !c.limited && !c.privateClosed && !isStopRequest(c.text, c.outside));
 }

@@ -211,6 +211,30 @@ export async function rulesFor(storeId: string, c: PastComment): Promise<RuleRec
 }
 
 /**
+ * Whether each of these rules has used up its day, or its share for this person: nothing can act then whatever the label says, so
+ * none is asked for, and the log gets the rows the engine would have written. A message a rule has already decided is left to
+ * ownerRule, which does the same again. Never throws: a failure reads as room left.
+ */
+export async function noneLeft(rules: readonly RuleRecord[], i: { storeId: string; messageId: string; buyerKey: string; now: Date }): Promise<boolean> {
+  try {
+    if ((await priorRuns(i.messageId, rules.map((r) => r.id))).some((p) => p.status !== "DRY")) return false;
+    const { usage } = await loadUsage(rules, i);
+    const held = rules.map((r) => {
+      const { today, personToday } = usage[r.id];
+      return { r, reason: today >= r.spec.limits.perDay ? "cap_rule_day" : personToday >= r.spec.limits.perPersonPerDay ? "cap_person" : null };
+    });
+    if (held.some((h) => !h.reason)) return false;
+    const { now: _, ...row } = i;
+    const status = rulesDryRun() ? ("DRY" as const) : ("SKIPPED" as const);
+    await recordRuns(held.map(({ r, reason }) => ({ ...row, ruleId: r.id, ruleVersion: r.version, status, reason, matched: null, actions: [], dueAt: null })));
+    return true;
+  } catch (e) {
+    console.error("[rules] reading the rules' limits failed:", e instanceof Error ? e.name : "unknown error");
+    return false;
+  }
+}
+
+/**
  * The plan's post limits kept these rules from a comment: each says so in its log, once per post and day, so the owner can find out
  * why. Never throws.
  */

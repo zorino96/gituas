@@ -26,7 +26,7 @@ import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, stand
 import { aiVaryUsed, countAiVary } from "./quota";
 import { hasMcpUnlimited } from "./rules/db";
 import { isPostLimit, pastLimit, type PostLimit } from "./past-limit";
-import { commentDecisionWithRule, dmActionsWithRule, finishRules, noteUnrun, ownerRule, rulesFor, type RuleCarry } from "./rules/pipeline-hook";
+import { commentDecisionWithRule, dmActionsWithRule, finishRules, noneLeft, noteUnrun, ownerRule, rulesFor, type RuleCarry } from "./rules/pipeline-hook";
 import { smartTry } from "./smart-glue";
 import { smartShortage } from "./smart-room";
 import { varySample } from "./vary";
@@ -230,13 +230,15 @@ async function pastPost(msg: Msg, input: GateInput, platform: MetaPlatform, post
   const past = pastLimit(input, await hasMcpUnlimited(msg.store.tenantId, input.now));
   if (past.do === "stop") return null;
   const limited = past.do === "rules" && past.limited;
-  const rules = await rulesFor(msg.store.id, { platform, postIds, text: msg.content ?? "", limited });
+  const privateClosed = input.now.getTime() - msg.createdAt.getTime() >= PRIVATE_REPLY_WINDOW;
+  const rules = await rulesFor(msg.store.id, { platform, postIds, text: msg.content ?? "", limited, privateClosed, outside: noticeRequired(msg.store.tenant.region) });
   if (past.do === "note") {
     await noteUnrun(rules, { storeId: msg.store.id, messageId: msg.id, buyerKey: msg.authorId, postId: postIds[0], reason: past.reason });
     return null;
   }
   // No rule runs for an author Meta does not name: its caps could not be kept (rules/pipeline-hook.ts).
-  return msg.authorId && rules.length ? { reason: past.reason, limited } : null;
+  if (!msg.authorId || !rules.length || (await noneLeft(rules, { storeId: msg.store.id, messageId: msg.id, buyerKey: msg.authorId, now: input.now }))) return null;
+  return { reason: past.reason, limited };
 }
 
 async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostId?: string): Promise<string[]> {
