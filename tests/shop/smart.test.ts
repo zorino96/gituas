@@ -365,3 +365,105 @@ describe("a reply in another language", () => {
     expect(asked.map((s) => /Write it in (\w+)\./.exec(s)?.[1])).toEqual(["Spanish", "Portuguese", "French", "English"]);
   });
 });
+
+describe("a price said in words, in more languages", () => {
+  const ok = (text: string, lang: string, said: string[] = []) => checkReply(text, { allowed: new Set(), orderLink: null, kind: "dm_followup", lang, allowedWords: new Set(said) }).ok;
+
+  it("refuses it in Dutch, Swedish, Norwegian, Danish and Polish", () => {
+    expect(ok("De tas kost vijftig euro.", "nl")).toBe(false);
+    expect(ok("De tas kost Vijfentwintig euro.", "nl")).toBe(false);
+    expect(ok("Väskan kostar femtio kronor.", "sv")).toBe(false);
+    expect(ok("Väskan kostar tjugofem kronor.", "sv")).toBe(false);
+    for (const code of ["no", "nb", "nn"]) expect(ok("Vesken koster femti kroner.", code)).toBe(false);
+    expect(ok("Vesken koster femogtyve kroner.", "nb")).toBe(false);
+    expect(ok("Tasken koster halvtreds kroner.", "da")).toBe(false);
+    expect(ok("Tasken koster femogtyve kroner.", "da")).toBe(false);
+    expect(ok("Torba kosztuje pięćdziesiąt złotych.", "pl")).toBe(false);
+  });
+
+  it("keeps their articles and everyday words", () => {
+    expect(ok("Een mooie tas, een van onze favorieten. Ten slotte: veel plezier!", "nl")).toBe(true);
+    expect(ok("En väska och ett fint val för en vän.", "sv")).toBe(true);
+    expect(ok("En fin veske av tre, et godt valg.", "nb")).toBe(true);
+    expect(ok("En fin taske og et godt valg.", "da")).toBe(true);
+    expect(ok("Ten plecak jest świetny, jeden z naszych ulubionych. One też.", "pl")).toBe(true);
+    expect(ok("Açık ten için güzel bir renk.", "tr")).toBe(true);
+  });
+
+  it("takes a number word beside a currency as a price, even one that is also an everyday word", () => {
+    for (const [text, lang] of [
+      ["Il coûte neuf euros.", "fr"], ["Il coûte neuf €.", "fr"], ["Prix : € neuf", "fr"], ["Cuesta un euro.", "es"], ["Custa um real.", "pt"], ["Kostet ein Euro.", "de"], ["Costa sei euro.", "it"],
+      ["Fiyatı yüz lira.", "tr"], ["Fiyatı bir TL.", "tr"], ["Het kost een euro.", "nl"], ["Den kostar en krona.", "sv"], ["Den koster tre kroner.", "nb"], ["Den koster en krone.", "da"], ["Kosztuje jeden złoty.", "pl"],
+    ]) {
+      expect(ok(text, lang), text).toBe(false);
+    }
+    // The shop's own text using the word ("un sac", "a new bag") does not let it be said as a price.
+    expect(ok("Il coûte neuf euros.", "fr", ["neuf"])).toBe(false);
+    expect(ok("Cuesta un euro.", "es", ["un"])).toBe(false);
+    expect(ok("Un sac neuf pour vous.", "fr")).toBe(true);
+    expect(ok("Aceptamos euros. Una persona te escribe.", "es")).toBe(true);
+    expect(ok("Puedes pagar en euros.", "es")).toBe(true);
+    // The sign belongs to the digits it stands with.
+    expect(checkReply("Son 25 € una unidad.", { allowed: new Set(["25"]), orderLink: null, kind: "dm_followup", lang: "es" }).ok).toBe(true);
+  });
+
+  it("takes thanks and apologies for what they are", () => {
+    for (const [text, lang] of [
+      ["Grazie mille!", "it"], ["Mille grazie per il messaggio.", "it"], ["¡Mil gracias por escribir!", "es"], ["Mil disculpas.", "es"], ["Mil desculpas!", "pt"], ["Mil perdões.", "pt"],
+      ["Merci mille fois !", "fr"], ["Mille mercis.", "fr"], ["Tausend Dank!", "de"], ["Tusen tack!", "sv"], ["Tusen takk!", "no"], ["Tusen takk!", "nb"], ["Tusind tak!", "da"], ["BİN TEŞEKKÜRLER!", "tr"], ["Bin teşekkür ederiz.", "tr"],
+    ]) {
+      expect(ok(text, lang), text).toBe(true);
+    }
+    expect(ok("Grazie mille, costa mille euro.", "it")).toBe(false);
+    expect(ok("Mil gracias. Cuesta mil pesos.", "es")).toBe(false);
+    expect(ok("Tausend Dankschreiben, tausend Euro.", "de")).toBe(false);
+  });
+
+  it("does not use the model's words in a language it cannot check: the fixed phrases answer", async () => {
+    const complete: Completer = vi.fn(async () => ({ data: { text: "Спасибо!", needsOwner: false, clear: true }, model: "m" }));
+    for (const tongue of ["ru", "ja", "hu"]) {
+      expect(ok("Спасибо!", tongue)).toBe(false);
+      expect(await smartReply(input({ lang: "en", tongue, outside: true }), complete)).toBeNull();
+    }
+    expect(complete).not.toHaveBeenCalled();
+    // A code that means nothing is written in the language of the fixed phrases, which is checked.
+    expect((await smartReply(input({ lang: "en", tongue: "zz", outside: true }), complete))?.text).toBe("Спасибо!");
+
+    const asked = vi.fn(async () => ({ text: "Спасибо 🌷" }));
+    expect(await varySample("Thank you 🌷", "en", asked, undefined, "ru")).toEqual({ text: "Thank you 🌷", ai: false });
+    expect(asked).not.toHaveBeenCalled();
+  });
+});
+
+describe("prices compared by value outside Iraq", () => {
+  const facts: SmartFacts = { ...FACTS, delivery: [], asked: { name: "Black bag", lines: ["M: €12.50", "L: €1,300.00"] }, catalog: [] };
+  const check = (text: string, outside: boolean) => checkReply(text, { allowed: allowedNumbers(facts, "", outside), orderLink: null, kind: "dm_followup", lang: "es", outside }).ok;
+
+  it("reads one or two digits after the last comma or dot as cents, three as thousands", () => {
+    expect(numbersIn("1.250,50 and 1,250.50 and 1250,5", true)).toEqual(["1250.5", "1250.5", "1250.5"]);
+    expect(numbersIn("1.250 1,250 12,50 12.00 ١٢٫٥", true)).toEqual(["1250", "1250", "12.5", "12", "12.5"]);
+  });
+
+  it("refuses a price a hundred times the shop's, and takes the same price written the other way", () => {
+    expect(check("Cuesta 1.250 €.", true)).toBe(false);
+    expect(check("Cuesta 1,250 €.", true)).toBe(false);
+    expect(check("Cuesta 125 €.", true)).toBe(false);
+    expect(check("Cuesta 12,50 €.", true)).toBe(true);
+    expect(check("Cuesta 12.5 €.", true)).toBe(true);
+    expect(check("El grande cuesta 1.300,00 €.", true)).toBe(true);
+    expect(check("El grande cuesta 1300 €.", true)).toBe(true);
+    expect(check("El grande cuesta 13,00 €.", true)).toBe(false);
+  });
+
+  it("leaves the comparison in Iraq as it was", () => {
+    expect(numbersIn("12,50 and 25.000")).toEqual(["1250", "25000"]);
+    expect(check("Cuesta 1.250 €.", false)).toBe(true);
+  });
+
+  it("is what a shop outside Iraq gets from smartReply", async () => {
+    const says = (text: string) => async () => ({ data: { text, needsOwner: false, clear: true }, model: "m" });
+    const i = input({ lang: "es", facts, brief: "", outside: true });
+    expect(await smartReply(i, says("Cuesta 1.250 €."))).toBeNull();
+    expect((await smartReply(i, says("Cuesta 12,50 €.")))?.text).toBe("Cuesta 12,50 €.");
+  });
+});

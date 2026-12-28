@@ -7,7 +7,7 @@
 
 import type { Meter } from "@/lib/ai/meter";
 import { completeJson, type JsonCall } from "@/lib/ai/provider";
-import type { Lang } from "./money";
+import { IRAQ_LANGS, type Lang } from "./money";
 
 /** The owner's instructions, at most this many characters. */
 export const SMART_BRIEF_MAX = 1500;
@@ -99,8 +99,10 @@ const LANG_NAME: Record<Lang, string> = {
 };
 
 const TONGUES = new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
+/** The buyer's own language, when its code means one. */
+export const knownTongue = (code: string | undefined): string | undefined => (code && /^[a-z]{2,3}$/.test(code) && TONGUES.of(code) ? code : undefined);
 /** The language a prompt names: the buyer's own when its code is known, else the one of the fixed phrases. */
-const languageName = (i: SmartInput): string => (i.tongue && /^[a-z]{2,3}$/.test(i.tongue) && TONGUES.of(i.tongue)) || LANG_NAME[i.lang];
+const languageName = (i: SmartInput): string => (knownTongue(i.tongue) ? TONGUES.of(i.tongue!)! : LANG_NAME[i.lang]);
 
 const MAX_LEN: Record<SmartKind, number> = { dm_first: 700, dm_followup: 600, public: 140 };
 
@@ -109,17 +111,30 @@ const MAX_LEN: Record<SmartKind, number> = { dm_first: 700, dm_followup: 600, pu
 const toWestern = (s: string) =>
   s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 
-/** The numbers written in a text, as plain digit strings: "25,000", "٢٥٬٠٠٠" and "25.000" are all "25000". */
-export function numbersIn(s: string): string[] {
+const withoutSeparators = (n: string) => n.replace(/[,.٫٬،]/g, "");
+
+/** "1.250,50", "1,250.50" and "1250,5" are one value: one or two digits after the last comma or dot are cents, three are thousands. */
+function valueOf(n: string): string {
+  const cents = /[,.٫،](\d{1,2})$/.exec(n);
+  const whole = withoutSeparators(cents ? n.slice(0, cents.index) : n);
+  const part = cents?.[1].replace(/0+$/, "");
+  return part ? `${whole}.${part}` : whole;
+}
+
+/**
+ * The numbers written in a text, as plain digit strings: "25,000", "٢٥٬٠٠٠" and "25.000" are all "25000". `byValue` is for a shop
+ * outside Iraq, whose prices have cents: there "12,50" is "12.5" and can never pass for "1.250".
+ */
+export function numbersIn(s: string, byValue = false): string[] {
   const found = toWestern(s).match(/\d+(?:[,.٫٬،]\d+)*/g) ?? [];
-  return found.map((n) => n.replace(/[,.٫٬،]/g, ""));
+  return found.map(byValue ? valueOf : withoutSeparators);
 }
 
 /** The lines of the profile block the owner switched on as facts (the description lines never widen the guard). */
 const confirmedLines = (profile?: string[]): string[] => (profile ?? []).filter((l) => l.startsWith("- "));
 
 /** Every number the shop's facts and the owner's instructions already contain. */
-export function allowedNumbers(facts: SmartFacts, brief: string): Set<string> {
+export function allowedNumbers(facts: SmartFacts, brief: string, byValue = false): Set<string> {
   const text = [
     facts.shop,
     facts.tagline ?? "",
@@ -130,7 +145,7 @@ export function allowedNumbers(facts: SmartFacts, brief: string): Set<string> {
     ...confirmedLines(facts.profile),
     brief,
   ].join("\n");
-  return new Set(numbersIn(text));
+  return new Set(numbersIn(text, byValue));
 }
 
 /** The words the facts and the owner's instructions use: a number word may only be said when it is among them. */
@@ -197,7 +212,7 @@ const wordSet = (s: string) => new Set(s.split(" "));
 /**
  * Number words of the other languages a reply may be written in. Each list is read for a reply in that language only: Portuguese "dos"
  * means "of the", English "once" and French "on" are no numbers. Words that are also articles or everyday words are left out
- * (un, una, um, uma, ein, eine, uno, bir, sei, neuf, yüz).
+ * and are in ALSO_A_WORD below.
  */
 const MORE_NUMBER_WORDS = new Map<string, Set<string>>([
   ["es", wordSet(
@@ -212,13 +227,87 @@ const MORE_NUMBER_WORDS = new Map<string, Set<string>>([
   ["de", wordSet("zwei zwo drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn zwanzig dreißig dreissig vierzig fünfzig sechzig siebzig achtzig neunzig hundert tausend millionen")],
   ["it", wordSet("due tre quattro cinque sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove venti trenta quaranta cinquanta sessanta settanta ottanta novanta cento mille mila milione milioni")],
   ["tr", wordSet("sıfır iki üç dört beş altı yedi sekiz dokuz on yirmi otuz kırk elli altmış yetmiş seksen doksan bin milyon")],
+  ["nl", wordSet("nul twee drie vier vijf zes zeven acht negen tien elf twaalf dertien veertien vijftien zestien zeventien achttien negentien twintig dertig veertig vijftig zestig zeventig tachtig negentig honderd duizend miljoen miljard")],
+  ["sv", wordSet("noll två tre fyra fem sex sju åtta nio tio elva tolv tretton fjorton femton sexton sjutton arton nitton tjugo trettio fyrtio femtio sextio sjuttio åttio nittio hundra tusen miljon miljoner")],
+  ["no", wordSet("null to fire fem seks sju syv åtte ni ti elleve tolv tretten fjorten femten seksten sytten atten nitten tjue tyve tretti førti femti seksti sytti åtti nitti hundre tusen million millioner")],
+  ["da", wordSet("nul to tre fire fem seks syv otte ni ti elleve tolv tretten fjorten femten seksten sytten atten nitten tyve tredive fyrre halvtreds tres halvfjerds firs halvfems hundrede hundred tusind million millioner")],
+  ["pl", wordSet(
+    "zero dwa dwie dwóch dwoje trzy trzech cztery czterech pięć pięciu sześć sześciu siedem siedmiu osiem ośmiu dziewięć dziewięciu dziesięć dziesięciu " +
+    "jedenaście jedenastu dwanaście dwunastu trzynaście trzynastu czternaście czternastu piętnaście piętnastu szesnaście szesnastu siedemnaście siedemnastu osiemnaście osiemnastu dziewiętnaście dziewiętnastu " +
+    "dwadzieścia dwudziestu trzydzieści trzydziestu czterdzieści czterdziestu pięćdziesiąt pięćdziesięciu sześćdziesiąt sześćdziesięciu siedemdziesiąt siedemdziesięciu osiemdziesiąt osiemdziesięciu dziewięćdziesiąt dziewięćdziesięciu " +
+    "sto stu dwieście dwustu trzysta trzystu czterysta czterystu pięćset sześćset siedemset osiemset dziewięćset tysiąc tysiące tysięcy tysiąca milion miliony milionów",
+  )],
 ]);
+
+/**
+ * Words that are a number and also an article or an everyday word. Alone they pass; beside a currency word or sign they are a price,
+ * whatever the shop's own text says: its "un" or "neuf" (new) is not its price. "ten" and "one" are here where they mean something else.
+ */
+const ALSO_A_WORD = new Map<string, Set<string>>([
+  ["es", wordSet("un una uno")],
+  ["pt", wordSet("um uma")],
+  ["fr", wordSet("un une neuf")],
+  ["de", wordSet("ein eine einen einem einer eins")],
+  ["it", wordSet("un uno una sei")],
+  ["tr", wordSet("bir yüz ten")],
+  ["nl", wordSet("een één ten")],
+  ["sv", wordSet("en ett")],
+  ["no", wordSet("en et ett ei tre")],
+  ["da", wordSet("en et")],
+  ["pl", wordSet("jeden jedna jedno ten one")],
+]);
+
+const CURRENCY_WORDS = wordSet(
+  "euro euros eur dollar dollars dollari dollaro dólar dólares dolar dolares usd pound pounds sterling libra libras gbp franc francs franken chf " +
+  "kr krona kronor krone kroner korun korona korony sek nok dkk pln zł złoty złote złotych lira liras lire tl " +
+  "peso pesos mxn ars clp cop real reais reales brl soles cad aud iqd dinar dinars dinares dinari",
+);
+
+/** Fixed thanks and apologies that carry a number word and name no price. */
+const NOT_A_NUMBER = new Map<string, RegExp>(
+  ([
+    ["es", ["mil gracias", "mil disculpas"]],
+    ["pt", ["mil desculpas", "mil perdões"]],
+    ["it", ["grazie mille", "mille grazie"]],
+    ["fr", ["merci mille fois", "mille mercis"]],
+    ["de", ["tausend dank"]],
+    ["sv", ["tusen tack"]],
+    ["no", ["tusen takk"]],
+    ["da", ["tusind tak"]],
+    // Turkish adds its endings to the word: "bin teşekkürler".
+    ["tr", ["bin teşekkür\\p{L}*"]],
+  ] as const).map(([lang, phrases]): [string, RegExp] => [lang, new RegExp(`(?<!\\p{L})(?:${phrases.join("|").replace(/ /g, "\\s+")})(?!\\p{L})`, "gu")]),
+);
+
+/** Norwegian has two written forms with codes of their own and one set of numbers. */
+const wordsKey = (lang: string): string => (lang === "nb" || lang === "nn" ? "no" : lang);
+
+/**
+ * Whether the guard can tell a price said in words in this language: Iraq's languages, and those with a list above. In any other the
+ * model's words are never used, since a price could be said in them unseen.
+ */
+export const readsNumbers = (lang: string): boolean => (IRAQ_LANGS as readonly string[]).includes(lang) || MORE_NUMBER_WORDS.has(wordsKey(lang));
+
 
 /** German and Italian write a whole number as one word ("fünfundzwanzig", "cinquantamila"): a word made of number parts only. */
 const COMPOUND_NUMBERS = new Map<string, RegExp>([
   ["de", /^(?=.*(?:zig|ßig|ssig|hundert|tausend))(?:ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|sech|sieb|zwanzig|dreißig|dreissig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig|hundert|tausend|und|eins)+$/],
   ["it", /^(?=.*(?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant|cent|mil))(?:uno|un|due|tre|tré|quattro|cinque|sei|sette|otto|nove|venti|vent|trenta|trent|quaranta|quarant|cinquanta|cinquant|sessanta|sessant|settanta|settant|ottanta|ottant|novanta|novant|cento|cent(?=ott)|mille|mila)+$/],
+  ["nl", /^(?=.*(?:tig|honderd|duizend))(?:een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig|honderd|duizend|en|ën)+$/],
+  ["sv", /^(?=.*(?:tjugo|tio|hundra|tusen))(?:en|ett|två|tre|fyra|fem|sex|sju|åtta|nio|tjugo|trettio|fyrtio|femtio|sextio|sjuttio|åttio|nittio|hundra|tusen)+$/],
+  ["no", /^(?=.*(?:tjue|tyve|tretti|førti|femti|seksti|sytti|åtti|nitti|hundre|tusen))(?:en|ett|to|tre|fire|fem|seks|sju|syv|åtte|ni|og|tjue|tyve|tretti|førti|femti|seksti|sytti|åtti|nitti|hundre|tusen)+$/],
+  ["da", /^(?=.*(?:tyve|tredive|fyrre|treds|tres|fjerds|firs|fems|hundred|tusind))(?:en|et|to|tre|fire|fem|seks|syv|otte|ni|og|tyve|tredive|fyrre|halvtreds|tres|halvfjerds|firs|halvfems|hundred|hundrede|tusind)+$/],
 ]);
+
+const TOKEN = /[\p{L}\p{M}]+|\p{Nd}+|\p{Sc}|[^\s-]/gu;
+const isMoney = (t: string | undefined): boolean => !!t && (/^\p{Sc}$/u.test(t) || CURRENCY_WORDS.has(t));
+const isDigits = (t: string | undefined): boolean => !!t && /^\p{Nd}/u.test(t);
+
+/** "neuf euros" or "€ neuf": one of `words` stands right beside a currency that no digits have taken. */
+function besideMoney(text: string, words: Set<string>): boolean {
+  const t = text.match(TOKEN) ?? [];
+  return t.some((w, i) => words.has(w) && ((isMoney(t[i + 1]) && !isDigits(t[i + 2])) || (isMoney(t[i - 1]) && !isDigits(t[i - 2]))));
+}
 
 export type Checked = { ok: true; text: string } | { ok: false; reason: "empty" | "long" | "number" | "link" };
 
@@ -228,11 +317,12 @@ export type Checked = { ok: true; text: string } | { ok: false; reason: "empty" 
  */
 export function checkReply(
   raw: unknown,
-  o: { allowed: Set<string> | null; orderLink: string | null; kind: SmartKind; lang?: string; allowedWords?: Set<string>; ownerLinks?: string[] },
+  o: { allowed: Set<string> | null; orderLink: string | null; kind: SmartKind; lang?: string; allowedWords?: Set<string>; ownerLinks?: string[]; outside?: boolean },
 ): Checked {
   const text = typeof raw === "string" ? raw.trim() : "";
   if (!text) return { ok: false, reason: "empty" };
   if (Array.from(text).length > MAX_LEN[o.kind]) return { ok: false, reason: "long" };
+  if (o.lang && !readsNumbers(o.lang)) return { ok: false, reason: "number" };
   // The owner's own links may go to a buyer in private. Each is compared as a whole word of the reply as it will be sent
   // (never as a part of a longer one: not cut by the folding below or by taking the order link out) and set aside, so its
   // digits are not read as a price. Every other link stays in and is refused below.
@@ -243,20 +333,26 @@ export function checkReply(
   if (URL_LIKE.test(withoutLink)) return { ok: false, reason: "link" };
   // A digit of a script the shop does not use (Devanagari, Bengali ...) is never a price it gave.
   if (/[^\u0030-\u0039\u0660-\u0669\u06F0-\u06F9\P{Nd}]/u.test(withoutLink)) return { ok: false, reason: "number" };
-  for (const n of numbersIn(withoutLink)) {
+  for (const n of numbersIn(withoutLink, o.outside)) {
     if (o.allowed === null || !o.allowed.has(n)) return { ok: false, reason: "number" };
   }
   const said = o.allowedWords ?? new Set<string>();
   const unsaid = (w: string) => o.allowed === null || !said.has(w);
+  const key = wordsKey(o.lang ?? "");
+  const also = ALSO_A_WORD.get(key);
   for (const w of wordsIn(withoutLink)) {
-    if (NUMBER_WORDS.has(w) && unsaid(w)) return { ok: false, reason: "number" };
+    // "ten" and "one" are English numbers, but everyday words in some of the other languages.
+    if (NUMBER_WORDS.has(w) && unsaid(w) && !also?.has(w)) return { ok: false, reason: "number" };
   }
-  const more = MORE_NUMBER_WORDS.get(o.lang ?? "");
+  const more = MORE_NUMBER_WORDS.get(key);
   if (more) {
-    const compound = COMPOUND_NUMBERS.get(o.lang ?? "");
+    const compound = COMPOUND_NUMBERS.get(key);
     // Turkish has a dotted and a dotless i, so its capitals are lowered its own way.
-    const theirs = o.lang === "tr" ? (withoutLink.toLocaleLowerCase("tr").match(WORD) ?? []) : wordsIn(withoutLink);
-    if (theirs.some((w) => (more.has(w) || compound?.test(w)) && unsaid(w))) return { ok: false, reason: "number" };
+    const lowered = key === "tr" ? withoutLink.toLocaleLowerCase("tr") : withoutLink.toLowerCase();
+    const thanks = NOT_A_NUMBER.get(key);
+    const theirs = thanks ? lowered.replace(thanks, ",") : lowered;
+    if ((theirs.match(WORD) ?? []).some((w) => (more.has(w) || compound?.test(w)) && unsaid(w))) return { ok: false, reason: "number" };
+    if (also && besideMoney(theirs, also)) return { ok: false, reason: "number" };
   }
   return { ok: true, text };
 }
@@ -373,11 +469,14 @@ const defaultCompleter: Completer = (call) => completeJson(call);
 
 /** One checked reply, or null when the model failed or kept breaking the rules (the templates answer then). */
 export async function smartReply(i: SmartInput, complete: Completer = defaultCompleter): Promise<SmartOutput | null> {
+  const written = knownTongue(i.tongue) ?? i.lang;
+  // No reply in it could pass the guard, so the model is not paid for one.
+  if (!readsNumbers(written)) return null;
   const fresh = freshCaption(i.shared);
   const wordsTyped = !!i.message.trim();
   // Nothing typed under a post that is not the shop's own: no digit at all, so no price can be guessed.
   const unproven = !!i.shared && i.shared.kind !== "image" && !i.shared.own && !wordsTyped;
-  const allowed = i.kind === "public" ? null : unproven ? new Set<string>() : new Set([...allowedNumbers(i.facts, i.brief), ...numbersIn(fresh)]);
+  const allowed = i.kind === "public" ? null : unproven ? new Set<string>() : new Set([...allowedNumbers(i.facts, i.brief, i.outside), ...numbersIn(fresh, i.outside)]);
   const words = new Set([...allowedWords(i.facts, i.brief), ...wordsIn(fresh)]);
   const links = i.kind === "public" ? [] : ownerLinks(i.brief, i.facts.ownerDm);
   // completeJson only tries kurd.gg (Claude Haiku, the best Sorani) when at least 20 s of budget are left.
@@ -394,7 +493,7 @@ export async function smartReply(i: SmartInput, complete: Completer = defaultCom
       return null;
     }
     const d = (out.data ?? {}) as { text?: unknown; needsOwner?: unknown; clear?: unknown };
-    const checked = checkReply(d.text, { allowed, orderLink: i.facts.orderLink, kind: i.kind, lang: i.tongue ?? i.lang, allowedWords: words, ownerLinks: links });
+    const checked = checkReply(d.text, { allowed, orderLink: i.facts.orderLink, kind: i.kind, lang: written, allowedWords: words, ownerLinks: links, outside: i.outside });
     // Only a chat reply can be "not understood"; a first message to a commenter or a public line never is.
     const unclear = d.clear === false && i.kind === "dm_followup" && (wordsTyped || !i.shared);
     if (checked.ok) return { text: checked.text, needsOwner: d.needsOwner === true || unclear, unclear, model: out.model };

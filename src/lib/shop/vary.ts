@@ -2,6 +2,7 @@ import type { AiOptions } from "@/lib/ai/for-store";
 import { completeJson, type JsonCall } from "@/lib/ai/provider";
 import { hasDigit } from "./digits";
 import type { Lang } from "./money";
+import { knownTongue, readsNumbers } from "./smart";
 
 export type Completer = (call: JsonCall) => Promise<unknown>;
 
@@ -28,7 +29,10 @@ const defaultCompleter: Completer = async (call) => (await completeJson(call)).d
  * the buyer's own language when there are no fixed phrases for it ("fr").
  */
 export async function varySample(sample: string, lang: Lang, complete: Completer = defaultCompleter, ai?: AiOptions, tongue?: string): Promise<{ text: string; ai: boolean }> {
-  const language = (tongue && /^[a-z]{2,3}$/.test(tongue) && TONGUES.of(tongue)) || LANG_NAME[lang];
+  const own = knownTongue(tongue);
+  // A language the guard cannot read numbers in gets no words of the model's: the sample goes as it is.
+  if (own && !readsNumbers(own)) return { text: sample, ai: false };
+  const language = own ? TONGUES.of(own)! : LANG_NAME[lang];
   try {
     const data = await complete({
       system: `You rewrite a short reply that a shop posts on social media. Write it in ${language}. Keep the meaning and the warm tone, change the wording. One or two short sentences, at most one emoji. Never write any number, price, size or phone number. Return JSON {"text": "..."}.`,
