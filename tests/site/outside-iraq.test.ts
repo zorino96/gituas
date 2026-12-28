@@ -38,11 +38,11 @@ describe("the website no longer says that Gituas is not for sellers outside Iraq
     }
   });
 
-  it("says what works anywhere and what stays local: Sorani, Badini, Arabic and English replies, dinar or dollar orders, Wayl", () => {
+  it("says what works anywhere and what stays local: Sorani, Badini, Arabic and English replies, a shop's own currency, Wayl", () => {
     const en = landingFor("en");
     const section = text(en.outside);
     expect(section).toContain("Sorani, Badini, Arabic and English");
-    expect(section).toMatch(/dinar or dollars/);
+    expect(section).toMatch(/currencies such as euros, pounds/);
     expect(section).toContain("Wayl");
     expect(section).toContain("https://gituas.com/mcp");
     expect(text(en.faq)).toContain("Which countries does Gituas work in?");
@@ -99,9 +99,10 @@ describe("the six narrow guides", () => {
     expect(en("schedule-instagram-facebook-posts-from-claude")).toMatch(/Baghdad time \(UTC\+3\)/);
   });
 
-  it("says that the connector does not schedule YouTube, that the app and an AI app's scheduled task can, and names YouTube's rule on mass-produced content", () => {
+  it("says that a YouTube upload can be given a later time, from the connector, the app or a scheduled task, and names YouTube's rule on mass-produced content", () => {
     const yt = text(guideFor("en", "upload-to-youtube-from-claude"));
-    expect(yt).toMatch(/connector does not schedule/);
+    expect(yt).toMatch(/from 10 minutes to 30 days ahead/);
+    expect(yt).not.toMatch(/connector does not schedule/);
     expect(yt).toMatch(/Schedule it in the Gituas app/);
     expect(yt).toMatch(/scheduled task/);
     expect(yt).toMatch(/mass-produced/);

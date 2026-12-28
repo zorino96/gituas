@@ -230,12 +230,12 @@
    "metaTitle": "MCP para TikTok: prepare posts com Claude ou ChatGPT",
    "metaDescription": "Use o Claude ou o ChatGPT na sua conta do TikTok com o servidor MCP do Gituas: preparar um post, ver as regras e montar um plano de impulsionamento.",
    "h1": "Servidor MCP do TikTok para Claude e ChatGPT",
-   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com a conta do TikTok que você conectou ao Gituas. Ele lista os posts recentes que você enviou pelo Gituas e lê o status de um post, lê as regras que o TikTok define para a sua conta (níveis de privacidade permitidos, duração máxima do vídeo e interações desligadas), prepara um post e escreve um plano de impulsionamento para um post: objetivo, lugares, idades e interesses das listas do próprio TikTok, orçamento diário, número de dias e um texto curto de anúncio. As ferramentas gerais acrescentam a lista de fotos e vídeos enviados e o link de envio.",
+   "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com a conta do TikTok que você conectou ao Gituas. Ele lista os posts recentes que você enviou pelo Gituas e lê o status de um post, lê as regras que o TikTok define para a sua conta (níveis de privacidade permitidos, duração máxima do vídeo e interações desligadas), prepara um post e escreve um plano de impulsionamento para um post: objetivo, idades e interesses das listas do próprio TikTok, número de dias e um texto curto de anúncio. O plano não sugere lugar nem orçamento: isso você escolhe. As ferramentas gerais acrescentam a lista de fotos e vídeos enviados e o link de envio.",
    "asks": [
     "Prepare este vídeo para o TikTok com legenda em português e me dê o link para finalizar.",
     "Quais níveis de privacidade e qual duração de vídeo o TikTok permite na minha conta agora?",
     "Meu último post no TikTok ainda está processando ou já está no ar?",
-    "Monte um plano de impulsionamento para meu vídeo mais recente: objetivo, lugares, idades, orçamento e texto do anúncio.",
+    "Monte um plano de impulsionamento para meu vídeo mais recente: objetivo, idades, interesses, dias e texto do anúncio.",
     "Liste os posts que enviei ao TikTok pelo Gituas.",
     "Prepare um post com fotos com estas cinco imagens."
    ],
@@ -258,7 +258,7 @@
     },
     {
      "q": "O plano de impulsionamento gasta dinheiro?",
-     "a": "Não. Ele escreve o plano (objetivo, lugares, idades, orçamento, dias e texto do anúncio) para você colocar no TikTok Ads Manager. Não cria anúncio nem gasta; o TikTok cobra você direto se rodar o anúncio."
+     "a": "Não. Ele escreve o plano (objetivo, idades, interesses, dias e texto do anúncio) para você colocar no TikTok Ads Manager, onde escolhe o lugar e o orçamento. Não cria anúncio nem gasta; o TikTok cobra você direto se rodar o anúncio."
     },
     {
      "q": "Dá para agendar posts no TikTok?",
@@ -302,7 +302,7 @@
     },
     {
      "q": "Como entrego o arquivo do vídeo para a IA?",
-     "a": "Pelo seu link pessoal de envio. Peça o link à IA, abra no celular ou no computador e suba o arquivo uma vez; depois a IA usa o id de mídia do arquivo. O link funciona uma vez e dura 15 minutos."
+     "a": "Pelo seu link pessoal de envio. Peça o link à IA, abra no celular ou no computador e suba o arquivo uma vez; depois a IA usa o id de mídia do arquivo. O link funciona uma vez e dura 15 minutos. Também serve um endereço público (https) do arquivo, e alguns aplicativos de IA mandam o arquivo direto do chat."
     },
     {
      "q": "É preciso dizer se o vídeo é para crianças?",
@@ -335,7 +335,7 @@
     "Um bot só escreve para quem apertou Start ou escreveu antes. Não há mensagem para desconhecidos nem disparo para uma lista.",
     "O Telegram não dá aos bots visualizações, alcance ou reações por post, nem confirmação de leitura. A IA lê o número de membros do canal e os posts que o Gituas publicou, nada além disso.",
     "Um aplicativo de IA não envia áudios, Stories nem anúncios do Telegram, e o bot responde conversas privadas, não grupos.",
-    "Foto, vídeo ou arquivo chegam ao Telegram pelo seu link pessoal de envio ou por um endereço público (https); alguns aplicativos de IA também mandam o arquivo direto do chat. A foto pode ter até {tgPhotoMb} MB, e o vídeo ou arquivo até {tgFileMb} MB.",
+    "Foto, vídeo ou arquivo chegam ao Telegram pelo seu link pessoal de envio; foto e vídeo também por um endereço público (https) ou, em alguns aplicativos de IA, direto do chat. A foto pode ter até {tgPhotoMb} MB, e o vídeo ou arquivo até {tgFileMb} MB.",
     "O Telegram não tem agendamento para bots, então um post agendado espera na fila do próprio Gituas e sai no horário.",
     "Os alertas para o seu Telegram chegam só na conversa que apertou Start no seu link de uso único, só enquanto o bot funciona, e no máximo 60 por dia. O link funciona uma vez e vence em 15 minutos."
    ],

@@ -5,11 +5,11 @@
   "title": "Subir videos a YouTube desde Claude",
   "metaTitle": "Subir videos a YouTube desde Claude | Gituas",
   "metaDescription": "Que Claude suba un video a tu canal de YouTube con título, privacidad y si es para niños. Cómo programarlo y qué dicen las reglas sobre contenido masivo.",
-  "answer": "Conecta tu canal de YouTube a Gituas y agrega https://gituas.com/mcp en Claude. Manda el video por tu enlace de subida personal y pídele a Claude que lo publique con título, descripción y privacidad. El conector no programa subidas a YouTube: elige una hora en la app de Gituas o usa una tarea programada de tu app de IA.",
+  "answer": "Conecta tu canal de YouTube a Gituas y agrega https://gituas.com/mcp en Claude. Manda el video por tu enlace de subida personal y pídele a Claude que lo publique con título, descripción y privacidad. Para publicarlo más tarde, di el día y la hora: la subida se puede programar de 10 minutos a 30 días hacia adelante.",
   "keyPoints": [
-    "Primero subes el video a Gituas con tu enlace personal, que sirve una vez y dura 15 minutos. Después Claude usa ese archivo.",
+    "El video llega a Gituas por tu enlace de subida personal (sirve una vez y dura 15 minutos), por una dirección https pública o, en algunas apps de IA, directo desde el chat. Después Claude usa ese archivo.",
     "Cada subida necesita un título de hasta 100 caracteres, una privacidad y la respuesta sobre si el video es para niños.",
-    "Claude no puede programar en Gituas una subida a YouTube. Prográmala en la app de Gituas, usa una tarea programada en tu app de IA o súbela como privada y pon la fecha en YouTube Studio.",
+    "Para publicar después, pide la subida con día y hora, prográmala en la app de Gituas o súbela como privada y pon la fecha en YouTube Studio.",
     "Gituas no hace que un canal gane dinero. Las reglas de YouTube sobre contenido producido en masa deciden qué puede monetizar."
   ],
   "sections": [
@@ -50,8 +50,8 @@
     {
       "h2": "Programar: tres caminos",
       "paragraphs": [
-        "Por el conector, la subida sale a YouTube de inmediato: el conector no la programa. Si quieres que un video salga mañana a las 18:00, hay tres caminos. Prográmalo en la app de Gituas: agrega el video en el editor de publicaciones, elige YouTube y marca Later. Súbelo como privado y pon la fecha de publicación en YouTube Studio. O crea una tarea programada en tu app de IA, si tiene esa función: a la hora que pongas, la tarea le pide a Gituas subir un video que ya mandaste por el enlace.",
-        "Una tarea programada se ejecuta sin que tú la mires, así que escribe en ella exactamente qué puede publicar sin preguntar: qué video, qué título, qué privacidad. Nadie va a estar para decir que sí en ese momento. La hora la controla tu app de IA y no Gituas, así que la app tiene que estar funcionando en ese momento."
+        "Si quieres que un video salga mañana a las 18:00, hay tres caminos. Pídele a Claude la subida con ese día y esa hora: Gituas guarda el video y lo envía a YouTube a esa hora, de 10 minutos a 30 días hacia adelante, en la zona horaria de tu espacio de trabajo. Prográmalo en la app de Gituas: agrega el video en el editor de publicaciones, elige YouTube y marca Later. O súbelo como privado y pon la fecha de publicación en YouTube Studio. Una subida programada en Gituas se cancela en la app de Gituas.",
+        "Una tarea programada de tu app de IA, si tiene esa función, es una forma más. Se ejecuta sin que tú la mires, así que escribe en ella exactamente qué puede publicar sin preguntar: qué video, qué título, qué privacidad. Nadie va a estar para decir que sí en ese momento. La hora la controla tu app de IA y no Gituas, así que la app tiene que estar funcionando en ese momento."
       ]
     },
     {
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "¿Claude puede subir a YouTube mientras duermo?",
-      "a": "Si configuras una tarea programada en tu app de IA que pida la subida a una hora fija, con un video que ya enviaste. La tarea debe decir qué puede publicar sin preguntarte. Sin Claude, puedes programar la subida en la app de Gituas."
+      "a": "Sí. Confirma antes una subida con día y hora, y Gituas envía el video a esa hora. Otra forma es una tarea programada de tu app de IA; debe decir qué puede publicar sin preguntarte."
     },
     {
       "q": "¿Gituas hace ganar dinero a mi canal?",

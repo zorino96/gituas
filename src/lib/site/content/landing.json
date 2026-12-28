@@ -58,7 +58,7 @@
    },
    {
     "title": "Boost advice",
-    "body": "Says which post is worth boosting, on which platform, for which cities, ages and interests, with a daily budget. Cities and interests are learned from your own buyers' orders and public comments, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. You buy the ad in Meta's own tools."
+    "body": "Says which post is worth boosting, on which platform, for which ages and interests; for shops in Iraq also which cities, with a daily budget. Interests (and in Iraq cities) are learned from your own buyers' orders and public comments, as groups and never as individuals. The age range comes from your Instagram followers when Instagram provides it, otherwise from a typical range for that platform. You buy the ad in Meta's own tools."
    },
    {
     "title": "Insights",
@@ -101,8 +101,8 @@
   },
   "pricing": {
    "title": "Gituas pricing: start free, then from ${usd:BASIC} a month",
-   "intro": "The Free plan has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first). Basic costs ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, paid through Wayl. Each plan includes a monthly AI credit: on Basic about {replies:BASIC} AI replies or about {videos:BASIC} AI videos, on Pro about {replies:PRO} replies or about {videos:PRO} videos, and on Max about {replies:MAX} replies or about {videos:MAX} videos. It is one budget, so these are alternatives, not both together. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. MCP, for your own AI app, is separate: Free allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month, with reading free up to {mcpReadsPerDay} platform reads a day, and MCP Unlimited costs ${usd:MCP} a month.",
-   "note": "Each plan includes a monthly AI credit, shown as about {replies:BASIC} replies or about {videos:BASIC} videos on Basic, and more on Pro and Max. Longer replies and longer videos use more."
+   "intro": "The Free plan has no time limit and includes a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first). Basic costs ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, paid through Wayl. Each paid plan includes a monthly AI credit: on Basic about {replies:BASIC} AI replies or about {videos:BASIC} AI videos, on Pro about {replies:PRO} replies or about {videos:PRO} videos, and on Max about {replies:MAX} replies or about {videos:MAX} videos. It is one budget, so these are alternatives, not both together. Top-up packs from ${topup:MIN} to ${topup:MAX} never expire. MCP, for your own AI app, is separate: Free allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month, with reading free up to {mcpReadsPerDay} platform reads a day, and MCP Unlimited costs ${usd:MCP} a month.",
+   "note": "Each paid plan includes a monthly AI credit, shown as about {replies:BASIC} replies or about {videos:BASIC} videos on Basic, and more on Pro and Max. Longer replies and longer videos use more."
   },
   "faq": [
    {
@@ -178,7 +178,7 @@
    "title": "Works in any country",
    "paragraphs": [
     "The app, the chat and the MCP connector work from anywhere, so a creator or a shop in any country can connect Facebook, Instagram, YouTube, TikTok, WhatsApp or Telegram accounts, then use Claude or another AI app to post, schedule posts and answer comments.",
-    "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English, and for shops outside Iraq in Spanish and Portuguese too. Product prices can be in dinar or dollars. Plans are priced in dollars and paid by bank card through Wayl."
+    "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English, and for shops outside Iraq in Spanish and Portuguese too. Shops outside Iraq can price products in currencies such as euros, pounds, dollars or Mexican pesos; shops in Iraq use dinar or dollars. Plans are priced in dollars and paid by bank card through Wayl."
    ],
    "steps": [
     {
@@ -259,7 +259,7 @@
    },
    {
     "title": "پێشنیاری بووست",
-    "body": "پێت دەڵێت کام پۆست شایەنی بووستکردنە، لەسەر کام پلاتفۆڕم، بۆ کام شار و تەمەن و ئارەزوو، لەگەڵ بودجەی ڕۆژانە. شار و ئارەزووەکان لە داواکاری و کۆمێنتە گشتییەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، وەک گرووپ نەک وەک تاک. ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام زانیاری دەدات، ئەگەرنا ڕێژەیەکی باوی ئەو پلاتفۆڕمەیە. ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕیت."
+    "body": "پێت دەڵێت کام پۆست شایەنی بووستکردنە، لەسەر کام پلاتفۆڕم، بۆ کام تەمەن و ئارەزوو؛ بۆ دوکانەکانی عێراق شار و بودجەی ڕۆژانەش. ئارەزووەکان (و لە عێراق شارەکانیش) لە داواکاری و کۆمێنتە گشتییەکانی کڕیارەکانی خۆتەوە دەدۆزرێنەوە، وەک گرووپ نەک وەک تاک. ڕێژەی تەمەن لە شوێنکەوتووانی ئینستاگرامی خۆتەوە دێت کاتێک ئینستاگرام زانیاری دەدات، ئەگەرنا ڕێژەیەکی باوی ئەو پلاتفۆڕمەیە. ڕیکلامەکە لە ئامرازەکانی خودی میتادا دەکڕیت."
    },
    {
     "title": "ئامار",
@@ -302,8 +302,8 @@
   },
   "pricing": {
    "title": "نرخی گیتواس: بەخۆڕایی دەست پێبکە، پاشان مانگانە لە {usd:BASIC} دۆلار",
-   "intro": "پلانی بەخۆڕایی سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، لە ڕێگەی Wayl دەدرێن. هەریەکەیان باڵانسی مانگانەی AI ی تێدایە: لە بنەڕەت نزیکەی {replies:BASIC} وەڵامی AI یان نزیکەی {videos:BASIC} ڤیدیۆی AI، لە پرۆ نزیکەی {replies:PRO} وەڵام یان نزیکەی {videos:PRO} ڤیدیۆ، و لە ماکس نزیکەی {replies:MAX} وەڵام یان نزیکەی {videos:MAX} ڤیدیۆ. ئەمە یەک باڵانسە، بۆیە ئەم ژمارانە جێگرەوەی یەکترن و پێکەوە نین. پاکێجی زیادکردنی باڵانس لە {topup:MIN} بۆ {topup:MAX} دۆلار هەرگیز بەسەر ناچێت. MCP، بۆ ئەپی AI ی خۆت، جیایە: بەخۆڕایی لە مانگێکدا {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە تا {mcpReadsPerDay} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا، و بێ سنوور مانگانە {usd:MCP} دۆلارە.",
-   "note": "هەر پلانێک باڵانسێکی مانگانەی AI ی تێدایە، کە بە نزیکەی {replies:BASIC} وەڵام یان نزیکەی {videos:BASIC} ڤیدیۆ لە بنەڕەت نیشان دەدرێت، و لە پرۆ و ماکس زیاتر. وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن."
+   "intro": "پلانی بەخۆڕایی سنووری کاتی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) تێدایە. بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} دۆلار و ماکس {usd:MAX} دۆلار، لە ڕێگەی Wayl دەدرێن. هەر پلانێکی پارەدار باڵانسی مانگانەی AI ی تێدایە: لە بنەڕەت نزیکەی {replies:BASIC} وەڵامی AI یان نزیکەی {videos:BASIC} ڤیدیۆی AI، لە پرۆ نزیکەی {replies:PRO} وەڵام یان نزیکەی {videos:PRO} ڤیدیۆ، و لە ماکس نزیکەی {replies:MAX} وەڵام یان نزیکەی {videos:MAX} ڤیدیۆ. ئەمە یەک باڵانسە، بۆیە ئەم ژمارانە جێگرەوەی یەکترن و پێکەوە نین. پاکێجی زیادکردنی باڵانس لە {topup:MIN} بۆ {topup:MAX} دۆلار هەرگیز بەسەر ناچێت. MCP، بۆ ئەپی AI ی خۆت، جیایە: بەخۆڕایی لە مانگێکدا {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە ڕێگە پێدراوە و خوێندنەوە بەخۆڕاییە تا {mcpReadsPerDay} خوێندنەوەی پلاتفۆرم لە ڕۆژێکدا، و بێ سنوور مانگانە {usd:MCP} دۆلارە.",
+   "note": "هەر پلانێکی پارەدار باڵانسێکی مانگانەی AI ی تێدایە، کە بە نزیکەی {replies:BASIC} وەڵام یان نزیکەی {videos:BASIC} ڤیدیۆ لە بنەڕەت نیشان دەدرێت، و لە پرۆ و ماکس زیاتر. وەڵامی درێژتر و ڤیدیۆی درێژتر زیاتر بەکاردێنن."
   },
   "faq": [
    {
@@ -379,7 +379,7 @@
    "title": "لە هەموو وڵاتێک کار دەکات",
    "paragraphs": [
     "ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن، بۆیە دروستکەرێکی ناوەڕۆک یان دوکانێک لە هەر وڵاتێک دەتوانێت ئەکاونتەکانی فەیسبووک، ئینستاگرام، یوتیوب، تیکتۆک، واتساپ یان تێلێگرام ببەستێتەوە، پاشان بە Claude یان ئەپێکی تری AI پۆست بکات، پۆست کاتبەند بکات و وەڵامی کۆمێنتەکان بداتەوە.",
-    "باشە بزانیت: وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. داواکاری و نرخی بەرهەمەکان بە دینار یان دۆلارن. نرخی پلانەکان بە دۆلارە و بە کارتی بانکی لە ڕێگەی Wayl ـەوە دەدرێن."
+    "باشە بزانیت: وەڵامە خۆکارەکان، ئەوانەی بەبێ کردنەوەی چات دەچن، بە سۆرانی، بادینی، عەرەبی و ئینگلیزی دەنووسرێن. دوکانەکانی دەرەوەی عێراق دەتوانن نرخی بەرهەمەکان بە دراوی وەک یۆرۆ، پاوەند، دۆلار یان پیسۆی مەکسیکی دابنێن؛ دوکانەکانی عێراق دینار یان دۆلار بەکاردەهێنن. نرخی پلانەکان بە دۆلارە و بە کارتی بانکی لە ڕێگەی Wayl ـەوە دەدرێن."
    ],
    "steps": [
     {
@@ -460,7 +460,7 @@
    },
    {
     "title": "نصائح الترويج (Boost)",
-    "body": "يخبرك أيّ منشور يستحق الترويج، وعلى أي منصة، ولأي مدن وأعمار واهتمامات، مع ميزانية يومية. تُستخلص المدن والاهتمامات من طلبات زبائنك أنت وتعليقاتهم العامة، كمجموعات لا كأفراد. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. وتشتري الإعلان من أدوات Meta نفسها."
+    "body": "يخبرك أيّ منشور يستحق الترويج، وعلى أي منصة، ولأي أعمار واهتمامات؛ وللمتاجر في العراق المدن وميزانية يومية أيضاً. تُستخلص الاهتمامات (والمدن في العراق) من طلبات زبائنك أنت وتعليقاتهم العامة، كمجموعات لا كأفراد. أما الفئة العمرية فتأتي من متابعيك على إنستغرام عندما يوفّرها إنستغرام، وإلا فمن نطاق شائع للمنصة. وتشتري الإعلان من أدوات Meta نفسها."
    },
    {
     "title": "الإحصاءات",
@@ -503,8 +503,8 @@
   },
   "pricing": {
    "title": "أسعار Gituas: ابدأ مجاناً، ثم من {usd:BASIC} دولار شهرياً",
-   "intro": "الخطة المجانية بلا مدة محددة وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رد بالذكاء الاصطناعي (أيهما أسبق). الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتُدفع عبر Wayl. وتشمل كل منها رصيداً شهرياً للذكاء الاصطناعي: في الأساسية حوالي {replies:BASIC} رد بالذكاء الاصطناعي أو حوالي {videos:BASIC} فيديو بالذكاء الاصطناعي، وفي الاحترافية حوالي {replies:PRO} رد أو حوالي {videos:PRO} فيديو، وفي ماكس حوالي {replies:MAX} رد أو حوالي {videos:MAX} فيديو. إنه رصيد واحد، فهذه الأرقام بدائل لبعضها وليست معاً. وباقات شحن الرصيد من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. أما MCP، لتطبيق الذكاء الاصطناعي الخاص بك، فمنفصل: المجاني يسمح شهرياً بـ {mcpFree} منشوراً و{mcpFreeReplies} رداً على التعليقات و{mcpFreeMessages} رسالة، والقراءة مجانية حتى {mcpReadsPerDay} قراءة منصة في اليوم، وبلا حدود بسعر {usd:MCP} دولار شهرياً.",
-   "note": "تشمل كل خطة رصيداً شهرياً للذكاء الاصطناعي، يظهر بحوالي {replies:BASIC} رد أو حوالي {videos:BASIC} فيديو في الأساسية، وأكثر في الاحترافية وماكس. الردود الأطول والفيديوهات الأطول تستهلك أكثر."
+   "intro": "الخطة المجانية بلا مدة محددة وفيها تجربة لأول {trialOrders} طلباً أو {trialReplies} رد بالذكاء الاصطناعي (أيهما أسبق). الأساسية {usd:BASIC} دولار شهرياً والاحترافية {usd:PRO} دولار وماكس {usd:MAX} دولار، وتُدفع عبر Wayl. وتشمل كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي: في الأساسية حوالي {replies:BASIC} رد بالذكاء الاصطناعي أو حوالي {videos:BASIC} فيديو بالذكاء الاصطناعي، وفي الاحترافية حوالي {replies:PRO} رد أو حوالي {videos:PRO} فيديو، وفي ماكس حوالي {replies:MAX} رد أو حوالي {videos:MAX} فيديو. إنه رصيد واحد، فهذه الأرقام بدائل لبعضها وليست معاً. وباقات شحن الرصيد من {topup:MIN} إلى {topup:MAX} دولار لا تنتهي صلاحيتها. أما MCP، لتطبيق الذكاء الاصطناعي الخاص بك، فمنفصل: المجاني يسمح شهرياً بـ {mcpFree} منشوراً و{mcpFreeReplies} رداً على التعليقات و{mcpFreeMessages} رسالة، والقراءة مجانية حتى {mcpReadsPerDay} قراءة منصة في اليوم، وبلا حدود بسعر {usd:MCP} دولار شهرياً.",
+   "note": "تشمل كل خطة مدفوعة رصيداً شهرياً للذكاء الاصطناعي، يظهر بحوالي {replies:BASIC} رد أو حوالي {videos:BASIC} فيديو في الأساسية، وأكثر في الاحترافية وماكس. الردود الأطول والفيديوهات الأطول تستهلك أكثر."
   },
   "faq": [
    {
@@ -580,7 +580,7 @@
    "title": "يعمل في أي بلد",
    "paragraphs": [
     "يعمل التطبيق والدردشة وموصّل MCP من أي مكان، فيستطيع صانع محتوى أو متجر في أي بلد أن يربط حسابات فيسبوك أو إنستغرام أو يوتيوب أو تيك توك أو واتساب أو تيليغرام، ثم يستخدم Claude أو تطبيق ذكاء اصطناعي آخر لينشر ويجدول المنشورات ويردّ على التعليقات.",
-    "للعلم: الردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية. والطلبات وأسعار المنتجات بالدينار أو بالدولار. وأسعار الخطط بالدولار وتُدفع ببطاقة مصرفية عبر Wayl."
+    "للعلم: الردود التلقائية، أي التي تخرج دون أن يفتح أحد دردشة، تُكتب بالسورانية والبادينية والعربية والإنجليزية. وتستطيع المتاجر خارج العراق تسعير منتجاتها بعملات مثل اليورو والجنيه الإسترليني والدولار والبيزو المكسيكي؛ والمتاجر في العراق بالدينار أو الدولار. وأسعار الخطط بالدولار وتُدفع ببطاقة مصرفية عبر Wayl."
    ],
    "steps": [
     {

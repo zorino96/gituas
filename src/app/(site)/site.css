@@ -54,7 +54,7 @@
 
 /* header */
 .site-head { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(7, 10, 20, 0.78); border-bottom: 1px solid var(--line); }
-.site-head-row { display: flex; align-items: center; gap: 18px; padding: 10px 0; flex-wrap: wrap; }
+.site-head-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; flex-wrap: wrap; }
 .site-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 1.35rem; }
 .site-nav { display: flex; gap: 18px; margin-inline-start: 8px; }
 .site-nav a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
@@ -63,6 +63,17 @@
 .site-langs a { text-decoration: none; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; color: var(--muted); border: 1px solid transparent; }
 .site-langs a[aria-current="true"] { color: var(--ink); border-color: var(--line); background: rgba(239, 234, 219, 0.08); }
 .site-head-cta { display: flex; gap: 8px; }
+/* five language names need the room: slimmer pills on every screen, and Kurdish then keeps one row on a desktop */
+.site-langs:has(a:nth-child(4)) { gap: 2px; }
+.site-langs:has(a:nth-child(4)) a { padding-inline: 6px; }
+/* a tablet is too narrow for one row: two aligned ones, the buttons above the language names */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .site-head-row { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "brand cta" "nav langs"; row-gap: 4px; }
+  .site-brand { grid-area: brand; justify-self: start; }
+  .site-head-cta { grid-area: cta; justify-self: end; }
+  .site-nav { grid-area: nav; margin: 0; }
+  .site-langs { grid-area: langs; justify-self: end; margin: 0; }
+}
 @media (max-width: 760px) {
   .site-head { position: static; }
   .site-nav { order: 5; width: 100%; margin: 0; justify-content: space-between; }
@@ -70,8 +81,6 @@
   .site-head-cta { margin-inline-start: auto; }
   /* five language names are wider than a phone: tighter, and a second line on the narrowest ones */
   .site-langs { flex-wrap: wrap; }
-  .site-langs:has(a:nth-child(4)) { gap: 2px; }
-  .site-langs:has(a:nth-child(4)) a { padding-inline: 6px; }
 }
 
 /* buttons */

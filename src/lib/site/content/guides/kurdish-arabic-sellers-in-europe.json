@@ -3,7 +3,7 @@
  "en": {
   "slug": "kurdish-arabic-sellers-in-europe",
   "published": "2026-12-12",
-  "updated": "2026-12-23",
+  "updated": "2026-12-29",
   "title": "Gituas for Kurdish and Arabic-speaking sellers in Europe",
   "metaTitle": "Gituas for Kurdish and Arabic sellers in Europe | Gituas",
   "metaDescription": "Live in Europe and sell or post in Kurdish or Arabic? What works from abroad: Claude and MCP, languages, time zones, paying for Gituas, and what is untested.",
@@ -46,7 +46,7 @@
    {
     "h2": "Orders and prices",
     "paragraphs": [
-     "Orders and product prices can be in dinar or in dollars. Gituas collects the order details in the chat, such as name, phone, city and address, and keeps them in a list. Payment and delivery of your goods stay between you and your buyer."
+     "Product prices and orders can be in a currency such as euros, pounds, kronor, francs, dollars or dinar. Gituas collects the order details in the chat, such as name, phone, city and address, and keeps them in a list. Payment and delivery of your goods stay between you and your buyer."
     ]
    },
    {
@@ -60,7 +60,7 @@
   "faq": [
    {
     "q": "Can I use Gituas if I do not live in Iraq?",
-    "a": "Yes. The app, the chat and the MCP connector work from anywhere. Orders and product prices can be in dinar or in dollars, and plans are paid through Wayl."
+    "a": "Yes. The app, the chat and the MCP connector work from anywhere. Product prices and orders can be in a currency such as euros, pounds, kronor, francs, dollars or dinar, and plans are paid through Wayl."
    },
    {
     "q": "Will it answer my followers in German, Swedish or another language?",
@@ -98,7 +98,7 @@
  "ku": {
   "slug": "kurdish-arabic-sellers-in-europe",
   "published": "2026-12-12",
-  "updated": "2026-12-23",
+  "updated": "2026-12-29",
   "title": "گیتواس بۆ فرۆشیارانی کوردی و عەرەبیزمان لە ئەورووپا",
   "metaTitle": "گیتواس بۆ فرۆشیارانی کورد و عەرەب لە ئەورووپا",
   "metaDescription": "لە ئەورووپا دەژیت و بە کوردی یان عەرەبی دەفرۆشیت یان پۆست دەکەیت؟ چی لە دەرەوە کار دەکات: Claude و MCP، زمان، ناوچەی کات، پارەدان، و ئەوەی تاقی نەکراوەتەوە.",
@@ -141,7 +141,7 @@
    {
     "h2": "داواکاری و نرخ",
     "paragraphs": [
-     "داواکاری و نرخی بەرهەمەکان دەکرێت بە دینار یان بە دۆلار بن. گیتواس وردەکاریی داواکاری لە چاتەکەدا کۆدەکاتەوە، وەک ناو و تەلەفۆن و شار و ناونیشان، و لە لیستێکدا دەیهێڵێتەوە. پارەدان و گەیاندنی بەرهەمەکانت لە نێوان تۆ و کڕیارەکەتدا دەمێنێتەوە."
+     "نرخی بەرهەم و داواکارییەکان دەکرێت بە دراوی وەک یۆرۆ، پاوەند، کرۆن، فرانک، دۆلار یان دینار بن. گیتواس وردەکاریی داواکاری لە چاتەکەدا کۆدەکاتەوە، وەک ناو و تەلەفۆن و شار و ناونیشان، و لە لیستێکدا دەیهێڵێتەوە. پارەدان و گەیاندنی بەرهەمەکانت لە نێوان تۆ و کڕیارەکەتدا دەمێنێتەوە."
     ]
    },
    {
@@ -155,7 +155,7 @@
   "faq": [
    {
     "q": "ئایا دەتوانم گیتواس بەکاربهێنم ئەگەر لە عێراق نەژیم؟",
-    "a": "بەڵێ. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. داواکاری و نرخی بەرهەمەکان دەکرێت بە دینار یان بە دۆلار بن، و پلانەکان لە ڕێگەی Wayl ـەوە دەدرێن."
+    "a": "بەڵێ. ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. نرخی بەرهەم و داواکارییەکان دەکرێت بە دراوی وەک یۆرۆ، پاوەند، کرۆن، فرانک، دۆلار یان دینار بن، و پلانەکان لە ڕێگەی Wayl ـەوە دەدرێن."
    },
    {
     "q": "ئایا بە ئەڵمانی، سویدی یان زمانێکی تر وەڵامی شوێنکەوتووانم دەداتەوە؟",
@@ -193,7 +193,7 @@
  "ar": {
   "slug": "kurdish-arabic-sellers-in-europe",
   "published": "2026-12-12",
-  "updated": "2026-12-23",
+  "updated": "2026-12-29",
   "title": "Gituas للبائعين الناطقين بالكردية والعربية في أوروبا",
   "metaTitle": "Gituas للبائعين بالكردية والعربية في أوروبا",
   "metaDescription": "تعيش في أوروبا وتبيع أو تنشر بالكردية أو العربية؟ ما الذي يعمل من الخارج: Claude وMCP واللغات والمناطق الزمنية والدفع لـ Gituas وما لم يُختبر.",
@@ -236,7 +236,7 @@
    {
     "h2": "الطلبات والأسعار",
     "paragraphs": [
-     "يمكن أن تكون الطلبات وأسعار المنتجات بالدينار أو بالدولار. يجمع Gituas تفاصيل الطلب في المحادثة، مثل الاسم والهاتف والمدينة والعنوان، ويحفظها في قائمة. أما دفع ثمن بضاعتك وتوصيلها فيبقيان بينك وبين مشتريك."
+     "يمكن أن تكون أسعار المنتجات والطلبات بعملات مثل اليورو والجنيه الإسترليني والكرونة والفرنك والدولار أو الدينار. يجمع Gituas تفاصيل الطلب في المحادثة، مثل الاسم والهاتف والمدينة والعنوان، ويحفظها في قائمة. أما دفع ثمن بضاعتك وتوصيلها فيبقيان بينك وبين مشتريك."
     ]
    },
    {
@@ -250,7 +250,7 @@
   "faq": [
    {
     "q": "هل أستطيع استخدام Gituas إن لم أعش في العراق؟",
-    "a": "نعم. يعمل التطبيق والدردشة وموصّل MCP من أي مكان. ويمكن أن تكون الطلبات وأسعار المنتجات بالدينار أو بالدولار، وتُدفع الخطط عبر Wayl."
+    "a": "نعم. يعمل التطبيق والدردشة وموصّل MCP من أي مكان. ويمكن أن تكون أسعار المنتجات والطلبات بعملات مثل اليورو والجنيه الإسترليني والكرونة والفرنك والدولار أو الدينار، وتُدفع الخطط عبر Wayl."
    },
    {
     "q": "هل يجيب متابعيّ بالألمانية أو السويدية أو لغة أخرى؟",

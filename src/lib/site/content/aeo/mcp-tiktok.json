@@ -1,11 +1,11 @@
 {
  "page": "mcp/tiktok",
- "updated": "2026-12-09",
+ "updated": "2026-12-29",
  "en": {
   "definition": {
    "id": "definition",
    "term": "TikTok MCP server",
-   "text": "TikTok MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the TikTok account you connected: list posts, read your account's rules and a post's status, write a boost plan, and prepare a post that you finish on TikTok."
+   "text": "TikTok MCP server from Gituas lets an AI app such as Claude or ChatGPT work with the TikTok account you connected: list the posts sent through Gituas, read your account's rules and a post's status, write a boost plan, and prepare a post that you finish on TikTok."
   },
   "blocks": [
    {
@@ -20,7 +20,7 @@
   "definition": {
    "id": "definition",
    "term": "سێرڤەری MCPی تیکتۆک",
-   "text": "سێرڤەری MCPی تیکتۆک لە گیتواس وا دەکات ئەپێکی AI وەک Claude یان ChatGPT لەگەڵ ئەو ئەکاونتی تیکتۆکە کار بکات کە بەستووتەوە: پۆستەکان لیست بکات، یاساکانی ئەکاونتەکەت و دۆخی پۆستێک بخوێنێتەوە، پلانی بووست بنووسێت، و پۆستێک ئامادە بکات کە تۆ لە تیکتۆک تەواوی دەکەیت."
+   "text": "سێرڤەری MCPی تیکتۆک لە گیتواس وا دەکات ئەپێکی AI وەک Claude یان ChatGPT لەگەڵ ئەو ئەکاونتی تیکتۆکە کار بکات کە بەستووتەوە: ئەو پۆستانە لیست بکات کە لە ڕێگەی گیتواسەوە ناردراون، یاساکانی ئەکاونتەکەت و دۆخی پۆستێک بخوێنێتەوە، پلانی بووست بنووسێت، و پۆستێک ئامادە بکات کە تۆ لە تیکتۆک تەواوی دەکەیت."
   },
   "blocks": [
    {
@@ -35,7 +35,7 @@
   "definition": {
    "id": "definition",
    "term": "خادم MCP لتيك توك",
-   "text": "خادم MCP لتيك توك من Gituas يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT العمل مع حساب تيك توك الذي ربطته: عرض المنشورات، وقراءة قواعد حسابك وحالة المنشور، وكتابة خطة ترويج، وتجهيز منشور تكمله أنت على تيك توك."
+   "text": "خادم MCP لتيك توك من Gituas يتيح لتطبيق ذكاء اصطناعي مثل Claude أو ChatGPT العمل مع حساب تيك توك الذي ربطته: عرض المنشورات المرسلة عبر Gituas، وقراءة قواعد حسابك وحالة المنشور، وكتابة خطة ترويج، وتجهيز منشور تكمله أنت على تيك توك."
   },
   "blocks": [
    {

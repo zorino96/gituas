@@ -293,7 +293,7 @@
      "Show me the shares, mentions and reviews of my Page."
     ],
     "limits": [
-     "Private messages go only within 24 hours of the customer's last message, and only to people who wrote to the Page first.",
+     "Direct messages go only within 24 hours of the customer's last message, and only to people who wrote to the Page first. A private reply to a comment has its own window: one per comment, within 7 days.",
      "Facebook Page statistics need a permission that older connections do not have. If the numbers are missing, connect the Page once more in Settings. Ask the AI to call get_coming_soon for what is not available yet.",
      "Paid Facebook ads on your own ad account are coming soon. The AI can advise on audience, budget and text, and you start the ad with Meta's Boost button or Ads Manager.",
      "It reaches only the Pages you connected to Gituas, and only owners and admins of the Gituas workspace can approve an AI app."
@@ -338,7 +338,7 @@
      "هاوبەشکردن و ناوهێنان و هەڵسەنگاندنەکانی پەیجەکەم پیشان بدە."
     ],
     "limits": [
-     "نامەی تایبەت تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار دەنێردرێت، و تەنها بۆ ئەو کەسانەی سەرەتا بۆ پەیجەکەیان نووسیوە.",
+     "نامەی ڕاستەوخۆ تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیارەوە دەچێت، و تەنها بۆ ئەو کەسانەی یەکەم جار خۆیان نامەیان بۆ پەیجەکە ناردووە. وەڵامی تایبەتی کۆمێنت ماوەی خۆی هەیە: بۆ هەر کۆمێنتێک یەک دانە، لە ماوەی ٧ ڕۆژدا.",
      "ئامارەکانی پەیجی فەیسبووک مۆڵەتێکیان دەوێت کە بەستنەوە کۆنەکان نییانە. ئەگەر ژمارەکان دەرنەکەوتن، جارێکی تر پەیجەکە لە ڕێکخستنەکان ببەستەوە. داوا لە AI بکە get_coming_soon بانگ بکات بۆ ئەو شتانەی هێشتا بەردەست نین.",
      "ڕیکلامی پارەدراوی فەیسبووک لەسەر ئەکاونتی ڕیکلامی خۆت بەم زووانە دێت. AI دەتوانێت ڕاوێژ بدات لەسەر بینەر و بودجە و دەق، و تۆ ڕیکلامەکە بە دوگمەی Boostی میتا یان Ads Manager دەست پێدەکەیت.",
      "تەنها ئەو پەیجانە دەگرێتەوە کە بە گیتواسەوە بەستووتن، و تەنها خاوەن و بەڕێوەبەری شوێنی کاری گیتواس دەتوانن ئەپێکی AI ڕێپێبدەن."
@@ -383,7 +383,7 @@
      "اعرض لي مشاركات صفحتي وإشاراتها وتقييماتها."
     ],
     "limits": [
-     "تُرسل الرسائل الخاصة خلال ٢٤ ساعة من آخر رسالة للزبون فقط، ولمن كتب إلى الصفحة أولاً فقط.",
+     "الرسائل المباشرة لا تُرسل إلا خلال ٢٤ ساعة من آخر رسالة للعميل، ولمن راسل الصفحة أولاً فقط. وللرد الخاص على التعليق مدته الخاصة: رد واحد لكل تعليق خلال ٧ أيام.",
      "تحتاج إحصاءات صفحة فيسبوك إلى صلاحية لا تملكها عمليات الربط القديمة. إذا لم تظهر الأرقام، فاربط الصفحة مرة أخرى من الإعدادات. واطلب من الذكاء الاصطناعي استدعاء get_coming_soon ليعرض ما لم يتوفر بعد.",
      "الإعلانات المدفوعة على فيسبوك عبر حسابك الإعلاني ستتوفر قريباً. يستطيع الذكاء الاصطناعي أن يقترح الجمهور والميزانية والنص، وتبدأ أنت الإعلان بزر Boost من Meta أو Ads Manager.",
      "يصل فقط إلى الصفحات التي ربطتها بـ Gituas، ولا يستطيع الموافقة على تطبيق ذكاء اصطناعي إلا المالكون والمشرفون في مساحة عمل Gituas."
@@ -431,8 +431,8 @@
     ],
     "limits": [
      "A photo must be a JPEG and a Reel is a video. Settings that do not fit the kind of post, such as alt text on a Reel, are reported and not sent.",
-     "Direct messages go only within 24 hours of the buyer's last message.",
-     "A picture or video comes through your personal upload link, not through the chat. The link works once and lasts 15 minutes.",
+     "Direct messages go only within 24 hours of the buyer's last message. A private reply to a comment is apart: one per comment, within 7 days.",
+     "A picture or video comes through your personal upload link or a public https address; some AI apps also pass it straight from the chat. The link works once and lasts 15 minutes.",
      "Facebook and Instagram paid ads on your own ad account are coming soon. The AI can advise on audience, budget and text, and you buy the ad in Meta's tools."
     ],
     "confirmNote": "Posting, commenting on a post, replying to a mention and deleting a comment are marked as destructive: they are public at once and the connector cannot undo them. Gituas tells the AI to show you the caption and the settings and to wait for your yes. Deleting a comment works in two steps: the first call only says what would be deleted, and the AI repeats the call after you confirm.",
@@ -476,8 +476,8 @@
     ],
     "limits": [
      "وێنە دەبێت JPEG بێت و ڕیل ڤیدیۆیە. ئەو هەڵبژاردنانەی لەگەڵ جۆری پۆستەکە ناگونجێن، وەک دەقی جێگرەوە بۆ ڕیل، ڕاپۆرت دەکرێن و نانێردرێن.",
-     "نامەی تایبەت تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیار دەنێردرێت.",
-     "وێنە یان ڤیدیۆ لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە دێت، نەک لە چاتەوە. بەستەرەکە یەک جار کار دەکات و ١٥ خولەک دەمێنێت.",
+     "نامەی ڕاستەوخۆ تەنها لە ماوەی ٢٤ کاتژمێر لە دوایین نامەی کڕیارەوە دەچێت. وەڵامی تایبەتی کۆمێنت جیایە: بۆ هەر کۆمێنتێک یەک دانە، لە ماوەی ٧ ڕۆژدا.",
+     "وێنە یان ڤیدیۆ لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە یان ناونیشانێکی گشتیی https ـەوە دێت؛ هەندێک ئەپی AI ڕاستەوخۆ لە چاتەوەش دەینێرن. بەستەرەکە یەک جار کار دەکات و ١٥ خولەک دەمێنێت.",
      "ڕیکلامی پارەدراوی فەیسبووک و ئینستاگرام لەسەر ئەکاونتی ڕیکلامی خۆت بەم زووانە دێت. AI دەتوانێت ڕاوێژ بدات لەسەر بینەر و بودجە و دەق، و تۆ ڕیکلامەکە لە ئامرازەکانی میتا دەکڕیت."
     ],
     "confirmNote": "بڵاوکردنەوە، کۆمێنتکردن لەسەر پۆست، وەڵامدانەوەی ئاماژەپێدان و سڕینەوەی کۆمێنت وەک ئامرازی تێکدەر نیشانە کراون: یەکسەر گشتین و پەیوەندییەکە ناتوانێت پاشگەزیان بکاتەوە. گیتواس بە AI دەڵێت کەپشن و هەڵبژاردنەکان پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی کۆمێنت بە دوو هەنگاو کار دەکات: بانگی یەکەم تەنها دەڵێت چی دەسڕدرێتەوە، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
@@ -521,8 +521,8 @@
     ],
     "limits": [
      "يجب أن تكون الصورة بصيغة JPEG والريلز فيديو. والإعدادات التي لا تناسب نوع المنشور، مثل النص البديل على ريلز، يُبلَّغ عنها ولا تُرسل.",
-     "تُرسل الرسائل الخاصة خلال ٢٤ ساعة من آخر رسالة للمشتري فقط.",
-     "تصل الصورة أو الفيديو عبر رابط الرفع الشخصي الخاص بك لا عبر الدردشة. ويعمل الرابط مرة واحدة ويدوم ١٥ دقيقة.",
+     "تُرسل الرسائل المباشرة فقط خلال ٢٤ ساعة من آخر رسالة للمشتري. أما الرد الخاص على التعليق فمنفصل: رد واحد لكل تعليق خلال ٧ أيام.",
+     "تصل الصورة أو الفيديو عبر رابط الرفع الشخصي أو عنوان https عام؛ وبعض تطبيقات الذكاء الاصطناعي تمرّرها من الدردشة مباشرة. ويعمل الرابط مرة واحدة ويدوم ١٥ دقيقة.",
      "الإعلانات المدفوعة على فيسبوك وإنستغرام عبر حسابك الإعلاني ستتوفر قريباً. يستطيع الذكاء الاصطناعي أن يقترح الجمهور والميزانية والنص، وتشتري أنت الإعلان من أدوات Meta."
     ],
     "confirmNote": "النشر والتعليق على منشور والرد على إشارة وحذف تعليق موسومة كأدوات مدمّرة: فهي علنية فوراً ولا يستطيع الموصل التراجع عنها. ويطلب Gituas من الذكاء الاصطناعي أن يعرض عليك الوصف والإعدادات وأن ينتظر موافقتك. أما حذف التعليق فيعمل على خطوتين: الاستدعاء الأول يذكر فقط ما سيُحذف، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
@@ -691,13 +691,13 @@
     "metaTitle": "TikTok MCP server: post and plan a boost with Claude or ChatGPT",
     "metaDescription": "Use Claude or ChatGPT with your TikTok account through the Gituas MCP server: prepare a post, check TikTok's rules and write a boost plan.",
     "h1": "TikTok MCP server for Claude and ChatGPT",
-    "intro": "The Gituas MCP server lets an AI app work with the TikTok account you connected to Gituas. It can list your recent TikTok posts and read the status of a post, read the rules TikTok sets for your account (the privacy levels allowed, the longest video and which interactions you switched off), prepare a post, and write a boost plan for one post: the goal, the places, ages and interests from TikTok's own lists, a daily budget, the number of days and a short ad text. The cross-platform tools add the list of pictures and videos you uploaded and the upload link.",
+    "intro": "The Gituas MCP server lets an AI app work with the TikTok account you connected to Gituas. It can list the TikTok posts you sent through Gituas and read the status of one, read the rules TikTok sets for your account (the privacy levels allowed, the longest video and which interactions you switched off), prepare a post, and write a boost plan for one post: the goal, ages and interests from TikTok's own lists, the number of days and a short ad text; for shops in Iraq the plan also names the place and a daily budget. The cross-platform tools add the list of pictures and videos you uploaded and the upload link.",
     "asks": [
      "Prepare this video for TikTok with a Sorani caption and give me the link to finish it.",
      "What privacy levels and video length does TikTok allow on my account right now?",
      "Is my last TikTok post still processing, or is it live?",
-     "Write a boost plan for my latest TikTok video: goal, places, ages, budget and ad text.",
-     "List my recent TikTok posts.",
+     "Write a boost plan for my latest TikTok video: goal, ages, interests, days and ad text.",
+     "List the TikTok posts I sent through Gituas.",
      "Prepare a photo post from these five pictures."
     ],
     "limits": [
@@ -719,7 +719,7 @@
      },
      {
       "q": "Does the boost plan spend money?",
-      "a": "No. It writes the plan (goal, places, ages, budget, days and ad text) for you to enter in TikTok Ads Manager. It creates no ad and spends no money; TikTok bills you directly if you run the ad."
+      "a": "No. It writes the plan (goal, ages, interests, days and ad text, and for shops in Iraq the place and a budget) for you to enter in TikTok Ads Manager. It creates no ad and spends no money; TikTok bills you directly if you run the ad."
      },
      {
       "q": "Can it schedule TikTok posts?",
@@ -736,13 +736,13 @@
     "metaTitle": "سێرڤەری MCPی تیکتۆک: پۆست و پلانی بووست بە Claude یان ChatGPT",
     "metaDescription": "Claude یان ChatGPT لەگەڵ ئەکاونتی تیکتۆکەکەتدا بەکاربهێنە بە سێرڤەری MCPی گیتواس: پۆستێک ئامادە بکە، یاساکانی تیکتۆک بپشکنە و پلانی بووست بنووسە.",
     "h1": "سێرڤەری MCPی تیکتۆک بۆ Claude و ChatGPT",
-    "intro": "سێرڤەری MCPی گیتواس ڕێگە دەدات ئەپێکی AI لەگەڵ ئەو ئەکاونتی تیکتۆکەدا کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت دوایین پۆستەکانی تیکتۆکت لیست بکات و دۆخی پۆستێک بخوێنێتەوە، ئەو یاسایانە بخوێنێتەوە کە تیکتۆک بۆ ئەکاونتەکەت دایناوە (ئاستە ڕێپێدراوەکانی تایبەتمەندی، درێژترین ڤیدیۆ و کام کارلێکانت کوژاندووەتەوە)، پۆستێک ئامادە بکات، و پلانی بووست بۆ یەک پۆست بنووسێت: ئامانج، شوێن و تەمەن و حەزەکان لە لیستەکانی خودی تیکتۆکەوە، بودجەی ڕۆژانە، ژمارەی ڕۆژەکان و دەقێکی کورتی ڕیکلام. ئەو ئامرازانەی لەسەر هەموو پلاتفۆرمەکان کار دەکەن لیستی ئەو وێنە و ڤیدیۆیانەی بارتکردوون و بەستەری بارکردنیش دەخەنە سەر.",
+    "intro": "سێرڤەری MCPی گیتواس ڕێگە دەدات ئەپێکی AI لەگەڵ ئەو ئەکاونتی تیکتۆکەدا کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت ئەو پۆستانەی تیکتۆک لیست بکات کە لە ڕێگەی گیتواسەوە ناردووتن و دۆخی پۆستێک بخوێنێتەوە، ئەو یاسایانە بخوێنێتەوە کە تیکتۆک بۆ ئەکاونتەکەت دایناوە (ئاستە ڕێپێدراوەکانی تایبەتمەندی، درێژترین ڤیدیۆ و کام کارلێکانت کوژاندووەتەوە)، پۆستێک ئامادە بکات، و پلانی بووست بۆ یەک پۆست بنووسێت: ئامانج، تەمەن و حەزەکان لە لیستەکانی خودی تیکتۆکەوە، ژمارەی ڕۆژەکان و دەقێکی کورتی ڕیکلام؛ بۆ دوکانەکانی عێراق شوێن و بودجەی ڕۆژانەش دیاری دەکات. ئەو ئامرازانەی لەسەر هەموو پلاتفۆرمەکان کار دەکەن لیستی ئەو وێنە و ڤیدیۆیانەی بارتکردوون و بەستەری بارکردنیش دەخەنە سەر.",
     "asks": [
      "ئەم ڤیدیۆیە بۆ تیکتۆک ئامادە بکە بە کەپشنێکی سۆرانی و بەستەرەکەم بدەرێ بۆ تەواوکردنی.",
      "ئێستا تیکتۆک چ ئاستێکی تایبەتمەندی و چ درێژییەکی ڤیدیۆ لەسەر ئەکاونتەکەم ڕێگە دەدات؟",
      "ئایا دوایین پۆستی تیکتۆکەم هێشتا پرۆسێس دەکرێت یان بڵاو بووەتەوە؟",
-     "پلانی بووست بۆ دوایین ڤیدیۆی تیکتۆکەم بنووسە: ئامانج، شوێن، تەمەن، بودجە و دەقی ڕیکلام.",
-     "دوایین پۆستەکانی تیکتۆکەم لیست بکە.",
+     "پلانی بووست بۆ دوایین ڤیدیۆی تیکتۆکەم بنووسە: ئامانج، تەمەن، حەز، ڕۆژ و دەقی ڕیکلام.",
+     "ئەو پۆستانەی تیکتۆکم لیست بکە کە لە ڕێگەی گیتواسەوە ناردوومن.",
      "پۆستێکی وێنە لەم پێنج وێنەیە ئامادە بکە."
     ],
     "limits": [
@@ -764,7 +764,7 @@
      },
      {
       "q": "ئایا پلانی بووست پارە خەرج دەکات؟",
-      "a": "نەخێر. پلانەکە دەنووسێت (ئامانج، شوێن، تەمەن، بودجە، ڕۆژ و دەقی ڕیکلام) بۆ ئەوەی لە TikTok Ads Manager دایبنێیت. هیچ ڕیکلامێک دروست ناکات و هیچ پارەیەک خەرج ناکات؛ ئەگەر ڕیکلامەکە بەڕێوە ببەیت تیکتۆک ڕاستەوخۆ پارەکە لێ وەردەگرێت."
+      "a": "نەخێر. پلانەکە دەنووسێت (ئامانج، تەمەن، حەز، ڕۆژ و دەقی ڕیکلام، و بۆ دوکانەکانی عێراق شوێن و بودجەش) بۆ ئەوەی لە TikTok Ads Manager دایبنێیت. هیچ ڕیکلامێک دروست ناکات و هیچ پارەیەک خەرج ناکات؛ ئەگەر ڕیکلامەکە بەڕێوە ببەیت تیکتۆک ڕاستەوخۆ پارەکە لێ وەردەگرێت."
      },
      {
       "q": "ئایا دەتوانێت پۆستی تیکتۆک کاتدار بکات؟",
@@ -781,13 +781,13 @@
     "metaTitle": "خادم MCP لتيك توك: انشر وخطّط للترويج مع Claude أو ChatGPT",
     "metaDescription": "استخدم Claude أو ChatGPT مع حسابك على تيك توك عبر خادم MCP من Gituas: جهّز منشوراً، وافحص قواعد تيك توك، واكتب خطة ترويج.",
     "h1": "خادم MCP لتيك توك مع Claude وChatGPT",
-    "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي أن يعمل مع حساب تيك توك الذي ربطته بـ Gituas. يستطيع أن يعرض آخر منشوراتك على تيك توك ويقرأ حالة منشور، ويقرأ القواعد التي يضعها تيك توك لحسابك (مستويات الخصوصية المسموحة وأطول فيديو والتفاعلات التي أوقفتها)، ويجهّز منشوراً، ويكتب خطة ترويج لمنشور واحد: الهدف والأماكن والأعمار والاهتمامات من قوائم تيك توك نفسه، وميزانية يومية وعدد الأيام ونصاً إعلانياً قصيراً. وتضيف الأدوات العامة قائمة الصور والفيديوهات التي رفعتها ورابط الرفع.",
+    "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي أن يعمل مع حساب تيك توك الذي ربطته بـ Gituas. يستطيع أن يعرض منشورات تيك توك التي أرسلتها عبر Gituas ويقرأ حالة منشور، ويقرأ القواعد التي يضعها تيك توك لحسابك (مستويات الخصوصية المسموحة وأطول فيديو والتفاعلات التي أوقفتها)، ويجهّز منشوراً، ويكتب خطة ترويج لمنشور واحد: الهدف والأعمار والاهتمامات من قوائم تيك توك نفسه، وعدد الأيام ونصاً إعلانياً قصيراً؛ وللمتاجر في العراق تحدد المكان وميزانية يومية أيضاً. وتضيف الأدوات العامة قائمة الصور والفيديوهات التي رفعتها ورابط الرفع.",
     "asks": [
      "جهّز هذا الفيديو لتيك توك بوصف بالسورانية وأعطني الرابط لإنهائه.",
      "ما مستويات الخصوصية وطول الفيديو التي يسمح بها تيك توك على حسابي الآن؟",
      "هل ما زال آخر منشور لي على تيك توك قيد المعالجة أم أنه منشور؟",
-     "اكتب خطة ترويج لآخر فيديو لي على تيك توك: الهدف والأماكن والأعمار والميزانية ونص الإعلان.",
-     "اعرض آخر منشوراتي على تيك توك.",
+     "اكتب خطة ترويج لآخر فيديو لي على تيك توك: الهدف والأعمار والاهتمامات والأيام ونص الإعلان.",
+     "اعرض منشورات تيك توك التي أرسلتها عبر Gituas.",
      "جهّز منشور صور من هذه الصور الخمس."
     ],
     "limits": [
@@ -809,7 +809,7 @@
      },
      {
       "q": "هل تنفق خطة الترويج مالاً؟",
-      "a": "لا. تكتب الخطة (الهدف والأماكن والأعمار والميزانية والأيام ونص الإعلان) لتدخلها في TikTok Ads Manager. ولا تنشئ إعلاناً ولا تنفق مالاً؛ ويحاسبك تيك توك مباشرة إن شغّلت الإعلان."
+      "a": "لا. تكتب الخطة (الهدف والأعمار والاهتمامات والأيام ونص الإعلان، وللمتاجر في العراق المكان والميزانية) لتدخلها في TikTok Ads Manager. ولا تنشئ إعلاناً ولا تنفق مالاً؛ ويحاسبك تيك توك مباشرة إن شغّلت الإعلان."
      },
      {
       "q": "هل يستطيع جدولة منشورات تيك توك؟",
@@ -828,7 +828,7 @@
     "metaTitle": "YouTube MCP server: upload videos and set thumbnails",
     "metaDescription": "Upload videos and set thumbnails on your YouTube channel from Claude or ChatGPT through the Gituas MCP server, and read your video statistics.",
     "h1": "YouTube MCP server for Claude and ChatGPT",
-    "intro": "The Gituas MCP server lets an AI app work with the YouTube channel you connected to Gituas. It can upload one video with a title, a description, a privacy setting (public, unlisted or private), tags, a category and languages, say whether the video is made for children and flag paid promotion, set a custom thumbnail, and read how your videos did: views, likes and comments. A vertical or square video of up to three minutes becomes a YouTube Short. The cross-platform tools add the list of files you uploaded and the upload link.",
+    "intro": "The Gituas MCP server lets an AI app work with the YouTube channel you connected to Gituas. It can upload one video with a title, a description, a privacy setting (public, unlisted or private), tags, a category and languages, say whether the video is made for children and flag paid promotion, set a custom thumbnail, and read how your videos did: views, likes and comments. A vertical or square video of up to three minutes becomes a YouTube Short. An upload can go out at once or at the day and time you set. The cross-platform tools add the list of files you uploaded and the upload link.",
     "asks": [
      "Upload this video to my channel as unlisted, with a Sorani title and description.",
      "Set this picture as the thumbnail of my latest video.",
@@ -837,7 +837,7 @@
      "Which of my videos has the most comments?"
     ],
     "limits": [
-     "A video comes through your personal upload link, not through the chat. The upload is sent in parts, so a dropped connection carries on.",
+     "A video comes through your personal upload link or a public https address; some AI apps also pass it straight from the chat. A file sent by the link goes up in parts, so a dropped connection carries on.",
      "A title is at most 100 characters and the tags together at most 500 characters.",
      "The numbers are lifetime totals as YouTube reports them now. Numbers for a day or a week need YouTube Analytics, which Gituas does not have.",
      "YouTube lets only channels that verified their phone number use custom thumbnails, and a new Short takes a thumbnail only after YouTube has finished processing it."
@@ -855,7 +855,7 @@
      },
      {
       "q": "How do I give the AI the video file?",
-      "a": "Through your personal upload link. Ask the AI for it, open it on your phone or computer and upload the file once; the AI then uses the file's media id. The link works once and lasts 15 minutes."
+      "a": "Through your personal upload link. Ask the AI for it, open it on your phone or computer and upload the file once; the AI then uses the file's media id. The link works once and lasts 15 minutes. A public https address of the file also works, and some AI apps pass a file straight from the chat."
      },
      {
       "q": "Does it have to say whether a video is made for children?",
@@ -872,7 +872,7 @@
     "metaTitle": "سێرڤەری MCPی یوتیوب: ڤیدیۆ بار بکە و وێنەی بچووک دابنێ",
     "metaDescription": "ڤیدیۆ بار بکە و وێنەی بچووک بۆ کەناڵی یوتیوبەکەت دابنێ لە Claude یان ChatGPT بە سێرڤەری MCPی گیتواس، و ئاماری ڤیدیۆکانت بخوێنەوە.",
     "h1": "سێرڤەری MCPی یوتیوب بۆ Claude و ChatGPT",
-    "intro": "سێرڤەری MCPی گیتواس ڕێگە دەدات ئەپێکی AI لەگەڵ ئەو کەناڵی یوتیوبەدا کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت یەک ڤیدیۆ بار بکات بە ناونیشان، وەسف، ڕێکخستنی تایبەتمەندی (گشتی، لیست نەکراو یان تایبەت)، تاگ، پۆل و زمانەکان، بڵێت ئایا ڤیدیۆکە بۆ منداڵانە و ڕیکلامی پارەدراو نیشان بکات، وێنەیەکی بچووکی تایبەت دابنێت، و بخوێنێتەوە ڤیدیۆکانت چۆن بوون: بینین و لایک و کۆمێنت. ڤیدیۆیەکی ئەستوونی یان چوارگۆشە تا سێ خولەک دەبێتە Short ی یوتیوب. ئەو ئامرازانەی لەسەر هەموو پلاتفۆرمەکان کار دەکەن لیستی ئەو فایلانەی بارتکردوون و بەستەری بارکردنیش دەخەنە سەر.",
+    "intro": "سێرڤەری MCPی گیتواس ڕێگە دەدات ئەپێکی AI لەگەڵ ئەو کەناڵی یوتیوبەدا کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت یەک ڤیدیۆ بار بکات بە ناونیشان، وەسف، ڕێکخستنی تایبەتمەندی (گشتی، لیست نەکراو یان تایبەت)، تاگ، پۆل و زمانەکان، بڵێت ئایا ڤیدیۆکە بۆ منداڵانە و ڕیکلامی پارەدراو نیشان بکات، وێنەیەکی بچووکی تایبەت دابنێت، و بخوێنێتەوە ڤیدیۆکانت چۆن بوون: بینین و لایک و کۆمێنت. ڤیدیۆیەکی ئەستوونی یان چوارگۆشە تا سێ خولەک دەبێتە Short ی یوتیوب. بارکردنەکە دەتوانێت یەکسەر بچێت یان لەو ڕۆژ و کاتەی دایدەنێیت. ئەو ئامرازانەی لەسەر هەموو پلاتفۆرمەکان کار دەکەن لیستی ئەو فایلانەی بارتکردوون و بەستەری بارکردنیش دەخەنە سەر.",
     "asks": [
      "ئەم ڤیدیۆیە بۆ کەناڵەکەم بار بکە وەک لیست نەکراو، بە ناونیشان و وەسفێکی سۆرانی.",
      "ئەم وێنەیە بکە بە وێنەی بچووکی دوایین ڤیدیۆم.",
@@ -881,7 +881,7 @@
      "کام ڤیدیۆم زۆرترین کۆمێنتی هەیە؟"
     ],
     "limits": [
-     "ڤیدیۆ لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە دێت، نەک لە چاتەوە. بارکردنەکە بە بەش دەنێردرێت، بۆیە پچڕانی پەیوەندی بەردەوام دەبێت.",
+     "ڤیدیۆ لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە یان ناونیشانێکی گشتیی https ـەوە دێت؛ هەندێک ئەپی AI ڕاستەوخۆ لە چاتەوەش دەینێرن. بە بەستەرەکە بە بەش دەنێردرێت، بۆیە دوای پچڕانی پەیوەندی بەردەوام دەبێت.",
      "ناونیشان تا ١٠٠ پیت دەبێت و تاگەکان پێکەوە تا ٥٠٠ پیت.",
      "ژمارەکان کۆی تەمەنن وەک یوتیوب ئێستا ڕایدەگەیەنێت. ژمارەی ڕۆژێک یان هەفتەیەک پێویستی بە YouTube Analytics هەیە، کە گیتواس نییەتی.",
      "یوتیوب تەنها ئەو کەناڵانە ڕێگە دەدات وێنەی بچووکی تایبەت بەکاربهێنن کە ژمارەی مۆبایلیان پشتڕاست کردووەتەوە، و Shortێکی نوێ تەنها دوای ئەوەی یوتیوب پرۆسێسی تەواو دەکات وێنەی بچووک وەردەگرێت."
@@ -899,7 +899,7 @@
      },
      {
       "q": "چۆن فایلی ڤیدیۆ دەدەمە AI؟",
-      "a": "لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە. لە AI داوای بکە، لەسەر مۆبایل یان کۆمپیوتەرەکەت بیکەرەوە و فایلەکە یەک جار بار بکە؛ پاشان AI ناسنامەی میدیای فایلەکە بەکاردەهێنێت. بەستەرەکە یەک جار کار دەکات و ١٥ خولەک دەمێنێت."
+      "a": "لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە. لە AI داوای بکە، لەسەر مۆبایل یان کۆمپیوتەرەکەت بیکەرەوە و فایلەکە یەک جار بار بکە؛ پاشان AI ناسنامەی میدیای فایلەکە بەکاردەهێنێت. بەستەرەکە یەک جار کار دەکات و ١٥ خولەک دەمێنێت. ناونیشانێکی گشتیی https ـی فایلەکەش کار دەکات، و هەندێک ئەپی AI فایلەکە ڕاستەوخۆ لە چاتەوە دەنێرن."
      },
      {
       "q": "ئایا دەبێت بڵێت ڤیدیۆیەک بۆ منداڵانە یان نا؟",
@@ -916,7 +916,7 @@
     "metaTitle": "خادم MCP ليوتيوب: ارفع الفيديوهات واضبط الصور المصغرة",
     "metaDescription": "ارفع الفيديوهات واضبط الصور المصغرة على قناتك في يوتيوب من Claude أو ChatGPT عبر خادم MCP من Gituas، واقرأ إحصاءات فيديوهاتك.",
     "h1": "خادم MCP ليوتيوب مع Claude وChatGPT",
-    "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي أن يعمل مع قناة يوتيوب التي ربطتها بـ Gituas. يستطيع أن يرفع فيديو واحداً بعنوان ووصف وإعداد خصوصية (عام أو غير مدرج أو خاص) ووسوم وفئة ولغات، ويحدد هل الفيديو مخصص للأطفال ويضع علامة الترويج المدفوع، ويضبط صورة مصغرة مخصصة، ويقرأ أداء فيديوهاتك: المشاهدات والإعجابات والتعليقات. والفيديو العمودي أو المربع الذي لا يتجاوز ثلاث دقائق يصبح Short على يوتيوب. وتضيف الأدوات العامة قائمة الملفات التي رفعتها ورابط الرفع.",
+    "intro": "يتيح خادم MCP من Gituas لتطبيق ذكاء اصطناعي أن يعمل مع قناة يوتيوب التي ربطتها بـ Gituas. يستطيع أن يرفع فيديو واحداً بعنوان ووصف وإعداد خصوصية (عام أو غير مدرج أو خاص) ووسوم وفئة ولغات، ويحدد هل الفيديو مخصص للأطفال ويضع علامة الترويج المدفوع، ويضبط صورة مصغرة مخصصة، ويقرأ أداء فيديوهاتك: المشاهدات والإعجابات والتعليقات. والفيديو العمودي أو المربع الذي لا يتجاوز ثلاث دقائق يصبح Short على يوتيوب. ويمكن أن ينزل الفيديو فوراً أو في اليوم والوقت اللذين تحددهما. وتضيف الأدوات العامة قائمة الملفات التي رفعتها ورابط الرفع.",
     "asks": [
      "ارفع هذا الفيديو إلى قناتي كفيديو غير مدرج، بعنوان ووصف بالسورانية.",
      "اجعل هذه الصورة الصورة المصغرة لآخر فيديو لي.",
@@ -925,7 +925,7 @@
      "أي فيديوهاتي فيه أكثر عدد من التعليقات؟"
     ],
     "limits": [
-     "يصل الفيديو عبر رابط الرفع الشخصي الخاص بك لا عبر الدردشة. ويُرسل الرفع على أجزاء، فإذا انقطع الاتصال يستمر.",
+     "يصل الفيديو عبر رابط الرفع الشخصي أو عنوان https عام؛ وبعض تطبيقات الذكاء الاصطناعي تمرّره من الدردشة مباشرة. وعبر الرابط يُرسل على أجزاء، فإذا انقطع الاتصال يستمر.",
      "العنوان ١٠٠ حرف كحد أقصى، والوسوم معاً ٥٠٠ حرف كحد أقصى.",
      "الأرقام إجماليات منذ البداية كما يبلغ عنها يوتيوب الآن. وأرقام يوم أو أسبوع تحتاج إلى YouTube Analytics وهو ليس لدى Gituas.",
      "يسمح يوتيوب بالصور المصغرة المخصصة للقنوات التي وثّقت رقم هاتفها فقط، ولا يقبل الـ Short الجديد صورة مصغرة إلا بعد أن ينتهي يوتيوب من معالجته."
@@ -943,7 +943,7 @@
      },
      {
       "q": "كيف أعطي الذكاء الاصطناعي ملف الفيديو؟",
-      "a": "عبر رابط الرفع الشخصي. اطلبه من الذكاء الاصطناعي، وافتحه على هاتفك أو حاسوبك وارفع الملف مرة واحدة؛ ثم يستخدم الذكاء الاصطناعي معرّف الوسائط الخاص بالملف. ويعمل الرابط مرة واحدة ويدوم ١٥ دقيقة."
+      "a": "عبر رابط الرفع الشخصي. اطلبه من الذكاء الاصطناعي، وافتحه على هاتفك أو حاسوبك وارفع الملف مرة واحدة؛ ثم يستخدم الذكاء الاصطناعي معرّف الوسائط الخاص بالملف. ويعمل الرابط مرة واحدة ويدوم ١٥ دقيقة. ويصلح أيضاً عنوان https عام للملف، وبعض تطبيقات الذكاء الاصطناعي تمرّر الملف من الدردشة مباشرة."
      },
      {
       "q": "هل يجب أن يذكر هل الفيديو مخصص للأطفال؟",
@@ -978,7 +978,7 @@
      "A bot can write only to a person who pressed Start or wrote first. There is no message to strangers and no broadcast to a list.",
      "Telegram gives bots no views, reach or reactions per post and no read marks. The AI can read the channel's member count and the posts Gituas published, nothing more.",
      "An AI app does not send voice notes, Stories or Telegram ads, and the bot answers private chats, not groups.",
-     "A picture, a video or a file reaches Telegram through your personal upload link. A picture can be up to {tgPhotoMb} MB, and a video or a file up to {tgFileMb} MB.",
+     "A picture, a video or a file reaches Telegram through your personal upload link; a picture or a video can also come from a public https address or, in some AI apps, from the chat. A picture can be up to {tgPhotoMb} MB, and a video or a file up to {tgFileMb} MB.",
      "Telegram has no scheduling for bots, so a scheduled post waits in Gituas's own queue and is sent at its time.",
      "Alerts to your own Telegram reach only the chat that pressed Start on your one-time link, only while the bot works, and at most 60 a day. The link works once and runs out after 15 minutes."
     ],
@@ -1032,7 +1032,7 @@
      "بۆت تەنها دەتوانێت بۆ ئەو کەسە بنووسێت کە Startی داگرتووە یان یەکەم جار نووسیویەتی. نامە بۆ نەناسراو و بڵاوکراوە بۆ لیست نییە.",
      "تێلێگرام بۆ هەر پۆستێک بینین، گەیشتن و کاردانەوە و نیشانەی خوێندنەوە بە بۆتەکان نادات. AI تەنها ژمارەی ئەندامەکانی کەناڵ و ئەو پۆستانە دەخوێنێتەوە کە گیتواس بڵاوی کردوونەتەوە.",
      "ئەپێکی AI نامەی دەنگی، ستۆری یان ڕیکلامی تێلێگرام نانێرێت، و بۆتەکە وەڵامی چاتی تایبەت دەداتەوە نەک گروپ.",
-     "وێنە، ڤیدیۆ یان فایل لە ڕێگەی لینکی بارکردنی تایبەتی خۆتەوە دەگاتە تێلێگرام. وێنە دەتوانێت تا {tgPhotoMb} MB بێت، و ڤیدیۆ یان فایل تا {tgFileMb} MB.",
+     "وێنە، ڤیدیۆ یان فایل لە ڕێگەی لینکی بارکردنی تایبەتی خۆتەوە دەگاتە تێلێگرام؛ وێنە و ڤیدیۆ دەتوانن لە ناونیشانێکی گشتیی https ـەوە، یان لە هەندێک ئەپی AI دا لە چاتەوەش، بێن. وێنە دەتوانێت تا {tgPhotoMb} MB بێت، و ڤیدیۆ یان فایل تا {tgFileMb} MB.",
      "تێلێگرام کاتبەندی بۆ بۆتەکان نییە، بۆیە پۆستی کاتبەندکراو لە ڕیزی تایبەتی گیتواس دەمێنێتەوە و لە کاتی خۆی دەنێردرێت.",
      "ئاگاداری بۆ تێلێگرامی خۆت تەنها دەگاتە ئەو چاتەی لەسەر لینکە تاکجارەکییەکەت Start ی داگرتووە، تەنها تا بۆتەکە کار بکات، و بەرزترین ٦٠ لە ڕۆژێکدا. لینکەکە تەنها جارێک کار دەکات و دوای ١٥ خولەک بەسەردەچێت."
     ],
@@ -1086,7 +1086,7 @@
      "لا يستطيع البوت الكتابة إلا لمن ضغط Start أو كتب أولاً. فلا رسائل إلى الغرباء ولا بث إلى قائمة.",
      "لا يعطي تيليغرام البوتات مشاهدات أو وصولاً أو تفاعلات لكل منشور ولا علامات قراءة. ويقرأ الذكاء الاصطناعي عدد أعضاء القناة والمنشورات التي نشرها Gituas فقط.",
      "لا يرسل تطبيق الذكاء الاصطناعي رسائل صوتية ولا ستوري ولا إعلانات تيليغرام، ويجيب البوت في المحادثات الخاصة لا في المجموعات.",
-     "تصل الصورة أو الفيديو أو الملف إلى تيليغرام عبر رابط الرفع الشخصي. يمكن أن تبلغ الصورة {tgPhotoMb} ميغابايت، والفيديو أو الملف {tgFileMb} ميغابايت.",
+     "تصل الصورة أو الفيديو أو الملف إلى تيليغرام عبر رابط الرفع الشخصي؛ ويمكن أن تأتي الصورة أو الفيديو أيضاً من عنوان https عام أو، في بعض تطبيقات الذكاء الاصطناعي، من الدردشة. يمكن أن تبلغ الصورة {tgPhotoMb} ميغابايت، والفيديو أو الملف {tgFileMb} ميغابايت.",
      "ليس لتيليغرام جدولة للبوتات، لذلك ينتظر المنشور المجدول في طابور Gituas الخاص ويُرسل في وقته.",
      "تصل التنبيهات إلى تيليغرام الخاص بك فقط في المحادثة التي ضغطت Start على رابطك لمرة واحدة، وفقط ما دام البوت يعمل، وبحد أقصى 60 في اليوم. يعمل الرابط مرة واحدة وتنتهي مدته بعد 15 دقيقة."
     ],

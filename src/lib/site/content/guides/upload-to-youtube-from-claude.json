@@ -3,15 +3,15 @@
  "en": {
   "slug": "upload-to-youtube-from-claude",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-29",
   "title": "Upload videos to YouTube from Claude",
   "metaTitle": "Upload videos to YouTube from Claude | Gituas",
   "metaDescription": "Let Claude upload a video to your YouTube channel with a title, privacy and kids setting. How scheduling works, and what YouTube's rules on mass content say.",
-  "answer": "Connect your YouTube channel to Gituas and add https://gituas.com/mcp in Claude. Send the video through your personal upload link, then ask Claude to upload it with a title, description and privacy setting. The connector does not schedule YouTube uploads: pick a later time in the Gituas app, or let a scheduled task in your AI app ask for the upload.",
+  "answer": "Connect your YouTube channel to Gituas and add https://gituas.com/mcp in Claude. Send the video through your personal upload link, then ask Claude to upload it with a title, description and privacy setting. To publish it later, give a day and time: the upload can be set from 10 minutes to 30 days ahead.",
   "keyPoints": [
-   "A video reaches Gituas only through an upload: your personal link works once and lasts 15 minutes. After that, Claude uses the video's media id.",
+   "A video reaches Gituas by your personal upload link (it works once and lasts 15 minutes), by a public https address or, in some AI apps, straight from the chat. After that, Claude uses the video's media id.",
    "Every upload needs a title of up to 100 characters, a privacy setting and an answer to whether the video is made for children.",
-   "Claude cannot give Gituas a YouTube upload to send later. Schedule it in the Gituas app, use a scheduled task in your AI app, or upload as private and set the date in YouTube Studio.",
+   "To publish later, ask for the upload with a day and time, schedule it in the Gituas app, or upload as private and set the date in YouTube Studio.",
    "Gituas does not make money for a channel. YouTube's rules on mass-produced content decide what can earn."
   ],
   "sections": [
@@ -52,8 +52,8 @@
    {
     "h2": "Scheduling: three ways",
     "paragraphs": [
-     "Through the connector, an upload goes to YouTube at once: the connector does not schedule it. If you want a video to go out at 18:00 tomorrow, there are three ways. Schedule it in the Gituas app: add the video in the post composer, choose YouTube and pick Later. Upload it as private and set the publish date in YouTube Studio. Or create a scheduled task in your AI app, if it has that feature: at the time you set, the task asks Gituas to upload a video you already sent through the upload link.",
-     "A scheduled task runs without you in front of it, so write in the task exactly what it may publish without asking: which video, which title, which privacy. Nobody will be there to say yes at that moment. The AI app, and not Gituas, decides when the task runs, so it must be running when the time comes."
+     "If you want a video to go out at 18:00 tomorrow, there are three ways. Ask Claude for the upload with that day and time: Gituas keeps the video and sends it to YouTube then, from 10 minutes to 30 days ahead, in your workspace's time zone. Schedule it in the Gituas app: add the video in the post composer, choose YouTube and pick Later. Or upload it as private and set the publish date in YouTube Studio. An upload scheduled in Gituas is cancelled in the Gituas app.",
+     "A scheduled task in your AI app, if it has that feature, is one more way. It runs without you in front of it, so write in the task exactly what it may publish without asking: which video, which title, which privacy. Nobody will be there to say yes at that moment. The AI app, and not Gituas, decides when the task runs, so it must be running when the time comes."
     ]
    },
    {
@@ -67,7 +67,7 @@
   "faq": [
    {
     "q": "Can Claude upload to YouTube while I sleep?",
-    "a": "Only if you set up a scheduled task in your AI app that asks for the upload at a set time, with a video you already sent. The task must say what may be published without asking you. Without Claude, you can schedule the upload in the Gituas app."
+    "a": "Yes. Confirm an upload with a day and time beforehand, and Gituas sends the video then. Another way is a scheduled task in your AI app; it must say what may be published without asking you."
    },
    {
     "q": "Does Gituas earn money for my channel?",
@@ -113,15 +113,15 @@
  "ku": {
   "slug": "upload-to-youtube-from-claude",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-29",
   "title": "بارکردنی ڤیدیۆ بۆ یوتیوب لە Claude",
   "metaTitle": "ڤیدیۆ بۆ یوتیوب بار بکە لە Claude | گیتواس",
   "metaDescription": "کەناڵی یوتیوبەکەت بە گیتواسەوە ببەستەوە و با Claude ڤیدیۆ بار بکات. ڕێکخستنی ناونیشان، تایبەتمەندی و منداڵان، کاتبەندکردن، و ڕێساکانی یوتیوب.",
-  "answer": "کەناڵی یوتیوبەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. ڤیدیۆکە بە لینکی بارکردنی تایبەتی خۆت بنێرە، پاشان داوا لە Claude بکە بە ناونیشان و پێناسە و ڕێکخستنی تایبەتمەندی بارکراوی بکات. کۆنێکتەرەکە بارکردنی یوتیوب کاتبەند ناکات: لە ئەپی گیتواسدا کاتێکی دواتر هەڵبژێرە، یان با ئەرکێکی کاتبەندکراو لە ئەپی AI ـەکەتدا داوای بارکردنەکە بکات.",
+  "answer": "کەناڵی یوتیوبەکەت بە گیتواسەوە ببەستەوە و https://gituas.com/mcp لە Claude زیاد بکە. ڤیدیۆکە بە لینکی بارکردنی تایبەتی خۆت بنێرە، پاشان داوا لە Claude بکە بە ناونیشان و پێناسە و ڕێکخستنی تایبەتمەندی بارکراوی بکات. بۆ ئەوەی دواتر بڵاو بێتەوە، ڕۆژ و کاتێک بڵێ: بارکردنەکە دەتوانرێت لە ١٠ خولەکەوە تا ٣٠ ڕۆژ لە پێش دابنرێت.",
   "keyPoints": [
-   "ڤیدیۆ تەنها بە بارکردنێک دەگاتە گیتواس: لینکی تایبەتیت یەکجار کار دەکات و ١٥ خولەک دەمێنێتەوە. دوای ئەوە Claude ژمارەی ناسێنەری میدیای ڤیدیۆکە بەکاردەهێنێت.",
+   "ڤیدیۆ بە لینکی بارکردنی تایبەتی خۆت دەگاتە گیتواس (یەکجار کار دەکات و ١٥ خولەک دەمێنێتەوە)، یان بە ناونیشانێکی گشتیی https، یان لە هەندێک ئەپی AI دا ڕاستەوخۆ لە چاتەکەوە. دوای ئەوە Claude ژمارەی ناسێنەری میدیای ڤیدیۆکە بەکاردەهێنێت.",
    "هەر بارکردنێک ناونیشانێک تا ١٠٠ پیت، ڕێکخستنی تایبەتمەندی، و وەڵامی ئەوە دەوێت کە ڤیدیۆکە بۆ منداڵان دروستکراوە یان نا.",
-   "Claude ناتوانێت بارکردنێکی یوتیوب بداتە گیتواس تا دواتر بینێرێت. لە ئەپی گیتواسدا کاتبەندی بکە، ئەرکێکی کاتبەندکراو لە ئەپی AI ـەکەتدا بەکاربهێنە، یان وەک تایبەت بار بکە و بەرواری بڵاوکردنەوە لە YouTube Studio دابنێ.",
+   "بۆ بڵاوکردنەوەی دواتر، داوای بارکردنەکە بە ڕۆژ و کاتێکەوە بکە، لە ئەپی گیتواسدا کاتبەندی بکە، یان وەک تایبەت بار بکە و بەرواری بڵاوکردنەوە لە YouTube Studio دابنێ.",
    "گیتواس بۆ کەناڵ پارە پەیدا ناکات. ڕێساکانی یوتیوب لەسەر ناوەڕۆکی بەکۆمەڵ دروستکراو دیاری دەکەن چی دەتوانێت داهات بهێنێت."
   ],
   "sections": [
@@ -162,8 +162,8 @@
    {
     "h2": "کاتبەندکردن: سێ ڕێگا",
     "paragraphs": [
-     "لە ڕێگەی کۆنێکتەرەکەوە ڤیدیۆ دەستبەجێ دەچێتە یوتیوب: کۆنێکتەرەکە کاتبەندی ناکات. ئەگەر دەتەوێت ڤیدیۆیەک سبەی کاتژمێر ١٨:٠٠ بچێت، سێ ڕێگا هەیە. لە ئەپی گیتواسدا کاتبەندی بکە: لە شوێنی نووسینی پۆست ڤیدیۆکە زیاد بکە، یوتیوب هەڵبژێرە و «دواتر» دابگرە. یان وەک تایبەت بار بکە و بەرواری بڵاوکردنەوە لە YouTube Studio دابنێ. یان لە ئەپی AI ـەکەتدا ئەرکێکی کاتبەندکراو دروست بکە، ئەگەر ئەو تایبەتمەندییەی هەبێت: لەو کاتەی دایدەنێیت ئەرکەکە داوا لە گیتواس دەکات ڤیدیۆیەک بار بکات کە پێشتر بە لینکی بارکردن ناردووتە.",
-     "ئەرکی کاتبەندکراو بەبێ ئەوەی تۆ لەبەردەمی بیت کار دەکات، بۆیە لە ئەرکەکەدا بە ڕوونی بنووسە چی بەبێ پرسیارکردن دەتوانێت بڵاو بکاتەوە: کام ڤیدیۆ، کام ناونیشان، کام تایبەتمەندی. لەو ساتەدا کەس نابێت بڵێت بەڵێ. ئەپی AI، نەک گیتواس، دیاری دەکات ئەرکەکە کەی کار بکات، بۆیە دەبێت لەو کاتەدا کارا بێت."
+     "ئەگەر دەتەوێت ڤیدیۆیەک سبەی کاتژمێر ١٨:٠٠ بچێت، سێ ڕێگا هەیە. داوا لە Claude بکە بە هەمان ڕۆژ و کات باری بکات: گیتواس ڤیدیۆکە هەڵدەگرێت و لەو کاتەدا دەینێرێتە یوتیوب، لە ١٠ خولەکەوە تا ٣٠ ڕۆژ لە پێش، بە ناوچەی کاتی هەژمارەکەت. لە ئەپی گیتواسدا کاتبەندی بکە: لە شوێنی نووسینی پۆست ڤیدیۆکە زیاد بکە، یوتیوب هەڵبژێرە و «دواتر» دابگرە. یان وەک تایبەت بار بکە و بەرواری بڵاوکردنەوە لە YouTube Studio دابنێ. بارکردنێک کە لە گیتواسدا کاتبەند کراوە، لە ئەپی گیتواسدا هەڵدەوەشێنرێتەوە.",
+     "ئەرکێکی کاتبەندکراو لە ئەپی AI ـەکەتدا، ئەگەر ئەو تایبەتمەندییەی هەبێت، ڕێگەیەکی ترە. بەبێ ئەوەی تۆ لەبەردەمی بیت کار دەکات، بۆیە لە ئەرکەکەدا بە ڕوونی بنووسە چی بەبێ پرسیارکردن دەتوانێت بڵاو بکاتەوە: کام ڤیدیۆ، کام ناونیشان، کام تایبەتمەندی. لەو ساتەدا کەس نابێت بڵێت بەڵێ. ئەپی AI، نەک گیتواس، دیاری دەکات ئەرکەکە کەی کار بکات، بۆیە دەبێت لەو کاتەدا کارا بێت."
     ]
    },
    {
@@ -177,7 +177,7 @@
   "faq": [
    {
     "q": "ئایا Claude دەتوانێت لەکاتی خەوتنی مندا بۆ یوتیوب بار بکات؟",
-    "a": "تەنها ئەگەر لە ئەپی AI ـەکەتدا ئەرکێکی کاتبەندکراو دابنێیت کە لە کاتێکی دیاریکراودا داوای بارکردن بکات، بە ڤیدیۆیەک کە پێشتر ناردووتە. ئەرکەکە دەبێت بڵێت چی بەبێ پرسیارکردن لە تۆ دەتوانرێت بڵاو بکرێتەوە. بەبێ Claude، دەتوانیت لە ئەپی گیتواسدا بارکردنەکە کاتبەند بکەیت."
+    "a": "بەڵێ. پێشتر بارکردنێک بە ڕۆژ و کاتێکەوە پشتڕاست بکەرەوە، و گیتواس لەو کاتەدا ڤیدیۆکە دەنێرێت. ڕێگەیەکی تر ئەرکێکی کاتبەندکراوە لە ئەپی AI ـەکەتدا؛ دەبێت بڵێت چی بەبێ پرسیارکردن لە تۆ دەتوانرێت بڵاو بکرێتەوە."
    },
    {
     "q": "ئایا گیتواس بۆ کەناڵەکەم پارە پەیدا دەکات؟",
@@ -223,15 +223,15 @@
  "ar": {
   "slug": "upload-to-youtube-from-claude",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-29",
   "title": "رفع الفيديو إلى يوتيوب من Claude",
   "metaTitle": "رفع فيديو إلى يوتيوب من Claude | Gituas",
   "metaDescription": "اربط قناتك على يوتيوب بـ Gituas ودع Claude يرفع فيديو بعنوان وخصوصية وإعداد الأطفال. كيف تعمل الجدولة، وماذا تقول قواعد يوتيوب.",
-  "answer": "اربط قناتك على يوتيوب بـ Gituas وأضف https://gituas.com/mcp في Claude. أرسل الفيديو عبر رابط الرفع الشخصي، ثم اطلب من Claude رفعه بعنوان ووصف وإعداد خصوصية. لا يجدول الموصّل الرفع إلى يوتيوب: اختر وقتاً لاحقاً في تطبيق Gituas، أو دع تكليفاً مجدولاً في تطبيق الذكاء الاصطناعي يطلب الرفع.",
+  "answer": "اربط قناتك على يوتيوب بـ Gituas وأضف https://gituas.com/mcp في Claude. أرسل الفيديو عبر رابط الرفع الشخصي، ثم اطلب من Claude رفعه بعنوان ووصف وإعداد خصوصية. ولنشره لاحقاً حدّد يوماً ووقتاً: يمكن ضبط الرفع من ١٠ دقائق إلى ٣٠ يوماً قادمة.",
   "keyPoints": [
-   "لا يصل الفيديو إلى Gituas إلا برفع: رابطك الشخصي يعمل مرة واحدة ويدوم ١٥ دقيقة. بعدها يستخدم Claude معرّف الوسائط للفيديو.",
+   "يصل الفيديو إلى Gituas عبر رابط الرفع الشخصي (يعمل مرة واحدة ويدوم ١٥ دقيقة)، أو بعنوان https عام، أو من المحادثة مباشرة في بعض تطبيقات الذكاء الاصطناعي. بعدها يستخدم Claude معرّف الوسائط للفيديو.",
    "كل رفع يحتاج إلى عنوان حتى ١٠٠ حرف وإعداد خصوصية وجواب عمّا إذا كان الفيديو موجهاً للأطفال.",
-   "لا يستطيع Claude أن يسلّم Gituas رفعاً إلى يوتيوب ليرسله لاحقاً. جدوِله في تطبيق Gituas، أو استخدم تكليفاً مجدولاً في تطبيق الذكاء الاصطناعي، أو ارفعه خاصاً وحدّد التاريخ في YouTube Studio.",
+   "للنشر لاحقاً اطلب الرفع بيوم ووقت، أو جدوِله في تطبيق Gituas، أو ارفعه خاصاً وحدّد التاريخ في YouTube Studio.",
    "لا يكسب Gituas مالاً للقناة. وقواعد يوتيوب بشأن المحتوى المنتَج بالجملة تحدد ما يمكن أن يدرّ دخلاً."
   ],
   "sections": [
@@ -272,8 +272,8 @@
    {
     "h2": "الجدولة: ثلاث طرق",
     "paragraphs": [
-     "عبر الموصّل يذهب الفيديو إلى يوتيوب فوراً: الموصّل لا يجدوله. إذا أردت أن ينزل فيديو غداً في الساعة ١٨:٠٠ فأمامك ثلاث طرق. جدوِله في تطبيق Gituas: أضف الفيديو عند كتابة المنشور واختر يوتيوب ثم «لاحقاً». أو ارفعه خاصاً وحدّد تاريخ النشر في YouTube Studio. أو أنشئ في تطبيق الذكاء الاصطناعي تكليفاً مجدولاً، إن وُجدت فيه هذه الميزة: في الوقت الذي تحدده يطلب التكليف من Gituas رفع فيديو أرسلته مسبقاً عبر رابط الرفع.",
-     "التكليف المجدول يعمل دون أن تكون أمامه، لذلك اكتب فيه بوضوح ما يجوز نشره دون سؤالك: أي فيديو وأي عنوان وأي خصوصية. لن يكون أحد هناك ليقول نعم في تلك اللحظة. وتطبيق الذكاء الاصطناعي، لا Gituas، هو الذي يقرر متى يعمل التكليف، فيجب أن يكون التطبيق شغّالاً عند حلول الوقت."
+     "إذا أردت أن ينزل فيديو غداً في الساعة ١٨:٠٠ فأمامك ثلاث طرق. اطلب من Claude رفعه بذلك اليوم والوقت: يحتفظ Gituas بالفيديو ويرسله إلى يوتيوب حينها، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك. أو جدوِله في تطبيق Gituas: أضف الفيديو عند كتابة المنشور واختر يوتيوب ثم «لاحقاً». أو ارفعه خاصاً وحدّد تاريخ النشر في YouTube Studio. ويُلغى الرفع المجدول في Gituas من تطبيق Gituas.",
+     "والتكليف المجدول في تطبيق الذكاء الاصطناعي، إن وُجدت فيه هذه الميزة، طريقة أخرى. وهو يعمل دون أن تكون أمامه، لذلك اكتب فيه بوضوح ما يجوز نشره دون سؤالك: أي فيديو وأي عنوان وأي خصوصية. لن يكون أحد هناك ليقول نعم في تلك اللحظة. وتطبيق الذكاء الاصطناعي، لا Gituas، هو الذي يقرر متى يعمل التكليف، فيجب أن يكون التطبيق شغّالاً عند حلول الوقت."
     ]
    },
    {
@@ -287,7 +287,7 @@
   "faq": [
    {
     "q": "هل يستطيع Claude الرفع إلى يوتيوب وأنا نائم؟",
-    "a": "فقط إذا ضبطت في تطبيق الذكاء الاصطناعي تكليفاً مجدولاً يطلب الرفع في وقت محدد، بفيديو أرسلته مسبقاً. ويجب أن يحدد التكليف ما يجوز نشره دون سؤالك. ومن دون Claude يمكنك جدولة الرفع في تطبيق Gituas."
+    "a": "نعم. أكّد مسبقاً رفعاً بيوم ووقت، فيرسل Gituas الفيديو حينها. وطريقة أخرى هي تكليف مجدول في تطبيق الذكاء الاصطناعي، ويجب أن يحدد ما يجوز نشره دون سؤالك."
    },
    {
     "q": "هل يكسب Gituas مالاً لقناتي؟",

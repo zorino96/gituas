@@ -3,14 +3,14 @@
  "en": {
   "slug": "schedule-instagram-facebook-posts-from-claude",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-29",
   "title": "Schedule Instagram and Facebook posts from Claude",
   "metaTitle": "Schedule Instagram and Facebook posts from Claude | Gituas",
   "metaDescription": "Ask Claude to schedule a picture, video, carousel or Story on Facebook and Instagram from 10 minutes to 30 days ahead. Time zones, limits and how to cancel.",
   "answer": "Connect your Facebook Page or Instagram account to Gituas, add https://gituas.com/mcp in Claude, upload the picture through your personal link, then tell Claude the caption, the accounts and the time. It shows you everything and schedules the post after your yes. A post can be set from 10 minutes to 30 days ahead.",
   "keyPoints": [
    "A time without a time zone is read in your workspace's time zone: Baghdad time (UTC+3) in Iraq, and elsewhere the zone shown in Settings in the Gituas app.",
-   "Facebook and Instagram can be scheduled. Claude cannot schedule YouTube: that is done in the Gituas app. Scheduling TikTok is coming soon.",
+   "Facebook and Instagram can be scheduled, and a YouTube upload can be given a later time. Scheduling TikTok is coming soon.",
    "You can list the waiting posts through Claude, but you cancel one in the Gituas app.",
    "Each scheduled post counts toward your plan's monthly post allowance."
   ],
@@ -19,7 +19,7 @@
     "h2": "What you need",
     "paragraphs": [
      "You need a Facebook Page or an Instagram professional account connected to Gituas, and an AI app with MCP support, such as Claude. Add https://gituas.com/mcp as a connector, sign in to Gituas and press Allow, with the permission to create posts.",
-     "A picture or video reaches Gituas through your personal upload link, not through the chat. Ask Claude for the link, open it, and pick the file. The link works once and lasts 15 minutes, so a carousel needs one link per file. A picture for Instagram must be a JPEG."
+     "A picture or video reaches Gituas through your personal upload link: ask Claude for the link, open it, and pick the file. The link works once and lasts 15 minutes, so a carousel needs one link per file. A public https address of the file also works, and some AI apps pass a file straight from the chat. A picture for Instagram must be a JPEG."
     ]
    },
    {
@@ -50,7 +50,7 @@
    {
     "h2": "What cannot be scheduled",
     "paragraphs": [
-     "Claude cannot schedule a YouTube upload through Gituas: do that in the Gituas app, under Later in the post composer. The upload guide shows the other ways. Scheduling TikTok posts is coming soon: for now Claude prepares the post and gives you a personal TikTok link whose page shows the time you chose, and you press Post there. WhatsApp has no scheduled posts."
+     "Scheduling TikTok posts is coming soon: for now Claude prepares the post and gives you a personal TikTok link whose page shows the time you chose, and you press Post there. WhatsApp has no scheduled posts. YouTube is different: ask Claude to upload the video with a day and time, from 10 minutes to 30 days ahead; the upload guide shows how."
     ]
    },
    {
@@ -72,7 +72,7 @@
    },
    {
     "q": "Can Claude schedule a TikTok or YouTube video?",
-    "a": "No. Scheduling TikTok posts is coming soon, and you press Post on TikTok's page. A YouTube upload is scheduled in the Gituas app, not through Claude."
+    "a": "YouTube, yes: ask Claude to upload the video with a day and time, from 10 minutes to 30 days ahead. TikTok, not yet: scheduling is coming soon, and you press Post on TikTok's page."
    },
    {
     "q": "How is this different from scheduling inside Gituas?",
@@ -110,14 +110,14 @@
  "ku": {
   "slug": "schedule-instagram-facebook-posts-from-claude",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-29",
   "title": "کاتبەندکردنی پۆستی ئینستاگرام و فەیسبووک لە Claude",
   "metaTitle": "پۆستی ئینستاگرام و فەیسبووک کاتبەند بکە لە Claude | گیتواس",
   "metaDescription": "داوا لە Claude بکە وێنە، ڤیدیۆ، کاروسێل یان ستۆری لە فەیسبووک و ئینستاگرام کاتبەند بکات، لە ١٠ خولەکەوە تا ٣٠ ڕۆژ پێشوەخت. ناوچەی کات و سنوورەکان.",
   "answer": "پەیجی فەیسبووک یان ئەکاونتی ئینستاگرامەکەت بە گیتواسەوە ببەستەوە، https://gituas.com/mcp لە Claude زیاد بکە، وێنەکە بە لینکی تایبەتی خۆت بار بکە، پاشان کاپشن و ئەکاونتەکان و کاتەکە بە Claude بڵێ. هەموو شتێک نیشان دەدات و دوای بەڵێی تۆ پۆستەکە کاتبەند دەکات. دەتوانرێت لە ١٠ خولەکەوە تا ٣٠ ڕۆژ پێشوەخت کاتبەند بکرێت.",
   "keyPoints": [
    "کاتێک بەبێ ناوچەی کات بنووسرێت بە ناوچەی کاتی هەژمارەکەت دەخوێنرێتەوە: لە عێراق کاتی بەغدا (UTC+3)، و لە شوێنەکانی تر ئەو ناوچەیەی لە ڕێکخستنەکانی ئەپی گیتواسدا نیشان دەدرێت.",
-   "فەیسبووک و ئینستاگرام دەتوانرێن کاتبەند بکرێن. Claude ناتوانێت یوتیوب کاتبەند بکات: ئەوە لە ئەپی گیتواسدا دەکرێت. کاتبەندکردنی تیکتۆک بەم زووانە دێت.",
+   "فەیسبووک و ئینستاگرام کاتبەند دەکرێن، و بۆ بارکردنی یوتیوبیش دەتوانرێت کاتێکی دواتر دابنرێت. کاتبەندکردنی تیکتۆک بەم زووانە دێت.",
    "دەتوانیت پۆستە چاوەڕوانکراوەکان بە Claude لیست بکەیت، بەڵام لەناوبردنی پۆستێک لە ئەپی گیتواس دەکرێت.",
    "هەر پۆستێکی کاتبەندکراو لە بڕی پۆستی مانگانەی پلانەکەت دەژمێردرێت."
   ],
@@ -126,7 +126,7 @@
     "h2": "چی پێویستە",
     "paragraphs": [
      "پەیجێکی فەیسبووک یان ئەکاونتێکی پیشەیی ئینستاگرام پێویستە کە بە گیتواسەوە بەستراوە، و ئەپێکی AI ی پشتگیری MCP، وەک Claude. https://gituas.com/mcp وەک کۆنێکتەر زیاد بکە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە، لەگەڵ مۆڵەتی دروستکردنی پۆست.",
-     "وێنە یان ڤیدیۆ بە لینکی بارکردنی تایبەتی خۆت دەگاتە گیتواس، نەک بە چاتەکە. لە Claude لینکەکە داوا بکە، بیکەرەوە، و فایلەکە هەڵبژێرە. لینکەکە یەکجار کار دەکات و ١٥ خولەک دەمێنێتەوە، بۆیە کاروسێل بۆ هەر فایلێک لینکێکی دەوێت. وێنەی ئینستاگرام دەبێت JPEG بێت."
+     "وێنە یان ڤیدیۆ بە لینکی بارکردنی تایبەتی خۆت دەگاتە گیتواس: لە Claude لینکەکە داوا بکە، بیکەرەوە، و فایلەکە هەڵبژێرە. لینکەکە یەکجار کار دەکات و ١٥ خولەک دەمێنێتەوە، بۆیە کاروسێل بۆ هەر فایلێک لینکێکی دەوێت. ناونیشانێکی گشتیی https ـی فایلەکەش کار دەکات، و هەندێک ئەپی AI فایلەکە ڕاستەوخۆ لە چاتەوە دەنێرن. وێنەی ئینستاگرام دەبێت JPEG بێت."
     ]
    },
    {
@@ -157,7 +157,7 @@
    {
     "h2": "چی ناتوانرێت کاتبەند بکرێت",
     "paragraphs": [
-     "Claude ناتوانێت لە ڕێگەی گیتواسەوە بارکردنی یوتیوب کاتبەند بکات: ئەوە لە ئەپی گیتواسدا بکە، بە هەڵبژاردنی «دواتر» لە شوێنی نووسینی پۆست. ڕێنماییەکەی بارکردن ڕێگەکانی تر نیشان دەدات. کاتبەندکردنی پۆستی تیکتۆک بەم زووانە دێت: ئێستا Claude پۆستەکە ئامادە دەکات و لینکێکی تایبەتی تیکتۆکت دەداتێ کە پەڕەکەی کاتی هەڵبژێردراو نیشان دەدات، و تۆ لەوێ Post دادەگریت. واتساپ پۆستی کاتبەندکراوی نییە."
+     "کاتبەندکردنی پۆستی تیکتۆک بەم زووانە دێت: ئێستا Claude پۆستەکە ئامادە دەکات و لینکێکی تایبەتی تیکتۆکت دەداتێ کە پەڕەکەی کاتی هەڵبژێردراو نیشان دەدات، و تۆ لەوێ Post دادەگریت. واتساپ پۆستی کاتبەندکراوی نییە. یوتیوب جیاوازە: داوا لە Claude بکە ڤیدیۆکە بە ڕۆژ و کاتێکەوە بار بکات، لە ١٠ خولەکەوە تا ٣٠ ڕۆژ لە پێش؛ ڕێنماییەکەی بارکردن چۆنیەتییەکەی نیشان دەدات."
     ]
    },
    {
@@ -179,7 +179,7 @@
    },
    {
     "q": "ئایا Claude دەتوانێت ڤیدیۆی تیکتۆک یان یوتیوب کاتبەند بکات؟",
-    "a": "نەخێر. کاتبەندکردنی پۆستی تیکتۆک بەم زووانە دێت، و تۆ لە پەڕەی تیکتۆک Post دادەگریت. بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەند دەکرێت، نەک لە ڕێگەی Claude."
+    "a": "یوتیوب، بەڵێ: داوا لە Claude بکە ڤیدیۆکە بە ڕۆژ و کاتێکەوە بار بکات، لە ١٠ خولەکەوە تا ٣٠ ڕۆژ لە پێش. تیکتۆک هێشتا نا: کاتبەندکردنی بەم زووانە دێت، و تۆ لە پەڕەی تیکتۆک Post دادەگریت."
    },
    {
     "q": "ئەمە چۆن لە کاتبەندکردن لەناو گیتواس جیاوازە؟",
@@ -217,14 +217,14 @@
  "ar": {
   "slug": "schedule-instagram-facebook-posts-from-claude",
   "published": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-29",
   "title": "جدولة منشورات إنستغرام وفيسبوك من Claude",
   "metaTitle": "جدولة منشورات إنستغرام وفيسبوك من Claude | Gituas",
   "metaDescription": "اطلب من Claude جدولة صورة أو فيديو أو ألبوم أو ستوري على فيسبوك وإنستغرام من ١٠ دقائق إلى ٣٠ يوماً مقدماً. المناطق الزمنية والحدود وكيف تلغي.",
   "answer": "اربط صفحة فيسبوك أو حساب إنستغرام بـ Gituas وأضف https://gituas.com/mcp في Claude، وارفع الصورة عبر رابطك الشخصي، ثم أخبر Claude بالنص والحسابات والوقت. يعرض عليك كل شيء ويجدول المنشور بعد موافقتك. ويمكن ضبط المنشور من ١٠ دقائق إلى ٣٠ يوماً مقدماً.",
   "keyPoints": [
    "يُقرأ الوقت الذي لا منطقة زمنية فيه بالمنطقة الزمنية لحسابك: توقيت بغداد (UTC+3) في العراق، وفي غيره المنطقة الظاهرة في إعدادات تطبيق Gituas.",
-   "يمكن جدولة فيسبوك وإنستغرام. ولا يستطيع Claude جدولة يوتيوب: يتم ذلك في تطبيق Gituas. وجدولة تيك توك قريباً.",
+   "يمكن جدولة فيسبوك وإنستغرام، ويمكن تحديد وقت لاحق لرفع يوتيوب. وجدولة تيك توك قريباً.",
    "تستطيع عرض المنشورات المنتظرة عبر Claude، لكن إلغاء منشور يتم في تطبيق Gituas.",
    "يُحسب كل منشور مجدول من حصة المنشورات الشهرية لخطتك."
   ],
@@ -233,7 +233,7 @@
     "h2": "ما الذي تحتاجه",
     "paragraphs": [
      "تحتاج إلى صفحة فيسبوك أو حساب إنستغرام احترافي مربوط بـ Gituas، وتطبيق ذكاء اصطناعي يدعم MCP مثل Claude. أضف https://gituas.com/mcp موصّلاً، وسجّل الدخول إلى Gituas واضغط Allow، مع إذن إنشاء المنشورات.",
-     "تصل الصورة أو الفيديو إلى Gituas عبر رابط الرفع الشخصي، لا عبر المحادثة. اطلب الرابط من Claude وافتحه واختر الملف. يعمل الرابط مرة واحدة ويدوم ١٥ دقيقة، فيحتاج الألبوم إلى رابط لكل ملف. وصورة إنستغرام يجب أن تكون JPEG."
+     "تصل الصورة أو الفيديو إلى Gituas عبر رابط الرفع الشخصي: اطلب الرابط من Claude وافتحه واختر الملف. يعمل الرابط مرة واحدة ويدوم ١٥ دقيقة، فيحتاج الألبوم إلى رابط لكل ملف. ويصلح أيضاً عنوان https عام للملف، وبعض تطبيقات الذكاء الاصطناعي تمرّر الملف من المحادثة مباشرة. وصورة إنستغرام يجب أن تكون JPEG."
     ]
    },
    {
@@ -264,7 +264,7 @@
    {
     "h2": "ما لا يمكن جدولته",
     "paragraphs": [
-     "لا يستطيع Claude جدولة رفع يوتيوب عبر Gituas: افعل ذلك في تطبيق Gituas باختيار «لاحقاً» عند كتابة المنشور. ويعرض دليل الرفع الطرق الأخرى. وجدولة منشورات تيك توك قريباً: حالياً يجهّز Claude المنشور ويعطيك رابط تيك توك شخصياً تُظهر صفحته الوقت الذي اخترته، وتضغط أنت Post هناك. وليس لواتساب منشورات مجدولة."
+     "وجدولة منشورات تيك توك قريباً: حالياً يجهّز Claude المنشور ويعطيك رابط تيك توك شخصياً تُظهر صفحته الوقت الذي اخترته، وتضغط أنت Post هناك. وليس لواتساب منشورات مجدولة. أما يوتيوب فمختلف: اطلب من Claude رفع الفيديو بيوم ووقت، من ١٠ دقائق إلى ٣٠ يوماً قادمة؛ ودليل الرفع يشرح الطريقة."
     ]
    },
    {
@@ -286,7 +286,7 @@
    },
    {
     "q": "هل يستطيع Claude جدولة فيديو تيك توك أو يوتيوب؟",
-    "a": "لا. جدولة منشورات تيك توك قريباً، وتضغط Post في صفحة تيك توك. ويُجدول رفع يوتيوب في تطبيق Gituas، لا عبر Claude."
+    "a": "يوتيوب نعم: اطلب من Claude رفع الفيديو بيوم ووقت، من ١٠ دقائق إلى ٣٠ يوماً قادمة. أما تيك توك فليس بعد: جدولته قريباً، وتضغط Post في صفحة تيك توك."
    },
    {
     "q": "ما الفرق عن الجدولة داخل Gituas؟",

@@ -8,7 +8,7 @@
   "answer": "Conecta tu página de Facebook o tu cuenta de Instagram a Gituas, agrega https://gituas.com/mcp en Claude, sube la foto por tu enlace personal y dile a Claude el texto, las cuentas y la hora. Te muestra todo y programa la publicación después de tu sí. Se puede programar de 10 minutos a 30 días antes.",
   "keyPoints": [
     "Una hora sin zona horaria se lee en la de tu espacio de trabajo, la que aparece en Settings en la app de Gituas.",
-    "Facebook e Instagram se pueden programar. Claude no puede programar YouTube: eso se hace en la app de Gituas. Programar TikTok viene pronto.",
+    "Facebook e Instagram se pueden programar, y a una subida a YouTube se le puede poner día y hora. Programar TikTok viene pronto.",
     "Puedes listar las publicaciones en espera desde Claude, pero para cancelar una vas a la app de Gituas.",
     "Cada publicación programada cuenta dentro del cupo mensual de publicaciones de tu plan."
   ],
@@ -17,7 +17,7 @@
       "h2": "Lo que necesitas",
       "paragraphs": [
         "Una página de Facebook o una cuenta profesional de Instagram conectada a Gituas y una app de IA compatible con MCP, como Claude. Agrega https://gituas.com/mcp como conector, inicia sesión en Gituas y presiona Allow, con el permiso de crear publicaciones.",
-        "La foto o el video llega a Gituas por tu enlace de subida personal o, si tu app de IA lo permite, directo desde el chat. Pídele el enlace a Claude, ábrelo y elige el archivo. El enlace sirve una vez y dura 15 minutos, así que un carrusel necesita un enlace por archivo. La foto para Instagram tiene que ser JPEG."
+        "La foto o el video llega a Gituas por tu enlace de subida personal: pídele el enlace a Claude, ábrelo y elige el archivo. El enlace sirve una vez y dura 15 minutos, así que un carrusel necesita un enlace por archivo. También sirve una dirección https pública, y algunas apps de IA pasan el archivo directo desde el chat. La foto para Instagram tiene que ser JPEG."
       ]
     },
     {
@@ -48,7 +48,7 @@
     {
       "h2": "Qué no se puede programar",
       "paragraphs": [
-        "Claude no puede programar una subida a YouTube con Gituas: hazlo en la app de Gituas, en Later dentro del editor de publicaciones. La guía de YouTube muestra las otras formas. Programar TikTok viene pronto: por ahora Claude prepara la publicación y te da un enlace personal de TikTok cuya página muestra la hora que elegiste, y tú presionas Post ahí. WhatsApp no tiene publicaciones programadas."
+        "Programar TikTok viene pronto: por ahora Claude prepara la publicación y te da un enlace personal de TikTok cuya página muestra la hora que elegiste, y tú presionas Post ahí. WhatsApp no tiene publicaciones programadas. YouTube es distinto: pídele a Claude que suba el video con día y hora, de 10 minutos a 30 días hacia adelante; la guía de YouTube muestra cómo."
       ]
     },
     {
@@ -70,7 +70,7 @@
     },
     {
       "q": "¿Claude puede programar un video de TikTok o YouTube?",
-      "a": "No. Programar TikTok viene pronto, y tú presionas Post en la página de TikTok. Una subida a YouTube se programa en la app de Gituas, no desde Claude."
+      "a": "En YouTube, sí: pídele a Claude que suba el video con día y hora, de 10 minutos a 30 días hacia adelante. En TikTok todavía no: programar viene pronto, y tú presionas Post en la página de TikTok."
     },
     {
       "q": "¿En qué se diferencia de programar dentro de Gituas?",

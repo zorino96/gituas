@@ -6,7 +6,7 @@
   "metaTitle": "Schedule Facebook and Instagram posts and Stories",
   "metaDescription": "Schedule Facebook and Instagram posts, carousels and 24-hour Stories from 10 minutes to 30 days ahead, in your time zone, with AI-written captions.",
   "h1": "Schedule posts to Facebook, Instagram, YouTube and Telegram",
-  "answer": "Gituas schedules Facebook and Instagram posts, carousels of 2 to 10 files and 24-hour Stories, from 10 minutes to 30 days ahead, in your workspace's time zone. YouTube uploads and Telegram channel posts are scheduled in the Gituas app. TikTok scheduling is coming soon: for now you open a link page with your time and post it yourself.",
+  "answer": "Gituas schedules Facebook and Instagram posts, carousels of 2 to 10 files and 24-hour Stories, from 10 minutes to 30 days ahead, in your workspace's time zone. YouTube uploads and Telegram channel posts can be scheduled too, in the Gituas app or from an AI app. TikTok scheduling is coming soon: for now you open a link page with your time and post it yourself.",
   "steps": [
    "Connect the Facebook Page, Instagram account, YouTube channel or Telegram bot you post with.",
    "Write the caption, or let Gituas write it, and add the picture, the video or up to 10 files.",
@@ -54,7 +54,7 @@
     "h2": "Which formats and platforms can be scheduled?",
     "paragraphs": [
      "On Facebook and Instagram a scheduled post can be a photo, a video or a carousel of 2 to 10 files. A 24-hour Story, one picture or video without a caption, can be scheduled on both. A vertical video of 3 to 90 seconds scheduled for Facebook becomes a Reel when it goes out.",
-     "YouTube uploads are scheduled in the Gituas app. An AI app connected through MCP can schedule Facebook and Instagram posts, and YouTube uploads there go out at once. A post to a Telegram channel is scheduled the same way, in the app or from an AI app: Gituas's own clock sends it at the time you chose, because Telegram itself has no scheduling for bots."
+     "YouTube uploads are scheduled in the Gituas app or from an AI app connected through MCP, which can also schedule Facebook and Instagram posts. A post to a Telegram channel is scheduled the same way, in the app or from an AI app: Gituas's own clock sends it at the time you chose, because Telegram itself has no scheduling for bots."
     ]
    },
    {
@@ -71,7 +71,7 @@
   "metaTitle": "پۆست و ستۆری فەیسبووک و ئینستاگرام کاتبەندی بکە",
   "metaDescription": "پۆست و کاروسێل و ستۆری ٢٤ کاتژمێریی فەیسبووک و ئینستاگرام کاتبەندی بکە، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە ناوچەی کاتی خۆت، لەگەڵ کەپشن و هاشتاگی شار.",
   "h1": "پۆست بۆ فەیسبووک و ئینستاگرام و یوتیوب و تێلێگرام کاتبەندی بکە",
-  "answer": "گیتواس پۆستی فەیسبووک و ئینستاگرام، کاروسێلی ٢ بۆ ١٠ فایل و ستۆری ٢٤ کاتژمێری کاتبەندی دەکات، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا). بارکردنی یوتیوب و پۆستی کەناڵی تێلێگرام لە ئەپی گیتواسدا کاتبەندی دەکرێت. کاتبەندیکردنی تیکتۆک بەم زووانە دێت: ئێستا پەڕەیەکی بەستەر دەکەیتەوە کە کاتەکەتی تێدایە و خۆت پۆستی دەکەیت.",
+  "answer": "گیتواس پۆستی فەیسبووک و ئینستاگرام، کاروسێلی ٢ بۆ ١٠ فایل و ستۆری ٢٤ کاتژمێری کاتبەندی دەکات، لە ١٠ خولەکەوە هەتا ٣٠ ڕۆژ، بە ناوچەی کاتی هەژمارەکەت (لە عێراق کاتی بەغدا). بارکردنی یوتیوب و پۆستی کەناڵی تێلێگرامیش کاتبەندی دەکرێن، لە ئەپی گیتواس یان لە ئەپێکی AI ـەوە. کاتبەندیکردنی تیکتۆک بەم زووانە دێت: ئێستا پەڕەیەکی بەستەر دەکەیتەوە کە کاتەکەتی تێدایە و خۆت پۆستی دەکەیت.",
   "steps": [
    "ئەو پەیجی فەیسبووک و ئەکاونتی ئینستاگرام، کەناڵی یوتیوب یان بۆتی تێلێگرامە ببەستەوە کە پۆستی پێ دەکەیت.",
    "کەپشنەکە بنووسە، یان با گیتواس بینووسێت، و وێنە، ڤیدیۆ یان هەتا ١٠ فایل زیاد بکە.",
@@ -119,7 +119,7 @@
     "h2": "کام شێواز و پلاتفۆرم کاتبەندی دەکرێن؟",
     "paragraphs": [
      "لە فەیسبووک و ئینستاگرام پۆستێکی کاتبەندکراو دەتوانێت وێنەیەک، ڤیدیۆیەک یان کاروسێلێکی ٢ بۆ ١٠ فایل بێت. ستۆرییەکی ٢٤ کاتژمێری، یەک وێنە یان ڤیدیۆ بێ کەپشن، لەسەر هەردووکیان کاتبەندی دەکرێت. ڤیدیۆیەکی ئەستوونی ٣ بۆ ٩٠ چرکە کە بۆ فەیسبووک کاتبەندی کرابێت دەبێتە ڕیل کاتێک بڵاو دەبێتەوە.",
-     "بارکردنی یوتیوب لە ئەپی گیتواسدا کاتبەندی دەکرێت. ئەپێکی AI کە بە MCP بەستراوە دەتوانێت پۆستی فەیسبووک و ئینستاگرام کاتبەندی بکات، و بارکردنی یوتیوب لەوێ یەکسەر دەچێت. پۆستێک بۆ کەناڵی تێلێگرام بە هەمان شێوە کاتبەند دەکرێت، لە ئەپ یان لە ئەپێکی AIەوە: کاتژمێری خودی گیتواس لەو کاتەدا دەینێرێت کە تۆ هەڵتبژاردووە، چونکە تێلێگرام خۆی کاتبەندی بۆ بۆت نییە."
+     "بارکردنی یوتیوب لە ئەپی گیتواسدا یان لە ئەپێکی AI ـی بەستراو بە MCP ـەوە کاتبەند دەکرێت، و ئەو ئەپە پۆستی فەیسبووک و ئینستاگرامیش کاتبەند دەکات. پۆستێک بۆ کەناڵی تێلێگرام بە هەمان شێوە کاتبەند دەکرێت، لە ئەپ یان لە ئەپێکی AIەوە: کاتژمێری خودی گیتواس لەو کاتەدا دەینێرێت کە تۆ هەڵتبژاردووە، چونکە تێلێگرام خۆی کاتبەندی بۆ بۆت نییە."
     ]
    },
    {
@@ -136,7 +136,7 @@
   "metaTitle": "جدولة منشورات وستوري فيسبوك وإنستغرام",
   "metaDescription": "جدول منشورات فيسبوك وإنستغرام والكاروسيل والستوري لمدة ٢٤ ساعة من ١٠ دقائق إلى ٣٠ يوماً قادمة، بمنطقتك الزمنية، مع الوصف ووسوم المدن.",
   "h1": "جدولة المنشورات على فيسبوك وإنستغرام ويوتيوب وتيليغرام",
-  "answer": "يجدول Gituas منشورات فيسبوك وإنستغرام والكاروسيل من ٢ إلى ١٠ ملفات والستوري لمدة ٢٤ ساعة، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق). ويُجدول رفع يوتيوب ومنشورات قنوات تيليغرام داخل تطبيق Gituas. وجدولة تيك توك قريباً: تفتح الآن صفحة رابط فيها وقتك وتنشر أنت بنفسك.",
+  "answer": "يجدول Gituas منشورات فيسبوك وإنستغرام والكاروسيل من ٢ إلى ١٠ ملفات والستوري لمدة ٢٤ ساعة، من ١٠ دقائق إلى ٣٠ يوماً قادمة، بالمنطقة الزمنية لحسابك (توقيت بغداد في العراق). ويمكن أيضاً جدولة رفع يوتيوب ومنشورات قنوات تيليغرام، في تطبيق Gituas أو من تطبيق ذكاء اصطناعي. وجدولة تيك توك قريباً: تفتح الآن صفحة رابط فيها وقتك وتنشر أنت بنفسك.",
   "steps": [
    "اربط صفحة فيسبوك أو حساب إنستغرام أو قناة يوتيوب أو بوت تيليغرام الذي تنشر به.",
    "اكتب الوصف، أو دع Gituas يكتبه، وأضف الصورة أو الفيديو أو حتى ١٠ ملفات.",
@@ -184,7 +184,7 @@
     "h2": "ما الصيغ والمنصات التي يمكن جدولتها؟",
     "paragraphs": [
      "على فيسبوك وإنستغرام يمكن أن يكون المنشور المجدول صورة أو فيديو أو كاروسيل من ٢ إلى ١٠ ملفات. ويمكن جدولة ستوري لمدة ٢٤ ساعة، صورة واحدة أو فيديو واحد بلا وصف، على المنصتين. والفيديو العمودي من ٣ إلى ٩٠ ثانية المجدول لفيسبوك يصير ريلز عند نشره.",
-     "ويُجدول رفع يوتيوب داخل تطبيق Gituas. ويستطيع تطبيق ذكاء اصطناعي مربوط عبر MCP جدولة منشورات فيسبوك وإنستغرام، أما الرفع إلى يوتيوب من هناك فيتم فوراً. ويُجدول المنشور إلى قناة تيليغرام بالطريقة نفسها، في التطبيق أو من تطبيق ذكاء اصطناعي: تُرسله ساعة Gituas نفسها في الوقت الذي اخترته، لأن تيليغرام لا يوفّر الجدولة للبوتات."
+     "ويُجدول رفع يوتيوب داخل تطبيق Gituas أو من تطبيق ذكاء اصطناعي مربوط عبر MCP، وهو يجدول منشورات فيسبوك وإنستغرام أيضاً. ويُجدول المنشور إلى قناة تيليغرام بالطريقة نفسها، في التطبيق أو من تطبيق ذكاء اصطناعي: تُرسله ساعة Gituas نفسها في الوقت الذي اخترته، لأن تيليغرام لا يوفّر الجدولة للبوتات."
     ]
    },
    {

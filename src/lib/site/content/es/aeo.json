@@ -202,7 +202,7 @@
               "cells": [
                 "Publicaciones, Historias y programación; editar o borrar",
                 "Leer, responder, ocultar, dar me gusta",
-                "Respuestas en Messenger y privadas, dentro de 24 horas",
+                "Respuestas en Messenger dentro de 24 horas; respuesta privada a un comentario dentro de 7 días",
                 "Estadísticas de la página"
               ]
             },
@@ -211,7 +211,7 @@
               "cells": [
                 "Fotos, Reels, Historias, carruseles y programación",
                 "Leer, responder, ocultar, borrar, desactivar en una publicación",
-                "Mensajes directos dentro de 24 horas; respuestas a menciones",
+                "Mensajes directos dentro de 24 horas; respuesta privada a un comentario dentro de 7 días; respuestas a menciones",
                 "Publicaciones, Historias, perfil, horas en que tus seguidores están conectados"
               ]
             },
@@ -236,7 +236,7 @@
             {
               "head": "YouTube",
               "cells": [
-                "Sube videos con miniatura; se programan en la app de Gituas",
+                "Sube videos con miniatura, al momento o a la hora que marques",
                 "No disponibles",
                 "No disponibles",
                 "Vistas, me gusta y comentarios por video"
@@ -296,7 +296,7 @@
     "definition": {
       "id": "definition",
       "term": "Servidor MCP de TikTok",
-      "text": "Servidor MCP de TikTok: con él, una app de IA como Claude o ChatGPT puede ver tus publicaciones, las reglas de tu cuenta, escribir un plan de promoción y preparar una publicación que tú terminas en TikTok."
+      "text": "Servidor MCP de TikTok: con él, una app de IA como Claude o ChatGPT puede ver las publicaciones enviadas por Gituas, las reglas de tu cuenta, escribir un plan de promoción y preparar una publicación que tú terminas en TikTok."
     },
     "blocks": [
       {
@@ -430,7 +430,7 @@
       {
         "id": "upload-to-youtube-from-claude",
         "q": "¿Cómo subo un video a YouTube desde Claude?",
-        "a": "Conecta tu canal de YouTube a Gituas y agrega https://gituas.com/mcp en Claude. Pide tu enlace de subida, manda el video una vez y pídele a Claude que lo publique con título, privacidad y si es para niños. Para publicar más tarde, prográmalo en la app de Gituas o con una tarea programada de tu app de IA.",
+        "a": "Conecta tu canal de YouTube a Gituas y agrega https://gituas.com/mcp en Claude. Pide tu enlace de subida, manda el video una vez y pídele a Claude que lo publique con título, privacidad y si es para niños. Para publicar más tarde, di el día y la hora, de 10 minutos a 30 días hacia adelante.",
         "speakable": true,
         "list": {
           "ordered": true,

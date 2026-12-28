@@ -202,7 +202,7 @@ export const CHROME_PT: Chrome & { appNote: string; legalNote: string } = {
     cannot: [
       "Mudar plano, cobrança ou pagamento. Também não apaga nem edita um post publicado sem uma segunda confirmação sua.",
       "Mudar senhas e chaves, nem conectar ou desconectar uma conta no seu lugar.",
-      "Começar uma conversa com quem nunca escreveu, nem escrever depois de 24 horas sem um modelo aprovado do WhatsApp.",
+      "Começar uma conversa com quem nunca escreveu nem comentou, nem mandar mensagem livre depois de 24 horas: aí só sai um modelo aprovado do WhatsApp, ou a resposta privada a um comentário, que tem 7 dias.",
       "Entrar em outro espaço de trabalho. Só donos e administradores podem aprovar um aplicativo de IA.",
     ],
     privacy: "O que a IA lê vai para o aplicativo de IA que você escolher, sob os termos desse aplicativo. Você desconecta qualquer aplicativo no Gituas, em Settings, Connected AI apps, e vê lá as últimas ações dele.",

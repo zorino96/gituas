@@ -106,7 +106,7 @@
         "Dime cuántas veces compartieron mis publicaciones y muéstrame las menciones y reseñas de mi página."
       ],
       "limits": [
-        "Los mensajes privados salen dentro de las 24 horas del último mensaje del cliente, y solo a quien escribió primero a la página.",
+        "Los mensajes directos salen dentro de las 24 horas del último mensaje del cliente, y solo a quien escribió primero a la página. La respuesta privada a un comentario tiene su propio plazo: una por comentario, dentro de 7 días.",
         "Las estadísticas de la página de Facebook piden un permiso que las conexiones antiguas no tienen. Si faltan los números, conecta la página otra vez en Settings. Pídele a la IA que use get_coming_soon para ver lo que aún no está disponible.",
         "Los anuncios pagados de Facebook en tu propia cuenta publicitaria vienen pronto. La IA te puede aconsejar público, presupuesto y texto, y tú lanzas el anuncio con el botón Promocionar de Meta o en el Administrador de anuncios.",
         "Llega únicamente a las páginas que conectaste a Gituas, y solo los dueños y administradores del espacio de trabajo pueden aprobar una app de IA."
@@ -152,8 +152,8 @@
       ],
       "limits": [
         "La foto tiene que ser JPEG y un Reel es un video. Si pides una opción que no aplica al tipo de publicación, como texto alternativo en un Reel, te avisa y no la envía.",
-        "Los mensajes directos salen dentro de las 24 horas del último mensaje del comprador.",
-        "La foto o el video entra por tu enlace de subida personal o, si tu app de IA lo permite, directo desde el chat. El enlace sirve una vez y dura 15 minutos.",
+        "Los mensajes directos salen dentro de las 24 horas del último mensaje del comprador. La respuesta privada a un comentario va aparte: una por comentario, dentro de 7 días.",
+        "La foto o el video entra por tu enlace de subida personal o por una dirección https pública; algunas apps de IA también lo pasan directo desde el chat. El enlace sirve una vez y dura 15 minutos.",
         "Los anuncios pagados de Facebook e Instagram en tu propia cuenta publicitaria vienen pronto. La IA te aconseja público, presupuesto y texto, y el anuncio lo compras en las herramientas de Meta."
       ],
       "confirmNote": "Publicar, comentar una publicación, responder una mención y borrar un comentario tienen efecto público al instante y el conector no lo puede deshacer. Gituas le pide a la IA que te muestre el texto y los ajustes y espere tu sí. Borrar un comentario va en dos pasos: primero la IA te dice qué se borraría y no borra nada hasta que confirmas.",
@@ -230,13 +230,13 @@
       "metaTitle": "Servidor MCP de TikTok: prepara publicaciones con Claude",
       "metaDescription": "Usa Claude o ChatGPT con tu cuenta de TikTok por el servidor MCP de Gituas: prepara publicaciones, revisa las reglas y arma un plan de promoción.",
       "h1": "Servidor MCP de TikTok para Claude y ChatGPT",
-      "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con la cuenta de TikTok que conectaste. Puede listar tus publicaciones recientes y leer el estado de una, leer las reglas que TikTok pone a tu cuenta (niveles de privacidad permitidos, duración máxima del video y qué interacciones desactivaste), preparar una publicación y escribir un plan de promoción para ella: objetivo, edades e intereses de las listas de TikTok, número de días y un texto corto para el anuncio. El plan no propone lugares ni presupuesto: esos los eliges tú. Las herramientas comunes agregan la lista de fotos y videos que subiste y el enlace de subida.",
+      "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con la cuenta de TikTok que conectaste. Puede listar las publicaciones que enviaste a TikTok por Gituas y leer el estado de una, leer las reglas que TikTok pone a tu cuenta (niveles de privacidad permitidos, duración máxima del video y qué interacciones desactivaste), preparar una publicación y escribir un plan de promoción para ella: objetivo, edades e intereses de las listas de TikTok, número de días y un texto corto para el anuncio. El plan no propone lugares ni presupuesto: esos los eliges tú. Las herramientas comunes agregan la lista de fotos y videos que subiste y el enlace de subida.",
       "asks": [
         "Prepara este video para TikTok con un texto en español y dame el enlace para terminarlo.",
         "¿Qué niveles de privacidad y qué duración de video permite TikTok en mi cuenta ahora?",
         "¿Mi última publicación de TikTok todavía se está procesando o ya está en línea?",
         "Escribe un plan de promoción para mi último video de TikTok: objetivo, edades, intereses, días y texto del anuncio.",
-        "Lista mis publicaciones recientes de TikTok.",
+        "Muéstrame las publicaciones que envié a TikTok por Gituas.",
         "Prepara una publicación de fotos con estas cinco imágenes."
       ],
       "limits": [
@@ -275,7 +275,7 @@
       "metaTitle": "Servidor MCP de YouTube: sube videos desde Claude o ChatGPT",
       "metaDescription": "Sube videos y pon miniaturas en tu canal de YouTube desde Claude o ChatGPT con el servidor MCP de Gituas, y consulta las estadísticas de tus videos.",
       "h1": "Servidor MCP de YouTube para Claude y ChatGPT",
-      "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con el canal de YouTube que conectaste. Puede subir un video con título, descripción, privacidad (público, no listado o privado), etiquetas, categoría e idiomas, indicar si el video es para niños y marcar promoción pagada, poner una miniatura propia y leer cómo les fue a tus videos: vistas, me gusta y comentarios. Un video vertical o cuadrado de hasta tres minutos se vuelve un Short de YouTube. Las herramientas comunes agregan la lista de archivos que subiste y el enlace de subida.",
+      "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con el canal de YouTube que conectaste. Puede subir un video con título, descripción, privacidad (público, no listado o privado), etiquetas, categoría e idiomas, indicar si el video es para niños y marcar promoción pagada, poner una miniatura propia y leer cómo les fue a tus videos: vistas, me gusta y comentarios. Un video vertical o cuadrado de hasta tres minutos se vuelve un Short de YouTube. El video puede salir al momento o el día y la hora que marques. Las herramientas comunes agregan la lista de archivos que subiste y el enlace de subida.",
       "asks": [
         "Sube este video a mi canal como no listado, con título y descripción en español.",
         "Pon esta imagen como miniatura de mi último video.",
@@ -284,7 +284,7 @@
         "¿Cuál de mis videos tiene más comentarios?"
       ],
       "limits": [
-        "El video entra por tu enlace de subida personal o, si tu app de IA lo permite, directo desde el chat. La subida va en partes, así que si se corta la conexión continúa.",
+        "El video entra por tu enlace de subida personal o por una dirección https pública; algunas apps de IA también lo pasan directo desde el chat. Por el enlace, la subida va en partes, así que si se corta la conexión continúa.",
         "El título tiene como máximo 100 caracteres y las etiquetas juntas, 500.",
         "Los números son los totales desde que se publicó el video, como los muestra YouTube hoy. Para datos por día o por semana hace falta YouTube Analytics, que Gituas no tiene.",
         "YouTube deja usar miniaturas propias a los canales que verificaron su teléfono, y un Short nuevo la acepta cuando YouTube terminó de procesarlo."
@@ -302,7 +302,7 @@
         },
         {
           "q": "¿Cómo le paso el video a la IA?",
-          "a": "Por tu enlace de subida personal. Pídeselo, ábrelo en el celular o la computadora y sube el archivo una vez; la IA usa después ese archivo. El enlace sirve una vez y dura 15 minutos."
+          "a": "Por tu enlace de subida personal. Pídeselo, ábrelo en el celular o la computadora y sube el archivo una vez; la IA usa después ese archivo. El enlace sirve una vez y dura 15 minutos. También sirve una dirección https pública del archivo, y algunas apps de IA lo pasan directo desde el chat."
         },
         {
           "q": "¿Tiene que decir si un video es para niños?",
@@ -335,7 +335,7 @@
         "Un bot puede escribir solo a una persona que presionó Start o escribió primero. No hay mensajes a desconocidos ni envíos masivos.",
         "Telegram no da a los bots vistas, alcance ni reacciones por publicación, ni confirmaciones de lectura. La IA puede leer la cantidad de miembros del canal y las publicaciones que hizo Gituas, nada más.",
         "Una app de IA no envía notas de voz, Historias ni anuncios de Telegram, y el bot contesta chats privados, no grupos.",
-        "Fotos, videos y archivos llegan a Telegram por tu enlace de subida personal. Una foto puede pesar hasta {tgPhotoMb} MB, y un video o archivo, hasta {tgFileMb} MB.",
+        "Fotos, videos y archivos llegan a Telegram por tu enlace de subida personal; las fotos y los videos también pueden venir de una dirección https pública o, en algunas apps de IA, directo desde el chat. Una foto puede pesar hasta {tgPhotoMb} MB, y un video o archivo, hasta {tgFileMb} MB.",
         "Telegram no tiene programación para bots, así que una publicación programada espera en la cola de Gituas y sale a su hora.",
         "Las alertas llegan solo al chat donde presionaste Start con tu enlace de un solo uso, mientras el bot funcione, y son 60 al día como máximo. El enlace sirve una vez y vence a los 15 minutos."
       ],

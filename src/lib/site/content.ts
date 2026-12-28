@@ -56,7 +56,7 @@ const partial = {
 } as unknown as Record<PartialLang, { landing: Landing; mcp: { hub: McpHubCopy; ui: McpUi; platforms: Record<SitePlatform, McpPlatformCopy> }; guides: Guide[] }>;
 
 /** The date the content was last reviewed (ISO), shown on guides and given to search engines. */
-export const CONTENT_UPDATED = "2026-12-26";
+export const CONTENT_UPDATED = "2026-12-29";
 /** The date the first version went live (kept when the content is reviewed again). */
 export const CONTENT_PUBLISHED = "2026-10-14";
 
