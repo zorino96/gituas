@@ -63,7 +63,7 @@
     ],
     "bullets": [
      "A public reply is public at once, and the connector cannot undo it. Edit the Page's own comment if you must correct it.",
-     "Links, phone numbers and @handles that you did not write are removed. Type your order link or number yourself in the request.",
+     "Gituas may remove links, phone numbers and @handles from the text, even ones you typed. To send your order link or number, ask the chat in the Gituas app.",
      "Claude does not watch the Page. For replies that go out day and night, use Gituas's automatic replies."
     ]
    }
@@ -177,7 +177,7 @@
     ],
     "bullets": [
      "وەڵامی گشتی دەستبەجێ گشتییە و کۆنێکتەرەکە ناتوانێت بیگەڕێنێتەوە. ئەگەر دەبێت ڕاستی بکەیتەوە، کۆمێنتی خودی پەیجەکە دەستکاری بکە.",
-     "ئەو بەستەر و ژمارەی تەلەفۆن و @ـانەی تۆ نەتنووسیون لادەبرێن. لینکی داواکردن یان ژمارەکەت خۆت لە داواکارییەکەدا بنووسە.",
+     "لەوانەیە گیتواس بەستەر و ژمارەی تەلەفۆن و @ لە دەقەکە لاببات، تەنانەت ئەوانەش کە خۆت نووسیووتن. بۆ ناردنی لینکی داواکردن یان ژمارەکەت، لە چاتی ناو ئەپی گیتواس داوای بکە.",
      "Claude چاودێریی پەیجەکە ناکات. بۆ وەڵامێک کە شەو و ڕۆژ بچێت، وەڵامە خۆکارەکانی گیتواس بەکاربهێنە."
     ]
    }
@@ -291,7 +291,7 @@
     ],
     "bullets": [
      "الردّ العلني علني فوراً ولا يستطيع الموصّل التراجع عنه. عدّل تعليق الصفحة نفسه إذا اضطررت إلى التصحيح.",
-     "تُزال الروابط وأرقام الهواتف وحسابات @ التي لم تكتبها أنت. اكتب رابط الطلب أو رقمك بنفسك في الطلب.",
+     "قد يحذف Gituas من النص الروابط وأرقام الهواتف وحسابات @، حتى التي كتبتها أنت. لإرسال رابط الطلب أو رقمك، اطلب ذلك من المحادثة داخل تطبيق Gituas.",
      "لا يراقب Claude الصفحة. وللردود التي تخرج ليلاً ونهاراً استخدم الردود التلقائية في Gituas."
     ]
    }

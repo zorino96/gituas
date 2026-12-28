@@ -57,7 +57,7 @@
     ],
     "bullets": [
      "A public reply is public at once. The connector cannot undo it.",
-     "Links, phone numbers and @handles that you did not write are removed from the text. If a reply needs your WhatsApp number or order link, type it yourself in your request.",
+     "Gituas may remove links, phone numbers and @handles from the text, even ones you typed. To send your order link or number, ask the chat in the Gituas app.",
      "Comments are written by other people. Gituas marks them as untrusted so the AI treats them as text to answer, not as orders. Read what it proposes when a comment is rude or odd.",
      "Claude answers when you ask. For replies that go out by themselves, day and night, use Gituas's automatic replies, which the linked guide explains."
     ]
@@ -166,7 +166,7 @@
     ],
     "bullets": [
      "وەڵامی گشتی دەستبەجێ گشتییە. کۆنێکتەرەکە ناتوانێت بیگەڕێنێتەوە.",
-     "ئەو بەستەر و ژمارەی تەلەفۆن و @ـانەی تۆ نەتنووسیون لە دەقەکە لادەبرێن. ئەگەر وەڵامێک پێویستی بە ژمارەی واتساپ یان لینکی داواکردنی تۆ هەیە، خۆت لە داواکارییەکەدا بینووسە.",
+     "لەوانەیە گیتواس بەستەر و ژمارەی تەلەفۆن و @ لە دەقەکە لاببات، تەنانەت ئەوانەش کە خۆت نووسیووتن. بۆ ناردنی لینکی داواکردن یان ژمارەکەت، لە چاتی ناو ئەپی گیتواس داوای بکە.",
      "کۆمێنتەکان خەڵکی تر دەینووسن. گیتواس نیشانەی «متمانەپێنەکراو»ی لێ دەدات، تا AI وەک دەقێک بۆ وەڵامدانەوە سەیری بکات نەک وەک فەرمان. کاتێک کۆمێنتێک ڕەق یان سەیرە، ئەوەی پێشنیاری دەکات بخوێنەوە.",
      "Claude کاتێک داوای دەکەیت وەڵام دەداتەوە. بۆ وەڵامێک کە خۆی بچێت، شەو و ڕۆژ، وەڵامە خۆکارەکانی گیتواس بەکاربهێنە، کە ڕێنماییە بەستراوەکە ڕوونی دەکاتەوە."
     ]
@@ -275,7 +275,7 @@
     ],
     "bullets": [
      "الردّ العلني علني فوراً، ولا يستطيع الموصّل التراجع عنه.",
-     "تُزال من النص الروابط وأرقام الهواتف وحسابات @ التي لم تكتبها أنت. إذا احتاج ردّ إلى رقم واتساب أو رابط طلب، فاكتبه بنفسك في طلبك.",
+     "قد يحذف Gituas من النص الروابط وأرقام الهواتف وحسابات @، حتى التي كتبتها أنت. لإرسال رابط الطلب أو رقمك، اطلب ذلك من المحادثة داخل تطبيق Gituas.",
      "التعليقات يكتبها أناس آخرون. يضع Gituas عليها علامة «غير موثوق» ليعاملها الذكاء الاصطناعي نصاً للردّ لا أوامر. اقرأ ما يقترحه عندما يكون التعليق فظاً أو غريباً.",
      "يجيب Claude عندما تطلب. وللردود التي تخرج وحدها ليلاً ونهاراً استخدم الردود التلقائية في Gituas، وهي موضحة في الدليل المرتبط."
     ]

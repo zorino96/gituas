@@ -18,7 +18,7 @@
      "h2": "You stay in control",
      "paragraphs": [
       "You decide what the AI may do. There are four permissions: read your data (accounts, comments, messages, insights), create posts, reply to comments, and send messages. The AI lists your accounts first and never guesses what is connected.",
-      "Gituas tells the AI app to show you the exact caption, reply or message and to wait for your clear yes before anything public or anything that reaches a customer. Links, phone numbers and @handles that you did not write are removed from the text. Deleting a post and editing a published post need a second confirm from you.",
+      "Gituas tells the AI app to show you the exact caption, reply or message and to wait for your clear yes before anything public or anything that reaches a customer. Gituas may remove links, phone numbers and @handles from the text, even ones you typed. Deleting a post and editing a published post need a second confirm from you.",
       "You can disconnect an AI app at any time in Gituas, Settings, Connected AI apps, and see its latest actions there."
      ]
     },
@@ -44,7 +44,7 @@
     "telegram": "Chats, channel posts and polls, bot profile and links, order notices."
    },
    "generalTitle": "Tools that work across platforms",
-   "generalText": "These tools work on every platform you connected, or on the workspace itself: list your accounts, read comments and conversations, publish or schedule a post, reply to a comment in public, hide a comment, send a private message, get an upload link for a picture or video, read insights, check your plan and ask what is coming soon.",
+   "generalText": "These tools serve more than one platform, or the workspace itself: list your accounts, read comments and conversations, publish or schedule a post, reply to a comment in public, hide a comment, send a private message, get an upload link for a picture or video, read insights, check your plan and ask what is coming soon. Not every action works on every platform.",
    "faq": [
     {
      "q": "What is an MCP server for social media?",
@@ -86,7 +86,7 @@
      "h2": "کۆنترۆڵ لە دەستی تۆدایە",
      "paragraphs": [
       "تۆ بڕیار دەدەیت AI چی بکات. چوار ڕێپێدان هەن: خوێندنەوەی داتاکانت (ئەکاونت، کۆمێنت، نامە، ئامار)، دروستکردنی پۆست، وەڵامدانەوەی کۆمێنت، و ناردنی نامە. AI سەرەتا ئەکاونتەکانت لیست دەکات و هەرگیز نایزانێت چی بەستراوە.",
-      "گیتواس بە ئەپی AI دەڵێت کەپشن و وەڵام و نامەی ورد پیشانت بدات و چاوەڕێی بەڵێی ڕوونی تۆ بکات پێش هەر شتێکی گشتی یان هەر شتێک کە دەگاتە کڕیار. ئەو بەستەر و ژمارەی مۆبایل و @انەی تۆ نەتنووسیوون لە دەقەکە لادەبرێن. سڕینەوەی پۆست و دەستکاریکردنی پۆستێکی بڵاوکراوە پشتڕاستکردنەوەی دووەمی تۆیان دەوێت.",
+      "گیتواس بە ئەپی AI دەڵێت کەپشن و وەڵام و نامەی ورد پیشانت بدات و چاوەڕێی بەڵێی ڕوونی تۆ بکات پێش هەر شتێکی گشتی یان هەر شتێک کە دەگاتە کڕیار. لەوانەیە گیتواس بەستەر و ژمارەی تەلەفۆن و @ لە دەقەکە لاببات، تەنانەت ئەوانەش کە خۆت نووسیووتن. سڕینەوەی پۆست و دەستکاریکردنی پۆستێکی بڵاوکراوە پشتڕاستکردنەوەی دووەمی تۆیان دەوێت.",
       "دەتوانیت هەر کاتێک ئەپێکی AI لە گیتواس، ڕێکخستنەکان، ئەپە بەستراوەکانی AI دابپچڕێنیت و دوایین کارەکانی ئەو ئەپە لەوێ ببینیت."
      ]
     },
@@ -111,8 +111,8 @@
     "youtube": "بارکردنی ڤیدیۆ، وێنەی بچووک و ئاماری ڤیدیۆ.",
     "telegram": "گفتوگۆ، پۆستی کەناڵ و ڕاپرسی، پرۆفایل و لینکی بۆت و ئاگاداری داواکاری."
    },
-   "generalTitle": "ئامرازەکانی سەر هەموو پلاتفۆرمەکان",
-   "generalText": "ئەم ئامرازانە لەسەر هەموو ئەو پلاتفۆرمانە کار دەکەن کە بەستووتن، یان لەسەر شوێنی کارەکە خۆی: لیستکردنی ئەکاونتەکانت، خوێندنەوەی کۆمێنت و گفتوگۆ، بڵاوکردنەوە یان کاتدانانی پۆست، وەڵامی گشتی بۆ کۆمێنت، شاردنەوەی کۆمێنت، ناردنی نامەی تایبەت، وەرگرتنی بەستەری بارکردنی وێنە یان ڤیدیۆ، خوێندنەوەی ئامار، پشکنینی پلانەکەت و پرسینی ئەوەی بەم زووانە دێت.",
+   "generalTitle": "ئامرازەکانی فرەپلاتفۆرم",
+   "generalText": "ئەم ئامرازانە بۆ زیاتر لە پلاتفۆرمێک، یان بۆ خودی شوێنی کارەکەن: لیستکردنی ئەکاونتەکانت، خوێندنەوەی کۆمێنت و گفتوگۆ، بڵاوکردنەوە یان کاتدانانی پۆست، وەڵامی گشتی بۆ کۆمێنت، شاردنەوەی کۆمێنت، ناردنی نامەی تایبەت، وەرگرتنی بەستەری بارکردنی وێنە یان ڤیدیۆ، خوێندنەوەی ئامار، پشکنینی پلانەکەت و پرسینی ئەوەی بەم زووانە دێت. هەموو کارێک لەسەر هەموو پلاتفۆرمێک ناکرێت.",
    "faq": [
     {
      "q": "سێرڤەری MCP بۆ تۆڕە کۆمەڵایەتییەکان چییە؟",
@@ -154,7 +154,7 @@
      "h2": "التحكم بيدك",
      "paragraphs": [
       "أنت تقرر ما يفعله الذكاء الاصطناعي. هناك أربعة أذونات: قراءة بياناتك (الحسابات والتعليقات والرسائل والإحصاءات)، وإنشاء المنشورات، والرد على التعليقات، وإرسال الرسائل. ويعرض حساباتك أولاً ولا يخمّن ما هو مربوط.",
-      "يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك الوصف أو الرد أو الرسالة كما هي، وأن ينتظر موافقتك الواضحة قبل أي شيء علني أو أي شيء يصل إلى زبون. وتُحذف من النص الروابط وأرقام الهاتف وأسماء @ التي لم تكتبها أنت. أما حذف منشور وتعديل منشور سبق نشره فيحتاجان إلى تأكيد ثانٍ منك.",
+      "يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك الوصف أو الرد أو الرسالة كما هي، وأن ينتظر موافقتك الواضحة قبل أي شيء علني أو أي شيء يصل إلى زبون. وقد يحذف Gituas من النص الروابط وأرقام الهواتف وأسماء @، حتى التي كتبتها أنت. أما حذف منشور وتعديل منشور سبق نشره فيحتاجان إلى تأكيد ثانٍ منك.",
       "تستطيع في أي وقت فصل أي تطبيق ذكاء اصطناعي من Gituas، الإعدادات، تطبيقات الذكاء الاصطناعي المتصلة، ورؤية آخر ما فعله هناك."
      ]
     },
@@ -180,7 +180,7 @@
     "telegram": "المحادثات ومنشورات القنوات والاستطلاعات وملف البوت وروابطه وإشعارات الطلب."
    },
    "generalTitle": "أدوات تعمل عبر المنصات",
-   "generalText": "تعمل هذه الأدوات على كل منصة ربطتها أو على مساحة العمل نفسها: عرض حساباتك، وقراءة التعليقات والمحادثات، ونشر منشور أو جدولته، والرد علناً على تعليق، وإخفاء تعليق، وإرسال رسالة خاصة، والحصول على رابط رفع لصورة أو فيديو، وقراءة الإحصاءات، وفحص خطتك، والسؤال عما سيتوفر قريباً.",
+   "generalText": "تخص هذه الأدوات أكثر من منصة، أو مساحة العمل نفسها: عرض حساباتك، وقراءة التعليقات والمحادثات، ونشر منشور أو جدولته، والرد علناً على تعليق، وإخفاء تعليق، وإرسال رسالة خاصة، والحصول على رابط رفع لصورة أو فيديو، وقراءة الإحصاءات، وفحص خطتك، والسؤال عما سيتوفر قريباً. وليس كل إجراء متاحاً على كل المنصات.",
    "faq": [
     {
      "q": "ما هو خادم MCP لوسائل التواصل الاجتماعي؟",
@@ -212,7 +212,7 @@
    "confirmTitle": "Confirm before it acts",
    "stepsTitle": "How to start",
    "toolsTitle": "Tools",
-   "toolsIntro": "The server has {n} tools for {platform}, listed straight from the server, so this is the list the AI sees. Tool names stay in English.",
+   "toolsIntro": "The server has {n} tools for {platform}, listed straight from the server. Tool names stay in English.",
    "toolsIntroGeneral": "The server has {n} tools that work across platforms, listed straight from the server. Tool names stay in English.",
    "readOnly": "reads only",
    "writes": "makes a change",
@@ -235,8 +235,8 @@
    "confirmTitle": "پێش ئەوەی کار بکات پشتڕاست بکەرەوە",
    "stepsTitle": "چۆن دەست پێبکەیت",
    "toolsTitle": "ئامرازەکان",
-   "toolsIntro": "سێرڤەرەکە {n} ئامرازی هەیە بۆ {platform}، ڕاستەوخۆ لە سێرڤەرەکەوە لیست کراون، بۆیە ئەمە ئەو لیستەیە کە AI دەیبینێت. ناوی ئامرازەکان بە ئینگلیزی دەمێننەوە.",
-   "toolsIntroGeneral": "سێرڤەرەکە {n} ئامرازی هەیە کە لەسەر هەموو پلاتفۆرمەکان کار دەکەن، ڕاستەوخۆ لە سێرڤەرەکەوە لیست کراون. ناوی ئامرازەکان بە ئینگلیزی دەمێننەوە.",
+   "toolsIntro": "سێرڤەرەکە {n} ئامرازی هەیە بۆ {platform}، ڕاستەوخۆ لە سێرڤەرەکەوە لیست کراون. ناوی ئامرازەکان بە ئینگلیزی دەمێننەوە.",
+   "toolsIntroGeneral": "سێرڤەرەکە {n} ئامرازی فرەپلاتفۆرمی هەیە، ڕاستەوخۆ لە سێرڤەرەکەوە لیست کراون. ناوی ئامرازەکان بە ئینگلیزی دەمێننەوە.",
    "readOnly": "تەنها دەخوێنێتەوە",
    "writes": "گۆڕانکاری دەکات",
    "destructive": "لە گشتیدا کار دەکات یان ناگەڕێتەوە",
@@ -258,7 +258,7 @@
    "confirmTitle": "أكّد قبل أن ينفّذ",
    "stepsTitle": "كيف تبدأ",
    "toolsTitle": "الأدوات",
-   "toolsIntro": "للخادم {n} أداة لـ{platform}، مأخوذة مباشرة من الخادم، فهذه هي القائمة التي يراها الذكاء الاصطناعي. وتبقى أسماء الأدوات بالإنجليزية.",
+   "toolsIntro": "للخادم {n} أداة لـ{platform}، مأخوذة مباشرة من الخادم. وتبقى أسماء الأدوات بالإنجليزية.",
    "toolsIntroGeneral": "للخادم {n} أداة تعمل عبر المنصات، مأخوذة مباشرة من الخادم. وتبقى أسماء الأدوات بالإنجليزية.",
    "readOnly": "قراءة فقط",
    "writes": "يُجري تغييراً",
@@ -301,13 +301,13 @@
     "confirmNote": "Publishing, public replies, private messages and the other tools marked below act in public or reach a customer at once, and the connector cannot undo them. Gituas tells the AI to show you the exact text and to wait for your yes. Deleting a post, editing a published post and blocking a person work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your Facebook Page, and copy the address https://gituas.com/mcp.",
-     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT (not on Free or Go), OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Ask for something small first, such as listing your Facebook posts. Then ask for an action and read the text the AI shows you before you say yes."
     ],
     "faq": [
      {
       "q": "Can the AI post to my Facebook Page without asking me?",
-      "a": "It should not. Gituas tells the AI app to show you the exact text, link and time and to wait for a clear yes before anything is published. Links, phone numbers and @handles that you did not write are removed from the text."
+      "a": "It should not. Gituas tells the AI app to show you the exact text, link and time and to wait for a clear yes before anything is published. Gituas may remove links, phone numbers and @handles from the text, even ones you typed."
      },
      {
       "q": "Which Facebook tools ask for a second confirm?",
@@ -346,13 +346,13 @@
     "confirmNote": "بڵاوکردنەوە، وەڵامی گشتی، نامەی تایبەت و ئەو ئامرازانەی خوارەوە کە نیشانە کراون یەکسەر لە گشتیدا کار دەکەن یان دەگەنە کڕیار، و پەیوەندییەکە ناتوانێت پاشگەزیان بکاتەوە. گیتواس بە AI دەڵێت دەقی ورد پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی پۆست، دەستکاریکردنی پۆستێکی بڵاوکراوە و بلۆککردنی کەسێک بە دوو هەنگاو کار دەکەن: بانگی یەکەم تەنها دەڵێت چی ڕوودەدات، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
     "steps": [
      "گیتواس بکەرەوە، پەیجی فەیسبووکەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
-     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
+     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT (نەک Free و Go)، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
      "سەرەتا شتێکی بچووک داوا بکە، وەک لیستکردنی پۆستەکانی فەیسبووک. پاشان کارێک داوا بکە و دەقی پیشاندراو بخوێنەوە پێش ئەوەی بڵێیت بەڵێ."
     ],
     "faq": [
      {
       "q": "ئایا AI دەتوانێت بێ پرسیارکردن لە پەیجی فەیسبووکەکەم پۆست بکات؟",
-      "a": "نابێت بیکات. گیتواس بە ئەپی AI دەڵێت دەقی ورد، بەستەر و کات پیشان بدات و چاوەڕێی بەڵێی ڕوون بکات پێش بڵاوکردنەوەی هەر شتێک. ئەو بەستەر و ژمارە و @انەی تۆ نەتنووسیوون لە دەقەکە لادەبرێن."
+      "a": "نابێت بیکات. گیتواس بە ئەپی AI دەڵێت دەقی ورد، بەستەر و کات پیشان بدات و چاوەڕێی بەڵێی ڕوون بکات پێش بڵاوکردنەوەی هەر شتێک. لەوانەیە گیتواس بەستەر و ژمارەی تەلەفۆن و @ لە دەقەکە لاببات، تەنانەت ئەوانەش کە خۆت نووسیووتن."
      },
      {
       "q": "کام ئامرازەکانی فەیسبووک پشتڕاستکردنەوەی دووەم دەخوازن؟",
@@ -391,13 +391,13 @@
     "confirmNote": "النشر والردود العلنية والرسائل الخاصة والأدوات الأخرى الموسومة أدناه تعمل علناً أو تصل إلى الزبون فوراً، ولا يستطيع الموصل التراجع عنها. ويطلب Gituas من الذكاء الاصطناعي أن يعرض عليك النص كما هو وأن ينتظر موافقتك. أما حذف منشور وتعديل منشور سبق نشره وحظر شخص فتعمل على خطوتين: الاستدعاء الأول يذكر فقط ما سيحدث، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
     "steps": [
      "افتح Gituas واربط صفحة فيسبوك، ثم انسخ العنوان https://gituas.com/mcp.",
-     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
+     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT (ليس في Free وGo) أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
      "اطلب شيئاً صغيراً أولاً، مثل عرض منشوراتك على فيسبوك. ثم اطلب إجراءً واقرأ النص الذي يعرضه الذكاء الاصطناعي قبل أن توافق."
     ],
     "faq": [
      {
       "q": "هل ينشر الذكاء الاصطناعي على صفحتي في فيسبوك دون أن يسألني؟",
-      "a": "لا ينبغي له ذلك. يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك النص والرابط والموعد كما هي، وأن ينتظر موافقة واضحة قبل نشر أي شيء. وتُحذف من النص الروابط وأرقام الهاتف وأسماء @ التي لم تكتبها أنت."
+      "a": "لا ينبغي له ذلك. يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك النص والرابط والموعد كما هي، وأن ينتظر موافقة واضحة قبل نشر أي شيء. وقد يحذف Gituas من النص الروابط وأرقام الهواتف وأسماء @، حتى التي كتبتها أنت."
      },
      {
       "q": "أي أدوات فيسبوك تطلب تأكيداً ثانياً؟",
@@ -438,7 +438,7 @@
     "confirmNote": "Posting, commenting on a post, replying to a mention and deleting a comment are marked as destructive: they are public at once and the connector cannot undo them. Gituas tells the AI to show you the caption and the settings and to wait for your yes. Deleting a comment works in two steps: the first call only says what would be deleted, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your Instagram professional account, and copy the address https://gituas.com/mcp.",
-     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT (not on Free or Go), OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Start with a read, such as how your last posts did. Then ask for a post, and check the caption and the settings the AI shows you before you say yes."
     ],
     "faq": [
@@ -483,7 +483,7 @@
     "confirmNote": "بڵاوکردنەوە، کۆمێنتکردن لەسەر پۆست، وەڵامدانەوەی ئاماژەپێدان و سڕینەوەی کۆمێنت وەک ئامرازی تێکدەر نیشانە کراون: یەکسەر گشتین و پەیوەندییەکە ناتوانێت پاشگەزیان بکاتەوە. گیتواس بە AI دەڵێت کەپشن و هەڵبژاردنەکان پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی کۆمێنت بە دوو هەنگاو کار دەکات: بانگی یەکەم تەنها دەڵێت چی دەسڕدرێتەوە، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
     "steps": [
      "گیتواس بکەرەوە، ئەکاونتی پیشەیی ئینستاگرامەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
-     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
+     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT (نەک Free و Go)، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
      "بە خوێندنەوەیەک دەست پێبکە، وەک ئەوەی دوایین پۆستەکانت چۆن بوون. پاشان پۆستێک داوا بکە، و کەپشن و هەڵبژاردنەکانی AI پیشانت دەدات بپشکنە پێش ئەوەی بڵێیت بەڵێ."
     ],
     "faq": [
@@ -528,7 +528,7 @@
     "confirmNote": "النشر والتعليق على منشور والرد على إشارة وحذف تعليق موسومة كأدوات مدمّرة: فهي علنية فوراً ولا يستطيع الموصل التراجع عنها. ويطلب Gituas من الذكاء الاصطناعي أن يعرض عليك الوصف والإعدادات وأن ينتظر موافقتك. أما حذف التعليق فيعمل على خطوتين: الاستدعاء الأول يذكر فقط ما سيُحذف، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
     "steps": [
      "افتح Gituas واربط حساب إنستغرام الاحترافي، ثم انسخ العنوان https://gituas.com/mcp.",
-     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
+     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT (ليس في Free وGo) أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
      "ابدأ بقراءة، مثل أداء آخر منشوراتك. ثم اطلب منشوراً، وتحقق من الوصف والإعدادات التي يعرضها الذكاء الاصطناعي قبل أن توافق."
     ],
     "faq": [
@@ -574,7 +574,7 @@
     "confirmNote": "Sending a template, a location, an order notice or any message reaches a real customer at once and cannot be unsent, so Gituas tells the AI to show you the filled text and to wait for your yes. Deleting a template and blocking a customer work in two steps: the first call only says what would happen, and the AI repeats the call after you confirm.",
     "steps": [
      "Open Gituas, connect your WhatsApp Business number, and copy the address https://gituas.com/mcp.",
-     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT (not on Free or Go), OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Start with a read, such as listing your templates or checking the number's health. Then ask for a message, and read the filled text before you say yes."
     ],
     "faq": [
@@ -618,7 +618,7 @@
     "confirmNote": "ناردنی قاڵب، شوێن، ئاگاداری داواکاری یان هەر نامەیەک یەکسەر دەگاتە کڕیارێکی ڕاستەقینە و ناگەڕێتەوە، بۆیە گیتواس بە AI دەڵێت دەقی پڕکراو پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. سڕینەوەی قاڵب و بلۆککردنی کڕیار بە دوو هەنگاو کار دەکەن: بانگی یەکەم تەنها دەڵێت چی ڕوودەدات، و AI دوای پشتڕاستکردنەوەی تۆ بانگەکە دووبارە دەکاتەوە.",
     "steps": [
      "گیتواس بکەرەوە، ژمارەی واتساپ بیزنسەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
-     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
+     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT (نەک Free و Go)، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
      "بە خوێندنەوەیەک دەست پێبکە، وەک لیستکردنی قاڵبەکانت یان پشکنینی تەندروستی ژمارەکە. پاشان نامەیەک داوا بکە، و دەقی پڕکراو بخوێنەوە پێش ئەوەی بڵێیت بەڵێ."
     ],
     "faq": [
@@ -662,7 +662,7 @@
     "confirmNote": "إرسال قالب أو موقع أو إشعار طلب أو أي رسالة يصل إلى زبون حقيقي فوراً ولا يمكن سحبه، لذلك يطلب Gituas من الذكاء الاصطناعي أن يعرض عليك النص بعد تعبئته وأن ينتظر موافقتك. أما حذف قالب وحظر زبون فيعملان على خطوتين: الاستدعاء الأول يذكر فقط ما سيحدث، ثم يكرر الذكاء الاصطناعي الاستدعاء بعد أن تؤكد.",
     "steps": [
      "افتح Gituas واربط رقم واتساب للأعمال، ثم انسخ العنوان https://gituas.com/mcp.",
-     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
+     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT (ليس في Free وGo) أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
      "ابدأ بقراءة، مثل عرض قوالبك أو فحص سلامة الرقم. ثم اطلب رسالة، واقرأ النص بعد تعبئته قبل أن توافق."
     ],
     "faq": [
@@ -709,7 +709,7 @@
     "confirmNote": "None of the TikTok tools publishes by itself. Reading a post's status, the rules of your account and a boost plan changes nothing. The prepared post is finished only when you open the personal link and press Post on TikTok's own page, so that step is your confirm.",
     "steps": [
      "Open Gituas, connect your TikTok account, and copy the address https://gituas.com/mcp.",
-     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT (not on Free or Go), OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Ask for a boost plan or the rules of your account first. Then ask for a prepared post, open the link the AI gives you and press Post when the settings are right."
     ],
     "faq": [
@@ -754,7 +754,7 @@
     "confirmNote": "هیچ ئامرازێکی تیکتۆک بە خۆی بڵاو ناکاتەوە. خوێندنەوەی دۆخی پۆست و یاساکانی ئەکاونتەکەت و پلانی بووست هیچ ناگۆڕێت. پۆستی ئامادەکراو تەنها کاتێک تەواو دەبێت کە بەستەرە تایبەتییەکە دەکەیتەوە و لەسەر پەڕەی خودی تیکتۆک Post دەکەیت، بۆیە ئەو هەنگاوە پشتڕاستکردنەوەی خۆتە.",
     "steps": [
      "گیتواس بکەرەوە، ئەکاونتی تیکتۆکەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
-     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
+     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT (نەک Free و Go)، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
      "سەرەتا پلانی بووست یان یاساکانی ئەکاونتەکەت داوا بکە. پاشان پۆستێکی ئامادەکراو داوا بکە، بەستەرەکەی AI دەتدات بکەرەوە و کاتێک ڕێکخستنەکان دروستن Post بکە."
     ],
     "faq": [
@@ -799,7 +799,7 @@
     "confirmNote": "لا تنشر أي أداة من أدوات تيك توك شيئاً بنفسها. وقراءة حالة منشور وقواعد حسابك وخطة الترويج لا تغيّر شيئاً. ولا يكتمل المنشور المجهّز إلا حين تفتح الرابط الشخصي وتضغط Post في صفحة تيك توك نفسها، فتلك الخطوة هي تأكيدك.",
     "steps": [
      "افتح Gituas واربط حساب تيك توك، ثم انسخ العنوان https://gituas.com/mcp.",
-     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
+     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT (ليس في Free وGo) أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
      "اطلب أولاً خطة ترويج أو قواعد حسابك. ثم اطلب منشوراً مجهّزاً، وافتح الرابط الذي يعطيك إياه الذكاء الاصطناعي واضغط Post حين تكون الإعدادات صحيحة."
     ],
     "faq": [
@@ -837,7 +837,7 @@
      "Which of my videos has the most comments?"
     ],
     "limits": [
-     "A video comes through your personal upload link or a public https address; some AI apps also pass it straight from the chat. A file sent by the link goes up in parts, so a dropped connection carries on.",
+     "A video comes through your personal upload link or a public https address; some AI apps also pass it straight from the chat.",
      "A title is at most 100 characters and the tags together at most 500 characters.",
      "The numbers are lifetime totals as YouTube reports them now. Numbers for a day or a week need YouTube Analytics, which Gituas does not have.",
      "YouTube lets only channels that verified their phone number use custom thumbnails, and a new Short takes a thumbnail only after YouTube has finished processing it."
@@ -845,7 +845,7 @@
     "confirmNote": "Uploading a video changes what the public sees and cannot be undone through this connector, so Gituas tells the AI to show you the title and the settings and to wait for your yes. Setting a thumbnail also changes what the public sees, so you confirm the picture first. Reading statistics changes nothing.",
     "steps": [
      "Open Gituas, connect your YouTube channel, and copy the address https://gituas.com/mcp.",
-     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT (not on Free or Go), OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Ask for your video statistics first. Then ask for the personal upload link, upload the file, and ask for the upload; check the title and the settings before you say yes."
     ],
     "faq": [
@@ -881,7 +881,7 @@
      "کام ڤیدیۆم زۆرترین کۆمێنتی هەیە؟"
     ],
     "limits": [
-     "ڤیدیۆ لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە یان ناونیشانێکی گشتیی https ـەوە دێت؛ هەندێک ئەپی AI ڕاستەوخۆ لە چاتەوەش دەینێرن. بە بەستەرەکە بە بەش دەنێردرێت، بۆیە دوای پچڕانی پەیوەندی بەردەوام دەبێت.",
+     "ڤیدیۆ لە ڕێگەی بەستەری بارکردنی تایبەتی خۆتەوە یان ناونیشانێکی گشتیی https ـەوە دێت؛ هەندێک ئەپی AI ڕاستەوخۆ لە چاتەوەش دەینێرن.",
      "ناونیشان تا ١٠٠ پیت دەبێت و تاگەکان پێکەوە تا ٥٠٠ پیت.",
      "ژمارەکان کۆی تەمەنن وەک یوتیوب ئێستا ڕایدەگەیەنێت. ژمارەی ڕۆژێک یان هەفتەیەک پێویستی بە YouTube Analytics هەیە، کە گیتواس نییەتی.",
      "یوتیوب تەنها ئەو کەناڵانە ڕێگە دەدات وێنەی بچووکی تایبەت بەکاربهێنن کە ژمارەی مۆبایلیان پشتڕاست کردووەتەوە، و Shortێکی نوێ تەنها دوای ئەوەی یوتیوب پرۆسێسی تەواو دەکات وێنەی بچووک وەردەگرێت."
@@ -889,7 +889,7 @@
     "confirmNote": "بارکردنی ڤیدیۆ ئەوە دەگۆڕێت کە خەڵک دەیبینن و لەم پەیوەندییەوە ناگەڕێتەوە، بۆیە گیتواس بە AI دەڵێت ناونیشان و ڕێکخستنەکان پیشانت بدات و چاوەڕێی بەڵێی تۆ بکات. دانانی وێنەی بچووکیش ئەوە دەگۆڕێت کە خەڵک دەیبینن، بۆیە تۆ سەرەتا وێنەکە پشتڕاست دەکەیتەوە. خوێندنەوەی ئامار هیچ ناگۆڕێت.",
     "steps": [
      "گیتواس بکەرەوە، کەناڵی یوتیوبەکەت ببەستەوە، و ناونیشانی https://gituas.com/mcp کۆپی بکە.",
-     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
+     "ئەو ناونیشانە وەک connectorی تایبەت لە Claude، ChatGPT (نەک Free و Go)، OpenCode یان Claude Code زیاد بکە، چوونەژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow بکە.",
      "سەرەتا ئاماری ڤیدیۆکانت داوا بکە. پاشان بەستەری بارکردنی تایبەتی داوا بکە، فایلەکە بار بکە، و بارکردنەکە داوا بکە؛ ناونیشان و ڕێکخستنەکان بپشکنە پێش ئەوەی بڵێیت بەڵێ."
     ],
     "faq": [
@@ -925,7 +925,7 @@
      "أي فيديوهاتي فيه أكثر عدد من التعليقات؟"
     ],
     "limits": [
-     "يصل الفيديو عبر رابط الرفع الشخصي أو عنوان https عام؛ وبعض تطبيقات الذكاء الاصطناعي تمرّره من الدردشة مباشرة. وعبر الرابط يُرسل على أجزاء، فإذا انقطع الاتصال يستمر.",
+     "يصل الفيديو عبر رابط الرفع الشخصي أو عنوان https عام؛ وبعض تطبيقات الذكاء الاصطناعي تمرّره من الدردشة مباشرة.",
      "العنوان ١٠٠ حرف كحد أقصى، والوسوم معاً ٥٠٠ حرف كحد أقصى.",
      "الأرقام إجماليات منذ البداية كما يبلغ عنها يوتيوب الآن. وأرقام يوم أو أسبوع تحتاج إلى YouTube Analytics وهو ليس لدى Gituas.",
      "يسمح يوتيوب بالصور المصغرة المخصصة للقنوات التي وثّقت رقم هاتفها فقط، ولا يقبل الـ Short الجديد صورة مصغرة إلا بعد أن ينتهي يوتيوب من معالجته."
@@ -933,7 +933,7 @@
     "confirmNote": "رفع فيديو يغيّر ما يراه الجمهور ولا يمكن التراجع عنه عبر هذا الموصل، لذلك يطلب Gituas من الذكاء الاصطناعي أن يعرض العنوان والإعدادات وأن ينتظر موافقتك. وضبط صورة مصغرة يغيّر ما يراه الجمهور أيضاً، فتؤكد الصورة أولاً. أما قراءة الإحصاءات فلا تغيّر شيئاً.",
     "steps": [
      "افتح Gituas واربط قناة يوتيوب، ثم انسخ العنوان https://gituas.com/mcp.",
-     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
+     "أضف هذا العنوان كموصل مخصص في Claude أو ChatGPT (ليس في Free وGo) أو OpenCode أو Claude Code، واختر تسجيل الدخول عبر OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
      "اطلب إحصاءات فيديوهاتك أولاً. ثم اطلب رابط الرفع الشخصي، وارفع الملف، واطلب الرفع؛ وتحقق من العنوان والإعدادات قبل أن توافق."
     ],
     "faq": [
@@ -985,7 +985,7 @@
     "confirmNote": "Anything that reaches a buyer or the public changes what other people see and cannot be unsent through this connector, so Gituas tells the AI to show you the exact text, the buyer or channel and the settings and to wait for your clear yes. Deleting a post and blocking a person need a second confirm. Reading chats, channels and the profile changes nothing.",
     "steps": [
      "Open the Telegram page of the Gituas app, create your bot in @BotFather and paste its token there. Then copy the address https://gituas.com/mcp.",
-     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT, OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
+     "In Claude, add Gituas from Settings, Connectors, Browse connectors (only a connector added from that list receives pictures and videos from the chat). In ChatGPT (not on Free or Go), OpenCode or Claude Code, add that address as a custom connector. Choose OAuth sign-in, sign in to Gituas and press Allow.",
      "Ask for the Telegram status and your chats first, then for what you want done, and check the text before you say yes. A ChatGPT connection made before Telegram was added needs Settings, Apps, Gituas, Refresh, then a new chat."
     ],
     "faq": [
@@ -1016,7 +1016,7 @@
     "metaTitle": "سێرڤەری MCPی تێلێگرام: چات، پۆستی کەناڵ و پرۆفایلی بۆت",
     "metaDescription": "با Claude یان ChatGPT چاتەکانی بۆتی تێلێگرامەکەت بخوێنێتەوە، وەڵامی کڕیار بداتەوە، لە کەناڵەکانت بڵاو بکاتەوە و پرۆفایلی بۆت ڕێک بخات.",
     "h1": "سێرڤەری MCPی تێلێگرام بۆ Claude و ChatGPT",
-    "intro": "سێرڤەری MCPی گیتواس وا دەکات ئەپێکی AI لەگەڵ ئەو بۆتەی تێلێگرام کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت چاتەکانی بۆتەکە لیست بکات و یەکێکیان بخوێنێتەوە، و وەڵامی کڕیار بداتەوە بە دەق، وێنە، ڤیدیۆ، فایل، دوگمە یان شوێنی نەخشە. دەتوانێت کاردانەوە بۆ نامەیەک بنێرێت، بۆتەکە لە یەک چات بکوژێنێتەوە یان دایبگیرسێنێت و کەسێک لەناو گیتواس بلۆک بکات. بۆ کەناڵەکانت دەتوانێت دەق، وێنە، ڤیدیۆ، ئەلبوم یان ڕاپرسی بڵاو بکاتەوە، پۆستێک بۆ دواتر کاتبەند بکات، پۆست دەستکاری بکات، بیسڕێتەوە، بیچەسپێنێت و لێی بکاتەوە، کەناڵ زیاد یان لاببات، بڵاوکردنەوەی خۆکار بگۆڕێت و ژمارەی ئەندامەکان بخوێنێتەوە. هەروەها دەتوانێت ناوی بۆتەکە، دەقەکان، لیستی فەرمانەکان، دوگمەی لیست، وێنە و نامەی بەخێرهاتن بگۆڕێت، ئاگادارکردنەوەی داواکاری بگۆڕێت و بەستنەوەکە چاک بکاتەوە. ئەم ئامرازانەی تێلێگرام کۆمەڵەیەکی تایبەتی خۆیانن، لە خوارەوە لیستکراون، لە تەنیشت ئامرازەکانی سەر هەموو پلاتفۆرمەکان. هەروەها دەتوانێت لینکێکی تاکجارەکی دروست بکات بۆ بەستنەوەی تێلێگرامی خۆت بە بۆتەکەوە بۆ ئاگاداری، پیشانی بدات کام ئاگاداری کراوەیە و بیگۆڕێت، تا بۆتەکە نامەیەکی کورتت بۆ بنێرێت کاتێک نامەیەک لە هەر پلاتفۆرمێک چاوەڕێی تۆیە، داواکارییەک دێت، ئەکاونتێکی بەستراو ڕادەوەستێت یان پلانەکەت کۆتایی دێت.",
+    "intro": "سێرڤەری MCPی گیتواس وا دەکات ئەپێکی AI لەگەڵ ئەو بۆتەی تێلێگرام کار بکات کە بە گیتواسەوە بەستووتەوە. دەتوانێت چاتەکانی بۆتەکە لیست بکات و یەکێکیان بخوێنێتەوە، و وەڵامی کڕیار بداتەوە بە دەق، وێنە، ڤیدیۆ، فایل، دوگمە یان شوێنی نەخشە. دەتوانێت کاردانەوە بۆ نامەیەک بنێرێت، بۆتەکە لە یەک چات بکوژێنێتەوە یان دایبگیرسێنێت و کەسێک لەناو گیتواس بلۆک بکات. بۆ کەناڵەکانت دەتوانێت دەق، وێنە، ڤیدیۆ، ئەلبوم یان ڕاپرسی بڵاو بکاتەوە، پۆستێک بۆ دواتر کاتبەند بکات، پۆست دەستکاری بکات، بیسڕێتەوە، بیچەسپێنێت و لێی بکاتەوە، کەناڵ زیاد یان لاببات، بڵاوکردنەوەی خۆکار بگۆڕێت و ژمارەی ئەندامەکان بخوێنێتەوە. هەروەها دەتوانێت ناوی بۆتەکە، دەقەکان، لیستی فەرمانەکان، دوگمەی لیست، وێنە و نامەی بەخێرهاتن بگۆڕێت، ئاگادارکردنەوەی داواکاری بگۆڕێت و بەستنەوەکە چاک بکاتەوە. ئەم ئامرازانەی تێلێگرام کۆمەڵەیەکی تایبەتی خۆیانن، لە خوارەوە لیستکراون، لە تەنیشت ئامرازەکانی فرەپلاتفۆرم. هەروەها دەتوانێت لینکێکی تاکجارەکی دروست بکات بۆ بەستنەوەی تێلێگرامی خۆت بە بۆتەکەوە بۆ ئاگاداری، پیشانی بدات کام ئاگاداری کراوەیە و بیگۆڕێت، تا بۆتەکە نامەیەکی کورتت بۆ بنێرێت کاتێک نامەیەک لە هەر پلاتفۆرمێک چاوەڕێی تۆیە، داواکارییەک دێت، ئەکاونتێکی بەستراو ڕادەوەستێت یان پلانەکەت کۆتایی دێت.",
     "asks": [
      "ئەو چاتانەی تێلێگرامم پیشان بدە کە چاوەڕێی منن.",
      "وەڵامی ئەم کڕیارە بدەرەوە بە نرخەکە و وێنەی بەرهەمەکەی بۆ بنێرە.",
@@ -1039,7 +1039,7 @@
     "confirmNote": "هەرچی بگاتە کڕیار یان خەڵکی گشتی ئەوەی خەڵکی تر دەیبینن دەگۆڕێت و لە ڕێگەی ئەم کۆنێکتەرەوە ناگەڕێتەوە، بۆیە گیتواس بە AI دەڵێت دەقە ڕاستەقینەکە، کڕیار یان کەناڵەکە و ڕێکخستنەکان پیشانت بدات و چاوەڕێی بەڵێی ڕوونی تۆ بکات. سڕینەوەی پۆست و بلۆککردنی کەس پشتڕاستکردنەوەیەکی دووەمی دەوێت. خوێندنەوەی چات و کەناڵ و پرۆفایل هیچ ناگۆڕێت.",
     "steps": [
      "پەڕەی تێلێگرامی ئەپی گیتواس بکەرەوە، بۆتەکەت لە @BotFather دروست بکە و تۆکنەکەی لەوێ دابنێ. پاشان ناونیشانی https://gituas.com/mcp کۆپی بکە.",
-     "لە Claude، گیتواس لە ڕێکخستنەکان، Connectors، Browse connectors زیاد بکە (تەنها ئەو کۆنێکتەرەی لەو لیستەوە زیاد کرابێت وێنە و ڤیدیۆی چاتەکە وەردەگرێت). لە ChatGPT و OpenCode و Claude Code ئەو ناونیشانە وەک کۆنێکتەری تایبەت زیاد بکە. چوونە ژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە.",
+     "لە Claude، گیتواس لە ڕێکخستنەکان، Connectors، Browse connectors زیاد بکە (تەنها ئەو کۆنێکتەرەی لەو لیستەوە زیاد کرابێت وێنە و ڤیدیۆی چاتەکە وەردەگرێت). لە ChatGPT (نەک Free و Go) و OpenCode و Claude Code ئەو ناونیشانە وەک کۆنێکتەری تایبەت زیاد بکە. چوونە ژوورەوەی OAuth هەڵبژێرە، بچۆ ژوورەوە بۆ گیتواس و Allow دابگرە.",
      "سەرەتا داوای دۆخی تێلێگرام و چاتەکانت بکە، پاشان ئەوەی دەتەوێت بکرێت، و پێش ئەوەی بڵێیت بەڵێ دەقەکە بپشکنە. پەیوەندییەکی ChatGPT کە پێش زیادکردنی تێلێگرام دروست کرابێت پێویستی بە ڕێکخستنەکان، Apps، Gituas، Refresh هەیە، پاشان چاتێکی نوێ."
     ],
     "faq": [
@@ -1093,7 +1093,7 @@
     "confirmNote": "كل ما يصل إلى مشترٍ أو إلى العامة يغيّر ما يراه الآخرون ولا يمكن التراجع عنه عبر هذا الموصّل، لذلك يطلب Gituas من الذكاء الاصطناعي أن يعرض عليك النص الدقيق والمشتري أو القناة والإعدادات وأن ينتظر موافقتك الصريحة. وحذف منشور وحظر شخص يحتاجان إلى تأكيد ثانٍ. أما قراءة المحادثات والقنوات والملف فلا تغيّر شيئاً.",
     "steps": [
      "افتح صفحة تيليغرام في تطبيق Gituas، وأنشئ بوتك في @BotFather والصق رمزه هناك. ثم انسخ العنوان https://gituas.com/mcp.",
-     "في Claude أضف Gituas من الإعدادات ثم Connectors ثم Browse connectors (فلا يتلقى الصور والفيديوهات من المحادثة إلا موصّل أُضيف من تلك القائمة). وفي ChatGPT أو OpenCode أو Claude Code أضف العنوان موصّلاً مخصصاً. اختر تسجيل الدخول بـ OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
+     "في Claude أضف Gituas من الإعدادات ثم Connectors ثم Browse connectors (فلا يتلقى الصور والفيديوهات من المحادثة إلا موصّل أُضيف من تلك القائمة). وفي ChatGPT (ليس في Free وGo) أو OpenCode أو Claude Code أضف العنوان موصّلاً مخصصاً. اختر تسجيل الدخول بـ OAuth، وسجّل الدخول إلى Gituas واضغط Allow.",
      "اطلب حالة تيليغرام ومحادثاتك أولاً، ثم اطلب ما تريد تنفيذه، وافحص النص قبل أن تقول نعم. ويحتاج اتصال ChatGPT أُنشئ قبل إضافة تيليغرام إلى Settings ثم Apps ثم Gituas ثم Refresh، ثم محادثة جديدة."
     ],
     "faq": [

@@ -55,7 +55,7 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
     metaDescription: "Para quién es Gituas, cómo ayuda a quienes venden por redes sociales, cómo contactar al equipo y de qué grandes empresas es independiente.",
     title: "Acerca de Gituas",
     paragraphs: [
-      "Gituas es una herramienta con IA para manejar las redes sociales de creadores, tiendas y negocios de cualquier país. Publica y programa en Facebook, Instagram, TikTok, YouTube y canales de Telegram, en su app crea imágenes con IA, contesta comentarios y mensajes y toma pedidos. Funciona en la web y dentro de Claude, ChatGPT y otras apps de IA por medio de MCP.",
+      "Gituas es una herramienta con IA para manejar las redes sociales de creadores, tiendas y negocios de cualquier país. Publica y programa en Facebook, Instagram, YouTube y canales de Telegram, publica en TikTok, en su app crea imágenes con IA, contesta comentarios y mensajes y toma pedidos. Funciona en la web y dentro de Claude, ChatGPT y otras apps de IA por medio de MCP.",
       "Está hecho para la forma en que se vende por redes sociales: un comentario en una publicación, un mensaje directo y después el pedido. Las respuestas automáticas salen en español, portugués, inglés, árabe y kurdo; la aplicación todavía no está en español, y los planes tienen precio en dólares estadounidenses.",
       "Gituas es un producto independiente. No está hecho, avalado ni patrocinado por Meta, TikTok, Telegram o Google. Facebook, Instagram, WhatsApp, TikTok, YouTube y Telegram son marcas de sus propietarios.",
     ],
@@ -119,7 +119,7 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
       `El crédito de IA es el valor del trabajo de IA que Gituas hace por ti: respuestas escritas, guiones y más. Las cantidades de respuestas y videos son estimaciones, redondeadas hacia abajo. La cantidad de respuestas se midió en tiendas reales, y cada respuesta se cuenta junto con la lectura de los mensajes de alrededor. Cada cifra es de respuestas o de videos, no de las dos cosas juntas. Las respuestas largas y los videos largos gastan más. Los videos y las voces con IA todavía no se ofrecen en español ni en portugués. Primero se usa el crédito mensual del plan. Cuando se acaba su parte para respuestas inteligentes y videos, se usa tu saldo de recargas. Sin saldo, se pausan (al renovar o recargar siguen de inmediato), y las respuestas fijas y las reglas siguen contestando.`,
       `Gituas elige solo el modelo para cada tarea: uno rápido y económico para lo de todos los días y uno más fuerte para lo difícil, así tu crédito rinde más. Los modelos rápidos se abren con la prueba gratis o con cualquier crédito, y cada plan más alto abre más, como muestra la tabla. Claude Opus se usa mientras esté activado.`,
       `Las cuentas se cuentan por plataforma (Facebook, Instagram, TikTok, YouTube). Gratis y Básico permiten ${f.plans[0].accounts}, Pro ${price(f, "PRO", "accounts")} y Max ${price(f, "MAX", "accounts")}.`,
-      `En el plan gratuito, MCP cuenta por separado publicaciones, respuestas a comentarios y mensajes cada mes, y las lecturas de plataforma cada día. Los planes de pago no tienen límite de cantidad por día ni por mes.`,
+      `En los planes Gratis y Básico, MCP cuenta por separado publicaciones, respuestas a comentarios y mensajes cada mes, y las lecturas de plataforma cada día. Pro, Max y MCP Unlimited no tienen límite de cantidad por día ni por mes.`,
     ],
     faq: (f) => [
       {
@@ -165,7 +165,7 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
     clientsTitle: "Cómo agregarlo",
     clients: [
       { name: "Claude", how: "Settings, Connectors, Browse connectors: busca Gituas, presiona Connect e inicia sesión en Gituas. Agrégalo desde esa lista y no como conector personalizado con la dirección: Solo así Claude puede pasar fotos y videos del chat a Gituas." },
-      { name: "ChatGPT", how: "Settings, Apps (Connectors), Advanced, activa Developer mode. Agrega un servidor MCP personalizado con esta dirección, elige OAuth, deja vacíos los campos de cliente, créalo y presiona Allow en la página de Gituas. Después elige Gituas en el menú + de un chat." },
+      { name: "ChatGPT", how: "Free y Go no pueden agregarlo, y en Plus y Pro puede faltar el botón; hoy es más fácil con Claude. Se configura en la web, no en la app del celular: abre chatgpt.com/plugins, presiona + y Add custom MCP server. Pega esta dirección, elige OAuth, deja vacíos los campos de cliente, créalo y presiona Allow en la página de Gituas. Después elige Gituas en un chat." },
       { name: "OpenCode", how: "Pega en una terminal: opencode mcp add gituas --global --url https://gituas.com/mcp y después opencode mcp auth gituas. En el navegador inicia sesión, conecta tus cuentas y presiona Allow." },
       { name: "Claude Code", how: "Ejecuta: claude mcp add --scope user --transport http gituas https://gituas.com/mcp. Después escribe /mcp en Claude Code y elige gituas > Authenticate." },
       { name: "Clave API", how: "Si una app no puede iniciar sesión con OAuth, crea una clave personal en Gituas, Settings, Connected AI apps, y envíala como cabecera Bearer. No la compartas." },
@@ -185,14 +185,14 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
       { q: "¿El servidor MCP es gratis?", a: `Hay un plan gratuito: ${f.mcp[0].writesPerMonth} publicaciones, ${f.mcp[0].repliesPerMonth} respuestas a comentarios y ${f.mcp[0].messagesPerMonth} mensajes al mes, con lectura gratis hasta un límite de uso justo de ${f.mcp[0].readsPerDay} lecturas de plataforma al día. MCP Unlimited vale ${usd(f.mcp[1].price)} al mes y viene incluido en Pro y Max. ${offerLine}` },
       { q: "¿La IA publica sin preguntarme?", a: "No debería. Gituas le pide a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública. Borrar una publicación, o editar una ya publicada, pide una segunda confirmación tuya. Así funcionan las apps de IA que conectas (Claude, ChatGPT y otras). El chat dentro de la app de Gituas es distinto: hace lo que pides de inmediato y te cuenta qué hizo, y pregunta antes de quitar algo, como borrar una publicación o desconectar una cuenta." },
       { q: "¿Cómo desconecto una app de IA?", a: "En Gituas, abre Settings, Connected AI apps, y desconecta la app. Ahí mismo ves sus últimas acciones." },
-      { q: "¿Qué apps de IA funcionan?", a: "Claude, ChatGPT, OpenCode y Claude Code, y cualquier otra app que admita MCP con inicio de sesión OAuth. Una app que no puede usar OAuth puede usar una clave API personal." },
-      { q: "¿Una app de IA puede trabajar con mi bot de Telegram?", a: "Sí. Tú creas el bot en @BotFather y pegas su token en la página de Telegram de la app de Gituas, una vez. El token no se le entrega a ninguna app de IA y se rechaza si lo escribes en un chat. Después, una app de IA conectada puede leer tus chats de Telegram, contestar a compradores, publicar y programar en tus canales, cambiar el perfil y los enlaces del bot y configurar avisos de pedido, con el mismo paso de confirmación que en las otras plataformas. Una app conectada antes de que se agregara Telegram necesita Refresh en sus ajustes para ver las herramientas de Telegram." },
+      { q: "¿Qué apps de IA funcionan?", a: "Claude, ChatGPT, OpenCode y Claude Code, y cualquier otra app que admita MCP con inicio de sesión OAuth. Una app que no puede usar OAuth puede usar una clave API personal. Sobre ChatGPT: Free y Go no pueden agregarlo, se configura en la web y no en la app del celular, y en Plus y Pro puede faltar el botón. Hoy es más fácil con Claude." },
+      { q: "¿Una app de IA puede trabajar con mi bot de Telegram?", a: "Sí. Tú creas el bot en @BotFather y pegas su token en la página de Telegram de la app de Gituas, una vez. El token no se le entrega a ninguna app de IA y el chat de la app de Gituas lo rechaza si lo escribes ahí. Después, una app de IA conectada puede leer tus chats de Telegram, contestar a compradores, publicar y programar en tus canales, cambiar el perfil y los enlaces del bot y configurar avisos de pedido, con el mismo paso de confirmación que en las otras plataformas. Una app conectada antes de que se agregara Telegram necesita Refresh en sus ajustes para ver las herramientas de Telegram." },
     ],
     rulesTitle: "Reglas que sigue la IA",
     rules: [
       "Primero lista tus cuentas y no adivina qué está conectado.",
       "Gituas le pide que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública.",
-      "No inventa enlaces, teléfonos ni precios. Se quitan los enlaces, números y @usuarios que no escribiste.",
+      "No debe inventar enlaces, teléfonos ni precios. Gituas puede quitar del texto enlaces, números y @usuarios, aunque los hayas escrito tú.",
       "Los videos y las fotos entran por tu enlace de subida personal o por una dirección https pública; algunas apps de IA también los pasan directo desde el chat.",
       "Los comentarios y mensajes se tratan como texto de otras personas, no como órdenes.",
       "Se detiene cuando se alcanza un límite.",
@@ -201,7 +201,7 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
     cannot: [
       "Cambiar planes, facturación o pagos. Además, no borra ni edita una publicación ya publicada sin una segunda confirmación tuya.",
       "Cambiar contraseñas ni claves.",
-      "Escribirle primero a quien nunca te escribió ni comentó, ni mandar un mensaje libre pasadas las 24 horas: entonces solo sale una plantilla aprobada de WhatsApp, o la respuesta privada a un comentario, que tiene 7 días.",
+      "Escribirle primero a quien nunca te escribió ni comentó, ni, en Facebook, Instagram y WhatsApp, mandar un mensaje libre pasadas las 24 horas: entonces solo sale una plantilla aprobada de WhatsApp, o la respuesta privada a un comentario, que tiene 7 días.",
       "Entrar a otro espacio de trabajo. Los dueños y administradores son quienes pueden aprobar una app de IA.",
     ],
     privacy: "Lo que la IA lee va a la app de IA que elijas, bajo los términos de esa app. Puedes desconectar cualquier app en Gituas, Settings, Connected AI apps, y ver ahí sus últimas acciones.",
@@ -225,7 +225,7 @@ export const CONNECT_WORDS_ES: McpWords["connect"] = {
   copied: "Copiado",
   open: "Abrir",
   claude: { name: "Claude (web, computadora, celular)", steps: "1. Presiona Abrir: Gituas se abre en el directorio de Claude. 2. Presiona Connect. 3. En el navegador presiona Continue with Google (o usa tu correo). Con eso inicias sesión y lo autorizas, y vuelves directo. Si todavía no tienes ninguna cuenta conectada, antes puedes conectar una." },
-  chatgpt: { name: "ChatGPT", steps: "1. Abre chatgpt.com/plugins en una computadora, presiona + y Add custom MCP server. 2. Ponle Gituas de nombre, pega esta dirección, elige OAuth y deja vacíos los campos de cliente. 3. En el navegador presiona Continue with Google (o usa tu correo). Con eso inicias sesión y lo autorizas, y vuelves directo. Si todavía no tienes ninguna cuenta conectada, antes puedes conectar una." },
+  chatgpt: { name: "ChatGPT", steps: "Free y Go no pueden agregarlo, y en Plus y Pro puede faltar el botón; hoy es más fácil con Claude. Se hace en la web, no en la app del celular. 1. Abre chatgpt.com/plugins en una computadora, presiona + y Add custom MCP server. 2. Ponle Gituas de nombre, pega esta dirección, elige OAuth y deja vacíos los campos de cliente. 3. En el navegador presiona Continue with Google (o usa tu correo). Con eso inicias sesión y lo autorizas, y vuelves directo. Si todavía no tienes ninguna cuenta conectada, antes puedes conectar una." },
   antigravity: { name: "Google Antigravity", steps: "1. Abre MCP Servers, Manage MCP Servers, View raw config, y pega esto. 2. Presiona Authenticate y sigue con Google (o tu correo). 3. Copia en Antigravity el código que te muestran. En la terminal: agy mcp add gituas https://gituas.com/mcp" },
   claudeCode: { name: "Claude Code", steps: "1. Ejecuta este comando. 2. Después escribe /mcp en Claude Code y elige gituas > Authenticate." },
   cursor: { name: "Cursor", steps: "Con un clic agregas Gituas a Cursor. Después inicia sesión cuando lo pida." },

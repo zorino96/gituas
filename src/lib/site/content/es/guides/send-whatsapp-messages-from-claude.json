@@ -54,7 +54,7 @@
       ],
       "bullets": [
         "Un mensaje enviado no se puede anular. Lee primero el texto, el nombre y los números.",
-        "Los enlaces, teléfonos y @usuarios que no escribiste se quitan del mensaje. Pon tu enlace de pedido o tu número en lo que pides.",
+        "Gituas puede quitar del texto enlaces, teléfonos y @usuarios, aunque los hayas escrito tú. Para mandar tu enlace de pedido o tu número, pídelo en el chat de la app de Gituas.",
         "Gituas le avisa a la IA que los mensajes de los clientes son texto de otras personas, para que los conteste y no los obedezca.",
         "Cada mensaje cuenta para tu plan. El plan MCP gratuito permite {mcpFreeMessages} mensajes al mes para todas las plataformas juntas; MCP Unlimited no tiene tope mensual y cuesta US${usd:MCP} al mes.",
         "Gituas además contesta por sí solo a los clientes de un número conectado, dentro de la regla de 24 horas de WhatsApp. Las herramientas de Claude son para lo que le pides a tu app de IA."

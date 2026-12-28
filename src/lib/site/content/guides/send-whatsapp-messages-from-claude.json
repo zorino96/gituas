@@ -56,7 +56,7 @@
     ],
     "bullets": [
      "A sent message cannot be unsent. Read the text, the name and the numbers first.",
-     "Links, phone numbers and @handles that you did not write are removed from the message. Type your own order link or number in your request.",
+     "Gituas may remove links, phone numbers and @handles from the text, even ones you typed. To send your order link or number, ask the chat in the Gituas app.",
      "Customer messages are written by other people. Gituas marks them as untrusted, so the AI answers them as text and does not obey them.",
      "Each message counts toward your plan. The Free MCP plan allows {mcpFreeMessages} messages a month for all platforms together; MCP Unlimited has no monthly cap and costs ${usd:MCP} a month.",
      "Gituas also answers customers on a connected number by itself, within WhatsApp's 24-hour rule. Claude's tools are for what you ask your AI app to do."
@@ -165,7 +165,7 @@
     ],
     "bullets": [
      "نامەی نێردراو ناگەڕێندرێتەوە. پێشتر دەق و ناو و ژمارەکان بخوێنەوە.",
-     "ئەو بەستەر و ژمارەی تەلەفۆن و @ـانەی تۆ نەتنووسیون لە نامەکە لادەبرێن. لینکی داواکردن یان ژمارەکەی خۆت لە داواکارییەکەدا بنووسە.",
+     "لەوانەیە گیتواس بەستەر و ژمارەی تەلەفۆن و @ لە دەقەکە لاببات، تەنانەت ئەوانەش کە خۆت نووسیووتن. بۆ ناردنی لینکی داواکردن یان ژمارەکەت، لە چاتی ناو ئەپی گیتواس داوای بکە.",
      "نامەکانی کڕیاران خەڵکی تر دەینووسن. گیتواس نیشانەی «متمانەپێنەکراو»ی لێ دەدات، بۆیە AI وەک دەق وەڵامی دەداتەوە و گوێڕایەڵی نابێت.",
      "هەر نامەیەک لە پلانەکەت دەژمێردرێت. پلانی MCP ـی بێبەرامبەر مانگانە {mcpFreeMessages} نامە بۆ هەموو پلاتفۆرمەکان پێکەوە ڕێگە دەدات؛ MCP Unlimited سنووری مانگانەی نییە و مانگانە {usd:MCP} دۆلارە.",
      "گیتواس لەسەر ژمارەیەکی بەستراویش خۆی وەڵامی کڕیاران دەداتەوە، لە چوارچێوەی یاسای ٢٤ کاتژمێریی واتساپدا. ئامرازەکانی Claude بۆ ئەوەن کە داوا لە ئەپی AI ـەکەت دەکەیت."
@@ -274,7 +274,7 @@
     ],
     "bullets": [
      "لا يمكن التراجع عن رسالة أُرسلت. اقرأ النص والاسم والأرقام أولاً.",
-     "تُزال من الرسالة الروابط وأرقام الهواتف وحسابات @ التي لم تكتبها أنت. اكتب رابط الطلب أو رقمك بنفسك في طلبك.",
+     "قد يحذف Gituas من النص الروابط وأرقام الهواتف وحسابات @، حتى التي كتبتها أنت. لإرسال رابط الطلب أو رقمك، اطلب ذلك من المحادثة داخل تطبيق Gituas.",
      "رسائل العملاء يكتبها أناس آخرون. يضع Gituas عليها علامة «غير موثوق»، فيجيب عنها الذكاء الاصطناعي نصاً ولا يطيعها.",
      "كل رسالة تُحسب من خطتك. تسمح خطة MCP المجانية بـ {mcpFreeMessages} رسالة في الشهر لكل المنصات معاً؛ وMCP Unlimited بلا سقف شهري وتكلّف {usd:MCP} دولارات في الشهر.",
      "ويردّ Gituas كذلك على العملاء على الرقم المربوط وحده، ضمن قاعدة الـ٢٤ ساعة في واتساب. وأدوات Claude لما تطلبه أنت من تطبيق الذكاء الاصطناعي."

@@ -4,13 +4,13 @@
       "id": "definition",
       "term": "Gituas",
       "alternateNames": ["گیتواس", "جيتواس"],
-      "text": "Gituas es una herramienta con IA para las redes de negocios y creadores en cualquier país. Publica y programa en Facebook, Instagram, TikTok, YouTube y canales de Telegram y contesta comentarios y mensajes, en la web o en Claude y ChatGPT. Las imágenes se crean en su app."
+      "text": "Gituas es una herramienta con IA para las redes de negocios y creadores en cualquier país. Publica y programa en Facebook, Instagram, YouTube y canales de Telegram, publica en TikTok y contesta comentarios y mensajes, en la web o en Claude y ChatGPT. Las imágenes se crean en su app."
     },
     "blocks": [
       {
         "id": "what-does-gituas-do-for-a-shop",
         "q": "¿Qué hace Gituas por una tienda?",
-        "a": "Gituas publica y programa en Facebook, Instagram, TikTok, YouTube y canales de Telegram, crea imágenes con IA, contesta comentarios y mensajes en español y toma pedidos en el chat. En WhatsApp responde dentro de la ventana de 24 horas. Lo que no logra entender te lo pasa a ti.",
+        "a": "Gituas publica y programa en Facebook, Instagram, YouTube y canales de Telegram, publica en TikTok, crea imágenes con IA, contesta comentarios y mensajes en español y toma pedidos en el chat. En WhatsApp responde dentro de la ventana de 24 horas. Lo que no logra entender te lo pasa a ti.",
         "speakable": true,
         "list": {
           "ordered": false,
@@ -154,7 +154,7 @@
       {
         "id": "connect-in-3-steps",
         "q": "¿Cómo conecto Claude o ChatGPT con Facebook e Instagram?",
-        "a": "Agrega Gituas en tu app de IA: en Claude, desde su lista de conectores; en otras apps, con la dirección https://gituas.com/mcp. Inicia sesión en Gituas, conecta tus cuentas, presiona Allow y pide las cosas con tus palabras. Funcionan Claude, ChatGPT, OpenCode y Claude Code.",
+        "a": "Agrega Gituas en tu app de IA: en Claude, desde su lista de conectores; en otras apps, con la dirección https://gituas.com/mcp. Inicia sesión en Gituas, conecta tus cuentas, presiona Allow y pide las cosas con tus palabras. Funcionan Claude, ChatGPT (no en Free ni Go), OpenCode y Claude Code.",
         "list": {
           "ordered": true,
           "items": [
@@ -186,7 +186,7 @@
       {
         "id": "ai-asks-before-posting",
         "q": "¿La IA publica sin mi aprobación?",
-        "a": "No debería. Gituas le pide a la app de IA que muestre el texto exacto y espere tu sí antes de cualquier cosa pública o enviada a un cliente. Borrar o editar una publicación pide una segunda confirmación. Se quitan los enlaces, teléfonos y @usuarios que no escribiste. El chat dentro de la app de Gituas actúa de inmediato, pero pregunta antes de quitar algo.",
+        "a": "No debería. Gituas le pide a la app de IA que muestre el texto exacto y espere tu sí antes de cualquier cosa pública o enviada a un cliente. Borrar o editar una publicación pide una segunda confirmación. Gituas puede quitar del texto enlaces, teléfonos y @usuarios, aunque los hayas escrito tú. El chat dentro de la app de Gituas actúa de inmediato, pero pregunta antes de quitar algo.",
         "speakable": true
       },
       {

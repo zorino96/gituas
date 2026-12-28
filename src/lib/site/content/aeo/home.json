@@ -9,13 +9,13 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "Gituas is an AI social media manager for businesses and creators in any country. It posts and schedules to Facebook, Instagram, TikTok, YouTube and Telegram channels and answers comments and messages, on the web or inside Claude and ChatGPT. AI pictures and video ads are made in the Gituas app."
+   "text": "Gituas is an AI social media manager for businesses and creators anywhere. It posts and schedules to Facebook, Instagram, YouTube and Telegram channels, posts to TikTok and answers comments and messages, on the web or inside Claude and ChatGPT. AI pictures and video ads are made in the Gituas app."
   },
   "blocks": [
    {
     "id": "what-does-gituas-do-for-a-shop",
     "q": "What does Gituas do for a shop?",
-    "a": "Gituas posts and schedules to a shop's Facebook, Instagram, TikTok, YouTube and Telegram channels, makes video ads and pictures with AI, answers comments and messages in English, Arabic and Kurdish, and takes orders in the chat. It replies on WhatsApp inside the 24-hour window. Anything it cannot make out goes to you.",
+    "a": "Gituas posts and schedules to a shop's Facebook, Instagram, YouTube and Telegram channels, posts to TikTok, makes video ads and pictures with AI, answers comments and messages in English, Arabic and Kurdish, and takes orders in the chat. It replies on WhatsApp inside the 24-hour window. Anything it cannot make out goes to you.",
     "speakable": true,
     "list": {
      "ordered": false,
@@ -68,7 +68,7 @@
    "alternateNames": [
     "Gituas"
    ],
-   "text": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و تیکتۆک و یوتیوب و کەناڵەکانی تێلێگرام پۆست دەکات و کاتبەندی دەکات، وێنە و ڤیدیۆی ڕیکلام بە AI دروست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، لە کوردیی پیتی لاتینیش تێدەگات، و پارەدان بە Wayl ـە."
+   "text": "گیتواس بەڕێوەبەری سۆشیاڵ میدیای زیرەکیی دەستکردە بۆ بزنس و دروستکەرانی ناوەڕۆک، و لە هەموو وڵاتێکدا کار دەکات. لە فەیسبووک و ئینستاگرام و یوتیوب و کەناڵەکانی تێلێگرام پۆست دەکات و کاتبەندی دەکات، لە تیکتۆکیش پۆست دەکات، وەڵامی کۆمێنت و نامەکان دەداتەوە، و داواکارییەکان کۆدەکاتەوە. وێنە و ڤیدیۆی ڕیکلامی AI تەنها لەناو ئەپی گیتواس و بە پلانی پارەدار دروست دەکرێن. گیتواس لەناو ئەپەکە و لەناو Claude و ChatGPT یشدا کار دەکات، و لە واتساپ لەناو پەنجەرەی ٢٤ کاتژمێریدا وەڵام دەداتەوە. بە سۆرانی، بادینی، عەرەبی و ئینگلیزی وەڵام دەداتەوە، لە کوردیی پیتی لاتینیش تێدەگات، و پارەدان بە Wayl ـە."
   },
   "blocks": [
    {
@@ -128,7 +128,7 @@
     "جيتواس",
     "گیتواس"
    ],
-   "text": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام وتيك توك ويوتيوب وقنوات تيليغرام، وينتج صوراً وإعلانات فيديو بالذكاء الاصطناعي، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة."
+   "text": "Gituas مدير وسائل تواصل اجتماعي بالذكاء الاصطناعي للأعمال وصنّاع المحتوى، ويعمل في أي بلد. ينشر ويجدول على فيسبوك وإنستغرام ويوتيوب وقنوات تيليغرام، وينشر على تيك توك، ويردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات. أما صور وإعلانات الفيديو بالذكاء الاصطناعي فتُصنع داخل تطبيق Gituas وفي الخطط المدفوعة. يعمل على الويب وداخل Claude وChatGPT، وعلى واتساب يردّ ضمن نافذة الـ٢٤ ساعة."
   },
   "blocks": [
    {

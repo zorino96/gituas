@@ -61,7 +61,7 @@
       ],
       "bullets": [
         "Una respuesta pública es pública al instante y el conector no puede deshacerla. Si tienes que corregir algo, edita la respuesta de tu página.",
-        "Los enlaces, teléfonos y @usuarios que no escribiste se quitan. Pon tu enlace de pedido o tu número en lo que le pides.",
+        "Gituas puede quitar del texto enlaces, teléfonos y @usuarios, aunque los hayas escrito tú. Para mandar tu enlace de pedido o tu número, pídelo en el chat de la app de Gituas.",
         "Claude no vigila la página. Para respuestas que salgan de día y de noche, usa las respuestas automáticas de Gituas."
       ]
     }

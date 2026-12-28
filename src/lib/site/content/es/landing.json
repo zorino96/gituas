@@ -2,8 +2,8 @@
   "metaTitle": "Gituas: responde “¿precio?” en Instagram y toma pedidos",
   "metaDescription": "Contesta automáticamente comentarios y mensajes en Instagram y Facebook cuando preguntan el precio, toma pedidos y programa publicaciones. Plan gratis.",
   "h1": "Gituas, un asistente de IA para tus cuentas de Facebook, Instagram, TikTok, YouTube, WhatsApp y Telegram",
-  "lead": "Gituas es una herramienta con IA para manejar las redes sociales de tu negocio o de tu marca personal. Publica y programa en Facebook, Instagram, TikTok, YouTube y canales de Telegram, crea imágenes con IA, contesta comentarios y mensajes en español y toma pedidos. Úsala en la web o pídele a Claude o a ChatGPT que escriban tu publicación, la programen y contesten tus comentarios. Cuando alguien comenta “¿precio?”, Gituas le deja una respuesta pública corta y le manda el precio y los detalles por mensaje directo. Suele tardar más o menos medio minuto, también de madrugada.",
-  "definition": "Gituas es una herramienta con IA para manejar las redes sociales de negocios y creadores en cualquier país. Publica y programa en Facebook, Instagram, TikTok, YouTube y canales de Telegram, contesta comentarios y mensajes y toma pedidos; en su app crea imágenes publicitarias. Funciona en la web y dentro de Claude y ChatGPT. En WhatsApp responde dentro de la ventana de 24 horas.",
+  "lead": "Gituas es una herramienta con IA para manejar las redes sociales de tu negocio o de tu marca personal. Publica y programa en Facebook, Instagram, YouTube y canales de Telegram, publica en TikTok, crea imágenes con IA, contesta comentarios y mensajes en español y toma pedidos. Úsala en la web o pídele a Claude o a ChatGPT que escriban tu publicación, la programen y contesten tus comentarios. Cuando alguien comenta “¿precio?”, Gituas le deja una respuesta pública corta y le manda el precio y los detalles por mensaje directo. Suele tardar más o menos medio minuto, también de madrugada.",
+  "definition": "Gituas es una herramienta con IA para manejar las redes sociales de negocios y creadores en cualquier país. Publica y programa en Facebook, Instagram, YouTube y canales de Telegram, publica en TikTok, contesta comentarios y mensajes y toma pedidos; en su app crea imágenes publicitarias. Funciona en la web y dentro de Claude y ChatGPT. En WhatsApp responde dentro de la ventana de 24 horas.",
   "mcpBlock": {
     "title": "Manéjalo desde Claude o ChatGPT",
     "body": "Agrega una dirección, inicia sesión y pide las cosas con tus palabras: programa las publicaciones de la semana, responde mis comentarios, escribe el texto para este video. Gituas les pide a Claude y ChatGPT que te muestren cada publicación y esperen tu sí."
@@ -53,7 +53,7 @@
     },
     {
       "title": "Publicación y programación",
-      "body": "Publica de una vez en Facebook, Instagram, TikTok, YouTube y canales de Telegram, al momento o programado, con texto y hashtags. Desde Claude o ChatGPT puedes pedir los textos en español. TikTok tiene sus propias reglas, así que cada publicación de TikTok la apruebas tú."
+      "body": "Publica de una vez en Facebook, Instagram, TikTok, YouTube y canales de Telegram, al momento o programado, con texto y hashtags. Desde Claude o ChatGPT puedes pedir los textos en español. TikTok tiene sus propias reglas, así que cada publicación de TikTok la apruebas tú y no se puede programar."
     },
     {
       "title": "Consejos para promocionar",
@@ -95,7 +95,7 @@
     "paragraphs": [
       "En muchas tiendas la venta empieza con una publicación, sigue en los comentarios y los mensajes directos, pasa a WhatsApp y termina en un pedido.",
       "Las preguntas se repiten todo el día: “¿precio?”, “¿hacen envíos a Monterrey?”, “¿queda en talla M?”, “¿cómo pido?”. Muchos vendedores ponen su WhatsApp en la biografía y contestan lo demás a mano, mientras el comprador espera.",
-      "Gituas entra al principio de ese camino. Contesta el comentario y el mensaje, junta los datos del pedido y te deja un texto listo para copiar y mandar al repartidor. También responde en un número de WhatsApp Business conectado, dentro de la regla de 24 horas de WhatsApp, y el enlace de pedido sigue apareciendo en las respuestas y publicaciones. Para conectar necesitas una página de Facebook, una cuenta profesional de Instagram o un número de WhatsApp Business. Funciona en cualquier país (mira más abajo)."
+      "Gituas entra al principio de ese camino. Contesta el comentario y el mensaje, junta los datos del pedido y te deja un texto listo para copiar y mandar al repartidor. También responde en un número de WhatsApp Business conectado, dentro de la regla de 24 horas de WhatsApp, y el enlace de pedido sigue apareciendo en las respuestas y publicaciones. Funciona en cualquier país (mira más abajo)."
     ]
   },
   "pricing": {
@@ -118,7 +118,7 @@
     },
     {
       "q": "¿Gituas funciona con Telegram?",
-      "a": "Sí, en cualquier país. Creas tú mismo un bot en @BotFather y pegas su token en la página de Telegram de la app, nunca en un chat. Gituas contesta a los compradores que escriben al bot, entiende sus notas de voz y fotos en los planes de pago, publica y programa en tus canales y envía avisos de pedidos. Telegram no entrega vistas de publicaciones ni confirmaciones de lectura, así que Gituas no las muestra."
+      "a": "Sí, en cualquier país. Creas tú mismo un bot en @BotFather y pegas su token en la página de Telegram de la app, nunca en un chat. Gituas contesta a los compradores que escriben al bot, entiende sus notas de voz en los planes de pago, publica y programa en tus canales y envía avisos de pedidos. Telegram no entrega vistas de publicaciones ni confirmaciones de lectura, así que Gituas no las muestra."
     },
     {
       "q": "¿Cuánto cuesta Gituas?",
@@ -138,7 +138,7 @@
     },
     {
       "q": "¿Qué necesita Gituas para funcionar?",
-      "a": "Una página de Facebook o una cuenta profesional de Instagram (de empresa o de creador) conectada a Gituas. Se aplican las reglas de Meta, incluida la ventana de 24 horas para los mensajes directos."
+      "a": "Basta con una cuenta conectada: una página de Facebook, una cuenta profesional de Instagram, un número de WhatsApp Business o un bot de Telegram, y solo para publicar, TikTok o YouTube. En Facebook, Instagram y WhatsApp se aplican las reglas de Meta, incluida la ventana de 24 horas."
     },
     {
       "q": "¿Gituas compra anuncios de Meta por mí?",
@@ -176,7 +176,7 @@
   "outside": {
     "title": "Funciona en cualquier país",
     "paragraphs": [
-      "La app, el chat y la conexión con Claude y ChatGPT (MCP) funcionan desde cualquier lugar: un creador o una tienda en México, Colombia, Argentina, España o Estados Unidos puede conectar sus cuentas de Facebook, Instagram, YouTube, TikTok, WhatsApp o Telegram y usar Claude u otra app de IA para publicar, programar y contestar comentarios.",
+      "La app, el chat y la conexión con Claude y ChatGPT (MCP) funcionan desde cualquier lugar: un creador o una tienda en México, Colombia, Argentina, España o Estados Unidos puede conectar sus cuentas de Facebook, Instagram, YouTube, TikTok, WhatsApp o Telegram y usar Claude u otra app de IA para publicar, programar (no en TikTok) y contestar comentarios.",
       "Conviene saber: las respuestas automáticas, las que salen sin que nadie abra un chat, se escriben en español, portugués, inglés, árabe y kurdo. La app, los correos y la página de pago están en inglés por ahora. Los precios de tus productos pueden ir en varias monedas, como pesos mexicanos o colombianos, euros o dólares. Los planes tienen precio en dólares y se pagan con tarjeta a través de Wayl."
     ],
     "steps": [

@@ -17,7 +17,7 @@
         "h2": "Tú mandas",
         "paragraphs": [
           "Tú decides qué puede hacer la IA. Hay cuatro permisos: leer tus datos (cuentas, comentarios, mensajes, estadísticas), crear publicaciones, responder comentarios y enviar mensajes. La IA lista primero tus cuentas y no adivina qué está conectado.",
-          "Gituas le pide a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública o que llegue a un cliente. Los enlaces, teléfonos y @usuarios que tú no escribiste se quitan del texto. Borrar una publicación y editar una ya publicada piden una segunda confirmación tuya.",
+          "Gituas le pide a la app de IA que te muestre el texto exacto de la publicación, respuesta o mensaje y que espere tu sí antes de cualquier cosa pública o que llegue a un cliente. Gituas puede quitar del texto enlaces, teléfonos y @usuarios, aunque los hayas escrito tú. Borrar una publicación y editar una ya publicada piden una segunda confirmación tuya.",
           "Puedes desconectar una app de IA cuando quieras en Gituas, Settings, Connected AI apps, y ahí mismo ver lo último que hizo."
         ]
       },
@@ -42,8 +42,8 @@
       "youtube": "Subida de videos, miniaturas y estadísticas de video.",
       "telegram": "Chats, publicaciones y encuestas de canal, perfil y enlaces del bot, avisos de pedido."
     },
-    "generalTitle": "Herramientas que sirven en todas las plataformas",
-    "generalText": "Estas herramientas funcionan en cada plataforma que conectaste, o en el espacio de trabajo mismo: listar tus cuentas, leer comentarios y conversaciones, publicar o programar, responder un comentario en público, ocultar un comentario, enviar un mensaje privado, obtener un enlace de subida para una foto o un video, leer estadísticas, revisar tu plan y preguntar qué viene pronto.",
+    "generalTitle": "Herramientas para varias plataformas",
+    "generalText": "Estas herramientas sirven para más de una plataforma, o para el espacio de trabajo mismo: listar tus cuentas, leer comentarios y conversaciones, publicar o programar, responder un comentario en público, ocultar un comentario, enviar un mensaje privado, obtener un enlace de subida para una foto o un video, leer estadísticas, revisar tu plan y preguntar qué viene pronto. No todas las acciones funcionan en todas las plataformas.",
     "faq": [
       {
         "q": "¿Qué es un servidor MCP para redes sociales?",
@@ -73,8 +73,8 @@
     "confirmTitle": "Confirma antes de actuar",
     "stepsTitle": "Cómo empezar",
     "toolsTitle": "Herramientas",
-    "toolsIntro": "El servidor tiene {n} herramientas para {platform}, listadas directo del servidor, así que esta es la lista que ve la IA. Los nombres de las herramientas quedan en inglés.",
-    "toolsIntroGeneral": "El servidor tiene {n} herramientas que sirven en todas las plataformas, listadas directo del servidor. Los nombres de las herramientas quedan en inglés.",
+    "toolsIntro": "El servidor tiene {n} herramientas para {platform}, listadas directo del servidor. Los nombres de las herramientas quedan en inglés.",
+    "toolsIntroGeneral": "El servidor tiene {n} herramientas para varias plataformas, listadas directo del servidor. Los nombres de las herramientas quedan en inglés.",
     "readOnly": "solo lectura",
     "writes": "hace un cambio",
     "destructive": "actúa en público o no se puede deshacer",
@@ -114,13 +114,13 @@
       "confirmNote": "Publicar, responder en público, enviar mensajes privados y las otras herramientas marcadas abajo actúan en público o llegan al cliente al instante, y el conector no puede deshacerlo. Gituas le pide a la IA que te muestre el texto exacto y espere tu sí. Borrar una publicación, editar una ya publicada y bloquear a alguien van en dos pasos: primero la IA te dice qué pasaría y no cambia nada hasta que confirmas.",
       "steps": [
         "Abre Gituas, conecta tu página de Facebook y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT (no en Free ni Go), OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Pide primero algo pequeño, como listar tus publicaciones de Facebook. Después pide una acción y lee el texto que te muestra la IA antes de decir que sí."
       ],
       "faq": [
         {
           "q": "¿La IA puede publicar en mi página de Facebook sin preguntarme?",
-          "a": "No debería. Gituas le pide a la app de IA que te muestre el texto, el enlace y la hora exactos y que espere tu sí antes de publicar. Los enlaces, teléfonos y @usuarios que no escribiste se quitan del texto."
+          "a": "No debería. Gituas le pide a la app de IA que te muestre el texto, el enlace y la hora exactos y que espere tu sí antes de publicar. Gituas puede quitar del texto enlaces, teléfonos y @usuarios, aunque los hayas escrito tú."
         },
         {
           "q": "¿Qué herramientas de Facebook piden una segunda confirmación?",
@@ -159,7 +159,7 @@
       "confirmNote": "Publicar, comentar una publicación, responder una mención y borrar un comentario tienen efecto público al instante y el conector no lo puede deshacer. Gituas le pide a la IA que te muestre el texto y los ajustes y espere tu sí. Borrar un comentario va en dos pasos: primero la IA te dice qué se borraría y no borra nada hasta que confirmas.",
       "steps": [
         "Abre Gituas, conecta tu cuenta profesional de Instagram y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT (no en Free ni Go), OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Empieza con una consulta, por ejemplo cómo les fue a tus últimas publicaciones. Después pide publicar algo y revisa el texto y los ajustes antes de decir que sí."
       ],
       "faq": [
@@ -203,7 +203,7 @@
       "confirmNote": "Enviar una plantilla, una ubicación, un aviso de pedido o cualquier mensaje llega a un cliente real al instante y no se puede anular, así que Gituas le pide a la IA que te muestre el texto completo y espere tu sí. Borrar una plantilla y bloquear a un cliente van en dos pasos: primero la IA te dice qué pasaría y no cambia nada hasta que confirmas.",
       "steps": [
         "Abre Gituas, conecta tu número de WhatsApp Business y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT (no en Free ni Go), OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Empieza con una consulta, como listar tus plantillas o revisar el estado del número. Después pide un mensaje y lee el texto completo antes de decir que sí."
       ],
       "faq": [
@@ -248,7 +248,7 @@
       "confirmNote": "Ninguna herramienta de TikTok publica por sí sola. Leer el estado de una publicación, las reglas de tu cuenta y un plan de promoción no cambia nada. La publicación preparada se termina cuando abres el enlace personal y presionas Post en la página de TikTok, así que ese paso es tu confirmación.",
       "steps": [
         "Abre Gituas, conecta tu cuenta de TikTok y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT (no en Free ni Go), OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Pide primero un plan de promoción o las reglas de tu cuenta. Después pide una publicación preparada, abre el enlace que te da la IA y presiona Post cuando los ajustes estén bien."
       ],
       "faq": [
@@ -284,7 +284,7 @@
         "¿Cuál de mis videos tiene más comentarios?"
       ],
       "limits": [
-        "El video entra por tu enlace de subida personal o por una dirección https pública; algunas apps de IA también lo pasan directo desde el chat. Por el enlace, la subida va en partes, así que si se corta la conexión continúa.",
+        "El video entra por tu enlace de subida personal o por una dirección https pública; algunas apps de IA también lo pasan directo desde el chat.",
         "El título tiene como máximo 100 caracteres y las etiquetas juntas, 500.",
         "Los números son los totales desde que se publicó el video, como los muestra YouTube hoy. Para datos por día o por semana hace falta YouTube Analytics, que Gituas no tiene.",
         "YouTube deja usar miniaturas propias a los canales que verificaron su teléfono, y un Short nuevo la acepta cuando YouTube terminó de procesarlo."
@@ -292,7 +292,7 @@
       "confirmNote": "Subir un video cambia lo que ve el público y no se puede deshacer con este conector, así que Gituas le pide a la IA que te muestre el título y los ajustes y espere tu sí. Poner una miniatura también cambia lo que ve el público, así que confirmas la imagen primero. Leer estadísticas no cambia nada.",
       "steps": [
         "Abre Gituas, conecta tu canal de YouTube y copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT (no en Free ni Go), OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Pide primero las estadísticas de tus videos. Después pide tu enlace de subida personal, sube el archivo y pide la publicación; revisa el título y los ajustes antes de decir que sí."
       ],
       "faq": [
@@ -342,7 +342,7 @@
       "confirmNote": "Todo lo que llega a un comprador o al público cambia lo que ven otras personas y no se puede anular con este conector, así que Gituas le pide a la IA que te muestre el texto exacto, el comprador o canal y los ajustes, y espere tu sí. Borrar una publicación y bloquear a una persona piden una segunda confirmación. Leer chats, canales y el perfil no cambia nada.",
       "steps": [
         "Abre la página de Telegram en la app de Gituas, crea tu bot en @BotFather y pega su token ahí. Después copia la dirección https://gituas.com/mcp.",
-        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT, OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
+        "En Claude, agrega Gituas desde Settings, Connectors, Browse connectors (solo un conector agregado desde esa lista recibe fotos y videos del chat). En ChatGPT (no en Free ni Go), OpenCode o Claude Code, agrega la dirección como conector personalizado. Elige inicio de sesión OAuth, entra a Gituas y presiona Allow.",
         "Pide primero el estado de Telegram y tus chats, después lo que quieras hacer, y revisa el texto antes de decir que sí. Si conectaste ChatGPT antes de que Gituas tuviera Telegram, ve a Settings, Apps, Gituas, presiona Refresh y abre un chat nuevo."
       ],
       "faq": [

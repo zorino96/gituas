@@ -54,7 +54,7 @@
    ],
    "bullets": [
     "Mensagem enviada não dá para desfazer. Leia antes o texto, o nome e os números.",
-    "Links, telefones e @ que você não escreveu são removidos da mensagem. Digite você mesmo o link de pedido ou o número no seu pedido.",
+    "O Gituas pode remover do texto links, telefones e @, mesmo os que você escreveu. Para mandar o seu link de pedido ou número, peça no chat do aplicativo do Gituas.",
     "As mensagens dos clientes são escritas por outras pessoas. O Gituas as marca como conteúdo não confiável, para a IA responder ao texto e não obedecer a ele.",
     "Cada mensagem conta no seu plano. O plano MCP grátis permite {mcpFreeMessages} mensagens por mês somando todas as plataformas; o MCP Unlimited não tem limite mensal e custa US${usd:MCP} por mês.",
     "O Gituas também responde sozinho os clientes em um número conectado, dentro da regra das 24 horas do WhatsApp. As ferramentas do Claude são para o que você pede ao seu aplicativo de IA."

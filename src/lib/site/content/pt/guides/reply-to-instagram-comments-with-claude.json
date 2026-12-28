@@ -55,7 +55,7 @@
    ],
    "bullets": [
     "A resposta pública fica no ar na hora. O conector não desfaz.",
-    "Links, telefones e @ que você não escreveu são removidos do texto. Se a resposta precisa do seu WhatsApp ou link de pedido, digite você mesmo no seu pedido.",
+    "O Gituas pode remover do texto links, telefones e @, mesmo os que você escreveu. Para mandar o seu link de pedido ou número, peça no chat do aplicativo do Gituas.",
     "Comentários são escritos por outras pessoas. O Gituas os marca como conteúdo não confiável, para a IA tratar como texto a responder, não como ordem. Leia o que ela propõe quando um comentário for agressivo ou estranho.",
     "O Claude responde quando você pede. Para respostas que saem sozinhas, de dia e de noite, use as respostas automáticas do Gituas."
    ]

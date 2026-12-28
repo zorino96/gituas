@@ -55,7 +55,7 @@
    },
    {
     "q": "Does it answer on Telegram?",
-    "a": "Yes, on a Telegram bot you create yourself in @BotFather and connect on the Telegram page. It answers private chats in the same languages as other messages, reads voice notes and pictures on paid plans, and hands hard cases to you. Telegram has no 24-hour window, but a bot can write only to people who started the chat."
+    "a": "Yes, on a Telegram bot you create yourself in @BotFather and connect on the Telegram page. It answers private chats in the same languages as other messages, reads voice notes on paid plans, and hands hard cases to you. Telegram has no 24-hour window, but a bot can write only to people who started the chat."
    },
    {
     "q": "Can it read voice notes?",
@@ -125,7 +125,7 @@
    },
    {
     "q": "ئایا لە تێلێگرام وەڵام دەداتەوە؟",
-    "a": "بەڵێ، لەسەر بۆتێکی تێلێگرام کە خۆت لە @BotFather دروستی دەکەیت و لە پەڕەی تێلێگرام دەیبەستیتەوە. لە چاتە تایبەتەکان بە زمانی کڕیار وەڵام دەداتەوە، لە پلانە پارەدارەکاندا نامە دەنگی و وێنە دەخوێنێتەوە، و حاڵەتە قورسەکان دەداتە دەست تۆ. تێلێگرام پەنجەرەی ٢٤ کاتژمێری نییە، بەڵام بۆت تەنها دەتوانێت بنووسێت بۆ ئەو کەسانەی چاتیان دەستپێکردووە."
+    "a": "بەڵێ، لەسەر بۆتێکی تێلێگرام کە خۆت لە @BotFather دروستی دەکەیت و لە پەڕەی تێلێگرام دەیبەستیتەوە. لە چاتە تایبەتەکان بە زمانی کڕیار وەڵام دەداتەوە، لە پلانە پارەدارەکاندا نامە دەنگی دەخوێنێتەوە، و حاڵەتە قورسەکان دەداتە دەست تۆ. تێلێگرام پەنجەرەی ٢٤ کاتژمێری نییە، بەڵام بۆت تەنها دەتوانێت بنووسێت بۆ ئەو کەسانەی چاتیان دەستپێکردووە."
    },
    {
     "q": "ئایا دەتوانێت نامەی دەنگی بخوێنێتەوە؟",
@@ -195,7 +195,7 @@
    },
    {
     "q": "هل يرد على تيليغرام؟",
-    "a": "نعم، على بوت تيليغرام تنشئه بنفسك في @BotFather وتربطه في صفحة تيليغرام. يرد على المحادثات الخاصة بلغة المشتري، ويقرأ الرسائل الصوتية والصور في الخطط المدفوعة، ويسلّمك الحالات الصعبة. ولا توجد في تيليغرام نافذة ٢٤ ساعة، لكن البوت لا يكتب إلا لمن بدأ المحادثة."
+    "a": "نعم، على بوت تيليغرام تنشئه بنفسك في @BotFather وتربطه في صفحة تيليغرام. يرد على المحادثات الخاصة بلغة المشتري، ويقرأ الرسائل الصوتية في الخطط المدفوعة، ويسلّمك الحالات الصعبة. ولا توجد في تيليغرام نافذة ٢٤ ساعة، لكن البوت لا يكتب إلا لمن بدأ المحادثة."
    },
    {
     "q": "هل يستطيع قراءة الرسائل الصوتية؟",

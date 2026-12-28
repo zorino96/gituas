@@ -6,7 +6,7 @@
    {
     "id": "connect-in-3-steps",
     "q": "How do I connect Claude or ChatGPT to Facebook and Instagram?",
-    "a": "Add the address https://gituas.com/mcp to your AI app as a custom connector, sign in to Gituas with OAuth, connect your accounts and press Allow, then ask in plain words. Claude, ChatGPT, OpenCode and Claude Code work, and you can disconnect the app at any time in Settings.",
+    "a": "Add the address https://gituas.com/mcp to your AI app as a custom connector, sign in to Gituas with OAuth, connect your accounts and press Allow, then ask in plain words. Claude, ChatGPT (not on Free or Go), OpenCode and Claude Code work, and you can disconnect the app at any time in Settings.",
     "list": {
      "ordered": true,
      "items": [
@@ -27,7 +27,7 @@
    {
     "id": "connect-in-3-steps",
     "q": "چۆن Claude یان ChatGPT بە پەیجی فەیسبووک و ئینستاگرامەکەمەوە ببەستمەوە؟",
-    "a": "ناونیشانی https://gituas.com/mcp وەک کۆنێکتەرێکی تایبەت بخە ناو ئەپی AI ەکەت، بە OAuth بچۆ ژوورەوە بۆ گیتواس، ئەکاونتەکانت ببەستەوە و Allow بگرە، پاشان بە وشەی ئاسایی داوا بکە. Claude و ChatGPT و OpenCode و Claude Code کار دەکەن، و دەتوانیت لە هەر کاتێکدا ئەپەکە لە ڕێکخستنەکان دابکەنیت.",
+    "a": "ناونیشانی https://gituas.com/mcp وەک کۆنێکتەرێکی تایبەت بخە ناو ئەپی AI ەکەت، بە OAuth بچۆ ژوورەوە بۆ گیتواس، ئەکاونتەکانت ببەستەوە و Allow بگرە، پاشان بە وشەی ئاسایی داوا بکە. Claude و ChatGPT (نەک Free و Go) و OpenCode و Claude Code کار دەکەن، و دەتوانیت لە هەر کاتێکدا ئەپەکە لە ڕێکخستنەکان دابکەنیت.",
     "list": {
      "ordered": true,
      "items": [
@@ -48,7 +48,7 @@
    {
     "id": "connect-in-3-steps",
     "q": "كيف أربط Claude أو ChatGPT بحسابي على فيسبوك وإنستغرام؟",
-    "a": "أضف العنوان https://gituas.com/mcp إلى تطبيق الذكاء الاصطناعي كموصّل مخصص، وسجّل الدخول إلى Gituas عبر OAuth، واربط حساباتك واضغط Allow، ثم اطلب بكلمات عادية. يعمل Claude وChatGPT وOpenCode وClaude Code، ويمكنك فصل التطبيق في أي وقت من الإعدادات.",
+    "a": "أضف العنوان https://gituas.com/mcp إلى تطبيق الذكاء الاصطناعي كموصّل مخصص، وسجّل الدخول إلى Gituas عبر OAuth، واربط حساباتك واضغط Allow، ثم اطلب بكلمات عادية. يعمل Claude وChatGPT (ليس في Free وGo) وOpenCode وClaude Code، ويمكنك فصل التطبيق في أي وقت من الإعدادات.",
     "list": {
      "ordered": true,
      "items": [
