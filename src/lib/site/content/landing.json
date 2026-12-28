@@ -30,11 +30,11 @@
    },
    {
     "title": "Answers direct messages",
-    "body": "Replies in the language the buyer used (Sorani, Badini, Arabic or English; Kurdish in Latin letters is understood too), in your tone and words. These are AI-written replies, counted separately from automatic replies. Prices come only from your product data: any reply with a number it cannot confirm goes to you instead of the buyer. Haggling, complaints and unclear messages go to you too."
+    "body": "Replies in the language the buyer used (English, Spanish, Portuguese, Arabic or Kurdish, both Sorani and Badini; Kurdish in Latin letters is understood too), in your tone and words. These are AI-written replies, counted separately from automatic replies. Prices come only from your product data: any reply with a number it cannot confirm goes to you instead of the buyer. Haggling, complaints and unclear messages go to you too."
    },
    {
     "title": "Understands voice notes",
-    "body": "Buyers' voice notes on Instagram, Messenger and Telegram are turned into text and answered, in Kurdish (paid plans). Anything unclear is flagged for you, never guessed."
+    "body": "Buyers' voice notes on Instagram, Messenger and Telegram are turned into text and answered (paid plans). Anything unclear is flagged for you, never guessed."
    },
    {
     "title": "Collects orders in the chat",
@@ -46,7 +46,7 @@
    },
    {
     "title": "AI video ads",
-    "body": "On paid plans, an AI writes the script of a short vertical video ad, a Kurdish voice reads it, and the video uses your own product photos and logo. Post it straight away or have one made automatically once a day."
+    "body": "On paid plans, an AI writes the script of a short vertical video ad, an AI voice reads it in English, Arabic or Kurdish, and the video uses your own product photos and logo. Post it straight away or have one made automatically once a day."
    },
    {
     "title": "AI pictures",
@@ -54,7 +54,7 @@
    },
    {
     "title": "Publishing and scheduling",
-    "body": "Post once to Facebook, Instagram, TikTok, YouTube and Telegram channels, now or scheduled, with AI-written captions and city hashtags in both Kurdish and Latin script. TikTok has its own rules, so you approve each TikTok post yourself."
+    "body": "Post once to Facebook, Instagram, TikTok, YouTube and Telegram channels, now or scheduled, with AI-written captions and hashtags. TikTok has its own rules, so you approve each TikTok post yourself."
    },
    {
     "title": "Boost advice",
@@ -66,7 +66,7 @@
    },
    {
     "title": "In-app assistant",
-    "body": "Tell it in Kurdish what to do, such as “post this tomorrow at 7”. It does it at once and tells you what it did, and asks you to confirm before it deletes a post or a product, disconnects an account or blocks someone on WhatsApp or Telegram. It cannot pay, change your plan, touch passwords or connect an account by itself."
+    "body": "Tell it what to do in your own words, such as “post this tomorrow at 7”. It answers in the language you write in, does it at once and tells you what it did, and asks you to confirm before it deletes a post or a product, disconnects an account or blocks someone on WhatsApp or Telegram. It cannot pay, change your plan, touch passwords or connect an account by itself."
    },
    {
     "title": "Languages, WhatsApp order link and payment",
@@ -107,11 +107,11 @@
   "faq": [
    {
     "q": "Which countries does Gituas work in?",
-    "a": "In any country: the app, the chat and the MCP connector work from anywhere. Automatic replies are written in English, Arabic and Kurdish, and plans are priced in US dollars. To start, add https://gituas.com/mcp in Claude or ChatGPT and connect an account."
+    "a": "In any country: the app, the chat and the MCP connector work from anywhere. Automatic replies are written in English, Spanish, Portuguese, Arabic and Kurdish, and plans are priced in US dollars. To start, add https://gituas.com/mcp in Claude or ChatGPT and connect an account."
    },
    {
     "q": "Which languages does Gituas reply in?",
-    "a": "Automatic replies are written in English, Arabic and Kurdish, in the language the buyer used (Sorani or Badini; Kurdish in Latin letters is understood too). Through Claude, ChatGPT or another AI app you can write posts and replies in any language. Prices come only from your product data: any reply with a number it cannot confirm goes to you instead of the buyer."
+    "a": "Automatic replies are written in English, Spanish, Portuguese, Arabic and Kurdish, in the language the buyer used (Kurdish means Sorani or Badini; Kurdish in Latin letters is understood too). Through Claude, ChatGPT or another AI app you can write posts and replies in any language. Prices come only from your product data: any reply with a number it cannot confirm goes to you instead of the buyer."
    },
    {
     "q": "Does Gituas answer on WhatsApp automatically?",
@@ -135,7 +135,7 @@
    },
    {
     "q": "Can Gituas read voice notes?",
-    "a": "Yes, on paid plans, in Kurdish on Instagram, Messenger and Telegram. Anything unclear is flagged for you, never guessed."
+    "a": "Yes, on paid plans, on Instagram, Messenger and Telegram. Anything unclear is flagged for you, never guessed."
    },
    {
     "q": "What does Gituas need to work?",
@@ -143,11 +143,11 @@
    },
    {
     "q": "Does Gituas buy Meta ads for me?",
-    "a": "No. It gives Boost advice, and you buy the ad in Meta's own tools. Paying for Meta ads needs a card Meta accepts; in some countries, such as Iraq, that means an international card."
+    "a": "No. It gives Boost advice, and you buy the ad in Meta's own tools, with a payment card that Meta accepts."
    },
    {
     "q": "Can Gituas make video ads?",
-    "a": "Yes. A short vertical video ad is made from your product photos and logo, with an AI-written script and a Kurdish voice. What you can make depends on your workspace's plan: on the Basic, Pro and Max plans only the plan's AI credit limits how many you can make."
+    "a": "Yes. A short vertical video ad is made from your product photos and logo, with an AI-written script and an AI voice in English, Arabic or Kurdish. What you can make depends on your workspace's plan: on the Basic, Pro and Max plans only the plan's AI credit limits how many you can make."
    },
    {
     "q": "Does Gituas follow Meta's messaging rules?",
@@ -155,7 +155,7 @@
    },
    {
     "q": "Does Gituas understand Badini and Kurdish typed in Latin letters?",
-    "a": "Yes. Gituas understands both and replies in the language the buyer used: Sorani Kurdish, Badini Kurdish, Arabic or English."
+    "a": "Yes. Gituas understands both and replies in the language the buyer used: English, Spanish, Portuguese, Arabic, Sorani Kurdish or Badini Kurdish."
    },
    {
     "q": "Is Gituas made by Meta, TikTok, Telegram or Google?",
@@ -163,11 +163,11 @@
    },
    {
     "q": "What do I need to start?",
-    "a": "A Facebook Page, an Instagram professional account, a WhatsApp Business number or a Telegram bot you create yourself in @BotFather; for posting only, a TikTok account or a YouTube channel is enough. Automatic replies come in Kurdish, Arabic or English."
+    "a": "A Facebook Page, an Instagram professional account, a WhatsApp Business number or a Telegram bot you create yourself in @BotFather; for posting only, a TikTok account or a YouTube channel is enough. Automatic replies come in English, Spanish, Portuguese, Arabic or Kurdish."
    },
    {
     "q": "How do I contact Gituas?",
-    "a": "Email hello@gituas.com, or write to support inside the app. Support is in Kurdish, Arabic or English."
+    "a": "Email hello@gituas.com, or write to support inside the app. Support is in English, Arabic or Kurdish."
    }
   ],
   "closing": {
@@ -178,7 +178,7 @@
    "title": "Works in any country",
    "paragraphs": [
     "The app, the chat and the MCP connector work from anywhere, so a creator or a shop in any country can connect Facebook, Instagram, YouTube, TikTok, WhatsApp or Telegram accounts, then use Claude or another AI app to post, schedule posts and answer comments.",
-    "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English. Product prices can be in dinar or dollars. Plans are priced in dollars and paid by bank card through Wayl."
+    "Good to know: the automatic replies, the ones that go out without anyone opening a chat, are written in Sorani, Badini, Arabic and English, and for shops outside Iraq in Spanish and Portuguese too. Product prices can be in dinar or dollars. Plans are priced in dollars and paid by bank card through Wayl."
    ],
    "steps": [
     {

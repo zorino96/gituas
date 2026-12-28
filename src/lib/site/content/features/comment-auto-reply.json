@@ -1,18 +1,18 @@
 {
  "slug": "comment-auto-reply",
  "published": "2026-12-09",
- "updated": "2026-12-23",
+ "updated": "2026-12-29",
  "en": {
   "slug": "comment-auto-reply",
-  "metaTitle": "Auto-reply to Facebook and Instagram comments in Kurdish",
-  "metaDescription": "Gituas answers 'how much?' comments on Facebook and Instagram in Kurdish, Arabic or English: a public reply and a private price message. Free plan included.",
+  "metaTitle": "Auto-reply to Facebook and Instagram comments",
+  "metaDescription": "Gituas answers 'how much?' comments on Facebook and Instagram in the buyer's language: a public reply and a private price message. Free plan included.",
   "h1": "Automatic replies to Facebook and Instagram comments",
-  "answer": "Gituas replies to Facebook and Instagram comments automatically, in Kurdish (Sorani), Arabic or English. A comment such as «نرخی چەندە؟» gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, day and night. Every number in a reply is checked against your product data and instructions.",
+  "answer": "Gituas replies to Facebook and Instagram comments automatically, in English, Spanish, Portuguese, Arabic or Kurdish (Sorani). A comment such as “how much?” gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, day and night. Every number in a reply is checked against your product data and instructions.",
   "details": [
    {
     "h2": "What happens when someone comments",
     "paragraphs": [
-     "The comment is read, a short public reply goes under it so that everyone reading can see the page answers, and the price and details are sent privately in a direct message. That message starts a chat in which Gituas can go on in Kurdish or Arabic and collect the order step by step: name, phone, city, address, product and size.",
+     "The comment is read, a short public reply goes under it so that everyone reading can see the page answers, and the price and details are sent privately in a direct message. That message starts a chat in which Gituas can go on in the buyer's language and collect the order step by step: name, phone, city, address, product and size.",
      "It works on Facebook Pages and on Instagram professional accounts. Meta allows one private reply per comment, sent within 7 days, and Gituas follows that rule."
     ]
    },
@@ -44,8 +44,8 @@
   ],
   "faq": [
    {
-    "q": "Does it reply to comments in Kurdish?",
-    "a": "Yes. The public reply and the private message are written in Kurdish (Sorani), Arabic or English, in the tone and words you set."
+    "q": "Which languages does it reply to comments in?",
+    "a": "English, Spanish, Portuguese, Arabic and Kurdish (Sorani). The public reply and the private message are written in the tone and words you set."
    },
    {
     "q": "Does it work on Instagram as well as Facebook?",
