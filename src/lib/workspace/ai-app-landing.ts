@@ -1,4 +1,4 @@
-// Which first screen /app opens. A shop that has never used the bot, the in-app chat, products or orders starts on "Your AI app"
+// Which first screen /app opens. A NEW shop that has not used the bot, the in-app chat, products or orders starts on "Your AI app"
 // (/app/mcp); every other workspace keeps the screen it had. Worked out from rows that are already there, nothing is stored, so
 // the first chat message, product or order gives the old first screen back. Server only.
 
@@ -6,6 +6,9 @@ import { db } from "@/lib/db";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 
 const listed = (id: string, value: string | undefined) => (value ?? "").split(",").some((x) => x.trim() === id);
+
+/** Shops made before this day are present shops: they keep their first screen, used or not (owner, 2026-12-29). */
+export const AI_APP_FIRST_FROM = new Date("2026-12-29T00:00:00+03:00");
 
 /** The workspaces that platform reviewers work in: their screens stay as their instructions describe them. */
 export const reviewWorkspace = (id: string) => listed(id, process.env.INSIGHTS_REVIEW_TENANTS) || listed(id, process.env.BUSINESS_REVIEW_TENANTS);
@@ -37,9 +40,11 @@ async function hasUsedShop(tenantId: string): Promise<boolean> {
 export async function landsOnAiApp(ws: { id: string; kind: string }): Promise<boolean> {
   if (ws.kind !== "MERCHANT" || !mcpEnabled() || !mcpTenantAllowed(ws.id) || reviewWorkspace(ws.id)) return false;
   try {
-    // An unlimited workspace (the owner's tests, the directory's demo shop) stays as it is.
-    const [tenant, used] = await Promise.all([db.tenant.findUnique({ where: { id: ws.id }, select: { unlimited: true } }), hasUsedShop(ws.id)]);
-    return !!tenant && !tenant.unlimited && !used;
+    // One row settles it for a present shop, so /app reads nothing more for it. An unlimited workspace (the owner's tests, the
+    // directory's demo shop) stays as it is.
+    const tenant = await db.tenant.findUnique({ where: { id: ws.id }, select: { unlimited: true, createdAt: true } });
+    if (!tenant || tenant.unlimited || !(tenant.createdAt >= AI_APP_FIRST_FROM)) return false;
+    return !(await hasUsedShop(ws.id));
   } catch (e) {
     console.error("[ai-app] first screen:", e instanceof Error ? e.message.slice(0, 120) : "unknown error");
     return false;

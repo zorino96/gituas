@@ -260,7 +260,7 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
           ) : (
             data.rules.map((r) => <Rule key={r.id} rule={r} canConfigure={data.canConfigure} />)
           )}
-          {data.freePosts !== null && <p className="gm-hint">{w.ruleFreeLimit(t.fmt.num(data.freePosts))}</p>}
+          {data.freeRules && <p className="gm-hint">{w.ruleFreeLimit(t.fmt.num(data.freeRules.posts), t.fmt.num(data.freeRules.days))}</p>}
         </section>
       )}
 
@@ -275,7 +275,7 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
           <div className="gm-card">
             {data.scheduled.map((p) => (
               <div key={p.id} className="gm-target" style={{ alignItems: "flex-start" }}>
-                <div>
+                <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
                   <p dir="auto">{p.surface === "STORY" ? t.publish.storyBadge : p.caption || "—"}</p>
                   <small>{kuDateTime(p.runAt, t, data.zone)} · {p.targets.map(platformName).join(t.fmt.listSep)}</small>
                 </div>

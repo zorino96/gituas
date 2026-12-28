@@ -7,7 +7,8 @@ vi.mock("@/app/app/data", () => ({ currentWorkspace: async () => ({ id: "t1", ro
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1" } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/i18n", () => ({ getLang: async () => "en" }));
-vi.mock("@/lib/db", () => ({ db: {} }));
+const log = vi.hoisted(() => ({ create: vi.fn(async (_a: unknown) => ({})) }));
+vi.mock("@/lib/db", () => ({ db: { auditLog: log } }));
 const tools = vi.hoisted(() => {
   const make = (name: string) => ({
     name,
@@ -51,6 +52,22 @@ describe("Resume", () => {
     expect(tools.resume.execute).not.toHaveBeenCalled();
     tools.resume.card.mockRejectedValueOnce(new Error("no"));
     expect(await checkResumeRuleAction("r1")).toEqual({ ok: false, error: w.ruleRefused });
+  });
+
+  it("writes who switched it into the activity log, only when it was switched, and a failed write changes nothing", async () => {
+    await resumeRuleAction("r1");
+    await pauseRuleAction("r1");
+    expect(log.create.mock.calls.map((c) => c[0])).toMatchObject([
+      { data: { tenantId: "t1", userId: "u1", action: "app.resume_rule", metadata: { ruleId: "r1" } } },
+      { data: { action: "app.pause_rule" } },
+    ]);
+    log.create.mockClear();
+    tools.resume.execute.mockResolvedValueOnce({ ok: false, text: "no" });
+    await resumeRuleAction("r1");
+    expect(log.create).not.toHaveBeenCalled();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    log.create.mockRejectedValueOnce(new Error("down"));
+    expect(await pauseRuleAction("r1")).toEqual({ ok: true });
   });
 
   it("says what the tool said when it could not", async () => {

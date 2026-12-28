@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 // The plan page leads with the card of MCP Unlimited, every other plan after it; and a new chat never shows our quiet card beside
-// another card.
+// a card that asks for something first, and never takes the offer of the other platforms away.
 
 vi.mock("@/lib/db", () => ({ db: {} }));
 vi.mock("@/app/app/data", () => ({}));
@@ -53,8 +53,11 @@ describe("a new chat", () => {
     html(createElement(ChatScreen, { workspaceId: "w1", thread: null, initialMessages: [], remaining: null, support: { url: "https://example.test", display: "+0" }, note: createElement("p", null, "AI-NOTE"), ...over } as never));
   const cards = (out: string) => ({ ours: out.includes("AI-NOTE"), connect: out.includes('class="ch-connect"'), first: out.includes("/api/oauth/") });
 
-  it("shows our card alone once the Page and Instagram are connected", () => {
-    expect(cards(chat({ connections: all }))).toEqual({ ours: true, connect: false, first: false });
+  it("adds our card once the Page and Instagram are connected, above the offer of the others, which stays", () => {
+    const out = chat({ connections: all });
+    expect(cards(out)).toMatchObject({ ours: true, connect: true });
+    expect(out.indexOf("AI-NOTE")).toBeLessThan(out.indexOf('class="ch-connect"'));
+    expect(cards(chat({ connections: { ...all, tiktok: true, youtube: true } }))).toMatchObject({ ours: true, connect: false });
   });
 
   it("keeps the connect card, without ours, while one of them is missing or a connect just finished", () => {

@@ -26,15 +26,17 @@ vi.mock("@/app/app/ai-app-note", () => ({ AiAppNote: () => null }));
 
 import { aiAppNoteFor } from "@/app/app/ai-app-note-server";
 import { addDismissed, aiAppNoteKey, dismissMaxAge, parseDismissed } from "@/lib/billing/renew-dismiss";
-import { landsOnAiApp, opensOnAiApp } from "@/lib/workspace/ai-app-landing";
+import { AI_APP_FIRST_FROM, landsOnAiApp, opensOnAiApp } from "@/lib/workspace/ai-app-landing";
 
 const shop = { id: "t1", kind: "MERCHANT", role: "OWNER" as const };
+const newTenant = { unlimited: false, createdAt: AI_APP_FIRST_FROM };
+const presentTenant = { unlimited: false, createdAt: new Date(AI_APP_FIRST_FROM.getTime() - 1) };
 const store = (over: Record<string, unknown> = {}) => ({ id: "s1", automationEnabled: false, aiReplies: false, autoMode: "OFF", videoAutoMode: "OFF", ...over });
 
 beforeEach(() => {
   vi.clearAllMocks();
   for (const t of Object.values(db)) for (const f of Object.values(t)) f.mockResolvedValue(null);
-  db.tenant.findUnique.mockResolvedValue({ unlimited: false });
+  db.tenant.findUnique.mockResolvedValue(newTenant);
   db.store.findMany.mockResolvedValue([store()]);
   jar.value = "";
   Object.assign(notices, { renew: [], room: null, trial: null });
@@ -54,7 +56,16 @@ describe("the first screen", () => {
     expect(await landsOnAiApp(shop)).toBe(true);
   });
 
-  it("stays as it was for a shop that used the chat, an order, a product or the bot", async () => {
+  it("is never changed for a present shop, used or not, and reads nothing more for it", async () => {
+    db.tenant.findUnique.mockResolvedValue(presentTenant);
+    expect(await landsOnAiApp(shop)).toBe(false);
+    expect(await opensOnAiApp(shop, {})).toBe(false);
+    for (const f of [db.chatThread.findFirst, db.order.findFirst, db.store.findMany]) expect(f).not.toHaveBeenCalled();
+    // it gets the one quiet card instead
+    expect(await aiAppNoteFor(shop)).toEqual({ tenantId: "t1", dismissed: "" });
+  });
+
+  it("stays as it was for a new shop that used the chat, an order, a product or the bot", async () => {
     const uses: [string, () => void][] = [
       ["chat", () => db.chatThread.findFirst.mockResolvedValue({ id: "c" })],
       ["order", () => db.order.findFirst.mockResolvedValue({ id: "o" })],
@@ -83,15 +94,16 @@ describe("the first screen", () => {
   });
 
   it("asks only about this workspace", async () => {
+    db.store.findMany.mockResolvedValue([store()]);
     await landsOnAiApp(shop);
     for (const t of [db.chatThread, db.order, db.auditLog, db.shopRule]) expect(t.findFirst.mock.calls[0][0].where.tenantId).toBe("t1");
     expect(db.product.findFirst.mock.calls[0][0].where).toEqual({ storeId: { in: ["s1"] } });
   });
 
   it("keeps the demo, the reviewers, a creator-less newsroom and a switched-off server as today", async () => {
-    db.tenant.findUnique.mockResolvedValue({ unlimited: true });
+    db.tenant.findUnique.mockResolvedValue({ ...newTenant, unlimited: true });
     expect(await landsOnAiApp(shop)).toBe(false);
-    db.tenant.findUnique.mockResolvedValue({ unlimited: false });
+    db.tenant.findUnique.mockResolvedValue(newTenant);
     process.env.INSIGHTS_REVIEW_TENANTS = "x, t1";
     expect(await landsOnAiApp(shop)).toBe(false);
     delete process.env.INSIGHTS_REVIEW_TENANTS;
@@ -137,9 +149,9 @@ describe("the quiet card about AI apps", () => {
     expect(await aiAppNoteFor(shop)).toBeNull();
     db.mcpApiKey.findFirst.mockResolvedValue(null);
     expect(await aiAppNoteFor({ ...shop, role: "MEMBER" as never })).toBeNull();
-    db.tenant.findUnique.mockResolvedValue({ unlimited: true });
+    db.tenant.findUnique.mockResolvedValue({ ...newTenant, unlimited: true });
     expect(await aiAppNoteFor(shop)).toBeNull();
-    db.tenant.findUnique.mockResolvedValue({ unlimited: false });
+    db.tenant.findUnique.mockResolvedValue(newTenant);
     process.env.INSIGHTS_REVIEW_TENANTS = "t1";
     expect(await aiAppNoteFor(shop)).toBeNull();
   });

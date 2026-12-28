@@ -38,7 +38,7 @@ const data = (over: Partial<AiAppData> = {}): AiAppData => ({
     { id: "r2", name: "Hours", sentence: "Send the hours.", shop: "", state: "paused", runs: 0, silent: false },
   ],
   testMode: false,
-  freePosts: 3,
+  freeRules: { posts: 3, days: 30 },
   scheduled: [{ id: "p1", runAt: "2027-01-02T16:00:00.000Z", caption: "New bags", targets: ["IG"], status: "PENDING", lastError: null }],
   plan: { plan: "Free", unlimited: false, buckets: { post: { limit: 20, used: 2, left: 18 }, reply: { limit: 100, used: 5, left: 95 }, message: { limit: 50, used: 1, left: 49 } }, restartsOn: "2027-02-01", paidUntil: null } as never,
   apps: [{ clientId: "c1", name: "Claude", lastUsedAt: null }],
@@ -90,7 +90,7 @@ describe("Your AI app", () => {
   it("shows the rules with Pause and Resume, the scheduled post with Cancel and the month's counts", () => {
     const w = AI_APP_WORDS.en;
     const html = page(data());
-    for (const s of ["When someone asks the price, send it.", w.ruleOn, w.rulePaused, w.ruleRuns("4"), w.pause, w.resume, w.ruleFreeLimit("3"), "New bags", w.cancel, w.of("2", "20"), w.seeMcp]) expect(html, s).toContain(esc(s));
+    for (const s of ["When someone asks the price, send it.", w.ruleOn, w.rulePaused, w.ruleRuns("4"), w.pause, w.resume, w.ruleFreeLimit("3", "30"), "New bags", w.cancel, w.of("2", "20"), w.seeMcp]) expect(html, s).toContain(esc(s));
     expect(html).toContain('href="/app/billing"');
   });
 

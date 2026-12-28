@@ -21,7 +21,7 @@ const wrap = (node: React.ReactNode, { lang = "en" as "en" | "ckb" | "ar", owner
   renderToStaticMarkup(
     createElement(LangProvider, {
       lang,
-      children: createElement(RoleProvider, { role: role as never, children: createElement(OwnerTypeProvider, { value: owner, children: node }) }),
+      children: createElement(RoleProvider, { value: role as never, children: createElement(OwnerTypeProvider, { value: owner, children: node }) }),
     } as never),
   );
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
@@ -59,7 +59,10 @@ describe("the menu", () => {
   });
 
   it("is there for staff too, and gone where the AI-app side is off", () => {
-    expect(list(true, { role: "MEMBER" })[0].href).toBe("/app/mcp");
+    const staff = list(true, { role: "MEMBER" }).map((s) => s.href);
+    expect(staff[0]).toBe("/app/mcp");
+    // the role really reaches the menu: staff are not shown the pages they may not set up
+    expect(staff).not.toContain("/app/products");
     expect(list(false).map((s) => s.href)).not.toContain("/app/mcp");
   });
 });

@@ -35,7 +35,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const ws = await requireWorkspace();
   const query = await searchParams;
   const { ui } = query;
-  // A shop that never used the chat, the bot, products or orders starts on "Your AI app"; every other one keeps its first screen.
+  // A new shop that has not used the chat, the bot, products or orders starts on "Your AI app"; every other one keeps its first screen.
   if (await opensOnAiApp(ws, query)) redirect("/app/mcp");
   // The app opens on the face the person last used: the chat, when they were in it. The classic "Today" link carries ?ui=classic,
   // which always gets out of the chat (and writes the choice down); a switched-off chat never takes anyone anywhere.

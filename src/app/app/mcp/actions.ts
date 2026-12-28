@@ -6,6 +6,7 @@
 import { revalidatePath } from "next/cache";
 
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
 import { getLang } from "@/lib/i18n";
 import { aiAppWords } from "@/lib/i18n/ai-app-words";
 import { RULE_WRITE_TOOLS } from "@/lib/chat/tools/writes-rules";
@@ -24,6 +25,16 @@ async function ruleTool(name: "pause_rule" | "resume_rule") {
   if (!ws || !userId || !tool || ws.kind !== "MERCHANT" || !can(ws.role, tool.permission)) return { tool: null, ctx: null, w: aiAppWords(lang) };
   const ctx: ToolCtx = { tenantId: ws.id, userId, role: ws.role, kind: "shop", lang, threadId: "", attachments: [], review: true, deadline: Date.now() + 50_000 };
   return { tool, ctx, w: aiAppWords(lang) };
+}
+
+/** The activity log keeps who switched a rule from this page, as the chat keeps its own runs. A failed write changes nothing. */
+async function record(ctx: ToolCtx, name: "pause_rule" | "resume_rule", ruleId: string): Promise<void> {
+  const data = { tenantId: ctx.tenantId, userId: ctx.userId, actor: "USER" as const, action: `app.${name}`, reasoning: `${name} from Your AI app.`, metadata: { ruleId, userId: ctx.userId } };
+  try {
+    await db.auditLog.create({ data });
+  } catch (e) {
+    console.error("[ai-app] rule log:", e instanceof Error ? e.name : "unknown error");
+  }
 }
 
 /** What switching the rule on again would do. Nothing is changed. */
@@ -46,6 +57,7 @@ async function run(name: "pause_rule" | "resume_rule", id: string): Promise<Rule
     await tool.card(ctx, args);
     const done = await tool.execute(ctx, args);
     if (!done.ok) return { ok: false, error: done.text };
+    await record(ctx, name, args.rule);
     revalidatePath("/app/mcp");
     return { ok: true };
   } catch {

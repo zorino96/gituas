@@ -42,8 +42,8 @@ export interface AiAppData {
   /** Null while standing rules are switched off. */
   rules: RuleRow[] | null;
   testMode: boolean;
-  /** How many of the newest posts comment rules act on; null on a plan that covers all. */
-  freePosts: number | null;
+  /** On Free: how many of the newest posts comment rules act on, and up to what age; null where the note does not apply. */
+  freeRules: { posts: number; days: number } | null;
   scheduled: ScheduledRow[];
   plan: PlanInfo | null;
   apps: { clientId: string; name: string; lastUsedAt: string | null }[];
@@ -100,7 +100,7 @@ export async function loadAiApp(ws: Workspace, lang: Lang): Promise<AiAppData> {
   const chat = await loadChatConnections(ws.id, conns, { light: true });
   const connected = connectedPlatforms(chat);
 
-  const [block, ticks, rules, plan, scheduled, card, shopPlan] = await Promise.all([
+  const [block, ticks, rules, plan, scheduled, card, shopPlan, store] = await Promise.all([
     canConfigure ? loadAccountsBlock(ws, lang).catch(() => null) : null,
     loadTicks(ws.id, connected).catch(() => ({ account: connected.length > 0, added: false, used: false })),
     rulesEnabled() ? loadRules(ws.id, lang).catch(() => null) : null,
@@ -109,7 +109,10 @@ export async function loadAiApp(ws: Workspace, lang: Lang): Promise<AiAppData> {
     // Which apps are connected is the owner's and the admins' to see, as in Settings.
     canConfigure ? loadMcpCard(ws.id).catch(() => null) : null,
     workspacePlan(ws.id).catch(() => null),
+    db.store.findFirst({ where: { tenantId: ws.id }, orderBy: { expiryDays: "asc" }, select: { expiryDays: true } }).catch(() => null),
   ]);
+  // MCP Unlimited lifts both post limits for standing rules (owner, 2026-12-29), so the note is only for the others.
+  const posts = shopPlan?.name === "FREE" && !plan?.unlimited ? SHOP_LIMITS.FREE.posts : null;
 
   return {
     canConfigure,
@@ -119,7 +122,7 @@ export async function loadAiApp(ws: Workspace, lang: Lang): Promise<AiAppData> {
     accounts: block ? { connections: block.connections, waNumber: block.waNumber, telegram: block.telegram } : null,
     rules,
     testMode: rulesDryRun(),
-    freePosts: shopPlan?.name === "FREE" ? SHOP_LIMITS.FREE.posts : null,
+    freeRules: posts === null ? null : { posts, days: store?.expiryDays ?? 30 },
     scheduled,
     plan,
     apps: card?.apps ?? [],

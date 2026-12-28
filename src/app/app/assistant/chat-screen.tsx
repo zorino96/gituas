@@ -201,8 +201,8 @@ export function ChatScreen({
   const empty = state.messages.length === 0;
   // Nothing connected ("none"), or only TikTok/YouTube ("meta"): the "Connect your page first" step is shown, in every chat.
   const firstMode = connectFirstMode(connections);
-  // One card at a time. Ours waits for the start card and for a first connection; once the Page and Instagram are connected it
-  // stands where the offer of the other platforms stood (still under Accounts and in Settings) until it is closed.
+  // Ours waits for the start card and for a first connection, so it is never beside a card that asks for something first. The
+  // offer of TikTok and YouTube stays under it: nothing is taken from the screen.
   const aiNote = note && !botOff && !justConnected && !firstMode && (!connections || (connections.facebook && connections.instagram)) ? note : null;
 
   // ---- remembered switch, header title, focus ----
@@ -556,7 +556,7 @@ export function ChatScreen({
             <div className="ch-empty">
               {botOff && workspaceId && <BotStart workspaceId={workspaceId} off={botOff} />}
               {aiNote}
-              {!aiNote && connections && (firstMode ? <ConnectFirst connections={connections} /> : <ConnectCard connections={connections} justConnected={justConnected} />)}
+              {connections && (firstMode ? <ConnectFirst connections={connections} /> : <ConnectCard connections={connections} justConnected={justConnected} />)}
               <span className="ch-avatar big" aria-hidden="true">
                 <Sparkles size={24} />
               </span>
