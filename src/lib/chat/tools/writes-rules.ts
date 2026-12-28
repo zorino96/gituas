@@ -12,7 +12,7 @@
 import { z } from "zod";
 
 import { defineWrite, ToolRefusal, type Card, type CardLine, type ToolCtx, type WriteResult, type WriteTool } from "../types";
-import { countStored, findStoredRule, insertRule, MAX_STORED_RULES, setRuleStatus, storeSwitches, type StoredRule } from "@/lib/shop/rules/db";
+import { countStored, findStoredRule, insertRule, MAX_STORED_RULES, postScope, setRuleStatus, storeSwitches, type PostScope, type StoredRule } from "@/lib/shop/rules/db";
 import { rulesDryRun, rulesEnabled } from "@/lib/shop/rules/enabled";
 import { lintText, ruleParts, ruleSentence } from "@/lib/shop/rules/render";
 import { actionsOf, parseRuleSpec, RuleSpec, specHash, type RuleSpecT } from "@/lib/shop/rules/spec";
@@ -105,6 +105,12 @@ function postLines(spec: RuleSpecT, lang: ToolCtx["lang"]): CardLine[] {
 /** A named post that automatic replies leave alone: the rule would be on and never act. */
 const gapLines = (gaps: Awaited<ReturnType<typeof postGaps>>, lang: ToolCtx["lang"]): CardLine[] => gaps.map((g) => line(FIELD.warning[lang], NOTE.postGap[g.gap][lang]));
 
+/** Where a comment rule answers: every post with MCP Unlimited, else the plan's newest posts and days, said in numbers. */
+function commentScopeLines(scope: PostScope | null, lang: ToolCtx["lang"]): CardLine[] {
+  if (scope?.all) return [line(FIELD.note[lang], NOTE.commentScopeAll[lang]())];
+  return [line(FIELD.note[lang], NOTE.commentScope[lang]()), ...(scope ? [line(FIELD.note[lang], NOTE.postLimit[lang](scope.posts, scope.days))] : [])];
+}
+
 /**
  * The reply switches a rule needs and the shop does not have yet, or null (nothing to change, or a shop paused by Gituas, which a rule
  * cannot lift). The owner asked for a rule that answers by itself: confirming it also switches on what it needs (owner, 2026-12-18), a
@@ -172,7 +178,7 @@ const create_rule = defineWrite({
     if ((await countStored(shop.store.id)) >= MAX_STORED_RULES) {
       refuse(`This shop already has ${MAX_STORED_RULES} rules. Ask the owner to delete one first (delete_rule).`);
     }
-    const [a, switches, gaps] = await Promise.all([assessRule(shop.store.id, spec, { backtestDays: BACKTEST_DAYS }), storeSwitches(shop.store.id), postGaps(shop.store.id, spec)]);
+    const [a, switches, gaps, scope] = await Promise.all([assessRule(shop.store.id, spec, { backtestDays: BACKTEST_DAYS }), storeSwitches(shop.store.id), postGaps(shop.store.id, spec), postScope(shop.store.id).catch(() => null)]);
     if (!a.ok) refuse(`The rule cannot be created as written. ${problemLines(a.problems, a.preview).join(" ")} Fix the rule, call preview_rule again, then create_rule.`);
 
     const lang = ctx.lang;
@@ -192,7 +198,7 @@ const create_rule = defineWrite({
       ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
       ...backtestLine(a, lang),
       ...switchLines(switches, spec, lang),
-      line(FIELD.note[lang], spec.trigger.channel === "comment" ? NOTE.commentScope[lang]() : NOTE.chatScope[lang]()),
+      ...(spec.trigger.channel === "comment" ? commentScopeLines(scope, lang) : [line(FIELD.note[lang], NOTE.chatScope[lang]())]),
       ...(rulesDryRun() ? [line(FIELD.note[lang], NOTE.testMode[lang])] : []),
       line(FIELD.note[lang], NOTE.startsNow[lang]),
     ];
@@ -282,7 +288,7 @@ const resume_rule = defineWrite({
     if (rule.status === "ACTIVE") refuse("That rule is already on.");
     if (!rule.spec) refuse("That rule's stored definition can no longer be read. Suggest deleting it and creating it again.");
     const spec = usable(rule.spec);
-    const [a, switches, gaps] = await Promise.all([assessRule(rule.storeId, spec, { exceptId: rule.id, backtestDays: BACKTEST_DAYS }), storeSwitches(rule.storeId), postGaps(rule.storeId, spec)]);
+    const [a, switches, gaps, scope] = await Promise.all([assessRule(rule.storeId, spec, { exceptId: rule.id, backtestDays: BACKTEST_DAYS }), storeSwitches(rule.storeId), postGaps(rule.storeId, spec), postScope(rule.storeId).catch(() => null)]);
     if (!a.ok) refuse(`The rule cannot be switched on as it is. ${problemLines(a.problems, a.preview).join(" ")}`);
     const lang = ctx.lang;
     return {
@@ -297,6 +303,7 @@ const resume_rule = defineWrite({
         ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
         ...backtestLine(a, lang),
         ...switchLines(switches, spec, lang),
+        ...(spec.trigger.channel === "comment" ? commentScopeLines(scope, lang) : []),
         line(FIELD.note[lang], NOTE.resume[lang]),
       ],
       pin: { rule: rule.id },

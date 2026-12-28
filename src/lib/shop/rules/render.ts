@@ -317,6 +317,16 @@ const REASON: Record<ReasonCode, Tri> = {
     "الرسالة تطلب التوقف عن مراسلة صاحبها، لذلك لا ترد القاعدة عليها؛ تبقى لك.",
     "The message asks us to stop writing to them, so a rule does not answer it; it stays with you.",
   ),
+  post_slots: tri(
+    "ئەم پۆستە لەو پۆستە نوێیانە نییە کە پلانەکەت وەڵامی کۆمێنتیان دەداتەوە، بۆیە یاساکە کاری نەکرد.",
+    "هذا المنشور ليس من أحدث المنشورات التي ترد خطتك على تعليقاتها، لذلك لم تعمل القاعدة.",
+    "This post is not one of the newest posts your plan answers comments on, so the rule did not run.",
+  ),
+  post_expired: tri(
+    "ئەم پۆستە کۆنترە لەو ماوەیەی پلانەکەت وەڵامی کۆمێنتی تێدا دەداتەوە، بۆیە یاساکە کاری نەکرد.",
+    "هذا المنشور أقدم من المدة التي ترد فيها خطتك على التعليقات، لذلك لم تعمل القاعدة.",
+    "This post is older than the days your plan answers comments for, so the rule did not run.",
+  ),
 };
 
 /** The sentence for a reason code in the log. */

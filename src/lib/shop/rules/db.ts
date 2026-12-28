@@ -8,6 +8,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
+import { mcpUnlimited } from "@/lib/mcp/limits";
 import { typedText } from "@/lib/whatsapp/webhook";
 import { PLAN_SELECT } from "../plans";
 import { capsOfStore } from "../tenant-plans";
@@ -109,6 +110,29 @@ export async function loadUsage(
 /** Takes one unit of the rule's day (atomic, like every other daily counter). False = the rule's limit for today is used up. */
 export async function takeRuleDay(ruleId: string, perDay: number): Promise<boolean> {
   return (await takeDaily(ruleScope(ruleId), RULE_DAY_METRIC, 1, perDay)) >= 1;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The post limits (../past-limit.ts)
+
+/** Whether the workspace has a live MCP Unlimited: the test the MCP's own limits use. Unreadable counts as no. */
+export async function hasMcpUnlimited(tenantId: string, now = new Date()): Promise<boolean> {
+  try {
+    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true } });
+    return mcpUnlimited(t, now.getTime());
+  } catch {
+    return false;
+  }
+}
+
+/** Which posts of a shop its comment rules answer on: all of them, or the plan's newest `posts` (null: no count) up to `days` old. */
+export type PostScope = { all: true } | { all: false; posts: number | null; days: number };
+
+export async function postScope(storeId: string, now = new Date()): Promise<PostScope | null> {
+  const store = await db.store.findUnique({ where: { id: storeId }, select: { tenantId: true, ...PLAN_SELECT, expiryDays: true } });
+  if (!store) return null;
+  if (await hasMcpUnlimited(store.tenantId, now)) return { all: true };
+  return { all: false, posts: (await capsOfStore(store)).posts, days: store.expiryDays };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -226,7 +250,7 @@ export async function storeSwitches(storeId: string): Promise<{ automatic: boole
 /**
  * Why automatic replies leave a named post alone (so a rule for it can never act), or null when they cover it. The same conditions, in
  * the same order, as the pipeline's gate (src/lib/shop/gate.ts): the post's own switch, its age, the shop's "nothing older than" date
- * and the plan's number of posts.
+ * and the plan's number of posts. With a live MCP Unlimited neither the age nor the number holds a rule back (../past-limit.ts).
  */
 export type PostGap = "post_off" | "post_expired" | "post_before_stop" | "post_slots";
 
@@ -241,8 +265,10 @@ export async function postGap(storeId: string, post: RulePost, now = new Date())
   if (!store) return null;
   if (row && !row.enabled) return "post_off";
   const created = row?.postCreatedAt ?? (post.at ? new Date(post.at) : now);
-  if ((row?.activeUntil.getTime() ?? created.getTime() + store.expiryDays * DAY) <= now.getTime()) return "post_expired";
+  const all = await hasMcpUnlimited(store.tenantId, now);
+  if (!all && (row?.activeUntil.getTime() ?? created.getTime() + store.expiryDays * DAY) <= now.getTime()) return "post_expired";
   if (store.stopBefore && created < store.stopBefore) return "post_before_stop";
+  if (all) return null;
   const slots = (await capsOfStore(store)).posts;
   if (slots == null) return null;
   const newer = await db.postAutomation.count({ where: { storeId, enabled: true, activeUntil: { gt: now }, postCreatedAt: { gt: created } } });

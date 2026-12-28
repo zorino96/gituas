@@ -108,6 +108,28 @@ export const NOTE = {
     () => `تعمل قاعدة التعليقات فقط على المنشورات التي تشملها الردود التلقائية، وتُرسل الرسالة الخاصة خلال ${num(7, "ar")} أيام فقط من التعليق.`,
     () => "A comment rule only works on the posts that automatic replies cover, and a private message can be sent only within 7 days of the comment.",
   ),
+  /** A workspace with MCP Unlimited: its comment rules are not held to the plan's newest posts and days (src/lib/shop/past-limit.ts). */
+  commentScopeAll: say(
+    () => `یاسای کۆمێنت لەسەر هەموو پۆستەکانت کار دەکات، جگە لەو پۆستەی خۆت کوژاندووتەتەوە یان لە ڕێکەوتی دیاریکراوی خۆت کۆنترە، و نامەی تایبەت تەنها تا ${num(7, "ckb")} ڕۆژ دوای کۆمێنتەکە دەنێردرێت.`,
+    () => `تعمل قاعدة التعليقات على كل منشوراتك، ما عدا منشورًا أوقفته بنفسك أو أقدم من التاريخ الذي حددته، وتُرسل الرسالة الخاصة خلال ${num(7, "ar")} أيام فقط من التعليق.`,
+    () => "A comment rule answers on all your posts, except a post you switched off or one older than the date you set, and a private message can be sent only within 7 days of the comment.",
+  ),
+  /** Without MCP Unlimited, the two post limits in the workspace's own numbers. posts null: the plan has no count of posts. */
+  postLimit: say(
+    (posts: number | null, days: number) =>
+      posts == null
+        ? `لە پلانەکەتدا یاساکە تەنها وەڵامی کۆمێنتی ئەو پۆستانە دەداتەوە کە تەمەنیان لە ${num(days, "ckb")} ڕۆژ کەمترە.`
+        : `لە پلانەکەتدا یاساکە تەنها لەسەر ${num(posts, "ckb")} نوێترین پۆستت کار دەکات، ئەویش تا تەمەنی پۆستەکە لە ${num(days, "ckb")} ڕۆژ کەمتر بێت.`,
+    (posts: number | null, days: number) => {
+      const age = `${num(days, "ar")} ${days >= 3 && days <= 10 ? "أيام" : "يومًا"}`;
+      if (posts == null) return `في خطتك تعمل القاعدة على المنشور خلال ${age} من نشره فقط.`;
+      return `في خطتك تعمل القاعدة على أحدث ${num(posts, "ar")} ${posts >= 3 && posts <= 10 ? "منشورات" : "منشورًا"} فقط، وخلال ${age} من نشر المنشور.`;
+    },
+    (posts: number | null, days: number) =>
+      posts == null
+        ? `On your plan the rule answers on a post only while it is at most ${days} days old.`
+        : `On your plan the rule answers only on your ${posts} newest posts, and only while a post is at most ${days} days old.`,
+  ),
   chatScope: say(
     () => `یاسای نامەی تایبەت تەنها وەڵامی ئەو کەسە دەداتەوە کە نووسیویەتی، و تەنها لە ماوەی ${num(24, "ckb")} کاتژمێر دوای نامەکەی.`,
     () => `تردّ قاعدة الرسائل الخاصة على من كتب فقط، وخلال ${num(24, "ar")} ساعة من رسالته.`,

@@ -6,13 +6,15 @@
 // rule that no longer parses, anything) it answers "no rule" and the pipeline carries on exactly as it did before rules existed.
 // With the switch off (SHOP_RULES_ENABLED), or a shop without rules, nothing but one cheap check or one indexed query runs.
 
+import { takeDaily } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
 import type { Classification, CommentAction, CommentDecision, DmAction, Intent } from "../policy";
-import { loadActiveRules, loadUsage, takeRuleDay } from "./db";
+import { loadActiveRules, loadUsage, ruleScope, takeRuleDay } from "./db";
 import { rulesDryRun, rulesEnabled } from "./enabled";
 import { pickRule, type PickInput, type PickResult, type RuleRecord, type RuleReply } from "./engine";
 import { matchTrigger, prepareText } from "./match";
 import { draftsFromPick, markRuns, priorRuns, recordRuns, replayOf, type LoggedAction, type PriorRun, type RunUpdate } from "./log";
+import { couldAct, type PastComment, type PostLimit } from "../past-limit";
 import { actionsOf } from "./spec";
 import type { RuleChannel, RulePlatform } from "./types";
 
@@ -189,6 +191,43 @@ async function takeCaps(input: PickInput, rules: readonly RuleRecord[]): Promise
     result = pickRule({ ...input, usage }, rules);
   }
   throw new Error("the rules' daily limits did not settle");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// A comment outside the post limits (../past-limit.ts)
+
+/** The metric of "this rule's log already says why it was silent on this post today" (Usage). */
+export const RULE_POST_NOTE_METRIC = "rule_post_note";
+
+/** The shop's rules that could act on this comment: one indexed query, no model. Never throws: a failure reads as none. */
+export async function rulesFor(storeId: string, c: PastComment): Promise<RuleRecord[]> {
+  if (!rulesEnabled() || !c.text.trim()) return [];
+  try {
+    return (await loadActiveRules(storeId)).filter((r) => couldAct(r, c));
+  } catch (e) {
+    console.error("[rules] reading the rules failed, the buyer pipeline goes on as before:", e instanceof Error ? e.name : "unknown error");
+    return [];
+  }
+}
+
+/**
+ * The plan's post limits kept these rules from a comment: each says so in its log, once per post and day, so the owner can find out
+ * why. Never throws.
+ */
+export async function noteUnrun(
+  rules: readonly RuleRecord[],
+  i: { storeId: string; messageId: string; buyerKey: string | null; postId: string; reason: PostLimit },
+): Promise<void> {
+  const status = rulesDryRun() ? ("DRY" as const) : ("SKIPPED" as const);
+  const { postId, ...row } = i;
+  try {
+    for (const r of rules) {
+      if ((await takeDaily(`${ruleScope(r.id)}:post:${postId}`, RULE_POST_NOTE_METRIC, 1, 1)) < 1) continue;
+      await recordRuns([{ ...row, ruleId: r.id, ruleVersion: r.version, status, matched: null, actions: [], dueAt: null }]);
+    }
+  } catch (e) {
+    console.error("[rules] writing the rule log failed:", e instanceof Error ? e.name : "unknown error");
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

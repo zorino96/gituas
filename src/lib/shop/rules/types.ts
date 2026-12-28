@@ -77,6 +77,8 @@ export type NoMatchReason = (typeof NO_MATCH_REASONS)[number];
 export const SKIP_REASONS = [
   "order_in_progress", "cap_rule_day", "cap_person", "cap_sender_hour", "reply_needs_label", "never_answered", "order_flow",
   "low_confidence", "limited", "private_window", "private_reply_used", "product_card", "reply_taken", "pause_needs_reply", "opt_out",
+  // Written by the pipeline, not the engine: the post is outside what this workspace's plan answers (../past-limit.ts).
+  "post_slots", "post_expired",
 ] as const;
 export type SkipReason = (typeof SKIP_REASONS)[number];
 

@@ -11,7 +11,7 @@ import { cityIn } from "@/lib/orders/cities";
 import { cancelHowText, changeText, confirmText, extractDetails, followupText, hasDetails, isBareNo, isYes, missingFields, nextStep, parseDetails, questionText, quotedFeeNote, shopAsked, sureCancelOf, verdictOf, type CollectOrder, type Details, type Field } from "@/lib/orders/collect";
 import { normalizePhone } from "@/lib/merchant/phone";
 import { alternativeLine, answerText, COPY, DEFAULT_SAMPLES, dmText, fbCardElements, feeFor, waText, type CardProduct } from "./compose";
-import { gate, gateDm } from "./gate";
+import { gate, gateDm, type GateInput } from "./gate";
 import { buildCommentJobs, buildDmJobs, type JobPayload, type JobSpec } from "./jobs";
 import { CANCELLED_TEXT, ORDER_WORDS, orderButtons, parseOrderTap } from "@/lib/whatsapp/buttons";
 import { productNamedIn, typedText } from "@/lib/whatsapp/webhook";
@@ -19,12 +19,14 @@ import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } 
 import { phraseLang, replyLang, tongueOf, type Lang } from "./money";
 import { dailyCap } from "./plans";
 import { capsOfStore, planInForce } from "./tenant-plans";
-import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE, type Classification, type DmAction } from "./policy";
+import { decideComment, decideDm, limitDecision, MIN_CONFIDENCE, type Classification, type CommentDecision, type DmAction } from "./policy";
 import { runJob } from "./outbox";
 import { activePause } from "./pause";
 import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, standardReplies } from "./quick-replies";
 import { aiVaryUsed, countAiVary } from "./quota";
-import { commentDecisionWithRule, dmActionsWithRule, finishRules, ownerRule, type RuleCarry } from "./rules/pipeline-hook";
+import { hasMcpUnlimited } from "./rules/db";
+import { isPostLimit, pastLimit, type PostLimit } from "./past-limit";
+import { commentDecisionWithRule, dmActionsWithRule, finishRules, noteUnrun, ownerRule, rulesFor, type RuleCarry } from "./rules/pipeline-hook";
 import { smartTry } from "./smart-glue";
 import { smartShortage } from "./smart-room";
 import { varySample } from "./vary";
@@ -219,6 +221,24 @@ async function ensurePost(store: Store, platform: MetaPlatform, postId: string, 
   });
 }
 
+/**
+ * A comment outside the plan's posts or days (past-limit.ts): with a live MCP Unlimited the owner's rules, and only they, may
+ * still act. The plan and the rules are looked up before any model is asked, so a comment no rule could meet costs nothing. Without
+ * MCP Unlimited the rules it would have met say in their log why they were silent. null: the comment ends as the gate said.
+ */
+async function pastPost(msg: Msg, input: GateInput, platform: MetaPlatform, postIds: [string, ...string[]]): Promise<{ reason: PostLimit; limited: boolean } | null> {
+  const past = pastLimit(input, await hasMcpUnlimited(msg.store.tenantId, input.now));
+  if (past.do === "stop") return null;
+  const limited = past.do === "rules" && past.limited;
+  const rules = await rulesFor(msg.store.id, { platform, postIds, text: msg.content ?? "", limited });
+  if (past.do === "note") {
+    await noteUnrun(rules, { storeId: msg.store.id, messageId: msg.id, buyerKey: msg.authorId, postId: postIds[0], reason: past.reason });
+    return null;
+  }
+  // No rule runs for an author Meta does not name: its caps could not be kept (rules/pipeline-hook.ts).
+  return msg.authorId && rules.length ? { reason: past.reason, limited } : null;
+}
+
 async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostId?: string): Promise<string[]> {
   const store = msg.store;
   const now = new Date();
@@ -240,7 +260,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     sentToday(store.id, now),
   ]);
   const plan = await planInForce(store);
-  const g = gate({
+  const gateInput: GateInput = {
     now,
     store,
     self: { ids: [store.fbPageId, store.igUserId].filter((x): x is string => !!x), username: platform === "META_INSTAGRAM" ? store.igUsername : null },
@@ -252,13 +272,15 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     threadPaused: paused > 0,
     sentToday: sent,
     dailyCap: dailyCap(plan.own, store.dailyCap, plan.ai),
-  });
-  if (!g.ok && g.reason !== "author_limit") {
+  };
+  const g = gate(gateInput);
+  const past = !g.ok && isPostLimit(g.reason) ? await pastPost(msg, gateInput, platform, samePostId ? [postId, samePostId] : [postId]) : null;
+  if (!g.ok && g.reason !== "author_limit" && !past) {
     await finish(msg.id, "SKIPPED", g.reason);
     return [];
   }
   // Already answered this author on this post today: classify anyway, so spam is still hidden and complaints still flagged.
-  const limited = !g.ok;
+  const limited = past ? past.limited : !g.ok;
 
   const product = await loadProduct(post.productId);
   const outside = noticeRequired(store.tenant.region);
@@ -273,7 +295,8 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   if (!c) {
     const why = await unlabelledReason(store);
     carry.short = why === "ai_limit";
-    await finish(msg.id, "FLAGGED", why);
+    // Past the limits nothing but a rule could have acted, and no rule acts without a label: it ends as the gate said.
+    await finish(msg.id, past ? "SKIPPED" : "FLAGGED", past ? past.reason : why);
     return [];
   }
   const say = replyLang(c.language, outside);
@@ -289,7 +312,8 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     whatsappAlways: template?.whatsappAlways ?? false,
     canPrivateReply,
   });
-  const base = limited ? limitDecision(full) : full;
+  // Past the post limits the shop plans nothing of its own: no reply, like, hide, thanks, card or flag.
+  const base: CommentDecision = past ? { actions: [], flag: null } : limited ? limitDecision(full) : full;
 
   // The owner's rules (SHOP_RULES_ENABLED): their fixed text for this kind of comment replaces our reply; a flag goes to "needs you".
   // ownerRule never throws: any failure is "no rule" and everything below is exactly what it was before rules existed.
@@ -300,6 +324,10 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     hasProductCard: base.actions.some((a) => a.kind === "PRIVATE_REPLY" && a.content === "card"), orderInProgress: false, outside: noticeRequired(store.tenant.region),
   });
   carry.tail = rule.tail;
+  if (past && !rule.reply && !rule.flag) {
+    await finish(msg.id, "SKIPPED", past.reason, { commentType: c.type, intent: c.intent, language: unworded ? unworded.code : (c.tongue ?? c.language), confidence: c.confidence });
+    return [];
+  }
   const decision = rule.reply ? commentDecisionWithRule(base, rule.reply) : base;
 
   const pub = decision.actions.find((a) => a.kind === "PUBLIC_REPLY");
@@ -359,12 +387,13 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     return [];
   }
   const replied = specs.some((s) => s.kind === "PUBLIC_REPLY" || s.kind === "PRIVATE_REPLY");
-  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || (noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
+  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || (!past && noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
     commentType: c.type, intent: c.intent, language, confidence: c.confidence, boundProductId: product?.id ?? null,
   });
   // A buyer asking to order is an order whatever the shop answered, even when it only flagged the comment for the merchant.
   // Low confidence is a guess, and a guess must not open an order the merchant then has to sort out.
-  if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice) await openOrder(msg, product);
+  // No order is started from a post past the limits: there only the owner's rules act.
+  if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice && !past) await openOrder(msg, product);
   return ids;
 }
 
