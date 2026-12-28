@@ -15,6 +15,8 @@ import { profileEnabled } from "@/lib/shop/profile";
 import { chatEnabled, chatOnly } from "@/lib/chat/enabled";
 import { opensOnChat } from "./face";
 import { RememberFace } from "./remember-face";
+import { opensOnAiApp } from "@/lib/workspace/ai-app-landing";
+import { AiAppNote, aiAppNoteFor } from "./ai-app-note-server";
 import { loadChatConnections } from "./assistant/chat-connections";
 import { BotStart } from "./assistant/bot-start";
 import { ConnectFirst } from "./assistant/connect-first";
@@ -31,7 +33,10 @@ export const maxDuration = 60;
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ ui?: string | string[] }> }) {
   const t = dict(await getLang());
   const ws = await requireWorkspace();
-  const { ui } = await searchParams;
+  const query = await searchParams;
+  const { ui } = query;
+  // A shop that never used the chat, the bot, products or orders starts on "Your AI app"; every other one keeps its first screen.
+  if (await opensOnAiApp(ws, query)) redirect("/app/mcp");
   // The app opens on the face the person last used: the chat, when they were in it. The classic "Today" link carries ?ui=classic,
   // which always gets out of the chat (and writes the choice down); a switched-off chat never takes anyone anywhere.
   if (opensOnChat({ merchant: ws.kind === "MERCHANT", canConfigure: canUseAssistant(ws.role), chatOn: chatEnabled(), chatOnly: chatOnly(), cookie: (await cookies()).get("gm_ui")?.value, ui })) redirect("/app/assistant");
@@ -57,6 +62,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           .then((rows) => rows.length > 0 && rows.some((r) => !(r.profile?.interview as { doneAt?: string } | undefined)?.doneAt))
           .catch(() => false)
       : false;
+  // One quiet card about AI apps, and never beside another card that asks for something.
+  const aiNote = connectFirst || botOff || needsSetup || !anyConnected ? null : await aiAppNoteFor(ws);
 
   const counts = countStates(posts);
   const waitingConvs = conversations.filter(
@@ -74,6 +81,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {(Array.isArray(ui) ? ui[0] : ui) === "classic" && <RememberFace face="classic" />}
       <h2 className="gm-title kufi">{t.home.title}</h2>
       <p className="gm-sub">{t.home.sub}</p>
+
+      {aiNote && <AiAppNote {...aiNote} />}
 
       {connectFirst && (
         <div style={{ marginBottom: 14 }}>

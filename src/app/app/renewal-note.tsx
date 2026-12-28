@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { addDismissed, RENEW_DISMISS_COOKIE } from "@/lib/billing/renew-dismiss";
+import { addDismissed, dismissMaxAge, RENEW_DISMISS_COOKIE } from "@/lib/billing/renew-dismiss";
 
 /**
  * One billing banner: a renewal (ML-5) or the notice about the AI credit (ai-room-banner.tsx). A plan that is about to end can be
@@ -40,7 +40,8 @@ export function RenewalNote({
     // Read as it is now: a second note dismissed on the same page must not forget the first one.
     const now = document.cookie.split("; ").find((c) => c.startsWith(`${RENEW_DISMISS_COOKIE}=`));
     const kept = now ? decodeURIComponent(now.slice(RENEW_DISMISS_COOKIE.length + 1)) : dismissed;
-    document.cookie = `${RENEW_DISMISS_COOKIE}=${encodeURIComponent(addDismissed(kept, noteKey))}; path=/app; max-age=${10 * 86_400}; samesite=lax`;
+    const next = addDismissed(kept, noteKey);
+    document.cookie = `${RENEW_DISMISS_COOKIE}=${encodeURIComponent(next)}; path=/app; max-age=${dismissMaxAge(next)}; samesite=lax`;
     setHidden(true);
   }
   return (

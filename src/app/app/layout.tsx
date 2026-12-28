@@ -26,6 +26,7 @@ import { wantsTimeZone, zoneOf } from "@/lib/time-zone";
 import { ZoneProvider } from "./zone-context";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { switcherChoices } from "@/lib/workspace/switcher";
+import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 import { RenewalBanner } from "./renewal-banner";
 import { AiRoomBanner } from "./ai-room-banner";
 
@@ -91,7 +92,7 @@ async function Shell({ lang, mcp, children }: { lang: Lang; mcp: boolean; childr
         <RoleProvider value={ws.role}>
         {ws.role === "OWNER" && wantsTimeZone(ws) && <TimeZoneBeacon />}
         <ZoneProvider value={zoneOf(ws)}>
-        <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} telegram={telegramEnabledFor(ws.id)} chat={chat} switcher={switcher} banner={banner}>
+        <AppFrame workspace={ws.name} workspaceId={ws.id} studio={studioReadyFor(ws.id)} video={adVideoEnabled()} telegram={telegramEnabledFor(ws.id)} mcp={mcpEnabled() && mcpTenantAllowed(ws.id)} chat={chat} switcher={switcher} banner={banner}>
           {children}
         </AppFrame>
         </ZoneProvider>

@@ -30,6 +30,7 @@ export function AppFrame({
   studio,
   video,
   telegram = false,
+  mcp = true,
   chat,
   banner,
   switcher,
@@ -41,6 +42,8 @@ export function AppFrame({
   video: boolean;
   /** The Telegram entry in the menu (flag on for this workspace). */
   telegram?: boolean;
+  /** "Your AI app" in the menu (off only where the server's AI-app side is off). */
+  mcp?: boolean;
   /** Null while the chat is switched off: every route then uses the classic frame. */
   chat: ChatFrameConfig | null;
   /** A notice above every screen (the renewal reminder), shown in the classic frame and in the chat frame. */
@@ -54,7 +57,7 @@ export function AppFrame({
 
   if (chat && isChatPath(path)) {
     return (
-      <ChatFrame api={chat.api} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support} slim={chat.slim} sideTop={switcher}>
+      <ChatFrame api={chat.api} workspace={workspace} workspaceId={workspaceId} studio={studio} video={video} support={chat.support} slim={chat.slim} sideTop={switcher} mcp={mcp}>
         {banner && !path.startsWith("/app/billing") && <div style={{ margin: "10px 14px 0" }}>{banner}</div>}
         {children}
       </ChatFrame>
@@ -63,7 +66,7 @@ export function AppFrame({
 
   return (
     <>
-      <SideNav workspace={workspace} studio={studio} video={video} telegram={telegram} chat={!!chat} chatOnly={!!chat?.slim} />
+      <SideNav workspace={workspace} studio={studio} video={video} telegram={telegram} chat={!!chat} chatOnly={!!chat?.slim} mcp={mcp} />
       <div className="gm-shell">
         <header className="gm-head">
           <div>
@@ -90,7 +93,7 @@ export function AppFrame({
           {children}
         </main>
       </div>
-      <Tabs studio={studio} video={video} telegram={telegram} chat={!!chat} chatOnly={!!chat?.slim} />
+      <Tabs studio={studio} video={video} telegram={telegram} chat={!!chat} chatOnly={!!chat?.slim} mcp={mcp} />
     </>
   );
 }

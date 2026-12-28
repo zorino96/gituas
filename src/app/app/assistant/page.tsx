@@ -10,6 +10,7 @@ import { AssistantClient } from "./assistant-client";
 import { chatModelsAction, getChatStateAction, getThreadAction, setThreadModelAction } from "./chat-actions";
 import { loadChatConnections, loadMediaInPlan } from "./chat-connections";
 import { ChatScreen } from "./chat-screen";
+import { AiAppNote, aiAppNoteFor } from "../ai-app-note-server";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
   }
 
   // The turns left are only a line under the box: if they cannot be read the chat still opens.
-  const [state, mediaInPlan] = await Promise.all([getChatStateAction().catch(() => null), loadMediaInPlan(ws.id)]);
+  const [state, mediaInPlan, aiNote] = await Promise.all([getChatStateAction().catch(() => null), loadMediaInPlan(ws.id), botOff ? null : aiAppNoteFor(ws)]);
   return (
     <ChatScreen
       coachOn={coachEnabled()}
@@ -52,6 +53,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
       support={support}
       connections={connections}
       botOff={botOff}
+      note={aiNote ? <AiAppNote {...aiNote} /> : undefined}
       justConnected={!!sp.connected}
       connectError={typeof sp.error === "string" ? sp.error : undefined}
       getThread={getThreadAction}

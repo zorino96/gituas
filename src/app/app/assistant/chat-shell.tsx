@@ -184,6 +184,7 @@ export function ChatFrame({
   headEnd,
   sideTop,
   sideNote,
+  mcp = true,
   children,
 }: {
   api: ChatApi;
@@ -211,6 +212,8 @@ export function ChatFrame({
   sideTop?: ReactNode;
   /** A note at the top of the foot (a trial note). */
   sideNote?: ReactNode;
+  /** "Your AI app" in the sidebar (off only where the server's AI-app side is off). */
+  mcp?: boolean;
   children: ReactNode;
 }) {
   const t = useT();
@@ -451,6 +454,7 @@ export function ChatFrame({
           settings={settings}
           sideTop={sideTop}
           sideNote={sideNote}
+          mcp={mcp}
         />
         <main className="ch-main" inert={(open && !desktop) || accountsOpen}>
           <header className="ch-head">
@@ -543,6 +547,7 @@ function Sidebar({
   settings,
   sideTop,
   sideNote,
+  mcp,
 }: {
   open: boolean;
   modal: boolean;
@@ -572,6 +577,7 @@ function Sidebar({
   settings?: { href: string; label: string };
   sideTop?: ReactNode;
   sideNote?: ReactNode;
+  mcp?: boolean;
 }) {
   const t = useT();
   const c = t.chat;
@@ -583,9 +589,10 @@ function Sidebar({
   const [searching, setSearching] = useState(false);
   const [classicOpen, setClassicOpen] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const shopSections = useSections(studio, video, true);
-  // The entry that opens a new chat is the "New chat" button above, so it is not repeated in the list.
-  const sections = (ownSections ?? shopSections).filter((x) => x.href !== APP_HREFS.newChat && x.href !== hrefs.newChat);
+  const shopSections = useSections(studio, video, true, false, mcp);
+  // "Your AI app" leads the sidebar. The entry that opens a new chat is the "New chat" button under it, so neither is repeated in the list.
+  const aiApp = ownSections ? undefined : shopSections.find((x) => x.href === "/app/mcp");
+  const sections = (ownSections ?? shopSections).filter((x) => x.href !== APP_HREFS.newChat && x.href !== hrefs.newChat && x.href !== "/app/mcp");
   // Rendered after mount: "now" decides the groups, and the server's clock is not the browser's.
   const [now, setNow] = useState<number | null>(null);
   const zone = useZone();
@@ -699,6 +706,13 @@ function Sidebar({
           </button>
         </div>
         {sideTop}
+        {aiApp && (
+          <Link href={aiApp.href} className="gm-navlink">
+            <aiApp.Icon aria-hidden="true" strokeWidth={1.8} />
+            {aiApp.label}
+            <Pending />
+          </Link>
+        )}
         <Link href={hrefs.newChat} className="ch-new" onClick={onNewChat}>
           <SquarePen size={18} aria-hidden="true" />
           {c.newChat}

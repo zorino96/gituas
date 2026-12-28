@@ -41,7 +41,7 @@ export async function TrialNote({ tenantId, lang }: { tenantId: string; lang: La
 type View = { kind: "active"; orders: number; replies: number } | { kind: "used" } | { kind: "denied" };
 
 /** The note to show, or null: only a new Free workspace, and not one that pays for anything (a shop plan or a Gituas AI plan). */
-async function trialView(tenantId: string): Promise<View | null> {
+export async function trialView(tenantId: string): Promise<View | null> {
   const state = await trialOf(tenantId);
   if (state.kind === "off" || state.kind === "legacy" || (state.kind === "none" && state.reason === "waiting")) return null;
   if (await workspacePays(tenantId)) return null;

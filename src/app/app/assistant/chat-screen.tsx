@@ -56,6 +56,8 @@ export interface ChatScreenProps {
   connections?: FirstScreenConnections;
   /** An account is connected but automatic replies were never switched on: the chat asks to turn them on. */
   botOff?: BotOff | null;
+  /** One quiet card of the page's, on a new chat that shows no other card asking for something. */
+  note?: React.ReactNode;
   justConnected?: boolean;
   /** The ?error= code an OAuth callback came back with (shown as one safe sentence). */
   connectError?: string;
@@ -110,6 +112,7 @@ export function ChatScreen({
   support,
   connections,
   botOff,
+  note,
   justConnected = false,
   connectError,
   getThread,
@@ -198,6 +201,9 @@ export function ChatScreen({
   const empty = state.messages.length === 0;
   // Nothing connected ("none"), or only TikTok/YouTube ("meta"): the "Connect your page first" step is shown, in every chat.
   const firstMode = connectFirstMode(connections);
+  // One card at a time. Ours waits for the start card and for a first connection; once the Page and Instagram are connected it
+  // stands where the offer of the other platforms stood (still under Accounts and in Settings) until it is closed.
+  const aiNote = note && !botOff && !justConnected && !firstMode && (!connections || (connections.facebook && connections.instagram)) ? note : null;
 
   // ---- remembered switch, header title, focus ----
   useEffect(() => {
@@ -549,7 +555,8 @@ export function ChatScreen({
           {empty ? (
             <div className="ch-empty">
               {botOff && workspaceId && <BotStart workspaceId={workspaceId} off={botOff} />}
-              {connections && (firstMode ? <ConnectFirst connections={connections} /> : <ConnectCard connections={connections} justConnected={justConnected} />)}
+              {aiNote}
+              {!aiNote && connections && (firstMode ? <ConnectFirst connections={connections} /> : <ConnectCard connections={connections} justConnected={justConnected} />)}
               <span className="ch-avatar big" aria-hidden="true">
                 <Sparkles size={24} />
               </span>

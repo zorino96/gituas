@@ -505,3 +505,20 @@ button.gm-tab { background: none; border: 0; font-family: inherit; cursor: point
 .cf.compact .cf-why { font-size: 13px; line-height: 1.6; }
 .cf.compact .cf-buttons .gm-btn.cf-big { min-height: 44px; font-size: 14px; }
 .cf.compact .cf-ack small { font-size: 11.5px; }
+
+/* "Your AI app" (/app/mcp): the steps that tick themselves, the sentences to copy, and the plan page's card for it */
+.gm-step > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; min-height: 32px; }
+.gm-step > summary::-webkit-details-marker { display: none; }
+.gm-step > summary > b { flex: 1; min-width: 0; }
+.gm-step-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-strong); font-weight: 700; font-size: 14px; }
+.gm-step.done .gm-step-num { color: var(--ok); border-color: var(--ok); }
+.gm-step-body { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.gm-step-body .gm-card { box-shadow: none; }
+.gm-asks { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gm-asks li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14.5px; }
+.gm-asks li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gm-asks li > button { flex: none; }
+.gm-phone-only { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+@media (min-width: 960px) { .gm-phone-only { display: none; } }
+.gm-plan.gm-plan-mcp { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); margin-bottom: 8px; }
+.gm-ainote { margin-bottom: 14px; text-align: start; }

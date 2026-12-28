@@ -16,6 +16,7 @@ import {
   MessagesSquare,
   Package,
   Phone,
+  Plug,
   Send,
   Settings,
   ShoppingBag,
@@ -29,6 +30,7 @@ import {
 
 import { useLang, useT } from "@/lib/i18n/client";
 import { telegramWords } from "@/lib/i18n/telegram";
+import { aiAppWords } from "@/lib/i18n/ai-app-words";
 import { useOwnerType } from "./owner-type-context";
 import { useRole } from "./role-context";
 import { sectionAllowed } from "@/lib/workspace/team-ui";
@@ -51,9 +53,9 @@ const base = "/app";
 
 /**
  * The sections, in order, each marked active when the current path is inside it. `chat`: the chat is on, so the entry that opens
- * /app/assistant is "New chat" (the chat's own frame, with its history, takes over from there).
+ * /app/assistant is "New chat" (the chat's own frame, with its history, takes over from there). `mcp`: "Your AI app" leads the list.
  */
-export function useSections(studio: boolean, video: boolean, chat = false, telegram = false): Section[] {
+export function useSections(studio: boolean, video: boolean, chat = false, telegram = false, mcp = true): Section[] {
   const path = usePathname();
   const t = useT();
   const lang = useLang();
@@ -62,7 +64,9 @@ export function useSections(studio: boolean, video: boolean, chat = false, teleg
   const role = useRole();
   const s = (href: string, label: string, Icon: LucideIcon, group: Group, primary = false) => ({ href, label, Icon, group, primary });
   const tabs = [
-    s(base, t.nav.today, Home, "main", true),
+    ...(mcp ? [s(`${base}/mcp`, aiAppWords(lang).nav, Plug, "main", true)] : []),
+    // The phone bar holds four: with "Your AI app" in it, a seller's Today waits behind "More" (a creator has no Orders, so it stays).
+    s(base, t.nav.today, Home, "main", !mcp || creator),
     chat ? s(`${base}/assistant`, t.chat.newChat, SquarePen, "main") : s(`${base}/assistant`, t.nav.assistant, LifeBuoy, "main"),
     ...(chat ? [s(`${base}/assistant/history`, t.chat.historyNav, History, "main")] : []),
     s(`${base}/comments`, t.nav.comments, MessagesSquare, "inbox", true),
@@ -86,10 +90,10 @@ export function useSections(studio: boolean, video: boolean, chat = false, teleg
  * used every day, then "More" with everything else. Eleven tabs on a phone were unreadable.
  * `studio`: show the Studio only once it can make pictures (src/lib/studio/ready.ts).
  */
-export function Tabs({ studio = false, video = false, chat = false, chatOnly = false, telegram = false }: { studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean; telegram?: boolean }) {
+export function Tabs({ studio = false, video = false, chat = false, chatOnly = false, telegram = false, mcp = true }: { studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean; telegram?: boolean; mcp?: boolean }) {
   const t = useT();
   const path = usePathname();
-  const sections = useSections(studio, video, chat, telegram);
+  const sections = useSections(studio, video, chat, telegram, mcp);
   const [open, setOpen] = useState(false);
   const primary = sections.filter((s) => s.primary);
   const rest = sections.filter((s) => !s.primary);
@@ -143,10 +147,10 @@ export function Tabs({ studio = false, video = false, chat = false, chatOnly = f
 }
 
 /** Desktop sidebar (hidden under 960px by CSS): brand and shop name, the sections in groups, settings at the bottom. */
-export function SideNav({ workspace, studio = false, video = false, chat = false, chatOnly = false, telegram = false }: { workspace: string; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean; telegram?: boolean }) {
+export function SideNav({ workspace, studio = false, video = false, chat = false, chatOnly = false, telegram = false, mcp = true }: { workspace: string; studio?: boolean; video?: boolean; chat?: boolean; chatOnly?: boolean; telegram?: boolean; mcp?: boolean }) {
   const t = useT();
   const path = usePathname();
-  const sections = useSections(studio, video, chat, telegram);
+  const sections = useSections(studio, video, chat, telegram, mcp);
   const settingsHref = `${base}/settings`;
   const onSettings = path.startsWith(settingsHref);
   const groups: { group: Group; label: string | null }[] = [
