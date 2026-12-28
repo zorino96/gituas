@@ -118,8 +118,15 @@ function LineMedia({ media, openFile }: { media: NonNullable<WaLine["media"]>; o
   );
 }
 
+/** Nothing is connected before the person ticked "I own these accounts or may manage them". The screen draws that box. */
+interface Authority {
+  ack: boolean;
+  /** Pressed without the tick: point at the box. */
+  onNeedAck: () => void;
+}
+
 /** The Embedded Signup button. Also drawn by the chat's Accounts card; `onDone` runs once the number is connected. */
-export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: string; version: string } | null; onDone?: () => void }) {
+export function Connect({ sdk, ack, onNeedAck, onDone }: Authority & { sdk: { appId: string; configId: string; version: string } | null; onDone?: () => void }) {
   const t = useT().wa;
   const [coexist, setCoexist] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -166,13 +173,14 @@ export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: strin
       setBusy(false);
       return setNote({ ok: false, text: stopText() });
     }
-    const r = await connectWhatsAppAction({ code, wabaId: s.wabaId, phoneNumberId: s.phoneNumberId, coexist });
+    const r = await connectWhatsAppAction({ code, wabaId: s.wabaId, phoneNumberId: s.phoneNumberId, coexist, ack: true });
     setBusy(false);
     setNote(r.ok ? { ok: true, text: t.connectOk } : { ok: false, text: r.error });
     if (r.ok) onDone?.();
   }
 
   function start() {
+    if (!ack) return onNeedAck();
     if (!sdk) return;
     if (!fb.current) return setNote({ ok: false, text: t.sdkFailed });
     signup.current = null;
@@ -218,7 +226,7 @@ export function Connect({ sdk, onDone }: { sdk: { appId: string; configId: strin
 }
 
 /** Connect a number already set up in Meta (its test number, or WhatsApp Manager) with an access token. */
-export function ManualConnect({ onDone }: { onDone?: () => void } = {}) {
+export function ManualConnect({ ack, onNeedAck, onDone }: Authority & { onDone?: () => void }) {
   const t = useT().wa;
   const [f, setF] = useState({ phoneNumberId: "", wabaId: "", token: "" });
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -243,21 +251,65 @@ export function ManualConnect({ onDone }: { onDone?: () => void } = {}) {
         type="button"
         className="gm-btn quiet"
         disabled={pending || !f.phoneNumberId || !f.wabaId || !f.token}
-        onClick={() =>
+        onClick={() => {
+          if (!ack) return onNeedAck();
           start(async () => {
-            const r = await connectWhatsAppTokenAction(f);
+            const r = await connectWhatsAppTokenAction({ ...f, ack: true });
             setNote(r.ok ? { ok: true, text: t.connectOk } : { ok: false, text: r.error });
             if (r.ok) {
               setF({ phoneNumberId: "", wabaId: "", token: "" });
               onDone?.();
             }
-          })
-        }
+          });
+        }}
       >
         {pending ? t.connecting : t.manualConnect}
       </button>
       <Note r={note} />
     </details>
+  );
+}
+
+/** The WhatsApp page's two ways to connect, under the same ownership box the other Connect buttons have. */
+export function PageConnect({ sdk }: { sdk: { appId: string; configId: string; version: string } | null }) {
+  const s = useT().settings;
+  const [ack, setAck] = useState(false);
+  const [needAck, setNeedAck] = useState(false);
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    try {
+      setAck(window.localStorage.getItem("gm_authority_ack") === "1");
+    } catch {
+      /* the box starts empty */
+    }
+  }, []);
+  const onNeedAck = () => {
+    setNeedAck(true);
+    box.current?.focus();
+  };
+  return (
+    <>
+      <label className="gm-row" style={{ gap: 8, alignItems: "flex-start", marginBottom: 10 }}>
+        <input
+          ref={box}
+          type="checkbox"
+          checked={ack}
+          style={{ marginTop: 4 }}
+          onChange={(e) => {
+            setAck(e.target.checked);
+            try {
+              window.localStorage.setItem("gm_authority_ack", e.target.checked ? "1" : "0");
+            } catch {
+              /* not remembered */
+            }
+          }}
+        />
+        <small className="gm-hint">{s.authorityAck}</small>
+      </label>
+      {needAck && !ack && <p className="gm-err" role="alert">{s.authorityNeeded}</p>}
+      <Connect sdk={sdk} ack={ack} onNeedAck={onNeedAck} />
+      <ManualConnect ack={ack} onNeedAck={onNeedAck} />
+    </>
   );
 }
 
@@ -738,10 +790,7 @@ export function WhatsAppClient({
             )}
           </div>
         ) : canConfigure ? (
-          <>
-            <Connect sdk={sdk} />
-            <ManualConnect />
-          </>
+          <PageConnect sdk={sdk} />
         ) : (
           <p className="gm-sub">{t.errors.notConnected}</p>
         )}

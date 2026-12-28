@@ -272,10 +272,15 @@ function ManageRow({
  */
 function WhatsAppGroup({
   state,
+  ack,
+  onNeedAck,
   onConnected,
   onDisconnect,
 }: {
   state: ChatAccountsState;
+  /** The card's ownership box, above: the WhatsApp buttons wait for it like the others. */
+  ack: boolean;
+  onNeedAck: () => void;
   onConnected?: () => void;
   onDisconnect?: () => Promise<boolean>;
 }) {
@@ -374,8 +379,8 @@ function WhatsAppGroup({
             </p>
           }
         >
-          <WaConnect sdk={state.waSdk ?? null} onDone={connected} />
-          <WaManualConnect onDone={connected} />
+          <WaConnect sdk={state.waSdk ?? null} ack={ack} onNeedAck={onNeedAck} onDone={connected} />
+          <WaManualConnect ack={ack} onNeedAck={onNeedAck} onDone={connected} />
         </Suspense>
       )}
       <p className="ca-empty">{t.whatsappHelp}</p>
@@ -598,7 +603,18 @@ export function AccountsView({
         );
       })}
 
-      {shop && <WhatsAppGroup state={state} onConnected={onWhatsAppConnected} onDisconnect={onWhatsAppDisconnect} />}
+      {shop && (
+        <WhatsAppGroup
+          state={state}
+          ack={ack}
+          onNeedAck={() => {
+            setNeedAck(true);
+            ackBox.current?.focus();
+          }}
+          onConnected={onWhatsAppConnected}
+          onDisconnect={onWhatsAppDisconnect}
+        />
+      )}
       {shop && state.telegram !== undefined && <TelegramGroup state={state} />}
     </div>
   );

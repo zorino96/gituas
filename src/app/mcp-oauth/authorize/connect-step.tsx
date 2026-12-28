@@ -79,12 +79,13 @@ export function ConnectStep({
   const notice = errorCode ? connectErrorNotice(errorCode, all) : null;
   const failedByCode = !pressed;
 
+  function askForBox() {
+    setNeedAck(true);
+    ackBox.current?.focus();
+  }
+
   function go(platform: string) {
-    if (!ack) {
-      setNeedAck(true);
-      ackBox.current?.focus();
-      return;
-    }
+    if (!ack) return askForBox();
     setErr(false);
     setPressed(true);
     start(async () => {
@@ -130,7 +131,7 @@ export function ConnectStep({
                 className="gm-btn quiet block"
                 aria-expanded={waOpen}
                 disabled={!wa}
-                onClick={() => setWaOpen((o) => !o)}
+                onClick={() => (waOpen || ack ? setWaOpen((o) => !o) : askForBox())}
                 style={{ justifyContent: "space-between" }}
               >
                 <span>{label}</span>
@@ -140,7 +141,7 @@ export function ConnectStep({
                 <div>
                   <p className="gm-hint" style={{ marginTop: 0 }}>{w.connectWhatsapp}</p>
                   <Suspense fallback={null}>
-                    <WaConnect sdk={wa} onDone={() => router.refresh()} />
+                    <WaConnect sdk={wa} ack={ack} onNeedAck={askForBox} onDone={() => router.refresh()} />
                   </Suspense>
                 </div>
               )}

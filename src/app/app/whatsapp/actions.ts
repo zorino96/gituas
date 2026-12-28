@@ -93,6 +93,25 @@ async function signedInUserId(): Promise<string | null> {
   return (await auth().catch(() => null))?.user?.id ?? null;
 }
 
+/**
+ * The person ticked the box that says they own the account or may manage it: kept in the audit log, as the OAuth start route does
+ * for the other platforms (src/app/api/oauth/[provider]/start/route.ts).
+ */
+async function authorityConfirmed(tenantId: string): Promise<void> {
+  const userId = await signedInUserId();
+  await db.auditLog
+    .create({
+      data: {
+        tenantId,
+        actor: "USER",
+        action: "integrations.authority_confirmed",
+        reasoning: "Confirmed ownership of, or authorization to manage, the META_WHATSAPP account being connected.",
+        metadata: { provider: "META_WHATSAPP", ...(userId ? { userId } : {}) },
+      },
+    })
+    .catch(() => undefined);
+}
+
 /** Attach a WhatsApp number to the workspace's shop store and keep its token. The newest connection wins. */
 async function attachNumber(
   ws: { id: string; name: string },
@@ -136,7 +155,7 @@ async function attachNumber(
  * test number (App Review) or a number set up by hand in WhatsApp Manager. The number is
  * already registered there, so only the webhooks are routed to us.
  */
-export async function connectWhatsAppTokenAction(input: { phoneNumberId: string; wabaId: string; token: string }): Promise<Result> {
+export async function connectWhatsAppTokenAction(input: { phoneNumberId: string; wabaId: string; token: string; ack?: boolean }): Promise<Result> {
   const s = await session("configure");
   if (!s.ok) return s;
   const { ws, t } = s;
@@ -145,6 +164,7 @@ export async function connectWhatsAppTokenAction(input: { phoneNumberId: string;
   const wabaId = String(input?.wabaId ?? "").trim();
   const token = String(input?.token ?? "").trim();
   if (!/^\d{5,25}$/.test(phoneNumberId) || !/^\d{5,25}$/.test(wabaId) || token.length < 20 || /\s/.test(token)) return { ok: false, error: e.manualBad };
+  if (input.ack === true) await authorityConfirmed(ws.id);
   const info = await phoneInfo(phoneNumberId, token);
   if (!info) return { ok: false, error: e.manualBad };
   if (!(await subscribeApp(wabaId, token)).ok) return { ok: false, error: e.subscribe };
@@ -159,13 +179,14 @@ export async function connectWhatsAppTokenAction(input: { phoneNumberId: string;
  * on the Cloud API (unless it stays on the WhatsApp Business app), route its
  * webhooks to us, and attach it to the shop.
  */
-export async function connectWhatsAppAction(input: { code: string; wabaId: string; phoneNumberId: string; coexist: boolean }): Promise<Result> {
+export async function connectWhatsAppAction(input: { code: string; wabaId: string; phoneNumberId: string; coexist: boolean; ack?: boolean }): Promise<Result> {
   const s = await session("configure");
   if (!s.ok) return s;
   const { ws, t } = s;
   const e = t.wa.errors;
   if (!/^\d+$/.test(input.wabaId) || (input.phoneNumberId !== "" && !/^\d+$/.test(input.phoneNumberId)) || !input.code) return { ok: false, error: e.exchange };
   if (!process.env.WHATSAPP_APP_SECRET) return { ok: false, error: e.secretMissing };
+  if (input.ack === true) await authorityConfirmed(ws.id);
 
   const x = await exchangeCode(input.code);
   if (!x.ok) return { ok: false, error: e.exchange };
