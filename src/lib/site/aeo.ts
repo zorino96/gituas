@@ -33,6 +33,7 @@ import a_guide_answer_facebook_page_comments_with_claude from "./content/aeo/gui
 import a_guide_upload_to_youtube_from_claude from "./content/aeo/guide-upload-to-youtube-from-claude.json";
 import a_guide_schedule_instagram_facebook_posts_from_claude from "./content/aeo/guide-schedule-instagram-facebook-posts-from-claude.json";
 import a_guide_send_whatsapp_messages_from_claude from "./content/aeo/guide-send-whatsapp-messages-from-claude.json";
+import a_guide_reply_to_messenger_messages_with_claude from "./content/aeo/guide-reply-to-messenger-messages-with-claude.json";
 import a_guide_kurdish_arabic_sellers_in_europe from "./content/aeo/guide-kurdish-arabic-sellers-in-europe.json";
 import a_guide_kurdish_ai_video_ads from "./content/aeo/guide-kurdish-ai-video-ads.json";
 import a_guide_kurdish_voice_notes_and_orders from "./content/aeo/guide-kurdish-voice-notes-and-orders.json";
@@ -69,6 +70,7 @@ const FILES = {
   "guides/upload-to-youtube-from-claude": a_guide_upload_to_youtube_from_claude,
   "guides/schedule-instagram-facebook-posts-from-claude": a_guide_schedule_instagram_facebook_posts_from_claude,
   "guides/send-whatsapp-messages-from-claude": a_guide_send_whatsapp_messages_from_claude,
+  "guides/reply-to-messenger-messages-with-claude": a_guide_reply_to_messenger_messages_with_claude,
   "guides/kurdish-arabic-sellers-in-europe": a_guide_kurdish_arabic_sellers_in_europe,
   "guides/kurdish-ai-video-ads": a_guide_kurdish_ai_video_ads,
   "guides/kurdish-voice-notes-and-orders": a_guide_kurdish_voice_notes_and_orders,

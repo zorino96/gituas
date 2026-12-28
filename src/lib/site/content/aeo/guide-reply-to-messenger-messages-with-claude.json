@@ -1,0 +1,103 @@
+{
+ "page": "guides/reply-to-messenger-messages-with-claude",
+ "updated": "2026-12-29",
+ "en": {
+  "blocks": [
+   {
+    "id": "reply-to-messenger-messages-with-claude",
+    "q": "How do I reply to Facebook Messenger messages with Claude?",
+    "a": "Connect your Facebook Page to Gituas and add Gituas in Claude. Ask which Messenger chats are waiting, tell Claude how to answer, and read the drafts. Gituas tells Claude to send only after your clear yes, within 24 hours of the person's last message. Claude works when you ask.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "Connect your Page in Gituas.",
+      "Add Gituas in Claude and press Allow.",
+      "Ask which Messenger chats are waiting.",
+      "Read the drafts and say yes."
+     ]
+    },
+    "link": {
+     "path": "/mcp/facebook",
+     "label": "What an AI app can do on a Facebook Page"
+    }
+   },
+   {
+    "id": "messenger-reply-after-24-hours",
+    "q": "Can Claude reply to a Messenger message after 24 hours?",
+    "a": "Not through Gituas. A reply goes out only within 24 hours of the person's last message, the usual window in Meta's rules for Messenger. After that, wait until the person writes again, which opens a new window, or check what Meta's own inbox still allows.",
+    "speakable": true,
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "Messaging windows on Facebook, Instagram and WhatsApp"
+    }
+   }
+  ]
+ },
+ "ku": {
+  "blocks": [
+   {
+    "id": "reply-to-messenger-messages-with-claude",
+    "q": "چۆن بە Claude وەڵامی نامەکانی مەسنجەری فەیسبووک بدەمەوە؟",
+    "a": "پەیجی فەیسبووکەکەت بە گیتواسەوە ببەستەوە و گیتواس لە Claude زیاد بکە. بپرسە کام چاتی مەسنجەر چاوەڕێیە، بە Claude بڵێ چۆن وەڵام بداتەوە، و پێشنووسەکان بخوێنەوە. گیتواس بە Claude دەڵێت تەنها دوای بەڵێی ڕوونی تۆ بنێرێت، لە ماوەی ٢٤ کاتژمێری دوای دوایین نامەی کەسەکەدا.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "پەیجەکەت لە گیتواس ببەستەوە.",
+      "گیتواس لە Claude زیاد بکە و Allow دابگرە.",
+      "بپرسە کام چاتی مەسنجەر چاوەڕێیە.",
+      "پێشنووسەکان بخوێنەوە و بڵێ بەڵێ."
+     ]
+    },
+    "link": {
+     "path": "/mcp/facebook",
+     "label": "ئەپێکی AI لەسەر پەیجی فەیسبووک چی دەتوانێت بکات"
+    }
+   },
+   {
+    "id": "messenger-reply-after-24-hours",
+    "q": "ئایا Claude دوای ٢٤ کاتژمێر دەتوانێت وەڵامی نامەی مەسنجەر بداتەوە؟",
+    "a": "لە ڕێگەی گیتواسەوە نا. وەڵام تەنها لە ماوەی ٢٤ کاتژمێری دوای دوایین نامەی کەسەکەدا دەچێت، کە پەنجەرەی ئاسایی یاساکانی Meta یە بۆ مەسنجەر. دوای ئەوە چاوەڕێ بکە تا کەسەکە دووبارە دەنووسێت، یان ببینە سندوقی خودی Meta هێشتا ڕێگە بە چی دەدات.",
+    "speakable": true,
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "ماوەکانی نامەناردن لە فەیسبووک، ئینستاگرام و واتساپ"
+    }
+   }
+  ]
+ },
+ "ar": {
+  "blocks": [
+   {
+    "id": "reply-to-messenger-messages-with-claude",
+    "q": "كيف أرد على رسائل ماسنجر فيسبوك باستخدام Claude؟",
+    "a": "اربط صفحتك على فيسبوك بـ Gituas وأضف Gituas في Claude. اسأل عن محادثات ماسنجر المنتظرة، وقل لـ Claude كيف يجيب، واقرأ المسودات. ويطلب Gituas من Claude ألا يرسل إلا بعد موافقتك الصريحة، خلال ٢٤ ساعة من آخر رسالة للشخص.",
+    "speakable": true,
+    "list": {
+     "ordered": true,
+     "items": [
+      "اربط صفحتك في Gituas.",
+      "أضف Gituas في Claude واضغط Allow.",
+      "اسأل عن محادثات ماسنجر المنتظرة.",
+      "اقرأ المسودات وقل نعم."
+     ]
+    },
+    "link": {
+     "path": "/mcp/facebook",
+     "label": "ما يستطيع تطبيق الذكاء الاصطناعي فعله على صفحة فيسبوك"
+    }
+   },
+   {
+    "id": "messenger-reply-after-24-hours",
+    "q": "هل يستطيع Claude الرد على رسالة ماسنجر بعد ٢٤ ساعة؟",
+    "a": "ليس عبر Gituas. لا يخرج الرد إلا خلال ٢٤ ساعة من آخر رسالة للشخص، وهي النافذة المعتادة في قواعد Meta لماسنجر. وبعدها انتظر حتى يكتب الشخص من جديد فتُفتح نافذة جديدة، أو انظر فيما يسمح به صندوق Meta نفسه.",
+    "speakable": true,
+    "link": {
+     "path": "/answers/messaging-windows",
+     "label": "نوافذ المراسلة في فيسبوك وإنستغرام وواتساب"
+    }
+   }
+  ]
+ }
+}

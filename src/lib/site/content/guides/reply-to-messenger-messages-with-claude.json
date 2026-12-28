@@ -1,0 +1,387 @@
+{
+ "slug": "reply-to-messenger-messages-with-claude",
+ "en": {
+  "slug": "reply-to-messenger-messages-with-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "Reply to Facebook Messenger messages with Claude",
+  "metaTitle": "Reply to Facebook Messenger messages with Claude | Gituas",
+  "metaDescription": "Connect your Facebook Page, ask Claude to list waiting Messenger chats, check each answer and send it after your yes. The 24-hour rule, explained.",
+  "answer": "Connect your Facebook Page to Gituas, add Gituas in Claude and ask which Messenger chats are waiting. Claude reads them and drafts the answers, and Gituas tells it to show you the text and wait for your yes before sending. Messages go out as your Page, within 24 hours of the person's last message.",
+  "keyPoints": [
+   "This works for the Messenger inbox of a Facebook Page, not for the Messenger of a personal profile.",
+   "Claude reads the Page's most recent chats and tells you which are waiting and which can still be answered.",
+   "A reply through Gituas goes out only within 24 hours of the person's last message.",
+   "Claude does not watch your inbox. A rule or Gituas's automatic replies do that on Gituas's servers."
+  ],
+  "sections": [
+   {
+    "h2": "What you need",
+    "paragraphs": [
+     "You need a Facebook Page that you manage. A personal profile cannot be connected, so your private Messenger chats stay out of reach.",
+     "You also need a Gituas account and Claude. Claude's help page says that Free users are limited to one custom connector (https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp, checked on 29 December 2026). Gituas is in Claude's own list of connectors, so you can add it from there and not as a custom one."
+    ]
+   },
+   {
+    "h2": "How to connect",
+    "paragraphs": [
+     "In Gituas, connect your Facebook Page and tick the Page in Facebook's window. You sign in on Facebook's side, so Gituas never receives your Facebook password.",
+     "In Claude, open Settings, Connectors, Browse connectors, search Gituas, press Connect and sign in. If your Claude shows no such list, add https://gituas.com/mcp as a custom connector. Then press Allow and give the permissions to read your data and to send messages. Only an owner or admin of the Gituas workspace can approve an AI app."
+    ]
+   },
+   {
+    "h2": "See who is waiting",
+    "paragraphs": [
+     "Ask in plain words: which Messenger chats are waiting for an answer? Claude reads the Page's ten most recent Messenger chats at that moment and lists those where the other person wrote last, with the name, the last message and whether a reply is still allowed. Instagram messages join the same list if you connected Instagram.",
+     "Ask it to open a chat before you answer, so it reads the messages before the last one. A picture the person sent can be opened too. A voice note can be turned into text too, within your plan's limits. Chats that Gituas's automatic replies left for you are marked."
+    ],
+    "bullets": [
+     "Chats older than those ten are not in the list. Answer them in Meta's own inbox.",
+     "With several Pages connected, the list reads one of them, normally the one connected most recently.",
+     "If an instant reply or away message from Meta already answered, your Page wrote last. Ask for all recent chats, not only the waiting ones."
+    ]
+   },
+   {
+    "h2": "Draft, check, send",
+    "paragraphs": [
+     "Tell Claude how to answer: the language, the tone, the price, how to order. Gituas tells Claude to show you the exact text and to wait for your yes before anything is sent. Read the drafts, above all prices and delivery times, because an AI can get them wrong.",
+     "Each message goes to one person and cannot be unsent. It can carry up to 13 tap-to-answer buttons, or a picture or video that you uploaded. There is no bulk send. Gituas may remove links, phone numbers and @handles from the text, even ones you typed.",
+     "After you answer a chat from Claude, Gituas's automatic replies stay out of that chat for 30 minutes, so they do not talk over you."
+    ]
+   },
+   {
+    "h2": "The 24-hour window",
+    "paragraphs": [
+     "Meta calls it the standard messaging window. Its policy page says that for most things a person does, such as sending your Page a message, the window lasts 24 hours (https://developers.facebook.com/docs/messenger-platform/policy/policy-overview/, checked on 29 December 2026). A new message from the person opens it again.",
+     "The same page describes longer periods in some cases: up to 7 days after a first message that came from an ad, and a Human Agent tag that lets a business answer by hand for up to 7 days. Gituas uses neither. It sends no Messenger message after 24 hours, so for an older chat see what Meta's own inbox still allows, or wait until the person writes again.",
+     "A comment is a separate case. Meta allows one private message to the person who commented, within 7 days of the comment (https://developers.facebook.com/docs/messenger-platform/discovery/private-replies, checked on 29 December 2026). Claude can send that one too."
+    ]
+   },
+   {
+    "h2": "Can it answer while Claude is closed?",
+    "paragraphs": [
+     "Claude acts only while you chat with it. Two things on Gituas's servers keep working after you close it."
+    ],
+    "bullets": [
+     "A rule that you set up from Claude. For example: whoever writes the word price on Messenger gets this text. You see the whole rule first and it starts only after you confirm. It sends your own fixed words. Incoming messages are sorted by AI, which uses part of your plan's AI allowance. Confirming can also switch on the other automatic replies to messages, and the first step tells you when it will.",
+     "Gituas's automatic replies, which you switch on in the Gituas app. They answer from your product list in the buyer's language, including English, Spanish, Portuguese, Arabic and Kurdish, and leave complaints, haggling and unclear messages to you. The Free plan includes a trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first."
+    ]
+   },
+   {
+    "h2": "When Meta's own tools are enough",
+    "paragraphs": [
+     "Meta Business Suite has Inbox automations for Messenger, Instagram and WhatsApp: instant reply, away message, frequently asked questions, location, contact details, opening hours and, on desktop, custom keywords and comment to message (https://www.facebook.com/business/help/395965998733706, checked on 29 December 2026).",
+     "In some ways they are the better choice: they sit inside Meta, they need no other service and no AI app, and they include an away message. If a greeting and a few fixed answers are all you need, use them. Add Claude when different people ask different things and you want help writing each answer."
+    ]
+   },
+   {
+    "h2": "What it costs",
+    "paragraphs": [
+     "The Free MCP plan allows {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month for all platforms together, and up to {mcpFreeReads} platform reads a day. Each Messenger message sent from Claude counts as one message.",
+     "MCP Unlimited has no monthly cap and costs ${usd:MCP} a month; it is included in the Pro and Max plans. Claude itself is separate: its plans and limits are set by Anthropic."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can Claude answer Messenger messages without me?",
+    "a": "No. It acts when you ask, and Gituas tells it to wait for your yes before a message goes out. For answers that go out by themselves, set up a rule or switch on Gituas's automatic replies."
+   },
+   {
+    "q": "Can I reply to a message older than 24 hours?",
+    "a": "Not through Gituas. Wait until the person writes again, which opens a new window, or check what Meta's own inbox still allows."
+   },
+   {
+    "q": "Can it read the chats of my personal Messenger?",
+    "a": "No. It reaches only the Facebook Pages you connected to Gituas."
+   },
+   {
+    "q": "Can I send one message to everyone who wrote?",
+    "a": "There is no bulk send for Messenger. Every chat is answered on its own, and only while its own window is open."
+   }
+  ],
+  "related": [
+   "answer-facebook-page-comments-with-claude",
+   "reply-to-instagram-comments-with-claude",
+   "send-whatsapp-messages-from-claude"
+  ],
+  "steps": [
+   {
+    "name": "Connect your Page",
+    "text": "In Gituas, connect your Facebook Page and tick the Page in Facebook's window."
+   },
+   {
+    "name": "Add Gituas in Claude",
+    "text": "Find Gituas under Browse connectors, sign in and press Allow."
+   },
+   {
+    "name": "Ask who is waiting",
+    "text": "For example: which Messenger chats are waiting for an answer?"
+   },
+   {
+    "name": "Describe the answer",
+    "text": "Give the language, tone, price and how to order, then read the drafts."
+   },
+   {
+    "name": "Say yes",
+    "text": "Claude is told to send only the text you approved."
+   }
+  ]
+ },
+ "ku": {
+  "slug": "reply-to-messenger-messages-with-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "وەڵامدانەوەی نامەکانی مەسنجەر بە Claude",
+  "metaTitle": "وەڵامی نامەکانی مەسنجەری فەیسبووک بە Claude | گیتواس",
+  "metaDescription": "پەیجی فەیسبووکت ببەستەوە، با Claude چاتە چاوەڕوانەکانی مەسنجەر لیست بکات، هەر وەڵامێک بپشکنە و دوای بەڵێی خۆت بینێرە. یاسای ٢٤ کاتژمێریش ڕوون کراوەتەوە.",
+  "answer": "پەیجی فەیسبووکەکەت بە گیتواسەوە ببەستەوە، گیتواس لە Claude زیاد بکە و بپرسە کام چاتی مەسنجەر چاوەڕێیە. Claude دەیانخوێنێتەوە و وەڵام ئامادە دەکات، و گیتواس پێی دەڵێت دەقەکەت پیشان بدات و پێش ناردن چاوەڕێی بەڵێی تۆ بکات. نامەکان بە ناوی پەیجەکەتەوە دەچن، لە ماوەی ٢٤ کاتژمێری دوای دوایین نامەی کەسەکەدا.",
+  "keyPoints": [
+   "ئەمە بۆ سندوقی مەسنجەری پەیجی فەیسبووکە، نەک مەسنجەری پرۆفایلی کەسی.",
+   "Claude نوێترین چاتەکانی پەیجەکە دەخوێنێتەوە و پێت دەڵێت کامیان چاوەڕێن و هێشتا دەتوانرێت وەڵامی کامیان بدرێتەوە.",
+   "وەڵام لە ڕێگەی گیتواسەوە تەنها لە ماوەی ٢٤ کاتژمێری دوای دوایین نامەی کەسەکەدا دەچێت.",
+   "Claude چاودێری سندوقەکەت ناکات. ئەو کارە یاسایەک یان وەڵامە خۆکارەکانی گیتواس لەسەر سێرڤەرەکانی گیتواس دەیکەن."
+  ],
+  "sections": [
+   {
+    "h2": "چی پێویستە",
+    "paragraphs": [
+     "پەیجێکی فەیسبووک پێویستە کە خۆت بەڕێوەی دەبەیت. پرۆفایلی کەسی نابەسترێتەوە، بۆیە چاتە تایبەتەکانی مەسنجەرت دەستیان پێ ناگات.",
+     "هەروەها ئەکاونتێکی گیتواس و Claude پێویستن. پەڕەی یارمەتیی Claude دەڵێت بەکارهێنەرانی پلانی بێبەرامبەر تەنها یەک کۆنێکتەری تایبەت (custom) یان هەیە (https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراوە). گیتواس لە لیستی کۆنێکتەرەکانی خودی Claude دایە، بۆیە دەتوانیت لەوێوە زیادی بکەیت نەک وەک کۆنێکتەری تایبەت."
+    ]
+   },
+   {
+    "h2": "چۆن دەبەسترێتەوە",
+    "paragraphs": [
+     "لە گیتواس پەیجی فەیسبووکەکەت ببەستەوە و لە پەنجەرەی فەیسبووکدا پەیجەکە نیشان بکە. چوونەژوورەوە لای فەیسبووک خۆیەتی، بۆیە گیتواس هەرگیز وشەی نهێنیی فەیسبووکت وەرناگرێت.",
+     "لە Claude بچۆ Settings، پاشان Connectors و Browse connectors، بگەڕێ بۆ Gituas، Connect دابگرە و بچۆ ژوورەوە. ئەگەر Claude ـەکەت ئەو لیستەی نییە، https://gituas.com/mcp وەک کۆنێکتەری تایبەت زیاد بکە. دواتر Allow دابگرە و مۆڵەتی خوێندنەوەی داتاکانت و ناردنی نامە بدە. تەنها خاوەن یان بەڕێوەبەری وۆرکسپەیسی گیتواس دەتوانێت ڕێگە بە ئەپێکی AI بدات."
+    ]
+   },
+   {
+    "h2": "ببینە کێ چاوەڕێیە",
+    "paragraphs": [
+     "بە قسەی ئاسایی بپرسە: کام چاتی مەسنجەر چاوەڕێی وەڵامە؟ Claude لەو کاتەدا دە نوێترین چاتی مەسنجەری پەیجەکە دەخوێنێتەوە و ئەوانە لیست دەکات کە دوایین نامەیان هی کەسەکەی ترە، لەگەڵ ناو، دوایین نامە و ئەوەی ئایا هێشتا وەڵامدانەوە ڕێگەپێدراوە. ئەگەر ئینستاگرامت بەستبێتەوە، نامەکانی ئەویش لە هەمان لیستدان.",
+     "پێش وەڵامدانەوە داوای کردنەوەی چاتەکە بکە، تا نامەکانی پێش دوایین نامەش بخوێنێتەوە. وێنەیەک کە کەسەکە ناردوویەتی دەکرێتەوە. نامەی دەنگیش دەتوانرێت بکرێتە نووسین، لە سنووری پلانەکەتدا. ئەو چاتانەی وەڵامە خۆکارەکانی گیتواس بۆ تۆیان بەجێ هێشتوون نیشان کراون."
+    ],
+    "bullets": [
+     "چاتی کۆنتر لەو دەیە لە لیستەکەدا نییە. لە سندوقی خودی Meta وەڵامیان بدەوە.",
+     "ئەگەر چەند پەیجت بەستبێتەوە، لیستەکە یەکێکیان دەخوێنێتەوە، بە زۆری ئەوەی دوایی بەستراوەتەوە.",
+     "ئەگەر وەڵامی دەستبەجێ یان نامەی «دوورم» ی Meta پێشتر وەڵامی دابێتەوە، دوایین نامە هی پەیجەکەتە. داوای هەموو چاتە نوێیەکان بکە، نەک تەنها چاوەڕوانەکان."
+    ]
+   },
+   {
+    "h2": "ئامادەکردن، پشکنین، ناردن",
+    "paragraphs": [
+     "بە Claude بڵێ چۆن وەڵام بداتەوە: زمان، شێواز، نرخ و چۆنیەتیی داواکردن. گیتواس بە Claude دەڵێت دەقەکەت وەک خۆی پیشان بدات و پێش ناردنی هەر شتێک چاوەڕێی بەڵێی تۆ بکات. پێشنووسەکان بخوێنەوە، بە تایبەتی نرخ و کاتی گەیاندن، چونکە AI دەتوانێت هەڵە بکات.",
+     "هەر نامەیەک بۆ یەک کەس دەچێت و ناگەڕێتەوە. دەتوانێت تا ١٣ دوگمەی وەڵامدانەوەی لەگەڵ بێت، یان وێنە و ڤیدیۆیەک کە خۆت بارت کردووە. ناردنی بە کۆمەڵ نییە. لەوانەیە گیتواس لینک، ژمارە تەلەفۆن و @ناو لە دەقەکە لابدات، تەنانەت ئەوانەش کە خۆت نووسیوتن.",
+     "دوای ئەوەی لە Claude وەڵامی چاتێک دەدەیتەوە، وەڵامە خۆکارەکانی گیتواس بۆ ماوەی ٣٠ خولەک دەست لەو چاتە وەرنادەن، تا قسەت پێ نەبڕن."
+    ]
+   },
+   {
+    "h2": "پەنجەرەی ٢٤ کاتژمێر",
+    "paragraphs": [
+     "Meta ناوی ناوە پەنجەرەی ستانداردی نامەناردن. پەڕەی سیاسەتەکەی دەڵێت بۆ زۆربەی ئەو کارانەی کەسێک دەیکات، وەک ناردنی نامە بۆ پەیجەکەت، پەنجەرەکە ٢٤ کاتژمێر دەبێت (https://developers.facebook.com/docs/messenger-platform/policy/policy-overview/، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراوە). نامەیەکی نوێی کەسەکە دووبارە دەیکاتەوە.",
+     "هەمان پەڕە ماوەی درێژتر بۆ هەندێک حاڵەت باس دەکات: تا ٧ ڕۆژ دوای یەکەم نامە کە لە ڕیکلامێکەوە هاتووە، و تاگێکی Human Agent کە ڕێگە بە بازرگانی دەدات تا ٧ ڕۆژ بە دەستی خۆی وەڵام بداتەوە. گیتواس هیچیان بەکارناهێنێت. دوای ٢٤ کاتژمێر هیچ نامەیەکی مەسنجەر نانێرێت، بۆیە بۆ چاتی کۆنتر ببینە سندوقی خودی Meta هێشتا ڕێگە بە چی دەدات، یان چاوەڕێ بکە تا کەسەکە دووبارە دەنووسێت.",
+     "کۆمێنت حاڵەتێکی جیاوازە. Meta ڕێگە دەدات یەک نامەی تایبەت بۆ ئەو کەسە بنێردرێت کە کۆمێنتی کردووە، لە ماوەی ٧ ڕۆژی کۆمێنتەکەدا (https://developers.facebook.com/docs/messenger-platform/discovery/private-replies، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراوە). Claude ئەویش دەتوانێت بنێرێت."
+    ]
+   },
+   {
+    "h2": "ئایا کاتێک Claude داخراوە وەڵام دەدرێتەوە؟",
+    "paragraphs": [
+     "Claude تەنها کاتێک کار دەکات کە قسەی لەگەڵ دەکەیت. دوو شت لەسەر سێرڤەرەکانی گیتواس دوای داخستنیشی هەر کار دەکەن."
+    ],
+    "bullets": [
+     "یاسایەک کە لە Claude دایدەنێیت. بۆ نموونە: هەر کەسێک لە مەسنجەر وشەی «نرخ» بنووسێت ئەم دەقەی بۆ بچێت. سەرەتا هەموو یاساکە دەبینیت و تەنها دوای پشتڕاستکردنەوەت دەست پێ دەکات. دەقە نەگۆڕەکەی خۆت دەنێرێت. نامە هاتووەکان بە AI پۆلێن دەکرێن، کە بەشێک لە بڕی AI ی پلانەکەت دەبات. پشتڕاستکردنەوە دەتوانێت وەڵامە خۆکارەکانی تری نامەش هەڵبکات، و هەنگاوی یەکەم پێت دەڵێت کەی.",
+     "وەڵامە خۆکارەکانی گیتواس، کە لە ئەپی گیتواس هەڵیان دەکەیت. لە لیستی کاڵاکانتەوە بە زمانی کڕیارەکە وەڵام دەدەنەوە، لەوانە ئینگلیزی، ئیسپانی، پورتوگالی، عەرەبی و کوردی، و سکاڵا، مامەڵەی نرخ و نامە ناڕوونەکان بۆ تۆ بەجێ دەهێڵن. پلانی بێبەرامبەر تاقیکردنەوەی یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI ی تێدایە، هەر کامیان زووتر تەواو بێت."
+    ]
+   },
+   {
+    "h2": "کەی ئامرازەکانی خودی Meta بەسن",
+    "paragraphs": [
+     "Meta Business Suite وەڵامی خۆکاری سندوقی هەیە بۆ مەسنجەر، ئینستاگرام و واتساپ: وەڵامی دەستبەجێ، نامەی «دوورم»، پرسیارە دووبارەکان، شوێن، زانیاریی پەیوەندی، کاتی کارکردن، و لەسەر کۆمپیوتەر وشەی کلیلی تایبەت و کۆمێنت بۆ نامە (https://www.facebook.com/business/help/395965998733706، لە ٢٩ی کانوونی یەکەمی ٢٠٢٦ پشکنراوە).",
+     "لە هەندێک ڕووەوە ئەوان هەڵبژاردەی باشترن: لەناو خودی Meta دان، پێویستیان بە خزمەتگوزاریی تر و ئەپی AI نییە، و نامەی «دوورم» یان هەیە. ئەگەر تەنها بەخێرهاتنێک و چەند وەڵامێکی نەگۆڕت دەوێت، ئەوان بەکاربهێنە. Claude کاتێک زیاد بکە کە خەڵک شتی جیاواز دەپرسن و دەتەوێت لە نووسینی هەر وەڵامێکدا یارمەتیت بدرێت."
+    ]
+   },
+   {
+    "h2": "نرخەکەی چەندە",
+    "paragraphs": [
+     "پلانی بێبەرامبەری MCP لە مانگێکدا {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە بۆ هەموو پلاتفۆرمەکان پێکەوە ڕێگە دەدات، و ڕۆژانە تا {mcpFreeReads} خوێندنەوەی پلاتفۆرم. هەر نامەیەکی مەسنجەر کە لە Claude دەنێردرێت بە یەک نامە دەژمێردرێت.",
+     "MCP Unlimited سنووری مانگانەی نییە و مانگانە {usd:MCP} دۆلارە، و لە پلانەکانی Pro و Max دایە. Claude خۆی جیایە: پلان و سنوورەکانی Anthropic دیاریان دەکات."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "ئایا Claude بەبێ من وەڵامی مەسنجەر دەداتەوە؟",
+    "a": "نەخێر. کاتێک داوای دەکەیت کار دەکات، و گیتواس پێی دەڵێت پێش چوونی هەر نامەیەک چاوەڕێی بەڵێی تۆ بکات. بۆ وەڵامێک کە خۆی بچێت، یاسایەک دابنێ یان وەڵامە خۆکارەکانی گیتواس هەڵبکە."
+   },
+   {
+    "q": "ئایا دەتوانم وەڵامی نامەیەک بدەمەوە کە لە ٢٤ کاتژمێر کۆنترە؟",
+    "a": "لە ڕێگەی گیتواسەوە نا. چاوەڕێ بکە تا کەسەکە دووبارە بنووسێت، کە پەنجەرەیەکی نوێ دەکاتەوە، یان ببینە سندوقی خودی Meta هێشتا ڕێگە بە چی دەدات."
+   },
+   {
+    "q": "ئایا چاتەکانی مەسنجەری کەسیم دەخوێنێتەوە؟",
+    "a": "نەخێر. تەنها دەگاتە ئەو پەیجانەی فەیسبووک کە بە گیتواسەوە بەستووتن."
+   },
+   {
+    "q": "ئایا دەتوانم یەک نامە بۆ هەموو ئەوانە بنێرم کە نووسیویانە؟",
+    "a": "مەسنجەر ناردنی بە کۆمەڵی نییە. هەر چاتێک بە جیا وەڵام دەدرێتەوە، و تەنها کاتێک پەنجەرەی خۆی کراوەیە."
+   }
+  ],
+  "related": [
+   "answer-facebook-page-comments-with-claude",
+   "reply-to-instagram-comments-with-claude",
+   "send-whatsapp-messages-from-claude"
+  ],
+  "steps": [
+   {
+    "name": "پەیجەکەت ببەستەوە",
+    "text": "لە گیتواس پەیجی فەیسبووکەکەت ببەستەوە و لە پەنجەرەی فەیسبووکدا نیشانی بکە."
+   },
+   {
+    "name": "گیتواس لە Claude زیاد بکە",
+    "text": "لە Browse connectors گیتواس بدۆزەوە، بچۆ ژوورەوە و Allow دابگرە."
+   },
+   {
+    "name": "بپرسە کێ چاوەڕێیە",
+    "text": "بۆ نموونە: کام چاتی مەسنجەر چاوەڕێی وەڵامە؟"
+   },
+   {
+    "name": "وەڵامەکە باس بکە",
+    "text": "زمان، شێواز، نرخ و چۆنیەتیی داواکردن بڵێ، پاشان پێشنووسەکان بخوێنەوە."
+   },
+   {
+    "name": "بڵێ بەڵێ",
+    "text": "بە Claude دەوترێت تەنها ئەو دەقە بنێرێت کە پەسەندت کردووە."
+   }
+  ]
+ },
+ "ar": {
+  "slug": "reply-to-messenger-messages-with-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "الرد على رسائل ماسنجر باستخدام Claude",
+  "metaTitle": "الرد على رسائل ماسنجر فيسبوك مع Claude | جيتواس",
+  "metaDescription": "اربط صفحتك على فيسبوك، واطلب من Claude عرض محادثات ماسنجر المنتظرة، وراجع كل رد ثم أرسله بعد موافقتك. مع شرح واضح لقاعدة الأربع والعشرين ساعة.",
+  "answer": "اربط صفحتك على فيسبوك بـ Gituas، وأضف Gituas في Claude، واسأل عن محادثات ماسنجر المنتظرة. يقرأها Claude ويصوغ الردود، ويطلب منه Gituas أن يعرض عليك النص وينتظر موافقتك قبل الإرسال. تصل الرسائل باسم صفحتك، خلال ٢٤ ساعة من آخر رسالة للشخص.",
+  "keyPoints": [
+   "هذا لصندوق ماسنجر الخاص بصفحة فيسبوك، وليس لماسنجر الحساب الشخصي.",
+   "يقرأ Claude أحدث محادثات الصفحة ويخبرك أيها ينتظر الرد وأيها ما زال يمكن الرد عليه.",
+   "لا يخرج رد عبر Gituas إلا خلال ٢٤ ساعة من آخر رسالة للشخص.",
+   "لا يراقب Claude صندوقك. هذا ما تفعله قاعدة أو الردود التلقائية من Gituas على خوادم Gituas."
+  ],
+  "sections": [
+   {
+    "h2": "ما الذي تحتاج إليه",
+    "paragraphs": [
+     "تحتاج إلى صفحة فيسبوك تديرها أنت. لا يمكن ربط حساب شخصي، لذلك تبقى محادثاتك الخاصة في ماسنجر بعيدة عن المتناول.",
+     "وتحتاج أيضاً إلى حساب في Gituas وإلى Claude. تقول صفحة المساعدة في Claude إن مستخدمي الخطة المجانية لهم موصّل مخصص (custom) واحد (https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp، تم التحقق في ٢٩ كانون الأول ٢٠٢٦). وGituas موجود في قائمة الموصّلات في Claude نفسه، فيمكنك إضافته من هناك لا كموصّل مخصص."
+    ]
+   },
+   {
+    "h2": "كيف تتم عملية الربط",
+    "paragraphs": [
+     "في Gituas اربط صفحتك على فيسبوك وعلّم الصفحة في نافذة فيسبوك. تسجيل الدخول يتم عند فيسبوك نفسه، فلا يستلم Gituas كلمة مرور فيسبوك أبداً.",
+     "في Claude افتح Settings ثم Connectors ثم Browse connectors، وابحث عن Gituas، واضغط Connect وسجّل الدخول. وإن لم تظهر لك هذه القائمة، فأضف https://gituas.com/mcp كموصّل مخصص. ثم اضغط Allow وامنح إذن قراءة بياناتك وإذن إرسال الرسائل. ولا يوافق على تطبيق ذكاء اصطناعي إلا مالك مساحة العمل في Gituas أو مديرها."
+    ]
+   },
+   {
+    "h2": "اعرف من ينتظر",
+    "paragraphs": [
+     "اسأل بكلام عادي: ما محادثات ماسنجر التي تنتظر الرد؟ يقرأ Claude في تلك اللحظة أحدث عشر محادثات ماسنجر في الصفحة، ويعرض التي كتب فيها الطرف الآخر آخراً، مع الاسم وآخر رسالة وهل ما زال الرد مسموحاً. وإن ربطت إنستغرام فرسائله تظهر في القائمة نفسها.",
+     "اطلب فتح المحادثة قبل الرد، ليقرأ الرسائل السابقة أيضاً. ويمكن فتح صورة أرسلها الشخص. ويمكن أيضاً تحويل الرسالة الصوتية إلى نص ضمن حدود خطتك. والمحادثات التي تركتها لك الردود التلقائية من Gituas تظهر معلّمة."
+    ],
+    "bullets": [
+     "المحادثات الأقدم من هذه العشر ليست في القائمة. أجب عنها من صندوق Meta نفسه.",
+     "إن ربطت عدة صفحات، فالقائمة تقرأ واحدة منها، وهي في العادة آخر صفحة رُبطت.",
+     "إن كان رد فوري أو رسالة غياب من Meta قد أجابت، فآخر رسالة هي من صفحتك. اطلب كل المحادثات الحديثة لا المنتظرة وحدها."
+    ]
+   },
+   {
+    "h2": "صياغة ثم مراجعة ثم إرسال",
+    "paragraphs": [
+     "قل لـ Claude كيف يجيب: اللغة والأسلوب والسعر وطريقة الطلب. ويطلب منه Gituas أن يعرض عليك النص كما هو وينتظر موافقتك قبل إرسال أي شيء. اقرأ المسودات، وخصوصاً الأسعار ومواعيد التوصيل، فالذكاء الاصطناعي قد يخطئ فيها.",
+     "كل رسالة تذهب إلى شخص واحد ولا يمكن سحبها. ويمكن أن تحمل حتى ١٣ زر رد سريع، أو صورة أو مقطع فيديو رفعته أنت. لا يوجد إرسال جماعي. وقد يحذف Gituas الروابط وأرقام الهواتف وأسماء @ من النص، حتى التي كتبتها أنت.",
+     "بعد أن تجيب عن محادثة من Claude تبتعد الردود التلقائية من Gituas عن تلك المحادثة ٣٠ دقيقة، كي لا تقاطعك."
+    ]
+   },
+   {
+    "h2": "نافذة الأربع والعشرين ساعة",
+    "paragraphs": [
+     "تسميها Meta نافذة المراسلة القياسية. وتقول صفحة سياستها إن النافذة تدوم ٢٤ ساعة في أغلب ما يفعله الشخص، مثل إرسال رسالة إلى صفحتك (https://developers.facebook.com/docs/messenger-platform/policy/policy-overview/، تم التحقق في ٢٩ كانون الأول ٢٠٢٦). ورسالة جديدة من الشخص تفتحها من جديد.",
+     "وتصف الصفحة نفسها مدداً أطول في حالات معينة: حتى ٧ أيام بعد أول رسالة جاءت من إعلان، ووسم Human Agent الذي يسمح للنشاط التجاري بأن يرد يدوياً حتى ٧ أيام. وGituas لا يستخدم أياً منهما. فهو لا يرسل أي رسالة ماسنجر بعد ٢٤ ساعة، ولذلك انظر فيما يسمح به صندوق Meta نفسه للمحادثة الأقدم، أو انتظر حتى يكتب الشخص من جديد.",
+     "أما التعليق فحالة مستقلة. تسمح Meta برسالة خاصة واحدة لصاحب التعليق خلال ٧ أيام من تعليقه (https://developers.facebook.com/docs/messenger-platform/discovery/private-replies، تم التحقق في ٢٩ كانون الأول ٢٠٢٦). ويستطيع Claude إرسالها أيضاً."
+    ]
+   },
+   {
+    "h2": "هل يأتي الرد وClaude مغلق؟",
+    "paragraphs": [
+     "لا يعمل Claude إلا وأنت تحادثه. لكن أمرين على خوادم Gituas يستمران بعد إغلاقه."
+    ],
+    "bullets": [
+     "قاعدة تنشئها من Claude. مثلاً: كل من يكتب كلمة «سعر» في ماسنجر يصله هذا النص. ترى القاعدة كاملة أولاً ولا تبدأ إلا بعد تأكيدك. وهي ترسل كلامك الثابت نفسه. ويُصنّف الذكاء الاصطناعي الرسائل الواردة، وهذا يستهلك جزءاً من رصيد الذكاء الاصطناعي في خطتك. وقد يشغّل التأكيد أيضاً بقية الردود التلقائية على الرسائل، وتخبرك الخطوة الأولى متى يحدث ذلك.",
+     "الردود التلقائية من Gituas، وتشغّلها من تطبيق Gituas. تجيب من قائمة منتجاتك بلغة المشتري، ومنها الإنجليزية والإسبانية والبرتغالية والعربية والكردية، وتترك لك الشكاوى والمساومة والرسائل غير الواضحة. وتتضمن الخطة المجانية تجربة لأول {trialOrders} طلبات أو {trialReplies} رداً بالذكاء الاصطناعي، أيهما يأتي أولاً."
+    ]
+   },
+   {
+    "h2": "متى تكفي أدوات Meta نفسها",
+    "paragraphs": [
+     "في Meta Business Suite ردود تلقائية لصندوق الوارد في ماسنجر وإنستغرام وواتساب: رد فوري، ورسالة غياب، وأسئلة شائعة، والموقع، ومعلومات الاتصال، وساعات العمل، وعلى الحاسوب كلمات مفتاحية مخصصة ومن التعليق إلى الرسالة (https://www.facebook.com/business/help/395965998733706، تم التحقق في ٢٩ كانون الأول ٢٠٢٦).",
+     "وهي في بعض الأمور الخيار الأفضل: فهي داخل Meta نفسها، ولا تحتاج إلى خدمة أخرى ولا إلى تطبيق ذكاء اصطناعي، وفيها رسالة غياب. فإن كان كل ما تحتاجه ترحيباً وبضعة أجوبة ثابتة فاستخدمها. وأضف Claude حين يسأل الناس أشياء مختلفة وتريد من يساعدك في كتابة كل رد."
+    ]
+   },
+   {
+    "h2": "كم تكلف",
+    "paragraphs": [
+     "تسمح خطة MCP المجانية في الشهر بعدد {mcpFree} من المنشورات و{mcpFreeReplies} من ردود التعليقات و{mcpFreeMessages} من الرسائل لكل المنصات معاً، وحتى {mcpFreeReads} قراءة من المنصات في اليوم. وكل رسالة ماسنجر تُرسل من Claude تُحسب رسالة واحدة.",
+     "خطة MCP Unlimited بلا حد شهري وسعرها {usd:MCP} دولاراً في الشهر، وهي ضمن خطتي Pro وMax. أما Claude نفسه فمنفصل: خططه وحدوده تحددها Anthropic."
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "هل يرد Claude على ماسنجر من دوني؟",
+    "a": "لا. يعمل حين تطلب، ويطلب منه Gituas أن ينتظر موافقتك قبل خروج أي رسالة. وللردود التي تخرج من تلقاء نفسها أنشئ قاعدة أو شغّل الردود التلقائية من Gituas."
+   },
+   {
+    "q": "هل أستطيع الرد على رسالة مر عليها أكثر من ٢٤ ساعة؟",
+    "a": "ليس عبر Gituas. انتظر حتى يكتب الشخص من جديد فتُفتح نافذة جديدة، أو انظر فيما يسمح به صندوق Meta نفسه."
+   },
+   {
+    "q": "هل يقرأ محادثات ماسنجر الشخصي؟",
+    "a": "لا. لا يصل إلا إلى صفحات فيسبوك التي ربطتها بـ Gituas."
+   },
+   {
+    "q": "هل أستطيع إرسال رسالة واحدة إلى كل من كتب لي؟",
+    "a": "لا يوجد إرسال جماعي في ماسنجر. كل محادثة يُرد عليها وحدها، وفقط ما دامت نافذتها مفتوحة."
+   }
+  ],
+  "related": [
+   "answer-facebook-page-comments-with-claude",
+   "reply-to-instagram-comments-with-claude",
+   "send-whatsapp-messages-from-claude"
+  ],
+  "steps": [
+   {
+    "name": "اربط صفحتك",
+    "text": "في Gituas اربط صفحتك على فيسبوك وعلّمها في نافذة فيسبوك."
+   },
+   {
+    "name": "أضف Gituas في Claude",
+    "text": "ابحث عن Gituas في Browse connectors وسجّل الدخول واضغط Allow."
+   },
+   {
+    "name": "اسأل من ينتظر",
+    "text": "مثلاً: ما محادثات ماسنجر التي تنتظر الرد؟"
+   },
+   {
+    "name": "صف الرد",
+    "text": "حدّد اللغة والأسلوب والسعر وطريقة الطلب، ثم اقرأ المسودات."
+   },
+   {
+    "name": "قل نعم",
+    "text": "يُطلب من Claude أن يرسل فقط النص الذي وافقت عليه."
+   }
+  ]
+ }
+}

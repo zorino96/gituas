@@ -1,0 +1,128 @@
+{
+  "slug": "reply-to-messenger-messages-with-claude",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "title": "Responder mensajes de Messenger con Claude",
+  "metaTitle": "Responder mensajes de Messenger con Claude | Gituas",
+  "metaDescription": "Conecta tu página de Facebook, pide a Claude los chats de Messenger que esperan, revisa cada respuesta y envíala tras tu sí. La regla de 24 horas.",
+  "answer": "Conecta tu página de Facebook a Gituas, agrega Gituas en Claude y pregunta qué chats de Messenger esperan respuesta. Claude los lee y redacta las respuestas, y Gituas le pide que te muestre el texto y espere tu sí antes de enviar. Los mensajes salen a nombre de tu página, dentro de las 24 horas del último mensaje de la persona.",
+  "keyPoints": [
+    "Esto sirve para el Messenger de una página de Facebook, no para el Messenger de un perfil personal.",
+    "Claude lee los chats más recientes de la página y te dice cuáles esperan y cuáles todavía se pueden responder.",
+    "Una respuesta por Gituas sale solo dentro de las 24 horas del último mensaje de la persona.",
+    "Claude no vigila tu bandeja. De eso se encargan una regla o las respuestas automáticas, en los servidores de Gituas."
+  ],
+  "sections": [
+    {
+      "h2": "Lo que necesitas",
+      "paragraphs": [
+        "Una página de Facebook que tú administres. Un perfil personal no se puede conectar, así que tus chats privados de Messenger quedan fuera de alcance. La app de Gituas, sus correos y la página de pago están en inglés por ahora.",
+        "También necesitas una cuenta de Gituas y Claude. La página de ayuda de Claude dice que los usuarios del plan gratis están limitados a un conector personalizado (https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp, consultado el 29 de diciembre de 2026). Gituas está en la lista de conectores de Claude, así que puedes agregarlo desde ahí y no como conector personalizado."
+      ]
+    },
+    {
+      "h2": "Cómo conectar",
+      "paragraphs": [
+        "En Gituas, conecta tu página de Facebook y márcala en la ventana de Facebook. El inicio de sesión ocurre en Facebook, así que Gituas nunca recibe tu contraseña de Facebook.",
+        "En Claude, abre Settings, Connectors, Browse connectors, busca Gituas, presiona Connect e inicia sesión. Si tu Claude no muestra esa lista, agrega https://gituas.com/mcp como conector personalizado. Después presiona Allow y da los permisos para leer tus datos y para enviar mensajes. Solo un propietario o administrador del espacio de Gituas puede aprobar una app de IA."
+      ]
+    },
+    {
+      "h2": "Ver quién está esperando",
+      "paragraphs": [
+        "Pregunta con tus palabras: ¿qué chats de Messenger esperan respuesta? Claude lee en ese momento los diez chats de Messenger más recientes de la página y lista aquellos donde la otra persona escribió al final, con el nombre, el último mensaje y si todavía se permite responder. Si conectaste Instagram, sus mensajes aparecen en la misma lista.",
+        "Pídele que abra un chat antes de contestar, para que lea también los mensajes anteriores. Una foto que mandó la persona se puede abrir. Un audio también se puede pasar a texto, dentro de los límites de tu plan. Los chats que las respuestas automáticas de Gituas te dejaron a ti aparecen marcados."
+      ],
+      "bullets": [
+        "Los chats más antiguos que esos diez no están en la lista. Contéstalos en la bandeja de Meta.",
+        "Con varias páginas conectadas, la lista lee una de ellas, normalmente la que conectaste más recientemente.",
+        "Si una respuesta instantánea o un mensaje de ausencia de Meta ya contestó, el último mensaje es de tu página. Pide todos los chats recientes, no solo los que esperan."
+      ]
+    },
+    {
+      "h2": "Redactar, revisar y enviar",
+      "paragraphs": [
+        "Dile a Claude cómo responder: el idioma, el tono, el precio y cómo se pide. Gituas le pide a Claude que te muestre el texto exacto y que espere tu sí antes de enviar nada. Lee los borradores, sobre todo precios y tiempos de entrega, porque una IA puede equivocarse.",
+        "Cada mensaje va a una persona y no se puede deshacer. Puede llevar hasta 13 botones de respuesta rápida, o una foto o un video que hayas subido. No hay envío masivo. Gituas puede quitar del texto enlaces, teléfonos y @usuarios, aunque los hayas escrito tú.",
+        "Después de que contestas un chat desde Claude, las respuestas automáticas de Gituas no intervienen en ese chat durante 30 minutos, para no pisarte."
+      ]
+    },
+    {
+      "h2": "La ventana de 24 horas",
+      "paragraphs": [
+        "Meta la llama ventana de mensajería estándar. Su página de políticas dice que para la mayoría de las acciones de una persona, como escribirle a tu página, la ventana dura 24 horas (https://developers.facebook.com/docs/messenger-platform/policy/policy-overview/, consultado el 29 de diciembre de 2026). Un mensaje nuevo de la persona la vuelve a abrir.",
+        "La misma página describe plazos más largos en algunos casos: hasta 7 días después de un primer mensaje que llegó desde un anuncio, y una etiqueta Human Agent que permite a una empresa contestar a mano hasta 7 días. Gituas no usa ninguna de las dos. No envía mensajes de Messenger pasadas las 24 horas; para un chat más antiguo, mira qué permite todavía la bandeja de Meta o espera a que la persona vuelva a escribir.",
+        "Un comentario es otro caso. Meta permite un mensaje privado a quien comentó, dentro de los 7 días del comentario (https://developers.facebook.com/docs/messenger-platform/discovery/private-replies, consultado el 29 de diciembre de 2026). Claude también puede enviarlo."
+      ]
+    },
+    {
+      "h2": "¿Se contesta con Claude cerrado?",
+      "paragraphs": [
+        "Claude actúa solo mientras conversas con él. Dos cosas siguen funcionando en los servidores de Gituas después de cerrarlo."
+      ],
+      "bullets": [
+        "Una regla que creas desde Claude. Por ejemplo: a quien escriba la palabra precio en Messenger se le envía este texto. Primero ves la regla completa y solo empieza cuando confirmas. Envía tus propias palabras, siempre las mismas. La IA clasifica los mensajes que llegan, lo que usa parte del saldo de IA de tu plan. Confirmar también puede encender las demás respuestas automáticas a mensajes, y el primer paso te avisa cuándo.",
+        "Las respuestas automáticas de Gituas, que enciendes en la app de Gituas. Contestan desde tu lista de productos en el idioma del comprador, entre ellos español, portugués, inglés, árabe y kurdo, y te dejan las quejas, el regateo y los mensajes poco claros. El plan gratis incluye una prueba de los primeros {trialOrders} pedidos o {trialReplies} respuestas con IA, lo que llegue primero."
+      ]
+    },
+    {
+      "h2": "Cuándo bastan las herramientas de Meta",
+      "paragraphs": [
+        "Meta Business Suite tiene automatizaciones de la bandeja de entrada para Messenger, Instagram y WhatsApp: respuesta instantánea, mensaje de ausencia, preguntas frecuentes, ubicación, datos de contacto, horarios y, en computadora, palabras clave personalizadas y de comentario a mensaje (https://www.facebook.com/business/help/395965998733706, consultado el 29 de diciembre de 2026).",
+        "En algunas cosas son la mejor opción: están dentro de Meta, no requieren otro servicio ni una app de IA, e incluyen mensaje de ausencia. Si solo necesitas un saludo y unas respuestas fijas, úsalas. Suma Claude cuando cada persona pregunta algo distinto y quieres ayuda para escribir cada respuesta."
+      ]
+    },
+    {
+      "h2": "Cuánto cuesta",
+      "paragraphs": [
+        "El plan MCP gratuito permite {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes para todas las plataformas juntas, y hasta {mcpFreeReads} lecturas de las plataformas al día. Cada mensaje de Messenger enviado desde Claude cuenta como un mensaje.",
+        "MCP Unlimited no tiene tope mensual y cuesta US${usd:MCP} al mes; viene incluido en los planes Pro y Max. Claude va aparte: sus planes y límites los fija Anthropic."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Claude puede contestar Messenger sin mí?",
+      "a": "No. Actúa cuando se lo pides, y Gituas le pide que espere tu sí antes de que salga un mensaje. Para respuestas que salgan solas, crea una regla o enciende las respuestas automáticas de Gituas."
+    },
+    {
+      "q": "¿Puedo responder un mensaje de hace más de 24 horas?",
+      "a": "Por Gituas no. Espera a que la persona vuelva a escribir, lo que abre una ventana nueva, o mira qué permite todavía la bandeja de Meta."
+    },
+    {
+      "q": "¿Lee los chats de mi Messenger personal?",
+      "a": "No. Solo llega a las páginas de Facebook que conectaste a Gituas."
+    },
+    {
+      "q": "¿Puedo mandar un mismo mensaje a todos los que escribieron?",
+      "a": "No hay envío masivo en Messenger. Cada chat se contesta por separado y solo mientras su ventana está abierta."
+    }
+  ],
+  "related": [
+    "answer-facebook-page-comments-with-claude",
+    "reply-to-instagram-comments-with-claude",
+    "send-whatsapp-messages-from-claude"
+  ],
+  "steps": [
+    {
+      "name": "Conecta tu página",
+      "text": "En Gituas, conecta tu página de Facebook y márcala en la ventana de Facebook."
+    },
+    {
+      "name": "Agrega Gituas en Claude",
+      "text": "Busca Gituas en Browse connectors, inicia sesión y presiona Allow."
+    },
+    {
+      "name": "Pregunta quién espera",
+      "text": "Por ejemplo: ¿qué chats de Messenger esperan respuesta?"
+    },
+    {
+      "name": "Describe la respuesta",
+      "text": "Di el idioma, el tono, el precio y cómo se pide, y lee los borradores."
+    },
+    {
+      "name": "Di que sí",
+      "text": "Gituas le pide a Claude que envíe solo el texto que aprobaste."
+    }
+  ]
+}

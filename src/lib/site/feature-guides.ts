@@ -38,6 +38,7 @@ export const GUIDE_FEATURES: Record<string, string[]> = {
   "reply-to-instagram-comments-with-claude": ["comment-auto-reply"],
   "answer-facebook-page-comments-with-claude": ["comment-auto-reply"],
   "send-whatsapp-messages-from-claude": ["inbox-auto-reply"],
+  "reply-to-messenger-messages-with-claude": ["inbox-auto-reply"],
   "schedule-instagram-facebook-posts-from-claude": ["schedule-posts"],
   "upload-to-youtube-from-claude": ["schedule-posts"],
   "kurdish-arabic-sellers-in-europe": ["kurdish-arabic-replies"],

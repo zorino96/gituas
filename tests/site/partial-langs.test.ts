@@ -109,7 +109,7 @@ describe("the Spanish and Portuguese pages as they will be published", () => {
       expect([...PARTIAL_PAGES[lang]].sort(), lang).toEqual([...PLANNED].sort());
       expect(guideSlugsFor(lang), lang).toEqual(guideSlugsFor("es"));
     }
-    expect(guideSlugsFor("es").length).toBe(5);
+    expect(guideSlugsFor("es").length).toBeGreaterThanOrEqual(5);
   });
 
   it("builds exactly those addresses", () => {

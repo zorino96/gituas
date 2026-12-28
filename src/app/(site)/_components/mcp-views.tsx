@@ -55,7 +55,7 @@ export function AlsoListed({ lang }: { lang: PublicLang }) {
 /** Guides that lead on from each platform's page (slugs are checked by tests/site/pages.test.ts). */
 export const PLATFORM_GUIDES: Record<SitePlatform | "hub", string[]> = {
   hub: ["automatic-replies-facebook-instagram-comments", "ai-replies-without-inventing-prices", "kurdish-arabic-sellers-in-europe"],
-  facebook: ["automatic-replies-facebook-instagram-comments", "answer-facebook-page-comments-with-claude", "schedule-instagram-facebook-posts-from-claude", "boost-which-post-and-audience"],
+  facebook: ["automatic-replies-facebook-instagram-comments", "answer-facebook-page-comments-with-claude", "reply-to-messenger-messages-with-claude", "schedule-instagram-facebook-posts-from-claude", "boost-which-post-and-audience"],
   instagram: ["automatic-replies-facebook-instagram-comments", "reply-to-instagram-comments-with-claude", "schedule-instagram-facebook-posts-from-claude", "boost-which-post-and-audience"],
   whatsapp: ["kurdish-voice-notes-and-orders", "send-whatsapp-messages-from-claude", "ai-replies-without-inventing-prices"],
   tiktok: ["boost-which-post-and-audience", "kurdish-ai-video-ads"],

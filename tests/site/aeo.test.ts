@@ -42,6 +42,7 @@ const EXPECTED: Record<string, string> = {
   "guide-upload-to-youtube-from-claude.json": "guides/upload-to-youtube-from-claude",
   "guide-schedule-instagram-facebook-posts-from-claude.json": "guides/schedule-instagram-facebook-posts-from-claude",
   "guide-send-whatsapp-messages-from-claude.json": "guides/send-whatsapp-messages-from-claude",
+  "guide-reply-to-messenger-messages-with-claude.json": "guides/reply-to-messenger-messages-with-claude",
   "guide-kurdish-arabic-sellers-in-europe.json": "guides/kurdish-arabic-sellers-in-europe",
   "feature-comment-auto-reply.json": "features/comment-auto-reply",
   "feature-inbox-auto-reply.json": "features/inbox-auto-reply",

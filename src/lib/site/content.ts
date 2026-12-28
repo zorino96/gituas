@@ -15,6 +15,7 @@ import g11 from "./content/guides/schedule-instagram-facebook-posts-from-claude.
 import g12 from "./content/guides/send-whatsapp-messages-from-claude.json";
 import g13 from "./content/guides/kurdish-arabic-sellers-in-europe.json";
 import g14 from "./content/guides/connect-telegram-bot.json";
+import gMessenger from "./content/guides/reply-to-messenger-messages-with-claude.json";
 import factsJson from "./content/facts.json";
 import feature1 from "./content/features/comment-auto-reply.json";
 import compare1 from "./content/compare/ai-replies-vs-keyword-bots.json";
@@ -26,6 +27,7 @@ import esG2 from "./content/es/guides/answer-facebook-page-comments-with-claude.
 import esG3 from "./content/es/guides/upload-to-youtube-from-claude.json";
 import esG4 from "./content/es/guides/schedule-instagram-facebook-posts-from-claude.json";
 import esG5 from "./content/es/guides/send-whatsapp-messages-from-claude.json";
+import esMessenger from "./content/es/guides/reply-to-messenger-messages-with-claude.json";
 import esLanding from "./content/es/landing.json";
 import esMcp from "./content/es/mcp.json";
 import ptG1 from "./content/pt/guides/reply-to-instagram-comments-with-claude.json";
@@ -33,6 +35,7 @@ import ptG2 from "./content/pt/guides/answer-facebook-page-comments-with-claude.
 import ptG3 from "./content/pt/guides/upload-to-youtube-from-claude.json";
 import ptG4 from "./content/pt/guides/schedule-instagram-facebook-posts-from-claude.json";
 import ptG5 from "./content/pt/guides/send-whatsapp-messages-from-claude.json";
+import ptMessenger from "./content/pt/guides/reply-to-messenger-messages-with-claude.json";
 import ptLanding from "./content/pt/landing.json";
 import ptMcp from "./content/pt/mcp.json";
 import feature2 from "./content/features/inbox-auto-reply.json";
@@ -48,12 +51,12 @@ import { fillFacts, numberIn } from "./pricing";
 import type { FactsCopy, FeaturePage, Guide, Landing, McpPageCopy, Qa } from "./types";
 
 const landing = landingJson as unknown as Record<SiteLang, Landing>;
-const guides = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
+const guides = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, gMessenger] as unknown as { slug: string; en: Guide; ku: Guide; ar: Guide }[];
 
 // Spanish and Portuguese have only some pages (coverage.ts), so their copy is in its own files, in one language each.
 const partial = {
-  es: { landing: esLanding, mcp: esMcp, guides: [esG1, esG2, esG3, esG4, esG5] },
-  pt: { landing: ptLanding, mcp: ptMcp, guides: [ptG1, ptG2, ptG3, ptG4, ptG5] },
+  es: { landing: esLanding, mcp: esMcp, guides: [esG1, esG2, esG3, esG4, esG5, esMessenger] },
+  pt: { landing: ptLanding, mcp: ptMcp, guides: [ptG1, ptG2, ptG3, ptG4, ptG5, ptMessenger] },
 } as unknown as Record<PartialLang, { landing: Landing; mcp: { hub: McpHubCopy; ui: McpUi; platforms: Record<SitePlatform, McpPlatformCopy> }; guides: Guide[] }>;
 
 /** The date the content was last reviewed (ISO), shown on guides and given to search engines. */

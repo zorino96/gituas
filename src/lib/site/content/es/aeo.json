@@ -349,6 +349,35 @@
       }
     ]
   },
+  "guides/reply-to-messenger-messages-with-claude": {
+    "blocks": [
+      {
+        "id": "reply-to-messenger-messages-with-claude",
+        "q": "¿Cómo respondo mensajes de Messenger con Claude?",
+        "a": "Conecta tu página de Facebook a Gituas y agrega Gituas en Claude. Pregunta qué chats de Messenger esperan, di cómo responder y lee los borradores. Gituas le pide a Claude que envíe solo tras tu sí claro, dentro de las 24 horas del último mensaje de la persona. Claude trabaja cuando se lo pides.",
+        "speakable": true,
+        "list": {
+          "ordered": true,
+          "items": [
+            "Conecta tu página en Gituas.",
+            "Agrega Gituas en Claude y presiona Allow.",
+            "Pregunta qué chats de Messenger esperan.",
+            "Lee los borradores y di que sí."
+          ]
+        },
+        "link": {
+          "path": "/mcp/facebook",
+          "label": "Lo que puede hacer una app de IA en una página de Facebook"
+        }
+      },
+      {
+        "id": "messenger-reply-after-24-hours",
+        "q": "¿Claude puede responder en Messenger después de 24 horas?",
+        "a": "Por Gituas no. Una respuesta sale solo dentro de las 24 horas del último mensaje de la persona, la ventana habitual en las reglas de Meta para Messenger. Después, espera a que la persona vuelva a escribir, lo que abre una ventana nueva, o mira qué permite todavía la bandeja de Meta.",
+        "speakable": true
+      }
+    ]
+  },
   "guides/answer-facebook-page-comments-with-claude": {
     "blocks": [
       {
