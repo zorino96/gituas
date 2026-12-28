@@ -90,7 +90,7 @@ export const CHROME_PT: Chrome & { appNote: string; legalNote: string } = {
       mcpUnlimited: "Unlimited, incluído",
     },
     plans: {
-      FREE: { name: PLAN_NAMES.FREE, blurb: (r) => `Um teste grátis com ${num(r.trialOrders)} pedidos ou ${num(r.trialReplies)} respostas de IA, o que acabar antes. O plano não tem prazo.` },
+      FREE: { name: PLAN_NAMES.FREE, blurb: (r) => `Um teste grátis com ${num(r.trialOrders)} pedidos ou ${num(r.trialReplies)} respostas de IA, o que acabar antes. O plano não tem prazo.${r.freePosts ? ` As respostas automáticas nos comentários valem para os seus ${num(r.freePosts)} posts mais recentes.` : ""}` },
       BASIC: { name: PLAN_NAMES.BASIC, blurb: (r) => `Todo mês: ${either(r.units)}, de um único crédito de ${usd(r.aiUsd)}.` },
       PRO: { name: PLAN_NAMES.PRO, blurb: (r) => `Todo mês: ${either(r.units)}, de um único crédito de ${usd(r.aiUsd)}${r.opusUsd > 0 ? ", com Claude Opus em parte dele" : ""}. Mais contas e MCP Unlimited.` },
       MAX: { name: PLAN_NAMES.MAX, blurb: (r) => `Todo mês: ${either(r.units)}, de um único crédito de ${usd(r.aiUsd)}${r.opusUsd > 0 ? ", com Claude Opus em uma parte maior" : ""}. O maior número de contas e MCP Unlimited.` },
