@@ -468,8 +468,9 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
       const kept = (clean.data as Record<string, unknown>)[CHAT_LIST_ARG];
       if (!Array.isArray(kept) || kept.length !== carousel.length) return refuse(w.refuse.carouselNotApplied);
     }
-    // Safety net: if the chat tool's schema ever drops the story setting, the post must not go out as a normal one.
-    if (story && (clean.data as { surface?: unknown }).surface !== "STORY") return refuse(w.refuse.storyNotApplied);
+    // Safety net: if the chat tool's schema ever drops the story setting, the post must not go out as a normal one. post_now's tool writes
+    // it as "STORY" and post_instagram's as "story".
+    if (story && String((clean.data as { surface?: unknown }).surface).toUpperCase() !== "STORY") return refuse(w.refuse.storyNotApplied);
 
     const ctx: ToolCtx = {
       tenantId: auth.tenantId,

@@ -11,6 +11,7 @@ import { roleMayUse } from "@/lib/workspace/tool-access";
 import { withActor } from "@/lib/mcp/actor";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { MCP_LOGO_URL, MCP_TITLE, mcpInfoUrl } from "@/lib/mcp/public-info";
+import { refusalLine } from "@/lib/mcp/refusal-log";
 import { hasScope, type McpScope } from "@/lib/mcp/tokens";
 import { soonRule } from "@/lib/platform/coming-soon";
 import { mcpTools } from "@/lib/mcp/tools";
@@ -157,6 +158,7 @@ export function buildServer(auth: McpAuth, tools: McpToolDef[] = offered(auth)):
       async (args: Record<string, unknown>) => {
         // The only way into a tool: as the token's person, in the token's workspace, on its clock.
         const r = await withZone(auth.zone, () => withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth })));
+        if (r.isError) console.warn(refusalLine(tool.name, r.text));
         // The one place a result is returned: chat-only names are said as an app's own for everyone (sentences.ts), then the plugin's cuts.
         const text = auth.plugin ? pluginText(appWords(r.text)) : appWords(r.text);
         const meta = { ...(auth.plugin ? pluginMeta(r.meta ?? {}) : r.meta), ...(r.needsScope && auth.client === "openai" ? signInAgain(r.needsScope) : {}) };
@@ -223,6 +225,12 @@ export async function handleMcp(req: Request, auth: McpAuth, tools: McpToolDef[]
     const text = await req.clone().text().catch(() => "");
     logFileTool(req, auth, tools, text);
     const res = await transport.handleRequest(req);
+    // Arguments that do not fit are turned back by the SDK before a tool runs, so nothing else would record them.
+    const { tool } = peek(text);
+    if (tool && res.status === 200) {
+      const answer = await res.clone().json().then((j) => String(j?.result?.isError ? j.result.content?.[0]?.text : ""), () => "");
+      if (answer.includes("Input validation error")) console.warn(refusalLine(tool, answer));
+    }
     if (res.status === 400) {
       // One line: the SDK's fixed error message and the method. Never the body, headers or tokens.
       const reason = await res.clone().json().then((j) => String(j?.error?.message ?? "unknown").slice(0, 120), () => "unknown");
