@@ -1343,7 +1343,7 @@ export const ckb = {
     listSep: "، ",
     topUpModels: (names: string) => `باڵانسی زیادکراو مۆدێلە هەرزانەکانی چاتیش دەکاتەوە: ${names}.`,
     mcpLimitReached: (limit: number) => `ئەم مانگە ${limit} پۆستی بەخۆڕاییت بەکارهێنا. هیچ شتێک بڵاو نەکرایەوە. بۆ پۆستی زیاتر پلانەکەت بەرز بکەرەوە.`,
-    mcpLeft: (posts: number, replies: number, messages: number) => `ئەم مانگە ${posts} پۆست، ${replies} وەڵامی کۆمێنت و ${messages} نامەت ماوە`,
+    mcpLeft: (posts: number | string, replies: number | string, messages: number | string) => `ئەم مانگە ${posts} پۆست، ${replies} وەڵامی کۆمێنت و ${messages} نامەت ماوە`,
     mcpUnlimited: "بێ سنوور",
     planRow: "پلان",
     usedRow: "بەکارهاتوو ئەم مانگە",

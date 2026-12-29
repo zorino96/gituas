@@ -522,3 +522,21 @@ button.gm-tab { background: none; border: 0; font-family: inherit; cursor: point
 @media (min-width: 960px) { .gm-phone-only { display: none; } }
 .gm-plan.gm-plan-mcp { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); margin-bottom: 8px; }
 .gm-ainote { margin-bottom: 14px; text-align: start; }
+/* The accounts block (Settings and "Your AI app"): "Connect" stays on one line. */
+.gm-accounts .gm-btn.small { white-space: nowrap; flex: none; }
+/* "Your AI app": a short way to the first step, rows that fit a phone, buttons a finger can hit. */
+.gm-aiapp .gm-sub { margin-bottom: 0; }
+.gm-aiapp .gm-sub + .gm-hint { margin: 2px 0 0; }
+.gm-aiapp > .gm-steps { margin-top: 16px; }
+.gm-aiapp > .gm-steps > .gm-sec { margin-top: 0; }
+.gm-aiapp .gm-step-body > .gm-accounts { border: 0; padding: 0; background: none; }
+.gm-aiapp .gm-step-body > .gm-accounts .gm-target { margin-inline: 0; padding-inline: 0; }
+.gm-aiapp .gm-step-body > .gm-accounts .gm-target::before { inset-inline: 0; }
+.gm-aiapp .gm-card > .gm-btn { margin-top: 10px; }
+.gm-aiapp .gm-card > .gm-target > .gm-btn { flex: none; white-space: nowrap; }
+.gm-plan-mcp > .gm-btn { margin-top: 8px; }
+@media (max-width: 959px) {
+  .gm-aiapp .gm-btn.small { min-height: 40px; }
+  .gm-aiapp summary { min-height: 44px; }
+  .gm-aiapp .gm-link { display: inline-block; padding-block: 10px; }
+}

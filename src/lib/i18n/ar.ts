@@ -1324,7 +1324,7 @@ export const ar: Dict = {
     listSep: "، ",
     topUpModels: (names: string) => `الرصيد المشحون يفتح أيضاً نماذج الدردشة الاقتصادية: ${names}.`,
     mcpLimitReached: (limit: number) => `استنفدت منشوراتك المجانية لهذا الشهر (${limit}). لم يُنشر شيء. لمتابعة النشر رقِّ خطتك.`,
-    mcpLeft: (posts: number, replies: number, messages: number) => `المتبقي لك هذا الشهر: ${posts} منشورا و${replies} رد على التعليقات و${messages} رسالة`,
+    mcpLeft: (posts: number | string, replies: number | string, messages: number | string) => `المتبقي لك هذا الشهر: ${posts} منشورا و${replies} رد على التعليقات و${messages} رسالة`,
     mcpUnlimited: "بلا حدود",
     planRow: "الباقة",
     usedRow: "المستخدم هذا الشهر",

@@ -113,14 +113,14 @@ export function AiBilling({ view }: { view: AiBillingView }) {
             ? `${a.mcpRow}: ${a.mcpUnlimited} · ${a.mcpIncluded}`
             : view.mcpUnlimited
               ? `${a.mcpRow}: ${a.mcpUnlimited}`
-              : a.mcpLeft(mcpLeft, mcpRepliesLeft, mcpMessagesLeft)}
+              : a.mcpLeft(tr.fmt.num(mcpLeft), tr.fmt.num(mcpRepliesLeft), tr.fmt.num(mcpMessagesLeft))}
         </p>
         {view.mcpPlan && view.mcpPaidUntil && <small>{b.activeUntil(kuDate(view.mcpPaidUntil, tr))}</small>}
         {!view.mcpUnlimited && <p className="gm-hint">{a.mcpFreeLine(tr.fmt.num(view.mcpFreeLimit), tr.fmt.num(view.mcpRepliesFreeLimit), tr.fmt.num(view.mcpMessagesFreeLimit))}</p>}
         {!view.mcpFromAiPlan && mcpCode && mcpUsdPrice != null && (
           <>
             <p className="gm-plan-price">{mcpLaunch ? mcpFirstMonth(lang, mcpAmount) : b.perMonth(mcpAmount)}</p>
-            {mcpLaunch && <p className="gm-hint">{mcpOfferLine(lang)}</p>}
+            {mcpLaunch && <p className="gm-hint">{mcpOfferLine(lang, tr.fmt.num)}</p>}
             <BuyLink product="MCP" code={mcpCode} className="gm-btn block">
               {mcpLaunch ? `${mcpName} — ${mcpFirstMonth(lang, mcpAmount)}` : view.mcpPlan ? b.renew(mcpName, mcpAmount) : b.buy(mcpName, mcpAmount)}
             </BuyLink>

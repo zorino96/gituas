@@ -10,19 +10,22 @@ export type AiPlatform = "IG" | "FB" | "WA" | "TG" | "TT" | "YT";
 /** Six sentences for each platform, and six for a workspace with nothing connected yet. */
 export type AiRequests = Record<AiPlatform | "none", readonly string[]>;
 
+/** A no-break space: a Kurdish ending written after a Latin word ("AI ـەکەت") must never start the next line. */
+const NB = String.fromCharCode(160);
+
 const ckb = {
   nav: "ئەپی AI",
-  title: "ئەپی AI ـەکەت",
-  small: "MCP: ڕێگای پەیوەستکردنی ئەپی AI بە Gituas ـەوە",
+  title: `ئەپی AI${NB}ـەکەت`,
+  small: `MCP: ڕێگای پەیوەستکردنی ئەپی AI بە Gituas${NB}ـەوە`,
   lead: "یەک جار بە Claude بڵێ، Gituas بەردەوام دەیکات.",
   stepsTitle: "سێ هەنگاو",
   done: "تەواو",
   todo: "ماوە",
-  allDone: "هەموو شت ئامادەیە: ئەکاونتەکەت پەیوەستە و ئەپی AI ـەکەت لەگەڵ Gituas کار دەکات.",
+  allDone: `هەموو شت ئامادەیە: ئەکاونتەکەت پەیوەستە و ئەپی AI${NB}ـەکەت لەگەڵ Gituas کار دەکات.`,
   step1: "ئەکاونتێک پەیوەست بکە",
   step1Connected: (names: string) => `پەیوەستە: ${names}`,
   step1None: "هێشتا هیچ ئەکاونتێک پەیوەست نییە.",
-  step2: "Gituas زیاد بکە بۆ Claude",
+  step2: `Gituas زیاد بکە بۆ${NB}Claude`,
   anotherApp: "ئەپێکی تر",
   phoneTitle: "لەسەر مۆبایلیت؟",
   openClaude: "Claude بکەرەوە",
@@ -51,7 +54,7 @@ const ckb = {
   beforeResume: "پێش ئەوەی دووبارە کار بکات:",
   switchOn: "دایگیرسێنە",
   notNow: "پاشگەزبوونەوە",
-  ruleRefused: "ئەم یاسایە بەم شێوەیە دەستی پێ ناکرێتەوە. لە ئەپی AI ـەکەت بپرسە بۆچی، یان یاسایەکی نوێ دروست بکە.",
+  ruleRefused: `ئەم یاسایە بەم شێوەیە دەستی پێ ناکرێتەوە. لە ئەپی AI${NB}ـەکەت بپرسە بۆچی، یان یاسایەکی نوێ دروست بکە.`,
   failed: "سەرنەکەوت. دووبارە هەوڵ بدەوە.",
   scheduledTitle: "پۆستە خشتەکراوەکان",
   scheduledNone: "هیچ پۆستێک خشتە نەکراوە. بە Claude بڵێ:",
@@ -72,7 +75,7 @@ const ckb = {
   ownerPays: "خاوەنی شوێنی کارەکە دەتوانێت پلانەکە بگۆڕێت.",
   planUnreadable: "ئێستا پلانەکە نەخوێندرایەوە.",
   manageApps: "لە ڕێکخستنەکان بەڕێوەیان ببە",
-  cardTitle: "ئەکاونتەکانت لە ئەپی AI ـەکەتەوە بەڕێوە ببە",
+  cardTitle: `ئەکاونتەکانت لە ئەپی AI${NB}ـەکەتەوە بەڕێوە ببە`,
   cardBody: "یەک جار بە Claude بڵێ، Gituas بەردەوام دەیکات.",
   cardCta: "پیشانم بدە",
   cardLater: "ئێستا نا",
@@ -126,12 +129,12 @@ const ckb = {
       "ناونیشانێکی باشتر بۆ ڤیدیۆی داهاتووم پێشنیار بکە.",
     ],
     none: [
-      "کام ئەکاونتانە بە Gituas ـەوە پەیوەستن؟",
+      `کام ئەکاونتانە بە Gituas${NB}ـەوە پەیوەستن؟`,
       "بەستەری پەیوەستکردنی ئینستاگرامم پێ بدە.",
       "بەستەری پەیوەستکردنی پەیجی فەیسبووکم پێ بدە.",
       "بە Gituas چیم بۆ دەکەیت لە ئەکاونتەکانمدا؟",
       "یەکەم پۆستم بۆ هەفتەی داهاتوو بنووسە و پیشانم بدە.",
-      "لە پلانی Gituas ـەکەم ئەم مانگە چەندم ماوە؟",
+      `لە پلانی Gituas${NB}ـەکەم ئەم مانگە چەندم ماوە؟`,
     ],
   } as AiRequests,
 };

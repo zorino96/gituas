@@ -119,7 +119,8 @@ export async function loadAiApp(ws: Workspace, lang: Lang): Promise<AiAppData> {
     canBill: can(ws.role, "billing"),
     ticks,
     connected,
-    accounts: block ? { connections: block.connections, waNumber: block.waNumber, telegram: block.telegram } : null,
+    // TikTok Ads is no step towards an AI app: listed here only once connected, so step 1 stays short on a phone. Settings offers it.
+    accounts: block ? { connections: block.connections.filter((c) => c.provider !== "TIKTOK_ADS" || c.connected), waNumber: block.waNumber, telegram: block.telegram } : null,
     rules,
     testMode: rulesDryRun(),
     freeRules: posts === null ? null : { posts, days: store?.expiryDays ?? 30 },

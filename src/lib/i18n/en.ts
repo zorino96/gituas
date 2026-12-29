@@ -1327,7 +1327,7 @@ export const en: Dict = {
     listSep: ", ",
     topUpModels: (names: string) => `Credit also opens the cheap chat models: ${names}.`,
     mcpLimitReached: (limit: number) => `You have used this month's ${limit} free posts. Nothing was posted. Upgrade your plan for more.`,
-    mcpLeft: (posts: number, replies: number, messages: number) => `${posts} posts, ${replies} comment replies and ${messages} messages left this month`,
+    mcpLeft: (posts: number | string, replies: number | string, messages: number | string) => `${posts} posts, ${replies} comment replies and ${messages} messages left this month`,
     mcpUnlimited: "Unlimited",
     planRow: "Plan",
     usedRow: "Used this month",

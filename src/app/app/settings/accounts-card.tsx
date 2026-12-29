@@ -92,7 +92,7 @@ export function AccountsCard({
   };
   const connectHref = (provider: string) => `/api/oauth/${provider.toLowerCase()}/start?next=${setupPending && (provider === "META_FACEBOOK" || provider === "META_INSTAGRAM") ? "/app/setup" : next}${ack ? "&ack=1" : ""}`;
   return (
-    <div className="gm-card">
+    <div className="gm-card gm-accounts">
       <label className="gm-row" style={{ gap: 8, alignItems: "flex-start", marginBottom: 10 }}>
         <input type="checkbox" checked={ack} onChange={(e) => toggleAck(e.target.checked)} style={{ marginTop: 3 }} />
         <small>{s.authorityAck}</small>
@@ -126,12 +126,13 @@ export function AccountsCard({
             )}
           </div>
           {c.accounts.map((a) => (
-            <div key={a.id} className="gm-target" style={{ paddingInlineStart: 18 }}>
-              <div className="gm-row" style={{ gap: 8 }}>
+            // On a phone the name and the two buttons do not fit one line: the buttons go under the name.
+            <div key={a.id} className="gm-target" style={{ paddingInlineStart: 18, flexWrap: "wrap" }}>
+              <div className="gm-row" style={{ gap: 8, minWidth: 0, overflowWrap: "anywhere" }}>
                 <AccountFace name={a.name} url={a.avatarUrl} />
                 <small dir="auto">{a.name}</small>
               </div>
-              <div className="gm-row" style={{ gap: 6 }}>
+              <div className="gm-row" style={{ gap: 6, marginInlineStart: "auto" }}>
                 {!c.soon && (
                   <a href={connectHref(c.provider)} className="gm-btn small quiet">
                     {s.reconnect}

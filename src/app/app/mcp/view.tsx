@@ -130,7 +130,7 @@ function Steps({ data }: { data: AiAppData }) {
 
   if (all) {
     return (
-      <details className="gm-card gm-step done" data-done="true">
+      <details className="gm-card gm-step done gm-steps" data-done="true">
         <summary>
           <span className="gm-step-num" aria-hidden="true"><Check size={16} strokeWidth={3} /></span>
           <b>{w.allDone}</b>
@@ -140,7 +140,7 @@ function Steps({ data }: { data: AiAppData }) {
     );
   }
   return (
-    <section aria-label={w.stepsTitle}>
+    <section aria-label={w.stepsTitle} className="gm-steps">
       <p className="gm-sec">{w.stepsTitle}</p>
       {steps}
     </section>
@@ -238,7 +238,7 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
   const { plan } = data;
 
   return (
-    <div className="gm-narrow">
+    <div className="gm-narrow gm-aiapp">
       <h2 className="gm-title kufi">{w.title}</h2>
       <p className="gm-sub">{w.lead}</p>
       <p className="gm-hint">{w.small}</p>
