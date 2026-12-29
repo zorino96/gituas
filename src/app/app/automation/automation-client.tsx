@@ -12,7 +12,7 @@ import { PlaybookCard, type PlaybookView } from "./playbook-card";
 import { PostsSection } from "./posts-section";
 import type { BuyerProfile } from "@/lib/orders/stats";
 import { CommentsSection, DeliverySection, SmartRepliesSection } from "./settings-sections";
-import { SaveMessage, SwitchRow, useSaver, type PostAutoView, type PostView, type StoreSettings, type StoreView, type TemplateView, type Usage } from "./shared";
+import { repliesHint, SaveMessage, SwitchRow, useSaver, type PostAutoView, type PostView, type StoreSettings, type StoreView, type TemplateView, type Usage } from "./shared";
 import { TemplatesSection } from "./templates-section";
 
 export interface AutomationProps {
@@ -28,6 +28,8 @@ export interface AutomationProps {
   audience: BuyerProfile;
   /** Only when the playbook is switched on. */
   playbook?: PlaybookView;
+  /** Only the rules answer and none of them is on. */
+  rulesIdle?: boolean;
 }
 
 function Check({ done, label, hint, action }: { done: boolean; label: string; hint?: string; action?: React.ReactNode }) {
@@ -44,7 +46,7 @@ function Check({ done, label, hint, action }: { done: boolean; label: string; hi
   );
 }
 
-export function AutomationClient({ store, stores, templates, products, postAutomations, posts, postErrors, usage, audience, playbook }: AutomationProps) {
+export function AutomationClient({ store, stores, templates, products, postAutomations, posts, postErrors, usage, audience, playbook, rulesIdle }: AutomationProps) {
   const router = useRouter();
   const t = useT();
   const lang = useLang();
@@ -105,7 +107,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
           <div className="gm-card">
             <SwitchRow
               label={a.switchLabel}
-              hint={!on ? a.switchOff : settings.rulesOnly ? a.switchRulesOnly : commentsOff ? a.switchMessagesOnly : a.switchOn}
+              hint={repliesHint(a, settings, !!rulesIdle)}
               checked={on}
               disabled={status.pending}
               onToggle={() => status.run(() => save(on ? { automationEnabled: false } : { automationEnabled: true, commentRepliesOff: false }))}

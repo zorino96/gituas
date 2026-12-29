@@ -89,9 +89,9 @@ export const NOTE = {
     "Automatic replies are switched off for this shop, so the rule will send nothing until you switch them on.",
   ),
   autoOnWith: w(
-    "وەڵامدانەوەی خۆکار بۆ ئەم دووکانە کوژاوەتەوە، بۆیە لەگەڵ ئەم یاسایە دایدەگیرسێنین تا یاساکە کار بکات.",
-    "الردود التلقائية متوقفة لهذا المتجر، لذلك نشغّلها مع هذه القاعدة لكي تعمل.",
-    "Automatic replies are switched off for this shop, so they are switched on with this rule, so that it works.",
+    "وەڵامدانەوەی خۆکاری کۆمێنت بۆ ئەم دووکانە کوژاوەتەوە، بۆیە لەگەڵ ئەم یاسایە دایدەگیرسێنین. وەڵامە خۆکارەکانی تری کۆمێنتیش دەست پێ دەکەن (وەک لایک، سوپاسی ستایش و کارتی نرخ)، نەک تەنها ئەم یاسایە.",
+    "الرد التلقائي على التعليقات متوقف لهذا المتجر، لذلك نشغّله مع هذه القاعدة. وتبدأ معه الردود التلقائية الأخرى على التعليقات (مثل الإعجاب والشكر على المديح وبطاقة السعر)، لا هذه القاعدة وحدها.",
+    "Automatic replies to comments are switched off for this shop, so they are switched on with this rule. The shop's other automatic answers to comments (likes, thanks and price cards) start too, not only this rule.",
   ),
   onlyRules: w(
     "لەم دووکانەدا تەنها یاساکانت وەڵام دەدەنەوە. هیچ شتێکی تر دەست پێ ناکات: نە لایک، نە سوپاسی ستایش، نە کارتی نرخ، نە هەنگاوەکانی داواکاری.",

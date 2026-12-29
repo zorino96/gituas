@@ -448,6 +448,16 @@ describe("create_rule: Confirm", () => {
     expect(res.text).toContain("Automatic replies were switched on for this shop");
   });
 
+  // The one case where a rule still starts the shop's own replies: the card must not call the whole switch off, and says what comes with it.
+  it("says on the card that a comment rule starts the shop's other comment answers where only messages are answered", async () => {
+    db.store.findUnique.mockResolvedValue({ automationEnabled: true, commentRepliesOff: true, pausedReason: null });
+    const card = await cardOf("create_rule", { spec: infoRule() });
+    const note = lineOf(card, "Note").join("\n");
+    expect(note).toContain("Automatic replies to comments are switched off for this shop");
+    expect(note).toContain("likes, thanks and price cards");
+    expect(all(card)).not.toContain("Automatic replies are switched off");
+  });
+
   it("a rules-only shop's comment rule keeps it rules-only, and its card says nothing about a product card", async () => {
     db.store.findUnique.mockResolvedValue({ automationEnabled: true, commentRepliesOff: true, pausedReason: null, rulesOnly: true });
     const card = await cardOf("create_rule", { spec: infoRule() });

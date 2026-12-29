@@ -630,10 +630,12 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       const next = replySwitches(shop.store, args);
       if (!next) return refuse("Not possible: the automatic replies cannot answer comments while messages are not answered. Nothing was changed. Say that in one line and offer the two things that work: stop only the comments (where \"comments\", on false), or switch both (leave where out).");
       const card = { ...cardOf(ctx, "set_auto_replies", args, shop), pin: shop.pin };
-      if (!args.where || args.where === "both") return card;
+      // Switching on ends "only your rules answer" for comments and messages alike, also when one place was named.
+      const ends = !!shop.store.rulesOnly && args.on && !next.commentRepliesOff;
+      if (!ends && (!args.where || args.where === "both")) return card;
       // One place only: the line says what is answered afterwards, not just "on: no".
       const a = dict(ctx.lang).automation;
-      const value = !next.automationEnabled ? a.switchOff : shop.store.rulesOnly && !args.on ? a.switchRulesOnly : next.commentRepliesOff ? a.switchMessagesOnly : a.switchOn;
+      const value = !next.automationEnabled ? a.switchOff : ends ? a.switchNotOnlyRules : shop.store.rulesOnly && !args.on ? dict(ctx.lang).assistant.done.repliesRulesOnly : next.commentRepliesOff ? a.switchMessagesOnly : a.switchOn;
       return { ...card, lines: [{ label: a.switchLabel, value }, ...card.lines.slice(1)] };
     },
     execute: (ctx, args) => runShop(ctx, "set_auto_replies", args),

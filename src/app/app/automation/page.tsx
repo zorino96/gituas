@@ -1,6 +1,7 @@
 import { storeChoices } from "@/lib/shop/store-labels";
 import Link from "next/link";
 
+import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
 import { loadBuyerProfile } from "@/lib/orders/audience";
@@ -60,6 +61,8 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
   }
 
   const { store } = state;
+  // A rules-only shop whose rules are all paused or deleted answers nothing. A count that cannot be read says nothing.
+  const rulesIdle = !!store.rulesOnly && (await db.shopRule.count({ where: { storeId: store.id, status: "ACTIVE" } }).catch(() => 1)) === 0;
   const { posts: fetched, errors } = await loadPosts(ws.id, conns, 8);
   // Only this store's posts: a Facebook post id starts with its Page id; Instagram posts belong to the connected account.
   const posts = fetched.filter((p) =>
@@ -105,6 +108,7 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
         usage={state.usage}
         audience={audience}
         playbook={playbook}
+        rulesIdle={rulesIdle}
       />
     </>
   );

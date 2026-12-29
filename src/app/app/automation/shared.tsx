@@ -4,10 +4,18 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { useT } from "@/lib/i18n/client";
+import type { Dict } from "@/lib/i18n/ckb";
 import { friendlyError } from "../format";
 import type { ActionResult } from "./actions";
 
 /** Plain, serialisable views of the store — Dates arrive as ISO strings. */
+/** The line under the screen's main switch. `rulesIdle`: only the rules answer and none of them is on, so nothing is sent. */
+export function repliesHint(a: Dict["automation"], s: Pick<StoreSettings, "automationEnabled" | "commentRepliesOff" | "rulesOnly">, rulesIdle: boolean): string {
+  if (!s.automationEnabled) return a.switchOff;
+  if (s.rulesOnly) return rulesIdle ? a.switchNoRules : a.switchRulesOnly;
+  return s.commentRepliesOff ? a.switchMessagesOnly : a.switchOn;
+}
+
 export interface StoreSettings {
   automationEnabled: boolean;
   /** Automatic replies leave comments alone and answer messages only. */
