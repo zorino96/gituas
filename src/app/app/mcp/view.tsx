@@ -1,9 +1,10 @@
 "use client";
 
-// "Your AI app": three steps that tick themselves, then what Gituas is doing for the person (rules, scheduled posts, this month's
-// counts, the connected AI apps). Staff who may not configure read the page and get no buttons.
+// "Your AI app": three steps that tick themselves, only the first one not done open, then what Gituas is doing for the person (rules,
+// scheduled posts, this month's counts, the connected AI apps). Until the steps are done an empty block is only a link, so a new
+// shop sees one thing to do. Staff who may not configure read the page and get no buttons.
 
-import { useEffect, useState, useTransition } from "react";
+import { Fragment, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
@@ -15,44 +16,55 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { CLAUDE_LISTING, MCP_URL } from "@/lib/mcp/connect-links";
 import type { CardLine } from "@/lib/chat/types";
 import { allTicked, requestsFor, ruleRequest } from "@/lib/workspace/ai-app";
+import { sectionAllowed } from "@/lib/workspace/team-ui";
 import { ago, kuDate, kuDateTime } from "../format";
 import { AccountsCard } from "../settings/accounts-card";
 import { cancelScheduledAction } from "../publish/schedule-actions";
 import { checkResumeRuleAction, pauseRuleAction, resumeRuleAction } from "./actions";
 import type { AiAppData, RuleRow } from "./load";
+import { useRole } from "../role-context";
 
 /** The address of this page, for continuing on a computer. */
 const PAGE_URL = `${new URL(MCP_URL).origin}/app/mcp`;
 
-function Copy({ text, label, className = "gm-btn small quiet" }: { text: string; label: string; className?: string }) {
+/** `show`: where the text is not on screen, it is written out when the clipboard is blocked. */
+function Copy({ text, label, copied, className = "gm-btn small quiet", show = false }: { text: string; label: string; copied?: string; className?: string; show?: boolean }) {
   const w = aiAppWords(useLang());
-  const [done, setDone] = useState(false);
+  const [state, setState] = useState<"idle" | "done" | "blocked">("idle");
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setDone(true);
-          setTimeout(() => setDone(false), 2000);
-        } catch {
-          /* clipboard blocked: the text is selectable on screen */
-        }
-      }}
-    >
-      {done ? w.copied : label}
-    </button>
+    <>
+      <button
+        type="button"
+        className={className}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setState("done");
+            setTimeout(() => setState("idle"), copied ? 6000 : 2000);
+          } catch {
+            /* clipboard blocked: the text is selectable on screen */
+            setState("blocked");
+          }
+        }}
+      >
+        <span aria-live="polite">{state === "done" ? (copied ?? w.copied) : label}</span>
+      </button>
+      {show && state === "blocked" && <bdi dir="ltr" className="gm-ltr">{text}</bdi>}
+    </>
   );
 }
 
-function Step({ n, title, done, children }: { n: string; title: string; done: boolean; children: React.ReactNode }) {
+/** One line until it is tapped; only the current step starts open. React leaves a tapped line as it is when the page is read again. */
+function Step({ n, title, done, current, detail, children }: { n: string; title: string; done: boolean; current: boolean; detail?: string; children: React.ReactNode }) {
   const w = aiAppWords(useLang());
   return (
-    <details className={done ? "gm-card gm-step done" : "gm-card gm-step"} open={!done} data-done={done}>
+    <details className={done ? "gm-card gm-step done" : "gm-card gm-step"} open={current} data-done={done}>
       <summary>
         <span className="gm-step-num" aria-hidden="true">{done ? <Check size={16} strokeWidth={3} /> : n}</span>
-        <b className="kufi">{title}</b>
+        <span className="gm-step-title">
+          <b className="kufi">{title}</b>
+          {done && detail && <small>{detail}</small>}
+        </span>
         <span className={done ? "gm-badge" : "gm-badge ghost"}>{done ? w.done : w.todo}</span>
       </summary>
       <div className="gm-step-body">{children}</div>
@@ -77,53 +89,63 @@ function Steps({ data }: { data: AiAppData }) {
   }, [all, router]);
 
   const names = data.connected.map((p) => (p === "WA" ? t.wa.nav : t.platform[p])).join(t.fmt.listSep);
+  const aiNames = [...new Set(data.apps.map((a) => a.name))].join(t.fmt.listSep);
   // Claude's name alone: the list's own word also names the phone app, where adding it is still in beta.
   const connectWords = { ...mcpWords(lang).connect, claude: { ...mcpWords(lang).connect.claude, name: "Claude" } };
+  const { account, added, used } = data.ticks;
+  const current = !account ? 1 : !added ? 2 : !used ? 3 : 0;
+  const asks = requestsFor(data.connected, lang);
+  const ask = (q: string) => (
+    <li key={q}>
+      <span dir="auto">{q}</span>
+      {data.canConfigure && <Copy text={q} label={w.copy} />}
+    </li>
+  );
 
   const steps = (
     <>
-      <Step n={t.fmt.num(1)} title={w.step1} done={data.ticks.account}>
-        <p className="gm-hint">{data.connected.length ? w.step1Connected(names) : w.step1None}</p>
+      <Step n={t.fmt.num(1)} title={w.step1} done={account} current={current === 1} detail={names && w.step1Connected(names)}>
         {data.accounts ? (
-          <AccountsCard {...data.accounts} next="/app/mcp" />
+          <AccountsCard {...data.accounts} next="/app/mcp" more={w.moreAccounts} />
         ) : (
           !data.canConfigure && <p className="gm-hint">{w.staffSteps}</p>
         )}
       </Step>
 
-      <Step n={t.fmt.num(2)} title={w.step2} done={data.ticks.added}>
+      <Step n={t.fmt.num(2)} title={w.step2} done={added} current={current === 2} detail={aiNames && w.step1Connected(aiNames)}>
         {data.canConfigure ? (
           <>
             <div className="gm-phone-only">
-              <p className="gm-hint">{w.phoneTitle}</p>
-              <div className="gm-row" style={{ gap: 8, flexWrap: "wrap" }}>
-                <a className="gm-btn" href={CLAUDE_LISTING} target="_blank" rel="noopener noreferrer">{w.openClaude}</a>
-                <Copy text={MCP_URL} label={w.copyAddress} />
-              </div>
-              <p className="gm-hint">{w.computer}</p>
-              <Copy text={PAGE_URL} label={w.copyLink} />
-              <p className="gm-hint">{w.phoneNote}</p>
+              <a className="gm-btn" href={CLAUDE_LISTING} target="_blank" rel="noopener noreferrer">{w.openClaude}</a>
+              <ol className="gm-howto">
+                {w.claudeSteps.map((line, i) => (
+                  <li key={line}>
+                    <span aria-hidden="true">{t.fmt.num(i + 1)}.</span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ol>
+              <Copy text={PAGE_URL} label={w.onComputer} copied={w.linkCopied} className="gm-linkbtn gm-quietline" show />
             </div>
-            <McpConnect lang={lang} words={connectWords} btn="gm-btn quiet small" others={w.anotherApp} />
+            <div className="gm-desk-only">
+              <McpConnect lang={lang} words={connectWords} btn="gm-btn quiet small" others={w.anotherApp} />
+              <p className="gm-hint">
+                {w.address}: <bdi dir="ltr" className="gm-ltr">{MCP_URL}</bdi>
+              </p>
+            </div>
           </>
         ) : (
           <p className="gm-hint">{w.staffSteps}</p>
         )}
-        <p className="gm-hint">
-          {w.address}: <bdi dir="ltr" className="gm-ltr">{MCP_URL}</bdi>
-        </p>
       </Step>
 
-      <Step n={t.fmt.num(3)} title={w.step3} done={data.ticks.used}>
+      <Step n={t.fmt.num(3)} title={w.step3} done={used} current={current === 3}>
         <p className="gm-hint">{w.step3Hint}</p>
-        <ul className="gm-asks">
-          {requestsFor(data.connected, lang).map((q) => (
-            <li key={q}>
-              <span dir="auto">{q}</span>
-              {data.canConfigure && <Copy text={q} label={w.copy} />}
-            </li>
-          ))}
-        </ul>
+        <ul className="gm-asks">{asks.slice(0, 3).map(ask)}</ul>
+        <details className="gm-more">
+          <summary>{w.moreIdeas}</summary>
+          <ul className="gm-asks">{asks.slice(3).map(ask)}</ul>
+        </details>
       </Step>
     </>
   );
@@ -235,7 +257,24 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
   const [cancelError, setCancelError] = useState<string | null>(null);
   const connectErrors: Record<string, string> = { ...t.settings.connectErrors, not_allowed: t.common.notAllowed };
   const platformName = (p: string) => (t.platform as Record<string, string>)[p] ?? p;
+  const role = useRole();
   const { plan } = data;
+  // Until the three steps are done a block is shown only when it holds something; the empty ones share one line of links.
+  const all = allTicked(data.ticks);
+  const counted = !!plan?.buckets && Object.values(plan.buckets).some((b) => b.used > 0);
+  const showRules = !!data.rules && (all || data.rules.length > 0);
+  const showScheduled = all || data.scheduled.length > 0;
+  const showMonth = all || !!plan?.unlimited || counted;
+  const showApps = data.canConfigure && (all || data.apps.length > 0);
+  // Standing rules have no page of their own: the closest is Auto replies, and the link says so.
+  const elsewhere = (
+    [
+      [!!data.rules && !showRules, "/app/automation", t.nav.automation],
+      [!showScheduled, "/app/publish", w.scheduledTitle],
+      [!showMonth && data.canBill, "/app/billing", w.monthTitle],
+      [data.canConfigure && !showApps, "/app/settings", apps.connectedApps],
+    ] as const
+  ).filter(([empty, href]) => empty && sectionAllowed(role, href));
 
   return (
     <div className="gm-narrow gm-aiapp">
@@ -247,7 +286,7 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
 
       <Steps data={data} />
 
-      {data.rules && (
+      {showRules && data.rules && (
         <section aria-label={w.rulesTitle}>
           <p className="gm-sec">{w.rulesTitle}</p>
           {data.testMode && data.rules.length > 0 && <p className="gm-note warn">{w.ruleTest}</p>}
@@ -260,90 +299,100 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
           ) : (
             data.rules.map((r) => <Rule key={r.id} rule={r} canConfigure={data.canConfigure} />)
           )}
+          {all && data.rules.length > 0 && data.canConfigure && (
+            <div className="gm-card">
+              <p className="gm-hint">{w.ruleAnother}</p>
+              <Say text={ruleRequest(data.connected, lang)} canCopy />
+            </div>
+          )}
           {data.freeRules && <p className="gm-hint">{w.ruleFreeLimit(t.fmt.num(data.freeRules.posts), t.fmt.num(data.freeRules.days))}</p>}
         </section>
       )}
 
-      <section aria-label={w.scheduledTitle}>
-        <p className="gm-sec">{w.scheduledTitle}</p>
-        {data.scheduled.length === 0 ? (
-          <div className="gm-card">
-            <p className="gm-hint">{w.scheduledNone}</p>
-            <Say text={w.scheduledSay} canCopy={data.canConfigure} />
-          </div>
-        ) : (
-          <div className="gm-card">
-            {data.scheduled.map((p) => (
-              <div key={p.id} className="gm-target" style={{ alignItems: "flex-start" }}>
-                <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-                  <p dir="auto">{p.surface === "STORY" ? t.publish.storyBadge : p.caption || "—"}</p>
-                  <small>{kuDateTime(p.runAt, t, data.zone)} · {p.targets.map(platformName).join(t.fmt.listSep)}</small>
-                </div>
-                {p.status === "PENDING" ? (
-                  data.canConfigure && (
-                    <button
-                      type="button"
-                      className="gm-btn small quiet"
-                      disabled={pending}
-                      onClick={() => {
-                        if (!window.confirm(w.cancelAsk)) return;
-                        start(async () => {
-                          setCancelError(null);
-                          const r = await cancelScheduledAction(p.id).catch(() => ({ ok: false as const, error: w.failed }));
-                          if (!r.ok) setCancelError(r.error);
-                          router.refresh();
-                        });
-                      }}
-                    >
-                      {w.cancel}
-                    </button>
-                  )
-                ) : (
-                  <span className={p.status === "FAILED" ? "gm-badge warn" : "gm-badge"}>{p.status === "FAILED" ? w.postFailed : w.sending}</span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-        {cancelError && <p className="gm-err">{cancelError}</p>}
-      </section>
-
-      <section aria-label={w.monthTitle}>
-        <p className="gm-sec">{w.monthTitle}</p>
-        <div className="gm-card">
-          {!plan && <p className="gm-hint">{w.planUnreadable}</p>}
-          {plan?.unlimited && (
-            <>
-              <p><bdi>{w.noMonthly(plan.plan)}</bdi></p>
-              {plan.paidUntil && <p className="gm-hint">{w.until(kuDate(`${plan.paidUntil}T12:00:00+03:00`, t))}</p>}
-            </>
-          )}
-          {plan?.buckets && (
-            <>
-              {(
-                [
-                  [w.posts, plan.buckets.post],
-                  [w.replies, plan.buckets.reply],
-                  [w.messages, plan.buckets.message],
-                ] as const
-              ).map(([label, b]) => (
-                <div key={label} className="gm-between">
-                  <span>{label}</span>
-                  <b>{w.of(t.fmt.num(b.used), t.fmt.num(b.limit))}</b>
+      {showScheduled && (
+        <section aria-label={w.scheduledTitle}>
+          <p className="gm-sec">{w.scheduledTitle}</p>
+          {data.scheduled.length === 0 ? (
+            <div className="gm-card">
+              <p className="gm-hint">{w.scheduledNone}</p>
+              <Say text={w.scheduledSay} canCopy={data.canConfigure} />
+            </div>
+          ) : (
+            <div className="gm-card">
+              {data.scheduled.map((p) => (
+                <div key={p.id} className="gm-target" style={{ alignItems: "flex-start" }}>
+                  <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                    <p dir="auto">{p.surface === "STORY" ? t.publish.storyBadge : p.caption || "—"}</p>
+                    <small>{kuDateTime(p.runAt, t, data.zone)} · {p.targets.map(platformName).join(t.fmt.listSep)}</small>
+                  </div>
+                  {p.status === "PENDING" ? (
+                    data.canConfigure && (
+                      <button
+                        type="button"
+                        className="gm-btn small quiet"
+                        disabled={pending}
+                        onClick={() => {
+                          if (!window.confirm(w.cancelAsk)) return;
+                          start(async () => {
+                            setCancelError(null);
+                            const r = await cancelScheduledAction(p.id).catch(() => ({ ok: false as const, error: w.failed }));
+                            if (!r.ok) setCancelError(r.error);
+                            router.refresh();
+                          });
+                        }}
+                      >
+                        {w.cancel}
+                      </button>
+                    )
+                  ) : (
+                    <span className={p.status === "FAILED" ? "gm-badge warn" : "gm-badge"}>{p.status === "FAILED" ? w.postFailed : w.sending}</span>
+                  )}
                 </div>
               ))}
-              {plan.restartsOn && <p className="gm-hint">{w.restarts(kuDate(`${plan.restartsOn}T12:00:00+03:00`, t))}</p>}
-              {data.canBill ? (
-                <Link href="/app/billing" className="gm-btn small">{w.seeMcp}</Link>
-              ) : (
-                <p className="gm-hint">{w.ownerPays}</p>
-              )}
-            </>
+            </div>
           )}
-        </div>
-      </section>
+          {cancelError && <p className="gm-err">{cancelError}</p>}
+        </section>
+      )}
 
-      {data.canConfigure && (
+      {showMonth && (
+        <section aria-label={w.monthTitle}>
+          <p className="gm-sec">{w.monthTitle}</p>
+          <div className="gm-card">
+            {!plan && <p className="gm-hint">{w.planUnreadable}</p>}
+            {plan?.unlimited && (
+              <>
+                <p><bdi>{w.noMonthly(plan.plan)}</bdi></p>
+                {plan.paidUntil && <p className="gm-hint">{w.until(kuDate(`${plan.paidUntil}T12:00:00+03:00`, t))}</p>}
+              </>
+            )}
+            {plan?.buckets && (
+              <>
+                {(
+                  [
+                    [w.posts, plan.buckets.post],
+                    [w.replies, plan.buckets.reply],
+                    [w.messages, plan.buckets.message],
+                  ] as const
+                ).map(([label, b]) => (
+                  <div key={label} className="gm-between">
+                    <span>{label}</span>
+                    <b>{w.of(t.fmt.num(b.used), t.fmt.num(b.limit))}</b>
+                  </div>
+                ))}
+                {plan.restartsOn && <p className="gm-hint">{w.restarts(kuDate(`${plan.restartsOn}T12:00:00+03:00`, t))}</p>}
+                {data.canBill ? (
+                  <Link href="/app/billing" className="gm-btn small">{w.seeMcp}</Link>
+                ) : (
+                  <p className="gm-hint">{w.ownerPays}</p>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
+      {showApps && (
         <section aria-label={apps.connectedApps}>
           <p className="gm-sec">{apps.connectedApps}</p>
           <div className="gm-card">
@@ -357,6 +406,18 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
             {data.apps.length > 0 && <Link href="/app/settings" className="gm-link">{w.manageApps}</Link>}
           </div>
         </section>
+      )}
+
+      {elsewhere.length > 0 && (
+        <p className="gm-hint gm-elsewhere">
+          {w.alsoHere}{" "}
+          {elsewhere.map(([, href, label], i) => (
+            <Fragment key={href}>
+              {i > 0 && " · "}
+              <Link href={href} className="gm-link">{label}</Link>
+            </Fragment>
+          ))}
+        </p>
       )}
     </div>
   );

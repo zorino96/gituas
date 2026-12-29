@@ -510,6 +510,9 @@ button.gm-tab { background: none; border: 0; font-family: inherit; cursor: point
 .gm-step > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; min-height: 32px; }
 .gm-step > summary::-webkit-details-marker { display: none; }
 .gm-step > summary > b { flex: 1; min-width: 0; }
+.gm-step-title { flex: 1; min-width: 0; line-height: 1.6; }
+.gm-step-title > b, .gm-step-title > small { display: block; }
+.gm-step-title > small { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
 .gm-step-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-strong); font-weight: 700; font-size: 14px; }
 .gm-step.done .gm-step-num { color: var(--ok); border-color: var(--ok); }
 .gm-step-body { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
@@ -520,6 +523,16 @@ button.gm-tab { background: none; border: 0; font-family: inherit; cursor: point
 .gm-asks li > button { flex: none; }
 .gm-phone-only { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 @media (min-width: 960px) { .gm-phone-only { display: none; } }
+.gm-desk-only { display: none; }
+@media (min-width: 960px) { .gm-desk-only { display: flex; flex-direction: column; gap: 10px; } }
+.gm-howto { list-style: none; margin: 2px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.gm-howto li { display: flex; gap: 8px; }
+.gm-quietline { color: var(--muted); font-size: 13px; text-align: start; text-decoration: underline; text-underline-offset: 3px; min-height: 40px; }
+/* "More accounts" and "More ideas": one line that opens. */
+.gm-more > summary { cursor: pointer; min-height: 40px; padding-block: 8px; font-size: 13.5px; font-weight: 600; }
+.gm-more > summary > small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.gm-accounts > .gm-more { border-top: 1px solid var(--line-soft); }
+.gm-elsewhere { margin-top: 16px; font-size: 13px; line-height: 1.6; }
 .gm-plan.gm-plan-mcp { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); margin-bottom: 8px; }
 .gm-ainote { margin-bottom: 14px; text-align: start; }
 /* The accounts block (Settings and "Your AI app"): "Connect" stays on one line. */

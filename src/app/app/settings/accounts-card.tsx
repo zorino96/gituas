@@ -60,11 +60,14 @@ export function AccountsCard({
   telegram = null,
   next,
   setupPending = false,
+  more,
 }: AccountsBlock & {
   /** Where a finished connect returns. */
   next: string;
   /** The setup interview is on and not finished: a new Facebook or Instagram connection goes on to it. */
   setupPending?: boolean;
+  /** A short list ("Your AI app"): Facebook, Instagram and WhatsApp first, the rest behind this label while none of them is connected. */
+  more?: string;
 }) {
   const t = useT();
   const s = t.settings;
@@ -91,6 +94,71 @@ export function AccountsCard({
     }
   };
   const connectHref = (provider: string) => `/api/oauth/${provider.toLowerCase()}/start?next=${setupPending && (provider === "META_FACEBOOK" || provider === "META_INSTAGRAM") ? "/app/setup" : next}${ack ? "&ack=1" : ""}`;
+  const row = (c: Conn) => (
+    <Fragment key={c.provider}>
+      <div className="gm-target">
+        <div>
+          <p>
+            {c.label} {c.accounts.length ? <span className="gm-badge">{s.connectedCount(c.accounts.length)}</span> : <span className="gm-badge ghost">{s.notConnectedBadge}</span>}
+          </p>
+          {!c.accounts.length && <small>{c.note}</small>}
+        </div>
+        {/* One TikTok advertiser account per workspace: once it is connected, only Reconnect and Disconnect below. */}
+        {c.soon ? (
+          <TikTokSoonChip />
+        ) : !(c.provider === "TIKTOK_ADS" && c.accounts.length) && (
+          <a
+            href={connectHref(c.provider)}
+            className={`gm-btn small ${c.accounts.length ? "quiet" : ""}`}
+            onClick={(e) => {
+              if (!ack) {
+                e.preventDefault();
+                setNeedAck(true);
+              }
+            }}
+          >
+            {c.accounts.length ? s.addAnother : s.connect}
+          </a>
+        )}
+      </div>
+      {c.accounts.map((a) => (
+        // On a phone the name and the two buttons do not fit one line: the buttons go under the name.
+        <div key={a.id} className="gm-target" style={{ paddingInlineStart: 18, flexWrap: "wrap" }}>
+          <div className="gm-row" style={{ gap: 8, minWidth: 0, overflowWrap: "anywhere" }}>
+            <AccountFace name={a.name} url={a.avatarUrl} />
+            <small dir="auto">{a.name}</small>
+          </div>
+          <div className="gm-row" style={{ gap: 6, marginInlineStart: "auto" }}>
+            {!c.soon && (
+              <a href={connectHref(c.provider)} className="gm-btn small quiet">
+                {s.reconnect}
+              </a>
+            )}
+            <button
+              type="button"
+              className="gm-btn small quiet"
+              disabled={pending}
+              onClick={() => {
+                if (window.confirm(s.disconnectConfirm(a.name))) start(async () => void (await disconnectAccountAction(c.provider, a.id)));
+              }}
+            >
+              {s.disconnect}
+            </button>
+          </div>
+        </div>
+      ))}
+    </Fragment>
+  );
+  const late = (c: Conn) => c.provider !== "META_FACEBOOK" && c.provider !== "META_INSTAGRAM";
+  const first = more === undefined ? connections : connections.filter((c) => !late(c));
+  const rest = more === undefined ? [] : connections.filter(late);
+  const fold = more !== undefined && !telegram?.connected && !rest.some((c) => c.connected || c.accounts.length) && (rest.length > 0 || !!telegram);
+  const others = (
+    <>
+      {rest.map(row)}
+      {telegram ? <TelegramSettingsRow {...telegram} /> : null}
+    </>
+  );
   return (
     <div className="gm-card gm-accounts">
       <label className="gm-row" style={{ gap: 8, alignItems: "flex-start", marginBottom: 10 }}>
@@ -98,61 +166,7 @@ export function AccountsCard({
         <small>{s.authorityAck}</small>
       </label>
       {needAck && !ack && <p className="gm-err" role="alert">{s.authorityNeeded}</p>}
-      {connections.map((c) => (
-        <Fragment key={c.provider}>
-          <div className="gm-target">
-            <div>
-              <p>
-                {c.label} {c.accounts.length ? <span className="gm-badge">{s.connectedCount(c.accounts.length)}</span> : <span className="gm-badge ghost">{s.notConnectedBadge}</span>}
-              </p>
-              {!c.accounts.length && <small>{c.note}</small>}
-            </div>
-            {/* One TikTok advertiser account per workspace: once it is connected, only Reconnect and Disconnect below. */}
-            {c.soon ? (
-              <TikTokSoonChip />
-            ) : !(c.provider === "TIKTOK_ADS" && c.accounts.length) && (
-              <a
-                href={connectHref(c.provider)}
-                className={`gm-btn small ${c.accounts.length ? "quiet" : ""}`}
-                onClick={(e) => {
-                  if (!ack) {
-                    e.preventDefault();
-                    setNeedAck(true);
-                  }
-                }}
-              >
-                {c.accounts.length ? s.addAnother : s.connect}
-              </a>
-            )}
-          </div>
-          {c.accounts.map((a) => (
-            // On a phone the name and the two buttons do not fit one line: the buttons go under the name.
-            <div key={a.id} className="gm-target" style={{ paddingInlineStart: 18, flexWrap: "wrap" }}>
-              <div className="gm-row" style={{ gap: 8, minWidth: 0, overflowWrap: "anywhere" }}>
-                <AccountFace name={a.name} url={a.avatarUrl} />
-                <small dir="auto">{a.name}</small>
-              </div>
-              <div className="gm-row" style={{ gap: 6, marginInlineStart: "auto" }}>
-                {!c.soon && (
-                  <a href={connectHref(c.provider)} className="gm-btn small quiet">
-                    {s.reconnect}
-                  </a>
-                )}
-                <button
-                  type="button"
-                  className="gm-btn small quiet"
-                  disabled={pending}
-                  onClick={() => {
-                    if (window.confirm(s.disconnectConfirm(a.name))) start(async () => void (await disconnectAccountAction(c.provider, a.id)));
-                  }}
-                >
-                  {s.disconnect}
-                </button>
-              </div>
-            </div>
-          ))}
-        </Fragment>
-      ))}
+      {first.map(row)}
       {waNumber !== undefined && (
         <>
           <div className="gm-target">
@@ -185,7 +199,16 @@ export function AccountsCard({
           )}
         </>
       )}
-      {telegram ? <TelegramSettingsRow {...telegram} /> : null}
+      {fold ? (
+        <details className="gm-more">
+          <summary>
+            {more} <small>{[...rest.map((c) => c.label), ...(telegram ? [t.platform.TG] : [])].join(t.fmt.listSep)}</small>
+          </summary>
+          {others}
+        </details>
+      ) : (
+        others
+      )}
     </div>
   );
 }
