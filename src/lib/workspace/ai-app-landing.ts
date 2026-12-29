@@ -8,7 +8,7 @@ import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
 const listed = (id: string, value: string | undefined) => (value ?? "").split(",").some((x) => x.trim() === id);
 
 /** Shops made before this day are present shops: they keep their first screen, used or not (owner, 2026-12-29). */
-export const AI_APP_FIRST_FROM = new Date("2026-12-29T04:11:00+03:00");
+export const AI_APP_FIRST_FROM = new Date("2026-12-29T15:10:00+03:00");
 
 /** The workspaces that platform reviewers work in: their screens stay as their instructions describe them. */
 export const reviewWorkspace = (id: string) => listed(id, process.env.INSIGHTS_REVIEW_TENANTS) || listed(id, process.env.BUSINESS_REVIEW_TENANTS);
