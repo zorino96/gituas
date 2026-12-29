@@ -89,6 +89,9 @@
   .site-brand img { width: 30px; height: 30px; }
   .site-head-tools { gap: 5px; }
   .site-drop summary { padding: 0 8px; gap: 4px; }
+  /* both panels open from the row's end: from their own control, which is not at the end, a panel hangs off a small screen */
+  .site-head-row { position: relative; }
+  .site-drop { position: static; }
   .site-nav, .site-head-cta .site-btn.quiet { display: none; }
   .site-head-cta .site-btn { padding: 8px 10px; font-size: 0.8rem; min-height: 40px; }
   .site-menu { display: block; }

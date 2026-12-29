@@ -7,6 +7,8 @@ vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: {} }));
 
 import { completeJson } from "@/lib/ai/provider";
+import { isStopRequest } from "@/lib/shop/rules/optout";
+import { isStopWord } from "@/lib/whatsapp/webhook";
 import { cancelHowText, extractDetails, isYes, nextStep, parseDetails, shopAsked, sureCancelOf, verdictOf, type Reading, type Verdict } from "@/lib/orders/collect";
 
 const ai = vi.mocked(completeJson);
@@ -76,6 +78,13 @@ describe("how to cancel, told to a buyer the model heard cancelling", () => {
   it.each(["ckb", "kmr", "ar", "ku_latn", "en", "es", "pt"] as const)("in %s the quoted word is a sure cancel", (lang) => {
     const word = cancelHowText(lang).match(/"([^"]+)"/)![1];
     expect(sureCancelOf(word)).not.toBeNull();
+    // A buyer who types what we asked for must not be taken for one who wants no more messages.
+    expect([isStopWord(word), isStopWord(word, true), isStopRequest(word, true)]).toEqual([false, false, false]);
+  });
+
+  it("the one word \"cancel\" still cancels", () => {
+    expect(sureCancelOf("cancel")).toBe("en");
+    expect(sureCancelOf("Cancel.")).toBe("en");
   });
 });
 

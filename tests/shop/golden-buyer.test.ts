@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // row can be locked, so that messages sent at the same moment behave as they do in Postgres (a read without the lock sees the old row).
 
 type Row = Record<string, unknown>;
-type Job = { kind: string; messageId: string; payload: Row };
+type Job = { kind: string; messageId: string; payload: Row; old?: boolean };
 const world = vi.hoisted(() => ({
   messages: new Map<string, Record<string, unknown>>(),
   products: [] as { id: string; active: boolean; name: string; photos: string[]; variants: { label: string; amountMinor: number; currency: string; inStock: boolean }[] }[],
@@ -97,7 +97,7 @@ function setUp(c: BuyerCase) {
   Object.assign(world, { messages: new Map(), jobs: [], details: {}, lock: Promise.resolve(), card: c.card ?? null, fromComment: !!c.fromComment, stored: c.stored ?? null, appLang: c.appLang ?? null, opens: !!c.opens });
   world.products = c.products.map((p) => ({ id: p.id, active: true, name: p.name, photos: [], variants: p.sizes.map(([label, inStock]) => ({ label, inStock, amountMinor: 25000, currency: c.currency ?? "IQD" })) }));
   world.order = c.order ? { id: "o1", ...c.order } : null;
-  world.before = (c.sent ?? []).map((j) => ({ kind: j.kind, messageId: "sent", payload: j.summary ? { summary: true } : {} }));
+  world.before = (c.sent ?? []).map((j) => ({ kind: j.kind, messageId: "sent", payload: j.before ? {} : { summary: !!j.summary }, old: !!j.before }));
   if (c.fromComment) world.messages.set("src1", { id: "src1", language: c.fromComment });
   c.turns.forEach((t, i) => {
     world.details[t.text] = t.details ?? {};
@@ -169,7 +169,8 @@ beforeEach(() => {
   // Asked with a date: the answers sent since then (those of this run). Asked for both kinds: what this buyer was sent, newest first.
   db.outboxJob.findMany.mockImplementation(async (a: { where: { kind?: unknown; createdAt?: unknown } }) => {
     if (typeof a.where.kind === "object") return [...world.before, ...world.jobs].filter((j) => j.kind === "DM_ANSWER" || j.kind === "PRIVATE_REPLY").reverse();
-    return a.where.kind === "DM_ANSWER" && a.where.createdAt ? world.jobs.filter((j) => j.kind === "DM_ANSWER") : [];
+    // What was queued since the owner's hand answer: the case's `before` messages were, its other ones came earlier.
+    return a.where.kind === "DM_ANSWER" && a.where.createdAt ? [...world.before.filter((j) => j.old), ...world.jobs].filter((j) => j.kind === "DM_ANSWER") : [];
   });
   db.product.findMany.mockImplementation(async () => world.products.map((p) => ({ id: p.id, name: p.name })));
   db.product.findUnique.mockImplementation(async (a: { where: { id: string } }) => world.products.find((p) => p.id === a.where.id) ?? null);

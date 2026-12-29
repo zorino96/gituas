@@ -517,13 +517,16 @@ const SIZE_GONE: Record<Lang, (gone: string, left: string) => string> = {
 /** The one line that asks for the yes. */
 export const confirmText = (lang: Lang): string => COPY[lang].confirm;
 
-/** Outside Iraq, when only the model heard a cancel: nothing is cancelled, and this word does (SURE_CANCELS hears it). */
+/**
+ * Outside Iraq, when only the model heard a cancel: nothing is cancelled, and these words do (SURE_CANCELS hears them). Never
+ * "cancel" alone: that is a WhatsApp and Telegram stop word too, and the shop could then not write to the buyer.
+ */
 const HOW_TO_CANCEL: Record<Lang, string> = {
-  ckb: "بۆ هەڵوەشاندنەوەی داواکارییەکە بنووسە \"cancel\".",
-  kmr: "بۆ هەلوەشاندنا داخوازیێ بنڤیسە \"cancel\".",
-  ar: "لإلغاء الطلب اكتب \"cancel\".",
-  ku_latn: "Bo helweshandinewey dawakariyeke binûse \"cancel\".",
-  en: "To cancel the order, reply \"cancel\".",
+  ckb: "بۆ هەڵوەشاندنەوەی داواکارییەکە بنووسە \"cancel order\".",
+  kmr: "بۆ هەلوەشاندنا داخوازیێ بنڤیسە \"cancel order\".",
+  ar: "لإلغاء الطلب اكتب \"cancel order\".",
+  ku_latn: "Bo helweshandinewey dawakariyeke binûse \"cancel order\".",
+  en: "To cancel the order, reply \"cancel order\".",
   es: "Para cancelar el pedido, responde \"cancelar\".",
   pt: "Para cancelar o pedido, responda \"cancelar\".",
 };

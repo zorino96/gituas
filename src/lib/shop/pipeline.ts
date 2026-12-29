@@ -25,7 +25,7 @@ import { activePause } from "./pause";
 import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, standardReplies } from "./quick-replies";
 import { aiVaryUsed, countAiVary } from "./quota";
 import { hasMcpUnlimited } from "./rules/db";
-import { isPostLimit, pastLimit, type PostLimit } from "./past-limit";
+import { couldAct, isPostLimit, pastLimit, type PostLimit } from "./past-limit";
 import { isFullStopMessage, stopMark } from "./rules/optout";
 import { commentDecisionWithRule, dmActionsWithRule, finishRules, noneLeft, noteUnrun, ownerRule, rulesFor, type RuleCarry } from "./rules/pipeline-hook";
 import { smartTry } from "./smart-glue";
@@ -177,6 +177,9 @@ async function createJobs(msg: Msg, lang: Lang, planned: JobSpec[], productId: s
   const specs = await tellBuyer(msg.store, msg.authorId ?? (msg.channelType === "DM" ? msg.externalThreadId : null), lang, planned, tongue);
   // Telegram carries the order buttons as inline buttons (quick replies); the flags above built them in the WhatsApp shape.
   if (msg.platform === "TELEGRAM") for (const s of specs) s.payload = withTelegramButtons(s.payload);
+  // Outside Iraq every message a "yes" could answer says whether it was an order's summary. No mark at all: it was queued by
+  // the version before the marks, and counts as it did then (lastSent, handSinceSummary).
+  if (noticeRequired(msg.store.tenant.region)) for (const s of specs) if (s.kind === "DM_ANSWER" || s.kind === "PRIVATE_REPLY") s.payload.summary ??= false;
   const ids: string[] = [];
   for (const s of specs) {
     // reserved for the immediate run; the sweep only takes it if that run died
@@ -224,19 +227,26 @@ async function ensurePost(store: Store, platform: MetaPlatform, postId: string, 
 
 /**
  * A comment outside the plan's posts or days (past-limit.ts): with a live MCP Unlimited the owner's rules, and only they, may
- * still act. The plan and the rules are looked up before any model is asked, so a comment no rule could meet costs nothing. Without
- * MCP Unlimited the rules it would have met say in their log why they were silent. null: the comment ends as the gate said.
+ * still act. The rules are read first and the plan only if one could act, both before any model is asked, so a comment no rule
+ * could meet costs one query. Without MCP Unlimited the rules it would have met say in their log why they were silent. null: the
+ * comment ends as the gate said.
  */
 async function pastPost(msg: Msg, input: GateInput, platform: MetaPlatform, postIds: [string, ...string[]]): Promise<{ reason: PostLimit; limited: boolean } | null> {
+  // Whether a post limit is what stops it does not depend on the plan.
+  if (pastLimit(input, false).do === "stop") return null;
+  const privateClosed = input.now.getTime() - msg.createdAt.getTime() >= PRIVATE_REPLY_WINDOW;
+  const comment = { platform, postIds, text: msg.content ?? "", limited: false, privateClosed, outside: noticeRequired(msg.store.tenant.region) };
+  const met = await rulesFor(msg.store.id, comment);
+  if (!met.length) return null;
   const past = pastLimit(input, await hasMcpUnlimited(msg.store.tenantId, input.now));
   if (past.do === "stop") return null;
-  const limited = past.do === "rules" && past.limited;
-  const privateClosed = input.now.getTime() - msg.createdAt.getTime() >= PRIVATE_REPLY_WINDOW;
-  const rules = await rulesFor(msg.store.id, { platform, postIds, text: msg.content ?? "", limited, privateClosed, outside: noticeRequired(msg.store.tenant.region) });
   if (past.do === "note") {
-    await noteUnrun(rules, { storeId: msg.store.id, messageId: msg.id, buyerKey: msg.authorId, postId: postIds[0], reason: past.reason });
+    await noteUnrun(met, { storeId: msg.store.id, messageId: msg.id, buyerKey: msg.authorId, postId: postIds[0], reason: past.reason });
     return null;
   }
+  const limited = past.limited;
+  // An author already answered on this post today gets no second reply: only a rule that flags can still act.
+  const rules = limited ? met.filter((r) => couldAct(r, { ...comment, limited })) : met;
   // No rule runs for an author Meta does not name: its caps could not be kept (rules/pipeline-hook.ts).
   if (!msg.authorId || !rules.length || (await noneLeft(rules, { storeId: msg.store.id, messageId: msg.id, buyerKey: msg.authorId, now: input.now }))) return null;
   return { reason: past.reason, limited };
@@ -983,7 +993,7 @@ async function lastSent(storeId: string, senderId: string): Promise<{ stale: boo
   const jobs = await db.outboxJob.findMany({ where: { storeId, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] } }, orderBy: { createdAt: "desc" }, take: 5, select: { payload: true } });
   const payloads = jobs.map((j) => (j.payload ?? {}) as JobPayload);
   const shown = payloads.find((p) => !p.yesAsked);
-  return { stale: !!shown && !shown.summary, cancelAsked: !!payloads[0]?.cancelAsked };
+  return { stale: shown?.summary === false, cancelAsked: !!payloads[0]?.cancelAsked };
 }
 
 /** The owner wrote in this chat by hand (the pause says when) and no summary was shown since. */
@@ -991,7 +1001,7 @@ async function handSinceSummary(store: Store, platform: ShopPlatform, senderId: 
   const hand = await db.threadPause.findFirst({ where: { tenantId: store.tenantId, platform, threadKey: senderId }, select: { createdAt: true } });
   if (!hand) return false;
   const since = await db.outboxJob.findMany({ where: { storeId: store.id, recipientId: senderId, kind: "DM_ANSWER", createdAt: { gt: hand.createdAt } }, select: { payload: true } });
-  return !since.some((j) => (j.payload as JobPayload | undefined)?.summary);
+  return !since.some((j) => (j.payload as JobPayload | undefined)?.summary !== false);
 }
 
 /**

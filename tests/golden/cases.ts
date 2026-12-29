@@ -750,8 +750,11 @@ export interface BuyerCase {
   order?: Args;
   /** This buyer's other unfinished orders, older than `order`. */
   others?: Args[];
-  /** What was already sent to this buyer, oldest first; `summary`: it was the order's summary. */
-  sent?: { kind: "DM_ANSWER" | "PRIVATE_REPLY"; summary?: boolean }[];
+  /**
+   * What was already sent to this buyer, oldest first; `summary`: it was the order's summary. `before`: queued by the version
+   * before this one, which marked nothing.
+   */
+  sent?: { kind: "DM_ANSWER" | "PRIVATE_REPLY"; summary?: boolean; before?: boolean }[];
   /** The owner answered this chat by hand after the bot's last summary; `resting`: and the bot still stays out. */
   hand?: "answered" | "resting";
   /** The order was opened by a comment in this language; the chat has not been labelled yet. */
@@ -1344,9 +1347,9 @@ export const BUYER_CASES: BuyerCase[] = [
   ...([
     ["es", "no, ya no lo quiero", /Para cancelar el pedido, responde "cancelar"\./],
     ["es", "ya no quiero, gracias", /Para cancelar el pedido, responde "cancelar"\./],
-    ["en", "I don't want it anymore", /To cancel the order, reply "cancel"\./],
-    ["fr", "je n’en veux plus", /To cancel the order, reply "cancel"\./],
-    ["en", "don't cancel", /To cancel the order, reply "cancel"\./],
+    ["en", "I don't want it anymore", /To cancel the order, reply "cancel order"\./],
+    ["fr", "je n’en veux plus", /To cancel the order, reply "cancel order"\./],
+    ["en", "don't cancel", /To cancel the order, reply "cancel order"\./],
     ["es", "no lo cancelen, lo quiero", /Para cancelar el pedido/],
     ["pt", "sim, está ótimo", /Para cancelar o pedido/],
     ["es", "puedo cancelar después", /Para cancelar el pedido/],
@@ -1451,6 +1454,22 @@ export const BUYER_CASES: BuyerCase[] = [
     sent: [{ kind: "DM_ANSWER", summary: true }, { kind: "PRIVATE_REPLY" }],
     turns: [{ text: "sí", type: "OTHER", language: "es" }],
     expect: { says: [/Tu pedido:/], neverSays: [/registrado/], order: { status: "NEW", collect: "confirm" } },
+  },
+  // An order that waits for its yes while the new version goes live: its summary carries no mark, and one yes is enough.
+  {
+    name: "abroad-first-yes-to-a-summary-queued-before-the-release-records",
+    ...SUMMED_UP,
+    sent: [{ kind: "DM_ANSWER", before: true }],
+    turns: [{ text: "sí", type: "OTHER", language: "es" }],
+    expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" } },
+  },
+  {
+    name: "abroad-first-yes-after-an-older-hand-answer-and-a-summary-queued-before-the-release-records",
+    ...SUMMED_UP,
+    hand: "answered",
+    sent: [{ kind: "DM_ANSWER", before: true }],
+    turns: [{ text: "sí", type: "OTHER", language: "es" }],
+    expect: { says: [/Tu pedido quedó registrado/], order: { collect: "done" } },
   },
   {
     name: "abroad-yes-under-the-summary-records",

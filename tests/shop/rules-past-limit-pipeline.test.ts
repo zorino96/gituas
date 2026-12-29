@@ -149,6 +149,17 @@ describe.each([
     expect([world.jobs, world.runs]).toEqual([[], []]);
     expect(last()).toEqual({ outcome: "SKIPPED", outcomeReason: reason });
   });
+
+  it("asks about MCP Unlimited only when a rule could act: the rules are read first", async () => {
+    world.msg = aComment("nice colour");
+    for (const rules of [[], [rule(infoRule())]]) {
+      world.rules = rules;
+      await processMessage("m1", { classify: label() });
+    }
+    expect(db.shopRule.findMany).toHaveBeenCalledTimes(2);
+    // The pipeline reads the workspace for other things too: only the look for MCP Unlimited counts here.
+    expect(db.tenant.findUnique.mock.calls.filter(([a]) => (a as { select: { mcpPlan?: boolean } }).select.mcpPlan)).toEqual([]);
+  });
 });
 
 describe("past the limits, what still holds", () => {
