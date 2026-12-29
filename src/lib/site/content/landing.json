@@ -350,173 +350,173 @@
   }
  },
  "ku": {
-  "metaTitle": "TODO(ku) Gituas MCP: run your social accounts from Claude",
-  "metaDescription": "TODO(ku) Connect Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube to Claude: post, schedule, reply, set rules. Plus a shop bot and orders.",
-  "h1": "TODO(ku) Say it once in Claude. Gituas keeps doing it.",
-  "lead": "TODO(ku) Connect your accounts and ask Claude, or another AI app, in plain words. On Facebook and Instagram it publishes, schedules, replies to comments and messages and reads your numbers. On WhatsApp it answers chats, on Telegram it posts to your channels and answers your bot, on YouTube it uploads videos, and on TikTok it prepares a post that you finish yourself.",
-  "definition": "TODO(ku) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads.",
+  "metaTitle": "گیتواس MCP: ئەکاونتەکانت لە Claude ـەوە بەڕێوە ببە",
+  "metaDescription": "فەیسبووک، ئینستاگرام، واتساپ، تێلێگرام، تیکتۆک و یوتیوب بە Claude ببەستەوە: پۆست، کاتبەندی، وەڵام و یاسا. لەگەڵ بۆتی دوکان و وەرگرتنی داواکاری.",
+  "h1": "جارێک بە Claude بڵێ. گیتواس بەردەوام بۆت دەیکات.",
+  "lead": "ئەکاونتەکانت ببەستەوە و بە قسەی ئاسایی داوا لە Claude یان ئەپێکی تری AI بکە. لە فەیسبووک و ئینستاگرام بڵاو دەکاتەوە، کاتبەندی دەکات، وەڵامی کۆمێنت و نامە دەداتەوە و ژمارەکانت دەخوێنێتەوە. لە واتساپ وەڵامی چاتەکان دەداتەوە، لە تێلێگرام بۆ کەناڵەکانت پۆست دەکات و وەڵامی نامەی بۆتەکەت دەداتەوە، لە یوتیوب ڤیدیۆ بار دەکات، و لە تیکتۆک پۆستێک ئامادە دەکات کە خۆت تەواوی دەکەیت.",
+  "definition": "گیتواس (Gituas) ئەکاونتەکانی فەیسبووک، ئینستاگرام، واتساپ، تێلێگرام، تیکتۆک و یوتیوبت بە Claude و ئەپەکانی تری AI دەبەستێتەوە، بە ئێم سیپی (MCP): ڕێگایەک کە ئەپی AI‌ـەکەت بە هەژمارەکانت دەبەستێتەوە. ئەپی خۆیشی هەیە، بە وەڵامی خۆکار، وەرگرتنی داواکاری و ڤیدیۆی ڕیکلامی AI.",
   "buttons": {
-   "start": "TODO(ku) Connect your AI, free",
-   "mcp": "TODO(ku) See what the MCP server does"
+   "start": "ئەپی AI‌ـەکەت ببەستەوە، بەخۆڕایی",
+   "mcp": "بزانە سێرڤەری MCP چی دەکات"
   },
   "mcpFeatures": [
-   "TODO(ku) Claude and other AI apps through MCP",
-   "TODO(ku) Publish and schedule from the chat",
-   "TODO(ku) Reply to comments and messages from the chat",
-   "TODO(ku) Standing rules that keep running",
-   "TODO(ku) Read your accounts' numbers"
+   "Claude و ئەپەکانی تری AI بە MCP",
+   "بڵاوکردنەوە و کاتبەندی لە چاتەوە",
+   "وەڵامی کۆمێنت و نامە لە چاتەوە",
+   "یاسای بەردەوام کە خۆی کار دەکات",
+   "خوێندنەوەی ژمارەی ئەکاونتەکانت"
   ],
   "steps": [
    {
-    "title": "TODO(ku) Add Gituas to Claude",
-    "body": "TODO(ku) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
+    "title": "گیتواس بۆ Claude زیاد بکە",
+    "body": "لە لیستی کۆنێکتەرەکانی Claude گیتواس بکەرەوە و Connect دابگرە. لە ئەپێکی تری AI ناونیشانی https://gituas.com/mcp زیاد بکە. بچۆ ژوورەوە و Allow دابگرە."
    },
    {
-    "title": "TODO(ku) Connect your accounts",
-    "body": "TODO(ku) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
+    "title": "ئەکاونتەکانت ببەستەوە",
+    "body": "لە پەڕەی خودی هەر پلاتفۆرمێک بچۆ ژوورەوە: پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام، ژمارەی واتساپ بیزنس، تیکتۆک یان یوتیوب. بۆ تێلێگرام تۆکنی بۆتەکەت لە پەڕەی تێلێگرامی گیتواس دابنێ، هەرگیز لە چاتدا دایمەنێ."
    },
    {
-    "title": "TODO(ku) Ask, then say yes",
-    "body": "TODO(ku) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
+    "title": "داوا بکە، پاشان بڵێ بەڵێ",
+    "body": "بە قسەی ئاسایی بڵێ چیت دەوێت. بە ئەپی AI وتراوە پێش بڵاوکردنەوە یان ناردنی هەر شتێک دەقەکەت پیشان بدات و چاوەڕێی «بەڵێ»ی تۆ بکات."
    }
   ],
   "say": {
-   "title": "TODO(ku) What you can say",
+   "title": "دەتوانیت چی بڵێیت",
    "items": [
     {
-     "say": "TODO(ku) Post this photo to my Instagram and my Facebook Page with a short caption.",
-     "happens": "TODO(ku) You add the picture in the chat or through your personal upload link. The AI writes the caption and shows it with the accounts. After your yes it is published."
+     "say": "ئەم وێنەی کراسە لە ئینستاگرام و پەیجی فەیسبووکەکەم بڵاو بکەرەوە، بە دەقێکی کورت.",
+     "happens": "وێنەکە لە چاتەکەدا دادەنێیت، یان بە بەستەری بارکردنی تایبەتی خۆت. AI دەقەکە دەنووسێت و لەگەڵ ناوی ئەکاونتەکان پیشانت دەدات. دوای «بەڵێ»ی تۆ بڵاو دەبێتەوە."
     },
     {
-     "say": "TODO(ku) Schedule it for Friday at 18:00.",
-     "happens": "TODO(ku) Gituas keeps the post and sends it at that time on your workspace's clock, up to {schedDays} days ahead. Your computer can be off. TikTok cannot be scheduled."
+     "say": "بۆ ڕۆژی هەینی کاتژمێر ٦ی ئێوارە دایبنێ.",
+     "happens": "گیتواس پۆستەکە هەڵدەگرێت و لەو کاتەدا، بە کاتی شوێنی کارەکەت، بڵاوی دەکاتەوە، تا {schedDays} ڕۆژ پێشوەخت. دەکرێت کۆمپیوتەرەکەت کوژاوە بێت. تیکتۆک کاتبەندی ناکرێت."
     },
     {
-     "say": "TODO(ku) Answer the comments that ask about the price. It is 25 euros.",
-     "happens": "TODO(ku) The AI reads the comments, drafts a reply for each and shows you the list. After your yes they are posted."
+     "say": "وەڵامی ئەو کۆمێنتانە بدەرەوە کە نرخی کراسەکە دەپرسن. نرخەکەی بیست و پێنج دۆلارە.",
+     "happens": "AI کۆمێنتەکان دەخوێنێتەوە، بۆ هەریەکەیان وەڵامێک ئامادە دەکات و لیستەکەت پیشان دەدات. دوای «بەڵێ»ی تۆ دەنێردرێن."
     },
     {
-     "say": "TODO(ku) From now on, whoever comments GUIDE on this post gets my link by private message.",
-     "happens": "TODO(ku) The AI shows you the rule and the exact message. After your yes, Gituas runs it, even with the chat closed."
+     "say": "لە ئێستاوە هەر کەسێک لەژێر پۆستی عەترەکە نووسی «نرخ»، بەستەرەکەم بە نامەی تایبەت بۆ بنێرە.",
+     "happens": "AI یاساکە و دەقی تەواوی نامەکەت پیشان دەدات. دوای «بەڵێ»ی تۆ گیتواس جێبەجێی دەکات، تەنانەت ئەگەر چاتەکەش داخرابێت."
     },
     {
-     "say": "TODO(ku) Which messages are waiting? Draft the answers.",
-     "happens": "TODO(ku) It lists your conversations and drafts the replies. An ordinary reply can be sent while the platform's reply window is open."
+     "say": "کام نامانە چاوەڕێی وەڵامن؟ وەڵامەکانیان ئامادە بکە.",
+     "happens": "گفتوگۆکانت ڕیز دەکات و وەڵامەکان ئامادە دەکات. وەڵامی ئاسایی کاتێک دەنێردرێت کە پەنجەرەی وەڵامدانەوەی پلاتفۆرمەکە کراوە بێت."
     },
     {
-     "say": "TODO(ku) Which of my last ten Instagram posts reached the most people?",
-     "happens": "TODO(ku) It reads the numbers from Instagram and answers in plain words. Nothing is changed."
+     "say": "لە دوایین دە پۆستی ئینستاگرامم، کامیان گەیشتووەتە زۆرترین کەس؟",
+     "happens": "ژمارەکان لە ئینستاگرام دەخوێنێتەوە و بە سادەیی وەڵامت دەداتەوە. هیچ شتێک ناگۆڕێت."
     },
     {
-     "say": "TODO(ku) Upload this video to YouTube on Saturday at 10:00.",
-     "happens": "TODO(ku) Gituas keeps the video and uploads it at that time with your title and description. You can cancel it in the app."
+     "say": "ئەم ڤیدیۆیە ڕۆژی شەممە کاتژمێر ١٠ لە یوتیوب بڵاو بکەرەوە.",
+     "happens": "گیتواس ڤیدیۆکە هەڵدەگرێت و لەو کاتەدا بە ناونیشان و وەسفی تۆوە باری دەکات. دەتوانیت لە ئەپەکەدا هەڵیبوەشێنیتەوە."
     },
     {
-     "say": "TODO(ku) Get this video ready for TikTok.",
-     "happens": "TODO(ku) Gituas prepares the post and gives you a personal link. You check the settings and press Post yourself, as TikTok requires."
+     "say": "ئەم ڤیدیۆیە بۆ تیکتۆک ئامادە بکە.",
+     "happens": "گیتواس پۆستەکە ئامادە دەکات و بەستەرێکی تایبەتت دەداتێ. خۆت ڕێکخستنەکان دەپشکنیت و Post دادەگریت، وەک تیکتۆک داوای دەکات."
     }
    ]
   },
   "rules": {
-   "title": "TODO(ku) Say it once: standing rules",
-   "intro": "TODO(ku) A standing rule is a word in a comment or a message, and the answer you wrote. You set it in a chat, and Gituas runs it on its own servers, so your AI app does not have to stay open.",
+   "title": "جارێک بیڵێ: یاسای بەردەوام",
+   "intro": "یاسای بەردەوام واتە: وشەیەک لە کۆمێنت یان نامەدا، و ئەو وەڵامەی خۆت نووسیوتە. لە چاتێکدا دایدەنێیت، و گیتواس لەسەر سێرڤەرەکانی خۆی جێبەجێی دەکات، بۆیە پێویست ناکات ئەپی AI‌ـەکەت کراوە بێت.",
    "points": [
-    "TODO(ku) Before it is saved you see the trigger and every message word for word. It is saved after your yes.",
-    "TODO(ku) Comment rules work on Facebook and Instagram, and a comment gets one private message, within 7 days.",
-    "TODO(ku) With MCP Unlimited (also in Pro and Max) they answer on all your posts. On the Free plan they answer on your {freePosts} newest posts, up to {postDays} days old.",
-    "TODO(ku) Message rules work on Messenger, Instagram, WhatsApp and private Telegram chats, inside each platform's reply window.",
-    "TODO(ku) You can have {ruleCount} rules running at once. Without a Basic, Pro or Max plan, automatic replies stop at {rulesPerDay} a day.",
-    "TODO(ku) Gituas reads an incoming message with AI to match a rule, within your monthly AI allowance. When that is used up, rules wait, except for plain price questions.",
-    "TODO(ku) A rule does not answer complaints, insults or spam, and someone who asks you to stop gets no rule reply.",
-    "TODO(ku) Saving a comment rule also switches your automatic replies on, including likes and thanks for praise. You can change this in the app.",
-    "TODO(ku) To pause or delete a rule, say so."
+    "پێش پاشەکەوتکردن، مەرجەکە و هەموو نامەکان وشە بە وشە دەبینیت. دوای «بەڵێ»ی تۆ پاشەکەوت دەکرێت.",
+    "یاسای کۆمێنت لە فەیسبووک و ئینستاگرام کار دەکات، و بۆ هەر کۆمێنتێک یەک نامەی تایبەت دەنێردرێت، لە ماوەی ٧ ڕۆژدا.",
+    "بە MCP بێ سنوور (لە پرۆ و ماکسیشدا هەیە) وەڵامی کۆمێنتی هەموو پۆستەکانت دەدەنەوە. لە پلانی بەخۆڕاییدا تەنها لەسەر {freePosts} نوێترین پۆستت، کە لە {postDays} ڕۆژ کۆنتر نەبن.",
+    "یاسای نامە لە مەسێنجەر، ئینستاگرام، واتساپ و چاتی تایبەتی تێلێگرام کار دەکات، لەناو پەنجەرەی وەڵامدانەوەی هەر پلاتفۆرمێکدا.",
+    "دەتوانیت تا {ruleCount} یاسا پێکەوە کارا بکەیت. بەبێ پلانی بنەڕەت، پرۆ یان ماکس، وەڵامە خۆکارەکان لە ڕۆژێکدا لە {rulesPerDay} وەڵام دەوەستن.",
+    "گیتواس نامەی هاتوو بە AI دەخوێنێتەوە تا بزانێت کام یاسا دەیگرێتەوە، و ئەمەش لە باڵانسی مانگانەی AI‌ـەکەتە. کە تەواو بوو، یاساکان دەوەستن، جگە لە پرسیاری سادەی نرخ.",
+    "یاسا وەڵامی سکاڵا، جنێو و سپام ناداتەوە، و کەسێک داوای وەستان بکات هیچ وەڵامێکی یاسای بۆ ناچێت.",
+    "کە یاسایەکی کۆمێنت پاشەکەوت دەکەیت، وەڵامە خۆکارەکانیشت چالاک دەبن، لەگەڵ لایک و سوپاسکردنی ستایش. دەتوانیت لە ئەپەکەدا بیگۆڕیت.",
+    "بۆ ڕاگرتن یان سڕینەوەی یاسایەک، تەنها بڵێ."
    ]
   },
   "platforms": {
-   "title": "TODO(ku) What works where",
-   "caption": "TODO(ku) What your AI app can do on each platform through Gituas",
+   "title": "چی لە کوێ کار دەکات",
+   "caption": "ئەوەی ئەپی AI‌ـەکەت دەتوانێت بە گیتواس لەسەر هەر پلاتفۆرمێک بیکات",
    "columns": [
-    "TODO(ku) Platform",
-    "TODO(ku) Publish",
-    "TODO(ku) Comments",
-    "TODO(ku) Private messages",
-    "TODO(ku) Numbers",
-    "TODO(ku) Standing rules"
+    "پلاتفۆرم",
+    "بڵاوکردنەوە",
+    "کۆمێنت",
+    "نامەی تایبەت",
+    "ئامار",
+    "یاسای بەردەوام"
    ],
    "rows": [
     {
      "id": "facebook",
      "cells": [
-      "TODO(ku) Posts and Stories, now or scheduled",
-      "TODO(ku) Read, reply, hide, like",
-      "TODO(ku) Messenger, and one private reply to a comment",
-      "TODO(ku) Page statistics",
-      "TODO(ku) Comments and messages"
+      "پۆست و ستۆری، ئێستا یان کاتبەند",
+      "خوێندنەوە، وەڵام، شاردنەوە، لایک",
+      "مەسێنجەر، و یەک وەڵامی تایبەت بۆ کۆمێنت",
+      "ئاماری پەیج",
+      "کۆمێنت و نامە"
      ]
     },
     {
      "id": "instagram",
      "cells": [
-      "TODO(ku) Photos, Reels, Stories and carousels",
-      "TODO(ku) Read, reply, hide, delete",
-      "TODO(ku) Direct messages, and one private reply to a comment",
-      "TODO(ku) Posts, Stories, profile, follower hours",
-      "TODO(ku) Comments and messages"
+      "وێنە، ڕیل، ستۆری و پۆستی چەند وێنەیی",
+      "خوێندنەوە، وەڵام، شاردنەوە، سڕینەوە",
+      "نامەی دایرێکت، و یەک وەڵامی تایبەت بۆ کۆمێنت",
+      "پۆست، ستۆری، پڕۆفایل، کاتی چالاکیی فۆڵۆوەرەکان",
+      "کۆمێنت و نامە"
      ]
     },
     {
      "id": "whatsapp",
      "cells": [
-      "TODO(ku) No posts",
-      "TODO(ku) No comments",
-      "TODO(ku) Replies in the reply window, approved templates outside it",
-      "TODO(ku) Number health and message statistics",
-      "TODO(ku) Messages"
+      "پۆست نییە",
+      "کۆمێنت نییە",
+      "وەڵام لەناو پەنجەرەی وەڵامدانەوە، و قاڵبی پەسەندکراو لە دەرەوەی",
+      "دۆخی ژمارەکە و ئاماری نامەکان",
+      "نامە"
      ]
     },
     {
      "id": "telegram",
      "cells": [
-      "TODO(ku) Channel posts and polls, now or scheduled",
-      "TODO(ku) No comments",
-      "TODO(ku) People who wrote to your bot",
-      "TODO(ku) Member count and posts Gituas published",
-      "TODO(ku) Messages to your bot"
+      "پۆستی کەناڵ و ڕاپرسی، ئێستا یان کاتبەند",
+      "کۆمێنت نییە",
+      "ئەوانەی نامەیان بۆ بۆتەکەت ناردووە",
+      "ژمارەی ئەندامان و ئەو پۆستانەی گیتواس بڵاوی کردوونەتەوە",
+      "نامەکانی بۆتەکەت"
      ]
     },
     {
      "id": "tiktok",
      "cells": [
-      "TODO(ku) Prepares a post that you finish",
-      "TODO(ku) No",
-      "TODO(ku) No",
-      "TODO(ku) Status of your posts",
-      "TODO(ku) No"
+      "پۆست ئامادە دەکات و خۆت تەواوی دەکەیت",
+      "نییە",
+      "نییە",
+      "دۆخی پۆستەکانت",
+      "نییە"
      ]
     },
     {
      "id": "youtube",
      "cells": [
-      "TODO(ku) Videos, now or at a set time",
-      "TODO(ku) No",
-      "TODO(ku) No",
-      "TODO(ku) Views, likes and comment counts",
-      "TODO(ku) No"
+      "ڤیدیۆ، ئێستا یان لە کاتێکی دیاریکراو",
+      "نییە",
+      "نییە",
+      "بینین، لایک و ژمارەی کۆمێنت",
+      "نییە"
      ]
     }
    ],
-   "note": "TODO(ku) TikTok scheduling is coming soon."
+   "note": "کاتبەندیی تیکتۆک بەم زووانە دێت."
   },
   "plans": {
-   "title": "TODO(ku) For Claude and other AI apps",
-   "intro": "TODO(ku) The MCP server has two plans. Start on Free and move to MCP Unlimited when you need more.",
-   "rulesFree": "TODO(ku) Standing rules on comments cover your {freePosts} newest posts.",
-   "rulesUnlimited": "TODO(ku) Standing rules answer comments on all your posts.",
-   "note": "TODO(ku) Replies sent by a standing rule do not use your monthly MCP numbers. Your AI app has its own price. Prices are in US dollars, paid by bank card through Wayl."
+   "title": "بۆ Claude و ئەپەکانی تری AI",
+   "intro": "سێرڤەری MCP دوو پلانی هەیە. بە بەخۆڕایی دەست پێبکە و کاتێک زیاترت ویست بچۆ سەر MCP بێ سنوور.",
+   "rulesFree": "یاسای کۆمێنت {freePosts} نوێترین پۆستت دەگرێتەوە.",
+   "rulesUnlimited": "یاساکان وەڵامی کۆمێنتی هەموو پۆستەکانت دەدەنەوە.",
+   "note": "ئەو وەڵامانەی یاسای بەردەوام دەیاننێرێت لە ژمارەی مانگانەی MCP‌ـەکەت کەم ناکەنەوە. ئەپی AI‌ـەکەت نرخی خۆی هەیە. نرخەکان بە دۆلاری ئەمریکین و بە کارتی بانکی لە ڕێگەی Wayl ـەوە دەدرێن."
   },
   "also": {
-   "title": "TODO(ku) Also in Gituas",
-   "intro": "TODO(ku) Gituas also has its own app for selling, which works without an AI app. Connect a Page or an Instagram professional account, link a product to a post with its name, photos, prices and sizes, write how Gituas should talk, and switch on automatic replies."
+   "title": "هەروەها لە گیتواسدا",
+   "intro": "گیتواس ئەپی خۆیشی هەیە بۆ فرۆشتن، کە بەبێ ئەپی AI کار دەکات. پەیج یان ئەکاونتی پیشەیی ئینستاگرام ببەستەوە، بەرهەمێک بە ناو و وێنە و نرخ و قیاسەکانییەوە بە پۆستێکەوە ببەستەوە، بنووسە گیتواس چۆن قسە بکات، و وەڵامی خۆکار چالاک بکە."
   },
   "features": [
    {
@@ -612,28 +612,28 @@
   },
   "mcpFaq": [
    {
-    "q": "TODO(ku) What do I need to use Gituas with Claude?",
-    "a": "TODO(ku) An AI app that can use MCP connectors, such as Claude, and one connected account. Instagram must be a professional (business or creator) account."
+    "q": "بۆ بەکارهێنانی گیتواس لەگەڵ Claude پێویستم بە چییە؟",
+    "a": "ئەپێکی AI کە کۆنێکتەری MCP بەکاربهێنێت، وەک Claude، و یەک ئەکاونتی بەستراو. ئینستاگرام دەبێت ئەکاونتی پیشەیی (بیزنس یان کریەیتەر) بێت."
    },
    {
-    "q": "TODO(ku) Does it work with Claude and ChatGPT?",
-    "a": "TODO(ku) Gituas is listed in the Claude connector directory. In ChatGPT you add the address yourself as a custom MCP server, on the web, where your ChatGPT plan allows it. Free and Go cannot add it."
+    "q": "ئایا لەگەڵ Claude و ChatGPT کار دەکات؟",
+    "a": "گیتواس لە لیستی کۆنێکتەرەکانی Claude دایە. لە ChatGPT خۆت ناونیشانەکە وەک سێرڤەری MCP‌ـی تایبەت زیاد دەکەیت، لە وێبەوە، ئەگەر پلانی ChatGPT‌ـەکەت ڕێگە بدات. پلانی Free و Go ناتوانن زیادی بکەن."
    },
    {
-    "q": "TODO(ku) Can the AI post without asking me?",
-    "a": "TODO(ku) Gituas tells the AI app to show you the text and wait for your yes. Deleting or editing a published post needs a second confirmation. A standing rule you confirmed sends its messages by itself."
+    "q": "ئایا AI دەتوانێت بەبێ پرسینم پۆست بکات؟",
+    "a": "گیتواس بە ئەپی AI دەڵێت دەقەکەت پیشان بدات و چاوەڕێی «بەڵێ»ی تۆ بکات. سڕینەوە یان دەستکاریکردنی پۆستی بڵاوکراوە پشتڕاستکردنەوەی دووەمی دەوێت. ئەو یاسا بەردەوامەی پشتڕاستت کردووەتەوە خۆی نامەکانی دەنێرێت."
    },
    {
-    "q": "TODO(ku) Do rules run when my computer is off?",
-    "a": "TODO(ku) Yes. A confirmed rule runs on Gituas's servers, so your phone, your computer and the AI app can be closed."
+    "q": "ئایا یاساکان کار دەکەن کاتێک کۆمپیوتەرەکەم کوژاوەیە؟",
+    "a": "بەڵێ. یاسای پشتڕاستکراوە لەسەر سێرڤەرەکانی گیتواس کار دەکات، بۆیە دەکرێت مۆبایل و کۆمپیوتەر و ئەپی AI‌ـەکەت داخرابن."
    },
    {
-    "q": "TODO(ku) Does the AI app get my passwords?",
-    "a": "TODO(ku) No. You sign in on each platform's own page, and a Telegram bot token stays in Gituas. You can disconnect an AI app at any time in Settings."
+    "q": "ئایا ئەپی AI پاسوۆردەکانم وەردەگرێت؟",
+    "a": "نەخێر. لە پەڕەی خودی هەر پلاتفۆرمێک دەچیتە ژوورەوە، و تۆکنی بۆتی تێلێگرام لە گیتواس دەمێنێتەوە. هەر کاتێک بتەوێت لە ڕێکخستنەکان ئەپی AI دەپچڕێنیت."
    },
    {
-    "q": "TODO(ku) What does the Gituas MCP server cost?",
-    "a": "TODO(ku) Free costs nothing: {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month. MCP Unlimited is ${usd:MCP} a month. {mcpOffer} {mcpYear}"
+    "q": "سێرڤەری MCP‌ـی گیتواس بە چەندە؟",
+    "a": "پلانی بەخۆڕایی هیچ پارەیەکی ناوێت: لە مانگێکدا {mcpFree} پۆست، {mcpFreeReplies} وەڵامی کۆمێنت و {mcpFreeMessages} نامە. MCP بێ سنوور مانگانە {usd:MCP} دۆلارە. {mcpOffer} {mcpYear}"
    }
   ],
   "faq": [
@@ -682,12 +682,12 @@
     "a": "بەڵێ. بزنس تەنیا لە ماوەی ٢٤ کاتژمێردا دوای دوایین نامەی کڕیار دەتوانێت نامەی ئاسایی بنێرێت، و بۆ هەر کۆمێنتێک تەنیا یەک وەڵامی تایبەت دەنێردرێت، لە ماوەی ٧ ڕۆژدا. گیتواس ئەم ڕێسایانە جێبەجێ دەکات؛ بۆ ڕێساکانی ئێستا سەیری بەڵگەنامەکانی میتا بکە."
    },
    {
-    "q": "ئایا گیتواس بادینی و کوردی بە پیتی لاتینی تێدەگات؟",
-    "a": "بەڵێ. گیتواس لە هەردووکیان تێدەگات و بە زمانی کڕیار وەڵام دەداتەوە: کوردی سۆرانی، کوردی بادینی، عەرەبی یان ئینگلیزی."
+    "q": "ئایا گیتواس لەلایەن میتا، تیکتۆک، تێلێگرام یان گووگڵەوە دروستکراوە؟",
+    "a": "نەخێر. گیتواس بەرهەمێکی سەربەخۆیە و لەلایەن میتا، تیکتۆک، تێلێگرام یان گووگڵەوە دروست نەکراوە و پشتگیری و سپۆنسەر نەکراوە. فەیسبووک، ئینستاگرام، واتساپ، تیکتۆک، یوتیوب و تێلێگرام نیشانەی بازرگانیی خاوەنەکانیانن."
    },
    {
-    "q": "بۆ دەستپێکردن پێویستم بە چییە؟",
-    "a": "پەیجێکی فەیسبووک، ئەکاونتێکی پیشەیی ئینستاگرام، ژمارەیەکی واتساپ بیزنس یان بۆتێکی تێلێگرام کە خۆت لە @BotFather دروستی دەکەیت؛ ئەگەر تەنها بۆ پۆستکردن بێت، ئەکاونتێکی تیکتۆک یان کەناڵێکی یوتیوب بەسە. وەڵامە خۆکارەکان بە کوردی، عەرەبی یان ئینگلیزین."
+    "q": "گیتواس لە کام وڵاتانە کار دەکات؟",
+    "a": "لە هەموو وڵاتێک: ئەپەکە، چاتەکە و کۆنێکتەری MCP لە هەموو شوێنێکەوە کار دەکەن. وەڵامە خۆکارەکان بە ئینگلیزی، ئیسپانی، پورتوگالی، عەرەبی و کوردی دەنووسرێن (ئیسپانی و پورتوگالی بۆ دوکانەکانی دەرەوەی عێراق)، و نرخی پلانەکان بە دۆلاری ئەمریکییە. بۆ دەستپێکردن، https://gituas.com/mcp لە Claude یان ChatGPT زیاد بکە و ئەکاونتێک ببەستەوە."
    },
    {
     "q": "چۆن پەیوەندی بە گیتواسەوە بکەم؟",
@@ -695,178 +695,178 @@
    }
   ],
   "closing": {
-   "title": "TODO(ku) Start free",
-   "body": "TODO(ku) Connect one account and ask your AI app for your next post. The shop bot, orders and video ads are in the same workspace when you want them."
+   "title": "بەخۆڕایی دەست پێبکە",
+   "body": "یەک ئەکاونت ببەستەوە و داوای پۆستی داهاتووت لە ئەپی AI‌ـەکەت بکە. بۆتی دوکان، داواکارییەکان و ڤیدیۆی ڕیکلامیش لە هەمان شوێنی کاردان، هەر کاتێک ویستت."
   }
  },
  "ar": {
-  "metaTitle": "TODO(ar) Gituas MCP: run your social accounts from Claude",
-  "metaDescription": "TODO(ar) Connect Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube to Claude: post, schedule, reply, set rules. Plus a shop bot and orders.",
-  "h1": "TODO(ar) Say it once in Claude. Gituas keeps doing it.",
-  "lead": "TODO(ar) Connect your accounts and ask Claude, or another AI app, in plain words. On Facebook and Instagram it publishes, schedules, replies to comments and messages and reads your numbers. On WhatsApp it answers chats, on Telegram it posts to your channels and answers your bot, on YouTube it uploads videos, and on TikTok it prepares a post that you finish yourself.",
-  "definition": "TODO(ar) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads.",
+  "metaTitle": "Gituas MCP: أدِر حساباتك من داخل Claude",
+  "metaDescription": "اربط فيسبوك وإنستغرام وواتساب وتيليغرام وتيك توك ويوتيوب بـ Claude: انشر وجدوِل وردّ وضع قواعد. ومعها بوت للمتجر يستقبل الطلبات.",
+  "h1": "قلها مرة واحدة في Claude، وGituas يواصل تنفيذها.",
+  "lead": "اربط حساباتك واطلب من Claude، أو من أي تطبيق ذكاء اصطناعي آخر، بكلامك العادي. على فيسبوك وإنستغرام ينشر ويجدول ويردّ على التعليقات والرسائل ويقرأ أرقامك. على واتساب يردّ على المحادثات، وعلى تيليغرام ينشر في قنواتك ويردّ على رسائل البوت، وعلى يوتيوب يرفع الفيديو، وعلى تيك توك يجهّز المنشور وأنت تكمله بنفسك.",
+  "definition": "يربط Gituas (گیتواس) حساباتك على فيسبوك وإنستغرام وواتساب وتيليغرام وتيك توك ويوتيوب بتطبيق Claude وغيره من تطبيقات الذكاء الاصطناعي عبر إم سي بي (MCP)، وهي طريقة تربط تطبيق الذكاء الاصطناعي بحساباتك. وله تطبيقه الخاص أيضاً، فيه ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي.",
   "buttons": {
-   "start": "TODO(ar) Connect your AI, free",
-   "mcp": "TODO(ar) See what the MCP server does"
+   "start": "اربط تطبيقك الذكي مجاناً",
+   "mcp": "شاهد ماذا يفعل خادم MCP"
   },
   "mcpFeatures": [
-   "TODO(ar) Claude and other AI apps through MCP",
-   "TODO(ar) Publish and schedule from the chat",
-   "TODO(ar) Reply to comments and messages from the chat",
-   "TODO(ar) Standing rules that keep running",
-   "TODO(ar) Read your accounts' numbers"
+   "Claude وتطبيقات الذكاء الاصطناعي الأخرى عبر MCP",
+   "النشر والجدولة من المحادثة",
+   "الرد على التعليقات والرسائل من المحادثة",
+   "قواعد دائمة تستمر في العمل",
+   "قراءة أرقام حساباتك"
   ],
   "steps": [
    {
-    "title": "TODO(ar) Add Gituas to Claude",
-    "body": "TODO(ar) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
+    "title": "أضف Gituas إلى Claude",
+    "body": "افتح Gituas في دليل موصّلات Claude واضغط Connect. وفي تطبيق ذكاء اصطناعي آخر أضف العنوان https://gituas.com/mcp. سجّل الدخول واضغط Allow."
    },
    {
-    "title": "TODO(ar) Connect your accounts",
-    "body": "TODO(ar) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
+    "title": "اربط حساباتك",
+    "body": "سجّل الدخول في صفحة كل منصة نفسها: صفحة فيسبوك، أو حساب إنستغرام احترافي، أو رقم واتساب للأعمال، أو تيك توك، أو يوتيوب. أما تيليغرام فالصق رمز البوت في صفحة تيليغرام داخل Gituas، ولا تلصقه في أي محادثة."
    },
    {
-    "title": "TODO(ar) Ask, then say yes",
-    "body": "TODO(ar) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
+    "title": "اطلب، ثم قل نعم",
+    "body": "قل ما تريده بكلامك العادي. وتطبيق الذكاء الاصطناعي مطلوب منه أن يعرض عليك النص وينتظر موافقتك قبل أن يُنشر أو يُرسل أي شيء."
    }
   ],
   "say": {
-   "title": "TODO(ar) What you can say",
+   "title": "ماذا يمكنك أن تقول",
    "items": [
     {
-     "say": "TODO(ar) Post this photo to my Instagram and my Facebook Page with a short caption.",
-     "happens": "TODO(ar) You add the picture in the chat or through your personal upload link. The AI writes the caption and shows it with the accounts. After your yes it is published."
+     "say": "نزّل صورة هذا الفستان على الإنستغرام وعلى صفحتي بالفيسبوك، ويا وصف قصير.",
+     "happens": "تضيف الصورة في المحادثة أو عبر رابط الرفع الخاص بك. يكتب الذكاء الاصطناعي الوصف ويعرضه عليك مع الحسابات. وبعد موافقتك يُنشر."
     },
     {
-     "say": "TODO(ar) Schedule it for Friday at 18:00.",
-     "happens": "TODO(ar) Gituas keeps the post and sends it at that time on your workspace's clock, up to {schedDays} days ahead. Your computer can be off. TikTok cannot be scheduled."
+     "say": "خلّيه ينشر يوم الجمعة الساعة ٦ المغرب.",
+     "happens": "يحتفظ Gituas بالمنشور ويرسله في وقته حسب توقيت مساحة عملك، حتى {schedDays} يوماً مقدماً. ويمكن أن يكون حاسوبك مطفأ. أما تيك توك فلا يُجدول."
     },
     {
-     "say": "TODO(ar) Answer the comments that ask about the price. It is 25 euros.",
-     "happens": "TODO(ar) The AI reads the comments, drafts a reply for each and shows you the list. After your yes they are posted."
+     "say": "ردّ على التعليقات اللي تسأل عن سعر الفستان. سعره خمسة وعشرين دولار.",
+     "happens": "يقرأ الذكاء الاصطناعي التعليقات، ويكتب رداً لكل تعليق، ويعرض عليك القائمة. وبعد موافقتك تُنشر الردود."
     },
     {
-     "say": "TODO(ar) From now on, whoever comments GUIDE on this post gets my link by private message.",
-     "happens": "TODO(ar) The AI shows you the rule and the exact message. After your yes, Gituas runs it, even with the chat closed."
+     "say": "من هسه، أي واحد يكتب «السعر» على منشور العطر، دزّ له رابطي برسالة خاصة.",
+     "happens": "يعرض عليك الذكاء الاصطناعي القاعدة ونص الرسالة بالضبط. وبعد موافقتك يشغّلها Gituas، حتى لو أغلقت المحادثة."
     },
     {
-     "say": "TODO(ar) Which messages are waiting? Draft the answers.",
-     "happens": "TODO(ar) It lists your conversations and drafts the replies. An ordinary reply can be sent while the platform's reply window is open."
+     "say": "شنو الرسائل اللي تنتظر رد؟ جهّز الردود.",
+     "happens": "يعرض محادثاتك ويكتب مسودات الردود. ويمكن إرسال الرد العادي ما دامت نافذة الرد في المنصة مفتوحة."
     },
     {
-     "say": "TODO(ar) Which of my last ten Instagram posts reached the most people?",
-     "happens": "TODO(ar) It reads the numbers from Instagram and answers in plain words. Nothing is changed."
+     "say": "من آخر عشرة منشورات إلي على إنستغرام، أي واحد وصل لأكثر ناس؟",
+     "happens": "يقرأ الأرقام من إنستغرام ويجيبك بكلام بسيط. ولا يتغير أي شيء."
     },
     {
-     "say": "TODO(ar) Upload this video to YouTube on Saturday at 10:00.",
-     "happens": "TODO(ar) Gituas keeps the video and uploads it at that time with your title and description. You can cancel it in the app."
+     "say": "ارفع هذا الفيديو على اليوتيوب يوم السبت الساعة ١٠.",
+     "happens": "يحتفظ Gituas بالفيديو ويرفعه في ذلك الوقت بعنوانك ووصفك. ويمكنك إلغاؤه من التطبيق."
     },
     {
-     "say": "TODO(ar) Get this video ready for TikTok.",
-     "happens": "TODO(ar) Gituas prepares the post and gives you a personal link. You check the settings and press Post yourself, as TikTok requires."
+     "say": "جهّز هذا الفيديو للتيك توك.",
+     "happens": "يجهّز Gituas المنشور ويعطيك رابطاً خاصاً. تراجع الإعدادات وتضغط Post بنفسك، كما يشترط تيك توك."
     }
    ]
   },
   "rules": {
-   "title": "TODO(ar) Say it once: standing rules",
-   "intro": "TODO(ar) A standing rule is a word in a comment or a message, and the answer you wrote. You set it in a chat, and Gituas runs it on its own servers, so your AI app does not have to stay open.",
+   "title": "قلها مرة واحدة: القواعد الدائمة",
+   "intro": "القاعدة الدائمة هي كلمة في تعليق أو رسالة، مع الرد الذي كتبته أنت. تضعها في محادثة، ويشغّلها Gituas على خوادمه، فلا يلزم أن يبقى تطبيق الذكاء الاصطناعي مفتوحاً.",
    "points": [
-    "TODO(ar) Before it is saved you see the trigger and every message word for word. It is saved after your yes.",
-    "TODO(ar) Comment rules work on Facebook and Instagram, and a comment gets one private message, within 7 days.",
-    "TODO(ar) With MCP Unlimited (also in Pro and Max) they answer on all your posts. On the Free plan they answer on your {freePosts} newest posts, up to {postDays} days old.",
-    "TODO(ar) Message rules work on Messenger, Instagram, WhatsApp and private Telegram chats, inside each platform's reply window.",
-    "TODO(ar) You can have {ruleCount} rules running at once. Without a Basic, Pro or Max plan, automatic replies stop at {rulesPerDay} a day.",
-    "TODO(ar) Gituas reads an incoming message with AI to match a rule, within your monthly AI allowance. When that is used up, rules wait, except for plain price questions.",
-    "TODO(ar) A rule does not answer complaints, insults or spam, and someone who asks you to stop gets no rule reply.",
-    "TODO(ar) Saving a comment rule also switches your automatic replies on, including likes and thanks for praise. You can change this in the app.",
-    "TODO(ar) To pause or delete a rule, say so."
+    "قبل الحفظ ترى الشرط وكل رسالة كلمةً كلمة. ولا تُحفظ إلا بعد موافقتك.",
+    "قواعد التعليقات تعمل على فيسبوك وإنستغرام، ولكل تعليق رسالة خاصة واحدة، خلال ٧ أيام.",
+    "مع MCP بلا حدود (وهو مشمول أيضاً في الاحترافية وماكس) ترد على تعليقات كل منشوراتك. وفي الخطة المجانية ترد على أحدث {freePosts} منشورات، بعمر لا يزيد على {postDays} يوماً.",
+    "قواعد الرسائل تعمل على ماسنجر وإنستغرام وواتساب ومحادثات تيليغرام الخاصة، ضمن نافذة الرد في كل منصة.",
+    "يمكنك تشغيل {ruleCount} قاعدة معاً. ومن دون الخطة الأساسية أو الاحترافية أو ماكس تتوقف الردود التلقائية عند {rulesPerDay} رداً في اليوم.",
+    "يقرأ Gituas الرسالة الواردة بالذكاء الاصطناعي ليعرف أي قاعدة تنطبق، من رصيدك الشهري للذكاء الاصطناعي. وإذا نفد الرصيد تنتظر القواعد، إلا أسئلة السعر البسيطة.",
+    "القاعدة لا ترد على الشكاوى أو الإساءة أو الرسائل المزعجة، ومن يطلب منك التوقف لا يصله رد من أي قاعدة.",
+    "حفظ قاعدة تعليقات يشغّل ردودك التلقائية أيضاً، ومنها الإعجاب والشكر على المديح. ويمكنك تغيير ذلك في التطبيق.",
+    "لإيقاف قاعدة أو حذفها، يكفي أن تطلب ذلك."
    ]
   },
   "platforms": {
-   "title": "TODO(ar) What works where",
-   "caption": "TODO(ar) What your AI app can do on each platform through Gituas",
+   "title": "ماذا يعمل وأين",
+   "caption": "ما يستطيع تطبيق الذكاء الاصطناعي فعله على كل منصة عبر Gituas",
    "columns": [
-    "TODO(ar) Platform",
-    "TODO(ar) Publish",
-    "TODO(ar) Comments",
-    "TODO(ar) Private messages",
-    "TODO(ar) Numbers",
-    "TODO(ar) Standing rules"
+    "المنصة",
+    "النشر",
+    "التعليقات",
+    "الرسائل الخاصة",
+    "الأرقام",
+    "القواعد الدائمة"
    ],
    "rows": [
     {
      "id": "facebook",
      "cells": [
-      "TODO(ar) Posts and Stories, now or scheduled",
-      "TODO(ar) Read, reply, hide, like",
-      "TODO(ar) Messenger, and one private reply to a comment",
-      "TODO(ar) Page statistics",
-      "TODO(ar) Comments and messages"
+      "منشورات وستوري، الآن أو مجدولة",
+      "قراءة ورد وإخفاء وإعجاب",
+      "ماسنجر، ورد خاص واحد على التعليق",
+      "إحصاءات الصفحة",
+      "التعليقات والرسائل"
      ]
     },
     {
      "id": "instagram",
      "cells": [
-      "TODO(ar) Photos, Reels, Stories and carousels",
-      "TODO(ar) Read, reply, hide, delete",
-      "TODO(ar) Direct messages, and one private reply to a comment",
-      "TODO(ar) Posts, Stories, profile, follower hours",
-      "TODO(ar) Comments and messages"
+      "صور وريلز وستوري ومنشورات بعدة صور",
+      "قراءة ورد وإخفاء وحذف",
+      "الرسائل المباشرة، ورد خاص واحد على التعليق",
+      "المنشورات والستوري والملف الشخصي وأوقات تواجد المتابعين",
+      "التعليقات والرسائل"
      ]
     },
     {
      "id": "whatsapp",
      "cells": [
-      "TODO(ar) No posts",
-      "TODO(ar) No comments",
-      "TODO(ar) Replies in the reply window, approved templates outside it",
-      "TODO(ar) Number health and message statistics",
-      "TODO(ar) Messages"
+      "لا منشورات",
+      "لا تعليقات",
+      "الرد ضمن نافذة الرد، وقوالب معتمدة خارجها",
+      "حالة الرقم وإحصاءات الرسائل",
+      "الرسائل"
      ]
     },
     {
      "id": "telegram",
      "cells": [
-      "TODO(ar) Channel posts and polls, now or scheduled",
-      "TODO(ar) No comments",
-      "TODO(ar) People who wrote to your bot",
-      "TODO(ar) Member count and posts Gituas published",
-      "TODO(ar) Messages to your bot"
+      "منشورات القناة والاستطلاعات، الآن أو مجدولة",
+      "لا تعليقات",
+      "من كتبوا إلى البوت",
+      "عدد الأعضاء والمنشورات التي نشرها Gituas",
+      "الرسائل إلى البوت"
      ]
     },
     {
      "id": "tiktok",
      "cells": [
-      "TODO(ar) Prepares a post that you finish",
-      "TODO(ar) No",
-      "TODO(ar) No",
-      "TODO(ar) Status of your posts",
-      "TODO(ar) No"
+      "يجهّز المنشور وأنت تكمله",
+      "لا",
+      "لا",
+      "حالة منشوراتك",
+      "لا"
      ]
     },
     {
      "id": "youtube",
      "cells": [
-      "TODO(ar) Videos, now or at a set time",
-      "TODO(ar) No",
-      "TODO(ar) No",
-      "TODO(ar) Views, likes and comment counts",
-      "TODO(ar) No"
+      "فيديو، الآن أو في وقت محدد",
+      "لا",
+      "لا",
+      "المشاهدات والإعجابات وعدد التعليقات",
+      "لا"
      ]
     }
    ],
-   "note": "TODO(ar) TikTok scheduling is coming soon."
+   "note": "جدولة تيك توك قريباً."
   },
   "plans": {
-   "title": "TODO(ar) For Claude and other AI apps",
-   "intro": "TODO(ar) The MCP server has two plans. Start on Free and move to MCP Unlimited when you need more.",
-   "rulesFree": "TODO(ar) Standing rules on comments cover your {freePosts} newest posts.",
-   "rulesUnlimited": "TODO(ar) Standing rules answer comments on all your posts.",
-   "note": "TODO(ar) Replies sent by a standing rule do not use your monthly MCP numbers. Your AI app has its own price. Prices are in US dollars, paid by bank card through Wayl."
+   "title": "لتطبيق Claude وغيره من تطبيقات الذكاء الاصطناعي",
+   "intro": "لخادم MCP خطتان. ابدأ بالمجانية، وانتقل إلى MCP بلا حدود حين تحتاج إلى أكثر.",
+   "rulesFree": "قواعد التعليقات تشمل أحدث {freePosts} منشورات لك.",
+   "rulesUnlimited": "القواعد ترد على تعليقات كل منشوراتك.",
+   "note": "الردود التي ترسلها القاعدة الدائمة لا تُحسب من أعداد MCP الشهرية. ولتطبيق الذكاء الاصطناعي سعره الخاص. الأسعار بالدولار الأمريكي وتُدفع ببطاقة بنكية عبر Wayl."
   },
   "also": {
-   "title": "TODO(ar) Also in Gituas",
-   "intro": "TODO(ar) Gituas also has its own app for selling, which works without an AI app. Connect a Page or an Instagram professional account, link a product to a post with its name, photos, prices and sizes, write how Gituas should talk, and switch on automatic replies."
+   "title": "وفي Gituas أيضاً",
+   "intro": "لـ Gituas تطبيقه الخاص للبيع، ويعمل من دون تطبيق ذكاء اصطناعي. اربط صفحة أو حساب إنستغرام احترافياً، واربط منتجاً بمنشور مع اسمه وصوره وأسعاره ومقاساته، واكتب كيف يتحدث Gituas، ثم شغّل الردود التلقائية."
   },
   "features": [
    {
@@ -962,28 +962,28 @@
   },
   "mcpFaq": [
    {
-    "q": "TODO(ar) What do I need to use Gituas with Claude?",
-    "a": "TODO(ar) An AI app that can use MCP connectors, such as Claude, and one connected account. Instagram must be a professional (business or creator) account."
+    "q": "ماذا أحتاج لأستخدم Gituas مع Claude؟",
+    "a": "تطبيق ذكاء اصطناعي يدعم موصّلات MCP، مثل Claude، وحساب مربوط واحد. ويجب أن يكون حساب إنستغرام احترافياً (تجارياً أو لصانع محتوى)."
    },
    {
-    "q": "TODO(ar) Does it work with Claude and ChatGPT?",
-    "a": "TODO(ar) Gituas is listed in the Claude connector directory. In ChatGPT you add the address yourself as a custom MCP server, on the web, where your ChatGPT plan allows it. Free and Go cannot add it."
+    "q": "هل يعمل مع Claude وChatGPT؟",
+    "a": "Gituas موجود في دليل موصّلات Claude. أما في ChatGPT فتضيف العنوان بنفسك كخادم MCP مخصص، من الويب، إذا كانت خطتك في ChatGPT تسمح بذلك. ولا يمكن إضافته في خطتي Free وGo."
    },
    {
-    "q": "TODO(ar) Can the AI post without asking me?",
-    "a": "TODO(ar) Gituas tells the AI app to show you the text and wait for your yes. Deleting or editing a published post needs a second confirmation. A standing rule you confirmed sends its messages by itself."
+    "q": "هل يستطيع الذكاء الاصطناعي أن ينشر دون أن يسألني؟",
+    "a": "يطلب Gituas من تطبيق الذكاء الاصطناعي أن يعرض عليك النص وينتظر موافقتك. وحذف منشور بعد نشره أو تعديله يحتاج إلى تأكيد ثانٍ. أما القاعدة الدائمة التي أكدتها فترسل رسائلها وحدها."
    },
    {
-    "q": "TODO(ar) Do rules run when my computer is off?",
-    "a": "TODO(ar) Yes. A confirmed rule runs on Gituas's servers, so your phone, your computer and the AI app can be closed."
+    "q": "هل تعمل القواعد وحاسوبي مطفأ؟",
+    "a": "نعم. القاعدة المؤكدة تعمل على خوادم Gituas، فيمكن أن يكون هاتفك وحاسوبك وتطبيق الذكاء الاصطناعي مغلقة."
    },
    {
-    "q": "TODO(ar) Does the AI app get my passwords?",
-    "a": "TODO(ar) No. You sign in on each platform's own page, and a Telegram bot token stays in Gituas. You can disconnect an AI app at any time in Settings."
+    "q": "هل يحصل تطبيق الذكاء الاصطناعي على كلمات مروري؟",
+    "a": "لا. تسجّل الدخول في صفحة كل منصة نفسها، ويبقى رمز بوت تيليغرام في Gituas. ويمكنك فصل تطبيق الذكاء الاصطناعي متى شئت من الإعدادات."
    },
    {
-    "q": "TODO(ar) What does the Gituas MCP server cost?",
-    "a": "TODO(ar) Free costs nothing: {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month. MCP Unlimited is ${usd:MCP} a month. {mcpOffer} {mcpYear}"
+    "q": "كم يكلّف خادم MCP من Gituas؟",
+    "a": "الخطة المجانية بلا مقابل: {mcpFree} منشوراً و{mcpFreeReplies} رداً على التعليقات و{mcpFreeMessages} رسالة في الشهر. وMCP بلا حدود بسعر {usd:MCP} دولار شهرياً. {mcpOffer} {mcpYear}"
    }
   ],
   "faq": [
@@ -1032,12 +1032,12 @@
     "a": "نعم. تسمح Meta للعمل التجاري بإرسال رسالة حرة خلال ٢٤ ساعة فقط من آخر رسالة للزبون، وبردّ خاص واحد على كل تعليق خلال ٧ أيام. يلتزم Gituas بهذه القواعد؛ راجع وثائق Meta للاطلاع على القواعد الحالية."
    },
    {
-    "q": "هل يفهم Gituas البادينية والكردية المكتوبة بالحروف اللاتينية؟",
-    "a": "نعم. يفهم Gituas كلتيهما ويردّ بلغة الزبون: الكردية السورانية أو البادينية أو العربية أو الإنجليزية."
+    "q": "هل Gituas من إنتاج Meta أو تيك توك أو تيليغرام أو غوغل؟",
+    "a": "لا. Gituas منتج مستقل، وليس من إنتاج Meta أو تيك توك أو Telegram أو غوغل ولا برعايتها أو بتأييد منها. فيسبوك وإنستغرام وواتساب وتيك توك ويوتيوب وتيليغرام علامات تجارية تعود إلى أصحابها."
    },
    {
-    "q": "ماذا أحتاج لأبدأ؟",
-    "a": "صفحة فيسبوك أو حساب إنستغرام احترافي أو رقم واتساب للأعمال أو بوت تيليغرام تنشئه بنفسك في @BotFather؛ وللنشر فقط يكفي حساب تيك توك أو قناة يوتيوب. تأتي الردود التلقائية بالكردية أو العربية أو الإنجليزية."
+    "q": "في أي بلدان يعمل Gituas؟",
+    "a": "في أي بلد: يعمل التطبيق والدردشة وموصّل MCP من أي مكان. تُكتب الردود التلقائية بالإنجليزية والإسبانية والبرتغالية والعربية والكردية (الإسبانية والبرتغالية للمتاجر خارج العراق)، وأسعار الخطط بالدولار الأمريكي. للبدء أضف https://gituas.com/mcp في Claude أو ChatGPT واربط حساباً."
    },
    {
     "q": "كيف أتواصل مع Gituas؟",
@@ -1045,8 +1045,8 @@
    }
   ],
   "closing": {
-   "title": "TODO(ar) Start free",
-   "body": "TODO(ar) Connect one account and ask your AI app for your next post. The shop bot, orders and video ads are in the same workspace when you want them."
+   "title": "ابدأ مجاناً",
+   "body": "اربط حساباً واحداً واطلب من تطبيق الذكاء الاصطناعي منشورك القادم. وبوت المتجر والطلبات وإعلانات الفيديو في مساحة العمل نفسها متى أردتها."
   }
  }
 }

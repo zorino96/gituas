@@ -304,8 +304,8 @@ const ku: Chrome = {
     contact: "ئیمەیڵ بنێرە بۆ hello@gituas.com، یان لە ناو ئەپەکەدا بنووسە بۆ پشتگیری، بە کوردی، عەرەبی یان ئینگلیزی.",
   },
   pricing: {
-    metaTitle: "نرخی گیتواس: پلانەکانی AI، زیادکردنی باڵانس و MCP",
-    metaDescription: (f) => `گیتواس بە بەخۆڕایی دەست پێدەکات. بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}. پارەدان لە ڕێگای کارتی بانکی (Visa، Mastercard یان کارتێکی کرێدیتی تر).`,
+    metaTitle: "نرخی گیتواس: MCP بۆ Claude، پلانەکانی AI و باڵانس",
+    metaDescription: (f) => `MCP بەخۆڕایی هیچ پارەیەکی ناوێت و MCP بێ سنوور مانگانە ${kuMoney(f, f.mcp.find((m) => m.plan === "UNLIMITED")!.price)}ە. بۆتی دوکان: بنەڕەت ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))}، ماکس ${kuMoney(f, price(f, "MAX"))}. پارەدان بە کارتی بانکی.`,
     title: "نرخی گیتواس",
     intro: (f) =>
       `گیتواس، یاریدەدەری AI بۆ ئەو ئەکاونتانەی لە فەیسبووک و ئینستاگرام دەفرۆشن، چوار پلانی هەیە. بەخۆڕایی کاتی دیاریکراوی نییە و تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم ${numberIn("ku", f.plans[0].trialOrders)} داواکاری یان ${numberIn("ku", f.plans[0].trialReplies)} وەڵامی AI تێدایە (هەرکامیان زووتر تەواو بێت). بنەڕەت مانگانە ${kuMoney(f, price(f, "BASIC"))}، پرۆ ${kuMoney(f, price(f, "PRO"))} و ماکس ${kuMoney(f, price(f, "MAX"))}، و هەریەکەیان باڵانسی مانگانەی AI ی تێدایە. کاتێک وەڵامی زیرەک و ڤیدیۆ بەشی خۆیان تەواو کرد، باڵانسی زیادکراوت دەست پێدەکات. MCP، بۆ بەستنی ئەپی AI ی خۆت، پلانێکی جیایە. نرخەکان بە دۆلارن و Wayl پارەدانەکە وەردەگرێت.`,
@@ -378,7 +378,7 @@ const ku: Chrome = {
     terms: "مەرجەکان",
     dataDeletion: "سڕینەوەی زانیاری",
     connectAi: "ئەپی ژیریی دەستکردەکەت بلکێنە",
-    tagline: "گیتواس (Gituas): وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانت.",
+    tagline: "گیتواس (Gituas): ئەکاونتەکانت لەناو Claude، لەگەڵ وەڵام، داواکاری و ڤیدیۆی ڕیکلام.",
     rights: "گیتواس",
   },
   connectAi: {
@@ -454,8 +454,8 @@ const ar: Chrome = {
     contact: "راسل hello@gituas.com، أو اكتب إلى الدعم داخل التطبيق بالكردية أو العربية أو الإنجليزية.",
   },
   pricing: {
-    metaTitle: "أسعار Gituas: خطط الذكاء الاصطناعي وشحن الرصيد وMCP",
-    metaDescription: (f) => `يبدأ Gituas مجاناً. الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}. الدفع عبر بطاقة بنكية (Visa أو Mastercard أو أي بطاقة ائتمان أخرى).`,
+    metaTitle: "أسعار Gituas: خادم MCP لـ Claude وخطط الذكاء الاصطناعي",
+    metaDescription: (f) => `MCP المجاني بلا مقابل، وMCP بلا حدود بسعر ${arMoney(f, f.mcp.find((m) => m.plan === "UNLIMITED")!.price)} شهرياً. بوت المتجر: الأساسية ${arMoney(f, price(f, "BASIC"))}، الاحترافية ${arMoney(f, price(f, "PRO"))}، ماكس ${arMoney(f, price(f, "MAX"))}. الدفع ببطاقة بنكية.`,
     title: "أسعار Gituas",
     intro: (f) =>
       `Gituas، مساعد بالذكاء الاصطناعي للمبدعين والأعمال التي تبيع عبر فيسبوك وإنستغرام، له أربع خطط. المجانية بلا مدة محددة وفيها تجربة مجانية لأول ${numberIn("ar", f.plans[0].trialOrders)} طلباً أو ${numberIn("ar", f.plans[0].trialReplies)} رد بالذكاء الاصطناعي (أيهما أسبق). الأساسية ${arMoney(f, price(f, "BASIC"))} شهرياً والاحترافية ${arMoney(f, price(f, "PRO"))} وماكس ${arMoney(f, price(f, "MAX"))}، وكل منها تشمل رصيداً شهرياً للذكاء الاصطناعي. وعندما تستهلك الردود الذكية والفيديوهات نصيبها منه يبدأ رصيد الشحن لديك. أما MCP، لربط تطبيق الذكاء الاصطناعي الخاص بك، فخطة منفصلة. الأسعار بالدولار ويتولى Wayl عملية الدفع.`,
@@ -528,7 +528,7 @@ const ar: Chrome = {
     terms: "الشروط",
     dataDeletion: "حذف البيانات",
     connectAi: "اربط تطبيق الذكاء الاصطناعي",
-    tagline: "Gituas (گیتواس): ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي للمتاجر.",
+    tagline: "Gituas (گیتواس): حساباتك داخل Claude، مع الردود والطلبات وإعلانات الفيديو.",
     rights: "Gituas",
   },
   connectAi: {

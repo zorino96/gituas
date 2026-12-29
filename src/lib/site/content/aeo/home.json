@@ -59,7 +59,7 @@
    "alternateNames": [
     "Gituas"
    ],
-   "text": "TODO(ku) گیتواس: Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
+   "text": "گیتواس (Gituas) ئەکاونتەکانی فەیسبووک، ئینستاگرام، واتساپ، تێلێگرام، تیکتۆک و یوتیوبت بە Claude و ئەپەکانی تری AI دەبەستێتەوە، بە ئێم سیپی (MCP): ڕێگایەک کە ئەپی AI‌ـەکەت بە هەژمارەکانت دەبەستێتەوە. ئەپی خۆیشی هەیە، بە وەڵامی خۆکار، وەرگرتنی داواکاری و ڤیدیۆی ڕیکلامی AI."
   },
   "blocks": [
    {
@@ -84,20 +84,20 @@
    }
   ],
   "howTo": {
-   "name": "TODO(ku) How to use Gituas with Claude",
-   "description": "TODO(ku) Three steps from adding the connector to the first post.",
+   "name": "چۆن گیتواس لەگەڵ Claude بەکاربهێنیت",
+   "description": "سێ هەنگاو، لە زیادکردنی کۆنێکتەرەکەوە تا یەکەم پۆست.",
    "steps": [
     {
-     "name": "TODO(ku) Add Gituas to Claude",
-     "text": "TODO(ku) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
+     "name": "گیتواس بۆ Claude زیاد بکە",
+     "text": "لە لیستی کۆنێکتەرەکانی Claude گیتواس بکەرەوە و Connect دابگرە. لە ئەپێکی تری AI ناونیشانی https://gituas.com/mcp زیاد بکە. بچۆ ژوورەوە و Allow دابگرە."
     },
     {
-     "name": "TODO(ku) Connect your accounts",
-     "text": "TODO(ku) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
+     "name": "ئەکاونتەکانت ببەستەوە",
+     "text": "لە پەڕەی خودی هەر پلاتفۆرمێک بچۆ ژوورەوە: پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام، ژمارەی واتساپ بیزنس، تیکتۆک یان یوتیوب. بۆ تێلێگرام تۆکنی بۆتەکەت لە پەڕەی تێلێگرامی گیتواس دابنێ، هەرگیز لە چاتدا دایمەنێ."
     },
     {
-     "name": "TODO(ku) Ask, then say yes",
-     "text": "TODO(ku) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
+     "name": "داوا بکە، پاشان بڵێ بەڵێ",
+     "text": "بە قسەی ئاسایی بڵێ چیت دەوێت. بە ئەپی AI وتراوە پێش بڵاوکردنەوە یان ناردنی هەر شتێک دەقەکەت پیشان بدات و چاوەڕێی «بەڵێ»ی تۆ بکات."
     }
    ]
   }
@@ -110,7 +110,7 @@
     "جيتواس",
     "گیتواس"
    ],
-   "text": "TODO(ar) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
+   "text": "يربط Gituas (گیتواس) حساباتك على فيسبوك وإنستغرام وواتساب وتيليغرام وتيك توك ويوتيوب بتطبيق Claude وغيره من تطبيقات الذكاء الاصطناعي عبر إم سي بي (MCP)، وهي طريقة تربط تطبيق الذكاء الاصطناعي بحساباتك. وله تطبيقه الخاص أيضاً، فيه ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي."
   },
   "blocks": [
    {
@@ -135,20 +135,20 @@
    }
   ],
   "howTo": {
-   "name": "TODO(ar) How to use Gituas with Claude",
-   "description": "TODO(ar) Three steps from adding the connector to the first post.",
+   "name": "كيف تستخدم Gituas مع Claude",
+   "description": "ثلاث خطوات من إضافة الموصّل إلى أول منشور.",
    "steps": [
     {
-     "name": "TODO(ar) Add Gituas to Claude",
-     "text": "TODO(ar) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
+     "name": "أضف Gituas إلى Claude",
+     "text": "افتح Gituas في دليل موصّلات Claude واضغط Connect. وفي تطبيق ذكاء اصطناعي آخر أضف العنوان https://gituas.com/mcp. سجّل الدخول واضغط Allow."
     },
     {
-     "name": "TODO(ar) Connect your accounts",
-     "text": "TODO(ar) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
+     "name": "اربط حساباتك",
+     "text": "سجّل الدخول في صفحة كل منصة نفسها: صفحة فيسبوك، أو حساب إنستغرام احترافي، أو رقم واتساب للأعمال، أو تيك توك، أو يوتيوب. أما تيليغرام فالصق رمز البوت في صفحة تيليغرام داخل Gituas، ولا تلصقه في أي محادثة."
     },
     {
-     "name": "TODO(ar) Ask, then say yes",
-     "text": "TODO(ar) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
+     "name": "اطلب، ثم قل نعم",
+     "text": "قل ما تريده بكلامك العادي. وتطبيق الذكاء الاصطناعي مطلوب منه أن يعرض عليك النص وينتظر موافقتك قبل أن يُنشر أو يُرسل أي شيء."
     }
    ]
   }

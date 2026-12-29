@@ -108,7 +108,7 @@
    {
     "h2": "What are the limits of Gituas, and what does it cost?",
     "paragraphs": [
-     "Gituas has three main limits. It needs your Facebook Page, your Instagram professional (business or creator) account or your WhatsApp Business number connected. Meta's and WhatsApp's rules apply, including the 24-hour messaging window for direct messages and WhatsApp chats. It does not replace your judgement: complaints, haggling, abuse and unclear messages go to you.",
+     "Gituas has three main limits. It needs at least one connected account of your own: a Facebook Page, an Instagram professional (business or creator) account, a WhatsApp Business number or a Telegram bot you create yourself; for posting only, a TikTok account or a YouTube channel is enough. Meta's and WhatsApp's rules apply, including the 24-hour messaging window for direct messages and WhatsApp chats. It does not replace your judgement: complaints, haggling, abuse and unclear messages go to you.",
      "Pricing is by AI credit, not per shop. Free has a free trial of the first {trialOrders} orders or {trialReplies} AI replies (whichever comes first) and no time limit; Basic is ${usd:BASIC} a month, Pro ${usd:PRO} and Max ${usd:MAX}, with ${ai:BASIC}, ${ai:PRO} and ${ai:MAX} of AI credit a month. A workspace connects up to {cap:FREE} accounts per platform on Free and Basic, {cap:PRO} on Pro and {cap:MAX} on Max. Prices are in US dollars."
     ]
    },
@@ -288,7 +288,7 @@
    {
     "h2": "سنووری گیتواس چین، و نرخەکەی چەندە؟",
     "paragraphs": [
-     "گیتواس سێ سنووری سەرەکی هەیە. پێویستی بە پەیجی فەیسبووکی بەستراوی تۆ هەیە، ئەکاونتێکی پیشەیی ئینستاگرام (بیزنس یان کریەیتەر) یان ژمارەی واتساپ بیزنسێک کە بەسترابێتەوە. ڕێساکانی میتا و واتساپ جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێریی نامەنێردن لە نامەی تایبەت و چاتی واتساپدا. جێگای بڕیاری تۆ ناگرێتەوە: سکاڵا، چانەلێدان، جنێو و نامە ناڕوونەکان بۆ تۆ دەگوازرێنەوە.",
+     "گیتواس سێ سنووری سەرەکی هەیە. پێویستی بەوەیە لانی کەم یەک ئەکاونتی خۆت ببەستیتەوە: پەیجی فەیسبووک، ئەکاونتی پیشەیی ئینستاگرام (بیزنس یان کریەیتەر)، ژمارەی واتساپ بیزنس یان بۆتی تێلێگرام کە خۆت دروستی دەکەیت؛ ئەگەر تەنها بۆ پۆستکردن بێت، ئەکاونتی تیکتۆک یان کەناڵی یوتیوب بەسە. ڕێساکانی میتا و واتساپ جێبەجێ دەکرێن، لەوانە پەنجەرەی ٢٤ کاتژمێریی نامەنێردن لە نامەی تایبەت و چاتی واتساپدا. جێگای بڕیاری تۆ ناگرێتەوە: سکاڵا، چانەلێدان، جنێو و نامە ناڕوونەکان بۆ تۆ دەگوازرێنەوە.",
      "نرخەکان بە باڵانسی AIن، نەک بۆ هەر دوکانێک. پلانی بەخۆڕایی تاقیکردنەوەیەکی بەخۆڕایی بۆ یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI (هەرکامیان زووتر تەواو بێت) هەیە و سنووری کاتی نییە؛ بنەڕەت مانگانە {usd:BASIC} دۆلارە، پرۆ {usd:PRO} و ماکس {usd:MAX}، لەگەڵ {ai:BASIC}، {ai:PRO} و {ai:MAX} دۆلار باڵانسی AI لە مانگێکدا. هەر شوێنی کارێک بۆ هەر پلاتفۆرمێک تا {cap:FREE} ئەکاونت دەبەستێتەوە لە بەخۆڕایی و بنەڕەت، {cap:PRO} لە پرۆ و {cap:MAX} لە ماکس. نرخەکان بە دۆلاری ئەمریکین."
     ]
    },
@@ -468,7 +468,7 @@
    {
     "h2": "ما حدود Gituas وكم يكلّف؟",
     "paragraphs": [
-     "لـ Gituas ثلاثة حدود رئيسية. يحتاج إلى ربط صفحتك على فيسبوك أو حساب إنستغرام احترافي (نشاط تجاري أو صانع محتوى) أو رقم واتساب للأعمال خاص بك. وتسري قواعد ميتا وواتساب، ومنها نافذة الرسائل البالغة ٢٤ ساعة في الرسائل الخاصة ومحادثات واتساب. ولا يحلّ محل تقديرك: الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحال إليك.",
+     "لـ Gituas ثلاثة حدود رئيسية. يحتاج إلى ربط حساب واحد على الأقل من حساباتك: صفحة فيسبوك، أو حساب إنستغرام احترافي (نشاط تجاري أو صانع محتوى)، أو رقم واتساب للأعمال، أو بوت تيليغرام تنشئه بنفسك؛ وللنشر فقط يكفي حساب تيك توك أو قناة يوتيوب. وتسري قواعد ميتا وواتساب، ومنها نافذة الرسائل البالغة ٢٤ ساعة في الرسائل الخاصة ومحادثات واتساب. ولا يحلّ محل تقديرك: الشكاوى والمساومة والإساءة والرسائل غير الواضحة تُحال إليك.",
      "الأسعار برصيد الذكاء الاصطناعي لا لكل متجر. للمجانية تجربة لأول {trialOrders} طلباً أو {trialReplies} رد بالذكاء الاصطناعي (أيهما أسبق) وبلا مدة محددة؛ والأساسية {usd:BASIC} دولار شهرياً، والاحترافية {usd:PRO}، وماكس {usd:MAX}، برصيد ذكاء اصطناعي {ai:BASIC} و{ai:PRO} و{ai:MAX} دولار في الشهر. تربط مساحة العمل حتى {cap:FREE} حساب لكل منصة في المجانية والأساسية، وحتى {cap:PRO} في الاحترافية، وحتى {cap:MAX} في ماكس. الأسعار بالدولار الأمريكي."
     ]
    },

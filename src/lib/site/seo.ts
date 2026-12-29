@@ -32,8 +32,8 @@ export const LOGO_ID = `${SITE_ORIGIN}/#logo`;
 
 const OG_ALT: Record<PublicLang, string> = {
   en: "Gituas: run your social accounts from Claude, with replies, orders and video ads",
-  ku: "گیتواس: وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام بە AI بۆ ئەکاونتەکانت",
-  ar: "Gituas: ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي للمتاجر",
+  ku: "گیتواس: ئەکاونتەکانت لە Claude ـەوە بەڕێوە ببە، لەگەڵ وەڵام، داواکاری و ڤیدیۆی ڕیکلام",
+  ar: "Gituas: أدِر حساباتك من داخل Claude، مع الردود والطلبات وإعلانات الفيديو",
   es: OG_ALT_ES,
   pt: OG_ALT_PT,
 };

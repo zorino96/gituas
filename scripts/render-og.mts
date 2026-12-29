@@ -25,18 +25,18 @@ const KEYS: Key[] = ["home", "pricing", "guides", "mcp", "connect-ai", "facts"];
 const WORDS: Record<Key, Record<Lang, { title: string; line: string }>> = {
   home: {
     en: { title: "Say it once in Claude. Gituas keeps doing it.", line: "Post, schedule, reply and set rules on your social accounts. Plus a shop bot, orders and video ads." },
-    ku: { title: "یاریدەدەری زیرەکیی دەستکرد بۆ فەیسبووک و ئینستاگرام", line: "وەڵامی کۆمێنت و نامە بە کوردی و عەرەبی و ئینگلیزی، کۆکردنەوەی داواکاری و ڤیدیۆی ڕیکلام." },
-    ar: { title: "ذكاء اصطناعي لمتاجر فيسبوك وإنستغرام", line: "يردّ على التعليقات والرسائل بالكردية والعربية والإنجليزية، ويجمع الطلبات، وينتج إعلانات فيديو." },
+    ku: { title: "جارێک بە Claude بڵێ. گیتواس بەردەوام بۆت دەیکات.", line: "پۆست، کاتبەندی، وەڵام و یاسا بۆ ئەکاونتەکانت. لەگەڵ بۆتی دوکان، داواکاری و ڤیدیۆی ڕیکلام." },
+    ar: { title: "قلها مرة واحدة في Claude، وGituas يواصل تنفيذها.", line: "انشر وجدوِل وردّ وضع قواعد على حساباتك. ومعها بوت للمتجر وطلبات وإعلانات فيديو." },
   },
   pricing: {
     en: { title: "Gituas pricing", line: "MCP Free and MCP Unlimited for your AI app, then AI plans. All prices in US dollars." },
-    ku: { title: "نرخی گیتواس", line: "پلانەکانی AI، زیادکردنی باڵانس و MCP. هەموو نرخەکان بە دۆلاری ئەمریکی." },
-    ar: { title: "أسعار Gituas", line: "خطط الذكاء الاصطناعي وشحن الرصيد وMCP. كل الأسعار بالدولار الأمريكي." },
+    ku: { title: "نرخی گیتواس", line: "MCP بۆ ئەپی AI‌ـەکەت، پاشان پلانەکانی AI. هەموو نرخەکان بە دۆلاری ئەمریکی." },
+    ar: { title: "أسعار Gituas", line: "خطتا MCP لتطبيقك الذكي، ثم خطط الذكاء الاصطناعي. كل الأسعار بالدولار الأمريكي." },
   },
   guides: {
     en: { title: "Guides", line: "The MCP server, automatic replies, orders and video ads." },
-    ku: { title: "ڕێنمایی", line: "وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام." },
-    ar: { title: "الأدلة", line: "الردود التلقائية والطلبات وإعلانات الفيديو." },
+    ku: { title: "ڕێنمایی", line: "سێرڤەری MCP، وەڵامی خۆکار، داواکاری و ڤیدیۆی ڕیکلام." },
+    ar: { title: "الأدلة", line: "خادم MCP والردود التلقائية والطلبات وإعلانات الفيديو." },
   },
   mcp: {
     en: { title: "The Gituas MCP server", line: "Connect your AI app to your Facebook, Instagram, TikTok, YouTube and WhatsApp accounts." },
@@ -77,7 +77,7 @@ function page(key: Key, lang: Lang, logo: string): string {
   .brand { display: flex; align-items: center; gap: 18px; font-family: "Instrument Sans", "Segoe UI", sans-serif; font-size: 34px; font-weight: 600; letter-spacing: 0.02em; direction: ltr; }
   .brand img { width: 64px; height: 64px; }
   .bar { width: 88px; height: 6px; border-radius: 3px; background: #e3b23c; margin-bottom: 30px; }
-  h1 { font-family: ${display}; font-weight: ${rtl ? 700 : 600}; font-size: ${w.title.length > 48 ? 62 : 76}px; line-height: ${rtl ? 1.45 : 1.12}; max-width: 1020px; }
+  h1 { font-family: ${display}; font-weight: ${rtl ? 700 : 600}; font-size: ${w.title.length > (rtl ? 40 : 48) ? 62 : 76}px; line-height: ${rtl ? 1.45 : 1.12}; max-width: 1020px; }
   p { margin-top: 26px; font-size: 33px; line-height: ${rtl ? 1.7 : 1.4}; color: rgba(239,234,219,0.78); max-width: 980px; }
   .foot { font-family: "Instrument Sans", "Segoe UI", sans-serif; font-size: 28px; color: #e3b23c; direction: ltr; text-align: ${rtl ? "right" : "left"}; }
   .brand { justify-content: ${rtl ? "flex-end" : "flex-start"}; }
