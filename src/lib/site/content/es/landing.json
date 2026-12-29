@@ -1,171 +1,171 @@
 {
-  "metaTitle": "TODO(es) Gituas MCP: run your social accounts from Claude",
-  "metaDescription": "TODO(es) Connect Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube to Claude: post, schedule, reply, set rules. Plus a shop bot and orders.",
-  "h1": "TODO(es) Say it once in Claude. Gituas keeps doing it.",
-  "lead": "TODO(es) Connect your accounts and ask Claude, or another AI app, in plain words. On Facebook and Instagram it publishes, schedules, replies to comments and messages and reads your numbers. On WhatsApp it answers chats, on Telegram it posts to your channels and answers your bot, on YouTube it uploads videos, and on TikTok it prepares a post that you finish yourself.",
-  "definition": "TODO(es) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads.",
+  "metaTitle": "Gituas MCP: maneja tus redes sociales desde Claude",
+  "metaDescription": "Conecta Facebook, Instagram, WhatsApp, Telegram, TikTok y YouTube a Claude: publica, programa, responde y crea reglas. Además, bot de ventas y pedidos.",
+  "h1": "Dilo una vez en Claude. Gituas lo sigue haciendo.",
+  "lead": "Conecta tus cuentas y pídele las cosas a Claude, o a otra app de IA, con tus propias palabras. En Facebook e Instagram publica, programa, responde comentarios y mensajes y revisa tus estadísticas. En WhatsApp contesta chats, en Telegram publica en tus canales y responde en tu bot, en YouTube sube videos y en TikTok prepara una publicación que tú terminas.",
+  "definition": "Gituas conecta tus cuentas de Facebook, Instagram, WhatsApp, Telegram, TikTok y YouTube con Claude y otras apps de IA por medio de MCP. También tiene su propia app con respuestas automáticas, pedidos y anuncios en video con IA (los videos todavía no salen en español).",
   "buttons": {
-    "start": "TODO(es) Connect your AI, free",
-    "mcp": "TODO(es) See what the MCP server does"
+    "start": "Conecta tu IA gratis",
+    "mcp": "Mira qué hace el servidor MCP"
   },
   "mcpFeatures": [
-    "TODO(es) Claude and other AI apps through MCP",
-    "TODO(es) Publish and schedule from the chat",
-    "TODO(es) Reply to comments and messages from the chat",
-    "TODO(es) Standing rules that keep running",
-    "TODO(es) Read your accounts' numbers"
+    "Claude y otras apps de IA por medio de MCP",
+    "Publicar y programar desde el chat",
+    "Responder comentarios y mensajes desde el chat",
+    "Reglas automáticas que siguen funcionando",
+    "Ver las estadísticas de tus cuentas"
   ],
   "steps": [
     {
-      "title": "TODO(es) Add Gituas to Claude",
-      "body": "TODO(es) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
+      "title": "Agrega Gituas a Claude",
+      "body": "Abre Gituas en el directorio de conectores de Claude y presiona Connect. En otra app de IA, agrega la dirección https://gituas.com/mcp. Inicia sesión y presiona Allow."
     },
     {
-      "title": "TODO(es) Connect your accounts",
-      "body": "TODO(es) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
+      "title": "Conecta tus cuentas",
+      "body": "Inicia sesión en la página propia de cada plataforma: una página de Facebook, una cuenta profesional de Instagram, un número de WhatsApp Business, TikTok o YouTube. Para Telegram, pega el token de tu bot en la página de Telegram de Gituas, nunca en un chat."
     },
     {
-      "title": "TODO(es) Ask, then say yes",
-      "body": "TODO(es) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
+      "title": "Pide y después di que sí",
+      "body": "Di lo que quieres con tus palabras. A la app de IA se le indica que te muestre el texto y espere tu sí antes de publicar o enviar cualquier cosa."
     }
   ],
   "say": {
-    "title": "TODO(es) What you can say",
+    "title": "Lo que puedes pedir",
     "items": [
       {
-        "say": "TODO(es) Post this photo to my Instagram and my Facebook Page with a short caption.",
-        "happens": "TODO(es) You add the picture in the chat or through your personal upload link. The AI writes the caption and shows it with the accounts. After your yes it is published."
+        "say": "Publica esta foto en mi Instagram y en mi página de Facebook con un texto corto.",
+        "happens": "Agregas la foto en el chat o con tu enlace personal de subida. La IA escribe el texto y te lo muestra junto con las cuentas. Con tu sí, se publica."
       },
       {
-        "say": "TODO(es) Schedule it for Friday at 18:00.",
-        "happens": "TODO(es) Gituas keeps the post and sends it at that time on your workspace's clock, up to {schedDays} days ahead. Your computer can be off. TikTok cannot be scheduled."
+        "say": "Prográmalo para el viernes a las 18:00.",
+        "happens": "Gituas guarda la publicación y la envía a esa hora, según el horario de tu espacio de trabajo, hasta con {schedDays} días de anticipación. Tu computadora puede estar apagada. En TikTok no se puede programar."
       },
       {
-        "say": "TODO(es) Answer the comments that ask about the price. It is 25 euros.",
-        "happens": "TODO(es) The AI reads the comments, drafts a reply for each and shows you the list. After your yes they are posted."
+        "say": "Responde los comentarios que preguntan el precio. Cuesta 25 dólares.",
+        "happens": "La IA lee los comentarios, redacta una respuesta para cada uno y te muestra la lista. Con tu sí, se publican."
       },
       {
-        "say": "TODO(es) From now on, whoever comments GUIDE on this post gets my link by private message.",
-        "happens": "TODO(es) The AI shows you the rule and the exact message. After your yes, Gituas runs it, even with the chat closed."
+        "say": "Desde ahora, a quien comente GUÍA en esta publicación, mándale mi enlace por mensaje privado.",
+        "happens": "La IA te muestra la regla y el mensaje exacto. Con tu sí, Gituas la pone a funcionar, aunque el chat esté cerrado."
       },
       {
-        "say": "TODO(es) Which messages are waiting? Draft the answers.",
-        "happens": "TODO(es) It lists your conversations and drafts the replies. An ordinary reply can be sent while the platform's reply window is open."
+        "say": "¿Qué mensajes están sin contestar? Prepara las respuestas.",
+        "happens": "Lista tus conversaciones y redacta las respuestas. Una respuesta normal se puede enviar mientras siga abierta la ventana de respuesta de la plataforma."
       },
       {
-        "say": "TODO(es) Which of my last ten Instagram posts reached the most people?",
-        "happens": "TODO(es) It reads the numbers from Instagram and answers in plain words. Nothing is changed."
+        "say": "¿Cuál de mis últimas diez publicaciones de Instagram llegó a más gente?",
+        "happens": "Lee los datos de Instagram y te contesta en palabras simples. No se cambia nada."
       },
       {
-        "say": "TODO(es) Upload this video to YouTube on Saturday at 10:00.",
-        "happens": "TODO(es) Gituas keeps the video and uploads it at that time with your title and description. You can cancel it in the app."
+        "say": "Sube este video a YouTube el sábado a las 10:00.",
+        "happens": "Gituas guarda el video y lo sube a esa hora con tu título y tu descripción. Puedes cancelarlo en la app."
       },
       {
-        "say": "TODO(es) Get this video ready for TikTok.",
-        "happens": "TODO(es) Gituas prepares the post and gives you a personal link. You check the settings and press Post yourself, as TikTok requires."
+        "say": "Deja este video listo para TikTok.",
+        "happens": "Gituas prepara la publicación y te da un enlace personal. Tú revisas los ajustes y presionas Post, como lo exige TikTok."
       }
     ]
   },
   "rules": {
-    "title": "TODO(es) Say it once: standing rules",
-    "intro": "TODO(es) A standing rule is a word in a comment or a message, and the answer you wrote. You set it in a chat, and Gituas runs it on its own servers, so your AI app does not have to stay open.",
+    "title": "Dilo una vez: reglas automáticas",
+    "intro": "Una regla automática es una palabra en un comentario o en un mensaje, más la respuesta que tú escribiste. La creas en un chat y Gituas la cumple desde sus propios servidores, así que tu app de IA no tiene que quedarse abierta.",
     "points": [
-      "TODO(es) Before it is saved you see the trigger and every message word for word. It is saved after your yes.",
-      "TODO(es) Comment rules work on Facebook and Instagram, and a comment gets one private message, within 7 days.",
-      "TODO(es) With MCP Unlimited (also in Pro and Max) they answer on all your posts. On the Free plan they answer on your {freePosts} newest posts, up to {postDays} days old.",
-      "TODO(es) Message rules work on Messenger, Instagram, WhatsApp and private Telegram chats, inside each platform's reply window.",
-      "TODO(es) You can have {ruleCount} rules running at once. Without a Basic, Pro or Max plan, automatic replies stop at {rulesPerDay} a day.",
-      "TODO(es) Gituas reads an incoming message with AI to match a rule, within your monthly AI allowance. When that is used up, rules wait, except for plain price questions.",
-      "TODO(es) A rule does not answer complaints, insults or spam, and someone who asks you to stop gets no rule reply.",
-      "TODO(es) Saving a comment rule also switches your automatic replies on, including likes and thanks for praise. You can change this in the app.",
-      "TODO(es) To pause or delete a rule, say so."
+      "Antes de guardarla ves la palabra que la activa y cada mensaje tal cual. Se guarda después de tu sí.",
+      "Las reglas de comentarios funcionan en Facebook e Instagram, y cada comentario recibe un solo mensaje privado, dentro de 7 días.",
+      "Con MCP Unlimited (también incluido en Pro y Max) responden en todas tus publicaciones. En el plan Gratis responden en tus {freePosts} publicaciones más recientes, de hasta {postDays} días.",
+      "Las reglas de mensajes funcionan en Messenger, Instagram, WhatsApp y chats privados de Telegram, dentro de la ventana de respuesta de cada plataforma.",
+      "Puedes tener {ruleCount} reglas activas a la vez. Sin un plan Básico, Pro o Max, las respuestas automáticas se detienen al llegar a {rulesPerDay} al día.",
+      "Gituas lee con IA cada mensaje que llega para saber si corresponde a una regla, dentro de tu cupo mensual de IA. Cuando se agota, las reglas esperan, salvo en las preguntas simples de precio.",
+      "Una regla no contesta reclamos, insultos ni spam, y quien te pide que pares no recibe respuestas de reglas.",
+      "Al guardar una regla de comentarios también se activan tus respuestas automáticas, incluidos los me gusta y los agradecimientos a los elogios. Puedes cambiarlo en la app.",
+      "Para pausar o eliminar una regla, solo pídelo."
     ]
   },
   "platforms": {
-    "title": "TODO(es) What works where",
-    "caption": "TODO(es) What your AI app can do on each platform through Gituas",
+    "title": "Qué funciona en cada plataforma",
+    "caption": "Lo que tu app de IA puede hacer en cada plataforma por medio de Gituas",
     "columns": [
-      "TODO(es) Platform",
-      "TODO(es) Publish",
-      "TODO(es) Comments",
-      "TODO(es) Private messages",
-      "TODO(es) Numbers",
-      "TODO(es) Standing rules"
+      "Plataforma",
+      "Publicar",
+      "Comentarios",
+      "Mensajes privados",
+      "Estadísticas",
+      "Reglas automáticas"
     ],
     "rows": [
       {
         "id": "facebook",
         "cells": [
-          "TODO(es) Posts and Stories, now or scheduled",
-          "TODO(es) Read, reply, hide, like",
-          "TODO(es) Messenger, and one private reply to a comment",
-          "TODO(es) Page statistics",
-          "TODO(es) Comments and messages"
+          "Publicaciones e Historias, al momento o programadas",
+          "Leer, responder, ocultar, dar me gusta",
+          "Messenger y una respuesta privada a un comentario",
+          "Estadísticas de la página",
+          "Comentarios y mensajes"
         ]
       },
       {
         "id": "instagram",
         "cells": [
-          "TODO(es) Photos, Reels, Stories and carousels",
-          "TODO(es) Read, reply, hide, delete",
-          "TODO(es) Direct messages, and one private reply to a comment",
-          "TODO(es) Posts, Stories, profile, follower hours",
-          "TODO(es) Comments and messages"
+          "Fotos, Reels, Historias y carruseles",
+          "Leer, responder, ocultar, eliminar",
+          "Mensajes directos y una respuesta privada a un comentario",
+          "Publicaciones, Historias, perfil y horas de tus seguidores",
+          "Comentarios y mensajes"
         ]
       },
       {
         "id": "whatsapp",
         "cells": [
-          "TODO(es) No posts",
-          "TODO(es) No comments",
-          "TODO(es) Replies in the reply window, approved templates outside it",
-          "TODO(es) Number health and message statistics",
-          "TODO(es) Messages"
+          "Sin publicaciones",
+          "Sin comentarios",
+          "Respuestas dentro de la ventana de respuesta; fuera de ella, plantillas aprobadas",
+          "Estado del número y estadísticas de mensajes",
+          "Mensajes"
         ]
       },
       {
         "id": "telegram",
         "cells": [
-          "TODO(es) Channel posts and polls, now or scheduled",
-          "TODO(es) No comments",
-          "TODO(es) People who wrote to your bot",
-          "TODO(es) Member count and posts Gituas published",
-          "TODO(es) Messages to your bot"
+          "Publicaciones y encuestas en canales, al momento o programadas",
+          "Sin comentarios",
+          "Personas que le escribieron a tu bot",
+          "Número de miembros y publicaciones hechas con Gituas",
+          "Mensajes a tu bot"
         ]
       },
       {
         "id": "tiktok",
         "cells": [
-          "TODO(es) Prepares a post that you finish",
-          "TODO(es) No",
-          "TODO(es) No",
-          "TODO(es) Status of your posts",
-          "TODO(es) No"
+          "Prepara una publicación que tú terminas",
+          "No",
+          "No",
+          "Estado de tus publicaciones",
+          "No"
         ]
       },
       {
         "id": "youtube",
         "cells": [
-          "TODO(es) Videos, now or at a set time",
-          "TODO(es) No",
-          "TODO(es) No",
-          "TODO(es) Views, likes and comment counts",
-          "TODO(es) No"
+          "Videos, al momento o a la hora que fijes",
+          "No",
+          "No",
+          "Vistas, me gusta y número de comentarios",
+          "No"
         ]
       }
     ],
-    "note": "TODO(es) TikTok scheduling is coming soon."
+    "note": "Programar en TikTok estará disponible pronto."
   },
   "plans": {
-    "title": "TODO(es) For Claude and other AI apps",
-    "intro": "TODO(es) The MCP server has two plans. Start on Free and move to MCP Unlimited when you need more.",
-    "rulesFree": "TODO(es) Standing rules on comments cover your {freePosts} newest posts.",
-    "rulesUnlimited": "TODO(es) Standing rules answer comments on all your posts.",
-    "note": "TODO(es) Replies sent by a standing rule do not use your monthly MCP numbers. Your AI app has its own price. Prices are in US dollars, paid by bank card through Wayl."
+    "title": "Para Claude y otras apps de IA",
+    "intro": "El servidor MCP tiene dos planes. Empieza con el gratuito y pasa a MCP Unlimited cuando necesites más.",
+    "rulesFree": "Las reglas automáticas de comentarios cubren tus {freePosts} publicaciones más recientes.",
+    "rulesUnlimited": "Las reglas automáticas responden comentarios en todas tus publicaciones.",
+    "note": "Las respuestas que envía una regla automática no gastan tus cantidades mensuales de MCP. Tu app de IA tiene su propio precio. Los precios son en dólares estadounidenses y se pagan con tarjeta bancaria a través de Wayl."
   },
   "also": {
-    "title": "TODO(es) Also in Gituas",
-    "intro": "TODO(es) Gituas also has its own app for selling, which works without an AI app. Connect a Page or an Instagram professional account, link a product to a post with its name, photos, prices and sizes, write how Gituas should talk, and switch on automatic replies."
+    "title": "También en Gituas",
+    "intro": "Gituas también tiene su propia app para vender, que funciona sin una app de IA. Conecta una página o una cuenta profesional de Instagram, vincula un producto a una publicación con su nombre, fotos, precios y tallas, escribe cómo quieres que hable Gituas y activa las respuestas automáticas."
   },
   "features": [
     {
@@ -257,28 +257,28 @@
   },
   "mcpFaq": [
     {
-      "q": "TODO(es) What do I need to use Gituas with Claude?",
-      "a": "TODO(es) An AI app that can use MCP connectors, such as Claude, and one connected account. Instagram must be a professional (business or creator) account."
+      "q": "¿Qué necesito para usar Gituas con Claude?",
+      "a": "Una app de IA que admita conectores MCP, como Claude, y una cuenta conectada. Instagram tiene que ser una cuenta profesional (de empresa o de creador)."
     },
     {
-      "q": "TODO(es) Does it work with Claude and ChatGPT?",
-      "a": "TODO(es) Gituas is listed in the Claude connector directory. In ChatGPT you add the address yourself as a custom MCP server, on the web, where your ChatGPT plan allows it. Free and Go cannot add it."
+      "q": "¿Funciona con Claude y ChatGPT?",
+      "a": "Gituas está en el directorio de conectores de Claude. En ChatGPT agregas tú la dirección como servidor MCP personalizado, en la web, si tu plan de ChatGPT lo permite. Los planes Free y Go no pueden agregarlo."
     },
     {
-      "q": "TODO(es) Can the AI post without asking me?",
-      "a": "TODO(es) Gituas tells the AI app to show you the text and wait for your yes. Deleting or editing a published post needs a second confirmation. A standing rule you confirmed sends its messages by itself."
+      "q": "¿La IA puede publicar sin preguntarme?",
+      "a": "Gituas le indica a la app de IA que te muestre el texto y espere tu sí. Eliminar o editar una publicación ya publicada pide una segunda confirmación. Una regla automática que confirmaste envía sus mensajes sola."
     },
     {
-      "q": "TODO(es) Do rules run when my computer is off?",
-      "a": "TODO(es) Yes. A confirmed rule runs on Gituas's servers, so your phone, your computer and the AI app can be closed."
+      "q": "¿Las reglas funcionan con mi computadora apagada?",
+      "a": "Sí. Una regla confirmada funciona en los servidores de Gituas, así que tu celular, tu computadora y la app de IA pueden estar cerrados."
     },
     {
-      "q": "TODO(es) Does the AI app get my passwords?",
-      "a": "TODO(es) No. You sign in on each platform's own page, and a Telegram bot token stays in Gituas. You can disconnect an AI app at any time in Settings."
+      "q": "¿La app de IA recibe mis contraseñas?",
+      "a": "No. Inicias sesión en la página propia de cada plataforma, y el token del bot de Telegram se queda en Gituas. Puedes desconectar una app de IA cuando quieras en Settings."
     },
     {
-      "q": "TODO(es) What does the Gituas MCP server cost?",
-      "a": "TODO(es) Free costs nothing: {mcpFree} posts, {mcpFreeReplies} comment replies and {mcpFreeMessages} messages a month. MCP Unlimited is ${usd:MCP} a month. {mcpOffer} {mcpYear}"
+      "q": "¿Cuánto cuesta el servidor MCP de Gituas?",
+      "a": "El plan gratuito no cuesta nada: {mcpFree} publicaciones, {mcpFreeReplies} respuestas a comentarios y {mcpFreeMessages} mensajes al mes. MCP Unlimited cuesta US${usd:MCP} al mes. {mcpOffer} {mcpYear}"
     }
   ],
   "faq": [
@@ -340,7 +340,7 @@
     }
   ],
   "closing": {
-    "title": "TODO(es) Start free",
-    "body": "TODO(es) Connect one account and ask your AI app for your next post. The shop bot, orders and video ads are in the same workspace when you want them."
+    "title": "Empieza gratis",
+    "body": "Conecta una cuenta y pídele a tu app de IA tu próxima publicación. El bot de ventas, los pedidos y los anuncios en video (todavía no en español) están en el mismo espacio de trabajo cuando los quieras."
   }
 }

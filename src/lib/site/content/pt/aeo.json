@@ -7,7 +7,7 @@
     "گیتواس",
     "جيتواس"
    ],
-   "text": "TODO(pt) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
+   "text": "O Gituas conecta suas contas do Facebook, Instagram, WhatsApp, Telegram, TikTok e YouTube ao Claude e a outros aplicativos de IA pelo MCP. Ele também tem o próprio aplicativo, com respostas automáticas, pedidos e anúncios em vídeo com IA (os vídeos ainda não saem em português)."
   },
   "blocks": [
    {
@@ -32,20 +32,20 @@
    }
   ],
   "howTo": {
-   "name": "TODO(pt) How to use Gituas with Claude",
-   "description": "TODO(pt) Three steps from adding the connector to the first post.",
+   "name": "Como usar o Gituas com o Claude",
+   "description": "Três passos, de adicionar o conector até o primeiro post.",
    "steps": [
     {
-     "name": "TODO(pt) Add Gituas to Claude",
-     "text": "TODO(pt) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
+     "name": "Adicione o Gituas ao Claude",
+     "text": "Abra o Gituas no diretório de conectores do Claude e toque em Connect. Em outro aplicativo de IA, adicione o endereço https://gituas.com/mcp. Entre na sua conta e toque em Allow."
     },
     {
-     "name": "TODO(pt) Connect your accounts",
-     "text": "TODO(pt) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
+     "name": "Conecte suas contas",
+     "text": "Faça login na página da própria plataforma: uma Página do Facebook, uma conta profissional do Instagram, um número do WhatsApp Business, TikTok ou YouTube. No Telegram, cole o token do seu bot na página de Telegram do Gituas, nunca em uma conversa."
     },
     {
-     "name": "TODO(pt) Ask, then say yes",
-     "text": "TODO(pt) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
+     "name": "Peça e depois diga sim",
+     "text": "Diga o que você quer com as suas palavras. O aplicativo de IA recebe a instrução de mostrar o texto e esperar o seu sim antes de publicar ou enviar qualquer coisa."
     }
    ]
   }

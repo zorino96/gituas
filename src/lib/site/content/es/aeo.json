@@ -7,7 +7,7 @@
         "گیتواس",
         "جيتواس"
       ],
-      "text": "TODO(es) Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads."
+      "text": "Gituas conecta tus cuentas de Facebook, Instagram, WhatsApp, Telegram, TikTok y YouTube con Claude y otras apps de IA por medio de MCP. También tiene su propia app con respuestas automáticas, pedidos y anuncios en video con IA (los videos todavía no salen en español)."
     },
     "blocks": [
       {
@@ -32,20 +32,20 @@
       }
     ],
     "howTo": {
-      "name": "TODO(es) How to use Gituas with Claude",
-      "description": "TODO(es) Three steps from adding the connector to the first post.",
+      "name": "Cómo usar Gituas con Claude",
+      "description": "Tres pasos, desde agregar el conector hasta la primera publicación.",
       "steps": [
         {
-          "name": "TODO(es) Add Gituas to Claude",
-          "text": "TODO(es) Open Gituas in the Claude connector directory and press Connect. In another AI app, add the address https://gituas.com/mcp. Sign in and press Allow."
+          "name": "Agrega Gituas a Claude",
+          "text": "Abre Gituas en el directorio de conectores de Claude y presiona Connect. En otra app de IA, agrega la dirección https://gituas.com/mcp. Inicia sesión y presiona Allow."
         },
         {
-          "name": "TODO(es) Connect your accounts",
-          "text": "TODO(es) Sign in on each platform's own page: a Facebook Page, an Instagram professional account, a WhatsApp Business number, TikTok or YouTube. For Telegram, paste your bot's token on the Gituas Telegram page, never in a chat."
+          "name": "Conecta tus cuentas",
+          "text": "Inicia sesión en la página propia de cada plataforma: una página de Facebook, una cuenta profesional de Instagram, un número de WhatsApp Business, TikTok o YouTube. Para Telegram, pega el token de tu bot en la página de Telegram de Gituas, nunca en un chat."
         },
         {
-          "name": "TODO(es) Ask, then say yes",
-          "text": "TODO(es) Say what you want in plain words. The AI app is told to show you the text and wait for your yes before anything is published or sent."
+          "name": "Pide y después di que sí",
+          "text": "Di lo que quieres con tus palabras. A la app de IA se le indica que te muestre el texto y espere tu sí antes de publicar o enviar cualquier cosa."
         }
       ]
     }

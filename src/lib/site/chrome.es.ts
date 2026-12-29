@@ -63,8 +63,8 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
     contact: "Escribe a hello@gituas.com o al soporte dentro de la app. El soporte atiende en inglés, árabe o kurdo.",
   },
   pricing: {
-    metaTitle: "Precios de Gituas: planes de IA, recargas y MCP",
-    metaDescription: (f) => `Gituas tiene un plan gratis sin límite de tiempo. Básico ${usd(price(f, "BASIC"))} al mes, Pro ${usd(price(f, "PRO"))} y Max ${usd(price(f, "MAX"))}. Paga con tarjeta Visa, Mastercard u otra de crédito.`,
+    metaTitle: "Precios de Gituas: MCP para Claude, planes de IA y recargas",
+    metaDescription: (f) => `MCP Free no cuesta nada y MCP Unlimited vale ${usd(f.mcp[1].price)} al mes. El bot de ventas: Básico ${usd(price(f, "BASIC"))}, Pro ${usd(price(f, "PRO"))} y Max ${usd(price(f, "MAX"))}. Pago con tarjeta.`,
     title: "Precios de Gituas",
     intro: (f) =>
       `Gituas, un asistente de IA para creadores y negocios que venden en Facebook e Instagram, tiene cuatro planes. El plan Gratis no tiene límite de tiempo e incluye una prueba sin costo de hasta ${num(f.plans[0].trialOrders)} pedidos o ${num(f.plans[0].trialReplies)} respuestas con IA, lo que se acabe antes. Básico cuesta ${usd(price(f, "BASIC"))} al mes, Pro ${usd(price(f, "PRO"))} y Max ${usd(price(f, "MAX"))}, y cada uno incluye un crédito de IA mensual. Cuando se acaba la parte del crédito para respuestas inteligentes y videos, se usa tu saldo de recargas. MCP, para conectar tu propia app de IA, es un plan aparte. Los precios están en dólares estadounidenses y el pago pasa por Wayl, que hace el cobro en dinares iraquíes.`,
@@ -146,7 +146,7 @@ export const CHROME_ES: Chrome & { appNote: string; legalNote: string } = {
     terms: "Términos (en inglés)",
     dataDeletion: "Eliminación de datos (en inglés)",
     connectAi: "Conecta tu app de IA",
-    tagline: "Gituas: respuestas con IA y pedidos para quienes venden en Facebook e Instagram.",
+    tagline: "Gituas: tus redes sociales en Claude, con respuestas automáticas y pedidos.",
     rights: "Gituas",
   },
   connectAi: {
@@ -215,7 +215,7 @@ export const AEO_UI_ES: AeoUi = { relatedAnswers: "Respuestas relacionadas", rel
 /** The four steps under the demo video. */
 export const DEMO_STEPS_ES: string[] = ["Llega un comentario", "Sale la respuesta", "Se entiende una nota de voz", "Se guarda el pedido"];
 
-export const OG_ALT_ES = "Gituas: respuestas automáticas, pedidos y publicaciones con IA para negocios y creadores";
+export const OG_ALT_ES = "Gituas: maneja tus redes sociales desde Claude, con respuestas automáticas y pedidos";
 
 /** The "connect your AI" block on the connect page. Button and menu names stay in English, as the apps and Gituas show them. */
 export const CONNECT_WORDS_ES: McpWords["connect"] = {

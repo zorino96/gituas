@@ -93,8 +93,8 @@
  "platforms": {
   "facebook": {
    "title": "Servidor MCP para Facebook",
-   "metaTitle": "MCP para Página do Facebook: posts, comentários e Messenger",
-   "metaDescription": "Use o Claude ou o ChatGPT na sua Página do Facebook com o servidor MCP do Gituas: ler e editar posts, responder comentários e configurar o Messenger.",
+   "metaTitle": "MCP para Facebook: cuide da sua Página pelo Claude",
+   "metaDescription": "Conecte sua Página do Facebook ao Claude pelo servidor MCP do Gituas: publique e agende, responda comentários e Messenger, veja números. Plano grátis.",
    "h1": "Servidor MCP do Facebook para Claude e ChatGPT",
    "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com a Página do Facebook que você conectou ao Gituas. Ele lista os posts da Página, lê os dados da Página, os compartilhamentos, as menções e as avaliações, edita ou apaga um post publicado, muda as informações da Página, define a mensagem de boas-vindas, o menu e as perguntas rápidas do Messenger, curte ou edita os comentários da própria Página e bloqueia ou desbloqueia uma pessoa. As ferramentas que valem para várias plataformas também chegam ao Facebook: publicar e agendar um post, ler e ocultar comentários, responder um comentário em público e enviar mensagem privada.",
    "asks": [
@@ -138,8 +138,8 @@
   },
   "instagram": {
    "title": "Servidor MCP para Instagram",
-   "metaTitle": "Conectar o Claude ao Instagram: servidor MCP do Gituas",
-   "metaDescription": "Conecte o Claude ou o ChatGPT ao seu Instagram com o servidor MCP do Gituas: publique fotos, Reels e Stories, responda e veja os números.",
+   "metaTitle": "MCP para Instagram: poste e responda pelo Claude",
+   "metaDescription": "Conecte o Instagram ao Claude pelo servidor MCP do Gituas: publique fotos, Reels e Stories, responda comentários e Direct, veja números. Plano grátis.",
    "h1": "Servidor MCP do Instagram para Claude e ChatGPT",
    "intro": "O servidor MCP do Gituas deixa um aplicativo de IA trabalhar com a conta profissional do Instagram (comercial ou de criador) que você conectou ao Gituas. Ele publica foto, Reel ou Story de 24 horas com as opções que o Instagram oferece: capa do Reel, até três colaboradores, contas marcadas, texto alternativo, rótulo de conteúdo feito com IA, local e primeiro comentário. Também comenta nos seus próprios posts, liga ou desliga os comentários de um post, apaga um comentário, responde uma menção, define as perguntas rápidas e o menu do chat, e mostra como vão seus posts, Stories e perfil e quando seus seguidores estão online. As ferramentas gerais cuidam dos comentários, das mensagens diretas e do agendamento.",
    "asks": [
@@ -183,8 +183,8 @@
   },
   "whatsapp": {
    "title": "Servidor MCP para WhatsApp",
-   "metaTitle": "MCP para WhatsApp Business: modelos, respostas e pedidos",
-   "metaDescription": "Deixe o Claude ou o ChatGPT trabalhar no seu WhatsApp Business com o servidor MCP do Gituas: modelos, perguntas rápidas, avisos de pedido e respostas.",
+   "metaTitle": "MCP para WhatsApp: respostas e modelos pelo Claude",
+   "metaDescription": "Conecte um número do WhatsApp Business ao Claude pelo servidor MCP do Gituas: atenda conversas, envie modelos aprovados, veja a saúde. Plano grátis.",
    "h1": "Servidor MCP do WhatsApp para Claude e ChatGPT",
    "intro": "O servidor MCP do Gituas dá a um aplicativo de IA ferramentas para o número do WhatsApp Business que você conectou ao Gituas. Ele lista, cria, edita, apaga e envia modelos de mensagem, define perguntas rápidas e comandos, salva e envia a localização da loja no mapa, cuida dos avisos automáticos de pedido, lê a saúde do número, a avaliação de qualidade e as estatísticas, confere se as mensagens foram entregues, envia listas, botões com link, cartões de contato, figurinhas e reações, pede o telefone ao cliente e bloqueia ou desbloqueia um cliente. Uma mensagem que não é um modelo aprovado só sai dentro da janela de 24 horas do WhatsApp depois da última mensagem do cliente. Ele também cria um QR code e um link wa.me que abrem a conversa com o seu número e uma mensagem já escrita, para um cartaz, uma embalagem ou a bio.",
    "asks": [

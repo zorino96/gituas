@@ -93,8 +93,8 @@
   "platforms": {
     "facebook": {
       "title": "Servidor MCP de Facebook",
-      "metaTitle": "Servidor MCP de Facebook: comentarios y publicaciones con IA",
-      "metaDescription": "Usa Claude o ChatGPT con tu página de Facebook por el servidor MCP de Gituas: lee y edita publicaciones, responde comentarios y ajusta Messenger.",
+      "metaTitle": "Servidor MCP de Facebook: maneja tu página desde Claude",
+      "metaDescription": "Conecta tu página de Facebook a Claude con el servidor MCP de Gituas: publica y programa, responde comentarios y Messenger, mira datos. Plan gratis.",
       "h1": "Servidor MCP de Facebook para Claude y ChatGPT",
       "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con la página de Facebook que conectaste. Puede listar las publicaciones de la página, leer sus datos, veces compartidas, menciones y reseñas, editar o borrar una publicación, cambiar la información de la página, configurar el saludo, el menú y las preguntas rápidas de Messenger, dar me gusta o editar los comentarios de la propia página y bloquear o desbloquear a una persona. Las herramientas comunes también sirven en Facebook: publicar y programar, leer y ocultar comentarios, responder un comentario en público y enviar un mensaje privado.",
       "asks": [
@@ -139,7 +139,7 @@
     "instagram": {
       "title": "Servidor MCP de Instagram",
       "metaTitle": "Servidor MCP de Instagram: publica y responde desde Claude",
-      "metaDescription": "Conecta Claude o ChatGPT con tu Instagram por el servidor MCP de Gituas: publica fotos, Reels e Historias, responde comentarios y ve estadísticas.",
+      "metaDescription": "Conecta Instagram a Claude con el servidor MCP de Gituas: publica fotos, Reels e Historias, responde comentarios y mensajes, mira datos. Plan gratis.",
       "h1": "Servidor MCP de Instagram para Claude y ChatGPT",
       "intro": "El servidor MCP de Gituas permite que una app de IA trabaje con la cuenta profesional de Instagram (de empresa o de creador) que conectaste. Puede publicar una foto, un Reel o una Historia de 24 horas con las opciones de Instagram: portada del Reel, hasta tres colaboradores, cuentas etiquetadas, texto alternativo, etiqueta de contenido hecho con IA, lugar y primer comentario. Puede comentar tus publicaciones, activar o desactivar los comentarios, borrar uno, responder una mención, configurar las preguntas rápidas y el menú del chat, y leer cómo van tus publicaciones, Historias y perfil y cuándo están conectados tus seguidores. Las herramientas comunes cubren comentarios, mensajes directos y programación.",
       "asks": [
@@ -183,8 +183,8 @@
     },
     "whatsapp": {
       "title": "Servidor MCP de WhatsApp",
-      "metaTitle": "Servidor MCP de WhatsApp Business: plantillas y respuestas",
-      "metaDescription": "Deja que Claude o ChatGPT trabajen con tu WhatsApp Business por el servidor MCP de Gituas: plantillas, preguntas rápidas, avisos de pedido y respuestas.",
+      "metaTitle": "Servidor MCP de WhatsApp: responde y usa plantillas en Claude",
+      "metaDescription": "Conecta un número de WhatsApp Business a Claude con el servidor MCP de Gituas: contesta chats, envía plantillas aprobadas, revisa su estado. Plan gratis.",
       "h1": "Servidor MCP de WhatsApp para Claude y ChatGPT",
       "intro": "El servidor MCP de Gituas le da a una app de IA herramientas para el número de WhatsApp Business que conectaste. Puede listar, crear, editar, borrar y enviar plantillas de mensajes, configurar preguntas rápidas y comandos, guardar y enviar la ubicación de tu tienda, administrar y enviar avisos automáticos de pedido, leer el estado del número, su calificación de calidad y las estadísticas de mensajes, revisar si un mensaje fue entregado, enviar listas, botones con enlace, tarjetas de contacto, stickers y reacciones, pedirle a un cliente su número de teléfono y bloquear o desbloquear a un cliente. Un mensaje que no es una plantilla aprobada sale dentro de la ventana de 24 horas de WhatsApp después del último mensaje del cliente. También puede crear un código QR y un enlace wa.me que abren un chat con tu número y un mensaje ya escrito, para un afiche, un empaque o tu biografía.",
       "asks": [
