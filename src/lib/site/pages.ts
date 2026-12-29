@@ -19,7 +19,7 @@ export const SITE_PAGES: SitePage[] = [
   { path: "", updated: CONTENT_UPDATED, priority: 1, freq: "weekly" },
   { path: "/pricing", updated: CONTENT_UPDATED, priority: 0.9, freq: "monthly" },
   { path: "/guides", updated: "2026-12-21", priority: 0.8, freq: "weekly" },
-  { path: "/about", updated: "2026-12-21", priority: 0.5, freq: "monthly" },
+  { path: "/about", updated: "2026-12-29", priority: 0.5, freq: "monthly" },
   { path: "/connect-ai", updated: "2026-12-29", priority: 0.7, freq: "monthly", llms: { title: "Connect an AI app", description: "How to add the Gituas MCP server to Claude, ChatGPT, OpenCode or Claude Code, with the full tool list." } },
   { path: "/mcp", updated: CONTENT_UPDATED, priority: 0.8, freq: "monthly", llms: { title: "MCP server overview", description: "What the Gituas MCP server does for Facebook, Instagram, TikTok, YouTube, WhatsApp and Telegram, what it costs and how it stays under your control." } },
   { path: "/mcp/facebook", updated: "2026-12-29", priority: 0.7, freq: "monthly", llms: { title: "Facebook MCP server", description: "What an AI app can do on a Facebook Page through Gituas." } },

@@ -94,6 +94,9 @@
 /* buttons */
 .site-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 600; font-size: 0.95rem;
   padding: 9px 18px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); border: 1px solid var(--gold); transition: transform 0.15s, box-shadow 0.15s; }
+/* a button that is a link would otherwise take the page's light text on gold */
+.site a.site-btn { color: var(--gold-ink); }
+.site a.site-btn.quiet { color: var(--ink); }
 .site-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(227, 178, 60, 0.28); }
 .site-btn.quiet { background: transparent; color: var(--ink); border-color: var(--line); }
 .site-btn.quiet:hover { box-shadow: none; background: rgba(239, 234, 219, 0.07); }
@@ -138,6 +141,8 @@
 
 /* plans */
 .site-plans { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 22px 0 8px; }
+/* four plans on a tablet make two even rows, not three and one */
+@media (min-width: 500px) and (max-width: 939px) { .site-plans:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .site-plan { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
 .site-plan[data-plan="PRO"], .site-plan[data-plan="MCP_UNLIMITED"] { border-color: rgba(227, 178, 60, 0.55); box-shadow: 0 0 0 1px rgba(227, 178, 60, 0.12) inset; }
 .site-plan[data-plan="MCP_FREE"] { border-color: rgba(227, 178, 60, 0.3); }
@@ -154,7 +159,7 @@
 .site-table thead th { font-family: var(--display); color: var(--gold); }
 .site-table tbody th { font-weight: 500; color: var(--muted); }
 .site-table tr:last-child th, .site-table tr:last-child td { border-bottom: 0; }
-.site-table.wide { min-width: 780px; font-size: 0.92rem; }
+.site-table.wide { min-width: 720px; font-size: 0.92rem; }
 .site-table.wide th, .site-table.wide td { padding: 10px 12px; }
 
 /* faq */
@@ -215,6 +220,10 @@
 /* the global reset removes list markers: lists in guides get them back */
 .site-article ul, .site-keyfacts ul { list-style: disc; }
 .site-article ol, .site-ol { list-style: decimal; }
+.site-aeo ul { list-style: disc; }
+.site-aeo ul, .site-ol { padding-inline-start: 1.3em; }
+/* the pricing page: the app's plans start a part of their own */
+h2#app-plans { margin-top: 44px; }
 .site-keyfacts ul { padding-inline-start: 1.3em; }
 
 .site-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

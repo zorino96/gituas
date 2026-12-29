@@ -1,12 +1,33 @@
 // Which pages exist in the partial languages (es, pt). The full languages (SITE_LANGS) have every page.
 // No content imports here: the language switch reads this in the browser.
 
-import { isSiteLang, PARTIAL_LANGS, SITE_LANGS, type PartialLang, type PublicLang, type SitePath } from "./langs";
+import { isSiteLang, PARTIAL_LANGS, SITE_LANGS, SITE_PLATFORMS, type PartialLang, type PublicLang, type SitePath } from "./langs";
+
+/**
+ * The pages Spanish and Portuguese have (the same set in both): everything that leads to the MCP server, and the guides
+ * written in both. Legal, facts, feature, comparison and answer pages exist only in the full languages.
+ */
+const PAGES: SitePath[] = [
+  "",
+  "/pricing",
+  "/mcp",
+  ...SITE_PLATFORMS.map((p): SitePath => `/mcp/${p}`),
+  "/connect-ai",
+  "/guides",
+  "/about",
+  "/guides/reply-to-instagram-comments-with-claude",
+  "/guides/answer-facebook-page-comments-with-claude",
+  "/guides/upload-to-youtube-from-claude",
+  "/guides/schedule-instagram-facebook-posts-from-claude",
+  "/guides/send-whatsapp-messages-from-claude",
+  "/guides/reply-to-messenger-messages-with-claude",
+  "/guides/reply-to-instagram-dms-with-claude",
+];
 
 /** A path listed here is published: its page renders, and hreflang and the sitemap name it. Empty means nothing is. */
 export const PARTIAL_PAGES: Record<PartialLang, ReadonlySet<SitePath>> = {
-  es: new Set<SitePath>(),
-  pt: new Set<SitePath>(),
+  es: new Set<SitePath>(PAGES),
+  pt: new Set<SitePath>(PAGES),
 };
 
 /** The day each partial language went online (ISO): no sitemap entry of it is dated earlier. Set it on the day of release. */

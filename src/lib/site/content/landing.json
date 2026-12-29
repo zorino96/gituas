@@ -78,7 +78,7 @@
     "You can have {ruleCount} rules running at once. Without a Basic, Pro or Max plan, automatic replies stop at {rulesPerDay} a day.",
     "Gituas reads an incoming message with AI to match a rule, within your monthly AI allowance. When that is used up, rules wait, except for plain price questions.",
     "A rule does not answer complaints, insults or spam, and someone who asks you to stop gets no rule reply.",
-    "Saving a comment rule also switches your automatic replies on, including likes and thanks for praise. You can change this in the app.",
+    "Saving a rule also switches your automatic replies on where they are off: a comment rule for comments and messages, including likes and thanks for praise, and a message rule for messages. You can change this in the app.",
     "To pause or delete a rule, say so."
    ]
   },
@@ -160,7 +160,7 @@
   "plans": {
    "title": "For Claude and other AI apps",
    "intro": "The MCP server has two plans. Start on Free and move to MCP Unlimited when you need more.",
-   "rulesFree": "Standing rules on comments cover your {freePosts} newest posts.",
+   "rulesFree": "Standing rules on comments cover your {freePosts} newest posts, up to {postDays} days old.",
    "rulesUnlimited": "Standing rules answer comments on all your posts.",
    "note": "Replies sent by a standing rule do not use your monthly MCP numbers. Your AI app has its own price. Prices are in US dollars, paid by bank card through Wayl."
   },
@@ -170,7 +170,7 @@
   },
   "features": [
    {
-    "title": "Automatic replies to comments, 24/7",
+    "title": "Automatic replies to comments",
     "body": "A comment like “how much?” gets a short public reply, and the price and details go by direct message, usually within about half a minute, on Facebook and Instagram. The reply uses the product you linked to the post."
    },
    {
@@ -428,7 +428,7 @@
     "دەتوانیت تا {ruleCount} یاسا پێکەوە کارا بکەیت. بەبێ پلانی بنەڕەت، پرۆ یان ماکس، وەڵامە خۆکارەکان لە ڕۆژێکدا لە {rulesPerDay} وەڵام دەوەستن.",
     "گیتواس نامەی هاتوو بە AI دەخوێنێتەوە تا بزانێت کام یاسا دەیگرێتەوە، و ئەمەش لە باڵانسی مانگانەی AI‌ـەکەتە. کە تەواو بوو، یاساکان دەوەستن، جگە لە پرسیاری سادەی نرخ.",
     "یاسا وەڵامی سکاڵا، جنێو و سپام ناداتەوە، و کەسێک داوای وەستان بکات هیچ وەڵامێکی یاسای بۆ ناچێت.",
-    "کە یاسایەکی کۆمێنت پاشەکەوت دەکەیت، وەڵامە خۆکارەکانیشت چالاک دەبن، لەگەڵ لایک و سوپاسکردنی ستایش. دەتوانیت لە ئەپەکەدا بیگۆڕیت.",
+    "کە یاسایەک پاشەکەوت دەکەیت، وەڵامە خۆکارەکانیشت لەو شوێنانەی کوژاوەن چالاک دەبن: بە یاسای کۆمێنت بۆ کۆمێنت و نامە، لەگەڵ لایک و سوپاسکردنی ستایش، و بە یاسای نامە بۆ نامە. دەتوانیت لە ئەپەکەدا بیگۆڕیت.",
     "بۆ ڕاگرتن یان سڕینەوەی یاسایەک، تەنها بڵێ."
    ]
   },
@@ -510,7 +510,7 @@
   "plans": {
    "title": "بۆ Claude و ئەپەکانی تری AI",
    "intro": "سێرڤەری MCP دوو پلانی هەیە. بە بەخۆڕایی دەست پێبکە و کاتێک زیاترت ویست بچۆ سەر MCP بێ سنوور.",
-   "rulesFree": "یاسای کۆمێنت {freePosts} نوێترین پۆستت دەگرێتەوە.",
+   "rulesFree": "یاسای کۆمێنت {freePosts} نوێترین پۆستت دەگرێتەوە، کە لە {postDays} ڕۆژ کۆنتر نەبن.",
    "rulesUnlimited": "یاساکان وەڵامی کۆمێنتی هەموو پۆستەکانت دەدەنەوە.",
    "note": "ئەو وەڵامانەی یاسای بەردەوام دەیاننێرێت لە ژمارەی مانگانەی MCP‌ـەکەت کەم ناکەنەوە. ئەپی AI‌ـەکەت نرخی خۆی هەیە. نرخەکان بە دۆلاری ئەمریکین و بە کارتی بانکی لە ڕێگەی Wayl ـەوە دەدرێن."
   },
@@ -520,7 +520,7 @@
   },
   "features": [
    {
-    "title": "وەڵامی خۆکار بۆ کۆمێنتەکان، شەو و ڕۆژ",
+    "title": "وەڵامی خۆکار بۆ کۆمێنتەکان",
     "body": "کۆمێنتێکی وەک «نرخی چەندە؟» وەڵامێکی کورتی گشتی وەردەگرێت، و نرخ و وردەکارییەکانیش بە زۆری لە ماوەی نیو خولەکێکدا بە نامەی تایبەت دەنێردرێن، لە فەیسبووک و ئینستاگرام. وەڵامەکە ئەو بەرهەمە بەکاردەهێنێت کە بە پۆستەکەوە بەستووتە."
    },
    {
@@ -778,7 +778,7 @@
     "يمكنك تشغيل {ruleCount} قاعدة معاً. ومن دون الخطة الأساسية أو الاحترافية أو ماكس تتوقف الردود التلقائية عند {rulesPerDay} رداً في اليوم.",
     "يقرأ Gituas الرسالة الواردة بالذكاء الاصطناعي ليعرف أي قاعدة تنطبق، من رصيدك الشهري للذكاء الاصطناعي. وإذا نفد الرصيد تنتظر القواعد، إلا أسئلة السعر البسيطة.",
     "القاعدة لا ترد على الشكاوى أو الإساءة أو الرسائل المزعجة، ومن يطلب منك التوقف لا يصله رد من أي قاعدة.",
-    "حفظ قاعدة تعليقات يشغّل ردودك التلقائية أيضاً، ومنها الإعجاب والشكر على المديح. ويمكنك تغيير ذلك في التطبيق.",
+    "حفظ أي قاعدة يشغّل ردودك التلقائية أيضاً حيث تكون متوقفة: قاعدة التعليقات تشغّلها للتعليقات والرسائل، ومنها الإعجاب والشكر على المديح، وقاعدة الرسائل تشغّلها للرسائل. ويمكنك تغيير ذلك في التطبيق.",
     "لإيقاف قاعدة أو حذفها، يكفي أن تطلب ذلك."
    ]
   },
@@ -860,7 +860,7 @@
   "plans": {
    "title": "لتطبيق Claude وغيره من تطبيقات الذكاء الاصطناعي",
    "intro": "لخادم MCP خطتان. ابدأ بالمجانية، وانتقل إلى MCP بلا حدود حين تحتاج إلى أكثر.",
-   "rulesFree": "قواعد التعليقات تشمل أحدث {freePosts} منشورات لك.",
+   "rulesFree": "قواعد التعليقات تشمل أحدث {freePosts} منشورات لك، بعمر لا يزيد على {postDays} يوماً.",
    "rulesUnlimited": "القواعد ترد على تعليقات كل منشوراتك.",
    "note": "الردود التي ترسلها القاعدة الدائمة لا تُحسب من أعداد MCP الشهرية. ولتطبيق الذكاء الاصطناعي سعره الخاص. الأسعار بالدولار الأمريكي وتُدفع ببطاقة بنكية عبر Wayl."
   },
@@ -870,7 +870,7 @@
   },
   "features": [
    {
-    "title": "ردود تلقائية على التعليقات، على مدار الساعة",
+    "title": "ردود تلقائية على التعليقات",
     "body": "التعليق مثل «نرخی چەندە؟» يحصل على ردّ عام قصير، ويصل السعر والتفاصيل برسالة خاصة عادةً خلال نحو نصف دقيقة، على فيسبوك وإنستغرام. يستخدم الردّ المنتج الذي ربطته بالمنشور."
    },
    {

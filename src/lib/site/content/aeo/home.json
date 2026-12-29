@@ -15,7 +15,7 @@
    {
     "id": "what-does-gituas-do-for-a-shop",
     "q": "What does Gituas do for a shop?",
-    "a": "Gituas posts and schedules to a shop's Facebook, Instagram, YouTube and Telegram channels, posts to TikTok, makes video ads and pictures with AI, answers comments and messages in English, Arabic and Kurdish, and takes orders in the chat. It replies on WhatsApp inside the 24-hour window. Anything it cannot make out goes to you.",
+    "a": "Gituas posts and schedules to a shop's Facebook, Instagram, YouTube and Telegram channels, posts to TikTok, makes video ads and pictures with AI, answers comments and messages in English, Arabic and Kurdish (plus Spanish and Portuguese outside Iraq), and takes orders in the chat. It replies on WhatsApp inside the 24-hour window. Anything it cannot make out goes to you.",
     "speakable": true,
     "list": {
      "ordered": false,

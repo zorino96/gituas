@@ -183,7 +183,7 @@
     },
     "whatsapp": {
       "title": "Servidor MCP de WhatsApp",
-      "metaTitle": "Servidor MCP de WhatsApp: responde y usa plantillas en Claude",
+      "metaTitle": "Servidor MCP de WhatsApp: respuestas y plantillas en Claude",
       "metaDescription": "Conecta un número de WhatsApp Business a Claude con el servidor MCP de Gituas: contesta chats, envía plantillas aprobadas, revisa su estado. Plan gratis.",
       "h1": "Servidor MCP de WhatsApp para Claude y ChatGPT",
       "intro": "El servidor MCP de Gituas le da a una app de IA herramientas para el número de WhatsApp Business que conectaste. Puede listar, crear, editar, borrar y enviar plantillas de mensajes, configurar preguntas rápidas y comandos, guardar y enviar la ubicación de tu tienda, administrar y enviar avisos automáticos de pedido, leer el estado del número, su calificación de calidad y las estadísticas de mensajes, revisar si un mensaje fue entregado, enviar listas, botones con enlace, tarjetas de contacto, stickers y reacciones, pedirle a un cliente su número de teléfono y bloquear o desbloquear a un cliente. Un mensaje que no es una plantilla aprobada sale dentro de la ventana de 24 horas de WhatsApp después del último mensaje del cliente. También puede crear un código QR y un enlace wa.me que abren un chat con tu número y un mensaje ya escrito, para un afiche, un empaque o tu biografía.",

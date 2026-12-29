@@ -147,7 +147,7 @@ const en: Chrome = {
     title: "About Gituas",
     paragraphs: [
       "Gituas is an AI social media manager for creators, shops and businesses in any country. It posts and schedules to Facebook, Instagram, YouTube and Telegram channels, posts to TikTok, answers comments and messages, and collects orders. It works on the web and inside Claude, ChatGPT and other AI apps through MCP. AI pictures and video ads are made in the Gituas app, on paid plans.",
-      "It is built for how selling on social media works: a comment under a post, a direct message, then an order. The interface and the automatic replies are in English, Arabic and Kurdish, and plans are priced in US dollars.",
+      "It is built for how selling on social media works: a comment under a post, a direct message, then an order. The interface is in English, Arabic and Kurdish; automatic replies are in those languages and, for shops outside Iraq, in Spanish and Portuguese too. Plans are priced in US dollars.",
       "Gituas is an independent product. It is not made, endorsed or sponsored by Meta, TikTok, Telegram or Google. Facebook, Instagram, WhatsApp, TikTok, YouTube and Telegram are trademarks of their owners.",
     ],
     contactTitle: "Contact",
